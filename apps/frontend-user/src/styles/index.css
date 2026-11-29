@@ -625,3 +625,13 @@ body {
   animation: studioHighlightPulse 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   z-index: 30;
 }
+
+/* Browser Surface Selection Craft — scoped to management/public shells so protected templates keep their palette */
+:is(.dash-wrapper, .kp-marketing-shell, .auth-shell, .venues-page-wrapper, .k-modal-container) ::selection {
+  background: var(--ui-theme-gold-soft, #f6efe0);
+  color: var(--ui-theme-ink, #1e2824);
+}
+:root[data-color-mode="dark"] :is(.dash-wrapper, .kp-marketing-shell, .auth-shell, .venues-page-wrapper, .k-modal-container) ::selection {
+  background: rgba(216, 184, 117, 0.32);
+  color: var(--ui-theme-ink, #fafafa);
+}

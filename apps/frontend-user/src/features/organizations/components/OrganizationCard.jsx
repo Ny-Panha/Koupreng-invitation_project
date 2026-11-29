@@ -20,7 +20,9 @@ export default function OrganizationCard({ organization }) {
 
       <div className="k-org-card-content">
         <h3 className="k-org-card-title">{organization.name}</h3>
-        <span className="k-org-card-slug">@{organization.slug}</span>
+        {organization.slug && (
+          <span className="k-org-card-slug">@{organization.slug}</span>
+        )}
       </div>
 
       <div className="k-org-card-meta-row">

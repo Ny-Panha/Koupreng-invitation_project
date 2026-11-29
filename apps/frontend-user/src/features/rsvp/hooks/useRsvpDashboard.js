@@ -27,10 +27,27 @@ export function useRsvpDashboard(invitationId) {
     ])
       .then(([invData, rsvpData, summaryData, guestData]) => {
         if (request !== generation.current) return;
-        setInvitation(invData);
-        setRsvps(rsvpData || []);
-        setSummary(summaryData);
-        setGuests(guestData || []);
+        const normalizedRsvps = Array.isArray(rsvpData)
+          ? rsvpData
+          : Array.isArray(rsvpData?.responses)
+          ? rsvpData.responses
+          : Array.isArray(rsvpData?.items)
+          ? rsvpData.items
+          : [];
+        const normalizedGuests = Array.isArray(guestData)
+          ? guestData
+          : Array.isArray(guestData?.items)
+          ? guestData.items
+          : Array.isArray(guestData?.content)
+          ? guestData.content
+          : [];
+        const normalizedSummary = summaryData && !Array.isArray(summaryData)
+          ? summaryData
+          : (rsvpData && !Array.isArray(rsvpData) ? rsvpData.summary ?? null : null);
+        setInvitation(invData && !Array.isArray(invData) ? invData : null);
+        setRsvps(normalizedRsvps);
+        setSummary(normalizedSummary);
+        setGuests(normalizedGuests);
       })
       .catch((err) => {
         if (request !== generation.current) return;

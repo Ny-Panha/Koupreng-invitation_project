@@ -174,7 +174,7 @@ export default function SubscriptionPackagesPage() {
       {loading ? <CardGridSkeleton variant="pricing" label={copy("កំពុងទាញយកកញ្ចប់សេវាកម្ម…", "Loading subscription packages…")} /> : displayedPackages.map(plan => {
         const selected = current?.packagePlan && current.packagePlan?.code === plan.code;
         const pending = history.find(order => isPending(order) && order.packagePlan?.id === plan.id);
-        const featured = plan.code?.toUpperCase() === "PRO";
+        const featured = ["PRO", "SIGNATURE"].includes(plan.code?.toUpperCase()) || Boolean(plan.featured);
         return <article className={`pkg-card ${featured ? "is-featured" : ""} ${target === plan.code?.toUpperCase() ? "is-targeted" : ""}`} key={plan.id}>
           <div className="pkg-card-top"><span className="pkg-plan-icon">{featured ? <Crown size={22} aria-hidden="true" /> : <Sparkles size={22} aria-hidden="true" />}</span>{selected ? <span>{copy("កំពុងប្រើ", "Current")}</span> : target === plan.code?.toUpperCase() && <span className="pkg-selected-badge">{copy('ជម្រើសរបស់អ្នក','Your selection')}</span>}</div>
           <h2>{plan.packageName}</h2><p className="pkg-description">{plan.description}</p>
