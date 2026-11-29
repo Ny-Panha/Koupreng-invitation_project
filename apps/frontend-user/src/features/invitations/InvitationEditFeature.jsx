@@ -1,5 +1,5 @@
 import { InvitationStudioSkeleton } from '@/shared/ui/LoadingState';
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import InvitationForm from "./InvitationForm";
 import { invitationService } from "@/features/invitations/api/invitationApi";
@@ -11,6 +11,7 @@ import { useBackendMessages } from "@/shared/i18n/useBackendMessages";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { resolveTemplateRenderer } from "../templates/registry/templateRegistry";
 import { TemplateUnavailable } from "../templates/experience/TemplateRenderGuard";
+import { useEventWorkspace } from "@/features/events/workspace/EventContext";
 import { prefetchStudioPreviewChunks } from "./studio/studioPreviewPrefetch";
 import "@/features/events/EventsFeature.css";
 
@@ -22,6 +23,12 @@ export default function InvitationEditPage() {
 
 function VerifiedInvitationEditor() {
     const { eventId, id = eventId } = useParams();
+    const workspace = useEventWorkspace();
+    const workspaceEvent = workspace?.event && String(workspace.event.id) === String(id) ? workspace.event : null;
+    const workspaceEventRef = useRef(workspaceEvent);
+    useEffect(() => {
+        workspaceEventRef.current = workspaceEvent;
+    }, [workspaceEvent]);
     const location = useLocation();
     const createEventUrl = `/app/events/new${location.search}`;
     const { user } = useAuth();
@@ -49,14 +56,15 @@ function VerifiedInvitationEditor() {
             const shouldFetchRemote = !localDraft && Boolean(id && /^\d+$/.test(String(id)));
 
             // Pre-warm the Studio preview route & experience modules while API calls run.
-            prefetchStudioPreviewChunks(localDraft?.templateCode || localDraft?.templateId);
+            const prefetchedEvent = workspaceEventRef.current;
+            prefetchStudioPreviewChunks(localDraft?.templateCode || localDraft?.templateId || prefetchedEvent?.templateCode);
 
             // 0. Fetch template catalog in parallel with event details & media to eliminate serial waterfalls.
             let catalogItems;
             let remoteInvitationPromise = null;
             let remoteMediaPromise = null;
             if (shouldFetchRemote) {
-                remoteInvitationPromise = invitationService.get(id).catch(() => null);
+                remoteInvitationPromise = prefetchedEvent ? Promise.resolve(prefetchedEvent) : invitationService.get(id).catch(() => null);
                 remoteMediaPromise = mediaService.list(id).catch(() => null);
             }
             try {
@@ -177,6 +185,7 @@ function VerifiedInvitationEditor() {
                         if (!assigned || (data.templateCode && assigned.code !== data.templateCode) || !resolveTemplateRenderer(assigned).available) {
                             setTemplateError(true); setLoading(false); return;
                         }
+                        prefetchStudioPreviewChunks(data.templateCode || assigned.code);
                         setInvitation({
                             ...data,
                             coverUrl: media?.coverImage?.fileUrl || data.coverUrl || null,

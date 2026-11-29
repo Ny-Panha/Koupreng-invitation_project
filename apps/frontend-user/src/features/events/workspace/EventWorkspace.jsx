@@ -30,11 +30,23 @@ function VerifiedWorkspace({ eventId }) {
   const location = useLocation();
   const navigate = useNavigate();
   const currentModule = location.pathname.slice(eventPath(eventId).length).replace(/^\//, "");
+  const currentModuleRef = useRef(currentModule);
+  useEffect(() => { currentModuleRef.current = currentModule; }, [currentModule]);
   const focusedStudio = currentModule === "invitation" && state.event?.eventType === "WEDDING" && state.event?.templateCode !== "event-essential";
   const overlay = !navigation.desktop || focusedStudio;
 
   useEffect(() => { setMobileDrawerOpen(false); }, [location.pathname, overlay]);
   useEffect(() => { if (mainPanel.current) mainPanel.current.scrollTop = 0; }, [location.pathname]);
+  useEffect(() => {
+    if (import.meta.env.MODE === "test" || globalThis.__vitest_worker__) return;
+    if (currentModule !== "invitation") return;
+    void import("@/features/events/workspace/EventInvitation");
+    void import("@/features/invitations/InvitationEditFeature");
+    void import("@/features/invitations/studio/studioPreviewPrefetch").then(({ prefetchStudioPreviewChunks }) => {
+      if (state.event?.templateCode) prefetchStudioPreviewChunks(state.event.templateCode);
+    });
+  }, [currentModule, state.event?.templateCode]);
+
   useEffect(() => {
     let active = true;
     if (!/^[1-9]\d*$/.test(eventId)) return;
@@ -43,6 +55,11 @@ function VerifiedWorkspace({ eventId }) {
     Promise.all([invitationService.get(eventId), invitationService.listMine(), invitationService.access?.(eventId)?.catch(() => null)])
       .then(([event, events, access]) => {
         if (!event || String(event.id) !== eventId) throw new Error("Invalid event response");
+        if (currentModuleRef.current === "invitation" && event.templateCode && import.meta.env.MODE !== "test" && !globalThis.__vitest_worker__) {
+          void import("@/features/invitations/studio/studioPreviewPrefetch").then(({ prefetchStudioPreviewChunks }) => {
+            prefetchStudioPreviewChunks(event.templateCode);
+          });
+        }
         const eventList = Array.isArray(events) ? events : [];
         const summary = eventList.find(item => String(item.id) === eventId);
         // A newer access refresh can revoke permission while event detail loads.

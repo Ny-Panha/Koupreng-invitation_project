@@ -52,6 +52,9 @@ export default function StudioUploadField({
                             <img
                                 src={resolvedSrc}
                                 alt={label}
+                                loading="lazy"
+                                decoding="async"
+                                fetchPriority="low"
                                 onError={() => setImgError(true)}
                             />
                             <div className="pe-clean-preview-hover-overlay">

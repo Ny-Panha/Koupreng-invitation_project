@@ -127,7 +127,7 @@ function CleanGalleryItem({ idx, photo, onUpload, onRemove, onDeleteSlot, canDel
             {photo?.url ? (
                 <>
                     <div className="pe-gallery-thumb-box">
-                        <img src={photo.url} alt={`Gallery ${idx + 1}`} />
+                        <img src={photo.url} alt={`Gallery ${idx + 1}`} loading="lazy" decoding="async" fetchPriority="low" />
                     </div>
                     <div className="pe-clean-actions-bar">
                         <button
@@ -208,7 +208,7 @@ function CleanStoryItem({ idx, item, onChange, onUpload, onRemoveImage, onDelete
                     {item.image ? (
                         <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
                             <div style={{ width: "100%", height: "100px", borderRadius: "8px", overflow: "hidden", border: "1px solid #e8e2d8", background: "#0f172a" }}>
-                                <img src={item.image} alt={item.title || `Story ${idx + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                                <img src={item.image} alt={item.title || `Story ${idx + 1}`} loading="lazy" decoding="async" fetchPriority="low" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                             </div>
                             <div style={{ display: "flex", gap: "4px" }}>
                                 <button
@@ -2146,6 +2146,9 @@ export default function InvitationForm({ invitation }) {
                                 <img
                                     src={form.brandMarkUrl}
                                     alt="Custom Logo"
+                                    loading="lazy"
+                                    decoding="async"
+                                    fetchPriority="low"
                                     style={{ width: 48, height: 48, objectFit: "contain", background: "#fafafa", borderRadius: 6, border: "1px solid #cbd5e1" }}
                                 />
                                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -2197,6 +2200,9 @@ export default function InvitationForm({ invitation }) {
                                 <img
                                     src="/invitations/khmer-celestial/koupreng-gold-mark.webp"
                                     alt="Template Default Logo"
+                                    loading="lazy"
+                                    decoding="async"
+                                    fetchPriority="low"
                                     style={{ width: 52, height: 38, objectFit: "contain", background: "#faf7f2", borderRadius: 6, border: "1px solid #e2d7c3" }}
                                 />
                                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -2966,7 +2972,7 @@ export default function InvitationForm({ invitation }) {
                         >
                             <div style={{ position: "relative", width: "56px", height: "56px", borderRadius: "50%", overflow: "hidden", flexShrink: 0, background: "#e2e8f0" }}>
                                 {member.image ? (
-                                    <img src={member.image} alt={member.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                                    <img src={member.image} alt={member.name} loading="lazy" decoding="async" fetchPriority="low" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                                 ) : (
                                     <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#94a3b8" }}>
                                         <User size={24} />
