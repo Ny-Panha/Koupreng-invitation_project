@@ -6,7 +6,8 @@ import AppRouter from "./router";
 
 it("reconciles every expanded customer route with the Batch 11 matrix", () => {
   const rows = inventoryRoutes(AppRouter(), "apps/frontend-user/src/app/router.jsx");
-  expect(rows).toHaveLength(111);
+  expect(rows).toHaveLength(112);
+  expect(rows.find(row => row.pattern === '/telegram')?.access).toBe('public'); // Entry is public; private data uses verified backend sessions.
   expect(rows.filter(row => row.pattern.startsWith("/app/"))).toSatisfy(items => items.every(row => row.access === "authenticated"));
   if (process.env.BATCH11_UPDATE_ROUTES) {
     mkdirSync("../../.cache/batch11", { recursive: true });

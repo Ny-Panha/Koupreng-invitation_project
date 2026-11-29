@@ -22,6 +22,8 @@ public class PaymentNotificationService {
 
     @org.springframework.beans.factory.annotation.Autowired
     private TelegramOwnerNotifications ownerNotifications;
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.koupreng.backend.telegram.application.TelegramDeliveryPresentation presentation;
 
     public void subscriptionReview(Subscription order, boolean matched) {
         if (ownerNotifications != null) ownerNotifications.subscription(order, matched ? "matched" : "review",
@@ -67,6 +69,12 @@ public class PaymentNotificationService {
         notification.setStatus(NotificationStatus.PENDING);
         notification.setTitle(title);
         notification.setMessage(message);
+        if(presentation!=null && presentation.enabled()) {
+            String reference=key.substring(key.indexOf(':')+1);
+            String state=key.startsWith("subscription-paid:")?"ACTIVE":key.startsWith("template-review:")?"REVIEW_REQUIRED":"PENDING";
+            String amount=message.lines().filter(line->line.startsWith("Amount: ")||line.startsWith("Expected: ")).findFirst().orElse("").replaceFirst("^[^:]+: ","");
+            presentation.annotateAdmin(notification,reference,state,amount);
+        }
         notification.setRecipientTelegramId(properties.getTelegramGroupIds().split(",")[0].trim());
         notification.setNextDeliveryAt(Instant.now());
         // Stored in the order's transaction. The dispatcher can only read committed rows.

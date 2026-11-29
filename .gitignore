@@ -37,6 +37,7 @@ target/
 **/target/
 dist/
 **/dist/
+**/dist-telegram/
 .vite/
 **/.vite/
 

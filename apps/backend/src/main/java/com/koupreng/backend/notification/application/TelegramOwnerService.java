@@ -27,6 +27,18 @@ public class TelegramOwnerService {
     private final TelegramGuestReminderRepository guests;
     private final TelegramUserBotProperties bot;
     private final String baseUrl;
+    private com.koupreng.backend.telegram.application.TelegramNativeExperience experience;
+    private com.koupreng.backend.telegram.application.TelegramPreferences preferences;
+    private com.koupreng.backend.telegram.application.TelegramCatalog catalog;
+    private com.koupreng.backend.telegram.application.TelegramMiniSessions miniSessions;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void telegramExperience(com.koupreng.backend.telegram.application.TelegramNativeExperience experience,
+            com.koupreng.backend.telegram.application.TelegramPreferences preferences,
+            com.koupreng.backend.telegram.application.TelegramCatalog catalog,
+            com.koupreng.backend.telegram.application.TelegramMiniSessions miniSessions) {
+        this.experience=experience;this.preferences=preferences;this.catalog=catalog;this.miniSessions=miniSessions;
+    }
 
     public TelegramOwnerService(CurrentUserService users, TelegramOwnerRepository owners,
             TelegramGuestReminderRepository guests, TelegramUserBotProperties bot, AppProperties app) {
@@ -75,33 +87,58 @@ public class TelegramOwnerService {
     }
 
     public void disconnect(Authentication authentication) {
-        owners.disconnect(users.currentUser(authentication).getId());
+        long userId=users.currentUser(authentication).getId();
+        owners.disconnect(userId);
+        if(miniSessions!=null)miniSessions.revoke(userId);
     }
 
     @org.springframework.transaction.annotation.Transactional
-    public Map<String, Object> receive(String suppliedSecret, com.fasterxml.jackson.databind.JsonNode update) {
+    public Map<String, Object> receive(String suppliedSecret, tools.jackson.databind.JsonNode update) {
         if (!bot.enabled()) throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Telegram notifications are unavailable");
         if (suppliedSecret == null || !MessageDigest.isEqual(suppliedSecret.getBytes(StandardCharsets.UTF_8),
                 bot.webhookSecret().getBytes(StandardCharsets.UTF_8))) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Invalid Telegram webhook secret");
         }
+        if(experience!=null && experience.enabled() && update.has("callback_query"))return experience.receive("USER",update);
         var message = update.path("message");
         var from = message.path("from");
         var chat = message.path("chat");
         long chatId = chat.path("id").asLong(0);
-        if (!"private".equals(chat.path("type").asText()) || chatId <= 0
+        if (!"private".equals(chat.path("type").asString()) || chatId <= 0
                 || chatId != from.path("id").asLong(0) || from.path("is_bot").asBoolean(true)
                 || message.has("forward_origin") || message.has("sender_chat") || message.has("via_bot")) {
             return Map.of();
         }
-        String[] command = message.path("text").asText().strip().split("\\s+", 2);
+        String[] command = message.path("text").asString("").strip().split("\\s+", 2);
         long updateId = update.path("update_id").asLong(-1);
         if (updateId < 0 || !owners.acceptUpdate(bot.token().substring(0, bot.token().indexOf(':')), updateId)) {
             return Map.of();
         }
+        if(experience!=null && experience.enabled()) {
+            String name=command[0].replaceFirst("@.*$","");
+            if(name.equals("/stop")) {
+                var owner=owners.activeOwner(chatId);
+                String locale=preferences.locale("USER",chatId,owner.orElse(null));
+                owner.ifPresent(miniSessions::revoke);owners.disconnectChat(chatId);guests.revoke(chatId);
+                return Map.of("method","sendMessage","chat_id",chatId,"text",catalog.text(locale,"account.disconnected"));
+            }
+            if(name.equals("/start") && command.length>1) {
+                String locale=preferences.locale("USER",chatId,owners.activeOwner(chatId).orElse(null));
+                boolean success=false;
+                if(command[1].matches("g_[A-Za-z0-9_-]{43}")) {
+                    success=guests.consumeChallenge(digest(command[1].substring(2)),chatId,Instant.now());
+                    return Map.of("method","sendMessage","chat_id",chatId,"text",catalog.text(locale,success?"notification.guest.body":"account.expired"));
+                }
+                try { success=command[1].matches("[A-Za-z0-9_-]{43}") && owners.consumeChallenge(digest(command[1]),chatId,Instant.now()); }
+                catch(DuplicateKeyException duplicate) { success=false; }
+                if(!success)return Map.of("method","sendMessage","chat_id",chatId,"text",catalog.text(locale,"account.expired"));
+                owners.activeOwner(chatId).ifPresent(userId->preferences.linked("USER",chatId,userId));
+            }
+            return experience.receive("USER",update);
+        }
         String reply = switch (command[0]) {
             case "/start" -> start(chatId, command);
-            case "/help" -> "Koupreng Invitation\n" + HELP;
+            case "/help", "/menu" -> "Koupreng Invitation\n" + HELP;
             case "/stop" -> {
                 owners.disconnectChat(chatId);
                 guests.revoke(chatId);

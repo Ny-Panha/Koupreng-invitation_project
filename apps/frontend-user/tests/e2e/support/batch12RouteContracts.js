@@ -24,12 +24,14 @@ const reportDefinition = {code:'executive',titleEn:'Executive Overview',titleKm:
 const report = {definition:reportDefinition,metadata:{snapshotId:'batch12-fictional-snapshot',generatedAt:'2026-11-05T08:00:00Z',timezone:'Asia/Phnom_Penh',filters:{},sort:'metric',direction:'ASC'},report:'executive',filteredSummary:{totalInvitations:2,totalUsers:1,confirmedReceiptsByCurrency:{USD:15,KHR:0}},rows:[{id:1,metric:'Batch12 fixture metric',value:'2'}],series:[],notices:[],totalElements:1,totalPages:1,page:0,size:20};
 const monitorEvent = {id:1201,requestId:'batch12-fictional-request',method:'GET',uri:'/api/v1/templates',path:'/api/v1/templates',endpoint:'GET /api/v1/templates',status:200,durationMs:25,timestamp:'2026-11-05T08:00:00Z',sqlQueryCount:1};
 const monitorStats = {totalRequests:1,successCount:1,clientErrorCount:0,serverErrorCount:0,slowRequestsCount:0,avgDurationMs:25,p95DurationMs:25,totalSqlQueries:1,nPlusOneCount:0,topEndpoints:[]};
+const telegramCopy = JSON.parse(readFileSync(new URL('../../../../../contracts/telegram/v71.json', import.meta.url), 'utf8')).locales;
 
 /** Installs existing base fixture plus bounded, source-shaped read overrides. */
 export async function installRouteContractFixtures(page, contract, {lang='en'}={}) {
   const unexpected = [], writes = [], errors = [];
   const isAdmin = contract.application === 'frontend-admin';
   const studio = contract.group === 'invitation';
+  const telegram = contract.group === 'telegram-mini-app';
   // Storage seeds are test initialization, not application code. Sandboxed blank
   // child frames have opaque origins and cannot access Web Storage.
   const addInit = page.addInitScript.bind(page);
@@ -58,13 +60,22 @@ export async function installRouteContractFixtures(page, contract, {lang='en'}={
     localStorage.setItem('koupreng.lang',lang); localStorage.setItem('koupreng.admin.lang',lang);
     if (local) localStorage.setItem('koupreng.wedding.drafts',JSON.stringify({'wed-batch12':{id:'wed-batch12',ownerUserId:7,templateId:'silk-heritage',templateCode:'silk-heritage',title:'Batch12 local preview',couple:{groom:'Local Dara',bride:'Local Sophea'},event:{title:'Batch12 local preview',date:'2027-12-20',venueName:'Local fixture venue'},enabledSections:{rsvp:false},extras:{languageMode:'en'}}}));
     if (anonymous) for (const storage of [localStorage,sessionStorage]) {storage.removeItem('koupreng.auth');storage.removeItem('koupreng.admin.auth');}
-  },{lang,anonymous:contract.group.startsWith('auth-'),local:contract.group==='local-preview'});
+  },{lang,anonymous:contract.group.startsWith('auth-') || telegram,local:contract.group==='local-preview'});
+  if (telegram) await page.addInitScript(() => {
+    // Deliberately empty initData: this verifies the public locked entry only.
+    window.Telegram = {WebApp:{initData:'',ready(){},expand(){},onEvent(){},offEvent(){}}};
+  });
   page.addInitScript = addInit;
   const reply = (route,data,status=200)=>route.fulfill({status,json:{data}});
   await page.route('**/api/**',async route=>{
     const request=route.request(), url=new URL(request.url()), p=url.pathname, method=request.method();
     if (!p.startsWith('/api/')) return route.fallback();
     if (method!=='GET') {writes.push({method,path:p}); return route.fulfill({status:405,json:{message:'Read-only route smoke rejects mutations'}});}
+    if (telegram) {
+      const prefix = `/api/v1/telegram/experience/${isAdmin ? 'admin' : 'user'}/`;
+      if (p===prefix+'config') return route.fulfill({json:{enabled:true,loginUrl:`http://127.0.0.1:${isAdmin ? 4174 : 4173}/login`}});
+      if (p===prefix+'screen') return route.fulfill({status:401,json:{message:'Verified session required'}});
+    }
     if (p.endsWith('/i18n/messages')) return reply(route,{messages:{}});
     // The served admin preview embeds the real user renderer and its catalog provider.
     // Exact fictional catalog reads for existing Event Essential and a new
@@ -141,6 +152,14 @@ export async function assertRouteContract(page, contract, state) {
   const heading = name=>expect(page.getByRole('heading',{name,exact:true}).first()).toBeVisible();
   const button = name=>expect(page.getByRole('button',{name}).first()).toBeVisible();
   switch (contract.group) {
+    case 'telegram-mini-app': {
+      await visible('.tg-connect-card');
+      const labels = telegramCopy[state.lang];
+      await heading(labels[contract.application === 'frontend-admin' ? 'account.adminSignIn' : 'connect']);
+      await expect(page.locator('.tg-connect-card a')).toHaveAttribute('href', /^http:\/\/127\.0\.0\.1:417[34]\/login$/);
+      await expect(page.locator('.tg-metrics')).toHaveCount(0);
+      break;
+    }
     case 'home': await visible('.kp-landing h1'); await visible('.kp-landing a[href="/templates"]'); break;
     case 'catalog': await text('Event Essential'); if(contract.expectedPathname==='/templates/browse') {await visible('.tb-card .tb-btn--preview'); await visible('.tb-card .tb-btn--primary');} else await visible('a[href*="/templates/event-essential"], a[href*="/templates/30"]'); break;
     case 'pricing': await visible('.kp-plans-page'); await text('Pro'); await visible('.kp-plan-price'); break;

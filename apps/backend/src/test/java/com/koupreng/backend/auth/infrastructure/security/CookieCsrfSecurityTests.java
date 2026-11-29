@@ -62,6 +62,30 @@ class CookieCsrfSecurityTests {
     @MockitoBean private JwtDecoder jwtDecoder;
     @MockitoBean private AppUserRepository userRepository;
     @MockitoBean private UserAuthCacheService authCache;
+    @MockitoBean private com.koupreng.backend.notification.application.TelegramOwnerService telegram;
+
+    @Test
+    void telegramWebhookUsesItsOwnSecretWithoutBrowserCsrfOrJwt() throws Exception {
+        when(telegram.receive(org.mockito.ArgumentMatchers.eq("webhook-proof"), any()))
+                .thenReturn(java.util.Map.of("method", "sendMessage", "chat_id", 123L, "text", "Test reply"));
+        mockMvc.perform(post("/api/v1/telegram/user/webhook")
+                        .header("X-Telegram-Bot-Api-Secret-Token", "webhook-proof")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"update_id\":1}"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.method")
+                        .value("sendMessage"));
+    }
+
+    @Test
+    void csrfExemptionDoesNotBypassTheTelegramSecretBoundary() throws Exception {
+        when(telegram.receive(org.mockito.ArgumentMatchers.eq("wrong"), any()))
+                .thenThrow(new com.koupreng.backend.shared.exception.ApiException(
+                        org.springframework.http.HttpStatus.FORBIDDEN, "Invalid Telegram webhook secret"));
+        mockMvc.perform(post("/api/v1/telegram/user/webhook")
+                        .header("X-Telegram-Bot-Api-Secret-Token", "wrong")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"update_id\":2}"))
+                .andExpect(status().isForbidden());
+    }
 
     @Test
     void crossOriginCookieLoginProvidesProofForTheFirstMutationWithoutReload() throws Exception {

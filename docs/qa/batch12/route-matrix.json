@@ -3,6 +3,18 @@
   "routes": [
     {
       "application": "frontend-user",
+      "pattern": "/telegram",
+      "accessRequirement": "public",
+      "concreteUrl": "/telegram",
+      "expectedPathname": "/telegram",
+      "group": "telegram-mini-app",
+      "readinessContract": "Telegram branded locked entry, language choice and safe existing-site sign-in handoff; no private data without verified session",
+      "smokeStatus": "PASS - authenticated browser fallback matrix; SDK emulated, no genuine Telegram launch claim",
+      "functionalCoverage": "Telegram V7.1 component/backend/security and isolated QA browser checks",
+      "evidence": "docs/telegram/V7_1_PROGRESS.md"
+    },
+    {
+      "application": "frontend-user",
       "pattern": "/templates/:id/preview",
       "concreteUrl": "/templates/event-essential/preview",
       "expectedPathname": "/templates/event-essential/preview",
@@ -1335,6 +1347,18 @@
     },
     {
       "application": "frontend-admin",
+      "pattern": "/telegram/admin",
+      "accessRequirement": "public",
+      "concreteUrl": "/telegram/admin",
+      "expectedPathname": "/telegram/admin",
+      "group": "telegram-mini-app",
+      "readinessContract": "Telegram branded locked entry, language choice and safe existing-site sign-in handoff; no private data without verified session",
+      "smokeStatus": "PASS - authenticated browser fallback matrix; SDK emulated, no genuine Telegram launch claim",
+      "functionalCoverage": "Telegram V7.1 component/backend/security and isolated QA browser checks",
+      "evidence": "docs/telegram/V7_1_PROGRESS.md"
+    },
+    {
+      "application": "frontend-admin",
       "pattern": "/login",
       "concreteUrl": "/login",
       "expectedPathname": "/login",
@@ -1620,6 +1644,17 @@
       "smokeStatus": "PASS - Chromium; fictional read-only DTOs",
       "functionalCoverage": "See scoped journey tests; leaf smoke verifies read/render only",
       "evidence": "batch12-route-content.spec.js; 174-case final run; route-specific content/controls; no opaque shell assertion"
+    }
+  ],
+  "extensions": [
+    {
+      "date": "2026-11-29",
+      "program": "Telegram V7.1",
+      "patternsAdded": [
+        "/telegram",
+        "/telegram/admin"
+      ],
+      "evidence": "docs/telegram/V7_1_PROGRESS.md"
     }
   ]
 }

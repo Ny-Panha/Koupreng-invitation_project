@@ -39,6 +39,8 @@ public class PaymentNotificationDispatcher {
     private final TelegramOwnerRepository owners;
     private final TelegramGuestReminderRepository guestReminders;
     private final HttpClient client;
+    @Autowired
+    private com.koupreng.backend.telegram.application.TelegramDeliveryPresentation presentation;
 
     @Autowired
     public PaymentNotificationDispatcher(NotificationRepository repository, PaymentProperties properties,
@@ -86,11 +88,14 @@ public class PaymentNotificationDispatcher {
                     n.setStatus(NotificationStatus.CANCELLED);
                     return null;
                 }
+                var rendered=presentation==null?null:presentation.render(n,Instant.now());
+                if(rendered!=null && !rendered.allowed()){n.setStatus(NotificationStatus.CANCELLED);return null;}
+                if(rendered!=null && rendered.deferredUntil()!=null){n.setNextDeliveryAt(rendered.deferredUntil());return null;}
                 n.setDeliveryAttempts(n.getDeliveryAttempts() + 1);
                 n.setTelegramDeliveryInFlight(scheduled);
                 n.setNextDeliveryAt(Instant.now().plusSeconds(60));
-                return new Delivery(n.getRecipientTelegramId(), n.getTitle() + "\n\n" + n.getMessage(),
-                        ownerDelivery, scheduled, n.getDeliveryAttempts());
+                return new Delivery(n.getRecipientTelegramId(), rendered==null?n.getTitle() + "\n\n" + n.getMessage():rendered.text(),
+                        ownerDelivery, scheduled, n.getDeliveryAttempts(),rendered!=null&&rendered.html(),rendered==null?Map.of():rendered.replyMarkup());
             });
             if (delivery == null) continue;
             DeliveryResult result = send(id, delivery);
@@ -104,7 +109,7 @@ public class PaymentNotificationDispatcher {
                     if (result.providerId() != null) n.setProviderMessageId(result.providerId());
                     n.setErrorMessage(null);
                 } else if (result.retrySeconds() > 0 && delivery.attempt() < 3) {
-                    if (delivery.scheduled()) n.setNextDeliveryAt(Instant.now().plusSeconds(result.retrySeconds()));
+                    n.setNextDeliveryAt(Instant.now().plusSeconds(result.retrySeconds()));
                     n.setErrorMessage("Temporary Telegram delivery failure. Retry scheduled.");
                 } else {
                     n.setStatus(NotificationStatus.FAILED);
@@ -128,7 +133,7 @@ public class PaymentNotificationDispatcher {
     private DeliveryResult send(Long id, Delivery delivery) {
         try {
             HttpRequest request = request(id, delivery);
-            if (delivery.scheduled()) {
+            if (delivery.owner()) {
                 var response = client.send(request, HttpResponse.BodyHandlers.ofString());
                 DeliveryResult result = scheduledResult(response);
                 if (!result.sent()) log.warn("Telegram scheduled delivery failed id={} status={}", id, response.statusCode());
@@ -171,14 +176,16 @@ public class PaymentNotificationDispatcher {
                 : properties.getTelegramBotUrl() + "/internal/payment-notifications";
         var request = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(15)).header("Content-Type", "application/json");
-        var body = delivery.owner()
-                ? Map.of("chat_id", delivery.chatId(), "text", delivery.text())
-                : Map.of("notificationId", id.toString(), "chatId", delivery.chatId(), "text", delivery.text());
+        var body=new java.util.LinkedHashMap<String,Object>();
+        if(delivery.owner()){body.put("chat_id",delivery.chatId());body.put("text",delivery.text());}
+        else {body.put("notificationId",id.toString());body.put("chatId",delivery.chatId());body.put("text",delivery.text());}
+        if(delivery.html())body.put(delivery.owner()?"parse_mode":"parseMode","HTML");
+        if(!delivery.replyMarkup().isEmpty())body.put(delivery.owner()?"reply_markup":"replyMarkup",delivery.replyMarkup());
         if (!delivery.owner()) request.header("X-ADMIN-PAYMENT-SECRET", properties.getAdminSecret());
         return request.POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body))).build();
     }
 
-    private record Delivery(String chatId, String text, boolean owner, boolean scheduled, int attempt) {}
+    private record Delivery(String chatId, String text, boolean owner, boolean scheduled, int attempt,boolean html,Map<String,Object> replyMarkup) {}
 
     private record DeliveryResult(boolean sent, int retrySeconds, String providerId, String error) {
         static DeliveryResult success(String providerId) {

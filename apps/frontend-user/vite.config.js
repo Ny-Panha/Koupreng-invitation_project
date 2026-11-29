@@ -82,14 +82,17 @@ export default defineConfig(({ mode }) => {
           target: `http://127.0.0.1:${backendPort}`,
           changeOrigin: true,
         },
-        "/telegram": {
+        "/telegram/webhook": {
           target: `http://127.0.0.1:${telegramBotPort}`,
           changeOrigin: true,
         },
       },
     },
     build: {
+      outDir: mode === 'telegram' ? 'dist-telegram' : 'dist',
+      copyPublicDir: mode !== 'telegram',
       rollupOptions: {
+        input: fileURLToPath(new URL(mode === 'telegram' ? './telegram.html' : './index.html', import.meta.url)),
         output: {
           manualChunks(id) {
             if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/') || id.includes('node_modules/react-router')) {

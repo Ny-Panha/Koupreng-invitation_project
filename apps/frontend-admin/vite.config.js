@@ -31,5 +31,12 @@ export default defineConfig(({ mode }) => {
       environment: 'happy-dom',
       setupFiles: ['./src/test/setup.js'],
     },
+    build: {
+      outDir: mode === 'telegram' ? 'dist-telegram' : 'dist',
+      copyPublicDir: mode !== 'telegram',
+      rollupOptions: {
+        input: fileURLToPath(new URL(mode === 'telegram' ? './telegram-admin.html' : './index.html', import.meta.url)),
+      },
+    },
   }
 })

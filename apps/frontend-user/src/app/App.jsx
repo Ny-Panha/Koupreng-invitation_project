@@ -27,6 +27,7 @@ function App() {
     document.documentElement.lang = lang;
   }, [lang]);
   useEffect(() => {
+    if (window.location.pathname === '/telegram') return;
     initTelegramWebApp();
     window.addEventListener(TELEGRAM_WEB_APP_READY_EVENT, initTelegramWebApp);
     const isEmbed = new URLSearchParams(window.location.search).has("embed");
@@ -42,6 +43,7 @@ function App() {
     }
     return () => window.removeEventListener(TELEGRAM_WEB_APP_READY_EVENT, initTelegramWebApp);
   }, []);
+  if (window.location.pathname === '/telegram') return <Router><AppRouter /></Router>;
   return (
     <AuthProvider>
       <QueryProvider>

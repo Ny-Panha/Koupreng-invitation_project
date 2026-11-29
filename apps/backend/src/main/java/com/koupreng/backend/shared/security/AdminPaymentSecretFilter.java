@@ -25,6 +25,7 @@ public class AdminPaymentSecretFilter extends OncePerRequestFilter {
     public static final String ADMIN_PAYMENT_SECRET_HEADER = "X-ADMIN-PAYMENT-SECRET";
     private static final List<String> PROTECTED_PATH_PREFIXES = List.of(
             "/api/v1/internal/template-payments/",
+            "/api/v1/internal/telegram/",
             "/api/v1/internal/subscription-payments/"
     );
 

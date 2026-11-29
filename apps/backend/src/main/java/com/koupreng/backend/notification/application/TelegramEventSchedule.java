@@ -37,6 +37,8 @@ public class TelegramEventSchedule {
     private final LocalTime deliveryTime;
     private final boolean dailyReports;
     private final TransactionTemplate transaction;
+    @org.springframework.beans.factory.annotation.Autowired
+    private com.koupreng.backend.telegram.application.TelegramDeliveryPresentation presentation;
 
     public TelegramEventSchedule(TelegramUserBotProperties bot, TelegramOwnerRepository owners,
             GuestRepository guests, TelegramGuestReminderRepository guestReminders, RsvpRepository rsvps,
@@ -114,11 +116,22 @@ public class TelegramEventSchedule {
             if (!due.isAfter(since) || due.isAfter(now)) continue;
             long days = ChronoUnit.DAYS.between(date, event.date());
             if (COUNTDOWN_DAYS.contains(days)) {
+                if(presentation!=null && presentation.enabled()) {
+                    presentation.enqueue(event.userId(),"countdown:"+event.id()+":"+event.date()+":"+days,"countdown",
+                            java.util.Map.of("eventId",event.id(),"event",event.title(),"days",days,"date",event.date().toString(),"link",link));
+                } else
                 owners.enqueue(event.userId(), "countdown:" + event.id() + ":" + event.date() + ":" + days,
                         "រាប់ថ្ងៃថយក្រោយ / Event countdown",
                         event.title() + "\n" + days + " ថ្ងៃ / days · " + event.date() + "\n" + link);
             }
             if (dailyReports) {
+                if(presentation!=null && presentation.enabled()) {
+                    var counts=rsvps.summarizeByInvitationId(event.id());
+                    presentation.enqueue(event.userId(),"rsvp-daily:"+event.id()+":"+date,"daily",java.util.Map.ofEntries(java.util.Map.entry("eventId",event.id()),
+                            java.util.Map.entry("event",event.title()),java.util.Map.entry("date",date.toString()),java.util.Map.entry("total",guests.countByInvitationId(event.id())),java.util.Map.entry("yes",counts.getAttending()),
+                            java.util.Map.entry("no",counts.getNotAttending()),java.util.Map.entry("pending",rsvps.countPendingGuests(event.id())),java.util.Map.entry("maybe",counts.getMaybe()),java.util.Map.entry("expected",counts.getTotalAttendeeCount()),java.util.Map.entry("link",link+"/rsvp")));
+                    continue;
+                }
                 if (report == null) report = rsvpSummary(event.id());
                 owners.enqueue(event.userId(), "rsvp-daily:" + event.id() + ":" + date,
                         "របាយការណ៍ការចូលរួម / Daily RSVP report",

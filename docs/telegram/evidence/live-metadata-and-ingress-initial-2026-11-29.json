@@ -1,0 +1,153 @@
+{
+  "date": "2026-11-29",
+  "classification": "LIVE Telegram metadata and real HTTPS transport; forged-session/webhook probes are SIMULATED adversarial inputs, not genuine Telegram updates",
+  "checks": [
+    {
+      "name": "distinct_tokens",
+      "passed": true
+    },
+    {
+      "name": "distinct_webhook_secrets",
+      "passed": true
+    },
+    {
+      "name": "automatic_settlement_disabled",
+      "passed": true
+    },
+    {
+      "name": "user_getMe",
+      "passed": true,
+      "username": "kouprengggggg_INVITATION_bot"
+    },
+    {
+      "name": "user_webhook",
+      "passed": true,
+      "pending": 0
+    },
+    {
+      "name": "user_group_privacy_disabled",
+      "passed": false
+    },
+    {
+      "name": "admin_getMe",
+      "passed": true,
+      "username": "kouprenggg_bot"
+    },
+    {
+      "name": "admin_webhook",
+      "passed": true,
+      "pending": 0
+    },
+    {
+      "name": "admin_group_privacy_disabled",
+      "passed": true
+    },
+    {
+      "name": "admin_group_administrator",
+      "passed": true
+    },
+    {
+      "name": "payway_source_is_configured_bot_in_group",
+      "passed": true,
+      "username": "PayWayByABA_bot"
+    },
+    {
+      "name": "HTTPS GET /telegram",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "HTTPS GET /telegram/admin",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "HTTPS GET /api/v1/telegram/experience/user/config",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "HTTPS GET /api/v1/telegram/experience/admin/config",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "HTTPS GET /api/v1/telegram/experience/user/screen",
+      "passed": true,
+      "status": 401
+    },
+    {
+      "name": "HTTPS GET /api/v1/telegram/experience/admin/screen",
+      "passed": true,
+      "status": 401
+    },
+    {
+      "name": "HTTPS GET /.env",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "name": "HTTPS GET /api/v1/admin/users",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "name": "HTTPS GET /api/v1/internal/telegram/admin-update",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "name": "HTTPS GET /actuator/env",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "name": "HTTPS GET /swagger-ui/index.html",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "name": "HTTPS GET /docs",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "name": "HTTPS GET /@vite/client",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "name": "HTTPS GET /src/main.jsx",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "name": "HTTPS GET /uploads/private.png",
+      "passed": true,
+      "status": 404
+    },
+    {
+      "name": "user_wrong_secret_rejected",
+      "passed": true,
+      "status": 403
+    },
+    {
+      "name": "user_forged_session_rejected",
+      "passed": true,
+      "status": 401
+    },
+    {
+      "name": "admin_wrong_secret_rejected",
+      "passed": true,
+      "status": 403
+    },
+    {
+      "name": "admin_forged_session_rejected",
+      "passed": true,
+      "status": 401
+    }
+  ],
+  "passed": 29,
+  "failed": 1,
+  "real_bank_verified": false
+}

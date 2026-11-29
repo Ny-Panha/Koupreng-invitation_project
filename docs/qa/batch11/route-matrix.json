@@ -3,11 +3,36 @@
   "date": "2026-11-05",
   "method": "Executed React route factories; layout/index at the same URL coalesced into one pattern. Runtime evidence is separate from historical modernization status.",
   "declaredCounts": {
-    "frontend-user": 111,
-    "frontend-admin": 24,
-    "total": 135
+    "frontend-user": 112,
+    "frontend-admin": 25,
+    "total": 137
   },
   "routes": [
+    {
+      "application": "frontend-user",
+      "routePattern": "/telegram",
+      "accessRequirement": "public",
+      "index": false,
+      "canonicalDestination": "/telegram",
+      "visibility": "public locked entry",
+      "requiredParameters": [],
+      "queryHashSemantics": "Screen/event/reference are navigation hints only; signed bot-specific initData and backend permissions authorize data.",
+      "existingComponent": "TelegramPage",
+      "routeSource": "apps/frontend-user/src/app/router.jsx",
+      "expectedStatus": "Locked fallback or verified linked-account content",
+      "actualObservedStatus": "Browser fixture matrix verified; genuine Telegram launch remains separately tracked",
+      "automatedTest": [
+        "src/features/telegram/MiniApp.test.jsx"
+      ],
+      "evidenceReference": [
+        "docs/telegram/V7_1_PROGRESS.md"
+      ],
+      "modernizationStatus": "Telegram V7.1 extension",
+      "effectiveAccessRequirement": "Backend linked account and USER/ADMIN token context; ADMIN additionally requires existing RBAC",
+      "remainingLimitations": [
+        "Public page entry does not grant Telegram identity or private data access."
+      ]
+    },
     {
       "application": "frontend-user",
       "routePattern": "/templates/:id/preview",
@@ -3693,6 +3718,31 @@
     },
     {
       "application": "frontend-admin",
+      "routePattern": "/telegram/admin",
+      "accessRequirement": "public",
+      "index": false,
+      "canonicalDestination": "/telegram/admin",
+      "visibility": "public locked entry",
+      "requiredParameters": [],
+      "queryHashSemantics": "Screen/event/reference are navigation hints only; signed bot-specific initData and backend permissions authorize data.",
+      "existingComponent": "TelegramPage",
+      "routeSource": "apps/frontend-admin/src/app/App.jsx",
+      "expectedStatus": "Locked fallback or verified linked-account content",
+      "actualObservedStatus": "Browser fixture matrix verified; genuine Telegram launch remains separately tracked",
+      "automatedTest": [
+        "src/features/telegram/MiniApp.test.jsx"
+      ],
+      "evidenceReference": [
+        "docs/telegram/V7_1_PROGRESS.md"
+      ],
+      "modernizationStatus": "Telegram V7.1 extension",
+      "effectiveAccessRequirement": "Backend linked account and USER/ADMIN token context; ADMIN additionally requires existing RBAC",
+      "remainingLimitations": [
+        "Public page entry does not grant Telegram identity or private data access."
+      ]
+    },
+    {
+      "application": "frontend-admin",
       "routePattern": "/login",
       "index": false,
       "canonicalDestination": "/login",
@@ -4499,5 +4549,16 @@
     "destinationOrContainerOnlyPatterns": 47,
     "pendingDedicatedRouteSmokePatterns": 105,
     "legacyAliasDestinationPatterns": 34
-  }
+  },
+  "extensions": [
+    {
+      "date": "2026-11-29",
+      "program": "Telegram V7.1",
+      "patternsAdded": [
+        "/telegram",
+        "/telegram/admin"
+      ],
+      "evidence": "docs/telegram/V7_1_PROGRESS.md"
+    }
+  ]
 }

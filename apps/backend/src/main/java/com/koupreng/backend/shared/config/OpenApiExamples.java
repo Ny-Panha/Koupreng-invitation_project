@@ -15,6 +15,12 @@ final class OpenApiExamples {
 
     static List<NamedExample> forRequestType(Class<?> requestType) {
         return switch (requestType.getSimpleName()) {
+            case "Exchange" -> one("telegramMiniSession", "Requires fresh, genuinely signed Telegram initData from the matching bot", """
+                    {"initData":"<telegram-signed-init-data>","nonce":"isolated_client_nonce_32_characters_minimum"}
+                    """);
+            case "Preferences" -> one("telegramPreferences", "Update this account's shared Telegram preferences", """
+                    {"locale":"km","timezone":"Asia/Phnom_Penh","publication":true,"rsvp":true,"payment":true,"countdown":true,"daily":true,"quietStart":"22:00:00","quietEnd":"07:00:00"}
+                    """);
             case "CinematicAccess" -> one("invitationAccess", "Use existing invitation access; public invitations accept null tokens", """
                     {"accessToken":null,"inviteToken":null}
                     """);

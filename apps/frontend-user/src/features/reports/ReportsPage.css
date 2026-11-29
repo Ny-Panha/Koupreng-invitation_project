@@ -489,7 +489,7 @@
 
 .owner-report-heading p {
   margin: 4px 0 0;
-  color: #6b7280;
+  color: var(--ui-theme-muted);
   font-size: 0.875rem;
 }
 
@@ -547,7 +547,7 @@
 }
 
 .owner-report-metric span {
-  color: #6b7280;
+  color: var(--ui-theme-muted);
   font-size: 0.875rem;
 }
 
@@ -559,7 +559,7 @@
 
 .owner-report-message {
   margin: 0;
-  color: #6b7280;
+  color: var(--ui-theme-muted);
   font-size: 0.875rem;
 }
 
@@ -636,7 +636,7 @@
 
 .money-card > small {
   margin-top: 8px;
-  color: #6b7280;
+  color: var(--ui-theme-muted);
   font-size: 0.75rem;
 }
 

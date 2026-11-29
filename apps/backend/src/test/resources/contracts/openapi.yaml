@@ -93,6 +93,46 @@ tags:
 - name: Events
   description: ADMIN-only lifecycle operations for the legacy event model.
 paths:
+  /api/v1/telegram/experience/{context}/preferences:
+    put:
+      tags:
+      - telegram-experience-controller
+      summary: Save
+      operationId: save
+      parameters:
+      - name: context
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Preferences"
+            examples:
+              telegramPreferences:
+                summary: Update this account's shared Telegram preferences
+                value:
+                  locale: km
+                  timezone: Asia/Phnom_Penh
+                  publication: true
+                  rsvp: true
+                  payment: true
+                  countdown: true
+                  daily: true
+                  quietStart: 22:00:00
+                  quietEnd: 07:00:00
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Preferences"
+      security:
+      - bearerAuth: []
   /api/v1/invitations/{invitationId}/seating/tables/{tableId}:
     put:
       tags:
@@ -272,7 +312,7 @@ paths:
       summary: Save the event floor-plan layout
       description: "Requires event ownership, seating entitlement and the last retrieved\
         \ version. Stale versions return 409 without overwriting edits."
-      operationId: save
+      operationId: save_1
       parameters:
       - name: invitationId
         in: path
@@ -1021,7 +1061,7 @@ paths:
       tags:
       - Invitation Tickets
       summary: Save
-      operationId: save_1
+      operationId: save_2
       parameters:
       - name: eventId
         in: path
@@ -1670,6 +1710,66 @@ paths:
       - telegram-owner-controller
       summary: Disconnect Telegram account
       operationId: disconnect
+      responses:
+        "204":
+          description: No Content
+      security:
+      - bearerAuth: []
+  /api/v1/telegram/experience/{context}/session:
+    post:
+      tags:
+      - telegram-experience-controller
+      summary: Exchange
+      operationId: exchange
+      parameters:
+      - name: context
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Exchange"
+            examples:
+              telegramMiniSession:
+                summary: "Requires fresh, genuinely signed Telegram initData from\
+                  \ the matching bot"
+                value:
+                  initData: <telegram-signed-init-data>
+                  nonce: isolated_client_nonce_32_characters_minimum
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+      security: []
+    delete:
+      tags:
+      - telegram-experience-controller
+      summary: Revoke
+      operationId: revoke
+      parameters:
+      - name: context
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+      security: []
+  /api/v1/telegram/experience/user/disconnect:
+    post:
+      tags:
+      - telegram-experience-controller
+      summary: Disconnect
+      operationId: disconnect_1
       responses:
         "204":
           description: No Content
@@ -5565,6 +5665,94 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseSettings"
+  /api/v1/telegram/experience/{context}/screen:
+    get:
+      tags:
+      - telegram-experience-controller
+      summary: Screen
+      operationId: screen
+      parameters:
+      - name: context
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: screen
+        in: query
+        required: false
+        schema:
+          type: string
+          default: home
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+        example: 0
+      - name: eventId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 0
+        example: 1
+      - name: ref
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ""
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ""
+      - name: filter
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ""
+      - name: range
+        in: query
+        required: false
+        schema:
+          type: string
+          default: last7
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Screen"
+      security:
+      - bearerAuth: []
+  /api/v1/telegram/experience/{context}/config:
+    get:
+      tags:
+      - telegram-experience-controller
+      summary: Config
+      operationId: config
+      parameters:
+      - name: context
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+      security: []
   /api/v1/public/packages:
     get:
       tags:
@@ -8418,6 +8606,29 @@ paths:
       - bearerAuth: []
 components:
   schemas:
+    Preferences:
+      type: object
+      properties:
+        locale:
+          type: string
+        timezone:
+          type: string
+        publication:
+          type: boolean
+        rsvp:
+          type: boolean
+        payment:
+          type: boolean
+        countdown:
+          type: boolean
+        daily:
+          type: boolean
+        quietStart:
+          type: string
+          format: time-local
+        quietEnd:
+          type: string
+          format: time-local
     EventTableRequest:
       type: object
       properties:
@@ -9442,9 +9653,9 @@ components:
         publishedAt:
           type: string
           format: date-time
-        published:
-          type: boolean
         draft:
+          type: boolean
+        published:
           type: boolean
     UpdateProfileRequest:
       type: object
@@ -9930,6 +10141,18 @@ components:
         expiresAt:
           type: string
           format: date-time
+    Exchange:
+      type: object
+      properties:
+        initData:
+          type: string
+          description: Raw signed Telegram Mini App initData; never log or persist
+            it
+          writeOnly: true
+        nonce:
+          type: string
+          description: Random per-client nonce for idempotent session exchange
+          writeOnly: true
     GuestReminderLinkRequest:
       type: object
       properties:
@@ -11881,6 +12104,72 @@ components:
           type: boolean
         connected:
           type: boolean
+    Row:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+        action:
+          type: string
+        eventId:
+          type: integer
+          format: int64
+        image:
+          type: string
+        url:
+          type: string
+    Screen:
+      type: object
+      properties:
+        context:
+          type: string
+        locale:
+          type: string
+        screen:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        linked:
+          type: boolean
+        metrics:
+          type: object
+          additionalProperties:
+            type: string
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/Row"
+        actions:
+          type: array
+          items:
+            type: string
+        page:
+          type: integer
+          format: int32
+        hasNext:
+          type: boolean
+        eventId:
+          type: integer
+          format: int64
+        preferences:
+          $ref: "#/components/schemas/Preferences"
+        handoff:
+          type: string
+        miniUrl:
+          type: string
+        refreshedAt:
+          type: string
+          format: date-time
     ApiResponseListPublicPackageResponse:
       type: object
       properties:
@@ -12856,24 +13145,6 @@ components:
         totalPages:
           type: integer
           format: int32
-    Row:
-      type: object
-      properties:
-        guest:
-          $ref: "#/components/schemas/GuestResponse"
-        rsvpStatus:
-          type: string
-        attendeeCount:
-          type: integer
-          format: int32
-        respondedAt:
-          type: string
-          format: date-time
-        checkedIn:
-          type: boolean
-        checkedInAt:
-          type: string
-          format: date-time
     ApiResponseGuestOverviewResponse:
       type: object
       properties:

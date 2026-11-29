@@ -23,7 +23,6 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import java.math.BigDecimal;
-import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
@@ -237,7 +236,8 @@ class SubscriptionIntegrityMySqlTests {
         template.setExpiresAt(Instant.now().plusSeconds(120));
         templates.saveAndFlush(template);
         jdbc.sql("UPDATE template_payment_orders SET created_at = :created WHERE order_code = :code")
-                .param("created", Timestamp.from(bankMinute)).param("code", template.getOrderCode()).update();
+                .param("created", java.time.LocalDateTime.ofInstant(bankMinute, java.time.ZoneOffset.UTC))
+                .param("code", template.getOrderCode()).update();
 
         assertEquals(SubscriptionPaymentDetectionStatus.REVIEW_REQUIRED,
                 service.reconcileDirectPayWayAlert(directAlert(subscription, bankMinute)).status());
@@ -302,7 +302,11 @@ class SubscriptionIntegrityMySqlTests {
 
     private void setCheckoutCreatedAt(Subscription order, Instant created) {
         jdbc.sql("UPDATE subscriptions SET created_at = :created WHERE order_code = :code")
-                .param("created", Timestamp.from(created)).param("code", order.getOrderCode()).update();
+                // Hibernate maps Instant to UTC DATETIME; Timestamp would use the laptop's timezone.
+                .param("created", java.time.LocalDateTime.ofInstant(created, java.time.ZoneOffset.UTC))
+                .param("code", order.getOrderCode()).update();
+        assertEquals(created, subscriptions.findById(order.getId()).orElseThrow().getCreatedAt(),
+                "The JDBC fixture timestamp must roundtrip through Hibernate without a timezone shift");
     }
 
     private TelegramDetectSubscriptionPaymentRequest directAlert(Subscription order, Instant bankMinute) {
