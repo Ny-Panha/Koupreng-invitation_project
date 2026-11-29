@@ -223,8 +223,11 @@ function EventCreateSession({ user }) {
     let active = true;
     setLoading(true); setRecommendationError("");
     api.get("/v1/templates/recommendations", { skipAuth: true, params: { eventType: type, style: style || undefined, language, pricePreference: price } })
-      .then(unwrap).then(items => {
+      .then(unwrap).then(rawItems => {
         if (!active) return;
+        let items = (Array.isArray(rawItems) ? rawItems : [])
+          .map(row => (row?.template ? row : row?.id ? { template: row, styleMatch: Boolean(row.styleMatch) } : null))
+          .filter(Boolean);
         const preferred = intentTemplate.current;
         if (preferred && preferred.supportedEventTypes?.includes(type)
             && (!preferred.supportedLanguages?.length || preferred.supportedLanguages.includes(language))

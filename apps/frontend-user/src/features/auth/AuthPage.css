@@ -924,8 +924,12 @@
 }
 
 /* Submit disabled state */
-.auth-submit:disabled {
-    opacity: 0.45;
+.auth-submit:disabled,
+.auth-shell .auth-submit:disabled {
+    background: var(--ui-theme-disabled-bg, #ebe6db);
+    color: var(--ui-theme-disabled, #525f58);
+    border: 1px solid var(--ui-theme-border, #e4dccd);
+    opacity: 1;
     cursor: not-allowed;
 }
 

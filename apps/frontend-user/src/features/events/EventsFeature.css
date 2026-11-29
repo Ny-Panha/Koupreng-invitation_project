@@ -611,9 +611,13 @@
     font-weight: 650;
     font-family: inherit;
     cursor: pointer;
-    transition: all 160ms ease;
+    transition: background-color 160ms var(--ui-ease-out, ease), border-color 160ms var(--ui-ease-out, ease), color 160ms var(--ui-ease-out, ease), transform 140ms var(--ui-ease-out, ease);
     text-decoration: none;
     border: 1px solid transparent;
+}
+
+.event-card-btn:active {
+    transform: scale(0.97);
 }
 
 .event-card-btn:focus-visible {
@@ -662,7 +666,11 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: all 0.18s ease;
+    transition: background-color 0.18s var(--ui-ease-out, ease), border-color 0.18s var(--ui-ease-out, ease), color 0.18s var(--ui-ease-out, ease), transform 0.14s var(--ui-ease-out, ease);
+}
+
+.event-card-dots-btn:active {
+    transform: scale(0.96);
 }
 
 .event-card-dots-btn:hover,
@@ -819,7 +827,11 @@
     font-size: 13.5px;
     font-weight: 650;
     cursor: pointer;
-    transition: all 0.16s ease;
+    transition: background-color 0.16s var(--ui-ease-out, ease), border-color 0.16s var(--ui-ease-out, ease), color 0.16s var(--ui-ease-out, ease), transform 0.14s var(--ui-ease-out, ease);
+}
+
+.events-filter-reset-btn:active {
+    transform: scale(0.97);
 }
 
 .events-filter-reset-btn:hover {
@@ -1438,7 +1450,11 @@
     font-weight: 650;
     font-family: inherit;
     cursor: pointer;
-    transition: all 0.16s ease;
+    transition: background-color 0.16s var(--ui-ease-out, ease), border-color 0.16s var(--ui-ease-out, ease), color 0.16s var(--ui-ease-out, ease), transform 0.14s var(--ui-ease-out, ease);
+}
+
+.events-view-btn:active {
+    transform: scale(0.97);
 }
 
 .events-view-btn:hover {
@@ -1483,7 +1499,11 @@
     font-weight: 650;
     font-family: inherit;
     cursor: pointer;
-    transition: all 0.16s ease;
+    transition: background-color 0.16s var(--ui-ease-out, ease), border-color 0.16s var(--ui-ease-out, ease), color 0.16s var(--ui-ease-out, ease), transform 0.14s var(--ui-ease-out, ease);
+}
+
+.events-period-tab:active {
+    transform: scale(0.97);
 }
 
 .events-period-tab:hover {

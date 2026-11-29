@@ -254,7 +254,7 @@
     font-weight: 600;
     font-size: 14.5px;
     cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
     margin-top: 12px;
     font-family: inherit;
     display: inline-flex;
@@ -264,11 +264,18 @@
 }
 
 .profile-save-btn:hover:not(:disabled) {
-    filter: brightness(1.08);
+    background: var(--ui-theme-action-hover);
+}
+
+.profile-save-btn:active:not(:disabled) {
+    transform: scale(0.97);
 }
 
 .profile-save-btn:disabled {
-    opacity: 0.5;
+    background: var(--ui-theme-disabled-bg, #ebe6db);
+    color: var(--ui-theme-disabled, #525f58);
+    border: 1px solid var(--ui-theme-border);
+    opacity: 1;
     cursor: not-allowed;
 }
 

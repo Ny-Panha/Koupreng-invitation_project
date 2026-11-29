@@ -128,69 +128,95 @@
 /* ─── Summary stats ─── */
 .wg-summary {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
     margin-bottom: 24px;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: var(--ui-theme-shadow, 0 4px 16px rgba(93, 67, 32, 0.05));
 }
 
 .wg-sum-card {
     display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 20px;
-    background: var(--app-surface);
-    border: 1px solid var(--app-border);
-    border-radius: 16px;
-    box-shadow: 0 4px 16px rgba(93, 67, 32, 0.05);
-    transition: transform 0.2s, box-shadow 0.2s;
+    flex-direction: row-reverse;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 18px 20px;
+    background: transparent;
+    border: 0;
+    border-inline-end: 1px solid var(--app-border);
+    border-radius: 0;
+    box-shadow: none;
+    transition: background-color 180ms var(--ui-ease-out, ease);
+}
+
+.wg-sum-card:last-child {
+    border-inline-end: 0;
+}
+
+.wg-sum-card > div:last-child {
+    min-width: 0;
+    flex: 1;
 }
 
 .wg-sum-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(93, 67, 32, 0.1);
+    background: var(--ui-theme-hover, rgba(23, 49, 40, 0.025));
 }
 
-.wg-sum-total {
-    background: linear-gradient(135deg, #B0926A, #8a6f4f);
-    border-color: #B0926A;
-    color: #fff;
+.wg-sum-card.wg-sum-total {
+    background: var(--ui-theme-action, #173128);
+    color: var(--ui-theme-on-action, #ffffff);
+}
+
+.wg-sum-card.wg-sum-total:hover {
+    background: var(--ui-theme-action-hover, #10251e);
 }
 
 .wg-sum-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    background: rgba(176, 146, 106, 0.12);
-    display: flex;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ui-theme-gold, #8c6628);
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 22px;
+    font-size: 18px;
     flex-shrink: 0;
+    margin-top: 2px;
 }
 
 .wg-sum-total .wg-sum-icon {
-    background: rgba(255, 255, 255, 0.2);
+    background: transparent;
+    color: var(--ui-theme-gold-bright, #d8b875);
 }
 
 .wg-sum-label {
     display: block;
     color: var(--app-muted);
     font-size: 12px;
-    font-weight: 600;
-    margin-bottom: 4px;
+    font-weight: 700;
+    margin-bottom: 6px;
 }
 
 .wg-sum-total .wg-sum-label {
-    color: rgba(255, 255, 255, 0.85);
+    color: color-mix(in srgb, var(--ui-theme-on-action, #ffffff) 78%, transparent);
 }
 
 .wg-sum-value {
     display: block;
-    font-size: clamp(19px, 1.8vw, 23px);
-    line-height: 1.35;
+    font-size: clamp(19px, 1.8vw, 24px);
+    line-height: 1.3;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     color: var(--app-ink);
+}
+
+.wg-sum-total .wg-sum-value {
+    color: var(--ui-theme-on-action, #ffffff);
 }
 .wg-sum-value--stacked {
     display: flex;
@@ -1122,17 +1148,25 @@
 .wg-inline-actions :is(button) { min-height: 44px; font-size: 14px; }
 .wg-row-actions button { min-height: 44px; }
 
-@media (max-width: 520px) {
+@media (max-width: 900px) {
   .wg-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wg-sum-card:nth-child(2n) { border-inline-end: 0; }
+  .wg-sum-card:nth-child(-n+2) { border-bottom: 1px solid var(--app-border); }
+}
+
+@media (max-width: 520px) {
+  .wg-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 14px; }
   .wg-sum-card { min-width: 0; padding: 14px; align-items: flex-start; }
   .wg-sum-card > div:last-child { min-width: 0; width: 100%; }
   .wg-sum-icon { display: none; }
-  .wg-sum-label { font-size: 14px; line-height: 1.7; }
+  .wg-sum-label { font-size: 13px; line-height: 1.6; }
   .wg-sum-value { font-size: 19px; line-height: 1.5; overflow-wrap: anywhere; }
 }
 
 @media (max-width: 360px) {
   .wg-summary { grid-template-columns: 1fr; }
+  .wg-sum-card { border-inline-end: 0; border-bottom: 1px solid var(--app-border); }
+  .wg-sum-card:last-child { border-bottom: 0; }
   .wg-page, .wp-page { width: calc(100% - 24px); }
   .wg-hero, .wp-hero { padding: 20px 16px; border-radius: 16px; }
 }

@@ -570,26 +570,41 @@
 .report-summary-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  gap: 0;
   margin-bottom: 26px;
+  background: var(--ui-theme-surface, #fff);
+  border: 1px solid var(--ui-theme-border, #e4dccd);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--ui-theme-shadow, 0 1px 2px rgba(36, 49, 46, 0.05));
 }
 
 .report-summary-card {
   min-width: 0;
   padding: 20px;
-  border: 1px solid #f0e8dd;
-  border-radius: 16px;
-  background: #fff;
+  border: 0;
+  border-inline-end: 1px solid var(--ui-theme-border, #e4dccd);
+  border-bottom: 1px solid var(--ui-theme-border, #e4dccd);
+  border-radius: 0;
+  background: transparent;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 1px 2px rgba(36, 49, 46, 0.05);
-  transition: box-shadow 160ms ease;
+  box-shadow: none;
+  transition: background-color 160ms var(--ui-ease-out, ease);
   break-inside: avoid;
   page-break-inside: avoid;
 }
 
+.report-summary-card:nth-child(3n) {
+  border-inline-end: 0;
+}
+
+.report-summary-card:nth-last-child(-n+3) {
+  border-bottom: 0;
+}
+
 .report-summary-card:hover {
-  box-shadow: 0 5px 16px rgba(36, 49, 46, 0.1);
+  background: var(--ui-theme-hover, rgba(23, 49, 40, 0.025));
 }
 
 .report-summary-card > span {
@@ -772,6 +787,16 @@
 
   .report-summary-grid {
     grid-template-columns: 1fr;
+    border-radius: 14px;
+  }
+
+  .report-summary-card {
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--ui-theme-border, #e4dccd);
+  }
+
+  .report-summary-card:last-child {
+    border-bottom: 0;
   }
 
   .report-table-wrapper {
@@ -1046,11 +1071,18 @@
   color: var(--ui-theme-muted);
 }
 
-:root[data-color-mode="dark"] .financial-report-page:not(.is-print-preview) :is(.owner-report-summary, .report-summary-card, .report-table-wrapper),
-:root.dark .financial-report-page:not(.is-print-preview) :is(.owner-report-summary, .report-summary-card, .report-table-wrapper) {
+:root[data-color-mode="dark"] .financial-report-page:not(.is-print-preview) :is(.owner-report-summary, .report-summary-grid, .report-table-wrapper),
+:root.dark .financial-report-page:not(.is-print-preview) :is(.owner-report-summary, .report-summary-grid, .report-table-wrapper) {
   background: var(--ui-theme-surface);
   border-color: var(--ui-theme-border);
   box-shadow: var(--ui-theme-shadow);
+}
+
+:root[data-color-mode="dark"] .financial-report-page:not(.is-print-preview) .report-summary-card,
+:root.dark .financial-report-page:not(.is-print-preview) .report-summary-card {
+  background: transparent;
+  border-color: var(--ui-theme-border);
+  box-shadow: none;
 }
 
 :root[data-color-mode="dark"] .financial-report-page:not(.is-print-preview) .owner-report-metric,

@@ -217,7 +217,7 @@
   padding: 20px;
   display: flex;
   flex-direction: column;
-  transition: all 0.2s ease;
+  transition: transform 0.2s var(--ui-ease-out, ease), border-color 0.2s var(--ui-ease-out, ease), box-shadow 0.2s var(--ui-ease-out, ease);
 }
 
 .dash-feature-card:hover {
@@ -474,7 +474,7 @@
   color: var(--brand-text);
   text-decoration: none;
   text-align: center;
-  transition: all 0.2s ease;
+  transition: transform 0.18s var(--ui-ease-out, ease), border-color 0.18s var(--ui-ease-out, ease), background-color 0.18s var(--ui-ease-out, ease), box-shadow 0.18s var(--ui-ease-out, ease);
 }
 
 .dash-quick-btn:hover {
@@ -482,6 +482,10 @@
   background: #fdfbf7;
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(185, 139, 66, 0.08);
+}
+
+.dash-quick-btn:active {
+  transform: scale(0.97);
 }
 
 .dash-quick-btn .quick-icon {
@@ -522,8 +526,12 @@
   border: 1px solid var(--brand-border);
   background: var(--brand-surface);
   color: var(--brand-text);
-  transition: all 0.2s ease;
+  transition: background-color 0.18s var(--ui-ease-out, ease), border-color 0.18s var(--ui-ease-out, ease), color 0.18s var(--ui-ease-out, ease), transform 0.14s var(--ui-ease-out, ease);
   white-space: nowrap;
+}
+
+.dash-event-tab:active {
+  transform: scale(0.97);
 }
 
 .dash-event-tab.active {

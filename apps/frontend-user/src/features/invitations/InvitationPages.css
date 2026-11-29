@@ -2057,71 +2057,94 @@
     }
     .checkin-stats-grid {
         grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
+        gap: 0;
         margin-bottom: 16px;
+        border-radius: 14px;
     }
     .checkin-kpi-card {
-        padding: 10px 12px;
-        border-radius: 14px;
-        gap: 10px;
+        padding: 14px;
+        border-radius: 0;
+        gap: 8px;
+    }
+    .checkin-kpi-card:nth-child(2n) {
+        border-inline-end: 0;
+    }
+    .checkin-kpi-card:nth-child(-n+2) {
+        border-bottom: 1px solid var(--app-border);
     }
     .checkin-kpi-icon-wrap {
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
+        width: auto;
+        height: auto;
+        border-radius: 0;
     }
     .checkin-kpi-icon-wrap svg {
-        width: 18px;
-        height: 18px;
+        width: 17px;
+        height: 17px;
     }
     .checkin-kpi-label {
         font-size: 11.5px;
         margin-bottom: 2px;
     }
     .checkin-kpi-value {
-        font-size: 1.2rem;
+        font-size: 1.35rem;
     }
     .checkin-kpi-sub {
         display: none;
     }
 }
 
-/* KPI / STATS CARDS */
+/* KPI / STATS CARDS -> Unified Connected Ledger Strip */
 .checkin-stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
     margin-bottom: 24px;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: var(--ui-theme-shadow, 0 6px 20px rgba(93, 67, 32, 0.04));
 }
 
 .checkin-kpi-card {
-    background: var(--app-surface);
-    border: 1px solid var(--app-border);
-    border-radius: 20px;
-    padding: 20px 22px;
+    background: transparent;
+    border: 0;
+    border-inline-end: 1px solid var(--app-border);
+    border-radius: 0;
+    padding: 18px 20px;
     display: flex;
-    align-items: center;
-    gap: 16px;
-    box-shadow: 0 6px 20px rgba(93, 67, 32, 0.04);
-    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    flex-direction: row-reverse;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: none;
+    transition: background-color 180ms var(--ui-ease-out, ease);
     position: relative;
-    overflow: hidden;
+}
+
+.checkin-kpi-card:last-child {
+    border-inline-end: 0;
 }
 
 .checkin-kpi-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 28px rgba(93, 67, 32, 0.08);
-    border-color: var(--app-border);
+    background: var(--ui-theme-hover, rgba(23, 49, 40, 0.025));
 }
 
 .checkin-kpi-icon-wrap {
-    width: 50px;
-    height: 50px;
-    border-radius: 14px;
-    display: flex;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: transparent !important;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.checkin-kpi-icon-wrap svg {
+    width: 18px;
+    height: 18px;
 }
 
 .checkin-kpi-info {
@@ -2131,17 +2154,18 @@
 }
 
 .checkin-kpi-label {
-    font-size: 13px;
+    font-size: 12.5px;
     color: var(--app-muted);
     font-weight: 700;
-    margin-bottom: 3px;
+    margin-bottom: 4px;
 }
 
 .checkin-kpi-value {
-    font-size: 28px;
+    font-size: 26px;
     font-weight: 800;
+    font-variant-numeric: tabular-nums;
     color: var(--app-ink);
-    line-height: 1.15;
+    line-height: 1.2;
 }
 
 .checkin-kpi-sub {
