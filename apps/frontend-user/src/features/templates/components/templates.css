@@ -887,6 +887,7 @@
 
 .tp-price-filter-row {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
@@ -896,6 +897,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  white-space: nowrap;
   font-size: 13px;
   font-weight: 600;
   color: var(--kp-muted, #5e6f66);
@@ -904,6 +906,8 @@
 .tp-price-pill {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
   min-height: 44px;
   padding: 8px 16px;
   border-radius: 9999px;
@@ -913,7 +917,7 @@
   background: var(--kp-surface, #ffffff);
   border: 1px solid var(--kp-border, #e3ded5);
   color: var(--kp-ink, #1f2b24);
-  transition: all 0.2s ease;
+  transition: background-color 180ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), border-color 180ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), color 180ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), transform 120ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
 .tp-price-pill:hover {

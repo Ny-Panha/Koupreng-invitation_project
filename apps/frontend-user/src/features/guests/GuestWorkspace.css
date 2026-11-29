@@ -278,8 +278,9 @@ body:has(.guest-workspace) .chat-greeting-bubble { display: none; }
   .guest-workspace .pe-summary-details strong { font-size: 25px; }
   .guest-workspace .pe-summary-details span { font-size: 12px; }
   .guest-list-title h2 { font-size: 16px; }
-  .guest-list-heading { gap: 6px; }
-  .guest-list-tools { width: 100%; justify-content: space-between; gap: 10px; }
+  .guest-list-heading { flex-wrap: wrap; gap: 8px; }
+  .guest-list-tools { width: 100%; flex-wrap: wrap; justify-content: flex-start; gap: 6px 14px; }
+  .guest-workspace .guest-text-button { white-space: nowrap; }
   .guest-status-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
   .guest-status-filters button { justify-content: space-between; }
   .guest-filter-field select { font-size: 12px; }
