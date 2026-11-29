@@ -11,8 +11,12 @@
   font-weight: var(--weight-semibold, 600);
   line-height: var(--ui-leading-khmer);
   position: relative;
-  transition: opacity var(--ui-duration-feedback) var(--ui-ease-standard),
-              background var(--ui-duration-feedback) var(--ui-ease-standard);
+  transition: opacity var(--ui-duration-feedback) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+              background-color var(--ui-duration-feedback) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+              transform var(--ui-duration-press, 120ms) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+.k-loading-btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .k-btn-loading {
@@ -39,6 +43,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .k-loading-btn {
+    transition: none;
+    transform: none;
+  }
   .k-spinner {
     animation: none;
   }

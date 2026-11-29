@@ -68,25 +68,29 @@
   justify-content: center;
   gap: 0.75rem;
   padding: 2.25rem 1.25rem;
-  background: #ffffff;
-  border: 2px dashed #d9c7b2;
+  background: var(--ui-theme-surface, #ffffff);
+  border: 2px dashed var(--ui-theme-border-strong, #d9c7b2);
   border-radius: 12px;
   cursor: pointer;
   text-align: center;
-  transition: all 0.2s ease-in-out;
+  transition: border-color 180ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), background-color 180ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), transform 140ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
   outline: none;
 }
 
 .event-photo-dropzone:hover,
 .event-photo-dropzone:focus-visible {
-  border-color: #b88a3a;
-  background: #faf6f0;
+  border-color: var(--ui-theme-gold, #b88a3a);
+  background: var(--ui-theme-subtle, #faf6f0);
   transform: translateY(-1px);
 }
 
+.event-photo-dropzone:active {
+  transform: scale(0.99);
+}
+
 .event-photo-dropzone.is-dragover {
-  border-color: #926f34;
-  background: #f7eee2;
+  border-color: var(--ui-theme-gold, #926f34);
+  background: var(--ui-theme-gold-soft, #f7eee2);
   transform: scale(1.01);
 }
 
@@ -97,12 +101,13 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: #f7efe4;
-  color: #b88a3a;
-  transition: transform 0.2s ease;
+  background: var(--ui-theme-gold-soft, #f7efe4);
+  color: var(--ui-theme-gold, #b88a3a);
+  transition: transform 180ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
-.event-photo-dropzone:hover .event-photo-dropzone-icon {
+.event-photo-dropzone:hover .event-photo-dropzone-icon,
+.event-photo-dropzone.is-dragover .event-photo-dropzone-icon {
   transform: scale(1.08);
 }
 
@@ -249,8 +254,11 @@
   font-weight: 600;
   border-radius: 8px;
   cursor: pointer;
-  min-height: 40px;
-  transition: all 0.15s ease;
+  min-height: 44px;
+  transition: background-color 150ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), border-color 150ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), transform 120ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+.event-photo-btn:active {
+  transform: scale(0.97);
 }
 
 .event-photo-btn.replace {
@@ -288,4 +296,13 @@
   color: #b91c1c;
   font-size: 0.83rem;
   font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-photo-dropzone,
+  .event-photo-dropzone-icon,
+  .event-photo-btn {
+    transition: none;
+    transform: none;
+  }
 }

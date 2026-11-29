@@ -396,12 +396,16 @@
   cursor: pointer;
   padding: 10px;
   z-index: 3100;
-  transition: all var(--ui-duration-feedback) ease;
+  transition: background-color var(--ui-duration-feedback) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), border-color var(--ui-duration-feedback) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), transform var(--ui-duration-press, 120ms) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
 .host-hamburger-btn:hover {
   background: #ffffff;
   border-color: rgba(176, 146, 106, 0.45);
+}
+
+.host-hamburger-btn:active {
+  transform: scale(0.96);
 }
 
 .host-hamburger-btn:focus-visible {
@@ -416,7 +420,7 @@
   height: 2.5px;
   background: var(--ui-ink, #1f2421);
   border-radius: 2px;
-  transition: all 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 240ms var(--ui-ease-drawer, cubic-bezier(0.32, 0.72, 0, 1)), opacity 160ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
   margin: 0;
 }
 
@@ -467,7 +471,7 @@
   padding: max(24px, env(safe-area-inset-top, 24px)) 20px max(24px, env(safe-area-inset-bottom, 24px));
   box-sizing: border-box;
   transform: translateX(100%);
-  transition: transform var(--ui-duration-overlay) var(--ui-ease-enter);
+  transition: transform var(--ui-duration-reveal, 240ms) var(--ui-ease-drawer, cubic-bezier(0.32, 0.72, 0, 1));
   box-shadow: none;
   overflow-y: auto;
   overscroll-behavior-y: contain;
@@ -511,11 +515,15 @@
   border-radius: 12px;
   color: var(--ui-ink, #1f2421);
   cursor: pointer;
-  transition: all var(--ui-duration-feedback) ease;
+  transition: background-color var(--ui-duration-feedback) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), transform var(--ui-duration-press, 120ms) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
 .host-mobile-close-btn:hover {
   background: rgba(176, 146, 106, 0.2);
+}
+
+.host-mobile-close-btn:active {
+  transform: scale(0.95);
 }
 
 .host-mobile-close-btn:focus-visible {
@@ -535,8 +543,12 @@
   font-size: 15px;
   line-height: 1.6;
   border-radius: 12px;
-  transition: all var(--ui-duration-feedback) ease;
+  transition: background-color var(--ui-duration-feedback) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), color var(--ui-duration-feedback) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), transform var(--ui-duration-press, 120ms) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
   margin-bottom: 4px;
+}
+
+.host-mobile-menu-item:active {
+  transform: scale(0.985);
 }
 
 .host-mobile-menu-item:hover,

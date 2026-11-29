@@ -45,7 +45,8 @@
 .event-primary-links, .event-nav-group-items { display: grid; gap: 3px; }
 .event-nav-group-items[hidden] { display: none; }
 .event-nav-group { min-width: 0; padding-top: 10px; }
-.event-nav-tab { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 11px; box-sizing: border-box; color: var(--rail-muted); text-decoration: none; border: 1px solid transparent; border-radius: 10px; font-size: 14px; line-height: 1.8; transition: background var(--ws-motion), color var(--ws-motion); }
+.event-nav-tab { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 11px; box-sizing: border-box; color: var(--rail-muted); text-decoration: none; border: 1px solid transparent; border-radius: 10px; font-size: 14px; line-height: 1.8; transition: background-color var(--ws-motion) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), color var(--ws-motion) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), transform var(--ui-duration-press, 120ms) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)); }
+.event-nav-tab:active { transform: scale(0.985); }
 .event-nav-tab-text { min-width: 0; overflow-wrap: break-word; }
 .event-nav-tab-icon { flex: 0 0 20px; }
 .event-nav-tab:hover { background: var(--rail-hover); color: var(--rail-ink); }
@@ -113,13 +114,13 @@
   margin: 0;
   border-radius: 0 18px 18px 0;
   overflow: hidden;
-  animation: event-drawer-entry var(--ui-duration-overlay) ease-out;
+  animation: event-drawer-entry var(--ui-duration-reveal, 240ms) var(--ui-ease-drawer, cubic-bezier(0.32, 0.72, 0, 1));
 }
 .event-navigation-dialog > .k-modal-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; overflow: visible; }
 .event-navigation-dialog .event-navigation-header { padding-top: max(12px, env(safe-area-inset-top)); }
 .event-navigation-dialog .event-navigation-footer { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 .event-navigation-dialog .event-switcher-select { font-size: 16px; }
-@keyframes event-drawer-entry { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes event-drawer-entry { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: translateX(0); } }
 .event-navigation-dialog .event-nav-tab { min-height: 44px; padding: 8px 12px; }
 @media (max-width: 1023px) {
   .event-workspace, .event-workspace.is-collapsed { display: block; padding: 0 16px 48px; }

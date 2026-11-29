@@ -16,7 +16,7 @@
 @media (max-width: 640px) {
   .k-toast-wrapper {
     right: 16px;
-    bottom: 96px;
+    bottom: max(96px, calc(84px + env(safe-area-inset-bottom, 0px)));
     left: 16px;
     max-width: calc(100vw - 32px);
     align-items: center;
@@ -30,15 +30,15 @@
   gap: 0.85rem;
   padding: 0.75rem 1rem 0.75rem 0.85rem;
   border-radius: 16px;
-  background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 12px 30px -4px rgba(15, 23, 42, 0.15), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
-  color: #0f172a;
+  background: var(--ui-theme-surface, #ffffff);
+  border: 1px solid var(--ui-theme-border, rgba(0, 0, 0, 0.08));
+  box-shadow: var(--ui-theme-shadow-elevated, 0 12px 30px -4px rgba(15, 23, 42, 0.15), 0 4px 10px -2px rgba(15, 23, 42, 0.05));
+  color: var(--ui-theme-ink, #0f172a);
   font-family: 'Kantumruy Pro', var(--font-sans), sans-serif;
   font-size: 0.95rem;
   font-weight: 600;
   line-height: 1.4;
-  animation: k-toast-slide-in var(--ui-duration-reveal) var(--ui-ease-enter);
+  animation: k-toast-slide-in var(--ui-duration-reveal, 220ms) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -88,14 +88,14 @@
 .k-toast-message {
   flex: 1;
   font-weight: 700;
-  color: #0f172a;
+  color: inherit;
   letter-spacing: -0.01em;
 }
 
 .k-toast-close {
   background: transparent;
   border: none;
-  color: #94a3b8;
+  color: var(--ui-theme-muted, #64748b);
   cursor: pointer;
   padding: 0.25rem;
   border-radius: 999px;
@@ -103,23 +103,36 @@
   align-items: center;
   justify-content: center;
   font-size: 1.15rem;
-  transition: all 0.15s ease;
+  transition: background-color 150ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), color 150ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), transform 120ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
   margin-left: 0.25rem;
 }
 
 .k-toast-close:hover {
-  background: #f1f5f9;
-  color: #334155;
+  background: var(--ui-theme-subtle, #f1f5f9);
+  color: var(--ui-theme-ink, #334155);
+}
+
+.k-toast-close:active {
+  transform: scale(0.94);
 }
 
 @keyframes k-toast-slide-in {
   from {
-    transform: translateX(20px) scale(0.96);
+    transform: translateX(14px) scale(0.97);
     opacity: 0;
   }
   to {
     transform: translateX(0) scale(1);
     opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-toast {
+    animation: none;
+  }
+  .k-toast-close {
+    transition: none;
   }
 }
 
