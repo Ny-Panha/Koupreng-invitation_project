@@ -123,11 +123,15 @@
     cursor: pointer;
     background: var(--ui-theme-action, #2f5d50);
     color: var(--ui-theme-on-action, #fff);
-    transition: background-color 0.18s ease, border-color 0.18s ease, filter 0.18s ease;
+    transition: background-color 0.18s var(--ui-ease-out, ease), border-color 0.18s var(--ui-ease-out, ease), transform 0.14s var(--ui-ease-out, ease);
 }
 
 .enterprise-btn:hover:not(:disabled) {
-    filter: brightness(1.06);
+    background: var(--ui-theme-action-hover, #244a3f);
+}
+
+.enterprise-btn:active:not(:disabled) {
+    transform: scale(0.97);
 }
 
 .enterprise-btn.secondary {
@@ -187,46 +191,46 @@
     align-items: center;
     min-height: 24px;
     border-radius: 999px;
-    padding: 2px 9px;
+    padding: 2px 10px;
     font-size: 12px;
-    font-weight: 800;
-    background: #eef2ee;
-    color: #34433b;
+    font-weight: 700;
+    background: var(--ui-theme-subtle, #eef2ee);
+    color: var(--ui-theme-ink, #34433b);
 }
 
 .enterprise-badge.good {
-    background: #e5f4eb;
-    color: #17633b;
+    background: var(--ui-theme-success-soft, #e5f4eb);
+    color: var(--ui-theme-success, #17633b);
 }
 
 .enterprise-badge.warn {
-    background: #fff4d6;
-    color: #84610f;
+    background: var(--ui-theme-warning-soft, #fff4d6);
+    color: var(--ui-theme-warning, #84610f);
 }
 
 .enterprise-message {
-    border: 1px solid #d8e7d5;
-    background: #f3fbf2;
-    color: #21462c;
-    border-radius: 8px;
-    padding: 12px 14px;
+    border: 1px solid color-mix(in srgb, var(--ui-theme-success, #21462c) 28%, transparent);
+    background: var(--ui-theme-success-soft, #f3fbf2);
+    color: var(--ui-theme-success, #21462c);
+    border-radius: 12px;
+    padding: 12px 16px;
     margin: 0 0 16px;
 }
 
 .enterprise-error {
-    border: 1px solid #f1c8c4;
-    background: #fff3f1;
-    color: #8d2f29;
-    border-radius: 8px;
-    padding: 12px 14px;
+    border: 1px solid color-mix(in srgb, var(--ui-theme-danger, #8d2f29) 28%, transparent);
+    background: var(--ui-theme-danger-soft, #fff3f1);
+    color: var(--ui-theme-danger, #8d2f29);
+    border-radius: 12px;
+    padding: 12px 16px;
     margin: 0 0 16px;
 }
 
 .enterprise-empty {
     padding: 28px;
-    border: 1px dashed #cfd6cd;
-    border-radius: 8px;
-    color: #6b7280;
+    border: 1px dashed var(--ui-theme-border-strong, #cfd6cd);
+    border-radius: 14px;
+    color: var(--ui-theme-muted, #6b7280);
     text-align: center;
 }
 

@@ -142,7 +142,9 @@
 .kp-contact-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .kp-contact-field { margin-bottom: 22px; min-width: 0; }
 .kp-contact-field label { display: block; font-size: 15px; font-weight: 550; margin-bottom: 8px; }
-.kp-contact-field :is(input,select,textarea) { width: 100%; min-width: 0; min-height: 48px; padding: 11px 16px; border: 1px solid #B5AEA3; border-radius: 14px; background: var(--kp-surface); color: var(--kp-ink); font: 400 16px/1.7 var(--kp-font); transition: border-color .2s, box-shadow .2s; }
+.kp-contact-field :is(input,select,textarea) { width: 100%; min-width: 0; min-height: 48px; padding: 11px 16px; border: 1px solid #B5AEA3; border-radius: 14px; background: var(--kp-surface); color: var(--kp-ink); font: 400 16px/1.7 var(--kp-font); transition: border-color .18s, box-shadow .18s; }
+.kp-contact-field select { padding-right: 40px; text-overflow: ellipsis; }
+.kp-contact-field :is(input,select,textarea):hover:not(:focus) { border-color: #8c8478; }
 .kp-contact-field :is(input,select,textarea)::placeholder { color: var(--kp-muted); opacity: 1; }
 .kp-contact-field textarea { min-height: 156px; resize: vertical; }
 .kp-contact-field :is(input,select,textarea):focus { border-color: var(--kp-focus); box-shadow: 0 0 0 3px rgba(37,79,126,.1); }

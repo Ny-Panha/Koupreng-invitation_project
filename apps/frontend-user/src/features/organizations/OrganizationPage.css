@@ -445,18 +445,18 @@
 
 .k-org-card-lux {
   background: var(--ui-theme-surface);
-  border: 1.5px solid var(--ui-theme-border);
+  border: 1px solid var(--ui-theme-border);
   border-radius: 20px;
   padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
   box-shadow: var(--ui-theme-shadow);
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 0.22s var(--ui-ease-out, ease), border-color 0.22s var(--ui-ease-out, ease), box-shadow 0.22s var(--ui-ease-out, ease);
 }
 
 .k-org-card-lux:hover {
-  transform: translateY(-4px);
+  transform: translateY(-2px);
   border-color: var(--ui-theme-gold);
 }
 
@@ -511,7 +511,21 @@
 .k-org-invite-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+}
+
+.k-org-invite-card h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 750;
+  color: var(--ui-theme-ink);
+  line-height: 1.45;
+}
+
+.k-org-invite-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ui-theme-muted);
 }
 
 .k-org-invite-form {

@@ -44,10 +44,10 @@
 .workspace-muted { color: var(--ws-muted); }
 .workspace-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 10px 18px; border: 1px solid var(--ws-border); border-radius: 11px; background: var(--ws-surface); color: var(--ws-ink); font-weight: 650; text-decoration: none; cursor: pointer; transition: background var(--ws-motion), border-color var(--ws-motion), transform var(--ui-duration-press, 120ms); }
 .workspace-button:hover:not(:disabled) { background: var(--ws-surface-subtle); border-color: var(--ws-border-strong); }
-.workspace-button:active:not(:disabled) { transform: scale(var(--ui-motion-scale, 0.985)); }
+.workspace-button:active:not(:disabled) { transform: scale(var(--ui-motion-scale, 0.97)); }
 .workspace-button.primary { background: var(--ui-theme-action, var(--ws-gold)); border-color: var(--ui-theme-action, var(--ws-gold)); color: var(--ui-theme-on-action, #ffffff); }
 .workspace-button.primary:hover:not(:disabled) { background: var(--ui-theme-action-hover, var(--ws-gold-dark)); border-color: var(--ui-theme-action-hover, var(--ws-gold-dark)); }
-.workspace-button:disabled { cursor: default; opacity: .6; }
+.workspace-button:disabled { cursor: not-allowed; background: var(--ui-theme-disabled-bg, var(--ws-surface-subtle)); border-color: var(--ws-border); color: var(--ui-theme-disabled, var(--ws-muted)); opacity: 1; }
 .workspace-notice { padding: 14px 18px; border: 1px solid var(--ws-border); background: var(--ui-theme-gold-soft, #f6efe0); color: var(--ws-ink); border-radius: 12px; margin-bottom: 20px; }
 .workspace-notice[role="alert"], .workspace-field-error { color: var(--ui-theme-danger, #b91c1c); }
 .workspace-field-error { display: block; font-size: 14px; }
@@ -62,10 +62,14 @@
 .workspace-summary span { display: block; color: var(--ws-muted); font-size: 13px; line-height: 1.8; }
 .workspace-summary strong { display: block; font-size: clamp(22px, 2.4vw, 28px); line-height: 1.5; font-variant-numeric: tabular-nums; }
 .workspace-button.operational { background: var(--ui-theme-focus, var(--ui-focus)); border-color: var(--ui-theme-focus, var(--ui-focus)); color: #ffffff; }
-.workspace-icon-button { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--ws-border); border-radius: 10px; background: var(--ws-surface); color: var(--ws-muted); cursor: pointer; }
-.workspace-icon-button:disabled { opacity: .45; cursor: default; }
+.workspace-button.operational:disabled { background: var(--ui-theme-disabled-bg, var(--ws-surface-subtle)); border-color: var(--ws-border); color: var(--ui-theme-disabled, var(--ws-muted)); opacity: 1; }
+.workspace-icon-button { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--ws-border); border-radius: 10px; background: var(--ws-surface); color: var(--ws-muted); cursor: pointer; transition: background-color var(--ws-motion), border-color var(--ws-motion), color var(--ws-motion), transform var(--ui-duration-press, 120ms); }
+.workspace-icon-button:hover:not(:disabled) { background: var(--ws-surface-subtle); border-color: var(--ws-border-strong); color: var(--ws-ink); }
+.workspace-icon-button:active:not(:disabled) { transform: scale(var(--ui-motion-scale, 0.96)); }
+.workspace-icon-button:disabled { opacity: .55; cursor: not-allowed; }
 .workspace-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--ws-border); border-radius: 12px; background: var(--ws-surface); }
-.workspace-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ws-muted); font: inherit; font-size: 14px; cursor: pointer; }
+.workspace-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--ws-muted); font: inherit; font-size: 14px; cursor: pointer; transition: background-color var(--ws-motion), color var(--ws-motion), transform var(--ui-duration-press, 120ms); }
+.workspace-tabs button:active:not(:disabled) { transform: scale(var(--ui-motion-scale, 0.97)); }
 .workspace-tabs button[aria-pressed=true] { background: var(--ws-surface-subtle); color: var(--ui-forest); font-weight: 700; }
 .workspace-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 32px 20px; border: 1px dashed var(--ws-border-strong); border-radius: 16px; background: var(--ws-surface); text-align: center; }
 .workspace-empty > svg { color: var(--ws-gold); }
