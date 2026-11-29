@@ -6,6 +6,7 @@ import { ErrorState, Modal } from "@/shared/ui";
 import { buildFinancialReport } from "./model/financialReport";
 import { useActiveEventReport } from "./hooks/useActiveEventReport";
 import OwnerReportSummary from "./components/OwnerReportSummary";
+import ReportFinancialOverview from './components/ReportFinancialOverview';
 import "./ReportsPage.css";
 
 export default function FinancialReport() {
@@ -133,7 +134,6 @@ export default function FinancialReport() {
       >
         <header className="financial-report-header flex flex-wrap justify-between items-center gap-4 mb-6">
           <div>
-            <span className="dash-kicker reports-screen-only">{t("kicker")}</span>
             <h1 className="font-bold text-gray-800">{t("title")}</h1>
             <p className="report-event-title">{eventTitle}</p>
             <div className="report-event-meta">
@@ -187,7 +187,6 @@ export default function FinancialReport() {
             </button>
           </div>
         </header>
-      {hasServerInvitation && <OwnerReportSummary invitationId={invitationId} refreshKey={refreshCount} />}
 
       {loading && sourceData && <LoadingRegion />}
       {error && sourceData && <ErrorState message={error} onRetry={reload} />}
@@ -201,16 +200,14 @@ export default function FinancialReport() {
         <p className="report-no-event">{t("noEvent")}</p>
       ) : (
         <>
-          <section className="report-summary-grid grid grid-cols-1 md:grid-cols-3 gap-5" aria-label={t("financialSummary")}>
-            <MoneyCard label={t("income")} amounts={report.totalIncome} tone="income" detail={t("incomeDetail")} />
-            <MoneyCard label={t("estimated")} amounts={report.plannedBudget} tone="budget" detail={t("estimatedDetail")} />
-            <MoneyCard label={t("expenses")} amounts={report.totalExpenses} tone="expense" detail={t("expensesDetail")} />
-            <MoneyCard label={t("balance")} amounts={report.unpaidBalance} tone="balance" detail={t("balanceDetail")} />
+          <ReportFinancialOverview report={report} t={t} formatAmount={formatAmount} lang={lang} />
+          <section className="report-summary-grid report-attendance-strip" aria-label={t('attendanceTitle')}>
             <StatCard label={t("invited")} value={report.guestStats.invited} />
             <StatCard label={t("attendees")} value={report.guestStats.attending} />
             <StatCard label={t("checkins")} value={report.guestStats.checkedIn} />
             <StatCard label={t("gifts")} value={report.guestStats.gifted} />
           </section>
+          {hasServerInvitation && <OwnerReportSummary invitationId={invitationId} refreshKey={refreshCount} />}
 
           <section className="report-channel-grid" aria-label={t("channels")}>
             <MoneyCard label="ABA / KHQR" amounts={report.digitalIncome} tone="income" detail={t("digitalDetail")} />

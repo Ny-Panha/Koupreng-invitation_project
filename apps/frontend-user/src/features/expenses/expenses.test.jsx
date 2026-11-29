@@ -56,7 +56,7 @@ describe("Expenses Feature", () => {
             expect(screen.getByText("Venue Rental")).toBeInTheDocument();
             expect(screen.getByText("Wedding Cake")).toBeInTheDocument();
             expect(screen.getByText("Grand Ballroom")).toBeInTheDocument();
-            expect(screen.getByText("$2,300")).toBeInTheDocument();
+            expect(screen.getByText("USD 2,300")).toBeInTheDocument();
         });
     });
 

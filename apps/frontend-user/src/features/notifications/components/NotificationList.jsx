@@ -1,14 +1,18 @@
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
 import { NotificationItem } from "./NotificationItem";
 import { EmptyState } from "@/shared/ui";
+import { Bell } from 'lucide-react';
 
-export function NotificationList({ notifications = [], onRead, busyId }) {
+export function NotificationList({ notifications = [], onRead, busyId, filter = 'all', onResetFilter }) {
   const uiCopy = useUiCopy();
   if (!notifications.length) {
     return (
       <EmptyState
-        title={uiCopy("មិនមានការជូនដំណឹង", "No notifications")}
-        description={uiCopy("អ្នកបានមើលការឆ្លើយតបភ្ញៀវ ការផ្ញើ និងសកម្មភាពមង្គលការទាំងអស់រួចហើយ។", "You are fully caught up with guest RSVPs, deliveries, and wedding activities.")}
+        icon={Bell}
+        title={filter === 'failed' ? uiCopy('គ្មានការផ្ញើបរាជ័យ', 'No failed deliveries') : filter === 'unread' ? uiCopy('បានអានការជូនដំណឹងទាំងអស់', 'All caught up') : uiCopy("មិនមានការជូនដំណឹង", "No notifications")}
+        description={filter === 'all' ? uiCopy('ការឆ្លើយតបភ្ញៀវ និងព័ត៌មានការផ្ញើនឹងបង្ហាញនៅទីនេះ។', 'Guest replies and delivery updates will appear here.') : uiCopy('គ្មានការជូនដំណឹងត្រូវនឹងការចម្រោះនេះទេ។', 'There are no notifications in this view.')}
+        actionLabel={filter === 'all' ? undefined : uiCopy('មើលការជូនដំណឹងទាំងអស់', 'View all notifications')}
+        onAction={onResetFilter}
       />
     );
   }

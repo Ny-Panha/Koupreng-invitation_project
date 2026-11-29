@@ -1,6 +1,6 @@
 import { PageSkeleton, LoadingRegion } from '@/shared/ui/LoadingState';
 import { Link, useParams } from "react-router-dom";
-import { Download, Users } from "lucide-react";
+import { Download, Users, Armchair, ArrowUpRight } from "lucide-react";
 import { useEventWorkspace } from "@/features/events/workspace/EventContext";
 import { exportRsvpsToCsv } from "@/features/guests/model/guestCsvUtils";
 import { useBackendMessages } from "@/shared/i18n/useBackendMessages";
@@ -10,6 +10,7 @@ import { RsvpWishesWall } from "./components/RsvpWishesWall";
 import { RsvpGuestTable } from "./components/RsvpGuestTable";
 import { ErrorState, toast } from "@/shared/ui";
 import "./RsvpDashboardPage.css";
+import './RsvpExperience.css';
 
 export default function RsvpDashboardPage() {
   const { eventId, invitationId = eventId } = useParams();
@@ -61,7 +62,6 @@ export default function RsvpDashboardPage() {
       <div className="rsvp-page">
         <header className="rsvp-header">
           <div className="rsvp-header-info">
-            <span className="rsvp-kicker">{t("kicker")}</span>
             <h1>{t("title")}</h1>
             <p className="rsvp-subtitle">{invitation?.title}</p>
           </div>
@@ -90,6 +90,14 @@ export default function RsvpDashboardPage() {
         {error && <ErrorState message={t("loadError")} onRetry={load} />}
 
         {/* Summary KPI Cards */}
+        <section className="rsvp-summary-layout" aria-label={en ? 'Attendance and responses' : 'វត្តមាន និងការឆ្លើយតប'}>
+        <div className="rsvp-attendance-highlight">
+          <Armchair size={24} strokeWidth={1.5} aria-hidden="true" />
+          <strong>{attendeeCount.toLocaleString(en ? 'en-US' : 'km-KH')}</strong>
+          <h2>{en ? 'Confirmed attendees' : 'អ្នកបានបញ្ជាក់ចូលរួម'}</h2>
+          <p>{en ? 'People expected, including guests in each confirmed party.' : 'ចំនួនមនុស្សដែលនឹងចូលរួម រួមទាំងអ្នកអមភ្ញៀវដែលបានបញ្ជាក់។'}</p>
+          <Link to={backLink}>{t('guests')}<ArrowUpRight size={16} aria-hidden="true" /></Link>
+        </div>
         <RsvpKpiCards
           attendingCount={attendingCount}
           declinedCount={declinedCount}
@@ -99,6 +107,7 @@ export default function RsvpDashboardPage() {
           setViewMode={setViewMode}
           t={t}
         />
+        </section>
         <p className="rsvp-count-context">{t('countContext', { count: attendeeCount })}</p>
 
         {/* Conditional: Wishes Wall View or Standard Table */}

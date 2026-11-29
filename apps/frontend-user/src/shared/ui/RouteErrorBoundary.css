@@ -49,7 +49,7 @@
 .route-error-desc {
   margin: 0 0 var(--space-6, 24px);
   font-size: 0.95rem;
-  color: var(--color-text-secondary, #6b7280);
+  color: var(--ui-ink);
   line-height: 1.6;
 }
 
@@ -107,7 +107,7 @@
 
 .route-error-btn-ghost {
   background: transparent;
-  color: var(--color-text-secondary, #6b7280);
+  color: var(--ui-ink);
   border: 1px transparent;
 }
 

@@ -5,6 +5,7 @@ import {
     IoWalletOutline,
 } from "react-icons/io5";
 import { budgetMoney } from "@/features/budget/currencyTotals";
+import './GiftInsights.css';
 
 export function GiftStatsCards({ gifts = [], t }) {
     const groups = gifts.reduce((result, gift, index) => {
@@ -39,13 +40,10 @@ export function GiftStatsCards({ gifts = [], t }) {
     };
 
     return (
-        <div className="wg-summary">
-            <div className="wg-sum-card wg-sum-total">
-                <div className="wg-sum-icon"><IoWalletOutline aria-hidden="true" /></div>
-                <div>
-                    <span className="wg-sum-label">{t ? t("sumTotal") : "Total Gifts"}</span>
-                    <span className="wg-sum-value wg-sum-value--stacked">{renderAmount("total")}</span>
-                </div>
+        <div className="wg-summary gift-insights">
+            <div className="gift-balance">
+                <span className="gift-balance-title"><IoWalletOutline aria-hidden="true" />{t ? t("sumTotal") : "Total Gifts"}</span>
+                <div className="gift-currency-totals">{Object.entries(groups).map(([currency, group]) => <div className="gift-currency-total" key={currency}><span>{currency}</span><strong>{Number(group.total).toLocaleString(undefined, { maximumFractionDigits: currency === 'KHR' ? 0 : 2 })}</strong></div>)}</div>
             </div>
             <div className="wg-sum-card">
                 <div className="wg-sum-icon"><IoPeopleOutline aria-hidden="true" /></div>

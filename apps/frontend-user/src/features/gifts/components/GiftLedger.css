@@ -1,0 +1,21 @@
+.gift-mobile-ledger { display: none; }
+@media (max-width: 768px) {
+  .wg-page .wg-table-wrap { display: none; }
+  .gift-mobile-ledger { display: grid; gap: 14px; }
+  .gift-mobile-record { padding: 20px; min-width: 0; background: var(--ui-theme-surface); color: var(--ui-theme-ink); border: 1px solid var(--ui-theme-border); border-radius: 12px; }
+  .gift-mobile-record-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+  .gift-mobile-record-heading > div:first-child { min-width: 0; }
+  .wg-page .gift-mobile-record h2 { font-size: 17px; font-weight: 650; line-height: 1.7; color: var(--ui-theme-ink); margin: 0 0 3px; overflow-wrap: anywhere; }
+  .gift-mobile-record-heading > div:first-child > span { color: var(--ui-theme-muted); font-size: 11px; }
+  .gift-mobile-record-amount { text-align: end; flex-shrink: 0; }
+  .gift-mobile-record-amount > span { display: block; font-size: 11px; color: var(--ui-theme-muted); }
+  .gift-mobile-record-amount strong { display: block; font-size: 23px; font-weight: 600; line-height: 1.5; color: var(--ui-theme-ink); font-variant-numeric: tabular-nums; }
+  .gift-mobile-record dl { display: grid; gap: 10px; margin: 20px 0; padding-top: 16px; border-top: 1px solid var(--ui-theme-border); }
+  .gift-mobile-record dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+  .gift-mobile-record dt { font-size: 12px; color: var(--ui-theme-muted); }
+  .gift-mobile-record dd { display: flex; align-items: center; gap: 6px; margin: 0; text-align: end; font-size: 13px; color: var(--ui-theme-ink); overflow-wrap: anywhere; }
+  .gift-mobile-record dd svg { width: 14px; height: 14px; flex-shrink: 0; color: var(--ui-theme-muted); }
+  .gift-mobile-record .wg-row-actions { padding-top: 4px; gap: 8px; }
+  .gift-mobile-record .wg-row-actions button { flex: 1; min-height: 44px; justify-content: center; font-size: 12px; }
+  .gift-mobile-empty { padding: 24px; border: 1px solid var(--ui-theme-border); border-radius: 12px; color: var(--ui-theme-muted); font-size: 14px; }
+}

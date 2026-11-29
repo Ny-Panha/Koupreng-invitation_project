@@ -1,67 +1,39 @@
-import {
-    IoCashOutline,
-    IoStatsChartOutline,
-    IoTimeOutline,
-    IoWalletOutline,
-    IoWarningOutline,
-} from "react-icons/io5";
-
-export function ExpenseSummaryCards({ totalBudget = 0, totalSpent = 0, isOver, diff = 0, percent = 0, byCurrency = {}, currencyCode, t }) {
-    if (Object.keys(byCurrency).length > 1) return <div>{Object.entries(byCurrency).map(([currency, totals]) =>
-        <section key={currency} aria-label={`${currency} expense summary`}><h3>{currency}</h3><ExpenseSummaryCards {...totals} currencyCode={currency} t={t} /></section>
-    )}</div>;
-    const money = (value) => `${currencyCode === "KHR" ? "KHR " : currencyCode && Object.keys(byCurrency).length === 0 ? "USD " : "$"}${Number(value ?? 0).toLocaleString()}`;
-    return (
-        <div className="exp-summary">
-            <div className="exp-sum-card exp-sum-total">
-                <div className="exp-sum-icon"><IoWalletOutline aria-hidden="true" /></div>
-                <div>
-                    <span className="exp-sum-label">{t ? t("sumTotal") : "Total Budget Planned"}</span>
-                    <span className="exp-sum-value">{money(totalBudget)}</span>
+import { ArrowUpRight } from 'lucide-react';
+import { budgetMoney } from '@/features/budget/currencyTotals';
+import { expenseCategoryLabel } from '../expenseCategories';
+import './ExpenseOverview.css';
+export function ExpenseSummaryCards({ expenses = [], onCategory, lang = 'en', ...props }) {
+    const en = lang === 'en';
+    const { byCurrency = {}, currencyCode, t } = props;
+    const ledgers = Object.keys(byCurrency).length ? Object.entries(byCurrency) : [[currencyCode || 'USD', props]];
+    return <section className="expense-overview" aria-label={en ? 'Budget by currency' : 'ថវិកាតាមរូបិយប័ណ្ណ'}>
+        {ledgers.map(([currency, totals]) => {
+            const categories = expenses.filter(item => (item.currency || 'USD') === currency).reduce((result, item) => {
+                const key = item.category || 'Other';
+                result[key] = (result[key] || 0) + (Number(item.amount) || 0);
+                return result;
+            }, {});
+            const rows = Object.entries(categories).sort((a, b) => b[1] - a[1]);
+            const maxAmount = Math.max(...rows.map(([, value]) => value), 1);
+            const used = Math.max(0, Math.min(Number(totals.percent) || 0, 100));
+            return <article className={`expense-ledger${totals.isOver ? ' is-over-budget' : ''}`} key={currency}>
+                <div className="expense-ledger-balance">
+                    <div className="expense-ledger-heading"><strong>{currency}</strong><span>{en ? 'Expense plan' : 'ផែនការចំណាយ'}</span></div>
+                    <span className="expense-ledger-label">{t ? t('sumSpent') : 'Total actual spent'}</span>
+                    <strong className="expense-ledger-amount">{budgetMoney(totals.totalSpent, currency)}</strong>
+                    <div className="expense-ledger-track" role="progressbar" aria-label={`${currency} ${t ? t('sumPercent') : 'Budget used'}`} aria-valuenow={used} aria-valuemin={0} aria-valuemax={100} aria-valuetext={`${totals.percent}%`}><span style={{ transform: `scaleX(${used / 100})` }} /></div>
+                    <div className="expense-ledger-usage"><strong>{totals.percent}%</strong><span>{en ? 'of planned expenses recorded' : 'នៃចំណាយដែលបានគ្រោងទុក'}</span></div>
+                    <dl className="expense-ledger-totals"><div><dt>{t ? t('sumTotal') : 'Planned budget'}</dt><dd>{budgetMoney(totals.totalBudget, currency)}</dd></div><div><dt>{totals.isOver ? (t ? t('sumOverBudget') : 'Over budget') : (t ? t('sumRemaining') : 'Remaining budget')}</dt><dd>{budgetMoney(totals.diff, currency)}</dd></div></dl>
                 </div>
-            </div>
-            <div className="exp-sum-card">
-                <div className="exp-sum-icon"><IoCashOutline aria-hidden="true" /></div>
-                <div>
-                    <span className="exp-sum-label">{t ? t("sumSpent") : "Total Actual Spent"}</span>
-                    <span className="exp-sum-value">{money(totalSpent)}</span>
+                <div className="expense-ledger-categories"><h2>{en ? 'Where it goes' : 'ការបែងចែកចំណាយ'}</h2><p>{en ? 'Recorded spending by category' : 'ចំណាយដែលបានកត់ត្រាតាមប្រភេទ'}</p>
+                    {rows.map(([category, amount]) => <button type="button" key={category} onClick={() => onCategory?.(category)} disabled={!onCategory}>
+                        <span className="expense-category-meta"><span>{expenseCategoryLabel(category, t)}</span><strong>{budgetMoney(amount, currency)}</strong><ArrowUpRight size={14} aria-hidden="true" /></span>
+                        <span className="expense-category-track" aria-hidden="true"><span style={{ transform: `scaleX(${amount / maxAmount})` }} /></span>
+                    </button>)}
                 </div>
-            </div>
-            <div className={`exp-sum-card ${isOver ? "exp-sum-over" : ""}`}>
-                <div className="exp-sum-icon">
-                    {isOver ? <IoWarningOutline aria-hidden="true" /> : <IoTimeOutline aria-hidden="true" />}
-                </div>
-                <div>
-                    <span className="exp-sum-label">
-                        {isOver ? (t ? t("sumOverBudget") : "Over Budget") : (t ? t("sumRemaining") : "Remaining Budget")}
-                    </span>
-                    <span className={`exp-sum-value${isOver ? " is-over" : ""}`}>
-                        {isOver ? `+${money(diff)}` : money(diff)}
-                    </span>
-                </div>
-            </div>
-            <div className="exp-sum-card">
-                <div className="exp-sum-icon"><IoStatsChartOutline aria-hidden="true" /></div>
-                <div style={{ flex: 1 }}>
-                    <span className="exp-sum-label">{t ? t("sumPercent") : "Budget Used %"}</span>
-                    <span className="exp-sum-value">{percent ?? 0}%</span>
-                    <div
-                        className="exp-progress-track"
-                        role="progressbar"
-                        aria-valuenow={Math.min(percent ?? 0, 100)}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-label={t ? t("sumPercent") : "Budget Used %"}
-                    >
-                        <div
-                            className={`exp-progress-fill${isOver ? " is-over" : ""}`}
-                            style={{ width: `${Math.min(percent, 100)}%` }}
-                        />
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
+            </article>;
+        })}
+    </section>;
 }
 
 export default ExpenseSummaryCards;

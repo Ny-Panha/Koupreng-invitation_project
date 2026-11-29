@@ -1,6 +1,6 @@
 # Track U — User Visual Acceptance Summary
 
-**Owner Visual Acceptance:** `PENDING_OWNER_REVIEW`  
+**Owner Visual Acceptance:** `OWNER_VISUAL_ACCEPTANCE_PENDING`
 **Evaluator Self-Review Verdict:** Track U Marketing, Catalog, Auth, Owner Dashboard, My Events, Invitation Studio chrome, and Operational workspaces visually redesigned and verified across Desktop (1440px), Tablet (768px), and Mobile (390px) in EN Light and KM Dark modes. Invitation template renderers (`src/features/templates/layouts/*`) were kept untouched per owner instruction.
 
 ## Before / After Visual Deltas Inspected

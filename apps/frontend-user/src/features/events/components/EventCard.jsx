@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { getTemplateById } from "../../templates/data/templatesData";
-import EventCover from './EventCover';
+import EventIdentityArtwork from './EventIdentityArtwork';
 import { EVENT_TYPES } from "../onboarding/eventFields";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import { formatLocalDate } from "@/shared/utils/localDate";
@@ -192,7 +192,7 @@ export function EventCard({
       aria-label={title}
     >
       <div className="event-card-img-wrap">
-        <EventCover
+        <EventIdentityArtwork
           event={draft}
           alt={title}
           loading="lazy"

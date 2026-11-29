@@ -12,6 +12,7 @@ import { useUiCopy } from '../../shared/i18n/useUiCopy';
 import { useT } from '../../shared/i18n/useT';
 import { isAccountPasswordValid } from './accountPasswordPolicy';
 import AccountPasswordGuidance from './components/AccountPasswordGuidance';
+import AccountSettingsLayout from './components/AccountSettingsLayout';
 
 /**
  * ProfilePage — create or edit user profile + change password.
@@ -216,12 +217,14 @@ export default function ProfilePage() {
   if (loading) return <PageSkeleton label={t("loading")} />;
 
   return (
-    <section className="profile-page" aria-labelledby="profile-heading">
+    <AccountSettingsLayout active="profile"><section className="profile-page" aria-labelledby="profile-heading">
       <div className="profile-card">
+        <header className="profile-settings-heading">
         <h1 id="profile-heading">{hasProfile ? t("editTitle") : t("createTitle")}</h1>
         <p className="profile-subtitle">
           {hasProfile ? t("editSubtitle") : t("createSubtitle")}
         </p>
+        </header>
 
         {/* ── Avatar ── */}
         <div className="profile-avatar-section">
@@ -257,7 +260,7 @@ export default function ProfilePage() {
         </div>}
 
         {/* ── Profile form ── */}
-        <form onSubmit={handleSave} aria-busy={saving}>
+        <form className="profile-details-form" onSubmit={handleSave} aria-busy={saving}>
           <div className="profile-form-group">
             <label htmlFor={`${fieldId}-name`}>{t("fullNameLabel")}</label>
             <input
@@ -324,7 +327,7 @@ export default function ProfilePage() {
             {copy("ចំណូលចិត្តភាសា និងផ្ទាំងបង្ហាញ", "Language & display preferences")}
           </h2>
           <p className="profile-preferences-note">
-            {copy("ប្ដូរភាសា (ខ្មែរ / EN) និងពន្លឺផ្ទាំងគ្រប់គ្រង។ គំរូធៀបអញ្ជើញរបស់ភ្ញៀវរក្សាពណ៌ និងរចនាប័ទ្មដើមដោយឯករាជ្យ។", "Switch host workspace language (Khmer / EN) and light/dark appearance. Guest wedding invitation templates preserve their independent art direction.")}
+            {copy("ជ្រើសភាសា និងពន្លឺផ្ទាំងបង្ហាញសម្រាប់កន្លែងធ្វើការរបស់អ្នក។", "Choose the language and appearance for your workspace.")}
           </p>
           <DisplayPreferences />
         </section>
@@ -462,6 +465,6 @@ export default function ProfilePage() {
           </form>
         </div>
       </div>
-    </section>
+    </section></AccountSettingsLayout>
   );
 }

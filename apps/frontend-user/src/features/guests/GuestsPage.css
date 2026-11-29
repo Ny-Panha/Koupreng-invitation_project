@@ -1993,7 +1993,7 @@
 }
 
 .pe-card-details span {
-    color: var(--brand-text-muted, #6b7280);
+    color: var(--ui-ink);
     font-size: 0.8125rem;
 }
 

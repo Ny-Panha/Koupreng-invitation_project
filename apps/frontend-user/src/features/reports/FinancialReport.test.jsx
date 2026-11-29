@@ -42,9 +42,10 @@ describe("user financial report", () => {
 
     expect(screen.getByText("Sokha's Birthday")).toBeInTheDocument();
     expect(screen.getByText("Birthday")).toBeInTheDocument();
-    expect(screen.getByText("Estimated Budget").parentElement).toHaveTextContent("$100.00");
-    expect(screen.getByText("Actual Expenses").parentElement).toHaveTextContent("$60.00");
-    expect(screen.getByText("Unpaid Balance").parentElement).toHaveTextContent("$40.00");
+    const usd = document.querySelector('.report-currency-overview');
+    expect(usd.querySelector('.is-estimated')).toHaveTextContent("$100.00");
+    expect(usd.querySelector('.is-expenses')).toHaveTextContent("$60.00");
+    expect(usd.querySelector('.is-balance')).toHaveTextContent("$40.00");
     expect(screen.getByText("ABA / KHQR").parentElement).toHaveTextContent("$40.00");
     expect(screen.getByText("Cash", { selector: "span" }).parentElement).toHaveTextContent("$15.00");
     expect(screen.getByText("Confirmed Attendees").parentElement).toHaveTextContent("4");

@@ -60,7 +60,6 @@ export function ExpensesList() {
             {/* Hero */}
             <header className="dash-page-header">
                 <div className="exp-hero-content">
-                    <span className="exp-hero-tag">{t ? t("kicker") : (lang === "en" ? "Budget & Expense Planner" : "គ្រប់គ្រងចំណាយ")}</span>
                     <h1 className="exp-title">
                         <IoWalletOutline aria-hidden="true" />
                         {t ? t("title") : (lang === "en" ? "Budget Planning & Expenses" : "គម្រោងថវិកា និងចំណាយ")}
@@ -103,6 +102,9 @@ export function ExpensesList() {
                     percent={percent}
                     byCurrency={byCurrency}
                     currencyCode={currencyCode}
+                    expenses={expenses}
+                    onCategory={setSelectedCat}
+                    lang={lang}
                     t={t}
                 />
             )}

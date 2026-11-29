@@ -69,7 +69,7 @@ const VenuesPage = () => {
   const [failedImages, setFailedImages] = useState({});
   const media = (venue, detail = false, priority = false) => <>
     <img src={venue.image} alt="" className={detail ? "venue-modal-img" : "venue-img"}
-      loading={detail || priority ? "eager" : "lazy"} decoding="async" hidden={failedImages[venue.id]}
+      loading={detail ? "eager" : "lazy"} fetchPriority={detail || priority ? "high" : undefined} decoding="async" hidden={failedImages[venue.id]}
       onError={() => setFailedImages(current => ({ ...current, [venue.id]: true }))} />
     {failedImages[venue.id] && <span className="venue-photo-fallback">{uiCopy("មិនមានរូបភាព", "Photo unavailable")}</span>}
     {detail && <span className="venue-photo-caption">{uiCopy("រូបភាពសម្រាប់បង្ហាញប៉ុណ្ណោះ · មិនមែនជារូបភាពផ្លូវការនៃទីតាំង", "Illustrative photo · confirm current hall photos directly with venue")}</span>}

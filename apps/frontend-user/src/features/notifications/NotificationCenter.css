@@ -1,0 +1,24 @@
+.dash-wrapper .notif-page { background: transparent; padding: 12px 0; }
+.notif-intro { color: var(--ui-theme-muted); font-size: 14px; margin: 6px 0 0; }
+.notification-center-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; margin-top: 28px; align-items: start; }
+.notification-center-feed { min-width: 0; border: 1px solid var(--ui-theme-border); border-radius: 14px; background: var(--ui-theme-surface); overflow: hidden; }
+.notif-page .notif-filters { display: flex; gap: 8px; padding: 14px 20px; margin: 0; border-bottom: 1px solid var(--ui-theme-border); }
+.notif-page .notif-filter-btn { border-radius: 7px; border-color: transparent; font-size: 12px; padding-inline: 12px; }
+.notif-page .notification-center-feed .k-empty-state { border: 0; border-radius: 0; min-height: 360px; background: transparent; }
+.notification-center-sidebar { display: grid; gap: 20px; min-width: 0; }
+.notification-delivery-overview { border: 1px solid var(--ui-theme-border); border-radius: 14px; background: var(--ui-theme-surface); padding: 20px; }
+.notif-page .notification-delivery-overview h2 { display: flex; gap: 10px; align-items: center; font-size: 15px; color: var(--ui-theme-ink); margin: 0 0 20px; }
+.notif-page .notification-delivery-overview .notif-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; border: 0; box-shadow: none; background: transparent; margin: 0; border-radius: 0; }
+.notif-page .notification-delivery-overview .notif-stat { border: 0; padding: 0; background: transparent; }
+.notif-page .notification-delivery-overview .notif-stat span { font-size: 12px; text-transform: none; letter-spacing: 0; color: var(--ui-theme-muted); }
+.notif-page .notification-delivery-overview .notif-stat strong { font-size: 28px; line-height: 1.5; font-weight: 550; color: var(--ui-theme-ink); }
+.notification-center-guide { padding: 12px 8px; }
+.notification-center-guide > svg { color: var(--ui-theme-muted); margin-bottom: 16px; }
+.notif-page .notification-center-guide h2 { font-size: 16px; margin: 0 0 10px; color: var(--ui-theme-ink); }
+.notification-center-guide p { font-size: 13px; line-height: 1.8; color: var(--ui-theme-muted); }
+.notif-page .notif-list { display: grid; gap: 0; }
+.notif-page .notif-item { border: 0; border-bottom: 1px solid var(--ui-theme-border); border-radius: 0; box-shadow: none; padding: 22px; }
+.notif-page .notif-item:last-child { border-bottom: 0; }
+.notif-page .notif-item.is-unread { background: var(--ui-theme-action-soft); }
+@media (max-width: 850px) { .notification-center-layout { grid-template-columns: 1fr; gap: 20px; } .notification-center-sidebar { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); } .notif-page .notification-delivery-overview .notif-summary-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .notification-center-guide { display: none; } }
+@media (max-width: 450px) { .notif-page .notif-filters { padding: 12px; gap: 4px; } .notif-page .notif-filter-btn { padding-inline: 9px; font-size: 11px; } .notif-page .notification-delivery-overview .notif-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

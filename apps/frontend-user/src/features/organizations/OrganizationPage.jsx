@@ -8,12 +8,14 @@ import {
   IoChevronForwardOutline,
   IoHomeOutline,
 } from "react-icons/io5";
-import { EmptyState, ErrorState, FormField, LoadingButton, Modal, toast } from "@/shared/ui";
+import { ErrorState, FormField, LoadingButton, Modal, toast } from "@/shared/ui";
+import { UsersRound, UserPlus, Link2, ArrowUpRight } from 'lucide-react';
 import { useOrganizations } from "./hooks/useOrganizations";
 import OrganizationCard from "./components/OrganizationCard";
 import AcceptTeamInvitation from "./components/AcceptTeamInvitation";
 
 import "./OrganizationPage.css";
+import './OrganizationExperience.css';
 
 export default function OrganizationPage() {
   const uiCopy = useUiCopy();
@@ -61,10 +63,6 @@ export default function OrganizationPage() {
         {/* Header Banner */}
         <header className="k-org-header-banner">
           <div className="k-org-header-info">
-            <div className="k-org-header-tag">
-              <IoBriefcaseOutline />
-              <span>{uiCopy("សហការជាក្រុម", "TEAM COLLABORATION")}</span>
-            </div>
             <h1 className="k-org-header-title">
               {uiCopy("ក្រុមការងារ", "Teams")} <span className="gold-text">{uiCopy("និងកន្លែងធ្វើការ", "& Workspaces")}</span>
               {organizations.length > 0 && (
@@ -87,19 +85,14 @@ export default function OrganizationPage() {
         </header>
 
         {loading && organizations.length > 0 && <LoadingRegion />}
-        <AcceptTeamInvitation onAccepted={loadOrganizations} />
+        <div className="organization-workspaces-layout"><div className="organization-workspaces-main">
         {/* Content Section */}
         {error ? (
           <ErrorState message={error} onRetry={loadOrganizations} />
         ) : loading && !organizations.length ? (
         <PageSkeleton layout="list" />
       ) : organizations.length === 0 ? (
-        <EmptyState
-          title={uiCopy("មិនទាន់មានកន្លែងធ្វើការក្រុមនៅឡើយទេ", "No team workspaces yet")}
-          description={uiCopy("បង្កើតកន្លែងធ្វើការដំបូងរបស់អ្នក ដើម្បីអញ្ជើញអ្នករៀបចំការ និងបុគ្គលិកកត់ត្រាវត្តមាន ឬបញ្ចូលកូដអញ្ជើញខាងលើ។", "Create your first workspace to invite planners and check-in staff, or enter an invitation code above.")}
-          actionLabel={uiCopy("បង្កើតកន្លែងធ្វើការថ្មី", "Create workspace")}
-          onAction={() => setCreateModalOpen(true)}
-        />
+        <section className="organization-launch"><UsersRound size={40} strokeWidth={1.2} aria-hidden="true" /><h2>{uiCopy('រៀបចំកម្មវិធី ជាមួយក្រុមរបស់អ្នក។', 'Plan the occasion together.')}</h2><p>{uiCopy('បង្កើតកន្លែងធ្វើការសម្រាប់អ្នករៀបចំ អ្នករចនា និងបុគ្គលិកទទួលភ្ញៀវ។', 'Create a shared workspace for your planners, designers and reception team.')}</p><button type="button" onClick={() => setCreateModalOpen(true)}>{uiCopy('បង្កើតកន្លែងធ្វើការ', 'Create workspace')}<ArrowUpRight size={18} aria-hidden="true" /></button><ol className="organization-launch-steps"><li><IoBriefcaseOutline aria-hidden="true" /><span>{uiCopy('បង្កើតកន្លែងធ្វើការ', 'Create a workspace')}</span></li><li><UserPlus size={18} aria-hidden="true" /><span>{uiCopy('អញ្ជើញសមាជិកក្រុម', 'Invite your team')}</span></li><li><Link2 size={18} aria-hidden="true" /><span>{uiCopy('ភ្ជាប់កម្មវិធីរបស់អ្នក', 'Link your events')}</span></li></ol></section>
       ) : (
           <div className="k-org-grid">
             {organizations.map((org) => (
@@ -107,6 +100,7 @@ export default function OrganizationPage() {
             ))}
           </div>
         )}
+        </div><aside className="organization-invitation-sidebar"><AcceptTeamInvitation onAccepted={loadOrganizations} /></aside></div>
 
         {/* Create Modal */}
         <Modal

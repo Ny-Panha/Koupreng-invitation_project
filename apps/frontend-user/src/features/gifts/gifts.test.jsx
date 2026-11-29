@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 
 function BrowserRouter({ children }) { return <MemoryRouter initialEntries={["/app/events/1"]}><Routes><Route path="/app/events/:eventId" element={children} /></Routes></MemoryRouter>; }
@@ -71,12 +71,12 @@ describe("GiftsFeature Module", () => {
       expect(planningService.listGifts).toHaveBeenCalledWith(1);
       expect(screen.getByText("Uncle Sok")).toBeInTheDocument();
       expect(screen.getByText("Aunt Chann")).toBeInTheDocument();
-      expect(screen.getByText("$150")).toBeInTheDocument();
+      expect(screen.getByText("150", { selector: '.gift-currency-total strong' }).parentElement).toHaveTextContent('USD');
       expect(screen.getByText("Bakong QR", { selector: ".wg-method-badge" })).toBeInTheDocument();
     });
   });
 
-  it("keeps gift entry inline without the header add button", async () => {
+  it("opens gift entry separately from the records table", async () => {
     const { container } = render(
       <BrowserRouter>
         <GiftsFeature />
@@ -87,9 +87,11 @@ describe("GiftsFeature Module", () => {
       expect(screen.getByText("Uncle Sok")).toBeInTheDocument();
     });
 
-    expect(container.querySelector(".wg-inline-form-row")).toBeInTheDocument();
+    fireEvent.click(container.querySelector('.gift-entry-disclosure > summary'));
+    expect(screen.getByRole('form', { name: /Record a gift|កត់ត្រាចំណងដៃ/ })).toBeInTheDocument();
     expect(container.querySelector(".dash-page-header button")).not.toBeInTheDocument();
-    expect(container.querySelector(".wg-inline-form-row button[type='submit']")).toBeInTheDocument();
+    expect(container.querySelector(".gift-record-form button[type='submit']")).toBeInTheDocument();
+    expect(container.querySelector('.wg-table form')).not.toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

@@ -1,0 +1,25 @@
+.dash-wrapper .wg-page .wg-summary.gift-insights { display: grid; grid-template-columns: minmax(220px, 1.4fr) repeat(3, minmax(0, 1fr)); background: var(--ui-theme-surface); border: 1px solid var(--ui-theme-border); box-shadow: none; border-radius: 14px; margin: 20px 0 24px; overflow: hidden; }
+.gift-balance { padding: 22px 24px; background: var(--ui-rail-bg, #172b25); color: var(--ui-rail-ink, #f6f4ee); }
+.gift-balance-title { display: flex; align-items: center; gap: 9px; font-size: 12px; }
+.gift-balance-title svg { font-size: 18px; color: var(--ui-rail-gold, #d8b875); }
+.gift-currency-totals { display: flex; flex-wrap: wrap; gap: 18px 28px; margin-top: 16px; }
+.dash-wrapper .wg-page .gift-currency-total > span { display: block; color: var(--ui-rail-muted, #c2cfc9); font-size: 11px; }
+.dash-wrapper .wg-page .gift-currency-total > strong { display: block; font-size: 28px; font-weight: 500; line-height: 1.4; color: var(--ui-rail-ink, #f6f4ee); font-variant-numeric: tabular-nums; }
+.dash-wrapper .wg-page .gift-balance-title { color: var(--ui-rail-ink, #f6f4ee); }
+.dash-wrapper .wg-page .gift-insights .wg-sum-card { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 22px; border-top: 0; border-inline-end: 1px solid var(--ui-theme-border); border-radius: 0; background: transparent; box-shadow: none; }
+.dash-wrapper .wg-page .gift-insights .wg-sum-card:last-child { border: 0; }
+.dash-wrapper .wg-page .gift-insights .wg-sum-icon { position: static; color: var(--ui-theme-muted); width: auto; height: auto; background: transparent; font-size: 18px; }
+.dash-wrapper .wg-page .gift-insights .wg-sum-label { color: var(--ui-theme-muted); font-size: 12px; }
+.dash-wrapper .wg-page .gift-insights .wg-sum-value { color: var(--ui-theme-ink); font-size: 18px; font-weight: 600; }
+.dash-wrapper .wg-page .dash-page-header { margin-bottom: 18px; }
+.dash-wrapper .wg-page .wg-tx-scope-note { padding: 0; border: 0; background: transparent; font-size: 12px; margin-top: 6px; max-width: 85ch; }
+.gift-entry-disclosure { margin: 16px 0; border: 1px solid var(--ui-theme-border); border-radius: 12px; background: var(--ui-theme-surface); }
+.gift-entry-disclosure > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 14px 20px; font-size: 14px; font-weight: 650; color: var(--ui-theme-ink); cursor: pointer; list-style: none; }
+.gift-entry-disclosure > summary::-webkit-details-marker { display: none; }
+.gift-entry-disclosure > summary > span { flex: 1; }
+.gift-entry-disclosure > summary > svg:last-child { transition: transform 180ms var(--ui-ease-out, ease-out); }
+.gift-entry-disclosure[open] > summary > svg:last-child { transform: rotate(180deg); }
+.gift-entry-disclosure .gift-record-form { margin: 0; border: 0; border-top: 1px solid var(--ui-theme-border); border-radius: 0 0 12px 12px; }
+@media (max-width: 900px) { .dash-wrapper .wg-page .wg-summary.gift-insights { grid-template-columns: repeat(3, minmax(0, 1fr)); } .gift-balance { grid-column: 1 / -1; } .gift-currency-totals { margin-top: 10px; } .dash-wrapper .wg-page .gift-insights .wg-sum-card { padding: 16px; } }
+@media (max-width: 500px) { .dash-wrapper .wg-page .wg-summary.gift-insights { grid-template-columns: minmax(0, 1fr); } .dash-wrapper .wg-page .gift-insights .wg-sum-card { flex-direction: row; align-items: center; border-inline-end: 0; border-bottom: 1px solid var(--ui-theme-border); padding: 14px 18px; } .dash-wrapper .wg-page .gift-insights .wg-sum-card > div:last-child { flex: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; } .dash-wrapper .wg-page .gift-insights .wg-sum-value { font-size: 15px; text-align: end; } }
+@media (prefers-reduced-motion: reduce) { .gift-entry-disclosure > summary > svg:last-child { transition: none; } }

@@ -1,0 +1,28 @@
+.expense-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 20px; margin-block: 24px 32px; }
+.expense-ledger { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); border: 1px solid var(--ui-theme-border); border-radius: 14px; background: var(--ui-theme-surface); min-width: 0; overflow: hidden; }
+.expense-ledger-balance { padding: 24px; background: var(--ui-theme-subtle); min-width: 0; }
+.expense-ledger-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; font-size: 12px; color: var(--ui-theme-muted); }
+.expense-ledger-heading > strong { color: var(--ui-theme-ink); }
+.expense-ledger-label { display: block; font-size: 12px; color: var(--ui-theme-muted); }
+.expense-ledger-amount { display: block; font-size: 27px; line-height: 1.5; font-weight: 600; color: var(--ui-theme-ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.expense-ledger-track { height: 6px; background: var(--ui-theme-border); border-radius: 3px; margin: 18px 0 9px; overflow: hidden; }
+.expense-ledger-track > span { display: block; width: 100%; height: 100%; background: var(--ui-theme-action); transform-origin: left; border-radius: inherit; }
+.is-over-budget .expense-ledger-track > span { background: var(--ui-theme-danger); }
+.expense-ledger-usage { display: flex; align-items: baseline; gap: 8px; font-size: 11px; color: var(--ui-theme-muted); }
+.expense-ledger-usage strong { color: var(--ui-theme-ink); font-size: 13px; }
+.expense-ledger-totals { display: grid; gap: 12px; margin: 22px 0 0; }
+.expense-ledger-totals > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.expense-ledger-totals dt { color: var(--ui-theme-muted); font-size: 11px; }
+.expense-ledger-totals dd { color: var(--ui-theme-ink); font-size: 12px; font-weight: 650; margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
+.expense-ledger-categories { padding: 24px 20px; min-width: 0; }
+.exp-page .expense-ledger-categories h2 { font-size: 15px; line-height: 1.7; font-weight: 650; color: var(--ui-theme-ink); margin: 0; }
+.expense-ledger-categories > p { color: var(--ui-theme-muted); font-size: 13px; margin: 3px 0 20px; }
+.expense-ledger-categories button { width: 100%; display: grid; gap: 10px; min-height: 64px; text-align: start; border: 0; padding: 12px 0; color: var(--ui-theme-ink); background: transparent; font: inherit; cursor: pointer; }
+.expense-ledger-categories button:hover { color: var(--ui-theme-action); }
+.expense-category-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; font-size: 13px; }
+.expense-category-meta > span { flex: 1; overflow-wrap: anywhere; }
+.expense-category-meta strong { font-size: 13px; font-variant-numeric: tabular-nums; }
+.expense-category-meta svg { align-self: center; flex-shrink: 0; }
+.expense-category-track { height: 5px; border-radius: 2px; background: var(--ui-theme-subtle); overflow: hidden; }
+.expense-category-track > span { width: 100%; height: 100%; display: block; transform-origin: left; background: var(--ui-theme-action); border-radius: inherit; }
+@media (max-width: 700px) { .expense-overview { gap: 16px; margin-top: 16px; } .expense-ledger { grid-template-columns: minmax(0, 1fr); } .expense-ledger-balance { padding: 20px; } .expense-ledger-categories { padding: 20px; } .expense-ledger-heading { margin-bottom: 16px; } .expense-ledger-totals { gap: 8px; } .expense-ledger-amount { font-size: 30px; } }

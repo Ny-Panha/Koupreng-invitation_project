@@ -38,7 +38,6 @@ export function GiftsFeature() {
             {/* Hero */}
             <header className="dash-page-header">
                 <div className="wg-hero-content">
-                    <span className="wg-hero-tag">{t("kicker")}</span>
                     <h1 className="wg-title">
                         <IoGiftOutline aria-hidden="true" />
                         {t("title")}

@@ -92,7 +92,8 @@ describe("EventTeamPanel", () => {
       permissions: [],
     });
     renderPanel();
-    expect(await screen.findByText(/TEAM_MEMBERS|សិទ្ធិ/i)).toBeInTheDocument();
+    await screen.findByLabelText(/Linked team|ក្រុមដែលភ្ជាប់/i);
+    expect(document.querySelector('[data-feature-lock="TEAM_MEMBERS"]')).toBeInTheDocument();
   });
 
   it("resyncs linked team selection when active event or organizationId changes", async () => {

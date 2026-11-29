@@ -1,0 +1,19 @@
+.event-team-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 24px; align-items: start; }
+.event-team-link-panel { min-width: 0; }
+.event-team-connection { display: flex; align-items: center; gap: 14px; padding-bottom: 24px; margin-bottom: 24px; border-bottom: 1px solid var(--ui-theme-border); }
+.event-team-connection > div { flex: 1; min-width: 0; }
+.event-team-connection > div > span { font-size: 12px; color: var(--ui-theme-muted); }
+.event-team-page .event-team-connection h2 { font-size: 20px; font-weight: 600; line-height: 1.7; overflow-wrap: anywhere; }
+.event-team-connection-icon { display: grid; place-items: center; width: 52px; height: 56px; border-radius: 10px; background: var(--ui-theme-action-soft); color: var(--ui-theme-action); flex-shrink: 0; }
+.event-team-connection > svg { color: var(--ui-theme-muted); }
+.event-team-page .event-team-form-title { font-size: 18px; margin-bottom: 8px; }
+.event-team-link-panel > .workspace-muted { font-size: 14px; }
+.event-team-access-guide { padding: 28px; background: var(--ui-rail-bg, #172b25); color: var(--ui-rail-ink, #f6f4ee); border-radius: 14px; }
+.event-team-access-guide > svg { color: var(--ui-rail-gold, #d8b875); margin-bottom: 20px; }
+.event-team-page .event-team-access-guide h2 { color: inherit; font-size: 23px; font-weight: 550; line-height: 1.5; margin-bottom: 14px; }
+.event-team-access-guide p { font-size: 13px; color: var(--ui-rail-muted, #c2cfc9); line-height: 1.8; }
+.event-team-access-guide ul { list-style: none; padding: 0; margin: 24px 0; display: grid; gap: 20px; }
+.event-team-access-guide li { display: flex; align-items: flex-start; gap: 12px; color: var(--ui-rail-muted, #c2cfc9); font-size: 13px; }
+.event-team-access-guide li svg { color: var(--ui-rail-gold, #d8b875); flex-shrink: 0; margin-top: 3px; }
+.event-team-access-guide a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding-top: 12px; border-top: 1px solid var(--ui-rail-border, #2e483f); color: var(--ui-rail-gold, #d8b875); font-size: 13px; text-decoration: none; }
+@media (max-width: 800px) { .event-team-layout { grid-template-columns: 1fr; } .event-team-access-guide { padding: 24px; } }

@@ -25,7 +25,8 @@ it('falls back from a broken owner image and resets the image when switching eve
   const { rerender } = render(<EventCard draft={{ id: 1, title: 'One', coverUrl: '/missing.png', templateCode: 'khmer-celestial' }} />);
   const image = screen.getByRole('img');
   fireEvent.error(image);
-  expect(image).toHaveAttribute('src', '/facebook/all/06-card/cover-card.jpg');
+  expect(screen.getByRole('img', { name: 'One' })).toHaveTextContent('One');
+  expect(screen.getByRole('img', { name: 'One' })).not.toHaveAttribute('src');
   rerender(<EventCard draft={{ id: 2, title: 'Two', coverUrl: '/two.png' }} />);
   expect(screen.getByRole('img')).toHaveAttribute('src', '/two.png');
 });

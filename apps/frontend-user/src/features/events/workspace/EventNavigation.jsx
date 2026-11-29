@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink } from "react-router-dom";
-import { ArrowLeft, CalendarDays, ChevronDown, LockKeyhole, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { ArrowLeft, CalendarDays, ChevronDown, LockKeyhole, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
 import { EVENT_TYPES } from "../onboarding/eventFields";
 import { PRIMARY_EVENT_LINKS, EVENT_LINK_GROUPS, eventStatus } from "./eventNavigationModel";
 import { eventPath } from "./eventRoutes";
@@ -11,10 +11,13 @@ export default function EventNavigation({ event, events, eventId, currentModule,
   const navRef = useRef(null);
   const tooltipId = useId();
   const [tooltip, setTooltip] = useState(null);
+  const [query, setQuery] = useState('');
   const status = eventStatus(event, en);
   const language = en ? "en" : "km";
   const type = EVENT_TYPES.find(item => item[0] === event.eventType)?.[en ? 2 : 1] || event.eventType;
   const rail = collapsed && !overlay;
+  const searchResults = [...PRIMARY_EVENT_LINKS, ...EVENT_LINK_GROUPS.flatMap(group => group.items)]
+    .filter(item => allowed(item.path) && `${item.en} ${item.km}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
 
   useEffect(() => {
     const active = navRef.current?.querySelector('[aria-current="page"]');
@@ -34,7 +37,7 @@ export default function EventNavigation({ event, events, eventId, currentModule,
     if (!rail) return;
     // Pointer movement caused by collapsing the layout must not replace the
     // description of a different link that the keyboard user is focusing.
-    if (pointer && navRef.current?.contains(document.activeElement) && document.activeElement !== element && document.activeElement.matches('.event-nav-tab')) return;
+    if (pointer && element.closest('nav')?.contains(document.activeElement) && document.activeElement !== element && document.activeElement.matches('.event-nav-tab')) return;
     const box = element.getBoundingClientRect();
     setTooltip({ text, path, left: box.right + 12, top: Math.max(8, Math.min(box.top, window.innerHeight - 60)) });
   };
@@ -46,9 +49,9 @@ export default function EventNavigation({ event, events, eventId, currentModule,
     return <NavLink key={path} end to={eventPath(eventId, path)}
       className={({ isActive }) => `event-nav-tab${isActive ? " active" : ""}`}
       aria-label={label} aria-describedby={rail && tooltip?.path === path ? tooltipId : undefined}
-      onClick={() => { setTooltip(null); onNavigate?.(); }}
+      onClick={() => { setTooltip(null); setQuery(''); onNavigate?.(); }}
       onFocus={e => showTooltip(e.currentTarget, label, path)} onBlur={() => setTooltip(null)}
-      onMouseEnter={e => showTooltip(e.currentTarget, label, path, true)} onMouseLeave={() => { if (!navRef.current?.contains(document.activeElement)) setTooltip(null); }}
+      onMouseEnter={e => showTooltip(e.currentTarget, label, path, true)} onMouseLeave={e => { if (!e.currentTarget.closest('nav')?.contains(document.activeElement)) setTooltip(null); }}
       onKeyDown={e => { if (e.key === "Escape") setTooltip(null); }}>
       <Icon size={20} strokeWidth={1.75} className="event-nav-tab-icon" aria-hidden="true" />
       <span className="event-nav-tab-text">{label}</span>
@@ -68,8 +71,10 @@ export default function EventNavigation({ event, events, eventId, currentModule,
         <div className="event-context-details"><span>{type}</span><span className={`event-status-pill badge-${status.tone}`}>{status.label}</span></div>
       </>}
     </div>
+    {!rail && <div className="event-tool-search"><Search size={16} aria-hidden="true" /><input type="search" aria-label={en ? 'Find an event tool' : 'ស្វែងរកឧបករណ៍កម្មវិធី'} placeholder={en ? 'Find a tool…' : 'ស្វែងរកឧបករណ៍…'} value={query} onChange={e => setQuery(e.target.value)} /></div>}
     <div className="event-navigation-body" ref={bodyRef}>
       <nav id="event-module-navigation" ref={navRef} className="event-workspace-nav" aria-label={en ? "Event navigation" : "មុខងារកម្មវិធី"}>
+        {query.trim() && !rail ? <div className="event-tool-search-results">{searchResults.length ? searchResults.map(renderLink) : <p className="event-tool-search-empty" role="status">{en ? 'No tools match your search.' : 'គ្មានឧបករណ៍ត្រូវនឹងការស្វែងរកនេះទេ។'}</p>}<button className="event-search-reset" type="button" onClick={() => setQuery('')}>{en ? 'Show all tools' : 'បង្ហាញឧបករណ៍ទាំងអស់'}</button></div> : <>
         <div className="event-primary-links">{PRIMARY_EVENT_LINKS.map(renderLink)}</div>
         {EVENT_LINK_GROUPS.map(group => {
           if (!group.items.some(item => allowed(item.path))) return null;
@@ -84,6 +89,7 @@ export default function EventNavigation({ event, events, eventId, currentModule,
             <div className="event-nav-group-items" id={`event-group-${group.key}`} hidden={!open && !rail}>{group.items.map(renderLink)}</div>
           </div>;
         })}
+        </>}
       </nav>
     </div>
     <footer className="event-navigation-footer">

@@ -11,7 +11,7 @@ export default function RsvpComposition({ dashboard, en }) {
   return <section className="workspace-section overview-rsvp" aria-labelledby="overview-rsvp-title" data-source="GET /api/v1/invitations/:id/dashboard">
     <div className="workspace-section-heading"><h2 id="overview-rsvp-title">{en ? 'Guest responses' : 'ការឆ្លើយតបរបស់ភ្ញៀវ'}</h2></div>
     <p className="workspace-muted">{en ? 'Current response status of guest records.' : 'ស្ថានភាពឆ្លើយតបបច្ចុប្បន្ននៃកំណត់ត្រាភ្ញៀវ។'}</p>
-    {complete && total>0 ? <div className="overview-response-track" aria-hidden="true">{rows.map(row=><span key={row.key} className={`response-${row.tone}`} style={{width:`${row.value/total*100}%`}} />)}</div>
+    {complete && total>0 ? <div className="overview-response-bars" aria-hidden="true">{rows.map(row=><div className="overview-response-bar-row" key={row.key}><span>{row.label}</span><div className="overview-response-bar-track"><span className={`response-${row.tone}`} style={{width:`${row.value/total*100}%`}} /></div><strong>{Math.round(row.value/total*100)}%</strong></div>)}</div>
       : <p className="overview-response-empty">{complete && total===0 ? (en ? 'Add guests to start tracking responses.' : 'បន្ថែមភ្ញៀវដើម្បីតាមដានការឆ្លើយតប។') : (en ? 'A complete response breakdown is unavailable.' : 'មិនមានទិន្នន័យឆ្លើយតបពេញលេញ។')}</p>}
     <dl className="overview-response-legend">{rows.map(row=><div key={row.key} data-source={row.key}><dt><span aria-hidden="true" className={`response-dot response-${row.tone}`} />{row.label}</dt><dd>{known(row.value) ? `${row.value}${complete && total>0 ? ` (${Math.round(row.value/total*100)}%)` : ''}` : (en ? 'Unavailable' : 'មិនមានទិន្នន័យ')}</dd></div>)}</dl>
   </section>;

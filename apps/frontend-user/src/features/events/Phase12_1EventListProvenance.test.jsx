@@ -81,7 +81,7 @@ describe("Phase 12.1 Event List Provenance & Deterministic Actions", () => {
     );
 
     // Verify all four events render
-    expect(await screen.findByRole("heading", { name: "Published Royal Wedding" })).toBeInTheDocument();
+    expect(await screen.findByText("Published Royal Wedding", { selector: ".event-card-title" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Shared Friend Gala" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Local Unsynced Celebration" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Failed Sync Ceremony" })).toBeInTheDocument();
@@ -183,16 +183,16 @@ describe("Phase 12.1 Event List Provenance & Deterministic Actions", () => {
       </MemoryRouter>
     );
 
-    await screen.findByText("ពិធីមង្គលការ តារា និង សុភា");
-    expect(screen.getByText("ខួបកំណើត ចាន់ណារី")).toBeInTheDocument();
+    await screen.findByText("ពិធីមង្គលការ តារា និង សុភា", { selector: '.event-card-title' });
+    expect(screen.getByText("ខួបកំណើត ចាន់ណារី", { selector: '.event-card-title' })).toBeInTheDocument();
 
     const searchInput = screen.getByPlaceholderText(/Filter by name or venue/i);
     // Type decomposing or standard Khmer search
     fireEvent.change(searchInput, { target: { value: "សុភា".normalize("NFD") } });
 
     await waitFor(() => {
-      expect(screen.getByText("ពិធីមង្គលការ តារា និង សុភា")).toBeInTheDocument();
-      expect(screen.queryByText("ខួបកំណើត ចាន់ណារី")).not.toBeInTheDocument();
+      expect(screen.getByText("ពិធីមង្គលការ តារា និង សុភា", { selector: '.event-card-title' })).toBeInTheDocument();
+      expect(screen.queryByText("ខួបកំណើត ចាន់ណារី", { selector: '.event-card-title' })).not.toBeInTheDocument();
     });
   });
 });

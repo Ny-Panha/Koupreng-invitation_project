@@ -9,7 +9,7 @@ import { invitationService } from "@/features/invitations/api/invitationApi";
 import { eventPath } from "@/features/events/workspace/eventRoutes";
 import { eventStatus } from "@/features/events/workspace/eventNavigationModel";
 import { EVENT_TYPES } from "@/features/events/onboarding/eventFields";
-import EventCover from '@/features/events/components/EventCover';
+import EventIdentityArtwork from '@/features/events/components/EventIdentityArtwork';
 import { CheckCircle2, Circle, ArrowRight, Eye, Palette, Users, ScanLine, Wallet, ChartColumn, CalendarDays, MapPin, Clock3, Send, QrCode, Heart, Sparkles, SlidersHorizontal, ChevronDown } from "lucide-react";
 import { formatLocalDate } from "@/shared/utils/localDate";
 import { loadServerDashboard, groupAmounts } from "./dashboardData";
@@ -20,6 +20,7 @@ import { ErrorState } from "@/shared/ui";
 import "./DashboardPage.css";
 import "./EventOverview.css";
 import RsvpComposition from './RsvpComposition';
+import './EventCommandCenter.css';
 
 function asList(val) {
   if (Array.isArray(val)) return val;
@@ -288,14 +289,15 @@ export default function DashboardFeature() {
   if (state.loading && !state.selectedInvitation) return <main className="dash-main pe-dashboard-page"><header className="dash-page-header"><h1>{text("title")}</h1></header><PageSkeleton layout="dashboard" /></main>;
   if (state.error && !state.selectedInvitation) return <main className="dash-main pe-dashboard-page"><ErrorState message={state.error} onRetry={() => loadData(selectedInvId)} /></main>;
   if (!stats.hasInvitation) return <main className="workspace-page"><h1>{text("title")}</h1><Link className="workspace-button primary" to="/app/events">{text("viewList")}</Link></main>;
-  return <main className="dash-main pe-dashboard-page event-overview" aria-busy={state.loading}>
+  return <main className="dash-main pe-dashboard-page event-overview overview-command-center" aria-busy={state.loading}>
     {state.loading && <LoadingRegion label={label("Refreshing…", "កំពុងធ្វើបច្ចុប្បន្នភាព…")} />}
     {state.error && <ErrorState message={state.error} onRetry={() => loadData(selectedInvId)} />}
     <header className="dash-page-header"><div><h1>{label("Event overview", "ទិដ្ឋភាពទូទៅនៃកម្មវិធី")}</h1></div></header>
     {actionError && <p className="workspace-notice" role="alert">{actionError}</p>}
-    <section className="overview-hero">
+    <div className="overview-command-layout">
+    <section className="overview-hero" aria-label={label('Your celebration', 'កម្មវិធីរបស់អ្នក')}>
       <div className="overview-cover" aria-hidden="true">
-        <EventCover event={invitation} alt="" />
+        <EventIdentityArtwork event={invitation} alt="" />
       </div>
       <div className="overview-hero-content">
         <div className="overview-event-labels">
@@ -334,10 +336,6 @@ export default function DashboardFeature() {
           </p>
         )}
         <div className="overview-actions">
-          <Link className="workspace-button primary" to={eventPath(stats.id, primaryAction.module)}>
-            <ArrowRight size={18} />
-            {primaryAction.title}
-          </Link>
           <Link className="workspace-button" to={eventPath(stats.id, "preview")}>
             <Eye size={18} />
             {label("Preview", "មើលជាមុន")}
@@ -374,6 +372,15 @@ export default function DashboardFeature() {
         </details>
       </div>
     </section>
+    <aside className="overview-next" aria-labelledby="overview-next-title">
+      <div className="overview-next-top"><span>{label('Event preparation', 'ការរៀបចំកម្មវិធី')}</span><span>{preparation.filter(step => step.done).length}/{preparation.length}</span></div>
+      <div className="overview-preparation-segments" aria-hidden="true">{preparation.map(step => <span key={step.title} className={step.done ? 'is-complete' : ''} />)}</div>
+      <h2 id="overview-next-title">{primaryAction.title}</h2>
+      <p>{stats.status === 'PUBLISHED' ? label('Your invitation is published. Keep your guest list and event-day plans up to date.', 'សំបុត្រអញ្ជើញបានផ្សព្វផ្សាយ។ ធ្វើបច្ចុប្បន្នភាពបញ្ជីភ្ញៀវ និងផែនការថ្ងៃកម្មវិធី។') : label('Bring the details together, then share your invitation with the people who matter.', 'បំពេញព័ត៌មាន រួចចែករំលែកសំបុត្រអញ្ជើញជាមួយមនុស្សជាទីស្រឡាញ់។')}</p>
+      <Link className="overview-next-action" to={eventPath(stats.id, primaryAction.module)}>{primaryAction.title}<ArrowRight size={18} aria-hidden="true" /></Link>
+      {timeRemaining.hasDate && !timeRemaining.isPast && <div className="overview-days"><strong>{timeRemaining.days.toLocaleString(english ? 'en-US' : 'km-KH')}</strong><span>{label('days until your event', 'ថ្ងៃទៀតដល់កម្មវិធី')}</span><CalendarDays size={24} aria-hidden="true" /></div>}
+    </aside>
+    </div>
     <section className="overview-metrics" aria-label={label("Event activity", "សកម្មភាពកម្មវិធី")}>
       <Link to={eventPath(stats.id, "guests")} className="overview-metric-card">
         <div className="overview-metric-heading">

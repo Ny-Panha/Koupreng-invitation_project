@@ -1,9 +1,11 @@
-import { CardGridSkeleton } from '@/shared/ui/LoadingState';
+import { CardGridSkeleton, LoadingRegion } from '@/shared/ui/LoadingState';
+import { Skeleton } from '@/shared/ui/Skeleton';
 import { useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { useBackendMessages } from "../../shared/i18n/useBackendMessages";
 import { useEvents } from "./hooks/useEvents";
 import { EventCard } from "./components/EventCard";
+import EventSpotlight from './components/EventSpotlight';
 import { EventCalendar } from "./components/EventCalendar";
 import { EventDeleteModal } from "./components/EventDeleteModal";
 import { toast } from "../../shared/ui/toast";
@@ -153,7 +155,7 @@ export function EventsFeature() {
     ));
 
     return (
-        <main className="events-page workspace-page">
+        <main className="events-page events-collection workspace-page">
             <header className="events-page-header">
                 <div>
                     <h1>{en ? "My Events" : "កម្មវិធីរបស់ខ្ញុំ"}</h1>
@@ -228,6 +230,8 @@ export function EventsFeature() {
                     </button>
                 </div>
             )}
+
+            {loading && drafts.length === 0 && view === 'list' ? <LoadingRegion className="event-spotlight-loading" label={en ? 'Loading your celebrations…' : 'កំពុងទាញយកកម្មវិធីរបស់អ្នក…'}><div className="event-spotlight-skeleton"><div><Skeleton width="45%" /><Skeleton width="80%" height="3rem" /><Skeleton width="60%" /><Skeleton width="55%" height="2.75rem" /></div><Skeleton height="100%" /></div></LoadingRegion> : !error && !hasActiveFilters && view === 'list' && <EventSpotlight events={drafts} today={todayStr} en={en} onManage={handleDashboard} />}
 
             {/* Filter and Search Bar */}
             <div className="events-filters-container">

@@ -72,7 +72,7 @@
 }
 
 .enterprise-muted {
-    color: var(--ui-theme-muted, #6b7280);
+    color: var(--ui-ink);
     font-size: 14px;
 }
 
@@ -230,7 +230,7 @@
     padding: 28px;
     border: 1px dashed var(--ui-theme-border-strong, #cfd6cd);
     border-radius: 14px;
-    color: var(--ui-theme-muted, #6b7280);
+    color: var(--ui-ink);
     text-align: center;
 }
 
