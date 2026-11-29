@@ -9,6 +9,7 @@ import { buildPreviewUrl, createPreviewSession, iframePreviewChannel, isTrustedP
 import { usePreviewSyncRetries } from "@/shared/hooks/usePreviewSyncRetries";
 import { PHONE_PREVIEW } from "@/shared/preview/previewDevices";
 import { useEventWorkspace } from '@/features/events/workspace/EventContext';
+import { prefetchStudioPreviewChunks } from "./studio/studioPreviewPrefetch";
 
 const LazyTemplateExperience = lazy(() => import("@/features/templates/experience/TemplateExperience"));
 
@@ -81,6 +82,12 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
         const timer = setTimeout(() => setSlowPreview(previewKey), 12000);
         return () => clearTimeout(timer);
     }, [previewKey]);
+
+    // Pre-warm the iframe route & template chunks on mount so embedded preview renders faster.
+    useEffect(() => {
+        if (!templateSlug) return;
+        prefetchStudioPreviewChunks(templateSlug);
+    }, [templateSlug]);
 
     // Start closed on Cover if template supports gate opening, identical to Admin
     const [isGateOpen, setIsGateOpen] = useState(false);

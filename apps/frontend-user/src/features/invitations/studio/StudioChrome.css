@@ -349,12 +349,35 @@
   background: transparent;
 }
 .invitation-studio .studio-subsection > summary {
-  display: list-item;
-  padding: 12px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  list-style: none;
+  cursor: pointer;
+  padding: 13px 0;
   border: 0;
   font-size: 16px;
   font-weight: 600;
   color: var(--ui-theme-ink, #28523b);
+}
+.invitation-studio .studio-subsection > summary::-webkit-details-marker {
+  display: none;
+}
+.invitation-studio .studio-subsection > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-right: 1.75px solid var(--ui-theme-muted, #627168);
+  border-bottom: 1.75px solid var(--ui-theme-muted, #627168);
+  transform: rotate(-45deg);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+  margin-inline-end: 4px;
+}
+.invitation-studio .studio-subsection[open] > summary::after {
+  transform: rotate(45deg);
+  border-color: var(--ui-theme-gold, #8c6628);
 }
 .invitation-studio .studio-subsection > summary[hidden] {
   display: none;
@@ -1043,19 +1066,22 @@
   color: var(--ui-theme-ink);
 }
 
-:root[data-color-mode="dark"] :is(#invitation-studio-toolbar, .invitation-studio) .studio-action--save,
-.dark :is(#invitation-studio-toolbar, .invitation-studio) .studio-action--save {
-  background: var(--ui-theme-action);
-  border-color: var(--ui-theme-action);
-  color: var(--ui-theme-on-action);
-  box-shadow: none;
+:root[data-color-mode="dark"] :is(#invitation-studio-toolbar, .invitation-studio) .studio-action.studio-action--save,
+.dark :is(#invitation-studio-toolbar, .invitation-studio) .studio-action.studio-action--save,
+:root[data-color-mode="dark"] :is(#invitation-studio-toolbar, .invitation-studio) .studio-action--save.pe-save-main-btn {
+  background: var(--ui-theme-action, #d8b875);
+  border-color: var(--ui-theme-action, #d8b875);
+  color: var(--ui-theme-on-action, #141414);
+  box-shadow: 0 2px 10px rgba(216, 184, 117, 0.22);
 }
 
-:root[data-color-mode="dark"] :is(#invitation-studio-toolbar, .invitation-studio) .studio-action--save:hover:not(:disabled),
-.dark :is(#invitation-studio-toolbar, .invitation-studio) .studio-action--save:hover:not(:disabled) {
-  background: var(--ui-theme-action-hover);
-  border-color: var(--ui-theme-action-hover);
-  box-shadow: none;
+:root[data-color-mode="dark"] :is(#invitation-studio-toolbar, .invitation-studio) .studio-action.studio-action--save:hover:not(:disabled),
+.dark :is(#invitation-studio-toolbar, .invitation-studio) .studio-action.studio-action--save:hover:not(:disabled),
+:root[data-color-mode="dark"] :is(#invitation-studio-toolbar, .invitation-studio) .studio-action--save.pe-save-main-btn:hover:not(:disabled) {
+  background: var(--ui-theme-action-hover, #e8cc91);
+  border-color: var(--ui-theme-action-hover, #e8cc91);
+  color: var(--ui-theme-on-action, #141414);
+  box-shadow: 0 4px 14px rgba(216, 184, 117, 0.3);
 }
 
 :root[data-color-mode="dark"] :is(#invitation-studio-toolbar, .invitation-studio) .studio-action--publish,

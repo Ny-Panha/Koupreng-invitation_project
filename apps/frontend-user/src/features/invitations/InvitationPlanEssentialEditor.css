@@ -1142,19 +1142,19 @@
     gap: 6px;
     padding: 8px 24px;
     border-radius: 20px;
-    background: #c51c35;
-    color: #ffffff;
-    border: none;
+    background: var(--ui-theme-action, #1c3a32);
+    color: var(--ui-theme-on-action, #ffffff);
+    border: 1px solid var(--ui-theme-action, #1c3a32);
     font-size: 0.9rem;
     font-weight: 700;
     cursor: pointer;
-    transition: all 0.2s ease;
-    box-shadow: 0 4px 12px rgba(197, 28, 53, 0.25);
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.14s ease;
+    box-shadow: 0 2px 10px rgba(28, 58, 50, 0.18);
 }
 
 .pe-save-main-btn:hover:not(:disabled) {
-    background: #ab152b;
-    box-shadow: 0 6px 16px rgba(197, 28, 53, 0.35);
+    background: var(--ui-theme-action-hover, #142b25);
+    border-color: var(--ui-theme-action-hover, #142b25);
 }
 
 .pe-save-main-btn:disabled {

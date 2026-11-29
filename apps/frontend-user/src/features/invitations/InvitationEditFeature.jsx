@@ -11,6 +11,7 @@ import { useBackendMessages } from "@/shared/i18n/useBackendMessages";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { resolveTemplateRenderer } from "../templates/registry/templateRegistry";
 import { TemplateUnavailable } from "../templates/experience/TemplateRenderGuard";
+import { prefetchStudioPreviewChunks } from "./studio/studioPreviewPrefetch";
 import "@/features/events/EventsFeature.css";
 
 export default function InvitationEditPage() {
@@ -37,8 +38,27 @@ function VerifiedInvitationEditor() {
             setLoading(true);
             setInvitation(null);
             setTemplateError(false);
-            // 0. Fetch dynamic catalog from backend to register any admin-created templates
+
+            const ownerUserId = user?.id || user?.userId;
+            const targetId = id;
+            if (!eventId && targetId && ownerUserId && isUnclaimedDraft(targetId)) {
+                if (active) { setUnclaimed(true); setLoading(false); }
+                return;
+            }
+            const localDraft = !eventId && targetId ? getDraft(targetId, ownerUserId) : null;
+            const shouldFetchRemote = !localDraft && Boolean(id && /^\d+$/.test(String(id)));
+
+            // Pre-warm the Studio preview route & experience modules while API calls run.
+            prefetchStudioPreviewChunks(localDraft?.templateCode || localDraft?.templateId);
+
+            // 0. Fetch template catalog in parallel with event details & media to eliminate serial waterfalls.
             let catalogItems;
+            let remoteInvitationPromise = null;
+            let remoteMediaPromise = null;
+            if (shouldFetchRemote) {
+                remoteInvitationPromise = invitationService.get(id).catch(() => null);
+                remoteMediaPromise = mediaService.list(id).catch(() => null);
+            }
             try {
                 catalogItems = await templateCatalogService.list();
                 if (!active) return;
@@ -48,14 +68,6 @@ function VerifiedInvitationEditor() {
                 if (active) { setTemplateError(true); setLoading(false); }
                 return;
             }
-
-            const ownerUserId = user?.id || user?.userId;
-            const targetId = id;
-            if (!eventId && targetId && ownerUserId && isUnclaimedDraft(targetId)) {
-                if (active) { setUnclaimed(true); setLoading(false); }
-                return;
-            }
-            const localDraft = !eventId && targetId ? getDraft(targetId, ownerUserId) : null;
 
             // 1. Check local wedding draft storage first
             if (localDraft) {
@@ -152,12 +164,12 @@ function VerifiedInvitationEditor() {
                 }
             }
 
-            // 2. If not found locally, query backend API (only for numeric backend IDs)
+            // 2. If not found locally, await parallelized backend API fetches (only for numeric backend IDs)
             if (id && /^\d+$/.test(String(id))) {
                 try {
                     const [data, media] = await Promise.all([
-                        invitationService.get(id),
-                        mediaService.list(id).catch(() => null),
+                        remoteInvitationPromise || invitationService.get(id),
+                        remoteMediaPromise || mediaService.list(id).catch(() => null),
                     ]);
                     if (active && data) {
                         const catalogRow = catalogItems.find(item => String(item.id) === String(data.templateId));
