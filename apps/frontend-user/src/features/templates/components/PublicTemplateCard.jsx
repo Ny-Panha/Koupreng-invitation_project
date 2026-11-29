@@ -54,7 +54,8 @@ export default function PublicTemplateCard({ template, lang, isAuthenticated, ca
                 {copy("រូបភាពគំរូមិនមាន", "Preview image unavailable")}
               </span>
             )}
-            <span className="kp-design-preview">
+            {" "}
+            <span className="kp-design-preview" aria-hidden="true">
               <span className="kp-design-preview-label">
                 <Eye size={14} aria-hidden="true" />
                 <span>{copy("មើលគំរូ", "Preview design")}</span>
