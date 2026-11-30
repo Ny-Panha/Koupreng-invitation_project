@@ -27,6 +27,8 @@ import {
 } from "lucide-react";
 import { useCheckInDesk } from "./hooks/useCheckInDesk";
 import Modal from "@/shared/ui/Modal";
+import { Pagination, SearchInput } from '@/shared/ui';
+import { useCollectionPage } from '@/shared/hooks/useCollectionPage';
 import QrCameraScanner from "./components/QrCameraScanner";
 import "./InvitationPages.css";
 
@@ -134,6 +136,8 @@ export default function InvitationCheckInPage() {
         });
     }, [guests, checkedGuestIds, statusFilter, search]);
 
+    const collection = useCollectionPage(filteredGuests, `${search}:${statusFilter}`);
+    const displayedGuests = limitedRoster ? filteredGuests : collection.visible;
     const turnoutPercentage = useMemo(() => {
         const total = summary?.totalGuests || guests.length;
         const attended = summary?.checkedIn || checkIns.length;
@@ -470,39 +474,19 @@ export default function InvitationCheckInPage() {
                 </form>
 
                 {/* Right Column: Guest List & Quick Check-In */}
-                {limitedRoster && <section className="workspace-section" aria-label={copy("បញ្ជីវត្តមានមានកំណត់", "Limited attendance roster")}><p>{copy("បញ្ជីនេះបង្ហាញតែឈ្មោះ ក្រុម តុ និងកៅអី។ ស្វែងរក ឬប្ដូរទំព័រ ដើម្បីរកភ្ញៀវ។", "This roster contains names, groups, tables and seats. Search or change page to find a guest.")}</p><div className="workspace-actions"><button type="button" className="workspace-button" disabled={rosterPage === 0} onClick={() => setRosterPage(value => value - 1)}>{copy("មុន", "Previous")}</button><span role="status">{rosterPage + 1} / {Math.max(1, rosterMeta.totalPages)} · {rosterMeta.totalElements} {copy("កំណត់ត្រាភ្ញៀវ", "guest records")}</span><button type="button" className="workspace-button" disabled={rosterPage + 1 >= rosterMeta.totalPages} onClick={() => setRosterPage(value => value + 1)}>{copy("បន្ទាប់", "Next")}</button></div></section>}
                 <section className="guest-table-panel checkin-panel-card">
                     <div className="checkin-panel-header">
                         <h2 className="checkin-panel-title">
                             <Users size={20} color="var(--ui-action)" /> {copy("បញ្ជីភ្ញៀវ និងការចូលរួម", "Guest list and attendance")}
                         </h2>
                         <span style={{ fontSize: "0.82rem", color: "var(--ui-theme-gold, var(--app-gold))", fontWeight: 700, background: "var(--ui-theme-gold-soft, rgba(176, 146, 106, 0.12))", padding: "3px 12px", borderRadius: "999px" }}>
-                            {filteredGuests.length} / {guests.length} {uiCopy("នាក់", "people")}
+                            {limitedRoster ? rosterMeta.totalElements : filteredGuests.length} {uiCopy("នាក់", "people")}
                         </span>
                     </div>
 
+                    <Pagination {...(limitedRoster ? {page:rosterPage,size:50,total:rosterMeta.totalElements,onPageChange:setRosterPage} : collection.pagination)} loading={loading || saving} />
                     <div className="checkin-search-wrap guest-search">
-                        <div className="checkin-search-box">
-                            <Search className="checkin-search-icon" size={16} />
-                            <input
-                                id="checkin-guest-search"
-                                aria-label={copy("ស្វែងរកភ្ញៀវ", "Search guest")}
-                                value={search}
-                                onChange={(event) => setSearch(event.target.value)}
-                                placeholder={uiCopy("ស្វែងរកភ្ញៀវ", "Search guest")}
-                            />
-                            {search && (
-                                <button
-                                    type="button"
-                                    className="checkin-search-clear"
-                                    aria-label={copy("សម្អាតការស្វែងរក", "Clear search")}
-                                    onClick={() => setSearch("")}
-                                >
-                                    <X size={15} aria-hidden="true" />
-                                </button>
-                            )}
-                        </div>
-
+                        <SearchInput id="checkin-guest-search" ariaLabel={copy('ស្វែងរកភ្ញៀវ', 'Search guest')} placeholder={copy('ស្វែងរកភ្ញៀវ', 'Search guest')} value={search} onChange={event => setSearch(event.target.value)} resultCount={limitedRoster ? rosterMeta.totalElements : filteredGuests.length} />
                         <div className="checkin-filter-tabs">
                             <button
                                 type="button"
@@ -539,7 +523,7 @@ export default function InvitationCheckInPage() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {filteredGuests.map((guest) => {
+                                {displayedGuests.map((guest) => {
                                     const checked = checkedGuestIds.has(String(guest.id));
                                     const initial = (guest.guestName || "G").charAt(0).toUpperCase();
                                     return (

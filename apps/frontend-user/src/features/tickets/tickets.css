@@ -43,7 +43,7 @@
 .ticket-preview-panel h2 > svg { order: 1; color: var(--app-muted); }
 .ticket-preview-stage { padding: 24px clamp(10px, 3vw, 36px); margin: 20px -6px; border: 1px solid var(--app-border); border-radius: 14px; background: radial-gradient(ellipse at 50% 0%, var(--app-surface), transparent 85%), var(--app-subtle); }
 .ticket-preview { width: 100%; max-width: 360px; margin: 0 auto; }
-.ticket-preview canvas { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 3px; box-shadow: 0 16px 32px rgb(41 39 26 / 16%), 0 2px 5px rgb(41 39 26 / 8%); }
+.ticket-preview canvas { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; filter:drop-shadow(0 12px 16px rgb(41 39 26 / 15%)); }
 .ticket-preview canvas[hidden] { display: none; }
 .ticket-text-equivalent { margin: 15px 0 0; font-size: 12px; line-height: 1.8; color: var(--app-muted); text-align: center; overflow-wrap: anywhere; }
 .ticket-error-banner { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 18px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--ui-theme-danger, #dc2626) 40%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--ui-theme-danger, #dc2626) 10%, var(--app-surface)); color: var(--ui-theme-danger, #b91c1c); font-weight: 600; }
@@ -58,7 +58,7 @@
 .ticket-fallback-card img { max-width: 240px; width: 100%; height: auto; margin: 0 auto 8px; border-radius: 8px; display: block; }
 @media (prefers-reduced-motion: reduce) { .ticket-studio *, .ticket-actions * { transition: none !important; animation: none !important; } }
 @media print {
-  body * { visibility: hidden !important; }
+  body:has(.ticket-preview) * { visibility: hidden !important; }
   .ticket-preview, .ticket-preview * { visibility: visible !important; }
   .ticket-preview { position: fixed; inset: 0; margin: auto; max-width: 600px; display: grid; place-items: center; }
   .ticket-preview canvas { box-shadow: none !important; max-height: 95vh; width: auto !important; }
@@ -72,7 +72,7 @@
 body:has(.guest-section-navigation, .tx-quick-nav, .ck-bottom-nav, .rg-bottom-nav, .floating-action-bar) .public-ticket-button { bottom: calc(82px + env(safe-area-inset-bottom)); left: max(12px, env(safe-area-inset-left)); }
 body:has(.el-sticky-bar, .tdy-sticky-bar, .dl-sticky-bar) .public-ticket-button { bottom: calc(74px + env(safe-area-inset-bottom)); left: max(12px, env(safe-area-inset-left)); }
 body:has(.kc-opening, .kfg-opening, .sh-cover, .ck-cover, .el-curtain-overlay:not(.opened), .tdy-envelope-scene, .bliss-opening, .wj-opening, .ribbon-opening-overlay, [role="dialog"][aria-modal="true"], dialog[open]) .public-ticket-button { visibility: hidden; pointer-events: none; }
-@media(min-width:900px) { .ticket-preview-panel { position: sticky; top: 20px; max-height: calc(100svh - 40px); overflow: auto; scrollbar-width: thin; } }
+@media(min-width:900px) { .ticket-preview-panel { position:static; overflow:visible; } }
 @media(max-width:899px) {
   .ticket-studio { width: 100%; margin: 0; padding: 16px; border-radius: 18px; }
   .ticket-studio .ticket-designer-header { align-items: flex-start; flex-direction: column; gap: 14px; margin-bottom: 18px; padding-bottom: 18px; }

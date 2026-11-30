@@ -1,21 +1,2 @@
-.gift-record-form { border: 1px solid var(--ui-theme-border); background: var(--ui-theme-surface); border-radius: 14px; padding: 24px; margin: 24px 0; }
-.gift-record-form-heading { display: flex; align-items: baseline; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 20px; }
-.wg-page .gift-record-form h2 { font-size: 18px; line-height: 1.7; margin: 0; color: var(--ui-theme-ink); }
-.gift-record-form-heading p { font-size: 12px; color: var(--ui-theme-muted); margin: 0; }
-.gift-record-fields { display: grid; grid-template-columns: minmax(160px, 1.4fr) minmax(150px, 1fr) minmax(120px, .8fr) minmax(140px, .9fr); gap: 16px; align-items: start; }
-.gift-record-fields label,.gift-record-contributor { display: grid; gap: 8px; color: var(--ui-theme-muted); font-size: 12px; min-width: 0; }
-.gift-record-fields :is(input,select) { width: 100%; min-width: 0; min-height: 46px; border: 1px solid var(--ui-theme-control-border); border-radius: 7px; background: var(--ui-theme-surface); color: var(--ui-theme-ink); padding: 9px 12px; font: inherit; font-size: 14px; }
-.gift-record-amount { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 6px; }
-.gift-record-amount select { padding-inline: 8px; }
-.gift-record-note { grid-column: span 2; }
-.gift-record-actions { display: flex; align-self: end; gap: 8px; justify-content: flex-end; grid-column: span 2; min-height: 46px; }
-.gift-record-actions button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 20px; border: 0; border-radius: 7px; background: var(--ui-theme-action); color: var(--ui-theme-on-action); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; transition: transform 120ms var(--ui-ease-out, ease-out); }
-.gift-record-actions button:active:not(:disabled) { transform: scale(.98); }
-.gift-record-actions button:disabled { background: var(--ui-theme-disabled-bg); color: var(--ui-theme-muted); cursor: not-allowed; }
-.gift-record-actions .gift-record-cancel { background: var(--ui-theme-subtle); color: var(--ui-theme-ink); }
-@media (max-width: 1000px) { .gift-record-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gift-record-note { grid-column: 1; } .gift-record-actions { grid-column: 2; } }
-@media (max-width: 600px) { .gift-record-form { padding: 20px 16px; } .gift-record-fields { grid-template-columns: 1fr; } .gift-record-note,.gift-record-actions { grid-column: 1; } .gift-record-actions button { flex: 1; } .gift-record-fields :is(input,select) { font-size: 16px; } }
-@media (prefers-reduced-motion: reduce) { .gift-record-actions button { transition: none; } }
-.gift-record-success { display: flex; align-items: center; gap: 8px; margin: 16px 0 0; font-size: 13px; color: var(--ui-theme-success); animation: gift-record-confirm 160ms var(--ui-ease-out, ease-out); }
-@keyframes gift-record-confirm { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { .gift-record-success { animation: none; } }
+.gift-record-amount { display:grid; grid-template-columns:minmax(0,1fr) 86px; gap:8px; }
+.gift-record-amount select { padding-inline:8px; }

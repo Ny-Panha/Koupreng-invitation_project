@@ -1,13 +1,13 @@
 import { PageSkeleton } from '@/shared/ui/LoadingState';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { Check, Copy, Download, RefreshCw, Search, Send, Share2, Users, SendHorizontal, Mail, X } from 'lucide-react';
+import { Check, Copy, Download, RefreshCw, Send, Share2, Users, SendHorizontal, Mail } from 'lucide-react';
 import { deliveryService } from '@/features/invitations/api/deliveryApi';
 import { invitationService } from '@/features/invitations/api/invitationApi';
 import { exportDeliveryReportCsv } from '@/features/guests/model/guestCsvUtils';
 import { feedback } from '@/shared/feedback/feedback';
 import { useBackendMessages } from '@/shared/i18n/useBackendMessages';
-import { ResponsiveTable, StatusBadge, toast } from '@/shared/ui';
+import { Pagination, SearchInput, ResponsiveTable, StatusBadge, toast } from '@/shared/ui';
 import './DeliveryWorkspace.css';
 
 export default function InvitationDeliveryManager() {
@@ -17,6 +17,7 @@ export default function InvitationDeliveryManager() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [page,setPage] = useState(0), [size,setSize] = useState(25);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('ALL');
   const [historyStatus, setHistoryStatus] = useState('ALL');
@@ -92,6 +93,8 @@ export default function InvitationDeliveryManager() {
     return matchesQuery && matchesFilter;
   });
 
+  const currentPage = Math.min(page,Math.max(0,Math.ceil(visible.length/size)-1));
+  const visiblePage = visible.slice(currentPage * size,(currentPage+1) * size);
   const eligible = visible.filter((g) => published && g.invitationUrl);
   const selectedGuests = guests.filter((g) => selected.has(guestId(g)) && g.invitationUrl);
   const emailTargets = selectedGuests.filter((g) => g.email);
@@ -279,28 +282,8 @@ export default function InvitationDeliveryManager() {
         </div>
 
         <div className="delivery-filter-bar">
-          <label className="workspace-search">
-            <Search size={18} aria-hidden="true" />
-            <input
-              type="search"
-              aria-label={t('search')}
-              placeholder={t('search')}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            {query && (
-              <button
-                type="button"
-                className="workspace-icon-button"
-                style={{ width: '32px', height: '32px', border: 'none' }}
-                onClick={() => setQuery('')}
-                aria-label={lang === 'en' ? 'Clear search' : 'សម្អាតការស្វែងរក'}
-              >
-                <X size={15} aria-hidden="true" />
-              </button>
-            )}
-          </label>
-          <select aria-label={t('status')} value={filter} onChange={(e) => setFilter(e.target.value)}>
+          <SearchInput value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} onClear={() => { setQuery(''); setPage(0); }} ariaLabel={t('search')} placeholder={t('search')} resultCount={visible.length} />
+          <select aria-label={t('status')} value={filter} onChange={(e) => { setFilter(e.target.value); setPage(0); }}>
             <option value="ALL">{t('all')}</option>
             {['PENDING', 'SENT', 'FAILED', 'OPENED', 'RESPONDED'].map((s) => (
               <option key={s} value={s}>
@@ -342,7 +325,7 @@ export default function InvitationDeliveryManager() {
             </tr>
           </thead>
           <tbody>
-            {visible.map((g) => (
+            {visiblePage.map((g) => (
               <tr key={guestId(g)}>
                 <td data-label={t('select')}>
                   <input
@@ -395,6 +378,7 @@ export default function InvitationDeliveryManager() {
             ))}
           </tbody>
         </ResponsiveTable>
+        <Pagination page={currentPage} size={size} total={visible.length} onPageChange={setPage} onSizeChange={value => { setSize(value); setPage(0); }} />
 
         {!visible.length && (
           <div className="workspace-empty">

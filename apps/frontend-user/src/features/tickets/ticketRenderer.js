@@ -59,10 +59,15 @@ export async function renderTicket(canvas, ticket, scale = 2) {
   const english = String(ticket.languageMode).toLowerCase() === 'en';
   if (![2, 3].includes(scale)) throw new Error("Choose 2× or 3× resolution");
   await loadFonts();
+  if (!ticket.qrCodeDataUri) throw new Error(english ? 'The QR code is unavailable. Reload the ticket before downloading.' : 'មិនមានកូដ QR ទេ។ សូមផ្ទុកសំបុត្រឡើងវិញមុនទាញយក។');
   const { design, backgroundUrl, coverUrl } = ticket.appearance;
   const [background, cover, qr] = await Promise.all([image(backgroundUrl), image(coverUrl), image(ticket.qrCodeDataUri)]);
   const target = document.createElement("canvas"); target.width = WIDTH * scale; target.height = HEIGHT * scale;
   const ctx = target.getContext("2d"); ctx.scale(scale, scale);
+  // Cut-outs are real transparency in both preview and PNG, not painted circles.
+  ctx.save(); ctx.beginPath(); ctx.roundRect(0, 0, WIDTH, HEIGHT, 28);
+  for (const x of [0, WIDTH]) { ctx.moveTo(x + 19, 630); ctx.arc(x, 630, 19, 0, Math.PI * 2); }
+  ctx.clip('evenodd');
   ctx.fillStyle = design.layout === "MINIMAL" ? "#ffffff" : design.layout === "FLORAL" ? "#f3f5ee" : "#fffaf0"; ctx.fillRect(0, 0, WIDTH, HEIGHT);
   if (design.layout !== 'MINIMAL') {
     const paper = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
@@ -89,34 +94,43 @@ export async function renderTicket(canvas, ticket, scale = 2) {
   if (design.layout === "GOLD") { ctx.fillStyle = design.accent; for (const y of [40, 345]) { ctx.beginPath(); ctx.moveTo(300, y); ctx.lineTo(309, y + 8); ctx.lineTo(300, y + 16); ctx.lineTo(291, y + 8); ctx.closePath(); ctx.fill(); } }
   if (design.layout === "MINIMAL") { ctx.fillStyle = design.accent; ctx.fillRect(40, 40, 4, 260); }
   if (design.layout === "IVORY") { ctx.strokeStyle = design.accent; ctx.beginPath(); ctx.arc(300, 290, 29, 0, Math.PI * 2); ctx.stroke(); text(ctx, "K", 300, 290, { family: "Ticket Cormorant", size: 30, color: design.accent }); }
-  text(ctx, design.header, 300, 78, { size: 19, maxLines: 2, color: design.accent, family: FONTS[design.font] });
-  const names = [ticket.hostName, ticket.partnerName].filter(Boolean).join(" & ");
-  text(ctx, names || ticket.title, 300, 130, { size: 24, maxLines: 2, family: FONTS[design.font] });
-  if (names) text(ctx, ticket.title, 300, 198, { size: 15, maxLines: 2 });
-  if (cover) crop(ctx, cover, 130, 245, 340, 105, design.coverFocusX ?? 50, design.coverFocusY ?? 50, design.coverFit || 'COVER');
-  if (!cover && design.layout === 'GOLD') {
-    const initials = [ticket.hostName, ticket.partnerName].filter(Boolean)
-      .map(name => new Intl.Segmenter('km', { granularity: 'grapheme' }).segment(name.trim())[Symbol.iterator]().next().value?.segment || '').join(' & ');
-    if (initials) {
-      ctx.save(); ctx.globalAlpha = .55; ctx.strokeStyle = design.accent; ctx.lineWidth = .75;
-      for (const radius of [46, 51]) { ctx.beginPath(); ctx.arc(300, 288, radius, 0, Math.PI * 2); ctx.stroke(); }
-      ctx.restore();
-      text(ctx, initials, 300, 288, { family: 'Ticket Cormorant', size: 28, width: 86, maxLines: 1, color: design.accent });
-    }
+  const names = [ticket.hostName, ticket.partnerName].filter(Boolean).join(' & ');
+  if (cover) {
+    ctx.save(); ctx.beginPath(); ctx.roundRect(42, 42, 516, 292, 16); ctx.clip();
+    crop(ctx, cover, 42, 42, 516, 292, design.coverFocusX ?? 50, design.coverFocusY ?? 50, design.coverFit || 'COVER');
+    const shade = ctx.createLinearGradient(0, 42, 0, 334);
+    shade.addColorStop(0, '#10221dcc'); shade.addColorStop(.3, '#10221d40'); shade.addColorStop(1, '#10221df2');
+    ctx.fillStyle = shade; ctx.fillRect(42,42,516,292); ctx.restore();
+    text(ctx, design.header, 300, 82, { size: 17, maxLines: 2, width: 450, color: '#fff7e8', family: FONTS[design.font] });
+    text(ctx, names || ticket.title, 300, 238, { size: 24, width: 450, maxLines: 2, color: '#ffffff', family: FONTS[design.font] });
+    if (names) text(ctx, ticket.title, 300, 310, { size: 12, width: 450, maxLines: 1, color: '#fff7e8' });
+  } else {
+    text(ctx, design.header, 300, 78, { size: 18, maxLines: 2, color: '#735b31', family: FONTS[design.font] });
+    text(ctx, names || ticket.title, 300, 138, { size: 25, maxLines: 2, family: FONTS[design.font] });
+    if (names) text(ctx, ticket.title, 300, 212, { size: 15, maxLines: 2 });
+    ctx.save(); ctx.strokeStyle = design.accent; ctx.globalAlpha = .55; ctx.lineWidth = .75;
+    for (const radius of [32, 38]) { ctx.beginPath(); ctx.arc(300, 294, radius, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.restore();
+    text(ctx, 'K', 300, 294, { family: 'Ticket Cormorant', size: 32, width: 60, maxLines: 1, color: '#735b31' });
   }
-  if (cover) { ctx.save(); ctx.globalAlpha = .45; ctx.strokeStyle = design.accent; ctx.lineWidth = .75; ctx.strokeRect(125, 240, 350, 115); ctx.restore(); }
+  text(ctx, ticket.kind === 'GUEST' ? (english ? 'Reserved for' : 'ជូនចំពោះ') : (english ? 'General invitation' : 'សំបុត្រអញ្ជើញទូទៅ'), 300, 378, { size: 13, maxLines: 1, color: '#735b31' });
+  text(ctx, ticket.guestName || (english ? 'You and your family' : 'លោកអ្នក និងក្រុមគ្រួសារ'), 300, 420, { size: 25, maxLines: 2, family: FONTS[design.font], lineHeight: 1.7 });
   ctx.save(); ctx.strokeStyle = design.accent; ctx.globalAlpha = .35; ctx.lineWidth = .75;
-  for (const [from, to] of [[125, 264], [336, 475]]) { ctx.beginPath(); ctx.moveTo(from, 452); ctx.lineTo(to, 452); ctx.stroke(); }
-  ctx.restore();
-  text(ctx, [ticket.eventDate, ticket.eventTime?.slice(0, 5)].filter(Boolean).join(" · "), 300, 382, { size: 18, maxLines: 1 });
-  text(ctx, ticket.venueName || "", 300, 414, { size: 16, maxLines: 2 });
-  text(ctx, ticket.kind === "GUEST" ? (english ? 'Reserved for' : "ជូនចំពោះ · Reserved for") : (english ? 'General invitation' : "សំបុត្រអញ្ជើញទូទៅ · General invitation"), 300, 474, { size: 13, maxLines: 1, color: design.accent });
-  text(ctx, ticket.guestName || (english ? 'You and your family' : "លោកអ្នក និងក្រុមគ្រួសារ"), 300, 510, { size: 24, maxLines: 3, family: FONTS[design.font], lineHeight: 1.7 });
-  const details = [ticket.tableName && `${english ? 'Table' : 'តុ / Table'} ${ticket.tableName}`, ticket.seatNumber && `Seat ${ticket.seatNumber}`, ticket.seatCount && `${english ? 'Guests' : 'ភ្ញៀវ / Guests'} ${ticket.seatCount}`, ticket.group].filter(Boolean).join(" · ");
-  text(ctx, details, 300, 616, { size: 13, maxLines: 1 });
+  ctx.beginPath(); ctx.moveTo(82,490); ctx.lineTo(518,490); ctx.stroke(); ctx.restore();
+  text(ctx, [ticket.eventDate, ticket.eventTime?.slice(0, 5)].filter(Boolean).join(' · '), 300, 520, { size: 18, maxLines: 1 });
+  text(ctx, ticket.venueName || '', 300, 554, { size: 15, maxLines: 2 });
+  const details = [design.showTable !== false && ticket.tableName && `${english ? 'Table' : 'តុ'} ${ticket.tableName}`,
+    ticket.seatNumber && `${english ? 'Seat' : 'កៅអី'} ${ticket.seatNumber}`,
+    design.showSeatCount !== false && ticket.seatCount && `${english ? 'Guests' : 'ភ្ញៀវ'} ${ticket.seatCount}`,
+    design.showGroup && ticket.group].filter(Boolean).join(' · ');
+  text(ctx, details, 300, 608, { size: 13, maxLines: 1 });
+  ctx.save(); ctx.strokeStyle = design.accent; ctx.globalAlpha = .6; ctx.lineWidth = 1;
+  ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(32, 630); ctx.lineTo(568, 630); ctx.stroke(); ctx.restore();
   ctx.fillStyle = "white"; ctx.fillRect(198, 640, 204, 204);
   if (qr) { ctx.imageSmoothingEnabled = false; ctx.drawImage(qr, 210, 652, 180, 180); }
-  text(ctx, design.footer, 300, 855, { size: 11, width: 490, maxLines: 2, lineHeight: 1.6 });
+  text(ctx, design.footer || (english ? 'Present this code at the entrance' : 'សូមបង្ហាញកូដនេះនៅច្រកចូល'), 300, 855, { size: 11, width: 490, maxLines: 2, lineHeight: 1.6 });
+  text(ctx, 'គូព្រេង · Koupreng', 300, 885, { size: 9, maxLines: 1, color: '#735b31' });
+  ctx.restore();
   canvas.width = target.width; canvas.height = target.height;
   canvas.getContext("2d").drawImage(target, 0, 0);
   return canvas;

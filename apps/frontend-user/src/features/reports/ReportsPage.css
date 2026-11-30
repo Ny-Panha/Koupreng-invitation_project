@@ -454,12 +454,33 @@
 }
 
 .financial-report-page.is-print-preview .report-sheet-simulation .report-page-number::after {
-  content: "Page 1 of 1 · Koupreng Financial Report";
+  content: "Koupreng Financial Report";
 }
+
+.report-document-identity { display:flex; align-items:center; gap:12px; margin-bottom:24px; }
+.report-channel-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:1px solid var(--report-line); border-radius:12px; margin:24px 0; overflow:hidden; background:var(--report-paper); }
+.report-channel-grid .report-summary-card { border-bottom:0; }
+@media(max-width:600px) { .report-channel-grid { grid-template-columns:1fr; } .report-channel-grid .report-summary-card { border-inline-end:0; border-bottom:1px solid var(--report-line); } .report-channel-grid .report-summary-card:last-child { border-bottom:0; } }
+.report-document-identity img { object-fit:contain; }
+.report-document-identity strong { display:block; font-size:1.125rem; }
+.report-document-identity span { display:block; font-size:.75rem; color:var(--report-muted); }
+.report-filters { display:flex; flex-wrap:wrap; gap:12px; align-items:end; padding:20px 0; border-block:1px solid var(--report-line); }
+.report-filters label { display:flex; flex:1 1 140px; flex-direction:column; gap:8px; font-size:.8125rem; color:var(--report-ink); }
+.report-filters :is(input, select) { min-width:0; min-height:44px; width:100%; padding:8px 10px; border:1px solid var(--ui-theme-control-border); border-radius:9px; background:var(--ui-theme-surface); color:var(--ui-theme-ink); font:inherit; }
+.report-filter-scope { color:var(--report-muted); font-size:.8125rem; line-height:1.8; margin:16px 0; }
+.financial-report-page.is-print-preview { --ui-theme-surface:#fff; --ui-theme-ink:#1e2824; --ui-theme-muted:#525f58; --ui-theme-border:#d5d9d5; --ui-theme-subtle:#f2f3f0; --ui-theme-gold:#78551f; --ui-theme-action:#1c3a32; --ui-theme-danger:#b91c1c; --ui-theme-success:#166534; }
 
 .report-loading {
   display: grid;
   gap: 16px;
+}
+
+@media screen and (max-width:600px) {
+  .financial-report-page:not(.is-print-preview) .report-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .financial-report-page:not(.is-print-preview) .report-table, .financial-report-page:not(.is-print-preview) .report-table tbody { display:block; width:100%; }
+  .financial-report-page:not(.is-print-preview) .report-table tr { display:block; border-bottom:1px solid var(--report-line); padding:12px; }
+  .financial-report-page:not(.is-print-preview) .report-table td[data-label] { display:grid; grid-template-columns:minmax(90px,.8fr) minmax(0,1.2fr); gap:12px; border:0; padding:6px 0; text-align:end; overflow-wrap:anywhere; }
+  .financial-report-page:not(.is-print-preview) .report-table td[data-label]::before { content:attr(data-label); color:var(--report-muted); text-align:start; font-weight:500; }
 }
 
 .owner-report-summary {
@@ -849,13 +870,17 @@
 .financial-report-page.is-print-preview .report-preview-close:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
 @media print {
-  @page {
+  @page koupreng-financial {
     size: A4 portrait;
     margin: 12mm;
+    background:#fff;
+    @bottom-left { content:"Koupreng · Financial report"; font:8pt sans-serif; color:#525f58; }
+    @bottom-right { content:"Page " counter(page) " / " counter(pages); font:8pt sans-serif; color:#525f58; }
   }
 
-  html,
-  body {
+  html:has(.financial-report-page),
+  body:has(.financial-report-page) {
+    color-scheme: light;
     background: #fff !important;
     color: #111 !important;
     font-family: "Kantumruy Pro", "Battambang", "Khmer OS Battambang", sans-serif !important;
@@ -863,7 +888,7 @@
     print-color-adjust: exact;
   }
 
-  body * {
+  body:has(.financial-report-page) * {
     visibility: hidden !important;
   }
 
@@ -881,12 +906,13 @@
     padding-top: 0 !important;
   }
 
-  .financial-report-page,
-  .financial-report-page * {
+  body:has(.financial-report-page) .financial-report-page,
+  body:has(.financial-report-page) .financial-report-page * {
     visibility: visible !important;
   }
 
   .financial-report-page {
+    page:koupreng-financial;
     display: block !important;
     position: static !important;
     inset: auto !important;
@@ -900,6 +926,10 @@
     overflow: visible !important;
     background: #fff !important;
   }
+
+  .financial-report-page, .financial-report-page * { box-shadow:none !important; filter:none !important; }
+  .financial-report-page .report-page-number { display:none !important; }
+  .financial-report-page .report-summary-grid.report-attendance-strip { grid-template-columns:repeat(4,minmax(0,1fr)) !important; }
 
   .financial-report-page > div {
     min-height: 0 !important;
@@ -1023,16 +1053,7 @@
   }
 
   .report-page-number {
-    display: block;
-    position: fixed;
-    right: 0;
-    bottom: -8mm;
-    color: #56615c;
-    font-size: 8pt;
-  }
-
-  .report-page-number::after {
-    content: "Page " counter(page) " of " counter(pages);
+    display: none;
   }
 }
 

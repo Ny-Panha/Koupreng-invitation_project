@@ -270,6 +270,7 @@ export default function OrganizationDetailPage() {
 
         {/* Confirm Delete Member Dialog */}
         <ConfirmDialog
+          error={actionError}
           isOpen={Boolean(removingMember)}
           onClose={() => setRemovingMember(null)}
           onConfirm={handleRemoveMember}

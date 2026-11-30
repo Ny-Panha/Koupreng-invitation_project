@@ -1,9 +1,10 @@
+import { buildReportCsv } from './model/reportCsv';
 import { PageSkeleton, LoadingRegion } from '@/shared/ui/LoadingState';
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Eye, FileDown, Printer, RefreshCw, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useBackendMessages } from "@/shared/i18n/useBackendMessages";
 import { ErrorState, Modal } from "@/shared/ui";
-import { buildFinancialReport } from "./model/financialReport";
+import { buildFinancialReport, filterFinancialSource } from "./model/financialReport";
 import { useActiveEventReport } from "./hooks/useActiveEventReport";
 import OwnerReportSummary from "./components/OwnerReportSummary";
 import ReportFinancialOverview from './components/ReportFinancialOverview';
@@ -12,16 +13,19 @@ import "./ReportsPage.css";
 export default function FinancialReport() {
   const { text: t, lang } = useBackendMessages("reports");
   const { sourceData, generatedAt, loading, error, reload } = useActiveEventReport();
+  const [filters, setFilters] = useState({ currency: '', from: '', to: '' });
+  const [kind, setKind] = useState('all');
+  const hasFilters = Boolean(filters.currency || filters.from || filters.to);
   const [refreshCount, setRefreshCount] = useState(0);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
   const [previewZoom, setPreviewZoom] = useState(100);
   const previewTrigger = useRef(null);
   const wasPreview = useRef(false);
 
-  const report = useMemo(
-    () => sourceData ? buildFinancialReport(sourceData) : null,
-    [sourceData],
-  );
+  const { report, calculationError } = useMemo(() => {
+    try { return { report: sourceData ? buildFinancialReport(filterFinancialSource(sourceData, filters)) : null }; }
+    catch (error) { return { report: null, calculationError: error.message }; }
+  }, [sourceData, filters]);
 
   const event = sourceData?.invitation;
   const eventPeople = [event?.groomName, event?.brideName].filter(Boolean).join(" & ")
@@ -36,6 +40,13 @@ export default function FinancialReport() {
     if (wasPreview.current && !isPreviewMode) previewTrigger.current?.focus();
     wasPreview.current = isPreviewMode;
   }, [isPreviewMode]);
+
+  const exportCsv = () => {
+    const blob = new Blob([buildReportCsv(report, { kind, currency: filters.currency })], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob), link = document.createElement('a');
+    link.href = url; link.download = `koupreng-financial-report-${invitationId}.csv`; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
 
   const handleRefresh = () => {
     setRefreshCount((count) => count + 1);
@@ -132,6 +143,7 @@ export default function FinancialReport() {
         className={`reports-content-container ${isPreviewMode ? "report-sheet-simulation" : ""}`}
         style={isPreviewMode && previewZoom !== 100 ? { transform: `scale(${previewZoom / 100})`, transformOrigin: "top center" } : undefined}
       >
+        <div className="report-document-identity"><img src="/logo.png" alt="Koupreng" width="48" height="48" /><div><strong>គូព្រេង · Koupreng</strong><span lang="km">របាយការណ៍ហិរញ្ញវត្ថុកម្មវិធី</span><span lang="en">Event financial statement</span></div></div>
         <header className="financial-report-header flex flex-wrap justify-between items-center gap-4 mb-6">
           <div>
             <h1 className="font-bold text-gray-800">{t("title")}</h1>
@@ -144,6 +156,7 @@ export default function FinancialReport() {
             </div>
           </div>
           <div className="report-header-actions reports-screen-only flex flex-wrap items-center gap-2">
+            <button type="button" className="report-action-btn" disabled={loading || !report} onClick={exportCsv}><FileDown size={16} aria-hidden="true" />CSV</button>
             <button
               type="button"
               className="report-action-btn"
@@ -189,6 +202,7 @@ export default function FinancialReport() {
         </header>
 
       {loading && sourceData && <LoadingRegion />}
+      {calculationError && <ErrorState message={calculationError} />}
       {error && sourceData && <ErrorState message={error} onRetry={reload} />}
       {error && !sourceData ? (
         <ErrorState message={error} onRetry={reload} />
@@ -200,21 +214,32 @@ export default function FinancialReport() {
         <p className="report-no-event">{t("noEvent")}</p>
       ) : (
         <>
-          <ReportFinancialOverview report={report} t={t} formatAmount={formatAmount} lang={lang} />
-          <section className="report-summary-grid report-attendance-strip" aria-label={t('attendanceTitle')}>
+          <section className="report-filters reports-screen-only" aria-label={lang === 'en' ? 'Report filters' : 'តម្រងរបាយការណ៍'}>
+            <label>{lang === 'en' ? 'Report' : 'របាយការណ៍'}<select value={kind} onChange={e => setKind(e.target.value)}><option value="all">{lang === 'en' ? 'Income & expenses' : 'ចំណូល និងចំណាយ'}</option><option value="income">{lang === 'en' ? 'Gift contributions' : 'ចំណងដៃ'}</option><option value="expenses">{lang === 'en' ? 'Expenses & budget' : 'ចំណាយ និងថវិកា'}</option></select></label>
+            <label>{lang === 'en' ? 'Currency' : 'រូបិយប័ណ្ណ'}<select value={filters.currency} onChange={e => setFilters(current => ({ ...current, currency: e.target.value }))}><option value="">USD & KHR</option><option value="USD">USD</option><option value="KHR">KHR</option></select></label>
+            <label>{lang === 'en' ? 'From' : 'ចាប់ពី'}<input type="date" value={filters.from} max={filters.to || undefined} onChange={e => setFilters(current => ({ ...current, from: e.target.value }))} /></label>
+            <label>{lang === 'en' ? 'To' : 'រហូតដល់'}<input type="date" value={filters.to} min={filters.from || undefined} onChange={e => setFilters(current => ({ ...current, to: e.target.value }))} /></label>
+            {hasFilters && <button type="button" className="report-action-btn" onClick={() => setFilters({ currency: '', from: '', to: '' })}>{lang === 'en' ? 'Reset filters' : 'សម្អាតតម្រង'}</button>}
+          </section>
+          <p className="report-filter-scope">{lang === 'en' ? 'Report period' : 'រយៈពេលរបាយការណ៍'}: {filters.from || (lang === 'en' ? 'Beginning' : 'ចាប់ផ្ដើម')} — {filters.to || (lang === 'en' ? 'All dates' : 'គ្រប់កាលបរិច្ឆេទ')} · {filters.currency || 'USD / KHR'}{(filters.from || filters.to) && <span> · {lang === 'en' ? 'Undated entries are excluded. Attendance counts cover the whole event.' : 'មិនរាប់បញ្ចូលកំណត់ត្រាដែលគ្មានកាលបរិច្ឆេទ។ វត្តមានសម្រាប់កម្មវិធីទាំងមូល។'}</span>}</p>
+          {!!report.invalidRecords && <p role="alert" className="report-data-note">{lang === 'en' ? `${report.invalidRecords} record(s) have invalid amounts or unsupported currencies and are excluded from totals. Correct those records before using this report.` : `កំណត់ត្រាចំនួន ${report.invalidRecords} មានទឹកប្រាក់ ឬរូបិយប័ណ្ណមិនត្រឹមត្រូវ ហើយមិនត្រូវបានរាប់បញ្ចូលទេ។`}</p>}
+          {!!report.pendingContributions && <p className="report-data-note">{lang === 'en' ? `${report.pendingContributions} pending contribution(s) excluded from received income.` : `ចំណងដៃមិនទាន់ទទួលចំនួន ${report.pendingContributions} មិនត្រូវបានរាប់ជាចំណូលទេ។`}</p>}
+          <ReportFinancialOverview report={report} t={t} formatAmount={formatAmount} lang={lang} currency={filters.currency} />
+          <section className="report-summary-grid report-attendance-strip" aria-label={lang === 'en' ? 'Attendance summary' : 'សង្ខេបវត្តមានភ្ញៀវ'}>
             <StatCard label={t("invited")} value={report.guestStats.invited} />
             <StatCard label={t("attendees")} value={report.guestStats.attending} />
             <StatCard label={t("checkins")} value={report.guestStats.checkedIn} />
             <StatCard label={t("gifts")} value={report.guestStats.gifted} />
           </section>
-          {hasServerInvitation && <OwnerReportSummary invitationId={invitationId} refreshKey={refreshCount} />}
+          {hasServerInvitation && !hasFilters && <OwnerReportSummary invitationId={invitationId} refreshKey={refreshCount} />}
 
           <section className="report-channel-grid" aria-label={t("channels")}>
             <MoneyCard label="ABA / KHQR" amounts={report.digitalIncome} tone="income" detail={t("digitalDetail")} />
             <MoneyCard label={t("cash")} amounts={report.cashIncome} tone="expense" detail={t("cashDetail")} />
+            <MoneyCard label={lang === 'en' ? 'Other recorded income' : 'ចំណូលកត់ត្រាផ្សេងទៀត'} amounts={report.otherIncome} tone="income" />
           </section>
 
-          <section className="report-section">
+          {kind !== "expenses" && <section className="report-section">
             <div className="report-section-heading">
               <div>
                 <h2>{t("incomeTable")}</h2>
@@ -236,20 +261,21 @@ export default function FinancialReport() {
                 <tbody>
                   {report.incomeRows.length ? report.incomeRows.map((row) => (
                     <tr key={row.id}>
-                      <td>{row.name || "—"}</td>
-                      <td>{row.side}</td>
-                      <td className="is-numeric">{formatAmount(row.amount, row.currency)}</td>
-                      <td>{row.currency}</td>
-                      <td>{row.method}</td>
-                      <td>{row.note || "—"}</td>
+                      <td data-label={t("name")}>{row.name || "—"}</td>
+                      <td data-label={t("group")}>{row.side}</td>
+                      <td data-label={t("amount")} className="is-numeric">{formatAmount(row.amount, row.currency)}</td>
+                      <td data-label={t("currency")}>{row.currency}</td>
+                      <td data-label={t("method")}>{row.method}</td>
+                      <td data-label={t("note")}>{row.note || "—"}</td>
                     </tr>
                   )) : <EmptyTableRow columns={6} t={t} />}
                 </tbody>
+                <tfoot>{(filters.currency ? [filters.currency] : ['USD','KHR']).map(code => <tr key={code}><th scope="row" colSpan={2}>{lang === 'en' ? 'Total income' : 'ចំណូលសរុប'} ({code})</th><td className="is-numeric">{formatAmount(report.totalIncome[code],code)}</td><td>{code}</td><td colSpan={2} /></tr>)}</tfoot>
               </table>
             </div>
-          </section>
+          </section>}
 
-          <section className="report-section">
+          {kind !== "income" && <section className="report-section">
             <div className="report-section-heading">
               <div>
                 <h2>{t("expenseTable")}</h2>
@@ -271,26 +297,31 @@ export default function FinancialReport() {
                 <tbody>
                   {report.expenseRows.length ? report.expenseRows.map((row) => (
                     <tr key={row.id}>
-                      <td>{row.category}</td>
-                      <td>{row.vendor || "—"}</td>
-                      <td className="is-numeric">{formatAmount(row.budget, row.currency)}</td>
-                      <td className="is-numeric">{row.hasActual ? formatAmount(row.amount, row.currency) : "—"}</td>
-                      <td>{row.currency}</td>
-                      <td>{formatDate(row.date, lang)}</td>
+                      <td data-label={t("category")}>{row.category}</td>
+                      <td data-label={t("vendor")}>{row.vendor || "—"}</td>
+                      <td data-label={t("planned")} className="is-numeric">{formatAmount(row.budget, row.currency)}</td>
+                      <td data-label={t("actual")} className="is-numeric">{row.hasActual ? formatAmount(row.amount, row.currency) : "—"}</td>
+                      <td data-label={t("currency")}>{row.currency}</td>
+                      <td data-label={t("paidDate")}>{formatDate(row.date, lang)}</td>
                     </tr>
                   )) : <EmptyTableRow columns={6} t={t} />}
                 </tbody>
               </table>
             </div>
-          </section>
+          </section>}
+
+          {kind !== 'income' && <section className="report-section" aria-label={lang === 'en' ? 'Expense category subtotals' : 'សរុបរងតាមប្រភេទចំណាយ'}>
+            <div className="report-section-heading"><h2>{lang === 'en' ? 'Expense category subtotals' : 'សរុបរងតាមប្រភេទចំណាយ'}</h2></div>
+            <div className="report-table-wrapper"><table className="report-table"><thead><tr><th>{t('category')}</th><th>{t('currency')}</th><th className="is-numeric">{t('planned')}</th><th className="is-numeric">{t('actual')}</th></tr></thead><tbody>{report.categoryTotals.map(row => <tr key={`${row.category}:${row.currency}`}><td data-label={t('category')}>{row.category}</td><td data-label={t('currency')}>{row.currency}</td><td data-label={t('planned')} className="is-numeric">{formatAmount(row.budget[row.currency],row.currency)}</td><td data-label={t('actual')} className="is-numeric">{formatAmount(row.amount[row.currency],row.currency)}</td></tr>)}</tbody><tfoot>{(filters.currency ? [filters.currency] : ['USD','KHR']).map(code => <tr key={code}><th scope="row">{lang === 'en' ? 'Grand total' : 'សរុបរួម'}</th><td>{code}</td><td className="is-numeric">{formatAmount(report.plannedBudget[code],code)}</td><td className="is-numeric">{formatAmount(report.totalExpenses[code],code)}</td></tr>)}</tfoot></table></div>
+          </section>}
 
           <p className="report-data-note">
             {t("dataNote")}
           </p>
 
           <footer className="report-signatures">
-            <SignatureBlock title={t("organizer")} subtitle={t("organizerSignature")} />
-            <SignatureBlock title={t("owner")} subtitle={t("ownerSignature")} />
+            <SignatureBlock title={lang === 'en' ? 'Prepared by' : 'រៀបចំដោយ'} subtitle={t("organizerSignature")} />
+            <SignatureBlock title={lang === 'en' ? 'Reviewed by' : 'ពិនិត្យដោយ'} subtitle={t("ownerSignature")} />
           </footer>
           <div className="report-page-number" aria-hidden="true" />
         </>
@@ -345,7 +376,7 @@ function SignatureBlock({ title, subtitle }) {
 function formatAmount(value, currency) {
   const number = Number(value) || 0;
   const formatted = new Intl.NumberFormat("en-US", {
-    maximumFractionDigits: currency === "KHR" ? 0 : 2,
+    maximumFractionDigits: 2,
     minimumFractionDigits: currency === "KHR" ? 0 : 2,
   }).format(number);
   return currency === "KHR" ? `${formatted} ៛` : `$${formatted}`;

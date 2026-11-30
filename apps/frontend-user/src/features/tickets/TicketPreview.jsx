@@ -1,11 +1,13 @@
 import { PageSkeleton } from '@/shared/ui/LoadingState';
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
+import { useLanguageStore } from '@/stores/useLanguageStore';
 import { useEffect, useRef, useState } from "react";
 import { renderTicket } from "./ticketRenderer";
 import "./tickets.css";
 
 export default function TicketPreview({ ticket, canvasRef, onReady }) {
   const uiCopy = useUiCopy();
+  const language = useLanguageStore(state => state.lang);
   const localRef = useRef(null);
   const ref = canvasRef || localRef;
   const [error, setError] = useState("");
@@ -17,14 +19,14 @@ export default function TicketPreview({ ticket, canvasRef, onReady }) {
     onReady?.(false);
     setRendering(true);
     const buffer = document.createElement("canvas");
-    renderTicket(buffer, ticket).then(() => {
+    renderTicket(buffer, { ...ticket, languageMode: ticket.languageMode || language }).then(() => {
       if (!active || !ref.current) return;
       ref.current.width = buffer.width; ref.current.height = buffer.height;
       ref.current.getContext("2d").drawImage(buffer, 0, 0);
       setRendering(false); setHasRendered(true); setError(""); onReady?.(true);
     }).catch(error => { if (active) { setRendering(false); setHasRendered(false); setError(error.message || "The ticket could not be rendered. Check images and fonts, then retry."); onReady?.(false); } });
     return () => { active = false; };
-  }, [ticket, ref, onReady, retry]);
+  }, [ticket, ref, onReady, retry, language]);
   return <div className="ticket-preview">
     {rendering && !hasRendered && <PageSkeleton layout="ticket" />}
     {rendering && hasRendered && <p role="status">{uiCopy('កំពុងធ្វើបច្ចុប្បន្នភាពកាត…', 'Updating ticket preview…')}</p>}

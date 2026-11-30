@@ -1,3 +1,4 @@
+import { useCollectionPage } from '@/shared/hooks/useCollectionPage';
 import { PageSkeleton, LoadingRegion } from '@/shared/ui/LoadingState';
 import { Link, useParams } from "react-router-dom";
 import { useState, useMemo } from "react";
@@ -7,8 +8,8 @@ import { eventPath } from "@/features/events/workspace/eventRoutes";
 import Modal from "@/shared/ui/Modal";
 import { useWishes } from "./hooks/useWishes";
 import { WishList } from "./components/WishList";
-import { ErrorState, toast } from "@/shared/ui";
-import { Lock, MessageSquareHeart, Search, X, AlertTriangle } from "lucide-react";
+import { ErrorState, Pagination, SearchInput, toast } from "@/shared/ui";
+import { Lock, MessageSquareHeart, AlertTriangle } from "lucide-react";
 import "./WishesPage.css";
 
 export default function WishesPage({ invitationId: propInvitationId }) {
@@ -33,6 +34,8 @@ export default function WishesPage({ invitationId: propInvitationId }) {
         (w.message || w.content || "").toLowerCase().includes(term)
     );
   }, [wishes, search]);
+
+  const { visible, pagination } = useCollectionPage(filteredWishes, search);
 
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return;
@@ -102,26 +105,7 @@ export default function WishesPage({ invitationId: propInvitationId }) {
         <>
           {wishes.length > 0 && (
             <div className="wishes-toolbar">
-              <label className="wishes-search-bar">
-                <Search size={16} aria-hidden="true" />
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder={en ? "Search wishes by guest or message..." : "ស្វែងរកសារតាមឈ្មោះភ្ញៀវ ឬអត្ថបទ..."}
-                  aria-label={en ? "Search wishes" : "ស្វែងរកសារជូនពរ"}
-                />
-                {search && (
-                  <button
-                    type="button"
-                    onClick={() => setSearch("")}
-                    className="wishes-clear-search"
-                    aria-label={en ? "Clear search" : "សម្អាតការស្វែងរក"}
-                  >
-                    <X size={14} />
-                  </button>
-                )}
-              </label>
+              <SearchInput value={search} onChange={event => setSearch(event.target.value)} onClear={() => setSearch('')} ariaLabel={en ? 'Search wishes' : 'ស្វែងរកពាក្យជូនពរ'} placeholder={en ? 'Search guest names or messages…' : 'ស្វែងរកឈ្មោះភ្ញៀវ ឬសារ…'} resultCount={filteredWishes.length} />
               {search && (
                 <span className="wishes-search-count">
                   {filteredWishes.length} / {wishes.length}
@@ -131,7 +115,7 @@ export default function WishesPage({ invitationId: propInvitationId }) {
           )}
 
           <WishList
-            wishes={filteredWishes}
+            wishes={visible}
             onDelete={canManageWishes ? (id) => {
               setDeleteError("");
               setDeleteTarget(id);
@@ -158,6 +142,7 @@ export default function WishesPage({ invitationId: propInvitationId }) {
               </Link>
             </div>
           )}
+          <Pagination {...pagination} loading={loading} />
         </>
       )}
 

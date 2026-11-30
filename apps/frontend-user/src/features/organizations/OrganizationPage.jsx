@@ -8,7 +8,8 @@ import {
   IoChevronForwardOutline,
   IoHomeOutline,
 } from "react-icons/io5";
-import { ErrorState, FormField, LoadingButton, Modal, toast } from "@/shared/ui";
+import { CrudDialog, ErrorState, FormField, Pagination, SearchInput, toast } from "@/shared/ui";
+import { useCollectionPage } from '@/shared/hooks/useCollectionPage';
 import { UsersRound, UserPlus, Link2, ArrowUpRight } from 'lucide-react';
 import { useOrganizations } from "./hooks/useOrganizations";
 import OrganizationCard from "./components/OrganizationCard";
@@ -31,6 +32,9 @@ export default function OrganizationPage() {
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [name, setName] = useState("");
   const [createError, setCreateError] = useState("");
+  const [query,setQuery] = useState('');
+  const filtered = organizations.filter(organization => String(organization.name || '').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+  const collection = useCollectionPage(filtered,query);
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -41,10 +45,11 @@ export default function OrganizationPage() {
 
     const newOrg = await createOrganization(name.trim());
     if (newOrg) {
-      setName("");
-      setCreateModalOpen(false);
+
       toast.success(uiCopy("បានបង្កើតកន្លែងធ្វើការជោគជ័យ", "Workspace created"));
+      return true;
     }
+    return false;
   };
 
   return (
@@ -94,25 +99,29 @@ export default function OrganizationPage() {
       ) : organizations.length === 0 ? (
         <section className="organization-launch"><UsersRound size={40} strokeWidth={1.2} aria-hidden="true" /><h2>{uiCopy('រៀបចំកម្មវិធី ជាមួយក្រុមរបស់អ្នក។', 'Plan the occasion together.')}</h2><p>{uiCopy('បង្កើតកន្លែងធ្វើការសម្រាប់អ្នករៀបចំ អ្នករចនា និងបុគ្គលិកទទួលភ្ញៀវ។', 'Create a shared workspace for your planners, designers and reception team.')}</p><button type="button" onClick={() => setCreateModalOpen(true)}>{uiCopy('បង្កើតកន្លែងធ្វើការ', 'Create workspace')}<ArrowUpRight size={18} aria-hidden="true" /></button><ol className="organization-launch-steps"><li><IoBriefcaseOutline aria-hidden="true" /><span>{uiCopy('បង្កើតកន្លែងធ្វើការ', 'Create a workspace')}</span></li><li><UserPlus size={18} aria-hidden="true" /><span>{uiCopy('អញ្ជើញសមាជិកក្រុម', 'Invite your team')}</span></li><li><Link2 size={18} aria-hidden="true" /><span>{uiCopy('ភ្ជាប់កម្មវិធីរបស់អ្នក', 'Link your events')}</span></li></ol></section>
       ) : (
+          <>
+          <SearchInput ariaLabel={uiCopy('ស្វែងរកក្រុមការងារ', 'Search workspaces')} value={query} onChange={event => setQuery(event.target.value)} resultCount={filtered.length} />
+          <Pagination {...collection.pagination} />
+          {!filtered.length && <p role="status">{uiCopy('មិនមានក្រុមការងារត្រូវគ្នាទេ', 'No matching workspaces')}</p>}
           <div className="k-org-grid">
-            {organizations.map((org) => (
+            {collection.visible.map((org) => (
               <OrganizationCard key={org.id} organization={org} />
             ))}
           </div>
+          </>
         )}
         </div><aside className="organization-invitation-sidebar"><AcceptTeamInvitation onAccepted={loadOrganizations} /></aside></div>
 
         {/* Create Modal */}
-        <Modal
-          isOpen={createModalOpen}
-          onClose={() => setCreateModalOpen(false)}
+        {createModalOpen && <CrudDialog
+          value={{ name }} saving={creating} error={createError || error}
+          onSubmit={handleCreate} onClose={() => { setName(''); setCreateError(''); setCreateModalOpen(false); }}
+          onAddAnother={() => { setName(''); return { name: '' }; }}
           title={uiCopy("បង្កើតកន្លែងធ្វើការក្រុមថ្មី", "Create team workspace")}
           subtitle={uiCopy("រៀបចំអ្នករៀបចំការ អ្នករចនា និងបុគ្គលិកកត់ត្រាវត្តមានក្នុងកន្លែងធ្វើការតែមួយ។", "Bring planners, designers and check-in staff into one workspace.")}
           size="md"
-          closeOnBackdropClick={!creating}
-          closeOnEscape={!creating}
         >
-          <form onSubmit={handleCreate} style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+          <div className="k-crud-wide">
             <FormField label={uiCopy("ឈ្មោះកន្លែងធ្វើការ ឬក្រុមការងារ", "Workspace / team name")} required error={createError}>
               <input
                 type="text"
@@ -124,21 +133,8 @@ export default function OrganizationPage() {
               />
             </FormField>
 
-            <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.75rem", marginTop: "1rem" }}>
-              <button
-                type="button"
-                className="k-org-modal-cancel-btn"
-                onClick={() => setCreateModalOpen(false)}
-                disabled={creating}
-              >
-                {uiCopy("បោះបង់", "Cancel")}
-              </button>
-              <LoadingButton type="submit" isLoading={creating} className="k-org-modal-submit-btn">
-                <span>{uiCopy("បង្កើតកន្លែងធ្វើការ", "Create workspace")}</span>
-              </LoadingButton>
-            </div>
-          </form>
-        </Modal>
+          </div>
+        </CrudDialog>}
       </div>
     </div>
   );

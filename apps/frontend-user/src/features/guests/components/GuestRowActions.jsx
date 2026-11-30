@@ -4,26 +4,37 @@ import { useLanguageStore } from "@/stores/useLanguageStore";
 import { LOCAL_MESSAGES } from "@/shared/i18n/messagesDictionary";
 import { Check, Copy, MessageSquare, MoreHorizontal, Pencil, QrCode, Send, Share2, Trash2 } from "lucide-react";
 import { needsInvitation } from "../model/guestStatus";
+import { feedback } from '@/shared/feedback/feedback';
 
 export default function GuestRowActions({ guest, saving, onShowQr, onShowTicket, deliveryPath, inviteUrl, onCopyLink, onMarkAsSent, onEdit, onDelete, onSave, onCancel, isEditing, shareMessage, t }) {
   const disclosure = useRef(null);
   const en = useLanguageStore(state => state.lang) === "en";
   const label = (key, fallback) => t ? t(key) : LOCAL_MESSAGES.guests[en ? "en" : "km"][key] || fallback;
-  const act = (callback) => {
+  const act = async (callback) => {
     disclosure.current?.removeAttribute("open");
     disclosure.current?.querySelector("summary")?.focus();
-    callback?.(guest);
+    try { await callback?.(guest); }
+    catch (error) { feedback.error(error.message || (en ? 'The action failed. Please try again.' : 'សកម្មភាពមិនបានសម្រេចទេ។ សូមសាកល្បងម្ដងទៀត។')); }
   };
   return (
     <div className="guest-row-actions">
       {onShowQr && !isEditing && <button type="button" className="guest-invite-button" disabled={saving} onClick={() => onShowQr(guest)} title={label("showQr", "បង្ហាញ QR Code")}>
         <QrCode size={16} aria-hidden="true" /><span>{label("invitationAction", "សំបុត្រអញ្ជើញ")}</span>
       </button>}
-      <button type="button" className="guest-icon-button" disabled={saving} onClick={isEditing ? onSave : () => onEdit(guest)} aria-label={isEditing ? label("save", "រក្សាទុក") : label("edit", "កែប្រែ")} title={isEditing ? label("save", "រក្សាទុក") : label("edit", "កែប្រែ")}>
+      {(onEdit || isEditing) && <button type="button" className="guest-icon-button" disabled={saving} onClick={isEditing ? onSave : () => onEdit(guest)} aria-label={isEditing ? label("save", "រក្សាទុក") : label("edit", "កែប្រែ")} title={isEditing ? label("save", "រក្សាទុក") : label("edit", "កែប្រែ")}>
         {isEditing ? <Check size={17} aria-hidden="true" /> : <Pencil size={16} aria-hidden="true" />}
-      </button>
+      </button>}
       {isEditing ? <button type="button" className="guest-text-button" onClick={onCancel}>{label("cancel", "បោះបង់")}</button> : (
-        <details className="guest-row-menu" ref={disclosure} onMouseDown={(event) => {
+        <details className="guest-row-menu" ref={disclosure} onToggle={event => {
+          const root=event.currentTarget, panel=root.querySelector('.guest-tools-popover');
+          if (!root.open || !panel) return;
+          panel.style.maxHeight=`${Math.min(360,innerHeight-24)}px`;
+          panel.style.overflowY='auto'; panel.style.position='fixed'; panel.style.zIndex='11000';
+          const anchor=root.querySelector('summary').getBoundingClientRect(), bounds=panel.getBoundingClientRect();
+          panel.style.right='auto';
+          panel.style.left=`${Math.max(12,Math.min(anchor.right-bounds.width,innerWidth-bounds.width-12))}px`;
+          panel.style.top=`${anchor.bottom+8+bounds.height <= innerHeight-12 ? anchor.bottom+8 : Math.max(12,anchor.top-bounds.height-8)}px`;
+        }} onMouseDown={(event) => {
           const action = event.target.closest('button, a');
           if (event.button === 0 && action && event.currentTarget.contains(action)) {
             // Safari does not focus clicked buttons. Keep focus inside the menu

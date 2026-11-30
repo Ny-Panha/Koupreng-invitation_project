@@ -87,11 +87,10 @@ describe("GiftsFeature Module", () => {
       expect(screen.getByText("Uncle Sok")).toBeInTheDocument();
     });
 
-    fireEvent.click(container.querySelector('.gift-entry-disclosure > summary'));
+    fireEvent.click(screen.getByRole('button', { name: /Record a gift|កត់ត្រាចំណងដៃ/ }));
+    expect(screen.getByRole('dialog', { name: /Record a gift|កត់ត្រាចំណងដៃ/ })).toBeInTheDocument();
     expect(screen.getByRole('form', { name: /Record a gift|កត់ត្រាចំណងដៃ/ })).toBeInTheDocument();
-    expect(container.querySelector(".dash-page-header button")).not.toBeInTheDocument();
-    expect(container.querySelector(".gift-record-form button[type='submit']")).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Save & add another|រក្សាទុក និងបន្ថែមទៀត/ })).toBeInTheDocument();
     expect(container.querySelector('.wg-table form')).not.toBeInTheDocument();
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

@@ -6,7 +6,8 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Armchair, Download, Grid2X2, Map, Plus, Users } from 'lucide-react';
 import { useBackendMessages } from '@/shared/i18n/useBackendMessages';
-import Modal from '@/shared/ui/Modal';
+import { CrudDialog, Pagination, SearchInput } from '@/shared/ui';
+import { useCollectionPage } from '@/shared/hooks/useCollectionPage';
 import { useSeating } from './hooks/useSeating';
 import { SeatingForms } from './components/SeatingForms';
 import { SeatingTableCard } from './components/SeatingTableCard';
@@ -23,6 +24,7 @@ export default function InvitationSeatingPage() {
     : workspace?.isOwner !== false;
   const [view, setView] = useState('list');
   const [mobilePanel, setMobilePanel] = useState('tables');
+  const [assignmentOpen, setAssignmentOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [floorPlanDirty, setFloorPlanDirty] = useState(false);
   const seating = useSeating(invitationId);
@@ -30,13 +32,17 @@ export default function InvitationSeatingPage() {
 
   useEffect(() => {
     setCreateOpen(false);
+    setAssignmentOpen(false);
     setFloorPlanDirty(false);
     setMobilePanel('tables');
   }, [invitationId]);
 
   const tables = plan?.tables || [];
+  const [tableSearch,setTableSearch] = useState('');
+  const filteredTables = tables.filter(table => `${table.tableName} ${table.tableLabel || ''}`.toLocaleLowerCase().includes(tableSearch.trim().toLocaleLowerCase()));
+  const collection = useCollectionPage(filteredTables,tableSearch);
   const stats = [['tables', summary?.totalTables ?? tables.length], ['capacity', summary?.totalCapacity ?? 0], ['assignedSeats', summary?.assignedSeats ?? 0], ['unassigned', plan?.unassignedGuests?.length ?? 0]];
-  const focusAssignment = () => { setMobilePanel('guests'); requestAnimationFrame(() => document.getElementById('seating-assignment-guest')?.focus()); };
+  const focusAssignment = () => { setAssignmentOpen(true); };
   const openAssignment = assignment => {
     seating.setAssignmentForm({ guestId: String(assignment.guestId), tableId: '', seatCount: assignment.seatCount, seatLabel: assignment.seatLabel || '', notes: assignment.notes || '' });
     focusAssignment();
@@ -79,18 +85,20 @@ export default function InvitationSeatingPage() {
           <button type="button" data-testid="tab-floor-plan" aria-pressed={view === 'plan'} onClick={() => setView('plan')}><Map size={17} aria-hidden="true" />{t('plan')}</button>
         </div></div>
         {!tables.length ? <div className="workspace-empty seating-empty-state"><Armchair size={40} strokeWidth={1.5} aria-hidden="true" /><h2>{t('emptyTitle')}</h2><p>{t('emptyText')}</p>{canManageSeating && <button className="workspace-button primary" type="button" onClick={() => setCreateOpen(true)}><Plus size={18} aria-hidden="true" />{t('createTable')}</button>}</div> : view === 'plan' ? <SeatingFloorPlan key={invitationId} tables={tables} layout={layout} assignmentsByTable={assignmentsByTable} onSavePositions={seating.saveTablePositions} onReloadLayout={refresh} onDirtyChange={setFloorPlanDirty} onAssignTable={canManageSeating ? table => { seating.setAssignmentForm(current => ({ ...current, tableId: String(table.id) })); focusAssignment(); } : undefined} onCreateTable={canManageSeating ? seating.createTableWithData : undefined} onRequestCreate={canManageSeating ? () => setCreateOpen(true) : undefined} readOnly={!canManageSeating} invitationId={invitationId} saving={saving} /> :
-          <div className="seating-tables-grid">{tables.map(table => <SeatingTableCard key={table.id} table={table} assignments={assignmentsByTable.get(table.id) || []} unassign={seating.unassign} deleteTable={seating.deleteTable} canManage={canManageSeating} onMove={openAssignment} onAssign={() => { seating.setAssignmentForm(current => ({ ...current, tableId: String(table.id) })); focusAssignment(); }} saving={saving} t={t} />)}</div>}
+          <><SearchInput ariaLabel={en ? 'Search tables' : 'ស្វែងរកតុ'} value={tableSearch} onChange={event => setTableSearch(event.target.value)} resultCount={filteredTables.length} /><Pagination {...collection.pagination} ariaLabel={en ? 'Seating table pages' : 'ទំព័រតុអង្គុយ'} />
+          {!filteredTables.length && <p role="status">{t('noMatches')}</p>}
+          <div className="seating-tables-grid">{collection.visible.map(table => <SeatingTableCard key={table.id} table={table} assignments={assignmentsByTable.get(table.id) || []} unassign={seating.unassign} deleteTable={seating.deleteTable} canManage={canManageSeating} onMove={openAssignment} onAssign={() => { seating.setAssignmentForm(current => ({ ...current, tableId: String(table.id) })); focusAssignment(); }} saving={saving} t={t} />)}</div></>}
       </div>
-      <SeatingForms {...seating} canManage={canManageSeating} className={mobilePanel === 'guests' ? '' : 'mobile-hidden'} t={t} />
+      <SeatingForms {...seating} dialogOpen={assignmentOpen} onDialogClose={() => setAssignmentOpen(false)} openDialog={() => setAssignmentOpen(true)} canManage={canManageSeating} className={mobilePanel === 'guests' ? '' : 'mobile-hidden'} t={t} />
     </section>
-    <Modal isOpen={createOpen} onClose={saving ? undefined : () => setCreateOpen(false)} title={t('createTable')} closeLabel={t('cancel')} className="workspace-dialog" closeOnEscape={!saving} closeOnBackdropClick={!saving}>
-      <form className="workspace-form" onSubmit={async event => { if (await createTable(event)) setCreateOpen(false); }}>
-        <label>{t('tableName')}<input autoFocus required maxLength={255} value={tableForm.tableName} onChange={e => setTableForm({ ...tableForm, tableName: e.target.value })} /></label>
-        <div className="workspace-form-grid"><label>{t('capacity')}<input type="number" required min="1" step="1" value={tableForm.capacity} onChange={e => setTableForm({ ...tableForm, capacity: e.target.value })} /></label><label>{t('label')}<input maxLength={255} value={tableForm.tableLabel} onChange={e => setTableForm({ ...tableForm, tableLabel: e.target.value })} /></label></div>
-        <details><summary>{t('details')}</summary><label>{t('sortOrder')}<input type="number" step="1" value={tableForm.sortOrder} onChange={e => setTableForm({ ...tableForm, sortOrder: e.target.value })} /></label><label>{t('notes')}<textarea rows="2" value={tableForm.notes} onChange={e => setTableForm({ ...tableForm, notes: e.target.value })} /></label></details>
-        {error && <p role="alert">{error}</p>}
-        <div className="workspace-actions"><button className="workspace-button" type="button" disabled={saving} onClick={() => setCreateOpen(false)}>{t('cancel')}</button><button className="workspace-button primary" disabled={saving} type="submit">{saving ? t('saving') : t('createTable')}</button></div>
-      </form>
-    </Modal>
+    {createOpen && <CrudDialog title={t('createTable')} value={tableForm} saving={saving} error={error} onClose={() => setCreateOpen(false)} onSubmit={createTable}
+      onAddAnother={() => { const next = { ...tableForm, tableName: '', tableLabel: '', notes: '' }; setTableForm(next); return next; }}>
+      <label className="k-crud-wide">{t('tableName')}<input required maxLength={255} value={tableForm.tableName} onChange={e => setTableForm({ ...tableForm, tableName: e.target.value })} /></label>
+      <label>{t('capacity')}<input type="number" required min="1" step="1" value={tableForm.capacity} onChange={e => setTableForm({ ...tableForm, capacity: e.target.value })} /></label>
+      <label>{t('label')}<input maxLength={255} value={tableForm.tableLabel} onChange={e => setTableForm({ ...tableForm, tableLabel: e.target.value })} /></label>
+      <label>{t('sortOrder')}<input type="number" step="1" value={tableForm.sortOrder} onChange={e => setTableForm({ ...tableForm, sortOrder: e.target.value })} /></label>
+      <label className="k-crud-wide">{t('notes')}<textarea rows="2" value={tableForm.notes} onChange={e => setTableForm({ ...tableForm, notes: e.target.value })} /></label>
+    </CrudDialog>}
+
   </main>;
 }

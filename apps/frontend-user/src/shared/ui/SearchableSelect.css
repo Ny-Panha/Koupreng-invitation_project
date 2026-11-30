@@ -1,0 +1,12 @@
+.k-searchable-select { min-width:0; font-weight:400; }
+.k-searchable-control { position:relative; display:flex; align-items:center; }
+.k-searchable-control > svg { position:absolute; left:12px; color:var(--ui-theme-muted); pointer-events:none; }
+.k-searchable-select .k-searchable-control input { padding-inline:38px 44px; }
+.k-searchable-control button { position:absolute; inset-inline-end:0; height:44px; width:44px; display:grid; place-items:center; background:transparent; color:var(--ui-theme-muted); border:0; cursor:pointer; }
+/* Expands in flow inside forms, so it cannot clip behind a modal or its footer. */
+.k-searchable-options { max-height:230px; overflow-y:auto; overscroll-behavior:contain; margin-top:8px; padding:6px; border:1px solid var(--ui-theme-border); border-radius:12px; background:var(--ui-theme-raised); box-shadow:var(--ui-theme-shadow); }
+.k-searchable-options [role=option] { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; padding:10px; border-radius:7px; cursor:pointer; line-height:1.8; color:var(--ui-theme-ink); overflow-wrap:anywhere; }
+.k-searchable-options [role=option][data-active=true], .k-searchable-options [role=option]:hover { background:var(--ui-theme-hover); }
+.k-searchable-options [role=option][aria-selected=true] { background:var(--ui-theme-action-soft); color:var(--ui-theme-ink); }
+.k-searchable-options small { display:block; color:var(--ui-theme-muted); font-size:.75rem; }
+.k-searchable-options p { padding:12px; color:var(--ui-theme-muted); }

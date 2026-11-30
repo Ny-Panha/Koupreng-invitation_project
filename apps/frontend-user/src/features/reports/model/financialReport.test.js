@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { asList, buildFinancialReport, normalizeCurrency } from "./financialReport";
+import { asList, buildFinancialReport, filterFinancialSource, normalizeCurrency } from "./financialReport";
+import { buildReportCsv } from './reportCsv';
 
 describe("financial report model", () => {
   it("keeps USD and KHR income and expenses independent", () => {
@@ -42,5 +43,34 @@ describe("financial report model", () => {
   it("normalizes supported list response shapes", () => {
     expect(asList({ data: [{ id: 1 }] })).toEqual([{ id: 1 }]);
     expect(asList({ content: [{ id: 2 }] })).toEqual([{ id: 2 }]);
+  });
+  it('sums minor units, excludes pending and invalid records, and identifies an exact deficit', () => {
+    const report = buildFinancialReport({ gifts: [{ amount: '0.10' }, { amount: '0.20' }, { amount: 100, status: 'PENDING' }, { amount: 'bad' }, { amount: 100, currency: 'EUR' }], expenses: [{ actualCost: '0.40' }] });
+    expect(report.totalIncome.USD).toBe(.3);
+    expect(report.netBalance.USD).toBe(-.1);
+    expect(report.netBalance.KHR).toBe(0);
+    expect(report.pendingContributions).toBe(1);
+    expect(report.invalidRecords).toBe(2);
+  });
+  it('applies the same period/currency dataset to totals and safe Khmer CSV', () => {
+    const source = { gifts: [{ name: '=SUM(1,2)', amount: '1.25', currency: 'KHR', date: '2026-11-29' }, { amount: 200, currency: 'USD', date: '2026-11-29' }, { amount: 400, currency: 'KHR' }] };
+    const report = buildFinancialReport(filterFinancialSource(source, { currency: 'KHR', from: '2026-11-29', to: '2026-11-29' }));
+    expect(report.totalIncome).toEqual({ USD: 0, KHR: 1.25 });
+    expect(report.incomeRows).toHaveLength(1);
+    const csv = buildReportCsv(report, { currency: 'KHR' });
+    expect(csv.startsWith('\uFEFF')).toBe(true);
+    expect(csv).toContain("'=SUM(1,2)");
+    expect(csv).toContain('1.25');
+    expect(csv).not.toContain('USD');
+  });
+  it('preserves authoritative currency totals and uses an allocated target only with its confirmed currency', () => {
+    const source={budget:{currency:'USD',totalsComparable:true,totalBudget:'5000.25',estimatedByCurrency:{USD:'1200.15'},actualByCurrency:{USD:'600.10'}},expenses:[{amount:10,budget:20,currency:'USD',date:'2026-11-29'}]};
+    const report=buildFinancialReport(source);
+    expect(report.totalExpenses.USD).toBe(600.1);
+    expect(report.plannedBudget.USD).toBe(1200.15);
+    expect(report.remainingBudget.USD).toBe(4400.15);
+    expect(report.allocatedBudget).toEqual({USD:5000.25,KHR:null});
+    expect(buildFinancialReport(filterFinancialSource(source,{from:'2026-11-29'})).totalExpenses.USD).toBe(10);
+    expect(buildFinancialReport({...source,budget:{...source.budget,currency:null,totalsComparable:false}}).allocatedBudget).toEqual({USD:null,KHR:null});
   });
 });

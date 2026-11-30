@@ -1,9 +1,10 @@
+import { addMoney } from '@/shared/utils/money';
 export function expenseTotals(expenses = []) {
   const byCurrency = expenses.reduce((totals, item) => {
     const currency = item.currency || "USD";
     const group = totals[currency] ||= { totalBudget: 0, totalSpent: 0 };
-    group.totalBudget += Number(item.budget) || 0;
-    group.totalSpent += Number(item.amount) || 0;
+    group.totalBudget = addMoney(group.totalBudget,Number(item.budget) || 0);
+    group.totalSpent = addMoney(group.totalSpent,Number(item.amount) || 0);
     return totals;
   }, {});
   Object.values(byCurrency).forEach((group) => Object.assign(group, {

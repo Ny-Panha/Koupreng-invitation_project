@@ -12,7 +12,7 @@ describe("BG-04 owner RSVP management", () => {
     render(<RsvpOwnerActions invitationId="42" record={record} onSaved={saved} />);
     fireEvent.click(screen.getByRole("button", { name: "Edit RSVP" }));
     fireEvent.change(screen.getByLabelText("Attendee count"), { target: { value: "0" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save RSVP" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save", exact:true }));
     await waitFor(() => expect(saved).toHaveBeenCalledOnce());
     expect(rsvpService.update).toHaveBeenCalledWith("42", 3, { responseStatus: "ATTENDING", attendeeCount: 0, message: "Best wishes" });
   });
@@ -21,7 +21,7 @@ describe("BG-04 owner RSVP management", () => {
     render(<RsvpOwnerActions invitationId="42" record={record} onSaved={saved} />);
     fireEvent.click(screen.getByRole("button", { name: "Edit RSVP" }));
     fireEvent.change(screen.getByLabelText("Wish message"), { target: { value: "Retained text" } });
-    fireEvent.click(screen.getByRole("button", { name: "Save RSVP" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save", exact:true }));
     await screen.findByRole("alert"); expect(screen.getByLabelText("Wish message")).toHaveValue("Retained text"); expect(saved).not.toHaveBeenCalled();
   });
   it("requires explicit response deletion and keeps failed deletion open", async () => {

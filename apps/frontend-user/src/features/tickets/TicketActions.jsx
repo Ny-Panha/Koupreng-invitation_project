@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { copyText } from "@/features/guests/model/guestMappers";
 import { renderTicket, ticketBlob } from "./ticketRenderer";
 import { useLanguageStore } from "@/stores/useLanguageStore";
@@ -9,6 +9,8 @@ export default function TicketActions({ ticket, ready, languageMode }) {
   const uiLanguage = useLanguageStore(state => state.lang);
   const en = languageMode ? String(languageMode).toLowerCase() === "en" : uiLanguage === "en";
   const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
+  const [failed, setFailed] = useState(false);
   const [message, setMessage] = useState("");
   const [fallbackImageUrl, setFallbackImageUrl] = useState("");
   const inAppBrowser = isInAppBrowser();
@@ -20,18 +22,21 @@ export default function TicketActions({ ticket, ready, languageMode }) {
   }, [fallbackImageUrl]);
 
   async function perform(action) {
-    setBusy(true); setMessage("");
+    if (inFlight.current) return;
+    inFlight.current = true; setBusy(true); setFailed(false); setMessage("");
     try { await action(); }
     catch (error) {
       if (error.name !== "AbortError") {
+        setFailed(true);
         setMessage(error.message || (en ? "The action failed. Please retry." : "សកម្មភាពមិនបានសម្រេចទេ។ សូមព្យាយាមម្ដងទៀត។"));
       }
-    } finally { setBusy(false); }
+    } finally { inFlight.current = false; setBusy(false); }
   }
   async function file(scale = 2) {
     const canvas = document.createElement("canvas");
-    await renderTicket(canvas, ticket, scale);
-    return new File([await ticketBlob(canvas)], "invitation-ticket.png", { type: "image/png" });
+    await renderTicket(canvas, { ...ticket, languageMode: ticket.languageMode || languageMode || uiLanguage }, scale);
+    const name = String(ticket.title || 'event').normalize('NFKC').replace(/[^\p{L}\p{N}_-]+/gu, '-').slice(0, 60);
+    return new File([await ticketBlob(canvas)], `koupreng-ticket-${name}-${scale}x.png`, { type: "image/png" });
   }
   async function download(scale) {
     const png = await file(scale);
@@ -53,7 +58,7 @@ export default function TicketActions({ ticket, ready, languageMode }) {
   }
   async function share() {
     const png = await file();
-    if (navigator.canShare?.({ files: [png] })) await navigator.share({ files: [png], title: "Invitation ticket" });
+    if (navigator.share && navigator.canShare?.({ files: [png] })) await navigator.share({ files: [png], title: "Invitation ticket" });
     else if (navigator.share) await navigator.share({ url: ticket.invitationUrl, title: "Invitation" });
     else {
       if (!await copyText(ticket.invitationUrl)) {
@@ -82,6 +87,6 @@ export default function TicketActions({ ticket, ready, languageMode }) {
       </div>
     )}
     <p>{ticket.kind === "GUEST" ? (en ? "Share this personal ticket only with its guest." : "កាត និងតំណនេះសម្រាប់ភ្ញៀវនេះតែប៉ុណ្ណោះ។") : (en ? "This QR opens the general invitation. Use a personal ticket for guest check-in." : "QR នេះបើកសំបុត្រអញ្ជើញទូទៅ។ ប្រើកាតផ្ទាល់ខ្លួនសម្រាប់ការកត់ត្រាវត្តមានភ្ញៀវ។")}</p>
-    <p role="status" aria-live="polite">{busy ? (en ? "Preparing…" : "កំពុងរៀបចំ…") : message}</p>
+    <p role={failed ? 'alert' : 'status'} aria-live={failed ? 'assertive' : 'polite'}>{busy ? (en ? "Preparing…" : "កំពុងរៀបចំ…") : message}</p>
   </div>;
 }

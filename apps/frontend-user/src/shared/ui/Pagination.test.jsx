@@ -1,0 +1,20 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import Pagination from './Pagination';
+import { useLanguageStore } from '@/stores/useLanguageStore';
+beforeEach(() => useLanguageStore.setState({ lang: 'en' }));
+afterEach(cleanup);
+it('shows accurate ranges, clamps a deleted final page and disables empty boundaries', () => {
+  const change = vi.fn();
+  const { rerender } = render(<Pagination page={9} size={25} total={248} onPageChange={change} />);
+  expect(screen.getByRole('status')).toHaveTextContent('Showing 226–248 of 248 records');
+  expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Previous page' }));
+  expect(change).toHaveBeenCalledWith(8);
+  rerender(<Pagination page={9} size={25} total={10} onPageChange={change} />);
+  expect(screen.getByRole('status')).toHaveTextContent('Showing 1–10 of 10 records');
+  rerender(<Pagination page={0} size={25} total={0} onPageChange={change} />);
+  expect(screen.getByRole('status')).toHaveTextContent('Showing 0–0 of 0 records');
+  expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
+});

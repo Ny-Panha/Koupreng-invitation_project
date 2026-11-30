@@ -1,3 +1,4 @@
+import { addMoney } from '@/shared/utils/money';
 import { safeCsvCell } from "@/features/guests/model/guestImport";
 
 export function buildFilteredExpensesCsv(expenses = []) {
@@ -27,13 +28,13 @@ export function buildFilteredExpensesCsv(expenses = []) {
   for (const item of expenses) {
     const currency = item.currency || "USD";
     const entry = byCurrency.get(currency) || { budget: 0, spent: 0 };
-    entry.budget += Number(item.budget ?? item.estimatedCost ?? 0) || 0;
-    entry.spent += Number(item.amount ?? item.actualCost ?? 0) || 0;
+    entry.budget = addMoney(entry.budget,Number(item.budget ?? item.estimatedCost ?? 0) || 0);
+    entry.spent = addMoney(entry.spent,Number(item.amount ?? item.actualCost ?? 0) || 0);
     byCurrency.set(currency, entry);
   }
 
   for (const [currency, totals] of byCurrency.entries()) {
-    const scale = currency === "KHR" ? 1 : 100;
+    const scale = 100;
     const roundCurrency = (val) => Math.round(val * scale) / scale;
     rows.push([
       safeCsvCell(`Subtotal (${currency})`),

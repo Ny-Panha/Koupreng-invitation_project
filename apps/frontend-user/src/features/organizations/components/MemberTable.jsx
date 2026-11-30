@@ -1,7 +1,9 @@
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
 import { Crown } from "lucide-react";
 import { IoPencilOutline, IoTrashOutline, IoPersonOutline } from "react-icons/io5";
-import { ResponsiveTable, StatusBadge } from "@/shared/ui";
+import { Pagination, ResponsiveTable, SearchInput, StatusBadge } from "@/shared/ui";
+import { useState } from 'react';
+import { useCollectionPage } from '@/shared/hooks/useCollectionPage';
 import RoleBadge from "./RoleBadge";
 
 function formatMemberDate(value, locale) {
@@ -20,7 +22,13 @@ export default function MemberTable({
 }) {
   const uiCopy = useUiCopy();
   const locale = uiCopy("km-KH", "en-US");
+  const [query,setQuery] = useState('');
+  const filtered = members.filter(member => `${member.email || ''} ${member.role || ''} ${member.status || ''}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+  const collection = useCollectionPage(filtered,query);
   return (
+    <>
+    <SearchInput ariaLabel={uiCopy('ស្វែងរកសមាជិក', 'Search members')} value={query} onChange={event => setQuery(event.target.value)} resultCount={filtered.length} />
+    <Pagination {...collection.pagination} />
     <ResponsiveTable ariaLabel={uiCopy("តារាងសមាជិកក្រុម", "Organization members table")}>
       <thead>
         <tr>
@@ -32,7 +40,7 @@ export default function MemberTable({
         </tr>
       </thead>
       <tbody>
-        {members.map((member) => {
+        {collection.visible.map((member) => {
           const isMemberOwner =
             member.role === "OWNER" ||
             (member.userId && String(member.userId) === String(ownerUserId));
@@ -127,7 +135,9 @@ export default function MemberTable({
             </tr>
           );
         })}
+        {!filtered.length && <tr><td colSpan={isOwner ? 5 : 4}>{uiCopy('មិនមានសមាជិកត្រូវគ្នាទេ', 'No matching members')}</td></tr>}
       </tbody>
     </ResponsiveTable>
+    </>
   );
 }

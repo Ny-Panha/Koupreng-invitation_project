@@ -8,7 +8,7 @@ import BudgetItemTable from "./components/BudgetItemTable";
 import BudgetSummaryCards from "./components/BudgetSummaryCards";
 import CategoryBreakdown from "./components/CategoryBreakdown";
 import BudgetProgress from "./components/BudgetProgress";
-import { EmptyState, ErrorState, toast } from "@/shared/ui";
+import { CrudDialog, EmptyState, ErrorState, toast } from "@/shared/ui";
 import { feedback } from "@/shared/feedback/feedback";
 import "./BudgetPages.css";
 
@@ -16,6 +16,7 @@ export default function BudgetPage() {
   const isEn = useLanguageStore((state) => state.lang) === "en";
   const { eventId, invitationId = eventId } = useParams();
   const [budget, setBudget] = useState(null);
+  const [budgetOpen, setBudgetOpen] = useState(false);
   const [budgetForm, setBudgetForm] = useState({ totalBudget: "", notes: "" });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -83,9 +84,11 @@ export default function BudgetPage() {
       });
       setBudget(data);
       toast.success(isEn ? "Budget updated successfully" : "បានរក្សាទុកថវិកាសរុបជោគជ័យ");
+      return true;
     } catch (err) {
       setError(err?.message || (isEn ? "Could not save budget" : "មិនអាចរក្សាទុកថវិកាបានទេ"));
       toast.error(isEn ? "Could not save budget" : "មិនអាចរក្សាទុកថវិកាបានទេ");
+      return false;
     } finally {
       setSaving(false);
     }
@@ -98,9 +101,11 @@ export default function BudgetPage() {
       const updated = await budgetService.addItem(invitationId, payload);
       setBudget(updated);
       toast.success(isEn ? "Budget item added" : "បានបន្ថែមចំណាយថ្មីជោគជ័យ");
+      return true;
     } catch (err) {
       setError(err?.message || (isEn ? "Could not add budget item" : "មិនអាចបន្ថែមចំណាយបានទេ"));
       toast.error(isEn ? "Could not add budget item" : "មិនអាចបន្ថែមចំណាយបានទេ");
+      return false;
     } finally {
       setSaving(false);
     }
@@ -113,9 +118,11 @@ export default function BudgetPage() {
       const updated = await budgetService.updateItem(invitationId, itemId, payload);
       setBudget(updated);
       toast.success(isEn ? "Budget item updated" : "បានកែសម្រួលចំណាយជោគជ័យ");
+      return true;
     } catch (err) {
       setError(err?.message || (isEn ? "Could not update budget item" : "មិនអាចកែសម្រួលចំណាយបានទេ"));
       toast.error(isEn ? "Could not update budget item" : "មិនអាចកែសម្រួលចំណាយបានទេ");
+      return false;
     } finally {
       setSaving(false);
     }
@@ -211,7 +218,8 @@ export default function BudgetPage() {
         <div className="report-panel-head">
           <h2>{isEn ? "Set Total Budget" : "កំណត់ថវិកាសរុប"}</h2>
         </div>
-        <form className="budget-total-form" onSubmit={saveBudget}>
+        <button type="button" className="workspace-button" onClick={() => setBudgetOpen(true)}>{isEn ? 'Edit total budget' : 'កែប្រែថវិកាសរុប'}</button>
+        {budgetOpen && <CrudDialog title={isEn ? "Set total budget" : "កំណត់ថវិកាសរុប"} value={budgetForm} onSubmit={saveBudget} onClose={() => setBudgetOpen(false)} saving={saving} error={error}>
           <label>
             {isEn ? "Total Budget ($)" : "ថវិកាសរុប ($)"}
             <input
@@ -231,12 +239,7 @@ export default function BudgetPage() {
               placeholder={isEn ? "Family contribution, deposit info..." : "ជំនួយពីគ្រួសារ ព័ត៌មានកក់ប្រាក់..."}
             />
           </label>
-          <button type="submit" className="dash-btn dash-btn-primary" disabled={saving}>
-            {saving
-              ? isEn ? "Saving..." : "កំពុងរក្សាទុក..."
-              : isEn ? "Save Budget (រក្សាទុកថវិកា)" : "រក្សាទុកថវិកា"}
-          </button>
-        </form>
+        </CrudDialog>}
       </section>
 
       <CategoryBreakdown items={budget?.items || []} />
@@ -245,7 +248,7 @@ export default function BudgetPage() {
         <div className="report-panel-head">
           <h2>{isEn ? "Add Budget Item" : "បន្ថែមមុខទំនិញចំណាយ"}</h2>
         </div>
-        <BudgetItemForm onSubmit={addItem} saving={saving} />
+        <BudgetItemForm onSubmit={addItem} saving={saving} error={error} />
       </section>
 
       <section className="budget-panel">
@@ -261,7 +264,7 @@ export default function BudgetPage() {
             title={isEn ? "No budget items recorded yet" : "មិនទាន់មានទិន្នន័យចំណាយ"}
             description={
               isEn
-                ? "Add your first event expense item above."
+                ? "Choose Add budget item to record your first planned cost."
                 : "សូមបន្ថែមមុខទំនិញចំណាយដំបូងរបស់អ្នកខាងលើ។"
             }
           />
@@ -271,6 +274,7 @@ export default function BudgetPage() {
             onUpdate={updateItem}
             onDelete={deleteItem}
             saving={saving}
+            error={error}
           />
         )}
       </section>

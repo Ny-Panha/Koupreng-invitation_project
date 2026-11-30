@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import { StatusBadge, ErrorState } from "@/shared/ui";
 import GuestTable from "@/features/guests/components/GuestTable";
-import GuestInlineForm from "@/features/guests/components/GuestInlineForm";
+import GuestFormDialog from "@/features/guests/components/GuestFormDialog";
 import GuestImportModal from "@/features/guests/components/GuestImportModal";
 import { DEFAULT_CATEGORIES, DEFAULT_GROUPS } from "@/features/guests/model/guestConstants";
 import { buildShareMessage } from "@/features/guests/model/guestMappers";
@@ -31,10 +31,10 @@ describe("Selected interface language", () => {
 
   it("saves canonical choices after changing language with an unfinished guest form", async () => {
     const save = vi.fn().mockResolvedValue(true);
-    render(<table><tbody><GuestInlineForm groups={DEFAULT_GROUPS} categories={DEFAULT_CATEGORIES} onSave={save} /></tbody></table>);
+    render(<GuestFormDialog groups={DEFAULT_GROUPS} categories={DEFAULT_CATEGORIES} onSave={save} onClose={vi.fn()} />);
     fireEvent.change(screen.getByRole("textbox", { name: "ឈ្មោះភ្ញៀវ", exact: true }), { target: { value: "Dara" } });
     act(() => useLanguageStore.getState().setLang("en"));
-    expect(screen.getByRole("textbox", { name: "Guest Name", exact: true })).toHaveValue("Dara");
+    expect(screen.getByRole("textbox", { name: "Guest name", exact: true })).toHaveValue("Dara");
     fireEvent.submit(screen.getByRole("form"));
     await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ name: "Dara", group: "Groom Side", category: "High School Friend" }), null));
   });

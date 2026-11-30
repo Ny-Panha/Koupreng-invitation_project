@@ -12,6 +12,15 @@
 .is-income .report-comparison-track > span { background: var(--ui-theme-success); }
 .is-estimated .report-comparison-track > span { background: var(--ui-theme-muted); }
 .report-currency-row.is-balance { border-top: 1px solid var(--ui-theme-border); padding-top: 16px; }
+.report-event-result { display:grid; grid-template-columns:1fr auto; align-items:baseline; gap:8px; border-top:1px solid var(--ui-theme-border); margin-top:20px; padding-top:20px; font-size:.875rem; }
+.report-event-result strong { font-size:1.5rem; font-variant-numeric:tabular-nums; }
+.report-event-result small { grid-column:1/-1; color:var(--ui-theme-muted); font-size:.75rem; }
+.report-event-result.is-surplus strong { color:var(--ui-theme-success); }
+.report-event-result.is-deficit strong { color:var(--ui-theme-danger); }
+.report-budget-utilization { margin-top:20px; font-size:.75rem; color:var(--ui-theme-muted); }
+.report-budget-utilization > span { display:flex; justify-content:space-between; gap:12px; }
+.report-budget-utilization [role=progressbar] { height:6px; border-radius:3px; overflow:hidden; background:var(--ui-theme-subtle); margin-top:10px; }
+.report-budget-utilization [role=progressbar] > span { display:block; height:100%; background:var(--ui-theme-gold); transform-origin:left; }
 .financial-report-page .report-summary-grid.report-attendance-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 24px; box-shadow: none; }
 .financial-report-page .report-summary-grid.report-attendance-strip .report-stat-card { padding: 16px 20px; }
 @media (max-width: 700px) { .report-financial-overview { grid-template-columns: 1fr; gap: 16px; } .report-currency-overview { padding: 20px; } .financial-report-page .report-summary-grid.report-attendance-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .report-currency-row { gap: 8px 12px; } .report-currency-row dd { font-size: 19px; } }

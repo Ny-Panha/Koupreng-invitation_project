@@ -1,8 +1,11 @@
+import { Pagination } from '@/shared/ui';
+import { useCollectionPage } from '@/shared/hooks/useCollectionPage';
 import { EmptyState, SearchInput, StatusBadge } from "@/shared/ui";
 import { Users } from "lucide-react";
 import RsvpOwnerActions from "./RsvpOwnerActions";
 
 export function RsvpGuestTable({ filteredRsvps = [], search = "", setSearch, statusFilter = "ALL", setStatusFilter, invitationId, canManage = true, onSaved, t, lang }) {
+  const { visible, pagination } = useCollectionPage(filteredRsvps, `${search}:${statusFilter}`);
   const filtered = Boolean(search.trim() || statusFilter !== "ALL");
   const showActions = Boolean(invitationId && canManage);
   const labels = ["guest", "status", "party", "date", "message", "actions"];
@@ -17,7 +20,7 @@ export function RsvpGuestTable({ filteredRsvps = [], search = "", setSearch, sta
     {!filteredRsvps.length ? <EmptyState icon={Users} title={t(filtered ? "noMatches" : "emptyTitle")} description={t(filtered ? "noMatchesText" : "emptyText")} actionLabel={filtered ? t("clear") : undefined} onAction={filtered ? clear : undefined} /> :
       <div className="rsvp-table-wrapper"><table className="rsvp-table" role="table">
         <thead><tr>{labels.filter(key => key !== "actions" || showActions).map(key => <th key={key} scope="col">{t(key)}</th>)}</tr></thead>
-        <tbody>{filteredRsvps.map((rsvp, index) => {
+        <tbody>{visible.map((rsvp, index) => {
           const name = rsvp.guestName || rsvp.name || t("unnamed");
           const status = String(rsvp.responseStatus || rsvp.status || "PENDING").toUpperCase();
           const statusKey = { ATTENDING: "attending", ACCEPTED: "attending", NOT_ATTENDING: "declined", DECLINED: "declined", MAYBE: "maybe" }[status] || "pending";
@@ -32,6 +35,7 @@ export function RsvpGuestTable({ filteredRsvps = [], search = "", setSearch, sta
           </tr>;
         })}</tbody>
       </table></div>}
+    <Pagination {...pagination} />
   </section>;
 }
 

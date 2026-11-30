@@ -1,4 +1,4 @@
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import { BUDGET_CATEGORIES, budgetCategoryLabel } from "@/features/budget/budgetCategories";
@@ -35,6 +35,7 @@ describe("Phase 12 Modernization & Data Integrity Suite", () => {
     it("renders BudgetItemForm in English when active language is English", () => {
       useLanguageStore.setState({ lang: "en" });
       render(<BudgetItemForm onSubmit={() => {}} saving={false} />);
+      fireEvent.click(screen.getByRole('button', { name:/Add budget item|បន្ថែមមុខទំនិញចំណាយ/ }));
 
       expect(screen.getByText("Category")).toBeInTheDocument();
       expect(screen.getByText("Currency")).toBeInTheDocument();
@@ -42,12 +43,13 @@ describe("Phase 12 Modernization & Data Integrity Suite", () => {
       expect(screen.getByText("Estimated cost")).toBeInTheDocument();
       expect(screen.getByText("Actual cost")).toBeInTheDocument();
       expect(screen.getByPlaceholderText("e.g. Venue deposit")).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Add item" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
     });
 
     it("renders BudgetItemForm in pure Khmer when active language is Khmer", () => {
       useLanguageStore.setState({ lang: "km" });
       render(<BudgetItemForm onSubmit={() => {}} saving={false} />);
+      fireEvent.click(screen.getByRole('button', { name:/Add budget item|បន្ថែមមុខទំនិញចំណាយ/ }));
 
       expect(screen.getByText("ប្រភេទចំណាយ")).toBeInTheDocument();
       expect(screen.getByText("រូបិយប័ណ្ណ")).toBeInTheDocument();
@@ -55,7 +57,7 @@ describe("Phase 12 Modernization & Data Integrity Suite", () => {
       expect(screen.getByText("ប៉ាន់ប្រមាណ")).toBeInTheDocument();
       expect(screen.getByText("ចំណាយជាក់ស្តែង")).toBeInTheDocument();
       expect(screen.getByPlaceholderText("ឧ. ប្រាក់កក់ទីតាំង")).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "បន្ថែមមុខទំនិញ" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "រក្សាទុក", exact:true })).toBeInTheDocument();
     });
   });
 

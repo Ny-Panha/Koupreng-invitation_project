@@ -8,7 +8,6 @@ import {
     IoTrashOutline,
 } from "react-icons/io5";
 import { getGuestLabel } from "./guestLabels";
-import GiftRecordForm from './GiftRecordForm';
 import './GiftLedger.css';
 import { formatLocalDate } from "@/shared/utils/localDate";
 
@@ -32,12 +31,6 @@ const serverPhone = () => false;
 export function GiftTable({
     gifts = [],
     guestOptions = [],
-    form,
-    editingId,
-    updateForm,
-    submitGift,
-    resetForm,
-    isDuplicateGift,
     editGift,
     deleteGift,
     saving,
@@ -56,7 +49,6 @@ export function GiftTable({
 
     return (
         <>
-        <GiftRecordForm {...{ gifts, guestOptions, form, editingId, updateForm, submitGift, resetForm, isDuplicateGift, saving, t, lang }} />
         {!phone && <div className="wg-table-wrap">
             <table className="wg-table wg-table-fixed w-full">
                 <colgroup>
@@ -116,7 +108,7 @@ export function GiftTable({
                 const style = METHOD_STYLES[gift.method] || METHOD_STYLES['Bakong QR'];
                 const Icon = style.Icon;
                 return <article className="gift-mobile-record" key={gift.id}>
-                    <div className="gift-mobile-record-heading"><div><h2>{linkedGuest ? getGuestLabel(linkedGuest) : gift.name}</h2><span>{lang === 'en' ? 'Manual record' : 'កំណត់ត្រាដោយដៃ'}</span></div><div className="gift-mobile-record-amount"><span>{gift.currency}</span><strong>{Number(gift.amount).toLocaleString(undefined, { maximumFractionDigits: gift.currency === 'KHR' ? 0 : 2 })}</strong></div></div>
+                    <div className="gift-mobile-record-heading"><div><h2>{linkedGuest ? getGuestLabel(linkedGuest) : gift.name}</h2><span>{lang === 'en' ? 'Manual record' : 'កំណត់ត្រាដោយដៃ'}</span></div><div className="gift-mobile-record-amount"><span>{gift.currency}</span><strong>{Number(gift.amount).toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></div></div>
                     <dl><div><dt>{labels.method}</dt><dd><Icon aria-hidden="true" />{gift.method === 'Cash' ? (lang === 'en' ? 'Cash' : 'សាច់ប្រាក់') : gift.method || '—'}</dd></div><div><dt>{labels.date}</dt><dd>{formatLocalDate(gift.date, lang)}</dd></div>{gift.note && <div><dt>{labels.note}</dt><dd>{gift.note}</dd></div>}</dl>
                     <div className="wg-row-actions"><button type="button" className="wg-action-btn" onClick={() => editGift(gift)} disabled={saving}><IoCreateOutline aria-hidden="true" />{t ? t('editBtn') : 'Edit'}</button><button type="button" className="wg-action-btn wg-danger-btn" onClick={() => deleteGift(gift.id)} disabled={saving}><IoTrashOutline aria-hidden="true" />{t ? t('deleteBtn') : 'Delete'}</button></div>
                 </article>;

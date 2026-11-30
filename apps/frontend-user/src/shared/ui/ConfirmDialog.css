@@ -57,7 +57,7 @@
 
 .k-modal-container.k-confirm-dialog .k-modal-body {
   padding: 0;
-  overflow: visible;
+  overflow: auto;
 }
 
 .k-confirm-body {
@@ -65,6 +65,10 @@
   flex-direction: column;
   gap: 1.25rem;
 }
+
+.k-confirm-emblem { display:grid; place-items:center; width:64px; height:64px; border-radius:20px; background:var(--ui-theme-action-soft); color:var(--ui-theme-action); margin:12px 0 0; }
+.k-confirm-destructive .k-confirm-emblem { color:var(--ui-theme-danger); background:var(--ui-theme-danger-soft); }
+.k-confirm-warning .k-confirm-emblem { color:var(--ui-theme-warning); background:var(--ui-theme-warning-soft); }
 
 .k-confirm-message {
   font-family: inherit;

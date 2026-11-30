@@ -5,6 +5,7 @@ export default function GuestDeleteDialog({
   onClose,
   onConfirm,
   saving,
+  error,
   t,
 }) {
   return (
@@ -22,6 +23,7 @@ export default function GuestDeleteDialog({
       cancelLabel={t ? t("cancel") : "បោះបង់"}
       isDestructive={true}
       isLoading={saving}
+      error={error}
     />
   );
 }

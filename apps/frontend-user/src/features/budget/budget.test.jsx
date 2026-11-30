@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import BudgetPage from "./BudgetPage";
 import { feedback } from "@/shared/feedback/feedback";
+import budgetService from './api/budgetApi';
 
 afterEach(() => {
   cleanup();
@@ -102,11 +103,15 @@ describe("BudgetPage Module", () => {
       expect(screen.getByText("Hotel Ballroom Deposit")).toBeInTheDocument();
     });
 
-    const saveBtn = screen.getByRole("button", { name: /រក្សាទុកថវិកា/i });
-    fireEvent.click(saveBtn);
+    fireEvent.click(screen.getByRole('button', { name: /Edit total budget|កែប្រែថវិកាសរុប/i }));
+    fireEvent.change(screen.getByRole('spinbutton'), { target:{ value:'0' } });
+    expect(screen.getByRole('button', { name: /^(Save|រក្សាទុក)$/i })).toBeEnabled();
+    expect(screen.getByRole('form').reportValidity()).toBe(true);
+    fireEvent.submit(screen.getByRole('form'));
 
     await waitFor(() => {
-      expect(saveBtn).toBeInTheDocument();
+      expect(budgetService.updateBudget).toHaveBeenCalledWith('1', { totalBudget:0, notes:'Family support' });
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
   });
 

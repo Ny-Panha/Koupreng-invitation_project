@@ -1,3 +1,4 @@
+import { Pagination, SearchInput } from '@/shared/ui';
 import { useState } from "react";
 import { EXPENSE_CATEGORIES, expenseCategoryLabel } from "../expenseCategories";
 import { exportFilteredExpensesCsv } from "../expenseCsv";
@@ -11,7 +12,6 @@ import {
     IoCubeOutline,
     IoDownloadOutline,
     IoFastFoodOutline,
-    IoSearchOutline,
     IoShirtOutline,
     IoTimeOutline,
     IoTrashOutline,
@@ -42,6 +42,7 @@ export function ExpenseTable({
     eventTitle = "expenses",
 }) {
     const [selectedCurrency, setSelectedCurrency] = useState("All");
+    const [page,setPage] = useState(0), [size,setSize] = useState(25), [sort,setSort] = useState('newest');
     const currencies = Array.from(new Set(expenses.map((item) => item.currency || "USD")));
     const activeCurrency = currencies.includes(selectedCurrency) ? selectedCurrency : "All";
     const filtered = expenses.filter((e) => {
@@ -50,6 +51,9 @@ export function ExpenseTable({
         const matchSearch = !search || (e.name || "").toLowerCase().includes(search.toLowerCase()) || (e.vendorName || "").toLowerCase().includes(search.toLowerCase());
         return matchCat && matchCurrency && matchSearch;
     });
+    filtered.sort((a,b) => sort === 'name' ? (a.name || '').localeCompare(b.name || '',lang === 'en' ? 'en' : 'km') : sort === 'oldest' ? String(a.date || '').localeCompare(b.date || '') : String(b.date || '').localeCompare(a.date || ''));
+    const currentPage = Math.min(page,Math.max(0,Math.ceil(filtered.length/size)-1));
+    const visible = filtered.slice(currentPage * size,(currentPage+1) * size);
     const hasActiveFilters = selectedCat !== "All" || activeCurrency !== "All" || Boolean(search);
 
     return (
@@ -61,7 +65,7 @@ export function ExpenseTable({
                         type="button"
                         className={`exp-cat-btn ${selectedCat === "All" ? "active" : ""}`}
                         aria-pressed={selectedCat === "All"}
-                        onClick={() => setSelectedCat("All")}
+                        onClick={() => { setSelectedCat("All"); setPage(0); }}
                     >
                         {t ? t("catAll") : "All"}
                     </button>
@@ -73,7 +77,7 @@ export function ExpenseTable({
                                 type="button"
                                 className={`exp-cat-btn ${selectedCat === cat ? "active" : ""}`}
                                 aria-pressed={selectedCat === cat}
-                                onClick={() => setSelectedCat(cat)}
+                                onClick={() => { setSelectedCat(cat); setPage(0); }}
                             >
                                 <Icon aria-hidden="true" />
                                 {expenseCategoryLabel(cat, t)}
@@ -82,22 +86,14 @@ export function ExpenseTable({
                     })}
                 </div>
                 <div className="exp-toolbar-controls">
-                    <div className="exp-search-box">
-                        <IoSearchOutline aria-hidden="true" />
-                        <input
-                            type="search"
-                            aria-label={t ? t("searchPlaceholder") : "Search expenses"}
-                            placeholder={t ? t("searchPlaceholder") : "Search expenses..."}
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                        />
-                    </div>
+                    <SearchInput value={search} onChange={e => { setSearch(e.target.value); setPage(0); }} onClear={() => { setSearch(''); setPage(0); }} ariaLabel={t ? t('searchPlaceholder') : 'Search expenses'} resultCount={filtered.length} />
+                    <label>{lang === 'en' ? 'Sort by' : 'តម្រៀបតាម'}<select value={sort} onChange={e => { setSort(e.target.value); setPage(0); }}><option value="newest">{lang === 'en' ? 'Newest first' : 'ថ្មីបំផុត'}</option><option value="oldest">{lang === 'en' ? 'Oldest first' : 'ចាស់បំផុត'}</option><option value="name">{lang === 'en' ? 'Name A–Z' : 'ឈ្មោះ'}</option></select></label>
                     {currencies.length > 1 && (
                         <select
                             className="exp-currency-filter"
                             aria-label={lang === "en" ? "Filter by currency" : "តម្រៀបតាមរូបិយប័ណ្ណ"}
                             value={activeCurrency}
-                            onChange={(e) => setSelectedCurrency(e.target.value)}
+                            onChange={(e) => { setSelectedCurrency(e.target.value); setPage(0); }}
                         >
                             <option value="All">{lang === "en" ? "All currencies" : "គ្រប់រូបិយប័ណ្ណ"}</option>
                             {currencies.map((code) => (
@@ -153,7 +149,7 @@ export function ExpenseTable({
                             </tr>
                         </thead>
                         <tbody>
-                            {filtered.map((item) => {
+                            {visible.map((item) => {
                                 const Icon = CAT_ICONS[item.category] || IoCubeOutline;
                                 const isItemOver = item.budget > 0 && item.amount > item.budget;
                                 return (
@@ -229,6 +225,7 @@ export function ExpenseTable({
                     </table>
                 </div>
             )}
+            <Pagination page={currentPage} size={size} total={filtered.length} onPageChange={setPage} onSizeChange={value => { setSize(value); setPage(0); }} />
         </div>
     );
 }

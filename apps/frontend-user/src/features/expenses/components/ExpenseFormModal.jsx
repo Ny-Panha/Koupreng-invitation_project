@@ -1,9 +1,10 @@
+import { useUiCopy } from '@/shared/i18n/useUiCopy';
 import {
     IoAddOutline,
-    IoSaveOutline,
     IoTrashOutline,
 } from "react-icons/io5";
-import { Modal } from "@/shared/ui";
+import { CrudDialog, toast } from "@/shared/ui";
+import { addMoney } from '@/shared/utils/money';
 import { EXPENSE_CATEGORIES, expenseCategoryLabel } from "../expenseCategories";
 import { DatePicker } from "../../../shared/ui/DatePicker";
 
@@ -22,11 +23,12 @@ export function ExpenseFormModal({
     error,
     t,
 }) {
+    const copy = useUiCopy();
     if (!show) return null;
 
     const sumPayments = (form.payments || []).reduce((total, payment) => {
         const amount = Number(payment.amount);
-        return Number.isFinite(amount) && amount >= 0 ? total + amount : total;
+        return Number.isFinite(amount) && amount >= 0 ? addMoney(total, amount) : total;
     }, 0);
     const budget = Number(form.budget) || 0;
     const remainingBalance = budget - sumPayments;
@@ -36,10 +38,10 @@ export function ExpenseFormModal({
     const progress = budget > 0 ? Math.min((sumPayments / budget) * 100, 100) : sumPayments > 0 ? 100 : 0;
 
     return (
-        <Modal isOpen={show} onClose={() => !saving && resetForm()} title={t ? t(editingId ? "formTitleEdit" : "formTitleAdd") : editingId ? "Edit Expense" : "Add New Expense"}
-            size="xl" className="workspace-dialog exp-form-dialog" closeLabel={t ? t("close") : "Close"} closeOnEscape={!saving} closeOnBackdropClick={!saving}>
-                    <form className="exp-form" onSubmit={submitExpense}>
-                        {error && <p className="exp-alert exp-alert-error" role="alert">{error}</p>}
+        <CrudDialog value={form} onClose={resetForm} onSubmit={async event => { const saved = await submitExpense(event); if (saved) toast.success(copy('បានរក្សាទុកចំណាយ', 'Expense saved')); return saved; }} editing={Boolean(editingId)} saving={saving} error={error}
+            onAddAnother={() => { const next = { ...form, name: "", budget: "", amount: "", vendorName: "", notesText: "", payments: [] }; Object.entries(next).forEach(([key,value]) => updateForm(key,value)); return next; }} title={t ? t(editingId ? "formTitleEdit" : "formTitleAdd") : editingId ? "Edit Expense" : "Add New Expense"}
+            size="xl" subtitle={copy("រៀបចំថវិកា និងកត់ត្រាការបង់ប្រាក់របស់អ្នក។", "Plan the cost, then record each payment as it is made.")}>
+                    <div className="exp-form k-crud-wide">
                         <div className="exp-form-body">
                             <div className="exp-form-col">
                                 <label className="exp-field-full">
@@ -234,20 +236,8 @@ export function ExpenseFormModal({
                             </div>
                         </div>
 
-                        <div className="exp-form-actions">
-                            <button type="button" className="exp-secondary-btn" onClick={resetForm} disabled={saving}>
-                                {t ? t("cancelBtn") : "Cancel"}
-                            </button>
-                            <button type="submit" className="exp-add-btn" disabled={!form.name.trim() || saving}>
-                                {saving ? (t ? t("saving") || "Saving..." : "Saving...") : editingId ? (
-                                    <><IoSaveOutline aria-hidden="true" />{t ? t("saveBtn") : "Save Expense"}</>
-                                ) : (
-                                    <><IoAddOutline aria-hidden="true" />{t ? t("saveBtn") || "Save Expense" : "Save Expense"}</>
-                                )}
-                            </button>
-                        </div>
-                    </form>
-        </Modal>
+                    </div>
+        </CrudDialog>
     );
 }
 

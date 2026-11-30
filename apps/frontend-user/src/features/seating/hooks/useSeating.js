@@ -142,8 +142,10 @@ export function useSeating(invitationId) {
             setAssignmentForm(emptyAssignment);
             toast(t("guestAssigned"));
             await load();
+            return true;
         } catch (err) {
             setError(err);
+            return false;
         } finally {
             setSaving(false);
         }

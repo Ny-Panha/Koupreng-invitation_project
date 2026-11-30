@@ -1,4 +1,6 @@
 export { default as Modal } from "./Modal";
+export { default as CrudDialog } from "./CrudDialog";
+export { default as Pagination } from "./Pagination";
 export { default as ConfirmDialog } from "./ConfirmDialog";
 export { default as ToastContainer } from "./ToastContainer";
 export { default as toast } from "./toast";

@@ -83,24 +83,16 @@ describe("GuestTable", () => {
     expect(onOpenAddGuest).toHaveBeenCalledTimes(1);
   });
 
-  it("edits an existing guest in place", async () => {
-    const onSaveGuest = vi.fn().mockResolvedValue(true);
-    render(
-      <GuestTable
-        groups={groups}
-        categories={categories}
-        onSaveGuest={onSaveGuest}
-        guests={[{ id: 14, name: "Old Name", count: 1, group: "Groom Side", category: "Friend" }]}
-      />
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "កែប្រែ" }));
-    fireEvent.change(screen.getByRole("textbox", { name: "ឈ្មោះ 14" }), { target: { value: "New Name" } });
-    fireEvent.click(screen.getByRole("button", { name: "រក្សាទុក" }));
-
-    await waitFor(() => expect(onSaveGuest).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "New Name" }),
-      14
-    ));
+  it('delegates editing to the guest dialog without changing record identity', () => {
+    const onEdit = vi.fn();
+    const guest = { id:14, name:'Old Name', count:1, group:'Groom Side', category:'Friend' };
+    render(<GuestTable guests={[guest]} onEdit={onEdit} />);
+    fireEvent.click(screen.getByRole('button', { name:'កែប្រែ' }));
+    expect(onEdit).toHaveBeenCalledWith(guest);
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+  it('does not expose an edit action without a managing callback', () => {
+    render(<GuestTable guests={[{id:10,name:'Read only guest'}]} />);
+    expect(screen.queryByRole('button',{name:'កែប្រែ'})).not.toBeInTheDocument();
   });
 });

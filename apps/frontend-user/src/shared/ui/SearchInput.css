@@ -5,6 +5,7 @@
   width: 100%;
   max-width: 360px;
 }
+.k-search-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 
 .k-search-icon {
   position: absolute;

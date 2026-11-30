@@ -5,6 +5,7 @@ import {
     IoWalletOutline,
 } from "react-icons/io5";
 import { budgetMoney } from "@/features/budget/currencyTotals";
+import { addMoney } from '@/shared/utils/money';
 import './GiftInsights.css';
 
 export function GiftStatsCards({ gifts = [], t }) {
@@ -15,8 +16,8 @@ export function GiftStatsCards({ gifts = [], t }) {
             ? `guest:${gift.guestId}`
             : `gift:${gift.id ?? index}`;
         const group = result[currency] ||= { total: 0, contributors: new Map() };
-        group.total += amount;
-        group.contributors.set(contributorKey, (group.contributors.get(contributorKey) || 0) + amount);
+        group.total = addMoney(group.total, amount);
+        group.contributors.set(contributorKey, addMoney(group.contributors.get(contributorKey) || 0, amount));
         return result;
     }, {});
     const contributorCount = new Set(gifts.map((gift, index) => gift.guestId != null
@@ -43,7 +44,7 @@ export function GiftStatsCards({ gifts = [], t }) {
         <div className="wg-summary gift-insights">
             <div className="gift-balance">
                 <span className="gift-balance-title"><IoWalletOutline aria-hidden="true" />{t ? t("sumTotal") : "Total Gifts"}</span>
-                <div className="gift-currency-totals">{Object.entries(groups).map(([currency, group]) => <div className="gift-currency-total" key={currency}><span>{currency}</span><strong>{Number(group.total).toLocaleString(undefined, { maximumFractionDigits: currency === 'KHR' ? 0 : 2 })}</strong></div>)}</div>
+                <div className="gift-currency-totals">{Object.entries(groups).map(([currency, group]) => <div className="gift-currency-total" key={currency}><span>{currency}</span><strong>{Number(group.total).toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></div>)}</div>
             </div>
             <div className="wg-sum-card">
                 <div className="wg-sum-icon"><IoPeopleOutline aria-hidden="true" /></div>

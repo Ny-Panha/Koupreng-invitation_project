@@ -35,7 +35,7 @@ describe("Events Feature", () => {
         const remove = vi.spyOn(eventsApi, "remove").mockResolvedValue(undefined);
         render(<BrowserRouter><EventsFeature /></BrowserRouter>);
         await screen.findByText("Event 1", { selector: ".event-card-title" });
-        fireEvent.click(screen.getByRole("button", { name: "Next" }));
+        fireEvent.click(screen.getByRole("button", { name: "Next page" }));
         expect(screen.getByText("Event 13", { selector: ".event-card-title" })).toBeInTheDocument();
         fireEvent.click(screen.getByRole("button", { name: "More options" }));
         fireEvent.click(screen.getByRole("button", { name: "Delete", exact: true }));
@@ -43,7 +43,8 @@ describe("Events Feature", () => {
         await waitFor(() => expect(screen.getByText("Event 1", { selector: ".event-card-title" })).toBeInTheDocument());
         expect(remove).toHaveBeenCalledWith(113);
         expect(screen.queryByText("Event 13", { selector: ".event-card-title" })).not.toBeInTheDocument();
-        expect(screen.queryByRole("navigation", { name: "Event pages" })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name:'Next page' })).toBeDisabled();
+        expect(screen.getByRole('status')).toHaveTextContent('Showing 1–12 of 12 records');
     });
 
     it("renders events list with wedding invitations", async () => {

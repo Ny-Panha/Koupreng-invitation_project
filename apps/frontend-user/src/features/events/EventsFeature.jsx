@@ -1,3 +1,4 @@
+import { Pagination } from '@/shared/ui';
 import { CardGridSkeleton, LoadingRegion } from '@/shared/ui/LoadingState';
 import { Skeleton } from '@/shared/ui/Skeleton';
 import { useEffect, useRef } from "react";
@@ -15,7 +16,7 @@ import "./workspace/EventWorkspace.css";
 import { backendEventId, eventPath, EVENT_MODULES } from "./workspace/eventRoutes";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import { EVENT_TYPES } from "./onboarding/eventFields";
-import { compareEvents, eventDay, pageItems } from "./model/eventListModel";
+import { compareEvents, eventDay } from "./model/eventListModel";
 import { localDateString } from "@/shared/utils/localDate";
 
 export function EventsFeature() {
@@ -445,31 +446,8 @@ export function EventsFeature() {
                 </div>
             )}
 
-            {view !== "calendar" && filtered.length > 12 && (
-                <nav className="events-pagination" aria-label={en ? "Event pages" : "ទំព័រកម្មវិធី"}>
-                    <button
-                        type="button"
-                        disabled={currentPage === 0}
-                        onClick={() => setPage(currentPage - 1)}
-                        className="workspace-button"
-                    >
-                        {en ? "Previous" : "មុន"}
-                    </button>
-                    <div className="events-pagination-pages">
-                        {pageItems(currentPage, maxPage + 1).map(item => typeof item === 'number'
-                            ? <button type="button" key={item} className="workspace-button" aria-label={`${en ? 'Page' : 'ទំព័រ'} ${item+1}`} aria-current={item===currentPage ? 'page' : undefined} onClick={()=>setPage(item)}>{item+1}</button>
-                            : <span key={item} aria-hidden="true">…</span>)}
-                    </div>
-                    <button
-                        type="button"
-                        disabled={(currentPage + 1) * 12 >= filtered.length}
-                        onClick={() => setPage(currentPage + 1)}
-                        className="workspace-button"
-                    >
-                        {en ? "Next" : "បន្ទាប់"}
-                    </button>
-                </nav>
-            )}
+            {view !== 'calendar' && <Pagination page={currentPage} size={12} total={filtered.length} onPageChange={setPage} ariaLabel={en ? 'Event pages' : 'ទំព័រកម្មវិធី'} />}
+
 
             <EventDeleteModal
                 draftToDelete={draftToDelete}

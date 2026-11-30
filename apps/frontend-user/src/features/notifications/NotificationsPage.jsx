@@ -1,10 +1,11 @@
+import { useCollectionPage } from '@/shared/hooks/useCollectionPage';
 import { useMemo, useState } from "react";
 import { PageSkeleton, LoadingRegion } from '@/shared/ui/LoadingState';
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
 import { useNotifications } from "./hooks/useNotifications";
 import { NotificationList } from "./components/NotificationList";
 import { NotificationStatsGrid } from "./components/NotificationStatsGrid";
-import { ErrorState, LoadingButton } from "@/shared/ui";
+import { ErrorState, LoadingButton, Pagination, SearchInput } from "@/shared/ui";
 import TelegramNotificationSettings from "./components/TelegramNotificationSettings";
 import { BellRing, Send } from 'lucide-react';
 import "./NotificationPages.css";
@@ -12,6 +13,7 @@ import './NotificationCenter.css';
 
 export default function NotificationsPage() {
   const uiCopy = useUiCopy();
+  const [search, setSearch] = useState('');
   const [filter, setFilter] = useState("all");
   const {
     notifications,
@@ -26,15 +28,17 @@ export default function NotificationsPage() {
   } = useNotifications();
 
   const filteredNotifications = useMemo(() => {
+    const matches = notifications.filter(item => !search.trim() || `${item.title || ''} ${item.message || item.body || ''}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
     if (filter === "unread") {
-      return notifications.filter((item) => !item.readAt);
+      return matches.filter((item) => !item.readAt);
     }
     if (filter === "failed") {
-      return notifications.filter((item) => String(item.status || "").toUpperCase() === "FAILED" || Boolean(item.errorMessage));
+      return matches.filter((item) => String(item.status || "").toUpperCase() === "FAILED" || Boolean(item.errorMessage));
     }
-    return notifications;
-  }, [filter, notifications]);
+    return matches;
+  }, [filter, notifications, search]);
 
+  const { visible, pagination } = useCollectionPage(filteredNotifications, `${filter}:${search}`);
   return (
     <main className="dash-main notif-page">
       <header className="dash-page-header notif-header">
@@ -72,6 +76,7 @@ export default function NotificationsPage() {
         </div>
       )}
 
+      {!error && summary && <SearchInput value={search} onChange={e => setSearch(e.target.value)} onClear={() => setSearch('')} ariaLabel={uiCopy('ស្វែងរកការជូនដំណឹង', 'Search notifications')} resultCount={filteredNotifications.length} />}
       {!error && summary && (
         <div className="notif-filters" role="group" aria-label={uiCopy("ត្រងការជូនដំណឹង", "Filter notifications")}>
           {[
@@ -97,8 +102,9 @@ export default function NotificationsPage() {
       ) : loading && !summary ? (
         <PageSkeleton layout="list" />
       ) : (
-        <NotificationList notifications={filteredNotifications} onRead={markRead} busyId={busyId} filter={filter} onResetFilter={() => setFilter('all')} />
+        <NotificationList notifications={visible} onRead={markRead} busyId={busyId} filter={filter} onResetFilter={() => setFilter('all')} />
       )}
+      {!error && summary && <Pagination {...pagination} loading={loading} />}
       </div><aside className="notification-center-sidebar">
         {summary && <section className="notification-delivery-overview"><h2><Send size={18} aria-hidden="true" />{uiCopy('ស្ថានភាពការផ្ញើ', 'Delivery overview')}</h2><NotificationStatsGrid summary={summary} /></section>}
         <TelegramNotificationSettings />

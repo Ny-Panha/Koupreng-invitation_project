@@ -48,14 +48,14 @@ export function ExpensesList() {
 
     if (loading && !backendInvitation) {
         return (
-            <div role="main" className="exp-page">
+            <main className="exp-page">
                 <PageSkeleton layout="dashboard" />
-            </div>
+            </main>
         );
     }
 
     return (
-        <div role="main" className="exp-page" aria-busy={loading}>
+        <main className="exp-page" aria-busy={loading}>
             {loading && <LoadingRegion />}
             {/* Hero */}
             <header className="dash-page-header">
@@ -111,6 +111,7 @@ export function ExpensesList() {
 
             {/* Modal */}
             <ExpenseFormModal
+                key={`${eventId}:${editingId ?? "new"}:${showForm}`}
                 show={showForm && !!eventId}
                 editingId={editingId}
                 form={form}
@@ -121,7 +122,7 @@ export function ExpensesList() {
                 updatePaymentRow={updatePaymentRow}
                 removePaymentRow={removePaymentRow}
                 saving={saving}
-                error={error ? t("saveError") : ""}
+                error={error}
                 t={t}
             />
 
@@ -142,7 +143,7 @@ export function ExpensesList() {
                     eventTitle={backendInvitation?.title || "expenses"}
                 />
             )}
-        </div>
+        </main>
     );
 }
 

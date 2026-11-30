@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Check, Download, QrCode, Trash2, Upload, UserPlus, Users, X } from "lucide-react";
 import { useBackendMessages } from "@/shared/i18n/useBackendMessages";
 import { feedback } from "@/shared/feedback/feedback";
-import { ErrorState, SkeletonTable, toast } from "@/shared/ui";
+import { ErrorState, Pagination, SkeletonTable, toast } from "@/shared/ui";
 import { useGuests } from "./hooks/useGuests";
 import { useGuestMutations } from "./hooks/useGuestMutations";
 import { useGuestFilters } from "./hooks/useGuestFilters";
@@ -19,7 +19,7 @@ import GuestDeleteDialog from "./components/GuestDeleteDialog";
 import GuestQrModal from "./components/GuestQrModal";
 import TicketModal from "@/features/tickets/TicketModal";
 const GuestImportModal = lazy(() => import('./components/GuestImportModal'));
-import GuestInlineForm from "./components/GuestInlineForm";
+import GuestFormDialog from "./components/GuestFormDialog";
 import { guestService } from "./api/guestApi";
 import { exportGuestsToCsv } from "./model/guestCsvUtils";
 import { saveManualGuests } from "@/shared/storage/hostPlanningStorage";
@@ -108,12 +108,19 @@ export default function GuestsPage() {
   useEffect(() => {
     setSelectedIds([]);
     setEditingGuest(null);
+    setGuestFormOpen(false);
     setBulkBusy(false);
   }, [eventId]);
 
   const localFilters = useGuestFilters(guests);
   const serverMode = Boolean(backendInvitationId || /^[1-9]\d*$/.test(String(eventId || '')));
   const queryPending = serverMode && serverQuery !== debouncedQuery;
+  useEffect(() => {
+    if (serverMode && pageInfo && !loading && !queryPending && serverQuery.page >= Math.max(1, pageInfo.totalPages)) {
+      setSelectedIds([]);
+      setServerQuery(current => ({ ...current, page: Math.max(0, pageInfo.totalPages - 1) }));
+    }
+  }, [serverMode, pageInfo, loading, queryPending, serverQuery.page]);
   const changeQuery = patch => { setSelectedIds([]); setServerQuery(current => ({ ...current, ...patch, page: 0 })); };
   const { search, setSearch, groupFilter, setGroupFilter, categoryFilter, setCategoryFilter, statusFilter, setStatusFilter, clearFilters, filteredGuests } = serverMode ? {
     search: serverQuery.search, setSearch: search => changeQuery({ search }), groupFilter: serverQuery.group, setGroupFilter: group => changeQuery({ group }),
@@ -198,11 +205,11 @@ export default function GuestsPage() {
   const [ticketGuest, setTicketGuest] = useState(null);
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [editingGuest, setEditingGuest] = useState(null);
-  const [guestFormFocus, setGuestFormFocus] = useState(0);
+  const [guestFormOpen, setGuestFormOpen] = useState(false);
 
   const handleOpenEditGuest = (guest) => {
     setEditingGuest(guest);
-    setGuestFormFocus(value => value + 1);
+    setGuestFormOpen(true);
   };
 
   const handleSaveGuest = async (form, editingId = null) => {
@@ -340,12 +347,7 @@ export default function GuestsPage() {
               className="guest-button guest-button-primary guest-add-btn"
               onClick={() => {
                 setEditingGuest(null);
-                setGuestFormFocus((v) => v + 1);
-                const nameInput = document.getElementById("guestForm-name");
-                if (nameInput) {
-                  nameInput.focus();
-                  nameInput.scrollIntoView({ behavior: "smooth", block: "center" });
-                }
+                setGuestFormOpen(true);
               }}
             >
               <UserPlus size={17} aria-hidden="true" />
@@ -392,15 +394,12 @@ export default function GuestsPage() {
         <ErrorState message={error || mutationError} onRetry={refreshData} />
       )}
 
-      <div className="guest-results-summary" role="status" aria-live="polite">{loading || queryPending ? t("loadingGuests") : serverMode ? (en ? `${filteredGuests.length} / ${matchingRecords ?? '—'} guests` : `${filteredGuests.length} / ${matchingRecords ?? '—'} ភ្ញៀវ`) : t("resultsCount", { shown: filteredGuests.length, total: guests.length })}{hasFilters && <button type="button" className="guest-text-button" onClick={clearFilters}>{t("clearFilters")}</button>}</div>
-      {serverMode && pageInfo && (pageInfo.totalElements > 25 || serverQuery.size !== 25 || serverQuery.page > 0) && <nav className="guest-page-controls" aria-label={en ? 'Guest pages' : 'ទំព័រភ្ញៀវ'}>
-        <label>{en ? 'Per page' : 'ក្នុងមួយទំព័រ'}<select aria-label={en ? 'Records per page' : 'កំណត់ត្រាក្នុងមួយទំព័រ'} value={serverQuery.size} onChange={event => changeQuery({ size: Number(event.target.value) })}>{[25, 50, 100].map(size => <option key={size} value={size}>{size}</option>)}</select></label>
-        {(pageInfo.totalPages > 1 || serverQuery.page > 0) && <>
-          <button type="button" aria-label={en ? 'Previous page' : 'ទំព័រមុន'} className="guest-button guest-button-secondary" disabled={loading || queryPending || serverQuery.page === 0} onClick={() => { setSelectedIds([]); setServerQuery(current => ({ ...current, page: current.page - 1 })); }}>{en ? 'Previous' : 'មុន'}</button>
-          <span>{serverQuery.page + 1} / {Math.max(1, pageInfo.totalPages)}</span>
-          <button type="button" aria-label={en ? 'Next page' : 'ទំព័របន្ទាប់'} className="guest-button guest-button-secondary" disabled={loading || queryPending || serverQuery.page + 1 >= pageInfo.totalPages} onClick={() => { setSelectedIds([]); setServerQuery(current => ({ ...current, page: current.page + 1 })); }}>{en ? 'Next' : 'បន្ទាប់'}</button>
-        </>}
-      </nav>}
+      {(!serverMode || !pageInfo || hasFilters) && <div className="guest-results-summary" role="status" aria-live="polite">{loading || queryPending ? t("loadingGuests") : serverMode ? (en ? `${filteredGuests.length} / ${matchingRecords ?? '—'} guests` : `${filteredGuests.length} / ${matchingRecords ?? '—'} ភ្ញៀវ`) : t("resultsCount", { shown: filteredGuests.length, total: guests.length })}{hasFilters && <button type="button" className="guest-text-button" onClick={clearFilters}>{t("clearFilters")}</button>}</div>}
+      {serverMode && pageInfo && <Pagination page={serverQuery.page} size={serverQuery.size} total={pageInfo.totalElements}
+        sizes={[25, 50, 100]} loading={loading || queryPending}
+        onSizeChange={size => changeQuery({ size })}
+        onPageChange={page => { setSelectedIds([]); setServerQuery(current => ({ ...current, page })); }} />}
+
       {serverMode && currentSelected.length > 0 && (
         <div
           className="guest-bulk-bar"
@@ -460,18 +459,6 @@ export default function GuestsPage() {
       ) : (
         <div className="pe-desktop-table-wrap">
           <GuestTable
-            inlineForm={canManageGuests ? <GuestInlineForm
-              key={`${eventId || "local"}:${editingGuest?.id ?? "new"}`}
-              guest={editingGuest}
-              onCancel={() => setEditingGuest(null)}
-              onSave={handleSaveGuest}
-              groups={groups}
-              categories={categories}
-              saving={saving || loading || queryPending}
-              error={mutationError}
-              focusRequest={guestFormFocus}
-              t={t}
-            /> : null}
             guests={filteredGuests}
             selectedIds={currentSelected}
             onSelectionChange={serverMode ? setSelectedIds : undefined}
@@ -479,6 +466,7 @@ export default function GuestsPage() {
             categories={categories}
             saving={saving || loading || queryPending}
             showQuickAdd={false}
+            onOpenAddGuest={canManageGuests ? () => { setEditingGuest(null); setGuestFormOpen(true); } : undefined}
             isFiltered={hasFilters}
             onClearFilters={clearFilters}
             onOpenImport={canManageGuests ? () => setImportModalOpen(true) : undefined}
@@ -503,7 +491,12 @@ export default function GuestsPage() {
       )}
       </section>
 
+      {guestFormOpen && canManageGuests && <GuestFormDialog key={`${eventId}:${editingGuest?.id ?? 'new'}`}
+        guest={editingGuest} groups={groups} categories={categories} onSave={handleSaveGuest}
+        onClose={() => { setGuestFormOpen(false); setEditingGuest(null); }} saving={saving} error={mutationError} />}
+
       <GuestDeleteDialog
+        error={mutationError}
         guest={deleteGuestTarget}
         onClose={() => setDeleteGuestTarget(null)}
         onConfirm={handleConfirmDelete}
