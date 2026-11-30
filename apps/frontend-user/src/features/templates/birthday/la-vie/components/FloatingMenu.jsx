@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   CalendarDays,
@@ -18,13 +18,20 @@ import {
 export default function FloatingMenu({ onToggleLang, musicPlaying, onToggleMusic, activeSection, copy }) {
   const [open, setOpen] = useState(false);
 
+  const tab = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = e => { if (e.key === "Escape") { setOpen(false); tab.current?.focus(); } };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [open]);
   const navItems = [
     { id: "lv-calendar", icon: CalendarDays, label: copy("ប្រតិទិន", "Calendar") },
-    { id: "lv-schedule", icon: Clock, label: copy("កម្មវិធី", "Schedule") },
     { id: "lv-dresscode", icon: Shirt, label: copy("សម្លៀកបំពាក់", "Dress Code") },
+    { id: "lv-rsvp", icon: UserCheck, label: "RSVP" },
+    { id: "lv-schedule", icon: Clock, label: copy("កម្មវិធី", "Schedule") },
     { id: "lv-gallery", icon: Image, label: copy("រូបថត", "Gallery") },
     { id: "lv-gift", icon: Gift, label: copy("ចំណងដៃ", "Gifts") },
-    { id: "lv-rsvp", icon: UserCheck, label: "RSVP" },
     { id: "lv-wishes", icon: MessageCircle, label: copy("ជូនពរ", "Wishes") },
   ];
 
@@ -34,6 +41,8 @@ export default function FloatingMenu({ onToggleLang, musicPlaying, onToggleMusic
   };
 
   return (
+    <>
+    {open && <button className="lv-menu-shade" aria-label={copy("បិទម៉ឺនុយ", "Close navigation")} onClick={() => setOpen(false)} />}
     <aside className="lv-float-nav" aria-label={copy("ម៉ឺនុយរហ័ស", "Quick section navigation")}>
       <AnimatePresence>
         {open && (
@@ -73,6 +82,7 @@ export default function FloatingMenu({ onToggleLang, musicPlaying, onToggleMusic
 
       <button
         type="button"
+        ref={tab}
         className="lv-float-tab"
         aria-expanded={open}
         aria-label={open ? copy("បិទម៉ឺនុយ", "Close menu") : copy("បើកម៉ឺនុយ", "Open quick menu")}
@@ -80,6 +90,6 @@ export default function FloatingMenu({ onToggleLang, musicPlaying, onToggleMusic
       >
         {open ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
       </button>
-    </aside>
+    </aside></>
   );
 }

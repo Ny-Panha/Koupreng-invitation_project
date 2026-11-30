@@ -1,6 +1,5 @@
 import Countdown from "./Countdown";
 import { motion } from "framer-motion";
-import { Crown } from "lucide-react";
 import { GoldOrnamentDivider } from "../assets/decorations/RoyalDecorations";
 
 export default function BirthdayHero({ event, copy }) {
@@ -12,15 +11,7 @@ export default function BirthdayHero({ event, copy }) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
       >
-        <p className="lv-hero-kicker">
-          <Crown size={15} aria-hidden="true" />
-          <span>{copy("រាត្រីខួបកំណើតដ៏ប្រណិត", "ROYAL CELEBRATION · LA VIE")}</span>
-        </p>
-
-        <h1 className="lv-hero-headline">
-          {copy("រីករាយថ្ងៃខួបកំណើត", "BIRTHDAY PARTY")}
-        </h1>
-
+        <h1 className="lv-hero-headline">BIRTHDAY PARTY</h1>
         <div className="lv-portrait-wrap">
           <div className="lv-portrait-ring">
             <img
@@ -41,6 +32,7 @@ export default function BirthdayHero({ event, copy }) {
           </div>
         </div>
 
+        <img className="lv-feature-photo" src={event.celebrant.portrait} alt={copy(event.celebrant.nameKm, event.celebrant.nameEn)} />
         <p className="lv-hero-welcome">
           {copy(event.celebrant.welcomeKm, event.celebrant.welcomeEn)}
         </p>

@@ -14,7 +14,7 @@ const ICONS = {
 const WEEKDAYS_KM = ["អា", "ច", "អ", "ព", "ព្រ", "សុ", "ស"];
 const WEEKDAYS_EN = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
-export default function PartySchedule({ event, lang, copy }) {
+export function BirthdayCalendar({ event, lang, copy }) {
   const { year, monthIndex, dayOfMonth } = event.date;
   const firstDay = new Date(year, monthIndex, 1).getDay();
   const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
@@ -25,8 +25,7 @@ export default function PartySchedule({ event, lang, copy }) {
   const weekdays = lang === "en" ? WEEKDAYS_EN : WEEKDAYS_KM;
 
   return (
-    <>
-      {/* Calendar & Location */}
+
       <section id="lv-calendar" className="lv-section">
         <motion.div
           className="lv-block"
@@ -59,7 +58,11 @@ export default function PartySchedule({ event, lang, copy }) {
         </motion.div>
       </section>
 
-      {/* Schedule Timeline (S-Curve inspired alternating rhythm) */}
+  );
+}
+
+export default function PartySchedule({ event, copy }) {
+  return (
       <section id="lv-schedule" className="lv-section">
         <motion.div
           className="lv-block"
@@ -101,6 +104,5 @@ export default function PartySchedule({ event, lang, copy }) {
           <GoldOrnamentDivider />
         </motion.div>
       </section>
-    </>
   );
 }

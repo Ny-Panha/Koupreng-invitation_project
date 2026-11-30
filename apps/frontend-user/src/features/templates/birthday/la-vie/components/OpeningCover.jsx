@@ -1,7 +1,7 @@
 import { openingTiming } from "../animations/opening";
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles } from "lucide-react";
+import { CONFETTI_PIECES } from "../animations/particles";
 import { GoldWaxSeal } from "../assets/decorations/RoyalDecorations";
 
 export default function OpeningCover({ event, lang, copy, onOpened }) {
@@ -16,40 +16,42 @@ export default function OpeningCover({ event, lang, copy, onOpened }) {
       onOpened();
       return;
     }
-    setStage("opening");
-    timers.current.push(window.setTimeout(() => {
-      setStage("saveTheDate");
-    }, openingTiming.release));
-    timers.current.push(window.setTimeout(() => {
-      onOpened();
-    }, openingTiming.revealComplete));
+    setStage("glow");
+    timers.current.push(
+      setTimeout(() => setStage("opening"), openingTiming.unfold),
+      setTimeout(() => setStage("saveTheDate"), openingTiming.portrait),
+      setTimeout(() => setStage("confetti"), openingTiming.confetti),
+      setTimeout(onOpened, openingTiming.enter)
+    );
   };
 
   return (
     <motion.section
-      className="lv-cover"
+      className="lv-cover" data-stage={stage}
       initial={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } }}
       aria-label={copy("ក្របសំបុត្រអញ្ជើញខួបកំណើត", "Birthday invitation envelope cover")}
     >
       {/* Envelope diagonal seam lines */}
-      <div className={`lv-envelope-seams${stage !== "sealed" ? " is-open" : ""}`} aria-hidden="true">
+      <div className={`lv-envelope-seams${["opening","saveTheDate","confetti"].includes(stage) ? " is-open" : ""}`} aria-hidden="true">
         <div className="lv-flap-top" />
-        <div className="lv-flap-bottom" />
+        <svg className="lv-bottom-seams" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d="M-2 90 L48 49 Q50 47 52 49 L102 90" fill="none" stroke="#524746" strokeWidth=".9" vectorEffect="non-scaling-stroke" />
+        </svg>
       </div>
 
       <AnimatePresence mode="wait">
-        {stage !== "saveTheDate" ? (
+        {stage !== "saveTheDate" && stage !== "confetti" ? (
           <motion.div
             key="envelope"
             className="lv-cover-inner"
             exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.4 } }}
           >
-            <span className="lv-cover-brand">La Vie</span>
+
             <div className={`lv-cover-top${stage === "opening" ? " is-lifting" : ""}`}>
               <svg className="lv-arched-svg" viewBox="0 0 340 86" aria-hidden="true">
                 <defs>
-                  <path id="lvArchPath" d="M 32,74 Q 170,12 308,74" />
+                  <path id="lvArchPath" d="M 20,84 Q 170,-18 320,84" />
                 </defs>
                 <text className="lv-arched-text">
                   <textPath href="#lvArchPath" startOffset="50%" textAnchor="middle">
@@ -82,7 +84,7 @@ export default function OpeningCover({ event, lang, copy, onOpened }) {
                 <GoldWaxSeal monogram={event.monogram} />
               </motion.button>
               <span className="lv-tap-hint">
-                <Sparkles size={13} aria-hidden="true" />
+
                 <span>{copy("ចុចលើត្រាមាសដើម្បីបើកធៀប", "Tap the golden seal to open")}</span>
               </span>
             </div>
@@ -104,26 +106,23 @@ export default function OpeningCover({ event, lang, copy, onOpened }) {
           <motion.div
             key="save-the-date"
             className="lv-save-reveal"
-            initial={{ opacity: 0, y: 42, scale: 0.94 }}
+            initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -24 }}
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           >
-            <img className="lv-save-portrait" src={event.celebrant.portrait} alt="" />
-            <p className="lv-save-kicker">{copy("សូមចងចាំថ្ងៃពិសេស", "SAVE THE DATE")}</p>
-            <h1 className="lv-save-date">{copy(event.date.displayKm, event.date.displayEn)}</h1>
-            <p className="lv-save-name">
-              {copy(event.celebrant.nameKm, event.celebrant.nameEn)}
-            </p>
-            <p className="lv-save-sub">
-              {copy(event.celebrant.subtitleKm, event.celebrant.subtitleEn)}
-            </p>
-            <button type="button" className="lv-skip-btn" onClick={onOpened}>
-              {copy("បន្តចូលកម្មវិធី", "Enter celebration")}
-            </button>
+            <img className="lv-save-photo" src={event.celebrant.portrait} alt={copy(event.celebrant.nameKm, event.celebrant.nameEn)} />
+            <div className="lv-poster-text">
+              <h1>Save <i>the</i> Date</h1>
+              <p>{copy(event.date.displayKm, event.date.displayEn)}</p>
+            </div>
+            <button type="button" className="lv-skip-btn" onClick={onOpened}>{copy("បន្ត", "Continue")}</button>
           </motion.div>
         )}
       </AnimatePresence>
+      {(stage === "saveTheDate" || stage === "confetti") && <div className="lv-opening-shower" aria-hidden="true">
+        {Array.from({ length: 36 }, (_, i) => <i key={i} style={{ left: ((i * 37) % 100) + "%", backgroundColor: CONFETTI_PIECES[i % CONFETTI_PIECES.length].color, animationDelay: -((i * 71) % 103) / 31 + "s", animationDuration: 2 + ((i * 13) % 17) / 12 + "s" }} />)}
+      </div>}
     </motion.section>
   );
 }

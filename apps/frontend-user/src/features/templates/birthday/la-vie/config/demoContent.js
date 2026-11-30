@@ -1,8 +1,8 @@
 import bgMusicUrl from "../assets/audio/celebration-theme.m4a";
-import portrait from "../assets/photos/sokha.webp";
-import cake from "../assets/photos/birthday-cake.webp";
-import toast from "../assets/photos/birthday-toast.webp";
-import dinner from "../assets/photos/birthday-dinner.webp";
+import portrait from "../assets/photos/first-birthday.webp";
+import cake from "../assets/photos/first-candle.webp";
+import firstSteps from "../assets/photos/first-steps.webp";
+import smile from "../assets/photos/first-smile.webp";
 
 export const demoContent = {
   templateId: "birthday-la-vie-001",
@@ -11,17 +11,17 @@ export const demoContent = {
   celebrant: {
     nameKm: "សុខា វឌ្ឍនា",
     nameEn: "Sokha Vathana",
-    age: 25,
-    ageKm: "២៥",
+    age: 1,
+    ageKm: "១",
     titleKm: "រីករាយពិធីខួបកំណើត",
-    titleEn: "ROYAL BIRTHDAY CELEBRATION",
-    subtitleKm: "គម្រប់ខួប ២៥ ឆ្នាំ",
-    subtitleEn: "25th Milestone Soirée",
+    titleEn: "FIRST BIRTHDAY CELEBRATION",
+    subtitleKm: "គម្រប់ខួប ១ ឆ្នាំ",
+    subtitleEn: "My first birthday",
     portrait: portrait,
     welcomeKm:
       "ដោយក្តីរីករាយ និងមោទនភាព យើងខ្ញុំសូមគោរពអញ្ជើញភ្ញៀវកិត្តិយស មិត្តភក្តិ និងក្រុមគ្រួសារ ចូលរួមអបអរសាទររាត្រីខួបកំណើតដ៏កក់ក្តៅនេះ។",
     welcomeEn:
-      "With warmth and gratitude, you are warmly invited to an evening of champagne, music, and cherished memories celebrating a golden milestone.",
+      "With warmth and gratitude, you are warmly invited to our little boy’s first birthday with cake, music, and family.",
   },
   guest: {
     salutationKm: "សូមគោរពអញ្ជើញ",
@@ -115,15 +115,15 @@ export const demoContent = {
     },
     {
       id: "g3",
-      src: toast,
-      captionKm: "លើកកែវជាមួយមិត្តភក្តិ",
-      captionEn: "A toast with friends",
+      src: firstSteps,
+      captionKm: "ជំហានដំបូងរបស់ខ្ញុំ",
+      captionEn: "My first steps",
     },
     {
       id: "g4",
-      src: dinner,
-      captionKm: "អាហារពេលល្ងាចក្រោមពន្លឺទៀន",
-      captionEn: "Dinner by candlelight",
+      src: smile,
+      captionKm: "ស្នាមញញឹមនៅថ្ងៃខួប",
+      captionEn: "A birthday smile",
     },
   ],
   initialWishes: [
@@ -136,7 +136,7 @@ export const demoContent = {
     {
       id: "w2",
       author: "Sreynit Ch.",
-      message: "Happy 25th Birthday! Wishing you a golden year ahead filled with love, success, and laughter.",
+      message: "Happy first birthday! Wishing you a golden year ahead filled with love, success, and laughter.",
       createdAt: "2h ago",
     },
     {
