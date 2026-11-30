@@ -30,7 +30,7 @@ import Modal from "@/shared/ui/Modal";
 import { Pagination, SearchInput } from '@/shared/ui';
 import { useCollectionPage } from '@/shared/hooks/useCollectionPage';
 import QrCameraScanner from "./components/QrCameraScanner";
-import DataChart from '@/shared/charts/DataChart';
+import RecordSummary from '@/shared/ui/RecordSummary';
 import "./InvitationPages.css";
 
 function playBeep() {
@@ -359,9 +359,9 @@ export default function InvitationCheckInPage() {
                 </div>
             )}
 
-            {completeSummary && !error && <details className="checkin-distribution" onToggle={event => setShowDistribution(event.currentTarget.open)}><summary>{copy('មើលសមាមាត្រវត្តមាន', 'View attendance distribution')}</summary>{showDistribution && <DataChart kind="donut"
+            {completeSummary && !error && <details className="checkin-distribution" onToggle={event => setShowDistribution(event.currentTarget.open)}><summary>{copy('មើលសមាមាត្រវត្តមាន', 'View attendance distribution')}</summary>{showDistribution && <RecordSummary kind="donut"
                 title={copy('ស្ថានភាពវត្តមានភ្ញៀវ', 'Guest check-in status')}
-                description={copy('សរុបបច្ចុប្បន្នពីម៉ាស៊ីនមេ។ រាប់កំណត់ត្រាភ្ញៀវ មិនមែនចំនួនមនុស្ស ឬកៅអី។', 'Current summary counts guest records, rather than people or seats. No additional roster is loaded.')}
+                description={copy('សរុបបច្ចុប្បន្ន។ រាប់កំណត់ត្រាភ្ញៀវ មិនមែនចំនួនមនុស្ស ឬកៅអី។', 'Current summary counts guest records, rather than people or seats.')}
                 centerLabel={copy('កំណត់ត្រាភ្ញៀវ', 'Guest records')}
                 rows={[{key:'checked',label:copy('បានចូល', 'Checked in'),value:summary.checkedIn},{key:'pending',label:copy('មិនទាន់ចូល', 'Not checked in'),value:summary.remaining}]}
                 selectedKey={statusFilter === 'all' ? undefined : statusFilter} onSelect={key => {setStatusFilter(statusFilter === key ? 'all' : key);setSearch('');}} />}</details>}

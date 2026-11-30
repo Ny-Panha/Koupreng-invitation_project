@@ -13,8 +13,8 @@ test('event tool search recovers from no results and opens budget', async ({ pag
   await page.locator('#event-module-navigation').getByRole('link',{name:'Budget',exact:true}).click();
   await expect(page).toHaveURL(/\/budget$/);
   await expect(search).toHaveValue('');
-  await page.locator('.expense-ledger-categories button').first().click();
-  await expect(page.locator('.exp-cat-btn.active')).toContainText('Venue & Transport');
+  await page.locator('.budget-insight .record-summary tbody button').first().click();
+  await expect(page.getByRole('combobox',{name:'Category',exact:true})).toHaveValue('Venue & Transport');
 });
 
 test('gift form retains values after failure and persists separate currency on retry', async ({ page }) => {
@@ -30,9 +30,8 @@ test('gift form retains values after failure and persists separate currency on r
   });
   await page.goto('/app/events/101/gifts');
   await expect(page.locator('.wg-table')).toContainText('Existing contributor');
-  await page.locator('.gift-entry-disclosure > summary').click();
-  await page.locator('[data-gift-name-input]').click();
-  const name = page.locator('.gift-record-form input[type=text]');
+  await page.getByRole('button',{name:'Record a gift',exact:true}).click();
+  const name = page.getByRole('dialog').getByRole('combobox',{name:/Contributor/i});
   await name.fill('Family contribution'); await name.press('Enter');
   const form = page.getByRole('form',{name:'Record a gift'});
   await form.getByLabel('Amount',{exact:true}).fill('80000');
@@ -41,14 +40,15 @@ test('gift form retains values after failure and persists separate currency on r
   await expect(form.getByLabel('Amount',{exact:true})).toHaveValue('80000');
   await expect(form.getByLabel('Gift currency')).toHaveValue('KHR');
   await page.screenshot({path:'../../output/premium-user/verified/gift-entry-populated.png',fullPage:true});
-  await form.getByRole('button',{name:'Record gift',exact:true}).click();
-  await expect(page.getByRole('alert')).toContainText('Temporary gift save failure');
+  await page.getByRole('dialog').getByRole('button',{name:'Save',exact:true}).click();
+  await expect(page.getByRole('alert').filter({hasText:'Temporary gift save failure'}).first()).toBeVisible();
   await expect(form.getByLabel('Amount',{exact:true})).toHaveValue('80000');
   await page.screenshot({path:'../../output/premium-user/verified/gift-entry-error.png',fullPage:true});
   fail = false;
-  await form.getByRole('button',{name:'Record gift',exact:true}).click();
+  await page.getByRole('dialog').getByRole('button',{name:'Save',exact:true}).click();
   await expect(page.locator('.wg-table')).toContainText('Family contribution');
-  await expect(form.getByRole('status')).toContainText('Gift saved');
+  await expect(form).not.toBeVisible();
+  await expect(page.getByText('Gift record saved',{exact:true})).toBeVisible();
   expect(calls[1]).toMatchObject({name:'Family contribution',amount:80000,currency:'KHR',date:'2026-11-29'});
   expect(calls[1].clientRequestId).toBe(calls[0].clientRequestId);
   await page.reload();
@@ -74,15 +74,15 @@ test('phone gift ledger keeps contributor, currency, amount and edit actions ins
   await page.goto('/app/events/101/gifts');
   const records = page.locator('.gift-mobile-record');
   await expect(records).toHaveCount(2);
-  await expect(records.first().getByRole('heading',{name:'Sokha'})).toBeVisible();
-  await expect(records.last().locator('.gift-mobile-record-amount')).toHaveText('KHR40,000');
+  await expect(records.getByRole('heading',{name:'Sokha',exact:true})).toBeVisible();
+  await expect(records.filter({hasText:'KHR'}).locator('.gift-mobile-record-amount')).toHaveText('KHR40,000');
   for(const record of await records.all()) {
     await record.scrollIntoViewIfNeeded();
     const box = await record.boundingBox();
     expect(box.x).toBeGreaterThanOrEqual(0); expect(box.x+box.width).toBeLessThanOrEqual(391);
     await expect(record.getByRole('button',{name:'Edit',exact:true})).toBeVisible();
   }
-  await records.last().getByRole('button',{name:'Edit',exact:true}).click();
+  await records.filter({hasText:'KHR'}).getByRole('button',{name:'Edit',exact:true}).click();
   await expect(page.getByRole('form',{name:'Edit gift record'})).toBeVisible();
   await expect(page.getByLabel('Amount',{exact:true})).toHaveValue('40000');
 });

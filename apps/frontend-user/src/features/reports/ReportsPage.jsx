@@ -8,10 +8,10 @@ import { buildFinancialReport, filterFinancialSource } from "./model/financialRe
 import { useActiveEventReport } from "./hooks/useActiveEventReport";
 import OwnerReportSummary from "./components/OwnerReportSummary";
 import ReportFinancialOverview from './components/ReportFinancialOverview';
-import ReportVisualizations from './components/ReportVisualizations';
 import { useSearchParams } from 'react-router-dom';
 import { cambodiaDay } from '@/shared/charts/chartFormat';
 import "./ReportsPage.css";
+import './ReportResponsive.css';
 
 function readFilters(params) {
   const day=key => /^\d{4}-\d{2}-\d{2}$/.test(params.get(key) || '') ? cambodiaDay(params.get(key)) || '' : '';
@@ -30,6 +30,13 @@ export default function FinancialReport() {
     return params;
   },{replace:true});
   const [kind, setKind] = useState('all');
+  const [filtersOpen, setFiltersOpen] = useState(() => !window.matchMedia('(max-width: 700px)').matches);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 700px)');
+    const change = event => setFiltersOpen(!event.matches);
+    media.addEventListener('change', change);
+    return () => media.removeEventListener('change', change);
+  }, []);
   const hasFilters = Boolean(filters.currency || filters.from || filters.to);
   const [refreshCount, setRefreshCount] = useState(0);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
@@ -40,10 +47,10 @@ export default function FinancialReport() {
   const { report, calculationError } = useMemo(() => {
     try {
       if(filters.from && filters.to && filters.from>filters.to) throw new Error(lang === 'en' ? 'The start date must be on or before the end date.' : 'កាលបរិច្ឆេទចាប់ផ្តើមត្រូវតែមុន ឬស្មើថ្ងៃបញ្ចប់។');
-      return { report: sourceData ? buildFinancialReport(filterFinancialSource(sourceData, filters)) : null };
+      return { report: sourceData ? buildFinancialReport(filterFinancialSource(sourceData, { ...filters, kind })) : null };
     }
     catch (error) { return { report: null, calculationError: error.message }; }
-  }, [sourceData, filters,lang]);
+  }, [sourceData, filters, lang, kind]);
 
   const event = sourceData?.invitation;
   const eventPeople = [event?.groomName, event?.brideName].filter(Boolean).join(" & ")
@@ -232,25 +239,31 @@ export default function FinancialReport() {
         <p className="report-no-event">{t("noEvent")}</p>
       ) : (
         <>
-          <section className="report-filters reports-screen-only" aria-label={lang === 'en' ? 'Report filters' : 'តម្រងរបាយការណ៍'}>
+          <details className="report-filter-panel reports-screen-only" open={filtersOpen} onToggle={event => setFiltersOpen(event.currentTarget.open)}><summary>{lang === 'en' ? 'Filters & reporting period' : 'តម្រង និងរយៈពេលរបាយការណ៍'}{hasFilters && <span>{lang === 'en' ? 'Filtered' : 'បានត្រង'}</span>}</summary><section className="report-filters" aria-label={lang === 'en' ? 'Report filters' : 'តម្រងរបាយការណ៍'}>
             <label>{lang === 'en' ? 'Report' : 'របាយការណ៍'}<select value={kind} onChange={e => setKind(e.target.value)}><option value="all">{lang === 'en' ? 'Income & expenses' : 'ចំណូល និងចំណាយ'}</option><option value="income">{lang === 'en' ? 'Gift contributions' : 'ចំណងដៃ'}</option><option value="expenses">{lang === 'en' ? 'Expenses & budget' : 'ចំណាយ និងថវិកា'}</option></select></label>
             <label>{lang === 'en' ? 'Currency' : 'រូបិយប័ណ្ណ'}<select value={filters.currency} onChange={e => setFilters(current => ({ ...current, currency: e.target.value }))}><option value="">USD & KHR</option><option value="USD">USD</option><option value="KHR">KHR</option></select></label>
             <label>{lang === 'en' ? 'From' : 'ចាប់ពី'}<input type="date" value={filters.from} max={filters.to || undefined} onChange={e => setFilters(current => ({ ...current, from: e.target.value }))} /></label>
             <label>{lang === 'en' ? 'To' : 'រហូតដល់'}<input type="date" value={filters.to} min={filters.from || undefined} onChange={e => setFilters(current => ({ ...current, to: e.target.value }))} /></label>
             {hasFilters && <button type="button" className="report-action-btn" onClick={() => setFilters({ currency: '', from: '', to: '' })}>{lang === 'en' ? 'Reset filters' : 'សម្អាតតម្រង'}</button>}
-          </section>
-          <p className="report-filter-scope">{lang === 'en' ? 'Report period' : 'រយៈពេលរបាយការណ៍'}: {filters.from || (lang === 'en' ? 'Beginning' : 'ចាប់ផ្ដើម')} — {filters.to || (lang === 'en' ? 'All dates' : 'គ្រប់កាលបរិច្ឆេទ')} · {filters.currency || 'USD / KHR'}{(filters.from || filters.to) && <span> · {lang === 'en' ? 'Undated entries are excluded. Attendance counts cover the whole event.' : 'មិនរាប់បញ្ចូលកំណត់ត្រាដែលគ្មានកាលបរិច្ឆេទ។ វត្តមានសម្រាប់កម្មវិធីទាំងមូល។'}</span>}</p>
+          </section></details>
+          {(filters.from || filters.to) && <p className="report-filter-scope">{lang === 'en' ? 'Undated entries are excluded. Attendance counts cover the whole event.' : 'មិនរាប់បញ្ចូលកំណត់ត្រាដែលគ្មានកាលបរិច្ឆេទ។ វត្តមានសម្រាប់កម្មវិធីទាំងមូល។'}</p>}
           {!!report.invalidRecords && <p role="alert" className="report-data-note">{lang === 'en' ? `${report.invalidRecords} record(s) have invalid amounts or unsupported currencies and are excluded from totals. Correct those records before using this report.` : `កំណត់ត្រាចំនួន ${report.invalidRecords} មានទឹកប្រាក់ ឬរូបិយប័ណ្ណមិនត្រឹមត្រូវ ហើយមិនត្រូវបានរាប់បញ្ចូលទេ។`}</p>}
           {!!report.pendingContributions && <p className="report-data-note">{lang === 'en' ? `${report.pendingContributions} pending contribution(s) excluded from received income.` : `ចំណងដៃមិនទាន់ទទួលចំនួន ${report.pendingContributions} មិនត្រូវបានរាប់ជាចំណូលទេ។`}</p>}
+          <dl className="report-scope-meta"><div><dt>{lang === 'en' ? 'Reporting period' : 'រយៈពេលរបាយការណ៍'}</dt><dd>{filters.from || (lang === 'en' ? 'All recorded dates' : 'កាលបរិច្ឆេទទាំងអស់')} — {filters.to || (lang === 'en' ? 'Latest recorded date' : 'កាលបរិច្ឆេទចុងក្រោយ')}</dd></div><div><dt>{t('currency')}</dt><dd>{filters.currency || 'USD / KHR'}</dd></div><div><dt>{lang === 'en' ? 'Report scope' : 'វិសាលភាពរបាយការណ៍'}</dt><dd>{kind === 'income' ? (lang === 'en' ? 'Recognized income' : 'ចំណូលទទួលស្គាល់') : kind === 'expenses' ? (lang === 'en' ? 'Expense payments' : 'ការទូទាត់ចំណាយ') : (lang === 'en' ? 'Income & expense payments' : 'ចំណូល និងការទូទាត់ចំណាយ')}</dd></div></dl>
           <ReportFinancialOverview report={report} t={t} formatAmount={formatAmount} lang={lang} currency={filters.currency} />
-          <ReportVisualizations report={report} currency={filters.currency} lang={lang} kind={kind} />
+          {report.aggregateMismatch && <p role="alert" className="report-data-note">{lang === 'en' ? 'Server aggregates differ from the loaded expense rows. This report, print and CSV use the loaded ledger consistently. Refresh and reconcile the source before approval.' : 'សរុបពីម៉ាស៊ីនមេខុសពីបញ្ជីចំណាយដែលបានផ្ទុក។ របាយការណ៍ ការបោះពុម្ព និង CSV ប្រើបញ្ជីដូចគ្នា។ ផ្ទុកឡើងវិញ និងផ្ទៀងផ្ទាត់មុនអនុម័ត។'}</p>}
+          <section className="report-section report-accounting-basis">
+            <h2>{lang === 'en' ? 'Payment basis & outstanding obligations' : 'មូលដ្ឋានការទូទាត់ និងកាតព្វកិច្ចនៅសល់'}</h2>
+            <p>{lang === 'en' ? 'Recorded expenses are recorded payments. Budget remaining is a planning amount, not an unpaid invoice. Invoiced totals, payable balances and accrual profit/loss are not recorded here.' : 'ចំណាយកត់ត្រា គឺការទូទាត់ដែលបានកត់ត្រា។ ថវិកានៅសល់គឺទឹកប្រាក់គ្រោង មិនមែនវិក្កយបត្រមិនទាន់បង់ទេ។ ចំណាយតាមវិក្កយបត្រ បំណុលត្រូវបង់ និងប្រាក់ចំណេញ/ខាតតាមបង្គរ មិនត្រូវបានកត់ត្រានៅទីនេះទេ។'}</p>
+            <div className="report-table-wrapper"><table className="report-table"><thead><tr><th>{t('currency')}</th><th>{lang === 'en' ? 'Paid expenses' : 'ចំណាយបានបង់'}</th><th>{lang === 'en' ? 'Cash-basis profit (surplus)' : 'ប្រាក់ចំណេញតាមសាច់ប្រាក់'}</th><th>{lang === 'en' ? 'Cash-basis loss (deficit)' : 'ការខាតតាមសាច់ប្រាក់'}</th><th>{lang === 'en' ? 'Outstanding payable' : 'បំណុលត្រូវបង់'}</th></tr></thead><tbody>{(filters.currency ? [filters.currency] : ['USD','KHR']).map(code => <tr key={code}><th scope="row">{code}</th><td>{formatAmount(report.paidExpenses[code], code)}</td><td>{formatAmount(report.profit[code], code)}</td><td>{formatAmount(report.loss[code], code)}</td><td>{lang === 'en' ? 'Unavailable' : 'មិនមានទិន្នន័យ'}</td></tr>)}</tbody></table></div>
+          </section>
           <section className="report-summary-grid report-attendance-strip" aria-label={lang === 'en' ? 'Attendance summary' : 'សង្ខេបវត្តមានភ្ញៀវ'}>
             <StatCard label={t("invited")} value={report.guestStats.invited} />
             <StatCard label={t("attendees")} value={report.guestStats.attending} />
             <StatCard label={t("checkins")} value={report.guestStats.checkedIn} />
             <StatCard label={t("gifts")} value={report.guestStats.gifted} />
           </section>
-          {hasServerInvitation && !hasFilters && <OwnerReportSummary invitationId={invitationId} refreshKey={refreshCount} />}
+          {hasServerInvitation && !hasFilters && kind === 'all' && <OwnerReportSummary invitationId={invitationId} refreshKey={refreshCount} />}
 
           <section className="report-channel-grid" aria-label={t("channels")}>
             <MoneyCard label="ABA / KHQR" amounts={report.digitalIncome} tone="income" detail={t("digitalDetail")} />
@@ -275,6 +288,7 @@ export default function FinancialReport() {
                     <th>{t("currency")}</th>
                     <th>{t("method")}</th>
                     <th>{t("note")}</th>
+                    <th>{lang === 'en' ? 'Record date' : 'ថ្ងៃកត់ត្រា'}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -286,10 +300,11 @@ export default function FinancialReport() {
                       <td data-label={t("currency")}>{row.currency}</td>
                       <td data-label={t("method")}>{row.method}</td>
                       <td data-label={t("note")}>{row.note || "—"}</td>
+                      <td data-label={lang === 'en' ? 'Record date' : 'ថ្ងៃកត់ត្រា'}>{formatDate(row.date, lang)}</td>
                     </tr>
-                  )) : <EmptyTableRow columns={6} t={t} />}
+                  )) : <EmptyTableRow columns={7} t={t} />}
                 </tbody>
-                <tfoot>{(filters.currency ? [filters.currency] : ['USD','KHR']).map(code => <tr key={code}><th scope="row" colSpan={2}>{lang === 'en' ? 'Total income' : 'ចំណូលសរុប'} ({code})</th><td className="is-numeric">{formatAmount(report.totalIncome[code],code)}</td><td>{code}</td><td colSpan={2} /></tr>)}</tfoot>
+                <tfoot>{(filters.currency ? [filters.currency] : ['USD','KHR']).map(code => <tr key={code}><th scope="row" colSpan={2}>{lang === 'en' ? 'Total income' : 'ចំណូលសរុប'} ({code})</th><td className="is-numeric">{formatAmount(report.totalIncome[code],code)}</td><td>{code}</td><td colSpan={3} /></tr>)}</tfoot>
               </table>
             </div>
           </section>}
@@ -306,24 +321,28 @@ export default function FinancialReport() {
                 <thead>
                   <tr>
                     <th>{t("category")}</th>
+                    <th>{lang === 'en' ? 'Expense item' : 'ធាតុចំណាយ'}</th>
                     <th>{t("vendor")}</th>
                     <th className="is-numeric">{t("planned")}</th>
                     <th className="is-numeric">{t("actual")}</th>
                     <th>{t("currency")}</th>
-                    <th>{t("paidDate")}</th>
+                    <th>{lang === 'en' ? 'Record date' : 'ថ្ងៃកត់ត្រា'}</th>
+                    <th>{t('note')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {report.expenseRows.length ? report.expenseRows.map((row) => (
                     <tr key={row.id}>
                       <td data-label={t("category")}>{row.category}</td>
+                      <td data-label={lang === 'en' ? 'Expense item' : 'ធាតុចំណាយ'}>{row.name || '—'}</td>
                       <td data-label={t("vendor")}>{row.vendor || "—"}</td>
                       <td data-label={t("planned")} className="is-numeric">{formatAmount(row.budget, row.currency)}</td>
                       <td data-label={t("actual")} className="is-numeric">{row.hasActual ? formatAmount(row.amount, row.currency) : "—"}</td>
                       <td data-label={t("currency")}>{row.currency}</td>
-                      <td data-label={t("paidDate")}>{formatDate(row.date, lang)}</td>
+                      <td data-label={lang === 'en' ? 'Record date' : 'ថ្ងៃកត់ត្រា'}>{formatDate(row.date, lang)}</td>
+                      <td data-label={t('note')}>{row.note || '—'}</td>
                     </tr>
-                  )) : <EmptyTableRow columns={6} t={t} />}
+                  )) : <EmptyTableRow columns={8} t={t} />}
                 </tbody>
               </table>
             </div>
@@ -408,7 +427,7 @@ function formatDate(value, lang) {
 }
 
 function formatDateTime(value, lang) {
-  return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "km-KH", { dateStyle: "medium", timeStyle: "short" }).format(value);
+  return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "km-KH", { dateStyle: "medium", timeStyle: "short", timeZone: 'Asia/Phnom_Penh' }).format(value);
 }
 
 function eventTypeLabel(type, lang) {

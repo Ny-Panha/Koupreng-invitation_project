@@ -1,0 +1,129 @@
+{
+  "status": "OWNER_VISUAL_ACCEPTANCE_PENDING",
+  "baseline": "8454e46484055dd488d53049bfc8afc0c06c8488",
+  "publication": "Normal commit and push to origin/main; final response records actual commit and remote equality. No CI polling or deployment.",
+  "scope": "Frontend User only; API/security/template contracts retained",
+  "unit": {
+    "command": "npx vitest run --maxWorkers=2 --reporter=json --outputFile=../../output/modernization-v43/vitest-complete.json",
+    "passed": 2018,
+    "failed": 0,
+    "files": 268
+  },
+  "lint": {
+    "command": "node scripts/qa/lint-user-source.mjs",
+    "files": 873,
+    "batches": 13,
+    "failedBatches": 0,
+    "e2eFiles": "excellence, signature, premium-user-redesign: passed",
+    "lintScriptSyntax": "node --check: passed"
+  },
+  "build": {
+    "command": "npm run build",
+    "result": "passed",
+    "warning": "Lazy dashboard chart chunk 546.41 kB minified / 186.99 kB gzip; threshold unchanged"
+  },
+  "dependencies": {
+    "command": "npm run analyze:deps",
+    "result": "passed"
+  },
+  "playwright": {
+    "config": "playwright.signature.config.js",
+    "broadSpecs": [
+      "excellence",
+      "modernization",
+      "studio-tickets",
+      "premium-user-redesign",
+      "signature"
+    ],
+    "broadStats": {
+      "startTime": "2026-11-30T13:41:02.322Z",
+      "duration": 423742.463,
+      "expected": 36,
+      "skipped": 1,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "finalExcellenceStats": {
+      "startTime": "2026-11-30T13:49:54.995Z",
+      "duration": 172271.592,
+      "expected": 10,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "skip": "Historical controlled comparison requires an unconfigured SIGNATURE_BASELINE_URL; current three-sample observations are provided.",
+    "fixtures": "Synthetic intercepted HTTP; no real customer records, provider/payment or production integration claim"
+  },
+  "responsive": {
+    "combinations": 216,
+    "overflow": 0,
+    "wcagTaggedAxeScans": 28,
+    "violations": 0,
+    "pageErrors": [],
+    "widths": [
+      320,
+      375,
+      390,
+      430,
+      667,
+      768,
+      1024,
+      1440,
+      1920
+    ],
+    "languages": [
+      "en",
+      "km"
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ]
+  },
+  "performance": {
+    "budget": {
+      "samples": 3,
+      "medianReadyMs": 1000,
+      "maxCLS": 0.043474537067177854,
+      "maxLongTaskMs": 0,
+      "chartEngine": false
+    },
+    "dashboard": {
+      "samples": 3,
+      "medianReadyMs": 1701,
+      "maxCLS": 0,
+      "maxLongTaskMs": 0,
+      "chartEngine": true
+    },
+    "studio": {
+      "samples": 3,
+      "medianReadyMs": 2449,
+      "maxCLS": 0.05375738407087915,
+      "maxLongTaskMs": 191,
+      "chartEngine": false
+    },
+    "template": {
+      "samples": 3,
+      "medianReadyMs": 1448,
+      "maxCLS": 0.0013054496407214507,
+      "maxLongTaskMs": 214,
+      "chartEngine": false
+    }
+  },
+  "protected": {
+    "files": 415,
+    "changed": [],
+    "algorithm": "SHA-256",
+    "baseline": "8454e46484055dd488d53049bfc8afc0c06c8488"
+  },
+  "impeccableDetect": [],
+  "captures": 69,
+  "limitations": [
+    "Owner visual acceptance pending",
+    "Awwwards research HTTP 403; source UI.zip unavailable",
+    "No physical-device, screen-reader-user, physical install, native zoom, field LCP/INP or device FPS certification",
+    "No backend/Admin/bot/template/asset/font changes",
+    "Outstanding payable unavailable from API; cash-basis results only",
+    "Single before/after samples are not a statistical speedup; some desktop samples were slower"
+  ]
+}

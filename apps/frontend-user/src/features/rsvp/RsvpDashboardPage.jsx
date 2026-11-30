@@ -9,7 +9,7 @@ import { RsvpKpiCards } from "./components/RsvpKpiCards";
 import { RsvpWishesWall } from "./components/RsvpWishesWall";
 import { RsvpGuestTable } from "./components/RsvpGuestTable";
 import { ErrorState, toast } from "@/shared/ui";
-import DataChart from '@/shared/charts/DataChart';
+import RecordSummary from '@/shared/ui/RecordSummary';
 import { responseDistribution } from './responseDistribution';
 import "./RsvpDashboardPage.css";
 import './RsvpExperience.css';
@@ -120,8 +120,8 @@ export default function RsvpDashboardPage() {
         />
         </section>
         <p className="rsvp-count-context">{t('countContext', { count: attendeeCount })}</p>
-        <DataChart title={en ? 'Response ledger' : 'បញ្ជីការឆ្លើយតប'} kind="donut" rows={chartRows}
-          description={en ? 'Loaded RSVP rows plus invited guests without a linked reply. Unlinked replies remain separate records. Choose a segment or a data row to filter the list.' : 'កំណត់ត្រា RSVP ដែលបានផ្ទុក និងភ្ញៀវដែលមិនទាន់មានការឆ្លើយតប។ ការឆ្លើយតបមិនភ្ជាប់ភ្ញៀវនៅជាកំណត់ត្រាដាច់ដោយឡែក។ ជ្រើសផ្នែកក្រាហ្វ ឬជួរទិន្នន័យដើម្បីត្រងបញ្ជី។'}
+        <RecordSummary title={en ? 'Response ledger' : 'បញ្ជីការឆ្លើយតប'} kind="donut" rows={chartRows}
+          description={en ? 'Loaded RSVP rows plus invited guests without a linked reply. Unlinked replies remain separate records. Choose a status row to filter the list.' : 'កំណត់ត្រា RSVP ដែលបានផ្ទុក និងភ្ញៀវដែលមិនទាន់មានការឆ្លើយតប។ ការឆ្លើយតបមិនភ្ជាប់ភ្ញៀវនៅជាកំណត់ត្រាដាច់ដោយឡែក។ ជ្រើសជួរស្ថានភាពដើម្បីត្រងបញ្ជី។'}
           centerLabel={en ? 'Ledger rows' : 'ជួរកំណត់ត្រា'} selectedKey={statusFilter === 'ALL' ? undefined : statusFilter}
           onSelect={key => {setStatusFilter(statusFilter === key ? 'ALL' : key);setSearch('');setViewMode('TABLE');}} />
 

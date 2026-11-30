@@ -25,7 +25,7 @@ test('capture signature workspaces against synthetic data',async ({page}) => {
       await expect(page.locator('h1').first()).toBeVisible();
       if(route === 'tickets/design' && width < 768) await page.getByRole('button',{name:'Preview & export',exact:true}).click();
       if(route === 'tickets/design') await expect(page.locator('.ticket-preview canvas')).toBeVisible({timeout:20000});
-      if(route === 'budget' && stage !== 'before') await expect(page.locator('.kp-chart-canvas svg').first()).toBeVisible();
+      if(route === 'budget' && stage !== 'before') await expect(page.locator('.record-summary table').first()).toBeVisible();
       if(stage !== 'before') await expect(page.locator('.kp-chart-loading')).toHaveCount(0);
       if(route === 'budget' && width === 1440 && stage !== 'before') {
         const firstExpense=await page.locator('.exp-table tbody tr').first().boundingBox();
@@ -103,11 +103,11 @@ test('chart data, currency deep links and report filter history stay consistent'
   await expect(page.locator('.budget-balance-amount')).toContainText('70,000');
   await page.getByRole('link',{name:'Open financial report'}).click();
   await expect(page.getByRole('combobox',{name:'Currency',exact:true})).toHaveValue('KHR');
-  await expect(page.locator('.report-visualizations .kp-chart')).toHaveCount(1);
-  await expect(page.locator('.report-visualizations')).toContainText('KHR');
+  await expect(page.locator('.report-currency-overview')).toHaveCount(1);
+  await expect(page.locator('.report-currency-overview')).toContainText('KHR');
   await page.getByRole('combobox',{name:'Report',exact:true}).selectOption('income');
-  const result=page.locator('.report-visualizations .kp-chart');await result.locator('summary').click();
-  await expect(result.getByRole('row')).toHaveCount(2);
+  await expect(page.locator('.report-currency-overview')).toHaveCount(1);
+  await expect(page.locator('.report-currency-overview')).toContainText('KHR');
   await page.getByRole('combobox',{name:'Report',exact:true}).selectOption('all');
   await page.reload();await expect(page.getByRole('combobox',{name:'Currency',exact:true})).toHaveValue('KHR');
   await page.goBack();await expect(page).toHaveURL(/budget\?currency=KHR$/);
@@ -122,7 +122,8 @@ test('chart data, currency deep links and report filter history stay consistent'
   await page.evaluate(() => {window.scrollTo(0,0);});
   await page.screenshot({path:`${output}/dashboard-chart-1440.png`,fullPage:true});
   await page.goto('/app/events/101/analytics');
-  await expect(page.locator('.analytics-charts svg')).toHaveCount(2);
+  await expect(page.locator('.analytics-charts')).toHaveCount(0);
+  await expect(page.getByRole('table',{name:'Daily attendance records'})).toBeVisible();
   await expect(page.locator('.analytics-totals')).toContainText('48.4%');
   await page.screenshot({path:`${output}/attendance-chart-1440.png`,fullPage:true});
   expect((await new AxeBuilder({page}).include('#event-module-content').analyze()).violations).toEqual([]);
@@ -175,7 +176,7 @@ test('bounded production-preview performance comparison',async ({page}) => {
         await expect(page.locator('.invitation-studio iframe').first().contentFrame().locator('.kc-root')).toBeAttached({timeout:30000});
       } else {
         await expect(page.locator('h1').first()).toBeVisible();
-        if(stage === 'after') await expect(page.locator('.kp-chart-canvas svg').first()).toBeVisible();
+        if(stage === 'after' && !route) await expect(page.locator('.kp-chart-canvas svg').first()).toBeVisible();
       }
       await page.evaluate(() => document.fonts.ready);
       samples.push({stage,route:route || 'dashboard',repeat,readyMs:Math.round(performance.now()-started),...await page.evaluate(() => {
@@ -185,9 +186,9 @@ test('bounded production-preview performance comparison',async ({page}) => {
     }
   }
   expect(samples.every(row => row.jsRequests>0)).toBe(true);
-  expect(samples.filter(row => row.stage === 'after' && row.route !== 'invitation').every(row => row.chartEngineRequested)).toBe(true);
+  expect(samples.filter(row => row.stage === 'after' && row.route !== 'dashboard').every(row => !row.chartEngineRequested)).toBe(true);
   expect(samples.filter(row => row.route === 'invitation').every(row => !row.chartEngineRequested)).toBe(true);
-  await page.goto('/app/events/101/budget');await expect(page.locator('.kp-chart-canvas svg')).toBeVisible();
+  await page.goto('/app/events/101/budget');await expect(page.locator('.record-summary table')).toBeVisible();
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.getByRole('button',{name:/KHR/}).click();
   const frameIntervals=await page.evaluate(() => new Promise(resolve => {
@@ -216,12 +217,12 @@ test('zoom-equivalent reflow and short dialog actions remain usable',async ({bro
   }
 });
 
-test('collection status visualization filters the complete authorized event list',async ({page}) => {
+test('collection status summary filters the complete authorized event list',async ({page}) => {
   await signatureFixtures(page);await page.setViewportSize({width:1440,height:1000});
   await page.goto('/app/events');await expect(page.locator('h1')).toHaveText('My Events');
   const overview=page.locator('.event-collection-insights');await overview.locator('summary').first().click();
-  await expect(overview.locator('.kp-chart-canvas svg')).toBeVisible();
-  await overview.locator('.kp-chart-data summary').click();
+  await expect(overview.getByRole('table')).toBeVisible();
+  await expect(overview.locator('.kp-chart')).toHaveCount(0);
   await overview.getByRole('button',{name:'Draft',exact:true}).click();
   await expect(page).toHaveURL(/status=DRAFT/);
   await expect(overview.getByRole('button',{name:'Draft',exact:true})).toHaveAttribute('aria-pressed','true');

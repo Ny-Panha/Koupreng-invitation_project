@@ -13,6 +13,7 @@
 .is-estimated .report-comparison-track > span { background: var(--ui-theme-muted); }
 .report-currency-row.is-balance { border-top: 1px solid var(--ui-theme-border); padding-top: 16px; }
 .report-event-result { display:grid; grid-template-columns:1fr auto; align-items:baseline; gap:8px; border-top:1px solid var(--ui-theme-border); margin-top:20px; padding-top:20px; font-size:.875rem; }
+.report-currency-overview > .report-event-result:has(+ dl) { margin: 0 0 24px; padding: 0 0 20px; border-top: 0; border-bottom: 1px solid var(--ui-theme-border); }
 .report-event-result strong { font-size:1.5rem; font-variant-numeric:tabular-nums; }
 .report-event-result small { grid-column:1/-1; color:var(--ui-theme-muted); font-size:.75rem; }
 .report-event-result.is-surplus strong { color:var(--ui-theme-success); }

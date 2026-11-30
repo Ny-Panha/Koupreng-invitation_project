@@ -6,7 +6,7 @@ import { invitationFeatureFields } from '../../templates/shared/invitationFeatur
 import IllustratedMapEditor from '../../invitations/studio/IllustratedMapEditor';
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
 import { lazy, Suspense, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useEventWorkspace } from "../workspace/EventContext";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import { invitationService } from "@/features/invitations/api/invitationApi";
@@ -35,8 +35,10 @@ export default function EventDetails() {
   const uiCopy = useUiCopy();
   const { event, eventId, updateEvent, isOwner } = useEventWorkspace();
   const workspace = useEventWorkspace(), navigate = useNavigate(), [params] = useSearchParams();
+  const location = useLocation();
+  const inStudio = location.pathname.endsWith('/invitation');
   const [mode, setMode] = useState(params.get('mode') === 'guided' ? 'guided' : 'advanced');
-  const [step, setStep] = useState(0), [review, setReview] = useState(false), [publishing, setPublishing] = useState(false);
+  const [step, setStep] = useState(() => location.state?.createdEvent ? 1 : 0), [review, setReview] = useState(false), [publishing, setPublishing] = useState(false);
   const revision = useRef(event.updatedAt);
   const savedVisibility = useRef(event.visibility);
   const settingsForm = useRef(null);
@@ -171,7 +173,8 @@ export default function EventDetails() {
     if (!settingsForm.current?.reportValidity()) return;
     await persistence.save();
   };
-  return <main className="event-wizard event-settings workspace-page"><header className="workspace-page-heading"><div><h1>{en ? "Event settings" : "ការកំណត់កម្មវិធី"}</h1><p>{en ? 'Keep your invitation details, venue and visibility up to date.' : 'កែព័ត៌មានសំបុត្រអញ្ជើញ ទីកន្លែង និងការមើលកម្មវិធីរបស់អ្នក។'}</p></div><Link className="workspace-button" to={eventPath(eventId, 'invitation')}>{en ? 'Open invitation Studio' : 'បើករចនាសំបុត្រអញ្ជើញ'}</Link></header>
+  return <main className="event-wizard event-settings workspace-page"><header className="workspace-page-heading"><div><h1>{inStudio ? (en ? 'Invitation Studio' : 'ស្ទូឌីយោសំបុត្រអញ្ជើញ') : (en ? "Event settings" : "ការកំណត់កម្មវិធី")}</h1><p>{inStudio ? (en ? 'Personalize your invitation, preview it and review publication.' : 'កែសម្រួលសំបុត្រអញ្ជើញ មើលជាមុន និងពិនិត្យមុនផ្សព្វផ្សាយ។') : (en ? 'Keep your invitation details, venue and visibility up to date.' : 'កែព័ត៌មានសំបុត្រអញ្ជើញ ទីកន្លែង និងការមើលកម្មវិធីរបស់អ្នក។')}</p></div>{inStudio ? <button type="button" className="workspace-button" onClick={() => { setMode('guided'); setStep(1); requestAnimationFrame(() => document.getElementById('studio-guide-heading')?.focus()); }}>{en ? 'Edit invitation content' : 'កែខ្លឹមសារសំបុត្រអញ្ជើញ'}</button> : <Link className="workspace-button" to={eventPath(eventId, 'invitation')}>{en ? 'Open invitation Studio' : 'បើករចនាសំបុត្រអញ្ជើញ'}</Link>}</header>
+    {location.state?.createdEvent && <p className="workspace-notice" role="status">{en ? 'Event created · Private draft saved. Next, personalize your invitation content.' : 'បានបង្កើតកម្មវិធី និងរក្សាទុកពង្រាងឯកជន។ បន្ទាប់មក កែខ្លឹមសារសំបុត្រអញ្ជើញរបស់អ្នក។'}</p>}
     <StudioGuide mode={mode} onMode={setMode} step={step} onStep={value => { setStep(value); requestAnimationFrame(() => document.getElementById('studio-guide-heading')?.focus()); }} sections={['eventInfo','invitation']} activeSection={step === 0 ? 'eventInfo' : 'invitation'} onSection={value => setStep(value === 'eventInfo' ? 0 : 1)} english={en} checks={checks} onField={field} onPreview={() => go('preview')} onGuests={() => go('guests')} onRsvp={() => go('rsvp')} onPublish={() => { setError(''); setReview(true); }} visibility={form.visibility} published={published} publishedUrl={publishedUrl} saving={saving || publishing || blocked} canPublish={isOwner !== false} canManageGuests={workspace.can?.('MANAGE_GUESTS') !== false} />
     {(error || persistence.error) && <div role="alert"><p>{error || persistence.error}</p>{persistence.dirty && <button type="button" className="workspace-button" onClick={downloadEdits}>{en ? 'Download private unsaved edits' : 'ទាញយកការកែប្រែមិនទាន់រក្សាទុក'}</button>}{blocked && <button type="button" className="workspace-button" onClick={() => window.location.reload()}>{en ? 'Reload latest event' : 'ផ្ទុកកម្មវិធីចុងក្រោយឡើងវិញ'}</button>}</div>}
     <nav className="event-settings-nav" aria-label={en ? 'Settings sections' : 'ផ្នែកការកំណត់'}>

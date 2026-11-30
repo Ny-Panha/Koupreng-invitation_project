@@ -23,7 +23,7 @@ export function StudioValidationSummary({ issues, onField, english }) {
   if (!issues.length) return null;
   return <div className="studio-validation-summary" role="alert" tabIndex={-1} ref={summary}><h3>{english ? 'Check these details' : 'សូមពិនិត្យព័ត៌មានទាំងនេះ'}</h3><ul>{issues.map(issue => <li key={issue.field}><button type="button" onClick={() => onField(issue)}>{issue.message}</button></li>)}</ul></div>;
 }
-export function StudioSectionPanel({ label, help, optional = false, english, expanded, onToggle, advanced, children }) {
-  return <details className="studio-subsection" open={expanded} onToggle={onToggle}><summary hidden={!advanced}>{label}{optional && <span className="studio-section-optional">{english ? 'Optional' : 'ជាជម្រើស'}</span>}</summary><div className="studio-subsection-body">{help && <p className="studio-section-guidance">{help}</p>}{children}</div></details>;
+export function StudioSectionPanel({ label, help, optional = false, english, expanded, onToggle, advanced, children, onEdit }) {
+  return <details className="studio-subsection" open={expanded} onToggle={onToggle}><summary hidden={!advanced}>{label}{optional && <span className="studio-section-optional">{english ? 'Optional' : 'ជាជម្រើស'}</span>}</summary><div className="studio-subsection-body">{onEdit && <div className="studio-context-entry"><button type="button" className="workspace-button" onClick={onEdit}>{english ? 'Focus section' : 'ផ្ដោតលើផ្នែកនេះ'}</button></div>}{help && <p className="studio-section-guidance">{help}</p>}{children}</div></details>;
 }
 export function StudioActionBar({ children, ...props }) { return <div className="studio-toolbar-actions" {...props}>{children}</div>; }

@@ -39,11 +39,13 @@ import StudioAppearance from "./studio/StudioAppearance";
 import InvitationStyleEditor from './studio/InvitationStyleEditor';
 import CinematicIntroEditor from './studio/CinematicIntroEditor';
 import { useStudioPersistence } from "./studio/useStudioPersistence";
+import { studioRecoveryAuthority } from './studio/studioRecovery';
 import { useStudioAuthority } from "./studio/useStudioAuthority";
 import { normalizeStudioImage, replaceMediaReferences, uploadInlineReferences } from "./studio/studioMedia";
 import "./studio/InvitationStudio.css";
 import "./studio/StudioChrome.css";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import './studio/StudioContext.css';
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
     Music,
     Sparkles,
@@ -452,6 +454,7 @@ export default function InvitationForm({ invitation }) {
     const englishUI = uiLanguage === "en";
     const { user } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
     const params = useParams();
     const [searchParams] = useSearchParams();
     const invitationId = invitation?.id || params.id;
@@ -670,7 +673,7 @@ export default function InvitationForm({ invitation }) {
         };
     });
 
-    const initialSection = searchParams.get("section") || searchParams.get("tab") || window.location.hash.slice(1) || "eventInfo";
+    const initialSection = searchParams.get("section") || searchParams.get("tab") || window.location.hash.slice(1) || (location.state?.createdEvent ? 'invitation' : "eventInfo");
     const [selectedSection, setSelectedSectionValue] = useState(initialSection);
     const [expandedSections, setExpandedSections] = useState({ [initialSection]: true });
     const setSelectedSection = key => {
@@ -679,13 +682,16 @@ export default function InvitationForm({ invitation }) {
     };
     const [editorMode, setEditorMode] = useState(searchParams.get("mode") === "guided" ? "guided" : "advanced");
     const [workspaceGrid, workspaceSplit] = useStudioSplit(editorMode);
-    const [guideStep, setGuideStep] = useState(0);
+    const [guideStep, setGuideStep] = useState(() => location.state?.createdEvent ? 1 : 0);
     const [publishReviewOpen, setPublishReviewOpen] = useState(false);
     const [publishError, setPublishError] = useState("");
     const [publishedUrl, setPublishedUrl] = useState(invitation?.status === "PUBLISHED" && invitation?.slug ? new URL(`/i/${encodeURIComponent(invitation.slug)}`, window.location.origin).href : "");
     const fieldId = useId();
     const [compactPreview, setCompactPreview] = useState(() => window.matchMedia("(max-width: 1023px)").matches);
     const editorRoot = useRef(null), lastEditorField = useRef(null), previewReturn = useRef(null);
+    const [contextEdit, setContextEdit] = useState(null);
+    const contextRoot = useRef(null);
+    const mediaGeneration = useRef(0);
     useEffect(() => {
         const media = window.matchMedia("(max-width: 1023px)");
         const change = event => setCompactPreview(event.matches);
@@ -710,9 +716,10 @@ export default function InvitationForm({ invitation }) {
     function editPreviewSection(section) {
         if (!flowConfig.sectionOrder.includes(section)) return;
         setSelectedSection(section);
+        openContextEditor(section);
         if (editorMode === 'guided') setGuideStep(1);
         requestAnimationFrame(() => {
-            const control = editorRoot.current?.querySelector(`[data-studio-section="${section}"] input, [data-studio-section="${section}"] textarea, [data-studio-section="${section}"] select`);
+            const control = (contextRoot.current || editorRoot.current)?.querySelector(`[data-studio-section="${section}"] input, [data-studio-section="${section}"] textarea, [data-studio-section="${section}"] select`);
             if (!control) return;
             // Let the native disclosure lay out before moving focus out of the iframe.
             control.scrollIntoView({ block: 'nearest' });
@@ -954,10 +961,14 @@ export default function InvitationForm({ invitation }) {
     };
 
     const handleFileUpload = async (e, callback) => {
+        const generation = mediaGeneration.current;
+        const request = authority.begin();
+        const current = () => generation === mediaGeneration.current && request.isCurrent();
         let file = e.target.files?.[0];
         if (!file) return;
         let invalid = false;
         try { file = await normalizeStudioImage(file); } catch { invalid = true; }
+        if (!current()) return;
         if (invalid || !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
             toast(uiCopy("សូមជ្រើសរូប JPEG, PNG ឬ WebP ក្រោម 5 MB។", "Choose JPEG, PNG or WebP images under 5 MB."), "warning");
             return;
@@ -966,8 +977,10 @@ export default function InvitationForm({ invitation }) {
         if (file.type?.startsWith("image/")) {
             const reader = new FileReader();
             reader.onload = (event) => {
+                if (!current()) return;
                 const img = new Image();
                 img.onload = () => {
+                    if (!current()) return;
                     const maxDim = 1200;
                     let { width, height } = img;
                     if (width > maxDim || height > maxDim) {
@@ -990,7 +1003,7 @@ export default function InvitationForm({ invitation }) {
                     const compressedDataUrl = canvas.toDataURL(format, quality);
                     callback(compressedDataUrl, file);
                 };
-                img.onerror = () => callback(event.target.result, file);
+                img.onerror = () => { if (current()) callback(event.target.result, file); };
                 img.src = event.target.result;
             };
             reader.readAsDataURL(file);
@@ -1037,10 +1050,13 @@ export default function InvitationForm({ invitation }) {
     };
 
     const handleBatchGalleryUpload = async (e) => {
+        const generation = mediaGeneration.current;
+        const request = authority.begin();
         let files = Array.from(e.target.files || []);
         if (!files.length) return;
         let invalid = false;
         try { files = await Promise.all(files.map(normalizeStudioImage)); } catch { invalid = true; }
+        if (generation !== mediaGeneration.current || !request.isCurrent()) return;
         if (invalid || files.some(file => !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024)) {
             toast(uiCopy("សូមជ្រើសរូប JPEG, PNG ឬ WebP ក្រោម 5 MB។", "Choose JPEG, PNG or WebP images under 5 MB."), "warning"); return;
         }
@@ -1055,6 +1071,7 @@ export default function InvitationForm({ invitation }) {
         });
 
         Promise.all(readers).then((dataUrls) => {
+            if (generation !== mediaGeneration.current || !request.isCurrent()) return;
             const current = form.photos || [];
             let nextPhotos = dataUrls.map((url, i) => ({
                 id: current[i]?.id || `p${i + 1}`,
@@ -1240,7 +1257,7 @@ export default function InvitationForm({ invitation }) {
         setSelectedSection(issue.section);
         setExpandedSections(current => ({ ...current, [issue.section]: true }));
         requestAnimationFrame(() => {
-            const section = editorRoot.current?.querySelector(`[data-studio-section="${issue.section}"]`);
+            const section = contextRoot.current || editorRoot.current?.querySelector(`[data-studio-section="${issue.section}"]`);
             const control = [...(section?.querySelectorAll('[name]') || [])].find(node => node.name === issue.field) || section?.querySelector('input,select,textarea');
             control?.scrollIntoView({ block: 'center' }); control?.focus({ preventScroll: true });
         });
@@ -1786,6 +1803,7 @@ export default function InvitationForm({ invitation }) {
                 return {
                     id: finalSavedId,
                     synced,
+                    recoverySource: studioRecoveryAuthority({ ...invitation, ...saved }),
                     status: apiSyncStatus,
                     failure: apiFailure,
                     error: mediaSyncError || (apiSyncFailed ? (apiSyncError || uiCopy("ម៉ាស៊ីនមេមិនអាចរក្សាទុកការកែប្រែបានទេ។ សូមរក្សាទុកម្ដងទៀត។", "The server could not save these changes. Retry saving.")) : ""),
@@ -1811,11 +1829,26 @@ export default function InvitationForm({ invitation }) {
         }
     };
 
-    const studio = useStudioPersistence({ value: form, initialSaved: /^[1-9]\d*$/.test(String(invitationId || "")), onRestore: value => {
+    const studio = useStudioPersistence({ value: form, recoverySource: studioRecoveryAuthority(invitation || {}), recoveryKey: invitationId && user?.id ? `koupreng.studio-recovery.${user.id}.${invitationId}` : undefined, initialSaved: /^[1-9]\d*$/.test(String(invitationId || "")), onRestore: value => {
         setPendingCoverFile(null); setPendingCoverBgFile(null); setPendingBackgroundFile(null);
         setPendingInvitationFile(null); setPendingInvitation2File(null); setForm(value);
     }, persist: ({ deliberate = false } = {}) => handleSave({ stayInStudio: true, quiet: true, deliberate }),
-        english: englishUI, enabled: canEdit && Boolean(invitationId && /^[1-9]\d*$/.test(String(invitationId))) && !pendingCoverFile && !pendingCoverBgFile && !pendingBackgroundFile && !pendingInvitationFile && !pendingInvitation2File && !JSON.stringify(form).includes("data:") });
+        english: englishUI, enabled: !contextEdit && canEdit && Boolean(invitationId && /^[1-9]\d*$/.test(String(invitationId))) && !pendingCoverFile && !pendingCoverBgFile && !pendingBackgroundFile && !pendingInvitationFile && !pendingInvitation2File && !JSON.stringify(form).includes("data:") });
+
+    function openContextEditor(section) {
+        if (!canEdit || isSaving || studio.phase === 'saving') return;
+        setContextEdit({ section, snapshot: JSON.parse(JSON.stringify(form)), files: [pendingCoverFile, pendingCoverBgFile, pendingBackgroundFile, pendingInvitationFile, pendingInvitation2File] });
+    }
+    async function closeContextEditor() {
+        if (isSaving || studio.phase === 'saving') return;
+        if (contextEdit && JSON.stringify(form) !== JSON.stringify(contextEdit.snapshot) && !await feedback.confirm({ title: uiCopy('បោះបង់ការកែប្រែ?', 'Discard section changes?'), message: uiCopy('ការកែប្រែក្នុងផ្ទាំងនេះនឹងត្រូវបានបោះបង់។', 'Changes made in this panel will be discarded.'), destructive: true })) return;
+        if (contextEdit) {
+            mediaGeneration.current += 1;
+            setForm(contextEdit.snapshot);
+            setPendingCoverFile(contextEdit.files[0]); setPendingCoverBgFile(contextEdit.files[1]); setPendingBackgroundFile(contextEdit.files[2]); setPendingInvitationFile(contextEdit.files[3]); setPendingInvitation2File(contextEdit.files[4]);
+        }
+        setContextEdit(null); setValidationIssues([]);
+    }
 
     const readiness = publishReadiness({ ...form, hasSavedPassword }, invitation?.eventType || "WEDDING");
     const canPublish = canEdit && (workspace ? workspace.isOwner : true) && Boolean(invitation?.backendInvitationId || /^[1-9]\d*$/.test(String(invitationId || "")));
@@ -3371,6 +3404,13 @@ export default function InvitationForm({ invitation }) {
         languageMode: renderLanguageModeSection,
     };
 
+    const renderSectionContent = sectionKey => (
+        <div>{["invitation", "closing"].includes(sectionKey) && renderWordingPresets(sectionKey)}{sectionRenderers[sectionKey]?.()}
+                                    {sectionKey === 'family' && <FamilyDesignEditor form={form} locale={activeLangTab === 'EN' ? 'en' : 'km'} onChange={update} supported={templateCapabilities(getTemplateById(form.templateId) || {}).familyLayout} english={englishUI} eventType={invitation?.eventType || form.eventType || 'WEDDING'} />}
+                                    {sectionKey === 'cover' && !floralTemplate && <MonogramEditor value={form.coupleMonogram} onChange={value => update('coupleMonogram', value)} entitled={workspace?.access?.ownerFeatures?.includes('COUPLE_MONOGRAM') === true} supported={templateCapabilities(getTemplateById(form.templateId) || {}).monogram} english={englishUI} />}
+                                    {sectionKey === 'venue' && !floralTemplate && <IllustratedMapEditor value={form.illustratedMap} onChange={value => update('illustratedMap', value)} locale={activeLangTab === 'EN' ? 'en' : 'km'} onUndo={studio.undo} onRedo={studio.redo} canUndo={studio.canUndo} canRedo={studio.canRedo} onSave={() => studio.flush({ deliberate: true })} savedValue={studio.savedValue?.illustratedMap ?? null} savePhase={studio.phase} saveError={studio.error} />}</div>
+    );
+
     return (
         <div ref={editorRoot} className="pe-editor-root invitation-studio" data-focus-editor={focusEditor} data-editor-mode={editorMode} data-guide-step={guideStep} role="main" onFocusCapture={event => {
             if (event.target.closest(".pe-editor-column") && event.target.matches("input,textarea,select,button")) lastEditorField.current = event.target;
@@ -3393,6 +3433,12 @@ export default function InvitationForm({ invitation }) {
                 {!compactPreview && !isMobilePreviewOpen && <StudioSplitControls split={workspaceSplit} english={englishUI} focusEditor={focusEditor} onFocusEditor={() => setFocusEditor(value => !value)} />}
             </div>
             <PublishReview open={publishReviewOpen} onClose={() => setPublishReviewOpen(false)} onConfirm={published ? updatePublishedAccess : publishInvitation} onCheck={checkPublication} checks={readiness} onField={completePublishField} english={englishUI} publishing={isPublishing} error={publishError} visibility={form.visibility} onVisibilityChange={nextVis => { setPublishError(""); setForm(prev => ({ ...prev, visibility: nextVis, accessPassword: nextVis === "PASSWORD_PROTECTED" ? prev.accessPassword : "" })); }} accessPassword={form.accessPassword} onPasswordChange={nextPass => { setPublishError(""); setForm(prev => ({ ...prev, accessPassword: nextPass })); }} hasSavedPassword={hasSavedPassword} previewUrl={publishedUrl || (invitation?.slug ? new URL(`/i/${encodeURIComponent(invitation.slug)}`, window.location.origin).href : "")} published={published} />
+            {studio.recovery && <aside className="studio-recovery-banner" role="status">
+                <div><strong>{uiCopy('មានពង្រាងដែលអាចស្ដារឡើងវិញ', 'An unfinished draft is available')}</strong><p>{studio.recovery.compatible ? uiCopy('ពង្រាងក្នុងផ្ទាំងនេះមិនទាន់បានរក្សាទុកលើម៉ាស៊ីនមេទេ។ រូបថតបណ្ដោះអាសន្ន និងពាក្យសម្ងាត់មិនត្រូវបានរក្សាទុកទេ។', 'This tab has changes that have not reached the server. Temporary images and passwords are excluded.') : uiCopy('កំណែម៉ាស៊ីនមេបានផ្លាស់ប្ដូរ។ ទាញយកពង្រាង ដើម្បីពិនិត្យមុនបញ្ចូលឡើងវិញ។', 'The server version has changed. Download the draft for review before applying it manually.')}</p></div>
+                {studio.recovery.compatible && <button type="button" className="workspace-button primary" disabled={!canEdit || isSaving} onClick={studio.restoreRecovery}>{uiCopy('ស្ដារពង្រាង', 'Restore draft')}</button>}
+                <button type="button" className="workspace-button" onClick={() => { const url = URL.createObjectURL(new Blob([studio.recovery.value], { type: 'application/json' })); const link = document.createElement('a'); link.href = url; link.download = 'invitation-recovery.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }}>{uiCopy('ទាញយកពង្រាង', 'Download draft')}</button>
+                <button type="button" className="workspace-button" onClick={studio.discardRecovery}>{uiCopy('បោះបង់ពង្រាង', 'Dismiss draft')}</button>
+            </aside>}
             {/* The controls and preview continue to use the original template engine. */}
             <div className="pe-workspace-grid" ref={workspaceGrid} data-has-preview={!compactPreview && !isMobilePreviewOpen}>
                 {editorMode === "advanced" && <StudioSections sections={flowConfig.sectionOrder} active={activeSection}
@@ -3467,22 +3513,19 @@ export default function InvitationForm({ invitation }) {
                         {activeStudioTab.sections.some(key => templateCapabilities(getTemplateById(form.templateId) || { id: form.templateId })[key] === false) && <p className="workspace-notice">{uiCopy('ផ្នែកខ្លះមិនមានក្នុងគំរូនេះទេ។ មាតិកាដែលបានសរសេរត្រូវបានរក្សាទុកសម្រាប់ពេលប្ដូរគំរូ។', 'Some sections are unavailable in this template. Your authored content stays saved for switching templates.')}</p>}
                         {editorMode === "advanced" && activeStudioTab.id !== 'ticketsQr' && !activeStudioTab.sections.some(key => flowConfig.sectionOrder.includes(key)) && <p className="workspace-notice">{uiCopy('គំរូនេះមិនបង្ហាញផ្នែកទាំងនេះទេ។ មាតិកាដែលរក្សាទុកត្រូវបានរក្សាដដែល។', 'This template does not provide these sections. Your saved content is retained.')}</p>}
                         {flowConfig.sectionOrder.map((sectionKey) => {
-                            const renderer = sectionRenderers[sectionKey];
-                            if (!renderer) return null;
+                            if (!sectionRenderers[sectionKey]) return null;
                             const advanced = editorMode === "advanced";
                             const visible = advanced ? activeStudioTab.sections.includes(sectionKey) : sectionKey === activeSection;
                             return <div key={sectionKey} data-studio-section={sectionKey} hidden={!visible}>
                                 <StudioSectionPanel label={STUDIO_SECTION_LABELS[sectionKey]?.[englishUI ? 1 : 0] || sectionKey} english={englishUI} advanced={advanced} optional={["story","party","faq","dressCode","gift","gallery"].includes(sectionKey)} expanded={!advanced || (expandedSections[sectionKey] ?? sectionKey === activeSection)}
+                                    onEdit={() => openContextEditor(sectionKey)}
                                     onToggle={event => {
                                         if (advanced) {
                                             const open = event.currentTarget.open;
                                             setExpandedSections(current => current[sectionKey] === open ? current : { ...current, [sectionKey]: open });
                                         }
                                     }}>
-                                    <div>{["invitation", "closing"].includes(sectionKey) && renderWordingPresets(sectionKey)}{renderer()}
-                                    {sectionKey === 'family' && <FamilyDesignEditor form={form} locale={activeLangTab === 'EN' ? 'en' : 'km'} onChange={update} supported={templateCapabilities(getTemplateById(form.templateId) || {}).familyLayout} english={englishUI} eventType={invitation?.eventType || form.eventType || 'WEDDING'} />}
-                                    {sectionKey === 'cover' && !floralTemplate && <MonogramEditor value={form.coupleMonogram} onChange={value => update('coupleMonogram', value)} entitled={workspace?.access?.ownerFeatures?.includes('COUPLE_MONOGRAM') === true} supported={templateCapabilities(getTemplateById(form.templateId) || {}).monogram} english={englishUI} />}
-                                    {sectionKey === 'venue' && !floralTemplate && <IllustratedMapEditor value={form.illustratedMap} onChange={value => update('illustratedMap', value)} locale={activeLangTab === 'EN' ? 'en' : 'km'} onUndo={studio.undo} onRedo={studio.redo} canUndo={studio.canUndo} canRedo={studio.canRedo} onSave={() => studio.flush({ deliberate: true })} savedValue={studio.savedValue?.illustratedMap ?? null} savePhase={studio.phase} saveError={studio.error} />}</div>
+                                    {contextEdit?.section !== sectionKey && renderSectionContent(sectionKey)}
                                 </StudioSectionPanel>
                             </div>;
                         })}
@@ -3538,6 +3581,17 @@ export default function InvitationForm({ invitation }) {
                     </div>
                 </Modal>
             )}
+
+            {contextEdit && <Modal isOpen onClose={closeContextEditor} size="xl" className="invitation-studio studio-context-modal"
+                title={STUDIO_SECTION_LABELS[contextEdit.section]?.[englishUI ? 1 : 0] || contextEdit.section}
+                subtitle={uiCopy('\u1780\u17b6\u179a\u1780\u17c2\u1794\u17d2\u179a\u17c2\u1793\u17b9\u1784\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780\u1793\u17c5\u1796\u17c1\u179b\u17a2\u17d2\u1793\u1780\u1785\u17bb\u1785\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780\u17d4', 'Changes reach the server when you save this panel.')}
+                footer={<div className="studio-context-actions"><span role="status">{studio.phase === 'saving' ? uiCopy('\u1780\u17c6\u1796\u17bb\u1784\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780', 'Saving to server...') : uiCopy('\u1798\u17b7\u1793\u1791\u17b6\u1793\u17cb\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780', 'Panel changes not yet saved')}</span><button type="button" className="workspace-button" disabled={isSaving || studio.phase === 'saving'} onClick={closeContextEditor}>{uiCopy('\u1794\u17c4\u17c7\u1794\u1784\u17cb', 'Cancel')}</button><button type="button" className="workspace-button primary" disabled={isSaving || !canEdit || ['saving','conflict','expired','denied'].includes(studio.phase)} onClick={async () => { if (await studio.flush({ deliberate: true })) setContextEdit(null); }}>{uiCopy('\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780', 'Save section')}</button></div>}>
+                <div ref={contextRoot} data-studio-section={contextEdit.section}>
+                    {studio.error && <p role="alert">{studio.error}</p>}
+                    <StudioValidationSummary issues={validationIssues} onField={focusValidationIssue} english={englishUI} />
+                    <fieldset className="studio-editable-fields" disabled={!canEdit || isSaving}>{renderSectionContent(contextEdit.section)}</fieldset>
+                </div>
+            </Modal>}
 
             {isTemplateModalOpen && <Suspense fallback={null}><TemplateChooser selectionAllowed={canEdit} templates={catalogTemplates} status={catalogStatus}
                 onRetry={() => setCatalogRetry(value => value + 1)} currentId={form.templateId}

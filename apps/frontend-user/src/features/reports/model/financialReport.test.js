@@ -70,14 +70,38 @@ describe("financial report model", () => {
     expect(report.incomeRows.map(row => row.date)).toEqual(['2026-11-30','2026-11-30']);
     expect(buildFinancialReport(source).totalIncome.USD).toBe(180);
   });
-  it('preserves authoritative currency totals and uses an allocated target only with its confirmed currency', () => {
+  it('flags inconsistent server aggregates and keeps rows, exports and totals on one ledger', () => {
     const source={budget:{currency:'USD',totalsComparable:true,totalBudget:'5000.25',estimatedByCurrency:{USD:'1200.15'},actualByCurrency:{USD:'600.10'}},expenses:[{amount:10,budget:20,currency:'USD',date:'2026-11-29'}]};
     const report=buildFinancialReport(source);
-    expect(report.totalExpenses.USD).toBe(600.1);
-    expect(report.plannedBudget.USD).toBe(1200.15);
-    expect(report.remainingBudget.USD).toBe(4400.15);
+    expect(report.totalExpenses.USD).toBe(10);
+    expect(report.plannedBudget.USD).toBe(20);
+    expect(report.remainingBudget.USD).toBe(4990.25);
+    expect(report.aggregateMismatch).toBe(true);
     expect(report.allocatedBudget).toEqual({USD:5000.25,KHR:null});
     expect(buildFinancialReport(filterFinancialSource(source,{from:'2026-11-29'})).totalExpenses.USD).toBe(10);
     expect(buildFinancialReport({...source,budget:{...source.budget,currency:null,totalsComparable:false}}).allocatedBudget).toEqual({USD:null,KHR:null});
+  });
+  it('excludes explicitly unverified and pending payments even if a legacy gift status is absent', () => {
+    const report = buildFinancialReport({ gifts: [{amount: 20, verified: false}, {amount: 30, paymentStatus: 'PENDING'}, {amount: 40, verificationStatus: 'UNVERIFIED'}, {amount: '.10'}, {amount: '0.20', status: 'VERIFIED'}], expenses: [{amount: '0.30'}] });
+    expect(report.totalIncome.USD).toBe(.2);
+    expect(report.paidExpenses.USD).toBe(.3);
+    expect(report.loss.USD).toBe(.1);
+    expect(report.profit.USD).toBe(0);
+    expect(report.outstandingExpenses.USD).toBeNull();
+  });
+  it('applies report type to the same rows, summary, cash result and CSV', () => {
+    const report = buildFinancialReport(filterFinancialSource({gifts:[{amount: 10}], expenses:[{amount: 3}]}, {kind:'expenses'}));
+    expect(report.totalIncome.USD).toBe(0);
+    expect(report.incomeRows).toEqual([]);
+    expect(report.netBalance.USD).toBe(-3);
+    expect(buildReportCsv(report, {kind:'expenses'})).not.toContain('Received gift');
+  });
+  it('carries recorded dates, item descriptions and safe notes into transaction exports', () => {
+    const report = buildFinancialReport({expenses:[{name:'Venue deposit',category:'Venue',amount:'1.25',date:'2026-11-30',notes:JSON.stringify({text:'=unsafe formula',payments:[{amount:'1.25'}]})}]});
+    expect(report.expenseRows[0]).toMatchObject({name:'Venue deposit',note:'=unsafe formula',date:'2026-11-30'});
+    const csv=buildReportCsv(report);
+    expect(csv).toContain('Venue deposit / Venue');
+    expect(csv).toContain("'=unsafe formula");
+    expect(csv).toContain('2026-11-30');
   });
 });

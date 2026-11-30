@@ -52,65 +52,28 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-describe("Workstream B — Premium Mobile Event Creation Wizard Refinement", () => {
-  it("renders the persistent mobile bottom navigation bar with Cancel and Next on Step 1", async () => {
+describe('shared desktop and mobile wizard navigation', () => {
+  it('provides one navigation controller with a partial draft action on the first step', () => {
     renderWizard();
-    await screen.findByRole("button", { name: /^(?:Select|Selected) Event Essential$/ });
-
-    const mobileNav = screen.getByRole("region", { name: "Wizard step navigation" });
-    expect(mobileNav).toBeInTheDocument();
-
-    const cancelLink = screen.getByRole("link", { name: /Cancel|បោះបង់/ });
-    expect(cancelLink).toHaveAttribute("href", "/app/events");
-
-    // Both the in-flow next button and mobile next button should be available
-    const nextButtons = screen.getAllByRole("button", { name: /Next: Event essentials|Next|បន្ត/ });
-    expect(nextButtons.length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole('button',{name:'Back',exact:true})).toBeDisabled();
+    expect(screen.getByRole('button',{name:'Save draft',exact:true})).toBeEnabled();
+    expect(screen.getAllByRole('button',{name:'Next',exact:true})).toHaveLength(1);
   });
-
-  it("navigates through steps using the persistent bottom bar and updates active step indicator", async () => {
+  it('moves focus into the new step and restores the previous values on Back', () => {
     renderWizard();
-    await screen.findByRole("button", { name: /^(?:Select|Selected) Event Essential$/ });
-
-    const mobileNav = screen.getByRole("region", { name: "Wizard step navigation" });
-    const mobileNext = mobileNav.querySelector(".event-mobile-nav-btn.next");
-    expect(mobileNext).toBeInTheDocument();
-
-    // Click next to Step 2
-    fireEvent.click(mobileNext);
-    expect(screen.getByRole("button", { name: /Event Essentials/ })).toHaveAttribute("aria-current", "step");
-
-    // Step 2 now has Back button in mobile bottom bar
-    const mobileBack = mobileNav.querySelector(".event-mobile-nav-btn.prev");
-    expect(mobileBack).toBeInTheDocument();
-
-    // Click back to Step 1
-    fireEvent.click(mobileBack);
-    expect(screen.getByRole("button", { name: /Event Type/ })).toHaveAttribute("aria-current", "step");
+    fireEvent.click(screen.getByRole('button',{name:'Next',exact:true}));
+    expect(document.getElementById('step-2-details')).toHaveFocus();
+    fireEvent.change(screen.getByLabelText(/Event title/), {target:{value:'Keep this event'}});
+    fireEvent.click(screen.getByRole('button',{name:'Back',exact:true}));
+    expect(document.getElementById('step-1-type')).toHaveFocus();
+    fireEvent.click(screen.getByRole('button',{name:'Next',exact:true}));
+    expect(screen.getByLabelText(/Event title/)).toHaveValue('Keep this event');
   });
-
-  it("renders grouped event essential sections with descriptive fieldset legends", async () => {
-    renderWizard();
-    await screen.findByRole("button", { name: /^(?:Select|Selected) Event Essential$/ });
-
-    // Grouped fieldset legends should be present
-    expect(screen.getByText("Event information")).toBeInTheDocument();
-    expect(screen.getByText("Date and venue")).toBeInTheDocument();
-    expect(screen.getByText("Maps and location")).toBeInTheDocument();
-  });
-
-  it("presents Save Draft and Create Event in mobile bottom bar on Step 4", async () => {
-    renderWizard();
-    await screen.findByRole("button", { name: /^(?:Select|Selected) Event Essential$/ });
-
-    // Jump directly to Step 4 via stepper button
-    const reviewStepBtn = screen.getByRole("button", { name: /Review & Create/ });
-    fireEvent.click(reviewStepBtn);
-
-    const mobileNav = screen.getByRole("region", { name: "Wizard step navigation" });
-    const submitGroup = mobileNav.querySelector(".event-mobile-submit-group");
-    expect(submitGroup).toBeInTheDocument();
-    expect(submitGroup.querySelector(".event-mobile-nav-btn.draft")).toBeInTheDocument();
-    expect(submitGroup.querySelector(".event-mobile-nav-btn.create")).toBeInTheDocument();
+  it('never exposes wedding participant fields for birthday information', () => {
+    renderWizard(); fireEvent.click(screen.getByRole('button',{name:'Birthday',exact:true}));
+    fireEvent.click(screen.getByRole('button',{name:'Next',exact:true}));
+    expect(screen.getByLabelText(/Celebrant name/)).toBeVisible();
+    expect(screen.queryByLabelText(/Groom name/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Bride name/)).not.toBeInTheDocument();
   });
 });

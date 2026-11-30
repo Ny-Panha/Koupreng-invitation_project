@@ -1,7 +1,7 @@
 import { ArrowUpRight,AlertTriangle,CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useMemo,useState } from 'react';
-import DataChart from '@/shared/charts/DataChart';
+import RecordSummary from '@/shared/ui/RecordSummary';
 import { chartValue } from '@/shared/charts/chartFormat';
 import { budgetView } from '../budgetView';
 import { expenseCategoryLabel } from '../expenseCategories';
@@ -30,9 +30,9 @@ export function ExpenseSummaryCards({expenses=[],onCategory,selectedCategory,lan
 
       </div>
       <div className="budget-insight">
-        <div className="budget-view-tabs" role="group" aria-label={en?'Budget visualization':'ក្រាហ្វថវិកា'}><button type="button" aria-pressed={view === 'categories'} onClick={() => setView('categories')}>{en?'By category':'តាមប្រភេទ'}</button><button type="button" aria-pressed={view === 'timeline'} onClick={() => setView('timeline')}>{en?'Spending timeline':'ចំណាយតាមពេលវេលា'}</button></div>
-        <DataChart title={view === 'categories' ? (en?'Where your budget goes':'ការបែងចែកថវិការបស់អ្នក') : (en?'Recorded expenses by date':'ចំណាយកត់ត្រាតាមកាលបរិច្ឆេទ')} description={view === 'categories' ? (en?'Largest categories first. Choose a bar or data row to filter the ledger.':'តម្រៀបប្រភេទចំណាយច្រើនមុន។ ជ្រើសរើសរបារ ឬជួរទិន្នន័យដើម្បីត្រងបញ្ជី។') : (en?'Only dated records, ordered by calendar day.':'តែកំណត់ត្រាមានកាលបរិច្ឆេទ តម្រៀបតាមថ្ងៃ។')} rows={rows} kind={view === 'categories'?'bar':'line'} currency={currency} maxVisible={6} selectedKey={selectedCategory === 'All' ? undefined : selectedCategory} onSelect={view === 'categories' && onCategory ? key => onCategory(selectedCategory === key ? 'All' : key) : undefined}/>
-        {view === 'timeline' && data.undated>0 && <p className="budget-basis">{en?`${data.undated} undated expense records remain in the ledger but are excluded from this timeline.`:`កំណត់ត្រាចំណាយ ${data.undated} គ្មានកាលបរិច្ឆេទ នៅក្នុងបញ្ជី ប៉ុន្តែមិនរាប់ក្នុងក្រាហ្វតាមពេលវេលា។`}</p>}
+        <div className="budget-view-tabs" role="group" aria-label={en?'Budget summary':'សង្ខេបថវិកា'}><button type="button" aria-pressed={view === 'categories'} onClick={() => setView('categories')}>{en?'By category':'តាមប្រភេទ'}</button><button type="button" aria-pressed={view === 'timeline'} onClick={() => setView('timeline')}>{en?'Spending timeline':'ចំណាយតាមពេលវេលា'}</button></div>
+        <RecordSummary title={view === 'categories' ? (en?'Where your budget goes':'ការបែងចែកថវិការបស់អ្នក') : (en?'Recorded expenses by date':'ចំណាយកត់ត្រាតាមកាលបរិច្ឆេទ')} description={view === 'categories' ? (en?'Largest categories first. Choose a category row to filter the ledger.':'តម្រៀបប្រភេទចំណាយច្រើនមុន។ ជ្រើសរើសជួរប្រភេទដើម្បីត្រងបញ្ជី។') : (en?'Only dated records, ordered by calendar day.':'តែកំណត់ត្រាមានកាលបរិច្ឆេទ តម្រៀបតាមថ្ងៃ។')} rows={rows} kind={view === 'categories'?'bar':'line'} currency={currency} maxVisible={6} selectedKey={selectedCategory === 'All' ? undefined : selectedCategory} onSelect={view === 'categories' && onCategory ? key => onCategory(selectedCategory === key ? 'All' : key) : undefined}/>
+        {view === 'timeline' && data.undated>0 && <p className="budget-basis">{en?`${data.undated} undated expense records remain in the ledger but are excluded from this timeline.`:`កំណត់ត្រាចំណាយ ${data.undated} គ្មានកាលបរិច្ឆេទ នៅក្នុងបញ្ជី ប៉ុន្តែមិនរាប់ក្នុងបញ្ជីតាមពេលវេលា។`}</p>}
       </div>
     </div>
     {data.invalidRecords>0 && <p className="budget-data-warning" role="alert">{en?`${data.invalidRecords} invalid amounts or unsupported currency records are excluded from this overview. Review the ledger.`:`កំណត់ត្រាចំនួន ${data.invalidRecords} មានតម្លៃ ឬរូបិយប័ណ្ណមិនត្រឹមត្រូវ ត្រូវបានដកចេញពីសង្ខេបនេះ។ សូមពិនិត្យបញ្ជី។`}</p>}

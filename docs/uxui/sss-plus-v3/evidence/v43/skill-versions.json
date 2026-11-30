@@ -1,0 +1,74 @@
+[
+  {
+    "name": "anthropics-skills",
+    "path": "D:\\AI-Skills\\upstream\\anthropics-skills",
+    "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+    "workingTreeClean": true
+  },
+  {
+    "name": "awwwards-mcp",
+    "path": "D:\\AI-Skills\\upstream\\awwwards-mcp",
+    "commit": "c1f85fb7d33c2330ae9c16c3362bceca408be01f",
+    "workingTreeClean": true
+  },
+  {
+    "name": "awwwards-skills",
+    "path": "D:\\AI-Skills\\upstream\\awwwards-skills",
+    "commit": "d32273727c6d882b639ec46b669d1e04343ffcf1",
+    "workingTreeClean": true
+  },
+  {
+    "name": "brand-identity-skill",
+    "path": "D:\\AI-Skills\\upstream\\brand-identity-skill",
+    "commit": "af7ba40fe067b8b4aaeb2af90ed6c8996d014791",
+    "workingTreeClean": true
+  },
+  {
+    "name": "dimensional-drawing",
+    "path": "D:\\AI-Skills\\upstream\\dimensional-drawing",
+    "commit": "5c457437c8c83524308aad3b7443e81adcc13153",
+    "workingTreeClean": true
+  },
+  {
+    "name": "impeccable",
+    "path": "D:\\AI-Skills\\upstream\\impeccable",
+    "commit": "2fc5e1459efbbf06d92c7306517c286bf12490cf",
+    "workingTreeClean": true
+  },
+  {
+    "name": "oil-ui",
+    "path": "D:\\AI-Skills\\upstream\\oil-ui",
+    "commit": "82464b1ef8ff41808497642dba5342852ced70ae",
+    "workingTreeClean": true
+  },
+  {
+    "name": "stageshow-skills",
+    "path": "D:\\AI-Skills\\upstream\\stageshow-skills",
+    "commit": "299140fafd08df55a9c234e610c3f64af3f45531",
+    "workingTreeClean": true
+  },
+  {
+    "name": "taste-skill",
+    "path": "D:\\AI-Skills\\upstream\\taste-skill",
+    "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+    "workingTreeClean": true
+  },
+  {
+    "name": "emilkowalski-skills",
+    "path": "C:\\Users\\ASER Nitro\\AI-Skills\\upstream\\emilkowalski-skills",
+    "commit": "64eb3deb9a5fbfa041faf783e0bc3fd635872e9c",
+    "workingTreeClean": true
+  },
+  {
+    "name": "gstack",
+    "path": "C:\\Users\\ASER Nitro\\AI-Skills\\upstream\\gstack",
+    "commit": "306ff23b9d2bd7951b7f6c408c7376f3237520c9",
+    "workingTreeClean": true
+  },
+  {
+    "name": "ui-ux-pro-max-skill",
+    "path": "C:\\Users\\ASER Nitro\\AI-Skills\\upstream\\ui-ux-pro-max-skill",
+    "commit": "11ca2b3bdd555649f278ee348c32a9302b24dcf1",
+    "workingTreeClean": true
+  }
+]

@@ -1,0 +1,40 @@
+/* One step per viewport; the persisted form remains mounted for lossless Back. */
+.event-create { max-width: 1240px; margin-inline: auto; padding-bottom: 36px; }
+.event-create .event-step-section[hidden] { display: none; }
+.event-create .event-step-section { padding: clamp(20px, 3vw, 36px); box-shadow: none; animation: none; }
+.event-create .event-type-option { min-height: 128px; box-shadow: none; border-radius: 14px; transition: background-color 150ms, border-color 150ms; }
+.event-create .event-type-option[aria-pressed=true] { border-color: var(--ws-primary); background: var(--ui-theme-action-soft); color: var(--ws-ink); }
+.event-create .event-create-summary { box-shadow: none; }
+.event-create .event-wizard-stepper-wrap { position: static; box-shadow: none; }
+.event-create .event-wizard-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; overflow: visible; }
+.event-create .event-wizard-step-btn { min-width: 0; white-space: normal; justify-content: flex-start; border-radius: 10px; padding: 10px 8px; box-shadow: none; }
+.event-create .event-wizard-step-label { line-height: 1.7; }
+.event-create .event-wizard-progress-bar { background: var(--ui-theme-action); transition: none; }
+.event-wizard-navigation { position: sticky; bottom: 12px; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; padding: 16px 20px; background: var(--ws-surface); color: var(--ws-ink); border: 1px solid var(--ws-border); border-radius: 16px; box-shadow: 0 8px 30px #0000000a; }
+.event-wizard-position { font-weight: 650; line-height: 1.7; }
+.event-wizard-position small { display: block; font-weight: 400; color: var(--ws-muted); }
+.event-wizard-buttons { display: flex; gap: 10px; }
+.event-wizard-buttons button { min-height: 46px; gap: 8px; }
+@media (min-width: 1101px) { .event-wizard-navigation { width: calc(100% - 308px); } }
+@media (max-width: 767px) {
+  .event-create { padding: 20px 12px 116px; min-height: calc(100dvh - var(--host-nav-offset, 68px)); }
+  .event-create > .workspace-heading h1 { font-size: clamp(1.5rem, 6vw, 2rem); line-height: 1.65; margin-block: 12px; }
+  .event-create .event-create-layout { display: block; }
+  .event-create .event-create-summary { display: none; }
+  .event-create .event-wizard-stepper-wrap { padding: 12px 6px; margin-bottom: 16px; }
+  .event-create .event-wizard-step-btn { flex-direction: column; align-items: center; text-align: center; padding: 6px 0; font-size: .7rem; gap: 4px; }
+  .event-create .event-wizard-step-num { flex-shrink: 0; }
+  .event-create .event-step-section { padding: 20px 14px; }
+  .event-create .event-type-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .event-create .event-type-option { min-height: 114px; }
+  .event-wizard-navigation { position: fixed; inset: auto 0 0; margin: 0; border-radius: 18px 18px 0 0; padding: 10px 12px max(12px, env(safe-area-inset-bottom)); gap: 8px; display: block; }
+  .event-wizard-position { font-size: .75rem; margin-bottom: 6px; color: var(--ws-muted); }
+  .event-wizard-position small { display: none; }
+  .event-wizard-buttons { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px; }
+  .event-wizard-buttons button { padding-inline: 10px; font-size: .8125rem; justify-content: center; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .event-wizard-navigation { position: static; }
+  .event-create { padding-bottom: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .event-create .event-step-section { animation: none; } }

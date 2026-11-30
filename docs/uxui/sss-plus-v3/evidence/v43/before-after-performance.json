@@ -1,0 +1,133 @@
+{
+  "limits": "Single observed screenshot-readiness samples; warm/sequential requests, concurrent local workload may differ. Not a controlled statistical speedup. See performance.json for three cache-disabled current samples.",
+  "comparison": [
+    {
+      "route": "dashboard",
+      "width": 1440,
+      "beforeReadyMs": 1202,
+      "afterReadyMs": 2718,
+      "beforeChartEngine": true,
+      "afterChartEngine": true
+    },
+    {
+      "route": "guests",
+      "width": 1440,
+      "beforeReadyMs": 821,
+      "afterReadyMs": 1379,
+      "beforeChartEngine": false,
+      "afterChartEngine": false
+    },
+    {
+      "route": "budget",
+      "width": 1440,
+      "beforeReadyMs": 1223,
+      "afterReadyMs": 822,
+      "beforeChartEngine": true,
+      "afterChartEngine": false
+    },
+    {
+      "route": "reports",
+      "width": 1440,
+      "beforeReadyMs": 1103,
+      "afterReadyMs": 1504,
+      "beforeChartEngine": true,
+      "afterChartEngine": false
+    },
+    {
+      "route": "rsvp",
+      "width": 1440,
+      "beforeReadyMs": 2189,
+      "afterReadyMs": 1293,
+      "beforeChartEngine": true,
+      "afterChartEngine": false
+    },
+    {
+      "route": "analytics",
+      "width": 1440,
+      "beforeReadyMs": 1199,
+      "afterReadyMs": 822,
+      "beforeChartEngine": true,
+      "afterChartEngine": false
+    },
+    {
+      "route": "gifts",
+      "width": 1440,
+      "beforeReadyMs": 1018,
+      "afterReadyMs": 2341,
+      "beforeChartEngine": true,
+      "afterChartEngine": false
+    },
+    {
+      "route": "dashboard",
+      "width": 390,
+      "beforeReadyMs": 2179,
+      "afterReadyMs": 1517,
+      "beforeChartEngine": true,
+      "afterChartEngine": true
+    },
+    {
+      "route": "guests",
+      "width": 390,
+      "beforeReadyMs": 798,
+      "afterReadyMs": 993,
+      "beforeChartEngine": false,
+      "afterChartEngine": false
+    },
+    {
+      "route": "budget",
+      "width": 390,
+      "beforeReadyMs": 1337,
+      "afterReadyMs": 2627,
+      "beforeChartEngine": true,
+      "afterChartEngine": false
+    },
+    {
+      "route": "reports",
+      "width": 390,
+      "beforeReadyMs": 809,
+      "afterReadyMs": 1403,
+      "beforeChartEngine": true,
+      "afterChartEngine": false
+    },
+    {
+      "route": "rsvp",
+      "width": 390,
+      "beforeReadyMs": 822,
+      "afterReadyMs": 1700,
+      "beforeChartEngine": true,
+      "afterChartEngine": false
+    },
+    {
+      "route": "analytics",
+      "width": 390,
+      "beforeReadyMs": 1105,
+      "afterReadyMs": 750,
+      "beforeChartEngine": true,
+      "afterChartEngine": false
+    },
+    {
+      "route": "gifts",
+      "width": 390,
+      "beforeReadyMs": 972,
+      "afterReadyMs": 1043,
+      "beforeChartEngine": true,
+      "afterChartEngine": false
+    },
+    {
+      "route": "studio",
+      "width": 1440,
+      "beforeReadyMs": 1515,
+      "afterReadyMs": 1402,
+      "beforeChartEngine": null,
+      "afterChartEngine": null
+    },
+    {
+      "route": "studio",
+      "width": 390,
+      "beforeReadyMs": 1478,
+      "afterReadyMs": 932,
+      "beforeChartEngine": null,
+      "afterChartEngine": null
+    }
+  ]
+}

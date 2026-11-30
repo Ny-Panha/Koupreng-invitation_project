@@ -26,6 +26,12 @@ function numericAmount(record, fields) {
   }
   return 0;
 }
+function expenseNote(value) {
+  try {
+    const notes = typeof value === 'string' ? JSON.parse(value) : value;
+    return typeof notes?.text === 'string' ? notes.text : '';
+  } catch { return typeof value === 'string' ? value : ''; }
+}
 
 function guestSide(guest) {
   const value = String(guest?.sideType || guest?.side || guest?.guestGroup || "").toUpperCase();
@@ -51,20 +57,21 @@ function addByCurrency(totals, amount, currency) {
 }
 
 const validMoney = value => value == null || value === '' || (/^\d+(?:\.\d{1,2})?$/.test(String(value)) && Number.isSafeInteger(Math.round(Number(value) * 100)));
-const received = record => !record.status || ['RECEIVED', 'PAID', 'COMPLETED', 'CONFIRMED', 'SUCCESS', 'VERIFIED'].includes(String(record.status).toUpperCase());
+const received = record => record.verified !== false && [record.status, record.paymentStatus, record.verificationStatus].filter(Boolean)
+  .every(status => ['RECEIVED', 'PAID', 'COMPLETED', 'CONFIRMED', 'SUCCESS', 'VERIFIED'].includes(String(status).toUpperCase()));
 
-export function filterFinancialSource(source, { currency = '', from = '', to = '' } = {}) {
+export function filterFinancialSource(source, { currency = '', from = '', to = '', kind = 'all' } = {}) {
   const matches = record => {
     const date = cambodiaDay(record.date || record.giftDate || record.expenseDate || record.createdAt) || '';
     return (!currency || normalizeCurrency(record) === currency) && (!from || date >= from) && (!to || Boolean(date) && date <= to);
   };
   // Whole-event authoritative totals cannot represent a date-filtered subset.
-  const budget = from || to ? null : source.budget && currency ? { ...source.budget,
+  const budget = from || to || kind !== 'all' ? null : source.budget && currency ? { ...source.budget,
     estimatedByCurrency: { [currency]:source.budget.estimatedByCurrency?.[currency] },
     actualByCurrency: { [currency]:source.budget.actualByCurrency?.[currency] },
     currency:source.budget.currency === currency ? currency : null,
   } : source.budget;
-  return { ...source, budget, gifts: (source.gifts || []).filter(matches), expenses: (source.expenses || []).filter(matches) };
+  return { ...source, budget, gifts: kind === 'expenses' ? [] : (source.gifts || []).filter(matches), expenses: kind === 'income' ? [] : (source.expenses || []).filter(matches) };
 }
 
 export function buildFinancialReport({ invitation, budget, gifts = [], expenses = [], guests = [], rsvps = [], checkIns = [] }) {
@@ -106,6 +113,8 @@ export function buildFinancialReport({ invitation, budget, gifts = [], expenses 
   });
   const expenseRows = expenses.map((expense, index) => ({
     id: expense.id || `expense-${index}`,
+    name: expense.name || expense.itemName || '',
+    note: expenseNote(expense.notes),
     category: expense.category || "ផ្សេងៗ / Other",
     vendor: expense.vendorName || expense.vendor || "",
     budget: numericAmount(expense, ["estimatedCost", "budget", "plannedCost"]),
@@ -131,13 +140,14 @@ export function buildFinancialReport({ invitation, budget, gifts = [], expenses 
     if (row.hasActual) addByCurrency(totalExpenses, row.amount, row.currency);
   });
   const allocatedBudget={USD:null,KHR:null};
+  let aggregateMismatch = false;
   if (budget && invalidRecords === 0) {
     for (const code of ['USD','KHR']) {
       const comparable=budget.totalsComparable !== false && budget.currency === code;
       const estimate=budget.estimatedByCurrency?.[code] ?? (comparable ? budget.totalEstimated : undefined);
       const actual=budget.actualByCurrency?.[code] ?? (comparable ? budget.totalActual : undefined);
-      if (estimate != null && validMoney(estimate)) plannedBudget[code]=Number(estimate);
-      if (actual != null && validMoney(actual)) totalExpenses[code]=Number(actual);
+      if (estimate != null && validMoney(estimate) && Math.round(Number(estimate) * 100) !== Math.round(plannedBudget[code] * 100)) aggregateMismatch = true;
+      if (actual != null && validMoney(actual) && Math.round(Number(actual) * 100) !== Math.round(totalExpenses[code] * 100)) aggregateMismatch = true;
       if (comparable && budget.totalBudget != null && validMoney(budget.totalBudget)) allocatedBudget[code]=Number(budget.totalBudget);
     }
   }
@@ -152,6 +162,11 @@ export function buildFinancialReport({ invitation, budget, gifts = [], expenses 
     KHR: (Math.round((allocatedBudget.KHR ?? plannedBudget.KHR) * 100) - Math.round(totalExpenses.KHR * 100)) / 100,
   };
   const checkedIn = checkIns.filter((checkIn) => checkIn?.active !== false).length;
+  const netBalance = Object.fromEntries(['USD', 'KHR'].map(code => {
+    const minor = Math.round(totalIncome[code] * 100) - Math.round(totalExpenses[code] * 100);
+    if (!Number.isSafeInteger(minor)) throw new RangeError('The financial balance exceeds safe precision.');
+    return [code, minor / 100];
+  }));
   const categories = new Map();
   for (const row of expenseRows) {
     const key = `${row.category}:${row.currency}`;
@@ -163,6 +178,7 @@ export function buildFinancialReport({ invitation, budget, gifts = [], expenses 
 
   return {
     invitation,
+    aggregateMismatch,
     invalidRecords,
     pendingContributions,
     incomeRows,
@@ -177,10 +193,12 @@ export function buildFinancialReport({ invitation, budget, gifts = [], expenses 
     totalExpenses,
     unpaidBalance,
     remainingBudget: unpaidBalance,
-    netBalance: {
-      USD: (Math.round(totalIncome.USD * 100) - Math.round(totalExpenses.USD * 100)) / 100,
-      KHR: (Math.round(totalIncome.KHR * 100) - Math.round(totalExpenses.KHR * 100)) / 100,
-    },
+    netBalance,
+    paidExpenses: { ...totalExpenses },
+    // The API records payments and estimates, not invoiced/accrued liabilities.
+    outstandingExpenses: { USD: null, KHR: null },
+    profit: Object.fromEntries(['USD', 'KHR'].map(code => [code, Math.max(0, netBalance[code])])),
+    loss: Object.fromEntries(['USD', 'KHR'].map(code => [code, Math.max(0, -netBalance[code])])),
     guestStats: {
       invited: guests.length,
       attending,

@@ -1,8 +1,9 @@
 import { eventFields } from "./eventFields";
 import { getEventExamples, getFieldHelpers } from "@/shared/utils/eventPlaceholders";
 
-export default function EventFields({ form, setForm, type, en, errors = {}, onBlur, draft = false, grouped = false, disabled = false }) {
-  const fields = eventFields(type);
+export default function EventFields({ form, setForm, type, en, errors = {}, onBlur, draft = false, grouped = false, disabled = false, scope }) {
+  const schedule = ['eventDate','eventTime','venueName','venueAddress','googleMapUrl'];
+  const fields = eventFields(type).filter(([key]) => !scope || (scope === 'schedule' ? schedule.includes(key) : !schedule.includes(key)));
   const examples = getEventExamples(type, en ? "en" : "km");
   const helpers = getFieldHelpers(en ? "en" : "km");
 

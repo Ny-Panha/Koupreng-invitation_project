@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { configure, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/shared/api/httpClient";
@@ -58,6 +58,8 @@ const attachPhoto = (fileName = "couple.jpg") => {
 };
 
 function renderWizard() {
+  const setup = JSON.parse(sessionStorage.getItem('koupreng.onboarding.8') || '{}');
+  sessionStorage.setItem('koupreng.onboarding.8', JSON.stringify({ ...setup, currentStep: 5 }));
   return render(
     <MemoryRouter initialEntries={["/app/events/new"]}>
       <Routes>
@@ -73,6 +75,8 @@ function renderWizard() {
 }
 
 beforeEach(() => {
+  // These tests exercise API/authority contracts against mounted fields. Browser tests cover visible step gating.
+  configure({ defaultHidden: true });
   vi.clearAllMocks();
   sessionStorage.clear();
   useLanguageStore.setState({ lang: "en" });
@@ -89,7 +93,7 @@ beforeEach(() => {
   });
 });
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); configure({ defaultHidden: false }); });
 
 describe("Required Event Photo Onboarding & Sequential Upload Flow", () => {
   it("blocks event creation when photo is not selected and presents validation error", async () => {

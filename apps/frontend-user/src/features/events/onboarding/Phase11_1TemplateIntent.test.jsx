@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { configure, cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/shared/api/httpClient";
@@ -43,6 +43,8 @@ const premiumTemplate = {
 };
 
 function renderWizard(path = "/app/events/new") {
+  const setup = JSON.parse(sessionStorage.getItem('koupreng.onboarding.7') || '{}');
+  sessionStorage.setItem('koupreng.onboarding.7', JSON.stringify({ ...setup, currentStep: 5 }));
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
@@ -54,6 +56,8 @@ function renderWizard(path = "/app/events/new") {
 }
 
 beforeEach(() => {
+  // These tests exercise API/authority contracts against mounted fields. Browser tests cover visible step gating.
+  configure({ defaultHidden: true });
   vi.clearAllMocks();
   sessionStorage.clear();
   useLanguageStore.setState({ lang: "en" });
@@ -63,7 +67,7 @@ beforeEach(() => {
   invitationService.create.mockResolvedValue({ id: 101 });
 });
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); configure({ defaultHidden: false }); });
 
 describe("Phase 11.1 Template Intent & Paid Access Verification Truth", () => {
   it("never presents an active Select button for premium template while access check is pending or unknown", async () => {
