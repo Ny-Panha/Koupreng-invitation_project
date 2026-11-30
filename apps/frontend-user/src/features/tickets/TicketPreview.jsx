@@ -32,7 +32,7 @@ export default function TicketPreview({ ticket, canvasRef, onReady }) {
     {rendering && hasRendered && <p role="status">{uiCopy('កំពុងធ្វើបច្ចុប្បន្នភាពកាត…', 'Updating ticket preview…')}</p>}
     <canvas hidden={!hasRendered} ref={ref} role="img" aria-label={`${ticket.title} — ${ticket.guestName || "General invitation"}. ${ticket.eventDate || ""} ${ticket.venueName || ""}`} />
     {error && <div className="ticket-error-banner" role="alert"><p>{error}</p> <button type="button" onClick={() => setRetry(value => value + 1)}>{uiCopy("មើលជាមុនម្ដងទៀត", "Retry preview")}</button></div>}
-    <p className="ticket-text-equivalent">{ticket.guestName} · {ticket.eventDate} {ticket.eventTime?.slice(0, 5)} · {ticket.venueName}
-      {ticket.tableName ? ` · Table ${ticket.tableName}` : ""}{ticket.seatNumber ? ` · Seat ${ticket.seatNumber}` : ""}</p>
+    <p className="ticket-text-equivalent">{[ticket.guestName,[ticket.eventDate,ticket.eventTime?.slice(0,5)].filter(Boolean).join(' '),ticket.venueName,
+      ticket.tableName && `${uiCopy('តុ','Table')} ${ticket.tableName}`,ticket.seatNumber && `${uiCopy('កៅអី','Seat')} ${ticket.seatNumber}`].filter(Boolean).join(' · ')}</p>
   </div>;
 }

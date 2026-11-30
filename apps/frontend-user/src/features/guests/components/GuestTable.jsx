@@ -78,7 +78,7 @@ export default function GuestTable({
           <div className="guest-empty-state"><span className="guest-empty-icon">{isFiltered ? <SearchX size={28} aria-hidden="true" /> : <Users size={28} aria-hidden="true" />}</span>
             <h3>{isFiltered ? text("emptySearchTitle", "មិនមានលទ្ធផលស្វែងរកទេ") : text("emptyTitle", "មិនទាន់មានភ្ញៀវនៅឡើយទេ")}</h3>
             <p>{emptyMessage ?? text(isFiltered ? "emptySearchTitle" : "emptyListHint")}</p>
-            <div className="guest-empty-actions">{isFiltered ? <button type="button" className="guest-button guest-button-secondary" onClick={onClearFilters}>{text("clearFilters", "សម្អាតតម្រង")}</button> : <>
+            <div className="guest-empty-actions">{isFiltered ? onClearFilters && <button type="button" className="guest-button guest-button-secondary" onClick={onClearFilters}>{text("clearFilters", "សម្អាតតម្រង")}</button> : <>
               {onOpenAddGuest && <button type="button" className="guest-button guest-button-primary" onClick={onOpenAddGuest}><Plus size={17} aria-hidden="true" />{text("addGuestAction", "បន្ថែមភ្ញៀវ")}</button>}
               {onOpenImport && <button type="button" className="guest-button guest-button-secondary" onClick={onOpenImport}><Upload size={17} aria-hidden="true" />{text("importBtn", "នាំចូល")}</button>}
             </>}</div>

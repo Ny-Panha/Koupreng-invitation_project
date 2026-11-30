@@ -458,6 +458,8 @@
 }
 
 .report-document-identity { display:flex; align-items:center; gap:12px; margin-bottom:24px; }
+.report-visualizations {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px;padding:24px 0;}
+.report-visualizations>.kp-chart {padding:20px;border:1px solid var(--report-line);border-radius:14px;background:var(--report-paper);}
 .report-channel-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:1px solid var(--report-line); border-radius:12px; margin:24px 0; overflow:hidden; background:var(--report-paper); }
 .report-channel-grid .report-summary-card { border-bottom:0; }
 @media(max-width:600px) { .report-channel-grid { grid-template-columns:1fr; } .report-channel-grid .report-summary-card { border-inline-end:0; border-bottom:1px solid var(--report-line); } .report-channel-grid .report-summary-card:last-child { border-bottom:0; } }
@@ -1061,7 +1063,7 @@
   body:has(.financial-report-page) .report-preview-backdrop { position: static; display: block; padding: 0; overflow: visible; background: #fff; }
   .financial-report-page.is-print-preview > .k-modal-body { padding: 0; overflow: visible; height: auto; }
   body:has(.report-preview-backdrop) #root { display: none !important; }
-  body:has(.financial-report-page) :is(.host-header-wrapper, .event-workspace-header, .event-workspace-nav, .chatbot-wrapper) { display: none !important; }
+  body:has(.financial-report-page) :is(.host-header-wrapper, .event-workspace-header, .event-route-context, .event-workspace-nav, .chatbot-wrapper) { display: none !important; }
   body:has(.financial-report-page) :is(.event-workspace, .event-workspace-content, .dash-main-scroll) { display: block !important; width: 100% !important; max-width: none !important; padding: 0 !important; margin: 0 !important; min-height: 0 !important; }
   .financial-report-page .reports-content-container { width: 100% !important; max-width: none !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; transform: none !important; box-shadow: none !important; }
   .financial-report-page :is(.report-summary-grid, .owner-report-metrics) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }

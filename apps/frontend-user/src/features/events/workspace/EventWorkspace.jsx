@@ -1,7 +1,7 @@
 import { PageSkeleton } from '@/shared/ui/LoadingState';
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
-import { Menu } from "lucide-react";
+import { CalendarDays, ChevronRight, LayoutDashboard, PanelLeftOpen } from "lucide-react";
 import { invitationService } from "@/features/invitations/api/invitationApi";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useLanguageStore } from "@/stores/useLanguageStore";
@@ -29,7 +29,7 @@ function VerifiedWorkspace({ eventId }) {
   const en = useLanguageStore(s => s.lang) === "en";
   const location = useLocation();
   const navigate = useNavigate();
-  const currentModule = location.pathname.slice(eventPath(eventId).length).replace(/^\//, "");
+  const currentModule = location.pathname.slice(eventPath(eventId).length).replace(/^\/+|\/+$/g, "");
   const currentModuleRef = useRef(currentModule);
   useEffect(() => { currentModuleRef.current = currentModule; }, [currentModule]);
   const focusedStudio = currentModule === "invitation" && state.event?.eventType === "WEDDING" && state.event?.templateCode !== "event-essential";
@@ -135,6 +135,7 @@ function VerifiedWorkspace({ eventId }) {
   </main>;
   const activeItem = ALL_EVENT_LINKS.find(item => item.path === currentModule);
   const activeModuleLabel = activeItem?.[en ? "en" : "km"] || (en ? "Dashboard" : "ផ្ទាំងគ្រប់គ្រង");
+  const ActiveIcon = activeItem?.Icon || LayoutDashboard;
   const events = state.events.some(item => String(item.id) === eventId) ? state.events : [state.event, ...state.events];
   const switchEvent = id => {
     if (events.some(item => String(item.id) === id)) navigate(eventPath(id, EVENT_MODULES.includes(currentModule) ? currentModule : ""));
@@ -159,17 +160,17 @@ function VerifiedWorkspace({ eventId }) {
       {!focusedStudio && <a className="event-skip-link" href="#event-module-content">{en ? "Skip to event content" : "ទៅមាតិកាកម្មវិធី"}</a>}
       {!overlay && <aside className="event-workspace-sidebar"><EventNavigation {...navProps} /></aside>}
       <div className="event-workspace-main" ref={mainPanel}>
-        {!focusedStudio && <nav className="event-breadcrumb" aria-label={en ? 'Event breadcrumb' : 'ទីតាំងកម្មវិធី'}>
-          <Link to="/app/events">{en ? 'My Events' : 'កម្មវិធីរបស់ខ្ញុំ'}</Link><span aria-hidden="true">/</span>
-          {currentModule ? <><Link to={eventPath(eventId)}>{state.event.title}</Link><span aria-hidden="true">/</span><span aria-current="page">{activeModuleLabel}</span></> : <span aria-current="page">{state.event.title}</span>}
-        </nav>}
-        {focusedStudio ? <div id="invitation-studio-toolbar" className="studio-toolbar-mount" /> : <header className="event-workspace-header" role="presentation">
+        {!focusedStudio && <header className="event-route-context" role="presentation"><nav className="event-breadcrumb" aria-label={en ? 'Event breadcrumb' : 'ទីតាំងកម្មវិធី'}>
+          <Link className="event-breadcrumb-home" aria-label={en ? 'My Events' : 'កម្មវិធីរបស់ខ្ញុំ'} to="/app/events"><CalendarDays size={17} aria-hidden="true" /><span>{en ? 'My Events' : 'កម្មវិធីរបស់ខ្ញុំ'}</span></Link><ChevronRight className="event-breadcrumb-separator" size={14} aria-hidden="true" />
+          {currentModule ? <><Link className="event-breadcrumb-event" title={state.event.title} to={eventPath(eventId)}>{state.event.title}</Link><ChevronRight className="event-breadcrumb-separator" size={14} aria-hidden="true" /><span className="event-breadcrumb-current" aria-current="page"><ActiveIcon size={16} aria-hidden="true" />{activeModuleLabel}</span></> : <span className="event-breadcrumb-event" aria-current="page" title={state.event.title}>{state.event.title}</span>}
+          <span className={`event-breadcrumb-status event-status-pill badge-${status.tone}`}>{status.label}</span>
+        </nav>
           <button type="button" ref={menuTrigger} className="event-mobile-nav-toggle" onClick={() => setMobileDrawerOpen(true)}
             aria-label={en ? "Toggle modules menu" : "បើកម៉ឺនុយមុខងារ"} aria-expanded={mobileDrawerOpen} aria-haspopup="dialog" aria-controls={mobileDrawerOpen ? "event-module-navigation" : undefined}>
-            <Menu size={20} aria-hidden="true" /><span className="sr-only">{activeModuleLabel}</span>
+            <PanelLeftOpen size={19} aria-hidden="true" /><span>{en ? 'Event tools' : 'ឧបករណ៍កម្មវិធី'}</span>
           </button>
-          <div className="event-header-identity"><p className="event-workspace-title">{state.event.title}</p><span className={`event-status-pill badge-${status.tone}`}>{status.label}</span></div>
         </header>}
+        {focusedStudio && <div id="invitation-studio-toolbar" className="studio-toolbar-mount" />}
         <div className="event-workspace-content" id="event-module-content" tabIndex={-1}>{!allowed(currentModule) && !studioRecovery ? <div className="workspace-page" role="alert"><p>{en ? 'You do not have permission for this event section.' : 'អ្នកមិនមានសិទ្ធិចូលផ្នែកកម្មវិធីនេះទេ។'}</p><Link className="workspace-button" to={eventPath(eventId)}>{en ? 'Event overview' : 'ទិដ្ឋភាពកម្មវិធី'}</Link></div> : !owner && currentModule === '' ? <main className="workspace-page"><h1>{state.event.title}</h1><p>{en ? 'Shared event. Available tools follow your accepted team role and the owner’s current package.' : 'កម្មវិធីចែករំលែក។ ឧបករណ៍អាស្រ័យលើតួនាទីក្រុម និងកញ្ចប់បច្ចុប្បន្នរបស់ម្ចាស់។'}</p><p>{state.event.eventDate} · {state.event.venueName}</p><div className="workspace-actions">{ALL_EVENT_LINKS.filter(item => item.path && allowed(item.path)).map(item => <Link key={item.path} className="workspace-button" to={eventPath(eventId, item.path)}>{item[en ? 'en' : 'km']}</Link>)}</div></main> : <Suspense fallback={<RouteLoadingSkeleton />}><Outlet /></Suspense>}</div>
       </div>
     </div>

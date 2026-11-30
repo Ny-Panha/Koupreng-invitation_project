@@ -38,7 +38,6 @@
   font-size: 0.95rem;
   font-weight: 600;
   line-height: 1.4;
-  animation: k-toast-slide-in var(--ui-duration-reveal, 220ms) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -116,21 +115,7 @@
   transform: scale(0.94);
 }
 
-@keyframes k-toast-slide-in {
-  from {
-    transform: translateX(14px) scale(0.97);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0) scale(1);
-    opacity: 1;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .k-toast {
-    animation: none;
-  }
   .k-toast-close {
     transition: none;
   }

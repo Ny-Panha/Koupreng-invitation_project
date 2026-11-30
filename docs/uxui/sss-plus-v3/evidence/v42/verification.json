@@ -1,0 +1,253 @@
+{
+  "status": "OWNER_VISUAL_ACCEPTANCE_PENDING",
+  "date": "2026-11-30",
+  "baseline": "77ffd37fc9c8f45e1e0254d25d25d7f68ab819d0",
+  "data": "Synthetic HTTP contracts; actual Chromium renders; original reference screenshots unavailable.",
+  "fullVitest": {
+    "files": 265,
+    "passed": 2012,
+    "failed": 0
+  },
+  "finalFocusedVitest": {
+    "files": 14,
+    "passed": 51,
+    "failed": 0
+  },
+  "browser": {
+    "mainScenariosPassed": 14,
+    "laterFocusedPassed": 2,
+    "performancePassed": 1,
+    "responsiveObservations": 182,
+    "ticketExportsDecoded": 8,
+    "layouts": 4,
+    "exportScales": [
+      2,
+      3
+    ],
+    "a4Pages": 4,
+    "zoom": "Viewport/device-scale equivalence at 200% and 400%; not browser-menu or physical-device testing."
+  },
+  "templateFrames": [
+    {
+      "template": "khmer-floral-gold",
+      "pixels": [
+        1280,
+        720
+      ],
+      "identical": true
+    },
+    {
+      "template": "khmer-celestial",
+      "pixels": [
+        1280,
+        720
+      ],
+      "identical": true
+    },
+    {
+      "template": "silk-heritage",
+      "pixels": [
+        1280,
+        720
+      ],
+      "identical": true
+    }
+  ],
+  "protectedPathDiffEmpty": true,
+  "performance": {
+    "method": "Local Chromium production previews; same fixtures, fonts, viewport, fixed date and disabled HTTP cache; warm OS cache; three samples per route. Readiness includes current charts or the Studio template. Not field Core Web Vitals or physical-device FPS.",
+    "nativePerformanceAndRaf": true,
+    "readiness": [
+      {
+        "route": "dashboard",
+        "beforeMs": [
+          1181,
+          4395,
+          796
+        ],
+        "afterMs": [
+          1447,
+          1224,
+          1207
+        ],
+        "beforeMedianMs": 1181,
+        "afterMedianMs": 1224
+      },
+      {
+        "route": "budget",
+        "beforeMs": [
+          765,
+          855,
+          954
+        ],
+        "afterMs": [
+          1319,
+          1316,
+          1602
+        ],
+        "beforeMedianMs": 855,
+        "afterMedianMs": 1319
+      },
+      {
+        "route": "invitation",
+        "beforeMs": [
+          2474,
+          2487,
+          2310
+        ],
+        "afterMs": [
+          2432,
+          1755,
+          1758
+        ],
+        "beforeMedianMs": 2474,
+        "afterMedianMs": 1758
+      }
+    ],
+    "frameIntervalsMs": {
+      "samples": 60,
+      "median": 16.7,
+      "p95": 16.8,
+      "max": 33.4
+    },
+    "bundle": {
+      "before": {
+        "allJsGzipBytes": 994087,
+        "chunkCount": 190,
+        "chartChunks": []
+      },
+      "after": {
+        "allJsGzipBytes": 1190406,
+        "chunkCount": 194,
+        "chartChunks": [
+          {
+            "file": "ChartRenderer-DBRFHJKG.js",
+            "bytes": 546416,
+            "gzipBytes": 186999
+          }
+        ]
+      }
+    },
+    "limits": "Three local samples per route; changing local load produces variance. No causal speedup, field CWV or physical-device FPS claim."
+  },
+  "publication": {
+    "target": "origin/main",
+    "remoteChecks": "REMOTE_CHECKS_NOT_AWAITED",
+    "productionDeployed": false
+  },
+  "scratchLogs": "output/modernization-v42 (ignored local directory; failures retained)",
+  "captures": [
+    {
+      "file": "after-budget-1440.png",
+      "pixels": [
+        1440,
+        1234
+      ],
+      "sha256": "eb1b7e4cd733cb88ed0f620ed3ccddf3f7825c12165e2636d87cb89520cb9736"
+    },
+    {
+      "file": "after-guests-1440.png",
+      "pixels": [
+        1440,
+        3909
+      ],
+      "sha256": "b78ec4b2b663bc50bbf1ffa9e213b9e1ceb3bd5d224a2dd51eb4346703d54e38"
+    },
+    {
+      "file": "after-guests-390-viewport.png",
+      "pixels": [
+        390,
+        844
+      ],
+      "sha256": "4eee69a59f83781edbd88356a18c59d4e70778a1952d2faec91ba368f18f5170"
+    },
+    {
+      "file": "after-tickets-design-1440.png",
+      "pixels": [
+        1440,
+        2461
+      ],
+      "sha256": "6e5279ad2fc9aa43a9d792e2aece72e165d3def5dc9696642bf4f7ce7694b279"
+    },
+    {
+      "file": "attendance-chart-1440.png",
+      "pixels": [
+        1440,
+        1781
+      ],
+      "sha256": "68793f44b1c37dc55042ca2bde2fd51cbea34a0e504282605cf3d65a4dd3baaf"
+    },
+    {
+      "file": "before-budget-1440.png",
+      "pixels": [
+        1440,
+        1160
+      ],
+      "sha256": "6e7d83defdd4289a29bc54242bc280a5c904c973e80a27b759d22b11dde1306a"
+    },
+    {
+      "file": "before-guests-1440.png",
+      "pixels": [
+        1440,
+        3850
+      ],
+      "sha256": "86c3b612c10bbd601ccd91849508323c006eb3a947a659bed7f85069a8906966"
+    },
+    {
+      "file": "before-guests-390-viewport.png",
+      "pixels": [
+        390,
+        844
+      ],
+      "sha256": "eed41de9e7929f421db519a0ce0cd0958d1c20eae787958ded1ef66bb190ac59"
+    },
+    {
+      "file": "before-tickets-design-1440.png",
+      "pixels": [
+        1440,
+        2446
+      ],
+      "sha256": "ae1c96673084e38b7d1ba7c90fe34e88a77f1c244b736e7fc7a7c63e07cfb2cd"
+    },
+    {
+      "file": "collection-overview-1440.png",
+      "pixels": [
+        1440,
+        1417
+      ],
+      "sha256": "c18f8069987ddea29ff9fb8cfcff37ba216b2b75c4451b343b34f38202b2fc1b"
+    },
+    {
+      "file": "dashboard-chart-1440.png",
+      "pixels": [
+        1440,
+        2255
+      ],
+      "sha256": "2d54a0b86e8f6e8a555832ea82ceefc9b6226e5332f6907856a19b30f45b7658"
+    },
+    {
+      "file": "report-page-1.png",
+      "pixels": [
+        833,
+        1179
+      ],
+      "sha256": "cedf96c198c8ba602713372d5ac583e4fd6adcec2b879b8a58a1f06ac7dbdb72"
+    },
+    {
+      "file": "report-page-4.png",
+      "pixels": [
+        833,
+        1179
+      ],
+      "sha256": "6f6247c91a7d53cd68a7a34424150c89d0130639f40efe7daebb401e1e0ac80e"
+    },
+    {
+      "file": "responsive-budget-kh-390.png",
+      "pixels": [
+        390,
+        844
+      ],
+      "sha256": "c08f316833ce765f5d7644a43d158134a18357aacb77cc74792e1cf619a1ad13"
+    }
+  ]
+}

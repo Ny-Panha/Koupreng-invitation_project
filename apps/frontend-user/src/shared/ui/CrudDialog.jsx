@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect,useId, useRef, useState } from 'react';
 import { Save, Plus } from 'lucide-react';
 import Modal from './Modal';
 import { feedback } from '../feedback/feedback';
@@ -17,7 +17,13 @@ export default function CrudDialog({ title, subtitle, value, children, onSubmit,
   const confirming = useRef(false);
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState('');
+  const [refocus,setRefocus]=useState(false);
   const busy = saving || pending;
+  useEffect(() => {
+    if(!refocus || busy) return;
+    const frame=requestAnimationFrame(() => {firstField.current?.focus();setRefocus(false);});
+    return () => cancelAnimationFrame(frame);
+  },[refocus,busy]);
   const close = async () => {
     if (busy || inFlight.current || confirming.current) return;
     if (baseline.current !== JSON.stringify(value)) {
@@ -50,7 +56,8 @@ export default function CrudDialog({ title, subtitle, value, children, onSubmit,
       if (another && onAddAnother) {
         const next = onAddAnother();
         baseline.current = JSON.stringify(next);
-        requestAnimationFrame(() => firstField.current?.focus());
+        // A disabled fieldset cannot take focus. Wait for the enabled commit.
+        setRefocus(true);
       } else onClose();
     } catch (err) {
       setFailure(err.message || copy('មិនអាចរក្សាទុកបានទេ។ សូមសាកល្បងម្ដងទៀត។', 'Could not save. Please try again.'));

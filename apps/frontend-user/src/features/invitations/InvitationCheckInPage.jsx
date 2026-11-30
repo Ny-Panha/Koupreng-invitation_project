@@ -2,7 +2,7 @@ import { PageSkeleton } from '@/shared/ui/LoadingState';
 import AccessFailureState from "@/shared/access/AccessFailureState";
 import { useEventWorkspace } from "../events/workspace/EventContext";
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
-import { useId, useMemo } from "react";
+import { useId, useMemo,useState } from "react";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -30,6 +30,7 @@ import Modal from "@/shared/ui/Modal";
 import { Pagination, SearchInput } from '@/shared/ui';
 import { useCollectionPage } from '@/shared/hooks/useCollectionPage';
 import QrCameraScanner from "./components/QrCameraScanner";
+import DataChart from '@/shared/charts/DataChart';
 import "./InvitationPages.css";
 
 function playBeep() {
@@ -91,6 +92,7 @@ function SummaryCard({ label, value, subtitle, icon: Icon, theme = "gold" }) {
 }
 
 export default function InvitationCheckInPage() {
+    const [showDistribution,setShowDistribution]=useState(false);
   const uiCopy = useUiCopy();
     const fieldId = useId();
     const en = useLanguageStore(state => state.lang) === "en";
@@ -139,11 +141,13 @@ export default function InvitationCheckInPage() {
     const collection = useCollectionPage(filteredGuests, `${search}:${statusFilter}`);
     const displayedGuests = limitedRoster ? filteredGuests : collection.visible;
     const turnoutPercentage = useMemo(() => {
-        const total = summary?.totalGuests || guests.length;
-        const attended = summary?.checkedIn || checkIns.length;
-        if (!total) return 0;
+        const total = summary?.totalGuests;
+        const attended = summary?.checkedIn;
+        if (!Number.isSafeInteger(total) || total <= 0 || !Number.isSafeInteger(attended) || attended < 0 || attended > total) return null;
         return Math.round((attended / total) * 100);
-    }, [summary, guests.length, checkIns.length]);
+    }, [summary]);
+    const completeSummary = [summary?.totalGuests,summary?.checkedIn,summary?.remaining].every(value => Number.isSafeInteger(value) && value >= 0)
+        && summary.checkedIn + summary.remaining === summary.totalGuests;
 
     if (loading) return <main className="inv-page"><PageSkeleton layout="table" label={copy("កំពុងផ្ទុកវត្តមាន…", "Loading check-in data…")} /></main>;
 
@@ -347,13 +351,20 @@ export default function InvitationCheckInPage() {
                     />
                     <SummaryCard
                         label={copy("អត្រាវត្តមាន", "Attendance rate")}
-                        value={`${turnoutPercentage}%`}
+                        value={turnoutPercentage == null ? '—' : `${turnoutPercentage}%`}
                         subtitle={`${summary.checkedIn} / ${summary.totalGuests} ${copy("នាក់", "guests")}`}
                         icon={TrendingUp}
                         theme="emerald"
                     />
                 </div>
             )}
+
+            {completeSummary && !error && <details className="checkin-distribution" onToggle={event => setShowDistribution(event.currentTarget.open)}><summary>{copy('មើលសមាមាត្រវត្តមាន', 'View attendance distribution')}</summary>{showDistribution && <DataChart kind="donut"
+                title={copy('ស្ថានភាពវត្តមានភ្ញៀវ', 'Guest check-in status')}
+                description={copy('សរុបបច្ចុប្បន្នពីម៉ាស៊ីនមេ។ រាប់កំណត់ត្រាភ្ញៀវ មិនមែនចំនួនមនុស្ស ឬកៅអី។', 'Current summary counts guest records, rather than people or seats. No additional roster is loaded.')}
+                centerLabel={copy('កំណត់ត្រាភ្ញៀវ', 'Guest records')}
+                rows={[{key:'checked',label:copy('បានចូល', 'Checked in'),value:summary.checkedIn},{key:'pending',label:copy('មិនទាន់ចូល', 'Not checked in'),value:summary.remaining}]}
+                selectedKey={statusFilter === 'all' ? undefined : statusFilter} onSelect={key => {setStatusFilter(statusFilter === key ? 'all' : key);setSearch('');}} />}</details>}
 
             {!canCheckIn && (
                 <div className="checkin-readonly-banner" role="status">

@@ -1,6 +1,10 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen,fireEvent } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ToastContainer from "./ToastContainer";
+
+// Test notification expiry independently of Motion's exit frame scheduling.
+// The production browser checks exercise the real animation.
+vi.mock('framer-motion',async importOriginal => ({...await importOriginal(),AnimatePresence:({children}) => children}));
 
 describe("FE-011 toast lifecycle", () => {
   beforeEach(() => vi.useFakeTimers());
@@ -20,13 +24,27 @@ describe("FE-011 toast lifecycle", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("does not schedule duplicate legacy notifications after remount", () => {
+  it("does not schedule duplicate legacy notifications after remount", async () => {
     const first = render(<ToastContainer />); first.unmount();
     render(<ToastContainer />);
     act(() => window.dispatchEvent(new CustomEvent("toast", { detail: "One message" })));
     expect(screen.getAllByText("One message")).toHaveLength(1);
     expect(vi.getTimerCount()).toBe(1);
-    act(() => vi.advanceTimersByTime(3000));
+    await act(async () => {await vi.advanceTimersByTimeAsync(3300);});
     expect(screen.queryByText("One message")).not.toBeInTheDocument();
+  });
+
+  it('pauses expiry while a notification is being read and keeps errors persistent', async () => {
+    render(<ToastContainer />);
+    act(() => window.dispatchEvent(new CustomEvent('koupreng:toast',{detail:{message:'Saved',duration:3000}})));
+    fireEvent.pointerEnter(screen.getByRole('status'));
+    await act(async () => {await vi.advanceTimersByTimeAsync(4000);});
+    expect(screen.getByText('Saved')).toBeInTheDocument();
+    fireEvent.pointerLeave(screen.getByRole('status'));
+    await act(async () => {await vi.advanceTimersByTimeAsync(3300);});
+    expect(screen.queryByText('Saved')).not.toBeInTheDocument();
+    act(() => window.dispatchEvent(new CustomEvent('koupreng:toast',{detail:{message:'Retry the save',type:'error'}})));
+    await act(async () => {await vi.advanceTimersByTimeAsync(10000);});
+    expect(screen.getByRole('alert')).toHaveTextContent('Retry the save');
   });
 });

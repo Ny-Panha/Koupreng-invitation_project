@@ -63,6 +63,13 @@ describe("financial report model", () => {
     expect(csv).toContain('1.25');
     expect(csv).not.toContain('USD');
   });
+  it('filters timestamped records by Cambodia day and excludes malformed dates from dated scopes', () => {
+    const source={gifts:[{amount:10,date:'2026-11-29T18:00:00Z'},{amount:20,date:'2026-11-30'},{amount:50,date:'2026-02-30'},{amount:100,date:'2026-11-30T10:00:00'}]};
+    const report=buildFinancialReport(filterFinancialSource(source,{from:'2026-11-30',to:'2026-11-30'}));
+    expect(report.totalIncome.USD).toBe(30);
+    expect(report.incomeRows.map(row => row.date)).toEqual(['2026-11-30','2026-11-30']);
+    expect(buildFinancialReport(source).totalIncome.USD).toBe(180);
+  });
   it('preserves authoritative currency totals and uses an allocated target only with its confirmed currency', () => {
     const source={budget:{currency:'USD',totalsComparable:true,totalBudget:'5000.25',estimatedByCurrency:{USD:'1200.15'},actualByCurrency:{USD:'600.10'}},expenses:[{amount:10,budget:20,currency:'USD',date:'2026-11-29'}]};
     const report=buildFinancialReport(source);

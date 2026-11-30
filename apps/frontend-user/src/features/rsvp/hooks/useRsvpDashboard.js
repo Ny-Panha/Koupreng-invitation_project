@@ -125,6 +125,7 @@ export function useRsvpDashboard(invitationId) {
     loading,
     error,
     filteredRsvps,
+    responseRows,
     wishesList,
     attendingCount,
     declinedCount,

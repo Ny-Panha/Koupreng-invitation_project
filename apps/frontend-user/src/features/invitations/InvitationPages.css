@@ -2994,3 +2994,4 @@
 
 .delivery-page-container .delivery-header > div > p { color: var(--ui-muted); }
 .checkin-input-group[hidden], .checkin-gift-section[hidden], .checkin-field[hidden], .checkin-hero-actions button[hidden] { display: none !important; }
+.inv-page .checkin-distribution{margin:16px 0;color:var(--ui-theme-ink)}.inv-page .checkin-distribution>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600}.inv-page .checkin-distribution>summary::before{content:'+'}.inv-page .checkin-distribution[open]>summary::before{content:'−'}.inv-page .checkin-distribution>summary:focus-visible{outline:3px solid var(--ui-theme-focus);outline-offset:3px}

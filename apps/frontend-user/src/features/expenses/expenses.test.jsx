@@ -6,12 +6,14 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import ExpensesFeature from "./ExpensesFeature";
 import { expensesApi } from "./api/expensesApi";
 import { toExpensePayload } from "./hooks/useExpenses";
+import { useLanguageStore } from '@/stores/useLanguageStore';
 import { buildFilteredExpensesCsv, exportFilteredExpensesCsv } from "./expenseCsv";
 
 describe("Expenses Feature", () => {
     beforeEach(() => {
         vi.clearAllMocks();
         localStorage.clear();
+        useLanguageStore.setState({lang:'en'});
     });
 
     afterEach(() => {
@@ -56,7 +58,7 @@ describe("Expenses Feature", () => {
             expect(screen.getByText("Venue Rental")).toBeInTheDocument();
             expect(screen.getByText("Wedding Cake")).toBeInTheDocument();
             expect(screen.getByText("Grand Ballroom")).toBeInTheDocument();
-            expect(screen.getByText("USD 2,300")).toBeInTheDocument();
+            expect(screen.getByText("$2,300.00")).toBeInTheDocument();
         });
     });
 
@@ -163,11 +165,9 @@ describe("Expenses Feature", () => {
 
         await waitFor(() => {
             expect(screen.getByText("Catering")).toBeInTheDocument();
-            expect(screen.getByText("Lotus Arch")).toBeInTheDocument();
         });
-
-        const currencySelect = screen.getByLabelText(/តម្រៀបតាមរូបិយប័ណ្ណ|Filter by currency/i);
-        fireEvent.change(currencySelect, { target: { value: "KHR" } });
+        expect(screen.queryByText("Lotus Arch")).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button',{name:/KHR/}));
 
         expect(screen.queryByText("Catering")).not.toBeInTheDocument();
         expect(screen.getByText("Lotus Arch")).toBeInTheDocument();

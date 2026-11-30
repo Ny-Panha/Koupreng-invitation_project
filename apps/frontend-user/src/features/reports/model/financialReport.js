@@ -1,3 +1,5 @@
+import { cambodiaDay } from '@/shared/charts/chartFormat';
+
 const CURRENCY_FIELDS = ["currency", "currencyCode", "amountCurrency", "currencyType"];
 
 export function asList(value) {
@@ -53,7 +55,7 @@ const received = record => !record.status || ['RECEIVED', 'PAID', 'COMPLETED', '
 
 export function filterFinancialSource(source, { currency = '', from = '', to = '' } = {}) {
   const matches = record => {
-    const date = String(record.date || record.giftDate || record.expenseDate || record.createdAt || '').slice(0, 10);
+    const date = cambodiaDay(record.date || record.giftDate || record.expenseDate || record.createdAt) || '';
     return (!currency || normalizeCurrency(record) === currency) && (!from || date >= from) && (!to || Boolean(date) && date <= to);
   };
   // Whole-event authoritative totals cannot represent a date-filtered subset.
@@ -99,7 +101,7 @@ export function buildFinancialReport({ invitation, budget, gifts = [], expenses 
       currency: normalizeCurrency(gift),
       method: paymentMethod(gift.method || gift.paymentMethod),
       note: gift.note || "",
-      date: String(gift.date || gift.giftDate || gift.createdAt || '').slice(0, 10),
+      date: cambodiaDay(gift.date || gift.giftDate || gift.createdAt) || '',
     };
   });
   const expenseRows = expenses.map((expense, index) => ({
@@ -110,7 +112,7 @@ export function buildFinancialReport({ invitation, budget, gifts = [], expenses 
     amount: numericAmount(expense, ["actualCost", "amount"]),
     hasActual: ["actualCost", "amount"].some((field) => expense?.[field] !== null && expense?.[field] !== undefined && expense?.[field] !== ""),
     currency: normalizeCurrency(expense),
-    date: expense.date || expense.expenseDate || "",
+    date: cambodiaDay(expense.date || expense.expenseDate || expense.createdAt) || '',
   }));
 
   const totalIncome = { USD: 0, KHR: 0 };

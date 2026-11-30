@@ -63,6 +63,8 @@ describe("event navigation", () => {
   it("keeps a secondary group closed while switching primary modules", async () => {
     show(); await screen.findByText("Selected event 101");
     const group = screen.getByRole("button", { name: "Management" });
+      expect(group).toHaveAttribute("aria-expanded", "false");
+      fireEvent.click(group); expect(group).toHaveAttribute("aria-expanded", "true");
     fireEvent.click(group); expect(group).toHaveAttribute("aria-expanded", "false");
     fireEvent.click(screen.getByRole("link", { name: "RSVP", exact: true }));
     expect(group).toHaveAttribute("aria-expanded", "false");

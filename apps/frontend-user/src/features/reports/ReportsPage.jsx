@@ -8,12 +8,27 @@ import { buildFinancialReport, filterFinancialSource } from "./model/financialRe
 import { useActiveEventReport } from "./hooks/useActiveEventReport";
 import OwnerReportSummary from "./components/OwnerReportSummary";
 import ReportFinancialOverview from './components/ReportFinancialOverview';
+import ReportVisualizations from './components/ReportVisualizations';
+import { useSearchParams } from 'react-router-dom';
+import { cambodiaDay } from '@/shared/charts/chartFormat';
 import "./ReportsPage.css";
+
+function readFilters(params) {
+  const day=key => /^\d{4}-\d{2}-\d{2}$/.test(params.get(key) || '') ? cambodiaDay(params.get(key)) || '' : '';
+  return {currency:['USD','KHR'].includes(params.get('currency')) ? params.get('currency') : '',from:day('from'),to:day('to')};
+}
 
 export default function FinancialReport() {
   const { text: t, lang } = useBackendMessages("reports");
   const { sourceData, generatedAt, loading, error, reload } = useActiveEventReport();
-  const [filters, setFilters] = useState({ currency: '', from: '', to: '' });
+  const [searchParams,setSearchParams]=useSearchParams();
+  const filters=useMemo(() => readFilters(searchParams),[searchParams]);
+  const setFilters=update => setSearchParams(current => {
+    const next=typeof update === 'function' ? update(readFilters(current)) : update;
+    const params=new URLSearchParams(current);
+    for(const key of ['currency','from','to']) {if(next[key]) params.set(key,next[key]);else params.delete(key);}
+    return params;
+  },{replace:true});
   const [kind, setKind] = useState('all');
   const hasFilters = Boolean(filters.currency || filters.from || filters.to);
   const [refreshCount, setRefreshCount] = useState(0);
@@ -23,9 +38,12 @@ export default function FinancialReport() {
   const wasPreview = useRef(false);
 
   const { report, calculationError } = useMemo(() => {
-    try { return { report: sourceData ? buildFinancialReport(filterFinancialSource(sourceData, filters)) : null }; }
+    try {
+      if(filters.from && filters.to && filters.from>filters.to) throw new Error(lang === 'en' ? 'The start date must be on or before the end date.' : 'កាលបរិច្ឆេទចាប់ផ្តើមត្រូវតែមុន ឬស្មើថ្ងៃបញ្ចប់។');
+      return { report: sourceData ? buildFinancialReport(filterFinancialSource(sourceData, filters)) : null };
+    }
     catch (error) { return { report: null, calculationError: error.message }; }
-  }, [sourceData, filters]);
+  }, [sourceData, filters,lang]);
 
   const event = sourceData?.invitation;
   const eventPeople = [event?.groomName, event?.brideName].filter(Boolean).join(" & ")
@@ -225,6 +243,7 @@ export default function FinancialReport() {
           {!!report.invalidRecords && <p role="alert" className="report-data-note">{lang === 'en' ? `${report.invalidRecords} record(s) have invalid amounts or unsupported currencies and are excluded from totals. Correct those records before using this report.` : `កំណត់ត្រាចំនួន ${report.invalidRecords} មានទឹកប្រាក់ ឬរូបិយប័ណ្ណមិនត្រឹមត្រូវ ហើយមិនត្រូវបានរាប់បញ្ចូលទេ។`}</p>}
           {!!report.pendingContributions && <p className="report-data-note">{lang === 'en' ? `${report.pendingContributions} pending contribution(s) excluded from received income.` : `ចំណងដៃមិនទាន់ទទួលចំនួន ${report.pendingContributions} មិនត្រូវបានរាប់ជាចំណូលទេ។`}</p>}
           <ReportFinancialOverview report={report} t={t} formatAmount={formatAmount} lang={lang} currency={filters.currency} />
+          <ReportVisualizations report={report} currency={filters.currency} lang={lang} kind={kind} />
           <section className="report-summary-grid report-attendance-strip" aria-label={lang === 'en' ? 'Attendance summary' : 'សង្ខេបវត្តមានភ្ញៀវ'}>
             <StatCard label={t("invited")} value={report.guestStats.invited} />
             <StatCard label={t("attendees")} value={report.guestStats.attending} />

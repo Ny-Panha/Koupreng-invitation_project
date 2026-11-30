@@ -10,8 +10,8 @@ import "./OwnerExperience.css";
 export default function HostShell() {
     const location = useLocation();
     const language = useLanguageStore((state) => state.lang);
-    const isPreview = location.pathname.endsWith("/preview");
-    const isStudio = /^\/app\/events\/\d+\/invitation$/.test(location.pathname);
+    const isPreview = location.pathname.replace(/\/+$/,'').endsWith("/preview");
+    const isStudio = /^\/app\/events\/\d+\/invitation\/?$/.test(location.pathname);
     const isEventWorkspace = /^\/app\/events\/\d+(?:\/|$)/.test(location.pathname);
 
     if (isPreview) {

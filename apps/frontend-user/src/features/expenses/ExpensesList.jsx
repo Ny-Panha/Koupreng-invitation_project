@@ -10,9 +10,11 @@ import { ExpenseSummaryCards } from "./components/ExpenseSummaryCards";
 import { ExpenseTable } from "./components/ExpenseTable";
 import { ExpenseFormModal } from "./components/ExpenseFormModal";
 import "./ExpensesPage.css";
+import { useSearchParams } from 'react-router-dom';
 
 export function ExpensesList() {
     const { text: t, lang } = useBackendMessages("expenses");
+    const [query,setQuery]=useSearchParams();
     const {
         eventId,
         drafts,
@@ -45,6 +47,9 @@ export function ExpensesList() {
         error,
         loading,
     } = useExpenses();
+    const currency=['USD','KHR'].includes(query.get('currency')) ? query.get('currency') : ['USD','KHR'].includes(currencyCode) ? currencyCode : 'USD';
+    const changeCurrency=code => setQuery(current => {const next=new URLSearchParams(current);next.set('currency',code);return next;},{replace:true});
+    const openScopedAdd=() => {openAddModal();updateForm('currency',currency);};
 
     if (loading && !backendInvitation) {
         return (
@@ -62,15 +67,14 @@ export function ExpensesList() {
                 <div className="exp-hero-content">
                     <h1 className="exp-title">
                         <IoWalletOutline aria-hidden="true" />
-                        {t ? t("title") : (lang === "en" ? "Budget Planning & Expenses" : "គម្រោងថវិកា និងចំណាយ")}
+                        {lang === 'en' ? 'Budget & expenses' : 'ថវិកា និងចំណាយ'}
                     </h1>
-                    <p className="exp-subtitle">{t ? t("subtitle") : (lang === "en" ? "Plan event expenses, record deposits, and monitor your total budget." : "រៀបចំផែនការចំណាយ កត់ត្រាប្រាក់កក់ និងតាមដានថវិកាសរុបនៃកម្មវិធីរបស់អ្នក។")}</p>
                 </div>
                 <button
                     type="button"
                     className="workspace-button primary"
                     disabled={!eventId || saving}
-                    onClick={openAddModal}
+                    onClick={openScopedAdd}
                 >
                     <IoAddOutline aria-hidden="true" />
                     {t ? t("addBtn") : "+ Add Expense"}
@@ -93,7 +97,7 @@ export function ExpensesList() {
             )}
 
             {/* Stats */}
-            {eventId && expenses.length > 0 && (
+            {eventId && (
                 <ExpenseSummaryCards
                     totalBudget={totalBudget}
                     totalSpent={totalSpent}
@@ -104,6 +108,10 @@ export function ExpensesList() {
                     currencyCode={currencyCode}
                     expenses={expenses}
                     onCategory={setSelectedCat}
+                    selectedCategory={selectedCat}
+                    currency={currency}
+                    onCurrencyChange={changeCurrency}
+                    eventId={eventId}
                     lang={lang}
                     t={t}
                 />
@@ -129,7 +137,7 @@ export function ExpensesList() {
             {/* Table */}
             {eventId && (
                 <ExpenseTable
-                    onAddExpense={openAddModal}
+                    onAddExpense={openScopedAdd}
                     expenses={expenses}
                     selectedCat={selectedCat}
                     setSelectedCat={setSelectedCat}
@@ -141,6 +149,7 @@ export function ExpensesList() {
                     t={t}
                     lang={lang}
                     eventTitle={backendInvitation?.title || "expenses"}
+                    currency={currency}
                 />
             )}
         </main>

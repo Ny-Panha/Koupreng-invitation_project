@@ -23,13 +23,13 @@ export function RsvpGuestTable({ filteredRsvps = [], search = "", setSearch, sta
         <tbody>{visible.map((rsvp, index) => {
           const name = rsvp.guestName || rsvp.name || t("unnamed");
           const status = String(rsvp.responseStatus || rsvp.status || "PENDING").toUpperCase();
-          const statusKey = { ATTENDING: "attending", ACCEPTED: "attending", NOT_ATTENDING: "declined", DECLINED: "declined", MAYBE: "maybe" }[status] || "pending";
+          const statusKey = { ATTENDING: "attending", ACCEPTED: "attending", NOT_ATTENDING: "declined", DECLINED: "declined", MAYBE: "maybe", PENDING:"pending" }[status];
           const date = new Date(rsvp.respondedAt || rsvp.updatedAt || rsvp.createdAt);
           return <tr key={rsvp.id ?? rsvp.guestId ?? index}>
             <td data-label={t("guest")}><div className="rsvp-guest-cell"><span className="rsvp-guest-avatar" aria-hidden="true">{name.trim().charAt(0)}</span><div><div className="rsvp-guest-name">{name}</div>{rsvp.phone && <div className="rsvp-guest-phone">{rsvp.phone}</div>}</div></div></td>
-            <td data-label={t("status")}><StatusBadge status={status} label={t(statusKey)} /></td>
+            <td data-label={t("status")}><StatusBadge status={status} label={statusKey ? t(statusKey) : lang === 'en' ? 'Unknown status' : 'មិនស្គាល់ស្ថានភាព'} /></td>
             <td data-label={t("party")}><span className="rsvp-party-badge"><Users size={16} aria-hidden="true" />{rsvp.pendingInvitation ? `${rsvp.invitedSeats || 1} ${t('invitedSeats')}` : `${rsvp.attendeeCount ?? rsvp.partySize ?? 0} ${t("people")}`}</span></td>
-            <td data-label={t("date")}><span className="rsvp-date-cell">{Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "km-KH", { dateStyle: "medium", timeStyle: "short" }).format(date)}</span></td>
+            <td data-label={t("date")}><span className="rsvp-date-cell">{Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "km-KH", { dateStyle: "medium", timeStyle: "short",timeZone:'Asia/Phnom_Penh' }).format(date)}</span></td>
             <td data-label={t("message")}><div className="rsvp-wish-text">{rsvp.wish || rsvp.message || "—"}</div></td>
             {showActions && <td data-label={t("actions")}>{rsvp.pendingInvitation ? <span className="workspace-muted">{t('awaitingResponse')}</span> : <RsvpOwnerActions invitationId={invitationId} record={rsvp} onSaved={onSaved} text={t} />}</td>}
           </tr>;

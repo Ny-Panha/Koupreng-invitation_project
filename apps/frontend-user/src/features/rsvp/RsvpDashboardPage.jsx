@@ -9,6 +9,8 @@ import { RsvpKpiCards } from "./components/RsvpKpiCards";
 import { RsvpWishesWall } from "./components/RsvpWishesWall";
 import { RsvpGuestTable } from "./components/RsvpGuestTable";
 import { ErrorState, toast } from "@/shared/ui";
+import DataChart from '@/shared/charts/DataChart';
+import { responseDistribution } from './responseDistribution';
 import "./RsvpDashboardPage.css";
 import './RsvpExperience.css';
 
@@ -31,6 +33,7 @@ export default function RsvpDashboardPage() {
     loading,
     error,
     filteredRsvps,
+    responseRows,
     wishesList,
     attendingCount,
     declinedCount,
@@ -55,6 +58,14 @@ export default function RsvpDashboardPage() {
   const backLink = invitationId
     ? `/app/events/${invitationId}/guests`
     : "/app/events";
+  const distribution = responseDistribution(responseRows);
+  const chartRows = [
+    ['ATTENDING', en ? 'Attending' : 'ចូលរួម'],
+    ['DECLINED', en ? 'Declined' : 'មិនចូលរួម'],
+    ['MAYBE', en ? 'Maybe' : 'ប្រហែល'],
+    ['PENDING', en ? 'Awaiting reply' : 'រង់ចាំការឆ្លើយតប'],
+    ['UNKNOWN', en ? 'Unknown status' : 'មិនស្គាល់ស្ថានភាព'],
+  ].map(([key,label]) => ({key:key === 'DECLINED' ? 'NOT_ATTENDING' : key,label,value:distribution[key],selectable:key !== 'UNKNOWN',tone:{ATTENDING:'success',DECLINED:'muted',MAYBE:'info',PENDING:'warning',UNKNOWN:'muted'}[key]}));
 
   return (
     <main className="dash-main" aria-busy={loading}>
@@ -109,6 +120,10 @@ export default function RsvpDashboardPage() {
         />
         </section>
         <p className="rsvp-count-context">{t('countContext', { count: attendeeCount })}</p>
+        <DataChart title={en ? 'Response ledger' : 'បញ្ជីការឆ្លើយតប'} kind="donut" rows={chartRows}
+          description={en ? 'Loaded RSVP rows plus invited guests without a linked reply. Unlinked replies remain separate records. Choose a segment or a data row to filter the list.' : 'កំណត់ត្រា RSVP ដែលបានផ្ទុក និងភ្ញៀវដែលមិនទាន់មានការឆ្លើយតប។ ការឆ្លើយតបមិនភ្ជាប់ភ្ញៀវនៅជាកំណត់ត្រាដាច់ដោយឡែក។ ជ្រើសផ្នែកក្រាហ្វ ឬជួរទិន្នន័យដើម្បីត្រងបញ្ជី។'}
+          centerLabel={en ? 'Ledger rows' : 'ជួរកំណត់ត្រា'} selectedKey={statusFilter === 'ALL' ? undefined : statusFilter}
+          onSelect={key => {setStatusFilter(statusFilter === key ? 'ALL' : key);setSearch('');setViewMode('TABLE');}} />
 
         {/* Conditional: Wishes Wall View or Standard Table */}
         {viewMode === "WISHES" ? (

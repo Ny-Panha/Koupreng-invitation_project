@@ -1653,3 +1653,4 @@
     box-shadow: none;
 }
 
+.events-collection .event-collection-insights{margin:0 0 24px;padding:0 20px;border:1px solid var(--ui-theme-border);border-radius:12px;background:var(--ui-theme-surface)}.event-collection-insights>summary{display:flex;align-items:center;gap:14px;min-height:56px;font-size:13px;font-weight:600;cursor:pointer;color:var(--ui-theme-ink);list-style:none}.event-collection-insights>summary::before{content:'+';font-size:20px;font-weight:400}.event-collection-insights[open]>summary::before{content:'−'}.event-collection-insights>summary>span:last-child{margin-inline-start:auto;color:var(--ui-theme-muted);font-size:12px;font-weight:400}.event-collection-insights .kp-chart{padding:12px 0 20px}.event-collection-insights>summary:focus-visible{outline:3px solid var(--ui-theme-focus);outline-offset:3px}

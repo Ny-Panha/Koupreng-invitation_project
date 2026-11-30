@@ -7,6 +7,7 @@ import { useBackendMessages } from "../../shared/i18n/useBackendMessages";
 import { useEvents } from "./hooks/useEvents";
 import { EventCard } from "./components/EventCard";
 import EventSpotlight from './components/EventSpotlight';
+import EventCollectionInsights from './components/EventCollectionInsights';
 import { EventCalendar } from "./components/EventCalendar";
 import { EventDeleteModal } from "./components/EventDeleteModal";
 import { toast } from "../../shared/ui/toast";
@@ -235,6 +236,7 @@ export function EventsFeature() {
             {loading && drafts.length === 0 && view === 'list' ? <LoadingRegion className="event-spotlight-loading" label={en ? 'Loading your celebrations…' : 'កំពុងទាញយកកម្មវិធីរបស់អ្នក…'}><div className="event-spotlight-skeleton"><div><Skeleton width="45%" /><Skeleton width="80%" height="3rem" /><Skeleton width="60%" /><Skeleton width="55%" height="2.75rem" /></div><Skeleton height="100%" /></div></LoadingRegion> : !error && !hasActiveFilters && view === 'list' && <EventSpotlight events={drafts} today={todayStr} en={en} onManage={handleDashboard} />}
 
             {/* Filter and Search Bar */}
+            {!loading && !error && <EventCollectionInsights events={drafts} en={en} status={status} onStatus={value => updateFilter('status',value)} />}
             <div className="events-filters-container">
                 {/* Period Quick Filter Tabs */}
                 <div className="events-period-tabs" role="group" aria-label={en ? "Event period" : "កាលវេលាកម្មវិធី"}>

@@ -387,6 +387,7 @@ export default function GuestsPage() {
         groups={groups}
         categories={categories}
         onClear={clearFilters}
+        otherActive={Boolean(statusFilter && statusFilter !== 'all')}
         t={t}
       />
 
@@ -394,7 +395,7 @@ export default function GuestsPage() {
         <ErrorState message={error || mutationError} onRetry={refreshData} />
       )}
 
-      {(!serverMode || !pageInfo || hasFilters) && <div className="guest-results-summary" role="status" aria-live="polite">{loading || queryPending ? t("loadingGuests") : serverMode ? (en ? `${filteredGuests.length} / ${matchingRecords ?? '—'} guests` : `${filteredGuests.length} / ${matchingRecords ?? '—'} ភ្ញៀវ`) : t("resultsCount", { shown: filteredGuests.length, total: guests.length })}{hasFilters && <button type="button" className="guest-text-button" onClick={clearFilters}>{t("clearFilters")}</button>}</div>}
+      {(!serverMode || !pageInfo) && <div className="guest-results-summary" role="status" aria-live="polite">{loading || queryPending ? t("loadingGuests") : serverMode ? (en ? `${filteredGuests.length} / ${matchingRecords ?? '—'} guests` : `${filteredGuests.length} / ${matchingRecords ?? '—'} ភ្ញៀវ`) : t("resultsCount", { shown: filteredGuests.length, total: guests.length })}</div>}
       {serverMode && pageInfo && <Pagination page={serverQuery.page} size={serverQuery.size} total={pageInfo.totalElements}
         sizes={[25, 50, 100]} loading={loading || queryPending}
         onSizeChange={size => changeQuery({ size })}
@@ -468,7 +469,6 @@ export default function GuestsPage() {
             showQuickAdd={false}
             onOpenAddGuest={canManageGuests ? () => { setEditingGuest(null); setGuestFormOpen(true); } : undefined}
             isFiltered={hasFilters}
-            onClearFilters={clearFilters}
             onOpenImport={canManageGuests ? () => setImportModalOpen(true) : undefined}
             emptyMessage={
               hasFilters

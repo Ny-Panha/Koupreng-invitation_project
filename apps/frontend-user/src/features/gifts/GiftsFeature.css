@@ -666,7 +666,7 @@
     margin: 0 0 14px;
     padding: 10px 12px;
     background: var(--app-subtle);
-    border-left: 3px solid #B0926A;
+    border: 1px solid var(--app-border);
     border-radius: 8px;
     font-size: 12.5px;
     color: var(--ui-ink);
@@ -1179,3 +1179,4 @@
   .wg-inline-form-row .wg-inline-amount select { flex: 0 0 84px; width: 84px; }
   .wg-inline-actions { justify-content: flex-start; }
 }
+.wg-page .gift-filter-toolbar{display:grid;grid-template-columns:minmax(200px,1.8fr) minmax(130px,.8fr) minmax(150px,1fr) auto;align-items:end;gap:14px}.wg-page .gift-filter-toolbar>label{display:flex;min-width:0;flex-direction:column;gap:7px;font-size:12px;font-weight:600;color:var(--ui-theme-muted)}.wg-page .gift-filter-toolbar select{box-sizing:border-box;min-height:46px;width:100%;border:1px solid var(--ui-theme-control-border);border-radius:10px;background:var(--ui-theme-raised);color:var(--ui-theme-ink);padding:9px 30px 9px 12px;font-size:14px}.wg-page .gift-filter-toolbar .workspace-button{min-height:46px}.wg-page .kp-chart{margin:24px 0}@media(max-width:1024px){.wg-page .gift-filter-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.wg-page .gift-filter-toolbar{grid-template-columns:minmax(0,1fr)}.wg-page .gift-filter-toolbar select{font-size:16px}}

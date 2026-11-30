@@ -303,6 +303,7 @@ export default function HostNav() {
           </nav>
 
           <div className="host-user-actions">
+            <Link to="/app/notifications" className="host-notification-link" aria-label={getNavLabel('notifications')} title={getNavLabel('notifications')}><Bell size={20} strokeWidth={1.7} aria-hidden="true" /></Link>
             <DisplayPreferences compact />
 
             {/* Profile Menu Trigger */}

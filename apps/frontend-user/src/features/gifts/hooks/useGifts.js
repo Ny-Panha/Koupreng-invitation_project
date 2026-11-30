@@ -36,6 +36,7 @@ export function normalizeGift(gift) {
         method: gift.method || "",
         date: gift.date || "",
         note: gift.note || "",
+        ...(gift.status != null ? {status: gift.status} : {}),
     };
 }
 

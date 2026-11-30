@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useLanguageStore } from "@/stores/useLanguageStore";
+import { MemoryRouter } from 'react-router-dom';
 
 const reportState = vi.hoisted(() => ({
   useActiveEventReport: vi.fn(),
@@ -11,6 +12,7 @@ vi.mock("./hooks/useActiveEventReport", () => ({ useActiveEventReport: reportSta
 vi.mock("./components/OwnerReportSummary", () => ({ default: () => null }));
 
 import ReportsPage from "./ReportsPage";
+const mount = () => render(<MemoryRouter><ReportsPage /></MemoryRouter>);
 
 afterEach(cleanup);
 
@@ -38,7 +40,7 @@ describe("user financial report", () => {
   });
 
   it("renders the active event's budget, payment channels, attendance, check-ins, and print action", () => {
-    render(<ReportsPage />);
+    mount();
 
     expect(screen.getByText("Sokha's Birthday")).toBeInTheDocument();
     expect(screen.getByText("Birthday")).toBeInTheDocument();
@@ -57,7 +59,7 @@ describe("user financial report", () => {
   });
 
   it("toggles print preview mode and handles escape key to exit", () => {
-    render(<ReportsPage />);
+    mount();
 
     expect(screen.queryByRole("dialog")).toBeNull();
     const previewBtn = screen.getByRole("button", { name: /Preview/ });
@@ -73,7 +75,7 @@ describe("user financial report", () => {
 
   it("triggers window.print with custom document title for PDF export", () => {
     window.print = vi.fn();
-    render(<ReportsPage />);
+    mount();
 
     const pdfBtn = screen.getByRole("button", { name: /Save as PDF/ });
     fireEvent.click(pdfBtn);
@@ -84,7 +86,7 @@ describe("user financial report", () => {
 
   it("shows an empty state instead of selecting an arbitrary event", () => {
     reportState.useActiveEventReport.mockReturnValue({ sourceData: null, generatedAt: new Date(), loading: false, error: "", reload: vi.fn() });
-    render(<ReportsPage />);
+    mount();
     expect(screen.getByText(/No active event is available/)).toBeInTheDocument();
   });
 
@@ -104,7 +106,7 @@ describe("user financial report", () => {
       error: "",
       reload,
     });
-    const { container } = render(<ReportsPage />);
+    const { container } = mount();
     expect(container.querySelectorAll(".report-amount--income").length).toBeGreaterThan(0);
     expect(container.querySelectorAll('[class*="dark:text-"]').length).toBe(0);
 
@@ -113,7 +115,7 @@ describe("user financial report", () => {
   });
 
   it("isolates the A4 print preview inside .financial-report-page.is-print-preview", () => {
-    const { container } = render(<ReportsPage />);
+    const { container } = mount();
     const screenRoot = container.querySelector(".financial-report-page");
     expect(screenRoot).toBeInTheDocument();
     expect(screenRoot).not.toHaveClass("is-print-preview");

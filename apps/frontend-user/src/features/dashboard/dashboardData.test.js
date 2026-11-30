@@ -16,4 +16,8 @@ describe("BG-03 dashboard aggregate integration", () => {
     budgetService.listItems.mockRejectedValue(new Error("Ledger unavailable")); await expect(loadServerDashboard(42)).rejects.toThrow("Ledger unavailable");
   });
   it("groups display amounts without mixing USD and KHR", () => { expect(groupAmounts([{ currency: "USD", amount: 10 }, { currency: "KHR", amount: 40000 }], "amount")).toEqual({ USD: 10, KHR: 40000 }); });
+  it('sums financial minor units exactly and preserves unavailable values', () => {
+    expect(groupAmounts([{currency:'USD',amount:.1},{currency:'USD',amount:.2},{currency:'KHR',amount:100.25}], 'amount')).toEqual({USD:.3,KHR:100.25});
+    expect(groupAmounts([{currency:'USD',amount:null},{currency:'USD',amount:20}], 'amount')).toEqual({USD:null});
+  });
 });
