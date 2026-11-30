@@ -1,13 +1,11 @@
-import MusicControl from "./components/MusicControl";
 import LoadingScreen from "./components/LoadingScreen";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig } from "framer-motion";
-import { Eye, Languages } from "lucide-react";
 import { demoContent } from "./config/demoContent";
 import AmbientCelebration from "./animations/AmbientCelebration";
 import OpeningCover from "./components/OpeningCover";
 import BirthdayHero from "./components/BirthdayHero";
-import PartySchedule from "./components/PartySchedule";
+import PartySchedule, { BirthdayCalendar } from "./components/PartySchedule";
 import DressCode from "./components/DressCode";
 import MemoryGallery from "./components/MemoryGallery";
 import Gift from "./components/Gift";
@@ -96,25 +94,6 @@ export default function LaVieLayout() {
 
       <AmbientCelebration showDecor={opened} />
 
-      {opened && <div className="lv-top-bar">
-        <span className="lv-preview-chip">
-          <Eye size={14} aria-hidden="true" />
-          <span>{copy("ធៀបគំរូ · La Vie", "Preview · La Vie")}</span>
-        </span>
-        <div className="lv-top-actions">
-          <button
-            type="button"
-            className="lv-icon-pill"
-            onClick={() => setLang((prev) => (prev === "km" ? "en" : "km"))}
-            aria-label={copy("ប្តូរភាសា", "Switch language")}
-          >
-            <Languages size={15} aria-hidden="true" />
-            <span>{lang === "km" ? "EN" : "ខ្មែរ"}</span>
-          </button>
-          <MusicControl musicPlaying={musicPlaying} toggleMusic={toggleMusic} copy={copy} />
-        </div>
-      </div>}
-
       {!ready && <LoadingScreen copy={copy} />}
       <AnimatePresence>
         {ready && !opened && (
@@ -131,11 +110,12 @@ export default function LaVieLayout() {
         <>
           <main className="lv-main">
             <BirthdayHero event={demoContent} copy={copy} />
-            <PartySchedule event={demoContent} lang={lang} copy={copy} />
+            <BirthdayCalendar event={demoContent} lang={lang} copy={copy} />
             <DressCode event={demoContent} copy={copy} />
+            <RSVP copy={copy} />
+            <PartySchedule event={demoContent} copy={copy} />
             <MemoryGallery event={demoContent} copy={copy} />
             <Gift event={demoContent} copy={copy} />
-            <RSVP copy={copy} />
             <Wishes event={demoContent} copy={copy} />
           </main>
 

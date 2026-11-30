@@ -35,6 +35,7 @@ export default function Wishes({ event, copy }) {
         <h2 className="lv-section-title">{copy("ពាក្យជូនពរថ្ងៃខួបកំណើត", "Birthday Wishes")}</h2>
 
         <p className="lv-section-sub">{copy("សាកល្បងប៉ុណ្ណោះ។ ពាក្យជូនពរបង្ហាញរហូតដល់អ្នកផ្ទុកទំព័រឡើងវិញ។", "Preview only. Wishes appear here until you refresh.")}</p>
+        <details className="lv-entry-form"><summary>{copy("សរសេរពាក្យជូនពរ", "Write a wish")}</summary>
         <form className="lv-form-card lv-wish-form" onSubmit={handlePost}>
           <div className="lv-field">
             <label htmlFor="lv-wish-author">{copy("ឈ្មោះរបស់អ្នក", "Your name")}</label>
@@ -62,7 +63,7 @@ export default function Wishes({ event, copy }) {
             <Send size={16} aria-hidden="true" />
             <span>{copy("ផ្ញើពាក្យជូនពរ", "Post Wish")}</span>
           </button>
-        </form>
+        </form></details>
 
         <div className="lv-wish-list" aria-live="polite">
           {wishes.map((w) => (

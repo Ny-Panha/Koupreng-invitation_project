@@ -59,6 +59,7 @@ export default function RSVP({ copy }) {
             </button>
           </div>
         ) : (
+          <details className="lv-entry-form"><summary>{copy("ឆ្លើយតប", "Respond")}</summary>
           <form className="lv-form-card" onSubmit={handleSubmit}>
             <div className="lv-field">
               <label htmlFor="lv-rsvp-name">{copy("ឈ្មោះរបស់អ្នក", "Your name")} *</label>
@@ -133,7 +134,7 @@ export default function RSVP({ copy }) {
               <Send size={16} aria-hidden="true" />
               <span>{pending ? copy("កំពុងបញ្ជាក់…", "Confirming…") : copy("ផ្ញើការបញ្ជាក់", "Confirm RSVP")}</span>
             </button>
-          </form>
+          </form></details>
         )}
 
         <GoldOrnamentDivider />

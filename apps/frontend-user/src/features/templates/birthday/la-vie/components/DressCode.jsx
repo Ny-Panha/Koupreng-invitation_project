@@ -15,7 +15,12 @@ export default function DressCode({ event, copy }) {
         <p className="lv-section-sub">{copy(dressCode.subtitleKm, dressCode.subtitleEn)}</p>
 
         <div className="lv-dress-card">
-          <DressCodeSilhouette />
+          <div className="lv-attire-pair">
+            {["suit","dress"].map(style => <figure key={style}>
+              <DressCodeSilhouette style={style} />
+              <figcaption>{style === "suit" ? copy("ឈុតបុរស", "Evening suit") : copy("រ៉ូបរាត្រី", "Evening dress")}</figcaption>
+            </figure>)}
+          </div>
           <h3>{copy(dressCode.themeTitleKm, dressCode.themeTitleEn)}</h3>
           <p>{copy(dressCode.themeDescKm, dressCode.themeDescEn)}</p>
 

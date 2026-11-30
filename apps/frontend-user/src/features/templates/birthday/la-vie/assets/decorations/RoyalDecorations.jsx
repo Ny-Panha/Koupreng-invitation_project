@@ -7,14 +7,14 @@ export function GoldWaxSeal({ monogram = "LV" }) {
       <defs>
         <radialGradient id="lvWaxOuter" cx="35%" cy="30%" r="70%">
           <stop offset="0%" stopColor="#F5DD93" />
-          <stop offset="45%" stopColor="#C89B3C" />
+          <stop offset="45%" stopColor="#AD7442" />
           <stop offset="85%" stopColor="#8A611C" />
           <stop offset="100%" stopColor="#5C3D0E" />
         </radialGradient>
         <radialGradient id="lvWaxInner" cx="40%" cy="35%" r="65%">
-          <stop offset="0%" stopColor="#E9C972" />
-          <stop offset="60%" stopColor="#B38329" />
-          <stop offset="100%" stopColor="#775114" />
+          <stop offset="0%" stopColor="#D4A970" />
+          <stop offset="60%" stopColor="#A27144" />
+          <stop offset="100%" stopColor="#69402B" />
         </radialGradient>
       </defs>
       {/* Organic wax seal silhouette */}
@@ -22,6 +22,8 @@ export function GoldWaxSeal({ monogram = "LV" }) {
         d="M70 6 C88 5, 107 14, 118 28 C131 44, 136 62, 132 82 C127 103, 113 122, 92 130 C72 137, 47 134, 30 120 C14 106, 6 86, 8 64 C11 42, 23 23, 42 13 C51 8, 61 6, 70 6 Z"
         fill="url(#lvWaxOuter)"
       />
+      <circle cx="70" cy="70" r="57" fill="none" stroke="#5e371e" strokeWidth="3" />
+      <circle cx="69" cy="69" r="55" fill="none" stroke="#e8c38a" strokeWidth="2" />
       {/* Raised inner rim */}
       <circle cx="70" cy="70" r="46" fill="url(#lvWaxInner)" stroke="#F6E2A1" strokeOpacity="0.55" strokeWidth="2.2" />
       <circle cx="70" cy="70" r="40" fill="none" stroke="#5E3E0F" strokeOpacity="0.45" strokeWidth="1.2" />
@@ -34,7 +36,7 @@ export function GoldWaxSeal({ monogram = "LV" }) {
         fontSize="34"
         fontStyle="italic"
         fontWeight="600"
-        fill="#FCE9B2"
+        fill="#653c21" stroke="#edca92" strokeWidth=".65"
         letterSpacing="2"
       >
         {monogram}
@@ -44,16 +46,10 @@ export function GoldWaxSeal({ monogram = "LV" }) {
 }
 
 export function GoldBuntingGarland() {
-  const flags = [
-    { x: 12, y: 10, rot: 14 },
-    { x: 56, y: 24, rot: 10 },
-    { x: 102, y: 34, rot: 6 },
-    { x: 150, y: 40, rot: 2 },
-    { x: 250, y: 40, rot: -2 },
-    { x: 298, y: 34, rot: -6 },
-    { x: 344, y: 24, rot: -10 },
-    { x: 388, y: 10, rot: -14 },
-  ];
+  const flags = Array.from({ length: 18 }, (_, i) => {
+    const t = (i % 9 + 0.5) / 9;
+    return { x: (i < 9 ? 0 : 215) + 215 * t, y: 5 + 78 * t * (1-t), rot: 18 * (1-2*t) };
+  });
   return (
     <svg className="lv-bunting" viewBox="0 0 430 82" preserveAspectRatio="none" aria-hidden="true">
       <defs>
@@ -63,10 +59,10 @@ export function GoldBuntingGarland() {
           <stop offset="100%" stopColor="#8E6720" />
         </linearGradient>
       </defs>
-      <path d="M0 6 Q215 62 430 6" fill="none" stroke="#D4AF37" strokeWidth="1.6" strokeOpacity="0.85" />
+      <path d="M0 5 Q107.5 44 215 5 Q322.5 44 430 5" fill="none" stroke="#D4AF37" strokeWidth="1.6" strokeOpacity="0.85" />
       {flags.map((f, idx) => (
         <g key={idx} transform={`translate(${f.x}, ${f.y}) rotate(${f.rot})`}>
-          <polygon points="0,0 32,0 28,34 16,24 4,34" fill="url(#lvFlagGold)" fillOpacity="0.92" />
+          <polygon points="0,0 20,0 19,27 10,19 2,27" fill="url(#lvFlagGold)" fillOpacity="0.92" />
         </g>
       ))}
     </svg>
@@ -124,9 +120,9 @@ export function GoldOrnamentDivider() {
   );
 }
 
-export function DressCodeSilhouette() {
+export function DressCodeSilhouette({ style }) {
   return (
-    <svg className="lv-dress-svg" viewBox="0 0 180 180" aria-hidden="true">
+    <svg className="lv-dress-svg" viewBox={style === "suit" ? "8 20 100 140" : "74 20 100 140"} aria-hidden="true">
       <g fill="none" stroke="#E2C26B" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" opacity="0.9">
         {/* Gentleman Tuxedo */}
         <path d="M44 46 L58 38 L72 46 L78 88 L72 88 L68 62 L68 148 L59 148 L58 102 L57 148 L48 148 L48 62 L44 88 L38 88 Z" />

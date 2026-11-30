@@ -19,8 +19,22 @@ describe("La Vie birthday preview", () => {
     }
   });
 
+  it("opens the photographic save-the-date before the party and keeps RSVP before the schedule", async () => {
+    render(<MemoryRouter><LaVieLayout /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole("button", { name: "ចុចបើកសំបុត្រអញ្ជើញ" }, { timeout: 3000 }));
+    expect(document.querySelector(".lv-cover").dataset.stage).toBe("glow");
+    expect(await screen.findByRole("heading", { name: /Save the Date/i }, { timeout: 4200 })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "BIRTHDAY PARTY" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "បន្ត" }));
+    expect(await screen.findByRole("heading", { name: "BIRTHDAY PARTY" })).toBeTruthy();
+    expect([...document.querySelectorAll(".lv-main > section")].map(el => el.id)).toEqual([
+      "lv-hero", "lv-calendar", "lv-dresscode", "lv-rsvp", "lv-schedule", "lv-gallery", "lv-gift", "lv-wishes",
+    ]);
+  });
+
   it("validates the guest name and confirms a preview response", async () => {
     render(<RSVP copy={(_, en) => en} />);
+    fireEvent.click(screen.getByText("Respond"));
     const name = screen.getByLabelText(/Your name/);
     fireEvent.change(name, { target: { value: "  " } });
     fireEvent.submit(name.form);

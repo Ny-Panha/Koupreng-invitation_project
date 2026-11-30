@@ -60,7 +60,6 @@ export default function MemoryGallery({ event, copy }) {
               <img
                 src={photo.src}
                 alt={copy(photo.captionKm, photo.captionEn)}
-                loading="lazy"
                 decoding="async"
                 width="480"
                 height="600"
