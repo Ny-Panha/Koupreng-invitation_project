@@ -1,0 +1,85 @@
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Gift,
+  Image,
+  Languages,
+  MessageCircle,
+  Shirt,
+  UserCheck,
+  Volume2,
+  VolumeX,
+  Clock,
+} from "lucide-react";
+
+export default function FloatingNav({ onToggleLang, musicPlaying, onToggleMusic, activeSection, copy }) {
+  const [open, setOpen] = useState(false);
+
+  const navItems = [
+    { id: "lv-calendar", icon: CalendarDays, label: copy("ប្រតិទិន", "Calendar") },
+    { id: "lv-schedule", icon: Clock, label: copy("កម្មវិធី", "Schedule") },
+    { id: "lv-dresscode", icon: Shirt, label: copy("សម្លៀកបំពាក់", "Dress Code") },
+    { id: "lv-gallery", icon: Image, label: copy("រូបថត", "Gallery") },
+    { id: "lv-gift", icon: Gift, label: copy("ចំណងដៃ", "Gift QR") },
+    { id: "lv-rsvp", icon: UserCheck, label: "RSVP" },
+    { id: "lv-wishes", icon: MessageCircle, label: copy("ជូនពរ", "Wishes") },
+  ];
+
+  const jumpTo = (id) => {
+    setOpen(false);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  return (
+    <aside className="lv-float-nav" aria-label={copy("ម៉ឺនុយរហ័ស", "Quick section navigation")}>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="lv-float-drawer"
+            initial={{ opacity: 0, x: 24, scale: 0.96 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: 20, scale: 0.96 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <button type="button" className="lv-drawer-item" onClick={onToggleLang}>
+              <Languages size={17} aria-hidden="true" />
+              <span>{copy("ភាសា (EN)", "Language (ខ្មែរ)")}</span>
+            </button>
+            <button type="button" className="lv-drawer-item" onClick={onToggleMusic} aria-pressed={musicPlaying}>
+              {musicPlaying ? <Volume2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />}
+              <span>{musicPlaying ? copy("បិទតន្ត្រី", "Mute music") : copy("បើកតន្ត្រី", "Play music")}</span>
+            </button>
+            <span className="lv-drawer-sep" aria-hidden="true" />
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`lv-drawer-item${activeSection === item.id ? " is-active" : ""}`}
+                  onClick={() => jumpTo(item.id)}
+                >
+                  <Icon size={17} aria-hidden="true" />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <button
+        type="button"
+        className="lv-float-tab"
+        aria-expanded={open}
+        aria-label={open ? copy("បិទម៉ឺនុយ", "Close menu") : copy("បើកម៉ឺនុយ", "Open quick menu")}
+        onClick={() => setOpen((v) => !v)}
+      >
+        {open ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
+      </button>
+    </aside>
+  );
+}
