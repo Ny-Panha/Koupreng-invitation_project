@@ -121,11 +121,6 @@
   animation: lvTwinkle 6s ease-in-out infinite alternate;
 }
 
-@keyframes lvTwinkle {
-  0% { opacity: 0.45; }
-  100% { opacity: 0.85; }
-}
-
 .lv-confetti-layer {
   position: absolute;
   inset: 0;
@@ -138,23 +133,6 @@
   opacity: 0.72;
   will-change: transform;
   animation: lvConfettiFall linear infinite;
-}
-
-@keyframes lvConfettiFall {
-  0% {
-    transform: translate3d(0, -5vh, 0) rotate(0deg);
-    opacity: 0;
-  }
-  12% {
-    opacity: 0.75;
-  }
-  88% {
-    opacity: 0.65;
-  }
-  100% {
-    transform: translate3d(24px, 106vh, 0) rotate(320deg);
-    opacity: 0;
-  }
 }
 
 .lv-bunting {
@@ -185,11 +163,6 @@
 .lv-balloons--right {
   right: -14px;
   animation-delay: -2.4s;
-}
-
-@keyframes lvBalloonFloat {
-  0% { transform: translate3d(0, 0, 0) rotate(-1.5deg); }
-  100% { transform: translate3d(0, -14px, 0) rotate(1.8deg); }
 }
 
 /* ─── Opening Envelope Cover ─────────────────────────────────────────────── */
@@ -1377,10 +1350,14 @@
   color: var(--lv-gold-bright);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .lv-stardust,
-  .lv-confetti-piece,
-  .lv-balloons {
-    animation: none;
-  }
-}
+.lv-loading {position:fixed; inset:0; z-index:60; display:grid; place-content:center; text-align:center; background:#100f0c; color:#e8d297;}
+.lv-loading span {font:italic 3rem Georgia,serif;}
+.lv-guest-plaque {max-width:100%; overflow-wrap:anywhere;}
+.lv-envelope-seams {background:linear-gradient(to top right,transparent 49.87%,#615032 50%,transparent 50.13%) left bottom/50% 50% no-repeat,linear-gradient(to top left,transparent 49.87%,#615032 50%,transparent 50.13%) right bottom/50% 50% no-repeat;}
+.lv-flap-top {inset:0 0 48%; background:#756040; transition-delay:.22s;}
+.lv-flap-top::after {content:"";position:absolute;inset:0 0 2px;clip-path:inherit;background:linear-gradient(150deg,#2a241c,#100f0c 75%);}
+.lv-save-reveal {border:1px solid #7c6339; padding:clamp(22px,7vw,64px); background:radial-gradient(ellipse at top,#352b19,#100e0a 75%);box-shadow:0 0 65px #c89e3d24;}
+
+.lv-cover-brand {position:absolute;top:0;left:0;right:0;text-align:center;font:italic 1.5rem Georgia,serif;color:#dbbf7f;}
+
+.lv-save-portrait {width:clamp(76px,17vh,150px);aspect-ratio:1;object-fit:cover;object-position:50% 32%;border-radius:50%;margin:0 auto 1rem;border:1px solid #ac8b4d;}

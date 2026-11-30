@@ -1,0 +1,22 @@
+@media (prefers-reduced-motion: reduce) {
+  .lv-stardust,
+  .lv-confetti-piece,
+  .lv-balloons {
+    animation: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .lv-main { width: min(100%, 680px); padding-inline: 40px; }
+  .lv-section { padding-block: 42px; }
+  .lv-hero-inner, .lv-form-card { max-width: 500px; margin-inline: auto; }
+}
+
+@media (min-width: 1024px) {
+  .lv-main { width: min(100%, 920px); }
+  .lv-gallery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lv-calendar-card, .lv-venue-card, .lv-timeline, .lv-wish-list {
+    max-width: 600px;
+    margin-inline: auto;
+  }
+}

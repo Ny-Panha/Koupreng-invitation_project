@@ -1,5 +1,6 @@
+import { scrollReveal } from "../animations/scrollReveal";
 import { motion } from "framer-motion";
-import { DressCodeSilhouette, GoldOrnamentDivider } from "../../assets/RoyalDecorations";
+import { DressCodeSilhouette, GoldOrnamentDivider } from "../assets/decorations/RoyalDecorations";
 
 export default function DressCode({ event, copy }) {
   const { dressCode } = event;
@@ -7,10 +8,7 @@ export default function DressCode({ event, copy }) {
     <section id="lv-dresscode" className="lv-section">
       <motion.div
         className="lv-block"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.55 }}
+        {...scrollReveal}
       >
         <p className="lv-section-kicker">{copy("ការណែនាំសម្លៀកបំពាក់", "ATTIRE GUIDE")}</p>
         <h2 className="lv-section-title">{copy(dressCode.titleKm, dressCode.titleEn)}</h2>

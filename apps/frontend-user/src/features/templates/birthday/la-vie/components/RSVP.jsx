@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { scrollReveal } from "../animations/scrollReveal";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { CheckCircle2, Minus, Plus, Send } from "lucide-react";
-import { GoldOrnamentDivider } from "../../assets/RoyalDecorations";
+import { GoldOrnamentDivider } from "../assets/decorations/RoyalDecorations";
 
 export default function RSVP({ copy }) {
   const [name, setName] = useState("");
@@ -10,24 +11,34 @@ export default function RSVP({ copy }) {
   const [note, setNote] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
+  const [pending, setPending] = useState(false);
+  const [invalid, setInvalid] = useState(false);
+  const timer = useRef();
+  useEffect(() => () => clearTimeout(timer.current), []);
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!name.trim()) return;
-    setSubmitted(true);
+    if (!name.trim()) {
+      setInvalid(true);
+      return;
+    }
+    setPending(true);
+    timer.current = setTimeout(() => {
+      setPending(false);
+      setSubmitted(true);
+    }, 350);
   };
 
   return (
     <section id="lv-rsvp" className="lv-section">
       <motion.div
         className="lv-block"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.55 }}
+        {...scrollReveal}
       >
         <p className="lv-section-kicker">{copy("បញ្ជាក់ការចូលរួម", "RSVP")}</p>
         <h2 className="lv-section-title">{copy("សូមឆ្លើយតបការអញ្ជើញ", "Will You Join Us?")}</h2>
 
+        <p className="lv-section-sub">{copy("សាកល្បងប៉ុណ្ណោះ។ ចម្លើយរបស់អ្នកបង្ហាញតែក្នុងទំព័រនេះ។", "Preview only. Your response stays on this page.")}</p>
         {submitted ? (
           <div className="lv-rsvp-done" role="status" aria-live="polite">
             <CheckCircle2 size={36} strokeWidth={1.5} aria-hidden="true" />
@@ -56,7 +67,7 @@ export default function RSVP({ copy }) {
                 type="text"
                 required
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => { setName(e.target.value); setInvalid(false); }}
                 placeholder={copy("បញ្ចូលឈ្មោះភ្ញៀវ…", "Enter your full name…")}
               />
             </div>
@@ -117,9 +128,10 @@ export default function RSVP({ copy }) {
               />
             </div>
 
-            <button type="submit" className="lv-gold-solid-btn">
+            {invalid && <p role="alert">{copy("សូមបញ្ចូលឈ្មោះរបស់អ្នក។", "Please enter your name.")}</p>}
+            <button type="submit" disabled={pending} className="lv-gold-solid-btn">
               <Send size={16} aria-hidden="true" />
-              <span>{copy("ផ្ញើការបញ្ជាក់", "Confirm RSVP")}</span>
+              <span>{pending ? copy("កំពុងបញ្ជាក់…", "Confirming…") : copy("ផ្ញើការបញ្ជាក់", "Confirm RSVP")}</span>
             </button>
           </form>
         )}

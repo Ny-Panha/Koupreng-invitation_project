@@ -15,7 +15,7 @@ import {
   Clock,
 } from "lucide-react";
 
-export default function FloatingNav({ onToggleLang, musicPlaying, onToggleMusic, activeSection, copy }) {
+export default function FloatingMenu({ onToggleLang, musicPlaying, onToggleMusic, activeSection, copy }) {
   const [open, setOpen] = useState(false);
 
   const navItems = [
@@ -23,14 +23,14 @@ export default function FloatingNav({ onToggleLang, musicPlaying, onToggleMusic,
     { id: "lv-schedule", icon: Clock, label: copy("កម្មវិធី", "Schedule") },
     { id: "lv-dresscode", icon: Shirt, label: copy("សម្លៀកបំពាក់", "Dress Code") },
     { id: "lv-gallery", icon: Image, label: copy("រូបថត", "Gallery") },
-    { id: "lv-gift", icon: Gift, label: copy("ចំណងដៃ", "Gift QR") },
+    { id: "lv-gift", icon: Gift, label: copy("ចំណងដៃ", "Gifts") },
     { id: "lv-rsvp", icon: UserCheck, label: "RSVP" },
     { id: "lv-wishes", icon: MessageCircle, label: copy("ជូនពរ", "Wishes") },
   ];
 
   const jumpTo = (id) => {
     setOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
   };
 
   return (

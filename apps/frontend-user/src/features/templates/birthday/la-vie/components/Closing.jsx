@@ -1,10 +1,11 @@
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Crown } from "lucide-react";
 
 export default function Closing({ event, copy }) {
   return (
     <footer className="lv-closing">
-      <div className="lv-closing-inner">
+      <motion.div className="lv-closing-inner" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.45 }}>
         <p className="lv-closing-thank">
           {copy(
             "សូមថ្លែងអំណរគុណដល់វត្តមាន និងពាក្យជូនពរដ៏កក់ក្តៅរបស់លោកអ្នក។",
@@ -24,7 +25,7 @@ export default function Closing({ event, copy }) {
           <ArrowLeft size={15} aria-hidden="true" />
           <span>{copy("ត្រឡប់ទៅកាតាឡុកគំរូ", "Back to template collection")}</span>
         </Link>
-      </div>
+      </motion.div>
     </footer>
   );
 }

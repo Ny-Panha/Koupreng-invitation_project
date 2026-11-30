@@ -1,0 +1,26 @@
+@keyframes lvTwinkle {
+  0% { opacity: 0.45; }
+  100% { opacity: 0.85; }
+}
+
+@keyframes lvConfettiFall {
+  0% {
+    transform: translate3d(0, -5vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.75;
+  }
+  88% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(24px, 106vh, 0) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+@keyframes lvBalloonFloat {
+  0% { transform: translate3d(0, 0, 0) rotate(-1.5deg); }
+  100% { transform: translate3d(0, -14px, 0) rotate(1.8deg); }
+}
