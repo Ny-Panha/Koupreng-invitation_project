@@ -1,19 +1,23 @@
+import MusicControl from "./components/MusicControl";
+import LoadingScreen from "./components/LoadingScreen";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence } from "framer-motion";
-import { Eye, Languages, Volume2, VolumeX } from "lucide-react";
-import { LA_VIE_MOCK_EVENT } from "./config/mockBirthdayEvent";
+import { AnimatePresence, MotionConfig } from "framer-motion";
+import { Eye, Languages } from "lucide-react";
+import { demoContent } from "./config/demoContent";
 import AmbientCelebration from "./animations/AmbientCelebration";
-import OpeningCover from "./components/OpeningCover/OpeningCover";
-import BirthdayHero from "./components/BirthdayHero/BirthdayHero";
-import EventSchedule from "./components/EventSchedule/EventSchedule";
-import DressCode from "./components/DressCode/DressCode";
-import MemoryGallery from "./components/MemoryGallery/MemoryGallery";
-import GiftQR from "./components/GiftQR/GiftQR";
-import RSVP from "./components/RSVP/RSVP";
-import Wishes from "./components/Wishes/Wishes";
-import FloatingNav from "./components/FloatingNav/FloatingNav";
-import Closing from "./components/Closing/Closing";
+import OpeningCover from "./components/OpeningCover";
+import BirthdayHero from "./components/BirthdayHero";
+import PartySchedule from "./components/PartySchedule";
+import DressCode from "./components/DressCode";
+import MemoryGallery from "./components/MemoryGallery";
+import Gift from "./components/Gift";
+import RSVP from "./components/RSVP";
+import Wishes from "./components/Wishes";
+import FloatingMenu from "./components/FloatingMenu";
+import Closing from "./components/Closing";
 import "./styles/la-vie.css";
+import "./styles/animations.css";
+import "./styles/responsive.css";
 
 const SECTION_IDS = [
   "lv-hero",
@@ -26,12 +30,29 @@ const SECTION_IDS = [
   "lv-wishes",
 ];
 
-export default function LaVieBirthdayPage() {
+export default function LaVieLayout() {
   const [lang, setLang] = useState("km");
   const [opened, setOpened] = useState(false);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [activeSection, setActiveSection] = useState("lv-hero");
   const audioRef = useRef(null);
+
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const image = new Image();
+    image.src = demoContent.celebrant.portrait;
+    let active = true;
+    const finish = () => { if (active) setReady(true); };
+    const timeout = setTimeout(finish, 1800);
+    Promise.all([image.decode?.()?.catch(() => {}), new Promise(resolve => setTimeout(resolve, 320))]).then(finish);
+    return () => { active = false; clearTimeout(timeout); };
+  }, []);
+  useEffect(() => {
+    if (opened) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [opened]);
 
   const copy = (km, en) => (lang === "en" ? en : km);
 
@@ -51,18 +72,7 @@ export default function LaVieBirthdayPage() {
     }
   };
 
-  const handleOpened = () => {
-    setOpened(true);
-    const audio = audioRef.current;
-    if (audio && !musicPlaying) {
-      audio
-        .play()
-        .then(() => setMusicPlaying(true))
-        .catch(() => {
-          /* Browser autoplay policy may block until user taps music button */
-        });
-    }
-  };
+  const handleOpened = () => setOpened(true);
 
   useEffect(() => {
     if (!opened || typeof IntersectionObserver === "undefined") return undefined;
@@ -81,15 +91,15 @@ export default function LaVieBirthdayPage() {
   }, [opened]);
 
   return (
-    <div className="lv-page" lang={lang} data-template-renderer="birthday-la-vie">
-      <audio ref={audioRef} src={LA_VIE_MOCK_EVENT.musicUrl} loop preload="none" />
+    <MotionConfig reducedMotion="user"><div className="lv-page" lang={lang} data-template-renderer="birthday-la-vie">
+      <audio ref={audioRef} src={demoContent.musicUrl} loop preload="none" />
 
       <AmbientCelebration showDecor={opened} />
 
-      <div className="lv-top-bar">
+      {opened && <div className="lv-top-bar">
         <span className="lv-preview-chip">
           <Eye size={14} aria-hidden="true" />
-          <span>{copy("ធៀបគំរូ · Royal Celebration 001", "Preview · Royal Celebration 001")}</span>
+          <span>{copy("ធៀបគំរូ · La Vie", "Preview · La Vie")}</span>
         </span>
         <div className="lv-top-actions">
           <button
@@ -101,22 +111,15 @@ export default function LaVieBirthdayPage() {
             <Languages size={15} aria-hidden="true" />
             <span>{lang === "km" ? "EN" : "ខ្មែរ"}</span>
           </button>
-          <button
-            type="button"
-            className="lv-icon-pill"
-            onClick={toggleMusic}
-            aria-pressed={musicPlaying}
-            aria-label={musicPlaying ? copy("បិទតន្ត្រី", "Mute music") : copy("បើកតន្ត្រី", "Play music")}
-          >
-            {musicPlaying ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
-          </button>
+          <MusicControl musicPlaying={musicPlaying} toggleMusic={toggleMusic} copy={copy} />
         </div>
-      </div>
+      </div>}
 
+      {!ready && <LoadingScreen copy={copy} />}
       <AnimatePresence>
-        {!opened && (
+        {ready && !opened && (
           <OpeningCover
-            event={LA_VIE_MOCK_EVENT}
+            event={demoContent}
             lang={lang}
             copy={copy}
             onOpened={handleOpened}
@@ -127,18 +130,18 @@ export default function LaVieBirthdayPage() {
       {opened && (
         <>
           <main className="lv-main">
-            <BirthdayHero event={LA_VIE_MOCK_EVENT} copy={copy} />
-            <EventSchedule event={LA_VIE_MOCK_EVENT} lang={lang} copy={copy} />
-            <DressCode event={LA_VIE_MOCK_EVENT} copy={copy} />
-            <MemoryGallery event={LA_VIE_MOCK_EVENT} copy={copy} />
-            <GiftQR event={LA_VIE_MOCK_EVENT} copy={copy} />
+            <BirthdayHero event={demoContent} copy={copy} />
+            <PartySchedule event={demoContent} lang={lang} copy={copy} />
+            <DressCode event={demoContent} copy={copy} />
+            <MemoryGallery event={demoContent} copy={copy} />
+            <Gift event={demoContent} copy={copy} />
             <RSVP copy={copy} />
-            <Wishes event={LA_VIE_MOCK_EVENT} copy={copy} />
+            <Wishes event={demoContent} copy={copy} />
           </main>
 
-          <Closing event={LA_VIE_MOCK_EVENT} copy={copy} />
+          <Closing event={demoContent} copy={copy} />
 
-          <FloatingNav
+          <FloatingMenu
             lang={lang}
             onToggleLang={() => setLang((prev) => (prev === "km" ? "en" : "km"))}
             musicPlaying={musicPlaying}
@@ -148,6 +151,6 @@ export default function LaVieBirthdayPage() {
           />
         </>
       )}
-    </div>
+    </div></MotionConfig>
   );
 }

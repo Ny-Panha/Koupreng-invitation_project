@@ -1,7 +1,8 @@
+import { scrollReveal } from "../animations/scrollReveal";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { MessageSquareHeart, Send } from "lucide-react";
-import { GoldOrnamentDivider } from "../../assets/RoyalDecorations";
+import { GoldOrnamentDivider } from "../assets/decorations/RoyalDecorations";
 
 export default function Wishes({ event, copy }) {
   const [wishes, setWishes] = useState(event.initialWishes);
@@ -28,14 +29,12 @@ export default function Wishes({ event, copy }) {
     <section id="lv-wishes" className="lv-section">
       <motion.div
         className="lv-block"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.55 }}
+        {...scrollReveal}
       >
         <p className="lv-section-kicker">{copy("សៀវភៅជូនពរ", "GUESTBOOK")}</p>
         <h2 className="lv-section-title">{copy("ពាក្យជូនពរថ្ងៃខួបកំណើត", "Birthday Wishes")}</h2>
 
+        <p className="lv-section-sub">{copy("សាកល្បងប៉ុណ្ណោះ។ ពាក្យជូនពរបង្ហាញរហូតដល់អ្នកផ្ទុកទំព័រឡើងវិញ។", "Preview only. Wishes appear here until you refresh.")}</p>
         <form className="lv-form-card lv-wish-form" onSubmit={handlePost}>
           <div className="lv-field">
             <label htmlFor="lv-wish-author">{copy("ឈ្មោះរបស់អ្នក", "Your name")}</label>

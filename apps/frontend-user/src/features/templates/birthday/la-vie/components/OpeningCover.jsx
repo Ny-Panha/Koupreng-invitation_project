@@ -1,20 +1,28 @@
-import { useState } from "react";
+import { openingTiming } from "../animations/opening";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles } from "lucide-react";
-import { GoldWaxSeal } from "../../assets/RoyalDecorations";
+import { GoldWaxSeal } from "../assets/decorations/RoyalDecorations";
 
 export default function OpeningCover({ event, lang, copy, onOpened }) {
   const [stage, setStage] = useState("sealed"); // sealed -> opening -> saveTheDate
 
+  const timers = useRef([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const guest = new URLSearchParams(window.location.search).get("guest")?.trim();
   const handleOpen = () => {
     if (stage !== "sealed") return;
-    setStage("opening");
-    window.setTimeout(() => {
-      setStage("saveTheDate");
-    }, 850);
-    window.setTimeout(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       onOpened();
-    }, 2400);
+      return;
+    }
+    setStage("opening");
+    timers.current.push(window.setTimeout(() => {
+      setStage("saveTheDate");
+    }, openingTiming.release));
+    timers.current.push(window.setTimeout(() => {
+      onOpened();
+    }, openingTiming.revealComplete));
   };
 
   return (
@@ -37,7 +45,7 @@ export default function OpeningCover({ event, lang, copy, onOpened }) {
             className="lv-cover-inner"
             exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.4 } }}
           >
-            {/* Arched golden title on top flap */}
+            <span className="lv-cover-brand">La Vie</span>
             <div className={`lv-cover-top${stage === "opening" ? " is-lifting" : ""}`}>
               <svg className="lv-arched-svg" viewBox="0 0 340 86" aria-hidden="true">
                 <defs>
@@ -63,12 +71,12 @@ export default function OpeningCover({ event, lang, copy, onOpened }) {
                 animate={
                   stage === "opening"
                     ? { scale: 1.35, opacity: 0, rotate: 18 }
-                    : { scale: [1, 1.03, 1] }
+                    : { scale: 1 }
                 }
                 transition={
                   stage === "opening"
                     ? { duration: 0.55, ease: [0.16, 1, 0.3, 1] }
-                    : { duration: 2.8, repeat: Infinity, ease: "easeInOut" }
+                    : { duration: 0.15 }
                 }
               >
                 <GoldWaxSeal monogram={event.monogram} />
@@ -85,7 +93,7 @@ export default function OpeningCover({ event, lang, copy, onOpened }) {
                 {copy(event.guest.salutationKm, event.guest.salutationEn)}
               </p>
               <div className="lv-guest-plaque">
-                <span>{copy(event.guest.nameKm, event.guest.nameEn)}</span>
+                <span>{guest || copy(event.guest.nameKm, event.guest.nameEn)}</span>
               </div>
               <p className="lv-cover-date">
                 {copy(event.date.displayKm, event.date.displayEn)}
@@ -101,6 +109,7 @@ export default function OpeningCover({ event, lang, copy, onOpened }) {
             exit={{ opacity: 0, y: -24 }}
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           >
+            <img className="lv-save-portrait" src={event.celebrant.portrait} alt="" />
             <p className="lv-save-kicker">{copy("សូមចងចាំថ្ងៃពិសេស", "SAVE THE DATE")}</p>
             <h1 className="lv-save-date">{copy(event.date.displayKm, event.date.displayEn)}</h1>
             <p className="lv-save-name">

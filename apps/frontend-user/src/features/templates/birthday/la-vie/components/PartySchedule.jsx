@@ -1,6 +1,8 @@
+import { scrollReveal } from "../animations/scrollReveal";
+import Venue from "./Venue";
 import { motion } from "framer-motion";
-import { CalendarDays, MapPin, ExternalLink, Utensils, Cake, Music, Sparkles } from "lucide-react";
-import { GoldOrnamentDivider } from "../../assets/RoyalDecorations";
+import { CalendarDays, Utensils, Cake, Music, Sparkles } from "lucide-react";
+import { GoldOrnamentDivider } from "../assets/decorations/RoyalDecorations";
 
 const ICONS = {
   utensils: Utensils,
@@ -12,7 +14,7 @@ const ICONS = {
 const WEEKDAYS_KM = ["អា", "ច", "អ", "ព", "ព្រ", "សុ", "ស"];
 const WEEKDAYS_EN = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
-export default function EventSchedule({ event, lang, copy }) {
+export default function PartySchedule({ event, lang, copy }) {
   const { year, monthIndex, dayOfMonth } = event.date;
   const firstDay = new Date(year, monthIndex, 1).getDay();
   const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
@@ -28,10 +30,7 @@ export default function EventSchedule({ event, lang, copy }) {
       <section id="lv-calendar" className="lv-section">
         <motion.div
           className="lv-block"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.55 }}
+          {...scrollReveal}
         >
           <p className="lv-section-kicker">{copy("កាលបរិច្ឆេទ និងទីតាំង", "DATE & VENUE")}</p>
           <h2 className="lv-section-title">{copy(event.date.monthLabelKm, event.date.monthLabelEn)}</h2>
@@ -54,22 +53,7 @@ export default function EventSchedule({ event, lang, copy }) {
             </div>
           </div>
 
-          <div className="lv-venue-card">
-            <div className="lv-venue-icon">
-              <MapPin size={20} aria-hidden="true" />
-            </div>
-            <h3>{copy(event.venue.nameKm, event.venue.nameEn)}</h3>
-            <p>{copy(event.venue.addressKm, event.venue.addressEn)}</p>
-            <a
-              href={event.venue.mapUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="lv-gold-outline-btn"
-            >
-              <span>{copy("បើកផែនទី Google Maps", "Open in Google Maps")}</span>
-              <ExternalLink size={15} aria-hidden="true" />
-            </a>
-          </div>
+          <Venue event={event} copy={copy} />
 
           <GoldOrnamentDivider />
         </motion.div>
@@ -79,10 +63,7 @@ export default function EventSchedule({ event, lang, copy }) {
       <section id="lv-schedule" className="lv-section">
         <motion.div
           className="lv-block"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.55 }}
+          {...scrollReveal}
         >
           <p className="lv-section-kicker">{copy("កម្មវិធីរាត្រី", "THE EVENING")}</p>
           <h2 className="lv-section-title">{copy("លំហូរកម្មវិធី", "Event Schedule")}</h2>

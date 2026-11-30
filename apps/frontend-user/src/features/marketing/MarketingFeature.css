@@ -1948,3 +1948,7 @@
 :root[data-color-mode="dark"] .kp-stage-controls button[aria-pressed="true"] { background: var(--ui-theme-action); color: var(--ui-theme-on-action); border-color: var(--ui-theme-action); }
 :root[data-color-mode="dark"] .kp-faq details { background: transparent; border-color: var(--ui-theme-border); }
 
+
+.kp-birthday-card {display:flex; align-items:center; gap:clamp(1.5rem,5vw,4rem); padding:1.5rem; background:#f5f0e8; color:#30271a; border-radius:1rem;}
+.kp-birthday-card img {width:clamp(96px,25vw,180px); height:auto; border-radius:.45rem;}
+.kp-birthday-card h3 {font:clamp(2rem,5vw,4rem)/1.2 Georgia,serif; margin:.25em 0;}

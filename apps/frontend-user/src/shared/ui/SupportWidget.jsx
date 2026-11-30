@@ -1,3 +1,4 @@
+import laVie from "../../features/templates/birthday/la-vie/config/template.json";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { MessageSquare, X, ArrowUpRight } from "lucide-react";
@@ -31,6 +32,7 @@ function PublicSupport() {
 
 export default function SupportWidget() {
   const { pathname, search } = useLocation();
+  if (pathname.replace(/\/$/, "") === laVie.previewPath) return null;
   if (new URLSearchParams(search).get("embed") === "demo" && /^\/templates\/[^/]+$/.test(pathname)) return null;
   if (pathname.replace(/\/$/, "") === "/contact") return null;
   return publicRoutes.has(pathname.replace(/\/$/, "") || "/")

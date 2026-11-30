@@ -1,7 +1,10 @@
-import abaQrImage from "@/assets/qr/aba_khqr_clean.png";
-import bgMusicUrl from "@/assets/music/Instrumental Wedding Music (VioSounds Cover).m4a";
+import bgMusicUrl from "../assets/audio/celebration-theme.m4a";
+import portrait from "../assets/photos/sokha.webp";
+import cake from "../assets/photos/birthday-cake.webp";
+import toast from "../assets/photos/birthday-toast.webp";
+import dinner from "../assets/photos/birthday-dinner.webp";
 
-export const LA_VIE_MOCK_EVENT = {
+export const demoContent = {
   templateId: "birthday-la-vie-001",
   templateCode: "la-vie",
   monogram: "LV",
@@ -14,7 +17,7 @@ export const LA_VIE_MOCK_EVENT = {
     titleEn: "ROYAL BIRTHDAY CELEBRATION",
     subtitleKm: "គម្រប់ខួប ២៥ ឆ្នាំ",
     subtitleEn: "25th Milestone Soirée",
-    portrait: "/images/wedding/couple-studio-cake.webp",
+    portrait: portrait,
     welcomeKm:
       "ដោយក្តីរីករាយ និងមោទនភាព យើងខ្ញុំសូមគោរពអញ្ជើញភ្ញៀវកិត្តិយស មិត្តភក្តិ និងក្រុមគ្រួសារ ចូលរួមអបអរសាទររាត្រីខួបកំណើតដ៏កក់ក្តៅនេះ។",
     welcomeEn:
@@ -27,25 +30,25 @@ export const LA_VIE_MOCK_EVENT = {
     nameEn: "Honored Guest",
   },
   date: {
-    iso: "2026-11-23T17:00:00+07:00",
-    displayKm: "២៣.១១.២០២៦",
-    displayEn: "23 . 11 . 2026",
-    pillDayKm: "អាទិត្យ",
-    pillDayEn: "Sunday",
+    iso: "2027-11-23T17:00:00+07:00",
+    displayKm: "២៣.១១.២០២៧",
+    displayEn: "23 . 11 . 2027",
+    pillDayKm: "អង្គារ",
+    pillDayEn: "Tuesday",
     pillDateKm: "២៣ វិច្ឆិកា",
     pillDateEn: "23 November",
-    year: 2026,
+    year: 2027,
     monthIndex: 10, // November (0-indexed)
     dayOfMonth: 23,
-    monthLabelKm: "វិច្ឆិកា ២០២៦",
-    monthLabelEn: "November 2026",
+    monthLabelKm: "វិច្ឆិកា ២០២៧",
+    monthLabelEn: "November 2027",
   },
   venue: {
     nameKm: "សណ្ឋាគារ រ៉ូយ៉ាល់ ផាលេស ភ្នំពេញ",
     nameEn: "The Royal Pavilion, Phnom Penh",
     addressKm: "ផ្លូវ ៣៤៧ កែងផ្លូវ ៥២៨ សង្កាត់បឹងកក់១ ខណ្ឌទួលគោក រាជធានីភ្នំពេញ",
     addressEn: "St. 347 & 528, Boeung Kak 1, Toul Kork, Phnom Penh",
-    mapUrl: "https://maps.google.com/?q=Phnom+Penh+Toul+Kork+Cambodia",
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=Street+347+and+528+Toul+Kork+Phnom+Penh",
   },
   schedule: [
     {
@@ -100,47 +103,27 @@ export const LA_VIE_MOCK_EVENT = {
   gallery: [
     {
       id: "g1",
-      src: "/images/wedding/couple-studio-cake.webp",
-      captionKm: "ពេលវេលាផ្អែមល្ហែមនៃថ្ងៃពិសេស",
-      captionEn: "Sweetest milestone moment",
+      src: portrait,
+      captionKm: "រូបថតម្ចាស់ខួប",
+      captionEn: "Birthday portrait",
     },
     {
       id: "g2",
-      src: "/images/wedding/couple-banquet-night.webp",
-      captionKm: "រាត្រីដ៏ភ្លឺចែងចាំង",
-      captionEn: "A radiant evening celebration",
+      src: cake,
+      captionKm: "ទៀនលើនំខួបកំណើត",
+      captionEn: "Birthday candles",
     },
     {
       id: "g3",
-      src: "/images/wedding/couple-celebration-confetti.webp",
-      captionKm: "ស្នាមញញឹម និងភាពរីករាយ",
-      captionEn: "Joy and golden confetti",
+      src: toast,
+      captionKm: "លើកកែវជាមួយមិត្តភក្តិ",
+      captionEn: "A toast with friends",
     },
     {
       id: "g4",
-      src: "/images/wedding/couple-studio-bow.webp",
-      captionKm: "អនុស្សាវរីយ៍ប្រចាំឆ្នាំ",
-      captionEn: "Timeless portrait",
-    },
-  ],
-  gifts: [
-    {
-      id: "aba-usd",
-      bank: "ABA Bank",
-      currency: "USD",
-      holder: "SOKHA VATHANA",
-      accountMasked: "•••• •••• 3456",
-      accountNumber: "001 234 567 3456",
-      qrImage: abaQrImage,
-    },
-    {
-      id: "aba-khr",
-      bank: "ABA Bank",
-      currency: "KHR",
-      holder: "SOKHA VATHANA",
-      accountMasked: "•••• •••• 8910",
-      accountNumber: "001 987 654 8910",
-      qrImage: abaQrImage,
+      src: dinner,
+      captionKm: "អាហារពេលល្ងាចក្រោមពន្លឺទៀន",
+      captionEn: "Dinner by candlelight",
     },
   ],
   initialWishes: [
@@ -159,7 +142,7 @@ export const LA_VIE_MOCK_EVENT = {
     {
       id: "w3",
       author: "វិសាល & ម៉ាលី",
-      message: "រីករាយថ្ងៃខួបកំណើត! ជួបគ្នារាត្រីថ្ងៃអាទិត្យណា។",
+      message: "រីករាយថ្ងៃខួបកំណើត! ជួបគ្នារាត្រីថ្ងៃអង្គារណា។",
       createdAt: "Yesterday",
     },
   ],
