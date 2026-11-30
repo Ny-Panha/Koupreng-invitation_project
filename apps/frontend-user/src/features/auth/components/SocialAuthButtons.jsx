@@ -640,30 +640,40 @@ export default function SocialAuthButtons({ redirectTo = "/app/events", mode = "
 /* ─── GoogleSignInButton ─────────────────────────────────────
    Google requires the visible button rendered by its Identity Services SDK.
 ──────────────────────────────────────────────────────────── */
+let initializedGoogleClientId = null;
+let latestGoogleCredentialHandler = null;
+
 function GoogleSignInButton({ clientId, onSuccess, onError, busy, onBusyChange, lang = "km" }) {
   const containerRef = useRef(null);
   const [ready, setReady] = useState(false);
   const isKm = lang === "km";
 
   useEffect(() => {
+    latestGoogleCredentialHandler = async (response) => {
+      if (!response?.credential) { onError("Google did not return a credential."); return; }
+      debugSocialAuth("Google returned an ID token credential");
+      onBusyChange(true);
+      try { await onSuccess(response.credential); }
+      catch (e) { onError(e.message || "Google login failed."); }
+      finally { onBusyChange(false); }
+    };
+  }, [onSuccess, onError, onBusyChange]);
+
+  useEffect(() => {
     let cancelled = false;
     function init() {
       if (cancelled || !containerRef.current || !window.google?.accounts?.id) return;
       try {
-        window.google.accounts.id.initialize({
-          client_id: clientId,
-          callback: async (response) => {
-            if (!response?.credential) { onError("Google did not return a credential."); return; }
-            debugSocialAuth("Google returned an ID token credential");
-            onBusyChange(true);
-            try { await onSuccess(response.credential); }
-            catch (e) { onError(e.message || "Google login failed."); }
-            finally { onBusyChange(false); }
-          },
-          ux_mode: "popup",
-          auto_select: false,
-          cancel_on_tap_outside: true,
-        });
+        if (initializedGoogleClientId !== clientId) {
+          window.google.accounts.id.initialize({
+            client_id: clientId,
+            callback: (response) => latestGoogleCredentialHandler?.(response),
+            ux_mode: "popup",
+            auto_select: false,
+            cancel_on_tap_outside: true,
+          });
+          initializedGoogleClientId = clientId;
+        }
         containerRef.current.innerHTML = "";
         window.google.accounts.id.renderButton(containerRef.current, {
           type: "standard", theme: "outline", size: "large",
