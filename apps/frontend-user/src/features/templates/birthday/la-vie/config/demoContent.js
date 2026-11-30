@@ -84,22 +84,6 @@ export const demoContent = {
       icon: "sparkles",
     },
   ],
-  dressCode: {
-    titleKm: "សម្លៀកបំពាក់",
-    titleEn: "Dress Code",
-    subtitleKm: "សូមអញ្ជើញស្លៀកពាក់តាមពណ៌ប្រចាំកម្មវិធី ដើម្បីបង្កើនភាពស្រស់ស្អាតនៃរាត្រីនេះ",
-    subtitleEn: "We kindly suggest attire in our evening palette to harmonize the celebration",
-    themeTitleKm: "រាត្រីខ្មៅ និងមាស (Black & Gold Elegance)",
-    themeTitleEn: "Black & Gold Evening Elegance",
-    themeDescKm: "សម្លៀកបំពាក់ផ្លូវការ ឬសំលៀកបំពាក់រាត្រីពណ៌ខ្មៅ មាស ឬសាំប៉ាញ។",
-    themeDescEn: "Formal evening wear or cocktail attire in obsidian black, brushed gold, or champagne.",
-    swatches: [
-      { hex: "#0C0C0F", nameKm: "ខ្មៅរាត្រី", nameEn: "Obsidian" },
-      { hex: "#D4AF37", nameKm: "មាសប្រណិត", nameEn: "Royal Gold" },
-      { hex: "#E8D297", nameKm: "សាំប៉ាញ", nameEn: "Champagne" },
-      { hex: "#F5EFE3", nameKm: "ភ្លុកស", nameEn: "Warm Ivory" },
-    ],
-  },
   gallery: [
     {
       id: "g1",

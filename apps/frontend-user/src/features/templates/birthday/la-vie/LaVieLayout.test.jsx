@@ -28,7 +28,7 @@ describe("La Vie birthday preview", () => {
     fireEvent.click(screen.getByRole("button", { name: "បន្ត" }));
     expect(await screen.findByRole("heading", { name: "BIRTHDAY PARTY" })).toBeTruthy();
     expect([...document.querySelectorAll(".lv-main > section")].map(el => el.id)).toEqual([
-      "lv-hero", "lv-calendar", "lv-dresscode", "lv-rsvp", "lv-schedule", "lv-gallery", "lv-gift", "lv-wishes",
+      "lv-hero", "lv-calendar", "lv-rsvp", "lv-schedule", "lv-gallery", "lv-gift", "lv-wishes",
     ]);
   });
 

@@ -77,10 +77,6 @@
 .lv-float-tab { width:32px; height:44px; }
 @media (prefers-reduced-motion:reduce) { .lv-opening-shower,.lv-wax-button::before {display:none;} }
 
-.lv-attire-pair {display:grid;gap:20px;justify-content:center;}
-.lv-attire-pair figure {margin:0;padding:16px 24px;background:linear-gradient(150deg,#37302a,#201d20);border:1px solid #625438;border-radius:12px;}
-.lv-attire-pair .lv-dress-svg {width:100px;height:130px;}
-.lv-attire-pair figcaption {font-size:13px;color:#e6ce96;}
 
 .lv-envelope-seams { background:none; }
 .lv-bottom-seams { position:absolute;inset:0;width:100%;height:100%; }
