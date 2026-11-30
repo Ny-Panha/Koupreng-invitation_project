@@ -1,8 +1,6 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowUpRight, CheckCircle2, Maximize2, Play, RotateCcw, Sparkles, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { RotateCcw } from "lucide-react";
 import PhoneFrame from "../../../shared/ui/PhoneFrame";
-import Modal from "../../../shared/ui/Modal";
 import { PHONE_PREVIEW } from "../../../shared/preview/previewDevices";
 import { usePrefersReducedMotion } from "../../../shared/hooks/usePrefersReducedMotion";
 import LandingPhoto from "./LandingPhoto";
@@ -22,18 +20,29 @@ function SamplePoster({ copy }) {
   );
 }
 
-function DemoDevice({ copy, interactive = false, onToggleInteractive, onClose, deviceName, large = false, openerRef, ariaControls, ariaHaspopup }) {
-  const viewport = useRef(null), iframe = useRef(null), root = useRef(null);
-  const [scale, setScale] = useState(0.65), [ready, setReady] = useState(false), [failed, setFailed] = useState(false);
-  const [attempt, setAttempt] = useState(0), [straight, setStraight] = useState(true);
-  const [fullscreenNotice, setFullscreenNotice] = useState("");
+const COVER_HOLD_MS = 1000;
+const WELCOME_HOLD_MS = 1200;
+const SCROLL_SPEED_PX_PER_SEC = 208;
+const BOTTOM_HOLD_MS = 1200;
+
+export default function InvitationDemo({ copy, deviceName = PHONE_PREVIEW.name }) {
+  const viewport = useRef(null);
+  const iframe = useRef(null);
+  const pausedRef = useRef(false);
+  const [scale, setScale] = useState(0.65);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const reduced = usePrefersReducedMotion();
 
   useEffect(() => {
     const element = viewport.current;
+    if (!element) return undefined;
     const fit = () => {
       const { width, height } = element.getBoundingClientRect();
-      if (width > 0 && height > 0) setScale(Math.min(width / PHONE_PREVIEW.width, height / PHONE_PREVIEW.height, 1));
+      if (width > 0 && height > 0) {
+        setScale(Math.min(width / PHONE_PREVIEW.width, height / PHONE_PREVIEW.height, 1));
+      }
     };
     fit();
     if (typeof ResizeObserver === "undefined") {
@@ -46,235 +55,213 @@ function DemoDevice({ copy, interactive = false, onToggleInteractive, onClose, d
   }, []);
 
   useEffect(() => {
-    if (!interactive) {
-      setReady(false);
-      setFailed(false);
-      return;
-    }
     setReady(false);
     setFailed(false);
-    const focusOwner = document.activeElement;
-    let frameDocument, stopped = false;
-    const escape = (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose?.();
-      }
-    };
+    let stopped = false;
+
     const timeout = window.setTimeout(() => {
-      stopped = true;
-      setFailed(true);
+      if (!stopped) {
+        stopped = true;
+        setFailed(true);
+      }
     }, 20000);
+
     const poll = window.setInterval(() => {
       if (stopped) return;
       try {
         const doc = iframe.current?.contentDocument;
-        if (doc && doc !== frameDocument) {
-          frameDocument?.removeEventListener("keydown", escape);
-          frameDocument = doc;
-          doc.addEventListener("keydown", escape);
-        }
         if (doc?.querySelector('.kfg-invitation[data-template-renderer="khmer-floral-gold"]')) {
           stopped = true;
           window.clearTimeout(timeout);
           window.clearInterval(poll);
           setReady(true);
-          requestAnimationFrame(() => {
-            if (document.activeElement === focusOwner) iframe.current?.focus({ preventScroll: true });
-          });
         }
         if (doc?.querySelector(".template-unavailable")) {
           stopped = true;
           window.clearTimeout(timeout);
+          window.clearInterval(poll);
           setFailed(true);
         }
       } catch {
-        /* Cross-origin/error navigation uses the bounded fallback. */
+        /* Cross-origin/error navigation keeps poster fallback visible. */
       }
     }, 150);
+
     return () => {
+      stopped = true;
       window.clearTimeout(timeout);
       window.clearInterval(poll);
-      frameDocument?.removeEventListener("keydown", escape);
     };
-  }, [interactive, attempt, onClose]);
+  }, [attempt]);
 
-  const fullscreen = async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await root.current?.requestFullscreen();
-    } catch {
-      setFullscreenNotice(copy("សូមបើកគំរូពេញលេញ ដើម្បីមើលនៅលើផ្ទៃធំ។", "Open the full demo for a larger view."));
-    }
-  };
-
-  return (
-    <figure
-      ref={root}
-      className={`public-demo-device${large ? " public-demo-device--large" : ""}`}
-      data-interactive={interactive}
-      data-straight={straight || reduced || interactive}
-      aria-label={deviceName}
-    >
-      <div className="public-demo-backdrop" aria-hidden="true">
-        <span className="public-demo-backdrop-ring" />
-      </div>
-
-      <div ref={viewport} className="public-demo-viewport">
-        <div className="public-demo-stage" style={{ width: PHONE_PREVIEW.width * scale, height: PHONE_PREVIEW.height * scale }}>
-          <PhoneFrame logicalViewport style={{ transform: `scale(${scale})` }}>
-            {(!interactive || !ready || failed) && <SamplePoster copy={copy} />}
-            {interactive && !failed && (
-              <iframe
-                key={attempt}
-                ref={iframe}
-                src={`/templates/khmer-floral-gold?embed=demo&lang=${copy("km", "en")}`}
-                title={copy("គំរូផ្កាមាសខ្មែរដែលអាចសាកប្រើបាន", "Interactive Khmer Floral Gold invitation sample")}
-                width={PHONE_PREVIEW.contentWidth}
-                height={PHONE_PREVIEW.contentHeight}
-                className={`public-demo-iframe${ready ? " is-ready" : ""}`}
-                aria-hidden={!ready}
-                tabIndex={ready ? 0 : -1}
-                inert={!ready}
-                onError={() => setFailed(true)}
-              />
-            )}
-            {interactive && !ready && !failed && (
-              <div className="public-demo-state" role="status">
-                {copy("កំពុងបើកគំរូអញ្ជើញ…", "Opening the invitation…")}
-              </div>
-            )}
-            {failed && (
-              <div className="public-demo-state public-demo-state--error" role="alert">
-                <p>{copy("មិនអាចបើកគំរូនៅទីនេះបានទេ។ សាកម្ដងទៀត ឬបើកគំរូពេញលេញ។", "The sample could not open here. Try again or open the full demo.")}</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFailed(false);
-                    setAttempt((value) => value + 1);
-                  }}
-                >
-                  <RotateCcw size={18} aria-hidden="true" />
-                  {copy("សាកម្ដងទៀត", "Try again")}
-                </button>
-              </div>
-            )}
-          </PhoneFrame>
-        </div>
-
-        {/* Stageshow-style satellite RSVP & ceremony detail card anchored at stage margin */}
-        {!large && !interactive && (
-          <aside className="public-demo-satellite" aria-hidden="true">
-            <div className="public-demo-satellite-head">
-              <Sparkles size={13} />
-              <span>{copy("គំរូផ្កាមាសខ្មែរ", "Khmer Floral Gold")}</span>
-            </div>
-            <p className="public-demo-satellite-title">{copy("វីរៈ & សុម៉ាលី", "Vireak & Somaly")}</p>
-            <div className="public-demo-satellite-meta">
-              <CheckCircle2 size={14} />
-              <span>{copy("RSVP រួចរាល់ · ភ្នំពេញ", "RSVP ready · Phnom Penh")}</span>
-            </div>
-          </aside>
-        )}
-      </div>
-
-      <figcaption className="public-demo-caption">
-        <div className="public-demo-dock">
-          {!large && onToggleInteractive && (
-            <button
-              ref={openerRef}
-              className="public-demo-launch public-demo-launch-btn"
-              type="button"
-              aria-expanded={interactive}
-              aria-controls={ariaControls}
-              aria-haspopup={ariaHaspopup}
-              onClick={onToggleInteractive}
-            >
-              {interactive ? <X size={15} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
-              <span>{interactive ? copy("បិទគំរូ", "Close demo") : copy("សាកប្រើសំបុត្រអញ្ជើញគំរូ", "Try the invitation")}</span>
-            </button>
-          )}
-          <Link to="/templates/khmer-floral-gold" className="public-demo-dock-link">
-            <span>{copy("មើលគំរូពេញលេញ", "View the full demo")}</span>
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </Link>
-          {!interactive && !reduced && (
-            <button type="button" className="public-demo-dock-link" aria-pressed={!straight} onClick={() => setStraight((value) => !value)}>
-              {straight ? copy("មើលបែបផ្អៀង", "Angle view") : copy("មើលត្រង់", "View straight")}
-            </button>
-          )}
-          {interactive && !large && document.fullscreenEnabled && (
-            <button type="button" className="public-demo-dock-link" onClick={fullscreen}>
-              <Maximize2 size={15} aria-hidden="true" />
-              <span>{copy("ពេញអេក្រង់", "Fullscreen")}</span>
-            </button>
-          )}
-          {interactive && (
-            <button type="button" className="public-demo-fullscreen-close" onClick={onClose}>
-              <X size={16} aria-hidden="true" />
-              <span>{copy("បិទគំរូ", "Close demo")}</span>
-            </button>
-          )}
-        </div>
-        {fullscreenNotice && <p role="status">{fullscreenNotice}</p>}
-      </figcaption>
-    </figure>
-  );
-}
-
-export default function InvitationDemo({ copy, deviceName = PHONE_PREVIEW.name }) {
-  const [active, setActive] = useState(false);
-  const [compact, setCompact] = useState(() => window.matchMedia("(max-width: 767px)").matches);
-  const opener = useRef(null);
-  const regionId = useId();
-
+  // Auto-open cover, smoothly scroll through the invitation, then loop continuously
   useEffect(() => {
-    const media = window.matchMedia("(max-width: 767px)");
-    const changed = (event) => setCompact(event.matches);
-    media.addEventListener("change", changed);
-    return () => media.removeEventListener("change", changed);
-  }, []);
+    if (!ready || failed || reduced) return undefined;
 
-  const close = useCallback(() => {
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    setActive(false);
-    requestAnimationFrame(() => opener.current?.focus({ preventScroll: true }));
-  }, []);
+    let cancelled = false;
+    let rafId = 0;
+    let openTimer = 0;
+    let waitOpenPoll = 0;
+    let restartTimer = 0;
+
+    const startAutoScroll = () => {
+      if (cancelled) return;
+      let lastTime = 0;
+      let currentY = 0;
+
+      const step = (now) => {
+        if (cancelled) return;
+        const win = iframe.current?.contentWindow;
+        const doc = iframe.current?.contentDocument;
+        if (!win || !doc) return;
+
+        if (!lastTime) {
+          lastTime = now;
+          currentY = win.scrollY || 0;
+        }
+        const dt = Math.min((now - lastTime) / 1000, 0.1);
+        lastTime = now;
+
+        if (!pausedRef.current) {
+          const maxScroll = Math.max(0, (doc.documentElement?.scrollHeight || 0) - win.innerHeight);
+          if (maxScroll > 20) {
+            currentY = Math.min(maxScroll, (win.scrollY || currentY) + SCROLL_SPEED_PX_PER_SEC * dt);
+            win.scrollTo({ top: currentY, behavior: "auto" });
+
+            if (currentY >= maxScroll - 2) {
+              restartTimer = window.setTimeout(() => {
+                if (!cancelled) {
+                  setAttempt((prev) => prev + 1);
+                }
+              }, BOTTOM_HOLD_MS);
+              return;
+            }
+          }
+        }
+        rafId = window.requestAnimationFrame(step);
+      };
+
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    let welcomeSkipTimer = 0;
+    let welcomeSeen = false;
+
+    const waitForContentAndScroll = () => {
+      waitOpenPoll = window.setInterval(() => {
+        if (cancelled) return;
+        try {
+          const doc = iframe.current?.contentDocument;
+          if (!doc) return;
+
+          if (doc.querySelector(".kfg-content")) {
+            window.clearInterval(waitOpenPoll);
+            window.clearTimeout(welcomeSkipTimer);
+            startAutoScroll();
+            return;
+          }
+
+          // Home Page demo only: auto-skip the welcome/calendar gate after a brief hold
+          if (!welcomeSeen && doc.querySelector(".kfg-welcome-scene")) {
+            welcomeSeen = true;
+            welcomeSkipTimer = window.setTimeout(() => {
+              if (cancelled) return;
+              try {
+                const currentDoc = iframe.current?.contentDocument;
+                const skipBtn =
+                  currentDoc?.querySelector(".kfg-skip-welcome") ||
+                  currentDoc?.querySelector(".kfg-continue") ||
+                  currentDoc?.querySelector(".kfg-skip-opening");
+                skipBtn?.click();
+              } catch {
+                /* Ignore if iframe navigated away */
+              }
+            }, WELCOME_HOLD_MS);
+          }
+        } catch {
+          window.clearInterval(waitOpenPoll);
+        }
+      }, 200);
+    };
+
+    openTimer = window.setTimeout(() => {
+      if (cancelled) return;
+      try {
+        const doc = iframe.current?.contentDocument;
+        const openBtn = doc?.querySelector(".kfg-open");
+        if (openBtn && !openBtn.disabled) {
+          openBtn.click();
+        }
+        waitForContentAndScroll();
+      } catch {
+        /* Ignore if iframe navigated away */
+      }
+    }, COVER_HOLD_MS);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(openTimer);
+      window.clearTimeout(welcomeSkipTimer);
+      window.clearInterval(waitOpenPoll);
+      window.clearTimeout(restartTimer);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [ready, failed, reduced, attempt]);
 
   return (
-    <div
-      className="public-invitation-demo"
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && active) close();
-      }}
-    >
-      <div id={regionId}>
-        <DemoDevice
-          copy={copy}
-          deviceName={deviceName}
-          interactive={active && !compact}
-          onToggleInteractive={() => (active ? close() : setActive(true))}
-          onClose={close}
-          openerRef={opener}
-          ariaControls={!compact ? regionId : undefined}
-          ariaHaspopup={compact ? "dialog" : undefined}
-        />
-      </div>
-      <p className="public-demo-note">
-        {copy("គំរូបង្ហាញ មិនបង្កើតកម្មវិធី ឬផ្ញើទៅភ្ញៀវទេ។", "Sample event. Exploring it does not create an event or send invitations.")}
-      </p>
-      {compact && active && (
-        <Modal
-          isOpen
-          onClose={close}
-          size="full"
-          title={copy("សាកប្រើគំរូផ្កាមាសខ្មែរ", "Explore Khmer Floral Gold")}
-          closeLabel={copy("បិទគំរូ", "Close demo")}
-          className="public-demo-modal"
-        >
-          <DemoDevice copy={copy} deviceName={deviceName} interactive onClose={close} large />
-        </Modal>
-      )}
+    <div className="public-invitation-demo">
+      <figure
+        className="public-demo-device"
+        data-interactive={true}
+        data-straight={true}
+        aria-label={deviceName}
+      >
+        <div className="public-demo-backdrop" aria-hidden="true" />
+
+        <div ref={viewport} className="public-demo-viewport">
+          <div
+            className="public-demo-stage"
+            style={{ width: PHONE_PREVIEW.width * scale, height: PHONE_PREVIEW.height * scale }}
+            onMouseEnter={() => { pausedRef.current = true; }}
+            onMouseLeave={() => { pausedRef.current = false; }}
+            onTouchStart={() => { pausedRef.current = true; }}
+            onTouchEnd={() => { pausedRef.current = false; }}
+          >
+            <PhoneFrame logicalViewport style={{ transform: `scale(${scale})` }}>
+              {(!ready || failed) && <SamplePoster copy={copy} />}
+              {!failed && (
+                <iframe
+                  key={attempt}
+                  ref={iframe}
+                  src={`/templates/khmer-floral-gold?embed=demo&lang=${copy("km", "en")}`}
+                  title={copy("គំរូផ្កាមាសខ្មែរដែលអាចសាកប្រើបាន", "Interactive Khmer Floral Gold invitation sample")}
+                  width={PHONE_PREVIEW.contentWidth}
+                  height={PHONE_PREVIEW.contentHeight}
+                  className={`public-demo-iframe${ready ? " is-ready" : ""}`}
+                  aria-hidden={!ready}
+                  tabIndex={ready ? 0 : -1}
+                  onError={() => setFailed(true)}
+                />
+              )}
+              {failed && (
+                <div className="public-demo-state public-demo-state--error" role="alert">
+                  <p>{copy("មិនអាចបើកគំរូនៅទីនេះបានទេ។", "The sample could not open here.")}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFailed(false);
+                      setAttempt((value) => value + 1);
+                    }}
+                  >
+                    <RotateCcw size={18} aria-hidden="true" />
+                    {copy("សាកម្ដងទៀត", "Try again")}
+                  </button>
+                </div>
+              )}
+            </PhoneFrame>
+          </div>
+        </div>
+      </figure>
     </div>
   );
 }

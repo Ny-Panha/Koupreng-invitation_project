@@ -11,28 +11,26 @@
 
 .public-demo-backdrop {
   position: absolute;
-  inset: 28px 18px 68px;
-  border-radius: 28px;
-  background:
-    radial-gradient(circle at 72% 24%, color-mix(in srgb, var(--kp-gold) 18%, transparent), transparent 62%),
-    linear-gradient(155deg, color-mix(in srgb, var(--kp-paper) 92%, transparent), color-mix(in srgb, var(--kp-surface) 75%, transparent));
-  border: 1px solid color-mix(in srgb, var(--kp-gold) 24%, var(--kp-border));
+  inset: 36px 24px 72px;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle at 50% 46%,
+    color-mix(in srgb, var(--kp-gold) 14%, transparent) 0%,
+    color-mix(in srgb, var(--kp-paper) 65%, transparent) 46%,
+    transparent 74%
+  );
+  border: 0;
   pointer-events: none;
   z-index: 0;
 }
 
-.public-demo-backdrop-ring {
-  position: absolute;
-  inset: 14px;
-  border-radius: 20px;
-  border: 1px dashed color-mix(in srgb, var(--kp-gold) 28%, transparent);
-}
-
 :root[data-color-mode="dark"] .public-demo-backdrop {
-  background:
-    radial-gradient(circle at 72% 24%, rgba(216, 184, 117, 0.14), transparent 64%),
-    linear-gradient(155deg, rgba(22, 22, 22, 0.96), rgba(12, 12, 12, 0.98));
-  border-color: rgba(216, 184, 117, 0.24);
+  background: radial-gradient(
+    circle at 50% 46%,
+    rgba(216, 184, 117, 0.14) 0%,
+    rgba(28, 58, 50, 0.18) 48%,
+    transparent 74%
+  );
 }
 
 .public-demo-viewport {
@@ -187,18 +185,18 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 6px;
+  gap: 8px 14px;
+  padding: 4px 0;
   border-radius: 999px;
-  background: var(--kp-surface, #ffffff);
-  border: 1px solid var(--kp-border, #e4dccd);
-  box-shadow: 0 8px 24px -14px rgba(24, 34, 28, 0.18);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 :root[data-color-mode="dark"] .public-demo-dock {
-  background: var(--ui-theme-surface);
-  border-color: var(--ui-theme-border);
-  box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.65);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
 }
 
 .public-demo-launch-btn {

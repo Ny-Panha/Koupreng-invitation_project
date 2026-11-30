@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, CalendarDays, MapPin, Heart, Check, Sparkles, Smartphone, Languages } from "lucide-react";
+import { ArrowUpRight, CalendarDays, MapPin, Heart, Check, Sparkles } from "lucide-react";
 import { SILK_HERITAGE_TEMPLATE as silk } from "../../templates/data/templatesData";
 
 export default function InvitationShowcase({ copy }) {
@@ -92,24 +92,7 @@ export default function InvitationShowcase({ copy }) {
               </div>
             )}
           </div>
-
-          {/* Architectural callouts (Dimensional Drawing inspired spec markers) */}
-          <dl className="kp-anatomy-specs" aria-label={copy("លក្ខណៈបច្ចេកទេស", "Invitation specification")}>
-            <div className="kp-anatomy-spec">
-              <dt><Languages size={14} aria-hidden="true" /><span>{copy("អក្សរខ្មែរ", "Typography")}</span></dt>
-              <dd>{copy("Moul & Kantumruy · 1.8x", "Khmer & Serif · Zero clipping")}</dd>
-            </div>
-            <div className="kp-anatomy-spec">
-              <dt><Smartphone size={14} aria-hidden="true" /><span>{copy("អេក្រង់", "Viewport")}</span></dt>
-              <dd>{copy("390px – 1440px ឆ្លើយតប", "390px – 1440px adaptive")}</dd>
-            </div>
-            <div className="kp-anatomy-spec">
-              <dt><Check size={14} aria-hidden="true" /><span>{copy("តំណភ្ជាប់", "Guest link")}</span></dt>
-              <dd>{copy("RSVP + ផែនទីទីតាំង", "RSVP + Map directions")}</dd>
-            </div>
-          </dl>
         </div>
-        <p className="kp-visual-note">{copy("រូបភាពគំរូ · មើលមុខងារពិតក្នុងគំរូពេញលេញ", "Sample illustration · Explore the working design in the full demo")}</p>
       </div>
 
       <div className="kp-showcase-copy">

@@ -29,18 +29,14 @@ it.each(["en", "km"])("renders one H1, one footer, valid actions and complete %s
   expect(container.querySelectorAll("details")).toHaveLength(5);
   for (const link of container.querySelectorAll("a")) expect(link.getAttribute("href")).toMatch(/^(\/|#)/);
 });
-it("defers the real invitation frame until requested and closes the mobile dialog", async () => {
+it("auto-loads the live invitation frame cleanly without extra demo controls below", async () => {
   show();
-  expect(document.querySelector("iframe")).toBeNull();
-  const open = screen.getByRole("button", { name: "Try the invitation" });
-  expect(open).toHaveAttribute("aria-expanded", "false");
-  fireEvent.click(open);
-  const dialog = screen.getByRole("dialog", { name: "Explore Khmer Floral Gold" });
-  expect(dialog.querySelector("iframe")).toHaveAttribute("src", "/templates/khmer-floral-gold?embed=demo&lang=en");
+  const frame = document.querySelector("iframe");
+  expect(frame).not.toBeNull();
+  expect(frame).toHaveAttribute("src", "/templates/khmer-floral-gold?embed=demo&lang=en");
   expect(document.querySelectorAll("iframe")).toHaveLength(1);
-  fireEvent.keyDown(document, { key: "Escape" });
-  expect(document.querySelector("iframe")).toBeNull();
-  expect(screen.getByRole("link", { name: "View the full demo" })).toHaveAttribute("href", "/templates/khmer-floral-gold");
+  expect(screen.queryByRole("button", { name: "Try the invitation" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "View the full demo" })).toBeNull();
   await waitFor(() => expect(screen.getByText(/Premium · Included with Premium access/)).toBeInTheDocument());
 });
 it("labels offline fallback as demo and retries the actual service", async () => {
