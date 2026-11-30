@@ -8,7 +8,6 @@ import {
   Image,
   Languages,
   MessageCircle,
-  Shirt,
   UserCheck,
   Volume2,
   VolumeX,
@@ -27,7 +26,6 @@ export default function FloatingMenu({ onToggleLang, musicPlaying, onToggleMusic
   }, [open]);
   const navItems = [
     { id: "lv-calendar", icon: CalendarDays, label: copy("ប្រតិទិន", "Calendar") },
-    { id: "lv-dresscode", icon: Shirt, label: copy("សម្លៀកបំពាក់", "Dress Code") },
     { id: "lv-rsvp", icon: UserCheck, label: "RSVP" },
     { id: "lv-schedule", icon: Clock, label: copy("កម្មវិធី", "Schedule") },
     { id: "lv-gallery", icon: Image, label: copy("រូបថត", "Gallery") },

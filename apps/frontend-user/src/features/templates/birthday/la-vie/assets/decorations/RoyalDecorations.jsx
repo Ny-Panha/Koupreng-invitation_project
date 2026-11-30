@@ -119,20 +119,3 @@ export function GoldOrnamentDivider() {
     </div>
   );
 }
-
-export function DressCodeSilhouette({ style }) {
-  return (
-    <svg className="lv-dress-svg" viewBox={style === "suit" ? "8 20 100 140" : "74 20 100 140"} aria-hidden="true">
-      <g fill="none" stroke="#E2C26B" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" opacity="0.9">
-        {/* Gentleman Tuxedo */}
-        <path d="M44 46 L58 38 L72 46 L78 88 L72 88 L68 62 L68 148 L59 148 L58 102 L57 148 L48 148 L48 62 L44 88 L38 88 Z" />
-        <path d="M54 41 L58 58 L62 41" />
-        <path d="M55 47 L61 47" />
-        {/* Lady Evening Gown */}
-        <path d="M114 46 L124 40 L134 46 L130 76 L146 148 L102 148 L118 76 Z" />
-        <path d="M117 76 Q124 80 131 76" />
-        <path d="M124 40 L124 54" strokeOpacity="0.6" />
-      </g>
-    </svg>
-  );
-}

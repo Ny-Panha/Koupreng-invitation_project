@@ -6,7 +6,6 @@ import AmbientCelebration from "./animations/AmbientCelebration";
 import OpeningCover from "./components/OpeningCover";
 import BirthdayHero from "./components/BirthdayHero";
 import PartySchedule, { BirthdayCalendar } from "./components/PartySchedule";
-import DressCode from "./components/DressCode";
 import MemoryGallery from "./components/MemoryGallery";
 import Gift from "./components/Gift";
 import RSVP from "./components/RSVP";
@@ -21,7 +20,6 @@ const SECTION_IDS = [
   "lv-hero",
   "lv-calendar",
   "lv-schedule",
-  "lv-dresscode",
   "lv-gallery",
   "lv-gift",
   "lv-rsvp",
@@ -111,7 +109,6 @@ export default function LaVieLayout() {
           <main className="lv-main">
             <BirthdayHero event={demoContent} copy={copy} />
             <BirthdayCalendar event={demoContent} lang={lang} copy={copy} />
-            <DressCode event={demoContent} copy={copy} />
             <RSVP copy={copy} />
             <PartySchedule event={demoContent} copy={copy} />
             <MemoryGallery event={demoContent} copy={copy} />
