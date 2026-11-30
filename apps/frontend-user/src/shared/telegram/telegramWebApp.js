@@ -39,24 +39,27 @@ export function initTelegramWebApp() {
   if (initializedTelegramInstance === tg) return;
 
   try {
+    const supports = (minVersion) =>
+      typeof tg.isVersionAtLeast === "function" && tg.isVersionAtLeast(minVersion);
+
     tg.ready();
     tg.expand();
 
-    // Enable closing confirmation to prevent accidental swipe-down exits on forms
-    if (typeof tg.enableClosingConfirmation === "function") {
+    // Enable closing confirmation (Telegram WebApp 6.2+)
+    if (supports("6.2") && typeof tg.enableClosingConfirmation === "function") {
       tg.enableClosingConfirmation();
     }
 
     const isDarkSurface = typeof document !== "undefined" && Boolean(
-      document.querySelector(".el-container, .tdy-page-root, .tpl-boilerplate, [data-theme='dark']")
+      document.querySelector(".el-container, .tdy-page-root, .tpl-boilerplate, .lv-page, [data-theme='dark']")
     );
     const chromeColor = isDarkSurface ? "#0b0b0d" : "#FAF6F0";
 
-    // Set matching theme header
-    if (typeof tg.setHeaderColor === "function") {
+    // Set matching theme header/background (Telegram WebApp 6.1+)
+    if (supports("6.1") && typeof tg.setHeaderColor === "function") {
       tg.setHeaderColor(chromeColor);
     }
-    if (typeof tg.setBackgroundColor === "function") {
+    if (supports("6.1") && typeof tg.setBackgroundColor === "function") {
       tg.setBackgroundColor(chromeColor);
     }
 
