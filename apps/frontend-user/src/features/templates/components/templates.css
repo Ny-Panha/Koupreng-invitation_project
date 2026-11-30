@@ -555,12 +555,22 @@
 .tp-catalog-controls {
   display: flex;
   flex-direction: column;
+<<<<<<< HEAD
   gap: 10px;
   margin: 14px 0 22px;
   padding: 14px 18px;
   background: var(--kp-surface);
   border: 1px solid var(--kp-border);
   border-radius: 16px;
+=======
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 0 0 18px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--kp-border);
+  border-radius: 0;
+>>>>>>> d3a162e8 (Update user interface/UI)
 }
 @media (min-width: 960px) {
   .tp-catalog-controls {
@@ -595,13 +605,17 @@
 }
 .tp-catalog-controls button,
 .tp-catalog-status button {
+<<<<<<< HEAD
   min-height: 40px;
+=======
+  min-height: 44px;
+>>>>>>> d3a162e8 (Update user interface/UI)
   padding: 8px 16px;
   font: inherit;
   font-size: 13.5px;
   font-weight: 500;
   color: var(--kp-ink);
-  background: var(--kp-bg);
+  background: var(--kp-surface);
   border: 1px solid var(--kp-border);
   border-radius: 9999px;
   cursor: pointer;
@@ -611,26 +625,63 @@
 .tp-catalog-status button:active {
   transform: scale(0.97);
 }
+<<<<<<< HEAD
 .tp-catalog-controls button:hover { border-color: var(--kp-gold); }
 .tp-catalog-controls .tp-filter-toggle { display: none; min-height: 44px; }
 .tp-advanced-filters { display: grid; gap: 10px; }
+=======
+.tp-catalog-controls button:hover,
+.tp-catalog-status button:hover { border-color: var(--kp-gold); }
+>>>>>>> d3a162e8 (Update user interface/UI)
 .tp-catalog-controls button[aria-pressed="true"] {
   background: var(--kp-emerald);
   color: var(--ui-theme-on-action, #ffffff);
   border-color: var(--kp-emerald);
 }
-.tp-catalog-status { text-align: center; margin: 16px auto 28px; max-width: 680px; color: var(--kp-muted); line-height: 1.8; }
+.tp-catalog-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  text-align: left;
+  margin: 0 0 24px;
+  padding: 10px 16px;
+  max-width: 100%;
+  border-radius: 12px;
+  background: var(--kp-paper);
+  border: 1px solid var(--kp-border);
+  color: var(--kp-muted);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.tp-catalog-status button {
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: 13px;
+  flex-shrink: 0;
+}
 .tp-access-label { color: var(--ui-theme-danger, #7a2632); font-size: 14px; margin: 12px 0; }
 
 /* Editorial Masthead */
 .kp-public-catalog.tp-page {
+  --kp-bg: #FDFCFA;
+  --kp-paper: #F7F3EC;
+  --kp-border: #EAE3D7;
+  --kp-emerald: #1C3A32;
+  --kp-gold: #8C6628;
   background: var(--kp-bg);
   font-family: var(--kp-font);
+<<<<<<< HEAD
   padding-top: clamp(88px, 7.5vw, 110px);
   padding-bottom: 72px;
+=======
+  padding-top: clamp(84px, 7vw, 108px);
+  padding-bottom: 80px;
+>>>>>>> d3a162e8 (Update user interface/UI)
   overflow: visible;
 }
-.kp-public-catalog .tp-container { max-width: 1360px; padding-inline: clamp(16px, 3vw, 40px); }
+.kp-public-catalog .tp-container { max-width: 1320px; padding-inline: clamp(16px, 3vw, 40px); }
 .tp-header-editorial {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
@@ -1074,23 +1125,37 @@
   border: 1px solid rgba(102, 75, 15, 0.25);
 }
 
-.tp-category-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-}
-
-.tp-controls-subrow {
+.tp-toolbar-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
   flex-wrap: wrap;
+  gap: 12px 16px;
   width: 100%;
+<<<<<<< HEAD
   margin-top: 0;
+=======
+}
+
+.tp-category-buttons {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.tp-toolbar-tools {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tp-sort-icon {
+  color: var(--kp-muted, #5e6f66);
+  flex-shrink: 0;
+>>>>>>> d3a162e8 (Update user interface/UI)
 }
 
 .tp-price-filter-row {
@@ -1172,8 +1237,8 @@
   display: inline-flex;
   align-items: center;
   position: relative;
-  max-width: 340px;
-  flex: 1 1 240px;
+  width: 220px;
+  max-width: 100%;
 }
 
 .kp-catalog-search {
@@ -1211,7 +1276,7 @@
 }
 
 /* CODEX-P09: WCAG 2.2 AA target size (min 24px) & 44px comfortable touch target on mobile */
-.kp-search-clear-btn {
+.kp-catalog-search-wrap .kp-search-clear-btn {
   position: absolute;
   right: 10px;
   top: 50%;
@@ -1221,14 +1286,14 @@
   justify-content: center;
   width: 24px;
   height: 24px;
-  min-width: 24px !important;
-  min-height: 24px !important;
+  min-width: 24px;
+  min-height: 24px;
   border-radius: 50%;
-  border: none !important;
+  border: 0;
   background: rgba(0, 0, 0, 0.08);
   color: var(--kp-muted, #718096);
   cursor: pointer;
-  padding: 0 !important;
+  padding: 0;
   transition: background 0.15s, color 0.15s;
 }
 
@@ -1252,8 +1317,8 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  margin-top: 10px;
-  padding: 6px 4px;
+  margin-top: 2px;
+  padding: 2px 0 0;
   font-size: 13px;
   color: var(--kp-muted, #718096);
 }
@@ -1318,13 +1383,16 @@
 /* Dark mode support for templates */
 :root[data-color-mode="dark"] .tp-page,
 :root[data-color-mode="dark"] .kp-public-catalog {
+  --kp-bg: var(--ui-theme-canvas, #090909);
+  --kp-paper: var(--ui-theme-subtle, #1c1c1c);
+  --kp-border: var(--ui-theme-border, #303030);
   background: var(--ui-theme-canvas, #090909);
   color: var(--ui-theme-ink, #fafafa);
 }
 
 :root[data-color-mode="dark"] .tp-catalog-controls {
-  background: var(--ui-theme-surface, #141414);
-  border-color: var(--ui-theme-border, #303030);
+  background: transparent;
+  border-bottom-color: var(--ui-theme-border, #303030);
 }
 
 :root[data-color-mode="dark"] .tp-title {
