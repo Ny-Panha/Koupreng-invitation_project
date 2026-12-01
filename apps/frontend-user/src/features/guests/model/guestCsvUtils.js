@@ -95,8 +95,8 @@ export function exportRsvpsToCsv(rsvps = [], eventTitle = "rsvp-responses") {
   const rows = rsvps.map((r) => [
     safeCsvCell(r.guestName || r.name || ""),
     safeCsvCell(r.phone || ""),
-    safeCsvCell(r.responseStatus || r.status || "PENDING"),
-    safeCsvCell(r.pendingInvitation ? 0 : (r.attendeeCount ?? r.partySize ?? 0)),
+    safeCsvCell(r.responseStatus || r.status || ""),
+    safeCsvCell(r.pendingInvitation ? "" : (r.attendeeCount ?? r.partySize ?? "")),
     safeCsvCell(r.respondedAt || r.updatedAt || r.createdAt || ""),
     safeCsvCell(r.wish || r.message || ""),
   ]);

@@ -2055,42 +2055,6 @@
         font-size: 13px;
         line-height: 1.4;
     }
-    .checkin-stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 0;
-        margin-bottom: 16px;
-        border-radius: 14px;
-    }
-    .checkin-kpi-card {
-        padding: 14px;
-        border-radius: 0;
-        gap: 8px;
-    }
-    .checkin-kpi-card:nth-child(2n) {
-        border-inline-end: 0;
-    }
-    .checkin-kpi-card:nth-child(-n+2) {
-        border-bottom: 1px solid var(--app-border);
-    }
-    .checkin-kpi-icon-wrap {
-        width: auto;
-        height: auto;
-        border-radius: 0;
-    }
-    .checkin-kpi-icon-wrap svg {
-        width: 17px;
-        height: 17px;
-    }
-    .checkin-kpi-label {
-        font-size: 11.5px;
-        margin-bottom: 2px;
-    }
-    .checkin-kpi-value {
-        font-size: 1.35rem;
-    }
-    .checkin-kpi-sub {
-        display: none;
-    }
 }
 
 /* KPI / STATS CARDS -> Unified Connected Ledger Strip */
@@ -2172,6 +2136,24 @@
     font-size: 12px;
     color: var(--app-muted);
     margin-top: 3px;
+}
+
+@media (max-width: 767px) {
+    .checkin-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-bottom: 16px;
+        border-radius: 14px;
+    }
+    .checkin-kpi-card {
+        padding: 14px;
+        gap: 8px;
+    }
+    .checkin-kpi-card:nth-child(2n) { border-inline-end: 0; }
+    .checkin-kpi-card:nth-child(-n+2) { border-bottom: 1px solid var(--app-border); }
+    .checkin-kpi-icon-wrap svg { width: 17px; height: 17px; }
+    .checkin-kpi-label { font-size: 11.5px; margin-bottom: 2px; }
+    .checkin-kpi-value { font-size: 1.35rem; }
+    .checkin-kpi-sub { display: none; }
 }
 
 /* 2-COLUMN MAIN WORKSPACE */
@@ -2270,22 +2252,19 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    background: linear-gradient(135deg, #B0926A 0%, #8c6f4b 100%);
-    color: #ffffff;
+    background: var(--ui-theme-action);
+    color: var(--ui-theme-on-action);
     font-weight: 700;
     font-size: 14.5px;
     padding: 13px 24px;
     border: none;
-    border-radius: 999px;
+    border-radius: 10px;
     cursor: pointer;
-    box-shadow: 0 6px 22px rgba(176, 146, 106, 0.35);
-    transition: all 0.25s ease;
+    transition: background-color 150ms ease;
 }
 
 .checkin-submit-btn:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 30px rgba(176, 146, 106, 0.45);
-    background: linear-gradient(135deg, #ba9c74 0%, #997c58 100%);
+    background: var(--ui-theme-action-hover);
 }
 
 .checkin-submit-btn:disabled {
@@ -2715,6 +2694,12 @@
     gap: 8px;
 }
 
+.checkin-table-unassigned {
+    color: var(--app-muted);
+    font-size: .9375rem;
+    line-height: 1.6;
+}
+
 .checkin-meta-tags {
     display: flex;
     justify-content: center;
@@ -2748,6 +2733,13 @@
     color: var(--app-gold);
 }
 
+.checkin-gift-error {
+    margin: 12px 0 0;
+    color: var(--ui-theme-danger);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
 .checkin-gift-row {
     display: flex;
     gap: 10px;
@@ -2756,6 +2748,7 @@
 
 .checkin-gift-input {
     flex: 1;
+    min-width: 0;
     padding: 10px 14px;
     background: var(--app-surface);
     border: 1.5px solid var(--app-border);
@@ -2765,7 +2758,7 @@
     color: var(--app-ink);
     font-family: inherit;
     outline: none;
-    transition: all 0.2s ease;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
     box-sizing: border-box;
 }
 
@@ -2776,6 +2769,7 @@
 
 .checkin-gift-currency-toggle {
     display: flex;
+    flex-shrink: 0;
     background: var(--app-subtle);
     border: 1px solid var(--app-border);
     border-radius: 999px;
@@ -2800,8 +2794,8 @@
 }
 
 .checkin-currency-btn.active {
-    background: var(--ui-action);
-    color: #ffffff;
+    background: var(--ui-theme-action);
+    color: var(--ui-theme-on-action);
     box-shadow: 0 2px 6px rgba(176, 146, 106, 0.3);
 }
 
@@ -2845,25 +2839,22 @@
     justify-content: center;
     gap: 8px;
     padding: 13px 26px;
-    background: linear-gradient(135deg, #B0926A 0%, #8c6f4b 100%);
-    color: #ffffff;
+    background: var(--ui-theme-action);
+    color: var(--ui-theme-on-action);
     border: none;
     border-radius: 999px;
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
     font-family: inherit;
-    transition: all 0.25s ease;
-    box-shadow: 0 6px 22px rgba(176, 146, 106, 0.35);
-    white-space: nowrap;
+    transition: background-color 150ms ease;
+    text-align: center;
 }
 
 .checkin-btn-submit:hover:not(:disabled),
 .checkin-btn-full:hover:not(:disabled),
 .checkin-btn-done:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 30px rgba(176, 146, 106, 0.45);
-    background: linear-gradient(135deg, #ba9c74 0%, #997c58 100%);
+    background: var(--ui-theme-action-hover);
 }
 
 .checkin-btn-submit:disabled,
@@ -2905,15 +2896,11 @@
     border-color: color-mix(in srgb, var(--ui-theme-success, #059669) 45%, transparent);
 }
 .checkin-scan-outcome--success .checkin-banner-icon { color: var(--ui-theme-success, #059669); flex-shrink: 0; }
-.checkin-scan-outcome--invalid,
-.checkin-scan-outcome--offline {
+.checkin-scan-outcome:not(.checkin-scan-outcome--success) {
     background: color-mix(in srgb, var(--ui-theme-danger, #dc2626) 10%, var(--app-surface));
     border-color: color-mix(in srgb, var(--ui-theme-danger, #dc2626) 45%, transparent);
 }
-.checkin-scan-outcome--invalid .checkin-banner-icon,
-.checkin-scan-outcome--offline .checkin-banner-icon { color: var(--ui-theme-danger, #dc2626); flex-shrink: 0; }
-:root[data-color-mode=dark] .checkin-scan-outcome--invalid .checkin-banner-icon,
-:root[data-color-mode=dark] .checkin-scan-outcome--offline .checkin-banner-icon { color: #fca5a5; }
+.checkin-scan-outcome:not(.checkin-scan-outcome--success) .checkin-banner-icon { color: var(--ui-theme-danger, #dc2626); flex-shrink: 0; }
 .checkin-banner-body { flex: 1; min-width: 0; }
 .checkin-banner-title { font-weight: 800; font-size: 0.95rem; color: var(--app-ink); }
 .checkin-banner-sub { font-size: 0.85rem; margin-top: 3px; color: var(--app-muted); overflow-wrap: anywhere; }

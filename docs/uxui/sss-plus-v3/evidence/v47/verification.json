@@ -1,0 +1,62 @@
+{
+  "checkpoint": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+  "scope": "Local verification snapshot recorded before the owner authorized publication to GitHub main.",
+  "ownerStatus": "OWNER_VISUAL_ACCEPTANCE_PENDING",
+  "finalLocalHead": "7690390d76a39a3c443929a082688d876676cb46",
+  "finalFrontendSourceDiffSha256": "8366a6a23e634c573fbdcb71e8d31c6a44a491a05f4e6c3de47b1a991b0226db",
+  "finalPreviewIndexSha256": "5708e75fa867db7f9143fb7a5b97441746749129a84325a8c5bcf32e9784976e",
+  "baseline": {
+    "unitFiles": 268,
+    "unitPassed": 2018,
+    "unitFailed": 0,
+    "existingBrowserPassed": 10,
+    "pairedCaptureScenarioPassed": 1
+  },
+  "final": {
+    "unitFiles": 268,
+    "unitPassed": 2028,
+    "unitFailed": 0,
+    "browser": {
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "initialRunBeforePause": {
+        "passed": 27,
+        "exit": "interrupted by host pause"
+      },
+      "completedResumeRuns": [
+        {
+          "startTime": "2026-12-01T00:56:12.932Z",
+          "duration": 108229.809,
+          "expected": 4,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        },
+        {
+          "startTime": "2026-12-01T00:56:12.931Z",
+          "duration": 113433.101,
+          "expected": 12,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0
+        }
+      ]
+    },
+    "captureCount": 77,
+    "responsiveCases": 360,
+    "horizontalOverflow": 0,
+    "axeScans": 44,
+    "axeViolations": 0,
+    "unexpectedPageErrors": 0,
+    "protectedFiles": 659,
+    "protectedHashChanges": 0,
+    "operationalAndAccountChartNetworkRoutes": 18,
+    "chartChunk": {
+      "minifiedKB": 546.41,
+      "gzipKB": 186.99
+    },
+    "push": false,
+    "productionDeployment": false
+  }
+}

@@ -1,0 +1,1548 @@
+{
+  "environment": "Local Chromium production preview with synthetic HTTP fixture responses.",
+  "capturedAtFormat": "UTC ISO 8601. The product session used Asia/Phnom_Penh.",
+  "captureScenario": "tests/e2e/v47-workflows.spec.js and excellence.spec.js. See verification.json for results.",
+  "limits": "Desktop and phone widths are emulated. No live services or physical devices.",
+  "captures": [
+    {
+      "file": "before-library-filter-en-light-390.png",
+      "surface": "library-filter",
+      "route": "/app/events/101/invitation",
+      "fixture": "Existing Studio catalog with one active category",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-11-30T14:22:47.972Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "cdc7ad7fa481aee79a0fc17a630691e51f7e7a4b5bf6dfb2afd4c88b18f3bdac"
+    },
+    {
+      "file": "before-library-filter-en-light-1440.png",
+      "surface": "library-filter",
+      "route": "/app/events/101/invitation",
+      "fixture": "Existing Studio catalog with one active category",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-11-30T14:22:48.572Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "cb91c00eb859d3b9d740ccb8ec1181d2a04915f5f7680d624c5ef0d34b4ff0f1"
+    },
+    {
+      "file": "before-wizard-recovery-en-light-390.png",
+      "surface": "wizard-recovery",
+      "route": "/app/events/new",
+      "fixture": "Persisted review step with the in-memory cover file absent",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-11-30T14:22:49.297Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "9f9a95da880e081ce4a964e839d83d3af28031fc820edd742132262b8d862b99"
+    },
+    {
+      "file": "before-wizard-recovery-en-light-1440.png",
+      "surface": "wizard-recovery",
+      "route": "/app/events/new",
+      "fixture": "Persisted review step with the in-memory cover file absent",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-11-30T14:22:49.409Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "0e475a10fc0c91ee70fe76ece1f1708701e51d2c4c49ee69e7a7d61701a31086"
+    },
+    {
+      "file": "before-wrong-event-ticket-en-light-390.png",
+      "surface": "wrong-event-ticket",
+      "route": "/app/events/101/check-in",
+      "fixture": "HTTP 409 with CHECKIN_WRONG_INVITATION",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-11-30T14:22:50.516Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "9aad98997d687e27a76217d7f217db4131fd39a2391fc792728fd8d41830286a"
+    },
+    {
+      "file": "before-wrong-event-ticket-en-light-1440.png",
+      "surface": "wrong-event-ticket",
+      "route": "/app/events/101/check-in",
+      "fixture": "HTTP 409 with CHECKIN_WRONG_INVITATION",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-11-30T14:22:50.638Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "572f59a5eddbd7a2b2c0b7ab89843bcec93cd633156446b3eaba3bad1d7bafff"
+    },
+    {
+      "file": "before-rsvp-missing-data-en-light-390.png",
+      "surface": "rsvp-missing-data",
+      "route": "/app/events/101/rsvp",
+      "fixture": "One reply without a status or party size and one Maybe reply",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-11-30T14:22:51.768Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "5b067dddabdb183b979df3680a3bdbbd3abc5b3ff8f15e98e5a08818f6d623f0"
+    },
+    {
+      "file": "before-rsvp-missing-data-en-light-1440.png",
+      "surface": "rsvp-missing-data",
+      "route": "/app/events/101/rsvp",
+      "fixture": "One reply without a status or party size and one Maybe reply",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-11-30T14:22:51.930Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "08ade50345398775d48625b73ff9c99d42b4b25d0a3d98a10cd0835e5f20aa0e"
+    },
+    {
+      "file": "before-library-filter-en-dark-390.png",
+      "surface": "library-filter",
+      "route": "/app/events/101/invitation",
+      "fixture": "Existing Studio catalog with one active category",
+      "lang": "en",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-11-30T14:22:54.523Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "bcb7c6f8c043eae63202bfbb6a9ae2841f7f89dd43cee768c31e86b8ec26e5ff"
+    },
+    {
+      "file": "before-library-filter-en-dark-1440.png",
+      "surface": "library-filter",
+      "route": "/app/events/101/invitation",
+      "fixture": "Existing Studio catalog with one active category",
+      "lang": "en",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-11-30T14:22:55.340Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "ffe5d0ffe230c41f45464b9d9b37ba405182e25acb9fae60c87e056774e5efe0"
+    },
+    {
+      "file": "before-wizard-recovery-en-dark-390.png",
+      "surface": "wizard-recovery",
+      "route": "/app/events/new",
+      "fixture": "Persisted review step with the in-memory cover file absent",
+      "lang": "en",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-11-30T14:22:56.906Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "e0113a74046d4ed009f5f64521ec7550aa813d2bda389d8fd64a1678bf789290"
+    },
+    {
+      "file": "before-wizard-recovery-en-dark-1440.png",
+      "surface": "wizard-recovery",
+      "route": "/app/events/new",
+      "fixture": "Persisted review step with the in-memory cover file absent",
+      "lang": "en",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-11-30T14:22:57.040Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "430909ee5bd59b1f7ba5229c078cfb64c7892c9106f9d52de612bf0a008ef1b3"
+    },
+    {
+      "file": "before-wrong-event-ticket-en-dark-390.png",
+      "surface": "wrong-event-ticket",
+      "route": "/app/events/101/check-in",
+      "fixture": "HTTP 409 with CHECKIN_WRONG_INVITATION",
+      "lang": "en",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-11-30T14:22:58.616Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "c0f885fc2c423f4bee16ebabfd25767870773cd191a4b476721dc75feb12b15e"
+    },
+    {
+      "file": "before-wrong-event-ticket-en-dark-1440.png",
+      "surface": "wrong-event-ticket",
+      "route": "/app/events/101/check-in",
+      "fixture": "HTTP 409 with CHECKIN_WRONG_INVITATION",
+      "lang": "en",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-11-30T14:22:58.809Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "f2ae06c483aeed4953de19514e299230320975d8d18e8e21f137e35de63505ef"
+    },
+    {
+      "file": "before-rsvp-missing-data-en-dark-390.png",
+      "surface": "rsvp-missing-data",
+      "route": "/app/events/101/rsvp",
+      "fixture": "One reply without a status or party size and one Maybe reply",
+      "lang": "en",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-11-30T14:22:59.793Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "ac67a59f1309ac6bcf1ccb65bb24bb64f4b833ff95f6e700e3ffc7df80776fa4"
+    },
+    {
+      "file": "before-rsvp-missing-data-en-dark-1440.png",
+      "surface": "rsvp-missing-data",
+      "route": "/app/events/101/rsvp",
+      "fixture": "One reply without a status or party size and one Maybe reply",
+      "lang": "en",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-11-30T14:22:59.916Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "13fca2f6a602c65389adb3c490ac214145fe24ee0a0558f9af7f515b4a80f92c"
+    },
+    {
+      "file": "before-library-filter-km-light-390.png",
+      "surface": "library-filter",
+      "route": "/app/events/101/invitation",
+      "fixture": "Existing Studio catalog with one active category",
+      "lang": "km",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-11-30T14:23:02.186Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "ea5e8eccb32a9c6984463efff5ee869b29d3ffbeb118b070175f324c4c5bffbb"
+    },
+    {
+      "file": "before-library-filter-km-light-1440.png",
+      "surface": "library-filter",
+      "route": "/app/events/101/invitation",
+      "fixture": "Existing Studio catalog with one active category",
+      "lang": "km",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-11-30T14:23:02.637Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "8a431d87576dcdcc0d0ea3867ced1c36435851080dd5b789f993792f9dcc88fd"
+    },
+    {
+      "file": "before-wizard-recovery-km-light-390.png",
+      "surface": "wizard-recovery",
+      "route": "/app/events/new",
+      "fixture": "Persisted review step with the in-memory cover file absent",
+      "lang": "km",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-11-30T14:23:03.478Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "3c1cb4f3f3ce5f3d6a1116489b8cc71a5a4e09949b1854e7e93fa078f0c87a42"
+    },
+    {
+      "file": "before-wizard-recovery-km-light-1440.png",
+      "surface": "wizard-recovery",
+      "route": "/app/events/new",
+      "fixture": "Persisted review step with the in-memory cover file absent",
+      "lang": "km",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-11-30T14:23:03.573Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "30333df3150d9f2dab2b39a775c21ec501449cd214db27302a78f209c4e104db"
+    },
+    {
+      "file": "before-wrong-event-ticket-km-light-390.png",
+      "surface": "wrong-event-ticket",
+      "route": "/app/events/101/check-in",
+      "fixture": "HTTP 409 with CHECKIN_WRONG_INVITATION",
+      "lang": "km",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-11-30T14:23:04.628Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "9ae4d9fc52fc42ec4890293fa6fea1c8925b44dfbe584d4b5d8e47fe9c528601"
+    },
+    {
+      "file": "before-wrong-event-ticket-km-light-1440.png",
+      "surface": "wrong-event-ticket",
+      "route": "/app/events/101/check-in",
+      "fixture": "HTTP 409 with CHECKIN_WRONG_INVITATION",
+      "lang": "km",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-11-30T14:23:04.769Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "ef88184fc8fa71321f58e2bb8060eb89b0f5ef507c1d99a6f628f3b4d461ae88"
+    },
+    {
+      "file": "before-rsvp-missing-data-km-light-390.png",
+      "surface": "rsvp-missing-data",
+      "route": "/app/events/101/rsvp",
+      "fixture": "One reply without a status or party size and one Maybe reply",
+      "lang": "km",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-11-30T14:23:05.933Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "f796950a54202e8a205d5a364ba2063ae774f36ef49ecf37010ee4adac696c77"
+    },
+    {
+      "file": "before-rsvp-missing-data-km-light-1440.png",
+      "surface": "rsvp-missing-data",
+      "route": "/app/events/101/rsvp",
+      "fixture": "One reply without a status or party size and one Maybe reply",
+      "lang": "km",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-11-30T14:23:06.108Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "f754ba0156a6d820c6dbc3a3d52cdb127ee1aeb6b034af5ab00b155c984bfd25"
+    },
+    {
+      "file": "before-library-filter-km-dark-390.png",
+      "surface": "library-filter",
+      "route": "/app/events/101/invitation",
+      "fixture": "Existing Studio catalog with one active category",
+      "lang": "km",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-11-30T14:23:09.667Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "efab57996abb5ac44ebd5db381526d7ccc42e4be77c87c3344a169bbac12c463"
+    },
+    {
+      "file": "before-library-filter-km-dark-1440.png",
+      "surface": "library-filter",
+      "route": "/app/events/101/invitation",
+      "fixture": "Existing Studio catalog with one active category",
+      "lang": "km",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-11-30T14:23:10.315Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "ebb24107aa941446d618847307e2a113bbc42888395390c595146e7fc5212254"
+    },
+    {
+      "file": "before-wizard-recovery-km-dark-390.png",
+      "surface": "wizard-recovery",
+      "route": "/app/events/new",
+      "fixture": "Persisted review step with the in-memory cover file absent",
+      "lang": "km",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-11-30T14:23:11.282Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "d7e46a794ed7e023d5099315b0bfc94d018504def46940328d5bcf68a0ba7757"
+    },
+    {
+      "file": "before-wizard-recovery-km-dark-1440.png",
+      "surface": "wizard-recovery",
+      "route": "/app/events/new",
+      "fixture": "Persisted review step with the in-memory cover file absent",
+      "lang": "km",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-11-30T14:23:11.436Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "0ef240758d0dae8ef407e25e4f757b378d8635ac051662e6acd2d255e7b00b5a"
+    },
+    {
+      "file": "before-wrong-event-ticket-km-dark-390.png",
+      "surface": "wrong-event-ticket",
+      "route": "/app/events/101/check-in",
+      "fixture": "HTTP 409 with CHECKIN_WRONG_INVITATION",
+      "lang": "km",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-11-30T14:23:12.603Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "4b9ad2b19b2899d0369989b907ec8fb0c325cc9ad5c89f110e409286b2ad6f17"
+    },
+    {
+      "file": "before-wrong-event-ticket-km-dark-1440.png",
+      "surface": "wrong-event-ticket",
+      "route": "/app/events/101/check-in",
+      "fixture": "HTTP 409 with CHECKIN_WRONG_INVITATION",
+      "lang": "km",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-11-30T14:23:12.832Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "e2d02db7fc95b069ca4dbfd9cc194e43739a7b270d843cc9ef291ee9b8b41893"
+    },
+    {
+      "file": "before-rsvp-missing-data-km-dark-390.png",
+      "surface": "rsvp-missing-data",
+      "route": "/app/events/101/rsvp",
+      "fixture": "One reply without a status or party size and one Maybe reply",
+      "lang": "km",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-11-30T14:23:13.875Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "ad7a4e25fd7d6e7386edc19d219d8f5ba124c2e45eaec8b8dcd1f7757624e9ab"
+    },
+    {
+      "file": "before-rsvp-missing-data-km-dark-1440.png",
+      "surface": "rsvp-missing-data",
+      "route": "/app/events/101/rsvp",
+      "fixture": "One reply without a status or party size and one Maybe reply",
+      "lang": "km",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-11-30T14:23:14.021Z",
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "sha256": "5c68593d89e7ddacf811992037e938805bc172b6b2e0605129d21d84797935b8"
+    },
+    {
+      "file": "after-library-filter-en-light-390.png",
+      "surface": "library-filter",
+      "route": "/app/events/101/invitation",
+      "fixture": "Existing Studio catalog with one active category",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-12-01T00:56:26.453Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "749d1107abc4c32dfee961cffcb7d079d680b958a7a3f3cad6351de6e9f53c84"
+    },
+    {
+      "file": "after-library-filter-en-light-1440.png",
+      "surface": "library-filter",
+      "route": "/app/events/101/invitation",
+      "fixture": "Existing Studio catalog with one active category",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-12-01T00:56:30.717Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "84813ead02db5de8e8248f1c44d93b828008839db4553a14bd323f9b89635fb2"
+    },
+    {
+      "file": "after-wizard-recovery-en-light-390.png",
+      "surface": "wizard-recovery",
+      "route": "/app/events/new",
+      "fixture": "Persisted review step with the in-memory cover file absent",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-12-01T00:56:33.364Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "a403620d51212ef29b6d52f2b6ea9e6ba88e1e5909d248acb9c415ede8d5d632"
+    },
+    {
+      "file": "after-wizard-recovery-en-light-1440.png",
+      "surface": "wizard-recovery",
+      "route": "/app/events/new",
+      "fixture": "Persisted review step with the in-memory cover file absent",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-12-01T00:56:34.987Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "07b9abbdb8f97543f29b38526ee0ab0551a0c05883868d3f1194e31c16b6992c"
+    },
+    {
+      "file": "after-wrong-event-ticket-en-light-390.png",
+      "surface": "wrong-event-ticket",
+      "route": "/app/events/101/check-in",
+      "fixture": "HTTP 409 with CHECKIN_WRONG_INVITATION",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-12-01T00:56:37.005Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "36acf8a6ec1b3db7b73e0f49fbbd9b51cbd202e3d1f46f84d6b93607579e9332"
+    },
+    {
+      "file": "after-wrong-event-ticket-en-light-1440.png",
+      "surface": "wrong-event-ticket",
+      "route": "/app/events/101/check-in",
+      "fixture": "HTTP 409 with CHECKIN_WRONG_INVITATION",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-12-01T00:56:38.518Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "65f91f319a472bbf91e634024719315a5e9d8e444160603978f74286118ad325"
+    },
+    {
+      "file": "after-rsvp-missing-data-en-light-390.png",
+      "surface": "rsvp-missing-data",
+      "route": "/app/events/101/rsvp",
+      "fixture": "One reply without a status or party size and one Maybe reply",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-12-01T00:56:40.298Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "4f2ea85c4c55d534177912b5519065750e9d413d4b13f36c3376e52f529ecb7e"
+    },
+    {
+      "file": "after-rsvp-missing-data-en-light-1440.png",
+      "surface": "rsvp-missing-data",
+      "route": "/app/events/101/rsvp",
+      "fixture": "One reply without a status or party size and one Maybe reply",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-12-01T00:56:42.109Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "a0d82a163f637dce43ade099b558e959fb753991492847f5681dd28ce5ab6324"
+    },
+    {
+      "file": "after-library-filter-en-dark-390.png",
+      "surface": "library-filter",
+      "route": "/app/events/101/invitation",
+      "fixture": "Existing Studio catalog with one active category",
+      "lang": "en",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-12-01T00:56:47.762Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "3eb04bbab49dcb6979e4d0608acb7dfcfc6e35a5d50f0327d2cab1d6ae64ba2d"
+    },
+    {
+      "file": "after-library-filter-en-dark-1440.png",
+      "surface": "library-filter",
+      "route": "/app/events/101/invitation",
+      "fixture": "Existing Studio catalog with one active category",
+      "lang": "en",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-12-01T00:56:51.175Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "224d8d40d6e2cf0f5da13adc292ae68282e6b4a1a1152ab053b51304dc78459d"
+    },
+    {
+      "file": "after-wizard-recovery-en-dark-390.png",
+      "surface": "wizard-recovery",
+      "route": "/app/events/new",
+      "fixture": "Persisted review step with the in-memory cover file absent",
+      "lang": "en",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-12-01T00:56:52.663Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "e38cdf43ab3fcb015169b598ae1c6a929e1654a6ae70169fb91e696a9508844f"
+    },
+    {
+      "file": "after-wizard-recovery-en-dark-1440.png",
+      "surface": "wizard-recovery",
+      "route": "/app/events/new",
+      "fixture": "Persisted review step with the in-memory cover file absent",
+      "lang": "en",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-12-01T00:56:53.660Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "9acc5e0c265020749f1cb6260854bad0f5f1fc58c86a6824a98e072bd8076d53"
+    },
+    {
+      "file": "after-wrong-event-ticket-en-dark-390.png",
+      "surface": "wrong-event-ticket",
+      "route": "/app/events/101/check-in",
+      "fixture": "HTTP 409 with CHECKIN_WRONG_INVITATION",
+      "lang": "en",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-12-01T00:56:55.199Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "bdeb1fd1f95b57828b24a434dd359b1b0fed508f20e290a224afc69fab5fdb27"
+    },
+    {
+      "file": "after-wrong-event-ticket-en-dark-1440.png",
+      "surface": "wrong-event-ticket",
+      "route": "/app/events/101/check-in",
+      "fixture": "HTTP 409 with CHECKIN_WRONG_INVITATION",
+      "lang": "en",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-12-01T00:56:56.210Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "31c55914a66268811fb99b57a4532846d841d6e6013f13403e2a99855c90492c"
+    },
+    {
+      "file": "after-rsvp-missing-data-en-dark-390.png",
+      "surface": "rsvp-missing-data",
+      "route": "/app/events/101/rsvp",
+      "fixture": "One reply without a status or party size and one Maybe reply",
+      "lang": "en",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-12-01T00:56:57.409Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "235ce269b38fb7bca5d06e30b0a7c743a9af67876a0c4c968e2b36074b67b24a"
+    },
+    {
+      "file": "after-rsvp-missing-data-en-dark-1440.png",
+      "surface": "rsvp-missing-data",
+      "route": "/app/events/101/rsvp",
+      "fixture": "One reply without a status or party size and one Maybe reply",
+      "lang": "en",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-12-01T00:56:58.524Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "c1e459fab152d81c31ab6f954cc343b3b4948c3912ca3568ba3651e278309531"
+    },
+    {
+      "file": "after-library-filter-km-light-390.png",
+      "surface": "library-filter",
+      "route": "/app/events/101/invitation",
+      "fixture": "Existing Studio catalog with one active category",
+      "lang": "km",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-12-01T00:57:02.537Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "71fd7f2c49d216a20e3cc0181f3eb604ca395ede68af8ef3e9504846e245e8c1"
+    },
+    {
+      "file": "after-library-filter-km-light-1440.png",
+      "surface": "library-filter",
+      "route": "/app/events/101/invitation",
+      "fixture": "Existing Studio catalog with one active category",
+      "lang": "km",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-12-01T00:57:05.246Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "f45944f800c38d8004ea0e775ecb96603d18febaf66bd33497b999d70a787c2f"
+    },
+    {
+      "file": "after-wizard-recovery-km-light-390.png",
+      "surface": "wizard-recovery",
+      "route": "/app/events/new",
+      "fixture": "Persisted review step with the in-memory cover file absent",
+      "lang": "km",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-12-01T00:57:07.024Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "f2c14c94018f778b1fa116823488ca59a4e7bf2cc948dd4d3e2d45c06732a994"
+    },
+    {
+      "file": "after-wizard-recovery-km-light-1440.png",
+      "surface": "wizard-recovery",
+      "route": "/app/events/new",
+      "fixture": "Persisted review step with the in-memory cover file absent",
+      "lang": "km",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-12-01T00:57:08.452Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "bf48eac3f2761491a224112fe4f101ad379273d4d2a34efa7d4e598320b2f039"
+    },
+    {
+      "file": "after-wrong-event-ticket-km-light-390.png",
+      "surface": "wrong-event-ticket",
+      "route": "/app/events/101/check-in",
+      "fixture": "HTTP 409 with CHECKIN_WRONG_INVITATION",
+      "lang": "km",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-12-01T00:57:10.161Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "9a0f94e2f9d8043e95b0ec50738561f5cebc7f1ae972f5e8d5a932a8b027f992"
+    },
+    {
+      "file": "after-wrong-event-ticket-km-light-1440.png",
+      "surface": "wrong-event-ticket",
+      "route": "/app/events/101/check-in",
+      "fixture": "HTTP 409 with CHECKIN_WRONG_INVITATION",
+      "lang": "km",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-12-01T00:57:11.111Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "b77c03f5e97fbdea0a3899a5c5d55a737fa0ea8f05a11beb075360c914f38acc"
+    },
+    {
+      "file": "after-rsvp-missing-data-km-light-390.png",
+      "surface": "rsvp-missing-data",
+      "route": "/app/events/101/rsvp",
+      "fixture": "One reply without a status or party size and one Maybe reply",
+      "lang": "km",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-12-01T00:57:12.579Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "6f97c6c00480793b68e526da4861ca2386673fe589049519b3285dbfb6efd30a"
+    },
+    {
+      "file": "after-rsvp-missing-data-km-light-1440.png",
+      "surface": "rsvp-missing-data",
+      "route": "/app/events/101/rsvp",
+      "fixture": "One reply without a status or party size and one Maybe reply",
+      "lang": "km",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-12-01T00:57:13.730Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "a54382fd3066f98d4781e3cefa0f692c671677c7196b1900be9532b288fe9c53"
+    },
+    {
+      "file": "after-library-filter-km-dark-390.png",
+      "surface": "library-filter",
+      "route": "/app/events/101/invitation",
+      "fixture": "Existing Studio catalog with one active category",
+      "lang": "km",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-12-01T00:57:18.607Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "91a020cebcecb723a52d7740b57a58022aa92fb429cfa9dbec5886bc41d74cbf"
+    },
+    {
+      "file": "after-library-filter-km-dark-1440.png",
+      "surface": "library-filter",
+      "route": "/app/events/101/invitation",
+      "fixture": "Existing Studio catalog with one active category",
+      "lang": "km",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-12-01T00:57:22.973Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "196115cbd155cf9525ae81aa550c9c54c6a8aa95131350331e5ffa56c7683001"
+    },
+    {
+      "file": "after-wizard-recovery-km-dark-390.png",
+      "surface": "wizard-recovery",
+      "route": "/app/events/new",
+      "fixture": "Persisted review step with the in-memory cover file absent",
+      "lang": "km",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-12-01T00:57:25.284Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "be1c1bf00cea6c9bacaa78670567f5818cb8cdce307eaecbbcba798610794ad3"
+    },
+    {
+      "file": "after-wizard-recovery-km-dark-1440.png",
+      "surface": "wizard-recovery",
+      "route": "/app/events/new",
+      "fixture": "Persisted review step with the in-memory cover file absent",
+      "lang": "km",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-12-01T00:57:27.117Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "e1a359f2a1c536e2bef1187889b35de9fb6c1df0aafe9add8df9e3e75101497e"
+    },
+    {
+      "file": "after-wrong-event-ticket-km-dark-390.png",
+      "surface": "wrong-event-ticket",
+      "route": "/app/events/101/check-in",
+      "fixture": "HTTP 409 with CHECKIN_WRONG_INVITATION",
+      "lang": "km",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-12-01T00:57:29.065Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "a465024137035252a62cad8e8768dc600e0d7b39e2c09ba5a7a34ec40a45ff72"
+    },
+    {
+      "file": "after-wrong-event-ticket-km-dark-1440.png",
+      "surface": "wrong-event-ticket",
+      "route": "/app/events/101/check-in",
+      "fixture": "HTTP 409 with CHECKIN_WRONG_INVITATION",
+      "lang": "km",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-12-01T00:57:30.844Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "08ae51a4e3fd8ca161ff51232fc9e359257601ff598b5644f6d86ef624f00542"
+    },
+    {
+      "file": "after-rsvp-missing-data-km-dark-390.png",
+      "surface": "rsvp-missing-data",
+      "route": "/app/events/101/rsvp",
+      "fixture": "One reply without a status or party size and one Maybe reply",
+      "lang": "km",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "capturedAt": "2026-12-01T00:57:32.985Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "3bdafa207910567508895192cb0ee42c17a50a7641fa46f31f5c7f6eff2d4f89"
+    },
+    {
+      "file": "after-rsvp-missing-data-km-dark-1440.png",
+      "surface": "rsvp-missing-data",
+      "route": "/app/events/101/rsvp",
+      "fixture": "One reply without a status or party size and one Maybe reply",
+      "lang": "km",
+      "theme": "dark",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "pixels": {
+        "width": 1440,
+        "height": 1000
+      },
+      "capturedAt": "2026-12-01T00:57:35.426Z",
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "sha256": "b2019d920df49088faeb75508db4a9b6e4de430bcf18de83f52750aa1dda3799"
+    },
+    {
+      "file": "before-matrix-dashboard-en-light-390.png",
+      "surface": "dashboard",
+      "route": "/app/events/101",
+      "fixture": "Signature dashboard fixture",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "capturedAt": "2026-11-30T14:05:21.065Z",
+      "pixels": {
+        "width": 390,
+        "height": 3268
+      },
+      "sha256": "6c52bd72461903382c8c86450e5294f50c240772e5d1665af5b3d575fdb2d3ad"
+    },
+    {
+      "file": "before-matrix-dashboard-en-dark-390.png",
+      "surface": "dashboard",
+      "route": "/app/events/101",
+      "fixture": "Signature dashboard fixture",
+      "lang": "en",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "capturedAt": "2026-11-30T14:05:39.932Z",
+      "pixels": {
+        "width": 390,
+        "height": 3268
+      },
+      "sha256": "fe2c07409411e5d75c2d79f44e42191c1eea2055eacdcf04eda9b99b471175da"
+    },
+    {
+      "file": "before-matrix-dashboard-km-light-390.png",
+      "surface": "dashboard",
+      "route": "/app/events/101",
+      "fixture": "Signature dashboard fixture",
+      "lang": "km",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "capturedAt": "2026-11-30T14:06:00.230Z",
+      "pixels": {
+        "width": 390,
+        "height": 3208
+      },
+      "sha256": "98b60c74db33432a40aea78c697a6493a69d9e0e7b6a4640280bf82606c5ecd2"
+    },
+    {
+      "file": "before-matrix-dashboard-km-dark-390.png",
+      "surface": "dashboard",
+      "route": "/app/events/101",
+      "fixture": "Signature dashboard fixture",
+      "lang": "km",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "capturedAt": "2026-11-30T14:06:20.371Z",
+      "pixels": {
+        "width": 390,
+        "height": 3208
+      },
+      "sha256": "59ec3a1e07ea943d4783ad8ad9332e40b67c653a6b6df2f33b9b21c5308bdf76"
+    },
+    {
+      "file": "before-dashboard-en-light-1440.png",
+      "surface": "dashboard",
+      "route": "/app/events/101",
+      "fixture": "Signature dashboard fixture",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "stage": "before",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042",
+      "capturedAt": "2026-11-30T14:04:54.509Z",
+      "pixels": {
+        "width": 1440,
+        "height": 2047
+      },
+      "sha256": "ed2d4d275939b4a317e1c0162796c5bc2f356f18cf70803d55b0f3ba7db34beb"
+    },
+    {
+      "file": "after-matrix-dashboard-en-light-390.png",
+      "surface": "dashboard",
+      "route": "/app/events/101",
+      "fixture": "Signature dashboard fixture",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "capturedAt": "2026-11-30T14:34:42.204Z",
+      "pixels": {
+        "width": 390,
+        "height": 3268
+      },
+      "sha256": "6c52bd72461903382c8c86450e5294f50c240772e5d1665af5b3d575fdb2d3ad"
+    },
+    {
+      "file": "after-matrix-dashboard-en-dark-390.png",
+      "surface": "dashboard",
+      "route": "/app/events/101",
+      "fixture": "Signature dashboard fixture",
+      "lang": "en",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "capturedAt": "2026-11-30T14:35:03.998Z",
+      "pixels": {
+        "width": 390,
+        "height": 3268
+      },
+      "sha256": "fe2c07409411e5d75c2d79f44e42191c1eea2055eacdcf04eda9b99b471175da"
+    },
+    {
+      "file": "after-matrix-dashboard-km-light-390.png",
+      "surface": "dashboard",
+      "route": "/app/events/101",
+      "fixture": "Signature dashboard fixture",
+      "lang": "km",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "capturedAt": "2026-11-30T14:35:31.110Z",
+      "pixels": {
+        "width": 390,
+        "height": 3208
+      },
+      "sha256": "98b60c74db33432a40aea78c697a6493a69d9e0e7b6a4640280bf82606c5ecd2"
+    },
+    {
+      "file": "after-matrix-dashboard-km-dark-390.png",
+      "surface": "dashboard",
+      "route": "/app/events/101",
+      "fixture": "Signature dashboard fixture",
+      "lang": "km",
+      "theme": "dark",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "capturedAt": "2026-11-30T14:35:56.548Z",
+      "pixels": {
+        "width": 390,
+        "height": 3208
+      },
+      "sha256": "59ec3a1e07ea943d4783ad8ad9332e40b67c653a6b6df2f33b9b21c5308bdf76"
+    },
+    {
+      "file": "after-dashboard-en-light-1440.png",
+      "surface": "dashboard",
+      "route": "/app/events/101",
+      "fixture": "Signature dashboard fixture",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "capturedAt": "2026-11-30T14:34:14.110Z",
+      "pixels": {
+        "width": 1440,
+        "height": 2047
+      },
+      "sha256": "ed2d4d275939b4a317e1c0162796c5bc2f356f18cf70803d55b0f3ba7db34beb"
+    },
+    {
+      "file": "after-gift-partial-success-en-light-390.png",
+      "surface": "gift-partial-success",
+      "route": "/app/events/101/check-in",
+      "fixture": "Acknowledged scan and HTTP 503 gift write",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "stage": "after",
+      "source": "74ee9d597b120d52a2ea591fb71468f8a10cd042 plus the local V4.4–V4.7 diff",
+      "capturedAt": "2026-12-01T00:58:02.601Z",
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "f5ca5e4facb5b802f63b9215a62e1ae051e0c1b8527edb2280a106de280af133"
+    },
+    {
+      "file": "independent-wizard-review-390.png",
+      "surface": "independent-wizard",
+      "route": "/app/events/new",
+      "fixture": "Independent Birthday setup walkthrough",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "stage": "review",
+      "source": "Intermediate V4.4–V4.7 build independently reviewed before final corrections",
+      "capturedAt": "2026-11-30T14:20:50.847Z",
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "39f9e79ad9046c23736b04e257e1c553a05c0e1ac3e90a11c30c23d841fcb268"
+    },
+    {
+      "file": "independent-wizard-created-390.png",
+      "surface": "independent-wizard",
+      "route": "/app/events/103/invitation?mode=guided",
+      "fixture": "Independent Birthday setup walkthrough",
+      "lang": "en",
+      "theme": "light",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "stage": "review",
+      "source": "Intermediate V4.4–V4.7 build independently reviewed before final corrections",
+      "capturedAt": "2026-11-30T14:20:18.149Z",
+      "pixels": {
+        "width": 390,
+        "height": 844
+      },
+      "sha256": "9a698cf6389e860c402cdc40d9c86c55bc0db2363d2599e235b3c03d5e6a6584"
+    }
+  ]
+}

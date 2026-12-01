@@ -93,4 +93,17 @@ describe("guestCsvUtils CSV sanitization and exports", () => {
     expect(raw).toContain("\"'+Attack\"");
     expect(raw).toContain("\"'=EVIL()\"");
   });
+
+  it("leaves unknown response data blank and retains an explicit party size of zero", async () => {
+    const { readCsvText } = captureDownloadedCsv();
+    exportRsvpsToCsv([
+      { guestName: "Sokha" },
+      { guestName: "Sophea", responseStatus: "PENDING", pendingInvitation: true },
+      { guestName: "Dara", responseStatus: "NOT_ATTENDING", attendeeCount: 0 },
+    ]);
+    const raw = await readCsvText();
+    expect(raw).toContain('"Sokha","","","","",""');
+    expect(raw).toContain('"Sophea","","PENDING","","",""');
+    expect(raw).toContain('"Dara","","NOT_ATTENDING","0","",""');
+  });
 });

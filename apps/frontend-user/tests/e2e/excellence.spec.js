@@ -7,7 +7,7 @@ import { signatureFixtures } from './support/signatureFixtures';
 import { fixtures } from './support/studioFixtures';
 import { installUxFixtures } from './support/uxFixtures';
 
-const output = '../../docs/uxui/sss-plus-v3/evidence/v43';
+const output = process.env.EXCELLENCE_OUTPUT || '../../docs/uxui/sss-plus-v3/evidence/v43';
 const stage = process.env.EXCELLENCE_STAGE || 'after';
 
 test('only the event dashboard requests the chart engine', async ({ page }) => {

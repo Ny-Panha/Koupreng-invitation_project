@@ -1,5 +1,6 @@
 import { EmptyState, StatusBadge } from "@/shared/ui";
 import { Clock as IoTimeOutline, ArrowLeft as IoArrowBackOutline, MessageCircleHeart } from "lucide-react";
+import { rsvpStatus, rsvpStatusLabel } from "../responseDistribution";
 
 export function RsvpWishesWall({ wishesList = [], setViewMode, t, lang }) {
   return (
@@ -33,6 +34,7 @@ export function RsvpWishesWall({ wishesList = [], setViewMode, t, lang }) {
             const author = item.guestName || item.name || t("unnamed");
             const initial = author.trim().charAt(0).toUpperCase();
             const dateVal = item.createdAt || item.updatedAt;
+            const status = rsvpStatus(item);
 
             return (
               <article
@@ -46,7 +48,7 @@ export function RsvpWishesWall({ wishesList = [], setViewMode, t, lang }) {
                     </div>
                     <strong>{author}</strong>
                   </div>
-                  <StatusBadge status={item.responseStatus || item.status || "PENDING"} label={t(({ ATTENDING: "attending", NOT_ATTENDING: "declined", DECLINED: "declined", MAYBE: "maybe" })[item.responseStatus || item.status] || "pending")} />
+                  <StatusBadge status={status} label={t(rsvpStatusLabel(status))} />
                 </div>
 
                 <p className="rsvp-wish-quote">
@@ -60,6 +62,7 @@ export function RsvpWishesWall({ wishesList = [], setViewMode, t, lang }) {
                       {new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "km-KH", {
                         dateStyle: "medium",
                         timeStyle: "short",
+                        timeZone: "Asia/Phnom_Penh",
                       }).format(new Date(dateVal))}
                     </span>
                   </div>

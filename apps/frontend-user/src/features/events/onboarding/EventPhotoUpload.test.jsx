@@ -19,7 +19,7 @@ describe("EventPhotoUpload Component", () => {
     );
 
     expect(screen.getByText("រូបថតគូស្វាមីភរិយា")).toBeInTheDocument();
-    expect(screen.getByText("ត្រូវមានសម្រាប់កាត & គម្រប")).toBeInTheDocument();
+    expect(screen.getByText("ត្រូវមានដើម្បីបង្កើតកម្មវិធី")).toBeInTheDocument();
     expect(screen.getByText(/រូបថតគូស្នេហ៍នឹងត្រូវបង្ហាញលើកាតកម្មវិធី/)).toBeInTheDocument();
   });
 
@@ -37,7 +37,7 @@ describe("EventPhotoUpload Component", () => {
     );
 
     expect(screen.getByText("Celebrant Photo")).toBeInTheDocument();
-    expect(screen.getByText("Required for event card & cover")).toBeInTheDocument();
+    expect(screen.getByText("Required to create the event")).toBeInTheDocument();
     expect(screen.getByText(/This photo will appear on your event card/)).toBeInTheDocument();
   });
 

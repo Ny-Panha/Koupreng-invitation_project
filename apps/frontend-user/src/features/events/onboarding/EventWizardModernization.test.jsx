@@ -102,4 +102,23 @@ describe('five-step event wizard', () => {
     expect(screen.getByText(/Photos are not stored/)).toBeVisible();
     next(); expect(screen.getByText('Choose an event photo to continue.')).toBeVisible();
   });
+  it('guides a restored review back to its missing cover and preserves previously entered details', () => {
+    sessionStorage.setItem('koupreng.onboarding.7', JSON.stringify({
+      currentStep: 5,
+      form: { title: 'Koupreng Royal Wedding', groomName: 'Visal', brideName: 'Sophea', eventDate: '2026-12-20', venueName: 'Garden House' },
+    }));
+    renderWizard();
+    expect(screen.getByRole('button', { name: 'Review & Create' })).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByText(/Photos are not stored/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Select cover photo' }));
+    expect(screen.getByRole('button', { name: 'Event Essentials' })).toHaveAttribute('aria-current', 'step');
+    expect(document.getElementById('event-photo-picker')).toHaveFocus();
+    const title = screen.getByLabelText(/Event title/);
+    expect(title).toHaveValue('Koupreng Royal Wedding');
+    expect(screen.getByText(/Photos are not stored/)).toBeVisible();
+    const primaryAction = screen.getByRole('button', { name: 'Next', exact: true });
+    expect(primaryAction).toHaveAttribute('type', 'submit');
+    expect(primaryAction).toHaveAttribute('form', title.closest('form').id);
+    expect(invitationService.create).not.toHaveBeenCalled();
+  });
 });

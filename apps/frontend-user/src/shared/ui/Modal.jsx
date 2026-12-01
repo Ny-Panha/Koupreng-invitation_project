@@ -8,7 +8,7 @@ const modalStack = [];
 const backgroundState = new Map();
 let originalOverflow = "";
 let originalFocus = null;
-const focusableSelector = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])';
+const focusableSelector = 'button:not([disabled]), a[href], input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, details > summary:first-of-type, [tabindex]:not([tabindex="-1"])';
 
 function focusableElements(dialog) {
   return Array.from(dialog.querySelectorAll(focusableSelector)).filter((element) => {
@@ -19,6 +19,7 @@ function focusableElements(dialog) {
       const style = getComputedStyle(node);
       if (node.hidden || node.hasAttribute("inert") || style.display === "none"
         || style.visibility === "hidden" || style.visibility === "collapse") return false;
+      if (node !== element && node.matches("details:not([open])") && !node.querySelector(":scope > summary")?.contains(element)) return false;
     }
     return true;
   });
@@ -51,6 +52,7 @@ export default function Modal({
   size = "md", // 'sm' | 'md' | 'lg' | 'xl' | 'full'
   closeOnBackdropClick = true,
   closeOnEscape = true,
+  closeDisabled = false,
   ariaLabel,
   closeLabel,
   showHeader = true,
@@ -61,9 +63,9 @@ export default function Modal({
 }) {
   const copy = useUiCopy();
   const modalRef = useRef(null);
-  const closeOptions = useRef({ onClose, closeOnEscape });
+  const closeOptions = useRef({ onClose, closeOnEscape, closeDisabled });
   const [portalRoot] = useState(() => document.createElement("div"));
-  useEffect(() => { closeOptions.current = { onClose, closeOnEscape }; }, [onClose, closeOnEscape]);
+  useEffect(() => { closeOptions.current = { onClose, closeOnEscape, closeDisabled }; }, [onClose, closeOnEscape, closeDisabled]);
   useEffect(() => {
     if (!keepMounted) return undefined;
     document.body.appendChild(portalRoot);
@@ -84,8 +86,8 @@ export default function Modal({
     if (!dialog.contains(document.activeElement)) focusFirst();
 
     const handleKeyDown = (event) => {
-      if (modalStack.at(-1) !== entry) return;
-      if (closeOptions.current.closeOnEscape && event.key === "Escape") {
+      if (modalStack.at(-1) !== entry || event.defaultPrevented) return;
+      if (closeOptions.current.closeOnEscape && !closeOptions.current.closeDisabled && event.key === "Escape") {
         event.preventDefault(); event.stopPropagation(); closeOptions.current.onClose?.();
       }
       if (event.key === "Tab") {
@@ -163,7 +165,7 @@ export default function Modal({
   if (!isOpen && !keepMounted) return null;
 
   const handleBackdropClick = (event) => {
-    if (closeOnBackdropClick && event.target === event.currentTarget) {
+    if (closeOnBackdropClick && !closeDisabled && event.target === event.currentTarget) {
       onClose?.();
     }
   };
@@ -196,6 +198,7 @@ export default function Modal({
               type="button"
               className="k-modal-close-btn"
               onClick={onClose}
+              disabled={closeDisabled}
               aria-label={closeLabel ?? copy("បិទប្រអប់", "Close modal")}
             >
               <IoClose aria-hidden="true" />

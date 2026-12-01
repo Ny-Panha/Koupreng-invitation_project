@@ -176,7 +176,9 @@ test('bounded production-preview performance comparison',async ({page}) => {
         await expect(page.locator('.invitation-studio iframe').first().contentFrame().locator('.kc-root')).toBeAttached({timeout:30000});
       } else {
         await expect(page.locator('h1').first()).toBeVisible();
-        if(stage === 'after' && !route) await expect(page.locator('.kp-chart-canvas svg').first()).toBeVisible();
+        if (!route && (stage === 'after' || process.env.SIGNATURE_BASELINE_DASHBOARD_CHART === '1')) {
+          await expect(page.locator('.kp-chart-canvas svg').first()).toBeVisible();
+        }
       }
       await page.evaluate(() => document.fonts.ready);
       samples.push({stage,route:route || 'dashboard',repeat,readyMs:Math.round(performance.now()-started),...await page.evaluate(() => {
@@ -198,9 +200,9 @@ test('bounded production-preview performance comparison',async ({page}) => {
   await writeFile(`${output}/performance-comparison.json`,JSON.stringify({environment:'Local Chromium production previews; same fixtures, fonts, viewport, fixed date and disabled HTTP cache; warm OS cache; three samples per route. Readiness includes current charts or the Studio template. Not field Core Web Vitals or physical-device FPS.',samples,frameIntervals},null,2));
 });
 
-test('zoom-equivalent reflow and short dialog actions remain usable',async ({browser}) => {
+test('zoom-equivalent reflow and short dialog actions remain usable',async ({browser,baseURL}) => {
   for(const zoom of [2,4]) {
-    const context=await browser.newContext({baseURL:'http://127.0.0.1:4177',viewport:{width:1280/zoom,height:900/zoom},deviceScaleFactor:zoom,reducedMotion:'reduce',timezoneId:'Asia/Phnom_Penh'});
+    const context=await browser.newContext({baseURL,viewport:{width:1280/zoom,height:900/zoom},deviceScaleFactor:zoom,reducedMotion:'reduce',timezoneId:'Asia/Phnom_Penh'});
     try {
       const page=await context.newPage();await signatureFixtures(page,{lang:'km'});
       for(const route of ['guests','budget','reports']) {

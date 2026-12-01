@@ -5,6 +5,7 @@ import { useLanguageStore } from "@/stores/useLanguageStore";
 import { EventContext } from "@/features/events/workspace/EventContext";
 import { exportRsvpsToCsv } from "@/features/guests/model/guestCsvUtils";
 import RsvpDashboardPage from "./RsvpDashboardPage";
+import rsvpService from "./api/rsvpApi";
 
 vi.mock("@/features/guests/model/guestCsvUtils", () => ({
   exportRsvpsToCsv: vi.fn(() => true),
@@ -78,6 +79,15 @@ describe("RsvpDashboardPage Module", () => {
     await waitFor(() => {
       expect(screen.getByText("“Congratulations!”")).toBeInTheDocument();
     });
+  });
+
+  it("shows an unavailable attendee total when a confirmed reply has no party size", async () => {
+    rsvpService.listByInvitation.mockResolvedValueOnce([{ id: 102, guestName: "Sokha", status: "ACCEPTED" }]);
+    render(<MemoryRouter initialEntries={["/dashboard/invitations/1/rsvp"]}>
+      <Routes><Route path="/dashboard/invitations/:invitationId/rsvp" element={<RsvpDashboardPage />} /></Routes>
+    </MemoryRouter>);
+    expect(await screen.findByText("Unavailable")).toBeVisible();
+    expect(screen.getByText(/confirmed replies are missing a party size/)).toBeVisible();
   });
 
   it("exports filtered RSVP responses as CSV and hides edit/delete actions for read-only staff", async () => {

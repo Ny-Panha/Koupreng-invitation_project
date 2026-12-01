@@ -24,11 +24,12 @@ const PREFETCHERS = {
 export function prefetchStudioPreviewChunks(templateSlug) {
   if (typeof window === "undefined") return;
   if (import.meta.env.MODE === "test" || globalThis.__vitest_worker__) return;
-  void import("@/features/wedding-site/WeddingSite");
-  void import("@/features/templates/experience/TemplateExperience");
   const normalized = String(templateSlug || "").trim().toLowerCase();
-  const loadTemplate = PREFETCHERS[normalized];
-  if (loadTemplate) {
-    void loadTemplate();
-  }
+  // Speculative requests can be cancelled during navigation. The preview
+  // loads its own assets and reports its own errors when the user opens it.
+  void Promise.allSettled([
+    import("@/features/wedding-site/WeddingSite"),
+    import("@/features/templates/experience/TemplateExperience"),
+    PREFETCHERS[normalized]?.(),
+  ]);
 }

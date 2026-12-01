@@ -112,7 +112,7 @@ export default function InvitationCheckInPage() {
         statusFilter, setStatusFilter, rosterPage, setRosterPage, rosterMeta, loading, saving, error, failure,
         scanOutcome, setScanOutcome, performScan,
         celebrationData, celebrationGiftAmount, setCelebrationGiftAmount,
-        celebrationGiftCurrency, setCelebrationGiftCurrency, duplicateWarning, setDuplicateWarning,
+        celebrationGiftCurrency, setCelebrationGiftCurrency, celebrationGiftError, dismissCelebration, duplicateWarning, setDuplicateWarning,
         walkInModalOpen, setWalkInModalOpen, walkInForm, setWalkInForm, pendingWalkIn,
         load, scan, handleCameraScan, manual, handleSaveCelebrationAndClose,
         handleCreateWalkInGuest, undoCheckIn,
@@ -148,6 +148,13 @@ export default function InvitationCheckInPage() {
     }, [summary]);
     const completeSummary = [summary?.totalGuests,summary?.checkedIn,summary?.remaining].every(value => Number.isSafeInteger(value) && value >= 0)
         && summary.checkedIn + summary.remaining === summary.totalGuests;
+    const scanTitle = scanOutcome && {
+        OFFLINE: copy("ការតភ្ជាប់មិនដំណើរការ។ ត្រូវការផ្ទៀងផ្ទាត់ជាមួយម៉ាស៊ីនមេ។", "Connection unavailable. Live server verification required."),
+        INVALID: copy("រកមិនឃើញសំបុត្រ QR នេះទេ។", "QR ticket not recognized."),
+        WRONG_EVENT: copy("សំបុត្រ QR នេះសម្រាប់កម្មវិធីផ្សេង។", "This QR ticket belongs to a different event."),
+        UNCONFIRMED: copy("មិនមានការបញ្ជាក់ពីការកត់ត្រាវត្តមានទេ។", "Check-in was not confirmed."),
+        SUCCESS: copy(`បានកត់ត្រាវត្តមាន៖ ${scanOutcome.guestName}`, `Verified & checked in: ${scanOutcome.guestName}`),
+    }[scanOutcome.status];
 
     if (loading) return <main className="inv-page"><PageSkeleton layout="table" label={copy("កំពុងផ្ទុកវត្តមាន…", "Loading check-in data…")} /></main>;
 
@@ -193,7 +200,6 @@ export default function InvitationCheckInPage() {
                 </div>
             )}
 
-            {/* Scan Outcome Result Banner (Invalid / Expired / Wrong-Event / Network Offline / Valid) */}
             {scanOutcome && scanOutcome.status !== "DUPLICATE" && (
                 <div
                     className={`checkin-scan-outcome checkin-scan-outcome--${scanOutcome.status.toLowerCase()}`}
@@ -207,26 +213,22 @@ export default function InvitationCheckInPage() {
                         <AlertCircle size={22} className="checkin-banner-icon" aria-hidden="true" />
                     )}
                     <div className="checkin-banner-body">
-                        <div className="checkin-banner-title">
-                            {scanOutcome.status === "OFFLINE"
-                                ? copy("គ្មានអ៊ីនធឺណិត — តម្រូវឱ្យផ្ទៀងផ្ទាត់ជាមួយម៉ាស៊ីនមេ", "Connection offline — live server verification required")
-                                : scanOutcome.status === "SUCCESS"
-                                ? copy(`បានកត់ត្រាវត្តមាន៖ ${scanOutcome.guestName}`, `Verified & checked in: ${scanOutcome.guestName}`)
-                                : copy("មិនអាចផ្ទៀងផ្ទាត់ QR ឬការចូលរួមបានទេ", "QR or check-in verification failed")}
-                        </div>
+                        <div className="checkin-banner-title">{scanTitle}</div>
                         <div className="checkin-banner-sub">
                             {scanOutcome.status === "SUCCESS"
                                 ? `${scanOutcome.tableNumber ? copy(`តុលេខ ${scanOutcome.tableNumber}`, `Table ${scanOutcome.tableNumber}`) : copy("រក្សាទុកក្នុងបញ្ជីវត្តមានរួចរាល់", "Saved to attendance log")}`
+                                : scanOutcome.status === "INVALID" || scanOutcome.status === "WRONG_EVENT"
+                                ? copy("ស្កេនសំបុត្រសម្រាប់កម្មវិធីនេះ ឬស្វែងរកឈ្មោះភ្ញៀវ។", "Scan a ticket for this event or find the guest by name.")
                                 : scanOutcome.message}
                         </div>
                     </div>
                     <div className="checkin-banner-actions">
-                        {scanOutcome.retryToken && scanOutcome.status !== "SUCCESS" && (
+                        {scanOutcome.retryToken && (
                             <button
                                 type="button"
                                 className="checkin-banner-retry"
                                 disabled={saving || !canCheckIn}
-                                onClick={() => performScan(scanOutcome.retryToken, false)}
+                                onClick={() => performScan(scanOutcome.retryToken, scanOutcome.retryWithGift)}
                             >
                                 <RefreshCw size={14} aria-hidden="true" /> {copy("ព្យាយាមម្ដងទៀត", "Retry")}
                             </button>
@@ -476,7 +478,7 @@ export default function InvitationCheckInPage() {
                         disabled={!canCheckIn || saving || !token.trim()}
                         aria-label={uiCopy("កត់ត្រាវត្តមាន", "Check in")}
                     >
-                        {saving ? "Checking..." : uiCopy("កត់ត្រាវត្តមាន", "Check in")}
+                        {saving ? copy("កំពុងផ្ទៀងផ្ទាត់…", "Checking…") : uiCopy("កត់ត្រាវត្តមាន", "Check in")}
                     </button>
 
                     <div className="checkin-tip-box">
@@ -496,7 +498,7 @@ export default function InvitationCheckInPage() {
                     </div>
 
                     <Pagination {...(limitedRoster ? {page:rosterPage,size:50,total:rosterMeta.totalElements,onPageChange:setRosterPage} : collection.pagination)} loading={loading || saving} />
-                    <div className="checkin-search-wrap guest-search">
+                    <div className="checkin-search-wrap">
                         <SearchInput id="checkin-guest-search" ariaLabel={copy('ស្វែងរកភ្ញៀវ', 'Search guest')} placeholder={copy('ស្វែងរកភ្ញៀវ', 'Search guest')} value={search} onChange={event => setSearch(event.target.value)} resultCount={limitedRoster ? rosterMeta.totalElements : filteredGuests.length} />
                         <div className="checkin-filter-tabs">
                             <button
@@ -715,12 +717,13 @@ export default function InvitationCheckInPage() {
 
             {/* Instant Celebration & Seating Pop-up Modal */}
             {celebrationData && (
-                <Modal isOpen onClose={handleSaveCelebrationAndClose} showHeader={false} ariaLabel={copy("កត់ត្រាវត្តមាន", "Check-in details")} closeOnBackdropClick={false} closeOnEscape={false} className="checkin-accessible-modal">
+                <Modal isOpen onClose={dismissCelebration} showHeader={false} ariaLabel={copy("កត់ត្រាវត្តមាន", "Check-in details")} closeOnBackdropClick={false} closeDisabled={saving} className="checkin-accessible-modal">
                     <div className="checkin-modal" onClick={(e) => e.stopPropagation()}>
                         <button
                             type="button"
                             className="checkin-modal-x"
-                            onClick={handleSaveCelebrationAndClose}
+                            onClick={dismissCelebration}
+                            disabled={saving}
                             aria-label={copy("បិទ", "Close")}
                         >
                             <X size={18} />
@@ -735,15 +738,12 @@ export default function InvitationCheckInPage() {
                                 <div className="checkin-celebration-guest">
                                     {celebrationData.guestName}
                                 </div>
-                                <p className="checkin-celebration-sub">
-                                    {uiCopy("សូមស្វាគមន៍វត្តមានក្នុងពិធីមង្គលការដ៏សិរីសួស្តី", "Welcome to our wedding celebration")}
-                                </p>
                             </div>
 
                             <div className="checkin-table-display-card">
                                 <div className="checkin-table-label">{copy("កន្លែងអង្គុយ", "Seating table")}</div>
-                                <div className="checkin-table-number-huge">
-                                    {celebrationData.tableNumber ? copy(`តុលេខ ${celebrationData.tableNumber}`, `Table ${celebrationData.tableNumber}`) : uiCopy("តុភ្ញៀវកិត្តិយស", "VIP table")}
+                                <div className={celebrationData.tableNumber ? "checkin-table-number-huge" : "checkin-table-unassigned"}>
+                                    {celebrationData.tableNumber ? copy(`តុលេខ ${celebrationData.tableNumber}`, `Table ${celebrationData.tableNumber}`) : copy("មិនមានតុដែលបានកំណត់", "No table assigned")}
                                 </div>
                                 <div className="checkin-meta-tags">
                                     {celebrationData.groupName && (
@@ -760,6 +760,10 @@ export default function InvitationCheckInPage() {
                                 <div className="checkin-gift-title">
                                     <Gift size={16} /> {copy("កត់ត្រាចងដៃ", "Record a gift")}
                                 </div>
+                                {celebrationGiftError && <p className="checkin-gift-error" role="alert">
+                                    {copy("វត្តមានត្រូវបានកត់ត្រារួចហើយ។ សូមពិនិត្យបញ្ជីចំណងដៃមុនព្យាយាមម្ដងទៀត។", "Attendance is recorded. Check the gift ledger before retrying.")}
+                                    {" "}{celebrationGiftError}
+                                </p>}
                                 <div className="checkin-gift-row">
                                     <input aria-label={copy("ចំនួនចងដៃ", "Gift amount")}
                                         type="number"

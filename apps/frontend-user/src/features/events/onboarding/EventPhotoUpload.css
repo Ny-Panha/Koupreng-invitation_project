@@ -119,12 +119,12 @@
 
 .event-photo-dropzone-text strong {
   font-size: 0.95rem;
-  color: #2b221a;
+  color: var(--ui-theme-ink, #2b221a);
 }
 
 .event-photo-dropzone-text span {
   font-size: 0.8rem;
-  color: #7e7164;
+  color: var(--ui-theme-muted, #6d6257);
 }
 
 .event-photo-dropzone-badge {

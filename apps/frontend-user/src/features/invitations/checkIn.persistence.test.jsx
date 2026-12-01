@@ -91,6 +91,25 @@ describe("FE-004/005/006/007 durable check-in desk", () => {
     expect(container.querySelector(".checkin-kpi-value")).toBeNull();
   });
 
+  it("does not turn an empty scan acknowledgment into locally invented attendance", async () => {
+    guestService.scanCheckIn.mockResolvedValue(null);
+    const { container } = show(); await ready(); await scanToken(container);
+    expect(await screen.findByText("Check-in was not confirmed.")).toBeInTheDocument();
+    expect(screen.queryByText(/Verified & checked in/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Check-in details" })).not.toBeInTheDocument();
+    expect(storage.saveManualCheckIns).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["CHECKIN_INVALID_TOKEN", 404, "QR ticket not recognized."],
+    ["CHECKIN_WRONG_INVITATION", 409, "This QR ticket belongs to a different event."],
+  ])("renders the server's %s outcome with a corrective action", async (code, status, title) => {
+    guestService.scanCheckIn.mockRejectedValue(Object.assign(new Error("Scan rejected"), { code, status }));
+    const { container } = show(); await ready(); await scanToken(container);
+    expect(await screen.findByText(title)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Retry", exact: true })).not.toBeInTheDocument();
+  });
+
   it("creates a server walk-in before recording attendance with the returned guest ID", async () => {
     const { container } = show(); await ready(); await walkIn(container);
     await waitFor(() => expect(guestService.createForInvitation).toHaveBeenCalledWith("10", expect.objectContaining({ guestName: "Walk guest" })));
@@ -122,9 +141,17 @@ describe("FE-004/005/006/007 durable check-in desk", () => {
     const { container } = show(); await ready();
     fireEvent.change(container.querySelector("form.guest-form input[type=number]"), { target: { value: "20" } });
     await scanToken(container);
-    expect(await screen.findByText(/Gift was not saved/)).toBeInTheDocument();
+    const dialog = await screen.findByRole("dialog", { name: "Check-in details" });
+    expect(await within(dialog).findByText(/Gift was not saved/)).toBeInTheDocument();
+    expect(within(dialog).getByRole("heading", { name: "Checked in" })).toBeVisible();
+    expect(within(dialog).getByText("No table assigned")).toBeVisible();
     expect(storage.saveWeddingGifts).not.toHaveBeenCalled();
-    expect(container.querySelector(".checkin-gift-input[value='20']")).toBeInTheDocument();
+    expect(within(dialog).getByRole("spinbutton", { name: "Gift amount" })).toHaveValue(20);
+    planningService.createGift.mockResolvedValueOnce({ id: 45 });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save gift & finish" }));
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    expect(guestService.scanCheckIn).toHaveBeenCalledOnce();
+    expect(planningService.createGift).toHaveBeenCalledTimes(2);
   });
 
   it("preserves deliberate local-draft attendance without contacting server endpoints", async () => {

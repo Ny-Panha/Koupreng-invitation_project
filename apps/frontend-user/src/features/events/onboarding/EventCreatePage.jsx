@@ -3,7 +3,7 @@ import { feedback } from "@/shared/feedback/feedback";
 import QuotaProgress from '@/shared/access/QuotaProgress';
 import { useAccountEntitlements } from '@/shared/access/entitlementContext';
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Link, useBeforeUnload, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -102,6 +102,7 @@ function EventCreateSession({ user }) {
   }, [hasUrlTemplate, setSearchParams]);
 
   const storageKey = `koupreng.onboarding.${user?.id}`;
+  const formId = useId();
   const [initial] = useState(() => readSetup(storageKey));
   const [type, setType] = useState(EVENT_TYPES.some(row => row[0] === initial.type) ? initial.type : "WEDDING");
   const [style, setStyle] = useState(initial.style || "");
@@ -128,12 +129,12 @@ function EventCreateSession({ user }) {
   const [retry, setRetry] = useState(0);
   const [touched, setTouched] = useState({});
   const [submitted, setSubmitted] = useState(null);
-  const [currentStep, setCurrentStep] = useState(() => [1,2,3,4,5].includes(initial.currentStep) ? initial.currentStep : 1);
   const [photoFile, setPhotoFile] = useState(null);
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState(null);
   const [photoFocalPoint, setPhotoFocalPoint] = useState(["top", "center", "bottom"].includes(initial.photoFocalPoint) ? initial.photoFocalPoint : "center");
   const [photoError, setPhotoError] = useState("");
   const [pendingEventId, setPendingEventId] = useState(() => /^[1-9]\d*$/.test(String(initial.pendingEventId || "")) ? initial.pendingEventId : null);
+  const [currentStep, setCurrentStep] = useState(() => [1, 2, 3, 4, 5].includes(initial.currentStep) ? initial.currentStep : 1);
   const [createAttempt, setCreateAttempt] = useState(initial.createAttempt && typeof initial.createAttempt === "object" && initial.createAttempt.clientRequestId === requestId ? initial.createAttempt : null);
   const [creationMode, setCreationMode] = useState(initial.creationMode === "draft" ? "draft" : "create");
   const [pendingVerified, setPendingVerified] = useState(false);
@@ -159,7 +160,12 @@ function EventCreateSession({ user }) {
     });
     return () => { active.current = false; controller.abort(); unsubscribe(); };
   }, [authority]);
-  const [draftRestoredHasDetails] = useState(() => Boolean(initial.form && Object.keys(initial.form).length > 0));
+  const draftRestoredHasDetails = Boolean(initial.form && Object.keys(initial.form).length > 0);
+  const needsCoverReselection = draftRestoredHasDetails && !photoFile && !pendingEventId;
+  const coverReselectionNotice = copy(
+    "រូបថតមិនត្រូវបានរក្សាទុកក្នុងព្រាងនៃកម្មវិធីរុករកទេ។ សូមជ្រើសរើសរូបថតគម្របមុនបង្កើតកម្មវិធី។",
+    "Photos are not stored in browser session drafts. Please select a cover photo before creating."
+  );
 
   useEffect(() => {
     return () => {
@@ -178,17 +184,19 @@ function EventCreateSession({ user }) {
   const step4Ref = useRef(null);
   const dirty = Object.values(form).some(value => !!value);
   const [focusRequest, setFocusRequest] = useState(null);
-  const scrollBehavior = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
   useLayoutEffect(() => {
     if (!focusRequest) return;
     const target = document.getElementById(focusRequest.id);
     target?.focus({ preventScroll: true });
-    target?.scrollIntoView?.({ behavior: scrollBehavior(), block: "center" });
+    target?.scrollIntoView?.({ behavior: "instant", block: focusRequest.block });
   }, [focusRequest]);
 
   const scrollToStep = (stepNumber, id) => {
     setCurrentStep(stepNumber);
-    setFocusRequest({ id: id || ["step-1-type", "step-2-details", "step-3-schedule", "step-4-design", "step-5-review"][stepNumber - 1] });
+    setFocusRequest({
+      id: id || ["step-1-type", "step-2-details", "step-3-schedule", "step-4-design", "step-5-review"][stepNumber - 1],
+      block: id ? "center" : "start",
+    });
   };
 
   useEffect(() => {
@@ -532,6 +540,13 @@ function EventCreateSession({ user }) {
 
       {account.verified && <QuotaProgress usage={account.value?.quotas?.invitations} resource="invitations" scope="ACCOUNT" />}
 
+      {needsCoverReselection && currentStep > 2 && <div className="workspace-notice event-retry-banner">
+        <p role="status">{coverReselectionNotice}</p>
+        <button type="button" className="workspace-button" disabled={saving} onClick={() => scrollToStep(2, "event-photo-picker")}>
+          {copy("ជ្រើសរើសរូបថតគម្រប", "Select cover photo")}
+        </button>
+      </div>}
+
               {pendingEventId && (
                 <div className="event-retry-banner workspace-notice" role="alert">
                   <p>
@@ -572,7 +587,7 @@ function EventCreateSession({ user }) {
         <p>{copy("សូមពិនិត្យព័ត៌មានទាំងនេះ៖", "Check these event details:")}</p>
         <ul>{Object.entries(allErrors).map(([key, message]) => <li key={key}><button type="button" onClick={() => scrollToStep(fieldStep(key), `event-${key}`)}>{message}</button></li>)}</ul>
       </div>}
-      <form noValidate onSubmit={event => { event.preventDefault(); if (currentStep < 5) goToStep(currentStep + 1); else save("create"); }} aria-busy={saving} className="event-create-layout">
+      <form id={formId} noValidate onSubmit={event => { event.preventDefault(); if (currentStep < 5) goToStep(currentStep + 1); else save("create"); }} aria-busy={saving} className="event-create-layout">
         <fieldset disabled={saving} className="event-create-sections">
           
           {/* STEP 1: CHOOSE EVENT TYPE */}
@@ -623,15 +638,12 @@ function EventCreateSession({ user }) {
             hidden={currentStep !== 2}
           >
             <div className="event-step-header">
-              <div className="event-step-badge-wrap">
-                <span className="event-step-badge">{copy("ជំហានទី ២", "Step 2")}</span>
-                <span className="event-step-indicator-text">{copy("ព័ត៌មានចាំបាច់", "Essential details")}</span>
-              </div>
               <div className="workspace-section-heading">
                 <h2 id="event-information-title">{copy("ព័ត៌មានកម្មវិធី", "Event essentials")}</h2>
                 <span className="workspace-muted">{copy("* ត្រូវបំពេញសម្រាប់បង្កើតកម្មវិធី", "* Required to create")}</span>
               </div>
             </div>
+            {needsCoverReselection && currentStep === 2 && <p className="workspace-notice event-draft-photo-notice" role="status">{coverReselectionNotice}</p>}
             <EventFields
               form={form}
               setForm={setForm}
@@ -643,14 +655,6 @@ function EventCreateSession({ user }) {
               scope="information"
               disabled={Boolean(pendingEventId || createAttempt)}
             />
-            {Boolean(draftRestoredHasDetails && !photoFile && !pendingEventId) && (
-              <p className="workspace-notice event-draft-photo-notice" role="status">
-                {copy(
-                  "ចំណាំ៖ រូបថតមិនត្រូវបានរក្សាទុកក្នុងព្រាងនៃកម្មវិធីរុករកទេ។ សូមជ្រើសរើសរូបថតគម្របឡើងវិញមុនបង្កើតកម្មវិធី។",
-                  "Photos are not stored in browser session drafts. Please select a cover photo before creating."
-                )}
-              </p>
-            )}
             <EventPhotoUpload
               file={photoFile}
               previewUrl={photoPreviewUrl}
@@ -1173,7 +1177,9 @@ function EventCreateSession({ user }) {
         <div className="event-wizard-buttons">
           <button type="button" className="workspace-button" disabled={saving || currentStep === 1} onClick={() => scrollToStep(currentStep - 1)}><ArrowLeft size={17} aria-hidden="true" />{copy("ថយក្រោយ", "Back")}</button>
           <button type="button" className="workspace-button" disabled={saving || Boolean((pendingEventId || createAttempt) && creationMode !== "draft")} onClick={() => save("draft")}>{saving && submitted === 'draft' ? copy("កំពុងរក្សាទុក…", "Saving…") : copy("រក្សាទុកព្រាង", "Save draft")}</button>
-          {currentStep < 5 ? <button type="button" className="workspace-button primary" disabled={saving} onClick={() => goToStep(currentStep + 1)}>{copy("បន្ត", "Next")}<ArrowRight size={17} aria-hidden="true" /></button> : <button type="button" className="workspace-button primary" disabled={saving || loading || Boolean((pendingEventId || createAttempt) && creationMode === "draft")} onClick={() => save("create")}>{saving ? copy("កំពុងបង្កើត…", "Creating…") : copy("បង្កើតកម្មវិធី", "Create event")}</button>}
+          <button type="submit" form={formId} className="workspace-button primary" disabled={saving || (currentStep === 5 && (loading || Boolean((pendingEventId || createAttempt) && creationMode === "draft")))}>
+            {currentStep < 5 ? <>{copy("បន្ត", "Next")}<ArrowRight size={17} aria-hidden="true" /></> : saving ? copy("កំពុងបង្កើត…", "Creating…") : copy("បង្កើតកម្មវិធី", "Create event")}
+          </button>
         </div>
       </footer>
     </main>

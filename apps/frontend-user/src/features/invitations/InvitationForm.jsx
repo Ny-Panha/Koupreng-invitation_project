@@ -820,21 +820,17 @@ export default function InvitationForm({ invitation }) {
             if (!template || Number(template.backendId) !== Number(fresh.id)) throw new Error("Template identity changed");
         } catch {
             if (!request.isCurrent()) return;
-            toast(englishUI ? "This design is unavailable. Refresh the collection and try again." : "គំរូនេះមិនអាចប្រើបានទេ។ សូមផ្ទុកបញ្ជីឡើងវិញ។", "error");
             setCatalogRetry(value => value + 1);
-            return;
+            return { message: uiCopy("គំរូនេះមិនអាចប្រើបានទេ។ សូមព្យាយាមម្ដងទៀតក្រោយពេលបញ្ជីផ្ទុករួច។", "This design is unavailable. Try again after the collection reloads.") };
         }
         if (!resolveTemplateRenderer(template).available) {
-            toast(englishUI ? "This template's renderer is unavailable. Your current design is preserved." : "គំរូនេះមិនអាចបើកបានទេ។ គំរូបច្ចុប្បន្នត្រូវបានរក្សាទុក។", "error");
-            return;
+            return { message: uiCopy("គំរូនេះមិនអាចបើកបានទេ។ គំរូបច្ចុប្បន្នត្រូវបានរក្សាទុក។", "This design cannot open in Studio. Your current design is still selected.") };
         }
         if (template.supportedEventTypes?.length && !template.supportedEventTypes.includes(invitation?.eventType || "WEDDING")) {
-            toast(englishUI ? "This template does not support your event type." : "គំរូនេះមិនគាំទ្រប្រភេទកម្មវិធីនេះទេ។", "error");
-            return;
+            return { message: uiCopy("គំរូនេះមិនគាំទ្រប្រភេទកម្មវិធីនេះទេ។", "This design does not support your event type.") };
         }
         if (template.supportedLanguages?.length && !template.supportedLanguages.includes(form.languageMode || "KH")) {
-            toast(englishUI ? "This template does not support the selected language." : "គំរូនេះមិនគាំទ្រភាសាដែលបានជ្រើសរើសទេ។", "error");
-            return;
+            return { message: uiCopy("គំរូនេះមិនគាំទ្រភាសាដែលបានជ្រើសរើសទេ។", "This design does not support the selected language.") };
         }
         if (requiresTemplateAccess(template)) {
             try {
@@ -849,7 +845,7 @@ export default function InvitationForm({ invitation }) {
             } catch (error) {
                 if (!request.isCurrent()) return;
                 if (!feedback.explain(error, { event: workspace, permission: "MANAGE_INVITATION", feature: "PREMIUM_TEMPLATES" })) {
-                    toast.error(englishUI ? "Could not verify template access. Try again." : "មិនអាចផ្ទៀងផ្ទាត់សិទ្ធិគំរូបានទេ។ សូមសាកម្តងទៀត។");
+                    return { message: uiCopy("មិនអាចផ្ទៀងផ្ទាត់សិទ្ធិគំរូបានទេ។ សូមសាកម្ដងទៀត។", "Could not verify template access. Try again.") };
                 }
                 return;
             }
@@ -3582,7 +3578,7 @@ export default function InvitationForm({ invitation }) {
                 </Modal>
             )}
 
-            {contextEdit && <Modal isOpen onClose={closeContextEditor} size="xl" className="invitation-studio studio-context-modal"
+            {contextEdit && <Modal isOpen onClose={closeContextEditor} closeDisabled={isSaving || studio.phase === 'saving'} size="xl" className="invitation-studio studio-context-modal"
                 title={STUDIO_SECTION_LABELS[contextEdit.section]?.[englishUI ? 1 : 0] || contextEdit.section}
                 subtitle={uiCopy('\u1780\u17b6\u179a\u1780\u17c2\u1794\u17d2\u179a\u17c2\u1793\u17b9\u1784\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780\u1793\u17c5\u1796\u17c1\u179b\u17a2\u17d2\u1793\u1780\u1785\u17bb\u1785\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780\u17d4', 'Changes reach the server when you save this panel.')}
                 footer={<div className="studio-context-actions"><span role="status">{studio.phase === 'saving' ? uiCopy('\u1780\u17c6\u1796\u17bb\u1784\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780', 'Saving to server...') : uiCopy('\u1798\u17b7\u1793\u1791\u17b6\u1793\u17cb\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780', 'Panel changes not yet saved')}</span><button type="button" className="workspace-button" disabled={isSaving || studio.phase === 'saving'} onClick={closeContextEditor}>{uiCopy('\u1794\u17c4\u17c7\u1794\u1784\u17cb', 'Cancel')}</button><button type="button" className="workspace-button primary" disabled={isSaving || !canEdit || ['saving','conflict','expired','denied'].includes(studio.phase)} onClick={async () => { if (await studio.flush({ deliberate: true })) setContextEdit(null); }}>{uiCopy('\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780', 'Save section')}</button></div>}>

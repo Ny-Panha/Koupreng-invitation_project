@@ -84,11 +84,13 @@
 .k-modal-header-text { min-width: 0; }
 .k-modal-close-btn:focus-visible { outline: 3px solid var(--ui-focus, #0f766e); outline-offset: 2px; }
 
-.k-modal-close-btn:hover {
+.k-modal-close-btn:disabled { cursor: not-allowed; opacity: .55; }
+
+.k-modal-close-btn:not(:disabled):hover {
   background: var(--brand-surface-2, #f8f8fd);
   color: var(--brand-text, #1e293b);
 }
-.k-modal-close-btn:active {
+.k-modal-close-btn:not(:disabled):active {
   transform: scale(0.94);
 }
 

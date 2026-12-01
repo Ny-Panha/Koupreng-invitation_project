@@ -217,8 +217,8 @@
 }
 
 .event-wizard-step-btn.is-active .event-wizard-step-num {
-  background: var(--ws-gold);
-  color: #ffffff;
+  background: var(--ui-theme-action);
+  color: var(--ui-theme-on-action);
 }
 
 .event-wizard-step-btn.is-completed .event-wizard-step-num {
@@ -911,6 +911,10 @@
 
 .event-retry-banner {
   margin-bottom: 16px;
+}
+
+.event-retry-banner > .workspace-button {
+  margin-block-start: 8px;
 }
 
 /* Actions Bar */

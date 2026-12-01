@@ -6,7 +6,9 @@
 .record-summary :is(th, td) { padding: 8px 10px; border-bottom: 1px solid var(--ui-theme-border); text-align: start; overflow-wrap: anywhere; }
 .record-summary thead { color: var(--ui-theme-muted); }
 .record-summary tbody th { font-weight: 500; }
+.record-summary thead th:last-child { text-align: end; }
 .record-summary td { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .record-summary button { min-height: 44px; padding: 6px 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .record-summary [data-selected=true] button { background: var(--ui-theme-action); color: var(--ui-theme-on-action); }
+.record-summary button[aria-pressed=false] { color: var(--ui-theme-link); text-decoration: underline; text-underline-offset: .2em; }
 .record-summary button:focus-visible { outline: 2px solid var(--ui-theme-action); outline-offset: 2px; }

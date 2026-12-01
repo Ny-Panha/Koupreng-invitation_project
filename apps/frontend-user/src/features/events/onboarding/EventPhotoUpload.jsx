@@ -188,8 +188,8 @@ export default function EventPhotoUpload({
         <span className="event-photo-badge">
           {required
             ? en
-              ? "Required for event card & cover"
-              : "ត្រូវមានសម្រាប់កាត & គម្រប"
+              ? "Required to create the event"
+              : "ត្រូវមានដើម្បីបង្កើតកម្មវិធី"
             : en
             ? "Optional for draft"
             : "មិនបង្ខំសម្រាប់ព្រាង"}

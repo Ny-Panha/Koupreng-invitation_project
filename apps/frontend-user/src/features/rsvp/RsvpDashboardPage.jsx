@@ -104,7 +104,7 @@ export default function RsvpDashboardPage() {
         <section className="rsvp-summary-layout" aria-label={en ? 'Attendance and responses' : 'វត្តមាន និងការឆ្លើយតប'}>
         <div className="rsvp-attendance-highlight">
           <Armchair size={24} strokeWidth={1.5} aria-hidden="true" />
-          <strong>{attendeeCount.toLocaleString(en ? 'en-US' : 'km-KH')}</strong>
+          <strong>{attendeeCount == null ? t('unavailable') : attendeeCount.toLocaleString(en ? 'en-US' : 'km-KH')}</strong>
           <h2>{en ? 'Confirmed attendees' : 'អ្នកបានបញ្ជាក់ចូលរួម'}</h2>
           <p>{en ? 'People expected, including guests in each confirmed party.' : 'ចំនួនមនុស្សដែលនឹងចូលរួម រួមទាំងអ្នកអមភ្ញៀវដែលបានបញ្ជាក់។'}</p>
           <Link to={backLink}>{t('guests')}<ArrowUpRight size={16} aria-hidden="true" /></Link>
@@ -119,7 +119,7 @@ export default function RsvpDashboardPage() {
           t={t}
         />
         </section>
-        <p className="rsvp-count-context">{t('countContext', { count: attendeeCount })}</p>
+        <p className="rsvp-count-context">{attendeeCount == null ? t('countUnavailable') : t('countContext', { count: attendeeCount })}</p>
         <RecordSummary title={en ? 'Response ledger' : 'បញ្ជីការឆ្លើយតប'} kind="donut" rows={chartRows}
           description={en ? 'Loaded RSVP rows plus invited guests without a linked reply. Unlinked replies remain separate records. Choose a status row to filter the list.' : 'កំណត់ត្រា RSVP ដែលបានផ្ទុក និងភ្ញៀវដែលមិនទាន់មានការឆ្លើយតប។ ការឆ្លើយតបមិនភ្ជាប់ភ្ញៀវនៅជាកំណត់ត្រាដាច់ដោយឡែក។ ជ្រើសជួរស្ថានភាពដើម្បីត្រងបញ្ជី។'}
           centerLabel={en ? 'Ledger rows' : 'ជួរកំណត់ត្រា'} selectedKey={statusFilter === 'ALL' ? undefined : statusFilter}
