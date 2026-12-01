@@ -7,6 +7,8 @@ export const STUDIO_TABS = [
   { id: 'ticketsQr', labels: ['កាតអញ្ជើញ និង QR', 'Tickets & QR'], sections: ['ticketsQr'] },
 ];
 
+export const STUDIO_GUIDED_EVENT_SECTIONS = ['eventInfo', 'venue', 'family'];
+
 export const STUDIO_SECTION_LABELS = {
   invitationStyles: ['រចនាប័ទ្មសំបុត្រអញ្ជើញ', 'Invitation styles'],
   cinematicIntro: ['ការបើកសំបុត្រអញ្ជើញបែបភាពយន្ត', 'Cinematic intro'],
@@ -25,5 +27,5 @@ export function studioTabForSection(key) {
 export function resolveStudioSection(key, sections) {
   if (sections.includes(key) || key === 'ticketsQr') return key;
   const tab = STUDIO_TABS.find(tab => tab.id === key || tab.sections.includes(key));
-  return tab?.sections.find(section => sections.includes(section)) || tab?.id || sections[0] || 'eventInfo';
+  return tab?.sections.find(section => sections.includes(section)) || sections[0] || 'eventInfo';
 }

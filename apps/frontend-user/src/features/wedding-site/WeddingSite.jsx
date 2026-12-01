@@ -1,10 +1,34 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import "./wedding-site.css";
 import TemplateExperience from "../templates/experience/TemplateExperience";
 import { getTemplateById } from "../templates/data/templatesData";
 import { resolveVariant } from "../templates/experience/config/templateExperienceThemes";
 import { useLanguageStore } from '@/stores/useLanguageStore';
+import { draftToTemplate } from "../wedding-builder/utils/draftToTemplate";
+import { isTrustedPreviewMessage, postPreviewMessage, readEmbeddedPreviewChannel } from '@/shared/preview/previewMessaging';
+
+function useEssentialStudioPreview(template) {
+    const isEssential = (template?.code || template?.slug || template?.id) === "event-essential";
+    const [draft, setDraft] = useState(null);
+
+    useEffect(() => {
+        const channel = isEssential && readEmbeddedPreviewChannel();
+        if (!channel) return;
+        const sync = event => {
+            if (event.data?.type === "LIVE_PREVIEW_SYNC" && isTrustedPreviewMessage(event, channel)) {
+                setDraft(event.data.data);
+            }
+        };
+        window.addEventListener("message", sync);
+        postPreviewMessage({ type: "PREVIEW_READY" }, channel);
+        return () => window.removeEventListener("message", sync);
+    }, [isEssential]);
+
+    return useMemo(() => isEssential && draft
+        ? draftToTemplate({ ...draft, templateCode: "event-essential" })?.tpl || template
+        : template, [draft, isEssential, template]);
+}
 
 /**
  * WeddingSite — full-page public wedding invitation viewer.
@@ -23,7 +47,11 @@ export default function WeddingSite({
     const { id } = useParams();
     const [searchParams] = useSearchParams();
     const en = useLanguageStore(state => state.lang) === 'en';
-    const tpl = tplProp || getTemplateById(id);
+    const baseTemplate = tplProp || getTemplateById(id);
+    // Essential receives content through props. The other renderers already
+    // consume the editor channel inside TemplateExperience.
+    const tpl = useEssentialStudioPreview(baseTemplate
+        || (id === "event-essential" && readEmbeddedPreviewChannel() ? { id, code: id } : null));
     const variant = useMemo(() => tpl ? resolveVariant(tpl) : null, [tpl]);
 
     if (!tpl) return <main className="public-state template-unavailable"><h1>{en ? 'Template unavailable' : 'មិនមានគំរូនេះទេ'}</h1><p>{en ? 'Choose an available design to continue.' : 'សូមជ្រើសរើសគំរូដែលអាចប្រើបាន ដើម្បីបន្ត។'}</p><Link to="/templates">{en ? 'Browse templates' : 'មើលគំរូសន្លឹកការ'}</Link></main>;

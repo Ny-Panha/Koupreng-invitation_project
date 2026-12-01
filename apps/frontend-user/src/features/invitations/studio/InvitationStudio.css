@@ -174,7 +174,6 @@ html:has(.dash-wrapper--studio), body:has(.dash-wrapper--studio), #root:has(.das
 .studio-device-caption { padding-bottom: 0; }
 .studio-preview-sheet .k-modal-body { display: flex; min-height: 0; padding: 0; overflow: hidden; }
 .studio-preview-sheet .pe-mobile-preview-drawer, .studio-preview-sheet .pe-mobile-preview-drawer-body { display: flex; flex: 1; min-height: 0; min-width: 0; width: 100%; max-width: none; margin: 0; }
-.studio-preview-sheet .pe-mobile-preview-drawer-header[hidden] { display: none; }
 .studio-preview-sheet .pe-preview-column { display: flex; flex: 1; flex-direction: column; width: 100%; max-width: none; height: 100%; min-height: 0; padding: 12px; border: 0; border-radius: 0; }
 .studio-preview-sheet .studio-preview-tools { flex-shrink: 0; padding: 6px 0; }
 .studio-preview-sheet .pe-preview-top-bar { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; width: 100%; margin: 0; }

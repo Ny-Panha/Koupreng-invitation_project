@@ -340,14 +340,16 @@
   margin: 0;
 }
 .invitation-studio .pe-editor-scroll-body {
-  padding: 24px 28px;
+  padding: clamp(22px, 3vw, 44px) clamp(20px, 3.2vw, 48px);
   background: var(--ui-theme-surface, #ffffff);
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
 }
 .invitation-studio .studio-tab-heading {
-  margin: 0 0 20px;
-  padding: 0;
-  border: 0;
-  font-size: 24px;
+  margin: 0 0 16px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--ui-theme-border);
+  font-size: clamp(23px, 2vw, 30px);
   font-weight: 650;
   letter-spacing: -.4px;
   line-height: 1.5;
@@ -361,6 +363,7 @@
   background: transparent;
 }
 .invitation-studio .studio-subsection > summary {
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -396,6 +399,16 @@
 }
 .invitation-studio .studio-subsection-body {
   padding: 4px 0 24px;
+}
+.invitation-studio .studio-editable-fields {
+  max-width: 56rem;
+  margin-inline: auto;
+}
+.invitation-studio .studio-status {
+  margin-inline-start: auto;
+  color: var(--ui-theme-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 .invitation-studio .studio-section-guidance {
   margin-bottom: 20px;
@@ -487,6 +500,40 @@
   border-color: #2c5940;
   color: white;
 }
+.studio-preview-sheet .pe-preview-column {
+  background: var(--ui-theme-subtle);
+}
+.studio-preview-sheet .pe-preview-top-bar {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.studio-preview-sheet .pe-sim-gate-switcher {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 3px;
+  border: 1px solid var(--ui-theme-border);
+  border-radius: 12px;
+  background: var(--ui-theme-surface);
+  box-shadow: none;
+}
+.studio-preview-sheet .pe-sim-gate-btn {
+  padding-inline: 8px;
+  color: var(--ui-theme-ink);
+  line-height: 1.6;
+}
+.studio-preview-sheet .pe-sim-gate-btn.is-active {
+  border-color: var(--ui-theme-action);
+  background: var(--ui-theme-action);
+  color: var(--ui-theme-on-action);
+}
+.studio-preview-sheet .studio-preview-tools:not([hidden]) {
+  order: 1;
+  width: 100%;
+  justify-content: flex-start;
+}
+.studio-preview-sheet .studio-preview-toggle {
+  min-height: 44px;
+}
 @media (max-width: 1023px) {
   .invitation-studio .studio-section-list {
     display: none;
@@ -516,6 +563,7 @@
   }
   .invitation-studio .pe-editor-scroll-body {
     padding: 16px 14px 104px;
+    scrollbar-gutter: auto;
   }
   .invitation-studio .studio-tab-heading {
     display: none;
@@ -539,6 +587,66 @@
   #invitation-studio-toolbar .studio-action--save {
     flex: 1;
     max-width: 180px;
+  }
+}
+
+@media (960px <= width < 1120px) {
+  .invitation-studio .pe-workspace-grid[data-has-preview=true] {
+    grid-template-columns: minmax(0, var(--studio-editor-width, 60fr)) 24px minmax(0, 40fr);
+    height: calc(100dvh - 116px);
+    min-height: 540px;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+  .invitation-studio .pe-workspace-grid[data-has-preview=false] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .invitation-studio[data-editor-mode=advanced] .pe-workspace-grid {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .invitation-studio .studio-sections {
+    grid-column: 1 / -1;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--ui-theme-border);
+    padding: 8px 18px;
+  }
+  .invitation-studio .studio-section-list {
+    display: none;
+  }
+  .invitation-studio .studio-section-select {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--ui-theme-muted);
+    font-size: 0.875rem;
+  }
+  .invitation-studio .studio-section-select select {
+    min-height: 44px;
+    min-width: 0;
+    padding: 6px 12px;
+    border: 1px solid var(--ui-theme-border);
+    border-radius: 8px;
+    background: var(--ui-theme-surface);
+    color: var(--ui-theme-ink);
+  }
+  .invitation-studio .pe-editor-column,
+  .invitation-studio .pe-workspace-grid .pe-preview-column {
+    height: 100%;
+    min-height: 0;
+  }
+  .invitation-studio .pe-editor-scroll-body {
+    padding: 22px 26px;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+  .invitation-studio .studio-splitter {
+    display: flex;
+  }
+  .invitation-studio .studio-split-controls {
+    display: flex;
+  }
+  .invitation-studio .studio-editing-focus {
+    display: inline-flex;
+    align-items: center;
   }
 }
 @media (max-width: 430px) {

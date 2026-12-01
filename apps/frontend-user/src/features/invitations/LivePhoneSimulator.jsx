@@ -108,8 +108,12 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
         if (!iframeRef.current?.contentWindow) return;
         try {
             const rawDate = data.eventDate ?? data.event?.date ?? data.weddingDate;
+            const draft = { ...data };
+            delete draft.accessPassword;
+            delete draft.studioTemplateLooks;
+            delete draft.studioSectionVisibility;
             const livePayload = {
-                ...data,
+                ...draft,
                 previewEventId: eventId,
                 previewVideoEntitled: videoEntitled,
                 templateId: templateSlug,
@@ -144,13 +148,13 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
                 showGuestBanner: data.showGuestBanner !== false,
                 openingVideoEnabled: data.openingVideoEnabled !== false,
                 enabledSections: {
-                    ...data.enabledSections,
                     story: data.showStory !== false,
                     countdown: data.showCountdown !== false,
                     schedule: data.showSchedule !== false,
                     dressCode: data.showDressCode !== false,
                     party: data.showParty !== false,
                     faq: data.showFaq !== false,
+                    ...data.enabledSections,
                 },
                 groomFather: data.groomFather,
                 groomMother: data.groomMother,
@@ -235,7 +239,7 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
             </div>}
             {/* Compact Atelier Preview Control Bar */}
             <div className="pe-preview-top-bar">
-                <div className="pe-sim-gate-switcher" role="tablist" aria-label={uiCopy("ទិដ្ឋភាពសំបុត្រអញ្ជើញ", "Invitation view")}>
+                {templateSlug !== 'event-essential' && <div className="pe-sim-gate-switcher" role="tablist" aria-label={uiCopy("ទិដ្ឋភាពសំបុត្រអញ្ជើញ", "Invitation view")}>
                     <button
                         type="button"
                         role="tab"
@@ -258,13 +262,13 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
                         <Eye size={15} />
                         <span>{en ? "Full invitation" : "មាតិកាពេញ"}</span>
                     </button>
-                </div>
+                </div>}
 
                 <div className="studio-preview-tools" hidden={!showTools} aria-label={uiCopy("ជម្រើសមើលជាមុន", "Preview controls")}>
-                    {onEditSection && (
+                    {onEditSection && templateSlug !== 'event-essential' && (
                         <button type="button" className="studio-tool-icon-btn" aria-pressed={clickEditing} title={en ? "Click to edit" : "ចុចដើម្បីកែសម្រួល"} onClick={() => { const next = !clickEditing; setClickEditing(next); sendPreview({ type: 'PREVIEW_EDIT_MODE', open: next }); }}>
                             <MousePointerClick size={15} />
-                            <span>{en ? "Edit" : "ចុចកែ"}</span>
+                            <span>{en ? "Click to edit" : "ចុចកែ"}</span>
                         </button>
                     )}
                     <div className="studio-device-switch" role="group" aria-label={uiCopy("ឧបករណ៍មើលជាមុន", "Preview device")}>

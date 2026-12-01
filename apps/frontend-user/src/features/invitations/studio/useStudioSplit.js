@@ -35,8 +35,10 @@ export function useStudioSplit(mode) {
     const grid = gridRef.current;
     if (!grid) return;
     const measure = () => {
-      const sidebar = grid.querySelector('.studio-sections')?.getBoundingClientRect().width || 0;
-      available.current = Math.max(1, grid.getBoundingClientRect().width - sidebar - 24);
+      const nav = grid.querySelector('.studio-sections');
+      const sidebar = nav && getComputedStyle(nav).gridColumnEnd !== '-1' ? nav.getBoundingClientRect().width : 0;
+      const separator = grid.querySelector('.studio-splitter');
+      available.current = Math.max(1, grid.getBoundingClientRect().width - sidebar - (separator?.offsetWidth || 24));
       setBounds(splitBounds(available.current));
       setValue(apply(preference.current, false));
     };
