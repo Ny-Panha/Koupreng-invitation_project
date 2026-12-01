@@ -619,15 +619,15 @@ export const ROYAL_GARDEN_CINEMATIC_TEMPLATE = {
     music: { url: getMusicTrack('nisai').url }, musicUrl: getMusicTrack('nisai').url, openingStyle: 'royal-garden-oval', bg: '#f1ede6', paper: '#f1ede6', color: '#98703a', accent: '#c7984d',
     description: 'ធៀបអញ្ជើញខ្មែរពណ៌ភ្លុក និងមាស ជាមួយការបើកធៀបរាងពងក្រពើ រូបភាពបែបភាពយន្ត និងកម្មវិធីមង្គលការ។',
     schedule: [
-      { id: 'blessings', time: '05:00', title: 'ពិធីក្រុងពាលី', titleEn: 'Traditional blessing' },
-      { id: 'gathering', time: '06:30', title: 'ជួបជុំភ្ញៀវកិត្តិយស ដើម្បីរៀបចំហែជំនូន', titleEn: 'Gathering for the gift procession' },
-      { id: 'procession', time: '07:00', title: 'ហែជំនូនចូលរោងជ័យ និងនិយាយជើងការ និងរៀបរាប់ផ្លែឈើ ៣៦ មុខ', titleEn: 'Gift procession and presentation of thirty-six fruits' },
-      { id: 'rings', time: '08:00', title: 'ពិធីបំពាក់ចិញ្ចៀន', titleEn: 'Ring ceremony' },
-      { id: 'chanting', time: '09:00', title: 'ពិធីសូត្រមន្តចម្រើនព្រះបរិត្ត', titleEn: 'Buddhist blessing' },
-      { id: 'hair', time: '09:30', endTime: '10:30', title: 'ពិធីកាត់សក់បង្កក់សិរី ចម្រើនកេសា', titleEn: 'Traditional hair blessing' },
-      { id: 'union', time: '11:00', title: 'ពិធីសំពះផ្ទឹម បង្វិលពពិល … និងចងដៃ', titleEn: 'Union ceremony and wrist blessings' },
-      { id: 'lunch', time: '11:30', title: 'អញ្ជើញភ្ញៀវពិសាអាហារថ្ងៃត្រង់', titleEn: 'Wedding lunch' },
-      { id: 'reception', time: '17:00', title: 'អញ្ជើញភ្ញៀវពិសាភោជនាហារពេលល្ងាច', titleEn: 'Wedding reception' },
+        { id: 'blessings', time: '05:00', title: 'ពិធីក្រុងពាលី', titleEn: 'Traditional blessing' },
+        { id: 'gathering', time: '06:30', title: 'ជួបជុំភ្ញៀវកិត្តិយស ដើម្បីរៀបចំហែជំនូន', titleEn: 'Gathering for the gift procession' },
+        { id: 'procession', time: '07:00', title: 'ហែជំនូនចូលរោងជ័យ និងនិយាយជើងការ និងរៀបរាប់ផ្លែឈើ ៣៦ មុខ', titleEn: 'Gift procession and presentation of thirty-six fruits' },
+        { id: 'rings', time: '08:00', title: 'ពិធីបំពាក់ចិញ្ចៀន', titleEn: 'Ring ceremony' },
+        { id: 'chanting', time: '09:00', title: 'ពិធីសូត្រមន្តចម្រើនព្រះបរិត្ត', titleEn: 'Buddhist blessing' },
+        { id: 'hair', time: '09:30', endTime: '10:30', title: 'ពិធីកាត់សក់បង្កក់សិរី ចម្រើនកេសា', titleEn: 'Traditional hair blessing' },
+        { id: 'union', time: '11:00', title: 'ពិធីសំពះផ្ទឹម បង្វិលពពិល … និងចងដៃ', titleEn: 'Union ceremony and wrist blessings' },
+        { id: 'lunch', time: '11:30', title: 'អញ្ជើញភ្ញៀវពិសាអាហារថ្ងៃត្រង់', titleEn: 'Wedding lunch' },
+        { id: 'reception', time: '17:00', title: 'អញ្ជើញភ្ញៀវពិសាភោជនាហារពេលល្ងាច', titleEn: 'Wedding reception' },
     ],
     scheduleEnding: 'ចប់កម្មវិធី សូមអរគុណ!',
     thankYouTitle: 'សេចក្តីថ្លែងអំណរគុណ',
@@ -741,6 +741,7 @@ export function registerDynamicTemplates(catalogList) {
 }
 
 export function templateFromCatalogItem(item) {
+<<<<<<< HEAD
         if (item.creativeVersionId != null || item.creativeDocument != null) {
             const image = item.thumbnailUrl || "/creative-assets/essential-cover.webp";
             return { ...item, id: String(item.id), backendId: item.id, slug: item.slug || item.code, title: item.name,
@@ -754,143 +755,153 @@ export function templateFromCatalogItem(item) {
                 }
             } catch {
                 // ignore json error
+=======
+    let parsedConfig = {};
+    if (item.description && typeof item.description === "string") {
+        try {
+            if (item.description.trim().startsWith("{")) {
+                parsedConfig = JSON.parse(item.description);
+>>>>>>> b9016c7b (fix ui home page, and create template dob example)
             }
+        } catch {
+            // ignore json error
         }
+    }
 
-        const presetId = parsedConfig.presetId || parsedConfig.theme || "";
-        const resolvedVariant = PRESET_TO_VARIANT[presetId] || "";
+    const presetId = parsedConfig.presetId || parsedConfig.theme || "";
+    const resolvedVariant = PRESET_TO_VARIANT[presetId] || "";
 
-        // Database IDs are allocation details, never preset identities. Resolve
-        // exact stable codes before an explicitly configured admin preset.
-        const matches = (t, key) => key && [t.id, t.code, t.slug].includes(key);
-        const baseStatic = TEMPLATES.find(t => matches(t, item.code || item.slug))
-            || TEMPLATES.find(t => matches(t, resolvedVariant));
+    // Database IDs are allocation details, never preset identities. Resolve
+    // exact stable codes before an explicitly configured admin preset.
+    const matches = (t, key) => key && [t.id, t.code, t.slug].includes(key);
+    const baseStatic = TEMPLATES.find(t => matches(t, item.code || item.slug))
+        || TEMPLATES.find(t => matches(t, resolvedVariant));
 
-        const cover = parsedConfig.coverImage || baseStatic?.phoneCoverImage || baseStatic?.mainImage || item.thumbnailUrl || "";
-        const primaryColor = parsedConfig.primaryColor || item.primaryColor || baseStatic?.frontColor || baseStatic?.color || "#D4AF37";
-        const secondaryColor = parsedConfig.secondaryColor || item.secondaryColor || baseStatic?.bottomColor || baseStatic?.accent || "#F3E5AB";
-        const openingStyle = parsedConfig.openingStyle || parsedConfig.gateStyle || baseStatic?.openingStyle || (
-            String(item.code || item.name || "").toLowerCase().includes("curtain") || String(item.code || item.name || "").toLowerCase().includes("emerald")
-                ? "curtain"
-                : (String(item.code || item.name || "").toLowerCase().includes("envelope") || String(item.code || item.name || "").toLowerCase().includes("yes")
-                    ? "envelope-3d"
-                    : "khmer-royal")
-        );
+    const cover = parsedConfig.coverImage || baseStatic?.phoneCoverImage || baseStatic?.mainImage || item.thumbnailUrl || "";
+    const primaryColor = parsedConfig.primaryColor || item.primaryColor || baseStatic?.frontColor || baseStatic?.color || "#D4AF37";
+    const secondaryColor = parsedConfig.secondaryColor || item.secondaryColor || baseStatic?.bottomColor || baseStatic?.accent || "#F3E5AB";
+    const openingStyle = parsedConfig.openingStyle || parsedConfig.gateStyle || baseStatic?.openingStyle || (
+        String(item.code || item.name || "").toLowerCase().includes("curtain") || String(item.code || item.name || "").toLowerCase().includes("emerald")
+            ? "curtain"
+            : (String(item.code || item.name || "").toLowerCase().includes("envelope") || String(item.code || item.name || "").toLowerCase().includes("yes")
+                ? "envelope-3d"
+                : "khmer-royal")
+    );
 
-        const schedule = (parsedConfig.schedule && parsedConfig.schedule.length > 0)
-            ? parsedConfig.schedule
-            : (baseStatic?.schedule || []);
-        const dressCode = parsedConfig.dressCode || baseStatic?.dressCode || null;
-        const dressColors = (parsedConfig.dressColors && parsedConfig.dressColors.length > 0)
-            ? parsedConfig.dressColors
-            : (baseStatic?.dressColors || baseStatic?.dressCode?.colors || []);
-        const storyChapters = (parsedConfig.storyChapters && parsedConfig.storyChapters.length > 0)
-            ? parsedConfig.storyChapters
-            : (baseStatic?.storyChapters || []);
-        const party = (parsedConfig.party && parsedConfig.party.length > 0)
-            ? parsedConfig.party
-            : (baseStatic?.party || []);
-        const faq = (parsedConfig.faq && parsedConfig.faq.length > 0)
-            ? parsedConfig.faq
-            : (baseStatic?.faq || []);
-        const gift = (parsedConfig.gift && parsedConfig.gift.length > 0)
-            ? parsedConfig.gift
-            : (baseStatic?.gift || []);
-        const enabledSections = {
-            ...(baseStatic?.enabledSections || {}),
-            ...(parsedConfig.enabledSections || {}),
-        };
+    const schedule = (parsedConfig.schedule && parsedConfig.schedule.length > 0)
+        ? parsedConfig.schedule
+        : (baseStatic?.schedule || []);
+    const dressCode = parsedConfig.dressCode || baseStatic?.dressCode || null;
+    const dressColors = (parsedConfig.dressColors && parsedConfig.dressColors.length > 0)
+        ? parsedConfig.dressColors
+        : (baseStatic?.dressColors || baseStatic?.dressCode?.colors || []);
+    const storyChapters = (parsedConfig.storyChapters && parsedConfig.storyChapters.length > 0)
+        ? parsedConfig.storyChapters
+        : (baseStatic?.storyChapters || []);
+    const party = (parsedConfig.party && parsedConfig.party.length > 0)
+        ? parsedConfig.party
+        : (baseStatic?.party || []);
+    const faq = (parsedConfig.faq && parsedConfig.faq.length > 0)
+        ? parsedConfig.faq
+        : (baseStatic?.faq || []);
+    const gift = (parsedConfig.gift && parsedConfig.gift.length > 0)
+        ? parsedConfig.gift
+        : (baseStatic?.gift || []);
+    const enabledSections = {
+        ...(baseStatic?.enabledSections || {}),
+        ...(parsedConfig.enabledSections || {}),
+    };
 
-        return {
-            ...(baseStatic || {}),
-            ...item,
+    return {
+        ...(baseStatic || {}),
+        ...item,
+        ...parsedConfig,
+        id: String(item.id),
+        backendId: item.id,
+        code: item.code || String(item.id),
+        slug: item.slug || item.code || resolvedVariant || String(item.id),
+        name: item.name || parsedConfig.invitationTitle || baseStatic?.name || "គំរូសំបុត្រអញ្ជើញ",
+        title: item.name || parsedConfig.invitationTitle || baseStatic?.title || "គំរូសំបុត្រអញ្ជើញ",
+        style: item.name || baseStatic?.style || "Wedding Template",
+        category: item.category || baseStatic?.category || "wedding",
+        image: item.thumbnailUrl || baseStatic?.image || cover,
+        mainImage: cover,
+        phoneCoverImage: cover,
+        thumbnailUrl: item.thumbnailUrl || cover,
+        status: item.status,
+        supportedEventTypes: item.supportedEventTypes || [],
+        supportedLanguages: item.supportedLanguages || [],
+        checkoutEligible: item.checkoutEligible,
+        checkoutAmount: item.checkoutAmount,
+        checkoutCurrency: item.checkoutCurrency,
+        checkoutPolicy: item.checkoutPolicy,
+        price: item.price,
+        currency: item.currency || "USD",
+        premium: requiresTemplateAccess(item),
+        isPremium: requiresTemplateAccess(item),
+        // Admin preset & variant — critical for layout component resolution
+        presetId: baseStatic?.presetId || presetId,
+        variant: resolvedVariant || undefined,
+        openingStyle,
+        gateStyle: openingStyle,
+        frontColor: primaryColor,
+        bottomColor: secondaryColor,
+        color: primaryColor,
+        accent: secondaryColor,
+        primaryColor,
+        secondaryColor,
+        dark: parsedConfig.backgroundColor || baseStatic?.dark || "#1A1A1A",
+        bg: parsedConfig.backgroundColor || baseStatic?.bg || "#FFFDF7",
+        music: parsedConfig.bgMusicUrl ? { url: parsedConfig.bgMusicUrl } : (item.code === 'khmer-floral-gold' ? null : (baseStatic?.music || { url: musicWaitingDay })),
+        groom: parsedConfig.groomName || baseStatic?.groom || "",
+        bride: parsedConfig.brideName || baseStatic?.bride || "",
+        groomName: parsedConfig.groomName || baseStatic?.groom || "",
+        brideName: parsedConfig.brideName || baseStatic?.bride || "",
+        groomFather: parsedConfig.groomFather || "",
+        groomMother: parsedConfig.groomMother || "",
+        brideFather: parsedConfig.brideFather || "",
+        brideMother: parsedConfig.brideMother || "",
+        groomParents: [parsedConfig.groomFather, parsedConfig.groomMother].filter(Boolean).join(" និង "),
+        brideParents: [parsedConfig.brideFather, parsedConfig.brideMother].filter(Boolean).join(" និង "),
+        dateText: parsedConfig.weddingDate || baseStatic?.dateText || "",
+        targetDate: parsedConfig.weddingDate ? `${parsedConfig.weddingDate}T17:00:00+07:00` : (baseStatic?.targetDate || ""),
+        receptionTime: parsedConfig.weddingTime || baseStatic?.receptionTime || "17:00",
+        ceremonyTime: baseStatic?.ceremonyTime || "07:00",
+        venueName: parsedConfig.venueName || baseStatic?.venueName || "",
+        venueAddress: parsedConfig.venueAddress || baseStatic?.venueAddress || "",
+        mapQuery: parsedConfig.googleMapUrl || baseStatic?.mapQuery || "",
+        googleMapUrl: parsedConfig.googleMapUrl || baseStatic?.mapQuery || "",
+        message: parsedConfig.blessingMessage || baseStatic?.message || "សូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ លោក លោកស្រី...",
+        messageText: parsedConfig.blessingMessage || baseStatic?.message || "សូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ លោក លោកស្រី...",
+        description: (parsedConfig.blessingMessage || item.description?.trim().startsWith("{") ? (parsedConfig.blessingMessage || item.name) : item.description) || baseStatic?.description || "គំរូសំបុត្រអញ្ជើញ",
+        schedule,
+        dressCode,
+        dressColors,
+        storyChapters,
+        party,
+        faq,
+        gift,
+        enabledSections,
+        sections: Array.isArray(parsedConfig.sections) ? parsedConfig.sections : (baseStatic?.sections || []),
+        slideshowImages: parsedConfig.slideshowImages || baseStatic?.slideshowImages,
+        storyImages: parsedConfig.storyImages || baseStatic?.storyImages,
+        storyCards: parsedConfig.storyCards || baseStatic?.storyCards,
+        design: {
+            // Admin JSON first, then normalized values — so an empty or null
+            // property in the stored config cannot clobber what we computed.
+            ...(baseStatic?.design || {}),
             ...parsedConfig,
-            id: String(item.id),
-            backendId: item.id,
-            code: item.code || String(item.id),
-            slug: item.slug || item.code || resolvedVariant || String(item.id),
-            name: item.name || parsedConfig.invitationTitle || baseStatic?.name || "គំរូសំបុត្រអញ្ជើញ",
-            title: item.name || parsedConfig.invitationTitle || baseStatic?.title || "គំរូសំបុត្រអញ្ជើញ",
-            style: item.name || baseStatic?.style || "Wedding Template",
-            category: item.category || baseStatic?.category || "wedding",
-            image: item.thumbnailUrl || baseStatic?.image || cover,
-            mainImage: cover,
-            phoneCoverImage: cover,
-            thumbnailUrl: item.thumbnailUrl || cover,
-            status: item.status,
-            supportedEventTypes: item.supportedEventTypes || [],
-            supportedLanguages: item.supportedLanguages || [],
-            checkoutEligible: item.checkoutEligible,
-            checkoutAmount: item.checkoutAmount,
-            checkoutCurrency: item.checkoutCurrency,
-            checkoutPolicy: item.checkoutPolicy,
-            price: item.price,
-            currency: item.currency || "USD",
-            premium: requiresTemplateAccess(item),
-            isPremium: requiresTemplateAccess(item),
-            // Admin preset & variant — critical for layout component resolution
-            presetId: baseStatic?.presetId || presetId,
-            variant: resolvedVariant || undefined,
             openingStyle,
             gateStyle: openingStyle,
+            coverImage: cover,
             frontColor: primaryColor,
             bottomColor: secondaryColor,
-            color: primaryColor,
-            accent: secondaryColor,
             primaryColor,
             secondaryColor,
-            dark: parsedConfig.backgroundColor || baseStatic?.dark || "#1A1A1A",
-            bg: parsedConfig.backgroundColor || baseStatic?.bg || "#FFFDF7",
-            music: parsedConfig.bgMusicUrl ? { url: parsedConfig.bgMusicUrl } : (item.code === 'khmer-floral-gold' ? null : (baseStatic?.music || { url: musicWaitingDay })),
-            groom: parsedConfig.groomName || baseStatic?.groom || "",
-            bride: parsedConfig.brideName || baseStatic?.bride || "",
-            groomName: parsedConfig.groomName || baseStatic?.groom || "",
-            brideName: parsedConfig.brideName || baseStatic?.bride || "",
-            groomFather: parsedConfig.groomFather || "",
-            groomMother: parsedConfig.groomMother || "",
-            brideFather: parsedConfig.brideFather || "",
-            brideMother: parsedConfig.brideMother || "",
-            groomParents: [parsedConfig.groomFather, parsedConfig.groomMother].filter(Boolean).join(" និង "),
-            brideParents: [parsedConfig.brideFather, parsedConfig.brideMother].filter(Boolean).join(" និង "),
-            dateText: parsedConfig.weddingDate || baseStatic?.dateText || "",
-            targetDate: parsedConfig.weddingDate ? `${parsedConfig.weddingDate}T17:00:00+07:00` : (baseStatic?.targetDate || ""),
-            receptionTime: parsedConfig.weddingTime || baseStatic?.receptionTime || "17:00",
-            ceremonyTime: baseStatic?.ceremonyTime || "07:00",
-            venueName: parsedConfig.venueName || baseStatic?.venueName || "",
-            venueAddress: parsedConfig.venueAddress || baseStatic?.venueAddress || "",
-            mapQuery: parsedConfig.googleMapUrl || baseStatic?.mapQuery || "",
-            googleMapUrl: parsedConfig.googleMapUrl || baseStatic?.mapQuery || "",
-            message: parsedConfig.blessingMessage || baseStatic?.message || "សូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ លោក លោកស្រី...",
-            messageText: parsedConfig.blessingMessage || baseStatic?.message || "សូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ លោក លោកស្រី...",
-            description: (parsedConfig.blessingMessage || item.description?.trim().startsWith("{") ? (parsedConfig.blessingMessage || item.name) : item.description) || baseStatic?.description || "គំរូសំបុត្រអញ្ជើញ",
-            schedule,
-            dressCode,
-            dressColors,
-            storyChapters,
-            party,
-            faq,
-            gift,
-            enabledSections,
-            sections: Array.isArray(parsedConfig.sections) ? parsedConfig.sections : (baseStatic?.sections || []),
-            slideshowImages: parsedConfig.slideshowImages || baseStatic?.slideshowImages,
-            storyImages: parsedConfig.storyImages || baseStatic?.storyImages,
-            storyCards: parsedConfig.storyCards || baseStatic?.storyCards,
-            design: {
-                // Admin JSON first, then normalized values — so an empty or null
-                // property in the stored config cannot clobber what we computed.
-                ...(baseStatic?.design || {}),
-                ...parsedConfig,
-                openingStyle,
-                gateStyle: openingStyle,
-                coverImage: cover,
-                frontColor: primaryColor,
-                bottomColor: secondaryColor,
-                primaryColor,
-                secondaryColor,
-                presetId: presetId || parsedConfig.presetId || "",
-                theme: presetId || parsedConfig.theme || "",
-            },
-        };
+            presetId: presetId || parsedConfig.presetId || "",
+            theme: presetId || parsedConfig.theme || "",
+        },
+    };
 }
 
 export function getTemplateById(id) {
