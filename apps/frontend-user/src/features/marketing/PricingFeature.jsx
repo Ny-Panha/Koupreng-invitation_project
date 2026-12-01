@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { CardGridSkeleton } from '@/shared/ui/LoadingState';
 import { Link } from "react-router-dom";
 import { Check, Minus, ArrowUpRight } from "lucide-react";
@@ -6,6 +7,7 @@ import { useLanguageStore } from "../../stores/useLanguageStore";
 import PricingFactors from "./components/PricingFactors";
 import { packagePrice, packageLimit } from "./model/packagePresentation";
 import { usePackageCatalog } from "./model/usePackageCatalog";
+import subscriptionService from "../subscriptions/subscriptionService";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/shared/ui/vendor";
 import "./MarketingPages.css";
 
@@ -14,6 +16,23 @@ export default function PricingFeature() {
   const copy = (km, en) => lang === "en" ? en : km;
   const { isAuthenticated } = useAuth();
   const { catalog, reload } = usePackageCatalog();
+  const [currentPlanCode, setCurrentPlanCode] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    if (!isAuthenticated || typeof subscriptionService?.current !== "function") {
+      setCurrentPlanCode(null);
+      return;
+    }
+    subscriptionService.current().then((sub) => {
+      if (!active) return;
+      const code = sub?.active === true ? sub.packagePlan?.code : null;
+      setCurrentPlanCode(code ? String(code).toUpperCase() : null);
+    }).catch(() => {
+      if (active) setCurrentPlanCode(null);
+    });
+    return () => { active = false; };
+  }, [isAuthenticated]);
 
   const rows = [
     ["maxInvitations", copy("ចំនួនសន្លឹកការ", "Invitations")],
@@ -101,15 +120,15 @@ export default function PricingFeature() {
           {plans.map((plan, index) => {
             const price = packagePrice(plan, lang);
             const code = String(plan.code || "").toUpperCase();
-            const isFeatured = code === "PRO" || code === "STANDARD" || (plans.length >= 3 && index === 1);
+            const isCurrentPlan = Boolean(currentPlanCode && code && currentPlanCode === code);
             return (
-              <article key={plan.id || index} className={`kp-plan-card${isFeatured ? " kp-plan-card--featured" : ""}`}>
+              <article key={plan.id || index} className={`kp-plan-card${isCurrentPlan ? " kp-plan-card--current" : ""}`}>
                 <div>
                   <div className="kp-plan-card-top">
                     <h3>{plan.packageName || plan.code}</h3>
-                    {isFeatured && (
-                      <span className="kp-plan-badge">
-                        {code === "PRO" ? copy("ពេញនិយម", "Most popular") : copy("កញ្ចប់ពេញលេញ", "Full-featured tier")}
+                    {isCurrentPlan && (
+                      <span className="kp-plan-badge kp-plan-badge--current">
+                        {copy("កញ្ចប់បច្ចុប្បន្ន", "Current plan")}
                       </span>
                     )}
                   </div>

@@ -2,8 +2,11 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, CalendarDays, MapPin, Heart, Check, Sparkles, Smartphone, Languages } from "lucide-react";
 import { SILK_HERITAGE_TEMPLATE as silk } from "../../templates/data/templatesData";
+import { useLanguageStore } from "../../../stores/useLanguageStore";
+import TemplateFirstPageStage from "../../templates/components/TemplateFirstPageStage";
 
 export default function InvitationShowcase({ copy }) {
+  const lang = useLanguageStore((state) => state.lang);
   const [stage, setStage] = useState("details");
   const choices = [
     [
@@ -34,13 +37,12 @@ export default function InvitationShowcase({ copy }) {
           <div className="kp-showcase-frame" data-stage={stage}>
             {stage === "closed" ? (
               <div className="kp-showcase-cover-wrap">
-                <img
-                  className="kp-showcase-cover"
-                  src={silk.image}
-                  width="720"
-                  height="1080"
-                  loading="lazy"
-                  alt={copy("ក្របសន្លឹកការសូត្រមង្គល", "The Silk Heritage invitation cover")}
+                <TemplateFirstPageStage
+                  template={silk}
+                  lang={lang}
+                  compact
+                  framed={false}
+                  label={copy("ក្របសន្លឹកការសូត្រមង្គល", "The Silk Heritage invitation cover")}
                 />
                 <span className="kp-showcase-seal" aria-hidden="true">
                   <Sparkles size={14} />

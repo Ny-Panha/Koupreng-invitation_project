@@ -17,9 +17,11 @@ import { currencyAmounts } from "@/features/budget/currencyTotals";
 import { getDraft, getDraftBySlug, saveDraft } from "../../shared/storage/weddingStorage";
 import { useBackendMessages } from "../../shared/i18n/useBackendMessages";
 import { ErrorState } from "@/shared/ui";
+import AnimatedKpiValue from "@/shared/charts/AnimatedKpiValue";
 import "./DashboardPage.css";
 import "./EventOverview.css";
-import RsvpComposition from './RsvpComposition';
+import RsvpComposition, { CheckInProgress } from './RsvpComposition';
+import DashboardAnalytics, { AttendanceTrendCard } from './DashboardAnalytics';
 import './EventCommandCenter.css';
 
 function asList(val) {
@@ -154,8 +156,6 @@ export default function DashboardFeature() {
     const totalGuestsCount = count(state.dashboard?.totalGuests);
     const totalInvited = count(state.dashboard?.totalInvited);
     const rsvpYes = count(state.dashboard?.attending);
-    const rsvpNo = count(state.dashboard?.declined);
-    const rsvpMaybe = count(state.dashboard?.maybe);
     const rsvpPending = count(state.dashboard?.pending);
 
     const expenseAmounts = groupAmounts(state.budgetItems, "actualCost");
@@ -164,7 +164,6 @@ export default function DashboardFeature() {
     const hasBudget = [...Object.values(expenseAmounts), ...Object.values(estimatedAmounts)].some((amount) => amount > 0);
 
     const checkedInCount = count(state.checkInSummary?.checkedIn ?? state.checkInSummary?.totalCheckedIn);
-    const rsvpRate = totalGuestsCount > 0 && rsvpYes !== null ? Math.round((rsvpYes / totalGuestsCount) * 100) : null;
 
     return {
       hasInvitation: !!inv,
@@ -178,11 +177,8 @@ export default function DashboardFeature() {
       id: inv?.id || inv?.invitationId,
       guestTotal: totalGuestsCount,
       totalInvited,
-      rsvpMaybe,
       rsvpYes,
-      rsvpNo,
       rsvpPending,
-      rsvpRate,
       checkedInCount,
       hasBudget,
       expenseAmounts,
@@ -378,7 +374,9 @@ export default function DashboardFeature() {
           <span>{text("statGuests") || label("Guests", "ភ្ញៀវ")}</span>
           <Users size={20} aria-hidden="true" />
         </div>
-        <strong>{stats.guestTotal ?? label("Unavailable", "មិនមានទិន្នន័យ")}</strong>
+        <strong>
+          <AnimatedKpiValue value={stats.guestTotal} lang={lang} fallback={label("Unavailable", "មិនមានទិន្នន័យ")} />
+        </strong>
         <span className="overview-metric-sub">
           {stats.totalInvited !== null && stats.guestTotal > 0
             ? `${stats.totalInvited} ${label("total invited", "នាក់បានអញ្ជើញ")}`
@@ -387,26 +385,30 @@ export default function DashboardFeature() {
       </Link>
       <Link to={eventPath(stats.id, "rsvp")} className="overview-metric-card">
         <div className="overview-metric-heading">
-          <span>{label("Confirmed", "បានយល់ព្រម")}</span>
+          <span>{label("Attending RSVPs", "RSVP បញ្ជាក់ចូលរួម")}</span>
           <CheckCircle2 className="overview-metric-icon" size={20} aria-hidden="true" />
         </div>
-        <strong>{stats.rsvpYes ?? label("Unavailable", "មិនមានទិន្នន័យ")}</strong>
-        {stats.rsvpRate !== null && <span className="overview-metric-sub">{stats.rsvpRate}% {label("attending", "នឹងមកចូលរួម")}</span>}
+        <strong>
+          <AnimatedKpiValue value={stats.rsvpYes} lang={lang} fallback={label("Unavailable", "មិនមានទិន្នន័យ")} />
+        </strong>
       </Link>
       <Link to={eventPath(stats.id, "rsvp")} className="overview-metric-card">
         <div className="overview-metric-heading">
           <span>{label("Pending responses", "រង់ចាំការឆ្លើយតប")}</span>
           <Clock3 className="overview-metric-icon" size={20} aria-hidden="true" />
         </div>
-        <strong>{stats.rsvpPending ?? label("Unavailable", "មិនមានទិន្នន័យ")}</strong>
+        <strong>
+          <AnimatedKpiValue value={stats.rsvpPending} lang={lang} fallback={label("Unavailable", "មិនមានទិន្នន័យ")} />
+        </strong>
       </Link>
       <Link to={eventPath(stats.id, "check-in")} className="overview-metric-card">
         <div className="overview-metric-heading">
           <span>{label("Checked in", "បានចូលរួម")}</span>
           <ScanLine className="overview-metric-icon" size={20} aria-hidden="true" />
         </div>
-        <strong>{stats.checkedInCount ?? label("Unavailable", "មិនមានទិន្នន័យ")}</strong>
-        {stats.guestTotal > 0 && stats.checkedInCount !== null && <span className="overview-metric-sub">{Math.round((stats.checkedInCount / stats.guestTotal) * 100)}% {label("of guest records", "នៃកំណត់ត្រាភ្ញៀវ")}</span>}
+        <strong>
+          <AnimatedKpiValue value={stats.checkedInCount} lang={lang} fallback={label("Unavailable", "មិនមានទិន្នន័យ")} />
+        </strong>
       </Link>
     </section>
     {(state.budgetItems.length > 0 || state.gifts.length > 0) && <section className="overview-finance" aria-label={label('Recorded finances', 'ហិរញ្ញវត្ថុដែលបានកត់ត្រា')}>
@@ -431,11 +433,17 @@ export default function DashboardFeature() {
         </Link>
       )}
     </section>}
+    <AttendanceTrendCard eventId={stats.id} access={workspace?.access} en={english} />
     <RsvpComposition dashboard={state.dashboard} en={english} eventId={stats.id} />
+    <CheckInProgress summary={state.checkInSummary} en={english} eventId={stats.id} />
+    <DashboardAnalytics stats={stats} dashboard={state.dashboard} budgetItems={state.budgetItems} gifts={state.gifts} en={english} eventId={stats.id} />
       <div className="workspace-section overview-preparation">
         <div className="workspace-section-heading">
           <h2>{stats.status === "PUBLISHED" ? label("Next steps", "ជំហានបន្ទាប់") : label("Prepare your celebration", "រៀបចំកម្មវិធីរបស់អ្នក")}</h2>
           <span className="overview-preparation-count" aria-label={label("Completed tasks", "កិច្ចការរួចរាល់")}>{preparation.filter(step => step.done).length}/{preparation.length}</span>
+        </div>
+        <div className="overview-preparation-meter" aria-hidden="true">
+          <span style={{ width: `${Math.round((preparation.filter(step => step.done).length / preparation.length) * 100)}%` }} />
         </div>
         <ol className="overview-checklist">
           {(stats.status === "PUBLISHED" ? [...preparation.slice(3), ...preparation.slice(0, 3)] : preparation).map(step => (

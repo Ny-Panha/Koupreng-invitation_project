@@ -1,0 +1,301 @@
+{
+  "capturedAt": "2026-12-01T08:48:12.517Z",
+  "routes": [
+    {
+      "name": "home",
+      "route": "/",
+      "lang": "en",
+      "theme": "light",
+      "width": 1440,
+      "height": 1000,
+      "readyMs": 1490,
+      "overflow": false,
+      "file": "home-en-light-1440.png",
+      "sha256": "c16969b1b92d433384ef22399dca6a0900cb319bec6825bcafdb4824de4251f7"
+    },
+    {
+      "name": "home",
+      "route": "/",
+      "lang": "km",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "readyMs": 1424,
+      "overflow": false,
+      "file": "home-km-dark-390.png",
+      "sha256": "6ffa2281d40f5cb7b1d1c33473bfcc281850b96620bf906c29101e6cd8549a51"
+    },
+    {
+      "name": "templates",
+      "route": "/templates",
+      "lang": "en",
+      "theme": "light",
+      "width": 1440,
+      "height": 1000,
+      "readyMs": 1636,
+      "overflow": false,
+      "file": "templates-en-light-1440.png",
+      "sha256": "9cd9064c19dd5558523defd6451fa1926a81b9775974042c822899077102d9f0"
+    },
+    {
+      "name": "templates",
+      "route": "/templates",
+      "lang": "km",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "readyMs": 1641,
+      "overflow": false,
+      "file": "templates-km-dark-390.png",
+      "sha256": "a1c8ed0d3a86ef09be74a774c79e258ebc464f96ab5f86f239678f0a9b5acf26"
+    },
+    {
+      "name": "pricing",
+      "route": "/pricing",
+      "lang": "en",
+      "theme": "light",
+      "width": 1440,
+      "height": 1000,
+      "readyMs": 1639,
+      "overflow": false,
+      "file": "pricing-en-light-1440.png",
+      "sha256": "5dc830e6b1119efefbf79ea9028a18197f8586948c05f22a89f39de7bfce00b2"
+    },
+    {
+      "name": "pricing",
+      "route": "/pricing",
+      "lang": "km",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "readyMs": 1627,
+      "overflow": false,
+      "file": "pricing-km-dark-390.png",
+      "sha256": "95c2752e8f5fb66a682dfab01c626487059d3d4166934c29884d33a7d157a24b"
+    },
+    {
+      "name": "contact",
+      "route": "/contact",
+      "lang": "en",
+      "theme": "light",
+      "width": 1440,
+      "height": 1000,
+      "readyMs": 1622,
+      "overflow": false,
+      "file": "contact-en-light-1440.png",
+      "sha256": "d5b8d8bc66be1264c8cfcd75741efecd89d9ed457590c70bc88b7e62254b559c"
+    },
+    {
+      "name": "contact",
+      "route": "/contact",
+      "lang": "km",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "readyMs": 1623,
+      "overflow": false,
+      "file": "contact-km-dark-390.png",
+      "sha256": "db8c7645a04baa41b273c8109a747b77c43bb8fa23174734a589968ea914a348"
+    },
+    {
+      "name": "dashboard",
+      "route": "/app/events/101",
+      "lang": "en",
+      "theme": "light",
+      "width": 1440,
+      "height": 1000,
+      "readyMs": 2120,
+      "overflow": false,
+      "file": "dashboard-en-light-1440.png",
+      "sha256": "39fc4c6a58bf579f4b6c681bebc9f962bb528a3f8c442f85aa6e02a5d54d80bf"
+    },
+    {
+      "name": "dashboard",
+      "route": "/app/events/101",
+      "lang": "km",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "readyMs": 2113,
+      "overflow": false,
+      "file": "dashboard-km-dark-390.png",
+      "sha256": "431fba3ccde91478ae657a239dd563e9a0237c22fada0d97431c729685736245"
+    },
+    {
+      "name": "studio",
+      "route": "/app/events/101/invitation",
+      "lang": "en",
+      "theme": "light",
+      "width": 1440,
+      "height": 1000,
+      "readyMs": 2152,
+      "overflow": false,
+      "file": "studio-en-light-1440.png",
+      "sha256": "941687474f6cf91047f22e1046862bde3455f6daa59777f1b45ac23b167562d3"
+    },
+    {
+      "name": "studio",
+      "route": "/app/events/101/invitation",
+      "lang": "km",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "readyMs": 2117,
+      "overflow": false,
+      "file": "studio-km-dark-390.png",
+      "sha256": "569fa2b5a5f088b0a4d11974d031a87ea6900b3460f4dbf6a332322b82caf211"
+    },
+    {
+      "name": "wizard",
+      "route": "/app/events/new",
+      "lang": "en",
+      "theme": "light",
+      "width": 1440,
+      "height": 1000,
+      "readyMs": 1623,
+      "overflow": false,
+      "file": "wizard-en-light-1440.png",
+      "sha256": "282d87ae11114eb658b15037729bf6c30649fe490d25df1eec7016c3b24195e3"
+    },
+    {
+      "name": "wizard",
+      "route": "/app/events/new",
+      "lang": "km",
+      "theme": "dark",
+      "width": 390,
+      "height": 844,
+      "readyMs": 1621,
+      "overflow": false,
+      "file": "wizard-km-dark-390.png",
+      "sha256": "a05dd6821029de7106c9b9e0d44bf82d9d96d31c0e8b92fdfebbb5ff9bfb1bfb"
+    }
+  ],
+  "perf": [
+    {
+      "name": "home",
+      "route": "/",
+      "lang": "en",
+      "theme": "light",
+      "width": 1440,
+      "readyMs": 1490,
+      "overflow": false
+    },
+    {
+      "name": "home",
+      "route": "/",
+      "lang": "km",
+      "theme": "dark",
+      "width": 390,
+      "readyMs": 1424,
+      "overflow": false
+    },
+    {
+      "name": "templates",
+      "route": "/templates",
+      "lang": "en",
+      "theme": "light",
+      "width": 1440,
+      "readyMs": 1636,
+      "overflow": false
+    },
+    {
+      "name": "templates",
+      "route": "/templates",
+      "lang": "km",
+      "theme": "dark",
+      "width": 390,
+      "readyMs": 1641,
+      "overflow": false
+    },
+    {
+      "name": "pricing",
+      "route": "/pricing",
+      "lang": "en",
+      "theme": "light",
+      "width": 1440,
+      "readyMs": 1639,
+      "overflow": false
+    },
+    {
+      "name": "pricing",
+      "route": "/pricing",
+      "lang": "km",
+      "theme": "dark",
+      "width": 390,
+      "readyMs": 1627,
+      "overflow": false
+    },
+    {
+      "name": "contact",
+      "route": "/contact",
+      "lang": "en",
+      "theme": "light",
+      "width": 1440,
+      "readyMs": 1622,
+      "overflow": false
+    },
+    {
+      "name": "contact",
+      "route": "/contact",
+      "lang": "km",
+      "theme": "dark",
+      "width": 390,
+      "readyMs": 1623,
+      "overflow": false
+    },
+    {
+      "name": "dashboard",
+      "route": "/app/events/101",
+      "lang": "en",
+      "theme": "light",
+      "width": 1440,
+      "readyMs": 2120,
+      "overflow": false
+    },
+    {
+      "name": "dashboard",
+      "route": "/app/events/101",
+      "lang": "km",
+      "theme": "dark",
+      "width": 390,
+      "readyMs": 2113,
+      "overflow": false
+    },
+    {
+      "name": "studio",
+      "route": "/app/events/101/invitation",
+      "lang": "en",
+      "theme": "light",
+      "width": 1440,
+      "readyMs": 2152,
+      "overflow": false
+    },
+    {
+      "name": "studio",
+      "route": "/app/events/101/invitation",
+      "lang": "km",
+      "theme": "dark",
+      "width": 390,
+      "readyMs": 2117,
+      "overflow": false
+    },
+    {
+      "name": "wizard",
+      "route": "/app/events/new",
+      "lang": "en",
+      "theme": "light",
+      "width": 1440,
+      "readyMs": 1623,
+      "overflow": false
+    },
+    {
+      "name": "wizard",
+      "route": "/app/events/new",
+      "lang": "km",
+      "theme": "dark",
+      "width": 390,
+      "readyMs": 1621,
+      "overflow": false
+    }
+  ]
+}

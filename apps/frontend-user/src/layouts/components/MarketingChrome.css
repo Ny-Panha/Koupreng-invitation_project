@@ -113,7 +113,11 @@
 .kp-desktop-nav {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--kp-paper) 72%, transparent);
+  border: 1px solid color-mix(in srgb, var(--kp-border) 80%, transparent);
 }
 
 .kp-desktop-actions {

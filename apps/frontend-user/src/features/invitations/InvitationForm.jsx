@@ -1,6 +1,6 @@
 import StudioUploadField from "./studio/StudioUploadField";
 import StudioEventFields from "./studio/StudioEventFields";
-import { StudioSectionPanel, StudioValidationSummary, StudioTextEditor } from "./studio/StudioFields";
+import { StudioValidationSummary, StudioTextEditor } from "./studio/StudioFields";
 import { feedback } from "@/shared/feedback/feedback";
 import FeatureAccessCard from "@/shared/access/FeatureAccessCard";
 import { useFeatureAccess } from '@/shared/access/useFeatureAccess';
@@ -677,10 +677,8 @@ export default function InvitationForm({ invitation }) {
 
     const initialSection = searchParams.get("section") || searchParams.get("tab") || window.location.hash.slice(1) || (location.state?.createdEvent ? 'invitation' : "eventInfo");
     const [selectedSection, setSelectedSectionValue] = useState(initialSection);
-    const [expandedSections, setExpandedSections] = useState({ [initialSection]: true });
     const setSelectedSection = key => {
         setSelectedSectionValue(key);
-        setExpandedSections(current => ({ ...current, [key]: true }));
     };
     const [shareOpen, setShareOpen] = useState(false);
     const [attemptedPublish, setAttemptedPublish] = useState(false);
@@ -696,8 +694,6 @@ export default function InvitationForm({ invitation }) {
     const fieldId = useId();
     const [compactPreview, setCompactPreview] = useState(() => !window.matchMedia("(min-width: 960px)").matches);
     const editorRoot = useRef(null), lastEditorField = useRef(null), previewReturn = useRef(null);
-    const [contextEdit, setContextEdit] = useState(null);
-    const contextRoot = useRef(null);
     const mediaGeneration = useRef(0);
     useEffect(() => {
         const media = window.matchMedia("(min-width: 960px)");
@@ -721,12 +717,11 @@ export default function InvitationForm({ invitation }) {
     function editPreviewSection(section) {
         if (!flowConfig.sectionOrder.includes(section)) return;
         setSelectedSection(section);
-        openContextEditor(section);
         requestAnimationFrame(() => {
-            const control = (contextRoot.current || editorRoot.current)?.querySelector(`[data-studio-section="${section}"] input, [data-studio-section="${section}"] textarea, [data-studio-section="${section}"] select`);
+            const sectionEl = editorRoot.current?.querySelector(`[data-studio-section="${section}"]`);
+            const control = sectionEl?.querySelector('input:not([type=hidden]), textarea, select, button');
+            if (sectionEl) sectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
             if (!control) return;
-            // Let the native disclosure lay out before moving focus out of the iframe.
-            control.scrollIntoView({ block: 'nearest' });
             window.focus();
             requestAnimationFrame(() => { if (control.isConnected) control.focus({ preventScroll: true }); });
         });
@@ -1194,10 +1189,10 @@ export default function InvitationForm({ invitation }) {
     // Save action
     const focusValidationIssue = issue => {
         setSelectedSection(issue.section);
-        setExpandedSections(current => ({ ...current, [issue.section]: true }));
         requestAnimationFrame(() => {
-            const section = contextRoot.current || editorRoot.current?.querySelector(`[data-studio-section="${issue.section}"]`);
+            const section = editorRoot.current?.querySelector(`[data-studio-section="${issue.section}"]`);
             const control = [...(section?.querySelectorAll('[name]') || [])].find(node => node.name === issue.field) || section?.querySelector('input,select,textarea');
+            section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             control?.scrollIntoView({ block: 'center' }); control?.focus({ preventScroll: true });
         });
     };
@@ -1751,22 +1746,7 @@ export default function InvitationForm({ invitation }) {
         setPendingCoverFile(null); setPendingCoverBgFile(null); setPendingBackgroundFile(null);
         setPendingInvitationFile(null); setPendingInvitation2File(null); setForm(value);
     }, persist: ({ deliberate = false } = {}) => handleSave({ stayInStudio: true, quiet: true, deliberate }),
-        english: englishUI, enabled: !contextEdit && canEdit && Boolean(invitationId && /^[1-9]\d*$/.test(String(invitationId))) && !pendingCoverFile && !pendingCoverBgFile && !pendingBackgroundFile && !pendingInvitationFile && !pendingInvitation2File && !JSON.stringify(form).includes("data:") });
-
-    function openContextEditor(section) {
-        if (!canEdit || isSaving || studio.phase === 'saving') return;
-        setContextEdit({ section, snapshot: JSON.parse(JSON.stringify(form)), files: [pendingCoverFile, pendingCoverBgFile, pendingBackgroundFile, pendingInvitationFile, pendingInvitation2File] });
-    }
-    async function closeContextEditor() {
-        if (isSaving || studio.phase === 'saving') return;
-        if (contextEdit && JSON.stringify(form) !== JSON.stringify(contextEdit.snapshot) && !await feedback.confirm({ title: uiCopy('បោះបង់ការកែប្រែ?', 'Discard section changes?'), message: uiCopy('ការកែប្រែក្នុងផ្ទាំងនេះនឹងត្រូវបានបោះបង់។', 'Changes made in this panel will be discarded.'), destructive: true })) return;
-        if (contextEdit) {
-            mediaGeneration.current += 1;
-            setForm(contextEdit.snapshot);
-            setPendingCoverFile(contextEdit.files[0]); setPendingCoverBgFile(contextEdit.files[1]); setPendingBackgroundFile(contextEdit.files[2]); setPendingInvitationFile(contextEdit.files[3]); setPendingInvitation2File(contextEdit.files[4]);
-        }
-        setContextEdit(null); setValidationIssues([]);
-    }
+        english: englishUI, enabled: canEdit && Boolean(invitationId && /^[1-9]\d*$/.test(String(invitationId))) && !pendingCoverFile && !pendingCoverBgFile && !pendingBackgroundFile && !pendingInvitationFile && !pendingInvitation2File && !JSON.stringify(form).includes("data:") });
 
     const readiness = publishReadiness({ ...form, hasSavedPassword }, invitation?.eventType || form.eventType || "WEDDING");
     const publishFieldErrors = attemptedPublish ? Object.fromEntries(readiness
@@ -2250,16 +2230,12 @@ export default function InvitationForm({ invitation }) {
                 </span>
                 <span>{flowConfig.labels.familySection || uiCopy("មាតាបិតាទាំងសងខាង", "Together with our families")}</span>
             </h4>
-            <p style={{ margin: "0 0 14px 0", fontSize: "0.8rem", color: "#64748b" }}>
-                {uiCopy("* បញ្ចូលឈ្មោះលោកឪពុក និងអ្នកម្តាយទាំងសងខាងសម្រាប់បង្ហាញក្នុងសំបុត្រអញ្ជើញ", "* Enter the names of parents of both the groom and bride")}
-            </p>
-
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "14px" }}>
                 {/* Groom's Family */}
-                <div style={{ background: "#fdfbf7", border: "1px solid #ebdcc5", borderRadius: "10px", padding: "12px" }}>
-                    <h5 style={{ margin: "0 0 10px 0", fontSize: "0.85rem", fontWeight: 700, color: "#8c6b32", display: "flex", alignItems: "center", gap: "6px" }}>
+                <div className="studio-family-card" style={{ background: "var(--ui-theme-subtle, #fdfbf7)", border: "1px solid var(--ui-theme-border, #ebdcc5)", borderRadius: "10px", padding: "12px" }}>
+                    <h3 style={{ margin: "0 0 10px 0", fontSize: "0.85rem", fontWeight: 700, color: "var(--ui-theme-link, #78551f)", display: "flex", alignItems: "center", gap: "6px" }}>
                         <User size={15} /> {uiCopy("ខាងកូនកំលោះ", "Groom’s side")}
-                    </h5>
+                    </h3>
                     <div className="pe-form-group" style={{ marginBottom: "8px" }}>
                         <label className="pe-label" style={{ fontSize: "0.78rem" }}>{uiCopy("លោកឪពុក", "Father")}</label>
                         <input
@@ -2283,10 +2259,10 @@ export default function InvitationForm({ invitation }) {
                 </div>
 
                 {/* Bride's Family */}
-                <div style={{ background: "#fdfbf7", border: "1px solid #ebdcc5", borderRadius: "10px", padding: "12px" }}>
-                    <h5 style={{ margin: "0 0 10px 0", fontSize: "0.85rem", fontWeight: 700, color: "#8c6b32", display: "flex", alignItems: "center", gap: "6px" }}>
+                <div className="studio-family-card" style={{ background: "var(--ui-theme-subtle, #fdfbf7)", border: "1px solid var(--ui-theme-border, #ebdcc5)", borderRadius: "10px", padding: "12px" }}>
+                    <h3 style={{ margin: "0 0 10px 0", fontSize: "0.85rem", fontWeight: 700, color: "var(--ui-theme-link, #78551f)", display: "flex", alignItems: "center", gap: "6px" }}>
                         <Heart size={15} /> {uiCopy("ខាងកូនក្រមុំ", "Bride’s side")}
-                    </h5>
+                    </h3>
                     <div className="pe-form-group" style={{ marginBottom: "8px" }}>
                         <label className="pe-label" style={{ fontSize: "0.78rem" }}>{uiCopy("លោកឪពុក", "Father")}</label>
                         <input
@@ -3221,11 +3197,12 @@ export default function InvitationForm({ invitation }) {
                 <span>{t("secLangMode") || uiCopy("ភាសាសំបុត្រអញ្ជើញ", "Invitation language")}</span>
             </h4>
             <div className="pe-form-group">
-                <label className="pe-label">
+                <label className="pe-label" htmlFor={`${fieldId}-languageMode`}>
                     <span className="pe-label-icon"><Globe size={15} /></span>
                     {uiCopy("ភាសាបង្ហាញក្នុងសំបុត្រ", "Invitation language")}
                 </label>
                 <select
+                    id={`${fieldId}-languageMode`}
                     className="pe-select"
                     value={form.languageMode}
                     onChange={(e) => update("languageMode", e.target.value)}
@@ -3409,8 +3386,9 @@ export default function InvitationForm({ invitation }) {
                         {activeLangTab === 'EN' && <button type="button" onClick={() => setForm(previous => { let next = previous; for (const key of ['groomName', 'brideName', 'hostName', 'partnerName']) next = editLocalizedField(next, 'en', key, localeContent(previous).km[key] || ''); return next; })}>{uiCopy('ចម្លងឈ្មោះពីភាសាខ្មែរ', 'Copy names from Khmer')}</button>}
                         <LocaleChecklist form={{ ...form, eventType: invitation?.eventType || 'WEDDING', translationCapabilities: flowConfig.features }} locale={activeLangTab === 'EN' ? 'en' : 'km'} english={englishUI}
                           onCopy={key => setForm(previous => editLocalizedField(previous, 'en', key, localeContent(previous).km[key] || ''))}
-                          onField={key => { const section = translationSection(key); setSelectedSection(section); setExpandedSections(current => ({ ...current, [section]: true })); requestAnimationFrame(() => {
+                          onField={key => { const section = translationSection(key); setSelectedSection(section); requestAnimationFrame(() => {
                             const scope = editorRoot.current?.querySelector(`[data-studio-section="${section}"]`);
+                            scope?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                             scope?.querySelectorAll('details').forEach(node => { node.open = true; });
                             if (key.startsWith('map.') && key.endsWith('.label')) scope?.querySelector(`[data-map-layer="${CSS.escape(key.slice(4, -6))}"]`)?.click();
                             const escaped = CSS.escape(key);
@@ -3426,19 +3404,17 @@ export default function InvitationForm({ invitation }) {
                         {flowConfig.sectionOrder.map((sectionKey) => {
                             if (!sectionRenderers[sectionKey]) return null;
                             const visible = activeStudioTab.sections.includes(sectionKey);
-                            return <div key={sectionKey} data-studio-section={sectionKey} hidden={!visible}>
-                                <StudioSectionPanel label={STUDIO_SECTION_LABELS[sectionKey]?.[englishUI ? 1 : 0] || sectionKey} english={englishUI}
-                                    status={["story", "party", "faq", "dressCode", "countdown", "schedule", "gallery"].includes(sectionKey) && previewData.enabledSections[sectionKey] === false
-                                        ? uiCopy("លាក់ពីភ្ញៀវ", "Hidden from guests") : null}
-                                    expanded={expandedSections[sectionKey] ?? sectionKey === activeSection}
-                                    onEdit={() => openContextEditor(sectionKey)}
-                                    onToggle={event => {
-                                        const open = event.currentTarget.open;
-                                        setExpandedSections(current => current[sectionKey] === open ? current : { ...current, [sectionKey]: open });
-                                    }}>
-                                    {contextEdit?.section !== sectionKey && renderSectionContent(sectionKey)}
-                                </StudioSectionPanel>
-                            </div>;
+                            const sectionLabel = STUDIO_SECTION_LABELS[sectionKey]?.[englishUI ? 1 : 0] || sectionKey;
+                            const isHiddenFromGuests = ["story", "party", "faq", "dressCode", "countdown", "schedule", "gallery"].includes(sectionKey) && previewData.enabledSections[sectionKey] === false;
+                            return <section key={sectionKey} data-studio-section={sectionKey} className="studio-flat-group" hidden={!visible} aria-label={sectionLabel}>
+                                <header className="studio-flat-group-head">
+                                    <h2 className="studio-flat-group-title">{sectionLabel}</h2>
+                                    {isHiddenFromGuests && <span className="studio-status">{uiCopy("លាក់ពីភ្ញៀវ", "Hidden from guests")}</span>}
+                                </header>
+                                <div className="studio-flat-group-body">
+                                    {renderSectionContent(sectionKey)}
+                                </div>
+                            </section>;
                         })}
                         <section hidden={activeSection !== "ticketsQr"} className="studio-ticket-entry">
                             <FeatureAccessCard feature="QR_INVITATIONS" permission="MANAGE_INVITATION" ownerOnly />
@@ -3477,17 +3453,6 @@ export default function InvitationForm({ invitation }) {
                     </div>
                 </Modal>
             )}
-
-            {contextEdit && <Modal isOpen onClose={closeContextEditor} closeDisabled={isSaving || studio.phase === 'saving'} size="xl" className="invitation-studio studio-context-modal"
-                title={STUDIO_SECTION_LABELS[contextEdit.section]?.[englishUI ? 1 : 0] || contextEdit.section}
-                subtitle={uiCopy('\u1780\u17b6\u179a\u1780\u17c2\u1794\u17d2\u179a\u17c2\u1793\u17b9\u1784\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780\u1793\u17c5\u1796\u17c1\u179b\u17a2\u17d2\u1793\u1780\u1785\u17bb\u1785\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780\u17d4', 'Changes reach the server when you save this panel.')}
-                footer={<div className="studio-context-actions"><span role="status">{studio.phase === 'saving' ? uiCopy('\u1780\u17c6\u1796\u17bb\u1784\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780', 'Saving to server...') : uiCopy('\u1798\u17b7\u1793\u1791\u17b6\u1793\u17cb\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780', 'Panel changes not yet saved')}</span><button type="button" className="workspace-button" disabled={isSaving || studio.phase === 'saving'} onClick={closeContextEditor}>{uiCopy('\u1794\u17c4\u17c7\u1794\u1784\u17cb', 'Cancel')}</button><button type="button" className="workspace-button primary" disabled={isSaving || !canEdit || ['saving','conflict','expired','denied'].includes(studio.phase)} onClick={async () => { if (await studio.flush({ deliberate: true })) setContextEdit(null); }}>{uiCopy('\u179a\u1780\u17d2\u179f\u17b6\u1791\u17bb\u1780', 'Save section')}</button></div>}>
-                <div ref={contextRoot} data-studio-section={contextEdit.section}>
-                    {studio.error && <p role="alert">{studio.error}</p>}
-                    <StudioValidationSummary issues={validationIssues} onField={focusValidationIssue} english={englishUI} />
-                    <fieldset className="studio-editable-fields" disabled={!canEdit || isSaving}>{renderSectionContent(contextEdit.section)}</fieldset>
-                </div>
-            </Modal>}
 
             {isTemplateModalOpen && <Suspense fallback={null}><TemplateChooser selectionAllowed={canEdit} templates={catalogTemplates} status={catalogStatus}
                 onRetry={() => setCatalogRetry(value => value + 1)} currentId={form.templateId}

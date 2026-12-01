@@ -1,5 +1,5 @@
 import { isPublicCatalogTemplate, matchesTemplateSearch, requiresTemplateAccess, templateCategory } from "../model/catalogPolicy";
-import { publicTemplateImage } from "../model/publicTemplateImage";
+import TemplateFirstPageStage from "../components/TemplateFirstPageStage";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -9,7 +9,6 @@ import {
   IoCloseCircleOutline,
   IoDiamondOutline,
   IoEyeOutline,
-  IoImageOutline,
   IoSearchOutline,
   IoSparkles,
 } from "react-icons/io5";
@@ -59,7 +58,6 @@ export default function BrowseTemplatesFeature() {
   const [error, setError] = useState("");
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
-  const [failedThumbIds, setFailedThumbIds] = useState(() => new Set());
 
   const categories = useMemo(() => [
     { id: "ALL", label: t("catAll") || (lang === "en" ? "All" : "ទាំងអស់") },
@@ -299,26 +297,15 @@ export default function BrowseTemplatesFeature() {
                   )}
                 </div>
 
-                {template.thumbnailUrl && !failedThumbIds.has(template.id) ? (
-                  <img
-                    className="tb-card-thumb"
-                    {...publicTemplateImage(template.thumbnailUrl)}
-                    alt={template.name}
-                    loading="lazy"
-                    onError={() => {
-                      setFailedThumbIds((prev) => {
-                        const next = new Set(prev);
-                        next.add(template.id);
-                        return next;
-                      });
-                    }}
+                <div className="tb-card-first-page">
+                  <TemplateFirstPageStage
+                    template={template}
+                    lang={lang}
+                    compact
+                    framed={false}
+                    label={`${template.name} — ${lang === "en" ? "First page preview" : "ទំព័រដំបូងនៃសំបុត្រអញ្ជើញ"}`}
                   />
-                ) : (
-                  <div className="tb-card-empty-thumb">
-                    <IoImageOutline style={{ fontSize: "2.4rem" }} />
-                    <span style={{ fontSize: "0.75rem" }}>{t("fallbackCard")}</span>
-                  </div>
-                )}
+                </div>
               </div>
 
               {/* Body Info */}

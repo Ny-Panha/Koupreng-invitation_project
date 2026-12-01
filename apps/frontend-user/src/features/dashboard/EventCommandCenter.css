@@ -1,11 +1,123 @@
 /* Event artwork anchors the overview. The data and task areas align to its edges. */
 .dash-wrapper .event-overview.overview-command-center {
   --overview-border: var(--ui-theme-border);
-  grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr);
-  grid-template-areas: "hero hero" "metrics metrics" "responses preparation" "finance tools" "activity activity";
+  grid-template-columns: minmax(0, 1.46fr) minmax(290px, 1fr);
+  grid-template-areas:
+    "hero hero"
+    "metrics metrics"
+    "trend responses"
+    "preparation checkin"
+    "funnel funnel"
+    "finance finance"
+    "tools tools"
+    "activity activity";
   gap: clamp(14px, 2vw, 24px);
   color: var(--ui-theme-ink);
 }
+.overview-analytics-row {
+  grid-area: funnel;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: clamp(14px, 2vw, 20px);
+  align-items: stretch;
+}
+.dash-wrapper .overview-command-center .workspace-section {
+  background: var(--ui-theme-surface);
+  color: var(--ui-theme-ink);
+  border-color: var(--ui-theme-border);
+}
+.dash-wrapper .overview-command-center .workspace-section h2 {
+  color: var(--ui-theme-ink);
+}
+.overview-analytics-card { height: 100%; border-radius: 16px; border: 1px solid var(--ui-theme-border); background: var(--ui-theme-surface); }
+.overview-trend { grid-area: trend; min-width: 0; }
+.overview-check-in { grid-area: checkin; min-width: 0; }
+.overview-analytics-card .kp-chart { border: 0; padding: 0; background: transparent; box-shadow: none; }
+.overview-check-in .kp-chart { border: 0; padding: 0; background: transparent; box-shadow: none; }
+.overview-trend .kp-chart-plot {
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--ui-theme-surface), var(--ui-theme-subtle));
+}
+.overview-check-in .kp-chart-plot { max-width: 350px; margin-inline: auto; }
+.overview-rsvp .overview-response-legend { grid-template-columns: minmax(0, 1fr); }
+.overview-rsvp .overview-response-legend > div { display: flex; justify-content: space-between; }
+
+.overview-chart-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.overview-chart-toolbar h2 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.7; }
+.overview-chart-subtitle { margin: 4px 0 0; color: var(--ui-theme-muted); font-size: 12px; line-height: 1.7; }
+.overview-chart-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.overview-card-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.overview-segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--ui-theme-border);
+  background: var(--ui-theme-subtle);
+  max-width: 100%;
+}
+.overview-segmented button {
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ui-theme-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 160ms var(--ui-ease-out, ease), color 160ms var(--ui-ease-out, ease);
+}
+.overview-segmented button:hover:not(:disabled) {
+  color: var(--ui-theme-ink);
+  background: var(--ui-theme-hover);
+}
+.overview-segmented button[aria-pressed="true"] {
+  background: var(--ui-theme-action);
+  color: var(--ui-theme-on-action);
+}
+.overview-segmented button:disabled { opacity: 0.55; cursor: not-allowed; }
+.overview-segmented button:focus-visible { outline: 3px solid var(--ui-theme-focus); outline-offset: 1px; }
+
+.overview-chart-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--ui-theme-border);
+  background: var(--ui-theme-subtle);
+  color: var(--ui-theme-muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+.overview-chart-notice p { margin: 0; }
+.overview-preparation-meter { height: 6px; width: 100%; border-radius: 999px; background: var(--ui-theme-subtle, rgba(0, 0, 0, 0.06)); overflow: hidden; margin: 10px 0 14px; }
+.overview-preparation-meter > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ui-theme-action, #1c3a32), var(--ui-theme-gold, #a67c33)); transition: width var(--ui-duration-panel, 280ms) ease; }
 .dash-wrapper .overview-command-center .overview-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(220px, 1fr);
@@ -71,6 +183,13 @@
 .dash-wrapper .overview-command-center .overview-metrics { box-shadow: none; border-radius: 10px; }
 .dash-wrapper .overview-command-center .overview-metric-card { padding: clamp(12px, 2vw, 20px); }
 .dash-wrapper .overview-command-center .overview-metric-card strong { font-size: clamp(1.1rem, 3vw, 2.1rem); font-weight: 600; overflow-wrap: anywhere; }
+.dash-wrapper .overview-command-center .overview-metric-card strong .kp-kpi-animated,
+.dash-wrapper .overview-command-center .overview-metric-card strong .kp-kpi-animated > span {
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  line-height: inherit;
+}
 .dash-wrapper .overview-command-center .overview-preparation { align-self: start; }
 .overview-preparation-count { color: var(--ui-theme-gold); font-variant-numeric: tabular-nums; }
 .dash-wrapper .overview-command-center .overview-checklist li { gap: 8px; }
@@ -86,16 +205,23 @@
 .dash-wrapper .overview-command-center .overview-response-legend { border-top: 1px solid var(--ui-theme-border); padding-top: 14px; }
 .overview-response-legend a { color: var(--ui-theme-link); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 1050px) {
-  .dash-wrapper .event-overview.overview-command-center { grid-template-areas: "hero hero" "metrics metrics" "responses preparation" "finance finance" "tools tools" "activity activity"; }
+  .dash-wrapper .event-overview.overview-command-center {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "hero hero" "metrics metrics" "trend trend" "responses checkin" "funnel funnel" "preparation tools" "finance finance" "activity activity";
+  }
 }
 @media (max-width: 740px) {
   .dash-wrapper .event-overview.overview-command-center {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "hero" "metrics" "responses" "preparation" "tools" "finance" "activity";
+    grid-template-areas: "hero" "metrics" "trend" "responses" "checkin" "preparation" "funnel" "finance" "tools" "activity";
   }
   .dash-wrapper .overview-command-center .overview-hero { grid-template-columns: 1fr; }
   .dash-wrapper .overview-command-center .overview-cover { grid-area: 1 / 1; height: clamp(120px, 38vw, 220px); min-height: 0; }
   .dash-wrapper .overview-command-center .overview-hero-content { grid-area: 2 / 1; }
+  .overview-segmented button { min-height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .overview-segmented button { transition: none; }
 }
 
 .dash-wrapper .event-overview.overview-command-center .overview-actions .workspace-button:not(.primary) {

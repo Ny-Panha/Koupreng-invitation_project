@@ -623,4 +623,19 @@ describe("Phase 15 PublishReview password recovery and post-publish access updat
         expect(invitationService.update.mock.calls.at(-1)[1]).not.toHaveProperty("accessPassword");
         expect(container.querySelector(".studio-save-status")?.getAttribute("data-phase")).toBe("saved");
     }, 15000);
+
+    it("renders flat continuous sections inside Studio V3.1 categories without nested accordions or context modals", () => {
+        const { container } = render(
+            <MemoryRouter>
+                <FeedbackHost />
+                <InvitationForm invitation={{ id: 101, templateCode: "khmer-celestial", languageMode: "KH", title: "Flat Studio Check", status: "DRAFT" }} />
+            </MemoryRouter>
+        );
+        const scrollBody = container.querySelector(".pe-editor-scroll-body");
+        expect(scrollBody).toBeInTheDocument();
+        expect(scrollBody.querySelectorAll(".studio-subsection")).toHaveLength(0);
+        expect(screen.queryByRole("button", { name: /Focus section/i })).not.toBeInTheDocument();
+        const visibleGroups = [...scrollBody.querySelectorAll("section.studio-flat-group")].filter((node) => !node.hidden);
+        expect(visibleGroups.length).toBeGreaterThan(1);
+    });
 });

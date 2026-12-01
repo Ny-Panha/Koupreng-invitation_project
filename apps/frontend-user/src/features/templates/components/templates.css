@@ -577,6 +577,8 @@
   transition: background-color 0.2s var(--kp-ease), border-color 0.2s var(--kp-ease), color 0.2s var(--kp-ease);
 }
 .tp-catalog-controls button:hover { border-color: var(--kp-gold); }
+.tp-catalog-controls .tp-filter-toggle { display: none; }
+.tp-advanced-filters { display: grid; gap: 14px; }
 .tp-catalog-controls button[aria-pressed="true"] {
   background: var(--kp-emerald);
   color: var(--ui-theme-on-action, #ffffff);
@@ -666,7 +668,7 @@
 }
 .kp-design-mat {
   position: relative;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 390 / 844;
   width: 100%;
   background: var(--kp-paper);
   overflow: hidden;
@@ -759,22 +761,25 @@
   overflow: hidden;
 }
 .kp-design-access { color: var(--kp-ink); font-size: 13px; font-weight: 600; line-height: 1.5; margin-block: 12px; }
-.kp-design-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; border-top: 1px solid var(--kp-border); padding-top: 14px; }
-.kp-design-actions a {
+.kp-design-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; border-top: 1px solid var(--kp-border); padding-top: 14px; }
+.kp-design-actions a,
+.kp-design-actions button.kp-action-preview {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   min-height: 44px;
   color: var(--kp-ink);
+  font-family: inherit;
   font-size: 13.5px;
   font-weight: 600;
   line-height: 1.5;
   text-decoration: none;
-  padding: 9px 18px;
+  padding: 9px 16px;
   border: 1px solid var(--kp-border);
   border-radius: 9999px;
   background: var(--kp-surface);
+  cursor: pointer;
   transition: background-color .2s var(--kp-ease), border-color .2s var(--kp-ease), transform .18s var(--kp-ease);
 }
 .kp-design-actions a:first-child {
@@ -788,12 +793,89 @@
   transform: translateY(-1px);
   text-decoration: none;
 }
-.kp-design-actions a:hover { border-color: var(--kp-gold); transform: translateY(-1px); text-decoration: none; }
+.kp-design-actions a:hover,
+.kp-design-actions button.kp-action-preview:hover { border-color: var(--kp-gold); transform: translateY(-1px); text-decoration: none; }
+.tp-grid--device .kp-design-media {
+  padding: 12px;
+  border-radius: 32px;
+  background: #141716;
+  border: 2px solid #2b312f;
+  box-shadow: 0 20px 44px -18px rgb(16 24 20 / 38%);
+}
+.tp-grid--device .kp-design-mat {
+  border-radius: 22px;
+}
+.tp-lang-filter-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.tp-results-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.tp-active-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.tp-active-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--kp-border, #e4dccd);
+  background: var(--kp-paper, #efebe2);
+  color: var(--kp-ink, #1e2824);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tp-framing-toggle {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 9999px;
+  border: 1px solid var(--kp-border, #e4dccd);
+  background: var(--kp-surface, #ffffff);
+  gap: 4px;
+}
+.tp-framing-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--kp-muted, #525f58);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tp-framing-btn.is-active {
+  background: var(--ui-theme-action, #1c3a32);
+  color: var(--ui-theme-on-action, #ffffff);
+}
 .kp-design-skeleton { min-height: 520px; background: var(--kp-surface); border: 1px solid var(--kp-border); border-radius: 14px; }
 .kp-public-catalog .tp-grid { gap: 36px 28px; }
 @media (hover: hover) and (pointer: fine) { .kp-design-media:hover .kp-design-mat > img { transform: scale(1.025); } }
 @media (max-width: 900px) { .kp-design-grid, .kp-public-catalog .tp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; } }
 @media (max-width: 600px) {
+  .tp-catalog-controls .tp-filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    align-self: start;
+  }
+  .tp-advanced-filters[data-expanded="false"] { display: none; }
   .kp-design-grid, .kp-public-catalog .tp-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .tp-catalog-controls { padding: 14px; }
   .kp-collection .kp-design-card { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; align-items: start; }

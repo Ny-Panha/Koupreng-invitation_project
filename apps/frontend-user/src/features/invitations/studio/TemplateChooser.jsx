@@ -11,15 +11,15 @@ import Modal from "@/shared/ui/Modal";
 import { TEMPLATES } from "../../templates/data/templatesData";
 import { isPublicCatalogTemplate, matchesTemplateSearch, requiresTemplateAccess, templateCategory } from "../../templates/model/catalogPolicy";
 import { templateIdentity, templatePriceLabel } from "../../templates/model/templateIdentity";
-import { publicTemplateImage } from "../../templates/model/publicTemplateImage";
+import { resolveFirstPagePreview } from "../../templates/model/templateFirstPagePreviews";
 import { resolveTemplateRenderer } from "../../templates/registry/templateRegistry";
 import "./TemplateChooser.css";
 
 function Thumbnail({ template, english }) {
   const [failed, setFailed] = useState(false);
-  const source = template.thumbnailUrl || template.image;
-  return <div className="tc-thumbnail">{source && !failed
-    ? <img {...publicTemplateImage(source)} sizes="(max-width: 520px) 85vw, (max-width: 900px) 38vw, 260px" width="360" height="640" alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+  const preview = resolveFirstPagePreview(template, english ? "en" : "km", true);
+  return <div className="tc-thumbnail">{preview.poster && !failed
+    ? <img {...preview.poster} sizes="(max-width: 520px) 85vw, (max-width: 900px) 38vw, 260px" width="390" height="844" alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
     : <span><ImageOff aria-hidden="true" />{english ? 'Preview image unavailable' : 'មិនមានរូបភាពគំរូ'}</span>}</div>;
 }
 

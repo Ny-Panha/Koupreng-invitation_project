@@ -1,0 +1,204 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ImageOff, RotateCcw } from "lucide-react";
+import { resolveFirstPagePreview } from "../model/templateFirstPagePreviews";
+import "./TemplateFirstPageStage.css";
+
+const LOGICAL_WIDTH = 390;
+const LOGICAL_HEIGHT = 844;
+
+export default function TemplateFirstPageStage({
+  template,
+  lang = "km",
+  interactive = false,
+  live = interactive,
+  priority = false,
+  compact = false,
+  framed = true,
+  className = "",
+  iframeClassName = "",
+  onExitInteractive,
+  label,
+}) {
+  const preview = useMemo(
+    () => resolveFirstPagePreview(template, lang, compact),
+    [template, lang, compact]
+  );
+  return <FirstPageViewport
+    key={`${preview.embedUrl}:${interactive}`}
+    preview={preview}
+    lang={lang}
+    interactive={interactive}
+    live={live}
+    priority={priority}
+    framed={framed}
+    className={className}
+    iframeClassName={iframeClassName}
+    onExitInteractive={onExitInteractive}
+    label={label || template?.name || template?.style}
+  />;
+}
+
+function FirstPageViewport({
+  preview, lang, interactive, live, priority, framed, className, iframeClassName, onExitInteractive, label,
+}) {
+  const viewportRef = useRef(null);
+  const iframeRef = useRef(null);
+  const [scale, setScale] = useState(0.75);
+  const [attempt, setAttempt] = useState(0);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [posterBroken, setPosterBroken] = useState(false);
+
+  const copy = (km, en) => (lang === "en" ? en : km);
+  const templateName = label || copy("គំរូសន្លឹកការ", "Invitation design");
+  const canLoad = live && Boolean(preview.embedUrl);
+
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    const fit = () => {
+      const width = el.clientWidth;
+      const height = el.clientHeight;
+      if (width > 0 && height > 0) {
+        setScale(Math.min(width / LOGICAL_WIDTH, height / LOGICAL_HEIGHT, 1.25));
+      }
+    };
+    fit();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", fit);
+      return () => window.removeEventListener("resize", fit);
+    }
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!canLoad || failed) {
+      setReady(false);
+      return;
+    }
+
+    setReady(false);
+    const timeout = window.setTimeout(() => setFailed(true), 18000);
+    const poll = window.setInterval(() => {
+      try {
+        const doc = iframeRef.current?.contentDocument;
+        if (!doc || doc.readyState === "loading") return;
+        if (doc.querySelector(".kp-template-unavailable, main.public-state")) {
+          setFailed(true);
+          return;
+        }
+        const matched = doc.querySelector(preview.readySelector);
+        if (!matched?.firstElementChild || matched.querySelector(".k-loading-region")) return;
+        window.clearTimeout(timeout);
+        window.clearInterval(poll);
+        setReady(true);
+      } catch {
+        // The timeout retains the fallback if the demo is inaccessible.
+      }
+    }, 150);
+
+    return () => {
+      window.clearTimeout(timeout);
+      window.clearInterval(poll);
+    };
+  }, [canLoad, failed, preview.readySelector, attempt]);
+
+  useEffect(() => {
+    if (!interactive || !ready) return;
+    const frame = iframeRef.current;
+    const doc = frame?.contentDocument;
+    if (!doc) return;
+    const handleEscape = (event) => {
+      if (event.key === "Escape" && !event.defaultPrevented) {
+        event.preventDefault();
+        onExitInteractive?.();
+      }
+    };
+    doc.addEventListener("keydown", handleEscape);
+    return () => doc.removeEventListener("keydown", handleEscape);
+  }, [interactive, ready, onExitInteractive]);
+
+  return (
+    <div
+      className={`kp-first-page-stage${framed ? " is-framed" : ""}${interactive ? " is-interactive" : ""} ${className}`.trim()}
+      data-template-canonical={preview.canonical || undefined}
+      data-renderer-backed={preview.isRealRendererPreview ? "true" : "false"}
+    >
+      <div ref={viewportRef} className="kp-first-page-viewport">
+        <div
+          className="kp-first-page-canvas"
+          style={{
+            width: `${LOGICAL_WIDTH}px`,
+            height: `${LOGICAL_HEIGHT}px`,
+            transform: `translate(-50%, -50%) scale(${scale})`,
+          }}
+        >
+          {(!ready || failed || !canLoad) && (
+            preview.poster && !posterBroken ? (
+              <img
+                className="kp-first-page-poster"
+                src={preview.poster.src}
+                srcSet={preview.poster.srcSet}
+                sizes={preview.poster.sizes}
+                width={LOGICAL_WIDTH}
+                height={LOGICAL_HEIGHT}
+                loading={priority ? "eager" : "lazy"}
+                fetchPriority={priority ? "high" : undefined}
+                decoding="async"
+                alt={templateName}
+                onError={() => setPosterBroken(true)}
+              />
+            ) : (
+              <div className="kp-first-page-unavailable">
+                <ImageOff size={28} aria-hidden="true" />
+                <span>{copy("រូបភាពគំរូមិនទាន់មាន", "Preview unavailable")}</span>
+              </div>
+            )
+          )}
+
+          {canLoad && !failed && (
+            <iframe
+              key={`${preview.embedUrl}:${attempt}`}
+              ref={iframeRef}
+              src={preview.embedUrl}
+              title={`${templateName} · ${copy("គំរូផ្ទាល់", "Live preview")}`}
+              width={LOGICAL_WIDTH}
+              height={LOGICAL_HEIGHT}
+              className={`kp-first-page-iframe${ready ? " is-ready" : ""} ${iframeClassName}`.trim()}
+              aria-hidden={!interactive || !ready}
+              tabIndex={interactive && ready ? 0 : -1}
+              inert={!interactive || !ready}
+              sandbox="allow-scripts allow-same-origin"
+              allow="autoplay 'none'"
+              onError={() => setFailed(true)}
+            />
+          )}
+        </div>
+        {interactive && canLoad && !ready && !failed && (
+            <div className="kp-first-page-overlay" role="status">
+              <span className="kp-first-page-pill">{copy("កំពុងបើកគំរូផ្ទាល់…", "Loading live preview…")}</span>
+            </div>
+        )}
+
+        {interactive && (failed || !canLoad) && (
+            <div className="kp-first-page-overlay is-error" role="alert">
+              <p>{copy("មិនអាចផ្ទុកគំរូផ្ទាល់បានទេ។", "Live preview could not load.")}</p>
+              {canLoad && <button
+                type="button"
+                className="kp-first-page-retry"
+                onClick={() => {
+                  setFailed(false);
+                  setAttempt((n) => n + 1);
+                }}
+              >
+                <RotateCcw size={14} aria-hidden="true" />
+                <span>{copy("សាកម្ដងទៀត", "Retry")}</span>
+              </button>}
+            </div>
+        )}
+      </div>
+    </div>
+  );
+}

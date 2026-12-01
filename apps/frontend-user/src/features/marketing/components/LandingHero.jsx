@@ -7,16 +7,26 @@ export default function LandingHero({ copy }) {
   return (
     <section className="kp-hero kp-hero--live" aria-labelledby="kp-hero-title">
       <div className="kp-hero-copy">
+        <p className="kp-hero-kicker">
+          <svg className="kp-hero-kicker-ornament" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M9 1.5L11.8 6.2L16.5 9L11.8 11.8L9 16.5L6.2 11.8L1.5 9L6.2 6.2L9 1.5Z" stroke="currentColor" strokeWidth="1.2" />
+            <circle cx="9" cy="9" r="2" fill="currentColor" />
+          </svg>
+          <span>{copy("ស្ទូឌីយ៉ូសំបុត្រអញ្ជើញឌីជីថលខ្មែរ", "Cambodian Digital Invitation Atelier")}</span>
+        </p>
+
         <h1 id="kp-hero-title">
           <span>{copy("សំបុត្រអញ្ជើញបែបខ្មែរ", "Khmer invitations")}</span>{" "}
           <span>{copy("សម្រាប់ថ្ងៃពិសេសរបស់អ្នក", "for your celebration.")}</span>
         </h1>
+
         <p className="kp-hero-lead">
           {copy(
             "រចនាសំបុត្រអញ្ជើញ ផ្ញើជូនភ្ញៀវ និងតាមដានការឆ្លើយតប។",
             "Design your invitation, send it to guests, and track their replies."
           )}
         </p>
+
         <div className="kp-actions">
           <Link to="/app/events/new" className="kp-button">
             {copy("បង្កើតសន្លឹកការ", "Create invitation")}
@@ -27,27 +37,26 @@ export default function LandingHero({ copy }) {
             <ArrowUpRight size={18} aria-hidden="true" />
           </Link>
         </div>
-
-
       </div>
 
       <div className="kp-hero-live-art">
         <InvitationDemo copy={copy} />
       </div>
-        <dl className="kp-hero-ledger" aria-label={copy("លក្ខណៈពិសេសចម្បង", "Core capabilities")}>
-          <div className="kp-hero-ledger-item">
-            <dt>{copy("ភាសា", "Bilingual")}</dt>
-            <dd>{copy("ខ្មែរ និងអង់គ្លេស", "Khmer & English")}</dd>
-          </div>
-          <div className="kp-hero-ledger-item">
-            <dt>{copy("ការអញ្ជើញ", "Delivery")}</dt>
-            <dd>{copy("Telegram & Web", "Telegram & Web")}</dd>
-          </div>
-          <div className="kp-hero-ledger-item">
-            <dt>{copy("ការតាមដាន", "Guest RSVP")}</dt>
-            <dd>{copy("ចម្លើយភ្ញៀវផ្ទាល់", "Real-time replies")}</dd>
-          </div>
-        </dl>
+
+      <dl className="kp-hero-ledger" aria-label={copy("លក្ខណៈពិសេសចម្បង", "Core capabilities")}>
+        <div className="kp-hero-ledger-item">
+          <dt>{copy("ភាសា", "Bilingual")}</dt>
+          <dd>{copy("ខ្មែរ និងអង់គ្លេស", "Khmer & English")}</dd>
+        </div>
+        <div className="kp-hero-ledger-item">
+          <dt>{copy("ការអញ្ជើញ", "Delivery")}</dt>
+          <dd>{copy("Telegram & Web", "Telegram & Web")}</dd>
+        </div>
+        <div className="kp-hero-ledger-item">
+          <dt>{copy("ការតាមដាន", "Guest RSVP")}</dt>
+          <dd>{copy("ចម្លើយភ្ញៀវផ្ទាល់", "Real-time replies")}</dd>
+        </div>
+      </dl>
     </section>
   );
 }

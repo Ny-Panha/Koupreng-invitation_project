@@ -56,27 +56,27 @@
 .k-toast-message button { min-height: 44px; border: 1px solid currentColor; background: transparent; border-radius: 7px; padding: 6px 12px; color: inherit; cursor: pointer; justify-self: start; }
 .k-toast-close { min-width: 44px; min-height: 44px; }
 .k-toast-success .k-toast-icon-wrapper {
-  background: #dcfce7;
-  border: 1.5px solid #bbf7d0;
-  color: #059669;
+  background: var(--ui-theme-success-soft, #dcfce7);
+  border: 1.5px solid color-mix(in srgb, var(--ui-theme-success, #059669) 28%, transparent);
+  color: var(--ui-theme-success, #059669);
 }
 
 .k-toast-error .k-toast-icon-wrapper {
-  background: #fee2e2;
-  border: 1.5px solid #fecaca;
-  color: #dc2626;
+  background: var(--ui-theme-danger-soft, #fee2e2);
+  border: 1.5px solid color-mix(in srgb, var(--ui-theme-danger, #dc2626) 28%, transparent);
+  color: var(--ui-theme-danger, #dc2626);
 }
 
 .k-toast-warning .k-toast-icon-wrapper {
-  background: #fef3c7;
-  border: 1.5px solid #fde68a;
-  color: #d97706;
+  background: var(--ui-theme-warning-soft, #fef3c7);
+  border: 1.5px solid color-mix(in srgb, var(--ui-theme-warning, #d97706) 28%, transparent);
+  color: var(--ui-theme-warning, #d97706);
 }
 
 .k-toast-info .k-toast-icon-wrapper {
-  background: #e0e7ff;
-  border: 1.5px solid #c7d2fe;
-  color: #4f46e5;
+  background: var(--ui-theme-info-soft, #e0e7ff);
+  border: 1.5px solid color-mix(in srgb, var(--ui-theme-info, #4f46e5) 28%, transparent);
+  color: var(--ui-theme-info, #4f46e5);
 }
 
 .k-toast-icon {

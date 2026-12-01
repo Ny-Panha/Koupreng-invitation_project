@@ -24,7 +24,7 @@ test('only the event dashboard requests the chart engine', async ({ page }) => {
     expect(await page.locator('.kp-chart').count(), route).toBe(0);
   }
   await page.goto('/app/events/101');
-  await expect(page.locator('.kp-chart-canvas svg')).toBeVisible();
+  await expect(page.locator('.kp-chart-canvas svg').first()).toBeVisible();
   expect(requests).toHaveLength(1);
 });
 
@@ -126,28 +126,18 @@ test('failed studio autosave survives reload and recovers only after explicit re
   expect(writes.findLast(row=>row.kind==='invitation').event.title).toBe('Recover this after reload');
 });
 
-test('contextual studio cancel, acknowledged save, library favorites and recovery', async ({ page }) => {
+test('flat continuous studio editing, acknowledged save, library favorites and recovery', async ({ page }) => {
   test.setTimeout(120000);
   const { writes } = await fixtures(page);
   await page.goto('/app/events/101/invitation');
+  await expect(page.locator('.pe-editor-scroll-body .studio-subsection')).toHaveCount(0);
+  await expect(page.getByRole('button', {name:'Focus section',exact:true})).toHaveCount(0);
   const title = page.getByRole('textbox', {name:'Main Title',exact:true});
-  const original = await title.inputValue();
-  await page.getByRole('button', {name:'Focus section',exact:true}).first().click();
-  const panel = page.getByRole('dialog');
-  await panel.getByRole('textbox', {name:'Main Title',exact:true}).fill('A panel change');
-  await page.waitForTimeout(1800);
-  expect(writes.filter(row => row.kind === 'invitation')).toHaveLength(0);
-  await panel.getByRole('button', {name:'Cancel',exact:true}).click();
-  await page.getByRole('button', {name:/Confirm|Discard/,exact:false}).last().click();
-  await expect(panel).not.toBeVisible();
-  await expect(title).toHaveValue(original);
-  await page.getByRole('button', {name:'Focus section',exact:true}).first().click();
-  await panel.getByRole('textbox', {name:'Main Title',exact:true}).fill('Saved from contextual editor');
-  expect((await new AxeBuilder({page}).include('.studio-context-modal').analyze()).violations).toEqual([]);
-  await panel.getByRole('button', {name:'Save section',exact:true}).click();
-  await expect(panel).not.toBeVisible();
+  await title.fill('Saved from flat studio');
+  expect((await new AxeBuilder({page}).include('.pe-editor-column').analyze()).violations).toEqual([]);
+  await page.getByRole('button', {name:'Save',exact:true}).click();
   await expect(page.locator('.studio-save-status')).toContainText('Saved to server');
-  expect(writes.findLast(row => row.kind === 'invitation').event.title).toBe('Saved from contextual editor');
+  expect(writes.findLast(row => row.kind === 'invitation').event.title).toBe('Saved from flat studio');
   await page.getByRole('button', {name:/^Change template:/}).click();
   const library = page.getByRole('dialog');
   await library.getByRole('searchbox', {name:'Search designs'}).fill('no matching design 123');
@@ -175,7 +165,7 @@ test('excellence before and after production captures', async ({ page }) => {
       await page.goto(`/app/events/101/${route}`);
       await expect(page.locator('h1').first()).toBeVisible();
       await expect(page.locator('[aria-busy=true]')).toHaveCount(0);
-      if (!route) await expect(page.locator('.kp-chart-canvas svg')).toBeVisible();
+      if (!route) await expect(page.locator('.kp-chart-canvas svg').first()).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       results.push({ route: route || 'dashboard', width, readyMs: Math.round(performance.now() - started), ...await page.evaluate(() => ({ chartEngine: performance.getEntriesByType('resource').some(row => /ChartRenderer/.test(row.name)), overflow: document.documentElement.scrollWidth > innerWidth + 1 })) });
       await page.screenshot({ path: `${output}/${stage}-${route || 'dashboard'}-${width}.png`, fullPage: true });
@@ -244,15 +234,10 @@ test('responsive bilingual themes, keyboard panels, reflow and scoped Axe', asyn
       results.push({lang,theme,route:'studio',width,overflow:await page.evaluate(() => document.documentElement.scrollWidth>innerWidth+1)});
     }
     await page.setViewportSize({width:390,height:844});
-    await page.getByRole('button',{name:lang === 'en' ? 'Focus section' : 'ផ្ដោតលើផ្នែកនេះ',exact:true}).first().click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    const modalBounds = await page.getByRole('dialog').boundingBox();
-    expect(Math.round(modalBounds.width)).toBe(390);
-    scans.push({lang,theme,route:'contextual-editor',violations:(await new AxeBuilder({page}).include('.studio-context-modal').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations});
-    await page.screenshot({path:`${output}/contextual-editor-${lang}-${theme}-390.png`});
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(page.getByRole('button',{name:lang === 'en' ? 'Focus section' : 'ផ្ដោតលើផ្នែកនេះ',exact:true}).first()).toBeFocused();
+    await expect(page.locator('.pe-editor-scroll-body .studio-subsection')).toHaveCount(0);
+    await expect(page.getByRole('button',{name:lang === 'en' ? 'Focus section' : 'ផ្ដោតលើផ្នែកនេះ',exact:true})).toHaveCount(0);
+    scans.push({lang,theme,route:'studio-flat',violations:(await new AxeBuilder({page}).include('.pe-editor-column').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations});
+    await page.screenshot({path:`${output}/studio-flat-${lang}-${theme}-390.png`});
     await page.getByRole('button',{name:lang === 'en' ? /^Change template:/ : /^ប្ដូរគំរូ:/}).click();
     await expect(page.locator('.tc-modal')).toBeVisible();
     scans.push({lang,theme,route:'library',violations:(await new AxeBuilder({page}).include('.tc-modal').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations});
@@ -295,7 +280,7 @@ test('production preview readiness, layout shifts and long tasks', async ({page}
   const samples=[];
   for(const repeat of [1,2,3]) for(const [name,route] of [['dashboard','/app/events/101'],['budget','/app/events/101/budget'],['studio','/app/events/101/invitation'],['template','/templates/khmer-celestial/preview']]) {
     const started=performance.now(); await page.goto(route);
-    if(name==='dashboard') await expect(page.locator('.kp-chart-canvas svg')).toBeVisible();
+    if(name==='dashboard') await expect(page.locator('.kp-chart-canvas svg').first()).toBeVisible();
     if(name==='budget') await expect(page.locator('.exp-table tbody tr').first()).toBeVisible();
     if(name==='studio') await expect(page.locator('.invitation-studio iframe').first().contentFrame().locator('.kc-root')).toBeAttached({timeout:20000});
     if(name==='template') await expect(page.locator('.kc-root')).toBeVisible({timeout:20000});
@@ -309,19 +294,16 @@ test('production preview readiness, layout shifts and long tasks', async ({page}
   expect(samples.filter(row=>row.name!=='dashboard').every(row=>!row.chartEngine)).toBe(true);
 });
 
-test('contextual editor actions stay reachable in short and zoom-equivalent windows', async ({page}) => {
+test('studio toolbar and flat editor controls stay reachable in short and zoom-equivalent windows', async ({page}) => {
   await fixtures(page);
   await page.goto('/app/events/101/invitation');
   for(const [width,height] of [[320,568],[667,375],[360,225]]) {
     await page.setViewportSize({width,height});
-    await page.getByRole('button',{name:'Focus section',exact:true}).first().click();
-    const dialog=page.getByRole('dialog');
-    await expect(dialog).toBeVisible();
-    const box=await dialog.getByRole('button',{name:'Save section',exact:true}).boundingBox();
+    const saveBtn = page.getByRole('button', { name: 'Save', exact: true });
+    await saveBtn.scrollIntoViewIfNeeded();
+    const box = await saveBtn.boundingBox();
     expect(box.y).toBeGreaterThanOrEqual(0);
     expect(box.y+box.height,`${width}x${height}`).toBeLessThanOrEqual(height+1);
-    await page.keyboard.press('Escape');
-    await expect(dialog).toHaveCount(0);
   }
 });
 

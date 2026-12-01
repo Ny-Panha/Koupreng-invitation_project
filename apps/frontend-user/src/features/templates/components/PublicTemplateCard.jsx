@@ -1,12 +1,19 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Eye, ImageOff, Sparkles } from "lucide-react";
+import { ArrowUpRight, Eye, Play, Sparkles } from "lucide-react";
 import { templateUsePath, templatePriceLabel } from "../model/templateIdentity";
-import { publicTemplateImage } from "../model/publicTemplateImage";
+import TemplateFirstPageStage from "./TemplateFirstPageStage";
 
-export default function PublicTemplateCard({ template, lang, isAuthenticated, categoryLabel, priority = false, compact = false }) {
-  const [broken, setBroken] = useState(false);
-  const copy = (km, en) => lang === "en" ? en : km;
+export default function PublicTemplateCard({
+  template,
+  lang,
+  isAuthenticated,
+  categoryLabel,
+  priority = false,
+  compact = false,
+  interactive = false,
+  onQuickPreview,
+}) {
+  const copy = (km, en) => (lang === "en" ? en : km);
   const demo = `/templates/${encodeURIComponent(template.identity)}`;
   const price = templatePriceLabel(template, lang);
   const accessText = !template.live
@@ -22,10 +29,8 @@ export default function PublicTemplateCard({ template, lang, isAuthenticated, ca
       ? copy("ប្រណីត", "Premium")
       : copy("ឥតគិតថ្លៃ", "Free");
 
-  const isSpecimenSvg = typeof template.image === "string" && template.image.endsWith(".svg");
-
   return (
-    <article className="kp-design-card tp-card" data-template={template.identity} data-specimen={isSpecimenSvg || undefined}>
+    <article className="kp-design-card tp-card" data-template={template.identity}>
       <div className="kp-design-media-wrap">
         <span className={`tp-card-badge tp-card-badge--${badgeClass}`} aria-hidden="true">
           {template.isPremium && <Sparkles size={12} aria-hidden="true" />}
@@ -34,27 +39,18 @@ export default function PublicTemplateCard({ template, lang, isAuthenticated, ca
         <Link
           to={demo}
           className="kp-design-media"
-          aria-label={`${broken || !template.image ? copy("រូបភាពគំរូមិនមាន ", "Preview image unavailable ") : ""}${copy("មើលគំរូ", "Preview design")} ${template.name}`}
+          aria-label={`${copy("មើលគំរូ", "Preview design")} ${template.name}`}
         >
           <div className="kp-design-mat">
-            {template.image && !broken ? (
-              <img
-                loading={priority ? "eager" : "lazy"}
-                fetchPriority={priority ? "high" : undefined}
-                decoding="async"
-                {...publicTemplateImage(template.image, compact)}
-                width="720"
-                height="1080"
-                alt={template.name}
-                onError={() => setBroken(true)}
-              />
-            ) : (
-              <span className="kp-design-placeholder">
-                <ImageOff size={32} aria-hidden="true" />
-                {copy("រូបភាពគំរូមិនមាន", "Preview image unavailable")}
-              </span>
-            )}
-            {" "}
+            <TemplateFirstPageStage
+              template={template}
+              lang={lang}
+              compact={compact}
+              priority={priority}
+              interactive={interactive}
+              framed={false}
+              label={`${template.name} — ${copy("ទំព័រដំបូងនៃសំបុត្រអញ្ជើញ", "Invitation first page")}`}
+            />
             <span className="kp-design-preview" aria-hidden="true">
               <span className="kp-design-preview-label">
                 <Eye size={14} aria-hidden="true" />
@@ -84,10 +80,32 @@ export default function PublicTemplateCard({ template, lang, isAuthenticated, ca
               <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           )}
-          <Link to={demo} className="kp-action-preview">
-            <Eye size={14} aria-hidden="true" />
-            <span>{copy("មើលគំរូ", "Preview")}</span>
-          </Link>
+          {onQuickPreview ? (
+            <button
+              type="button"
+              className="kp-action-preview"
+              onClick={() => onQuickPreview(template)}
+              aria-label={`${copy("មើលរហ័ស", "Quick preview")} ${template.name}`}
+            >
+              <Play size={13} aria-hidden="true" />
+              <span>{copy("មើលរហ័ស", "Quick preview")}</span>
+            </button>
+          ) : (
+            <Link to={demo} className="kp-action-preview">
+              <Eye size={14} aria-hidden="true" />
+              <span>{copy("មើលគំរូ", "Preview")}</span>
+            </Link>
+          )}
+          {onQuickPreview && (
+            <Link
+              to={demo}
+              className="kp-action-demo-link"
+              aria-label={`${copy("បើកគំរូពេញលេញ", "Full demo")} ${template.name}`}
+            >
+              <Eye size={14} aria-hidden="true" />
+              <span>{copy("ពេញលេញ", "Full demo")}</span>
+            </Link>
+          )}
         </div>
       </div>
     </article>

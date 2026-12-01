@@ -61,7 +61,7 @@ export default function ContactFeature() {
     id: `contact-${key}`, name: key, maxLength: limits[key], value: formData[key],
     onChange: event => update(key, event.target.value),
     "aria-invalid": invalid[key] ? "true" : undefined,
-    "aria-describedby": invalid[key] ? `contact-${key}-error` : key === "message" ? "contact-message-hint" : undefined,
+    "aria-describedby": invalid[key] ? `contact-${key}-error` : undefined,
   });
   const field = (key, children) => <div className={`kp-contact-field${invalid[key] ? " kp-contact-field--invalid" : ""}`}>
     <label htmlFor={`contact-${key}`}>{labels[key]}{["name", "email", "message"].includes(key) && <span aria-hidden="true"> *</span>}</label>{children}
@@ -79,12 +79,11 @@ export default function ContactFeature() {
       </section>
       <section className="kp-contact-panel" id="contact-form" aria-labelledby="kp-contact-form-title">
         {submitted ? <div ref={acceptance} tabIndex={-1} className="kp-contact-accepted" role="status" aria-live="polite"><CheckCircle2 size={44} strokeWidth={1.5} aria-hidden="true" /><h2 id="kp-contact-form-title">{copy("សូមអរគុណ សាររបស់អ្នកត្រូវបានទទួលហើយ។", "Thank you. Message received.")}</h2><p>{copy("សាររបស់អ្នកត្រូវបានទទួលសម្រាប់ផ្ញើទៅក្រុមការងារ។ យើងនឹងប្រើអ៊ីមែលដែលអ្នកបានផ្តល់ ដើម្បីឆ្លើយតប។", "Your message has been accepted for delivery to our team. We’ll use the email you provided to respond.")}</p><button type="button" className="kp-button" onClick={() => { setSubmitted(false); setFailure(null); requestAnimationFrame(() => form.current?.elements.namedItem("name")?.focus()); }}>{copy("ផ្ញើសារមួយទៀត", "Send another message")}</button><Link to="/templates" className="kp-text-link">{copy("មើលគំរូសន្លឹកការ", "Explore invitation designs")}</Link></div> : <form ref={form} onSubmit={submit} noValidate aria-busy={submitting}>
-          <h2 id="kp-contact-form-title">{copy("ផ្ញើសារមកកាន់យើង", "Send us a message")}</h2><p className="kp-contact-form-note">{copy("សញ្ញា * ជាព័ត៌មានដែលត្រូវបំពេញ។", "Fields marked * are required.")}</p>
+          <h2 id="kp-contact-form-title">{copy("ផ្ញើសារមកកាន់យើង", "Send us a message")}</h2>
           <fieldset disabled={submitting}><legend className="sr-only">{copy("ព័ត៌មានទំនាក់ទំនង និងសារ", "Your contact information and message")}</legend>
             <div className="kp-contact-row">{field("name", <input {...attrs("name")} type="text" required autoComplete="name" placeholder={copy("ឈ្មោះពេញរបស់អ្នក", "Your full name")} />)}{field("email", <input {...attrs("email")} type="email" required autoComplete="email" inputMode="email" placeholder="you@example.com" />)}</div>
             <div className="kp-contact-row">{field("phone", <input {...attrs("phone")} type="text" autoComplete="tel" placeholder={copy("លេខទូរស័ព្ទ ឬ @ឈ្មោះ", "Phone number or @username")} />)}{field("plan", <select {...attrs("plan")}>{[["General inquiry", copy("សំណួរទូទៅ", "General inquiry")], ["Templates", copy("គំរូសន្លឹកការ", "Invitation designs")], ["Packages", copy("កញ្ចប់សេវាកម្ម", "Service packages")], ["Technical help", copy("ជំនួយក្នុងការប្រើប្រាស់", "Help using Koupreng")]].map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>)}</div>
             {field("message", <textarea {...attrs("message")} rows={5} required placeholder={copy("តើអ្នកចង់សួរអំពីអ្វី?", "What would you like to know?")} />)}
-            <p id="contact-message-hint" className="kp-contact-hint">{copy("ព័ត៌មានអំពីពិធី និងសំណួររបស់អ្នក ជួយឱ្យយើងយល់ពីតម្រូវការបានច្បាស់។", "A little context about your event helps us understand what you need.")}</p>
           </fieldset>
           {failure && <p className="kp-contact-error" role="alert">{failure === "rate" ? copy("សូមរង់ចាំបន្តិច រួចព្យាយាមម្ដងទៀត។ ព័ត៌មានដែលអ្នកបានបញ្ចូលនៅតែរក្សាទុក។", "Please wait before sending again. Your entries are saved here.") : copy("មិនអាចផ្ញើសារបានទេ។ ព័ត៌មានរបស់អ្នកនៅតែរក្សាទុក សូមព្យាយាមម្ដងទៀត។", "We could not send your message. Your entries are saved here; please try again.")}</p>}
           <button type="submit" className="kp-button kp-contact-submit" disabled={submitting}>{submitting ? <LoaderCircle size={18} aria-hidden="true" className="kp-busy-icon" /> : <Send size={18} aria-hidden="true" />}{submitting ? copy("កំពុងផ្ញើ…", "Sending…") : copy("ផ្ញើសារ", "Send message")}</button>

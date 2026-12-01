@@ -9,7 +9,7 @@ export async function chooseStudioSection(page, tab, section) {
   if (await selector.isVisible()) await selector.selectOption(tab);
   else await tabButton.click();
   if (section) {
-    const summary = page.locator('.pe-editor-scroll-body details > summary').filter({ hasText: section }).filter({ visible: true });
-    if (await summary.locator('..').getAttribute('open') === null) await summary.click();
+    const group = page.locator('.pe-editor-scroll-body section.studio-flat-group').filter({ hasText: section }).filter({ visible: true }).first();
+    await group.scrollIntoViewIfNeeded();
   }
 }

@@ -10,7 +10,7 @@ describe('dashboard-only visualization boundary', () => {
     const importers = files(source).filter(file => /\.[jt]sx?$/.test(file) && !/\.test\./.test(file))
       .filter(file => /(?:from\s*|import\s*\()['"][^'"]*(?:DataChart|ChartRenderer|echarts)/.test(readFileSync(file, 'utf8')))
       .map(file => path.relative(source, file).replaceAll('\\', '/'));
-    expect(importers.sort()).toEqual(['features/dashboard/RsvpComposition.jsx', 'shared/charts/ChartRenderer.jsx', 'shared/charts/DataChart.jsx']);
+    expect(importers.sort()).toEqual(['features/dashboard/DashboardAnalytics.jsx', 'features/dashboard/RsvpComposition.jsx', 'shared/charts/ChartRenderer.jsx', 'shared/charts/DataChart.jsx']);
     expect(readFileSync(path.join(source, 'shared/charts/DataChart.jsx'), 'utf8')).toMatch(/lazy\(\(\) => import\(['"]\.\/ChartRenderer['"]\)/);
   });
 });

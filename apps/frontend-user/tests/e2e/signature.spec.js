@@ -113,7 +113,8 @@ test('chart data, currency deep links and report filter history stay consistent'
   await page.goBack();await expect(page).toHaveURL(/budget\?currency=KHR$/);
   await page.goto('/app/events/101/');
   await expect(page.locator('.overview-rsvp .kp-chart-canvas svg')).toBeVisible();
-  const legendColors=await page.locator('.overview-response-legend .response-dot').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor));
+  const legendColors=await page.locator('.overview-rsvp .kp-legend-swatch').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor));
+  expect(legendColors).toHaveLength(3);
   const plotColors=await page.locator('.overview-rsvp .kp-chart-canvas svg path').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).fill));
   for(const color of legendColors) expect(plotColors).toContain(color);
   await expect(page.locator('.event-workspace-nav a[aria-current="page"]')).toHaveText('Dashboard');

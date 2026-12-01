@@ -1,0 +1,543 @@
+{
+  "baseSha": "c50ca4981272c28208ea0af6dbf9febffe444357",
+  "sourceDigest": "1c199aab82ec5a0ed353a3600faec15f42f591e1f89f51f4a427d6d994147cfa",
+  "sourceFiles": [
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/bliss-editorial-wedding-en-390.webp",
+      "sha256": "6893f3097b2a97a4e95937da9026ef4c3f4c6610d4979ef13407802b80558307"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/bliss-editorial-wedding-en-780.webp",
+      "sha256": "08b740c4ba42e6d18ab085007cabf80b819c534fd76e080c630b2c37e1ec8fc1"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/bliss-editorial-wedding-km-390.webp",
+      "sha256": "6893f3097b2a97a4e95937da9026ef4c3f4c6610d4979ef13407802b80558307"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/bliss-editorial-wedding-km-780.webp",
+      "sha256": "08b740c4ba42e6d18ab085007cabf80b819c534fd76e080c630b2c37e1ec8fc1"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/cover-khmer-golden-wedding-en-390.webp",
+      "sha256": "42e7376736480f9b97af0b11df8cf17f8fb2b32ea140152b2b6b874f3df7b3b9"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/cover-khmer-golden-wedding-en-780.webp",
+      "sha256": "100cc5b03f4bf2d28964e34537e1893a6413440f03caba31d92570571ea83324"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/cover-khmer-golden-wedding-km-390.webp",
+      "sha256": "42e7376736480f9b97af0b11df8cf17f8fb2b32ea140152b2b6b874f3df7b3b9"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/cover-khmer-golden-wedding-km-780.webp",
+      "sha256": "100cc5b03f4bf2d28964e34537e1893a6413440f03caba31d92570571ea83324"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/emerald-canva-luxe-wedding-en-390.webp",
+      "sha256": "94bdcb63c2dc2f1822d7b7704ba0a330e1febe6b783921e75d9399474ad94666"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/emerald-canva-luxe-wedding-en-780.webp",
+      "sha256": "19ea5e17ec3d38cf971eb62dc61c8cb13eb4f5d22685cb5fd790f1619e1b92f8"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/emerald-canva-luxe-wedding-km-390.webp",
+      "sha256": "94bdcb63c2dc2f1822d7b7704ba0a330e1febe6b783921e75d9399474ad94666"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/emerald-canva-luxe-wedding-km-780.webp",
+      "sha256": "19ea5e17ec3d38cf971eb62dc61c8cb13eb4f5d22685cb5fd790f1619e1b92f8"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/event-essential-en-390.webp",
+      "sha256": "11349b376ee47eb82812609b453fbc5c85caf1441c0d97f47d1adfd2d72e9b84"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/event-essential-en-780.webp",
+      "sha256": "22bb6237e41d9d8709f2ea7defd94adc5f95929d95e86256689bab909d5f3774"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/event-essential-km-390.webp",
+      "sha256": "98bc727a09b7f97c74afe652bab812287428b59a6f06b6ef5424101072da361d"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/event-essential-km-780.webp",
+      "sha256": "eebc31047e004282701bf48ca8c56d6575818d323d20652535f4d47b345bc1b2"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/khmer-celestial-en-390.webp",
+      "sha256": "0af8d80796d2f38771ccdd2065e90e939b4b9bc1dbd9b6864dfa2d50b7a52b8b"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/khmer-celestial-en-780.webp",
+      "sha256": "cb41fdc01fbf40855a22334a593f4920d0a32008411eea7fc8d48232b1b0bba3"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/khmer-celestial-km-390.webp",
+      "sha256": "2acb2f968fd5f78173c64f43ccc6415cdaaa04fef5f3bd24fa382ebb13173a31"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/khmer-celestial-km-780.webp",
+      "sha256": "6adff07bf9b53808fc7cb0d9f4c6003712435e4ef71e24bc086edc2b55463861"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/khmer-floral-gold-en-390.webp",
+      "sha256": "a6d97fb0a4ab162f4a0be2a00e947d6b0001e2ec8af2b0e248945bd034720506"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/khmer-floral-gold-en-780.webp",
+      "sha256": "29254f37e6bba13c214105e4148a1cdf427189b9d1466b4dfffb8fd88781041f"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/khmer-floral-gold-km-390.webp",
+      "sha256": "36c6eeaee2af2473e3d780447dee3247adfffcc3130c8669178d04b050c404dc"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/khmer-floral-gold-km-780.webp",
+      "sha256": "4aa51276f8bfca32531c5a42d747cc8766d31f9d9429abb5aa1eea1e54044168"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/khmer-golden-canva-inspired-wedding-en-390.webp",
+      "sha256": "65c3209d688e4f4d34fa13fcba4bb72f28856c9f91d710170c03696c22daeccc"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/khmer-golden-canva-inspired-wedding-en-780.webp",
+      "sha256": "729c574586df6e37dfcb0f239aa1d44279d78bd0dacadbc228220f657503457b"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/khmer-golden-canva-inspired-wedding-km-390.webp",
+      "sha256": "65c3209d688e4f4d34fa13fcba4bb72f28856c9f91d710170c03696c22daeccc"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/khmer-golden-canva-inspired-wedding-km-780.webp",
+      "sha256": "729c574586df6e37dfcb0f239aa1d44279d78bd0dacadbc228220f657503457b"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/manifest.json",
+      "sha256": "87de3d2e45f181dc88a6b8ed14cdd022be09bd6c01da3753f8c3724d4d870136"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/royal-garden-cinematic-en-390.webp",
+      "sha256": "bd0b2ef931fa42afa0d3ef6f7114d6525bded1d60dd84ea312678f6c52b35063"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/royal-garden-cinematic-en-780.webp",
+      "sha256": "6f306441968edc7f6424e4f37ef09d756b44c763dccf12c6ebc3fe308c58c925"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/royal-garden-cinematic-km-390.webp",
+      "sha256": "679a1605e8b699ac66a4732c8081de32ffd01e11f02356e73f069c25398350b5"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/royal-garden-cinematic-km-780.webp",
+      "sha256": "32d95b8a60e924259e503d86366d2fa95fb7362f6fb1e21f287392dde9a94cd1"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/royal-khmer-wedding-en-390.webp",
+      "sha256": "34bb1ce08cd00f1b47b92733f888e990fe3ac33622c73151d4b7c16729365406"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/royal-khmer-wedding-en-780.webp",
+      "sha256": "97f012bf7d7533d226bbad745d926dff18bb09865baa86c6e8f878e73b49686c"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/royal-khmer-wedding-km-390.webp",
+      "sha256": "c65b50c02fb42716e2443dc11f035a917c3318be70b35d95edeedb7737c5f196"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/royal-khmer-wedding-km-780.webp",
+      "sha256": "bd5f8a705f20ea89721b3359eb7806fdd864f6bf96cad15af76b278640a8651e"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/silk-heritage-en-390.webp",
+      "sha256": "eb639b73609bb46583fee3df6172a138349d2fdfb9cd87aad3c6f24fbd1f504e"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/silk-heritage-en-780.webp",
+      "sha256": "7881502a834ee280794b57f27a952b3b0bc2012af0991e981070f04f13dba6b1"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/silk-heritage-km-390.webp",
+      "sha256": "eb639b73609bb46583fee3df6172a138349d2fdfb9cd87aad3c6f24fbd1f504e"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/silk-heritage-km-780.webp",
+      "sha256": "7881502a834ee280794b57f27a952b3b0bc2012af0991e981070f04f13dba6b1"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/the-digital-yes-wedding-en-390.webp",
+      "sha256": "06e51633c797713013ee684b8ece0d3b28100e7da8f621c6d08baca4d0ce9efd"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/the-digital-yes-wedding-en-780.webp",
+      "sha256": "ff2fa8b7b0252464fc036f02ab33c4e07d5497acf296bf04e41a54ea7c6721c5"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/the-digital-yes-wedding-km-390.webp",
+      "sha256": "d692d61747a9f469809b59a93e1d269194728b5084e7608451a6155bb14f170f"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/the-digital-yes-wedding-km-780.webp",
+      "sha256": "48add8890b3733f3ccf90a6531437023a4b1b31d73b1b754e687fb22b7658ab9"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/withjoy-modern-portal-en-390.webp",
+      "sha256": "ba9751292bfd2a40c2d363a16bbbf56b80d76ffdb9c418fb82aa62e6eaa4dc4f"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/withjoy-modern-portal-en-780.webp",
+      "sha256": "551773136de22bd38d769969f48169f6ad8af37b5e2b807c829ee716438125bb"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/withjoy-modern-portal-km-390.webp",
+      "sha256": "ba9751292bfd2a40c2d363a16bbbf56b80d76ffdb9c418fb82aa62e6eaa4dc4f"
+    },
+    {
+      "path": "apps/frontend-user/public/images/marketing/previews/withjoy-modern-portal-km-780.webp",
+      "sha256": "551773136de22bd38d769969f48169f6ad8af37b5e2b807c829ee716438125bb"
+    },
+    {
+      "path": "apps/frontend-user/scripts/generate-template-posters.mjs",
+      "sha256": "6be24ae193ef5070a6435df3e387008ef9cb25896bda8d2a94b008f064a88bf2"
+    },
+    {
+      "path": "apps/frontend-user/src/features/dashboard/DashboardAnalytics.jsx",
+      "sha256": "fcde0b2a56c26ead00052c3ae2490d8e4255085a3571ffa3b1c087f956ad9ad1"
+    },
+    {
+      "path": "apps/frontend-user/src/features/dashboard/DashboardAnalytics.test.jsx",
+      "sha256": "19f3ec2c98beaa3c2ab25291dea7775c344f7fb4b440c1741238d511f6d18bf1"
+    },
+    {
+      "path": "apps/frontend-user/src/features/dashboard/DashboardFeature.jsx",
+      "sha256": "0587646cfdc0c9edaeccd1d1b2cdd9c445fabbbc0c57b36b66748e10cbfffd20"
+    },
+    {
+      "path": "apps/frontend-user/src/features/dashboard/DashboardFeature.test.jsx",
+      "sha256": "87ea9965e1a9f92cbc5160f1deeac089090c0769d92aa230fff100c4efd081f6"
+    },
+    {
+      "path": "apps/frontend-user/src/features/dashboard/EventCommandCenter.css",
+      "sha256": "00e4bbd05d72cbaf74d4af90eda24e5280571cbee2166ec3c3a5b958c13333a5"
+    },
+    {
+      "path": "apps/frontend-user/src/features/dashboard/RsvpComposition.jsx",
+      "sha256": "3859503f5ab3dfd560a52e522c65aac144565c918744bf6042ad84042754ddeb"
+    },
+    {
+      "path": "apps/frontend-user/src/features/dashboard/RsvpComposition.test.jsx",
+      "sha256": "665582a657dd222ed6ef823fecbe5bab1e334e80e7384e17b8311b44f889091c"
+    },
+    {
+      "path": "apps/frontend-user/src/features/dashboard/dashboardData.js",
+      "sha256": "1102d703f6b67fca54f1e8255f1cbc4144040b56d2b4f3ef9936eeca5967e7c7"
+    },
+    {
+      "path": "apps/frontend-user/src/features/dashboard/dashboardData.test.js",
+      "sha256": "f21cdceee48699d73bdc9388af321c67dc56b565a3e4987a4bb786a68b5e791f"
+    },
+    {
+      "path": "apps/frontend-user/src/features/events/onboarding/EventDetails.jsx",
+      "sha256": "0d35ddf724fe589ac2f8ea011819d03ccaf730c5bd9e7902c27d668fddf3f481"
+    },
+    {
+      "path": "apps/frontend-user/src/features/events/workspace/EventWorkspace.css",
+      "sha256": "b1bcc1fc63655daead6258ef85d1812d5deb7d2c001cfec8cc6be516bc5ff58c"
+    },
+    {
+      "path": "apps/frontend-user/src/features/invitations/InvitationForm.jsx",
+      "sha256": "89d4d6404bfeee02c063b7a46125d942e5c1be68e153d0f11beb861ed4aef0d0"
+    },
+    {
+      "path": "apps/frontend-user/src/features/invitations/InvitationForm.test.jsx",
+      "sha256": "e6c0e11cb9add89f75e4db5f9fca9323099045964f9b722de2605d741618330a"
+    },
+    {
+      "path": "apps/frontend-user/src/features/invitations/studio/StudioFields.css",
+      "sha256": "27ce7950b66eda42f25b42663a9a412be06817c9aa5a52b24f9e6bd39295fc76"
+    },
+    {
+      "path": "apps/frontend-user/src/features/invitations/studio/TemplateChooser.jsx",
+      "sha256": "cae7b6578244cd2eeffcd25eb596e93b87cf2a91673a8dabc6051a177e8da5f6"
+    },
+    {
+      "path": "apps/frontend-user/src/features/marketing/ContactFeature.jsx",
+      "sha256": "c11645d8e5eee239b0096bfa951b2e7a96146ac63e09ea755eeb950f6bdc2436"
+    },
+    {
+      "path": "apps/frontend-user/src/features/marketing/HomeFeature.test.jsx",
+      "sha256": "1842096c9e41dd083d6585346f949fa885f05490f4818be67e22c0cff594a07a"
+    },
+    {
+      "path": "apps/frontend-user/src/features/marketing/MarketingPages.css",
+      "sha256": "1357044cb0d854aaf6e7d9abe245ffb2793f008398d47b574218c9d2db908178"
+    },
+    {
+      "path": "apps/frontend-user/src/features/marketing/PricingFeature.jsx",
+      "sha256": "ffb15ab412acf1ed0ef3a46c0564b0e163148aa84658e8634f0dced8d41187dc"
+    },
+    {
+      "path": "apps/frontend-user/src/features/marketing/components/InvitationDemo.css",
+      "sha256": "397569ef02b85388dcf3c7c9f47e866628d030be68ffe446bab16c44014c9cd9"
+    },
+    {
+      "path": "apps/frontend-user/src/features/marketing/components/InvitationDemo.jsx",
+      "sha256": "81059cffef7848052895faa0aa39a0273fea03484664f505b673d3bfc7e65600"
+    },
+    {
+      "path": "apps/frontend-user/src/features/marketing/components/InvitationShowcase.jsx",
+      "sha256": "29b57077f56cb2946aa559e8b746084250efe879dbf4a97fe63d805c6642525c"
+    },
+    {
+      "path": "apps/frontend-user/src/features/marketing/components/LandingHero.jsx",
+      "sha256": "12e738751819046a1962b739f4e68edf70f34a3295300d115e4bdad2ea9beeaa"
+    },
+    {
+      "path": "apps/frontend-user/src/features/templates/components/PublicTemplateCard.jsx",
+      "sha256": "949b616f217f93770bf8889e18ae9f87c56462d101c6e105fd127284d65a6629"
+    },
+    {
+      "path": "apps/frontend-user/src/features/templates/components/PublicTemplateDevicePreview.jsx",
+      "sha256": "6e2b27c0bdb6e9f1f470ebc5ce1acb5d52a1c45b7c5ee49de58b18fc254380ef"
+    },
+    {
+      "path": "apps/frontend-user/src/features/templates/components/TemplateFirstPageStage.css",
+      "sha256": "da93c35e190e02fcc4850fce78b042f9729d7d9ec68abcd71ccec68103799bc8"
+    },
+    {
+      "path": "apps/frontend-user/src/features/templates/components/TemplateFirstPageStage.jsx",
+      "sha256": "9a543d2b1380f06e931fa2ac00b82bd3986a064f68e71ed8cc6f72c868f1c342"
+    },
+    {
+      "path": "apps/frontend-user/src/features/templates/components/TemplateGrid.jsx",
+      "sha256": "bfa61138e5541c74e462e3871a2ab9987c7028e00251cfbad3d6f3e4f4d3406b"
+    },
+    {
+      "path": "apps/frontend-user/src/features/templates/components/TemplateQuickPreviewModal.css",
+      "sha256": "289020e76e6fb9c70108887d073dd3c65770503239d8f2ee3d299799c62a5532"
+    },
+    {
+      "path": "apps/frontend-user/src/features/templates/components/TemplateQuickPreviewModal.jsx",
+      "sha256": "a53de7de34aaa7fc4bbc2f70f0df75dacf902a7b53f94f45b67972c722834333"
+    },
+    {
+      "path": "apps/frontend-user/src/features/templates/components/templates.css",
+      "sha256": "bcf98d4d4eaab83abf33a3311f2a63c05549a08a4bd7a6b014845da3a904265a"
+    },
+    {
+      "path": "apps/frontend-user/src/features/templates/model/templateFirstPagePreviews.js",
+      "sha256": "a6744e3f5b8c85c4113e5e7e27cf1fe06ea605a7be74b286a5abe710ef773936"
+    },
+    {
+      "path": "apps/frontend-user/src/features/templates/model/templateFirstPagePreviews.test.js",
+      "sha256": "255cafeccd5a0615b5b91678d96d4ab9d8f869794a926cc6321f593815ca2be7"
+    },
+    {
+      "path": "apps/frontend-user/src/features/templates/pages/BrowseTemplatesFeature.jsx",
+      "sha256": "17935f4e15b2da19a173f9e56b525db974102cad175c35c5a7e781f187b881e4"
+    },
+    {
+      "path": "apps/frontend-user/src/layouts/components/Header.jsx",
+      "sha256": "9f00f36efc42e07cf0db0a754aeb8025b201c1ea55bacf643e1be9e9c7e38783"
+    },
+    {
+      "path": "apps/frontend-user/src/layouts/components/HostNav.css",
+      "sha256": "26cfbee8251386e84d2374ab816ede2aca7ed0b44e92e133493e7afcc6abd1c2"
+    },
+    {
+      "path": "apps/frontend-user/src/layouts/components/MarketingChrome.css",
+      "sha256": "b8c5f1ee90c910372c0bc27aea24ae4e75b4575c8838cdfc5224884bd5e89aee"
+    },
+    {
+      "path": "apps/frontend-user/src/shared/charts/AnimatedKpiValue.jsx",
+      "sha256": "182edf5677e382d99e0bcf82d74bd1819530d06107eba1b4dd3b20f843f6ec67"
+    },
+    {
+      "path": "apps/frontend-user/src/shared/charts/AnimatedKpiValue.test.jsx",
+      "sha256": "188cdfe98d9f69ef659af33fc348e6b4448dbfb777e3a499729b8b8c573e30cb"
+    },
+    {
+      "path": "apps/frontend-user/src/shared/charts/ChartRenderer.jsx",
+      "sha256": "52fcab3611112ea742045a1e0c89ab1d7420e5d45ff21b6a8aa58d4580e1ddde"
+    },
+    {
+      "path": "apps/frontend-user/src/shared/charts/DataChart.css",
+      "sha256": "2bd1f029da911e608554e105c6f0fe459fdbc386d0f6885c3c319a3d1888a544"
+    },
+    {
+      "path": "apps/frontend-user/src/shared/charts/DataChart.jsx",
+      "sha256": "c330f63975e50bed25ed8000a1b31a12f500da71325985fd62c8749aacb7339b"
+    },
+    {
+      "path": "apps/frontend-user/src/shared/charts/DataChart.test.jsx",
+      "sha256": "d4d783e99bcfa53971594bd027e49b52a024efc38faed5c1fad2535402255f3f"
+    },
+    {
+      "path": "apps/frontend-user/src/shared/charts/VisualizationBoundary.test.js",
+      "sha256": "f5722edee004d8c882b52601e0e03f4b87a1bcb031a064d986bebcc580e42d90"
+    },
+    {
+      "path": "apps/frontend-user/src/shared/charts/chartFormat.js",
+      "sha256": "0122b1b9623ca8b650d735307a39d08850cdd1bc0b47e8bb526554c68cde8690"
+    },
+    {
+      "path": "apps/frontend-user/src/shared/charts/chartFormat.test.js",
+      "sha256": "fdea2141cde9a0058aa35e3e55b1eda41fccefec8bd2927ab16f62baa89f277d"
+    },
+    {
+      "path": "apps/frontend-user/src/shared/styles/workspace-ui.css",
+      "sha256": "4939b70a4f6e16d3f430748165d184086a631f4c0a43e01a0d17c2d28f94ce49"
+    },
+    {
+      "path": "apps/frontend-user/src/shared/ui/Modal.css",
+      "sha256": "c07827889a8980cb0c67c871f78956fe182b78f8c1df48e8e0ce3b037a0396f6"
+    },
+    {
+      "path": "apps/frontend-user/src/shared/ui/Skeleton.css",
+      "sha256": "1714fbdf967f042620cfd93831b46db479e26c6cf4ee58b520aadba827be60d4"
+    },
+    {
+      "path": "apps/frontend-user/src/shared/ui/Toast.css",
+      "sha256": "20ab45819b3bb03ef01b3f60ddc37b784b845b08517396524548ef78cfe1a781"
+    },
+    {
+      "path": "apps/frontend-user/tests/e2e/excellence.spec.js",
+      "sha256": "cb087b393729ccde3a5418e5ff4460037d948cbfe30e163c740e04bf2f4c08c1"
+    },
+    {
+      "path": "apps/frontend-user/tests/e2e/marketing-pages.spec.js",
+      "sha256": "90b4bb7e84ccb672550847f342975329fd21ad47655abed2cdfd0096f3a88626"
+    },
+    {
+      "path": "apps/frontend-user/tests/e2e/signature.spec.js",
+      "sha256": "06f847bad7fc8f9f7d4baba9a7fbb942ce5a2151ebce41d1b519cebd0a58ff48"
+    },
+    {
+      "path": "apps/frontend-user/tests/e2e/support/studioNavigationActions.js",
+      "sha256": "cd6d905e2e60f663ab527c32eec3af2e475e4fda2a07a8c844846861da981312"
+    },
+    {
+      "path": "apps/frontend-user/tests/e2e/v51-dashboard-audit.spec.js",
+      "sha256": "9730f3e84e5121c8701e045b8c1674f7548ec208007fb5873b9636a16aa2e2e5"
+    },
+    {
+      "path": "apps/frontend-user/tests/e2e/v51-redesign.spec.js",
+      "sha256": "0e5b21ad8f6d2c8e474089ff38356d2fbc68711155598d8efcc05b3ebf4e8f96"
+    }
+  ],
+  "captures": [
+    {
+      "file": "screens/dashboard-en-light-1440.png",
+      "route": "/app/events/101",
+      "locale": "en",
+      "theme": "light",
+      "width": 1440,
+      "viewportHeight": 1000,
+      "pixelWidth": 1440,
+      "pixelHeight": 3370,
+      "fixture": true,
+      "motion": "reduce",
+      "sha256": "4ddc08e342062f73fbb1e2d3ef56100bfcbaf5c5af2b4b32683e3f9be2f6f3e7"
+    },
+    {
+      "file": "screens/dashboard-stacked-en-light-1440.png",
+      "route": "/app/events/101",
+      "locale": "en",
+      "theme": "light",
+      "width": 1440,
+      "viewportHeight": 1000,
+      "pixelWidth": 1440,
+      "pixelHeight": 3370,
+      "fixture": true,
+      "motion": "reduce",
+      "sha256": "8cbe3be543d9365407501cc53104b969bbbc03ae9469d60fe4bbeb6c549d3162"
+    },
+    {
+      "file": "screens/dashboard-en-dark-390.png",
+      "route": "/app/events/101",
+      "locale": "en",
+      "theme": "dark",
+      "width": 390,
+      "viewportHeight": 844,
+      "pixelWidth": 390,
+      "pixelHeight": 5244,
+      "fixture": true,
+      "motion": "reduce",
+      "sha256": "864b94c9f767174e27b6cb8bb3b51f8cb05d51d4537e19ca3d5e973186338694"
+    },
+    {
+      "file": "screens/dashboard-km-light-390.png",
+      "route": "/app/events/101",
+      "locale": "km",
+      "theme": "light",
+      "width": 390,
+      "viewportHeight": 844,
+      "pixelWidth": 390,
+      "pixelHeight": 4931,
+      "fixture": true,
+      "motion": "reduce",
+      "sha256": "23aa1b90e48cca129b931eb8d771e6125147bbe9f8eb68bf8190a4179914a677"
+    },
+    {
+      "file": "screens/dashboard-km-dark-390.png",
+      "route": "/app/events/101",
+      "locale": "km",
+      "theme": "dark",
+      "width": 390,
+      "viewportHeight": 844,
+      "pixelWidth": 390,
+      "pixelHeight": 4931,
+      "fixture": true,
+      "motion": "reduce",
+      "sha256": "ba3d7d88a62de627ee15ef118857ed57fa16d4241fed8cd3c8611f5d0374fd99"
+    },
+    {
+      "file": "screens/home-en-light-1440.png",
+      "route": "/",
+      "locale": "en",
+      "theme": "light",
+      "width": 1440,
+      "viewportHeight": 900,
+      "pixelWidth": 1440,
+      "pixelHeight": 900,
+      "fixture": true,
+      "motion": "reduce",
+      "sha256": "3a849ee97700af26b2cc00ae108456c557b4f2ff33caef6ad9c9483b70950577"
+    },
+    {
+      "file": "screens/templates-km-dark-390.png",
+      "route": "/templates",
+      "locale": "km",
+      "theme": "dark",
+      "width": 390,
+      "viewportHeight": 844,
+      "pixelWidth": 390,
+      "pixelHeight": 844,
+      "fixture": true,
+      "motion": "reduce",
+      "sha256": "cadff81867f66fa611f61d4d92bdf69662bf9b76f48ce488b753575b5ff53d04"
+    },
+    {
+      "file": "screens/studio-en-light-1440.png",
+      "route": "/app/events/101/invitation?section=eventInfo",
+      "locale": "en",
+      "theme": "light",
+      "width": 1440,
+      "viewportHeight": 900,
+      "pixelWidth": 1440,
+      "pixelHeight": 900,
+      "fixture": true,
+      "motion": "reduce",
+      "sha256": "d732de09ca000aaffc41d04ce01a86a6287944901180c4f1455250a510fa072a"
+    }
+  ],
+  "commands": [
+    "SIGNATURE_URL=http://127.0.0.1:4188 SIGNATURE_SPEC=v51-dashboard-audit.spec.js node node_modules/@playwright/test/cli.js test -c playwright.signature.config.js --output ../../output/v51-reference-final-artifacts",
+    "SIGNATURE_SPEC=v51-redesign.spec.js node node_modules/@playwright/test/cli.js test -c playwright.signature.config.js"
+  ],
+  "referenceImage1Available": true,
+  "referenceLocation": "Owner attachment in conversation, visually inspected",
+  "productionIntegrationVerified": false
+}

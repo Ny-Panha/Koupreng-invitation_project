@@ -51,6 +51,7 @@
 .event-nav-tab-text { min-width:0; overflow-wrap:anywhere; }
 .event-nav-tab:hover { background:var(--ws-surface-subtle); color:var(--ws-ink); }
 .event-workspace .event-workspace-nav .event-nav-tab.active,.event-navigation-dialog .event-workspace-nav .event-nav-tab.active { background:var(--ui-theme-action); color:var(--ui-theme-on-action); font-weight:650; }
+.event-workspace .event-workspace-nav .event-nav-tab.active::before,.event-navigation-dialog .event-workspace-nav .event-nav-tab.active::before { content:''; position:absolute; inset-inline-start:3px; top:8px; bottom:8px; width:3px; border-radius:3px; background:var(--ui-theme-gold-bright,#d8b875); }
 .event-nav-tab.active .event-nav-tab-icon { color:inherit; }
 .event-nav-tab:active { transform:scale(.985); }
 .event-nav-group-toggle { display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-height:36px; margin-bottom:3px; padding:6px 12px; border:0; border-radius:6px; color:var(--ws-muted); background:transparent; font:inherit; font-size:11px; font-weight:650; line-height:1.8; cursor:pointer; }
