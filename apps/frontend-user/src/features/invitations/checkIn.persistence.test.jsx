@@ -27,7 +27,7 @@ const originalConfirm = window.confirm;
 function show(id = "10", workspace = null) {
   return render(<EventContext.Provider value={workspace}><MemoryRouter initialEntries={[`/dashboard/invitations/${id}/check-in`]}><Routes><Route path="/dashboard/invitations/:invitationId/check-in" element={<InvitationCheckInPage />} /></Routes></MemoryRouter></EventContext.Provider>);
 }
-async function ready() { await screen.findByRole("heading", { name: "Owned wedding" }); }
+async function ready() { await screen.findByRole("heading", { name: "Check-in" }); }
 async function scanToken(container) {
   fireEvent.change(screen.getByPlaceholderText("Paste /i/slug?token=... or token"), { target: { value: "known-token" } });
   fireEvent.submit(container.querySelector("form.guest-form"));

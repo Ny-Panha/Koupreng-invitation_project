@@ -207,7 +207,7 @@ test('N11-06/07 real request interception: POST, upload failure, reload, owner c
   await page.reload();await expect(page.getByRole('button',{name:'Retry photo upload'})).toBeVisible();await capture(page,testInfo,'recovered-file-missing');
   await page.getByRole('button',{name:'Retry photo upload'}).click();await expect(page.locator('#event-photo-picker')).toBeFocused();
   await page.locator('#event-photo-input').setInputFiles(image);await page.getByRole('button',{name:'Retry photo upload'}).click();
-  await expect(page).toHaveURL(/\/app\/events\/888\/invitation\?mode=guided/);expect(posts).toBe(1);expect(uploads).toBe(2);expect(ownerChecks).toBeGreaterThan(0);
+  await expect(page).toHaveURL(/\/app\/events\/888\/invitation/);expect(posts).toBe(1);expect(uploads).toBe(2);expect(ownerChecks).toBeGreaterThan(0);
 });
 test('N11-08 response lost retry reuses original payload and client request ID',async({page})=>{
   await establishUserSession(page);await setupMockApis(page);const payloads=[];
@@ -234,7 +234,7 @@ test('N11-23 keyboard-only stepper, native chooser, design and creation remain r
   await tabTo(page,'.event-template-actions button[aria-pressed]');await page.keyboard.press('Space');
   await tabTo(page,'#step-3-design .event-step-nav-btn.next');await page.keyboard.press('Enter');
   await tabTo(page,'.event-create-actions button[type=submit]');await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/app\/events\/888\/invitation\?mode=guided/);
+  await expect(page).toHaveURL(/\/app\/events\/888\/invitation/);
 });
 test('N11-22 denied and unavailable templates are truthful loaded Axe states',async({page},testInfo)=>{
   await establishUserSession(page);await setupMockApis(page);await page.emulateMedia({reducedMotion:'reduce'});

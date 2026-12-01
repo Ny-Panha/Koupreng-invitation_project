@@ -46,6 +46,9 @@ export async function installPhase2Fixtures(page, { anonymous = false } = {}) {
       }
       if (!eventRoute[2] || eventRoute[2] === "preview") return reply(event);
       if (eventRoute[2] === "access") return reply({ owner: true, permissions: [], ownerFeatures: ["QR_INVITATIONS"] });
+      if (eventRoute[2] === "media/cover" && request.method() === "POST") {
+        return reply({ id: 99, fileUrl: "/templates/event-essential.svg" });
+      }
       if (eventRoute[2] === "publish" && request.method() === "POST") {
         event = { ...event, status: "PUBLISHED" }; identity.events.set(id, event); return reply(event);
       }
@@ -57,7 +60,7 @@ export async function installPhase2Fixtures(page, { anonymous = false } = {}) {
   await page.route("**/*", route => {
     const request = route.request(), path = new URL(request.url()).pathname;
     const syntheticWrite = /^\/api\/auth\/(?:login|register)$/.test(path)
-      || /^\/api\/v1\/invitations(?:\/30\d(?:\/publish)?)?$/.test(path);
+      || /^\/api\/v1\/invitations(?:\/30\d(?:\/(?:publish|media\/cover))?)?$/.test(path);
     return ["GET", "HEAD", "OPTIONS"].includes(request.method()) || syntheticWrite ? route.fallback() : route.abort("blockedbyclient");
   });
   return { ...identity, created };

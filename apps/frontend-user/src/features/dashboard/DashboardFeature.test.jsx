@@ -138,8 +138,7 @@ describe("DashboardFeature Component", () => {
     expect(screen.getByText(/72% attending/)).toBeInTheDocument();
 
     // Pending: 50
-    expect(screen.getAllByText("Awaiting reply")[0].closest("a")).toHaveTextContent("50");
-    expect(screen.getAllByText("Awaiting reply").length).toBeGreaterThan(0);
+    expect(screen.getByText("Pending responses").closest("a")).toHaveTextContent("50");
 
     // Checked in: 90
     expect(screen.getByText("90")).toBeInTheDocument();

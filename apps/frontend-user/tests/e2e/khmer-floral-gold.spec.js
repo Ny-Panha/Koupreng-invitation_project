@@ -213,7 +213,7 @@ test('visitor browses, previews, signs in, creates, edits, publishes and receive
   await page.getByRole('button', { name: 'Select Khmer Floral Gold', exact: true }).click();
   await page.getByRole('button', { name: 'Create event', exact: true }).click();
   await expect(page).toHaveURL(/\/app\/events\/101\/invitation/);
-  await page.getByRole('button', { name: 'Advanced editor', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Advanced editor', exact: true })).toHaveCount(0);
   await chooseStudioSection(page, 'designCover', 'Invitation styles');
   await page.getByLabel('Initials', { exact: true }).fill('DS');
   await page.getByRole('button', { name: 'Save', exact: true }).click();

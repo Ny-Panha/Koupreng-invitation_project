@@ -131,7 +131,7 @@ test('reduced motion skips video, disables effects, and keeps keyboard access', 
 
 test('Studio settings update the same iframe and survive save/reload/published rendering', async ({ page }, info) => {
   const { events } = await setup(page, { authorized: true }); await page.setViewportSize({ width: 1440, height: 960 });
-  await page.goto('/app/events/101/invitation'); await expect(page.locator('.invitation-studio')).toBeVisible(); await page.getByRole('button', { name: 'Advanced editor', exact: true }).click();
+  await page.goto('/app/events/101/invitation'); await expect(page.locator('.invitation-studio')).toBeVisible(); await expect(page.getByRole('button', { name: 'Advanced editor', exact: true })).toHaveCount(0);
   await chooseStudioSection(page, 'mediaOpening', 'Cinematic intro'); await page.getByRole('combobox', { name: 'Opening style', exact: true }).selectOption('royal-arch');
   await page.getByRole('combobox', { name: 'Cover button style', exact: true }).selectOption('text');
   await page.getByLabel('Opening button label', { exact: true }).fill('Join our celebration');

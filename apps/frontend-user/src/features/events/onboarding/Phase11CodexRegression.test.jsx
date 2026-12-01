@@ -123,7 +123,7 @@ describe('Phase 11 independent authority, recovery and negative contracts',()=>{
   });
   it('N11-12 storage denied discloses unavailable recovery rather than saved success',async()=>{
     vi.spyOn(sessionStorage,'setItem').mockImplementation(()=>{throw new Error('Fixture storage denied');});await ready();
-    expect(screen.getByText(/refresh recovery is unavailable/)).toBeInTheDocument();expect(invitationService.create).not.toHaveBeenCalled();
+    expect(screen.getByText(/refresh recovery is unavailable/i)).toBeInTheDocument();expect(invitationService.create).not.toHaveBeenCalled();
   });
   it('N11-03 absent identity writes no undefined draft key',()=>{
     currentUser=null;render(tree());expect(sessionStorage.getItem('koupreng.onboarding.undefined')).toBeNull();

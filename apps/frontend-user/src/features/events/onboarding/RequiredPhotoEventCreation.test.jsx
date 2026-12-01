@@ -119,7 +119,7 @@ describe("Required Event Photo Onboarding & Sequential Upload Flow", () => {
 
     // Error message should be displayed
     expect(
-      screen.getAllByText("An event photo is required to complete event creation.").length
+      screen.getAllByText("Choose a cover photo.").length
     ).toBeGreaterThanOrEqual(1);
 
     // Stepper should navigate back to Step 2

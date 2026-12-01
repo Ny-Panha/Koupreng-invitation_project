@@ -23,7 +23,7 @@ async function setup(page, override = {}) {
 async function studio(page) {
   await page.goto('/app/events/101/invitation');
   await expect(page.locator('.invitation-studio')).toBeVisible();
-  await page.getByRole('button', { name: 'Advanced editor', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Advanced editor', exact: true })).toHaveCount(0);
 }
 async function full(page) {
   const frame = page.frameLocator('iframe');

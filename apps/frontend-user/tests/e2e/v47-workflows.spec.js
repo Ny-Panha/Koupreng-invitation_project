@@ -133,7 +133,7 @@ test('keyboard users can submit a wizard step and recover from a Studio selectio
   await page.getByLabel(/Celebrant name/).press('Enter');
   await page.getByLabel(/Event date/).fill('2026-12-20');
   await page.getByLabel(/Event time/).fill('17:30');
-  await page.getByLabel(/Venue/).first().fill('Garden House');
+  await page.getByLabel('Venue', { exact: true }).fill('Garden House');
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByRole('button', { name: /^(Select|Selected) Event Essential$/ }).click();
   await page.getByRole('button', { name: 'Next', exact: true }).click();

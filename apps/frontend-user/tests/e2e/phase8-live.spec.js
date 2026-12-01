@@ -25,7 +25,7 @@ test('actual create → multi-day Studio → SQL-backed reload → publish → p
   await page.getByLabel('Address (optional)').fill('Fictional Phnom Penh address');
   await page.getByRole('button', { name: /^Select .*Khmer Celestial$/ }).click();
   await page.getByRole('button', { name: 'Create event', exact: true }).click();
-  await expect(page).toHaveURL(/\/app\/events\/\d+\/invitation\?mode=guided/);
+  await expect(page).toHaveURL(/\/app\/events\/\d+\/invitation/);
   await expect(page.getByRole('navigation', { name: 'Creation steps' })).toBeVisible();
   const id = page.url().match(/events\/(\d+)/)[1];
   await page.getByRole('button', { name: /Design & content/ }).click(); await page.getByRole('button', { name: 'Program', exact: true }).click();
@@ -42,7 +42,7 @@ test('actual create → multi-day Studio → SQL-backed reload → publish → p
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   const saved = (await (await write).json()).data; expect(JSON.parse(saved.contentJson).programDays).toHaveLength(3);
   await expect(page.locator('.studio-save-status')).toHaveAttribute('data-phase', 'saved');
-  await page.reload(); await page.getByRole('button', { name: 'Advanced editor', exact: true }).click();
+  await page.reload(); await expect(page.getByRole('button', { name: 'Advanced editor', exact: true })).toHaveCount(0);
   await chooseStudioSection(page, 'scheduleVenue', 'Schedule');
   await expect(page.getByRole('group', { name: 'Day 3', exact: true })).toBeVisible();
   await chooseStudioSection(page, 'scheduleVenue', 'Save the date & calendar');

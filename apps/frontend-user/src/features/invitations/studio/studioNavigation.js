@@ -7,8 +7,6 @@ export const STUDIO_TABS = [
   { id: 'ticketsQr', labels: ['កាតអញ្ជើញ និង QR', 'Tickets & QR'], sections: ['ticketsQr'] },
 ];
 
-export const STUDIO_GUIDED_EVENT_SECTIONS = ['eventInfo', 'venue', 'family'];
-
 export const STUDIO_SECTION_LABELS = {
   invitationStyles: ['រចនាប័ទ្មសំបុត្រអញ្ជើញ', 'Invitation styles'],
   cinematicIntro: ['ការបើកសំបុត្រអញ្ជើញបែបភាពយន្ត', 'Cinematic intro'],

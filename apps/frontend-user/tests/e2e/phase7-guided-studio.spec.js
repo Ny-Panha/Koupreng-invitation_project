@@ -3,12 +3,14 @@ import { installIdentityFixtures } from './support/templateIdentityFixtures.js';
 
 test.use({ reducedMotion: 'reduce' });
 for (const width of [320, 360, 375, 390, 430, 768, 1024, 1366, 1440, 1920]) {
-  test(`guided Studio at ${width}px preserves editing and preview focus`, async ({ page }, info) => {
+  test(`legacy Studio link at ${width}px preserves editing and preview focus`, async ({ page }, info) => {
     await page.setViewportSize({ width, height: 900 });
     await installIdentityFixtures(page);
     await page.goto('/app/events/101/invitation?mode=guided', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.invitation-studio')).toBeVisible({ timeout: 15000 });
-    await expect(page.getByRole('navigation', { name: 'Creation steps' })).toBeVisible();
+    await expect(page).toHaveURL(/invitation$/);
+    await expect(page.getByRole('navigation', { name: 'Invitation sections' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Creation steps' })).toHaveCount(0);
     const title = page.getByRole('textbox', { name: 'Main Title', exact: true });
     await title.fill(`Draft at ${width}`);
     await page.getByRole('button', { name: 'Save', exact: true }).click();
@@ -25,9 +27,12 @@ for (const width of [320, 360, 375, 390, 430, 768, 1024, 1366, 1440, 1920]) {
       expect(save.y + save.height).toBeLessThanOrEqual(900);
       expect(save.height).toBeGreaterThanOrEqual(44);
     }
-    await page.screenshot({ path: info.outputPath(`guided-studio-${width}.png`), fullPage: true });
-    await page.getByRole('button', { name: 'Advanced editor', exact: true }).click();
-    if (width < 1024) await expect(page.locator('.studio-section-select select')).toBeVisible();
+    await page.screenshot({ path: info.outputPath(`legacy-studio-link-${width}.png`), fullPage: true });
+    await expect(page.getByRole('button', { name: 'Advanced editor', exact: true })).toHaveCount(0);
+    const sectionSelect = page.locator('.studio-section-select select');
+    if (await sectionSelect.isVisible()) {
+      await expect(sectionSelect.getByRole('option', { name: 'Schedule & Venue', exact: true })).toHaveCount(1);
+    }
     else await expect(page.getByRole('button', { name: 'Schedule & Venue', exact: true })).toBeVisible();
   });
 }

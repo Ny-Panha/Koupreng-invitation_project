@@ -4,13 +4,12 @@ import { invitationService } from "@/features/invitations/api/invitationApi";
 import { guestService } from "@/features/guests/api/guestApi";
 import { rsvpStatus } from "../responseDistribution";
 
-export function useRsvpDashboard(invitationId) {
+export function useRsvpDashboard(invitationId, statusFilter = "ALL") {
   const generation = useRef(0);
   const [invitation, setInvitation] = useState(null);
   const [rsvps, setRsvps] = useState([]);
   const [summary, setSummary] = useState(null);
   const [guests, setGuests] = useState([]);
-  const [statusFilter, setStatusFilter] = useState("ALL");
   const [search, setSearch] = useState("");
   const [viewMode, setViewMode] = useState("TABLE"); // "TABLE" or "WISHES"
   const [loading, setLoading] = useState(true);
@@ -107,8 +106,6 @@ export function useRsvpDashboard(invitationId) {
     invitation,
     rsvps,
     summary,
-    statusFilter,
-    setStatusFilter,
     search,
     setSearch,
     viewMode,

@@ -55,7 +55,15 @@ test('all five wizard steps submit once and recover a failed cover upload', asyn
   await page.setViewportSize({width:1440,height:1000});
   const {created} = await installUxFixtures(page);
   let fail = true;
-  await page.route('**/api/v1/invitations/103/media/cover', route => fail ? route.fulfill({status:503,json:{message:'Fixture cover upload interrupted'}}) : route.fulfill({json:{data:{id:99,fileUrl:'/templates/event-essential.svg'}}}));
+  let releaseFirstUpload;
+  const firstUpload = new Promise(resolve => { releaseFirstUpload = resolve; });
+  await page.route('**/api/v1/invitations/103/media/cover', async route => {
+    if (fail) {
+      await firstUpload;
+      return route.fulfill({ status: 503, json: { message: 'Fixture cover upload interrupted' } });
+    }
+    return route.fulfill({ json: { data: { id: 99, fileUrl: '/templates/event-essential.svg' } } });
+  });
   await page.goto('/app/events/new');
   await page.getByRole('button',{name:'Birthday',exact:true}).click();
   await page.getByRole('button',{name:'Next',exact:true}).click();
@@ -66,7 +74,7 @@ test('all five wizard steps submit once and recover a failed cover upload', asyn
   await expect(page.locator('#step-3-schedule')).toBeVisible();
   await page.getByLabel(/Event date/).fill('2026-12-20');
   await page.getByLabel(/Event time/).fill('17:30');
-  await page.getByLabel('Venue', {exact:false}).first().fill('Garden House');
+  await page.getByLabel('Venue', { exact: true }).fill('Garden House');
   await page.getByRole('button',{name:'Next',exact:true}).click();
   await page.getByRole('button',{name:/^(Select|Selected) Event Essential$/}).click();
   await page.getByRole('button',{name:'Next',exact:true}).click();
@@ -74,15 +82,22 @@ test('all five wizard steps submit once and recover a failed cover upload', asyn
   await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await page.screenshot({path:`${output}/wizard-review-en-1440.png`});
+  const uploadStarted = page.waitForRequest(request => request.url().endsWith('/invitations/103/media/cover'));
   await page.getByRole('button',{name:'Create event',exact:true}).click();
+  try {
+    await uploadStarted;
+    await expect(page.getByRole('button', { name: 'Creating…' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Retry photo upload' })).toHaveCount(0);
+  } finally { releaseFirstUpload(); }
   await expect(page.getByRole('button',{name:'Retry photo upload'})).toBeVisible();
   expect(created).toHaveLength(1);
   fail = false;
   await page.getByRole('button',{name:'Retry photo upload'}).click();
-  await expect(page).toHaveURL(/\/app\/events\/103\/invitation\?mode=guided$/);
+  await expect(page).toHaveURL(/\/app\/events\/103\/invitation$/);
   await expect(page.getByRole('heading',{name:'Invitation Studio',exact:true})).toBeVisible();
   await expect(page.getByRole('status').filter({hasText:'Event created'}).first()).toBeVisible();
-  await expect(page.getByRole('heading',{name:'Design & content',exact:true})).toBeVisible();
+  await expect(page.locator('#event-hostName')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Guided creation' })).toHaveCount(0);
   expect(created).toHaveLength(1);
   expect(created[0].eventType).toBe('BIRTHDAY');
 });

@@ -396,3 +396,12 @@ body:has(.guest-workspace) .chat-greeting-bubble { display: none; }
 }
 
 .guest-list-panel > .k-pagination { padding:8px 24px; }
+
+.guest-ledger-layout { display: grid; gap: 14px; min-width: 0; }
+.guest-workspace .guest-ledger-layout .pe-summary-grid { margin: 0; gap: 0; border: 1px solid var(--ui-theme-border); border-radius: 10px; background: var(--ui-theme-surface); }
+.guest-workspace .guest-ledger-layout .pe-summary-card { min-height: 0; padding: 12px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.guest-workspace .guest-ledger-layout .pe-summary-card:not(:last-child) { border-inline-end: 1px solid var(--ui-theme-border); }
+@media (max-width: 620px) {
+  .guest-workspace .guest-ledger-layout .pe-summary-card:nth-child(even) { border-inline-end: 0; }
+  .guest-workspace .guest-ledger-layout .pe-summary-card:nth-child(-n+2) { border-bottom: 1px solid var(--ui-theme-border); }
+}

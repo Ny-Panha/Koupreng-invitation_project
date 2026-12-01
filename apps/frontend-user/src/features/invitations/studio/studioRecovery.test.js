@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { readStudioRecovery, writeStudioRecovery, studioRecoveryAuthority } from './studioRecovery';
+import { readStudioRecovery, recoveryDownloadValue, writeStudioRecovery, studioRecoveryAuthority } from './studioRecovery';
 
 it('recovers only a matching base, preserves unknown JSON and never stores a password', () => {
   sessionStorage.clear();
@@ -31,4 +31,19 @@ it('compares the persisted authority rather than a regenerated editor calendar U
   expect(readStudioRecovery('authority', studioRecoveryAuthority({...server,title:'A newer server edit'})).compatible).toBe(false);
   expect(studioRecoveryAuthority({...server,updatedAt:'revision-2'})).toEqual({id:101,revision:'revision-2',media:{photos:[]}});
   expect(readStudioRecovery('authority', studioRecoveryAuthority({...server,media:{photos:[{id:9}]}})).compatible).toBe(false);
+});
+
+it('redacts passwords and temporary previews from downloaded drafts while preserving stored content', () => {
+  const source = {
+    accessPassword: 'guest-secret',
+    coverImage: 'blob:preview',
+    contentJson: JSON.stringify({ nested: { accessPassword: 'private', image: 'data:image/png,abc' }, text: 'Invitation message' }),
+    unknown: { customLayout: [1, 2], permanentImage: '/uploads/image.webp' },
+  };
+  const download = JSON.parse(recoveryDownloadValue(source));
+  expect(download).not.toHaveProperty('accessPassword');
+  expect(download).not.toHaveProperty('coverImage');
+  expect(download.unknown).toEqual(source.unknown);
+  expect(JSON.parse(download.contentJson)).toEqual({ nested: {}, text: 'Invitation message' });
+  expect(source.accessPassword).toBe('guest-secret');
 });

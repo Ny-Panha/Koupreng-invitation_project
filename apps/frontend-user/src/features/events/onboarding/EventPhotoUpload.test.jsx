@@ -19,8 +19,8 @@ describe("EventPhotoUpload Component", () => {
     );
 
     expect(screen.getByText("រូបថតគូស្វាមីភរិយា")).toBeInTheDocument();
-    expect(screen.getByText("ត្រូវមានដើម្បីបង្កើតកម្មវិធី")).toBeInTheDocument();
-    expect(screen.getByText(/រូបថតគូស្នេហ៍នឹងត្រូវបង្ហាញលើកាតកម្មវិធី/)).toBeInTheDocument();
+    expect(document.getElementById("event-photo-input")).toHaveAttribute("aria-required", "true");
+    expect(screen.queryByText("ត្រូវមានដើម្បីបង្កើតកម្មវិធី")).not.toBeInTheDocument();
   });
 
   it("renders with English labels when en=true and eventType=BIRTHDAY", () => {
@@ -37,8 +37,8 @@ describe("EventPhotoUpload Component", () => {
     );
 
     expect(screen.getByText("Celebrant Photo")).toBeInTheDocument();
-    expect(screen.getByText("Required to create the event")).toBeInTheDocument();
-    expect(screen.getByText(/This photo will appear on your event card/)).toBeInTheDocument();
+    expect(document.getElementById("event-photo-input")).toHaveAttribute("aria-required", "true");
+    expect(screen.queryByText("Required to create the event")).not.toBeInTheDocument();
   });
 
   it("validates file size limit of 5 MB", () => {

@@ -26,7 +26,7 @@ test('six parent tabs, stable disclosures, legacy deep links and retained Phase 
   await info.attach('studio-axe.json', { body: JSON.stringify(axe), contentType: 'application/json' });
   expect(axe.violations).toEqual([]);
   await chooseStudioSection(page, 'ticketsQr');
-  await page.getByRole('button', { name: 'Guided creation', exact: true }).click();
+  await chooseStudioSection(page, 'eventInformation', 'Event details');
   await expect(page.getByRole('textbox', { name: 'Main Title', exact: true })).toBeVisible();
 });
 

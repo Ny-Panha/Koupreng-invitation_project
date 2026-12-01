@@ -5,15 +5,15 @@
 .invitation-studio .studio-subsection-body { padding: 0 22px 22px; }
 .invitation-studio .studio-subsection .pe-section-card { border: 0; background: transparent; box-shadow: none; padding: 0; margin: 0; }
 .invitation-studio .studio-section-guidance { color: #61685f; line-height: 1.9; font-size: .875rem; margin: 0 0 22px; }
-.invitation-studio .pe-form-group { margin-bottom: 22px; min-width: 0; }
+.invitation-studio .pe-form-group { margin-bottom: 14px; min-width: 0; }
 .invitation-studio .pe-label { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; line-height: 1.8; margin-bottom: 8px; font-size: .9375rem; }
 .invitation-studio :is(.pe-input,.pe-textarea,.pe-select) { min-height: 46px; padding: 11px 13px; font-size: 1rem; line-height: 1.8; border-radius: 9px; }
 .invitation-studio textarea { min-height: 144px; resize: vertical; }
-.invitation-studio .pe-grid-2, .studio-form-row { display: grid; grid-template-columns: minmax(0,1fr) !important; gap: 18px; align-items: start; }
+.invitation-studio .pe-grid-2, .studio-form-row { display: grid; grid-template-columns: minmax(0,1fr) !important; gap: 0 14px; align-items: start; }
 .studio-field-state, .studio-section-optional { font-size: .75rem; font-weight: 400; color: #677060; margin-inline-start: auto; }
 .studio-field-help { color: #61685f; line-height: 1.85; font-size: .875rem; margin: 8px 0 0; }
-.studio-field-error { color: #a22e29; line-height: 1.8; font-size: .875rem; margin-top: 8px; }
-.studio-field [aria-invalid=true] { border-color: #a22e29; }
+.studio-field-error { color: var(--ui-theme-danger); line-height: 1.8; font-size: .875rem; margin-top: 8px; }
+.studio-field [aria-invalid=true] { border-color: var(--ui-theme-danger); }
 .studio-field-group { min-width: 0; border: 0; padding: 0; margin: 20px 0; }
 .studio-editable-fields { min-width: 0; border: 0; padding: 0; margin: 0; width: 100%; }
 .studio-field-group > legend { font-size: 1rem; font-weight: 600; padding: 0; margin-bottom: 8px; }
@@ -41,3 +41,9 @@
   .invitation-studio[data-focus-editor=true] .pe-workspace-grid { grid-template-columns: minmax(0,1fr); }
   .studio-editing-focus { display: none; }
 }
+
+.studio-section-panel { position: relative; }
+.invitation-studio .studio-section-panel:has(.studio-panel-focus) summary { padding-inline-end: 90px; }
+.invitation-studio .studio-panel-focus { position: absolute; inset: 3px 39px auto auto; width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+.studio-share-dialog .studio-published-result { padding: 0; }
+.studio-publish-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }

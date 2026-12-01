@@ -86,7 +86,7 @@ describe("event wizard API and persistence contracts", () => {
     await waitFor(() => expect(api.get).toHaveBeenLastCalledWith("/v1/templates/recommendations", expect.objectContaining({ params: expect.objectContaining({ eventType: "BIRTHDAY", language: "BOTH", pricePreference: "FREE" }) })));
     view.unmount(); show();
     expect(screen.getByLabelText(/Event title/)).toHaveValue("Keep my title");
-    expect(screen.getByLabelText(/Venue/)).toHaveValue("Keep my venue");
+    expect(screen.getByLabelText("Venue")).toHaveValue("Keep my venue");
     expect(screen.getByLabelText("Invitation language")).toHaveValue("BOTH");
     expect(await screen.findByRole("link", { name: /Preview Event Essential/ })).toHaveAttribute("target", "_blank");
   });

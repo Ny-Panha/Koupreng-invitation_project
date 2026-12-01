@@ -36,3 +36,16 @@ export function writeStudioRecovery(key, base, value, storage) {
   const raw = JSON.stringify({ version: 1, base: recoveryValue(base), value: serialized, at: Date.now() });
   if (raw.length <= MAX_BYTES) area.setItem(key, raw);
 }
+
+// Keep the recovery schema and authored data. Remove values that cannot be
+// safely shared or reopened, including in serialized invitation JSON.
+export function recoveryDownloadValue(value) {
+  const redact = (key, item) => {
+    if (key.toLowerCase() === 'accesspassword') return undefined;
+    if (typeof item !== 'string') return item;
+    if (/^(?:data|blob):/i.test(item.trim())) return undefined;
+    if (!key.endsWith('Json')) return item;
+    try { return JSON.stringify(JSON.parse(item), redact); } catch { return item; }
+  };
+  return JSON.stringify(value, redact, 2);
+}

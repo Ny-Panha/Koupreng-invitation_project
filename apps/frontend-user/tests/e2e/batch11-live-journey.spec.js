@@ -28,7 +28,7 @@ test("real owner UI publish, guest RSVP, scanner and admin report share persiste
   await page.getByLabel("Address (optional)").fill("Fictional Phnom Penh address");
   await page.getByRole("button", { name: /^Select .*Event Essential$/ }).click();
   await page.getByRole("button", { name: "Create event", exact: true }).click();
-  await expect(page).toHaveURL(/\/app\/events\/\d+\/invitation\?mode=guided/);
+  await expect(page).toHaveURL(/\/app\/events\/\d+\/invitation/);
   const eventId = page.url().match(/events\/(\d+)/)[1];
   await page.getByLabel("English Invitation message", { exact: true }).fill("Please join this fictional Batch 11 event.");
   await page.getByRole("button", { name: "Save details", exact: true }).click();

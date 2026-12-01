@@ -104,7 +104,7 @@ test("event form preserves data, validates and creates once at the returned even
   await expect(page.locator('[name="title"]')).toHaveValue("Sokha birthday");
   await expect(page.getByRole("button", { name: "Select Event Essential" })).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Create event", exact: true }).click();
-  await expect(page).toHaveURL(/\/app\/events\/103\/invitation\?mode=guided$/);
+  await expect(page).toHaveURL(/\/app\/events\/103\/invitation$/);
   expect(created).toHaveLength(1);
   expect(created[0]).toMatchObject({ title: "Sokha birthday", eventType: "BIRTHDAY", hostName: "Sokha", languageMode: "BOTH", templateId: 30 });
 });

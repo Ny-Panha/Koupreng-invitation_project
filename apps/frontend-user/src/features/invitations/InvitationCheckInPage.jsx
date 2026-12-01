@@ -106,7 +106,7 @@ export default function InvitationCheckInPage() {
     const limitedRoster = workspace?.isOwner === false && !canManageGuests;
 
     const {
-        invitationId, persistenceMode, invitation, guests, summary, checkIns,
+        invitationId, persistenceMode, guests, summary, checkIns,
         token, setToken, note, setNote, tokenGiftAmount, setTokenGiftAmount,
         tokenGiftCurrency, setTokenGiftCurrency, search, setSearch,
         statusFilter, setStatusFilter, rosterPage, setRosterPage, rosterMeta, loading, saving, error, failure,
@@ -248,14 +248,8 @@ export default function InvitationCheckInPage() {
             {/* Header Banner */}
             <div className="checkin-hero-banner inv-page-header">
                 <div>
-                    <div className="checkin-badge inv-eyebrow">
-                        <Sparkles size={14} /> {copy("តុកត់ត្រាវត្តមានតាម QR", "QR CHECK-IN DESK")}
-                    </div>
-                    <h1 className="checkin-hero-title">{invitation?.title || "Invitation check-in"}</h1>
-                    <p role="status">{persistenceMode === "LOCAL_DRAFT" ? copy("សេចក្ដីព្រាងក្នុងឧបករណ៍ — ទិន្នន័យនៅតែក្នុងឧបករណ៍នេះ។", "Local draft — records stay on this device.") : copy("សំបុត្រអញ្ជើញក្នុងគណនី — វត្តមាន និងចំណងដៃត្រូវបានរក្សាទុកក្នុងគណនីរបស់អ្នក។", "Server invitation — attendance and gifts are saved to your account.")}</p>
-                    <p className="checkin-hero-desc">
-                        {copy("ស្កេន QR កាតអញ្ជើញ ឬស្វែងរកឈ្មោះភ្ញៀវ ដើម្បីកត់ត្រាវត្តមាន។", "Scan a personal invitation QR or find a guest to record attendance.")}
-                    </p>
+                    <h1 className="checkin-hero-title">{copy("កត់ត្រាវត្តមាន", "Check-in")}</h1>
+                    {persistenceMode === "LOCAL_DRAFT" && <p role="status">{copy("សេចក្ដីព្រាងក្នុងឧបករណ៍ — ទិន្នន័យនៅតែក្នុងឧបករណ៍នេះ។", "Local draft. Records stay on this device.")}</p>}
                 </div>
                 <div className="checkin-hero-actions">
                     <button
@@ -293,7 +287,7 @@ export default function InvitationCheckInPage() {
                         const el = document.getElementById(`${fieldId}-token`);
                         if (el) {
                             el.focus();
-                            el.scrollIntoView({ behavior: "smooth", block: "center" });
+                            el.scrollIntoView({ block: "center" });
                         }
                     }}
                 >
@@ -308,7 +302,7 @@ export default function InvitationCheckInPage() {
                         const el = document.getElementById("checkin-guest-search");
                         if (el) {
                             el.focus();
-                            el.scrollIntoView({ behavior: "smooth", block: "center" });
+                            el.scrollIntoView({ block: "center" });
                         }
                     }}
                 >
@@ -327,60 +321,6 @@ export default function InvitationCheckInPage() {
                 )}
             </nav>
 
-            {/* KPI Statistics */}
-            {summary && (
-                <div className="checkin-stats-grid guest-stats checkin-stats">
-                    <SummaryCard
-                        label={copy("ភ្ញៀវសរុប", "Total guests")}
-                        value={summary.totalGuests}
-                        subtitle={copy("ភ្ញៀវសរុបក្នុងបញ្ជី", "Guests on your list")}
-                        icon={Users}
-                        theme="gold"
-                    />
-                    <SummaryCard
-                        label={copy("បានចូលរួម", "Checked in")}
-                        value={summary.checkedIn}
-                        subtitle={copy("បានកត់ត្រាចូលរួមពិធី", "Recorded as present")}
-                        icon={CheckCircle2}
-                        theme="green"
-                    />
-                    <SummaryCard
-                        label={copy("នៅសល់", "Remaining")}
-                        value={summary.remaining}
-                        subtitle={copy("ភ្ញៀវកំពុងរង់ចាំ", "Guests still expected")}
-                        icon={Clock}
-                        theme="amber"
-                    />
-                    <SummaryCard
-                        label={copy("អត្រាវត្តមាន", "Attendance rate")}
-                        value={turnoutPercentage == null ? '—' : `${turnoutPercentage}%`}
-                        subtitle={`${summary.checkedIn} / ${summary.totalGuests} ${copy("នាក់", "guests")}`}
-                        icon={TrendingUp}
-                        theme="emerald"
-                    />
-                </div>
-            )}
-
-            {completeSummary && !error && <details className="checkin-distribution" onToggle={event => setShowDistribution(event.currentTarget.open)}><summary>{copy('មើលសមាមាត្រវត្តមាន', 'View attendance distribution')}</summary>{showDistribution && <RecordSummary kind="donut"
-                title={copy('ស្ថានភាពវត្តមានភ្ញៀវ', 'Guest check-in status')}
-                description={copy('សរុបបច្ចុប្បន្ន។ រាប់កំណត់ត្រាភ្ញៀវ មិនមែនចំនួនមនុស្ស ឬកៅអី។', 'Current summary counts guest records, rather than people or seats.')}
-                centerLabel={copy('កំណត់ត្រាភ្ញៀវ', 'Guest records')}
-                rows={[{key:'checked',label:copy('បានចូល', 'Checked in'),value:summary.checkedIn},{key:'pending',label:copy('មិនទាន់ចូល', 'Not checked in'),value:summary.remaining}]}
-                selectedKey={statusFilter === 'all' ? undefined : statusFilter} onSelect={key => {setStatusFilter(statusFilter === key ? 'all' : key);setSearch('');}} />}</details>}
-
-            {!canCheckIn && (
-                <div className="checkin-readonly-banner" role="status">
-                    <Lock size={18} aria-hidden="true" />
-                    <span>{copy("មើលតែប៉ុណ្ណោះ — ត្រូវការសិទ្ធិ MANAGE_CHECKIN ដើម្បីស្កេន ឬកត់ត្រាវត្តមាន។", "Read-only attendance view — MANAGE_CHECKIN permission is required to record or undo attendance.")}</span>
-                </div>
-            )}
-
-            {error && <AccessFailureState error={failure || error} feature="QR_CHECK_IN" permission="MANAGE_CHECKIN" />}
-
-            {/* Live Camera Scanner */}
-            <QrCameraScanner onScan={handleCameraScan} disabled={saving || !canCheckIn} />
-
-            {/* Main Workstation 2-Columns */}
             <section className="checkin-layout checkin-workspace-layout">
                 {/* Left Column: Manual / Gun Scanner Token Form */}
                 <form className="guest-form checkin-panel-card" onSubmit={scan}>
@@ -613,6 +553,61 @@ export default function InvitationCheckInPage() {
                         </table>
                     </div>
                 </section>
+
+            {/* KPI Statistics */}
+            {summary && (
+                <div className="checkin-stats-grid guest-stats checkin-stats">
+                    <SummaryCard
+                        label={copy("ភ្ញៀវសរុប", "Total guests")}
+                        value={summary.totalGuests}
+                        subtitle={copy("ភ្ញៀវសរុបក្នុងបញ្ជី", "Guests on your list")}
+                        icon={Users}
+                        theme="gold"
+                    />
+                    <SummaryCard
+                        label={copy("បានចូលរួម", "Checked in")}
+                        value={summary.checkedIn}
+                        subtitle={copy("បានកត់ត្រាចូលរួមពិធី", "Recorded as present")}
+                        icon={CheckCircle2}
+                        theme="green"
+                    />
+                    <SummaryCard
+                        label={copy("នៅសល់", "Remaining")}
+                        value={summary.remaining}
+                        subtitle={copy("ភ្ញៀវកំពុងរង់ចាំ", "Guests still expected")}
+                        icon={Clock}
+                        theme="amber"
+                    />
+                    <SummaryCard
+                        label={copy("អត្រាវត្តមាន", "Attendance rate")}
+                        value={turnoutPercentage == null ? '—' : `${turnoutPercentage}%`}
+                        subtitle={`${summary.checkedIn} / ${summary.totalGuests} ${copy("នាក់", "guests")}`}
+                        icon={TrendingUp}
+                        theme="emerald"
+                    />
+                </div>
+            )}
+
+            {completeSummary && !error && <details className="checkin-distribution" onToggle={event => setShowDistribution(event.currentTarget.open)}><summary>{copy('មើលសមាមាត្រវត្តមាន', 'View attendance distribution')}</summary>{showDistribution && <RecordSummary kind="donut"
+                title={copy('ស្ថានភាពវត្តមានភ្ញៀវ', 'Guest check-in status')}
+                description={copy('សរុបបច្ចុប្បន្ន។ រាប់កំណត់ត្រាភ្ញៀវ មិនមែនចំនួនមនុស្ស ឬកៅអី។', 'Current summary counts guest records, rather than people or seats.')}
+                centerLabel={copy('កំណត់ត្រាភ្ញៀវ', 'Guest records')}
+                rows={[{key:'checked',label:copy('បានចូល', 'Checked in'),value:summary.checkedIn},{key:'pending',label:copy('មិនទាន់ចូល', 'Not checked in'),value:summary.remaining}]}
+                selectedKey={statusFilter === 'all' ? undefined : statusFilter} onSelect={key => {setStatusFilter(statusFilter === key ? 'all' : key);setSearch('');}} />}</details>}
+
+            {!canCheckIn && (
+                <div className="checkin-readonly-banner" role="status">
+                    <Lock size={18} aria-hidden="true" />
+                    <span>{copy("មើលតែប៉ុណ្ណោះ — ត្រូវការសិទ្ធិ MANAGE_CHECKIN ដើម្បីស្កេន ឬកត់ត្រាវត្តមាន។", "Read-only attendance view — MANAGE_CHECKIN permission is required to record or undo attendance.")}</span>
+                </div>
+            )}
+
+            {error && <AccessFailureState error={failure || error} feature="QR_CHECK_IN" permission="MANAGE_CHECKIN" />}
+
+            {/* Live Camera Scanner */}
+            <QrCameraScanner onScan={handleCameraScan} disabled={saving || !canCheckIn} />
+
+            {/* Main Workstation 2-Columns */}
             </section>
 
             {/* Checked-In History Feed */}

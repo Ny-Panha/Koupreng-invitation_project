@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Eye, EyeOff, Globe, KeyRound, Lock } from 'lucide-react';
 import Modal from '@/shared/ui/Modal';
-import { ReadinessChecklist } from './StudioGuide';
 
 const VISIBILITY_OPTIONS = [
   {
@@ -35,8 +34,6 @@ export default function PublishReview({
   onClose,
   onConfirm,
   onCheck,
-  onField,
-  checks,
   english,
   publishing,
   error,
@@ -49,23 +46,30 @@ export default function PublishReview({
   published,
 }) {
   const [showPassword, setShowPassword] = useState(false);
+  const [attempted, setAttempted] = useState(false);
   const currentVisibility = visibility || 'PUBLIC';
   const passwordMissing = currentVisibility === 'PASSWORD_PROTECTED' && !hasSavedPassword && !String(accessPassword || '').trim();
-  const ready = checks.every((check) => check.complete) && !passwordMissing;
+  const passwordError = attempted && passwordMissing;
+  const confirm = () => {
+    if (passwordMissing) {
+      setAttempted(true);
+      document.getElementById('publish-review-password')?.focus();
+      return;
+    }
+    onConfirm?.();
+  };
 
   return (
     <Modal
       isOpen={open}
-      onClose={publishing ? undefined : onClose}
+      onClose={publishing ? undefined : () => { setAttempted(false); setShowPassword(false); onClose?.(); }}
       className="workspace-dialog"
       size="md"
-      title={english ? 'Review publication' : 'ពិនិត្យការផ្សព្វផ្សាយ'}
+      title={published ? (english ? 'Guest access' : 'សិទ្ធិមើលរបស់ភ្ញៀវ') : (english ? 'Review publication' : 'ពិនិត្យការផ្សព្វផ្សាយ')}
       closeOnEscape={!publishing}
       closeOnBackdropClick={!publishing}
     >
       <div className="studio-publish-review-body">
-        <ReadinessChecklist checks={checks} english={english} onField={publishing ? undefined : onField} />
-
         <fieldset className="studio-access-fieldset" disabled={publishing}>
           <legend>{english ? 'Guest access & privacy' : 'ការកំណត់សិទ្ធិមើលរបស់ភ្ញៀវ'}</legend>
           <div className="studio-access-options" role="radiogroup" aria-label={english ? 'Invitation visibility' : 'ភាពមើលឃើញនៃសំបុត្រអញ្ជើញ'}>
@@ -107,8 +111,10 @@ export default function PublishReview({
                   autoComplete="new-password"
                   placeholder={hasSavedPassword
                     ? (english ? 'Leave blank to keep saved password, or enter new…' : 'ទុកទទេដើម្បីរក្សាពាក្យសម្ងាត់ចាស់ ឬវាយថ្មី…')
-                    : (english ? 'Enter password for guests (required)' : 'បញ្ចូលពាក្យសម្ងាត់សម្រាប់ភ្ញៀវ (ចាំបាច់)')}
-                  aria-invalid={passwordMissing}
+                    : undefined}
+                  required={!hasSavedPassword}
+                  aria-invalid={passwordError || undefined}
+                  aria-describedby={passwordError ? 'publish-review-password-error' : undefined}
                 />
                 <button
                   type="button"
@@ -125,27 +131,25 @@ export default function PublishReview({
                   {english ? 'A password is already configured on the server.' : 'មានពាក្យសម្ងាត់ត្រូវបានកំណត់រួចលើម៉ាស៊ីនមេ។'}
                 </small>
               )}
-              {passwordMissing && (
-                <p className="studio-access-inline-alert" role="alert">
-                  {english ? 'Set an access password before publishing in Password Protected mode.' : 'សូមកំណត់ពាក្យសម្ងាត់មុនពេលផ្សព្វផ្សាយក្នុងរបៀបការពារដោយពាក្យសម្ងាត់។'}
+              {passwordError && (
+                <p id="publish-review-password-error" className="studio-access-inline-alert" role="alert">
+                  {english ? 'Enter an access password.' : 'សូមបញ្ចូលពាក្យសម្ងាត់។'}
                 </p>
               )}
             </div>
           )}
         </fieldset>
 
-        {previewUrl && (
+        {previewUrl && currentVisibility !== 'PRIVATE' && (
           <div className="studio-access-url-preview">
             <span>{english ? 'Public address preview' : 'តំណភ្ជាប់សាធារណៈ'}</span>
             <code>{previewUrl}</code>
           </div>
         )}
 
-        <p className="studio-publish-note">
-          {english
-            ? `Visibility: ${currentVisibility}. Publishing saves the current draft and makes the invitation available under these access rules. Later successful edits update the published invitation.`
-            : `ភាពមើលឃើញ៖ ${currentVisibility}។ ការផ្សព្វផ្សាយរក្សាទុកពង្រាង និងអនុញ្ញាតឱ្យមើលតាមសិទ្ធិនេះ។ ការកែប្រែដែលរក្សាទុកជោគជ័យនឹងធ្វើបច្ចុប្បន្នភាពសំបុត្រអញ្ជើញ។`}
-        </p>
+        {!published && <p className="studio-publish-note">{english
+          ? 'Publishing saves your draft and makes it available with these access settings.'
+          : 'ការផ្សព្វផ្សាយរក្សាទុកពង្រាង និងអនុញ្ញាតឱ្យភ្ញៀវមើលតាមការកំណត់នេះ។'}</p>}
 
         {error && <p className="studio-access-inline-alert" role="alert">{error}</p>}
         {error && onCheck && (
@@ -154,11 +158,11 @@ export default function PublishReview({
           </button>
         )}
 
-        <div className="studio-guide-navigation">
-          <button type="button" disabled={publishing} onClick={onClose}>
+        <div className="studio-publish-actions">
+          <button type="button" disabled={publishing} onClick={() => { setAttempted(false); setShowPassword(false); onClose?.(); }}>
             {english ? 'Keep editing' : 'បន្តកែសម្រួល'}
           </button>
-          <button type="button" className="workspace-button primary" disabled={publishing || (published ? passwordMissing : !ready)} onClick={onConfirm}>
+          <button type="button" className="workspace-button primary" disabled={publishing} onClick={confirm}>
             {published
               ? (english ? (publishing ? 'Saving…' : 'Save access settings') : (publishing ? 'កំពុងរក្សាទុក…' : 'រក្សាទុកការកំណត់សិទ្ធិ'))
               : (english ? (publishing ? 'Publishing…' : 'Confirm publication') : (publishing ? 'កំពុងផ្សព្វផ្សាយ…' : 'បញ្ជាក់ការផ្សព្វផ្សាយ'))}

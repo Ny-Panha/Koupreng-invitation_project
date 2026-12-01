@@ -1,0 +1,221 @@
+{
+  "environment": "Local Chromium production preview,1440x1000,reduced motion,HTTP cache disabled,synthetic backend,three samples. Diagnostic readiness/CLS/long-task observations; not field LCP/INP or device FPS.",
+  "samples": [
+    {
+      "name": "dashboard",
+      "repeat": 1,
+      "readyMs": 1205,
+      "cls": 0,
+      "longTasks": [],
+      "jsRequests": 41,
+      "jsEncodedBytes": 498403,
+      "chartEngine": true
+    },
+    {
+      "name": "budget",
+      "repeat": 1,
+      "readyMs": 1222,
+      "cls": 0.04402773591218171,
+      "longTasks": [],
+      "jsRequests": 39,
+      "jsEncodedBytes": 319151,
+      "chartEngine": false
+    },
+    {
+      "name": "studio",
+      "repeat": 1,
+      "readyMs": 2219,
+      "cls": 0.05346162797339169,
+      "longTasks": [
+        {
+          "start": 754.8999999999069,
+          "duration": 125
+        },
+        {
+          "start": 882.1999999999534,
+          "duration": 90
+        },
+        {
+          "start": 1044.3000000000466,
+          "duration": 50
+        },
+        {
+          "start": 1564.5,
+          "duration": 191
+        },
+        {
+          "start": 1962,
+          "duration": 82
+        }
+      ],
+      "jsRequests": 85,
+      "jsEncodedBytes": 537398,
+      "chartEngine": false
+    },
+    {
+      "name": "template",
+      "repeat": 1,
+      "readyMs": 1028,
+      "cls": 0.0013792416720920138,
+      "longTasks": [
+        {
+          "start": 549.3999999999069,
+          "duration": 188
+        },
+        {
+          "start": 756.3999999999069,
+          "duration": 71
+        },
+        {
+          "start": 832.1999999999534,
+          "duration": 99
+        }
+      ],
+      "jsRequests": 61,
+      "jsEncodedBytes": 407480,
+      "chartEngine": false
+    },
+    {
+      "name": "dashboard",
+      "repeat": 2,
+      "readyMs": 1341,
+      "cls": 0.012065841049382717,
+      "longTasks": [
+        {
+          "start": 856.8000000000466,
+          "duration": 50
+        }
+      ],
+      "jsRequests": 41,
+      "jsEncodedBytes": 498403,
+      "chartEngine": true
+    },
+    {
+      "name": "budget",
+      "repeat": 2,
+      "readyMs": 1308,
+      "cls": 0,
+      "longTasks": [],
+      "jsRequests": 39,
+      "jsEncodedBytes": 319151,
+      "chartEngine": false
+    },
+    {
+      "name": "studio",
+      "repeat": 2,
+      "readyMs": 2139,
+      "cls": 0.05346162797339169,
+      "longTasks": [
+        {
+          "start": 884.3000000000466,
+          "duration": 88
+        },
+        {
+          "start": 973.0999999998603,
+          "duration": 86
+        },
+        {
+          "start": 1626.8000000000466,
+          "duration": 93
+        }
+      ],
+      "jsRequests": 85,
+      "jsEncodedBytes": 537398,
+      "chartEngine": false
+    },
+    {
+      "name": "template",
+      "repeat": 2,
+      "readyMs": 1151,
+      "cls": 0.0013792416720920138,
+      "longTasks": [
+        {
+          "start": 582.3000000000466,
+          "duration": 155
+        },
+        {
+          "start": 874.8000000000466,
+          "duration": 211
+        }
+      ],
+      "jsRequests": 61,
+      "jsEncodedBytes": 407480,
+      "chartEngine": false
+    },
+    {
+      "name": "dashboard",
+      "repeat": 3,
+      "readyMs": 1406,
+      "cls": 0.012065841049382717,
+      "longTasks": [
+        {
+          "start": 1007.8999999999069,
+          "duration": 55
+        }
+      ],
+      "jsRequests": 41,
+      "jsEncodedBytes": 498403,
+      "chartEngine": true
+    },
+    {
+      "name": "budget",
+      "repeat": 3,
+      "readyMs": 1370,
+      "cls": 0.04402773591218171,
+      "longTasks": [],
+      "jsRequests": 39,
+      "jsEncodedBytes": 319151,
+      "chartEngine": false
+    },
+    {
+      "name": "studio",
+      "repeat": 3,
+      "readyMs": 2226,
+      "cls": 0.0681231297095028,
+      "longTasks": [
+        {
+          "start": 913.3999999999069,
+          "duration": 64
+        },
+        {
+          "start": 979.1999999999534,
+          "duration": 82
+        },
+        {
+          "start": 1295.8999999999069,
+          "duration": 50
+        },
+        {
+          "start": 1662.0999999998603,
+          "duration": 103
+        }
+      ],
+      "jsRequests": 85,
+      "jsEncodedBytes": 537398,
+      "chartEngine": false
+    },
+    {
+      "name": "template",
+      "repeat": 3,
+      "readyMs": 1082,
+      "cls": 0.0013792416720920138,
+      "longTasks": [
+        {
+          "start": 620.3000000000466,
+          "duration": 184
+        },
+        {
+          "start": 822,
+          "duration": 68
+        },
+        {
+          "start": 898.1000000000931,
+          "duration": 103
+        }
+      ],
+      "jsRequests": 61,
+      "jsEncodedBytes": 407480,
+      "chartEngine": false
+    }
+  ]
+}

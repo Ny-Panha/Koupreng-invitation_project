@@ -63,7 +63,6 @@ export default function EventNavigation({ event, events, eventId, currentModule,
   return <>
     <div className="event-navigation-header">
       <div className="event-navigation-topline">
-        {!rail && <span className="event-context-eyebrow">{en ? 'Your workspace' : 'កន្លែងគ្រប់គ្រង'}</span>}
         {overlay ? <button type="button" className="event-navigation-close" onClick={onClose} aria-label={en ? 'Close event navigation' : 'បិទម៉ឺនុយកម្មវិធី'}><X size={20} aria-hidden="true" /></button> : <button type="button" className="event-sidebar-toggle" aria-expanded={!collapsed} aria-controls="event-module-navigation" onClick={onToggleCollapsed} aria-label={en ? (collapsed ? 'Expand navigation' : 'Collapse navigation') : (collapsed ? 'ពង្រីកម៉ឺនុយ' : 'បង្រួមម៉ឺនុយ')}>
           {collapsed ? <PanelLeftOpen size={19} aria-hidden="true" /> : <PanelLeftClose size={19} aria-hidden="true" />}
         </button>}

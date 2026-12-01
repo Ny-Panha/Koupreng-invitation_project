@@ -67,7 +67,6 @@ export default function EventPhotoUpload({
 
   const config = PHOTO_CONFIG[eventType] || PHOTO_CONFIG.OTHER;
   const label = en ? config.labelEn : config.labelKh;
-  const hint = en ? config.hintEn : config.hintKh;
   const activeError = error || internalError;
   useLayoutEffect(() => {
     if (focusAfterChange.current === "replace" && previewUrl) replaceRef.current?.focus();
@@ -179,24 +178,8 @@ export default function EventPhotoUpload({
         <label className="event-photo-label" htmlFor="event-photo-input">
           <Camera size={18} className="event-photo-icon" aria-hidden="true" />
           <span>{label}</span>
-          {required && (
-            <span className="event-photo-required" aria-label={en ? "Required" : "ត្រូវមាន"}>
-              *
-            </span>
-          )}
         </label>
-        <span className="event-photo-badge">
-          {required
-            ? en
-              ? "Required to create the event"
-              : "ត្រូវមានដើម្បីបង្កើតកម្មវិធី"
-            : en
-            ? "Optional for draft"
-            : "មិនបង្ខំសម្រាប់ព្រាង"}
-        </span>
       </div>
-
-      <p className="event-photo-hint">{hint}</p>
 
       {previewUrl ? (
         <div className="event-photo-preview-card">
@@ -294,6 +277,7 @@ export default function EventPhotoUpload({
       <input
         ref={fileInputRef}
         id="event-photo-input"
+        aria-required={required || undefined}
         type="file"
         accept="image/jpeg,image/png,image/webp"
         style={{ display: "none" }}

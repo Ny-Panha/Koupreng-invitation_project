@@ -43,15 +43,17 @@ function StatefulEditor({ initialEvent = genericEvent }) {
 }
 it('requires generic-event review, saves first and displays only the confirmed server link', async () => {
   invitationService.update.mockResolvedValue({ ...genericEvent, updatedAt: '2026-10-24T10:01:00Z' });
-  invitationService.publish.mockResolvedValue({ ...genericEvent, status: 'PUBLISHED', slug: 'confirmed-birthday', updatedAt: '2026-10-24T10:02:00Z' });
+  invitationService.publish.mockResolvedValue({ ...genericEvent, status: 'PUBLISHED', visibility: 'PRIVATE', slug: 'confirmed-birthday', updatedAt: '2026-10-24T10:02:00Z' });
   render(<MemoryRouter initialEntries={['/app/events/42/invitation?mode=guided']}><StatefulEditor /></MemoryRouter>);
-  expect(screen.getByRole('navigation', { name: 'Creation steps' })).toBeInTheDocument();
+  expect(screen.queryByRole('navigation', { name: 'Creation steps' })).not.toBeInTheDocument();
+  expect(screen.getByLabelText('Celebrant name')).toHaveValue('Sokha');
   fireEvent.click(screen.getByRole('button', { name: 'Review publication', exact: true }));
   expect(invitationService.publish).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Confirm publication' }));
-  expect(await screen.findByRole('link', { name: 'View invitation' })).toHaveAttribute('href', expect.stringContaining('/i/confirmed-birthday'));
+  expect(await screen.findByRole('dialog', { name: 'Share invitation' })).toHaveTextContent('Share personalized links from the guest list.');
+  expect(screen.queryByRole('link', { name: 'View invitation' })).not.toBeInTheDocument();
   expect(invitationService.update.mock.invocationCallOrder[0]).toBeLessThan(invitationService.publish.mock.invocationCallOrder[0]);
-  fireEvent.click(screen.getByRole('button', { name: 'Advanced editor' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Close modal', exact: true }));
   fireEvent.change(screen.getByLabelText(/Event title/), { target: { value: 'After publication' } });
   fireEvent.click(screen.getByRole('button', { name: 'Save details' }));
   await waitFor(() => expect(invitationService.update).toHaveBeenLastCalledWith('42', expect.objectContaining({ expectedUpdatedAt: '2026-10-24T10:02:00Z', title: 'After publication' }), { suppressAuthRedirect: true }));
@@ -98,6 +100,7 @@ it('enables a neutral event calendar without stale section flags hiding it', asy
 it('edits a neutral English version without changing Khmer content or forcing wedding roles', async () => {
   invitationService.update.mockImplementation(async (id, payload) => ({ ...genericEvent, ...payload, id: Number(id) }));
   render(<MemoryRouter><StatefulEditor initialEvent={{ ...genericEvent, languageMode: 'KH', storyText: 'Khmer message' }} /></MemoryRouter>);
+  screen.getByText('Invitation translations').closest('details').open = true;
   fireEvent.click(screen.getByRole('button', { name: 'Edit English', exact: true }));
   for (const [key, value] of Object.entries({ title: 'English birthday', hostName: 'English host', venueName: 'English venue', venueAddress: 'English address', messageText: 'English message' })) fireEvent.change(screen.getByLabelText(`English ${({ title: 'Event title', hostName: 'Host name', venueName: 'Venue name', venueAddress: 'Venue address', messageText: 'Invitation message' })[key]}`, { exact: true }), { target: { value } });
   fireEvent.click(screen.getByRole('button', { name: 'Edit Khmer', exact: true }));
@@ -121,14 +124,17 @@ it('wires PublishReview visibility, password input, previewUrl, and server save 
 
   fireEvent.click(screen.getByRole('button', { name: 'Review publication', exact: true }));
   const dialog = screen.getByRole('dialog', { name: 'Review publication' });
-  expect(dialog).toHaveTextContent(/\/i\/birthday-42/);
+  expect(dialog).not.toHaveTextContent(/\/i\/birthday-42/);
 
   fireEvent.click(screen.getByLabelText(/Public link/i));
-  expect(screen.getByText(/Visibility: PUBLIC/i)).toBeInTheDocument();
+  expect(dialog).toHaveTextContent(/\/i\/birthday-42/);
 
   fireEvent.click(screen.getByLabelText(/Password protected/i));
   const confirmBtn = screen.getByRole('button', { name: 'Confirm publication' });
-  expect(confirmBtn).toBeDisabled();
+  expect(confirmBtn).toBeEnabled();
+  fireEvent.click(confirmBtn);
+  expect(screen.getByText('Enter an access password.')).toBeVisible();
+  expect(invitationService.publish).not.toHaveBeenCalled();
 
   const pwInput = screen.getByLabelText(/Invitation access password/i);
   fireEvent.change(pwInput, { target: { value: 'party-2027' } });
@@ -159,13 +165,12 @@ it('wires PublishReview visibility, password input, previewUrl, and server save 
   expect(screen.getByText('Saved to event')).toBeInTheDocument();
   expect(screen.queryByText('Unsaved changes')).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: /Visibility & password/i }));
-  expect(screen.getByRole('dialog', { name: 'Review publication' })).toBeInTheDocument();
+  expect(screen.getByRole('dialog', { name: 'Guest access' })).toBeInTheDocument();
   expect(document.getElementById('publish-review-password')).toHaveValue('');
   expect(screen.getByText(/A password is already configured on the server/i)).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Keep editing' }));
 
   // Subsequent unrelated save omits accessPassword from PUT payload
-  fireEvent.click(screen.getByRole('button', { name: 'Advanced editor' }));
   fireEvent.change(screen.getByLabelText(/Event title/i), { target: { value: 'Updated Birthday Title' } });
   fireEvent.click(screen.getByRole('button', { name: 'Save details' }));
   await screen.findByText('Saved to event');
@@ -194,12 +199,6 @@ it('recovers from Publish requirements missing: accessPassword, focuses #publish
   expect(dialog).toHaveTextContent(/No access password is saved on the server yet/i);
   expect(document.activeElement?.id).toBe('publish-review-password');
 
-  // Complete field keeps PublishReview open and focuses password input
-  const completeBtns = screen.getAllByRole('button', { name: 'Complete field' });
-  fireEvent.click(completeBtns[completeBtns.length - 1]);
-  expect(screen.getByRole('dialog', { name: 'Review publication' })).toBeInTheDocument();
-  expect(document.activeElement?.id).toBe('publish-review-password');
-
   // Switching visibility away from PASSWORD_PROTECTED clears stale typed password
   fireEvent.change(document.getElementById('publish-review-password'), { target: { value: 'stale-pass' } });
   expect(document.getElementById('publish-review-password')).toHaveValue('stale-pass');
@@ -214,10 +213,10 @@ it('allows published events in EventDetails to update access settings via Publis
 
   render(<MemoryRouter initialEntries={['/app/events/42/settings?mode=guided']}><FeedbackHost /><StatefulEditor initialEvent={publishedEvent} /></MemoryRouter>);
 
-  fireEvent.click(screen.getByRole('button', { name: /Publish & share/i }));
+  fireEvent.click(screen.getByRole('button', { name: 'Share', exact: true }));
   fireEvent.click(await screen.findByRole('button', { name: /Visibility & password/i }));
 
-  expect(screen.getByRole('dialog', { name: 'Review publication' })).toBeInTheDocument();
+  expect(screen.getByRole('dialog', { name: 'Guest access' })).toBeInTheDocument();
   fireEvent.click(screen.getByLabelText(/Private/i));
 
   await act(async () => {

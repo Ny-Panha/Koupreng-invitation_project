@@ -28,10 +28,10 @@ import { legacyProgram, normalizeProgram } from "../templates/shared/program";
 import StudioSections from "./studio/StudioSections";
 import { useStudioSplit } from './studio/useStudioSplit';
 import StudioSplitControls from './studio/StudioSplitControls';
-import { STUDIO_GUIDED_EVENT_SECTIONS, STUDIO_SECTION_LABELS, studioTabForSection, resolveStudioSection } from "./studio/studioNavigation";
+import { STUDIO_SECTION_LABELS, studioTabForSection, resolveStudioSection } from "./studio/studioNavigation";
 import PreWeddingVideoEditor from "./studio/PreWeddingVideoEditor";
 import StudioToolbar from "./studio/StudioToolbar";
-import StudioGuide from "./studio/StudioGuide";
+import StudioSharing from "./studio/StudioSharing";
 import PublishReview from "./studio/PublishReview";
 import { publishReadiness } from "./studio/publishReadiness";
 import { createPortal } from "react-dom";
@@ -39,7 +39,7 @@ import StudioAppearance from "./studio/StudioAppearance";
 import InvitationStyleEditor from './studio/InvitationStyleEditor';
 import CinematicIntroEditor from './studio/CinematicIntroEditor';
 import { useStudioPersistence } from "./studio/useStudioPersistence";
-import { studioRecoveryAuthority } from './studio/studioRecovery';
+import { recoveryDownloadValue, studioRecoveryAuthority } from './studio/studioRecovery';
 import { useStudioAuthority } from "./studio/useStudioAuthority";
 import { normalizeStudioImage, replaceMediaReferences, uploadInlineReferences } from "./studio/studioMedia";
 import "./studio/InvitationStudio.css";
@@ -682,8 +682,14 @@ export default function InvitationForm({ invitation }) {
         setSelectedSectionValue(key);
         setExpandedSections(current => ({ ...current, [key]: true }));
     };
-    const [editorMode, setEditorMode] = useState(searchParams.get("mode") === "guided" ? "guided" : "advanced");
-    const [guideStep, setGuideStep] = useState(() => location.state?.createdEvent ? 1 : 0);
+    const [shareOpen, setShareOpen] = useState(false);
+    const [attemptedPublish, setAttemptedPublish] = useState(false);
+    useEffect(() => {
+        if (!searchParams.has("mode")) return;
+        const query = new URLSearchParams(searchParams);
+        query.delete("mode");
+        navigate({ pathname: location.pathname, search: query.toString(), hash: location.hash }, { replace: true, state: location.state });
+    }, [location.hash, location.pathname, location.state, navigate, searchParams]);
     const [publishReviewOpen, setPublishReviewOpen] = useState(false);
     const [publishError, setPublishError] = useState("");
     const [publishedUrl, setPublishedUrl] = useState(invitation?.status === "PUBLISHED" && invitation?.slug ? new URL(`/i/${encodeURIComponent(invitation.slug)}`, window.location.origin).href : "");
@@ -716,7 +722,6 @@ export default function InvitationForm({ invitation }) {
         if (!flowConfig.sectionOrder.includes(section)) return;
         setSelectedSection(section);
         openContextEditor(section);
-        if (editorMode === 'guided') setGuideStep(1);
         requestAnimationFrame(() => {
             const control = (contextRoot.current || editorRoot.current)?.querySelector(`[data-studio-section="${section}"] input, [data-studio-section="${section}"] textarea, [data-studio-section="${section}"] select`);
             if (!control) return;
@@ -754,7 +759,7 @@ export default function InvitationForm({ invitation }) {
     useEffect(() => { editAccess.current = canEdit; }, [canEdit]);
     const brandingAccess = useFeatureAccess({ feature: 'CUSTOM_BRANDING', permission: 'MANAGE_INVITATION' });
     const [focusEditor, setFocusEditor] = useState(false);
-    const [workspaceGrid, workspaceSplit] = useStudioSplit(`${editorMode}:${compactPreview}:${focusEditor}`);
+    const [workspaceGrid, workspaceSplit] = useStudioSplit(`${compactPreview}:${focusEditor}`);
     const [validationIssues, setValidationIssues] = useState([]);
     const [wordingPreset, setWordingPreset] = useState("formal");
     const [wordingError, setWordingError] = useState("");
@@ -1763,34 +1768,28 @@ export default function InvitationForm({ invitation }) {
         setContextEdit(null); setValidationIssues([]);
     }
 
-    const readiness = publishReadiness({ ...form, hasSavedPassword }, invitation?.eventType || "WEDDING");
-    const canPublish = canEdit && (workspace ? workspace.isOwner : true) && Boolean(invitation?.backendInvitationId || /^[1-9]\d*$/.test(String(invitationId || "")));
-    function goToGuideStep(step) {
-        setGuideStep(step);
-        if (step === 0) setSelectedSection("eventInfo");
-        if (step === 1 && (!flowConfig.sectionOrder.includes(activeSection) || STUDIO_GUIDED_EVENT_SECTIONS.includes(activeSection))) {
-            setSelectedSection(flowConfig.sectionOrder.find(key => !STUDIO_GUIDED_EVENT_SECTIONS.includes(key)) || "eventInfo");
-        }
-        requestAnimationFrame(() => document.getElementById("studio-guide-heading")?.focus());
+    const readiness = publishReadiness({ ...form, hasSavedPassword }, invitation?.eventType || form.eventType || "WEDDING");
+    const publishFieldErrors = attemptedPublish ? Object.fromEntries(readiness
+        .filter(check => !check.complete && check.key !== "accessPassword")
+        .map(check => [check.field, check[englishUI ? "errorEn" : "errorKm"]])) : {};
+    function validatePublicationFields() {
+        setAttemptedPublish(true);
+        const missing = readiness.find(check => !check.complete && check.key !== "accessPassword");
+        if (!missing) return true;
+        setActiveLangTab("KH");
+        completePublishField(missing);
+        return false;
     }
+    const canPublish = canEdit && (workspace ? workspace.isOwner : true) && Boolean(invitation?.backendInvitationId || /^[1-9]\d*$/.test(String(invitationId || "")));
     function completePublishField(check) {
-        if (check?.key === "accessPassword" || check?.field === "accessPassword") {
-            setPublishReviewOpen(true);
-            requestAnimationFrame(() => document.getElementById("publish-review-password")?.focus());
-            return;
-        }
         setPublishReviewOpen(false);
-        setGuideStep(0);
         setSelectedSection(check.section);
         requestAnimationFrame(() => document.getElementById(`${fieldId}-${check.field}`)?.focus());
     }
     function reviewPublication() {
         setPublishError("");
-        if (!String(authoredForm.venueAddress || "").trim()) {
-            setVenueAddressError(uiCopy("សូមបញ្ចូលអាសយដ្ឋានទីកន្លែងមុនពេលផ្សព្វផ្សាយ។", "Enter the venue address before publishing."));
-            completePublishField({ section: "venue", field: "venueAddress" });
-            return;
-        }
+        if (!published && !validatePublicationFields()) return;
+        setShareOpen(false);
         setPublishReviewOpen(true);
     }
     async function openEventTool(tool) {
@@ -1801,8 +1800,8 @@ export default function InvitationForm({ invitation }) {
         setPublishedUrl(result.slug ? new URL(`/i/${encodeURIComponent(result.slug)}`, window.location.origin).href : "");
         setPublished(true);
         setPublishReviewOpen(false);
-        setEditorMode("guided");
-        setGuideStep(4);
+        setAttemptedPublish(false);
+        setShareOpen(true);
         toast(uiCopy("បានផ្សព្វផ្សាយសំបុត្រអញ្ជើញ", "Invitation published"), "success");
     }
     async function checkPublication() {
@@ -1821,11 +1820,7 @@ export default function InvitationForm({ invitation }) {
     async function publishInvitation() {
         const request = authority.begin();
         if (isPublishing || !canPublish || !request.isCurrent()) return;
-        if (!String(authoredForm.venueAddress || "").trim()) {
-            setVenueAddressError(englishUI ? "Enter the venue address before publishing." : "សូមបញ្ចូលអាសយដ្ឋានទីកន្លែងមុនពេលផ្សព្វផ្សាយ។");
-            setSelectedSection("venue");
-            return;
-        }
+        if (!validatePublicationFields()) return;
         if (form.visibility === "PASSWORD_PROTECTED" && !hasSavedPassword && !String(form.accessPassword || "").trim()) {
             setPublishError(uiCopy("សូមកំណត់ពាក្យសម្ងាត់មុនពេលផ្សព្វផ្សាយក្នុងរបៀបការពារដោយពាក្យសម្ងាត់។", "Set an access password before publishing in Password Protected mode."));
             return;
@@ -1909,6 +1904,7 @@ export default function InvitationForm({ invitation }) {
             if (result?.updatedAt) serverRevision.current = result.updatedAt;
             setPublished(false);
             setPublishedUrl("");
+            setShareOpen(false);
             toast(uiCopy("បានផ្អាកការផ្សព្វផ្សាយសំបុត្រអញ្ជើញ", "Invitation unpublished"), "success");
         } catch (error) {
             toast(error?.message || uiCopy("មិនអាចផ្អាកការផ្សព្វផ្សាយបានទេ។ សូមព្យាយាមម្ដងទៀត។", "Could not unpublish invitation. Please try again."), "error");
@@ -1920,7 +1916,7 @@ export default function InvitationForm({ invitation }) {
     // --- Dynamic Section Renderers (Driven by templateFormFlowConfig) ---
 
     const renderEventInfoSection = () => <StudioEventFields form={form} authoredForm={authoredForm} fieldId={fieldId}
-        update={update} english={englishUI} t={t} copy={uiCopy} errors={Object.fromEntries(validationIssues.map(issue => [issue.field, issue.message]))} />;
+        update={update} english={englishUI} t={t} copy={uiCopy} errors={{ ...Object.fromEntries(validationIssues.map(issue => [issue.field, issue.message])), ...(activeLangTab === "KH" ? publishFieldErrors : {}) }} />;
     const renderMusicSection = () => <section className="pe-section-card" aria-label={uiCopy("តន្ត្រី", "Music")}>
         <h2 className="pe-section-heading">{englishUI ? uiCopy("តន្ត្រី", "Music") : "តន្ត្រី"}</h2>
             {/* Spotify-style Music Selector & Player */}
@@ -2391,6 +2387,7 @@ export default function InvitationForm({ invitation }) {
         enabled={form.showSchedule !== false} onEnabled={value => update("showSchedule", value)}
         onChange={(schedule, programDays) => setForm(previous => ({ ...previous, schedule, programDays }))} english={englishUI} />;
 
+    const visibleVenueAddressError = venueAddressError || (activeLangTab === "KH" && publishFieldErrors.venueAddress);
     const renderVenueSection = () => (
         <div className="pe-section-card" key="venue">
             {templateCapabilities(getTemplateById(form.templateId) || {}).cinematicIntro && <label className="pe-label">{uiCopy('ការបង្ហាញផែនទី', 'Map presentation')}<select className="pe-input" value={form.venueMapMode || 'auto'} onChange={e => update('venueMapMode', e.target.value)}>
@@ -2400,13 +2397,6 @@ export default function InvitationForm({ invitation }) {
                 <option value="embed">{uiCopy('ផែនទីអន្តរកម្ម', 'Interactive Google map')}</option>
                 <option value="details">{uiCopy('ព័ត៌មានទីតាំងតែប៉ុណ្ណោះ', 'Venue details only')}</option>
             </select></label>}
-            <h4 className="pe-section-heading">
-                <span className="pe-sec-icon-badge">
-                    <MapPin size={17} />
-                </span>
-                <span>{flowConfig.labels.venueSection || t("secLocation") || uiCopy("ទីតាំង និងផែនទី", "Venue & map")}</span>
-            </h4>
-
             <div className="pe-form-group">
                 <label className="pe-label" htmlFor={`${fieldId}-venueName`}>
                     <span className="pe-label-icon"><MapPin size={15} /></span>
@@ -2417,9 +2407,12 @@ export default function InvitationForm({ invitation }) {
                     className="pe-input"
                     name="venueName" value={authoredForm.venueName}
                     id={`${fieldId}-venueName`}
+                    aria-required="true" aria-invalid={Boolean(activeLangTab === "KH" && publishFieldErrors.venueName) || undefined}
+                    aria-describedby={activeLangTab === "KH" && publishFieldErrors.venueName ? `${fieldId}-venueName-error` : undefined}
                     onChange={(e) => update("venueName", e.target.value)}
                     placeholder={uiCopy("ឧ. សណ្ឋាគារ សុខា ភ្នំពេញ", "e.g. Sokha Hotel Phnom Penh")}
                 />
+                {activeLangTab === "KH" && publishFieldErrors.venueName && <p id={`${fieldId}-venueName-error`} className="workspace-field-error" role="alert">{publishFieldErrors.venueName}</p>}
             </div>
 
             <div className="pe-form-group">
@@ -2429,11 +2422,10 @@ export default function InvitationForm({ invitation }) {
                 <input ref={venueAddressInput} id={`${fieldId}-venueAddress`} name="venueAddress" type="text"
                     className="pe-input" value={authoredForm.venueAddress} maxLength={1000} autoComplete="street-address"
                     placeholder={uiCopy("ឧ. ផ្លូវសុធារស សង្កាត់ទន្លេបាសាក់ រាជធានីភ្នំពេញ", "e.g. Sothearos Blvd, Sangkat Tonle Bassac, Phnom Penh")}
-                    aria-required="true" aria-invalid={Boolean(venueAddressError)}
-                    aria-describedby={venueAddressError ? `${fieldId}-venueAddress-error` : `${fieldId}-venueAddress-hint`}
+                    aria-required="true" aria-invalid={Boolean(visibleVenueAddressError) || undefined}
+                    aria-describedby={visibleVenueAddressError ? `${fieldId}-venueAddress-error` : undefined}
                     onChange={e => update("venueAddress", e.target.value)} />
-                {venueAddressError ? <p id={`${fieldId}-venueAddress-error`} className="workspace-field-error" role="alert">{venueAddressError}</p>
-                    : <p id={`${fieldId}-venueAddress-hint`} className="workspace-muted">{englishUI ? "Required to publish. Include the street, area and city." : "ត្រូវការសម្រាប់ផ្សព្វផ្សាយ។ សូមបញ្ចូលផ្លូវ តំបន់ និងក្រុង។"}</p>}
+                {visibleVenueAddressError && <p id={`${fieldId}-venueAddress-error`} className="workspace-field-error" role="alert">{visibleVenueAddressError}</p>}
             </div>
 
             <div className="pe-form-group">
@@ -3333,7 +3325,7 @@ export default function InvitationForm({ invitation }) {
     );
 
     return (
-        <div ref={editorRoot} className="pe-editor-root invitation-studio" data-focus-editor={focusEditor} data-editor-mode={editorMode} data-guide-step={guideStep} role="main" onFocusCapture={event => {
+        <div ref={editorRoot} className="pe-editor-root invitation-studio" data-focus-editor={focusEditor} role="main" onFocusCapture={event => {
             if (event.target.closest(".pe-editor-column") && event.target.matches("input,textarea,select,button")) lastEditorField.current = event.target;
         }} onBlurCapture={event => {
             if (event.target === lastEditorField.current) rememberEditorPosition();
@@ -3343,17 +3335,21 @@ export default function InvitationForm({ invitation }) {
                 const toolbar = <StudioToolbar canEdit={canEdit} title={authoredForm.title} templateName={getTemplateById(form.templateId)?.name || form.templateId}
                     english={englishUI} studio={studio} saving={isSaving} publishing={isPublishing} published={published}
                     canPublish={canPublish}
-                    onTemplate={() => setIsTemplateModalOpen(true)} onPreview={openPreview} previewOpen={isMobilePreviewOpen} onPublish={reviewPublication}
+                    onTemplate={() => setIsTemplateModalOpen(true)} onPreview={openPreview} previewOpen={isMobilePreviewOpen} onPublish={reviewPublication} onShare={() => setShareOpen(true)}
                     onBack={() => navigate(params.eventId ? `/app/events/${params.eventId}` : invitationId ? `/app/events/${invitationId}` : "/app/events")} />;
                 const mount = params.eventId && document.getElementById("invitation-studio-toolbar");
                 return mount ? createPortal(toolbar, mount) : toolbar;
             })()}
-            {studio.error && <div className="studio-save-error" role="alert"><span>{studio.error}</span>{studio.failure?.status === 403 && <button type="button" onClick={() => feedback.explain(studio.failure, { event: workspace, permission: "MANAGE_INVITATION" })}>{uiCopy('\u1796\u17b7\u1793\u17b7\u178f\u17d2\u1799\u179f\u17b7\u1791\u17d2\u1792\u17b7', 'Review access')}</button>}{!["conflict", "expired", "denied"].includes(studio.phase) && <button type="button" onClick={() => studio.save({ deliberate: true })} disabled={isSaving || !canEdit}>{uiCopy("រក្សាទុកម្ដងទៀត", "Retry save")}</button>}{["conflict", "expired", "denied"].includes(studio.phase) && <><p>{uiCopy("ចម្លងអត្ថបទសំខាន់ ឬទាញយកពង្រាងនេះ មុនបើកកម្មវិធីម្ដងទៀត។", "Copy important text or download this draft before reopening the event.")}</p><button type="button" onClick={() => { const safeDraft = { ...form }; delete safeDraft.accessPassword; const url = URL.createObjectURL(new Blob([JSON.stringify(safeDraft, null, 2)], { type: "application/json" })); const link = document.createElement("a"); link.href = url; link.download = "invitation-unsaved-draft.json"; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }}>{uiCopy("ទាញយកពង្រាងមិនទាន់រក្សាទុក", "Download unsaved draft")}</button></>}</div>}
-            <div className="studio-workflow-bar">
-                <StudioGuide mode={editorMode} onMode={mode => { setEditorMode(mode); if (mode === 'guided') goToGuideStep(guideStep); }} step={guideStep} onStep={goToGuideStep} sections={flowConfig.sectionOrder} activeSection={activeSection} onSection={setSelectedSection} english={englishUI} checks={readiness} onField={completePublishField} onPreview={openPreview} onGuests={() => openEventTool("guests")} onRsvp={() => openEventTool("rsvp")} onPublish={reviewPublication} onUnpublish={unpublishInvitation} unpublishing={isUnpublishing} visibility={form.visibility} published={published} publishedUrl={publishedUrl} saving={isSaving || isPublishing} canPublish={canPublish} canManageGuests={workspace ? workspace.can?.("MANAGE_GUESTS") : true} />
-                {!compactPreview && !isMobilePreviewOpen && <StudioSplitControls split={workspaceSplit} english={englishUI} focusEditor={focusEditor} onFocusEditor={() => setFocusEditor(value => !value)} />}
-            </div>
-            <PublishReview open={publishReviewOpen} onClose={() => setPublishReviewOpen(false)} onConfirm={published ? updatePublishedAccess : publishInvitation} onCheck={checkPublication} checks={readiness} onField={completePublishField} english={englishUI} publishing={isPublishing} error={publishError} visibility={form.visibility} onVisibilityChange={nextVis => { setPublishError(""); setForm(prev => ({ ...prev, visibility: nextVis, accessPassword: nextVis === "PASSWORD_PROTECTED" ? prev.accessPassword : "" })); }} accessPassword={form.accessPassword} onPasswordChange={nextPass => { setPublishError(""); setForm(prev => ({ ...prev, accessPassword: nextPass })); }} hasSavedPassword={hasSavedPassword} previewUrl={publishedUrl || (invitation?.slug ? new URL(`/i/${encodeURIComponent(invitation.slug)}`, window.location.origin).href : "")} published={published} />
+            {location.state?.createdEvent && studio.version === 0 && <p className="workspace-notice" role="status">{uiCopy("បានបង្កើតកម្មវិធី។ រក្សាទុកជាពង្រាងឯកជន។", "Event created. Private draft saved.")}</p>}
+            {studio.error && <div className="studio-save-error" role="alert"><span>{studio.error}</span>{studio.failure?.status === 403 && <button type="button" onClick={() => feedback.explain(studio.failure, { event: workspace, permission: "MANAGE_INVITATION" })}>{uiCopy('\u1796\u17b7\u1793\u17b7\u178f\u17d2\u1799\u179f\u17b7\u1791\u17d2\u1792\u17b7', 'Review access')}</button>}{!["conflict", "expired", "denied"].includes(studio.phase) && <button type="button" onClick={() => studio.save({ deliberate: true })} disabled={isSaving || !canEdit}>{uiCopy("រក្សាទុកម្ដងទៀត", "Retry save")}</button>}{["conflict", "expired", "denied"].includes(studio.phase) && <><p>{uiCopy("ចម្លងអត្ថបទសំខាន់ ឬទាញយកពង្រាងនេះ មុនបើកកម្មវិធីម្ដងទៀត។", "Copy important text or download this draft before reopening the event.")}</p><button type="button" onClick={() => { const url = URL.createObjectURL(new Blob([recoveryDownloadValue(form)], { type: "application/json" })); const link = document.createElement("a"); link.href = url; link.download = "invitation-unsaved-draft.json"; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }}>{uiCopy("ទាញយកពង្រាងមិនទាន់រក្សាទុក", "Download unsaved draft")}</button></>}</div>}
+            {!compactPreview && !isMobilePreviewOpen && <div className="studio-workflow-bar">
+                <StudioSplitControls split={workspaceSplit} english={englishUI} focusEditor={focusEditor} onFocusEditor={() => setFocusEditor(value => !value)} />
+            </div>}
+            {shareOpen && published && <StudioSharing open onClose={() => setShareOpen(false)} english={englishUI}
+                visibility={studio.savedValue?.visibility || invitation?.visibility} publishedUrl={publishedUrl} canPublish={canPublish}
+                saving={isSaving || isPublishing} unpublishing={isUnpublishing}
+                onPublish={reviewPublication} onUnpublish={unpublishInvitation} />}
+            <PublishReview open={publishReviewOpen} onClose={() => setPublishReviewOpen(false)} onConfirm={published ? updatePublishedAccess : publishInvitation} onCheck={checkPublication} english={englishUI} publishing={isPublishing} error={publishError} visibility={form.visibility} onVisibilityChange={nextVis => { setPublishError(""); setForm(prev => ({ ...prev, visibility: nextVis, accessPassword: nextVis === "PASSWORD_PROTECTED" ? prev.accessPassword : "" })); }} accessPassword={form.accessPassword} onPasswordChange={nextPass => { setPublishError(""); setForm(prev => ({ ...prev, accessPassword: nextPass })); }} hasSavedPassword={hasSavedPassword} previewUrl={publishedUrl || (invitation?.slug ? new URL(`/i/${encodeURIComponent(invitation.slug)}`, window.location.origin).href : "")} published={published} />
             {studio.recovery && <aside className="studio-recovery-banner" role="status">
                 <div><strong>{uiCopy('មានពង្រាងដែលអាចស្ដារឡើងវិញ', 'An unfinished draft is available')}</strong><p>{studio.recovery.compatible ? uiCopy('ពង្រាងក្នុងផ្ទាំងនេះមិនទាន់បានរក្សាទុកលើម៉ាស៊ីនមេទេ។ រូបថតបណ្ដោះអាសន្ន និងពាក្យសម្ងាត់មិនត្រូវបានរក្សាទុកទេ។', 'This tab has changes that have not reached the server. Temporary images and passwords are excluded.') : uiCopy('កំណែម៉ាស៊ីនមេបានផ្លាស់ប្ដូរ។ ទាញយកពង្រាង ដើម្បីពិនិត្យមុនបញ្ចូលឡើងវិញ។', 'The server version has changed. Download the draft for review before applying it manually.')}</p></div>
                 {studio.recovery.compatible && <button type="button" className="workspace-button primary" disabled={!canEdit || isSaving} onClick={studio.restoreRecovery}>{uiCopy('ស្ដារពង្រាង', 'Restore draft')}</button>}
@@ -3362,8 +3358,8 @@ export default function InvitationForm({ invitation }) {
             </aside>}
             {/* The controls and preview continue to use the original template engine. */}
             <div className="pe-workspace-grid" ref={workspaceGrid} data-has-preview={inlinePreview}>
-                {editorMode === "advanced" && <StudioSections sections={flowConfig.sectionOrder} active={activeSection}
-                    onChange={section => { lastEditorField.current = null; previewReturn.current = null; setSelectedSection(section); }} english={englishUI} />}
+                <StudioSections sections={flowConfig.sectionOrder} active={activeSection}
+                    onChange={section => { lastEditorField.current = null; previewReturn.current = null; setSelectedSection(section); }} english={englishUI} />
                 {/* CENTER COLUMN: Existing template controls */}
                 <div className="pe-editor-column">
 
@@ -3386,9 +3382,6 @@ export default function InvitationForm({ invitation }) {
                                 <Globe size={13} /> {t("langEn") || uiCopy("អង់គ្លេស", "English")}
                             </button>
                         </div>
-                        <span className="pe-lang-editing-indicator" role="status">
-                            {activeLangTab === "KH" ? (t("editingKh") || uiCopy("កំពុងកែសម្រួល៖ ភាសាខ្មែរ", "Editing: Khmer")) : (t("editingEn") || uiCopy("កំពុងកែសម្រួល៖ អង់គ្លេស", "Editing: English"))}
-                        </span>
                         <details className="studio-authoring-options"><summary>{uiCopy('ភាសា និងការផ្សព្វផ្សាយ', 'Language & publishing')}</summary><fieldset className="studio-authoring-options-body" disabled={!canEdit}>
                         <label>{uiCopy('ភាពមើលឃើញ និងសិទ្ធិមើល', 'Visibility & guest access')}
                           <select value={form.visibility || 'PUBLIC'} onChange={e => {
@@ -3427,25 +3420,21 @@ export default function InvitationForm({ invitation }) {
                     </div>
 
                     <div className="pe-editor-scroll-body">
-                        {!canEdit && <div className="workspace-notice" role="alert"><p>{uiCopy('សិទ្ធិបានផ្លាស់ប្ដូរ ឬមិនអាចផ្ទៀងផ្ទាត់បាន។ ការកែប្រែនៅទីនេះ ប៉ុន្តែមិនអាចរក្សាទុក ឬផ្សព្វផ្សាយបានទេ។','Access changed or could not be verified. Your edits remain here; saving and publishing are disabled.')}</p><button type="button" className="workspace-button" onClick={() => { const url = URL.createObjectURL(new Blob([JSON.stringify(form, null, 2)], { type: 'application/json' })); const link = document.createElement('a'); link.href = url; link.download = 'invitation-unsaved-draft.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }}>{uiCopy('ទាញយកពង្រាង','Download recovery draft')}</button><button type="button" className="workspace-button" onClick={() => window.dispatchEvent(new Event('koupreng:access-refresh'))}>{uiCopy('ពិនិត្យសិទ្ធិម្ដងទៀត','Recheck access')}</button></div>}
+                        {!canEdit && <div className="workspace-notice" role="alert"><p>{uiCopy('សិទ្ធិបានផ្លាស់ប្ដូរ ឬមិនអាចផ្ទៀងផ្ទាត់បាន។ ការកែប្រែនៅទីនេះ ប៉ុន្តែមិនអាចរក្សាទុក ឬផ្សព្វផ្សាយបានទេ។','Access changed or could not be verified. Your edits remain here; saving and publishing are disabled.')}</p><button type="button" className="workspace-button" onClick={() => { const url = URL.createObjectURL(new Blob([recoveryDownloadValue(form)], { type: 'application/json' })); const link = document.createElement('a'); link.href = url; link.download = 'invitation-unsaved-draft.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }}>{uiCopy('ទាញយកពង្រាង','Download recovery draft')}</button><button type="button" className="workspace-button" onClick={() => window.dispatchEvent(new Event('koupreng:access-refresh'))}>{uiCopy('ពិនិត្យសិទ្ធិម្ដងទៀត','Recheck access')}</button></div>}
                         <fieldset className="studio-editable-fields" aria-label={uiCopy('វាលសំបុត្រអញ្ជើញ','Invitation fields')} disabled={!canEdit}>
                         <StudioValidationSummary issues={validationIssues} onField={focusValidationIssue} english={englishUI} />
-                        {editorMode === "advanced" && <h2 className="studio-tab-heading">{activeStudioTab.labels[englishUI ? 1 : 0]}</h2>}
                         {flowConfig.sectionOrder.map((sectionKey) => {
                             if (!sectionRenderers[sectionKey]) return null;
-                            const advanced = editorMode === "advanced";
-                            const visible = advanced ? activeStudioTab.sections.includes(sectionKey) : sectionKey === activeSection;
+                            const visible = activeStudioTab.sections.includes(sectionKey);
                             return <div key={sectionKey} data-studio-section={sectionKey} hidden={!visible}>
-                                <StudioSectionPanel label={STUDIO_SECTION_LABELS[sectionKey]?.[englishUI ? 1 : 0] || sectionKey} english={englishUI} advanced={advanced}
+                                <StudioSectionPanel label={STUDIO_SECTION_LABELS[sectionKey]?.[englishUI ? 1 : 0] || sectionKey} english={englishUI}
                                     status={["story", "party", "faq", "dressCode", "countdown", "schedule", "gallery"].includes(sectionKey) && previewData.enabledSections[sectionKey] === false
                                         ? uiCopy("លាក់ពីភ្ញៀវ", "Hidden from guests") : null}
-                                    expanded={!advanced || (expandedSections[sectionKey] ?? sectionKey === activeSection)}
+                                    expanded={expandedSections[sectionKey] ?? sectionKey === activeSection}
                                     onEdit={() => openContextEditor(sectionKey)}
                                     onToggle={event => {
-                                        if (advanced) {
-                                            const open = event.currentTarget.open;
-                                            setExpandedSections(current => current[sectionKey] === open ? current : { ...current, [sectionKey]: open });
-                                        }
+                                        const open = event.currentTarget.open;
+                                        setExpandedSections(current => current[sectionKey] === open ? current : { ...current, [sectionKey]: open });
                                     }}>
                                     {contextEdit?.section !== sectionKey && renderSectionContent(sectionKey)}
                                 </StudioSectionPanel>
@@ -3456,6 +3445,7 @@ export default function InvitationForm({ invitation }) {
                             <h3>{uiCopy("រចនាកាត និង QR ភ្ញៀវ", "Ticket design & guest QR")}</h3>
                             <button type="button" className="workspace-button primary" disabled={!workspace?.isOwner || isSaving} onClick={() => openEventTool("tickets/design")}>{uiCopy("រក្សាទុក និងរចនាកាត", "Save & open ticket designer")}</button>
                             <button type="button" className="workspace-button" disabled={!workspace?.can?.("MANAGE_GUESTS") || isSaving} onClick={() => openEventTool("guests")}>{uiCopy("រក្សាទុក និងបើកកាតភ្ញៀវ", "Save & open guest tickets")}</button>
+                            <button type="button" className="workspace-button" disabled={!(workspace ? workspace.can?.("MANAGE_GUESTS") : true) || isSaving} onClick={() => openEventTool("rsvp")}>{uiCopy("រក្សាទុក និងបើក RSVP", "Save & open RSVP")}</button>
                             {!workspace?.isOwner && <p>{uiCopy("ម្ចាស់កម្មវិធីគ្រប់គ្រងរចនាកាត។", "The event owner manages ticket appearance.")}</p>}
                         </section>
                         </fieldset>

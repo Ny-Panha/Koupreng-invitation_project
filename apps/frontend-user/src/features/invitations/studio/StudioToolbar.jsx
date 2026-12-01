@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft, Check, CloudOff, Eye, LoaderCircle, Lock, Menu, MoreHorizontal, Palette, RotateCcw, Undo2, Redo2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, CloudOff, Eye, LoaderCircle, Lock, Menu, MoreHorizontal, Palette, Share2, RotateCcw, Undo2, Redo2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useEventWorkspace } from "../../events/workspace/EventContext";
 import { feedback } from '@/shared/feedback/feedback';
@@ -6,7 +6,7 @@ import { StudioActionBar } from './StudioFields';
 import DisplayPreferences from '@/shared/preferences/DisplayPreferences';
 import BrandLogo from '@/shared/branding/BrandLogo';
 
-export default function StudioToolbar({ title, templateName, english, studio, saving, publishing, published, canPublish, canEdit = true, onTemplate, onPreview, previewOpen, onPublish, onBack }) {
+export default function StudioToolbar({ title, templateName, english, studio, saving, publishing, published, canPublish, canEdit = true, onTemplate, onPreview, previewOpen, onPublish, onShare, onBack }) {
   const workspace = useEventWorkspace();
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [keyboardInset, setKeyboardInset] = useState(0);
@@ -102,6 +102,7 @@ export default function StudioToolbar({ title, templateName, english, studio, sa
       <button type="button" className="studio-action studio-action--preview" aria-haspopup="dialog" aria-expanded={Boolean(previewOpen)} aria-label={english ? "Preview invitation" : "មើលសំបុត្រអញ្ជើញជាមុន"} onClick={event => { event.currentTarget.focus({ preventScroll: true }); onPreview?.(); }}><Eye size={18} aria-hidden="true" /><span>{english ? "Preview" : "មើលជាមុន"}</span></button>
       <button type="button" className="studio-action studio-action--save pe-save-main-btn" disabled={saving || blocked || !canEdit} aria-keyshortcuts="Control+s Meta+s" title={english ? "Save changes (Ctrl+S)" : "រក្សាទុកការកែប្រែ (Ctrl+S)"} onClick={async () => { if (await studio.flush({ deliberate: true })) feedback.success({ id: 'studio-save', title: english ? 'Saved to server' : 'បានរក្សាទុកលើម៉ាស៊ីនមេ', description: english ? 'Your invitation changes have been saved.' : 'ការកែប្រែសំបុត្រអញ្ជើញរបស់អ្នកត្រូវបានរក្សាទុក។' }); }}>{english ? (saving ? "Saving…" : "Save") : (saving ? "កំពុងរក្សាទុក…" : "រក្សាទុក")}</button>
       {canPublish && canEdit && !published && <button type="button" className="studio-action studio-action--publish" disabled={saving || publishing || blocked} onClick={event => { event.currentTarget.focus({ preventScroll: true }); onPublish?.(); }}>{english ? (publishing ? "Publishing…" : "Publish") : "ផ្សព្វផ្សាយ"}</button>}
+      {published && <button type="button" className="studio-action studio-action--publish" onClick={onShare} aria-haspopup="dialog"><Share2 size={16} aria-hidden="true" />{english ? "Share" : "ចែករំលែក"}</button>}
       <details className="studio-more" onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}>
         <summary aria-label={english ? "More studio actions" : "ជម្រើសបន្ថែម"}><MoreHorizontal size={20} aria-hidden="true" /></summary>
         <div className="studio-more-panel">

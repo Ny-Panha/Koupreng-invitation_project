@@ -191,7 +191,7 @@ describe("Phase 11.1 Draft Lifecycle, Account Isolation, and Partial Creation Re
 
     // Form is restored
     expect(screen.getByLabelText(/Event title/)).toHaveValue("Restored Wedding");
-    expect(screen.getByLabelText(/Venue/)).toHaveValue("Grand Palace");
+    expect(screen.getByLabelText("Venue")).toHaveValue("Grand Palace");
 
     // Notice about photo reselection is visible
     expect(

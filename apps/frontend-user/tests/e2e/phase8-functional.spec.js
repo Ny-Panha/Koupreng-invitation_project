@@ -8,11 +8,10 @@ import { chooseStudioSection } from './support/studioNavigationActions';
 test.use({ reducedMotion: 'reduce' });
 test.describe.configure({ timeout: 60000 });
 
-test('guided multi-day editing, save/reload, advanced settings, public display and ICS', async ({ page }, info) => {
+test('multi-day editing, save/reload, advanced settings, public display and ICS', async ({ page }, info) => {
   const { events, writes } = await phase8Fixtures(page);
   await page.goto('/app/events/101/invitation?mode=guided');
-  await page.getByRole('button', { name: /Design & content/ }).click();
-  await page.getByRole('button', { name: 'Program', exact: true }).click();
+  await chooseStudioSection(page, 'scheduleVenue', 'Schedule');
   await page.getByRole('button', { name: 'Add program day' }).click();
   const day = page.getByRole('group', { name: 'Day 3', exact: true });
   await day.getByLabel('Day heading', { exact: true }).fill('ពិធីថ្ងៃទីបី');
@@ -30,11 +29,11 @@ test('guided multi-day editing, save/reload, advanced settings, public display a
   expect(saved.schedule[0].note).toBe('preserve row extension');
   expect(saved.schedule.filter(row => row.day === 2).map(row => row.titleEn)).toEqual(['Last ceremony', 'Edited ceremony']);
   expect(writes.length).toBeGreaterThan(0);
-  await page.reload(); await page.getByRole('button', { name: 'Advanced editor', exact: true }).click();
+  await page.reload(); await expect(page.getByRole('button', { name: 'Advanced editor', exact: true })).toHaveCount(0);
   await chooseStudioSection(page, 'scheduleVenue', 'Schedule');
   await expect(page.getByRole('group', { name: 'Day 3', exact: true })).toBeVisible();
   await chooseStudioSection(page, 'scheduleVenue', 'Save the date & calendar');
-  await page.getByLabel('Event timezone', { exact: true }).fill('America/New_York');
+  await page.locator('.studio-date-editor').getByRole('combobox', { name: 'Event timezone', exact: true }).fill('America/New_York');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.locator('.studio-save-status')).toHaveAttribute('data-phase', 'saved');
   await page.getByRole('button', { name: 'Preview invitation', exact: true }).click();
@@ -73,7 +72,7 @@ for (const status of [401,409,503]) test(`save ${status} retains date/program ed
   await phase8Fixtures(page);
   await page.route('**/api/v1/invitations/101', route => route.request().method() === 'PUT' ? route.fulfill({ status, json: { message: 'Simulated save rejection' } }) : route.fallback());
   await page.goto('/app/events/101/invitation?mode=guided');
-  await page.getByRole('button', { name: /Design & content/ }).click(); await page.getByRole('button', { name: 'Save the date & calendar', exact: true }).click();
+  await chooseStudioSection(page, 'scheduleVenue', 'Save the date & calendar');
   await page.getByLabel('Subtitle', { exact: true }).fill('Keep my unsaved date text');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.locator('.studio-save-status')).toHaveAttribute('data-phase', status === 401 ? 'expired' : status === 409 ? 'conflict' : 'failed');
@@ -84,14 +83,14 @@ for (const status of [401,409,503]) test(`save ${status} retains date/program ed
 test('program visibility round trip keeps saved days and ceremonies', async ({ page }) => {
   const { events } = await phase8Fixtures(page);
   await page.goto('/app/events/101/invitation?mode=guided');
-  await page.getByRole('button', { name: /Design & content/ }).click(); await page.getByRole('button', { name: 'Program', exact: true }).click();
+  await chooseStudioSection(page, 'scheduleVenue', 'Schedule');
   await page.getByLabel('Show program section', { exact: true }).uncheck();
   await page.getByRole('button', { name: 'Save', exact: true }).click(); await expect(page.locator('.studio-save-status')).toHaveAttribute('data-phase', 'saved');
   expect(JSON.parse(events.get(101).contentJson).schedule).toHaveLength(2);
   await page.goto('/i/review-celestial'); await activateOpening(page);
   await expect(page.locator('.kp-program')).toHaveCount(0);
   await page.goto('/app/events/101/invitation?mode=guided');
-  await page.getByRole('button', { name: /Design & content/ }).click(); await page.getByRole('button', { name: 'Program', exact: true }).click();
+  await chooseStudioSection(page, 'scheduleVenue', 'Schedule');
   await page.getByLabel('Show program section', { exact: true }).check();
   await page.getByRole('button', { name: 'Save', exact: true }).click(); await expect(page.locator('.studio-save-status')).toHaveAttribute('data-phase', 'saved');
   await page.goto('/i/review-celestial'); await activateOpening(page);
@@ -100,7 +99,7 @@ test('program visibility round trip keeps saved days and ceremonies', async ({ p
 
 test('offline retry retains the date settings until the server acknowledges them', async ({ page, context }) => {
   await phase8Fixtures(page); await page.goto('/app/events/101/invitation?mode=guided');
-  await page.getByRole('button', { name: /Design & content/ }).click(); await page.getByRole('button', { name: 'Save the date & calendar', exact: true }).click();
+  await chooseStudioSection(page, 'scheduleVenue', 'Save the date & calendar');
   await context.setOffline(true);
   await page.getByLabel('Subtitle', { exact: true }).fill('My offline date settings');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
@@ -110,25 +109,24 @@ test('offline retry retains the date settings until the server acknowledges them
   await expect(page.locator('.studio-save-status')).toHaveAttribute('data-phase', 'saved');
 });
 
-test('Event Essential weddings author multiple days in the existing five-step guide', async ({ page }) => {
+test('Event Essential weddings author and restore multiple days in the Advanced Editor', async ({ page }) => {
   const { events } = await phase8Fixtures(page, { code: 'event-essential', content: { schedule: [] } });
   await page.goto('/app/events/101/invitation?mode=guided');
-  await page.getByRole('button', { name: /Design & content/ }).click();
   for (let index = 1; index <= 3; index++) await page.getByRole('button', { name: 'Add program day' }).click();
   await page.getByRole('group', { name: 'Day 3', exact: true }).getByRole('button', { name: 'Add ceremony' }).click();
   await page.getByLabel('Ceremony in English', { exact: true }).fill('Essential wedding ceremony');
   await page.getByRole('button', { name: 'Save details', exact: true }).click();
   await expect(page.getByText('Saved to event', { exact: true })).toBeVisible();
   const content = JSON.parse(events.get(101).contentJson); expect(content.programDays).toHaveLength(3); expect(content.schedule[0].titleEn).toBe('Essential wedding ceremony');
-  await page.reload(); await page.getByRole('button', { name: /Design & content/ }).click();
+  await page.reload();
   await expect(page.getByRole('group', { name: 'Day 3', exact: true })).toBeVisible();
 });
 
 test('program and date editor controls pass scoped accessibility checks', async ({ page }, info) => {
   await phase8Fixtures(page); await page.goto('/app/events/101/invitation?mode=guided');
-  await page.getByRole('button', { name: /Design & content/ }).click();
-  for (const [name, selector] of [['Program','.studio-program'], ['Save the date & calendar','.studio-date-editor']]) {
-    await page.getByRole('button', { name, exact: true }).click(); await expect(page.locator(selector)).toBeVisible();
+  for (const [name, selector] of [['Schedule','.studio-program'], ['Save the date & calendar','.studio-date-editor']]) {
+    await chooseStudioSection(page, 'scheduleVenue', name);
+    await expect(page.locator(selector)).toBeVisible();
     const result = await new AxeBuilder({ page }).include(selector).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
     await info.attach(`axe-${selector.slice(1)}.json`, { body: JSON.stringify(result, null, 2), contentType: 'application/json' });
     expect(result.violations.map(item => ({ rule: item.id, nodes: item.nodes.map(node => node.failureSummary) }))).toEqual([]);

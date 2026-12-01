@@ -101,7 +101,7 @@ describe("Workstream A — P0 Real iPhone Safari Blank-Screen Hotfix", () => {
     // Verify page content mounts properly without crashing
     await waitFor(() => {
       expect(
-        screen.getByRole("heading", { name: /បង្កើតកម្មវិធីរបស់អ្នក|Create Your Event/i })
+        screen.getByRole("heading", { name: /បង្កើតកម្មវិធី|Create an event/i })
       ).toBeInTheDocument();
       expect(screen.getAllByText(/Wedding|អាពាហ៍ពិពាហ៍/).length).toBeGreaterThan(0);
     });

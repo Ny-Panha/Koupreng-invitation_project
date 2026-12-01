@@ -315,7 +315,6 @@ export default function GuestsPage() {
     }
   };
 
-  const eventTitle = draftMatch?.title || backendInvitation?.title || null;
   const hasFilters = Boolean(search || groupFilter || categoryFilter || statusFilter);
   const statusOptions = [
     { value: "", label: "allGuests" },
@@ -337,7 +336,6 @@ export default function GuestsPage() {
     <main className="dash-main pe-guests-page guest-workspace">
       <header className="guest-page-header" role="presentation">
         <div>
-          {eventTitle && <p className="guest-event-name"><span aria-hidden="true" />{eventTitle}</p>}
           <h1>{t ? t("title") : "បញ្ជីភ្ញៀវកិត្តិយស"}</h1>
         </div>
         {canManageGuests && (
@@ -360,6 +358,7 @@ export default function GuestsPage() {
         )}
       </header>
 
+      <div className="guest-ledger-layout">
       {(!serverMode || overview) && <GuestStats guests={guests} summary={serverMode ? overview : undefined} t={key => serverMode ? ({ statTotalGuests: en ? 'Guest records' : 'កំណត់ត្រាភ្ញៀវ', statTotalSeats: en ? 'Reserved seats' : 'កៅអីកក់', statSent: en ? 'Marked sent / opened' : 'បានសម្គាល់ផ្ញើ / បើក' })[key] || t(key) : t(key)} />}
 
       <section className="guest-list-panel" aria-labelledby="guest-list-heading" aria-busy={loading || queryPending}>
@@ -490,6 +489,7 @@ export default function GuestsPage() {
         </div>
       )}
       </section>
+      </div>
 
       {guestFormOpen && canManageGuests && <GuestFormDialog key={`${eventId}:${editingGuest?.id ?? 'new'}`}
         guest={editingGuest} groups={groups} categories={categories} onSave={handleSaveGuest}

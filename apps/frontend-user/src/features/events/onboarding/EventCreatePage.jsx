@@ -29,7 +29,6 @@ import { invitationService } from "@/features/invitations/api/invitationApi";
 import { mediaService } from "@/features/invitations/api/mediaApi";
 import { templateCatalogService } from "@/features/templates/api/templateCatalogApi";
 import { getTemplateIntent, clearTemplateIntent, findMatchingTemplate, templateIntentFromParams } from "@/features/templates/model/templateIntent";
-import subscriptionService from "@/features/subscriptions/subscriptionService";
 import { paymentService } from "@/features/payments/paymentService";
 import { packagePrice } from "@/features/marketing/model/packagePresentation";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -116,7 +115,6 @@ function EventCreateSession({ user }) {
   const [intentNotice, setIntentNotice] = useState(hasUrlTemplate && !urlTemplateKey ? "invalid" : "");
   const [recommendations, setRecommendations] = useState([]);
   const [browsingDesigns, setBrowsingDesigns] = useState(false);
-  const [plan, setPlan] = useState(null);
   const [accessRetry, setAccessRetry] = useState(0);
   const [accessState, setAccessState] = useState(null);
   const access = accessState?.source === recommendations && accessState?.attempt === accessRetry ? accessState.values : {};
@@ -225,7 +223,6 @@ function EventCreateSession({ user }) {
   useEffect(() => {
     let active = true;
     templateCatalogService.list().then(items => { if (active) { setCatalog(items); setCatalogLoaded(true); } }).catch(() => { /* Recommendations remain independently usable. */ });
-    subscriptionService.current().then(value => { if (active) setPlan(value); }).catch(() => { /* Do not infer a subscription from unavailable account data. */ });
     return () => { active = false; };
   }, []);
 
@@ -375,12 +372,7 @@ function EventCreateSession({ user }) {
       return;
     }
     if (!continueWithoutPhoto && (mode !== "draft" || pendingEventId) && !photoFile) {
-      const msg = copy(
-        "សូមជ្រើសរើសរូបថតកម្មវិធីដើម្បីបង្កើត។",
-        "An event photo is required to complete event creation."
-      );
-      setPhotoError(msg);
-      setError(msg);
+      setPhotoError(copy("សូមជ្រើសរើសរូបថតគម្រប។", "Choose a cover photo."));
       scrollToStep(2, "event-photo-picker");
       return;
     }
@@ -446,7 +438,7 @@ function EventCreateSession({ user }) {
       clearTemplateIntent();
       try { sessionStorage.removeItem(storageKey); } catch { /* A successful backend save must still open its workspace. */ }
       feedback.success({ title: copy('បានបង្កើតកម្មវិធី', 'Event created'), description: copy('ពង្រាងឯកជនរបស់អ្នកត្រូវបានរក្សាទុក។ បន្តកែរចនាសំបុត្រអញ្ជើញ។', 'Your private draft is saved. Continue personalizing your invitation.') });
-      navigate(mode === "draft" && !continueWithoutPhoto ? eventPath(eventId) : `${eventPath(eventId)}/invitation?mode=guided`, { replace: true, state: { createdEvent: mode !== 'draft' } });
+      navigate(mode === "draft" && !continueWithoutPhoto ? eventPath(eventId) : eventPath(eventId, "invitation"), { replace: true, state: { createdEvent: mode !== 'draft' } });
     } catch (err) { if (isCurrent()) {
       if (!pendingEventId && [400, 422].includes(err.status)) {
         setCreateAttempt(null); persistSetup({ createAttempt: null });
@@ -496,24 +488,12 @@ function EventCreateSession({ user }) {
         {copy("កម្មវិធីរបស់ខ្ញុំ", "My Events")}
       </Link>
       <header className="workspace-heading">
-        <h1>{copy("បង្កើតកម្មវិធីរបស់អ្នក", "Bring your event together")}</h1>
+        <h1>{copy("បង្កើតកម្មវិធី", "Create an event")}</h1>
       </header>
 
       {/* Modern Accessible Multi-Step Progress Stepper */}
       <div className="event-wizard-stepper-wrap" role="region" aria-label={copy("ដំណើរការបង្កើតកម្មវិធី", "Creation progress")}>
         <div className="event-wizard-stepper-inner">
-          <div className="event-wizard-progress-track">
-            <div
-              className="event-wizard-progress-bar"
-              role="progressbar"
-              aria-label={copy("ជំហានរុករកកម្មវិធី", "Event setup navigation progress")}
-              aria-valuenow={currentStep * 20}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuetext={copy(`ជំហានទី ${currentStep} នៃ 5`, `Step ${currentStep} of 5`)}
-              style={{ width: `${currentStep * 20}%` }}
-            />
-          </div>
           <nav className="event-wizard-steps" aria-label={copy("ជំហានបង្កើតកម្មវិធី", "Event creation steps")}>
             {stepsMeta.map(step => {
               const isCompleted = completedSteps.includes(step.id);
@@ -528,9 +508,10 @@ function EventCreateSession({ user }) {
                   disabled={saving}
                 >
                   <span className="event-wizard-step-num" aria-hidden="true">
-                    {isCompleted ? <Check size={14} strokeWidth={2.5} /> : step.id}
+                    {isCompleted && !isActive ? <Check size={14} strokeWidth={2.5} /> : step.id}
                   </span>
-                  <span className="event-wizard-step-label">{step.label}</span>
+                  <span className="event-wizard-step-label" aria-hidden="true">{step.short}</span>
+                  <span className="sr-only">{step.label}</span>
                 </button>
               );
             })}
@@ -538,6 +519,9 @@ function EventCreateSession({ user }) {
         </div>
       </div>
 
+      {storageError && <p className="event-save-note" role="alert">
+                {copy("កម្មវិធីរុករកមិនអាចរក្សាទុកព័ត៌មានបានទេ។ សូមកុំបិទផ្ទាំងនេះពេលរក្សាទុក។", "Keep this tab open. Refresh recovery is unavailable.")}
+              </p>}
       {account.verified && <QuotaProgress usage={account.value?.quotas?.invitations} resource="invitations" scope="ACCOUNT" />}
 
       {needsCoverReselection && currentStep > 2 && <div className="workspace-notice event-retry-banner">
@@ -547,7 +531,7 @@ function EventCreateSession({ user }) {
         </button>
       </div>}
 
-              {pendingEventId && (
+              {pendingEventId && !saving && (
                 <div className="event-retry-banner workspace-notice" role="alert">
                   <p>
                     {pendingVerified ? copy(
@@ -582,12 +566,12 @@ function EventCreateSession({ user }) {
                   <p>{copy("ព័ត៌មានរបស់អ្នកនៅតែរក្សាទុក។ អ្នកអាចព្យាយាមរក្សាទុកម្ដងទៀតបាន។", "Your details are retained. You can retry saving safely.")}</p>
                 </div>
               )}
-      {Boolean(createAttempt || pendingEventId) && <p className="workspace-notice" role="status">{copy("ការព្យាយាមម្ដងទៀត ប្រើព័ត៌មានដែលបានដាក់ស្នើដំបូង។ កែប្រែក្រោយពេលស្ដារកម្មវិធីរួច។", "Retry uses your original submitted details. Edit the saved event in its workspace after recovery.")}</p>}
+      {!saving && Boolean(createAttempt || pendingEventId) && <p className="workspace-notice" role="status">{copy("ការព្យាយាមម្ដងទៀត ប្រើព័ត៌មានដែលបានដាក់ស្នើដំបូង។ កែប្រែក្រោយពេលស្ដារកម្មវិធីរួច។", "Retry uses your original submitted details. Edit the saved event in its workspace after recovery.")}</p>}
       {submitted && Object.keys(allErrors).length > 0 && <div className="workspace-notice event-error-summary" role="alert" aria-label={copy("ពិនិត្យព័ត៌មានកម្មវិធី", "Check event details")}>
         <p>{copy("សូមពិនិត្យព័ត៌មានទាំងនេះ៖", "Check these event details:")}</p>
         <ul>{Object.entries(allErrors).map(([key, message]) => <li key={key}><button type="button" onClick={() => scrollToStep(fieldStep(key), `event-${key}`)}>{message}</button></li>)}</ul>
       </div>}
-      <form id={formId} noValidate onSubmit={event => { event.preventDefault(); if (currentStep < 5) goToStep(currentStep + 1); else save("create"); }} aria-busy={saving} className="event-create-layout">
+      <form id={formId} noValidate onSubmit={event => { event.preventDefault(); if (currentStep < 5) goToStep(currentStep + 1); else save("create"); }} aria-busy={saving} className="event-create-layout" data-review={currentStep === 5}>
         <fieldset disabled={saving} className="event-create-sections">
           
           {/* STEP 1: CHOOSE EVENT TYPE */}
@@ -600,12 +584,7 @@ function EventCreateSession({ user }) {
             hidden={currentStep !== 1}
           >
             <div className="event-step-header">
-              <div className="event-step-badge-wrap">
-                <span className="event-step-badge">{copy("ជំហានទី ១", "Step 1")}</span>
-                <span className="event-step-indicator-text">{copy("ជ្រើសរើសប្រភេទកម្មវិធី", "Choose celebration type")}</span>
-              </div>
               <h2 id="event-type-title">{copy("ប្រភេទកម្មវិធី", "What are you celebrating?")}</h2>
-              <p className="workspace-muted">{copy("ជ្រើសរើសប្រភេទកម្មវិធី ដើម្បីបង្ហាញទម្រង់ព័ត៌មាន និងគំរូសំបុត្រដែលត្រូវគ្នា។", "Select your celebration type to customize relevant fields and compatible invitation designs.")}</p>
             </div>
             <div className="event-type-grid">
               {EVENT_TYPES.map(([value, kh, english]) => {
@@ -638,10 +617,7 @@ function EventCreateSession({ user }) {
             hidden={currentStep !== 2}
           >
             <div className="event-step-header">
-              <div className="workspace-section-heading">
-                <h2 id="event-information-title">{copy("ព័ត៌មានកម្មវិធី", "Event essentials")}</h2>
-                <span className="workspace-muted">{copy("* ត្រូវបំពេញសម្រាប់បង្កើតកម្មវិធី", "* Required to create")}</span>
-              </div>
+              <h2 id="event-information-title">{copy("ព័ត៌មានកម្មវិធី", "Event essentials")}</h2>
             </div>
             {needsCoverReselection && currentStep === 2 && <p className="workspace-notice event-draft-photo-notice" role="status">{coverReselectionNotice}</p>}
             <EventFields
@@ -677,9 +653,9 @@ function EventCreateSession({ user }) {
               en={en}
             />
             <details className="workspace-section event-additional">
-              <summary>{copy("ព័ត៌មានបន្ថែម (មិនបាច់បំពេញ)", "A personal touch (optional)")}</summary>
+              <summary>{copy("សារអញ្ជើញ", "Invitation message")}</summary>
               <label>
-                {copy("សារអញ្ជើញ ឬការពិពណ៌នា", "Invitation message or description")}
+                {copy("សារជូនភ្ញៀវ", "Welcome message")}
                 <textarea
                   rows={4}
                   maxLength={5000}
@@ -693,7 +669,9 @@ function EventCreateSession({ user }) {
           </section>
 
           <section id="step-3-schedule" tabIndex={-1} hidden={currentStep !== 3} className="workspace-section event-step-section" aria-labelledby="event-schedule-title">
-            <div className="event-step-header"><span className="event-step-badge">{copy("ជំហានទី ៣", "Step 3")}</span><h2 id="event-schedule-title">{copy("ពេលវេលា និងទីកន្លែងជួបជុំ", "A time and place to gather")}</h2><p className="workspace-muted">{copy("កំណត់ពេលវេលា និងទីតាំងសម្រាប់ភ្ញៀវរបស់អ្នក។", "Set the schedule and help your guests find their way.")}</p></div>
+            <div className="event-step-header">
+              <h2 id="event-schedule-title">{copy("កាលបរិច្ឆេទ និងទីតាំង", "Date and venue")}</h2>
+            </div>
             <EventFields form={form} setForm={setForm} type={type} en={en} scope="schedule" errors={errors} onBlur={key => setTouched(current => ({ ...current, [key]: true }))} disabled={Boolean(pendingEventId || createAttempt)} />
           </section>
 
@@ -708,16 +686,11 @@ function EventCreateSession({ user }) {
             hidden={currentStep !== 4}
           >
             <div className="event-step-header" ref={step3Ref}>
-              <div className="event-step-badge-wrap">
-                <span className="event-step-badge">{copy("ជំហានទី ៤", "Step 4")}</span>
-                <span className="event-step-indicator-text">{copy("រចនាប័ទ្ម & សំបុត្រអញ្ជើញ", "Style & Invitation design")}</span>
-              </div>
-              <h2 id="event-templates-title">{copy("គំរូដែលសាកសមសម្រាប់កម្មវិធីរបស់អ្នក", "Invitations that fit")}</h2>
-              <p className="workspace-muted">{copy("គំរូទាំងនេះគាំទ្រប្រភេទកម្មវិធី និងភាសាដែលអ្នកជ្រើសរើស។", "These templates support your event type and invitation language.")}</p>
+              <h2 id="event-templates-title">{copy("ជ្រើសរើសគំរូសំបុត្រអញ្ជើញ", "Choose an invitation")}</h2>
             </div>
 
             <details className="event-preferences-disclosure">
-              <summary>{copy("រចនាប័ទ្ម ភាសា និងតម្លៃគំរូ", "Design style, language and price preferences")}</summary>
+              <summary>{copy("តម្រងគំរូ", "Filter invitations")}</summary>
               <div className="event-preferences">
                 <label>
                   {copy("រចនាប័ទ្ម", "Design style")}
@@ -898,12 +871,7 @@ function EventCreateSession({ user }) {
             hidden={currentStep !== 5}
           >
             <div className="event-step-header">
-              <div className="event-step-badge-wrap">
-                <span className="event-step-badge">{copy("ជំហានទី ៥", "Step 5")}</span>
-                <span className="event-step-indicator-text">{copy("ជំហានចុងក្រោយ", "Final step")}</span>
-              </div>
               <h2 id="event-review-title">{copy("ពិនិត្យ និងបង្កើតកម្មវិធី", "Review and create your event")}</h2>
-              <p className="workspace-muted">{copy("ពិនិត្យព័ត៌មានទាំងអស់មុនបង្កើតកម្មវិធី។ អ្នកអាចកែប្រែបានគ្រប់ពេលពីកន្លែងគ្រប់គ្រង។", "Review your celebration details before creating. You can edit anytime from your workspace.")}</p>
             </div>
 
             <div className="event-review-card">
@@ -1026,21 +994,9 @@ function EventCreateSession({ user }) {
                           ? copy("ផ្នែកក្រោម", "Bottom")
                           : copy("កណ្ដាល", "Center")}
                       </span>
-                      <small className="workspace-muted">
-                        {copy("នឹងត្រូវបង្ហាញលើកាតកម្មវិធី និងសំបុត្រអញ្ជើញ", "Appears on event card & invitation")}
-                      </small>
                     </div>
                   </div>
-                ) : (
-                  <div className="event-review-photo-empty">
-                    <p className="workspace-muted">
-                      {copy(
-                        "មិនទាន់មានរូបថត (ចាំបាច់សម្រាប់ការបង្កើតកម្មវិធី)",
-                        "No photo selected (Required to create event)"
-                      )}
-                    </p>
-                  </div>
-                )}
+                ) : null}
               </div>
 
               {/* Template & Style Review */}
@@ -1105,75 +1061,28 @@ function EventCreateSession({ user }) {
               <p className="workspace-muted">
                 {copy("កម្មវិធីនឹងត្រូវរក្សាទុកជាឯកជន។ បន្ថែមភ្ញៀវ និងផ្សព្វផ្សាយពីកន្លែងគ្រប់គ្រងកម្មវិធី។", "Your event starts as a private draft. Add guests and publish from its workspace.")}
               </p>
-              <p className="event-save-note" role="status">
-                {storageError
-                  ? copy("កម្មវិធីរុករកមិនអាចរក្សាទុកព័ត៌មានបានទេ។ សូមកុំបិទផ្ទាំងនេះពេលរក្សាទុក។", "This browser cannot retain your setup or retry identity. Keep this tab open while saving; refresh recovery is unavailable.")
-                  : copy("ព័ត៌មានត្រូវបានរក្សាទុកក្នុងផ្ទាំងនេះ ខណៈអ្នកកំពុងបំពេញ។", "Your setup is kept in this tab while you work.")}
-              </p>
             </div>
           </section>
         </fieldset>
 
-        {/* Desktop Sticky Live Specimen & Summary Sidebar */}
-        <aside className="event-create-summary workspace-section" aria-label={copy("សង្ខេបកម្មវិធី", "Event summary")}>
-          <h2>{copy("កម្មវិធីរបស់អ្នក", "Your event")}</h2>
-          <div className="event-create-specimen" aria-hidden="true">
-            <div className="event-specimen-media">
-              {photoPreviewUrl ? (
-                <img
-                  src={safeIntroMedia(photoPreviewUrl) || undefined}
-                  alt=""
-                  style={{ objectPosition: photoFocalPoint }}
-                />
-              ) : (
-                <div className="event-specimen-monogram">
-                  <span>{EVENT_TYPES.find(row => row[0] === type)?.[en ? 2 : 1]}</span>
-                </div>
-              )}
+        {currentStep < 5 && <aside className="event-create-summary workspace-section" aria-label={copy("សង្ខេបកម្មវិធី", "Event summary")}>
+          <div className="event-create-specimen">
+            <div className="event-specimen-media" aria-hidden="true">
+              {photoPreviewUrl ? <img src={safeIntroMedia(photoPreviewUrl) || undefined} alt="" style={{ objectPosition: photoFocalPoint }} />
+                : <div className="event-specimen-monogram"><Calendar size={44} strokeWidth={1} /></div>}
             </div>
             <div className="event-specimen-caption">
-              <strong>{form.title || copy("ចំណងជើងសំបុត្រអញ្ជើញ", "Your invitation title")}</strong>
-              <span>{form.eventDate ? `${form.eventDate}${form.venueName ? ` · ${form.venueName}` : ""}` : (form.venueName || selectedTemplate?.name || copy("ជំហានរចនាផ្ទាល់ខ្លួន", "Live design folio"))}</span>
+              <span>{EVENT_TYPES.find(row => row[0] === type)?.[en ? 2 : 1]}</span>
+              {form.title && <strong>{form.title}</strong>}
+              {(form.eventDate || form.venueName) && <span>{[form.eventDate, form.venueName].filter(Boolean).join(" · ")}</span>}
+              {selectedTemplate && <span>{selectedTemplate.name}</span>}
             </div>
           </div>
-          <dl>
-            <div>
-              <dt>{copy("ប្រភេទ", "Type")}</dt>
-              <dd>{EVENT_TYPES.find(row => row[0] === type)?.[en ? 2 : 1]}</dd>
-            </div>
-            <div>
-              <dt>{copy("ឈ្មោះ", "Title")}</dt>
-              <dd>{form.title || copy("មិនទាន់បំពេញ", "Not added yet")}</dd>
-            </div>
-            <div>
-              <dt>{copy("រូបថត", "Photo")}</dt>
-              <dd>{photoFile ? photoFile.name : copy("មិនទាន់ជ្រើសរើស", "Not chosen yet")}</dd>
-            </div>
-            <div>
-              <dt>{copy("កាលបរិច្ឆេទ", "Date")}</dt>
-              <dd>{form.eventDate || copy("មិនទាន់កំណត់", "Not set yet")}</dd>
-            </div>
-            <div>
-              <dt>{copy("គំរូ", "Invitation")}</dt>
-              <dd>{selectedTemplate?.name || copy("មិនទាន់ជ្រើសរើស", "Choose a template")}</dd>
-            </div>
-            <div>
-              <dt>{copy("កញ្ចប់", "Subscription")}</dt>
-              <dd>
-                {plan?.active && plan?.status === "ACTIVE" && plan?.paymentStatus === "PAID"
-                  ? plan.packagePlan?.packageName
-                  : copy("សិទ្ធិនឹងត្រូវពិនិត្យពេលរក្សាទុក", "Eligibility checked when saving")}
-              </dd>
-            </div>
-          </dl>
-          <p className="workspace-muted">
-            {copy("សម្រាប់ព្រាង ត្រូវការតែឈ្មោះកម្មវិធី។", "Only a title is needed to save a draft.")}
-          </p>
-        </aside>
+        </aside>}
       </form>
 
       <footer className="event-wizard-navigation" aria-label={copy("ការរុករកជំហាន", "Wizard step navigation")}>
-        <div className="event-wizard-position" role="status">{copy(`ជំហានទី ${currentStep} នៃ 5`, `Step ${currentStep} of 5`)}<small>{stepsMeta[currentStep - 1].label}</small></div>
+        <div className="event-wizard-position" role="status">{copy(`ជំហានទី ${currentStep} នៃ 5`, `Step ${currentStep} of 5`)}</div>
         <div className="event-wizard-buttons">
           <button type="button" className="workspace-button" disabled={saving || currentStep === 1} onClick={() => scrollToStep(currentStep - 1)}><ArrowLeft size={17} aria-hidden="true" />{copy("ថយក្រោយ", "Back")}</button>
           <button type="button" className="workspace-button" disabled={saving || Boolean((pendingEventId || createAttempt) && creationMode !== "draft")} onClick={() => save("draft")}>{saving && submitted === 'draft' ? copy("កំពុងរក្សាទុក…", "Saving…") : copy("រក្សាទុកព្រាង", "Save draft")}</button>

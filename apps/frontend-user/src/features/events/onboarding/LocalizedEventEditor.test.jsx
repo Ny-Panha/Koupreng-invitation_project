@@ -15,7 +15,9 @@ afterEach(() => { cleanup(); useLanguageStore.setState({ lang: 'en' }); });
 
 it('switches interface language without changing the authored locale or unsaved translations', () => {
   render(<Editor />);
-  expect(screen.getByRole('heading', { name: 'ភាសាខ្មែរ និងអង់គ្លេស' })).toBeInTheDocument();
+  const translations = screen.getByText('ការបកប្រែសំបុត្រអញ្ជើញ').closest('details');
+  expect(translations).not.toHaveAttribute('open');
+  translations.open = true;
   fireEvent.click(screen.getByRole('button', { name: 'ភាសាអង់គ្លេស', exact: true }));
   fireEvent.change(screen.getByLabelText('ភាសាអង់គ្លេស ចំណងជើងកម្មវិធី', { exact: true }), { target: { value: 'Sokha’s birthday' } });
   const before = JSON.parse(screen.getByTestId('form').textContent);
@@ -31,5 +33,6 @@ it('switches interface language without changing the authored locale or unsaved 
 
 it('keeps the English publication permission gate while localizing its label', () => {
   render(<Editor isOwner={false} />);
+  screen.getByText('ការបកប្រែសំបុត្រអញ្ជើញ').closest('details').open = true;
   expect(screen.getByRole('checkbox', { name: 'ផ្សព្វផ្សាយជាភាសាអង់គ្លេស' })).toBeDisabled();
 });

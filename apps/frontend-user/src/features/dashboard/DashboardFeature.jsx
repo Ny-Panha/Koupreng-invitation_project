@@ -292,19 +292,18 @@ export default function DashboardFeature() {
   return <main className="dash-main pe-dashboard-page event-overview overview-command-center" aria-busy={state.loading}>
     {state.loading && <LoadingRegion label={label("Refreshing…", "កំពុងធ្វើបច្ចុប្បន្នភាព…")} />}
     {state.error && <ErrorState message={state.error} onRetry={() => loadData(selectedInvId)} />}
-    <header className="dash-page-header"><div><h1>{label("Event overview", "ទិដ្ឋភាពទូទៅនៃកម្មវិធី")}</h1></div></header>
+
     {actionError && <p className="workspace-notice" role="alert">{actionError}</p>}
-    <div className="overview-command-layout">
     <section className="overview-hero" aria-label={label('Your celebration', 'កម្មវិធីរបស់អ្នក')}>
       <div className="overview-cover" aria-hidden="true">
-        <EventIdentityArtwork event={invitation} alt="" />
+        <EventIdentityArtwork event={invitation} alt="" loading="eager" useTemplateArtwork />
       </div>
       <div className="overview-hero-content">
         <div className="overview-event-labels">
           <span className={`event-status-pill badge-${publicationStatus.tone}`}>{publicationStatus.label}</span>
           <span className="workspace-muted">{EVENT_TYPES.find(type => type[0] === invitation.eventType)?.[english ? 2 : 1]}</span>
         </div>
-        <h2>{stats.title}</h2>
+        <h1>{stats.title}</h1>
         {stats.couple && !stats.title.includes(stats.couple) && (
           <p className="overview-couple-names">
             <Heart size={14} aria-hidden="true" />
@@ -327,7 +326,7 @@ export default function DashboardFeature() {
         {timeRemaining.hasDate && !timeRemaining.isPast && (
           <p className="workspace-muted overview-countdown-pill">
             <Sparkles size={13} aria-hidden="true" />
-            <span>{timeRemaining.days} {label("days to your celebration", "ថ្ងៃទៀតដល់កម្មវិធីរបស់អ្នក")}</span>
+            <span>{timeRemaining.days.toLocaleString(english ? "en-US" : "km-KH")} {label("days to go", "ថ្ងៃទៀតដល់កម្មវិធី")}</span>
           </p>
         )}
         {timeRemaining.hasDate && timeRemaining.isPast && (
@@ -336,6 +335,7 @@ export default function DashboardFeature() {
           </p>
         )}
         <div className="overview-actions">
+          <Link className="workspace-button primary" to={eventPath(stats.id, primaryAction.module)}>{primaryAction.title}<ArrowRight size={17} aria-hidden="true" /></Link>
           <Link className="workspace-button" to={eventPath(stats.id, "preview")}>
             <Eye size={18} />
             {label("Preview", "មើលជាមុន")}
@@ -359,7 +359,7 @@ export default function DashboardFeature() {
                 {publishing ? label("Updating…", "កំពុងកែប្រែ…") : label("Unpublish invitation", "ផ្អាកផ្សាយសំបុត្រអញ្ជើញ")}
               </button>
             ) : (
-              <Link className="workspace-button" to={`${eventPath(stats.id,'invitation')}?mode=guided`}>
+              <Link className="workspace-button" to={eventPath(stats.id, "invitation")}>
                 {label("Review and publish", "ពិនិត្យ និងផ្សព្វផ្សាយ")}
               </Link>
             )}
@@ -372,15 +372,6 @@ export default function DashboardFeature() {
         </details>
       </div>
     </section>
-    <aside className="overview-next" aria-labelledby="overview-next-title">
-      <div className="overview-next-top"><span>{label('Event preparation', 'ការរៀបចំកម្មវិធី')}</span><span>{preparation.filter(step => step.done).length}/{preparation.length}</span></div>
-      <div className="overview-preparation-segments" aria-hidden="true">{preparation.map(step => <span key={step.title} className={step.done ? 'is-complete' : ''} />)}</div>
-      <h2 id="overview-next-title">{primaryAction.title}</h2>
-      <p>{stats.status === 'PUBLISHED' ? label('Your invitation is published. Keep your guest list and event-day plans up to date.', 'សំបុត្រអញ្ជើញបានផ្សព្វផ្សាយ។ ធ្វើបច្ចុប្បន្នភាពបញ្ជីភ្ញៀវ និងផែនការថ្ងៃកម្មវិធី។') : label('Bring the details together, then share your invitation with the people who matter.', 'បំពេញព័ត៌មាន រួចចែករំលែកសំបុត្រអញ្ជើញជាមួយមនុស្សជាទីស្រឡាញ់។')}</p>
-      <Link className="overview-next-action" to={eventPath(stats.id, primaryAction.module)}>{primaryAction.title}<ArrowRight size={18} aria-hidden="true" /></Link>
-      {timeRemaining.hasDate && !timeRemaining.isPast && <div className="overview-days"><strong>{timeRemaining.days.toLocaleString(english ? 'en-US' : 'km-KH')}</strong><span>{label('days until your event', 'ថ្ងៃទៀតដល់កម្មវិធី')}</span><CalendarDays size={24} aria-hidden="true" /></div>}
-    </aside>
-    </div>
     <section className="overview-metrics" aria-label={label("Event activity", "សកម្មភាពកម្មវិធី")}>
       <Link to={eventPath(stats.id, "guests")} className="overview-metric-card">
         <div className="overview-metric-heading">
@@ -400,11 +391,7 @@ export default function DashboardFeature() {
           <CheckCircle2 className="overview-metric-icon" size={20} aria-hidden="true" />
         </div>
         <strong>{stats.rsvpYes ?? label("Unavailable", "មិនមានទិន្នន័យ")}</strong>
-        <span className="overview-metric-sub">
-          {stats.rsvpRate !== null
-            ? `${stats.rsvpRate}% ${label("attending", "នឹងមកចូលរួម")}`
-            : label("Awaiting reply", "រង់ចាំការឆ្លើយតប")}
-        </span>
+        {stats.rsvpRate !== null && <span className="overview-metric-sub">{stats.rsvpRate}% {label("attending", "នឹងមកចូលរួម")}</span>}
       </Link>
       <Link to={eventPath(stats.id, "rsvp")} className="overview-metric-card">
         <div className="overview-metric-heading">
@@ -412,9 +399,6 @@ export default function DashboardFeature() {
           <Clock3 className="overview-metric-icon" size={20} aria-hidden="true" />
         </div>
         <strong>{stats.rsvpPending ?? label("Unavailable", "មិនមានទិន្នន័យ")}</strong>
-        <span className="overview-metric-sub">
-          {label("Awaiting reply", "មិនទាន់ឆ្លើយតប")}
-        </span>
       </Link>
       <Link to={eventPath(stats.id, "check-in")} className="overview-metric-card">
         <div className="overview-metric-heading">
@@ -422,11 +406,7 @@ export default function DashboardFeature() {
           <ScanLine className="overview-metric-icon" size={20} aria-hidden="true" />
         </div>
         <strong>{stats.checkedInCount ?? label("Unavailable", "មិនមានទិន្នន័យ")}</strong>
-        <span className="overview-metric-sub">
-          {stats.guestTotal > 0 && stats.checkedInCount !== null
-            ? `${Math.round((stats.checkedInCount / stats.guestTotal) * 100)}% ${label("of guest records", "នៃកំណត់ត្រាភ្ញៀវ")}`
-            : label("Ready for reception", "ត្រៀមសម្រាប់ពិធី")}
-        </span>
+        {stats.guestTotal > 0 && stats.checkedInCount !== null && <span className="overview-metric-sub">{Math.round((stats.checkedInCount / stats.guestTotal) * 100)}% {label("of guest records", "នៃកំណត់ត្រាភ្ញៀវ")}</span>}
       </Link>
     </section>
     {(state.budgetItems.length > 0 || state.gifts.length > 0) && <section className="overview-finance" aria-label={label('Recorded finances', 'ហិរញ្ញវត្ថុដែលបានកត់ត្រា')}>
@@ -451,19 +431,17 @@ export default function DashboardFeature() {
         </Link>
       )}
     </section>}
-    <RsvpComposition dashboard={state.dashboard} en={english} />
-    <section className="overview-columns">
+    <RsvpComposition dashboard={state.dashboard} en={english} eventId={stats.id} />
       <div className="workspace-section overview-preparation">
         <div className="workspace-section-heading">
           <h2>{stats.status === "PUBLISHED" ? label("Next steps", "ជំហានបន្ទាប់") : label("Prepare your celebration", "រៀបចំកម្មវិធីរបស់អ្នក")}</h2>
-          <span className="workspace-badge">{preparation.filter(step => step.done).length}/{preparation.length}</span>
+          <span className="overview-preparation-count" aria-label={label("Completed tasks", "កិច្ចការរួចរាល់")}>{preparation.filter(step => step.done).length}/{preparation.length}</span>
         </div>
         <ol className="overview-checklist">
           {(stats.status === "PUBLISHED" ? [...preparation.slice(3), ...preparation.slice(0, 3)] : preparation).map(step => (
             <li key={step.module + step.title} className={step.done ? "is-done" : ""}>
               {step.done ? <CheckCircle2 size={22} aria-label={label("Complete", "រួចរាល់")} /> : <Circle size={22} aria-label={label("To do", "ត្រូវធ្វើ")} />}
-              <Link to={eventPath(stats.id, step.module)}><strong>{step.title}</strong></Link>
-              <ArrowRight size={16} aria-hidden="true" />
+              <Link to={eventPath(stats.id, step.module)}>{step.title}<ArrowRight size={16} aria-hidden="true" /></Link>
             </li>
           ))}
         </ol>
@@ -487,14 +465,12 @@ export default function DashboardFeature() {
           ))}
         </div>
       </div>
-    </section>
     {state.notifications.length > 0 && (
       <section className="workspace-section overview-notifications">
         <div className="workspace-section-heading">
           <h2>{text("notificationsTitle")}</h2>
           <Link to="/app/notifications" className="workspace-button">{text("notificationsViewAll")}</Link>
         </div>
-        {state.notifications.length ? (
           <ul className="overview-activity">
             {state.notifications.slice(0, 4).map((notification, index) => (
               <li key={notification.id || index}>
@@ -503,9 +479,6 @@ export default function DashboardFeature() {
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="workspace-muted">{text("notificationsEmpty")}</p>
-        )}
         <Link className="overview-report-link" to={eventPath(stats.id, "reports")}>
           <ChartColumn size={18} />
           {label("View event report", "មើលរបាយការណ៍កម្មវិធី")}

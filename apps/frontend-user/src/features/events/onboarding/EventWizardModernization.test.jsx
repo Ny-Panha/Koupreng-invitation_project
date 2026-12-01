@@ -65,7 +65,7 @@ describe('five-step event wizard', () => {
   async function start() {
     URL.createObjectURL = vi.fn(() => 'blob:fixture'); URL.revokeObjectURL = vi.fn();
     renderWizard();
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow','20');
+    expect(screen.getByRole('button', { name: 'Event Type' })).toHaveAttribute('aria-current', 'step');
   }
   function information() {
     fill('title','Koupreng Royal Wedding'); fill('groomName','Visal'); fill('brideName','Sophea');
@@ -87,7 +87,7 @@ describe('five-step event wizard', () => {
     fireEvent.click(await screen.findByRole('button',{name:/^(?:Select|Selected) Event Essential$/})); next();
     expect(screen.getByRole('heading',{name:'Review and create your event'})).toBeVisible();
     expect(screen.getByText('Visal & Sophea')).toBeVisible();
-    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow','100');
+    expect(screen.getByRole('button', { name: 'Review & Create' })).toHaveAttribute('aria-current', 'step');
   });
   it('keeps completed information when navigating backwards', async () => {
     await start(); next(); information();

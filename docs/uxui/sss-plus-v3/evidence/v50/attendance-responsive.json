@@ -1,0 +1,134 @@
+{
+  "combinations": [
+    {
+      "lang": "en",
+      "theme": "light",
+      "width": 320,
+      "overflow": 0,
+      "formHeight": 375,
+      "applyBottom": 520
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "width": 390,
+      "overflow": 0,
+      "formHeight": 263,
+      "applyBottom": 428
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "width": 667,
+      "overflow": 0,
+      "formHeight": 271,
+      "applyBottom": 432
+    },
+    {
+      "lang": "en",
+      "theme": "light",
+      "width": 1440,
+      "overflow": 0,
+      "formHeight": 217,
+      "applyBottom": 391
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "width": 320,
+      "overflow": 0,
+      "formHeight": 375,
+      "applyBottom": 520
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "width": 390,
+      "overflow": 0,
+      "formHeight": 263,
+      "applyBottom": 428
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "width": 667,
+      "overflow": 0,
+      "formHeight": 271,
+      "applyBottom": 432
+    },
+    {
+      "lang": "en",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": 0,
+      "formHeight": 217,
+      "applyBottom": 391
+    },
+    {
+      "lang": "kh",
+      "theme": "light",
+      "width": 320,
+      "overflow": 0,
+      "formHeight": 375,
+      "applyBottom": 520
+    },
+    {
+      "lang": "kh",
+      "theme": "light",
+      "width": 390,
+      "overflow": 0,
+      "formHeight": 263,
+      "applyBottom": 428
+    },
+    {
+      "lang": "kh",
+      "theme": "light",
+      "width": 667,
+      "overflow": 0,
+      "formHeight": 271,
+      "applyBottom": 432
+    },
+    {
+      "lang": "kh",
+      "theme": "light",
+      "width": 1440,
+      "overflow": 0,
+      "formHeight": 217,
+      "applyBottom": 391
+    },
+    {
+      "lang": "kh",
+      "theme": "dark",
+      "width": 320,
+      "overflow": 0,
+      "formHeight": 375,
+      "applyBottom": 520
+    },
+    {
+      "lang": "kh",
+      "theme": "dark",
+      "width": 390,
+      "overflow": 0,
+      "formHeight": 263,
+      "applyBottom": 428
+    },
+    {
+      "lang": "kh",
+      "theme": "dark",
+      "width": 667,
+      "overflow": 0,
+      "formHeight": 271,
+      "applyBottom": 432
+    },
+    {
+      "lang": "kh",
+      "theme": "dark",
+      "width": 1440,
+      "overflow": 0,
+      "formHeight": 217,
+      "applyBottom": 391
+    }
+  ],
+  "languageThemeScans": 4,
+  "violations": 0
+}

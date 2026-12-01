@@ -54,7 +54,6 @@ describe("RsvpDashboardPage Module", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Dara & Sophea Wedding")).toBeInTheDocument();
       expect(screen.getByText("Vireak")).toBeInTheDocument();
       expect(screen.getByText("Congratulations!")).toBeInTheDocument();
     });
@@ -87,6 +86,9 @@ describe("RsvpDashboardPage Module", () => {
       <Routes><Route path="/dashboard/invitations/:invitationId/rsvp" element={<RsvpDashboardPage />} /></Routes>
     </MemoryRouter>);
     expect(await screen.findByText("Unavailable")).toBeVisible();
+    const help = screen.getByText('How this is counted').closest('details');
+    expect(help).not.toHaveAttribute('open');
+    help.open = true;
     expect(screen.getByText(/confirmed replies are missing a party size/)).toBeVisible();
   });
 

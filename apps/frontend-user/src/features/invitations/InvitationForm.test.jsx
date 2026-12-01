@@ -458,7 +458,7 @@ describe("Phase 15 PublishReview password recovery and post-publish access updat
         slug: "vannak-kolab-101",
     };
 
-    it("keeps PublishReview open and focuses #publish-review-password on completePublishField, clears stale password across visibility switches, and handles backend Publish requirements missing: accessPassword", async () => {
+    it("keeps PublishReview open and focuses #publish-review-password after server rejection, clears stale password across visibility switches, and handles backend Publish requirements missing: accessPassword", async () => {
         invitationService.update.mockResolvedValue({ ...readyInvitation, updatedAt: "2027-01-01T00:00:01Z" });
         invitationService.publish.mockRejectedValueOnce(new Error("Publish requirements missing: accessPassword"));
 
@@ -493,12 +493,6 @@ describe("Phase 15 PublishReview password recovery and post-publish access updat
         expect(screen.getByRole("dialog", { name: "Review publication" })).toBeInTheDocument();
         expect(document.activeElement?.id).toBe("publish-review-password");
 
-        // Complete field button keeps PublishReview open and focuses password input
-        const completeBtns = screen.getAllByRole("button", { name: "Complete field" });
-        fireEvent.click(completeBtns[completeBtns.length - 1]);
-        expect(screen.getByRole("dialog", { name: "Review publication" })).toBeInTheDocument();
-        expect(document.activeElement?.id).toBe("publish-review-password");
-
         // Switching away from PASSWORD_PROTECTED clears stale typed password
         fireEvent.change(document.getElementById("publish-review-password"), { target: { value: "secret-123" } });
         expect(document.getElementById("publish-review-password")).toHaveValue("secret-123");
@@ -507,7 +501,7 @@ describe("Phase 15 PublishReview password recovery and post-publish access updat
         expect(document.getElementById("publish-review-password")).toHaveValue("");
     }, 15000);
 
-    it("lets published invitations reopen PublishReview via StudioGuide and save updated visibility", async () => {
+    it("lets published invitations reopen PublishReview from the sharing dialog and save updated visibility", async () => {
         invitationService.update.mockClear();
         invitationService.update.mockResolvedValue({
             ...readyInvitation,
@@ -529,16 +523,13 @@ describe("Phase 15 PublishReview password recovery and post-publish access updat
         }
 
         await act(async () => {
-            fireEvent.click(screen.getByRole("button", { name: /Guided creation/i }));
-        });
-        await act(async () => {
-            fireEvent.click(screen.getByRole("button", { name: /Publish & share/i }));
+            fireEvent.click(screen.getByRole("button", { name: "Share", exact: true }));
         });
 
         const editAccessBtn = await screen.findByRole("button", { name: /Visibility & password/i });
         fireEvent.click(editAccessBtn);
 
-        const dialog = screen.getByRole("dialog", { name: "Review publication" });
+        const dialog = screen.getByRole("dialog", { name: "Guest access" });
         expect(dialog).toBeInTheDocument();
         fireEvent.click(screen.getByLabelText(/Private/i));
 
@@ -602,6 +593,7 @@ describe("Phase 15 PublishReview password recovery and post-publish access updat
         expect(container.querySelector(".studio-save-status")?.getAttribute("data-phase")).toBe("saved");
 
         // Reopening Visibility & password shows empty password box + saved-password hint
+        if (!screen.queryByRole("dialog", { name: "Share invitation" })) fireEvent.click(screen.getByRole("button", { name: "Share", exact: true }));
         const editAccessBtn = await screen.findByRole("button", { name: /Visibility & password/i });
         fireEvent.click(editAccessBtn);
         expect(document.getElementById("publish-review-password")).toHaveValue("");
@@ -621,6 +613,7 @@ describe("Phase 15 PublishReview password recovery and post-publish access updat
         expect(container.querySelector(".studio-save-status")?.getAttribute("data-phase")).toBe("saved");
 
         // Reopening again confirms password cleared, and clicking Save omits accessPassword
+        fireEvent.click(screen.getByRole("button", { name: "Share", exact: true }));
         fireEvent.click(await screen.findByRole("button", { name: /Visibility & password/i }));
         expect(document.getElementById("publish-review-password")).toHaveValue("");
         await act(async () => {

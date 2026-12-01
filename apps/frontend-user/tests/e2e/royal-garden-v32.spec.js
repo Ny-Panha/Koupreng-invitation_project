@@ -40,7 +40,7 @@ async function capture(page, name) {
 test('RG32-01–25: Studio edits canonical dates, two program days and dress code through preview, save, reload and publication', async ({ page }) => {
   const { events } = await setup(page, { programDays: [], schedule: [], showDressCode: false, dressCode: null, dressColors: [] });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/app/events/101/invitation'); await page.getByRole('button', { name: 'Advanced editor', exact: true }).click();
+  await page.goto('/app/events/101/invitation'); await expect(page.getByRole('button', { name: 'Advanced editor', exact: true })).toHaveCount(0);
   await chooseStudioSection(page, 'scheduleVenue', 'Save the date & calendar');
   await page.getByLabel('Event date', { exact: true }).fill('2027-12-31');
   await page.getByLabel('Show calendar', { exact: true }).check();
@@ -76,7 +76,7 @@ test('RG32-01–25: Studio edits canonical dates, two program days and dress cod
   await page.getByRole('checkbox', { name: 'Show dress code', exact: true }).check(); await save(page);
   const saved = JSON.parse(events.get(101).contentJson); expect(saved.eventDate).toBe('2027-12-31'); expect(saved.programDays).toHaveLength(2);
   expect(saved.schedule[0]).toMatchObject({ enabled: false, titleEn: 'Disabled ceremony' }); expect(saved.dressCode.name).toBe('Owner formal attire');
-  await capture(page, 'studio-live-preview'); await page.reload(); await page.getByRole('button', { name: 'Advanced editor', exact: true }).click();
+  await capture(page, 'studio-live-preview'); await page.reload(); await expect(page.getByRole('button', { name: 'Advanced editor', exact: true })).toHaveCount(0);
   await chooseStudioSection(page, 'guestExperience', 'Dress code'); await expect(page.getByLabel('Dress code name', { exact: true })).toHaveValue('Owner formal attire');
   await open(page); await expect(page.locator('#rg-dressCode')).toContainText('Owner gold'); await expect(page.locator('.rg-calendar-date time')).toHaveAttribute('datetime', '2027-12-31');
   await page.getByRole('button', { name: 'Next month', exact: true }).click(); await page.locator('[data-date="2028-01-01"]').click();
@@ -154,7 +154,7 @@ test('RG32: new guest sections pass scoped WCAG checks and empty optional destin
   await setup(page); await open(page); await page.setViewportSize({ width: 390, height: 844 });
   const result = await new AxeBuilder({ page }).include('#rg-countdown').include('#rg-schedule').include('#rg-dressCode').include('#rg-gift').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();
   await info.attach('axe-v32.json', { body: JSON.stringify(result, null, 2), contentType: 'application/json' }); expect(result.violations).toEqual([]);
-  await page.goto('/app/events/101/invitation'); await page.getByRole('button', { name: 'Advanced editor', exact: true }).click();
+  await page.goto('/app/events/101/invitation'); await expect(page.getByRole('button', { name: 'Advanced editor', exact: true })).toHaveCount(0);
   await chooseStudioSection(page, 'scheduleVenue', 'Schedule'); await page.getByLabel('Show program section', { exact: true }).uncheck(); await save(page);
   await open(page); await expect(page.locator('#rg-schedule')).toHaveCount(0); await expect(page.locator('.rg-bottom-nav')).not.toContainText('Program');
   await expect(page.getByRole('button', { name: 'All wedding ceremonies', exact: true })).toHaveCount(0);

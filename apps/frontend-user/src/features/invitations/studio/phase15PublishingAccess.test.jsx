@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PublishReview from './PublishReview';
-import StudioGuide from './StudioGuide';
+import StudioSharing from './StudioSharing';
 import { publishReadiness } from './publishReadiness';
 
 vi.mock('@/features/invitations/api/invitationApi', () => ({
@@ -109,8 +109,12 @@ describe('Phase 15 access control, share atelier, and protected guest gate', () 
     );
 
     const confirmBtn = screen.getByRole('button', { name: 'Confirm publication' });
-    expect(confirmBtn).toBeDisabled();
-    expect(screen.getByRole('alert')).toHaveTextContent(/Set an access password/i);
+    expect(confirmBtn).toBeEnabled();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    fireEvent.click(confirmBtn);
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter an access password.');
+    expect(screen.getByLabelText(/Invitation access password/i)).toHaveFocus();
+    expect(onConfirm).not.toHaveBeenCalled();
 
     const pwInput = screen.getByLabelText(/Invitation access password/i);
     expect(pwInput).toHaveAttribute('type', 'password');
@@ -137,7 +141,7 @@ describe('Phase 15 access control, share atelier, and protected guest gate', () 
     expect(onConfirm).toHaveBeenCalledOnce();
   });
 
-  it('renders QR SVG preview, Telegram/WhatsApp share controls, Web Share, and Unpublish in StudioGuide step 4', async () => {
+  it('renders QR SVG preview, Telegram/WhatsApp share controls, Web Share, and Unpublish in the share dialog', async () => {
     const shareMock = vi.fn().mockResolvedValue(undefined);
     const onUnpublish = vi.fn();
     vi.stubGlobal('navigator', {
@@ -145,21 +149,17 @@ describe('Phase 15 access control, share atelier, and protected guest gate', () 
       clipboard: { writeText: vi.fn().mockResolvedValue(undefined) },
     });
 
-    const { container } = render(
-      <StudioGuide
+    render(
+      <StudioSharing open onClose={vi.fn()}
         english
-        mode="guided"
-        step={4}
-        sections={[]}
         checks={publishReadiness(completeForm)}
-        published
         visibility="PASSWORD_PROTECTED"
         publishedUrl="https://example.test/i/vannak-kolab"
         onUnpublish={onUnpublish}
       />
     );
 
-    expect(container.querySelector('.studio-qr-card svg')).toBeTruthy();
+    expect(screen.getByRole('dialog').querySelector('.studio-qr-card svg')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Download QR' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Telegram/i })).toHaveAttribute('href', expect.stringContaining('https://t.me/share/url'));
     expect(screen.getByRole('link', { name: /WhatsApp/i })).toHaveAttribute('href', expect.stringContaining('https://wa.me/'));
@@ -201,7 +201,7 @@ describe('Phase 15 access control, share atelier, and protected guest gate', () 
     });
   });
 
-  it('allows published invitations to update visibility/password in PublishReview and renders Visibility & password button in StudioGuide', () => {
+  it('allows published invitations to update visibility/password in PublishReview and renders Visibility & password button in the share dialog', () => {
     const onConfirm = vi.fn();
     const { unmount } = render(
       <PublishReview
@@ -229,23 +229,13 @@ describe('Phase 15 access control, share atelier, and protected guest gate', () 
 
     const onOpenPublish = vi.fn();
     render(
-      <StudioGuide
-        mode="guided"
-        step={4}
-        onStep={vi.fn()}
-        sections={['eventInfo', 'couple', 'venue', 'invitation', 'media']}
-        activeSection="invitation"
-        onSection={vi.fn()}
+      <StudioSharing open onClose={vi.fn()}
         english
         checks={publishReadiness(completeForm, true)}
         onField={vi.fn()}
-        onPreview={vi.fn()}
-        onGuests={vi.fn()}
-        onRsvp={vi.fn()}
         onPublish={onOpenPublish}
         onUnpublish={vi.fn()}
         visibility="PASSWORD_PROTECTED"
-        published
         publishedUrl="https://koupreng.example/i/vannak-kolab"
         saving={false}
         canPublish

@@ -15,7 +15,7 @@ function mount() { render(<MemoryRouter><EventContext.Provider value={{ eventId:
 it('shows current totals separately from dates with a truthful accessible chart equivalent', async () => {
   api.get.mockResolvedValue({ data }); mount();
   await screen.findByText('40.0%');
-  expect(screen.getByText(/independent of the selected dates/)).toBeInTheDocument();
+  expect(screen.getByText("All dates")).toBeVisible();
   expect(screen.getByRole('table',{name:'Daily attendance records'})).toBeInTheDocument();
   expect(screen.getByText(/not a history of every change/)).toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-10-22' } });
