@@ -155,35 +155,50 @@ $script:StartedDatabaseByScript = $false
 $script:DatabaseProcId = $null
 $script:DatabaseBinDir = $null
 
-# 1. Database Check & Start
-Write-Host "`n[1/4] Checking Database Service..." -ForegroundColor White
-$isPortOpen = $false
-try {
+function Test-DatabasePort {
     $tcpClient = New-Object System.Net.Sockets.TcpClient
-    $asyncResult = $tcpClient.BeginConnect("127.0.0.1", 3306, $null, $null)
-    $waitHandle = $asyncResult.AsyncWaitHandle.WaitOne(1000, $false)
-    if ($waitHandle -and $tcpClient.Connected) {
-        $isPortOpen = $true
-        $tcpClient.EndConnect($asyncResult)
+    try {
+        $asyncResult = $tcpClient.BeginConnect("127.0.0.1", 3306, $null, $null)
+        if ($asyncResult.AsyncWaitHandle.WaitOne(1000, $false)) {
+            $tcpClient.EndConnect($asyncResult)
+            return $tcpClient.Connected
+        }
+        return $false
+    } catch {
+        return $false
+    } finally {
+        $tcpClient.Dispose()
     }
-    $tcpClient.Close()
-} catch {
-    $isPortOpen = $false
 }
 
+function Wait-DatabaseReady {
+    param([int]$TimeoutSeconds = 30)
+    $timer = [System.Diagnostics.Stopwatch]::StartNew()
+    do {
+        if (Test-DatabasePort) { return $true }
+        if ($timer.Elapsed.TotalSeconds -ge $TimeoutSeconds) { return $false }
+        Start-Sleep -Milliseconds 500
+    } while ($true)
+}
+
+# 1. Database Check & Start
+Write-Host "`n[1/4] Checking Database Service..." -ForegroundColor White
+$isPortOpen = Test-DatabasePort
 if ($isPortOpen) {
     Write-Host "  [OK] MariaDB/MySQL is already running on port 3306" -ForegroundColor Green
 } else {
     $dbService = Get-Service -Name "MySQL*", "MariaDB*" -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq "Running" }
     if ($dbService) {
-        Write-Host "  [OK] Database service is active ($($dbService[0].DisplayName))" -ForegroundColor Green
+        Write-Host "  [*] Waiting for database service ($($dbService[0].DisplayName)) to accept connections..." -ForegroundColor Yellow
     } else {
         $stoppedService = Get-Service -Name "MySQL*", "MariaDB*" -ErrorAction SilentlyContinue | Where-Object { $_.Status -ne "Running" } | Select-Object -First 1
         if ($stoppedService) {
             Write-Host "  [*] Starting database service ($($stoppedService.Name))..." -ForegroundColor Yellow
-            Start-Service -Name $stoppedService.Name -ErrorAction SilentlyContinue
-            Start-Sleep -Seconds 2
-            Write-Host "  [OK] Database started" -ForegroundColor Green
+            try {
+                Start-Service -Name $stoppedService.Name -ErrorAction Stop
+            } catch {
+                throw "Cannot start database service '$($stoppedService.Name)'. Open PowerShell as Administrator and run: Start-Service -Name '$($stoppedService.Name)'. Then rerun .\run-local-stack.ps1 in your normal terminal. Windows error: $($_.Exception.Message)"
+            }
         } else {
             # Auto-start Laragon MySQL if available
             $laragonMysqld = Get-ChildItem "C:\laragon\bin\mysql\*\bin\mysqld.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -200,27 +215,7 @@ if ($isPortOpen) {
                     $script:DatabaseProcId = $proc.Id
                     $script:DatabaseBinDir = $binDir
 
-                    # Wait up to 10s for port 3306 to become ready
-                    for ($i = 0; $i -lt 20; $i++) {
-                        Start-Sleep -Milliseconds 500
-                        try {
-                            $tcp = New-Object System.Net.Sockets.TcpClient
-                            $ar = $tcp.BeginConnect("127.0.0.1", 3306, $null, $null)
-                            if ($ar.AsyncWaitHandle.WaitOne(500, $false) -and $tcp.Connected) {
-                                $isPortOpen = $true
-                                $tcp.EndConnect($ar)
-                                $tcp.Close()
-                                break
-                            }
-                            $tcp.Close()
-                        } catch {}
-                    }
-
-                    if ($isPortOpen) {
-                        Write-Host "  [OK] MySQL auto-started on port 3306 (PID $($proc.Id))" -ForegroundColor Green
-                    } else {
-                        Write-Host "  [!] MySQL process started but port 3306 not answering yet." -ForegroundColor Yellow
-                    }
+                    Write-Host "  [*] Waiting for MySQL on port 3306 (PID $($proc.Id))..." -ForegroundColor Yellow
                 }
             } elseif (Test-Path "C:\laragon") {
                 Write-Host "  [!] Port 3306 is not open. Please open Laragon and click 'Start All'!" -ForegroundColor Yellow
@@ -229,6 +224,13 @@ if ($isPortOpen) {
             }
         }
     }
+    if (-not (Wait-DatabaseReady)) {
+        if ($script:DatabaseProcId) {
+            Stop-Process -Id $script:DatabaseProcId -ErrorAction SilentlyContinue
+        }
+        throw "Database is not accepting connections at 127.0.0.1:3306 after 30 seconds. Check the MySQL service and its error log before starting the backend."
+    }
+    Write-Host "  [OK] Database is accepting connections on port 3306" -ForegroundColor Green
 }
 
 function Cleanup {
