@@ -195,9 +195,9 @@ export default function TemplateGrid({ featured = false }) {
             items.length === 0 && status === "ready"
               ? copy("សូមពិនិត្យម្ដងទៀតនៅពេលក្រោយ។", "Please check back later for new wedding themes.")
               : copy(
-                  "សាកជ្រើសរើសប្រភេទផ្សេង ឬសម្អាតការស្វែងរក។",
-                  "Try another category or clear your search to explore other designs."
-                )
+                "សាកជ្រើសរើសប្រភេទផ្សេង ឬសម្អាតការស្វែងរក។",
+                "Try another category or clear your search to explore other designs."
+              )
           }
           primaryAction={
             hasActiveFilters ? (
