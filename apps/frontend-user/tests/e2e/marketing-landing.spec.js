@@ -183,10 +183,10 @@ test("live categories, search and offline retry stay truthful", async ({ page })
   await expect(page.getByText("Free design", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Modern", exact: true }).click();
   await expect(page.locator(".kp-design-card")).toHaveCount(1);
-  await page.getByRole("button", { name: "All", exact: true }).click();
-  await page.getByRole("searchbox", { name: "Search designs" }).fill("silk");
+  await page.locator(".tp-category-buttons").getByRole("button", { name: "All", exact: true }).click();
+  await page.getByRole("searchbox", { name: "Search invitation designs" }).fill("silk");
   await expect(page.locator(".kp-design-card")).toHaveCount(1);
-  await page.getByRole("searchbox", { name: "Search designs" }).fill("no-such-design");
+  await page.getByRole("searchbox", { name: "Search invitation designs" }).fill("no-such-design");
   await expect(page.getByText(/No designs match/)).toBeVisible();
 });
 
@@ -204,18 +204,34 @@ test("slow catalog shows a stable loading state before live availability", async
   await expect(page.locator(".kp-design-card")).toHaveCount(3);
 });
 
+async function advanceWizardToDesignStep(page) {
+  await page.locator('.event-wizard-step-btn').nth(1).click();
+  await page.locator('#event-title').fill('Audit Wedding Celebration');
+  await page.locator('#event-groomName').fill('Sok');
+  await page.locator('#event-brideName').fill('Sophea');
+  await page.locator('.event-create input[type="file"]').setInputFiles('tests/e2e/support/fixtures/ticket-qr.png');
+  await page.locator('.event-wizard-step-btn').nth(2).click();
+  await page.locator('#event-eventDate').fill('2026-12-20');
+  await page.locator('#event-eventTime').fill('17:30');
+  await page.locator('#event-venueName').fill('Phnom Penh Hall');
+  await page.locator('.event-wizard-step-btn').nth(3).click();
+}
+
 test("public demo selection survives the login form and reloads into continuous creation", async ({ page }) => {
   await fixture(page);
   await page.addInitScript(() => localStorage.setItem('koupreng.lang','en'));
   await page.route('**/api/v1/templates/recommendations**',route=>json(route,catalog.map(template=>({template,styleMatch:true}))));
-  await page.goto('/templates');await page.locator('[data-template="silk-heritage"]').getByRole('link',{name:'Preview',exact:true}).click();
+  await page.goto('/templates');await page.locator('[data-template="silk-heritage"]').getByRole('link',{name:'Full demo Silk Heritage',exact:true}).click();
   await page.locator('.sh-toolbar a[href^="/login"]').click();
   expect(new URL(page.url()).searchParams.get('next')).toBe('/app/events/new?template=silk-heritage');
   await page.locator('input[autocomplete="username"]').fill('host@example.test');
   await page.locator('input[autocomplete="current-password"]').fill('fixture-password');
   await page.locator('button[type="submit"]').click();await expect(page).toHaveURL(/\/app\/events\/new/);
-  const choice=page.getByRole('button',{name:'Select សូត្រមង្គល',exact:true});
-  await expect(choice).toHaveAttribute('aria-pressed','true');await page.reload();
+  await expect(page.getByRole('complementary',{name:'Event summary'})).toContainText(/សូត្រមង្គល|Silk Heritage/);
+  await page.reload();
+  await expect(page.getByRole('complementary',{name:'Event summary'})).toContainText(/សូត្រមង្គល|Silk Heritage/);
+  await advanceWizardToDesignStep(page);
+  const choice=page.getByRole('button',{name:/^(?:Select|Selected) (?:សូត្រមង្គល|Silk Heritage)$/});
   await expect(choice).toHaveAttribute('aria-pressed','true');await expect(page.locator('.event-create form')).toHaveCount(1);
 });
 
@@ -242,7 +258,9 @@ test("paid premium preserves its canonical creation intent", async ({ page }) =>
   await page.goto("/templates/browse?template=emerald-canva-luxe-wedding");
   await page.getByRole("button", { name: "Use Template", exact: true }).click();
   await expect(page).toHaveURL(/\/app\/events\/new/);
-  await expect(page.getByRole("button",{name:"Select Emerald Luxe",exact:true})).toHaveAttribute("aria-pressed","true");
+  await expect(page.getByRole("complementary", { name: "Event summary" })).toContainText("Emerald Luxe");
+  await advanceWizardToDesignStep(page);
+  await expect(page.getByRole("button",{name:/^(?:Select|Selected) Emerald Luxe$/})).toHaveAttribute("aria-pressed","true");
 });
 
 test("broken images and 200 percent CSS zoom preserve readable actions", async ({ page }, info) => {
@@ -286,11 +304,17 @@ for (const lang of ["km", "en"]) test(`${lang} hero keeps creation and opt-in de
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
-  for (const selector of [".kp-hero .kp-actions .kp-button", ".public-demo-launch"]) {
+  for (const selector of [".kp-hero .kp-actions .kp-button", ".public-demo-switcher"]) {
     const box = await page.locator(selector).boundingBox();
     expect(box.y).toBeGreaterThan(64);
     expect(box.y + box.height).toBeLessThanOrEqual(844);
   }
+  const deviceBox = await page.locator(".public-demo-device").boundingBox();
+  expect(deviceBox.y).toBeLessThan(844);
+  const launch = page.locator(".public-demo-launch");
+  await expect(launch).toBeVisible();
+  const launchBox = await launch.boundingBox();
+  expect(launchBox.height).toBeGreaterThanOrEqual(40);
   const headings = await page.locator(".kp-landing > section").evaluateAll(nodes => nodes.map(node => node.className));
   expect(headings.findIndex(name => name.includes("kp-collection"))).toBeLessThan(headings.findIndex(name => name.includes("kp-product")));
   await expect(page.locator(".kp-hero-chips")).toHaveCount(0);
@@ -298,7 +322,8 @@ for (const lang of ["km", "en"]) test(`${lang} hero keeps creation and opt-in de
 
 for (const signedIn of [false, true]) test(`full demo preserves Silk selection with signedIn=${signedIn}`, async ({ page }) => {
   await fixture(page,{signedIn});await page.addInitScript(()=>localStorage.setItem('koupreng.lang','en'));
-  await page.goto('/');await expect(page.locator('iframe')).toHaveCount(0);
+  await page.goto('/');await expect(page.locator('iframe.public-demo-iframe')).toHaveCount(0);
+  await page.locator('.public-demo-switcher button').filter({hasText:/Silk Heritage/i}).click();
   await page.getByRole('link',{name:'View the full demo',exact:true}).click();
   await expect(page).toHaveURL(/\/templates\/silk-heritage$/);
   const action=page.locator('.sh-toolbar a').last();
@@ -331,11 +356,17 @@ test("premium designs with invalid amounts or currencies keep the pricing gate",
 });
 
 test("live demo Escape restores the activation control and removes the frame", async ({ page }) => {
-  await fixture(page);await page.addInitScript(()=>localStorage.setItem('koupreng.lang','en'));
+  await fixture(page);
+  await page.route("**/api/v1/templates/slug/khmer-floral-gold", route => json(route, {
+    id: 52, code: "khmer-floral-gold", slug: "khmer-floral-gold", name: "Khmer Floral Gold", status: "ACTIVE",
+  }));
+  await page.addInitScript(()=>localStorage.setItem('koupreng.lang','en'));
   await page.goto('/');const open=page.getByRole('button',{name:'Try the invitation',exact:true});
-  await open.focus();await page.keyboard.press('Enter');await page.locator('iframe.is-ready').waitFor();
-  await page.locator('iframe').focus();await page.keyboard.press('Escape');
-  await expect(open).toBeFocused();await expect(open).toHaveAttribute('aria-expanded','false');await expect(page.locator('iframe')).toHaveCount(0);
+  const passive=page.locator('.public-invitation-demo .kp-first-page-iframe');
+  const iframe=page.locator('iframe.public-demo-iframe');
+  await open.focus();await page.keyboard.press('Enter');await expect(iframe).toHaveClass(/is-ready/);
+  await iframe.focus();await page.keyboard.press('Escape');
+  await expect(open).toBeFocused();await expect(open).toHaveAttribute('aria-expanded','false');await expect(iframe).toHaveCount(0);await expect(passive).toHaveAttribute('inert','');
 });
 
 test("public catalog loads responsive local artwork while unknown server URLs stay exact", async ({ page }) => {
@@ -346,14 +377,14 @@ test("public catalog loads responsive local artwork while unknown server URLs st
   const localImage = page.locator('[data-template="khmer-celestial"] img');
   await localImage.scrollIntoViewIfNeeded();
   await expect.poll(() => localImage.evaluate(node => node.complete && node.naturalWidth > 0)).toBe(true);
-  expect(await localImage.evaluate(node => node.currentSrc)).toMatch(/\/images\/marketing\/catalog\/khmer-celestial-(640|1280)\.webp$/);
+  expect(await localImage.evaluate(node => node.currentSrc)).toMatch(/\/images\/marketing\/previews\/khmer-celestial-(km|en)-(390|780)\.webp$/);
   expect(requests.some(url => /\/(HostShell|InvitationScopedRedirect)-/.test(url))).toBe(false);
   expect(requests.some(url => url.endsWith("/facebook/all/06-card/cover-card.jpg"))).toBe(false);
   const unknown = "/uploads/custom-cover.jpg?revision=7";
-  await page.route("**/api/v1/templates", route => json(route, [{ ...catalog[1], thumbnailUrl: unknown }]));
-  await page.route("**/uploads/custom-cover.jpg?revision=7", route => route.abort());
+  await page.route("**/api/v1/templates", route => json(route, [{ ...catalog[1], code: "custom-unknown-design", slug: "custom-unknown-design", thumbnailUrl: unknown }]));
   await page.reload();
-  await expect(page.locator(".kp-design-placeholder")).toBeVisible();
-  expect(requests.some(url => url.endsWith(unknown))).toBe(true);
-  await expect(page.locator(".kp-design-actions a").first()).toHaveAttribute("href", /template%3Dkhmer-celestial/);
+  await expect(page.locator(".kp-first-page-unavailable")).toBeVisible();
+  await expect(page.locator('[data-template="custom-unknown-design"] .kp-first-page-stage')).toHaveAttribute("data-renderer-backed", "false");
+  expect(requests.some(url => url.endsWith("/facebook/all/06-card/cover-card.jpg"))).toBe(false);
+  await expect(page.locator(".kp-design-actions a").first()).toHaveAttribute("href", /template%3Dcustom-unknown-design/);
 });
