@@ -73,12 +73,7 @@ export default function AdminOperationsFeature() {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        eyebrow={copy("Infrastructure & Runtime", "ហេដ្ឋារចនាសម្ព័ន្ធ និងប្រព័ន្ធ")}
         title={copy("Platform Operations & Health", "ប្រតិបត្តិការ និងសុខភាពប្រព័ន្ធ")}
-        subtitle={copy(
-          "Live backend telemetry, Telegram bot readiness, and read-only server security policy posture.",
-          "ទិន្នន័យសុខភាពប្រព័ន្ធផ្ទាល់ ស្ថានភាព Telegram Bot និងគោលការណ៍សុវត្ថិភាពម៉ាស៊ីនមេ។"
-        )}
         actions={
           <button type="button" className="btn btn-ghost btn-sm" onClick={load}>
             <RefreshCw size={14} className={state.loading ? "animate-spin" : ""} />

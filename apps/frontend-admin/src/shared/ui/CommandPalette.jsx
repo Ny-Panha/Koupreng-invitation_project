@@ -5,6 +5,7 @@ import {
   Clock,
   Columns3,
   Globe,
+  Layers,
   Moon,
   Plus,
   Search,
@@ -15,6 +16,7 @@ import {
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import { adminNavigation } from "../../layouts/components/adminNavigation";
 import { readRecentRoutes } from "../utils/recentRoutes";
+import { adminService } from "../api/adminService";
 
 export default function CommandPalette({
   open,
@@ -29,9 +31,28 @@ export default function CommandPalette({
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [templatesCache, setTemplatesCache] = useState([]);
   const inputRef = useRef(null);
 
   const navItems = useMemo(() => adminNavigation(lang), [lang]);
+
+  useEffect(() => {
+    if (!open || templatesCache.length > 0) return;
+    let active = true;
+    adminService
+      .templates()
+      .then((res) => {
+        if (!active) return;
+        const rows = Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
+        setTemplatesCache(rows);
+      })
+      .catch(() => {
+        // Ignore if unauthorized or offline in isolated unit tests
+      });
+    return () => {
+      active = false;
+    };
+  }, [open, templatesCache.length]);
 
   const recent = useMemo(() => {
     if (!open) return [];
@@ -46,6 +67,15 @@ export default function CommandPalette({
       hint: item.to,
       icon: item.icon,
       run: () => navigate(item.to),
+    }));
+
+    const templateCommands = templatesCache.map((tpl) => ({
+      id: `template:${tpl.id}`,
+      group: en ? "Templates" : "គំរូធៀបការ",
+      label: tpl.name || tpl.code,
+      hint: `/templates/${tpl.id}`,
+      icon: Layers,
+      run: () => navigate(`/templates/${tpl.id}`),
     }));
 
     const quickActions = [
@@ -99,11 +129,11 @@ export default function CommandPalette({
         }))
       : [];
 
-    const all = [...recentCommands, ...routeCommands, ...quickActions];
     const q = query.trim().toLowerCase();
+    const all = [...recentCommands, ...routeCommands, ...quickActions, ...(q ? templateCommands : [])];
     if (!q) return all;
     return all.filter((cmd) => `${cmd.label} ${cmd.hint} ${cmd.group}`.toLowerCase().includes(q));
-  }, [navItems, en, navigate, isDark, onToggleTheme, setLang, density, onToggleDensity, recent, query]);
+  }, [navItems, en, navigate, isDark, onToggleTheme, setLang, density, onToggleDensity, recent, query, templatesCache]);
 
   useEffect(() => {
     if (open) {

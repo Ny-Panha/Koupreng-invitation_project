@@ -152,9 +152,20 @@ export default function AdminHeader({
       )}
 
       <div className="admin-header-actions">
-        <span className="admin-clock" title={en ? "Cambodia time (ICT)" : "ម៉ោងកម្ពុជា (ICT)"}>
-          {timeString}
-          <small>{en ? "Phnom Penh" : "ភ្នំពេញ"}</small>
+        {onOpenPalette && (
+          <button
+            type="button"
+            className="admin-icon-button admin-command-icon-mobile"
+            onClick={onOpenPalette}
+            aria-label={en ? "Open command search" : "ស្វែងរករហ័ស"}
+          >
+            <Search size={18} aria-hidden="true" />
+          </button>
+        )}
+
+        <span className="admin-clock" title={en ? "Cambodia time (Asia/Phnom_Penh)" : "ម៉ោងកម្ពុជា (Asia/Phnom_Penh)"}>
+          <small>ICT</small>
+          <span>{timeString}</span>
         </span>
 
         {onToggleDensity && (

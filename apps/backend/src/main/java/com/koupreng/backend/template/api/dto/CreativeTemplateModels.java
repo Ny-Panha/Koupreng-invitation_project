@@ -31,6 +31,19 @@ public final class CreativeTemplateModels {
 
     public record SaveDraft(@NotNull @PositiveOrZero Long revision, @NotBlank @Size(max = 255) String name, @NotNull Map<String, Object> document) { }
     public record Publish(@NotNull @PositiveOrZero Long revision) { }
+    public record Duplicate(@Size(max = 255) String name, @Size(max = 100) @Pattern(regexp = "[a-z][a-z0-9]*(?:-[a-z0-9]+)*") String code) { }
+    public record UpdateMetadata(
+            @NotBlank @Size(max = 255) String name,
+            @NotNull TemplateCategory category,
+            @Size(max = 1400) String description,
+            @Size(max = 1000) String thumbnailUrl,
+            boolean premium,
+            @Digits(integer = 8, fraction = 2) @PositiveOrZero BigDecimal price,
+            @NotBlank @Pattern(regexp = "USD|KHR") String currency,
+            @Pattern(regexp = "DRAFT|ACTIVE|INACTIVE") String status,
+            @NotEmpty @Size(max = 6) Set<@NotNull EventType> supportedEventTypes,
+            @NotEmpty @Size(max = 3) Set<@NotNull @Pattern(regexp = "KH|EN|BOTH") String> supportedLanguages
+    ) { }
     public record Validation(boolean valid, java.util.List<String> warnings) { }
     public record Draft(AdminTemplateResponse template, long revision, String draftName, Map<String, Object> document, Long activeVersionId) { }
     public record Version(Long id, int number, String name, Instant publishedAt) { }

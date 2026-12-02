@@ -41,12 +41,12 @@ export function StatCard({
   style = {},
 }) {
   const toneClasses = {
-    amber: "bg-[var(--ui-theme-gold-soft)] text-[var(--ui-theme-gold)] border-[color-mix(in_srgb,var(--ui-theme-gold)_28%,transparent)]",
-    bronze: "bg-[var(--ui-theme-gold-soft)] text-[var(--ui-theme-gold)] border-[color-mix(in_srgb,var(--ui-theme-gold)_28%,transparent)]",
-    emerald: "bg-[var(--ui-theme-success-soft)] text-[var(--ui-theme-success)] border-[color-mix(in_srgb,var(--ui-theme-success)_28%,transparent)]",
-    cyan: "bg-[var(--ui-theme-info-soft)] text-[var(--ui-theme-info)] border-[color-mix(in_srgb,var(--ui-theme-info)_28%,transparent)]",
-    purple: "bg-[var(--ui-theme-action-soft)] text-[var(--ui-theme-action)] border-[color-mix(in_srgb,var(--ui-theme-action)_25%,transparent)]",
-    rose: "bg-[var(--ui-theme-danger-soft)] text-[var(--ui-theme-danger)] border-[color-mix(in_srgb,var(--ui-theme-danger)_28%,transparent)]",
+    amber: "text-[var(--ui-theme-gold)] bg-[var(--ui-theme-gold-soft)]",
+    bronze: "text-[var(--ui-theme-gold)] bg-[var(--ui-theme-gold-soft)]",
+    emerald: "text-[var(--ui-theme-success)] bg-[var(--ui-theme-success-soft)]",
+    cyan: "text-[var(--ui-theme-info)] bg-[var(--ui-theme-info-soft)]",
+    purple: "text-[var(--ui-theme-action)] bg-[var(--ui-theme-action-soft)]",
+    rose: "text-[var(--ui-theme-danger)] bg-[var(--ui-theme-danger-soft)]",
   };
 
   const selectedTone = toneClasses[tone] || toneClasses.bronze;
@@ -56,21 +56,21 @@ export function StatCard({
   const body = (
     <article
       style={style}
-      className={`group relative overflow-hidden rounded-[var(--ui-radius-panel)] border border-[var(--ui-theme-border)] bg-[var(--ui-theme-surface)] p-[var(--ui-card-pad)] shadow-[var(--ui-theme-shadow)] transition-colors hover:border-[var(--ui-theme-border-strong)] ${className}`.trim()}
+      className={`group relative overflow-hidden rounded-[var(--ui-radius-panel)] border border-[var(--ka-border-default)] bg-[var(--ui-theme-surface)] p-[var(--ui-card-pad)] shadow-[var(--ka-shadow-subtle)] transition-colors hover:border-[var(--ka-border-strong)] ${className}`.trim()}
     >
-      <div className="flex items-start justify-between gap-2">
-        <span className="text-xs font-semibold text-[var(--ui-theme-muted)] truncate">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-[var(--ka-text-muted)] truncate">
           {label}
         </span>
         {Icon && (
-          <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${selectedTone}`}>
-            <Icon className="h-4 w-4" aria-hidden="true" />
+          <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--ka-radius-sm)] ${selectedTone}`}>
+            <Icon className="h-3.5 w-3.5" aria-hidden="true" />
           </div>
         )}
       </div>
 
       <div className="flex items-baseline gap-2 mt-2">
-        <strong className="block text-2xl font-bold tracking-tight tabular-nums text-[var(--ui-theme-ink)]">
+        <strong className="block text-[22px] sm:text-2xl font-bold tracking-tight tabular-nums text-[var(--ka-text)]">
           {displayValue}
         </strong>
         {trend && (
@@ -79,14 +79,14 @@ export function StatCard({
           </span>
         )}
         {badge && (
-          <span className="ml-auto rounded-md bg-[var(--ui-theme-gold-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--ui-theme-gold)]">
+          <span className="ml-auto rounded-[var(--ka-radius-xs)] bg-[var(--ui-theme-gold-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ui-theme-gold)]">
             {badge}
           </span>
         )}
       </div>
 
       {note && (
-        <p className="text-xs text-[var(--ui-theme-muted)] mt-2 truncate">
+        <p className="text-xs text-[var(--ka-text-muted)] mt-1.5 truncate">
           {note}
         </p>
       )}
@@ -141,7 +141,7 @@ export function StatusBadge({ status, tone, label }) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${
+      className={`inline-flex items-center gap-1.5 rounded-[var(--ka-radius-xs)] border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${
         badgeStyles[variant] || badgeStyles.gray
       }`}
     >

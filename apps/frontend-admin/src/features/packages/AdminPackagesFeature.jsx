@@ -226,15 +226,7 @@ export default function AdminPackagesPage() {
       <RefreshStatus active={refreshing} error={Boolean(error && data)} onRetry={reload} />
 
       <AdminPageHeader
-        eyebrow={copy("Plans & Entitlements", "កញ្ចប់សេវា និងសិទ្ធិប្រើប្រាស់")}
         title={t("packages.title", copy("Pricing & Packages", "កញ្ចប់សេវាកម្ម (Packages)"))}
-        subtitle={t(
-          "packages.subtitle",
-          copy(
-            "Manage package tiers, quotas, and customer subscription lifecycle. Published revisions apply to new orders only.",
-            "កំណត់តម្លៃ កូតា និងតាមដានការជាវរបស់អតិថិជន។ កំណែថ្មីអនុវត្តចំពោះការជាវថ្មីប៉ុណ្ណោះ។"
-          )
-        )}
         actions={
           <>
             <button
@@ -426,8 +418,8 @@ export default function AdminPackagesPage() {
                         isPremiumTier
                           ? "bg-[var(--ui-theme-gold)]"
                           : isProTier
-                          ? "bg-[var(--ui-theme-primary)]"
-                          : "bg-emerald-600"
+                          ? "bg-[var(--ui-theme-action)]"
+                          : "bg-[var(--ui-theme-success)]"
                       }`}
                     />
 
@@ -506,8 +498,8 @@ export default function AdminPackagesPage() {
                           )}
 
                           {checkoutStatus.priceMismatch && (
-                            <div className="mt-2.5 p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-[11px] flex items-start gap-1.5">
-                              <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-amber-500" />
+                            <div className="mt-2.5 p-2 rounded-[var(--ka-radius-md)] bg-[var(--ui-theme-warning-soft)] border border-[color-mix(in_srgb,var(--ui-theme-warning)_32%,transparent)] text-[var(--ui-theme-warning)] text-[11px] flex items-start gap-1.5">
+                              <AlertTriangle size={14} className="shrink-0 mt-0.5" aria-hidden="true" />
                               <span>
                                 {lang === "en"
                                   ? `PayWay resolver enforces $${checkoutStatus.resolverPlan.price}, DB has $${plan.price}`
@@ -517,8 +509,8 @@ export default function AdminPackagesPage() {
                           )}
 
                           {checkoutStatus.isDev && (
-                            <div className="mt-2.5 p-2 rounded-xl bg-purple-500/10 border border-purple-500/30 text-purple-800 dark:text-purple-300 text-[11px] flex items-center gap-1.5">
-                              <Bot className="h-3.5 w-3.5 shrink-0 text-purple-500" />
+                            <div className="mt-2.5 p-2 rounded-[var(--ka-radius-md)] bg-[var(--ui-theme-action-soft)] border border-[var(--ka-border-default)] text-[var(--ui-theme-action)] text-[11px] flex items-center gap-1.5">
+                              <Bot size={14} className="shrink-0" aria-hidden="true" />
                               <span>{copy("Dev/Internal code (unlisted)", "កូដ Dev/Internal (មិនបង្ហាញ)")}</span>
                             </div>
                           )}

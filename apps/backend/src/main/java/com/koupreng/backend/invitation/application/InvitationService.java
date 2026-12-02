@@ -756,7 +756,11 @@ public class InvitationService {
     private void assignTemplate(UserInvitation invitation, InvitationTemplate selected, String contentJson) {
         var previous = invitation.getTemplate();
         boolean same = previous != null && selected != null && java.util.Objects.equals(previous.getId(), selected.getId());
-        if (selected == null || !selected.isCreative()) {
+        boolean usesLegacyPublishedRenderer = selected != null
+                && selected.getCreativeActiveVersion() == null
+                && "ACTIVE".equalsIgnoreCase(selected.getStatus())
+                && (selected.getCode() == null || !selected.getCode().startsWith("creative-"));
+        if (selected == null || !selected.isCreative() || usesLegacyPublishedRenderer) {
             invitation.setCreativeTemplateVersion(null);
         } else {
             var pinned = same ? invitation.getCreativeTemplateVersion() : null;

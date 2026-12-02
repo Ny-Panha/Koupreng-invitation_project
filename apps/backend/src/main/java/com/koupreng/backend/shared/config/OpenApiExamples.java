@@ -476,6 +476,23 @@ final class OpenApiExamples {
             case "Publish" -> one("creativeRevision", "Use the revision returned by Creative Studio", """
                     {"revision": 1}
                     """);
+            case "Duplicate" -> one("duplicateCreativeTemplate", "Clone a template into a new Creative Studio draft", """
+                    {"name": "Garden invitation (Copy)", "code": "creative-garden-invitation-copy"}
+                    """);
+            case "UpdateMetadata" -> one("updateCreativeMetadata", "Update catalog metadata, pricing, and supported locales", """
+                    {
+                      "name": "Garden invitation",
+                      "category": "FLORAL",
+                      "description": "A refined Khmer and English ceremonial invitation.",
+                      "thumbnailUrl": "/creative-assets/botanical-arch.webp",
+                      "premium": false,
+                      "price": 0.00,
+                      "currency": "USD",
+                      "status": "ACTIVE",
+                      "supportedEventTypes": ["WEDDING"],
+                      "supportedLanguages": ["KH", "EN"]
+                    }
+                    """);
             case "SavePreset" -> one("headingPreset", "Save a reusable event heading", """
                     {
                       "name": "Event heading",

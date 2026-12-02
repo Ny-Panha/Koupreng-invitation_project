@@ -83,9 +83,14 @@ describe("Domain Feature Modules", () => {
 
     await waitFor(() => expect(screen.getByText("Koupreng Admin")).toBeInTheDocument());
 
+    fireEvent.click(screen.getByRole("button", { name: /create admin/i }));
     const emailInput = screen.getByPlaceholderText("admin@koupreng.local");
     fireEvent.change(emailInput, { target: { value: "invalid-email" } });
     expect(emailInput).not.toBeValid();
+    fireEvent.click(screen.getByRole("button", { name: /cancel|បោះបង់/i }));
+    if (screen.queryByRole("button", { name: /discard|បោះបង់/i })) {
+      fireEvent.click(screen.getAllByRole("button", { name: /discard|បោះបង់/i }).at(-1));
+    }
 
     fireEvent.click(screen.getByRole("tab", { name: /users|អ្នកប្រើប្រាស់/i }));
     expect(screen.queryByText("Koupreng Admin")).not.toBeInTheDocument();
@@ -103,6 +108,7 @@ describe("Domain Feature Modules", () => {
 
     await waitFor(() => expect(screen.getByText("Koupreng Admin")).toBeInTheDocument());
 
+    fireEvent.click(screen.getByRole("button", { name: /create admin/i }));
     const roleSelect = screen.getByRole("combobox");
     expect([...roleSelect.options].map((option) => option.value)).toEqual(["ADMIN"]);
     expect(screen.queryByRole("option", { name: "USER" })).not.toBeInTheDocument();
@@ -125,10 +131,11 @@ describe("Domain Feature Modules", () => {
       </MemoryRouter>
     );
 
+    fireEvent.click(screen.getByRole("button", { name: /create admin/i }));
     fireEvent.change(screen.getByPlaceholderText("e.g. Sok Dara"), { target: { value: "New Admin" } });
     fireEvent.change(screen.getByPlaceholderText("admin@koupreng.local"), { target: { value: "new.admin@koupreng.local" } });
     fireEvent.change(screen.getByPlaceholderText("Minimum 8 characters"), { target: { value: "StrongPass123" } });
-    fireEvent.click(screen.getByRole("button", { name: /create admin/i }));
+    fireEvent.click(screen.getAllByRole("button", { name: /create admin/i }).at(-1));
 
     await waitFor(() => {
       expect(mockAdminService.createUser).toHaveBeenCalled();

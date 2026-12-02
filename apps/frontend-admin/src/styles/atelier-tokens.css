@@ -1,4 +1,4 @@
-/* Koupreng V7.0 — Silk & Ink Atelier Semantic Design Tokens
+/* Koupreng V8.0 — Atelier Signature Semantic Design Tokens
    Verified WCAG 2.2 AA contrast in both light and dark modes.
    Note: Invitation templates maintain their own isolated palettes. */
 :root {
@@ -38,10 +38,16 @@
   --ui-weight-body: 400;
   --ui-weight-emphasis: 600;
 
-  /* Radii & Spacing (4/8px rhythm, restrained 6-16px radii) */
-  --ui-radius-compact: 8px;
-  --ui-radius-control: 10px;
-  --ui-radius-panel: 14px;
+  /* Radii & Spacing (4/8px rhythm, crisp editorial geometry) */
+  --ka-radius-xs: 6px;
+  --ka-radius-sm: 7px;
+  --ka-radius-md: 9px;
+  --ka-radius-lg: 12px;
+  --ka-radius-xl: 16px;
+  --ka-radius-pill: 999px;
+  --ui-radius-compact: var(--ka-radius-sm);
+  --ui-radius-control: var(--ka-radius-md);
+  --ui-radius-panel: var(--ka-radius-lg);
   --ui-space-1: 4px;
   --ui-space-2: 8px;
   --ui-space-3: 12px;
@@ -49,16 +55,16 @@
   --ui-space-6: 24px;
   --ui-space-8: 32px;
   --ui-space-12: 48px;
-  --ui-control-min-height: 40px;
+  --ui-control-min-height: 38px;
   --ui-target-comfort: 44px;
-  --ui-row-pad-y: 12px;
-  --ui-card-pad: clamp(14px, 2vw, 22px);
-  --ui-page-gutter: clamp(14px, 2.8vw, 36px);
+  --ui-row-pad-y: 11px;
+  --ui-card-pad: clamp(14px, 1.8vw, 20px);
+  --ui-page-gutter: clamp(14px, 2.5vw, 32px);
   --ui-text-measure: 72ch;
-  --ui-icon-size: 18px;
-  --ui-text-page-title: clamp(1.375rem, 1.15rem + 1vw, 1.875rem);
-  --ui-text-section-title: clamp(1.0625rem, 0.98rem + 0.4vw, 1.25rem);
-  --ui-text-body: clamp(0.875rem, 0.85rem + 0.12vw, 0.9375rem);
+  --ui-icon-size: 16px;
+  --ui-text-page-title: clamp(1.25rem, 1.08rem + 0.72vw, 1.625rem);
+  --ui-text-section-title: clamp(0.95rem, 0.92rem + 0.25vw, 1.125rem);
+  --ui-text-body: clamp(0.84rem, 0.82rem + 0.12vw, 0.9rem);
 
   /* Signature Motion System (Emil Kowalski / 60fps.design discipline) */
   --ka-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -88,18 +94,24 @@
   --ui-motion-distance: 6px;
   --ui-motion-scale: 0.98;
 
-  /* Silk & Ink Atelier Management Chrome (Light Mode) */
+  /* Atelier Signature Management Chrome (Light Mode) */
   --ka-canvas: #F6F4EF;
-  --ka-rail: #EEECE4;
+  --ka-rail: #EFECE5;
   --ka-surface: #FFFFFF;
-  --ka-surface-elevated: #FAF9F5;
+  --ka-surface-1: #FFFFFF;
+  --ka-surface-2: #FAF8F4;
+  --ka-surface-3: #F1EFE8;
+  --ka-surface-elevated: var(--ka-surface-2);
   --ka-subtle: #EAE6DC;
-  --ka-hover: #F1EFE8;
-  --ka-pressed: #E4E0D4;
-  --ka-border: #E4E1D8;
-  --ka-border-strong: #C2BCB0;
-  --ka-text: #242720;
-  --ka-text-muted: #565A4F;
+  --ka-hover: #F3F0E9;
+  --ka-pressed: #E5E1D6;
+  --ka-border: #E5E1D7;
+  --ka-border-subtle: #EEECE4;
+  --ka-border-default: #E2DDD2;
+  --ka-border-strong: #C4BEB2;
+  --ka-border-focus: #176F67;
+  --ka-text: #20231C;
+  --ka-text-muted: #595E52;
   --ka-accent: #1C3A32;
   --ka-accent-hover: #142B25;
   --ka-on-accent: #FFFFFF;
@@ -107,6 +119,10 @@
   --ka-bronze: #826338;
   --ka-bronze-ornament: #967647;
   --ka-bronze-soft: #F5EFE2;
+  --ka-shadow-subtle: 0 1px 2px rgb(32 35 28 / 4%);
+  --ka-shadow-card: 0 1px 2px rgb(32 35 28 / 3%), 0 4px 12px -4px rgb(32 35 28 / 5%);
+  --ka-shadow-popover: 0 8px 24px -4px rgb(32 35 28 / 11%), 0 0 0 1px rgb(32 35 28 / 4%);
+  --ka-shadow-modal: 0 24px 64px -12px rgb(20 26 22 / 24%), 0 0 0 1px rgb(32 35 28 / 8%);
 
   /* Synced --ui-theme-* surface & semantic tokens */
   --ui-theme-canvas: var(--ka-canvas);
@@ -140,8 +156,8 @@
   --ui-theme-review: #1E40AF;
   --ui-theme-verified: #166534;
   --ui-theme-manual: #565A4F;
-  --ui-theme-shadow: 0 1px 2px rgb(36 39 32 / 4%), 0 6px 18px -6px rgb(36 39 32 / 6%);
-  --ui-theme-shadow-elevated: 0 8px 24px -4px rgb(36 39 32 / 10%), 0 20px 44px -16px rgb(36 39 32 / 14%);
+  --ui-theme-shadow: var(--ka-shadow-card);
+  --ui-theme-shadow-elevated: var(--ka-shadow-popover);
   --ui-theme-scrim: rgb(20 26 22 / 48%);
   --ui-theme-overlay: var(--ka-surface);
   --ui-theme-inset: var(--ka-subtle);
@@ -210,13 +226,19 @@
 
   --ka-canvas: #111310;
   --ka-rail: #0C0E0C;
-  --ka-surface: #1B1E19;
-  --ka-surface-elevated: #232720;
+  --ka-surface: #181B16;
+  --ka-surface-1: #181B16;
+  --ka-surface-2: #20241D;
+  --ka-surface-3: #262B23;
+  --ka-surface-elevated: var(--ka-surface-2);
   --ka-subtle: #252922;
   --ka-hover: #2A2F27;
   --ka-pressed: #343930;
-  --ka-border: #30352E;
-  --ka-border-strong: #4B5247;
+  --ka-border: #2D322B;
+  --ka-border-subtle: #242822;
+  --ka-border-default: #30352E;
+  --ka-border-strong: #4A5247;
+  --ka-border-focus: #D6C093;
   --ka-text: #F4F1EA;
   --ka-text-muted: #ABA89E;
   --ka-accent: #BDA575;
@@ -226,6 +248,10 @@
   --ka-bronze: #BDA575;
   --ka-bronze-ornament: #BDA575;
   --ka-bronze-soft: #2D271C;
+  --ka-shadow-subtle: 0 1px 2px rgb(0 0 0 / 28%);
+  --ka-shadow-card: 0 1px 3px rgb(0 0 0 / 26%), 0 8px 20px -8px rgb(0 0 0 / 42%);
+  --ka-shadow-popover: 0 12px 32px -4px rgb(0 0 0 / 54%), 0 0 0 1px rgb(255 255 255 / 6%);
+  --ka-shadow-modal: 0 28px 72px -12px rgb(0 0 0 / 70%), 0 0 0 1px rgb(255 255 255 / 8%);
 
   --ui-theme-canvas: var(--ka-canvas);
   --ui-theme-surface: var(--ka-surface);
@@ -258,8 +284,8 @@
   --ui-theme-review: #93C5FD;
   --ui-theme-verified: #86EFAC;
   --ui-theme-manual: #ABA89E;
-  --ui-theme-shadow: 0 2px 10px rgb(0 0 0 / 32%), 0 12px 28px -12px rgb(0 0 0 / 48%);
-  --ui-theme-shadow-elevated: 0 10px 30px rgb(0 0 0 / 50%), 0 22px 48px -14px rgb(0 0 0 / 62%);
+  --ui-theme-shadow: var(--ka-shadow-card);
+  --ui-theme-shadow-elevated: var(--ka-shadow-popover);
   --ui-theme-scrim: rgb(5 7 5 / 72%);
   --ui-theme-overlay: var(--ka-surface-elevated);
   --ui-theme-inset: var(--ka-canvas);

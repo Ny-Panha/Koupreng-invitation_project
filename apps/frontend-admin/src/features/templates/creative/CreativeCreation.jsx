@@ -1,4 +1,4 @@
-﻿import { useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, Plus, Search } from "lucide-react";
 import { STARTERS, starterDocument } from "./creativeEditor";
@@ -122,9 +122,7 @@ export default function CreativeCreation({ contract, copy, assets }) {
         <li aria-current={step ? "step" : undefined}><span>2</span>{copy("Template details", "ព័ត៌មានគំរូ")}</li>
       </ol>
     </header>
-    <div className="cs-creation-title"><h1 ref={heading} tabIndex={-1}>{step ? copy("Name your template", "ដាក់ឈ្មោះគំរូ") : copy("New invitation template", "គំរូសំបុត្រថ្មី")}</h1>
-      <p>{step ? copy("Set the catalog details before opening your draft.", "កំណត់ព័ត៌មានបញ្ជី មុនពេលបើកសេចក្តីព្រាង។")
-        : copy("Choose a starting point for your invitation design.", "ជ្រើសរើសប្លង់ដំបូងសម្រាប់រចនាសំបុត្រអញ្ជើញ។")}</p></div>
+    <div className="cs-creation-title"><h1 ref={heading} tabIndex={-1}>{step ? copy("Name your template", "ដាក់ឈ្មោះគំរូ") : copy("New invitation template", "គំរូសំបុត្រថ្មី")}</h1></div>
     <div className="cs-creation-body" data-step={step}>
       <section className="cs-starter-section" hidden={step !== 0} aria-label={copy("Starters", "ប្លង់គំរូ")}><ChoiceGallery starter={starter} choose={choose} copy={copy} /></section>
       {step !== 0 && <form id="creative-draft-form" onSubmit={onSubmit} className="cs-create-fields" aria-label={copy("Catalog details", "ព័ត៌មានក្នុងបញ្ជីគំរូ")}>

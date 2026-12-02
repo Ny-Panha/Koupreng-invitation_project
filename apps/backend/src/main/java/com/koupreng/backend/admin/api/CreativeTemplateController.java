@@ -38,8 +38,26 @@ public class CreativeTemplateController {
     }
 
     @GetMapping("/{id}")
-    public ApiResponse<Draft> getCreativeDraft(@PathVariable Long id) {
-        return ApiResponse.success("Draft loaded", studio.draft(id));
+    public ApiResponse<Draft> getCreativeDraft(@PathVariable Long id, Authentication actor, HttpServletRequest request) {
+        return ApiResponse.success("Draft loaded", studio.draft(id, actor, request));
+    }
+
+    @PostMapping("/{id}/duplicate")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ApiResponse<Draft> duplicateCreativeTemplate(@PathVariable Long id, @RequestBody(required = false) Duplicate input,
+                                                        Authentication actor, HttpServletRequest request) {
+        return ApiResponse.success("Template duplicated", studio.duplicate(id, input, actor, request));
+    }
+
+    @PatchMapping("/{id}/metadata")
+    public ApiResponse<Draft> updateCreativeMetadata(@PathVariable Long id, @Valid @RequestBody UpdateMetadata input,
+                                                     Authentication actor, HttpServletRequest request) {
+        return ApiResponse.success("Template metadata updated", studio.updateMetadata(id, input, actor, request));
+    }
+
+    @PostMapping("/migrate-legacy")
+    public ApiResponse<Map<String, Integer>> migrateAllLegacyTemplates() {
+        return ApiResponse.success("Legacy templates migrated", Map.of("migrated", studio.migrateAllLegacy()));
     }
 
     @PutMapping("/{id}")

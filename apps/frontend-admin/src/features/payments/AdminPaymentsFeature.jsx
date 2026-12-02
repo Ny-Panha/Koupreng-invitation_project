@@ -14,8 +14,9 @@ import {
   ShieldCheck,
   XCircle,
 } from "lucide-react";
-import AdminDialog from "../../layouts/components/AdminDialog";
 import {
+  ActionButton,
+  AdminModal,
   AdminPageHeader,
   DetailDrawer,
   Empty,
@@ -326,12 +327,7 @@ export default function AdminPaymentsPage() {
       <RefreshStatus active={refreshing} error={Boolean(error && data)} onRetry={reload} />
 
       <AdminPageHeader
-        eyebrow={copy("Finance & Reconciliation", "ហិរញ្ញវត្ថុ និងការផ្ទៀងផ្ទាត់")}
         title={t("payments.title", "Payments")}
-        subtitle={t(
-          "payments.subtitle",
-          "ABA PayWay and Telegram merchant alert verification ledger with strict USD/KHR currency separation."
-        )}
         actions={
           <>
             <button type="button" className="btn btn-ghost btn-sm" onClick={exportCsv} disabled={payments.length === 0}>
@@ -582,9 +578,9 @@ export default function AdminPaymentsPage() {
             {evidenceDetail && evidenceDetail.competingPendingCount > 0 && (
               <div
                 role="status"
-                className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-xs text-amber-900 dark:text-amber-300 flex items-start gap-2.5"
+                className="rounded-[var(--ka-radius-md)] border border-[color-mix(in_srgb,var(--ui-theme-warning)_35%,transparent)] bg-[var(--ui-theme-warning-soft)] p-3.5 text-xs text-[var(--ui-theme-warning)] flex items-start gap-2.5"
               >
-                <AlertTriangle size={16} className="shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                <AlertTriangle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <strong className="block font-semibold">
                     {copy(
@@ -661,7 +657,7 @@ export default function AdminPaymentsPage() {
             {evidenceState.loading ? (
               <Loading />
             ) : evidenceState.error ? (
-              <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-300">
+              <div className="rounded-[var(--ka-radius-md)] border border-[color-mix(in_srgb,var(--ui-theme-danger)_35%,transparent)] bg-[var(--ui-theme-danger-soft)] p-3 text-xs text-[var(--ui-theme-danger)]">
                 {evidenceState.error}
               </div>
             ) : evidenceDetail ? (
@@ -712,9 +708,9 @@ export default function AdminPaymentsPage() {
                   </div>
 
                   {evidenceDetail.matchedEvidence && (
-                    <div className="rounded-lg border border-emerald-600/25 bg-emerald-500/5 p-3 text-xs space-y-1">
+                    <div className="rounded-[var(--ka-radius-md)] border border-[color-mix(in_srgb,var(--ui-theme-success)_30%,transparent)] bg-[var(--ui-theme-success-soft)] p-3 text-xs space-y-1">
                       <div className="flex items-center justify-between">
-                        <strong className="text-emerald-800 dark:text-emerald-300">
+                        <strong className="text-[var(--ui-theme-success)]">
                           {copy("Linked payment_evidence Record", "កំណត់ត្រា payment_evidence ដែលភ្ជាប់")}
                         </strong>
                         <span className="badge badge-green">{evidenceDetail.matchedEvidence.outcome}</span>
@@ -809,76 +805,89 @@ export default function AdminPaymentsPage() {
       </DetailDrawer>
 
       {/* Manual Payment Verification Modal */}
-      {verifyingPayment && (
-        <AdminDialog
-          label={lang === "en" ? "Manual Payment Verification" : "ផ្ទៀងផ្ទាត់ការទូទាត់ដោយដៃ"}
-          onClose={() => !isSubmitting && setVerifyingPayment(null)}
-          className="w-full max-w-lg p-0 rounded-2xl bg-transparent border-none"
-        >
-          <div
-            className="w-full max-w-lg rounded-2xl border border-[var(--ui-theme-border)] bg-[var(--ui-theme-surface)] p-6 shadow-2xl text-[var(--ui-theme-ink)]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start gap-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 border border-amber-500/20 dark:bg-amber-500/20 dark:text-amber-400">
-                <ShieldAlert size={22} />
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-2">
-                  <h3 id="verify-modal-title" className="text-base font-bold">
-                    {lang === "en" ? "Manual Payment Verification" : "ផ្ទៀងផ្ទាត់ការទូទាត់ដោយដៃ"}
-                  </h3>
-                  <span className="text-[10px] font-bold text-amber-800 dark:text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full border border-amber-500/25">
-                    Privileged
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-[var(--ui-theme-muted)]">
-                  {lang === "en"
-                    ? "Verify bank evidence before settling this order manually."
-                    : "សូមពិនិត្យមើលភស្តុតាងធនាគារមុននឹងបញ្ជាក់ការទូទាត់ដោយដៃ។"}
-                </p>
-              </div>
-            </div>
-
+      <AdminModal
+        open={Boolean(verifyingPayment)}
+        onClose={() => !isSubmitting && setVerifyingPayment(null)}
+        title={lang === "en" ? "Manual Payment Verification" : "ផ្ទៀងផ្ទាត់ការទូទាត់ដោយដៃ"}
+        subtitle={
+          lang === "en"
+            ? "Verify bank evidence before settling this order manually."
+            : "សូមពិនិត្យមើលភស្តុតាងធនាគារមុននឹងបញ្ជាក់ការទូទាត់ដោយដៃ។"
+        }
+        icon={ShieldAlert}
+        badge={
+          <span className="rounded-[var(--ka-radius-xs)] border border-[color-mix(in_srgb,var(--ui-theme-warning)_32%,transparent)] bg-[var(--ui-theme-warning-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--ui-theme-warning)]">
+            {lang === "en" ? "Privileged" : "សិទ្ធិពិសេស"}
+          </span>
+        }
+        size="standard"
+        busy={isSubmitting}
+        footer={
+          <>
+            <ActionButton
+              variant="ghost"
+              disabled={isSubmitting}
+              onClick={() => setVerifyingPayment(null)}
+            >
+              {t("common.cancel", "Cancel")}
+            </ActionButton>
+            <button
+              type="submit"
+              form="manual-payment-verify-form"
+              className="btn btn-primary"
+              disabled={isSubmitting || !bankRecord.successfulAndUnreversed}
+            >
+              {isSubmitting
+                ? lang === "en"
+                  ? "Verifying..."
+                  : "កំពុងផ្ទៀងផ្ទាត់..."
+                : lang === "en"
+                ? "Confirm & Settle Order"
+                : "បញ្ជាក់ការទូទាត់"}
+            </button>
+          </>
+        }
+      >
+        {verifyingPayment && (
+          <div className="space-y-4">
             {modalError && (
               <div
                 role="alert"
-                className="mt-4 rounded-xl bg-rose-500/10 border border-rose-500/25 p-3 text-xs font-semibold text-rose-600 dark:text-rose-400"
+                className="rounded-[var(--ka-radius-md)] border border-[color-mix(in_srgb,var(--ui-theme-danger)_38%,transparent)] bg-[var(--ui-theme-danger-soft)] p-3 text-xs font-semibold text-[var(--ui-theme-danger)]"
               >
                 {modalError}
               </div>
             )}
 
-            {/* Order Details Grid */}
-            <div className="mt-4 rounded-xl bg-[var(--ui-theme-raised)] p-3.5 border border-[var(--ui-theme-border)] space-y-2 text-xs">
-              <div className="flex justify-between">
-                <span className="text-[var(--ui-theme-muted)]">Order Code:</span>
-                <strong className="font-mono">{verifyingPayment.orderCode}</strong>
+            <dl className="rounded-[var(--ka-radius-md)] bg-[var(--ka-surface-2)] p-3.5 border border-[var(--ka-border-subtle)] space-y-2 text-xs">
+              <div className="flex justify-between gap-4">
+                <dt className="text-[var(--ka-text-muted)]">Order Code</dt>
+                <dd className="font-mono font-semibold text-[var(--ka-text)]">{verifyingPayment.orderCode}</dd>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[var(--ui-theme-muted)]">Item / Package:</span>
-                <span className="font-medium">
+              <div className="flex justify-between gap-4">
+                <dt className="text-[var(--ka-text-muted)]">Item / Package</dt>
+                <dd className="font-medium text-right text-[var(--ka-text)]">
                   {verifyingPayment.templateName || verifyingPayment.packageName || "—"}
-                </span>
+                </dd>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[var(--ui-theme-muted)]">Order Type:</span>
-                <span className="font-mono">
+              <div className="flex justify-between gap-4">
+                <dt className="text-[var(--ka-text-muted)]">Order Type</dt>
+                <dd className="font-mono text-[var(--ka-text)]">
                   {verifyingPayment.itemType ||
                     (verifyingPayment.orderCode?.startsWith("SUB") ? "SUBSCRIPTION" : "TEMPLATE")}
-                </span>
+                </dd>
               </div>
-              <div className="flex justify-between border-t border-[var(--ui-theme-border)] pt-2">
-                <span className="text-[var(--ui-theme-muted)] font-semibold">Authoritative Amount:</span>
-                <strong className="text-sm font-extrabold text-[var(--ui-theme-primary)] font-mono">
+              <div className="flex justify-between items-baseline border-t border-[var(--ka-border-subtle)] pt-2">
+                <dt className="text-[var(--ka-text-muted)] font-semibold">Authoritative Amount</dt>
+                <dd className="text-sm font-bold text-[var(--ui-theme-gold)] font-mono tabular-nums">
                   {money(verifyingPayment.amount, verifyingPayment.currency)}
-                </strong>
+                </dd>
               </div>
-            </div>
+            </dl>
 
-            <form onSubmit={handleManualVerifySubmit} className="mt-4 space-y-4">
+            <form id="manual-payment-verify-form" onSubmit={handleManualVerifySubmit} className="space-y-4">
               <div>
-                <label htmlFor="tx-ref" className="block text-xs font-semibold mb-1.5">
+                <label htmlFor="tx-ref" className="block text-xs font-semibold mb-1.5 text-[var(--ka-text)]">
                   {lang === "en" ? "Official ABA transaction ID" : "លេខកូដប្រតិបត្តិការផ្លូវការរបស់ ABA"} *
                 </label>
                 <input
@@ -892,7 +901,7 @@ export default function AdminPaymentsPage() {
                   placeholder="e.g. 2026110598765432"
                   className="text-input w-full font-mono text-xs"
                 />
-                <span className="text-[11px] text-[var(--ui-theme-muted)] mt-1 block">
+                <span className="text-[11px] text-[var(--ka-text-muted)] mt-1 block">
                   {copy(
                     "Enter the ID from the official ABA Merchant Portal or Merchant App.",
                     "បញ្ចូលលេខកូដពី ABA Merchant Portal ឬ ABA Merchant App ផ្លូវការ។"
@@ -901,11 +910,11 @@ export default function AdminPaymentsPage() {
               </div>
 
               <fieldset disabled={isSubmitting} className="space-y-3">
-                <legend className="text-xs font-semibold">
+                <legend className="text-xs font-semibold text-[var(--ka-text)]">
                   {copy("Official merchant record", "កំណត់ត្រាផ្លូវការរបស់ពាណិជ្ជករ")}
                 </legend>
-                <div className="grid grid-cols-2 gap-3">
-                  <label className="text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label className="text-xs font-medium text-[var(--ka-text)]">
                     {copy("Bank record amount", "ចំនួនទឹកប្រាក់ក្នុងកំណត់ត្រាធនាគារ")}
                     <input
                       className="text-input w-full mt-1"
@@ -917,10 +926,10 @@ export default function AdminPaymentsPage() {
                       onChange={(event) => updateBankRecord("amount", event.target.value)}
                     />
                   </label>
-                  <label className="text-xs">
+                  <label className="text-xs font-medium text-[var(--ka-text)]">
                     {copy("Bank record currency", "រូបិយប័ណ្ណក្នុងកំណត់ត្រាធនាគារ")}
                     <select
-                      className="text-input w-full mt-1"
+                      className="select w-full mt-1"
                       required
                       value={bankRecord.currency}
                       onChange={(event) => updateBankRecord("currency", event.target.value)}
@@ -931,7 +940,7 @@ export default function AdminPaymentsPage() {
                     </select>
                   </label>
                 </div>
-                <label className="block text-xs">
+                <label className="block text-xs font-medium text-[var(--ka-text)]">
                   {copy("Merchant name on bank record", "ឈ្មោះពាណិជ្ជករក្នុងកំណត់ត្រាធនាគារ")}
                   <input
                     className="text-input w-full mt-1"
@@ -941,67 +950,47 @@ export default function AdminPaymentsPage() {
                     onChange={(event) => updateBankRecord("merchant", event.target.value)}
                   />
                 </label>
-                <label className="block text-xs">
+                <label className="block text-xs font-medium text-[var(--ka-text)]">
                   {copy(
                     "How did you match this transaction to the order?",
                     "តើអ្នកបានផ្គូផ្គងប្រតិបត្តិការនេះនឹងការបញ្ជាទិញដោយរបៀបណា?"
                   )}
                   <textarea
-                    className="text-input w-full mt-1"
+                    className="text-input w-full mt-1 py-2 min-h-[76px]"
+                    rows={3}
                     required
                     maxLength={280}
                     value={bankRecord.notes}
                     onChange={(event) => updateBankRecord("notes", event.target.value)}
                   />
                 </label>
-                <label className="flex items-start gap-2 text-xs">
+                <label className="flex items-start gap-2.5 text-xs text-[var(--ka-text)] cursor-pointer">
                   <input
                     type="checkbox"
+                    className="mt-0.5"
                     required
                     checked={bankRecord.successfulAndUnreversed}
                     onChange={(event) => updateBankRecord("successfulAndUnreversed", event.target.checked)}
                   />
-                  {copy(
-                    "I verified that the official bank record shows a successful payment with no reversal.",
-                    "ខ្ញុំបានផ្ទៀងផ្ទាត់ថាកំណត់ត្រាផ្លូវការរបស់ធនាគារបង្ហាញការទូទាត់ជោគជ័យ និងគ្មានការលុបចោល។"
-                  )}
+                  <span>
+                    {copy(
+                      "I verified that the official bank record shows a successful payment with no reversal.",
+                      "ខ្ញុំបានផ្ទៀងផ្ទាត់ថាកំណត់ត្រាផ្លូវការរបស់ធនាគារបង្ហាញការទូទាត់ជោគជ័យ និងគ្មានការលុបចោល។"
+                    )}
+                  </span>
                 </label>
               </fieldset>
 
-              <div className="rounded-lg bg-amber-500/10 border border-amber-500/25 p-2.5 text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
+              <div className="rounded-[var(--ka-radius-md)] bg-[var(--ui-theme-warning-soft)] border border-[color-mix(in_srgb,var(--ui-theme-warning)_30%,transparent)] p-3 text-[11px] text-[var(--ui-theme-warning)] leading-relaxed">
                 <strong>{lang === "en" ? "Audit Invariant:" : "គោលការណ៍សវនកម្ម៖"}</strong>{" "}
                 {lang === "en"
                   ? "Manual verification activates access entitlements immediately. The action is audited with your admin ID."
                   : "ការផ្ទៀងផ្ទាត់ដោយដៃនឹងបើកសិទ្ធិប្រើប្រាស់ភ្លាមៗ។ សកម្មភាពនេះត្រូវបានកត់ត្រាក្នុងប្រព័ន្ធសវនកម្ម។"}
               </div>
-
-              <div className="flex justify-end gap-2.5 pt-2">
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  disabled={isSubmitting}
-                  onClick={() => setVerifyingPayment(null)}
-                >
-                  {t("common.cancel", "Cancel")}
-                </button>
-                <button
-                  type="submit"
-                  className="btn btn-primary btn-sm"
-                  disabled={isSubmitting || !bankRecord.successfulAndUnreversed}
-                >
-                  {isSubmitting
-                    ? lang === "en"
-                      ? "Verifying..."
-                      : "កំពុងផ្ទៀងផ្ទាត់..."
-                    : lang === "en"
-                    ? "Confirm & Settle Order"
-                    : "បញ្ជាក់ការទូទាត់"}
-                </button>
-              </div>
             </form>
           </div>
-        </AdminDialog>
-      )}
+        )}
+      </AdminModal>
 
       <Toast toast={toast} onClose={clear} />
     </div>

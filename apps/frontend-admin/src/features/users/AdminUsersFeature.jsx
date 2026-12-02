@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Download, Eye, Shield, UserPlus } from "lucide-react";
 import {
   ActionButton,
+  AdminModal,
   AdminPageHeader,
   ConfirmDialog,
   DetailDrawer,
@@ -66,6 +67,7 @@ export default function AdminUsersPage() {
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [busyId, setBusyId] = useState(null);
   const [busyCreate, setBusyCreate] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
   const [createForm, setCreateForm] = useState(EMPTY_CREATE_FORM);
   const [roleFilter, setRoleFilter] = useState("ALL");
   const [confirmModal, setConfirmModal] = useState(null);
@@ -179,6 +181,7 @@ export default function AdminUsersPage() {
       await adminManagementService.createUser(payload);
       await reload();
       setCreateForm({ ...EMPTY_CREATE_FORM });
+      setShowCreateModal(false);
       show(t("users.createToastSuccess", "Admin account created successfully"));
     } catch (err) {
       show(err?.message || t("users.createToastFail", "Could not create admin account"), "error");
@@ -203,7 +206,6 @@ export default function AdminUsersPage() {
 
       <AdminPageHeader
         title={t("users.title", "Users")}
-        subtitle={t("users.subtitle", "Search, inspect, activate, and deactivate users.")}
         actions={
           <>
             <ActionButton
@@ -222,6 +224,17 @@ export default function AdminUsersPage() {
             <ActionButton variant="ghost" size="sm" onClick={reload}>
               <span>{t("users.refresh", "Refresh")}</span>
             </ActionButton>
+            <ActionButton
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                setCreateForm({ ...EMPTY_CREATE_FORM });
+                setShowCreateModal(true);
+              }}
+            >
+              <UserPlus size={14} aria-hidden="true" />
+              <span>{t("users.createAdminBtn", "Create Admin")}</span>
+            </ActionButton>
           </>
         }
       />
@@ -233,32 +246,51 @@ export default function AdminUsersPage() {
         <StatCard label={en ? "Deactivated" : "បានបិទ"} value={counts.inactive} tone="rose" />
       </div>
 
-      <details className="card admin-create-card" open>
-        <summary className="admin-create-summary flex items-center justify-between cursor-pointer select-none">
-          <span className="inline-flex items-center gap-2 text-sm font-bold text-[var(--ui-theme-ink)]">
-            <UserPlus size={16} className="text-[var(--ui-theme-gold)]" aria-hidden="true" />
-            {t("users.createAdminTitle", "Create New Admin Account")}
-          </span>
-          <span className="text-xs text-[var(--ui-theme-muted)] font-medium">
-            {t("users.toggleForm", "Toggle form")}
-          </span>
-        </summary>
-        <form onSubmit={handleCreateUser} className="mt-4 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-            <label className="grid gap-1 text-xs font-semibold text-[var(--ui-theme-ink)]">
+      <AdminModal
+        open={showCreateModal}
+        onClose={() => {
+          setShowCreateModal(false);
+          setCreateForm({ ...EMPTY_CREATE_FORM });
+        }}
+        title={t("users.createAdminTitle", "Create Admin Account")}
+        icon={UserPlus}
+        size="standard"
+        busy={busyCreate}
+        dirty={Boolean(createForm.fullName || createForm.email || createForm.password)}
+        footer={
+          <>
+            <ActionButton
+              variant="ghost"
+              disabled={busyCreate}
+              onClick={() => {
+                setShowCreateModal(false);
+                setCreateForm({ ...EMPTY_CREATE_FORM });
+              }}
+            >
+              {en ? "Cancel" : "បោះបង់"}
+            </ActionButton>
+            <button type="submit" form="create-admin-user-form" className="btn btn-primary" disabled={busyCreate}>
+              {busyCreate ? t("users.creating", "Creating...") : t("users.createAdminBtn", "Create Admin")}
+            </button>
+          </>
+        }
+      >
+        <form id="create-admin-user-form" onSubmit={handleCreateUser} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label className="grid gap-1.5 text-xs font-semibold text-[var(--ka-text)]">
               <span>{t("users.colName", "Name")}</span>
               <input
-                className="text-input"
+                className="text-input w-full"
                 value={createForm.fullName}
                 onChange={(event) => setCreateForm((prev) => ({ ...prev, fullName: event.target.value }))}
                 placeholder={t("users.namePlaceholder", "e.g. Sok Dara")}
                 required
               />
             </label>
-            <label className="grid gap-1 text-xs font-semibold text-[var(--ui-theme-ink)]">
+            <label className="grid gap-1.5 text-xs font-semibold text-[var(--ka-text)]">
               <span>{t("users.emailLabel", "Email")}</span>
               <input
-                className="text-input"
+                className="text-input w-full"
                 type="email"
                 pattern="[^\s@]+@[^\s@]+"
                 value={createForm.email}
@@ -268,10 +300,10 @@ export default function AdminUsersPage() {
                 required
               />
             </label>
-            <label className="grid gap-1 text-xs font-semibold text-[var(--ui-theme-ink)]">
+            <label className="grid gap-1.5 text-xs font-semibold text-[var(--ka-text)]">
               <span>{t("users.passwordLabel", "Password")}</span>
               <input
-                className="text-input"
+                className="text-input w-full"
                 type="password"
                 minLength={8}
                 value={createForm.password}
@@ -280,9 +312,9 @@ export default function AdminUsersPage() {
                 required
               />
               {createForm.password && (
-                <div className="mt-1.5 flex flex-col gap-1">
+                <div className="mt-1 flex flex-col gap-1">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-[var(--ui-theme-muted)]">{t("users.passwordStrength", "Password Strength")}:</span>
+                    <span className="text-[var(--ka-text-muted)]">{t("users.passwordStrength", "Password Strength")}:</span>
                     <span className={`font-bold ${pwdStrength.text}`}>{t(`users.${pwdStrength.labelKey}`, pwdStrength.label)}</span>
                   </div>
                   <div className="flex h-1.5 w-full gap-1">
@@ -290,7 +322,7 @@ export default function AdminUsersPage() {
                       <div
                         key={step}
                         className={`h-full flex-1 rounded-full transition-colors ${
-                          pwdStrength.score >= step ? pwdStrength.color : "bg-[var(--ui-theme-subtle)]"
+                          pwdStrength.score >= step ? pwdStrength.color : "bg-[var(--ka-subtle)]"
                         }`}
                       />
                     ))}
@@ -298,20 +330,15 @@ export default function AdminUsersPage() {
                 </div>
               )}
             </label>
-            <label className="grid gap-1 text-xs font-semibold text-[var(--ui-theme-ink)]">
+            <label className="grid gap-1.5 text-xs font-semibold text-[var(--ka-text)]">
               <span>{t("users.roleLabel", "Role")}</span>
-              <select className="select" value={createForm.role} disabled>
+              <select className="select w-full" value={createForm.role} disabled>
                 <option value="ADMIN">ADMIN</option>
               </select>
             </label>
           </div>
-          <div>
-            <button type="submit" className="btn btn-primary" disabled={busyCreate}>
-              {busyCreate ? t("users.creating", "Creating...") : t("users.createAdminBtn", "Create Admin")}
-            </button>
-          </div>
         </form>
-      </details>
+      </AdminModal>
 
       <section className="card space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -336,8 +363,8 @@ export default function AdminUsersPage() {
                   onClick={() => setStatusFilter(val)}
                   className={`px-2.5 py-1 text-xs font-semibold rounded-[calc(var(--ui-radius-control)-2px)] transition-colors cursor-pointer ${
                     statusFilter === val
-                      ? "bg-[var(--ui-theme-primary)] text-[var(--ui-theme-primary-ink)]"
-                      : "text-[var(--ui-theme-muted)] hover:text-[var(--ui-theme-ink)]"
+                      ? "bg-[var(--ka-surface-1)] text-[var(--ka-text)] shadow-xs"
+                      : "text-[var(--ka-text-muted)] hover:text-[var(--ka-text)]"
                   }`}
                 >
                   {label}

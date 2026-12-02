@@ -109,8 +109,10 @@ describe("AdminUsersFeature i18n & safety", () => {
     expect(screen.getByRole("tab", { name: "Staff" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Users" })).toBeInTheDocument();
 
-    // Check create admin form
-    expect(screen.getByText("Create New Admin Account")).toBeInTheDocument();
+    // Open create admin centered modal
+    fireEvent.click(screen.getByRole("button", { name: "Create Admin" }));
+    const dialog = screen.getByRole("dialog", { name: "Create New Admin Account" });
+    expect(dialog).toBeInTheDocument();
     expect(screen.getAllByText("Name").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByPlaceholderText("e.g. Sok Dara")).toBeInTheDocument();
     expect(screen.getByText("Email")).toBeInTheDocument();
@@ -120,7 +122,7 @@ describe("AdminUsersFeature i18n & safety", () => {
     expect(passInput).toBeInTheDocument();
     expect(passInput).toHaveAttribute("minLength", "8");
     expect(screen.getAllByText("Role").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByRole("button", { name: "Create Admin" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Create Admin" }).length).toBeGreaterThanOrEqual(2);
 
     // Check table headers and role badges
     expect(screen.getByText("Account (Email / Phone)")).toBeInTheDocument();
@@ -152,8 +154,9 @@ describe("AdminUsersFeature i18n & safety", () => {
     expect(screen.getByRole("tab", { name: "បុគ្គលិក" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "អ្នកប្រើប្រាស់" })).toBeInTheDocument();
 
-    // Check create admin form in Khmer
-    expect(screen.getByText("បង្កើតគណនីអេដមីនថ្មី")).toBeInTheDocument();
+    // Open create admin centered modal in Khmer
+    fireEvent.click(screen.getByRole("button", { name: "បង្កើតអេដមីន" }));
+    expect(screen.getByRole("dialog", { name: "បង្កើតគណនីអេដមីនថ្មី" })).toBeInTheDocument();
     expect(screen.getAllByText("ឈ្មោះ").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByPlaceholderText("ឧ. Sok Dara")).toBeInTheDocument();
     expect(screen.getByText("អ៊ីមែល")).toBeInTheDocument();
@@ -163,7 +166,7 @@ describe("AdminUsersFeature i18n & safety", () => {
     expect(passInput).toBeInTheDocument();
     expect(passInput).toHaveAttribute("minLength", "8");
     expect(screen.getAllByText("តួនាទី").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByRole("button", { name: "បង្កើតអេដមីន" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "បង្កើតអេដមីន" }).length).toBeGreaterThanOrEqual(2);
 
     // Check role badges in Khmer
     expect(screen.getAllByText("អ្នកគ្រប់គ្រង").length).toBeGreaterThanOrEqual(1);
@@ -276,6 +279,7 @@ describe("AdminUsersFeature i18n & safety", () => {
       </AdminLanguageProvider>
     );
 
+    fireEvent.click(screen.getByRole("button", { name: "Create Admin" }));
     const passInput = screen.getByPlaceholderText("Minimum 8 characters");
     expect(screen.queryByText(/Password Strength:/)).not.toBeInTheDocument();
 

@@ -1,32 +1,38 @@
 .cs-workspace {
-  --cs-bg: #edf0ec; --cs-panel: #fff; --cs-raised: #f4f6f2; --cs-ink: #202b24; --cs-muted: #59665d;
-  --cs-line: #d5dcd3; --cs-primary: #245533; --cs-on-primary: #fff; --cs-active: #e2eee1;
-  --cs-canvas: #e5e9e2; --cs-accent: #396c45; --cs-error: #9e2c22; --cs-guide: #aab9a922;
-  background: var(--cs-bg); color: var(--cs-ink); font: 500 .875rem/1.5 "Kantumruy Pro", "Inter", system-ui, sans-serif;
+  --cs-bg: var(--ka-canvas); --cs-panel: var(--ka-surface-1); --cs-raised: var(--ka-surface-2);
+  --cs-ink: var(--ka-text); --cs-muted: var(--ka-text-muted);
+  --cs-line: var(--ka-border-default); --cs-primary: #1C3A32; --cs-on-primary: #FFFFFF; --cs-active: #E8F0EC;
+  --cs-canvas: #EDE9DF; --cs-accent: #176F67; --cs-error: var(--ui-theme-danger); --cs-guide: rgb(130 99 56 / 16%);
+  --cs-rail: #16241E; --cs-rail-ink: #F4F1EA; --cs-brass: #826338;
+  --cs-display: var(--ui-font-display);
+  background: var(--cs-bg); color: var(--cs-ink); font: 500 .875rem/1.55 var(--font-sans);
   color-scheme: light; min-width: 0;
 }
 .cs-workspace[data-dark=true] {
-  --cs-bg: #1d241f; --cs-panel: #242d26; --cs-raised: #303a31; --cs-ink: #e6eee5; --cs-muted: #bcc7bd;
-  --cs-line: #425045; --cs-primary: #b6dfbd; --cs-on-primary: #132e1a; --cs-active: #394e3e;
-  --cs-canvas: #171d18; --cs-accent: #a9d4ad; --cs-error: #ffb6ab; --cs-guide: #b7cdb51a;
+  --cs-bg: #111310; --cs-panel: #181B16; --cs-raised: #20241D;
+  --cs-ink: #F4F1EA; --cs-muted: #ABA89E;
+  --cs-line: #2D322B; --cs-primary: #BDA575; --cs-on-primary: #111310; --cs-active: #2B281E;
+  --cs-canvas: #141713; --cs-accent: #D6C093; --cs-error: #FCA5A5; --cs-guide: rgb(189 165 117 / 13%);
+  --cs-rail: #0C0E0C; --cs-rail-ink: #F4F1EA; --cs-brass: #BDA575;
   color-scheme: dark;
 }
 .cs-workspace :where(h1,h2,h3,p,dl,dd) { margin: 0; }
 .cs-workspace h2 { font-size: 1rem; font-weight: 700; letter-spacing: -.015em; }
 .cs-workspace button, .cs-workspace select {
-  display: inline-flex; align-items: center; gap: .4rem; justify-content: center; min-height: 36px; padding: .36rem .65rem;
-  border: 1px solid var(--cs-line); border-radius: 5px; color: inherit; background: var(--cs-panel); font: inherit;
+  display: inline-flex; align-items: center; gap: .4rem; justify-content: center; min-height: 34px; padding: .34rem .68rem;
+  border: 1px solid var(--cs-line); border-radius: var(--ka-radius-sm, 7px); color: inherit; background: var(--cs-panel); font: inherit;
+  transition: background-color var(--ka-dur-hover, 130ms) var(--ka-ease-out, ease-out), border-color var(--ka-dur-hover, 130ms) var(--ka-ease-out, ease-out);
 }
 .cs-workspace button { cursor: pointer; }
 .cs-workspace button:disabled { opacity: .48; cursor: default; }
 .cs-workspace button:not(:disabled):hover, .cs-workspace button[aria-pressed=true] { background: var(--cs-active); }
 .cs-workspace .cs-primary { background: var(--cs-primary); border-color: var(--cs-primary); color: var(--cs-on-primary); font-weight: 700; }
-.cs-workspace .cs-primary:not(:disabled):hover { background: color-mix(in srgb,var(--cs-primary), var(--cs-on-primary) 10%); }
+.cs-workspace .cs-primary:not(:disabled):hover { background: color-mix(in srgb,var(--cs-primary), var(--cs-on-primary) 12%); }
 .cs-workspace :where(button, a, select, input, textarea, summary, [tabindex]):focus-visible { outline: 2px solid var(--cs-accent); outline-offset: 2px; }
 .cs-workspace :where(input:not([type=checkbox]), select, textarea) { min-width: 0; }
 .cs-workspace :where(input:not([type=checkbox]), textarea) {
-  border: 1px solid var(--cs-line); border-radius: 5px; background: var(--cs-panel); color: inherit;
-  padding: .4rem .55rem; min-height: 36px; font: inherit; width: 100%;
+  border: 1px solid var(--cs-line); border-radius: var(--ka-radius-sm, 7px); background: var(--cs-panel); color: inherit;
+  padding: .38rem .58rem; min-height: 34px; font: inherit; width: 100%;
 }
 .cs-workspace input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--cs-primary); flex: 0 0 auto; }
 .cs-workspace label { display: grid; align-content: start; gap: 4px; font-size: .8rem; font-weight: 600; }
@@ -148,20 +154,7 @@
   .cs-body[data-pane=inspector] :is(.cs-library,.cs-canvas) { display: none; }
   .cs-workspace button, .cs-workspace select { min-height: 42px; }
 }
-/* Creative Studio workspace and creation share ink, paper and brass. */
-.cs-workspace {
-  --cs-bg: #f5f1e9; --cs-panel: #fffdf8; --cs-raised: #f2eee4; --cs-ink: #262b23; --cs-muted: #5d6054;
-  --cs-line: #ded7ca; --cs-primary: #284c3d; --cs-on-primary: #fffaf0; --cs-active: #e7eee6;
-  --cs-canvas: #e9e2d7; --cs-accent: #285941; --cs-guide: #7d6c5938;
-  --cs-rail: #262d25; --cs-rail-ink: #f5eee0; --cs-brass: #a98752;
-  --cs-display: Georgia, "Kantumruy Pro", serif;
-}
-.cs-workspace[data-dark=true] {
-  --cs-bg: #222522; --cs-panel: #292d29; --cs-raised: #32382f; --cs-ink: #f0ecdf; --cs-muted: #c0bbab;
-  --cs-line: #555750; --cs-primary: #c8dfc2; --cs-on-primary: #17291d; --cs-active: #394b3c;
-  --cs-canvas: #1d211e; --cs-accent: #bdddb9; --cs-guide: #d3b88f23;
-  --cs-rail: #1e231e; --cs-rail-ink: #f5eee0; --cs-brass: #d2b57f;
-}
+/* Atelier Signature Creative Studio keeps warm ink, porcelain/obsidian chrome & bronze highlights. */
 .cs-workspace:lang(km) { --cs-display: "Kantumruy Pro", system-ui, sans-serif; }
 .creative-creation { padding: 0 clamp(1rem, 4vw, 4.5rem) 3rem; min-height: calc(100dvh - 4rem); }
 .cs-creation-top, .cs-creation-title, .cs-creation-body { max-width: 89rem; margin-inline: auto; }
@@ -240,14 +233,15 @@
 }
 
 .cs-edit { --cs-track-column: minmax(126px, 22%); }
-.cs-toolbar { position: relative; border-top: 3px solid var(--cs-brass); padding: .6rem .9rem; }
+.cs-toolbar { position: relative; border-top: 1px solid var(--cs-line); padding: .55rem .9rem; }
 .cs-title { flex-basis: 220px; gap: .6rem; }
 .cs-title-label input { font-family: var(--cs-display) !important; font-size: 1.04rem !important; }
 .cs-title-label input:hover { border-color: var(--cs-line) !important; }
 .cs-state { padding-inline: .43rem; }
 .cs-view-tools, .cs-publish-tools { gap: .35rem; }
 .cs-publish-tools { border-inline-start: 1px solid var(--cs-line); padding-inline-start: .7rem; }
-.cs-body { grid-template-columns: 76px minmax(210px, 278px) minmax(245px, 1fr) minmax(225px, 290px); grid-template-rows: minmax(0,1fr); }
+.cs-body { grid-template-columns: 74px minmax(210px, 272px) minmax(245px, 1fr) minmax(225px, 286px); grid-template-rows: minmax(0,1fr); }
+.cs-body.is-inspector-collapsed { grid-template-columns: 74px minmax(210px, 272px) minmax(245px, 1fr); }
 .cs-rail { background: var(--cs-rail); color: var(--cs-rail-ink); padding: .65rem .3rem; gap: .45rem; }
 .cs-rail button {
   display: flex; flex-direction: column; width: 66px; height: auto; min-height: 46px; gap: .26rem;

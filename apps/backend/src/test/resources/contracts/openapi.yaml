@@ -4641,6 +4641,38 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseDraft"
+  /api/v1/admin/templates/creative/{id}/duplicate:
+    post:
+      tags:
+      - creative-template-controller
+      summary: Duplicate Creative Template
+      operationId: duplicateCreativeTemplate
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Duplicate"
+            examples:
+              duplicateCreativeTemplate:
+                summary: Clone a template into a new Creative Studio draft
+                value:
+                  name: Garden invitation (Copy)
+                  code: creative-garden-invitation-copy
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseDraft"
   /api/v1/admin/templates/creative/presets:
     get:
       tags:
@@ -4683,6 +4715,19 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponsePreset"
+  /api/v1/admin/templates/creative/migrate-legacy:
+    post:
+      tags:
+      - creative-template-controller
+      summary: Migrate All Legacy Templates
+      operationId: migrateAllLegacyTemplates
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseMapStringInteger"
   /api/v1/admin/templates/creative/assets:
     get:
       tags:
@@ -5594,6 +5639,50 @@ paths:
                 $ref: "#/components/schemas/ApiResponseAdminTemplateResponse"
       security:
       - bearerAuth: []
+  /api/v1/admin/templates/creative/{id}/metadata:
+    patch:
+      tags:
+      - creative-template-controller
+      summary: Update Creative Metadata
+      operationId: updateCreativeMetadata
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMetadata"
+            examples:
+              updateCreativeMetadata:
+                summary: "Update catalog metadata, pricing, and supported locales"
+                value:
+                  name: Garden invitation
+                  category: FLORAL
+                  description: A refined Khmer and English ceremonial invitation.
+                  thumbnailUrl: /creative-assets/botanical-arch.webp
+                  premium: false
+                  price: 0.0
+                  currency: USD
+                  status: ACTIVE
+                  supportedEventTypes:
+                  - WEDDING
+                  supportedLanguages:
+                  - KH
+                  - EN
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseDraft"
   /api/v1/admin/templates/creative/presets/{id}:
     patch:
       tags:
@@ -12093,6 +12182,18 @@ components:
           type: array
           items:
             type: string
+    Duplicate:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          minLength: 0
+        code:
+          type: string
+          maxLength: 100
+          minLength: 0
+          pattern: "[a-z][a-z0-9]*(?:-[a-z0-9]+)*"
     SavePreset:
       type: object
       properties:
@@ -12144,6 +12245,21 @@ components:
         favorite:
           type: boolean
         createdAt:
+          type: string
+          format: date-time
+    ApiResponseMapStringInteger:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int32
+        timestamp:
           type: string
           format: date-time
     AssetInput:
@@ -12595,6 +12711,70 @@ components:
       properties:
         premium:
           type: boolean
+    UpdateMetadata:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          minLength: 0
+        category:
+          type: string
+          enum:
+          - MODERN
+          - TRADITIONAL
+          - MINIMALIST
+          - FLORAL
+          - LUXURY
+          - OTHER
+        description:
+          type: string
+          maxLength: 1400
+          minLength: 0
+        thumbnailUrl:
+          type: string
+          maxLength: 1000
+          minLength: 0
+        premium:
+          type: boolean
+        price:
+          type: number
+          minimum: 0
+        currency:
+          type: string
+          minLength: 1
+          pattern: USD|KHR
+        status:
+          type: string
+          pattern: DRAFT|ACTIVE|INACTIVE
+        supportedEventTypes:
+          type: array
+          items:
+            type: string
+            enum:
+            - WEDDING
+            - ENGAGEMENT
+            - BIRTHDAY
+            - ANNIVERSARY
+            - CORPORATE
+            - OTHER
+          maxItems: 6
+          minItems: 0
+          uniqueItems: true
+        supportedLanguages:
+          type: array
+          items:
+            type: string
+            pattern: KH|EN|BOTH
+          maxItems: 3
+          minItems: 0
+          uniqueItems: true
+      required:
+      - category
+      - currency
+      - name
+      - supportedEventTypes
+      - supportedLanguages
     PresetStatus:
       type: object
       properties:

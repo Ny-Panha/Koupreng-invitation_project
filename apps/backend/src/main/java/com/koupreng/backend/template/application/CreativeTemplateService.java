@@ -28,6 +28,7 @@ public class CreativeTemplateService {
     private final InvitationTemplateRepository templates;
     private final CreativeTemplateVersionRepository versions;
     private final CreativeTemplateLibrary library;
+    private final LegacyTemplateMigrationService legacyMigration;
     private final AuditLogService audit;
 
     @Transactional
@@ -64,9 +65,100 @@ public class CreativeTemplateService {
         return response(template);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public Draft draft(Long id) {
-        return response(require(templates.findById(id).orElse(null)));
+        return draft(id, org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication(), null);
+    }
+
+    @Transactional
+    public Draft draft(Long id, Authentication actor, HttpServletRequest request) {
+        var template = requireExists(templates.findById(id).orElse(null));
+        if (!template.isCreative() && legacyMigration.ensureCreativeDraft(template) && actor != null) {
+            log(actor, request, template, "CREATIVE_TEMPLATE_MIGRATED", Map.of("code", template.getCode()));
+        }
+        return response(template);
+    }
+
+    @Transactional
+    public Draft duplicate(Long id, Duplicate input, Authentication actor, HttpServletRequest request) {
+        var source = requireExists(templates.findById(id).orElse(null));
+        if (!source.isCreative()) {
+            legacyMigration.ensureCreativeDraft(source);
+        }
+        String rawName = input != null && input.name() != null && !input.name().isBlank()
+                ? input.name().strip()
+                : source.getName() + " (Copy)";
+        String requestedCode = input != null && input.code() != null && !input.code().isBlank()
+                ? (input.code().startsWith("creative-") ? input.code() : "creative-" + input.code())
+                : uniqueCopyCode(source.getCode());
+        if (!templates.findAllByCodeIgnoreCaseOrderByCreatedAtDesc(requestedCode).isEmpty()) {
+            throw new ApiException(HttpStatus.CONFLICT, "This template code is already in use");
+        }
+
+        var copy = new InvitationTemplate();
+        copy.setCode(requestedCode);
+        copy.setName(rawName);
+        copy.setCreativeDraftName(rawName);
+        copy.setCreativeDraftJson(source.getCreativeDraftJson());
+        copy.setCreativeDraftRevision(1L);
+        copy.setCategory(source.getCategory());
+        copy.setDescription(source.getDescription());
+        copy.setThumbnailUrl(source.getThumbnailUrl());
+        copy.setSupportedEventTypes(new HashSet<>(source.getSupportedEventTypes()));
+        copy.setSupportedLanguages(new HashSet<>(source.getSupportedLanguages()));
+        copy.setPremium(source.isPremium());
+        copy.setPrice(source.getPrice());
+        copy.setCurrency(source.getCurrency());
+        copy.setPrimaryColor(source.getPrimaryColor());
+        copy.setSecondaryColor(source.getSecondaryColor());
+        copy.setBackgroundColor(source.getBackgroundColor());
+        copy.setStatus("DRAFT");
+        templates.saveAndFlush(copy);
+        log(actor, request, copy, "CREATIVE_TEMPLATE_DUPLICATED", Map.of("sourceTemplateId", id));
+        return response(copy);
+    }
+
+    @Transactional
+    public Draft updateMetadata(Long id, UpdateMetadata input, Authentication actor, HttpServletRequest request) {
+        var template = requireExists(templates.findForUpdate(id).orElse(null));
+        if (!template.isCreative()) {
+            legacyMigration.ensureCreativeDraft(template);
+        }
+        if (input.premium() && (input.price() == null || input.price().signum() <= 0)
+                || !input.premium() && input.price() != null && input.price().signum() != 0
+                || "KHR".equals(input.currency()) && input.price() != null && input.price().stripTrailingZeros().scale() > 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Enter a valid catalog price for the selected tier and currency");
+        }
+        String thumbnail = input.thumbnailUrl() == null || input.thumbnailUrl().isBlank()
+                ? (template.getThumbnailUrl() != null ? template.getThumbnailUrl() : DEFAULT_THUMBNAIL)
+                : input.thumbnailUrl();
+        library.verifyReferences(Set.of(new CreativeTemplateLibrary.Reference("image", thumbnail)));
+
+        JsonNode document = CreativeTemplateContract.read(template.getCreativeDraftJson());
+        validateDocument(document, input.premium(), false);
+
+        template.setName(input.name().strip());
+        template.setCreativeDraftName(template.getName());
+        template.setCategory(input.category());
+        template.setDescription(input.description());
+        template.setThumbnailUrl(thumbnail);
+        template.setPremium(input.premium());
+        template.setPrice(input.price() == null ? BigDecimal.ZERO : input.price());
+        template.setCurrency(input.currency());
+        if (input.status() != null && !input.status().isBlank()) {
+            template.setStatus(input.status());
+        }
+        template.setSupportedEventTypes(new HashSet<>(input.supportedEventTypes()));
+        template.setSupportedLanguages(new HashSet<>(input.supportedLanguages()));
+        advanceRevision(template);
+        templates.saveAndFlush(template);
+        log(actor, request, template, "CREATIVE_TEMPLATE_METADATA_UPDATED", Map.of("status", template.getStatus()));
+        return response(template);
+    }
+
+    @Transactional
+    public int migrateAllLegacy() {
+        return legacyMigration.migrateAllLegacyTemplates();
     }
 
     @Transactional
@@ -111,9 +203,12 @@ public class CreativeTemplateService {
         return response(template);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public List<Version> history(Long id) {
-        require(templates.findById(id).orElse(null));
+        var template = requireExists(templates.findById(id).orElse(null));
+        if (!template.isCreative()) {
+            legacyMigration.ensureCreativeDraft(template);
+        }
         return versions.findByTemplateIdOrderByVersionNumberDesc(id).stream()
                 .map(version -> new Version(version.getId(), version.getVersionNumber(), version.getName(), version.getPublishedAt())).toList();
     }
@@ -163,7 +258,10 @@ public class CreativeTemplateService {
     }
 
     private InvitationTemplate lock(Long id, Long revision) {
-        var template = require(templates.findForUpdate(id).orElse(null));
+        var template = requireExists(templates.findForUpdate(id).orElse(null));
+        if (!template.isCreative()) {
+            legacyMigration.ensureCreativeDraft(template);
+        }
         checkRevision(template, revision);
         return template;
     }
@@ -175,9 +273,25 @@ public class CreativeTemplateService {
         }
     }
 
+    private static InvitationTemplate requireExists(InvitationTemplate template) {
+        if (template == null) throw new ApiException(HttpStatus.NOT_FOUND, "Creative template not found");
+        return template;
+    }
+
     private static InvitationTemplate require(InvitationTemplate template) {
         if (template == null || !template.isCreative()) throw new ApiException(HttpStatus.NOT_FOUND, "Creative template not found");
         return template;
+    }
+
+    private String uniqueCopyCode(String sourceCode) {
+        String base = (sourceCode == null || sourceCode.isBlank() ? "template" : sourceCode.trim())
+                .replaceFirst("^creative-", "");
+        String candidate = "creative-" + base + "-copy";
+        int suffix = 2;
+        while (!templates.findAllByCodeIgnoreCaseOrderByCreatedAtDesc(candidate).isEmpty()) {
+            candidate = "creative-" + base + "-copy-" + suffix++;
+        }
+        return candidate;
     }
 
     private static void advanceRevision(InvitationTemplate template) {

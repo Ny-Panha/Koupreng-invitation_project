@@ -1,22 +1,22 @@
-.admin-dashboard { display: grid; gap: var(--ui-space-6); min-width: 0; color: var(--ui-theme-ink); }
+.admin-dashboard { display: grid; gap: var(--ui-space-4); min-width: 0; color: var(--ka-text); }
 .dashboard-heading {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--ui-space-4);
-  padding: clamp(20px, 3vw, 40px);
-  border: 1px solid var(--ui-theme-border);
-  border-block-start: 3px solid var(--ui-theme-gold);
+  padding: clamp(16px, 2.2vw, 24px);
+  border: 1px solid var(--ka-border-default);
   border-radius: var(--ui-radius-panel);
-  background: var(--ui-theme-surface);
+  background: var(--ka-surface-1);
+  box-shadow: var(--ka-shadow-subtle);
 }
 .dashboard-heading h1 {
   margin: 0;
   font-family: var(--ui-font-display);
-  font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
+  font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.875rem);
   font-weight: 700;
-  line-height: 1.18;
+  line-height: 1.22;
 }
 .dashboard-heading h1:lang(en) { letter-spacing: -0.025em; }
 .dashboard-heading h1:lang(km) { font-family: var(--ui-font-management); line-height: 1.55; letter-spacing: 0; }
@@ -32,16 +32,16 @@
 .dashboard-button--primary { border-color: var(--ui-theme-action); background: var(--ui-theme-action); color: var(--ui-theme-on-action); }
 .dashboard-button--primary:hover { background: var(--ui-theme-action); opacity: .9; }
 .dashboard-button:disabled { opacity: .6; cursor: wait; }
-.dashboard-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; overflow: hidden; margin: 0; border: 1px solid var(--ui-theme-border); border-radius: var(--ui-radius-panel); background: var(--ui-theme-border); }
-.dashboard-metric { min-width: 0; padding: clamp(14px, 2.2vw, 28px); background: var(--ui-theme-surface); overflow-wrap: anywhere; }
-.dashboard-metric dt { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; color: var(--ui-theme-muted); font-size: 13px; font-weight: 500; }
-.dashboard-metric dt svg { flex-shrink: 0; margin-top: 2px; color: var(--ui-theme-action); }
-.dashboard-metric dd { margin: 14px 0 0; }
-.dashboard-metric dd strong { display: block; font-size: 30px; font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; letter-spacing: -.035em; }
-.dashboard-metric dd > span { display: block; margin-top: 4px; color: var(--ui-theme-muted); font-size: 12px; line-height: 1.7; }
-.dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: var(--ui-space-6); }
+.dashboard-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; overflow: hidden; margin: 0; border: 1px solid var(--ka-border-default); border-radius: var(--ui-radius-panel); background: var(--ka-border-default); box-shadow: var(--ka-shadow-subtle); }
+.dashboard-metric { min-width: 0; padding: clamp(14px, 2vw, 22px); background: var(--ka-surface-1); overflow-wrap: anywhere; }
+.dashboard-metric dt { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; color: var(--ka-text-muted); font-size: 12.5px; font-weight: 500; }
+.dashboard-metric dt svg { flex-shrink: 0; margin-top: 2px; color: var(--ka-bronze); }
+.dashboard-metric dd { margin: 10px 0 0; }
+.dashboard-metric dd strong { display: block; font-size: 26px; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.dashboard-metric dd > span { display: block; margin-top: 4px; color: var(--ka-text-muted); font-size: 12px; line-height: 1.65; }
+.dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: var(--ui-space-4); }
 .dashboard-grid--operations { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-.dashboard-panel { display: flex; flex-direction: column; min-width: 0; padding: 24px; border: 1px solid var(--ui-theme-border); border-radius: 16px; background: var(--ui-theme-surface); }
+.dashboard-panel { display: flex; flex-direction: column; min-width: 0; padding: 20px; border: 1px solid var(--ka-border-default); border-radius: var(--ui-radius-panel); background: var(--ka-surface-1); box-shadow: var(--ka-shadow-subtle); }
 .dashboard-panel-header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 20px; }
 .dashboard-panel-header > div { flex: 1; min-width: min(180px, 100%); }
 .dashboard-panel-header h2 { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.7; }

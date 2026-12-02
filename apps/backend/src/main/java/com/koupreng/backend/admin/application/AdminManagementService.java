@@ -268,7 +268,12 @@ public class AdminManagementService {
     @Transactional
     public AdminTemplateResponse activateTemplate(Authentication authentication, Long templateId, HttpServletRequest request) {
         InvitationTemplate template = requireTemplate(templateId);
-        requireLegacyTemplate(template);
+        boolean creativeOnlyUnpublished = template.getCode() != null
+                && template.getCode().startsWith("creative-")
+                && template.getCreativeActiveVersion() == null;
+        if (creativeOnlyUnpublished) {
+            throw new ApiException(HttpStatus.CONFLICT, "Publish this template inside Creative Studio before activating");
+        }
         template.setStatus(TEMPLATE_STATUS_ACTIVE);
         InvitationTemplate saved = templateRepository.save(template);
         auditLogService.logAdminAction(authentication, "TEMPLATE_ACTIVATED", "TEMPLATE", templateId,
@@ -295,7 +300,6 @@ public class AdminManagementService {
             HttpServletRequest request
     ) {
         InvitationTemplate template = requireTemplate(templateId);
-        requireLegacyTemplate(template);
         boolean isPremium = requestBody == null || requestBody.getPremium() == null || Boolean.TRUE.equals(requestBody.getPremium());
         template.setPremium(isPremium);
         InvitationTemplate saved = templateRepository.save(template);
@@ -307,7 +311,12 @@ public class AdminManagementService {
     @Transactional
     public void deleteTemplate(Authentication authentication, Long templateId, HttpServletRequest request) {
         InvitationTemplate template = requireTemplate(templateId);
-        requireLegacyTemplate(template);
+        if (invitationRepository.countByTemplateIdAndDeletedFalse(templateId) > 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "This template is used by existing invitations. Deactivate it instead.");
+        }
+        if (template.getCreativeActiveVersion() != null) {
+            throw new ApiException(HttpStatus.CONFLICT, "Published creative templates retain version history. Deactivate it instead.");
+        }
         templateRepository.delete(template);
         auditLogService.logAdminAction(authentication, "TEMPLATE_DELETED", "TEMPLATE", templateId,
                 "Deleted template", request, Map.of("name", template.getName()));

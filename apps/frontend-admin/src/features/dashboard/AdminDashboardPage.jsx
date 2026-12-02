@@ -90,11 +90,6 @@ export default function AdminDashboardPage() {
       <header className="dashboard-heading">
         <div>
           <h1>{t("dashboard.title")}</h1>
-          <p>
-            {en
-              ? "Executive overview of verified receipts, customer operations, events, and template studio activity."
-              : "ទិដ្ឋភាពទូទៅនៃប្រាក់ទទួល ប្រតិបត្តិការអ្នកប្រើប្រាស់ កម្មវិធី និងសកម្មភាពស្ទូឌីយ៉ូ។"}
-          </p>
           <div className="dashboard-meta-strip">
             <span className="inline-flex items-center gap-1.5 text-xs text-[var(--ui-theme-muted)] tabular-nums">
               <Clock size={13} aria-hidden="true" />

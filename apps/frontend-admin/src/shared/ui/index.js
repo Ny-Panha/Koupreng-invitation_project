@@ -7,3 +7,4 @@ export * from "./TimePicker";
 export { default as DetailDrawer } from "./DetailDrawer";
 export { default as ConfirmDialog } from "./ConfirmDialog";
 export { default as CommandPalette } from "./CommandPalette";
+export { default as AdminModal } from "./AdminModal";

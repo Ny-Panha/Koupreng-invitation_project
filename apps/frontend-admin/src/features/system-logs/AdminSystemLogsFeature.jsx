@@ -10,7 +10,7 @@ import {
   Check,
   Eye,
 } from "lucide-react";
-import { AdminPageHeader, DetailDrawer, Loading, ErrorState, Empty, SearchInput } from "../../shared/ui";
+import { AdminPageHeader, DetailDrawer, Loading, ErrorState, Empty, SearchInput, StatusBadge } from "../../shared/ui";
 import { useResource } from "../../shared/hooks";
 import {
   formatDateTime,
@@ -78,20 +78,18 @@ export default function AdminSystemLogsPage() {
       />
 
       <AdminPageHeader
-        eyebrow={lang === "en" ? "Security & Audit" : "សុវត្ថិភាព និងសវនកម្ម"}
         title={t("systemLogs.title", "System Logs")}
-        subtitle={t(
-          "systemLogs.subtitle",
-          "Auditable administrative actions and system security events"
-        )}
         actions={
           <>
-            <span className="badge badge-green inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>{lang === "en" ? "Immutable Audit Trail" : "កំណត់ហេតុមិនអាចកែប្រែ"}</span>
+            <span
+              className="badge badge-green inline-flex items-center gap-1.5"
+              title={t("systemLogs.redactedNotice", "Sensitive tokens, passwords, and secrets are automatically redacted.")}
+            >
+              <ShieldCheck size={13} aria-hidden="true" />
+              <span>{lang === "en" ? "Immutable · Redacted" : "មិនអាចកែប្រែ · លាក់ទិន្នន័យសម្ងាត់"}</span>
             </span>
             <button type="button" className="btn btn-ghost btn-sm" onClick={reload}>
-              <RotateCw className="h-3.5 w-3.5" />
+              <RotateCw size={14} aria-hidden="true" />
               <span>{t("common.refresh", "Refresh")}</span>
             </button>
           </>
@@ -113,7 +111,7 @@ export default function AdminSystemLogsPage() {
 
             {/* Action Filter */}
             <select
-              className="select py-1.5 text-xs"
+              className="select text-xs"
               value={actionFilter}
               onChange={(e) => setActionFilter(e.target.value)}
               aria-label={t("systemLogs.filterAction", "All Actions")}
@@ -132,7 +130,7 @@ export default function AdminSystemLogsPage() {
 
             {/* Resource Filter */}
             <select
-              className="select py-1.5 text-xs"
+              className="select text-xs"
               value={resourceFilter}
               onChange={(e) => setResourceFilter(e.target.value)}
               aria-label={t("systemLogs.filterResource", "All Resources")}
@@ -154,38 +152,25 @@ export default function AdminSystemLogsPage() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="btn btn-ghost py-1 px-2.5 text-xs text-slate-500 hover:text-slate-800 dark:hover:text-zinc-200"
+                className="btn btn-ghost btn-sm"
               >
                 {lang === "en" ? "Reset" : "កំណត់ឡើងវិញ"}
               </button>
             )}
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-zinc-400">
-            <span>
+          <div className="flex items-center gap-3 text-xs text-[var(--ka-text-muted)]">
+            <span className="tabular-nums">
               {lang === "en" ? "Showing" : "បង្ហាញ"}{" "}
-              <strong className="text-slate-900 dark:text-zinc-100">
-                {logs.length}
-              </strong>{" "}
+              <strong className="text-[var(--ka-text)]">{logs.length}</strong>{" "}
               {lang === "en" ? "events" : "ព្រឹត្តិការណ៍"}
             </span>
-            <span className="text-slate-300 dark:text-zinc-700">|</span>
+            <span className="text-[var(--ka-border-strong)]">|</span>
             <span className="flex items-center gap-1 font-mono text-[11px]">
-              <Clock className="h-3 w-3 text-amber-500" />
-              Asia/Phnom_Penh (ICT)
+              <Clock size={12} className="text-[var(--ui-theme-gold)]" aria-hidden="true" />
+              ICT
             </span>
           </div>
-        </div>
-
-        {/* Sensitive data note banner */}
-        <div className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-100 dark:border-zinc-800 text-[11px] text-slate-500 dark:text-zinc-400">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-          <span>
-            {t(
-              "systemLogs.redactedNotice",
-              "Sensitive tokens, passwords, and secrets are automatically redacted."
-            )}
-          </span>
         </div>
 
         {loading ? (
@@ -202,11 +187,11 @@ export default function AdminSystemLogsPage() {
           <div
             tabIndex={0}
             role="region"
-            aria-label="System Audit Logs Table"
-            className="table-wrap overflow-x-auto rounded-xl border border-slate-100 dark:border-zinc-800/80"
+            aria-label={lang === "en" ? "System Audit Logs Table" : "តារាងកំណត់ហេតុប្រព័ន្ធ"}
+            className="table-wrap"
           >
-            <table className="data w-full text-xs">
-              <thead className="bg-slate-50/70 dark:bg-zinc-800/40 text-slate-600 dark:text-zinc-400">
+            <table className="data text-xs">
+              <thead>
                 <tr>
                   <th scope="col" className="whitespace-nowrap">
                     {t("systemLogs.colTimestamp", "Timestamp (ICT)")}
@@ -221,7 +206,7 @@ export default function AdminSystemLogsPage() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-zinc-800">
+              <tbody>
                 {logs.map((log) => {
                   const sanitizedDescription = redactSecrets(log.description);
                   const actionUpper = String(log.action || "").toUpperCase();
@@ -233,20 +218,17 @@ export default function AdminSystemLogsPage() {
                   const isLogin = actionUpper.includes("LOGIN");
 
                   return (
-                    <tr
-                      key={log.id}
-                      className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors"
-                    >
-                      <td className="whitespace-nowrap font-mono text-slate-500 text-[11px]">
+                    <tr key={log.id}>
+                      <td className="whitespace-nowrap font-mono text-[var(--ka-text-muted)] text-[11px] tabular-nums">
                         {formatDateTime(log.createdAt)}
                       </td>
                       <td>
-                        <div className="flex items-center gap-1.5 font-medium text-slate-800 dark:text-zinc-200">
-                          <User className="h-3.5 w-3.5 text-slate-400" />
+                        <div className="flex items-center gap-1.5 font-medium text-[var(--ka-text)]">
+                          <User size={13} className="text-[var(--ka-text-muted)]" aria-hidden="true" />
                           <span>
                             {log.actorEmail ||
                               (log.actorUserId ? `User #${log.actorUserId}` : (
-                                <span className="text-slate-400 italic">
+                                <span className="text-[var(--ka-text-muted)] italic">
                                   {lang === "en" ? "System" : "ប្រព័ន្ធ"}
                                 </span>
                               ))}
@@ -254,28 +236,28 @@ export default function AdminSystemLogsPage() {
                         </div>
                       </td>
                       <td>
-                        <span
-                          className={`badge font-mono text-[10px] ${
+                        <StatusBadge
+                          status={log.action}
+                          tone={
                             isCreate
-                              ? "badge-green"
+                              ? "green"
                               : isDelete
-                              ? "badge-rose bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300"
+                              ? "red"
                               : isPayment
-                              ? "bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300"
+                              ? "gold"
                               : isLogin
-                              ? "badge-sky bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300"
-                              : "badge-gray"
-                          }`}
-                        >
-                          {log.action}
-                        </span>
+                              ? "info"
+                              : "gray"
+                          }
+                          label={log.action}
+                        />
                       </td>
                       <td>
-                        <span className="font-semibold text-slate-700 dark:text-zinc-300">
+                        <span className="font-semibold text-[var(--ka-text)]">
                           {log.resourceType || "—"}
                         </span>
                         {log.resourceId && (
-                          <span className="ml-1 font-mono text-[10px] text-slate-400">
+                          <span className="ml-1 font-mono text-[10px] text-[var(--ka-text-muted)]">
                             #{log.resourceId}
                           </span>
                         )}
@@ -390,7 +372,7 @@ export default function AdminSystemLogsPage() {
                     onClick={() => copyMetadata(formatAndRedactMetadata(activeLog.metadataJson))}
                     className="btn btn-ghost btn-sm"
                   >
-                    {copied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+                    {copied ? <Check size={12} className="text-[var(--ui-theme-success)]" /> : <Copy size={12} />}
                     <span>
                       {copied ? t("systemLogs.copiedJson", "Copied!") : t("systemLogs.copyJson", "Copy JSON")}
                     </span>

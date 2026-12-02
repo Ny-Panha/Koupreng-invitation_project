@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
-import { ArrowLeft, Check, ChevronDown, Clock3, Eye, FileStack, LayoutGrid, Layers, Moon, Palette, Play, Redo2, Settings, Sparkles, Square, Sun, Type, Undo2, Upload, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Clock3, Copy, Eye, FileStack, LayoutGrid, Layers, Moon, Palette, PanelRightClose, PanelRightOpen, Play, Redo2, Settings, Sparkles, Square, Sun, Type, Undo2, Upload } from "lucide-react";
 import { useAdminLanguage } from "../../../app/providers/AdminLanguageProvider";
-import { ConfirmDialog } from "../../../shared/ui";
+import { ActionButton, AdminModal, ConfirmDialog } from "../../../shared/ui";
 import { studioApi } from "./creativeApi";
 import { changedField, DEVICE_SIZES, duplicateNode, insertNode, makeNode, moveNode, optionLabel, replaceNode, validTree, walkNodes } from "./creativeEditor";
 import { useCreativeDraft } from "./useCreativeDraft";
@@ -101,9 +101,7 @@ function Versions({ id, active, busy, dirty, run, copy, close }) {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
   const [pendingAction, setPendingAction] = useState(null);
-  const dialog = useRef(null);
   useEffect(() => {
-    dialog.current?.showModal();
     let open = true;
     studioApi.versions(id).then(result => { if (open) setRows(result); })
       .catch(() => { if (open) setError(copy("Could not load version history.", "មិនអាចផ្ទុកប្រវត្តិកំណែ។")); });
@@ -116,31 +114,57 @@ function Versions({ id, active, busy, dirty, run, copy, close }) {
     await run(action, versionId);
     close();
   };
-  return <dialog ref={dialog} className="cs-dialog" onCancel={close} aria-labelledby="cs-versions-title">
-    <div className="cs-dialog-heading"><h2 id="cs-versions-title">{copy("Version history", "ប្រវត្តិកំណែ")}</h2>
-      <button type="button" onClick={close} aria-label={copy("Close", "បិទ")}><X size={17} /></button></div>
-    {error && <p role="alert">{error}</p>}
-    {pendingAction && <div className="cs-banner" role="alert" style={{ marginBottom: ".75rem" }}>
-      <span>{pendingAction.action === "rollback"
-        ? copy("Make this version active for new invitations?", "ធ្វើឱ្យកំណែនេះសកម្មសម្រាប់សំបុត្រថ្មី?")
-        : copy("Replace the current draft with this version?", "ជំនួសសេចក្តីព្រាងដោយកំណែនេះ?")}</span>
-      <div className="cs-mini-actions">
-        <button type="button" onClick={() => setPendingAction(null)}>{copy("Cancel", "បោះបង់")}</button>
-        <button type="button" className="cs-primary" disabled={busy} onClick={executePending}>{copy("Confirm", "បញ្ជាក់")}</button>
+  return (
+    <AdminModal
+      open
+      onClose={close}
+      title={copy("Version history", "ប្រវត្តិកំណែ")}
+      icon={Clock3}
+      size="standard"
+      busy={busy}
+      footer={
+        <ActionButton variant="ghost" onClick={close} disabled={busy}>
+          {copy("Close", "បិទ")}
+        </ActionButton>
+      }
+    >
+      <div className="space-y-3 text-xs">
+        {error && <p role="alert" className="text-[var(--ui-theme-danger)] font-semibold">{error}</p>}
+        {pendingAction && (
+          <div className="rounded-[var(--ka-radius-md)] border border-[var(--ka-border-strong)] bg-[var(--ka-surface-2)] p-3 flex flex-wrap items-center justify-between gap-3" role="alert">
+            <span className="font-semibold text-[var(--ka-text)]">
+              {pendingAction.action === "rollback"
+                ? copy("Make this version active for new invitations?", "ធ្វើឱ្យកំណែនេះសកម្មសម្រាប់សំបុត្រថ្មី?")
+                : copy("Replace the current draft with this version?", "ជំនួសសេចក្តីព្រាងដោយកំណែនេះ?")}
+            </span>
+            <div className="flex items-center gap-2">
+              <ActionButton variant="ghost" size="sm" onClick={() => setPendingAction(null)}>{copy("Cancel", "បោះបង់")}</ActionButton>
+              <ActionButton variant="primary" size="sm" disabled={busy} onClick={executePending}>{copy("Confirm", "បញ្ជាក់")}</ActionButton>
+            </div>
+          </div>
+        )}
+        {!rows && !error && <p role="status" className="text-[var(--ka-text-muted)]">{copy("Loading versions…", "កំពុងផ្ទុកកំណែ…")}</p>}
+        {rows?.length === 0 && <p className="text-[var(--ka-text-muted)]">{copy("No published versions.", "គ្មានកំណែដែលបានផ្សាយ។")}</p>}
+        {rows?.map(version => (
+          <div className="rounded-[var(--ka-radius-md)] border border-[var(--ka-border-default)] bg-[var(--ka-surface-2)] p-3 flex flex-wrap items-center justify-between gap-3" key={version.id}>
+            <div>
+              <strong className="text-sm text-[var(--ka-text)] block">{copy("Version", "កំណែ")} {version.number} · {version.name}</strong>
+              <small className="text-[11px] text-[var(--ka-text-muted)] tabular-nums">{new Date(version.publishedAt).toLocaleString()}</small>
+            </div>
+            <div className="flex items-center gap-2">
+              <ActionButton variant="ghost" size="sm" disabled={busy || dirty} onClick={() => setPendingAction({ action: "restore", versionId: version.id })}>
+                {copy("Restore as draft", "ស្តារជាសេចក្តីព្រាង")}
+              </ActionButton>
+              <ActionButton variant={active === version.id ? "ghost" : "primary"} size="sm" disabled={busy || active === version.id} onClick={() => setPendingAction({ action: "rollback", versionId: version.id })}>
+                {active === version.id ? copy("Active", "សកម្ម") : copy("Make active", "ធ្វើឱ្យសកម្ម")}
+              </ActionButton>
+            </div>
+          </div>
+        ))}
+        {dirty && <p className="text-[var(--ka-text-muted)]">{copy("Save current edits before restoring a version.", "រក្សាទុកការកែសម្រួលមុនពេលស្តារ។")}</p>}
       </div>
-    </div>}
-    {!rows && !error && <p role="status">{copy("Loading versions…", "កំពុងផ្ទុកកំណែ…")}</p>}
-    {rows?.length === 0 && <p>{copy("No published versions.", "គ្មានកំណែដែលបានផ្សាយ។")}</p>}
-    {rows?.map(version => <div className="cs-version" key={version.id}>
-      <strong>{copy("Version", "កំណែ")} {version.number} · {version.name}</strong>
-      <small>{new Date(version.publishedAt).toLocaleString()}</small>
-      <div className="cs-mini-actions"><button type="button" disabled={busy || dirty} onClick={() => setPendingAction({ action: "restore", versionId: version.id })}>
-        {copy("Restore as draft", "ស្តារជាសេចក្តីព្រាង")}</button>
-        <button type="button" disabled={busy || active === version.id} onClick={() => setPendingAction({ action: "rollback", versionId: version.id })}>
-          {active === version.id ? copy("Active", "សកម្ម") : copy("Make active", "ធ្វើឱ្យសកម្ម")}</button></div>
-    </div>)}
-    {dirty && <p className="cs-muted">{copy("Save your current edits to restore a draft.", "រក្សាទុកការកែសម្រួលដើម្បីស្តារសេចក្តីព្រាង។")}</p>}
-  </dialog>;
+    </AdminModal>
+  );
 }
 
 function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, refreshPresets, copy }) {
@@ -160,7 +184,10 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
   const [locale, setLocale] = useState("EN");
   const [dark, setDark] = useState(() => {
     const saved = localStorage.getItem("koupreng.creative.theme");
-    return saved ? saved === "dark" : window.document.documentElement.dataset.theme === "dark";
+    return saved
+      ? saved === "dark"
+      : window.document.documentElement.classList.contains("dark") ||
+          window.document.documentElement.dataset.colorMode === "dark";
   });
   const [versions, setVersions] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -171,9 +198,10 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
   const [playing, setPlaying] = useState(0);
   const [feedback, setFeedback] = useState("");
   const [confirmPublish, setConfirmPublish] = useState(false);
+  const [inspectorCollapsed, setInspectorCollapsed] = useState(false);
+  const [duplicating, setDuplicating] = useState(false);
   const [compactView, setCompactView] = useState("library");
   const clipboard = useRef(null);
-  const publishDialog = useRef(null);
   const playback = useRef(null);
   const status = draft.status;
   const dirty = draft.dirty;
@@ -185,9 +213,6 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
     },
   }));
 
-  useEffect(() => {
-    if (confirmPublish && !publishDialog.current?.open) publishDialog.current?.showModal();
-  }, [confirmPublish]);
   useEffect(() => () => clearTimeout(playback.current), []);
   const update = transform => draft.change(current => ({ ...current, document: transform(current.document) }));
   const selectCanvas = useCallback(id => { select(id); setCompactView("inspector"); }, [select, setCompactView]);
@@ -293,7 +318,29 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
       </div>
       <div className="cs-publish-tools">
         <button type="button" disabled={draft.busy || !draft.history.current.name.trim()} onClick={() => draft.run("validate")}><Check size={16} />{copy("Validate", "ផ្ទៀងផ្ទាត់")}</button>
+        <button
+          type="button"
+          aria-label={copy("Duplicate template", "ចម្លងគំរូ")}
+          title={copy("Duplicate template", "ចម្លងគំរូ")}
+          disabled={duplicating || draft.busy}
+          onClick={async () => {
+            setDuplicating(true);
+            try {
+              const copyDraft = await studioApi.duplicate(template.id, { name: `${draft.history.current.name || template.name} (${copy("Copy", "ច្បាប់ចម្លង")})` });
+              if (copyDraft?.template?.id) navigate(`/templates/${copyDraft.template.id}`);
+            } catch {
+              setFeedback(copy("Could not duplicate template.", "មិនអាចចម្លងគំរូបានទេ។"));
+            } finally {
+              setDuplicating(false);
+            }
+          }}
+        >
+          <Copy size={16} />
+        </button>
         <button type="button" aria-label={copy("Version history", "ប្រវត្តិកំណែ")} title={copy("Version history", "ប្រវត្តិកំណែ")} onClick={() => setVersions(true)}><Clock3 size={17} /></button>
+        <button type="button" aria-label={inspectorCollapsed ? copy("Show inspector", "បង្ហាញផ្ទាំងលក្ខណៈ") : copy("Hide inspector", "លាក់ផ្ទាំងលក្ខណៈ")} title={inspectorCollapsed ? copy("Show inspector", "បង្ហាញផ្ទាំងលក្ខណៈ") : copy("Hide inspector", "លាក់ផ្ទាំងលក្ខណៈ")} onClick={() => setInspectorCollapsed(v => !v)}>
+          {inspectorCollapsed ? <PanelRightOpen size={17} /> : <PanelRightClose size={17} />}
+        </button>
         <button type="button" disabled={draft.busy || !draft.history.current.name.trim()} onClick={() => draft.run("save")}>{copy("Save draft", "រក្សាទុកព្រាង")}</button>
         <button className="cs-primary" type="button" disabled={draft.busy || !draft.history.current.name.trim()} onClick={() => setConfirmPublish(true)}>
           {copy("Publish", "ផ្សាយ")}</button>
@@ -322,7 +369,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
         {[["library", "Library", "បណ្ណាល័យ"], ["canvas", "Canvas", "ផ្ទាំង"], ["inspector", "Inspector", "លក្ខណៈ"]].map(([key, en, km]) =>
           <button key={key} type="button" aria-pressed={compactView === key} onClick={() => setCompactView(key)}>{copy(en, km)}</button>)}
       </div>
-      <div className="cs-body" data-pane={compactView}>
+      <div className={`cs-body ${inspectorCollapsed ? "is-inspector-collapsed" : ""}`} data-pane={compactView}>
         <nav className="cs-rail" aria-label={copy("Creative Studio panels", "ផ្នែកស្ទូឌីយោ")}>
           {PANELS.map(([key, Icon, en, km]) => <button key={key} type="button" title={copy(en, km)} aria-label={copy(en, km)} aria-pressed={panel === key}
             onClick={() => openPanel(key)}><Icon size={18} aria-hidden="true" /><span>{copy(en, km)}</span></button>)}
@@ -359,14 +406,16 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
         <CreativeStudioCanvas document={doc} device={device} zoom={zoom} editing={editing} previewLocale={locale} selected={selection}
           previewKey={`${editing}:${locale}:${openingPreview}`} select={selectCanvas} replay={replay} showComponents={() => openPanel("components")} dragging={dragging} copy={copy}
           changeZoom={setZoom} clearSelection={() => select(null)} />
-        <aside className="cs-right" aria-label={copy("Component inspector", "លក្ខណៈធាតុ")}>
-          <header className="cs-inspector-header"><h2>{copy("Inspector", "លក្ខណៈ")}</h2>
-            {selected && <small>{optionLabel(device, copy)}</small>}
-          </header>
-          <CreativeInspector selected={selected} definition={selectedType} contract={contract} assets={assets} patch={patch} copy={copy}
-            parent={selected?.parent ? flat.find(item => item.node.id === selected.parent)?.node : null} select={select} clearSelection={() => select(null)}
-            premium={template.premium} />
-        </aside>
+        {!inspectorCollapsed && (
+          <aside className="cs-right" aria-label={copy("Component inspector", "លក្ខណៈធាតុ")}>
+            <header className="cs-inspector-header"><h2>{copy("Inspector", "លក្ខណៈ")}</h2>
+              {selected && <small>{optionLabel(device, copy)}</small>}
+            </header>
+            <CreativeInspector selected={selected} definition={selectedType} contract={contract} assets={assets} patch={patch} copy={copy}
+              parent={selected?.parent ? flat.find(item => item.node.id === selected.parent)?.node : null} select={select} clearSelection={() => select(null)}
+              premium={template.premium} />
+          </aside>
+        )}
       </div>
     </DndContext>
     <footer className="cs-motion-footer"><button type="button" aria-expanded={timeline} onClick={() => setTimeline(value => !value)}>
@@ -379,19 +428,23 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
       title={copy("Unsaved Studio edits", "ការកែសម្រួលមិនទាន់រក្សាទុក")}
       description={copy("Leave Creative Studio without saving your latest edits?", "ចាកចេញពី Creative Studio ដោយមិនរក្សាទុកការកែចុងក្រោយ?")}
       confirmLabel={copy("Leave Studio", "ចាកចេញ")}
-      onCancel={() => setConfirmLeave(false)}
+      onClose={() => setConfirmLeave(false)}
       onConfirm={() => { setConfirmLeave(false); navigate("/templates"); }}
     />
     {versions && <Versions id={template.id} active={draft.server.activeVersionId} busy={draft.busy} dirty={dirty} run={draft.run} copy={copy}
       close={() => setVersions(false)} />}
-    {confirmPublish && <dialog className="cs-dialog" ref={publishDialog} onCancel={() => setConfirmPublish(false)} aria-labelledby="cs-publish-title">
-      <div className="cs-dialog-heading"><h2 id="cs-publish-title">{copy("Publish this template?", "ផ្សាយគំរូនេះ?")}</h2></div>
-      <p>{copy("The current draft will become available for new invitations. Invitations already using this template will keep their design.",
-        "សេចក្តីព្រាងនេះនឹងអាចប្រើសម្រាប់សំបុត្រថ្មី។ សំបុត្រដែលប្រើគំរូនេះរួចហើយនឹងរក្សារចនាដដែល។")}</p>
-      <div className="cs-mini-actions"><button type="button" onClick={() => setConfirmPublish(false)}>{copy("Cancel", "បោះបង់")}</button>
-        <button type="button" className="cs-primary" disabled={draft.busy} onClick={() => { setConfirmPublish(false); void draft.run("publish"); }}>
-          {copy("Publish to catalog", "ផ្សាយទៅបញ្ជីគំរូ")}</button></div>
-    </dialog>}
+    <ConfirmDialog
+      open={confirmPublish}
+      title={copy("Publish this template?", "ផ្សាយគំរូនេះ?")}
+      description={copy(
+        "Current draft becomes available for new invitations. Existing invitations preserve their design.",
+        "សេចក្តីព្រាងនេះនឹងអាចប្រើសម្រាប់សំបុត្រថ្មី។ សំបុត្រដែលមានស្រាប់រក្សារចនាដដែល។"
+      )}
+      confirmLabel={copy("Publish to catalog", "ផ្សាយទៅបញ្ជីគំរូ")}
+      busy={draft.busy}
+      onClose={() => setConfirmPublish(false)}
+      onConfirm={() => { setConfirmPublish(false); void draft.run("publish"); }}
+    />
   </main>;
 }
 

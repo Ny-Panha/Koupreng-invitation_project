@@ -83,12 +83,7 @@ export default function AdminSupportFeature() {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        eyebrow={copy("Customer & Merchant Care", "សេវាគាំទ្រអតិថិជន")}
         title={copy("Support & Intervention Queue", "មជ្ឈមណ្ឌលគាំទ្រ និងដោះស្រាយបញ្ហា")}
-        subtitle={copy(
-          "Triage unsettled KHQR payments, moderated invitations, and failed delivery notices from live operational data.",
-          "ពិនិត្យ និងដោះស្រាយការទូទាត់រង់ចាំ កម្មវិធីដែលត្រូវបានផ្អាក និងសារជូនដំណឹងបរាជ័យពីទិន្នន័យជាក់ស្ដែង។"
-        )}
         actions={
           <>
             <Link to="/notifications" className="btn btn-primary btn-sm">
@@ -107,21 +102,18 @@ export default function AdminSupportFeature() {
         <StatCard
           label={copy("Pending KHQR Reviews", "ការទូទាត់រង់ចាំផ្ទៀងផ្ទាត់")}
           value={String(queues.pendingPayments.length)}
-          note={copy("Orders awaiting verification", "ការបញ្ជាទិញរង់ចាំការបញ្ជាក់")}
           icon={CreditCard}
           tone="amber"
         />
         <StatCard
           label={copy("Moderated Invitations", "កម្មវិធីផ្អាក ឬសម្គាល់ទុក")}
           value={String(queues.flaggedInvitations.length)}
-          note={copy("Hidden or suspended events", "កម្មវិធីដែលត្រូវបានបិទ ឬត្រួតពិនិត្យ")}
           icon={CalendarHeart}
           tone="purple"
         />
         <StatCard
           label={copy("Failed Deliveries", "សារផ្ញើបរាជ័យ")}
           value={String(queues.failedNotifications.length)}
-          note={copy("Email or Telegram gateway errors", "កំហុសផ្ញើសារ Email ឬ Telegram")}
           icon={AlertCircle}
           tone="rose"
         />
@@ -129,14 +121,9 @@ export default function AdminSupportFeature() {
 
       <section className="card space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs text-[var(--ui-theme-muted)]">
-            <LifeBuoy size={15} className="text-[var(--ui-theme-gold)]" />
-            <span>
-              {copy(
-                "All items below come directly from live payment, moderation, and notification APIs.",
-                "ធាតុទាំងអស់ខាងក្រោមត្រូវបានទាញផ្ទាល់ពីប្រព័ន្ធទូទាត់ ការត្រួតពិនិត្យ និងការជូនដំណឹង។"
-              )}
-            </span>
+          <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ka-text-muted)]">
+            <LifeBuoy size={15} className="text-[var(--ui-theme-gold)]" aria-hidden="true" />
+            <span>{copy("Active Triage Queues", "បញ្ជីត្រួតពិនិត្យបច្ចុប្បន្ន")}</span>
           </div>
           <div className="w-full sm:w-72">
             <SearchInput
@@ -229,13 +216,13 @@ export default function AdminSupportFeature() {
                   {queues.failedNotifications.slice(0, 6).map((n) => (
                     <div
                       key={n.id}
-                      className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-3 text-xs flex flex-wrap items-center justify-between gap-2"
+                      className="rounded-[var(--ka-radius-md)] border border-[color-mix(in_srgb,var(--ui-theme-danger)_30%,transparent)] bg-[var(--ui-theme-danger-soft)] p-3 text-xs flex flex-wrap items-center justify-between gap-2"
                     >
                       <div className="min-w-0">
-                        <div className="font-semibold">
+                        <div className="font-semibold text-[var(--ka-text)]">
                           #{n.id} · {n.title} ({n.channel})
                         </div>
-                        <div className="text-rose-700 dark:text-rose-300 font-mono text-[11px]">
+                        <div className="text-[var(--ui-theme-danger)] font-mono text-[11px]">
                           {n.errorMessage || "Delivery error"}
                         </div>
                       </div>

@@ -1,0 +1,274 @@
+{
+  "timestamp": "2026-12-02T18:21:51.944Z",
+  "viewports": [
+    {
+      "name": "1280x800",
+      "width": 1280,
+      "height": 800,
+      "route": "/dashboard",
+      "hasHorizontalOverflow": false,
+      "scrollWidth": 1280,
+      "innerWidth": 1280
+    },
+    {
+      "name": "1024x768",
+      "width": 1024,
+      "height": 768,
+      "route": "/templates",
+      "hasHorizontalOverflow": false,
+      "scrollWidth": 1024,
+      "innerWidth": 1024
+    },
+    {
+      "name": "768x1024",
+      "width": 768,
+      "height": 1024,
+      "route": "/users",
+      "hasHorizontalOverflow": false,
+      "scrollWidth": 768,
+      "innerWidth": 768
+    },
+    {
+      "name": "390x844",
+      "width": 390,
+      "height": 844,
+      "route": "/dashboard",
+      "hasHorizontalOverflow": false,
+      "scrollWidth": 390,
+      "innerWidth": 390
+    },
+    {
+      "name": "360x800",
+      "width": 360,
+      "height": 800,
+      "route": "/payments",
+      "hasHorizontalOverflow": false,
+      "scrollWidth": 360,
+      "innerWidth": 360
+    }
+  ],
+  "routes": [
+    {
+      "name": "dashboard",
+      "route": "/dashboard",
+      "mode": "light",
+      "lang": "en",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "inlineCreateCardCount": 0,
+      "actionUrlFieldCount": 0
+    },
+    {
+      "name": "users",
+      "route": "/users",
+      "mode": "light",
+      "lang": "en",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "inlineCreateCardCount": 0,
+      "actionUrlFieldCount": 0
+    },
+    {
+      "name": "invitations",
+      "route": "/invitations",
+      "mode": "light",
+      "lang": "en",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "inlineCreateCardCount": 0,
+      "actionUrlFieldCount": 0
+    },
+    {
+      "name": "templates",
+      "route": "/templates",
+      "mode": "light",
+      "lang": "en",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "inlineCreateCardCount": 0,
+      "actionUrlFieldCount": 0
+    },
+    {
+      "name": "payments",
+      "route": "/payments",
+      "mode": "light",
+      "lang": "en",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "inlineCreateCardCount": 0,
+      "actionUrlFieldCount": 0
+    },
+    {
+      "name": "packages",
+      "route": "/packages",
+      "mode": "light",
+      "lang": "en",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "inlineCreateCardCount": 0,
+      "actionUrlFieldCount": 0
+    },
+    {
+      "name": "notifications",
+      "route": "/notifications",
+      "mode": "light",
+      "lang": "en",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "inlineCreateCardCount": 0,
+      "actionUrlFieldCount": 0
+    },
+    {
+      "name": "system-logs",
+      "route": "/system-logs",
+      "mode": "light",
+      "lang": "en",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "inlineCreateCardCount": 0,
+      "actionUrlFieldCount": 0
+    },
+    {
+      "name": "reports",
+      "route": "/reports",
+      "mode": "light",
+      "lang": "en",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "inlineCreateCardCount": 0,
+      "actionUrlFieldCount": 0
+    },
+    {
+      "name": "operations",
+      "route": "/operations",
+      "mode": "light",
+      "lang": "en",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "inlineCreateCardCount": 0,
+      "actionUrlFieldCount": 0
+    },
+    {
+      "name": "support",
+      "route": "/support",
+      "mode": "light",
+      "lang": "en",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "inlineCreateCardCount": 0,
+      "actionUrlFieldCount": 0
+    },
+    {
+      "name": "api-monitor",
+      "route": "/dev/api-monitor",
+      "mode": "light",
+      "lang": "en",
+      "scrollWidth": 1440,
+      "innerWidth": 1440,
+      "inlineCreateCardCount": 0,
+      "actionUrlFieldCount": 0
+    }
+  ],
+  "modals": [
+    {
+      "name": "CreateAdminModal",
+      "width": 640,
+      "height": 318,
+      "x": 400,
+      "y": 291,
+      "centerDeltaX": 0,
+      "centerDeltaY": 0,
+      "withinViewport": true
+    },
+    {
+      "name": "NotificationComposerModal",
+      "hasDeadActionUrl": false,
+      "width": 640,
+      "height": 665,
+      "x": 400,
+      "y": 118,
+      "centerDeltaX": 0,
+      "centerDeltaY": 0,
+      "withinViewport": true
+    },
+    {
+      "name": "PackageEditorModal",
+      "width": 860,
+      "height": 810,
+      "x": 290,
+      "y": 45,
+      "centerDeltaX": 0,
+      "centerDeltaY": 0,
+      "withinViewport": true
+    },
+    {
+      "name": "TemplateMetadataModal",
+      "width": 640,
+      "height": 585,
+      "x": 400,
+      "y": 158,
+      "centerDeltaX": 0,
+      "centerDeltaY": 0,
+      "withinViewport": true
+    },
+    {
+      "name": "DuplicateTemplateModal",
+      "width": 475,
+      "height": 271,
+      "x": 482,
+      "y": 320,
+      "centerDeltaX": 0,
+      "centerDeltaY": 5,
+      "withinViewport": true
+    },
+    {
+      "name": "StudioVersionHistoryModal",
+      "width": 630,
+      "height": 195,
+      "x": 405,
+      "y": 360,
+      "centerDeltaX": 0,
+      "centerDeltaY": 8,
+      "withinViewport": true
+    },
+    {
+      "name": "MobileUsersModal_390x844",
+      "width": 358,
+      "height": 452,
+      "x": 16,
+      "y": 196,
+      "centerDeltaX": 0,
+      "centerDeltaY": 0,
+      "withinViewport": true
+    }
+  ],
+  "commandPalette": {
+    "opened": true,
+    "templateSearchMatches": 1
+  },
+  "creativeStudioE2E": {
+    "legacy4DirectOpen": {
+      "renderedStudio": true,
+      "draftName": "Khmer Celestial",
+      "iframeCount": 1
+    },
+    "legacy22DirectOpen": {
+      "renderedStudio": true,
+      "draftName": "Koupreng Demo Wedding"
+    },
+    "roundtrip": {
+      "copyId": "26",
+      "dupCode": "creative-koupreng-demo-wedding-copy-copy",
+      "reloadedNameMatches": true,
+      "published": true
+    }
+  },
+  "frontendUserCompat": {
+    "legacyKhmerCelestialHeading": "កឿង វីរៈ ◆ ឡុង សុម៉ាលី",
+    "publishedCreativeUserLoaded": true,
+    "userPageErrors": []
+  },
+  "consoleErrors": [],
+  "pageErrors": [],
+  "failedRequests": []
+}
