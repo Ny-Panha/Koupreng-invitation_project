@@ -95,16 +95,19 @@ export default defineConfig(({ mode }) => {
         input: fileURLToPath(new URL(mode === 'telegram' ? './telegram.html' : './index.html', import.meta.url)),
         output: {
           manualChunks(id) {
-            if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/') || id.includes('node_modules/react-router')) {
+            const normalizedId = id.replaceAll('\\', '/');
+            if (
+              normalizedId.includes('node_modules/react/') ||
+              normalizedId.includes('node_modules/react-dom/') ||
+              normalizedId.includes('node_modules/scheduler/') ||
+              normalizedId.includes('node_modules/react-router')
+            ) {
               return 'vendor-react';
             }
-            if (id.includes('node_modules/framer-motion/')) {
-              return 'vendor-motion';
-            }
-            if (id.includes('node_modules/lucide-react/')) {
+            if (normalizedId.includes('node_modules/lucide-react/')) {
               return 'vendor-icons';
             }
-            if (id.includes('node_modules/echarts/') || id.includes('node_modules/zrender/')) {
+            if (normalizedId.includes('node_modules/echarts/') || normalizedId.includes('node_modules/zrender/')) {
               return 'vendor-echarts';
             }
           },

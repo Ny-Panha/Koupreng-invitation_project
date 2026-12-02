@@ -66,7 +66,14 @@
   gap: 1.25rem;
 }
 
-.k-confirm-emblem { display:grid; place-items:center; width:64px; height:64px; border-radius:20px; background:var(--ui-theme-action-soft); color:var(--ui-theme-action); margin:12px 0 0; }
+.k-confirm-emblem { display:grid; place-items:center; width:64px; height:64px; border-radius:20px; background:var(--ui-theme-action-soft); color:var(--ui-theme-action); margin:12px 0 0; animation: k-confirm-emblem-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes k-confirm-emblem-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-confirm-emblem { animation: none; }
+}
 .k-confirm-destructive .k-confirm-emblem { color:var(--ui-theme-danger); background:var(--ui-theme-danger-soft); }
 .k-confirm-warning .k-confirm-emblem { color:var(--ui-theme-warning); background:var(--ui-theme-warning-soft); }
 

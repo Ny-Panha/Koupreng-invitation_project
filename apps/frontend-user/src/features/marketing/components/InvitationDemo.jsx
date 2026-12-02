@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { motion, MotionConfig } from "framer-motion";
 import { ArrowUpRight, Maximize2, Play, X } from "lucide-react";
 import PhoneFrame from "../../../shared/ui/PhoneFrame";
 import Modal from "../../../shared/ui/Modal";
@@ -50,12 +49,12 @@ function DemoDevice({
 }) {
   const viewport = useRef(null), stage = useRef(null), root = useRef(null);
   const tiltFrame = useRef(0);
-  const [scale, setScale] = useState(0.65);
+  const [scale, setScale] = useState(560 / PHONE_PREVIEW.height);
   const [straight, setStraight] = useState(false);
   const [fullscreenNotice, setFullscreenNotice] = useState("");
   const reduced = usePrefersReducedMotion();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = viewport.current;
     if (!element) return;
     const fit = () => {
@@ -104,7 +103,6 @@ function DemoDevice({
   };
 
   return (
-    <MotionConfig reducedMotion="user">
     <figure
       ref={root}
       className={`public-demo-device${large ? " public-demo-device--large" : ""}`}
@@ -138,14 +136,7 @@ function DemoDevice({
                 aria-pressed={activeItem}
                 onClick={() => onSelectTemplate(item)}
               >
-                {activeItem && (
-                  <motion.span
-                    layoutId="kp-hero-demo-pill"
-                    className="public-demo-switch-bg"
-                    transition={{ type: "spring", stiffness: 460, damping: 36 }}
-                    aria-hidden="true"
-                  />
-                )}
+                {activeItem && <span className="public-demo-switch-bg" aria-hidden="true" />}
                 <span className="public-demo-switch-label">{copy(item.labelKm, item.labelEn)}</span>
               </button>
             );
@@ -170,6 +161,7 @@ function DemoDevice({
               lang={lang}
               live={live}
               interactive={interactive}
+              deferLoad={!interactive}
               framed={false}
               priority
               className="public-demo-first-page"
@@ -223,7 +215,6 @@ function DemoDevice({
         {fullscreenNotice && <p role="status">{fullscreenNotice}</p>}
       </figcaption>
     </figure>
-    </MotionConfig>
   );
 }
 

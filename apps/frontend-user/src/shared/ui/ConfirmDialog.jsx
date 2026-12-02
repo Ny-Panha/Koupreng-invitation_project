@@ -3,7 +3,6 @@ import LoadingButton from "./LoadingButton";
 import "./ConfirmDialog.css";
 import { useUiCopy } from "../i18n/useUiCopy";
 import { useRef, useState } from "react";
-import { motion, useReducedMotion } from 'framer-motion';
 import { AlertTriangle, CircleHelp, Trash2 } from 'lucide-react';
 
 export default function ConfirmDialog({
@@ -21,7 +20,6 @@ export default function ConfirmDialog({
   className = "",
 }) {
   const copy = useUiCopy();
-  const reducedMotion = useReducedMotion();
   const cancelRef = useRef(null);
   const submitting = useRef(false);
   const [pending, setPending] = useState(false);
@@ -53,9 +51,7 @@ export default function ConfirmDialog({
       initialFocusRef={cancelRef}
     >
       <div className="k-confirm-body">
-        <motion.div className="k-confirm-emblem" aria-hidden="true"
-          initial={reducedMotion ? false : { opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: .2, ease: [.16, 1, .3, 1] }}><Icon size={28} strokeWidth={1.5} /></motion.div>
+        <div className="k-confirm-emblem" aria-hidden="true"><Icon size={28} strokeWidth={1.5} /></div>
         {detail && <p className="k-confirm-message">{detail}</p>}
         {(error || failure) && <p className="k-confirm-message" role="alert">{error || failure}</p>}
         <div className="k-confirm-actions">

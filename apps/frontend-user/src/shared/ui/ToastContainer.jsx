@@ -1,19 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
-  IoCheckmarkCircle,
-  IoAlertCircle,
-  IoInformationCircle,
-  IoWarning,
-  IoClose,
-} from "react-icons/io5";
+  CheckCircle2,
+  AlertCircle,
+  Info,
+  AlertTriangle,
+  X,
+} from "lucide-react";
 import "./Toast.css";
 import { useUiCopy } from '../i18n/useUiCopy';
 
 export default function ToastContainer() {
   const copy = useUiCopy();
   const [toasts, setToasts] = useState([]);
-  const reduced = useReducedMotion();
   const timers = useRef(new Map());
   const activeMessages = useRef(new Map());
   const dismiss = useCallback((id) => {
@@ -72,24 +70,22 @@ export default function ToastContainer() {
 
   return (
     <div className="k-toast-wrapper" role="region" aria-label={copy('សេចក្ដីជូនដំណឹង','Notifications')}>
-      <AnimatePresence initial={false}>{toasts.map((item) => {
+      {toasts.map((item) => {
         const Icon =
           item.type === "success"
-            ? IoCheckmarkCircle
+            ? CheckCircle2
             : item.type === "error"
-            ? IoAlertCircle
+            ? AlertCircle
             : item.type === "warning"
-            ? IoWarning
-            : IoInformationCircle;
+            ? AlertTriangle
+            : Info;
 
         return (
-          <motion.div key={item.id} className={`k-toast k-toast-${item.type}`} role={item.type === 'error' ? 'alert' : 'status'} aria-live={item.type === 'error' ? 'assertive' : 'polite'}
-            initial={reduced ? false : {opacity:0,y:10,scale:.98}} animate={{opacity:1,y:0,scale:1}} exit={reduced ? {opacity:0} : {opacity:0,y:6,scale:.98}}
-            transition={{duration:reduced ? 0 : .18,ease:[.22,1,.36,1]}}
+          <div key={item.id} className={`k-toast k-toast-${item.type}`} role={item.type === 'error' ? 'alert' : 'status'} aria-live={item.type === 'error' ? 'assertive' : 'polite'}
             onPointerEnter={() => pause(item.id)} onPointerLeave={event => {if(!event.currentTarget.contains(document.activeElement)) resume(item.id);}}
             onFocusCapture={() => pause(item.id)} onBlurCapture={event => {if(!event.currentTarget.contains(event.relatedTarget) && !event.currentTarget.matches(':hover')) resume(item.id);}}>
             <div className="k-toast-icon-wrapper">
-              <Icon className="k-toast-icon" aria-hidden="true" />
+              <Icon size={20} className="k-toast-icon" aria-hidden="true" />
             </div>
             <div className="k-toast-message">{item.title && item.title !== item.message && <strong>{item.title}</strong>}<span>{item.message}</span>{item.action && <button type="button" onClick={async event => {
               const button = event.currentTarget; if (button.disabled) return; button.disabled = true;
@@ -101,11 +97,11 @@ export default function ToastContainer() {
               onClick={() => dismiss(item.id)}
               aria-label={copy('បិទសេចក្ដីជូនដំណឹង', 'Dismiss toast')}
             >
-              <IoClose aria-hidden="true" />
+              <X size={18} aria-hidden="true" />
             </button>
-          </motion.div>
+          </div>
         );
-      })}</AnimatePresence>
+      })}
     </div>
   );
 }

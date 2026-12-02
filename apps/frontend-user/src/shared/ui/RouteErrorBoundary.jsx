@@ -1,7 +1,7 @@
 import { Component } from "react";
 import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
-import { IoAlertCircleOutline, IoRefreshOutline, IoHomeOutline, IoCalendarOutline } from "react-icons/io5";
+import { AlertCircle, RefreshCw, Home, Calendar } from "lucide-react";
 import "./RouteErrorBoundary.css";
 
 /**
@@ -59,7 +59,7 @@ export default class RouteErrorBoundary extends Component {
       <div className="route-error-boundary" role="alert" aria-live="assertive">
         <div className="route-error-card">
           <div className="route-error-icon-box">
-            <IoAlertCircleOutline className="route-error-icon" aria-hidden="true" />
+            <AlertCircle size={28} className="route-error-icon" aria-hidden="true" />
           </div>
 
           <h2 className="route-error-title">{title}</h2>
@@ -71,7 +71,7 @@ export default class RouteErrorBoundary extends Component {
               className="route-error-btn route-error-btn-primary"
               onClick={this.handleRetry}
             >
-              <IoRefreshOutline aria-hidden="true" />
+              <RefreshCw size={16} aria-hidden="true" />
               <span>{isKhmer ? "ព្យាយាមម្ដងទៀត" : "Try Again"}</span>
             </button>
 
@@ -81,7 +81,7 @@ export default class RouteErrorBoundary extends Component {
                 className="route-error-btn route-error-btn-secondary"
                 onClick={() => this.setState({ hasError: false })}
               >
-                <IoCalendarOutline aria-hidden="true" />
+                <Calendar size={16} aria-hidden="true" />
                 <span>{isKhmer ? "កម្មវិធីរបស់ខ្ញុំ" : "My Events"}</span>
               </Link>
             )}
@@ -91,7 +91,7 @@ export default class RouteErrorBoundary extends Component {
               className="route-error-btn route-error-btn-ghost"
               onClick={() => this.setState({ hasError: false })}
             >
-              <IoHomeOutline aria-hidden="true" />
+              <Home size={16} aria-hidden="true" />
               <span>{isKhmer ? "ទំព័រដើម" : "Home"}</span>
             </Link>
           </div>

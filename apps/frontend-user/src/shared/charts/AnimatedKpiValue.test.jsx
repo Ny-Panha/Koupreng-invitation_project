@@ -41,4 +41,14 @@ describe('AnimatedKpiValue', () => {
     expect(screen.getByText('180')).toBeInTheDocument();
     expect(matchMediaSpy).toHaveBeenCalled();
   });
+
+  it('does not attach aria-label to span elements without a role', () => {
+    const { container, rerender } = render(<AnimatedKpiValue value={15} lang="en" />);
+    expect(container.querySelector('span[aria-label]')).toBeNull();
+    expect(screen.getByText('15')).toBeInTheDocument();
+
+    rerender(<AnimatedKpiValue value={23} lang="en" suffix="%" animateInTest />);
+    expect(container.querySelector('span[aria-label]')).toBeNull();
+    expect(screen.getByText('23%')).toBeInTheDocument();
+  });
 });

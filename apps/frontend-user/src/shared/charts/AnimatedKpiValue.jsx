@@ -78,9 +78,18 @@ export default function AnimatedKpiValue({
   const finalText = `${formatNumeric(value, { currency, lang, maximumFractionDigits, isIntegerTarget })}${suffix}`;
   const currentText = `${formatNumeric(displayValue ?? value, { currency, lang, maximumFractionDigits, isIntegerTarget })}${suffix}`;
 
+  if (instant) {
+    return (
+      <span className={`kp-kpi-animated ${className}`.trim()}>
+        {finalText}
+      </span>
+    );
+  }
+
   return (
-    <span className={`kp-kpi-animated ${className}`.trim()} aria-label={finalText}>
-      <span aria-hidden={!instant ? 'true' : undefined}>{instant ? finalText : currentText}</span>
+    <span className={`kp-kpi-animated ${className}`.trim()}>
+      <span className="sr-only">{finalText}</span>
+      <span aria-hidden="true">{currentText}</span>
     </span>
   );
 }

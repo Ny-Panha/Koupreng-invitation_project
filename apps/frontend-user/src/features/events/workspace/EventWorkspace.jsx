@@ -94,22 +94,22 @@ function VerifiedWorkspace({ eventId }) {
   }, [state.loading, state.access]);
 
   if (!/^[1-9]\d*$/.test(eventId)) return (
-    <div className="event-workspace workspace-page" role="alert">
+    <main className="event-workspace workspace-page" role="alert">
       <div className="workspace-notice">
         {en ? "Choose a synchronized event to manage it." : "សូមជ្រើសរើសកម្មវិធីដែលបានរក្សាទុកលើម៉ាស៊ីនមេ។"}
         <div style={{ marginTop: "12px" }}>
           <Link to="/app/events" className="workspace-button primary">{en ? "My Events" : "កម្មវិធីរបស់ខ្ញុំ"}</Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 
   if (state.loading || (state.event && state.subject !== subject)) return (
-    <div className="event-workspace workspace-page"><PageSkeleton layout={currentModule === 'invitation' ? 'studio' : 'dashboard'} label={en ? 'Loading event workspace…' : 'កំពុងទាញយកទិន្នន័យកម្មវិធី…'} /></div>
+    <main className="event-workspace workspace-page"><PageSkeleton layout={currentModule === 'invitation' ? 'studio' : 'dashboard'} label={en ? 'Loading event workspace…' : 'កំពុងទាញយកទិន្នន័យកម្មវិធី…'} /></main>
   );
 
   if (state.error) return (
-    <div className="event-workspace workspace-page" role="alert">
+    <main className="event-workspace workspace-page" role="alert">
       <div className="workspace-notice">
         <p>{en ? (state.errorStatus === 403 || /access denied|403|forbidden/i.test(state.error) ? "Access denied. Open an event you have permission to manage." : "This event could not be opened. Check your access or try again.") : "មិនអាចបើកកម្មវិធីនេះបានទេ។ សូមពិនិត្យសិទ្ធិរបស់អ្នក ឬព្យាយាមម្ដងទៀត។"}</p>
         <div style={{ display: "flex", gap: "10px", marginTop: "12px" }}>
@@ -121,7 +121,7 @@ function VerifiedWorkspace({ eventId }) {
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   );
 
 

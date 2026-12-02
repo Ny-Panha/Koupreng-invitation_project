@@ -11,6 +11,7 @@ export default function TemplateFirstPageStage({
   lang = "km",
   interactive = false,
   live = interactive,
+  deferLoad = false,
   priority = false,
   compact = false,
   framed = true,
@@ -29,6 +30,7 @@ export default function TemplateFirstPageStage({
     lang={lang}
     interactive={interactive}
     live={live}
+    deferLoad={deferLoad}
     priority={priority}
     framed={framed}
     className={className}
@@ -39,7 +41,7 @@ export default function TemplateFirstPageStage({
 }
 
 function FirstPageViewport({
-  preview, lang, interactive, live, priority, framed, className, iframeClassName, onExitInteractive, label,
+  preview, lang, interactive, live, deferLoad, priority, framed, className, iframeClassName, onExitInteractive, label,
 }) {
   const viewportRef = useRef(null);
   const iframeRef = useRef(null);
@@ -48,10 +50,41 @@ function FirstPageViewport({
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [posterBroken, setPosterBroken] = useState(false);
+  const [frameSrcReady, setFrameSrcReady] = useState(() => !deferLoad || interactive);
 
   const copy = (km, en) => (lang === "en" ? en : km);
   const templateName = label || copy("គំរូសន្លឹកការ", "Invitation design");
   const canLoad = live && Boolean(preview.embedUrl);
+
+  useEffect(() => {
+    if (!canLoad || failed) return undefined;
+    if (!deferLoad || interactive) {
+      setFrameSrcReady(true);
+      return undefined;
+    }
+    setFrameSrcReady(false);
+    let cancelled = false;
+    let idleId;
+    let fallbackTimer;
+    const rafId = window.requestAnimationFrame(() => {
+      const activate = () => {
+        if (!cancelled) setFrameSrcReady(true);
+      };
+      if (typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(activate, { timeout: 180 });
+      } else {
+        fallbackTimer = window.setTimeout(activate, 120);
+      }
+    });
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(rafId);
+      if (idleId !== undefined && typeof window.cancelIdleCallback === "function") {
+        window.cancelIdleCallback(idleId);
+      }
+      if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+    };
+  }, [canLoad, failed, deferLoad, interactive]);
 
   useEffect(() => {
     const el = viewportRef.current;
@@ -74,7 +107,7 @@ function FirstPageViewport({
   }, []);
 
   useEffect(() => {
-    if (!canLoad || failed) {
+    if (!canLoad || failed || !frameSrcReady) {
       setReady(false);
       return;
     }
@@ -123,7 +156,7 @@ function FirstPageViewport({
       window.clearInterval(poll);
       previewDocument?.removeEventListener("error", imageFailed, true);
     };
-  }, [canLoad, failed, preview.readySelector, attempt]);
+  }, [canLoad, failed, frameSrcReady, preview.readySelector, attempt]);
 
   useEffect(() => {
     if (!interactive || !ready) return;
@@ -182,7 +215,7 @@ function FirstPageViewport({
             <iframe
               key={`${preview.embedUrl}:${attempt}`}
               ref={iframeRef}
-              src={preview.embedUrl}
+              src={frameSrcReady ? preview.embedUrl : undefined}
               title={`${templateName} · ${copy("គំរូផ្ទាល់", "Live preview")}`}
               width={LOGICAL_WIDTH}
               height={LOGICAL_HEIGHT}

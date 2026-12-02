@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { IoClose } from "react-icons/io5";
+import { X } from "lucide-react";
 import "./Modal.css";
 import { useUiCopy } from "../i18n/useUiCopy";
 
@@ -201,7 +201,7 @@ export default function Modal({
               disabled={closeDisabled}
               aria-label={closeLabel ?? copy("បិទប្រអប់", "Close modal")}
             >
-              <IoClose aria-hidden="true" />
+              <X size={20} aria-hidden="true" />
             </button>
           )}
         </div>}

@@ -19,15 +19,24 @@
       if (["/", "/pricing", "/contact", "/templates", "/venues"].includes(location.pathname)) {
         let marketingLanguage = "km";
         try { marketingLanguage = localStorage.getItem("koupreng.lang") || "km"; } catch (_) {}
+        const locale = marketingLanguage === "en" ? "en" : "km";
         const fontHint = document.createElement("link");
         fontHint.rel = "preload"; fontHint.as = "font"; fontHint.type = "font/woff2"; fontHint.crossOrigin = "anonymous";
-        fontHint.href = marketingLanguage === "en" ? "/fonts/marketing/DMSans-Latin.woff2" : "/fonts/silk-heritage/KantumruyPro.woff2";
+        fontHint.href = locale === "en" ? "/fonts/marketing/DMSans-Latin.woff2" : "/fonts/silk-heritage/KantumruyPro.woff2";
         document.head.appendChild(fontHint);
+        if (locale === "en") {
+          const displayHint = document.createElement("link");
+          displayHint.rel = "preload"; displayHint.as = "font"; displayHint.type = "font/woff2"; displayHint.crossOrigin = "anonymous";
+          displayHint.href = "/fonts/silk-heritage/CormorantGaramond.woff2";
+          document.head.appendChild(displayHint);
+        }
         if (location.pathname === "/") {
           const portraitHint = document.createElement("link");
-          portraitHint.rel = "preload"; portraitHint.as = "image"; portraitHint.href = "/templates/khmer-floral-gold/phone-preview-440.webp"; portraitHint.fetchPriority = "high";
-          portraitHint.imageSrcset = "/templates/khmer-floral-gold/phone-preview-440.webp 440w, /templates/khmer-floral-gold/phone-preview-880.webp 880w";
-          portraitHint.imageSizes = "(max-width: 767px) 300px, 360px";
+          portraitHint.rel = "preload"; portraitHint.as = "image";
+          portraitHint.href = `/images/marketing/previews/khmer-floral-gold-${locale}-390.webp`;
+          portraitHint.fetchPriority = "high";
+          portraitHint.imageSrcset = `/images/marketing/previews/khmer-floral-gold-${locale}-390.webp 390w, /images/marketing/previews/khmer-floral-gold-${locale}-780.webp 780w`;
+          portraitHint.imageSizes = "(max-width: 600px) 88vw, 340px";
           document.head.appendChild(portraitHint);
         }
       }

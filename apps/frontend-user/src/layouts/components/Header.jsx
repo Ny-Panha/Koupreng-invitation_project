@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { motion, MotionConfig } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useLanguageStore } from "../../stores/useLanguageStore";
@@ -8,7 +7,7 @@ import "./MarketingChrome.css";
 import DisplayPreferences from '@/shared/preferences/DisplayPreferences';
 import BrandLogo from '@/shared/branding/BrandLogo';
 
-function LanguageSwitch({ lang, setLang, copy, pillId }) {
+function LanguageSwitch({ lang, setLang, copy }) {
   return (
     <div className="kp-language" role="group" aria-label={copy("ជ្រើសរើសភាសា", "Choose language")}>
       {[["km", "ខ្មែរ"], ["en", "EN"]].map(([code, label], index) => {
@@ -17,14 +16,7 @@ function LanguageSwitch({ lang, setLang, copy, pillId }) {
           <span key={code} className="kp-language-slot">
             {index > 0 && <span className="kp-language-sep" aria-hidden="true">/</span>}
             <button type="button" lang={code} aria-pressed={active} onClick={() => setLang(code)}>
-              {active && (
-                <motion.span
-                  layoutId={pillId}
-                  className="kp-language-pill"
-                  transition={{ type: "spring", stiffness: 500, damping: 38 }}
-                  aria-hidden="true"
-                />
-              )}
+              {active && <span className="kp-language-pill" aria-hidden="true" />}
               <span className="kp-language-label">{label}</span>
             </button>
           </span>
@@ -87,8 +79,8 @@ export default function Header() {
     };
   }, [menuOpen]);
 
-  const desktopLanguageControl = <LanguageSwitch lang={lang} setLang={setLang} copy={copy} pillId="kp-lang-pill-desktop" />;
-  const mobileLanguageControl = <LanguageSwitch lang={lang} setLang={setLang} copy={copy} pillId="kp-lang-pill-mobile" />;
+  const desktopLanguageControl = <LanguageSwitch lang={lang} setLang={setLang} copy={copy} />;
+  const mobileLanguageControl = <LanguageSwitch lang={lang} setLang={setLang} copy={copy} />;
   const account = isAuthenticated ? (
     <><button type="button" className="kp-nav-link" onClick={() => { closeMenu(false); logout(); navigate("/"); }}>{copy("ចាកចេញ", "Log out")}</button><Link to="/dashboard" className="kp-nav-cta" onClick={() => closeMenu(false)}>{copy("ផ្ទាំងគ្រប់គ្រង", "Dashboard")}<ArrowUpRight size={16} aria-hidden="true" /></Link></>
   ) : (
@@ -96,7 +88,7 @@ export default function Header() {
   );
 
   return (
-    <MotionConfig reducedMotion="user">
+    <>
       <header className={`kp-header${scrolled ? " kp-header--scrolled" : ""}`}>
         <div className="kp-header-inner">
           <Link to="/" className="kp-brand" aria-label={copy("គូព្រេង · ទំព័រដើម", "Koupreng · Home")}>
@@ -108,14 +100,7 @@ export default function Header() {
               return (
                 <Link key={path} to={path} className="kp-nav-link" aria-current={isCurrent ? "page" : undefined}>
                   <span className="kp-nav-link-text">{label}</span>
-                  {isCurrent && (
-                    <motion.span
-                      layoutId="kp-public-nav-underline"
-                      className="kp-nav-underline"
-                      transition={{ type: "spring", stiffness: 460, damping: 38 }}
-                      aria-hidden="true"
-                    />
-                  )}
+                  {isCurrent && <span className="kp-nav-underline" aria-hidden="true" />}
                 </Link>
               );
             })}
@@ -133,6 +118,6 @@ export default function Header() {
           <div className="kp-mobile-controls-row">{mobileLanguageControl}<DisplayPreferences language={false} compact /></div><div className="kp-mobile-account">{account}</div>
         </div>
       </dialog>
-    </MotionConfig>
+    </>
   );
 }

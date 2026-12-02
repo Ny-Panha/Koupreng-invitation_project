@@ -392,6 +392,7 @@
   padding: 0;
   margin: 4px 0 20px;
   font-weight: 600;
+  color: var(--ui-theme-ink, #1e2824);
 }
 .invitation-studio .pe-label {
   gap: 8px;

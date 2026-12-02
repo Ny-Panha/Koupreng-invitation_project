@@ -40,6 +40,24 @@
   line-height: 1.4;
   overflow-wrap: anywhere;
   word-break: break-word;
+  animation: k-toast-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes k-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-toast {
+    animation: none;
+  }
 }
 
 .k-toast-icon-wrapper {

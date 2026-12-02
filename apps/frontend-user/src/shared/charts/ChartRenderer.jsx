@@ -446,7 +446,7 @@ export default function ChartRenderer({
       }));
       option = {
         ...base,
-        grid: { left: 6, right: isNarrow ? 68 : 92, top: 6, bottom: 20, containLabel: true },
+        grid: { left: 6, right: isNarrow ? 56 : 86, top: 6, bottom: 20, containLabel: true },
         tooltip: {
           ...tooltipBase,
           trigger: 'axis',
@@ -471,7 +471,7 @@ export default function ChartRenderer({
           data: visibleRows.map((row) => row.label),
           axisLine: { show: false },
           axisTick: { show: false },
-          axisLabel: { color: ink, width: isNarrow ? 108 : 148, overflow: 'break', lineHeight: 16, fontSize: 12 },
+          axisLabel: { color: ink, width: isNarrow ? 124 : 168, overflow: 'truncate', ellipsis: '…', lineHeight: 20, fontSize: isNarrow ? 11.5 : 12 },
         },
         series: [{
           type: 'bar',

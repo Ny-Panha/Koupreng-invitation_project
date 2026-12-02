@@ -159,7 +159,7 @@ export default function InvitationCheckInPage() {
     if (loading) return <main className="inv-page"><PageSkeleton layout="table" label={copy("កំពុងផ្ទុកវត្តមាន…", "Loading check-in data…")} /></main>;
 
     return (
-        <div className="inv-page" role="main">
+        <main className="inv-page">
             {/* Back Button Bar */}
             <div style={{ marginBottom: "20px" }}>
                 <button
@@ -941,6 +941,6 @@ export default function InvitationCheckInPage() {
                     </div>
                 </Modal>
             )}
-        </div>
+        </main>
     );
 }

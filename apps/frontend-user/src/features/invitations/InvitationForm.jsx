@@ -102,24 +102,16 @@ function CleanGalleryItem({ idx, photo, onUpload, onRemove, onDeleteSlot, canDel
 
     return (
         <div className="pe-gallery-item-card">
-            <div className="pe-gallery-item-badge" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+            <div className="pe-gallery-item-badge">
+                <span className="pe-gallery-item-title">
                     <ImageIcon size={14} /> {uiCopy("រូបភាពទី", "Image")} {idx + 1}
                 </span>
                 {canDeleteSlot && (
                     <button
                         type="button"
+                        className="studio-icon-btn"
                         onClick={onDeleteSlot}
                         title={uiCopy("លុបប្រអប់រូបភាពនេះ", "Remove image slot")}
-                        style={{
-                            border: "none",
-                            background: "transparent",
-                            color: "#94a3b8",
-                            cursor: "pointer",
-                            padding: "2px",
-                            display: "inline-flex",
-                            alignItems: "center"
-                        }}
                     >
                         <Trash2 size={13} />
                     </button>
@@ -133,16 +125,14 @@ function CleanGalleryItem({ idx, photo, onUpload, onRemove, onDeleteSlot, canDel
                     <div className="pe-clean-actions-bar">
                         <button
                             type="button"
-                            className="pe-btn-upload-action"
-                            style={{ padding: "5px 8px", fontSize: "0.78rem" }}
+                            className="pe-btn-upload-action pe-btn-sm"
                             onClick={() => inputRef.current?.click()}
                         >
                             <UploadCloud size={13} /> {uiCopy("ប្តូរ", "Change")}
                         </button>
                         <button
                             type="button"
-                            className="pe-btn-delete-action"
-                            style={{ padding: "5px 8px", fontSize: "0.78rem" }}
+                            className="pe-btn-delete-action pe-btn-sm"
                             onClick={onRemove}
                             title={uiCopy("ដករូបភាពនេះចេញ", "Remove this image")}
                         >
@@ -152,12 +142,11 @@ function CleanGalleryItem({ idx, photo, onUpload, onRemove, onDeleteSlot, canDel
                 </>
             ) : (
                 <div
-                    className="pe-clean-dropzone"
-                    style={{ padding: "16px 8px", minHeight: "120px" }}
+                    className="pe-clean-dropzone pe-clean-dropzone--compact"
                     onClick={() => inputRef.current?.click()}
                 >
-                    <UploadCloud size={24} style={{ color: "#94a3b8" }} />
-                    <span style={{ fontSize: "0.8rem", fontWeight: 700 }}>{uiCopy("ដាក់រូបទី", "Add image")} {idx + 1}</span>
+                    <UploadCloud size={24} className="studio-muted-icon" />
+                    <span className="studio-dropzone-label">{uiCopy("ដាក់រូបទី", "Add image")} {idx + 1}</span>
                 </div>
             )}
             <input
@@ -176,26 +165,16 @@ function CleanStoryItem({ idx, item, onChange, onUpload, onRemoveImage, onDelete
     const fileInputRef = useRef(null);
 
     return (
-        <div className="pe-story-item-card" style={{
-            background: "#faf8f5",
-            border: "1px solid #e8e2d8",
-            borderRadius: "10px",
-            padding: "14px",
-            marginBottom: "12px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "10px"
-        }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#92400e", display: "inline-flex", alignItems: "center", gap: "6px" }}>
-                    <Heart size={14} style={{ color: "#e11d48" }} /> {uiCopy("រឿងរ៉ាវ / ដំណាក់កាលទី", "Story / chapter")} {idx + 1}
+        <div className="pe-story-item-card studio-story-card">
+            <div className="studio-story-head">
+                <span className="studio-story-title">
+                    <Heart size={14} className="studio-heart-icon" /> {uiCopy("រឿងរ៉ាវ / ដំណាក់កាលទី", "Story / chapter")} {idx + 1}
                 </span>
                 {canDelete && (
                     <button
                         type="button"
                         onClick={onDelete}
-                        className="pe-btn-delete-action"
-                        style={{ padding: "4px 8px", fontSize: "0.78rem" }}
+                        className="pe-btn-delete-action pe-btn-sm"
                         title={uiCopy("លុបដំណាក់កាលនេះ", "Remove this chapter")}
                     >
                         <Trash2 size={13} /> {uiCopy("លុប", "Delete")}
@@ -203,28 +182,26 @@ function CleanStoryItem({ idx, item, onChange, onUpload, onRemoveImage, onDelete
                 )}
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "130px 1fr", gap: "12px", alignItems: "start" }}>
+            <div className="studio-story-body">
                 {/* Image upload box */}
                 <div>
                     {item.image ? (
-                        <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                            <div style={{ width: "100%", height: "100px", borderRadius: "8px", overflow: "hidden", border: "1px solid #e8e2d8", background: "#0f172a" }}>
-                                <img src={item.image} alt={item.title || `Story ${idx + 1}`} loading="lazy" decoding="async" fetchPriority="low" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                        <div className="studio-story-media">
+                            <div className="studio-story-thumb">
+                                <img src={item.image} alt={item.title || `Story ${idx + 1}`} loading="lazy" decoding="async" fetchPriority="low" />
                             </div>
-                            <div style={{ display: "flex", gap: "4px" }}>
+                            <div className="studio-story-media-actions">
                                 <button
                                     type="button"
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="pe-btn-upload-action"
-                                    style={{ flex: 1, padding: "4px", fontSize: "0.75rem", justifyContent: "center" }}
+                                    className="pe-btn-upload-action pe-btn-sm"
                                 >
                                     <UploadCloud size={12} /> {uiCopy("ប្តូរ", "Change")}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={onRemoveImage}
-                                    className="pe-btn-delete-action"
-                                    style={{ padding: "4px 8px", fontSize: "0.75rem" }}
+                                    className="pe-btn-delete-action pe-btn-sm"
                                     title={uiCopy("ដករូបភាពចេញ", "Remove image")}
                                 >
                                     <Trash2 size={12} />
@@ -233,12 +210,11 @@ function CleanStoryItem({ idx, item, onChange, onUpload, onRemoveImage, onDelete
                         </div>
                     ) : (
                         <div
-                            className="pe-clean-dropzone"
-                            style={{ minHeight: "100px", padding: "10px 6px", cursor: "pointer" }}
+                            className="pe-clean-dropzone pe-clean-dropzone--compact"
                             onClick={() => fileInputRef.current?.click()}
                         >
-                            <UploadCloud size={20} style={{ color: "#94a3b8" }} />
-                            <span style={{ fontSize: "0.75rem", fontWeight: 700 }}>{uiCopy("ដាក់រូបភាព", "Add image")}</span>
+                            <UploadCloud size={20} className="studio-muted-icon" />
+                            <span className="studio-dropzone-label">{uiCopy("ដាក់រូបភាព", "Add image")}</span>
                         </div>
                     )}
                     <input
@@ -251,29 +227,27 @@ function CleanStoryItem({ idx, item, onChange, onUpload, onRemoveImage, onDelete
                 </div>
 
                 {/* Form fields: Kicker, Title, Date, Description */}
-                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
+                <div className="studio-story-fields">
+                    <div className="studio-story-grid">
                         <div>
-                            <label style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 600, display: "block", marginBottom: "3px" }}>
+                            <label className="studio-field-label">
                                 {uiCopy("ក្បាលរឿង", "Story kicker")}
                             </label>
                             <input
                                 type="text"
-                                className="pe-input"
-                                style={{ padding: "6px 10px", fontSize: "0.82rem" }}
+                                className="pe-input studio-input-compact"
                                 value={item.kicker || ""}
                                 onChange={(e) => onChange("kicker", e.target.value)}
                                 placeholder={uiCopy("រឿងរ៉ាវស្នេហា", "Love story")}
                             />
                         </div>
                         <div>
-                            <label style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 600, display: "block", marginBottom: "3px" }}>
+                            <label className="studio-field-label">
                                 {uiCopy("កាលបរិច្ឆេទ", "Date")}
                             </label>
                             <input
                                 type="text"
-                                className="pe-input"
-                                style={{ padding: "6px 10px", fontSize: "0.82rem" }}
+                                className="pe-input studio-input-compact"
                                 value={item.date || ""}
                                 onChange={(e) => onChange("date", e.target.value)}
                                 placeholder={uiCopy("28 មករា 2026", "28 January 2026")}
@@ -282,13 +256,12 @@ function CleanStoryItem({ idx, item, onChange, onUpload, onRemoveImage, onDelete
                     </div>
 
                     <div>
-                        <label style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 600, display: "block", marginBottom: "3px" }}>
+                        <label className="studio-field-label">
                             {uiCopy("ចំណងជើងរឿងរ៉ាវ", "Story title")}
                         </label>
                         <input
                             type="text"
-                            className="pe-input"
-                            style={{ padding: "6px 10px", fontSize: "0.82rem" }}
+                            className="pe-input studio-input-compact"
                             value={item.title || ""}
                             onChange={(e) => onChange("title", e.target.value)}
                             placeholder={uiCopy("ដំណើររបស់យើង", "Our journey")}
@@ -296,12 +269,11 @@ function CleanStoryItem({ idx, item, onChange, onUpload, onRemoveImage, onDelete
                     </div>
 
                     <div>
-                        <label style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 600, display: "block", marginBottom: "3px" }}>
+                        <label className="studio-field-label">
                             {uiCopy("អត្ថបទរៀបរាប់", "Description")}
                         </label>
                         <textarea
-                            className="pe-textarea"
-                            style={{ padding: "6px 10px", fontSize: "0.82rem", minHeight: "55px" }}
+                            className="pe-textarea studio-textarea-compact"
                             rows="2"
                             value={item.text || ""}
                             onChange={(e) => onChange("text", e.target.value)}
@@ -1956,24 +1928,17 @@ export default function InvitationForm({ invitation }) {
 
             {/* Cover Focal Point Alignment */}
             {flowConfig.hasCoverImage !== false && form.coverImage && (
-                <div className="studio-focal-point-control" style={{ marginTop: 8, padding: "8px 12px", background: "#fdfbf7", borderRadius: 8, border: "1px solid #ebdccb" }}>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 6 }}>
-                        <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "#5d4f40" }}>
+                <div className="studio-focal-point-control">
+                    <div className="studio-focal-point-row">
+                        <span className="studio-focal-point-label">
                             {englishUI ? "Focal alignment:" : "ចំណុចតម្រង់រូបភាពក្រប៖"}
                         </span>
-                        <div style={{ display: "flex", gap: 4 }}>
+                        <div className="studio-focal-point-actions">
                             {["top", "center", "bottom"].map((pt) => (
                                 <button
                                     key={pt}
                                     type="button"
-                                    className={`pe-btn-upload-action ${form.coverFocalPoint === pt ? "is-active" : ""}`}
-                                    style={{
-                                        padding: "4px 8px",
-                                        fontSize: "0.78rem",
-                                        background: form.coverFocalPoint === pt ? "var(--app-accent, #2e433a)" : "var(--app-surface, #fff)",
-                                        color: form.coverFocalPoint === pt ? "var(--app-on-accent, #fff)" : "var(--app-ink, #4b3f33)",
-                                        borderColor: form.coverFocalPoint === pt ? "var(--app-accent, #2e433a)" : "var(--app-control-border, #dcd1c4)"
-                                    }}
+                                    className={`pe-btn-upload-action studio-focal-btn ${form.coverFocalPoint === pt ? "is-active" : ""}`}
                                     onClick={() => update("coverFocalPoint", pt)}
                                 >
                                     {pt === "top" ? (englishUI ? "Top" : "លើ") : pt === "bottom" ? (englishUI ? "Bottom" : "ក្រោម") : (englishUI ? "Center" : "កណ្ដាល")}
@@ -2409,67 +2374,28 @@ export default function InvitationForm({ invitation }) {
                     <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "6px" }}>
                         <button
                             type="button"
+                            className="studio-quick-chip studio-quick-chip--info"
                             onClick={handleGetCurrentLocation}
                             disabled={isLocating}
                             title={uiCopy("យកទីតាំងបច្ចុប្បន្នរបស់អ្នក", "Use your current location")}
-                            style={{
-                                fontSize: "0.75rem",
-                                padding: "5px 10px",
-                                borderRadius: "6px",
-                                border: "1px solid #0ea5e9",
-                                background: "#f0f9ff",
-                                color: "#0369a1",
-                                cursor: isLocating ? "wait" : "pointer",
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "4px",
-                                fontWeight: 600,
-                                whiteSpace: "nowrap",
-                            }}
                         >
                             <MapPin size={13} />
                             {isLocating ? uiCopy("កំពុងស្វែងរក...", "Finding location...") : uiCopy("យកទីតាំងបច្ចុប្បន្ន", "Use current location")}
                         </button>
                         <button
                             type="button"
+                            className="studio-quick-chip studio-quick-chip--gold"
                             onClick={handleGenerateMapLink}
                             title={uiCopy("បំលែងឈ្មោះទីតាំងទៅជាតំណផែនទីដោយស្វ័យប្រវត្តិ", "Generate a Google Maps link from the venue name")}
-                            style={{
-                                fontSize: "0.75rem",
-                                padding: "5px 10px",
-                                borderRadius: "6px",
-                                border: "1px solid #f59e0b",
-                                background: "#fffbeb",
-                                color: "#b45309",
-                                cursor: "pointer",
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "4px",
-                                fontWeight: 600,
-                                whiteSpace: "nowrap",
-                            }}
                         >
                             <Zap size={13} />
                             {uiCopy("បង្កើតតំណដោយស្វ័យប្រវត្តិ", "Generate link")}
                         </button>
                         <button
                             type="button"
+                            className="studio-quick-chip"
                             onClick={handleSearchMap}
                             title={uiCopy("បើកស្វែងរកលើ Google Maps", "Search on Google Maps")}
-                            style={{
-                                fontSize: "0.75rem",
-                                padding: "5px 10px",
-                                borderRadius: "6px",
-                                border: "1px solid #cbd5e1",
-                                background: "#f8fafc",
-                                color: "#334155",
-                                cursor: "pointer",
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "4px",
-                                fontWeight: 600,
-                                whiteSpace: "nowrap",
-                            }}
                         >
                             <ExternalLink size={13} />
                             {uiCopy("ស្វែងរក / សាកល្បងមើល", "Search / test")}
@@ -2490,11 +2416,11 @@ export default function InvitationForm({ invitation }) {
                     placeholder={uiCopy("តំណផែនទី ឬឈ្មោះទីតាំង", "Google Maps link or venue name")}
                 />
                 {locationError && (
-                    <div role="alert" style={{ fontSize: "0.75rem", color: "#b91c1c", marginTop: "6px" }}>
+                    <div role="alert" className="studio-field-error">
                         {locationError}
                     </div>
                 )}
-                <div style={{ fontSize: "0.75rem", color: "#64748b", marginTop: "6px", lineHeight: "1.4" }}>
+                <div className="studio-field-hint">
                     <span className="pe-location-help-mobile">{uiCopy("ចុចប៊ូតុង 📍 ដើម្បីយកទីតាំងបច្ចុប្បន្ន ឬបិទភ្ជាប់តំណផែនទី", "Tap 📍 to use your current location or paste a Google Maps link")}</span>
                     <span className="pe-location-help-desktop">{uiCopy("បញ្ចូលតំណផែនទី ឬស្វែងរកឈ្មោះទីតាំងរោងការ", "Paste a Google Maps link or search for your venue")}</span>
                 </div>
@@ -2513,30 +2439,21 @@ export default function InvitationForm({ invitation }) {
 
     const renderGallerySection = () => (
         <div className="pe-section-card" key="gallery">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", marginBottom: "14px" }}>
+            <div className="studio-section-bar">
                 <h4 className="pe-section-heading" style={{ margin: 0 }}>
                     <span className="pe-sec-icon-badge">
                         <Images size={17} />
                     </span>
                     <span>{flowConfig.labels.gallerySection || t("secGallery") || uiCopy("វិចិត្រសាលរូបថត (5–10 រូប)", "Photo gallery (5–10 images)")}</span>
-                    <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "#4f46e5", background: "#eef2ff", padding: "2px 8px", borderRadius: "12px", marginLeft: "6px" }}>
+                    <span className="studio-pill-badge studio-pill-badge--accent">
                         {form.photos.filter((p) => Boolean(p?.url)).length} / {form.photos.length} {uiCopy("រូប", "images")}
                     </span>
                 </h4>
 
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                <div className="studio-focal-point-actions">
                     {/* Batch upload */}
                     <label
-                        className="pe-btn-upload-action"
-                        style={{
-                            padding: "6px 12px",
-                            fontSize: "0.8rem",
-                            cursor: "pointer",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "6px",
-                            margin: 0
-                        }}
+                        className="pe-btn-upload-action studio-quick-chip"
                         title={uiCopy("ជ្រើសរើសរូបថតច្រើនសន្លឹកក្នុងពេលតែមួយ", "Upload multiple photos")}
                     >
                         <UploadCloud size={14} />
@@ -2555,17 +2472,7 @@ export default function InvitationForm({ invitation }) {
                         <button
                             type="button"
                             onClick={addPhotoSlot}
-                            className="pe-btn-upload-action"
-                            style={{
-                                padding: "6px 12px",
-                                fontSize: "0.8rem",
-                                background: "#f0fdf4",
-                                borderColor: "#86efac",
-                                color: "#166534",
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "4px"
-                            }}
+                            className="pe-btn-upload-action studio-quick-chip studio-quick-chip--success"
                             title={uiCopy("បន្ថែមប្រអប់រូបថតថ្មី (អតិបរមា 10 រូប)", "Add image slot (up to 10 images)")}
                         >
                             <Plus size={14} /> {uiCopy("បន្ថែមរូប (", "Add image (")}{form.photos.length}/10)
@@ -2622,24 +2529,14 @@ export default function InvitationForm({ invitation }) {
                 </label>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", marginBottom: "14px" }}>
-                <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#d97706", background: "#fef3c7", padding: "3px 10px", borderRadius: "12px" }}>
+            <div className="studio-section-subrow">
+                <span className="studio-pill-badge studio-pill-badge--gold">
                     {authoredForm.storyChapters?.length || 0} {uiCopy("ដំណាក់កាល", "chapters")}
                 </span>
                 <button
                     type="button"
                     onClick={addStoryItem}
-                    className="pe-btn-upload-action"
-                    style={{
-                        padding: "6px 12px",
-                        fontSize: "0.8rem",
-                        background: "#fffbeb",
-                        borderColor: "#fde68a",
-                        color: "#b45309",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "4px"
-                    }}
+                    className="pe-btn-upload-action studio-quick-chip studio-quick-chip--gold"
                 >
                     <Plus size={14} /> {uiCopy("បន្ថែមដំណាក់កាល", "Add chapter")}
                 </button>
@@ -2748,65 +2645,40 @@ export default function InvitationForm({ invitation }) {
                             </button>
                         </div>
 
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: "10px" }}>
+                        <div className="studio-dress-color-grid">
                             {(form.dressColors || []).map((color, cIdx) => {
                                 const hex = typeof color === "string" ? color : color?.hex || "#D4AF37";
                                 const name = typeof color === "string" ? "" : color?.name || "";
                                 return (
                                     <div
                                         key={`color-${cIdx}`}
-                                        style={{
-                                            display: "flex",
-                                            alignItems: "center",
-                                            gap: "8px",
-                                            background: "#f8fafc",
-                                            border: "1px solid #e2e8f0",
-                                            borderRadius: "8px",
-                                            padding: "6px 8px",
-                                        }}
+                                        className="studio-color-card"
                                     >
                                         <input
                                             type="color"
+                                            className="studio-color-swatch"
                                             value={hex}
                                             onChange={(e) => handleDressColorChange(cIdx, "hex", e.target.value)}
-                                            style={{
-                                                width: "32px",
-                                                height: "32px",
-                                                borderRadius: "6px",
-                                                border: "none",
-                                                cursor: "pointer",
-                                                padding: 0,
-                                                background: "transparent",
-                                            }}
                                             title={uiCopy("ជ្រើសពណ៌", "Choose color")}
                                         />
-                                        <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px" }}>
+                                        <div className="studio-color-meta">
                                             <input
                                                 type="text"
-                                                className="pe-input"
-                                                style={{ padding: "3px 6px", fontSize: "0.75rem", height: "auto" }}
+                                                className="pe-input studio-input-compact"
                                                 value={name}
                                                 aria-label={uiCopy("ឈ្មោះពណ៌", "Color name") + ` ${cIdx + 1}`}
                                                 onChange={(e) => handleDressColorChange(cIdx, "name", e.target.value)}
                                                 placeholder={uiCopy("ឈ្មោះពណ៌ (ឧ. មាស)", "Color name (e.g. gold)")}
                                             />
-                                            <span style={{ fontSize: "0.7rem", color: "#64748b", fontFamily: "monospace" }}>
+                                            <span className="studio-color-hex">
                                                 {hex}
                                             </span>
                                         </div>
                                         {(form.dressColors || []).length > 1 && (
                                             <button
                                                 type="button"
+                                                className="studio-icon-btn"
                                                 onClick={() => removeDressColor(cIdx)}
-                                                style={{
-                                                    border: "none",
-                                                    background: "transparent",
-                                                    color: "#94a3b8",
-                                                    cursor: "pointer",
-                                                    padding: "4px",
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                }}
                                                 title={uiCopy("លុបពណ៌នេះ", "Remove color")}
                                             >
                                                 <Trash2 size={13} />
@@ -2841,24 +2713,14 @@ export default function InvitationForm({ invitation }) {
                 </label>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", marginBottom: "14px" }}>
-                <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#0284c7", background: "#e0f2fe", padding: "3px 10px", borderRadius: "12px" }}>
+            <div className="studio-section-subrow">
+                <span className="studio-pill-badge studio-pill-badge--info">
                     {authoredForm.party?.length || 0} {uiCopy("នាក់", "people")}
                 </span>
                 <button
                     type="button"
                     onClick={addPartyMember}
-                    className="pe-btn-upload-action"
-                    style={{
-                        padding: "6px 12px",
-                        fontSize: "0.8rem",
-                        background: "#f0f9ff",
-                        borderColor: "#bae6fd",
-                        color: "#0369a1",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "4px"
-                    }}
+                    className="pe-btn-upload-action studio-quick-chip studio-quick-chip--info"
                 >
                     <Plus size={14} /> {uiCopy("បន្ថែមសមាជិក", "Add member")}
                 </button>
@@ -2869,41 +2731,21 @@ export default function InvitationForm({ invitation }) {
                     {(authoredForm.party || []).map((member, mIdx) => (
                         <div
                             key={member.id || `party-${mIdx}`}
-                            style={{
-                                display: "flex",
-                                gap: "12px",
-                                alignItems: "center",
-                                padding: "10px",
-                                background: "#f8fafc",
-                                border: "1px solid #e2e8f0",
-                                borderRadius: "10px",
-                            }}
+                            className="studio-party-card"
                         >
-                            <div style={{ position: "relative", width: "56px", height: "56px", borderRadius: "50%", overflow: "hidden", flexShrink: 0, background: "#e2e8f0" }}>
+                            <div className="studio-party-avatar">
                                 {member.image ? (
-                                    <img src={member.image} alt={member.name} loading="lazy" decoding="async" fetchPriority="low" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                                    <img src={member.image} alt={member.name} loading="lazy" decoding="async" fetchPriority="low" />
                                 ) : (
-                                    <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#94a3b8" }}>
+                                    <div className="studio-party-avatar-empty">
                                         <User size={24} />
                                     </div>
                                 )}
                                 <label
-                                    style={{
-                                        position: "absolute",
-                                        inset: 0,
-                                        cursor: "pointer",
-                                        background: member.image ? "rgba(0,0,0,0.3)" : "transparent",
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                        opacity: member.image ? 0 : 1,
-                                        transition: "opacity 0.2s",
-                                    }}
-                                    onMouseEnter={(e) => { e.currentTarget.style.opacity = "1"; }}
-                                    onMouseLeave={(e) => { e.currentTarget.style.opacity = member.image ? "0" : "1"; }}
+                                    className={`studio-party-avatar-upload${member.image ? "" : " is-empty"}`}
                                     title={uiCopy("បញ្ចូលរូបថតសមាជិក", "Upload member photo")}
                                 >
-                                    <UploadCloud size={16} color="#fff" />
+                                    <UploadCloud size={16} />
                                     <input
                                         type="file"
                                         accept="image/*"
@@ -2913,24 +2755,22 @@ export default function InvitationForm({ invitation }) {
                                 </label>
                             </div>
 
-                            <div style={{ flex: 1, minWidth: 0, display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
+                            <div className="studio-party-fields">
                                 <div>
-                                    <label style={{ fontSize: "0.72rem", color: "#64748b", fontWeight: 600, display: "block", marginBottom: "2px" }}>{uiCopy("តួនាទី", "Role")}</label>
+                                    <label className="studio-field-label">{uiCopy("តួនាទី", "Role")}</label>
                                     <input
                                         type="text"
-                                        className="pe-input"
-                                        style={{ padding: "4px 8px", fontSize: "0.8rem", height: "auto" }}
+                                        className="pe-input studio-input-compact"
                                         value={member.role || ""}
                                         onChange={(e) => handlePartyChange(mIdx, "role", e.target.value)}
                                         placeholder={uiCopy("កូនកំលោះកិត្តិយស", "Best man")}
                                     />
                                 </div>
                                 <div>
-                                    <label style={{ fontSize: "0.72rem", color: "#64748b", fontWeight: 600, display: "block", marginBottom: "2px" }}>{uiCopy("ឈ្មោះ", "Name")}</label>
+                                    <label className="studio-field-label">{uiCopy("ឈ្មោះ", "Name")}</label>
                                     <input
                                         type="text"
-                                        className="pe-input"
-                                        style={{ padding: "4px 8px", fontSize: "0.8rem", height: "auto" }}
+                                        className="pe-input studio-input-compact"
                                         value={member.name || ""}
                                         onChange={(e) => handlePartyChange(mIdx, "name", e.target.value)}
                                         placeholder={uiCopy("ឈ្មោះសមាជិក", "Member name")}
@@ -2940,16 +2780,8 @@ export default function InvitationForm({ invitation }) {
 
                             <button
                                 type="button"
+                                className="studio-icon-btn"
                                 onClick={() => removePartyMember(mIdx)}
-                                style={{
-                                    border: "none",
-                                    background: "transparent",
-                                    color: "#94a3b8",
-                                    cursor: "pointer",
-                                    padding: "4px",
-                                    display: "flex",
-                                    alignItems: "center",
-                                }}
                                 title={uiCopy("លុបសមាជិកនេះ", "Remove member")}
                             >
                                 <Trash2 size={16} />
@@ -2980,58 +2812,34 @@ export default function InvitationForm({ invitation }) {
                 </label>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", marginBottom: "14px" }}>
-                <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#7c3aed", background: "#ede9fe", padding: "3px 10px", borderRadius: "12px" }}>
+            <div className="studio-section-subrow">
+                <span className="studio-pill-badge studio-pill-badge--accent">
                     {authoredForm.faq?.length || 0} {uiCopy("សំណួរ", "questions")}
                 </span>
                 <button
                     type="button"
                     onClick={addFaqItem}
-                    className="pe-btn-upload-action"
-                    style={{
-                        padding: "6px 12px",
-                        fontSize: "0.8rem",
-                        background: "#f5f3ff",
-                        borderColor: "#ddd6fe",
-                        color: "#6d28d9",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "4px"
-                    }}
+                    className="pe-btn-upload-action studio-quick-chip studio-quick-chip--accent"
                 >
                     <Plus size={14} /> {uiCopy("បន្ថែមសំណួរ", "Add question")}
                 </button>
             </div>
 
             {form.showFaq !== false && (
-                <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                <div className="studio-faq-list">
                     {(authoredForm.faq || []).map((faqItem, fIdx) => (
                         <div
                             key={faqItem.id || `faq-${fIdx}`}
-                            style={{
-                                padding: "10px 12px",
-                                background: "#f8fafc",
-                                border: "1px solid #e2e8f0",
-                                borderRadius: "10px",
-                                display: "flex",
-                                flexDirection: "column",
-                                gap: "8px",
-                            }}
+                            className="studio-faq-card"
                         >
-                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "#64748b" }}>
+                            <div className="studio-faq-head">
+                                <span className="studio-faq-title">
                                     {uiCopy("សំណួរទី", "Question")} {fIdx + 1}
                                 </span>
                                 <button
                                     type="button"
+                                    className="studio-icon-btn"
                                     onClick={() => removeFaqItem(fIdx)}
-                                    style={{
-                                        border: "none",
-                                        background: "transparent",
-                                        color: "#94a3b8",
-                                        cursor: "pointer",
-                                        padding: "2px",
-                                    }}
                                     title={uiCopy("លុបសំណួរនេះ", "Remove question")}
                                 >
                                     <Trash2 size={14} />
@@ -3039,15 +2847,13 @@ export default function InvitationForm({ invitation }) {
                             </div>
                             <input
                                 type="text"
-                                className="pe-input"
-                                style={{ padding: "6px 10px", fontSize: "0.82rem" }}
+                                className="pe-input studio-input-compact"
                                 value={faqItem.q || ""}
                                 onChange={(e) => handleFaqChange(fIdx, "q", e.target.value)}
                                 placeholder={uiCopy("តើមានចំណតរថយន្ត និងម៉ូតូដែរឬទេ?", "Is there parking for cars and motorbikes?")}
                             />
                             <textarea
-                                className="pe-textarea"
-                                style={{ padding: "6px 10px", fontSize: "0.82rem", minHeight: "50px" }}
+                                className="pe-textarea studio-textarea-compact"
                                 rows="2"
                                 value={faqItem.a || ""}
                                 onChange={(e) => handleFaqChange(fIdx, "a", e.target.value)}
@@ -3140,7 +2946,7 @@ export default function InvitationForm({ invitation }) {
                 />
             </div>
 
-            <div style={{ margin: "20px 0 16px", borderTop: "1px dashed #e2e8f0" }} />
+            <div className="studio-divider-dashed" />
 
             <div className="pe-form-group">
                 <label className="pe-label">
