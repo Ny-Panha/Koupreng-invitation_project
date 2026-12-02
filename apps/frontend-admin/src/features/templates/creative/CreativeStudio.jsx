@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
-import { ArrowLeft, Check, ChevronDown, Clock3, Eye, FileStack, Layers, Moon, Palette, Play, Redo2, Settings, Sparkles, Square, Sun, Type, Undo2, Upload, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Clock3, Eye, FileStack, LayoutGrid, Layers, Moon, Palette, Play, Redo2, Settings, Sparkles, Square, Sun, Type, Undo2, Upload, X } from "lucide-react";
 import { useAdminLanguage } from "../../../app/providers/AdminLanguageProvider";
 import { ConfirmDialog } from "../../../shared/ui";
 import { studioApi } from "./creativeApi";
@@ -14,16 +14,18 @@ import { CreativeAssets, CreativePresets } from "./CreativeLibrary";
 import CreativeInspector, { CreativeTheme, Property } from "./CreativeInspector";
 import CreativeFontStudioPanel from "./CreativeFontStudioPanel";
 import "./creative-studio.css";
+import "./creative-fonts.css";
 
 const PANELS = [
-  ["components", Layers, "Components", "ធាតុ"], ["layers", FileStack, "Layers", "ស្រទាប់"], ["presets", FileStack, "Sections", "ផ្នែក"],
+  ["components", LayoutGrid, "Components", "ធាតុ"], ["layers", Layers, "Layers", "ស្រទាប់"], ["presets", FileStack, "Sections", "ផ្នែក"],
   ["assets", Upload, "Assets", "ឯកសារ"], ["typography", Type, "Fonts", "ពុម្ពអក្សរ"], ["theme", Palette, "Theme", "ប្រធានបទ"], ["motion", Sparkles, "Motion", "ចលនា"],
   ["settings", Settings, "Settings", "ការកំណត់"],
 ];
 
-function OpeningSettings({ document, update, assets, contract, copy }) {
+function OpeningSettings({ document, update, assets, contract, preview, copy }) {
   const opening = document.opening || {};
   const gate = opening.style === "ceremonial-gate";
+  const botanical = opening.style === "botanical-cinematic";
   const set = (key, value) => update(current => ({ ...current, opening: changedField(current.opening, key, value) }));
   const artworkKey = gate ? "gateArtwork" : "artwork";
   return <div className="cs-property-fields">
@@ -40,9 +42,10 @@ function OpeningSettings({ document, update, assets, contract, copy }) {
           placeholder={gate && key === "titleKm" ? "សិរីសួរស្តី" : undefined} onChange={event => set(key, event.target.value || undefined)} /></label>)}
       {gate && <p>{copy("The invitation displays the event name below the greeting.", "សំបុត្រអញ្ជើញបង្ហាញឈ្មោះកម្មវិធីក្រោមពាក្យស្វាគមន៍។")}</p>}
       <label>{copy("Opening duration (ms)", "រយៈពេលបើក (ms)")}<input type="number" min={0} max={8000} step={50}
-        value={opening.duration ?? (gate ? 1100 : 900)} onChange={event => event.target.validity.valid && event.target.value && set("duration", event.target.valueAsNumber)} /></label>
+        value={opening.duration ?? (botanical ? 4300 : gate ? 1100 : 900)} onChange={event => event.target.validity.valid && event.target.value && set("duration", event.target.valueAsNumber)} /></label>
       <Property name="opening" rule="image" value={opening[artworkKey]} change={value => set(artworkKey, value)} copy={copy}
         options={{ image: assets.filter(asset => asset.kind === "image") }} />
+      <button type="button" onClick={preview}><Play size={15} aria-hidden="true" />{copy("Preview opening", "មើលលំដាប់បើក")}</button>
     </>}
   </div>;
 }
@@ -155,12 +158,16 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
   const [device, setDevice] = useState("mobile");
   const [zoom, setZoom] = useState("fit");
   const [locale, setLocale] = useState("EN");
-  const [dark, setDark] = useState(() => typeof window !== "undefined" && window.document?.documentElement?.dataset?.theme === "dark");
+  const [dark, setDark] = useState(() => {
+    const saved = localStorage.getItem("koupreng.creative.theme");
+    return saved ? saved === "dark" : window.document.documentElement.dataset.theme === "dark";
+  });
   const [versions, setVersions] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [timeline, setTimeline] = useState(false);
   const [replay, setReplay] = useState(0);
+  const [openingPreview, setOpeningPreview] = useState(0);
   const [playing, setPlaying] = useState(0);
   const [feedback, setFeedback] = useState("");
   const [confirmPublish, setConfirmPublish] = useState(false);
@@ -211,6 +218,17 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
   const stopPlayback = () => {
     clearTimeout(playback.current);
     setPlaying(0);
+    setReplay(0);
+  };
+  const previewOpening = () => {
+    stopPlayback();
+    setEditing(false);
+    setOpeningPreview(value => value + 1);
+    setCompactView("canvas");
+  };
+  const toggleTheme = () => {
+    localStorage.setItem("koupreng.creative.theme", dark ? "light" : "dark");
+    setDark(!dark);
   };
   const statusLabel = {
     saved: dirty ? copy("Unsaved edits", "មិនទាន់រក្សាទុក") : copy("Draft saved", "បានរក្សាទុក"),
@@ -268,9 +286,9 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
           {zoom !== "fit" && ![25, 50, 75, 100, 125, 150].includes(Number(zoom)) && <option value={zoom}>{zoom}%</option>}</select></label>
         <label className="cs-select-compact"><span>{copy("Preview language", "ភាសាមើលគំរូ")}</span><select value={locale} onChange={event => setLocale(event.target.value)}>
           <option value="EN">English</option><option value="KH">ខ្មែរ</option></select></label>
-        <button type="button" aria-pressed={!editing} onClick={() => { setEditing(value => !value); setReplay(0); }}>
+        <button type="button" aria-pressed={!editing} onClick={() => { setEditing(value => !value); stopPlayback(); setCompactView("canvas"); }}>
           <Eye size={17} />{editing ? copy("Preview", "មើលគំរូ") : copy("Edit", "កែសម្រួល")}</button>
-        <button type="button" aria-label={copy("Toggle workspace theme", "ប្ដូរពណ៌ផ្ទៃការងារ")} aria-pressed={dark} onClick={() => setDark(value => !value)}>
+        <button type="button" aria-label={copy("Toggle workspace theme", "ប្ដូរពណ៌ផ្ទៃការងារ")} aria-pressed={dark} onClick={toggleTheme}>
           {dark ? <Sun size={17} /> : <Moon size={17} />}</button>
       </div>
       <div className="cs-publish-tools">
@@ -310,7 +328,9 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
             onClick={() => openPanel(key)}><Icon size={18} aria-hidden="true" /><span>{copy(en, km)}</span></button>)}
         </nav>
         <aside className="cs-library" aria-label={copy("Design library", "បណ្ណាល័យរចនា")}>
-          <h2>{copy(...PANELS.find(item => item[0] === panel).slice(2))}</h2>
+          <header className="cs-library-header"><h2>{copy(...PANELS.find(item => item[0] === panel).slice(2))}</h2>
+            {panel === "layers" && <small>{flat.length} / {contract.limits.components}</small>}
+          </header>
           {panel === "components" && <ComponentLibrary definitions={contract.types} add={add} copy={copy} />}
           {panel === "layers" && <CreativeLayers nodes={doc.components} selected={selected?.node.id} select={select} definitions={definitions} copy={copy}
             dragging={dragging} actions={actions} />}
@@ -319,9 +339,9 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
           {panel === "assets" && <CreativeAssets assets={assets} refresh={refreshAssets} copy={copy}
             insert={asset => insert(makeNode({ image: "CUSTOM_IMAGE", video: "VIDEO", audio: "AUDIO" }[asset.kind],
               { asset: asset.url, alt: asset.alt || asset.name }), selected?.parent)} />}
-          {panel === "typography" && <CreativeFontStudioPanel document={doc} update={update} copy={copy} />}
+          {panel === "typography" && <CreativeFontStudioPanel document={doc} update={update} contract={contract} copy={copy} />}
           {panel === "theme" && <CreativeTheme document={doc} change={update} contract={contract} copy={copy} />}
-          {panel === "motion" && <OpeningSettings document={doc} update={update} assets={assets} contract={contract} copy={copy} />}
+          {panel === "motion" && <OpeningSettings document={doc} update={update} assets={assets} contract={contract} preview={previewOpening} copy={copy} />}
           {panel === "settings" && <div className="cs-property-fields">
             <dl className="cs-template-info"><dt>{copy("Public code", "លេខកូដសាធារណៈ")}</dt><dd>{template.code}</dd>
               <dt>{copy("Access", "សិទ្ធិប្រើប្រាស់")}</dt><dd>{template.premium ? `${copy("Premium", "ប្រណីត")} · ${template.price} ${template.currency}` : copy("Free", "ឥតគិតថ្លៃ")}</dd></dl>
@@ -337,10 +357,12 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
           </div>}
         </aside>
         <CreativeStudioCanvas document={doc} device={device} zoom={zoom} editing={editing} previewLocale={locale} selected={selection}
-          previewKey={`${editing}:${locale}`} select={selectCanvas} replay={replay} showComponents={() => openPanel("components")} dragging={dragging} copy={copy}
+          previewKey={`${editing}:${locale}:${openingPreview}`} select={selectCanvas} replay={replay} showComponents={() => openPanel("components")} dragging={dragging} copy={copy}
           changeZoom={setZoom} clearSelection={() => select(null)} />
         <aside className="cs-right" aria-label={copy("Component inspector", "លក្ខណៈធាតុ")}>
-          <h2>{copy("Inspector", "លក្ខណៈ")}</h2>
+          <header className="cs-inspector-header"><h2>{copy("Inspector", "លក្ខណៈ")}</h2>
+            {selected && <small>{optionLabel(device, copy)}</small>}
+          </header>
           <CreativeInspector selected={selected} definition={selectedType} contract={contract} assets={assets} patch={patch} copy={copy}
             parent={selected?.parent ? flat.find(item => item.node.id === selected.parent)?.node : null} select={select} clearSelection={() => select(null)}
             premium={template.premium} />

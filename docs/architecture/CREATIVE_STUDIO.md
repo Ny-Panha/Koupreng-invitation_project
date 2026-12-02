@@ -39,15 +39,15 @@ The authoritative component definitions are in [contract-v1.json](../../apps/bac
 | `components` | Ordered component nodes. Each has an ID, type and typed props. A Group can own child nodes. |
 | `style`, `responsive` | Allowlisted base, phone, tablet and desktop overrides. Flow layout is the default. Group supports bounded columns and gap. |
 | `motion` | Allowlisted preset, duration, delay, timing curve and enter, open or scroll trigger. |
-| `opening` | An optional envelope or ceremonial gate with localized copy, approved artwork and a bounded sequence duration. The gate displays the event title below its greeting. Older opening documents roll forward as envelopes. |
+| `opening` | An optional envelope, ceremonial gate or botanical ceremony with localized copy, approved artwork and a bounded duration. The botanical opening uses the ornamental cover and the visible monogram and title blocks in document order. Older documents retain their existing opening. |
 | `navigation` | Author-controlled guest section navigation. |
 | `host`, `hostCanHide` | Published permission flags. Host override data remains in the existing invitation content envelope. |
 
 V1 limits UTF-8 documents to 48 KiB, 80 components and four component levels. Component IDs are unique and stay stable during edits. Copies get new IDs. Unknown types, properties, bindings and unsafe asset references fail validation. CSS values are derived from bounded types. Text is rendered through React. The runtime uses allowlisted data fields for event title, time, venue, address and story, host name, bride and groom names, and the authorized guest display name.
 
-The four starters are editable composition data and are created as drafts through the same admin API. The video informed the olive palette, personal cover, botanical detail and event section sequence. Project assets and provenance are documented separately. [Creative Studio assets](../assets/CREATIVE_STUDIO_ASSETS.md)
+The starters create editable drafts through the same admin API. Royal Botanical Heritage adds an optional cinematic opening and nine insertable section presets to the same workflow. The catalog price and currency come from the administrator creating the Premium draft. [Creative Studio assets](../assets/CREATIVE_STUDIO_ASSETS.md)
 
-The library has 22 component types. Text components are Heading, Paragraph and Closing. Decorative components are Image, Ornament, Divider and Spacer. Structural and media components are Group, Cover, Video, Audio and Gallery. Event components are Event details, Agenda, Venue and directions, Countdown, Family, Dress code and Story. Guest components are RSVP, Gift QR and Guest wishes. Each type's allowed fields, child support and localized names are defined in the canonical contract.
+Text components are Heading, Paragraph, Closing and Ceremonial title. Decorative components include Ornament and Monogram scene. Structural and media components include Group, Cover, Ornamental cover, Image, Video, Audio, Gallery, Divider and Spacer. Event components include Event details, Agenda, Venue and directions, Countdown, Family, Dress code and Story. Guest components are RSVP, Gift QR and Guest wishes. Each type's allowed fields, child support and localized names are defined in the canonical contract.
 
 The motion inspector supports fade, rise, slide, scale, reveal and sway. A component plays on render, when scrolled into view, or after the opening. The ceremonial gate animates two halves of its raster door artwork and a separate petal cutout. It displays selectable greeting and event text and supports skip, replay, and reduced motion. Original envelope artwork is retained while the gate is selected.
 

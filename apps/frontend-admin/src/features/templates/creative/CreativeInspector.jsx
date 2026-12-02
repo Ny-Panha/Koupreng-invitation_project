@@ -1,10 +1,20 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight, MousePointer2, X } from "lucide-react";
-import { changedField, optionLabel } from "./creativeEditor";
+import { changedField, creativeFontGroups, fontSpecimen, optionLabel, specimenFamily } from "./creativeEditor";
 
 export function Property({ name, rule, value, change, copy, options = {} }) {
   const label = optionLabel(name, copy);
   const choice = Array.isArray(rule) && typeof rule[0] === "string" ? rule : options[rule];
+  if (rule === "font") {
+    const font = options.fontGroups.flatMap(group => group.fonts).find(font => font.id === value);
+    return <div className="cs-property-fields cs-font-field"><label>{label}<select value={value ?? ""} onChange={event => change(event.target.value || undefined)}>
+      <option value="">{copy("Default", "តាមលំនាំដើម")}</option>
+      {options.fontGroups.map(group => <optgroup label={group.label} key={group.group}>
+        {group.fonts.map(font => <option key={font.id} value={font.id}>{font.label}</option>)}
+      </optgroup>)}
+    </select></label>{font && <p className="cs-font-specimen" style={{ fontFamily: specimenFamily(font) }}
+      lang={font.group.startsWith("khmer") || font.id === "khmer" ? "km" : "en"}>{fontSpecimen(font)}</p>}</div>;
+  }
   if (rule === "boolean") return <label className="cs-check"><input type="checkbox" checked={value === true}
     onChange={event => change(event.target.checked)} />{label}</label>;
   if (choice) return <label>{label}<select value={value ?? ""} onChange={event => change(event.target.value || undefined)}>
@@ -30,7 +40,7 @@ export default function CreativeInspector({ selected, definition, contract, asse
   const tabs = [["content", "Content", "ខ្លឹមសារ"], ["binding", "Binding", "ទិន្នន័យ"], ["layout", "Layout", "ប្លង់"],
     ["style", "Appearance", "រូបរាង"], ["motion", "Motion", "ចលនា"], ["host", "Host", "ម្ចាស់កម្មវិធី"]];
   const options = { image: assets.filter(asset => asset.kind === "image"), video: assets.filter(asset => asset.kind === "video"),
-    audio: assets.filter(asset => asset.kind === "audio"), binding: contract.bindings, font: contract.fonts };
+    audio: assets.filter(asset => asset.kind === "audio"), binding: contract.bindings, fontGroups: creativeFontGroups(contract, copy) };
   if (!selected) return <div className="cs-inspector-empty"><MousePointer2 size={22} aria-hidden="true" />
     <strong>{copy("Select a component", "ជ្រើសធាតុមួយ")}</strong>
     <p>{copy("Choose an item on the canvas or in Layers to see its settings.", "ជ្រើសធាតុនៅលើផ្ទាំង ឬក្នុងស្រទាប់ ដើម្បីមើលការកំណត់។")}</p></div>;
@@ -45,7 +55,7 @@ export default function CreativeInspector({ selected, definition, contract, asse
     ["Alignment and visibility", "តម្រឹម និងការបង្ហាញ", ["align", "hidden"]],
   ] : [
     ["Typography", "អក្សរ", ["font", "fontSize", "weight", "color", "leading", "tracking"]],
-    ["Background", "ផ្ទៃខាងក្រោយ", ["background", "gradient", "texture"]],
+    ["Background", "ផ្ទៃខាងក្រោយ", ["background", "gradient", "texture", ...(contract.styles.repeatTexture ? ["repeatTexture"] : [])]],
     ["Borders and effects", "ស៊ុម និងបែបផែន", ["border", "radius", "shadow", "opacity"]],
   ];
   const fields = Object.entries(definition.fields).filter(([key]) => tab === "binding" ? key === "binding" || key === "coverPhoto" : key !== "binding" && key !== "coverPhoto");
@@ -103,7 +113,7 @@ export function CreativeTheme({ document, change, contract, copy }) {
     <div className="cs-theme-swatches" aria-hidden="true">{["background", "color", "accent"].map(key =>
       <span key={key} style={{ background: document.theme[key] }} />)}</div>
     {["background", "color", "accent", "font"].map(key => <Property key={key} name={key} rule={key === "font" ? "font" : "color"}
-      value={document.theme[key]} copy={copy} options={{ font: contract.fonts }}
+      value={document.theme[key]} copy={copy} options={{ fontGroups: creativeFontGroups(contract, copy) }}
       change={value => change(current => ({ ...current, theme: changedField(current.theme, key, value) }))} />)}
   </div>;
 }

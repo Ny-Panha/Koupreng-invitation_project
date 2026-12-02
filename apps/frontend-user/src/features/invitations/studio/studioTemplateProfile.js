@@ -24,7 +24,7 @@ export function getStudioTemplateProfile(template, { eventType = 'WEDDING', lang
   const resolution = resolveTemplateRenderer(template);
   if (resolution.creative) {
     const types = new Set(creativeComponents(resolution.creative.components).map(node => node.type));
-    const features = { cover: types.has("HERO_COVER") || types.has("CUSTOM_IMAGE"), schedule: types.has("SCHEDULE"),
+    const features = { cover: types.has("HERO_COVER") || types.has("ORNATE_COVER") || types.has("CUSTOM_IMAGE"), schedule: types.has("SCHEDULE"),
       venue: types.has("MAP"), gallery: types.has("GALLERY"), khqr: types.has("BANK_QR"),
       family: eventType === "WEDDING" && types.has("FAMILY"), story: types.has("STORY"), dressCode: types.has("DRESS_CODE") };
     const advanced = template.premium === true && premiumAllowed;

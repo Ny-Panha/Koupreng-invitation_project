@@ -2,6 +2,7 @@ import contract from "../../templates/creative/contract-v1.json";
 import { creativeComponents } from "../../templates/creative/creativeDocument";
 
 const fonts = { serif: ["Serif", "អក្សរជើង"], sans: ["Sans serif", "អក្សរគ្មានជើង"], khmer: ["Moul", "អក្សរមូល"] };
+const catalog = Object.fromEntries(contract.fontCatalog.map(font => [font.id, font]));
 
 export default function CreativeAppearance({ document, value = {}, onChange, english }) {
   const copy = (en, km) => english ? en : km;
@@ -20,7 +21,7 @@ export default function CreativeAppearance({ document, value = {}, onChange, eng
     {host.font && <label className="pe-label">{copy("Font", "ពុម្ពអក្សរ")}<select className="pe-input" value={value.font || ""}
       onChange={event => set("font", event.target.value || undefined)}>
       <option value="">{copy("Template default", "តាមគំរូដើម")}</option>
-      {contract.fonts.map(font => <option key={font} value={font}>{copy(...fonts[font])}</option>)}
+      {contract.fonts.map(font => <option key={font} value={font}>{catalog[font]?.label || copy(...fonts[font])}</option>)}
     </select></label>}
     {host.motion && <label className="pe-label"><input type="checkbox" checked={value.motion !== false}
       onChange={event => set("motion", event.target.checked)} /> {copy("Play template animations", "ចាក់ចលនាគំរូ")}</label>}

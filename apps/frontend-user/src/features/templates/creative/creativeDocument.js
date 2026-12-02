@@ -17,6 +17,11 @@ export function creativeAssetInfo(url) {
   return builtInImages.get(url);
 }
 
+export function localizedCreativeText(props, english, key = "text") {
+  const km = props[`${key}Km`];
+  return english ? props[key] || km : km || props[key];
+}
+
 export function safeCreativeAsset(value) {
   if (typeof value !== "string" || value.length > 1000 || /[\\\s]/.test(value)) return "";
   const url = safeIntroMedia(value);

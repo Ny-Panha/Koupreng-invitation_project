@@ -1,3 +1,5 @@
+import { botanicalDocument, botanicalStarter } from "./botanicalHeritage";
+
 export const keyFor = () => `node-${crypto.randomUUID()}`;
 export const DEVICE_SIZES = { mobile: [390, 760], tablet: [768, 900], desktop: [1200, 800] };
 
@@ -57,6 +59,7 @@ export function starterDocument(contract, starter) {
   const base = { schemaVersion: contract.schemaVersion, rendererMode: contract.rendererMode, components: [],
     theme: { background: "#f7f3e9", color: "#253127", accent: "#705822", font: "serif" } };
   if (!starter) return base;
+  if (starter === botanicalStarter.id) return botanicalDocument(base);
   const node = makeNode;
   const core = [node("EVENT_DETAILS"), node("MAP"), node("SCHEDULE"), node("GALLERY"), node("RSVP"), node("CLOSING")];
   if (starter === "essential") return { ...base, navigation: true, components: [node("HERO_COVER"), node("DIVIDER"), ...core] };
@@ -79,6 +82,7 @@ export function starterDocument(contract, starter) {
 
 export const STARTERS = [
   { id: "", names: ["Blank canvas", "ផ្ទាំងទទេ"], event: "WEDDING" },
+  botanicalStarter,
   { id: "essential", names: ["Essential Celebration", "ពិធីអបអរសាមញ្ញ"], image: "/creative-assets/essential-cover.webp", event: "OTHER" },
   { id: "royal", names: ["Khmer Royal Botanical", "រុក្ខជាតិរាជវង្សខ្មែរ"], image: "/creative-assets/royal-cover.webp", event: "WEDDING", premium: true },
   { id: "birthday", names: ["Modern Birthday", "ខួបកំណើតទំនើប"], image: "/creative-assets/birthday-cover.webp", event: "BIRTHDAY" },
@@ -90,6 +94,11 @@ export const LABELS = {
   Decorative: ["Decorative", "ក្បាច់លម្អ"],
   text: ["Text in English", "អត្ថបទជាអង់គ្លេស"], textKm: ["Text in Khmer", "អត្ថបទជាខ្មែរ"],
   binding: ["Data field", "ទិន្នន័យ"], alt: ["Alternative text", "អត្ថបទជំនួស"], asset: ["Library asset", "ឯកសារក្នុងបណ្ណាល័យ"], coverPhoto: ["Use host cover photo", "ប្រើរូបគម្របរបស់ម្ចាស់កម្មវិធី"],
+  assetTwo: ["Second gallery image", "រូបទីពីរក្នុងវិចិត្រសាល"], assetThree: ["Third gallery image", "រូបទីបីក្នុងវិចិត្រសាល"],
+  label: ["Button label in English", "ស្លាកប៊ូតុងជាអង់គ្លេស"], labelKm: ["Button label in Khmer", "ស្លាកប៊ូតុងជាខ្មែរ"],
+  caption: ["Caption in English", "អត្ថបទរងជាអង់គ្លេស"], captionKm: ["Caption in Khmer", "អត្ថបទរងជាខ្មែរ"],
+  florals: ["Flowers", "ផ្កា"], bird: ["Bird", "បក្សី"], petals: ["Petals", "ស្រទាប់ផ្កា"],
+  embed: ["Offer interactive map", "បង្ហាញផែនទីអន្តរកម្ម"], editorial: ["Editorial gallery layout", "ប្លង់វិចិត្រសាលចម្រុះ"], repeatTexture: ["Tile texture", "រៀបវាយនភាពជាក្បឿង"],
   color: ["Text color", "ពណ៌អក្សរ"], background: ["Background", "ផ្ទៃខាងក្រោយ"], gradient: ["Gradient end color", "ពណ៌ចុងជម្រាល"],
   motif: ["Motif", "ក្បាច់"], padding: ["Padding", "គម្លាតខាងក្នុង"], gap: ["Gap", "ចន្លោះ"], radius: ["Corner radius", "កាំជ្រុង"], width: ["Width (%)", "ទទឹង (%)"],
   opacity: ["Opacity", "ភាពថ្លា"], border: ["Border color", "ពណ៌ស៊ុម"], shadow: ["Shadow", "ស្រមោល"], align: ["Alignment", "តម្រឹម"],
@@ -108,8 +117,35 @@ export const LABELS = {
   botanical: ["Botanical", "រុក្ខជាតិ"], texture: ["Textures", "វាយនភាព"], opening: ["Opening artwork", "រូបភាពបើក"],
   butterfly: ["Butterflies", "មេអំបៅ"], petal: ["Petals", "ស្រទាប់ផ្កា"],
   envelope: ["Envelope", "ស្រោមសំបុត្រ"], "ceremonial-gate": ["Ceremonial gate", "ទ្វារពិធី"],
+  "botanical-cinematic": ["Botanical ceremony", "ពិធីក្នុងសួនរុក្ខជាតិ"],
 };
 
 export function optionLabel(key, copy) {
   return LABELS[key] ? copy(...LABELS[key]) : key;
 }
+
+const fontGroupNames = {
+  default: ["Template roles", "ពុម្ពតាមតួនាទី"],
+  "khmer-serif": ["Khmer Serif", "អក្សរខ្មែរជើង"],
+  "khmer-display": ["Khmer Display", "អក្សរខ្មែរចំណងជើង"],
+  "khmer-body": ["Khmer Body", "អក្សរខ្មែរតួអត្ថបទ"],
+  "english-serif": ["English Serif", "អក្សរអង់គ្លេសមានជើង"],
+  "english-script": ["English Script", "អក្សរអង់គ្លេសសរសេរដៃ"],
+  "english-sans": ["English Sans", "អក្សរអង់គ្លេសគ្មានជើង"],
+};
+
+export function creativeFontGroups(contract, copy) {
+  const catalog = new Map((contract.fontCatalog || []).map(font => [font.id, font]));
+  const entries = contract.fonts.map(id => catalog.get(id) || { id, label: optionLabel(id, copy), group: "default" });
+  return Object.entries(Object.groupBy(entries, font => font.group))
+    .map(([group, fonts]) => ({ group, fonts, label: copy(...fontGroupNames[group]) }));
+}
+
+export const fontSpecimen = font => font.group.startsWith("khmer") || font.id === "khmer"
+  ? "សិរីមង្គលអាពាហ៍ពិពាហ៍" : "Together in the garden";
+
+export const specimenFamily = font => ({
+  serif: "Georgia, 'Noto Serif Khmer', serif",
+  sans: "'Kantumruy Pro', system-ui, sans-serif",
+  khmer: "'Moul', 'Kantumruy Pro', serif",
+})[font.id] || `var(--creative-font-${font.id})`;

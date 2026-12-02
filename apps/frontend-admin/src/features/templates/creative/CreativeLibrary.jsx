@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Archive, Copy, FileAudio, FileVideo, Grid2X2, Image, List, Search, Star, Upload, X } from "lucide-react";
 import { USER_APP_URL } from "../../../shared/config/runtime";
+import { botanicalPresets } from "./botanicalHeritage";
 import { studioApi } from "./creativeApi";
 
 const EMPTY_METADATA = { name: "", collection: "", tags: "", source: "", author: "", license: "", attribution: "", commercialUse: false, redistribution: false };
@@ -195,6 +196,7 @@ export function CreativePresets({ presets, selected, refresh, insert, copy, asse
   const [favorites, setFavorites] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [source, setSource] = useState(definitions.ORNATE_COVER ? "atelier" : "saved");
   const run = async action => {
     setBusy(true);
     setError("");
@@ -202,17 +204,36 @@ export function CreativePresets({ presets, selected, refresh, insert, copy, asse
     catch (failure) { setError(copy(failure.message || "Preset operation failed.", "មិនអាចរក្សាទុកប្លង់បាន។")); }
     finally { setBusy(false); }
   };
-  const rows = presets.filter(item => (!favorites || item.favorite) && `${item.name} ${item.category}`.toLowerCase().includes(query.toLowerCase().trim()));
+  const match = value => value.toLowerCase().includes(query.toLowerCase().trim());
+  const rows = presets.filter(item => (!favorites || item.favorite) && match(`${item.name} ${item.category}`));
+  const atelier = botanicalPresets.filter(preset => match(preset.names.join(" ")));
   return <>
     {selected && <form className="cs-property-fields" onSubmit={event => {
       event.preventDefault();
-      void run(async () => { await studioApi.savePreset({ name, category: selected.type === "GROUP" ? "Section" : "Component", component: selected }); setName(""); });
+      void run(async () => {
+        await studioApi.savePreset({ name, category: selected.type === "GROUP" ? "Section" : "Component", component: selected });
+        setName("");
+        setSource("saved");
+      });
     }}><label>{copy("Preset name", "ឈ្មោះប្លង់")}<input required value={name} onChange={event => setName(event.target.value)} maxLength={120} /></label>
       <button type="submit" disabled={busy}>{copy("Save selected as preset", "រក្សាទុកធាតុជាប្លង់")}</button>
     </form>}
     {error && <p className="cs-error" role="alert">{error}</p>}
+    {definitions.ORNATE_COVER && <div className="cs-tab-row cs-preset-tabs" role="group" aria-label={copy("Preset source", "ប្រភពប្លង់")}>
+      <button type="button" aria-pressed={source === "atelier"} onClick={() => setSource("atelier")}>{copy("Royal Botanical", "រុក្ខជាតិរាជវង្ស")}</button>
+      <button type="button" aria-pressed={source === "saved"} onClick={() => setSource("saved")}>{copy("Saved", "បានរក្សាទុក")}</button>
+    </div>}
     <label className="cs-search"><Search size={15} aria-hidden="true" /><input aria-label={copy("Search presets", "ស្វែងរកប្លង់")}
       placeholder={copy("Search presets", "ស្វែងរកប្លង់")} value={query} onChange={event => setQuery(event.target.value)} /></label>
+    {source === "atelier" ? <>
+      {!atelier.length && <p className="cs-muted" role="status">{copy("No matching presets.", "គ្មានប្លង់ដែលត្រូវគ្នា។")}</p>}
+      {atelier.map(({ component, names, image }) => <article className="cs-preset cs-preset-atelier" key={component.id}>
+        <img src={`${USER_APP_URL}${image}`} alt="" loading="lazy" />
+        <div className="cs-preset-caption"><strong>{copy(...names)}</strong>
+          <button type="button" onClick={() => insert(component)} aria-label={`${copy("Insert", "បញ្ចូល")} ${copy(...names)}`}>{copy("Insert", "បញ្ចូល")}</button>
+        </div>
+      </article>)}
+    </> : <>
     <label className="cs-check"><input type="checkbox" checked={favorites} onChange={event => setFavorites(event.target.checked)} />
       {copy("Favorites only", "តែប្លង់ពេញចិត្ត")}</label>
     {!rows.length && <p className="cs-muted">{copy("No saved presets. Select a layer to save one.", "គ្មានប្លង់។ ជ្រើសស្រទាប់មួយដើម្បីរក្សាទុក។")}</p>}
@@ -234,5 +255,6 @@ export function CreativePresets({ presets, selected, refresh, insert, copy, asse
         onClick={() => run(() => studioApi.updatePreset(preset.id, { favorite: preset.favorite, archived: true }))}><Archive size={14} /></button></div>
       </article>;
     })}
+    </>}
   </>;
 }

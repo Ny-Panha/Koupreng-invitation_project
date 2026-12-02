@@ -3,7 +3,8 @@
   "rendererMode": "creative",
   "openingStyles": [
     "envelope",
-    "ceremonial-gate"
+    "ceremonial-gate",
+    "botanical-cinematic"
   ],
   "assets": [
     {
@@ -951,6 +952,246 @@
       "height": 190,
       "alpha": true,
       "bytes": 37736
+    },
+    {
+      "name": "Lotus wetland at dawn",
+      "nameKm": "????????????????????",
+      "category": "cover",
+      "collection": "Royal Botanical Heritage",
+      "collectionKm": "?????????????????????",
+      "url": "/creative-assets/botanical-heritage-wetland.webp",
+      "author": "Koupreng ? OpenAI ImageGen",
+      "source": "Original artwork generated for Royal Botanical Heritage",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "commercialUse": true,
+      "redistribution": true,
+      "alt": "Cambodian timber pavilion by lotus water and sugar palms",
+      "altKm": "????????????????????",
+      "width": 980,
+      "height": 1470,
+      "alpha": false,
+      "bytes": 239246
+    },
+    {
+      "name": "Carved lotus arch",
+      "nameKm": "??????????????",
+      "category": "frame",
+      "collection": "Royal Botanical Heritage",
+      "collectionKm": "?????????????????????",
+      "url": "/creative-assets/botanical-heritage-arch.webp",
+      "author": "Koupreng",
+      "source": "Original vector ornament drawn for Royal Botanical Heritage",
+      "license": "Koupreng original project artwork",
+      "licenseUrl": "https://github.com/KoeurngVireakk/Koupreng-invitation_project",
+      "commercialUse": true,
+      "redistribution": true,
+      "alt": "Pointed gold arch with carved timber-inspired lines",
+      "altKm": "??????????????",
+      "width": 1200,
+      "height": 1520,
+      "alpha": true,
+      "bytes": 39984
+    },
+    {
+      "name": "Garnet lotus corner",
+      "nameKm": "??????????????????????????",
+      "category": "botanical",
+      "collection": "Royal Botanical Heritage",
+      "collectionKm": "?????????????????????",
+      "url": "/creative-assets/botanical-heritage-lotus.webp",
+      "author": "Koupreng ? OpenAI ImageGen",
+      "source": "Original artwork generated for Royal Botanical Heritage",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "commercialUse": true,
+      "redistribution": true,
+      "alt": "Wine-red lotus blossoms and sage leaves",
+      "altKm": "??????????????????????????",
+      "width": 930,
+      "height": 469,
+      "alpha": true,
+      "bytes": 123958
+    },
+    {
+      "name": "Cambodian sunbird",
+      "nameKm": "?????????????????",
+      "category": "botanical",
+      "collection": "Royal Botanical Heritage",
+      "collectionKm": "?????????????????????",
+      "url": "/creative-assets/botanical-heritage-sunbird.webp",
+      "author": "Koupreng ? OpenAI ImageGen",
+      "source": "Original artwork generated for Royal Botanical Heritage",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "commercialUse": true,
+      "redistribution": true,
+      "alt": "Flying sunbird with emerald and burgundy plumage",
+      "altKm": "?????????????????",
+      "width": 300,
+      "height": 202,
+      "alpha": true,
+      "bytes": 16784
+    },
+    {
+      "name": "Drifting lotus petals",
+      "nameKm": "?????????????????",
+      "category": "petal",
+      "collection": "Royal Botanical Heritage",
+      "collectionKm": "?????????????????????",
+      "url": "/creative-assets/botanical-heritage-petals.webp",
+      "author": "Koupreng",
+      "source": "Original vector ornament drawn for Royal Botanical Heritage",
+      "license": "Koupreng original project artwork",
+      "licenseUrl": "https://github.com/KoeurngVireakk/Koupreng-invitation_project",
+      "commercialUse": true,
+      "redistribution": true,
+      "alt": "Four individual wine-red lotus petals",
+      "altKm": "?????????????????",
+      "width": 360,
+      "height": 348,
+      "alpha": true,
+      "bytes": 3614
+    },
+    {
+      "name": "Oval monogram medallion",
+      "nameKm": "???????????????????????",
+      "category": "frame",
+      "collection": "Royal Botanical Heritage",
+      "collectionKm": "?????????????????????",
+      "url": "/creative-assets/botanical-heritage-medallion.webp",
+      "author": "Koupreng",
+      "source": "Original vector ornament drawn for Royal Botanical Heritage",
+      "license": "Koupreng original project artwork",
+      "licenseUrl": "https://github.com/KoeurngVireakk/Koupreng-invitation_project",
+      "commercialUse": true,
+      "redistribution": true,
+      "alt": "Ivory oval with fine brass borders",
+      "altKm": "???????????????????????",
+      "width": 600,
+      "height": 760,
+      "alpha": true,
+      "bytes": 31942
+    },
+    {
+      "name": "Botanical gold divider",
+      "nameKm": "???????????????????????????",
+      "category": "frame",
+      "collection": "Royal Botanical Heritage",
+      "collectionKm": "?????????????????????",
+      "url": "/creative-assets/botanical-heritage-divider.webp",
+      "author": "Koupreng",
+      "source": "Original vector ornament drawn for Royal Botanical Heritage",
+      "license": "Koupreng original project artwork",
+      "licenseUrl": "https://github.com/KoeurngVireakk/Koupreng-invitation_project",
+      "commercialUse": true,
+      "redistribution": true,
+      "alt": "Gold leaf swash and central diamond",
+      "altKm": "???????????????????????????",
+      "width": 640,
+      "height": 180,
+      "alpha": true,
+      "bytes": 8230
+    },
+    {
+      "name": "Woven sage paper",
+      "nameKm": "????????????????????????",
+      "category": "texture",
+      "collection": "Royal Botanical Heritage",
+      "collectionKm": "?????????????????????",
+      "url": "/creative-assets/botanical-heritage-sage.webp",
+      "author": "Koupreng",
+      "source": "Original vector ornament drawn for Royal Botanical Heritage",
+      "license": "Koupreng original project artwork",
+      "licenseUrl": "https://github.com/KoeurngVireakk/Koupreng-invitation_project",
+      "commercialUse": true,
+      "redistribution": true,
+      "alt": "Subtle repeating sage rosette pattern",
+      "altKm": "????????????????????????",
+      "width": 384,
+      "height": 384,
+      "alpha": false,
+      "bytes": 8718
+    },
+    {
+      "name": "Warm ivory paper",
+      "nameKm": "??????????????",
+      "category": "texture",
+      "collection": "Royal Botanical Heritage",
+      "collectionKm": "?????????????????????",
+      "url": "/creative-assets/botanical-heritage-ivory.webp",
+      "author": "Koupreng",
+      "source": "Original vector ornament drawn for Royal Botanical Heritage",
+      "license": "Koupreng original project artwork",
+      "licenseUrl": "https://github.com/KoeurngVireakk/Koupreng-invitation_project",
+      "commercialUse": true,
+      "redistribution": true,
+      "alt": "Warm ivory paper with fine fibers",
+      "altKm": "??????????????",
+      "width": 288,
+      "height": 288,
+      "alpha": false,
+      "bytes": 2304
+    },
+    {
+      "name": "Lotus pavilion editorial",
+      "nameKm": "???????????????????",
+      "category": "cover",
+      "collection": "Royal Botanical Heritage",
+      "collectionKm": "?????????????????????",
+      "url": "/creative-assets/botanical-heritage-pavilion.webp",
+      "author": "Koupreng ? OpenAI ImageGen",
+      "source": "Original artwork generated for Royal Botanical Heritage",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "commercialUse": true,
+      "redistribution": true,
+      "alt": "Ceremonial textiles and brass trays under a timber pavilion",
+      "altKm": "???????????????????",
+      "width": 890,
+      "height": 593,
+      "alpha": false,
+      "bytes": 174238
+    },
+    {
+      "name": "Lotus and jasmine still life",
+      "nameKm": "??????? ????????????",
+      "category": "cover",
+      "collection": "Royal Botanical Heritage",
+      "collectionKm": "?????????????????????",
+      "url": "/creative-assets/botanical-heritage-offerings.webp",
+      "author": "Koupreng ? OpenAI ImageGen",
+      "source": "Original artwork generated for Royal Botanical Heritage",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "commercialUse": true,
+      "redistribution": true,
+      "alt": "Wine-red lotus, jasmine and brass bowls on ivory linen",
+      "altKm": "??????? ????????????",
+      "width": 587,
+      "height": 880,
+      "alpha": false,
+      "bytes": 88738
+    },
+    {
+      "name": "Royal Botanical Heritage poster",
+      "nameKm": "???????????????????????????????",
+      "category": "cover",
+      "collection": "Royal Botanical Heritage",
+      "collectionKm": "?????????????????????",
+      "url": "/creative-assets/botanical-heritage-poster.webp",
+      "author": "Koupreng ? OpenAI ImageGen",
+      "source": "Original artwork generated for Royal Botanical Heritage",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "commercialUse": true,
+      "redistribution": true,
+      "alt": "Portrait of the original Royal Botanical Heritage wetland artwork",
+      "altKm": "???????????????????????????????",
+      "width": 360,
+      "height": 540,
+      "alpha": false,
+      "bytes": 33660
     }
   ],
   "limits": {
@@ -1084,7 +1325,10 @@
         "en": "Event details",
         "km": "ព័ត៌មានកម្មវិធី"
       },
-      "fields": {}
+      "fields": {
+        "text": "text",
+        "textKm": "text"
+      }
     },
     {
       "id": "SCHEDULE",
@@ -1094,7 +1338,10 @@
         "en": "Agenda",
         "km": "កម្មវិធី"
       },
-      "fields": {}
+      "fields": {
+        "text": "text",
+        "textKm": "text"
+      }
     },
     {
       "id": "MAP",
@@ -1104,7 +1351,13 @@
         "en": "Venue and directions",
         "km": "ទីតាំង និងផ្លូវ"
       },
-      "fields": {}
+      "fields": {
+        "text": "text",
+        "textKm": "text",
+        "label": "text",
+        "labelKm": "text",
+        "embed": "boolean"
+      }
     },
     {
       "id": "GALLERY",
@@ -1114,7 +1367,14 @@
         "en": "Gallery",
         "km": "វិចិត្រសាល"
       },
-      "fields": {}
+      "fields": {
+        "text": "text",
+        "textKm": "text",
+        "asset": "image",
+        "assetTwo": "image",
+        "assetThree": "image",
+        "editorial": "boolean"
+      }
     },
     {
       "id": "COUNTDOWN",
@@ -1144,7 +1404,12 @@
         "en": "Gift QR",
         "km": "QR ចំណងដៃ"
       },
-      "fields": {}
+      "fields": {
+        "text": "text",
+        "textKm": "text",
+        "caption": "longText",
+        "captionKm": "longText"
+      }
     },
     {
       "id": "WISHES",
@@ -1188,7 +1453,10 @@
         "en": "Family",
         "km": "គ្រួសារ"
       },
-      "fields": {}
+      "fields": {
+        "text": "text",
+        "textKm": "text"
+      }
     },
     {
       "id": "DRESS_CODE",
@@ -1208,7 +1476,69 @@
         "en": "Story",
         "km": "រឿងរ៉ាវ"
       },
-      "fields": {}
+      "fields": {
+        "text": "text",
+        "textKm": "text",
+        "caption": "longText",
+        "captionKm": "longText"
+      }
+    },
+    {
+      "id": "ORNATE_COVER",
+      "version": 1,
+      "category": "Invitation",
+      "label": {
+        "en": "Ornamental cover",
+        "km": "???????????????"
+      },
+      "fields": {
+        "text": "text",
+        "textKm": "text",
+        "label": "text",
+        "labelKm": "text",
+        "caption": "longText",
+        "captionKm": "longText",
+        "asset": "image",
+        "alt": "text",
+        "coverPhoto": "boolean",
+        "frame": "image",
+        "florals": "image",
+        "bird": "image",
+        "petals": "image"
+      }
+    },
+    {
+      "id": "MONOGRAM",
+      "version": 1,
+      "category": "Decorative",
+      "label": {
+        "en": "Monogram scene",
+        "km": "???????????????"
+      },
+      "fields": {
+        "text": "text",
+        "textKm": "text",
+        "caption": "longText",
+        "captionKm": "longText",
+        "asset": "image",
+        "florals": "image"
+      }
+    },
+    {
+      "id": "TITLE_LOCKUP",
+      "version": 1,
+      "category": "Text",
+      "label": {
+        "en": "Ceremonial title",
+        "km": "???????????"
+      },
+      "fields": {
+        "text": "text",
+        "textKm": "text",
+        "caption": "longText",
+        "captionKm": "longText",
+        "asset": "image"
+      }
     }
   ],
   "bindings": [
@@ -1234,7 +1564,34 @@
   "fonts": [
     "serif",
     "sans",
-    "khmer"
+    "khmer",
+    "noto-serif-khmer",
+    "hanuman",
+    "moul",
+    "moulpali",
+    "koulen",
+    "bayon",
+    "fasthand",
+    "metal",
+    "preahvihear",
+    "battambang",
+    "siemreap",
+    "content",
+    "noto-sans-khmer",
+    "kantumruy-pro",
+    "times-new-roman",
+    "cormorant-garamond",
+    "eb-garamond",
+    "playfair-display",
+    "cinzel",
+    "crimson-text",
+    "libre-baskerville",
+    "noto-serif",
+    "great-vibes",
+    "alex-brush",
+    "inter",
+    "source-sans-3",
+    "noto-sans"
   ],
   "styles": {
     "color": "color",
@@ -1289,7 +1646,8 @@
       1,
       3
     ],
-    "hidden": "boolean"
+    "hidden": "boolean",
+    "repeatTexture": "boolean"
   },
   "hostPermissions": [
     "accent",
@@ -1301,5 +1659,433 @@
     "mobile",
     "tablet",
     "desktop"
+  ],
+  "fontCatalog": [
+    {
+      "id": "noto-serif-khmer",
+      "label": "Noto Serif Khmer",
+      "group": "khmer-serif",
+      "source": "https://github.com/google/fonts/tree/main/ofl/notoserifkhmer",
+      "faces": [
+        {
+          "file": "noto-serif-khmer-khmer.woff2",
+          "range": "U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC"
+        },
+        {
+          "file": "noto-serif-khmer-latin-ext.woff2",
+          "range": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "file": "noto-serif-khmer-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "hanuman",
+      "label": "Hanuman",
+      "group": "khmer-serif",
+      "source": "https://github.com/google/fonts/tree/main/ofl/hanuman",
+      "faces": [
+        {
+          "file": "hanuman-khmer.woff2",
+          "range": "U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC"
+        },
+        {
+          "file": "hanuman-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "moul",
+      "label": "Moul",
+      "group": "khmer-display",
+      "source": "https://github.com/google/fonts/tree/main/ofl/moul",
+      "faces": [
+        {
+          "file": "moul-khmer.woff2",
+          "range": "U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC"
+        },
+        {
+          "file": "moul-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "moulpali",
+      "label": "Moulpali",
+      "group": "khmer-display",
+      "source": "https://github.com/google/fonts/tree/main/ofl/moulpali",
+      "faces": [
+        {
+          "file": "moulpali-khmer.woff2",
+          "range": "U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC"
+        },
+        {
+          "file": "moulpali-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "koulen",
+      "label": "Koulen",
+      "group": "khmer-display",
+      "source": "https://github.com/google/fonts/tree/main/ofl/koulen",
+      "faces": [
+        {
+          "file": "koulen-khmer.woff2",
+          "range": "U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC"
+        },
+        {
+          "file": "koulen-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "bayon",
+      "label": "Bayon",
+      "group": "khmer-display",
+      "source": "https://github.com/google/fonts/tree/main/ofl/bayon",
+      "faces": [
+        {
+          "file": "bayon-khmer.woff2",
+          "range": "U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC"
+        },
+        {
+          "file": "bayon-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "fasthand",
+      "label": "Fasthand",
+      "group": "khmer-display",
+      "source": "https://github.com/google/fonts/tree/main/ofl/fasthand",
+      "faces": [
+        {
+          "file": "fasthand-khmer.woff2",
+          "range": "U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC"
+        },
+        {
+          "file": "fasthand-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "metal",
+      "label": "Metal",
+      "group": "khmer-display",
+      "source": "https://github.com/google/fonts/tree/main/ofl/metal",
+      "faces": [
+        {
+          "file": "metal-khmer.woff2",
+          "range": "U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC"
+        },
+        {
+          "file": "metal-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "preahvihear",
+      "label": "Preahvihear",
+      "group": "khmer-display",
+      "source": "https://github.com/google/fonts/tree/main/ofl/preahvihear",
+      "faces": [
+        {
+          "file": "preahvihear-khmer.woff2",
+          "range": "U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC"
+        },
+        {
+          "file": "preahvihear-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "battambang",
+      "label": "Battambang",
+      "group": "khmer-body",
+      "source": "https://github.com/google/fonts/tree/main/ofl/battambang",
+      "faces": [
+        {
+          "file": "battambang-khmer.woff2",
+          "range": "U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC"
+        },
+        {
+          "file": "battambang-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "siemreap",
+      "label": "Siemreap",
+      "group": "khmer-body",
+      "source": "https://github.com/google/fonts/tree/main/ofl/siemreap",
+      "faces": [
+        {
+          "file": "siemreap-khmer.woff2",
+          "range": "U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC, U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "content",
+      "label": "Content",
+      "group": "khmer-body",
+      "source": "https://github.com/google/fonts/tree/main/ofl/content",
+      "faces": [
+        {
+          "file": "content-khmer.woff2",
+          "range": "U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC, U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "noto-sans-khmer",
+      "label": "Noto Sans Khmer",
+      "group": "khmer-body",
+      "source": "https://github.com/google/fonts/tree/main/ofl/notosanskhmer",
+      "faces": [
+        {
+          "file": "noto-sans-khmer-khmer.woff2",
+          "range": "U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC"
+        },
+        {
+          "file": "noto-sans-khmer-latin-ext.woff2",
+          "range": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "file": "noto-sans-khmer-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "kantumruy-pro",
+      "label": "Kantumruy Pro",
+      "group": "khmer-body",
+      "source": "https://github.com/google/fonts/tree/main/ofl/kantumruypro",
+      "faces": [
+        {
+          "file": "kantumruy-pro-khmer.woff2",
+          "range": "U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC"
+        },
+        {
+          "file": "kantumruy-pro-latin-ext.woff2",
+          "range": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "file": "kantumruy-pro-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "times-new-roman",
+      "label": "Times New Roman",
+      "group": "english-serif",
+      "local": true
+    },
+    {
+      "id": "cormorant-garamond",
+      "label": "Cormorant Garamond",
+      "group": "english-serif",
+      "source": "https://github.com/google/fonts/tree/main/ofl/cormorantgaramond",
+      "faces": [
+        {
+          "file": "cormorant-garamond-latin-ext.woff2",
+          "range": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "file": "cormorant-garamond-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "eb-garamond",
+      "label": "EB Garamond",
+      "group": "english-serif",
+      "source": "https://github.com/google/fonts/tree/main/ofl/ebgaramond",
+      "faces": [
+        {
+          "file": "eb-garamond-latin-ext.woff2",
+          "range": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "file": "eb-garamond-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "playfair-display",
+      "label": "Playfair Display",
+      "group": "english-serif",
+      "source": "https://github.com/google/fonts/tree/main/ofl/playfairdisplay",
+      "faces": [
+        {
+          "file": "playfair-display-latin-ext.woff2",
+          "range": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "file": "playfair-display-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "cinzel",
+      "label": "Cinzel",
+      "group": "english-serif",
+      "source": "https://github.com/google/fonts/tree/main/ofl/cinzel",
+      "faces": [
+        {
+          "file": "cinzel-latin-ext.woff2",
+          "range": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "file": "cinzel-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "crimson-text",
+      "label": "Crimson Text",
+      "group": "english-serif",
+      "source": "https://github.com/google/fonts/tree/main/ofl/crimsontext",
+      "faces": [
+        {
+          "file": "crimson-text-latin-ext.woff2",
+          "range": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "file": "crimson-text-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "libre-baskerville",
+      "label": "Libre Baskerville",
+      "group": "english-serif",
+      "source": "https://github.com/google/fonts/tree/main/ofl/librebaskerville",
+      "faces": [
+        {
+          "file": "libre-baskerville-latin-ext.woff2",
+          "range": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "file": "libre-baskerville-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "noto-serif",
+      "label": "Noto Serif",
+      "group": "english-serif",
+      "source": "https://github.com/google/fonts/tree/main/ofl/notoserif",
+      "faces": [
+        {
+          "file": "noto-serif-latin-ext.woff2",
+          "range": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "file": "noto-serif-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "great-vibes",
+      "label": "Great Vibes",
+      "group": "english-script",
+      "source": "https://github.com/google/fonts/tree/main/ofl/greatvibes",
+      "faces": [
+        {
+          "file": "great-vibes-latin-ext.woff2",
+          "range": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "file": "great-vibes-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "alex-brush",
+      "label": "Alex Brush",
+      "group": "english-script",
+      "source": "https://github.com/google/fonts/tree/main/ofl/alexbrush",
+      "faces": [
+        {
+          "file": "alex-brush-latin-ext.woff2",
+          "range": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "file": "alex-brush-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "inter",
+      "label": "Inter",
+      "group": "english-sans",
+      "source": "https://github.com/google/fonts/tree/main/ofl/inter",
+      "faces": [
+        {
+          "file": "inter-latin-ext.woff2",
+          "range": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "file": "inter-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "source-sans-3",
+      "label": "Source Sans 3",
+      "group": "english-sans",
+      "source": "https://github.com/google/fonts/tree/main/ofl/sourcesans3",
+      "faces": [
+        {
+          "file": "source-sans-3-latin-ext.woff2",
+          "range": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "file": "source-sans-3-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    },
+    {
+      "id": "noto-sans",
+      "label": "Noto Sans",
+      "group": "english-sans",
+      "source": "https://github.com/google/fonts/tree/main/ofl/notosans",
+      "faces": [
+        {
+          "file": "noto-sans-latin-ext.woff2",
+          "range": "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF"
+        },
+        {
+          "file": "noto-sans-latin.woff2",
+          "range": "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD"
+        }
+      ]
+    }
   ]
 }

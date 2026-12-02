@@ -394,3 +394,64 @@
   .cs-creation-filters { flex-wrap: wrap; }
   .cs-creation-filters .cs-search { min-width: 145px; }
 }
+
+.cs-workspace .cs-font-list { display: grid; gap: .5rem; }
+.cs-workspace .cs-font-card {
+  display: grid;
+  justify-content: stretch;
+  justify-items: start;
+  gap: .45rem;
+  width: 100%;
+  padding: .65rem .72rem;
+  text-align: start;
+  background: var(--cs-raised);
+}
+.cs-font-card-heading { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: .35rem; }
+.cs-font-card-heading svg { flex: 0 0 auto; color: var(--cs-accent); }
+.cs-font-specimen { font-size: 1.18rem; line-height: 1.8; letter-spacing: normal; overflow-wrap: anywhere; }
+.cs-font-field .cs-font-specimen { padding: .45rem .65rem; border-inline-start: 2px solid var(--cs-brass); background: var(--cs-panel); }
+.cs-preset-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.cs-preset-atelier { grid-template-columns: 62px minmax(0,1fr); align-items: center; gap: .65rem; }
+.cs-preset-atelier > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: var(--cs-raised);
+  border: 1px solid var(--cs-line);
+  border-radius: .45rem;
+}
+.cs-preset-atelier .cs-preset-caption button { margin-top: .28rem; }
+.cs-workspace .cs-starters button[data-starter=botanical-heritage] { grid-column: span 2; }
+.cs-starters [data-starter=botanical-heritage] .cs-starter-paper { background: #dce1cf; aspect-ratio: 2.38; }
+.cs-starters [data-starter=botanical-heritage] .cs-starter-paper img { object-fit: cover; object-position: center 54%; }
+.cs-workspace .cs-library-header, .cs-workspace .cs-inspector-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-bottom: .85rem;
+  padding-bottom: .65rem;
+  border-bottom: 1px solid var(--cs-line);
+}
+.cs-workspace :is(.cs-library-header,.cs-inspector-header) h2 { font: 600 1.25rem/1.5 var(--cs-display); }
+.cs-workspace :is(.cs-library-header,.cs-inspector-header) small { font-size: .72rem; color: var(--cs-muted); }
+.cs-edit .cs-toolbar { border-top-width: 2px; }
+.cs-edit .cs-toolbar .cs-publish-tools .cs-primary { padding-inline: clamp(.75rem,2vw,1.15rem); }
+.cs-edit .cs-toolbar .cs-view-tools select { border-color: transparent; background: var(--cs-raised); }
+.cs-edit .cs-canvas-bar { background: var(--cs-raised); color: var(--cs-ink); }
+.cs-edit .cs-canvas-scroll { background-color: var(--cs-canvas); }
+.cs-edit .cs-paper { border-radius: .42rem; }
+.cs-edit .cs-motion-footer > button { border-color: transparent; background: transparent; }
+.cs-edit .cs-motion-footer > button[aria-expanded=true] { background: var(--cs-raised); }
+.cs-edit .cs-track-list > button { border-radius: .2rem; }
+.cs-edit .cs-banner { border-inline-start: 3px solid var(--cs-accent); }
+.cs-edit .cs-banner.cs-error { border-inline-start-color: var(--cs-error); }
+.cs-workspace .cs-asset-results[data-view=grid] .cs-asset-thumb {
+  background: repeating-conic-gradient(var(--cs-raised) 0% 25%, var(--cs-panel) 0% 50%) 0 0 / 12px 12px;
+}
+.cs-workspace .cs-library .cs-theme-swatches { height: 4rem; border-radius: .55rem; }
+@media (max-width: 600px) {
+  .cs-workspace .cs-starters button[data-starter=botanical-heritage] { grid-column: 1 / -1; }
+  .cs-edit .cs-mobile-tabs button { min-height: 44px; }
+}

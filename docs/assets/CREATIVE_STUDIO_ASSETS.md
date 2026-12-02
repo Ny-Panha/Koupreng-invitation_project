@@ -31,6 +31,14 @@ The studio adds 20 original ImageGen WebP files. Fifteen preserve transparency f
 
 The art direction uses upper-left diffuse light, woven fibers, paper grain, and restrained brass. The generated ornaments are contemporary Cambodian-inspired accents. The silk and paper are photographed-style textures for single surfaces. Preview shows the artwork and its provenance before insertion. [Collection contact sheet](../qa/creative-chief/atelier-contact-sheet.webp)
 
+## Royal Botanical Heritage
+
+The library’s Royal Botanical Heritage collection adds 12 WebP files. The set includes the wetland backdrop and starter poster, lotus corner, sunbird, petals, arch, medallion, divider, two paper surfaces and two gallery illustrations. The cover and gallery artwork come from the built-in OpenAI image generation tool. The remaining geometric ornaments and paper patterns are original vector artwork. [Editable vector sources](royal-botanical-source) · [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/)
+
+The generation prompts called for a Cambodian lotus wetland at sunrise with sugar palms and a timber pavilion, a transparent red lotus arrangement, a transparent Cambodian sunbird in flight, an editorial view of a textile-lined ceremonial pavilion, and a lotus and jasmine still life with brass on linen. Each prompt excluded logos and lettering. The still-life and pavilion images are editable gallery artwork. Host photos take priority when supplied.
+
+The contract includes the six font groups shown in the editor. The bundled families use self-hosted WOFF2 files with their upstream SIL Open Font License notices. Times New Roman uses the device’s installed copy where available and falls back to the declared serif stack. The three legacy font roles remain selectable. [Google Fonts source repository](https://github.com/google/fonts/tree/main/ofl) · [Khmer font sources](https://github.com/notofonts/khmer)
+
 ## Uploaded media
 
 Administrators confirm usage and redistribution rights and record source, author, license and credit before upload. The asset library also records the storage reference, verified type, MIME, size and creation time. Archived media stays in storage for published versions that reference its immutable URL.

@@ -13,6 +13,7 @@ const DIRECTIONS = {
   "": ["Modern", "ផ្ទាំងទំនេរសម្រាប់រចនាពីដំបូង", "Build your own composition from a clean page.", "MODERN"],
   essential: ["Essential", "ប្លង់បែបសាមញ្ញជាមួយក្រដាសពណ៌ភ្លុក", "Ivory stationery with a simple event layout.", "MINIMALIST"],
   royal: ["Botanical", "សួនពណ៌បៃតង និងក្បាច់មាសខ្មែរ", "Olive botanicals, Khmer type and a ceremonial opening.", "FLORAL"],
+  "botanical-heritage": ["Botanical", "ទេសភាពបឹងឈូក ស៊ុមឆ្លាក់ និងផ្ទាំងអក្សរកាត់", "A lotus wetland, carved arch and cinematic monogram.", "FLORAL"],
   birthday: ["Celebration", "ពណ៌កក់ក្តៅ និងប្លង់សម្រាប់ពិធីខួបកំណើត", "Warm colors and a story-led birthday layout.", "MODERN"],
   editorial: ["Editorial", "សូត្រពណ៌ក្រហម និងប្លង់បែបទស្សនាវដ្ដី", "Garnet silk and expressive editorial type.", "LUXURY"],
 };
@@ -46,9 +47,9 @@ function ChoiceGallery({ starter, choose, copy }) {
     </div>
     <div className="cs-starters">{starters.map(item => {
       const [, km, en, category] = DIRECTIONS[item.id];
-      return <button type="button" key={item.id} aria-pressed={starter.id === item.id} onClick={() => choose(item)}>
+      return <button type="button" key={item.id} data-starter={item.id} aria-pressed={starter.id === item.id} onClick={() => choose(item)}>
         <span className="cs-starter-visual">
-          <StarterArtwork className="cs-starter-paper" image={item.image} />
+          <StarterArtwork className="cs-starter-paper" image={item.image} priority={item.id === "botanical-heritage"} />
           <span className="cs-starter-tier">{item.premium ? copy("Premium", "ប្រណីត") : copy("Free", "ឥតគិតថ្លៃ")}</span>
           {starter.id === item.id && <span className="cs-starter-check"><Check size={17} aria-hidden="true" /></span>}
         </span>

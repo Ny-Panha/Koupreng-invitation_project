@@ -6,13 +6,14 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const user = "http://127.0.0.1:5193";
-const admin = "http://127.0.0.1:5194";
-const api = "http://127.0.0.1:8188/api/v1";
+const user = process.env.CREATIVE_USER_ORIGIN || "http://127.0.0.1:5193";
+const admin = process.env.CREATIVE_ADMIN_ORIGIN || "http://127.0.0.1:5194";
+const api = `${process.env.CREATIVE_API_ORIGIN || "http://127.0.0.1:8188"}/api/v1`;
 const studio = "/admin/templates/creative";
 const adminCredentials = { identifier: process.env.CREATIVE_ADMIN_EMAIL, password: process.env.CREATIVE_ADMIN_PASSWORD };
 const hostCredentials = { identifier: process.env.CREATIVE_HOST_EMAIL, password: process.env.CREATIVE_HOST_PASSWORD };
 const artifactPath = process.env.CREATIVE_EVIDENCE;
+const fixtureDatabase = process.env.CREATIVE_DB_NAME || "koupreng_creative_acceptance";
 const viewports = [[360, 800], [390, 844], [430, 932], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]];
 test.skip(!adminCredentials.password || !hostCredentials.password, "Run against a disposable development stack with local fixture accounts");
 
@@ -31,6 +32,16 @@ async function capture(page, name, animations = "disabled") {
   if (!artifactPath) return;
   await mkdir(artifactPath, { recursive: true });
   await page.screenshot({ path: `${artifactPath}/${name}.png`, animations });
+}
+
+function grantFixtureAccess(owner, templateId) {
+  expect(fixtureDatabase).toMatch(/^koupreng_[a-z0-9_]+_(?:acceptance|qa)$/);
+  expect(Number.isSafeInteger(owner.id)).toBe(true);
+  expect(Number.isSafeInteger(templateId)).toBe(true);
+  execFileSync(process.env.CREATIVE_MYSQL, ["--host=127.0.0.1", `--database=${fixtureDatabase}`, "--user", process.env.CREATIVE_DB_USER,
+    "--batch", "--execute",
+    `INSERT INTO user_template_access (user_id, template_id, active, access_type) VALUES (${owner.id}, ${templateId}, TRUE, 'CREATIVE_QA_FIXTURE')`],
+  { env: { ...process.env, MYSQL_PWD: process.env.CREATIVE_DB_PASSWORD || "" }, stdio: "pipe" });
 }
 
 test("blank Free template reaches the live catalog, Studio and personalized guests and retains its version", async ({ page, browser, playwright }) => {
@@ -84,7 +95,7 @@ test("blank Free template reaches the live catalog, Studio and personalized gues
   await expect(page.getByRole("button", { name: /Blank canvas/ })).toHaveCount(0);
   await search.fill("");
   await page.getByLabel("Art direction").selectOption("FLORAL");
-  await expect(page.locator(".cs-starters button")).toHaveCount(1);
+  await expect(page.locator(".cs-starters button")).toHaveCount(2);
   await page.getByLabel("Art direction").selectOption("");
   await page.getByRole("button", { name: "Continue", exact: true }).press("Enter");
   await expect(page.getByRole("heading", { name: "Name your template" })).toBeFocused();
@@ -410,16 +421,11 @@ test("Premium starter uses licensed media, checks entitlements and opens with re
   expect(denied.status()).toBe(403);
   expect((await denied.json()).code).toBe("PACKAGE_FEATURE_REQUIRED");
 
-  expect(Number.isSafeInteger(owner.id)).toBe(true);
-  expect(Number.isSafeInteger(id)).toBe(true);
-  // This record belongs exclusively to the named, local Playwright fixture database.
-  execFileSync(mysql, ["--host=127.0.0.1", "--database=koupreng_creative_acceptance", "--user", databaseUser, "--batch", "--execute",
-    `INSERT INTO user_template_access (user_id, template_id, active, access_type) VALUES (${owner.id}, ${id}, TRUE, 'CREATIVE_QA_FIXTURE')`],
-  { env: { ...process.env, MYSQL_PWD: process.env.CREATIVE_DB_PASSWORD || "" }, stdio: "pipe" });
+  grantFixtureAccess(owner, id);
   const event = await data(await host.post(`${api}/invitations`, { headers: hostHeaders, data: { ...input,
     contentJson: JSON.stringify({ creativeOverrides: { accent: "#dfc47d" } }) } }), 201);
   const hostContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  await hostContext.addInitScript(() => { if (location.origin === "http://127.0.0.1:5193") localStorage.setItem("koupreng.lang", "en"); });
+  await hostContext.addInitScript(origin => { if (location.origin === origin) localStorage.setItem("koupreng.lang", "en"); }, user);
   const hostPage = await hostContext.newPage();
   await hostPage.goto(`${user}/login`);
   await hostPage.locator('input[autocomplete="username"]').fill(hostCredentials.identifier);
@@ -483,6 +489,164 @@ async function verifyGuestGate(browser, event, guest, title, assetUrl) {
     await context.close();
   }
 }
+
+test("Royal Botanical Heritage goes from editable starter to a personalized guest invitation", async ({ page, browser, playwright }) => {
+  test.setTimeout(120000);
+  test.skip(!process.env.CREATIVE_MYSQL || !process.env.CREATIVE_DB_USER, "Royal Botanical acceptance requires the disposable MySQL fixture");
+  const request = await playwright.request.newContext();
+  const adminHeaders = await signedIn(request, adminCredentials);
+  const login = await request.post(`${api}/auth/login`, { data: hostCredentials });
+  expect(login.ok()).toBeTruthy();
+  const { accessToken, user: owner } = await login.json();
+  const hostHeaders = { Authorization: `Bearer ${accessToken}` };
+  const suffix = randomUUID().slice(0, 8);
+  const title = `Royal Botanical Heritage ${suffix}`;
+
+  await page.addInitScript(() => localStorage.setItem("koupreng.admin.lang", "en"));
+  await page.goto(`${admin}/login?next=/templates/new`);
+  await page.locator("#identifier").fill(adminCredentials.identifier);
+  await page.locator("#password").fill(adminCredentials.password);
+  await page.locator("button[type=submit]").click();
+  await expect(page).toHaveURL(/\/templates\/new$/);
+  const starter = page.getByRole("button", { name: /Royal Botanical Heritage/ });
+  await expect.poll(() => starter.locator("img").evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  await capture(page, "after-creation");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await starter.click();
+  await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  await capture(page, "after-creation-phone");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByLabel("Template name").fill(title);
+  await page.getByLabel("Catalog price").fill("12");
+  await page.getByRole("button", { name: "Create draft" }).click();
+  await expect(page).toHaveURL(/\/templates\/\d+$/);
+  const id = Number(page.url().split("/").at(-1));
+  const panels = page.getByRole("navigation", { name: "Creative Studio panels" });
+  const canvas = page.frameLocator('iframe[title="Live invitation preview"]');
+  await page.getByRole("button", { name: "Canvas", exact: true }).click();
+  await expect(canvas.getByRole("heading", { name: "Dara & Maly" })).toBeVisible({ timeout: 15000 });
+  await capture(page, "after-editor-phone");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await panels.getByRole("button", { name: "Fonts", exact: true }).click();
+  await page.getByLabel("Font category").selectOption("khmer-body");
+  await page.getByRole("button", { name: /Kantumruy Pro/ }).click();
+  await expect.poll(() => canvas.locator(".creative-invitation").evaluate(node => getComputedStyle(node).fontFamily, null, { timeout: 3000 }), { timeout: 15000 })
+    .toContain("Creative Kantumruy Pro");
+  await page.getByLabel("Preview language").selectOption("KH");
+  await expect(canvas.getByRole("heading", { name: "សិរីមង្គលអាពាហ៍ពិពាហ៍", exact: true })).toBeAttached();
+  await expect.poll(() => canvas.locator(".creative-invitation").evaluate(async node => {
+    const faces = await node.ownerDocument.fonts.load("16px 'Creative Kantumruy Pro'", "សុភមង្គល");
+    return faces.some(face => face.status === "loaded");
+  })).toBe(true);
+  await capture(page, "after-editor-khmer-fonts");
+  await page.getByLabel("Preview language").selectOption("EN");
+  await page.getByRole("button", { name: "Toggle workspace theme" }).click();
+  await expect(page.locator(".cs-edit")).toHaveAttribute("data-dark", "true");
+  await capture(page, "after-editor-dark");
+  await page.getByRole("button", { name: "Toggle workspace theme" }).click();
+  await panels.getByRole("button", { name: "Assets", exact: true }).click();
+  await page.getByRole("button", { name: "Preview Garnet lotus corner" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await capture(page, "after-editor-asset");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await panels.getByRole("button", { name: "Sections", exact: true }).click();
+  await page.getByRole("button", { name: "Insert Oval monogram" }).click();
+  await expect(canvas.locator('[data-creative-type="MONOGRAM"]')).toHaveCount(2);
+  await panels.getByRole("button", { name: "Layers", exact: true }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(canvas.locator('[data-creative-type="MONOGRAM"]')).toHaveCount(1);
+  await panels.getByRole("button", { name: "Motion", exact: true }).click();
+  await page.getByRole("button", { name: "Preview opening", exact: true }).click();
+  await expect(canvas.getByRole("button", { name: "Open invitation" })).toBeVisible();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await capture(page, "after-editor");
+  await page.getByRole("button", { name: "Save draft", exact: true }).click();
+  await expect(page.getByText("Draft saved", { exact: true })).toBeVisible();
+  const reloadedDraft = await data(await request.get(`${api}${studio}/${id}`, { headers: adminHeaders }));
+  expect(reloadedDraft.document.theme.font).toBe("kantumruy-pro");
+  await page.reload();
+  await expect(canvas.locator(".creative-invitation")).toBeAttached({ timeout: 15000 });
+  await expect.poll(() => canvas.locator(".creative-invitation").evaluate(node => getComputedStyle(node).fontFamily, null, { timeout: 3000 }), { timeout: 15000 })
+    .toContain("Creative Kantumruy Pro");
+  await page.getByRole("button", { name: "Validate", exact: true }).click();
+  await expect(page.getByText("Ready to publish", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await page.getByRole("button", { name: "Publish to catalog", exact: true }).click();
+  await expect(page.getByText("Published", { exact: true })).toBeVisible();
+  const listing = await data(await request.get(`${api}/templates/${id}`));
+  expect(listing).toMatchObject({ premium: true, price: 12, currency: "USD", checkoutEligible: false });
+  const history = await data(await request.get(`${api}${studio}/${id}/versions`, { headers: adminHeaders }));
+  expect(history[0].id).toBe(listing.creativeVersionId);
+
+  const input = { templateId: id, title: "Dara and Maly", eventType: "WEDDING", eventDate: "2028-11-18", eventTime: "17:00",
+    groomName: "Dara Test", brideName: "Maly Test", venueName: "Garden Pavilion", venueAddress: "Phnom Penh",
+    languageMode: "EN", visibility: "PUBLIC" };
+  expect((await request.post(`${api}/invitations`, { headers: hostHeaders, data: input })).status()).toBe(403);
+  grantFixtureAccess(owner, id);
+  const event = await data(await request.post(`${api}/invitations`, { headers: hostHeaders, data: {
+    ...input, contentJson: JSON.stringify({ creativeOverrides: { font: "noto-serif-khmer" } }),
+  } }), 201);
+  expect(event.creativeVersionId).toBe(listing.creativeVersionId);
+  const guest = await data(await request.post(`${api}/invitations/${event.id}/guests`, { headers: hostHeaders,
+    data: { guestName: "Royal Garden Guest", seatCount: 1 } }), 201);
+  await data(await request.patch(`${api}/invitations/${event.id}/publish`, { headers: hostHeaders }));
+  const guestUrl = `${user}/i/${event.slug}?token=${encodeURIComponent(guest.inviteToken)}`;
+
+  for (const reducedMotion of ["no-preference", "reduce"]) {
+    const context = await browser.newContext({ reducedMotion, viewport: { width: 390, height: 844 } });
+    const view = await context.newPage();
+    await view.route("https://maps.google.com/maps?**", route => route.fulfill({ contentType: "text/html", body: "<title>Map fixture</title>" }));
+    await view.goto(guestUrl);
+    const cover = view.locator(".ci-botanical-opening");
+    await expect(cover.getByText("Royal Garden Guest", { exact: true })).toBeVisible();
+    await expect.poll(() => cover.locator(".ci-botanical-landscape").evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+    const open = cover.getByRole("button", { name: "Open invitation" });
+    if (reducedMotion === "no-preference") {
+      const axe = await new AxeBuilder({ page: view }).include(".ci-botanical-opening").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+      expect(axe.violations.map(item => item.id)).toEqual([]);
+      await capture(view, "guest-welcome");
+    }
+    await open.press("Enter");
+    if (reducedMotion === "no-preference") {
+      await expect(cover.getByRole("button", { name: "Skip opening" })).toBeFocused();
+      await expect(cover.locator('[data-type="MONOGRAM"]')).toBeVisible();
+      await capture(view, "guest-monogram", "allow");
+      await expect(cover.locator('[data-type="TITLE_LOCKUP"]')).toBeVisible();
+      await capture(view, "guest-ceremonial-title", "allow");
+    }
+    await expect(view.getByRole("region", { name: "Invitation content" })).toBeFocused({ timeout: 8000 });
+    await expect(view.getByRole("heading", { name: "Dara Test & Maly Test" })).toBeVisible();
+    await expect.poll(() => view.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+    await view.locator(".ci-botanical-menu summary").press("Enter");
+    const menu = view.getByRole("navigation", { name: "Invitation sections" });
+    await menu.getByRole("link", { name: "Venue" }).press("Enter");
+    await expect(view.locator("#design-garden-venue")).toBeFocused();
+    await expect(view.getByRole("link", { name: "Get directions" })).toHaveAttribute("href", /Garden%20Pavilion/);
+    await expect(view.locator('iframe[title="Venue map"]')).toHaveCount(0);
+    await view.getByRole("button", { name: "Load venue map" }).click();
+    await expect(view.locator('iframe[title="Venue map"]')).toHaveAttribute("src", /^https:\/\/maps\.google\.com\//);
+    await view.getByRole("button", { name: "Hide map" }).click();
+    const firstPhoto = view.locator(".ci-gallery-editorial button").first();
+    await firstPhoto.click();
+    await expect(view.getByRole("dialog", { name: /Photo gallery/ })).toBeVisible();
+    await view.keyboard.press("ArrowRight");
+    await expect(view.getByText("2 / 3")).toBeVisible();
+    await view.keyboard.press("Escape");
+    await expect(firstPhoto).toBeFocused();
+    if (reducedMotion === "no-preference") {
+      await view.locator("#design-garden-gallery").evaluate(node => node.scrollIntoView({ block: "center" }));
+      await capture(view, "guest-gallery");
+    }
+    await view.getByRole("button", { name: "Replay opening" }).click();
+    await expect(open).toBeFocused();
+    await cover.getByRole("button", { name: "Skip opening" }).click();
+    await expect(cover).toHaveCount(0);
+    await context.close();
+  }
+  await request.dispose();
+});
 
 test("large private draft reconnects its live preview and supports pan and fit", async ({ page, playwright }) => {
   const request = await playwright.request.newContext();
