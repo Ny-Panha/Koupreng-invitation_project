@@ -6,10 +6,34 @@
   grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
   gap: clamp(32px, 5vw, 76px);
   align-items: center;
-  padding: clamp(88px, 8vw, 120px) clamp(20px, 3vw, 40px) clamp(56px, 6vw, 84px);
+  padding: clamp(92px, 8.5vw, 124px) clamp(20px, 3vw, 40px) clamp(56px, 6vw, 84px);
+}
+
+.kp-hero-atelier-aura {
+  position: absolute;
+  inset: 16px -4% auto auto;
+  width: min(640px, 56vw);
+  aspect-ratio: 1;
+  pointer-events: none;
+  z-index: 0;
+  color: color-mix(in srgb, var(--kp-gold-ink) 26%, transparent);
+  background: radial-gradient(circle at 52% 45%, color-mix(in srgb, var(--kp-gold) 12%, transparent) 0%, transparent 66%);
+}
+
+.kp-hero-arch-ornament {
+  width: 100%;
+  height: 100%;
+  opacity: 0.72;
+}
+
+:root[data-color-mode="dark"] .kp-hero-atelier-aura {
+  color: rgba(216, 184, 117, 0.18);
+  background: radial-gradient(circle at 52% 45%, rgba(216, 184, 117, 0.1) 0%, transparent 66%);
 }
 
 .kp-hero--live .kp-hero-copy {
+  position: relative;
+  z-index: 1;
   padding-top: 0;
   min-width: 0;
 }

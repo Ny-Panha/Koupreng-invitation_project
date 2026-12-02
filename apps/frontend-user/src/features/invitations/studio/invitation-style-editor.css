@@ -139,8 +139,10 @@
   background: #fcfbf8;
 }
 
-.studio-floral-settings { min-width: 0; border-block-start: 1px solid #d5d0c6; padding-block: 16px; }
-.studio-floral-settings > summary { cursor: pointer; color: #17372d; font-weight: 650; line-height: 1.8; min-height: 44px; }
+.studio-floral-settings { min-width: 0; border-block-start: 1px solid #d5d0c6; padding-block: 18px; }
+.studio-floral-settings > summary,
+.studio-floral-heading { margin: 0 0 10px; color: #17372d; font-size: 14px; font-weight: 650; line-height: 1.7; letter-spacing: 0.01em; }
+.studio-floral-settings > summary { cursor: pointer; min-height: 44px; }
 .studio-floral-settings-body { display: grid; gap: 16px; min-width: 0; padding: 8px 0 0; border: 0; }
 .studio-floral-field { display: grid; gap: 8px; min-width: 0; }
 .studio-floral-range { display: grid; grid-template-columns: minmax(0,1fr) 3ch; gap: 12px; align-items: center; }
@@ -195,8 +197,8 @@
   border-color: var(--ui-theme-gold);
 }
 
-:root[data-color-mode="dark"] .studio-invitation-styles :is(.studio-style-picker legend, .studio-style-label, .studio-floral-settings > summary),
-.dark .studio-invitation-styles :is(.studio-style-picker legend, .studio-style-label, .studio-floral-settings > summary) {
+:root[data-color-mode="dark"] .studio-invitation-styles :is(.studio-style-picker legend, .studio-style-label, .studio-floral-settings > summary, .studio-floral-heading),
+.dark .studio-invitation-styles :is(.studio-style-picker legend, .studio-style-label, .studio-floral-settings > summary, .studio-floral-heading) {
   color: var(--ui-theme-ink);
 }
 

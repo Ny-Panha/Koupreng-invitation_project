@@ -55,6 +55,7 @@ export default function DataChart({
   emptyMessage,
   methodNote,
   transitionKey,
+  toolbar,
 }) {
   const lang = useLanguageStore((state) => state.lang);
   const en = lang === 'en';
@@ -158,6 +159,7 @@ export default function DataChart({
           {actions}
         </figcaption>
 
+        {toolbar}
         {summary && <p className="kp-chart-summary">{summary}</p>}
 
         {invalid > 0 && (

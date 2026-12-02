@@ -132,7 +132,7 @@ export default function PricingFeature() {
                       </span>
                     )}
                   </div>
-                  <p className={`kp-plan-price${price === null ? " kp-plan-price--missing" : ""}`}>{price ?? copy("តម្លៃមិនទាន់មាន", "Price unavailable")}</p>
+                  <p className={`kp-plan-price${price === null ? " kp-plan-price--missing" : String(price).length > 10 ? " kp-plan-price--long" : ""}`}>{price ?? copy("តម្លៃមិនទាន់មាន", "Price unavailable")}</p>
                   <p className="kp-plan-lead">{plan.description}</p>
                 </div>
                 <dl>

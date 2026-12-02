@@ -95,15 +95,14 @@ export default function InvitationShowcase({ copy }) {
             )}
           </div>
 
-          {/* Architectural callouts (Dimensional Drawing inspired spec markers) */}
-          <dl className="kp-anatomy-specs" aria-label={copy("លក្ខណៈបច្ចេកទេស", "Invitation specification")}>
+          <dl className="kp-anatomy-specs" aria-label={copy("បទពិសោធន៍ភ្ញៀវ", "Guest experience")}>
             <div className="kp-anatomy-spec">
-              <dt><Languages size={14} aria-hidden="true" /><span>{copy("អក្សរខ្មែរ", "Typography")}</span></dt>
-              <dd>{copy("Moul & Kantumruy · 1.8x", "Khmer & Serif · Zero clipping")}</dd>
+              <dt><Languages size={14} aria-hidden="true" /><span>{copy("ភាសា", "Language")}</span></dt>
+              <dd>{copy("ខ្មែរ និងអង់គ្លេស", "Khmer and English")}</dd>
             </div>
             <div className="kp-anatomy-spec">
-              <dt><Smartphone size={14} aria-hidden="true" /><span>{copy("អេក្រង់", "Viewport")}</span></dt>
-              <dd>{copy("390px – 1440px ឆ្លើយតប", "390px – 1440px adaptive")}</dd>
+              <dt><Smartphone size={14} aria-hidden="true" /><span>{copy("សំបុត្រអញ្ជើញ", "Invitation")}</span></dt>
+              <dd>{copy("បើកតាមតំណនៅលើទូរស័ព្ទ", "Open on your phone")}</dd>
             </div>
             <div className="kp-anatomy-spec">
               <dt><Check size={14} aria-hidden="true" /><span>{copy("តំណភ្ជាប់", "Guest link")}</span></dt>

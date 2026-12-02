@@ -14,7 +14,7 @@ test('only the event dashboard requests the chart engine', async ({ page }) => {
   test.setTimeout(120000);
   await signatureFixtures(page);
   const requests = [];
-  page.on('request', request => { if (/ChartRenderer/.test(request.url())) requests.push(request.url()); });
+  page.on('request', request => { if (/ChartRenderer|vendor-echarts/.test(request.url())) requests.push(request.url()); });
   for (const route of ['/app/events', '/app/events/new', ...['guests','budget','gifts','reports','rsvp','analytics','check-in'].map(route => `/app/events/101/${route}`)]) {
     await page.goto(route);
     await expect(page.locator('h1').first()).toBeVisible();
@@ -25,7 +25,9 @@ test('only the event dashboard requests the chart engine', async ({ page }) => {
   }
   await page.goto('/app/events/101');
   await expect(page.locator('.kp-chart-canvas svg').first()).toBeVisible();
-  expect(requests).toHaveLength(1);
+  expect(requests.filter(url => /ChartRenderer/.test(url))).toHaveLength(1);
+  expect(requests.filter(url => /vendor-echarts/.test(url))).toHaveLength(1);
+  expect(requests).toHaveLength(2);
 });
 
 test('wizard gates, back navigation, session recovery and one partial backend draft', async ({ page }) => {
@@ -266,6 +268,7 @@ test('responsive bilingual themes, keyboard panels, reflow and scoped Axe', asyn
 
 test('production preview readiness, layout shifts and long tasks', async ({page}) => {
   test.setTimeout(120000);
+  await mkdir(output, { recursive: true });
   await fixtures(page);
   await signatureFixtures(page);
   await page.setViewportSize({width:1440,height:1000});
@@ -287,7 +290,7 @@ test('production preview readiness, layout shifts and long tasks', async ({page}
     await page.evaluate(()=>document.fonts.ready);
     samples.push({name,repeat,readyMs:Math.round(performance.now()-started),...await page.evaluate(()=>{
       const resources=performance.getEntriesByType('resource'), js=resources.filter(row=>/\.js(?:\?|$)/.test(row.name));
-      return {...window.__v43Performance,jsRequests:js.length,jsEncodedBytes:js.reduce((sum,row)=>sum+row.encodedBodySize,0),chartEngine:js.some(row=>row.name.includes('ChartRenderer'))};
+      return {...window.__v43Performance,jsRequests:js.length,jsEncodedBytes:js.reduce((sum,row)=>sum+row.encodedBodySize,0),chartEngine:js.some(row=>/ChartRenderer|vendor-echarts/.test(row.name))};
     })});
   }
   await writeFile(`${output}/performance.json`,JSON.stringify({environment:'Local Chromium production preview,1440x1000,reduced motion,HTTP cache disabled,synthetic backend,three samples. Diagnostic readiness/CLS/long-task observations; not field LCP/INP or device FPS.',samples},null,2));

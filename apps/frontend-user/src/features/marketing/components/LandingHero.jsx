@@ -6,6 +6,13 @@ import "./LandingHero.css";
 export default function LandingHero({ copy }) {
   return (
     <section className="kp-hero kp-hero--live" aria-labelledby="kp-hero-title">
+      <div className="kp-hero-atelier-aura" aria-hidden="true">
+        <svg className="kp-hero-arch-ornament" viewBox="0 0 640 640" fill="none">
+          <path d="M96 580V290C96 164 196 64 320 64C444 64 544 164 544 290V580" stroke="currentColor" strokeWidth="1" />
+          <path d="M124 580V296C124 185 212 96 320 96C428 96 516 185 516 296V580" stroke="currentColor" strokeWidth="0.75" strokeDasharray="3 7" />
+          <path d="M320 34L333 56L358 64L333 72L320 94L307 72L282 64L307 56L320 34Z" stroke="currentColor" strokeWidth="1" />
+        </svg>
+      </div>
       <div className="kp-hero-copy">
         <p className="kp-hero-kicker">
           <svg className="kp-hero-kicker-ornament" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">

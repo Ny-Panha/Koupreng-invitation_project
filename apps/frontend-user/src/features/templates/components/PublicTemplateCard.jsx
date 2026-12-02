@@ -32,10 +32,6 @@ export default function PublicTemplateCard({
   return (
     <article className="kp-design-card tp-card" data-template={template.identity}>
       <div className="kp-design-media-wrap">
-        <span className={`tp-card-badge tp-card-badge--${badgeClass}`} aria-hidden="true">
-          {template.isPremium && <Sparkles size={12} aria-hidden="true" />}
-          <span>{badgeLabel}</span>
-        </span>
         <Link
           to={demo}
           className="kp-design-media"
@@ -64,11 +60,17 @@ export default function PublicTemplateCard({
       <div className="kp-design-body">
         <div className="kp-design-meta-row">
           <p className="kp-design-category">{categoryLabel}</p>
-          {template.languageMode && (
-            <span className="tp-card-lang-tag">
-              {template.languageMode === "BOTH" ? "KM + EN" : template.languageMode}
+          <div className="kp-design-tags">
+            {template.languageMode && (
+              <span className="tp-card-lang-tag">
+                {template.languageMode === "BOTH" ? "KM + EN" : template.languageMode}
+              </span>
+            )}
+            <span className={`tp-card-badge tp-card-badge--${badgeClass}`}>
+              {template.isPremium && <Sparkles size={11} aria-hidden="true" />}
+              <span>{badgeLabel}</span>
             </span>
-          )}
+          </div>
         </div>
         <h3>{template.name}</h3>
         <p className="kp-design-description">{template.description}</p>

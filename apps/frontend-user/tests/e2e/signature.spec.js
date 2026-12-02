@@ -184,7 +184,7 @@ test('bounded production-preview performance comparison',async ({page}) => {
       await page.evaluate(() => document.fonts.ready);
       samples.push({stage,route:route || 'dashboard',repeat,readyMs:Math.round(performance.now()-started),...await page.evaluate(() => {
         const resources=performance.getEntriesByType('resource'),js=resources.filter(entry => /\.js(?:\?|$)/.test(entry.name));
-        return {jsRequests:js.length,jsEncodedBytes:js.reduce((sum,entry) => sum+entry.encodedBodySize,0),chartEngineRequested:js.some(entry => entry.name.includes('ChartRenderer')),longTasks:window.__signatureLongTasks};
+        return {jsRequests:js.length,jsEncodedBytes:js.reduce((sum,entry) => sum+entry.encodedBodySize,0),chartEngineRequested:js.some(entry => /ChartRenderer|vendor-echarts/.test(entry.name)),longTasks:window.__signatureLongTasks};
       })});
     }
   }

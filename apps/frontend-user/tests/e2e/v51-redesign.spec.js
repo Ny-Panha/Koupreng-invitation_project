@@ -171,7 +171,7 @@ test('verifies real first-page posters, interactive switcher, filters and chart-
   await page.setViewportSize({ width: 1440, height: 900 });
   const chartRequests = [];
   page.on('request', (req) => {
-    if (req.url().includes('ChartRenderer')) chartRequests.push(req.url());
+    if (/ChartRenderer|vendor-echarts/.test(req.url())) chartRequests.push(req.url());
   });
 
   await page.addInitScript(() => localStorage.setItem('koupreng.lang', 'en'));

@@ -1,0 +1,51 @@
+Running 6 tests using 1 worker
+
+node : (node:28844) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:2 char:186
++ ... -surfaces'; node node_modules/@playwright/test/cli.js test -c playwri ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:28844) Wa... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\e2e\v52-independent-audit.spec.js:9:1 › catalog progressive loading survives reload, direct links and browser history (1.9s)
+  ok 2 tests\e2e\v52-independent-audit.spec.js:30:1 › public pages and event tools reflow at the seven required widths in both locales and themes (30.3s)
+  ok 3 tests\e2e\v52-independent-audit.spec.js:57:1 › every canonical Studio design exposes each active category as a flat form (1.4m)
+  ok 4 tests\e2e\v52-independent-audit.spec.js:80:1 › live hero preview rejects a renderer with a broken image and recovers through retry (1.7s)
+  x  5 tests\e2e\v52-verification.spec.js:62:1 › V5.2 public marketing, templates, pricing, contact & accessibility (1.9s)
+(node:23364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 6 tests\e2e\v52-verification.spec.js:149:1 › V5.2 dashboard grid alignment, charts, studio flat panels & wizard first-page stage (24.1s)
+
+
+  1) tests\e2e\v52-verification.spec.js:62:1 › V5.2 public marketing, templates, pricing, contact & accessibility
+
+    Error: locator.scrollIntoViewIfNeeded: Element is not attached to the DOM
+    Call log:
+      - attempting scroll into view action
+        - waiting for element to be stable
+
+
+      11 | async function settleFirstPages(page) {
+      12 |   for (const image of await page.locator('.kp-first-page-poster').all()) {
+    > 13 |     await image.scrollIntoViewIfNeeded();
+         |                 ^
+      14 |     await expect(image).toHaveJSProperty('complete', true);
+      15 |     expect(await image.evaluate(node => node.naturalWidth)).toBeGreaterThan(0);
+      16 |   }
+        at settleFirstPages (<repo>\apps\frontend-user\tests\e2e\v52-verification.spec.js:13:17)
+        at <repo>\apps\frontend-user\tests\e2e\v52-verification.spec.js:74:3
+
+    Error Context: ..\..\output\v52-audit\expanded-browser-artifacts\v52-verification-V5-2-publ-bee25-icing-contact-accessibility\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\output\v52-audit\expanded-browser-artifacts\v52-verification-V5-2-publ-bee25-icing-contact-accessibility\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\output\v52-audit\expanded-browser-artifacts\v52-verification-V5-2-publ-bee25-icing-contact-accessibility\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\e2e\v52-verification.spec.js:62:1 › V5.2 public marketing, templates, pricing, contact & accessibility
+  5 passed (2.4m)

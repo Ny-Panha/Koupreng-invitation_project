@@ -104,6 +104,9 @@ export default defineConfig(({ mode }) => {
             if (id.includes('node_modules/lucide-react/')) {
               return 'vendor-icons';
             }
+            if (id.includes('node_modules/echarts/') || id.includes('node_modules/zrender/')) {
+              return 'vendor-echarts';
+            }
           },
         },
       },

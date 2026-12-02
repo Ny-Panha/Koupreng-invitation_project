@@ -2649,10 +2649,6 @@ export default function InvitationForm({ invitation }) {
                 </button>
             </div>
 
-            <p style={{ margin: "0 0 12px 0", fontSize: "0.8rem", color: "#64748b" }}>
-                {uiCopy("* បង្ហាញដំណើររឿងស្នេហាតាមពេលវេលា ដូចជាថ្ងៃដំបូងដែលជួបគ្នា ថ្ងៃសុំស្នេហ៍ ឬដំណាក់កាលសំខាន់ៗ", "* Show your love story as a timeline of your first meeting, proposal and other milestones")}
-            </p>
-
             {form.showStory !== false && (
                 <div className="pe-story-list">
                     {(authoredForm.storyChapters || []).map((item, idx) => (
@@ -2872,10 +2868,6 @@ export default function InvitationForm({ invitation }) {
                 </button>
             </div>
 
-            <p style={{ margin: "0 0 12px 0", fontSize: "0.8rem", color: "#64748b" }}>
-                {uiCopy("* បង្ហាញកូនកំលោះកិត្តិយស កូនក្រមុំកិត្តិយស ឬក្រុមគ្រួសារ និងមិត្តភក្ដិជិតស្និទ្ធ", "* Introduce your best man, maid of honor, family and close friends")}
-            </p>
-
             {form.showParty !== false && (
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                     {(authoredForm.party || []).map((member, mIdx) => (
@@ -3014,10 +3006,6 @@ export default function InvitationForm({ invitation }) {
                     <Plus size={14} /> {uiCopy("បន្ថែមសំណួរ", "Add question")}
                 </button>
             </div>
-
-            <p style={{ margin: "0 0 12px 0", fontSize: "0.8rem", color: "#64748b" }}>
-                {uiCopy("* ផ្តល់ព័ត៌មានលម្អិតដូចជាចំណតយានយន្ត ការនាំកុមារតូចៗ ឬពេលវេលាកម្មវិធីដល់ភ្ញៀវ", "* Give guests details about parking, children and the event schedule")}
-            </p>
 
             {form.showFaq !== false && (
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>

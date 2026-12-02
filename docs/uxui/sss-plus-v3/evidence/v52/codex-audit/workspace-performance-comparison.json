@@ -1,0 +1,277 @@
+{
+  "environment": "Local Chromium production previews; same fixtures, fonts, viewport, fixed date and disabled HTTP cache; warm OS cache; three samples per route. Readiness includes current charts or the Studio template. Not field Core Web Vitals or physical-device FPS.",
+  "samples": [
+    {
+      "stage": "before",
+      "route": "dashboard",
+      "repeat": 1,
+      "readyMs": 1184,
+      "jsRequests": 43,
+      "jsEncodedBytes": 514844,
+      "chartEngineRequested": true,
+      "longTasks": [
+        {
+          "start": 1074.0999999996275,
+          "duration": 72
+        }
+      ]
+    },
+    {
+      "stage": "before",
+      "route": "dashboard",
+      "repeat": 2,
+      "readyMs": 1168,
+      "jsRequests": 43,
+      "jsEncodedBytes": 514844,
+      "chartEngineRequested": true,
+      "longTasks": []
+    },
+    {
+      "stage": "before",
+      "route": "dashboard",
+      "repeat": 3,
+      "readyMs": 1167,
+      "jsRequests": 43,
+      "jsEncodedBytes": 514844,
+      "chartEngineRequested": true,
+      "longTasks": []
+    },
+    {
+      "stage": "before",
+      "route": "budget",
+      "repeat": 1,
+      "readyMs": 1194,
+      "jsRequests": 39,
+      "jsEncodedBytes": 322909,
+      "chartEngineRequested": false,
+      "longTasks": []
+    },
+    {
+      "stage": "before",
+      "route": "budget",
+      "repeat": 2,
+      "readyMs": 1168,
+      "jsRequests": 39,
+      "jsEncodedBytes": 322909,
+      "chartEngineRequested": false,
+      "longTasks": []
+    },
+    {
+      "stage": "before",
+      "route": "budget",
+      "repeat": 3,
+      "readyMs": 1183,
+      "jsRequests": 39,
+      "jsEncodedBytes": 322909,
+      "chartEngineRequested": false,
+      "longTasks": []
+    },
+    {
+      "stage": "before",
+      "route": "invitation",
+      "repeat": 1,
+      "readyMs": 1704,
+      "jsRequests": 85,
+      "jsEncodedBytes": 540387,
+      "chartEngineRequested": false,
+      "longTasks": [
+        {
+          "start": 1251.2999999998137,
+          "duration": 143
+        }
+      ]
+    },
+    {
+      "stage": "before",
+      "route": "invitation",
+      "repeat": 2,
+      "readyMs": 1458,
+      "jsRequests": 85,
+      "jsEncodedBytes": 540387,
+      "chartEngineRequested": false,
+      "longTasks": [
+        {
+          "start": 1243.300000000745,
+          "duration": 51
+        }
+      ]
+    },
+    {
+      "stage": "before",
+      "route": "invitation",
+      "repeat": 3,
+      "readyMs": 1483,
+      "jsRequests": 85,
+      "jsEncodedBytes": 540387,
+      "chartEngineRequested": false,
+      "longTasks": [
+        {
+          "start": 767.5999999996275,
+          "duration": 66
+        }
+      ]
+    },
+    {
+      "stage": "after",
+      "route": "dashboard",
+      "repeat": 1,
+      "readyMs": 1193,
+      "jsRequests": 44,
+      "jsEncodedBytes": 516095,
+      "chartEngineRequested": true,
+      "longTasks": [
+        {
+          "start": 1071.5999999996275,
+          "duration": 51
+        }
+      ]
+    },
+    {
+      "stage": "after",
+      "route": "dashboard",
+      "repeat": 2,
+      "readyMs": 1120,
+      "jsRequests": 44,
+      "jsEncodedBytes": 516095,
+      "chartEngineRequested": true,
+      "longTasks": []
+    },
+    {
+      "stage": "after",
+      "route": "dashboard",
+      "repeat": 3,
+      "readyMs": 1190,
+      "jsRequests": 44,
+      "jsEncodedBytes": 516095,
+      "chartEngineRequested": true,
+      "longTasks": []
+    },
+    {
+      "stage": "after",
+      "route": "budget",
+      "repeat": 1,
+      "readyMs": 1169,
+      "jsRequests": 39,
+      "jsEncodedBytes": 323781,
+      "chartEngineRequested": false,
+      "longTasks": []
+    },
+    {
+      "stage": "after",
+      "route": "budget",
+      "repeat": 2,
+      "readyMs": 1186,
+      "jsRequests": 39,
+      "jsEncodedBytes": 323781,
+      "chartEngineRequested": false,
+      "longTasks": []
+    },
+    {
+      "stage": "after",
+      "route": "budget",
+      "repeat": 3,
+      "readyMs": 1138,
+      "jsRequests": 39,
+      "jsEncodedBytes": 323781,
+      "chartEngineRequested": false,
+      "longTasks": []
+    },
+    {
+      "stage": "after",
+      "route": "invitation",
+      "repeat": 1,
+      "readyMs": 1400,
+      "jsRequests": 85,
+      "jsEncodedBytes": 540610,
+      "chartEngineRequested": false,
+      "longTasks": [
+        {
+          "start": 1216,
+          "duration": 51
+        }
+      ]
+    },
+    {
+      "stage": "after",
+      "route": "invitation",
+      "repeat": 2,
+      "readyMs": 1376,
+      "jsRequests": 85,
+      "jsEncodedBytes": 540610,
+      "chartEngineRequested": false,
+      "longTasks": []
+    },
+    {
+      "stage": "after",
+      "route": "invitation",
+      "repeat": 3,
+      "readyMs": 1412,
+      "jsRequests": 85,
+      "jsEncodedBytes": 540610,
+      "chartEngineRequested": false,
+      "longTasks": []
+    }
+  ],
+  "frameIntervals": [
+    13.699999999813826,
+    16.699999999999818,
+    16.700000000000045,
+    16.700000000000045,
+    16.59999999999991,
+    16.700000000000045,
+    16.600000000000136,
+    16.699999999999818,
+    16.700000000000045,
+    16.700000000000045,
+    16.59999999999991,
+    16.700000000000045,
+    16.600000000000136,
+    16.699999999999818,
+    16.600000000000136,
+    16.799999999999955,
+    16.59999999999991,
+    16.700000000000045,
+    16.600000000000136,
+    16.699999999999818,
+    16.700000000000045,
+    16.700000000000045,
+    16.59999999999991,
+    16.700000000000045,
+    16.600000000000136,
+    16.699999999999818,
+    16.700000000000045,
+    16.600000000000136,
+    16.699999999999818,
+    16.600000000000136,
+    16.799999999999955,
+    16.59999999999991,
+    16.700000000000045,
+    16.700000000000045,
+    16.5,
+    16.800000000000182,
+    16.699999999999818,
+    16.59999999999991,
+    16.700000000000273,
+    16.59999999999991,
+    16.699999999999818,
+    16.59999999999991,
+    16.700000000000273,
+    16.699999999999818,
+    16.59999999999991,
+    16.700000000000273,
+    16.699999999999818,
+    16.700000000000273,
+    16.699999999999818,
+    16.59999999999991,
+    16.700000000000273,
+    16.699999999999818,
+    16.59999999999991,
+    16.59999999999991,
+    16.700000000000273,
+    16.699999999999818,
+    16.59999999999991,
+    16.700000000000273,
+    16.699999999999818,
+    16.700000000000273
+  ]
+}

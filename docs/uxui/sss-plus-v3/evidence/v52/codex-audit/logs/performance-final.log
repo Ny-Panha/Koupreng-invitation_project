@@ -1,0 +1,16 @@
+Running 4 tests using 1 worker
+
+node : (node:13212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:2 char:294
++ ... rformance'; node node_modules/@playwright/test/cli.js test -c playwri ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:13212) Wa... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\e2e\excellence.spec.js:13:1 › only the event dashboard requests the chart engine (11.1s)
+  ok 2 tests\e2e\excellence.spec.js:269:1 › production preview readiness, layout shifts and long tasks (14.5s)
+  ok 3 tests\e2e\signature.spec.js:155:1 › bounded production-preview performance comparison (25.6s)
+  ok 4 tests\e2e\v52-performance.spec.js:6:1 › measure throttled hero readiness and normal-motion frame intervals against V5.1 (24.8s)
+
+  4 passed (1.3m)

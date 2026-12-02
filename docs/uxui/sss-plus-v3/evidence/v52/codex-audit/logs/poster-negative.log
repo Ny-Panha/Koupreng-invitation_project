@@ -1,0 +1,20 @@
+node : node:internal/modules/run_main:111
+At line:2 char:434
++ ... e-posters'; node apps/frontend-user/scripts/generate-template-posters ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (node:internal/modules/run_main:111:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Error: Broken poster image: /missing.png
+    at eval (eval at evaluate (:370:30), <anonymous>:6:42)
+    at Array.map (<anonymous>)
+    at eval (eval at evaluate (:370:30), <anonymous>:4:32)
+    at async <anonymous>:396:30
+    at <repo>\apps\frontend-user\scripts\generate-template-posters.mjs:141:18 {
+  log: []
+}
+
+Node.js v26.12.1

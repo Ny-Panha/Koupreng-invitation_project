@@ -1,0 +1,33 @@
+{
+  "errors": [],
+  "scans": [
+    {
+      "route": "/app/events/101",
+      "lang": "en",
+      "theme": "light",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "route": "/app/events/101",
+      "lang": "km",
+      "theme": "dark",
+      "width": 390,
+      "violations": []
+    }
+  ],
+  "dashboardBoxes": [
+    {
+      "y": 1790,
+      "headingY": 1811
+    },
+    {
+      "y": 2274,
+      "headingY": 2295
+    },
+    {
+      "y": 2274,
+      "headingY": 2295
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef, useCallback } from "react";
+import { motion, MotionConfig } from "framer-motion";
 import {
   Bell,
   CalendarDays,
@@ -267,7 +268,7 @@ export default function HostNav() {
   };
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <div className={`host-header-wrapper${scrolled ? " is-scrolled" : ""}`}>
         <header className="host-header-container">
           <Link
@@ -295,7 +296,16 @@ export default function HostNav() {
                     className={`host-nav-link${active ? " active" : ""}`}
                     aria-current={active ? "page" : undefined}
                   >
-                    <item.Icon size={17} aria-hidden="true" />{getNavLabel(item.labelKey)}
+                    <item.Icon size={17} aria-hidden="true" />
+                    <span>{getNavLabel(item.labelKey)}</span>
+                    {active && (
+                      <motion.span
+                        layoutId="kp-host-nav-indicator"
+                        className="host-nav-indicator"
+                        transition={{ type: "spring", stiffness: 460, damping: 38 }}
+                        aria-hidden="true"
+                      />
+                    )}
                   </Link>
                 </span>
               );
@@ -576,6 +586,6 @@ export default function HostNav() {
         </button>
       </nav>
       </dialog>
-    </>
+    </MotionConfig>
   );
 }

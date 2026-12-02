@@ -1,0 +1,48 @@
+Running 1 test using 1 worker
+
+node : (node:196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:2 char:98
++ ... t.spec.js'; node node_modules/@playwright/test/cli.js test -c playwri ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:196) Warn... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 tests\e2e\v52-independent-audit.spec.js:25:1 › live hero preview rejects a renderer with a broken image and recovers through retry (6.2s)
+
+
+  1) tests\e2e\v52-independent-audit.spec.js:25:1 › live hero preview rejects a renderer with a broken image and recovers through retry
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.public-demo-device .kp-first-page-stage').first().getByRole('alert')
+    Expected substring: "Live preview could not load."
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" locator('.public-demo-device .kp-first-page-stage').first().getByRole('alert') with timeout 5000ms
+      - waiting for locator('.public-demo-device .kp-first-page-stage').first().getByRole('alert')
+
+
+      32 |   await page.getByRole('button', {name:'Try the invitation', exact:true}).click();
+      33 |   const stage = page.locator('.public-demo-device .kp-first-page-stage').first();
+    > 34 |   await expect(stage.getByRole('alert')).toContainText('Live preview could not load.');
+         |                                          ^
+      35 |   await expect(stage.locator('iframe.is-ready')).toHaveCount(0);
+      36 |   broken = false;
+      37 |   await stage.getByRole('button', {name:'Retry', exact:true}).click();
+        at <repo>\apps\frontend-user\tests\e2e\v52-independent-audit.spec.js:34:42
+
+    Error Context: ..\..\output\v52-audit\regression-original-preview-artifacts\v52-independent-audit-live-6a8bf--and-recovers-through-retry\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\output\v52-audit\regression-original-preview-artifacts\v52-independent-audit-live-6a8bf--and-recovers-through-retry\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\output\v52-audit\regression-original-preview-artifacts\v52-independent-audit-live-6a8bf--and-recovers-through-retry\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests\e2e\v52-independent-audit.spec.js:25:1 › live hero preview rejects a renderer with a broken image and recovers through retry

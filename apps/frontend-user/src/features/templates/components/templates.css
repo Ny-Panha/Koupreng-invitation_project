@@ -555,9 +555,9 @@
 .tp-catalog-controls {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  margin: 24px 0 32px;
-  padding: 20px 24px;
+  gap: 8px;
+  margin: 20px 0 24px;
+  padding: 16px 20px;
   background: var(--kp-surface);
   border: 1px solid var(--kp-border);
   border-radius: 16px;
@@ -578,7 +578,7 @@
 }
 .tp-catalog-controls button:hover { border-color: var(--kp-gold); }
 .tp-catalog-controls .tp-filter-toggle { display: none; }
-.tp-advanced-filters { display: grid; gap: 14px; }
+.tp-advanced-filters { display: grid; gap: 8px; }
 .tp-catalog-controls button[aria-pressed="true"] {
   background: var(--kp-emerald);
   color: var(--ui-theme-on-action, #ffffff);
@@ -867,17 +867,62 @@
 .kp-public-catalog .tp-grid { gap: 36px 28px; }
 @media (hover: hover) and (pointer: fine) { .kp-design-media:hover .kp-design-mat > img { transform: scale(1.025); } }
 @media (max-width: 900px) { .kp-design-grid, .kp-public-catalog .tp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; } }
+.tp-toolbar-primary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+.tp-filter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 9999px;
+  background: var(--ui-theme-gold, #8c6628);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.tp-load-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 36px;
+}
 @media (max-width: 600px) {
+  .tp-catalog-controls {
+    gap: 10px;
+    margin: 16px 0 22px;
+    padding: 12px;
+  }
   .tp-catalog-controls .tp-filter-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 7px;
+    flex-shrink: 0;
+    padding: 8px 14px;
+  }
+  .tp-catalog-controls .kp-catalog-search-wrap {
+    max-width: none;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .tp-results-bar {
+    margin-top: 2px;
+    padding: 2px 0 0;
     gap: 8px;
-    align-self: start;
+    flex-wrap: wrap;
+  }
+  .kp-public-catalog .tp-header-section {
+    margin-bottom: 14px;
+    padding-bottom: 18px;
   }
   .tp-advanced-filters[data-expanded="false"] { display: none; }
   .kp-design-grid, .kp-public-catalog .tp-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
-  .tp-catalog-controls { padding: 14px; }
   .kp-collection .kp-design-card { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; align-items: start; }
   .kp-collection .kp-design-mat { aspect-ratio: 3 / 4; }
   .kp-collection .kp-design-card[data-specimen="true"] .kp-design-mat { padding: 10px; }
@@ -892,41 +937,48 @@
    Phase 06 Premium Marketplace Modernization Styles
    ========================================================================== */
 .tp-card-badge {
-  position: absolute;
-  top: 14px;
-  left: 14px;
+  position: static;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 12px;
+  gap: 4px;
+  padding: 2px 9px;
   border-radius: 9999px;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
-  z-index: 10;
-  pointer-events: none;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  white-space: nowrap;
+  box-shadow: none;
 }
 
 .tp-card-badge--premium {
-  background: linear-gradient(135deg, rgba(195, 162, 107, 0.95), rgba(184, 134, 11, 0.95));
+  background: linear-gradient(135deg, #c3a26b, #9a6e27);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(195, 162, 107, 0.45);
 }
 
 .tp-card-badge--free {
-  background: rgba(36, 87, 64, 0.9);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: var(--ui-theme-action-soft, #e6efe9);
+  color: var(--ui-theme-action, #1c3a32);
+  border: 1px solid color-mix(in srgb, var(--ui-theme-action, #1c3a32) 22%, transparent);
 }
 
 .tp-card-badge--demo {
-  background: rgba(75, 85, 99, 0.85);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--ui-theme-subtle, #efebe2);
+  color: var(--ui-theme-muted, #525f58);
+  border: 1px solid var(--ui-theme-border, #e4dccd);
+}
+
+:root[data-color-mode="dark"] .tp-card-badge--free {
+  background: rgba(134, 239, 172, 0.14);
+  color: #86efac;
+  border-color: rgba(134, 239, 172, 0.3);
+}
+
+:root[data-color-mode="dark"] .tp-card-badge--premium {
+  background: rgba(216, 184, 117, 0.2);
+  color: #f0cf8b;
+  border-color: rgba(216, 184, 117, 0.4);
 }
 
 .kp-design-meta-row {
@@ -935,6 +987,14 @@
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.kp-design-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .tp-card-lang-tag {
@@ -964,7 +1024,7 @@
   gap: 16px;
   flex-wrap: wrap;
   width: 100%;
-  margin-top: 14px;
+  margin-top: 0;
 }
 
 .tp-price-filter-row {

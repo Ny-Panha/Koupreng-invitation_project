@@ -1,0 +1,25 @@
+python : warning: in the working copy of 'apps/frontend-user/public/images/marketing/previews/manifest.json', CRLF
+will be replaced by LF the next time Git touches it
+At line:2 char:1
++ python output/v52-audit/package-evidence.py *> output/v52-audit/packa ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+warning: in the working copy of 'apps/frontend-user/src/features/dashboard/EventCommandCenter.css', CRLF will be
+replaced by LF the next time Git touches it
+warning: in the working copy of 'apps/frontend-user/src/features/events/onboarding/EventCreatePage.jsx', CRLF will be
+replaced by LF the next time Git touches it
+warning: in the working copy of 'apps/frontend-user/src/features/invitations/InvitationForm.jsx', CRLF will be
+replaced by LF the next time Git touches it
+warning: in the working copy of 'apps/frontend-user/src/features/invitations/studio/InvitationStudio.css', CRLF will
+be replaced by LF the next time Git touches it
+warning: in the working copy of 'apps/frontend-user/src/features/invitations/studio/SaveTheDateEditor.jsx', CRLF will
+be replaced by LF the next time Git touches it
+warning: in the working copy of 'apps/frontend-user/src/features/marketing/components/LandingHero.css', CRLF will be
+replaced by LF the next time Git touches it
+warning: in the working copy of 'apps/frontend-user/tests/e2e/excellence.spec.js', CRLF will be replaced by LF the
+next time Git touches it
+warning: in the working copy of 'apps/frontend-user/tests/e2e/signature.spec.js', CRLF will be replaced by LF the next
+time Git touches it
+{"screenshots": 96, "sourceFiles": 46, "sourceDigest": "472d9325e656ff89f481da90005495a02abe87938b3c49c32f81a335705af5dd"}

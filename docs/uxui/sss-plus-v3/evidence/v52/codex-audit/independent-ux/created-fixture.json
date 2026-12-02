@@ -1,0 +1,21 @@
+[
+  {
+    "title": "Independent UX celebration",
+    "eventDate": "2027-12-20",
+    "eventTime": "17:30",
+    "venueName": "Garden House",
+    "venueAddress": "Phnom Penh",
+    "hostName": "Dara",
+    "groomName": "Dara",
+    "brideName": "Sophea",
+    "eventType": "WEDDING",
+    "partnerName": "Sophea",
+    "templateId": 30,
+    "languageMode": "EN",
+    "visibility": "PRIVATE",
+    "clientRequestId": "59297123-36c3-4a71-8b05-d36eba797367",
+    "id": 103,
+    "status": "DRAFT",
+    "templateCode": "event-essential"
+  }
+]

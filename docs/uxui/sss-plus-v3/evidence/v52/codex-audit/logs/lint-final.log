@@ -1,0 +1,8 @@
+> frontend-user@0.0.0 lint
+> eslint . --ignore-pattern dist-telegram/**
+
+
+<repo>\apps\frontend-user\tests\e2e\v52-verification.spec.js
+  9:21  error  'process' is not defined  no-undef
+
+✖ 1 problem (1 error, 0 warnings)

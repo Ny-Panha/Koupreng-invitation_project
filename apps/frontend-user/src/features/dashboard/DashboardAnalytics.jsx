@@ -302,33 +302,33 @@ function CurrencyFinancialChart({ currency, budgetItems, gifts, estimated, expen
     </Link>
   );
 
+  const viewToolbar = availableViews.length > 1 ? (
+    <div className="overview-card-subbar">
+      <div className="overview-segmented" role="group" aria-label={en ? `${currency} chart view` : `ទម្រង់ហិរញ្ញវត្ថុ ${currency}`}>
+        <button type="button" aria-pressed={activeView === 'overview'} onClick={() => setSelectedView('overview')}>
+          {en ? 'Summary' : 'សង្ខេប'}
+        </button>
+        {canShowCategories && (
+          <button type="button" aria-pressed={activeView === 'categories'} onClick={() => setSelectedView('categories')}>
+            {en ? 'Categories' : 'តាមប្រភេទ'}
+          </button>
+        )}
+        {canShowUtilization && (
+          <button type="button" aria-pressed={activeView === 'utilization'} onClick={() => setSelectedView('utilization')}>
+            {en ? 'Budget %' : 'អត្រាថវិកា'}
+          </button>
+        )}
+        {canShowGiftTimeline && (
+          <button type="button" aria-pressed={activeView === 'gifts'} onClick={() => setSelectedView('gifts')}>
+            {en ? 'Gifts trend' : 'ចំណងដៃតាមថ្ងៃ'}
+          </button>
+        )}
+      </div>
+    </div>
+  ) : null;
+
   return (
     <section className="workspace-section overview-analytics-card" aria-label={en ? `${currency} financial summary` : `សង្ខេបហិរញ្ញវត្ថុ ${currency}`}>
-      {availableViews.length > 1 && (
-        <div className="overview-card-subbar">
-          <div className="overview-segmented" role="group" aria-label={en ? `${currency} chart view` : `ទម្រង់ហិរញ្ញវត្ថុ ${currency}`}>
-            <button type="button" aria-pressed={activeView === 'overview'} onClick={() => setSelectedView('overview')}>
-              {en ? 'Summary' : 'សង្ខេប'}
-            </button>
-            {canShowCategories && (
-              <button type="button" aria-pressed={activeView === 'categories'} onClick={() => setSelectedView('categories')}>
-                {en ? 'Categories' : 'តាមប្រភេទ'}
-              </button>
-            )}
-            {canShowUtilization && (
-              <button type="button" aria-pressed={activeView === 'utilization'} onClick={() => setSelectedView('utilization')}>
-                {en ? 'Budget %' : 'អត្រាថវិកា'}
-              </button>
-            )}
-            {canShowGiftTimeline && (
-              <button type="button" aria-pressed={activeView === 'gifts'} onClick={() => setSelectedView('gifts')}>
-                {en ? 'Gifts trend' : 'ចំណងដៃតាមថ្ងៃ'}
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
       {activeView === 'categories' ? (
         <DataChart
           kind="stacked-bar"
@@ -341,6 +341,7 @@ function CurrencyFinancialChart({ currency, budgetItems, gifts, estimated, expen
           categories={categoryNames}
           series={categorySeries}
           actions={actionLink}
+          toolbar={viewToolbar}
         />
       ) : activeView === 'utilization' ? (
         <DataChart
@@ -362,6 +363,7 @@ function CurrencyFinancialChart({ currency, budgetItems, gifts, estimated, expen
             overLimitTone: 'danger',
           }}
           actions={actionLink}
+          toolbar={viewToolbar}
         />
       ) : activeView === 'gifts' ? (
         <DataChart
@@ -377,6 +379,7 @@ function CurrencyFinancialChart({ currency, budgetItems, gifts, estimated, expen
             ? (en ? `${giftSummary.undatedCount} undated gift record(s) excluded from timeline.` : `កំណត់ត្រាចំណងដៃគ្មានថ្ងៃទី ${giftSummary.undatedCount} មិនរាប់ក្នុងក្រាហ្វពេលវេលា។`)
             : undefined}
           actions={actionLink}
+          toolbar={viewToolbar}
         />
       ) : (
         <DataChart
@@ -389,6 +392,7 @@ function CurrencyFinancialChart({ currency, budgetItems, gifts, estimated, expen
             : `ទិន្នន័យថវិកា និងចំណងដៃកត់ត្រាជា ${currency} បង្ហាញដាច់ដោយឡែកពី ${otherCurrency} និងការទូទាត់ ABA PayWay។`}
           rows={overviewRows}
           actions={actionLink}
+          toolbar={viewToolbar}
         />
       )}
 
@@ -430,7 +434,7 @@ export default function DashboardAnalytics({
   return (
     <div className="overview-analytics-row">
       {hasFunnel && (
-        <section className="workspace-section overview-analytics-card" aria-label={en ? 'Invitation reach and attendance' : 'ដំណើរការភ្ញៀវ និងវត្តមាន'}>
+        <section className="workspace-section overview-analytics-card overview-analytics-card--funnel" aria-label={en ? 'Invitation reach and attendance' : 'ដំណើរការភ្ញៀវ និងវត្តមាន'}>
           <DataChart
             kind="bar"
             title={en ? 'Invitation reach & attendance' : 'វឌ្ឍនភាពភ្ញៀវ និងការចូលរួម'}

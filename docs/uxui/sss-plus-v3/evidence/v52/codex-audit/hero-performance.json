@@ -1,0 +1,525 @@
+{
+  "environment": "Headless Chromium local production previews; synthetic HTTP fixtures; cold HTTP cache; 5 Mbps down/1 Mbps up/100 ms latency/4x CPU slowdown; one sample per stage and viewport. Parent document CLS/long tasks only, iframe work excluded. Frame intervals: separate unthrottled normal-motion 90-frame sample. Not field CWV, device FPS, or statistical improvement evidence.",
+  "samples": [
+    {
+      "stage": "v51",
+      "width": 1440,
+      "readyMs": 4948,
+      "cls": 0.0025638068723744,
+      "longTasks": [
+        {
+          "duration": 115,
+          "startTime": 913.4000000003725
+        },
+        {
+          "duration": 535,
+          "startTime": 1035.2999999998137
+        },
+        {
+          "duration": 181,
+          "startTime": 1576.7000000001863
+        },
+        {
+          "duration": 74,
+          "startTime": 1830.2999999998137
+        },
+        {
+          "duration": 78,
+          "startTime": 2075.4000000003725
+        },
+        {
+          "duration": 121,
+          "startTime": 2203
+        },
+        {
+          "duration": 60,
+          "startTime": 2423.4000000003725
+        },
+        {
+          "duration": 120,
+          "startTime": 4547.5999999996275
+        }
+      ],
+      "resources": [
+        {
+          "name": "/color-mode.js",
+          "encodedBytes": 471
+        },
+        {
+          "name": "/js/telegram-web-app.js",
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/index-Da4pLyE0.js",
+          "encodedBytes": 61412
+        },
+        {
+          "name": "/assets/rolldown-runtime-XKyaHtl9.js",
+          "encodedBytes": 726
+        },
+        {
+          "name": "/assets/vendor-icons-Bk3mVSPZ.js",
+          "encodedBytes": 19120
+        },
+        {
+          "name": "/assets/vendor-react-C7v0CNcf.js",
+          "encodedBytes": 78543
+        },
+        {
+          "name": "/assets/vendor-motion-ksmDgL2c.js",
+          "encodedBytes": 53696
+        },
+        {
+          "name": "/assets/react-oxVRIGFn.js",
+          "encodedBytes": 676
+        },
+        {
+          "name": "/assets/useLanguageStore-DFWO1Rky.js",
+          "encodedBytes": 428
+        },
+        {
+          "name": "/assets/useUiCopy-C_4IYA6q.js",
+          "encodedBytes": 261
+        },
+        {
+          "name": "/assets/io5-D-UgKpZH.js",
+          "encodedBytes": 10686
+        },
+        {
+          "name": "/assets/Modal-DcK3uZk0.js",
+          "encodedBytes": 2186
+        },
+        {
+          "name": "/assets/catalogPolicy-B-5uZGds.js",
+          "encodedBytes": 527
+        },
+        {
+          "name": "/assets/%E1%9E%90%E1%9F%92%E1%9E%84%E1%9F%83%E1%9E%8A%E1%9F%82%E1%9E%9B%E1%9E%9A%E1%9E%84%E1%9F%8B%E1%9E%85%E1%9E%B6%E1%9F%86-EL9I3BZ5.js",
+          "encodedBytes": 162
+        },
+        {
+          "name": "/assets/Instrumental%20Wedding%20Music%20(VioSounds%20Cover)-dvp3gij_.js",
+          "encodedBytes": 97
+        },
+        {
+          "name": "/assets/httpClient-C8yZ8c7T.js",
+          "encodedBytes": 20001
+        },
+        {
+          "name": "/assets/authApi-BaYyUVvA.js",
+          "encodedBytes": 425
+        }
+      ],
+      "errors": []
+    },
+    {
+      "stage": "v51",
+      "width": 390,
+      "readyMs": 4847,
+      "cls": 0.08006715065091802,
+      "longTasks": [
+        {
+          "duration": 122,
+          "startTime": 894.6000000005588
+        },
+        {
+          "duration": 653,
+          "startTime": 1021.7999999998137
+        },
+        {
+          "duration": 139,
+          "startTime": 1720.7999999998137
+        },
+        {
+          "duration": 54,
+          "startTime": 2045.1000000005588
+        },
+        {
+          "duration": 57,
+          "startTime": 2446.4000000003725
+        },
+        {
+          "duration": 106,
+          "startTime": 4539.5
+        }
+      ],
+      "resources": [
+        {
+          "name": "/color-mode.js",
+          "encodedBytes": 471
+        },
+        {
+          "name": "/js/telegram-web-app.js",
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/index-Da4pLyE0.js",
+          "encodedBytes": 61412
+        },
+        {
+          "name": "/assets/rolldown-runtime-XKyaHtl9.js",
+          "encodedBytes": 726
+        },
+        {
+          "name": "/assets/vendor-icons-Bk3mVSPZ.js",
+          "encodedBytes": 19120
+        },
+        {
+          "name": "/assets/vendor-react-C7v0CNcf.js",
+          "encodedBytes": 78543
+        },
+        {
+          "name": "/assets/vendor-motion-ksmDgL2c.js",
+          "encodedBytes": 53696
+        },
+        {
+          "name": "/assets/react-oxVRIGFn.js",
+          "encodedBytes": 676
+        },
+        {
+          "name": "/assets/useLanguageStore-DFWO1Rky.js",
+          "encodedBytes": 428
+        },
+        {
+          "name": "/assets/useUiCopy-C_4IYA6q.js",
+          "encodedBytes": 261
+        },
+        {
+          "name": "/assets/io5-D-UgKpZH.js",
+          "encodedBytes": 10686
+        },
+        {
+          "name": "/assets/Modal-DcK3uZk0.js",
+          "encodedBytes": 2186
+        },
+        {
+          "name": "/assets/catalogPolicy-B-5uZGds.js",
+          "encodedBytes": 527
+        },
+        {
+          "name": "/assets/%E1%9E%90%E1%9F%92%E1%9E%84%E1%9F%83%E1%9E%8A%E1%9F%82%E1%9E%9B%E1%9E%9A%E1%9E%84%E1%9F%8B%E1%9E%85%E1%9E%B6%E1%9F%86-EL9I3BZ5.js",
+          "encodedBytes": 162
+        },
+        {
+          "name": "/assets/Instrumental%20Wedding%20Music%20(VioSounds%20Cover)-dvp3gij_.js",
+          "encodedBytes": 97
+        },
+        {
+          "name": "/assets/httpClient-C8yZ8c7T.js",
+          "encodedBytes": 20001
+        },
+        {
+          "name": "/assets/authApi-BaYyUVvA.js",
+          "encodedBytes": 425
+        }
+      ],
+      "errors": []
+    },
+    {
+      "stage": "v52",
+      "width": 1440,
+      "readyMs": 5888,
+      "cls": 0.0019291881001371742,
+      "longTasks": [
+        {
+          "duration": 117,
+          "startTime": 988.5
+        },
+        {
+          "duration": 537,
+          "startTime": 1113.3999999994412
+        },
+        {
+          "duration": 153,
+          "startTime": 1666.3999999994412
+        },
+        {
+          "duration": 60,
+          "startTime": 2086.2999999998137
+        },
+        {
+          "duration": 61,
+          "startTime": 2201.7999999998137
+        },
+        {
+          "duration": 64,
+          "startTime": 2410.399999999441
+        },
+        {
+          "duration": 80,
+          "startTime": 4533.699999999255
+        }
+      ],
+      "resources": [
+        {
+          "name": "/color-mode.js",
+          "encodedBytes": 471
+        },
+        {
+          "name": "/js/telegram-web-app.js",
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/index-C4WBRjWy.js",
+          "encodedBytes": 62201
+        },
+        {
+          "name": "/assets/rolldown-runtime-XKyaHtl9.js",
+          "encodedBytes": 726
+        },
+        {
+          "name": "/assets/vendor-icons-Bk3mVSPZ.js",
+          "encodedBytes": 19120
+        },
+        {
+          "name": "/assets/vendor-react-C7v0CNcf.js",
+          "encodedBytes": 78543
+        },
+        {
+          "name": "/assets/vendor-motion-ksmDgL2c.js",
+          "encodedBytes": 53696
+        },
+        {
+          "name": "/assets/react-oxVRIGFn.js",
+          "encodedBytes": 676
+        },
+        {
+          "name": "/assets/useLanguageStore-DFWO1Rky.js",
+          "encodedBytes": 428
+        },
+        {
+          "name": "/assets/useUiCopy-C_4IYA6q.js",
+          "encodedBytes": 261
+        },
+        {
+          "name": "/assets/io5-D-UgKpZH.js",
+          "encodedBytes": 10686
+        },
+        {
+          "name": "/assets/Modal-DcK3uZk0.js",
+          "encodedBytes": 2186
+        },
+        {
+          "name": "/assets/catalogPolicy-B-5uZGds.js",
+          "encodedBytes": 527
+        },
+        {
+          "name": "/assets/%E1%9E%90%E1%9F%92%E1%9E%84%E1%9F%83%E1%9E%8A%E1%9F%82%E1%9E%9B%E1%9E%9A%E1%9E%84%E1%9F%8B%E1%9E%85%E1%9E%B6%E1%9F%86-EL9I3BZ5.js",
+          "encodedBytes": 162
+        },
+        {
+          "name": "/assets/Instrumental%20Wedding%20Music%20(VioSounds%20Cover)-dvp3gij_.js",
+          "encodedBytes": 97
+        },
+        {
+          "name": "/assets/httpClient-C8yZ8c7T.js",
+          "encodedBytes": 20001
+        },
+        {
+          "name": "/assets/authApi-BaYyUVvA.js",
+          "encodedBytes": 425
+        }
+      ],
+      "errors": []
+    },
+    {
+      "stage": "v52",
+      "width": 390,
+      "readyMs": 5388,
+      "cls": 0.0944697884516461,
+      "longTasks": [
+        {
+          "duration": 102,
+          "startTime": 905.2000000001863
+        },
+        {
+          "duration": 535,
+          "startTime": 1011.7999999998137
+        },
+        {
+          "duration": 140,
+          "startTime": 1589.2999999998137
+        },
+        {
+          "duration": 57,
+          "startTime": 1733.4000000003725
+        },
+        {
+          "duration": 63,
+          "startTime": 1955.2999999998137
+        },
+        {
+          "duration": 68,
+          "startTime": 2244.9000000003725
+        },
+        {
+          "duration": 132,
+          "startTime": 4397
+        }
+      ],
+      "resources": [
+        {
+          "name": "/color-mode.js",
+          "encodedBytes": 471
+        },
+        {
+          "name": "/js/telegram-web-app.js",
+          "encodedBytes": 0
+        },
+        {
+          "name": "/assets/index-C4WBRjWy.js",
+          "encodedBytes": 62201
+        },
+        {
+          "name": "/assets/rolldown-runtime-XKyaHtl9.js",
+          "encodedBytes": 726
+        },
+        {
+          "name": "/assets/vendor-icons-Bk3mVSPZ.js",
+          "encodedBytes": 19120
+        },
+        {
+          "name": "/assets/vendor-react-C7v0CNcf.js",
+          "encodedBytes": 78543
+        },
+        {
+          "name": "/assets/vendor-motion-ksmDgL2c.js",
+          "encodedBytes": 53696
+        },
+        {
+          "name": "/assets/react-oxVRIGFn.js",
+          "encodedBytes": 676
+        },
+        {
+          "name": "/assets/useLanguageStore-DFWO1Rky.js",
+          "encodedBytes": 428
+        },
+        {
+          "name": "/assets/useUiCopy-C_4IYA6q.js",
+          "encodedBytes": 261
+        },
+        {
+          "name": "/assets/io5-D-UgKpZH.js",
+          "encodedBytes": 10686
+        },
+        {
+          "name": "/assets/Modal-DcK3uZk0.js",
+          "encodedBytes": 2186
+        },
+        {
+          "name": "/assets/catalogPolicy-B-5uZGds.js",
+          "encodedBytes": 527
+        },
+        {
+          "name": "/assets/%E1%9E%90%E1%9F%92%E1%9E%84%E1%9F%83%E1%9E%8A%E1%9F%82%E1%9E%9B%E1%9E%9A%E1%9E%84%E1%9F%8B%E1%9E%85%E1%9E%B6%E1%9F%86-EL9I3BZ5.js",
+          "encodedBytes": 162
+        },
+        {
+          "name": "/assets/Instrumental%20Wedding%20Music%20(VioSounds%20Cover)-dvp3gij_.js",
+          "encodedBytes": 97
+        },
+        {
+          "name": "/assets/httpClient-C8yZ8c7T.js",
+          "encodedBytes": 20001
+        },
+        {
+          "name": "/assets/authApi-BaYyUVvA.js",
+          "encodedBytes": 425
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "intervals": [
+    -5,
+    16.700000000000045,
+    16.59999999999991,
+    16.700000000000045,
+    16.700000000000045,
+    16.59999999999991,
+    16.700000000000045,
+    16.700000000000045,
+    16.700000000000045,
+    16.699999999999818,
+    16.600000000000136,
+    16.700000000000045,
+    16.59999999999991,
+    16.59999999999991,
+    16.700000000000045,
+    16.700000000000045,
+    16.700000000000045,
+    16.700000000000045,
+    16.59999999999991,
+    16.59999999999991,
+    16.800000000000182,
+    16.59999999999991,
+    16.700000000000045,
+    16.700000000000045,
+    16.59999999999991,
+    16.59999999999991,
+    16.800000000000182,
+    16.59999999999991,
+    16.700000000000045,
+    16.59999999999991,
+    16.700000000000045,
+    16.59999999999991,
+    16.800000000000182,
+    16.59999999999991,
+    16.700000000000045,
+    16.700000000000045,
+    16.5,
+    16.699999999999818,
+    16.700000000000045,
+    16.700000000000045,
+    16.59999999999991,
+    16.700000000000045,
+    16.700000000000045,
+    16.59999999999991,
+    16.700000000000045,
+    16.700000000000045,
+    16.59999999999991,
+    16.700000000000045,
+    16.600000000000136,
+    16.799999999999955,
+    16.59999999999991,
+    16.700000000000045,
+    16.59999999999991,
+    16.700000000000045,
+    16.700000000000045,
+    16.59999999999991,
+    16.700000000000045,
+    16.700000000000045,
+    16.59999999999991,
+    16.700000000000273,
+    16.699999999999818,
+    16.59999999999991,
+    16.700000000000273,
+    16.699999999999818,
+    16.699999999999818,
+    16.600000000000364,
+    16.699999999999818,
+    16.59999999999991,
+    16.700000000000273,
+    16.59999999999991,
+    16.699999999999818,
+    16.700000000000273,
+    16.59999999999991,
+    16.799999999999727,
+    16.600000000000364,
+    16.59999999999991,
+    16.799999999999727,
+    16.600000000000364,
+    16.699999999999818,
+    16.59999999999991,
+    16.700000000000273,
+    16.699999999999818,
+    16.699999999999818,
+    16.600000000000364,
+    16.59999999999991,
+    16.699999999999818,
+    16.700000000000273,
+    16.699999999999818,
+    16.59999999999991,
+    16.700000000000273
+  ]
+}

@@ -1,0 +1,74 @@
+[
+  {
+    "path": "/api/v1/me/entitlements",
+    "method": "GET"
+  },
+  {
+    "path": "/api/v1/templates",
+    "method": "GET"
+  },
+  {
+    "path": "/api/v1/i18n/messages",
+    "method": "GET"
+  },
+  {
+    "path": "/api/v1/templates/recommendations",
+    "method": "GET"
+  },
+  {
+    "path": "/api/v1/invitations",
+    "method": "POST"
+  },
+  {
+    "path": "/api/v1/invitations/103/media/cover",
+    "method": "POST"
+  },
+  {
+    "path": "/api/v1/invitations/103",
+    "method": "GET"
+  },
+  {
+    "path": "/api/v1/invitations/my",
+    "method": "GET"
+  },
+  {
+    "path": "/api/v1/invitations/103/access",
+    "method": "GET"
+  },
+  {
+    "path": "/api/v1/i18n/messages",
+    "method": "GET"
+  },
+  {
+    "path": "/api/v1/me/entitlements",
+    "method": "GET"
+  },
+  {
+    "path": "/api/v1/me/entitlements",
+    "method": "GET"
+  },
+  {
+    "path": "/api/v1/templates",
+    "method": "GET"
+  },
+  {
+    "path": "/api/v1/invitations/103",
+    "method": "GET"
+  },
+  {
+    "path": "/api/v1/invitations/my",
+    "method": "GET"
+  },
+  {
+    "path": "/api/v1/invitations/103/access",
+    "method": "GET"
+  },
+  {
+    "path": "/api/v1/i18n/messages",
+    "method": "GET"
+  },
+  {
+    "path": "/api/v1/me/entitlements",
+    "method": "GET"
+  }
+]

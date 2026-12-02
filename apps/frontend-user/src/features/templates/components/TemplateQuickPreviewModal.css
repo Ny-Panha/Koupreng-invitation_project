@@ -33,12 +33,29 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, transform 140ms ease;
+}
+
+.tp-quick-device-btn:active {
+  transform: scale(0.97);
 }
 
 .tp-quick-device-btn[aria-pressed="true"] {
-  background: var(--ui-theme-surface, #fffefb);
+  background: var(--ui-theme-surface-elevated, var(--ui-theme-surface, #fffefb));
   color: var(--ui-theme-ink, #1e2824);
-  box-shadow: 0 2px 8px rgb(20 34 29 / 10%);
+  box-shadow: var(--ui-theme-shadow-sm, 0 2px 8px rgb(20 34 29 / 10%));
+}
+
+:root[data-theme="dark"] .tp-quick-preview-devices,
+body.theme-dark .tp-quick-preview-devices {
+  background: #17201c;
+  border-color: rgba(216, 184, 117, 0.2);
+}
+
+:root[data-theme="dark"] .tp-quick-device-btn[aria-pressed="true"],
+body.theme-dark .tp-quick-device-btn[aria-pressed="true"] {
+  background: #223029;
+  color: #f6efe2;
 }
 
 .tp-quick-preview-desc {

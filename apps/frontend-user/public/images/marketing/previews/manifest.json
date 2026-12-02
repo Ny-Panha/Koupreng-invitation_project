@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-01T09:49:58.266Z",
-  "captureCommand": "node apps/frontend-user/scripts/generate-template-posters.mjs",
+  "generatedAt": "2026-12-01T14:42:55.453Z",
+  "captureCommand": "POSTER_DIST_DIR=output/v52-final POSTER_OUT_DIR=output/v52-audit/regenerated-posters-final node apps/frontend-user/scripts/generate-template-posters.mjs; refresh Golden entries only",
   "viewport": "390x844",
   "format": "webp (390w, 780w, quality 0.88)",
   "count": 24,
@@ -575,15 +575,16 @@
         "780w": "/images/marketing/previews/khmer-golden-canva-inspired-wedding-km-780.webp"
       },
       "sha256": {
-        "390w": "65c3209d688e4f4d34fa13fcba4bb72f28856c9f91d710170c03696c22daeccc",
-        "780w": "729c574586df6e37dfcb0f239aa1d44279d78bd0dacadbc228220f657503457b"
+        "390w": "7c46e5841b29cdf680f20aed6645921d45ee0354ed1a3eeda79a138fda084154",
+        "780w": "4ea42dc442a0dacc5cea59d4e57b224bde23170c35c81509c76776c517cf6cd9"
       },
       "bytes": {
-        "390w": 81172,
-        "780w": 210572
+        "390w": 74028,
+        "780w": 196250
       },
       "diagnostics": {
         "unavailable": false,
+        "rendererAlerts": [],
         "brokenImages": [],
         "headingText": "សិរីមង្គលអាពាហ៍ពិពាហ៍"
       }
@@ -602,15 +603,16 @@
         "780w": "/images/marketing/previews/khmer-golden-canva-inspired-wedding-en-780.webp"
       },
       "sha256": {
-        "390w": "65c3209d688e4f4d34fa13fcba4bb72f28856c9f91d710170c03696c22daeccc",
-        "780w": "729c574586df6e37dfcb0f239aa1d44279d78bd0dacadbc228220f657503457b"
+        "390w": "7c46e5841b29cdf680f20aed6645921d45ee0354ed1a3eeda79a138fda084154",
+        "780w": "4ea42dc442a0dacc5cea59d4e57b224bde23170c35c81509c76776c517cf6cd9"
       },
       "bytes": {
-        "390w": 81172,
-        "780w": 210572
+        "390w": 74028,
+        "780w": 196250
       },
       "diagnostics": {
         "unavailable": false,
+        "rendererAlerts": [],
         "brokenImages": [],
         "headingText": "សិរីមង្គលអាពាហ៍ពិពាហ៍"
       }

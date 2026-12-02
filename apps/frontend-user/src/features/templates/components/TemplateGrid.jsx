@@ -42,8 +42,10 @@ export default function TemplateGrid({ featured = false }) {
   const langFilter = filter("langFilter", "all");
   const search = filter("q", "");
   const sortBy = filter("sort", "default");
+  const visibleCount = Math.max(12, Math.min(10000, Number.parseInt(filter("limit", "12"), 10) || 12));
   const setFilter = (key, value, fallback, replace = false) => {
     const next = new URLSearchParams(searchParams);
+    if (key !== "limit") next.delete("limit");
     if (value === fallback) next.delete(key);
     else next.set(key, value);
     if (next.toString() !== searchParams.toString()) setSearchParams(next, { replace, preventScrollReset: true });
@@ -148,10 +150,12 @@ export default function TemplateGrid({ featured = false }) {
   ].filter(Boolean);
 
   const hasActiveFilters = activeFilters.length > 0;
+  const visibleTemplates = featured ? filtered : filtered.slice(0, visibleCount);
+  const hasMoreTemplates = !featured && filtered.length > visibleCount;
 
   const clearAllFilters = () => {
     const next = new URLSearchParams(searchParams);
-    for (const key of ["category", "price", "langFilter", "sort", "q"]) next.delete(key);
+    for (const key of ["category", "price", "langFilter", "sort", "q", "limit"]) next.delete(key);
     setSearchParams(next, { preventScrollReset: true });
   };
 
@@ -159,16 +163,44 @@ export default function TemplateGrid({ featured = false }) {
     <>
       {!featured && (
         <div className="tp-catalog-controls" role="group" aria-label={copy("ប្រភេទគំរូ", "Template categories")}>
-          <button
-            className="tp-filter-toggle"
-            type="button"
-            aria-expanded={filtersOpen}
-            aria-controls={filtersId}
-            onClick={() => setFiltersOpen(!filtersOpen)}
-          >
-            <SlidersHorizontal size={16} aria-hidden="true" />
-            {copy("តម្រង និងការតម្រៀប", "Filters and sort")}
-          </button>
+          <div className="tp-toolbar-primary">
+            <div className="kp-catalog-search-wrap">
+              <label className="kp-catalog-search">
+                <Search size={16} aria-hidden="true" className="kp-catalog-search-icon" />
+                <span className="sr-only">{copy("ស្វែងរកគំរូ", "Search designs")}</span>
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder={copy("ឈ្មោះ ឬរចនាបទ…", "Search name or style…")}
+                  aria-label={copy("ស្វែងរកគំរូសន្លឹកការ", "Search invitation designs")}
+                />
+              </label>
+              {search && (
+                <button
+                  type="button"
+                  className="kp-search-clear-btn"
+                  onClick={() => setSearch("")}
+                  aria-label={copy("សម្អាតការស្វែងរក", "Clear search")}
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            <button
+              className="tp-filter-toggle"
+              type="button"
+              aria-expanded={filtersOpen}
+              aria-controls={filtersId}
+              onClick={() => setFiltersOpen(!filtersOpen)}
+            >
+              <SlidersHorizontal size={16} aria-hidden="true" />
+              <span>{copy("តម្រង", "Filters")}</span>
+              {hasActiveFilters && <span className="tp-filter-badge">{activeFilters.length}</span>}
+            </button>
+          </div>
+
           <div id={filtersId} className="tp-advanced-filters" data-expanded={filtersOpen}>
           {Object.keys(categories).some((key) => presented.some((tpl) => tpl.category === key)) && (
             <div className="tp-category-buttons">
@@ -244,30 +276,6 @@ export default function TemplateGrid({ featured = false }) {
             </div>
 
           </div>
-          </div>
-
-          <div className="kp-catalog-search-wrap">
-              <label className="kp-catalog-search">
-                <Search size={16} aria-hidden="true" className="kp-catalog-search-icon" />
-                <span className="sr-only">{copy("ស្វែងរកគំរូ", "Search designs")}</span>
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder={copy("ឈ្មោះ ឬរចនាបទ…", "Search name or style…")}
-                  aria-label={copy("ស្វែងរកគំរូសន្លឹកការ", "Search invitation designs")}
-                />
-              </label>
-              {search && (
-                <button
-                  type="button"
-                  className="kp-search-clear-btn"
-                  onClick={() => setSearch("")}
-                  aria-label={copy("សម្អាតការស្វែងរក", "Clear search")}
-                >
-                  <X size={14} aria-hidden="true" />
-                </button>
-              )}
           </div>
 
           <div className="tp-results-bar">
@@ -380,20 +388,36 @@ export default function TemplateGrid({ featured = false }) {
       )}
 
       {status !== "loading" && (
-        <div className={`kp-design-grid tp-grid${cardFraming === "device" && !featured ? " tp-grid--device" : ""}`}>
-          {filtered.map((tpl, index) => (
-            <PublicTemplateCard
-              key={tpl.identity}
-              template={tpl}
-              lang={lang}
-              isAuthenticated={isAuthenticated}
-              categoryLabel={categories[tpl.category] || categories.other}
-              compact={featured}
-              priority={!featured && index === 0}
-              onQuickPreview={setQuickPreviewTemplate}
-            />
-          ))}
-        </div>
+        <>
+          <div className={`kp-design-grid tp-grid${cardFraming === "device" && !featured ? " tp-grid--device" : ""}`}>
+            {visibleTemplates.map((tpl, index) => (
+              <PublicTemplateCard
+                key={tpl.identity}
+                template={tpl}
+                lang={lang}
+                isAuthenticated={isAuthenticated}
+                categoryLabel={categories[tpl.category] || categories.other}
+                compact={featured}
+                priority={!featured && index === 0}
+                onQuickPreview={setQuickPreviewTemplate}
+              />
+            ))}
+          </div>
+          {hasMoreTemplates && (
+            <div className="tp-load-more-wrap">
+              <button
+                type="button"
+                className="kp-button kp-button--outline"
+                onClick={() => setFilter("limit", String(visibleCount + 12), "12")}
+              >
+                {copy(
+                  `បង្ហាញគំរូបន្ថែម (${filtered.length - visibleTemplates.length} ទៀត)`,
+                  `Show more designs (${filtered.length - visibleTemplates.length} remaining)`
+                )}
+              </button>
+            </div>
+          )}
+        </>
       )}
 
       {quickPreviewTemplate && (

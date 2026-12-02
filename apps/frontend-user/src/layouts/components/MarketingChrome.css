@@ -307,6 +307,13 @@
   color: var(--kp-emerald);
   font-weight: 600;
 }
+.kp-mobile-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
 .kp-mobile-account { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
 .kp-mobile-account .kp-nav-link { justify-content: center; width: 100%; border: 1px solid var(--kp-border); }
 .kp-mobile-account .kp-nav-cta { justify-content: center; width: 100%; }
@@ -711,4 +718,41 @@
 
 :root[data-color-mode="dark"] .kp-support-panel > a {
   color: var(--ui-theme-ink);
+}
+
+:root[data-color-mode="dark"] .kp-nav-cta {
+  background: var(--ui-theme-action);
+  color: var(--ui-theme-on-action);
+  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-color-mode="dark"] .kp-nav-cta:hover {
+  background: var(--ui-theme-action-hover);
+}
+
+:root[data-color-mode="dark"] .kp-marketing-shell .kp-button {
+  background: var(--ui-theme-action);
+  border-color: var(--ui-theme-action);
+  color: var(--ui-theme-on-action);
+  box-shadow: 0 4px 16px -3px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-color-mode="dark"] .kp-marketing-shell .kp-button:hover {
+  background: var(--ui-theme-action-hover);
+  border-color: var(--ui-theme-action-hover);
+}
+
+:root[data-color-mode="dark"] .kp-marketing-shell .kp-button--outline {
+  background: transparent;
+  color: var(--ui-theme-gold);
+  border-color: var(--ui-theme-gold);
+  box-shadow: none;
+}
+
+:root[data-color-mode="dark"] .kp-marketing-shell .kp-button--outline:hover {
+  background: var(--ui-theme-action-soft);
+}
+
+:root[data-color-mode="dark"] .kp-marketing-shell .kp-text-link {
+  color: var(--ui-theme-gold);
 }

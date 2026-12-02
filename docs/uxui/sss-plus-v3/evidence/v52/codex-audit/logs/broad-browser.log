@@ -1,0 +1,64 @@
+Running 51 tests using 1 worker
+
+node : (node:10752) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:2 char:318
++ ... xcellence'; node node_modules/@playwright/test/cli.js test -c playwri ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:10752) Wa... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 tests\e2e\excellence.spec.js:13:1 › only the event dashboard requests the chart engine (11.1s)
+  ok  2 tests\e2e\excellence.spec.js:31:1 › wizard gates, back navigation, session recovery and one partial backend draft (2.7s)
+  ok  3 tests\e2e\excellence.spec.js:54:1 › all five wizard steps submit once and recover a failed cover upload (2.6s)
+  ok  4 tests\e2e\excellence.spec.js:105:1 › failed studio autosave survives reload and recovers only after explicit restore (7.4s)
+  ok  5 tests\e2e\excellence.spec.js:129:1 › flat continuous studio editing, acknowledged save, library favorites and recovery (4.6s)
+  ok  6 tests\e2e\excellence.spec.js:154:1 › excellence before and after production captures (26.8s)
+  ok  7 tests\e2e\excellence.spec.js:201:1 › responsive bilingual themes, keyboard panels, reflow and scoped Axe (1.2m)
+  ok  8 tests\e2e\excellence.spec.js:267:1 › production preview readiness, layout shifts and long tasks (15.4s)
+  ok  9 tests\e2e\excellence.spec.js:297:1 › studio toolbar and flat editor controls stay reachable in short and zoom-equivalent windows (1.9s)
+  ok 10 tests\e2e\excellence.spec.js:310:1 › PWA manifest keeps standalone identity and no private service-worker cache (1.1s)
+  ok 11 tests\e2e\marketing-pages.spec.js:38:3 › / km keeps shared chrome and fits all required widths (2.2s)
+  ok 12 tests\e2e\marketing-pages.spec.js:38:3 › /templates km keeps shared chrome and fits all required widths (1.9s)
+  ok 13 tests\e2e\marketing-pages.spec.js:38:3 › /pricing km keeps shared chrome and fits all required widths (1.6s)
+  ok 14 tests\e2e\marketing-pages.spec.js:38:3 › /contact km keeps shared chrome and fits all required widths (1.5s)
+  ok 15 tests\e2e\marketing-pages.spec.js:38:3 › / en keeps shared chrome and fits all required widths (1.8s)
+  ok 16 tests\e2e\marketing-pages.spec.js:38:3 › /templates en keeps shared chrome and fits all required widths (1.3s)
+  ok 17 tests\e2e\marketing-pages.spec.js:38:3 › /pricing en keeps shared chrome and fits all required widths (1.3s)
+  ok 18 tests\e2e\marketing-pages.spec.js:38:3 › /contact en keeps shared chrome and fits all required widths (1.2s)
+  ok 19 tests\e2e\marketing-pages.spec.js:70:1 › public discovery shows public catalog prices and requires authentication for package selection (941ms)
+  ok 20 tests\e2e\marketing-pages.spec.js:79:1 › authenticated offers retain currency, unavailable amounts and exact feature flags (1.1s)
+  ok 21 tests\e2e\marketing-pages.spec.js:97:1 › package loading, failure, retry and empty catalog have recoverable states (984ms)
+  ok 22 tests\e2e\marketing-pages.spec.js:113:1 › an unauthorized package response never exposes offers or redirects into checkout (923ms)
+  ok 23 tests\e2e\marketing-pages.spec.js:127:1 › contact focuses invalid fields and waits for acknowledged delivery without double submits (1.2s)
+  ok 24 tests\e2e\marketing-pages.spec.js:157:39 › contact HTTP 429 keeps the draft and supports retry (1.1s)
+  ok 25 tests\e2e\marketing-pages.spec.js:157:39 › contact HTTP 502 keeps the draft and supports retry (1.1s)
+  ok 26 tests\e2e\marketing-pages.spec.js:157:39 › contact HTTP 503 keeps the draft and supports retry (1.1s)
+  ok 27 tests\e2e\marketing-pages.spec.js:170:1 › contact rejects an unacknowledged response and translates the retained draft (1.1s)
+  ok 28 tests\e2e\marketing-pages.spec.js:185:1 › home pricing/help and the guest fixture lead to real destinations without legacy resources (1.7s)
+  ok 29 tests\e2e\signature.spec.js:12:1 › capture signature workspaces against synthetic data (27.3s)
+  ok 30 tests\e2e\signature.spec.js:54:1 › inspect protected preview with fixture data (916ms)
+  ok 31 tests\e2e\signature.spec.js:64:1 › stable search geometry, one reset, mobile focus and nested navigation (6.8s)
+  ok 32 tests\e2e\signature.spec.js:99:1 › chart data, currency deep links and report filter history stay consistent (6.4s)
+  ok 33 tests\e2e\signature.spec.js:133:1 › responsive navigation, charts and controls across bilingual themes (1.4m)
+  -  34 tests\e2e\signature.spec.js:155:1 › bounded production-preview performance comparison
+  ok 35 tests\e2e\signature.spec.js:204:1 › zoom-equivalent reflow and short dialog actions remain usable (12.9s)
+  ok 36 tests\e2e\signature.spec.js:223:1 › collection status summary filters the complete authorized event list (1.9s)
+  ok 37 tests\e2e\studio-iconic.spec.js:5:1 › wide tablet switches between split and focused editing without losing the draft (3.8s)
+  ok 38 tests\e2e\studio-iconic.spec.js:25:1 › mobile preview returns keyboard focus to the edited field (3.6s)
+  ok 39 tests\e2e\studio-iconic.spec.js:47:1 › switching templates hides unsupported controls and synchronizes the real Essential preview (8.1s)
+  ok 40 tests\e2e\v50-template-matrix.spec.js:15:3 › canonical Studio templates have clean forms in km light (27.7s)
+  ok 41 tests\e2e\v50-template-matrix.spec.js:15:3 › canonical Studio templates have clean forms in km dark (19.7s)
+  ok 42 tests\e2e\v50-template-matrix.spec.js:15:3 › canonical Studio templates have clean forms in en light (19.5s)
+  ok 43 tests\e2e\v50-template-matrix.spec.js:15:3 › canonical Studio templates have clean forms in en dark (18.9s)
+  ok 44 tests\e2e\v51-dashboard-audit.spec.js:11:1 › dashboard charts use recorded data, keyboard legends, dated stacks and truthful failures (13.0s)
+  ok 45 tests\e2e\v51-dashboard-audit.spec.js:85:1 › every supported Studio category exposes its form groups directly (3.6s)
+  ok 46 tests\e2e\v51-redesign.spec.js:66:1 › captures V5.1 after baseline matrix and verifies Axe + zero horizontal overflow across public & workspace routes (22.0s)
+  ok 47 tests\e2e\v51-redesign.spec.js:169:1 › verifies real first-page posters, interactive switcher, filters and chart-isolation boundary (4.5s)
+  ok 48 tests\e2e\v51-redesign.spec.js:218:1 › checks zero horizontal overflow across all responsive viewports on key pages (1.9s)
+  ok 49 tests\e2e\v52-independent-audit.spec.js:8:1 › catalog progressive loading survives reload, direct links and browser history (1.7s)
+  ok 50 tests\e2e\v52-independent-audit.spec.js:29:1 › every canonical Studio design exposes each active category as a flat form (32.0s)
+  ok 51 tests\e2e\v52-independent-audit.spec.js:52:1 › live hero preview rejects a renderer with a broken image and recovers through retry (1.5s)
+
+  1 skipped
+  50 passed (8.2m)

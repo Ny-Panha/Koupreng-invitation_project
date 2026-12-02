@@ -38,6 +38,7 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const dialog = useRef(null);
+  const menuTriggerRef = useRef(null);
   const { isAuthenticated, logout } = useAuth();
   const { lang, setLang } = useLanguageStore();
   const location = useLocation();
@@ -45,7 +46,12 @@ export default function Header() {
   const copy = (km, en) => lang === "en" ? en : km;
   const items = [["/", copy("ទំព័រដើម", "Home")], ["/templates", copy("គំរូសន្លឹកការ", "Templates")], ["/pricing", copy("កញ្ចប់ និងសិទ្ធិ", "Packages & access")], ["/contact", copy("ទំនាក់ទំនង", "Contact")]];
   const active = (path) => path === "/" ? location.pathname === "/" : location.pathname === path || location.pathname.startsWith(path + "/");
-  const closeMenu = () => dialog.current?.close();
+  const closeMenu = (restoreFocus = false) => {
+    dialog.current?.close();
+    if (restoreFocus) {
+      requestAnimationFrame(() => menuTriggerRef.current?.focus({ preventScroll: true }));
+    }
+  };
   const containMenuFocus = (event) => {
     if (event.key !== "Tab" || !dialog.current) return;
     const controls = [...dialog.current.querySelectorAll('a[href], button:not([disabled])')].filter((node) => node.getClientRects().length);
@@ -84,9 +90,9 @@ export default function Header() {
   const desktopLanguageControl = <LanguageSwitch lang={lang} setLang={setLang} copy={copy} pillId="kp-lang-pill-desktop" />;
   const mobileLanguageControl = <LanguageSwitch lang={lang} setLang={setLang} copy={copy} pillId="kp-lang-pill-mobile" />;
   const account = isAuthenticated ? (
-    <><button type="button" className="kp-nav-link" onClick={() => { closeMenu(); logout(); navigate("/"); }}>{copy("ចាកចេញ", "Log out")}</button><Link to="/dashboard" className="kp-nav-cta" onClick={closeMenu}>{copy("ផ្ទាំងគ្រប់គ្រង", "Dashboard")}<ArrowUpRight size={16} aria-hidden="true" /></Link></>
+    <><button type="button" className="kp-nav-link" onClick={() => { closeMenu(false); logout(); navigate("/"); }}>{copy("ចាកចេញ", "Log out")}</button><Link to="/dashboard" className="kp-nav-cta" onClick={() => closeMenu(false)}>{copy("ផ្ទាំងគ្រប់គ្រង", "Dashboard")}<ArrowUpRight size={16} aria-hidden="true" /></Link></>
   ) : (
-    <><Link to="/login" className="kp-nav-link" onClick={closeMenu}>{copy("ចូលគណនី", "Log in")}</Link><Link to="/app/events/new" className="kp-nav-cta" onClick={closeMenu}>{copy("បង្កើតសន្លឹកការ", "Create invitation")}<ArrowUpRight size={16} aria-hidden="true" /></Link></>
+    <><Link to="/login" className="kp-nav-link" onClick={() => closeMenu(false)}>{copy("ចូលគណនី", "Log in")}</Link><Link to="/app/events/new" className="kp-nav-cta" onClick={() => closeMenu(false)}>{copy("បង្កើតសន្លឹកការ", "Create invitation")}<ArrowUpRight size={16} aria-hidden="true" /></Link></>
   );
 
   return (
@@ -116,15 +122,15 @@ export default function Header() {
           </nav>
           <div className="kp-desktop-actions">{desktopLanguageControl}<DisplayPreferences language={false}/>{account}</div>
           <div className="kp-mobile-preferences"><DisplayPreferences compact /></div>
-          <button className="kp-menu-trigger" type="button" aria-label={copy("បើកម៉ឺនុយ", "Open navigation menu")} aria-expanded={menuOpen} aria-controls="public-mobile-navigation" onClick={event => { event.currentTarget.focus(); dialog.current.showModal(); setMenuOpen(true); }}><Menu size={22} aria-hidden="true" /></button>
+          <button ref={menuTriggerRef} className="kp-menu-trigger" type="button" aria-label={copy("បើកម៉ឺនុយ", "Open navigation menu")} aria-expanded={menuOpen} aria-controls="public-mobile-navigation" onClick={event => { event.currentTarget.focus(); dialog.current.showModal(); setMenuOpen(true); }}><Menu size={22} aria-hidden="true" /></button>
         </div>
       </header>
       {/* Native modality, Escape and focus return; explicit Tab wrap stays inside. */}
-      <dialog ref={dialog} id="public-mobile-navigation" className="kp-mobile-dialog" aria-labelledby="kp-menu-title" onKeyDown={containMenuFocus} onClose={() => setMenuOpen(false)} onClick={(event) => { if (event.target === dialog.current) closeMenu(); }}>
+      <dialog ref={dialog} id="public-mobile-navigation" className="kp-mobile-dialog" aria-labelledby="kp-menu-title" onKeyDown={containMenuFocus} onCancel={(event) => { event.preventDefault(); closeMenu(true); }} onClose={() => setMenuOpen(false)} onClick={(event) => { if (event.target === dialog.current) closeMenu(true); }}>
         <div className="kp-mobile-inner">
-          <div className="kp-mobile-head"><h2 id="kp-menu-title" aria-label={copy("ម៉ឺនុយ", "Navigation")}><BrandLogo variant="compact" decorative /></h2><button type="button" className="kp-menu-close" aria-label={copy("បិទម៉ឺនុយ", "Close navigation menu")} onClick={closeMenu} autoFocus><X aria-hidden="true" /></button></div>
-          <nav aria-label={copy("ម៉ឺនុយទូរស័ព្ទ", "Mobile navigation")}>{items.map(([path, label]) => <Link key={path} to={path} aria-current={active(path) ? "page" : undefined} onClick={closeMenu}>{label}<ArrowUpRight size={20} aria-hidden="true" /></Link>)}</nav>
-          {mobileLanguageControl}<div className="kp-mobile-account">{account}</div>
+          <div className="kp-mobile-head"><h2 id="kp-menu-title" aria-label={copy("ម៉ឺនុយ", "Navigation")}><BrandLogo variant="compact" decorative /></h2><button type="button" className="kp-menu-close" aria-label={copy("បិទម៉ឺនុយ", "Close navigation menu")} onClick={() => closeMenu(true)} autoFocus><X aria-hidden="true" /></button></div>
+          <nav aria-label={copy("ម៉ឺនុយទូរស័ព្ទ", "Mobile navigation")}>{items.map(([path, label]) => <Link key={path} to={path} aria-current={active(path) ? "page" : undefined} onClick={() => closeMenu(false)}>{label}<ArrowUpRight size={20} aria-hidden="true" /></Link>)}</nav>
+          <div className="kp-mobile-controls-row">{mobileLanguageControl}<DisplayPreferences language={false} compact /></div><div className="kp-mobile-account">{account}</div>
         </div>
       </dialog>
     </MotionConfig>

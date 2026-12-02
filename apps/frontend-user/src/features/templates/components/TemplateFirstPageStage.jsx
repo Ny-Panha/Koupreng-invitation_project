@@ -80,17 +80,36 @@ function FirstPageViewport({
     }
 
     setReady(false);
+    let previewDocument;
+    const imageFailed = (event) => {
+      if (event.target?.tagName === "IMG") setFailed(true);
+    };
     const timeout = window.setTimeout(() => setFailed(true), 18000);
     const poll = window.setInterval(() => {
       try {
         const doc = iframeRef.current?.contentDocument;
         if (!doc || doc.readyState === "loading") return;
+        if (previewDocument !== doc) {
+          previewDocument?.removeEventListener("error", imageFailed, true);
+          previewDocument = doc;
+          doc.addEventListener("error", imageFailed, true);
+        }
         if (doc.querySelector(".kp-template-unavailable, main.public-state")) {
           setFailed(true);
           return;
         }
         const matched = doc.querySelector(preview.readySelector);
         if (!matched?.firstElementChild || matched.querySelector(".k-loading-region")) return;
+        if (matched.querySelector('[role="alert"]')) {
+          setFailed(true);
+          return;
+        }
+        const images = [...matched.querySelectorAll("img")];
+        if (images.some((img) => img.complete && img.naturalWidth === 0)) {
+          setFailed(true);
+          return;
+        }
+        if (images.some((img) => img.loading !== "lazy" && !img.complete) || doc.fonts?.status === "loading") return;
         window.clearTimeout(timeout);
         window.clearInterval(poll);
         setReady(true);
@@ -102,6 +121,7 @@ function FirstPageViewport({
     return () => {
       window.clearTimeout(timeout);
       window.clearInterval(poll);
+      previewDocument?.removeEventListener("error", imageFailed, true);
     };
   }, [canLoad, failed, preview.readySelector, attempt]);
 

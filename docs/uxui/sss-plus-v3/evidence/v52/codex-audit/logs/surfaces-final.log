@@ -1,0 +1,14 @@
+Running 2 tests using 1 worker
+
+node : (node:9804) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:2 char:156
++ ... -surfaces'; node node_modules/@playwright/test/cli.js test -c playwri ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:9804) War... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 tests\e2e\v52-verification.spec.js:63:1 › V5.2 public marketing, templates, pricing, contact & accessibility (11.1s)
+  ok 2 tests\e2e\v52-verification.spec.js:150:1 › V5.2 dashboard grid alignment, charts, studio flat panels & wizard first-page stage (8.7s)
+
+  2 passed (20.7s)

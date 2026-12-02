@@ -1,0 +1,17 @@
+HTTP 503 http://127.0.0.1:4253/api/v1/templates/slug/khmer-golden-canva-inspired-wedding
+[
+  'រូបភាពមិនអាចផ្ទុកបាន / An invitation image could not be loaded. Check the image or reload this preview to retry.'
+]
+IMAGE_ERRORS [
+  {
+    src: '/invitations/khmer-golden-canva-inspired/cover-card.svg',
+    html: '<img class="cover-bg-media" alt="" decoding="async" src="/invitations/khmer-golden-canva-inspired/cover-card.svg" style="object-position: 50% 50%;">'
+  }
+]
+[
+  {
+    src: 'http://127.0.0.1:4253/invitations/canva-khmer/CoverKhmer.svg',
+    complete: true,
+    width: 1366
+  }
+]

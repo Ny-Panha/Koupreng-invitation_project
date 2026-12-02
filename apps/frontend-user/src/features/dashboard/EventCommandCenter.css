@@ -17,9 +17,14 @@
 .overview-analytics-row {
   grid-area: funnel;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
   gap: clamp(14px, 2vw, 20px);
   align-items: stretch;
+}
+@media (min-width: 960px) {
+  .overview-analytics-row:has(> :nth-child(3)) > .overview-analytics-card--funnel {
+    grid-column: 1 / -1;
+  }
 }
 .dash-wrapper .overview-command-center .workspace-section {
   background: var(--ui-theme-surface);
@@ -62,8 +67,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 8px;
+  margin-top: 10px;
   margin-bottom: 10px;
 }
 .overview-segmented {

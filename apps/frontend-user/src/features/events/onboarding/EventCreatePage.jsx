@@ -41,6 +41,7 @@ import { fieldStep, validateWizardStep } from "./wizardSteps";
 import { generateSecureUuid } from "@/shared/utils/uuid";
 import EventFields from "./EventFields.jsx";
 import EventPhotoUpload from "./EventPhotoUpload.jsx";
+import TemplateFirstPageStage from "@/features/templates/components/TemplateFirstPageStage";
 import "@/shared/styles/workspace-ui.css";
 import "./EventCreatePage.css";
 import './EventWizard.css';
@@ -773,7 +774,15 @@ function EventCreateSession({ user }) {
                         className={`event-template-card ${String(templateId) === String(template.id) ? "is-selected" : ""}`}
                         key={template.id}
                       >
-                        <img src={template.thumbnailUrl || "/templates/event-essential.svg"} alt={template.name} loading="lazy" />
+                        <div className="event-template-stage">
+                          <TemplateFirstPageStage
+                            template={template}
+                            lang={en ? "en" : "km"}
+                            compact
+                            framed={false}
+                            label={`${template.name} — ${copy("ទំព័រដំបូងនៃសំបុត្រអញ្ជើញ", "First page preview")}`}
+                          />
+                        </div>
                         <div className="event-template-content">
                           <h3>{template.name}</h3>
                           <p>{STYLE_LABELS[template.category]?.[en ? 1 : 0] || template.category}</p>
@@ -1069,6 +1078,15 @@ function EventCreateSession({ user }) {
           <div className="event-create-specimen">
             <div className="event-specimen-media" aria-hidden="true">
               {photoPreviewUrl ? <img src={safeIntroMedia(photoPreviewUrl) || undefined} alt="" style={{ objectPosition: photoFocalPoint }} />
+                : selectedTemplate ? (
+                  <TemplateFirstPageStage
+                    template={selectedTemplate}
+                    lang={en ? "en" : "km"}
+                    compact
+                    framed={false}
+                    label={selectedTemplate.name}
+                  />
+                )
                 : <div className="event-specimen-monogram"><Calendar size={44} strokeWidth={1} /></div>}
             </div>
             <div className="event-specimen-caption">

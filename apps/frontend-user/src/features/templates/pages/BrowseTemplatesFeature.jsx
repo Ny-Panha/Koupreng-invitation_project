@@ -56,8 +56,16 @@ export default function BrowseTemplatesFeature() {
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [activeCategory, setActiveCategory] = useState("ALL");
-  const [searchQuery, setSearchQuery] = useState("");
+  const activeCategory = searchParams.get("category") || "ALL";
+  const searchQuery = searchParams.get("q") || "";
+  const setCatalogFilter = (key, value, replace = false) => {
+    const next = new URLSearchParams(searchParams);
+    if (!value || (key === "category" && value === "ALL")) next.delete(key);
+    else next.set(key, value);
+    setSearchParams(next, { replace, preventScrollReset: true });
+  };
+  const setActiveCategory = value => setCatalogFilter("category", value);
+  const setSearchQuery = value => setCatalogFilter("q", value, true);
 
   const categories = useMemo(() => [
     { id: "ALL", label: t("catAll") || (lang === "en" ? "All" : "ទាំងអស់") },
@@ -265,6 +273,7 @@ export default function BrowseTemplatesFeature() {
       </section>
 
       {/* Content Grid */}
+      {!loading && !error && <p className="tp-catalog-status" role="status">{lang === "en" ? `${filteredTemplates.length} designs` : `គំរូ ${filteredTemplates.length}`}</p>}
       {loading ? (
         <CardGridSkeleton variant="template" />
       ) : error ? (
@@ -282,6 +291,19 @@ export default function BrowseTemplatesFeature() {
             <article key={template.id} className="tb-card">
               {/* Media Preview */}
               <div className="tb-card-media">
+                <div className="tb-card-first-page">
+                  <TemplateFirstPageStage
+                    template={template}
+                    lang={lang}
+                    compact
+                    framed={false}
+                    label={`${template.name} — ${lang === "en" ? "First page preview" : "ទំព័រដំបូងនៃសំបុត្រអញ្ជើញ"}`}
+                  />
+                </div>
+              </div>
+
+              {/* Body Info */}
+              <div className="tb-card-body">
                 <div className="tb-card-badges">
                   {isPremium(template) && isUnlocked(template) ? (
                     <span className="tb-badge tb-badge--unlocked">
@@ -296,20 +318,6 @@ export default function BrowseTemplatesFeature() {
                     <span className="tb-badge tb-badge--cat">{categoryLabel(template)}</span>
                   )}
                 </div>
-
-                <div className="tb-card-first-page">
-                  <TemplateFirstPageStage
-                    template={template}
-                    lang={lang}
-                    compact
-                    framed={false}
-                    label={`${template.name} — ${lang === "en" ? "First page preview" : "ទំព័រដំបូងនៃសំបុត្រអញ្ជើញ"}`}
-                  />
-                </div>
-              </div>
-
-              {/* Body Info */}
-              <div className="tb-card-body">
                 <h3 className="tb-card-title">{template.name}</h3>
                 {template.description && (
                   <p className="tb-card-desc">{formatTemplateDescription(template.description)}</p>

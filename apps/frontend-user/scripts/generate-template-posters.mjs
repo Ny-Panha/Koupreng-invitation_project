@@ -13,7 +13,9 @@ const { chromium } = require('@playwright/test');
 
 const PORT = 4197;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
-const OUT_DIR = path.join(APP_DIR, 'public/images/marketing/previews');
+const OUT_DIR = process.env.POSTER_OUT_DIR
+  ? path.resolve(ROOT_DIR, process.env.POSTER_OUT_DIR)
+  : path.join(APP_DIR, 'public/images/marketing/previews');
 const DIST_DIR = path.resolve(ROOT_DIR, process.env.POSTER_DIST_DIR || 'apps/frontend-user/dist');
 
 const TARGETS = [
@@ -140,11 +142,24 @@ try {
         await document.fonts.ready;
         const imgs = Array.from(document.querySelectorAll('img'));
         await Promise.all(imgs.map((img) => {
-          if (img.complete) return Promise.resolve();
-          return new Promise((res) => {
-            img.addEventListener('load', res, { once: true });
-            img.addEventListener('error', res, { once: true });
-            setTimeout(res, 2500);
+          if (img.complete) {
+            if (!img.naturalWidth) throw new Error(`Broken poster image: ${img.getAttribute('src')}`);
+            return Promise.resolve();
+          }
+          // Offscreen lazy images are not part of the first page capture.
+          if (img.loading === 'lazy') return Promise.resolve();
+          return new Promise((resolve, reject) => {
+            const finish = (error) => {
+              clearTimeout(timer);
+              img.removeEventListener('load', loaded);
+              img.removeEventListener('error', failed);
+              if (error) reject(error); else resolve();
+            };
+            const loaded = () => finish();
+            const failed = () => finish(new Error(`Broken poster image: ${img.getAttribute('src')}`));
+            const timer = setTimeout(() => finish(new Error(`Poster image timed out: ${img.getAttribute('src')}`)), 10000);
+            img.addEventListener('load', loaded, { once: true });
+            img.addEventListener('error', failed, { once: true });
           });
         }));
       });
@@ -172,10 +187,11 @@ try {
 
       const diagnostics = await page.evaluate(() => ({
         unavailable: Boolean(document.querySelector('.kp-template-unavailable, main.public-state')),
+        rendererAlerts: Array.from(document.querySelectorAll('[data-template-id] [role="alert"]')).map(node => node.textContent.trim()),
         brokenImages: Array.from(document.querySelectorAll('img')).filter((img) => img.complete && img.naturalWidth === 0).map((img) => img.getAttribute('src')),
         headingText: (document.querySelector('h1, h2')?.textContent || '').trim().slice(0, 80),
       }));
-      if (diagnostics.unavailable || diagnostics.brokenImages.length) {
+      if (diagnostics.unavailable || diagnostics.brokenImages.length || diagnostics.rendererAlerts.length) {
         throw new Error(`Unable to capture ${target.id}/${lang}, ${JSON.stringify(diagnostics)}`);
       }
 

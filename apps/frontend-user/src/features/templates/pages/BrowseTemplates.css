@@ -318,10 +318,6 @@
 }
 
 .tb-card-badges {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  z-index: 3;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -337,32 +333,29 @@
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 
 .tb-badge--free {
-  background: #ecfdf5;
-  color: #065f46;
-  border: 1px solid rgba(5, 150, 105, 0.25);
+  background: var(--ui-theme-success-soft, #ecfdf5);
+  color: var(--ui-theme-success, #065f46);
+  border: 1px solid color-mix(in srgb, var(--ui-theme-success, #065f46) 24%, transparent);
 }
 
 .tb-badge--premium {
-  background: #fffbeb;
-  color: #92400e;
-  border: 1px solid rgba(217, 119, 6, 0.3);
+  background: var(--ui-theme-warning-soft, #fffbeb);
+  color: var(--ui-theme-warning, #92400e);
+  border: 1px solid color-mix(in srgb, var(--ui-theme-warning, #92400e) 26%, transparent);
 }
 
 .tb-badge--unlocked {
-  background: rgba(21, 128, 61, 0.95);
-  color: #ffffff;
-  backdrop-filter: blur(6px);
+  background: var(--ui-theme-accent, #1c3a32);
+  color: var(--ui-theme-accent-contrast, #f8f5ef);
 }
 
 .tb-badge--cat {
-  background: rgba(255, 255, 255, 0.92);
-  color: #334155;
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: var(--ui-theme-subtle, #f1ede4);
+  color: var(--ui-theme-muted, #4a554f);
+  border: 1px solid var(--ui-theme-border, rgba(0, 0, 0, 0.08));
 }
 
 /* Card Body */

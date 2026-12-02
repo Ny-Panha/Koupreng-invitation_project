@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { motion, MotionConfig } from "framer-motion";
 import { ArrowUpRight, Maximize2, Play, X } from "lucide-react";
 import PhoneFrame from "../../../shared/ui/PhoneFrame";
 import Modal from "../../../shared/ui/Modal";
@@ -103,6 +104,7 @@ function DemoDevice({
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <figure
       ref={root}
       className={`public-demo-device${large ? " public-demo-device--large" : ""}`}
@@ -112,6 +114,16 @@ function DemoDevice({
     >
       <div className="public-demo-backdrop" aria-hidden="true">
         <span className="public-demo-backdrop-ring" />
+        <svg className="public-demo-kbach public-demo-kbach--tl" width="44" height="44" viewBox="0 0 44 44" fill="none">
+          <path d="M4 34V16C4 9.373 9.373 4 16 4H34" stroke="currentColor" strokeWidth="1.2" />
+          <path d="M10 26V16C10 12.686 12.686 10 16 10H26" stroke="currentColor" strokeWidth="0.9" />
+          <circle cx="10" cy="10" r="2" fill="currentColor" />
+        </svg>
+        <svg className="public-demo-kbach public-demo-kbach--br" width="44" height="44" viewBox="0 0 44 44" fill="none">
+          <path d="M40 10V28C40 34.627 34.627 40 28 40H10" stroke="currentColor" strokeWidth="1.2" />
+          <path d="M34 18V28C34 31.314 31.314 34 28 34H18" stroke="currentColor" strokeWidth="0.9" />
+          <circle cx="34" cy="34" r="2" fill="currentColor" />
+        </svg>
       </div>
 
       {!large && (
@@ -126,7 +138,15 @@ function DemoDevice({
                 aria-pressed={activeItem}
                 onClick={() => onSelectTemplate(item)}
               >
-                {copy(item.labelKm, item.labelEn)}
+                {activeItem && (
+                  <motion.span
+                    layoutId="kp-hero-demo-pill"
+                    className="public-demo-switch-bg"
+                    transition={{ type: "spring", stiffness: 460, damping: 36 }}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="public-demo-switch-label">{copy(item.labelKm, item.labelEn)}</span>
               </button>
             );
           })}
@@ -203,6 +223,7 @@ function DemoDevice({
         {fullscreenNotice && <p role="status">{fullscreenNotice}</p>}
       </figcaption>
     </figure>
+    </MotionConfig>
   );
 }
 
