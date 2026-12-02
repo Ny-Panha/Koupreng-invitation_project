@@ -257,6 +257,7 @@ public class AdminManagementService {
         if (requestBody.getCode() != null && !requestBody.getCode().trim().equals(template.getCode())) {
             throw new ApiException(HttpStatus.CONFLICT, "An existing template's code cannot be changed");
         }
+        requireLegacyTemplate(template);
         applyTemplateRequest(template, requestBody);
         InvitationTemplate saved = templateRepository.save(template);
         auditLogService.logAdminAction(authentication, "TEMPLATE_UPDATED", "TEMPLATE", templateId,
@@ -267,6 +268,7 @@ public class AdminManagementService {
     @Transactional
     public AdminTemplateResponse activateTemplate(Authentication authentication, Long templateId, HttpServletRequest request) {
         InvitationTemplate template = requireTemplate(templateId);
+        requireLegacyTemplate(template);
         template.setStatus(TEMPLATE_STATUS_ACTIVE);
         InvitationTemplate saved = templateRepository.save(template);
         auditLogService.logAdminAction(authentication, "TEMPLATE_ACTIVATED", "TEMPLATE", templateId,
@@ -276,7 +278,8 @@ public class AdminManagementService {
 
     @Transactional
     public AdminTemplateResponse deactivateTemplate(Authentication authentication, Long templateId, HttpServletRequest request) {
-        InvitationTemplate template = requireTemplate(templateId);
+        InvitationTemplate template = templateRepository.findForUpdate(templateId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Template not found"));
         template.setStatus(TEMPLATE_STATUS_INACTIVE);
         InvitationTemplate saved = templateRepository.save(template);
         auditLogService.logAdminAction(authentication, "TEMPLATE_DEACTIVATED", "TEMPLATE", templateId,
@@ -292,6 +295,7 @@ public class AdminManagementService {
             HttpServletRequest request
     ) {
         InvitationTemplate template = requireTemplate(templateId);
+        requireLegacyTemplate(template);
         boolean isPremium = requestBody == null || requestBody.getPremium() == null || Boolean.TRUE.equals(requestBody.getPremium());
         template.setPremium(isPremium);
         InvitationTemplate saved = templateRepository.save(template);
@@ -303,6 +307,7 @@ public class AdminManagementService {
     @Transactional
     public void deleteTemplate(Authentication authentication, Long templateId, HttpServletRequest request) {
         InvitationTemplate template = requireTemplate(templateId);
+        requireLegacyTemplate(template);
         templateRepository.delete(template);
         auditLogService.logAdminAction(authentication, "TEMPLATE_DELETED", "TEMPLATE", templateId,
                 "Deleted template", request, Map.of("name", template.getName()));
@@ -1098,6 +1103,12 @@ public class AdminManagementService {
     private InvitationTemplate requireTemplate(Long templateId) {
         return templateRepository.findById(templateId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Template not found"));
+    }
+
+    private void requireLegacyTemplate(InvitationTemplate template) {
+        if (template.isCreative()) {
+            throw new ApiException(HttpStatus.CONFLICT, "Manage this template through Creative Studio");
+        }
     }
 
     private UserInvitation requireInvitation(Long invitationId) {

@@ -106,6 +106,18 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
 
     const broadcastSync = useCallback(() => {
         if (!iframeRef.current?.contentWindow) return;
+        if (merged?.tpl?.creativeVersionId != null) {
+            const view = merged.tpl.hostContent;
+            sendPreview({ type: "LIVE_PREVIEW_SYNC", data: {
+                creativeDocument: merged.tpl.creativeDocument, creativeHostPreview: true, creativePremium: merged.tpl.premium,
+                creativePreviewKey: previewKey, creativeOverrides: view.creativeOverrides, languageMode: view.languageMode,
+                title: view.title, guestName: view.guestName, hostName: view.hostName, groomName: view.groomName, brideName: view.brideName,
+                eventDate: view.eventDate, eventTime: view.eventTime, venueName: view.venueName, venueAddress: view.venueAddress,
+                googleMapUrl: view.googleMapUrl, storyText: view.storyText, coverImage: view.coverImage,
+                schedule: view.schedule, programDays: view.programDays, gallery: view.gallery, gift: view.gift,
+            } });
+            return;
+        }
         try {
             const rawDate = data.eventDate ?? data.event?.date ?? data.weddingDate;
             const draft = { ...data };
@@ -182,7 +194,7 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
         } catch {
             // ignore
         }
-    }, [data, eventId, videoEntitled, templateSlug, sendPreview]);
+    }, [data, eventId, videoEntitled, templateSlug, sendPreview, merged, previewKey]);
     const synchronizeLoadedPreview = usePreviewSyncRetries(broadcastSync);
 
     useEffect(() => {
@@ -338,7 +350,7 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
                             key={previewKey}
                             ref={iframeRef}
                             allow="clipboard-write; clipboard-read; autoplay"
-                            src={buildPreviewUrl(`/templates/${templateSlug}/preview?embed=true`, previewSession)}
+                            src={buildPreviewUrl(`/templates/${merged?.tpl?.creativeVersionId != null ? "creative-canvas" : templateSlug}/preview?embed=true`, previewSession)}
                             className="w-full h-full border-0 bg-zinc-950"
                             title={en ? "Live User Template Preview" : "មើលគំរូសំបុត្រអញ្ជើញផ្ទាល់"}
                             onLoad={() => {

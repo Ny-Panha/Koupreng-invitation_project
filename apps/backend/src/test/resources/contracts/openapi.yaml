@@ -1365,6 +1365,68 @@ paths:
                 $ref: "#/components/schemas/ApiResponseVoid"
       security:
       - bearerAuth: []
+  /api/v1/admin/templates/creative/{id}:
+    get:
+      tags:
+      - creative-template-controller
+      summary: Get Creative Draft
+      operationId: getCreativeDraft
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseDraft"
+    put:
+      tags:
+      - creative-template-controller
+      summary: Save Creative Draft
+      operationId: saveCreativeDraft
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveDraft"
+            examples:
+              creativeDocument:
+                summary: Save or validate a design using its current draft revision
+                value:
+                  revision: 0
+                  name: Garden invitation
+                  document:
+                    schemaVersion: 1
+                    rendererMode: creative
+                    theme: {}
+                    components:
+                    - id: headline
+                      type: HEADING
+                      props:
+                        binding: event.title
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseDraft"
   /api/v1/admin/packages/{packageId}:
     put:
       tags:
@@ -4427,6 +4489,238 @@ paths:
                 $ref: "#/components/schemas/ApiResponseAdminTemplateResponse"
       security:
       - bearerAuth: []
+  /api/v1/admin/templates/creative:
+    post:
+      tags:
+      - creative-template-controller
+      summary: Create Creative Template
+      operationId: createCreativeTemplate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Create"
+            examples:
+              creativeDraft:
+                summary: "Create a fictional, private Creative Studio draft"
+                value:
+                  name: Garden invitation
+                  code: garden-invitation-demo
+                  category: FLORAL
+                  premium: false
+                  price: 0
+                  currency: USD
+                  supportedEventTypes:
+                  - WEDDING
+                  supportedLanguages:
+                  - KH
+                  - EN
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseDraft"
+  /api/v1/admin/templates/creative/{id}/versions/{versionId}/restore:
+    post:
+      tags:
+      - creative-template-controller
+      summary: Restore Creative Version
+      operationId: restoreCreativeVersion
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: activate
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Publish"
+            examples:
+              creativeRevision:
+                summary: Use the revision returned by Creative Studio
+                value:
+                  revision: 1
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseDraft"
+  /api/v1/admin/templates/creative/{id}/validate:
+    post:
+      tags:
+      - creative-template-controller
+      summary: Validate Creative Draft
+      operationId: validateCreativeDraft
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveDraft"
+            examples:
+              creativeDocument:
+                summary: Save or validate a design using its current draft revision
+                value:
+                  revision: 0
+                  name: Garden invitation
+                  document:
+                    schemaVersion: 1
+                    rendererMode: creative
+                    theme: {}
+                    components:
+                    - id: headline
+                      type: HEADING
+                      props:
+                        binding: event.title
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseValidation"
+  /api/v1/admin/templates/creative/{id}/publish:
+    post:
+      tags:
+      - creative-template-controller
+      summary: Publish Creative Template
+      operationId: publishCreativeTemplate
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Publish"
+            examples:
+              creativeRevision:
+                summary: Use the revision returned by Creative Studio
+                value:
+                  revision: 1
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseDraft"
+  /api/v1/admin/templates/creative/presets:
+    get:
+      tags:
+      - creative-template-controller
+      summary: List Creative Presets
+      operationId: listCreativePresets
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListPreset"
+    post:
+      tags:
+      - creative-template-controller
+      summary: Save Creative Preset
+      operationId: saveCreativePreset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavePreset"
+            examples:
+              headingPreset:
+                summary: Save a reusable event heading
+                value:
+                  name: Event heading
+                  category: Typography
+                  component:
+                    id: headline
+                    type: HEADING
+                    props:
+                      binding: event.title
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponsePreset"
+  /api/v1/admin/templates/creative/assets:
+    get:
+      tags:
+      - creative-template-controller
+      summary: List Creative Assets
+      operationId: listCreativeAssets
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListAsset"
+    post:
+      tags:
+      - creative-template-controller
+      summary: Upload Creative Asset
+      operationId: uploadCreativeAsset
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                metadata:
+                  $ref: "#/components/schemas/AssetInput"
+              required:
+              - file
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseAsset"
   /api/v1/admin/template-payments/telegram-detect:
     post:
       tags:
@@ -5300,6 +5594,75 @@ paths:
                 $ref: "#/components/schemas/ApiResponseAdminTemplateResponse"
       security:
       - bearerAuth: []
+  /api/v1/admin/templates/creative/presets/{id}:
+    patch:
+      tags:
+      - creative-template-controller
+      summary: Update Creative Preset
+      operationId: updateCreativePreset
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PresetStatus"
+            examples:
+              favoritePreset:
+                summary: Mark an active preset as a favorite
+                value:
+                  favorite: true
+                  archived: false
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponsePreset"
+  /api/v1/admin/templates/creative/assets/{id}:
+    patch:
+      tags:
+      - creative-template-controller
+      summary: Update Creative Asset
+      operationId: updateCreativeAsset
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssetUpdate"
+            examples:
+              updateAsset:
+                summary: Update the display metadata of an uploaded asset
+                value:
+                  name: Reception flowers
+                  collection: Botanical
+                  tags: "flowers, reception"
+                  favorite: true
+                  archived: false
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseAsset"
   /api/v1/admin/packages/{packageId}/toggle-visibility:
     patch:
       tags:
@@ -7399,6 +7762,40 @@ paths:
                 $ref: "#/components/schemas/ApiResponseListInvitationResponse"
       security:
       - bearerAuth: []
+  /api/v1/admin/templates/creative/{id}/versions:
+    get:
+      tags:
+      - creative-template-controller
+      summary: List Creative Versions
+      operationId: listCreativeVersions
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListVersion"
+  /api/v1/admin/templates/creative/contract:
+    get:
+      tags:
+      - creative-template-controller
+      summary: Get Creative Contract
+      operationId: getCreativeContract
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseMapStringObject"
   /api/v1/admin/template-payments:
     get:
       tags:
@@ -9290,6 +9687,13 @@ components:
           type: string
         templateName:
           type: string
+        creativeVersionId:
+          type: integer
+          format: int64
+        creativeDocument:
+          type: string
+        creativePremium:
+          type: boolean
         organizationId:
           type: integer
           format: int64
@@ -9776,6 +10180,8 @@ components:
           type: string
         code:
           type: string
+        creative:
+          type: boolean
         category:
           type: string
           enum:
@@ -9834,6 +10240,52 @@ components:
         timestamp:
           type: string
           format: date-time
+    SaveDraft:
+      type: object
+      properties:
+        revision:
+          type: integer
+          format: int64
+          minimum: 0
+        name:
+          type: string
+          maxLength: 255
+          minLength: 0
+        document:
+          type: object
+          additionalProperties: {}
+      required:
+      - document
+      - name
+      - revision
+    ApiResponseDraft:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/Draft"
+        timestamp:
+          type: string
+          format: date-time
+    Draft:
+      type: object
+      properties:
+        template:
+          $ref: "#/components/schemas/AdminTemplateResponse"
+        revision:
+          type: integer
+          format: int64
+        draftName:
+          type: string
+        document:
+          type: object
+          additionalProperties: {}
+        activeVersionId:
+          type: integer
+          format: int64
     SubscriptionPackageRequest:
       type: object
       properties:
@@ -11504,6 +11956,249 @@ components:
         timestamp:
           type: string
           format: date-time
+    Create:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          minLength: 0
+        code:
+          type: string
+          maxLength: 100
+          minLength: 0
+          pattern: "[a-z][a-z0-9]*(?:-[a-z0-9]+)*"
+        category:
+          type: string
+          enum:
+          - MODERN
+          - TRADITIONAL
+          - MINIMALIST
+          - FLORAL
+          - LUXURY
+          - OTHER
+        description:
+          type: string
+          maxLength: 1400
+          minLength: 0
+        thumbnailUrl:
+          type: string
+          maxLength: 1000
+          minLength: 0
+        premium:
+          type: boolean
+        price:
+          type: number
+          minimum: 0
+        currency:
+          type: string
+          minLength: 1
+          pattern: USD|KHR
+        supportedEventTypes:
+          type: array
+          items:
+            type: string
+            enum:
+            - WEDDING
+            - ENGAGEMENT
+            - BIRTHDAY
+            - ANNIVERSARY
+            - CORPORATE
+            - OTHER
+          maxItems: 6
+          minItems: 0
+          uniqueItems: true
+        supportedLanguages:
+          type: array
+          items:
+            type: string
+            pattern: KH|EN|BOTH
+          maxItems: 3
+          minItems: 0
+          uniqueItems: true
+        document:
+          type: object
+          additionalProperties: {}
+      required:
+      - category
+      - code
+      - currency
+      - name
+      - supportedEventTypes
+      - supportedLanguages
+    Publish:
+      type: object
+      properties:
+        revision:
+          type: integer
+          format: int64
+          minimum: 0
+      required:
+      - revision
+    ApiResponseValidation:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/Validation"
+        timestamp:
+          type: string
+          format: date-time
+    Validation:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        warnings:
+          type: array
+          items:
+            type: string
+    SavePreset:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          minLength: 0
+        category:
+          type: string
+          maxLength: 80
+          minLength: 0
+        description:
+          type: string
+          maxLength: 500
+          minLength: 0
+        component:
+          type: object
+          additionalProperties: {}
+      required:
+      - category
+      - component
+      - name
+    ApiResponsePreset:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/Preset"
+        timestamp:
+          type: string
+          format: date-time
+    Preset:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        componentJson:
+          type: string
+        favorite:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    AssetInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 180
+          minLength: 0
+        collection:
+          type: string
+          maxLength: 80
+          minLength: 0
+        tags:
+          type: string
+          maxLength: 255
+          minLength: 0
+        source:
+          type: string
+          maxLength: 500
+          minLength: 0
+        author:
+          type: string
+          maxLength: 180
+          minLength: 0
+        license:
+          type: string
+          maxLength: 180
+          minLength: 0
+        attribution:
+          type: string
+          maxLength: 500
+          minLength: 0
+        commercialUse:
+          type: boolean
+        redistribution:
+          type: boolean
+      required:
+      - author
+      - license
+      - name
+      - source
+    ApiResponseAsset:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/Asset"
+        timestamp:
+          type: string
+          format: date-time
+    Asset:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        kind:
+          type: string
+        mimeType:
+          type: string
+        size:
+          type: integer
+          format: int64
+        url:
+          type: string
+        collection:
+          type: string
+        tags:
+          type: string
+        source:
+          type: string
+        author:
+          type: string
+        license:
+          type: string
+        attribution:
+          type: string
+        commercialUse:
+          type: boolean
+        redistribution:
+          type: boolean
+        favorite:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
     TelegramDetectPaymentRequest:
       type: object
       properties:
@@ -11863,6 +12558,34 @@ components:
       properties:
         premium:
           type: boolean
+    PresetStatus:
+      type: object
+      properties:
+        favorite:
+          type: boolean
+        archived:
+          type: boolean
+    AssetUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 180
+          minLength: 0
+        collection:
+          type: string
+          maxLength: 80
+          minLength: 0
+        tags:
+          type: string
+          maxLength: 255
+          minLength: 0
+        favorite:
+          type: boolean
+        archived:
+          type: boolean
+      required:
+      - name
     NotificationStatusUpdateRequest:
       type: object
       properties:
@@ -11933,6 +12656,11 @@ components:
         slug:
           type: string
         name:
+          type: string
+        creativeVersionId:
+          type: integer
+          format: int64
+        creativeDocument:
           type: string
         category:
           type: string
@@ -12299,6 +13027,13 @@ components:
           type: string
         templateName:
           type: string
+        creativeVersionId:
+          type: integer
+          format: int64
+        creativeDocument:
+          type: string
+        creativePremium:
+          type: boolean
         title:
           type: string
         slug:
@@ -13923,6 +14658,62 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AdminTemplateResponse"
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponseListVersion:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Version"
+        timestamp:
+          type: string
+          format: date-time
+    Version:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        number:
+          type: integer
+          format: int32
+        name:
+          type: string
+        publishedAt:
+          type: string
+          format: date-time
+    ApiResponseListPreset:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Preset"
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponseListAsset:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Asset"
         timestamp:
           type: string
           format: date-time

@@ -447,6 +447,54 @@ final class OpenApiExamples {
             case "AdminUpdateUserStatusRequest" -> one("activateUser", "Activate a user account", """
                     {"status":"ACTIVE"}
                     """);
+            case "Create" -> one("creativeDraft", "Create a fictional, private Creative Studio draft", """
+                    {
+                      "name": "Garden invitation",
+                      "code": "garden-invitation-demo",
+                      "category": "FLORAL",
+                      "premium": false,
+                      "price": 0,
+                      "currency": "USD",
+                      "supportedEventTypes": ["WEDDING"],
+                      "supportedLanguages": ["KH", "EN"]
+                    }
+                    """);
+            case "SaveDraft" -> one("creativeDocument", "Save or validate a design using its current draft revision", """
+                    {
+                      "revision": 0,
+                      "name": "Garden invitation",
+                      "document": {
+                        "schemaVersion": 1,
+                        "rendererMode": "creative",
+                        "theme": {},
+                        "components": [
+                          {"id": "headline", "type": "HEADING", "props": {"binding": "event.title"}}
+                        ]
+                      }
+                    }
+                    """);
+            case "Publish" -> one("creativeRevision", "Use the revision returned by Creative Studio", """
+                    {"revision": 1}
+                    """);
+            case "SavePreset" -> one("headingPreset", "Save a reusable event heading", """
+                    {
+                      "name": "Event heading",
+                      "category": "Typography",
+                      "component": {"id": "headline", "type": "HEADING", "props": {"binding": "event.title"}}
+                    }
+                    """);
+            case "PresetStatus" -> one("favoritePreset", "Mark an active preset as a favorite", """
+                    {"favorite": true, "archived": false}
+                    """);
+            case "AssetUpdate" -> one("updateAsset", "Update the display metadata of an uploaded asset", """
+                    {
+                      "name": "Reception flowers",
+                      "collection": "Botanical",
+                      "tags": "flowers, reception",
+                      "favorite": true,
+                      "archived": false
+                    }
+                    """);
             case "AdminTemplateRequest" -> one("demoTemplate", "Create a fictional wedding template", """
                     {
                       "name": "Koupreng Demo Wedding",

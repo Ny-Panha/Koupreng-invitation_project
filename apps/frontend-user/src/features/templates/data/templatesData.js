@@ -741,6 +741,11 @@ export function registerDynamicTemplates(catalogList) {
 }
 
 export function templateFromCatalogItem(item) {
+        if (item.creativeVersionId != null || item.creativeDocument != null) {
+            const image = item.thumbnailUrl || "/creative-assets/essential-cover.webp";
+            return { ...item, id: String(item.id), backendId: item.id, slug: item.slug || item.code, title: item.name,
+                style: item.name, image, thumbnailUrl: image, premium: requiresTemplateAccess(item), isPremium: requiresTemplateAccess(item) };
+        }
         let parsedConfig = {};
         if (item.description && typeof item.description === "string") {
             try {

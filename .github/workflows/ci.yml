@@ -122,6 +122,7 @@ jobs:
       - name: Lint, test, and analyze
         working-directory: apps/frontend-user
         run: |
+          node ../../scripts/ci/sync-creative-contract.mjs --check
           npm run lint
           npm test
           npm run analyze:knip

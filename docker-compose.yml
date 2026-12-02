@@ -158,6 +158,7 @@ services:
     environment:
       USER_SERVER_NAME: ${USER_SERVER_NAME:-localhost _}
       ADMIN_SERVER_NAME: ${ADMIN_SERVER_NAME:-admin.localhost}
+      CREATIVE_ADMIN_PREVIEW_ORIGIN: ${CREATIVE_ADMIN_PREVIEW_ORIGIN:-http://admin.localhost:8080}
     volumes:
       - ./infra/nginx/docker/gateway.conf.template:/etc/nginx/templates/default.conf.template:ro
     ports:

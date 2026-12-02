@@ -788,6 +788,7 @@ function WeddingTemplateExperience({
 }
 
 const EventEssentialLayout = lazy(() => import("../layouts/EventEssentialLayout"));
+const CreativeInvitation = lazy(() => import("../creative/CreativeInvitation"));
 export default function TemplateExperience(props) {
     const tpl = props.tpl;
     const channel = useMemo(() => props.previewChannel || readEmbeddedPreviewChannel(), [props.previewChannel]);
@@ -811,6 +812,18 @@ export default function TemplateExperience(props) {
         ? { src: ROYAL_ASSETS.demoVideo, poster: ROYAL_ASSETS.poster } : undefined;
     const renderer = resolveTemplateRenderer(tpl, props.variant);
     if (!renderer.available) return <TemplateUnavailable />;
+    if (renderer.creative) {
+        const content = tpl.hostContent || props.content;
+        return <TemplateRenderGuard key={renderer.id} id={renderer.id}><Suspense fallback={<PageSkeleton layout="public" />}>
+            <CreativeInvitation key={tpl.creativeVersionId} document={renderer.creative} content={content}
+                premium={tpl.premium === true} demo={!content && !props.isHostedInvitation}
+                language={String(content?.languageMode || tpl.languageMode || "EN").toUpperCase() === "EN" ? "en" : "km"}
+                useTemplateLink={props.showActions ? props.useTemplateLink : undefined} backLink={props.backLink}
+                forceOpen={props.preview && props.previewStartClosed === false}>
+                {props.children}
+            </CreativeInvitation>
+        </Suspense></TemplateRenderGuard>;
+    }
     const coverless = renderer.id === 'event-essential' || ['withjoy-modern-portal', 'bliss-editorial-wedding', 'template-boilerplate']
         .map(code => getDedicatedTemplateComponent({ code })).includes(renderer.component);
     const wrap = node => <CinematicOpeningProvider key={props.cinematicKey || renderer.id} configuration={channel ? previewConfiguration : props.cinematicOpening} loadVideo={channel ? ownerLoad : props.loadCinematicVideo}

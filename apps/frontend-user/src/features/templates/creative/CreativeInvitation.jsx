@@ -1,0 +1,249 @@
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { CalendarDays, MapPin, Heart, Images, List, ArrowDown } from "lucide-react";
+import GalleryGrid from "../shared/Gallery/GalleryGrid";
+import ProgramTimeline from "../shared/ProgramTimeline";
+import SaveTheDate from "../shared/SaveTheDate";
+import TemplateGift from "../experience/components/sections/TemplateGift";
+import TemplateRsvp from "../experience/components/sections/TemplateRsvp";
+import { safeIntroMedia } from "../shared/cinematicIntro";
+import { formatEventDate, formatEventTime } from "../shared/eventDateTime";
+import { compatibleCreativeOverrides, creativeAssetInfo, creativeComponents, safeCreativeAsset } from "./creativeDocument";
+import "./creative-invitation.css";
+
+const FONTS = { serif: "Georgia, 'Kantumruy Pro', serif", sans: "'Kantumruy Pro', system-ui, sans-serif", khmer: "'Moul', 'Kantumruy Pro', serif" };
+const BREAKPOINTS = [["mobile", "m"], ["tablet", "t"], ["desktop", "d"]];
+const NAV = { EVENT_DETAILS: [CalendarDays, "Details", "កាលបរិច្ឆេទ"], SCHEDULE: [List, "Agenda", "កម្មវិធី"],
+  MAP: [MapPin, "Venue", "ទីតាំង"], GALLERY: [Images, "Photos", "រូបថត"], RSVP: [Heart, "RSVP", "វត្តមាន"] };
+
+const DEMO_DATA = {
+  en: { title: "An evening in the garden", guestName: "Honored Guest", hostName: "The Chan family", groomName: "Dara", brideName: "Maly",
+    eventDate: "2028-11-18", eventTime: "17:00", venueName: "The Garden Pavilion", venueAddress: "Phnom Penh, Cambodia",
+    storyText: "Please join us for a celebration with the people we love.", schedule: [
+      { id: "arrival", title: "Welcome", time: "17:00" }, { id: "dinner", title: "Dinner", time: "18:30" },
+    ] },
+  km: { title: "ពិធីជប់លៀងក្នុងសួន", guestName: "ភ្ញៀវកិត្តិយស", hostName: "ក្រុមគ្រួសារចាន់", groomName: "ដារ៉ា", brideName: "ម៉ាលី",
+    eventDate: "2028-11-18", eventTime: "17:00", venueName: "សាលក្នុងសួន", venueAddress: "ភ្នំពេញ កម្ពុជា",
+    storyText: "សូមអញ្ជើញចូលរួមអបអរសាទរជាមួយក្រុមគ្រួសារ និងមិត្តភក្តិ។", schedule: [
+      { id: "arrival", title: "ទទួលភ្ញៀវ", time: "17:00" }, { id: "dinner", title: "ពិសាអាហារ", time: "18:30" },
+    ] },
+};
+
+function cssValues(values = {}, suffix = "") {
+  const result = {};
+  const set = (key, value) => { if (value !== undefined) result[`--ci-${key}${suffix}`] = value; };
+  for (const key of ["color", "align", "weight", "opacity"]) set(key, values[key]);
+  const texture = safeCreativeAsset(values.texture);
+  const gradient = values.gradient ? `linear-gradient(150deg, ${values.background || "transparent"}, ${values.gradient})` : "";
+  set("paper", texture ? `url("${encodeURI(texture)}") center / cover ${values.background || "transparent"}` : gradient || values.background);
+  set("font", FONTS[values.font]);
+  set("size", values.fontSize === undefined ? undefined : `${values.fontSize}px`);
+  set("leading", values.leading);
+  set("tracking", values.tracking === undefined ? undefined : `${values.tracking}px`);
+  set("padding", values.padding === undefined ? undefined : `${values.padding}px`);
+  set("gap", values.gap === undefined ? undefined : `${values.gap}px`);
+  set("width", values.width === undefined ? undefined : `${values.width}%`);
+  set("radius", values.radius === undefined ? undefined : `${values.radius}px`);
+  set("border", values.border === undefined ? undefined : `1px solid ${values.border}`);
+  set("shadow", values.shadow === undefined ? undefined : values.shadow ? "0 10px 28px #0002" : "none");
+  set("columns", values.columns === undefined ? undefined : Math.round(values.columns));
+  set("display", values.hidden === undefined ? undefined : values.hidden ? "none" : "block");
+  return result;
+}
+
+function useMotionVisibility(ref, motion) {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (motion?.trigger !== "scroll" || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([item]) => {
+      if (item.isIntersecting) {
+        setSeen(true);
+        observer.disconnect();
+      }
+    }, { threshold: 0.12 });
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [motion, ref]);
+  return motion?.trigger !== "scroll" || seen;
+}
+
+function BoundImage({ src, alt, eager = false }) {
+  const metadata = creativeAssetInfo(src);
+  return src ? <img src={src} alt={alt || ""} width={metadata?.width} height={metadata?.height}
+    loading={eager ? "eager" : "lazy"} decoding="async" /> : null;
+}
+
+function CreativeNode({ node, context }) {
+  const { content, english, copy, hidden, motionOff, editor, selected, onSelect, children, useTemplateLink } = context;
+  const { id, type, props, style, responsive, motion } = node;
+  const ref = useRef(null);
+  const inView = useMotionVisibility(ref, motion);
+  if (hidden.has(id)) return null;
+  const binding = (
+    props.binding && ({
+      "event.title": content.title,
+      "event.date": content.eventDate && formatEventDate(content.eventDate, english),
+      "event.time": content.eventTime && formatEventTime(content.eventTime, english),
+      "event.venue": content.venueName, "event.address": content.venueAddress,
+      "event.story": content.storyText || content.story,
+      "host.name": content.hostName, "wedding.groom": content.groomName || content.groom,
+      "wedding.bride": content.brideName || content.bride, "guest.name": content.guest?.guestName || content.guestName,
+    })[props.binding]
+  );
+  const text = binding || (english ? props.text || props.textKm : props.textKm || props.text);
+  const asset = safeCreativeAsset(props.asset);
+  const photo = safeIntroMedia(content.coverImage);
+  const directions = safeIntroMedia(content.googleMapUrl);
+  let body;
+  switch (type) {
+    case "GROUP": body = <div className="ci-group">{node.children?.map(child => <CreativeNode key={child.id} node={child} context={context} />)}</div>; break;
+    case "HEADING": body = text && <h2>{text}</h2>; break;
+    case "CUSTOM_TEXT": case "CLOSING": body = text && <p>{text}</p>; break;
+    case "CUSTOM_IMAGE": body = <BoundImage src={props.coverPhoto ? photo || asset : asset} alt={props.alt} />; break;
+    case "VIDEO": body = asset && <video src={asset} controls preload="none" playsInline aria-label={props.alt || copy("Video", "វីដេអូ")} />; break;
+    case "AUDIO": body = asset && <audio src={asset} controls preload="none" aria-label={props.alt || copy("Audio", "សំឡេង")} />; break;
+    case "DIVIDER": body = <hr />; break;
+    case "SPACER": body = <div className="ci-spacer" aria-hidden="true" />; break;
+    case "ORNAMENT": body = <div className="ci-ornament"><BoundImage src={asset || "/creative-assets/garden-sprig.webp"} alt="" /></div>; break;
+    case "HERO_COVER": body = <header className="ci-hero"><BoundImage src={props.coverPhoto !== false ? photo || asset : asset} alt={props.alt} eager /><h1>{text || content.title || copy("You’re invited", "សូមអញ្ជើញចូលរួម")}</h1>
+      {(content.guest?.guestName || content.guestName) && <p>{content.guest?.guestName || content.guestName}</p>}</header>; break;
+    case "EVENT_DETAILS": body = (content.eventDate || content.eventTime) && <><h2>{copy("When", "កាលបរិច្ឆេទ")}</h2>
+      <p>{[content.eventDate && formatEventDate(content.eventDate, english), content.eventTime && formatEventTime(content.eventTime, english)].filter(Boolean).join(" · ")}</p></>; break;
+    case "SCHEDULE": body = (content.schedule?.length > 0 || content.programDays?.length > 0) && <><h2>{copy("Program", "កម្មវិធី")}</h2><ProgramTimeline content={content} english={english} idPrefix={id} /></>; break;
+    case "MAP": body = (content.venueName || content.venueAddress) && <><h2>{content.venueName || copy("Venue", "ទីតាំង")}</h2>
+      {content.venueAddress && <p>{content.venueAddress}</p>}{/^https?:\/\//i.test(directions) &&
+        <a className="ci-action" href={directions} target="_blank" rel="noopener noreferrer">{copy("Get directions", "មើលផ្លូវ")}</a>}</>; break;
+    case "GALLERY": body = content.gallery?.length > 0 && <><h2>{copy("Photos", "រូបថត")}</h2><GalleryGrid images={content.gallery} className="ci-gallery" /></>; break;
+    case "COUNTDOWN": body = content.eventDate && <SaveTheDate content={content} />; break;
+    case "FAMILY": {
+      const names = [content.groomFather, content.groomMother, content.brideFather, content.brideMother].filter(Boolean);
+      body = names.length > 0 && <><h2>{copy("Our families", "ក្រុមគ្រួសារ")}</h2><ul className="ci-family">{names.map((name, index) => <li key={`${name}-${index}`}>{name}</li>)}</ul></>;
+      break;
+    }
+    case "DRESS_CODE": {
+      const dress = content.dressCode;
+      const colors = (Array.isArray(dress?.colors) ? dress.colors : []).filter(color => /^#[0-9a-f]{6}$/i.test(color));
+      const description = english ? dress?.descriptionEn || dress?.description : dress?.description || dress?.descriptionEn;
+      body = (colors.length > 0 || description) && <><h2>{copy("Dress code", "សម្លៀកបំពាក់")}</h2>{description && <p>{description}</p>}
+        <div className="ci-swatches" aria-hidden="true">{colors.map((color, index) => <span key={`${color}-${index}`} style={{ background: color }} />)}</div></>;
+      break;
+    }
+    case "STORY": {
+      const story = content.storyText || content.story;
+      body = story && <><h2>{copy("Our story", "រឿងរ៉ាវរបស់យើង")}</h2><p>{story}</p></>;
+      break;
+    }
+    case "BANK_QR": body = content.gift?.length > 0 && <TemplateGift content={content} />; break;
+    case "RSVP": body = children || (content.hasHostContent ? null : <TemplateRsvp useTemplateLink={useTemplateLink} language={english ? "en" : "km"} />); break;
+    case "WISHES": body = <><h2>{copy("Guest wishes", "ពាក្យជូនពរ")}</h2><p>{copy("You can leave a private message with your RSVP.", "អ្នកអាចផ្ញើពាក្យជូនពរឯកជនជាមួយការបញ្ជាក់វត្តមាន។")}</p></>; break;
+    default: return null;
+  }
+  if (!body && !editor) return null;
+
+  const styles = { ...cssValues(style) };
+  for (const [name, suffix] of BREAKPOINTS) Object.assign(styles, cssValues(responsive?.[name], `-${suffix}`));
+  if (motion) {
+    styles["--ci-duration"] = `${motion.duration ?? 600}ms`;
+    styles["--ci-delay"] = `${motion.delay ?? 0}ms`;
+    styles["--ci-ease"] = motion.easing || "ease-out";
+  }
+  return <section ref={ref} id={`design-${id}`} className="ci-node" data-creative-node={id} data-creative-type={type}
+    data-motion={inView && !motionOff && motion && (motion.trigger !== "open" || context.opened) ? motion.preset : undefined}
+    data-selected={editor && selected === id ? "true" : undefined} style={styles}>
+    {editor && <button className="ci-select-node" type="button" onClick={() => onSelect(id)} aria-pressed={selected === id}>
+      {copy("Select", "ជ្រើសរើស")} {context.labels[type]?.[english ? "en" : "km"] || type}
+    </button>}
+    {body || (editor && <div className="ci-empty-node" />)}
+  </section>;
+}
+
+function CeremonialGate({ artwork, greeting, english, eventName, guestName, duration }) {
+  const gate = artwork || "/creative-assets/ceremonial-gate.webp";
+  return <div className="ci-gate" style={{ "--ci-gate-duration": `${duration}ms` }}>
+    <img className="ci-gate-frame" src="/creative-assets/ceremonial-gold-border.webp" alt="" />
+    <div className="ci-gate-door ci-gate-door-left" aria-hidden="true">
+      <img src={gate} alt="" fetchPriority="high" />
+    </div>
+    <div className="ci-gate-door ci-gate-door-right" aria-hidden="true">
+      <img src={gate} alt="" />
+    </div>
+    <img className="ci-gate-petals" src="/creative-assets/lotus-petals.webp" alt="" />
+    <div className="ci-gate-label">
+      <p lang={english && greeting ? "en" : "km"}>{greeting || "សិរីសួរស្តី"}</p>
+      <h1>{eventName}</h1>
+      {guestName && <p className="ci-gate-guest">{guestName}</p>}
+    </div>
+  </div>;
+}
+
+export default function CreativeInvitation({ document, content: supplied = {}, premium = false, language = "en",
+  demo = false, editor = false, selected, onSelect, labels = {}, forceOpen, replay = 0, children, useTemplateLink, backLink }) {
+  const english = language.toLowerCase() === "en";
+  const copy = (en, km) => english ? en : km;
+  const content = demo ? { ...DEMO_DATA[english ? "en" : "km"], languageMode: english ? "EN" : "KH" } : supplied;
+  const overrides = compatibleCreativeOverrides(document, supplied.creativeOverrides, premium);
+  const theme = { ...document.theme, ...overrides };
+  const opening = document.opening?.enabled;
+  const gate = document.opening?.style === "ceremonial-gate";
+  const duration = document.opening?.duration ?? (gate ? 1100 : 900);
+  const [phase, setPhase] = useState("cover");
+  const headingRef = useRef(null);
+  const navigateToContent = useRef(false);
+  const heldOpen = forceOpen === true || editor || !opening;
+  const coverVisible = !heldOpen && phase !== "main";
+  const motionOff = overrides.motion === false || (editor && !replay);
+  useEffect(() => {
+    if (phase !== "sequence") return;
+    const timer = setTimeout(() => setPhase("main"), duration);
+    return () => clearTimeout(timer);
+  }, [phase, duration]);
+  useEffect(() => {
+    if (!coverVisible && navigateToContent.current) {
+      navigateToContent.current = false;
+      headingRef.current?.focus();
+    }
+  }, [coverVisible]);
+  const open = (skip = false) => {
+    navigateToContent.current = true;
+    const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setPhase(skip || reduce || overrides.motion === false ? "main" : "sequence");
+  };
+  const nodeContext = { content, english, copy, hidden: new Set(overrides.hidden || []), motionOff,
+    editor, selected, onSelect, labels, opened: opening && !coverVisible, children, useTemplateLink };
+  const nav = document.navigation && creativeComponents(document.components).filter(node =>
+    Object.hasOwn(NAV, node.type) && !nodeContext.hidden.has(node.id) && !node.style?.hidden);
+  const coverName = english ? document.opening?.title : document.opening?.titleKm;
+  const openLabel = english ? document.opening?.label : document.opening?.labelKm;
+  const openingArt = safeCreativeAsset(gate ? document.opening?.gateArtwork : document.opening?.artwork);
+  const eventName = content.title || copy("You’re invited", "សូមអញ្ជើញចូលរួម");
+  const guestName = content.guest?.guestName || content.guestName;
+  return <main className="creative-invitation" lang={english ? "en" : "km"} style={{
+    "--ci-theme-background": theme.background, "--ci-theme-color": theme.color, "--ci-accent": theme.accent,
+    "--ci-theme-font": FONTS[theme.font],
+  }}>
+    {coverVisible ? <div className="ci-opening" data-phase={phase}>
+      {gate ? <CeremonialGate artwork={openingArt} greeting={coverName} english={english}
+        eventName={eventName} guestName={guestName} duration={duration} /> : <>
+        {openingArt && <img className="ci-opening-ornament" src={openingArt} alt="" fetchPriority="high" />}
+        <h1>{coverName || eventName}</h1>
+        {guestName && <p>{guestName}</p>}
+      </>}
+      <button type="button" className="ci-action ci-open" disabled={phase !== "cover"} onClick={() => open()}>
+        {openLabel || copy("Open invitation", "បើកសំបុត្រអញ្ជើញ")} <ArrowDown size={15} aria-hidden="true" />
+      </button>
+      <button type="button" className="ci-skip" onClick={() => open(true)}>{copy("Skip opening", "រំលងការបើក")}</button>
+    </div> : <>
+      <div tabIndex={-1} ref={headingRef} className="ci-focus" role="region" aria-label={copy("Invitation content", "ខ្លឹមសារសំបុត្រអញ្ជើញ")} />
+      <div className="ci-composition" key={replay}>
+        {document.components.map(node => <CreativeNode key={node.id} node={node} context={nodeContext} />)}
+      </div>
+      {opening && !heldOpen && <button className="ci-skip ci-replay" type="button" onClick={() => setPhase("cover")}>{copy("Replay opening", "បើកម្ដងទៀត")}</button>}
+      {useTemplateLink && <footer className="ci-footer"><Link className="ci-action" to={useTemplateLink}>{copy("Use this template", "ប្រើគំរូនេះ")}</Link>
+        <Link to={backLink || "/templates"}>{copy("Browse templates", "មើលគំរូ")}</Link></footer>}
+      {!!nav?.length && !editor && <nav className="ci-nav" aria-label={copy("Invitation sections", "ផ្នែកសំបុត្រអញ្ជើញ")}>{nav.map(node => {
+        const [Icon, en, km] = NAV[node.type];
+        return <a key={node.id} href={`#design-${node.id}`}><Icon size={16} aria-hidden="true" /><span>{copy(en, km)}</span></a>;
+      })}</nav>}
+    </>}
+  </main>;
+}

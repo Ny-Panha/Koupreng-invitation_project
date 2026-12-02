@@ -24,6 +24,9 @@ public class PublicInvitationResponse {
     private String templateCode;
     private String templateThumbnailUrl;
     private String templateName;
+    private Long creativeVersionId;
+    private String creativeDocument;
+    private Boolean creativePremium;
     private String title;
     private String slug;
     private EventType eventType;
@@ -62,6 +65,9 @@ public class PublicInvitationResponse {
                 .templateCode(template == null ? null : template.getCode())
                 .templateThumbnailUrl(template == null ? null : template.getThumbnailUrl())
                 .templateName(template == null ? null : template.getName())
+                .creativeVersionId(invitation.getCreativeTemplateVersion() == null ? null : invitation.getCreativeTemplateVersion().getId())
+                .creativeDocument(invitation.getCreativeTemplateVersion() == null ? null : invitation.getCreativeTemplateVersion().getDocumentJson())
+                .creativePremium(invitation.getCreativeTemplateVersion() == null || template == null ? null : template.isPremium())
                 .title(invitation.getTitle())
                 .slug(invitation.getSlug())
                 .eventType(invitation.getEventType())

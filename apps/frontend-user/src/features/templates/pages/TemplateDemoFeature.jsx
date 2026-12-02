@@ -68,6 +68,7 @@ export default function TemplateDemoPage({ backLink, backLabel, primaryCtaLabel 
     const tpl = useMemo(() => {
         const baseTpl = (remoteTpl ? templateFromCatalogItem(remoteTpl) : getTemplateById(targetId)) || { design: {}, opening: {} };
         if (!remoteTpl) return baseTpl;
+        if (remoteTpl.creativeVersionId != null) return { ...baseTpl, languageMode: lang === "en" ? "EN" : "KH" };
 
         let parsedConfig = {};
         try {

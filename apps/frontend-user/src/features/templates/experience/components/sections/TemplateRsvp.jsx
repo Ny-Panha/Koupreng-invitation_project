@@ -11,8 +11,9 @@ import TemplateReveal from "../shared/TemplateReveal";
  * "Use this template" routes the visitor into the real flow, so no RSVP logic
  * is duplicated here.
  */
-const TemplateRsvp = forwardRef(function TemplateRsvp({ useTemplateLink }, ref) {
-    const lang = useLanguageStore((state) => state.lang);
+const TemplateRsvp = forwardRef(function TemplateRsvp({ useTemplateLink, language }, ref) {
+    const currentLanguage = useLanguageStore((state) => state.lang);
+    const lang = language || currentLanguage;
 
     return (
         <section className="tx-section tx-rsvp" data-tx-section="rsvp" aria-labelledby="tx-rsvp-title" ref={ref}>

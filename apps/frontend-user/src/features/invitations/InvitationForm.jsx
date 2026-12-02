@@ -92,6 +92,8 @@ import LivePhoneSimulator from "./LivePhoneSimulator";
 const SpotifyMusicPicker = lazy(() => import("./components/SpotifyMusicPicker"));
 import { getStudioTemplateProfile, studioEnabledSections, switchStudioTemplate } from "./studio/studioTemplateProfile";
 import { resolveTemplateRenderer } from "../templates/registry/templateRegistry";
+import { creativeTemplateFromInvitation } from "../templates/creative/creativeDocument";
+import CreativeAppearance from "./studio/CreativeAppearance";
 import { paymentService } from "../payments/paymentService";
 import "./InvitationPlanEssentialEditor.css";
 
@@ -452,7 +454,7 @@ export default function InvitationForm({ invitation }) {
         const invitationSections = safeJson(invitation?.enabledSections) || {};
         const activeTplId = invitation?.templateCode || invitation?.templateId || customParsed.templateId || searchParams.get("templateId") || DEFAULT_STATE.templateId;
         const canonicalEvent = /^[1-9]\d*$/.test(String(invitation?.id || ""));
-        const tpl = getTemplateById(activeTplId);
+        const tpl = creativeTemplateFromInvitation(invitation) || getTemplateById(activeTplId);
         const preset = getTemplatePreset(tpl) || {};
         const floral = tpl?.code === 'khmer-floral-gold';
         const floralCopy = floral ? tpl.localizedContentV1?.[invitation?.languageMode === 'EN' ? 'en' : 'km'] || {} : {};
@@ -529,6 +531,10 @@ export default function InvitationForm({ invitation }) {
             ...(floral ? Object.fromEntries(['subtitle', 'messageTitle', 'thankYouTitle', 'thankYouText', 'apologyTitle', 'apologyText'].map(key => [key, customParsed[key] ?? floralCopy[key] ?? ''])) : {}),
             templateId: activeTplId,
             templateCode: tpl?.code || tpl?.slug || "",
+            ...(tpl?.creativeVersionId != null ? {
+                creativeVersionId: tpl.creativeVersionId, creativeDocument: tpl.creativeDocument,
+                creativePremium: tpl.premium === true, backendTemplateId: tpl.backendId,
+            } : {}),
             presetId: preset.presetId || tpl?.presetId || invitation?.presetId || "",
             openingStyle,
             frontColor,
@@ -676,13 +682,31 @@ export default function InvitationForm({ invitation }) {
     // Mirrors the module-level catalog counter so the live preview recomputes
     // once the async catalog fetch registers the Admin-created templates.
     const [catalogVersion, setCatalogVersion] = useState(getCatalogVersion());
+    const [creativeAccessKey, setCreativeAccessKey] = useState("");
+    const { templateId: studioCode, creativeVersionId, creativeDocument, creativePremium, backendTemplateId } = form;
+    const authorityEventId = workspace?.eventId || invitation?.backendInvitationId || invitationId;
+    const grantKey = `${authorityEventId || "new"}:${backendTemplateId}`;
+    useEffect(() => {
+        if (!creativePremium || creativeVersionId == null || !backendTemplateId) return;
+        let active = true;
+        const request = /^[1-9]\d*$/.test(String(authorityEventId || ""))
+            ? invitationService.templateAccess(authorityEventId, backendTemplateId)
+            : paymentService.templateAccess(backendTemplateId);
+        request.then(access => {
+            if (active) setCreativeAccessKey(access?.hasAccess ? grantKey : "");
+        }).catch(() => { if (active) setCreativeAccessKey(""); });
+        return () => { active = false; };
+    }, [authorityEventId, backendTemplateId, creativePremium, creativeVersionId, grantKey]);
     const flowConfig = useMemo(() => {
         void catalogVersion;
-        return getStudioTemplateProfile(getTemplateById(form.templateId) || { code: String(form.templateId) }, {
+        const pinned = creativeTemplateFromInvitation({ templateId: studioCode, creativeVersionId, creativeDocument, creativePremium, backendTemplateId });
+        return getStudioTemplateProfile(pinned || getTemplateById(studioCode) || { code: String(studioCode) }, {
             eventType: invitation?.eventType,
             language: uiLanguage,
+            premiumAllowed: creativeAccessKey === grantKey,
         });
-    }, [form.templateId, catalogVersion, invitation?.eventType, uiLanguage]);
+    }, [studioCode, creativeVersionId, creativeDocument, creativePremium, backendTemplateId, catalogVersion,
+        invitation?.eventType, uiLanguage, creativeAccessKey, grantKey]);
     const activeSection = resolveStudioSection(selectedSection, flowConfig.sectionOrder);
     const floralTemplate = getTemplateById(form.templateId)?.code === 'khmer-floral-gold';
     const activeStudioTab = studioTabForSection(activeSection);
@@ -1259,6 +1283,7 @@ export default function InvitationForm({ invitation }) {
 
             const contentPayload = preserveStudioJson(safeJson(invitation?.contentJson), {
                 ...safeJson(invitation?.contentJson),
+                ...(form.creativeVersionId != null || invitation?.creativeVersionId != null ? { creativeOverrides: form.creativeOverrides ?? null } : {}),
                 ...invitationFeatureFields(form),
                 ...(form.localizedContentV1 ? { localizedContentV1: localeContent(form) } : {}),
                 ...eventPresentationFields(form),
@@ -1344,7 +1369,7 @@ export default function InvitationForm({ invitation }) {
                 visibility: form.visibility || "PUBLIC",
                 ...(submittedPassword ? { accessPassword: submittedPassword } : {}),
                 rsvpDeadline: invitation?.rsvpDeadline || null,
-                templateId: resolveNumericTemplateId(form.templateId),
+                templateId: form.creativeVersionId != null ? Number(form.backendTemplateId) : resolveNumericTemplateId(form.templateId),
                 designJson: JSON.stringify(stripInlineMedia(designPayload)),
                 contentJson: JSON.stringify(stripInlineMedia(contentPayload)),
                 enabledSections: JSON.stringify(studioEnabledSections(form, flowConfig)),
@@ -1584,6 +1609,11 @@ export default function InvitationForm({ invitation }) {
                 syncStatus: apiSyncFailed || mediaSyncError ? (effectiveBackendId || saved?.id ? "SYNC_FAILED" : "LOCAL_ONLY") : "SYNCED",
                 syncError: apiSyncFailed ? "មិនអាចភ្ជាប់ទៅ server បានទេ។" : (mediaSyncError || ""),
                 templateId: form.templateId || "silk-heritage",
+                ...(form.creativeVersionId != null ? {
+                    creativeVersionId: saved?.creativeVersionId ?? form.creativeVersionId,
+                    creativeDocument: saved?.creativeDocument ?? form.creativeDocument, creativePremium: form.creativePremium,
+                    backendTemplateId: form.backendTemplateId, creativeOverrides: form.creativeOverrides,
+                } : {}),
                 presetId: form.presetId || "",
                 couple: {
                     groom: finalGroom,
@@ -3065,7 +3095,10 @@ export default function InvitationForm({ invitation }) {
         preWeddingVideo: () => <PreWeddingVideoEditor eventId={invitation?.backendInvitationId || invitationId} value={form.preWeddingVideo} onChange={value => update("preWeddingVideo", value)} english={englishUI}
             presentation={templateCapabilities(getTemplateById(form.templateId) || {}).cinematicIntro ? form.informationScene?.video || {} : undefined}
             onPresentationChange={video => update('informationScene', { ...form.informationScene, video })} />,
-        appearance: () => <StudioAppearance form={form} update={update}
+        appearance: () => flowConfig.creativeDocument
+            ? <CreativeAppearance document={flowConfig.creativeDocument} value={form.creativeOverrides ?? {}}
+                onChange={value => update("creativeOverrides", value)} english={englishUI} />
+            : <StudioAppearance form={form} update={update}
             supportsPalette={templateCapabilities(getTemplateById(form.templateId) || { id: form.templateId }).appearance} />,
         cover: renderCoverSection,
         family: renderFamilySection,
@@ -3099,7 +3132,9 @@ export default function InvitationForm({ invitation }) {
         }}>
 
             {(() => {
-                const toolbar = <StudioToolbar canEdit={canEdit} title={authoredForm.title} templateName={getTemplateById(form.templateId)?.name || form.templateId}
+                const selectedName = getTemplateById(form.templateId)?.name || invitation?.templateName || form.templateId;
+                const modeLabel = flowConfig.mode === "advanced" ? uiCopy("របៀបកម្រិតខ្ពស់", "Advanced Mode") : uiCopy("របៀបសាមញ្ញ", "Simple Mode");
+                const toolbar = <StudioToolbar canEdit={canEdit} title={authoredForm.title} templateName={flowConfig.mode ? `${selectedName} · ${modeLabel}` : selectedName}
                     english={englishUI} studio={studio} saving={isSaving} publishing={isPublishing} published={published}
                     canPublish={canPublish}
                     onTemplate={() => setIsTemplateModalOpen(true)} onPreview={openPreview} previewOpen={isMobilePreviewOpen} onPublish={reviewPublication} onShare={() => setShareOpen(true)}

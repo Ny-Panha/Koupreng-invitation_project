@@ -1,0 +1,74 @@
+import { useState } from "react";
+import { useDraggable, useDroppable } from "@dnd-kit/core";
+import { ArrowDown, ArrowUp, Copy, GripVertical, Group, Image, LayoutGrid, Plus, Search, Trash2, Type, Ungroup } from "lucide-react";
+import { optionLabel } from "./creativeEditor";
+
+const icons = { Layout: LayoutGrid, Text: Type, Media: Image, Invitation: Group };
+const labelFor = (definition, copy) => definition ? copy(definition.label.en, definition.label.km) : "";
+
+function Draggable({ id, data, label, copy }) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id, data });
+  return <button type="button" ref={setNodeRef} className="cs-drag" data-dragging={isDragging || undefined}
+    aria-label={`${copy("Drag", "អូស")} ${label}`} title={copy("Drag or use Space and arrows", "អូស ឬប្រើ Space និងគ្រាប់ចុចព្រួញ")}
+    {...attributes} {...listeners}><GripVertical size={16} aria-hidden="true" /></button>;
+}
+
+export function ComponentLibrary({ definitions, add, copy }) {
+  const [query, setQuery] = useState("");
+  const types = definitions.filter(type => `${type.label.en} ${type.label.km}`.toLowerCase().includes(query.toLowerCase().trim()));
+  return <div className="cs-components">
+    <label className="cs-search"><Search size={15} aria-hidden="true" /><input placeholder={copy("Search components", "ស្វែងរកធាតុ")}
+      aria-label={copy("Search components", "ស្វែងរកធាតុ")} value={query} onChange={event => setQuery(event.target.value)} /></label>
+    {Object.entries(Object.groupBy(types, type => type.category)).map(([category, group]) => {
+      const Icon = icons[category] || LayoutGrid;
+      return <section className="cs-component-group" key={category}><h3>{optionLabel(category, copy)}</h3>{group.map(type =>
+        <div className="cs-library-row" key={type.id}>
+          <button type="button" className="cs-add-component" onClick={() => add(type.id)}>
+            <Icon size={16} aria-hidden="true" /><span>{labelFor(type, copy)}</span><Plus size={15} aria-hidden="true" />
+          </button>
+          <Draggable id={`library-${type.id}`} data={{ type: type.id }} label={labelFor(type, copy)} copy={copy} />
+        </div>)}</section>;
+    })}
+    {!types.length && <p className="cs-muted">{copy("No matching components.", "គ្មានធាតុដែលត្រូវគ្នា។")}</p>}
+  </div>;
+}
+
+export function Insertion({ parent = null, index, active, canvas = false }) {
+  const { setNodeRef, isOver } = useDroppable({ id: canvas ? "canvas" : `position-${parent || "root"}-${index}`, data: { parent, index } });
+  return <div ref={setNodeRef} aria-hidden="true" className={canvas ? "cs-canvas-drop" : "cs-insertion"}
+    data-active={active || undefined} data-over={isOver || undefined} />;
+}
+
+function LayerRows({ nodes, parent, depth, selected, select, definitions, copy, dragging }) {
+  return <>
+    {nodes.map((node, index) => {
+      const definition = definitions[node.type];
+      return <div key={node.id}>
+        <Insertion parent={parent} index={index} active={dragging} />
+        <div className="cs-layer-row" style={{ "--cs-level": depth }} data-selected={node.id === selected}>
+          <button type="button" aria-pressed={node.id === selected} onClick={() => select(node.id)} className="cs-layer-select">
+            {definition?.children ? <Group size={16} aria-hidden="true" /> : <span className="cs-layer-dot" aria-hidden="true" />}
+            <span>{node.props.text || node.props.textKm || labelFor(definition, copy)}</span>
+          </button><Draggable id={node.id} data={{ nodeId: node.id }} label={labelFor(definition, copy)} copy={copy} />
+        </div>
+        {node.children && <LayerRows nodes={node.children} parent={node.id} depth={depth + 1} selected={selected}
+          select={select} definitions={definitions} copy={copy} dragging={dragging} />}
+      </div>;
+    })}
+    <Insertion parent={parent} index={nodes.length} active={dragging} />
+  </>;
+}
+
+export function CreativeLayers({ nodes, selected, select, definitions, copy, dragging, actions }) {
+  const buttons = [[ArrowUp, "Move up", "រំកិលឡើង", actions.up], [ArrowDown, "Move down", "រំកិលចុះ", actions.down],
+    [Copy, "Duplicate", "ចម្លង"], [Group, "Group", "ដាក់ជាក្រុម"], [Ungroup, "Ungroup", "ដកក្រុម"], [Trash2, "Delete", "លុប"]];
+  const handlers = [actions.up, actions.down, actions.duplicate, actions.group, actions.ungroup, actions.remove];
+  return <>
+    <div className="cs-layer-actions">
+      {buttons.map(([Icon, en, km], index) => <button key={en} type="button" aria-label={copy(en, km)} title={copy(en, km)}
+        onClick={handlers[index]} disabled={!selected || !handlers[index]}><Icon size={16} aria-hidden="true" /></button>)}
+    </div>
+    {!nodes.length && <p className="cs-muted">{copy("Add a component to begin.", "បន្ថែមធាតុមួយដើម្បីចាប់ផ្តើម។")}</p>}
+    <LayerRows nodes={nodes} depth={0} parent={null} selected={selected} select={select} definitions={definitions} copy={copy} dragging={dragging} />
+  </>;
+}

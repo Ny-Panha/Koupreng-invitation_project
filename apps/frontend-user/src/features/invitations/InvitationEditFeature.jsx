@@ -10,6 +10,7 @@ import { templateCatalogService } from "../templates/api/templateCatalogApi";
 import { useBackendMessages } from "@/shared/i18n/useBackendMessages";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { resolveTemplateRenderer } from "../templates/registry/templateRegistry";
+import { creativeTemplateFromInvitation } from "../templates/creative/creativeDocument";
 import { TemplateUnavailable } from "../templates/experience/TemplateRenderGuard";
 import { useEventWorkspace } from "@/features/events/workspace/EventContext";
 import { prefetchStudioPreviewChunks } from "./studio/studioPreviewPrefetch";
@@ -73,14 +74,18 @@ function VerifiedInvitationEditor() {
                 registerDynamicTemplates(catalogItems || []);
                 if (!catalogItems?.length) throw new Error("Template catalog unavailable");
             } catch {
-                if (active) { setTemplateError(true); setLoading(false); }
-                return;
+                const pinned = creativeTemplateFromInvitation(remoteInvitationPromise ? await remoteInvitationPromise : null);
+                if (!resolveTemplateRenderer(pinned).creative) {
+                    if (active) { setTemplateError(true); setLoading(false); }
+                    return;
+                }
+                catalogItems = [];
             }
 
             // 1. Check local wedding draft storage first
             if (localDraft) {
                 const chosenTemplateId = localDraft.templateId;
-                const tpl = getTemplateById(chosenTemplateId);
+                const tpl = creativeTemplateFromInvitation(localDraft) || getTemplateById(chosenTemplateId);
                 if (!tpl || !resolveTemplateRenderer(tpl).available) {
                     if (active) { setTemplateError(true); setLoading(false); }
                     return;
@@ -181,7 +186,7 @@ function VerifiedInvitationEditor() {
                     ]);
                     if (active && data) {
                         const catalogRow = catalogItems.find(item => String(item.id) === String(data.templateId));
-                        const assigned = catalogRow && getTemplateById(catalogRow.code || catalogRow.id);
+                        const assigned = creativeTemplateFromInvitation(data) || (catalogRow && getTemplateById(catalogRow.code || catalogRow.id));
                         if (!assigned || (data.templateCode && assigned.code !== data.templateCode) || !resolveTemplateRenderer(assigned).available) {
                             setTemplateError(true); setLoading(false); return;
                         }

@@ -19,6 +19,7 @@ public class AdminTemplateResponse {
     private Long id;
     private String name;
     private String code;
+    private boolean creative;
     private TemplateCategory category;
     private String description;
     private String thumbnailUrl;
@@ -41,6 +42,7 @@ public class AdminTemplateResponse {
                 .id(template.getId())
                 .name(template.getName())
                 .code(template.getCode())
+                .creative(template.isCreative())
                 .category(template.getCategory())
                 .description(template.getDescription())
                 .thumbnailUrl(template.getThumbnailUrl())

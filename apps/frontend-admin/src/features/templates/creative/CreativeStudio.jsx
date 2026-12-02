@@ -1,0 +1,342 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
+import { ArrowLeft, Check, ChevronDown, Clock3, Eye, FileStack, Layers, Moon, Palette, Play, Redo2, Settings, Sparkles, Sun, Undo2, Upload, X } from "lucide-react";
+import { useAdminLanguage } from "../../../app/providers/AdminLanguageProvider";
+import { studioApi } from "./creativeApi";
+import { changedField, DEVICE_SIZES, duplicateNode, insertNode, makeNode, moveNode, optionLabel, replaceNode, validTree, walkNodes } from "./creativeEditor";
+import { useCreativeDraft } from "./useCreativeDraft";
+import CreativeCreation from "./CreativeCreation";
+import CreativeStudioCanvas from "./CreativeStudioCanvas";
+import { ComponentLibrary, CreativeLayers } from "./CreativeComponents";
+import { CreativeAssets, CreativePresets } from "./CreativeLibrary";
+import CreativeInspector, { CreativeTheme, Property } from "./CreativeInspector";
+import "./creative-studio.css";
+
+const PANELS = [
+  ["components", Layers, "Components", "ធាតុ"], ["layers", FileStack, "Layers", "ស្រទាប់"], ["presets", FileStack, "Sections", "ផ្នែក"],
+  ["assets", Upload, "Assets", "ឯកសារ"], ["theme", Palette, "Theme", "ប្រធានបទ"], ["motion", Sparkles, "Motion", "ចលនា"],
+  ["settings", Settings, "Settings", "ការកំណត់"],
+];
+
+function OpeningSettings({ document, update, assets, contract, copy }) {
+  const opening = document.opening || {};
+  const gate = opening.style === "ceremonial-gate";
+  const set = (key, value) => update(current => ({ ...current, opening: changedField(current.opening, key, value) }));
+  const artworkKey = gate ? "gateArtwork" : "artwork";
+  return <div className="cs-property-fields">
+    <label className="cs-check"><input type="checkbox" checked={opening.enabled === true} onChange={event => set("enabled", event.target.checked)} />
+      {copy("Opening sequence", "លំដាប់ការបើក")}</label>
+    {opening.enabled && <>
+      <label>{copy("Opening style", "រចនាប័ទ្មបើក")}<select value={opening.style || "envelope"} onChange={event => set("style", event.target.value)}>
+        {contract.openingStyles.map(style => <option key={style} value={style}>{optionLabel(style, copy)}</option>)}
+      </select></label>
+      {[["title", gate ? "English greeting" : "English opening title", gate ? "ពាក្យស្វាគមន៍ជាអង់គ្លេស" : "ចំណងជើងបើកជាអង់គ្លេស"],
+        ["titleKm", gate ? "Khmer greeting" : "Khmer opening title", gate ? "ពាក្យស្វាគមន៍ជាខ្មែរ" : "ចំណងជើងបើកជាខ្មែរ"],
+        ["label", "English open button", "ប៊ូតុងបើកជាអង់គ្លេស"], ["labelKm", "Khmer open button", "ប៊ូតុងបើកជាខ្មែរ"]].map(([key, en, km]) =>
+        <label key={key}>{copy(en, km)}<input maxLength={240} value={opening[key] || ""}
+          placeholder={gate && key === "titleKm" ? "សិរីសួរស្តី" : undefined} onChange={event => set(key, event.target.value || undefined)} /></label>)}
+      {gate && <p>{copy("The invitation displays the event name below the greeting.", "សំបុត្រអញ្ជើញបង្ហាញឈ្មោះកម្មវិធីក្រោមពាក្យស្វាគមន៍។")}</p>}
+      <label>{copy("Opening duration (ms)", "រយៈពេលបើក (ms)")}<input type="number" min={0} max={8000} step={50}
+        value={opening.duration ?? (gate ? 1100 : 900)} onChange={event => event.target.validity.valid && event.target.value && set("duration", event.target.valueAsNumber)} /></label>
+      <Property name="opening" rule="image" value={opening[artworkKey]} change={value => set(artworkKey, value)} copy={copy}
+        options={{ image: assets.filter(asset => asset.kind === "image") }} />
+    </>}
+  </div>;
+}
+
+function Timeline({ rows, definitions, copy, select, play, playing }) {
+  const tracks = rows.filter(({ node }) => node.motion);
+  const span = Math.max(2000, ...tracks.map(({ node }) => (node.motion.delay || 0) + (node.motion.duration ?? 600)));
+  return <section className="cs-timeline" aria-label={copy("Motion timeline", "បន្ទាត់ពេលចលនា")}>
+    <div className="cs-timeline-bar"><button type="button" onClick={() => play(span)}><Play size={14} />{copy("Replay motion", "ចាក់ចលនាម្តងទៀត")}</button>
+      <span>0 s</span><span>{(span / 1000).toFixed(1)} s</span></div>
+    {playing && <div key={playing} className="cs-playhead" style={{ animationDuration: `${span}ms` }} />}
+    {!tracks.length && <p className="cs-muted">{copy("Apply a motion preset to a component to add a track.", "អនុវត្តលំនាំចលនាលើធាតុ ដើម្បីបន្ថែមខ្សែចលនា។")}</p>}
+    {tracks.map(({ node }) => <button key={node.id} type="button" className="cs-track" onClick={() => select(node.id)}>
+      <span>{copy(definitions[node.type].label.en, definitions[node.type].label.km)}</span>
+      <span className="cs-track-duration"><i style={{ marginInlineStart: `${(node.motion.delay || 0) / span * 100}%`,
+        width: `${(node.motion.duration ?? 600) / span * 100}%` }}>{optionLabel(node.motion.preset, copy)}</i></span>
+    </button>)}
+  </section>;
+}
+
+function Versions({ id, active, busy, dirty, run, copy, close }) {
+  const [rows, setRows] = useState(null);
+  const [error, setError] = useState("");
+  const dialog = useRef(null);
+  useEffect(() => {
+    dialog.current?.showModal();
+    let open = true;
+    studioApi.versions(id).then(result => { if (open) setRows(result); })
+      .catch(() => { if (open) setError(copy("Could not load version history.", "មិនអាចផ្ទុកប្រវត្តិកំណែ។")); });
+    return () => { open = false; };
+  }, [id, copy]);
+  const apply = async (action, version) => {
+    if (!window.confirm(action === "rollback" ? copy("Make this version active for new invitations?", "ធ្វើឱ្យកំណែនេះសកម្មសម្រាប់សំបុត្រថ្មី?")
+      : copy("Replace the current draft with this version?", "ជំនួសសេចក្តីព្រាងដោយកំណែនេះ?"))) return;
+    await run(action, version);
+    close();
+  };
+  return <dialog ref={dialog} className="cs-dialog" onCancel={close} aria-labelledby="cs-versions-title">
+    <div className="cs-dialog-heading"><h2 id="cs-versions-title">{copy("Version history", "ប្រវត្តិកំណែ")}</h2>
+      <button type="button" onClick={close} aria-label={copy("Close", "បិទ")}><X size={17} /></button></div>
+    {error && <p role="alert">{error}</p>}
+    {!rows && !error && <p role="status">{copy("Loading versions…", "កំពុងផ្ទុកកំណែ…")}</p>}
+    {rows?.length === 0 && <p>{copy("No published versions.", "គ្មានកំណែដែលបានផ្សាយ។")}</p>}
+    {rows?.map(version => <div className="cs-version" key={version.id}>
+      <strong>{copy("Version", "កំណែ")} {version.number} · {version.name}</strong>
+      <small>{new Date(version.publishedAt).toLocaleString()}</small>
+      <div className="cs-mini-actions"><button type="button" disabled={busy || dirty} onClick={() => apply("restore", version.id)}>
+        {copy("Restore as draft", "ស្តារជាសេចក្តីព្រាង")}</button>
+        <button type="button" disabled={busy || active === version.id} onClick={() => apply("rollback", version.id)}>
+          {active === version.id ? copy("Active", "សកម្ម") : copy("Make active", "ធ្វើឱ្យសកម្ម")}</button></div>
+    </div>)}
+    {dirty && <p className="cs-muted">{copy("Save your current edits to restore a draft.", "រក្សាទុកការកែសម្រួលដើម្បីស្តារសេចក្តីព្រាង។")}</p>}
+  </dialog>;
+}
+
+function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, refreshPresets, copy }) {
+  const navigate = useNavigate();
+  const draft = useCreativeDraft(initial, true);
+  const doc = draft.history.current.document;
+  const template = draft.server.template;
+  const flat = walkNodes(doc.components);
+  const definitions = Object.fromEntries(contract.types.map(type => [type.id, type]));
+  const [panel, setPanel] = useState("components");
+  const [selection, select] = useState(null);
+  const selected = flat.find(item => item.node.id === selection);
+  const selectedType = selected && definitions[selected.node.type];
+  const [editing, setEditing] = useState(true);
+  const [device, setDevice] = useState("mobile");
+  const [zoom, setZoom] = useState("fit");
+  const [locale, setLocale] = useState("EN");
+  const [dark, setDark] = useState(false);
+  const [versions, setVersions] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [timeline, setTimeline] = useState(false);
+  const [replay, setReplay] = useState(0);
+  const [playing, setPlaying] = useState(0);
+  const [feedback, setFeedback] = useState("");
+  const [confirmPublish, setConfirmPublish] = useState(false);
+  const [compactView, setCompactView] = useState("library");
+  const clipboard = useRef(null);
+  const publishDialog = useRef(null);
+  const playback = useRef(null);
+  const status = draft.status;
+  const dirty = draft.dirty;
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }), useSensor(KeyboardSensor, {
+    coordinateGetter: (event, args) => {
+      const direction = { ArrowUp: -1, ArrowDown: 1 }[event.code];
+      if (!direction || !args.currentCoordinates) return undefined;
+      return { x: args.currentCoordinates.x, y: args.currentCoordinates.y + direction * 38 };
+    },
+  }));
+
+  useEffect(() => {
+    if (confirmPublish && !publishDialog.current?.open) publishDialog.current?.showModal();
+  }, [confirmPublish]);
+  useEffect(() => () => clearTimeout(playback.current), []);
+  const update = transform => draft.change(current => ({ ...current, document: transform(current.document) }));
+  const selectCanvas = useCallback(id => { select(id); setCompactView("inspector"); }, [select, setCompactView]);
+  const patch = (id, transform) => update(current => ({ ...current, components: replaceNode(current.components, id, transform) }));
+  const updateTree = next => {
+    if (!validTree(next, contract.limits)) {
+      setFeedback(copy("This layout exceeds the component or nesting limit.", "ប្លង់នេះលើសចំនួនធាតុ ឬជម្រៅដែលអនុញ្ញាត។"));
+      return false;
+    }
+    setFeedback("");
+    update(current => ({ ...current, components: next }));
+    return true;
+  };
+  const insert = (node, parent = null, index) => {
+    if (updateTree(insertNode(doc.components, node, parent, index))) select(node.id);
+  };
+  const place = (id, parent, index) => updateTree(moveNode(doc.components, id, parent, index));
+  const play = span => {
+    const started = Date.now();
+    clearTimeout(playback.current);
+    setReplay(started);
+    setPlaying(started);
+    setEditing(true);
+    playback.current = setTimeout(() => setPlaying(0), span);
+  };
+  const statusLabel = {
+    saved: dirty ? copy("Unsaved edits", "មិនទាន់រក្សាទុក") : copy("Draft saved", "បានរក្សាទុក"),
+    saving: copy("Saving…", "កំពុងរក្សាទុក…"), working: copy("Working…", "កំពុងដំណើរការ…"),
+    error: copy("Action failed", "សកម្មភាពបរាជ័យ"), conflict: copy("Save conflict", "ជម្លោះរក្សាទុក"),
+    valid: copy("Ready to publish", "រួចរាល់សម្រាប់ផ្សាយ"), published: copy("Published", "បានផ្សាយ"), rolledBack: copy("Version activated", "បានធ្វើឱ្យកំណែសកម្ម"),
+  }[status.phase];
+  const openPanel = tab => { setPanel(tab); setCompactView("library"); if (tab === "motion") setTimeline(true); };
+  const add = type => insert(makeNode(type), selected?.node.type === "GROUP" ? selected.node.id : selected?.parent,
+    selected?.node.type === "GROUP" || !selected ? undefined : selected.index + 1);
+  const actions = selected ? {
+    up: selected.index > 0 ? () => place(selected.node.id, selected.parent, selected.index - 1) : null,
+    down: selected.index < (selected.parent ? flat.find(item => item.node.id === selected.parent)?.node.children.length : doc.components.length) - 1
+      ? () => place(selected.node.id, selected.parent, selected.index + 2) : null,
+    duplicate: () => insert(duplicateNode(selected.node), selected.parent, selected.index + 1),
+    group: () => {
+      const group = { ...makeNode("GROUP"), children: [selected.node] };
+      if (updateTree(replaceNode(doc.components, selected.node.id, () => group))) select(group.id);
+    },
+    ungroup: selectedType.children ? () => {
+      const removed = replaceNode(doc.components, selected.node.id, () => null);
+      const next = selected.node.children.reduce((nodes, node, index) => insertNode(nodes, node, selected.parent, selected.index + index), removed);
+      if (updateTree(next)) select(selected.node.children[0]?.id ?? null);
+    } : null,
+    remove: () => { patch(selected.node.id, () => null); select(null); },
+  } : {};
+  const shortcuts = event => {
+    if (event.target.closest("input,textarea,select,[contenteditable]") || !(event.ctrlKey || event.metaKey)) return;
+    switch (event.key.toLowerCase()) {
+      case "z": event.preventDefault(); if (event.shiftKey) draft.redo(); else draft.undo(); break;
+      case "y": event.preventDefault(); draft.redo(); break;
+      case "c": if (selected) clipboard.current = selected.node; break;
+      case "v": if (clipboard.current) { event.preventDefault(); insert(duplicateNode(clipboard.current), selected?.parent); } break;
+      default: break;
+    }
+  };
+  return <main className="cs-workspace cs-edit" data-dark={dark} onKeyDown={shortcuts}>
+    <header className="cs-toolbar">
+      <div className="cs-title"><button type="button" aria-label={copy("Back to templates", "ត្រឡប់ទៅគំរូ")} title={copy("Back to templates", "ត្រឡប់ទៅគំរូ")}
+        onClick={() => { if (!dirty || window.confirm(copy("Leave without saving your latest edits?", "ចាកចេញដោយមិនរក្សាទុកការកែចុងក្រោយ?"))) navigate("/templates"); }}><ArrowLeft size={18} /></button>
+        <div><label className="cs-title-label"><span>{copy("Template name", "ឈ្មោះគំរូ")}</span><input value={draft.history.current.name} maxLength={255}
+          onChange={event => { const name = event.target.value; draft.change(current => ({ ...current, name })); }} /></label>
+          <span className="cs-state">{template.status === "ACTIVE" ? copy("Live", "កំពុងផ្សាយ") : copy("Draft", "សេចក្តីព្រាង")}
+            <span> · </span><span role="status">{statusLabel}</span></span></div>
+      </div>
+      <div className="cs-view-tools">
+        <button type="button" aria-label={copy("Undo", "មិនធ្វើវិញ")} title={copy("Undo", "មិនធ្វើវិញ")} onClick={draft.undo} disabled={!draft.history.past.length}><Undo2 size={17} /></button>
+        <button type="button" aria-label={copy("Redo", "ធ្វើវិញ")} title={copy("Redo", "ធ្វើវិញ")} onClick={draft.redo} disabled={!draft.history.future.length}><Redo2 size={17} /></button>
+        <label className="cs-select-compact"><span>{copy("Device", "ឧបករណ៍")}</span><select value={device} onChange={event => setDevice(event.target.value)}>
+          {Object.keys(DEVICE_SIZES).map(key => <option key={key} value={key}>{optionLabel(key, copy)}</option>)}</select></label>
+        <label className="cs-select-compact"><span>{copy("Zoom", "ពង្រីក")}</span><select value={zoom} onChange={event => setZoom(event.target.value)}>
+          <option value="fit">{copy("Fit", "សមទំហំ")}</option>{[50, 75, 100].map(value => <option key={value} value={value}>{value}%</option>)}</select></label>
+        <label className="cs-select-compact"><span>{copy("Preview language", "ភាសាមើលគំរូ")}</span><select value={locale} onChange={event => setLocale(event.target.value)}>
+          <option value="EN">English</option><option value="KH">ខ្មែរ</option></select></label>
+        <button type="button" aria-pressed={!editing} onClick={() => { setEditing(value => !value); setReplay(0); }}>
+          <Eye size={17} />{editing ? copy("Preview", "មើលគំរូ") : copy("Edit", "កែសម្រួល")}</button>
+        <button type="button" aria-label={copy("Toggle workspace theme", "ប្ដូរពណ៌ផ្ទៃការងារ")} aria-pressed={dark} onClick={() => setDark(value => !value)}>
+          {dark ? <Sun size={17} /> : <Moon size={17} />}</button>
+      </div>
+      <div className="cs-publish-tools">
+        <button type="button" disabled={draft.busy || !draft.history.current.name.trim()} onClick={() => draft.run("validate")}><Check size={16} />{copy("Validate", "ផ្ទៀងផ្ទាត់")}</button>
+        <button type="button" aria-label={copy("Version history", "ប្រវត្តិកំណែ")} title={copy("Version history", "ប្រវត្តិកំណែ")} onClick={() => setVersions(true)}><Clock3 size={17} /></button>
+        <button type="button" disabled={draft.busy || !draft.history.current.name.trim()} onClick={() => draft.run("save")}>{copy("Save draft", "រក្សាទុកព្រាង")}</button>
+        <button className="cs-primary" type="button" disabled={draft.busy || !draft.history.current.name.trim()} onClick={() => setConfirmPublish(true)}>
+          {copy("Publish", "ផ្សាយ")}</button>
+      </div>
+    </header>
+    {(feedback || status.error || status.warnings?.length > 0) && <div className={status.error ? "cs-banner cs-error" : "cs-banner"} role={status.error ? "alert" : "status"}>
+      <span>{feedback || (status.error ? status.phase === "conflict" ? copy("A newer draft exists. Reload the page before saving.", "មានសេចក្តីព្រាងថ្មីជាងនេះ។ ផ្ទុកទំព័រឡើងវិញមុនរក្សាទុក។")
+        : copy(status.error, "សកម្មភាពបរាជ័យ។ ពិនិត្យធាតុ រួចសាកម្តងទៀត។") : copy("This template uses the default catalog thumbnail.", "គំរូនេះប្រើរូបតំណាងដើម។"))}
+        {status.path && <code>{status.path}</code>}</span>
+      {status.phase === "conflict" && <button type="button" onClick={() => {
+        const url = URL.createObjectURL(new Blob([JSON.stringify(draft.history.current, null, 2)], { type: "application/json" }));
+        const link = window.document.createElement("a");
+        link.href = url; link.download = `${template.code}-draft.json`; link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }}>{copy("Download local draft", "ទាញយកសេចក្តីព្រាង")}</button>}
+    </div>}
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={() => setDragging(true)} onDragCancel={() => setDragging(false)}
+      onDragEnd={({ active, over }) => {
+        setDragging(false);
+        if (!over) return;
+        const { parent, index } = over.data.current;
+        if (active.data.current.type) insert(makeNode(active.data.current.type), parent, index);
+        else place(active.data.current.nodeId, parent, index);
+      }}>
+      <div className="cs-mobile-tabs" role="group" aria-label={copy("Workspace panes", "ផ្ទាំងការងារ")}>
+        {[["library", "Library", "បណ្ណាល័យ"], ["canvas", "Canvas", "ផ្ទាំង"], ["inspector", "Inspector", "លក្ខណៈ"]].map(([key, en, km]) =>
+          <button key={key} type="button" aria-pressed={compactView === key} onClick={() => setCompactView(key)}>{copy(en, km)}</button>)}
+      </div>
+      <div className="cs-body" data-pane={compactView}>
+        <nav className="cs-rail" aria-label={copy("Creative Studio panels", "ផ្នែកស្ទូឌីយោ")}>
+          {PANELS.map(([key, Icon, en, km]) => <button key={key} type="button" title={copy(en, km)} aria-label={copy(en, km)} aria-pressed={panel === key}
+            onClick={() => openPanel(key)}><Icon size={19} aria-hidden="true" /></button>)}
+        </nav>
+        <aside className="cs-library" aria-label={copy("Design library", "បណ្ណាល័យរចនា")}>
+          <h2>{copy(...PANELS.find(item => item[0] === panel).slice(2))}</h2>
+          {panel === "components" && <ComponentLibrary definitions={contract.types} add={add} copy={copy} />}
+          {panel === "layers" && <CreativeLayers nodes={doc.components} selected={selected?.node.id} select={select} definitions={definitions} copy={copy}
+            dragging={dragging} actions={actions} />}
+          {panel === "presets" && <CreativePresets selected={selected?.node} presets={presets} refresh={refreshPresets} copy={copy}
+            insert={node => insert(duplicateNode(node), selected?.parent)} />}
+          {panel === "assets" && <CreativeAssets assets={assets} refresh={refreshAssets} copy={copy}
+            insert={asset => insert(makeNode({ image: "CUSTOM_IMAGE", video: "VIDEO", audio: "AUDIO" }[asset.kind],
+              { asset: asset.url, alt: asset.name }), selected?.parent)} />}
+          {panel === "theme" && <CreativeTheme document={doc} change={update} contract={contract} copy={copy} />}
+          {panel === "motion" && <OpeningSettings document={doc} update={update} assets={assets} contract={contract} copy={copy} />}
+          {panel === "settings" && <div className="cs-property-fields">
+            <dl className="cs-template-info"><dt>{copy("Public code", "លេខកូដសាធារណៈ")}</dt><dd>{template.code}</dd>
+              <dt>{copy("Access", "សិទ្ធិប្រើប្រាស់")}</dt><dd>{template.premium ? `${copy("Premium", "ប្រណីត")} · ${template.price} ${template.currency}` : copy("Free", "ឥតគិតថ្លៃ")}</dd></dl>
+            <label className="cs-check"><input type="checkbox" checked={doc.navigation === true}
+              onChange={event => { const value = event.target.checked; update(current => ({ ...current, navigation: value })); }} />
+              {copy("Guest section navigation", "តំណផ្នែកសម្រាប់ភ្ញៀវ")}</label>
+            {template.premium && <fieldset><legend>{copy("Host permissions", "សិទ្ធិម្ចាស់កម្មវិធី")}</legend>
+              {contract.hostPermissions.map(key => <label className="cs-check" key={key}><input type="checkbox" checked={doc.host?.[key] === true}
+                onChange={event => { const value = event.target.checked; update(current => ({ ...current, host: changedField(current.host, key, value) })); }} />
+                {optionLabel(key, copy)}</label>)}</fieldset>}
+            {template.status === "ACTIVE" && <a href={`${new URL(import.meta.env.VITE_USER_APP_URL || "http://localhost:5173").origin}/templates/${template.code}`}
+              target="_blank" rel="noreferrer">{copy("Open catalog preview", "បើកមើលគំរូក្នុងបញ្ជី")}</a>}
+          </div>}
+        </aside>
+        <CreativeStudioCanvas document={doc} device={device} zoom={zoom} editing={editing} previewLocale={locale} selected={selection}
+          previewKey={`${editing}:${locale}`} select={selectCanvas} replay={replay} showComponents={() => openPanel("components")} dragging={dragging} copy={copy} />
+        <aside className="cs-right" aria-label={copy("Component inspector", "លក្ខណៈធាតុ")}>
+          <h2>{copy("Inspector", "លក្ខណៈ")}</h2>
+          <CreativeInspector selected={selected} definition={selectedType} contract={contract} assets={assets} patch={patch} copy={copy}
+            premium={template.premium} />
+        </aside>
+      </div>
+    </DndContext>
+    <footer className="cs-motion-footer"><button type="button" aria-expanded={timeline} onClick={() => setTimeline(value => !value)}>
+      <Sparkles size={16} />{copy("Motion timeline", "បន្ទាត់ពេលចលនា")}<ChevronDown size={15} /></button>
+      {timeline && <Timeline rows={flat} definitions={definitions} copy={copy} select={selectCanvas} play={play} playing={playing} />}
+    </footer>
+    {versions && <Versions id={template.id} active={draft.server.activeVersionId} busy={draft.busy} dirty={dirty} run={draft.run} copy={copy}
+      close={() => setVersions(false)} />}
+    {confirmPublish && <dialog className="cs-dialog" ref={publishDialog} onCancel={() => setConfirmPublish(false)} aria-labelledby="cs-publish-title">
+      <div className="cs-dialog-heading"><h2 id="cs-publish-title">{copy("Publish this template?", "ផ្សាយគំរូនេះ?")}</h2></div>
+      <p>{copy("The current draft will become available for new invitations. Invitations already using this template will keep their design.",
+        "សេចក្តីព្រាងនេះនឹងអាចប្រើសម្រាប់សំបុត្រថ្មី។ សំបុត្រដែលប្រើគំរូនេះរួចហើយនឹងរក្សារចនាដដែល។")}</p>
+      <div className="cs-mini-actions"><button type="button" onClick={() => setConfirmPublish(false)}>{copy("Cancel", "បោះបង់")}</button>
+        <button type="button" className="cs-primary" disabled={draft.busy} onClick={() => { setConfirmPublish(false); void draft.run("publish"); }}>
+          {copy("Publish to catalog", "ផ្សាយទៅបញ្ជីគំរូ")}</button></div>
+    </dialog>}
+  </main>;
+}
+
+export default function CreativeStudio({ templateId }) {
+  const { lang } = useAdminLanguage();
+  const copy = useCallback((en, km) => lang === "en" ? en : km, [lang]);
+  const [data, setData] = useState(null);
+  const [assets, setAssets] = useState([]);
+  const [presets, setPresets] = useState([]);
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const refreshAssets = useCallback(() => studioApi.assets().then(setAssets), []);
+  const refreshPresets = useCallback(() => studioApi.presets().then(setPresets), []);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([studioApi.contract(), templateId ? studioApi.draft(templateId) : null, studioApi.assets(), templateId ? studioApi.presets() : []])
+      .then(([contract, initial, library, components]) => {
+        if (!active) return;
+        setError(false); setData({ contract, initial }); setAssets(library); setPresets(components);
+      })
+      .catch(() => { if (active) setError(true); });
+    return () => { active = false; };
+  }, [templateId, attempt]);
+  if (error) return <main className="cs-workspace cs-load">
+    <p role="alert">{copy("Creative Studio could not load.", "មិនអាចផ្ទុកស្ទូឌីយោ។")}</p>
+    <button type="button" onClick={() => { setError(false); setAttempt(value => value + 1); }}>{copy("Retry", "សាកម្តងទៀត")}</button>
+    <Link to="/templates">{copy("Back to templates", "ត្រឡប់ទៅគំរូ")}</Link>
+  </main>;
+  if (!data) return <main className="cs-workspace cs-load" aria-busy="true"><p role="status">{copy("Loading Creative Studio…", "កំពុងផ្ទុកស្ទូឌីយោ…")}</p></main>;
+  const library = [...assets, ...(data.contract.assets || []).map(asset => ({ ...asset, id: asset.url, name: copy(asset.name, asset.nameKm),
+    kind: "image", collection: optionLabel(asset.category, copy), tags: `${asset.name} ${asset.nameKm} ${asset.category}`, builtIn: true }))];
+  if (!templateId) return <CreativeCreation contract={data.contract} assets={library} copy={copy} />;
+  return <CreativeWorkspace initial={data.initial} contract={data.contract} assets={library} presets={presets} refreshAssets={refreshAssets}
+    refreshPresets={refreshPresets} copy={copy} />;
+}

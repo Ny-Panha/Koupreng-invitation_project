@@ -19,6 +19,8 @@ public class PublicTemplateResponse {
     private String code;
     private String slug;
     private String name;
+    private Long creativeVersionId;
+    private String creativeDocument;
     private TemplateCategory category;
     private String description;
     private String thumbnailUrl;
@@ -39,11 +41,14 @@ public class PublicTemplateResponse {
 
     public static PublicTemplateResponse from(InvitationTemplate template) {
         var offer = com.koupreng.backend.payment.application.TemplateCheckoutPolicy.offer(template);
+        var version = template.getCreativeActiveVersion();
         return PublicTemplateResponse.builder()
                 .id(template.getId())
                 .code(template.getCode())
                 .slug(template.getCode())
                 .name(template.getName())
+                .creativeVersionId(version == null ? null : version.getId())
+                .creativeDocument(version == null ? null : version.getDocumentJson())
                 .category(template.getCategory())
                 .description(template.getDescription())
                 .thumbnailUrl(template.getThumbnailUrl())

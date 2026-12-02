@@ -5,6 +5,7 @@ import { legacyProgram, normalizeProgram } from "../../templates/shared/program"
 import { getTemplateById } from "@/features/templates/data/templatesData";
 import { getDedicatedTemplateComponent } from "@/features/templates/registry/templateRegistry";
 import { resolveVariant } from "@/features/templates/experience/config/templateExperienceThemes";
+import { creativeTemplateFromInvitation } from "@/features/templates/creative/creativeDocument";
 
 
 function displayDate(date, languageMode) {
@@ -39,6 +40,17 @@ export function draftToTemplate(draft, gallery = []) {
     if (!draft) return null;
 
     const templateId = draft.templateCode || draft.templateId;
+    const creativeTemplate = creativeTemplateFromInvitation(draft) || getTemplateById(templateId);
+    if (creativeTemplate?.creativeVersionId != null) {
+        const photos = gallery.map(photo => ({
+            src: typeof photo === "string" ? photo : photo?.url || photo?.preview || photo?.src,
+            alt: photo?.alt || "",
+        })).filter(photo => photo.src);
+        return { tpl: { ...creativeTemplate, hostContent: { ...draft, hasHostContent: true,
+            guestName: draft.guest?.guestName || (draft.backendInvitationId ? "" : draft.guestName),
+            gallery: photos.length ? photos : draft.gallery || [],
+        } } };
+    }
     const isSharedTemplate = ["event-essential", "koupreng-demo-wedding"].includes(templateId);
     const dedicatedFallback = templateId && getDedicatedTemplateComponent({ code: templateId, slug: templateId, templateCode: templateId })
         ? { id: templateId, code: templateId, slug: templateId, enabledSections: {} }

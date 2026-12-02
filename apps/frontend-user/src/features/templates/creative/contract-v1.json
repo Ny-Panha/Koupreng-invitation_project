@@ -1,0 +1,905 @@
+{
+  "schemaVersion": 1,
+  "rendererMode": "creative",
+  "openingStyles": [
+    "envelope",
+    "ceremonial-gate"
+  ],
+  "assets": [
+    {
+      "name": "Ivory stationery",
+      "nameKm": "សម្ភារៈសរសេរភ្លុក",
+      "category": "cover",
+      "url": "/creative-assets/essential-cover.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 720,
+      "height": 1080,
+      "alpha": false,
+      "bytes": 151240
+    },
+    {
+      "name": "Khmer Royal Botanical",
+      "nameKm": "រុក្ខជាតិរាជវង្សខ្មែរ",
+      "category": "cover",
+      "url": "/creative-assets/royal-cover.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 720,
+      "height": 1080,
+      "alpha": false,
+      "bytes": 164350
+    },
+    {
+      "name": "Birthday table",
+      "nameKm": "តុខួបកំណើត",
+      "category": "cover",
+      "url": "/creative-assets/birthday-cover.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 720,
+      "height": 1080,
+      "alpha": false,
+      "bytes": 95588
+    },
+    {
+      "name": "Silk & Ink Editorial",
+      "nameKm": "សូត្រ និងទឹកខ្មៅ",
+      "category": "cover",
+      "url": "/creative-assets/editorial-cover.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 720,
+      "height": 1080,
+      "alpha": false,
+      "bytes": 170544
+    },
+    {
+      "name": "Jasmine and swallowtail",
+      "nameKm": "ផ្កាម្លិះ និងមេអំបៅ",
+      "category": "botanical",
+      "url": "/creative-assets/garden-sprig.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 820,
+      "height": 820,
+      "alpha": true,
+      "bytes": 101278
+    },
+    {
+      "name": "Handcrafted gilt arch",
+      "nameKm": "ស៊ុមក្លោងមាស",
+      "category": "frame",
+      "url": "/creative-assets/gold-frame.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 820,
+      "height": 820,
+      "alpha": true,
+      "bytes": 181288
+    },
+    {
+      "name": "Common jasmine",
+      "nameKm": "ផ្កាម្លិះ",
+      "category": "botanical",
+      "url": "/creative-assets/jasmine.webp",
+      "author": "Abithavelu",
+      "source": "https://commons.wikimedia.org/wiki/File:Common_jasmine.jpg",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "width": 404,
+      "height": 900,
+      "alpha": false,
+      "bytes": 79556
+    },
+    {
+      "name": "Indian lotus",
+      "nameKm": "ផ្កាឈូក",
+      "category": "botanical",
+      "url": "/creative-assets/lotus.webp",
+      "author": "Hong Zhang",
+      "source": "https://commons.wikimedia.org/wiki/File:Lotus_flower_(978659).jpg",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "width": 1350,
+      "height": 900,
+      "alpha": false,
+      "bytes": 56816
+    },
+    {
+      "name": "Hammered lotus emblem",
+      "nameKm": "ក្បាច់ឈូកលង្ហិន",
+      "category": "motif",
+      "url": "/creative-assets/lotus-emblem.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 832,
+      "height": 760,
+      "alpha": true,
+      "bytes": 109056
+    },
+    {
+      "name": "Embossed jasmine seal",
+      "nameKm": "ត្រាផ្កាម្លិះ",
+      "category": "motif",
+      "url": "/creative-assets/jasmine-seal.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 1140,
+      "height": 760,
+      "alpha": true,
+      "bytes": 86258
+    },
+    {
+      "name": "Ceremonial silk knot",
+      "nameKm": "ចំណងសូត្រពិធី",
+      "category": "motif",
+      "url": "/creative-assets/silk-knot.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 694,
+      "height": 760,
+      "alpha": true,
+      "bytes": 115866
+    },
+    {
+      "name": "Brass flame finial",
+      "nameKm": "កំពូលអណ្ដាតភ្លើងលង្ហិន",
+      "category": "motif",
+      "url": "/creative-assets/gold-flame.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 506,
+      "height": 760,
+      "alpha": true,
+      "bytes": 84870
+    },
+    {
+      "name": "Khmer arch pendant",
+      "nameKm": "បន្តោងក្លោងខ្មែរ",
+      "category": "motif",
+      "url": "/creative-assets/temple-pendant.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 1140,
+      "height": 760,
+      "alpha": true,
+      "bytes": 98244
+    },
+    {
+      "name": "Gold diamond medallion",
+      "nameKm": "ក្បាច់ពេជ្រមាស",
+      "category": "motif",
+      "url": "/creative-assets/gold-diamond.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 760,
+      "height": 760,
+      "alpha": true,
+      "bytes": 103556
+    },
+    {
+      "name": "Handmade ivory frame",
+      "nameKm": "ស៊ុមក្រដាសភ្លុក",
+      "category": "frame",
+      "url": "/creative-assets/ivory-frame.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 694,
+      "height": 760,
+      "alpha": true,
+      "bytes": 87118
+    },
+    {
+      "name": "Garnet brocade frame",
+      "nameKm": "ស៊ុមសូត្រក្រហមទុំ",
+      "category": "frame",
+      "url": "/creative-assets/silk-frame.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 1140,
+      "height": 760,
+      "alpha": true,
+      "bytes": 98918
+    },
+    {
+      "name": "Jasmine garden arch",
+      "nameKm": "ស៊ុមក្លោងផ្កាម្លិះ",
+      "category": "frame",
+      "url": "/creative-assets/botanical-frame.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 1140,
+      "height": 760,
+      "alpha": true,
+      "bytes": 155506
+    },
+    {
+      "name": "Ivory sealed envelope",
+      "nameKm": "ស្រោមភ្លុកបិទត្រា",
+      "category": "opening",
+      "url": "/creative-assets/sealed-envelope.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 1140,
+      "height": 760,
+      "alpha": true,
+      "bytes": 139050
+    },
+    {
+      "name": "Olive garden envelope",
+      "nameKm": "ស្រោមពណ៌អូលីវ",
+      "category": "opening",
+      "url": "/creative-assets/garden-envelope.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 1140,
+      "height": 760,
+      "alpha": true,
+      "bytes": 121452
+    },
+    {
+      "name": "Silk wrapped envelope",
+      "nameKm": "ស្រោមរុំសូត្រ",
+      "category": "opening",
+      "url": "/creative-assets/silk-envelope.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 1140,
+      "height": 760,
+      "alpha": true,
+      "bytes": 121080
+    },
+    {
+      "name": "Tropical fan palm",
+      "nameKm": "ស្លឹកត្នោត",
+      "category": "botanical",
+      "url": "/creative-assets/palm-frond.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 1140,
+      "height": 760,
+      "alpha": true,
+      "bytes": 127256
+    },
+    {
+      "name": "Ivory dendrobium",
+      "nameKm": "អ័រគីដេភ្លុក",
+      "category": "botanical",
+      "url": "/creative-assets/white-orchid.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 1140,
+      "height": 760,
+      "alpha": true,
+      "bytes": 193370
+    },
+    {
+      "name": "Lotus foliage",
+      "nameKm": "ស្លឹកនិងក្រពុំឈូក",
+      "category": "botanical",
+      "url": "/creative-assets/lotus-foliage.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 694,
+      "height": 760,
+      "alpha": true,
+      "bytes": 52038
+    },
+    {
+      "name": "Garden ferns",
+      "nameKm": "ពពួកស្លឹករុក្ខជាតិ",
+      "category": "botanical",
+      "url": "/creative-assets/fern-cluster.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 1140,
+      "height": 760,
+      "alpha": true,
+      "bytes": 181780
+    },
+    {
+      "name": "Garden bamboo",
+      "nameKm": "មែកឫស្សី",
+      "category": "botanical",
+      "url": "/creative-assets/bamboo-spray.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 1140,
+      "height": 760,
+      "alpha": true,
+      "bytes": 84884
+    },
+    {
+      "name": "Handmade ivory paper",
+      "nameKm": "ក្រដាសភ្លុកធ្វើដោយដៃ",
+      "category": "texture",
+      "url": "/creative-assets/ivory-paper.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 1140,
+      "height": 760,
+      "alpha": false,
+      "bytes": 71018
+    },
+    {
+      "name": "Garnet silk brocade",
+      "nameKm": "សូត្រក្រហមទុំ",
+      "category": "texture",
+      "url": "/creative-assets/garnet-silk.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 1140,
+      "height": 760,
+      "alpha": false,
+      "bytes": 321822
+    },
+    {
+      "name": "Ivory and gold ikat",
+      "nameKm": "ក្រណាត់ត្បាញភ្លុកនិងមាស",
+      "category": "texture",
+      "url": "/creative-assets/woven-gold.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 1140,
+      "height": 760,
+      "alpha": false,
+      "bytes": 204216
+    },
+    {
+      "name": "Dark olive paper",
+      "nameKm": "ក្រដាសអូលីវចាស់",
+      "category": "texture",
+      "url": "/creative-assets/dark-olive-paper.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 1140,
+      "height": 760,
+      "alpha": false,
+      "bytes": 101864
+    },
+    {
+      "name": "Teak and gold ceremony gate",
+      "nameKm": "ទ្វារពិធីឈើនិងមាស",
+      "category": "opening",
+      "url": "/creative-assets/ceremonial-gate.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 720,
+      "height": 1080,
+      "alpha": false,
+      "bytes": 287608
+    },
+    {
+      "name": "Ceremonial gold border",
+      "nameKm": "ស៊ុមមាសសម្រាប់ពិធី",
+      "category": "frame",
+      "url": "/creative-assets/ceremonial-gold-border.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 640,
+      "height": 960,
+      "alpha": true,
+      "bytes": 94426
+    },
+    {
+      "name": "Frangipani blossoms",
+      "nameKm": "ផ្កាចំប៉ី",
+      "category": "botanical",
+      "url": "/creative-assets/frangipani-blossoms.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 580,
+      "height": 386,
+      "alpha": true,
+      "bytes": 36674
+    },
+    {
+      "name": "Pink lotus blossom",
+      "nameKm": "ផ្កាឈូកពណ៌ផ្កាឈូក",
+      "category": "botanical",
+      "url": "/creative-assets/pink-lotus-blossom.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 580,
+      "height": 530,
+      "alpha": true,
+      "bytes": 59736
+    },
+    {
+      "name": "Golden birdwing butterfly",
+      "nameKm": "មេអំបៅពណ៌មាស",
+      "category": "butterfly",
+      "url": "/creative-assets/golden-birdwing.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 540,
+      "height": 360,
+      "alpha": true,
+      "bytes": 52298
+    },
+    {
+      "name": "Ivory butterfly",
+      "nameKm": "មេអំបៅពណ៌ភ្លុក",
+      "category": "butterfly",
+      "url": "/creative-assets/ivory-butterfly.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 540,
+      "height": 360,
+      "alpha": true,
+      "bytes": 45986
+    },
+    {
+      "name": "Drifting lotus petals",
+      "nameKm": "ស្រទាប់ផ្កាឈូករសាត់",
+      "category": "petal",
+      "url": "/creative-assets/lotus-petals.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 530,
+      "height": 298,
+      "alpha": true,
+      "bytes": 14678
+    },
+    {
+      "name": "Single lotus petal",
+      "nameKm": "ស្រទាប់ផ្កាឈូកមួយ",
+      "category": "petal",
+      "url": "/creative-assets/single-lotus-petal.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 440,
+      "height": 294,
+      "alpha": true,
+      "bytes": 20080
+    },
+    {
+      "name": "Lotus brass lantern",
+      "nameKm": "ចង្កៀងលង្ហិនលម្អផ្កាឈូក",
+      "category": "motif",
+      "url": "/creative-assets/lotus-brass-lantern.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 480,
+      "height": 720,
+      "alpha": true,
+      "bytes": 57860
+    },
+    {
+      "name": "Gold silk ribbon",
+      "nameKm": "បូសូត្រពណ៌មាស",
+      "category": "motif",
+      "url": "/creative-assets/gold-silk-ribbon.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Generated for Koupreng Creative Studio",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "width": 600,
+      "height": 200,
+      "alpha": true,
+      "bytes": 16862
+    }
+  ],
+  "limits": {
+    "bytes": 49152,
+    "components": 80,
+    "depth": 4
+  },
+  "types": [
+    {
+      "id": "GROUP",
+      "version": 1,
+      "category": "Layout",
+      "label": {
+        "en": "Group",
+        "km": "ក្រុម"
+      },
+      "fields": {},
+      "children": true
+    },
+    {
+      "id": "HEADING",
+      "version": 1,
+      "category": "Text",
+      "label": {
+        "en": "Heading",
+        "km": "ចំណងជើង"
+      },
+      "fields": {
+        "text": "text",
+        "textKm": "text",
+        "binding": "binding"
+      }
+    },
+    {
+      "id": "CUSTOM_TEXT",
+      "version": 1,
+      "category": "Text",
+      "label": {
+        "en": "Paragraph",
+        "km": "កថាខណ្ឌ"
+      },
+      "fields": {
+        "text": "longText",
+        "textKm": "longText",
+        "binding": "binding"
+      }
+    },
+    {
+      "id": "CUSTOM_IMAGE",
+      "version": 1,
+      "category": "Media",
+      "label": {
+        "en": "Image",
+        "km": "រូបភាព"
+      },
+      "fields": {
+        "asset": "image",
+        "alt": "text",
+        "coverPhoto": "boolean"
+      }
+    },
+    {
+      "id": "VIDEO",
+      "version": 1,
+      "category": "Media",
+      "label": {
+        "en": "Video",
+        "km": "វីដេអូ"
+      },
+      "fields": {
+        "asset": "video",
+        "alt": "text"
+      }
+    },
+    {
+      "id": "AUDIO",
+      "version": 1,
+      "category": "Media",
+      "label": {
+        "en": "Audio",
+        "km": "សំឡេង"
+      },
+      "fields": {
+        "asset": "audio",
+        "alt": "text"
+      }
+    },
+    {
+      "id": "DIVIDER",
+      "version": 1,
+      "category": "Layout",
+      "label": {
+        "en": "Divider",
+        "km": "បន្ទាត់ចែក"
+      },
+      "fields": {}
+    },
+    {
+      "id": "ORNAMENT",
+      "version": 1,
+      "category": "Decorative",
+      "label": {
+        "en": "Ornament",
+        "km": "ក្បាច់លម្អ"
+      },
+      "fields": {
+        "asset": "image"
+      }
+    },
+    {
+      "id": "HERO_COVER",
+      "version": 1,
+      "category": "Invitation",
+      "label": {
+        "en": "Cover",
+        "km": "គម្រប"
+      },
+      "fields": {
+        "text": "text",
+        "textKm": "text",
+        "asset": "image",
+        "alt": "text",
+        "coverPhoto": "boolean"
+      }
+    },
+    {
+      "id": "EVENT_DETAILS",
+      "version": 1,
+      "category": "Invitation",
+      "label": {
+        "en": "Event details",
+        "km": "ព័ត៌មានកម្មវិធី"
+      },
+      "fields": {}
+    },
+    {
+      "id": "SCHEDULE",
+      "version": 1,
+      "category": "Invitation",
+      "label": {
+        "en": "Agenda",
+        "km": "កម្មវិធី"
+      },
+      "fields": {}
+    },
+    {
+      "id": "MAP",
+      "version": 1,
+      "category": "Invitation",
+      "label": {
+        "en": "Venue and directions",
+        "km": "ទីតាំង និងផ្លូវ"
+      },
+      "fields": {}
+    },
+    {
+      "id": "GALLERY",
+      "version": 1,
+      "category": "Invitation",
+      "label": {
+        "en": "Gallery",
+        "km": "វិចិត្រសាល"
+      },
+      "fields": {}
+    },
+    {
+      "id": "COUNTDOWN",
+      "version": 1,
+      "category": "Invitation",
+      "label": {
+        "en": "Countdown",
+        "km": "រាប់ថយក្រោយ"
+      },
+      "fields": {}
+    },
+    {
+      "id": "RSVP",
+      "version": 1,
+      "category": "Invitation",
+      "label": {
+        "en": "RSVP",
+        "km": "បញ្ជាក់វត្តមាន"
+      },
+      "fields": {}
+    },
+    {
+      "id": "BANK_QR",
+      "version": 1,
+      "category": "Invitation",
+      "label": {
+        "en": "Gift QR",
+        "km": "QR ចំណងដៃ"
+      },
+      "fields": {}
+    },
+    {
+      "id": "WISHES",
+      "version": 1,
+      "category": "Invitation",
+      "label": {
+        "en": "Guest wishes",
+        "km": "ពាក្យជូនពរ"
+      },
+      "fields": {}
+    },
+    {
+      "id": "CLOSING",
+      "version": 1,
+      "category": "Invitation",
+      "label": {
+        "en": "Closing",
+        "km": "សេចក្ដីបញ្ចប់"
+      },
+      "fields": {
+        "text": "longText",
+        "textKm": "longText",
+        "binding": "binding"
+      }
+    },
+    {
+      "id": "SPACER",
+      "version": 1,
+      "category": "Layout",
+      "label": {
+        "en": "Spacer",
+        "km": "ចន្លោះទទេ"
+      },
+      "fields": {}
+    },
+    {
+      "id": "FAMILY",
+      "version": 1,
+      "category": "Invitation",
+      "label": {
+        "en": "Family",
+        "km": "គ្រួសារ"
+      },
+      "fields": {}
+    },
+    {
+      "id": "DRESS_CODE",
+      "version": 1,
+      "category": "Invitation",
+      "label": {
+        "en": "Dress code",
+        "km": "សម្លៀកបំពាក់"
+      },
+      "fields": {}
+    },
+    {
+      "id": "STORY",
+      "version": 1,
+      "category": "Invitation",
+      "label": {
+        "en": "Story",
+        "km": "រឿងរ៉ាវ"
+      },
+      "fields": {}
+    }
+  ],
+  "bindings": [
+    "event.title",
+    "event.date",
+    "event.time",
+    "event.venue",
+    "event.address",
+    "event.story",
+    "host.name",
+    "wedding.groom",
+    "wedding.bride",
+    "guest.name"
+  ],
+  "motions": [
+    "fade",
+    "rise",
+    "slide",
+    "scale",
+    "reveal",
+    "sway"
+  ],
+  "fonts": [
+    "serif",
+    "sans",
+    "khmer"
+  ],
+  "styles": {
+    "color": "color",
+    "background": "color",
+    "gradient": "color",
+    "texture": "image",
+    "align": [
+      "start",
+      "center",
+      "end"
+    ],
+    "font": "font",
+    "fontSize": [
+      14,
+      84
+    ],
+    "weight": [
+      400,
+      800
+    ],
+    "leading": [
+      1,
+      2
+    ],
+    "tracking": [
+      0,
+      5
+    ],
+    "padding": [
+      0,
+      100
+    ],
+    "gap": [
+      0,
+      64
+    ],
+    "radius": [
+      0,
+      48
+    ],
+    "width": [
+      30,
+      100
+    ],
+    "opacity": [
+      0.3,
+      1
+    ],
+    "border": "color",
+    "shadow": "boolean",
+    "columns": [
+      1,
+      3
+    ],
+    "hidden": "boolean"
+  },
+  "hostPermissions": [
+    "accent",
+    "font",
+    "motion",
+    "visibility"
+  ],
+  "responsive": [
+    "mobile",
+    "tablet",
+    "desktop"
+  ]
+}

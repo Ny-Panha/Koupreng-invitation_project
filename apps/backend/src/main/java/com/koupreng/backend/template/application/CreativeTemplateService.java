@@ -1,0 +1,196 @@
+package com.koupreng.backend.template.application;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.koupreng.backend.audit.application.AuditLogService;
+import com.koupreng.backend.shared.exception.ApiException;
+import com.koupreng.backend.template.api.dto.CreativeTemplateModels.*;
+import com.koupreng.backend.template.domain.CreativeTemplateVersion;
+import com.koupreng.backend.template.domain.InvitationTemplate;
+import com.koupreng.backend.template.infrastructure.persistence.CreativeTemplateVersionRepository;
+import com.koupreng.backend.template.infrastructure.persistence.InvitationTemplateRepository;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+@Service
+@RequiredArgsConstructor
+public class CreativeTemplateService {
+    private static final String DEFAULT_THUMBNAIL = "/creative-assets/essential-cover.webp";
+    private final InvitationTemplateRepository templates;
+    private final CreativeTemplateVersionRepository versions;
+    private final CreativeTemplateLibrary library;
+    private final AuditLogService audit;
+
+    @Transactional
+    public Draft create(Create input, Authentication actor, HttpServletRequest request) {
+        String code = input.code().startsWith("creative-") ? input.code() : "creative-" + input.code();
+        if (!templates.findAllByCodeIgnoreCaseOrderByCreatedAtDesc(code).isEmpty()) {
+            throw new ApiException(HttpStatus.CONFLICT, "This template code is already in use");
+        }
+        if (input.premium() && (input.price() == null || input.price().signum() <= 0)
+                || !input.premium() && input.price() != null && input.price().signum() != 0
+                || "KHR".equals(input.currency()) && input.price() != null && input.price().stripTrailingZeros().scale() > 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Enter a valid catalog price for the selected tier and currency");
+        }
+        JsonNode document = input.document() == null ? CreativeTemplateContract.emptyDocument() : CreativeTemplateContract.fromWire(input.document());
+        validateDocument(document, input.premium(), false);
+        String thumbnail = input.thumbnailUrl() == null || input.thumbnailUrl().isBlank() ? DEFAULT_THUMBNAIL : input.thumbnailUrl();
+        library.verifyReferences(Set.of(new CreativeTemplateLibrary.Reference("image", thumbnail)));
+        var template = new InvitationTemplate();
+        template.setCode(code);
+        template.setName(input.name().strip());
+        template.setCreativeDraftName(template.getName());
+        template.setCreativeDraftJson(document.toString());
+        template.setCategory(input.category());
+        template.setDescription(input.description());
+        template.setThumbnailUrl(thumbnail);
+        template.setSupportedEventTypes(new HashSet<>(input.supportedEventTypes()));
+        template.setSupportedLanguages(new HashSet<>(input.supportedLanguages()));
+        template.setPremium(input.premium());
+        template.setPrice(input.price() == null ? BigDecimal.ZERO : input.price());
+        template.setCurrency(input.currency());
+        template.setStatus("DRAFT");
+        templates.saveAndFlush(template);
+        log(actor, request, template, "CREATIVE_TEMPLATE_CREATED", Map.of());
+        return response(template);
+    }
+
+    @Transactional(readOnly = true)
+    public Draft draft(Long id) {
+        return response(require(templates.findById(id).orElse(null)));
+    }
+
+    @Transactional
+    public Draft save(Long id, SaveDraft input) {
+        var template = lock(id, input.revision());
+        var candidate = CreativeTemplateContract.fromWire(input.document());
+        validateDocument(candidate, template.isPremium(), false);
+        String document = candidate.toString();
+        String name = input.name().strip();
+        if (!document.equals(template.getCreativeDraftJson()) || !name.equals(template.getCreativeDraftName())) {
+            template.setCreativeDraftJson(document);
+            template.setCreativeDraftName(name);
+            advanceRevision(template);
+        }
+        return response(template);
+    }
+
+    @Transactional(readOnly = true)
+    public Validation validate(Long id, SaveDraft input) {
+        var template = require(templates.findById(id).orElse(null));
+        checkRevision(template, input.revision());
+        validateDocument(CreativeTemplateContract.fromWire(input.document()), template.isPremium(), true);
+        return new Validation(true, template.getThumbnailUrl() == null || DEFAULT_THUMBNAIL.equals(template.getThumbnailUrl())
+                ? List.of("MISSING_THUMBNAIL") : List.of());
+    }
+
+    @Transactional
+    public Draft publish(Long id, Publish input, Authentication actor, HttpServletRequest request) {
+        var template = lock(id, input.revision());
+        var document = CreativeTemplateContract.read(template.getCreativeDraftJson());
+        validateDocument(document, template.isPremium(), true);
+        var active = template.getCreativeActiveVersion();
+        if (active != null && active.getDocumentJson().equals(template.getCreativeDraftJson())
+                && active.getName().equals(template.getCreativeDraftName()) && "ACTIVE".equals(template.getStatus())) {
+            return response(template);
+        }
+        int number = versions.findFirstByTemplateIdOrderByVersionNumberDesc(id)
+                .map(version -> version.getVersionNumber() + 1).orElse(1);
+        var version = versions.save(new CreativeTemplateVersion(id, number, template.getCreativeDraftName(), template.getCreativeDraftJson()));
+        activate(template, version);
+        log(actor, request, template, "CREATIVE_TEMPLATE_PUBLISHED", Map.of("version", number));
+        return response(template);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Version> history(Long id) {
+        require(templates.findById(id).orElse(null));
+        return versions.findByTemplateIdOrderByVersionNumberDesc(id).stream()
+                .map(version -> new Version(version.getId(), version.getVersionNumber(), version.getName(), version.getPublishedAt())).toList();
+    }
+
+    @Transactional
+    public Draft restore(Long id, Long versionId, Publish input, boolean activate, Authentication actor, HttpServletRequest request) {
+        var template = lock(id, input.revision());
+        var version = versions.findByIdAndTemplateId(versionId, id)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Template version not found"));
+        if (activate) {
+            activate(template, version);
+            log(actor, request, template, "CREATIVE_TEMPLATE_ROLLED_BACK", Map.of("version", version.getVersionNumber()));
+        } else {
+            template.setCreativeDraftName(version.getName());
+            template.setCreativeDraftJson(version.getDocumentJson());
+            advanceRevision(template);
+            log(actor, request, template, "CREATIVE_DRAFT_RESTORED", Map.of("version", version.getVersionNumber()));
+        }
+        return response(template);
+    }
+
+    private void validateDocument(JsonNode document, boolean premium, boolean publishing) {
+        Set<CreativeTemplateLibrary.Reference> refs = new HashSet<>();
+        CreativeTemplateContract.validate(document, publishing, (kind, url) -> {
+            refs.add(new CreativeTemplateLibrary.Reference(kind, url));
+            return true;
+        });
+        library.verifyReferences(refs);
+        if (!premium && document.path("host").isObject()) {
+            for (JsonNode permission : document.path("host")) {
+                if (permission.asBoolean()) {
+                    throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "Free templates use Simple Mode");
+                }
+            }
+        }
+    }
+
+    private void activate(InvitationTemplate template, CreativeTemplateVersion version) {
+        template.setCreativeActiveVersion(version);
+        template.setName(version.getName());
+        template.setStatus("ACTIVE");
+        JsonNode theme = CreativeTemplateContract.read(version.getDocumentJson()).path("theme");
+        template.setPrimaryColor(theme.path("accent").asText(null));
+        template.setSecondaryColor(theme.path("color").asText(null));
+        template.setBackgroundColor(theme.path("background").asText(null));
+        advanceRevision(template);
+    }
+
+    private InvitationTemplate lock(Long id, Long revision) {
+        var template = require(templates.findForUpdate(id).orElse(null));
+        checkRevision(template, revision);
+        return template;
+    }
+
+    private static void checkRevision(InvitationTemplate template, Long revision) {
+        if (revision == null || template.getCreativeDraftRevision() != revision) {
+            throw new ApiException(HttpStatus.CONFLICT, "CREATIVE_DRAFT_CONFLICT", "This draft changed in another session. Reload before saving.",
+                    Map.of("revision", template.getCreativeDraftRevision()));
+        }
+    }
+
+    private static InvitationTemplate require(InvitationTemplate template) {
+        if (template == null || !template.isCreative()) throw new ApiException(HttpStatus.NOT_FOUND, "Creative template not found");
+        return template;
+    }
+
+    private static void advanceRevision(InvitationTemplate template) {
+        template.setCreativeDraftRevision(template.getCreativeDraftRevision() + 1);
+    }
+
+    private Draft response(InvitationTemplate template) {
+        var active = template.getCreativeActiveVersion();
+        return new Draft(com.koupreng.backend.admin.api.dto.AdminTemplateResponse.from(template), template.getCreativeDraftRevision(),
+                template.getCreativeDraftName(), CreativeTemplateContract.wireDocument(CreativeTemplateContract.read(template.getCreativeDraftJson())), active == null ? null : active.getId());
+    }
+
+    private void log(Authentication actor, HttpServletRequest request, InvitationTemplate template, String action, Map<String, ?> metadata) {
+        audit.logAdminAction(actor, action, "TEMPLATE", template.getId(), action.replace('_', ' '), request, metadata);
+    }
+}

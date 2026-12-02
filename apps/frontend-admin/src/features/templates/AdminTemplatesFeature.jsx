@@ -93,7 +93,9 @@ function thumbnailSource(value) {
 }
 
 function TemplateThumbnail({ src, alt, category }) {
-  const source = thumbnailSource(src);
+  const source = typeof src === "string" && /^\/(creative-assets|uploads)\/[a-z0-9/_\-.]+$/i.test(src)
+    ? new URL(src, USER_APP_URL).href
+    : thumbnailSource(src);
   const [failed, setFailed] = useState(false);
 
   if (!source || failed) {
@@ -601,7 +603,7 @@ export default function AdminTemplatesPage() {
                     {/* Toggle Premium / Free Labeled Button */}
                     <button
                       type="button"
-                      disabled={isBusy}
+                      disabled={isBusy || template.creative}
                       onClick={(e) => {
                         e.stopPropagation();
                         handleTogglePremium(template);
@@ -631,7 +633,7 @@ export default function AdminTemplatesPage() {
                       {/* Toggle Active/Inactive */}
                       <button
                         type="button"
-                        disabled={isBusy}
+                        disabled={isBusy || (template.creative && !isActive)}
                         onClick={(e) => {
                           e.stopPropagation();
                           handleToggleActive(template);
@@ -666,7 +668,7 @@ export default function AdminTemplatesPage() {
                       {/* Delete */}
                       <button
                         type="button"
-                        disabled={isBusy}
+                        disabled={isBusy || template.creative}
                         onClick={(e) => {
                           e.stopPropagation();
                           setDeleteConfirm(template);
@@ -759,7 +761,7 @@ export default function AdminTemplatesPage() {
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             type="button"
-                            disabled={isBusy}
+                            disabled={isBusy || template.creative}
                             onClick={() => handleTogglePremium(template)}
                             className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 cursor-pointer"
                             title="ដូរ Premium/Free"
@@ -768,7 +770,7 @@ export default function AdminTemplatesPage() {
                           </button>
                           <button
                             type="button"
-                            disabled={isBusy}
+                            disabled={isBusy || (template.creative && !isActive)}
                             onClick={() => handleToggleActive(template)}
                             className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 cursor-pointer"
                             title="ដូរ Status"
@@ -789,7 +791,7 @@ export default function AdminTemplatesPage() {
                           </button>
                           <button
                             type="button"
-                            disabled={isBusy}
+                            disabled={isBusy || template.creative}
                             onClick={() => setDeleteConfirm(template)}
                             className="p-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-600 hover:bg-rose-100 dark:border-rose-900/30 dark:bg-rose-950/20 dark:text-rose-400 cursor-pointer"
                             title="លុប"

@@ -1,0 +1,115 @@
+export const keyFor = () => `node-${crypto.randomUUID()}`;
+export const DEVICE_SIZES = { mobile: [390, 760], tablet: [768, 900], desktop: [1200, 800] };
+
+export function changedField(record, key, value) {
+  const next = { ...record };
+  if (value === undefined) delete next[key];
+  else next[key] = value;
+  return next;
+}
+const defaults = {
+  HEADING: { binding: "event.title" }, CUSTOM_TEXT: { text: "Invitation message", textKm: "សារអញ្ជើញ" },
+  CUSTOM_IMAGE: { coverPhoto: true, alt: "Invitation cover" }, ORNAMENT: { asset: "/creative-assets/garden-sprig.webp" },
+  CLOSING: { text: "Thank you for celebrating with us.", textKm: "សូមអរគុណដែលបានចូលរួមអបអរសាទរ។" },
+};
+
+export function makeNode(type, props = defaults[type] || {}, style = {}) {
+  return { id: keyFor(), type, props: { ...props }, style: { ...style }, ...(type === "GROUP" ? { children: [] } : {}) };
+}
+
+export function walkNodes(nodes, depth = 1, parent = null) {
+  return nodes.flatMap((node, index) => [{ node, index, parent, depth }, ...walkNodes(node.children || [], depth + 1, node.id)]);
+}
+
+export function replaceNode(nodes, id, transform) {
+  return nodes.flatMap(node => {
+    if (node.id === id) {
+      const next = transform(node);
+      return next ? [next] : [];
+    }
+    return [{ ...node, ...(node.children ? { children: replaceNode(node.children, id, transform) } : {}) }];
+  });
+}
+
+export function insertNode(nodes, node, parent = null, index) {
+  const place = items => items.toSpliced(index ?? items.length, 0, node);
+  return parent ? replaceNode(nodes, parent, group => ({ ...group, children: place(group.children || []) })) : place(nodes);
+}
+
+export function moveNode(nodes, id, parent, index) {
+  const previous = walkNodes(nodes).find(row => row.node.id === id);
+  if (!previous || id === parent || walkNodes(previous.node.children || []).some(item => item.node.id === parent)) return nodes;
+  const targetIndex = parent === previous.parent && index > previous.index ? index - 1 : index;
+  if (parent === previous.parent && targetIndex === previous.index) return nodes;
+  return insertNode(replaceNode(nodes, id, () => null), previous.node, parent, targetIndex);
+}
+
+export function duplicateNode(node) {
+  return { ...node, id: keyFor(), ...(node.children ? { children: node.children.map(duplicateNode) } : {}) };
+}
+
+export function validTree(nodes, limits) {
+  const flat = walkNodes(nodes);
+  return flat.length <= limits.components && flat.every(row => row.depth <= limits.depth);
+}
+
+export function starterDocument(contract, starter) {
+  const base = { schemaVersion: contract.schemaVersion, rendererMode: contract.rendererMode, components: [],
+    theme: { background: "#f7f3e9", color: "#253127", accent: "#705822", font: "serif" } };
+  if (!starter) return base;
+  const node = makeNode;
+  const core = [node("EVENT_DETAILS"), node("MAP"), node("SCHEDULE"), node("GALLERY"), node("RSVP"), node("CLOSING")];
+  if (starter === "essential") return { ...base, navigation: true, components: [node("HERO_COVER"), node("DIVIDER"), ...core] };
+  if (starter === "birthday") return { ...base, theme: { background: "#f4e3cd", color: "#382635", accent: "#80385d", font: "sans" },
+    components: [node("ORNAMENT", { asset: "/creative-assets/lotus.webp" }), node("HERO_COVER"), node("STORY"), ...core] };
+  const royal = starter === "royal";
+  const theme = royal ? { background: "#263324", color: "#faefd5", accent: "#dfc47d", font: "khmer" }
+    : { background: "#f7ede4", color: "#391f2b", accent: "#794959", font: "serif" };
+  const ornament = { ...node("ORNAMENT", { asset: royal ? "/creative-assets/garden-sprig.webp" : "/creative-assets/gold-frame.webp" }),
+    motion: { preset: "sway", duration: 1000, trigger: "open" } };
+  const cover = { ...node("HERO_COVER", {}, { padding: 36, border: theme.accent, radius: 4 }), motion: { preset: "rise", duration: 760, delay: 120, trigger: "open" } };
+  return { ...base, theme, navigation: true,
+    opening: { enabled: true, duration: 1050, label: "Open invitation", labelKm: "បើកសំបុត្រអញ្ជើញ",
+      artwork: royal ? "/creative-assets/garden-envelope.webp" : "/creative-assets/silk-envelope.webp" },
+    host: { font: true, accent: true, motion: true, visibility: true },
+    components: [ornament, cover, node("FAMILY"), node("STORY"), node("COUNTDOWN"), ...core.slice(0, -2), node("DRESS_CODE"),
+      { ...node("BANK_QR"), hostCanHide: true }, ...core.slice(-2, -1), node("WISHES"), ...core.slice(-1)],
+  };
+}
+
+export const STARTERS = [
+  { id: "", names: ["Blank canvas", "ផ្ទាំងទទេ"], event: "WEDDING" },
+  { id: "essential", names: ["Essential Celebration", "ពិធីអបអរសាមញ្ញ"], image: "/creative-assets/essential-cover.webp", event: "OTHER" },
+  { id: "royal", names: ["Khmer Royal Botanical", "រុក្ខជាតិរាជវង្សខ្មែរ"], image: "/creative-assets/royal-cover.webp", event: "WEDDING", premium: true },
+  { id: "birthday", names: ["Modern Birthday", "ខួបកំណើតទំនើប"], image: "/creative-assets/birthday-cover.webp", event: "BIRTHDAY" },
+  { id: "editorial", names: ["Silk & Ink Editorial", "សូត្រ និងទឹកខ្មៅ"], image: "/creative-assets/editorial-cover.webp", event: "WEDDING", premium: true },
+];
+
+export const LABELS = {
+  Layout: ["Layout", "ប្លង់"], Text: ["Text", "អត្ថបទ"], Media: ["Media", "មេឌា"], Invitation: ["Invitation", "សំបុត្រអញ្ជើញ"],
+  Decorative: ["Decorative", "ក្បាច់លម្អ"],
+  text: ["Text in English", "អត្ថបទជាអង់គ្លេស"], textKm: ["Text in Khmer", "អត្ថបទជាខ្មែរ"],
+  binding: ["Data field", "ទិន្នន័យ"], alt: ["Alternative text", "អត្ថបទជំនួស"], asset: ["Library asset", "ឯកសារក្នុងបណ្ណាល័យ"], coverPhoto: ["Use host cover photo", "ប្រើរូបគម្របរបស់ម្ចាស់កម្មវិធី"],
+  color: ["Text color", "ពណ៌អក្សរ"], background: ["Background", "ផ្ទៃខាងក្រោយ"], gradient: ["Gradient end color", "ពណ៌ចុងជម្រាល"],
+  motif: ["Motif", "ក្បាច់"], padding: ["Padding", "គម្លាតខាងក្នុង"], gap: ["Gap", "ចន្លោះ"], radius: ["Corner radius", "កាំជ្រុង"], width: ["Width (%)", "ទទឹង (%)"],
+  opacity: ["Opacity", "ភាពថ្លា"], border: ["Border color", "ពណ៌ស៊ុម"], shadow: ["Shadow", "ស្រមោល"], align: ["Alignment", "តម្រឹម"],
+  font: ["Font", "ពុម្ពអក្សរ"], fontSize: ["Font size", "ទំហំអក្សរ"], weight: ["Font weight", "ទម្ងន់អក្សរ"],
+  leading: ["Line height", "គម្លាតបន្ទាត់"], tracking: ["Letter spacing", "គម្លាតអក្សរ"], columns: ["Columns", "ជួរឈរ"], hidden: ["Hide", "លាក់"],
+  accent: ["Accent color", "ពណ៌លម្អ"], motion: ["Animation", "ចលនា"], visibility: ["Component visibility", "ការបង្ហាញធាតុ"],
+  mobile: ["Phone", "ទូរសព្ទ"], tablet: ["Tablet", "ថេប្លេត"], desktop: ["Desktop", "កុំព្យូទ័រ"],
+  rise: ["Rise", "រំកិលឡើង"], fade: ["Fade", "បង្ហាញបន្តិចម្តង"], slide: ["Slide", "រំកិល"], scale: ["Scale", "បម្លែងទំហំ"], reveal: ["Reveal", "បើកបង្ហាញ"], sway: ["Sway", "យោល"],
+  enter: ["On render", "ពេលបង្ហាញ"], open: ["After opening", "ក្រោយបើក"], scroll: ["On scroll into view", "ពេលអូសមកដល់"],
+  serif: ["Serif", "អក្សរជើង"], sans: ["Sans serif", "អក្សរគ្មានជើង"], khmer: ["Moul", "អក្សរមូល"],
+  "event.title": ["Event title", "ឈ្មោះកម្មវិធី"], "event.date": ["Date", "កាលបរិច្ឆេទ"], "event.time": ["Time", "ម៉ោង"],
+  "event.venue": ["Venue", "ទីតាំង"], "event.address": ["Address", "អាសយដ្ឋាន"], "event.story": ["Story", "រឿងរ៉ាវ"],
+  "host.name": ["Host name", "ឈ្មោះម្ចាស់កម្មវិធី"], "wedding.groom": ["Groom", "កូនកំលោះ"], "wedding.bride": ["Bride", "កូនក្រមុំ"],
+  "guest.name": ["Guest name", "ឈ្មោះភ្ញៀវ"],
+  cover: ["Cover photography", "រូបគម្រប"], frame: ["Frames", "ស៊ុម"],
+  botanical: ["Botanical", "រុក្ខជាតិ"], texture: ["Textures", "វាយនភាព"], opening: ["Opening artwork", "រូបភាពបើក"],
+  butterfly: ["Butterflies", "មេអំបៅ"], petal: ["Petals", "ស្រទាប់ផ្កា"],
+  envelope: ["Envelope", "ស្រោមសំបុត្រ"], "ceremonial-gate": ["Ceremonial gate", "ទ្វារពិធី"],
+};
+
+export function optionLabel(key, copy) {
+  return LABELS[key] ? copy(...LABELS[key]) : key;
+}

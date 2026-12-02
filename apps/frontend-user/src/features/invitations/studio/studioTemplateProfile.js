@@ -20,8 +20,20 @@ const overrides = new Map([
   }],
 ]);
 
-export function getStudioTemplateProfile(template, { eventType = 'WEDDING', language = 'km' } = {}) {
+export function getStudioTemplateProfile(template, { eventType = 'WEDDING', language = 'km', premiumAllowed = true } = {}) {
   const resolution = resolveTemplateRenderer(template);
+  if (resolution.creative) {
+    const types = new Set(creativeComponents(resolution.creative.components).map(node => node.type));
+    const features = { cover: types.has("HERO_COVER") || types.has("CUSTOM_IMAGE"), schedule: types.has("SCHEDULE"),
+      venue: types.has("MAP"), gallery: types.has("GALLERY"), khqr: types.has("BANK_QR"),
+      family: eventType === "WEDDING" && types.has("FAMILY"), story: types.has("STORY"), dressCode: types.has("DRESS_CODE") };
+    const advanced = template.premium === true && premiumAllowed;
+    const hasAdvanced = advanced && Object.values(resolution.creative.host || {}).includes(true);
+    const flow = getLocalizedTemplateFormFlow(template, language);
+    return { ...flow, features, creativeDocument: resolution.creative,
+      mode: advanced ? "advanced" : "simple",
+      sectionOrder: ["eventInfo", "languageMode", ...Object.keys(features).filter(key => features[key]), ...(hasAdvanced ? ["appearance"] : [])] };
+  }
   const renderer = getDedicatedTemplateComponent(template);
   const essential = !renderer && resolution.id === 'event-essential';
   const features = {
@@ -88,6 +100,11 @@ export function switchStudioTemplate(form, template, preset) {
     ...form,
     templateId: code,
     templateCode: code,
+    creativeVersionId: template.creativeVersionId ?? null,
+    creativeDocument: template.creativeDocument ?? null,
+    creativePremium: template.premium === true,
+    backendTemplateId: template.backendId,
+    creativeOverrides: null,
     presetId: preset.presetId || template.presetId || '',
     templateDefaultCover: cover,
     templateDefaultCoverBg: preset.coverBackgroundImage || template.coverBackgroundImage || '',
@@ -110,3 +127,4 @@ export function switchStudioTemplate(form, template, preset) {
   if (code.includes('celestial')) next.coverBackgroundImage ||= uploaded;
   return next;
 }
+import { creativeComponents } from "../../templates/creative/creativeDocument";

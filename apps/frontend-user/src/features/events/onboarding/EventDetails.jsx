@@ -26,6 +26,8 @@ import PublishReview from '@/features/invitations/studio/PublishReview';
 import { publishReadiness } from '@/features/invitations/studio/publishReadiness';
 import { recoveryDownloadValue } from '@/features/invitations/studio/studioRecovery';
 import { useStudioPersistence } from '@/features/invitations/studio/useStudioPersistence';
+import CreativeAppearance from '@/features/invitations/studio/CreativeAppearance';
+import { creativeComponents, readCreativeDocument } from '@/features/templates/creative/creativeDocument';
 import '@/features/invitations/studio/InvitationStudio.css';
 import './EventDetails.css';
 
@@ -64,7 +66,7 @@ export default function EventDetails() {
   const settingsForm = useRef(null);
   const [form, setForm] = useState(() => {
     const content = readContent(event.contentJson);
-    return { ...event, storyText: event.storyText ?? content.messageText ?? "", localizedContentV1: content.localizedContentV1, ...invitationFeatureFields(content), ...eventPresentationFields(content), preWeddingVideo: content.preWeddingVideo, saveTheDate: content.saveTheDate || { enabled: false }, venueAddress: event.venueAddress ?? content.venueAddress ?? content.event?.venueAddress ?? '',
+    return { ...event, storyText: event.storyText ?? content.messageText ?? "", localizedContentV1: content.localizedContentV1, ...invitationFeatureFields(content), ...eventPresentationFields(content), preWeddingVideo: content.preWeddingVideo, saveTheDate: content.saveTheDate || { enabled: false }, creativeOverrides: content.creativeOverrides, venueAddress: event.venueAddress ?? content.venueAddress ?? content.event?.venueAddress ?? '',
       googleMapUrl: event.googleMapUrl ?? content.googleMapUrl ?? content.event?.mapLink ?? '',
       accessPassword: '' };
   });
@@ -77,13 +79,33 @@ export default function EventDetails() {
   const [contact, setContact] = useState(content.contact || {});
   const [schedule, setSchedule] = useState(Array.isArray(content.schedule) ? content.schedule : []);
   const generic = event.templateCode === "event-essential";
-  const inlinePreview = inStudio && generic && widePreview && !previewOpen;
+  const creative = useMemo(() => event.creativeVersionId != null ? readCreativeDocument(event.creativeDocument) : null,
+    [event.creativeDocument, event.creativeVersionId]);
+  const hasCreativeSchedule = Boolean(creative && creativeComponents(creative.components).some(node => node.type === "SCHEDULE"));
+  const [advancedFor, setAdvancedFor] = useState(null);
+  const templateId = event.templateId;
+  const premium = event.creativePremium === true;
+  useEffect(() => {
+    if (!creative || !premium || !inStudio) return;
+    let current = true;
+    invitationService.templateAccess(eventId, templateId).then(result => {
+      if (current) setAdvancedFor(result?.hasAccess ? templateId : null);
+    }).catch(() => { if (current) setAdvancedFor(null); });
+    return () => { current = false; };
+  }, [creative, eventId, inStudio, premium, templateId]);
+  const advanced = Boolean(creative && premium && advancedFor === templateId);
+  const supportsLivePreview = generic || Boolean(creative);
+  const inlinePreview = inStudio && supportsLivePreview && widePreview && !previewOpen;
   const previewData = useDeferredValue(useMemo(() => {
     const localized = projectLocale(eventLocaleModel(form, schedule), authorLocale);
     return {
       ...invitationFeatureFields(form),
       ...eventPresentationFields(form),
       templateCode: event.templateCode,
+      ...(form.creativeVersionId != null ? {
+        creativeVersionId: form.creativeVersionId, creativeDocument: form.creativeDocument,
+        creativePremium: form.creativePremium, creativeOverrides: form.creativeOverrides,
+      } : {}),
       eventType: event.eventType,
       title: localized.title,
       hostName: localized.hostName,
@@ -122,6 +144,10 @@ export default function EventDetails() {
       }
       const localized = form.localizedContentV1 ? { localizedContentV1: eventLocaleModel(form, schedule).localizedContentV1 } : {};
       if (form.localizedContentV1) payload.contentJson = JSON.stringify({ ...readContent(payload.contentJson), ...localized });
+      if (creative) payload.contentJson = JSON.stringify({
+        ...readContent(payload.contentJson), ...(hasCreativeSchedule ? { schedule } : {}),
+        ...(form.creativeOverrides ? { creativeOverrides: form.creativeOverrides } : {}),
+      });
       if (generic) payload.contentJson = JSON.stringify({ ...readContent(payload.contentJson), ...localized, ...invitationFeatureFields(form), ...eventPresentationFields(form), ...(form.preWeddingVideo ? { preWeddingVideo: form.preWeddingVideo } : {}), eventDate: form.eventDate, eventTime: form.eventTime || '', messageText: form.storyText || "", contact, schedule });
       if (generic) payload.enabledSections = JSON.stringify({ ...readContent(payload.enabledSections), countdown: form.saveTheDate?.enabled !== false, schedule: form.showSchedule !== false });
       const saved = await invitationService.update(eventId, payload, { suppressAuthRedirect: true });
@@ -241,10 +267,11 @@ export default function EventDetails() {
   };
   return <main className={`event-wizard event-settings workspace-page${inStudio ? " event-settings--studio" : ""}`}>
     <header className="workspace-page-heading">
-      <div><h1>{inStudio ? uiCopy('ស្ទូឌីយោសំបុត្រអញ្ជើញ', 'Invitation Studio') : uiCopy('ការកំណត់កម្មវិធី', 'Event settings')}</h1></div>
+      <div><h1>{inStudio ? uiCopy('ស្ទូឌីយោសំបុត្រអញ្ជើញ', 'Invitation Studio') : uiCopy('ការកំណត់កម្មវិធី', 'Event settings')}</h1>
+        {inStudio && creative && <p>{advanced ? uiCopy('របៀបកម្រិតខ្ពស់', 'Advanced Mode') : uiCopy('របៀបសាមញ្ញ', 'Simple Mode')}</p>}</div>
       {inStudio ? <div className="workspace-actions">
         <button ref={node => workspace.registerNavigationTrigger?.(node)} type="button" className="workspace-button" onClick={() => workspace.openNavigation?.()} aria-haspopup="dialog" aria-expanded={workspace.navigationOpen}>{uiCopy('ឧបករណ៍កម្មវិធី', 'Event tools')}</button>
-        <button type="button" className="workspace-button" disabled={saving || blocked} onClick={() => generic ? setPreviewOpen(true) : go('preview')}>{uiCopy('មើលជាមុន', 'Preview')}</button>
+        <button type="button" className="workspace-button" disabled={saving || blocked} onClick={() => supportsLivePreview ? setPreviewOpen(true) : go('preview')}>{uiCopy('មើលជាមុន', 'Preview')}</button>
 
       </div> : <Link className="workspace-button" to={eventPath(eventId, 'invitation')}>{uiCopy('បើករចនាសំបុត្រអញ្ជើញ', 'Open invitation Studio')}</Link>}
     </header>
@@ -266,6 +293,20 @@ export default function EventDetails() {
       return result;
     })} type={event.eventType} en={en} errors={publishErrors} /></div>
     {generic && <LocalizedEventEditor form={form} schedule={schedule} setForm={setForm} locale={authorLocale} setLocale={setAuthorLocale} isOwner={isOwner} />}
+    {inStudio && advanced && Object.values(creative.host || {}).includes(true) && <CreativeAppearance
+      document={creative} value={form.creativeOverrides ?? {}} english={en}
+      onChange={creativeOverrides => setForm(current => ({ ...current, creativeOverrides }))} />}
+    {inStudio && hasCreativeSchedule && <fieldset className="event-settings-section"><legend>{uiCopy('កម្មវិធី', 'Schedule')}</legend>
+      {schedule.map((item, index) => <div className="event-wizard-card" key={item.id || index}>
+        <label>{uiCopy('ម៉ោង', 'Time')}<input type="time" value={item.time || ""}
+          onChange={e => { const time = e.target.value; setSchedule(rows => rows.map((row, i) => i === index ? { ...row, time } : row)); }} /></label>
+        <label>{uiCopy('សកម្មភាព', 'Activity')}<input required maxLength={255} value={item.title || ""}
+          onChange={e => { const title = e.target.value; setSchedule(rows => rows.map((row, i) => i === index ? { ...row, title } : row)); }} /></label>
+        <button type="button" onClick={() => setSchedule(rows => rows.filter((_, i) => i !== index))}>{uiCopy('លុបសកម្មភាព', 'Remove activity')}</button>
+      </div>)}
+      <button type="button" disabled={schedule.length >= 20}
+        onClick={() => setSchedule(rows => [...rows, { id: generateSecureUuid(), time: "", title: "" }])}>{uiCopy('បន្ថែមសកម្មភាព', 'Add activity')}</button>
+    </fieldset>}
     {/https?:\/\//i.test(form.venueAddress || '') && <p className="workspace-notice">{en ? 'The saved address contains a link. Review the address and Maps link separately before changing them.' : 'អាសយដ្ឋានដែលរក្សាទុកមានតំណភ្ជាប់។ សូមពិនិត្យអាសយដ្ឋាន និងតំណផែនទីដោយឡែកមុនកែប្រែ។'}</p>}
     <div>{generic && <>
       <IllustratedMapEditor value={form.illustratedMap} onChange={value => setForm(current => ({ ...current, illustratedMap: value }))} entitled={workspace.access?.ownerFeatures?.includes('ILLUSTRATED_VENUE_MAP') === true} locale={authorLocale} onUndo={persistence.undo} onRedo={persistence.redo} />
