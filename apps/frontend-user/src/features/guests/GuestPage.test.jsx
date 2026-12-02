@@ -42,7 +42,23 @@ it('shows server-wide totals, selects only the current page, and clears selectio
   await screen.findByText('Page 1 guest');
   expect(screen.getByRole('button', { name: 'Export selected (0)' })).toBeDisabled();
   expect(guestService.listByInvitation).not.toHaveBeenCalled();
-  expect(guestService.page).toHaveBeenCalledWith(10, expect.objectContaining({ page: 1, size: 25 }));
+  expect(guestService.page).toHaveBeenCalledWith(10, expect.objectContaining({ page: 1, size: 25 }), expect.any(AbortSignal));
+});
+
+it('sends a single page request for a burst of guest-search input', async () => {
+  render(<MemoryRouter initialEntries={['/app/events/10/guests']}><Routes><Route path="/app/events/:eventId/guests" element={<GuestsPage />} /></Routes></MemoryRouter>);
+  await screen.findByText('Page 0 guest');
+  guestService.page.mockClear();
+
+  const search = screen.getByRole('searchbox', { name: 'Search name, group, phone...' });
+  fireEvent.change(search, { target: { value: 'd' } });
+  fireEvent.change(search, { target: { value: 'da' } });
+  fireEvent.change(search, { target: { value: 'dara' } });
+  expect(search).toHaveValue('dara');
+  expect(guestService.page).not.toHaveBeenCalled();
+
+  await waitFor(() => expect(guestService.page).toHaveBeenCalledTimes(1));
+  expect(guestService.page.mock.calls[0][1]).toMatchObject({ search: 'dara', page: 0 });
 });
 
 it('hides redundant pagination and guidance for one small page', async () => {

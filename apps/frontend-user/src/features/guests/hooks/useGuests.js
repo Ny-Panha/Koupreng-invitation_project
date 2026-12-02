@@ -91,14 +91,21 @@ export function useGuests({ paged = false, query } = {}) {
   const [overview, setOverview] = useState(null);
   const loadedBackendInvitationId = useRef(null);
   const generation = useRef(0);
+  const pagedRequest = useRef(null);
+  const activeLoad = useRef(null);
 
-  const refreshData = useCallback(async () => {
+  const loadData = useCallback(async () => {
     const request = ++generation.current;
+    pagedRequest.current?.abort();
+    const controller = paged ? new AbortController() : null;
+    pagedRequest.current = controller;
     setLoading(true);
     setError("");
 
     try {
-      const myInvitations = await invitationService.listMine();
+      const myInvitations = controller
+        ? await invitationService.listMine(undefined, controller.signal)
+        : await invitationService.listMine();
       if (request !== generation.current) return;
       const matchedBackend = pickBackendInvitation(
         myInvitations,
@@ -138,7 +145,10 @@ export function useGuests({ paged = false, query } = {}) {
 
       if (backendIdToUse) {
         if (paged) {
-          const [page, totals] = await Promise.all([guestService.page(backendIdToUse, pageQuery), guestService.overview(backendIdToUse)]);
+          const [page, totals] = await Promise.all([
+            guestService.page(backendIdToUse, pageQuery, controller.signal),
+            guestService.overview(backendIdToUse, controller.signal),
+          ]);
           if (request !== generation.current) return;
           if (!Array.isArray(page?.items) || !totals) throw new Error('Invalid guest page response');
           setBackendGuests(page.items.map(row => normalizeBackendGuest({ ...row.guest, rsvpStatus: row.rsvpStatus,
@@ -179,16 +189,29 @@ export function useGuests({ paged = false, query } = {}) {
       }
     } catch (err) {
       if (request !== generation.current) return;
+      controller?.abort();
       setError(err?.message || "Failed to load guest data");
     } finally {
-      if (request === generation.current) setLoading(false);
+      if (request === generation.current) {
+        pagedRequest.current = null;
+        setLoading(false);
+      }
     }
   }, [draftMatch, requestedInvitationId, paged, pageQuery]);
 
+  // A mutation that finishes after the filters change must refresh the current query.
+  const refreshData = useCallback(() => activeLoad.current?.(), []);
+
   useEffect(() => {
-    refreshData();
-    return () => { generation.current += 1; };
-  }, [refreshData]);
+    activeLoad.current = loadData;
+    loadData();
+    return () => {
+      activeLoad.current = null;
+      generation.current += 1;
+      pagedRequest.current?.abort();
+      pagedRequest.current = null;
+    };
+  }, [loadData, ownerUserId]);
 
   const allGuests = useMemo(() => {
     if (backendInvitation) {

@@ -1,5 +1,5 @@
-import logging
 import json
+import logging
 import os
 import re
 import secrets
@@ -253,15 +253,24 @@ async def set_bot_commands():
     if not TELEGRAM_BOT_TOKEN:
         return
     if TELEGRAM_EXPERIENCE_ENABLED:
+        command_catalog = V71_CATALOG["adminCommands" if ADMIN_BOT_ENABLED else "userCommands"]
+        url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/setMyCommands"
         async with httpx.AsyncClient(timeout=10) as client:
             for locale in ("km", "en"):
                 labels = V71_CATALOG["locales"][locale]
-                commands = [{"command": command, "description": labels[action][:256]}
-                            for command, action in V71_CATALOG["adminCommands" if ADMIN_BOT_ENABLED else "userCommands"].items()]
-                result = await client.post(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/setMyCommands",
-                                           json={"commands": commands, "language_code": locale})
-                if not result.json().get("ok"):
-                    raise RuntimeError("Telegram command registration rejected")
+                commands = [
+                    {"command": command, "description": labels[action][:256]}
+                    for command, action in command_catalog.items()
+                ]
+                try:
+                    response = await client.post(url, json={"commands": commands, "language_code": locale})
+                    response.raise_for_status()
+                    result = response.json()
+                except (httpx.HTTPError, ValueError) as exc:
+                    logger.warning("Telegram command registration failed for %s: %s", locale, type(exc).__name__)
+                    continue
+                if not isinstance(result, dict) or result.get("ok") is not True:
+                    logger.warning("Telegram command registration rejected for %s", locale)
         return
     commands = [
         {"command": "start", "description": "Start the bot / Profile"},
@@ -869,7 +878,8 @@ async def reply_for_subscription_detection(chat_id: str, message_id: str, result
     data = result.get("data") or {}
     status = data.get("status")
     if TELEGRAM_EXPERIENCE_ENABLED:
-        await send_message(chat_id, localized_payment_notice(data.get("orderCode"), status if result.get("ok") else "FAILED", payment), message_id)
+        notice = localized_payment_notice(data.get("orderCode"), status if result.get("ok") else "FAILED", payment)
+        await send_message(chat_id, notice, message_id)
         return
     if result.get("ok") and status == "PAID":
         lines = [
@@ -953,13 +963,15 @@ def localized_payment_notice(order_code: str | None, status: str | None, payment
     lines = [labels["notification.payment.title"], "",
              f"{icons['field.reference']} {labels['field.reference']}: {order_code or '—'}",
              f"{icons.get('status.' + state, '')} {labels['field.status']}: {labels['status.' + state]}",
-             f"{icons['field.amount']} {labels['field.amount']}: {payment.get('currency', '—')} {payment.get('amount', '—')}"]
+             f"{icons['field.amount']} {labels['field.amount']}: "
+             f"{payment.get('currency', '—')} {payment.get('amount', '—')}"]
     for key, field in [("paywayTransactionId", "field.transaction"), ("paywayApprovalCode", "field.apv")]:
         if payment.get(key):
             lines.append(f"{icons[field]} {labels[field]}: {payment[key]}")
     if payment.get("payerAccountLast3"):
         lines.append(f"{icons['field.payer']} {labels['field.payer']}: ***{payment['payerAccountLast3']}")
-    lines.extend(["", "🏦 " + labels["payment.confirmedNext" if status in {"ACTIVE", "PAID", "VERIFIED"} else "payment.bankReview"]])
+    next_step = "payment.confirmedNext" if status in {"ACTIVE", "PAID", "VERIFIED"} else "payment.bankReview"
+    lines.extend(["", "🏦 " + labels[next_step]])
     return "\n".join(lines)
 
 
@@ -998,7 +1010,14 @@ async def reply_from_backend(chat_id: str, message_id: str, result: dict, succes
         await send_message(chat_id, f"Failed: {result.get('message')}", message_id)
 
 
-async def send_message(chat_id: str, text: str, reply_to_message_id: str | None = None, *, parse_mode: str | None = None, reply_markup: dict | None = None):
+async def send_message(
+    chat_id: str,
+    text: str,
+    reply_to_message_id: str | None = None,
+    *,
+    parse_mode: str | None = None,
+    reply_markup: dict | None = None,
+):
     if not TELEGRAM_BOT_TOKEN:
         logger.warning("sendMessage skipped: TELEGRAM_BOT_TOKEN is empty")
         return False

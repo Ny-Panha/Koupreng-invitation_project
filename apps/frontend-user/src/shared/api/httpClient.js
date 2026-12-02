@@ -130,6 +130,8 @@ apiClient.interceptors.response.use(
     return response.data;
   },
   (error) => {
+    if (axios.isCancel(error)) throw error;
+
     const startTime = error.config?.metadata?.startTime;
     const clientDurationMs =
       startTime != null

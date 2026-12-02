@@ -63,7 +63,7 @@ public class TelegramDeliveryPresentation {
                     FROM invitations WHERE invitation_id=? AND user_id=? AND deleted=FALSE AND status='PUBLISHED' AND moderation_status='ACTIVE'
                     """).param(eventId.longValue()).param(n.getUser().getId()).query((rs,row)->new Event(rs.getObject(1,LocalDate.class),rs.getString(2))).optional();
             if(current.isEmpty())return new Result(false,null,"");
-            ZoneId zone=ZoneId.of("Asia/Phnom_Penh");try{if(current.get().timezone()!=null)zone=ZoneId.of(current.get().timezone());}catch(DateTimeException invalidLegacyTimezone){/* Existing event fallback. */}
+            ZoneId zone = eventZone(current.get().timezone());
             LocalDate today=now.atZone(zone).toLocalDate();
             if(template.equals("countdown") && (!current.get().date().toString().equals(Objects.toString(args.get("date")))
                     || !Objects.toString(args.get("days")).equals(Long.toString(java.time.temporal.ChronoUnit.DAYS.between(today,current.get().date())))))return new Result(false,null,"");
@@ -71,6 +71,14 @@ public class TelegramDeliveryPresentation {
         }
         return new Result(true,null,"<b>"+TelegramVisuals.escape(catalog.text(locale,"notification."+template+".title"))+"</b>\n\n"+body(locale,template,args),true,buttons(n,locale,template,args));
     }
+    private static ZoneId eventZone(String timezone) {
+        try {
+            return ZoneId.of(Objects.requireNonNullElse(timezone, "Asia/Phnom_Penh"));
+        } catch (DateTimeException invalidLegacyTimezone) {
+            return ZoneId.of("Asia/Phnom_Penh");
+        }
+    }
+
     private record Event(LocalDate date,String timezone) {}
     public String body(String locale,String template,Map<String,?> original){
         var args=new HashMap<String,Object>(original);

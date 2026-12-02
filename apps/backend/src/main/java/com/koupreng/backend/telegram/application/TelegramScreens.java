@@ -46,8 +46,9 @@ public class TelegramScreens {
         if (!config.enabled()) throw new ApiException(HttpStatus.NOT_FOUND,"Telegram experience unavailable");
         boolean admin=context.equals("ADMIN");
         if (!admin && !context.equals("USER")) throw forbidden();
-        if (admin && (account==null || !account.role().equals("ADMIN"))) {
-            if (!Set.of("language","help").contains(q.screen())) return denied(context,telegramId,"account.adminRequired");
+        if (admin && (account==null || !account.role().equals("ADMIN"))
+                && !Set.of("language","help").contains(q.screen())) {
+            return denied(context,telegramId,"account.adminRequired");
         }
         Long userId=account==null?null:account.userId();
         String locale=preferences.locale(context,telegramId,userId);

@@ -35,7 +35,9 @@ public class TelegramVisuals {
                 var date=LocalDateTime.parse(value.replace(' ','T')).atOffset(ZoneOffset.UTC).atZoneSameInstant(ZoneId.of(timezone));
                 return date.format(formatter)+" · "+date.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale(locale)).withDecimalStyle(DecimalStyle.of(locale(locale))));
             }
-        }catch(DateTimeException invalidLegacyValue){/* Keep unknown source values intact. */}
+        } catch (DateTimeException invalidLegacyValue) {
+            return value;
+        }
         return value;
     }
     public static String escape(Object value){return Objects.toString(value,"").replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace("\"","&quot;");}

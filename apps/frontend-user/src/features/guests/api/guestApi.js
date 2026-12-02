@@ -3,8 +3,8 @@ import { unwrap } from "@/shared/api/helpers";
 import { downloadCsv } from "@/shared/api/downloadCsv";
 
 export const guestService = {
-  page: (id, params) => api.get(`/v1/invitations/${id}/guests/page`, { params }).then(unwrap),
-  overview: id => api.get(`/v1/invitations/${id}/guests/overview`).then(unwrap),
+  page: (id, params, signal) => api.get(`/v1/invitations/${id}/guests/page`, { params, signal }).then(unwrap),
+  overview: (id, signal) => api.get(`/v1/invitations/${id}/guests/overview`, { signal }).then(unwrap),
   exportSelection: async (id, guestIds) => {
     const blob = await api.post(`/v1/invitations/${id}/guests/export-selection`, { guestIds }, { responseType: 'blob' });
     const url = URL.createObjectURL(blob), link = document.createElement('a');

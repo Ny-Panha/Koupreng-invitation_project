@@ -99,7 +99,21 @@ export async function installRouteContractFixtures(page, contract, {lang='en'}={
     if (p==='/api/v1/templates/paid' || p==='/api/v1/me/templates/paid') return reply(route,[{templateId:30,templateCode:'event-essential',templateName:'Event Essential',accessType:'PURCHASED',createdAt:'2026-11-05T08:10:00Z'}]);
     if (p==='/api/v1/profile') return reply(route,account);
     if (p==='/api/v1/invitations/101/access') return reply(route,access);
-    if (p==='/api/v1/invitations/101/analytics') return reply(route,{from:url.searchParams.get('from'),to:url.searchParams.get('to'),timezone:'Asia/Phnom_Penh',current:totals,days:[{date:'2026-11-05',guestRecordsCreated:2,latestRsvpRecords:1,attendingRecords:1,declinedRecords:0,maybeRecords:0,activeCheckInRecords:0}]});
+    if (p === '/api/v1/invitations/101/analytics') {
+      const from = url.searchParams.get('from');
+      const to = url.searchParams.get('to');
+      const dayMs = 86_400_000;
+      const start = Date.parse(from);
+      const span = (Date.parse(to) - start) / dayMs + 1;
+      const days = Array.from({ length: span }, (_, index) => ({
+        date: new Date(start + index * dayMs).toISOString().slice(0, 10),
+        guestRecordsCreated: index === span - 1 ? 2 : 0,
+        latestRsvpRecords: index === span - 1 ? 1 : 0,
+        attendingRecords: index === span - 1 ? 1 : 0,
+        declinedRecords: 0, maybeRecords: 0, activeCheckInRecords: 0,
+      }));
+      return reply(route, { from, to, timezone: 'Asia/Phnom_Penh', current: totals, days });
+    }
     if (p==='/api/v1/invitations/101/ticket-design') return reply(route,appearance);
     if (p==='/api/v1/invitations/101/ticket') return reply(route,ticket);
     if (p==='/api/v1/invitations/101/qr') return reply(route,{...ticket,tokenType:'INVITATION'});
@@ -192,25 +206,20 @@ export async function assertRouteContract(page, contract, state) {
     case 'payment-cancel': await visible('.payment-page h1'); await visible('.payment-page a[href="/templates/browse"]'); break;
     case 'events': await visible('.event-card'); await text('Dara & Sophea'); await expect(page.locator('.events-create-btn')).toBeVisible(); await expect(page.locator('.events-create-btn')).toHaveAttribute('href','/app/events/new'); break;
     case 'create-event': {
-      await heading(copy('Bring your event together','បង្កើតកម្មវិធីរបស់អ្នក'));
-      const title = page.locator('#event-title').first();
-      if (!await title.isVisible()) {
-        const next = page.getByRole('button',{name:copy('Next','បន្ត'),exact:true})
-          .or(page.getByRole('button',{name:copy('Next: Event essentials','ទៅកាន់ព័ត៌មានកម្មវិធី'),exact:true}))
-          .first();
-        if (await next.isVisible()) await next.click();
-      }
+      await heading(copy('Create an event', 'បង្កើតកម្មវិធី'));
+      await page.getByRole('button', { name: copy('Wedding', 'អាពាហ៍ពិពាហ៍'), exact: true }).click();
+      const next = page.getByRole('button', { name: copy('Next', 'បន្ត'), exact: true });
+      await next.click();
+      await heading(copy('Event essentials', 'ព័ត៌មានកម្មវិធី'));
       await visible('#event-title');
-      const createBtn = page.getByRole('button',{name:copy('Create event','បង្កើតកម្មវិធី')}).first();
-      if (await createBtn.isVisible()) {
-        await expect(createBtn).toBeVisible();
-      } else {
-        await expect(page.getByRole('button',{name:copy('Next','បន្ត'),exact:true})
-          .or(page.getByRole('button',{name:copy('Next: Choose design','ទៅកាន់ការជ្រើសរើសគំរូ'),exact:true})).first()).toBeVisible();
-      }
+      await expect(next).toBeVisible();
       break;
     }
-    case 'dashboard': await heading(copy('Event overview','ទិដ្ឋភាពទូទៅនៃកម្មវិធី')); await visible('.overview-metrics'); await visible('.overview-actions a'); await expect(page.locator('.overview-rsvp')).not.toContainText(copy('Unavailable','មិនមានទិន្នន័យ')); break;
+    case 'dashboard':
+      await heading(state.eventTitle);
+      await visible('.overview-trend .kp-chart-canvas svg');
+      await expect(page.getByRole('link', { name: copy('Full analytics', 'វិភាគលម្អិត') })).toBeVisible();
+      break;
     case 'invitation': await visible('.pe-editor-column input:not([type="checkbox"]):not([type="file"])'); await button(copy('Save','រក្សាទុក')); break;
     case 'settings': await expect(page.locator('#event-title')).toHaveValue(state.eventTitle); await visible('.event-settings button'); break;
     case 'ticket': {
@@ -226,15 +235,23 @@ export async function assertRouteContract(page, contract, state) {
     case 'team': await heading(copy('Event team','ក្រុមកម្មវិធី')); await expect(page.getByRole('option',{name:'Batch12 owned team'})).toHaveCount(1); await expect(page.locator('.workspace-section select')).toHaveValue('11'); await expect(page.getByRole('link',{name:copy('View linked team','មើលក្រុមដែលភ្ជាប់')})).toHaveAttribute('href','/app/organizations/11'); break;
     case 'preview': await visible('.inv-preview-workspace'); await visible('[data-template-renderer="event-essential"] h1'); break;
     case 'guests': await visible('.guest-page-header'); await text('Review Guest 1'); await visible('table tbody tr'); break;
-    case 'rsvp': await text('Review Guest 1'); await text('See you soon.'); await visible('table'); break;
+    case 'rsvp':
+      await expect(page.getByRole('row', { name: /Review Guest 1.*See you soon/ })).toBeVisible();
+      break;
     case 'gifts': await visible('.wg-page'); await text('USD contributor'); await text('KHR contributor'); break;
-    case 'budget': await visible('.exp-page'); await text('USD venue'); await text('KHR flowers'); break;
+    case 'budget':
+      await visible('.exp-page');
+      await text('USD venue');
+      await expect(page.getByText('KHR flowers', { exact: true })).toHaveCount(0);
+      await page.getByRole('button', { name: /KHR$/ }).click();
+      await text('KHR flowers');
+      await expect(page.getByText('USD venue', { exact: true })).toHaveCount(0);
+      break;
     case 'seating': {
       await visible('.seating-page');
-      const assignment = page.getByRole('group',{name:copy('Seating table workspace','កន្លែងរៀបចំតុ')}).getByRole('button',{name:copy('Assign guests','ចាត់ភ្ញៀវចូលតុ'),exact:true});
-      if (await assignment.isVisible()) await assignment.click();
-      await expect(page.locator('#seating-assignment-guest')).toBeVisible();
-      await expect(page.locator('#seating-assignment-guest option')).toContainText([copy('Choose a guest','ជ្រើសរើសភ្ញៀវ'),'Review Guest 2']);
+      await page.getByRole('button', { name: /Review Guest 2/ }).click();
+      const assignment = page.getByRole('dialog');
+      await expect(assignment.locator('#seating-assignment-guest')).toHaveValue('502');
       await expect(page.locator('.seating-table-card').filter({hasText:'Family Table'})).toContainText('Review Guest 1');
       await expect(page.locator('.seating-table-card')).toHaveCount(2);
       break;

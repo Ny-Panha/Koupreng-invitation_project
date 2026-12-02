@@ -12,14 +12,14 @@ import com.koupreng.backend.user.domain.AppUser;
 import com.koupreng.backend.user.domain.Role;
 import com.koupreng.backend.user.infrastructure.persistence.AppUserRepository;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityManagerFactory;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.UUID;
-import org.hibernate.SessionFactory;
+import org.hibernate.Session;
+import org.hibernate.SessionEventListener;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,7 +49,6 @@ class RsvpSummaryPerformanceMySqlTests {
     @Autowired UserInvitationRepository invitations;
     @Autowired JdbcTemplate jdbc;
     @Autowired EntityManager entityManager;
-    @Autowired EntityManagerFactory entityManagerFactory;
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
@@ -61,21 +60,21 @@ class RsvpSummaryPerformanceMySqlTests {
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
         registry.add("spring.jpa.database-platform", () -> "org.hibernate.dialect.MySQLDialect");
         registry.add("spring.jpa.properties.hibernate.boot.allow_jdbc_metadata_access", () -> true);
-        registry.add("spring.jpa.properties.hibernate.generate_statistics", () -> true);
         registry.add("app.dev-monitor.enabled", () -> false);
         registry.add("app.dev-sample-data.enabled", () -> false);
         registry.add("debug", () -> false);
         registry.add("trace", () -> false);
-        registry.add("logging.level.org.hibernate.stat", () -> "OFF");
         registry.add("logging.level.root", () -> "WARN");
         registry.add("logging.level.org.hibernate.SQL", () -> "OFF");
         registry.add("logging.level.org.springframework.jdbc", () -> "OFF");
         registry.add("logging.level.org.springframework", () -> "WARN");
-        registry.add("logging.level.org.hibernate.engine.internal.StatisticalLoggingSessionEventListener", () -> "OFF");
     }
 
     @Test
     void benchmarkSummaryAndVerifyCounts() throws Exception {
+        // Count on the benchmark transaction's session so scheduled workers cannot skew the samples.
+        var statements = new StatementCounter();
+        entityManager.unwrap(Session.class).addEventListeners(statements);
         var owner = new AppUser();
         owner.setEmail("perf-" + UUID.randomUUID() + "@example.test");
         owner.setFullName("Performance fixture");
@@ -126,7 +125,6 @@ class RsvpSummaryPerformanceMySqlTests {
                 legacySummary(slug);
                 service.publicSummary(slug);
             }
-            var statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
             var roundResults = new ArrayList<String>();
             for (int round = 0; round < 3; round++) {
                 double[][] timings = {new double[30], new double[30]};
@@ -135,11 +133,11 @@ class RsvpSummaryPerformanceMySqlTests {
                     // Alternate order to reduce bias from JIT, cache warmth and local background work.
                     for (int step = 0; step < 2; step++) {
                         int variant = (i + round + step) % 2;
-                        statistics.clear();
+                        long previouslyPrepared = statements.prepared;
                         long start = System.nanoTime();
                         RsvpSummaryResponse measured = variant == 0 ? legacySummary(slug) : service.publicSummary(slug);
                         timings[variant][i] = (System.nanoTime() - start) / 1_000_000.0;
-                        queries[variant] += statistics.getPrepareStatementCount();
+                        queries[variant] += statements.prepared - previouslyPrepared;
                         assertEquals(result, measured);
                     }
                 }
@@ -180,6 +178,15 @@ class RsvpSummaryPerformanceMySqlTests {
         long pending = rsvpRepository.countPendingGuests(id);
         long attendees = rsvpRepository.sumAttendeeCountByInvitationIdAndStatus(id, RsvpStatus.ATTENDING);
         return new RsvpSummaryResponse(guests, attending, declined, maybe, pending, attendees);
+    }
+
+    private static final class StatementCounter implements SessionEventListener {
+        private long prepared;
+
+        @Override
+        public void jdbcPrepareStatementStart() {
+            prepared++;
+        }
     }
 
     private static String metrics(double[] values, long queries) {

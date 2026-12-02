@@ -31,7 +31,7 @@
         <java.version>25</java.version>
         <log4j2.version>2.25.5</log4j2.version>
         <netty.version>4.2.18.Final</netty.version>
-        <mysql.version>26.7.0</mysql.version>
+        <mysql.version>26.10.0</mysql.version>
         <postgresql.version>42.7.14</postgresql.version>
         <tomcat.version>11.0.25</tomcat.version>
         <archunit.version>1.5.1</archunit.version>

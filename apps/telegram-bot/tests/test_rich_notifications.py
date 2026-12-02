@@ -13,7 +13,10 @@ async def test_internal_admin_notification_preserves_html_and_review_link(monkey
     send = AsyncMock(return_value=True)
     monkeypatch.setattr(main, "send_message", send)
     markup = {"inline_keyboard": [[{"text": "Open Admin Dashboard", "url": "https://admin.example/payments"}]]}
-    notification = main.PaymentNotification(notificationId="rich-admin-fixture", chatId="-1001", text="<b>Review required</b>", parseMode="HTML", replyMarkup=markup)
+    notification = main.PaymentNotification(
+        notificationId="rich-admin-fixture", chatId="-1001", text="<b>Review required</b>",
+        parseMode="HTML", replyMarkup=markup,
+    )
     assert await main.payment_notification(notification, "isolated-internal-proof") == {"ok": True}
     send.assert_awaited_once_with("-1001", "<b>Review required</b>", parse_mode="HTML", reply_markup=markup)
 

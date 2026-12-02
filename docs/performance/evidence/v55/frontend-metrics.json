@@ -1,0 +1,476 @@
+{
+  "baseline": "df6214223de418b43d9a4e09f9d7608bd2f99397",
+  "environment": "Same Windows host and Playwright 1.64.1 Chromium. Node 22.23.5 production build. Loopback preview, 1440 by 1000, reduced motion, frontend fixtures, HTTP cache disabled. Three samples per route. Concurrent local checks add noise.",
+  "bundles": {
+    "before": {
+      "index": {
+        "file": "index-hnGQpQRH.js",
+        "bytes": 231668,
+        "gzipBytes": 62340
+      },
+      "vendor-react": {
+        "file": "vendor-react-C7v0CNcf.js",
+        "bytes": 250001,
+        "gzipBytes": 79401
+      },
+      "ChartRenderer": {
+        "file": "ChartRenderer-CsJXUPV8.js",
+        "bytes": 10560,
+        "gzipBytes": 3724
+      },
+      "vendor-echarts": {
+        "file": "vendor-echarts-CUAy4y7x.js",
+        "bytes": 551515,
+        "gzipBytes": 188276
+      },
+      "GuestsPage": {
+        "file": "GuestsPage-B6o6GOTm.js",
+        "bytes": 50894,
+        "gzipBytes": 14921
+      },
+      "echartsPreloaded": false
+    },
+    "after": {
+      "index": {
+        "file": "index-DZv1sck-.js",
+        "bytes": 231668,
+        "gzipBytes": 62348
+      },
+      "vendor-react": {
+        "file": "vendor-react-5eSsUTkY.js",
+        "bytes": 250431,
+        "gzipBytes": 79547
+      },
+      "ChartRenderer": {
+        "file": "ChartRenderer-9e_t0KtD.js",
+        "bytes": 10560,
+        "gzipBytes": 3723
+      },
+      "vendor-echarts": {
+        "file": "vendor-echarts-CUAy4y7x.js",
+        "bytes": 551515,
+        "gzipBytes": 188276
+      },
+      "GuestsPage": {
+        "file": "GuestsPage-CsJF-RPb.js",
+        "bytes": 51192,
+        "gzipBytes": 15005
+      },
+      "echartsPreloaded": false
+    }
+  },
+  "workspace": {
+    "before": [
+      {
+        "name": "dashboard",
+        "repeat": 1,
+        "readyMs": 1424,
+        "cls": 0,
+        "longTasks": [
+          {
+            "start": 1251.7999999998137,
+            "duration": 122
+          }
+        ],
+        "jsRequests": 44,
+        "jsEncodedBytes": 516070,
+        "chartEngine": true
+      },
+      {
+        "name": "budget",
+        "repeat": 1,
+        "readyMs": 1227,
+        "cls": 0,
+        "longTasks": [],
+        "jsRequests": 39,
+        "jsEncodedBytes": 323747,
+        "chartEngine": false
+      },
+      {
+        "name": "studio",
+        "repeat": 1,
+        "readyMs": 2303,
+        "cls": 0.05346162797339169,
+        "longTasks": [
+          {
+            "start": 811.7999999998137,
+            "duration": 146
+          },
+          {
+            "start": 959.5999999996275,
+            "duration": 115
+          },
+          {
+            "start": 1102.7999999998137,
+            "duration": 51
+          },
+          {
+            "start": 1239.5999999996275,
+            "duration": 65
+          },
+          {
+            "start": 1756.7999999998137,
+            "duration": 150
+          }
+        ],
+        "jsRequests": 85,
+        "jsEncodedBytes": 540582,
+        "chartEngine": false
+      },
+      {
+        "name": "template",
+        "repeat": 1,
+        "readyMs": 968,
+        "cls": 0.001189669762128665,
+        "longTasks": [
+          {
+            "start": 543.3000000002794,
+            "duration": 138
+          },
+          {
+            "start": 698.5,
+            "duration": 79
+          }
+        ],
+        "jsRequests": 61,
+        "jsEncodedBytes": 411876,
+        "chartEngine": false
+      },
+      {
+        "name": "dashboard",
+        "repeat": 2,
+        "readyMs": 1374,
+        "cls": 0.01804830759307485,
+        "longTasks": [
+          {
+            "start": 823.1999999997206,
+            "duration": 54
+          },
+          {
+            "start": 1140.8999999999069,
+            "duration": 100
+          }
+        ],
+        "jsRequests": 44,
+        "jsEncodedBytes": 516070,
+        "chartEngine": true
+      },
+      {
+        "name": "budget",
+        "repeat": 2,
+        "readyMs": 1360,
+        "cls": 0,
+        "longTasks": [],
+        "jsRequests": 39,
+        "jsEncodedBytes": 323747,
+        "chartEngine": false
+      },
+      {
+        "name": "studio",
+        "repeat": 2,
+        "readyMs": 2068,
+        "cls": 0.05346162797339169,
+        "longTasks": [
+          {
+            "start": 836.1999999997206,
+            "duration": 81
+          },
+          {
+            "start": 918.0999999996275,
+            "duration": 99
+          },
+          {
+            "start": 1591.7999999998137,
+            "duration": 111
+          }
+        ],
+        "jsRequests": 85,
+        "jsEncodedBytes": 540582,
+        "chartEngine": false
+      },
+      {
+        "name": "template",
+        "repeat": 2,
+        "readyMs": 924,
+        "cls": 0.001189669762128665,
+        "longTasks": [
+          {
+            "start": 445.39999999990687,
+            "duration": 139
+          },
+          {
+            "start": 628.7000000001863,
+            "duration": 95
+          }
+        ],
+        "jsRequests": 61,
+        "jsEncodedBytes": 411876,
+        "chartEngine": false
+      },
+      {
+        "name": "dashboard",
+        "repeat": 3,
+        "readyMs": 1373,
+        "cls": 0.005982466543692129,
+        "longTasks": [
+          {
+            "start": 864.3999999999069,
+            "duration": 61
+          },
+          {
+            "start": 1174.8000000002794,
+            "duration": 90
+          }
+        ],
+        "jsRequests": 44,
+        "jsEncodedBytes": 516070,
+        "chartEngine": true
+      },
+      {
+        "name": "budget",
+        "repeat": 3,
+        "readyMs": 1279,
+        "cls": 0,
+        "longTasks": [],
+        "jsRequests": 39,
+        "jsEncodedBytes": 323747,
+        "chartEngine": false
+      },
+      {
+        "name": "studio",
+        "repeat": 3,
+        "readyMs": 2333,
+        "cls": 0.05346162797339169,
+        "longTasks": [
+          {
+            "start": 883.7999999998137,
+            "duration": 113
+          },
+          {
+            "start": 997.2999999998137,
+            "duration": 122
+          },
+          {
+            "start": 1216.8999999999069,
+            "duration": 53
+          },
+          {
+            "start": 1756.1000000000931,
+            "duration": 125
+          }
+        ],
+        "jsRequests": 85,
+        "jsEncodedBytes": 540582,
+        "chartEngine": false
+      },
+      {
+        "name": "template",
+        "repeat": 3,
+        "readyMs": 777,
+        "cls": 0.001189669762128665,
+        "longTasks": [
+          {
+            "start": 488.39999999990687,
+            "duration": 62
+          }
+        ],
+        "jsRequests": 61,
+        "jsEncodedBytes": 411876,
+        "chartEngine": false
+      }
+    ],
+    "after": [
+      {
+        "name": "dashboard",
+        "repeat": 1,
+        "readyMs": 1317,
+        "cls": 0.005982466543692129,
+        "longTasks": [
+          {
+            "start": 1153.2999999998137,
+            "duration": 110
+          }
+        ],
+        "jsRequests": 44,
+        "jsEncodedBytes": 516304,
+        "chartEngine": true
+      },
+      {
+        "name": "budget",
+        "repeat": 1,
+        "readyMs": 1188,
+        "cls": 0,
+        "longTasks": [],
+        "jsRequests": 39,
+        "jsEncodedBytes": 323973,
+        "chartEngine": false
+      },
+      {
+        "name": "studio",
+        "repeat": 1,
+        "readyMs": 1926,
+        "cls": 0.05346162797339169,
+        "longTasks": [
+          {
+            "start": 758.6000000000931,
+            "duration": 60
+          },
+          {
+            "start": 819.3999999999069,
+            "duration": 78
+          },
+          {
+            "start": 958.7999999998137,
+            "duration": 52
+          },
+          {
+            "start": 1424.3999999999069,
+            "duration": 102
+          }
+        ],
+        "jsRequests": 85,
+        "jsEncodedBytes": 540761,
+        "chartEngine": false
+      },
+      {
+        "name": "template",
+        "repeat": 1,
+        "readyMs": 723,
+        "cls": 0.0013792416720920138,
+        "longTasks": [
+          {
+            "start": 425.5,
+            "duration": 61
+          },
+          {
+            "start": 561.3000000002794,
+            "duration": 64
+          }
+        ],
+        "jsRequests": 61,
+        "jsEncodedBytes": 412037,
+        "chartEngine": false
+      },
+      {
+        "name": "dashboard",
+        "repeat": 2,
+        "readyMs": 1225,
+        "cls": 0.01804830759307485,
+        "longTasks": [],
+        "jsRequests": 44,
+        "jsEncodedBytes": 516304,
+        "chartEngine": true
+      },
+      {
+        "name": "budget",
+        "repeat": 2,
+        "readyMs": 1174,
+        "cls": 0,
+        "longTasks": [],
+        "jsRequests": 39,
+        "jsEncodedBytes": 323973,
+        "chartEngine": false
+      },
+      {
+        "name": "studio",
+        "repeat": 2,
+        "readyMs": 1807,
+        "cls": 0.05346162797339169,
+        "longTasks": [
+          {
+            "start": 775.1999999997206,
+            "duration": 57
+          },
+          {
+            "start": 1298.5,
+            "duration": 66
+          }
+        ],
+        "jsRequests": 85,
+        "jsEncodedBytes": 540761,
+        "chartEngine": false
+      },
+      {
+        "name": "template",
+        "repeat": 2,
+        "readyMs": 754,
+        "cls": 0.001189669762128665,
+        "longTasks": [
+          {
+            "start": 449.89999999990687,
+            "duration": 73
+          },
+          {
+            "start": 537.1999999997206,
+            "duration": 97
+          }
+        ],
+        "jsRequests": 61,
+        "jsEncodedBytes": 412037,
+        "chartEngine": false
+      },
+      {
+        "name": "dashboard",
+        "repeat": 3,
+        "readyMs": 1227,
+        "cls": 0.01804830759307485,
+        "longTasks": [],
+        "jsRequests": 44,
+        "jsEncodedBytes": 516304,
+        "chartEngine": true
+      },
+      {
+        "name": "budget",
+        "repeat": 3,
+        "readyMs": 1207,
+        "cls": 0.04402773591218171,
+        "longTasks": [],
+        "jsRequests": 39,
+        "jsEncodedBytes": 323973,
+        "chartEngine": false
+      },
+      {
+        "name": "studio",
+        "repeat": 3,
+        "readyMs": 1829,
+        "cls": 0.05346162797339169,
+        "longTasks": [
+          {
+            "start": 774.6999999997206,
+            "duration": 53
+          },
+          {
+            "start": 829.1999999997206,
+            "duration": 71
+          },
+          {
+            "start": 1362.8999999999069,
+            "duration": 84
+          }
+        ],
+        "jsRequests": 85,
+        "jsEncodedBytes": 540761,
+        "chartEngine": false
+      },
+      {
+        "name": "template",
+        "repeat": 3,
+        "readyMs": 725,
+        "cls": 0.0013792416720920138,
+        "longTasks": [
+          {
+            "start": 395,
+            "duration": 63
+          },
+          {
+            "start": 507.39999999990687,
+            "duration": 116
+          }
+        ],
+        "jsRequests": 61,
+        "jsEncodedBytes": 412037,
+        "chartEngine": false
+      }
+    ]
+  }
+}
