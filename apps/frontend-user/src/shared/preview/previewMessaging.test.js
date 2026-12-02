@@ -49,6 +49,17 @@ describe("FE-010 editor protocol", () => {
     expect(isPreviewMessage({ type: "SCROLL_TO_SECTION", sessionId, blockId: "block-1" })).toBe(true);
   });
 
+  it("limits Creative Studio selection measurements to a block ID and bounded geometry", () => {
+    const measure = { type: "MEASURE_CREATIVE_SELECTION", sessionId, elementId: "heading-1" };
+    expect(isPreviewMessage(measure)).toBe(true);
+    expect(isPreviewMessage({ ...measure, elementId: "h1, h2" })).toBe(false);
+    expect(isPreviewMessage({ ...measure, data: {} })).toBe(false);
+    const size = { ...measure, type: "CREATIVE_SELECTION_SIZE", width: 390, height: 42 };
+    expect(isPreviewMessage(size)).toBe(true);
+    expect(isPreviewMessage({ ...size, height: 0 })).toBe(false);
+    expect(isPreviewMessage({ ...size, width: Number.NaN })).toBe(false);
+  });
+
   it("accepts a valid editor payload only from the expected window and session", () => {
     const source = {};
     const channel = { source, origin: "https://admin.example", sessionId };

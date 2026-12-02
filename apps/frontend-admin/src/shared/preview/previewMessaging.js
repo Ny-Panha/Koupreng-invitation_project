@@ -24,15 +24,16 @@ function iframeChannel(iframe, sessionId) {
   try {
     const url = new URL(iframe.src, window.location.origin);
     return ["http:", "https:"].includes(url.protocol)
-      ? { source: iframe.contentWindow, origin: url.origin, sessionId } : null;
+      ? { source: iframe.contentWindow, origin: url.origin, sessionId, creative: url.pathname === "/templates/creative-canvas/preview" } : null;
   } catch { return null; }
 }
 
 export function postIframePreview(iframe, sessionId, message) {
   const channel = iframeChannel(iframe, sessionId);
-  if (!channel || !["LIVE_PREVIEW_SYNC", "TOGGLE_GATE", "SCROLL_TO_SECTION"].includes(message.type)) return false;
+  if (!channel || !["LIVE_PREVIEW_SYNC", "TOGGLE_GATE", "SCROLL_TO_SECTION", "MEASURE_CREATIVE_SELECTION"].includes(message.type)) return false;
   if (message.type === "TOGGLE_GATE" && typeof message.open !== "boolean") return false;
   if (message.type === "SCROLL_TO_SECTION" && (!message.sectionKey && !message.blockId)) return false;
+  if (message.type === "MEASURE_CREATIVE_SELECTION" && (!channel.creative || !validCreativeId(message.elementId))) return false;
   try {
     channel.source.postMessage({ ...message, sessionId }, channel.origin);
     return true;
@@ -46,6 +47,10 @@ export function isTrustedPreviewReply(event, iframe, sessionId) {
   const data = event.data;
   if (!channel || event.origin !== channel.origin || event.source !== channel.source
     || data?.sessionId !== sessionId || typeof data !== "object" || Array.isArray(data)) return false;
+  if (data.type === "CREATIVE_SELECTION_SIZE") {
+    return channel.creative && Object.keys(data).length === 5 && validCreativeId(data.elementId)
+      && [data.width, data.height].every(value => Number.isFinite(value) && value > 0 && value <= 100000);
+  }
   if (Object.keys(data).some((key) => !["type", "sessionId", "elementId", "open", "isOpen"].includes(key))) return false;
   if (["PREVIEW_READY", "REQUEST_PREVIEW_SYNC"].includes(data.type)) {
     return data.elementId === undefined && data.open === undefined && data.isOpen === undefined;
@@ -57,4 +62,8 @@ export function isTrustedPreviewReply(event, iframe, sessionId) {
     && (typeof data.open === "boolean" || typeof data.isOpen === "boolean")
     && (data.open === undefined || typeof data.open === "boolean")
     && (data.isOpen === undefined || typeof data.isOpen === "boolean");
+}
+
+function validCreativeId(value) {
+  return typeof value === "string" && /^[a-z][a-z0-9_-]{0,63}$/i.test(value);
 }

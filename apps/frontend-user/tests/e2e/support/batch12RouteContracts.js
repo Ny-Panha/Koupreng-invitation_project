@@ -9,6 +9,7 @@ import { phase8Fixtures } from './phase8Fixtures.js';
 import { installBatch11Admin } from './batch11AdminFixtures.js';
 import { uxPlans, uxTemplates } from './uxFixtures.js';
 
+const creativeContract = JSON.parse(readFileSync(new URL('../../../../backend/src/main/resources/creative/contract-v1.json', import.meta.url), 'utf8'));
 const features = ['PREMIUM_TEMPLATES','QR_INVITATIONS','QR_CHECK_IN','SEATING','ADVANCED_ANALYTICS','CUSTOM_BRANDING','TEAM_MEMBERS','AI_ASSISTANT','GUEST_IMPORT','PRE_WEDDING_VIDEO','COUPLE_MONOGRAM','ILLUSTRATED_VENUE_MAP'];
 const account = { id:7, fullName:'Audit Host', email:'audit@example.test', role:'USER', status:'ACTIVE', phone:'012345678' };
 const admin = { id:1101, fullName:'Batch 11 fictional account', email:'batch11@example.test', role:'ADMIN', status:'ACTIVE', active:true };
@@ -83,10 +84,8 @@ export async function installRouteContractFixtures(page, contract, {lang='en'}={
     if (isAdmin && contract.group.startsWith('admin-template-')) {
       if (p==='/api/v1/templates') return reply(route,uxTemplates);
       if (['/api/v1/templates/30','/api/v1/templates/event-essential','/api/v1/templates/slug/event-essential'].includes(p)) return reply(route,uxTemplates[0]);
-      if (contract.group==='admin-template-create' && p==='/api/v1/templates/slug/khmer-celestial') return reply(route,{
-        id:31,code:'khmer-celestial',name:'Khmer Celestial',category:'TRADITIONAL',status:'ACTIVE',premium:false,
-        description:JSON.stringify({presetId:'KHMER_CELESTIAL'}),
-      });
+      if (contract.group==='admin-template-create' && p==='/api/v1/admin/templates/creative/contract') return reply(route,creativeContract);
+      if (contract.group==='admin-template-create' && p==='/api/v1/admin/templates/creative/assets') return reply(route,[]);
     }
     if (p==='/api/auth/me' || p==='/api/users/me') return route.fulfill({json:account});
     if (p==='/api/v1/me/entitlements') return reply(route,entitlements);
@@ -279,7 +278,11 @@ export async function assertRouteContract(page, contract, state) {
     case 'admin-users': await text('Batch 11 fictional account'); await text('batch11@example.test'); await visible('a[href="/users/1101"]'); break;
     case 'admin-user-detail': await heading('Batch 11 fictional account'); await text('batch11@example.test'); await text('Dara & Sophea'); break;
     case 'admin-templates': await text('Batch 11 fixture template'); await expect(page.getByTitle(/\(Edit\)/)).toBeVisible(); await button(copy('+ New Template','+ បង្កើតគំរូថ្មី')); break;
-    case 'admin-template-create': await heading(copy('New template','គំរូថ្មី')); await button(copy('Save & publish','រក្សាទុក និងផ្សព្វផ្សាយ')); break;
+    case 'admin-template-create':
+      await heading(copy('New invitation template','គំរូសំបុត្រថ្មី'));
+      await expect(page.getByRole('button', { name: copy('Khmer Royal Botanical','រុក្ខជាតិរាជវង្សខ្មែរ') })).toBeVisible();
+      await button(copy('Continue','បន្ត'));
+      break;
     case 'admin-template-edit': await heading('Batch 11 fixture template'); await button(copy('Save & publish','រក្សាទុក និងផ្សព្វផ្សាយ')); break;
     case 'admin-payments': await text('AUDIT'); await text('AUDIT-PAID'); await visible('table tbody tr'); break;
     case 'admin-packages': await heading(copy('Pricing & Packages','កញ្ចប់សេវាកម្ម')); await text('Fixture Basic'); await button(copy('Edit','កែសម្រួល')); break;

@@ -23,8 +23,8 @@ export default function AdminTemplateEditPage() {
   const loading = <p role="status" className="p-6">{lang === "en" ? "Loading template…" : "កំពុងផ្ទុកគំរូ…"}</p>;
   if (templateId && item?.id !== templateId) return loading;
   if (templateId && item?.error) return <section className="p-6">
-    <p role="alert">{lang === "en" ? "Could not open the template." : "មិនអាចបើកគំរូ។"}</p>
-    <button type="button" className="mr-4 underline" onClick={() => { setItem(null); setRetry(value => value + 1); }}>{lang === "en" ? "Retry" : "សាកម្តងទៀត"}</button>
+    <div role="alert"><h1>{lang === "en" ? "Template could not be loaded" : "មិនអាចទាញយកគំរូបានទេ"}</h1></div>
+    <button type="button" className="mr-4 underline" onClick={() => { setItem(null); setRetry(value => value + 1); }}>{lang === "en" ? "Try again" : "ព្យាយាមម្តងទៀត"}</button>
     <Link to="/templates">{lang === "en" ? "Templates" : "គំរូ"}</Link>
   </section>;
   const creative = templateId ? item?.data?.creative : query.get("editor") !== "legacy";

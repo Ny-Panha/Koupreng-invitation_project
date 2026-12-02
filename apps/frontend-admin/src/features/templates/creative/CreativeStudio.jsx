@@ -45,19 +45,27 @@ function OpeningSettings({ document, update, assets, contract, copy }) {
   </div>;
 }
 
-function Timeline({ rows, definitions, copy, select, play, playing }) {
+function Timeline({ rows, definitions, copy, select, selected, play, playing }) {
   const tracks = rows.filter(({ node }) => node.motion);
   const span = Math.max(2000, ...tracks.map(({ node }) => (node.motion.delay || 0) + (node.motion.duration ?? 600)));
+  const seconds = value => `${(value / 1000).toLocaleString(undefined, { maximumFractionDigits: 2 })} s`;
   return <section className="cs-timeline" aria-label={copy("Motion timeline", "បន្ទាត់ពេលចលនា")}>
-    <div className="cs-timeline-bar"><button type="button" onClick={() => play(span)}><Play size={14} />{copy("Replay motion", "ចាក់ចលនាម្តងទៀត")}</button>
-      <span>0 s</span><span>{(span / 1000).toFixed(1)} s</span></div>
-    {playing && <div key={playing} className="cs-playhead" style={{ animationDuration: `${span}ms` }} />}
+    <div className="cs-timeline-bar"><button type="button" disabled={!tracks.length} onClick={() => play(span)}><Play size={14} aria-hidden="true" />{copy("Replay motion", "ចាក់ចលនាម្តងទៀត")}</button>
+      <div className="cs-track-ruler" aria-hidden="true">{[0, .25, .5, .75, 1].map(fraction => <span key={fraction}>{seconds(span * fraction)}</span>)}</div></div>
     {!tracks.length && <p className="cs-muted">{copy("Apply a motion preset to a component to add a track.", "អនុវត្តលំនាំចលនាលើធាតុ ដើម្បីបន្ថែមខ្សែចលនា។")}</p>}
-    {tracks.map(({ node }) => <button key={node.id} type="button" className="cs-track" onClick={() => select(node.id)}>
-      <span>{copy(definitions[node.type].label.en, definitions[node.type].label.km)}</span>
-      <span className="cs-track-duration"><i style={{ marginInlineStart: `${(node.motion.delay || 0) / span * 100}%`,
-        width: `${(node.motion.duration ?? 600) / span * 100}%` }}>{optionLabel(node.motion.preset, copy)}</i></span>
-    </button>)}
+    <div className="cs-track-list">
+      {playing > 0 && tracks.length > 0 && <div className="cs-playhead-area" aria-hidden="true"><div key={playing} className="cs-playhead" style={{ animationDuration: `${span}ms` }} /></div>}
+      {tracks.map(({ node }) => {
+        const offset = node.motion.delay || 0;
+        const duration = node.motion.duration ?? 600;
+        return <button key={node.id} type="button" className="cs-track" aria-pressed={selected === node.id} onClick={() => select(node.id)}>
+          <span className="cs-track-label"><strong>{copy(definitions[node.type].label.en, definitions[node.type].label.km)}</strong>
+            <small>{optionLabel(node.motion.preset, copy)} · {seconds(offset)} + {seconds(duration)}</small></span>
+          <span className="cs-track-duration" aria-hidden="true"><i style={{ marginInlineStart: `${offset / span * 100}%`,
+            width: `${duration / span * 100}%` }} /></span>
+        </button>;
+      })}
+    </div>
   </section>;
 }
 
@@ -150,7 +158,9 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
     return true;
   };
   const insert = (node, parent = null, index) => {
-    if (updateTree(insertNode(doc.components, node, parent, index))) select(node.id);
+    const inserted = updateTree(insertNode(doc.components, node, parent, index));
+    if (inserted) select(node.id);
+    return inserted;
   };
   const place = (id, parent, index) => updateTree(moveNode(doc.components, id, parent, index));
   const play = span => {
@@ -187,7 +197,9 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
     remove: () => { patch(selected.node.id, () => null); select(null); },
   } : {};
   const shortcuts = event => {
-    if (event.target.closest("input,textarea,select,[contenteditable]") || !(event.ctrlKey || event.metaKey)) return;
+    if (event.target.closest("input,textarea,select,[contenteditable],dialog")) return;
+    if (event.key === "Escape" && !dragging) { select(null); return; }
+    if (!(event.ctrlKey || event.metaKey)) return;
     switch (event.key.toLowerCase()) {
       case "z": event.preventDefault(); if (event.shiftKey) draft.redo(); else draft.undo(); break;
       case "y": event.preventDefault(); draft.redo(); break;
@@ -211,7 +223,8 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
         <label className="cs-select-compact"><span>{copy("Device", "ឧបករណ៍")}</span><select value={device} onChange={event => setDevice(event.target.value)}>
           {Object.keys(DEVICE_SIZES).map(key => <option key={key} value={key}>{optionLabel(key, copy)}</option>)}</select></label>
         <label className="cs-select-compact"><span>{copy("Zoom", "ពង្រីក")}</span><select value={zoom} onChange={event => setZoom(event.target.value)}>
-          <option value="fit">{copy("Fit", "សមទំហំ")}</option>{[50, 75, 100].map(value => <option key={value} value={value}>{value}%</option>)}</select></label>
+          <option value="fit">{copy("Fit", "សមទំហំ")}</option>{[25, 50, 75, 100, 125, 150].map(value => <option key={value} value={value}>{value}%</option>)}
+          {zoom !== "fit" && ![25, 50, 75, 100, 125, 150].includes(Number(zoom)) && <option value={zoom}>{zoom}%</option>}</select></label>
         <label className="cs-select-compact"><span>{copy("Preview language", "ភាសាមើលគំរូ")}</span><select value={locale} onChange={event => setLocale(event.target.value)}>
           <option value="EN">English</option><option value="KH">ខ្មែរ</option></select></label>
         <button type="button" aria-pressed={!editing} onClick={() => { setEditing(value => !value); setReplay(0); }}>
@@ -253,18 +266,18 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
       <div className="cs-body" data-pane={compactView}>
         <nav className="cs-rail" aria-label={copy("Creative Studio panels", "ផ្នែកស្ទូឌីយោ")}>
           {PANELS.map(([key, Icon, en, km]) => <button key={key} type="button" title={copy(en, km)} aria-label={copy(en, km)} aria-pressed={panel === key}
-            onClick={() => openPanel(key)}><Icon size={19} aria-hidden="true" /></button>)}
+            onClick={() => openPanel(key)}><Icon size={18} aria-hidden="true" /><span>{copy(en, km)}</span></button>)}
         </nav>
         <aside className="cs-library" aria-label={copy("Design library", "បណ្ណាល័យរចនា")}>
           <h2>{copy(...PANELS.find(item => item[0] === panel).slice(2))}</h2>
           {panel === "components" && <ComponentLibrary definitions={contract.types} add={add} copy={copy} />}
           {panel === "layers" && <CreativeLayers nodes={doc.components} selected={selected?.node.id} select={select} definitions={definitions} copy={copy}
             dragging={dragging} actions={actions} />}
-          {panel === "presets" && <CreativePresets selected={selected?.node} presets={presets} refresh={refreshPresets} copy={copy}
+          {panel === "presets" && <CreativePresets selected={selected?.node} presets={presets} refresh={refreshPresets} copy={copy} assets={assets} definitions={definitions}
             insert={node => insert(duplicateNode(node), selected?.parent)} />}
           {panel === "assets" && <CreativeAssets assets={assets} refresh={refreshAssets} copy={copy}
             insert={asset => insert(makeNode({ image: "CUSTOM_IMAGE", video: "VIDEO", audio: "AUDIO" }[asset.kind],
-              { asset: asset.url, alt: asset.name }), selected?.parent)} />}
+              { asset: asset.url, alt: asset.alt || asset.name }), selected?.parent)} />}
           {panel === "theme" && <CreativeTheme document={doc} change={update} contract={contract} copy={copy} />}
           {panel === "motion" && <OpeningSettings document={doc} update={update} assets={assets} contract={contract} copy={copy} />}
           {panel === "settings" && <div className="cs-property-fields">
@@ -282,17 +295,19 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
           </div>}
         </aside>
         <CreativeStudioCanvas document={doc} device={device} zoom={zoom} editing={editing} previewLocale={locale} selected={selection}
-          previewKey={`${editing}:${locale}`} select={selectCanvas} replay={replay} showComponents={() => openPanel("components")} dragging={dragging} copy={copy} />
+          previewKey={`${editing}:${locale}`} select={selectCanvas} replay={replay} showComponents={() => openPanel("components")} dragging={dragging} copy={copy}
+          changeZoom={setZoom} clearSelection={() => select(null)} />
         <aside className="cs-right" aria-label={copy("Component inspector", "លក្ខណៈធាតុ")}>
           <h2>{copy("Inspector", "លក្ខណៈ")}</h2>
           <CreativeInspector selected={selected} definition={selectedType} contract={contract} assets={assets} patch={patch} copy={copy}
+            parent={selected?.parent ? flat.find(item => item.node.id === selected.parent)?.node : null} select={select} clearSelection={() => select(null)}
             premium={template.premium} />
         </aside>
       </div>
     </DndContext>
     <footer className="cs-motion-footer"><button type="button" aria-expanded={timeline} onClick={() => setTimeline(value => !value)}>
       <Sparkles size={16} />{copy("Motion timeline", "បន្ទាត់ពេលចលនា")}<ChevronDown size={15} /></button>
-      {timeline && <Timeline rows={flat} definitions={definitions} copy={copy} select={selectCanvas} play={play} playing={playing} />}
+      {timeline && <Timeline rows={flat} definitions={definitions} copy={copy} select={selectCanvas} selected={selection} play={play} playing={playing} />}
     </footer>
     {versions && <Versions id={template.id} active={draft.server.activeVersionId} busy={draft.busy} dirty={dirty} run={draft.run} copy={copy}
       close={() => setVersions(false)} />}
@@ -335,7 +350,9 @@ export default function CreativeStudio({ templateId }) {
   </main>;
   if (!data) return <main className="cs-workspace cs-load" aria-busy="true"><p role="status">{copy("Loading Creative Studio…", "កំពុងផ្ទុកស្ទូឌីយោ…")}</p></main>;
   const library = [...assets, ...(data.contract.assets || []).map(asset => ({ ...asset, id: asset.url, name: copy(asset.name, asset.nameKm),
-    kind: "image", collection: optionLabel(asset.category, copy), tags: `${asset.name} ${asset.nameKm} ${asset.category}`, builtIn: true }))];
+    kind: "image", collection: asset.collection ? copy(asset.collection, asset.collectionKm) : optionLabel(asset.category, copy),
+    alt: asset.alt ? copy(asset.alt, asset.altKm) : undefined,
+    tags: `${asset.name} ${asset.nameKm} ${asset.category} ${asset.collection || ""} ${asset.collectionKm || ""}`, builtIn: true }))];
   if (!templateId) return <CreativeCreation contract={data.contract} assets={library} copy={copy} />;
   return <CreativeWorkspace initial={data.initial} contract={data.contract} assets={library} presets={presets} refreshAssets={refreshAssets}
     refreshPresets={refreshPresets} copy={copy} />;

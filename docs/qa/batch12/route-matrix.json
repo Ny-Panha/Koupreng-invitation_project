@@ -1375,7 +1375,7 @@
       "concreteUrl": "/templates/new",
       "expectedPathname": "/templates/new",
       "group": "admin-template-create",
-      "readinessContract": "Create New Template heading plus editable catalog name and Save",
+      "readinessContract": "New invitation template heading, starter gallery and Continue",
       "accessRequirement": "admin",
       "smokeStatus": "PASS - Chromium; fictional read-only DTOs",
       "functionalCoverage": "See scoped journey tests; leaf smoke verifies read/render only",

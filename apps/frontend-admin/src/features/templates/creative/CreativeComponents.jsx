@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
-import { ArrowDown, ArrowUp, Copy, GripVertical, Group, Image, LayoutGrid, Plus, Search, Trash2, Type, Ungroup } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarDays, ChevronDown, Copy, GripVertical, Group, Image, LayoutGrid, MapPin, Music, Plus, Search, Trash2, Type, Ungroup, Video } from "lucide-react";
 import { optionLabel } from "./creativeEditor";
 
 const icons = { Layout: LayoutGrid, Text: Type, Media: Image, Invitation: Group };
+const componentIcons = { GROUP: Group, VIDEO: Video, AUDIO: Music, EVENT_DETAILS: CalendarDays, MAP: MapPin };
 const labelFor = (definition, copy) => definition ? copy(definition.label.en, definition.label.km) : "";
 
 function Draggable({ id, data, label, copy }) {
@@ -15,19 +16,21 @@ function Draggable({ id, data, label, copy }) {
 
 export function ComponentLibrary({ definitions, add, copy }) {
   const [query, setQuery] = useState("");
-  const types = definitions.filter(type => `${type.label.en} ${type.label.km}`.toLowerCase().includes(query.toLowerCase().trim()));
+  const types = definitions.filter(type => `${type.label.en} ${type.label.km} ${type.category} ${optionLabel(type.category, copy)}`.toLowerCase().includes(query.toLowerCase().trim()));
   return <div className="cs-components">
     <label className="cs-search"><Search size={15} aria-hidden="true" /><input placeholder={copy("Search components", "ស្វែងរកធាតុ")}
       aria-label={copy("Search components", "ស្វែងរកធាតុ")} value={query} onChange={event => setQuery(event.target.value)} /></label>
     {Object.entries(Object.groupBy(types, type => type.category)).map(([category, group]) => {
-      const Icon = icons[category] || LayoutGrid;
-      return <section className="cs-component-group" key={category}><h3>{optionLabel(category, copy)}</h3>{group.map(type =>
+      return <details className="cs-component-group" key={category} open><summary>{optionLabel(category, copy)}<ChevronDown size={14} aria-hidden="true" /></summary>{group.map(type => {
+        const Icon = componentIcons[type.id] || icons[category] || LayoutGrid;
+        return (
         <div className="cs-library-row" key={type.id}>
           <button type="button" className="cs-add-component" onClick={() => add(type.id)}>
             <Icon size={16} aria-hidden="true" /><span>{labelFor(type, copy)}</span><Plus size={15} aria-hidden="true" />
           </button>
           <Draggable id={`library-${type.id}`} data={{ type: type.id }} label={labelFor(type, copy)} copy={copy} />
-        </div>)}</section>;
+        </div>);
+      })}</details>;
     })}
     {!types.length && <p className="cs-muted">{copy("No matching components.", "គ្មានធាតុដែលត្រូវគ្នា។")}</p>}
   </div>;
@@ -60,7 +63,7 @@ function LayerRows({ nodes, parent, depth, selected, select, definitions, copy, 
 }
 
 export function CreativeLayers({ nodes, selected, select, definitions, copy, dragging, actions }) {
-  const buttons = [[ArrowUp, "Move up", "រំកិលឡើង", actions.up], [ArrowDown, "Move down", "រំកិលចុះ", actions.down],
+  const buttons = [[ArrowUp, "Move up", "រំកិលឡើង"], [ArrowDown, "Move down", "រំកិលចុះ"],
     [Copy, "Duplicate", "ចម្លង"], [Group, "Group", "ដាក់ជាក្រុម"], [Ungroup, "Ungroup", "ដកក្រុម"], [Trash2, "Delete", "លុប"]];
   const handlers = [actions.up, actions.down, actions.duplicate, actions.group, actions.ungroup, actions.remove];
   return <>

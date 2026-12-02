@@ -20,8 +20,10 @@ export const studioApi = {
     for (const [key, value] of Object.entries(metadata)) form.append(key, String(value));
     return api.post(`${path}/assets`, form, { onUploadProgress, timeout: 120000 }).then(unwrap);
   },
-  updateAsset: (id, metadata) => api.patch(`${path}/assets/${id}`, metadata).then(unwrap),
+  updateAsset: (id, { favorite = false, archived = false, ...metadata }) =>
+    api.patch(`${path}/assets/${id}`, { ...metadata, favorite, archived }).then(unwrap),
   presets: () => api.get(`${path}/presets`).then(unwrap),
   savePreset: input => api.post(`${path}/presets`, input).then(unwrap),
-  updatePreset: (id, status) => api.patch(`${path}/presets/${id}`, status).then(unwrap),
+  updatePreset: (id, { favorite = false, archived = false }) =>
+    api.patch(`${path}/presets/${id}`, { favorite, archived }).then(unwrap),
 };

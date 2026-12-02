@@ -35,7 +35,11 @@ test('local compose resolves to a non-bootstrap development stack', () => {
 
 test('gateway grants camera only to its own origin', () => {
   const config = readFileSync(join(root, 'infra/nginx/docker/gateway.conf.template'), 'utf8');
-  const policies = [...config.matchAll(/add_header Permissions-Policy "([^"]+)" always;/g)].map(match => match[1]);
+  const preview = config.match(/location = \/templates\/creative-canvas\/preview \{[\s\S]+?^ {4}\}/m)?.[0];
+  assert.ok(preview);
+  assert.match(preview, /frame-ancestors 'self' \$\{CREATIVE_ADMIN_PREVIEW_ORIGIN\}/);
+  assert.match(preview, /Permissions-Policy "camera=\(\), microphone=\(\), geolocation=\(\)" always;/);
+  const policies = [...config.replace(preview, '').matchAll(/add_header Permissions-Policy "([^"]+)" always;/g)].map(match => match[1]);
   assert.ok(policies.length > 0);
   for (const policy of policies) {
     assert.match(policy, /(?:^|,\s*)camera=\(self\)(?:,|$)/);

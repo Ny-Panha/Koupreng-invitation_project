@@ -1,10 +1,53 @@
-import { useState } from "react";
-import { Archive, Copy, FileAudio, FileVideo, Image, Search, Star, Upload } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Archive, Copy, FileAudio, FileVideo, Grid2X2, Image, List, Search, Star, Upload, X } from "lucide-react";
 import { USER_APP_URL } from "../../../shared/config/runtime";
 import { studioApi } from "./creativeApi";
 
 const EMPTY_METADATA = { name: "", collection: "", tags: "", source: "", author: "", license: "", attribution: "", commercialUse: false, redistribution: false };
 const mediaUrl = url => /^\/(uploads|creative-assets)\//.test(url) ? `${USER_APP_URL}${url}` : url;
+const FAVORITES_KEY = "koupreng.creative.assetFavorites";
+
+function readFavorites() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
+    return new Set(Array.isArray(stored) ? stored.filter(value => typeof value === "string") : []);
+  } catch { return new Set(); }
+}
+
+function AssetVisual({ asset, preview = false }) {
+  if (asset.kind === "image") return <img src={mediaUrl(asset.url)} alt={preview ? asset.alt || asset.name : ""}
+    loading={preview ? "eager" : "lazy"} decoding="async" />;
+  if (asset.kind === "video") return preview ? <video src={mediaUrl(asset.url)} controls preload="metadata" /> : <FileVideo size={21} aria-hidden="true" />;
+  return preview ? <audio src={mediaUrl(asset.url)} controls preload="metadata" /> : <FileAudio size={21} aria-hidden="true" />;
+}
+
+function Credits({ asset, copy }) {
+  return <dl className="cs-asset-credits">
+    <dt>{copy("Author", "អ្នកបង្កើត")}</dt><dd>{asset.author}</dd>
+    <dt>{copy("Source", "ប្រភព")}</dt>
+    <dd>{/^https:\/\//.test(asset.source) ? <a href={asset.source} target="_blank" rel="noreferrer">{copy("Original source", "ប្រភពដើម")}</a> : asset.source}</dd>
+    <dt>{copy("License", "អាជ្ញាបណ្ណ")}</dt>
+    <dd>{asset.licenseUrl ? <a href={asset.licenseUrl} target="_blank" rel="noreferrer">{asset.license}</a> : asset.license}</dd>
+    {(asset.width || asset.size) && <><dt>{copy("File", "ឯកសារ")}</dt><dd>{asset.width ? `${asset.width} × ${asset.height} px · ` : ""}{Math.ceil((asset.bytes || asset.size) / 1024)} KB</dd></>}
+    {(asset.builtIn || asset.commercialUse) && <><dt>{copy("Use", "ការប្រើប្រាស់")}</dt><dd>{copy("Commercial use and redistribution allowed", "អនុញ្ញាតការប្រើពាណិជ្ជកម្ម និងចែកចាយឡើងវិញ")}</dd></>}
+  </dl>;
+}
+
+function AssetPreview({ asset, copy, close, insert }) {
+  const dialog = useRef(null);
+  useEffect(() => { dialog.current?.showModal(); }, []);
+  const closePreview = () => {
+    dialog.current?.close();
+    close();
+  };
+  return <dialog ref={dialog} className="cs-dialog cs-asset-dialog" aria-labelledby="cs-asset-preview-title" onCancel={event => { event.preventDefault(); closePreview(); }}>
+    <div className="cs-dialog-heading"><h2 id="cs-asset-preview-title">{asset.name}</h2>
+      <button type="button" onClick={closePreview} aria-label={copy("Close preview", "បិទការមើលគំរូ")}><X size={17} aria-hidden="true" /></button></div>
+    <div className="cs-asset-preview-art"><AssetVisual asset={asset} preview /></div>
+    <Credits asset={asset} copy={copy} />
+    <button className="cs-primary" type="button" onClick={() => { if (insert(asset)) closePreview(); }}>{copy("Insert", "បញ្ចូល")}</button>
+  </dialog>;
+}
 
 function AssetMetadata({ asset, copy, refresh, fail }) {
   const [name, setName] = useState(asset.name);
@@ -32,9 +75,14 @@ export function CreativeAssets({ assets, refresh, insert, copy }) {
   const [kind, setKind] = useState("");
   const [collection, setCollection] = useState("");
   const [favorites, setFavorites] = useState(false);
+  const [bundledFavorites, setBundledFavorites] = useState(readFavorites);
+  const [layout, setLayout] = useState("grid");
+  const [preview, setPreview] = useState(null);
+  const [feedback, setFeedback] = useState("");
+  const pending = useRef(false);
   const labels = { image: copy("Image", "រូបភាព"), video: copy("Video", "វីដេអូ"), audio: copy("Audio", "សំឡេង") };
   const picked = next => {
-    if (!next) return;
+    if (!next || pending.current) return;
     setIssue("");
     setFile(next);
     setMetadata({ ...EMPTY_METADATA, name: next.name.replace(/\.[^.]+$/, "").slice(0, 180) });
@@ -42,21 +90,44 @@ export function CreativeAssets({ assets, refresh, insert, copy }) {
   const fail = error => setIssue(copy(error.message || "Asset operation failed.", "ការគ្រប់គ្រងឯកសារបរាជ័យ។ សូមសាកម្តងទៀត។"));
   const upload = async event => {
     event.preventDefault();
+    if (pending.current || !file) return;
+    pending.current = true;
     setIssue("");
     setProgress(0);
     try {
       await studioApi.upload(file, metadata, event => setProgress(event.total ? Math.round(100 * event.loaded / event.total) : 0));
       await refresh();
       setFile(null);
+      setFeedback(copy("Asset uploaded.", "បានបញ្ចូលឯកសារ។"));
     } catch (error) { fail(error); }
-    finally { setProgress(null); }
+    finally { pending.current = false; setProgress(null); }
   };
   const collections = [...new Set(assets.map(asset => asset.collection).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   const activeCollection = collections.includes(collection) ? collection : "";
-  const rows = assets.filter(asset => (!kind || asset.kind === kind) && (!favorites || asset.favorite)
+  const isFavorite = asset => asset.builtIn ? bundledFavorites.has(asset.id) : asset.favorite;
+  const rows = assets.filter(asset => (!kind || asset.kind === kind) && (!favorites || isFavorite(asset))
     && (!activeCollection || asset.collection === activeCollection)
     && `${asset.name} ${asset.collection || ""} ${asset.tags || ""}`.toLowerCase().includes(query.trim().toLowerCase()));
   const change = (key, value) => setMetadata(state => ({ ...state, [key]: value }));
+  const toggleFavorite = async asset => {
+    if (asset.builtIn) {
+      const next = new Set(bundledFavorites);
+      if (next.has(asset.id)) next.delete(asset.id);
+      else next.add(asset.id);
+      setBundledFavorites(next);
+      try { localStorage.setItem(FAVORITES_KEY, JSON.stringify([...next])); } catch { /* Current session still works. */ }
+      return;
+    }
+    try {
+      await studioApi.updateAsset(asset.id, { name: asset.name, collection: asset.collection, tags: asset.tags, favorite: !asset.favorite });
+      await refresh();
+    } catch (error) { fail(error); }
+  };
+  const addAsset = asset => {
+    if (!insert(asset)) return false;
+    setFeedback(`${copy("Inserted", "បានបញ្ចូល")} ${asset.name}`);
+    return true;
+  };
   return <>
     <label className="cs-upload" onDragOver={event => event.preventDefault()} onDrop={event => {
       event.preventDefault();
@@ -82,39 +153,43 @@ export function CreativeAssets({ assets, refresh, insert, copy }) {
     {issue && <p className="cs-error" role="alert">{issue}</p>}
     <label className="cs-search"><Search size={15} aria-hidden="true" /><input aria-label={copy("Search assets", "ស្វែងរកឯកសារ")}
       placeholder={copy("Search assets", "ស្វែងរកឯកសារ")} value={query} onChange={event => setQuery(event.target.value)} /></label>
-    <label>{copy("Type", "ប្រភេទ")}<select value={kind} onChange={event => setKind(event.target.value)}>
+    <div className="cs-asset-filters"><label>{copy("Type", "ប្រភេទ")}<select value={kind} onChange={event => setKind(event.target.value)}>
       <option value="">{copy("All media", "មេឌាទាំងអស់")}</option>{Object.entries(labels).map(([key, label]) => <option value={key} key={key}>{label}</option>)}
     </select></label>
     <label>{copy("Collections", "បណ្តុំឯកសារ")}<select value={activeCollection} onChange={event => setCollection(event.target.value)}>
       <option value="">{copy("All collections", "បណ្តុំទាំងអស់")}</option>
       {collections.map(name => <option key={name} value={name}>{name}</option>)}
-    </select></label>
-    <label className="cs-check"><input type="checkbox" checked={favorites} onChange={event => setFavorites(event.target.checked)} />
+    </select></label></div>
+    <div className="cs-asset-controls"><label className="cs-check"><input type="checkbox" checked={favorites} onChange={event => setFavorites(event.target.checked)} />
       {copy("Favorites only", "តែឯកសារពេញចិត្ត")}</label>
+      <div className="cs-library-view" role="group" aria-label={copy("Asset layout", "ប្លង់ឯកសារ")}>
+        <button type="button" aria-label={copy("Grid view", "មើលជាក្រឡា")} title={copy("Grid view", "មើលជាក្រឡា")} aria-pressed={layout === "grid"}
+          onClick={() => setLayout("grid")}><Grid2X2 size={15} aria-hidden="true" /></button>
+        <button type="button" aria-label={copy("List view", "មើលជាបញ្ជី")} title={copy("List view", "មើលជាបញ្ជី")} aria-pressed={layout === "list"}
+          onClick={() => setLayout("list")}><List size={15} aria-hidden="true" /></button>
+      </div>
+    </div>
+    <p className="cs-library-count" role="status">{feedback || `${rows.length} ${copy(rows.length === 1 ? "asset" : "assets", "ឯកសារ")}`}</p>
     {!rows.length && <p className="cs-muted">{copy("No matching assets.", "រកមិនឃើញឯកសារ។")}</p>}
-    {rows.map(asset => <article className="cs-asset-row" key={asset.id}>
-      <div className="cs-asset-thumb">{asset.kind === "image" ? <img src={mediaUrl(asset.url)} alt="" loading="lazy" />
-        : asset.kind === "audio" ? <FileAudio size={20} /> : asset.kind === "video" ? <FileVideo size={20} /> : <Image size={20} />}</div>
-      <div><strong>{asset.name}</strong><small>{labels[asset.kind]}{asset.collection ? ` · ${asset.collection}` : ""}</small></div>
-      <button type="button" onClick={() => insert(asset)}>{copy("Insert", "បញ្ចូល")}</button>
-      {asset.builtIn && <details><summary>{copy("Credits", "ប្រភពឯកសារ")}</summary><p className="cs-muted">{asset.author}</p>
-        <a href={asset.licenseUrl} target="_blank" rel="noreferrer">{asset.license}</a>
-        {/^https:\/\//.test(asset.source) && <p><a href={asset.source} target="_blank" rel="noreferrer">{copy("Original source", "ប្រភពដើម")}</a></p>}
-      </details>}
-      {!asset.builtIn && <><button type="button" aria-label={copy("Favorite asset", "ចូលចិត្តឯកសារ")} aria-pressed={asset.favorite}
-        onClick={async () => { try { await studioApi.updateAsset(asset.id, { name: asset.name, collection: asset.collection, tags: asset.tags, favorite: !asset.favorite }); await refresh(); } catch (error) { fail(error); } }}><Star size={14} /></button>
-        <details><summary>{copy("Details", "ព័ត៌មានលម្អិត")}</summary><AssetMetadata key={asset.name} asset={asset} copy={copy} refresh={refresh} fail={fail} />
+    <div className="cs-asset-results" data-view={layout}>{rows.map(asset => <article className="cs-asset-row" key={asset.id}>
+      <button className="cs-asset-thumb" type="button" aria-label={`${copy("Preview", "មើលគំរូ")} ${asset.name}`} onClick={() => setPreview(asset)}><AssetVisual asset={asset} /></button>
+      <div className="cs-asset-caption"><strong>{asset.name}</strong><small>{asset.collection || labels[asset.kind]}</small></div>
+      <div className="cs-card-actions"><button type="button" onClick={() => addAsset(asset)}>{copy("Insert", "បញ្ចូល")}</button>
+        <button type="button" aria-label={copy("Favorite asset", "ចូលចិត្តឯកសារ")} title={copy("Favorite asset", "ចូលចិត្តឯកសារ")} aria-pressed={Boolean(isFavorite(asset))}
+          onClick={() => toggleFavorite(asset)}><Star size={14} aria-hidden="true" /></button></div>
+      {!asset.builtIn && <details><summary>{copy("Details", "ព័ត៌មានលម្អិត")}</summary><AssetMetadata key={asset.name} asset={asset} copy={copy} refresh={refresh} fail={fail} />
           <button type="button" className="cs-link" onClick={async () => {
             if (!window.confirm(copy("Archive this asset? Published templates will keep it.", "ទុកឯកសារនេះក្នុងបណ្ណសារ? គំរូដែលបានផ្សាយនឹងរក្សាទុកវា។"))) return;
-            try { await studioApi.updateAsset(asset.id, { name: asset.name, collection: asset.collection, tags: asset.tags, archived: true }); await refresh(); }
+            try { await studioApi.updateAsset(asset.id, { name: asset.name, collection: asset.collection, tags: asset.tags, favorite: asset.favorite, archived: true }); await refresh(); }
             catch (error) { fail(error); }
           }}><Archive size={15} />{copy("Archive", "ទុកក្នុងបណ្ណសារ")}</button>
-        </details></>}
-    </article>)}
+        </details>}
+    </article>)}</div>
+    {preview && <AssetPreview asset={preview} copy={copy} close={() => setPreview(null)} insert={addAsset} />}
   </>;
 }
 
-export function CreativePresets({ presets, selected, refresh, insert, copy }) {
+export function CreativePresets({ presets, selected, refresh, insert, copy, assets, definitions }) {
   const [name, setName] = useState("");
   const [query, setQuery] = useState("");
   const [favorites, setFavorites] = useState(false);
@@ -127,7 +202,7 @@ export function CreativePresets({ presets, selected, refresh, insert, copy }) {
     catch (failure) { setError(copy(failure.message || "Preset operation failed.", "មិនអាចរក្សាទុកប្លង់បាន។")); }
     finally { setBusy(false); }
   };
-  const rows = presets.filter(item => (!favorites || item.favorite) && item.name.toLowerCase().includes(query.toLowerCase().trim()));
+  const rows = presets.filter(item => (!favorites || item.favorite) && `${item.name} ${item.category}`.toLowerCase().includes(query.toLowerCase().trim()));
   return <>
     {selected && <form className="cs-property-fields" onSubmit={event => {
       event.preventDefault();
@@ -141,15 +216,23 @@ export function CreativePresets({ presets, selected, refresh, insert, copy }) {
     <label className="cs-check"><input type="checkbox" checked={favorites} onChange={event => setFavorites(event.target.checked)} />
       {copy("Favorites only", "តែប្លង់ពេញចិត្ត")}</label>
     {!rows.length && <p className="cs-muted">{copy("No saved presets. Select a layer to save one.", "គ្មានប្លង់។ ជ្រើសស្រទាប់មួយដើម្បីរក្សាទុក។")}</p>}
-    {rows.map(preset => <article className="cs-preset" key={preset.id}><strong>{preset.name}</strong>
-      <button type="button" onClick={() => insert(JSON.parse(preset.componentJson))}>{copy("Insert", "បញ្ចូល")}</button>
+    {rows.map(preset => {
+      const component = JSON.parse(preset.componentJson);
+      const asset = assets.find(item => item.kind === "image" && item.builtIn && item.url === component.props?.asset);
+      const name = definitions[component.type]?.label;
+      return <article className="cs-preset" key={preset.id}>
+        <div className="cs-preset-mini" aria-hidden="true">{asset ? <AssetVisual asset={asset} />
+          : <><Image size={14} />{name && <span>{copy(name.en, name.km)}</span>}<i /><i /></>}</div>
+        <div className="cs-preset-caption"><strong>{preset.name}</strong><small>{preset.category === "Section" ? copy("Section", "ផ្នែក") : copy("Component", "ធាតុ")}</small></div>
+        <div className="cs-card-actions"><button type="button" onClick={() => insert(component)}>{copy("Insert", "បញ្ចូល")}</button>
       <button type="button" aria-label={copy("Favorite preset", "ចូលចិត្តប្លង់")} aria-pressed={preset.favorite} disabled={busy}
         onClick={() => run(() => studioApi.updatePreset(preset.id, { favorite: !preset.favorite }))}><Star size={14} /></button>
       <button type="button" aria-label={copy("Duplicate preset", "ចម្លងប្លង់")} disabled={busy}
         onClick={() => run(() => studioApi.savePreset({ name: `${preset.name.slice(0, 110)} ${copy("copy", "ចម្លង")}`,
-          category: preset.category, description: preset.description, component: JSON.parse(preset.componentJson) }))}><Copy size={14} /></button>
+          category: preset.category, description: preset.description, component }))}><Copy size={14} /></button>
       <button type="button" disabled={busy} aria-label={copy("Archive preset", "ទុកប្លង់ក្នុងបណ្ណសារ")}
-        onClick={() => run(() => studioApi.updatePreset(preset.id, { archived: true }))}><Archive size={14} /></button>
-    </article>)}
+        onClick={() => run(() => studioApi.updatePreset(preset.id, { favorite: preset.favorite, archived: true }))}><Archive size={14} /></button></div>
+      </article>;
+    })}
   </>;
 }

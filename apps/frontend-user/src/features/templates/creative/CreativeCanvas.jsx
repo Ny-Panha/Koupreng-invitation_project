@@ -16,6 +16,13 @@ export default function CreativeCanvas() {
     const receive = event => {
       if (!isTrustedPreviewMessage(event, channel)) return;
       const { type, data, open } = event.data;
+      if (type === "MEASURE_CREATIVE_SELECTION" && preview?.creativeEdit === true && !preview.creativeHostPreview) {
+        const element = document.getElementById(`design-${event.data.elementId}`);
+        if (element) {
+          const { width, height } = element.getBoundingClientRect();
+          postPreviewMessage({ type: "CREATIVE_SELECTION_SIZE", elementId: event.data.elementId, width, height }, channel);
+        }
+      }
       if (type === "TOGGLE_GATE") setForceOpen(Boolean(open));
       if (type === "LIVE_PREVIEW_SYNC") {
         const document = readCreativeDocument(data.creativeDocument, { draft: true });
@@ -26,9 +33,9 @@ export default function CreativeCanvas() {
       }
     };
     window.addEventListener("message", receive);
-    postPreviewMessage({ type: "PREVIEW_READY" }, channel);
+    if (!preview) postPreviewMessage({ type: "PREVIEW_READY" }, channel);
     return () => window.removeEventListener("message", receive);
-  }, [channel]);
+  }, [channel, preview]);
 
   if (!channel) return <main><p>Preview session unavailable.</p></main>;
   if (!preview) return <main aria-busy="true" />;

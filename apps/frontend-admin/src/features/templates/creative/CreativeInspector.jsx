@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronRight, MousePointer2, X } from "lucide-react";
 import { changedField, optionLabel } from "./creativeEditor";
 
 export function Property({ name, rule, value, change, copy, options = {} }) {
@@ -24,27 +24,37 @@ export function Property({ name, rule, value, change, copy, options = {} }) {
   return <label>{label}<input value={value || ""} maxLength={240} onChange={event => change(event.target.value || undefined)} /></label>;
 }
 
-export default function CreativeInspector({ selected, definition, contract, assets, patch, copy, premium }) {
+export default function CreativeInspector({ selected, definition, contract, assets, patch, copy, premium, parent, select, clearSelection }) {
   const [tab, setTab] = useState("content");
   const [viewport, setViewport] = useState("");
-  const [more, setMore] = useState(false);
   const tabs = [["content", "Content", "ខ្លឹមសារ"], ["binding", "Binding", "ទិន្នន័យ"], ["layout", "Layout", "ប្លង់"],
     ["style", "Appearance", "រូបរាង"], ["motion", "Motion", "ចលនា"], ["host", "Host", "ម្ចាស់កម្មវិធី"]];
   const options = { image: assets.filter(asset => asset.kind === "image"), video: assets.filter(asset => asset.kind === "video"),
     audio: assets.filter(asset => asset.kind === "audio"), binding: contract.bindings, font: contract.fonts };
-  if (!selected) return <p className="cs-muted">{copy("Select a component on the canvas or in Layers.", "ជ្រើសធាតុមួយនៅលើផ្ទាំង ឬក្នុងស្រទាប់។")}</p>;
+  if (!selected) return <div className="cs-inspector-empty"><MousePointer2 size={22} aria-hidden="true" />
+    <strong>{copy("Select a component", "ជ្រើសធាតុមួយ")}</strong>
+    <p>{copy("Choose an item on the canvas or in Layers to see its settings.", "ជ្រើសធាតុនៅលើផ្ទាំង ឬក្នុងស្រទាប់ ដើម្បីមើលការកំណត់។")}</p></div>;
   const node = selected.node;
   const getStyle = viewport ? node.responsive?.[viewport] || {} : node.style || {};
   const setNested = (group, key, value) => patch(node.id, current => ({ ...current, [group]: changedField(current[group], key, value) }));
   const setStyle = (key, value) => viewport
     ? patch(node.id, current => ({ ...current, responsive: { ...current.responsive, [viewport]: changedField(current.responsive?.[viewport], key, value) } }))
     : setNested("style", key, value);
-  const styles = tab === "layout" ? ["width", "padding", "align", "hidden", ...(definition.children ? ["columns", "gap"] : [])]
-    : ["color", "background", "font", "fontSize", "weight", ...(more ? ["gradient", "texture", "leading", "tracking", "border", "radius", "shadow", "opacity"] : [])];
+  const groups = tab === "layout" ? [
+    ["Size and spacing", "ទំហំ និងគម្លាត", ["width", "padding", ...(definition.children ? ["columns", "gap"] : [])]],
+    ["Alignment and visibility", "តម្រឹម និងការបង្ហាញ", ["align", "hidden"]],
+  ] : [
+    ["Typography", "អក្សរ", ["font", "fontSize", "weight", "color", "leading", "tracking"]],
+    ["Background", "ផ្ទៃខាងក្រោយ", ["background", "gradient", "texture"]],
+    ["Borders and effects", "ស៊ុម និងបែបផែន", ["border", "radius", "shadow", "opacity"]],
+  ];
   const fields = Object.entries(definition.fields).filter(([key]) => tab === "binding" ? key === "binding" || key === "coverPhoto" : key !== "binding" && key !== "coverPhoto");
   const motion = node.motion;
   return <div className="cs-inspector">
-    <div className="cs-inspector-title"><span>{copy("Selected component", "ធាតុដែលបានជ្រើស")}</span><strong>{copy(definition.label.en, definition.label.km)}</strong></div>
+    <div className="cs-inspector-title"><div><span>{copy("Selected component", "ធាតុដែលបានជ្រើស")}</span>
+      <div className="cs-inspector-path">{parent && <><button type="button" onClick={() => select(parent.id)}>{copy("Group", "ក្រុម")}</button><ChevronRight size={13} aria-hidden="true" /></>}
+        <strong>{copy(definition.label.en, definition.label.km)}</strong></div></div>
+      <button type="button" onClick={clearSelection} aria-label={copy("Deselect component", "ដកការជ្រើសធាតុ")}><X size={16} aria-hidden="true" /></button></div>
     <div className="cs-tab-row" aria-label={copy("Inspector views", "ផ្ទាំងលក្ខណៈ")} role="group">
       {tabs.map(([id, en, km]) => <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}>{copy(en, km)}</button>)}
     </div>
@@ -57,8 +67,10 @@ export default function CreativeInspector({ selected, definition, contract, asse
       <label>{copy("Apply to", "អនុវត្តចំពោះ")}<select value={viewport} onChange={event => setViewport(event.target.value)}>
         <option value="">{copy("All sizes", "គ្រប់ទំហំ")}</option>
         {contract.responsive.map(size => <option key={size} value={size}>{optionLabel(size, copy)}</option>)}</select></label>
-      {styles.map(name => <Property key={name} name={name} rule={contract.styles[name]} value={getStyle[name]} change={value => setStyle(name, value)} options={options} copy={copy} />)}
-      {tab === "style" && <button type="button" className="cs-link" aria-expanded={more} onClick={() => setMore(value => !value)}><ChevronDown size={16} />{copy("More appearance settings", "ការកំណត់រូបរាងបន្ថែម")}</button>}
+      {groups.map(([en, km, fields], index) => <details className="cs-style-group" key={en} open={index === 0}>
+        <summary>{copy(en, km)}<ChevronDown size={15} aria-hidden="true" /></summary>
+        <div className="cs-property-fields">{fields.map(name => <Property key={name} name={name} rule={contract.styles[name]} value={getStyle[name]} change={value => setStyle(name, value)} options={options} copy={copy} />)}</div>
+      </details>)}
       <button type="button" className="cs-link" onClick={() => patch(node.id, current => viewport
         ? ({ ...current, responsive: changedField(current.responsive, viewport, undefined) }) : { ...current, style: {} })}>{copy("Reset styles for this size", "កំណត់រូបរាងឡើងវិញ")}</button>
     </div>}

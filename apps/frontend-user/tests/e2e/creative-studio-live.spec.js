@@ -13,6 +13,7 @@ const studio = "/admin/templates/creative";
 const adminCredentials = { identifier: process.env.CREATIVE_ADMIN_EMAIL, password: process.env.CREATIVE_ADMIN_PASSWORD };
 const hostCredentials = { identifier: process.env.CREATIVE_HOST_EMAIL, password: process.env.CREATIVE_HOST_PASSWORD };
 const artifactPath = process.env.CREATIVE_EVIDENCE;
+const viewports = [[360, 800], [390, 844], [430, 932], [768, 1024], [1024, 768], [1440, 900], [1920, 1080]];
 test.skip(!adminCredentials.password || !hostCredentials.password, "Run against a disposable development stack with local fixture accounts");
 
 async function signedIn(request, credentials) {
@@ -46,7 +47,9 @@ test("blank Free template reaches the live catalog, Studio and personalized gues
   const code = `creative-garden-qa-${suffix}`;
   const title = `Garden Celebration ${suffix}`;
 
-  await page.addInitScript(() => localStorage.setItem("koupreng.admin.lang", "en"));
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("koupreng.admin.lang")) localStorage.setItem("koupreng.admin.lang", "en");
+  });
   await page.goto(`${admin}/login?next=/templates/new`);
   await page.locator("#identifier").fill(adminCredentials.identifier);
   await page.locator("#password").fill(adminCredentials.password);
@@ -56,18 +59,82 @@ test("blank Free template reaches the live catalog, Studio and personalized gues
   await expect(page.getByRole("heading", { name: "New invitation template" })).toBeVisible();
   await expect(page.locator(".cs-starters img").first()).toHaveJSProperty("complete", true);
   await capture(page, "admin-starter-covers");
+  await page.evaluate(() => localStorage.setItem("koupreng.admin.lang", "km"));
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "គំរូសំបុត្រថ្មី" })).toBeVisible();
+  await capture(page, "admin-creation-khmer");
+  await page.evaluate(() => localStorage.setItem("koupreng.admin.lang", "en"));
+  await page.reload();
+  const measurements = [];
+  for (const [width, height] of viewports) {
+    await page.setViewportSize({ width, height });
+    await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeVisible();
+    const overflow = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - innerWidth));
+    measurements.push({ surface: "creation", width, height, overflow });
+    expect(overflow, `creation ${width} × ${height}`).toBe(0);
+    if (width === 390) await capture(page, "admin-creation-mobile");
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const creationAxe = await new AxeBuilder({ page }).include(".creative-creation")
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  expect(creationAxe.violations).toEqual([]);
+  const search = page.getByRole("searchbox", { name: "Search starters" });
+  await search.fill("silk");
+  await expect(page.getByRole("button", { name: /Silk & Ink Editorial/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Blank canvas/ })).toHaveCount(0);
+  await search.fill("");
+  await page.getByLabel("Art direction").selectOption("FLORAL");
+  await expect(page.locator(".cs-starters button")).toHaveCount(1);
+  await page.getByLabel("Art direction").selectOption("");
+  await page.getByRole("button", { name: "Continue", exact: true }).press("Enter");
+  await expect(page.getByRole("heading", { name: "Name your template" })).toBeFocused();
+  await page.getByRole("button", { name: "Create draft" }).click();
+  await expect(page).toHaveURL(/\/templates\/new$/);
   await page.getByLabel("Template name").fill(title);
+  await page.getByLabel("Public code").fill("Invalid CODE!");
+  await page.getByRole("button", { name: "Create draft" }).click();
+  expect(await page.getByLabel("Public code").evaluate(field => field.validity.patternMismatch)).toBe(true);
   await page.getByLabel("Public code").fill(code.replace(/^creative-/, ""));
   await page.getByLabel("Event type").selectOption("BIRTHDAY");
+  await page.getByRole("button", { name: "Back to starters", exact: true }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.getByLabel("Template name")).toHaveValue(title);
+  await expect(page.getByLabel("Event type")).toHaveValue("BIRTHDAY");
+  await expect(page.getByText(`/templates/${code}`, { exact: true })).toBeVisible();
+  await capture(page, "admin-creation-identity");
   await page.getByRole("button", { name: "Create draft" }).click();
   await expect(page).toHaveURL(/\/templates\/\d+$/);
   const id = Number(page.url().split("/").at(-1));
 
   const add = async name => page.getByRole("button", { name, exact: true }).click();
   await add("Cover");
+  const canvas = page.frameLocator('iframe[title="Live invitation preview"]');
+  const drag = page.getByRole("button", { name: "Drag Spacer", exact: true });
+  await drag.scrollIntoViewIfNeeded();
+  const start = await drag.boundingBox();
+  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(start.x + start.width / 2 + 10, start.y + start.height / 2, { steps: 3 });
+  const drop = page.locator(".cs-canvas-drop");
+  await expect(drop).toBeVisible();
+  const target = await drop.boundingBox();
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await expect(canvas.locator('[data-creative-type="SPACER"]')).toHaveCount(1);
   await add("Heading");
   await page.getByRole("button", { name: "Binding", exact: true }).click();
   await page.getByLabel("Data field").selectOption("guest.name");
+  await page.getByRole("button", { name: "Layout", exact: true }).click();
+  await page.getByLabel("Apply to").selectOption("mobile");
+  await page.getByLabel("Width (%)").fill("82");
+  await page.getByRole("button", { name: "Appearance", exact: true }).click();
+  await page.getByLabel("Font size", { exact: true }).fill("28");
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(page.getByLabel("Font size", { exact: true })).toHaveValue("");
+  await page.getByRole("button", { name: "Redo", exact: true }).click();
+  await expect(page.getByLabel("Font size", { exact: true })).toHaveValue("28");
+  await page.getByRole("button", { name: "Motion", exact: true }).last().click();
+  await page.getByRole("combobox", { name: "Preset", exact: true }).selectOption("rise");
   await add("Event details");
   await add("Venue and directions");
   await add("RSVP");
@@ -75,10 +142,19 @@ test("blank Free template reaches the live catalog, Studio and personalized gues
   await page.getByRole("button", { name: "Content", exact: true }).click();
   await page.getByLabel("Library asset").selectOption("/creative-assets/jasmine.webp");
   await page.getByLabel("Alternative text").fill("Common jasmine");
-  const canvas = page.frameLocator('iframe[title="Live invitation preview"]');
   await expect(canvas.getByText("Honored Guest").first()).toBeVisible();
+  await canvas.getByRole("button", { name: "Select Heading", exact: true }).press("Enter");
+  await expect(canvas.locator('[data-creative-type="HEADING"]')).toHaveAttribute("data-selected", "true");
   await page.getByRole("button", { name: "Layers", exact: true }).click();
+  await page.locator(".cs-layer-select").filter({ hasText: /^Image$/ }).click();
   await expect(page.getByRole("button", { name: "Duplicate", exact: true })).toBeEnabled();
+  await page.getByRole("button", { name: "Move up", exact: true }).press("Enter");
+  await expect(canvas.locator('[data-creative-type="CUSTOM_IMAGE"] ~ [data-creative-type="RSVP"]')).toHaveCount(1);
+  await page.getByRole("button", { name: "Move down", exact: true }).press("Enter");
+  await page.getByRole("button", { name: "Zoom to selection", exact: true }).click();
+  await expect(page.getByRole("combobox", { name: "Zoom", exact: true })).not.toHaveValue("fit");
+  await page.getByRole("button", { name: "Fit canvas", exact: true }).click();
+  await expect(page.getByRole("combobox", { name: "Zoom", exact: true })).toHaveValue("fit");
   await page.getByRole("button", { name: "Save draft", exact: true }).click();
   await expect(page.getByText("Draft saved", { exact: true })).toBeVisible();
   await page.reload();
@@ -88,11 +164,17 @@ test("blank Free template reaches the live catalog, Studio and personalized gues
   await page.getByRole("button", { name: "Validate", exact: true }).click();
   await expect(page.getByText("Ready to publish", { exact: true })).toBeVisible();
   await capture(page, "admin-free-desktop");
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: "Canvas", exact: true }).click();
-  await expect(canvas.getByText("Honored Guest").first()).toBeVisible();
-  expect(await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - innerWidth))).toBe(0);
-  await capture(page, "admin-free-mobile");
+  for (const [width, height] of viewports) {
+    await page.setViewportSize({ width, height });
+    if (width < 821) await page.getByRole("button", { name: "Canvas", exact: true }).click();
+    await expect(canvas.getByText("Honored Guest").first()).toBeVisible();
+    const overflow = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - innerWidth));
+    measurements.push({ surface: "editor", width, height, overflow });
+    expect(overflow, `editor ${width} × ${height}`).toBe(0);
+    if (width === 390) await capture(page, "admin-free-mobile");
+    if (width === 768) await capture(page, "admin-free-tablet");
+  }
+  if (artifactPath) await writeFile(`${artifactPath}/studio-viewports.json`, JSON.stringify(measurements, null, 2));
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   await page.getByRole("button", { name: "Publish to catalog", exact: true }).click();
@@ -205,7 +287,8 @@ test("Premium starter uses licensed media, checks entitlements and opens with re
   await page.locator("#password").fill(adminCredentials.password);
   await page.locator("button[type=submit]").click();
   await expect(page).toHaveURL(/\/templates\/new/);
-  await page.getByRole("button", { name: "Khmer Royal Botanical", exact: true }).click();
+  await page.getByRole("button", { name: /Khmer Royal Botanical/ }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   await page.getByLabel("Template name").fill(title);
   await page.getByLabel("Public code").fill(`botanical-qa-${suffix}`);
   await page.getByLabel("Catalog price").fill("12");
@@ -215,8 +298,30 @@ test("Premium starter uses licensed media, checks entitlements and opens with re
   const canvas = page.frameLocator('iframe[title="Live invitation preview"]');
   await expect(canvas.getByRole("heading", { name: "An evening in the garden" })).toBeVisible();
   await page.getByRole("button", { name: "Assets", exact: true }).click();
+  await page.getByLabel("Collections").selectOption({ label: "Botanical study" });
+  await expect(page.locator(".cs-asset-row")).toHaveCount(4);
+  const flower = page.locator(".cs-asset-row").filter({ hasText: "Coral frangipani branch" });
+  await flower.getByRole("button", { name: "Favorite asset" }).click();
+  await page.getByLabel("Favorites only").check();
+  await expect(page.locator(".cs-asset-row")).toHaveCount(1);
+  await page.getByRole("button", { name: "List view" }).click();
+  await expect(page.locator(".cs-asset-results")).toHaveAttribute("data-view", "list");
+  await flower.getByRole("button", { name: "Preview Coral frangipani branch" }).click();
+  const assetPreview = page.getByRole("dialog", { name: "Coral frangipani branch" });
+  await expect(assetPreview.getByText("Commercial use and redistribution allowed")).toBeVisible();
+  await expect.poll(() => assetPreview.locator("img").evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  await capture(page, "admin-asset-preview");
+  await page.keyboard.press("Escape");
+  await expect(assetPreview).toHaveCount(0);
+  await expect(flower.getByRole("button", { name: "Preview Coral frangipani branch" })).toBeFocused();
+  await flower.getByRole("button", { name: "Preview Coral frangipani branch" }).click();
+  await assetPreview.getByRole("button", { name: "Insert", exact: true }).click();
+  await expect(canvas.locator('img[src="/creative-assets/frangipani-coral.webp"]')).toHaveCount(1);
+  await page.getByLabel("Favorites only").uncheck();
+  await page.getByRole("button", { name: "Grid view" }).click();
+  await page.getByLabel("Collections").selectOption("");
   await expect(page.locator(".cs-asset-row").filter({ hasText: "Golden birdwing" })).toBeVisible();
-  await expect(page.locator(".cs-asset-row").filter({ hasText: "Frangipani" })).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Design library" }).getByText("Frangipani blossoms", { exact: true })).toBeVisible();
   await page.getByLabel("Collections").selectOption({ label: "Butterflies" });
   await expect(page.locator(".cs-asset-row")).toHaveCount(2);
   await capture(page, "admin-asset-collections");
@@ -229,14 +334,42 @@ test("Premium starter uses licensed media, checks entitlements and opens with re
   await page.getByLabel("License", { exact: true }).fill("CC0 1.0");
   await page.getByLabel("Commercial use allowed").check();
   await page.getByLabel("Redistribution allowed").check();
-  await page.getByRole("button", { name: "Upload", exact: true }).click();
+  const upload = page.getByRole("button", { name: "Upload", exact: true });
+  const uploadRoute = "**/api/v1/admin/templates/creative/assets";
+  const uploadFailure = Promise.withResolvers();
+  await page.route(uploadRoute, async route => {
+    if (route.request().method() !== "POST") return route.continue();
+    await uploadFailure.promise;
+    await route.fulfill({ status: 503, json: { message: "Synthetic upload interruption" } });
+  });
+  await upload.click();
+  try {
+    await expect(page.getByRole("progressbar", { name: "Upload progress" })).toBeVisible();
+    await expect(upload).toBeDisabled();
+  } finally { uploadFailure.resolve(); }
+  await expect(page.getByRole("alert").filter({ hasText: "Synthetic upload interruption" })).toBeVisible();
+  await expect(page.getByLabel("License", { exact: true })).toHaveValue("CC0 1.0");
+  await page.unroute(uploadRoute);
+  const uploadStart = Date.now();
+  await upload.click();
   const asset = page.locator(".cs-asset-row").filter({ hasText: `Jasmine QA ${suffix}` });
   await expect(asset).toBeVisible();
+  if (artifactPath) await writeFile(`${artifactPath}/asset-upload-lab.json`, JSON.stringify({
+    uploadAndRefreshMs: Date.now() - uploadStart, repetitions: 1, medium: "local WebP",
+  }, null, 2));
+  await asset.getByRole("button", { name: "Favorite asset" }).click();
+  await expect(asset.getByRole("button", { name: "Favorite asset" })).toHaveAttribute("aria-pressed", "true");
   await asset.getByRole("button", { name: "Insert", exact: true }).click();
   await page.getByRole("button", { name: "Sections", exact: true }).click();
   await page.getByLabel("Preset name").fill(`Jasmine detail ${suffix}`);
   await page.getByRole("button", { name: "Save selected as preset" }).click();
   await expect(page.getByText(`Jasmine detail ${suffix}`, { exact: true })).toBeVisible();
+  const preset = page.locator(".cs-preset").filter({ has: page.getByText(`Jasmine detail ${suffix}`, { exact: true }) });
+  await preset.getByRole("button", { name: "Duplicate preset" }).click();
+  const copy = page.locator(".cs-preset").filter({ has: page.getByText(`Jasmine detail ${suffix} copy`, { exact: true }) });
+  await expect(copy).toBeVisible();
+  await copy.getByRole("button", { name: "Archive preset" }).click();
+  await expect(copy).toHaveCount(0);
   await page.getByLabel("Device").selectOption("desktop");
   await page.getByRole("button", { name: "Toggle workspace theme" }).click();
   await page.getByRole("navigation", { name: "Creative Studio panels" }).getByRole("button", { name: "Motion", exact: true }).click();
@@ -261,6 +394,15 @@ test("Premium starter uses licensed media, checks entitlements and opens with re
   await expect(page.getByText("Published", { exact: true })).toBeVisible();
   const catalog = await data(await request.get(`${api}/templates/${id}`));
   expect(catalog).toMatchObject({ premium: true, price: 12, currency: "USD", checkoutEligible: false });
+  const uploaded = (await data(await request.get(`${api}${studio}/assets`, { headers: adminHeaders })))
+    .find(item => item.name === `Jasmine QA ${suffix}`);
+  expect(JSON.stringify(catalog.creativeDocument)).toContain(uploaded.url);
+  await page.getByRole("button", { name: "Assets", exact: true }).click();
+  await asset.getByText("Details", { exact: true }).click();
+  page.once("dialog", dialog => dialog.accept());
+  await asset.getByRole("button", { name: "Archive", exact: true }).click();
+  await expect(asset).toHaveCount(0);
+  expect((await request.get(new URL(uploaded.url, user).href)).ok()).toBe(true);
   const input = { templateId: id, title, eventType: "WEDDING", eventDate: "2028-11-18", eventTime: "17:00",
     groomName: "Dara Test", brideName: "Maly Test", venueName: "Garden Pavilion", venueAddress: "Phnom Penh",
     languageMode: "EN", visibility: "PUBLIC" };
@@ -291,14 +433,14 @@ test("Premium starter uses licensed media, checks entitlements and opens with re
   const guest = await data(await host.post(`${api}/invitations/${event.id}/guests`, { headers: hostHeaders,
     data: { guestName: "Botanical Guest", seatCount: 1 } }), 201);
   await data(await host.patch(`${api}/invitations/${event.id}/publish`, { headers: hostHeaders }));
-  await verifyGuestGate(browser, event, guest, title);
+  await verifyGuestGate(browser, event, guest, title, uploaded.url);
   const approved = await data(await request.get(`${api}${studio}/${id}`, { headers: adminHeaders }));
   expect(approved.activeVersionId).toBe(catalog.creativeVersionId);
   await request.dispose();
   await host.dispose();
 });
 
-async function verifyGuestGate(browser, event, guest, title) {
+async function verifyGuestGate(browser, event, guest, title, assetUrl) {
   for (const reducedMotion of ["no-preference", "reduce"]) {
     const context = await browser.newContext({ reducedMotion, viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
@@ -331,6 +473,9 @@ async function verifyGuestGate(browser, event, guest, title) {
       await capture(page, "guest-premium-gate-opening", "allow");
     }
     await expect(page.getByRole("heading", { name: "Garden Pavilion" })).toBeVisible();
+    const archivedPhoto = page.locator(`img[src="${assetUrl}"]`);
+    await archivedPhoto.scrollIntoViewIfNeeded();
+    await expect.poll(() => archivedPhoto.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
     await expect(page.getByRole("region", { name: "Invitation content" })).toBeFocused();
     await page.getByRole("button", { name: "Replay opening" }).click();
     await page.getByRole("button", { name: "Skip opening" }).click();
@@ -338,3 +483,56 @@ async function verifyGuestGate(browser, event, guest, title) {
     await context.close();
   }
 }
+
+test("large private draft reconnects its live preview and supports pan and fit", async ({ page, playwright }) => {
+  const request = await playwright.request.newContext();
+  const headers = await signedIn(request, adminCredentials);
+  const suffix = randomUUID().slice(0, 8);
+  const components = Array.from({ length: 75 }, (_, index) => ({
+    id: `note-${index}`, type: "HEADING", props: { text: `Atelier note ${index + 1}` },
+  }));
+  const draft = await data(await request.post(`${api}${studio}`, { headers, data: {
+    name: `Atelier preview ${suffix}`, code: `atelier-preview-${suffix}`, category: "MODERN",
+    supportedEventTypes: ["WEDDING"], supportedLanguages: ["EN", "KH"], premium: false, currency: "USD",
+    document: { schemaVersion: 1, rendererMode: "creative", theme: {}, components },
+  } }), 201);
+  await page.addInitScript(() => localStorage.setItem("koupreng.admin.lang", "en"));
+  await page.goto(`${admin}/login?next=/templates/${draft.template.id}`);
+  await page.locator("#identifier").fill(adminCredentials.identifier);
+  await page.locator("#password").fill(adminCredentials.password);
+  const previewRoute = `${user}/templates/creative-canvas/preview?*`;
+  await page.route(previewRoute, route => route.abort("failed"));
+  await page.locator("button[type=submit]").click();
+  await expect(page.getByText("Connecting live preview…", { exact: true })).toBeVisible();
+  const retry = page.getByRole("button", { name: "Retry preview" });
+  await expect(retry).toBeVisible({ timeout: 12000 });
+  await capture(page, "admin-preview-retry");
+  await page.unroute(previewRoute);
+  const start = Date.now();
+  await retry.click();
+  const canvas = page.frameLocator('iframe[title="Live invitation preview"]');
+  await expect(canvas.locator("[data-creative-node]")).toHaveCount(components.length);
+  const reconnect = Date.now() - start;
+  await page.getByRole("combobox", { name: "Zoom", exact: true }).selectOption("125");
+  await page.getByRole("button", { name: "Pan canvas" }).click();
+  const stage = page.getByRole("region", { name: "Scrollable canvas" });
+  await stage.evaluate(node => node.scrollTo(0, 0));
+  expect(await stage.evaluate(node => node.scrollHeight - node.clientHeight)).toBeGreaterThan(100);
+  const overlay = page.locator(".cs-pan-overlay");
+  const bounds = await overlay.boundingBox();
+  const x = bounds.x + Math.min(160, bounds.width / 2);
+  const y = bounds.y + 260;
+  expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.matches(".cs-pan-overlay"), { x, y })).toBe(true);
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - 100, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(() => stage.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Fit canvas" }).click();
+  await expect(page.getByRole("combobox", { name: "Zoom", exact: true })).toHaveValue("fit");
+  expect(await stage.evaluate(node => node.scrollTop)).toBe(0);
+  if (artifactPath) await writeFile(`${artifactPath}/large-draft-lab.json`, JSON.stringify({
+    components: components.length, viewport: page.viewportSize(), reconnectAndRenderMs: reconnect, repetitions: 1,
+  }, null, 2));
+  await request.dispose();
+});
