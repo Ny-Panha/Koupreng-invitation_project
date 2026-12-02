@@ -7842,6 +7842,21 @@ paths:
                 $ref: "#/components/schemas/ApiResponseAdminReportResponse"
       security:
       - bearerAuth: []
+  /api/v1/admin/subscriptions:
+    get:
+      tags:
+      - Administration
+      summary: List Customer Subscriptions
+      operationId: listCustomerSubscriptions
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListAdminSubscriptionSummaryResponse"
+      security:
+      - bearerAuth: []
   /api/v1/admin/reports/users:
     get:
       tags:
@@ -8621,6 +8636,28 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponsePaymentHistoryResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/admin/payments/{orderCode}/evidence:
+    get:
+      tags:
+      - Administration
+      summary: Get Payment Evidence
+      operationId: getPaymentEvidence
+      parameters:
+      - name: orderCode
+        in: path
+        required: true
+        schema:
+          type: string
+        example: <pending-order-code>
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseAdminPaymentEvidenceResponse"
       security:
       - bearerAuth: []
   /api/v1/admin/invitations:
@@ -14912,6 +14949,67 @@ components:
           items:
             type: object
             additionalProperties: {}
+    AdminSubscriptionSummaryResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        userId:
+          type: integer
+          format: int64
+        userName:
+          type: string
+        userEmail:
+          type: string
+        packageId:
+          type: integer
+          format: int64
+        packageCode:
+          type: string
+        packageName:
+          type: string
+        orderCode:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+        paymentStatus:
+          type: string
+        source:
+          type: string
+        active:
+          type: boolean
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+        confirmSource:
+          type: string
+        confirmedBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    ApiResponseListAdminSubscriptionSummaryResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminSubscriptionSummaryResponse"
+        timestamp:
+          type: string
+          format: date-time
     ApiResponseCatalog:
       type: object
       properties:
@@ -14964,6 +15062,148 @@ components:
           type: string
         version:
           type: string
+    AdminPaymentEvidenceResponse:
+      type: object
+      properties:
+        orderCode:
+          type: string
+        itemType:
+          type: string
+        status:
+          type: string
+        amount:
+          type: number
+        paidAmount:
+          type: number
+        currency:
+          type: string
+        provider:
+          type: string
+        itemName:
+          type: string
+        customerId:
+          type: integer
+          format: int64
+        customerName:
+          type: string
+        customerEmail:
+          type: string
+        claimantPayerName:
+          type: string
+        claimantLast3:
+          type: string
+        paymentNote:
+          type: string
+        paymentLink:
+          type: string
+        paywayTransactionId:
+          type: string
+        paywayApprovalCode:
+          type: string
+        confirmSource:
+          type: string
+        confirmedBy:
+          type: string
+        confirmedAt:
+          type: string
+          format: date-time
+        paidAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        telegramMessageId:
+          type: string
+        telegramSenderUsername:
+          type: string
+        rawTelegramMessage:
+          type: string
+        matchedEvidence:
+          $ref: "#/components/schemas/EvidenceRecord"
+        candidateSignals:
+          type: array
+          items:
+            $ref: "#/components/schemas/CandidateAlert"
+        competingPendingCount:
+          type: integer
+          format: int64
+    ApiResponseAdminPaymentEvidenceResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/AdminPaymentEvidenceResponse"
+        timestamp:
+          type: string
+          format: date-time
+    CandidateAlert:
+      type: object
+      properties:
+        transactionId:
+          type: string
+        payerName:
+          type: string
+        payerLast3:
+          type: string
+        approvalCode:
+          type: string
+        outcome:
+          type: string
+        trusted:
+          type: boolean
+        linkedOrderCode:
+          type: string
+        merchantMessageAt:
+          type: string
+          format: date-time
+        receivedAt:
+          type: string
+          format: date-time
+    EvidenceRecord:
+      type: object
+      properties:
+        transactionId:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        payerName:
+          type: string
+        payerLast3:
+          type: string
+        approvalCode:
+          type: string
+        remark:
+          type: string
+        trusted:
+          type: boolean
+        verificationMethod:
+          type: string
+        verifiedBy:
+          type: string
+        verifiedAt:
+          type: string
+          format: date-time
+        verifiedMerchant:
+          type: string
+        verificationNotes:
+          type: string
+        outcome:
+          type: string
+        merchantMessageAt:
+          type: string
+          format: date-time
+        receivedAt:
+          type: string
+          format: date-time
     AdminDashboardSummaryResponse:
       type: object
       properties:

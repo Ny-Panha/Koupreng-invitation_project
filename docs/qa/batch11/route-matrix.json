@@ -4,8 +4,8 @@
   "method": "Executed React route factories; layout/index at the same URL coalesced into one pattern. Runtime evidence is separate from historical modernization status.",
   "declaredCounts": {
     "frontend-user": 112,
-    "frontend-admin": 25,
-    "total": 137
+    "frontend-admin": 31,
+    "total": 143
   },
   "routes": [
     {
@@ -3977,6 +3977,28 @@
     },
     {
       "application": "frontend-admin",
+      "routePattern": "/invitations",
+      "index": false,
+      "canonicalDestination": "/invitations",
+      "accessRequirement": "admin",
+      "visibility": "admin",
+      "requiredParameters": [],
+      "queryHashSemantics": "Operational search/status filters only; backend enforces ADMIN authority.",
+      "existingComponent": "AdminInvitationsPage",
+      "routeSource": "apps/frontend-admin/src/app/App.jsx",
+      "expectedStatus": "Guard or resolved destination with route-specific content",
+      "actualObservedStatus": "ATELIER_V7_VERIFIED",
+      "automatedTest": [
+        "apps/frontend-admin/src/app/batch11RouteInventory.test.jsx"
+      ],
+      "evidenceReference": [
+        "docs/admin-v7/01-baseline-audit-and-feature-matrix.md"
+      ],
+      "modernizationStatus": "VERIFIED COMPLETE",
+      "effectiveAccessRequirement": "admin"
+    },
+    {
+      "application": "frontend-admin",
       "routePattern": "/templates",
       "index": false,
       "canonicalDestination": "/templates",
@@ -4176,6 +4198,50 @@
     },
     {
       "application": "frontend-admin",
+      "routePattern": "/operations",
+      "index": false,
+      "canonicalDestination": "/operations",
+      "accessRequirement": "admin",
+      "visibility": "admin",
+      "requiredParameters": [],
+      "queryHashSemantics": "Operational search/status filters only; backend enforces ADMIN authority.",
+      "existingComponent": "AdminOperationsPage",
+      "routeSource": "apps/frontend-admin/src/app/App.jsx",
+      "expectedStatus": "Guard or resolved destination with route-specific content",
+      "actualObservedStatus": "ATELIER_V7_VERIFIED",
+      "automatedTest": [
+        "apps/frontend-admin/src/app/batch11RouteInventory.test.jsx"
+      ],
+      "evidenceReference": [
+        "docs/admin-v7/01-baseline-audit-and-feature-matrix.md"
+      ],
+      "modernizationStatus": "VERIFIED COMPLETE",
+      "effectiveAccessRequirement": "admin"
+    },
+    {
+      "application": "frontend-admin",
+      "routePattern": "/support",
+      "index": false,
+      "canonicalDestination": "/support",
+      "accessRequirement": "admin",
+      "visibility": "admin",
+      "requiredParameters": [],
+      "queryHashSemantics": "Operational search/status filters only; backend enforces ADMIN authority.",
+      "existingComponent": "AdminSupportPage",
+      "routeSource": "apps/frontend-admin/src/app/App.jsx",
+      "expectedStatus": "Guard or resolved destination with route-specific content",
+      "actualObservedStatus": "ATELIER_V7_VERIFIED",
+      "automatedTest": [
+        "apps/frontend-admin/src/app/batch11RouteInventory.test.jsx"
+      ],
+      "evidenceReference": [
+        "docs/admin-v7/01-baseline-audit-and-feature-matrix.md"
+      ],
+      "modernizationStatus": "VERIFIED COMPLETE",
+      "effectiveAccessRequirement": "admin"
+    },
+    {
+      "application": "frontend-admin",
       "routePattern": "/dev/api-monitor",
       "index": false,
       "canonicalDestination": "/dev/api-monitor",
@@ -4304,6 +4370,28 @@
       "remainingLimitations": [
         "Destination/guard/container checks are not proof of the authenticated leaf page functionality."
       ],
+      "effectiveAccessRequirement": "admin"
+    },
+    {
+      "application": "frontend-admin",
+      "routePattern": "/admin/invitations",
+      "index": false,
+      "canonicalDestination": "/invitations",
+      "accessRequirement": "admin",
+      "visibility": "admin",
+      "requiredParameters": [],
+      "queryHashSemantics": "Operational search/status filters only; backend enforces ADMIN authority.",
+      "existingComponent": "Legacy alias redirect",
+      "routeSource": "apps/frontend-admin/src/app/App.jsx",
+      "expectedStatus": "Guard or resolved destination with route-specific content",
+      "actualObservedStatus": "ATELIER_V7_VERIFIED",
+      "automatedTest": [
+        "apps/frontend-admin/src/app/batch11RouteInventory.test.jsx"
+      ],
+      "evidenceReference": [
+        "docs/admin-v7/01-baseline-audit-and-feature-matrix.md"
+      ],
+      "modernizationStatus": "VERIFIED COMPLETE",
       "effectiveAccessRequirement": "admin"
     },
     {
@@ -4502,6 +4590,50 @@
       "remainingLimitations": [
         "Destination/guard/container checks are not proof of the authenticated leaf page functionality."
       ],
+      "effectiveAccessRequirement": "admin"
+    },
+    {
+      "application": "frontend-admin",
+      "routePattern": "/admin/operations",
+      "index": false,
+      "canonicalDestination": "/operations",
+      "accessRequirement": "admin",
+      "visibility": "admin",
+      "requiredParameters": [],
+      "queryHashSemantics": "Operational search/status filters only; backend enforces ADMIN authority.",
+      "existingComponent": "Legacy alias redirect",
+      "routeSource": "apps/frontend-admin/src/app/App.jsx",
+      "expectedStatus": "Guard or resolved destination with route-specific content",
+      "actualObservedStatus": "ATELIER_V7_VERIFIED",
+      "automatedTest": [
+        "apps/frontend-admin/src/app/batch11RouteInventory.test.jsx"
+      ],
+      "evidenceReference": [
+        "docs/admin-v7/01-baseline-audit-and-feature-matrix.md"
+      ],
+      "modernizationStatus": "VERIFIED COMPLETE",
+      "effectiveAccessRequirement": "admin"
+    },
+    {
+      "application": "frontend-admin",
+      "routePattern": "/admin/support",
+      "index": false,
+      "canonicalDestination": "/support",
+      "accessRequirement": "admin",
+      "visibility": "admin",
+      "requiredParameters": [],
+      "queryHashSemantics": "Operational search/status filters only; backend enforces ADMIN authority.",
+      "existingComponent": "Legacy alias redirect",
+      "routeSource": "apps/frontend-admin/src/app/App.jsx",
+      "expectedStatus": "Guard or resolved destination with route-specific content",
+      "actualObservedStatus": "ATELIER_V7_VERIFIED",
+      "automatedTest": [
+        "apps/frontend-admin/src/app/batch11RouteInventory.test.jsx"
+      ],
+      "evidenceReference": [
+        "docs/admin-v7/01-baseline-audit-and-feature-matrix.md"
+      ],
+      "modernizationStatus": "VERIFIED COMPLETE",
       "effectiveAccessRequirement": "admin"
     },
     {

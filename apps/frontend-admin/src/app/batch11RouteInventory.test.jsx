@@ -6,7 +6,7 @@ import App from "./App";
 
 it("reconciles admin routes including fullscreen editor guards and aliases", () => {
   const rows = inventoryRoutes(App(), "apps/frontend-admin/src/app/App.jsx");
-  expect(rows).toHaveLength(25);
+  expect(rows).toHaveLength(31);
   expect(rows.find(row => row.pattern === '/telegram/admin')?.access).toBe('public'); // Locked entry; backend independently verifies ADMIN identity.
   expect(rows.filter(row => !["/login", "/telegram/admin", "*"].includes(row.pattern))).toSatisfy(items => items.every(row => row.access === "admin"));
   if (process.env.BATCH11_UPDATE_ROUTES) {

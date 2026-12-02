@@ -40,9 +40,10 @@ export default function CreativeCanvas() {
   if (!channel) return <main><p>Preview session unavailable.</p></main>;
   if (!preview) return <main aria-busy="true" />;
   const host = preview.creativeHostPreview === true;
+  const stressDemo = !host && preview.creativeDemoContent ? preview.creativeDemoContent : undefined;
   return <CreativeInvitation key={preview.creativePreviewKey || "canvas"} document={preview.creativeDocument}
-    content={host ? { ...preview, hasHostContent: true } : undefined} premium={host && preview.creativePremium === true}
-    demo={!host} language={String(preview.languageMode).toUpperCase() === "EN" ? "en" : "km"}
+    content={host ? { ...preview, hasHostContent: true } : stressDemo} premium={host && preview.creativePremium === true}
+    demo={!host && !stressDemo} language={String(preview.languageMode).toUpperCase() === "EN" ? "en" : "km"}
     editor={!host && preview.creativeEdit === true} selected={preview.creativeSelected} forceOpen={forceOpen}
     replay={Number.isSafeInteger(preview.creativeReplay) ? preview.creativeReplay : 0} labels={labels}
     onSelect={elementId => postPreviewMessage({ type: "SELECT_TARGET_ELEMENT", elementId }, channel)} />;

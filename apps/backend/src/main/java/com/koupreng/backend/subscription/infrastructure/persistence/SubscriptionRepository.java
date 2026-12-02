@@ -16,6 +16,9 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
 
     List<Subscription> findByUserIdOrderByCreatedAtDesc(Long userId);
 
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"user", "subscriptionPackage"})
+    List<Subscription> findAllByOrderByCreatedAtDesc();
+
     boolean existsByOrderCode(String orderCode);
 
     @org.springframework.data.jpa.repository.EntityGraph(attributePaths = "subscriptionPackage")

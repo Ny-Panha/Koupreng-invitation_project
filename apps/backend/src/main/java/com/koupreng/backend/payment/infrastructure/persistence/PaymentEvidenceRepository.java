@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 public interface PaymentEvidenceRepository extends JpaRepository<PaymentEvidence, String> {
@@ -21,4 +22,8 @@ public interface PaymentEvidenceRepository extends JpaRepository<PaymentEvidence
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select e from PaymentEvidence e where e.transactionId = :id")
     Optional<PaymentEvidence> lock(@Param("id") String id);
+
+    Optional<PaymentEvidence> findFirstByOrderCode(String orderCode);
+
+    List<PaymentEvidence> findByAmountAndCurrencyOrderByReceivedAtDesc(BigDecimal amount, String currency);
 }

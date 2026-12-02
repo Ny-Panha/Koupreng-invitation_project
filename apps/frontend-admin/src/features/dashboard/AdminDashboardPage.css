@@ -11,10 +11,20 @@
   border-radius: var(--ui-radius-panel);
   background: var(--ui-theme-surface);
 }
-.dashboard-heading h1 { margin: 0; font-size: clamp(1.65rem, 1.35rem + 1.65vw, 3rem); font-weight: 670; line-height: 1.2; }
-.dashboard-heading h1:lang(en) { letter-spacing: -.055em; }
-.dashboard-heading h1:lang(km) { line-height: 1.6; }
-.dashboard-heading p { max-width: 48ch; margin: 8px 0 0; color: var(--ui-theme-muted); font-size: 15px; line-height: var(--ui-leading-body); }
+.dashboard-heading h1 {
+  margin: 0;
+  font-family: var(--ui-font-display);
+  font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.18;
+}
+.dashboard-heading h1:lang(en) { letter-spacing: -0.025em; }
+.dashboard-heading h1:lang(km) { font-family: var(--ui-font-management); line-height: 1.55; letter-spacing: 0; }
+.dashboard-heading p { max-width: 54ch; margin: 8px 0 0; color: var(--ui-theme-muted); font-size: 14px; line-height: var(--ui-leading-body); }
+.dashboard-meta-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 12px; }
+.dashboard-range-links { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--ui-theme-border); border-radius: 999px; background: var(--ui-theme-raised); color: var(--ui-theme-muted); font-size: 12px; }
+.dashboard-range-links a { color: var(--ui-theme-link); font-weight: 650; text-decoration: none; padding: 1px 4px; border-radius: 4px; }
+.dashboard-range-links a:hover { background: var(--ui-theme-hover); text-decoration: underline; }
 .dashboard-heading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .dashboard-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--ui-theme-control-border); border-radius: var(--ui-radius-compact); background: var(--ui-theme-surface); color: var(--ui-theme-ink); font: inherit; font-size: 13px; font-weight: 650; text-decoration: none; cursor: pointer; transition: background-color var(--ui-duration-feedback) var(--ui-ease-standard), transform var(--ui-duration-press) var(--ui-ease-out); }
 .dashboard-button:hover { background: var(--ui-theme-subtle); }

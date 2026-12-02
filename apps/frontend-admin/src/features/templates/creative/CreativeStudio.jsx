@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
-import { ArrowLeft, Check, ChevronDown, Clock3, Eye, FileStack, Layers, Moon, Palette, Play, Redo2, Settings, Sparkles, Sun, Undo2, Upload, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Clock3, Eye, FileStack, Layers, Moon, Palette, Play, Redo2, Settings, Sparkles, Square, Sun, Type, Undo2, Upload, X } from "lucide-react";
 import { useAdminLanguage } from "../../../app/providers/AdminLanguageProvider";
+import { ConfirmDialog } from "../../../shared/ui";
 import { studioApi } from "./creativeApi";
 import { changedField, DEVICE_SIZES, duplicateNode, insertNode, makeNode, moveNode, optionLabel, replaceNode, validTree, walkNodes } from "./creativeEditor";
 import { useCreativeDraft } from "./useCreativeDraft";
@@ -11,11 +12,12 @@ import CreativeStudioCanvas from "./CreativeStudioCanvas";
 import { ComponentLibrary, CreativeLayers } from "./CreativeComponents";
 import { CreativeAssets, CreativePresets } from "./CreativeLibrary";
 import CreativeInspector, { CreativeTheme, Property } from "./CreativeInspector";
+import CreativeFontStudioPanel from "./CreativeFontStudioPanel";
 import "./creative-studio.css";
 
 const PANELS = [
   ["components", Layers, "Components", "ធាតុ"], ["layers", FileStack, "Layers", "ស្រទាប់"], ["presets", FileStack, "Sections", "ផ្នែក"],
-  ["assets", Upload, "Assets", "ឯកសារ"], ["theme", Palette, "Theme", "ប្រធានបទ"], ["motion", Sparkles, "Motion", "ចលនា"],
+  ["assets", Upload, "Assets", "ឯកសារ"], ["typography", Type, "Fonts", "ពុម្ពអក្សរ"], ["theme", Palette, "Theme", "ប្រធានបទ"], ["motion", Sparkles, "Motion", "ចលនា"],
   ["settings", Settings, "Settings", "ការកំណត់"],
 ];
 
@@ -45,20 +47,43 @@ function OpeningSettings({ document, update, assets, contract, copy }) {
   </div>;
 }
 
-function Timeline({ rows, definitions, copy, select, selected, play, playing }) {
+function Timeline({ rows, definitions, copy, select, selected, play, stop, playing }) {
+  const [scrubMs, setScrubMs] = useState(0);
   const tracks = rows.filter(({ node }) => node.motion);
   const span = Math.max(2000, ...tracks.map(({ node }) => (node.motion.delay || 0) + (node.motion.duration ?? 600)));
   const seconds = value => `${(value / 1000).toLocaleString(undefined, { maximumFractionDigits: 2 })} s`;
   return <section className="cs-timeline" aria-label={copy("Motion timeline", "បន្ទាត់ពេលចលនា")}>
-    <div className="cs-timeline-bar"><button type="button" disabled={!tracks.length} onClick={() => play(span)}><Play size={14} aria-hidden="true" />{copy("Replay motion", "ចាក់ចលនាម្តងទៀត")}</button>
-      <div className="cs-track-ruler" aria-hidden="true">{[0, .25, .5, .75, 1].map(fraction => <span key={fraction}>{seconds(span * fraction)}</span>)}</div></div>
+    <div className="cs-timeline-bar">
+      <div className="cs-scrub-bar">
+        {playing > 0 ? (
+          <button type="button" onClick={stop}><Square size={12} aria-hidden="true" />{copy("Stop", "បញ្ឈប់")}</button>
+        ) : (
+          <button type="button" disabled={!tracks.length} onClick={() => play(span)}><Play size={14} aria-hidden="true" />{copy("Replay motion", "ចាក់ចលនាម្តងទៀត")}</button>
+        )}
+        <input
+          type="range"
+          min={0}
+          max={span}
+          step={50}
+          value={scrubMs}
+          aria-label={copy("Timeline scrub position", "ទីតាំងរំកិលបន្ទាត់ពេល")}
+          className="cs-scrub-slider"
+          onChange={event => setScrubMs(Number(event.target.value))}
+        />
+        <span className="text-xs font-mono">{seconds(scrubMs)} / {seconds(span)}</span>
+      </div>
+      <div className="cs-track-ruler" aria-hidden="true">{[0, .25, .5, .75, 1].map(fraction => <span key={fraction}>{seconds(span * fraction)}</span>)}</div>
+    </div>
     {!tracks.length && <p className="cs-muted">{copy("Apply a motion preset to a component to add a track.", "អនុវត្តលំនាំចលនាលើធាតុ ដើម្បីបន្ថែមខ្សែចលនា។")}</p>}
     <div className="cs-track-list">
       {playing > 0 && tracks.length > 0 && <div className="cs-playhead-area" aria-hidden="true"><div key={playing} className="cs-playhead" style={{ animationDuration: `${span}ms` }} /></div>}
       {tracks.map(({ node }) => {
         const offset = node.motion.delay || 0;
         const duration = node.motion.duration ?? 600;
-        return <button key={node.id} type="button" className="cs-track" aria-pressed={selected === node.id} onClick={() => select(node.id)}>
+        const activeAtScrub = scrubMs >= offset && scrubMs <= offset + duration;
+        return <button key={node.id} type="button" className="cs-track" aria-pressed={selected === node.id}
+          style={activeAtScrub && !playing ? { borderColor: "var(--cs-brass)" } : undefined}
+          onClick={() => select(node.id)}>
           <span className="cs-track-label"><strong>{copy(definitions[node.type].label.en, definitions[node.type].label.km)}</strong>
             <small>{optionLabel(node.motion.preset, copy)} · {seconds(offset)} + {seconds(duration)}</small></span>
           <span className="cs-track-duration" aria-hidden="true"><i style={{ marginInlineStart: `${offset / span * 100}%`,
@@ -72,6 +97,7 @@ function Timeline({ rows, definitions, copy, select, selected, play, playing }) 
 function Versions({ id, active, busy, dirty, run, copy, close }) {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
+  const [pendingAction, setPendingAction] = useState(null);
   const dialog = useRef(null);
   useEffect(() => {
     dialog.current?.showModal();
@@ -80,24 +106,34 @@ function Versions({ id, active, busy, dirty, run, copy, close }) {
       .catch(() => { if (open) setError(copy("Could not load version history.", "មិនអាចផ្ទុកប្រវត្តិកំណែ។")); });
     return () => { open = false; };
   }, [id, copy]);
-  const apply = async (action, version) => {
-    if (!window.confirm(action === "rollback" ? copy("Make this version active for new invitations?", "ធ្វើឱ្យកំណែនេះសកម្មសម្រាប់សំបុត្រថ្មី?")
-      : copy("Replace the current draft with this version?", "ជំនួសសេចក្តីព្រាងដោយកំណែនេះ?"))) return;
-    await run(action, version);
+  const executePending = async () => {
+    if (!pendingAction) return;
+    const { action, versionId } = pendingAction;
+    setPendingAction(null);
+    await run(action, versionId);
     close();
   };
   return <dialog ref={dialog} className="cs-dialog" onCancel={close} aria-labelledby="cs-versions-title">
     <div className="cs-dialog-heading"><h2 id="cs-versions-title">{copy("Version history", "ប្រវត្តិកំណែ")}</h2>
       <button type="button" onClick={close} aria-label={copy("Close", "បិទ")}><X size={17} /></button></div>
     {error && <p role="alert">{error}</p>}
+    {pendingAction && <div className="cs-banner" role="alert" style={{ marginBottom: ".75rem" }}>
+      <span>{pendingAction.action === "rollback"
+        ? copy("Make this version active for new invitations?", "ធ្វើឱ្យកំណែនេះសកម្មសម្រាប់សំបុត្រថ្មី?")
+        : copy("Replace the current draft with this version?", "ជំនួសសេចក្តីព្រាងដោយកំណែនេះ?")}</span>
+      <div className="cs-mini-actions">
+        <button type="button" onClick={() => setPendingAction(null)}>{copy("Cancel", "បោះបង់")}</button>
+        <button type="button" className="cs-primary" disabled={busy} onClick={executePending}>{copy("Confirm", "បញ្ជាក់")}</button>
+      </div>
+    </div>}
     {!rows && !error && <p role="status">{copy("Loading versions…", "កំពុងផ្ទុកកំណែ…")}</p>}
     {rows?.length === 0 && <p>{copy("No published versions.", "គ្មានកំណែដែលបានផ្សាយ។")}</p>}
     {rows?.map(version => <div className="cs-version" key={version.id}>
       <strong>{copy("Version", "កំណែ")} {version.number} · {version.name}</strong>
       <small>{new Date(version.publishedAt).toLocaleString()}</small>
-      <div className="cs-mini-actions"><button type="button" disabled={busy || dirty} onClick={() => apply("restore", version.id)}>
+      <div className="cs-mini-actions"><button type="button" disabled={busy || dirty} onClick={() => setPendingAction({ action: "restore", versionId: version.id })}>
         {copy("Restore as draft", "ស្តារជាសេចក្តីព្រាង")}</button>
-        <button type="button" disabled={busy || active === version.id} onClick={() => apply("rollback", version.id)}>
+        <button type="button" disabled={busy || active === version.id} onClick={() => setPendingAction({ action: "rollback", versionId: version.id })}>
           {active === version.id ? copy("Active", "សកម្ម") : copy("Make active", "ធ្វើឱ្យសកម្ម")}</button></div>
     </div>)}
     {dirty && <p className="cs-muted">{copy("Save your current edits to restore a draft.", "រក្សាទុកការកែសម្រួលដើម្បីស្តារសេចក្តីព្រាង។")}</p>}
@@ -119,8 +155,9 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
   const [device, setDevice] = useState("mobile");
   const [zoom, setZoom] = useState("fit");
   const [locale, setLocale] = useState("EN");
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(() => typeof window !== "undefined" && window.document?.documentElement?.dataset?.theme === "dark");
   const [versions, setVersions] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [timeline, setTimeline] = useState(false);
   const [replay, setReplay] = useState(0);
@@ -171,6 +208,10 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
     setEditing(true);
     playback.current = setTimeout(() => setPlaying(0), span);
   };
+  const stopPlayback = () => {
+    clearTimeout(playback.current);
+    setPlaying(0);
+  };
   const statusLabel = {
     saved: dirty ? copy("Unsaved edits", "មិនទាន់រក្សាទុក") : copy("Draft saved", "បានរក្សាទុក"),
     saving: copy("Saving…", "កំពុងរក្សាទុក…"), working: copy("Working…", "កំពុងដំណើរការ…"),
@@ -211,7 +252,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
   return <main className="cs-workspace cs-edit" data-dark={dark} onKeyDown={shortcuts}>
     <header className="cs-toolbar">
       <div className="cs-title"><button type="button" aria-label={copy("Back to templates", "ត្រឡប់ទៅគំរូ")} title={copy("Back to templates", "ត្រឡប់ទៅគំរូ")}
-        onClick={() => { if (!dirty || window.confirm(copy("Leave without saving your latest edits?", "ចាកចេញដោយមិនរក្សាទុកការកែចុងក្រោយ?"))) navigate("/templates"); }}><ArrowLeft size={18} /></button>
+        onClick={() => { if (!dirty) navigate("/templates"); else setConfirmLeave(true); }}><ArrowLeft size={18} /></button>
         <div><label className="cs-title-label"><span>{copy("Template name", "ឈ្មោះគំរូ")}</span><input value={draft.history.current.name} maxLength={255}
           onChange={event => { const name = event.target.value; draft.change(current => ({ ...current, name })); }} /></label>
           <span className="cs-state">{template.status === "ACTIVE" ? copy("Live", "កំពុងផ្សាយ") : copy("Draft", "សេចក្តីព្រាង")}
@@ -278,6 +319,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
           {panel === "assets" && <CreativeAssets assets={assets} refresh={refreshAssets} copy={copy}
             insert={asset => insert(makeNode({ image: "CUSTOM_IMAGE", video: "VIDEO", audio: "AUDIO" }[asset.kind],
               { asset: asset.url, alt: asset.alt || asset.name }), selected?.parent)} />}
+          {panel === "typography" && <CreativeFontStudioPanel document={doc} update={update} copy={copy} />}
           {panel === "theme" && <CreativeTheme document={doc} change={update} contract={contract} copy={copy} />}
           {panel === "motion" && <OpeningSettings document={doc} update={update} assets={assets} contract={contract} copy={copy} />}
           {panel === "settings" && <div className="cs-property-fields">
@@ -307,8 +349,17 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
     </DndContext>
     <footer className="cs-motion-footer"><button type="button" aria-expanded={timeline} onClick={() => setTimeline(value => !value)}>
       <Sparkles size={16} />{copy("Motion timeline", "បន្ទាត់ពេលចលនា")}<ChevronDown size={15} /></button>
-      {timeline && <Timeline rows={flat} definitions={definitions} copy={copy} select={selectCanvas} selected={selection} play={play} playing={playing} />}
+      {timeline && <Timeline rows={flat} definitions={definitions} copy={copy} select={selectCanvas} selected={selection} play={play} stop={stopPlayback} playing={playing} />}
     </footer>
+    <ConfirmDialog
+      open={confirmLeave}
+      danger
+      title={copy("Unsaved Studio edits", "ការកែសម្រួលមិនទាន់រក្សាទុក")}
+      description={copy("Leave Creative Studio without saving your latest edits?", "ចាកចេញពី Creative Studio ដោយមិនរក្សាទុកការកែចុងក្រោយ?")}
+      confirmLabel={copy("Leave Studio", "ចាកចេញ")}
+      onCancel={() => setConfirmLeave(false)}
+      onConfirm={() => { setConfirmLeave(false); navigate("/templates"); }}
+    />
     {versions && <Versions id={template.id} active={draft.server.activeVersionId} busy={draft.busy} dirty={dirty} run={draft.run} copy={copy}
       close={() => setVersions(false)} />}
     {confirmPublish && <dialog className="cs-dialog" ref={publishDialog} onCancel={() => setConfirmPublish(false)} aria-labelledby="cs-publish-title">

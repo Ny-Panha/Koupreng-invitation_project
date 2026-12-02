@@ -1,34 +1,30 @@
-import { RefreshCw, AlertCircle, Inbox } from "lucide-react";
+import { RefreshCw, AlertCircle, Inbox, Search, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import AnimatedNumber from "./AnimatedNumber";
-import { AdminSkeleton } from './AdminSkeleton';
+import { AdminSkeleton } from "./AdminSkeleton";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 
 export { AnimatedNumber };
 
-export function AdminPageHeader({ title, subtitle, actions, eyebrow }) {
+export function AdminPageHeader({ title, subtitle, actions, eyebrow, meta }) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-      <div>
+    <header className="page-head">
+      <div className="min-w-0">
         {eyebrow && (
-          <p className="text-sm font-bold text-[var(--ui-action-hover)] dark:text-primary mb-1">
+          <p className="text-xs font-semibold text-[var(--ui-theme-gold)] mb-1">
             {eyebrow}
           </p>
         )}
-        <h2 className="text-xl sm:text-2xl font-bold text-foreground leading-relaxed">
-          {title}
-        </h2>
-        {subtitle && (
-          <p className="text-sm text-muted-foreground mt-1">
-            {subtitle}
-          </p>
-        )}
+        <h1 className="page-title">{title}</h1>
+        {subtitle && <p className="page-subtitle">{subtitle}</p>}
+        {meta && <div className="mt-1.5 text-xs text-[var(--ui-theme-muted)]">{meta}</div>}
       </div>
       {actions && (
-        <div className="flex items-center gap-2.5 flex-wrap">
+        <div className="flex items-center gap-2.5 flex-wrap shrink-0">
           {actions}
         </div>
       )}
-    </div>
+    </header>
   );
 }
 
@@ -37,138 +33,139 @@ export function StatCard({
   value,
   note,
   icon: Icon,
-  tone = "amber",
+  tone = "bronze",
   trend,
   badge,
-  progress,
+  to,
   className = "",
   style = {},
 }) {
   const toneClasses = {
-    amber: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 group-hover:bg-amber-500/20",
-    emerald: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 group-hover:bg-emerald-500/20",
-    cyan: "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/20 group-hover:bg-cyan-500/20",
-    purple: "bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20 group-hover:bg-purple-500/20",
-    rose: "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20 group-hover:bg-rose-500/20",
+    amber: "bg-[var(--ui-theme-gold-soft)] text-[var(--ui-theme-gold)] border-[color-mix(in_srgb,var(--ui-theme-gold)_28%,transparent)]",
+    bronze: "bg-[var(--ui-theme-gold-soft)] text-[var(--ui-theme-gold)] border-[color-mix(in_srgb,var(--ui-theme-gold)_28%,transparent)]",
+    emerald: "bg-[var(--ui-theme-success-soft)] text-[var(--ui-theme-success)] border-[color-mix(in_srgb,var(--ui-theme-success)_28%,transparent)]",
+    cyan: "bg-[var(--ui-theme-info-soft)] text-[var(--ui-theme-info)] border-[color-mix(in_srgb,var(--ui-theme-info)_28%,transparent)]",
+    purple: "bg-[var(--ui-theme-action-soft)] text-[var(--ui-theme-action)] border-[color-mix(in_srgb,var(--ui-theme-action)_25%,transparent)]",
+    rose: "bg-[var(--ui-theme-danger-soft)] text-[var(--ui-theme-danger)] border-[color-mix(in_srgb,var(--ui-theme-danger)_28%,transparent)]",
   };
 
-  const selectedTone = toneClasses[tone] || toneClasses.amber;
+  const selectedTone = toneClasses[tone] || toneClasses.bronze;
   const displayValue =
     typeof value === "number" ? <AnimatedNumber value={value} /> : (value ?? "—");
 
-  return (
+  const body = (
     <article
       style={style}
-      className={`group relative overflow-hidden rounded-2xl border border-[var(--ui-theme-border)] bg-[var(--ui-theme-surface)] p-5 shadow-xs cursor-default ${className}`.trim()}
+      className={`group relative overflow-hidden rounded-[var(--ui-radius-panel)] border border-[var(--ui-theme-border)] bg-[var(--ui-theme-surface)] p-[var(--ui-card-pad)] shadow-[var(--ui-theme-shadow)] transition-colors hover:border-[var(--ui-theme-border-strong)] ${className}`.trim()}
     >
-      {/* Top subtle rim highlight */}
-      <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-slate-200/60 dark:via-white/10 to-transparent" />
-      
       <div className="flex items-start justify-between gap-2">
-        <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground truncate">
+        <span className="text-xs font-semibold text-[var(--ui-theme-muted)] truncate">
           {label}
         </span>
         {Icon && (
-          <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${selectedTone} shadow-xs`}>
-            <Icon className="h-4 w-4" />
+          <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${selectedTone}`}>
+            <Icon className="h-4 w-4" aria-hidden="true" />
           </div>
         )}
       </div>
 
       <div className="flex items-baseline gap-2 mt-2">
-        <strong className="block text-2xl font-black tracking-tight text-[var(--ui-theme-ink)]">
+        <strong className="block text-2xl font-bold tracking-tight tabular-nums text-[var(--ui-theme-ink)]">
           {displayValue}
         </strong>
         {trend && (
-          <span className="inline-flex items-center text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex items-center text-xs font-semibold tabular-nums text-[var(--ui-theme-success)]">
             {trend}
           </span>
         )}
         {badge && (
-          <span className="ml-auto rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+          <span className="ml-auto rounded-md bg-[var(--ui-theme-gold-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--ui-theme-gold)]">
             {badge}
           </span>
         )}
       </div>
 
-      {progress != null && (
-        <div className="mt-2.5">
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-zinc-800">
-            <div
-              className={`h-full rounded-full bg-gradient-to-r ${
-                tone === "cyan"
-                  ? "from-cyan-500 to-blue-500"
-                  : tone === "emerald"
-                  ? "from-emerald-500 to-emerald-600"
-                  : tone === "purple"
-                  ? "from-purple-500 to-indigo-600"
-                  : "from-amber-500 to-amber-600"
-              }`}
-              style={{
-                width: `${Math.min(Math.max(Number(progress) || 0, 0), 100)}%`,
-              }}
-            />
-          </div>
-        </div>
-      )}
-
       {note && (
-        <p className="text-xs text-muted-foreground mt-2 font-medium truncate">
+        <p className="text-xs text-[var(--ui-theme-muted)] mt-2 truncate">
           {note}
         </p>
       )}
     </article>
   );
+
+  if (to) {
+    return (
+      <Link to={to} className="block no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-theme-focus)] rounded-[var(--ui-radius-panel)]">
+        {body}
+      </Link>
+    );
+  }
+  return body;
 }
 
-
-export function StatusBadge({ status, tone }) {
+export function StatusBadge({ status, tone, label }) {
   const value = status || "—";
   const normalized = String(value).toUpperCase();
 
   const variant =
     tone ||
-    (["ACTIVE", "PAID", "DELIVERED", "OK", "PUBLISHED", "SUCCESS", "COMPLETED", "VERIFIED"].includes(normalized)
+    (["ACTIVE", "PAID", "DELIVERED", "OK", "PUBLISHED", "SUCCESS", "COMPLETED", "VERIFIED", "SENT"].includes(normalized)
       ? "green"
-      : ["FAILED", "REJECTED", "CANCELLED", "SUSPENDED", "ERROR", "CRITICAL"].includes(normalized)
+      : ["FAILED", "REJECTED", "CANCELLED", "SUSPENDED", "ERROR", "CRITICAL", "DISABLED", "RESTRICTED", "BLOCKED"].includes(normalized)
       ? "red"
-      : ["PENDING", "WARNING", "DRAFT", "REPORTED", "IN_PROGRESS", "REVIEW_REQUIRED", "PAID_PENDING_REVIEW"].includes(normalized)
+      : ["PENDING", "WARNING", "DRAFT", "REPORTED", "IN_PROGRESS", "REVIEW_REQUIRED", "PAID_PENDING_REVIEW", "DETECTED", "MATCHED_UNVERIFIED"].includes(normalized)
       ? "amber"
-      : normalized === "PREMIUM"
+      : ["PREMIUM", "PRO", "SUPER_ADMIN"].includes(normalized)
       ? "gold"
+      : ["INFO", "STAFF"].includes(normalized)
+      ? "info"
       : "gray");
 
   const badgeStyles = {
-    green: "bg-[var(--ui-theme-success-soft)] text-[var(--ui-theme-success)] border-[var(--ui-theme-success)]",
-    red: "bg-[var(--ui-theme-danger-soft)] text-[var(--ui-theme-danger)] border-[var(--ui-theme-danger)]",
-    amber: "bg-[var(--ui-theme-warning-soft)] text-[var(--ui-theme-warning)] border-[var(--ui-theme-warning)]",
-    gold: "bg-[var(--ui-theme-gold-soft)] text-[var(--ui-theme-gold)] border-[var(--ui-theme-gold)] font-bold",
+    green: "bg-[var(--ui-theme-success-soft)] text-[var(--ui-theme-success)] border-[color-mix(in_srgb,var(--ui-theme-success)_35%,transparent)]",
+    red: "bg-[var(--ui-theme-danger-soft)] text-[var(--ui-theme-danger)] border-[color-mix(in_srgb,var(--ui-theme-danger)_35%,transparent)]",
+    amber: "bg-[var(--ui-theme-warning-soft)] text-[var(--ui-theme-warning)] border-[color-mix(in_srgb,var(--ui-theme-warning)_35%,transparent)]",
+    gold: "bg-[var(--ui-theme-gold-soft)] text-[var(--ui-theme-gold)] border-[color-mix(in_srgb,var(--ui-theme-gold)_38%,transparent)] font-bold",
+    info: "bg-[var(--ui-theme-info-soft)] text-[var(--ui-theme-info)] border-[color-mix(in_srgb,var(--ui-theme-info)_35%,transparent)]",
     gray: "bg-[var(--ui-theme-subtle)] text-[var(--ui-theme-muted)] border-[var(--ui-theme-border)]",
+  };
+
+  const dotColors = {
+    green: "bg-[var(--ui-theme-success)]",
+    red: "bg-[var(--ui-theme-danger)]",
+    amber: "bg-[var(--ui-theme-warning)]",
+    gold: "bg-[var(--ui-theme-gold)]",
+    info: "bg-[var(--ui-theme-info)]",
+    gray: "bg-[var(--ui-theme-muted)]",
   };
 
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider ${
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${
         badgeStyles[variant] || badgeStyles.gray
       }`}
     >
-      {value}
+      <span className={`h-1.5 w-1.5 rounded-full ${dotColors[variant] || dotColors.gray}`} aria-hidden="true" />
+      {label || value}
     </span>
   );
 }
 
 export function ActionButton({ variant = "ghost", size, className = "", ...props }) {
   const base =
-    "ui-motion-action inline-flex min-h-11 items-center justify-center gap-1.5 font-semibold rounded-xl cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 disabled:cursor-not-allowed";
-  const sizeStyles = size === "sm" ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-xs sm:text-sm";
+    "ui-motion-action inline-flex items-center justify-center gap-1.5 font-semibold rounded-[var(--ui-radius-control)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ui-theme-focus)] disabled:opacity-50 disabled:cursor-not-allowed";
+  const sizeStyles =
+    size === "sm"
+      ? "min-h-8 px-3 py-1 text-xs"
+      : "min-h-[var(--ui-control-min-height)] px-4 py-2 text-xs sm:text-sm";
 
   const variants = {
     primary:
-      "bg-primary text-primary-foreground font-bold hover:brightness-95 shadow-sm",
+      "bg-[var(--ui-theme-action)] text-[var(--ui-theme-on-action)] font-semibold hover:bg-[var(--ui-theme-action-hover)]",
     ghost:
-      "border border-border bg-card text-card-foreground hover:bg-secondary",
+      "border border-[var(--ui-theme-control-border)] bg-[var(--ui-theme-surface)] text-[var(--ui-theme-ink)] hover:bg-[var(--ui-theme-hover)]",
     danger:
-      "bg-[var(--ui-theme-danger-soft)] text-[var(--ui-theme-danger)] border border-[var(--ui-theme-danger)] hover:brightness-95",
+      "bg-[var(--ui-theme-danger-soft)] text-[var(--ui-theme-danger)] border border-[color-mix(in_srgb,var(--ui-theme-danger)_45%,transparent)] hover:brightness-95",
   };
 
   return (
@@ -180,22 +177,44 @@ export function ActionButton({ variant = "ghost", size, className = "", ...props
   );
 }
 
-export function SearchInput({ value, onChange, placeholder = "ស្វែងរក..." }) {
+export function SearchInput({ value, onChange, placeholder = "Search...", className = "", showIcon = true, onClear }) {
   return (
-    <input
-      type="search"
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={placeholder}
-      aria-label={placeholder}
-      className="min-h-11 w-full min-w-0 rounded-xl border border-input bg-card px-3.5 text-sm text-foreground placeholder:text-muted-foreground outline-none transition focus:border-ring focus:ring-2 focus:ring-ring/30"
-    />
+    <div className={`relative flex items-center min-w-0 ${className}`.trim()}>
+      {showIcon && (
+        <Search
+          size={16}
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3.5 text-[var(--ui-theme-muted)]"
+        />
+      )}
+      <input
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        className={`min-h-[var(--ui-control-min-height)] w-full min-w-0 rounded-[var(--ui-radius-control)] border border-[var(--ui-theme-control-border)] bg-[var(--ui-theme-surface)] ${showIcon ? "pl-10" : "pl-3.5"} ${value && onClear ? "pr-9" : "pr-3.5"} text-sm text-[var(--ui-theme-ink)] placeholder:text-[var(--ui-theme-placeholder)] outline-none transition-colors focus:border-[var(--ui-theme-focus)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--ui-theme-focus)_22%,transparent)]`}
+      />
+      {value && onClear && (
+        <button
+          type="button"
+          onClick={onClear}
+          aria-label="Clear search"
+          className="absolute right-2 flex h-7 w-7 items-center justify-center rounded-md text-[var(--ui-theme-muted)] hover:bg-[var(--ui-theme-hover)] hover:text-[var(--ui-theme-ink)]"
+        >
+          <X size={14} aria-hidden="true" />
+        </button>
+      )}
+    </div>
   );
 }
 
 export function FilterTabs({ items, active, onChange }) {
   return (
-    <div className="flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-zinc-900/80 border border-slate-200/80 dark:border-zinc-800" role="tablist">
+    <div
+      className="inline-flex flex-wrap items-center gap-1 p-1 rounded-[var(--ui-radius-control)] bg-[var(--ui-theme-subtle)] border border-[var(--ui-theme-border)]"
+      role="tablist"
+    >
       {items.map((item) => {
         const key = item.key ?? item.value ?? item;
         const label = item.label ?? item;
@@ -206,10 +225,10 @@ export function FilterTabs({ items, active, onChange }) {
             type="button"
             role="tab"
             aria-selected={isActive}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+            className={`ui-motion-action rounded-[var(--ui-radius-compact)] px-3 py-1.5 text-xs font-semibold cursor-pointer ${
               isActive
-                ? "bg-white text-slate-900 shadow-xs dark:bg-zinc-800 dark:text-white"
-                : "text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+                ? "bg-[var(--ui-theme-surface)] text-[var(--ui-theme-ink)] shadow-xs border border-[var(--ui-theme-border)]"
+                : "text-[var(--ui-theme-muted)] hover:text-[var(--ui-theme-ink)] border border-transparent"
             }`}
             onClick={() => onChange(key)}
           >
@@ -221,45 +240,57 @@ export function FilterTabs({ items, active, onChange }) {
   );
 }
 
-export function DataTable({ columns, rows, getRowKey, emptyLabel, className = "" }) {
+export function DataTable({ columns, rows, getRowKey, emptyLabel, onRowClick, selectedKey, className = "", ariaLabel }) {
   if (!rows?.length) return <EmptyState label={emptyLabel} />;
 
   return (
-    <div className={`overflow-x-auto rounded-2xl border border-slate-200/80 bg-white dark:border-zinc-800 dark:bg-[#111113] shadow-xs animate-cascade ${className}`.trim()} style={{ animationDelay: "0.15s" }}>
-      <table className="w-full text-left text-xs sm:text-sm">
-        <thead className="border-b border-slate-200 bg-slate-50/75 dark:border-zinc-800 dark:bg-zinc-900/50">
+    <div
+      className={`table-wrap ${className}`.trim()}
+      tabIndex={0}
+      role="region"
+      aria-label={ariaLabel || "Data table"}
+    >
+      <table className="data">
+        <thead className="sticky top-0 z-10">
           <tr>
             {columns.map((column) => (
               <th
                 key={column.key}
-                className="px-4 py-3.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap"
+                className={column.align === "right" ? "text-right" : ""}
               >
                 {column.header}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/80">
-          {rows.map((row, index) => (
-            <tr
-              key={getRowKey ? getRowKey(row, index) : row.id ?? index}
-              style={{ animationDelay: `${Math.min(0.06 + index * 0.03, 0.45)}s` }}
-              className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors"
-            >
-              {columns.map((column) => (
-                <td key={column.key} className="px-4 py-3 text-slate-700 dark:text-zinc-300 whitespace-nowrap">
-                  {column.render ? column.render(row) : row[column.key] ?? "—"}
-                </td>
-              ))}
-            </tr>
-          ))}
+        <tbody>
+          {rows.map((row, index) => {
+            const key = getRowKey ? getRowKey(row, index) : row.id ?? index;
+            const isSelected = selectedKey != null && key === selectedKey;
+            return (
+              <tr
+                key={key}
+                onClick={onRowClick ? () => onRowClick(row) : undefined}
+                className={`${onRowClick ? "cursor-pointer" : ""} ${isSelected ? "bg-[var(--ui-theme-selection)]" : ""}`.trim()}
+              >
+                {columns.map((column) => (
+                  <td
+                    key={column.key}
+                    className={`${column.align === "right" ? "text-right tabular-nums" : ""} ${column.wrap ? "whitespace-normal" : "whitespace-nowrap"}`.trim()}
+                  >
+                    {column.render ? column.render(row) : row[column.key] ?? "—"}
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
   );
 }
 
-export function LoadingState({ label, layout = 'table' }) {
+export function LoadingState({ label, layout = "table" }) {
   return <AdminSkeleton label={label} layout={layout} />;
 }
 
@@ -270,17 +301,12 @@ export function ErrorStateView({ message, onRetry }) {
   const retryText = isEn ? "Retry" : "ព្យាយាមម្តងទៀត";
 
   return (
-    <div className="flex flex-col items-center justify-center p-10 text-center rounded-2xl border border-rose-500/20 bg-rose-500/5 dark:bg-rose-950/20">
-      <AlertCircle className="h-8 w-8 text-destructive mb-2" aria-hidden="true" />
-      <p role="alert" className="text-sm font-semibold text-destructive">{message || fallbackMsg}</p>
+    <div className="state state-error" role="alert">
+      <AlertCircle className="h-7 w-7" aria-hidden="true" />
+      <p className="text-sm font-semibold">{message || fallbackMsg}</p>
       {onRetry && (
-        <ActionButton
-          variant="ghost"
-          size="sm"
-          className="mt-3 text-xs"
-          onClick={onRetry}
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
+        <ActionButton variant="ghost" size="sm" className="mt-2" onClick={onRetry}>
+          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{retryText}</span>
         </ActionButton>
       )}
@@ -293,9 +319,9 @@ export function EmptyState({ label }) {
   const fallback = lang === "en" ? "No data available" : "មិនមានទិន្នន័យទេ";
 
   return (
-    <div className="flex flex-col items-center justify-center p-10 text-center rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800">
-      <Inbox className="h-8 w-8 text-slate-300 dark:text-zinc-600 mb-2" />
-      <span className="text-xs font-semibold text-muted-foreground">{label || fallback}</span>
+    <div className="state">
+      <Inbox className="h-7 w-7 opacity-60" aria-hidden="true" />
+      <span className="text-sm font-medium">{label || fallback}</span>
     </div>
   );
 }

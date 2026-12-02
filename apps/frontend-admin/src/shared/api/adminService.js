@@ -49,9 +49,12 @@ export const adminService = {
 
   payments: () => api.get("/v1/admin/payments").then(unwrap),
   payment: (orderCode) => api.get(`/v1/admin/payments/${encodeURIComponent(orderCode)}`).then(unwrap),
+  paymentEvidence: (orderCode) =>
+    api.get(`/v1/admin/payments/${encodeURIComponent(orderCode)}/evidence`).then(unwrap),
   confirmPayment: (payload) => api.post("/v1/admin/payments/confirm", payload).then(unwrap),
 
   packages: () => api.get("/v1/admin/packages").then(unwrap),
+  subscriptions: () => api.get("/v1/admin/subscriptions").then(unwrap),
   createPackage: (payload) => api.post("/v1/admin/packages", payload).then(unwrap),
   updatePackage: (packageId, payload) => api.put(`/v1/admin/packages/${packageId}`, payload).then(unwrap),
   activatePackage: (packageId) => api.patch(`/v1/admin/packages/${packageId}/activate`, {}).then(unwrap),
@@ -66,6 +69,12 @@ export const adminService = {
   apiMonitorEvents: (params) => api.get("/v1/admin/dev-monitor/events", { params }).then(unwrap),
   apiMonitorStats: () => api.get("/v1/admin/dev-monitor/stats").then(unwrap),
   clearApiMonitor: () => api.post("/v1/admin/dev-monitor/clear").then(unwrap),
+
+  systemHealth: () => api.get("/v1/admin/system-health").then(unwrapApiData),
+  alerts: () => api.get("/v1/admin/alerts").then(unwrapApiData),
+  systemReport: () => api.get("/v1/admin/reports/system").then(unwrapApiData),
+  telegramAdminConfig: () => api.get("/v1/telegram/experience/admin/config").then(unwrapApiData),
+  appHealth: () => api.get("/health").then(unwrap),
 };
 
 export const adminManagementService = adminService;

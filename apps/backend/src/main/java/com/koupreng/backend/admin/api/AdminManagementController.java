@@ -6,7 +6,9 @@ import com.koupreng.backend.shared.response.ApiResponse;
 import com.koupreng.backend.admin.api.dto.AdminCreateUserRequest;
 import com.koupreng.backend.admin.api.dto.AdminInvitationModerationRequest;
 import com.koupreng.backend.admin.api.dto.AdminInvitationStatusRequest;
+import com.koupreng.backend.admin.api.dto.AdminPaymentEvidenceResponse;
 import com.koupreng.backend.admin.api.dto.AdminReportResponse;
+import com.koupreng.backend.admin.api.dto.AdminSubscriptionSummaryResponse;
 import com.koupreng.backend.admin.api.dto.AdminTemplatePremiumRequest;
 import com.koupreng.backend.admin.api.dto.AdminTemplateRequest;
 import com.koupreng.backend.admin.api.dto.AdminTemplateResponse;
@@ -21,6 +23,7 @@ import com.koupreng.backend.payment.api.dto.PaymentConfirmResponse;
 import com.koupreng.backend.subscription.application.SubscriptionService;
 import com.koupreng.backend.payment.application.PaymentHistoryService;
 import com.koupreng.backend.admin.application.AdminManagementService;
+import com.koupreng.backend.admin.application.AdminReconciliationService;
 import com.koupreng.backend.audit.application.AuditLogService;
 import com.koupreng.backend.shared.exception.ApiException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -55,6 +58,7 @@ import java.util.List;
 public class AdminManagementController {
 
     private final AdminManagementService adminManagementService;
+    private final AdminReconciliationService reconciliationService;
     private final AuditLogService auditLogService;
     private final SubscriptionService subscriptionService;
     private final PaymentHistoryService paymentHistoryService;
@@ -63,6 +67,7 @@ public class AdminManagementController {
 
     public AdminManagementController(
             AdminManagementService adminManagementService,
+            AdminReconciliationService reconciliationService,
             AuditLogService auditLogService,
             SubscriptionService subscriptionService,
             PaymentHistoryService paymentHistoryService,
@@ -70,6 +75,7 @@ public class AdminManagementController {
             com.koupreng.backend.admin.application.AdminReportExportService reportExports
     ) {
         this.adminManagementService = adminManagementService;
+        this.reconciliationService = reconciliationService;
         this.auditLogService = auditLogService;
         this.subscriptionService = subscriptionService;
         this.paymentHistoryService = paymentHistoryService;
@@ -506,6 +512,24 @@ public class AdminManagementController {
         return ResponseEntity.ok(ApiResponse.success(
                 "Payment order fetched successfully",
                 paymentHistoryService.get(authentication, orderCode)
+        ));
+    }
+
+    @GetMapping("/payments/{orderCode}/evidence")
+    public ResponseEntity<ApiResponse<AdminPaymentEvidenceResponse>> getPaymentEvidence(
+            @PathVariable String orderCode
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(
+                "Payment reconciliation evidence fetched successfully",
+                reconciliationService.getPaymentEvidence(orderCode)
+        ));
+    }
+
+    @GetMapping("/subscriptions")
+    public ResponseEntity<ApiResponse<List<AdminSubscriptionSummaryResponse>>> listCustomerSubscriptions() {
+        return ResponseEntity.ok(ApiResponse.success(
+                "Customer subscriptions fetched successfully",
+                reconciliationService.listSubscriptions()
         ));
     }
 

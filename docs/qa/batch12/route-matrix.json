@@ -1443,6 +1443,18 @@
     },
     {
       "application": "frontend-admin",
+      "pattern": "/invitations",
+      "concreteUrl": "/invitations",
+      "expectedPathname": "/invitations",
+      "group": "admin-invitations",
+      "readinessContract": "Events & invitations moderation queue, search and ConfirmDialog moderation",
+      "accessRequirement": "admin",
+      "smokeStatus": "ATELIER_V7_ADDED",
+      "functionalCoverage": "Unit + route-inventory + Atelier V7 browser verification",
+      "evidence": "docs/admin-v7/"
+    },
+    {
+      "application": "frontend-admin",
       "pattern": "/templates",
       "concreteUrl": "/templates",
       "expectedPathname": "/templates",
@@ -1515,6 +1527,30 @@
     },
     {
       "application": "frontend-admin",
+      "pattern": "/operations",
+      "concreteUrl": "/operations",
+      "expectedPathname": "/operations",
+      "group": "admin-operations",
+      "readinessContract": "System health posture, active alerts and Telegram bot configuration",
+      "accessRequirement": "admin",
+      "smokeStatus": "ATELIER_V7_ADDED",
+      "functionalCoverage": "Unit + route-inventory + Atelier V7 browser verification",
+      "evidence": "docs/admin-v7/"
+    },
+    {
+      "application": "frontend-admin",
+      "pattern": "/support",
+      "concreteUrl": "/support",
+      "expectedPathname": "/support",
+      "group": "admin-support",
+      "readinessContract": "Support & intervention queue across pending payments, moderated events and failed deliveries",
+      "accessRequirement": "admin",
+      "smokeStatus": "ATELIER_V7_ADDED",
+      "functionalCoverage": "Unit + route-inventory + Atelier V7 browser verification",
+      "evidence": "docs/admin-v7/"
+    },
+    {
+      "application": "frontend-admin",
       "pattern": "/dev/api-monitor",
       "concreteUrl": "/dev/api-monitor",
       "expectedPathname": "/dev/api-monitor",
@@ -1560,6 +1596,18 @@
       "smokeStatus": "PASS - Chromium; fictional read-only DTOs",
       "functionalCoverage": "See scoped journey tests; leaf smoke verifies read/render only",
       "evidence": "batch12-route-content.spec.js; 174-case final run; route-specific content/controls; no opaque shell assertion"
+    },
+    {
+      "application": "frontend-admin",
+      "pattern": "/admin/invitations",
+      "concreteUrl": "/admin/invitations",
+      "expectedPathname": "/invitations",
+      "group": "admin-legacy-alias",
+      "readinessContract": "Redirects legacy /admin/invitations to /invitations",
+      "accessRequirement": "admin",
+      "smokeStatus": "ATELIER_V7_ADDED",
+      "functionalCoverage": "Unit + route-inventory + Atelier V7 browser verification",
+      "evidence": "docs/admin-v7/"
     },
     {
       "application": "frontend-admin",
@@ -1632,6 +1680,30 @@
       "smokeStatus": "PASS - Chromium; fictional read-only DTOs",
       "functionalCoverage": "See scoped journey tests; leaf smoke verifies read/render only",
       "evidence": "batch12-route-content.spec.js; 174-case final run; route-specific content/controls; no opaque shell assertion"
+    },
+    {
+      "application": "frontend-admin",
+      "pattern": "/admin/operations",
+      "concreteUrl": "/admin/operations",
+      "expectedPathname": "/operations",
+      "group": "admin-legacy-alias",
+      "readinessContract": "Redirects legacy /admin/operations to /operations",
+      "accessRequirement": "admin",
+      "smokeStatus": "ATELIER_V7_ADDED",
+      "functionalCoverage": "Unit + route-inventory + Atelier V7 browser verification",
+      "evidence": "docs/admin-v7/"
+    },
+    {
+      "application": "frontend-admin",
+      "pattern": "/admin/support",
+      "concreteUrl": "/admin/support",
+      "expectedPathname": "/support",
+      "group": "admin-legacy-alias",
+      "readinessContract": "Redirects legacy /admin/support to /support",
+      "accessRequirement": "admin",
+      "smokeStatus": "ATELIER_V7_ADDED",
+      "functionalCoverage": "Unit + route-inventory + Atelier V7 browser verification",
+      "evidence": "docs/admin-v7/"
     },
     {
       "application": "frontend-admin",

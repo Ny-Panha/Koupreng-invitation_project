@@ -2,21 +2,22 @@ import { RefreshStatus } from "../../shared/ui/AdminSkeleton";
 import { useMemo, useState } from "react";
 import AdminDialog from "../../layouts/components/AdminDialog";
 import {
-  Bell,
-  Send,
   AlertTriangle,
-  Users,
-  User,
-  Radio,
-  Search,
-  RotateCw,
+  Bell,
+  Bot,
   CheckCircle2,
-  XCircle,
   Clock,
   ExternalLink,
+  Mail,
+  Radio,
+  RotateCw,
+  Send,
   ShieldAlert,
+  User,
+  Users,
+  XCircle,
 } from "lucide-react";
-import { Loading, ErrorState, Empty, Toast } from "../../shared/ui";
+import { AdminPageHeader, Empty, ErrorState, Loading, SearchInput, StatCard, Toast } from "../../shared/ui";
 import { useResource, useToast } from "../../shared/hooks";
 import { formatDateTime } from "../../shared/utils";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
@@ -130,6 +131,16 @@ export default function AdminNotificationsPage() {
     }
   };
 
+  const channelMetrics = useMemo(() => {
+    const rows = data || [];
+    return {
+      total: rows.length,
+      telegram: rows.filter((r) => String(r.channel || "").toUpperCase() === "TELEGRAM").length,
+      email: rows.filter((r) => String(r.channel || "").toUpperCase() === "EMAIL").length,
+      failed: rows.filter((r) => ["FAILED", "CANCELLED"].includes(String(r.status || "").toUpperCase())).length,
+    };
+  }, [data]);
+
   return (
     <div className="space-y-6">
       <RefreshStatus
@@ -138,31 +149,58 @@ export default function AdminNotificationsPage() {
         onRetry={reload}
       />
 
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-zinc-100 flex items-center gap-2">
-            <Bell className="h-5 w-5 text-amber-500" />
-            {t("notifications.title", "Notifications")}
-          </h2>
-          <p className="text-xs text-slate-600 dark:text-zinc-400 mt-0.5">
-            {t(
-              "notifications.subtitle",
-              "Send system notifications to users and view delivery statuses"
-            )}
-          </p>
-        </div>
-        <button
-          type="button"
-          className="btn btn-ghost inline-flex items-center gap-1.5 self-start sm:self-auto text-xs"
-          onClick={reload}
-        >
-          <RotateCw className="h-3.5 w-3.5" />
-          {t("common.refresh", "Refresh")}
-        </button>
-      </div>
+      <AdminPageHeader
+        eyebrow={lang === "en" ? "Messaging & Telegram Ops" : "ការផ្ញើសារ និង Telegram Bot"}
+        title={t("notifications.title", "Notifications")}
+        subtitle={t(
+          "notifications.subtitle",
+          "Send system notifications to users and monitor System, Email, and Telegram alert deliveries."
+        )}
+        actions={
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={reload}
+          >
+            <RotateCw className="h-3.5 w-3.5" />
+            <span>{t("common.refresh", "Refresh")}</span>
+          </button>
+        }
+      />
+
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard
+          label={lang === "en" ? "Total Dispatches" : "ការផ្ញើសរុប"}
+          value={String(channelMetrics.total)}
+          note={lang === "en" ? "Recorded delivery events" : "ព្រឹត្តិការណ៍ផ្ញើសារសរុប"}
+          icon={Bell}
+          tone="amber"
+        />
+        <StatCard
+          label={lang === "en" ? "Telegram Alerts" : "Telegram Alerts"}
+          value={String(channelMetrics.telegram)}
+          note={lang === "en" ? "ABA / Owner bot gateway" : "ច្រក Telegram Bot"}
+          icon={Bot}
+          tone="cyan"
+        />
+        <StatCard
+          label={lang === "en" ? "Email Channel" : "ប៉ុស្តិ៍អ៊ីមែល"}
+          value={String(channelMetrics.email)}
+          note={lang === "en" ? "Transactional & admin notices" : "សារអ៊ីមែល"}
+          icon={Mail}
+          tone="emerald"
+        />
+        <StatCard
+          label={lang === "en" ? "Failed Deliveries" : "បរាជ័យការផ្ញើ"}
+          value={String(channelMetrics.failed)}
+          note={lang === "en" ? "Needs operator attention" : "ត្រូវការពិនិត្យឡើងវិញ"}
+          icon={XCircle}
+          tone="rose"
+        />
+      </section>
 
       {/* Composer Section */}
-      <section className="card p-5 border border-slate-200 dark:border-zinc-800 rounded-2xl bg-white dark:bg-zinc-900 shadow-xs">
+      <section className="card space-y-4">
         <div className="flex items-center justify-between pb-3.5 mb-4 border-b border-slate-100 dark:border-zinc-800">
           <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100 flex items-center gap-2">
             <Send className="h-4 w-4 text-amber-500" />
@@ -530,15 +568,14 @@ export default function AdminNotificationsPage() {
       )}
 
       {/* History & Status Table Section */}
-      <section className="card p-5 border border-slate-200 dark:border-zinc-800 rounded-2xl bg-white dark:bg-zinc-900 shadow-xs space-y-4">
+      <section className="card space-y-4">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="relative min-w-[220px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
-              <input
-                className="text-input pl-8 py-1.5 text-xs w-full"
+            <div className="min-w-[220px]">
+              <SearchInput
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(val) => setQuery(typeof val === "string" ? val : "")}
+                onClear={() => setQuery("")}
                 placeholder={t(
                   "notifications.searchPlaceholder",
                   "Search notifications..."

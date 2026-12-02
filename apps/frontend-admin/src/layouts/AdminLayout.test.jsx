@@ -23,7 +23,7 @@ describe("admin workspace navigation", () => {
     shell();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Admin navigation" });
-    expect(within(nav).getAllByRole("link")).toHaveLength(9);
+    expect(within(nav).getAllByRole("link")).toHaveLength(12);
     expect(within(nav).getByRole("link", { name: "API monitor" })).toHaveAttribute("href", "/dev/api-monitor");
     for (const link of within(nav).getAllByRole("link")) expect(link).toHaveAccessibleName();
     expect(screen.getByRole("button", { name: "Open navigation" })).toHaveAttribute("aria-expanded", "false");

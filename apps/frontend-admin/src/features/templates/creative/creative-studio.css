@@ -1,4 +1,4 @@
-﻿.cs-workspace {
+.cs-workspace {
   --cs-bg: #edf0ec; --cs-panel: #fff; --cs-raised: #f4f6f2; --cs-ink: #202b24; --cs-muted: #59665d;
   --cs-line: #d5dcd3; --cs-primary: #245533; --cs-on-primary: #fff; --cs-active: #e2eee1;
   --cs-canvas: #e5e9e2; --cs-accent: #396c45; --cs-error: #9e2c22; --cs-guide: #aab9a922;
@@ -361,6 +361,16 @@
 .cs-playhead-area { position: absolute; inset: 0 0 0 max(135px,23%); container-type: inline-size; pointer-events: none; z-index: 1; }
 .cs-playhead { inset: 0 auto 0 0; background: var(--cs-brass); }
 @keyframes cs-playhead { to { transform: translateX(100cqw); } }
+.cs-canvas-guides { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.cs-guide-safe { position: absolute; inset: 5%; border: 1px dashed color-mix(in srgb, var(--cs-brass) 75%, transparent); }
+.cs-guide-third-h1 { position: absolute; inset: 33.33% 0 auto 0; height: 1px; background: color-mix(in srgb, var(--cs-accent) 32%, transparent); }
+.cs-guide-third-h2 { position: absolute; inset: 66.66% 0 auto 0; height: 1px; background: color-mix(in srgb, var(--cs-accent) 32%, transparent); }
+.cs-guide-third-v1 { position: absolute; inset: 0 auto 0 33.33%; width: 1px; background: color-mix(in srgb, var(--cs-accent) 32%, transparent); }
+.cs-guide-third-v2 { position: absolute; inset: 0 auto 0 66.66%; width: 1px; background: color-mix(in srgb, var(--cs-accent) 32%, transparent); }
+.cs-scrub-bar { display: flex; align-items: center; gap: .5rem; flex-wrap: nowrap; }
+.cs-scrub-bar > span { white-space: nowrap; font-size: .72rem; }
+.cs-scrub-slider { flex: 1; min-width: 90px; accent-color: var(--cs-brass); cursor: pointer; }
+.cs-timeline { max-height: 190px; overflow-y: auto; padding-bottom: .25rem; }
 @media (max-width: 1090px) {
   .cs-body { grid-template-columns: 58px minmax(175px, 214px) minmax(205px, 1fr) minmax(185px, 220px); }
   .cs-rail button { width: 48px; }

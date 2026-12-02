@@ -174,9 +174,9 @@ export default function ApiMonitorFeature() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className={`text-xl font-bold leading-relaxed text-slate-900 dark:text-zinc-100 ${lang === 'km' ? 'font-moul' : 'tracking-tight'}`}>
+                <h1 className={`text-xl font-bold leading-relaxed text-[var(--ui-theme-ink)] ${lang === 'km' ? 'font-moul' : 'tracking-tight'}`}>
                   {lang === "km" ? "ឧបករណ៍តាមដានសំណើ API ផ្ទាល់ (Developer API Monitor V2.0)" : "Developer API Live Monitor V2.0"}
-                </h2>
+                </h1>
                 <span className="rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
                   V2.1 Tracing
                 </span>
