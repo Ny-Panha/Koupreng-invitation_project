@@ -2043,14 +2043,14 @@ export default function InvitationForm({ invitation }) {
 
             {flowConfig.features.coverDecoration !== false && <>
             {/* Wedding Logo / Calligraphy Mark Controls (Turn On / Turn Off / Custom Upload) */}
-            <div style={{ padding: "14px 16px", background: "#fdfbf7", border: "1px solid #f0e6d6", borderRadius: 10, margin: "14px 0" }}>
-                <div className="pe-switch-row" style={{ margin: 0, paddingBottom: form.showBrandMark !== false ? 12 : 0, borderBottom: form.showBrandMark !== false ? "1px dashed #e6dbcb" : "none" }}>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                        <span className="pe-switch-label" style={{ fontWeight: 600, color: "#43250b", display: "flex", alignItems: "center", gap: 6 }}>
-                            <Sparkles size={16} color="#b88a3a" />
+            <div className="studio-brand-mark-card">
+                <div className={`pe-switch-row studio-brand-mark-header${form.showBrandMark !== false ? " is-expanded" : ""}`}>
+                    <div className="studio-brand-mark-copy">
+                        <span className="pe-switch-label studio-brand-mark-title">
+                            <Sparkles size={16} aria-hidden="true" />
                             {uiCopy("បង្ហាញស្លាកឈ្មោះមាស ឬឡូហ្គោ", "Show gold mark / logo")}
                         </span>
-                        <small style={{ color: "#786148", fontSize: "0.76rem" }}>
+                        <small className="studio-brand-mark-sub">
                             {form.showBrandMark !== false ? uiCopy("កំពុងបើកបង្ហាញលើក្របទំព័រ", "Visible on the cover") : uiCopy("បានបិទ (បង្ហាញតែឈ្មោះគូស្នេហ៍ជាអក្សរមាស)", "Hidden (couple names appear in gold text)")}
                         </small>
                     </div>
@@ -2065,23 +2065,23 @@ export default function InvitationForm({ invitation }) {
                 </div>
 
                 {form.showBrandMark !== false && (
-                    <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 10 }}>
+                    <div className="studio-brand-mark-body">
                         {form.brandMarkUrl ? (
-                            <div className="studio-brand-mark-row" style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", background: "#fff", borderRadius: 8, border: "1px solid #e2e8f0" }}>
+                            <div className="studio-brand-mark-row">
                                 <img
                                     src={form.brandMarkUrl}
                                     alt="Custom Logo"
                                     loading="lazy"
                                     decoding="async"
                                     fetchPriority="low"
-                                    style={{ width: 48, height: 48, objectFit: "contain", background: "#fafafa", borderRadius: 6, border: "1px solid #cbd5e1" }}
+                                    className="studio-brand-mark-thumb studio-brand-mark-thumb--custom"
                                 />
-                                <div style={{ flex: 1, minWidth: 0 }}>
-                                    <div style={{ fontSize: "0.84rem", fontWeight: 600, color: "#1e293b" }}>{uiCopy("ឡូហ្គោផ្ទាល់ខ្លួន", "Custom logo")}</div>
-                                    <div style={{ fontSize: "0.74rem", color: "#64748b" }}>{uiCopy("បានបញ្ចូលរូបភាពផ្ទាល់ខ្លួន", "Custom image uploaded")}</div>
+                                <div className="studio-brand-mark-info">
+                                    <div className="studio-brand-mark-name">{uiCopy("ឡូហ្គោផ្ទាល់ខ្លួន", "Custom logo")}</div>
+                                    <div className="studio-brand-mark-meta">{uiCopy("បានបញ្ចូលរូបភាពផ្ទាល់ខ្លួន", "Custom image uploaded")}</div>
                                 </div>
-                                <div style={{ display: "flex", gap: 6 }}>
-                                    <label className="pe-btn-upload-cover" style={{ cursor: "pointer", padding: "4px 8px", fontSize: "0.75rem", margin: 0 }}>
+                                <div className="studio-brand-mark-actions">
+                                    <label className="pe-btn-upload-cover studio-brand-mark-btn">
                                         {uiCopy("ប្តូរ", "Change")}
                                         <input
                                             type="file"
@@ -2102,41 +2102,39 @@ export default function InvitationForm({ invitation }) {
                                     </label>
                                     <button
                                         type="button"
-                                        className="pe-btn-del-item"
-                                        style={{ padding: "4px 8px", fontSize: "0.75rem" }}
+                                        className="pe-btn-del-item studio-brand-mark-btn"
                                         onClick={() => update("brandMarkUrl", "")}
                                         title={uiCopy("ប្រើឡូហ្គោគំរូដើម", "Use the template’s original logo")}
                                     >
-                                        <RotateCcw size={13} /> {uiCopy("គំរូដើម", "Template default")}
+                                        <RotateCcw size={13} aria-hidden="true" /> {uiCopy("គំរូដើម", "Template default")}
                                     </button>
                                     <button
                                         type="button"
-                                        className="pe-btn-del-item"
-                                        style={{ padding: "4px 8px", fontSize: "0.75rem", color: "#dc2626", borderColor: "#fecaca", background: "#fef2f2" }}
+                                        className="studio-brand-mark-hide-btn"
                                         onClick={() => update("showBrandMark", false)}
                                         title={uiCopy("បិទមិនបង្ហាញឡូហ្គោលើក្រប", "Hide logo on cover")}
                                     >
-                                        <X size={13} /> {uiCopy("បិទ", "Close")}
+                                        <X size={13} aria-hidden="true" /> {uiCopy("បិទឡូហ្គោ", "Hide logo")}
                                     </button>
                                 </div>
                             </div>
                         ) : (
-                            <div className="studio-brand-mark-row" style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", background: "#fff", borderRadius: 8, border: "1px solid #e8decb" }}>
+                            <div className="studio-brand-mark-row">
                                 <img
                                     src="/invitations/khmer-celestial/koupreng-gold-mark.webp"
                                     alt="Template Default Logo"
                                     loading="lazy"
                                     decoding="async"
                                     fetchPriority="low"
-                                    style={{ width: 52, height: 38, objectFit: "contain", background: "#faf7f2", borderRadius: 6, border: "1px solid #e2d7c3" }}
+                                    className="studio-brand-mark-thumb"
                                 />
-                                <div style={{ flex: 1, minWidth: 0 }}>
-                                    <div style={{ fontSize: "0.84rem", fontWeight: 600, color: "#5c401d" }}>{uiCopy("ឡូហ្គោគំរូដើម", "Template logo")}</div>
-                                    <div style={{ fontSize: "0.74rem", color: "#8a755d" }}>{uiCopy("ស្លាកឈ្មោះមាសរបស់គំរូ", "Template gold name mark")}</div>
+                                <div className="studio-brand-mark-info">
+                                    <div className="studio-brand-mark-name">{uiCopy("ឡូហ្គោគំរូដើម", "Template logo")}</div>
+                                    <div className="studio-brand-mark-meta">{uiCopy("ស្លាកឈ្មោះមាសរបស់គំរូ", "Template gold name mark")}</div>
                                 </div>
-                                <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                                    <label className="pe-btn-upload-cover" style={{ cursor: "pointer", padding: "6px 10px", fontSize: "0.76rem", margin: 0, display: "inline-flex", alignItems: "center", gap: 5 }}>
-                                        <UploadCloud size={14} />
+                                <div className="studio-brand-mark-actions">
+                                    <label className="pe-btn-upload-cover studio-brand-mark-btn">
+                                        <UploadCloud size={14} aria-hidden="true" />
                                         <span>{uiCopy("ប្តូរជារូបផ្ទាល់ខ្លួន", "Use your own image")}</span>
                                         <input
                                             type="file"
@@ -2157,22 +2155,21 @@ export default function InvitationForm({ invitation }) {
                                     </label>
                                     <button
                                         type="button"
-                                        className="pe-btn-del-item"
-                                        style={{ padding: "6px 10px", fontSize: "0.76rem", display: "inline-flex", alignItems: "center", gap: 4, color: "#dc2626", borderColor: "#fecaca", background: "#fef2f2" }}
+                                        className="studio-brand-mark-hide-btn"
                                         onClick={() => update("showBrandMark", false)}
                                         title={uiCopy("បិទមិនបង្ហាញឡូហ្គោលើក្រប", "Hide logo on cover")}
                                     >
-                                        <X size={14} />
-                                        <span>{uiCopy("បិទ", "Close")}</span>
+                                        <X size={14} aria-hidden="true" />
+                                        <span>{uiCopy("បិទឡូហ្គោ", "Hide logo")}</span>
                                     </button>
                                 </div>
                             </div>
                         )}
 
-                        <div className="pe-switch-row" style={{ margin: "4px 0 0", padding: "8px 10px", background: "rgba(255,255,255,0.7)", borderRadius: 6 }}>
-                            <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
-                                <span className="pe-switch-label" style={{ fontSize: "0.82rem" }}>{t("hideCoupleCover") || uiCopy("បិទឈ្មោះកូនកំលោះ/កូនក្រមុំ (ក្របខាងលើ)", "Hide couple names on the cover")}</span>
-                                <small style={{ color: "#786148", fontSize: "0.72rem" }}>{uiCopy("* ប្រើពេលឡូហ្គោរបស់អ្នកមានឈ្មោះស្រាប់ ដើម្បីកុំឱ្យជាន់ឈ្មោះគ្នា", "* Use when your logo already includes names to avoid duplicates")}</small>
+                        <div className="pe-switch-row studio-brand-mark-switch">
+                            <div className="studio-brand-mark-copy">
+                                <span className="pe-switch-label">{t("hideCoupleCover") || uiCopy("បិទឈ្មោះកូនកំលោះ/កូនក្រមុំ (ក្របខាងលើ)", "Hide couple names on the cover")}</span>
+                                <small className="studio-brand-mark-sub">{uiCopy("ប្រើពេលឡូហ្គោរបស់អ្នកមានឈ្មោះស្រាប់ ដើម្បីកុំឱ្យជាន់ឈ្មោះគ្នា", "Use when your logo already includes names to avoid duplicates")}</small>
                             </div>
                             <label className="pe-toggle">
                                 <input
@@ -2187,14 +2184,13 @@ export default function InvitationForm({ invitation }) {
                 )}
 
                 {form.showBrandMark === false && (
-                    <div style={{ marginTop: 10, padding: "8px 12px", background: "rgba(255,255,255,0.85)", borderRadius: 8, border: "1px dashed #cbd5e1", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-                        <span style={{ fontSize: "0.78rem", color: "#64748b" }}>
-                            {uiCopy("🚫 បានបិទឡូហ្គោ (បង្ហាញតែឈ្មោះគូស្នេហ៍ជាអក្សរមាស)", "🚫 Logo hidden (couple names appear in gold text)")}
+                    <div className="studio-brand-mark-hidden-banner">
+                        <span>
+                            {uiCopy("បានបិទឡូហ្គោ (បង្ហាញតែឈ្មោះគូស្នេហ៍ជាអក្សរមាស)", "Logo hidden (couple names appear in gold text)")}
                         </span>
                         <button
                             type="button"
                             className="pe-btn-outline"
-                            style={{ padding: "4px 10px", fontSize: "0.74rem", borderRadius: 6, whiteSpace: "nowrap" }}
                             onClick={() => update("showBrandMark", true)}
                         >
                             {uiCopy("បើកបង្ហាញឡើងវិញ", "Show again")}

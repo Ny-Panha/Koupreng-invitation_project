@@ -12,7 +12,7 @@
   --kp-radius-card: 18px;
   --kp-radius-input: 12px;
   --kp-radius-header: 16px;
-  --kp-ease: var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+  --kp-ease: cubic-bezier(0.23, 1, 0.32, 1);
   --kp-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --kp-bg: var(--ui-theme-canvas, #f7f5f0);
   --kp-surface: var(--ui-theme-surface, #fffefb);
@@ -253,9 +253,12 @@
 .kp-menu-trigger:active, .kp-menu-close:active {
   transform: scale(0.95);
 }
-.kp-menu-trigger:hover, .kp-menu-close:hover {
-  background: var(--kp-surface);
-  transform: scale(1.04);
+@media (hover: hover) and (pointer: fine) {
+  .kp-menu-trigger:hover, .kp-menu-close:hover {
+    background: var(--kp-surface);
+    border-color: var(--kp-gold-ink);
+    transform: scale(1.04);
+  }
 }
 
 .kp-mobile-dialog { 
@@ -365,24 +368,26 @@
   border: 1px solid var(--kp-brand); 
   border-radius: var(--kp-radius-pill); 
   background: var(--kp-brand);
-  color: #FFFFFF; 
+  color: var(--ui-theme-on-action, #FFFFFF); 
   font: 600 15px/1.6 var(--kp-font); 
   text-decoration: none; 
   text-align: center; 
   cursor: pointer; 
-  box-shadow: 0 4px 16px -3px rgba(46, 67, 58, 0.3); 
-  transition: background 0.2s, transform 0.25s var(--kp-ease), box-shadow 0.25s var(--kp-ease); 
+  box-shadow: 0 4px 16px -3px rgba(46, 67, 58, 0.28); 
+  transition: background-color 180ms var(--kp-ease), border-color 180ms var(--kp-ease), transform 140ms var(--kp-ease), box-shadow 180ms var(--kp-ease); 
 }
 .kp-marketing-shell .kp-button svg { flex: none; }
-.kp-marketing-shell .kp-button:hover { 
-  background: var(--kp-brand-hover); 
-  border-color: var(--kp-brand-hover); 
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px -4px rgba(46, 67, 58, 0.4);
+@media (hover: hover) and (pointer: fine) {
+  .kp-marketing-shell .kp-button:hover { 
+    background: var(--kp-brand-hover); 
+    border-color: var(--kp-brand-hover); 
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px -4px rgba(46, 67, 58, 0.36);
+  }
 }
 .kp-marketing-shell .kp-button:active, .kp-nav-cta:active { 
-  transform: translateY(1px); 
-  box-shadow: 0 2px 8px -2px rgba(46, 67, 58, 0.3);
+  transform: scale(0.97); 
+  box-shadow: 0 2px 8px -2px rgba(46, 67, 58, 0.24);
 }
 
 .kp-marketing-shell .kp-button--outline { 
@@ -426,13 +431,21 @@
   font: 600 15px/1.6 var(--kp-font); 
   text-decoration: none; 
   border-radius: var(--kp-radius-pill);
-  transition: all 0.2s var(--kp-ease);
+  transition: color 180ms var(--kp-ease), background-color 180ms var(--kp-ease), transform 120ms var(--kp-ease);
 }
 .kp-marketing-shell .kp-text-link:hover { 
   color: var(--kp-gold-ink); 
   background: rgba(119, 87, 44, 0.08);
 }
-.kp-marketing-shell .kp-text-link svg { flex: none; }
+.kp-marketing-shell .kp-text-link:active {
+  transform: scale(0.98);
+}
+.kp-marketing-shell .kp-text-link svg { flex: none; transition: transform 180ms var(--kp-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .kp-marketing-shell .kp-text-link:hover svg {
+    transform: translate(1.5px, -1.5px);
+  }
+}
 
 .kp-public-support {
   max-width: 1280px;
@@ -472,32 +485,46 @@
   min-width: 44px;
   height: 44px;
   padding: 0 16px;
-  border: 1px solid #2E433A; 
+  border: 1px solid var(--kp-brand, #2E433A); 
   border-radius: var(--kp-radius-pill); 
-  background: #2E433A; 
-  color: #FFFFFF; 
+  background: var(--kp-brand, #2E433A); 
+  color: #f9f6f0; 
   font: 600 14px/1.4 var(--kp-font, 'Kantumruy Pro', sans-serif);
   cursor: pointer; 
   box-shadow: 0 6px 24px -6px rgba(38, 38, 34, 0.28);
-  transition: background-color 0.2s var(--kp-ease), transform 0.2s var(--kp-ease);
+  transition: background-color 180ms var(--kp-ease), border-color 180ms var(--kp-ease), transform 140ms var(--kp-ease);
 }
-.kp-public-support .kp-support-toggle:hover {
-  transform: translateY(-1px);
-  background: #22332C;
+:root[data-color-mode="dark"] .kp-public-support .kp-support-toggle {
+  background: var(--ui-theme-raised, #242b27);
+  border-color: var(--ui-theme-border);
+  color: var(--ui-theme-ink, #f4efe6);
+  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.65);
+}
+@media (hover: hover) and (pointer: fine) {
+  .kp-public-support .kp-support-toggle:hover {
+    transform: translateY(-1px);
+    background: var(--kp-brand-hover, #22332C);
+    border-color: var(--kp-brand-hover, #22332C);
+  }
+  :root[data-color-mode="dark"] .kp-public-support .kp-support-toggle:hover {
+    background: var(--ui-theme-hover, #2d3530);
+    border-color: var(--ui-theme-border-strong);
+  }
 }
 .kp-public-support .kp-support-toggle:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .kp-support-panel { 
   width: min(340px, calc(100vw - 40px)); 
   max-height: calc(100dvh - 120px); 
   overflow-y: auto; 
-  background: #FFFFFF; 
-  border: 1px solid #E5DED2; 
+  background: var(--kp-surface, #FFFFFF); 
+  border: 1px solid var(--kp-border, #E5DED2); 
   border-radius: 20px; 
   padding: 24px; 
   margin-bottom: 12px; 
+  transform-origin: bottom right;
   box-shadow: 0 20px 50px -20px rgba(38, 38, 34, 0.3); 
 }
 .kp-support-panel > div { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
@@ -508,12 +535,14 @@
   min-width: 44px;
   min-height: 44px;
   border: 0; 
-  background: #F2ECE2; 
-  color: #262622; 
+  background: var(--kp-paper, #F2ECE2); 
+  color: var(--kp-ink, #262622); 
   border-radius: var(--kp-radius-pill); 
   cursor: pointer; 
+  transition: background-color 160ms var(--kp-ease), transform 120ms var(--kp-ease);
 }
-.kp-support-panel p { margin: 14px 0; color: #695D50; }
+.kp-support-panel > div > button:active { transform: scale(0.95); }
+.kp-support-panel p { margin: 14px 0; color: var(--kp-muted, #695D50); }
 .kp-support-panel > a { 
   display: flex; 
   align-items: center; 
@@ -522,10 +551,11 @@
   padding: 12px 14px; 
   min-height: 48px; 
   border-radius: 12px;
-  color: #2E433A; 
+  color: var(--kp-brand, #2E433A); 
   text-decoration: none; 
-  transition: background 0.2s var(--kp-ease);
+  transition: background-color 180ms var(--kp-ease), transform 120ms var(--kp-ease);
 }
+.kp-support-panel > a:active { transform: scale(0.985); }
 .kp-support-panel > a:hover {
   background: var(--kp-paper);
 }

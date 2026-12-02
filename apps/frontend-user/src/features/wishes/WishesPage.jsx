@@ -142,7 +142,7 @@ export default function WishesPage({ invitationId: propInvitationId }) {
               </Link>
             </div>
           )}
-          <Pagination {...pagination} loading={loading} />
+          {wishes.length > 0 && <Pagination {...pagination} loading={loading} />}
         </>
       )}
 

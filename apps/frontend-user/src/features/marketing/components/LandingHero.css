@@ -123,12 +123,12 @@
   grid-column: 1 / -1;
   margin: 0;
   padding: 20px 0 0;
-  border-top: 1px solid var(--kp-border);
+  border-top: 1px solid color-mix(in srgb, var(--kp-gold-ink) 24%, var(--kp-border));
   gap: 0;
 }
 
 .kp-hero-ledger-item {
-  padding-inline: 16px;
+  padding-inline: 18px;
   border-inline-start: 1px solid var(--kp-border);
   min-width: 0;
 }

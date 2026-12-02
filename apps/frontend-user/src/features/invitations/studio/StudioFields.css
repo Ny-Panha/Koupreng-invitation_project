@@ -86,3 +86,184 @@
 .invitation-studio .studio-panel-focus { position: absolute; inset: 3px 39px auto auto; width: 44px; min-height: 44px; padding: 0; justify-content: center; }
 .studio-share-dialog .studio-published-result { padding: 0; }
 .studio-publish-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+/* Brand mark / logo card and dark-mode semantic surfaces */
+.studio-brand-mark-card {
+  padding: 14px 16px;
+  margin: 14px 0;
+  border-radius: 12px;
+  border: 1px solid var(--ui-theme-border, #e8decb);
+  background: var(--ui-theme-subtle, #faf7f2);
+}
+.studio-brand-mark-header {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+.studio-brand-mark-header.is-expanded {
+  padding-bottom: 12px !important;
+  border-bottom: 1px dashed var(--ui-theme-border, #e6dbcb) !important;
+  border-radius: 0 !important;
+}
+.studio-brand-mark-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.studio-brand-mark-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--ui-theme-ink, #1e2824) !important;
+}
+.studio-brand-mark-title svg { color: var(--ui-theme-gold, #8c6628); flex-shrink: 0; }
+.studio-brand-mark-sub { font-size: 0.78rem; color: var(--ui-theme-muted, #59615c); line-height: 1.5; }
+.studio-brand-mark-body { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.studio-brand-mark-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ui-theme-border, #e8decb);
+  background: var(--ui-theme-surface, #ffffff) !important;
+}
+.studio-brand-mark-thumb {
+  width: 52px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid var(--ui-theme-border, #e2d7c3);
+  background: var(--ui-theme-subtle, #faf7f2);
+  flex-shrink: 0;
+}
+.studio-brand-mark-thumb--custom { width: 48px; height: 48px; }
+.studio-brand-mark-info { flex: 1 1 120px; min-width: 0; }
+.studio-brand-mark-name { font-size: 0.85rem; font-weight: 650; color: var(--ui-theme-ink, #1e2824); }
+.studio-brand-mark-meta { font-size: 0.76rem; color: var(--ui-theme-muted, #59615c); }
+.studio-brand-mark-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.studio-brand-mark-btn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+  margin: 0 !important;
+  min-height: 36px;
+  padding: 6px 11px !important;
+  font-size: 0.78rem !important;
+  cursor: pointer;
+}
+.studio-brand-mark-hide-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--ui-theme-border, #d6d1c5);
+  background: transparent;
+  color: var(--ui-theme-muted, #59615c);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms var(--ui-ease-out, ease), border-color 160ms var(--ui-ease-out, ease), color 160ms var(--ui-ease-out, ease), transform 120ms var(--ui-ease-out, ease);
+}
+.studio-brand-mark-hide-btn:hover {
+  background: var(--ui-theme-hover, #f3efe5);
+  border-color: var(--ui-theme-control-border, #8e7b62);
+  color: var(--ui-theme-ink, #1e2824);
+}
+.studio-brand-mark-hide-btn:active { transform: scale(0.97); }
+.studio-brand-mark-switch {
+  margin: 2px 0 0 !important;
+  padding: 10px 12px !important;
+  border-radius: 8px;
+  background: var(--ui-theme-surface, #ffffff) !important;
+  border: 1px solid var(--ui-theme-border, #e8decb) !important;
+}
+.studio-brand-mark-hidden-banner {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px dashed var(--ui-theme-control-border, #cbd5e1);
+  background: var(--ui-theme-surface, #ffffff);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--ui-theme-muted, #59615c);
+}
+.studio-brand-mark-hidden-banner .pe-btn-outline {
+  min-height: 36px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+/* Complete dark-mode parity for Studio upload dropzones, cards, and inputs */
+:root.dark .invitation-studio .pe-clean-upload-card,
+:root[data-color-mode="dark"] .invitation-studio .pe-clean-upload-card,
+:root.dark .invitation-studio .pe-switch-row,
+:root[data-color-mode="dark"] .invitation-studio .pe-switch-row,
+:root.dark .invitation-studio .pe-gallery-item-card,
+:root[data-color-mode="dark"] .invitation-studio .pe-gallery-item-card,
+:root.dark .invitation-studio .studio-message-presets,
+:root[data-color-mode="dark"] .invitation-studio .studio-message-presets,
+:root.dark .invitation-studio .studio-intro-upload,
+:root[data-color-mode="dark"] .invitation-studio .studio-intro-upload,
+:root.dark .invitation-studio .studio-intro-slides li,
+:root[data-color-mode="dark"] .invitation-studio .studio-intro-slides li {
+  background: var(--ui-theme-subtle, #1c1c1c);
+  border-color: var(--ui-theme-border, #303030);
+  color: var(--ui-theme-ink, #fafafa);
+}
+:root.dark .invitation-studio .pe-clean-dropzone,
+:root[data-color-mode="dark"] .invitation-studio .pe-clean-dropzone,
+:root.dark .invitation-studio .pe-clean-preview-box,
+:root[data-color-mode="dark"] .invitation-studio .pe-clean-preview-box,
+:root.dark .invitation-studio .studio-intro-editor :is(input:not([type=checkbox]):not([type=range]), select),
+:root[data-color-mode="dark"] .invitation-studio .studio-intro-editor :is(input:not([type=checkbox]):not([type=range]), select) {
+  background: var(--ui-theme-surface, #141414);
+  border-color: var(--ui-theme-control-border, #777777);
+  color: var(--ui-theme-ink, #fafafa);
+}
+:root.dark .invitation-studio .pe-clean-dropzone:hover,
+:root[data-color-mode="dark"] .invitation-studio .pe-clean-dropzone:hover {
+  background: var(--ui-theme-raised, #242424);
+  border-color: var(--ui-theme-gold, #d8b875);
+  color: var(--ui-theme-gold, #d8b875);
+}
+:root.dark .invitation-studio .pe-clean-dropzone-hint,
+:root[data-color-mode="dark"] .invitation-studio .pe-clean-dropzone-hint,
+:root.dark .invitation-studio .studio-intro-lead,
+:root[data-color-mode="dark"] .invitation-studio .studio-intro-lead,
+:root.dark .invitation-studio .studio-intro-help,
+:root[data-color-mode="dark"] .invitation-studio .studio-intro-help,
+:root.dark .invitation-studio .studio-brand-mark-meta,
+:root[data-color-mode="dark"] .invitation-studio .studio-brand-mark-meta,
+:root.dark .invitation-studio .studio-brand-mark-sub,
+:root[data-color-mode="dark"] .invitation-studio .studio-brand-mark-sub {
+  color: var(--ui-theme-muted, #a3a3a3);
+}
+:root.dark .invitation-studio .pe-btn-upload-cover,
+:root[data-color-mode="dark"] .invitation-studio .pe-btn-upload-cover,
+:root.dark .invitation-studio .pe-btn-outline,
+:root[data-color-mode="dark"] .invitation-studio .pe-btn-outline {
+  background: var(--ui-theme-raised, #242424);
+  border-color: var(--ui-theme-control-border, #777777);
+  color: var(--ui-theme-ink, #fafafa);
+}
+:root.dark .invitation-studio .pe-btn-upload-cover:hover,
+:root[data-color-mode="dark"] .invitation-studio .pe-btn-upload-cover:hover,
+:root.dark .invitation-studio .pe-btn-outline:hover,
+:root[data-color-mode="dark"] .invitation-studio .pe-btn-outline:hover {
+  background: var(--ui-theme-hover, #262626);
+  border-color: var(--ui-theme-gold, #d8b875);
+}
+:root.dark .invitation-studio .pe-switch-label,
+:root[data-color-mode="dark"] .invitation-studio .pe-switch-label,
+:root.dark .invitation-studio .studio-brand-mark-name,
+:root[data-color-mode="dark"] .invitation-studio .studio-brand-mark-name {
+  color: var(--ui-theme-ink, #fafafa) !important;
+}

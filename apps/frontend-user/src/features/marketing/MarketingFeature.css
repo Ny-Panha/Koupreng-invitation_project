@@ -1756,7 +1756,14 @@
   color: var(--kp-muted);
   font: 550 13.5px/1.5 var(--kp-font);
   cursor: pointer;
-  transition: background-color 150ms var(--kp-ease), border-color 150ms var(--kp-ease), color 150ms var(--kp-ease);
+  transition: background-color 150ms var(--kp-ease), border-color 150ms var(--kp-ease), color 150ms var(--kp-ease), transform 120ms var(--kp-ease);
+}
+.kp-demo-filters button:hover:not([aria-pressed="true"]) {
+  color: var(--kp-ink);
+  border-color: var(--kp-gold-ink);
+}
+.kp-demo-filters button:active {
+  transform: scale(0.97);
 }
 .kp-demo-filters button[aria-pressed="true"] {
   color: var(--ui-theme-on-action);
@@ -1765,6 +1772,10 @@
 }
 .kp-guest-demo table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: start; }
 .kp-guest-demo table th, .kp-guest-demo table td { padding: 13px 8px; border-bottom: 1px solid var(--kp-border); vertical-align: middle; }
+.kp-guest-demo table tbody tr { transition: background-color 140ms var(--kp-ease); }
+@media (hover: hover) and (pointer: fine) {
+  .kp-guest-demo table tbody tr:hover { background: color-mix(in srgb, var(--kp-paper) 55%, transparent); }
+}
 .kp-guest-demo table th { font-weight: 600; color: var(--kp-ink); }
 .kp-guest-demo table thead th { color: var(--kp-muted); font-size: 12.5px; }
 .kp-guest-demo table tr:last-child td, .kp-guest-demo table tr:last-child th { border-bottom: 0; }
@@ -1808,7 +1819,14 @@
   border: 1px solid var(--kp-border);
   border-radius: 16px;
   padding: 28px 24px;
-  transition: border-color 180ms var(--kp-ease), transform 180ms var(--kp-ease);
+  transition: border-color 180ms var(--kp-ease), transform 180ms var(--kp-ease), box-shadow 180ms var(--kp-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .kp-pricing-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--kp-gold);
+    box-shadow: 0 12px 28px -18px rgba(24, 34, 28, 0.22);
+  }
 }
 .kp-pricing-card--featured {
   background: #173128;

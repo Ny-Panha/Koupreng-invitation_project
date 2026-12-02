@@ -210,12 +210,16 @@
   font: 600 13.5px/1.4 var(--ui-font);
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 160ms ease, color 160ms ease;
+  transition: background-color 160ms var(--ui-ease-out, ease), color 160ms var(--ui-ease-out, ease), transform 120ms var(--ui-ease-out, ease);
 }
 
 .public-demo-dock-link:hover {
   background: var(--kp-paper);
   color: var(--kp-gold-ink);
+}
+
+.public-demo-dock-link:active {
+  transform: scale(0.97);
 }
 
 .public-demo-note {

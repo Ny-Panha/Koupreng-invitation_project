@@ -378,7 +378,7 @@ export default function InvitationDeliveryManager() {
             ))}
           </tbody>
         </ResponsiveTable>
-        <Pagination page={currentPage} size={size} total={visible.length} onPageChange={setPage} onSizeChange={value => { setSize(value); setPage(0); }} />
+        {visible.length > 0 && <Pagination page={currentPage} size={size} total={visible.length} onPageChange={setPage} onSizeChange={value => { setSize(value); setPage(0); }} />}
 
         {!visible.length && (
           <div className="workspace-empty">

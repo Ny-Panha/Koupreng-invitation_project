@@ -35,14 +35,14 @@
 .event-create .event-type-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .event-create .event-create-summary { display: block; position: sticky; top: calc(var(--host-nav-offset, 72px) + 12px); padding: 0; border: 0; box-shadow: none; background: transparent; }
 .event-create .event-create-specimen { border-radius: 14px; margin: 0; background: var(--ui-rail-bg); color: var(--ui-rail-ink); border: 0; }
-.event-create .event-specimen-media { aspect-ratio: 1.05; min-height: 0; }
+.event-create .event-specimen-media { width: 100%; height: auto; aspect-ratio: 4 / 3; min-height: 156px; }
 .event-create .event-specimen-monogram { background: var(--ui-rail-surface); color: var(--ui-rail-gold); border: 1px solid var(--ui-rail-border); }
 .event-create .event-specimen-caption { position: static; display: grid; gap: 6px; background: none; padding: 18px 20px; }
 .event-create .event-specimen-caption > * { color: inherit; overflow-wrap: anywhere; }
 .event-create .event-specimen-caption strong { font-size: 1.45rem; line-height: 1.45; }
 .event-create .event-review-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; border: 0; padding: 0; background: transparent; box-shadow: none; }
 .event-create .event-review-group { min-width: 0; padding: 16px 0; margin: 0; background: transparent; border-radius: 0; border: 0; border-top: 1px solid var(--ws-border); }
-.event-create .event-review-group:nth-child(2), .event-create .event-review-quote { grid-column: 1 / -1; }
+.event-create .event-review-group:first-child, .event-create .event-review-group:nth-child(2), .event-create .event-review-quote { grid-column: 1 / -1; }
 .event-wizard-navigation { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 18px 0 0; padding: 12px 16px; background: var(--ws-surface); color: var(--ws-ink); border: 1px solid var(--ws-border); border-radius: 12px; box-shadow: var(--ui-theme-shadow); }
 .event-wizard-position { color: var(--ws-muted); font-size: .875rem; }
 .event-wizard-buttons { display: flex; gap: 8px; }

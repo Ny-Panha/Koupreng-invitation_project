@@ -32,7 +32,7 @@ export function SeatingForms({ assignmentForm, setAssignmentForm, assignGuest, p
       <p id="seating-capacity-hint" className={selected && !fits ? 'workspace-field-error' : 'workspace-muted'} role={selected && !fits ? 'alert' : undefined}>{!plan?.tables?.length ? t('createFirst') : selected && !fits ? t('capacityExceeded') : t('partyHint')}</p>
     </CrudDialog>}
     <div className="seating-unassigned-header"><h3>{t('unassigned')} <span>{unassigned.length}</span></h3><SearchInput ariaLabel={t("search")} placeholder={t("search")} value={search} onChange={e => setSearch(e.target.value)} onClear={() => setSearch("")} /></div>
-    <Pagination {...collection.pagination} ariaLabel={`${t('unassigned')} — ${t('guests')}`} />
+    {visible.length > 0 && <Pagination {...collection.pagination} ariaLabel={`${t('unassigned')} — ${t('guests')}`} />}
     <ul className="seating-unassigned-list">{collection.visible.map(guest => <li key={guest.id}><button type="button" disabled={!canManage} aria-pressed={canManage && String(assignmentForm.guestId) === String(guest.id)} onClick={() => { if (!canManage) return; selectGuest(String(guest.id)); openDialog(); }}><span>{guest.guestName}</span><small>{guest.seatCount || 1} {t('seats')}</small></button></li>)}</ul>
     {!visible.length && <p className="workspace-muted">{t(search ? 'noMatches' : 'allAssigned')}</p>}
   </aside>;

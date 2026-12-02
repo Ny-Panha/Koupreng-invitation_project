@@ -38,11 +38,13 @@
   border: 1px solid var(--kp-border);
   border-radius: 16px;
   box-shadow: none;
-  transition: border-color .25s, transform .35s var(--kp-ease), background-color .25s, box-shadow .35s var(--kp-ease);
+  transition: border-color 180ms var(--kp-ease), transform 180ms var(--kp-ease), background-color 180ms var(--kp-ease), box-shadow 180ms var(--kp-ease);
 }
-.kp-plan-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--kp-gold);
+@media (hover: hover) and (pointer: fine) {
+  .kp-plan-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--kp-gold);
+  }
 }
 .kp-plan-card--featured {
   border-color: rgba(216, 184, 117, 0.55);

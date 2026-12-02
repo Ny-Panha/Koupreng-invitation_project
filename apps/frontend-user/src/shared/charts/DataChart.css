@@ -7,7 +7,7 @@
 
 .kp-chart-canvas, .kp-chart-loading, .kp-chart-empty, .kp-chart-unavailable { width: 100%; height: 250px; min-width: 0; }
 .kp-chart-canvas.is-donut { height: 280px; }
-.kp-chart-canvas.is-gauge { height: 200px; }
+.kp-chart-canvas.is-gauge { height: 174px; }
 .kp-chart-canvas.is-stacked-bar, .kp-chart-canvas.is-line { height: 256px; }
 .kp-chart-loading, .kp-chart-empty, .kp-chart-unavailable {
   display: grid;
@@ -131,7 +131,7 @@
 .kp-chart-gauge-center {
   position: absolute;
   inset-inline: 0;
-  bottom: 16px;
+  bottom: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;

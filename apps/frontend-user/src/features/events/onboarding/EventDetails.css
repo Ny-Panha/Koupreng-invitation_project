@@ -160,16 +160,12 @@
 }
 
 .event-settings-save {
-  position: sticky;
-  bottom: 0;
-  z-index: 40;
-  margin: 20px -24px -24px;
-  padding: 16px 24px max(16px, env(safe-area-inset-bottom));
+  position: static;
+  margin: 24px 0 0;
+  padding: 18px 0 0;
   border-top: 1px solid var(--ws-border);
-  background: rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 -4px 20px rgba(31, 43, 36, 0.08);
+  background: transparent;
+  box-shadow: none;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -178,17 +174,17 @@
 
 @media (max-width: 1023px) {
   .event-settings-save {
-    margin: 20px -16px -16px;
-    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
-    background: rgba(255, 255, 255, 0.98);
-    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+    margin: 20px 0 0;
+    padding: 16px 0 0;
+    background: transparent;
+    box-shadow: none;
   }
 }
 
 :root[data-color-mode=dark] .event-settings-save {
-  background: color-mix(in srgb, var(--ui-theme-surface) 96%, transparent);
+  background: transparent;
   border-top-color: var(--ws-border);
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.45);
+  box-shadow: none;
 }
 
 .event-settings-save .workspace-button {
@@ -200,15 +196,15 @@
 }
 
 .event-settings-save .workspace-button.primary {
-  background: #173128;
-  border-color: #173128;
-  color: #ffffff;
+  background: var(--ui-theme-action, #173128);
+  border-color: var(--ui-theme-action, #173128);
+  color: var(--ui-theme-on-action, #ffffff);
   box-shadow: none;
 }
 
 .event-settings-save .workspace-button.primary:hover:not(:disabled) {
-  background: #224438;
-  border-color: #224438;
+  background: color-mix(in srgb, var(--ui-theme-action, #173128) 88%, black);
+  border-color: color-mix(in srgb, var(--ui-theme-action, #173128) 88%, black);
   box-shadow: none;
 }
 
@@ -260,8 +256,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .event-settings .event-settings-save {
-    margin: 12px -16px -16px;
-    padding-inline: 16px;
+    margin: 16px 0 0;
+    padding: 16px 0 0;
     flex-direction: column;
     align-items: stretch;
   }

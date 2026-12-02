@@ -44,8 +44,10 @@
   background: linear-gradient(180deg, var(--ui-theme-surface), var(--ui-theme-subtle));
 }
 .overview-check-in .kp-chart-plot { max-width: 350px; margin-inline: auto; }
-.overview-rsvp .overview-response-legend { grid-template-columns: minmax(0, 1fr); }
-.overview-rsvp .overview-response-legend > div { display: flex; justify-content: space-between; }
+.overview-rsvp .overview-response-legend { grid-template-columns: minmax(0, 1fr); margin: 12px 0 0; }
+.overview-rsvp .overview-response-legend > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.overview-rsvp .overview-response-legend dt { font-size: 13px; color: var(--ui-theme-muted); }
+.overview-rsvp .overview-response-legend dd { margin: 0; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ui-theme-ink); }
 
 .overview-chart-toolbar {
   display: flex;

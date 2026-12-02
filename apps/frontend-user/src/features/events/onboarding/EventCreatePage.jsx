@@ -928,7 +928,15 @@ function EventCreateSession({ user }) {
                     <span className="event-review-label">{copy("កាលបរិច្ឆេទ & ម៉ោង", "Date & Time")}</span>
                     <strong className="event-review-val">
                       <Calendar size={14} aria-hidden="true" />
-                      <span>{form.eventDate || copy("មិនទាន់កំណត់", "Not set")}</span>
+                      <span>{(() => {
+                        if (!form.eventDate) return copy("មិនទាន់កំណត់", "Not set");
+                        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(form.eventDate).trim());
+                        if (!m) return form.eventDate;
+                        const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0));
+                        return Number.isNaN(dt.getTime())
+                          ? form.eventDate
+                          : new Intl.DateTimeFormat(en ? "en-US" : "km-KH", { dateStyle: "medium", timeZone: "UTC" }).format(dt);
+                      })()}</span>
                       {form.eventTime && (
                         <>
                           <Clock size={14} aria-hidden="true" style={{ marginLeft: "6px" }} />
