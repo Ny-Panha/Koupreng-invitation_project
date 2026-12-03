@@ -6,7 +6,7 @@ All frame, door, flower, paper and synthetic couple art was generated with OpenA
 
 | Asset | Dimensions | Bytes | Alpha | Role |
 | --- | ---: | ---: | :---: | --- |
-| `pink-palace-poster.webp` | 390 × 844 | 76,720 | No | Frame |
+| `pink-palace-poster.webp` | 390 × 844 | 73,984 | No | Frame |
 | `pink-palace-bouquet-left.webp` | 486 × 357 | 72,410 | Yes | Botanical |
 | `pink-palace-bouquet-right.webp` | 476 × 312 | 60,630 | Yes | Botanical |
 | `pink-palace-cornice.webp` | 545 × 545 | 65,336 | No | Frame |
@@ -50,7 +50,7 @@ All frame, door, flower, paper and synthetic couple art was generated with OpenA
 | `pink-palace-butterfly-morpho-flight.webp` | 448 × 112 | 17,236 | Yes | Four-pose wildlife strip |
 | `pink-palace-butterfly-lacewing-flight.webp` | 448 × 112 | 19,898 | Yes | Four-pose wildlife strip |
 
-The 43 WebP files total 2,107,026 bytes. Four transparent strips provide the wing poses used during live flight. The gallery requests its images as the guest approaches them.
+The 43 WebP files total 2,104,290 bytes. The bottom garland remains available in the Studio. The default cover uses separate floral arrangements in the bottom corners. Four transparent strips provide the wing poses used during live flight. The gallery requests its images as the guest approaches them.
 
 The built-in ImageGen prompts specified an isolated diagonal arrangement of dusty cherry roses, ivory lisianthus, peach ranunculus and mauve sweet peas for the palace corners, and a shallow horizontal blush and ivory rose garland with larger floral clusters at either end. Separate transparent atlases generated four wing poses each for emerald and violet sunbirds, and for blue morpho and amber lacewing butterflies. Each strip preserves a steady body position while the wings move.
 

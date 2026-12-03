@@ -921,6 +921,13 @@ test("Pink Palace Editorial publishes an independent design and renders a person
     });
     expect(openingLabel).toEqual({ lines: 1, text: "សូមគោរពអញ្ចើញ" });
     expect(await open.evaluate(button => getComputedStyle(button, "::before").content)).toBe("none");
+    if (width <= 600 && height >= 610) {
+      const title = await discovery.locator(".pp-closed-title").boundingBox();
+      const guest = await discovery.locator(".pp-closed-guest").boundingBox();
+      expect(title.y).toBeGreaterThanOrEqual(height * .18);
+      expect(guest.y - title.y - title.height).toBeGreaterThan(24);
+      expect(guest.y - title.y - title.height).toBeLessThan(height * .31);
+    }
     expect(await discovery.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   }
   await discovery.close();
@@ -947,8 +954,9 @@ test("Pink Palace Editorial publishes an independent design and renders a person
   const cover = view.locator(".pp-opening");
   await expect(cover.getByText("Honored Palace Guest", { exact: true })).toBeVisible();
   await expect(cover.locator(".pp-cover-meta svg")).toHaveCount(2);
-  await expect(cover.locator('[data-creature="bird"]')).toHaveCount(10);
-  await expect(cover.locator('[data-creature="butterfly"]')).toHaveCount(10);
+  await expect(cover.locator('[data-creature="bird"]')).toHaveCount(3);
+  await expect(cover.locator('[data-creature="butterfly"]')).toHaveCount(3);
+  await expect(cover.locator('[data-position="hem"]')).toHaveCount(0);
   await expect.poll(() => view.locator("audio").evaluate(node => node.paused)).toBe(true);
   const audit = await new AxeBuilder({ page: view }).include(".pp-opening").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(audit.violations.map(violation => violation.id)).toEqual([]);
@@ -987,7 +995,7 @@ test("Pink Palace Editorial publishes an independent design and renders a person
   await pauseEffects.click();
   await expect(view.locator(".pp-flight")).toHaveCount(0);
   await pauseEffects.click();
-  await expect(view.locator(".pp-flight")).toHaveCount(20);
+  await expect(view.locator(".pp-flight")).toHaveCount(6);
   await expect(view.locator('.ci-composition img[src*="pink-palace-memory"]')).toHaveCount(0);
   await expect.poll(() => view.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   await capture(view, "pink-palace-guest-invitation");

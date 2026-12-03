@@ -9,27 +9,28 @@ import "./pink-palace.css";
 const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const art = name => `/creative-assets/pink-palace-${name}.webp`;
 const gardenBouquets = [
-  ["upper-left", "mauve-spray"], ["canopy", "rose-canopy"], ["upper-right", "wine-spray"],
+  ["canopy", "rose-canopy"],
   ["lower-left", "mauve-spray"], ["lower-right", "wine-spray"],
-  ["corner-left", "corner-roses"], ["corner-right", "corner-roses"], ["hem", "rose-hem"],
+  ["corner-left", "corner-roses"], ["corner-right", "corner-roses"],
 ];
-// Height, origin, flight pattern, reach, lift, duration and phase offset.
+// Height, origin, flight pattern, reach, lift and duration.
 const gardenPaths = [
-  [10, "left", "nectar", 22, 6, 15.7, 2],
-  [17, "right", "cross", 105, 8, 25, 18],
-  [27, "left", "nectar", 25, -7, 17.8, 11],
-  [34, "right", "nectar", 18, 9, 21, 6],
-  [45, "left", "cross", 105, -12, 25.5, 17],
-  [54, "right", "nectar", 24, -8, 18.6, 10],
-  [63, "left", "nectar", 27, 7, 15.4, 2],
-  [75, "right", "nectar", 23, -10, 19.8, 9],
-  [83, "left", "cross", 105, 6, 23.1, 15],
-  [91, "right", "nectar", 24, 8, 16.4, 12],
+  [13, "left", "nectar", 19, 6, 8.8],
+  [22, "right", "nectar", 22, 7, 9.7],
+  [36, "left", "nectar", 21, -8, 8.6],
+  [46, "right", "cross", 105, 6, 11.8],
+  [55, "left", "nectar", 25, 6, 9.4],
+  [61, "right", "nectar", 19, -5, 9.8],
+  [70, "left", "nectar", 22, 6, 8.5],
+  [79, "right", "nectar", 23, -9, 10.6],
+  [89, "left", "cross", 105, 5, 12.4],
+  [94, "right", "nectar", 24, 8, 9.5],
 ];
 const gardenWildlife = [
   ["bird", ["sunbird-emerald-flight", "sunbird-violet-flight"]],
   ["butterfly", ["butterfly-morpho-flight", "butterfly-lacewing-flight"]],
 ];
+const flightStarts = [0, 3, 6];
 
 function firstGrapheme(value) {
   return segmenter.segment(value || "")[Symbol.iterator]().next().value?.segment?.toLocaleUpperCase() || "";
@@ -122,6 +123,31 @@ export function PalaceReadingFrame({ stage, motion }) {
   </>;
 }
 
+function PalaceFlight({ cover, kind, poses, group, lane }) {
+  const [route, setRoute] = useState(flightStarts[lane] + group);
+  const [height, origin, pattern, reach, lift, duration] = gardenPaths[route];
+  const side = group ? (origin === "left" ? "right" : "left") : origin;
+  const path = !cover && height < 80 ? "nectar" : pattern;
+  const image = art(poses[(route + lane) % poses.length]);
+
+  return <span key={route} className="pp-flight" data-creature={kind} data-side={side} data-path={path}
+    onAnimationEnd={event => {
+      if (event.target === event.currentTarget) setRoute((route + flightStarts.length) % gardenPaths.length);
+    }}
+    style={{
+      "--pp-height": `${height + group * 2}%`, "--pp-lift": `${lift}svh`,
+      "--pp-reach": `${path === "cross" ? reach : Math.min(reach, cover ? 25 : 15)}cqi`,
+      "--pp-flight-size": `${(group ? 24 : 32) + lane * 4}px`,
+      "--pp-cycle": `${duration + group * 1.8}s`, "--pp-delay": `${lane * .55 + group * .7}s`,
+      "--pp-wingbeat": `${(group ? 440 : 250) + lane * (group ? 51 : 31)}ms`,
+    }}>
+    <span className="pp-flight-facing">
+      <span className="pp-wing-pose" data-pose="lift"><img src={image} alt="" decoding="async" draggable={false} /></span>
+      <span className="pp-wing-pose" data-pose="spread"><img src={image} alt="" decoding="async" draggable={false} /></span>
+    </span>
+  </span>;
+}
+
 function PalaceGarden({ cover = false, motion = true, settings }) {
   const garden = useRef(null);
   const enabled = settings?.gardenEffects !== false;
@@ -142,28 +168,18 @@ function PalaceGarden({ cover = false, motion = true, settings }) {
 
   const assets = {
     "mauve-spray": settings?.flowerLeftAccent, "rose-canopy": settings?.flowerCanopy, "wine-spray": settings?.flowerRightAccent,
-    "corner-roses": settings?.flowerCorner, "rose-hem": settings?.flowerHem,
+    "corner-roses": settings?.flowerCorner,
   };
   const bouquets = cover ? gardenBouquets : [...gardenBouquets, ["mid-left", "wine-spray"], ["mid-right", "mauve-spray"],
     ["late-left", "mauve-spray"], ["late-right", "wine-spray"]];
+  const hem = safeCreativeAsset(settings?.flowerHem);
   return <div ref={garden} className="pp-garden" data-cover={cover || undefined} data-move={animate || undefined} aria-hidden="true">
     {bouquets.map(([position, name]) => <img className="pp-spray" data-position={position} key={position}
       src={safeCreativeAsset(assets[name]) || art(name)} alt="" decoding="async" loading={cover ? "eager" : "lazy"} draggable={false} />)}
-    {animate && gardenWildlife.flatMap(([kind, poses], group) => gardenPaths.map(([height, origin, pattern, reach, lift, cycle, offset], index) => {
-      const side = group ? (origin === "left" ? "right" : "left") : origin;
-      const variant = poses[(index + Math.floor(index / 3)) % poses.length];
-      const path = !cover && pattern === "cross" && height > 30 && height < 75 ? "nectar" : pattern;
-      return <span key={`${kind}-${height}`} className="pp-flight" data-creature={kind} data-side={side} data-path={path} style={{
-        "--pp-height": `${height + group * 2.5}%`, "--pp-lift": `${lift}svh`,
-        "--pp-reach": `${path === "cross" ? reach : Math.min(reach, cover ? 28 : 15)}cqi`,
-        "--pp-flight-size": `${(group ? 24 : 33) + (index % 4) * 4}px`,
-        "--pp-cycle": `${cycle + group * 1.7}s`, "--pp-offset": `${-(offset + group * 3.1)}s`,
-        "--pp-wingbeat": `${(group ? 520 : 300) + (index % 4) * (group ? 67 : 36)}ms`,
-      }}><span className="pp-flight-facing"><span className="pp-wing-window">
-        <img src={art(variant)} alt="" decoding="async" loading={cover ? "eager" : "lazy"} draggable={false} />
-      </span></span></span>;
-    }))}
-    {animate && gardenPaths.filter((_, index) => index % 2 === 0).map(([height], index) =>
+    {hem && <img className="pp-spray" data-position="hem" src={hem} alt="" decoding="async" draggable={false} />}
+    {animate && gardenWildlife.flatMap(([kind, poses], group) => flightStarts.map((route, lane) =>
+      <PalaceFlight key={`${kind}-${route}`} cover={cover} kind={kind} poses={poses} group={group} lane={lane} />))}
+    {animate && gardenPaths.filter((_, index) => index % 3 === 0).map(([height], index) =>
       <Sparkles className="pp-garden-glint" key={height} size={13} strokeWidth={1.5}
         style={{ "--pp-height": `${height + 3}%`, "--pp-offset": `${-index * 1.7}s`, "--pp-edge": index % 2 ? "91%" : "8%" }} />)}
   </div>;
