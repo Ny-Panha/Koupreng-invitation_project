@@ -96,7 +96,8 @@ export default function TemplateDemoPage({ backLink, backLabel, primaryCtaLabel 
             isPremium: Boolean(remoteTpl.isPremium || remoteTpl.premium),
             design: {
                 ...baseTpl.design,
-                openingStyle: parsedConfig.gateStyle || baseTpl.design?.openingStyle,
+                ...parsedConfig,
+                openingStyle: parsedConfig.gateStyle || parsedConfig.openingStyle || baseTpl.design?.openingStyle,
                 primaryColor: parsedConfig.primaryColor || baseTpl.design?.primaryColor,
                 secondaryColor: parsedConfig.secondaryColor || baseTpl.design?.secondaryColor,
             },

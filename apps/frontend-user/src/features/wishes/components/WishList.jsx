@@ -2,7 +2,7 @@ import { WishCard } from "./WishCard";
 import { MessageCircleHeart } from "lucide-react";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 
-export function WishList({ wishes, onDelete, deletingId }) {
+export function WishList({ wishes, onDelete, onApprove, deletingId, approvingId }) {
   const en = useLanguageStore((s) => s.lang) === "en";
 
   if (!wishes?.length) {
@@ -25,14 +25,19 @@ export function WishList({ wishes, onDelete, deletingId }) {
 
   return (
     <div className="wishes-grid">
-      {wishes.map((wish) => (
-        <WishCard
-          key={wish.id}
-          wish={wish}
-          onDelete={onDelete}
-          isDeleting={deletingId === wish.id}
-        />
-      ))}
+      {wishes.map((wish) => {
+        const keyId = wish.rsvpId ?? wish.id;
+        return (
+          <WishCard
+            key={keyId}
+            wish={wish}
+            onDelete={onDelete}
+            onApprove={onApprove}
+            isDeleting={deletingId === keyId}
+            isApproving={approvingId === keyId}
+          />
+        );
+      })}
     </div>
   );
 }

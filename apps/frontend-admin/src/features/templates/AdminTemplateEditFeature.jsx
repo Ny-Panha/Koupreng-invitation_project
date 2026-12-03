@@ -59,6 +59,16 @@ import {
 // Template UI Layout Options - Only 100% Unique, Fully-functional Layouts
 const TEMPLATE_LAYOUT_OPTIONS = [
   {
+    code: "housewarming-golden-residence",
+    name: "Golden Residence",
+    labelKh: "វិមានមាសឡើងផ្ទះថ្មី 3D",
+    desc: "បើកសោមាស និងទ្វារឈើពីរសងខាងបង្ហាញវិមានប្រណិត (Housewarming)",
+    descEn: "3D double doors · Golden key housewarming",
+    badge: "Housewarming",
+    badgeColor: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+    icon: "🏛️",
+  },
+  {
     code: "khmer-celestial",
     name: "Khmer Celestial",
     labelKh: "ផ្កា & ពន្លឺមាសប្រណិត",
@@ -102,6 +112,25 @@ const TEMPLATE_LAYOUT_OPTIONS = [
 
 // Preset Theme Styles
 const THEME_PRESETS = [
+  {
+    id: "GOLDEN_RESIDENCE",
+    name: "វិមានមាសឡើងផ្ទះថ្មី / Golden Residence",
+    nameEn: "Golden Residence",
+    primary: "#D4AF37",
+    secondary: "#F7F1E3",
+    bg: "#12382C",
+    badge: "Golden Residence",
+    amp: "✦",
+    fontKhmer: "Moul",
+    fontLatin: "Cormorant Garamond",
+    dressColors: [
+      { hex: "#12382C", name: "បៃតងមរកត" },
+      { hex: "#D4AF37", name: "មាស" },
+      { hex: "#F7F1E3", name: "ភ្លុក" },
+      { hex: "#52331F", name: "ឈើត្នោត" },
+    ],
+    backgroundImage: "/templates/golden-residence/background.webp",
+  },
   { id: 'KHMER_FLORAL_GOLD', name: 'សិរីមង្គលផ្កាមាស / Khmer Floral Gold', nameEn: 'Khmer Floral Gold', primary: '#876326', secondary: '#d5b77a', bg: '#fffdf8', badge: 'Khmer Floral Gold', amp: '&', fontKhmer: 'Moul', fontLatin: 'Cormorant Garamond', dressColors: [], backgroundImage: '' },
   {
     id: "SILK_HERITAGE",
@@ -1158,6 +1187,7 @@ export default function AdminTemplateEditPage() {
       KHMER_GOLDEN: "cover-khmer-golden-wedding",
       SILK_HERITAGE: "silk-heritage",
       KHMER_FLORAL_GOLD: 'khmer-floral-gold',
+      GOLDEN_RESIDENCE: "housewarming-golden-residence",
       MODERN_MINIMAL: "the-digital-yes-wedding",
     };
     setForm((prev) => ({
@@ -1502,6 +1532,21 @@ export default function AdminTemplateEditPage() {
         enabledSections: derivedEnabledSections,
         sectionOrder: derivedSectionOrder,
         sections: unifiedSections,
+        ...(form.houseImage ? { houseImage: form.houseImage } : {}),
+        ...(form.backgroundAsset ? { backgroundAsset: form.backgroundAsset } : {}),
+        ...(form.doorFrameImage ? { doorFrameImage: form.doorFrameImage } : {}),
+        ...(form.doorLeftImage ? { doorLeftImage: form.doorLeftImage } : {}),
+        ...(form.doorRightImage ? { doorRightImage: form.doorRightImage } : {}),
+        ...(form.keyImage ? { keyImage: form.keyImage } : {}),
+        ...(form.flowersImage ? { flowersImage: form.flowersImage } : {}),
+        ...(form.lanternImage ? { lanternImage: form.lanternImage } : {}),
+        ...(form.nightHouseImage ? { nightHouseImage: form.nightHouseImage } : {}),
+        ...(form.unlockSoundUrl ? { unlockSoundUrl: form.unlockSoundUrl } : {}),
+        ...(form.doorOpenSoundUrl ? { doorOpenSoundUrl: form.doorOpenSoundUrl } : {}),
+        ...(form.animationDurationMs ? { animationDurationMs: Number(form.animationDurationMs) } : {}),
+        ...(form.animationEasing ? { animationEasing: form.animationEasing } : {}),
+        ...(form.hostPhoto ? { hostPhoto: form.hostPhoto } : {}),
+        ...(form.hostWelcome ? { hostWelcome: form.hostWelcome } : {}),
       });
 
       const payload = {
@@ -1509,7 +1554,10 @@ export default function AdminTemplateEditPage() {
         code: isNew ? form.code : loadedCode,
         category: form.category,
         thumbnailUrl: form.thumbnailUrl || form.coverImage,
-        previewUrl: form.previewUrl || `/templates/${form.presetId?.toLowerCase() || "custom"}`,
+        previewUrl: form.previewUrl || `/templates/${form.code || form.presetId?.toLowerCase() || "custom"}`,
+        supportedEventTypes: Array.isArray(form.supportedEventTypes) && form.supportedEventTypes.length
+          ? form.supportedEventTypes
+          : ((form.code === "housewarming-golden-residence" || form.presetId === "GOLDEN_RESIDENCE") ? ["HOUSEWARMING"] : ["WEDDING"]),
         premium: form.premium,
         status: form.status,
         price: parseFloat(form.price) || 0,
@@ -2385,6 +2433,13 @@ export default function AdminTemplateEditPage() {
                             icon: "🎬",
                             tag: "Full Video",
                           },
+                          {
+                            id: "golden-residence-door",
+                            name: isEn ? "Golden Door 3D" : "ទ្វារឈើ & សោមាស 3D",
+                            sub: "Golden Residence",
+                            icon: "🏛️",
+                            tag: "Housewarming 3D",
+                          },
                         ].map((item) => {
                           const isSelected = (form.gateStyle || "celestial-cover") === item.id;
                           return (
@@ -2398,6 +2453,10 @@ export default function AdminTemplateEditPage() {
                                   if (!form.backgroundImage) setField("backgroundImage", "/invitations/khmer-celestial/botanical-frame.jpg");
                                 } else if (item.id === "cinematic-video") {
                                   if (!form.videoUrl) setField("videoUrl", "/invitations/khmer-celestial/burgundy-bokeh.mp4");
+                                } else if (item.id === "golden-residence-door") {
+                                  setField("presetId", "GOLDEN_RESIDENCE");
+                                  if (!form.backgroundImage) setField("backgroundImage", "/templates/golden-residence/background.webp");
+                                  if (!form.houseImage) setField("houseImage", "/templates/golden-residence/house.png");
                                 }
                                 handleSetGate(false);
                               }}
@@ -2596,7 +2655,64 @@ export default function AdminTemplateEditPage() {
                           </div>
                         )}
 
-                        {/* 1.3 VISUAL IMAGE FRAME CARDS (FOR ALL NON-VIDEO MODES) */}
+                    {/* 1.2B GOLDEN RESIDENCE ARCHITECTURAL LAYERS & ANIMATION */}
+                    {(form.code === "housewarming-golden-residence" || form.presetId === "GOLDEN_RESIDENCE" || form.gateStyle === "golden-residence-door") && (
+                      <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/30 p-3.5 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-emerald-300">
+                            {isEn ? "Golden Residence 3D Layer Assets & Timing" : "🏛️ រូបភាពស្រទាប់ 3D និងល្បឿន Animation (Golden Residence)"}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {[
+                            ["houseImage", isEn ? "House Photo URL" : "រូបភាពផ្ទះថ្មី", "/templates/golden-residence/house.png"],
+                            ["doorLeftImage", isEn ? "Left Door PNG" : "ទ្វារខាងឆ្វេង", "/templates/golden-residence/door-left.png"],
+                            ["doorRightImage", isEn ? "Right Door PNG" : "ទ្វារខាងស្តាំ", "/templates/golden-residence/door-right.png"],
+                            ["keyImage", isEn ? "Golden Key PNG" : "សោមាស", "/templates/golden-residence/golden-key.png"],
+                            ["flowersImage", isEn ? "Flowers Layer PNG" : "ផ្កាចំប៉ី & ស្លឹក", "/templates/golden-residence/flowers.png"],
+                            ["lanternImage", isEn ? "Lantern PNG" : "ចង្កៀងមាស", "/templates/golden-residence/lantern.png"],
+                            ["unlockSoundUrl", isEn ? "Unlock SFX URL" : "សំឡេងបើកសោ", "/templates/golden-residence/unlock.mp3"],
+                            ["doorOpenSoundUrl", isEn ? "Door Open SFX URL" : "សំឡេងបើកទ្វារ", "/templates/golden-residence/door-open.mp3"],
+                          ].map(([fieldKey, fieldLabel, placeholder]) => (
+                            <label key={fieldKey} className="block space-y-1">
+                              <span className="text-[11px] font-medium text-zinc-300">{fieldLabel}</span>
+                              <input
+                                type="text"
+                                value={form[fieldKey] || ""}
+                                onChange={(e) => setField(fieldKey, e.target.value)}
+                                placeholder={placeholder}
+                                className="h-9 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 text-xs text-zinc-100 outline-none focus:border-amber-500"
+                              />
+                            </label>
+                          ))}
+                        </div>
+                        <div className="grid grid-cols-2 gap-2.5">
+                          <label className="block space-y-1">
+                            <span className="text-[11px] font-medium text-zinc-300">{isEn ? "Opening Duration (ms)" : "រយៈពេលបើកទ្វារ (ms)"}</span>
+                            <input
+                              type="number"
+                              min="1800"
+                              max="8000"
+                              step="100"
+                              value={form.animationDurationMs || 4500}
+                              onChange={(e) => setField("animationDurationMs", Number(e.target.value) || 4500)}
+                              className="h-9 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 text-xs text-zinc-100 outline-none focus:border-amber-500 font-mono"
+                            />
+                          </label>
+                          <label className="block space-y-1">
+                            <span className="text-[11px] font-medium text-zinc-300">{isEn ? "Animation Easing" : "ប្រភេទ Easing"}</span>
+                            <input
+                              type="text"
+                              value={form.animationEasing || "cubic-bezier(0.22, 1, 0.36, 1)"}
+                              onChange={(e) => setField("animationEasing", e.target.value)}
+                              className="h-9 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-2.5 text-xs text-zinc-100 outline-none focus:border-amber-500 font-mono"
+                            />
+                          </label>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* 1.3 VISUAL IMAGE FRAME CARDS (FOR ALL NON-VIDEO MODES) */}
                         {(form.gateStyle || "celestial-cover") !== "cinematic-video" && (
                           <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 space-y-3">
                             <div className="flex items-center justify-between">
@@ -4018,7 +4134,9 @@ export default function AdminTemplateEditPage() {
                 allow="clipboard-write; clipboard-read; autoplay"
                 src={buildPreviewUrl(userTemplateUrl(`${
                   form.code ||
-                  (form.presetId === "KHMER_CELESTIAL"
+                  (form.presetId === "GOLDEN_RESIDENCE"
+                    ? "housewarming-golden-residence"
+                    : form.presetId === "KHMER_CELESTIAL"
                     ? "khmer-celestial"
                     : form.presetId === "KHMER_GOLDEN" || form.presetId === "CHAMPAGNE"
                     ? "cover-khmer-golden-wedding"

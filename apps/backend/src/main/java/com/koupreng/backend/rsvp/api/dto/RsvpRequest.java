@@ -19,4 +19,6 @@ public class RsvpRequest {
     private Integer attendeeCount;
 
     private String message;
+
+    private boolean wishPublicConsent;
 }

@@ -248,6 +248,13 @@ export function draftToTemplate(draft, gallery = []) {
                 musicTrackId: draft.musicTrackId,
                 musicUrl: draft.musicTrackId === 'none' ? '' : (draft.musicUrl ?? (typeof draft.music === 'string' ? draft.music : draft.music?.url) ?? ''),
             } : {}),
+            ...(baseTpl.code === 'housewarming-golden-residence' ? {
+                hostName: draft.hostName || groomName || '',
+                partnerName: draft.partnerName || brideName || '',
+                hostPhoto: draft.hostPhoto || draft.invitationImage || draft.design?.hostPhoto || '',
+                hostWelcome: draft.hostWelcome || draft.storyText || '',
+                musicUrl: draft.musicTrackId === 'none' ? '' : (draft.musicUrl ?? (typeof draft.music === 'string' ? draft.music : draft.music?.url) ?? ''),
+            } : {}),
             localizedContentV1: draft.localizedContentV1,
             studioStyle: draft.studioStyle || draft.design?.studioStyle || {},
             ...eventPresentationFields(draft),

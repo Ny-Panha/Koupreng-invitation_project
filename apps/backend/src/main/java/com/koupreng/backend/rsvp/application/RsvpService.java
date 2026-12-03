@@ -114,19 +114,17 @@ public class RsvpService {
 
     @Transactional(readOnly = true)
     public List<WishResponse> publicWishes(String slug) {
-        invitationService.requirePublishedInvitationForRsvp(slug, false);
-        return List.of();
+        return approvedWishes(invitationService.requirePublishedInvitationForRsvp(slug, false));
     }
 
     @Transactional(readOnly = true)
     public List<WishResponse> publicWishes(String slug, String accessToken, String inviteToken) {
-        invitationService.requirePublishedInvitationForRsvp(
+        return approvedWishes(invitationService.requirePublishedInvitationForRsvp(
                 slug,
                 false,
                 accessToken,
                 inviteToken
-        );
-        return List.of();
+        ));
     }
 
     @Transactional(readOnly = true)
@@ -176,7 +174,12 @@ public class RsvpService {
         rsvp.setResponseStatus(status);
         rsvp.setAttendeeCount(count);
         if (request.getMessage() != null) {
-            rsvp.setMessage(trimToNull(request.getMessage()));
+            String updatedMessage = trimToNull(request.getMessage());
+            rsvp.setMessage(updatedMessage);
+            if (updatedMessage == null) {
+                rsvp.setWishPublicConsent(false);
+                rsvp.setWishApproved(false);
+            }
         }
         Rsvp saved = rsvpRepository.save(rsvp);
         if (changed && telegramNotifications != null) telegramNotifications.rsvp(saved);
@@ -204,6 +207,36 @@ public class RsvpService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Wish not found"));
         // Bulk update touches only text, preserving attendance and respondedAt.
         rsvpRepository.clearWishByIdAndInvitationId(wishId, invitationId);
+    }
+
+    @Transactional
+    public WishResponse approveWish(Authentication authentication, Long invitationId, Long wishId, String message) {
+        invitationService.requireEventPermission(authentication, invitationId, Permission.MANAGE_RSVP);
+        Rsvp rsvp = rsvpRepository.findByIdAndInvitationId(wishId, invitationId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Wish not found"));
+        String approvedMessage = trimToNull(message) != null ? trimToNull(message) : trimToNull(rsvp.getMessage());
+        if (approvedMessage == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Wish message is required");
+        }
+        if (!rsvp.isWishPublicConsent()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Guest did not consent to sharing this wish publicly");
+        }
+        rsvp.setMessage(approvedMessage);
+        rsvp.setWishApproved(true);
+        return WishResponse.from(rsvpRepository.save(rsvp));
+    }
+
+    private List<WishResponse> approvedWishes(UserInvitation invitation) {
+        if (invitation == null) {
+            return List.of();
+        }
+        return rsvpRepository
+                .findByInvitationIdAndMessageIsNotNullAndWishPublicConsentTrueAndWishApprovedTrueOrderByRespondedAtDesc(
+                        invitation.getId())
+                .stream()
+                .filter(rsvp -> trimToNull(rsvp.getMessage()) != null)
+                .map(WishResponse::from)
+                .toList();
     }
 
     private RsvpSummaryResponse summaryForInvitation(Long invitationId) {
@@ -240,7 +273,13 @@ public class RsvpService {
         rsvp.setGuest(guest);
         rsvp.setResponseStatus(request.getResponseStatus());
         rsvp.setAttendeeCount(attendeeCount);
-        rsvp.setMessage(trimToNull(request.getMessage()));
+        String normalizedMessage = trimToNull(request.getMessage());
+        boolean messageChanged = !java.util.Objects.equals(normalizedMessage, rsvp.getMessage());
+        rsvp.setMessage(normalizedMessage);
+        rsvp.setWishPublicConsent(normalizedMessage != null && request.isWishPublicConsent());
+        if (normalizedMessage == null || !rsvp.isWishPublicConsent() || messageChanged) {
+            rsvp.setWishApproved(false);
+        }
         Rsvp saved = rsvpRepository.save(rsvp);
         if (changed && telegramNotifications != null) telegramNotifications.rsvp(saved);
         return saved;

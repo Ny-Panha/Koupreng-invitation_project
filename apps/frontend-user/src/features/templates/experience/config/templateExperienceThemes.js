@@ -45,6 +45,18 @@ export const TEMPLATE_VARIANTS = {
             { hex: "#FFFDF7", name: "ស" },
         ],
     },
+    "housewarming-golden-residence": {
+        className: "template-experience--golden-residence",
+        mood: "dark",
+        badge: "Golden Residence",
+        amp: "✦",
+        dressColors: [
+            { hex: "#12382C", name: "បៃតងមរកត" },
+            { hex: "#D4AF37", name: "មាស" },
+            { hex: "#F7F1E3", name: "ភ្លុក" },
+            { hex: "#52331F", name: "ឈើត្នោត" },
+        ],
+    },
     [ROYAL_KHMER_TEMPLATE_CODE]: {
         className: "template-experience--royal-khmer-wedding",
         mood: "light",
@@ -127,6 +139,9 @@ export const VARIANT_ROUTE_ALIASES = {
     CHAMPAGNE: COVER_KHMER_GOLDEN_CODE,
     KHMER_GOLDEN: KHMER_GOLDEN_CANVA_INSPIRED_CODE,
     KHMER_CELESTIAL: KHMER_CELESTIAL_TEMPLATE_CODE,
+    GOLDEN_RESIDENCE: "housewarming-golden-residence",
+    "golden-residence": "housewarming-golden-residence",
+    "housewarming-golden-residence": "housewarming-golden-residence",
 };
 
 export function resolveVariant(tpl = {}, explicitVariant) {
