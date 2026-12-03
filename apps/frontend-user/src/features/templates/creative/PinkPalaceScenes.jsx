@@ -11,11 +11,24 @@ const art = name => `/creative-assets/pink-palace-${name}.webp`;
 const gardenBouquets = [
   ["upper-left", "mauve-spray"], ["canopy", "rose-canopy"], ["upper-right", "wine-spray"],
   ["lower-left", "mauve-spray"], ["lower-right", "wine-spray"],
+  ["corner-left", "corner-roses"], ["corner-right", "corner-roses"], ["hem", "rose-hem"],
 ];
-const gardenPositions = [8, 14, 23, 32, 41, 53, 64, 74, 84, 94];
-const flightPaths = [
-  ["bird", ["jade", "amber", "violet", "carmine"]],
-  ["butterfly", ["azure", "blush", "copper", "pearl"]],
+// Height, origin, flight pattern, reach, lift, duration and phase offset.
+const gardenPaths = [
+  [10, "left", "nectar", 22, 6, 15.7, 2],
+  [17, "right", "cross", 105, 8, 25, 18],
+  [27, "left", "nectar", 25, -7, 17.8, 11],
+  [34, "right", "nectar", 18, 9, 21, 6],
+  [45, "left", "cross", 105, -12, 25.5, 17],
+  [54, "right", "nectar", 24, -8, 18.6, 10],
+  [63, "left", "nectar", 27, 7, 15.4, 2],
+  [75, "right", "nectar", 23, -10, 19.8, 9],
+  [83, "left", "cross", 105, 6, 23.1, 15],
+  [91, "right", "nectar", 24, 8, 16.4, 12],
+];
+const gardenWildlife = [
+  ["bird", ["sunbird-emerald-flight", "sunbird-violet-flight"]],
+  ["butterfly", ["butterfly-morpho-flight", "butterfly-lacewing-flight"]],
 ];
 
 function firstGrapheme(value) {
@@ -115,31 +128,42 @@ function PalaceGarden({ cover = false, motion = true, settings }) {
   const reduced = usePrefersReducedMotion();
   const animate = motion && !reduced;
   useEffect(() => {
-    if (!animate || !garden.current || typeof IntersectionObserver !== "function") return;
-    const observer = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
-      target.toggleAttribute("data-nearby", isIntersecting);
-    }), { rootMargin: "120px" });
-    garden.current.querySelectorAll(".pp-flight").forEach(creature => observer.observe(creature));
+    const scene = garden.current;
+    if (!animate || !scene) return;
+    scene.setAttribute("data-nearby", "");
+    if (typeof IntersectionObserver !== "function") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      scene.toggleAttribute("data-nearby", entry.isIntersecting);
+    });
+    observer.observe(scene);
     return () => observer.disconnect();
   }, [enabled, animate]);
   if (!enabled) return null;
 
-  const assets = { "mauve-spray": settings?.flowerLeftAccent, "rose-canopy": settings?.flowerCanopy, "wine-spray": settings?.flowerRightAccent };
+  const assets = {
+    "mauve-spray": settings?.flowerLeftAccent, "rose-canopy": settings?.flowerCanopy, "wine-spray": settings?.flowerRightAccent,
+    "corner-roses": settings?.flowerCorner, "rose-hem": settings?.flowerHem,
+  };
   const bouquets = cover ? gardenBouquets : [...gardenBouquets, ["mid-left", "wine-spray"], ["mid-right", "mauve-spray"],
-    ["late-left", "mauve-spray"], ["late-right", "wine-spray"], ["hem", "rose-canopy"]];
+    ["late-left", "mauve-spray"], ["late-right", "wine-spray"]];
   return <div ref={garden} className="pp-garden" data-cover={cover || undefined} data-move={animate || undefined} aria-hidden="true">
     {bouquets.map(([position, name]) => <img className="pp-spray" data-position={position} key={position}
       src={safeCreativeAsset(assets[name]) || art(name)} alt="" decoding="async" loading={cover ? "eager" : "lazy"} draggable={false} />)}
-    {animate && flightPaths.flatMap(([kind, colors], group) => gardenPositions.map((height, index) => {
-      const right = Boolean((index + group) % 2);
-      const color = colors[(index + Math.floor(index / 4)) % colors.length];
-      return <span key={`${kind}-${height}`} className="pp-flight" data-creature={kind} data-side={right ? "right" : "left"} style={{
-        "--pp-height": `${height + group * 1.5}%`, "--pp-depth": `${10 + (index % 3) * 10}px`,
-        "--pp-flight-size": `${(group ? 20 : 33) + (index % 4) * 5}px`,
-        "--pp-cycle": `${16 + (index % 5) * 2.7 + group}s`, "--pp-offset": `${-(index * 2.9 + group * 4.3 + 1.7)}s`,
-      }}><span><img src={art(`${kind}-${color}`)} alt="" decoding="async" loading={cover ? "eager" : "lazy"} draggable={false} /></span></span>;
+    {animate && gardenWildlife.flatMap(([kind, poses], group) => gardenPaths.map(([height, origin, pattern, reach, lift, cycle, offset], index) => {
+      const side = group ? (origin === "left" ? "right" : "left") : origin;
+      const variant = poses[(index + Math.floor(index / 3)) % poses.length];
+      const path = !cover && pattern === "cross" && height > 30 && height < 75 ? "nectar" : pattern;
+      return <span key={`${kind}-${height}`} className="pp-flight" data-creature={kind} data-side={side} data-path={path} style={{
+        "--pp-height": `${height + group * 2.5}%`, "--pp-lift": `${lift}svh`,
+        "--pp-reach": `${path === "cross" ? reach : Math.min(reach, cover ? 28 : 15)}cqi`,
+        "--pp-flight-size": `${(group ? 24 : 33) + (index % 4) * 4}px`,
+        "--pp-cycle": `${cycle + group * 1.7}s`, "--pp-offset": `${-(offset + group * 3.1)}s`,
+        "--pp-wingbeat": `${(group ? 520 : 300) + (index % 4) * (group ? 67 : 36)}ms`,
+      }}><span className="pp-flight-facing"><span className="pp-wing-window">
+        <img src={art(variant)} alt="" decoding="async" loading={cover ? "eager" : "lazy"} draggable={false} />
+      </span></span></span>;
     }))}
-    {animate && gardenPositions.filter((_, index) => index % 2 === 0).map((height, index) =>
+    {animate && gardenPaths.filter((_, index) => index % 2 === 0).map(([height], index) =>
       <Sparkles className="pp-garden-glint" key={height} size={13} strokeWidth={1.5}
         style={{ "--pp-height": `${height + 3}%`, "--pp-offset": `${-index * 1.7}s`, "--pp-edge": index % 2 ? "91%" : "8%" }} />)}
   </div>;

@@ -129,6 +129,8 @@ export const LABELS = {
   flowerCanopy: ["Floral canopy", "ជាយផ្កាខាងលើ"],
   flowerLeftAccent: ["Left floral accent", "ផ្កាលម្អខាងឆ្វេង"],
   flowerRightAccent: ["Right floral accent", "ផ្កាលម្អខាងស្តាំ"],
+  flowerCorner: ["Corner flowers", "ផ្កាលម្អតាមជ្រុង"],
+  flowerHem: ["Bottom floral garland", "កម្រងផ្កាលម្អខាងក្រោម"],
   doorTravel: ["Door withdrawal (%)", "ចម្ងាយរំកិលទ្វារ (%)"],
   doorStart: ["Door start (% of opening)", "ចំណុចចាប់ផ្តើមបើកទ្វារ (%)"],
   doorEnd: ["Door end (% of opening)", "ចំណុចទ្វារបើកចប់ (%)"],

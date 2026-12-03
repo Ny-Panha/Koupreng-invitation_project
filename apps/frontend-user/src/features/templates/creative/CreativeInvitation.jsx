@@ -507,7 +507,10 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const titleKm = originalCover && document.opening?.titleKm === "សូមគោរពអញ្ជើញ" ? BOTANICAL_TITLE_KM : document.opening?.titleKm;
   const captionKm = originalCover && introCover.props.captionKm === "ជាមួយក្រុមគ្រួសារយើងខ្ញុំ" ? BOTANICAL_WELCOME_KM : introCover?.props.captionKm;
   const labelKm = originalCover && document.opening?.labelKm === "បើកសំបុត្រអញ្ជើញ" ? BOTANICAL_WELCOME_KM : document.opening?.labelKm;
-  const openLabel = english ? document.opening?.label : labelKm;
+  const palaceKhmerAction = "សូមគោរពអញ្ចើញ";
+  const openLabel = (english ? document.opening?.label : labelKm) || copy("Open invitation",
+    palace ? palaceKhmerAction : reference ? BOTANICAL_WELCOME_KM : "បើកសំបុត្រអញ្ជើញ");
+  const singleLinePalaceLabel = palace && !english && [palaceKhmerAction, "សូមគោរពអញ្ជើញ"].includes(openLabel.replace(/[\s\u200B]+/gu, ""));
   const openingArt = safeCreativeAsset(gate ? document.opening?.gateArtwork : document.opening?.artwork);
   const eventName = content.title || copy("You’re invited", "សូមអញ្ជើញចូលរួម");
   const guestName = content.guest?.guestName || content.guestName;
@@ -522,7 +525,7 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
     {reference && <img className="ci-opening-button-plate" src={BOTANICAL_CHAPTER_ART.open} alt="" decoding="async" />}
     {reference ? <span className="ci-botanical-play" aria-hidden="true"><Play size={13} fill="currentColor" /></span> : null}
     {palace && <img className="pp-open-art" src={palaceButtonArtwork} alt="" decoding="async" draggable={false} />}
-    <span>{openLabel || copy("Open invitation", reference ? BOTANICAL_WELCOME_KM : "បើកសំបុត្រអញ្ជើញ")}</span>
+    <span data-single-line={singleLinePalaceLabel || undefined}>{singleLinePalaceLabel ? palaceKhmerAction : openLabel}</span>
     {palace ? <PalaceOpenIcon /> : !reference && <ArrowDown size={15} aria-hidden="true" />}
   </button>;
   const renderShot = (node, coverScene) => node ? <div key={node.id} className="ci-botanical-interlude" data-type={node.type} style={cssValues(node.style)}>

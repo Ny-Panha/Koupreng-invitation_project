@@ -914,6 +914,13 @@ test("Pink Palace Editorial publishes an independent design and renders a person
     const position = await open.boundingBox();
     expect(position?.height).toBeGreaterThanOrEqual(44);
     expect(position.y + position.height).toBeLessThanOrEqual(height);
+    const openingLabel = await open.locator("span[data-single-line]").evaluate(label => {
+      const text = new Range();
+      text.selectNodeContents(label);
+      return { lines: text.getClientRects().length, text: label.textContent };
+    });
+    expect(openingLabel).toEqual({ lines: 1, text: "សូមគោរពអញ្ចើញ" });
+    expect(await open.evaluate(button => getComputedStyle(button, "::before").content)).toBe("none");
     expect(await discovery.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   }
   await discovery.close();

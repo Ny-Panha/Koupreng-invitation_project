@@ -6,7 +6,7 @@ All frame, door, flower, paper and synthetic couple art was generated with OpenA
 
 | Asset | Dimensions | Bytes | Alpha | Role |
 | --- | ---: | ---: | :---: | --- |
-| `pink-palace-poster.webp` | 390 × 844 | 70,180 | No | Frame |
+| `pink-palace-poster.webp` | 390 × 844 | 76,720 | No | Frame |
 | `pink-palace-bouquet-left.webp` | 486 × 357 | 72,410 | Yes | Botanical |
 | `pink-palace-bouquet-right.webp` | 476 × 312 | 60,630 | Yes | Botanical |
 | `pink-palace-cornice.webp` | 545 × 545 | 65,336 | No | Frame |
@@ -43,8 +43,16 @@ All frame, door, flower, paper and synthetic couple art was generated with OpenA
 | `pink-palace-butterfly-blush.webp` | 190 × 182 | 16,344 | Yes | Wildlife |
 | `pink-palace-butterfly-copper.webp` | 188 × 190 | 19,502 | Yes | Wildlife |
 | `pink-palace-butterfly-pearl.webp` | 175 × 190 | 20,812 | Yes | Wildlife |
+| `pink-palace-corner-roses.webp` | 570 × 570 | 80,586 | Yes | Botanical |
+| `pink-palace-rose-hem.webp` | 1100 × 365 | 111,568 | Yes | Botanical |
+| `pink-palace-sunbird-emerald-flight.webp` | 448 × 112 | 14,612 | Yes | Four-pose wildlife strip |
+| `pink-palace-sunbird-violet-flight.webp` | 448 × 112 | 14,994 | Yes | Four-pose wildlife strip |
+| `pink-palace-butterfly-morpho-flight.webp` | 448 × 112 | 17,236 | Yes | Four-pose wildlife strip |
+| `pink-palace-butterfly-lacewing-flight.webp` | 448 × 112 | 19,898 | Yes | Four-pose wildlife strip |
 
-The 37 WebP files total 1,841,592 bytes. Wildlife shares eight transparent images across the flight paths. The gallery requests its images as the guest approaches them.
+The 43 WebP files total 2,107,026 bytes. Four transparent strips provide the wing poses used during live flight. The gallery requests its images as the guest approaches them.
+
+The built-in ImageGen prompts specified an isolated diagonal arrangement of dusty cherry roses, ivory lisianthus, peach ranunculus and mauve sweet peas for the palace corners, and a shallow horizontal blush and ivory rose garland with larger floral clusters at either end. Separate transparent atlases generated four wing poses each for emerald and violet sunbirds, and for blue morpho and amber lacewing butterflies. Each strip preserves a steady body position while the wings move.
 
 - `PalaceCeremonyIcon.jsx` contains 13 original, scalable ceremony illustrations. Shared UI controls use the repository's Lucide dependency. Ceremony labels can be changed by the host. [Traditional Khmer wedding](https://ich.unesco.org/en/RL/traditional-khmer-wedding-02325) · [Cambodian Ministry of Information](https://www.information.gov.kh/articles/208018)
 - `PinkPalaceScenes.jsx` lays the original oval rose-gold frame around live Khmer or Latin initials.

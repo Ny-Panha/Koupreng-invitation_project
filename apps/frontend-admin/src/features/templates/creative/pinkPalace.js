@@ -28,7 +28,7 @@ export function pinkPalaceDocument(base) {
     opening: {
       enabled: true, style: "palace-editorial", duration: 8000,
       title: "The Wedding Invitation", titleKm: "សិរីមង្គលអាពាហ៍ពិពាហ៍",
-      label: "Open invitation", labelKm: "សូមគោរពអញ្ជើញ",
+      label: "Open invitation", labelKm: "សូមគោរពអញ្ចើញ",
     },
     host: { accent: true, font: true, visibility: true, motion: true },
     components: [
