@@ -17,7 +17,7 @@ export default function ProgramTimeline({ content = {}, english = String(content
       {day.resolvedDate && <time dateTime={day.resolvedDate}>{formatEventDate(day.resolvedDate, english, numerals, { weekday: 'long' })}</time>}
       {bilingual && !english && day.titleEn && <span lang="en">{day.titleEn}</span>}
     </h3>
-    <ol className="kp-timeline">{day.items.filter(item => item.enabled !== false).map(item => {
+    <ol className="kp-timeline">{day.items.filter(item => item.enabled !== false).map((item, rowIndex) => {
       const timeLabel = <span className="kp-timeline-time"><span>{time(item.time || '')}</span>{item.endTime && <><span aria-hidden="true">–</span><span>{time(item.endTime)}</span></>}{item.period && <small>{PROGRAM_PERIODS[item.period]?.[english ? 1 : 0] || item.period}</small>}</span>;
       const entry = <div className="kp-timeline-copy"><h4>{(english ? item.titleEn : item.titleKm) || item.title || item.titleEn}</h4>
         {bilingual && !english && item.titleEn && <p lang="en">{item.titleEn}</p>}
@@ -25,7 +25,7 @@ export default function ProgramTimeline({ content = {}, english = String(content
         {(english ? item.locationEn || item.location : item.location) && <p>{english ? item.locationEn || item.location : item.location}</p>}
         {bilingual && !english && item.descriptionEn && <p lang="en">{item.descriptionEn}</p>}
       </div>;
-      if (style === 'botanical-road') return <li key={item.id}>
+      if (style === 'botanical-road') return <li key={item.id} style={{ '--ci-current-phase': `${-(rowIndex % 4) * 600}ms` }}>
         <span className="kp-timeline-marker" aria-hidden="true"><BotanicalRoadMarker item={item} ceremonyArt={ceremonyArt} /></span>
         <div className="kp-botanical-card">{timeLabel}{entry}</div>
       </li>;
@@ -41,12 +41,14 @@ export default function ProgramTimeline({ content = {}, english = String(content
 }
 
 function BotanicalRoadMarker({ item, ceremonyArt = {} }) {
-  const curve = "M50 0C50 22 78 24 78 50S50 78 50 100";
+  const curve = "M50 -.5C50 19 82 22 82 50S50 81 50 100.5";
   const iconKey = Object.hasOwn(ceremonyArt, item.id) ? item.id : item.iconKey;
   const icon = item.iconKey === 'none' ? null : Object.hasOwn(ceremonyArt, iconKey) ? ceremonyArt[iconKey] : ceremonyArt.calendar;
   return <>
     <svg className="kp-botanical-road" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none">
+      <path className="kp-botanical-road-edge" d={curve} vectorEffect="non-scaling-stroke" />
       <path className="kp-botanical-road-center" d={curve} vectorEffect="non-scaling-stroke" />
+      <path className="kp-botanical-road-current" d={curve} pathLength="100" vectorEffect="non-scaling-stroke" />
     </svg>
     <span className="kp-botanical-road-stop" data-no-icon={!icon || undefined}>
       {icon && <img className="kp-ceremony-art" src={icon} alt="" loading="lazy" decoding="async" />}

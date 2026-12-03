@@ -11,6 +11,11 @@ const botanical = {
 afterEach(cleanup);
 
 describe("Botanical welcome cover", () => {
+  it("shows the named sample guest only in demo mode", () => {
+    render(<CreativeInvitation document={botanical} language="km" demo />);
+    expect(screen.getByText("លោក រ៉ាន់ ខេវិន និងគ្រួសារ")).toBeInTheDocument();
+  });
+
   it("renders the published cover wording, personalized name, and sole opening action in order", () => {
     const { container } = render(<CreativeInvitation document={botanical} language="km"
       content={{ guestName: "Generic visitor", guest: { guestName: "Botanical Honored Guest" }, musicTrackId: "none" }} />);

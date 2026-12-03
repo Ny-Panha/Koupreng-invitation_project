@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { IoCameraOutline } from 'react-icons/io5';
 import InvitationLightbox from './InvitationLightbox';
 
-export default function GalleryGrid({ images = [], className = '', itemClassName = '', lightboxClassName, useThumbnails = false, onImageClick, emptyMessage = 'រូបភាពអនុស្សាវរីយ៍នឹងបង្ហាញនៅទីនេះ' }) {
+export default function GalleryGrid({ images = [], className = '', itemClassName = '', lightboxClassName, animateLightbox = false, useThumbnails = false, onImageClick, emptyMessage = 'រូបភាពអនុស្សាវរីយ៍នឹងបង្ហាញនៅទីនេះ' }) {
   const [lightboxIndex, setLightboxIndex] = useState(null);
   const items = (images || []).filter(image => typeof image === 'string' ? image : image?.src || image?.url);
   if (!items.length) return <div className="gallery-empty-state" style={{ textAlign: 'center', padding: '32px 16px', color: 'inherit' }}>
@@ -20,6 +20,6 @@ export default function GalleryGrid({ images = [], className = '', itemClassName
         </button>;
       })}
     </div>
-    <InvitationLightbox images={items} index={lightboxIndex} onIndexChange={setLightboxIndex} onClose={() => setLightboxIndex(null)} className={lightboxClassName} />
+    <InvitationLightbox images={items} index={lightboxIndex} onIndexChange={setLightboxIndex} onClose={() => setLightboxIndex(null)} className={lightboxClassName} animatePhotos={animateLightbox} />
   </>;
 }

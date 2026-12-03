@@ -3,7 +3,7 @@ import { ArrowDown, MapPin, Menu, Music2, Pause, Play, Volume2, X } from "lucide
 import { localizedCreativeText, safeCreativeAsset } from "./creativeDocument";
 import { safeDirections } from "../shared/invitationFeatures";
 import { formatEventDate } from "../shared/eventDateTime";
-import { BOTANICAL_CHAPTER_ART } from "./botanicalArtwork";
+import { BOTANICAL_CHAPTER_ART, BOTANICAL_GARDEN_SPRAYS, BOTANICAL_GATE_SPRAYS, BOTANICAL_PAPER_ART, BOTANICAL_TITLE_KM } from "./botanicalArtwork";
 import "./botanical-scenes.css";
 
 function names(content, english) {
@@ -47,8 +47,8 @@ function Sunbird({ asset, className = "" }) {
 }
 
 function GardenButterfly({ asset, distant = false }) {
-  const stock = asset === LEGACY_BUTTERFLY || asset === BIRDWING;
-  const src = stock ? BIRDWING : asset;
+  const stock = asset === LEGACY_BUTTERFLY || asset === BIRDWING || BOTANICAL_PAPER_ART.butterflies.includes(asset);
+  const src = asset === LEGACY_BUTTERFLY ? BIRDWING : asset;
   if (!src) return null;
   return <span className="ci-garden-butterfly" data-distant={distant || undefined} data-articulated={stock || undefined} aria-hidden="true">
     {stock && <>
@@ -76,11 +76,38 @@ export function BotanicalPaperBirds({ asset }) {
   </div>;
 }
 
-export function BotanicalGardenLife({ bird, butterfly }) {
+const PAPER_BIRDS = [
+  [10, .8, 22, "forward"], [21, 7, 24, "back"], [34, 11, 22, "forward"],
+  [46, 3.5, 27, "back"], [59, 16, 24, "forward"], [68, 9, 20, "back"],
+  [80, 5, 23, "forward"], [90, 14, 28, "back"],
+];
+const PAPER_BUTTERFLIES = [
+  [5, 15, 1, 13], [85, 22, 5, 16], [8, 34, 8, 18],
+  [88, 47, 2, 15], [5, 56, 7, 17], [85, 63, 12, 19],
+  [10, 74, 4.5, 16], [89, 82, 1.4, 18], [8, 91, 9.8, 15],
+];
+const PAPER_GLINTS = [
+  [9, 10, 1.3], [91, 17, 3.8], [16, 24, 4.6], [80, 30, 2.3],
+  [7, 39, 5.1], [91, 47, 3.2], [17, 53, 1.8], [87, 58, 4.2],
+  [8, 65, 1], [91, 73, 2.8], [15, 80, 4.9], [89, 91, 3.1],
+];
+
+export function BotanicalGardenLife({ bird, butterfly, glint }) {
+  const birds = bird === SUNBIRD ? [bird, ...BOTANICAL_PAPER_ART.birds] : [bird];
+  const butterflies = butterfly === BIRDWING || butterfly === LEGACY_BUTTERFLY ? BOTANICAL_PAPER_ART.butterflies : [butterfly];
   return <div className="ci-paper-garden-life" aria-hidden="true">
-    <Sunbird className="ci-paper-flyby" asset={bird} />
-    <GardenButterfly asset={butterfly} />
-    <GardenButterfly asset={butterfly} distant />
+    {bird && PAPER_BIRDS.map(([y, delay, time, direction], index) => <span key={y} className="ci-paper-flyby" data-flight={direction}
+      style={{ top: `${y}%`, "--ci-flight-delay": `${delay}s`, "--ci-flight-time": `${time}s` }}>
+      <Sunbird asset={birds[index % birds.length]} />
+    </span>)}
+    {butterfly && PAPER_BUTTERFLIES.map(([x, y, delay, time], index) => <span key={y} className="ci-paper-flutter"
+      style={{ left: `${x}%`, top: `${y}%`, "--ci-flight-delay": `${delay}s`, "--ci-flight-time": `${time}s` }}>
+      <GardenButterfly asset={butterflies[index % butterflies.length]} distant={index % 2 === 0} />
+    </span>)}
+    {glint && PAPER_GLINTS.map(([x, y, delay]) => <span key={y} className="ci-paper-glint"
+      style={{ left: `${x}%`, top: `${y}%`, "--ci-flight-delay": `${delay}s` }}>
+      <Ornament asset={glint} />
+    </span>)}
   </div>;
 }
 
@@ -96,14 +123,12 @@ export function BotanicalCouple({ content, copy }) {
 }
 
 function GardenBlooms({ canopy = false }) {
-  return <div className="ci-gate-blooms" aria-hidden="true">
+  const sprays = canopy ? BOTANICAL_GARDEN_SPRAYS : BOTANICAL_GATE_SPRAYS;
+  return <div className="ci-gate-blooms" data-garden-gate={!canopy || undefined} aria-hidden="true">
     <Ornament className="ci-gate-bloom" asset={BOTANICAL_CHAPTER_ART.bloomLeft} />
     <Ornament className="ci-gate-bloom ci-gate-bloom-far" asset={BOTANICAL_CHAPTER_ART.bloomRight} />
-    {canopy && <>
-      <Ornament className="ci-canopy-flower ci-canopy-flower-left" asset="/creative-assets/frangipani-coral.webp" />
-      <Ornament className="ci-canopy-flower ci-canopy-flower-right" asset="/creative-assets/jasmine-vine.webp" />
-      <Ornament className="ci-canopy-flower ci-canopy-flower-gold" asset="/creative-assets/frangipani-blossoms.webp" />
-    </>}
+    {Object.entries(sprays).map(([slot, asset]) =>
+      <Ornament key={slot} className={`ci-canopy-flower ci-canopy-flower-${slot}`} asset={asset} />)}
   </div>;
 }
 
@@ -152,7 +177,8 @@ export function OrnateCover({ props, content, english, copy, photo, details, sce
     </> : <Ornament className="ci-botanical-petals" asset={props.petals} />)}
     <div className="ci-botanical-title" aria-hidden={approaching || undefined} inert={approaching || undefined}>
       {!saveTitle && !welcome && !approaching && caption && <p>{caption}</p>}
-      <h1 lang={saveTitle ? "en" : undefined} data-cinematic-date={saveTitle || undefined}>
+      <h1 lang={saveTitle ? "en" : undefined} data-cinematic-date={saveTitle || undefined}
+        data-ceremonial-title={(welcome || approaching) && title.trim() === BOTANICAL_TITLE_KM || undefined}>
         {title}{saveTitle && <span className="ci-save-date-reflection" aria-hidden="true">{title}</span>}
       </h1>
       {saveTitle && <div className="ci-save-date-glints" aria-hidden="true">
@@ -162,9 +188,11 @@ export function OrnateCover({ props, content, english, copy, photo, details, sce
       {full && content.eventDate && <p className="ci-botanical-date" lang={saveTitle ? "en" : undefined}>
         {formatEventDate(content.eventDate, saveTitle || english)}
       </p>}
-      {welcome || approaching ? <p className="ci-botanical-guest ci-botanical-guest-frame">
-        <Ornament className="ci-guest-plate" asset={BOTANICAL_CHAPTER_ART.guest} />
-        <span lang={guest ? (/[\u1780-\u17ff]/.test(guest) ? "km" : "en") : undefined}>{guest || copy("Honored Guest", "ភ្ញៀវកិត្តិយស")}</span>
+      {welcome || approaching ? <p className="ci-botanical-guest ci-botanical-guest-frame"
+        style={{ "--ci-guest-art": `url("${BOTANICAL_CHAPTER_ART.guest}")` }}>
+        <span className="ci-guest-name" lang={guest ? (/[\u1780-\u17ff]/.test(guest) ? "km" : "en") : undefined}>
+          {guest || copy("Honored Guest", "ភ្ញៀវកិត្តិយស")}
+        </span>
       </p>
         : !full && guest && <p className="ci-botanical-guest">{guest}</p>}
       {children}
@@ -191,7 +219,7 @@ function CoupleNameLogo({ couple, props }) {
 function BotanicalDoors({ asset, garden }) {
   if (asset !== "/creative-assets/botanical-heritage-gilded-gate.webp") return <Ornament className="ci-botanical-scenegate" asset={asset} />;
   return <div className="ci-botanical-scenegate ci-garden-doors" aria-hidden="true">
-    <Ornament asset={garden} className="ci-gate-through" />
+    {garden && <div className="ci-gate-view"><Ornament asset={garden} className="ci-gate-through" /></div>}
     <Ornament asset={asset} className="ci-gate-posts" />
     <span className="ci-gate-leaf ci-gate-leaf-left"><Ornament asset={asset} /></span>
     <span className="ci-gate-leaf ci-gate-leaf-right"><Ornament asset={asset} /></span>
