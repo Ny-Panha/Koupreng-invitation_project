@@ -2,6 +2,7 @@ import { programDayAnchor, programDayHeading, visibleProgramDays, PROGRAM_PERIOD
 import { formatEventDate, formatEventTime, formatNumerals } from './eventDateTime';
 import './event-sections.css';
 import CeremonyIcon from './CeremonyIcon';
+import PalaceCeremonyIcon from './PalaceCeremonyIcon';
 import { invitationStyles } from './invitationStyles';
 import './invitation-styles.css';
 
@@ -28,6 +29,15 @@ export default function ProgramTimeline({ content = {}, english = String(content
       if (style === 'botanical-road') return <li key={item.id} style={{ '--ci-current-phase': `${-(rowIndex % 4) * 600}ms` }}>
         <span className="kp-timeline-marker" aria-hidden="true"><BotanicalRoadMarker item={item} ceremonyArt={ceremonyArt} /></span>
         <div className="kp-botanical-card">{timeLabel}{entry}</div>
+      </li>;
+      if (style === 'palace-road') return <li key={item.id}>
+        <span className="pp-agenda-marker" aria-hidden="true">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" className="pp-agenda-curve">
+            <path d="M50 -.5C50 17 80 23 80 50S50 81 50 100.5" vectorEffect="non-scaling-stroke" />
+          </svg>
+          {item.iconKey !== "none" && <span className="pp-agenda-icon"><PalaceCeremonyIcon name={item.iconKey} /></span>}
+        </span>
+        <div className="pp-agenda-entry">{timeLabel}{entry}</div>
       </li>;
       return <li key={item.id}>{timeLabel}
         <span className="kp-timeline-marker" aria-hidden="true">{style === 'gold-curve' ? <><svg className="kp-program-curve" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none"><path d="M50 0C50 18 82 20 82 50S50 82 50 100" vectorEffect="non-scaling-stroke" /></svg><i className="kp-curve-dot" /></> : (

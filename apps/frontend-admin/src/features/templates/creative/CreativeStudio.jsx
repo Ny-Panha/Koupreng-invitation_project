@@ -29,10 +29,11 @@ const NATIVE_SECTIONS = {
   story: ["Story", "រឿងរ៉ាវ"], wishes: ["Wedding wishes", "ពាក្យជូនពរ"],
 };
 
-function OpeningSettings({ document, update, assets, contract, preview, copy }) {
+function OpeningSettings({ document, update, assets, contract, preview, scrub, seek, editStage, copy }) {
   const opening = document.opening || {};
   const gate = opening.style === "ceremonial-gate";
   const botanical = opening.style === "botanical-cinematic";
+  const palace = opening.style === "palace-editorial";
   const set = (key, value) => update(current => ({ ...current, opening: changedField(current.opening, key, value) }));
   const artworkKey = gate ? "gateArtwork" : "artwork";
   return <div className="cs-property-fields">
@@ -53,9 +54,19 @@ function OpeningSettings({ document, update, assets, contract, preview, copy }) 
           placeholder={gate && key === "titleKm" ? "សិរីសួរស្តី" : undefined} onChange={event => set(key, event.target.value || undefined)} /></label>)}
       {gate && <p>{copy("The invitation displays the event name below the greeting.", "សំបុត្រអញ្ជើញបង្ហាញឈ្មោះកម្មវិធីក្រោមពាក្យស្វាគមន៍។")}</p>}
       <label>{copy("Opening duration (ms)", "រយៈពេលបើក (ms)")}<input type="number" min={0} max={botanical ? 30000 : 8000} step={50}
-        value={opening.duration ?? (botanical ? 4300 : gate ? 1100 : 900)} onChange={event => event.target.validity.valid && event.target.value && set("duration", event.target.valueAsNumber)} /></label>
-      <Property name="opening" rule="image" value={opening[artworkKey]} change={value => set(artworkKey, value)} copy={copy}
-        options={{ image: assets.filter(asset => asset.kind === "image") }} />
+        value={opening.duration ?? (botanical ? 4300 : palace ? 8000 : gate ? 1100 : 900)} onChange={event => event.target.validity.valid && event.target.value && set("duration", event.target.valueAsNumber)} /></label>
+      {palace ? <fieldset className="cs-property-fields">
+        <legend>{copy("Palace preview timeline", "បន្ទាត់ពេលវេលាវិមាន")}</legend>
+        <label>{copy("Opening position", "ទីតាំងចលនាបើក")} <output>{((seek ?? 0) / 1000).toFixed(2)} s</output>
+          <input type="range" min={0} max={opening.duration || 8000} step={50} value={seek ?? 0}
+            onChange={event => scrub(event.target.valueAsNumber)} /></label>
+        <div className="cs-property-fields">
+          {[["Cover", "គម្រប", 0], ["Doors", "ទ្វារ", .31], ["Names", "ឈ្មោះ", .60], ["Return", "ត្រឡប់", .91]].map(([en, km, fraction]) =>
+            <button type="button" key={en} onClick={() => scrub(Math.round((opening.duration || 8000) * fraction))}>{copy(en, km)}</button>)}
+        </div>
+        <button type="button" onClick={editStage}>{copy("Edit palace layers and timing", "កែស្រទាប់ និងពេលវេលាវិមាន")}</button>
+      </fieldset> : <Property name="opening" rule="image" value={opening[artworkKey]} change={value => set(artworkKey, value)} copy={copy}
+        options={{ image: assets.filter(asset => asset.kind === "image") }} />}
       <button type="button" onClick={preview}><Play size={15} aria-hidden="true" />{copy("Preview opening", "មើលលំដាប់បើក")}</button>
     </>}
   </div>;
@@ -209,6 +220,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
   const [timeline, setTimeline] = useState(false);
   const [replay, setReplay] = useState(0);
   const [openingPreview, setOpeningPreview] = useState(0);
+  const [palaceSeek, setPalaceSeek] = useState(null);
   const [playing, setPlaying] = useState(0);
   const [feedback, setFeedback] = useState("");
   const [confirmPublish, setConfirmPublish] = useState(false);
@@ -264,6 +276,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
   };
   const previewOpening = () => {
     stopPlayback();
+    setPalaceSeek(null);
     setEditing(false);
     setOpeningPreview(value => value + 1);
     setCompactView("canvas");
@@ -279,8 +292,10 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
     valid: copy("Ready to publish", "រួចរាល់សម្រាប់ផ្សាយ"), published: copy("Published", "បានផ្សាយ"), rolledBack: copy("Version activated", "បានធ្វើឱ្យកំណែសកម្ម"),
   }[status.phase];
   const openPanel = tab => { setPanel(tab); setCompactView("library"); if (tab === "motion") setTimeline(true); };
-  const add = type => insert(makeNode(type), selected?.node.type === "GROUP" ? selected.node.id : selected?.parent,
-    selected?.node.type === "GROUP" || !selected ? undefined : selected.index + 1);
+  const add = type => {
+    const container = selected?.node.type === "GROUP" || selected?.node.type === "PALACE_STAGE" && ["PALACE_LAYER", "PALACE_MONOGRAM"].includes(type);
+    return insert(makeNode(type), container ? selected.node.id : selected?.parent, container || !selected ? undefined : selected.index + 1);
+  };
   const actions = selected ? {
     up: selected.index > 0 ? () => place(selected.node.id, selected.parent, selected.index - 1) : null,
     down: selected.index < (selected.parent ? flat.find(item => item.node.id === selected.parent)?.node.children.length : doc.components.length) - 1
@@ -459,7 +474,13 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
               { asset: asset.url, alt: asset.alt || asset.name }), selected?.parent)} />}
           {panel === "typography" && <CreativeFontStudioPanel document={doc} update={update} contract={contract} copy={copy} />}
           {panel === "theme" && <CreativeTheme document={doc} change={update} contract={contract} copy={copy} />}
-          {panel === "motion" && <OpeningSettings document={doc} update={update} assets={insertableAssets} contract={contract} preview={previewOpening} copy={copy} />}
+          {panel === "motion" && <OpeningSettings document={doc} update={update} assets={insertableAssets} contract={contract} preview={previewOpening} copy={copy}
+            seek={palaceSeek} scrub={value => { setEditing(true); setPalaceSeek(value); setCompactView("canvas"); }}
+            editStage={() => {
+              setPalaceSeek(null);
+              const stage = flat.find(({ node }) => node.type === "PALACE_STAGE");
+              if (stage) selectCanvas(stage.node.id);
+            }} />}
           {panel === "settings" && <div className="cs-property-fields">
             <dl className="cs-template-info"><dt>{copy("Public code", "លេខកូដសាធារណៈ")}</dt><dd>{template.code}</dd>
               <dt>{copy("Access", "សិទ្ធិប្រើប្រាស់")}</dt><dd>{template.premium ? `${copy("Premium", "ប្រណីត")} · ${template.price} ${template.currency}` : copy("Free", "ឥតគិតថ្លៃ")}</dd>
@@ -486,6 +507,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
           </div>}
         </aside>
         <CreativeStudioCanvas document={doc} device={device} zoom={zoom} editing={editing} previewLocale={locale} selected={selection}
+          palaceSeek={editing && panel === "motion" ? palaceSeek : null}
           previewKey={`${editing}:${locale}:${openingPreview}`} select={selectCanvas} replay={replay} showComponents={() => openPanel("components")} dragging={dragging} copy={copy}
           changeZoom={setZoom} clearSelection={() => select(null)} />
         {!inspectorCollapsed && (

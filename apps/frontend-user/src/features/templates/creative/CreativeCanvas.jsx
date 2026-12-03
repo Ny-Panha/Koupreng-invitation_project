@@ -110,6 +110,8 @@ export default function CreativeCanvas() {
     content={host ? { ...preview, hasHostContent: true } : stressDemo} premium={host && preview.creativePremium === true}
     demo={!host && !stressDemo} language={String(preview.languageMode || "KH").toLowerCase()}
     editor={!host && preview.creativeEdit === true} selected={preview.creativeSelected} forceOpen={forceOpen}
+    sampleMedia={!host} palaceSeek={!host && preview.creativeEdit === true && Number.isFinite(preview.creativePalaceSeek)
+      ? Math.max(0, Math.min(preview.creativeDocument.opening?.duration ?? 8000, preview.creativePalaceSeek)) : undefined}
     replay={Number.isSafeInteger(preview.creativeReplay) ? preview.creativeReplay : 0} labels={labels}
     onSelect={elementId => postPreviewMessage({ type: "SELECT_TARGET_ELEMENT", elementId }, channel)} />;
 }

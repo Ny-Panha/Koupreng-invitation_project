@@ -530,6 +530,9 @@ final class OpenApiExamples {
             case "AdminTemplatePremiumRequest" -> one("markPremium", "Change the premium classification", """
                     {"premium":true}
                     """);
+            case "AdminTemplateFeaturedRequest" -> one("featureTemplate", "Feature an active template in catalog discovery", """
+                    {"featured":true}
+                    """);
             case "AdminInvitationModerationRequest" -> one("hideInvitation", "Hide an invitation after review", """
                     {"status":"HIDDEN","reason":"Fictional moderation example"}
                     """);

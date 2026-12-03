@@ -5593,6 +5593,39 @@ paths:
                 $ref: "#/components/schemas/ApiResponseAdminTemplateResponse"
       security:
       - bearerAuth: []
+  /api/v1/admin/templates/{templateId}/featured:
+    patch:
+      tags:
+      - Administration
+      summary: Update Template Featured
+      operationId: updateTemplateFeatured
+      parameters:
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminTemplateFeaturedRequest"
+            examples:
+              featureTemplate:
+                summary: Feature an active template in catalog discovery
+                value:
+                  featured: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseAdminTemplateResponse"
+      security:
+      - bearerAuth: []
   /api/v1/admin/templates/{templateId}/deactivate:
     patch:
       tags:
@@ -6006,6 +6039,19 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponsePublicTemplateResponse"
+  /api/v1/templates/version:
+    get:
+      tags:
+      - Templates
+      summary: Get Catalog Version
+      operationId: getCatalogVersion
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseMapStringObject"
   /api/v1/templates/slug/{code}:
     get:
       tags:
@@ -6082,6 +6128,68 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseListTemplateRecommendationResponse"
+  /api/v1/templates/browse:
+    get:
+      tags:
+      - Templates
+      summary: Browse Templates
+      operationId: browseTemplates
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: tier
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: lang
+        in: query
+        required: false
+        schema:
+          type: string
+        example: km
+      - name: featured
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          default: curated
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+        example: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 12
+        example: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponsePublicTemplateBrowseResponse"
   /api/v1/template-payments/{orderCode}:
     get:
       tags:
@@ -10261,6 +10369,8 @@ components:
           type: string
         premium:
           type: boolean
+        featured:
+          type: boolean
         status:
           type: string
         sortOrder:
@@ -10329,11 +10439,24 @@ components:
           type: string
         premium:
           type: boolean
+        featured:
+          type: boolean
         status:
           type: string
         sortOrder:
           type: integer
           format: int32
+        activeVersionId:
+          type: integer
+          format: int64
+        activeVersionNumber:
+          type: integer
+          format: int32
+        publishedAt:
+          type: string
+          format: date-time
+        hasUnpublishedDraft:
+          type: boolean
         primaryColor:
           type: string
         secondaryColor:
@@ -12711,6 +12834,11 @@ components:
       properties:
         premium:
           type: boolean
+    AdminTemplateFeaturedRequest:
+      type: object
+      properties:
+        featured:
+          type: boolean
     UpdateMetadata:
       type: object
       properties:
@@ -12769,6 +12897,8 @@ components:
           maxItems: 3
           minItems: 0
           uniqueItems: true
+        featured:
+          type: boolean
       required:
       - category
       - currency
@@ -12877,6 +13007,9 @@ components:
         creativeVersionId:
           type: integer
           format: int64
+        creativeVersionNumber:
+          type: integer
+          format: int32
         creativeDocument:
           type: string
         category:
@@ -12896,6 +13029,14 @@ components:
           type: string
         premium:
           type: boolean
+        featured:
+          type: boolean
+        sortOrder:
+          type: integer
+          format: int32
+        publishedAt:
+          type: string
+          format: date-time
         price:
           type: number
         currency:
@@ -12936,6 +13077,19 @@ components:
         timestamp:
           type: string
           format: date-time
+    ApiResponseMapStringObject:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: object
+          additionalProperties: {}
+        timestamp:
+          type: string
+          format: date-time
     ApiResponseListTemplateRecommendationResponse:
       type: object
       properties:
@@ -12960,6 +13114,60 @@ components:
           format: int32
         styleMatch:
           type: boolean
+    ApiResponsePublicTemplateBrowseResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/PublicTemplateBrowseResponse"
+        timestamp:
+          type: string
+          format: date-time
+    CatalogStats:
+      type: object
+      properties:
+        total:
+          type: integer
+          format: int64
+        free:
+          type: integer
+          format: int64
+        premium:
+          type: integer
+          format: int64
+        featured:
+          type: integer
+          format: int64
+    PublicTemplateBrowseResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicTemplateResponse"
+        total:
+          type: integer
+          format: int64
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalPages:
+          type: integer
+          format: int32
+        catalogVersion:
+          type: integer
+          format: int64
+        catalogUpdatedAt:
+          type: string
+          format: date-time
+        stats:
+          $ref: "#/components/schemas/CatalogStats"
     ApiResponseTemplatePaymentStatusResponse:
       type: object
       properties:
@@ -14696,19 +14904,6 @@ components:
           - ARCHIVED
         designJson:
           type: string
-    ApiResponseMapStringObject:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          type: object
-          additionalProperties: {}
-        timestamp:
-          type: string
-          format: date-time
     ApiResponseListEventResponse:
       type: object
       properties:

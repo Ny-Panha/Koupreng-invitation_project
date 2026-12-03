@@ -187,10 +187,10 @@ export default function CreativeCreation({ contract, copy, assets }) {
   const changedCode = useRef(false);
   const startersList = useMemo(() => resolveStarters(contract), [contract]);
   const [step, setStep] = useState(0);
-  const [starter, setStarter] = useState(() => startersList[0]);
+  const [starter, setStarter] = useState(() => startersList.find(item => item.id === "") || startersList[0]);
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
-  const [premium, setPremium] = useState(() => Boolean(startersList[0]?.premium));
+  const [premium, setPremium] = useState(() => Boolean(starter?.premium));
   const [identity, setIdentity] = useState(defaultIdentity);
   const [status, setStatus] = useState({ busy: false, error: "" });
   const [dark, setDark] = useState(() => {

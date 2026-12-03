@@ -790,7 +790,9 @@ test("Royal Botanical Heritage goes from editable starter to a personalized gues
     }
     await view.getByRole("button", { name: "Replay opening" }).click();
     await expect(open).toBeFocused();
-    await cover.getByRole("button", { name: "Invitation details" }).click();
+    await expect(cover.getByRole("button", { name: "Invitation details" })).toHaveCount(0);
+    await open.press("Enter");
+    if (reducedMotion === "no-preference") await cover.getByRole("button", { name: "Skip opening" }).press("Enter");
     await expect(cover).toHaveCount(0);
     await context.close();
   }
@@ -815,6 +817,188 @@ test("Royal Botanical Heritage goes from editable starter to a personalized gues
   await archivedGuest.goto(guestUrl);
   await expect(archivedGuest.getByText("Royal Garden Guest", { exact: true })).toBeVisible();
   await archivedGuest.close();
+  await request.dispose();
+});
+
+test("Pink Palace Editorial publishes an independent design and renders a personalized wedding", async ({ page, browser, playwright }) => {
+  test.setTimeout(180000);
+  test.skip(!process.env.CREATIVE_MYSQL || !process.env.CREATIVE_DB_USER, "Pink Palace acceptance requires the disposable MySQL fixture");
+  const request = await playwright.request.newContext();
+  const adminHeaders = await signedIn(request, adminCredentials);
+  const login = await request.post(`${api}/auth/login`, { data: hostCredentials });
+  expect(login.ok()).toBe(true);
+  const { accessToken, user: owner } = await login.json();
+  const hostHeaders = { Authorization: `Bearer ${accessToken}` };
+  const suffix = randomUUID().slice(0, 8);
+  const title = `Pink Palace Editorial ${suffix}`;
+  const code = `creative-pink-palace-editorial-${suffix}`;
+  const botanical = () => request.get(`${api}/templates/slug/creative-botanical-heritage`);
+  const original = await botanical();
+  const originalCatalog = { status: original.status(), body: (await original.json()).data };
+
+  await page.addInitScript(() => localStorage.setItem("koupreng.admin.lang", "en"));
+  await page.goto(`${admin}/login?next=/templates/new`);
+  await page.locator("#identifier").fill(adminCredentials.identifier);
+  await page.locator("#password").fill(adminCredentials.password);
+  await page.locator("button[type=submit]").click();
+  await expect(page).toHaveURL(/\/templates\/new$/);
+  await page.getByRole("button", { name: /Pink Palace Editorial/ }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByLabel("Template name").fill(title);
+  await page.getByLabel("Catalog price").fill("12");
+  await page.getByRole("button", { name: "Create draft" }).click();
+  await expect(page).toHaveURL(/\/templates\/\d+$/);
+  const id = Number(page.url().split("/").at(-1));
+  if (originalCatalog.body) expect(id).not.toBe(originalCatalog.body.id);
+  expect((await request.get(`${api}/templates/${id}`)).status()).toBe(404);
+  expect((await request.get(`${api}${studio}/${id}`, { headers: hostHeaders })).status()).toBe(403);
+
+  const canvas = page.frameLocator('iframe[title="Live invitation preview"]');
+  await expect(canvas.locator(".pp-content-monogram")).toBeAttached({ timeout: 15000 });
+  await capture(page, "pink-palace-editor");
+  const panels = page.getByRole("navigation", { name: "Creative Studio panels" });
+  await panels.getByRole("button", { name: "Motion", exact: true }).click();
+  await page.getByRole("button", { name: "Doors", exact: true }).click();
+  await expect(canvas.locator('.pp-opening[data-seeking="true"]')).toBeVisible();
+  await expect.poll(() => canvas.locator('.pp-opening [data-slot="door-left"]').evaluate(node => getComputedStyle(node).transform)).toMatch(/^matrix3d/);
+  await capture(page, "pink-palace-editor-door", "allow");
+  await page.getByRole("button", { name: "Names", exact: true }).click();
+  await expect(canvas.locator('.pp-opening')).toHaveAttribute("data-seek-position", "4800");
+  await expect(canvas.locator(".pp-names strong").first()).toHaveCSS("opacity", "1");
+  await capture(page, "pink-palace-editor-names", "allow");
+  await page.getByRole("button", { name: "Cover", exact: true }).click();
+  await expect(canvas.locator('.pp-opening')).toHaveAttribute("data-seek-position", "0");
+  await expect(canvas.locator(".pp-names")).toHaveCount(0);
+  await page.getByRole("button", { name: "Edit palace layers and timing" }).click();
+  await page.getByLabel(/door swing angle/i).fill("74");
+  await page.getByRole("button", { name: "Save draft", exact: true }).click();
+  await expect(page.getByText("Draft saved", { exact: true })).toBeVisible();
+  const draft = await data(await request.get(`${api}${studio}/${id}`, { headers: adminHeaders }));
+  expect(draft.document.components.find(node => node.type === "PALACE_STAGE").props.doorAngle).toBe(74);
+  await page.reload();
+  await expect(canvas.locator(".pp-content-monogram")).toBeAttached({ timeout: 15000 });
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await page.getByRole("button", { name: "Publish to catalog", exact: true }).click();
+  await expect(page.getByText("Published", { exact: true })).toBeVisible();
+  const listing = await data(await request.get(`${api}/templates/${id}`));
+  expect(listing).toMatchObject({ code, premium: true, price: 12 });
+  await data(await request.patch(`${api}/admin/templates/${id}/featured`, { headers: adminHeaders, data: { featured: true } }));
+
+  const discovery = await browser.newPage({ viewport: { width: 1200, height: 800 } });
+  await discovery.addInitScript(() => localStorage.setItem("koupreng.lang", "en"));
+  for (const path of ["/", "/templates"]) {
+    await discovery.goto(`${user}${path}`);
+    await expect(discovery.getByText(title, { exact: true }).first()).toBeVisible();
+  }
+  await discovery.goto(`${user}/login`);
+  await discovery.locator('input[autocomplete="username"]').fill(hostCredentials.identifier);
+  await discovery.locator('input[autocomplete="current-password"]').fill(hostCredentials.password);
+  await discovery.locator('.auth-form button[type="submit"]').click();
+  await expect(discovery).not.toHaveURL(/\/login/);
+  await discovery.goto(`${user}/templates/browse?q=${encodeURIComponent(title)}`);
+  await expect(discovery.getByText(title, { exact: true }).first()).toBeVisible();
+  await discovery.goto(`${user}/app/events/new?template=${code}`);
+  await expect(discovery.getByText(title, { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await discovery.setViewportSize({ width: 390, height: 844 });
+  await discovery.goto(`${user}/templates/${code}?embed=demo`);
+  await expect(discovery.locator(".pp-opening")).toBeVisible();
+  await expect.poll(() => discovery.locator('.pp-opening [data-slot="arch"] img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  await discovery.evaluate(() => document.fonts.ready.then(() => null));
+  await capture(discovery, "pink-palace-poster");
+  await discovery.getByRole("button", { name: "Read in Khmer" }).press("Enter");
+  await expect(discovery.locator(".creative-invitation")).toHaveAttribute("lang", "km");
+  await capture(discovery, "pink-palace-khmer");
+  for (const [width, height] of [...viewports, [375, 812]]) {
+    await discovery.setViewportSize({ width, height });
+    const open = discovery.locator(".pp-open");
+    const position = await open.boundingBox();
+    expect(position?.height).toBeGreaterThanOrEqual(44);
+    expect(position.y + position.height).toBeLessThanOrEqual(height);
+    expect(await discovery.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  }
+  await discovery.close();
+
+  const input = { templateId: id, title: "Dara and Soriya", eventType: "WEDDING", eventDate: "2028-11-19", eventTime: "17:00",
+    groomName: "Dara Test", brideName: "Soriya Test", venueName: "Palace Garden", venueAddress: "Phnom Penh",
+    languageMode: "EN", visibility: "PUBLIC" };
+  expect((await request.post(`${api}/invitations`, { headers: hostHeaders, data: input })).status()).toBe(403);
+  grantFixtureAccess(owner, id);
+  const event = await data(await request.post(`${api}/invitations`, { headers: hostHeaders, data: {
+    ...input, contentJson: JSON.stringify({ invitationStyleV1: { groomShortNameEn: "Dara", brideShortNameEn: "Soriya" },
+      family: { groomParents: ["Dara family"], brideParents: ["Soriya family"] },
+      schedule: [{ id: "palace-blessing", title: "Family blessing", time: "17:30", day: 1 }],
+    }),
+  } }), 201);
+  expect(event.creativeVersionId).toBe(listing.creativeVersionId);
+  const guest = await data(await request.post(`${api}/invitations/${event.id}/guests`, { headers: hostHeaders,
+    data: { guestName: "Honored Palace Guest", seatCount: 1 } }), 201);
+  await data(await request.patch(`${api}/invitations/${event.id}/publish`, { headers: hostHeaders }));
+  const guestUrl = `${user}/i/${event.slug}?token=${encodeURIComponent(guest.inviteToken)}`;
+  const guestContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const view = await guestContext.newPage();
+  await view.goto(guestUrl);
+  const cover = view.locator(".pp-opening");
+  await expect(cover.getByText("Honored Palace Guest", { exact: true })).toBeVisible();
+  await expect.poll(() => view.locator("audio").evaluate(node => node.paused)).toBe(true);
+  const audit = await new AxeBuilder({ page: view }).include(".pp-opening").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(audit.violations.map(violation => violation.id)).toEqual([]);
+  await capture(view, "pink-palace-guest-cover");
+  await cover.getByRole("button", { name: "Open invitation" }).press("Enter");
+  await expect(view.getByRole("button", { name: "Skip opening" })).toBeFocused();
+  await expect(cover.locator(".pp-names strong")).toHaveText(["Dara", "Soriya"]);
+  await expect(view.getByRole("region", { name: "Invitation content" })).toBeFocused({ timeout: 12000 });
+  await expect(view.getByText("Family blessing", { exact: true })).toBeVisible();
+  await expect(view.locator('.ci-composition img[src*="pink-palace-memory"]')).toHaveCount(0);
+  await expect.poll(() => view.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  await capture(view, "pink-palace-guest-invitation");
+  await view.getByRole("button", { name: "Invitation sections" }).press("Enter");
+  await expect(view.getByRole("dialog", { name: "Invitation sections" }).getByRole("link", { name: "The Venue" })).toBeVisible();
+  await view.keyboard.press("Escape");
+  await expect(view.getByRole("button", { name: "Invitation sections" })).toBeFocused();
+  const copy = await data(await request.post(`${api}${studio}/${id}/duplicate`, {
+    headers: adminHeaders, data: { name: `${title} draft copy` },
+  }), 201);
+  expect(copy.template.id).not.toBe(id);
+  expect(copy.document).toEqual(draft.document);
+  await page.goto(`${admin}/templates/${copy.template.id}`);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("button", { name: "Delete draft template" }).click();
+  await page.getByRole("button", { name: "Delete draft", exact: true }).click();
+  await expect(page).toHaveURL(/\/templates$/);
+  const history = await data(await request.get(`${api}${studio}/${id}/versions`, { headers: adminHeaders }));
+  expect(history[0].id).toBe(listing.creativeVersionId);
+  const publishedDraft = await data(await request.get(`${api}${studio}/${id}`, { headers: adminHeaders }));
+  const updatedDocument = { ...draft.document, opening: { ...draft.document.opening, title: "A wedding in spring" } };
+  const revision = version => request.put(`${api}${studio}/${id}`, { headers: adminHeaders,
+    data: { name: title, revision: version, document: updatedDocument } });
+  expect((await revision(draft.revision)).status()).toBe(409);
+  const revised = await data(await revision(publishedDraft.revision));
+  const second = await data(await request.post(`${api}${studio}/${id}/publish`, { headers: adminHeaders, data: { revision: revised.revision } }));
+  expect(second.activeVersionId).not.toBe(listing.creativeVersionId);
+  const newerEvent = await data(await request.post(`${api}/invitations`, { headers: hostHeaders,
+    data: { ...input, title: "Another Palace wedding" } }), 201);
+  expect(newerEvent.creativeVersionId).toBe(second.activeVersionId);
+  await view.emulateMedia({ reducedMotion: "reduce" });
+  await view.goto(guestUrl);
+  await expect(cover.getByRole("heading", { name: "The Wedding Invitation" })).toBeVisible();
+  await cover.getByRole("button", { name: "Open invitation" }).press("Enter");
+  await expect(view.getByRole("region", { name: "Invitation content" })).toBeFocused();
+  const restored = await data(await request.post(`${api}${studio}/${id}/versions/${listing.creativeVersionId}/restore?activate=true`, {
+    headers: adminHeaders, data: { revision: second.revision },
+  }));
+  expect(restored.activeVersionId).toBe(listing.creativeVersionId);
+  expect((await request.delete(`${api}/admin/templates/${id}`, { headers: adminHeaders })).status()).toBe(409);
+  await page.goto(`${admin}/templates/${id}`);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("button", { name: "Archive template" }).click();
+  await page.getByRole("button", { name: "Archive", exact: true }).click();
+  await expect(page).toHaveURL(/\/templates$/);
+  expect((await request.get(`${api}/templates/${id}`)).status()).toBe(404);
+  await view.goto(guestUrl);
+  await expect(cover.getByText("Honored Palace Guest", { exact: true })).toBeVisible();
+  const current = await botanical();
+  expect({ status: current.status(), body: (await current.json()).data }).toEqual(originalCatalog);
+  await guestContext.close();
   await request.dispose();
 });
 

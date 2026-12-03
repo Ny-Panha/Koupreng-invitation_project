@@ -30,13 +30,20 @@ export function getStudioTemplateProfile(template, { eventType = 'WEDDING', lang
       family: eventType === "WEDDING" && types.has("FAMILY"), story: types.has("STORY"), dressCode: types.has("DRESS_CODE") };
     const botanicalMusic = resolution.creative.opening?.style === "botanical-cinematic" &&
       components.some(node => node.type === "ORNATE_COVER" && node.props.scalloped);
-    if (botanicalMusic) features.music = true;
+    const palace = resolution.creative.opening?.style === "palace-editorial";
+    const palaceMusic = palace && components.some(node => node.type === "PALACE_STAGE" && node.props.musicEnabled !== false);
+    if (botanicalMusic || palaceMusic) features.music = true;
+    if (palace) {
+      features.invitation = components.some(node => node.id === "palace-wording" && node.type === "CUSTOM_TEXT");
+      features.closing = types.has("CLOSING");
+    }
     const advanced = template.premium === true && premiumAllowed;
     const hasAdvanced = advanced && Object.values(resolution.creative.host || {}).includes(true);
     const flow = getLocalizedTemplateFormFlow(template, language);
-    return { ...flow, features, creativeDocument: resolution.creative, botanicalMusic,
+    return { ...flow, features, creativeDocument: resolution.creative, botanicalMusic, palaceMusic,
       mode: advanced ? "advanced" : "simple",
-      sectionOrder: ["eventInfo", "languageMode", ...Object.keys(features).filter(key => features[key]), ...(hasAdvanced ? ["appearance"] : [])] };
+      sectionOrder: ["eventInfo", "languageMode", ...Object.keys(features).filter(key => features[key]),
+        ...(palace && advanced ? ["palaceNames"] : []), ...(hasAdvanced ? ["appearance"] : [])] };
   }
   const renderer = resolution.component;
   const nativeCode = resolution.native?.nativeRenderer;
@@ -88,7 +95,7 @@ export function studioEnabledSections(form, profile) {
     gift: supports('khqr') && Boolean(form.khqrDollar?.qrUrl || form.khqrDollar?.accountNumber
       || form.khqrRiel?.qrUrl || form.khqrRiel?.accountNumber || form.gift?.length),
     rsvp: authored.rsvp !== false,
-    music: supports('music') && form.musicTrackId !== 'none' && Boolean(form.musicUrl || profile.botanicalMusic),
+    music: supports('music') && form.musicTrackId !== 'none' && Boolean(form.musicUrl || profile.botanicalMusic || profile.palaceMusic),
   };
 }
 

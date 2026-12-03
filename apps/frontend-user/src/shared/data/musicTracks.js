@@ -3,6 +3,8 @@ import waitingDay from "../../assets/music/ថ្ងៃដែលរង់ចា�
 
 export const BOTANICAL_MUSIC_TRACK_ID = "chiwawa-pure-love";
 export const BOTANICAL_MUSIC_URL = encodeURI("/music/CHIWAWA_ស្នេហ៍បរិសុទ្ធ_Seng_&_Cho.mp3");
+export const PALACE_MUSIC_TRACK_ID = "pink-palace-courtyard";
+export const PALACE_MUSIC_URL = "/music/pink-palace-courtyard.mp3";
 
 /**
  * Wedding background music tracks.
@@ -38,6 +40,12 @@ export const MUSIC_TRACKS = [
         name: "ស្នេហ៍បរិសុទ្ធ — Seng & Cho",
         description: "Royal Botanical Heritage soundtrack",
         url: BOTANICAL_MUSIC_URL,
+    },
+    {
+        id: PALACE_MUSIC_TRACK_ID,
+        name: "Petals in the Courtyard",
+        description: "Original instrumental for Pink Palace Editorial",
+        url: PALACE_MUSIC_URL,
     },
     {
         id: "none",

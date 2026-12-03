@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-export function useTemplateMusicController(src) {
+export function useTemplateMusicController(src, volume = 0.5) {
     const audioRef = useRef(null);
     const sourceRef = useRef(src || "");
     const requestRef = useRef(0);
@@ -57,7 +57,7 @@ export function useTemplateMusicController(src) {
         if (statusRef.current === "loading") return false;
         const request = ++requestRef.current;
         updateStatus("loading");
-        audio.volume = 0.5;
+        audio.volume = volume;
         try {
             await audio.play();
             // A source change, pause or unmount invalidates pending play promises.
@@ -68,7 +68,7 @@ export function useTemplateMusicController(src) {
             if (request === requestRef.current) updateStatus("error");
             return false;
         }
-    }, [updateStatus]);
+    }, [updateStatus, volume]);
 
     const pause = useCallback(() => {
         const audio = audioRef.current;

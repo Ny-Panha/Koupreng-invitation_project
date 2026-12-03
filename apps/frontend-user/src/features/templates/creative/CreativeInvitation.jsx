@@ -5,7 +5,7 @@ import GalleryGrid from "../shared/Gallery/GalleryGrid";
 import ProgramTimeline from "../shared/ProgramTimeline";
 import SaveTheDate from "../shared/SaveTheDate";
 import FamilyNames from "../shared/FamilyNames";
-import { BOTANICAL_MUSIC_URL } from "@/shared/data/musicTracks";
+import { BOTANICAL_MUSIC_URL, MUSIC_TRACKS, PALACE_MUSIC_URL } from "@/shared/data/musicTracks";
 import { ROYAL_GARDEN_DEMO_PHOTOS } from "../shared/royalGardenDemo";
 import { KHMER_CELESTIAL_TEMPLATE, KHMER_FLORAL_GOLD_TEMPLATE } from "../data/templatesData";
 import { KHMER_CELESTIAL_PROGRAMME } from "../shared/khmerCelestialProgramme";
@@ -14,9 +14,10 @@ import TemplateRsvp from "../experience/components/sections/TemplateRsvp";
 import { useTemplateMusicController } from "../experience/hooks/useTemplateMusicController";
 import { safeIntroMedia } from "../shared/cinematicIntro";
 import { formatEventDate, formatEventTime } from "../shared/eventDateTime";
-import { compatibleCreativeOverrides, creativeAssetInfo, creativeComponents, localizedCreativeText, safeCreativeAsset } from "./creativeDocument";
+import { compatibleCreativeOverrides, creativeAssetInfo, creativeComponents, isPalacePresentation, localizedCreativeText, safeCreativeAsset } from "./creativeDocument";
 import { BotanicalCouple, BotanicalEmblem, BotanicalGardenLife, BotanicalMusicButton, BotanicalNavigation, BotanicalPaperBirds, CreativeMap, OrnateCover } from "./BotanicalScenes";
 import { BOTANICAL_CEREMONY_ART, BOTANICAL_CHAPTER_ART, BOTANICAL_GARDEN_SPRAYS, BOTANICAL_TITLE_KM } from "./botanicalArtwork";
+import { PalaceControls, PalaceCountdown, PalaceFrame, PalaceMonogram, PalaceNavigation, PalaceOpenIcon, PalaceOpening } from "./PinkPalaceScenes";
 import "./creative-invitation.css";
 import "./creative-fonts.css";
 
@@ -25,9 +26,10 @@ const BREAKPOINTS = [["mobile", "m"], ["tablet", "t"], ["desktop", "d"]];
 const NAV = { EVENT_DETAILS: [CalendarDays, "Details", "កាលបរិច្ឆេទ"], SCHEDULE: [List, "Agenda", "កម្មវិធី"],
   MAP: [MapPin, "Venue", "ទីតាំង"], GALLERY: [Images, "Photos", "រូបថត"], RSVP: [Heart, "RSVP", "វត្តមាន"] };
 const BOTANICAL_NAV = { ...NAV, COUNTDOWN: [Timer, "Calendar", "ប្រតិទិន"], BANK_QR: [Gift, "Gifts", "ចំណងដៃ"], STORY: [BookOpen, "Letter", "លិខិត"] };
+const PALACE_NAV = { ...BOTANICAL_NAV, WISHES: [Heart, "Wishes", "ពាក្យជូនពរ"], CLOSING: [BookOpen, "Thank you", "អំណរគុណ"] };
 
 const font = key => key && (FONTS[key] ?? `var(--creative-font-${key})`);
-const EDITORIAL_IMAGES = ["asset", "assetTwo", "assetThree", "assetFour", "assetFive", "assetSix", "assetSeven"];
+const EDITORIAL_IMAGES = ["asset", "assetTwo", "assetThree", "assetFour", "assetFive", "assetSix", "assetSeven", "assetEight"];
 const BOTANICAL_SECTION_REVEALS = ["COUNTDOWN", "MAP", "GALLERY", "BANK_QR", "STORY", "RSVP", "WISHES"];
 
 function galleryImages(content, props, english, useSample, demo) {
@@ -80,6 +82,27 @@ function botanicalDemo(locale) {
       : "From the day we met to the day we chose to share our lives, our love has grown through respect, understanding, and the warmth of our families.",
     thankYouText: locale === "km" ? KHMER_CELESTIAL_TEMPLATE.thankYouText
       : "As parents of the bride and groom, we are deeply grateful that you joined us as honored guests at our children’s wedding. We wish you and your families lasting peace, prosperity, and happiness." };
+}
+
+function palaceDemo(english) {
+  return {
+    title: english ? "Vichea & Bopha" : "វិជ្ជា និង បុប្ផា",
+    groomName: english ? "Vichea" : "វិជ្ជា", brideName: english ? "Bopha" : "បុប្ផា",
+    groomNameEn: "Vichea", brideNameEn: "Bopha",
+    guestName: english ? "Honored Guest & Family" : "ភ្ញៀវកិត្តិយស និងគ្រួសារ",
+    groomFather: english ? "Mr. Chan Rithy" : "លោក ចាន់ រិទ្ធី",
+    groomMother: english ? "Mrs. Neang Soriya" : "លោកស្រី នាង សុរិយា",
+    brideFather: english ? "Mr. Lim Chenda" : "លោក លឹម ចិន្តា",
+    brideMother: english ? "Mrs. Keo Malis" : "លោកស្រី កែវ ម្លិះ",
+    eventDate: "2027-05-15", eventTime: "17:30", eventTimezone: "Asia/Phnom_Penh",
+    venueName: english ? "The Rose Courtyard" : "សាលសួនផ្កាកុលាប",
+    venueAddress: english ? "Phnom Penh, Cambodia" : "រាជធានីភ្នំពេញ កម្ពុជា",
+    schedule: KHMER_CELESTIAL_PROGRAMME.slice(0, 9).map(item => ({
+      ...item, iconKey: ({ "krong-peali": "blessing", "guest-gathering": "gathering", procession: "procession", rings: "rings",
+        hair: "hair", "sompeas-ptem": "wrist", lunch: "meal" })[item.id] || item.iconKey,
+      titleEn: item.id === "krong-peali" ? "Krong Porli ceremony" : item.titleEn,
+    })),
+  };
 }
 
 function cssValues(values = {}, suffix = "") {
@@ -150,7 +173,7 @@ function BotanicalGift({ content, copy, demo }) {
 }
 
 function CreativeNode({ node, context }) {
-  const { content, english, copy, hidden, motionOff, editor, selected, onSelect, children, useTemplateLink, reference, demo } = context;
+  const { content, english, copy, hidden, motionOff, editor, selected, onSelect, children, useTemplateLink, reference, demo, palace, sampleMedia } = context;
   const { id, type, props, style, responsive, motion } = node;
   const fixedPaper = reference && type === "GROUP" && props.editorialPaper;
   const ref = useRef(null);
@@ -170,7 +193,10 @@ function CreativeNode({ node, context }) {
   const authoredText = localizedCreativeText(props, english);
   const letterText = reference && id === "garden-thanks" && (!authoredText || authoredText === LEGACY_BOTANICAL_THANKS[english ? "en" : "km"])
     ? content.thankYouText : "";
-  const text = binding || letterText || authoredText;
+  const palaceMessage = palace && type === "CUSTOM_TEXT" && id === "palace-wording";
+  const palaceLetter = palace && type === "CLOSING";
+  const hostText = palaceMessage && content.message !== content.title ? content.message : palaceLetter ? content.thankYouText : "";
+  const text = binding || hostText || letterText || authoredText;
   const caption = localizedCreativeText(props, english, "caption");
   const asset = safeCreativeAsset(props.asset);
   const photo = safeIntroMedia(content.coverImage);
@@ -190,7 +216,11 @@ function CreativeNode({ node, context }) {
       </div>}
     </div>; break;
     case "HEADING": body = text && <h2>{text}</h2>; break;
-    case "CUSTOM_TEXT": case "CLOSING": body = text && (reference && id === "garden-invitation-message" ? <>
+    case "CUSTOM_TEXT": case "CLOSING": body = text && (palaceLetter ? <>
+      <h2>{content.thankYouTitle || copy("With gratitude", "ដោយក្តីដឹងគុណ")}</h2><p>{text}</p>
+    </> : palaceMessage ? <>
+      {content.messageTitle && <h3>{content.messageTitle}</h3>}<p>{text}</p>
+    </> : reference && id === "garden-invitation-message" ? <>
       <h3 className="ci-paper-message-title">{content.messageTitle || copy("Together with our families", "យើងខ្ញុំមានកិត្តិយស សូមគោរពអញ្ជើញ")}</h3>
       <p>{text}</p>
       {context.separateCouple && <BotanicalCouple content={content} copy={copy} />}
@@ -206,6 +236,7 @@ function CreativeNode({ node, context }) {
     case "ORNATE_COVER": body = <OrnateCover props={props} content={content} english={english} copy={copy} photo={photo}
       details={context.details} motionOff={motionOff} />; break;
     case "MONOGRAM": case "TITLE_LOCKUP": body = <BotanicalEmblem props={props} content={content} english={english} title={type === "TITLE_LOCKUP"} />; break;
+    case "PALACE_MONOGRAM": body = palace && <PalaceMonogram node={node} content={content} english={english} copy={copy} />; break;
     case "EVENT_DETAILS": body = reference && id === "garden-date" ? <>
       {(content.eventDate || content.eventTime) && <div className="ci-paper-event-time"><p>{text || copy("The wedding day", "ថ្ងៃមង្គលការ")}</p>
         {content.eventDate && <strong>{formatEventDate(content.eventDate, english)}</strong>}
@@ -214,27 +245,29 @@ function CreativeNode({ node, context }) {
       {content.venueName && <div className="ci-paper-venue"><p>{copy("Venue", "ទីកន្លែងប្រារព្ធពិធី")}</p><strong>{content.venueName}</strong>
         {content.venueAddress && <p>{content.venueAddress}</p>}</div>}
     </> : (content.eventDate || content.eventTime) && <><h2>{text || copy("When", "កាលបរិច្ឆេទ")}</h2>
-      <p>{[content.eventDate && formatEventDate(content.eventDate, english), content.eventTime && formatEventTime(content.eventTime, english)].filter(Boolean).join(" · ")}</p></>; break;
+      <p>{[content.eventDate && formatEventDate(content.eventDate, english), content.eventTime && formatEventTime(content.eventTime, english)].filter(Boolean).join(" · ")}</p>
+      {palace && content.venueName && <p>{content.venueName}</p>}</>; break;
     case "SCHEDULE": body = (content.schedule?.length > 0 || content.programDays?.length > 0) && <><h2>{text || copy("Program", "កម្មវិធី")}</h2>
       <ProgramTimeline content={content} english={english} idPrefix={id}
-        appearance={reference ? "botanical-road" : undefined} ceremonyArt={reference ? BOTANICAL_CEREMONY_ART : undefined} /></>; break;
+        naturalTime={palace} appearance={reference ? "botanical-road" : palace ? "palace-road" : undefined}
+        ceremonyArt={reference ? BOTANICAL_CEREMONY_ART : undefined} /></>; break;
     case "MAP": body = (content.venueName || content.venueAddress) && <CreativeMap content={content} props={props} copy={copy}
       english={english} title={text} previousDirections={directions} />; break;
     case "GALLERY": {
-      const images = galleryImages(content, props, english, demo || !reference, demo);
+      const images = galleryImages(content, props, english, demo || !reference, palace ? demo || sampleMedia : demo);
       body = images.length > 0 && <><h2>{text || copy("Photos", "រូបថត")}</h2><GalleryGrid images={images} useThumbnails={Boolean(reference && demo)}
-        className={`ci-gallery${props.editorial ? " ci-gallery-editorial" : ""}`} lightboxClassName={reference ? "ci-botanical-lightbox" : undefined}
-        animateLightbox={reference && !motionOff} /></>;
+        className={`ci-gallery${props.editorial ? palace ? " pp-gallery" : " ci-gallery-editorial" : ""}`}
+        lightboxClassName={reference || palace ? "ci-botanical-lightbox" : undefined} animateLightbox={(reference || palace) && !motionOff} /></>;
       break;
     }
-    case "COUNTDOWN": body = content.eventDate && <SaveTheDate english={english}
+    case "COUNTDOWN": body = content.eventDate && (palace ? <PalaceCountdown content={content} props={props} copy={copy} english={english} /> : <SaveTheDate english={english}
       content={reference ? { ...content, saveTheDate: { showCalendar: true, showAddToCalendar: true,
         showTime: false, countdownStyle: "circle", ...content.saveTheDate,
-        heading: text || content.saveTheDate?.heading || copy("Wedding calendar", "ប្រតិទិនមង្គលការ") } } : content} />; break;
+        heading: text || content.saveTheDate?.heading || copy("Wedding calendar", "ប្រតិទិនមង្គលការ") } } : content} />); break;
     case "FAMILY": {
       const names = [content.groomFather, content.groomMother, content.brideFather, content.brideMother].filter(Boolean);
       const separateCouple = context.separateCouple && id === "garden-families";
-      body = reference ? <>{!separateCouple && <h2>{text || copy("Our families", "ក្រុមគ្រួសារ")}</h2>}
+      body = reference || palace ? <>{!separateCouple && <h2>{text || copy("Our families", "ក្រុមគ្រួសារ")}</h2>}
         <FamilyNames separateCouple={separateCouple} content={{ ...content, languageMode: english ? "EN" : "KH", family: {
           groomParents: content.family?.groomParents || [content.groomFather, content.groomMother].filter(Boolean),
           brideParents: content.family?.brideParents || [content.brideFather, content.brideMother].filter(Boolean),
@@ -254,12 +287,16 @@ function CreativeNode({ node, context }) {
       body = (story || caption) && <><h2>{text || copy("Our story", "រឿងរ៉ាវរបស់យើង")}</h2><p>{story || caption}</p></>;
       break;
     }
-    case "BANK_QR": body = (content.gift?.length > 0 || reference && demo) && <>
+    case "BANK_QR": body = (content.gift?.length > 0 || (reference || palace) && demo) && <>
       {text && <h2>{text}</h2>}{caption && <p>{caption}</p>}
-      {reference ? <BotanicalGift content={content} copy={copy} demo={demo} /> : <TemplateGift content={content} />}
+      {reference || palace ? <BotanicalGift content={content} copy={copy} demo={demo} /> : <TemplateGift content={content} />}
     </>; break;
     case "RSVP": body = children || (content.hasHostContent ? null : <TemplateRsvp useTemplateLink={useTemplateLink} language={english ? "en" : "km"} />); break;
-    case "WISHES": body = <><h2>{copy("Guest wishes", "ពាក្យជូនពរ")}</h2><p>{copy("You can leave a private message with your RSVP.", "អ្នកអាចផ្ញើពាក្យជូនពរឯកជនជាមួយការបញ្ជាក់វត្តមាន។")}</p></>; break;
+    case "WISHES": body = (!palace || demo || children) && <>
+      <h2>{text || copy("Guest wishes", "ពាក្យជូនពរ")}</h2>
+      <p>{caption || copy("You can leave a private message with your RSVP.", "អ្នកអាចផ្ញើពាក្យជូនពរឯកជនជាមួយការបញ្ជាក់វត្តមាន។")}</p>
+      {palace && context.rsvpId && <a className="ci-action" href={`#design-${context.rsvpId}`}>{localizedCreativeText(props, english, "label") || copy("RSVP and leave a wish", "បញ្ជាក់វត្តមាន និងជូនពរ")}</a>}
+    </>; break;
     default: return null;
   }
   if (!body && (!editor || reference)) return null;
@@ -271,7 +308,7 @@ function CreativeNode({ node, context }) {
     styles["--ci-delay"] = `${motion.delay ?? 0}ms`;
     styles["--ci-ease"] = motion.easing || "ease-out";
   }
-  return <section ref={ref} id={`design-${id}${context.translated ? "-english" : ""}`} tabIndex={context.botanical && Object.hasOwn(BOTANICAL_NAV, type) ? -1 : undefined}
+  return <section ref={ref} id={`design-${id}${context.translated ? "-english" : ""}`} tabIndex={context.botanical && Object.hasOwn(palace ? PALACE_NAV : BOTANICAL_NAV, type) ? -1 : undefined}
     className="ci-node" data-creative-node={id} data-creative-type={type}
     data-botanical-paper={fixedPaper || undefined}
     data-motion={inView && !motionOff && motion && (motion.trigger !== "open" || context.opened) ? motion.preset : undefined}
@@ -304,7 +341,8 @@ function CeremonialGate({ artwork, greeting, english, eventName, guestName, dura
 }
 
 export default function CreativeInvitation({ document, content: supplied = {}, premium = false, language = "en",
-  demo = false, editor = false, selected, onSelect, labels = {}, forceOpen, replay = 0, children, useTemplateLink, backLink, onLanguageChange }) {
+  demo = false, editor = false, selected, onSelect, labels = {}, forceOpen, replay = 0, children, useTemplateLink, backLink, onLanguageChange,
+  palaceSeek, sampleMedia = false }) {
   const english = language.toLowerCase() === "en";
   const bilingual = ["both", "bilingual"].includes(language.toLowerCase());
   const copy = (en, km) => english ? en : km;
@@ -313,7 +351,8 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const opening = document.opening?.enabled;
   const gate = document.opening?.style === "ceremonial-gate";
   const botanical = document.opening?.style === "botanical-cinematic";
-  const configuredDuration = document.opening?.duration ?? (botanical ? 4300 : gate ? 1100 : 900);
+  const palace = isPalacePresentation(document);
+  const configuredDuration = document.opening?.duration ?? (botanical ? 4300 : palace ? 8000 : gate ? 1100 : 900);
   const [phase, setPhase] = useState("cover");
   const [scene, setScene] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -325,24 +364,31 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const heldOpen = forceOpen === true || editor || !opening;
   const motionOff = overrides.motion === false || paused || (editor && !replay && !botanical);
   const hidden = new Set(overrides.hidden || []);
-  const appearing = botanical ? visibleNodes(document.components, hidden) : [];
-  const introCover = appearing.find(node => node.type === "ORNATE_COVER");
+  const appearing = botanical || palace ? visibleNodes(document.components, hidden) : [];
+  const introCover = botanical ? appearing.find(node => node.type === "ORNATE_COVER") : undefined;
+  const palaceStage = palace ? appearing.find(node => node.type === "PALACE_STAGE") : undefined;
+  const palaceMonogram = palaceStage?.children?.find(node => node.type === "PALACE_MONOGRAM" && !node.style?.hidden);
   const reference = introCover?.props.scalloped === true;
   const authoredScenes = appearing.filter(node => node.type === "MONOGRAM" || node.type === "TITLE_LOCKUP");
   const retiredTitle = reference && introCover.id === "garden-cover";
   const introScenes = authoredScenes.filter(node => !retiredTitle || node.id !== "garden-title");
   const duration = retiredTitle && configuredDuration === 27000 ? 15000 : configuredDuration;
   const configuredMusic = supplied.musicUrl || (typeof supplied.music === "string" ? supplied.music : supplied.music?.url);
+  const configuredTrack = palace && configuredMusic ? MUSIC_TRACKS.find(track => track.url === configuredMusic) : undefined;
   // Older Creative Studio drafts saved music:false before botanical invitations had a soundtrack.
   const musicDisabled = supplied.musicTrackId === "none" || Boolean(configuredMusic && supplied.enabledSections?.music === false);
-  const musicSource = reference && !editor && forceOpen !== true && !musicDisabled
-    ? safeIntroMedia(configuredMusic) || BOTANICAL_MUSIC_URL : "";
-  const [audioRef, music] = useTemplateMusicController(musicSource);
+  const palaceSound = palace && palaceStage?.props.musicEnabled !== false;
+  const defaultMusic = reference ? BOTANICAL_MUSIC_URL : palaceSound ? palaceStage?.props.musicAsset || PALACE_MUSIC_URL : "";
+  const musicSource = defaultMusic && !editor && forceOpen !== true && !musicDisabled
+    ? safeIntroMedia(configuredMusic) || safeIntroMedia(defaultMusic) : "";
+  const [audioRef, music] = useTemplateMusicController(musicSource, palaceSound ? (palaceStage?.props.musicVolume ?? 45) / 100 : undefined);
   const inspection = reference && editor && opening
     ? [introCover, ...authoredScenes].find(node => node.id === selected) : null;
-  const coverVisible = Boolean(inspection) || !heldOpen && phase !== "main";
+  const palaceInspection = palace && editor && opening && (typeof palaceSeek === "number" ||
+    Boolean(selected && (palaceStage?.id === selected || palaceStage?.children?.some(layer => layer.id === selected))));
+  const coverVisible = Boolean(inspection) || palaceInspection || !heldOpen && phase !== "main";
   const locale = english ? "en" : "km";
-  const content = demo ? { ...(reference ? botanicalDemo(locale) : DEMO_DATA[locale]), languageMode: english ? "EN" : "KH" } : supplied;
+  const content = demo ? { ...(reference ? botanicalDemo(locale) : palace ? palaceDemo(english) : DEMO_DATA[locale]), languageMode: english ? "EN" : "KH" } : supplied;
   const firstInterlude = reference ? 2 : 1;
   const numberOfScenes = firstInterlude + introScenes.length;
   const sceneWeight = index => !reference ? 1 : index === 0 ? 2 : index === 1 ? 7.6
@@ -409,7 +455,7 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   }, [coverVisible, editor, overrides.motion, paused, reference, replay]);
   const open = (skip = false) => {
     navigateToContent.current = true;
-    if (!skip && phase === "cover" && music.hasMusic && !music.playing) void music.play();
+    if (!skip && phase === "cover" && music.hasMusic && !music.playing && palaceStage?.props.musicOnOpen !== false) void music.play();
     const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     const immediate = skip || reduce || overrides.motion === false || duration === 0;
     setScene(0);
@@ -420,19 +466,28 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
     COUNTDOWN: Boolean(content.eventDate),
     SCHEDULE: Boolean(content.schedule?.length || content.programDays?.length),
     MAP: Boolean(content.venueName || content.venueAddress),
-    GALLERY: Boolean(galleryImages(content, node.props, english, demo || !reference, demo).length),
-    BANK_QR: Boolean(content.gift?.length || reference && demo),
+    GALLERY: Boolean(galleryImages(content, node.props, english, demo || !reference, palace ? demo || sampleMedia : demo).length),
+    BANK_QR: Boolean(content.gift?.length || (reference || palace) && demo),
     STORY: Boolean(content.storyText || content.story || localizedCreativeText(node.props, english, "caption")),
     RSVP: Boolean(children || !content.hasHostContent),
+    WISHES: Boolean(children || demo),
+    CLOSING: Boolean(content.thankYouText || localizedCreativeText(node.props, english)),
   })[node.type];
-  const nodeContext = { content, english, copy, hidden, motionOff, botanical, reference, demo, bilingual,
+  const nodeContext = { content, english, copy, hidden, motionOff, botanical: botanical || palace, reference, demo, bilingual, palace, sampleMedia,
+    rsvpId: appearing.find(node => node.type === "RSVP" && usableNav(node))?.id,
     separateCouple: reference && !content.coupleMonogram?.enabled && (!content.coupleLayout || content.coupleLayout === "template-default") &&
       appearing.some(node => node.id === "garden-families") && appearing.some(node => node.id === "garden-invitation-message"),
     details: appearing.find(node => node.type === "EVENT_DETAILS" && usableNav(node))?.id,
     editor, selected, onSelect, labels, opened: opening && !coverVisible, children, useTemplateLink };
-  const navigation = botanical ? BOTANICAL_NAV : NAV;
-  const nav = document.navigation && (botanical ? appearing : creativeComponents(document.components)).filter(node =>
-    Object.hasOwn(navigation, node.type) && !hidden.has(node.id) && !node.style?.hidden && (!botanical || usableNav(node)));
+  const navigation = palace ? PALACE_NAV : botanical ? BOTANICAL_NAV : NAV;
+  const nav = document.navigation && (botanical || palace ? appearing : creativeComponents(document.components)).filter(node =>
+    Object.hasOwn(navigation, node.type) && !hidden.has(node.id) && !node.style?.hidden && (!(botanical || palace) || usableNav(node)));
+  const formalInvitation = palace && appearing.find(node => node.type === "GROUP" && node.children?.some(child => child.type === "FAMILY"));
+  const palaceEntries = palace && nav ? [
+    ...(formalInvitation ? [{ id: `design-${formalInvitation.id}`, Icon: BookOpen, label: copy("Wedding Invitation", "សិរីមង្គលអាពាហ៍ពិពាហ៍") }] : []),
+    ...nav.map(node => ({ id: `design-${node.id}`, Icon: navigation[node.type][0],
+      label: localizedCreativeText(node.props, english) || copy(...navigation[node.type].slice(1)) })),
+  ] : [];
   const coverName = english ? document.opening?.title : document.opening?.titleKm;
   const originalCover = reference && introCover.id === "garden-cover";
   const titleKm = originalCover && document.opening?.titleKm === "សូមគោរពអញ្ជើញ" ? BOTANICAL_TITLE_KM : document.opening?.titleKm;
@@ -444,12 +499,13 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const guestName = content.guest?.guestName || content.guestName;
   const currentScene = inspection ? (inspection === introCover ? null : inspection)
     : phase === "sequence" ? introScenes[scene - firstInterlude] : null;
-  const introOnly = node => reference && [introCover, ...authoredScenes].includes(node);
-  const openButton = <button ref={openingButton} type="button" className="ci-action ci-open" disabled={Boolean(inspection) || phase !== "cover"} onClick={() => open()}>
+  const introOnly = node => reference && [introCover, ...authoredScenes].includes(node) || palace && node.type === "PALACE_STAGE";
+  const openButton = <button ref={openingButton} type="button" className={`ci-action ci-open${palace ? " pp-open" : ""}`}
+    disabled={Boolean(inspection) || palaceInspection || phase !== "cover"} onClick={() => open()}>
     {reference && <img className="ci-opening-button-plate" src={BOTANICAL_CHAPTER_ART.open} alt="" decoding="async" />}
     {reference ? <span className="ci-botanical-play" aria-hidden="true"><Play size={13} fill="currentColor" /></span> : null}
     <span>{openLabel || copy("Open invitation", reference ? BOTANICAL_WELCOME_KM : "បើកសំបុត្រអញ្ជើញ")}</span>
-    {!reference && <ArrowDown size={15} aria-hidden="true" />}
+    {palace ? <PalaceOpenIcon /> : !reference && <ArrowDown size={15} aria-hidden="true" />}
   </button>;
   const renderShot = (node, coverScene) => node ? <div key={node.id} className="ci-botanical-interlude" data-type={node.type} style={cssValues(node.style)}>
     <BotanicalEmblem props={node.props} content={content} english={english} title={node.type === "TITLE_LOCKUP"} interlude={reference}
@@ -466,19 +522,26 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
     </a>;
   });
   return <main className="creative-invitation" data-template-renderer="creative" data-botanical={botanical || undefined}
+    data-palace={palace || undefined}
     data-creative-editor={editor || undefined}
     data-botanical-reference={reference || undefined} data-paused={motionOff || undefined} lang={english ? "en" : "km"} style={{
     "--ci-theme-background": theme.background, "--ci-theme-color": theme.color, "--ci-accent": theme.accent,
     "--ci-theme-font": font(theme.font),
   }}>
-    {music.hasMusic && <audio ref={audioRef} src={musicSource} loop preload="none" />}
+    {music.hasMusic && <audio ref={audioRef} src={musicSource} loop={palaceStage?.props.musicLoop !== false} preload="none" />}
+    {palace && !editor && (!coverVisible || onLanguageChange) && <PalaceControls copy={copy} english={english}
+      onLanguageChange={onLanguageChange} music={music} audioRef={audioRef}
+      title={configuredMusic && !demo ? supplied.musicTitle || configuredTrack?.name : palaceStage?.props.musicTitle}
+      artist={configuredMusic && !demo ? supplied.musicArtist : palaceStage?.props.musicArtist} />}
     {reference && !editor && onLanguageChange && <button type="button" className="ci-botanical-locale"
       aria-label={copy("Read in Khmer", "អានជាភាសាអង់គ្លេស")}
       onClick={() => onLanguageChange(english ? "km" : "en")}><Languages size={17} aria-hidden="true" /><span aria-hidden="true">{english ? "EN" : "KH"}</span></button>}
     {coverVisible ? <div className={botanical ? "ci-opening ci-botanical-opening" : "ci-opening"} data-phase={inspection ? "inspection" : phase}
       id={inspection ? `design-${inspection.id}` : undefined}
       style={reference ? { "--ci-scene-duration": `${sceneDuration}ms`, "--ci-cover-paper": openingArt ? `url("${encodeURI(openingArt)}")` : undefined } : undefined}>
-      {botanical && introCover ? <>
+      {palace ? <PalaceOpening stage={palaceStage} opening={document.opening} content={content} english={english} copy={copy}
+        phase={phase} seek={palaceInspection ? palaceSeek : undefined} editor={editor} action={openButton} />
+        : botanical && introCover ? <>
         {!reference && phase === "cover" && coverName && <p className="ci-botanical-greeting">{coverName}</p>}
         {reference && !inspection ? <div className="ci-botanical-shots">
           {(scene > 0 ? [scene - 1, scene] : [scene]).map(index => (
@@ -496,14 +559,16 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
         <h1>{coverName || eventName}</h1>
         {guestName && <p>{guestName}</p>}
       </>}{openButton}</>}
-      {!inspection && (!reference || phase === "sequence") && <button ref={skipButton} type="button" className="ci-skip" onClick={() => open(true)}>{copy("Skip opening", "រំលងការបើក")}</button>}
+      {!inspection && !palaceInspection && (!(reference || palace) || phase === "sequence") && <button ref={skipButton} type="button" className="ci-skip" onClick={() => open(true)}>{copy("Skip opening", "រំលងការបើក")}</button>}
       {reference && phase === "sequence" && <div className="ci-botanical-opening-music"><BotanicalMusicButton copy={copy} music={music} /></div>}
     </div> : <>
       <div tabIndex={-1} ref={headingRef} className="ci-focus" role="region" aria-label={copy("Invitation content", "ខ្លឹមសារសំបុត្រអញ្ជើញ")} />
-      {reference && <h1 className="sr-only">{eventName}</h1>}
+      {(reference || palace) && <h1 className="sr-only">{eventName}</h1>}
       {reference && !editor && !heldOpen && overrides.motion !== false &&
         <BotanicalGardenLife bird={introCover.props.bird} butterfly={introCover.props.butterfly} glint={introCover.props.glint} />}
       <div ref={compositionRef} className="ci-composition" key={replay} data-revealed={reference && !heldOpen && phase === "main" && overrides.motion !== false || undefined}>
+        {palace && <><PalaceFrame stage={palaceStage} />
+          <div className="pp-content-monogram"><PalaceMonogram node={palaceMonogram} content={content} english={english} copy={copy} /></div></>}
         {document.components.filter(node => !introOnly(node)).map(node => <CreativeNode key={node.id} node={node} context={nodeContext} />)}
       </div>
       {opening && !heldOpen && <button className="ci-skip ci-replay" type="button" onClick={() => {
@@ -513,10 +578,12 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
       }}>{copy("Replay opening", "បើកម្ដងទៀត")}</button>}
       {useTemplateLink && <footer className="ci-footer"><Link className="ci-action" to={useTemplateLink}>{copy("Use this template", "ប្រើគំរូនេះ")}</Link>
         <Link to={backLink || "/templates"}>{copy("Browse templates", "មើលគំរូ")}</Link></footer>}
-      {!!nav?.length && !editor && (botanical ? <BotanicalNavigation copy={copy} paused={paused}
+      {!!nav?.length && !editor && (palace ? <PalaceNavigation copy={copy} paused={paused} togglePause={overrides.motion === false ? undefined : () => setPaused(value => !value)}
+        entries={palaceEntries} />
+        : botanical ? <BotanicalNavigation copy={copy} paused={paused}
         togglePause={reference ? () => setPaused(value => !value) : undefined} canPause={overrides.motion !== false} music={music}>{links}</BotanicalNavigation>
         : <nav className="ci-nav" aria-label={copy("Invitation sections", "ផ្នែកសំបុត្រអញ្ជើញ")}>{links}</nav>)}
-      {!nav?.length && music.hasMusic && <div className="ci-botanical-controls"><BotanicalMusicButton copy={copy} music={music} /></div>}
+      {!palace && !nav?.length && music.hasMusic && <div className="ci-botanical-controls"><BotanicalMusicButton copy={copy} music={music} /></div>}
     </>}
   </main>;
 }

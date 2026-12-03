@@ -12,6 +12,7 @@ const builtInImages = new Map(contract.assets.map(asset => [asset.url, asset]));
 const options = { font: contract.fonts, binding: contract.bindings };
 const openingRules = { enabled: "boolean", style: contract.openingStyles, title: "text", titleKm: "text",
   label: "text", labelKm: "text", duration: [0, 8000], artwork: "image", gateArtwork: "image" };
+export const PALACE_OPENING = "palace-editorial";
 
 export function creativeAssetInfo(url) {
   return builtInImages.get(url);
@@ -25,6 +26,10 @@ export function localizedCreativeText(props, english, key = "text") {
 export function isBotanicalPresentation(document) {
   return document?.opening?.style === "botanical-cinematic" && creativeComponents(document.components)
     .some(node => node.type === "ORNATE_COVER" && node.props.scalloped === true);
+}
+
+export function isPalacePresentation(document) {
+  return document?.opening?.style === PALACE_OPENING;
 }
 
 export function safeCreativeAsset(value) {

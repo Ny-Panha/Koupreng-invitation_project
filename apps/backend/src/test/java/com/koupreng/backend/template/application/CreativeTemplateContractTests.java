@@ -66,6 +66,31 @@ class CreativeTemplateContractTests {
     }
 
     @Test
+    void validatesPalaceStageTimingLayerUrlsAndMonogramOptions() {
+        String palace = """
+                {"schemaVersion":1,"rendererMode":"creative","theme":{},
+                 "opening":{"enabled":true,"style":"palace-editorial","duration":8000},"components":[
+                   {"id":"stage","type":"PALACE_STAGE","props":{"doorAngle":78,"doorStart":18,"doorEnd":42,"musicVolume":45},"children":[
+                     {"id":"left","type":"PALACE_LAYER","props":{"slot":"door-left","asset":"/creative-assets/pink-palace-door-left.webp"}},
+                     {"id":"mark","type":"PALACE_MONOGRAM","props":{"layout":"intertwined","firstRotation":-8}}
+                   ]}
+                 ]}
+                """;
+        CreativeTemplateContract.validate(CreativeTemplateContract.read(palace), true,
+                (kind, url) -> "image".equals(kind) && CreativeTemplateContract.isBuiltInImage(url));
+        for (String invalid : java.util.List.of(
+                palace.replace("\"doorAngle\":78", "\"doorAngle\":900"),
+                palace.replace("\"duration\":8000", "\"duration\":90000"),
+                palace.replace("/creative-assets/pink-palace-door-left.webp", "javascript:unsafe()"),
+                palace.replace("intertwined", "unknown-layout"),
+                palace.replace("\"mark\"", "\"left\""))) {
+            assertThatThrownBy(() -> CreativeTemplateContract.validate(CreativeTemplateContract.read(invalid), true,
+                    (kind, url) -> "image".equals(kind) && CreativeTemplateContract.isBuiltInImage(url)))
+                    .isInstanceOf(ApiException.class);
+        }
+    }
+
+    @Test
     void enforcesTierAndPublishedFieldPermissions() {
         String allowed = """
                 {"creativeOverrides":{"accent":"#008080","hidden":["heading"]}}

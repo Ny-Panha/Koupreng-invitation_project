@@ -1,0 +1,49 @@
+# Pink Palace Editorial verification
+
+Windows, December 3, 2026, Phnom Penh. Admin ran on loopback port 5294, User on 5293 and the Spring Boot API on 8198. The tests used the disposable MySQL schema `koupreng_pink_palace_qa`, synthetic events and guest names, and a local upload directory. QA used a USD 12 sample price and an explicit test entitlement. The reference recording and production data were excluded from the test stack.
+
+## Browser and lifecycle
+
+| Surface | Observed result |
+| --- | --- |
+| Admin → Templates → New template | Created an independent Pink Palace draft with the Palace stage, art layers and editable section tree. |
+| Admin Creative Studio | The editor rendered the real User iframe. Door swing angle was changed from 78° to 74°, saved, fetched and reloaded. Motion showed a 3D door transform at the Doors checkpoint. |
+| Published catalog and version | Verified the exact `creative-pink-palace-editorial` catalog code in the disposable stack. It received ID 22 and published version ID 13 in this database. |
+| Homepage, template landing, browse and event creation | Featured test version appeared through the live catalog on `/`, `/templates`, `/templates/browse` and `/app/events/new`. User and Admin ran on different origins. |
+| Template demo | Palace architecture, art and live type loaded. Switched English to Khmer. Tested 360 × 800, 375 × 812, 390 × 844, 430 × 932, 768 × 1024, 1024 × 768, 1440 × 900 and 1920 × 1080 for horizontal overflow and a visible 44 px opening action. |
+| Entitlement and public invitation | The API denied a non-entitled host. An entitled host created an event and personalized guest. The guest saw their name and actual event details. Music was paused before activation. The opening action focused Skip, then moved keyboard focus into the invitation. The reduced-motion path went directly to the details. |
+| User Invitation Studio | The host opened the saved Pink Palace event, selected Design & Cover, and saw both saved English short names in their respective controls. |
+| Gallery, frame and schedule | Chromium, Firefox and representative desktop Playwright WebKit each loaded eight sample images, rendered the agenda, and kept the frame at viewport y=0 before and after gallery scroll. No Pink Palace asset returned an HTTP error. Hosted guests did not receive the sample gallery. |
+| Archive, duplicate and history | Draft copy had a different ID and the same authored document. Unused draft deletion passed. Stale revision write and published template deletion were denied. Republish pinned new events to the new version, the first invitation stayed on its prior version, rollback reactivated that version, and archive removed discovery while its active guest link still rendered. |
+| Royal Botanical | The before and after existing catalog records in the Pink Palace scenario matched. No legacy migration or existing template art was edited. |
+
+## Visual passes
+
+1. Inspected ImageGen cutouts and the actual closed cover. Replaced the first floral export to remove the background halo, then generated the catalog cover from the real rendered demo.
+2. Compared the live English and Khmer ceremony hierarchy, gallery proportions and phone layout. Short names, guest plaque and both opening scripts remain live text. Corrected ceremony grid alignment so the curved path follows its own column and leaves room for translated names.
+3. Inspected the editor frame and the actual opening. Fixed the opening canvas width and used the time of the current CSS animations as the deterministic position for scrub, with a distinct hinge and withdrawal. Used the Chromium, Firefox and WebKit demos to check the shared reading frame and gallery.
+
+The phone browser checks use emulated viewports. Physical iOS Safari, real-device frame pacing, production caching and owner visual approval remain open. A production activation was outside this QA run. The verified internationalized cover and local rendering are shown in the evidence below.
+
+- [Khmer cover](evidence/khmer-cover.webp)
+- [Admin doors checkpoint](evidence/admin-door.webp)
+- [Admin name reveal checkpoint](evidence/admin-names.webp)
+- [Personalized wedding details](evidence/guest-invitation.webp)
+- [Editorial gallery](evidence/gallery.webp)
+- [Ceremony schedule in WebKit](evidence/agenda-webkit.webp)
+
+## Commands and results
+
+| Command | Result |
+| --- | --- |
+| `npm --prefix apps/frontend-user test -- --maxWorkers=2` | 2,125 passed in 278 files. The previously reported dashboard test failure did not reproduce. |
+| `npm --prefix apps/frontend-admin test -- --maxWorkers=2` | 206 passed in 44 files. |
+| Frontend `npm run lint`, `npm run build` and `npm run analyze:knip` | Passed in both apps. Build output included existing bundler timing notices. |
+| `mvnw.cmd --offline --batch-mode -Dtoolchains.skip=true test` | 769 discovered with 654 passed and 115 skipped. The initial run found OpenAPI drift and a missing example for the existing Featured action. The regenerated contract and added example passed the rerun. |
+| Backend `-Dtest=CreativeTemplateContractTests,CreativeEcosystemMySqlTests,TemplateCatalogServiceTests` with `RUN_FLYWAY_INTEGRATION=true` | 17 passed, including the real disposable MySQL and Flyway lifecycle. |
+| `npx playwright test --config playwright.creative.config.js --grep 'Pink Palace Editorial'` | Passed in 49.1 seconds against the live local stack, including the cover Axe check and direct timeline checkpoints for doors, names and reset to cover. |
+| Playwright Creative Studio live suite | One run passed five of six scenarios after registering the missing Royal Garden fixture locally and updating the Botanical test to use the current opening action. The Free test then passed on its own after the default starter and price were initialized from the same Blank entry. |
+| Telegram `python -m pytest -q` | 112 passed with one dependency deprecation warning. |
+| `node scripts/ci/sync-creative-contract.mjs --check` | Canonical contract, bundled contract and image integrity passed. |
+
+The reference recording directly guided design and motion, so a separate public-site recreation or visual picker was not used. The original motion and Koupreng UX guides informed choreography, Khmer typography and layout. ImageGen provided the artwork. Playwright and Koupreng QA guided browser and release verification. [Design standard](../../../DESIGN.md)

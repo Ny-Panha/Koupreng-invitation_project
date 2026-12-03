@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Archive, Copy, FileAudio, FileVideo, Grid2X2, Image, List, Search, Star, Upload, X } from "lucide-react";
 import { USER_APP_URL } from "../../../shared/config/runtime";
 import { botanicalPresets } from "./botanicalHeritage";
+import { pinkPalacePresets } from "./pinkPalace";
 import { studioApi } from "./creativeApi";
 
 const EMPTY_METADATA = { name: "", collection: "", tags: "", source: "", author: "", license: "", attribution: "", commercialUse: false, redistribution: false };
@@ -206,7 +207,7 @@ export function CreativePresets({ presets, selected, refresh, insert, copy, asse
   };
   const match = value => value.toLowerCase().includes(query.toLowerCase().trim());
   const rows = presets.filter(item => (!favorites || item.favorite) && match(`${item.name} ${item.category}`));
-  const atelier = botanicalPresets.filter(preset => match(preset.names.join(" ")));
+  const builtIn = (source === "palace" ? pinkPalacePresets : botanicalPresets).filter(preset => match(preset.names.join(" ")));
   return <>
     {selected && <form className="cs-property-fields" onSubmit={event => {
       event.preventDefault();
@@ -219,15 +220,16 @@ export function CreativePresets({ presets, selected, refresh, insert, copy, asse
       <button type="submit" disabled={busy}>{copy("Save selected as preset", "រក្សាទុកធាតុជាប្លង់")}</button>
     </form>}
     {error && <p className="cs-error" role="alert">{error}</p>}
-    {definitions.ORNATE_COVER && <div className="cs-tab-row cs-preset-tabs" role="group" aria-label={copy("Preset source", "ប្រភពប្លង់")}>
-      <button type="button" aria-pressed={source === "atelier"} onClick={() => setSource("atelier")}>{copy("Royal Botanical", "រុក្ខជាតិរាជវង្ស")}</button>
+    {(definitions.ORNATE_COVER || definitions.PALACE_STAGE) && <div className="cs-tab-row cs-preset-tabs" role="group" aria-label={copy("Preset source", "ប្រភពប្លង់")}>
+      {definitions.ORNATE_COVER && <button type="button" aria-pressed={source === "atelier"} onClick={() => setSource("atelier")}>{copy("Royal Botanical", "រុក្ខជាតិរាជវង្ស")}</button>}
+      {definitions.PALACE_STAGE && <button type="button" aria-pressed={source === "palace"} onClick={() => setSource("palace")}>{copy("Pink Palace", "វិមានពណ៌ផ្កាឈូក")}</button>}
       <button type="button" aria-pressed={source === "saved"} onClick={() => setSource("saved")}>{copy("Saved", "បានរក្សាទុក")}</button>
     </div>}
     <label className="cs-search"><Search size={15} aria-hidden="true" /><input aria-label={copy("Search presets", "ស្វែងរកប្លង់")}
       placeholder={copy("Search presets", "ស្វែងរកប្លង់")} value={query} onChange={event => setQuery(event.target.value)} /></label>
-    {source === "atelier" ? <>
-      {!atelier.length && <p className="cs-muted" role="status">{copy("No matching presets.", "គ្មានប្លង់ដែលត្រូវគ្នា។")}</p>}
-      {atelier.map(({ component, names, image }) => <article className="cs-preset cs-preset-atelier" key={component.id}>
+    {source !== "saved" ? <>
+      {!builtIn.length && <p className="cs-muted" role="status">{copy("No matching presets.", "គ្មានប្លង់ដែលត្រូវគ្នា។")}</p>}
+      {builtIn.map(({ component, names, image }) => <article className="cs-preset cs-preset-atelier" key={component.id}>
         <img src={`${USER_APP_URL}${image}`} alt="" loading="lazy" />
         <div className="cs-preset-caption"><strong>{copy(...names)}</strong>
           <button type="button" onClick={() => insert(component)} aria-label={`${copy("Insert", "បញ្ចូល")} ${copy(...names)}`}>{copy("Insert", "បញ្ចូល")}</button>

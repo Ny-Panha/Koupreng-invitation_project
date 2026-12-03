@@ -1,4 +1,5 @@
 import { botanicalDocument, botanicalStarter } from "./botanicalHeritage";
+import { pinkPalaceDocument, pinkPalaceStarter } from "./pinkPalace";
 
 export const keyFor = () => `node-${crypto.randomUUID()}`;
 export const DEVICE_SIZES = { mobile: [390, 760], tablet: [768, 900], desktop: [1200, 800] };
@@ -16,7 +17,7 @@ const defaults = {
 };
 
 export function makeNode(type, props = defaults[type] || {}, style = {}) {
-  return { id: keyFor(), type, props: { ...props }, style: { ...style }, ...(type === "GROUP" ? { children: [] } : {}) };
+  return { id: keyFor(), type, props: { ...props }, style: { ...style }, ...(["GROUP", "PALACE_STAGE"].includes(type) ? { children: [] } : {}) };
 }
 
 export function walkNodes(nodes, depth = 1, parent = null) {
@@ -60,6 +61,7 @@ export function starterDocument(contract, starter) {
     theme: { background: "#f7f3e9", color: "#253127", accent: "#705822", font: "serif" } };
   if (!starter) return base;
   if (starter === botanicalStarter.id) return botanicalDocument(base);
+  if (starter === pinkPalaceStarter.id) return pinkPalaceDocument(base);
   const node = makeNode;
   const core = [node("EVENT_DETAILS"), node("MAP"), node("SCHEDULE"), node("GALLERY"), node("RSVP"), node("CLOSING")];
   if (starter === "essential") return { ...base, navigation: true, components: [node("HERO_COVER"), node("DIVIDER"), ...core] };
@@ -87,6 +89,7 @@ export const STARTERS = [
   { id: "royal", names: ["Khmer Royal Botanical", "រុក្ខជាតិរាជវង្សខ្មែរ"], image: "/creative-assets/royal-cover.webp", event: "WEDDING", premium: true },
   { id: "birthday", names: ["Modern Birthday", "ខួបកំណើតទំនើប"], image: "/creative-assets/birthday-cover.webp", event: "BIRTHDAY" },
   { id: "editorial", names: ["Silk & Ink Editorial", "សូត្រ និងទឹកខ្មៅ"], image: "/creative-assets/editorial-cover.webp", event: "WEDDING", premium: true },
+  pinkPalaceStarter,
 ];
 
 export const LABELS = {
@@ -118,6 +121,22 @@ export const LABELS = {
   butterfly: ["Butterflies", "មេអំបៅ"], petal: ["Petals", "ស្រទាប់ផ្កា"],
   envelope: ["Envelope", "ស្រោមសំបុត្រ"], "ceremonial-gate": ["Ceremonial gate", "ទ្វារពិធី"],
   "botanical-cinematic": ["Botanical ceremony", "ពិធីក្នុងសួនរុក្ខជាតិ"],
+  "palace-editorial": ["Ivory palace doors", "ទ្វារវិមានពណ៌ភ្លុក"],
+  perspective: ["Door perspective (px)", "ជម្រៅទ្វារ (ភីកសែល)"],
+  doorAngle: ["Door swing angle (°)", "មុំបើកទ្វារ"],
+  doorTravel: ["Door withdrawal (%)", "ចម្ងាយរំកិលទ្វារ (%)"],
+  doorStart: ["Door start (% of opening)", "ចំណុចចាប់ផ្តើមបើកទ្វារ (%)"],
+  doorEnd: ["Door end (% of opening)", "ចំណុចទ្វារបើកចប់ (%)"],
+  nameStart: ["Name reveal (% of opening)", "ចំណុចបង្ហាញឈ្មោះ (%)"],
+  nameHold: ["Name exit (% of opening)", "ចំណុចឈ្មោះចាកចេញ (%)"],
+  slot: ["Layer position", "ទីតាំងស្រទាប់"],
+  flourish: ["Monogram ornament", "ក្បាច់អក្សរកាត់"],
+  musicVolume: ["Music volume (%)", "កម្រិតសំឡេងតន្ត្រី (%)"],
+  musicOnOpen: ["Play after opening", "ចាក់ពេលបើក"],
+  musicLoop: ["Repeat track", "ចាក់ឡើងវិញ"],
+  musicEnabled: ["Background music", "តន្ត្រីផ្ទៃខាងក្រោយ"],
+  musicTitle: ["Track title", "ចំណងជើងបទ"],
+  musicArtist: ["Artist", "សិល្បករ"],
 };
 
 export function optionLabel(key, copy) {

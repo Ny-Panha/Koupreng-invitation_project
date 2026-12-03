@@ -91,7 +91,7 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import LivePhoneSimulator from "./LivePhoneSimulator";
 const SpotifyMusicPicker = lazy(() => import("./components/SpotifyMusicPicker"));
 import { getStudioTemplateProfile, studioEnabledSections, switchStudioTemplate } from "./studio/studioTemplateProfile";
-import { BOTANICAL_MUSIC_TRACK_ID } from "@/shared/data/musicTracks";
+import { BOTANICAL_MUSIC_TRACK_ID, PALACE_MUSIC_TRACK_ID } from "@/shared/data/musicTracks";
 import { resolveTemplateRenderer } from "../templates/registry/templateRegistry";
 import { creativeTemplateFromInvitation } from "../templates/creative/creativeDocument";
 import CreativeAppearance from "./studio/CreativeAppearance";
@@ -1910,7 +1910,7 @@ export default function InvitationForm({ invitation }) {
                 </label>
                 <Suspense fallback={null}>
                   <SpotifyMusicPicker
-                      value={form.musicTrackId || (flowConfig.botanicalMusic ? BOTANICAL_MUSIC_TRACK_ID : "waiting-day")}
+                      value={form.musicTrackId || (flowConfig.botanicalMusic ? BOTANICAL_MUSIC_TRACK_ID : flowConfig.palaceMusic ? PALACE_MUSIC_TRACK_ID : "waiting-day")}
                       onChange={(trackId, trackUrl) => {
                           update("musicTrackId", trackId);
                           update("musicUrl", trackUrl || "");
@@ -3089,6 +3089,18 @@ export default function InvitationForm({ invitation }) {
     );
 
     const sectionRenderers = {
+        palaceNames: () => <fieldset className="pe-section-card">
+            <legend>{uiCopy("ឈ្មោះខ្លីសម្រាប់ផ្ទាំងបើក", "Short names for the opening")}</legend>
+            {[
+                ["groomShortName", "ឈ្មោះកូនកំលោះ (ខ្មែរ)", "Groom (Khmer)"],
+                ["brideShortName", "ឈ្មោះកូនក្រមុំ (ខ្មែរ)", "Bride (Khmer)"],
+                ["groomShortNameEn", "ឈ្មោះកូនកំលោះ (អង់គ្លេស)", "Groom (English)"],
+                ["brideShortNameEn", "ឈ្មោះកូនក្រមុំ (អង់គ្លេស)", "Bride (English)"],
+            ].map(([key, km, en]) => <label className="pe-label" key={key}>{uiCopy(km, en)}
+                <input className="pe-input" maxLength={40} value={form.invitationStyleV1?.[key] || ""}
+                    onChange={event => update("invitationStyleV1", { ...form.invitationStyleV1, version: 1, [key]: event.target.value })} />
+            </label>)}
+        </fieldset>,
         invitationStyles: () => <InvitationStyleEditor form={form} update={update} capabilities={flowConfig.features} english={englishUI} eventId={invitation?.backendInvitationId || invitationId} />,
         cinematicIntro: () => <CinematicIntroEditor value={form.cinematicIntro} photos={form.photos} english={englishUI} onChange={change => setForm(previous => ({ ...previous, cinematicIntro: change(previous.cinematicIntro) }))} />,
         eventInfo: renderEventInfoSection,

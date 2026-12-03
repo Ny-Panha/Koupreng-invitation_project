@@ -53,6 +53,7 @@ export default function CreativeStudioCanvas({
   previewLocale,
   previewKey,
   replay,
+  palaceSeek,
   selected,
   select,
   showComponents,
@@ -97,11 +98,12 @@ export default function CreativeStudioCanvas({
           creativeSelected: selected,
           languageMode: previewLocale,
           creativeReplay: replay,
+          creativePalaceSeek: palaceSeek,
           creativePreviewKey: `${previewKey}:${dataset}`,
           creativeDemoContent: SYNTHETIC_DATASETS[dataset],
         },
       }),
-    [document, editing, selected, previewLocale, previewKey, replay, dataset, session]
+    [document, editing, selected, previewLocale, previewKey, replay, palaceSeek, dataset, session]
   );
 
   useEffect(() => {

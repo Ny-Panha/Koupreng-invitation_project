@@ -9,7 +9,7 @@ import { useLanguageStore } from "@/stores/useLanguageStore";
 import PublicRsvpForm from "../invitations/PublicRsvpForm";
 import "../invitations/InvitationPages.css";
 import TemplateExperience from "@/features/templates/experience/TemplateExperience";
-import { isBotanicalPresentation, readCreativeDocument } from "@/features/templates/creative/creativeDocument";
+import { isBotanicalPresentation, isPalacePresentation, readCreativeDocument } from "@/features/templates/creative/creativeDocument";
 import { TemplateUnavailable } from "@/features/templates/experience/TemplateRenderGuard";
 import { registerDynamicTemplates } from "@/features/templates/data/templatesData";
 import { templateCatalogService } from "@/features/templates/api/templateCatalogApi";
@@ -305,8 +305,11 @@ export default function PublicInvitationPage() {
         () => (invitation ? publicInvitationToDraft(invitation, media) : null),
         [invitation, media]
     );
-    const botanical = useMemo(() => isBotanicalPresentation(readCreativeDocument(rawDraft?.creativeDocument)), [rawDraft?.creativeDocument]);
-    const legacyBilingualBotanical = botanical && !rawDraft?.localizedContentV1 && rawDraft?.languageMode === "BOTH";
+    const creativeLocaleControl = useMemo(() => {
+        const document = readCreativeDocument(rawDraft?.creativeDocument);
+        return isBotanicalPresentation(document) || isPalacePresentation(document);
+    }, [rawDraft?.creativeDocument]);
+    const legacyBilingualBotanical = creativeLocaleControl && !rawDraft?.localizedContentV1 && rawDraft?.languageMode === "BOTH";
     // Locale is a view-only projection over the already fetched payload. It must
     // never clear the payload or flip the remote loading state.
     const displayLocale = useMemo(
@@ -380,7 +383,7 @@ export default function PublicInvitationPage() {
             params.set('lang', locale);
             setSearchParams(params, { replace: true, preventScrollReset: true });
         };
-        const botanicalCanSwitch = botanical && (legacyBilingualBotanical || (rawDraft.localizedContentV1 && guestLocale(rawDraft, "en") === "en"));
+        const botanicalCanSwitch = creativeLocaleControl && (legacyBilingualBotanical || (rawDraft.localizedContentV1 && guestLocale(rawDraft, "en") === "en"));
         return (
             <div
                 ref={invitationShellRef}
@@ -407,7 +410,7 @@ export default function PublicInvitationPage() {
                         : "គ្មានការតភ្ជាប់អ៊ីនធឺណិត — សូមភ្ជាប់ឡើងវិញ ដើម្បីផ្ញើ RSVP ឬមើលផែនទី។"}
                 </div>
             )}
-            {!botanical && !ownLocaleControl && rawDraft.localizedContentV1 && localeContent(rawDraft).enabledLocales.includes('en') && <nav className="public-locale-switch" aria-label="Invitation language">{[['km', '\u1781\u17d2\u1798\u17c2\u179a'], ['en', 'English']].map(([locale, label]) => <button key={locale} type="button" lang={locale} aria-pressed={displayLocale === locale} onClick={() => switchLocale(locale)}>{label}</button>)}</nav>}
+            {!creativeLocaleControl && !ownLocaleControl && rawDraft.localizedContentV1 && localeContent(rawDraft).enabledLocales.includes('en') && <nav className="public-locale-switch" aria-label="Invitation language">{[['km', '\u1781\u17d2\u1798\u17c2\u179a'], ['en', 'English']].map(([locale, label]) => <button key={locale} type="button" lang={locale} aria-pressed={displayLocale === locale} onClick={() => switchLocale(locale)}>{label}</button>)}</nav>}
             {!ownLocaleControl && searchParams.get('lang') === 'en' && displayLocale !== 'en' && <p role="status" lang="en">English is not published for this invitation. Showing Khmer.</p>}
             <TemplateExperience
                 onTemplateLanguageChange={botanicalCanSwitch ? switchLocale : undefined}
