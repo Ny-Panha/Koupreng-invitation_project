@@ -15,6 +15,7 @@
     "analyze:deps": "node ../../scripts/ci/run-knip.mjs --include dependencies,unlisted,binaries"
   },
   "dependencies": {
+    "@react-three/fiber": "^9.8.2",
     "@tailwindcss/vite": "^4.3.3",
     "axios": "^1.19.0",
     "framer-motion": "^14.5.0",
@@ -27,6 +28,7 @@
     "react-qr-code": "^2.2.0",
     "react-router-dom": "^7.18.2",
     "tailwindcss": "^4.3.3",
+    "three": "0.182.0",
     "zustand": "^5.0.16"
   },
   "devDependencies": {

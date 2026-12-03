@@ -154,6 +154,22 @@ public class RsvpController {
         return ResponseEntity.ok(ApiResponse.success("RSVP deleted successfully", null));
     }
 
+    public record WishApproval(@jakarta.validation.constraints.NotBlank String message) {}
+
+    @Operation(summary = "Approve a consented guest wish for public display")
+    @PostMapping("/invitations/{invitationId}/wishes/{wishId}/approve")
+    public ResponseEntity<ApiResponse<WishResponse>> approveWish(
+            Authentication authentication,
+            @PathVariable Long invitationId,
+            @PathVariable Long wishId,
+            @Valid @RequestBody(required = false) WishApproval request
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(
+                "Wish approved successfully",
+                rsvpService.approveWish(authentication, invitationId, wishId, request == null ? null : request.message())
+        ));
+    }
+
     @Operation(summary = "Remove wish text while preserving the RSVP attendance record")
     @DeleteMapping("/invitations/{invitationId}/wishes/{wishId}")
     public MessageResponse moderateWish(Authentication authentication, @PathVariable Long invitationId, @PathVariable Long wishId) {

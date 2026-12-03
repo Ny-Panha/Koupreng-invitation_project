@@ -17,6 +17,10 @@ export const wishesApi = {
   createPublicWish: (slug, data) =>
     api.post(`/v1/public/invitations/${slug}/wishes`, data).then(unwrap),
 
+  /** POST /v1/invitations/:id/wishes/:wishId/approve – approve consented wish for public wall */
+  approveWish: (invitationId, wishId, message) =>
+    api.post(`/v1/invitations/${invitationId}/wishes/${wishId}/approve`, { message }).then(unwrap),
+
   /** DELETE /v1/invitations/:id/wishes/:wishId – delete wish by host */
   deleteWish: (invitationId, wishId) =>
     api.delete(`/v1/invitations/${invitationId}/wishes/${wishId}`).then(unwrap),

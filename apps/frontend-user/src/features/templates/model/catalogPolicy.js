@@ -1,4 +1,4 @@
-export const FEATURED_TEMPLATE_CODES = ["royal-garden-cinematic", "silk-heritage", "khmer-celestial", "emerald-canva-luxe-wedding"];
+export const FEATURED_TEMPLATE_CODES = ["housewarming-golden-residence", "royal-garden-cinematic", "silk-heritage", "khmer-celestial", "emerald-canva-luxe-wedding"];
 
 export const RETIRED_TEMPLATE_CODES = new Set([
   "garden-royal-khmer-wedding",

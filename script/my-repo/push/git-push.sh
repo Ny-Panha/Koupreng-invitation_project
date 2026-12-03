@@ -235,6 +235,7 @@ fi
 echo ""
 echo -e "${GREEN}Current branch:${NC} ${YELLOW}${CURRENT_BRANCH}${NC}"
 echo -e "${GREEN}Target branch:${NC}  ${YELLOW}${TARGET_REMOTE}/${DEFAULT_BRANCH}${NC}"
+echo -e "${GREEN}Target repo:${NC}    ${YELLOW}${MY_REPO_URL}${NC}"
 
 echo ""
 echo -e "${BLUE}Fetching latest changes from ${TARGET_REMOTE}/${DEFAULT_BRANCH}...${NC}"
@@ -304,7 +305,7 @@ echo ""
 echo -e "${CYAN}Commit message:${NC} ${MAGENTA}${MSG}${NC}"
 echo ""
 
-echo -n -e "${YELLOW}Proceed with commit and push to ${TARGET_REMOTE}/${DEFAULT_BRANCH}? [Y/n]: ${NC}"
+echo -n -e "${YELLOW}Proceed with commit and push to ${TARGET_REMOTE}/${DEFAULT_BRANCH} (${MY_REPO_URL})? [Y/n]: ${NC}"
 read -r CONFIRM
 CONFIRM="$(strip_input "$CONFIRM")"
 

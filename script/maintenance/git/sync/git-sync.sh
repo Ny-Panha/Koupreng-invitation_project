@@ -25,6 +25,6 @@ if [ -z "$MESSAGE" ]; then
   exit 1
 fi
 
-printf 'Safe Team Git Sync\n'
-printf 'Commit local work, rebase on latest origin/main, push, and return cleanly.\n'
+printf 'Safe Team Git Sync (KoeurngVireakk Repo)\n'
+printf 'Commit local work, rebase on latest upstream/main, push to team repo, and return cleanly.\n'
 bash "$SCRIPT_DIR/../push/git-push.sh" "$MESSAGE"

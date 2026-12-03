@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
+import { resolveApiBaseUrl } from "../../shared/api/adminHttpClient";
 import { getAccessToken } from "../../shared/utils/authStorage";
 
 const MAX_CLIENT_BUFFER = 500;
@@ -114,7 +115,7 @@ export function useApiMonitorStream() {
       headers["Last-Event-ID"] = String(lastEventIdRef.current);
     }
 
-    const baseUrl = import.meta.env.VITE_API_URL || "/api";
+    const baseUrl = resolveApiBaseUrl(import.meta.env.VITE_API_URL);
     const lastIdParam = lastEventIdRef.current ? `?lastEventId=${lastEventIdRef.current}` : "";
     const streamUrl = `${baseUrl}/v1/admin/dev-monitor/stream${lastIdParam}`;
 
@@ -230,7 +231,7 @@ export function useApiMonitorStream() {
   }, []);
 
   const clearHistory = useCallback(async () => {
-    const baseUrl = import.meta.env.VITE_API_URL || "/api";
+    const baseUrl = resolveApiBaseUrl(import.meta.env.VITE_API_URL);
     const token = getAccessToken();
     const headers = { "Content-Type": "application/json" };
     if (token) headers.Authorization = `Bearer ${token}`;

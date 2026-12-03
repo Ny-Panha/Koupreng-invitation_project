@@ -3,6 +3,7 @@ import { DefaultTemplateLayout, getDedicatedTemplateComponent, resolveTemplateRe
 
 const groups = {
   'khmer-floral-gold': ['khmer-floral-gold','KHMER_FLORAL_GOLD'],
+  'housewarming-golden-residence': ['housewarming-golden-residence','HOUSEWARMING_GOLDEN_RESIDENCE','GOLDEN_RESIDENCE','golden-residence'],
   'royal-garden-cinematic': ['royal-garden-cinematic','ROYAL_GARDEN_CINEMATIC'],
   'silk-heritage': ['silk-heritage','SILK_HERITAGE'],
   'template-boilerplate': ['template-boilerplate','custom-starter'],
@@ -13,9 +14,9 @@ const groups = {
   'bliss-editorial-wedding': ['bliss-editorial-wedding','4'],
   'cover-khmer-golden-wedding': ['khmer-golden-canva-inspired-wedding','cover-khmer-golden-wedding','5','CHAMPAGNE','KHMER_GOLDEN'],
 };
-it('accounts for all 38 aliases without duplicates or omitted source keys', () => {
+it('accounts for all 42 aliases without duplicates or omitted source keys', () => {
   const all=Object.values(groups).flat();
-  expect(all).toHaveLength(38); expect(new Set(all).size).toBe(38);
+  expect(all).toHaveLength(42); expect(new Set(all).size).toBe(42);
   expect([...all].sort()).toEqual(Object.keys(templateRegistry).sort());
 });
 for (const [family, aliases] of Object.entries(groups)) {

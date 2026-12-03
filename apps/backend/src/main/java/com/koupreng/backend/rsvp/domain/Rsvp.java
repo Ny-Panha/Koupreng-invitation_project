@@ -33,6 +33,12 @@ public class Rsvp {
     @Column(columnDefinition = "TEXT")
     private String message;
 
+    @Column(name = "wish_public_consent", nullable = false)
+    private boolean wishPublicConsent;
+
+    @Column(name = "wish_approved", nullable = false)
+    private boolean wishApproved;
+
     @Column(name = "responded_at")
     private Instant respondedAt;
 

@@ -370,7 +370,8 @@ export default function PublicInvitationPage() {
         const showRsvp = publicDraft.enabledSections?.rsvp !== false;
 
         const royalGarden = [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('royal-garden-cinematic');
-        const ownLocaleControl = royalGarden || [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('khmer-floral-gold');
+        const goldenResidence = [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('housewarming-golden-residence');
+        const ownLocaleControl = royalGarden || goldenResidence || [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('khmer-floral-gold');
         return (
             <div
                 ref={invitationShellRef}

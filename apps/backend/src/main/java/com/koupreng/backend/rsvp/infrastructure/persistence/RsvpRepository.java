@@ -15,7 +15,7 @@ public interface RsvpRepository extends JpaRepository<Rsvp, Long> {
     List<Rsvp> findByInvitationIdAndGuestIdIn(Long invitationId, java.util.Collection<Long> guestIds);
 
     @org.springframework.data.jpa.repository.Modifying(clearAutomatically = true)
-    @Query("update Rsvp r set r.message = null where r.id = :rsvpId and r.invitation.id = :invitationId")
+    @Query("update Rsvp r set r.message = null, r.wishApproved = false, r.wishPublicConsent = false where r.id = :rsvpId and r.invitation.id = :invitationId")
     int clearWishByIdAndInvitationId(@Param("rsvpId") Long rsvpId, @Param("invitationId") Long invitationId);
 
     List<Rsvp> findByInvitationIdOrderByRespondedAtDesc(Long invitationId);
@@ -28,6 +28,10 @@ public interface RsvpRepository extends JpaRepository<Rsvp, Long> {
     long countPendingGuestsForInvitations(@Param("invitationIds") List<Long> invitationIds);
 
     List<Rsvp> findByInvitationIdAndMessageIsNotNullOrderByRespondedAtDesc(Long invitationId);
+
+    List<Rsvp> findByInvitationIdAndMessageIsNotNullAndWishPublicConsentTrueAndWishApprovedTrueOrderByRespondedAtDesc(
+            Long invitationId
+    );
 
     Optional<Rsvp> findByIdAndInvitationId(Long id, Long invitationId);
 

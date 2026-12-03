@@ -191,6 +191,9 @@ final class OpenApiExamples {
                     }
                     """);
             case "RsvpRequest" -> rsvpExamples();
+            case "WishApproval" -> one("approveWish", "Approve a consented guest wish for public display", """
+                    {"message":"Warm congratulations on your new home!"}
+                    """);
             case "RsvpUpdateRequest" -> List.of(
                     example("attending", "Mark the RSVP as attending", """
                             {"responseStatus":"ATTENDING","attendeeCount":2,"message":"We look forward to celebrating with you."}
