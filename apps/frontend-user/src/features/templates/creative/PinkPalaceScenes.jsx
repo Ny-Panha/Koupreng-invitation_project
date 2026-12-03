@@ -1,11 +1,22 @@
-import { Headphones, Heart, Languages, List, Pause, Play, Sparkles, Volume2, VolumeX, X } from "lucide-react";
+import { CalendarDays, Flower2, Headphones, Heart, Languages, List, MapPin, Pause, Play, Sparkles, Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { usePrefersReducedMotion } from "@/shared/hooks/usePrefersReducedMotion";
 import { formatEventDate, formatEventTime, resolveEvent } from "../shared/eventDateTime";
 import { WeddingCountdown } from "../shared/SaveTheDate";
 import { localizedCreativeText, safeCreativeAsset } from "./creativeDocument";
 import "./pink-palace.css";
 
 const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+const art = name => `/creative-assets/pink-palace-${name}.webp`;
+const gardenBouquets = [
+  ["upper-left", "mauve-spray"], ["canopy", "rose-canopy"], ["upper-right", "wine-spray"],
+  ["lower-left", "mauve-spray"], ["lower-right", "wine-spray"],
+];
+const gardenPositions = [8, 14, 23, 32, 41, 53, 64, 74, 84, 94];
+const flightPaths = [
+  ["bird", ["jade", "amber", "violet", "carmine"]],
+  ["butterfly", ["azure", "blush", "copper", "pearl"]],
+];
 
 function firstGrapheme(value) {
   return segmenter.segment(value || "")[Symbol.iterator]().next().value?.segment?.toLocaleUpperCase() || "";
@@ -46,7 +57,10 @@ export function PalaceMonogram({ node, content, english, copy, selectable = fals
     style={{ "--pp-letter-font": `var(--creative-font-${english ? props.englishFont || "great-vibes" : props.khmerFont || "moulpali"})`,
       "--pp-second-offset": `${props.secondOffset ?? 8}%`, "--pp-mark-size": node?.style?.fontSize && `${node.style.fontSize}px`,
       color: node?.style?.color, opacity: node?.style?.opacity, width: node?.style?.width && `${node.style.width}%` }}>
-    {ornamentalAsset ? <img src={ornamentalAsset} alt="" /> : props.flourish !== "none" && <Laurel ribbon={props.flourish === "ribbon"} />}
+    {ornamentalAsset ? <img className="pp-monogram-custom" src={ornamentalAsset} alt="" /> : props.flourish !== "none" && <>
+      <img className="pp-monogram-frame" src={art("initials-frame")} alt="" draggable={false} />
+      <Laurel ribbon={props.flourish === "ribbon"} />
+    </>}
     <span className="pp-initials" aria-hidden="true">{marks.map((mark, index) => mark && <span key={index}
       style={{ "--pp-mark-rotation": `${(index ? props.secondRotation : props.firstRotation) ?? (index ? 9 : -8)}deg`,
         "--pp-mark-scale": ((index ? props.secondScale : props.firstScale) ?? 100) / 100 }}>{[...segmenter.segment(mark)].slice(0, 5).map(part => part.segment).join("")}</span>)}</span>
@@ -61,7 +75,8 @@ function PalaceArtwork({ layer, selectable = false }) {
   return <div className="pp-layer" data-slot={slot}
     id={selectable ? `design-${layer.id}` : undefined} data-creative-node={selectable ? layer.id : undefined}
     style={{ "--pp-layer-x": `${offsetX}%`, "--pp-layer-y": `${offsetY}%`, "--pp-layer-angle": `${rotation}deg`,
-      "--pp-layer-size": style.width && `${style.width}%`, opacity: style.opacity }}>
+      "--pp-layer-size": style.width && `${style.width}%`, "--pp-layer-image": slot === "paper" ? `url("${encodeURI(src)}")` : undefined,
+      opacity: style.opacity }}>
     <img src={src} alt="" draggable={false} decoding="async" />
   </div>;
 }
@@ -70,14 +85,71 @@ function palaceLayers(stage) {
   return (stage?.children || []).filter(node => node.type === "PALACE_LAYER" && !node.style?.hidden);
 }
 
-export function PalaceFrame({ stage, selectable = false }) {
+function PalaceFrame({ stage, selectable = false, part = "full" }) {
   const excluded = new Set(["door-left", "door-right", "plaque"]);
-  return <div className="pp-reading-frame" aria-hidden="true">
-    {palaceLayers(stage).filter(node => !excluded.has(node.props.slot)).map(layer => <PalaceArtwork key={layer.id} layer={layer} selectable={selectable} />)}
+  const layers = palaceLayers(stage).filter(node => !excluded.has(node.props.slot) && (
+    part === "full" || (node.props.slot === "paper") === (part === "paper")
+  ));
+  return <div className="pp-reading-frame" data-part={part} aria-hidden="true">
+    {layers.map(layer => <PalaceArtwork key={layer.id} layer={layer} selectable={selectable} />)}
   </div>;
 }
 
-export function PalaceOpening({ stage, opening, content, english, copy, phase, seek, editor, action }) {
+export function PalaceReadingFrame({ stage, motion }) {
+  const paper = palaceLayers(stage).find(node => node.props.slot === "paper");
+  const texture = safeCreativeAsset(paper?.props.asset);
+  return <>
+    <PalaceFrame stage={stage} part="paper" />
+    <div className="pp-fixed-facade" aria-hidden="true" style={{
+      "--pp-facade-paper": texture ? `url("${encodeURI(texture)}")` : undefined,
+    }}>
+      <PalaceFrame stage={stage} part="facade" />
+      <PalaceGarden settings={stage?.props} motion={motion} />
+    </div>
+  </>;
+}
+
+function PalaceGarden({ cover = false, motion = true, settings }) {
+  const garden = useRef(null);
+  const enabled = settings?.gardenEffects !== false;
+  const reduced = usePrefersReducedMotion();
+  const animate = motion && !reduced;
+  useEffect(() => {
+    if (!animate || !garden.current || typeof IntersectionObserver !== "function") return;
+    const observer = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
+      target.toggleAttribute("data-nearby", isIntersecting);
+    }), { rootMargin: "120px" });
+    garden.current.querySelectorAll(".pp-flight").forEach(creature => observer.observe(creature));
+    return () => observer.disconnect();
+  }, [enabled, animate]);
+  if (!enabled) return null;
+
+  const assets = { "mauve-spray": settings?.flowerLeftAccent, "rose-canopy": settings?.flowerCanopy, "wine-spray": settings?.flowerRightAccent };
+  const bouquets = cover ? gardenBouquets : [...gardenBouquets, ["mid-left", "wine-spray"], ["mid-right", "mauve-spray"],
+    ["late-left", "mauve-spray"], ["late-right", "wine-spray"], ["hem", "rose-canopy"]];
+  return <div ref={garden} className="pp-garden" data-cover={cover || undefined} data-move={animate || undefined} aria-hidden="true">
+    {bouquets.map(([position, name]) => <img className="pp-spray" data-position={position} key={position}
+      src={safeCreativeAsset(assets[name]) || art(name)} alt="" decoding="async" loading={cover ? "eager" : "lazy"} draggable={false} />)}
+    {animate && flightPaths.flatMap(([kind, colors], group) => gardenPositions.map((height, index) => {
+      const right = Boolean((index + group) % 2);
+      const color = colors[(index + Math.floor(index / 4)) % colors.length];
+      return <span key={`${kind}-${height}`} className="pp-flight" data-creature={kind} data-side={right ? "right" : "left"} style={{
+        "--pp-height": `${height + group * 1.5}%`, "--pp-depth": `${10 + (index % 3) * 10}px`,
+        "--pp-flight-size": `${(group ? 20 : 33) + (index % 4) * 5}px`,
+        "--pp-cycle": `${16 + (index % 5) * 2.7 + group}s`, "--pp-offset": `${-(index * 2.9 + group * 4.3 + 1.7)}s`,
+      }}><span><img src={art(`${kind}-${color}`)} alt="" decoding="async" loading={cover ? "eager" : "lazy"} draggable={false} /></span></span>;
+    }))}
+    {animate && gardenPositions.filter((_, index) => index % 2 === 0).map((height, index) =>
+      <Sparkles className="pp-garden-glint" key={height} size={13} strokeWidth={1.5}
+        style={{ "--pp-height": `${height + 3}%`, "--pp-offset": `${-index * 1.7}s`, "--pp-edge": index % 2 ? "91%" : "8%" }} />)}
+  </div>;
+}
+
+export function PalaceDivider() {
+  return <div className="pp-divider" aria-hidden="true"><Flower2 size={17} strokeWidth={1.45} /></div>;
+}
+
+export function PalaceOpening({ stage, opening, content, english, copy, phase, seek, editor, motion, action }) {
   const scene = useRef(null);
   const settings = stage?.props || {};
   const playing = phase === "sequence" || typeof seek === "number" && seek > 0;
@@ -111,6 +183,7 @@ export function PalaceOpening({ stage, opening, content, english, copy, phase, s
     }}>
     <PalaceFrame stage={stage} selectable={editor} />
     <div className="pp-door-aperture" aria-hidden="true">{doors.map(layer => <PalaceArtwork key={layer.id} layer={layer} selectable={editor} />)}</div>
+    <PalaceGarden cover motion={motion} settings={settings} />
     <div className="pp-closed-copy" inert={playing || undefined} aria-hidden={playing || undefined}>
       <div className="pp-closed-title">
         <PalaceMonogram node={monogram} content={content} english={english} copy={copy} selectable={editor} />
@@ -118,13 +191,14 @@ export function PalaceOpening({ stage, opening, content, english, copy, phase, s
       </div>
       <div className="pp-closed-guest">
         <p>{localizedCreativeText(settings, english, "guestLabel") || copy("With honor, we invite", "សូមគោរពអញ្ជើញ")}</p>
-        <div className="pp-guest-plaque">
+        <div className="pp-guest-plaque" data-custom={layers.some(layer => layer.props.slot === "plaque") || undefined}>
           {layers.filter(layer => layer.props.slot === "plaque").map(layer => <PalaceArtwork key={layer.id} layer={layer} selectable={editor} />)}
           <strong>{guest || copy("Honored guest", "ភ្ញៀវកិត្តិយស")}</strong>
         </div>
-        {content.eventDate && <p className="pp-cover-date"><time dateTime={content.eventDate}>{formatEventDate(content.eventDate, english)}</time>
-          {content.eventTime && <> · {formatEventTime(content.eventTime, english)}</>}</p>}
-        {content.venueName && <p className="pp-cover-venue">{content.venueName}</p>}
+        {content.eventDate && <p className="pp-cover-meta"><CalendarDays size={15} aria-hidden="true" />
+          <span><time dateTime={content.eventDate}>{formatEventDate(content.eventDate, english)}</time>
+            {content.eventTime && <> · {formatEventTime(content.eventTime, english)}</>}</span></p>}
+        {content.venueName && <p className="pp-cover-meta"><MapPin size={15} aria-hidden="true" /><span>{content.venueName}</span></p>}
         {action}
       </div>
     </div>
@@ -149,7 +223,7 @@ export function PalaceCountdown({ content, props, copy, english }) {
   </div>;
 }
 
-export function PalaceControls({ copy, english, onLanguageChange, music, audioRef, title, artist }) {
+export function PalaceControls({ copy, english, onLanguageChange, music, audioRef, title, artist, coverMotion }) {
   const [muted, setMuted] = useState(false);
   const toggleMute = () => {
     if (!audioRef.current) return;
@@ -157,27 +231,37 @@ export function PalaceControls({ copy, english, onLanguageChange, music, audioRe
     setMuted(audioRef.current.muted);
   };
   return <div className="pp-controls">
-    {music.hasMusic ? <div className="pp-music">
-      <button type="button" onClick={music.toggle} aria-label={music.playing ? copy("Pause music", "ផ្អាកតន្ត្រី") : copy("Play music", "ចាក់តន្ត្រី")}>
-        {music.playing ? <Pause size={17} /> : <Play size={17} />}
-      </button>
-      <details><summary aria-label={copy("Now playing", "ព័ត៌មានតន្ត្រី")}><Headphones size={15} /></summary>
-        <div className="pp-now-playing"><p>{title || copy("Invitation music", "តន្ត្រីសំបុត្រអញ្ជើញ")}</p>{artist && <small>{artist}</small>}
-          {music.status === "error" && <p role="status">{copy("Music unavailable. Try playing again.", "មិនអាចចាក់តន្ត្រីបានទេ។ សូមសាកល្បងម្តងទៀត។")}</p>}
-          <button type="button" onClick={toggleMute} aria-pressed={muted} aria-label={muted ? copy("Unmute music", "បើកសំឡេង") : copy("Mute music", "បិទសំឡេង")}>
-            {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-          </button>
-        </div>
-      </details>
-    </div> : <span />}
+    <div className="pp-music">
+      {music.hasMusic && <>
+        <button type="button" onClick={music.toggle} aria-label={music.playing ? copy("Pause music", "ផ្អាកតន្ត្រី") : copy("Play music", "ចាក់តន្ត្រី")}>
+          {music.playing ? <Pause size={17} /> : <Play size={17} />}
+        </button>
+        <details><summary aria-label={copy("Now playing", "ព័ត៌មានតន្ត្រី")}><Headphones size={15} /></summary>
+          <div className="pp-now-playing"><p>{title || copy("Invitation music", "តន្ត្រីសំបុត្រអញ្ជើញ")}</p>{artist && <small>{artist}</small>}
+            {music.status === "error" && <p role="status">{copy("Music unavailable. Try playing again.", "មិនអាចចាក់តន្ត្រីបានទេ។ សូមសាកល្បងម្តងទៀត។")}</p>}
+            <button type="button" onClick={toggleMute} aria-pressed={muted} aria-label={muted ? copy("Unmute music", "បើកសំឡេង") : copy("Mute music", "បិទសំឡេង")}>
+              {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+            </button>
+          </div>
+        </details>
+      </>}
+      {coverMotion && <PalaceMotionButton copy={copy} paused={coverMotion.paused} togglePause={coverMotion.toggle} />}
+    </div>
     {onLanguageChange && <button type="button" onClick={() => onLanguageChange(english ? "km" : "en")}
       aria-label={copy("Read in Khmer", "អានជាភាសាអង់គ្លេស")}><Languages size={16} />{english ? "KH" : "EN"}</button>}
   </div>;
 }
 
+function PalaceMotionButton({ copy, paused, togglePause }) {
+  return <button type="button" className="pp-pause-effects" aria-pressed={paused} aria-label={copy("Pause effects", "ផ្អាកចលនា")} onClick={togglePause}>
+    {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+  </button>;
+}
+
 export function PalaceNavigation({ copy, entries, paused, togglePause }) {
   const ref = useRef(null);
   const trigger = useRef(null);
+  const destination = useRef(null);
   const [active, setActive] = useState("");
   const anchors = entries.map(entry => entry.id).join(" ");
   useEffect(() => {
@@ -190,18 +274,17 @@ export function PalaceNavigation({ copy, entries, paused, togglePause }) {
     return () => observer.disconnect();
   }, [anchors]);
   return <div className="pp-navigation">
-    {togglePause && <button type="button" aria-pressed={paused} aria-label={copy("Pause effects", "ផ្អាកចលនា")} onClick={togglePause}>
-      {paused ? <Play size={16} /> : <Pause size={16} />}
-    </button>}
-    <button type="button" ref={trigger} aria-label={copy("Invitation sections", "ផ្នែកសំបុត្រអញ្ជើញ")} onClick={() => ref.current.showModal()}><List size={20} /></button>
+    {togglePause && <PalaceMotionButton copy={copy} paused={paused} togglePause={togglePause} />}
+    {entries.length > 0 && <><button type="button" className="pp-section-trigger" ref={trigger} aria-label={copy("Invitation sections", "ផ្នែកសំបុត្រអញ្ជើញ")} onClick={() => ref.current.showModal()}><List size={20} /></button>
     <dialog ref={ref} className="pp-menu" aria-label={copy("Invitation sections", "ផ្នែកសំបុត្រអញ្ជើញ")}
-      onClose={() => trigger.current?.focus()} onClick={event => { if (event.target === event.currentTarget) ref.current.close(); }}>
+      onClose={() => { (destination.current || trigger.current)?.focus({ preventScroll: true }); destination.current = null; }}
+      onClick={event => { if (event.target === event.currentTarget) ref.current.close(); }}>
       <nav><header><strong>{copy("Invitation sections", "ផ្នែកសំបុត្រអញ្ជើញ")}</strong>
         <button type="button" onClick={() => ref.current.close()} aria-label={copy("Close sections", "បិទផ្នែក")}><X size={18} /></button></header>
         {entries.map(({ id, label, Icon }) => <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined}
-          onClick={() => ref.current.close()}><Icon size={16} aria-hidden="true" />{label}</a>)}
+          onClick={() => { destination.current = document.getElementById(id); ref.current.close(); }}><Icon size={16} aria-hidden="true" />{label}</a>)}
       </nav>
-    </dialog>
+    </dialog></>}
   </div>;
 }
 

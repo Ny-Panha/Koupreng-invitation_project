@@ -939,6 +939,9 @@ test("Pink Palace Editorial publishes an independent design and renders a person
   await view.goto(guestUrl);
   const cover = view.locator(".pp-opening");
   await expect(cover.getByText("Honored Palace Guest", { exact: true })).toBeVisible();
+  await expect(cover.locator(".pp-cover-meta svg")).toHaveCount(2);
+  await expect(cover.locator('[data-creature="bird"]')).toHaveCount(10);
+  await expect(cover.locator('[data-creature="butterfly"]')).toHaveCount(10);
   await expect.poll(() => view.locator("audio").evaluate(node => node.paused)).toBe(true);
   const audit = await new AxeBuilder({ page: view }).include(".pp-opening").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(audit.violations.map(violation => violation.id)).toEqual([]);
@@ -947,7 +950,37 @@ test("Pink Palace Editorial publishes an independent design and renders a person
   await expect(view.getByRole("button", { name: "Skip opening" })).toBeFocused();
   await expect(cover.locator(".pp-names strong")).toHaveText(["Dara", "Soriya"]);
   await expect(view.getByRole("region", { name: "Invitation content" })).toBeFocused({ timeout: 12000 });
+  const readingInsets = await view.locator(".pp-reading-content").evaluate(node => {
+    const reading = node.getBoundingClientRect();
+    const composition = node.parentElement.getBoundingClientRect();
+    return [reading.left - composition.left, composition.right - reading.right];
+  });
+  expect(Math.min(...readingInsets)).toBeGreaterThan(32);
+  const scrollPositions = await view.locator(".pp-reading-content").evaluate(async reading => {
+    const frame = reading.parentElement.querySelector(".pp-fixed-facade");
+    const paper = reading.parentElement.querySelector(':scope > [data-part="paper"]');
+    const measure = async top => {
+      window.scrollTo({ top, behavior: "instant" });
+      await new Promise(requestAnimationFrame);
+      return {
+        frame: frame.getBoundingClientRect().top,
+        paper: paper.getBoundingClientRect().top,
+        reading: reading.getBoundingClientRect().top,
+      };
+    };
+    return [await measure(160), await measure(560), await measure(160), await measure(0)];
+  });
+  const [initial, scrolled, returned] = scrollPositions;
+  expect(scrolled.frame).toBeCloseTo(initial.frame, 0);
+  expect(scrolled.paper).toBeCloseTo(initial.paper, 0);
+  expect(initial.reading - scrolled.reading).toBeCloseTo(400, 0);
+  expect(returned).toEqual(initial);
   await expect(view.getByText("Family blessing", { exact: true })).toBeVisible();
+  const pauseEffects = view.getByRole("button", { name: "Pause effects" });
+  await pauseEffects.click();
+  await expect(view.locator(".pp-flight")).toHaveCount(0);
+  await pauseEffects.click();
+  await expect(view.locator(".pp-flight")).toHaveCount(20);
   await expect(view.locator('.ci-composition img[src*="pink-palace-memory"]')).toHaveCount(0);
   await expect.poll(() => view.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   await capture(view, "pink-palace-guest-invitation");

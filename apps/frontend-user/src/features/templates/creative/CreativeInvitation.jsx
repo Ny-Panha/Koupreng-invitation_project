@@ -17,7 +17,7 @@ import { formatEventDate, formatEventTime } from "../shared/eventDateTime";
 import { compatibleCreativeOverrides, creativeAssetInfo, creativeComponents, isPalacePresentation, localizedCreativeText, safeCreativeAsset } from "./creativeDocument";
 import { BotanicalCouple, BotanicalEmblem, BotanicalGardenLife, BotanicalMusicButton, BotanicalNavigation, BotanicalPaperBirds, CreativeMap, OrnateCover } from "./BotanicalScenes";
 import { BOTANICAL_CEREMONY_ART, BOTANICAL_CHAPTER_ART, BOTANICAL_GARDEN_SPRAYS, BOTANICAL_TITLE_KM } from "./botanicalArtwork";
-import { PalaceControls, PalaceCountdown, PalaceFrame, PalaceMonogram, PalaceNavigation, PalaceOpenIcon, PalaceOpening } from "./PinkPalaceScenes";
+import { PalaceControls, PalaceCountdown, PalaceDivider, PalaceMonogram, PalaceNavigation, PalaceOpenIcon, PalaceOpening, PalaceReadingFrame } from "./PinkPalaceScenes";
 import "./creative-invitation.css";
 import "./creative-fonts.css";
 
@@ -228,7 +228,7 @@ function CreativeNode({ node, context }) {
     case "CUSTOM_IMAGE": body = <BoundImage src={props.coverPhoto ? photo || asset : asset} alt={props.alt} />; break;
     case "VIDEO": body = asset && <video src={asset} controls preload="none" playsInline aria-label={props.alt || copy("Video", "វីដេអូ")} />; break;
     case "AUDIO": body = asset && <audio src={asset} controls preload="none" aria-label={props.alt || copy("Audio", "សំឡេង")} />; break;
-    case "DIVIDER": body = <hr />; break;
+    case "DIVIDER": body = palace ? <PalaceDivider /> : <hr />; break;
     case "SPACER": body = <div className="ci-spacer" aria-hidden="true" />; break;
     case "ORNAMENT": body = <div className="ci-ornament"><BoundImage src={asset || "/creative-assets/garden-sprig.webp"} alt="" /></div>; break;
     case "HERO_COVER": body = <header className="ci-hero"><BoundImage src={props.coverPhoto !== false ? photo || asset : asset} alt={props.alt} eager /><h1>{text || content.title || copy("You’re invited", "សូមអញ្ជើញចូលរួម")}</h1>
@@ -308,7 +308,8 @@ function CreativeNode({ node, context }) {
     styles["--ci-delay"] = `${motion.delay ?? 0}ms`;
     styles["--ci-ease"] = motion.easing || "ease-out";
   }
-  return <section ref={ref} id={`design-${id}${context.translated ? "-english" : ""}`} tabIndex={context.botanical && Object.hasOwn(palace ? PALACE_NAV : BOTANICAL_NAV, type) ? -1 : undefined}
+  const anchor = context.botanical && Object.hasOwn(palace ? PALACE_NAV : BOTANICAL_NAV, type) || palace && type === "GROUP";
+  return <section ref={ref} id={`design-${id}${context.translated ? "-english" : ""}`} tabIndex={anchor ? -1 : undefined}
     className="ci-node" data-creative-node={id} data-creative-type={type}
     data-botanical-paper={fixedPaper || undefined}
     data-motion={inView && !motionOff && motion && (motion.trigger !== "open" || context.opened) ? motion.preset : undefined}
@@ -453,6 +454,19 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
     composition.querySelectorAll(".kp-program--botanical-road .kp-timeline > li").forEach(row => observer.observe(row));
     return () => observer.disconnect();
   }, [coverVisible, editor, overrides.motion, paused, reference, replay]);
+  useEffect(() => {
+    if (!palace || coverVisible || motionOff || window.CSS?.supports("animation-timeline", "view()") || typeof IntersectionObserver !== "function") return;
+    const targets = compositionRef.current?.querySelectorAll(".pp-reading-content h2, .pp-gallery .gallery-item, .pp-agenda-entry");
+    if (!targets?.length) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) target.toggleAttribute("data-pp-visible", isIntersecting);
+    }, { rootMargin: "-3% 0px -6%" });
+    targets.forEach(target => observer.observe(target));
+    return () => {
+      observer.disconnect();
+      targets.forEach(target => target.removeAttribute("data-pp-visible"));
+    };
+  }, [coverVisible, motionOff, palace, replay]);
   const open = (skip = false) => {
     navigateToContent.current = true;
     if (!skip && phase === "cover" && music.hasMusic && !music.playing && palaceStage?.props.musicOnOpen !== false) void music.play();
@@ -486,7 +500,7 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const palaceEntries = palace && nav ? [
     ...(formalInvitation ? [{ id: `design-${formalInvitation.id}`, Icon: BookOpen, label: copy("Wedding Invitation", "សិរីមង្គលអាពាហ៍ពិពាហ៍") }] : []),
     ...nav.map(node => ({ id: `design-${node.id}`, Icon: navigation[node.type][0],
-      label: localizedCreativeText(node.props, english) || copy(...navigation[node.type].slice(1)) })),
+      label: (node.type !== "CLOSING" && localizedCreativeText(node.props, english)) || copy(...navigation[node.type].slice(1)) })),
   ] : [];
   const coverName = english ? document.opening?.title : document.opening?.titleKm;
   const originalCover = reference && introCover.id === "garden-cover";
@@ -500,10 +514,14 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const currentScene = inspection ? (inspection === introCover ? null : inspection)
     : phase === "sequence" ? introScenes[scene - firstInterlude] : null;
   const introOnly = node => reference && [introCover, ...authoredScenes].includes(node) || palace && node.type === "PALACE_STAGE";
+  const invitationNodes = document.components.filter(node => !introOnly(node)).map(node => <CreativeNode key={node.id} node={node} context={nodeContext} />);
+  const palaceButtonArtwork = palace && (safeCreativeAsset(palaceStage?.props.buttonArtwork) || "/creative-assets/pink-palace-open-plate.webp");
+  const palaceTogglePause = palace && overrides.motion !== false ? () => setPaused(value => !value) : undefined;
   const openButton = <button ref={openingButton} type="button" className={`ci-action ci-open${palace ? " pp-open" : ""}`}
     disabled={Boolean(inspection) || palaceInspection || phase !== "cover"} onClick={() => open()}>
     {reference && <img className="ci-opening-button-plate" src={BOTANICAL_CHAPTER_ART.open} alt="" decoding="async" />}
     {reference ? <span className="ci-botanical-play" aria-hidden="true"><Play size={13} fill="currentColor" /></span> : null}
+    {palace && <img className="pp-open-art" src={palaceButtonArtwork} alt="" decoding="async" draggable={false} />}
     <span>{openLabel || copy("Open invitation", reference ? BOTANICAL_WELCOME_KM : "បើកសំបុត្រអញ្ជើញ")}</span>
     {palace ? <PalaceOpenIcon /> : !reference && <ArrowDown size={15} aria-hidden="true" />}
   </button>;
@@ -527,10 +545,12 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
     data-botanical-reference={reference || undefined} data-paused={motionOff || undefined} lang={english ? "en" : "km"} style={{
     "--ci-theme-background": theme.background, "--ci-theme-color": theme.color, "--ci-accent": theme.accent,
     "--ci-theme-font": font(theme.font),
+    "--pp-custom-accent": palace && theme.accent !== "#67263e" ? theme.accent : undefined,
   }}>
     {music.hasMusic && <audio ref={audioRef} src={musicSource} loop={palaceStage?.props.musicLoop !== false} preload="none" />}
-    {palace && !editor && (!coverVisible || onLanguageChange) && <PalaceControls copy={copy} english={english}
+    {palace && !editor && <PalaceControls copy={copy} english={english}
       onLanguageChange={onLanguageChange} music={music} audioRef={audioRef}
+      coverMotion={coverVisible && phase === "cover" && palaceTogglePause ? { paused, toggle: palaceTogglePause } : undefined}
       title={configuredMusic && !demo ? supplied.musicTitle || configuredTrack?.name : palaceStage?.props.musicTitle}
       artist={configuredMusic && !demo ? supplied.musicArtist : palaceStage?.props.musicArtist} />}
     {reference && !editor && onLanguageChange && <button type="button" className="ci-botanical-locale"
@@ -540,7 +560,7 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
       id={inspection ? `design-${inspection.id}` : undefined}
       style={reference ? { "--ci-scene-duration": `${sceneDuration}ms`, "--ci-cover-paper": openingArt ? `url("${encodeURI(openingArt)}")` : undefined } : undefined}>
       {palace ? <PalaceOpening stage={palaceStage} opening={document.opening} content={content} english={english} copy={copy}
-        phase={phase} seek={palaceInspection ? palaceSeek : undefined} editor={editor} action={openButton} />
+        phase={phase} seek={palaceInspection ? palaceSeek : undefined} editor={editor} motion={!editor && !motionOff} action={openButton} />
         : botanical && introCover ? <>
         {!reference && phase === "cover" && coverName && <p className="ci-botanical-greeting">{coverName}</p>}
         {reference && !inspection ? <div className="ci-botanical-shots">
@@ -567,9 +587,13 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
       {reference && !editor && !heldOpen && overrides.motion !== false &&
         <BotanicalGardenLife bird={introCover.props.bird} butterfly={introCover.props.butterfly} glint={introCover.props.glint} />}
       <div ref={compositionRef} className="ci-composition" key={replay} data-revealed={reference && !heldOpen && phase === "main" && overrides.motion !== false || undefined}>
-        {palace && <><PalaceFrame stage={palaceStage} />
-          <div className="pp-content-monogram"><PalaceMonogram node={palaceMonogram} content={content} english={english} copy={copy} /></div></>}
-        {document.components.filter(node => !introOnly(node)).map(node => <CreativeNode key={node.id} node={node} context={nodeContext} />)}
+        {palace ? <>
+          <PalaceReadingFrame stage={palaceStage} motion={!editor && !motionOff} />
+          <div className="pp-reading-content" data-scroll-effects={!editor && !motionOff || undefined}>
+            <div className="pp-content-monogram"><PalaceMonogram node={palaceMonogram} content={content} english={english} copy={copy} /></div>
+            {invitationNodes}
+          </div>
+        </> : invitationNodes}
       </div>
       {opening && !heldOpen && <button className="ci-skip ci-replay" type="button" onClick={() => {
         setScene(0);
@@ -578,11 +602,11 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
       }}>{copy("Replay opening", "បើកម្ដងទៀត")}</button>}
       {useTemplateLink && <footer className="ci-footer"><Link className="ci-action" to={useTemplateLink}>{copy("Use this template", "ប្រើគំរូនេះ")}</Link>
         <Link to={backLink || "/templates"}>{copy("Browse templates", "មើលគំរូ")}</Link></footer>}
-      {!!nav?.length && !editor && (palace ? <PalaceNavigation copy={copy} paused={paused} togglePause={overrides.motion === false ? undefined : () => setPaused(value => !value)}
+      {!editor && (palace ? (palaceTogglePause || palaceEntries.length > 0) && <PalaceNavigation copy={copy} paused={paused} togglePause={palaceTogglePause}
         entries={palaceEntries} />
-        : botanical ? <BotanicalNavigation copy={copy} paused={paused}
+        : !!nav?.length && (botanical ? <BotanicalNavigation copy={copy} paused={paused}
         togglePause={reference ? () => setPaused(value => !value) : undefined} canPause={overrides.motion !== false} music={music}>{links}</BotanicalNavigation>
-        : <nav className="ci-nav" aria-label={copy("Invitation sections", "ផ្នែកសំបុត្រអញ្ជើញ")}>{links}</nav>)}
+        : <nav className="ci-nav" aria-label={copy("Invitation sections", "ផ្នែកសំបុត្រអញ្ជើញ")}>{links}</nav>))}
       {!palace && !nav?.length && music.hasMusic && <div className="ci-botanical-controls"><BotanicalMusicButton copy={copy} music={music} /></div>}
     </>}
   </main>;

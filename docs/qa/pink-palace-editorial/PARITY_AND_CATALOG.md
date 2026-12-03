@@ -47,3 +47,12 @@ The phone browser checks use emulated viewports. Physical iOS Safari, real-devic
 | `node scripts/ci/sync-creative-contract.mjs --check` | Canonical contract, bundled contract and image integrity passed. |
 
 The reference recording directly guided design and motion, so a separate public-site recreation or visual picker was not used. The original motion and Koupreng UX guides informed choreography, Khmer typography and layout. ImageGen provided the artwork. Playwright and Koupreng QA guided browser and release verification. [Design standard](../../../DESIGN.md)
+
+## Cherry and fixed-frame refinement
+
+The cover has a new guest plaque, opening-button artwork and live framed initials. The portraits, agenda and venue scroll within the palace aperture. The arch and paper stay pinned, and the matching paper masks fade the content at both edges. Khmer and English short names retain their authored fonts. [Khmer cover](evidence/refined-khmer-cover.webp) · [Mobile venue](evidence/refined-mobile-venue.webp)
+
+- Playwright verified the catalog and personalized guest flow, preserved versions, Admin lifecycle, accessibility of the cover, reduced motion, and independent music and decorative-motion controls. The scroll regression assertion measured the frame and paper at the same positions while the reading column moved 400 px and returned. The first run failed at Admin log-in because the isolated backend omitted its local Admin origin. The rerun with the correct test-stack CORS origins passed in 38.2 seconds.
+- Chromium, Firefox and Playwright WebKit rendered the updated cover, opening and reading frame. Chromium exercised Khmer and English at portrait phone widths from 320 to 430 px, at 844 × 390 in landscape and at desktop width. The passes checked touch-target size, overflow, menu focus, venue navigation and artwork responses. Chromium measured the venue heading at 57% opacity entering the viewport, 100% in the center and 50% as it left. Physical-phone motion and frame pacing remain unverified.
+- In a two-second headless Chromium scroll at 390 × 844, 121 animation-frame intervals had a median of 16.7 ms and a 95th percentile of 16.8 ms.
+- The focused User and Admin Vitest suites passed 20 and 2 tests respectively. The backend creative-contract suite passed 6 tests. ESLint on the changed frontend sources, both frontend production builds and `node scripts/ci/sync-creative-contract.mjs --check` passed. The User build reported the existing large-chunk warning.

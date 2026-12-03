@@ -6,7 +6,7 @@ All frame, door, flower, paper and synthetic couple art was generated with OpenA
 
 | Asset | Dimensions | Bytes | Alpha | Role |
 | --- | ---: | ---: | :---: | --- |
-| `pink-palace-poster.webp` | 390 × 844 | 67,870 | No | Frame |
+| `pink-palace-poster.webp` | 390 × 844 | 70,180 | No | Frame |
 | `pink-palace-bouquet-left.webp` | 486 × 357 | 72,410 | Yes | Botanical |
 | `pink-palace-bouquet-right.webp` | 476 × 312 | 60,630 | Yes | Botanical |
 | `pink-palace-cornice.webp` | 545 × 545 | 65,336 | No | Frame |
@@ -29,13 +29,27 @@ All frame, door, flower, paper and synthetic couple art was generated with OpenA
 | `pink-palace-sage-sprig.webp` | 301 × 433 | 58,062 | Yes | Botanical |
 | `pink-palace-stone-plinth.webp` | 545 × 545 | 63,302 | No | Frame |
 | `pink-palace-velvet-spray.webp` | 459 × 357 | 50,782 | Yes | Botanical |
+| `pink-palace-mauve-spray.webp` | 570 × 570 | 132,092 | Yes | Botanical |
+| `pink-palace-rose-canopy.webp` | 670 × 401 | 128,210 | Yes | Botanical |
+| `pink-palace-wine-spray.webp` | 572 × 570 | 133,848 | Yes | Botanical |
+| `pink-palace-guest-cartouche.webp` | 900 × 190 | 34,610 | Yes | Opening |
+| `pink-palace-open-plate.webp` | 780 × 90 | 14,178 | Yes | Opening |
+| `pink-palace-initials-frame.webp` | 550 × 292 | 43,856 | Yes | Frame |
+| `pink-palace-bird-carmine.webp` | 190 × 182 | 14,600 | Yes | Wildlife |
+| `pink-palace-bird-jade.webp` | 190 × 189 | 17,884 | Yes | Wildlife |
+| `pink-palace-bird-amber.webp` | 190 × 188 | 18,242 | Yes | Wildlife |
+| `pink-palace-bird-violet.webp` | 190 × 185 | 14,832 | Yes | Wildlife |
+| `pink-palace-butterfly-azure.webp` | 181 × 190 | 18,162 | Yes | Wildlife |
+| `pink-palace-butterfly-blush.webp` | 190 × 182 | 16,344 | Yes | Wildlife |
+| `pink-palace-butterfly-copper.webp` | 188 × 190 | 19,502 | Yes | Wildlife |
+| `pink-palace-butterfly-pearl.webp` | 175 × 190 | 20,812 | Yes | Wildlife |
 
-The 23 WebP files total 1,212,110 bytes. The cover references seven image layers. The gallery requests its images as the guest approaches them.
+The 37 WebP files total 1,841,592 bytes. Wildlife shares eight transparent images across the flight paths. The gallery requests its images as the guest approaches them.
 
 - `PalaceCeremonyIcon.jsx` contains 13 original, scalable ceremony illustrations. Shared UI controls use the repository's Lucide dependency. Ceremony labels can be changed by the host. [Traditional Khmer wedding](https://ich.unesco.org/en/RL/traditional-khmer-wedding-02325) · [Cambodian Ministry of Information](https://www.information.gov.kh/articles/208018)
-- `PinkPalaceScenes.jsx` draws the monogram's original scalable laurel and ribbon flourishes around live Khmer or Latin letters.
+- `PinkPalaceScenes.jsx` lays the original oval rose-gold frame around live Khmer or Latin initials.
 - `pink-palace-courtyard.mp3` is a 224,133-byte original synthetic instrumental loop titled *Petals in the Courtyard*. It uses additive piano-like, string and bell timbres and an original arrangement. The input was synthesized locally and no reference or third-party music samples were used.
-- Khmer uses the existing Moulpali, Noto Serif Khmer, Hanuman and Kantumruy Pro webfonts. English uses Cormorant Garamond, Great Vibes and the existing control font. The shared font contract lists SIL Open Font License origins and self-hosted faces.
+- Khmer uses the existing Moul, Moulpali, Noto Serif Khmer, Hanuman and Kantumruy Pro webfonts. English uses Cormorant Garamond, EB Garamond, Great Vibes and the existing control font. The shared font contract lists SIL Open Font License origins and self-hosted faces.
 
 Royal Botanical already supplies textured papers, scenic backdrops, architectural frames, gold flourishes, botanical cutouts and ceremony art. Khmer Floral Gold, Royal Garden Cinematic and Khmer Celestial have distinct galleries, materials and demo images. Pink Palace reuses the inherited font catalog, ceremony data structure, control icons, media service and gallery renderer. Its authored raster collection remains separate from those templates and the reference's photos, QR and soundtrack.
 

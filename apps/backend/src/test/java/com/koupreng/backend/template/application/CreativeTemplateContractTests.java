@@ -70,7 +70,9 @@ class CreativeTemplateContractTests {
         String palace = """
                 {"schemaVersion":1,"rendererMode":"creative","theme":{},
                  "opening":{"enabled":true,"style":"palace-editorial","duration":8000},"components":[
-                   {"id":"stage","type":"PALACE_STAGE","props":{"doorAngle":78,"doorStart":18,"doorEnd":42,"musicVolume":45},"children":[
+                   {"id":"stage","type":"PALACE_STAGE","props":{"doorAngle":78,"doorStart":18,"doorEnd":42,"musicVolume":45,
+                     "gardenEffects":true,"flowerCanopy":"/creative-assets/pink-palace-rose-canopy.webp",
+                     "buttonArtwork":"/creative-assets/pink-palace-open-plate.webp"},"children":[
                      {"id":"left","type":"PALACE_LAYER","props":{"slot":"door-left","asset":"/creative-assets/pink-palace-door-left.webp"}},
                      {"id":"mark","type":"PALACE_MONOGRAM","props":{"layout":"intertwined","firstRotation":-8}}
                    ]}
@@ -82,6 +84,8 @@ class CreativeTemplateContractTests {
                 palace.replace("\"doorAngle\":78", "\"doorAngle\":900"),
                 palace.replace("\"duration\":8000", "\"duration\":90000"),
                 palace.replace("/creative-assets/pink-palace-door-left.webp", "javascript:unsafe()"),
+                palace.replace("pink-palace-open-plate.webp", "missing-plate.webp"),
+                palace.replace("\"gardenEffects\":true", "\"gardenEffects\":\"true\""),
                 palace.replace("intertwined", "unknown-layout"),
                 palace.replace("\"mark\"", "\"left\""))) {
             assertThatThrownBy(() -> CreativeTemplateContract.validate(CreativeTemplateContract.read(invalid), true,
