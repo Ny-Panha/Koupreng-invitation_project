@@ -1,10 +1,58 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { isTrustedPreviewMessage, postPreviewMessage, readEmbeddedPreviewChannel } from "@/shared/preview/previewMessaging";
 import CreativeInvitation from "./CreativeInvitation";
 import { readCreativeDocument } from "./creativeDocument";
+import { draftToTemplate } from "../../wedding-builder/utils/draftToTemplate";
 import contract from "./contract-v1.json";
 
 const labels = Object.fromEntries(contract.types.map(type => [type.id, type.label]));
+const TemplateExperience = lazy(() => import("../experience/TemplateExperience"));
+const nativeSection = "[data-section-key], [data-kc-section], [data-tx-section]";
+
+function nativeSectionKey(element) {
+  const key = element.dataset.sectionKey || element.dataset.kcSection || element.dataset.txSection;
+  return key === "venue" ? "map" : key;
+}
+
+function NativeCanvas({ preview, channel, forceOpen }) {
+  const root = useRef(null);
+  const { creativeDocument: design, creativeEdit, creativeSelected } = preview;
+  const allowed = contract.nativeRenderers[design.nativeRenderer];
+  useEffect(() => {
+    if (!creativeEdit || !allowed.includes(creativeSelected)) return;
+    const wrapper = root.current;
+    let previous;
+    const update = () => {
+      const target = [...wrapper.querySelectorAll(nativeSection)].find(element => nativeSectionKey(element) === creativeSelected);
+      if (target === previous) return;
+      previous?.removeAttribute("data-native-selected");
+      target?.setAttribute("data-native-selected", "");
+      target?.scrollIntoView({ block: "nearest" });
+      previous = target;
+    };
+    const observer = new MutationObserver(update);
+    observer.observe(wrapper, { childList: true, subtree: true });
+    update();
+    return () => {
+      observer.disconnect();
+      previous?.removeAttribute("data-native-selected");
+    };
+  }, [allowed, creativeEdit, creativeSelected]);
+
+  return <div ref={root} className="ci-native-canvas" onClick={event => {
+    if (!creativeEdit || event.target.closest("button, a, input, select, textarea, summary")) return;
+    const section = event.target.closest(nativeSection);
+    if (section && allowed.includes(nativeSectionKey(section))) {
+      postPreviewMessage({ type: "SELECT_TARGET_ELEMENT", elementId: nativeSectionKey(section) }, channel);
+    }
+  }}>
+    <Suspense fallback={<main aria-busy="true" />}>
+      <TemplateExperience key={`${preview.creativePreviewKey}:${preview.creativeReplay}:${forceOpen}`}
+        tpl={{ languageMode: preview.languageMode }} nativeDraft={design} previewChannel={false}
+        preview previewStartClosed={!forceOpen} showBreadcrumb={false} showActions={false} showStickyCta={false} />
+    </Suspense>
+  </div>;
+}
 
 export default function CreativeCanvas() {
   const [channel] = useState(readEmbeddedPreviewChannel);
@@ -29,6 +77,12 @@ export default function CreativeCanvas() {
         if (document) setPreview({ ...data, creativeDocument: document });
       }
       if (type === "SCROLL_TO_SECTION" && /^[a-z][a-z0-9_-]{0,63}$/i.test(event.data.blockId || "")) {
+        if (preview?.creativeEdit && preview.creativeDocument.nativeRenderer) {
+          const target = [...document.querySelectorAll(`.ci-native-canvas :is(${nativeSection})`)]
+            .find(element => nativeSectionKey(element) === event.data.blockId);
+          if (!target) setForceOpen(true);
+          return;
+        }
         document.getElementById(`design-${event.data.blockId}`)?.scrollIntoView({ block: "nearest" });
       }
     };
@@ -40,10 +94,21 @@ export default function CreativeCanvas() {
   if (!channel) return <main><p>Preview session unavailable.</p></main>;
   if (!preview) return <main aria-busy="true" />;
   const host = preview.creativeHostPreview === true;
+  if (preview.creativeDocument.nativeRenderer && host) {
+    const result = draftToTemplate({ ...preview, templateCode: preview.creativeDocument.nativeRenderer }, preview.gallery);
+    if (!result) return null;
+    return <Suspense fallback={<main aria-busy="true" />}>
+      <TemplateExperience key={`${preview.creativePreviewKey}:${forceOpen}`} {...result}
+        previewChannel={false} preview previewStartClosed={!forceOpen} showBreadcrumb={false} showActions={false} showStickyCta={false} />
+    </Suspense>;
+  }
+  if (preview.creativeDocument.nativeRenderer) {
+    return <NativeCanvas preview={preview} channel={channel} forceOpen={forceOpen} />;
+  }
   const stressDemo = !host && preview.creativeDemoContent ? preview.creativeDemoContent : undefined;
   return <CreativeInvitation key={preview.creativePreviewKey || "canvas"} document={preview.creativeDocument}
     content={host ? { ...preview, hasHostContent: true } : stressDemo} premium={host && preview.creativePremium === true}
-    demo={!host && !stressDemo} language={String(preview.languageMode).toUpperCase() === "EN" ? "en" : "km"}
+    demo={!host && !stressDemo} language={String(preview.languageMode || "KH").toLowerCase()}
     editor={!host && preview.creativeEdit === true} selected={preview.creativeSelected} forceOpen={forceOpen}
     replay={Number.isSafeInteger(preview.creativeReplay) ? preview.creativeReplay : 0} labels={labels}
     onSelect={elementId => postPreviewMessage({ type: "SELECT_TARGET_ELEMENT", elementId }, channel)} />;

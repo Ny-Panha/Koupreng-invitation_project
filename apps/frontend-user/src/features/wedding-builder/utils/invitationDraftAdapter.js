@@ -268,6 +268,7 @@ export function publicInvitationToDraft(invitation, media) {
       : (Array.isArray(content.gallery)
         ? content.gallery.map(normalizeGalleryItem).filter(Boolean)
         : savedGallery),
+    musicTrackId: content.musicTrackId ?? design.musicTrackId ?? "",
     music: mediaMusic || (content.musicUrl ?? content.music ?? design.musicUrl) || null,
     openingVideo: reconstructedOpeningVideo,
     openingVideoEnabled,
@@ -362,6 +363,7 @@ export function draftToInvitationPayload(draft, backendTemplateId) {
     showFaq: draft?.showFaq,
     gallery: serializableGallery(draft?.gallery || []),
     coverImage,
+    musicTrackId: draft?.musicTrackId,
     music: publicMediaRef(draft?.music),
     openingVideo: draft?.openingVideoEnabled === false ? null : publicMediaRef(draft?.openingVideo),
     opening: normalizeOpeningCopy(draft?.opening),

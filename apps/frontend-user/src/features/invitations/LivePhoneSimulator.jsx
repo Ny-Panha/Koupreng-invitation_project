@@ -108,7 +108,9 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
         if (!iframeRef.current?.contentWindow) return;
         if (merged?.tpl?.creativeVersionId != null) {
             const view = merged.tpl.hostContent;
+            const isNative = Boolean(resolveTemplateRenderer(merged.tpl).native);
             sendPreview({ type: "LIVE_PREVIEW_SYNC", data: {
+                ...(isNative ? { ...view, creativeVersionId: merged.tpl.creativeVersionId } : {}),
                 creativeDocument: merged.tpl.creativeDocument, creativeHostPreview: true, creativePremium: merged.tpl.premium,
                 creativePreviewKey: previewKey, creativeOverrides: view.creativeOverrides, languageMode: view.languageMode,
                 title: view.title, guestName: view.guestName, hostName: view.hostName, groomName: view.groomName, brideName: view.brideName,
@@ -187,6 +189,7 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
                 dressColors: data.dressColors,
                 storyChapters: data.storyChapters,
                 storyText: data.storyText,
+                musicTrackId: data.musicTrackId,
                 musicUrl: data.musicUrl,
                 sectionOrder: data.sectionOrder,
             };
@@ -373,3 +376,4 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
         </aside>
     );
 }
+import { resolveTemplateRenderer } from "../templates/registry/templateRegistry";

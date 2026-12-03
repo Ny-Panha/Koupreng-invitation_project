@@ -22,6 +22,11 @@ export function localizedCreativeText(props, english, key = "text") {
   return english ? props[key] || km : km || props[key];
 }
 
+export function isBotanicalPresentation(document) {
+  return document?.opening?.style === "botanical-cinematic" && creativeComponents(document.components)
+    .some(node => node.type === "ORNATE_COVER" && node.props.scalloped === true);
+}
+
 export function safeCreativeAsset(value) {
   if (typeof value !== "string" || value.length > 1000 || /[\\\s]/.test(value)) return "";
   const url = safeIntroMedia(value);
@@ -29,13 +34,14 @@ export function safeCreativeAsset(value) {
     /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/uploads\//i.test(url) ? url : "";
 }
 
-function valid(value, rule) {
+function valid(value, rule, allowDemo = false) {
   if (Array.isArray(rule)) return typeof rule[0] === "number" ? within(value, ...rule) : rule.includes(value);
   if (Object.hasOwn(options, rule)) return options[rule].includes(value);
   if (rule === "boolean") return typeof value === "boolean";
   if (rule === "color") return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
   if (rule === "text" || rule === "longText") return text(value, rule === "text" ? 240 : 2400);
-  return assetKinds.includes(rule) && Boolean(safeCreativeAsset(value)) && (rule === "image" || !builtInImages.has(value));
+  return assetKinds.includes(rule) && Boolean(safeCreativeAsset(value)) && (rule === "image"
+    ? allowDemo || builtInImages.get(value)?.demoOnly !== true : !builtInImages.has(value));
 }
 
 const validStyle = value => record(value) && Object.entries(value)
@@ -54,14 +60,20 @@ export function readCreativeDocument(source, { draft = false } = {}) {
   } catch {
     return null;
   }
-  if (!fields(document, ["schemaVersion", "rendererMode", "theme", "components", "opening", "host", "navigation"]) ||
+  if (!fields(document, ["schemaVersion", "rendererMode", "theme", "components", "opening", "host", "navigation", "nativeRenderer", "nativeVisibility"]) ||
       document.schemaVersion !== contract.schemaVersion || document.rendererMode !== contract.rendererMode ||
       !fields(document.theme, ["background", "color", "accent", "font"]) ||
       !Object.entries(document.theme).every(([key, value]) => valid(value, key === "font" ? "font" : "color")) ||
-      !Array.isArray(document.components) || (!draft && !document.components.length) ||
+      !Array.isArray(document.components) || (!draft && !document.nativeRenderer && !document.components.length) ||
       (document.navigation !== undefined && typeof document.navigation !== "boolean")) return null;
+  if (document.nativeRenderer !== undefined && (typeof document.nativeRenderer !== "string" ||
+      !Object.hasOwn(contract.nativeRenderers, document.nativeRenderer))) return null;
+  if (document.nativeVisibility !== undefined && (!document.nativeRenderer ||
+      !fields(document.nativeVisibility, contract.nativeRenderers[document.nativeRenderer]) ||
+      !Object.values(document.nativeVisibility).every(value => typeof value === "boolean"))) return null;
   if (document.opening !== undefined && (!fields(document.opening, Object.keys(openingRules)) ||
-      !Object.entries(document.opening).every(([key, value]) => valid(value, openingRules[key])))) return null;
+      !Object.entries(document.opening).every(([key, value]) => valid(value,
+        key === "duration" && document.opening.style === "botanical-cinematic" ? [0, 30000] : openingRules[key])))) return null;
   if (document.host !== undefined && (!fields(document.host, contract.hostPermissions) ||
       !Object.values(document.host).every(value => typeof value === "boolean"))) return null;
 
@@ -74,13 +86,13 @@ export function readCreativeDocument(source, { draft = false } = {}) {
     seen.add(node.id);
     const definition = definitions.get(node.type);
     if (!definition || !fields(node.props, Object.keys(definition.fields)) ||
-        !Object.entries(node.props).every(([key, value]) => valid(value, definition.fields[key])) ||
+        !Object.entries(node.props).every(([key, value]) => valid(value, definition.fields[key], node.type === "GALLERY")) ||
         (node.hostCanHide !== undefined && typeof node.hostCanHide !== "boolean") ||
         (node.style !== undefined && !validStyle(node.style)) ||
         (node.responsive !== undefined && (!fields(node.responsive, contract.responsive) ||
             !Object.values(node.responsive).every(validStyle))) ||
         (node.motion !== undefined && !validMotion(node.motion))) return false;
-    if (!draft && (
+    if (!draft && !document.nativeRenderer && (
       (["CUSTOM_IMAGE", "VIDEO", "AUDIO"].includes(node.type) && !node.props.asset && !node.props.coverPhoto) ||
       (node.type === "CUSTOM_IMAGE" && !node.props.alt?.trim()) ||
       (["HEADING", "CUSTOM_TEXT", "CLOSING"].includes(node.type) &&

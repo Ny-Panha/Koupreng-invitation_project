@@ -52,14 +52,15 @@ export default function WeddingSite({
     const en = useLanguageStore(state => state.lang) === 'en';
     const [creative, setCreative] = useState(null);
     useEffect(() => {
-        if (tplProp || !id?.startsWith("creative-") || id === "creative-canvas") return;
+        if (tplProp || !id || id === "creative-canvas") return;
         let current = true;
-        templateService.getPublicBySlug(id).then(row => {
-            if (current && row?.code === id && row.creativeVersionId) setCreative(templateFromCatalogItem(row));
+        const lookup = /^\d+$/.test(id) ? templateService.getPublic(id) : templateService.getPublicBySlug(id);
+        lookup.then(row => {
+            if (current && row?.creativeVersionId) setCreative({ route: id, template: templateFromCatalogItem(row) });
         }).catch(() => {});
         return () => { current = false; };
     }, [tplProp, id]);
-    const baseTemplate = tplProp || (creative?.code === id ? creative : null) || getTemplateById(id);
+    const baseTemplate = tplProp || (creative?.route === id ? creative.template : null) || getTemplateById(id);
     // Essential receives content through props. The other renderers already
     // consume the editor channel inside TemplateExperience.
     const tpl = useEssentialStudioPreview(baseTemplate
@@ -74,6 +75,9 @@ export default function WeddingSite({
         searchParams.get("preview") === "true" ||
         searchParams.get("embed") === "true"
     );
+    const requestedLanguage = searchParams.get("lang");
+    const displayTemplate = isEmbedded && (requestedLanguage === "en" || requestedLanguage === "km")
+        ? { ...tpl, languageMode: requestedLanguage === "en" ? "EN" : "KH" } : tpl;
     const startOpen = searchParams.get("open") === "true";
     const shouldShowBack = showBack && !isEmbedded;
     const backPath = backTo || `/templates/${tpl.id}`;
@@ -86,7 +90,7 @@ export default function WeddingSite({
                 </Link>
             )}
             <TemplateExperience
-                tpl={tpl}
+                tpl={displayTemplate}
                 variant={variant}
                 preview={isEmbedded || startOpen}
                 previewStartClosed={isEmbedded && !startOpen}

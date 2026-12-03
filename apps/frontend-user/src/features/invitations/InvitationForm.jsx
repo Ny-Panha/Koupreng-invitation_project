@@ -91,6 +91,7 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import LivePhoneSimulator from "./LivePhoneSimulator";
 const SpotifyMusicPicker = lazy(() => import("./components/SpotifyMusicPicker"));
 import { getStudioTemplateProfile, studioEnabledSections, switchStudioTemplate } from "./studio/studioTemplateProfile";
+import { BOTANICAL_MUSIC_TRACK_ID } from "@/shared/data/musicTracks";
 import { resolveTemplateRenderer } from "../templates/registry/templateRegistry";
 import { creativeTemplateFromInvitation } from "../templates/creative/creativeDocument";
 import CreativeAppearance from "./studio/CreativeAppearance";
@@ -1909,7 +1910,7 @@ export default function InvitationForm({ invitation }) {
                 </label>
                 <Suspense fallback={null}>
                   <SpotifyMusicPicker
-                      value={form.musicTrackId || "waiting-day"}
+                      value={form.musicTrackId || (flowConfig.botanicalMusic ? BOTANICAL_MUSIC_TRACK_ID : "waiting-day")}
                       onChange={(trackId, trackUrl) => {
                           update("musicTrackId", trackId);
                           update("musicUrl", trackUrl || "");

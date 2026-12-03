@@ -2,10 +2,10 @@ import { invitationFeatureFields } from '../../templates/shared/invitationFeatur
 import { eventPresentationFields } from '../../templates/shared/eventPresentation';
 import { formatEventDate, resolveEvent } from '../../templates/shared/eventDateTime';
 import { legacyProgram, normalizeProgram } from "../../templates/shared/program";
-import { getTemplateById } from "@/features/templates/data/templatesData";
+import { getTemplateById, TEMPLATES } from "@/features/templates/data/templatesData";
 import { getDedicatedTemplateComponent } from "@/features/templates/registry/templateRegistry";
 import { resolveVariant } from "@/features/templates/experience/config/templateExperienceThemes";
-import { creativeTemplateFromInvitation } from "@/features/templates/creative/creativeDocument";
+import { creativeTemplateFromInvitation, readCreativeDocument } from "@/features/templates/creative/creativeDocument";
 
 
 function displayDate(date, languageMode) {
@@ -41,7 +41,9 @@ export function draftToTemplate(draft, gallery = []) {
 
     const templateId = draft.templateCode || draft.templateId;
     const creativeTemplate = creativeTemplateFromInvitation(draft) || getTemplateById(templateId);
-    if (creativeTemplate?.creativeVersionId != null) {
+    const nativeCode = creativeTemplate?.creativeVersionId != null
+        ? readCreativeDocument(creativeTemplate.creativeDocument)?.nativeRenderer : null;
+    if (creativeTemplate?.creativeVersionId != null && !nativeCode) {
         const photos = gallery.map(photo => ({
             src: typeof photo === "string" ? photo : photo?.url || photo?.preview || photo?.src,
             alt: photo?.alt || "",
@@ -57,7 +59,8 @@ export function draftToTemplate(draft, gallery = []) {
         : null;
     const baseTpl = isSharedTemplate
         ? { id: templateId, code: templateId, slug: templateId, enabledSections: {} }
-        : (getTemplateById(templateId) || dedicatedFallback);
+        : (nativeCode ? TEMPLATES.find(item => item.code === nativeCode || item.id === nativeCode)
+            : getTemplateById(templateId) || dedicatedFallback);
     if (!baseTpl) return null;
 
     const sectionEnabled = (legacyValue, key, defaultValue = true) => {
@@ -345,5 +348,6 @@ export function draftToTemplate(draft, gallery = []) {
             : [],
     };
 
-    return { tpl, variant: resolveVariant(baseTpl) };
+    return { tpl: nativeCode ? { ...tpl, creativeVersionId: creativeTemplate.creativeVersionId,
+        creativeDocument: creativeTemplate.creativeDocument } : tpl, variant: resolveVariant(baseTpl) };
 }

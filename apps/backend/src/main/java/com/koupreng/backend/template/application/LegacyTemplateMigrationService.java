@@ -39,24 +39,27 @@ public class LegacyTemplateMigrationService {
 
     @Transactional
     public boolean ensureCreativeDraft(InvitationTemplate template) {
-        if (template == null || template.isCreative()) {
+        if (template == null || template.isCreative() && !needsNativeRenderer(template)) {
             return false;
         }
         InvitationTemplate locked = templates.findForUpdate(template.getId()).orElse(template);
-        if (locked.isCreative()) {
+        if (locked.isCreative() && !needsNativeRenderer(locked)) {
             syncInMemory(template, locked);
             return false;
         }
-        ObjectNode doc = buildCreativeDocument(locked);
+        ObjectNode doc = locked.isCreative()
+                ? (ObjectNode) CreativeTemplateContract.read(locked.getCreativeDraftJson())
+                : buildCreativeDocument(locked);
+        if (CreativeTemplateContract.hasNativeRenderer(locked.getCode())) {
+            doc.put("nativeRenderer", locked.getCode());
+        }
         CreativeTemplateContract.validate(doc, true, (kind, url) -> true);
 
         locked.setCreativeDraftJson(doc.toString());
         if (locked.getCreativeDraftName() == null || locked.getCreativeDraftName().isBlank()) {
             locked.setCreativeDraftName(locked.getName() != null ? locked.getName().strip() : locked.getCode());
         }
-        if (locked.getCreativeDraftRevision() <= 0) {
-            locked.setCreativeDraftRevision(1L);
-        }
+        locked.setCreativeDraftRevision(Math.max(1L, locked.getCreativeDraftRevision() + 1L));
         templates.saveAndFlush(locked);
         syncInMemory(template, locked);
         return true;
@@ -66,11 +69,17 @@ public class LegacyTemplateMigrationService {
     public int migrateAllLegacyTemplates() {
         int migrated = 0;
         for (InvitationTemplate template : templates.findAllByOrderByCreatedAtDesc()) {
-            if (!template.isCreative() && ensureCreativeDraft(template)) {
+            if (ensureCreativeDraft(template)) {
                 migrated++;
             }
         }
         return migrated;
+    }
+
+    private static boolean needsNativeRenderer(InvitationTemplate template) {
+        return CreativeTemplateContract.hasNativeRenderer(template.getCode())
+                && template.getCreativeActiveVersion() == null
+                && !CreativeTemplateContract.read(template.getCreativeDraftJson()).has("nativeRenderer");
     }
 
     public ObjectNode buildCreativeDocument(InvitationTemplate template) {
@@ -108,6 +117,12 @@ public class LegacyTemplateMigrationService {
         theme.put("color", text);
         theme.put("accent", accent);
         theme.put("font", font);
+
+        if (CreativeTemplateContract.hasNativeRenderer(code)) {
+            document.put("nativeRenderer", code);
+            document.putArray("components");
+            return document;
+        }
 
         String openingStyle = resolveOpeningStyle(textOf(legacyConfig, "openingStyle"), code);
         String coverAsset = resolveBuiltInCover(code, openingStyle);

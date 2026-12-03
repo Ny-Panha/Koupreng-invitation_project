@@ -148,6 +148,16 @@ describe("event wizard API and persistence contracts", () => {
     expect(screen.getByLabelText(/Event title/)).toHaveValue("Keep my celebration");
     expect(invitationService.create).not.toHaveBeenCalled();
   });
+  it("shows Premium plans for a design without a standalone offer", async () => {
+    const botanical = {
+      ...template, id: 31, name: "Royal Botanical Heritage", premium: true,
+      price: 0, currency: "USD", checkoutEligible: false,
+    };
+    api.get.mockResolvedValue({ data: [{ template: botanical, styleMatch: true }] });
+    show();
+    expect(await screen.findByRole("link", { name: "View Premium plans (new tab)" })).toHaveAttribute("href", "/pricing");
+    expect(screen.queryByText("$0.00 · Premium")).not.toBeInTheDocument();
+  });
   it("allows an entitled premium template while keeping backend verification authoritative", async () => {
     paymentService.templateAccess.mockResolvedValue({ hasAccess: true });
     api.get.mockResolvedValue({ data: [{ template: { ...template, premium: true, price: 25 }, styleMatch: true }] });

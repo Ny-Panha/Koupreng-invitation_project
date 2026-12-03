@@ -56,6 +56,7 @@ export function useCreativeDraft(initial, enabled) {
           if (action === "restore") setHistory({ past: [...local.past.slice(-59), local.current], current: snapshot(result), future: [] });
         }
         setStatus({ phase: action === "publish" ? "published" : action === "rollback" ? "rolledBack" : "saved" });
+        return result;
       } catch (error) {
         setStatus({ phase: error.status === 409 ? "conflict" : "error", error: error.message, attempted: JSON.stringify(local.current),
           path: error.data?.details?.path || error.data?.error?.details?.path });

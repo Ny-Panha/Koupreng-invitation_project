@@ -250,7 +250,7 @@ export default function CreativeStudioCanvas({
           panOffset.current = null;
         }}
       >
-        {editing && document.components.length === 0 && ready && !pan && (
+        {editing && !document.nativeRenderer && document.components.length === 0 && ready && !pan && (
           <div className="cs-canvas-empty">
             <div>
               <Plus size={22} aria-hidden="true" />

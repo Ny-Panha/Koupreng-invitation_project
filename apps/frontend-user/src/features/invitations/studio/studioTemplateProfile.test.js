@@ -37,6 +37,18 @@ describe('Studio template profiles', () => {
     expect(resolveStudioSection('guestExperience', sectionOrder)).toBe('eventInfo');
   });
 
+  it('includes the Botanical soundtrack by default and respects a host choice of silence', () => {
+    const profile = getStudioTemplateProfile({ code: 'creative-botanical-heritage', creativeVersionId: 1,
+      creativeDocument: { schemaVersion: 1, rendererMode: 'creative', theme: {},
+        opening: { enabled: true, style: 'botanical-cinematic', duration: 27000 },
+        components: [{ id: 'garden-cover', type: 'ORNATE_COVER', props: { scalloped: true } }],
+      },
+    });
+    expect(profile.sectionOrder).toContain('music');
+    expect(studioEnabledSections({}, profile).music).toBe(true);
+    expect(studioEnabledSections({ musicTrackId: 'none' }, profile).music).toBe(false);
+  });
+
   it('leaves authored data available when capability flags change and after a save roundtrip', () => {
     const draft = {
       templateId: 'khmer-celestial', hostName: 'Authored host', groomName: 'Different groom',

@@ -45,6 +45,34 @@ public final class CreativeTemplateContract {
         return false;
     }
 
+    static boolean hasNativeRenderer(String code) {
+        return code != null && CONTRACT.path("nativeRenderers").has(code);
+    }
+
+    private static boolean isDemoImage(String url) {
+        for (JsonNode asset : CONTRACT.path("assets")) {
+            if (asset.path("demoOnly").asBoolean() && asset.path("url").asText().equals(url)) return true;
+        }
+        return false;
+    }
+
+    public static String publicationDocument(String draft) {
+        if (draft == null) return null;
+        JsonNode document = read(draft);
+        if (!document.has("nativeRenderer")) return draft;
+        // Older Studio drafts can contain authored blocks from the conversion
+        // renderer. Keep them in the private draft; the native layout never reads them.
+        ObjectNode published = emptyDocument();
+        published.set("theme", document.path("theme"));
+        published.set("nativeRenderer", document.path("nativeRenderer"));
+        ObjectNode hidden = JSON.createObjectNode();
+        document.path("nativeVisibility").fields().forEachRemaining(entry -> {
+            if (entry.getValue().isBoolean() && !entry.getValue().asBoolean()) hidden.put(entry.getKey(), false);
+        });
+        if (!hidden.isEmpty()) published.set("nativeVisibility", hidden);
+        return published.toString();
+    }
+
     public static ObjectNode emptyDocument() {
         ObjectNode document = JSON.createObjectNode();
         document.put("schemaVersion", CONTRACT.path("schemaVersion").asInt());
@@ -56,7 +84,7 @@ public final class CreativeTemplateContract {
     }
 
     public static void validate(JsonNode document, boolean publishing, BiPredicate<String, String> assets) {
-        keys(document, Set.of("schemaVersion", "rendererMode", "theme", "components", "opening", "host", "navigation"), "document");
+        keys(document, Set.of("schemaVersion", "rendererMode", "theme", "components", "opening", "host", "navigation", "nativeRenderer", "nativeVisibility"), "document");
         if (document.toString().getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) invalid("document", "Document is too large");
         if (!document.path("schemaVersion").isIntegralNumber()
                 || !document.path("schemaVersion").canConvertToInt()
@@ -66,6 +94,18 @@ public final class CreativeTemplateContract {
         keys(theme, Set.of("background", "color", "accent", "font"), "theme");
         theme.fields().forEachRemaining(entry -> field(entry.getValue(), type(entry.getKey().equals("font") ? "font" : "color"), "theme." + entry.getKey(), assets));
         if (document.has("navigation")) field(document.path("navigation"), type("boolean"), "navigation", assets);
+        boolean nativeDesign = document.has("nativeRenderer");
+        if (nativeDesign) {
+            JsonNode renderer = document.path("nativeRenderer");
+            if (!renderer.isTextual() || !hasNativeRenderer(renderer.asText())) invalid("nativeRenderer", "Unknown invitation renderer");
+            if (document.has("nativeVisibility")) {
+                JsonNode visibility = document.path("nativeVisibility");
+                keys(visibility, values(CONTRACT.path("nativeRenderers").path(renderer.asText())), "nativeVisibility");
+                visibility.fields().forEachRemaining(entry -> field(entry.getValue(), type("boolean"), "nativeVisibility." + entry.getKey(), assets));
+            }
+        } else if (document.has("nativeVisibility")) {
+            invalid("nativeVisibility", "A native invitation renderer is required");
+        }
         if (document.has("opening")) {
             JsonNode opening = document.path("opening");
             keys(opening, Set.of("enabled", "style", "title", "titleKm", "label", "labelKm", "duration", "artwork", "gateArtwork"), "opening");
@@ -73,7 +113,7 @@ public final class CreativeTemplateContract {
                 String path = "opening." + entry.getKey();
                 JsonNode value = entry.getValue();
                 switch (entry.getKey()) {
-                    case "duration" -> number(value, 0, 8000, path);
+                    case "duration" -> number(value, 0, "botanical-cinematic".equals(opening.path("style").asText()) ? 30000 : 8000, path);
                     case "style" -> option(value, CONTRACT.path("openingStyles"), path);
                     case "enabled" -> field(value, type("boolean"), path, assets);
                     case "artwork", "gateArtwork" -> field(value, type("image"), path, assets);
@@ -86,9 +126,9 @@ public final class CreativeTemplateContract {
             document.path("host").fields().forEachRemaining(entry -> field(entry.getValue(), type("boolean"), "host." + entry.getKey(), assets));
         }
         JsonNode components = document.path("components");
-        if (!components.isArray() || publishing && components.isEmpty()) invalid("components", "Add at least one component");
+        if (!components.isArray() || publishing && !nativeDesign && components.isEmpty()) invalid("components", "Add at least one component");
         Set<String> ids = new HashSet<>();
-        for (JsonNode component : components) validateComponent(component, publishing, assets, ids, 1);
+        for (JsonNode component : components) validateComponent(component, publishing && !nativeDesign, assets, ids, 1);
     }
 
     public static void validatePreset(JsonNode component, BiPredicate<String, String> assets) {
@@ -106,7 +146,8 @@ public final class CreativeTemplateContract {
         JsonNode props = component.path("props");
         JsonNode fields = definition.path("fields");
         keys(props, fields::has, id + ".props");
-        props.fields().forEachRemaining(entry -> field(entry.getValue(), fields.path(entry.getKey()), id + "." + entry.getKey(), assets));
+        boolean gallery = "GALLERY".equals(component.path("type").asText());
+        props.fields().forEachRemaining(entry -> field(entry.getValue(), fields.path(entry.getKey()), id + "." + entry.getKey(), assets, gallery));
         if (publishing) validateRequiredProperties(component.path("type").asText(), props, id);
         if (component.has("style")) style(component.path("style"), id + ".style", assets);
         if (component.has("responsive")) {
@@ -154,6 +195,10 @@ public final class CreativeTemplateContract {
     }
 
     private static void field(JsonNode value, JsonNode rule, String path, BiPredicate<String, String> assets) {
+        field(value, rule, path, assets, false);
+    }
+
+    private static void field(JsonNode value, JsonNode rule, String path, BiPredicate<String, String> assets, boolean allowDemo) {
         if (rule.isArray()) {
             if (rule.get(0).isNumber()) number(value, rule.get(0).asDouble(), rule.get(1).asDouble(), path);
             else option(value, rule, path);
@@ -170,6 +215,7 @@ public final class CreativeTemplateContract {
             case "binding" -> option(value, CONTRACT.path("bindings"), path);
             case "image", "video", "audio" -> {
                 if (!value.isTextual() || value.asText().length() > 1000 || !assets.test(kind, value.asText())) invalid(path, "Choose an available asset from the library");
+                if (!allowDemo && "image".equals(kind) && isDemoImage(value.asText())) invalid(path, "This photograph is available in demonstration galleries");
             }
             default -> invalid(path, "Unsupported property");
         }

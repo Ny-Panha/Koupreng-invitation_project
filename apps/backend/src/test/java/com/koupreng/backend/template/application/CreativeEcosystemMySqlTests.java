@@ -2,6 +2,10 @@ package com.koupreng.backend.template.application;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.koupreng.backend.subscription.domain.Subscription;
+import com.koupreng.backend.subscription.domain.SubscriptionPackage;
+import com.koupreng.backend.subscription.infrastructure.persistence.SubscriptionPackageRepository;
+import com.koupreng.backend.subscription.infrastructure.persistence.SubscriptionRepository;
 import com.koupreng.backend.user.domain.AppUser;
 import com.koupreng.backend.user.domain.Role;
 import com.koupreng.backend.user.infrastructure.persistence.AppUserRepository;
@@ -17,7 +21,9 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
 import java.sql.DriverManager;
+import java.time.Instant;
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.containsString;
@@ -51,6 +57,12 @@ class CreativeEcosystemMySqlTests {
     @Autowired
     AppUserRepository users;
 
+    @Autowired
+    SubscriptionPackageRepository packages;
+
+    @Autowired
+    SubscriptionRepository subscriptions;
+
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) throws Exception {
         String server = required("FLYWAY_TEST_DB_URL");
@@ -81,6 +93,112 @@ class CreativeEcosystemMySqlTests {
              var sql = connection.createStatement()) {
             sql.execute("DROP DATABASE `" + SCHEMA + "`");
         }
+    }
+
+    @Test
+    void royalBotanicalIsFeaturedEditableAndUsableWithPremiumAccess() throws Exception {
+        String code = "creative-botanical-heritage";
+        String detail = mvc.perform(get("/api/v1/templates/slug/" + code))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.featured").value(true))
+                .andExpect(jsonPath("$.data.premium").value(true))
+                .andExpect(jsonPath("$.data.checkoutEligible").value(false))
+                .andExpect(jsonPath("$.data.creativeVersionNumber").value(1))
+                .andExpect(jsonPath("$.data.creativeDocument", containsString("botanical-cinematic")))
+                .andReturn().getResponse().getContentAsString();
+        JsonNode template = JSON.readTree(detail).path("data");
+        long id = template.path("id").asLong();
+        long versionId = template.path("creativeVersionId").asLong();
+        assertTrue(versionId > 0);
+
+        mvc.perform(get("/api/v1/templates"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[*].code", hasItem(code)));
+        mvc.perform(get("/api/v1/templates/browse").param("featured", "true").param("q", "Royal Botanical"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items[0].code").value(code));
+        mvc.perform(get("/api/v1/templates/recommendations").param("eventType", "WEDDING").param("language", "KH"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[*].template.code", hasItem(code)));
+
+        AppUser admin = new AppUser();
+        admin.setEmail("botanical-admin@example.invalid");
+        admin.setFullName("Botanical Admin");
+        admin.setRole(Role.ADMIN);
+        users.saveAndFlush(admin);
+        var adminSession = user(admin.getEmail()).roles("ADMIN");
+        mvc.perform(get("/api/v1/admin/templates").with(adminSession))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[*].code", hasItem(code)));
+        mvc.perform(get("/api/v1/admin/templates/creative/" + id).with(adminSession))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.document.opening.style").value("botanical-cinematic"))
+                .andExpect(jsonPath("$.data.activeVersionId").value(versionId));
+        mvc.perform(patch("/api/v1/admin/templates/creative/" + id + "/metadata").with(adminSession)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {"name":"Royal Botanical Heritage","category":"FLORAL","premium":true,"price":0,
+                             "currency":"USD","supportedEventTypes":["WEDDING"],"supportedLanguages":["KH","EN","BOTH"]}
+                            """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.template.price").value(0));
+
+        AppUser host = new AppUser();
+        host.setEmail("botanical-host@example.invalid");
+        host.setFullName("Botanical Host");
+        host.setRole(Role.USER);
+        users.saveAndFlush(host);
+        var hostSession = user(host.getEmail()).roles("USER");
+        String accessPath = "/api/v1/me/templates/" + id + "/access";
+        String invitation = """
+            {"templateId":%d,"title":"Botanical Wedding","eventType":"WEDDING","languageMode":"BOTH",
+             "eventDate":"2028-11-18","eventTime":"17:00","groomName":"Dara","brideName":"Maly",
+             "venueName":"Garden Hall","venueAddress":"Phnom Penh","visibility":"PUBLIC"}
+            """.formatted(id);
+        mvc.perform(get(accessPath).with(hostSession))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.hasAccess").value(false));
+        mvc.perform(post("/api/v1/invitations").with(hostSession).contentType(MediaType.APPLICATION_JSON).content(invitation))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("PACKAGE_FEATURE_REQUIRED"));
+
+        var plan = new SubscriptionPackage();
+        plan.setCode("botanical-premium-test");
+        plan.setPackageName("Premium Templates Fixture");
+        plan.setPrice(new BigDecimal("15.00"));
+        plan.setPremiumTemplatesEnabled(true);
+        packages.saveAndFlush(plan);
+        var subscription = new Subscription();
+        subscription.setUser(host);
+        subscription.setSubscriptionPackage(plan);
+        subscription.setStatus("ACTIVE");
+        subscription.setActive(true);
+        subscription.setPaymentStatus("PAID");
+        subscription.setStartDate(Instant.now().minusSeconds(60));
+        subscription.setEndDate(Instant.now().plusSeconds(3600));
+        subscriptions.saveAndFlush(subscription);
+        mvc.perform(get(accessPath).with(hostSession))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.hasAccess").value(true));
+        String eventBody = mvc.perform(post("/api/v1/invitations").with(hostSession).contentType(MediaType.APPLICATION_JSON).content(invitation))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.creativeVersionId").value(versionId))
+                .andExpect(jsonPath("$.data.creativeDocument", containsString("botanical-cinematic")))
+                .andReturn().getResponse().getContentAsString();
+        JsonNode event = JSON.readTree(eventBody).path("data");
+        String invitationPath = "/api/v1/invitations/" + event.path("id").asLong();
+        String guestBody = mvc.perform(post(invitationPath + "/guests").with(hostSession).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"guestName\":\"Botanical Honored Guest\",\"seatCount\":1}"))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String guestToken = JSON.readTree(guestBody).path("data").path("inviteToken").asText();
+        mvc.perform(patch(invitationPath + "/publish").with(hostSession)).andExpect(status().isOk());
+        String guestPath = "/api/v1/public/invitations/" + event.path("slug").asText();
+        mvc.perform(get(guestPath).param("token", guestToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.guest.guestName").value("Botanical Honored Guest"));
+        mvc.perform(get(guestPath))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.guest").doesNotExist());
     }
 
     @Test

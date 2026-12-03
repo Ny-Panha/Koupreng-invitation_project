@@ -216,3 +216,7 @@
 @media (prefers-reduced-motion: reduce) {
   .creative-invitation .ci-node[data-motion], .ci-opening[data-phase=sequence] :is(.ci-opening-ornament, .ci-gate-door, .ci-gate-petals) { animation: none; }
 }
+.ci-native-canvas [data-native-selected] {
+  outline: 2px solid #966831;
+  outline-offset: -2px;
+}

@@ -101,12 +101,30 @@ class LegacyTemplateMigrationServiceTests {
         assertThat(loaded.template().getCode()).isEqualTo("khmer-celestial");
         assertThat(loaded.revision()).isEqualTo(1L);
         assertThat(loaded.activeVersionId()).isNull();
+        assertThat(loaded.document()).containsEntry("nativeRenderer", "khmer-celestial");
 
         Draft copy = service.duplicate(4L, new Duplicate("Khmer Celestial Copy", null), null, null);
         assertThat(copy.template().getCode()).isEqualTo("creative-khmer-celestial-copy");
         assertThat(copy.template().getStatus()).isEqualTo("DRAFT");
         assertThat(copy.activeVersionId()).isNull();
+        assertThat(copy.document()).containsEntry("nativeRenderer", "khmer-celestial");
         assertThat(legacy.getStatus()).isEqualTo("ACTIVE");
         assertThat(legacy.getCreativeActiveVersion()).isNull();
+    }
+
+    @Test
+    void publishesNativeVisibilityWithoutExposingTheOldPrivateComposition() {
+        var draft = CreativeTemplateContract.emptyDocument();
+        draft.put("nativeRenderer", "khmer-celestial");
+        draft.putObject("nativeVisibility").put("schedule", false).put("map", true);
+        draft.withArray("components").addObject().put("id", "old-private-component");
+
+        JsonNode published = CreativeTemplateContract.read(CreativeTemplateContract.publicationDocument(draft.toString()));
+        CreativeTemplateContract.validate(published, true, (kind, url) -> true);
+        assertThat(published.path("nativeRenderer").asText()).isEqualTo("khmer-celestial");
+        assertThat(published.path("components")).isEmpty();
+        assertThat(published.path("nativeVisibility").has("map")).isFalse();
+        assertThat(published.path("nativeVisibility").path("schedule").asBoolean()).isFalse();
+        assertThat(draft.path("components")).hasSize(1);
     }
 }

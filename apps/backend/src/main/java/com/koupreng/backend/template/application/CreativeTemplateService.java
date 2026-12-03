@@ -99,7 +99,7 @@ public class CreativeTemplateService {
     @Transactional
     public Draft draft(Long id, Authentication actor, HttpServletRequest request) {
         var template = requireExists(templates.findById(id).orElse(null));
-        if (!template.isCreative() && legacyMigration.ensureCreativeDraft(template) && actor != null) {
+        if (legacyMigration.ensureCreativeDraft(template) && actor != null) {
             log(actor, request, template, "CREATIVE_TEMPLATE_MIGRATED", Map.of("code", template.getCode()));
         }
         return response(template);
@@ -108,9 +108,7 @@ public class CreativeTemplateService {
     @Transactional
     public Draft duplicate(Long id, Duplicate input, Authentication actor, HttpServletRequest request) {
         var source = requireExists(templates.findById(id).orElse(null));
-        if (!source.isCreative()) {
-            legacyMigration.ensureCreativeDraft(source);
-        }
+        legacyMigration.ensureCreativeDraft(source);
         String rawName = input != null && input.name() != null && !input.name().isBlank()
                 ? input.name().strip()
                 : source.getName() + " (Copy)";
@@ -150,7 +148,9 @@ public class CreativeTemplateService {
         if (!template.isCreative()) {
             legacyMigration.ensureCreativeDraft(template);
         }
-        if (input.premium() && (input.price() == null || input.price().signum() <= 0)
+        boolean keepingPlanOnlyAccess = template.isPremium() && template.getPrice() != null
+                && template.getPrice().signum() == 0 && input.price() != null && input.price().signum() == 0;
+        if (input.premium() && !keepingPlanOnlyAccess && (input.price() == null || input.price().signum() <= 0)
                 || !input.premium() && input.price() != null && input.price().signum() != 0
                 || "KHR".equals(input.currency()) && input.price() != null && input.price().stripTrailingZeros().scale() > 0) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Enter a valid catalog price for the selected tier and currency");
@@ -195,6 +195,7 @@ public class CreativeTemplateService {
     public Draft save(Long id, SaveDraft input) {
         var template = lock(id, input.revision());
         var candidate = CreativeTemplateContract.fromWire(input.document());
+        verifyRenderer(template, candidate);
         validateDocument(candidate, template.isPremium(), false);
         String document = candidate.toString();
         String name = input.name().strip();
@@ -210,7 +211,9 @@ public class CreativeTemplateService {
     public Validation validate(Long id, SaveDraft input) {
         var template = require(templates.findById(id).orElse(null));
         checkRevision(template, input.revision());
-        validateDocument(CreativeTemplateContract.fromWire(input.document()), template.isPremium(), true);
+        var document = CreativeTemplateContract.fromWire(input.document());
+        verifyRenderer(template, document);
+        validateDocument(document, template.isPremium(), true);
         return new Validation(true, template.getThumbnailUrl() == null || DEFAULT_THUMBNAIL.equals(template.getThumbnailUrl())
                 ? List.of("MISSING_THUMBNAIL") : List.of());
     }
@@ -218,17 +221,18 @@ public class CreativeTemplateService {
     @Transactional
     public Draft publish(Long id, Publish input, Authentication actor, HttpServletRequest request) {
         var template = lock(id, input.revision());
-        var document = CreativeTemplateContract.read(template.getCreativeDraftJson());
+        String publishedJson = CreativeTemplateContract.publicationDocument(template.getCreativeDraftJson());
+        var document = CreativeTemplateContract.read(publishedJson);
         validateDocument(document, template.isPremium(), true);
         var active = template.getCreativeActiveVersion();
-        if (active != null && active.getDocumentJson().equals(template.getCreativeDraftJson())
+        if (active != null && active.getDocumentJson().equals(publishedJson)
                 && active.getName().equals(template.getCreativeDraftName()) && "ACTIVE".equals(template.getStatus())) {
             invalidateCatalogCache();
             return response(template);
         }
         int number = versions.findFirstByTemplateIdOrderByVersionNumberDesc(id)
                 .map(version -> version.getVersionNumber() + 1).orElse(1);
-        var version = versions.save(new CreativeTemplateVersion(id, number, template.getCreativeDraftName(), template.getCreativeDraftJson()));
+        var version = versions.save(new CreativeTemplateVersion(id, number, template.getCreativeDraftName(), publishedJson));
         activate(template, version);
         invalidateCatalogCache();
         log(actor, request, template, "CREATIVE_TEMPLATE_PUBLISHED", Map.of("version", number));
@@ -279,6 +283,13 @@ public class CreativeTemplateService {
         }
     }
 
+    private static void verifyRenderer(InvitationTemplate template, JsonNode candidate) {
+        JsonNode previous = CreativeTemplateContract.read(template.getCreativeDraftJson()).path("nativeRenderer");
+        if (!previous.equals(candidate.path("nativeRenderer"))) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "The invitation renderer is fixed for this template.");
+        }
+    }
+
     private void activate(InvitationTemplate template, CreativeTemplateVersion version) {
         template.setCreativeActiveVersion(version);
         template.setName(version.getName());
@@ -292,9 +303,7 @@ public class CreativeTemplateService {
 
     private InvitationTemplate lock(Long id, Long revision) {
         var template = requireExists(templates.findForUpdate(id).orElse(null));
-        if (!template.isCreative()) {
-            legacyMigration.ensureCreativeDraft(template);
-        }
+        legacyMigration.ensureCreativeDraft(template);
         checkRevision(template, revision);
         return template;
     }

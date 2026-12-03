@@ -1,5 +1,5 @@
 import { templateCapabilities } from '../../templates/registry/templateCapabilities';
-import { getDedicatedTemplateComponent, resolveTemplateRenderer, templateRegistry } from '../../templates/registry/templateRegistry';
+import { resolveTemplateRenderer, templateRegistry } from '../../templates/registry/templateRegistry';
 import { getLocalizedTemplateFormFlow } from '../config/templateFormFlowConfig';
 
 // The renderer contract is shared by all aliases of a layout. Visibility in
@@ -23,21 +23,27 @@ const overrides = new Map([
 export function getStudioTemplateProfile(template, { eventType = 'WEDDING', language = 'km', premiumAllowed = true } = {}) {
   const resolution = resolveTemplateRenderer(template);
   if (resolution.creative) {
-    const types = new Set(creativeComponents(resolution.creative.components).map(node => node.type));
+    const components = creativeComponents(resolution.creative.components);
+    const types = new Set(components.map(node => node.type));
     const features = { cover: types.has("HERO_COVER") || types.has("ORNATE_COVER") || types.has("CUSTOM_IMAGE"), schedule: types.has("SCHEDULE"),
-      venue: types.has("MAP"), gallery: types.has("GALLERY"), khqr: types.has("BANK_QR"),
+      venue: types.has("MAP"), gallery: types.has("GALLERY"), khqr: types.has("BANK_QR"), countdown: types.has("COUNTDOWN"),
       family: eventType === "WEDDING" && types.has("FAMILY"), story: types.has("STORY"), dressCode: types.has("DRESS_CODE") };
+    const botanicalMusic = resolution.creative.opening?.style === "botanical-cinematic" &&
+      components.some(node => node.type === "ORNATE_COVER" && node.props.scalloped);
+    if (botanicalMusic) features.music = true;
     const advanced = template.premium === true && premiumAllowed;
     const hasAdvanced = advanced && Object.values(resolution.creative.host || {}).includes(true);
     const flow = getLocalizedTemplateFormFlow(template, language);
-    return { ...flow, features, creativeDocument: resolution.creative,
+    return { ...flow, features, creativeDocument: resolution.creative, botanicalMusic,
       mode: advanced ? "advanced" : "simple",
       sectionOrder: ["eventInfo", "languageMode", ...Object.keys(features).filter(key => features[key]), ...(hasAdvanced ? ["appearance"] : [])] };
   }
-  const renderer = getDedicatedTemplateComponent(template);
+  const renderer = resolution.component;
+  const nativeCode = resolution.native?.nativeRenderer;
+  const source = nativeCode ? { ...template, id: nativeCode, code: nativeCode, slug: nativeCode } : template;
   const essential = !renderer && resolution.id === 'event-essential';
   const features = {
-    ...templateCapabilities(template),
+    ...templateCapabilities(source),
     ...(essential ? {
       family: false, closing: false, couplePhoto: false, gallery: false, music: false, khqr: false,
       story: false, dressCode: false, party: false, faq: false, coverBackgroundImage: false,
@@ -45,7 +51,7 @@ export function getStudioTemplateProfile(template, { eventType = 'WEDDING', lang
     } : overrides.get(renderer)),
   };
   const flowKey = renderer === templateRegistry['khmer-floral-gold'] ? 'khmer-floral-gold'
-    : renderer === templateRegistry['khmer-celestial'] ? 'khmer-celestial' : template;
+    : renderer === templateRegistry['khmer-celestial'] ? 'khmer-celestial' : source;
   const flow = getLocalizedTemplateFormFlow(flowKey, language);
   if (!resolution.available) return { ...flow, features: {}, sectionOrder: ['eventInfo', 'languageMode'] };
   const sectionOrder = flow.sectionOrder.filter(section => features[section] !== false && (section !== 'story' || eventType === 'WEDDING'));
@@ -82,7 +88,7 @@ export function studioEnabledSections(form, profile) {
     gift: supports('khqr') && Boolean(form.khqrDollar?.qrUrl || form.khqrDollar?.accountNumber
       || form.khqrRiel?.qrUrl || form.khqrRiel?.accountNumber || form.gift?.length),
     rsvp: authored.rsvp !== false,
-    music: supports('music') && Boolean(form.musicUrl),
+    music: supports('music') && form.musicTrackId !== 'none' && Boolean(form.musicUrl || profile.botanicalMusic),
   };
 }
 

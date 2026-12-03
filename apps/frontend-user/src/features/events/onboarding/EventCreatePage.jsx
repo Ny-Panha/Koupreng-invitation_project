@@ -811,9 +811,9 @@ function EventCreateSession({ user }) {
                           <h3>{template.name}</h3>
                           <p>{STYLE_LABELS[template.category]?.[en ? 1 : 0] || template.category}</p>
                           <p>
-                            {template.premium || Number(template.price) > 0
+                            {Number(template.price) > 0
                               ? `${packagePrice(template, en ? "en" : "km") || copy("តម្លៃមិនបានបញ្ជាក់", "Price not specified")} · Premium`
-                              : copy("ឥតគិតថ្លៃ", "Free")}
+                              : (template.premium ? "Premium" : copy("ឥតគិតថ្លៃ", "Free"))}
                           </p>
                           {(template.premium || Number(template.price) > 0) && (
                             <small>{copy("សិទ្ធិប្រើប្រាស់នឹងត្រូវពិនិត្យពេលរក្សាទុក។", "Access is verified when you save.")}</small>
@@ -849,8 +849,10 @@ function EventCreateSession({ user }) {
                                   )}
                                 </button>
                               ) : access[template.id] === false ? (
-                                <a href={`/templates/${template.id}/checkout`} target="_blank" rel="noreferrer">
-                                  {copy("ទិញសិទ្ធិ (ផ្ទាំងថ្មី)", "Get access (new tab)")}
+                                <a href={template.checkoutEligible === false ? "/pricing" : `/templates/${template.id}/checkout`} target="_blank" rel="noreferrer">
+                                  {template.checkoutEligible === false
+                                    ? copy("មើលកញ្ចប់ Premium (ផ្ទាំងថ្មី)", "View Premium plans (new tab)")
+                                    : copy("ទិញសិទ្ធិ (ផ្ទាំងថ្មី)", "Get access (new tab)")}
                                 </a>
                               ) : accessFailures.includes(template.id) ? (
                                 <button className="workspace-button" type="button" onClick={() => setAccessRetry(value => value + 1)}>
@@ -1076,7 +1078,7 @@ function EventCreateSession({ user }) {
                           access[selectedTemplate.id] === true ? (
                             <span className="event-access-pill success"><Check size={12} /> {copy("មានសិទ្ធិប្រើប្រាស់", "Included")}</span>
                           ) : (
-                            <span className="event-access-pill premium">{packagePrice(selectedTemplate, en ? "en" : "km") || "Premium"}</span>
+                            <span className="event-access-pill premium">{(Number(selectedTemplate.price) > 0 && packagePrice(selectedTemplate, en ? "en" : "km")) || "Premium"}</span>
                           )
                         ) : (
                           <span className="event-access-pill free">{copy("ឥតគិតថ្លៃ", "Free")}</span>

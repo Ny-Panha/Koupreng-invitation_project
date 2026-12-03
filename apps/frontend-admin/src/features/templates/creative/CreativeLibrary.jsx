@@ -5,7 +5,7 @@ import { botanicalPresets } from "./botanicalHeritage";
 import { studioApi } from "./creativeApi";
 
 const EMPTY_METADATA = { name: "", collection: "", tags: "", source: "", author: "", license: "", attribution: "", commercialUse: false, redistribution: false };
-const mediaUrl = url => /^\/(uploads|creative-assets)\//.test(url) ? `${USER_APP_URL}${url}` : url;
+const mediaUrl = url => /^\/(uploads|creative-assets|templates)\//.test(url) ? `${USER_APP_URL}${url}` : url;
 const FAVORITES_KEY = "koupreng.creative.assetFavorites";
 
 function readFavorites() {

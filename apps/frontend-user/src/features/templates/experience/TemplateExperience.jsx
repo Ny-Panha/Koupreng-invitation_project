@@ -11,6 +11,7 @@ import { Link } from "react-router-dom";
 
 import { IoArrowBackOutline, IoSparkles, IoLayersOutline } from "react-icons/io5";
 import { buildTemplateContent } from "./config/templateExperienceContent";
+import { TEMPLATES } from "../data/templatesData";
 import {
     getVariantTheme,
     resolveVariant,
@@ -117,10 +118,16 @@ function WeddingTemplateExperience({
     const theme = useMemo(() => getVariantTheme(resolvedVariant), [resolvedVariant]);
     const [liveData, setLiveData] = useState(null);
     const [previewGateCommand, setPreviewGateCommand] = useState(null);
-    const messageChannel = useMemo(() => previewChannel || readEmbeddedPreviewChannel(), [previewChannel]);
+    const messageChannel = useMemo(() => previewChannel ?? readEmbeddedPreviewChannel(), [previewChannel]);
 
     const baseContent = useMemo(
-        () => contentProp || buildTemplateContent(tpl, resolvedVariant),
+        () => {
+            const base = contentProp || buildTemplateContent(tpl, resolvedVariant);
+            if (!tpl.nativeVisibility) return base;
+            const disabled = Object.fromEntries(Object.keys(tpl.nativeVisibility)
+                .filter(key => tpl.nativeVisibility[key] === false).map(key => [key, false]));
+            return { ...base, enabledSections: { ...base.enabledSections, ...disabled } };
+        },
         [contentProp, tpl, resolvedVariant]
     );
 
@@ -790,8 +797,18 @@ function WeddingTemplateExperience({
 const EventEssentialLayout = lazy(() => import("../layouts/EventEssentialLayout"));
 const CreativeInvitation = lazy(() => import("../creative/CreativeInvitation"));
 export default function TemplateExperience(props) {
-    const tpl = props.tpl;
-    const channel = useMemo(() => props.previewChannel || readEmbeddedPreviewChannel(), [props.previewChannel]);
+    const { tpl: source, variant } = props;
+    const resolution = useMemo(() => resolveTemplateRenderer(source, variant), [source, variant]);
+    const native = props.nativeDraft || resolution.native;
+    const { nativeRenderer: nativeCode, nativeVisibility } = native || {};
+    const tpl = useMemo(() => nativeCode ? {
+        ...TEMPLATES.find(item => item.code === nativeCode || item.id === nativeCode),
+        ...source,
+        id: nativeCode, code: nativeCode, slug: nativeCode, templateCode: nativeCode,
+        creativeVersionId: undefined, creativeDocument: undefined,
+        nativeVisibility,
+    } : source, [nativeCode, nativeVisibility, source]);
+    const channel = useMemo(() => props.previewChannel ?? readEmbeddedPreviewChannel(), [props.previewChannel]);
     const [previewContent, setPreviewContent] = useState(null);
     useEffect(() => {
         if (!channel) return;
@@ -810,14 +827,15 @@ export default function TemplateExperience(props) {
     // A public catalog sample is never inherited by owner drafts or public invitations.
     const demoVideo = royalDemo
         ? { src: ROYAL_ASSETS.demoVideo, poster: ROYAL_ASSETS.poster } : undefined;
-    const renderer = resolveTemplateRenderer(tpl, props.variant);
+    const renderer = native ? resolveTemplateRenderer(tpl) : resolution;
     if (!renderer.available) return <TemplateUnavailable />;
     if (renderer.creative) {
         const content = tpl.hostContent || props.content;
         return <TemplateRenderGuard key={renderer.id} id={renderer.id}><Suspense fallback={<PageSkeleton layout="public" />}>
             <CreativeInvitation key={tpl.creativeVersionId} document={renderer.creative} content={content}
                 premium={tpl.premium === true} demo={!content && !props.isHostedInvitation}
-                language={String(content?.languageMode || tpl.languageMode || "EN").toUpperCase() === "EN" ? "en" : "km"}
+                language={String(content?.languageMode || tpl.languageMode || "EN").toLowerCase()}
+                onLanguageChange={props.onTemplateLanguageChange}
                 useTemplateLink={props.showActions ? props.useTemplateLink : undefined} backLink={props.backLink}
                 forceOpen={props.preview && props.previewStartClosed === false}>
                 {props.children}
@@ -832,5 +850,5 @@ export default function TemplateExperience(props) {
     if ([tpl?.code, tpl?.slug, tpl?.templateCode, tpl?.templateId].includes("event-essential")) {
         return wrap(<TemplateRenderGuard key={renderer.id} id={renderer.id}><Suspense fallback={<PageSkeleton layout="public" label="កំពុងផ្ទុក… / Loading…" />}><EventEssentialLayout {...props} /></Suspense></TemplateRenderGuard>);
     }
-    return wrap(<TemplateRenderGuard key={renderer.id} id={renderer.id}><Suspense fallback={<PageSkeleton layout="public" label="កំពុងផ្ទុក… / Loading…" />}><WeddingTemplateExperience {...props} /></Suspense></TemplateRenderGuard>);
+    return wrap(<TemplateRenderGuard key={renderer.id} id={renderer.id}><Suspense fallback={<PageSkeleton layout="public" label="កំពុងផ្ទុក… / Loading…" />}><WeddingTemplateExperience {...props} tpl={tpl} variant={native ? undefined : props.variant} /></Suspense></TemplateRenderGuard>);
 }

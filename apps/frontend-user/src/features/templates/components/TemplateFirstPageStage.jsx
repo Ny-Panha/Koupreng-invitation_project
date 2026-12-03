@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ImageOff, RotateCcw } from "lucide-react";
-import { resolveFirstPagePreview } from "../model/templateFirstPagePreviews";
+import { CANONICAL_TEMPLATE_PREVIEWS, resolveFirstPagePreview } from "../model/templateFirstPagePreviews";
+import { readCreativeDocument } from "../creative/creativeDocument";
 import "./TemplateFirstPageStage.css";
 
 const LOGICAL_WIDTH = 390;
@@ -34,6 +35,7 @@ export default function TemplateFirstPageStage({
   const preview = useMemo(() => {
     const resolved = resolveFirstPagePreview(template, lang, compact);
     const isCreative = template?.creativeVersionId != null || template?.creativeDocument != null;
+    const native = isCreative && readCreativeDocument(template.creativeDocument)?.nativeRenderer;
     if (!resolved.poster) {
       const fallbackPoster = safeFallbackPoster(template);
       if (fallbackPoster || isCreative) {
@@ -41,7 +43,8 @@ export default function TemplateFirstPageStage({
           ...resolved,
           poster: fallbackPoster,
           isRealRendererPreview: isCreative || resolved.isRealRendererPreview,
-          readySelector: isCreative ? ".creative-invitation, [data-template-renderer]" : resolved.readySelector,
+          readySelector: native ? CANONICAL_TEMPLATE_PREVIEWS[native].readySelector
+            : isCreative ? ".creative-invitation, [data-template-renderer]" : resolved.readySelector,
         };
       }
     }

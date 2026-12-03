@@ -1,6 +1,9 @@
 import instrumentalWedding from "../../assets/music/Instrumental Wedding Music (VioSounds Cover).m4a";
 import waitingDay from "../../assets/music/ថ្ងៃដែលរង់ចាំ.mp3";
 
+export const BOTANICAL_MUSIC_TRACK_ID = "chiwawa-pure-love";
+export const BOTANICAL_MUSIC_URL = encodeURI("/music/CHIWAWA_ស្នេហ៍បរិសុទ្ធ_Seng_&_Cho.mp3");
+
 /**
  * Wedding background music tracks.
  * Each track has an id, name, and url (imported asset or remote URL).
@@ -29,6 +32,12 @@ export const MUSIC_TRACKS = [
         name: "Noly Record - Wedding Song",
         description: "Wedding song",
         url: "/music/Noly%20Record%20-%20wedding-Song.mp3",
+    },
+    {
+        id: BOTANICAL_MUSIC_TRACK_ID,
+        name: "ស្នេហ៍បរិសុទ្ធ — Seng & Cho",
+        description: "Royal Botanical Heritage soundtrack",
+        url: BOTANICAL_MUSIC_URL,
     },
     {
         id: "none",

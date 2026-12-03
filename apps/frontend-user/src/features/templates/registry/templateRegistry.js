@@ -127,6 +127,9 @@ export function resolveTemplateRenderer(tpl, variant) {
   if (tpl?.creativeVersionId != null || tpl?.creativeDocument != null) {
     const creative = Number.isSafeInteger(tpl.creativeVersionId) && tpl.creativeVersionId > 0
       ? readCreativeDocument(tpl.creativeDocument) : null;
+    if (creative?.nativeRenderer) {
+      return { id, component: templateRegistry[creative.nativeRenderer], native: creative, available: true };
+    }
     return { id, component: null, creative, available: Boolean(creative) };
   }
   const component = getDedicatedTemplateComponent(tpl, variant);

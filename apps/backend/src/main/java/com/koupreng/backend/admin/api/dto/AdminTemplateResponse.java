@@ -1,5 +1,7 @@
 package com.koupreng.backend.admin.api.dto;
 
+import com.koupreng.backend.template.application.CreativeTemplateContract;
+
 import com.koupreng.backend.template.domain.InvitationTemplate;
 import com.koupreng.backend.template.domain.TemplateCategory;
 import lombok.AllArgsConstructor;
@@ -46,7 +48,7 @@ public class AdminTemplateResponse {
     public static AdminTemplateResponse from(InvitationTemplate template) {
         var active = template.getCreativeActiveVersion();
         boolean unpublishedChanges = template.isCreative() && (active == null
-                || !Objects.equals(active.getDocumentJson(), template.getCreativeDraftJson())
+                || !Objects.equals(active.getDocumentJson(), CreativeTemplateContract.publicationDocument(template.getCreativeDraftJson()))
                 || !Objects.equals(active.getName(), template.getCreativeDraftName()));
         return AdminTemplateResponse.builder()
                 .id(template.getId())

@@ -17,7 +17,7 @@ export function CoupleMonogram({ value }) {
     <text x="100" y="100" textAnchor="middle" dominantBaseline="middle" fill="currentColor" fontFamily={font} fontSize={fontSize}>{lines.map((line, index) => <tspan key={index} x="100" y={100 + (index - (lines.length - 1) / 2) * fontSize * 1.65}>{line}</tspan>)}</text>
   </svg>;
 }
-export default function FamilyNames({ content = {} }) {
+export default function FamilyNames({ content = {}, separateCouple = false }) {
   const locale = String(content.languageMode).toLowerCase() === 'en' ? 'en' : 'km';
   const layout = COUPLE_LAYOUTS.includes(content.coupleLayout) ? content.coupleLayout : 'template-default';
   const lines = value => Array.isArray(value) ? value : value ? String(value).split('\n') : [];
@@ -28,11 +28,13 @@ export default function FamilyNames({ content = {} }) {
       const name = content[side] || content[`${side}Name`] || '';
       const parents = lines(content.family?.[`${side}Parents`] || content.couple?.[`${side}Parents`] || content[`${side}Parents`]).filter(Boolean);
       const members = group ? group.members.filter(member => member.name?.[locale]?.trim()) : [];
-      if (!name && !parents.length && !members.length) return null;
+      if ((!name || separateCouple) && !parents.length && !members.length) return null;
       return <article key={side} data-couple-side={side}>
         {group?.label?.[locale] && <p>{group.label[locale]}</p>}
+        {separateCouple && !group?.label?.[locale] && <p className="ci-family-side">{locale === 'en'
+          ? (side === 'groom' ? 'Groom’s family' : 'Bride’s family') : (side === 'groom' ? 'ខាងកូនប្រុស' : 'ខាងកូនស្រី')}</p>}
         {group ? members.map(member => <p key={member.id}>{[member.honorific?.[locale], member.name[locale]].filter(Boolean).join(' ')}{member.relationship?.[locale] && <small>{member.relationship[locale]}</small>}</p>) : parents.map((parent, i) => <p key={i}>{parent}</p>)}
-        {name && <h3 style={locale === "en" ? { fontFamily: "var(--font-en-romantic, Georgia, serif)" } : undefined}>{content[`${side}Honorific`] ? `${content[`${side}Honorific`]} ` : ''}{name}</h3>}
+        {name && !separateCouple && <h3 style={locale === "en" ? { fontFamily: "var(--font-en-romantic, Georgia, serif)" } : undefined}>{content[`${side}Honorific`] ? `${content[`${side}Honorific`]} ` : ''}{name}</h3>}
       </article>;
     })}</div>
     {content.coupleMonogram?.position === 'below' && <CoupleMonogram value={content.coupleMonogram} />}

@@ -4,13 +4,13 @@ import Modal from '@/shared/ui/Modal';
 import './invitation-lightbox.css';
 
 // Original presentation over the project's tested stacked-modal focus contract.
-export default function InvitationLightbox({ images, index, onIndexChange, onClose }) {
+export default function InvitationLightbox({ images, index, onIndexChange, onClose, className = '' }) {
   const items = (images || []).filter(Boolean);
   const activeIndex = Math.min(Math.max(index ?? 0, 0), items.length - 1);
   const active = items[activeIndex];
   const src = item => typeof item === 'string' ? item : item.src || item.url;
   const move = step => onIndexChange((activeIndex + step + items.length) % items.length);
-  return <Modal isOpen={index !== null && Boolean(active)} onClose={onClose} ariaLabel="មើលរូបថតធំ / Photo gallery" showHeader={false} size="xl" className="invitation-lightbox" backdropClassName="invitation-lightbox-backdrop">
+  return <Modal isOpen={index !== null && Boolean(active)} onClose={onClose} ariaLabel="មើលរូបថតធំ / Photo gallery" showHeader={false} size="xl" className={`invitation-lightbox ${className}`} backdropClassName="invitation-lightbox-backdrop">
     <div className="invitation-lightbox-content" onKeyDown={event => {
       if (!['ArrowLeft', 'ArrowRight'].includes(event.key) || items.length < 2) return;
       event.preventDefault(); event.stopPropagation(); move(event.key === 'ArrowLeft' ? -1 : 1);

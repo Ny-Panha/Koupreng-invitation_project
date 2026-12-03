@@ -39,7 +39,8 @@ export default function CreativeInspector({ selected, definition, contract, asse
   const [viewport, setViewport] = useState("");
   const tabs = [["content", "Content", "ខ្លឹមសារ"], ["binding", "Binding", "ទិន្នន័យ"], ["layout", "Layout", "ប្លង់"],
     ["style", "Appearance", "រូបរាង"], ["motion", "Motion", "ចលនា"], ["host", "Host", "ម្ចាស់កម្មវិធី"]];
-  const options = { image: assets.filter(asset => asset.kind === "image"), video: assets.filter(asset => asset.kind === "video"),
+  const options = { image: assets.filter(asset => asset.kind === "image" && (asset.demoOnly !== true || tab === "content")),
+    video: assets.filter(asset => asset.kind === "video"),
     audio: assets.filter(asset => asset.kind === "audio"), binding: contract.bindings, fontGroups: creativeFontGroups(contract, copy) };
   if (!selected) return <div className="cs-inspector-empty"><MousePointer2 size={22} aria-hidden="true" />
     <strong>{copy("Select a component", "ជ្រើសធាតុមួយ")}</strong>

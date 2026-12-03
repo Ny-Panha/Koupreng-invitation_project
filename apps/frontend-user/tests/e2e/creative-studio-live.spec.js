@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
@@ -490,6 +490,108 @@ async function verifyGuestGate(browser, event, guest, title, assetUrl) {
   }
 }
 
+test("native invitations keep their real renderer across Studio drafts and publication", async ({ page, browser, playwright }) => {
+  test.setTimeout(120000);
+  const request = await playwright.request.newContext();
+  const headers = await signedIn(request, adminCredentials);
+  const catalog = await data(await request.get(`${api}/admin/templates`, { headers }));
+  const preview = await browser.newPage({ viewport: { width: 390, height: 760 }, reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1600, height: 1160 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => localStorage.setItem("koupreng.admin.lang", "en"));
+  await page.goto(`${admin}/login`);
+  await page.locator("#identifier").fill(adminCredentials.identifier);
+  await page.locator("#password").fill(adminCredentials.password);
+  await page.locator("button[type=submit]").click();
+  await expect(page).not.toHaveURL(/\/login/);
+
+  for (const code of ["khmer-celestial", "khmer-floral-gold", "royal-garden-cinematic"]) {
+    const source = catalog.find(template => template.code === code);
+    expect(source, `Register the native source ${code} in the disposable catalog`).toBeTruthy();
+    const copyCode = `creative-native-qa-${randomUUID().slice(0, 8)}`;
+    const duplicate = await data(await request.post(`${api}${studio}/${source.id}/duplicate`, {
+      headers, data: { name: `${source.name} parity QA`, code: copyCode },
+    }), 201);
+    const id = duplicate.template.id;
+    const draftUrl = `${api}${studio}/${id}`;
+    const first = await data(await request.post(`${draftUrl}/publish`, { headers, data: { revision: duplicate.revision } }));
+    await page.goto(`${admin}/templates/${id}`);
+    const canvas = page.frameLocator('iframe[title="Live invitation preview"]');
+    const selector = `[data-template-id][data-template-renderer="${code}"]`;
+    await expect(canvas.locator(selector)).toBeVisible();
+    await expect(canvas.locator(".creative-invitation")).toHaveCount(0);
+    await capture(page, `native-studio-${code}`);
+    await preview.goto(`${user}/templates/${copyCode}/preview?embed=true&lang=en`);
+    await expect(preview.locator(selector)).toBeVisible();
+    if (artifactPath) {
+      const entrance = { "khmer-celestial": ".kc-root", "khmer-floral-gold": ".kfg-invitation",
+        "royal-garden-cinematic": ".tpl-royal-garden" }[code];
+      await expect(canvas.locator(entrance)).toBeVisible();
+      await expect(preview.locator(entrance)).toBeVisible();
+      const awaitCover = locator => locator.evaluate(async node => {
+        const doc = node.ownerDocument;
+        await doc.fonts.ready;
+        await Promise.all([...node.querySelectorAll("img")].filter(img => img.loading !== "lazy")
+          .map(img => img.decode().catch(() => {})));
+      });
+      await Promise.all([awaitCover(canvas.locator(entrance)), awaitCover(preview.locator(entrance))]);
+      await page.locator('iframe[title="Live invitation preview"]').screenshot({ path: `${artifactPath}/parity-studio-${code}.png`, animations: "disabled" });
+      await capture(preview, `parity-preview-${code}`);
+    }
+    await preview.goto(`${user}/templates/${copyCode}/preview?embed=true&open=true&lang=en`);
+    await expect(preview.locator(selector)).toBeVisible();
+    const schedule = preview.locator('[data-section-key="schedule"], [data-tx-section="schedule"]');
+    await expect(schedule).toBeVisible();
+    await capture(preview, `native-public-${code}`);
+
+    let guestUrl;
+    if (code === "khmer-celestial" && process.env.CREATIVE_MYSQL) {
+      const ownerResponse = await request.post(`${api}/auth/register`, { data: {
+        fullName: "Celestial QA Host", email: `native-${randomUUID().slice(0, 8)}@example.test`, password: hostCredentials.password,
+      } });
+      expect(ownerResponse.ok()).toBeTruthy();
+      const { accessToken, user: owner } = await ownerResponse.json();
+      const ownerHeaders = { Authorization: `Bearer ${accessToken}` };
+      if (duplicate.template.premium) grantFixtureAccess(owner, id);
+      const event = await data(await request.post(`${api}/invitations`, { headers: ownerHeaders, data: {
+        templateId: id, title: "Celestial fixture wedding", eventType: "WEDDING", eventDate: "2028-11-18", eventTime: "17:00",
+        groomName: "Dara Test", brideName: "Maly Test", venueName: "Garden Pavilion", venueAddress: "Phnom Penh",
+        languageMode: "EN", visibility: "PUBLIC",
+        contentJson: JSON.stringify({ schedule: [{ id: "test-ceremony", title: "Fixture ceremony", time: "17:30" }] }),
+      } }), 201);
+      expect(event.creativeVersionId).toBe(first.activeVersionId);
+      await data(await request.patch(`${api}/invitations/${event.id}/publish`, { headers: ownerHeaders }));
+      guestUrl = `${user}/i/${event.slug}`;
+    }
+
+    await page.getByRole("button", { name: "Wedding program", exact: true }).click();
+    await page.getByLabel("Show this section when it has content").uncheck();
+    await page.getByRole("button", { name: "Save draft", exact: true }).click();
+    await expect.poll(async () => (await data(await request.get(draftUrl, { headers }))).document.nativeVisibility?.schedule).toBe(false);
+    const unchanged = await data(await request.get(`${api}/templates/${id}`));
+    expect(unchanged.creativeVersionId).toBe(first.activeVersionId);
+    expect(JSON.parse(unchanged.creativeDocument).nativeVisibility?.schedule).toBeUndefined();
+    await page.reload();
+    await page.getByRole("button", { name: "Wedding program", exact: true }).click();
+    await expect(page.getByLabel("Show this section when it has content")).not.toBeChecked();
+    await page.getByRole("button", { name: "Publish", exact: true }).click();
+    await page.getByRole("button", { name: "Publish to catalog", exact: true }).click();
+    await expect.poll(async () => (await data(await request.get(`${api}/templates/${id}`))).creativeVersionId).not.toBe(first.activeVersionId);
+    await preview.reload();
+    await expect(preview.locator(selector)).toBeVisible();
+    await expect(schedule).toHaveCount(0);
+    if (guestUrl) {
+      await preview.goto(guestUrl);
+      await expect(preview.locator(selector)).toBeVisible();
+      await capture(preview, `native-guest-${code}`);
+    }
+    await data(await request.patch(`${api}/admin/templates/${id}/deactivate`, { headers }));
+    expect((await request.get(`${api}/templates/${id}`)).status()).toBe(404);
+  }
+  await preview.close();
+  await request.dispose();
+});
+
 test("Royal Botanical Heritage goes from editable starter to a personalized guest invitation", async ({ page, browser, playwright }) => {
   test.setTimeout(120000);
   test.skip(!process.env.CREATIVE_MYSQL || !process.env.CREATIVE_DB_USER, "Royal Botanical acceptance requires the disposable MySQL fixture");
@@ -525,7 +627,7 @@ test("Royal Botanical Heritage goes from editable starter to a personalized gues
   const panels = page.getByRole("navigation", { name: "Creative Studio panels" });
   const canvas = page.frameLocator('iframe[title="Live invitation preview"]');
   await page.getByRole("button", { name: "Canvas", exact: true }).click();
-  await expect(canvas.getByRole("heading", { name: "Dara & Maly" })).toBeVisible({ timeout: 15000 });
+  await expect(canvas.getByRole("heading", { name: "Wedding Invitation", exact: true })).toBeVisible({ timeout: 15000 });
   await capture(page, "after-editor-phone");
   await page.setViewportSize({ width: 1440, height: 900 });
   await panels.getByRole("button", { name: "Fonts", exact: true }).click();
@@ -553,10 +655,11 @@ test("Royal Botanical Heritage goes from editable starter to a personalized gues
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await panels.getByRole("button", { name: "Sections", exact: true }).click();
   await page.getByRole("button", { name: "Insert Oval monogram" }).click();
-  await expect(canvas.locator('[data-creative-type="MONOGRAM"]')).toHaveCount(2);
   await panels.getByRole("button", { name: "Layers", exact: true }).click();
+  const monograms = page.getByRole("button", { name: "Monogram scene", exact: true });
+  await expect(monograms).toHaveCount(2);
   await page.getByRole("button", { name: "Delete", exact: true }).click();
-  await expect(canvas.locator('[data-creative-type="MONOGRAM"]')).toHaveCount(1);
+  await expect(monograms).toHaveCount(1);
   await panels.getByRole("button", { name: "Motion", exact: true }).click();
   await page.getByRole("button", { name: "Preview opening", exact: true }).click();
   await expect(canvas.getByRole("button", { name: "Open invitation" })).toBeVisible();
@@ -577,6 +680,29 @@ test("Royal Botanical Heritage goes from editable starter to a personalized gues
   await expect(page.getByText("Published", { exact: true })).toBeVisible();
   const listing = await data(await request.get(`${api}/templates/${id}`));
   expect(listing).toMatchObject({ premium: true, price: 12, currency: "USD", checkoutEligible: false });
+  await data(await request.patch(`${api}/admin/templates/${id}/featured`, { headers: adminHeaders, data: { featured: true } }));
+  const discovery = await browser.newPage({ viewport: { width: 1200, height: 800 }, reducedMotion: "reduce" });
+  for (const [path, label] of [["/", "home"], ["/templates", "catalog"]]) {
+    await discovery.goto(`${user}${path}`);
+    await expect(discovery.getByText(title, { exact: true }).first()).toBeVisible();
+    await capture(discovery, `botanical-${label}`);
+  }
+  await discovery.addInitScript(() => localStorage.setItem("koupreng.lang", "en"));
+  await discovery.goto(`${user}/login`);
+  await discovery.locator('input[autocomplete="username"]').fill(hostCredentials.identifier);
+  await discovery.locator('input[autocomplete="current-password"]').fill(hostCredentials.password);
+  await discovery.locator('.auth-form button[type="submit"]').click();
+  await expect(discovery).not.toHaveURL(/\/login/);
+  await discovery.goto(`${user}/templates/browse?q=${encodeURIComponent(title)}`);
+  await expect(discovery.getByText(title, { exact: true }).first()).toBeVisible();
+  await capture(discovery, "botanical-browse");
+  await discovery.goto(`${user}/app/events/new?template=${encodeURIComponent(listing.code)}`);
+  await expect(discovery.getByText(title, { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await capture(discovery, "botanical-event-selection");
+  await discovery.goto(`${user}/templates/${listing.code}?embed=demo`);
+  await expect(discovery.locator(".ci-botanical-opening")).toBeVisible();
+  await capture(discovery, "botanical-public-demo");
+  await discovery.close();
   const history = await data(await request.get(`${api}${studio}/${id}/versions`, { headers: adminHeaders }));
   expect(history[0].id).toBe(listing.creativeVersionId);
 
@@ -586,9 +712,20 @@ test("Royal Botanical Heritage goes from editable starter to a personalized gues
   expect((await request.post(`${api}/invitations`, { headers: hostHeaders, data: input })).status()).toBe(403);
   grantFixtureAccess(owner, id);
   const event = await data(await request.post(`${api}/invitations`, { headers: hostHeaders, data: {
-    ...input, contentJson: JSON.stringify({ creativeOverrides: { font: "noto-serif-khmer" } }),
+    ...input, contentJson: JSON.stringify({ creativeOverrides: { font: "noto-serif-khmer" },
+      family: { groomParents: ["Dara family"], brideParents: ["Maly family"] },
+      schedule: [{ id: "fixture-ceremony", title: "Family ceremony", time: "17:30", day: 1 }],
+    }),
   } }), 201);
   expect(event.creativeVersionId).toBe(listing.creativeVersionId);
+  const photos = ["botanical-heritage-pavilion.webp", "botanical-heritage-offerings.webp", "botanical-heritage-mountain-garden.webp"];
+  const form = new FormData();
+  for (const name of photos) {
+    const file = fileURLToPath(new URL(`../../public/creative-assets/${name}`, import.meta.url));
+    const bytes = await readFile(file);
+    form.append("files", new Blob([bytes], { type: "image/webp" }), name);
+  }
+  expect((await request.post(`${api}/invitations/${event.id}/media/gallery`, { headers: hostHeaders, multipart: form })).ok()).toBeTruthy();
   const guest = await data(await request.post(`${api}/invitations/${event.id}/guests`, { headers: hostHeaders,
     data: { guestName: "Royal Garden Guest", seatCount: 1 } }), 201);
   await data(await request.patch(`${api}/invitations/${event.id}/publish`, { headers: hostHeaders }));
@@ -611,16 +748,27 @@ test("Royal Botanical Heritage goes from editable starter to a personalized gues
     await open.press("Enter");
     if (reducedMotion === "no-preference") {
       await expect(cover.getByRole("button", { name: "Skip opening" })).toBeFocused();
-      await expect(cover.locator('[data-type="MONOGRAM"]')).toBeVisible();
+      await expect(cover.locator('[data-scene="landscape"]')).toBeVisible({ timeout: 9000 });
+      await expect(cover.getByRole("heading", { name: "Save the Date" })).toBeVisible();
+      await expect.poll(() => cover.locator('[data-scene="landscape"]').evaluate(node => getComputedStyle(node).opacity)).toBe("1");
+      await capture(view, "guest-landscape", "allow");
+      await expect(cover.locator('[data-type="MONOGRAM"]')).toBeVisible({ timeout: 15000 });
+      await expect.poll(() => cover.locator(".ci-botanical-scenegate").evaluate(node => node.complete && node.naturalWidth > 0)).toBe(true);
+      await expect.poll(() => cover.locator('[data-type="MONOGRAM"]').evaluate(node => getComputedStyle(node).opacity)).toBe("1");
       await capture(view, "guest-monogram", "allow");
-      await expect(cover.locator('[data-type="TITLE_LOCKUP"]')).toBeVisible();
+      await expect(cover.locator('[data-type="TITLE_LOCKUP"]')).toBeVisible({ timeout: 9000 });
+      await expect.poll(() => cover.locator('[data-type="TITLE_LOCKUP"]').evaluate(node => getComputedStyle(node).opacity)).toBe("1");
+      await expect(cover.getByRole("heading", { name: "Dara Test & Maly Test" })).toBeVisible();
       await capture(view, "guest-ceremonial-title", "allow");
     }
-    await expect(view.getByRole("region", { name: "Invitation content" })).toBeFocused({ timeout: 8000 });
-    await expect(view.getByRole("heading", { name: "Dara Test & Maly Test" })).toBeVisible();
+    await expect(view.getByRole("region", { name: "Invitation content" })).toBeFocused({ timeout: 12000 });
+    await expect(view.getByRole("heading", { name: "Dara Test", exact: true })).toBeVisible();
+    await expect(view.getByRole("heading", { name: "Maly Test", exact: true })).toBeVisible();
     await expect.poll(() => view.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
-    await view.locator(".ci-botanical-menu summary").press("Enter");
-    const menu = view.getByRole("navigation", { name: "Invitation sections" });
+    await view.getByRole("button", { name: "Open section menu" }).press("Enter");
+    const menu = view.getByRole("dialog", { name: "Invitation sections" });
+    await expect(menu).toBeVisible();
+    if (reducedMotion === "no-preference") await capture(view, "guest-section-menu");
     await menu.getByRole("link", { name: "Venue" }).press("Enter");
     await expect(view.locator("#design-garden-venue")).toBeFocused();
     await expect(view.getByRole("link", { name: "Get directions" })).toHaveAttribute("href", /Garden%20Pavilion/);
@@ -628,7 +776,11 @@ test("Royal Botanical Heritage goes from editable starter to a personalized gues
     await view.getByRole("button", { name: "Load venue map" }).click();
     await expect(view.locator('iframe[title="Venue map"]')).toHaveAttribute("src", /^https:\/\/maps\.google\.com\//);
     await view.getByRole("button", { name: "Hide map" }).click();
+    await view.getByRole("button", { name: "Pause effects" }).click();
+    await expect(view.getByRole("button", { name: "Resume effects" })).toHaveAttribute("aria-pressed", "true");
     const firstPhoto = view.locator(".ci-gallery-editorial button").first();
+    await firstPhoto.scrollIntoViewIfNeeded();
+    await expect.poll(() => firstPhoto.locator("img").evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
     await firstPhoto.click();
     await expect(view.getByRole("dialog", { name: /Photo gallery/ })).toBeVisible();
     await view.keyboard.press("ArrowRight");
@@ -641,10 +793,31 @@ test("Royal Botanical Heritage goes from editable starter to a personalized gues
     }
     await view.getByRole("button", { name: "Replay opening" }).click();
     await expect(open).toBeFocused();
-    await cover.getByRole("button", { name: "Skip opening" }).click();
+    await cover.getByRole("button", { name: "Invitation details" }).click();
     await expect(cover).toHaveCount(0);
     await context.close();
   }
+  const copyDraft = await data(await request.post(`${api}${studio}/${id}/duplicate`, {
+    headers: adminHeaders, data: { name: `${title} draft copy` },
+  }), 201);
+  expect(copyDraft.document).toEqual(reloadedDraft.document);
+  await page.goto(`${admin}/templates/${copyDraft.template.id}`);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("button", { name: "Delete draft template" }).click();
+  await page.getByRole("button", { name: "Delete draft", exact: true }).click();
+  await expect(page).toHaveURL(/\/templates$/);
+  expect((await request.get(`${api}/admin/templates/${copyDraft.template.id}`, { headers: adminHeaders })).status()).toBe(404);
+  expect((await request.delete(`${api}/admin/templates/${id}`, { headers: adminHeaders })).status()).toBe(409);
+  await page.goto(`${admin}/templates/${id}`);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("button", { name: "Archive template" }).click();
+  await page.getByRole("button", { name: "Archive", exact: true }).click();
+  await expect(page).toHaveURL(/\/templates$/);
+  expect((await request.get(`${api}/templates/${id}`)).status()).toBe(404);
+  const archivedGuest = await browser.newPage({ reducedMotion: "reduce" });
+  await archivedGuest.goto(guestUrl);
+  await expect(archivedGuest.getByText("Royal Garden Guest", { exact: true })).toBeVisible();
+  await archivedGuest.close();
   await request.dispose();
 });
 

@@ -27,6 +27,7 @@ export default function TemplateDemoPage({ backLink, backLabel, primaryCtaLabel 
     const [unavailable, setUnavailable] = useState(false);
     const { isAuthenticated } = useAuth();
     const lang = useLanguageStore(state => state.lang);
+    const setLang = useLanguageStore(state => state.setLang);
 
     useEffect(() => {
         let active = true;
@@ -133,6 +134,7 @@ export default function TemplateDemoPage({ backLink, backLabel, primaryCtaLabel 
     return (
         <TemplateExperience
             tpl={tpl}
+            onTemplateLanguageChange={setLang}
             useTemplateLink={useTemplateLink}
             variant={variant}
             backLink={backLink}

@@ -4,6 +4,7 @@ import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, us
 import { ArrowLeft, Check, ChevronDown, Clock3, Copy, Eye, FileStack, Globe, LayoutGrid, Layers, Monitor, Moon, Palette, PanelRightClose, PanelRightOpen, Play, Redo2, Settings, Smartphone, Sparkles, Square, Sun, Tablet, Type, Undo2, Upload } from "lucide-react";
 import { useAdminLanguage } from "../../../app/providers/AdminLanguageProvider";
 import { ActionButton, AdminModal, ConfirmDialog } from "../../../shared/ui";
+import adminManagementService from "../../../shared/api/adminService";
 import { studioApi } from "./creativeApi";
 import { changedField, DEVICE_SIZES, duplicateNode, insertNode, makeNode, moveNode, optionLabel, replaceNode, validTree, walkNodes } from "./creativeEditor";
 import { useCreativeDraft } from "./useCreativeDraft";
@@ -13,6 +14,7 @@ import { ComponentLibrary, CreativeLayers } from "./CreativeComponents";
 import { CreativeAssets, CreativePresets } from "./CreativeLibrary";
 import CreativeInspector, { CreativeTheme, Property } from "./CreativeInspector";
 import CreativeFontStudioPanel from "./CreativeFontStudioPanel";
+import { canUpgradeBotanicalDocument, upgradeBotanicalDocument } from "./botanicalHeritage";
 import "./creative-studio.css";
 import "./creative-fonts.css";
 
@@ -21,6 +23,11 @@ const PANELS = [
   ["assets", Upload, "Assets", "ឯកសារ"], ["typography", Type, "Fonts", "ពុម្ពអក្សរ"], ["theme", Palette, "Theme", "ប្រធានបទ"], ["motion", Sparkles, "Motion", "ចលនា"],
   ["settings", Settings, "Settings", "ការកំណត់"],
 ];
+const NATIVE_SECTIONS = {
+  countdown: ["Calendar", "ប្រតិទិន"], schedule: ["Wedding program", "កម្មវិធីមង្គលការ"],
+  map: ["Venue", "ទីតាំង"], gallery: ["Gallery", "កម្រងរូបភាព"], gift: ["Wedding gifts", "ចំណងដៃ"],
+  story: ["Story", "រឿងរ៉ាវ"], wishes: ["Wedding wishes", "ពាក្យជូនពរ"],
+};
 
 function OpeningSettings({ document, update, assets, contract, preview, copy }) {
   const opening = document.opening || {};
@@ -32,7 +39,11 @@ function OpeningSettings({ document, update, assets, contract, preview, copy }) 
     <label className="cs-check"><input type="checkbox" checked={opening.enabled === true} onChange={event => set("enabled", event.target.checked)} />
       {copy("Opening sequence", "លំដាប់ការបើក")}</label>
     {opening.enabled && <>
-      <label>{copy("Opening style", "រចនាប័ទ្មបើក")}<select value={opening.style || "envelope"} onChange={event => set("style", event.target.value)}>
+      <label>{copy("Opening style", "រចនាប័ទ្មបើក")}<select value={opening.style || "envelope"} onChange={event => {
+        const style = event.target.value;
+        update(current => ({ ...current, opening: { ...current.opening, style,
+          ...(style !== "botanical-cinematic" && current.opening.duration > 8000 ? { duration: 8000 } : {}) } }));
+      }}>
         {contract.openingStyles.map(style => <option key={style} value={style}>{optionLabel(style, copy)}</option>)}
       </select></label>
       {[["title", gate ? "English greeting" : "English opening title", gate ? "ពាក្យស្វាគមន៍ជាអង់គ្លេស" : "ចំណងជើងបើកជាអង់គ្លេស"],
@@ -41,7 +52,7 @@ function OpeningSettings({ document, update, assets, contract, preview, copy }) 
         <label key={key}>{copy(en, km)}<input maxLength={240} value={opening[key] || ""}
           placeholder={gate && key === "titleKm" ? "សិរីសួរស្តី" : undefined} onChange={event => set(key, event.target.value || undefined)} /></label>)}
       {gate && <p>{copy("The invitation displays the event name below the greeting.", "សំបុត្រអញ្ជើញបង្ហាញឈ្មោះកម្មវិធីក្រោមពាក្យស្វាគមន៍។")}</p>}
-      <label>{copy("Opening duration (ms)", "រយៈពេលបើក (ms)")}<input type="number" min={0} max={8000} step={50}
+      <label>{copy("Opening duration (ms)", "រយៈពេលបើក (ms)")}<input type="number" min={0} max={botanical ? 30000 : 8000} step={50}
         value={opening.duration ?? (botanical ? 4300 : gate ? 1100 : 900)} onChange={event => event.target.validity.valid && event.target.value && set("duration", event.target.valueAsNumber)} /></label>
       <Property name="opening" rule="image" value={opening[artworkKey]} change={value => set(artworkKey, value)} copy={copy}
         options={{ image: assets.filter(asset => asset.kind === "image") }} />
@@ -172,12 +183,15 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
   const draft = useCreativeDraft(initial, true);
   const doc = draft.history.current.document;
   const template = draft.server.template;
+  const nativeSections = contract.nativeRenderers?.[doc.nativeRenderer];
+  const availablePanels = nativeSections ? PANELS.filter(([key]) => ["layers", "settings"].includes(key)) : PANELS;
   const flat = walkNodes(doc.components);
   const definitions = Object.fromEntries(contract.types.map(type => [type.id, type]));
-  const [panel, setPanel] = useState("components");
+  const [panel, setPanel] = useState(nativeSections ? "layers" : "components");
   const [selection, select] = useState(null);
   const selected = flat.find(item => item.node.id === selection);
   const selectedType = selected && definitions[selected.node.type];
+  const insertableAssets = assets.filter(asset => asset.demoOnly !== true);
   const [editing, setEditing] = useState(true);
   const [device, setDevice] = useState("mobile");
   const [zoom, setZoom] = useState("fit");
@@ -200,11 +214,14 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
   const [confirmPublish, setConfirmPublish] = useState(false);
   const [inspectorCollapsed, setInspectorCollapsed] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
+  const [lifecycleAction, setLifecycleAction] = useState(null);
+  const [changingLifecycle, setChangingLifecycle] = useState(false);
   const [compactView, setCompactView] = useState("library");
   const clipboard = useRef(null);
   const playback = useRef(null);
   const status = draft.status;
   const dirty = draft.dirty;
+  const archiving = lifecycleAction === "archive";
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }), useSensor(KeyboardSensor, {
     coordinateGetter: (event, args) => {
       const direction = { ArrowUp: -1, ArrowDown: 1 }[event.code];
@@ -353,6 +370,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
             <Globe size={14} aria-hidden="true" />
             <select value={locale} onChange={event => setLocale(event.target.value)}>
               <option value="EN">English</option><option value="KH">ខ្មែរ</option>
+              <option value="BOTH">{copy("Khmer and English", "ខ្មែរ និងអង់គ្លេស")}</option>
             </select>
           </label>
         </div>
@@ -374,6 +392,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
           onClick={async () => {
             setDuplicating(true);
             try {
+              if (dirty && !await draft.run("save")) return;
               const copyDraft = await studioApi.duplicate(template.id, { name: `${draft.history.current.name || template.name} (${copy("Copy", "ច្បាប់ចម្លង")})` });
               if (copyDraft?.template?.id) navigate(`/templates/${copyDraft.template.id}`);
             } catch {
@@ -420,33 +439,39 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
       </div>
       <div className={`cs-body ${inspectorCollapsed ? "is-inspector-collapsed" : ""}`} data-pane={compactView}>
         <nav className="cs-rail" aria-label={copy("Creative Studio panels", "ផ្នែកស្ទូឌីយោ")} onKeyDown={railKeyDown}>
-          {PANELS.map(([key, Icon, en, km]) => <button key={key} type="button" title={copy(en, km)} aria-label={copy(en, km)} aria-pressed={panel === key}
+          {availablePanels.map(([key, Icon, en, km]) => <button key={key} type="button" title={copy(en, km)} aria-label={copy(en, km)} aria-pressed={panel === key}
             onClick={() => openPanel(key)}><Icon size={18} aria-hidden="true" /><span>{copy(en, km)}</span></button>)}
         </nav>
         <aside className="cs-library" aria-label={copy("Design library", "បណ្ណាល័យរចនា")}>
           <header className="cs-library-header"><h2>{copy(...PANELS.find(item => item[0] === panel).slice(2))}</h2>
-            {panel === "layers" && <small>{flat.length} / {contract.limits.components}</small>}
+            {panel === "layers" && !nativeSections && <small>{flat.length} / {contract.limits.components}</small>}
           </header>
           {panel === "components" && <ComponentLibrary definitions={contract.types} add={add} copy={copy} />}
-          {panel === "layers" && <CreativeLayers nodes={doc.components} selected={selected?.node.id} select={select} definitions={definitions} copy={copy}
-            dragging={dragging} actions={actions} />}
+          {panel === "layers" && (nativeSections ? <div className="cs-property-fields">
+            {nativeSections.map(key => <button type="button" key={key} aria-pressed={selection === key}
+              onClick={() => selectCanvas(key)}>{copy(...NATIVE_SECTIONS[key])}</button>)}
+          </div> : <CreativeLayers nodes={doc.components} selected={selected?.node.id} select={select} definitions={definitions} copy={copy}
+            dragging={dragging} actions={actions} />)}
           {panel === "presets" && <CreativePresets selected={selected?.node} presets={presets} refresh={refreshPresets} copy={copy} assets={assets} definitions={definitions}
             insert={node => insert(duplicateNode(node), selected?.parent)} />}
-          {panel === "assets" && <CreativeAssets assets={assets} refresh={refreshAssets} copy={copy}
+          {panel === "assets" && <CreativeAssets assets={insertableAssets} refresh={refreshAssets} copy={copy}
             insert={asset => insert(makeNode({ image: "CUSTOM_IMAGE", video: "VIDEO", audio: "AUDIO" }[asset.kind],
               { asset: asset.url, alt: asset.alt || asset.name }), selected?.parent)} />}
           {panel === "typography" && <CreativeFontStudioPanel document={doc} update={update} contract={contract} copy={copy} />}
           {panel === "theme" && <CreativeTheme document={doc} change={update} contract={contract} copy={copy} />}
-          {panel === "motion" && <OpeningSettings document={doc} update={update} assets={assets} contract={contract} preview={previewOpening} copy={copy} />}
+          {panel === "motion" && <OpeningSettings document={doc} update={update} assets={insertableAssets} contract={contract} preview={previewOpening} copy={copy} />}
           {panel === "settings" && <div className="cs-property-fields">
             <dl className="cs-template-info"><dt>{copy("Public code", "លេខកូដសាធារណៈ")}</dt><dd>{template.code}</dd>
               <dt>{copy("Access", "សិទ្ធិប្រើប្រាស់")}</dt><dd>{template.premium ? `${copy("Premium", "ប្រណីត")} · ${template.price} ${template.currency}` : copy("Free", "ឥតគិតថ្លៃ")}</dd>
               <dt>{copy("Catalog state", "ស្ថានភាពបញ្ជី")}</dt><dd>{template.status === "ACTIVE" ? (template.activeVersionNumber != null ? `Live · v${template.activeVersionNumber}` : copy("Live", "ដំណើរការ")) : copy("Draft / Archived", "ព្រាង / បានផ្អាក")}</dd>
               <dt>{copy("Homepage featured", "បង្ហាញលើទំព័រដើម")}</dt><dd>{template.featured ? copy("Featured", "កំពុងណែនាំ") : copy("Standard catalog", "បញ្ជីធម្មតា")}</dd></dl>
-            <label className="cs-check"><input type="checkbox" checked={doc.navigation === true}
+            {canUpgradeBotanicalDocument(doc) && <button type="button" onClick={() => update(upgradeBotanicalDocument)}>
+              {copy("Apply Royal Botanical reference artwork", "អនុវត្តរូបភាពគំរូរុក្ខជាតិរាជវង្ស")}
+            </button>}
+            {!nativeSections && <label className="cs-check"><input type="checkbox" checked={doc.navigation === true}
               onChange={event => { const value = event.target.checked; update(current => ({ ...current, navigation: value })); }} />
-              {copy("Guest section navigation", "តំណផ្នែកសម្រាប់ភ្ញៀវ")}</label>
-            {template.premium && <fieldset><legend>{copy("Host permissions", "សិទ្ធិម្ចាស់កម្មវិធី")}</legend>
+              {copy("Guest section navigation", "តំណផ្នែកសម្រាប់ភ្ញៀវ")}</label>}
+            {!nativeSections && template.premium && <fieldset><legend>{copy("Host permissions", "សិទ្ធិម្ចាស់កម្មវិធី")}</legend>
               {contract.hostPermissions.map(key => <label className="cs-check" key={key}><input type="checkbox" checked={doc.host?.[key] === true}
                 onChange={event => { const value = event.target.checked; update(current => ({ ...current, host: changedField(current.host, key, value) })); }} />
                 {optionLabel(key, copy)}</label>)}</fieldset>}
@@ -454,6 +479,10 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
               <a href={`${new URL(import.meta.env.VITE_USER_APP_URL || "http://localhost:5173").origin}/templates/${template.code}`}
                 target="_blank" rel="noreferrer">{copy("Open catalog preview", "បើកមើលគំរូក្នុងបញ្ជី")}</a>
             )}
+            {template.status === "ACTIVE" && <button type="button" disabled={draft.busy || changingLifecycle}
+              onClick={() => setLifecycleAction("archive")}>{copy("Archive template", "ទុកគំរូក្នុងបណ្ណសារ")}</button>}
+            {template.status === "DRAFT" && draft.server.activeVersionId == null && <button type="button" disabled={draft.busy || changingLifecycle}
+              onClick={() => setLifecycleAction("delete")}>{copy("Delete draft template", "លុបសេចក្តីព្រាងគំរូ")}</button>}
           </div>}
         </aside>
         <CreativeStudioCanvas document={doc} device={device} zoom={zoom} editing={editing} previewLocale={locale} selected={selection}
@@ -464,19 +493,28 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
             <header className="cs-inspector-header"><h2>{copy("Inspector", "លក្ខណៈ")}</h2>
               {selected && <small>{optionLabel(device, copy)}</small>}
             </header>
-            <CreativeInspector selected={selected} definition={selectedType} contract={contract} assets={assets} patch={patch} copy={copy}
+            {nativeSections ? <div className="cs-property-fields">
+              {nativeSections.includes(selection) ? <>
+                <h3>{copy(...NATIVE_SECTIONS[selection])}</h3>
+                <label className="cs-check"><input type="checkbox" checked={doc.nativeVisibility?.[selection] !== false} onChange={event => {
+                  const visible = event.target.checked;
+                  update(current => ({ ...current, nativeVisibility: changedField(current.nativeVisibility, selection, visible ? undefined : false) }));
+                }} />{copy("Show this section when it has content", "បង្ហាញផ្នែកនេះពេលមានខ្លឹមសារ")}</label>
+              </> : <p>{copy("Open the invitation and select a section, or choose one from Layers.", "បើកសំបុត្រ ហើយជ្រើសផ្នែកមួយ ឬជ្រើសពីបញ្ជីស្រទាប់។")}</p>}
+            </div> : <CreativeInspector selected={selected} definition={selectedType} contract={contract}
+              assets={selected?.node.type === "GALLERY" ? assets : insertableAssets} patch={patch} copy={copy}
               parent={selected?.parent ? flat.find(item => item.node.id === selected.parent)?.node : null} select={select} clearSelection={() => select(null)}
-              premium={template.premium} />
+              premium={template.premium} />}
           </aside>
         )}
       </div>
     </DndContext>
-    <footer className="cs-motion-footer"><button type="button" aria-expanded={timeline} onClick={() => setTimeline(value => !value)}>
+    {!nativeSections && <footer className="cs-motion-footer"><button type="button" aria-expanded={timeline} onClick={() => setTimeline(value => !value)}>
       <Sparkles size={15} /><span>{copy("Motion timeline", "បន្ទាត់ពេលចលនា")}</span>
       {trackCount > 0 && <span className="cs-track-count">{trackCount}</span>}
       <ChevronDown size={15} className="cs-timeline-chevron" /></button>
       {timeline && <Timeline rows={flat} definitions={definitions} copy={copy} select={selectCanvas} selected={selection} play={play} stop={stopPlayback} playing={playing} />}
-    </footer>
+    </footer>}
     <ConfirmDialog
       open={confirmLeave}
       danger
@@ -499,6 +537,37 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
       busy={draft.busy}
       onClose={() => setConfirmPublish(false)}
       onConfirm={() => { setConfirmPublish(false); void draft.run("publish"); }}
+    />
+    <ConfirmDialog
+      open={Boolean(lifecycleAction)}
+      danger
+      busy={changingLifecycle}
+      title={archiving ? copy("Archive this template?", "ទុកគំរូនេះក្នុងបណ្ណសារ?") : copy("Delete this draft?", "លុបសេចក្តីព្រាងនេះ?")}
+      description={archiving
+        ? copy("The template leaves the catalog. Existing guest invitations keep their published design.", "គំរូនេះនឹងចេញពីបញ្ជី។ សំបុត្រភ្ញៀវដែលមានស្រាប់រក្សារចនាដែលបានផ្សាយ។")
+        : copy("This permanently deletes the template draft and its edits.", "វានឹងលុបសេចក្តីព្រាងគំរូ និងការកែប្រែជាអចិន្ត្រៃយ៍។")}
+      confirmLabel={archiving ? copy("Archive", "ទុកក្នុងបណ្ណសារ") : copy("Delete draft", "លុបសេចក្តីព្រាង")}
+      onClose={() => setLifecycleAction(null)}
+      onConfirm={async () => {
+        setChangingLifecycle(true);
+        try {
+          if (archiving) {
+            if (dirty && !await draft.run("save")) {
+              setLifecycleAction(null);
+              return;
+            }
+            await adminManagementService.deactivateTemplate(template.id);
+          } else {
+            await adminManagementService.deleteTemplate(template.id);
+          }
+          navigate("/templates");
+        } catch (error) {
+          setLifecycleAction(null);
+          setFeedback(error.message || copy("Could not change template status.", "មិនអាចប្ដូរស្ថានភាពគំរូបាន។"));
+        } finally {
+          setChangingLifecycle(false);
+        }
+      }}
     />
   </main>;
 }
@@ -534,7 +603,7 @@ export default function CreativeStudio({ templateId }) {
     kind: "image", collection: asset.collection ? copy(asset.collection, asset.collectionKm) : optionLabel(asset.category, copy),
     alt: asset.alt ? copy(asset.alt, asset.altKm) : undefined,
     tags: `${asset.name} ${asset.nameKm} ${asset.category} ${asset.collection || ""} ${asset.collectionKm || ""}`, builtIn: true }))];
-  if (!templateId) return <CreativeCreation contract={data.contract} assets={library} copy={copy} />;
+  if (!templateId) return <CreativeCreation contract={data.contract} assets={library.filter(asset => asset.demoOnly !== true)} copy={copy} />;
   return <CreativeWorkspace initial={data.initial} contract={data.contract} assets={library} presets={presets} refreshAssets={refreshAssets}
     refreshPresets={refreshPresets} copy={copy} />;
 }

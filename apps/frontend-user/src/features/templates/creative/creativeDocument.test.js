@@ -14,6 +14,15 @@ describe("Creative Studio runtime contract", () => {
     expect(resolveTemplateRenderer({ ...template, creativeDocument: { ...document, schemaVersion: 2 } }).available).toBe(false);
   });
 
+  it("keeps a versioned native template and its duplicate on the original renderer", () => {
+    const native = { ...document, components: [], nativeRenderer: "khmer-celestial", nativeVisibility: { schedule: false } };
+    const source = resolveTemplateRenderer({ code: "khmer-celestial" });
+    const published = resolveTemplateRenderer({ code: "creative-celestial-copy", creativeVersionId: 21, creativeDocument: native });
+    expect(published).toMatchObject({ available: true, component: source.component, native });
+    expect(readCreativeDocument({ ...native, nativeRenderer: "unregistered-renderer" })).toBeNull();
+    expect(readCreativeDocument({ ...native, nativeVisibility: { guest: false } })).toBeNull();
+  });
+
   it("rejects unknown bindings, unknown properties, repeated IDs and unapproved image sources", () => {
     for (const components of [
       [{ ...document.components[0], props: { binding: "guest.email" } }],
@@ -27,6 +36,12 @@ describe("Creative Studio runtime contract", () => {
     const overrides = { accent: "#005500", hidden: ["venue", "guest-heading"], font: "sans", motion: false };
     expect(compatibleCreativeOverrides(document, overrides, true)).toEqual({ accent: "#005500", hidden: ["guest-heading"] });
     expect(compatibleCreativeOverrides(document, overrides, false)).toEqual({});
+  });
+
+  it("accepts a demo photo in a gallery and keeps it out of cover artwork", () => {
+    const asset = "/templates/royal-garden/v4/pich-pisey/photo-08-1280.webp";
+    expect(readCreativeDocument({ ...document, components: [{ id: "gallery", type: "GALLERY", props: { asset } }] })).toBeTruthy();
+    expect(readCreativeDocument({ ...document, components: [{ id: "cover", type: "ORNATE_COVER", props: { asset } }] })).toBeNull();
   });
 
   it("round trips independent envelope and gate artwork with the ceremony style", () => {
