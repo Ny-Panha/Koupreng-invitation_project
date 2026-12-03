@@ -2365,6 +2365,45 @@ paths:
                 $ref: "#/components/schemas/ApiResponseInvitationResponse"
       security:
       - bearerAuth: []
+  /api/v1/invitations/{invitationId}/wishes/{wishId}/approve:
+    post:
+      tags:
+      - RSVP
+      summary: Approve a consented guest wish for public display
+      operationId: approveWish
+      parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      - name: wishId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WishApproval"
+            examples:
+              approveWish:
+                summary: Approve a consented guest wish for public display
+                value:
+                  message: Warm congratulations on your new home!
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseWishResponse"
+      security:
+      - bearerAuth: []
   /api/v1/invitations/{invitationId}/tables/{tableId}/assign-guests:
     post:
       tags:
@@ -6087,6 +6126,7 @@ paths:
           - WEDDING
           - ENGAGEMENT
           - BIRTHDAY
+          - HOUSEWARMING
           - ANNIVERSARY
           - CORPORATE
           - OTHER
@@ -9825,6 +9865,7 @@ components:
           - WEDDING
           - ENGAGEMENT
           - BIRTHDAY
+          - HOUSEWARMING
           - ANNIVERSARY
           - CORPORATE
           - OTHER
@@ -9943,6 +9984,7 @@ components:
           - WEDDING
           - ENGAGEMENT
           - BIRTHDAY
+          - HOUSEWARMING
           - ANNIVERSARY
           - CORPORATE
           - OTHER
@@ -10390,6 +10432,7 @@ components:
             - WEDDING
             - ENGAGEMENT
             - BIRTHDAY
+            - HOUSEWARMING
             - ANNIVERSARY
             - CORPORATE
             - OTHER
@@ -10885,6 +10928,8 @@ components:
           minimum: 0
         message:
           type: string
+        wishPublicConsent:
+          type: boolean
       required:
       - responseStatus
     ApiError:
@@ -11235,6 +11280,46 @@ components:
         message:
           type: string
         createdAt:
+          type: string
+          format: date-time
+    WishApproval:
+      type: object
+      properties:
+        message:
+          type: string
+          minLength: 1
+      required:
+      - message
+    ApiResponseWishResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/WishResponse"
+        timestamp:
+          type: string
+          format: date-time
+    WishResponse:
+      type: object
+      properties:
+        rsvpId:
+          type: integer
+          format: int64
+        guestId:
+          type: integer
+          format: int64
+        guestName:
+          type: string
+        message:
+          type: string
+        wishPublicConsent:
+          type: boolean
+        wishApproved:
+          type: boolean
+        respondedAt:
           type: string
           format: date-time
     SeatAssignmentRequest:
@@ -13469,6 +13554,7 @@ components:
           - WEDDING
           - ENGAGEMENT
           - BIRTHDAY
+          - HOUSEWARMING
           - ANNIVERSARY
           - CORPORATE
           - OTHER
@@ -13525,22 +13611,6 @@ components:
           items:
             $ref: "#/components/schemas/WishResponse"
         timestamp:
-          type: string
-          format: date-time
-    WishResponse:
-      type: object
-      properties:
-        rsvpId:
-          type: integer
-          format: int64
-        guestId:
-          type: integer
-          format: int64
-        guestName:
-          type: string
-        message:
-          type: string
-        respondedAt:
           type: string
           format: date-time
     ApiResponseTicketResponse:
@@ -14887,6 +14957,7 @@ components:
           - WEDDING
           - ENGAGEMENT
           - BIRTHDAY
+          - HOUSEWARMING
           - ANNIVERSARY
           - CORPORATE
           - OTHER

@@ -15,6 +15,7 @@ import {
   Clock,
   ExternalLink,
   Heart,
+  Home,
   MapPin,
   PartyPopper,
   Pencil,
@@ -51,6 +52,7 @@ const TYPE_ICONS = {
   WEDDING: Heart,
   ENGAGEMENT: Users,
   BIRTHDAY: Cake,
+  HOUSEWARMING: Home,
   ANNIVERSARY: Sparkles,
   CORPORATE: BriefcaseBusiness,
   OTHER: PartyPopper

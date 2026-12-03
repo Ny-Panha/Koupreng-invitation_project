@@ -3,7 +3,31 @@ import { ApiError } from "./ApiError";
 import { getStoredLang } from "./helpers";
 import { clearStoredAuth, getAccessToken, isCookieAuthStorage } from "../storage/authStorage";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "/api";
+/**
+ * Normalize VITE_API_URL and recover from Windows Git Bash (MSYS2) POSIX path
+ * conversion (e.g. "/api" rewritten to "C:/Program Files/Git/api").
+ * @param {string | undefined} raw
+ * @returns {string}
+ */
+export function resolveApiBaseUrl(raw) {
+  const trimmed = typeof raw === "string" ? raw.trim() : "";
+  if (!trimmed) {
+    return "/api";
+  }
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith("/")) {
+    return trimmed;
+  }
+  const msysGitMatch = trimmed.match(/^[A-Za-z]:(?:.*[\\/])?Git([\\/].*)$/i);
+  if (msysGitMatch?.[1]) {
+    return msysGitMatch[1].replace(/\\/g, "/");
+  }
+  if (/^[A-Za-z]:/.test(trimmed)) {
+    return "/api";
+  }
+  return trimmed;
+}
+
+const API_BASE_URL = resolveApiBaseUrl(import.meta.env.VITE_API_URL);
 let csrfToken = null;
 let currentActionContext = null;
 

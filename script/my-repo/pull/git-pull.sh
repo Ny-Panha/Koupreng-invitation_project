@@ -18,7 +18,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 PROJECT_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$SCRIPT_DIR/../../.." && pwd -P))"
 cd "$PROJECT_ROOT"
 
-DEFAULT_REMOTE="origin"
+TARGET_REMOTE="origin"
 MY_REPO_URL="https://github.com/Ny-Panha/Koupreng-invitation_project.git"
 DEFAULT_BRANCH="main"
 STASH_CREATED=0
@@ -116,20 +116,28 @@ fi
 branch="$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
 [ -n "$branch" ] || fail "You are in detached HEAD mode. Checkout a branch before pulling."
 
-# Detect actual upstream remote & branch, fallback to origin/main
-if upstream_ref="$(git rev-parse --abbrev-ref "${branch}@{upstream}" 2>/dev/null)"; then
-  TARGET_REMOTE="${upstream_ref%%/*}"
-  TARGET_BRANCH="${upstream_ref#*/}"
-else
-  echo -e "${YELLOW}[WARN]${NC} No upstream tracking branch for '${branch}'. Using ${DEFAULT_REMOTE}/${DEFAULT_BRANCH}."
-  TARGET_REMOTE="$DEFAULT_REMOTE"
-  TARGET_BRANCH="$DEFAULT_BRANCH"
+# Always pin personal pull to origin (Ny-Panha repo)
+if [ "$(git remote get-url "$TARGET_REMOTE" 2>/dev/null || true)" != "$MY_REPO_URL" ]; then
+  git remote set-url "$TARGET_REMOTE" "$MY_REPO_URL" 2>/dev/null || git remote add "$TARGET_REMOTE" "$MY_REPO_URL"
 fi
 
 echo ""
 echo -e "${CYAN}═══════════════════════════════════════════════════${NC}"
 echo -e "${CYAN}  Koupreng Safe Git Pull (Ny-Panha Repo)${NC}"
 echo -e "${CYAN}═══════════════════════════════════════════════════${NC}"
+echo -e "${GREEN}Target repo:${NC}    ${YELLOW}${MY_REPO_URL}${NC}"
+echo ""
+echo -e "${BLUE}Fetching latest changes from ${TARGET_REMOTE}...${NC}"
+git fetch "$TARGET_REMOTE" --prune --progress
+
+if remote_branch_exists "$TARGET_REMOTE" "$branch"; then
+  TARGET_BRANCH="$branch"
+else
+  echo -e "${YELLOW}[INFO]${NC} Branch '${branch}' not found on ${TARGET_REMOTE}. Syncing against ${TARGET_REMOTE}/${DEFAULT_BRANCH}."
+  TARGET_BRANCH="$DEFAULT_BRANCH"
+fi
+remote_branch_exists "$TARGET_REMOTE" "$TARGET_BRANCH" || fail "${TARGET_REMOTE}/${TARGET_BRANCH} was not found."
+
 echo -e "${GREEN}Current branch:${NC} ${YELLOW}${branch}${NC}"
 echo -e "${GREEN}Pull target:${NC}    ${YELLOW}${TARGET_REMOTE}/${TARGET_BRANCH}${NC}"
 if [ "$TARGET_BRANCH" != "$DEFAULT_BRANCH" ]; then
@@ -137,13 +145,6 @@ if [ "$TARGET_BRANCH" != "$DEFAULT_BRANCH" ]; then
 fi
 echo -e "${GREEN}Pull mode:${NC}      ${YELLOW}single-stash + rebase${NC}"
 echo ""
-
-echo -e "${BLUE}Fetching latest changes from ${TARGET_REMOTE}...${NC}"
-if [ "$TARGET_REMOTE" = "$DEFAULT_REMOTE" ] && [ "$(git remote get-url "$DEFAULT_REMOTE" 2>/dev/null || true)" != "$MY_REPO_URL" ]; then
-  git remote set-url "$DEFAULT_REMOTE" "$MY_REPO_URL" 2>/dev/null || git remote add "$DEFAULT_REMOTE" "$MY_REPO_URL"
-fi
-git fetch "$TARGET_REMOTE" --prune --progress
-remote_branch_exists "$TARGET_REMOTE" "$TARGET_BRANCH" || fail "${TARGET_REMOTE}/${TARGET_BRANCH} was not found."
 
 # ── Step 1: Single clean stash (never double-stash) ──────────────────────────
 if has_local_changes; then

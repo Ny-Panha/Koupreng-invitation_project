@@ -23,7 +23,16 @@ export default function WishesPage({ invitationId: propInvitationId }) {
   const [deleteError, setDeleteError] = useState("");
   const [search, setSearch] = useState("");
   const invitationId = propInvitationId || params.eventId || params.invitationId || params.id;
-  const { wishes, loading, error, deletingId, loadWishes, deleteWish } = useWishes(invitationId);
+  const { wishes, loading, error, deletingId, approvingId, loadWishes, approveWish, deleteWish } = useWishes(invitationId);
+
+  const handleApproveWish = async (wish) => {
+    const result = await approveWish(wish);
+    if (result?.success) {
+      if (typeof toast.success === "function") {
+        toast.success(en ? "Wish approved for public display" : "បានអនុញ្ញាតឱ្យបង្ហាញសារជូនពរជាសាធារណៈ");
+      }
+    }
+  };
 
   const filteredWishes = useMemo(() => {
     if (!search.trim()) return wishes;
@@ -120,7 +129,9 @@ export default function WishesPage({ invitationId: propInvitationId }) {
               setDeleteError("");
               setDeleteTarget(id);
             } : undefined}
+            onApprove={canManageWishes ? handleApproveWish : undefined}
             deletingId={deletingId}
+            approvingId={approvingId}
           />
 
           {wishes.length === 0 && workspace && (

@@ -18,7 +18,7 @@ public class TemplateRecommendationController {
 
     @GetMapping
     public ApiResponse<List<TemplateRecommendationResponse>> recommendations(
-            @Parameter(schema = @Schema(allowableValues = {"WEDDING", "ENGAGEMENT", "BIRTHDAY", "ANNIVERSARY", "CORPORATE", "OTHER"}))
+            @Parameter(schema = @Schema(allowableValues = {"WEDDING", "ENGAGEMENT", "BIRTHDAY", "HOUSEWARMING", "ANNIVERSARY", "CORPORATE", "OTHER"}))
             @RequestParam String eventType,
             @Parameter(schema = @Schema(allowableValues = {"TRADITIONAL", "MODERN", "MINIMALIST", "FLORAL", "LUXURY", "OTHER"}))
             @RequestParam(required = false) String style,

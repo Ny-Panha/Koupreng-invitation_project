@@ -1,6 +1,7 @@
 export const EVENT_TYPES = [
   ["WEDDING", "អាពាហ៍ពិពាហ៍", "Wedding"], ["ENGAGEMENT", "ភ្ជាប់ពាក្យ", "Engagement"],
-  ["BIRTHDAY", "ខួបកំណើត", "Birthday"], ["ANNIVERSARY", "ខួបអនុស្សាវរីយ៍", "Anniversary"],
+  ["BIRTHDAY", "ខួបកំណើត", "Birthday"], ["HOUSEWARMING", "ឡើងផ្ទះថ្មី", "Housewarming"],
+  ["ANNIVERSARY", "ខួបអនុស្សាវរីយ៍", "Anniversary"],
   ["CORPORATE", "កម្មវិធីក្រុមហ៊ុន", "Corporate"], ["OTHER", "ផ្សេងៗ", "Other"],
 ];
 export const STYLE_LABELS = {
@@ -11,6 +12,7 @@ export function eventFields(type) {
   const participants = type === "WEDDING" ? [["groomName", "ឈ្មោះកូនកំលោះ", "Groom name"], ["brideName", "ឈ្មោះកូនក្រមុំ", "Bride name"]]
     : type === "ENGAGEMENT" || type === "ANNIVERSARY" ? [["hostName", "ឈ្មោះគូស្នេហ៍ទី១", "First participant"], ["partnerName", "ឈ្មោះគូស្នេហ៍ទី២", "Second participant"]]
     : type === "BIRTHDAY" ? [["hostName", "ឈ្មោះម្ចាស់ខួប", "Celebrant name"]]
+    : type === "HOUSEWARMING" ? [["hostName", "ឈ្មោះម្ចាស់ផ្ទះ", "Host name"], ["partnerName", "ដៃគូម្ចាស់ផ្ទះ (បើមាន)", "Co-host name (optional)", "text", false]]
     : type === "CORPORATE" ? [["hostName", "អង្គភាព ឬម្ចាស់កម្មវិធី", "Organization or host"]]
     : [["hostName", "ម្ចាស់កម្មវិធី", "Host name"]];
   return [["title", "ឈ្មោះកម្មវិធី", "Event title"], ...participants,

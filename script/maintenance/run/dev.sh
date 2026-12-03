@@ -17,6 +17,11 @@ IS_WSL=false
 case "$(uname -s 2>/dev/null || echo "")" in
   MINGW*|MSYS*|CYGWIN*) IS_WINDOWS=true ;;
 esac
+
+# Prevent MSYS2/Git Bash from rewriting POSIX-style frontend env values (e.g. VITE_API_URL=/api -> C:/Program Files/Git/api)
+if [ "$IS_WINDOWS" = true ]; then
+  export MSYS2_ENV_CONV_EXCL="${MSYS2_ENV_CONV_EXCL:+${MSYS2_ENV_CONV_EXCL};}VITE_"
+fi
 if [ "$IS_WINDOWS" = false ] && grep -qiE "microsoft|wsl" /proc/version 2>/dev/null; then
   IS_WSL=true
 fi

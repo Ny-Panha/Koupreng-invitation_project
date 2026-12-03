@@ -4,6 +4,7 @@ public enum EventType {
     WEDDING,
     ENGAGEMENT,
     BIRTHDAY,
+    HOUSEWARMING,
     ANNIVERSARY,
     CORPORATE,
     OTHER

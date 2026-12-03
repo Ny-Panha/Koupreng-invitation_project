@@ -3,8 +3,8 @@ set -Eeuo pipefail
 
 # ─────────────────────────────────────────────────────────────────────────────
 # git-push.sh — Clean, safe team Git push script for Koupreng
-# Commits local changes, rebases/merges onto origin/main, pushes, and returns
-# cleanly to your original branch.
+# Commits local changes, rebases/merges onto upstream/main (team repo), pushes,
+# and returns cleanly to your original branch.
 # ─────────────────────────────────────────────────────────────────────────────
 
 RED=$'\033[0;31m'
@@ -19,7 +19,8 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 PROJECT_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || (cd "$SCRIPT_DIR/../../../.." && pwd -P))"
 cd "$PROJECT_ROOT"
 
-TARGET_REMOTE="origin"
+TARGET_REMOTE="upstream"
+TEAM_REPO_URL="https://github.com/KoeurngVireakk/Koupreng-invitation_project.git"
 DEFAULT_BRANCH="main"
 STAGED_BY_SCRIPT=0
 ORIGINAL_BRANCH=""
@@ -95,7 +96,7 @@ EOF
 show_menu() {
   echo ""
   echo -e "${CYAN}═══════════════════════════════════════════════════${NC}"
-  echo -e "${CYAN}  Koupreng Git Push Menu${NC}"
+  echo -e "${CYAN}  Koupreng Git Push Menu (Team Repo — KoeurngVireakk)${NC}"
   echo -e "${CYAN}═══════════════════════════════════════════════════${NC}"
   echo ""
   echo -e "${GREEN}Backend (Spring Boot)${NC}"
@@ -234,9 +235,13 @@ fi
 echo ""
 echo -e "${GREEN}Current branch:${NC} ${YELLOW}${CURRENT_BRANCH}${NC}"
 echo -e "${GREEN}Target branch:${NC}  ${YELLOW}${TARGET_REMOTE}/${DEFAULT_BRANCH}${NC}"
+echo -e "${GREEN}Target repo:${NC}    ${YELLOW}${TEAM_REPO_URL}${NC}"
 
 echo ""
 echo -e "${BLUE}Fetching latest changes from ${TARGET_REMOTE}/${DEFAULT_BRANCH}...${NC}"
+if [ "$(git remote get-url "$TARGET_REMOTE" 2>/dev/null || true)" != "$TEAM_REPO_URL" ]; then
+  git remote set-url "$TARGET_REMOTE" "$TEAM_REPO_URL" 2>/dev/null || git remote add "$TARGET_REMOTE" "$TEAM_REPO_URL"
+fi
 git fetch "$TARGET_REMOTE" "$DEFAULT_BRANCH" --prune
 
 echo ""
@@ -300,7 +305,7 @@ echo ""
 echo -e "${CYAN}Commit message:${NC} ${MAGENTA}${MSG}${NC}"
 echo ""
 
-echo -n -e "${YELLOW}Proceed with commit and push to ${TARGET_REMOTE}/${DEFAULT_BRANCH}? [Y/n]: ${NC}"
+echo -n -e "${YELLOW}Proceed with commit and push to ${TARGET_REMOTE}/${DEFAULT_BRANCH} (${TEAM_REPO_URL})? [Y/n]: ${NC}"
 read -r CONFIRM
 CONFIRM="$(strip_input "$CONFIRM")"
 

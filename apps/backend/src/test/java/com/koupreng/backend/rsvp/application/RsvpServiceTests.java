@@ -47,6 +47,50 @@ class RsvpServiceTests {
     }
 
     @Test
+    void publicWishesReturnOnlyConsentedAndApprovedMessages() {
+        Fixture fixture = fixture();
+        UserInvitation invitation = invitation(LocalDate.now().plusDays(5));
+        Rsvp approved = new Rsvp();
+        approved.setId(91L);
+        approved.setGuest(guest(invitation));
+        approved.setMessage("Blessings to your new home!");
+        approved.setWishPublicConsent(true);
+        approved.setWishApproved(true);
+        when(fixture.invitationService.requirePublishedInvitationForRsvp("housewarming", false, null, null))
+                .thenReturn(invitation);
+        when(fixture.rsvpRepository
+                .findByInvitationIdAndMessageIsNotNullAndWishPublicConsentTrueAndWishApprovedTrueOrderByRespondedAtDesc(10L))
+                .thenReturn(List.of(approved));
+
+        var result = fixture.service.publicWishes("housewarming", null, null);
+        assertEquals(1, result.size());
+        assertEquals("Blessings to your new home!", result.getFirst().getMessage());
+        assertEquals(true, result.getFirst().isWishApproved());
+        assertEquals(true, result.getFirst().isWishPublicConsent());
+        verify(fixture.rsvpRepository, never()).findByInvitationIdAndMessageIsNotNullOrderByRespondedAtDesc(any());
+    }
+
+    @Test
+    void approveWishRequiresGuestConsentAndPersistsApproval() {
+        Fixture fixture = fixture();
+        Authentication auth = mock(Authentication.class);
+        UserInvitation invitation = invitation(LocalDate.now().plusDays(5));
+        Rsvp privateWish = new Rsvp();
+        privateWish.setId(92L);
+        privateWish.setGuest(guest(invitation));
+        privateWish.setMessage("Private note");
+        privateWish.setWishPublicConsent(false);
+        when(fixture.rsvpRepository.findByIdAndInvitationId(92L, 10L)).thenReturn(Optional.of(privateWish));
+        assertThrows(ApiException.class, () -> fixture.service.approveWish(auth, 10L, 92L, null));
+
+        privateWish.setWishPublicConsent(true);
+        var approved = fixture.service.approveWish(auth, 10L, 92L, "Warm congratulations!");
+        assertEquals(true, approved.isWishApproved());
+        assertEquals("Warm congratulations!", approved.getMessage());
+        verify(fixture.rsvpRepository).save(privateWish);
+    }
+
+    @Test
     void privateWishesRemainAvailableToAuthorizedOrganizers() {
         Fixture fixture = fixture();
         Authentication organizer = mock(Authentication.class);

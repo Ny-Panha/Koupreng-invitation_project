@@ -10,6 +10,7 @@ const initialForm = {
     responseStatus: "ATTENDING",
     attendeeCount: 1,
     message: "",
+    wishPublicConsent: false,
 };
 
 const englishLabels = {
@@ -51,6 +52,7 @@ const englishLabels = {
     maxGuestsHint: "Up to {max} guests",
     maxGuestsError: "Please enter at most {max} guests per invitation.",
     decliningCountHint: "0 seats reserved when unable to attend.",
+    wishConsent: "Allow hosts to display my wish on the public blessing wall",
 };
 
 const khmerLabels = {
@@ -92,6 +94,7 @@ const khmerLabels = {
     maxGuestsHint: "អតិបរមា {max} នាក់",
     maxGuestsError: "សូមបញ្ចូលចំនួនភ្ញៀវមិនឱ្យលើសពី {max} នាក់។",
     decliningCountHint: "រក្សាកៅអី 0 នៅពេលមិនអាចចូលរួម។",
+    wishConsent: "អនុញ្ញាតឱ្យម្ចាស់ផ្ទះបង្ហាញសារជូនពររបស់ខ្ញុំជាសាធារណៈ",
 };
 
 function parseDeadlineDate(value) {
@@ -137,7 +140,11 @@ function GuestRsvpSession({
     appearance,
     rsvpDeadline,
     maxGuests,
+<<<<<<< HEAD
     demo = false,
+=======
+    onRsvpSuccess,
+>>>>>>> bc415fa0 (feat(housewarming): add Golden Residence 3D housewarming template and dev fixes)
 }) {
     const language = languageMode ? normalizeInvitationLanguage(languageMode) : useKhmerLabels ? "kh" : "en";
     const palace = appearance === "palace";
@@ -284,6 +291,7 @@ function GuestRsvpSession({
             const payload = {
                 ...form,
                 attendeeCount: form.responseStatus === "NOT_ATTENDING" ? 0 : countNum,
+                wishPublicConsent: Boolean(form.wishPublicConsent && String(form.message || "").trim()),
             };
             const response = inviteToken
                 ? await rsvpService.submitPublicWithToken(slug, inviteToken, payload)
@@ -329,6 +337,7 @@ function GuestRsvpSession({
             } else {
                 loadWishes();
             }
+            onRsvpSuccess?.(submittedData);
         } catch (err) {
             if (sessionActive.current) setError(formatRsvpSubmitError(err, language));
         } finally {
@@ -569,6 +578,17 @@ function GuestRsvpSession({
                             rows="3"
                         />
                     </label>
+                    {String(form.message || "").trim() && (
+                        <label style={{ display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "0.85rem", cursor: "pointer" }}>
+                            <input
+                                type="checkbox"
+                                checked={Boolean(form.wishPublicConsent)}
+                                onChange={(event) => update("wishPublicConsent", event.target.checked)}
+                                style={{ marginTop: "4px" }}
+                            />
+                            <span>{labels.wishConsent}</span>
+                        </label>
+                    )}
                     {error && <div className="inv-error" role="alert" aria-live="assertive">{error}</div>}
                     <button className="inv-primary-btn" type="submit" disabled={loading} style={{ minHeight: "48px" }}>
                         {loading ? labels.submitting : labels.submit}
