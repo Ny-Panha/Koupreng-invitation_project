@@ -9,7 +9,6 @@ import com.koupreng.backend.template.domain.InvitationTemplate;
 import com.koupreng.backend.template.infrastructure.persistence.CreativeTemplateVersionRepository;
 import com.koupreng.backend.template.infrastructure.persistence.InvitationTemplateRepository;
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -22,7 +21,6 @@ import java.util.Map;
 import java.util.Set;
 
 @Service
-@RequiredArgsConstructor
 public class CreativeTemplateService {
     private static final String DEFAULT_THUMBNAIL = "/creative-assets/essential-cover.webp";
     private final InvitationTemplateRepository templates;
@@ -30,6 +28,34 @@ public class CreativeTemplateService {
     private final CreativeTemplateLibrary library;
     private final LegacyTemplateMigrationService legacyMigration;
     private final AuditLogService audit;
+    private final CatalogCacheService catalogCacheService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public CreativeTemplateService(
+            InvitationTemplateRepository templates,
+            CreativeTemplateVersionRepository versions,
+            CreativeTemplateLibrary library,
+            LegacyTemplateMigrationService legacyMigration,
+            AuditLogService audit,
+            @org.springframework.beans.factory.annotation.Autowired(required = false) CatalogCacheService catalogCacheService
+    ) {
+        this.templates = templates;
+        this.versions = versions;
+        this.library = library;
+        this.legacyMigration = legacyMigration;
+        this.audit = audit;
+        this.catalogCacheService = catalogCacheService;
+    }
+
+    public CreativeTemplateService(
+            InvitationTemplateRepository templates,
+            CreativeTemplateVersionRepository versions,
+            CreativeTemplateLibrary library,
+            LegacyTemplateMigrationService legacyMigration,
+            AuditLogService audit
+    ) {
+        this(templates, versions, library, legacyMigration, audit, null);
+    }
 
     @Transactional
     public Draft create(Create input, Authentication actor, HttpServletRequest request) {
@@ -150,8 +176,12 @@ public class CreativeTemplateService {
         }
         template.setSupportedEventTypes(new HashSet<>(input.supportedEventTypes()));
         template.setSupportedLanguages(new HashSet<>(input.supportedLanguages()));
+        if (input.featured() != null) {
+            template.setFeatured(input.featured());
+        }
         advanceRevision(template);
         templates.saveAndFlush(template);
+        invalidateCatalogCache();
         log(actor, request, template, "CREATIVE_TEMPLATE_METADATA_UPDATED", Map.of("status", template.getStatus()));
         return response(template);
     }
@@ -193,12 +223,14 @@ public class CreativeTemplateService {
         var active = template.getCreativeActiveVersion();
         if (active != null && active.getDocumentJson().equals(template.getCreativeDraftJson())
                 && active.getName().equals(template.getCreativeDraftName()) && "ACTIVE".equals(template.getStatus())) {
+            invalidateCatalogCache();
             return response(template);
         }
         int number = versions.findFirstByTemplateIdOrderByVersionNumberDesc(id)
                 .map(version -> version.getVersionNumber() + 1).orElse(1);
         var version = versions.save(new CreativeTemplateVersion(id, number, template.getCreativeDraftName(), template.getCreativeDraftJson()));
         activate(template, version);
+        invalidateCatalogCache();
         log(actor, request, template, "CREATIVE_TEMPLATE_PUBLISHED", Map.of("version", number));
         return response(template);
     }
@@ -220,6 +252,7 @@ public class CreativeTemplateService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Template version not found"));
         if (activate) {
             activate(template, version);
+            invalidateCatalogCache();
             log(actor, request, template, "CREATIVE_TEMPLATE_ROLLED_BACK", Map.of("version", version.getVersionNumber()));
         } else {
             template.setCreativeDraftName(version.getName());
@@ -306,5 +339,11 @@ public class CreativeTemplateService {
 
     private void log(Authentication actor, HttpServletRequest request, InvitationTemplate template, String action, Map<String, ?> metadata) {
         audit.logAdminAction(actor, action, "TEMPLATE", template.getId(), action.replace('_', ' '), request, metadata);
+    }
+
+    private void invalidateCatalogCache() {
+        if (catalogCacheService != null) {
+            catalogCacheService.invalidateAfterCommit();
+        }
     }
 }

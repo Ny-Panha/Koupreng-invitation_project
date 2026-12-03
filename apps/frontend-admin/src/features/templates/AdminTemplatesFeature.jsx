@@ -13,6 +13,7 @@ import {
   Plus,
   RefreshCw,
   SlidersHorizontal,
+  Star,
   Trash2,
   XCircle,
 } from "lucide-react";
@@ -184,6 +185,7 @@ export default function AdminTemplatesPage() {
       price: template.price != null ? String(template.price) : "0",
       currency: template.currency || "USD",
       status: template.status || "DRAFT",
+      featured: Boolean(template.featured),
       supportedEventTypes: Array.isArray(template.supportedEventTypes) && template.supportedEventTypes.length
         ? template.supportedEventTypes
         : ["WEDDING"],
@@ -209,6 +211,7 @@ export default function AdminTemplatesPage() {
         price: parsedPrice,
         currency: metadataForm.currency,
         status: metadataForm.status,
+        featured: Boolean(metadataForm.featured),
         supportedEventTypes: metadataForm.supportedEventTypes,
         supportedLanguages: metadataForm.supportedLanguages,
       });
@@ -276,6 +279,30 @@ export default function AdminTemplatesPage() {
         )
       );
       show(err?.message || copy("Failed to update status", "បរាជ័យក្នុងការប្ដូរស្ថានភាព"), "error");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleToggleFeatured = async (template) => {
+    const nextFeatured = !template.featured;
+    setBusyId(template.id);
+    setData((current) =>
+      (current || []).map((item) => (item.id === template.id ? { ...item, featured: nextFeatured } : item))
+    );
+    try {
+      const updated = await adminManagementService.updateTemplateFeatured(template.id, nextFeatured);
+      setData((current) =>
+        (current || []).map((item) =>
+          item.id === template.id ? { ...item, featured: nextFeatured, ...(updated || {}) } : item
+        )
+      );
+      show(nextFeatured ? copy("Featured on homepage", "បានដាក់បង្ហាញលើទំព័រដើម") : copy("Removed from homepage featured", "បានដកចេញពីទំព័រដើម"));
+    } catch (err) {
+      setData((current) =>
+        (current || []).map((item) => (item.id === template.id ? { ...item, featured: !nextFeatured } : item))
+      );
+      show(err?.message || copy("Failed to update featured status", "បរាជ័យក្នុងការកំណត់ការបង្ហាញ"), "error");
     } finally {
       setBusyId(null);
     }
@@ -490,7 +517,20 @@ export default function AdminTemplatesPage() {
 
                 <div className="flex flex-1 flex-col p-4">
                   <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="badge badge-gray">{template.category || "TRADITIONAL"}</span>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="badge badge-gray">{template.category || "TRADITIONAL"}</span>
+                      {template.activeVersionNumber != null && (
+                        <span className="badge badge-gray font-mono">v{template.activeVersionNumber}</span>
+                      )}
+                      {template.featured && (
+                        <span className="badge badge-gold">{copy("Featured", "ពិសេស")}</span>
+                      )}
+                      {template.hasUnpublishedDraft && isActive && (
+                        <span className="badge badge-gray" title={copy("Unpublished draft changes in Studio", "មានការកែព្រាងថ្មីមិនទាន់ផ្សាយ")}>
+                          {copy("Draft ahead", "មានព្រាងថ្មី")}
+                        </span>
+                      )}
+                    </div>
                     <span className="text-[11px] font-mono text-[var(--ka-text-muted)]">#{template.id}</span>
                   </div>
 
@@ -534,6 +574,18 @@ export default function AdminTemplatesPage() {
                     </button>
 
                     <div className="flex flex-wrap items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => handleToggleFeatured(template)}
+                        aria-pressed={Boolean(template.featured)}
+                        className="btn btn-ghost btn-sm !px-2"
+                        aria-label={`${template.featured ? copy("Unfeature", "ដកចេញពីទំព័រដើម") : copy("Feature", "ដាក់លើទំព័រដើម")} ${template.name}`}
+                        title={template.featured ? copy("Featured on homepage", "បង្ហាញលើទំព័រដើម") : copy("Feature on homepage", "ដាក់បង្ហាញលើទំព័រដើម")}
+                      >
+                        <Star size={13} className={template.featured ? "fill-[var(--ui-theme-gold)] text-[var(--ui-theme-gold)]" : ""} aria-hidden="true" />
+                      </button>
+
                       <button
                         type="button"
                         disabled={isBusy}
@@ -639,8 +691,18 @@ export default function AdminTemplatesPage() {
                             >
                               {template.name}
                             </button>
-                            <div className="text-[11px] font-mono text-[var(--ka-text-muted)]">
-                              #{template.id} · {template.code}
+                            <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-[var(--ka-text-muted)]">
+                              <span>#{template.id} · {template.code}</span>
+                              {template.activeVersionNumber != null && (
+                                <span className="badge badge-gray !px-1.5 !py-0 !text-[10px]">
+                                  v{template.activeVersionNumber}
+                                </span>
+                              )}
+                              {template.featured && (
+                                <span className="badge badge-gold !px-1.5 !py-0 !text-[10px]">
+                                  {copy("Featured", "ណែនាំ")}
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -654,15 +716,45 @@ export default function AdminTemplatesPage() {
                         </span>
                       </td>
                       <td>
-                        <StatusBadge
-                          status={template.status || "ACTIVE"}
-                          tone={isActive ? "green" : isDraft ? "amber" : "red"}
-                          label={isActive ? copy("ACTIVE", "ដំណើរការ") : isDraft ? copy("DRAFT", "ព្រាង") : copy("INACTIVE", "បានបិទ")}
-                        />
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <StatusBadge
+                            status={template.status || "ACTIVE"}
+                            tone={isActive ? "green" : isDraft ? "amber" : "red"}
+                            label={isActive ? copy("ACTIVE", "ដំណើរការ") : isDraft ? copy("DRAFT", "ព្រាង") : copy("INACTIVE", "បានបិទ")}
+                          />
+                          {template.hasUnpublishedDraft && template.activeVersionNumber != null && (
+                            <span className="badge badge-gold !text-[10px]">
+                              {copy("Draft ahead", "មានព្រាងថ្មី")}
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className="whitespace-nowrap text-xs tabular-nums">{formatDate(template.createdAt, lang)}</td>
                       <td>
-                        <div className="row-actions justify-end">
+                        <div className="flex flex-nowrap items-center justify-end gap-1">
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleToggleFeatured(template)}
+                            aria-pressed={Boolean(template.featured)}
+                            className="btn btn-ghost btn-sm"
+                            aria-label={
+                              template.featured
+                                ? `${copy("Remove featured", "ដកការណែនាំ")} ${template.name}`
+                                : `${copy("Feature on homepage", "ដាក់បង្ហាញលើទំព័រដើម")} ${template.name}`
+                            }
+                            title={
+                              template.featured
+                                ? copy("Featured on homepage (click to remove)", "កំពុងបង្ហាញលើទំព័រដើម (ចុចដើម្បីដក)")
+                                : copy("Feature on homepage", "ដាក់បង្ហាញលើទំព័រដើម")
+                            }
+                          >
+                            <Star
+                              size={13}
+                              aria-hidden="true"
+                              className={template.featured ? "fill-current text-[var(--ui-theme-gold)]" : undefined}
+                            />
+                          </button>
                           <button type="button" disabled={isBusy} onClick={() => handleTogglePremium(template)} className="btn btn-ghost btn-sm" title={copy("Toggle tier", "ប្ដូរកញ្ចប់")}>
                             <Crown size={13} aria-hidden="true" />
                           </button>
@@ -839,13 +931,22 @@ export default function AdminTemplatesPage() {
               </div>
               <label className="grid gap-1 text-xs font-semibold text-[var(--ka-text)] sm:col-span-2">
                 <span>{copy("Catalog Summary", "សេចក្តីសង្ខេប")}</span>
-                <textarea
-                  className="text-input w-full py-2 min-h-[72px]"
-                  rows={3}
-                  maxLength={1400}
-                  value={metadataForm.description}
-                  onChange={(e) => setMetadataForm((f) => ({ ...f, description: e.target.value }))}
+                  <textarea
+                    className="text-input w-full py-2 min-h-[72px]"
+                    rows={3}
+                    maxLength={1400}
+                    value={metadataForm.description}
+                    onChange={(e) => setMetadataForm((f) => ({ ...f, description: e.target.value }))}
+                  />
+                </label>
+              <label className="flex items-center gap-2 text-xs font-semibold text-[var(--ka-text)] sm:col-span-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(metadataForm.featured)}
+                  onChange={(e) => setMetadataForm((f) => ({ ...f, featured: e.target.checked }))}
+                  className="h-4 w-4 accent-[var(--ui-theme-action)]"
                 />
+                <span>{copy("Feature on User homepage", "ដាក់បង្ហាញនៅផ្នែកគំរូពិសេសលើទំព័រដើម")}</span>
               </label>
               <div className="grid gap-1 text-xs font-semibold text-[var(--ka-text)]">
                 <span>{copy("Languages", "ភាសាគាំទ្រ")}</span>

@@ -87,16 +87,17 @@ export default function TemplateGrid({ featured = false }) {
   const sorted = useMemo(
     () =>
       [...presented].sort((a, b) => {
-        const rank = (tpl) => {
-          const index = FEATURED.indexOf(tpl.identity);
-          return index < 0 ? FEATURED.length : index;
-        };
-        return rank(a) - rank(b);
+        const featDiff = Number(Boolean(b.featured)) - Number(Boolean(a.featured));
+        if (featDiff !== 0) return featDiff;
+        const orderA = Number.isFinite(Number(a.sortOrder)) ? Number(a.sortOrder) : 999;
+        const orderB = Number.isFinite(Number(b.sortOrder)) ? Number(b.sortOrder) : 999;
+        if (orderA !== orderB) return orderA - orderB;
+        return 0;
       }),
     [presented]
   );
 
-  const baseFiltered = presented.filter(
+  const baseFiltered = sorted.filter(
     (tpl) =>
       (category === "all" || category === tpl.category) &&
       (pricePreference === "all" ||
@@ -116,9 +117,10 @@ export default function TemplateGrid({ featured = false }) {
     return 0;
   });
 
-  const featuredMatches = sorted.filter((tpl) => FEATURED.includes(tpl.identity));
+  const backendFeatured = sorted.filter((tpl) => tpl.featured === true);
+  const curatedFallback = sorted.filter((tpl) => FEATURED.includes(tpl.identity));
   const filtered = featured
-    ? (featuredMatches.length > 0 ? featuredMatches : sorted).slice(0, 3)
+    ? (backendFeatured.length > 0 ? backendFeatured : (curatedFallback.length > 0 ? curatedFallback : sorted)).slice(0, 4)
     : sortedList;
 
   const activeFilters = [

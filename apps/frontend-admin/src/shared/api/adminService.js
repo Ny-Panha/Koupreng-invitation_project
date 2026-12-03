@@ -9,6 +9,24 @@ function unwrapApiData(response) {
   return body?.data ?? body;
 }
 
+function broadcastCatalogChange() {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem("koupreng.templateCatalog.version", String(Date.now()));
+  } catch {
+    // Ignore storage quota restrictions.
+  }
+  if (typeof BroadcastChannel !== "undefined") {
+    try {
+      const channel = new BroadcastChannel("koupreng-template-catalog");
+      channel.postMessage({ type: "CATALOG_INVALIDATED", at: Date.now() });
+      channel.close();
+    } catch {
+      // Ignore restricted contexts.
+    }
+  }
+}
+
 export const adminService = {
   users: () => api.get("/v1/admin/users").then(unwrap),
   createUser: (payload) => api.post("/v1/admin/users", payload).then(unwrap),
@@ -20,13 +38,15 @@ export const adminService = {
 
   templates: () => api.get("/v1/admin/templates").then(unwrap),
   template: (templateId) => api.get(`/v1/admin/templates/${templateId}`).then(unwrap),
-  createTemplate: (payload) => api.post("/v1/admin/templates", payload).then(unwrap),
-  updateTemplate: (templateId, payload) => api.put(`/v1/admin/templates/${templateId}`, payload).then(unwrap),
-  activateTemplate: (templateId) => api.patch(`/v1/admin/templates/${templateId}/activate`, {}).then(unwrap),
-  deactivateTemplate: (templateId) => api.patch(`/v1/admin/templates/${templateId}/deactivate`, {}).then(unwrap),
+  createTemplate: (payload) => api.post("/v1/admin/templates", payload).then(unwrap).then((res) => { broadcastCatalogChange(); return res; }),
+  updateTemplate: (templateId, payload) => api.put(`/v1/admin/templates/${templateId}`, payload).then(unwrap).then((res) => { broadcastCatalogChange(); return res; }),
+  activateTemplate: (templateId) => api.patch(`/v1/admin/templates/${templateId}/activate`, {}).then(unwrap).then((res) => { broadcastCatalogChange(); return res; }),
+  deactivateTemplate: (templateId) => api.patch(`/v1/admin/templates/${templateId}/deactivate`, {}).then(unwrap).then((res) => { broadcastCatalogChange(); return res; }),
   updateTemplatePremium: (templateId, premium) =>
-    api.patch(`/v1/admin/templates/${templateId}/premium`, { premium }).then(unwrap),
-  deleteTemplate: (templateId) => api.delete(`/v1/admin/templates/${templateId}`).then(unwrap),
+    api.patch(`/v1/admin/templates/${templateId}/premium`, { premium }).then(unwrap).then((res) => { broadcastCatalogChange(); return res; }),
+  updateTemplateFeatured: (templateId, featured) =>
+    api.patch(`/v1/admin/templates/${templateId}/featured`, { featured }).then(unwrap).then((res) => { broadcastCatalogChange(); return res; }),
+  deleteTemplate: (templateId) => api.delete(`/v1/admin/templates/${templateId}`).then(unwrap).then((res) => { broadcastCatalogChange(); return res; }),
 
   invitations: () => api.get("/v1/admin/invitations").then(unwrap),
   updateInvitationStatus: (invitationId, status) =>

@@ -28,6 +28,7 @@ import { unwrap } from "@/shared/api/helpers";
 import { invitationService } from "@/features/invitations/api/invitationApi";
 import { mediaService } from "@/features/invitations/api/mediaApi";
 import { templateCatalogService } from "@/features/templates/api/templateCatalogApi";
+import { matchesTemplateSearch } from "@/features/templates/model/catalogPolicy";
 import { getTemplateIntent, clearTemplateIntent, findMatchingTemplate, templateIntentFromParams } from "@/features/templates/model/templateIntent";
 import { paymentService } from "@/features/payments/paymentService";
 import { packagePrice } from "@/features/marketing/model/packagePresentation";
@@ -116,6 +117,7 @@ function EventCreateSession({ user }) {
   const [intentNotice, setIntentNotice] = useState(hasUrlTemplate && !urlTemplateKey ? "invalid" : "");
   const [recommendations, setRecommendations] = useState([]);
   const [browsingDesigns, setBrowsingDesigns] = useState(false);
+  const [designSearch, setDesignSearch] = useState("");
   const [accessRetry, setAccessRetry] = useState(0);
   const [accessState, setAccessState] = useState(null);
   const access = accessState?.source === recommendations && accessState?.attempt === accessRetry ? accessState.values : {};
@@ -223,8 +225,13 @@ function EventCreateSession({ user }) {
 
   useEffect(() => {
     let active = true;
-    templateCatalogService.list().then(items => { if (active) { setCatalog(items); setCatalogLoaded(true); } }).catch(() => { /* Recommendations remain independently usable. */ });
+    templateCatalogService.list({ force: retry > 0 }).then(items => { if (active) { setCatalog(items); setCatalogLoaded(true); } }).catch(() => { /* Recommendations remain independently usable. */ });
     return () => { active = false; };
+  }, [retry]);
+
+  useEffect(() => {
+    if (typeof templateCatalogService?.subscribe !== "function") return undefined;
+    return templateCatalogService.subscribe(() => setRetry(value => value + 1));
   }, []);
 
   useEffect(() => {
@@ -441,8 +448,13 @@ function EventCreateSession({ user }) {
       feedback.success({ title: copy('បានបង្កើតកម្មវិធី', 'Event created'), description: copy('ពង្រាងឯកជនរបស់អ្នកត្រូវបានរក្សាទុក។ បន្តកែរចនាសំបុត្រអញ្ជើញ។', 'Your private draft is saved. Continue personalizing your invitation.') });
       navigate(mode === "draft" && !continueWithoutPhoto ? eventPath(eventId) : eventPath(eventId, "invitation"), { replace: true, state: { createdEvent: mode !== 'draft' } });
     } catch (err) { if (isCurrent()) {
-      if (!pendingEventId && [400, 422].includes(err.status)) {
+      if (!pendingEventId && [400, 404, 422].includes(err.status)) {
         setCreateAttempt(null); persistSetup({ createAttempt: null });
+        if (/template/i.test(String(err.message || ""))) {
+          templateCatalogService.invalidate?.();
+          setTemplateId("");
+          setRetry(value => value + 1);
+        }
       }
       feedback.explain(err); setError(err.message || copy("មិនអាចរក្សាទុកកម្មវិធីបានទេ។", "Could not save your event."));
     } }
@@ -767,8 +779,20 @@ function EventCreateSession({ user }) {
                   id="event-design-options"
                   className={`event-template-grid${selectedTemplate && !browsingDesigns ? " event-template-grid--selected" : ""}`}
                 >
+                  {(!selectedTemplate || browsingDesigns) && recommendations.length > 3 && (
+                    <label className="event-design-search" style={{ gridColumn: "1 / -1", display: "grid", gap: "4px" }}>
+                      <span>{copy("ស្វែងរកគំរូ", "Search designs")}</span>
+                      <input
+                        type="search"
+                        value={designSearch}
+                        onChange={event => setDesignSearch(event.target.value)}
+                        placeholder={copy("ឈ្មោះ ឬលេខកូដគំរូ…", "Search template name or code…")}
+                      />
+                    </label>
+                  )}
                   {recommendations
                     .filter(({ template }) => !selectedTemplate || browsingDesigns || String(template.id) === String(templateId))
+                    .filter(({ template }) => !designSearch.trim() || String(template.id) === String(templateId) || matchesTemplateSearch(template, designSearch))
                     .map(({ template }) => (
                       <article
                         className={`event-template-card ${String(templateId) === String(template.id) ? "is-selected" : ""}`}

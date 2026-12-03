@@ -281,7 +281,7 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
     const [Icon, en, km] = navigation[node.type];
     return <a key={node.id} href={`#design-${node.id}`}><Icon size={16} aria-hidden="true" /><span>{copy(en, km)}</span></a>;
   });
-  return <main className="creative-invitation" data-botanical={botanical || undefined} lang={english ? "en" : "km"} style={{
+  return <main className="creative-invitation" data-template-renderer="creative" data-botanical={botanical || undefined} lang={english ? "en" : "km"} style={{
     "--ci-theme-background": theme.background, "--ci-theme-color": theme.color, "--ci-accent": theme.accent,
     "--ci-theme-font": font(theme.font),
   }}>

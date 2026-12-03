@@ -21,8 +21,8 @@ export function Property({ name, rule, value, change, copy, options = {} }) {
     <option value="">{copy("Default", "តាមលំនាំដើម")}</option>
     {choice.map(item => typeof item === "string" ? <option key={item} value={item}>{optionLabel(item, copy)}</option>
       : <option key={item.id} value={item.url}>{item.name}</option>)}</select></label>;
-  if (rule === "color") return <div className="cs-color-field"><label>{label}<input type="color" value={value || "#73634f"}
-    onChange={event => change(event.target.value)} /></label>{value && <button type="button" onClick={() => change(undefined)}>{copy("Reset", "កំណត់ឡើងវិញ")}</button>}</div>;
+  if (rule === "color") return <div className="cs-color-field"><label>{label}<div className="cs-color-control"><input type="color" value={value || "#73634f"}
+    onChange={event => change(event.target.value)} /><code className="cs-color-hex">{(value || "#73634f").toUpperCase()}</code></div></label>{value && <button type="button" onClick={() => change(undefined)}>{copy("Reset", "កំណត់ឡើងវិញ")}</button>}</div>;
   if (rule === "longText") return <label>{label}<textarea rows={3} maxLength={2400} value={value || ""}
     onChange={event => change(event.target.value || undefined)} /></label>;
   if (Array.isArray(rule)) return <label>{label}<input type="number" min={rule[0]} max={rule[1]} step={rule[0] % 1 || rule[1] <= 2 ? .05 : 1}

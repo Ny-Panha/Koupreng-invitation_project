@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Objects;
 
 @Data
 @Builder
@@ -27,8 +28,13 @@ public class AdminTemplateResponse {
     private BigDecimal price;
     private String currency;
     private boolean premium;
+    private boolean featured;
     private String status;
     private Integer sortOrder;
+    private Long activeVersionId;
+    private Integer activeVersionNumber;
+    private Instant publishedAt;
+    private boolean hasUnpublishedDraft;
     private String primaryColor;
     private String secondaryColor;
     private String backgroundColor;
@@ -38,6 +44,10 @@ public class AdminTemplateResponse {
     private java.util.List<String> supportedLanguages;
 
     public static AdminTemplateResponse from(InvitationTemplate template) {
+        var active = template.getCreativeActiveVersion();
+        boolean unpublishedChanges = template.isCreative() && (active == null
+                || !Objects.equals(active.getDocumentJson(), template.getCreativeDraftJson())
+                || !Objects.equals(active.getName(), template.getCreativeDraftName()));
         return AdminTemplateResponse.builder()
                 .id(template.getId())
                 .name(template.getName())
@@ -50,8 +60,13 @@ public class AdminTemplateResponse {
                 .price(template.getPrice())
                 .currency(template.getCurrency())
                 .premium(template.isPremium())
+                .featured(template.isFeatured())
                 .status(template.getStatus())
                 .sortOrder(template.getSortOrder())
+                .activeVersionId(active == null ? null : active.getId())
+                .activeVersionNumber(active == null ? null : active.getVersionNumber())
+                .publishedAt(active == null ? null : active.getPublishedAt())
+                .hasUnpublishedDraft(unpublishedChanges)
                 .primaryColor(template.getPrimaryColor())
                 .secondaryColor(template.getSecondaryColor())
                 .backgroundColor(template.getBackgroundColor())

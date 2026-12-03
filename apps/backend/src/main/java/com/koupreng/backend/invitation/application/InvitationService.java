@@ -706,16 +706,15 @@ public class InvitationService {
         var selectedTemplate = resolveTemplate(request.getTemplateId(), user);
         if (selectedTemplate != null) {
             if (!java.util.Objects.equals(previousTemplateId, selectedTemplate.getId())
-                    && !"ACTIVE".equalsIgnoreCase(selectedTemplate.getStatus())) {
+                    && !com.koupreng.backend.template.application.TemplateCatalogService.isPubliclyEligible(selectedTemplate)) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "Template is not active");
             }
             if (!selectedTemplate.getSupportedEventTypes().isEmpty() && request.getEventType() != null
                     && !selectedTemplate.getSupportedEventTypes().contains(request.getEventType())) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "Template does not support this event type");
             }
-            if (!selectedTemplate.getSupportedLanguages().isEmpty() && request.getLanguageMode() != null
-                    && !selectedTemplate.getSupportedLanguages().contains(
-                            "BILINGUAL".equalsIgnoreCase(request.getLanguageMode()) ? "BOTH" : request.getLanguageMode().toUpperCase(Locale.ROOT))) {
+            if (request.getLanguageMode() != null
+                    && !com.koupreng.backend.template.application.TemplateCatalogService.supportsLanguage(selectedTemplate, request.getLanguageMode())) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "Template does not support this language");
             }
         }
@@ -778,14 +777,14 @@ public class InvitationService {
 
     private void validateCreativeSelection(UserInvitation invitation, InvitationTemplate selected, EventType type, String language) {
         var previous = invitation.getTemplate();
-        if ((previous == null || !java.util.Objects.equals(previous.getId(), selected.getId())) && !"ACTIVE".equalsIgnoreCase(selected.getStatus())) {
+        if ((previous == null || !java.util.Objects.equals(previous.getId(), selected.getId()))
+                && !com.koupreng.backend.template.application.TemplateCatalogService.isPubliclyEligible(selected)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Template is not active");
         }
-        if (type != null && !selected.getSupportedEventTypes().contains(type)) {
+        if (!selected.getSupportedEventTypes().isEmpty() && type != null && !selected.getSupportedEventTypes().contains(type)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Template does not support this event type");
         }
-        if (language != null && !selected.getSupportedLanguages().contains(
-                "BILINGUAL".equalsIgnoreCase(language) ? "BOTH" : language.toUpperCase(Locale.ROOT))) {
+        if (language != null && !com.koupreng.backend.template.application.TemplateCatalogService.supportsLanguage(selected, language)) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Template does not support this language");
         }
     }

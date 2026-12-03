@@ -21,7 +21,7 @@ export function ComponentLibrary({ definitions, add, copy }) {
     <label className="cs-search"><Search size={15} aria-hidden="true" /><input placeholder={copy("Search components", "ស្វែងរកធាតុ")}
       aria-label={copy("Search components", "ស្វែងរកធាតុ")} value={query} onChange={event => setQuery(event.target.value)} /></label>
     {Object.entries(Object.groupBy(types, type => type.category)).map(([category, group]) => {
-      return <details className="cs-component-group" key={category} open><summary>{optionLabel(category, copy)}<ChevronDown size={14} aria-hidden="true" /></summary>{group.map(type => {
+      return <details className="cs-component-group" key={category} open><summary><span>{optionLabel(category, copy)}</span><span className="cs-group-meta"><em>{group.length}</em><ChevronDown size={14} aria-hidden="true" /></span></summary>{group.map(type => {
         const Icon = componentIcons[type.id] || icons[category] || LayoutGrid;
         return (
         <div className="cs-library-row" key={type.id}>

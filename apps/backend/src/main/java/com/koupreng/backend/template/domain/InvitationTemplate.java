@@ -58,6 +58,9 @@ public class InvitationTemplate {
     @Column(name = "is_premium", nullable = false)
     private boolean isPremium = false;
 
+    @Column(name = "is_featured", nullable = false)
+    private boolean featured = false;
+
     @Column(nullable = false, length = 20)
     private String status = "ACTIVE";
 

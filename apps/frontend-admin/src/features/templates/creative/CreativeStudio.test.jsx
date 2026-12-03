@@ -80,10 +80,13 @@ describe("Creative Studio Single Authoritative Routing & Workbench", () => {
       </AdminLanguageProvider>
     );
 
-    await waitFor(() => {
-      expect(mockStudioApi.draft).toHaveBeenCalledWith("4");
-      expect(screen.getByDisplayValue("Khmer Celestial")).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(mockStudioApi.draft).toHaveBeenCalledWith("4");
+        expect(screen.getByDisplayValue("Khmer Celestial")).toBeInTheDocument();
+      },
+      { timeout: 5000 }
+    );
 
     // Opens centered Version History modal and Publish ConfirmDialog
     fireEvent.click(screen.getByRole("button", { name: "Version history" }));

@@ -6,6 +6,81 @@
     "ceremonial-gate",
     "botanical-cinematic"
   ],
+  "starters": [
+    {
+      "id": "",
+      "names": ["Blank canvas", "ផ្ទាំងទទេ"],
+      "event": "WEDDING",
+      "category": "MODERN",
+      "direction": "Modern",
+      "description": "Build your own composition from a clean page.",
+      "descriptionKm": "ផ្ទាំងទំនេរសម្រាប់រចនាពីដំបូង",
+      "image": "",
+      "premium": false,
+      "available": true
+    },
+    {
+      "id": "botanical-heritage",
+      "names": ["Royal Botanical Heritage", "រុក្ខជាតិមរតករាជវង្ស"],
+      "event": "WEDDING",
+      "category": "FLORAL",
+      "direction": "Botanical",
+      "description": "A lotus wetland, carved arch and cinematic monogram.",
+      "descriptionKm": "ទេសភាពបឹងឈូក ស៊ុមឆ្លាក់ និងផ្ទាំងអក្សរកាត់",
+      "image": "/creative-assets/botanical-heritage-poster.webp",
+      "premium": true,
+      "featured": true,
+      "available": true
+    },
+    {
+      "id": "essential",
+      "names": ["Essential Celebration", "ពិធីអបអរសាមញ្ញ"],
+      "event": "OTHER",
+      "category": "MINIMALIST",
+      "direction": "Essential",
+      "description": "Ivory stationery with a simple event layout.",
+      "descriptionKm": "ប្លង់បែបសាមញ្ញជាមួយក្រដាសពណ៌ភ្លុក",
+      "image": "/creative-assets/essential-cover.webp",
+      "premium": false,
+      "available": true
+    },
+    {
+      "id": "royal",
+      "names": ["Khmer Royal Botanical", "រុក្ខជាតិរាជវង្សខ្មែរ"],
+      "event": "WEDDING",
+      "category": "FLORAL",
+      "direction": "Botanical",
+      "description": "Olive botanicals, Khmer type and a ceremonial opening.",
+      "descriptionKm": "សួនពណ៌បៃតង និងក្បាច់មាសខ្មែរ",
+      "image": "/creative-assets/royal-cover.webp",
+      "premium": true,
+      "available": true
+    },
+    {
+      "id": "birthday",
+      "names": ["Modern Birthday", "ខួបកំណើតទំនើប"],
+      "event": "BIRTHDAY",
+      "category": "MODERN",
+      "direction": "Celebration",
+      "description": "Warm colors and a story-led birthday layout.",
+      "descriptionKm": "ពណ៌កក់ក្តៅ និងប្លង់សម្រាប់ពិធីខួបកំណើត",
+      "image": "/creative-assets/birthday-cover.webp",
+      "premium": false,
+      "available": true
+    },
+    {
+      "id": "editorial",
+      "names": ["Silk & Ink Editorial", "សូត្រ និងទឹកខ្មៅ"],
+      "event": "WEDDING",
+      "category": "LUXURY",
+      "direction": "Editorial",
+      "description": "Garnet silk and expressive editorial type.",
+      "descriptionKm": "សូត្រពណ៌ក្រហម និងប្លង់បែបទស្សនាវដ្ដី",
+      "image": "/creative-assets/editorial-cover.webp",
+      "premium": true,
+      "available": true
+    }
+  ],
   "assets": [
     {
       "name": "Ivory stationery",

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
-import { ArrowLeft, Check, ChevronDown, Clock3, Copy, Eye, FileStack, LayoutGrid, Layers, Moon, Palette, PanelRightClose, PanelRightOpen, Play, Redo2, Settings, Sparkles, Square, Sun, Type, Undo2, Upload } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Clock3, Copy, Eye, FileStack, Globe, LayoutGrid, Layers, Monitor, Moon, Palette, PanelRightClose, PanelRightOpen, Play, Redo2, Settings, Smartphone, Sparkles, Square, Sun, Tablet, Type, Undo2, Upload } from "lucide-react";
 import { useAdminLanguage } from "../../../app/providers/AdminLanguageProvider";
 import { ActionButton, AdminModal, ConfirmDialog } from "../../../shared/ui";
 import { studioApi } from "./creativeApi";
@@ -292,34 +292,82 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
       default: break;
     }
   };
+  const DeviceIcon = device === "desktop" ? Monitor : device === "tablet" ? Tablet : Smartphone;
+  const railKeyDown = (event) => {
+    const buttons = [...event.currentTarget.querySelectorAll("button")];
+    const index = buttons.indexOf(document.activeElement);
+    if (index < 0) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+      event.preventDefault();
+      buttons[(index + 1) % buttons.length]?.focus();
+    } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      buttons[(index - 1 + buttons.length) % buttons.length]?.focus();
+    }
+  };
+  const trackCount = flat.filter(item => item.node.motion).length;
   return <main className="cs-workspace cs-edit" data-dark={dark} onKeyDown={shortcuts}>
     <header className="cs-toolbar">
-      <div className="cs-title"><button type="button" aria-label={copy("Back to templates", "ត្រឡប់ទៅគំរូ")} title={copy("Back to templates", "ត្រឡប់ទៅគំរូ")}
-        onClick={() => { if (!dirty) navigate("/templates"); else setConfirmLeave(true); }}><ArrowLeft size={18} /></button>
-        <div><label className="cs-title-label"><span>{copy("Template name", "ឈ្មោះគំរូ")}</span><input value={draft.history.current.name} maxLength={255}
-          onChange={event => { const name = event.target.value; draft.change(current => ({ ...current, name })); }} /></label>
-          <span className="cs-state">{template.status === "ACTIVE" ? copy("Live", "កំពុងផ្សាយ") : copy("Draft", "សេចក្តីព្រាង")}
-            <span> · </span><span role="status">{statusLabel}</span></span></div>
+      <div className="cs-title">
+        <button type="button" className="cs-icon-btn" aria-label={copy("Back to templates", "ត្រឡប់ទៅគំរូ")} title={copy("Back to templates", "ត្រឡប់ទៅគំរូ")}
+          onClick={() => { if (!dirty) navigate("/templates"); else setConfirmLeave(true); }}><ArrowLeft size={17} /></button>
+        <div className="cs-title-stack">
+          <label className="cs-title-label">
+            <span>{copy("Template name", "ឈ្មោះគំរូ")}</span>
+            <input value={draft.history.current.name} maxLength={255}
+              onChange={event => { const name = event.target.value; draft.change(current => ({ ...current, name })); }} />
+          </label>
+          <div className="cs-state" data-phase={status.phase} data-dirty={dirty || undefined}>
+            <span className="cs-state-badge" data-live={template.status === "ACTIVE" || undefined}>
+              {template.status === "ACTIVE" ? copy("Live", "កំពុងផ្សាយ") : template.status === "INACTIVE" ? copy("Archived", "បានបិទ") : copy("Draft", "សេចក្តីព្រាង")}
+              {template.activeVersionNumber != null ? ` v${template.activeVersionNumber}` : ""}
+            </span>
+            <span className="cs-state-sep" aria-hidden="true">·</span>
+            <span className="cs-state-dot" aria-hidden="true" />
+            <span role="status">{statusLabel}</span>
+          </div>
+        </div>
       </div>
       <div className="cs-view-tools">
-        <button type="button" aria-label={copy("Undo", "មិនធ្វើវិញ")} title={copy("Undo", "មិនធ្វើវិញ")} onClick={draft.undo} disabled={!draft.history.past.length}><Undo2 size={17} /></button>
-        <button type="button" aria-label={copy("Redo", "ធ្វើវិញ")} title={copy("Redo", "ធ្វើវិញ")} onClick={draft.redo} disabled={!draft.history.future.length}><Redo2 size={17} /></button>
-        <label className="cs-select-compact"><span>{copy("Device", "ឧបករណ៍")}</span><select value={device} onChange={event => setDevice(event.target.value)}>
-          {Object.keys(DEVICE_SIZES).map(key => <option key={key} value={key}>{optionLabel(key, copy)}</option>)}</select></label>
-        <label className="cs-select-compact"><span>{copy("Zoom", "ពង្រីក")}</span><select value={zoom} onChange={event => setZoom(event.target.value)}>
-          <option value="fit">{copy("Fit", "សមទំហំ")}</option>{[25, 50, 75, 100, 125, 150].map(value => <option key={value} value={value}>{value}%</option>)}
-          {zoom !== "fit" && ![25, 50, 75, 100, 125, 150].includes(Number(zoom)) && <option value={zoom}>{zoom}%</option>}</select></label>
-        <label className="cs-select-compact"><span>{copy("Preview language", "ភាសាមើលគំរូ")}</span><select value={locale} onChange={event => setLocale(event.target.value)}>
-          <option value="EN">English</option><option value="KH">ខ្មែរ</option></select></label>
-        <button type="button" aria-pressed={!editing} onClick={() => { setEditing(value => !value); stopPlayback(); setCompactView("canvas"); }}>
-          <Eye size={17} />{editing ? copy("Preview", "មើលគំរូ") : copy("Edit", "កែសម្រួល")}</button>
-        <button type="button" aria-label={copy("Toggle workspace theme", "ប្ដូរពណ៌ផ្ទៃការងារ")} aria-pressed={dark} onClick={toggleTheme}>
-          {dark ? <Sun size={17} /> : <Moon size={17} />}</button>
+        <div className="cs-tool-cluster">
+          <button type="button" className="cs-icon-btn" aria-label={copy("Undo", "មិនធ្វើវិញ")} title={copy("Undo (Ctrl+Z)", "មិនធ្វើវិញ (Ctrl+Z)")} onClick={draft.undo} disabled={!draft.history.past.length}><Undo2 size={16} /></button>
+          <button type="button" className="cs-icon-btn" aria-label={copy("Redo", "ធ្វើវិញ")} title={copy("Redo (Ctrl+Y)", "ធ្វើវិញ (Ctrl+Y)")} onClick={draft.redo} disabled={!draft.history.future.length}><Redo2 size={16} /></button>
+        </div>
+        <div className="cs-tool-cluster">
+          <label className="cs-select-compact">
+            <span>{copy("Device", "ឧបករណ៍")}</span>
+            <DeviceIcon size={14} aria-hidden="true" />
+            <select value={device} onChange={event => setDevice(event.target.value)}>
+              {Object.keys(DEVICE_SIZES).map(key => <option key={key} value={key}>{optionLabel(key, copy)}</option>)}
+            </select>
+          </label>
+          <label className="cs-select-compact">
+            <span>{copy("Zoom", "ពង្រីក")}</span>
+            <select value={zoom} onChange={event => setZoom(event.target.value)}>
+              <option value="fit">{copy("Fit", "សមទំហំ")}</option>{[25, 50, 75, 100, 125, 150].map(value => <option key={value} value={value}>{value}%</option>)}
+              {zoom !== "fit" && ![25, 50, 75, 100, 125, 150].includes(Number(zoom)) && <option value={zoom}>{zoom}%</option>}
+            </select>
+          </label>
+          <label className="cs-select-compact">
+            <span>{copy("Preview language", "ភាសាមើលគំរូ")}</span>
+            <Globe size={14} aria-hidden="true" />
+            <select value={locale} onChange={event => setLocale(event.target.value)}>
+              <option value="EN">English</option><option value="KH">ខ្មែរ</option>
+            </select>
+          </label>
+        </div>
+        <button type="button" className="cs-mode-btn" aria-pressed={!editing} onClick={() => { setEditing(value => !value); stopPlayback(); setCompactView("canvas"); }}>
+          <Eye size={15} /><span>{editing ? copy("Preview", "មើលគំរូ") : copy("Edit", "កែសម្រួល")}</span>
+        </button>
+        <button type="button" className="cs-icon-btn" aria-label={copy("Toggle workspace theme", "ប្ដូរពណ៌ផ្ទៃការងារ")} title={copy("Toggle workspace theme", "ប្ដូរពណ៌ផ្ទៃការងារ")} aria-pressed={dark} onClick={toggleTheme}>
+          {dark ? <Sun size={16} /> : <Moon size={16} />}
+        </button>
       </div>
       <div className="cs-publish-tools">
-        <button type="button" disabled={draft.busy || !draft.history.current.name.trim()} onClick={() => draft.run("validate")}><Check size={16} />{copy("Validate", "ផ្ទៀងផ្ទាត់")}</button>
+        <button type="button" disabled={draft.busy || !draft.history.current.name.trim()} onClick={() => draft.run("validate")}><Check size={15} /><span>{copy("Validate", "ផ្ទៀងផ្ទាត់")}</span></button>
         <button
           type="button"
+          className="cs-icon-btn"
           aria-label={copy("Duplicate template", "ចម្លងគំរូ")}
           title={copy("Duplicate template", "ចម្លងគំរូ")}
           disabled={duplicating || draft.busy}
@@ -335,15 +383,16 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
             }
           }}
         >
-          <Copy size={16} />
+          <Copy size={15} />
         </button>
-        <button type="button" aria-label={copy("Version history", "ប្រវត្តិកំណែ")} title={copy("Version history", "ប្រវត្តិកំណែ")} onClick={() => setVersions(true)}><Clock3 size={17} /></button>
-        <button type="button" aria-label={inspectorCollapsed ? copy("Show inspector", "បង្ហាញផ្ទាំងលក្ខណៈ") : copy("Hide inspector", "លាក់ផ្ទាំងលក្ខណៈ")} title={inspectorCollapsed ? copy("Show inspector", "បង្ហាញផ្ទាំងលក្ខណៈ") : copy("Hide inspector", "លាក់ផ្ទាំងលក្ខណៈ")} onClick={() => setInspectorCollapsed(v => !v)}>
-          {inspectorCollapsed ? <PanelRightOpen size={17} /> : <PanelRightClose size={17} />}
+        <button type="button" className="cs-icon-btn" aria-label={copy("Version history", "ប្រវត្តិកំណែ")} title={copy("Version history", "ប្រវត្តិកំណែ")} onClick={() => setVersions(true)}><Clock3 size={16} /></button>
+        <button type="button" className="cs-icon-btn" aria-label={inspectorCollapsed ? copy("Show inspector", "បង្ហាញផ្ទាំងលក្ខណៈ") : copy("Hide inspector", "លាក់ផ្ទាំងលក្ខណៈ")} title={inspectorCollapsed ? copy("Show inspector", "បង្ហាញផ្ទាំងលក្ខណៈ") : copy("Hide inspector", "លាក់ផ្ទាំងលក្ខណៈ")} onClick={() => setInspectorCollapsed(v => !v)}>
+          {inspectorCollapsed ? <PanelRightOpen size={16} /> : <PanelRightClose size={16} />}
         </button>
         <button type="button" disabled={draft.busy || !draft.history.current.name.trim()} onClick={() => draft.run("save")}>{copy("Save draft", "រក្សាទុកព្រាង")}</button>
         <button className="cs-primary" type="button" disabled={draft.busy || !draft.history.current.name.trim()} onClick={() => setConfirmPublish(true)}>
-          {copy("Publish", "ផ្សាយ")}</button>
+          {copy("Publish", "ផ្សាយ")}
+        </button>
       </div>
     </header>
     {(feedback || status.error || status.warnings?.length > 0) && <div className={status.error ? "cs-banner cs-error" : "cs-banner"} role={status.error ? "alert" : "status"}>
@@ -370,7 +419,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
           <button key={key} type="button" aria-pressed={compactView === key} onClick={() => setCompactView(key)}>{copy(en, km)}</button>)}
       </div>
       <div className={`cs-body ${inspectorCollapsed ? "is-inspector-collapsed" : ""}`} data-pane={compactView}>
-        <nav className="cs-rail" aria-label={copy("Creative Studio panels", "ផ្នែកស្ទូឌីយោ")}>
+        <nav className="cs-rail" aria-label={copy("Creative Studio panels", "ផ្នែកស្ទូឌីយោ")} onKeyDown={railKeyDown}>
           {PANELS.map(([key, Icon, en, km]) => <button key={key} type="button" title={copy(en, km)} aria-label={copy(en, km)} aria-pressed={panel === key}
             onClick={() => openPanel(key)}><Icon size={18} aria-hidden="true" /><span>{copy(en, km)}</span></button>)}
         </nav>
@@ -391,7 +440,9 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
           {panel === "motion" && <OpeningSettings document={doc} update={update} assets={assets} contract={contract} preview={previewOpening} copy={copy} />}
           {panel === "settings" && <div className="cs-property-fields">
             <dl className="cs-template-info"><dt>{copy("Public code", "លេខកូដសាធារណៈ")}</dt><dd>{template.code}</dd>
-              <dt>{copy("Access", "សិទ្ធិប្រើប្រាស់")}</dt><dd>{template.premium ? `${copy("Premium", "ប្រណីត")} · ${template.price} ${template.currency}` : copy("Free", "ឥតគិតថ្លៃ")}</dd></dl>
+              <dt>{copy("Access", "សិទ្ធិប្រើប្រាស់")}</dt><dd>{template.premium ? `${copy("Premium", "ប្រណីត")} · ${template.price} ${template.currency}` : copy("Free", "ឥតគិតថ្លៃ")}</dd>
+              <dt>{copy("Catalog state", "ស្ថានភាពបញ្ជី")}</dt><dd>{template.status === "ACTIVE" ? (template.activeVersionNumber != null ? `Live · v${template.activeVersionNumber}` : copy("Live", "ដំណើរការ")) : copy("Draft / Archived", "ព្រាង / បានផ្អាក")}</dd>
+              <dt>{copy("Homepage featured", "បង្ហាញលើទំព័រដើម")}</dt><dd>{template.featured ? copy("Featured", "កំពុងណែនាំ") : copy("Standard catalog", "បញ្ជីធម្មតា")}</dd></dl>
             <label className="cs-check"><input type="checkbox" checked={doc.navigation === true}
               onChange={event => { const value = event.target.checked; update(current => ({ ...current, navigation: value })); }} />
               {copy("Guest section navigation", "តំណផ្នែកសម្រាប់ភ្ញៀវ")}</label>
@@ -399,8 +450,10 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
               {contract.hostPermissions.map(key => <label className="cs-check" key={key}><input type="checkbox" checked={doc.host?.[key] === true}
                 onChange={event => { const value = event.target.checked; update(current => ({ ...current, host: changedField(current.host, key, value) })); }} />
                 {optionLabel(key, copy)}</label>)}</fieldset>}
-            {template.status === "ACTIVE" && <a href={`${new URL(import.meta.env.VITE_USER_APP_URL || "http://localhost:5173").origin}/templates/${template.code}`}
-              target="_blank" rel="noreferrer">{copy("Open catalog preview", "បើកមើលគំរូក្នុងបញ្ជី")}</a>}
+            {template.status === "ACTIVE" && (!String(template.code || "").startsWith("creative-") || draft.server.activeVersionId != null) && (
+              <a href={`${new URL(import.meta.env.VITE_USER_APP_URL || "http://localhost:5173").origin}/templates/${template.code}`}
+                target="_blank" rel="noreferrer">{copy("Open catalog preview", "បើកមើលគំរូក្នុងបញ្ជី")}</a>
+            )}
           </div>}
         </aside>
         <CreativeStudioCanvas document={doc} device={device} zoom={zoom} editing={editing} previewLocale={locale} selected={selection}
@@ -419,7 +472,9 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
       </div>
     </DndContext>
     <footer className="cs-motion-footer"><button type="button" aria-expanded={timeline} onClick={() => setTimeline(value => !value)}>
-      <Sparkles size={16} />{copy("Motion timeline", "បន្ទាត់ពេលចលនា")}<ChevronDown size={15} /></button>
+      <Sparkles size={15} /><span>{copy("Motion timeline", "បន្ទាត់ពេលចលនា")}</span>
+      {trackCount > 0 && <span className="cs-track-count">{trackCount}</span>}
+      <ChevronDown size={15} className="cs-timeline-chevron" /></button>
       {timeline && <Timeline rows={flat} definitions={definitions} copy={copy} select={selectCanvas} selected={selection} play={play} stop={stopPlayback} playing={playing} />}
     </footer>
     <ConfirmDialog

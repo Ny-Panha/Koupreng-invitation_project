@@ -42,7 +42,8 @@ public final class CreativeTemplateModels {
             @NotBlank @Pattern(regexp = "USD|KHR") String currency,
             @Pattern(regexp = "DRAFT|ACTIVE|INACTIVE") String status,
             @NotEmpty @Size(max = 6) Set<@NotNull EventType> supportedEventTypes,
-            @NotEmpty @Size(max = 3) Set<@NotNull @Pattern(regexp = "KH|EN|BOTH") String> supportedLanguages
+            @NotEmpty @Size(max = 3) Set<@NotNull @Pattern(regexp = "KH|EN|BOTH") String> supportedLanguages,
+            Boolean featured
     ) { }
     public record Validation(boolean valid, java.util.List<String> warnings) { }
     public record Draft(AdminTemplateResponse template, long revision, String draftName, Map<String, Object> document, Long activeVersionId) { }

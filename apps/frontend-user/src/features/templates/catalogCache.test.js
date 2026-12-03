@@ -33,4 +33,33 @@ describe("PERF-002 public catalog cache", () => {
     await expect(templateCatalogService.list()).resolves.toEqual([]);
     expect(api.get).toHaveBeenCalledTimes(2);
   });
+  it("supports paginated browse and notifies subscribers when catalog version changes", async () => {
+    const listener = vi.fn();
+    const unsubscribe = templateCatalogService.subscribe(listener);
+    api.get
+      .mockResolvedValueOnce({
+        data: {
+          items: [{ id: 88, code: "creative-silk-atelier", status: "ACTIVE", featured: true, price: 0 }],
+          total: 1,
+          page: 0,
+          size: 12,
+          totalPages: 1,
+          catalogVersion: 4,
+        },
+      })
+      .mockResolvedValueOnce({ data: { version: 5 } });
+
+    const page = await templateCatalogService.browse({ featured: true });
+    expect(page.catalogVersion).toBe(4);
+    expect(page.items).toHaveLength(1);
+    expect(page.items[0].featured).toBe(true);
+
+    const changed = await templateCatalogService.checkVersion();
+    expect(changed).toBe(true);
+    expect(listener).toHaveBeenCalledTimes(1);
+
+    templateCatalogService.invalidate();
+    expect(listener).toHaveBeenCalledTimes(2);
+    unsubscribe();
+  });
 });

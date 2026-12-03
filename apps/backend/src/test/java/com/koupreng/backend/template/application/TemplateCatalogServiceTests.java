@@ -12,11 +12,14 @@ import java.util.List;
 import java.util.Optional;
 
 import com.koupreng.backend.shared.exception.ApiException;
+import com.koupreng.backend.template.api.dto.PublicTemplateBrowseResponse;
 import com.koupreng.backend.template.api.dto.PublicTemplateResponse;
 import com.koupreng.backend.template.api.dto.TemplateResponse;
+import com.koupreng.backend.template.domain.CreativeTemplateVersion;
 import com.koupreng.backend.template.domain.InvitationTemplate;
 import com.koupreng.backend.template.domain.TemplateCategory;
 import com.koupreng.backend.template.infrastructure.persistence.InvitationTemplateRepository;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -127,6 +130,77 @@ class TemplateCatalogServiceTests {
 
         assertThrows(ApiException.class, () ->
                 new TemplateCatalogService(repository).getActiveTemplate(2L));
+    }
+
+    @Test
+    void excludesUnpublishedCreativeTemplatesWithoutActiveVersion() {
+        InvitationTemplateRepository repository = mock(InvitationTemplateRepository.class);
+        InvitationTemplate unpublishedCreative = template(21L, "creative-draft-only", false);
+        unpublishedCreative.setCreativeActiveVersion(null);
+        InvitationTemplate publishedCreative = template(22L, "creative-published-silk", false);
+        CreativeTemplateVersion v1 = new CreativeTemplateVersion(22L, 2, "Creative Published Silk", "{}");
+        publishedCreative.setCreativeActiveVersion(v1);
+        publishedCreative.setFeatured(true);
+
+        when(repository.findAllByStatusIgnoreCaseOrderBySortOrderAscCreatedAtDesc(ACTIVE))
+                .thenReturn(List.of(unpublishedCreative, publishedCreative));
+        when(repository.findByIdAndStatusIgnoreCase(21L, ACTIVE))
+                .thenReturn(Optional.of(unpublishedCreative));
+
+        CatalogCacheService cache = new CatalogCacheService();
+        TemplateCatalogService service = new TemplateCatalogService(repository, cache);
+        List<PublicTemplateResponse> active = service.listActiveTemplates();
+
+        assertEquals(1, active.size());
+        assertEquals("creative-published-silk", active.getFirst().getCode());
+        assertEquals(true, active.getFirst().isFeatured());
+        assertEquals(2, active.getFirst().getCreativeVersionNumber());
+        assertThrows(ApiException.class, () -> service.getActiveTemplate(21L));
+    }
+
+    @Test
+    void browseFiltersByQueryTierLanguageFeaturedSortsAndPaginatesWithCatalogVersion() {
+        InvitationTemplateRepository repository = mock(InvitationTemplateRepository.class);
+        InvitationTemplate silk = template(1L, "silk-heritage", false);
+        silk.setName("Silk Heritage");
+        silk.setPrice(BigDecimal.ZERO);
+        silk.setFeatured(true);
+        silk.setSortOrder(1);
+        silk.setSupportedLanguages(Set.of("BOTH"));
+
+        InvitationTemplate gold = template(2L, "gold-premium", true);
+        gold.setName("Gold Premium");
+        gold.setCategory(TemplateCategory.MODERN);
+        gold.setFeatured(false);
+        gold.setSortOrder(2);
+        gold.setSupportedLanguages(Set.of("EN"));
+
+        when(repository.findAllByStatusIgnoreCaseOrderBySortOrderAscCreatedAtDesc(ACTIVE))
+                .thenReturn(List.of(silk, gold));
+
+        CatalogCacheService cache = new CatalogCacheService();
+        long initialVersion = cache.currentVersion();
+        long bumpedVersion = cache.invalidateAfterCommit();
+        assertEquals(initialVersion + 1L, bumpedVersion);
+
+        TemplateCatalogService service = new TemplateCatalogService(repository, cache);
+        PublicTemplateBrowseResponse khFeatured = service.browseActiveTemplates(
+                null, "ALL", "FREE", "KH", true, "curated", 0, 10);
+
+        assertEquals(1, khFeatured.items().size());
+        assertEquals("silk-heritage", khFeatured.items().getFirst().getCode());
+        assertEquals(2L, khFeatured.stats().total());
+        assertEquals(1L, khFeatured.stats().free());
+        assertEquals(1L, khFeatured.stats().premium());
+        assertEquals(1L, khFeatured.stats().featured());
+        assertEquals(bumpedVersion, khFeatured.catalogVersion());
+
+        PublicTemplateBrowseResponse paged = service.browseActiveTemplates(
+                null, "ALL", "ALL", "ALL", null, "name-desc", 1, 1);
+        assertEquals(2L, paged.total());
+        assertEquals(2, paged.totalPages());
+        assertEquals(1, paged.items().size());
+        assertEquals("gold-premium", paged.items().getFirst().getCode());
     }
 
     private InvitationTemplate template(Long id, String code, boolean premium) {

@@ -9,6 +9,7 @@ import com.koupreng.backend.admin.api.dto.AdminInvitationStatusRequest;
 import com.koupreng.backend.admin.api.dto.AdminPaymentEvidenceResponse;
 import com.koupreng.backend.admin.api.dto.AdminReportResponse;
 import com.koupreng.backend.admin.api.dto.AdminSubscriptionSummaryResponse;
+import com.koupreng.backend.admin.api.dto.AdminTemplateFeaturedRequest;
 import com.koupreng.backend.admin.api.dto.AdminTemplatePremiumRequest;
 import com.koupreng.backend.admin.api.dto.AdminTemplateRequest;
 import com.koupreng.backend.admin.api.dto.AdminTemplateResponse;
@@ -219,6 +220,20 @@ public class AdminManagementController {
         return ResponseEntity.ok(ApiResponse.success(
                 "Template premium flag updated successfully",
                 adminManagementService.updateTemplatePremium(authentication, templateId, requestBody, request)
+        ));
+    }
+
+    @PatchMapping("/templates/{templateId}/featured")
+    public ResponseEntity<ApiResponse<AdminTemplateResponse>> updateTemplateFeatured(
+            Authentication authentication,
+            @PathVariable Long templateId,
+            @RequestBody(required = false) AdminTemplateFeaturedRequest requestBody,
+            HttpServletRequest request
+    ) {
+        boolean featured = requestBody != null && Boolean.TRUE.equals(requestBody.getFeatured());
+        return ResponseEntity.ok(ApiResponse.success(
+                "Template featured flag updated successfully",
+                adminManagementService.updateTemplateFeatured(authentication, templateId, featured, request)
         ));
     }
 

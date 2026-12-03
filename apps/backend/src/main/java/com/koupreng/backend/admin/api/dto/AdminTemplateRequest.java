@@ -23,6 +23,7 @@ public class AdminTemplateRequest {
     private BigDecimal price;
     private String currency;
     private Boolean premium;
+    private Boolean featured;
     private String status;
     private Integer sortOrder;
     private String primaryColor;

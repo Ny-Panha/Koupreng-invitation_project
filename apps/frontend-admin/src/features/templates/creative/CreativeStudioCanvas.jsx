@@ -275,7 +275,7 @@ export default function CreativeStudioCanvas({
             )}
           </div>
         )}
-        <div className="cs-paper" style={{ width: width * scale, height: height * scale }}>
+        <div className="cs-paper" data-device={device} style={{ width: width * scale, height: height * scale }}>
           <iframe
             key={session}
             title={copy("Live invitation preview", "មើលសំបុត្រផ្ទាល់")}

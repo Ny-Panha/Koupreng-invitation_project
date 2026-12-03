@@ -11,7 +11,7 @@ import java.util.Optional;
 
 public interface InvitationTemplateRepository extends JpaRepository<InvitationTemplate, Long> {
 
-    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"supportedEventTypes", "supportedLanguages"})
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"supportedEventTypes", "supportedLanguages", "creativeActiveVersion"})
     List<InvitationTemplate> findAllByOrderByCreatedAtDesc();
 
     List<InvitationTemplate> findAllByCodeIgnoreCaseOrderByCreatedAtDesc(String code);
@@ -25,8 +25,10 @@ public interface InvitationTemplateRepository extends JpaRepository<InvitationTe
 
     List<InvitationTemplate> findAllByCodeIgnoreCaseAndStatusIgnoreCaseOrderBySortOrderAscCreatedAtDesc(String code, String status);
 
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"supportedEventTypes", "supportedLanguages", "creativeActiveVersion"})
     Optional<InvitationTemplate> findByIdAndStatusIgnoreCase(Long id, String status);
 
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"supportedEventTypes", "supportedLanguages", "creativeActiveVersion"})
     Optional<InvitationTemplate> findByCodeIgnoreCaseAndStatusIgnoreCase(String code, String status);
 
     long countByStatusIgnoreCase(String status);

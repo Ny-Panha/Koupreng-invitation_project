@@ -6,6 +6,17 @@ import "./TemplateFirstPageStage.css";
 const LOGICAL_WIDTH = 390;
 const LOGICAL_HEIGHT = 844;
 
+function safeFallbackPoster(template) {
+  const candidate = template?.thumbnailUrl || template?.image;
+  if (typeof candidate !== "string") return null;
+  const trimmed = candidate.trim();
+  if (!trimmed || trimmed.includes("\\") || trimmed.startsWith("//")) return null;
+  if (/^\/(creative-assets|uploads|images|templates|facebook)\/[a-z0-9/_\-.]+$/i.test(trimmed) || /^https:\/\//i.test(trimmed)) {
+    return { src: trimmed };
+  }
+  return null;
+}
+
 export default function TemplateFirstPageStage({
   template,
   lang = "km",
@@ -20,10 +31,22 @@ export default function TemplateFirstPageStage({
   onExitInteractive,
   label,
 }) {
-  const preview = useMemo(
-    () => resolveFirstPagePreview(template, lang, compact),
-    [template, lang, compact]
-  );
+  const preview = useMemo(() => {
+    const resolved = resolveFirstPagePreview(template, lang, compact);
+    const isCreative = template?.creativeVersionId != null || template?.creativeDocument != null;
+    if (!resolved.poster) {
+      const fallbackPoster = safeFallbackPoster(template);
+      if (fallbackPoster || isCreative) {
+        return {
+          ...resolved,
+          poster: fallbackPoster,
+          isRealRendererPreview: isCreative || resolved.isRealRendererPreview,
+          readySelector: isCreative ? ".creative-invitation, [data-template-renderer]" : resolved.readySelector,
+        };
+      }
+    }
+    return resolved;
+  }, [template, lang, compact]);
   return <FirstPageViewport
     key={`${preview.embedUrl}:${interactive}`}
     preview={preview}

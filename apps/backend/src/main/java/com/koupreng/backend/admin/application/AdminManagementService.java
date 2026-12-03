@@ -77,6 +77,7 @@ public class AdminManagementService {
     private final AuditLogService auditLogService;
     private final UserAuthCacheService userAuthCacheService;
     private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+    private final com.koupreng.backend.template.application.CatalogCacheService catalogCacheService;
 
     @org.springframework.beans.factory.annotation.Autowired
     public AdminManagementService(
@@ -92,7 +93,9 @@ public class AdminManagementService {
             SystemAuditLogRepository systemAuditLogRepository,
             AuditLogService auditLogService,
             UserAuthCacheService userAuthCacheService,
-            org.springframework.security.crypto.password.PasswordEncoder passwordEncoder
+            org.springframework.security.crypto.password.PasswordEncoder passwordEncoder,
+            @org.springframework.beans.factory.annotation.Autowired(required = false)
+            com.koupreng.backend.template.application.CatalogCacheService catalogCacheService
     ) {
         this.userRepository = userRepository;
         this.invitationRepository = invitationRepository;
@@ -107,6 +110,28 @@ public class AdminManagementService {
         this.auditLogService = auditLogService;
         this.userAuthCacheService = userAuthCacheService;
         this.passwordEncoder = passwordEncoder;
+        this.catalogCacheService = catalogCacheService;
+    }
+
+    public AdminManagementService(
+            AppUserRepository userRepository,
+            UserInvitationRepository invitationRepository,
+            InvitationTemplateRepository templateRepository,
+            TemplatePaymentOrderRepository paymentOrderRepository,
+            SubscriptionRepository subscriptionRepository,
+            RsvpRepository rsvpRepository,
+            GuestRepository guestRepository,
+            GuestCheckInRepository guestCheckInRepository,
+            NotificationRepository notificationRepository,
+            SystemAuditLogRepository systemAuditLogRepository,
+            AuditLogService auditLogService,
+            UserAuthCacheService userAuthCacheService,
+            org.springframework.security.crypto.password.PasswordEncoder passwordEncoder
+    ) {
+        this(userRepository, invitationRepository, templateRepository, paymentOrderRepository,
+                subscriptionRepository, rsvpRepository, guestRepository, guestCheckInRepository,
+                notificationRepository, systemAuditLogRepository, auditLogService, userAuthCacheService,
+                passwordEncoder, null);
     }
 
     @Transactional
@@ -236,6 +261,7 @@ public class AdminManagementService {
             template.setStatus(TEMPLATE_STATUS_ACTIVE);
         }
         InvitationTemplate saved = templateRepository.save(template);
+        invalidateCatalogCache();
         auditLogService.logAdminAction(authentication, "TEMPLATE_CREATED", "TEMPLATE", saved.getId(),
                 "Created template", request, Map.of("name", saved.getName()));
         return AdminTemplateResponse.from(saved);
@@ -260,6 +286,7 @@ public class AdminManagementService {
         requireLegacyTemplate(template);
         applyTemplateRequest(template, requestBody);
         InvitationTemplate saved = templateRepository.save(template);
+        invalidateCatalogCache();
         auditLogService.logAdminAction(authentication, "TEMPLATE_UPDATED", "TEMPLATE", templateId,
                 "Updated template", request, Map.of("name", saved.getName()));
         return AdminTemplateResponse.from(saved);
@@ -276,6 +303,7 @@ public class AdminManagementService {
         }
         template.setStatus(TEMPLATE_STATUS_ACTIVE);
         InvitationTemplate saved = templateRepository.save(template);
+        invalidateCatalogCache();
         auditLogService.logAdminAction(authentication, "TEMPLATE_ACTIVATED", "TEMPLATE", templateId,
                 "Activated template", request, Map.of("status", TEMPLATE_STATUS_ACTIVE));
         return AdminTemplateResponse.from(saved);
@@ -287,6 +315,7 @@ public class AdminManagementService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Template not found"));
         template.setStatus(TEMPLATE_STATUS_INACTIVE);
         InvitationTemplate saved = templateRepository.save(template);
+        invalidateCatalogCache();
         auditLogService.logAdminAction(authentication, "TEMPLATE_DEACTIVATED", "TEMPLATE", templateId,
                 "Deactivated template", request, Map.of("status", TEMPLATE_STATUS_INACTIVE));
         return AdminTemplateResponse.from(saved);
@@ -303,8 +332,25 @@ public class AdminManagementService {
         boolean isPremium = requestBody == null || requestBody.getPremium() == null || Boolean.TRUE.equals(requestBody.getPremium());
         template.setPremium(isPremium);
         InvitationTemplate saved = templateRepository.save(template);
+        invalidateCatalogCache();
         auditLogService.logAdminAction(authentication, "TEMPLATE_PREMIUM_CHANGED", "TEMPLATE", templateId,
                 "Updated template premium flag", request, Map.of("premium", isPremium));
+        return AdminTemplateResponse.from(saved);
+    }
+
+    @Transactional
+    public AdminTemplateResponse updateTemplateFeatured(
+            Authentication authentication,
+            Long templateId,
+            boolean featured,
+            HttpServletRequest request
+    ) {
+        InvitationTemplate template = requireTemplate(templateId);
+        template.setFeatured(featured);
+        InvitationTemplate saved = templateRepository.save(template);
+        invalidateCatalogCache();
+        auditLogService.logAdminAction(authentication, "TEMPLATE_FEATURED_CHANGED", "TEMPLATE", templateId,
+                "Updated template featured flag", request, Map.of("featured", featured));
         return AdminTemplateResponse.from(saved);
     }
 
@@ -318,6 +364,7 @@ public class AdminManagementService {
             throw new ApiException(HttpStatus.CONFLICT, "Published creative templates retain version history. Deactivate it instead.");
         }
         templateRepository.delete(template);
+        invalidateCatalogCache();
         auditLogService.logAdminAction(authentication, "TEMPLATE_DELETED", "TEMPLATE", templateId,
                 "Deleted template", request, Map.of("name", template.getName()));
     }
@@ -1079,6 +1126,9 @@ public class AdminManagementService {
         if (requestBody.getPremium() != null) {
             template.setPremium(requestBody.getPremium());
         }
+        if (requestBody.getFeatured() != null) {
+            template.setFeatured(requestBody.getFeatured());
+        }
         if (requestBody.getStatus() != null && !requestBody.getStatus().isBlank()) {
             template.setStatus(requestBody.getStatus().trim().toUpperCase(Locale.ROOT));
         }
@@ -1117,6 +1167,12 @@ public class AdminManagementService {
     private void requireLegacyTemplate(InvitationTemplate template) {
         if (template.isCreative()) {
             throw new ApiException(HttpStatus.CONFLICT, "Manage this template through Creative Studio");
+        }
+    }
+
+    private void invalidateCatalogCache() {
+        if (catalogCacheService != null) {
+            catalogCacheService.invalidateAfterCommit();
         }
     }
 
