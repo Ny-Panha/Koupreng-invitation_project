@@ -12,6 +12,8 @@ import com.koupreng.backend.user.infrastructure.persistence.AppUserRepository;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -95,16 +97,20 @@ class CreativeEcosystemMySqlTests {
         }
     }
 
-    @Test
-    void royalBotanicalIsFeaturedEditableAndUsableWithPremiumAccess() throws Exception {
-        String code = "creative-botanical-heritage";
+    @ParameterizedTest
+    @CsvSource({
+        "creative-botanical-heritage, Royal Botanical Heritage, FLORAL, botanical-cinematic",
+        "creative-pink-palace-editorial, Pink Palace Editorial, LUXURY, palace-editorial"
+    })
+    void seededTemplateIsFeaturedEditableAndUsableWithPremiumAccess(
+            String code, String name, String category, String openingStyle) throws Exception {
         String detail = mvc.perform(get("/api/v1/templates/slug/" + code))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.featured").value(true))
                 .andExpect(jsonPath("$.data.premium").value(true))
                 .andExpect(jsonPath("$.data.checkoutEligible").value(false))
                 .andExpect(jsonPath("$.data.creativeVersionNumber").value(1))
-                .andExpect(jsonPath("$.data.creativeDocument", containsString("botanical-cinematic")))
+                .andExpect(jsonPath("$.data.creativeDocument", containsString(openingStyle)))
                 .andReturn().getResponse().getContentAsString();
         JsonNode template = JSON.readTree(detail).path("data");
         long id = template.path("id").asLong();
@@ -114,7 +120,7 @@ class CreativeEcosystemMySqlTests {
         mvc.perform(get("/api/v1/templates"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data[*].code", hasItem(code)));
-        mvc.perform(get("/api/v1/templates/browse").param("featured", "true").param("q", "Royal Botanical"))
+        mvc.perform(get("/api/v1/templates/browse").param("featured", "true").param("q", name))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.items[0].code").value(code));
         mvc.perform(get("/api/v1/templates/recommendations").param("eventType", "WEDDING").param("language", "KH"))
@@ -122,8 +128,8 @@ class CreativeEcosystemMySqlTests {
                 .andExpect(jsonPath("$.data[*].template.code", hasItem(code)));
 
         AppUser admin = new AppUser();
-        admin.setEmail("botanical-admin@example.invalid");
-        admin.setFullName("Botanical Admin");
+        admin.setEmail(code + "-admin@example.invalid");
+        admin.setFullName(name + " Admin");
         admin.setRole(Role.ADMIN);
         users.saveAndFlush(admin);
         var adminSession = user(admin.getEmail()).roles("ADMIN");
@@ -132,29 +138,29 @@ class CreativeEcosystemMySqlTests {
                 .andExpect(jsonPath("$.data[*].code", hasItem(code)));
         mvc.perform(get("/api/v1/admin/templates/creative/" + id).with(adminSession))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.document.opening.style").value("botanical-cinematic"))
+                .andExpect(jsonPath("$.data.document.opening.style").value(openingStyle))
                 .andExpect(jsonPath("$.data.activeVersionId").value(versionId));
         mvc.perform(patch("/api/v1/admin/templates/creative/" + id + "/metadata").with(adminSession)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                            {"name":"Royal Botanical Heritage","category":"FLORAL","premium":true,"price":0,
+                            {"name":"%s","category":"%s","premium":true,"price":0,
                              "currency":"USD","supportedEventTypes":["WEDDING"],"supportedLanguages":["KH","EN","BOTH"]}
-                            """))
+                            """.formatted(name, category)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.template.price").value(0));
 
         AppUser host = new AppUser();
-        host.setEmail("botanical-host@example.invalid");
-        host.setFullName("Botanical Host");
+        host.setEmail(code + "-host@example.invalid");
+        host.setFullName(name + " Host");
         host.setRole(Role.USER);
         users.saveAndFlush(host);
         var hostSession = user(host.getEmail()).roles("USER");
         String accessPath = "/api/v1/me/templates/" + id + "/access";
         String invitation = """
-            {"templateId":%d,"title":"Botanical Wedding","eventType":"WEDDING","languageMode":"BOTH",
+            {"templateId":%d,"title":"%s Wedding","eventType":"WEDDING","languageMode":"BOTH",
              "eventDate":"2028-11-18","eventTime":"17:00","groomName":"Dara","brideName":"Maly",
              "venueName":"Garden Hall","venueAddress":"Phnom Penh","visibility":"PUBLIC"}
-            """.formatted(id);
+            """.formatted(id, name);
         mvc.perform(get(accessPath).with(hostSession))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.hasAccess").value(false));
@@ -163,7 +169,7 @@ class CreativeEcosystemMySqlTests {
                 .andExpect(jsonPath("$.code").value("PACKAGE_FEATURE_REQUIRED"));
 
         var plan = new SubscriptionPackage();
-        plan.setCode("botanical-premium-test");
+        plan.setCode(code + "-plan");
         plan.setPackageName("Premium Templates Fixture");
         plan.setPrice(new BigDecimal("15.00"));
         plan.setPremiumTemplatesEnabled(true);
@@ -183,19 +189,19 @@ class CreativeEcosystemMySqlTests {
         String eventBody = mvc.perform(post("/api/v1/invitations").with(hostSession).contentType(MediaType.APPLICATION_JSON).content(invitation))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.creativeVersionId").value(versionId))
-                .andExpect(jsonPath("$.data.creativeDocument", containsString("botanical-cinematic")))
+                .andExpect(jsonPath("$.data.creativeDocument", containsString(openingStyle)))
                 .andReturn().getResponse().getContentAsString();
         JsonNode event = JSON.readTree(eventBody).path("data");
         String invitationPath = "/api/v1/invitations/" + event.path("id").asLong();
         String guestBody = mvc.perform(post(invitationPath + "/guests").with(hostSession).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"guestName\":\"Botanical Honored Guest\",\"seatCount\":1}"))
+                        .content("{\"guestName\":\"Honored Guest\",\"seatCount\":1}"))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         String guestToken = JSON.readTree(guestBody).path("data").path("inviteToken").asText();
         mvc.perform(patch(invitationPath + "/publish").with(hostSession)).andExpect(status().isOk());
         String guestPath = "/api/v1/public/invitations/" + event.path("slug").asText();
         mvc.perform(get(guestPath).param("token", guestToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.guest.guestName").value("Botanical Honored Guest"));
+                .andExpect(jsonPath("$.data.guest.guestName").value("Honored Guest"));
         mvc.perform(get(guestPath))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.guest").doesNotExist());
