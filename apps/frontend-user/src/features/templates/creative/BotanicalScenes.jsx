@@ -40,8 +40,9 @@ function Ornament({ className, asset, lazy = false }) {
 function Sunbird({ asset, className = "" }) {
   if (!asset) return null;
   return <span className={`ci-sunbird ${className}`} data-articulated={asset === SUNBIRD || undefined} aria-hidden="true">
+    {asset === SUNBIRD && <Ornament className="ci-sunbird-wing ci-sunbird-wing-far" asset={asset} />}
     <Ornament className="ci-sunbird-body" asset={asset} />
-    {asset === SUNBIRD && <Ornament className="ci-sunbird-wing" asset={asset} />}
+    {asset === SUNBIRD && <Ornament className="ci-sunbird-wing ci-sunbird-wing-near" asset={asset} />}
   </span>;
 }
 
@@ -75,21 +76,34 @@ export function BotanicalPaperBirds({ asset }) {
   </div>;
 }
 
+export function BotanicalGardenLife({ bird, butterfly }) {
+  return <div className="ci-paper-garden-life" aria-hidden="true">
+    <Sunbird className="ci-paper-flyby" asset={bird} />
+    <GardenButterfly asset={butterfly} />
+    <GardenButterfly asset={butterfly} distant />
+  </div>;
+}
+
 export function BotanicalCouple({ content, copy }) {
   const groom = content.groomName || content.groom;
   const bride = content.brideName || content.bride;
   if (!groom && !bride) return null;
   return <div className="ci-paper-couple" data-pair={Boolean(groom && bride) || undefined}>
-    {groom && <div><span>{copy("The groom", "កូនប្រុសនាម")}</span><strong>{groom}</strong></div>}
+    {groom && <div><span>{copy("The groom", "កូនប្រុសនាម")}</span><h3>{groom}</h3></div>}
     {groom && bride && <span className="ci-paper-couple-seal">{copy("&", "និង")}</span>}
-    {bride && <div><span>{copy("The bride", "កូនស្រីនាម")}</span><strong>{bride}</strong></div>}
+    {bride && <div><span>{copy("The bride", "កូនស្រីនាម")}</span><h3>{bride}</h3></div>}
   </div>;
 }
 
-function GardenBlooms() {
+function GardenBlooms({ canopy = false }) {
   return <div className="ci-gate-blooms" aria-hidden="true">
     <Ornament className="ci-gate-bloom" asset={BOTANICAL_CHAPTER_ART.bloomLeft} />
     <Ornament className="ci-gate-bloom ci-gate-bloom-far" asset={BOTANICAL_CHAPTER_ART.bloomRight} />
+    {canopy && <>
+      <Ornament className="ci-canopy-flower ci-canopy-flower-left" asset="/creative-assets/frangipani-coral.webp" />
+      <Ornament className="ci-canopy-flower ci-canopy-flower-right" asset="/creative-assets/jasmine-vine.webp" />
+      <Ornament className="ci-canopy-flower ci-canopy-flower-gold" asset="/creative-assets/frangipani-blossoms.webp" />
+    </>}
   </div>;
 }
 
@@ -126,7 +140,7 @@ export function OrnateCover({ props, content, english, copy, photo, details, sce
     </>}
     <Ornament className="ci-botanical-florals" asset={props.florals} />
     {full && (cinematic ? <>
-      <GardenBlooms />
+      <GardenBlooms canopy />
       {props.petals === LOTUS_PETAL || props.petals === "/creative-assets/botanical-heritage-petals.webp" ? <GardenPetals />
         : <Ornament className="ci-botanical-petals" asset={props.petals} />}
       <div className="ci-botanical-shimmer" aria-hidden="true">
@@ -138,14 +152,19 @@ export function OrnateCover({ props, content, english, copy, photo, details, sce
     </> : <Ornament className="ci-botanical-petals" asset={props.petals} />)}
     <div className="ci-botanical-title" aria-hidden={approaching || undefined} inert={approaching || undefined}>
       {!saveTitle && !welcome && !approaching && caption && <p>{caption}</p>}
-      <h1 lang={saveTitle ? "en" : undefined}>{title}</h1>
+      <h1 lang={saveTitle ? "en" : undefined} data-cinematic-date={saveTitle || undefined}>
+        {title}{saveTitle && <span className="ci-save-date-reflection" aria-hidden="true">{title}</span>}
+      </h1>
+      {saveTitle && <div className="ci-save-date-glints" aria-hidden="true">
+        {[0, 1, 2].map(index => <Ornament key={index} asset={props.glint} />)}
+      </div>}
       {(welcome || approaching) && caption && <p className="ci-botanical-welcome-line">{caption}</p>}
       {full && content.eventDate && <p className="ci-botanical-date" lang={saveTitle ? "en" : undefined}>
         {formatEventDate(content.eventDate, saveTitle || english)}
       </p>}
       {welcome || approaching ? <p className="ci-botanical-guest ci-botanical-guest-frame">
         <Ornament className="ci-guest-plate" asset={BOTANICAL_CHAPTER_ART.guest} />
-        <span>{guest || copy("Honored Guest", "ភ្ញៀវកិត្តិយស")}</span>
+        <span lang={guest ? (/[\u1780-\u17ff]/.test(guest) ? "km" : "en") : undefined}>{guest || copy("Honored Guest", "ភ្ញៀវកិត្តិយស")}</span>
       </p>
         : !full && guest && <p className="ci-botanical-guest">{guest}</p>}
       {children}
@@ -169,7 +188,17 @@ function CoupleNameLogo({ couple, props }) {
   </h2>;
 }
 
-export function BotanicalEmblem({ props, content, english, title = false, interlude = false }) {
+function BotanicalDoors({ asset, garden }) {
+  if (asset !== "/creative-assets/botanical-heritage-gilded-gate.webp") return <Ornament className="ci-botanical-scenegate" asset={asset} />;
+  return <div className="ci-botanical-scenegate ci-garden-doors" aria-hidden="true">
+    <Ornament asset={garden} className="ci-gate-through" />
+    <Ornament asset={asset} className="ci-gate-posts" />
+    <span className="ci-gate-leaf ci-gate-leaf-left"><Ornament asset={asset} /></span>
+    <span className="ci-gate-leaf ci-gate-leaf-right"><Ornament asset={asset} /></span>
+  </div>;
+}
+
+export function BotanicalEmblem({ props, content, english, title = false, interlude = false, garden, butterfly }) {
   const couple = props.coupleLogo ? names(content, english) : [];
   const logo = title && couple.length > 0;
   const heading = localizedCreativeText(props, english) || (title ? content.title : initials(content, english));
@@ -183,8 +212,11 @@ export function BotanicalEmblem({ props, content, english, title = false, interl
     {logo ? <CoupleNameLogo couple={couple} props={props} /> : heading && <h2>{heading}</h2>}
     {caption && <p>{caption}</p>}
     {title && interlude && <Ornament className="ci-botanical-emblem ci-botanical-emblem-bottom" asset={props.asset} />}
-    {!title && interlude && <Ornament className="ci-botanical-scenegate" asset={props.gate} />}
-    {!title && interlude && props.gate && <GardenBlooms />}
+    {!title && interlude && <BotanicalDoors asset={props.gate} garden={garden} />}
+    {!title && interlude && props.gate && <>
+      <GardenBlooms />
+      <div className="ci-gate-butterflies"><GardenButterfly asset={butterfly} /><GardenButterfly asset={butterfly} distant /></div>
+    </>}
     <Ornament className="ci-botanical-emblem-flowers" asset={props.florals} />
     {!title && interlude && props.gate && <div className="ci-botanical-gate-light" aria-hidden="true" />}
   </div>;

@@ -753,13 +753,10 @@ test("Royal Botanical Heritage goes from editable starter to a personalized gues
       await expect.poll(() => cover.locator('[data-scene="landscape"]').evaluate(node => getComputedStyle(node).opacity)).toBe("1");
       await capture(view, "guest-landscape", "allow");
       await expect(cover.locator('[data-type="MONOGRAM"]')).toBeVisible({ timeout: 15000 });
-      await expect.poll(() => cover.locator(".ci-botanical-scenegate").evaluate(node => node.complete && node.naturalWidth > 0)).toBe(true);
-      await expect.poll(() => cover.locator('[data-type="MONOGRAM"]').evaluate(node => getComputedStyle(node).opacity)).toBe("1");
+      await expect.poll(() => cover.locator(".ci-gate-posts").evaluate(node => node.complete && node.naturalWidth > 0)).toBe(true);
+      await expect.poll(() => cover.locator(".ci-gate-leaf-left").evaluate(node => Math.abs(new DOMMatrix(getComputedStyle(node).transform).m13))).toBeGreaterThan(.3);
       await capture(view, "guest-monogram", "allow");
-      await expect(cover.locator('[data-type="TITLE_LOCKUP"]')).toBeVisible({ timeout: 9000 });
-      await expect.poll(() => cover.locator('[data-type="TITLE_LOCKUP"]').evaluate(node => getComputedStyle(node).opacity)).toBe("1");
-      await expect(cover.getByRole("heading", { name: "Dara Test & Maly Test" })).toBeVisible();
-      await capture(view, "guest-ceremonial-title", "allow");
+      await expect(cover.locator('[data-type="TITLE_LOCKUP"]')).toHaveCount(0);
     }
     await expect(view.getByRole("region", { name: "Invitation content" })).toBeFocused({ timeout: 12000 });
     await expect(view.getByRole("heading", { name: "Dara Test", exact: true })).toBeVisible();

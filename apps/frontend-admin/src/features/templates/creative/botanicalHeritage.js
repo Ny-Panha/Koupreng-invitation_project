@@ -55,7 +55,7 @@ const gallery = block("garden-gallery", "GALLERY", {
   asset: photo(8), assetTwo: photo(1), assetThree: photo(12), assetFour: photo(11),
   assetFive: photo(2), assetSix: photo(9), assetSeven: photo(3),
 }, section, { hostCanHide: true });
-const story = block("garden-letter", "GROUP", {}, paper, { hostCanHide: true, children: [
+const story = block("garden-letter", "GROUP", {}, { ...section, gap: 14 }, { hostCanHide: true, children: [
   block("garden-story", "STORY", { text: "Our story", textKm: "រឿងរ៉ាវរបស់យើង" }, { padding: 0 }),
   block("garden-divider", "ORNAMENT", { asset: asset("divider") }, { width: 50, padding: 0 }),
   block("garden-thanks-heading", "HEADING", { text: "With gratitude", textKm: "លិខិតថ្លែងអំណរគុណ" }, { padding: 0 }),
@@ -86,12 +86,12 @@ export function botanicalDocument(base) {
   return {
     ...base, navigation: true,
     theme: { background: "#e9e8dc", color: "#352e25", accent: "#702e43", font: "noto-serif-khmer" },
-    opening: { enabled: true, style: "botanical-cinematic", duration: 27000, artwork: asset("damask-paper"),
+    opening: { enabled: true, style: "botanical-cinematic", duration: 15000, artwork: asset("damask-paper"),
       title: "Wedding invitation", titleKm: "សិរីសួស្តីអាពាហ៍ពីពាហ៍",
       label: "Open invitation", labelKm: "សូមគោរពអញ្ចើញ" },
     host: { font: true, accent: true, motion: true, visibility: true },
     components: structuredClone([
-      cover, monogram, title,
+      cover, monogram,
       block("garden-paper", "GROUP", { editorialPaper: true, bird: asset("sunbird") },
         { padding: 0, gap: 28, background: "#e3e6d6", texture: asset("damask-paper"), repeatTexture: true }, { children: [
         invitation, block("garden-calendar", "COUNTDOWN", {}, section), agenda, venue, gift, gallery, story,
@@ -140,6 +140,6 @@ export function upgradeBotanicalDocument(document) {
   });
   return { ...document, components: upgrade(document.components), opening: {
     ...document.opening, artwork: document.opening.artwork || asset("damask-paper"),
-    duration: [4300, 24000].includes(document.opening.duration) ? 27000 : document.opening.duration,
+    duration: [4300, 24000, 27000].includes(document.opening.duration) ? 15000 : document.opening.duration,
   } };
 }

@@ -46,8 +46,6 @@ function BotanicalRoadMarker({ item, ceremonyArt = {} }) {
   const icon = item.iconKey === 'none' ? null : Object.hasOwn(ceremonyArt, iconKey) ? ceremonyArt[iconKey] : ceremonyArt.calendar;
   return <>
     <svg className="kp-botanical-road" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none">
-      <path className="kp-botanical-road-edge" d={curve} vectorEffect="non-scaling-stroke" />
-      <path className="kp-botanical-road-fill" d={curve} vectorEffect="non-scaling-stroke" />
       <path className="kp-botanical-road-center" d={curve} vectorEffect="non-scaling-stroke" />
     </svg>
     <span className="kp-botanical-road-stop" data-no-icon={!icon || undefined}>
