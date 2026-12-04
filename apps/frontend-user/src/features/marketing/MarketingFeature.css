@@ -3,30 +3,24 @@
    No essential content is initially hidden. Scroll motion has a static fallback. */
 
 .kp-landing {
-  --kp-deep: #1C3A32;
-  --kp-deep-hover: #142B25;
-  --kp-gold-ink: #8C6628;
-  --kp-emerald: #1C3A32;
-  --kp-emerald-deep: #142B25;
-  --kp-bg: #FDFCFA;
-  --kp-surface: var(--ui-theme-surface, #ffffff);
-  --kp-ink: var(--ui-theme-ink, #1E2824);
-  --kp-muted: var(--ui-theme-muted, #525F58);
-  --kp-border: #EAE3D7;
-  --kp-paper: #F7F3EC;
-  --kp-gold: var(--ui-theme-gold, #8C6628);
+  --kp-deep: #2E433A;
+  --kp-deep-hover: #22332C;
+  --kp-gold-ink: #77572C;
+  --kp-emerald: #2E433A;
+  --kp-emerald-deep: #22332C;
+  --kp-bg: var(--ui-theme-canvas, var(--ui-canvas, #fbf6ee));
+  --kp-surface: var(--ui-theme-surface, var(--ui-surface, #ffffff));
+  --kp-ink: var(--ui-theme-ink, var(--ui-ink, #1f2421));
+  --kp-muted: var(--ui-theme-muted, var(--ui-muted, #59615c));
+  --kp-border: var(--ui-theme-border, var(--ui-border, #e6dccb));
+  --kp-paper: var(--ui-theme-subtle, var(--ui-surface-subtle, #f6f1e9));
+  --kp-gold: var(--ui-theme-gold, #C3A26B);
   --kp-font: var(--ui-font, 'Kantumruy Pro', system-ui, sans-serif);
   --kp-display: 'Koupreng Editorial', Georgia, serif;
   color: var(--kp-ink);
   background: var(--kp-bg);
   font: 400 16px/1.8 var(--kp-font);
   overflow-x: clip;
-}
-
-:root[data-color-mode="dark"] .kp-landing {
-  --kp-bg: var(--ui-theme-canvas);
-  --kp-border: var(--ui-theme-border);
-  --kp-paper: var(--ui-theme-subtle);
 }
 
 .kp-landing h1,
@@ -1609,31 +1603,32 @@
 }
 .kp-landing[lang="en"] h2 { font-size: clamp(30px, 3.2vw, 42px); line-height: 1.18; }
 .kp-landing[lang="km"] h2 { font-size: clamp(26px, 2.8vw, 36px); line-height: 1.52; }
-.kp-landing .kp-section { max-width: 1240px; width: calc(100% - 64px); padding-block: 96px; }
+.kp-landing .kp-section { max-width: 1240px; width: calc(100% - 64px); padding-block: 80px; }
 
 /* Interactive Ceremony Anatomy (InvitationShowcase) */
-.kp-landing .kp-showcase { border-top: 1px solid var(--kp-border); gap: clamp(40px, 6vw, 84px); }
+.kp-landing .kp-showcase { border-top: 1px solid var(--kp-border); gap: clamp(32px, 5vw, 72px); }
 .kp-landing .kp-showcase-visual {
-  padding: 44px 32px;
-  border-radius: 24px;
+  padding: 28px;
+  border-radius: 18px;
   background: var(--kp-paper);
   border: 1px solid var(--kp-border);
   box-shadow: none;
   text-align: left;
 }
 .kp-anatomy-stage {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: 24px;
   align-items: center;
 }
 .kp-landing .kp-showcase-frame {
   width: 100%;
-  max-width: 300px;
-  height: 430px;
-  margin: 0 auto;
-  border-radius: 18px;
+  max-width: 260px;
+  height: 390px;
+  margin: 0;
+  border-radius: 16px;
   border: 1px solid var(--kp-border);
-  box-shadow: 0 24px 52px -24px rgba(24, 34, 28, 0.22);
+  box-shadow: 0 20px 44px -22px rgba(24, 34, 28, 0.28);
   background: var(--kp-surface);
 }
 .kp-showcase-cover-wrap {
@@ -1965,8 +1960,3 @@
 :root[data-color-mode="dark"] .kp-stage-controls button { background: var(--ui-theme-subtle); border-color: var(--ui-theme-border); color: var(--ui-theme-ink); }
 :root[data-color-mode="dark"] .kp-stage-controls button[aria-pressed="true"] { background: var(--ui-theme-action); color: var(--ui-theme-on-action); border-color: var(--ui-theme-action); }
 :root[data-color-mode="dark"] .kp-faq details { background: transparent; border-color: var(--ui-theme-border); }
-
-
-.kp-birthday-card {display:flex; align-items:center; gap:clamp(1.5rem,5vw,4rem); padding:1.5rem; background:#f5f0e8; color:#30271a; border-radius:1rem;}
-.kp-birthday-card img {width:clamp(96px,25vw,180px); height:auto; border-radius:.45rem;}
-.kp-birthday-card h3 {font:clamp(2rem,5vw,4rem)/1.2 Georgia,serif; margin:.25em 0;}

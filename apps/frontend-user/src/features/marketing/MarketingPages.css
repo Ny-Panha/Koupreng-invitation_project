@@ -94,101 +94,6 @@
 .kp-plan-skeleton { height: 460px; border: 1px solid var(--kp-border); border-radius: 14px; background: linear-gradient(var(--kp-surface-soft) 0 0) 28px 32px / 35% 24px no-repeat, linear-gradient(var(--kp-surface-soft) 0 0) 28px 88px / 50% 54px no-repeat, var(--kp-surface); }
 .kp-page-state { padding: 40px; border: 1px solid var(--kp-border); border-radius: 14px; background: var(--kp-surface); text-align: center; }
 .kp-page-state p { margin-block: 16px 24px; color: var(--kp-muted); }
-.kp-page-state--inline {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px 24px;
-  padding: 20px 24px;
-  text-align: left;
-  background: var(--kp-paper, #F7F3EC);
-}
-.kp-page-state--inline h2 { font-size: 18px; line-height: 1.5; }
-.kp-page-state--inline p { margin: 4px 0 0; font-size: 14px; }
-.kp-page-state--inline > .kp-button,
-.kp-page-state--inline > .kp-text-link { flex-shrink: 0; }
-
-/* Pricing Page Luxury Atelier Alignment & Additions */
-.kp-plans-page.kp-product-page {
-  --kp-bg: #FDFCFA;
-  --kp-paper: #F7F3EC;
-  --kp-border: #EAE3D7;
-  --kp-emerald: #1C3A32;
-  --kp-gold: #8C6628;
-  --kp-gold-ink: #8C6628;
-  background: var(--kp-bg);
-  padding-top: clamp(92px, 7.5vw, 114px);
-}
-:root[data-color-mode="dark"] .kp-plans-page.kp-product-page {
-  --kp-bg: var(--ui-theme-canvas);
-  --kp-paper: var(--ui-theme-subtle);
-  --kp-border: var(--ui-theme-border);
-}
-.kp-plans-masthead {
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  align-items: end;
-  gap: 20px 48px;
-  margin-bottom: 32px;
-  padding-bottom: 24px;
-}
-.kp-plans-masthead-side {
-  display: grid;
-  gap: 12px;
-  justify-items: start;
-  max-width: 44ch;
-  justify-self: end;
-}
-.kp-plans-masthead-side p { color: var(--kp-muted); font-size: 15.5px; line-height: 1.75; }
-.kp-plans-catalog-section { padding-bottom: 48px; }
-
-.kp-pricing-included { padding-bottom: 56px; }
-.kp-pricing-included-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  margin-bottom: 24px;
-}
-.kp-pricing-included-head h2 { font-size: clamp(20px, 2vw, 24px); }
-.kp-pricing-trust {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: var(--kp-paper);
-  border: 1px solid var(--kp-border);
-  color: var(--kp-ink);
-  font-size: 13px;
-  font-weight: 550;
-}
-.kp-pricing-trust svg { color: var(--kp-emerald); flex-shrink: 0; }
-.kp-included-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
-}
-.kp-included-item {
-  padding: 20px;
-  border-radius: 14px;
-  background: var(--kp-surface);
-  border: 1px solid var(--kp-border);
-}
-.kp-included-item svg { color: var(--kp-gold-ink); margin-bottom: 12px; }
-.kp-included-item h3 { font-size: 15.5px; line-height: 1.5; margin-bottom: 6px; }
-.kp-included-item p { font-size: 13.5px; line-height: 1.65; color: var(--kp-muted); }
-
-.kp-pricing-how { padding-bottom: 56px; }
-@media (max-width: 960px) {
-  .kp-included-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kp-plans-masthead { grid-template-columns: 1fr; }
-  .kp-plans-masthead-side { justify-self: start; }
-}
-@media (max-width: 560px) {
-  .kp-included-grid { grid-template-columns: 1fr; }
-}
 .kp-compare-table { overflow-x: auto; border: 1px solid var(--kp-border); border-radius: 14px; }
 .kp-compare-table table { width: 100%; border-collapse: collapse; background: var(--kp-surface); text-align: start; font-size: 15px; }
 .kp-compare-table th, .kp-compare-table td { padding: 20px; border-bottom: 1px solid var(--kp-border); vertical-align: middle; min-width: 160px; }
@@ -239,41 +144,12 @@
 .kp-contact-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .kp-contact-field { margin-bottom: 22px; min-width: 0; }
 .kp-contact-field label { display: block; font-size: 15px; font-weight: 550; margin-bottom: 8px; }
-.kp-contact-page.kp-product-page {
-  --kp-bg: #FDFCFA;
-  --kp-paper: #F7F3EC;
-  --kp-border: #EAE3D7;
-  --kp-emerald: #1C3A32;
-  --kp-gold: #8C6628;
-  --kp-gold-ink: #8C6628;
-  background: var(--kp-bg);
-  padding-top: clamp(92px, 7.5vw, 114px);
-}
-:root[data-color-mode="dark"] .kp-contact-page.kp-product-page {
-  --kp-bg: var(--ui-theme-canvas);
-  --kp-paper: var(--ui-theme-subtle);
-  --kp-border: var(--ui-theme-border);
-}
-.kp-contact-sla {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 18px !important;
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: var(--kp-paper);
-  border: 1px solid var(--kp-border);
-  color: var(--kp-muted);
-  font-size: 13px;
-  font-weight: 500;
-}
-.kp-contact-sla svg { color: var(--kp-gold-ink); flex-shrink: 0; }
 .kp-contact-field :is(input,select,textarea) { width: 100%; min-width: 0; min-height: 48px; padding: 11px 16px; border: 1px solid var(--ui-theme-control-border, #8e7b62); border-radius: 14px; background: var(--kp-surface); color: var(--kp-ink); font: 400 16px/1.7 var(--kp-font); transition: border-color .18s, box-shadow .18s; }
 .kp-contact-field select { padding-right: 40px; text-overflow: ellipsis; }
 .kp-contact-field :is(input,select,textarea):hover:not(:focus) { border-color: var(--kp-gold, #8c6628); }
 .kp-contact-field :is(input,select,textarea)::placeholder { color: var(--kp-muted); opacity: 1; }
 .kp-contact-field textarea { min-height: 156px; resize: vertical; }
-.kp-contact-field :is(input,select,textarea):focus { border-color: var(--kp-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--kp-focus) 16%, transparent); outline: none; }
+.kp-contact-field :is(input,select,textarea):focus { border-color: var(--kp-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--kp-focus) 16%, transparent); }
 .kp-contact-field--invalid :is(input,select,textarea) { border-color: var(--ui-theme-danger, #b91c1c); }
 .kp-field-error { font-size: 14px; color: var(--ui-theme-danger, #b91c1c); margin-top: 6px !important; }
 .kp-contact-hint { font-size: 14px; color: var(--kp-muted); margin-top: -12px !important; }

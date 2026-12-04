@@ -172,7 +172,7 @@ test("mobile drawer contains focus, changes language, closes and restores scroll
   await expect(page.locator("#public-mobile-navigation")).not.toBeVisible();
 });
 
-test("live categories, search and offline retry stay truthful", async ({ page }) => {
+test("live categories, search and offline retry stay truthful", async ({ page, isMobile }) => {
   const state = await fixture(page, { offline: true });
   await page.addInitScript(() => localStorage.setItem("koupreng.lang", "en"));
   await page.goto("/templates");
@@ -181,6 +181,7 @@ test("live categories, search and offline retry stay truthful", async ({ page })
   state.recover();
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByText("Free design", { exact: true })).toBeVisible();
+  if (isMobile) await page.getByRole("button", { name: "Filters", exact: true }).click();
   await page.getByRole("button", { name: "Modern", exact: true }).click();
   await expect(page.locator(".kp-design-card")).toHaveCount(1);
   await page.locator(".tp-category-buttons").getByRole("button", { name: "All", exact: true }).click();

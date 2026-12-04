@@ -29,8 +29,8 @@ export default function LandingHero({ copy }) {
 
         <p className="kp-hero-lead">
           {copy(
-            "ជ្រើសរើសគំរូប្រណិត បញ្ចូលព័ត៌មានមង្គលការ និងផ្ញើតំណភ្ជាប់ទៅកាន់ភ្ញៀវដោយទំនុកចិត្ត។ គ្រប់គ្រងការឆ្លើយតបយ៉ាងងាយស្រួលនៅកន្លែងតែមួយ។",
-            "Select an editorial Cambodian invitation, tailor your couple story and ceremony schedule, and follow guest RSVPs in one calm workspace."
+            "រចនាសំបុត្រអញ្ជើញ ផ្ញើជូនភ្ញៀវ និងតាមដានការឆ្លើយតប។",
+            "Design your invitation, send it to guests, and track their replies."
           )}
         </p>
 

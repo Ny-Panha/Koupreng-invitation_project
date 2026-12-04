@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, CheckCircle2, Send, LoaderCircle, MessageSquare, LayoutTemplate, Layers3, Clock } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Send, LoaderCircle, MessageSquare, LayoutTemplate, Layers3 } from "lucide-react";
 import { api } from "../../shared/api/httpClient";
 import { unwrap } from "../../shared/api/helpers";
 import { useLanguageStore } from "../../stores/useLanguageStore";
@@ -74,17 +74,8 @@ export default function ContactFeature() {
         </section>;
   return <div className="kp-product-page kp-contact-page" lang={lang}>
     <div className="kp-contact-layout">
-      <section className="kp-contact-intro" aria-labelledby="kp-contact-title">
-        <p className="kp-hero-kicker">
-          <span className="kp-hero-kicker-rule" aria-hidden="true" />
-          <span>{copy("នៅជាមួយអ្នក គ្រប់ជំហាន", "Here for your next step")}</span>
-        </p>
-        <h1 id="kp-contact-title">{copy("មានសំណួរ?\nយើងរីករាយជួយអ្នក។", "Have a question?\nWe’re happy to help.")}</h1>
-        <p className="kp-contact-lead">{copy("សួរអំពីគំរូ កញ្ចប់ ឬការប្រើប្រាស់ Koupreng។ ប្រាប់យើងពីអ្វីដែលអ្នកត្រូវការ។", "Questions about a design, a package or your invitation? Tell us what you need a hand with.")}</p>
-        <p className="kp-contact-sla">
-          <Clock size={15} aria-hidden="true" />
-          <span>{copy("ឆ្លើយតបក្នុងរយៈពេល 24 ម៉ោង · ភ្នំពេញ (GMT+7)", "Usually replies within 24 hours · Phnom Penh (GMT+7)")}</span>
-        </p>
+      <section className="kp-contact-intro" aria-labelledby="kp-contact-title"><p className="kp-page-label">{copy("នៅជាមួយអ្នក គ្រប់ជំហាន", "Here for your next step")}</p><h1 id="kp-contact-title">{copy("មានសំណួរ?\nយើងរីករាយជួយអ្នក។", "Have a question?\nWe’re happy to help.")}</h1><p className="kp-contact-lead">{copy("សួរអំពីគំរូ កញ្ចប់ ឬការប្រើប្រាស់ Koupreng។ ប្រាប់យើងពីអ្វីដែលអ្នកត្រូវការ។", "Questions about a design, a package or your invitation? Tell us what you need a hand with.")}</p>
+
       </section>
       <section className="kp-contact-panel" id="contact-form" aria-labelledby="kp-contact-form-title">
         {submitted ? <div ref={acceptance} tabIndex={-1} className="kp-contact-accepted" role="status" aria-live="polite"><CheckCircle2 size={44} strokeWidth={1.5} aria-hidden="true" /><h2 id="kp-contact-form-title">{copy("សូមអរគុណ សាររបស់អ្នកត្រូវបានទទួលហើយ។", "Thank you. Message received.")}</h2><p>{copy("សាររបស់អ្នកត្រូវបានទទួលសម្រាប់ផ្ញើទៅក្រុមការងារ។ យើងនឹងប្រើអ៊ីមែលដែលអ្នកបានផ្តល់ ដើម្បីឆ្លើយតប។", "Your message has been accepted for delivery to our team. We’ll use the email you provided to respond.")}</p><button type="button" className="kp-button" onClick={() => { setSubmitted(false); setFailure(null); requestAnimationFrame(() => form.current?.elements.namedItem("name")?.focus()); }}>{copy("ផ្ញើសារមួយទៀត", "Send another message")}</button><Link to="/templates" className="kp-text-link">{copy("មើលគំរូសន្លឹកការ", "Explore invitation designs")}</Link></div> : <form ref={form} onSubmit={submit} noValidate aria-busy={submitting}>
