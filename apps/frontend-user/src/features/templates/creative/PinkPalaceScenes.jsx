@@ -1,13 +1,15 @@
-import { CalendarDays, Flower2, Headphones, Heart, Languages, List, MapPin, Pause, Play, Sparkles, Volume2, VolumeX, X } from "lucide-react";
+import { CalendarDays, Headphones, Heart, Languages, List, MapPin, Pause, Play, Sparkles, Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "@/shared/hooks/usePrefersReducedMotion";
 import { formatEventDate, formatEventTime, resolveEvent } from "../shared/eventDateTime";
 import { WeddingCountdown } from "../shared/SaveTheDate";
-import { localizedCreativeText, safeCreativeAsset } from "./creativeDocument";
+import KhmerLunarDate from "../shared/KhmerLunarDate";
+import { localizedCreativeText, palaceOpeningTiming, safeCreativeAsset } from "./creativeDocument";
 import "./pink-palace.css";
 
 const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const art = name => `/creative-assets/pink-palace-${name}.webp`;
+const entranceGlints = [[49, 46], [40, 54], [56, 38], [31, 36], [65, 58], [56, 68], [24, 59], [74, 43], [45, 29], [70, 72]];
 const gardenBouquets = [
   ["canopy", "rose-canopy"],
   ["lower-left", "mauve-spray"], ["lower-right", "wine-spray"],
@@ -16,21 +18,25 @@ const gardenBouquets = [
 // Height, origin, flight pattern, reach, lift and duration.
 const gardenPaths = [
   [13, "left", "nectar", 19, 6, 8.8],
-  [22, "right", "nectar", 22, 7, 9.7],
+  [22, "right", "cross", 105, 7, 9.7],
   [36, "left", "nectar", 21, -8, 8.6],
   [46, "right", "cross", 105, 6, 11.8],
+  [49, "left", "nectar", 20, -4, 9.7],
   [55, "left", "nectar", 25, 6, 9.4],
   [61, "right", "nectar", 19, -5, 9.8],
   [70, "left", "nectar", 22, 6, 8.5],
+  [74, "right", "nectar", 20, 7, 10.7],
   [79, "right", "nectar", 23, -9, 10.6],
   [89, "left", "cross", 105, 5, 12.4],
   [94, "right", "nectar", 24, 8, 9.5],
 ];
 const gardenWildlife = [
-  ["bird", ["sunbird-emerald-flight", "sunbird-violet-flight"]],
-  ["butterfly", ["butterfly-morpho-flight", "butterfly-lacewing-flight"]],
+  ["bird", ["sunbird-emerald-flight", "sunbird-violet-flight"], ["bird-jade", "bird-amber", "bird-violet", "bird-carmine"]],
+  ["butterfly", ["butterfly-morpho-flight", "butterfly-lacewing-flight"], ["butterfly-azure", "butterfly-blush", "butterfly-copper", "butterfly-pearl"]],
 ];
-const flightStarts = [0, 3, 6];
+const closeFlightLanes = [1, 3, 10];
+const gardenGlints = [[12, 14], [7, 38], [16, 81], [24, 94], [37, 9], [46, 87],
+  [58, 14], [68, 78], [77, 10], [85, 93], [92, 24], [95, 72]];
 
 function firstGrapheme(value) {
   return segmenter.segment(value || "")[Symbol.iterator]().next().value?.segment?.toLocaleUpperCase() || "";
@@ -123,27 +129,28 @@ export function PalaceReadingFrame({ stage, motion }) {
   </>;
 }
 
-function PalaceFlight({ cover, kind, poses, group, lane }) {
-  const [route, setRoute] = useState(flightStarts[lane] + group);
+function PalaceFlight({ cover, kind, poses, variants, group, lane }) {
+  const [route, setRoute] = useState((lane + group) % gardenPaths.length);
   const [height, origin, pattern, reach, lift, duration] = gardenPaths[route];
   const side = group ? (origin === "left" ? "right" : "left") : origin;
-  const path = !cover && height < 80 ? "nectar" : pattern;
-  const image = art(poses[(route + lane) % poses.length]);
+  const close = closeFlightLanes.includes(lane);
+  const path = close ? pattern : "nectar";
+  const image = art(close ? poses[route % poses.length] : variants[route % variants.length]);
 
-  return <span key={route} className="pp-flight" data-creature={kind} data-side={side} data-path={path}
+  return <span key={route} className="pp-flight" data-creature={kind} data-side={side} data-path={path} data-distant={!close || undefined}
     onAnimationEnd={event => {
-      if (event.target === event.currentTarget) setRoute((route + flightStarts.length) % gardenPaths.length);
+      if (event.target === event.currentTarget) setRoute((route + (close ? 5 : 7)) % gardenPaths.length);
     }}
     style={{
-      "--pp-height": `${height + group * 2}%`, "--pp-lift": `${lift}svh`,
-      "--pp-reach": `${path === "cross" ? reach : Math.min(reach, cover ? 25 : 15)}cqi`,
-      "--pp-flight-size": `${(group ? 24 : 32) + lane * 4}px`,
-      "--pp-cycle": `${duration + group * 1.8}s`, "--pp-delay": `${lane * .55 + group * .7}s`,
-      "--pp-wingbeat": `${(group ? 440 : 250) + lane * (group ? 51 : 31)}ms`,
+      "--pp-height": `${height + group * 2}%`, "--pp-lift": `${lift * (close ? 1 : .75)}svh`,
+      "--pp-reach": `${path === "cross" ? reach : Math.min(reach, close && cover ? 25 : 13)}cqi`,
+      "--pp-flight-size": `${(close ? (group ? 22 : 29) : (group ? 13 : 18)) + (lane % 4) * 3}px`,
+      "--pp-cycle": `${duration + group * 1.45 + (close ? 0 : 2.1)}s`,
+      "--pp-delay": `${close ? (lane % 5) * .8 + group * .62 : 2.8 + lane * .64 + group * 1.4}s`,
+      "--pp-wingbeat": `${(group ? 384 : 220) + (lane % 4) * (group ? 37 : 23)}ms`,
     }}>
-    <span className="pp-flight-facing">
-      <span className="pp-wing-pose" data-pose="lift"><img src={image} alt="" decoding="async" draggable={false} /></span>
-      <span className="pp-wing-pose" data-pose="spread"><img src={image} alt="" decoding="async" draggable={false} /></span>
+    <span className="pp-flight-facing" data-wing-strip={close || undefined}>
+      <img src={image} alt="" decoding="async" draggable={false} />
     </span>
   </span>;
 }
@@ -170,23 +177,63 @@ function PalaceGarden({ cover = false, motion = true, settings }) {
     "mauve-spray": settings?.flowerLeftAccent, "rose-canopy": settings?.flowerCanopy, "wine-spray": settings?.flowerRightAccent,
     "corner-roses": settings?.flowerCorner,
   };
-  const bouquets = cover ? gardenBouquets : [...gardenBouquets, ["mid-left", "wine-spray"], ["mid-right", "mauve-spray"],
+  const coverBouquets = [
+    [safeCreativeAsset(settings?.flowerCanopy) ? "canopy" : "cover-drape", safeCreativeAsset(settings?.flowerCanopy) ? "rose-canopy" : "arch-floral-drape"],
+    ["head-left", "corner-roses"], ["head-center", "rose-canopy"], ["head-right", "corner-roses"],
+    safeCreativeAsset(settings?.flowerLeftAccent) ? ["lower-left", "mauve-spray"] : ["trail-left", "column-floral-trail"],
+    safeCreativeAsset(settings?.flowerRightAccent) ? ["lower-right", "wine-spray"] : ["trail-right", "column-floral-trail"],
+    ...(safeCreativeAsset(settings?.flowerCorner) ? [["corner-left", "corner-roses"], ["corner-right", "corner-roses"]] : []),
+  ];
+  const bouquets = cover ? coverBouquets : [...gardenBouquets, ["mid-left", "wine-spray"], ["mid-right", "mauve-spray"],
     ["late-left", "mauve-spray"], ["late-right", "wine-spray"]];
-  const hem = safeCreativeAsset(settings?.flowerHem);
+  const hem = safeCreativeAsset(settings?.flowerHem) || (cover ? art("rose-hem") : "");
   return <div ref={garden} className="pp-garden" data-cover={cover || undefined} data-move={animate || undefined} aria-hidden="true">
     {bouquets.map(([position, name]) => <img className="pp-spray" data-position={position} key={position}
       src={safeCreativeAsset(assets[name]) || art(name)} alt="" decoding="async" loading={cover ? "eager" : "lazy"} draggable={false} />)}
     {hem && <img className="pp-spray" data-position="hem" src={hem} alt="" decoding="async" draggable={false} />}
-    {animate && gardenWildlife.flatMap(([kind, poses], group) => flightStarts.map((route, lane) =>
-      <PalaceFlight key={`${kind}-${route}`} cover={cover} kind={kind} poses={poses} group={group} lane={lane} />))}
-    {animate && gardenPaths.filter((_, index) => index % 3 === 0).map(([height], index) =>
-      <Sparkles className="pp-garden-glint" key={height} size={13} strokeWidth={1.5}
-        style={{ "--pp-height": `${height + 3}%`, "--pp-offset": `${-index * 1.7}s`, "--pp-edge": index % 2 ? "91%" : "8%" }} />)}
+    {animate && gardenWildlife.flatMap(([kind, poses, variants], group) => gardenPaths.map(([height], lane) =>
+      <PalaceFlight key={`${kind}-${height}`} cover={cover} kind={kind} poses={poses} variants={variants} group={group} lane={lane} />))}
+    {animate && (cover ? gardenGlints.filter((_, index) => index % 2 === 0) : gardenGlints).map(([height, x], index) =>
+      <span className="pp-garden-glint" key={height}
+        style={{ "--pp-height": `${height}%`, "--pp-edge": `${x}%`,
+          "--pp-offset": `${-index * 1.9}s`, "--pp-glint-cycle": `${7.8 + (index % 4) * 1.1}s` }} />)}
   </div>;
 }
 
 export function PalaceDivider() {
-  return <div className="pp-divider" aria-hidden="true"><Flower2 size={17} strokeWidth={1.45} /></div>;
+  return <div className="pp-divider" aria-hidden="true">
+    <svg viewBox="0 0 84 28" width="62" height="22" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round">
+      {[false, true].map(mirror => <path key={String(mirror)} transform={mirror ? "translate(84 0) scale(-1 1)" : undefined}
+        d="M42 17C32 3 20 3 14 8c-7 6 0 16 7 11 4-3 0-8-4-6M5 16c-7 1-3 9 3 7 5-2 1-6-1-4M42 19c-6 3-15 5-18-1M31 8c3-1 6 0 8 3" />)}
+      <path d="M42 4c-7 5-6 10 0 15 6-5 7-10 0-15Z" />
+    </svg>
+  </div>;
+}
+
+export function PalaceCoupleNames({ content, copy }) {
+  const groom = content.groom || content.groomName;
+  const bride = content.bride || content.brideName;
+  if (!groom && !bride) return null;
+  return <div className="pp-formal-couple" data-pair={Boolean(groom && bride) || undefined}>
+    {groom && <div><span>{copy("The groom", "កូនប្រុសនាម")}</span><h3>{[content.groomHonorific, groom].filter(Boolean).join(" ")}</h3></div>}
+    {groom && bride && <span className="pp-couple-joining">{copy("&", "ជាគូនឹង")}</span>}
+    {bride && <div><span>{copy("The bride", "កូនស្រីនាម")}</span><h3>{[content.brideHonorific, bride].filter(Boolean).join(" ")}</h3></div>}
+  </div>;
+}
+
+export function PalaceFormalDate({ content, english, text }) {
+  const date = formatEventDate(content.eventDate, english);
+  const time = formatEventTime(content.eventTime, english);
+  return <div className="pp-formal-date">
+    {(date || time) && <h2>
+      {date && <time dateTime={content.eventDate}>{english ? date : `ថ្ងៃ${date}`}</time>}
+      {date && time && (english ? " at " : " វេលាម៉ោង ")}
+      {time && <span>{time}</span>}
+    </h2>}
+    <KhmerLunarDate content={content} english={english} className="pp-date-lunar" />
+    {text && !["The wedding day", "ថ្ងៃមង្គលការ"].includes(text) && <p>{text}</p>}
+    {content.venueName && <p>{content.venueName}</p>}
+  </div>;
 }
 
 export function PalaceOpening({ stage, opening, content, english, copy, phase, seek, editor, motion, action }) {
@@ -198,11 +245,9 @@ export function PalaceOpening({ stage, opening, content, english, copy, phase, s
   const names = palaceShortNames(content, english, monogram?.props).filter(Boolean);
   const guest = content.guest?.guestName || content.guestName;
   const duration = opening.duration ?? 8000;
-  const fraction = (key, fallback) => ((settings[key] ?? fallback) * duration) / 100;
-  const doorStart = fraction("doorStart", 18);
-  const doorEnd = fraction("doorEnd", 42);
-  const nameStart = Math.max(doorEnd - 80, fraction("nameStart", 43));
-  const nameEnd = Math.max(nameStart + duration * .105, fraction("nameHold", 71));
+  const { doorStart, doorEnd, nameStart, nameEnd, fade, handoff } = palaceOpeningTiming(duration, settings);
+  const zoomDuration = Math.max(240, handoff - doorEnd);
+  const lightStart = Math.max(doorEnd, handoff - 350);
   const doors = layers.filter(layer => ["door-left", "door-right"].includes(layer.props.slot));
   useLayoutEffect(() => {
     if (typeof seek !== "number") return;
@@ -217,13 +262,17 @@ export function PalaceOpening({ stage, opening, content, english, copy, phase, s
       "--pp-duration": `${duration}ms`, "--pp-door-start": `${doorStart}ms`,
       "--pp-door-duration": `${doorEnd - doorStart}ms`, "--pp-name-start": `${nameStart}ms`,
       "--pp-name-hold": `${nameEnd - nameStart}ms`, "--pp-name-end": `${nameEnd}ms`,
+      "--pp-zoom-start": `${doorEnd}ms`, "--pp-zoom-duration": `${zoomDuration}ms`,
+      "--pp-light-start": `${lightStart}ms`, "--pp-light-duration": `${Math.max(440, handoff + fade - lightStart)}ms`,
       "--pp-perspective": `${settings.perspective ?? 860}px`, "--pp-angle": `${settings.doorAngle ?? 78}deg`,
       "--pp-travel": `${settings.doorTravel ?? 62}%`, "--pp-easing": settings.easing || "ease-in-out",
       "--pp-name-font": `var(--creative-font-${english ? settings.englishFont || "great-vibes" : settings.khmerFont || "moulpali"})`,
     }}>
-    <PalaceFrame stage={stage} selectable={editor} />
-    <div className="pp-door-aperture" aria-hidden="true">{doors.map(layer => <PalaceArtwork key={layer.id} layer={layer} selectable={editor} />)}</div>
-    <PalaceGarden cover motion={motion} settings={settings} />
+    <div className="pp-forward-scene">
+      <PalaceFrame stage={stage} selectable={editor} />
+      <div className="pp-door-aperture" aria-hidden="true">{doors.map(layer => <PalaceArtwork key={layer.id} layer={layer} selectable={editor} />)}</div>
+      <PalaceGarden cover motion={motion} settings={settings} />
+    </div>
     <div className="pp-closed-copy" inert={playing || undefined} aria-hidden={playing || undefined}>
       <div className="pp-closed-title">
         <PalaceMonogram node={monogram} content={content} english={english} copy={copy} selectable={editor} />
@@ -247,16 +296,21 @@ export function PalaceOpening({ stage, opening, content, english, copy, phase, s
       <p>{localizedCreativeText(settings, english, "caption") || "Save the Date"}</p>
       {content.eventDate && <time dateTime={content.eventDate}>{formatEventDate(content.eventDate, english)}</time>}
     </div>}
-    {playing && <div className="pp-dissolve" aria-hidden="true" />}
+    {playing && <div className="pp-dissolve" aria-hidden="true">
+      {entranceGlints.map(([left, top], index) => <i key={left} className="pp-entrance-glint" style={{
+        left: `${left}%`, top: `${top}%`, "--pp-glint-delay": `${index * 28}ms`, "--pp-glint-size": `${6 + index % 4 * 3}px`,
+      }} />)}
+    </div>}
   </div>;
 }
 
-export function PalaceCountdown({ content, props, copy, english }) {
+export function PalaceCountdown({ content, props, copy, english, showLunarDate }) {
   const event = resolveEvent(content);
   const heading = localizedCreativeText(props, english) || copy("Counting Down to the Big Day", "រាប់ថយក្រោយដល់ថ្ងៃមង្គលការ");
   return <div className="pp-countdown">
     <h2>{heading}</h2>
     {event.validDate && <time dateTime={event.date}>{formatEventDate(event.date, english)}</time>}
+    {showLunarDate && <KhmerLunarDate date={event.date} english={english} />}
     {event.instant !== null && <WeddingCountdown instant={event.instant} english={english} numerals={english ? "latin" : "khmer"}
       completed={<span className="pp-married"><span className="pp-celebration-icon"><Sparkles size={22} aria-hidden="true" /></span>
         <strong>{localizedCreativeText(props, english, "completed") || copy("We’re married!", "យើងបានរៀបអាពាហ៍ពិពាហ៍ហើយ!")}</strong></span>} />}

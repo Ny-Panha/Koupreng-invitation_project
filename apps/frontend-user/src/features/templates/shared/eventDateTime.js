@@ -1,3 +1,4 @@
+import khmerCalendar from '@thyrith/momentkh';
 import { validProgramDate } from './program';
 
 export const DEFAULT_EVENT_TIMEZONE = 'Asia/Phnom_Penh';
@@ -79,6 +80,17 @@ export function countdownParts(target, now = Date.now()) {
 
 export function formatNumerals(value, numerals = 'latin') {
   return numerals === 'khmer' ? String(value).replace(/\d/g, digit => '០១២៣៤៥៦៧៨៩'[Number(digit)]) : String(value);
+}
+
+export function formatKhmerLunarDate(date) {
+  if (!validProgramDate(date)) return '';
+  const [year, month, day] = date.split('-').map(Number);
+  try {
+    const lunar = khmerCalendar.format(khmerCalendar.fromGregorian(year, month, day));
+    return `ត្រូវហ្នឹង${lunar.replace('ខែកត្ដិក', 'ខែកត្តិក')}`;
+  } catch {
+    return '';
+  }
 }
 
 // Format a saved wall time without involving the device timezone. Legacy time

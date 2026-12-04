@@ -4,6 +4,7 @@ import InvitationLightbox from '../../shared/Gallery/InvitationLightbox';
 import IllustratedMap from '@/features/templates/shared/IllustratedMap';
 import { useCinematicOpening } from "../../shared/Openings/cinematicOpeningContext";
 import SaveTheDate from '../../shared/SaveTheDate';
+import KhmerLunarDate from '../../shared/KhmerLunarDate';
 import AuthoredClosing from '../../shared/AuthoredClosing';
 import InvitationBranding from '../../shared/InvitationBranding';
 import { authoredHeadingStyle, isLocalTemplateFont } from '../../shared/templateTypography';
@@ -460,7 +461,8 @@ export default function DigitalYesLayout({
               </div>
             </div>
 
-            {isEnabled("countdown") && <div className="pt-2 text-center"><SaveTheDate content={tpl} /></div>}
+            <KhmerLunarDate content={tpl} />
+            {isEnabled("countdown") && <div className="pt-2 text-center"><SaveTheDate content={tpl} showLunarDate={false} /></div>}
 
             {/* Schedule Section */}
             {isEnabled("schedule") && (

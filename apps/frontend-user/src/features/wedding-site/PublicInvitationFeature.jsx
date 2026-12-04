@@ -305,10 +305,9 @@ export default function PublicInvitationPage() {
         () => (invitation ? publicInvitationToDraft(invitation, media) : null),
         [invitation, media]
     );
-    const creativeLocaleControl = useMemo(() => {
-        const document = readCreativeDocument(rawDraft?.creativeDocument);
-        return isBotanicalPresentation(document) || isPalacePresentation(document);
-    }, [rawDraft?.creativeDocument]);
+    const creativeDocument = useMemo(() => readCreativeDocument(rawDraft?.creativeDocument), [rawDraft?.creativeDocument]);
+    const palace = isPalacePresentation(creativeDocument);
+    const creativeLocaleControl = palace || isBotanicalPresentation(creativeDocument);
     const legacyBilingualBotanical = creativeLocaleControl && !rawDraft?.localizedContentV1 && rawDraft?.languageMode === "BOTH";
     // Locale is a view-only projection over the already fetched payload. It must
     // never clear the payload or flip the remote loading state.
@@ -430,6 +429,7 @@ export default function PublicInvitationPage() {
                         inviteToken={inviteToken}
                         accessToken={effectiveAccessToken}
                         languageMode={publicDraft.languageMode}
+                        appearance={palace ? "palace" : undefined}
                         rsvpDeadline={publicDraft.rsvpDeadline || invitation?.rsvpDeadline}
                         maxGuests={invitation?.maxGuestsPerInvite || publicDraft?.maxGuestsPerInvite}
                     />

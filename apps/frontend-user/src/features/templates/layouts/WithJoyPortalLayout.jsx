@@ -4,6 +4,7 @@ import InvitationLabel from '@/features/templates/shared/InvitationLabel';
 import IllustratedMap from '@/features/templates/shared/IllustratedMap';
 import { safeDirections, safeImageUrl } from '../shared/invitationFeatures';
 import SaveTheDate from '../shared/SaveTheDate';
+import KhmerLunarDate from '../shared/KhmerLunarDate';
 import AuthoredClosing from '../shared/AuthoredClosing';
 import InvitationBranding from '../shared/InvitationBranding';
 import AuthoredFamilies from '../shared/AuthoredFamilies';
@@ -188,11 +189,12 @@ export default function WithJoyPortalLayout({
             {groom} <span style={{ color: "var(--wj-accent)" }}>&amp;</span> {bride}
           </h1>
           <p className="wj-hero-date">{dateText}</p>
+          <KhmerLunarDate content={effectiveContent} />
           {effectiveContent.messageTitle && <h2>{effectiveContent.messageTitle}</h2>}
           {effectiveContent.message && <p>{effectiveContent.message}</p>}
           <AuthoredFamilies content={effectiveContent} />
 
-          {isEnabled("countdown") && <SaveTheDate content={effectiveContent} />}
+          {isEnabled("countdown") && <SaveTheDate content={effectiveContent} showLunarDate={false} />}
         </div>
       </section>
 

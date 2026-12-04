@@ -930,6 +930,32 @@ test("Pink Palace Editorial publishes an independent design and renders a person
     }
     expect(await discovery.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   }
+  await discovery.setViewportSize({ width: 390, height: 844 });
+  await discovery.emulateMedia({ reducedMotion: "reduce" });
+  await expect(discovery.locator(".pp-guest-plaque")).toHaveText("លោក រ៉ាន់ ខេវិន និងគ្រួសារ");
+  await expect(discovery.locator(".pp-guest-plaque strong")).toHaveCSS("font-family", /Creative Kantumruy Pro/);
+  const phnomPenh = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Phnom_Penh", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const demoDate = new Date(Date.parse(`${phnomPenh}T00:00:00Z`) + 20 * 86400000).toISOString().slice(0, 10);
+  await discovery.locator(".pp-open").press("Enter");
+  await expect(discovery.locator(".pp-formal-date time")).toHaveAttribute("datetime", demoDate);
+  await expect(discovery.locator(".pp-formal-date h2")).toContainText("វេលាម៉ោង ៥:៣០ ល្ងាច");
+  await expect(discovery.locator(".pp-date-lunar")).toHaveText(/^ត្រូវហ្នឹងថ្ងៃ.*ពុទ្ធសករាជ [០-៩]{4}$/);
+  const firstDay = discovery.locator(".kp-program-day").first();
+  await expect(firstDay.locator(".pp-agenda-stream")).toHaveCount(1);
+  await expect(firstDay.locator("h4").first()).toHaveCSS("font-family", /Creative Moulpali/);
+  await expect(firstDay.locator(".pp-agenda-stream")).toHaveAttribute("d", /^M[^M]+C[^M]+C/);
+  await expect(discovery.locator(".pp-demo-wishes li")).toHaveCount(3);
+  await expect(discovery.locator(".pp-demo-gift img")).toHaveAttribute("src", /pink-palace-demo-gift-qr[.]webp$/);
+  const rsvp = discovery.locator('.pub-rsvp-live[data-appearance="palace"]');
+  await rsvp.getByLabel("ឈ្មោះភ្ញៀវ", { exact: true }).fill("ភ្ញៀវគំរូ");
+  await rsvp.getByRole("button", { name: "បន្ថែមចំនួនភ្ញៀវ" }).click();
+  await expect(rsvp.getByRole("spinbutton")).toHaveValue("2");
+  await rsvp.getByText("មិនអាចចូលរួម", { exact: true }).click();
+  await expect(rsvp.getByRole("radio", { name: "មិនអាចចូលរួម", exact: true })).toBeChecked();
+  await expect(rsvp.getByRole("spinbutton")).toBeDisabled();
+  await rsvp.getByRole("button", { name: "ផ្ញើ RSVP" }).click();
+  await expect(rsvp.getByRole("status")).toContainText("នេះជាគំរូ");
+  await expect(rsvp.locator("#rsvp-checkin-qr")).toHaveCount(0);
   await discovery.close();
 
   const input = { templateId: id, title: "Dara and Soriya", eventType: "WEDDING", eventDate: "2028-11-19", eventTime: "17:00",
@@ -954,9 +980,11 @@ test("Pink Palace Editorial publishes an independent design and renders a person
   const cover = view.locator(".pp-opening");
   await expect(cover.getByText("Honored Palace Guest", { exact: true })).toBeVisible();
   await expect(cover.locator(".pp-cover-meta svg")).toHaveCount(2);
-  await expect(cover.locator('[data-creature="bird"]')).toHaveCount(3);
-  await expect(cover.locator('[data-creature="butterfly"]')).toHaveCount(3);
-  await expect(cover.locator('[data-position="hem"]')).toHaveCount(0);
+  await expect(cover.locator('[data-creature="bird"]')).toHaveCount(12);
+  await expect(cover.locator('[data-creature="butterfly"]')).toHaveCount(12);
+  await expect(cover.locator('[data-position="cover-drape"], [data-position^="trail"]')).toHaveCount(3);
+  await expect(cover.locator('[data-position="hem"]')).toBeAttached();
+  const outerBackground = await view.locator(".creative-invitation").evaluate(node => getComputedStyle(node).backgroundColor);
   await expect.poll(() => view.locator("audio").evaluate(node => node.paused)).toBe(true);
   const audit = await new AxeBuilder({ page: view }).include(".pp-opening").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(audit.violations.map(violation => violation.id)).toEqual([]);
@@ -964,7 +992,21 @@ test("Pink Palace Editorial publishes an independent design and renders a person
   await cover.getByRole("button", { name: "Open invitation" }).press("Enter");
   await expect(view.getByRole("button", { name: "Skip opening" })).toBeFocused();
   await expect(cover.locator(".pp-names strong")).toHaveText(["Dara", "Soriya"]);
+  await expect(cover.locator(".pp-forward-scene")).toHaveCSS("animation-name", "pp-frame-forward");
+  await expect(cover.locator(".pp-entrance-glint")).toHaveCount(10);
+  const details = view.locator(".ci-composition");
+  const stagedDetails = await details.elementHandle();
+  await expect(details).toHaveAttribute("inert", "");
   await expect(view.getByRole("region", { name: "Invitation content" })).toBeFocused({ timeout: 12000 });
+  expect(await details.evaluate((node, staged) => node === staged && !node.inert, stagedDetails)).toBe(true);
+  await expect(view.locator(".pp-formal-date h2")).toHaveText("19 November 2028 at 5:00 PM");
+  await expect(view.locator(".pp-date-lunar")).toHaveCount(0);
+  await expect(view.locator(".pp-demo-wishes, .pp-demo-gift")).toHaveCount(0);
+  await stagedDetails.dispose();
+  expect(await view.locator(".creative-invitation").evaluate(node => getComputedStyle(node).backgroundColor)).toBe(outerBackground);
+  const formalOrder = await details.locator(".ci-group[data-palace-formal] > *").evaluateAll(nodes => nodes.map(node => node.id || node.className));
+  expect(formalOrder).toEqual(["design-palace-family", "design-palace-intro-title", "design-palace-wording", "pp-formal-couple",
+    "design-palace-date-divider", "design-palace-event-date"]);
   const readingInsets = await view.locator(".pp-reading-content").evaluate(node => {
     const reading = node.getBoundingClientRect();
     const composition = node.parentElement.getBoundingClientRect();
@@ -995,7 +1037,9 @@ test("Pink Palace Editorial publishes an independent design and renders a person
   await pauseEffects.click();
   await expect(view.locator(".pp-flight")).toHaveCount(0);
   await pauseEffects.click();
-  await expect(view.locator(".pp-flight")).toHaveCount(6);
+  await expect(view.locator('.pp-flight[data-creature="bird"]')).toHaveCount(12);
+  await expect(view.locator('.pp-flight[data-creature="butterfly"]')).toHaveCount(12);
+  await expect(view.locator(".pp-garden-glint")).toHaveCount(12);
   await expect(view.locator('.ci-composition img[src*="pink-palace-memory"]')).toHaveCount(0);
   await expect.poll(() => view.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   await capture(view, "pink-palace-guest-invitation");

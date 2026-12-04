@@ -5,6 +5,7 @@ import { calendarMonth, formatEventDate, formatNumerals, resolveEvent, shiftMont
 import { buildEventCalendar } from './eventCalendarExport';
 import './event-sections.css';
 import DatePresentation from './DatePresentation';
+import KhmerLunarDate from './KhmerLunarDate';
 
 export function WeddingCountdown({ instant, english, numerals, style = 'theme', completed }) {
   const count = useCountdown(instant);
@@ -52,7 +53,7 @@ export function AddToCalendar({ content, english }) {
 }
 
 // Lives in the existing countdown slot, with each template retaining its wrapper.
-export default function SaveTheDate({ content = {}, english = String(content.languageMode).toLowerCase() === 'en', heading = true }) {
+export default function SaveTheDate({ content = {}, english = String(content.languageMode).toLowerCase() === 'en', heading = true, showLunarDate = true }) {
   const settings = content.saveTheDate || {};
   const event = resolveEvent(content);
   const numerals = settings.numerals || (english ? 'latin' : 'khmer');
@@ -64,6 +65,7 @@ export default function SaveTheDate({ content = {}, english = String(content.lan
     {event.validDate ? <>
       <p className="kp-save-date-date"><time dateTime={event.date}>{formatEventDate(event.date, english, numerals, { weekday: 'long' })}</time></p>
       {settings.showTime !== false && event.time && <p>{formatNumerals(event.time, numerals)} · {event.timezone}</p>}
+      {showLunarDate && <KhmerLunarDate date={event.date} english={english} />}
       {settings.showVenue && <p>{content.venueName || content.venue?.name}</p>}
       {(settings.showCountdown ?? content.showCountdown ?? true) && event.instant !== null && <WeddingCountdown instant={event.instant} english={english} numerals={numerals} style={settings.countdownStyle || 'theme'} />}
       {event.time && event.instant === null && <p>{english ? 'Event time will be confirmed.' : 'ម៉ោងកម្មវិធីនឹងត្រូវបានបញ្ជាក់។'}</p>}

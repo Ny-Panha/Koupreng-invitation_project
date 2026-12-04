@@ -6,7 +6,7 @@ All frame, door, flower, paper and synthetic couple art was generated with OpenA
 
 | Asset | Dimensions | Bytes | Alpha | Role |
 | --- | ---: | ---: | :---: | --- |
-| `pink-palace-poster.webp` | 390 × 844 | 73,984 | No | Frame |
+| `pink-palace-poster.webp` | 390 × 844 | 71,872 | No | Frame |
 | `pink-palace-bouquet-left.webp` | 486 × 357 | 72,410 | Yes | Botanical |
 | `pink-palace-bouquet-right.webp` | 476 × 312 | 60,630 | Yes | Botanical |
 | `pink-palace-cornice.webp` | 545 × 545 | 65,336 | No | Frame |
@@ -49,8 +49,13 @@ All frame, door, flower, paper and synthetic couple art was generated with OpenA
 | `pink-palace-sunbird-violet-flight.webp` | 448 × 112 | 14,994 | Yes | Four-pose wildlife strip |
 | `pink-palace-butterfly-morpho-flight.webp` | 448 × 112 | 17,236 | Yes | Four-pose wildlife strip |
 | `pink-palace-butterfly-lacewing-flight.webp` | 448 × 112 | 19,898 | Yes | Four-pose wildlife strip |
+| `pink-palace-arch-floral-drape.webp` | 1120 × 373 | 105,126 | Yes | Botanical |
+| `pink-palace-column-floral-trail.webp` | 284 × 620 | 68,274 | Yes | Botanical |
+| `pink-palace-demo-gift-qr.webp` | 720 × 720 | 174,098 | No | Owner-provided live gift QR for the public demo |
 
-The 43 WebP files total 2,104,290 bytes. The bottom garland remains available in the Studio. The default cover uses separate floral arrangements in the bottom corners. Four transparent strips provide the wing poses used during live flight. The gallery requests its images as the guest approaches them.
+The default cover joins a continuous rose arch, vertical column trails and the proportional bottom garland. The Studio can substitute its own floral artwork. The original ImageGen prompts specified cream and muted cherry roses, blush ranunculus, lavender flowers, sage foliage, and clear space for live text. Four transparent strips provide the wing poses used during live flight. The gallery requests its images as the guest approaches them.
+
+The owner explicitly approved publishing the live ABA code in the public demo and GitHub. The lossless WebP uses the QR portion of the supplied image with a white quiet zone. The demo identifies it as a live payment code. It is outside the reusable Creative Studio asset catalog and is selected by the demo renderer independently from published guest payment settings.
 
 The built-in ImageGen prompts specified an isolated diagonal arrangement of dusty cherry roses, ivory lisianthus, peach ranunculus and mauve sweet peas for the palace corners, and a shallow horizontal blush and ivory rose garland with larger floral clusters at either end. Separate transparent atlases generated four wing poses each for emerald and violet sunbirds, and for blue morpho and amber lacewing butterflies. Each strip preserves a steady body position while the wings move.
 

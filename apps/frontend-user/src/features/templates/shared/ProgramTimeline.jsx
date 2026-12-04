@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import { programDayAnchor, programDayHeading, visibleProgramDays, PROGRAM_PERIODS } from './program';
 import { formatEventDate, formatEventTime, formatNumerals } from './eventDateTime';
 import './event-sections.css';
@@ -6,19 +7,67 @@ import PalaceCeremonyIcon from './PalaceCeremonyIcon';
 import { invitationStyles } from './invitationStyles';
 import './invitation-styles.css';
 
+function PalaceAgendaRoad({ children }) {
+  const list = useRef(null);
+  const route = useRef(null);
+  const [road, setRoad] = useState(null);
+  useLayoutEffect(() => {
+    const element = list.current;
+    const track = route.current;
+    const markers = Array.from(element.querySelectorAll('.pp-agenda-marker'));
+    const measure = () => {
+      const width = element.clientWidth;
+      const height = element.offsetHeight;
+      if (!width || !height || !markers.length) return;
+      const middle = (markers[0].offsetLeft + (markers[1]?.offsetLeft ?? width / 2)) / 2;
+      const points = [{ x: middle, y: 0 }, ...markers.map(marker => ({
+        x: marker.offsetLeft,
+        y: marker.parentElement.offsetTop + marker.offsetTop,
+      })), { x: middle, y: height }];
+      const path = points.slice(1).reduce((curve, to, index) => {
+        const from = points[index];
+        const bend = (to.y - from.y) * .58;
+        return `${curve} C${from.x} ${from.y + bend} ${to.x} ${to.y - bend} ${to.x} ${to.y}`;
+      }, `M${middle} 0`);
+      setRoad(previous => previous?.path === path && previous.width === width && previous.height === height ? previous : { width, height, path });
+    };
+    measure();
+    const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
+    resize?.observe(element);
+    markers.forEach(marker => resize?.observe(marker.parentElement));
+    const visibility = typeof IntersectionObserver === 'function' ? new IntersectionObserver(([entry]) => {
+      track.toggleAttribute('data-flowing', entry.isIntersecting);
+    }, { rootMargin: '100px 0px' }) : null;
+    visibility?.observe(track);
+    return () => {
+      resize?.disconnect();
+      visibility?.disconnect();
+    };
+  }, [children]);
+  return <div ref={route} className="pp-agenda-route">
+    {road && <svg viewBox={`0 0 ${road.width} ${road.height}`} preserveAspectRatio="none" fill="none" className="pp-agenda-curve" aria-hidden="true">
+      <path className="pp-agenda-riverbed" d={road.path} vectorEffect="non-scaling-stroke" />
+      <path className="pp-agenda-stream" d={road.path} vectorEffect="non-scaling-stroke" />
+      <path className="pp-agenda-flow" d={road.path} vectorEffect="non-scaling-stroke" />
+    </svg>}
+    <ol ref={list} className="kp-timeline">{children}</ol>
+  </div>;
+}
+
 export default function ProgramTimeline({ content = {}, english = String(content.languageMode).toLowerCase() === 'en', days: suppliedDays, idPrefix, naturalTime = false, ceremonyArt, appearance }) {
   const numerals = content.saveTheDate?.numerals || (english ? 'latin' : 'khmer');
   const bilingual = ['both', 'bilingual'].includes(String(content.languageMode).toLowerCase());
   const days = suppliedDays || visibleProgramDays(content);
   const time = value => naturalTime ? formatEventTime(value, english, numerals) : formatNumerals(value, numerals);
-  if (!days.length) return null;
   const style = appearance || (content.invitationStyleV1 ? invitationStyles(content).program : null);
+  const Timeline = style === 'palace-road' ? PalaceAgendaRoad : 'ol';
+  if (!days.length) return null;
   return <div className={`kp-program${style ? ` kp-program--${style}` : ''}`} data-program-style={style || undefined} lang={english ? 'en' : 'km'}>{days.map((day, index) => <div className="kp-program-day" key={day.id} id={idPrefix ? programDayAnchor(idPrefix, day.id) : undefined} tabIndex={idPrefix ? -1 : undefined}>
     <h3 className="kp-program-day-title">{!(style === 'gold-curve' && day.resolvedDate && !day.title && !(english ? day.titleEn : day.titleKm)) && programDayHeading(day, index, english, value => formatNumerals(value, numerals))}
       {day.resolvedDate && <time dateTime={day.resolvedDate}>{formatEventDate(day.resolvedDate, english, numerals, { weekday: 'long' })}</time>}
       {bilingual && !english && day.titleEn && <span lang="en">{day.titleEn}</span>}
     </h3>
-    <ol className="kp-timeline">{day.items.filter(item => item.enabled !== false).map((item, rowIndex) => {
+    <Timeline className="kp-timeline">{day.items.filter(item => item.enabled !== false).map((item, rowIndex) => {
       const timeLabel = <span className="kp-timeline-time"><span>{time(item.time || '')}</span>{item.endTime && <><span aria-hidden="true">–</span><span>{time(item.endTime)}</span></>}{item.period && <small>{PROGRAM_PERIODS[item.period]?.[english ? 1 : 0] || item.period}</small>}</span>;
       const entry = <div className="kp-timeline-copy"><h4>{(english ? item.titleEn : item.titleKm) || item.title || item.titleEn}</h4>
         {bilingual && !english && item.titleEn && <p lang="en">{item.titleEn}</p>}
@@ -32,9 +81,6 @@ export default function ProgramTimeline({ content = {}, english = String(content
       </li>;
       if (style === 'palace-road') return <li key={item.id}>
         <span className="pp-agenda-marker" aria-hidden="true">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" className="pp-agenda-curve">
-            <path d="M50 -.5C50 17 80 23 80 50S50 81 50 100.5" vectorEffect="non-scaling-stroke" />
-          </svg>
           {item.iconKey !== "none" && <span className="pp-agenda-icon"><PalaceCeremonyIcon name={item.iconKey} /></span>}
         </span>
         <div className="pp-agenda-entry">{timeLabel}{entry}</div>
@@ -46,7 +92,7 @@ export default function ProgramTimeline({ content = {}, english = String(content
             : <CeremonyIcon iconKey={item.iconKey} />
         )}</span>{entry}
       </li>;
-    })}</ol>
+    })}</Timeline>
   </div>)}</div>;
 }
 

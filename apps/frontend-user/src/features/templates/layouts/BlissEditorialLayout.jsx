@@ -5,6 +5,7 @@ import Modal from '@/shared/ui/Modal';
 import IllustratedMap from '@/features/templates/shared/IllustratedMap';
 import { safeDirections, safeImageUrl } from '../shared/invitationFeatures';
 import SaveTheDate from '../shared/SaveTheDate';
+import KhmerLunarDate from '../shared/KhmerLunarDate';
 import AuthoredClosing from '../shared/AuthoredClosing';
 import InvitationBranding from '../shared/InvitationBranding';
 import AuthoredFamilies from '../shared/AuthoredFamilies';
@@ -174,6 +175,7 @@ export default function BlissEditorialLayout({
             {bride}
           </h1>
           <p className="bliss-editorial-date">{dateText}</p>
+          <KhmerLunarDate content={effectiveContent} />
           <AuthoredFamilies content={effectiveContent} />
           <blockquote className="bliss-quote">
             {effectiveContent.messageTitle && <p>{effectiveContent.messageTitle}</p>}
@@ -188,7 +190,7 @@ export default function BlissEditorialLayout({
       </section>
 
       {/* Editorial Program Section */}
-      {isEnabled("countdown") && <section className="bliss-section"><SaveTheDate content={effectiveContent} /></section>}
+      {isEnabled("countdown") && <section className="bliss-section"><SaveTheDate content={effectiveContent} showLunarDate={false} /></section>}
       {isEnabled("schedule") && (
         <section id="editorial-program" className="bliss-section">
           <div className="bliss-section-heading">

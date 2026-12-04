@@ -5,6 +5,7 @@ import { Calendar, MapPin, Heart } from "lucide-react";
 import { normalizeTemplateViewModel } from "../../model/templateModel";
 import CoverBackground from "../../shared/Openings/CoverBackground";
 import SaveTheDate from '../../shared/SaveTheDate';
+import KhmerLunarDate from '../../shared/KhmerLunarDate';
 import ProgramTimeline from '../../shared/ProgramTimeline';
 import GalleryGrid from "../../shared/Gallery/GalleryGrid";
 import RsvpContainer from "../../shared/RSVP/RsvpContainer";
@@ -96,7 +97,8 @@ export default function DefaultTemplateLayout({
         {/* Countdown */}
         <div style={{ margin: "2rem auto", padding: "1.5rem", background: "#fff", borderRadius: "16px", boxShadow: "0 4px 20px rgba(0,0,0,0.04)" }}>
           <h3 style={{ fontSize: "0.95rem", color: "#4b5563", marginBottom: "1rem", fontWeight: "600" }}><InvitationLabel value={"រាប់ថយក្រោយដល់ថ្ងៃពិសេស"} /></h3>
-          {tpl.enabledSections?.countdown !== false && <SaveTheDate content={tpl} />}
+          <KhmerLunarDate content={tpl} />
+          {tpl.enabledSections?.countdown !== false && <SaveTheDate content={tpl} showLunarDate={false} />}
         </div>
 
         {/* Schedule */}

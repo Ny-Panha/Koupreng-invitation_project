@@ -28,6 +28,17 @@ export function isBotanicalPresentation(document) {
     .some(node => node.type === "ORNATE_COVER" && node.props.scalloped === true);
 }
 
+export function palaceOpeningTiming(duration, settings = {}) {
+  const fraction = (key, fallback) => ((settings[key] ?? fallback) * duration) / 100;
+  const doorStart = fraction("doorStart", 18);
+  const doorEnd = fraction("doorEnd", 42);
+  const nameStart = Math.max(doorEnd - 80, fraction("nameStart", 43));
+  const nameEnd = Math.max(nameStart + duration * .105, fraction("nameHold", 71));
+  const fade = Math.min(1000, duration * .18);
+  const handoff = Math.max(0, Math.min(nameEnd + 130, duration - fade));
+  return { doorStart, doorEnd, nameStart, nameEnd, fade, handoff };
+}
+
 export function isPalacePresentation(document) {
   return document?.opening?.style === PALACE_OPENING;
 }

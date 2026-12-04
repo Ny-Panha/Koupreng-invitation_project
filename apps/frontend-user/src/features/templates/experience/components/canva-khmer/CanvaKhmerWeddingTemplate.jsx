@@ -6,6 +6,7 @@ import { usesFamilyLayout } from '@/features/templates/shared/invitationFeatures
 import IllustratedMap from '@/features/templates/shared/IllustratedMap';
 import { useCinematicOpening } from "../../../shared/Openings/cinematicOpeningContext";
 import SaveTheDate from '../../../shared/SaveTheDate';
+import KhmerLunarDate from '../../../shared/KhmerLunarDate';
 import ProgramTimeline from '../../../shared/ProgramTimeline';
 import ProgramDetails from "../../../shared/ProgramDetails";
 import { cloneElement, isValidElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -335,7 +336,8 @@ function CanvaKhmerInvitationDetails({ content, sectionRef, showCountdown, showD
                     {content.receptionTime && <p><IoTimeOutline /><InvitationLabel value={"ពិធីជប់លៀង"} />{content.receptionTime}</p>}
                     {content.venue?.name && <p><IoLocationOutline />{content.venue.name}</p>}
                 </div>
-                {showCountdown && <SaveTheDate content={content} />}
+                <KhmerLunarDate content={content} />
+                {showCountdown && <SaveTheDate content={content} showLunarDate={false} />}
                 {showDressCode && <CanvaKhmerDressCode content={content} />}
             </div>
         </section>

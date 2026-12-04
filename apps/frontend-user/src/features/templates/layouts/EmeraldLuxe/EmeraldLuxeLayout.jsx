@@ -2,6 +2,7 @@ import { safeIntroMedia } from '@/features/templates/shared/cinematicIntro';
 import InvitationLabel from '@/features/templates/shared/InvitationLabel';
 import { useCinematicOpening } from "../../shared/Openings/cinematicOpeningContext";
 import SaveTheDate from '../../shared/SaveTheDate';
+import KhmerLunarDate from '../../shared/KhmerLunarDate';
 import AuthoredClosing from '../../shared/AuthoredClosing';
 import InvitationBranding from '../../shared/InvitationBranding';
 import { useState, useRef, useEffect, useMemo } from "react";
@@ -265,6 +266,7 @@ export default function EmeraldLuxeLayout({
         setIsFlipped={setIsFlipped}
         tpl={tpl}
       />
+      {opened && <section className="el-section"><KhmerLunarDate content={tpl} /></section>}
       <AuthoredClosing content={tpl} />
 
       {/* Dress Code Section */}
@@ -303,7 +305,7 @@ export default function EmeraldLuxeLayout({
         </section>
       )}
 
-      {isEnabled("countdown") && <section className="el-section"><SaveTheDate content={tpl} /></section>}
+      {isEnabled("countdown") && <section className="el-section"><SaveTheDate content={tpl} showLunarDate={false} /></section>}
       {/* Photo Gallery Grid */}
       {isEnabled("gallery") && tpl.gallery && tpl.gallery.length > 0 && (
         <section style={{ maxWidth: "560px", margin: "3rem auto 0", padding: "0 1.5rem" }}>

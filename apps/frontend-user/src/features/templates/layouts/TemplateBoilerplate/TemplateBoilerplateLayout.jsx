@@ -21,6 +21,7 @@ import defaultMusicUrl from "../../../../assets/music/ថ្ងៃដែលរ�
 import CoverBackground from "../../shared/Openings/CoverBackground";
 import ProgramTimeline from "../../shared/ProgramTimeline";
 import SaveTheDate from "../../shared/SaveTheDate";
+import KhmerLunarDate from "../../shared/KhmerLunarDate";
 import { usePrefersReducedMotion } from "@/shared/hooks/usePrefersReducedMotion";
 import { isTrustedPreviewMessage, postPreviewMessage, readEmbeddedPreviewChannel } from "@/shared/preview/previewMessaging";
 import "./template-boilerplate.css";
@@ -359,6 +360,7 @@ export default function TemplateBoilerplateLayout({
                   <span>{effectiveContent.receptionTime}</span>
                 </span>
               </div>
+              <KhmerLunarDate content={effectiveContent} />
             </div>
 
             {/* Dynamic Body Sections */}
@@ -418,7 +420,7 @@ export default function TemplateBoilerplateLayout({
                           <span className="tpl-heading__eyebrow">SAVE THE DATE</span>
                           <h3 className="tpl-heading__title">រង់ចាំថ្ងៃមង្គលការ</h3>
                         </div>
-                        <SaveTheDate content={effectiveContent} english={false} />
+                        <SaveTheDate content={effectiveContent} showLunarDate={false} />
                       </div>
                     ) : null;
 

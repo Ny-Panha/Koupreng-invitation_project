@@ -9,6 +9,7 @@ import { useCinematicOpening } from "../../shared/Openings/cinematicOpeningConte
 import useEventCountdown from '../../../wedding-site/hooks/useCountdown';
 import { CALENDAR_FALLBACK_MINUTES, resolveEvent, wallTimeToInstant } from '../../shared/eventDateTime';
 import SaveTheDate from '../../shared/SaveTheDate';
+import KhmerLunarDate from '../../shared/KhmerLunarDate';
 import ProgramTimeline from '../../shared/ProgramTimeline';
 import ProgramDetails from "../../shared/ProgramDetails";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -417,6 +418,7 @@ export default function KhmerCelestialLayout({
             <h1 id="kc-hero-title">{content.familyHeading || "គ្រួសារទាំងសងខាង"}</h1>
             <span className="kc-hero__divider" aria-hidden="true"><i />◆<i /></span>
             {content.dateText ? <p className="kc-hero__date" style={celestialElementFont(content, "date")}>{content.dateText}</p> : null}
+            <KhmerLunarDate content={content} />
             {content.eventTime ? <p className="kc-hero__time" style={celestialElementFont(content, "time")}>{content.eventTime}</p> : null}
             {content.venue?.name ? <p className="kc-hero__venue">{content.venue.name}</p> : null}
           </motion.div>
@@ -487,7 +489,7 @@ export default function KhmerCelestialLayout({
         {sectionEnabled("countdown") ? (
           <section className="kc-section kc-countdown" data-tx-section="countdown" aria-labelledby={content.saveTheDate ? undefined : 'kc-countdown-title'}>
             <div className="kc-shell kc-shell--narrow">
-              {content.saveTheDate ? <SaveTheDate content={content} /> : <>
+              {content.saveTheDate ? <SaveTheDate content={content} showLunarDate={false} /> : <>
               <LegacyCelestialDate content={content} languageMode={languageMode} />
               </>}
             </div>

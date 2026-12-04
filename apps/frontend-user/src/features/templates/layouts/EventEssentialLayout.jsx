@@ -1,5 +1,6 @@
 import IllustratedMap from '../shared/IllustratedMap';
 import SaveTheDate from '../shared/SaveTheDate';
+import KhmerLunarDate from '../shared/KhmerLunarDate';
 import ProgramTimeline from '../shared/ProgramTimeline';
 import InvitationBranding from '../shared/InvitationBranding';
 import { formatEventTime } from '../shared/eventDateTime';
@@ -36,10 +37,11 @@ export default function EventEssentialLayout({ tpl = {}, preview = false, backLi
       {names && !isRedundantHeading && <h2>{names}</h2>}
       <p>{copy("សូមអញ្ជើញចូលរួមកម្មវិធីរបស់យើង", "Please join us for our event")}</p>
       <p><time dateTime={tpl.eventDate || undefined}>{tpl.eventDate || tpl.dateText || ""}</time>{displayTime ? ` ${displayTime}` : tpl.eventTime ? ` ${tpl.eventTime}` : ""}</p>
+      <KhmerLunarDate content={{ ...tpl, ...details }} english={language === "en"} />
       <IllustratedMap content={{ ...tpl, ...details }} />
       {tpl.venueName && <h2>{tpl.venueName}</h2>}<p>{tpl.venueAddress || ""}</p>
       {(details.messageText || tpl.message) && <p>{details.messageText || tpl.message}</p>}
-      {details.saveTheDate && details.saveTheDate.enabled !== false && details.enabledSections?.countdown !== false && <SaveTheDate content={{ ...tpl, ...details }} english={language === "en"} />}
+      {details.saveTheDate && details.saveTheDate.enabled !== false && details.enabledSections?.countdown !== false && <SaveTheDate content={{ ...tpl, ...details }} english={language === "en"} showLunarDate={false} />}
       {details.showSchedule !== false && details.enabledSections?.schedule !== false && details.schedule?.length > 0 && <section><h2>{copy("កាលវិភាគ", "Schedule")}</h2>{(details.programDays || details.invitationStyleV1?.program) ? <ProgramTimeline content={{ ...tpl, ...details }} english={language === "en"} /> : details.schedule.map((item, index) => <p key={item.id || index}>{item.time} · {item.title}</p>)}</section>}
       {(details.contact?.name || details.contact?.phone || details.contact?.email) && <section><h2>{copy("ទំនាក់ទំនង", "Contact")}</h2><p>{[details.contact.name, details.contact.phone, details.contact.email].filter(Boolean).join(" · ")}</p></section>}
       {children}

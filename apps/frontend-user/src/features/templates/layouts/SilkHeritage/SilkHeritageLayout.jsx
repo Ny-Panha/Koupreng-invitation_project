@@ -8,6 +8,7 @@ import { useCinematicPlayback } from "../../shared/Openings/cinematicOpeningCont
 import { cloneElement } from "react";
 import { useCinematicOpening } from "../../shared/Openings/cinematicOpeningContext";
 import SaveTheDate from '../../shared/SaveTheDate';
+import KhmerLunarDate from '../../shared/KhmerLunarDate';
 import ProgramTimeline from '../../shared/ProgramTimeline';
 import ProgramDetails from "../../shared/ProgramDetails";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -184,7 +185,7 @@ export default function SilkHeritageLayout({
   const sections = {
     countdown: opened && enabled("countdown") && <section className="sh-date-note" key="countdown">
       <p className="sh-kicker">{copy("រង់ចាំថ្ងៃមង្គល", "COUNTING THE DAYS TO OUR CELEBRATION")}</p>
-      <SaveTheDate content={vm} english={language === "en"} />
+      <SaveTheDate content={vm} english={language === "en"} showLunarDate={false} />
     </section>,
     schedule: enabled("schedule") && vm.schedule.length > 0 && <section className="sh-program sh-section" id="sh-program" key="schedule" aria-labelledby="sh-program-title">
       <div className="sh-section-intro"><SilkOrnament /><p className="sh-kicker">{copy("ថ្ងៃពិសេសរបស់យើង", "THE DAY, BEAUTIFULLY TOGETHER")}</p><h2 id="sh-program-title">{heading(vm.scheduleTitle || "កម្មវិធីមង្គលការ", "The wedding program")}</h2><p>{language === "en" ? date : vm.scheduleDate || date}</p></div>
@@ -254,6 +255,7 @@ export default function SilkHeritageLayout({
         </div>))}
         <p className="sh-invitation-copy">{passage(vm.messageText, vm.messageEn)}</p>
         <div className="sh-formal-names" style={elementFont("couple")}>{names}</div><p>{date}</p>
+        <KhmerLunarDate content={vm} english={language === "en"} />
         {vm.invitationImage && <div className="sh-invitation-photo"><Photo src={vm.invitationImage} alt={copy("រូបភាពអញ្ជើញ", "Invitation artwork")} /></div>}
         {vm.invitationImage2 && <div className="sh-invitation-photo"><Photo src={vm.invitationImage2} alt={copy("រូបភាពអញ្ជើញបន្ថែម", "Additional invitation artwork")} /></div>}
       </section>
