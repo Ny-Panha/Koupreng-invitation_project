@@ -235,12 +235,6 @@ export default function AdminDashboardPage() {
           <p className="dashboard-empty">{t("dashboard.noPaymentsData")}</p>
         )}
       </section>
-
-      <p className="dashboard-snapshot-note">
-        {en
-          ? "Current server snapshot (Asia/Phnom_Penh). Refresh to load the latest records."
-          : "ស្ថានភាពបច្ចុប្បន្នពីម៉ាស៊ីនមេ (ម៉ោងភ្នំពេញ)។ ផ្ទុកឡើងវិញដើម្បីមើលកំណត់ត្រាចុងក្រោយ។"}
-      </p>
     </div>
   );
 }

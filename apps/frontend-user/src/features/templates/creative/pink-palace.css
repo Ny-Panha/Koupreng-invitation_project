@@ -53,6 +53,40 @@
 .pp-layer img { display: block; width: 100%; height: 100%; object-fit: fill; }
 .pp-layer[data-slot="paper"] { inset: 0 3.5%; z-index: 0; }
 .pp-layer[data-slot="paper"] img { object-fit: cover; }
+.pp-opening-backdrop {
+  position: absolute;
+  inset: 3% 3.5% 0;
+  z-index: 1;
+  opacity: 0;
+  overflow: hidden;
+  clip-path: inset(0 round 50% 50% 0 0 / 24% 24% 0 0);
+  background: #4c192c;
+}
+.pp-opening-backdrop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .38;
+  transform: scale(1.025);
+  filter: blur(3px) saturate(.68);
+}
+.pp-opening-backdrop[data-default-photo] img {
+  position: absolute;
+  inset-block-start: 18%;
+  height: 74%;
+  opacity: .58;
+  mask-image: linear-gradient(transparent, black 21%, black 75%, transparent);
+}
+.pp-opening-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 51%, #3c112670 10%, #5d19383b 66%, #47132514);
+}
+.pp-opening[data-playing] .pp-opening-backdrop {
+  animation: pp-cherry-wash var(--pp-door-duration) var(--pp-door-start) ease-out both;
+}
 .pp-opening[data-playing] .pp-layer[data-slot="paper"]::after {
   content: ""; position: absolute; inset: 0;
   background: radial-gradient(ellipse at 50% 38%, #852541d8 0%, #681731ea 50%, #401022eb 100%);
@@ -72,6 +106,7 @@
 .pp-layer[data-slot="flowers-right"] { right: -10%; }
 .pp-layer:is([data-slot="crest"], [data-slot^="flowers"], [data-slot^="column"]) img { height: auto; object-fit: contain; }
 .pp-door-aperture {
+  z-index: 2;
   clip-path: inset(3% 3.5% 0 round 50% 50% 0 0 / 24% 24% 0 0);
   perspective: var(--pp-perspective, 860px);
   perspective-origin: center 48%;
@@ -201,7 +236,7 @@
   display: grid; align-content: center; justify-items: center; gap: .5rem;
   padding: 1.2rem 11%; color: var(--pp-wine); pointer-events: none; overflow-wrap: anywhere;
 }
-.pp-opening[data-playing] .pp-names { color: #fff2ee; text-shadow: 0 2px 9px #350b1b75; }
+.pp-opening[data-playing] .pp-names { color: #fff8f3; text-shadow: 0 2px 5px #2d091fbd; }
 .pp-names strong { display: block; font: 400 clamp(3rem, 15cqi, 6rem)/.98 var(--pp-name-font); text-wrap: balance; }
 .creative-invitation[data-palace]:lang(km) .pp-names strong { font-size: clamp(1.7rem, 9.5cqi, 3.8rem); line-height: 1.58; }
 .pp-names p { margin: .9rem 0 0; font: 650 clamp(1.22rem, 6cqi, 1.7rem)/1.4 var(--creative-font-cormorant-garamond); }
@@ -506,12 +541,18 @@
 .pp-countdown .kp-event-started { margin-top: 1.25rem; }
 .creative-invitation[data-palace] .kp-program--palace-road .kp-timeline li {
   position: relative;
-  grid-template-columns: clamp(3rem, 22cqi, 4.5rem) minmax(0, 1fr);
-  gap: .65rem; min-height: 6.25rem; padding: .85rem 0; align-items: center; text-align: start;
+  grid-template-columns: 3.9rem minmax(0, 1fr);
+  column-gap: .8rem;
+  min-height: 8rem;
+  padding: 1.05rem 0;
+  align-items: center;
+  text-align: start;
 }
 .pp-agenda-route, .pp-agenda-route .kp-timeline { position: relative; }
+.kp-program--palace-road .kp-program-day-title { margin-bottom: 1.85rem; }
+.pp-agenda-route .kp-timeline { display: grid; row-gap: clamp(.75rem, 4cqi, 1.6rem); }
 .pp-agenda-marker {
-  position: absolute; top: 50%; left: .95rem; width: 0; height: 0;
+  position: absolute; top: 50%; left: 1.35rem; width: 0; height: 0;
   color: var(--pp-rose); pointer-events: none;
 }
 .pp-agenda-curve { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -533,9 +574,9 @@
   background: #fff6f3; border: 1px solid #b8758e; border-radius: .65rem; box-shadow: 0 2px 6px #7b475120;
 }
 .pp-agenda-icon svg { width: 57%; height: 57%; color: inherit; }
-.kp-program--palace-road li:nth-child(even) .pp-agenda-marker { left: 2.2rem; }
-.pp-agenda-entry { position: relative; grid-area: 1 / 2; min-width: 0; padding-inline: .25rem; text-shadow: 0 0 6px #f7d5df; }
-.pp-agenda-entry .kp-timeline-time { display: inline; color: var(--pp-wine); font-size: .87em; }
+.kp-program--palace-road li:nth-child(even) .pp-agenda-marker { left: 2.25rem; }
+.pp-agenda-entry { position: relative; grid-area: 1 / 2; min-width: 0; padding-inline: .1rem; text-shadow: 0 0 6px #f7d5df; }
+.pp-agenda-entry .kp-timeline-time { display: block; margin-block-end: .4rem; color: var(--pp-wine); font-size: .87em; }
 .pp-agenda-entry .kp-timeline-time > span + span { margin-inline-start: .18rem; }
 .pp-agenda-entry .kp-timeline-copy h4 { font-weight: 650; line-height: 1.6; }
 .creative-invitation[data-palace]:lang(km) [data-creative-type="SCHEDULE"] > h2,
@@ -544,14 +585,14 @@
   font-weight: 400;
 }
 .kp-program--palace-road:lang(km) .pp-agenda-entry h4 { font-size: clamp(.83rem, 4.55cqi, 1.1rem); line-height: 1.72; }
-@container palace-reading (min-width: 17rem) {
+@container palace-reading (min-width: 22rem) {
   .creative-invitation[data-palace] .kp-program--palace-road .kp-timeline li {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 2fr);
     column-gap: 0;
-    min-height: clamp(7.15rem, 27cqi, 10.25rem);
+    min-height: clamp(8.8rem, 28cqi, 11rem);
   }
-  .pp-agenda-marker { left: 31%; }
-  .kp-program--palace-road li:nth-child(even) .pp-agenda-marker { left: 69%; }
+  .pp-agenda-marker { left: 25%; }
+  .kp-program--palace-road li:nth-child(even) .pp-agenda-marker { left: 75%; }
   .pp-agenda-entry { grid-column: 2 / -1; }
   .kp-program--palace-road li:nth-child(even) .pp-agenda-entry { grid-column: 1 / 3; text-align: end; }
 }

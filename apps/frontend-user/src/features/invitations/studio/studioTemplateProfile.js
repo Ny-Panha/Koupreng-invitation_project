@@ -34,6 +34,7 @@ export function getStudioTemplateProfile(template, { eventType = 'WEDDING', lang
     const palaceMusic = palace && components.some(node => node.type === "PALACE_STAGE" && node.props.musicEnabled !== false);
     if (botanicalMusic || palaceMusic) features.music = true;
     if (palace) {
+      features.cover ||= resolution.creative.opening.enabled;
       features.invitation = components.some(node => node.id === "palace-wording" && node.type === "CUSTOM_TEXT");
       features.closing = types.has("CLOSING");
     }
@@ -41,6 +42,7 @@ export function getStudioTemplateProfile(template, { eventType = 'WEDDING', lang
     const hasAdvanced = advanced && Object.values(resolution.creative.host || {}).includes(true);
     const flow = getLocalizedTemplateFormFlow(template, language);
     return { ...flow, features, creativeDocument: resolution.creative, botanicalMusic, palaceMusic,
+      ...(palace && resolution.creative.opening.enabled ? { palaceOpeningPhoto: true, hasCoverImage: true } : {}),
       mode: advanced ? "advanced" : "simple",
       sectionOrder: ["eventInfo", "languageMode", ...Object.keys(features).filter(key => features[key]),
         ...(palace && advanced ? ["palaceNames"] : []), ...(hasAdvanced ? ["appearance"] : [])] };

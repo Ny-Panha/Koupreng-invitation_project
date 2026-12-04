@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
-import { Archive, Copy, FileAudio, FileVideo, Grid2X2, Image, List, Search, Star, Upload, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { Archive, Copy, FileAudio, FileVideo, Grid2X2, Image, List, Search, Star, Upload } from "lucide-react";
 import { USER_APP_URL } from "../../../shared/config/runtime";
+import { ActionButton, AdminModal, ConfirmDialog } from "../../../shared/ui";
 import { botanicalPresets } from "./botanicalHeritage";
 import { pinkPalacePresets } from "./pinkPalace";
 import { studioApi } from "./creativeApi";
@@ -36,19 +37,37 @@ function Credits({ asset, copy }) {
 }
 
 function AssetPreview({ asset, copy, close, insert }) {
-  const dialog = useRef(null);
-  useEffect(() => { dialog.current?.showModal(); }, []);
-  const closePreview = () => {
-    dialog.current?.close();
-    close();
-  };
-  return <dialog ref={dialog} className="cs-dialog cs-asset-dialog" aria-labelledby="cs-asset-preview-title" onCancel={event => { event.preventDefault(); closePreview(); }}>
-    <div className="cs-dialog-heading"><h2 id="cs-asset-preview-title">{asset.name}</h2>
-      <button type="button" onClick={closePreview} aria-label={copy("Close preview", "បិទការមើលគំរូ")}><X size={17} aria-hidden="true" /></button></div>
-    <div className="cs-asset-preview-art"><AssetVisual asset={asset} preview /></div>
-    <Credits asset={asset} copy={copy} />
-    <button className="cs-primary" type="button" onClick={() => { if (insert(asset)) closePreview(); }}>{copy("Insert", "បញ្ចូល")}</button>
-  </dialog>;
+  return (
+    <AdminModal
+      open
+      onClose={close}
+      title={asset.name}
+      icon={asset.kind === "video" ? FileVideo : asset.kind === "audio" ? FileAudio : Image}
+      size="standard"
+      footer={
+        <>
+          <ActionButton variant="ghost" onClick={close}>
+            {copy("Close", "បិទ")}
+          </ActionButton>
+          <ActionButton
+            variant="primary"
+            onClick={() => {
+              if (insert(asset)) close();
+            }}
+          >
+            {copy("Insert into template", "បញ្ចូលក្នុងគំរូ")}
+          </ActionButton>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <div className="cs-asset-preview-art">
+          <AssetVisual asset={asset} preview />
+        </div>
+        <Credits asset={asset} copy={copy} />
+      </div>
+    </AdminModal>
+  );
 }
 
 function AssetMetadata({ asset, copy, refresh, fail }) {
@@ -80,6 +99,8 @@ export function CreativeAssets({ assets, refresh, insert, copy }) {
   const [bundledFavorites, setBundledFavorites] = useState(readFavorites);
   const [layout, setLayout] = useState("grid");
   const [preview, setPreview] = useState(null);
+  const [archiveTarget, setArchiveTarget] = useState(null);
+  const [archiving, setArchiving] = useState(false);
   const [feedback, setFeedback] = useState("");
   const pending = useRef(false);
   const labels = { image: copy("Image", "រូបភាព"), video: copy("Video", "វីដេអូ"), audio: copy("Audio", "សំឡេង") };
@@ -180,14 +201,39 @@ export function CreativeAssets({ assets, refresh, insert, copy }) {
         <button type="button" aria-label={copy("Favorite asset", "ចូលចិត្តឯកសារ")} title={copy("Favorite asset", "ចូលចិត្តឯកសារ")} aria-pressed={Boolean(isFavorite(asset))}
           onClick={() => toggleFavorite(asset)}><Star size={14} aria-hidden="true" /></button></div>
       {!asset.builtIn && <details><summary>{copy("Details", "ព័ត៌មានលម្អិត")}</summary><AssetMetadata key={asset.name} asset={asset} copy={copy} refresh={refresh} fail={fail} />
-          <button type="button" className="cs-link" onClick={async () => {
-            if (!window.confirm(copy("Archive this asset? Published templates will keep it.", "ទុកឯកសារនេះក្នុងបណ្ណសារ? គំរូដែលបានផ្សាយនឹងរក្សាទុកវា។"))) return;
-            try { await studioApi.updateAsset(asset.id, { name: asset.name, collection: asset.collection, tags: asset.tags, favorite: asset.favorite, archived: true }); await refresh(); }
-            catch (error) { fail(error); }
-          }}><Archive size={15} />{copy("Archive", "ទុកក្នុងបណ្ណសារ")}</button>
+          <button type="button" className="cs-link" onClick={() => setArchiveTarget(asset)}><Archive size={15} />{copy("Archive", "ទុកក្នុងបណ្ណសារ")}</button>
         </details>}
     </article>)}</div>
     {preview && <AssetPreview asset={preview} copy={copy} close={() => setPreview(null)} insert={addAsset} />}
+    <ConfirmDialog
+      open={Boolean(archiveTarget)}
+      danger
+      busy={archiving}
+      title={copy("Archive this asset?", "ទុកឯកសារនេះក្នុងបណ្ណសារ?")}
+      description={copy("Published templates will retain existing references to this asset.", "គំរូដែលបានផ្សាយនឹងរក្សាទុកការប្រើប្រាស់ឯកសារនេះដដែល។")}
+      confirmLabel={copy("Archive asset", "ទុកក្នុងបណ្ណសារ")}
+      onClose={() => !archiving && setArchiveTarget(null)}
+      onConfirm={async () => {
+        if (!archiveTarget) return;
+        setArchiving(true);
+        try {
+          await studioApi.updateAsset(archiveTarget.id, {
+            name: archiveTarget.name,
+            collection: archiveTarget.collection,
+            tags: archiveTarget.tags,
+            favorite: archiveTarget.favorite,
+            archived: true,
+          });
+          await refresh();
+          setArchiveTarget(null);
+        } catch (error) {
+          fail(error);
+          setArchiveTarget(null);
+        } finally {
+          setArchiving(false);
+        }
+      }}
+    />
   </>;
 }
 

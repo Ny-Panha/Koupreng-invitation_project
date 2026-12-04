@@ -160,7 +160,9 @@ export default function KhmerCelestialLayout({
   backTo = "/templates",
   backLabel = "ត្រឡប់ទៅគំរូទាំងអស់",
   preview = false,
+  previewStartClosed = false,
   previewChannel,
+  previewGateCommand,
   useTemplateLink,
   primaryCtaLabel = "ប្រើគំរូនេះ",
   showActions = true,
@@ -169,7 +171,7 @@ export default function KhmerCelestialLayout({
 }) {
   const reducedMotion = usePrefersReducedMotion();
   const startCinematic = useCinematicOpening();
-  const [opened, setOpened] = useState(preview);
+  const [opened, setOpened] = useState(preview && !previewStartClosed);
   const [openTransitionActive, setOpenTransitionActive] = useState(false);
   const [musicState, setMusicState] = useState("idle");
   const mainRef = useRef(null);
@@ -285,6 +287,17 @@ export default function KhmerCelestialLayout({
     const timeout = window.setTimeout(() => setOpenTransitionActive(false), 1500);
     return () => window.clearTimeout(timeout);
   }, [openTransitionActive]);
+
+  useEffect(() => {
+    if (!previewGateCommand) return;
+    const shouldOpen = Boolean(previewGateCommand.open);
+    setOpenTransitionActive(Boolean(previewGateCommand.replay) && transitionEnabled && shouldOpen);
+    setOpened(shouldOpen);
+    if (!shouldOpen && audioRef.current && !audioRef.current.paused) {
+      audioRef.current.pause();
+      setMusicState("paused");
+    }
+  }, [previewGateCommand, transitionEnabled]);
 
   const startMusic = useCallback(async () => {
     if (!musicEnabled || !audioRef.current) return;

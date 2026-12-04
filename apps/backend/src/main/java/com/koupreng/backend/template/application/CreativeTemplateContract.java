@@ -65,6 +65,8 @@ public final class CreativeTemplateContract {
         ObjectNode published = emptyDocument();
         published.set("theme", document.path("theme"));
         published.set("nativeRenderer", document.path("nativeRenderer"));
+        if (document.has("opening")) published.set("opening", document.path("opening"));
+        if (document.has("experience")) published.set("experience", document.path("experience"));
         ObjectNode hidden = JSON.createObjectNode();
         document.path("nativeVisibility").fields().forEachRemaining(entry -> {
             if (entry.getValue().isBoolean() && !entry.getValue().asBoolean()) hidden.put(entry.getKey(), false);
@@ -84,7 +86,7 @@ public final class CreativeTemplateContract {
     }
 
     public static void validate(JsonNode document, boolean publishing, BiPredicate<String, String> assets) {
-        keys(document, Set.of("schemaVersion", "rendererMode", "theme", "components", "opening", "host", "navigation", "nativeRenderer", "nativeVisibility"), "document");
+        keys(document, Set.of("schemaVersion", "rendererMode", "theme", "components", "opening", "host", "navigation", "nativeRenderer", "nativeVisibility", "experience"), "document");
         if (document.toString().getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) invalid("document", "Document is too large");
         if (!document.path("schemaVersion").isIntegralNumber()
                 || !document.path("schemaVersion").canConvertToInt()
@@ -94,6 +96,7 @@ public final class CreativeTemplateContract {
         keys(theme, Set.of("background", "color", "accent", "font"), "theme");
         theme.fields().forEachRemaining(entry -> field(entry.getValue(), type(entry.getKey().equals("font") ? "font" : "color"), "theme." + entry.getKey(), assets));
         if (document.has("navigation")) field(document.path("navigation"), type("boolean"), "navigation", assets);
+        if (document.has("experience")) validateExperience(document.path("experience"));
         boolean nativeDesign = document.has("nativeRenderer");
         if (nativeDesign) {
             JsonNode renderer = document.path("nativeRenderer");
@@ -108,15 +111,29 @@ public final class CreativeTemplateContract {
         }
         if (document.has("opening")) {
             JsonNode opening = document.path("opening");
-            keys(opening, Set.of("enabled", "style", "title", "titleKm", "label", "labelKm", "duration", "artwork", "gateArtwork"), "opening");
+            keys(opening, Set.of(
+                    "enabled", "style", "title", "titleKm", "label", "labelKm",
+                    "duration", "delay", "stagger", "easing", "coverExit", "contentEntrance",
+                    "particleEffect", "reducedMotionFallback", "artwork", "gateArtwork", "audioUrl", "audioOnOpen"
+            ), "opening");
             opening.fields().forEachRemaining(entry -> {
                 String path = "opening." + entry.getKey();
                 JsonNode value = entry.getValue();
                 switch (entry.getKey()) {
                     case "duration" -> number(value, 0, "botanical-cinematic".equals(opening.path("style").asText()) ? 30000 : 8000, path);
+                    case "delay" -> number(value, 0, 4000, path);
+                    case "stagger" -> number(value, 0, 1000, path);
+                    case "easing" -> option(value, CONTRACT.path("openingEasings"), path);
+                    case "coverExit" -> option(value, CONTRACT.path("openingCoverExits"), path);
+                    case "contentEntrance" -> option(value, CONTRACT.path("openingContentEntrances"), path);
+                    case "particleEffect" -> option(value, CONTRACT.path("openingParticles"), path);
+                    case "reducedMotionFallback" -> {
+                        if (!value.isTextual() || !Set.of("instant", "fade").contains(value.asText())) invalid(path, "Unknown reduced-motion fallback");
+                    }
                     case "style" -> option(value, CONTRACT.path("openingStyles"), path);
-                    case "enabled" -> field(value, type("boolean"), path, assets);
+                    case "enabled", "audioOnOpen" -> field(value, type("boolean"), path, assets);
                     case "artwork", "gateArtwork" -> field(value, type("image"), path, assets);
+                    case "audioUrl" -> field(value, type("audio"), path, assets);
                     default -> field(value, type("text"), path, assets);
                 }
             });
@@ -136,12 +153,37 @@ public final class CreativeTemplateContract {
         validateComponent(component, false, assets, new HashSet<>(), 1);
     }
 
+    private static void validateExperience(JsonNode experience) {
+        keys(experience, Set.of("activeStage", "flow"), "experience");
+        if (experience.has("activeStage")) {
+            option(experience.path("activeStage"), CONTRACT.path("stages"), "experience.activeStage");
+        }
+        if (experience.has("flow")) {
+            JsonNode flow = experience.path("flow");
+            if (!flow.isArray() || flow.size() > 3) invalid("experience.flow", "Stage flow must contain at most 3 stages");
+            Set<String> ids = new HashSet<>();
+            for (JsonNode stage : flow) {
+                keys(stage, Set.of("id", "type", "order"), "experience.flow");
+                String id = stage.path("id").asText();
+                option(stage.path("id"), CONTRACT.path("stages"), "experience.flow.id");
+                if (!ids.add(id)) invalid("experience.flow.id", "Duplicate stage identifier");
+                if (!stage.path("type").isTextual() || !Set.of("COVER", "OPENING_TRANSITION", "INVITATION_CONTENT").contains(stage.path("type").asText())) {
+                    invalid("experience.flow.type", "Unknown stage type");
+                }
+                number(stage.path("order"), 0, 2, "experience.flow.order");
+            }
+        }
+    }
+
     private static void validateComponent(JsonNode component, boolean publishing, BiPredicate<String, String> assets, Set<String> ids, int depth) {
-        keys(component, Set.of("id", "type", "props", "style", "responsive", "motion", "children", "hostCanHide"), "component");
+        keys(component, Set.of("id", "type", "props", "style", "responsive", "motion", "children", "hostCanHide", "stage"), "component");
         String id = component.path("id").asText();
         if (!component.path("id").isTextual() || !id.matches("[A-Za-z][A-Za-z0-9_-]{0,63}") || RESERVED_KEYS.contains(id)
                 || !ids.add(id) || ids.size() > CONTRACT.path("limits").path("components").asInt()
                 || depth > CONTRACT.path("limits").path("depth").asInt()) invalid("components", "Component identifiers, count or depth are invalid");
+        if (component.has("stage") && (!component.path("stage").isTextual() || !Set.of("cover", "content").contains(component.path("stage").asText()))) {
+            invalid(id + ".stage", "Stage must be cover or content");
+        }
         JsonNode definition = typeDefinition(component.path("type"), id);
         JsonNode props = component.path("props");
         JsonNode fields = definition.path("fields");

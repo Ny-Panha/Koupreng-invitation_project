@@ -5,6 +5,7 @@ import { formatEventDate, formatEventTime, resolveEvent } from "../shared/eventD
 import { WeddingCountdown } from "../shared/SaveTheDate";
 import KhmerLunarDate from "../shared/KhmerLunarDate";
 import { localizedCreativeText, palaceOpeningTiming, safeCreativeAsset } from "./creativeDocument";
+import { PALACE_OPENING_PHOTO, palaceOpeningPhoto } from "./palaceOpeningPhoto";
 import "./pink-palace.css";
 
 const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
@@ -236,6 +237,16 @@ export function PalaceFormalDate({ content, english, text }) {
   </div>;
 }
 
+function PalaceOpeningBackdrop({ photo, focalPoint }) {
+  const [failed, setFailed] = useState("");
+  const src = failed === photo ? PALACE_OPENING_PHOTO : photo;
+  return <div className="pp-opening-backdrop" data-default-photo={src === PALACE_OPENING_PHOTO || undefined} aria-hidden="true">
+    <img src={src} alt="" decoding="async" fetchPriority="low" draggable={false}
+      style={{ objectPosition: `${src === PALACE_OPENING_PHOTO ? 54 : 50}% ${{ top: 22, bottom: 78 }[focalPoint] || 50}%` }}
+      onError={photo === PALACE_OPENING_PHOTO ? undefined : () => setFailed(photo)} />
+  </div>;
+}
+
 export function PalaceOpening({ stage, opening, content, english, copy, phase, seek, editor, motion, action }) {
   const scene = useRef(null);
   const settings = stage?.props || {};
@@ -270,6 +281,7 @@ export function PalaceOpening({ stage, opening, content, english, copy, phase, s
     }}>
     <div className="pp-forward-scene">
       <PalaceFrame stage={stage} selectable={editor} />
+      <PalaceOpeningBackdrop photo={palaceOpeningPhoto(content.coverImage, content.templateThumbnailUrl)} focalPoint={content.coverFocalPoint} />
       <div className="pp-door-aperture" aria-hidden="true">{doors.map(layer => <PalaceArtwork key={layer.id} layer={layer} selectable={editor} />)}</div>
       <PalaceGarden cover motion={motion} settings={settings} />
     </div>

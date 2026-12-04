@@ -12,6 +12,37 @@
     "botanical-cinematic",
     "palace-editorial"
   ],
+  "stages": [
+    "cover",
+    "opening",
+    "content"
+  ],
+  "openingCoverExits": [
+    "fade",
+    "zoom",
+    "slide-up",
+    "curtain",
+    "gate-split",
+    "flip"
+  ],
+  "openingContentEntrances": [
+    "fade",
+    "rise",
+    "reveal",
+    "scale"
+  ],
+  "openingParticles": [
+    "none",
+    "gold-dust",
+    "lotus-petals",
+    "light-glints"
+  ],
+  "openingEasings": [
+    "ease-out",
+    "ease-in-out",
+    "ease",
+    "linear"
+  ],
   "starters": [
     {
       "id": "",

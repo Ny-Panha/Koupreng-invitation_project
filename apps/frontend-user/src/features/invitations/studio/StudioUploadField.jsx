@@ -81,13 +81,13 @@ export default function StudioUploadField({
                                         <RotateCcw size={13} /> {uiCopy("រូបដើម", "Original image")}
                                     </button>
                                 )}
-                                <button
+                                {onRemove && <button
                                     type="button"
                                     className="pe-btn-delete-action"
                                     onClick={onRemove}
                                 >
                                     <Trash2 size={14} /> {uiCopy("លុប", "Delete")}
-                                </button>
+                                </button>}
                             </div>
                         </div>
                     </>
@@ -121,13 +121,13 @@ export default function StudioUploadField({
                                         <RotateCcw size={13} /> {uiCopy("រូបដើម", "Original image")}
                                     </button>
                                 )}
-                                <button
+                                {onRemove && <button
                                     type="button"
                                     className="pe-btn-delete-action"
                                     onClick={onRemove}
                                 >
                                     <Trash2 size={14} /> {uiCopy("លុបចេញ", "Remove")}
-                                </button>
+                                </button>}
                             </div>
                         </div>
                     </div>
@@ -157,6 +157,7 @@ export default function StudioUploadField({
                 <input
                     ref={activeRef}
                     type="file"
+                    aria-label={label}
                     accept="image/png,image/jpeg,image/webp"
                     style={{ display: "none" }}
                     onChange={onUpload}

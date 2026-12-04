@@ -513,4 +513,32 @@ describe("KhmerCelestialLayout integration", () => {
     expect(screen.getByRole("heading", { name: "Our story" })).toHaveAttribute("id", "english-only-heading");
     expect(screen.queryByText("ចំណងជើង")).not.toBeInTheDocument();
   });
+
+  it("honors previewStartClosed and previewGateCommand in Studio preview parity mode", async () => {
+    const view = render(
+      <MemoryRouter>
+        <KhmerCelestialLayout content={content} preview previewStartClosed />
+      </MemoryRouter>
+    );
+
+    // Closed cover gate renders when Stage 01 Cover is inspected
+    expect(screen.getByRole("button", { name: "បើកសំបុត្រអញ្ជើញ" })).toBeInTheDocument();
+
+    view.rerender(
+      <MemoryRouter>
+        <KhmerCelestialLayout content={content} preview previewStartClosed previewGateCommand={{ open: true }} />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => expect(screen.queryByRole("button", { name: "បើកសំបុត្រអញ្ជើញ" })).not.toBeInTheDocument());
+    expect(screen.getByRole("main")).toBeInTheDocument();
+
+    view.rerender(
+      <MemoryRouter>
+        <KhmerCelestialLayout content={content} preview previewStartClosed previewGateCommand={{ open: false }} />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByRole("button", { name: "បើកសំបុត្រអញ្ជើញ" })).toBeInTheDocument();
+  });
 });

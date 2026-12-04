@@ -93,7 +93,8 @@ const SpotifyMusicPicker = lazy(() => import("./components/SpotifyMusicPicker"))
 import { getStudioTemplateProfile, studioEnabledSections, switchStudioTemplate } from "./studio/studioTemplateProfile";
 import { BOTANICAL_MUSIC_TRACK_ID, PALACE_MUSIC_TRACK_ID } from "@/shared/data/musicTracks";
 import { resolveTemplateRenderer } from "../templates/registry/templateRegistry";
-import { creativeTemplateFromInvitation } from "../templates/creative/creativeDocument";
+import { creativeTemplateFromInvitation, isPalacePresentation, readCreativeDocument } from "../templates/creative/creativeDocument";
+import { PALACE_OPENING_PHOTO, palaceOpeningPhoto } from "../templates/creative/palaceOpeningPhoto";
 import CreativeAppearance from "./studio/CreativeAppearance";
 import { paymentService } from "../payments/paymentService";
 import "./InvitationPlanEssentialEditor.css";
@@ -466,11 +467,13 @@ export default function InvitationForm({ invitation }) {
         const isDefaultCover = !customParsed.coverImage || customParsed.coverImage.includes("/facebook/all/03-card/cover-card.jpg");
         const isDefaultTitle = !customParsed.title || customParsed.title === "សួនរាជហង្សខ្មែរ" || customParsed.title === "Garden Royal Khmer Wedding" || customParsed.title.includes("W01");
         const isDefaultCouple = !customParsed.groomName && !customParsed.brideName;
-        const uploadedCover = invitation?.coverUrl || invitation?.media?.coverImage?.fileUrl || "";
-        const templateDefaultCover = preset.coverImage || DEFAULT_STATE.coverImage;
+        const palace = isPalacePresentation(readCreativeDocument(tpl?.creativeDocument));
+        const palaceDefault = palace && customParsed.coverImage === PALACE_OPENING_PHOTO;
+        const uploadedCover = palaceDefault ? "" : invitation?.coverUrl || invitation?.media?.coverImage?.fileUrl || "";
+        const templateDefaultCover = palace ? PALACE_OPENING_PHOTO : preset.coverImage || DEFAULT_STATE.coverImage;
         const templateDefaultCoverBg = preset.coverBackgroundImage || tpl?.coverBackgroundImage || DEFAULT_STATE.coverBackgroundImage;
         const templateDefaultBackground = floral ? '' : preset.backgroundImage || tpl?.backgroundImage || (String(activeTplId).includes("celestial") ? "/invitations/khmer-celestial/botanical-frame.jpg" : "");
-        const uploadedCoverFromDraft = uploadedCover || ((!isDefaultCover && customParsed.coverImage) ? customParsed.coverImage : "");
+        const uploadedCoverFromDraft = uploadedCover || ((!isDefaultCover && !palaceDefault && customParsed.coverImage) ? customParsed.coverImage : "");
 
         const tplCode = tpl?.code || tpl?.slug || String(activeTplId);
         const isDecorativeTemplate = ['silk-heritage', 'cover-khmer-golden-wedding'].includes(tplCode);
@@ -1920,6 +1923,7 @@ export default function InvitationForm({ invitation }) {
             </div>
     </section>;
 
+    const openingPhoto = flowConfig.palaceOpeningPhoto ? palaceOpeningPhoto(form.coverImage, form.templateDefaultCover) : "";
     const renderCoverSection = () => (
         <div className="pe-section-card" key="cover">
             {floralTemplate && <div className="pe-form-group"><label className="pe-label" htmlFor={`${fieldId}-floral-initials`}>{uiCopy('អក្សរកាត់គូស្នេហ៍', 'Couple initials')}</label><input id={`${fieldId}-floral-initials`} name="monogramText" className="pe-input" value={form.monogramText || ''} maxLength={24} onChange={event => update('monogramText', event.target.value)} /><p className="workspace-muted">{uiCopy('ទុកទំនេរ ដើម្បីប្រើអក្សរដំបូងនៃឈ្មោះ។', 'Leave blank to use the first letters of your names.')}</p></div>}
@@ -1927,35 +1931,36 @@ export default function InvitationForm({ invitation }) {
                 <span className="pe-sec-icon-badge">
                     <Sparkles size={17} />
                 </span>
-                <span>{flowConfig.labels.coverSection || t("secCover") || "ក្របខាងមុខ (Front Cover)"}</span>
+                <span>{openingPhoto ? uiCopy("ផ្ទៃខាងក្រោយពេលបើក", "Opening background") : flowConfig.labels.coverSection || t("secCover") || "ក្របខាងមុខ (Front Cover)"}</span>
             </h4>
 
             {/* Clean Cover Image Upload (Image 1) */}
             {flowConfig.hasCoverImage !== false && (
                 <StudioUploadField
-                    label={flowConfig.labels.coverImage || (englishUI ? (flowConfig.labels.coverImageEn || "Front Cover Image") : (t("coverImage") || uiCopy("រូបភាពក្របខាងមុខ", "Front cover image")))}
+                    label={openingPhoto ? uiCopy("រូបភាពផ្ទៃខាងក្រោយពេលបើក", "Opening background photo") : flowConfig.labels.coverImage || (englishUI ? (flowConfig.labels.coverImageEn || "Front Cover Image") : (t("coverImage") || uiCopy("រូបភាពក្របខាងមុខ", "Front cover image")))}
                     icon={ImageIcon}
-                    image={form.coverImage}
+                    image={openingPhoto || form.coverImage}
                     onUpload={(e) => handleFileUpload(e, (url, file) => {
                         update("uploadedCoverUrl", url);
                         update("coverImage", url);
-                        setPendingCoverFile(file);
+                        setPendingCoverFile(openingPhoto ? dataUrlToFile(url, "opening-background.jpg") || file : file);
                     })}
-                    onRemove={() => {
+                    onRemove={openingPhoto ? undefined : () => {
                         update("uploadedCoverUrl", "");
                         update("coverImage", "");
                         setPendingCoverFile(null);
                     }}
-                    onRestoreDefault={form.templateDefaultCover ? () => {
+                    onRestoreDefault={openingPhoto || form.templateDefaultCover ? () => {
                         update("uploadedCoverUrl", "");
-                        update("coverImage", form.templateDefaultCover);
+                        update("coverImage", openingPhoto ? PALACE_OPENING_PHOTO : form.templateDefaultCover);
                         setPendingCoverFile(null);
                     } : undefined}
-                    hasDefault={Boolean(form.templateDefaultCover && form.coverImage !== form.templateDefaultCover)}
+                    hasDefault={openingPhoto ? openingPhoto !== PALACE_OPENING_PHOTO : Boolean(form.templateDefaultCover && form.coverImage !== form.templateDefaultCover)}
                     inputRef={coverInputRef}
                     hint={flowConfig.hints.coverImage || (englishUI ? (flowConfig.hints.coverImageEn || "Shown on front cover / hero") : "បង្ហាញលើក្របទំព័រដើម (Front Cover / Hero)")}
                 />
             )}
+            {openingPhoto && <p className="workspace-muted">{uiCopy("បង្ហាញក្រោយពេលទ្វារបើក។ JPEG, PNG ឬ WebP ក្រោម 5 MB។", "Appears after the doors open. JPEG, PNG or WebP under 5 MB.")}</p>}
 
             {/* Cover Focal Point Alignment */}
             {flowConfig.hasCoverImage !== false && form.coverImage && (

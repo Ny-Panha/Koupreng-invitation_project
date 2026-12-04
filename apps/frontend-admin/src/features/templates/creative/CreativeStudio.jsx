@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
-import { ArrowLeft, Check, ChevronDown, Clock3, Copy, Eye, FileStack, Globe, LayoutGrid, Layers, Monitor, Moon, Palette, PanelRightClose, PanelRightOpen, Play, Redo2, Settings, Smartphone, Sparkles, Square, Sun, Tablet, Type, Undo2, Upload } from "lucide-react";
+import { ArrowLeft, BookOpen, Check, ChevronDown, Clock3, Copy, Eye, FileStack, Globe, LayoutGrid, Layers, Monitor, Moon, Palette, PanelRightClose, PanelRightOpen, Play, Plus, Redo2, Settings, Smartphone, Sparkles, Square, Sun, Tablet, Type, Undo2, Upload } from "lucide-react";
 import { useAdminLanguage } from "../../../app/providers/AdminLanguageProvider";
 import { ActionButton, AdminModal, ConfirmDialog } from "../../../shared/ui";
 import adminManagementService from "../../../shared/api/adminService";
 import { studioApi } from "./creativeApi";
-import { changedField, DEVICE_SIZES, duplicateNode, insertNode, makeNode, moveNode, optionLabel, replaceNode, validTree, walkNodes } from "./creativeEditor";
+import { changedField, DEVICE_SIZES, duplicateNode, insertNode, makeNode, moveNode, optionLabel, replaceNode, resolveNodeStage, validTree, walkNodes, withExperienceStage } from "./creativeEditor";
 import { useCreativeDraft } from "./useCreativeDraft";
 import CreativeCreation from "./CreativeCreation";
 import CreativeStudioCanvas from "./CreativeStudioCanvas";
@@ -29,13 +29,17 @@ const NATIVE_SECTIONS = {
   story: ["Story", "រឿងរ៉ាវ"], wishes: ["Wedding wishes", "ពាក្យជូនពរ"],
 };
 
-function OpeningSettings({ document, update, assets, contract, preview, scrub, seek, editStage, copy }) {
+function OpeningSettings({ document, update, assets, contract, preview, scrub, seek, editStage, startJourney, copy }) {
   const opening = document.opening || {};
   const gate = opening.style === "ceremonial-gate";
   const botanical = opening.style === "botanical-cinematic";
   const palace = opening.style === "palace-editorial";
   const set = (key, value) => update(current => ({ ...current, opening: changedField(current.opening, key, value) }));
   const artworkKey = gate ? "gateArtwork" : "artwork";
+  const coverExits = contract.openingCoverExits || ["fade", "zoom", "slide-up", "curtain", "gate-split", "flip"];
+  const contentEntrances = contract.openingContentEntrances || ["fade", "rise", "reveal", "scale"];
+  const particles = contract.openingParticles || ["none", "gold-dust", "lotus-petals", "light-glints"];
+  const easings = contract.openingEasings || ["ease-out", "ease-in-out", "ease", "linear"];
   return <div className="cs-property-fields">
     <label className="cs-check"><input type="checkbox" checked={opening.enabled === true} onChange={event => set("enabled", event.target.checked)} />
       {copy("Opening sequence", "លំដាប់ការបើក")}</label>
@@ -47,6 +51,23 @@ function OpeningSettings({ document, update, assets, contract, preview, scrub, s
       }}>
         {contract.openingStyles.map(style => <option key={style} value={style}>{optionLabel(style, copy)}</option>)}
       </select></label>
+      <label>{copy("Cover exit", "ចលនាចាកចេញគម្រប")}
+        <select value={opening.coverExit || ""} onChange={event => set("coverExit", event.target.value || undefined)}>
+          <option value="">{copy("Default", "តាមលំនាំដើម")}</option>
+          {coverExits.map(item => <option key={item} value={item}>{optionLabel(item, copy)}</option>)}
+        </select>
+      </label>
+      <label>{copy("Content entrance", "ចលនាបង្ហាញខ្លឹមសារ")}
+        <select value={opening.contentEntrance || ""} onChange={event => set("contentEntrance", event.target.value || undefined)}>
+          <option value="">{copy("Default", "តាមលំនាំដើម")}</option>
+          {contentEntrances.map(item => <option key={item} value={item}>{optionLabel(item, copy)}</option>)}
+        </select>
+      </label>
+      <label>{copy("Ambient effect", "បែបផែនបរិយាកាស")}
+        <select value={opening.particleEffect || "none"} onChange={event => set("particleEffect", event.target.value === "none" ? undefined : event.target.value)}>
+          {particles.map(item => <option key={item} value={item}>{optionLabel(item, copy)}</option>)}
+        </select>
+      </label>
       {[["title", gate ? "English greeting" : "English opening title", gate ? "ពាក្យស្វាគមន៍ជាអង់គ្លេស" : "ចំណងជើងបើកជាអង់គ្លេស"],
         ["titleKm", gate ? "Khmer greeting" : "Khmer opening title", gate ? "ពាក្យស្វាគមន៍ជាខ្មែរ" : "ចំណងជើងបើកជាខ្មែរ"],
         ["label", "English open button", "ប៊ូតុងបើកជាអង់គ្លេស"], ["labelKm", "Khmer open button", "ប៊ូតុងបើកជាខ្មែរ"]].map(([key, en, km]) =>
@@ -55,6 +76,30 @@ function OpeningSettings({ document, update, assets, contract, preview, scrub, s
       {gate && <p>{copy("The invitation displays the event name below the greeting.", "សំបុត្រអញ្ជើញបង្ហាញឈ្មោះកម្មវិធីក្រោមពាក្យស្វាគមន៍។")}</p>}
       <label>{copy("Opening duration (ms)", "រយៈពេលបើក (ms)")}<input type="number" min={0} max={botanical ? 30000 : 8000} step={50}
         value={opening.duration ?? (botanical ? 4300 : palace ? 8000 : gate ? 1100 : 900)} onChange={event => event.target.validity.valid && event.target.value && set("duration", event.target.valueAsNumber)} /></label>
+      <label>{copy("Start delay (ms)", "ពន្យារពេលចាប់ផ្តើម (ms)")}<input type="number" min={0} max={4000} step={50}
+        value={opening.delay ?? ""} onChange={event => {
+          if (!event.target.value) set("delay", undefined);
+          else if (event.target.validity.valid) set("delay", event.target.valueAsNumber);
+        }} /></label>
+      <label>{copy("Easing curve", "ខ្សែកោងល្បឿន")}
+        <select value={opening.easing || "ease-out"} onChange={event => set("easing", event.target.value)}>
+          {easings.map(item => <option key={item} value={item}>{optionLabel(item, copy)}</option>)}
+        </select>
+      </label>
+      <label>{copy("Reduced motion", "កាត់បន្ថយចលនា")}
+        <select value={opening.reducedMotionFallback || "instant"} onChange={event => set("reducedMotionFallback", event.target.value)}>
+          <option value="instant">{copy("Instant reveal", "បង្ហាញភ្លាមៗ")}</option>
+          <option value="fade">{copy("Soft crossfade", "ប្តូរដោយរលូន")}</option>
+        </select>
+      </label>
+      <Property name="audioUrl" rule="audio" value={opening.audioUrl} change={value => set("audioUrl", value)} copy={copy}
+        options={{ audio: assets.filter(asset => asset.kind === "audio") }} />
+      {opening.audioUrl && (
+        <label className="cs-check"><input type="checkbox" checked={opening.audioOnOpen !== false}
+          onChange={event => set("audioOnOpen", event.target.checked)} />
+          {copy("Start audio only when guest taps Open", "ចាក់ភ្លេងពេលភ្ញៀវចុចបើកប៉ុណ្ណោះ")}
+        </label>
+      )}
       {palace ? <fieldset className="cs-property-fields">
         <legend>{copy("Palace preview timeline", "បន្ទាត់ពេលវេលាវិមាន")}</legend>
         <label>{copy("Opening position", "ទីតាំងចលនាបើក")} <output>{((seek ?? 0) / 1000).toFixed(2)} s</output>
@@ -67,15 +112,20 @@ function OpeningSettings({ document, update, assets, contract, preview, scrub, s
         <button type="button" onClick={editStage}>{copy("Edit palace layers and timing", "កែស្រទាប់ និងពេលវេលាវិមាន")}</button>
       </fieldset> : <Property name="opening" rule="image" value={opening[artworkKey]} change={value => set(artworkKey, value)} copy={copy}
         options={{ image: assets.filter(asset => asset.kind === "image") }} />}
-      <button type="button" onClick={preview}><Play size={15} aria-hidden="true" />{copy("Preview opening", "មើលលំដាប់បើក")}</button>
+      <div className="cs-mini-actions">
+        <button type="button" onClick={preview}><Play size={15} aria-hidden="true" />{copy("Replay transition", "ចាក់ចលនាឡើងវិញ")}</button>
+        <button type="button" className="cs-primary" onClick={startJourney}><BookOpen size={15} aria-hidden="true" />{copy("Full Journey", "ដំណើរពេញ")}</button>
+      </div>
     </>}
   </div>;
 }
 
-function Timeline({ rows, definitions, copy, select, selected, play, stop, playing }) {
+function Timeline({ rows, document, definitions, copy, select, selected, play, stop, playing, onScrubOpening, openingSeek }) {
   const [scrubMs, setScrubMs] = useState(0);
+  const openingDuration = document.opening?.enabled ? (document.opening?.duration ?? 1100) : 0;
   const tracks = rows.filter(({ node }) => node.motion);
-  const span = Math.max(2000, ...tracks.map(({ node }) => (node.motion.delay || 0) + (node.motion.duration ?? 600)));
+  const span = Math.max(2000, openingDuration, ...tracks.map(({ node }) => (node.motion.delay || 0) + (node.motion.duration ?? 600)));
+  const currentScrub = typeof openingSeek === "number" ? openingSeek : scrubMs;
   const seconds = value => `${(value / 1000).toLocaleString(undefined, { maximumFractionDigits: 2 })} s`;
   return <section className="cs-timeline" aria-label={copy("Motion timeline", "បន្ទាត់ពេលចលនា")}>
     <div className="cs-timeline-bar">
@@ -83,34 +133,49 @@ function Timeline({ rows, definitions, copy, select, selected, play, stop, playi
         {playing > 0 ? (
           <button type="button" onClick={stop}><Square size={12} aria-hidden="true" />{copy("Stop", "បញ្ឈប់")}</button>
         ) : (
-          <button type="button" disabled={!tracks.length} onClick={() => play(span)}><Play size={14} aria-hidden="true" />{copy("Replay motion", "ចាក់ចលនាម្តងទៀត")}</button>
+          <button type="button" disabled={!tracks.length && !openingDuration} onClick={() => play(span)}><Play size={14} aria-hidden="true" />{copy("Replay motion", "ចាក់ចលនាម្តងទៀត")}</button>
         )}
         <input
           type="range"
           min={0}
           max={span}
           step={50}
-          value={scrubMs}
+          value={currentScrub}
           aria-label={copy("Timeline scrub position", "ទីតាំងរំកិលបន្ទាត់ពេល")}
           className="cs-scrub-slider"
-          onChange={event => setScrubMs(Number(event.target.value))}
+          onChange={event => {
+            const val = Number(event.target.value);
+            setScrubMs(val);
+            onScrubOpening?.(val);
+          }}
         />
-        <span className="text-xs font-mono">{seconds(scrubMs)} / {seconds(span)}</span>
+        <span className="text-xs font-mono">{seconds(currentScrub)} / {seconds(span)}</span>
       </div>
       <div className="cs-track-ruler" aria-hidden="true">{[0, .25, .5, .75, 1].map(fraction => <span key={fraction}>{seconds(span * fraction)}</span>)}</div>
     </div>
-    {!tracks.length && <p className="cs-muted">{copy("Apply a motion preset to a component to add a track.", "អនុវត្តលំនាំចលនាលើធាតុ ដើម្បីបន្ថែមខ្សែចលនា។")}</p>}
     <div className="cs-track-list">
-      {playing > 0 && tracks.length > 0 && <div className="cs-playhead-area" aria-hidden="true"><div key={playing} className="cs-playhead" style={{ animationDuration: `${span}ms` }} /></div>}
+      {playing > 0 && (tracks.length > 0 || openingDuration > 0) && <div className="cs-playhead-area" aria-hidden="true"><div key={playing} className="cs-playhead" style={{ animationDuration: `${span}ms` }} /></div>}
+      {openingDuration > 0 && (
+        <div className="cs-track cs-track--opening">
+          <span className="cs-track-label">
+            <strong>{copy("02 Opening Transition", "០២ ចលនាបើក")}</strong>
+            <small>{optionLabel(document.opening?.style || "envelope", copy)} · {seconds(document.opening?.delay ?? 0)} + {seconds(openingDuration)}</small>
+          </span>
+          <span className="cs-track-duration" aria-hidden="true">
+            <i style={{ marginInlineStart: `${(document.opening?.delay ?? 0) / span * 100}%`, width: `${openingDuration / span * 100}%` }} />
+          </span>
+        </div>
+      )}
+      {!tracks.length && <p className="cs-muted">{copy("Apply a motion preset to a component to add a layer track.", "អនុវត្តលំនាំចលនាលើធាតុ ដើម្បីបន្ថែមខ្សែចលនា។")}</p>}
       {tracks.map(({ node }) => {
         const offset = node.motion.delay || 0;
         const duration = node.motion.duration ?? 600;
-        const activeAtScrub = scrubMs >= offset && scrubMs <= offset + duration;
+        const activeAtScrub = currentScrub >= offset && currentScrub <= offset + duration;
         return <button key={node.id} type="button" className="cs-track" aria-pressed={selected === node.id}
           style={activeAtScrub && !playing ? { borderColor: "var(--cs-brass)" } : undefined}
           onClick={() => select(node.id)}>
           <span className="cs-track-label"><strong>{copy(definitions[node.type].label.en, definitions[node.type].label.km)}</strong>
-            <small>{optionLabel(node.motion.preset, copy)} · {seconds(offset)} + {seconds(duration)}</small></span>
+            <small>{resolveNodeStage(node) === "cover" ? copy("01 Cover", "០១ គម្រប") : copy("03 Content", "០៣ ខ្លឹមសារ")} · {optionLabel(node.motion.preset, copy)} · {seconds(offset)} + {seconds(duration)}</small></span>
           <span className="cs-track-duration" aria-hidden="true"><i style={{ marginInlineStart: `${offset / span * 100}%`,
             width: `${duration / span * 100}%` }} /></span>
         </button>;
@@ -199,6 +264,9 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
   const flat = walkNodes(doc.components);
   const definitions = Object.fromEntries(contract.types.map(type => [type.id, type]));
   const [panel, setPanel] = useState(nativeSections ? "layers" : "components");
+  const [activeStage, setActiveStage] = useState(() => doc.experience?.activeStage || "cover");
+  const [viewMode, setViewMode] = useState("focus"); // "focus" | "overview" | "journey"
+  const [stageFilter, setStageFilter] = useState(false);
   const [selection, select] = useState(null);
   const selected = flat.find(item => item.node.id === selection);
   const selectedType = selected && definitions[selected.node.type];
@@ -216,11 +284,13 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
   });
   const [versions, setVersions] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
+  const [confirmDeleteNode, setConfirmDeleteNode] = useState(null);
   const [dragging, setDragging] = useState(false);
   const [timeline, setTimeline] = useState(false);
   const [replay, setReplay] = useState(0);
   const [openingPreview, setOpeningPreview] = useState(0);
   const [palaceSeek, setPalaceSeek] = useState(null);
+  const [openingSeek, setOpeningSeek] = useState(null);
   const [playing, setPlaying] = useState(0);
   const [feedback, setFeedback] = useState("");
   const [confirmPublish, setConfirmPublish] = useState(false);
@@ -243,8 +313,37 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
   }));
 
   useEffect(() => () => clearTimeout(playback.current), []);
-  const update = transform => draft.change(current => ({ ...current, document: transform(current.document) }));
+  const update = transform => draft.change(current => {
+    const transformed = transform(current.document);
+    if (!transformed || transformed === current.document) return current;
+    return { ...current, document: nativeSections ? transformed : withExperienceStage(transformed, activeStage) };
+  });
   const selectCanvas = useCallback(id => { select(id); setCompactView("inspector"); }, [select, setCompactView]);
+  const selectStage = stage => {
+    setActiveStage(stage);
+    setViewMode("focus");
+    setEditing(true);
+    setOpeningSeek(null);
+    setPalaceSeek(null);
+    if (stage === "opening" && !nativeSections) {
+      setPanel("motion");
+      setTimeline(true);
+    } else if (stage === "content" && panel === "motion") {
+      setPanel(nativeSections ? "layers" : "layers");
+    } else if (stage === "cover" && panel === "motion") {
+      setPanel(nativeSections ? "layers" : "layers");
+    }
+    setCompactView("canvas");
+  };
+  const startFullJourney = () => {
+    stopPlayback();
+    setOpeningSeek(null);
+    setPalaceSeek(null);
+    setEditing(false);
+    setViewMode("journey");
+    setOpeningPreview(value => value + 1);
+    setCompactView("canvas");
+  };
   const patch = (id, transform) => update(current => ({ ...current, components: replaceNode(current.components, id, transform) }));
   const updateTree = next => {
     if (!validTree(next, contract.limits)) {
@@ -256,16 +355,23 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
     return true;
   };
   const insert = (node, parent = null, index) => {
-    const inserted = updateTree(insertNode(doc.components, node, parent, index));
-    if (inserted) select(node.id);
+    const stagedNode = !node.stage && activeStage === "cover" && !parent
+      ? { ...node, stage: "cover" }
+      : !node.stage && activeStage === "content" && !parent
+      ? { ...node, stage: "content" }
+      : node;
+    const inserted = updateTree(insertNode(doc.components, stagedNode, parent, index));
+    if (inserted) select(stagedNode.id);
     return inserted;
   };
   const place = (id, parent, index) => updateTree(moveNode(doc.components, id, parent, index));
   const play = span => {
     const started = Date.now();
     clearTimeout(playback.current);
+    setOpeningSeek(null);
     setReplay(started);
     setPlaying(started);
+    setViewMode("focus");
     setEditing(true);
     playback.current = setTimeout(() => setPlaying(0), span);
   };
@@ -273,11 +379,15 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
     clearTimeout(playback.current);
     setPlaying(0);
     setReplay(0);
+    setOpeningSeek(null);
   };
   const previewOpening = () => {
     stopPlayback();
     setPalaceSeek(null);
-    setEditing(false);
+    setActiveStage("opening");
+    setViewMode("focus");
+    setEditing(true);
+    setReplay(Date.now());
     setOpeningPreview(value => value + 1);
     setCompactView("canvas");
   };
@@ -296,6 +406,23 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
     const container = selected?.node.type === "GROUP" || selected?.node.type === "PALACE_STAGE" && ["PALACE_LAYER", "PALACE_MONOGRAM"].includes(type);
     return insert(makeNode(type), container ? selected.node.id : selected?.parent, container || !selected ? undefined : selected.index + 1);
   };
+  const addSection = (index) => {
+    setActiveStage("content");
+    setViewMode("focus");
+    setPanel("layers");
+    const section = { ...makeNode("GROUP"), stage: "content", children: [makeNode("HEADING", { text: "New Section", textKm: "ផ្នែកថ្មី" })] };
+    return insert(section, selected?.parent ?? null, index);
+  };
+  const requestRemoveSelected = () => {
+    if (!selected) return;
+    const isStructuralSection = selected.node.type === "GROUP" || ["SCHEDULE", "GALLERY", "RSVP", "MAP", "BANK_QR", "HERO_COVER", "ORNATE_COVER", "PALACE_STAGE"].includes(selected.node.type);
+    if (isStructuralSection) {
+      setConfirmDeleteNode(selected.node);
+    } else {
+      patch(selected.node.id, () => null);
+      select(null);
+    }
+  };
   const actions = selected ? {
     up: selected.index > 0 ? () => place(selected.node.id, selected.parent, selected.index - 1) : null,
     down: selected.index < (selected.parent ? flat.find(item => item.node.id === selected.parent)?.node.children.length : doc.components.length) - 1
@@ -310,8 +437,12 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
       const next = selected.node.children.reduce((nodes, node, index) => insertNode(nodes, node, selected.parent, selected.index + index), removed);
       if (updateTree(next)) select(selected.node.children[0]?.id ?? null);
     } : null,
-    remove: () => { patch(selected.node.id, () => null); select(null); },
-  } : {};
+    insertAbove: () => addSection(selected.index),
+    insertBelow: () => addSection(selected.index + 1),
+    remove: requestRemoveSelected,
+  } : {
+    insertBelow: () => addSection(doc.components.length),
+  };
   const shortcuts = event => {
     if (event.target.closest("input,textarea,select,[contenteditable],dialog")) return;
     if (event.key === "Escape" && !dragging) { select(null); return; }
@@ -389,9 +520,20 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
             </select>
           </label>
         </div>
-        <button type="button" className="cs-mode-btn" aria-pressed={!editing} onClick={() => { setEditing(value => !value); stopPlayback(); setCompactView("canvas"); }}>
-          <Eye size={15} /><span>{editing ? copy("Preview", "មើលគំរូ") : copy("Edit", "កែសម្រួល")}</span>
-        </button>
+        <div className="cs-tool-cluster" role="group" aria-label={copy("Preview mode", "របៀបមើលគំរូ")}>
+          <button type="button" className="cs-mode-btn" aria-pressed={viewMode === "focus" && editing} onClick={() => { setViewMode("focus"); setEditing(true); stopPlayback(); setCompactView("canvas"); }}>
+            <span>{copy("Focus", "ផ្ទាំងកែ")}</span>
+          </button>
+          <button type="button" className="cs-mode-btn" aria-pressed={viewMode === "overview"} onClick={() => { setViewMode("overview"); stopPlayback(); setCompactView("canvas"); }}>
+            <span>{copy("Overview", "ទិដ្ឋភាពទាំង ៣")}</span>
+          </button>
+          <button type="button" className="cs-mode-btn" aria-pressed={viewMode === "journey"} onClick={startFullJourney}>
+            <Play size={13} aria-hidden="true" /><span>{copy("Journey", "ដំណើរពេញ")}</span>
+          </button>
+          <button type="button" className="cs-mode-btn" aria-pressed={viewMode === "focus" && !editing} onClick={() => { setViewMode("focus"); setEditing(value => !value); stopPlayback(); setCompactView("canvas"); }}>
+            <Eye size={14} aria-hidden="true" /><span>{editing ? copy("Guest", "មើលជាភ្ញៀវ") : copy("Edit", "កែសម្រួល")}</span>
+          </button>
+        </div>
         <button type="button" className="cs-icon-btn" aria-label={copy("Toggle workspace theme", "ប្ដូរពណ៌ផ្ទៃការងារ")} title={copy("Toggle workspace theme", "ប្ដូរពណ៌ផ្ទៃការងារ")} aria-pressed={dark} onClick={toggleTheme}>
           {dark ? <Sun size={16} /> : <Moon size={16} />}
         </button>
@@ -458,15 +600,45 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
             onClick={() => openPanel(key)}><Icon size={18} aria-hidden="true" /><span>{copy(en, km)}</span></button>)}
         </nav>
         <aside className="cs-library" aria-label={copy("Design library", "បណ្ណាល័យរចនា")}>
+          <section className="cs-stage-navigator" aria-label={copy("Invitation flow", "លំដាប់ដំណាក់កាលសំបុត្រ")}>
+            <div className="cs-stage-nav-head">
+              <span>{copy("Invitation Flow", "លំដាប់សំបុត្រ")}</span>
+              {!nativeSections && (
+                <button type="button" className="cs-stage-add-btn" onClick={() => addSection(doc.components.length)}>
+                  <Plus size={12} aria-hidden="true" />
+                  <span>{copy("Add section", "បន្ថែមផ្នែក")}</span>
+                </button>
+              )}
+            </div>
+            <div className="cs-stage-list" role="group" aria-label={copy("Invitation stages", "ដំណាក់កាលសំបុត្រ")}>
+              {[
+                ["cover", "01", "Cover", "គម្រប"],
+                ["opening", "02", "Opening Animation", "ចលនាបើក"],
+                ["content", "03", "Invitation Content", "ខ្លឹមសារសំបុត្រ"],
+              ].map(([id, num, en, km]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="cs-stage-btn"
+                  aria-pressed={activeStage === id}
+                  onClick={() => selectStage(id)}
+                >
+                  <span className="cs-stage-num">{num}</span>
+                  <span className="cs-stage-label">{copy(en, km)}</span>
+                </button>
+              ))}
+            </div>
+          </section>
           <header className="cs-library-header"><h2>{copy(...PANELS.find(item => item[0] === panel).slice(2))}</h2>
             {panel === "layers" && !nativeSections && <small>{flat.length} / {contract.limits.components}</small>}
           </header>
           {panel === "components" && <ComponentLibrary definitions={contract.types} add={add} copy={copy} />}
           {panel === "layers" && (nativeSections ? <div className="cs-property-fields">
             {nativeSections.map(key => <button type="button" key={key} aria-pressed={selection === key}
-              onClick={() => selectCanvas(key)}>{copy(...NATIVE_SECTIONS[key])}</button>)}
+              onClick={() => { selectStage("content"); selectCanvas(key); }}>{copy(...NATIVE_SECTIONS[key])}</button>)}
           </div> : <CreativeLayers nodes={doc.components} selected={selected?.node.id} select={select} definitions={definitions} copy={copy}
-            dragging={dragging} actions={actions} />)}
+            dragging={dragging} actions={actions} stageFilter={stageFilter ? activeStage : null}
+            onToggleStageFilter={val => setStageFilter(val)} />)}
           {panel === "presets" && <CreativePresets selected={selected?.node} presets={presets} refresh={refreshPresets} copy={copy} assets={assets} definitions={definitions}
             insert={node => insert(duplicateNode(node), selected?.parent)} />}
           {panel === "assets" && <CreativeAssets assets={insertableAssets} refresh={refreshAssets} copy={copy}
@@ -475,7 +647,9 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
           {panel === "typography" && <CreativeFontStudioPanel document={doc} update={update} contract={contract} copy={copy} />}
           {panel === "theme" && <CreativeTheme document={doc} change={update} contract={contract} copy={copy} />}
           {panel === "motion" && <OpeningSettings document={doc} update={update} assets={insertableAssets} contract={contract} preview={previewOpening} copy={copy}
-            seek={palaceSeek} scrub={value => { setEditing(true); setPalaceSeek(value); setCompactView("canvas"); }}
+            seek={palaceSeek ?? openingSeek}
+            startJourney={startFullJourney}
+            scrub={value => { setViewMode("focus"); setEditing(true); setActiveStage("opening"); setPalaceSeek(value); setOpeningSeek(value); setCompactView("canvas"); }}
             editStage={() => {
               setPalaceSeek(null);
               const stage = flat.find(({ node }) => node.type === "PALACE_STAGE");
@@ -506,10 +680,33 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
               onClick={() => setLifecycleAction("delete")}>{copy("Delete draft template", "លុបសេចក្តីព្រាងគំរូ")}</button>}
           </div>}
         </aside>
-        <CreativeStudioCanvas document={doc} device={device} zoom={zoom} editing={editing} previewLocale={locale} selected={selection}
-          palaceSeek={editing && panel === "motion" ? palaceSeek : null}
-          previewKey={`${editing}:${locale}:${openingPreview}`} select={selectCanvas} replay={replay} showComponents={() => openPanel("components")} dragging={dragging} copy={copy}
-          changeZoom={setZoom} clearSelection={() => select(null)} />
+        <CreativeStudioCanvas
+          document={doc}
+          device={device}
+          zoom={zoom}
+          editing={editing}
+          activeStage={activeStage}
+          viewMode={viewMode}
+          onSelectStage={selectStage}
+          onStartJourney={startFullJourney}
+          onReplayJourney={startFullJourney}
+          onExitJourney={() => { setViewMode("focus"); setEditing(true); setOpeningSeek(null); }}
+          definitions={definitions}
+          nativeSections={nativeSections}
+          templateCode={template.code}
+          previewLocale={locale}
+          selected={selection}
+          palaceSeek={editing && (panel === "motion" || activeStage === "opening") ? (palaceSeek ?? openingSeek) : null}
+          openingSeek={editing && activeStage === "opening" ? openingSeek : null}
+          previewKey={`${editing}:${locale}:${openingPreview}`}
+          select={selectCanvas}
+          replay={replay}
+          showComponents={() => openPanel("components")}
+          dragging={dragging}
+          copy={copy}
+          changeZoom={setZoom}
+          clearSelection={() => select(null)}
+        />
         {!inspectorCollapsed && (
           <aside className="cs-right" aria-label={copy("Component inspector", "លក្ខណៈធាតុ")}>
             <header className="cs-inspector-header"><h2>{copy("Inspector", "លក្ខណៈ")}</h2>
@@ -533,10 +730,33 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
     </DndContext>
     {!nativeSections && <footer className="cs-motion-footer"><button type="button" aria-expanded={timeline} onClick={() => setTimeline(value => !value)}>
       <Sparkles size={15} /><span>{copy("Motion timeline", "បន្ទាត់ពេលចលនា")}</span>
-      {trackCount > 0 && <span className="cs-track-count">{trackCount}</span>}
+      {(trackCount > 0 || doc.opening?.enabled) && <span className="cs-track-count">{trackCount + (doc.opening?.enabled ? 1 : 0)}</span>}
       <ChevronDown size={15} className="cs-timeline-chevron" /></button>
-      {timeline && <Timeline rows={flat} definitions={definitions} copy={copy} select={selectCanvas} selected={selection} play={play} stop={stopPlayback} playing={playing} />}
+      {timeline && <Timeline rows={flat} document={doc} definitions={definitions} copy={copy} select={selectCanvas} selected={selection} play={play} stop={stopPlayback} playing={playing}
+        openingSeek={openingSeek}
+        onScrubOpening={val => {
+          setViewMode("focus");
+          setEditing(true);
+          setActiveStage("opening");
+          setOpeningSeek(val);
+          if (doc.opening?.style === "palace-editorial") setPalaceSeek(val);
+        }} />}
     </footer>}
+    <ConfirmDialog
+      open={Boolean(confirmDeleteNode)}
+      danger
+      title={copy("Delete section?", "លុបផ្នែកនេះ?")}
+      description={copy("Remove this section from the template draft? You can still undo before publishing.", "លុបផ្នែកនេះចេញពីសេចក្តីព្រាងគំរូ? អ្នកអាចមិនធ្វើវិញបានមុនពេលផ្សាយ។")}
+      confirmLabel={copy("Delete section", "លុបផ្នែក")}
+      onClose={() => setConfirmDeleteNode(null)}
+      onConfirm={() => {
+        if (confirmDeleteNode) {
+          patch(confirmDeleteNode.id, () => null);
+          select(null);
+        }
+        setConfirmDeleteNode(null);
+      }}
+    />
     <ConfirmDialog
       open={confirmLeave}
       danger

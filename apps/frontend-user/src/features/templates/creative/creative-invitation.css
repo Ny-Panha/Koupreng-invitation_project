@@ -213,8 +213,33 @@
 @keyframes ci-scale { from { opacity: 0; transform: scale(.86); } }
 @keyframes ci-reveal { from { opacity: .2; transform: scaleY(.95); } }
 @keyframes ci-sway { from { transform: rotate(-4deg); } 55% { transform: rotate(2deg); } }
+.ci-opening[data-phase=sequence][data-cover-exit=fade] { animation: ci-exit-fade var(--ci-open-duration, 900ms) var(--ci-open-easing, ease-out) var(--ci-open-delay, 0ms) both; }
+.ci-opening[data-phase=sequence][data-cover-exit=zoom] { animation: ci-exit-zoom var(--ci-open-duration, 900ms) var(--ci-open-easing, ease-out) var(--ci-open-delay, 0ms) both; }
+.ci-opening[data-phase=sequence][data-cover-exit=slide-up] { animation: ci-exit-slide var(--ci-open-duration, 900ms) var(--ci-open-easing, ease-out) var(--ci-open-delay, 0ms) both; }
+.ci-opening[data-phase=sequence][data-cover-exit=flip] { animation: ci-exit-flip var(--ci-open-duration, 900ms) var(--ci-open-easing, ease-out) var(--ci-open-delay, 0ms) both; }
+.ci-opening[data-phase=sequence][style*="--ci-open-seek"] :is(.ci-opening-ornament, .ci-gate-door, .ci-gate-petals, .ci-open-particles),
+.ci-opening[data-phase=sequence][style*="--ci-open-seek"] {
+  animation-delay: var(--ci-open-seek) !important;
+  animation-play-state: paused !important;
+}
+.ci-open-particles { position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background-image: radial-gradient(circle at 20% 28%, rgb(219 180 98 / 55%) 0 2px, transparent 3px),
+    radial-gradient(circle at 76% 24%, rgb(245 215 140 / 48%) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 38% 72%, rgb(219 180 98 / 45%) 0 2px, transparent 3px),
+    radial-gradient(circle at 68% 66%, rgb(242 199 116 / 52%) 0 1.8px, transparent 3px);
+  animation: ci-particles-drift var(--ci-open-duration, 1600ms) linear infinite;
+}
+.ci-composition[data-content-entrance=fade] { animation: ci-fade 420ms var(--ci-open-easing, ease-out) both; }
+.ci-composition[data-content-entrance=rise] { animation: ci-rise 480ms var(--ci-open-easing, ease-out) both; }
+.ci-composition[data-content-entrance=reveal] { animation: ci-reveal 520ms var(--ci-open-easing, ease-out) both; }
+.ci-composition[data-content-entrance=scale] { animation: ci-scale 480ms var(--ci-open-easing, ease-out) both; }
+@keyframes ci-exit-fade { 70% { opacity: 1; } to { opacity: 0.12; } }
+@keyframes ci-exit-zoom { 65% { opacity: 1; transform: scale(1.04); } to { opacity: 0.14; transform: scale(1.1); } }
+@keyframes ci-exit-slide { 65% { opacity: 1; transform: translateY(-6%); } to { opacity: 0.14; transform: translateY(-14%); } }
+@keyframes ci-exit-flip { 65% { opacity: 1; transform: perspective(900px) rotateY(-8deg); } to { opacity: 0.18; transform: perspective(900px) rotateY(-18deg); } }
+@keyframes ci-particles-drift { from { opacity: 0.25; transform: translateY(8px); } 50% { opacity: 0.85; transform: translateY(-6px); } to { opacity: 0.25; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) {
-  .creative-invitation .ci-node[data-motion], .ci-opening[data-phase=sequence] :is(.ci-opening-ornament, .ci-gate-door, .ci-gate-petals) { animation: none; }
+  .creative-invitation .ci-node[data-motion], .ci-opening[data-phase=sequence], .ci-opening[data-phase=sequence] :is(.ci-opening-ornament, .ci-gate-door, .ci-gate-petals, .ci-open-particles), .ci-composition[data-content-entrance] { animation: none !important; }
 }
 .ci-native-canvas [data-native-selected] {
   outline: 2px solid #966831;

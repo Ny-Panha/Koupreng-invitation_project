@@ -107,4 +107,59 @@ class CreativeTemplateContractTests {
         assertThatThrownBy(() -> CreativeTemplateContract.validateOverrides("{\"creativeOverrides\":{\"motion\":false}}", VALID, true))
                 .isInstanceOfSatisfying(ApiException.class, error -> assertThat(error.getStatus()).isEqualTo(HttpStatus.FORBIDDEN));
     }
+
+    @Test
+    void validatesMultiStageExperienceFlowAndExtendedOpeningControls() {
+        String multiStage = """
+                {
+                  "schemaVersion":1,
+                  "rendererMode":"creative",
+                  "theme":{"background":"#f7f3e9","color":"#272b24","accent":"#705822","font":"serif"},
+                  "experience":{
+                    "activeStage":"opening",
+                    "flow":[
+                      {"id":"cover","type":"COVER","order":0},
+                      {"id":"opening","type":"OPENING_TRANSITION","order":1},
+                      {"id":"content","type":"INVITATION_CONTENT","order":2}
+                    ]
+                  },
+                  "opening":{
+                    "enabled":true,
+                    "style":"ceremonial-gate",
+                    "duration":1600,
+                    "delay":150,
+                    "stagger":80,
+                    "easing":"ease-out",
+                    "coverExit":"gate-split",
+                    "contentEntrance":"rise",
+                    "particleEffect":"gold-dust",
+                    "reducedMotionFallback":"instant",
+                    "audioOnOpen":true,
+                    "audioUrl":"/uploads/ceremony-theme.mp3"
+                  },
+                  "components":[
+                    {"id":"cover1","type":"HERO_COVER","stage":"cover","props":{}},
+                    {"id":"details1","type":"EVENT_DETAILS","stage":"content","props":{}}
+                  ]
+                }
+                """;
+        CreativeTemplateContract.validate(
+                CreativeTemplateContract.read(multiStage),
+                true,
+                (kind, url) -> "audio".equals(kind) && url.startsWith("/uploads/")
+        );
+
+        for (String invalid : java.util.List.of(
+                multiStage.replace("\"activeStage\":\"opening\"", "\"activeStage\":\"invalid-stage\""),
+                multiStage.replace("\"coverExit\":\"gate-split\"", "\"coverExit\":\"teleport\""),
+                multiStage.replace("\"stagger\":80", "\"stagger\":5000"),
+                multiStage.replace("\"stage\":\"cover\"", "\"stage\":\"opening\"")
+        )) {
+            assertThatThrownBy(() -> CreativeTemplateContract.validate(
+                    CreativeTemplateContract.read(invalid),
+                    true,
+                    (kind, url) -> true
+            )).isInstanceOf(ApiException.class);
+        }
+    }
 }

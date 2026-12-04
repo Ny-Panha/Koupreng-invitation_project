@@ -25,6 +25,7 @@ export default function AdminHeader({
   density,
   onToggleDensity,
   onOpenPalette,
+  currentPageLabel,
 }) {
   const { user, logout } = useAuth();
   const { lang, setLang } = useAdminLanguage();
@@ -134,6 +135,12 @@ export default function AdminHeader({
         >
           <BrandLogo variant="compact" responsiveIcon priority decorative />
         </NavLink>
+        {currentPageLabel && (
+          <div className="admin-header-crumb" aria-label={en ? "Current workspace section" : "ផ្នែកកំពុងមើល"}>
+            <span aria-hidden="true">/</span>
+            <span>{currentPageLabel}</span>
+          </div>
+        )}
       </div>
 
       {onOpenPalette && (

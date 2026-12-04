@@ -3,6 +3,28 @@ import { pinkPalaceDocument, pinkPalaceStarter } from "./pinkPalace";
 
 export const keyFor = () => `node-${crypto.randomUUID()}`;
 export const DEVICE_SIZES = { mobile: [390, 760], tablet: [768, 900], desktop: [1200, 800] };
+export const COVER_COMPONENT_TYPES = new Set([
+  "ORNATE_COVER", "HERO_COVER", "PALACE_STAGE", "PALACE_LAYER", "PALACE_MONOGRAM", "MONOGRAM", "TITLE_LOCKUP",
+]);
+
+export function resolveNodeStage(node) {
+  if (node?.stage === "cover" || node?.stage === "content") return node.stage;
+  return COVER_COMPONENT_TYPES.has(node?.type) ? "cover" : "content";
+}
+
+export function withExperienceStage(document, activeStage) {
+  return {
+    ...document,
+    experience: {
+      activeStage,
+      flow: [
+        { id: "cover", type: "COVER", order: 0 },
+        { id: "opening", type: "OPENING_TRANSITION", order: 1 },
+        { id: "content", type: "INVITATION_CONTENT", order: 2 },
+      ],
+    },
+  };
+}
 
 export function changedField(record, key, value) {
   const next = { ...record };
@@ -144,6 +166,29 @@ export const LABELS = {
   musicEnabled: ["Background music", "តន្ត្រីផ្ទៃខាងក្រោយ"],
   musicTitle: ["Track title", "ចំណងជើងបទ"],
   musicArtist: ["Artist", "សិល្បករ"],
+  coverExit: ["Cover exit", "ចលនាចាកចេញគម្រប"],
+  contentEntrance: ["Content entrance", "ចលនាបង្ហាញខ្លឹមសារ"],
+  particleEffect: ["Ambient effect", "បែបផែនបរិយាកាស"],
+  delay: ["Start delay (ms)", "ពន្យារពេលចាប់ផ្តើម (ms)"],
+  stagger: ["Section stagger (ms)", "ចន្លោះបង្ហាញផ្នែក (ms)"],
+  easing: ["Easing curve", "ខ្សែកោងល្បឿន"],
+  reducedMotionFallback: ["Reduced motion", "កាត់បន្ថយចលនា"],
+  audioUrl: ["Opening soundtrack", "ភ្លេងពេលបើកសំបុត្រ"],
+  audioOnOpen: ["Start audio on Open click", "ចាប់ផ្តើមភ្លេងពេលចុចបើក"],
+  zoom: ["Zoom", "ពង្រីក"],
+  "slide-up": ["Slide up", "រំកិលឡើង"],
+  curtain: ["Curtain", "វាំងនន"],
+  "gate-split": ["Ceremonial gate", "ទ្វារពិធីបើក"],
+  flip: ["Card flip", "ត្រឡប់សន្លឹក"],
+  none: ["None", "គ្មាន"],
+  "gold-dust": ["Gold dust", "លម្អងមាស"],
+  "lotus-petals": ["Lotus petals", "ស្រទាប់ផ្កាឈូក"],
+  "light-glints": ["Light glints", "ពន្លឺភ្លឺផ្លេក"],
+  instant: ["Instant reveal", "បង្ហាញភ្លាមៗ"],
+  "ease-out": ["Ease out", "យឺតនៅចុង"],
+  "ease-in-out": ["Ease in-out", "យឺតនៅដើម និងចុង"],
+  ease: ["Smooth ease", "រលូន"],
+  linear: ["Linear", "ថេរ"],
 };
 
 export function optionLabel(key, copy) {

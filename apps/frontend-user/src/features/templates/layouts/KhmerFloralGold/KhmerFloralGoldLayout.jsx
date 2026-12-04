@@ -103,9 +103,13 @@ export default function KhmerFloralGoldLayout({ content = {}, liveData, preview 
   const skipOpening = () => { clearTimeout(openingTimer.current); playback.stop(); setPhase('content'); requestAnimationFrame(() => bodyRef.current?.focus({ preventScroll: true })); };
   useEffect(() => () => clearTimeout(openingTimer.current), []);
   useEffect(() => {
-    if (phase !== 'welcome' || preview) return;
-    requestAnimationFrame(() => welcomeRef.current?.focus({ preventScroll: true }));
-    const timer = window.setTimeout(() => { setPhase('content'); startCinematic(); requestAnimationFrame(() => bodyRef.current?.focus({ preventScroll: true })); }, welcomeDuration);
+    if (phase !== 'welcome') return;
+    if (!preview) requestAnimationFrame(() => welcomeRef.current?.focus({ preventScroll: true }));
+    const timer = window.setTimeout(() => {
+      setPhase('content');
+      startCinematic();
+      if (!preview) requestAnimationFrame(() => bodyRef.current?.focus({ preventScroll: true }));
+    }, welcomeDuration);
     return () => window.clearTimeout(timer);
   }, [phase, preview, startCinematic, welcomeDuration]);
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Focus, Grid3x3, Hand, Maximize, Plus, X } from "lucide-react";
+import { BookOpen, Focus, Grid3x3, Hand, Maximize, Play, Plus, RotateCcw, Sparkles, X } from "lucide-react";
 import { USER_APP_URL } from "../../../shared/config/runtime";
 import {
   buildPreviewUrl,
@@ -8,7 +8,7 @@ import {
   postIframePreview,
 } from "../../../shared/preview/previewMessaging";
 import { Insertion } from "./CreativeComponents";
-import { DEVICE_SIZES } from "./creativeEditor";
+import { DEVICE_SIZES, optionLabel, resolveNodeStage } from "./creativeEditor";
 
 const SYNTHETIC_DATASETS = {
   standard: null,
@@ -50,10 +50,20 @@ export default function CreativeStudioCanvas({
   device,
   zoom,
   editing,
+  activeStage = "cover",
+  viewMode = "focus",
+  onSelectStage,
+  onStartJourney,
+  onReplayJourney,
+  onExitJourney,
+  definitions = {},
+  nativeSections,
+  templateCode,
   previewLocale,
   previewKey,
   replay,
   palaceSeek,
+  openingSeek,
   selected,
   select,
   showComponents,
@@ -88,23 +98,37 @@ export default function CreativeStudioCanvas({
     return () => observer.disconnect();
   }, []);
 
+  const effectiveStage = viewMode === "journey" ? "journey" : activeStage;
+  const forceOpen = viewMode === "journey" ? false : activeStage === "content";
   const sync = useCallback(
     () =>
       postIframePreview(ref.current, session, {
         type: "LIVE_PREVIEW_SYNC",
         data: {
           creativeDocument: document,
-          creativeEdit: editing,
+          creativeEdit: editing && viewMode !== "journey",
+          creativeStage: effectiveStage,
+          creativeForceOpen: forceOpen,
           creativeSelected: selected,
           languageMode: previewLocale,
           creativeReplay: replay,
           creativePalaceSeek: palaceSeek,
-          creativePreviewKey: `${previewKey}:${dataset}`,
+          creativeOpeningSeek: activeStage === "opening" ? openingSeek : null,
+          creativePreviewKey: `${previewKey}:${effectiveStage}:${dataset}`,
           creativeDemoContent: SYNTHETIC_DATASETS[dataset],
         },
       }),
-    [document, editing, selected, previewLocale, previewKey, replay, palaceSeek, dataset, session]
+    [document, editing, viewMode, effectiveStage, forceOpen, selected, previewLocale, previewKey, replay, palaceSeek, activeStage, openingSeek, dataset, session]
   );
+
+  useEffect(() => {
+    if (!ready) return;
+    postIframePreview(ref.current, session, {
+      type: "TOGGLE_GATE",
+      open: forceOpen,
+      replay: activeStage === "opening" && replay > 0,
+    });
+  }, [ready, forceOpen, activeStage, replay, session]);
 
   useEffect(() => {
     const receive = (event) => {
@@ -169,16 +193,50 @@ export default function CreativeStudioCanvas({
     setSession(createPreviewSession());
   };
 
+  const coverNodes = (document.components || []).filter((n) => resolveNodeStage(n) === "cover");
+  const contentNodes = (document.components || []).filter((n) => resolveNodeStage(n) === "content");
+  const stageBadgeLabel =
+    viewMode === "journey"
+      ? copy("Full Journey", "ដំណើរសំបុត្រពេញ")
+      : viewMode === "overview"
+      ? copy("3-Stage Overview", "ទិដ្ឋភាពដំណាក់កាលទាំង ៣")
+      : activeStage === "cover"
+      ? copy("01 Cover", "០១ គម្រប")
+      : activeStage === "opening"
+      ? copy("02 Opening", "០២ ចលនាបើក")
+      : copy("03 Content", "០៣ ខ្លឹមសារ");
+
   return (
     <section className="cs-canvas" aria-label={copy("Invitation canvas", "ផ្ទាំងសំបុត្រអញ្ជើញ")}>
       <div className="cs-canvas-bar">
         <div className="cs-canvas-mode">
-          <strong>{editing ? copy("Design canvas", "ផ្ទាំងរចនា") : copy("Guest preview", "មើលជាភ្ញៀវ")}</strong>
+          <strong>{editing && viewMode !== "journey" ? copy("Design canvas", "ផ្ទាំងរចនា") : copy("Guest preview", "មើលជាភ្ញៀវ")}</strong>
+          <span className="cs-canvas-stage-pill">{stageBadgeLabel}</span>
           <span>
             {width} × {height} · {Math.round(scale * 100)}%
           </span>
         </div>
         <div className="cs-canvas-tools">
+          {viewMode === "journey" && (
+            <>
+              <button
+                type="button"
+                className="cs-inline-journey-btn"
+                onClick={onReplayJourney}
+                title={copy("Restart cover-to-content journey", "ចាប់ផ្តើមដំណើរសំបុត្រឡើងវិញ")}
+              >
+                <RotateCcw size={14} aria-hidden="true" />
+                <span>{copy("Restart", "ចាប់ផ្តើមវិញ")}</span>
+              </button>
+              <button
+                type="button"
+                className="cs-inline-journey-btn"
+                onClick={onExitJourney}
+              >
+                <span>{copy("Exit preview", "ត្រឡប់ទៅកែ")}</span>
+              </button>
+            </>
+          )}
           <label className="cs-select-compact">
             <span>{copy("Preview dataset", "ទិន្នន័យសាកល្បង")}</span>
             <select
@@ -252,7 +310,109 @@ export default function CreativeStudioCanvas({
           panOffset.current = null;
         }}
       >
-        {editing && !document.nativeRenderer && document.components.length === 0 && ready && !pan && (
+        {viewMode === "overview" && (
+          <div className="cs-stage-overview" role="region" aria-label={copy("Invitation stages overview", "ទិដ្ឋភាពដំណាក់កាលសំបុត្រ")}>
+            <div className="cs-overview-grid">
+              <article className={`cs-overview-card ${activeStage === "cover" ? "is-active" : ""}`}>
+                <header>
+                  <span className="cs-overview-num">01</span>
+                  <div>
+                    <strong>{copy("Cover Page", "គម្របសំបុត្រ")}</strong>
+                    <small>{copy("Primary entry screen", "ទំព័រដំបូងសម្រាប់ភ្ញៀវ")}</small>
+                  </div>
+                </header>
+                <dl className="cs-overview-meta">
+                  <dt>{copy("Opening CTA", "ប៊ូតុងបើក")}</dt>
+                  <dd>{(document.opening?.label || copy("Open Invitation", "បើកសំបុត្រ"))}</dd>
+                  <dt>{copy("Cover layers", "ស្រទាប់គម្រប")}</dt>
+                  <dd>{nativeSections ? copy("Native Cover Gate", "គម្របដើមរបស់គំរូ") : coverNodes.length}</dd>
+                </dl>
+                <button type="button" className="cs-overview-cta" onClick={() => onSelectStage?.("cover")}>
+                  <BookOpen size={14} aria-hidden="true" />
+                  <span>{copy("Edit 01 Cover", "កែ ០១ គម្រប")}</span>
+                </button>
+              </article>
+
+              <article className={`cs-overview-card ${activeStage === "opening" ? "is-active" : ""}`}>
+                <header>
+                  <span className="cs-overview-num">02</span>
+                  <div>
+                    <strong>{copy("Opening Animation", "ចលនាបើក")}</strong>
+                    <small>{copy("Cover-to-content transition", "ចលនាឆ្លងទៅខ្លឹមសារ")}</small>
+                  </div>
+                </header>
+                <dl className="cs-overview-meta">
+                  <dt>{copy("Style preset", "រចនាប័ទ្ម")}</dt>
+                  <dd>{document.opening?.enabled ? optionLabel(document.opening?.style || "envelope", copy) : copy("Direct reveal", "បង្ហាញផ្ទាល់")}</dd>
+                  <dt>{copy("Timing", "រយៈពេល")}</dt>
+                  <dd>{document.opening?.duration ?? 1100} ms · {optionLabel(document.opening?.coverExit || "fade", copy)}</dd>
+                </dl>
+                <div className="cs-overview-actions">
+                  <button type="button" className="cs-overview-cta" onClick={() => onSelectStage?.("opening")}>
+                    <Sparkles size={14} aria-hidden="true" />
+                    <span>{copy("Edit 02 Opening", "កែ ០២ ចលនាបើក")}</span>
+                  </button>
+                  <button type="button" className="cs-overview-play" onClick={onStartJourney}>
+                    <Play size={14} aria-hidden="true" />
+                    <span>{copy("Full Journey", "មើលដំណើរពេញ")}</span>
+                  </button>
+                </div>
+              </article>
+
+              <article className={`cs-overview-card ${activeStage === "content" ? "is-active" : ""}`}>
+                <header>
+                  <span className="cs-overview-num">03</span>
+                  <div>
+                    <strong>{copy("Full Invitation Content", "ខ្លឹមសារសំបុត្រពេញ")}</strong>
+                    <small>{copy("Scrollable continuous sections", "ផ្នែកទាំងអស់ក្នុងទំព័រតែមួយ")}</small>
+                  </div>
+                </header>
+                <div className="cs-overview-sections">
+                  {nativeSections
+                    ? nativeSections.map((key) => (
+                        <button
+                          type="button"
+                          key={key}
+                          className="cs-overview-chip"
+                          onClick={() => {
+                            onSelectStage?.("content");
+                            select(key);
+                          }}
+                        >
+                          {optionLabel(key.toUpperCase(), copy)}
+                        </button>
+                      ))
+                    : contentNodes.slice(0, 8).map((node) => {
+                        const def = definitions[node.type];
+                        return (
+                          <button
+                            type="button"
+                            key={node.id}
+                            className="cs-overview-chip"
+                            onClick={() => {
+                              onSelectStage?.("content");
+                              select(node.id);
+                            }}
+                          >
+                            {node.props?.text || node.props?.textKm || (def ? copy(def.label.en, def.label.km) : node.type)}
+                          </button>
+                        );
+                      })}
+                </div>
+                <button type="button" className="cs-overview-cta" onClick={() => onSelectStage?.("content")}>
+                  <span>{copy("Edit 03 Content", "កែ ០៣ ខ្លឹមសារ")}</span>
+                </button>
+              </article>
+            </div>
+            <p className="cs-overview-architecture">
+              {copy(
+                `Single template record (${templateCode || "draft"}) · 1 publication lifecycle · 1 invitation URL`,
+                `ឯកសារគំរូតែមួយ (${templateCode || "draft"}) · វដ្ដផ្សាយតែមួយ · តំណភ្ជាប់តែមួយ`
+              )}
+            </p>
+          </div>
+        )}
+        {editing && !document.nativeRenderer && document.components.length === 0 && ready && !pan && viewMode !== "overview" && (
           <div className="cs-canvas-empty">
             <div>
               <Plus size={22} aria-hidden="true" />
@@ -263,7 +423,7 @@ export default function CreativeStudioCanvas({
             </div>
           </div>
         )}
-        {!ready && (
+        {!ready && viewMode !== "overview" && (
           <div className="cs-canvas-status">
             {failed ? (
               <>
@@ -277,7 +437,15 @@ export default function CreativeStudioCanvas({
             )}
           </div>
         )}
-        <div className="cs-paper" data-device={device} style={{ width: width * scale, height: height * scale }}>
+        <div
+          className="cs-paper"
+          data-device={device}
+          style={{
+            width: width * scale,
+            height: height * scale,
+            display: viewMode === "overview" ? "none" : undefined,
+          }}
+        >
           <iframe
             key={session}
             title={copy("Live invitation preview", "មើលសំបុត្រផ្ទាល់")}

@@ -135,6 +135,7 @@ export default function AdminLayout() {
         density={density}
         onToggleDensity={toggleDensity}
         onOpenPalette={() => setIsPaletteOpen(true)}
+        currentPageLabel={currentPage?.label}
       />
 
       <AdminSidebar

@@ -11,8 +11,32 @@ const assetKinds = ["image", "video", "audio"];
 const builtInImages = new Map(contract.assets.map(asset => [asset.url, asset]));
 const options = { font: contract.fonts, binding: contract.bindings };
 const openingRules = { enabled: "boolean", style: contract.openingStyles, title: "text", titleKm: "text",
-  label: "text", labelKm: "text", duration: [0, 8000], artwork: "image", gateArtwork: "image" };
+  label: "text", labelKm: "text", duration: [0, 8000], delay: [0, 4000], stagger: [0, 1000],
+  easing: contract.openingEasings, coverExit: contract.openingCoverExits,
+  contentEntrance: contract.openingContentEntrances, particleEffect: contract.openingParticles,
+  reducedMotionFallback: ["instant", "fade"], artwork: "image", gateArtwork: "image",
+  audioUrl: "audio", audioOnOpen: "boolean" };
 export const PALACE_OPENING = "palace-editorial";
+const COVER_COMPONENT_TYPES = new Set(["ORNATE_COVER", "HERO_COVER", "PALACE_STAGE", "PALACE_LAYER", "PALACE_MONOGRAM", "MONOGRAM", "TITLE_LOCKUP"]);
+
+export function resolveNodeStage(node) {
+  if (node?.stage === "cover" || node?.stage === "content") return node.stage;
+  return COVER_COMPONENT_TYPES.has(node?.type) ? "cover" : "content";
+}
+
+export function buildExperienceFlow(document) {
+  const components = Array.isArray(document?.components) ? document.components : [];
+  const coverComponents = components.filter(node => resolveNodeStage(node) === "cover");
+  const contentComponents = components.filter(node => resolveNodeStage(node) === "content");
+  return {
+    activeStage: document?.experience?.activeStage || "cover",
+    flow: [
+      { id: "cover", type: "COVER", order: 0, count: coverComponents.length },
+      { id: "opening", type: "OPENING_TRANSITION", order: 1, enabled: document?.opening?.enabled === true },
+      { id: "content", type: "INVITATION_CONTENT", order: 2, count: contentComponents.length },
+    ],
+  };
+}
 
 export function creativeAssetInfo(url) {
   return builtInImages.get(url);
@@ -76,12 +100,28 @@ export function readCreativeDocument(source, { draft = false } = {}) {
   } catch {
     return null;
   }
-  if (!fields(document, ["schemaVersion", "rendererMode", "theme", "components", "opening", "host", "navigation", "nativeRenderer", "nativeVisibility"]) ||
+  if (!fields(document, ["schemaVersion", "rendererMode", "theme", "components", "opening", "host", "navigation", "nativeRenderer", "nativeVisibility", "experience"]) ||
       document.schemaVersion !== contract.schemaVersion || document.rendererMode !== contract.rendererMode ||
       !fields(document.theme, ["background", "color", "accent", "font"]) ||
       !Object.entries(document.theme).every(([key, value]) => valid(value, key === "font" ? "font" : "color")) ||
       !Array.isArray(document.components) || (!draft && !document.nativeRenderer && !document.components.length) ||
       (document.navigation !== undefined && typeof document.navigation !== "boolean")) return null;
+  if (document.experience !== undefined) {
+    if (!fields(document.experience, ["activeStage", "flow"])) return null;
+    if (document.experience.activeStage !== undefined && !(contract.stages || ["cover", "opening", "content"]).includes(document.experience.activeStage)) return null;
+    if (document.experience.flow !== undefined) {
+      if (!Array.isArray(document.experience.flow) || document.experience.flow.length > 3) return null;
+      const seenStages = new Set();
+      for (const stage of document.experience.flow) {
+        if (!fields(stage, ["id", "type", "order"]) ||
+            !(contract.stages || ["cover", "opening", "content"]).includes(stage.id) ||
+            seenStages.has(stage.id) ||
+            !["COVER", "OPENING_TRANSITION", "INVITATION_CONTENT"].includes(stage.type) ||
+            !within(stage.order, 0, 2)) return null;
+        seenStages.add(stage.id);
+      }
+    }
+  }
   if (document.nativeRenderer !== undefined && (typeof document.nativeRenderer !== "string" ||
       !Object.hasOwn(contract.nativeRenderers, document.nativeRenderer))) return null;
   if (document.nativeVisibility !== undefined && (!document.nativeRenderer ||
@@ -95,8 +135,9 @@ export function readCreativeDocument(source, { draft = false } = {}) {
 
   const seen = new Set();
   const validNode = (node, depth) => {
-    if (!fields(node, ["id", "type", "props", "style", "responsive", "motion", "children", "hostCanHide"]) ||
+    if (!fields(node, ["id", "type", "props", "style", "responsive", "motion", "children", "hostCanHide", "stage"]) ||
         !/^[a-z][a-z0-9_-]{0,63}$/i.test(node.id || "") || typeof node.id !== "string" ||
+        (node.stage !== undefined && !["cover", "content"].includes(node.stage)) ||
         ["__proto__", "prototype", "constructor"].includes(node.id) || seen.has(node.id) ||
         seen.size >= contract.limits.components || depth > contract.limits.depth) return false;
     seen.add(node.id);

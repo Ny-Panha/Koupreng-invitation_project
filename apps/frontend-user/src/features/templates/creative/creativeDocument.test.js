@@ -52,4 +52,44 @@ describe("Creative Studio runtime contract", () => {
     expect(readCreativeDocument({ ...document, opening: { ...gate, style: "other" } })).toBeNull();
     expect(readCreativeDocument({ ...document, opening: { ...gate, gateArtwork: "/creative-assets/missing.webp" } })).toBeNull();
   });
+
+  it("validates multi-stage experience flow, stage tags, and extended opening controls", () => {
+    const multiStage = {
+      ...document,
+      experience: {
+        activeStage: "opening",
+        flow: [
+          { id: "cover", type: "COVER", order: 0 },
+          { id: "opening", type: "OPENING_TRANSITION", order: 1 },
+          { id: "content", type: "INVITATION_CONTENT", order: 2 },
+        ],
+      },
+      opening: {
+        enabled: true,
+        style: "envelope",
+        duration: 1200,
+        delay: 100,
+        stagger: 50,
+        easing: "ease-out",
+        coverExit: "zoom",
+        contentEntrance: "rise",
+        particleEffect: "gold-dust",
+        reducedMotionFallback: "instant",
+        audioOnOpen: true,
+        audioUrl: "/uploads/theme.mp3",
+      },
+      components: [
+        { id: "cover1", type: "HERO_COVER", stage: "cover", props: {} },
+        { id: "venue", type: "MAP", stage: "content", props: {} },
+      ],
+    };
+
+    expect(readCreativeDocument(multiStage)).toMatchObject({
+      experience: multiStage.experience,
+      opening: multiStage.opening,
+    });
+    expect(readCreativeDocument({ ...multiStage, experience: { activeStage: "unknown" } })).toBeNull();
+    expect(readCreativeDocument({ ...multiStage, opening: { ...multiStage.opening, coverExit: "invalid" } })).toBeNull();
+    expect(readCreativeDocument({ ...multiStage, components: [{ id: "bad", type: "MAP", stage: "opening", props: {} }] })).toBeNull();
+  });
 });

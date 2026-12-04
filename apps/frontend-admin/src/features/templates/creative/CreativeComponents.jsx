@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
-import { ArrowDown, ArrowUp, CalendarDays, ChevronDown, Copy, GripVertical, Group, Image, LayoutGrid, MapPin, Music, Plus, Search, Trash2, Type, Ungroup, Video } from "lucide-react";
-import { optionLabel } from "./creativeEditor";
+import { ArrowDown, ArrowUp, CalendarDays, ChevronDown, Copy, GripVertical, Group, Image, LayoutGrid, ListPlus, MapPin, Music, Plus, Search, Trash2, Type, Ungroup, Video } from "lucide-react";
+import { optionLabel, resolveNodeStage } from "./creativeEditor";
 
 const icons = { Layout: LayoutGrid, Text: Type, Media: Image, Invitation: Group };
 const componentIcons = { GROUP: Group, VIDEO: Video, AUDIO: Music, EVENT_DETAILS: CalendarDays, MAP: MapPin };
@@ -42,36 +42,69 @@ export function Insertion({ parent = null, index, active, canvas = false }) {
     data-active={active || undefined} data-over={isOver || undefined} />;
 }
 
-function LayerRows({ nodes, parent, depth, selected, select, definitions, copy, dragging }) {
+function LayerRows({ nodes, parent, depth, selected, select, definitions, copy, dragging, stageFilter }) {
   return <>
     {nodes.map((node, index) => {
       const definition = definitions[node.type];
+      const nodeStage = resolveNodeStage(node);
+      if (stageFilter && depth === 0 && nodeStage !== stageFilter) return null;
       return <div key={node.id}>
         <Insertion parent={parent} index={index} active={dragging} />
         <div className="cs-layer-row" style={{ "--cs-level": depth }} data-selected={node.id === selected}>
           <button type="button" aria-pressed={node.id === selected} onClick={() => select(node.id)} className="cs-layer-select">
             {definition?.children ? <Group size={16} aria-hidden="true" /> : <span className="cs-layer-dot" aria-hidden="true" />}
             <span>{node.props.text || node.props.textKm || labelFor(definition, copy)}</span>
+            {depth === 0 && (
+              <em className="cs-layer-stage-tag">{nodeStage === "cover" ? copy("01 Cover", "០១ គម្រប") : copy("03 Content", "០៣ ខ្លឹមសារ")}</em>
+            )}
           </button><Draggable id={node.id} data={{ nodeId: node.id }} label={labelFor(definition, copy)} copy={copy} />
         </div>
         {node.children && <LayerRows nodes={node.children} parent={node.id} depth={depth + 1} selected={selected}
-          select={select} definitions={definitions} copy={copy} dragging={dragging} />}
+          select={select} definitions={definitions} copy={copy} dragging={dragging} stageFilter={null} />}
       </div>;
     })}
     <Insertion parent={parent} index={nodes.length} active={dragging} />
   </>;
 }
 
-export function CreativeLayers({ nodes, selected, select, definitions, copy, dragging, actions }) {
-  const buttons = [[ArrowUp, "Move up", "រំកិលឡើង"], [ArrowDown, "Move down", "រំកិលចុះ"],
-    [Copy, "Duplicate", "ចម្លង"], [Group, "Group", "ដាក់ជាក្រុម"], [Ungroup, "Ungroup", "ដកក្រុម"], [Trash2, "Delete", "លុប"]];
+export function CreativeLayers({ nodes, selected, select, definitions, copy, dragging, actions, stageFilter, onToggleStageFilter }) {
+  const buttons = [
+    [ArrowUp, "Move up", "រំកិលឡើង"],
+    [ArrowDown, "Move down", "រំកិលចុះ"],
+    [Copy, "Duplicate", "ចម្លង"],
+    [Group, "Group", "ដាក់ជាក្រុម"],
+    [Ungroup, "Ungroup", "ដកក្រុម"],
+    [Trash2, "Delete", "លុប"],
+  ];
   const handlers = [actions.up, actions.down, actions.duplicate, actions.group, actions.ungroup, actions.remove];
   return <>
     <div className="cs-layer-actions">
       {buttons.map(([Icon, en, km], index) => <button key={en} type="button" aria-label={copy(en, km)} title={copy(en, km)}
         onClick={handlers[index]} disabled={!selected || !handlers[index]}><Icon size={16} aria-hidden="true" /></button>)}
+      {actions.insertAbove && (
+        <button type="button" onClick={actions.insertAbove} title={copy("Insert section above", "បញ្ចូលផ្នែកខាងលើ")} aria-label={copy("Insert section above", "បញ្ចូលផ្នែកខាងលើ")}>
+          <ListPlus size={15} aria-hidden="true" />
+          <span className="text-[11px] font-semibold">{copy("Above", "ខាងលើ")}</span>
+        </button>
+      )}
+      {actions.insertBelow && (
+        <button type="button" onClick={actions.insertBelow} title={copy("Insert section below", "បញ្ចូលផ្នែកខាងក្រោម")} aria-label={copy("Insert section below", "បញ្ចូលផ្នែកខាងក្រោម")}>
+          <ListPlus size={15} aria-hidden="true" />
+          <span className="text-[11px] font-semibold">{copy("Below", "ខាងក្រោម")}</span>
+        </button>
+      )}
     </div>
+    {onToggleStageFilter && (
+      <div className="cs-tab-row cs-stage-filter-tabs" role="group" aria-label={copy("Layer filter", "ត្រងស្រទាប់")}>
+        <button type="button" aria-pressed={Boolean(stageFilter)} onClick={() => onToggleStageFilter(true)}>
+          {copy("Active stage", "ដំណាក់កាលសកម្ម")}
+        </button>
+        <button type="button" aria-pressed={!stageFilter} onClick={() => onToggleStageFilter(false)}>
+          {copy("All layers", "ស្រទាប់ទាំងអស់")}
+        </button>
+      </div>
+    )}
     {!nodes.length && <p className="cs-muted">{copy("Add a component to begin.", "បន្ថែមធាតុមួយដើម្បីចាប់ផ្តើម។")}</p>}
-    <LayerRows nodes={nodes} depth={0} parent={null} selected={selected} select={select} definitions={definitions} copy={copy} dragging={dragging} />
+    <LayerRows nodes={nodes} depth={0} parent={null} selected={selected} select={select} definitions={definitions} copy={copy} dragging={dragging} stageFilter={stageFilter} />
   </>;
 }

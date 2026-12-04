@@ -74,7 +74,10 @@ export default function CreativeCanvas() {
       if (type === "TOGGLE_GATE") setForceOpen(Boolean(open));
       if (type === "LIVE_PREVIEW_SYNC") {
         const document = readCreativeDocument(data.creativeDocument, { draft: true });
-        if (document) setPreview({ ...data, creativeDocument: document });
+        if (document) {
+          setPreview({ ...data, creativeDocument: document });
+          if (typeof data.creativeForceOpen === "boolean") setForceOpen(data.creativeForceOpen);
+        }
       }
       if (type === "SCROLL_TO_SECTION" && /^[a-z][a-z0-9_-]{0,63}$/i.test(event.data.blockId || "")) {
         if (preview?.creativeEdit && preview.creativeDocument.nativeRenderer) {
@@ -110,6 +113,7 @@ export default function CreativeCanvas() {
     content={host ? { ...preview, hasHostContent: true } : stressDemo} premium={host && preview.creativePremium === true}
     demo={!host && !stressDemo} language={String(preview.languageMode || "KH").toLowerCase()}
     editor={!host && preview.creativeEdit === true} selected={preview.creativeSelected} forceOpen={forceOpen}
+    stage={preview.creativeStage} openingSeek={!host && preview.creativeEdit === true && Number.isFinite(preview.creativeOpeningSeek) ? preview.creativeOpeningSeek : undefined}
     sampleMedia={!host} palaceSeek={!host && preview.creativeEdit === true && Number.isFinite(preview.creativePalaceSeek)
       ? Math.max(0, Math.min(preview.creativeDocument.opening?.duration ?? 8000, preview.creativePalaceSeek)) : undefined}
     replay={Number.isSafeInteger(preview.creativeReplay) ? preview.creativeReplay : 0} labels={labels}

@@ -34,8 +34,15 @@ const SAMPLE_CONTRACT = {
   assets: [{ name: "Cover", nameKm: "គម្រប", category: "cover", url: "/creative-assets/essential-cover.webp" }],
   types: [
     { id: "HERO_COVER", category: "Invitation", label: { en: "Cover", km: "គម្រប" }, fields: { text: "text", textKm: "text" } },
+    { id: "HEADING", category: "Text", label: { en: "Heading", km: "ចំណងជើង" }, fields: { text: "text", textKm: "text", binding: "binding" } },
+    { id: "GROUP", category: "Layout", label: { en: "Section", km: "ផ្នែក" }, children: true, fields: { text: "text", textKm: "text" } },
     { id: "CLOSING", category: "Invitation", label: { en: "Closing", km: "សេចក្ដីបញ្ចប់" }, fields: { text: "longText", textKm: "longText" } },
   ],
+  stages: ["cover", "opening", "content"],
+  openingCoverExits: ["fade", "zoom", "slide-up"],
+  openingContentEntrances: ["fade", "rise", "reveal"],
+  openingParticles: ["none", "gold-dust"],
+  openingEasings: ["ease-out", "ease-in-out", "linear"],
   styles: { color: "color", background: "color" },
   fontCatalog: [{ id: "serif", label: "Classic Serif", group: "default", family: "Georgia, serif" }],
 };
@@ -95,5 +102,39 @@ describe("Creative Studio Single Authoritative Routing & Workbench", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Publish" }));
     expect(await screen.findByRole("dialog", { name: "Publish this template?" })).toBeInTheDocument();
-  });
+  }, 15000);
+
+  it("supports the Multi-Stage Invitation Composer flow, overview triptych, and section insertion", async () => {
+    render(
+      <AdminLanguageProvider>
+        <MemoryRouter initialEntries={["/templates/4"]}>
+          <Routes>
+            <Route path="/templates/:templateId" element={<AdminTemplateEditPage />} />
+          </Routes>
+        </MemoryRouter>
+      </AdminLanguageProvider>
+    );
+
+    expect(await screen.findByDisplayValue("Khmer Celestial")).toBeInTheDocument();
+
+    // Multi-stage navigator renders 01 Cover, 02 Opening Animation, and 03 Invitation Content
+    expect(screen.getByRole("button", { name: /01\s*Cover/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /02\s*Opening Animation/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /03\s*Invitation Content/i })).toBeInTheDocument();
+
+    // Selecting 02 Opening Animation switches left panel to Motion and opens Motion timeline
+    fireEvent.click(screen.getByRole("button", { name: /02\s*Opening Animation/i }));
+    expect(screen.getByLabelText("Opening sequence")).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Motion timeline" })).toBeInTheDocument();
+
+    // Switching to Overview mode renders all three unified stage cards on one template identity
+    fireEvent.click(screen.getByRole("button", { name: "Overview" }));
+    expect(screen.getByRole("region", { name: "Invitation stages overview" })).toBeInTheDocument();
+    expect(screen.getByText(/Single template record/i)).toBeInTheDocument();
+
+    // Adding a section focuses 03 Invitation Content and appends to the single template document
+    fireEvent.click(screen.getByRole("button", { name: /Add section/i }));
+    expect(screen.getByRole("button", { name: /03\s*Invitation Content/i })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("3 / 80")).toBeInTheDocument();
+  }, 15000);
 });

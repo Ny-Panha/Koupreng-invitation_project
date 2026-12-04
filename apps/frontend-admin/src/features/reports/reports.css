@@ -1041,6 +1041,9 @@
   border-radius: 10px;
 }
 .management-print-preview {
+  position: fixed;
+  inset: 0;
+  margin: auto;
   width: 96vw;
   max-width: 96vw;
   height: 94vh;
