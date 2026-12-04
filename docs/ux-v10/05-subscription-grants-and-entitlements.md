@@ -4,4 +4,4 @@ Admins select a grantable plan from the configured catalog. The service snapshot
 
 A complimentary grant records its source, reason, actor and access period. The stored payment state is `NOT_REQUIRED`. Payment evidence and receipt reports omit these grants. Paid receipts continue through the existing reconciliation workflow.
 
-The real MySQL tests cover Premium, Pro and Basic, expiry extension, revocation to Free, rejection of an overlapping window, forbidden requests and exclusion from payment evidence. The report source filter returns the grant. Long-running expiry, concurrent grant changes and every paid-plan combination need further verification.
+The real MySQL tests cover Premium, Pro and Basic, expiry extension, revocation to Free, rejection of an overlapping window, future-dated access becoming effective, forbidden requests and exclusion from payment evidence. The report source filter returns the grant. Long-running expiry, concurrent grant changes and every paid-plan combination need further verification.

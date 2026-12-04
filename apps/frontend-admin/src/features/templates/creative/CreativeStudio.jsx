@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
-import { AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowUp, BookOpen, Check, ChevronDown, Clock3, Copy, Eye, FileStack, Globe, Keyboard, LayoutGrid, Layers, Monitor, Moon, Palette, PanelRightClose, PanelRightOpen, Play, Plus, Redo2, Settings, Smartphone, Sparkles, Square, Sun, Tablet, Trash2, Type, Undo2, Upload, X } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowUp, BookOpen, Check, ChevronDown, Clock3, Copy, Eye, FileStack, Globe, Keyboard, LayoutGrid, Layers, Monitor, Moon, Palette, PanelRightClose, PanelRightOpen, Pause, Play, Plus, Redo2, Settings, Smartphone, Sparkles, Square, Sun, Tablet, Trash2, Type, Undo2, Upload, X } from "lucide-react";
 import { useAdminLanguage } from "../../../app/providers/AdminLanguageProvider";
 import { ActionButton, AdminModal, ConfirmDialog } from "../../../shared/ui";
 import adminManagementService from "../../../shared/api/adminService";
@@ -181,18 +181,26 @@ function OpeningSettings({ document, update, assets, contract, preview, scrub, s
 }
 
 function Timeline({ rows, document, definitions, copy, select, selected, play, stop, playing, onScrubOpening, openingSeek }) {
-  const [scrubMs, setScrubMs] = useState(0);
+  const [clock, setClock] = useState(Date.now);
   const openingDuration = document.opening?.enabled ? (document.opening?.duration ?? 1100) : 0;
   const tracks = rows.filter(({ node }) => node.motion);
   const openingEnd = openingDuration ? (document.opening?.delay || 0) + openingDuration : 0;
   const span = Math.max(2000, openingEnd, ...tracks.map(({ node }) => (node.motion.delay || 0) + (node.motion.duration ?? 600)));
-  const currentScrub = typeof openingSeek === "number" ? openingSeek : scrubMs;
+  const currentScrub = Math.min(span, playing ? Math.max(0, clock - playing) : (openingSeek ?? 0));
+  useEffect(() => {
+    if (!playing) return undefined;
+    const tick = setInterval(() => setClock(Date.now()), 150);
+    return () => clearInterval(tick);
+  }, [playing]);
   const seconds = value => `${(value / 1000).toLocaleString(undefined, { maximumFractionDigits: 2 })} s`;
   return <section className="cs-timeline" aria-label={copy("Motion timeline", "បន្ទាត់ពេលចលនា")}>
     <div className="cs-timeline-bar">
       <div className="cs-scrub-bar">
         {playing > 0 ? (
-          <button type="button" onClick={stop}><Square size={12} aria-hidden="true" />{copy("Stop", "បញ្ឈប់")}</button>
+          <>
+            <button type="button" onClick={() => onScrubOpening(Math.min(Date.now() - playing, span))}><Pause size={12} aria-hidden="true" />{copy("Pause", "ផ្អាក")}</button>
+            <button type="button" onClick={stop}><Square size={12} aria-hidden="true" />{copy("Stop", "បញ្ឈប់")}</button>
+          </>
         ) : (
           <button type="button" disabled={!tracks.length && !openingDuration} onClick={() => play(span)}><Play size={14} aria-hidden="true" />{copy("Replay motion", "ចាក់ចលនាម្តងទៀត")}</button>
         )}
@@ -205,9 +213,7 @@ function Timeline({ rows, document, definitions, copy, select, selected, play, s
           aria-label={copy("Timeline scrub position", "ទីតាំងរំកិលបន្ទាត់ពេល")}
           className="cs-scrub-slider"
           onChange={event => {
-            const val = Number(event.target.value);
-            setScrubMs(val);
-            onScrubOpening?.(val);
+            onScrubOpening(Number(event.target.value));
           }}
         />
         <span className="text-xs font-mono">{seconds(currentScrub)} / {seconds(span)}</span>
@@ -854,6 +860,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
       {timeline && <Timeline rows={flat} document={doc} definitions={definitions} copy={copy} select={selectCanvas} selected={selection} play={play} stop={stopPlayback} playing={playing}
         openingSeek={openingSeek}
         onScrubOpening={val => {
+          stopPlayback();
           setViewMode("focus");
           setEditing(true);
           setActiveStage("opening");

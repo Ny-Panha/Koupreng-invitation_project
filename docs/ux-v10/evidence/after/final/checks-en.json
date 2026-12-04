@@ -34,7 +34,11 @@
     "geist": true,
     "viewport": 1440,
     "content": 1440,
-    "errors": []
+    "errors": [],
+    "dialogDelta": {
+      "x": 0,
+      "y": 0
+    }
   },
   {
     "label": "invitations",

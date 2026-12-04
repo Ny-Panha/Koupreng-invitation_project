@@ -124,6 +124,19 @@ class CustomerAccessMySqlTests {
         send(post(grants), adminToken, Map.of("action", "REVOKE", "reason", "V10 revocation verification"))
                 .andExpect(status().isOk());
         expectPlan(customerToken, "FREE", "CONFIGURED_FREE_PACKAGE");
+
+        JsonNode scheduled = body(send(post(grants), adminToken, Map.of("action", "GRANT_IMMEDIATE",
+                "packageId", plan("PRO"), "durationDays", 10, "reason", "Future access verification",
+                "startDate", java.time.Instant.now().plusSeconds(86_400).toString())).andExpect(status().isOk()));
+        assertThat(scheduled.at("/data/status").asText()).isEqualTo("SCHEDULED");
+        expectPlan(customerToken, "FREE", "CONFIGURED_FREE_PACKAGE");
+        long scheduledId = scheduled.at("/data/id").asLong();
+        jdbc.update("UPDATE subscriptions SET start_date=DATE_SUB(UTC_TIMESTAMP(6), INTERVAL 1 DAY) WHERE subscription_id=?",
+                scheduledId);
+        expectPlan(customerToken, "PRO", "ADMIN_GRANT");
+        jdbc.update("UPDATE subscriptions SET end_date=DATE_SUB(UTC_TIMESTAMP(6), INTERVAL 1 HOUR) WHERE subscription_id=?",
+                scheduledId);
+        expectPlan(customerToken, "FREE", "CONFIGURED_FREE_PACKAGE");
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM subscriptions WHERE user_id=? AND payment_status='PAID'",
                 Integer.class, userId)).isZero();
 

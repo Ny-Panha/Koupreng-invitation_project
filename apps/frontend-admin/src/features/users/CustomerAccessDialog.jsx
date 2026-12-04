@@ -9,7 +9,7 @@ import { formatDateTime } from "../../shared/utils";
 import "./customer-access.css";
 
 const emptyCatalog = () => Promise.resolve([]);
-const initial = { name: "", email: "", phone: "", password: "", manual: false, plan: "", days: "", reason: "" };
+const initial = { name: "", email: "", phone: "", password: "", manual: false, plan: "", days: "", startDate: "", reason: "" };
 
 export default function CustomerAccessDialog({ mode, customer, subscriptions = [], onClose, onSaved }) {
   const { lang } = useAdminLanguage();
@@ -40,7 +40,7 @@ export default function CustomerAccessDialog({ mode, customer, subscriptions = [
   const icon = create ? UserPlus : reset ? KeyRound : Layers3;
   const planAction = (event) => {
     setAction(event.target.value);
-    setForm(old => ({ ...old, days: "" }));
+    setForm(old => ({ ...old, days: "", startDate: "" }));
     key.current = null;
     setError("");
   };
@@ -91,7 +91,9 @@ export default function CustomerAccessDialog({ mode, customer, subscriptions = [
         void onSaved?.();
       } else {
         await api.changeSubscriptionGrant(customer.id, {
-          action, ...plan, reason: form.reason.trim(), idempotencyKey: key.current,
+          action, ...plan,
+          startDate: form.startDate ? new Date(`${form.startDate}T00:00:00+07:00`).toISOString() : undefined,
+          reason: form.reason.trim(), idempotencyKey: key.current,
         });
         void onSaved?.();
         onClose();
@@ -157,7 +159,10 @@ export default function CustomerAccessDialog({ mode, customer, subscriptions = [
         required minLength={8} maxLength={72} value={form.password} onChange={update("password")} /></label>}
       {grant && <label>{copy("Access change", "ការផ្លាស់ប្ដូរសិទ្ធិ")}<select className="input" value={action} onChange={planAction}>
         {(!current || currentGrant) && <option value="GRANT_IMMEDIATE">{copy(current ? "Replace grant now" : "Grant access now", "ផ្តល់សិទ្ធិឥឡូវនេះ")}</option>}
-        {current && !currentGrant && <option value="SCHEDULE_AFTER_CURRENT">{copy("Start after paid access ends", "ចាប់ផ្តើមក្រោយការជាវបង់ប្រាក់ផុតកំណត់")}</option>}
+        {current && (!currentGrant || current.endDate) && <option value="SCHEDULE_AFTER_CURRENT">
+          {currentGrant ? copy("Start after current grant ends", "ចាប់ផ្តើមក្រោយសិទ្ធិបច្ចុប្បន្នផុតកំណត់")
+            : copy("Start after paid access ends", "ចាប់ផ្តើមក្រោយការជាវបង់ប្រាក់ផុតកំណត់")}
+        </option>}
         {currentGrant && <option value="EXTEND">{copy("Extend grant", "ពន្យារសិទ្ធិ")}</option>}
         {(currentGrant || scheduled) && <option value="REVOKE">{copy("Revoke complimentary access", "ដកសិទ្ធិឥតគិតថ្លៃ")}</option>}
       </select></label>}
@@ -174,6 +179,11 @@ export default function CustomerAccessDialog({ mode, customer, subscriptions = [
       {selectedPlan && (!grant || isReplacement) && <p className="customer-muted">
         {selectedPlan.maxInvitations ?? "—"} {copy("invitations", "សំបុត្រអញ្ជើញ")} · {selectedPlan.maxGuestsPerInvitation ?? "—"} {copy("guests per invitation", "ភ្ញៀវក្នុងមួយសំបុត្រ")}
       </p>}
+      {grant && !current && action === "GRANT_IMMEDIATE" && <label>
+        {copy("Start date (optional, ICT)", "ថ្ងៃចាប់ផ្តើម (ជាជម្រើស ម៉ោងកម្ពុជា)")}
+        <input className="input" type="date" min={new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Phnom_Penh" })}
+          value={form.startDate} onChange={update("startDate")} />
+      </label>}
       {needsDuration && <label>{copy("Duration in days", "រយៈពេលគិតជាថ្ងៃ")}<input className="input" type="number" min={1} max={3650}
         placeholder={String(action === "EXTEND" ? 30 : selectedPlan?.durationDays || 30)} value={form.days} onChange={update("days")} /></label>}
       {needsReason && <label>{copy("Reason", "មូលហេតុ")}<input className="input" required minLength={3} maxLength={240} value={form.reason} onChange={update("reason")} /></label>}
