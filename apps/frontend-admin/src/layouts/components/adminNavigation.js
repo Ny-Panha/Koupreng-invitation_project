@@ -33,7 +33,7 @@ export function adminNavigationGroups(lang) {
         { to: paths.invitations, icon: CalendarHeart, label: en ? "Events & Invitations" : "កម្មវិធី និងសំបុត្រអញ្ជើញ" },
         { to: paths.payments, icon: CreditCard, label: en ? "Payments" : "ការទូទាត់ KHQR" },
         { to: paths.packages, icon: Layers, label: en ? "Subscriptions & Plans" : "គម្រោង និងសមាជិកភាព" },
-        { to: paths.reports, icon: LineChart, label: en ? "Reports & Analytics" : "របាយការណ៍ និងវិភាគ" },
+        { to: paths.reports, icon: LineChart, label: en ? "Reports & Analytics" : "របាយការណ៍ និងការវិភាគ" },
       ],
     },
     {

@@ -384,7 +384,7 @@ describe("active Reports route", () => {
     ).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Use Khmer" }));
     expect(
-      screen.getByRole("heading", { name: "របាយការណ៍ និងវិភាគ" }),
+      screen.getByRole("heading", { name: "របាយការណ៍ និងការវិភាគ" }),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /ព័ត៌មានលម្អិត #1/ }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();

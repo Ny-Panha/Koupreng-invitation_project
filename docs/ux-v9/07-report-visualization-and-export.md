@@ -1,9 +1,13 @@
-# Koupreng V9.0 — Report Visualization & Export
+# Koupreng V9.0 — Report Visualization, Export & Khmer Print Studio
 
-## Interactive Analytical Charts (`ReportAnalytics.jsx`)
-- Upgraded chart SVG series wrappers (`role="group"`) and individual data points with keyboard focusability (`tabIndex={0}`, `role="button"`, `Enter` / `Space` activation) plus pointer hover/focus inspection displaying an accessible `.report-chart-focus-readout` strip with exact label and recorded count.
-- Reconciled light/dark SVG series stroke and axis fill tokens in `reports.css` so dark-theme trend lines, bar tracks, and active hover rings remain high contrast (`18-reports-dark.png`).
+## Direct Print Preview & Official Khmer A4 Sheet (`AdminReportSnapshotWriter.java`, `ReportPrintPreviewModal.jsx`)
+- **1-Click Print Preview Access**: Placed **`Print preview / មើលគំរូបោះពុម្ព`** directly in the Reports masthead alongside `Export`.
+- **A4 Khmer Print Studio Modal (`ReportPrintPreviewModal.jsx`)**: Full-viewport centered paper workbench with A4 Portrait / Landscape selector, `60%–150%` zoom, crisp white sheet elevation, and direct `Print / Save as PDF` control.
+- **Authentic Khmer Official Print Document (`AdminReportSnapshotWriter.html()`)**:
+  - Heritage Gold `#9C7637` top masthead with `Moul` display typography (`គូព្រេង · KoupReng Platform · របាយការណ៍ផ្លូវការ`), clean 4-cell Period/Basis/Record Count/Printed Time header box (`ALL FILTERED RECORDS` scope preserved), and separated USD / KHR cash highlight cards before tabular metrics.
+  - Bilingual Khmer-bold / English-sublabeled ledger table (`ល.រ` index, right-aligned numeric values, repeating `thead` across printed pages).
+  - Bottom Cambodian institutional sign-off block (`បានត្រួតពិនិត្យដោយ / Reviewed by` and `រាជធានីភ្នំពេញ... · អ្នករៀបចំរបាយការណ៍ / Prepared by` blank signature lines with explicit non-implied electronic signature notice).
 
-## Export Workflow & Drawer (`reports.css`, `ReportExportMenu.jsx`)
-- Eliminated isolated hardcoded light-mode hex rules on `.report-export-dialog` and `.report-context h3` in `reports.css`, binding modal backgrounds, borders, button states, and display headers directly to Atelier `--ka-*` and `--ui-*` tokens.
-- Verified CSV and JSON export triggers alongside print/preview parity cleanly inside `AdminReportOverview.test.jsx` (`15/15` tests passing).
+## Interactive Charts & Clean Export Drawer (`ReportAnalytics.jsx`, `ReportExportMenu.jsx`)
+- Removed redundant subtitle/explanation prose from chart cards and from the `Export` drawer, keeping only matching record count, period scope, column selector, and 5 export triggers (`Excel .xlsx`, `CSV All`, `CSV Page`, `Print / Save as PDF`, `Excel · All 10 reports`).
+- Chart points support mouse hover and keyboard (`Tab` / `Enter` / `Space`) inspection readouts.

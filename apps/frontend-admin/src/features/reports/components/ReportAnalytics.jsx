@@ -27,18 +27,8 @@ function ChartCard({ group, report, lang, onCategory }) {
     <section className="card report-chart-card" aria-labelledby={id}>
       <header>
         <h3 id={id}>{text(group.name)}</h3>
-        <span className="report-chart-unit">{text("countAxis")}</span>
+        <span className="report-chart-unit">{scope}</span>
       </header>
-      <p className="report-chart-definition">
-        {text(
-          group.name === "verifiedReceipts"
-            ? "cashHint"
-            : group.name === "accountStatuses"
-              ? "currentSnapshot"
-              : "fullScope",
-        )}
-      </p>
-      <p className="report-chart-period">{scope}</p>
       {time && focusedPoint && (
         <div className="report-chart-focus-readout" role="status">
           <strong>{focusedPoint.period}</strong>
@@ -143,9 +133,6 @@ function ChartCard({ group, report, lang, onCategory }) {
                     );
                   })}
                 </svg>
-                <p className="report-muted">
-                  {text(points.length === 1 ? "onePoint" : "monthAxis")}
-                </p>
                 {points.some((point) => point.suppressed) && (
                   <p className="report-chart-privacy">{text("suppressed")}</p>
                 )}

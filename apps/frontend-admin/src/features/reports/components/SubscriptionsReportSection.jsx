@@ -23,9 +23,6 @@ export default function SubscriptionsReportSection({
           />
         ))}
       </section>
-      <p className="report-scope-note">
-        {reportText("transitionsUnavailable", lang)}
-      </p>
       {children}
       <ReportLedger report={report} lang={lang} {...props} />
     </div>

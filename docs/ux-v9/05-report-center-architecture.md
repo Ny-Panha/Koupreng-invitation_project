@@ -1,10 +1,14 @@
-# Koupreng V9.0 — Report Center Architecture
+# Koupreng V9.0 — Report Center Architecture (Khmer Executive Bento Rebuild)
 
-## Unified Analytics Shell (`/reports`)
-- Root module: `apps/frontend-admin/src/features/reports/AdminReportOverview.jsx` paired with shared presentation components (`ReportFilters.jsx`, `ReportNavigation.jsx`, `ReportKpi.jsx`, `ReportAnalytics.jsx`, `ReportLedger.jsx`, `FinancialReportSection.jsx`, `ReportExportMenu.jsx`).
-- All sub-reports (`executive`, `payments`, `reconciliation`, `invitations`, `guests`, `engagement`, `users`, `templates`, `system`) share URL query parameter state (`report`, `from`, `to`, `preset`, `dateDimension`, filters, `page`, `size`) and canonical backend snapshots from `AdminReportingController` / `AdminReportCatalog`.
+## Old Design Removed
+- Deleted legacy orphaned `FinancialReport.jsx`, `FinancialReport.css`, `useFinancialReportData.js`, `FinancialReport.test.jsx`, and `useFinancialReportData.test.jsx`.
+- Replaced the stacked white-box filter/navigation layout and bloated `reports.css` styles with a unified flush editorial workspace (`AdminReportOverview.jsx`, `ReportNavigation.jsx`, `ReportFilters.jsx`, `ReportOverviewCards.jsx`).
 
-## Executive Ergonomics Additions
-- **Metadata Masthead**: `AdminPageHeader` displays `Asia/Phnom_Penh` timezone context and active `Report snapshot` UUID cleanly.
-- **Saved Views (`localStorage` key `koupreng.admin.report.savedViews`)**: Added `Save view` button (`saveCurrentView`) storing up to `6` filter/report presets cleanly as clickable restore chips with individual remove (`×`) buttons, guarded for React Compiler memoization stability and storage fallback.
-- **Responsive Navigation**: Desktop pill tabs (`Overview`, `Finance`, `Events`, `Customers`, `Performance`, `Operations`) gracefully adapt to an accessible selector dropdown (`Choose a report`) on tablet (`768px`) and mobile (`390px` / `360px`) without horizontal overflow (`23-reports-tablet-768.png`, `24-reports-mobile-390.png`).
+## New Architecture (`/reports`)
+- **Flush Editorial Masthead (`AdminReportOverview.jsx`)**: Displays natural Khmer/English title (`របាយការណ៍ និងការវិភាគ` / `Reports & Analytics`), localized period string (`៥ វិច្ឆិកា ២០២៦ – ៤ ធ្នូ ២០២៦ · ម៉ោងភ្នំពេញ (ICT)`), and direct top-bar actions (`Print preview / មើលគំរូបោះពុម្ព`, `Export report / នាំចេញ`, `Save view / រក្សាទុកតម្រង`, `Refresh / ទាញទិន្នន័យថ្មី`).
+- **Underline Segment Tabs (`ReportNavigation.jsx`)**: Single-line hairline horizontal category tabs (`Overview`, `Finance`, `Events`, `Customers`, `Performance`, `Operations`) with an active Heritage Gold indicator and inline sub-report pill selector (`Financial transaction ledger | Payment reconciliation`, etc.), collapsing cleanly to a single dropdown on mobile (`<= 820px`).
+- **Inline Period Quick-Pills & Search (`ReportFilters.jsx`)**: 1-click period pills (`Today`, `7D`, `30D`, `Month`, `Year`, `Custom`) paired directly with inline search, primary status filter, and `More filters` drawer.
+- **Executive Bento Grid (`ReportOverviewCards.jsx`)**:
+  - **Left Feature Card (Royal Emerald & Gold Treasury Split)**: Separates verified **USD (`US Dollar`)** and **KHR (`Khmer Riel`)** cash collections side-by-side inside a cohesive dark-emerald panel.
+  - **Right 2×2 Operational Mosaic**: Clean cards for `Invitations`, `Registered customers`, `Active subscriptions`, and `Growth vs. prior period` (with directional delta tone).
+- **Minimalist Executive Copy**: Removed multi-sentence tutorial/explanation paragraphs, raw snapshot UUID banners, and developer notice dumps.

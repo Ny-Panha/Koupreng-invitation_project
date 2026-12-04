@@ -26,16 +26,12 @@ export default function FinancialReportSection({
                 lang,
                 { currency },
               )}
-              note={reportText(
-                key === "confirmedReceipts" ? "cashHint" : "pendingHint",
-                lang,
-              )}
+              note={key === "confirmedReceipts" ? (lang === "en" ? "Verified cash" : "ផ្ទៀងផ្ទាត់រួច") : (lang === "en" ? "Order value" : "តម្លៃបញ្ជាទិញ")}
               tone={key === "confirmedReceipts" ? "emerald" : "amber"}
             />
           )),
         )}
       </section>
-      <p className="report-scope-note">{reportText("exceptionHint", lang)}</p>
       {children}
       <ReportLedger report={report} lang={lang} {...props} />
     </div>

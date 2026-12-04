@@ -19,18 +19,20 @@ const copy = {
   operations: ["ប្រតិបត្តិការ", "Operations"],
   chooseReport: ["ជ្រើសរបាយការណ៍", "Choose a report"],
   workspace: ["កន្លែងធ្វើការរបាយការណ៍", "Reporting workspace"],
-  exportReport: ["នាំចេញរបាយការណ៍", "Export report"],
-  moreFilters: ["លក្ខខណ្ឌបន្ថែម", "More filters"],
-  clearFilters: ["សម្អាតលក្ខខណ្ឌ", "Clear filters"],
-  applyFilters: ["អនុវត្តលក្ខខណ្ឌ", "Apply filters"],
+  exportReport: ["នាំចេញ", "Export report"],
+  printPreview: ["មើលគំរូបោះពុម្ព", "Print preview"],
+  saveView: ["រក្សាទុកតម្រង", "Save view"],
+  moreFilters: ["តម្រងទិន្នន័យ", "More filters"],
+  clearFilters: ["សម្អាតតម្រង", "Clear filters"],
+  applyFilters: ["អនុវត្តតម្រង", "Apply filters"],
   cancel: ["បោះបង់", "Cancel"],
   advancedHint: [
     "កែប្រែលក្ខខណ្ឌ រួចចុចអនុវត្ត។ ទិន្នន័យមិនផ្លាស់ប្តូរមុនពេលអនុវត្តទេ។",
     "Adjust these controls, then apply. Your report stays unchanged until you apply.",
   ],
   periodHint: [
-    "រួមបញ្ចូលថ្ងៃចាប់ផ្ដើម និងថ្ងៃបញ្ចប់ · ម៉ោងភ្នំពេញ",
-    "Both dates included · Phnom Penh time",
+    "ម៉ោងភ្នំពេញ (ICT)",
+    "Phnom Penh time (ICT)",
   ],
   dateScope: ["កាលបរិច្ឆេទដែលបានប្រើ", "Dates based on"],
   customHint: [
@@ -207,6 +209,7 @@ const statuses = {
   BIRTHDAY: ["ខួបកំណើត", "Birthday"],
   ANNIVERSARY: ["ខួបអនុស្សាវរីយ៍", "Anniversary"],
   CORPORATE: ["កម្មវិធីក្រុមហ៊ុន", "Corporate"],
+  HOUSEWARMING: ["ឡើងផ្ទះថ្មី", "Housewarming"],
   OTHER: ["ផ្សេងៗ", "Other"],
   TEMPLATE: ["គំរូសំបុត្រអញ្ជើញ", "Template"],
   SUBSCRIPTION: ["សមាជិកភាព", "Subscription"],
@@ -230,6 +233,12 @@ export function displayValue(value, column, lang, row) {
     ? valueLabel(value, lang)
     : reportValue(value, column, lang, row);
 }
+const KHMER_MONTHS = [
+  "មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា",
+  "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ",
+];
+const toKhmerDigits = (value) =>
+  String(value).replace(/\d/g, (d) => "០១២៣៤៥៦៧៨៩"[Number(d)]);
 export function periodLabel(from, to, lang) {
   const normalize = (value) =>
     Array.isArray(value)
@@ -239,21 +248,29 @@ export function periodLabel(from, to, lang) {
       : value;
   from = normalize(from);
   to = normalize(to);
+  const inclusiveTo = addDays(to, -1);
   if (
     !from ||
     !to ||
-    !addDays(to, -1) ||
+    !inclusiveTo ||
     Number.isNaN(new Date(`${from}T00:00:00Z`).getTime())
   )
     return workspaceText("customHint", lang);
-  const formatter = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "km-KH", {
+  if (lang !== "en") {
+    const start = new Date(`${from}T00:00:00Z`);
+    const end = new Date(`${inclusiveTo}T00:00:00Z`);
+    const fmtKm = (d) =>
+      `${toKhmerDigits(d.getUTCDate())} ${KHMER_MONTHS[d.getUTCMonth()]} ${toKhmerDigits(d.getUTCFullYear())}`;
+    return `${fmtKm(start)} – ${fmtKm(end)}`;
+  }
+  const formatter = new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
     timeZone: "UTC",
     calendar: "gregory",
   });
-  return `${formatter.format(new Date(`${from}T00:00:00Z`))} – ${formatter.format(new Date(`${addDays(to, -1)}T00:00:00Z`))}`;
+  return `${formatter.format(new Date(`${from}T00:00:00Z`))} – ${formatter.format(new Date(`${inclusiveTo}T00:00:00Z`))}`;
 }
 export const priorityColumns = {
   executive: ["label", "value", "unit", "basis"],

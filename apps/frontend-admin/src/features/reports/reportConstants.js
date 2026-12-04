@@ -50,6 +50,16 @@ export const EVENT_CATEGORIES = [
     description: "ពិធីសម្ពោធ និងកម្មវិធីស្ថាប័ន",
   },
   {
+    key: "HOUSEWARMING",
+    label: "ឡើងផ្ទះថ្មី",
+    subLabel: "Housewarming",
+    icon: "🏡",
+    color: "#d4af37",
+    barColor: "bg-amber-500",
+    badgeColor: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
+    description: "ពិធីឡើងផ្ទះថ្មី",
+  },
+  {
     key: "OTHER",
     label: "ផ្សេងៗ",
     subLabel: "Other",

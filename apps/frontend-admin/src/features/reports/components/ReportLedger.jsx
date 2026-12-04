@@ -184,7 +184,6 @@ export default function ReportLedger({
           </ActionButton>
         </div>
       </div>
-      <p className="report-selection-hint">{text("selectHint")}</p>
       {feedback && <p role="status">{feedback}</p>}
       <div
         className="table-wrap management-report-scroll"

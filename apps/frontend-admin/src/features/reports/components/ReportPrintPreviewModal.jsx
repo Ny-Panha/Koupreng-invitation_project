@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Printer, X } from "lucide-react";
 import { ActionButton } from "../../../shared/ui/AdminUI";
 import { reportText } from "../reportModel";
 import { periodLabel } from "../reportWorkspace";
@@ -10,7 +11,7 @@ export default function ReportPrintPreviewModal({ preview, onClose, lang }) {
     [orientation, setOrientation] = useState(
       preview.wide ? "landscape" : "portrait",
     ),
-    [zoom, setZoom] = useState(80),
+    [zoom, setZoom] = useState(90),
     [ready, setReady] = useState(false),
     [error, setError] = useState("");
   const text = (key) => reportText(key, lang);
@@ -61,46 +62,58 @@ export default function ReportPrintPreviewModal({ preview, onClose, lang }) {
       onKeyDown={trapDialogTab}
     >
       <header className="report-preview-controls">
-        <h2 id="report-preview-title">{preview.title}</h2>
-        <label>
-          {text("orientation")}
-          <select
-            value={orientation}
-            onChange={(event) => setOrientation(event.target.value)}
+        <div className="report-preview-heading">
+          <span className="report-preview-badge">A4 · KH</span>
+          <h2 id="report-preview-title">{preview.title}</h2>
+        </div>
+        <div className="report-preview-tools">
+          <label>
+            {text("orientation")}
+            <select
+              value={orientation}
+              onChange={(event) => setOrientation(event.target.value)}
+            >
+              <option value="portrait">{text("portrait")}</option>
+              <option value="landscape">{text("landscape")}</option>
+            </select>
+          </label>
+          <label>
+            {text("zoom")}
+            <select
+              value={zoom}
+              onChange={(event) => setZoom(Number(event.target.value))}
+            >
+              {[60, 80, 90, 100, 125, 150].map((value) => (
+                <option value={value} key={value}>
+                  {value}%
+                </option>
+              ))}
+            </select>
+          </label>
+          <ActionButton
+            variant="primary"
+            disabled={!ready}
+            onClick={(event) => {
+              applyOrientation();
+              frame.current.contentWindow.focus();
+              frame.current.contentWindow.print();
+              event.currentTarget.focus();
+            }}
           >
-            <option value="portrait">{text("portrait")}</option>
-            <option value="landscape">{text("landscape")}</option>
-          </select>
-        </label>
-        <label>
-          {text("zoom")}
-          <select
-            value={zoom}
-            onChange={(event) => setZoom(Number(event.target.value))}
+            <Printer size={15} aria-hidden="true" />
+            {text("print")}
+          </ActionButton>
+          <ActionButton
+            variant="ghost"
+            onClick={() => dialog.current.close()}
+            aria-label={text("close")}
           >
-            {[60, 80, 100, 125, 150].map((value) => (
-              <option value={value} key={value}>
-                {value}%
-              </option>
-            ))}
-          </select>
-        </label>
-        <ActionButton
-          disabled={!ready}
-          onClick={(event) => {
-            applyOrientation();
-            frame.current.contentWindow.focus();
-            frame.current.contentWindow.print();
-            event.currentTarget.focus();
-          }}
-        >
-          {text("print")}
-        </ActionButton>
-        <ActionButton onClick={() => dialog.current.close()}>
-          {text("close")}
-        </ActionButton>
+            <X size={15} aria-hidden="true" />
+            {text("close")}
+          </ActionButton>
+        </div>
       </header>
-      <p role="status">
+      <p className="report-preview-status" role="status">
         {(error && text(error)) ||
           (!ready
             ? text("loading")
@@ -108,23 +121,31 @@ export default function ReportPrintPreviewModal({ preview, onClose, lang }) {
       </p>
       <div className="report-preview-canvas">
         {url && (
-          <iframe
-            ref={frame}
-            title={text("preview")}
-            src={url}
-            sandbox="allow-same-origin allow-modals"
+          <div
+            className="report-preview-sheet"
             style={{
-              width: orientation === "portrait" ? "794px" : "1123px",
-              height: "1200px",
-              transform: `scale(${zoom / 100})`,
-              transformOrigin: "top left",
+              width: `${Math.round((orientation === "portrait" ? 794 : 1123) * (zoom / 100))}px`,
+              height: `${Math.round(1123 * (zoom / 100))}px`,
             }}
-            onLoad={async () => {
-              applyOrientation();
-              await frame.current?.contentDocument?.fonts?.ready;
-              setReady(true);
-            }}
-          />
+          >
+            <iframe
+              ref={frame}
+              title={text("preview")}
+              src={url}
+              sandbox="allow-same-origin allow-modals"
+              style={{
+                width: orientation === "portrait" ? "794px" : "1123px",
+                height: "1123px",
+                transform: `scale(${zoom / 100})`,
+                transformOrigin: "top left",
+              }}
+              onLoad={async () => {
+                applyOrientation();
+                await frame.current?.contentDocument?.fonts?.ready;
+                setReady(true);
+              }}
+            />
+          </div>
         )}
       </div>
     </dialog>

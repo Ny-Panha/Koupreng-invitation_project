@@ -156,7 +156,7 @@ export default function AdminLayout() {
           className="admin-breadcrumb"
           aria-label={lang === "en" ? "Breadcrumb" : "ទីតាំងទំព័រ"}
         >
-          <Link to="/dashboard">{lang === "en" ? "Workspace" : "កន្លែងធ្វើការ"}</Link>
+          <Link to="/dashboard">{lang === "en" ? "Workspace" : "ប្រព័ន្ធគ្រប់គ្រង"}</Link>
           {currentPage && (
             <>
               <span aria-hidden="true">/</span>
