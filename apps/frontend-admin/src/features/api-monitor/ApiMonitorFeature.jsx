@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import {
   ExternalLink,
-  Terminal,
   Layers,
   Table,
   Keyboard,
@@ -10,6 +9,7 @@ import {
   Combine,
 } from "lucide-react";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
+import { USER_APP_URL } from "../../shared/config/runtime";
 import { useApiMonitorStream } from "./useApiMonitorStream";
 import { useQaSessionRecorder } from "./useQaSessionRecorder";
 import { MonitorOverview } from "./MonitorOverview";
@@ -166,77 +166,70 @@ export default function ApiMonitorFeature() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400">
-              <Terminal className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className={`text-xl font-bold leading-relaxed text-[var(--ui-theme-ink)] ${lang === 'km' ? 'font-moul' : 'tracking-tight'}`}>
-                  {lang === "km" ? "ឧបករណ៍តាមដានសំណើ API ផ្ទាល់ (Developer API Monitor V2.0)" : "Developer API Live Monitor V2.0"}
-                </h1>
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-                  V2.1 Tracing
-                </span>
-              </div>
-              <p className="text-xs text-slate-700 dark:text-zinc-300">
-                {lang === "km"
-                  ? "តាមដានរាល់សំណើ HTTP ជាក់ស្ដែង គំនូសតាង Waterfall, Action Tracing, SQL Diagnostics និង QA Sessions"
-                  : "End-to-end request tracing, waterfall timing, action correlation, SQL diagnostics & QA sessions"}
-              </p>
-            </div>
+      <header className="page-head">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="page-title">
+              {lang === "km" ? "ត្រួតពិនិត្យ API ផ្ទាល់" : "Developer API Monitor"}
+            </h1>
+            <span className="rounded-[var(--ka-radius-xs)] border border-[color-mix(in_srgb,var(--ui-theme-gold)_38%,transparent)] bg-[var(--ui-theme-gold-soft)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--ui-theme-gold)]">
+              SSE · DEV
+            </span>
           </div>
+          <p className="page-subtitle">
+            {lang === "km"
+              ? "ការតាមដានសំណើ HTTP, Waterfall, SQL Diagnostics និង QA Sessions"
+              : "Live HTTP request stream, waterfall timing, SQL diagnostics & QA sessions"}
+          </p>
         </div>
 
         {/* Quick Diagnostic Links & Tools */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Command Palette Trigger */}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setIsPaletteOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+            className="btn btn-ghost btn-sm"
+            aria-label="Command Palette (Ctrl+K)"
             title="Command Palette (Ctrl+K)"
           >
-            <Keyboard className="h-3.5 w-3.5 text-amber-500" />
-            <span>Command Palette</span>
-            <kbd className="rounded bg-slate-100 px-1 py-0.2 font-mono text-[10px] text-slate-700 dark:bg-zinc-700 dark:text-zinc-200">
+            <Keyboard className="h-3.5 w-3.5 text-[var(--ui-theme-gold)]" aria-hidden="true" />
+            <span>{lang === "km" ? "ស្វែងរក" : "Palette"}</span>
+            <kbd className="rounded bg-[var(--ka-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ka-text-muted)]">
               Ctrl+K
             </kbd>
           </button>
 
           <a
-            href="http://localhost:5173"
+            href={USER_APP_URL || "http://localhost:5173"}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+            className="btn btn-ghost btn-sm"
           >
-            <span>User Web (:5173)</span>
-            <ExternalLink className="h-3 w-3 text-slate-400" />
+            <span>{lang === "km" ? "គេហទំព័រភ្ញៀវ" : "User Web"}</span>
+            <ExternalLink className="h-3 w-3 text-[var(--ka-text-muted)]" aria-hidden="true" />
           </a>
 
           <a
             href="/swagger-ui.html"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+            className="btn btn-ghost btn-sm"
           >
             <span>Swagger UI</span>
-            <ExternalLink className="h-3 w-3 text-slate-400" />
+            <ExternalLink className="h-3 w-3 text-[var(--ka-text-muted)]" aria-hidden="true" />
           </a>
 
           <a
             href="/docs"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+            className="btn btn-ghost btn-sm"
           >
             <span>Scalar Docs</span>
-            <ExternalLink className="h-3 w-3 text-slate-400" />
+            <ExternalLink className="h-3 w-3 text-[var(--ka-text-muted)]" aria-hidden="true" />
           </a>
         </div>
-      </div>
+      </header>
 
       {/* Error alert if stream disconnected */}
       {errorMessage && (
@@ -287,15 +280,15 @@ export default function ApiMonitorFeature() {
       )}
 
       {/* View Switcher Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-3 dark:border-zinc-800">
-        <div className="flex flex-wrap items-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-zinc-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ka-border-default)] pb-3">
+        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-[var(--ka-border-default)] bg-[var(--ka-surface-2)] p-1">
           <button
             type="button"
             onClick={() => setViewMode("table")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
               viewMode === "table"
-                ? "bg-white text-slate-900 shadow-xs dark:bg-zinc-900 dark:text-zinc-100"
-                : "text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+                ? "bg-[var(--ka-surface-1)] text-[var(--ka-text)] shadow-xs border border-[var(--ka-border-default)]"
+                : "text-[var(--ka-text-muted)] hover:text-[var(--ka-text)]"
             }`}
           >
             <Table className="h-3.5 w-3.5" />
@@ -307,8 +300,8 @@ export default function ApiMonitorFeature() {
             onClick={() => setViewMode("waterfall")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
               viewMode === "waterfall"
-                ? "bg-white text-slate-900 shadow-xs dark:bg-zinc-900 dark:text-zinc-100"
-                : "text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+                ? "bg-[var(--ka-surface-1)] text-[var(--ka-text)] shadow-xs border border-[var(--ka-border-default)]"
+                : "text-[var(--ka-text-muted)] hover:text-[var(--ka-text)]"
             }`}
           >
             <Layers className="h-3.5 w-3.5" />
@@ -320,11 +313,11 @@ export default function ApiMonitorFeature() {
             onClick={() => setViewMode("errors")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
               viewMode === "errors"
-                ? "bg-white text-slate-900 shadow-xs dark:bg-zinc-900 dark:text-zinc-100"
-                : "text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+                ? "bg-[var(--ka-surface-1)] text-[var(--ka-text)] shadow-xs border border-[var(--ka-border-default)]"
+                : "text-[var(--ka-text-muted)] hover:text-[var(--ka-text)]"
             }`}
           >
-            <ShieldAlert className="h-3.5 w-3.5 text-rose-500" />
+            <ShieldAlert className="h-3.5 w-3.5 text-[var(--ui-theme-danger)]" />
             <span>{lang === "km" ? "ស៊ើបអង្កេតកំហុស (Errors)" : "Error Triage"}</span>
           </button>
 
@@ -333,11 +326,11 @@ export default function ApiMonitorFeature() {
             onClick={() => setViewMode("sql")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
               viewMode === "sql"
-                ? "bg-white text-slate-900 shadow-xs dark:bg-zinc-900 dark:text-zinc-100"
-                : "text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+                ? "bg-[var(--ka-surface-1)] text-[var(--ka-text)] shadow-xs border border-[var(--ka-border-default)]"
+                : "text-[var(--ka-text-muted)] hover:text-[var(--ka-text)]"
             }`}
           >
-            <Database className="h-3.5 w-3.5 text-violet-500" />
+            <Database className="h-3.5 w-3.5 text-[var(--ui-theme-info)]" />
             <span>{lang === "km" ? "ការវិភាគ SQL" : "SQL Diagnostics"}</span>
           </button>
 
@@ -346,8 +339,8 @@ export default function ApiMonitorFeature() {
             onClick={() => setViewMode("both")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
               viewMode === "both"
-                ? "bg-white text-slate-900 shadow-xs dark:bg-zinc-900 dark:text-zinc-100"
-                : "text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+                ? "bg-[var(--ka-surface-1)] text-[var(--ka-text)] shadow-xs border border-[var(--ka-border-default)]"
+                : "text-[var(--ka-text-muted)] hover:text-[var(--ka-text)]"
             }`}
           >
             <Combine className="h-3.5 w-3.5" />
@@ -455,19 +448,19 @@ export default function ApiMonitorFeature() {
           aria-labelledby="clear-telemetry-title"
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 p-6 shadow-xl space-y-4">
+          <div className="w-full max-w-md rounded-2xl bg-[var(--ka-surface-1)] border border-[var(--ka-border-default)] p-6 shadow-xl space-y-4">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+              <div className="h-10 w-10 rounded-xl bg-[var(--ui-theme-danger-soft)] text-[var(--ui-theme-danger)] flex items-center justify-center shrink-0">
                 <ShieldAlert className="h-5 w-5" />
               </div>
               <div>
                 <h4
                   id="clear-telemetry-title"
-                  className="text-base font-bold text-slate-900 dark:text-zinc-100"
+                  className="text-base font-bold text-[var(--ka-text)]"
                 >
                   {lang === "km" ? "សម្អាតប្រវត្តិទិន្នន័យ API" : "Clear API Telemetry History"}
                 </h4>
-                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                <p className="text-xs text-[var(--ka-text-muted)] mt-0.5">
                   {lang === "km"
                     ? "ជ្រើសរើសជម្រើសសម្អាតទិន្នន័យ Telemetry"
                     : "Select server purge or local buffer reset"}
@@ -475,7 +468,7 @@ export default function ApiMonitorFeature() {
               </div>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
+            <p className="text-xs text-[var(--ka-text-secondary)] leading-relaxed">
               {lang === "km"
                 ? "ការសម្អាតប្រវត្តិលើ Server នឹងលុបទិន្នន័យ API telemetry សម្រាប់គ្រប់ Admin session ទាំងអស់។ អ្នកក៏អាចជ្រើសរើសសម្អាតតែផ្ទាំងទិដ្ឋភាពក្នុង browser របស់អ្នកបានផងដែរ។"
                 : "Clearing server history will permanently purge API telemetry for all active admin sessions on the server. Alternatively, you can clear only your local browser view."}

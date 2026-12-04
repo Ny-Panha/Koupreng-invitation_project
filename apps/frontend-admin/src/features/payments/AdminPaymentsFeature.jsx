@@ -396,7 +396,7 @@ export default function AdminPaymentsPage() {
           <div className="flex items-baseline gap-2">
             <span className="badge badge-amber">KHR</span>
             <strong className="font-mono text-sm text-[var(--ui-theme-ink)]">
-              {formatMoney(totals.paidKhr, "KHR")}
+              {`${Math.round(Number(totals.paidKhr || 0)).toLocaleString("en-US")} ៛`}
             </strong>
           </div>
         </div>

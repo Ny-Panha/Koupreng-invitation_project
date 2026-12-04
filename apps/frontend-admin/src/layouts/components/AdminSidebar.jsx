@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { NavLink } from "react-router-dom";
-import { PanelLeftClose, PanelLeftOpen, Search, Sparkles, X } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import AdminDialog from "./AdminDialog";
 import { adminNavigationGroups, filterAdminNavigation } from "./adminNavigation";
@@ -106,14 +106,6 @@ export default function AdminSidebar({ isMobileOpen, onNavigate, collapsed, onTo
         </nav>
 
         <div className="admin-rail-footer">
-          <NavLink
-            to="/templates/new"
-            className="admin-rail-studio-cta"
-            title={en ? "Open Creative Studio" : "បើក Creative Studio"}
-          >
-            <Sparkles size={16} aria-hidden="true" />
-            {!collapsed && <span>{en ? "Creative Studio" : "ស្ទូឌីយ៉ូរចនា"}</span>}
-          </NavLink>
           {onToggleCollapse && (
             <button
               type="button"

@@ -108,6 +108,12 @@ export default function AdminLayout() {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setIsPaletteOpen((value) => !value);
+      } else if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === "t") {
+        const tag = event.target?.tagName;
+        if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+          event.preventDefault();
+          setIsDark((v) => !v);
+        }
       }
     };
     document.addEventListener("keydown", handleShortcut);

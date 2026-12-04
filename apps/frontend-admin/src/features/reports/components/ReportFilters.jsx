@@ -179,7 +179,7 @@ export default function ReportFilters({
           </button>
         )}
       </div>
-      <div className="report-period-caption">
+      <div className="report-period-caption" title={text(`${dimension}Hint`)}>
         <strong>
           {periodLabel(params.get("from"), params.get("to"), lang)}
         </strong>
@@ -187,7 +187,6 @@ export default function ReportFilters({
           {text("dateScope")}: {text(dimension)} · {text("periodHint")}
         </span>
       </div>
-      <p className="report-date-explanation">{text(`${dimension}Hint`)}</p>
       {(active.length > 0 || dimensionChanged) && (
         <div className="report-filter-chips" aria-label={text("clearFilters")}>
           {active.map((key) => (

@@ -23,8 +23,8 @@ describe("admin workspace navigation", () => {
     shell();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     const nav = screen.getByRole("navigation", { name: "Admin navigation" });
-    expect(within(nav).getAllByRole("link")).toHaveLength(12);
-    expect(within(nav).getByRole("link", { name: "API monitor" })).toHaveAttribute("href", "/dev/api-monitor");
+    expect(within(nav).getAllByRole("link")).toHaveLength(13);
+    expect(within(nav).getByRole("link", { name: "API Monitor" })).toHaveAttribute("href", "/dev/api-monitor");
     for (const link of within(nav).getAllByRole("link")) expect(link).toHaveAccessibleName();
     expect(screen.getByRole("button", { name: "Open navigation" })).toHaveAttribute("aria-expanded", "false");
   });
@@ -37,8 +37,8 @@ describe("admin workspace navigation", () => {
     expect(within(dialog).getByRole("button", { name: "Close navigation" })).toHaveFocus();
     expect(document.body.style.overflow).toBe("hidden");
     fireEvent.change(within(dialog).getByRole("searchbox"), { target: { value: "payments" } });
-    expect(within(dialog).getByRole("link", { name: "KHQR payments" })).toHaveAttribute("href", "/payments");
-    expect(within(dialog).queryByRole("link", { name: "Users" })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole("link", { name: "Payments" })).toHaveAttribute("href", "/payments");
+    expect(within(dialog).queryByRole("link", { name: "Customers" })).not.toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole("button", { name: "Close navigation" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(document.body.style.overflow).toBe("");
@@ -72,7 +72,7 @@ describe("admin workspace navigation", () => {
     vi.stubEnv("DEV", false);
     try {
       shell();
-      expect(screen.queryByRole("link", { name: "API monitor" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "API Monitor" })).not.toBeInTheDocument();
     } finally {
       vi.unstubAllEnvs();
     }

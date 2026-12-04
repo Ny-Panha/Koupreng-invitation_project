@@ -134,7 +134,9 @@ export default function AdminNotificationsPage() {
       setData((prev) => [created, ...(prev || [])]);
       resetComposer();
       show(
-        `${en ? "Notification saved. Server status:" : "បានរក្សាទុកសារជូនដំណឹង។ ស្ថានភាពពីម៉ាស៊ីនមេ៖"} ${created?.status || "UNKNOWN"}. ${en ? "Creation alone does not confirm external delivery." : "ការបង្កើតតែមួយមុខមិនបញ្ជាក់ថាបានបញ្ជូនទៅខាងក្រៅទេ។"}`
+        en
+          ? `Notification saved. Server status: ${created?.status || "QUEUED"}`
+          : `បានរក្សាទុកការជូនដំណឹង (${created?.status || "QUEUED"})`
       );
     } catch (err) {
       show(

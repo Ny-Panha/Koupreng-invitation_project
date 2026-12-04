@@ -88,6 +88,38 @@ export default function CommandPalette({
         run: () => navigate("/templates/new"),
       },
       {
+        id: "report:payments",
+        group: en ? "Report Center" : "មជ្ឈមណ្ឌលរបាយការណ៍",
+        label: en ? "Financial transaction ledger" : "បញ្ជីប្រតិបត្តិការហិរញ្ញវត្ថុ",
+        hint: "/reports?report=payments",
+        icon: Sparkles,
+        run: () => navigate("/reports?report=payments"),
+      },
+      {
+        id: "report:reconciliation",
+        group: en ? "Report Center" : "មជ្ឈមណ្ឌលរបាយការណ៍",
+        label: en ? "Payment reconciliation report" : "របាយការណ៍ផ្ទៀងផ្ទាត់ការទូទាត់",
+        hint: "/reports?report=reconciliation",
+        icon: Sparkles,
+        run: () => navigate("/reports?report=reconciliation"),
+      },
+      {
+        id: "report:engagement",
+        group: en ? "Report Center" : "មជ្ឈមណ្ឌលរបាយការណ៍",
+        label: en ? "Guest, RSVP & check-in analytics" : "របាយការណ៍ភ្ញៀវ និងការចូលរួម",
+        hint: "/reports?report=engagement",
+        icon: Sparkles,
+        run: () => navigate("/reports?report=engagement"),
+      },
+      {
+        id: "report:templates",
+        group: en ? "Report Center" : "មជ្ឈមណ្ឌលរបាយការណ៍",
+        label: en ? "Template performance analytics" : "របាយការណ៍គំរូសំបុត្រអញ្ជើញ",
+        hint: "/reports?report=templates",
+        icon: Sparkles,
+        run: () => navigate("/reports?report=templates"),
+      },
+      {
         id: "action:theme",
         group: en ? "Preferences" : "ចំណូលចិត្ត",
         label: isDark

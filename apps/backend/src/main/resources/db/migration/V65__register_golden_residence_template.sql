@@ -1,3 +1,7 @@
+ALTER TABLE template_event_types DROP CONSTRAINT ck_template_event_types_type;
+ALTER TABLE template_event_types
+    ADD CONSTRAINT ck_template_event_types_type CHECK (event_type IN ('WEDDING','ENGAGEMENT','BIRTHDAY','ANNIVERSARY','CORPORATE','HOUSEWARMING','OTHER'));
+
 INSERT INTO templates (name, code, category, description, thumbnail_url, preview_url,
     is_premium, price, currency, status, sort_order, created_at, updated_at)
 SELECT 'វិមានមាសឡើងផ្ទះថ្មី / Golden Residence', 'housewarming-golden-residence', 'LUXURY',

@@ -70,15 +70,15 @@
   --ka-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ka-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ka-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --ka-dur-press: 100ms;
-  --ka-dur-hover: 130ms;
+  --ka-dur-press: 95ms;
+  --ka-dur-hover: 120ms;
   --ka-dur-popover: 160ms;
-  --ka-dur-tab: 200ms;
-  --ka-dur-page: 200ms;
+  --ka-dur-tab: 180ms;
+  --ka-dur-page: 140ms;
   --ka-dur-dialog: 200ms;
-  --ka-dur-drawer: 260ms;
+  --ka-dur-drawer: 240ms;
   --ka-dur-toast: 220ms;
-  --ka-dur-success: 300ms;
+  --ka-dur-success: 280ms;
 
   --ui-ease-standard: var(--ka-ease-out);
   --ui-ease-enter: var(--ka-ease-out);

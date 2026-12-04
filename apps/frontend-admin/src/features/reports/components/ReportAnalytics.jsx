@@ -1,10 +1,11 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { reportValue } from "../reportModel";
 import { periodLabel, valueLabel, workspaceText } from "../reportWorkspace";
 import CategoryBreakdownSection from "./CategoryBreakdownSection";
 
 function ChartCard({ group, report, lang, onCategory }) {
   const id = useId(),
+    [focusedPoint, setFocusedPoint] = useState(null),
     text = (key) => workspaceText(key, lang);
   const time = group.rows.some((row) => row.period);
   const distribution = [
@@ -38,6 +39,14 @@ function ChartCard({ group, report, lang, onCategory }) {
         )}
       </p>
       <p className="report-chart-period">{scope}</p>
+      {time && focusedPoint && (
+        <div className="report-chart-focus-readout" role="status">
+          <strong>{focusedPoint.period}</strong>
+          <span>
+            {reportValue(focusedPoint.value, { type: "NUMBER" }, lang)} {focusedPoint.currency || ""}
+          </span>
+        </div>
+      )}
       {!group.rows.length ? (
         <p>{text("empty")}</p>
       ) : time ? (
@@ -60,7 +69,7 @@ function ChartCard({ group, report, lang, onCategory }) {
                 {currency && <strong>{currency}</strong>}
                 <svg
                   viewBox="0 0 340 164"
-                  role="img"
+                  role="group"
                   aria-label={`${text(group.name)} ${currency} · ${text("countAxis")}`}
                 >
                   <title>
@@ -96,29 +105,43 @@ function ChartCard({ group, report, lang, onCategory }) {
                       />
                     </>
                   )}
-                  {points.map((point, index) => (
-                    <g key={point.period}>
-                      {Number.isFinite(amount(point)) && (
-                        <circle
-                          cx={x(index)}
-                          cy={y(amount(point))}
-                          r="4"
-                          className="report-chart-dot"
-                        >
-                          <title>
-                            {label(point)}: {amount(point)}
-                          </title>
-                        </circle>
-                      )}
-                      {(index === 0 ||
-                        index === points.length - 1 ||
-                        points.length <= 4) && (
-                        <text x={x(index)} y="149" textAnchor="middle">
-                          {point.period}
-                        </text>
-                      )}
-                    </g>
-                  ))}
+                  {points.map((point, index) => {
+                    const isFocused = focusedPoint?.period === point.period && focusedPoint?.currency === (currency || "");
+                    return (
+                      <g key={point.period}>
+                        {Number.isFinite(amount(point)) && (
+                          <circle
+                            cx={x(index)}
+                            cy={y(amount(point))}
+                            r={isFocused ? "6" : "4.5"}
+                            tabIndex={0}
+                            role="button"
+                            aria-label={`${label(point)}: ${amount(point)} ${currency || ""}`.trim()}
+                            className={`report-chart-dot ${isFocused ? "is-active" : ""}`}
+                            onMouseEnter={() => setFocusedPoint({ period: label(point), value: amount(point), currency: currency || "" })}
+                            onFocus={() => setFocusedPoint({ period: label(point), value: amount(point), currency: currency || "" })}
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                setFocusedPoint({ period: label(point), value: amount(point), currency: currency || "" });
+                              }
+                            }}
+                          >
+                            <title>
+                              {label(point)}: {amount(point)}
+                            </title>
+                          </circle>
+                        )}
+                        {(index === 0 ||
+                          index === points.length - 1 ||
+                          points.length <= 4) && (
+                          <text x={x(index)} y="149" textAnchor="middle">
+                            {point.period}
+                          </text>
+                        )}
+                      </g>
+                    );
+                  })}
                 </svg>
                 <p className="report-muted">
                   {text(points.length === 1 ? "onePoint" : "monthAxis")}

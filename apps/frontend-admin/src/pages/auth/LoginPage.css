@@ -38,6 +38,7 @@
 .admin-login-header { margin-bottom: 24px; text-align: center; }
 .admin-login-badge { display: inline-flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 12px; padding: 4px 12px; border: 1px solid var(--ui-theme-border); border-radius: 999px; background: var(--ui-theme-action-soft); color: var(--ui-theme-action); font-size: 12px; font-weight: 600; }
 .admin-login-header h1 { margin: 0; font-size: clamp(22px, 4vw, 26px); font-weight: 700; line-height: 1.8; }
+.admin-login[lang="en"] .admin-login-header h1 { font-family: var(--ui-font-display); letter-spacing: -0.02em; line-height: 1.2; }
 .admin-login-subtitle { margin: 8px 0 0; color: var(--ui-theme-muted); font-size: 14px; line-height: 1.7; }
 .admin-login-form { display: flex; flex-direction: column; gap: 16px; }
 .admin-login-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }

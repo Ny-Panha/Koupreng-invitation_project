@@ -357,6 +357,15 @@ try {
     Free-Port 8080
     Write-Host "`n[2/4] Starting Backend (Spring Boot on :8080)..." -ForegroundColor White
     $backendDir = Join-Path $RootDir "apps\backend"
+    # Maven copies current resources but leaves behind files removed from the source directory.
+    $sourceMigrations = Join-Path $backendDir "src\main\resources\db\migration"
+    $compiledMigrations = Join-Path $backendDir "target\classes\db\migration"
+    Get-ChildItem -LiteralPath $compiledMigrations -Filter "*.sql" -File -ErrorAction SilentlyContinue |
+        Where-Object { -not (Test-Path -LiteralPath (Join-Path $sourceMigrations $_.Name)) } |
+        ForEach-Object {
+            Remove-Item -LiteralPath $_.FullName -ErrorAction Stop
+            Write-Host "  [*] Removed stale generated migration $($_.Name)." -ForegroundColor Yellow
+        }
     $hasWindowsJava = (Get-Command java -ErrorAction SilentlyContinue) -ne $null -or ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME "bin\java.exe")))
     if ($hasWindowsJava) {
         $backendCmd = ".\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=$($env:SPRING_PROFILES_ACTIVE)"

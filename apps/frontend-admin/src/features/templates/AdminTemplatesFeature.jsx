@@ -497,9 +497,14 @@ export default function AdminTemplatesPage() {
                   />
 
                   <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
-                    <span className={`badge ${isPremium ? "badge-gold" : "badge-green"}`}>
-                      {isPremium ? copy("PREMIUM", "ប្រណិត") : copy("FREE", "ឥតគិតថ្លៃ")}
-                    </span>
+                    {template.featured ? (
+                      <span className="inline-flex items-center gap-1 rounded-[var(--ka-radius-xs)] bg-[var(--ui-theme-gold-soft)] border border-[color-mix(in_srgb,var(--ui-theme-gold)_38%,transparent)] px-2 py-0.5 text-[11px] font-bold text-[var(--ui-theme-gold)]">
+                        <Star size={11} className="fill-current" aria-hidden="true" />
+                        {copy("Featured", "ពិសេស")}
+                      </span>
+                    ) : (
+                      <span />
+                    )}
 
                     <StatusBadge
                       status={template.status || "ACTIVE"}
@@ -516,22 +521,29 @@ export default function AdminTemplatesPage() {
                 </button>
 
                 <div className="flex flex-1 flex-col p-4">
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="badge badge-gray">{template.category || "TRADITIONAL"}</span>
+                  <div className="flex items-center justify-between gap-2 mb-1.5 text-[11px] text-[var(--ka-text-muted)]">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="font-semibold uppercase tracking-wide">{template.category || "TRADITIONAL"}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className={isPremium ? "font-bold text-[var(--ui-theme-gold)]" : "font-medium"}>
+                        {isPremium ? copy("Premium", "Premium") : copy("Free", "ឥតគិតថ្លៃ")}
+                      </span>
                       {template.activeVersionNumber != null && (
-                        <span className="badge badge-gray font-mono">v{template.activeVersionNumber}</span>
-                      )}
-                      {template.featured && (
-                        <span className="badge badge-gold">{copy("Featured", "ពិសេស")}</span>
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-mono">v{template.activeVersionNumber}</span>
+                        </>
                       )}
                       {template.hasUnpublishedDraft && isActive && (
-                        <span className="badge badge-gray" title={copy("Unpublished draft changes in Studio", "មានការកែព្រាងថ្មីមិនទាន់ផ្សាយ")}>
-                          {copy("Draft ahead", "មានព្រាងថ្មី")}
-                        </span>
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-semibold text-[var(--ui-theme-warning)]" title={copy("Unpublished draft changes in Studio", "មានការកែព្រាងថ្មីមិនទាន់ផ្សាយ")}>
+                            {copy("Draft ahead", "មានព្រាងថ្មី")}
+                          </span>
+                        </>
                       )}
                     </div>
-                    <span className="text-[11px] font-mono text-[var(--ka-text-muted)]">#{template.id}</span>
+                    <span className="font-mono shrink-0">#{template.id}</span>
                   </div>
 
                   <button
@@ -547,7 +559,16 @@ export default function AdminTemplatesPage() {
                   </p>
 
                   <div className="mt-3 pt-2.5 border-t border-[var(--ka-border-subtle)] flex items-center justify-between text-[11px] text-[var(--ka-text-muted)]">
-                    <span>{formatDate(template.createdAt, lang)}</span>
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => handleTogglePremium(template)}
+                      className="inline-flex items-center gap-1 font-semibold hover:text-[var(--ka-text)] cursor-pointer"
+                      title={isPremium ? copy("Switch to Free", "ប្ដូរទៅឥតគិតថ្លៃ") : copy("Switch to Premium", "ប្ដូរទៅ Premium")}
+                    >
+                      {isPremium ? <Crown size={12} className="text-[var(--ui-theme-gold)]" aria-hidden="true" /> : <Gift size={12} aria-hidden="true" />}
+                      <span>{isPremium ? copy("Pro tier", "កម្រិត Pro") : copy("Free tier", "ឥតគិតថ្លៃ")}</span>
+                    </button>
                     {catalogCode && isActive && (
                       <a
                         href={`${USER_APP_URL}/templates/${catalogCode}`}
@@ -561,19 +582,19 @@ export default function AdminTemplatesPage() {
                     )}
                   </div>
 
-                  <div className="mt-3 pt-2.5 border-t border-[var(--ka-border-subtle)] flex flex-wrap items-center justify-between gap-1.5">
+                  <div className="mt-3 pt-2.5 border-t border-[var(--ka-border-subtle)] flex items-center justify-between gap-2">
                     <button
                       type="button"
-                      disabled={isBusy}
-                      onClick={() => handleTogglePremium(template)}
-                      className={`btn btn-sm !px-2 ${isPremium ? "btn-primary" : "btn-ghost"}`}
-                      title={isPremium ? copy("Switch to Free", "ប្ដូរទៅឥតគិតថ្លៃ") : copy("Switch to Premium", "ប្ដូរទៅ Premium")}
+                      onClick={() => handleOpenEdit(template)}
+                      className="btn btn-primary btn-sm flex-1 justify-center"
+                      aria-label={`${copy("Edit", "កែប្រែ")} ${template.name}`}
+                      title={copy("Open in Studio", "បើកក្នុងស្ទូឌីយោ")}
                     >
-                      {isPremium ? <Crown size={13} aria-hidden="true" /> : <Gift size={13} aria-hidden="true" />}
-                      <span>{isPremium ? copy("Pro", "Premium") : copy("Free", "Free")}</span>
+                      <Edit3 size={13} aria-hidden="true" />
+                      <span>{copy("Edit in Studio", "កែក្នុង Studio")}</span>
                     </button>
 
-                    <div className="flex flex-wrap items-center gap-1">
+                    <div className="flex items-center gap-1 shrink-0">
                       <button
                         type="button"
                         disabled={isBusy}
@@ -621,16 +642,6 @@ export default function AdminTemplatesPage() {
                         ) : (
                           <XCircle size={14} className="text-[var(--ui-theme-danger)]" aria-hidden="true" />
                         )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleOpenEdit(template)}
-                        className="btn btn-ghost btn-sm !px-2"
-                        aria-label={`${copy("Edit", "កែប្រែ")} ${template.name}`}
-                        title={copy("Open in Studio", "បើកក្នុងស្ទូឌីយោ")}
-                      >
-                        <Edit3 size={13} aria-hidden="true" />
                       </button>
 
                       <button

@@ -672,7 +672,7 @@
   max-width: 100%;
 }
 
-.cs-title { flex: 1 1 160px; min-width: 0; flex-wrap: nowrap; gap: 0.5rem; }
+.cs-title { flex: 1 1 200px; min-width: 0; flex-wrap: nowrap; gap: 0.45rem; }
 .cs-title-stack { min-width: 0; flex: 1; display: grid; gap: 0.12rem; }
 .cs-title .cs-title-label { display: block; }
 .cs-title-label span,
@@ -1797,6 +1797,148 @@
 
 .cs-mobile-tabs { display: none; }
 
+/* V9.0 Stage 02 Presets, Floating Selection Bar & Keyboard Shortcuts */
+.cs-opening-presets {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.65rem;
+  border-radius: 10px;
+  border: 1px solid var(--cs-line);
+  background: var(--cs-raised);
+}
+.cs-opening-presets-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cs-muted);
+}
+.cs-opening-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+.cs-workspace .cs-opening-preset-btn {
+  min-height: 32px;
+  padding: 0.3rem 0.45rem;
+  border-radius: 7px;
+  border: 1px solid var(--cs-line);
+  background: var(--cs-panel);
+  color: var(--cs-ink);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.25;
+}
+.cs-workspace .cs-opening-preset-btn:hover {
+  border-color: var(--cs-brass);
+  background: var(--cs-active);
+}
+.cs-workspace .cs-opening-preset-btn[aria-pressed="true"] {
+  border-color: var(--cs-brass);
+  background: var(--cs-active);
+  color: var(--cs-brass);
+  font-weight: 700;
+}
+
+.cs-selection-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 54px;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: calc(100vw - 24px);
+  padding: 0.38rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--cs-line-strong);
+  background: color-mix(in srgb, var(--cs-panel) 92%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--cs-shadow-md);
+}
+.cs-selection-bar-name {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--cs-ink);
+  padding-inline: 0.35rem 0.4rem;
+  border-inline-end: 1px solid var(--cs-line);
+}
+.cs-selection-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+.cs-workspace .cs-selection-bar button {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--cs-ink);
+}
+.cs-workspace .cs-selection-bar button:hover:not(:disabled) {
+  background: var(--cs-raised);
+  border-color: var(--cs-line);
+}
+.cs-workspace .cs-selection-bar button[aria-pressed="true"] {
+  background: var(--cs-active);
+  border-color: var(--cs-brass);
+  color: var(--cs-brass);
+}
+.cs-workspace .cs-selection-bar button.cs-selection-danger:hover:not(:disabled) {
+  color: var(--cs-error);
+  background: color-mix(in srgb, var(--cs-error) 10%, var(--cs-panel));
+}
+
+.cs-shortcut-list {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+}
+.cs-shortcut-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: 9px;
+  border: 1px solid var(--ka-border-default);
+  background: var(--ka-surface-2);
+}
+.cs-shortcut-list dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--cs-mono);
+  font-size: 0.72rem;
+  color: var(--ka-text);
+}
+.cs-shortcut-list kbd {
+  padding: 0.14rem 0.38rem;
+  border-radius: 5px;
+  border: 1px solid var(--ka-border-strong);
+  background: var(--ka-surface-1);
+  font-family: var(--cs-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.cs-shortcut-list dd {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ka-text-secondary);
+  text-align: end;
+}
+
 /* Responsive Studio & Creation */
 @media (max-width: 1190px) {
   .cs-create-fields { grid-template-columns: minmax(0, 1fr); }
@@ -1835,6 +1977,8 @@
   .cs-rail button span { display: none; }
   .cs-publish-tools { padding-inline-start: 0; border-inline-start: 0; }
   .cs-workspace .cs-canvas-tools button { width: 36px; min-height: 36px; }
+  .cs-body:not([data-pane="canvas"]) + .cs-selection-bar { display: none; }
+  .cs-selection-bar { bottom: 60px; }
 }
 
 @media (max-width: 730px) {

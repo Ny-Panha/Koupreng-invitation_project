@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
-import { ArrowLeft, BookOpen, Check, ChevronDown, Clock3, Copy, Eye, FileStack, Globe, LayoutGrid, Layers, Monitor, Moon, Palette, PanelRightClose, PanelRightOpen, Play, Plus, Redo2, Settings, Smartphone, Sparkles, Square, Sun, Tablet, Type, Undo2, Upload } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowUp, BookOpen, Check, ChevronDown, Clock3, Copy, Eye, FileStack, Globe, Keyboard, LayoutGrid, Layers, Monitor, Moon, Palette, PanelRightClose, PanelRightOpen, Play, Plus, Redo2, Settings, Smartphone, Sparkles, Square, Sun, Tablet, Trash2, Type, Undo2, Upload, X } from "lucide-react";
 import { useAdminLanguage } from "../../../app/providers/AdminLanguageProvider";
 import { ActionButton, AdminModal, ConfirmDialog } from "../../../shared/ui";
 import adminManagementService from "../../../shared/api/adminService";
@@ -40,7 +40,67 @@ function OpeningSettings({ document, update, assets, contract, preview, scrub, s
   const contentEntrances = contract.openingContentEntrances || ["fade", "rise", "reveal", "scale"];
   const particles = contract.openingParticles || ["none", "gold-dust", "lotus-petals", "light-glints"];
   const easings = contract.openingEasings || ["ease-out", "ease-in-out", "ease", "linear"];
+  const motionPresets = [
+    {
+      id: "ceremonial",
+      en: "Ceremonial Gate",
+      km: "ខ្លោងទ្វាររាជវង្ស",
+      patch: {
+        enabled: true,
+        style: contract.openingStyles.includes("ceremonial-gate") ? "ceremonial-gate" : contract.openingStyles[0] || "envelope",
+        coverExit: coverExits.includes("gate-split") ? "gate-split" : coverExits[0],
+        contentEntrance: contentEntrances.includes("reveal") ? "reveal" : contentEntrances[0],
+        particleEffect: particles.includes("gold-dust") ? "gold-dust" : undefined,
+        duration: 1400,
+        easing: easings.includes("ease-out") ? "ease-out" : easings[0],
+      },
+    },
+    {
+      id: "silk",
+      en: "Silk Fade",
+      km: "រសាត់សូត្រទន់ភ្លន់",
+      patch: {
+        enabled: true,
+        style: contract.openingStyles.includes("envelope") ? "envelope" : contract.openingStyles[0] || "envelope",
+        coverExit: coverExits.includes("fade") ? "fade" : coverExits[0],
+        contentEntrance: contentEntrances.includes("rise") ? "rise" : contentEntrances[0],
+        particleEffect: undefined,
+        duration: 950,
+        easing: easings.includes("ease-out") ? "ease-out" : easings[0],
+      },
+    },
+    {
+      id: "bloom",
+      en: "Royal Bloom",
+      km: "ផ្ការីករាជវង្ស",
+      patch: {
+        enabled: true,
+        style: contract.openingStyles.includes("botanical-cinematic") ? "botanical-cinematic" : contract.openingStyles[0] || "envelope",
+        coverExit: coverExits.includes("zoom") ? "zoom" : coverExits[0],
+        contentEntrance: contentEntrances.includes("scale") ? "scale" : contentEntrances[0],
+        particleEffect: particles.includes("lotus-petals") ? "lotus-petals" : particles.includes("gold-dust") ? "gold-dust" : undefined,
+        duration: contract.openingStyles.includes("botanical-cinematic") ? 4300 : 1800,
+        easing: easings.includes("ease-in-out") ? "ease-in-out" : easings[0],
+      },
+    },
+  ];
   return <div className="cs-property-fields">
+    <div className="cs-opening-presets" role="group" aria-label={copy("Motion presets", "គំរូចលនារហ័ស")}>
+      <span className="cs-opening-presets-label">{copy("One-click motion preset", "គំរូចលនារហ័ស")}</span>
+      <div className="cs-opening-presets-grid">
+        {motionPresets.map(preset => (
+          <button
+            key={preset.id}
+            type="button"
+            className="cs-opening-preset-btn"
+            aria-pressed={opening.enabled === true && opening.style === preset.patch.style && opening.coverExit === preset.patch.coverExit}
+            onClick={() => update(current => ({ ...current, opening: { ...(current.opening || {}), ...preset.patch } }))}
+          >
+            {copy(preset.en, preset.km)}
+          </button>
+        ))}
+      </div>
+    </div>
     <label className="cs-check"><input type="checkbox" checked={opening.enabled === true} onChange={event => set("enabled", event.target.checked)} />
       {copy("Opening sequence", "លំដាប់ការបើក")}</label>
     {opening.enabled && <>
@@ -283,6 +343,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
           window.document.documentElement.dataset.colorMode === "dark";
   });
   const [versions, setVersions] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [confirmDeleteNode, setConfirmDeleteNode] = useState(null);
   const [dragging, setDragging] = useState(false);
@@ -445,9 +506,29 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
   };
   const shortcuts = event => {
     if (event.target.closest("input,textarea,select,[contenteditable],dialog")) return;
-    if (event.key === "Escape" && !dragging) { select(null); return; }
+    if (event.key === "Escape" && !dragging) {
+      if (showShortcuts) { setShowShortcuts(false); return; }
+      select(null);
+      return;
+    }
+    if ((event.key === "?" || (event.key === "/" && event.shiftKey)) && !(event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      setShowShortcuts(value => !value);
+      return;
+    }
+    if ((event.key === "Delete" || event.key === "Backspace") && !(event.ctrlKey || event.metaKey) && !dragging && selected && !nativeSections) {
+      event.preventDefault();
+      requestRemoveSelected();
+      return;
+    }
+    if (event.key === " " && activeStage === "opening" && !nativeSections && !(event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      if (playing > 0) stopPlayback(); else previewOpening();
+      return;
+    }
     if (!(event.ctrlKey || event.metaKey)) return;
     switch (event.key.toLowerCase()) {
+      case "s": event.preventDefault(); if (draft.history.current.name.trim() && !draft.busy) void draft.run("save"); break;
       case "z": event.preventDefault(); if (event.shiftKey) draft.redo(); else draft.undo(); break;
       case "y": event.preventDefault(); draft.redo(); break;
       case "c": if (selected) clipboard.current = selected.node; break;
@@ -562,6 +643,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
           <Copy size={15} />
         </button>
         <button type="button" className="cs-icon-btn" aria-label={copy("Version history", "ប្រវត្តិកំណែ")} title={copy("Version history", "ប្រវត្តិកំណែ")} onClick={() => setVersions(true)}><Clock3 size={16} /></button>
+        <button type="button" className="cs-icon-btn" aria-label={copy("Keyboard shortcuts", "ផ្លូវកាត់ក្តារចុច")} title={copy("Keyboard shortcuts (?)", "ផ្លូវកាត់ក្តារចុច (?)")} onClick={() => setShowShortcuts(true)}><Keyboard size={16} /></button>
         <button type="button" className="cs-icon-btn" aria-label={inspectorCollapsed ? copy("Show inspector", "បង្ហាញផ្ទាំងលក្ខណៈ") : copy("Hide inspector", "លាក់ផ្ទាំងលក្ខណៈ")} title={inspectorCollapsed ? copy("Show inspector", "បង្ហាញផ្ទាំងលក្ខណៈ") : copy("Hide inspector", "លាក់ផ្ទាំងលក្ខណៈ")} onClick={() => setInspectorCollapsed(v => !v)}>
           {inspectorCollapsed ? <PanelRightOpen size={16} /> : <PanelRightClose size={16} />}
         </button>
@@ -728,6 +810,36 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
         )}
       </div>
     </DndContext>
+    {editing && viewMode === "focus" && !nativeSections && selected && (
+      <div className="cs-selection-bar" role="toolbar" aria-label={copy("Selection quick actions", "សកម្មភាពរហ័សលើធាតុ")}>
+        <span className="cs-selection-bar-name">
+          {selected.node.props?.text || selected.node.props?.textKm || (selectedType ? copy(selectedType.label.en, selectedType.label.km) : selected.node.type)}
+        </span>
+        {contract.styles?.align && (
+          <div className="cs-selection-group" role="group" aria-label={copy("Align", "តម្រឹម")}>
+            {[["left", AlignLeft, "Align left", "តម្រឹមឆ្វេង"], ["center", AlignCenter, "Align center", "តម្រឹមកណ្តាល"], ["right", AlignRight, "Align right", "តម្រឹមស្តាំ"]].map(([alignValue, AlignIcon, en, km]) => (
+              <button
+                key={alignValue}
+                type="button"
+                aria-label={copy(en, km)}
+                title={copy(en, km)}
+                aria-pressed={selected.node.style?.align === alignValue}
+                onClick={() => patch(selected.node.id, current => ({ ...current, style: changedField(current.style, "align", current.style?.align === alignValue ? undefined : alignValue) }))}
+              >
+                <AlignIcon size={14} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="cs-selection-group">
+          <button type="button" aria-label={copy("Move up", "រំកិលឡើង")} title={copy("Move up", "រំកិលឡើង")} disabled={!actions.up} onClick={actions.up}><ArrowUp size={14} aria-hidden="true" /></button>
+          <button type="button" aria-label={copy("Move down", "រំកិលចុះ")} title={copy("Move down", "រំកិលចុះ")} disabled={!actions.down} onClick={actions.down}><ArrowDown size={14} aria-hidden="true" /></button>
+          <button type="button" aria-label={copy("Duplicate", "ចម្លង")} title={copy("Duplicate", "ចម្លង")} onClick={actions.duplicate}><Copy size={14} aria-hidden="true" /></button>
+          <button type="button" className="cs-selection-danger" aria-label={copy("Delete", "លុប")} title={copy("Delete (Del)", "លុប (Del)")} onClick={actions.remove}><Trash2 size={14} aria-hidden="true" /></button>
+          <button type="button" aria-label={copy("Deselect", "ដកការជ្រើស")} title={copy("Deselect (Esc)", "ដកការជ្រើស (Esc)")} onClick={() => select(null)}><X size={14} aria-hidden="true" /></button>
+        </div>
+      </div>
+    )}
     {!nativeSections && <footer className="cs-motion-footer"><button type="button" aria-expanded={timeline} onClick={() => setTimeline(value => !value)}>
       <Sparkles size={15} /><span>{copy("Motion timeline", "បន្ទាត់ពេលចលនា")}</span>
       {(trackCount > 0 || doc.opening?.enabled) && <span className="cs-track-count">{trackCount + (doc.opening?.enabled ? 1 : 0)}</span>}
@@ -766,6 +878,23 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
       onClose={() => setConfirmLeave(false)}
       onConfirm={() => { setConfirmLeave(false); navigate("/templates"); }}
     />
+    <AdminModal
+      open={showShortcuts}
+      onClose={() => setShowShortcuts(false)}
+      title={copy("Keyboard shortcuts", "ផ្លូវកាត់ក្តារចុច")}
+      subtitle={copy("Press ? anytime to toggle this panel", "ចុច ? គ្រប់ពេលដើម្បីបើកឬបិទ")}
+      size="compact"
+    >
+      <dl className="cs-shortcut-list">
+        <div><dt><kbd>Ctrl / Cmd</kbd> + <kbd>S</kbd></dt><dd>{copy("Save draft", "រក្សាទុកព្រាង")}</dd></div>
+        <div><dt><kbd>Ctrl / Cmd</kbd> + <kbd>Z</kbd></dt><dd>{copy("Undo edit", "មិនធ្វើវិញ")}</dd></div>
+        <div><dt><kbd>Ctrl / Cmd</kbd> + <kbd>Y</kbd></dt><dd>{copy("Redo edit", "ធ្វើវិញ")}</dd></div>
+        <div><dt><kbd>Ctrl / Cmd</kbd> + <kbd>C</kbd> / <kbd>V</kbd></dt><dd>{copy("Copy & paste selection", "ចម្លង និងបិទភ្ជាប់ធាតុ")}</dd></div>
+        <div><dt><kbd>Delete</kbd></dt><dd>{copy("Remove selected section or component", "លុបផ្នែក ឬធាតុដែលបានជ្រើស")}</dd></div>
+        <div><dt><kbd>Space</kbd></dt><dd>{copy("Play / stop Stage 02 Opening", "ចាក់ / បញ្ឈប់ចលនាបើកដំណាក់កាល ០២")}</dd></div>
+        <div><dt><kbd>Esc</kbd></dt><dd>{copy("Clear selection", "ដកការជ្រើសរើស")}</dd></div>
+      </dl>
+    </AdminModal>
     {versions && <Versions id={template.id} active={draft.server.activeVersionId} busy={draft.busy} dirty={dirty} run={draft.run} copy={copy}
       close={() => setVersions(false)} />}
     <ConfirmDialog

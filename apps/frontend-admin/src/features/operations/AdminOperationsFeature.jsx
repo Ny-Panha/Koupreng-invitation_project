@@ -212,23 +212,26 @@ export default function AdminOperationsFeature() {
                 )}
               </div>
 
-              <div className="rounded-xl border border-[var(--ui-theme-border)] bg-[var(--ui-theme-surface)] p-3.5 text-xs space-y-2">
-                <div className="font-semibold flex items-center gap-1.5">
+              <details className="rounded-xl border border-[var(--ui-theme-border)] bg-[var(--ui-theme-surface)] p-3.5 text-xs">
+                <summary className="cursor-pointer font-semibold flex items-center gap-1.5 text-[var(--ui-theme-ink)]">
                   <Lock size={14} className="text-[var(--ui-theme-gold)]" />
-                  <span>{copy("Immutable Security & Payment Invariants (Server Enforced)", "គោលការណ៍សុវត្ថិភាព និងការទូទាត់ (អនុវត្តដោយម៉ាស៊ីនមេ)")}</span>
-                </div>
-                <ul className="space-y-1.5 text-[var(--ui-theme-muted)]">
-                  <li>
-                    <strong className="text-[var(--ui-theme-ink)]">RBAC Separation:</strong> ADMIN-only control plane; USER &amp; STAFF excluded from <code>/api/v1/admin/**</code>.
-                  </li>
-                  <li>
-                    <strong className="text-[var(--ui-theme-ink)]">Payment Reconciliation:</strong> Pessimistic row locks + unique <code>payway_transaction_id</code> replay protection.
-                  </li>
-                  <li>
-                    <strong className="text-[var(--ui-theme-ink)]">Currency Integrity:</strong> Strict USD (2dp) / KHR (0dp) separation; server-owned package &amp; template pricing.
-                  </li>
-                </ul>
-              </div>
+                  <span>{copy("Server Policy Controls", "គោលការណ៍សុវត្ថិភាពម៉ាស៊ីនមេ")}</span>
+                </summary>
+                <dl className="grid grid-cols-1 gap-2 pt-3 text-[var(--ui-theme-muted)]">
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="font-semibold text-[var(--ui-theme-ink)]">RBAC</dt>
+                    <dd className="font-mono">ADMIN control plane</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="font-semibold text-[var(--ui-theme-ink)]">Reconciliation</dt>
+                    <dd className="font-mono">Row lock + unique transaction ID</dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <dt className="font-semibold text-[var(--ui-theme-ink)]">Currencies</dt>
+                    <dd className="font-mono">USD (2dp) / KHR (0dp)</dd>
+                  </div>
+                </dl>
+              </details>
             </section>
           </div>
         </>

@@ -11,10 +11,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class GoldenResidenceMigrationTests {
 
     private static final Path WISH_MIGRATION = Path.of(
-            "src/main/resources/db/migration/V60__housewarming_wish_approval.sql"
+            "src/main/resources/db/migration/V64__housewarming_wish_approval.sql"
     );
     private static final Path TEMPLATE_MIGRATION = Path.of(
-            "src/main/resources/db/migration/V61__register_golden_residence_template.sql"
+            "src/main/resources/db/migration/V65__register_golden_residence_template.sql"
     );
 
     @Test

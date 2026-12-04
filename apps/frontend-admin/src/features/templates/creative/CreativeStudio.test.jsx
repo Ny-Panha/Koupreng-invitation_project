@@ -137,4 +137,34 @@ describe("Creative Studio Single Authoritative Routing & Workbench", () => {
     expect(screen.getByRole("button", { name: /03\s*Invitation Content/i })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("3 / 80")).toBeInTheDocument();
   }, 15000);
+
+  it("opens the centered keyboard shortcuts modal, floating selection toolbar, and Stage 02 motion presets", async () => {
+    render(
+      <AdminLanguageProvider>
+        <MemoryRouter initialEntries={["/templates/4"]}>
+          <Routes>
+            <Route path="/templates/:templateId" element={<AdminTemplateEditPage />} />
+          </Routes>
+        </MemoryRouter>
+      </AdminLanguageProvider>
+    );
+
+    expect(await screen.findByDisplayValue("Khmer Celestial")).toBeInTheDocument();
+
+    // Keyboard shortcuts centered dialog
+    fireEvent.click(screen.getByRole("button", { name: "Keyboard shortcuts" }));
+    expect(await screen.findByRole("dialog", { name: "Keyboard shortcuts" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close dialog" }));
+
+    // Stage 02 Opening motion preset activation
+    fireEvent.click(screen.getByRole("button", { name: /02\s*Opening Animation/i }));
+    const ceremonialBtn = screen.getByRole("button", { name: "Ceremonial Gate" });
+    fireEvent.click(ceremonialBtn);
+    expect(ceremonialBtn).toHaveAttribute("aria-pressed", "true");
+
+    // Selecting a layer activates the floating quick-action toolbar
+    fireEvent.click(screen.getByRole("button", { name: "Layers" }));
+    fireEvent.click(screen.getByRole("button", { name: /Celestial/i }));
+    expect(screen.getByRole("toolbar", { name: "Selection quick actions" })).toBeInTheDocument();
+  }, 15000);
 });

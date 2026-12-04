@@ -1,7 +1,7 @@
 import { AdminSkeleton } from '../../shared/ui/AdminSkeleton';
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { RefreshCw, CircleAlert } from "lucide-react";
+import { BookmarkPlus, RefreshCw, CircleAlert, X } from "lucide-react";
 import { ActionButton, AdminPageHeader } from "../../shared/ui/AdminUI";
 import adminService from "../../shared/api/adminService";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
@@ -50,8 +50,19 @@ export default function AdminReportOverview() {
     [feedback, setFeedback] = useState(""),
     [exportFailed, setExportFailed] = useState(false),
     [preview, setPreview] = useState(null);
-  const code = params.get("report"),
-    definition = definitions?.find((item) => item.code === code);
+  const [savedViews, setSavedViews] = useState(() => {
+    try {
+      const raw = localStorage.getItem("koupreng.admin.report.savedViews");
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const code = params.get("report");
+  const definition = useMemo(
+    () => definitions?.find((item) => item.code === code),
+    [definitions, code],
+  );
   useEffect(() => {
     if (params.toString() !== urlParams.toString())
       setParams(params, { replace: true });
@@ -140,6 +151,31 @@ export default function AdminReportOverview() {
     snapshot?.key === requestKey && error !== "FORBIDDEN"
       ? snapshot.data
       : null;
+  const saveCurrentView = () => {
+    if (!definition) return;
+    const viewName = `${reportLabel(definition, lang)} · ${params.get("from") || ""}..${params.get("to") || ""}`;
+    const entry = {
+      id: `${Date.now()}`,
+      label: viewName,
+      search: params.toString(),
+    };
+    const next = [entry, ...savedViews.filter((v) => v.search !== entry.search)].slice(0, 6);
+    setSavedViews(next);
+    try {
+      localStorage.setItem("koupreng.admin.report.savedViews", JSON.stringify(next));
+    } catch {
+      /* Session-only view persistence remains functional. */
+    }
+  };
+  const removeSavedView = (id) => {
+    const next = savedViews.filter((v) => v.id !== id);
+    setSavedViews(next);
+    try {
+      localStorage.setItem("koupreng.admin.report.savedViews", JSON.stringify(next));
+    } catch {
+      /* Ignore storage failure. */
+    }
+  };
   const updateQuery = (patch) => {
     const next = new URLSearchParams(params);
     for (const [key, value] of Object.entries(patch))
@@ -267,19 +303,35 @@ export default function AdminReportOverview() {
     >
       <AdminPageHeader
         title={text("title")}
-        subtitle={text("subtitle")}
+        meta={
+          report?.metadata?.snapshotId ? (
+            <span className="inline-flex flex-wrap items-center gap-2 tabular-nums">
+              <span>{report.metadata.timezone || "Asia/Phnom_Penh"}</span>
+              <span aria-hidden="true">·</span>
+              <span>{text("snapshot")}: {report.metadata.snapshotId}</span>
+            </span>
+          ) : null
+        }
         actions={
-          <ActionButton
-            disabled={loading && Boolean(definitions)}
-            onClick={() => setRefresh((value) => value + 1)}
-          >
-            <RefreshCw
-              size={16}
-              aria-hidden="true"
-              className={loading ? "report-spinning" : ""}
-            />
-            {text("refresh")}
-          </ActionButton>
+          <div className="flex items-center gap-2 flex-wrap">
+            {definition && (
+              <ActionButton type="button" onClick={saveCurrentView} size="sm">
+                <BookmarkPlus size={14} aria-hidden="true" />
+                {lang === "en" ? "Save view" : "រក្សាទុកទិដ្ឋភាព"}
+              </ActionButton>
+            )}
+            <ActionButton
+              disabled={loading && Boolean(definitions)}
+              onClick={() => setRefresh((value) => value + 1)}
+            >
+              <RefreshCw
+                size={16}
+                aria-hidden="true"
+                className={loading ? "report-spinning" : ""}
+              />
+              {text("refresh")}
+            </ActionButton>
+          </div>
         }
       />
       {definitionError && (
@@ -300,6 +352,31 @@ export default function AdminReportOverview() {
           lang={lang}
         />
       )}
+      {savedViews.length > 0 && (
+        <div className="report-saved-views" aria-label={lang === "en" ? "Saved report views" : "ទិដ្ឋភាពរបាយការណ៍ដែលបានរក្សាទុក"}>
+          <span className="text-xs font-medium text-[var(--report-muted)]">
+            {lang === "en" ? "Saved views:" : "បានរក្សាទុក៖"}
+          </span>
+          {savedViews.map((view) => (
+            <span key={view.id} className="report-saved-chip">
+              <button
+                type="button"
+                onClick={() => setParams(new URLSearchParams(view.search))}
+              >
+                {view.label}
+              </button>
+              <button
+                type="button"
+                className="report-saved-remove"
+                aria-label={`${lang === "en" ? "Remove saved view" : "លុបទិដ្ឋភាព"} ${view.label}`}
+                onClick={() => removeSavedView(view.id)}
+              >
+                <X size={12} aria-hidden="true" />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
       {definition && (
         <>
           <div className="report-context">
@@ -307,16 +384,18 @@ export default function AdminReportOverview() {
               <h3>{reportLabel(definition, lang)}</h3>
               <p>{text(`${code}Purpose`)}</p>
             </div>
-            <ReportExportMenu
-              reportName={reportLabel(definition, lang)}
-              rowCount={report?.totalElements}
-              filters={request}
-              columns={definition.columns}
-              disabled={disabled}
-              onDownload={download}
-              onPageCsv={() => download("csv-page")}
-              lang={lang}
-            />
+            <div className="report-context-actions">
+              <ReportExportMenu
+                reportName={reportLabel(definition, lang)}
+                rowCount={report?.totalElements}
+                filters={request}
+                columns={definition.columns}
+                disabled={disabled}
+                onDownload={download}
+                onPageCsv={() => download("csv-page")}
+                lang={lang}
+              />
+            </div>
           </div>
           <ReportFilters
             key={code}

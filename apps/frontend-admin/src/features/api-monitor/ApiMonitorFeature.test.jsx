@@ -118,7 +118,7 @@ describe("ApiMonitorFeature", () => {
   it("renders monitor dashboard header and metrics correctly", () => {
     renderComponent();
 
-    expect(screen.getByText(/Developer API Live Monitor|ឧបករណ៍តាមដានសំណើ/i)).toBeInTheDocument();
+    expect(screen.getByText(/Developer API (?:Live )?Monitor|ឧបករណ៍តាមដានសំណើ/i)).toBeInTheDocument();
     expect(screen.getByText(/Total Requests|សំណើទាំងអស់/i)).toBeInTheDocument();
     expect(screen.getByText("50.0%")).toBeInTheDocument();
     expect(screen.getByText("REGISTER_SUBMIT")).toBeInTheDocument();
