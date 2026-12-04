@@ -3,8 +3,8 @@ import waitingDay from "../../assets/music/ថ្ងៃដែលរង់ចា�
 
 export const BOTANICAL_MUSIC_TRACK_ID = "chiwawa-pure-love";
 export const BOTANICAL_MUSIC_URL = encodeURI("/music/CHIWAWA_ស្នេហ៍បរិសុទ្ធ_Seng_&_Cho.mp3");
-export const PALACE_MUSIC_TRACK_ID = "pink-palace-courtyard";
-export const PALACE_MUSIC_URL = "/music/pink-palace-courtyard.mp3";
+export const PALACE_MUSIC_TRACK_ID = "palace-sneha-thomada";
+export const PALACE_MUSIC_URL = encodeURI("/music/ស្នេហ៍ធម្មតា_.mp3");
 
 /**
  * Wedding background music tracks.
@@ -42,9 +42,15 @@ export const MUSIC_TRACKS = [
         url: BOTANICAL_MUSIC_URL,
     },
     {
-        id: PALACE_MUSIC_TRACK_ID,
+        id: "pink-palace-courtyard",
         name: "Petals in the Courtyard",
-        description: "Original instrumental for Pink Palace Editorial",
+        description: "Original Koupreng instrumental",
+        url: "/music/pink-palace-courtyard.mp3",
+    },
+    {
+        id: PALACE_MUSIC_TRACK_ID,
+        name: "ស្នេហ៍ធម្មតា",
+        description: "Pink Palace Editorial soundtrack",
         url: PALACE_MUSIC_URL,
     },
     {

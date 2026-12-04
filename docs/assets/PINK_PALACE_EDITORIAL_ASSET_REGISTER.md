@@ -35,6 +35,7 @@ All frame, door, flower, paper and synthetic couple art was generated with OpenA
 | `pink-palace-guest-cartouche.webp` | 900 × 190 | 34,610 | Yes | Opening |
 | `pink-palace-open-plate.webp` | 780 × 90 | 14,178 | Yes | Opening |
 | `pink-palace-initials-frame.webp` | 550 × 292 | 43,856 | Yes | Frame |
+| `pink-palace-rose-medallion.webp` | 620 × 566 | 76,012 | Yes | Frame |
 | `pink-palace-bird-carmine.webp` | 190 × 182 | 14,600 | Yes | Wildlife |
 | `pink-palace-bird-jade.webp` | 190 × 189 | 17,884 | Yes | Wildlife |
 | `pink-palace-bird-amber.webp` | 190 × 188 | 18,242 | Yes | Wildlife |
@@ -45,6 +46,7 @@ All frame, door, flower, paper and synthetic couple art was generated with OpenA
 | `pink-palace-butterfly-pearl.webp` | 175 × 190 | 20,812 | Yes | Wildlife |
 | `pink-palace-corner-roses.webp` | 570 × 570 | 80,586 | Yes | Botanical |
 | `pink-palace-rose-hem.webp` | 1100 × 365 | 111,568 | Yes | Botanical |
+| `pink-palace-petal-border.webp` | 1024 × 279 | 115,810 | Yes | Botanical |
 | `pink-palace-sunbird-emerald-flight.webp` | 448 × 112 | 14,612 | Yes | Four-pose wildlife strip |
 | `pink-palace-sunbird-violet-flight.webp` | 448 × 112 | 14,994 | Yes | Four-pose wildlife strip |
 | `pink-palace-butterfly-morpho-flight.webp` | 448 × 112 | 17,236 | Yes | Four-pose wildlife strip |
@@ -52,17 +54,21 @@ All frame, door, flower, paper and synthetic couple art was generated with OpenA
 | `pink-palace-arch-floral-drape.webp` | 1120 × 373 | 105,126 | Yes | Botanical |
 | `pink-palace-column-floral-trail.webp` | 284 × 620 | 68,274 | Yes | Botanical |
 | `pink-palace-demo-gift-qr.webp` | 720 × 720 | 174,098 | No | Owner-provided live gift QR for the public demo |
+| `pink-palace-opening-photo.webp` | 1440 × 960 | 150,768 | No | Owner-supplied Pich and Pisey opening photo, credited to One Memory Photography |
 
 The default cover joins a continuous rose arch, vertical column trails and the proportional bottom garland. The Studio can substitute its own floral artwork. The original ImageGen prompts specified cream and muted cherry roses, blush ranunculus, lavender flowers, sage foliage, and clear space for live text. Four transparent strips provide the wing poses used during live flight. The gallery requests its images as the guest approaches them.
 
 The owner explicitly approved publishing the live ABA code in the public demo and GitHub. The lossless WebP uses the QR portion of the supplied image with a white quiet zone. The demo identifies it as a live payment code. It is outside the reusable Creative Studio asset catalog and is selected by the demo renderer independently from published guest payment settings.
 
+The supplied wedding photo is exported as a WebP with its embedded credit intact. Pink Palace uses it for the scene after the doors open. Hosts can replace it with their event's cover upload in Invitation Studio. The image sits on a softened layer beneath live names and date text.
+
 The built-in ImageGen prompts specified an isolated diagonal arrangement of dusty cherry roses, ivory lisianthus, peach ranunculus and mauve sweet peas for the palace corners, and a shallow horizontal blush and ivory rose garland with larger floral clusters at either end. Separate transparent atlases generated four wing poses each for emerald and violet sunbirds, and for blue morpho and amber lacewing butterflies. Each strip preserves a steady body position while the wings move.
 
 - `PalaceCeremonyIcon.jsx` contains 13 original, scalable ceremony illustrations. Shared UI controls use the repository's Lucide dependency. Ceremony labels can be changed by the host. [Traditional Khmer wedding](https://ich.unesco.org/en/RL/traditional-khmer-wedding-02325) · [Cambodian Ministry of Information](https://www.information.gov.kh/articles/208018)
-- `PinkPalaceScenes.jsx` lays the original oval rose-gold frame around live Khmer or Latin initials.
+- `PinkPalaceScenes.jsx` places live Khmer or Latin initials inside the same transparent rose medallion on the cover and wedding details. The original ImageGen artwork uses champagne-colored metal and carved pink roses.
 - `pink-palace-courtyard.mp3` is a 224,133-byte original synthetic instrumental loop titled *Petals in the Courtyard*. It uses additive piano-like, string and bell timbres and an original arrangement. The input was synthesized locally and no reference or third-party music samples were used.
-- Khmer uses the existing Moul, Moulpali, Noto Serif Khmer, Hanuman and Kantumruy Pro webfonts. English uses Cormorant Garamond, EB Garamond, Great Vibes and the existing control font. The shared font contract lists SIL Open Font License origins and self-hosted faces.
+- `ស្នេហ៍ធម្មតា_.mp3` is the owner-selected Pink Palace default soundtrack, at 4,674,184 bytes. Playback begins when a guest opens the invitation. Hosts can still select a different track or disable music.
+- The cover uses Koulen for the Khmer guest name. The other Khmer faces include Moul, Moulpali, Noto Serif Khmer, Hanuman and Kantumruy Pro. English uses Cormorant Garamond, EB Garamond, Great Vibes and the existing control font. The shared font contract lists SIL Open Font License origins and self-hosted faces.
 
 Royal Botanical already supplies textured papers, scenic backdrops, architectural frames, gold flourishes, botanical cutouts and ceremony art. Khmer Floral Gold, Royal Garden Cinematic and Khmer Celestial have distinct galleries, materials and demo images. Pink Palace reuses the inherited font catalog, ceremony data structure, control icons, media service and gallery renderer. Its authored raster collection remains separate from those templates and the reference's photos, QR and soundtrack.
 

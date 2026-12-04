@@ -39,7 +39,7 @@ export function pinkPalaceDocument(base) {
         guestLabel: "With honor, we invite", guestLabelKm: "សូមគោរពអញ្ជើញ",
         englishFont: "great-vibes", khmerFont: "moulpali",
         musicEnabled: true, musicOnOpen: true, musicLoop: true, musicVolume: 45,
-        musicTitle: "Petals in the Courtyard", musicArtist: "Koupreng",
+        musicTitle: "ស្នេហ៍ធម្មតា",
       }, { color: wine }, { children: [
         imageLayer("paper", "pink-wash"),
         imageLayer("door-left", "door-left"),

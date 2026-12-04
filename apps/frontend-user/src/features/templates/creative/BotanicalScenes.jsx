@@ -250,7 +250,7 @@ export function BotanicalEmblem({ props, content, english, title = false, interl
   </div>;
 }
 
-export function CreativeMap({ content, props, copy, english, title, previousDirections }) {
+export function CreativeMap({ content, props, copy, english, title, previousDirections, embedLocation }) {
   const [showMap, setShowMap] = useState(false);
   const mapId = useId();
   const query = [content.venueName, content.venueAddress].filter(Boolean).join(", ");
@@ -265,7 +265,7 @@ export function CreativeMap({ content, props, copy, english, title, previousDire
     {props.embed && <div className="ci-botanical-map" data-expanded={showMap || undefined}>
       {!showMap && mapArtwork && <img src={mapArtwork} alt={copy("Venue map supplied by the hosts", "ផែនទីទីតាំងផ្ដល់ដោយម្ចាស់កម្មវិធី")} loading="lazy" />}
       <div id={mapId} hidden={!showMap}>{showMap && <iframe title={copy("Venue map", "ផែនទីទីតាំងកម្មវិធី")} loading="lazy" referrerPolicy="no-referrer"
-        src={`https://maps.google.com/maps?q=${encodeURIComponent(query)}${props.satellite ? "&t=k" : ""}&output=embed`} />}</div>
+        src={`https://maps.google.com/maps?q=${encodeURIComponent(embedLocation || query)}${props.satellite ? "&t=k" : ""}&output=embed`} />}</div>
       <button type="button" aria-expanded={showMap} aria-controls={mapId} onClick={() => setShowMap(value => !value)}>
         <MapPin size={21} aria-hidden="true" />{showMap ? copy("Hide map", "លាក់ផែនទី") : copy("Load venue map", "ផ្ទុកផែនទីទីតាំង")}
       </button>

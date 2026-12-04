@@ -212,6 +212,26 @@
       "bytes": 111568
     },
     {
+      "name": "Full-width palace flower garland",
+      "nameKm": "កម្រងផ្កាវិមានពេញទទឹង",
+      "category": "botanical",
+      "collection": "Pink Palace Editorial",
+      "collectionKm": "វិមានពណ៌ផ្កាឈូក",
+      "url": "/creative-assets/pink-palace-petal-border.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Original Pink Palace Editorial artwork",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "commercialUse": true,
+      "redistribution": true,
+      "alt": "Full-width garland of blush, ivory, and coral roses",
+      "altKm": "កម្រងផ្កាកុលាបពណ៌ផ្កាឈូក ពណ៌ស និងពណ៌ផ្កាថ្ម",
+      "width": 1024,
+      "height": 279,
+      "alpha": true,
+      "bytes": 115810
+    },
+    {
       "name": "Emerald sunbird wingbeat",
       "nameKm": "ចលនាស្លាបបក្សីពណ៌បៃតង",
       "category": "bird",
@@ -410,6 +430,26 @@
       "height": 292,
       "alpha": true,
       "bytes": 43856
+    },
+    {
+      "name": "Pink Palace rose medallion",
+      "nameKm": "ស៊ុមអក្សរកាត់លម្អផ្កាកុលាប",
+      "category": "frame",
+      "collection": "Pink Palace Editorial",
+      "collectionKm": "វិមានពណ៌ផ្កាឈូក",
+      "url": "/creative-assets/pink-palace-rose-medallion.webp",
+      "author": "Koupreng · OpenAI ImageGen",
+      "source": "Original Pink Palace Editorial artwork",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "commercialUse": true,
+      "redistribution": true,
+      "alt": "Oval rose-gold frame with sculpted pink roses",
+      "altKm": "ស៊ុមពណ៌មាសផ្កាឈូកលម្អដោយផ្កាកុលាប",
+      "width": 620,
+      "height": 566,
+      "alpha": true,
+      "bytes": 76012
     },
     {
       "name": "Carmine sunbird",

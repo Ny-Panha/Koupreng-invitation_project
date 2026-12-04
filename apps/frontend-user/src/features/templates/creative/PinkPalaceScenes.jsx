@@ -1,9 +1,11 @@
 import { CalendarDays, Headphones, Heart, Languages, List, MapPin, Pause, Play, Sparkles, Volume2, VolumeX, X } from "lucide-react";
+import { FaFacebookF, FaInstagram, FaTelegram, FaTiktok } from "react-icons/fa6";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "@/shared/hooks/usePrefersReducedMotion";
-import { formatEventDate, formatEventTime, resolveEvent } from "../shared/eventDateTime";
-import { WeddingCountdown } from "../shared/SaveTheDate";
+import { eventToday, formatEventDate, formatEventTime, formatNumerals, resolveEvent } from "../shared/eventDateTime";
+import { EventCalendar, WeddingCountdown } from "../shared/SaveTheDate";
 import KhmerLunarDate from "../shared/KhmerLunarDate";
+import InvitationBranding from "../shared/InvitationBranding";
 import { localizedCreativeText, palaceOpeningTiming, safeCreativeAsset } from "./creativeDocument";
 import { PALACE_OPENING_PHOTO, palaceOpeningPhoto } from "./palaceOpeningPhoto";
 import "./pink-palace.css";
@@ -13,8 +15,11 @@ const art = name => `/creative-assets/pink-palace-${name}.webp`;
 const entranceGlints = [[49, 46], [40, 54], [56, 38], [31, 36], [65, 58], [56, 68], [24, 59], [74, 43], [45, 29], [70, 72]];
 const gardenBouquets = [
   ["canopy", "rose-canopy"],
-  ["lower-left", "mauve-spray"], ["lower-right", "wine-spray"],
   ["corner-left", "corner-roses"], ["corner-right", "corner-roses"],
+  ["column-trail-left", "column-floral-trail"], ["column-trail-right", "column-floral-trail"],
+  ["column-accent-left", "rose-swag"], ["column-accent-right", "velvet-spray"],
+  ["lower-left", "mauve-spray"], ["lower-right", "wine-spray"],
+  ["column-base-left", "velvet-spray"], ["column-base-right", "rose-swag"],
 ];
 // Height, origin, flight pattern, reach, lift and duration.
 const gardenPaths = [
@@ -35,7 +40,7 @@ const gardenWildlife = [
   ["bird", ["sunbird-emerald-flight", "sunbird-violet-flight"], ["bird-jade", "bird-amber", "bird-violet", "bird-carmine"]],
   ["butterfly", ["butterfly-morpho-flight", "butterfly-lacewing-flight"], ["butterfly-azure", "butterfly-blush", "butterfly-copper", "butterfly-pearl"]],
 ];
-const closeFlightLanes = [1, 3, 10];
+const closeFlightLanes = [0, 1, 3, 5, 8, 10, 11];
 const gardenGlints = [[12, 14], [7, 38], [16, 81], [24, 94], [37, 9], [46, 87],
   [58, 14], [68, 78], [77, 10], [85, 93], [92, 24], [95, 72]];
 
@@ -53,16 +58,6 @@ function palaceShortNames(content, english, props = {}) {
   ].map(choices => choices.find(value => typeof value === "string" && value.trim())?.trim() || "");
 }
 
-function Laurel({ ribbon }) {
-  return <svg viewBox="0 0 150 132" fill="none" className="pp-laurel" aria-hidden="true">
-    {[false, true].map(mirror => <g key={String(mirror)} transform={mirror ? "translate(150 0) scale(-1 1)" : undefined}>
-      <path d="M75 120C48 123 22 111 20 85c-2-19 17-28 12-44-3-10-14-11-18-5 13-17 34-8 36-22 1-4-2-7-7-8 15-2 23 9 15 19-9 10-22 1-26 19m15 54c-13 6-19-4-13-11 4-5 13-1 12 4m17 26c-9-4-11-9-8-16m-32-34C9 65 3 59 6 51c7 4 15 5 17 16" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" />
-      {!ribbon && <path d="M22 80C7 80 3 74 4 68c10 0 15 4 18 12Zm8 19c-16 5-23 1-26-6 13-5 19-2 26 6Zm10 13c-6 7-13 8-20 5 6-8 11-9 20-5ZM46 27c-15-5-23 0-26 9 14 0 21-2 26-9Zm16-12c5-7 9-8 15-8-1 7-6 11-15 8Z" fill="currentColor" opacity=".78" />}
-    </g>)}
-    <path d="m75 117 5 5-5 6-5-6 5-5ZM75 1l4 5-4 5-4-5 4-5Z" fill="currentColor" />
-  </svg>;
-}
-
 export function PalaceMonogram({ node, content, english, copy, selectable = false }) {
   const props = node?.props || {};
   const names = palaceShortNames(content, english, props);
@@ -71,6 +66,7 @@ export function PalaceMonogram({ node, content, english, copy, selectable = fals
     localizedCreativeText(props, english, "secondInitial") || firstGrapheme(names[1]),
   ];
   const ornamentalAsset = safeCreativeAsset(props.asset);
+  const frame = props.flourish === "ribbon" ? "initials-frame" : "rose-medallion";
   if (!marks.some(Boolean)) return null;
   return <div className="pp-monogram" role="img" aria-label={copy("Wedding monogram", "អក្សរកាត់អាពាហ៍ពិពាហ៍") + `: ${marks.filter(Boolean).join(" & ")}`}
     id={selectable && node ? `design-${node.id}` : undefined} data-creative-node={selectable ? node?.id : undefined}
@@ -78,10 +74,9 @@ export function PalaceMonogram({ node, content, english, copy, selectable = fals
     style={{ "--pp-letter-font": `var(--creative-font-${english ? props.englishFont || "great-vibes" : props.khmerFont || "moulpali"})`,
       "--pp-second-offset": `${props.secondOffset ?? 8}%`, "--pp-mark-size": node?.style?.fontSize && `${node.style.fontSize}px`,
       color: node?.style?.color, opacity: node?.style?.opacity, width: node?.style?.width && `${node.style.width}%` }}>
-    {ornamentalAsset ? <img className="pp-monogram-custom" src={ornamentalAsset} alt="" /> : props.flourish !== "none" && <>
-      <img className="pp-monogram-frame" src={art("initials-frame")} alt="" draggable={false} />
-      <Laurel ribbon={props.flourish === "ribbon"} />
-    </>}
+    {ornamentalAsset
+      ? <img className="pp-monogram-custom" src={ornamentalAsset} alt="" draggable={false} />
+      : props.flourish !== "none" && <img className="pp-monogram-frame" data-frame={frame} src={art(frame)} alt="" draggable={false} />}
     <span className="pp-initials" aria-hidden="true">{marks.map((mark, index) => mark && <span key={index}
       style={{ "--pp-mark-rotation": `${(index ? props.secondRotation : props.firstRotation) ?? (index ? 9 : -8)}deg`,
         "--pp-mark-scale": ((index ? props.secondScale : props.firstScale) ?? 100) / 100 }}>{[...segmenter.segment(mark)].slice(0, 5).map(part => part.segment).join("")}</span>)}</span>
@@ -130,6 +125,26 @@ export function PalaceReadingFrame({ stage, motion }) {
   </>;
 }
 
+export function PalaceClosing({ content, copy, english }) {
+  if (content.showBrandMark === false) return null;
+  const customMark = content.brandMark || content.brandMarkUrl || content.design?.brandMark;
+  const year = formatNumerals(eventToday().slice(0, 4), english ? "latin" : "khmer");
+  return <footer className="pp-closing" aria-label={copy("Invitation credits", "ព័ត៌មានអ្នកបង្កើតសំបុត្រអញ្ជើញ")}>
+    <h2>{copy("Thank you", "សូមអរគុណ")}</h2>
+    <InvitationBranding content={content} language={english ? "en" : "kh"} />
+    {!customMark && <>
+      <p>{copy("Digital wedding invitations", "សំបុត្រអញ្ជើញអាពាហ៍ពិពាហ៍បែបឌីជីថល")}</p>
+      <ul className="pp-social-marks" aria-label={copy("Koupreng social platforms", "បណ្ដាញសង្គមគូព្រេង")}>
+        <li data-platform="telegram"><FaTelegram aria-hidden="true" /><span className="sr-only">Telegram</span></li>
+        <li data-platform="tiktok"><FaTiktok aria-hidden="true" /><span className="sr-only">TikTok</span></li>
+        <li data-platform="facebook"><FaFacebookF aria-hidden="true" /><span className="sr-only">Facebook</span></li>
+        <li data-platform="instagram"><FaInstagram aria-hidden="true" /><span className="sr-only">Instagram</span></li>
+      </ul>
+      <small>© {year} {copy("Koupreng", "គូព្រេង")}</small>
+    </>}
+  </footer>;
+}
+
 function PalaceFlight({ cover, kind, poses, variants, group, lane }) {
   const [route, setRoute] = useState((lane + group) % gardenPaths.length);
   const [height, origin, pattern, reach, lift, duration] = gardenPaths[route];
@@ -144,11 +159,11 @@ function PalaceFlight({ cover, kind, poses, variants, group, lane }) {
     }}
     style={{
       "--pp-height": `${height + group * 2}%`, "--pp-lift": `${lift * (close ? 1 : .75)}svh`,
-      "--pp-reach": `${path === "cross" ? reach : Math.min(reach, close && cover ? 25 : 13)}cqi`,
-      "--pp-flight-size": `${(close ? (group ? 22 : 29) : (group ? 13 : 18)) + (lane % 4) * 3}px`,
+      "--pp-reach": `${path === "cross" ? reach : Math.min(reach, close ? (cover ? 22 : 18) : 12)}cqi`,
+      "--pp-flight-size": `${(close ? (group ? 20 : 25) : (group ? 12 : 17)) + (lane % 4) * 3}px`,
       "--pp-cycle": `${duration + group * 1.45 + (close ? 0 : 2.1)}s`,
-      "--pp-delay": `${close ? (lane % 5) * .8 + group * .62 : 2.8 + lane * .64 + group * 1.4}s`,
-      "--pp-wingbeat": `${(group ? 384 : 220) + (lane % 4) * (group ? 37 : 23)}ms`,
+      "--pp-delay": `${close ? (lane % 7) * .71 + group * .9 : 2.8 + lane * .64 + group * 1.4}s`,
+      "--pp-wingbeat": `${(group ? 410 : 142) + (lane % 5) * (group ? 37 : 18)}ms`,
     }}>
     <span className="pp-flight-facing" data-wing-strip={close || undefined}>
       <img src={image} alt="" decoding="async" draggable={false} />
@@ -178,20 +193,25 @@ function PalaceGarden({ cover = false, motion = true, settings }) {
     "mauve-spray": settings?.flowerLeftAccent, "rose-canopy": settings?.flowerCanopy, "wine-spray": settings?.flowerRightAccent,
     "corner-roses": settings?.flowerCorner,
   };
+  const customHem = safeCreativeAsset(settings?.flowerHem);
   const coverBouquets = [
     [safeCreativeAsset(settings?.flowerCanopy) ? "canopy" : "cover-drape", safeCreativeAsset(settings?.flowerCanopy) ? "rose-canopy" : "arch-floral-drape"],
     ["head-left", "corner-roses"], ["head-center", "rose-canopy"], ["head-right", "corner-roses"],
     safeCreativeAsset(settings?.flowerLeftAccent) ? ["lower-left", "mauve-spray"] : ["trail-left", "column-floral-trail"],
     safeCreativeAsset(settings?.flowerRightAccent) ? ["lower-right", "wine-spray"] : ["trail-right", "column-floral-trail"],
+    ...(!customHem ? [
+      ["cover-base-inset-left", "velvet-spray"], ["cover-base-inset-right", "rose-swag"],
+      ["cover-base-left", "rose-swag"], ["cover-base-center", "rose-swag"], ["cover-base-right", "velvet-spray"],
+    ] : []),
     ...(safeCreativeAsset(settings?.flowerCorner) ? [["corner-left", "corner-roses"], ["corner-right", "corner-roses"]] : []),
   ];
-  const bouquets = cover ? coverBouquets : [...gardenBouquets, ["mid-left", "wine-spray"], ["mid-right", "mauve-spray"],
-    ["late-left", "mauve-spray"], ["late-right", "wine-spray"]];
-  const hem = safeCreativeAsset(settings?.flowerHem) || (cover ? art("rose-hem") : "");
+  const bouquets = cover ? coverBouquets : gardenBouquets;
+  const hem = customHem || (cover ? art("petal-border") : "");
   return <div ref={garden} className="pp-garden" data-cover={cover || undefined} data-move={animate || undefined} aria-hidden="true">
     {bouquets.map(([position, name]) => <img className="pp-spray" data-position={position} key={position}
       src={safeCreativeAsset(assets[name]) || art(name)} alt="" decoding="async" loading={cover ? "eager" : "lazy"} draggable={false} />)}
-    {hem && <img className="pp-spray" data-position="hem" src={hem} alt="" decoding="async" draggable={false} />}
+    {hem && <img className="pp-spray" data-position="hem" data-full-border={!customHem || undefined}
+      src={hem} alt="" decoding="async" draggable={false} />}
     {animate && gardenWildlife.flatMap(([kind, poses, variants], group) => gardenPaths.map(([height], lane) =>
       <PalaceFlight key={`${kind}-${height}`} cover={cover} kind={kind} poses={poses} variants={variants} group={group} lane={lane} />))}
     {animate && (cover ? gardenGlints.filter((_, index) => index % 2 === 0) : gardenGlints).map(([height, x], index) =>
@@ -217,7 +237,10 @@ export function PalaceCoupleNames({ content, copy }) {
   if (!groom && !bride) return null;
   return <div className="pp-formal-couple" data-pair={Boolean(groom && bride) || undefined}>
     {groom && <div><span>{copy("The groom", "កូនប្រុសនាម")}</span><h3>{[content.groomHonorific, groom].filter(Boolean).join(" ")}</h3></div>}
-    {groom && bride && <span className="pp-couple-joining">{copy("&", "ជាគូនឹង")}</span>}
+    {groom && bride && <span className="pp-couple-joining">
+      <Heart className="pp-couple-heart" fill="currentColor" aria-hidden="true" />
+      <span>{copy("&", "ជាគូហ្នឹង")}</span>
+    </span>}
     {bride && <div><span>{copy("The bride", "កូនស្រីនាម")}</span><h3>{[content.brideHonorific, bride].filter(Boolean).join(" ")}</h3></div>}
   </div>;
 }
@@ -319,17 +342,21 @@ export function PalaceOpening({ stage, opening, content, english, copy, phase, s
 export function PalaceCountdown({ content, props, copy, english, showLunarDate }) {
   const event = resolveEvent(content);
   const heading = localizedCreativeText(props, english) || copy("Counting Down to the Big Day", "រាប់ថយក្រោយដល់ថ្ងៃមង្គលការ");
+  const numerals = english ? "latin" : "khmer";
   return <div className="pp-countdown">
     <h2>{heading}</h2>
-    {event.validDate && <time dateTime={event.date}>{formatEventDate(event.date, english)}</time>}
-    {showLunarDate && <KhmerLunarDate date={event.date} english={english} />}
-    {event.instant !== null && <WeddingCountdown instant={event.instant} english={english} numerals={english ? "latin" : "khmer"}
+    {event.instant !== null && <WeddingCountdown instant={event.instant} english={english} numerals={numerals}
       completed={<span className="pp-married"><span className="pp-celebration-icon"><Sparkles size={22} aria-hidden="true" /></span>
         <strong>{localizedCreativeText(props, english, "completed") || copy("We’re married!", "យើងបានរៀបអាពាហ៍ពិពាហ៍ហើយ!")}</strong></span>} />}
+    {event.validDate && <>
+      <time dateTime={event.date}>{formatEventDate(event.date, english)}</time>
+      {showLunarDate && <KhmerLunarDate date={event.date} english={english} />}
+      <EventCalendar date={event.date} english={english} numerals={numerals} heartMarker />
+    </>}
   </div>;
 }
 
-export function PalaceControls({ copy, english, onLanguageChange, music, audioRef, title, artist, coverMotion }) {
+export function PalaceControls({ copy, english, onLanguageChange, music, audioRef, title, artist, coverMotion, openingSkip }) {
   const [muted, setMuted] = useState(false);
   const toggleMute = () => {
     if (!audioRef.current) return;
@@ -353,8 +380,11 @@ export function PalaceControls({ copy, english, onLanguageChange, music, audioRe
       </>}
       {coverMotion && <PalaceMotionButton copy={copy} paused={coverMotion.paused} togglePause={coverMotion.toggle} />}
     </div>
-    {onLanguageChange && <button type="button" onClick={() => onLanguageChange(english ? "km" : "en")}
-      aria-label={copy("Read in Khmer", "អានជាភាសាអង់គ្លេស")}><Languages size={16} />{english ? "KH" : "EN"}</button>}
+    <div className="pp-controls-end">
+      {openingSkip}
+      {onLanguageChange && <button type="button" onClick={() => onLanguageChange(english ? "km" : "en")}
+        aria-label={copy("Read in Khmer", "អានជាភាសាអង់គ្លេស")}><Languages size={16} aria-hidden="true" />{english ? "KH" : "EN"}</button>}
+    </div>
   </div>;
 }
 

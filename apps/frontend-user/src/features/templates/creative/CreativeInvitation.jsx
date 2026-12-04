@@ -1,6 +1,6 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, startTransition, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDown, BookOpen, CalendarDays, Download, Gift, Heart, Images, Languages, List, MapPin, Play, QrCode, Timer } from "lucide-react";
+import { ArrowDown, BookOpen, CalendarDays, Download, Gift, Heart, Images, Languages, List, MapPin, Play, Pointer, QrCode, SkipForward, Timer } from "lucide-react";
 import GalleryGrid from "../shared/Gallery/GalleryGrid";
 import ProgramTimeline from "../shared/ProgramTimeline";
 import SaveTheDate from "../shared/SaveTheDate";
@@ -20,7 +20,7 @@ import PublicRsvpForm from "../../invitations/PublicRsvpForm";
 import { compatibleCreativeOverrides, creativeAssetInfo, creativeComponents, isPalacePresentation, localizedCreativeText, palaceOpeningTiming, safeCreativeAsset } from "./creativeDocument";
 import { BotanicalCouple, BotanicalEmblem, BotanicalGardenLife, BotanicalMusicButton, BotanicalNavigation, BotanicalPaperBirds, CreativeMap, OrnateCover } from "./BotanicalScenes";
 import { BOTANICAL_CEREMONY_ART, BOTANICAL_CHAPTER_ART, BOTANICAL_GARDEN_SPRAYS, BOTANICAL_TITLE_KM } from "./botanicalArtwork";
-import { PalaceControls, PalaceCountdown, PalaceCoupleNames, PalaceDivider, PalaceFormalDate, PalaceMonogram, PalaceNavigation, PalaceOpenIcon, PalaceOpening, PalaceReadingFrame } from "./PinkPalaceScenes";
+import { PalaceClosing, PalaceControls, PalaceCountdown, PalaceCoupleNames, PalaceDivider, PalaceFormalDate, PalaceMonogram, PalaceNavigation, PalaceOpenIcon, PalaceOpening, PalaceReadingFrame } from "./PinkPalaceScenes";
 import "./creative-invitation.css";
 import "./creative-fonts.css";
 
@@ -93,6 +93,13 @@ const palaceWishes = [
   { id: "sreynich", en: ["Sreynich", "Wishing you both good health, lasting love, and many beautiful days together."], km: ["ស្រីនិច", "សូមជូនពរឱ្យអ្នកទាំងពីរមានសុខភាពល្អ ស្រឡាញ់គ្នាយូរអង្វែង និងជួបតែថ្ងៃល្អៗជាមួយគ្នា។"] },
 ];
 
+const PALACE_DEMO_MAP = {
+  directions: "https://maps.app.goo.gl/E11t5659QEtD6HBfA",
+  pin: "13.1141318,103.1973179",
+};
+const ORIGINAL_PALACE_WORDING_KM = "យើងខ្ញុំសូមគោរពអញ្ជើញលោកអ្នកចូលរួមជាភ្ញៀវកិត្តិយសក្នុងពិធីអាពាហ៍ពិពាហ៍របស់យើងខ្ញុំ។";
+const PALACE_DEMO_WORDING_KM = "ឯកឧត្តម លោកជំទាវ លោក លោកស្រី អ្នកនាងកញ្ញា ព្រមទាំងញាតិមិត្តរាប់អានទាំងឡាយ សូមអញ្ជើញចូលរួមជាភ្ញៀវកិត្តិយស ដើម្បីប្រសិទ្ធពរជ័យជូនកូនប្រុសកូនស្រីយើងខ្ញុំ ក្នុងកម្មវិធីមង្គលអាពាហ៍ពិពាហ៍ ដែលរៀបចំឡើងដោយក្តីរីករាយ។";
+
 function palaceDemo(english) {
   return {
     title: english ? "Vichea & Bopha" : "វិជ្ជា និង បុប្ផា",
@@ -104,8 +111,9 @@ function palaceDemo(english) {
     brideFather: english ? "Mr. Lim Chenda" : "លោក លឹម ចិន្តា",
     brideMother: english ? "Mrs. Keo Malis" : "លោកស្រី កែវ ម្លិះ",
     eventDate: programDate({ day: 21 }, eventToday()), eventTime: "17:30", eventTimezone: DEFAULT_EVENT_TIMEZONE,
-    venueName: english ? "The Rose Courtyard" : "សាលសួនផ្កាកុលាប",
-    venueAddress: english ? "Phnom Penh, Cambodia" : "រាជធានីភ្នំពេញ កម្ពុជា",
+    venueName: english ? "Battambang City Hall" : "បាត់ដំបងស៊ីធីហល៍",
+    venueAddress: english ? "Battambang, Cambodia" : "បាត់ដំបង កម្ពុជា",
+    googleMapUrl: PALACE_DEMO_MAP.directions,
     schedule: KHMER_CELESTIAL_PROGRAMME.slice(0, 9).map(item => ({
       ...item, iconKey: ({ "krong-peali": "blessing", "guest-gathering": "gathering", procession: "procession", rings: "rings",
         hair: "hair", "sompeas-ptem": "wrist", lunch: "meal" })[item.id] || item.iconKey,
@@ -208,7 +216,9 @@ function CreativeNode({ node, context }) {
   const palaceMessage = palace && type === "CUSTOM_TEXT" && id === "palace-wording";
   const palaceLetter = palace && type === "CLOSING";
   const hostText = palaceMessage && content.message !== content.title ? content.message : palaceLetter ? content.thankYouText : "";
-  const text = binding || hostText || letterText || authoredText;
+  const displayText = demo && !english && palaceMessage && authoredText === ORIGINAL_PALACE_WORDING_KM
+    ? PALACE_DEMO_WORDING_KM : authoredText;
+  const text = binding || hostText || letterText || displayText;
   const caption = localizedCreativeText(props, english, "caption");
   const asset = safeCreativeAsset(props.asset);
   const photo = safeIntroMedia(content.coverImage);
@@ -240,7 +250,7 @@ function CreativeNode({ node, context }) {
       break;
     }
     case "HEADING": body = text && <h2>{context.palaceFormal && id === "palace-intro-title" && text === "សិរីមង្គលអាពាហ៍ពិពាហ៍"
-      ? "សូមគោរពអញ្ជើញ" : text}</h2>; break;
+      ? "យើងខ្ញុំមានកិត្តិយសសូមគោរពអញ្ជើញ" : text}</h2>; break;
     case "CUSTOM_TEXT": case "CLOSING": body = text && (palaceLetter ? <>
       <h2>{content.thankYouTitle || copy("With gratitude", "ដោយក្តីដឹងគុណ")}</h2><p>{text}</p>
     </> : palaceMessage ? <>
@@ -280,7 +290,8 @@ function CreativeNode({ node, context }) {
         naturalTime={palace} appearance={reference ? "botanical-road" : palace ? "palace-road" : undefined}
         ceremonyArt={reference ? BOTANICAL_CEREMONY_ART : undefined} /></>; break;
     case "MAP": body = (content.venueName || content.venueAddress) && <CreativeMap content={content} props={props} copy={copy}
-      english={english} title={text} previousDirections={directions} />; break;
+      english={english} title={text} previousDirections={directions}
+      embedLocation={palace && demo ? PALACE_DEMO_MAP.pin : undefined} />; break;
     case "GALLERY": {
       const images = galleryImages(content, props, english, demo || !reference, palace ? demo || sampleMedia : demo);
       body = images.length > 0 && <><h2>{text || copy("Photos", "រូបថត")}</h2><GalleryGrid images={images} useThumbnails={Boolean(reference && demo)}
@@ -397,6 +408,8 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const [phase, setPhase] = useState("cover");
   const [scene, setScene] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [palaceDetailsPrepared, setPalaceDetailsPrepared] = useState(false);
+  const palaceOpenHintId = useId();
   const headingRef = useRef(null);
   const compositionRef = useRef(null);
   const openingButton = useRef(null);
@@ -418,7 +431,6 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const introScenes = authoredScenes.filter(node => !retiredTitle || node.id !== "garden-title");
   const duration = retiredTitle && configuredDuration === 27000 ? 15000 : configuredDuration;
   const configuredMusic = supplied.musicUrl || (typeof supplied.music === "string" ? supplied.music : supplied.music?.url);
-  const configuredTrack = palace && configuredMusic ? MUSIC_TRACKS.find(track => track.url === configuredMusic) : undefined;
   // Older Creative Studio drafts saved music:false before botanical invitations had a soundtrack.
   const musicDisabled = supplied.musicTrackId === "none" || Boolean(configuredMusic && supplied.enabledSections?.music === false);
   const palaceSound = palace && palaceStage?.props.musicEnabled !== false;
@@ -426,6 +438,7 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const defaultMusic = reference ? BOTANICAL_MUSIC_URL : documentOpeningAudio || (palaceSound ? palaceStage?.props.musicAsset || PALACE_MUSIC_URL : "");
   const musicSource = defaultMusic && !editor && forceOpen !== true && !musicDisabled
     ? safeIntroMedia(configuredMusic) || safeIntroMedia(defaultMusic) : "";
+  const palaceTrack = palace && musicSource ? MUSIC_TRACKS.find(track => safeIntroMedia(track.url) === musicSource) : undefined;
   const [audioRef, music] = useTemplateMusicController(musicSource, palaceSound ? (palaceStage?.props.musicVolume ?? 45) / 100 : undefined);
   const inspection = reference && editor && opening
     ? [introCover, ...authoredScenes].find(node => node.id === selected) : null;
@@ -434,8 +447,11 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const coverVisible = Boolean(inspection) || palaceInspection || coverFocus || openingFocus || !heldOpen && phase !== "main";
   const effectivePhase = openingFocus ? (typeof openingSeek === "number" || replay > 0 ? "sequence" : "cover") : (inspection ? "inspection" : phase);
   const palaceHandoff = palace && !heldOpen && phase === "sequence";
-  const showDetails = !coverVisible || palaceHandoff;
   const palaceTiming = palaceHandoff ? palaceOpeningTiming(duration, palaceStage?.props) : undefined;
+  const showDetails = !coverVisible || (palaceHandoff && palaceDetailsPrepared);
+  const palacePrepareAt = palaceTiming
+    ? Math.max(0, Math.min(palaceTiming.doorEnd, palaceTiming.handoff - 850))
+    : undefined;
   const locale = english ? "en" : "km";
   const content = demo ? { ...(reference ? botanicalDemo(locale) : palace ? palaceDemo(english) : DEMO_DATA[locale]), languageMode: english ? "EN" : "KH" } : supplied;
   const firstInterlude = reference ? 2 : 1;
@@ -453,6 +469,12 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
     }, botanical ? sceneDuration : duration);
     return () => clearTimeout(timer);
   }, [phase, heldOpen, botanical, scene, numberOfScenes, duration, sceneDuration]);
+  useEffect(() => {
+    if (palacePrepareAt === undefined) return;
+    // Prepare the hidden details after the button feedback and before the final dissolve.
+    const timer = setTimeout(() => startTransition(() => setPalaceDetailsPrepared(true)), palacePrepareAt);
+    return () => clearTimeout(timer);
+  }, [palacePrepareAt]);
   useEffect(() => {
     if (!coverVisible && navigateToContent.current) {
       navigateToContent.current = false;
@@ -521,7 +543,10 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
     const audioAllowed = palaceStage?.props.musicOnOpen !== false && document.opening?.audioOnOpen !== false;
     if (!skip && phase === "cover" && music.hasMusic && !music.playing && audioAllowed) void music.play();
     const immediate = skip || (reduce && document.opening?.reducedMotionFallback !== "fade") || overrides.motion === false || duration === 0;
-    if (palace && phase === "cover") window.scrollTo({ top: 0, behavior: "instant" });
+    if (palace && phase === "cover") {
+      setPalaceDetailsPrepared(false);
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
     setScene(0);
     setPhase(immediate ? "main" : "sequence");
   };
@@ -571,10 +596,14 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const palaceButtonArtwork = palace && (safeCreativeAsset(palaceStage?.props.buttonArtwork) || "/creative-assets/pink-palace-open-plate.webp");
   const palaceTogglePause = palace && overrides.motion !== false ? () => setPaused(value => !value) : undefined;
   const openButton = <button ref={openingButton} type="button" className={`ci-action ci-open${palace ? " pp-open" : ""}`}
+    aria-describedby={palace ? palaceOpenHintId : undefined}
     disabled={Boolean(inspection) || palaceInspection || phase !== "cover"} onClick={() => open()}>
     {reference && <img className="ci-opening-button-plate" src={BOTANICAL_CHAPTER_ART.open} alt="" decoding="async" />}
     {reference ? <span className="ci-botanical-play" aria-hidden="true"><Play size={13} fill="currentColor" /></span> : null}
-    {palace && <img className="pp-open-art" src={palaceButtonArtwork} alt="" decoding="async" draggable={false} />}
+    {palace && <>
+      <img className="pp-open-art" src={palaceButtonArtwork} alt="" decoding="async" draggable={false} />
+      <span className="pp-open-sheen" aria-hidden="true" />
+    </>}
     <span data-single-line={singleLinePalaceLabel || undefined}>{singleLinePalaceLabel ? palaceKhmerAction : openLabel}</span>
     {palace ? <PalaceOpenIcon /> : !reference && <ArrowDown size={15} aria-hidden="true" />}
   </button>;
@@ -606,9 +635,13 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
     {music.hasMusic && <audio ref={audioRef} src={musicSource} loop={palaceStage?.props.musicLoop !== false} preload="none" />}
     {palace && !editor && <PalaceControls copy={copy} english={english}
       onLanguageChange={onLanguageChange} music={music} audioRef={audioRef}
+      openingSkip={palaceHandoff && <button type="button" ref={skipButton} onClick={() => open(true)}
+        aria-label={copy("Skip opening", "រំលងការបើក")} title={copy("Skip opening", "រំលងការបើក")}>
+        <SkipForward size={17} aria-hidden="true" />
+      </button>}
       coverMotion={coverVisible && phase === "cover" && palaceTogglePause ? { paused, toggle: palaceTogglePause } : undefined}
-      title={configuredMusic && !demo ? supplied.musicTitle || configuredTrack?.name : palaceStage?.props.musicTitle}
-      artist={configuredMusic && !demo ? supplied.musicArtist : palaceStage?.props.musicArtist} />}
+      title={configuredMusic && !demo ? supplied.musicTitle || palaceTrack?.name : palaceTrack?.name || palaceStage?.props.musicTitle}
+      artist={configuredMusic && !demo ? supplied.musicArtist : defaultMusic === PALACE_MUSIC_URL ? undefined : palaceStage?.props.musicArtist} />}
     {reference && !editor && onLanguageChange && <button type="button" className="ci-botanical-locale"
       aria-label={copy("Read in Khmer", "អានជាភាសាអង់គ្លេស")}
       onClick={() => onLanguageChange(english ? "km" : "en")}><Languages size={17} aria-hidden="true" /><span aria-hidden="true">{english ? "EN" : "KH"}</span></button>}
@@ -627,7 +660,14 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
         <div className="ci-open-particles" data-effect={document.opening.particleEffect} aria-hidden="true" />
       )}
       {palace ? <PalaceOpening stage={palaceStage} opening={document.opening} content={content} english={english} copy={copy}
-        phase={phase} seek={palaceInspection ? palaceSeek : undefined} editor={editor} motion={!editor && !motionOff && !palaceHandoff} action={openButton} />
+        phase={phase} seek={palaceInspection ? palaceSeek : undefined} editor={editor} motion={!editor && !motionOff && !palaceHandoff}
+        action={<div className="pp-open-action">
+          {openButton}
+          <span className="pp-open-hint" id={palaceOpenHintId}>
+            <Pointer size={18} aria-hidden="true" />
+            {copy("Tap to open", "សូមចុចបើក")}
+          </span>
+        </div>} />
         : botanical && introCover ? <>
         {!reference && phase === "cover" && coverName && <p className="ci-botanical-greeting">{coverName}</p>}
         {reference && !inspection ? <div className="ci-botanical-shots">
@@ -646,7 +686,7 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
         <h1>{coverName || eventName}</h1>
         {guestName && <p>{guestName}</p>}
       </>}{openButton}</>}
-      {!inspection && !palaceInspection && (!(reference || palace) || phase === "sequence") && <button ref={skipButton} type="button" className="ci-skip" onClick={() => open(true)}>{copy("Skip opening", "រំលងការបើក")}</button>}
+      {!inspection && !palaceInspection && (!palace || editor) && (!(reference || palace) || phase === "sequence") && <button ref={skipButton} type="button" className="ci-skip" onClick={() => open(true)}>{copy("Skip opening", "រំលងការបើក")}</button>}
       {reference && phase === "sequence" && <div className="ci-botanical-opening-music"><BotanicalMusicButton copy={copy} music={music} /></div>}
     </div>}
     {showDetails && <>
@@ -663,6 +703,7 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
           <div className="pp-reading-content" data-scroll-effects={!editor && !motionOff || undefined}>
             <div className="pp-content-monogram"><PalaceMonogram node={palaceMonogram} content={content} english={english} copy={copy} /></div>
             {invitationNodes}
+            <PalaceClosing content={content} english={english} copy={copy} />
           </div>
         </> : invitationNodes}
       </div>

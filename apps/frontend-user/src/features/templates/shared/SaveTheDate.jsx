@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Heart } from 'lucide-react';
 import useCountdown from '../../wedding-site/hooks/useCountdown';
 import { calendarMonth, formatEventDate, formatNumerals, resolveEvent, shiftMonth } from './eventDateTime';
 import { buildEventCalendar } from './eventCalendarExport';
@@ -17,7 +17,7 @@ export function WeddingCountdown({ instant, english, numerals, style = 'theme', 
   </div>;
 }
 
-export function EventCalendar({ date, english, numerals, navigation = false }) {
+export function EventCalendar({ date, english, numerals, navigation = false, heartMarker = false }) {
   const [browsing, setBrowsing] = useState(null);
   const month = browsing?.event === date ? browsing.date : date;
   const id = useId();
@@ -32,7 +32,14 @@ export function EventCalendar({ date, english, numerals, navigation = false }) {
       {navigation && <button type="button" aria-label={english ? 'Next month' : 'ខែបន្ទាប់'} onClick={() => setBrowsing({ event: date, date: shiftMonth(month, 1) })}><ChevronRight size={18} aria-hidden="true" /></button>}
     </div>
     <table aria-labelledby={id}><thead><tr>{weekdays.map((day, index) => <th key={index} scope="col"><abbr title={fullWeekdays[index]}>{day}</abbr></th>)}</tr></thead>
-      <tbody>{Array.from({ length: days.length / 7 }, (_, week) => <tr key={week}>{days.slice(week * 7, week * 7 + 7).map((day, index) => <td key={index}>{day && <time dateTime={day} className={day === date ? 'kp-calendar-event' : undefined} aria-label={`${formatEventDate(day, english, numerals)}${day === date ? (english ? ', event date' : ' ថ្ងៃកម្មវិធី') : ''}`}>{formatNumerals(Number(day.slice(-2)), numerals)}</time>}</td>)}</tr>)}</tbody>
+      <tbody>{Array.from({ length: days.length / 7 }, (_, week) => <tr key={week}>
+        {days.slice(week * 7, week * 7 + 7).map((day, index) => <td key={index}>{day && <time dateTime={day}
+          className={day === date ? 'kp-calendar-event' : undefined}
+          aria-label={`${formatEventDate(day, english, numerals)}${day === date ? (english ? ', event date' : ' ថ្ងៃកម្មវិធី') : ''}`}>
+          {formatNumerals(Number(day.slice(-2)), numerals)}
+          {day === date && heartMarker && <Heart className="kp-calendar-heart" size={11} fill="currentColor" aria-hidden="true" />}
+        </time>}</td>)}
+      </tr>)}</tbody>
     </table>
     {navigation && month.slice(0, 7) !== date.slice(0, 7) && <button type="button" onClick={() => setBrowsing(null)}>{english ? 'Return to event month' : 'ត្រឡប់ទៅខែកម្មវិធី'}</button>}
   </div>;
