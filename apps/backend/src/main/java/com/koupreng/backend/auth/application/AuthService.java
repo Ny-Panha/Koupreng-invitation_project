@@ -20,6 +20,7 @@ import com.koupreng.backend.shared.exception.ApiException;
 import com.koupreng.backend.shared.config.AppProperties;
 import com.koupreng.backend.user.api.dto.UserResponse;
 import com.koupreng.backend.user.domain.AppUser;
+import com.koupreng.backend.user.domain.PhoneNormalizer;
 import com.koupreng.backend.user.domain.Role;
 import com.koupreng.backend.user.domain.AuthProvider;
 import com.koupreng.backend.user.infrastructure.persistence.AppUserRepository;
@@ -95,7 +96,11 @@ public class AuthService {
     public AuthResponse register(RegisterRequest request) {
         String fullName = request.fullName().trim();
         String email = normalizeEmail(request.email());
-        String phone = normalizePhone(request.phone());
+        String rawPhone = request.phone();
+        String phone = PhoneNormalizer.normalize(rawPhone);
+        if (rawPhone != null && !rawPhone.isBlank() && phone == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVALID_PHONE", "Phone number format is invalid");
+        }
 
         if (email == null && phone == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, msg.get("auth.phone-or-email-required"));
@@ -109,8 +114,12 @@ public class AuthService {
         if (email != null && userRepository.existsByEmailIgnoreCase(email)) {
             throw new ApiException(HttpStatus.CONFLICT, msg.get("auth.email-taken"));
         }
-        if (phone != null && userRepository.existsByPhone(phone)) {
-            throw new ApiException(HttpStatus.CONFLICT, msg.get("auth.phone-taken"));
+        if (phone != null) {
+            for (String candidate : PhoneNormalizer.lookupCandidates(phone)) {
+                if (userRepository.existsByPhone(candidate)) {
+                    throw new ApiException(HttpStatus.CONFLICT, msg.get("auth.phone-taken"));
+                }
+            }
         }
         requirePasswordPolicy(request.password());
 
@@ -121,6 +130,8 @@ public class AuthService {
         user.setPasswordHash(passwordEncoder.encode(request.password()));
         user.setRole(shouldPromoteFirstUser() ? Role.ADMIN : Role.USER);
         user.setStatus(AppUser.STATUS_ACTIVE);
+        user.setAccountSource(AppUser.SOURCE_SELF_REGISTERED);
+        user.setMustChangePassword(false);
 
         return issueToken(userRepository.save(user));
     }
@@ -149,9 +160,17 @@ public class AuthService {
                 }
                 throw new BadCredentialsException(msg.get("auth.invalid-credentials"));
             }
+            if (user.isMustChangePassword() && user.getTempPasswordExpiresAt() != null
+                    && !user.getTempPasswordExpiresAt().isAfter(Instant.now())) {
+                if (auditLogService != null) {
+                    auditLogService.logAuthenticationFailure(user.getId(), "TEMP_PASSWORD_EXPIRED");
+                }
+                throw new ApiException(HttpStatus.UNAUTHORIZED, "TEMP_PASSWORD_EXPIRED",
+                        "Your temporary password has expired. Request a new activation credential from an administrator.");
+            }
 
             return issueToken(user);
-        } catch (BadCredentialsException ex) {
+        } catch (BadCredentialsException | ApiException ex) {
             throw ex;
         } catch (Exception ex) {
             if (auditLogService != null) {
@@ -193,20 +212,34 @@ public class AuthService {
     private Optional<AppUser> findByIdentifier(String rawIdentifier) {
         String identifier = rawIdentifier == null ? "" : rawIdentifier.trim();
         String email = normalizeEmail(identifier);
-        String phone = normalizePhone(identifier);
-
         Optional<AppUser> byEmail = email == null
                 ? Optional.empty()
                 : userRepository.findByEmailIgnoreCase(email);
         if (byEmail.isPresent()) {
             return byEmail;
         }
-        return phone == null ? Optional.empty() : userRepository.findByPhone(phone);
+        for (String phoneCandidate : PhoneNormalizer.lookupCandidates(identifier)) {
+            Optional<AppUser> match = userRepository.findByPhone(phoneCandidate);
+            if (match.isPresent()) {
+                return match;
+            }
+        }
+        return Optional.empty();
     }
 
     private AuthResponse issueToken(AppUser user) {
         Instant issuedAt = Instant.now();
         Instant expiresAt = issuedAt.plus(appProperties.getJwt().getAccessTokenMinutes(), ChronoUnit.MINUTES);
+        if (user.isMustChangePassword()) {
+            Instant activationLimit = issuedAt.plus(10, ChronoUnit.MINUTES);
+            if (expiresAt.isAfter(activationLimit)) expiresAt = activationLimit;
+            Instant credentialExpiry = user.getTempPasswordExpiresAt();
+            if (credentialExpiry == null || !credentialExpiry.isAfter(issuedAt)) {
+                throw new ApiException(HttpStatus.UNAUTHORIZED, "TEMP_PASSWORD_EXPIRED",
+                        "Your temporary password has expired. Request a new activation credential from an administrator.");
+            }
+            if (expiresAt.isAfter(credentialExpiry)) expiresAt = credentialExpiry;
+        }
 
         JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
                 .issuer(appProperties.getJwt().getIssuer())
@@ -216,7 +249,8 @@ public class AuthService {
                 .claim("full_name", user.getFullName())
                 .claim("role", user.getRole().name())
                 .claim("status", user.getStatus())
-                .claim("token_version", user.getTokenVersion());
+                .claim("token_version", user.getTokenVersion())
+                .claim("password_change_required", user.isMustChangePassword());
 
         if (user.getEmail() != null) {
             claims.claim("email", user.getEmail());
@@ -249,6 +283,8 @@ public class AuthService {
         AppUser user = new AppUser();
         user.setRole(shouldPromoteFirstUser() ? Role.ADMIN : Role.USER);
         user.setStatus(AppUser.STATUS_ACTIVE);
+        user.setAccountSource(identity.provider() == AuthProvider.GOOGLE
+                ? AppUser.SOURCE_OAUTH_GOOGLE : AppUser.SOURCE_OAUTH_TELEGRAM);
         user.setEmail(email);
         user.setFullName(identity.fullName().trim());
         try {

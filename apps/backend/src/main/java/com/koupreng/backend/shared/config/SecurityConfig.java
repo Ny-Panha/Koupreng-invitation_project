@@ -246,7 +246,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/dev-monitor/telemetry").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .anyRequest().authenticated()
+                        .requestMatchers("/api/v1/auth/me", "/api/v1/auth/change-password", "/api/v1/auth/logout",
+                                "/api/auth/me", "/api/auth/change-password", "/api/auth/logout").authenticated()
+                        .anyRequest().hasAnyRole("USER", "STAFF", "ADMIN")
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .bearerTokenResolver(bearerTokenResolver)

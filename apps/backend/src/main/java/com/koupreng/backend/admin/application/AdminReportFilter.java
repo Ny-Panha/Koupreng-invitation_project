@@ -22,7 +22,7 @@ public record AdminReportFilter(LocalDate from, LocalDate to, String dimension,
         put(fields, "eventType", query.getEventType()); put(fields, "status", query.getStatus());
         put(fields, "moderationStatus", query.getModerationStatus()); put(fields, "paymentType", query.getPaymentType());
         put(fields, "paymentStatus", query.getPaymentStatus()); put(fields, "provider", query.getProvider());
-        put(fields, "currency", query.getCurrency());
+        put(fields, "currency", query.getCurrency()); put(fields, "source", query.getSource());
         if (query.getPackageId() != null) {
             if (query.getPackageId() < 1) bad("Invalid package ID");
             fields.put("packageId", query.getPackageId().toString());
@@ -33,7 +33,13 @@ public record AdminReportFilter(LocalDate from, LocalDate to, String dimension,
             fields.put("search", search);
         }
         if (!definition.filters().containsAll(fields.keySet())) bad("A filter is not supported by the selected report");
-        if (fields.containsKey("eventType") && !List.of("WEDDING", "ENGAGEMENT", "BIRTHDAY", "ANNIVERSARY", "CORPORATE", "OTHER").contains(fields.get("eventType"))) bad("Invalid event type");
+        if (fields.containsKey("eventType")) {
+            try {
+                com.koupreng.backend.invitation.domain.EventType.valueOf(fields.get("eventType"));
+            } catch (IllegalArgumentException invalid) {
+                bad("Invalid event type");
+            }
+        }
         if (fields.containsKey("currency") && !List.of("USD", "KHR").contains(fields.get("currency"))) bad("Only explicit USD or KHR currency filters are supported");
         if (fields.containsKey("paymentType") && !List.of("TEMPLATE", "SUBSCRIPTION").contains(fields.get("paymentType"))) bad("Invalid payment type");
         String sort = blank(query.getSort());

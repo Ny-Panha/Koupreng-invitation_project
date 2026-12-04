@@ -70,6 +70,15 @@ final class OpenApiExamples {
                       "profileImage": "https://example.com/images/demo-profile.webp"
                     }
                     """);
+            case "AdminCreateCustomerRequest" -> one("emailCustomer", "Create a customer with a generated credential", """
+                    {"fullName":"Fictional Customer","email":"customer@example.test","passwordMode":"GENERATED","idempotencyKey":"create-example"}
+                    """);
+            case "AdminActivationResetRequest" -> one("resetActivation", "Issue a replacement credential", """
+                    {"passwordMode":"GENERATED","reason":"Customer requested activation help"}
+                    """);
+            case "AdminGrantSubscriptionRequest" -> one("grantAccess", "Grant complimentary plan access", """
+                    {"action":"GRANT_IMMEDIATE","packageId":1,"durationDays":30,"reason":"Customer support resolution","idempotencyKey":"grant-example"}
+                    """);
             case "ChangePasswordRequest" -> one("changePassword", "Change the demo user's password", """
                     {
                       "currentPassword": "%s",

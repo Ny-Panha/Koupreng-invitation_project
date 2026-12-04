@@ -131,7 +131,11 @@ public class EntitlementService {
         var plan = active.map(PackageSnapshot::resolve).orElseGet(() -> packages.findByCodeAndActiveTrue(freePackageCode)
             .filter(p -> p.getPrice() != null && p.getPrice().signum() == 0)
             .orElseThrow(() -> new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "ENTITLEMENT_POLICY_UNCONFIGURED", "The Free policy requires administrator review")));
-        String source = active.map(s -> "DEMO_ADMIN_GRANT".equals(s.getConfirmSource()) ? "DEMO_ADMIN_GRANT" : "PAID_SUBSCRIPTION").orElse("CONFIGURED_FREE_PACKAGE");
+        String source = active.map(s -> {
+            if ("DEMO_ADMIN_GRANT".equals(s.getConfirmSource())) return "DEMO_ADMIN_GRANT";
+            if (PackageSnapshot.isAdminGrant(s)) return "ADMIN_GRANT";
+            return "PAID_SUBSCRIPTION";
+        }).orElse("CONFIGURED_FREE_PACKAGE");
         Policy policy = fromPackage(source, plan);
         return new CurrentEntitlementsResponse(SubscriptionPackageResponse.from(plan), source,
             active.map(s -> s.getEndDate()).orElse(null), policy.features().stream().map(Enum::name).collect(java.util.stream.Collectors.toSet()),

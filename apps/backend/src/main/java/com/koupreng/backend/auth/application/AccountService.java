@@ -70,13 +70,23 @@ public class AccountService {
     @Transactional
     public void changePassword(Authentication authentication, ChangePasswordRequest request) {
         AppUser user = currentUserService.currentUser(authentication);
+        if (user.isMustChangePassword() && (user.getTempPasswordExpiresAt() == null
+                || !user.getTempPasswordExpiresAt().isAfter(Instant.now()))) {
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "TEMP_PASSWORD_EXPIRED",
+                    "Your temporary password has expired. Request a new activation credential from an administrator.");
+        }
         if (user.getPasswordHash() == null
                 || !passwordEncoder.matches(request.oldPassword(), user.getPasswordHash())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Old password is incorrect");
         }
 
+        if (user.isMustChangePassword() && passwordEncoder.matches(request.newPassword(), user.getPasswordHash())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "New password must differ from your temporary password");
+        }
         requirePasswordPolicy(request.newPassword());
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        user.setMustChangePassword(false);
+        user.setTempPasswordExpiresAt(null);
         user.incrementTokenVersion();
         userAuthCacheService.evict(user.getId());
     }
@@ -108,6 +118,8 @@ public class AccountService {
                 .filter(account -> !account.isDeleted())
                 .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "Password reset token is invalid"));
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        user.setMustChangePassword(false);
+        user.setTempPasswordExpiresAt(null);
         user.incrementTokenVersion();
         resetToken.setUsedAt(now);
         userAuthCacheService.evict(user.getId());
@@ -187,8 +199,11 @@ public class AccountService {
     }
 
     private void requirePasswordPolicy(String password) {
-        if (password == null || password.length() < 8) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Password must be at least 8 characters");
+        if (password == null || password.length() < 8 || password.length() > 100) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Password must be between 8 and 100 characters");
+        }
+        if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Password exceeds the 72-byte UTF-8 limit");
         }
         if (!password.chars().anyMatch(Character::isLetter)
                 || !password.chars().anyMatch(Character::isDigit)) {

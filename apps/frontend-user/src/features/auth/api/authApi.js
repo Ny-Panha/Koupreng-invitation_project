@@ -25,6 +25,13 @@ export const authService = {
     changePassword: (currentPassword, newPassword) =>
         api.post("/auth/change-password", { currentPassword, newPassword }, { clientAction: "CHANGE_PASSWORD" }),
 
+    activatePassword: (token, currentPassword, newPassword) =>
+        api.post("/auth/change-password", { currentPassword, newPassword }, {
+            skipAuth: true,
+            headers: { Authorization: `Bearer ${token}` },
+            clientAction: "CHANGE_PASSWORD",
+        }),
+
     forgotPassword: (email) =>
         api.post("/auth/forgot-password", { email }, { skipAuth: true, clientAction: "FORGOT_PASSWORD" }),
 

@@ -5105,6 +5105,177 @@ paths:
                 $ref: "#/components/schemas/ApiResponseNotificationResponse"
       security:
       - bearerAuth: []
+  /api/v1/admin/customers:
+    get:
+      tags:
+      - Customer access administration
+      summary: Directory
+      operationId: directory
+      parameters:
+      - name: role
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: USER|STAFF|ADMIN
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ACTIVE|DISABLED
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 160
+          minLength: 0
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          maximum: 100000
+          minimum: 0
+        example: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+          maximum: 100
+          minimum: 1
+        example: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseAdminAccountPage"
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Customer access administration
+      summary: Create a admin customers record
+      operationId: create_5
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
+          maxLength: 80
+          minLength: 0
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminCreateCustomerRequest"
+            examples:
+              emailCustomer:
+                summary: Create a customer with a generated credential
+                value:
+                  fullName: Fictional Customer
+                  email: customer@example.test
+                  passwordMode: GENERATED
+                  idempotencyKey: create-example
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseAdminCustomerProvisioningResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/admin/customers/{userId}/subscription-grants:
+    post:
+      tags:
+      - Customer access administration
+      summary: Change Grant
+      operationId: changeGrant
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
+          maxLength: 80
+          minLength: 0
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminGrantSubscriptionRequest"
+            examples:
+              grantAccess:
+                summary: Grant complimentary plan access
+                value:
+                  action: GRANT_IMMEDIATE
+                  packageId: 1
+                  durationDays: 30
+                  reason: Customer support resolution
+                  idempotencyKey: grant-example
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseAdminSubscriptionSummaryResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/admin/customers/{userId}/activation-reset:
+    post:
+      tags:
+      - Customer access administration
+      summary: Reset Activation
+      operationId: resetActivation
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminActivationResetRequest"
+            examples:
+              resetActivation:
+                summary: Issue a replacement credential
+                value:
+                  passwordMode: GENERATED
+                  reason: Customer requested activation help
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseAdminCustomerProvisioningResponse"
+      security:
+      - bearerAuth: []
   /api/users/me:
     get:
       tags:
@@ -8231,6 +8402,11 @@ paths:
         required: false
         schema:
           type: string
+      - name: source
+        in: query
+        required: false
+        schema:
+          type: string
       - name: currency
         in: query
         required: false
@@ -8359,6 +8535,11 @@ paths:
         schema:
           type: string
       - name: provider
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: source
         in: query
         required: false
         schema:
@@ -8496,6 +8677,11 @@ paths:
         schema:
           type: string
       - name: provider
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: source
         in: query
         required: false
         schema:
@@ -8655,6 +8841,11 @@ paths:
         required: false
         schema:
           type: string
+      - name: source
+        in: query
+        required: false
+        schema:
+          type: string
       - name: currency
         in: query
         required: false
@@ -8773,6 +8964,11 @@ paths:
         schema:
           type: string
       - name: provider
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: source
         in: query
         required: false
         schema:
@@ -8973,6 +9169,44 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseAdminDashboardSummaryResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/admin/customers/{userId}/subscriptions:
+    get:
+      tags:
+      - Customer access administration
+      summary: Subscriptions
+      operationId: subscriptions
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListAdminSubscriptionSummaryResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/admin/customers/grant-catalog:
+    get:
+      tags:
+      - Customer access administration
+      summary: Grant Catalog
+      operationId: grantCatalog
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListAdminGrantCatalogItemResponse"
       security:
       - bearerAuth: []
   /api/v1/admin/audit-logs/recent:
@@ -10380,6 +10614,13 @@ components:
           type: string
           format: date-time
         updatedAt:
+          type: string
+          format: date-time
+        accountSource:
+          type: string
+        mustChangePassword:
+          type: boolean
+        tempPasswordExpiresAt:
           type: string
           format: date-time
     AdminTemplateRequest:
@@ -12272,6 +12513,25 @@ components:
           type: string
         active:
           type: boolean
+        accountSource:
+          type: string
+        mustChangePassword:
+          type: boolean
+        tempPasswordExpiresAt:
+          type: string
+          format: date-time
+        createdByAdminId:
+          type: integer
+          format: int64
+        activePlanCode:
+          type: string
+        activePlanName:
+          type: string
+        subscriptionSource:
+          type: string
+        subscriptionExpiresAt:
+          type: string
+          format: date-time
         createdAt:
           type: string
           format: date-time
@@ -12336,6 +12596,7 @@ components:
             - WEDDING
             - ENGAGEMENT
             - BIRTHDAY
+            - HOUSEWARMING
             - ANNIVERSARY
             - CORPORATE
             - OTHER
@@ -12854,6 +13115,212 @@ components:
         updatedAt:
           type: string
           format: date-time
+    AdminCreateCustomerRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+          maxLength: 120
+          minLength: 0
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          minLength: 0
+        phone:
+          type: string
+          maxLength: 30
+          minLength: 0
+        passwordMode:
+          type: string
+          description: GENERATED (default) or MANUAL
+        temporaryPassword:
+          type: string
+          format: password
+          maxLength: 100
+          minLength: 8
+          writeOnly: true
+        tempPasswordValidHours:
+          type: integer
+          format: int32
+          maximum: 72
+          minimum: 1
+        packageId:
+          type: integer
+          format: int64
+        durationDays:
+          type: integer
+          format: int32
+          maximum: 3650
+          minimum: 1
+        grantReason:
+          type: string
+          maxLength: 240
+          minLength: 0
+        idempotencyKey:
+          type: string
+          maxLength: 80
+          minLength: 0
+      required:
+      - fullName
+    AdminCustomerProvisioningResponse:
+      type: object
+      properties:
+        customer:
+          $ref: "#/components/schemas/AdminUserResponse"
+        subscription:
+          $ref: "#/components/schemas/AdminSubscriptionSummaryResponse"
+        loginIdentifiers:
+          type: array
+          items:
+            type: string
+        activationState:
+          type: string
+        deliveryChannel:
+          type: string
+        tempPasswordExpiresAt:
+          type: string
+          format: date-time
+        temporaryPassword:
+          type: string
+        secretReturnedOnce:
+          type: boolean
+        replayed:
+          type: boolean
+    AdminSubscriptionSummaryResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        userId:
+          type: integer
+          format: int64
+        userName:
+          type: string
+        userEmail:
+          type: string
+        packageId:
+          type: integer
+          format: int64
+        packageCode:
+          type: string
+        packageName:
+          type: string
+        orderCode:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+        paymentStatus:
+          type: string
+        source:
+          type: string
+        active:
+          type: boolean
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+        confirmSource:
+          type: string
+        confirmedBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        grantSource:
+          type: string
+        grantReason:
+          type: string
+        grantedByAdminId:
+          type: integer
+          format: int64
+        revokedAt:
+          type: string
+          format: date-time
+        revokeReason:
+          type: string
+    ApiResponseAdminCustomerProvisioningResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/AdminCustomerProvisioningResponse"
+        timestamp:
+          type: string
+          format: date-time
+    AdminGrantSubscriptionRequest:
+      type: object
+      properties:
+        action:
+          type: string
+          description: "GRANT_IMMEDIATE, UPGRADE, DOWNGRADE, EXTEND, SCHEDULE_AFTER_CURRENT,\
+            \ or REVOKE"
+          minLength: 1
+        packageId:
+          type: integer
+          format: int64
+        startDate:
+          type: string
+          format: date-time
+        durationDays:
+          type: integer
+          format: int32
+          maximum: 3650
+          minimum: 1
+        reason:
+          type: string
+          maxLength: 240
+          minLength: 3
+        idempotencyKey:
+          type: string
+          maxLength: 80
+          minLength: 0
+      required:
+      - action
+      - reason
+    ApiResponseAdminSubscriptionSummaryResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/AdminSubscriptionSummaryResponse"
+        timestamp:
+          type: string
+          format: date-time
+    AdminActivationResetRequest:
+      type: object
+      properties:
+        passwordMode:
+          type: string
+          description: GENERATED (default) or MANUAL
+        temporaryPassword:
+          type: string
+          format: password
+          maxLength: 100
+          minLength: 8
+          writeOnly: true
+        tempPasswordValidHours:
+          type: integer
+          format: int32
+          maximum: 72
+          minimum: 1
+        reason:
+          type: string
+          maxLength: 240
+          minLength: 0
     OrganizationMemberRoleRequest:
       type: object
       properties:
@@ -12968,6 +13435,7 @@ components:
             - WEDDING
             - ENGAGEMENT
             - BIRTHDAY
+            - HOUSEWARMING
             - ANNIVERSARY
             - CORPORATE
             - OTHER
@@ -15395,53 +15863,6 @@ components:
           items:
             type: object
             additionalProperties: {}
-    AdminSubscriptionSummaryResponse:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-        userId:
-          type: integer
-          format: int64
-        userName:
-          type: string
-        userEmail:
-          type: string
-        packageId:
-          type: integer
-          format: int64
-        packageCode:
-          type: string
-        packageName:
-          type: string
-        orderCode:
-          type: string
-        amount:
-          type: number
-        currency:
-          type: string
-        status:
-          type: string
-        paymentStatus:
-          type: string
-        source:
-          type: string
-        active:
-          type: boolean
-        startDate:
-          type: string
-          format: date-time
-        endDate:
-          type: string
-          format: date-time
-        confirmSource:
-          type: string
-        confirmedBy:
-          type: string
-        createdAt:
-          type: string
-          format: date-time
     ApiResponseListAdminSubscriptionSummaryResponse:
       type: object
       properties:
@@ -15722,6 +16143,99 @@ components:
           type: string
         data:
           $ref: "#/components/schemas/AdminDashboardSummaryResponse"
+        timestamp:
+          type: string
+          format: date-time
+    AdminAccountPage:
+      type: object
+      properties:
+        accounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminUserResponse"
+        total:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        totalAccounts:
+          type: integer
+          format: int64
+        activeAccounts:
+          type: integer
+          format: int64
+        staffAccounts:
+          type: integer
+          format: int64
+    ApiResponseAdminAccountPage:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/AdminAccountPage"
+        timestamp:
+          type: string
+          format: date-time
+    AdminGrantCatalogItemResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        revision:
+          type: integer
+          format: int64
+        code:
+          type: string
+        packageName:
+          type: string
+        description:
+          type: string
+        catalogPrice:
+          type: number
+        currency:
+          type: string
+        billingInterval:
+          type: string
+        durationDays:
+          type: integer
+          format: int32
+        maxInvitations:
+          type: integer
+          format: int32
+        maxGuests:
+          type: integer
+          format: int32
+        maxGuestsPerInvitation:
+          type: integer
+          format: int32
+        maxTeamMembers:
+          type: integer
+          format: int32
+        active:
+          type: boolean
+        publicVisible:
+          type: boolean
+        eligibleFeatures:
+          type: array
+          items:
+            type: string
+          uniqueItems: true
+    ApiResponseListAdminGrantCatalogItemResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminGrantCatalogItemResponse"
         timestamp:
           type: string
           format: date-time

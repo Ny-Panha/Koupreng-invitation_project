@@ -163,6 +163,7 @@ public class AdminManagementService {
         user.setFullName(fullName);
         user.setPasswordHash(passwordEncoder.encode(password));
         user.setRole(role);
+        user.setAccountSource(AppUser.SOURCE_ADMIN_CREATED);
         user.setStatus(AppUser.STATUS_ACTIVE);
 
         AppUser saved = userRepository.save(user);
@@ -532,7 +533,9 @@ public class AdminManagementService {
     @Transactional(readOnly = true)
     public AdminReportResponse paymentsReport() {
         List<TemplatePaymentOrder> orders = paymentOrderRepository.findAll();
-        List<com.koupreng.backend.subscription.domain.Subscription> subscriptions = subscriptionRepository.findAll();
+        var subscriptions = subscriptionRepository.findAll().stream()
+                .filter(subscription -> !"NOT_REQUIRED".equalsIgnoreCase(subscription.getPaymentStatus()))
+                .toList();
 
         Map<String, BigDecimal> paidRevenueByCurrency = new LinkedHashMap<>();
         Map<String, BigDecimal> pendingRevenueByCurrency = new LinkedHashMap<>();
@@ -810,7 +813,8 @@ public class AdminManagementService {
                 com.koupreng.backend.reporting.domain.RevenueTotals.add(revenueByCurrency, subscription.getCurrency(), paidAmount);
                 com.koupreng.backend.reporting.domain.RevenueTotals.add(subscriptionRevenueByCurrency, subscription.getCurrency(), paidAmount);
             }
-            if (subscription.getReference() != null && !subscription.getReference().isBlank()) {
+            if (!"NOT_REQUIRED".equalsIgnoreCase(subscription.getPaymentStatus())
+                    && subscription.getReference() != null && !subscription.getReference().isBlank()) {
                 String transactionStatus = subscription.getPaymentStatus() == null ? subscription.getStatus() : subscription.getPaymentStatus();
                 BigDecimal amount = subscription.getPaidAmount() == null ? subscription.getAmount() : subscription.getPaidAmount();
                 transactions.add(new PlatformTransaction(subscription.getCreatedAt(), safeTransaction(

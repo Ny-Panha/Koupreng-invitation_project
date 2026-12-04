@@ -39,6 +39,7 @@ public class AdminReportReadRepository {
                     case "paymentType" -> "r.productType = :paymentType";
                     case "paymentStatus" -> "r.paymentStatus = :paymentStatus";
                     case "provider" -> "r.provider = :provider";
+                    case "source" -> "r.source = :source";
                     case "currency" -> "r.currency = :currency";
                     case "packageId" -> "r.packageId = :packageId";
                     default -> throw new IllegalArgumentException("Unsupported report filter");
@@ -111,17 +112,25 @@ public class AdminReportReadRepository {
                 + "SUM(CASE WHEN status='PUBLISHED' THEN 1 ELSE 0 END) published, SUM(CASE WHEN status='DRAFT' THEN 1 ELSE 0 END) draft"
                 + source(definition, filter) + " GROUP BY eventType ORDER BY eventType", filter);
             var complete = new ArrayList<Map<String,Object>>();
-            for (String category : List.of("WEDDING","ENGAGEMENT","BIRTHDAY","ANNIVERSARY","CORPORATE","OTHER")) {
+            for (var eventType : com.koupreng.backend.invitation.domain.EventType.values()) {
+                String category = eventType.name();
                 var value = new LinkedHashMap<String,Object>(categories.stream().filter(c -> category.equals(c.get("category"))).findFirst().orElse(Map.of("category",category,"total",0L,"published",0L,"draft",0L)));
                 value.put("publishedRate",ratio(value.get("published"),value.get("total"))); complete.add(value);
             }
             result.put("eventCategoryBreakdown", complete);
         } else if (code.equals("users")) {
             result.put("accountStatuses", aggregates("SELECT status label,COUNT(*) count" + source(definition, filter) + " GROUP BY status", filter));
+            result.put("accountSources", aggregates("SELECT source label,COUNT(*) count" + source(definition, filter) + " GROUP BY source", filter));
             result.put("paidUsers", aggregates("SELECT COUNT(*) count" + source(definition, filter) + " AND allPaidPurchases>0", filter).getFirst().get("count"));
             result.put("noVerifiedReceiptUsers", aggregates("SELECT COUNT(*) count" + source(definition, filter) + " AND allPaidPurchases=0", filter).getFirst().get("count"));
         } else if (code.equals("subscriptions")) {
             result.put("activeStates", aggregates("SELECT activeState label,COUNT(*) count" + source(definition, filter) + " GROUP BY activeState", filter));
+            result.put("grantStates", aggregates("SELECT activeState label,COUNT(*) count" + source(definition, filter)
+                    + " AND source='ADMIN_GRANT' GROUP BY activeState", filter));
+            result.put("paidSubscriptions", aggregates("SELECT COUNT(*) count" + source(definition, filter)
+                    + " AND source='PAID_ORDER' AND paymentStatus='PAID'", filter).getFirst().get("count"));
+            result.put("complimentaryGrants", aggregates("SELECT COUNT(*) count" + source(definition, filter)
+                    + " AND source='ADMIN_GRANT'", filter).getFirst().get("count"));
             result.put("subscriptionTiers", aggregates("SELECT packageName tier,COUNT(*) activeSubscriptions" + source(definition, filter) + " AND activeState='ACTIVE' GROUP BY packageName", filter));
         } else if (code.equals("templates")) {
             result.put("categories", aggregates("SELECT category label,COUNT(*) count" + source(definition, filter) + " GROUP BY category", filter));
