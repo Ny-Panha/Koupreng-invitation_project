@@ -747,27 +747,28 @@ export function registerDynamicTemplates(catalogList) {
 }
 
 export function templateFromCatalogItem(item) {
-<<<<<<< HEAD
-        if (item.creativeVersionId != null || item.creativeDocument != null) {
-            const image = item.thumbnailUrl || "/creative-assets/essential-cover.webp";
-            return { ...item, id: String(item.id), backendId: item.id, slug: item.slug || item.code, title: item.name,
-                style: item.name, image, thumbnailUrl: image, premium: requiresTemplateAccess(item), isPremium: requiresTemplateAccess(item) };
-        }
-        let parsedConfig = {};
-        if (item.description && typeof item.description === "string") {
-            try {
-                if (item.description.trim().startsWith("{")) {
-                    parsedConfig = JSON.parse(item.description);
-                }
-            } catch {
-                // ignore json error
-=======
+    if (item.creativeVersionId != null || item.creativeDocument != null) {
+        const image = item.thumbnailUrl || "/creative-assets/essential-cover.webp";
+        const isPremium = requiresTemplateAccess(item);
+        return {
+            ...item,
+            id: String(item.id),
+            backendId: item.id,
+            slug: item.slug || item.code,
+            title: item.name,
+            style: item.name,
+            image,
+            thumbnailUrl: image,
+            premium: isPremium,
+            isPremium,
+        };
+    }
+
     let parsedConfig = {};
     if (item.description && typeof item.description === "string") {
         try {
             if (item.description.trim().startsWith("{")) {
                 parsedConfig = JSON.parse(item.description);
->>>>>>> b9016c7b (fix ui home page, and create template dob example)
             }
         } catch {
             // ignore json error

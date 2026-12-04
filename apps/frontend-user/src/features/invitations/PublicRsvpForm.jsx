@@ -140,11 +140,8 @@ function GuestRsvpSession({
     appearance,
     rsvpDeadline,
     maxGuests,
-<<<<<<< HEAD
     demo = false,
-=======
     onRsvpSuccess,
->>>>>>> bc415fa0 (feat(housewarming): add Golden Residence 3D housewarming template and dev fixes)
 }) {
     const language = languageMode ? normalizeInvitationLanguage(languageMode) : useKhmerLabels ? "kh" : "en";
     const palace = appearance === "palace";

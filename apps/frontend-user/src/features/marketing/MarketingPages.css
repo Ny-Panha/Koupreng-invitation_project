@@ -239,16 +239,6 @@
 .kp-contact-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .kp-contact-field { margin-bottom: 22px; min-width: 0; }
 .kp-contact-field label { display: block; font-size: 15px; font-weight: 550; margin-bottom: 8px; }
-<<<<<<< HEAD
-.kp-contact-field :is(input,select,textarea) { width: 100%; min-width: 0; min-height: 48px; padding: 11px 16px; border: 1px solid var(--ui-theme-control-border, #8e7b62); border-radius: 14px; background: var(--kp-surface); color: var(--kp-ink); font: 400 16px/1.7 var(--kp-font); transition: border-color .18s, box-shadow .18s; }
-.kp-contact-field select { padding-right: 40px; text-overflow: ellipsis; }
-.kp-contact-field :is(input,select,textarea):hover:not(:focus) { border-color: var(--kp-gold, #8c6628); }
-.kp-contact-field :is(input,select,textarea)::placeholder { color: var(--kp-muted); opacity: 1; }
-.kp-contact-field textarea { min-height: 156px; resize: vertical; }
-.kp-contact-field :is(input,select,textarea):focus { border-color: var(--kp-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--kp-focus) 16%, transparent); }
-.kp-contact-field--invalid :is(input,select,textarea) { border-color: var(--ui-theme-danger, #b91c1c); }
-.kp-field-error { font-size: 14px; color: var(--ui-theme-danger, #b91c1c); margin-top: 6px !important; }
-=======
 .kp-contact-page.kp-product-page {
   --kp-bg: #FDFCFA;
   --kp-paper: #F7F3EC;
@@ -278,15 +268,14 @@
   font-weight: 500;
 }
 .kp-contact-sla svg { color: var(--kp-gold-ink); flex-shrink: 0; }
-.kp-contact-field :is(input,select,textarea) { width: 100%; min-width: 0; min-height: 48px; padding: 11px 16px; border: 1px solid #DDD5C7; border-radius: 14px; background: var(--kp-surface); color: var(--kp-ink); font: 400 16px/1.7 var(--kp-font); transition: border-color .18s, box-shadow .18s; }
+.kp-contact-field :is(input,select,textarea) { width: 100%; min-width: 0; min-height: 48px; padding: 11px 16px; border: 1px solid var(--ui-theme-control-border, #8e7b62); border-radius: 14px; background: var(--kp-surface); color: var(--kp-ink); font: 400 16px/1.7 var(--kp-font); transition: border-color .18s, box-shadow .18s; }
 .kp-contact-field select { padding-right: 40px; text-overflow: ellipsis; }
-.kp-contact-field :is(input,select,textarea):hover:not(:focus) { border-color: #C3B59E; }
+.kp-contact-field :is(input,select,textarea):hover:not(:focus) { border-color: var(--kp-gold, #8c6628); }
 .kp-contact-field :is(input,select,textarea)::placeholder { color: var(--kp-muted); opacity: 1; }
 .kp-contact-field textarea { min-height: 156px; resize: vertical; }
-.kp-contact-field :is(input,select,textarea):focus { border-color: var(--kp-gold, #8C6628); box-shadow: 0 0 0 3px rgba(140, 102, 40, 0.14); outline: none; }
-.kp-contact-field--invalid :is(input,select,textarea) { border-color: #A02E39; }
-.kp-field-error { font-size: 14px; color: #A02E39; margin-top: 6px !important; }
->>>>>>> d3a162e8 (Update user interface/UI)
+.kp-contact-field :is(input,select,textarea):focus { border-color: var(--kp-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--kp-focus) 16%, transparent); outline: none; }
+.kp-contact-field--invalid :is(input,select,textarea) { border-color: var(--ui-theme-danger, #b91c1c); }
+.kp-field-error { font-size: 14px; color: var(--ui-theme-danger, #b91c1c); margin-top: 6px !important; }
 .kp-contact-hint { font-size: 14px; color: var(--kp-muted); margin-top: -12px !important; }
 .kp-contact-error { padding: 14px 16px; border: 1px solid var(--ui-theme-danger, #b91c1c); background: var(--ui-theme-danger-soft, #fff0ed); border-radius: 10px; color: var(--ui-theme-danger, #b91c1c); font-size: 15px; margin-top: 24px !important; }
 .kp-contact-submit { width: 100%; margin-top: 24px; }

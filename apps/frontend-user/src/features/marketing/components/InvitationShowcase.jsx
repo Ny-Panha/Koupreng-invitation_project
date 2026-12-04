@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, CalendarDays, MapPin, Heart, Check, Sparkles } from "lucide-react";
+import { ArrowUpRight, CalendarDays, MapPin, Heart, Check, Languages, Smartphone, Sparkles } from "lucide-react";
 import { SILK_HERITAGE_TEMPLATE as silk } from "../../templates/data/templatesData";
 import { useLanguageStore } from "../../../stores/useLanguageStore";
 import TemplateFirstPageStage from "../../templates/components/TemplateFirstPageStage";
@@ -94,8 +94,6 @@ export default function InvitationShowcase({ copy }) {
               </div>
             )}
           </div>
-<<<<<<< HEAD
-
           <dl className="kp-anatomy-specs" aria-label={copy("បទពិសោធន៍ភ្ញៀវ", "Guest experience")}>
             <div className="kp-anatomy-spec">
               <dt><Languages size={14} aria-hidden="true" /><span>{copy("ភាសា", "Language")}</span></dt>
@@ -110,8 +108,6 @@ export default function InvitationShowcase({ copy }) {
               <dd>{copy("RSVP + ផែនទីទីតាំង", "RSVP + Map directions")}</dd>
             </div>
           </dl>
-=======
->>>>>>> d3a162e8 (Update user interface/UI)
         </div>
       </div>
 

@@ -11,16 +11,6 @@
 
 .public-demo-backdrop {
   position: absolute;
-<<<<<<< HEAD
-  inset: 28px 18px 68px;
-  border-radius: 28px;
-  background:
-    radial-gradient(circle at 68% 24%, color-mix(in srgb, var(--kp-gold) 20%, transparent), transparent 62%),
-    radial-gradient(circle at 30% 78%, color-mix(in srgb, var(--kp-brand) 8%, transparent), transparent 58%),
-    linear-gradient(155deg, color-mix(in srgb, var(--kp-paper) 94%, transparent), color-mix(in srgb, var(--kp-surface) 82%, transparent));
-  border: 1px solid color-mix(in srgb, var(--kp-gold) 28%, var(--kp-border));
-  box-shadow: 0 24px 60px -32px rgb(28 42 35 / 22%);
-=======
   inset: 36px 24px 72px;
   border-radius: 999px;
   background: radial-gradient(
@@ -30,107 +20,10 @@
     transparent 74%
   );
   border: 0;
->>>>>>> d3a162e8 (Update user interface/UI)
   pointer-events: none;
   z-index: 0;
 }
 
-<<<<<<< HEAD
-.public-demo-backdrop-ring {
-  position: absolute;
-  inset: 14px;
-  border-radius: 20px;
-  border: 1px solid color-mix(in srgb, var(--kp-gold) 22%, transparent);
-}
-
-.public-demo-kbach {
-  position: absolute;
-  color: color-mix(in srgb, var(--kp-gold-ink, #8c6628) 58%, transparent);
-}
-
-.public-demo-kbach--tl {
-  top: 10px;
-  left: 10px;
-}
-
-.public-demo-kbach--br {
-  right: 10px;
-  bottom: 10px;
-}
-
-:root[data-color-mode="dark"] .public-demo-backdrop {
-  background:
-    radial-gradient(circle at 68% 24%, rgba(216, 184, 117, 0.16), transparent 64%),
-    radial-gradient(circle at 30% 78%, rgba(46, 80, 69, 0.22), transparent 58%),
-    linear-gradient(155deg, rgba(22, 22, 22, 0.96), rgba(12, 12, 12, 0.98));
-  border-color: rgba(216, 184, 117, 0.28);
-  box-shadow: 0 28px 64px -24px rgb(0 0 0 / 72%);
-}
-
-:root[data-color-mode="dark"] .public-demo-kbach {
-  color: rgba(216, 184, 117, 0.45);
-}
-
-.public-demo-switcher {
-  position: relative;
-  z-index: 3;
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px;
-  padding: 5px;
-  margin-bottom: 14px;
-  border-radius: 9999px;
-  background: color-mix(in srgb, var(--kp-surface, #fffefb) 90%, transparent);
-  border: 1px solid var(--kp-border, #e4dccd);
-  box-shadow: 0 6px 20px -12px rgb(20 34 29 / 18%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-.public-demo-switch-pill {
-  position: relative;
-  min-height: 36px;
-  padding: 6px 13px;
-  border: 0;
-  border-radius: 9999px;
-  background: transparent;
-  color: var(--kp-muted, #525f58);
-  font: 600 12.5px/1.4 var(--kp-font);
-  cursor: pointer;
-  transition: color 160ms ease, transform 120ms ease;
-}
-
-.public-demo-switch-pill:hover:not(.is-active) {
-  color: var(--kp-ink);
-}
-
-.public-demo-switch-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border-radius: 9999px;
-  background: var(--ui-theme-action, #1c3a32);
-  box-shadow: 0 3px 10px -3px rgb(20 34 29 / 34%);
-}
-
-.public-demo-switch-label {
-  position: relative;
-  z-index: 1;
-}
-
-.public-demo-switch-pill.is-active {
-  color: var(--ui-theme-on-action, #ffffff);
-}
-
-.public-demo-switch-pill:active {
-  transform: scale(0.97);
-}
-
-:root[data-color-mode="dark"] .public-demo-switcher {
-  background: rgba(20, 20, 20, 0.92);
-  border-color: var(--ui-theme-border, #303030);
-=======
 :root[data-color-mode="dark"] .public-demo-backdrop {
   background: radial-gradient(
     circle at 50% 46%,
@@ -138,7 +31,6 @@
     rgba(28, 58, 50, 0.18) 48%,
     transparent 74%
   );
->>>>>>> d3a162e8 (Update user interface/UI)
 }
 
 .public-demo-viewport {

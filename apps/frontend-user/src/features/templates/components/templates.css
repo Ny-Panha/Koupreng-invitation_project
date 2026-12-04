@@ -555,14 +555,6 @@
 .tp-catalog-controls {
   display: flex;
   flex-direction: column;
-<<<<<<< HEAD
-  gap: 10px;
-  margin: 14px 0 22px;
-  padding: 14px 18px;
-  background: var(--kp-surface);
-  border: 1px solid var(--kp-border);
-  border-radius: 16px;
-=======
   gap: 12px;
   margin: 0 0 24px;
   padding: 0 0 18px;
@@ -570,7 +562,6 @@
   border: 0;
   border-bottom: 1px solid var(--kp-border);
   border-radius: 0;
->>>>>>> d3a162e8 (Update user interface/UI)
 }
 @media (min-width: 960px) {
   .tp-catalog-controls {
@@ -605,11 +596,7 @@
 }
 .tp-catalog-controls button,
 .tp-catalog-status button {
-<<<<<<< HEAD
-  min-height: 40px;
-=======
   min-height: 44px;
->>>>>>> d3a162e8 (Update user interface/UI)
   padding: 8px 16px;
   font: inherit;
   font-size: 13.5px;
@@ -625,14 +612,8 @@
 .tp-catalog-status button:active {
   transform: scale(0.97);
 }
-<<<<<<< HEAD
-.tp-catalog-controls button:hover { border-color: var(--kp-gold); }
-.tp-catalog-controls .tp-filter-toggle { display: none; min-height: 44px; }
-.tp-advanced-filters { display: grid; gap: 10px; }
-=======
 .tp-catalog-controls button:hover,
 .tp-catalog-status button:hover { border-color: var(--kp-gold); }
->>>>>>> d3a162e8 (Update user interface/UI)
 .tp-catalog-controls button[aria-pressed="true"] {
   background: var(--kp-emerald);
   color: var(--ui-theme-on-action, #ffffff);
@@ -672,13 +653,8 @@
   --kp-gold: #8C6628;
   background: var(--kp-bg);
   font-family: var(--kp-font);
-<<<<<<< HEAD
-  padding-top: clamp(88px, 7.5vw, 110px);
-  padding-bottom: 72px;
-=======
   padding-top: clamp(84px, 7vw, 108px);
   padding-bottom: 80px;
->>>>>>> d3a162e8 (Update user interface/UI)
   overflow: visible;
 }
 .kp-public-catalog .tp-container { max-width: 1320px; padding-inline: clamp(16px, 3vw, 40px); }
@@ -1132,9 +1108,6 @@
   flex-wrap: wrap;
   gap: 12px 16px;
   width: 100%;
-<<<<<<< HEAD
-  margin-top: 0;
-=======
 }
 
 .tp-category-buttons {
@@ -1155,7 +1128,6 @@
 .tp-sort-icon {
   color: var(--kp-muted, #5e6f66);
   flex-shrink: 0;
->>>>>>> d3a162e8 (Update user interface/UI)
 }
 
 .tp-price-filter-row {

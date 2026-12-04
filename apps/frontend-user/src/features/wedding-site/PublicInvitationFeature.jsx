@@ -376,18 +376,14 @@ export default function PublicInvitationPage() {
         const showRsvp = publicDraft.enabledSections?.rsvp !== false;
 
         const royalGarden = [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('royal-garden-cinematic');
-<<<<<<< HEAD
-        const ownLocaleControl = royalGarden || [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('khmer-floral-gold');
+        const goldenResidence = [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('housewarming-golden-residence');
+        const ownLocaleControl = royalGarden || goldenResidence || [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('khmer-floral-gold');
         const switchLocale = locale => {
             const params = new URLSearchParams(searchParams);
             params.set('lang', locale);
             setSearchParams(params, { replace: true, preventScrollReset: true });
         };
         const botanicalCanSwitch = creativeLocaleControl && (legacyBilingualBotanical || (rawDraft.localizedContentV1 && guestLocale(rawDraft, "en") === "en"));
-=======
-        const goldenResidence = [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('housewarming-golden-residence');
-        const ownLocaleControl = royalGarden || goldenResidence || [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('khmer-floral-gold');
->>>>>>> bc415fa0 (feat(housewarming): add Golden Residence 3D housewarming template and dev fixes)
         return (
             <div
                 ref={invitationShellRef}

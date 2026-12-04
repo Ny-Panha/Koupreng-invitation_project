@@ -6,8 +6,7 @@
   grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
   gap: clamp(40px, 6vw, 88px);
   align-items: center;
-<<<<<<< HEAD
-  padding: clamp(92px, 8.5vw, 124px) clamp(20px, 3vw, 40px) clamp(56px, 6vw, 84px);
+  padding: clamp(92px, 8.5vw, 128px) clamp(24px, 4vw, 48px) clamp(64px, 7vw, 96px);
 }
 
 .kp-hero-atelier-aura {
@@ -30,9 +29,6 @@
 :root[data-color-mode="dark"] .kp-hero-atelier-aura {
   color: rgba(216, 184, 117, 0.18);
   background: radial-gradient(circle at 52% 45%, rgba(216, 184, 117, 0.1) 0%, transparent 66%);
-=======
-  padding: clamp(92px, 8vw, 128px) clamp(24px, 4vw, 48px) clamp(64px, 7vw, 96px);
->>>>>>> d3a162e8 (Update user interface/UI)
 }
 
 .kp-hero--live .kp-hero-copy {
