@@ -202,7 +202,20 @@ export default function AdminNotificationsPage() {
         }
       />
 
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+      <section className="rounded-[var(--ui-radius-panel)] bg-[#172723] p-5 text-[#eaf5f0]" aria-labelledby="failed-dispatch-title">
+        <div className="flex items-center gap-2">
+          <XCircle size={17} aria-hidden="true" />
+          <h2 id="failed-dispatch-title" className="text-sm font-semibold">{en ? "Failed deliveries" : "បរាជ័យការផ្ញើ"}</h2>
+        </div>
+        <p className="my-3 font-mono text-3xl font-semibold">{data ? channelMetrics.failed : "—"}</p>
+        <button type="button" className="min-h-9 text-start text-sm font-semibold text-[#a5e6d0] hover:underline"
+          disabled={!data} aria-pressed={statusFilter === "FAILED"}
+          onClick={() => { setChannelFilter("ALL"); setStatusFilter(statusFilter === "FAILED" ? "ALL" : "FAILED"); }}>
+          {en ? "Show failed dispatches" : "មើលការផ្ញើដែលបានបរាជ័យ"}
+        </button>
+      </section>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <StatCard
           label={en ? "Total Dispatches" : "ការផ្ញើសរុប"}
           value={channelMetrics.total}
@@ -221,13 +234,8 @@ export default function AdminNotificationsPage() {
           icon={Mail}
           tone="emerald"
         />
-        <StatCard
-          label={en ? "Failed Deliveries" : "បរាជ័យការផ្ញើ"}
-          value={channelMetrics.failed}
-          icon={XCircle}
-          tone="rose"
-        />
-      </section>
+      </div>
+      </div>
 
       <section className="card space-y-4">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">

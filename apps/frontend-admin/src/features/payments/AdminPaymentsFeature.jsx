@@ -31,6 +31,7 @@ import { useResource, useToast } from "../../shared/hooks";
 import { formatDate, formatDateTime, formatMoney } from "../../shared/utils";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import adminManagementService from "../../shared/api/adminService";
+import "./payments-workspace.css";
 
 const emptyBankRecord = {
   reference: "",
@@ -342,8 +343,24 @@ export default function AdminPaymentsPage() {
         }
       />
 
-      {/* KPI Metrics Strip — preserves count telemetry + separated USD & KHR revenue */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="payment-overview">
+      <section className="payment-settlement" aria-labelledby="payment-settlement-title">
+        <div className="payment-settlement-heading">
+          <ShieldCheck size={19} aria-hidden="true" />
+          <h2 id="payment-settlement-title">{copy("Settled receipts", "ប្រាក់ទទួលដែលបានផ្ទៀងផ្ទាត់")}</h2>
+        </div>
+        <dl>
+          <div>
+            <dt>USD</dt>
+            <dd>{data ? formatMoney(totals.paidUsd, "USD") : "—"}</dd>
+          </div>
+          <div>
+            <dt>KHR</dt>
+            <dd>{data ? `${Math.round(Number(totals.paidKhr || 0)).toLocaleString("en-US")} ៛` : "—"}</dd>
+          </div>
+        </dl>
+      </section>
+      <section className="payment-overview-counts" aria-label={copy("Order status totals", "ចំនួនបញ្ជាទិញតាមស្ថានភាព")}>
         <StatCard
           label={t("payments.statTotal", "Total")}
           value={String(totals.total)}
@@ -378,29 +395,7 @@ export default function AdminPaymentsPage() {
         />
       </section>
 
-      <section
-        aria-label={copy("Verified Revenue by Currency", "ចំណូលផ្ទៀងផ្ទាត់តាមរូបិយប័ណ្ណ")}
-        className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--ui-radius-panel)] border border-[var(--ui-theme-border)] bg-[var(--ui-theme-surface)] px-4 py-2.5 text-xs shadow-[var(--ui-theme-shadow)]"
-      >
-        <span className="font-semibold uppercase tracking-wider text-[var(--ui-theme-muted)]">
-          {copy("Settled Revenue (Separated by Currency)", "ចំណូលបានទូទាត់រួច (បែងចែកតាមរូបិយប័ណ្ណ)")}
-        </span>
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-baseline gap-2">
-            <span className="badge badge-green">USD</span>
-            <strong className="font-mono text-sm text-[var(--ui-theme-ink)]">
-              {formatMoney(totals.paidUsd, "USD")}
-            </strong>
-          </div>
-          <span className="text-[var(--ui-theme-border-strong)]" aria-hidden="true">|</span>
-          <div className="flex items-baseline gap-2">
-            <span className="badge badge-amber">KHR</span>
-            <strong className="font-mono text-sm text-[var(--ui-theme-ink)]">
-              {`${Math.round(Number(totals.paidKhr || 0)).toLocaleString("en-US")} ៛`}
-            </strong>
-          </div>
-        </div>
-      </section>
+      </div>
 
       <section className="card space-y-4">
         <div className="toolbar flex flex-col lg:flex-row lg:items-center justify-between gap-3">

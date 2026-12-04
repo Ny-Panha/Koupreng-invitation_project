@@ -68,7 +68,9 @@ export default function AdminOperationsFeature() {
   const healthSummary = state.health?.summary || {};
   const systemSummary = state.systemReport?.summary || {};
   const alertRows = Array.isArray(state.alerts?.rows) ? state.alerts.rows : [];
-  const healthStatus = healthSummary.status || (state.health ? "OK" : "UNKNOWN");
+  const healthStatus = healthSummary.status || "UNKNOWN";
+  const statusLabel = healthStatus === "OK" ? copy("Healthy", "ដំណើរការល្អ")
+    : healthStatus === "UNKNOWN" ? copy("Unavailable", "មិនអាចប្រើបាន") : healthStatus;
 
   return (
     <div className="space-y-6">
@@ -88,17 +90,21 @@ export default function AdminOperationsFeature() {
         <ErrorState message={state.error} onRetry={load} />
       ) : (
         <>
-          <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <StatCard
-              label={copy("System Posture", "ស្ថានភាពប្រព័ន្ធ")}
-              value={String(healthStatus)}
-              note={copy("Reported by /v1/admin/system-health", "រាយការណ៍ពី /v1/admin/system-health")}
-              icon={healthStatus === "OK" ? CheckCircle2 : AlertTriangle}
-              tone={healthStatus === "OK" ? "emerald" : "amber"}
-            />
+          <section className="grid gap-4 lg:grid-cols-[1fr_2fr]" aria-label={copy("System health", "សុខភាពប្រព័ន្ធ")}>
+            <div className="flex min-w-0 flex-col justify-between gap-5 rounded-[var(--ui-radius-panel)] bg-[#172723] p-5 text-[#eaf5f0]">
+              <div className="flex items-center gap-2.5">
+                {healthStatus === "OK" ? <CheckCircle2 size={20} aria-hidden="true" /> : <AlertTriangle size={20} aria-hidden="true" />}
+                <h2 className="text-sm font-semibold">{copy("System status", "ស្ថានភាពប្រព័ន្ធ")}</h2>
+              </div>
+              <p className="text-3xl font-semibold">{statusLabel}</p>
+              <Link to="/system-logs" className="w-fit text-sm font-semibold text-[#a5e6d0] hover:underline">
+                {copy("Open audit log", "បើកកំណត់ហេតុសវនកម្ម")}
+              </Link>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
             <StatCard
               label={copy("Pending Payments", "ការទូទាត់រង់ចាំ")}
-              value={String(healthSummary.pendingPayments ?? 0)}
+              value={String(healthSummary.pendingPayments ?? "—")}
               note={copy(
                 `${healthSummary.rejectedPayments ?? 0} failed / rejected`,
                 `${healthSummary.rejectedPayments ?? 0} បរាជ័យ / បដិសេធ`
@@ -108,7 +114,7 @@ export default function AdminOperationsFeature() {
             />
             <StatCard
               label={copy("Failed Notifications", "សារជូនដំណឹងបរាជ័យ")}
-              value={String(healthSummary.failedNotifications ?? systemSummary.failedNotifications ?? 0)}
+              value={String(healthSummary.failedNotifications ?? systemSummary.failedNotifications ?? "—")}
               note={copy(
                 `${systemSummary.totalNotifications ?? 0} total dispatches`,
                 `សរុប ${systemSummary.totalNotifications ?? 0} សារ`
@@ -118,7 +124,7 @@ export default function AdminOperationsFeature() {
             />
             <StatCard
               label={copy("Audit Events", "ព្រឹត្តិការណ៍សវនកម្ម")}
-              value={String(healthSummary.auditLogEvents ?? 0)}
+              value={String(healthSummary.auditLogEvents ?? "—")}
               note={copy(
                 `${systemSummary.totalUsers ?? healthSummary.totalUsers ?? 0} accounts tracked`,
                 `${systemSummary.totalUsers ?? healthSummary.totalUsers ?? 0} គណនី`
@@ -126,9 +132,10 @@ export default function AdminOperationsFeature() {
               icon={Database}
               tone="purple"
             />
+            </div>
           </section>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start gap-5">
             {/* Active System Alerts */}
             <section className="card space-y-4">
               <div className="flex items-center justify-between border-b border-[var(--ui-theme-border)] pb-3">

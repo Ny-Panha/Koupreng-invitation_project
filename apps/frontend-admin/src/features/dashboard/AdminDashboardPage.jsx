@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, CalendarRange, Clock, RefreshCw, Sparkles } from "lucide-react";
+import { ArrowUpRight, CalendarRange, Clock, RefreshCw, Sparkles, Users } from "lucide-react";
 import { RefreshStatus } from "../../shared/ui/AdminSkeleton";
 import { StatusBadge, LoadingState, ErrorStateView } from "../../shared/ui/AdminUI";
 import { useResource } from "../../shared/hooks";
@@ -105,11 +105,11 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="dashboard-heading-actions">
-          <Link className="dashboard-button" to="/templates/new">
-            <Sparkles size={15} aria-hidden="true" />
-            {en ? "Creative Studio" : "ស្ទូឌីយ៉ូរចនា"}
+          <Link className="dashboard-button dashboard-button--primary" to="/users">
+            <Users size={15} aria-hidden="true" />
+            {en ? "Customers" : "អតិថិជន"}
           </Link>
-          <Link className="dashboard-button dashboard-button--primary" to="/reports">
+          <Link className="dashboard-button" to="/reports">
             {en ? "View reports" : "មើលរបាយការណ៍"}
             <ArrowUpRight size={15} aria-hidden="true" />
           </Link>
@@ -123,24 +123,21 @@ export default function AdminDashboardPage() {
       <RefreshStatus active={busy} error={Boolean(error)} onRetry={refresh} />
       <CoreMetricsBox data={data} lang={lang} t={t} />
 
-      <ActionCenterPanel
-        alertsReport={analytics.alerts}
-        recentPayments={data.recentPayments}
-        lang={lang}
-        loading={analyticsLoading}
-      />
-
-      <div className="dashboard-grid dashboard-grid--operations">
+      <div className="dashboard-command-board">
         <AnimatedTrendChart
           lang={lang}
           report={analytics.revenue}
           loading={analytics.revenue === undefined}
           data={data}
         />
-        <ConversionHealthBox analytics={analytics} lang={lang} loading={analyticsLoading} />
+        <ActionCenterPanel alertsReport={analytics.alerts} recentPayments={data.recentPayments}
+          lang={lang} loading={analyticsLoading} />
       </div>
 
-      <EventBreakdownPanel platformReport={platformReport} lang={lang} />
+      <div className="dashboard-grid dashboard-grid--insights">
+        <EventBreakdownPanel platformReport={platformReport} lang={lang} />
+        <ConversionHealthBox analytics={analytics} lang={lang} loading={analyticsLoading} />
+      </div>
 
       <div className="dashboard-grid">
         <RecentInvitationsCard lang={lang} invitations={data.recentInvitations} />
@@ -235,6 +232,12 @@ export default function AdminDashboardPage() {
           <p className="dashboard-empty">{t("dashboard.noPaymentsData")}</p>
         )}
       </section>
+
+      <Link to="/templates/new" className="dashboard-studio-link">
+        <Sparkles size={19} aria-hidden="true" />
+        <span>{en ? "Creative Studio" : "ស្ទូឌីយ៉ូរចនា"}</span>
+        <ArrowUpRight size={16} aria-hidden="true" />
+      </Link>
     </div>
   );
 }

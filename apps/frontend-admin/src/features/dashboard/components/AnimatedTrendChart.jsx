@@ -40,7 +40,7 @@ export default function AnimatedTrendChart({ lang = "km", report, loading = fals
         <p>{en ? "All recorded paid orders, grouped by currency. Demo grants are not receipts. Daily comparison is unavailable." : "បញ្ជាទិញដែលបានទូទាត់ទាំងអស់ បែងចែកតាមរូបិយប័ណ្ណ។ សិទ្ធិសាកល្បងមិនមែនចំណូលទេ។ មិនទាន់មានទិន្នន័យប្រៀបធៀបប្រចាំថ្ងៃ។"}</p>
         {report?.generatedAt && <p>{en ? "Generated" : "បង្កើតនៅ"}: {formatDateTime(report.generatedAt)}</p>}
       </details>
-      <Link to="/reports" className="dashboard-text-link dashboard-panel-footer">{en ? "View financial reports" : "មើលរបាយការណ៍ហិរញ្ញវត្ថុ"}<ArrowUpRight size={16} aria-hidden="true" /></Link>
+      <Link to="/reports?report=payments" className="dashboard-text-link dashboard-panel-footer">{en ? "View financial reports" : "មើលរបាយការណ៍ហិរញ្ញវត្ថុ"}<ArrowUpRight size={16} aria-hidden="true" /></Link>
     </section>
   );
 }

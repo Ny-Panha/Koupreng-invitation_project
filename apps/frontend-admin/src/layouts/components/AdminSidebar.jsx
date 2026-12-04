@@ -111,7 +111,7 @@ export default function AdminSidebar({ isMobileOpen, onNavigate, collapsed, onTo
               type="button"
               className="admin-rail-collapse"
               onClick={onToggleCollapse}
-              aria-label={collapsed ? (en ? "Expand sidebar" : "ពង្រីករបារចំហៀង") : (en ? "Collapse sidebar" : "បង្រួមរបារចំហៀង")}
+              aria-label={collapsed ? (en ? "Expand sidebar" : "ពង្រីករបារចំហៀង") : undefined}
               aria-pressed={collapsed}
               title={collapsed ? (en ? "Expand sidebar" : "ពង្រីករបារចំហៀង") : (en ? "Collapse sidebar" : "បង្រួមរបារចំហៀង")}
             >

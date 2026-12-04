@@ -20,6 +20,11 @@ import {
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import adminManagementService from "../../shared/api/adminService";
 
+function isAccessAudit(action) {
+  return action === "CUSTOMER_PROVISIONED" || action.startsWith("CUSTOMER_ACTIVATION_")
+    || action.startsWith("ADMIN_SUBSCRIPTION_");
+}
+
 export default function AdminSystemLogsPage() {
   const { lang, t } = useAdminLanguage();
   const { data, loading, refreshing, error, reload } = useResource(
@@ -36,7 +41,7 @@ export default function AdminSystemLogsPage() {
     return (data || []).filter((log) => {
       if (actionFilter !== "ALL") {
         const act = String(log.action || "").toUpperCase();
-        if (!act.includes(actionFilter)) return false;
+        if (actionFilter === "CUSTOMER_ACCESS" ? !isAccessAudit(act) : !act.includes(actionFilter)) return false;
       }
       if (resourceFilter !== "ALL") {
         const res = String(log.resourceType || "").toUpperCase();
@@ -97,6 +102,17 @@ export default function AdminSystemLogsPage() {
       />
 
       <section className="card space-y-4">
+        <div className="flex flex-wrap items-center gap-2 border-b border-[var(--ui-theme-border)] pb-3" role="group"
+          aria-label={lang === "en" ? "Audit view" : "ទិដ្ឋភាពសវនកម្ម"}>
+          <button type="button" className="btn btn-ghost btn-sm" aria-pressed={actionFilter === "ALL"} onClick={resetFilters}>
+            {lang === "en" ? "All audit events" : "ព្រឹត្តិការណ៍សវនកម្មទាំងអស់"}
+          </button>
+          <button type="button" className="btn btn-ghost btn-sm" aria-pressed={actionFilter === "CUSTOMER_ACCESS"}
+            onClick={() => { resetFilters(); setActionFilter("CUSTOMER_ACCESS"); }}>
+            <ShieldCheck size={14} aria-hidden="true" />
+            {lang === "en" ? "Account and plan changes" : "ការផ្លាស់ប្តូរគណនី និងកញ្ចប់"}
+          </button>
+        </div>
         {/* Filters Toolbar */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -126,6 +142,7 @@ export default function AdminSystemLogsPage() {
               <option value="PAYMENT">PAYMENT</option>
               <option value="NOTIFICATION">NOTIFICATION</option>
               <option value="REPORT">REPORT EXPORT</option>
+              <option value="CUSTOMER_ACCESS">{lang === "en" ? "Account and plan changes" : "ការផ្លាស់ប្តូរគណនី និងកញ្ចប់"}</option>
             </select>
 
             {/* Resource Filter */}
@@ -144,6 +161,7 @@ export default function AdminSystemLogsPage() {
               <option value="NOTIFICATION">NOTIFICATION</option>
               <option value="PAYMENT">PAYMENT</option>
               <option value="PACKAGE">PACKAGE</option>
+              <option value="SUBSCRIPTION">SUBSCRIPTION</option>
               <option value="REPORT">REPORT</option>
               <option value="SYSTEM">SYSTEM</option>
             </select>

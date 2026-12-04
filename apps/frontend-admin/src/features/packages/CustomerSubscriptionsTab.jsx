@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, ExternalLink, RefreshCw, ShieldCheck, Users } from "lucide-react";
+import { Calendar, ExternalLink, RefreshCw, Users } from "lucide-react";
 import { Empty, ErrorState, Loading, SearchInput } from "../../shared/ui";
 import { useResource } from "../../shared/hooks";
 import { formatDate } from "../../shared/utils";
@@ -8,6 +8,7 @@ import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import adminManagementService from "../../shared/api/adminService";
 
 const NOOP_LIST = () => Promise.resolve([]);
+const isComplimentary = (item) => item.grantSource === "ADMIN_GRANT";
 
 function formatSubPrice(amount, currency) {
   if (amount === null || amount === undefined || Number(amount) === 0) return "Free";
@@ -24,13 +25,17 @@ export default function CustomerSubscriptionsTab() {
   const { data, loading, error, reload } = useResource(fetcher);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [source, setSource] = useState("ALL");
 
   const rows = useMemo(() => {
     const q = search.trim().toLowerCase();
     return (data || []).filter((item) => {
+      if (source !== "ALL" && (source === "ADMIN_GRANT") !== isComplimentary(item)) return false;
       if (statusFilter === "ACTIVE" && !item.active) return false;
       if (statusFilter === "PENDING" && !String(item.paymentStatus || "").includes("PENDING")) return false;
       if (statusFilter === "EXPIRED" && item.status !== "EXPIRED" && item.paymentStatus !== "EXPIRED") return false;
+      if (statusFilter === "SCHEDULED" && item.status !== "SCHEDULED") return false;
+      if (statusFilter === "REVOKED" && item.status !== "REVOKED") return false;
       if (!q) return true;
       return [
         item.userName,
@@ -43,24 +48,24 @@ export default function CustomerSubscriptionsTab() {
         .filter(Boolean)
         .some((val) => String(val).toLowerCase().includes(q));
     });
-  }, [data, search, statusFilter]);
+  }, [data, search, statusFilter, source]);
+
+  const grantCount = (data || []).filter(isComplimentary).length;
 
   return (
     <div className="space-y-4">
-      <div className="rounded-[var(--ui-radius-panel)] border border-[var(--ui-theme-border)] bg-[var(--ui-theme-raised)] px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-start gap-2.5">
-          <ShieldCheck size={16} className="shrink-0 mt-0.5 text-[var(--ui-theme-primary)]" />
-          <div>
-            <strong className="text-[var(--ui-theme-ink)]">
-              {copy("Frozen Snapshot & Role Boundaries", "សិទ្ធិថតទុក និងការបែងចែកតួនាទី")}
-            </strong>
-            <p className="text-[var(--ui-theme-muted)] mt-0.5">
-              {copy(
-                "Purchased customer entitlements stay locked to the exact plan snapshot captured at checkout. Account roles (USER, STAFF, ADMIN) remain separate.",
-                "សិទ្ធិដែលអតិថិជនបានទិញត្រូវបានរក្សាទុកតាមកំណែនៅពេលបញ្ជាទិញ។ តួនាទីគណនី (USER, STAFF, ADMIN) នៅដាច់ដោយឡែក។"
-              )}
-            </p>
-          </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2" role="group" aria-label={copy("Subscription source", "ប្រភពការជាវ")}>
+          {[
+            ["ALL", copy("All subscriptions", "ការជាវទាំងអស់"), data?.length],
+            ["ADMIN_GRANT", copy("Complimentary grants", "សិទ្ធិឥតគិតថ្លៃ"), data && grantCount],
+            ["PAID_ORDER", copy("Subscription orders", "ការបញ្ជាទិញកញ្ចប់"), data && data.length - grantCount],
+          ].map(([value, label, count]) => (
+            <button key={value} type="button" aria-pressed={source === value} onClick={() => setSource(value)}
+              className={`btn btn-sm ${source === value ? "btn-primary" : "btn-ghost"}`}>
+              {label} <strong className="tabular-nums">{count ?? "—"}</strong>
+            </button>
+          ))}
         </div>
         <button type="button" className="btn btn-ghost btn-sm" onClick={reload}>
           <RefreshCw size={13} />
@@ -76,6 +81,8 @@ export default function CustomerSubscriptionsTab() {
               ["ACTIVE", copy("Active", "សកម្ម")],
               ["PENDING", copy("Pending", "កំពុងរង់ចាំ")],
               ["EXPIRED", copy("Expired", "ផុតកំណត់")],
+              ["SCHEDULED", copy("Scheduled", "បានកំណត់ពេល")],
+              ["REVOKED", copy("Revoked", "បានដកសិទ្ធិ")],
             ].map(([val, label]) => (
               <button
                 key={val}
@@ -142,7 +149,9 @@ export default function CustomerSubscriptionsTab() {
                       )}
                     </td>
                     <td>
-                      {sub.orderCode ? (
+                      {sub.grantSource === "ADMIN_GRANT" ? (
+                        <span className="font-mono text-xs">{sub.orderCode || "—"}</span>
+                      ) : sub.orderCode ? (
                         <Link
                           to={`/payments?search=${encodeURIComponent(sub.orderCode)}`}
                           className="font-mono text-xs text-[var(--ui-theme-primary)] hover:underline inline-flex items-center gap-1"
@@ -155,7 +164,7 @@ export default function CustomerSubscriptionsTab() {
                       )}
                     </td>
                     <td className="font-mono font-semibold whitespace-nowrap">
-                      {formatSubPrice(sub.amount, sub.currency)}
+                      {sub.grantSource === "ADMIN_GRANT" ? "—" : formatSubPrice(sub.amount, sub.currency)}
                     </td>
                     <td>
                       <div className="flex flex-col gap-1 items-start">
@@ -169,7 +178,7 @@ export default function CustomerSubscriptionsTab() {
                     </td>
                     <td>
                       <span className="text-xs font-mono text-[var(--ui-theme-muted)]">
-                        {sub.source || "SUBSCRIPTION_ORDER"}
+                        {sub.grantSource === "ADMIN_GRANT" ? copy("Complimentary grant", "សិទ្ធិឥតគិតថ្លៃ") : sub.source || "SUBSCRIPTION_ORDER"}
                       </span>
                     </td>
                     <td className="text-xs whitespace-nowrap">

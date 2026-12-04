@@ -53,6 +53,7 @@ export default function LoginPage() {
     <main className="admin-login" lang={lang}>
       <div className="admin-login-container">
         <div className="admin-login-topbar">
+          <span className="admin-login-os-tag">SILK OS · ADMIN</span>
           <div className="admin-login-language" role="group" aria-label={isKm ? "ជ្រើសរើសភាសា" : "Language selection"}>
             <button type="button" onClick={() => language?.setLang("km")} aria-pressed={isKm} lang="km">
               ខ្មែរ

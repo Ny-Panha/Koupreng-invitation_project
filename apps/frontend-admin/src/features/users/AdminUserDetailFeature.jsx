@@ -1,6 +1,6 @@
 import { RefreshStatus } from "../../shared/ui/AdminSkeleton";
 import { useCallback, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
   Activity,
   ArrowLeft,
@@ -28,6 +28,7 @@ import { useResource } from "../../shared/hooks";
 import { formatDate, formatDateTime, formatMoney } from "../../shared/utils";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import adminManagementService from "../../shared/api/adminService";
+import CustomerAccessDialog from "./CustomerAccessDialog";
 
 function maskValue(value, masked) {
   if (!value) return "—";
@@ -44,8 +45,10 @@ export default function AdminUserDetailPage() {
   const { lang, t } = useAdminLanguage();
   const isEn = lang === "en";
   const { userId } = useParams();
+  const [params, setParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState("invitations");
   const [maskPii, setMaskPii] = useState(false);
+  const [requestedMode, setAccessMode] = useState(null);
 
   const load = useCallback(async () => {
     const [user, invitations] = await Promise.all([
@@ -53,9 +56,11 @@ export default function AdminUserDetailPage() {
       adminManagementService.userInvitations(userId),
     ]);
 
-    const [paymentsRes, logsRes] = await Promise.allSettled([
+    const [paymentsRes, logsRes, subscriptionsRes] = await Promise.allSettled([
       typeof adminManagementService.payments === "function" ? adminManagementService.payments() : Promise.resolve([]),
       typeof adminManagementService.systemLogs === "function" ? adminManagementService.systemLogs() : Promise.resolve([]),
+      typeof adminManagementService.customerSubscriptions === "function" && user?.role === "USER"
+        ? adminManagementService.customerSubscriptions(userId) : Promise.resolve([]),
     ]);
 
     const allPayments = paymentsRes.status === "fulfilled" && Array.isArray(paymentsRes.value) ? paymentsRes.value : [];
@@ -73,7 +78,8 @@ export default function AdminUserDetailPage() {
         (user?.email && log.actorEmail && log.actorEmail.toLowerCase() === user.email.toLowerCase())
     );
 
-    return { user, invitations, userPayments, userLogs };
+    return { user, invitations, userPayments, userLogs,
+      subscriptions: subscriptionsRes.status === "fulfilled" ? subscriptionsRes.value : null };
   }, [userId]);
 
   const { data, loading, refreshing, error, reload } = useResource(load);
@@ -81,7 +87,16 @@ export default function AdminUserDetailPage() {
   if (loading) return <Loading />;
   if (!data) return <ErrorState onRetry={reload} />;
 
-  const { user, invitations, userPayments = [], userLogs = [] } = data;
+  const { user, invitations, userPayments = [], userLogs = [], subscriptions } = data;
+  const accessMode = user.role === "USER" && (requestedMode || (params.get("access") === "grant" && subscriptions ? "grant" : null));
+  const closeAccess = () => {
+    setAccessMode(null);
+    if (params.has("access")) {
+      const next = new URLSearchParams(params);
+      next.delete("access");
+      setParams(next, { replace: true });
+    }
+  };
   const userInitials = (user.fullName || user.email || "U").slice(0, 2).toUpperCase();
 
   return (
@@ -94,6 +109,14 @@ export default function AdminUserDetailPage() {
         subtitle={t("users.detailSubtitle", "ព័ត៌មានលម្អិតអ្នកប្រើប្រាស់ និងបញ្ជីសំបុត្រអញ្ជើញ")}
         actions={
           <>
+            {user.role === "USER" && <>
+              <ActionButton variant="ghost" size="sm" onClick={() => setAccessMode("reset")}>
+                {isEn ? "Reset activation" : "កំណត់ការធ្វើឱ្យសកម្មឡើងវិញ"}
+              </ActionButton>
+              <ActionButton variant="primary" size="sm" disabled={!subscriptions} onClick={() => setAccessMode("grant")}>
+                {isEn ? "Manage plan" : "គ្រប់គ្រងកញ្ចប់"}
+              </ActionButton>
+            </>}
             <ActionButton
               variant="ghost"
               size="sm"
@@ -110,6 +133,9 @@ export default function AdminUserDetailPage() {
           </>
         }
       />
+
+      {accessMode && <CustomerAccessDialog key={`${user.id}:${accessMode}`} mode={accessMode}
+        customer={user} subscriptions={subscriptions || []} onClose={closeAccess} onSaved={reload} />}
 
       <section className="card space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-[var(--ui-theme-border)]">

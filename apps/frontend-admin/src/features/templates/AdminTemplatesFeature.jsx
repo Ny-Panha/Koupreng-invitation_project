@@ -39,6 +39,8 @@ import { RefreshStatus } from "../../shared/ui/AdminSkeleton";
 import { USER_APP_URL } from "../../shared/config/runtime";
 import TemplateThumbnail from "./TemplateThumbnail";
 
+const hasDraft = (template) => template.status === "DRAFT" || Boolean(template.hasUnpublishedDraft);
+
 const CATEGORIES = ["TRADITIONAL", "MODERN", "LUXURY", "MINIMALIST", "FLORAL", "OTHER"];
 const EVENT_TYPES = ["WEDDING", "ENGAGEMENT", "HOUSEWARMING", "BIRTHDAY", "ANNIVERSARY"];
 const LANGUAGES = ["BOTH", "KH", "EN"];
@@ -114,7 +116,8 @@ export default function AdminTemplatesPage() {
     const premium = templatesList.filter((item) => Boolean(item.premium)).length;
     const free = total - premium;
     const active = templatesList.filter((item) => item.status === "ACTIVE" || !item.status).length;
-    return { total, premium, free, active };
+    const drafts = templatesList.filter(hasDraft).length;
+    return { total, premium, free, active, drafts };
   }, [templatesList]);
 
   const filteredTemplates = useMemo(() => {
@@ -128,6 +131,7 @@ export default function AdminTemplatesPage() {
       if (statusFilter === "ACTIVE" && item.status !== "ACTIVE") return false;
       if (statusFilter === "INACTIVE" && item.status !== "INACTIVE") return false;
       if (statusFilter === "DRAFT" && item.status !== "DRAFT") return false;
+      if (statusFilter === "UNPUBLISHED" && !hasDraft(item)) return false;
 
       if (!q) return true;
       return [item.name, item.category, item.slug, item.code, item.status, String(item.id), formatTemplateDescription(item.description, lang)]
@@ -343,7 +347,20 @@ export default function AdminTemplatesPage() {
         }
       />
 
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" aria-label={copy("Catalog activity", "សកម្មភាពបញ្ជីគំរូ")}>
+        <div className="flex flex-col justify-between gap-4 rounded-[var(--ui-radius-panel)] bg-[#172723] p-5 text-[#eaf5f0]">
+          <h2 className="flex items-center gap-2 text-sm font-semibold">
+            <Edit3 size={16} aria-hidden="true" />
+            {copy("Drafts to review", "ព្រាងដែលត្រូវពិនិត្យ")}
+          </h2>
+          <p className="font-mono text-3xl font-semibold">{data ? stats.drafts : "—"}</p>
+          <button type="button" className="min-h-9 w-fit text-sm font-semibold text-[#a5e6d0] hover:underline"
+            disabled={!data} aria-pressed={statusFilter === "UNPUBLISHED"}
+            onClick={() => { setQuery(""); setTypeFilter("ALL"); setCategoryFilter("ALL"); setStatusFilter(statusFilter === "UNPUBLISHED" ? "ALL" : "UNPUBLISHED"); }}>
+            {copy("Show unpublished changes", "មើលការកែប្រែដែលមិនទាន់ផ្សាយ")}
+          </button>
+        </div>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard
           label={copy("All Templates", "គំរូទាំងអស់")}
           value={stats.total}
@@ -368,6 +385,7 @@ export default function AdminTemplatesPage() {
           icon={CheckCircle2}
           tone="cyan"
         />
+        </div>
       </section>
 
       <section className="card">
@@ -420,6 +438,7 @@ export default function AdminTemplatesPage() {
               <option value="ALL">{copy("All Statuses", "ស្ថានភាពទាំងអស់")}</option>
               <option value="ACTIVE">{copy("Active", "ដំណើរការ")}</option>
               <option value="DRAFT">{copy("Draft", "ព្រាង")}</option>
+              <option value="UNPUBLISHED">{copy("Unpublished changes", "ការកែប្រែមិនទាន់ផ្សាយ")}</option>
               <option value="INACTIVE">{copy("Inactive", "បានបិទ")}</option>
             </select>
 

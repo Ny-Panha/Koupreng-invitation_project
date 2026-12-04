@@ -291,6 +291,18 @@
     },
     {
       "application": "frontend-user",
+      "pattern": "/templates/birthday/la-vie",
+      "concreteUrl": "/templates/birthday/la-vie",
+      "expectedPathname": "/templates/birthday/la-vie",
+      "group": "birthday-preview",
+      "readinessContract": "La Vie invitation cover with its wax-seal opening control",
+      "accessRequirement": "public",
+      "smokeStatus": "PENDING - V10 route coverage",
+      "functionalCoverage": "See scoped journey tests; leaf smoke verifies read/render only",
+      "evidence": "batch12-route-content.spec.js"
+    },
+    {
+      "application": "frontend-user",
       "pattern": "/templates/:id",
       "concreteUrl": "/templates/event-essential",
       "expectedPathname": "/templates/event-essential",

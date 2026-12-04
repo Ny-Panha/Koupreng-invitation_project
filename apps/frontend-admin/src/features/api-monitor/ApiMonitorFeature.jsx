@@ -271,13 +271,17 @@ export default function ApiMonitorFeature() {
         lang={lang}
       />
 
-      {/* Interactive Charts: Velocity, Latency SLA, Status Distribution */}
-      <RequestMetricsChart events={events} stats={stats} lang={lang} />
-
-      {/* Latency Profile Top Endpoints */}
-      {stats?.topEndpoints && stats.topEndpoints.length > 0 && (
-        <SlowRequestsPanel topEndpoints={stats.topEndpoints} lang={lang} />
-      )}
+      <details className="rounded-[var(--ui-radius-panel)] border border-[var(--ui-theme-border)] bg-[var(--ui-theme-surface)]">
+        <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">
+          {lang === "km" ? "និន្នាការសំណើ និងសំណើយឺត" : "Request trends and slow endpoints"}
+        </summary>
+        <div className="space-y-4 border-t border-[var(--ui-theme-border)] p-4">
+          <RequestMetricsChart events={events} stats={stats} lang={lang} />
+          {stats?.topEndpoints?.length > 0 && (
+            <SlowRequestsPanel topEndpoints={stats.topEndpoints} lang={lang} />
+          )}
+        </div>
+      </details>
 
       {/* View Switcher Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ka-border-default)] pb-3">

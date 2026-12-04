@@ -184,7 +184,8 @@ function Timeline({ rows, document, definitions, copy, select, selected, play, s
   const [scrubMs, setScrubMs] = useState(0);
   const openingDuration = document.opening?.enabled ? (document.opening?.duration ?? 1100) : 0;
   const tracks = rows.filter(({ node }) => node.motion);
-  const span = Math.max(2000, openingDuration, ...tracks.map(({ node }) => (node.motion.delay || 0) + (node.motion.duration ?? 600)));
+  const openingEnd = openingDuration ? (document.opening?.delay || 0) + openingDuration : 0;
+  const span = Math.max(2000, openingEnd, ...tracks.map(({ node }) => (node.motion.delay || 0) + (node.motion.duration ?? 600)));
   const currentScrub = typeof openingSeek === "number" ? openingSeek : scrubMs;
   const seconds = value => `${(value / 1000).toLocaleString(undefined, { maximumFractionDigits: 2 })} s`;
   return <section className="cs-timeline" aria-label={copy("Motion timeline", "បន្ទាត់ពេលចលនា")}>
@@ -215,6 +216,9 @@ function Timeline({ rows, document, definitions, copy, select, selected, play, s
     </div>
     <div className="cs-track-list">
       {playing > 0 && (tracks.length > 0 || openingDuration > 0) && <div className="cs-playhead-area" aria-hidden="true"><div key={playing} className="cs-playhead" style={{ animationDuration: `${span}ms` }} /></div>}
+      {!playing && currentScrub > 0 && <div className="cs-playhead-area" aria-hidden="true">
+        <div className="cs-playhead cs-playhead--paused" style={{ insetInlineStart: `${Math.min(100, currentScrub / span * 100)}%` }} />
+      </div>}
       {openingDuration > 0 && (
         <div className="cs-track cs-track--opening">
           <span className="cs-track-label">
@@ -381,6 +385,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
   });
   const selectCanvas = useCallback(id => { select(id); setCompactView("inspector"); }, [select, setCompactView]);
   const selectStage = stage => {
+    if (stage !== activeStage) stopPlayback();
     setActiveStage(stage);
     setViewMode("focus");
     setEditing(true);
@@ -389,10 +394,8 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
     if (stage === "opening" && !nativeSections) {
       setPanel("motion");
       setTimeline(true);
-    } else if (stage === "content" && panel === "motion") {
-      setPanel(nativeSections ? "layers" : "layers");
-    } else if (stage === "cover" && panel === "motion") {
-      setPanel(nativeSections ? "layers" : "layers");
+    } else if (panel === "motion" && stage !== "opening") {
+      setPanel("layers");
     }
     setCompactView("canvas");
   };
@@ -551,6 +554,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
   };
   const trackCount = flat.filter(item => item.node.motion).length;
   return <main className="cs-workspace cs-edit" data-dark={dark} onKeyDown={shortcuts}>
+    <h1 className="sr-only">{draft.history.current.name || copy("Creative Studio", "ស្ទូឌីយោរចនា")}</h1>
     <header className="cs-toolbar">
       <div className="cs-title">
         <button type="button" className="cs-icon-btn" aria-label={copy("Back to templates", "ត្រឡប់ទៅគំរូ")} title={copy("Back to templates", "ត្រឡប់ទៅគំរូ")}
@@ -600,20 +604,6 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
               <option value="BOTH">{copy("Khmer and English", "ខ្មែរ និងអង់គ្លេស")}</option>
             </select>
           </label>
-        </div>
-        <div className="cs-tool-cluster" role="group" aria-label={copy("Preview mode", "របៀបមើលគំរូ")}>
-          <button type="button" className="cs-mode-btn" aria-pressed={viewMode === "focus" && editing} onClick={() => { setViewMode("focus"); setEditing(true); stopPlayback(); setCompactView("canvas"); }}>
-            <span>{copy("Focus", "ផ្ទាំងកែ")}</span>
-          </button>
-          <button type="button" className="cs-mode-btn" aria-pressed={viewMode === "overview"} onClick={() => { setViewMode("overview"); stopPlayback(); setCompactView("canvas"); }}>
-            <span>{copy("Overview", "ទិដ្ឋភាពទាំង ៣")}</span>
-          </button>
-          <button type="button" className="cs-mode-btn" aria-pressed={viewMode === "journey"} onClick={startFullJourney}>
-            <Play size={13} aria-hidden="true" /><span>{copy("Journey", "ដំណើរពេញ")}</span>
-          </button>
-          <button type="button" className="cs-mode-btn" aria-pressed={viewMode === "focus" && !editing} onClick={() => { setViewMode("focus"); setEditing(value => !value); stopPlayback(); setCompactView("canvas"); }}>
-            <Eye size={14} aria-hidden="true" /><span>{editing ? copy("Guest", "មើលជាភ្ញៀវ") : copy("Edit", "កែសម្រួល")}</span>
-          </button>
         </div>
         <button type="button" className="cs-icon-btn" aria-label={copy("Toggle workspace theme", "ប្ដូរពណ៌ផ្ទៃការងារ")} title={copy("Toggle workspace theme", "ប្ដូរពណ៌ផ្ទៃការងារ")} aria-pressed={dark} onClick={toggleTheme}>
           {dark ? <Sun size={16} /> : <Moon size={16} />}
@@ -682,35 +672,6 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
             onClick={() => openPanel(key)}><Icon size={18} aria-hidden="true" /><span>{copy(en, km)}</span></button>)}
         </nav>
         <aside className="cs-library" aria-label={copy("Design library", "បណ្ណាល័យរចនា")}>
-          <section className="cs-stage-navigator" aria-label={copy("Invitation flow", "លំដាប់ដំណាក់កាលសំបុត្រ")}>
-            <div className="cs-stage-nav-head">
-              <span>{copy("Invitation Flow", "លំដាប់សំបុត្រ")}</span>
-              {!nativeSections && (
-                <button type="button" className="cs-stage-add-btn" onClick={() => addSection(doc.components.length)}>
-                  <Plus size={12} aria-hidden="true" />
-                  <span>{copy("Add section", "បន្ថែមផ្នែក")}</span>
-                </button>
-              )}
-            </div>
-            <div className="cs-stage-list" role="group" aria-label={copy("Invitation stages", "ដំណាក់កាលសំបុត្រ")}>
-              {[
-                ["cover", "01", "Cover", "គម្រប"],
-                ["opening", "02", "Opening Animation", "ចលនាបើក"],
-                ["content", "03", "Invitation Content", "ខ្លឹមសារសំបុត្រ"],
-              ].map(([id, num, en, km]) => (
-                <button
-                  key={id}
-                  type="button"
-                  className="cs-stage-btn"
-                  aria-pressed={activeStage === id}
-                  onClick={() => selectStage(id)}
-                >
-                  <span className="cs-stage-num">{num}</span>
-                  <span className="cs-stage-label">{copy(en, km)}</span>
-                </button>
-              ))}
-            </div>
-          </section>
           <header className="cs-library-header"><h2>{copy(...PANELS.find(item => item[0] === panel).slice(2))}</h2>
             {panel === "layers" && !nativeSections && <small>{flat.length} / {contract.limits.components}</small>}
           </header>
@@ -762,6 +723,51 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
               onClick={() => setLifecycleAction("delete")}>{copy("Delete draft template", "លុបសេចក្តីព្រាងគំរូ")}</button>}
           </div>}
         </aside>
+        <div className="cs-canvas-stack">
+          <section className="cs-stage-navigator cs-canvas-stages" aria-label={copy("Invitation flow", "លំដាប់ដំណាក់កាលសំបុត្រ")}>
+            <div className="cs-stage-nav-head">
+              <span>{copy("Invitation Flow", "លំដាប់សំបុត្រ")}</span>
+              {!nativeSections && (
+                <button type="button" className="cs-stage-add-btn" onClick={() => addSection(doc.components.length)}>
+                  <Plus size={12} aria-hidden="true" />
+                  <span>{copy("Add section", "បន្ថែមផ្នែក")}</span>
+                </button>
+              )}
+            </div>
+            <div className="cs-stage-list" role="group" aria-label={copy("Invitation stages", "ដំណាក់កាលសំបុត្រ")}>
+              {[
+                ["cover", "01", BookOpen, "Cover", "គម្រប"],
+                ["opening", "02", Play, "Opening Animation", "ចលនាបើក"],
+                ["content", "03", Layers, "Invitation Content", "ខ្លឹមសារសំបុត្រ"],
+              ].map(([id, num, Icon, en, km]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="cs-stage-btn"
+                  aria-pressed={activeStage === id}
+                  onClick={() => selectStage(id)}
+                >
+                  <Icon size={15} aria-hidden="true" />
+                  <span className="cs-stage-num">{num}</span>
+                  <span className="cs-stage-label">{copy(en, km)}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        <div className="cs-tool-cluster cs-view-modes" role="group" aria-label={copy("Preview mode", "របៀបមើលគំរូ")}>
+          <button type="button" className="cs-mode-btn" aria-pressed={viewMode === "focus" && editing} onClick={() => { setViewMode("focus"); setEditing(true); stopPlayback(); setCompactView("canvas"); }}>
+            <span>{copy("Focus", "ផ្ទាំងកែ")}</span>
+          </button>
+          <button type="button" className="cs-mode-btn" aria-pressed={viewMode === "overview"} onClick={() => { setViewMode("overview"); stopPlayback(); setCompactView("canvas"); }}>
+            <span>{copy("Overview", "ទិដ្ឋភាពទាំង ៣")}</span>
+          </button>
+          <button type="button" className="cs-mode-btn" aria-pressed={viewMode === "journey"} onClick={startFullJourney}>
+            <Play size={13} aria-hidden="true" /><span>{copy("Journey", "ដំណើរពេញ")}</span>
+          </button>
+          <button type="button" className="cs-mode-btn" aria-pressed={viewMode === "focus" && !editing} onClick={() => { setViewMode("focus"); setEditing(value => !value); stopPlayback(); setCompactView("canvas"); }}>
+            <Eye size={14} aria-hidden="true" /><span>{editing ? copy("Guest", "មើលជាភ្ញៀវ") : copy("Edit", "កែសម្រួល")}</span>
+          </button>
+        </div>
         <CreativeStudioCanvas
           document={doc}
           device={device}
@@ -789,6 +795,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
           changeZoom={setZoom}
           clearSelection={() => select(null)}
         />
+        </div>
         {!inspectorCollapsed && (
           <aside className="cs-right" aria-label={copy("Component inspector", "លក្ខណៈធាតុ")}>
             <header className="cs-inspector-header"><h2>{copy("Inspector", "លក្ខណៈ")}</h2>

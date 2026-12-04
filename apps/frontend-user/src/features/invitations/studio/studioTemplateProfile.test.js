@@ -6,6 +6,7 @@ import { resolveStudioSection } from './studioNavigation';
 const layouts = [
   ['khmer-floral-gold', ['couplePhoto', 'gallery', 'closing', 'invitationStyles'], ['story', 'dressCode', 'khqr']],
   ['royal-garden-cinematic', ['cinematicIntro', 'dressCode', 'closing'], ['party', 'faq', 'story']],
+  ['housewarming-golden-residence', ['cover', 'family', 'appearance', 'schedule', 'khqr'], ['dressCode', 'story', 'preWeddingVideo']],
   ['khmer-celestial', ['appearance', 'gallery', 'party', 'faq'], ['couplePhoto', 'cinematicIntro']],
   ['silk-heritage', ['appearance', 'story', 'family'], ['party', 'cinematicIntro']],
   ['the-digital-yes-wedding', ['gallery', 'dressCode', 'faq'], ['story', 'party']],
@@ -21,7 +22,8 @@ const layouts = [
 describe('Studio template profiles', () => {
   it.each(layouts)('uses the renderer-supported sections for %s', (code, visible, hidden) => {
     const { sectionOrder } = getStudioTemplateProfile({ code });
-    expect(sectionOrder).toEqual(expect.arrayContaining(['eventInfo', 'preWeddingVideo', ...visible]));
+    const shared = hidden.includes('preWeddingVideo') ? ['eventInfo'] : ['eventInfo', 'preWeddingVideo'];
+    expect(sectionOrder).toEqual(expect.arrayContaining([...shared, ...visible]));
     expect(hidden.filter(section => sectionOrder.includes(section))).toEqual([]);
     expect(new Set(sectionOrder).size).toBe(sectionOrder.length);
   });

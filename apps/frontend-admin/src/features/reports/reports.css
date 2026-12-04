@@ -118,9 +118,18 @@
   color: var(--report-ink);
 }
 
-/* Underline Architectural Tabs (Flush — Zero Box Chrome) */
+.kr-workbench {
+  display: grid;
+  grid-template-columns: clamp(150px, 17vw, 212px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(16px, 2vw, 30px);
+}
+.kr-workbench-body { display: grid; gap: 14px; min-width: 0; }
+.kr-workbench-body:only-child { grid-column: 1 / -1; }
+
 .kr-nav {
-  border-bottom: 1px solid var(--report-border);
+  border-inline-end: 1px solid var(--report-border);
+  padding-inline-end: 12px;
 }
 
 .kr-mobile-select {
@@ -136,10 +145,45 @@
 }
 
 .kr-tabs {
+  display: grid;
+  width: 100%;
+  gap: 12px;
+}
+
+.kr-report-group { display: grid; gap: 2px; min-width: 0; }
+.kr-report-group h2 {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem;
+  gap: 7px;
+  margin: 0 0 3px;
+  padding-inline: 8px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--report-muted);
+}
+.kr-report-group h2 svg { flex: none; color: var(--ui-theme-action); }
+.kr-report-group .kr-subtab {
+  min-height: 36px;
+  padding: 6px 9px 6px 16px;
+  border: 0;
+  border-inline-start: 2px solid transparent;
+  border-radius: 4px;
+  text-align: start;
+  text-wrap: pretty;
+  background: transparent;
+}
+.kr-report-group .kr-subtab:hover { background: var(--report-raised); }
+.kr-report-group .kr-subtab[aria-current="page"] {
+  background: var(--report-raised);
+  border-inline-start-color: var(--ui-theme-action);
+  color: var(--report-ink);
+}
+
+@media (max-width: 960px) {
+  .kr-workbench { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .kr-workbench .kr-nav { border: 0; padding: 0; }
+  .kr-workbench .kr-tabs-row { display: none; }
+  .kr-workbench .kr-mobile-select { display: grid; gap: 5px; }
 }
 
 .kr-tab {
@@ -394,9 +438,13 @@
    ========================================================================== */
 .kr-bento {
   display: grid;
-  grid-template-columns: minmax(320px, 1.15fr) minmax(320px, 1.35fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.35fr);
   gap: 0.9rem;
   align-items: stretch;
+}
+
+@media (min-width: 961px) and (max-width: 1180px) {
+  .kr-bento { grid-template-columns: minmax(0, 1fr); }
 }
 
 .kr-treasury-card {
@@ -1284,4 +1332,10 @@
     background: #ffffff !important;
     color: #000000 !important;
   }
+}
+.kr-report-title {
+  margin: 0 0 14px;
+  color: var(--ui-theme-ink);
+  font-size: clamp(17px, 1.7vw, 22px);
+  font-weight: 650;
 }

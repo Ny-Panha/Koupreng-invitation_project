@@ -1,49 +1,50 @@
-/* Koupreng V8.0 — Atelier Signature Semantic Design Tokens
-   Verified WCAG 2.2 AA contrast in both light and dark modes.
-   Note: Invitation templates maintain their own isolated palettes. */
+/* Koupreng V10.0 — SILK OS Swiss Precision Design Tokens
+   Verified WCAG 2.2 AA contrast independently tuned for Light Porcelain & Obsidian Dark.
+   Invitation templates maintain their own isolated palettes and font assets. */
 :root {
   color-scheme: light;
 
-  /* Legacy base tokens (kept compatible for older widgets) */
-  --ui-canvas: #F6F4EF;
+  /* Compatibility base tokens */
+  --ui-canvas: #F6F7F8;
   --ui-surface: #FFFFFF;
-  --ui-surface-subtle: #EEECE4;
-  --ui-ink: #242720;
-  --ui-muted: #565A4F;
-  --ui-action: #1C3A32;
-  --ui-action-hover: #142B25;
-  --ui-action-soft: #E8F0EC;
+  --ui-surface-subtle: #EEF0F2;
+  --ui-ink: #141A1C;
+  --ui-muted: #59636B;
+  --ui-action: #176B58;
+  --ui-action-hover: #125647;
+  --ui-action-soft: #E6F4F0;
   --ui-on-action: #FFFFFF;
-  --ui-forest: #1C3A32;
-  --ui-focus: #176F67;
-  --ui-border: #E4E1D8;
-  --ui-control-border: #B8B2A3;
-  --ui-success: #166534;
-  --ui-warning: #854D0E;
+  --ui-forest: #176B58;
+  --ui-focus: #176B58;
+  --ui-border: #DFE3E6;
+  --ui-control-border: #C3CACF;
+  --ui-success: #146342;
+  --ui-warning: #8A5412;
   --ui-warning-soft: #FEF3C7;
   --ui-danger: #B91C1C;
-  --ui-on-dark-muted: #ABA89E;
-  --ui-on-dark-focus: #BDA575;
+  --ui-on-dark-muted: #A4AEB7;
+  --ui-on-dark-focus: #77D4B1;
 
-  /* Typography */
-  --ui-font: "DM Sans", "Kantumruy Pro", "Noto Sans Khmer", system-ui, sans-serif;
-  --ui-font-latin: "DM Sans", system-ui, sans-serif;
+  /* Typography — Geist Variable for English operational UI; Kantumruy Pro / Noto Sans Khmer for Khmer */
+  --ui-font: "Geist", "Kantumruy Pro", "Noto Sans Khmer", system-ui, -apple-system, sans-serif;
+  --ui-font-latin: "Geist", system-ui, -apple-system, sans-serif;
   --ui-font-khmer: "Kantumruy Pro", "Noto Sans Khmer", system-ui, sans-serif;
-  --ui-font-display: "Cormorant Garamond", "Moul", Georgia, serif;
+  --ui-font-display: "Geist", "Kantumruy Pro", "Noto Sans Khmer", system-ui, sans-serif;
+  --ui-font-mono: "Geist Mono", "Kantumruy Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
   --ui-font-moul: "Moul", "Kantumruy Pro", serif;
-  --ui-font-management: "DM Sans", "Kantumruy Pro", "Noto Sans Khmer", system-ui, sans-serif;
-  --ui-leading-khmer: 1.75;
-  --ui-leading-latin: 1.5;
-  --ui-leading-body: 1.7;
+  --ui-font-management: "Geist", "Kantumruy Pro", "Noto Sans Khmer", system-ui, sans-serif;
+  --ui-leading-khmer: 1.72;
+  --ui-leading-latin: 1.48;
+  --ui-leading-body: 1.56;
   --ui-weight-body: 400;
   --ui-weight-emphasis: 600;
 
-  /* Radii & Spacing (4/8px rhythm, crisp editorial geometry) */
-  --ka-radius-xs: 6px;
-  --ka-radius-sm: 7px;
-  --ka-radius-md: 9px;
-  --ka-radius-lg: 12px;
-  --ka-radius-xl: 16px;
+  /* Radii & Spacing (strict 4/8px architectural geometry) */
+  --ka-radius-xs: 5px;
+  --ka-radius-sm: 6px;
+  --ka-radius-md: 8px;
+  --ka-radius-lg: 10px;
+  --ka-radius-xl: 14px;
   --ka-radius-pill: 999px;
   --ui-radius-compact: var(--ka-radius-sm);
   --ui-radius-control: var(--ka-radius-md);
@@ -55,16 +56,16 @@
   --ui-space-6: 24px;
   --ui-space-8: 32px;
   --ui-space-12: 48px;
-  --ui-control-min-height: 38px;
+  --ui-control-min-height: 36px;
   --ui-target-comfort: 44px;
-  --ui-row-pad-y: 11px;
-  --ui-card-pad: clamp(14px, 1.8vw, 20px);
-  --ui-page-gutter: clamp(14px, 2.5vw, 32px);
+  --ui-row-pad-y: 10px;
+  --ui-card-pad: clamp(14px, 1.6vw, 18px);
+  --ui-page-gutter: clamp(16px, 2.4vw, 28px);
   --ui-text-measure: 72ch;
   --ui-icon-size: 16px;
-  --ui-text-page-title: clamp(1.25rem, 1.08rem + 0.72vw, 1.625rem);
-  --ui-text-section-title: clamp(0.95rem, 0.92rem + 0.25vw, 1.125rem);
-  --ui-text-body: clamp(0.84rem, 0.82rem + 0.12vw, 0.9rem);
+  --ui-text-page-title: clamp(1.5rem, 1.32rem + 0.65vw, 1.875rem);
+  --ui-text-section-title: clamp(0.95rem, 0.9rem + 0.2vw, 1.125rem);
+  --ui-text-body: 0.875rem;
 
   /* Signature Motion System (Emil Kowalski / 60fps.design discipline) */
   --ka-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -72,7 +73,7 @@
   --ka-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --ka-dur-press: 95ms;
   --ka-dur-hover: 120ms;
-  --ka-dur-popover: 160ms;
+  --ka-dur-popover: 150ms;
   --ka-dur-tab: 180ms;
   --ka-dur-page: 140ms;
   --ka-dur-dialog: 200ms;
@@ -94,44 +95,44 @@
   --ui-motion-distance: 6px;
   --ui-motion-scale: 0.98;
 
-  /* Atelier Signature Management Chrome (Light Mode) */
-  --ka-canvas: #F6F4EF;
-  --ka-rail: #EFECE5;
+  /* SILK OS Light Neutral Swiss Precision */
+  --ka-canvas: #F6F7F8;
+  --ka-rail: #EFF1F3;
   --ka-surface: #FFFFFF;
   --ka-surface-1: #FFFFFF;
-  --ka-surface-2: #FAF8F4;
-  --ka-surface-3: #F1EFE8;
-  --ka-surface-elevated: var(--ka-surface-2);
-  --ka-subtle: #EAE6DC;
-  --ka-hover: #F3F0E9;
-  --ka-pressed: #E5E1D6;
-  --ka-border: #E5E1D7;
-  --ka-border-subtle: #EEECE4;
-  --ka-border-default: #E2DDD2;
-  --ka-border-strong: #C4BEB2;
-  --ka-border-focus: #176F67;
-  --ka-text: #20231C;
-  --ka-text-muted: #595E52;
-  --ka-accent: #1C3A32;
-  --ka-accent-hover: #142B25;
+  --ka-surface-2: #F9FAFB;
+  --ka-surface-3: #EEF0F2;
+  --ka-surface-elevated: #FFFFFF;
+  --ka-subtle: #EEF0F2;
+  --ka-hover: #F2F4F6;
+  --ka-pressed: #E5E8EB;
+  --ka-border: #DFE3E6;
+  --ka-border-subtle: #EAECEF;
+  --ka-border-default: #DFE3E6;
+  --ka-border-strong: #C3CACF;
+  --ka-border-focus: #176B58;
+  --ka-text: #141A1C;
+  --ka-text-muted: #59636B;
+  --ka-accent: #176B58;
+  --ka-accent-hover: #125647;
   --ka-on-accent: #FFFFFF;
-  --ka-accent-soft: #E8F0EC;
-  --ka-bronze: #826338;
-  --ka-bronze-ornament: #967647;
-  --ka-bronze-soft: #F5EFE2;
-  --ka-shadow-subtle: 0 1px 2px rgb(32 35 28 / 4%);
-  --ka-shadow-card: 0 1px 2px rgb(32 35 28 / 3%), 0 4px 12px -4px rgb(32 35 28 / 5%);
-  --ka-shadow-popover: 0 8px 24px -4px rgb(32 35 28 / 11%), 0 0 0 1px rgb(32 35 28 / 4%);
-  --ka-shadow-modal: 0 24px 64px -12px rgb(20 26 22 / 24%), 0 0 0 1px rgb(32 35 28 / 8%);
+  --ka-accent-soft: #E6F4F0;
+  --ka-bronze: #855D1E;
+  --ka-bronze-ornament: #9A6F2B;
+  --ka-bronze-soft: #FBF4E6;
+  --ka-shadow-subtle: 0 1px 2px rgb(20 26 28 / 3%);
+  --ka-shadow-card: 0 1px 2px rgb(20 26 28 / 4%);
+  --ka-shadow-popover: 0 10px 28px -4px rgb(20 26 28 / 12%), 0 0 0 1px rgb(20 26 28 / 6%);
+  --ka-shadow-modal: 0 24px 64px -12px rgb(16 20 22 / 24%), 0 0 0 1px rgb(20 26 28 / 8%);
 
-  /* Synced --ui-theme-* surface & semantic tokens */
+  /* Synced --ui-theme-* semantic tokens */
   --ui-theme-canvas: var(--ka-canvas);
   --ui-theme-surface: var(--ka-surface);
   --ui-theme-subtle: var(--ka-subtle);
-  --ui-theme-raised: var(--ka-surface-elevated);
+  --ui-theme-raised: var(--ka-surface-2);
   --ui-theme-hover: var(--ka-hover);
   --ui-theme-pressed: var(--ka-pressed);
-  --ui-theme-disabled-bg: #EAE6DC;
+  --ui-theme-disabled-bg: #E7EAEE;
   --ui-theme-ink: var(--ka-text);
   --ui-theme-muted: var(--ka-text-muted);
   --ui-theme-border: var(--ka-border);
@@ -141,32 +142,32 @@
   --ui-theme-on-action: var(--ka-on-accent);
   --ui-theme-action-soft: var(--ka-accent-soft);
   --ui-theme-gold: var(--ka-bronze);
-  --ui-theme-gold-bright: #967647;
+  --ui-theme-gold-bright: #9A6F2B;
   --ui-theme-gold-soft: var(--ka-bronze-soft);
-  --ui-theme-focus: #176F67;
+  --ui-theme-focus: #176B58;
   --ui-theme-danger: #B91C1C;
   --ui-theme-danger-soft: #FEE2E2;
-  --ui-theme-success: #166534;
-  --ui-theme-success-soft: #E8F5E9;
-  --ui-theme-warning: #854D0E;
+  --ui-theme-success: #146342;
+  --ui-theme-success-soft: #E6F4EE;
+  --ui-theme-warning: #8A5412;
   --ui-theme-warning-soft: #FEF3C7;
-  --ui-theme-info: #1E40AF;
+  --ui-theme-info: #1D4ED8;
   --ui-theme-info-soft: #DBEAFE;
-  --ui-theme-pending: #854D0E;
-  --ui-theme-review: #1E40AF;
-  --ui-theme-verified: #166534;
-  --ui-theme-manual: #565A4F;
+  --ui-theme-pending: #8A5412;
+  --ui-theme-review: #1D4ED8;
+  --ui-theme-verified: #146342;
+  --ui-theme-manual: #59636B;
   --ui-theme-shadow: var(--ka-shadow-card);
   --ui-theme-shadow-elevated: var(--ka-shadow-popover);
-  --ui-theme-scrim: rgb(20 26 22 / 48%);
+  --ui-theme-scrim: rgb(16 18 20 / 50%);
   --ui-theme-overlay: var(--ka-surface);
   --ui-theme-inset: var(--ka-subtle);
   --ui-theme-selection: var(--ka-accent-soft);
   --ui-theme-interactive: var(--ka-subtle);
-  --ui-theme-inverse: #1C3A32;
+  --ui-theme-inverse: #141A1C;
   --ui-theme-tertiary: var(--ka-text-muted);
-  --ui-theme-inverse-ink: #F4F1EA;
-  --ui-theme-link: var(--ka-bronze);
+  --ui-theme-inverse-ink: #F1F3F4;
+  --ui-theme-link: var(--ka-accent);
   --ui-theme-placeholder: var(--ka-text-muted);
   --ui-theme-icon: var(--ka-text-muted);
   --ui-theme-disabled: var(--ka-text-muted);
@@ -180,29 +181,29 @@
   --ui-shadow-panel: var(--ui-theme-shadow);
   --ui-shadow-overlay: var(--ui-theme-shadow-elevated);
 
-  --ui-chart-1: #1C3A32;
-  --ui-chart-2: #826338;
-  --ui-chart-3: #176F67;
-  --ui-chart-4: #565A4F;
+  --ui-chart-1: #176B58;
+  --ui-chart-2: #855D1E;
+  --ui-chart-3: #2563EB;
+  --ui-chart-4: #59636B;
 
   --ui-rail-bg: var(--ka-rail);
   --ui-rail-surface: #FFFFFF;
-  --ui-rail-hover: #E5E1D6;
-  --ui-rail-active-bg: #E2EBE6;
+  --ui-rail-hover: #E5E8EB;
+  --ui-rail-active-bg: #FFFFFF;
   --ui-rail-ink: var(--ka-text);
   --ui-rail-muted: var(--ka-text-muted);
   --ui-rail-border: var(--ka-border);
-  --ui-rail-gold: var(--ka-bronze);
+  --ui-rail-gold: var(--ka-accent);
 
-  /* Studio Atelier Tokens (Light Mode default for Atelier Studio) */
-  --ui-studio-canvas: #EAE6DC;
+  /* Studio Workbench Light Mode */
+  --ui-studio-canvas: #ECEEF0;
   --ui-studio-panel: #FFFFFF;
-  --ui-studio-ink: #242720;
-  --ui-studio-muted: #565A4F;
-  --ui-studio-border: #E4E1D8;
-  --ui-studio-accent: #1C3A32;
+  --ui-studio-ink: #141A1C;
+  --ui-studio-muted: #59636B;
+  --ui-studio-border: #DFE3E6;
+  --ui-studio-accent: #176B58;
   --ui-studio-on-accent: #FFFFFF;
-  --ui-studio-focus: #176F67;
+  --ui-studio-focus: #176B58;
 
   /* Z-index layers */
   --ka-z-sticky: 20;
@@ -215,43 +216,43 @@
 }
 
 :root[data-density="compact"] {
-  --ui-control-min-height: 34px;
+  --ui-control-min-height: 32px;
   --ui-row-pad-y: 7px;
-  --ui-card-pad: clamp(10px, 1.5vw, 16px);
+  --ui-card-pad: clamp(10px, 1.3vw, 14px);
 }
 
 :root.dark,
 :root[data-color-mode="dark"] {
   color-scheme: dark;
 
-  --ka-canvas: #111310;
-  --ka-rail: #0C0E0C;
-  --ka-surface: #181B16;
-  --ka-surface-1: #181B16;
-  --ka-surface-2: #20241D;
-  --ka-surface-3: #262B23;
-  --ka-surface-elevated: var(--ka-surface-2);
-  --ka-subtle: #252922;
-  --ka-hover: #2A2F27;
-  --ka-pressed: #343930;
-  --ka-border: #2D322B;
-  --ka-border-subtle: #242822;
-  --ka-border-default: #30352E;
-  --ka-border-strong: #4A5247;
-  --ka-border-focus: #D6C093;
-  --ka-text: #F4F1EA;
-  --ka-text-muted: #ABA89E;
-  --ka-accent: #BDA575;
-  --ka-accent-hover: #CEB88A;
-  --ka-on-accent: #111310;
-  --ka-accent-soft: #2B281E;
-  --ka-bronze: #BDA575;
-  --ka-bronze-ornament: #BDA575;
-  --ka-bronze-soft: #2D271C;
-  --ka-shadow-subtle: 0 1px 2px rgb(0 0 0 / 28%);
-  --ka-shadow-card: 0 1px 3px rgb(0 0 0 / 26%), 0 8px 20px -8px rgb(0 0 0 / 42%);
-  --ka-shadow-popover: 0 12px 32px -4px rgb(0 0 0 / 54%), 0 0 0 1px rgb(255 255 255 / 6%);
-  --ka-shadow-modal: 0 28px 72px -12px rgb(0 0 0 / 70%), 0 0 0 1px rgb(255 255 255 / 8%);
+  --ka-canvas: #101214;
+  --ka-rail: #0B0D0F;
+  --ka-surface: #171A1D;
+  --ka-surface-1: #171A1D;
+  --ka-surface-2: #1D2125;
+  --ka-surface-3: #22272B;
+  --ka-surface-elevated: #22272B;
+  --ka-subtle: #22272B;
+  --ka-hover: #262C31;
+  --ka-pressed: #2F373D;
+  --ka-border: #2C343A;
+  --ka-border-subtle: #232A2F;
+  --ka-border-default: #2E373D;
+  --ka-border-strong: #46535C;
+  --ka-border-focus: #77D4B1;
+  --ka-text: #F1F3F4;
+  --ka-text-muted: #A4AEB7;
+  --ka-accent: #77D4B1;
+  --ka-accent-hover: #92DFC2;
+  --ka-on-accent: #0A1B16;
+  --ka-accent-soft: #163028;
+  --ka-bronze: #D9B675;
+  --ka-bronze-ornament: #D9B675;
+  --ka-bronze-soft: #2B2415;
+  --ka-shadow-subtle: 0 1px 2px rgb(0 0 0 / 24%);
+  --ka-shadow-card: 0 1px 3px rgb(0 0 0 / 28%);
+  --ka-shadow-popover: 0 14px 34px -4px rgb(0 0 0 / 56%), 0 0 0 1px rgb(255 255 255 / 7%);
+  --ka-shadow-modal: 0 28px 72px -12px rgb(0 0 0 / 74%), 0 0 0 1px rgb(255 255 255 / 9%);
 
   --ui-theme-canvas: var(--ka-canvas);
   --ui-theme-surface: var(--ka-surface);
@@ -259,7 +260,7 @@
   --ui-theme-raised: var(--ka-surface-elevated);
   --ui-theme-hover: var(--ka-hover);
   --ui-theme-pressed: var(--ka-pressed);
-  --ui-theme-disabled-bg: #20231E;
+  --ui-theme-disabled-bg: #1B1F23;
   --ui-theme-ink: var(--ka-text);
   --ui-theme-muted: var(--ka-text-muted);
   --ui-theme-border: var(--ka-border);
@@ -269,64 +270,64 @@
   --ui-theme-on-action: var(--ka-on-accent);
   --ui-theme-action-soft: var(--ka-accent-soft);
   --ui-theme-gold: var(--ka-bronze);
-  --ui-theme-gold-bright: #D6C093;
+  --ui-theme-gold-bright: #E5C88F;
   --ui-theme-gold-soft: var(--ka-bronze-soft);
-  --ui-theme-focus: #D6C093;
+  --ui-theme-focus: #77D4B1;
   --ui-theme-danger: #FCA5A5;
-  --ui-theme-danger-soft: #3D1717;
-  --ui-theme-success: #86EFAC;
-  --ui-theme-success-soft: #143321;
+  --ui-theme-danger-soft: #3D181A;
+  --ui-theme-success: #77D4B1;
+  --ui-theme-success-soft: #153126;
   --ui-theme-warning: #FCD34D;
-  --ui-theme-warning-soft: #352710;
+  --ui-theme-warning-soft: #332711;
   --ui-theme-info: #93C5FD;
-  --ui-theme-info-soft: #152A45;
+  --ui-theme-info-soft: #152942;
   --ui-theme-pending: #FCD34D;
   --ui-theme-review: #93C5FD;
-  --ui-theme-verified: #86EFAC;
-  --ui-theme-manual: #ABA89E;
+  --ui-theme-verified: #77D4B1;
+  --ui-theme-manual: #A4AEB7;
   --ui-theme-shadow: var(--ka-shadow-card);
   --ui-theme-shadow-elevated: var(--ka-shadow-popover);
-  --ui-theme-scrim: rgb(5 7 5 / 72%);
+  --ui-theme-scrim: rgb(5 7 9 / 76%);
   --ui-theme-overlay: var(--ka-surface-elevated);
   --ui-theme-inset: var(--ka-canvas);
   --ui-theme-selection: var(--ka-accent-soft);
   --ui-theme-interactive: var(--ka-subtle);
-  --ui-theme-inverse: #F4F1EA;
+  --ui-theme-inverse: #F1F3F4;
   --ui-theme-tertiary: var(--ka-text-muted);
-  --ui-theme-inverse-ink: #111310;
-  --ui-theme-link: var(--ka-bronze);
+  --ui-theme-inverse-ink: #101214;
+  --ui-theme-link: var(--ka-accent);
   --ui-theme-placeholder: var(--ka-text-muted);
   --ui-theme-icon: var(--ka-text-muted);
   --ui-theme-disabled: var(--ka-text-muted);
   --ui-theme-secondary-action: var(--ka-subtle);
   --ui-theme-on-secondary-action: var(--ka-text);
   --ui-theme-danger-action: #FCA5A5;
-  --ui-theme-on-danger-action: #3D1717;
+  --ui-theme-on-danger-action: #3D181A;
   --ui-theme-divider: var(--ka-border);
   --ui-theme-border-strong: var(--ka-border-strong);
 
-  --ui-chart-1: #BDA575;
-  --ui-chart-2: #93C5FD;
-  --ui-chart-3: #86EFAC;
-  --ui-chart-4: #ABA89E;
+  --ui-chart-1: #77D4B1;
+  --ui-chart-2: #D9B675;
+  --ui-chart-3: #93C5FD;
+  --ui-chart-4: #A4AEB7;
 
   --ui-rail-bg: var(--ka-rail);
   --ui-rail-surface: var(--ka-surface);
   --ui-rail-hover: var(--ka-hover);
-  --ui-rail-active-bg: var(--ka-bronze-soft);
+  --ui-rail-active-bg: var(--ka-surface-3);
   --ui-rail-ink: var(--ka-text);
   --ui-rail-muted: var(--ka-text-muted);
   --ui-rail-border: var(--ka-border);
-  --ui-rail-gold: var(--ka-bronze);
+  --ui-rail-gold: var(--ka-accent);
 
-  --ui-studio-canvas: #111310;
-  --ui-studio-panel: #1B1E19;
-  --ui-studio-ink: #F4F1EA;
-  --ui-studio-muted: #ABA89E;
-  --ui-studio-border: #30352E;
-  --ui-studio-accent: #BDA575;
-  --ui-studio-on-accent: #111310;
-  --ui-studio-focus: #D6C093;
+  --ui-studio-canvas: #0B0D0F;
+  --ui-studio-panel: #171A1D;
+  --ui-studio-ink: #F1F3F4;
+  --ui-studio-muted: #A4AEB7;
+  --ui-studio-border: #2C343A;
+  --ui-studio-accent: #77D4B1;
+  --ui-studio-on-accent: #0A1B16;
+  --ui-studio-focus: #77D4B1;
 }
 
 @media (prefers-reduced-motion: reduce) {

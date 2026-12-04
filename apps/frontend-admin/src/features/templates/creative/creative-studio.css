@@ -26,9 +26,9 @@
   --cs-rail: #141916;
   --cs-rail-ink: #f5f2ea;
   --cs-rail-muted: #b8bcb2;
-  --cs-display: var(--ui-font-display, "Cormorant Garamond", "Moul", Georgia, serif);
-  --cs-sans: var(--ui-font, "DM Sans", "Kantumruy Pro", "Noto Sans Khmer", system-ui, sans-serif);
-  --cs-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --cs-display: var(--ui-font-display, "Geist", "Kantumruy Pro", system-ui, sans-serif);
+  --cs-sans: var(--ui-font, "Geist", "Kantumruy Pro", "Noto Sans Khmer", system-ui, sans-serif);
+  --cs-mono: var(--ui-font-mono, "Geist Mono", ui-monospace, monospace);
   --cs-ease: cubic-bezier(0.23, 1, 0.32, 1);
   --cs-shadow-sm: 0 1px 2px rgb(26 29 23 / 5%);
   --cs-shadow-md: 0 8px 24px -6px rgb(26 29 23 / 10%), 0 0 0 1px rgb(26 29 23 / 5%);
@@ -847,6 +847,56 @@
 .cs-body.is-inspector-collapsed {
   grid-template-columns: 80px minmax(236px, 286px) minmax(280px, 1fr);
 }
+
+.cs-canvas-stack {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+  background: var(--cs-canvas);
+}
+.cs-canvas-stack .cs-canvas-stages {
+  margin: 0;
+  padding: 10px 12px 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--cs-panel);
+}
+.cs-canvas-stages .cs-stage-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.cs-workspace .cs-canvas-stages .cs-stage-btn {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  min-height: 46px;
+  min-width: 0;
+  padding-inline: 7px;
+  gap: 5px;
+  border-radius: 6px 6px 0 0;
+  border-block-end: 2px solid transparent;
+}
+.cs-workspace .cs-canvas-stages .cs-stage-btn[aria-pressed="true"] {
+  border-block-end-color: var(--cs-primary);
+  box-shadow: none;
+}
+.cs-canvas-stages .cs-stage-btn svg { flex: none; color: var(--cs-primary); }
+.cs-canvas-stages .cs-stage-label { white-space: normal; overflow-wrap: anywhere; }
+.cs-canvas-stages .cs-stage-num { width: auto; padding: 0 3px; background: transparent; font-family: var(--cs-mono); }
+@media (max-width: 1000px) {
+  .cs-workspace .cs-canvas-stages .cs-stage-btn { grid-template-columns: auto minmax(0, 1fr); }
+  .cs-canvas-stages .cs-stage-btn svg { display: none; }
+}
+.cs-view-modes {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 5px;
+  border-block: 1px solid var(--cs-line);
+  background: var(--cs-panel);
+}
+.cs-playhead.cs-playhead--paused { animation: none; }
 
 /* Left Atelier Tool Rail */
 .cs-rail {
@@ -1969,9 +2019,9 @@
   .cs-mobile-tabs > button { flex: 1; min-height: 44px; }
   .cs-body { grid-row: 4; grid-template-columns: 48px minmax(0, 1fr); min-height: 480px; height: auto; max-width: 100%; }
   .cs-body.is-inspector-collapsed { grid-template-columns: 48px minmax(0, 1fr); }
-  .cs-body[data-pane="library"] :is(.cs-canvas, .cs-right),
+  .cs-body[data-pane="library"] :is(.cs-canvas-stack, .cs-right),
   .cs-body[data-pane="canvas"] :is(.cs-library, .cs-right),
-  .cs-body[data-pane="inspector"] :is(.cs-library, .cs-canvas) { display: none; }
+  .cs-body[data-pane="inspector"] :is(.cs-library, .cs-canvas-stack) { display: none; }
   .cs-motion-footer { grid-row: 5; }
   .cs-rail button { width: 40px; min-height: 44px; }
   .cs-rail button span { display: none; }

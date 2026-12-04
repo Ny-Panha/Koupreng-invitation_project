@@ -3,9 +3,9 @@
   "date": "2026-11-05",
   "method": "Executed React route factories; layout/index at the same URL coalesced into one pattern. Runtime evidence is separate from historical modernization status.",
   "declaredCounts": {
-    "frontend-user": 112,
+    "frontend-user": 113,
     "frontend-admin": 31,
-    "total": 143
+    "total": 144
   },
   "routes": [
     {
@@ -767,6 +767,37 @@
         "docs/qa/batch11/test-results.md"
       ],
       "modernizationStatus": "VERIFIED COMPLETE",
+      "tiers": {
+        "A": "pending",
+        "B": "pending",
+        "C": "pending",
+        "D": "pending where applicable"
+      },
+      "remainingLimitations": [
+        "Source registration is not runtime or system-journey evidence."
+      ],
+      "effectiveAccessRequirement": "public"
+    },
+    {
+      "application": "frontend-user",
+      "routePattern": "/templates/birthday/la-vie",
+      "index": false,
+      "canonicalDestination": "/templates/birthday/la-vie",
+      "accessRequirement": "public",
+      "visibility": "public",
+      "requiredParameters": [],
+      "queryHashSemantics": "Template identity and existing preview/embed parameters remain in their own routes; external/provider state is not inferred.",
+      "existingComponent": "LaVieBirthdayPage",
+      "routeSource": "apps/frontend-user/src/app/routes/marketingRoutes.jsx",
+      "expectedStatus": "Guard or resolved destination with route-specific content",
+      "actualObservedStatus": "SOURCE_RECONCILED; runtime verification pending",
+      "automatedTest": [
+        "apps/frontend-user/src/app/batch11RouteInventory.test.jsx"
+      ],
+      "evidenceReference": [
+        "docs/qa/batch11/test-results.md"
+      ],
+      "modernizationStatus": "SOURCE_RECONCILED",
       "tiers": {
         "A": "pending",
         "B": "pending",
@@ -4671,7 +4702,7 @@
   ],
   "coverageNote": "Guard-only checks, route smoke, selected functional controls, real backend journeys and external verification are distinct. See test-results.md and remaining-gaps.md.",
   "summary": {
-    "sourceReconciledPatterns": 135,
+    "sourceReconciledPatterns": 136,
     "anonymousGuardPatterns": 106,
     "contentOrDestinationSmokePatterns": 77,
     "functionalPatterns": 22,
@@ -4679,7 +4710,7 @@
     "historicalNotImplementedModernizationRows": 87,
     "routeContentOrFallbackSmokePatterns": 30,
     "destinationOrContainerOnlyPatterns": 47,
-    "pendingDedicatedRouteSmokePatterns": 105,
+    "pendingDedicatedRouteSmokePatterns": 106,
     "legacyAliasDestinationPatterns": 34
   },
   "extensions": [

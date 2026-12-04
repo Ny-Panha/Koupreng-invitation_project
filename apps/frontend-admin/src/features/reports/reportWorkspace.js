@@ -22,6 +22,7 @@ const copy = {
   exportReport: ["នាំចេញ", "Export report"],
   printPreview: ["មើលគំរូបោះពុម្ព", "Print preview"],
   saveView: ["រក្សាទុកតម្រង", "Save view"],
+  source: ["ប្រភព", "Source"],
   moreFilters: ["តម្រងទិន្នន័យ", "More filters"],
   clearFilters: ["សម្អាតតម្រង", "Clear filters"],
   applyFilters: ["អនុវត្តតម្រង", "Apply filters"],
@@ -176,6 +177,11 @@ const copy = {
   ],
 };
 const statuses = {
+  ADMIN_GRANT: ["សិទ្ធិឥតគិតថ្លៃ", "Complimentary grant"],
+  PAID_ORDER: ["បញ្ជាទិញជាវ", "Subscription order"],
+  ADMIN_CREATED: ["បង្កើតដោយអ្នកគ្រប់គ្រង", "Admin-created"],
+  SELF_REGISTERED: ["ចុះឈ្មោះដោយខ្លួនឯង", "Self-registered"],
+  LEGACY_UNKNOWN: ["មិនស្គាល់ប្រភពចាស់", "Unknown legacy source"],
   ACTIVE: ["សកម្ម", "Active"],
   INACTIVE: ["អសកម្ម", "Inactive"],
   DISABLED: ["បានបិទ", "Disabled"],
@@ -227,7 +233,7 @@ export const valueLabel = (value, lang) =>
   EVENT_CATEGORIES.some((item) => item.key === value) ? eventTypeLabel(value, lang) : statuses[value]?.[lang === "en" ? 1 : 0] || String(value ?? "");
 export function displayValue(value, column, lang, row) {
   return value != null &&
-    /^(status|paymentStatus|moderationStatus|activeState|reconciliationOutcome|eventType|productType|classification|verificationResult|subscriptionStatus|category)$/.test(
+    /^(status|source|paymentStatus|moderationStatus|activeState|reconciliationOutcome|eventType|productType|classification|verificationResult|subscriptionStatus|category)$/.test(
       column.key,
     )
     ? valueLabel(value, lang)

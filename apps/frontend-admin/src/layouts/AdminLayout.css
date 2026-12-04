@@ -1,7 +1,7 @@
 /* Koupreng V8.0 — Atelier Signature Shell */
 .admin-shell, .admin-dialog, .admin-modal-dialog { font-family: var(--font-sans); line-height: 1.6; }
 .admin-shell {
-  --admin-bar-height: 56px;
+  --admin-bar-height: 50px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
@@ -12,7 +12,7 @@
 .admin-main {
   width: 100%;
   min-width: 0;
-  max-width: 1520px;
+  max-width: 1560px;
   margin-inline: auto;
   padding: var(--ui-space-4) var(--ui-page-gutter) var(--ui-space-12);
 }
@@ -66,9 +66,8 @@
   gap: 12px;
   min-height: calc(var(--admin-bar-height) + env(safe-area-inset-top));
   padding: 6px 24px;
-  border-bottom: 1px solid var(--ka-border-subtle);
-  background: color-mix(in srgb, var(--ka-surface-1) 92%, transparent);
-  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--ka-border-default);
+  background: var(--ka-surface-1);
 }
 .admin-header-brand, .admin-header-actions, .admin-brand-link {
   display: flex;
@@ -120,7 +119,7 @@
 }
 .admin-command-placeholder { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-command-trigger kbd {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--ui-font-mono);
   font-size: 11px;
   padding: 1px 6px;
   border-radius: 5px;
@@ -295,27 +294,29 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 38px;
-  padding: 6px 10px;
+  min-height: 34px;
+  padding: 5px 10px;
   border: 1px solid transparent;
   border-inline-start-width: 2.5px;
   border-radius: var(--ui-radius-compact);
-  color: var(--ui-rail-ink);
-  font-size: 13.5px;
+  color: var(--ui-rail-muted);
+  font-size: 13px;
   font-weight: 500;
   text-decoration: none;
   transition: background-color var(--ka-dur-hover) var(--ka-ease-out), color var(--ka-dur-hover) var(--ka-ease-out);
 }
 .admin-nav-group a span { min-width: 0; overflow-wrap: anywhere; }
 .admin-nav-group svg { flex-shrink: 0; color: var(--ui-rail-muted); }
-.admin-nav-group a:hover { background: var(--ui-rail-hover); }
+.admin-nav-group a:hover { background: var(--ui-rail-hover); color: var(--ui-rail-ink); }
 .admin-nav-group a[aria-current="page"] {
-  border-inline-start-color: var(--ui-rail-gold);
+  border-color: var(--ka-border-default);
+  border-inline-start-color: var(--ka-accent);
   background: var(--ui-rail-active-bg);
-  color: var(--ui-rail-ink);
-  font-weight: 650;
+  color: var(--ka-text);
+  font-weight: 600;
+  box-shadow: var(--ka-shadow-subtle);
 }
-.admin-nav-group a[aria-current="page"] svg { color: var(--ui-rail-gold); }
+.admin-nav-group a[aria-current="page"] svg { color: var(--ka-accent); }
 
 .admin-rail-footer {
   margin-top: auto;

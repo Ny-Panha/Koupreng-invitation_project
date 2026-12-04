@@ -29,7 +29,13 @@ function broadcastCatalogChange() {
 
 export const adminService = {
   users: () => api.get("/v1/admin/users").then(unwrap),
+  customerDirectory: (params) => api.get("/v1/admin/customers", { params }).then(unwrap),
   createUser: (payload) => api.post("/v1/admin/users", payload).then(unwrap),
+  createCustomer: (payload) => api.post("/v1/admin/customers", payload).then(unwrap),
+  resetCustomerActivation: (userId, payload) => api.post(`/v1/admin/customers/${userId}/activation-reset`, payload).then(unwrap),
+  grantCatalog: () => api.get("/v1/admin/customers/grant-catalog").then(unwrap),
+  customerSubscriptions: (userId) => api.get(`/v1/admin/customers/${userId}/subscriptions`).then(unwrap),
+  changeSubscriptionGrant: (userId, payload) => api.post(`/v1/admin/customers/${userId}/subscription-grants`, payload).then(unwrap),
   user: (userId) => api.get(`/v1/admin/users/${userId}`).then(unwrap),
   userInvitations: (userId) => api.get(`/v1/admin/users/${userId}/invitations`).then(unwrap),
   activateUser: (userId) => api.patch(`/v1/admin/users/${userId}/activate`, {}).then(unwrap),

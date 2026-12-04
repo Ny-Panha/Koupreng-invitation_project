@@ -273,7 +273,9 @@ export default function ReportAnalytics({ report, lang, onCategory }) {
     "topUsage",
     "topPurchases",
     "accountStatuses",
+    "accountSources",
     "activeStates",
+    "grantStates",
     "outcomes",
     "statuses",
   ])
@@ -290,7 +292,9 @@ export default function ReportAnalytics({ report, lang, onCategory }) {
             "outcomes",
             "creation",
             "eventCategoryBreakdown",
+            "accountSources",
             "accountStatuses",
+            "grantStates",
             "activeStates",
           ];
   groups.sort((a, b) => {

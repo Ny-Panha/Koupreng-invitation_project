@@ -56,7 +56,7 @@ export default function TemplateThumbnail({ src, alt, category = "TRADITIONAL", 
           </span>
           <span
             className="my-1.5 text-lg font-semibold tracking-wide"
-            style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+            style={{ fontFamily: "'Creative Cormorant Garamond', Georgia, serif" }}
           >
             {monogram}
           </span>

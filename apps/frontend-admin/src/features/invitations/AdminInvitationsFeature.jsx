@@ -48,7 +48,10 @@ export default function AdminInvitationsFeature() {
     const q = query.trim().toLowerCase();
     return (data || []).filter((inv) => {
       if (statusFilter !== "ALL" && String(inv.status || "").toUpperCase() !== statusFilter) return false;
-      if (moderationFilter !== "ALL" && String(inv.moderationStatus || "ACTIVE").toUpperCase() !== moderationFilter) return false;
+      const moderation = String(inv.moderationStatus || "ACTIVE").toUpperCase();
+      if (moderationFilter === "RESTRICTED_OR_HIDDEN") {
+        if (!["HIDDEN", "RESTRICTED"].includes(moderation)) return false;
+      } else if (moderationFilter !== "ALL" && moderation !== moderationFilter) return false;
       if (!q) return true;
       return [inv.id, inv.title, inv.slug, inv.eventType, inv.templateCode, inv.venueName, inv.ownerEmail]
         .filter(Boolean)
@@ -143,11 +146,6 @@ export default function AdminInvitationsFeature() {
 
       <AdminPageHeader
         title={en ? "Events & Invitations" : "កម្មវិធី និងសំបុត្រអញ្ជើញ"}
-        subtitle={
-          en
-            ? "Platform-wide event moderation, publication health, and owner navigation (private guest lists and gifts stay scoped)."
-            : "ការត្រួតពិនិត្យកម្មវិធី និងស្ថានភាពផ្សាយទូទាំងប្រព័ន្ធ (រក្សាភាពឯកជននៃបញ្ជីភ្ញៀវ)។"
-        }
         actions={
           <ActionButton variant="ghost" size="sm" onClick={reload}>
             <RefreshCw size={14} aria-hidden="true" />
@@ -156,11 +154,24 @@ export default function AdminInvitationsFeature() {
         }
       />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+        <section className="rounded-[var(--ui-radius-panel)] bg-[#172723] p-5 text-[#eaf5f0]" aria-labelledby="invitation-moderation-title">
+          <div className="flex items-center gap-2">
+            <ShieldAlert size={17} aria-hidden="true" />
+            <h2 id="invitation-moderation-title" className="text-sm font-semibold">{en ? "Moderation queue" : "ជួរត្រួតពិនិត្យ"}</h2>
+          </div>
+          <p className="my-3 font-mono text-3xl font-semibold">{data ? counts.hidden : "—"}</p>
+          <button type="button" className="min-h-9 text-start text-sm font-semibold text-[#a5e6d0] hover:underline"
+            disabled={!data} aria-pressed={moderationFilter === "RESTRICTED_OR_HIDDEN"}
+            onClick={() => { setStatusFilter("ALL"); setModerationFilter(moderationFilter === "RESTRICTED_OR_HIDDEN" ? "ALL" : "RESTRICTED_OR_HIDDEN"); }}>
+            {en ? "Show restricted and hidden invitations" : "មើលសំបុត្រដែលបានរឹតបន្តឹង និងលាក់"}
+          </button>
+        </section>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <StatCard label={en ? "Total events" : "កម្មវិធីសរុប"} value={counts.total} tone="bronze" icon={Calendar} />
         <StatCard label={en ? "Published" : "បានផ្សាយ"} value={counts.published} tone="emerald" icon={Globe} />
         <StatCard label={en ? "Drafts" : "សេចក្តីព្រាង"} value={counts.draft} tone="purple" icon={Lock} />
-        <StatCard label={en ? "Restricted / Hidden" : "បានលាក់ / រឹតបន្តឹង"} value={counts.hidden} tone="rose" icon={ShieldAlert} />
+        </div>
       </div>
 
       <section className="card space-y-4">
@@ -182,6 +193,7 @@ export default function AdminInvitationsFeature() {
               <option value="ALL">{en ? "All moderation" : "គ្រប់ស្ថានភាពត្រួតពិនិត្យ"}</option>
               <option value="ACTIVE">{en ? "Active" : "សកម្ម"}</option>
               <option value="HIDDEN">{en ? "Hidden" : "បានលាក់"}</option>
+              <option value="RESTRICTED_OR_HIDDEN">{en ? "Restricted or hidden" : "បានរឹតបន្តឹង ឬលាក់"}</option>
             </select>
           </div>
 

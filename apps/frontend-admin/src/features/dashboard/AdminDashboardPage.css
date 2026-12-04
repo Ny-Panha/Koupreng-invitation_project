@@ -1,15 +1,12 @@
-.admin-dashboard { display: grid; gap: var(--ui-space-4); min-width: 0; color: var(--ka-text); }
+.admin-dashboard { display: grid; gap: clamp(16px, 2vw, 28px); min-width: 0; color: var(--ka-text); }
 .dashboard-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--ui-space-4);
-  padding: clamp(16px, 2.2vw, 24px);
-  border: 1px solid var(--ka-border-default);
-  border-radius: var(--ui-radius-panel);
-  background: var(--ka-surface-1);
-  box-shadow: var(--ka-shadow-subtle);
+  padding: 4px 0 20px;
+  border-block-end: 1px solid var(--ka-border-default);
 }
 .dashboard-heading h1 {
   margin: 0;
@@ -40,7 +37,54 @@
 .dashboard-metric dd strong { display: block; font-size: 26px; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
 .dashboard-metric dd > span { display: block; margin-top: 4px; color: var(--ka-text-muted); font-size: 12px; line-height: 1.65; }
 .dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: var(--ui-space-4); }
-.dashboard-grid--operations { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.dashboard-command-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  align-items: stretch;
+  border: 1px solid var(--ka-border-default);
+  border-radius: 12px;
+  background: var(--ka-surface-1);
+  min-width: 0;
+}
+.dashboard-command-board > .dashboard-panel {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.dashboard-command-board > .dashboard-panel + .dashboard-panel { border-inline-start: 1px solid var(--ka-border-default); }
+.dashboard-command-board .dashboard-panel-header h2 { font-size: 18px; }
+.dashboard-command-board > .dashboard-receipts {
+  border-radius: 11px 0 0 11px;
+  background: var(--ka-surface-1);
+  box-shadow: inset 0 3px var(--ui-theme-action);
+}
+.dashboard-receipts .dashboard-panel-header { margin-bottom: 14px; }
+.dashboard-receipts .dashboard-empty { padding-block: 10px; }
+.dashboard-receipts .dashboard-period { background: var(--ui-theme-hover); color: var(--ui-theme-link); }
+.dashboard-studio-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: 10px;
+  background: #172321;
+  color: #e7f2ee;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background 140ms ease;
+}
+.dashboard-studio-link svg:first-child { color: #86d7bb; }
+.dashboard-studio-link svg:last-child { margin-inline-start: auto; }
+.dashboard-studio-link:hover { background: #233b35; color: #fff; }
+@media (max-width: 1080px) {
+  .dashboard-command-board, .dashboard-grid--insights { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-command-board > .dashboard-panel + .dashboard-panel {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--ka-border-default);
+  }
+  .dashboard-command-board > .dashboard-receipts { border-radius: 11px 11px 0 0; }
+}
 .dashboard-panel { display: flex; flex-direction: column; min-width: 0; padding: 20px; border: 1px solid var(--ka-border-default); border-radius: var(--ui-radius-panel); background: var(--ka-surface-1); box-shadow: var(--ka-shadow-subtle); }
 .dashboard-panel-header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 20px; }
 .dashboard-panel-header > div { flex: 1; min-width: min(180px, 100%); }
@@ -56,7 +100,13 @@
 .dashboard-receipt-table th:last-child, .dashboard-receipt-table td:last-child { text-align: right; }
 .dashboard-receipt-table tbody tr { border-top: 1px solid var(--ui-theme-border); }
 .dashboard-receipt-table tbody th { color: var(--ui-theme-muted); font-size: 13px; }
-.dashboard-receipt-table td { font-size: clamp(16px, 2vw, 22px); font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.dashboard-receipt-table tbody td {
+  font-family: var(--ui-font-mono);
+  font-size: clamp(18px, 2.5vw, 28px);
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
 .dashboard-payment-counts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0 8px; padding: 16px 0; border-block: 1px solid var(--ui-theme-border); }
 .dashboard-payment-counts > div + div { padding-left: 20px; border-left: 1px solid var(--ui-theme-border); }
 .dashboard-payment-counts dt { color: var(--ui-theme-muted); font-size: 12px; }

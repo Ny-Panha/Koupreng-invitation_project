@@ -1,5 +1,5 @@
 import { RefreshStatus } from "../../shared/ui/AdminSkeleton";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Download, Eye, Shield, UserPlus } from "lucide-react";
 import {
@@ -12,7 +12,6 @@ import {
   ErrorState,
   Loading,
   SearchInput,
-  StatCard,
   StatusBadge,
   Toast,
 } from "../../shared/ui";
@@ -20,6 +19,7 @@ import { useResource, useToast } from "../../shared/hooks";
 import { exportCsv, formatDate, readAuth } from "../../shared/utils";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import adminManagementService from "../../shared/api/adminService";
+import CustomerAccessDialog from "./CustomerAccessDialog";
 
 const EMPTY_CREATE_FORM = {
   fullName: "",
@@ -62,18 +62,35 @@ function calculatePasswordStrength(password) {
 export default function AdminUsersPage() {
   const { lang, t } = useAdminLanguage();
   const en = lang === "en";
-  const { data, setData, loading, refreshing, error, reload } = useResource(adminManagementService.users);
   const [query, setQuery] = useState("");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [busyId, setBusyId] = useState(null);
   const [busyCreate, setBusyCreate] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showCustomerModal, setShowCustomerModal] = useState(false);
   const [createForm, setCreateForm] = useState(EMPTY_CREATE_FORM);
   const [roleFilter, setRoleFilter] = useState("ALL");
   const [confirmModal, setConfirmModal] = useState(null);
   const [inspectedUser, setInspectedUser] = useState(null);
   const [maskEmails, setMaskEmails] = useState(false);
   const { toast, show, clear } = useToast();
+  const pageSize = 50;
+  const loadDirectory = useCallback(() => {
+    if (!adminManagementService.customerDirectory) return adminManagementService.users();
+    return adminManagementService.customerDirectory({
+      page: page - 1, size: pageSize, search: search.trim() || undefined,
+      status: statusFilter === "INACTIVE" ? "DISABLED" : statusFilter === "ALL" ? undefined : statusFilter,
+      role: roleFilter === "ALL" ? undefined : roleFilter,
+    });
+  }, [page, search, statusFilter, roleFilter]);
+  const { data, setData, loading, refreshing, error, reload } = useResource(loadDirectory);
+
+  useEffect(() => {
+    const timer = setTimeout(() => { setSearch(query); setPage(1); }, 220);
+    return () => clearTimeout(timer);
+  }, [query]);
 
   const currentUser = useMemo(() => readAuth()?.user || null, []);
 
@@ -105,6 +122,17 @@ export default function AdminUsersPage() {
   const pwdStrength = useMemo(() => calculatePasswordStrength(createForm.password), [createForm.password]);
 
   const counts = useMemo(() => {
+    if (data && !Array.isArray(data)) {
+      const { totalAccounts, activeAccounts, staffAccounts } = data;
+      return {
+        total: totalAccounts,
+        active: activeAccounts,
+        admins: staffAccounts,
+        inactive: Number.isFinite(totalAccounts) && Number.isFinite(activeAccounts)
+          ? totalAccounts - activeAccounts
+          : undefined,
+      };
+    }
     const rows = data || [];
     return {
       total: rows.length,
@@ -115,6 +143,7 @@ export default function AdminUsersPage() {
   }, [data]);
 
   const users = useMemo(() => {
+    if (data && !Array.isArray(data)) return data.accounts || [];
     const q = query.trim().toLowerCase();
     return (data || []).filter((user) => {
       const matchesRole =
@@ -132,18 +161,10 @@ export default function AdminUsersPage() {
     });
   }, [data, query, roleFilter, statusFilter]);
 
-  const [page, setPage] = useState(1);
-  const pageSize = 50;
-
-  useEffect(() => {
-    setPage(1);
-  }, [query, roleFilter, statusFilter]);
-
-  const totalPages = Math.ceil(users.length / pageSize) || 1;
-  const paginatedUsers = useMemo(
-    () => users.slice((page - 1) * pageSize, page * pageSize),
-    [users, page, pageSize]
-  );
+  const paged = data && !Array.isArray(data);
+  const resultTotal = paged ? data.total ?? users.length : users.length;
+  const totalPages = (paged ? data.totalPages : Math.ceil(users.length / pageSize)) || 1;
+  const paginatedUsers = paged ? users : users.slice((page - 1) * pageSize, page * pageSize);
 
   const executeUserUpdate = async (user, action, value) => {
     if (action === "deactivate" && isCurrentAccount(user)) {
@@ -157,7 +178,8 @@ export default function AdminUsersPage() {
       if (action === "activate") updated = await adminManagementService.activateUser(user.id);
       if (action === "deactivate") updated = await adminManagementService.deactivateUser(user.id);
       if (action === "role") updated = await adminManagementService.updateUserRole(user.id, value);
-      setData((current) => (current || []).map((item) => (item.id === user.id ? updated : item)));
+      if (paged) void reload();
+      else setData((current) => (current || []).map((item) => (item.id === user.id ? updated : item)));
       if (inspectedUser?.id === user.id) setInspectedUser(updated);
       show(t("users.toastSuccess", "User updated successfully"));
       setConfirmModal(null);
@@ -194,8 +216,8 @@ export default function AdminUsersPage() {
     exportCsv(
       `koupreng-users-${new Date().toISOString().slice(0, 10)}.csv`,
       ["ID", "Full Name", "Contact", "Role", "Status", "Joined At"],
-      users.map((u) => [u.id, u.fullName || "", u.email || u.phone || "", u.role, u.status, u.createdAt || ""]),
-      [["Generated (Asia/Phnom_Penh)", new Date().toISOString()], ["Total rows", String(users.length)]]
+      paginatedUsers.map((u) => [u.id, u.fullName || "", maskPii(u.email || u.phone, maskEmails), u.role, u.status, u.createdAt || ""]),
+      [["Generated (Asia/Phnom_Penh)", new Date().toISOString()], ["Page rows", String(paginatedUsers.length)]]
     );
     show(en ? "Users CSV exported (formula-safe)." : "បាននាំចេញឯកសារ CSV អ្នកប្រើប្រាស់ដោយសុវត្ថិភាព។");
   };
@@ -219,13 +241,13 @@ export default function AdminUsersPage() {
             </ActionButton>
             <ActionButton variant="ghost" size="sm" onClick={handleExport} disabled={!users.length}>
               <Download size={14} aria-hidden="true" />
-              <span>{en ? "Export CSV" : "នាំចេញ CSV"}</span>
+              <span>{en ? "Export page CSV" : "នាំចេញ CSV ទំព័រនេះ"}</span>
             </ActionButton>
             <ActionButton variant="ghost" size="sm" onClick={reload}>
               <span>{t("users.refresh", "Refresh")}</span>
             </ActionButton>
             <ActionButton
-              variant="primary"
+              variant="ghost"
               size="sm"
               onClick={() => {
                 setCreateForm({ ...EMPTY_CREATE_FORM });
@@ -235,16 +257,21 @@ export default function AdminUsersPage() {
               <UserPlus size={14} aria-hidden="true" />
               <span>{t("users.createAdminBtn", "Create Admin")}</span>
             </ActionButton>
+            <ActionButton variant="primary" size="sm" onClick={() => setShowCustomerModal(true)}>
+              <UserPlus size={14} aria-hidden="true" />
+              <span>{en ? "Create customer" : "បង្កើតអតិថិជន"}</span>
+            </ActionButton>
           </>
         }
       />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label={en ? "Total accounts" : "គណនីសរុប"} value={counts.total} tone="bronze" />
-        <StatCard label={en ? "Active accounts" : "គណនីសកម្ម"} value={counts.active} tone="emerald" />
-        <StatCard label={en ? "Admins & staff" : "អ្នកគ្រប់គ្រង & បុគ្គលិក"} value={counts.admins} tone="purple" />
-        <StatCard label={en ? "Deactivated" : "បានបិទ"} value={counts.inactive} tone="rose" />
-      </div>
+      <dl className="customer-directory-summary" aria-label={en ? "Account totals" : "ចំនួនគណនី"}>
+        {[[en ? "Total accounts" : "គណនីសរុប", counts.total], [en ? "Active accounts" : "គណនីសកម្ម", counts.active],
+          [en ? "Admins & staff" : "អ្នកគ្រប់គ្រង និងបុគ្គលិក", counts.admins], [en ? "Deactivated" : "បានបិទ", counts.inactive]]
+          .map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value ?? "—"}</dd></div>)}
+      </dl>
+
+      {showCustomerModal && <CustomerAccessDialog mode="create" onClose={() => setShowCustomerModal(false)} onSaved={reload} />}
 
       <AdminModal
         open={showCreateModal}
@@ -360,7 +387,7 @@ export default function AdminUsersPage() {
                   key={val}
                   type="button"
                   aria-pressed={statusFilter === val}
-                  onClick={() => setStatusFilter(val)}
+                  onClick={() => { setStatusFilter(val); setPage(1); }}
                   className={`px-2.5 py-1 text-xs font-semibold rounded-[calc(var(--ui-radius-control)-2px)] transition-colors cursor-pointer ${
                     statusFilter === val
                       ? "bg-[var(--ka-surface-1)] text-[var(--ka-text)] shadow-xs"
@@ -374,8 +401,7 @@ export default function AdminUsersPage() {
           </div>
 
           <span className="text-xs text-[var(--ui-theme-muted)] font-medium tabular-nums">
-            {users.length} {t("users.usersFound", "users")}
-            {data && users.length !== data.length ? ` (${t("users.filteredFrom", "filtered from")} ${data.length})` : ""}
+            {resultTotal} {t("users.usersFound", "users")}
           </span>
         </div>
 
@@ -392,7 +418,7 @@ export default function AdminUsersPage() {
               role="tab"
               aria-selected={roleFilter === value}
               className={`btn btn-sm ${roleFilter === value ? "btn-primary" : "btn-ghost"}`}
-              onClick={() => setRoleFilter(value)}
+              onClick={() => { setRoleFilter(value); setPage(1); }}
             >
               {label}
             </button>
@@ -414,6 +440,7 @@ export default function AdminUsersPage() {
                   <th>{t("users.colName", "Name")}</th>
                   <th>{t("users.colEmail", "Account (Email / Phone)")}</th>
                   <th>{t("users.colRole", "Role")}</th>
+                  <th>{en ? "Plan access" : "សិទ្ធិកញ្ចប់"}</th>
                   <th>{t("users.colStatus", "Status")}</th>
                   <th>{t("users.colJoined", "Joined")}</th>
                   <th className="text-right">{t("users.colActions", "Actions")}</th>
@@ -451,6 +478,11 @@ export default function AdminUsersPage() {
                         </span>
                       </td>
                       <td>
+                        <span className="customer-directory-plan">{user.activePlanName || "—"}</span>
+                        {user.subscriptionSource === "ADMIN_GRANT" && <small className="customer-muted">{en ? "Complimentary" : "ឥតគិតថ្លៃ"}</small>}
+                        {user.mustChangePassword && <small className="customer-muted">{en ? "Activation required" : "ត្រូវធ្វើឱ្យសកម្ម"}</small>}
+                      </td>
+                      <td>
                         <StatusBadge status={user.status} />
                       </td>
                       <td className="tabular-nums text-xs text-[var(--ui-theme-muted)]">
@@ -458,6 +490,9 @@ export default function AdminUsersPage() {
                       </td>
                       <td>
                         <div className="row-actions justify-end">
+                          {user.role === "USER" && <Link className="btn btn-ghost btn-sm" to={`/users/${user.id}?access=grant`}>
+                            {en ? "Plan" : "កញ្ចប់"}
+                          </Link>}
                           <button
                             type="button"
                             className="btn btn-ghost btn-sm"
@@ -502,7 +537,7 @@ export default function AdminUsersPage() {
             {totalPages > 1 && (
               <div className="flex items-center justify-between px-4 py-3 border-t border-[var(--ui-theme-border)] text-xs">
                 <span className="text-[var(--ui-theme-muted)] tabular-nums">
-                  {t("users.page", "Page")} {page} {t("users.of", "of")} {totalPages} ({users.length} {t("users.records", "total records")})
+                  {t("users.page", "Page")} {page} {t("users.of", "of")} {totalPages} ({resultTotal} {t("users.records", "total records")})
                 </span>
                 <div className="flex gap-2">
                   <button

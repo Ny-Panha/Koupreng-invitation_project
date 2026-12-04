@@ -15,7 +15,7 @@ describe("public template identity and truthful access", () => {
   });
   it("retains premium state without a price and labels local fallback as a demo", () => {
     expect(presentTemplate({ id: 4, code: "silk-heritage", premium: true }, "en")).toMatchObject({ isPremium: true, live: true });
-    expect(presentTemplate(TEMPLATES[0], "en", false)).toMatchObject({ name: "Silk Heritage", live: false });
+    expect(presentTemplate(TEMPLATES.find(item => item.id === "silk-heritage"), "en", false)).toMatchObject({ name: "Silk Heritage", live: false });
   });
   it("prefers authentic Khmer template name over remote English name in Khmer mode", () => {
     const remoteWithEnglishOnly = {

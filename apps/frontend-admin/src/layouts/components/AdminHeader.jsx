@@ -148,13 +148,13 @@ export default function AdminHeader({
           type="button"
           onClick={onOpenPalette}
           className="admin-command-trigger"
-          aria-label={en ? "Open command search (Ctrl+K)" : "បើកស្វែងរករហ័ស (Ctrl+K)"}
+          aria-keyshortcuts="Control+k Meta+k"
         >
           <Search size={15} aria-hidden="true" />
           <span className="admin-command-placeholder">
             {en ? "Search workspace, studio, or jump…" : "ស្វែងរកទំព័រ ឬពាក្យបញ្ជា…"}
           </span>
-          <kbd>⌘K</kbd>
+          <kbd aria-hidden="true">⌘K</kbd>
         </button>
       )}
 

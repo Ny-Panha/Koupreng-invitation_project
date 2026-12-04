@@ -146,7 +146,7 @@ describe("Phase 4 Reconciliation & Customer Subscriptions", () => {
     await waitFor(() => {
       expect(screen.getByText("Sokha Chan")).toBeInTheDocument();
       expect(screen.getByText("SUB-PRO-12")).toBeInTheDocument();
-      expect(screen.getByText(/Frozen Snapshot & Role Boundaries/i)).toBeInTheDocument();
+      expect(screen.getByRole("group", { name: "Subscription source" })).toBeInTheDocument();
     });
   });
 });

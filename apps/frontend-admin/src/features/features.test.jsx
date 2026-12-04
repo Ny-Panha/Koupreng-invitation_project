@@ -93,8 +93,8 @@ describe("Domain Feature Modules", () => {
     }
 
     fireEvent.click(screen.getByRole("tab", { name: /users|អ្នកប្រើប្រាស់/i }));
+    expect(await screen.findByText("Sophea User")).toBeInTheDocument();
     expect(screen.queryByText("Koupreng Admin")).not.toBeInTheDocument();
-    expect(screen.getByText("Sophea User")).toBeInTheDocument();
   });
 
   it("offers only admin roles in the create-admin role dropdown", async () => {

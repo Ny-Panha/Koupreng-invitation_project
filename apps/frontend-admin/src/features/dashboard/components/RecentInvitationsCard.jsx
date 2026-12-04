@@ -14,7 +14,7 @@ export default function RecentInvitationsCard({ lang = "km", invitations = [] })
           <h2 id="dashboard-invitations-title">{en ? "Recent invitations" : "សំបុត្រអញ្ជើញថ្មីៗ"}</h2>
           <p>{en ? "The latest invitations on the platform." : "សំបុត្រអញ្ជើញចុងក្រោយក្នុងប្រព័ន្ធ។"}</p>
         </div>
-        <Link to="/reports" className="dashboard-text-link" aria-label={en ? "View invitation reports" : "មើលរបាយការណ៍សំបុត្រអញ្ជើញ"}>
+        <Link to="/reports?report=invitations" className="dashboard-text-link">
           {en ? "Reports" : "របាយការណ៍"}<ArrowUpRight size={16} aria-hidden="true" />
         </Link>
       </div>

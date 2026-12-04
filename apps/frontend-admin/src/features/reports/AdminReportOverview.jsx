@@ -5,6 +5,7 @@ import { BookmarkPlus, Printer, RefreshCw, CircleAlert, X } from "lucide-react";
 import { ActionButton, AdminPageHeader } from "../../shared/ui/AdminUI";
 import adminService from "../../shared/api/adminService";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
+import { readAuth } from "../../shared/utils";
 import {
   reportLabel,
   reportPreset,
@@ -31,17 +32,20 @@ export default function AdminReportOverview() {
   const { lang } = useAdminLanguage(),
     text = (key) => workspaceText(key, lang);
   const [urlParams, setParams] = useSearchParams();
-  const [defaults] = useState(() => reportPreset("last30"));
   const params = useMemo(() => {
     const next = new URLSearchParams(urlParams);
     if (!next.has("from") && !next.has("to")) {
+      const requested = next.get("preset");
+      const preset = ["today", "last7", "last30", "last90", "thisMonth", "thisYear"].includes(requested)
+        ? requested : "last30";
+      const defaults = reportPreset(preset);
       next.set("from", defaults.from);
       next.set("to", defaults.to);
-      next.set("preset", "last30");
+      next.set("preset", preset);
     } else if (!next.has("preset")) next.set("preset", "custom");
     if (!next.has("report")) next.set("report", "executive");
     return next;
-  }, [urlParams, defaults]);
+  }, [urlParams]);
   const [definitions, setDefinitions] = useState(null),
     [definitionError, setDefinitionError] = useState("");
   const [snapshot, setSnapshot] = useState(null),
@@ -52,10 +56,13 @@ export default function AdminReportOverview() {
     [feedback, setFeedback] = useState(""),
     [exportFailed, setExportFailed] = useState(false),
     [preview, setPreview] = useState(null);
+  const reportOwner = readAuth()?.user?.id;
+  const savedViewsKey = reportOwner == null ? null : `koupreng.admin.report.savedViews.${reportOwner}`;
   const [savedViews, setSavedViews] = useState(() => {
     try {
-      const raw = localStorage.getItem("koupreng.admin.report.savedViews");
-      return raw ? JSON.parse(raw) : [];
+      const raw = savedViewsKey ? localStorage.getItem(savedViewsKey) : null;
+      const stored = raw ? JSON.parse(raw) : [];
+      return Array.isArray(stored) ? stored : [];
     } catch {
       return [];
     }
@@ -164,7 +171,7 @@ export default function AdminReportOverview() {
     const next = [entry, ...savedViews.filter((v) => v.search !== entry.search)].slice(0, 6);
     setSavedViews(next);
     try {
-      localStorage.setItem("koupreng.admin.report.savedViews", JSON.stringify(next));
+      if (savedViewsKey) localStorage.setItem(savedViewsKey, JSON.stringify(next));
     } catch {
       /* Session-only view persistence remains functional. */
     }
@@ -173,7 +180,7 @@ export default function AdminReportOverview() {
     const next = savedViews.filter((v) => v.id !== id);
     setSavedViews(next);
     try {
-      localStorage.setItem("koupreng.admin.report.savedViews", JSON.stringify(next));
+      if (savedViewsKey) localStorage.setItem(savedViewsKey, JSON.stringify(next));
     } catch {
       /* Ignore storage failure. */
     }
@@ -383,6 +390,7 @@ export default function AdminReportOverview() {
           </ActionButton>
         </div>
       )}
+      <div className="kr-workbench">
       {definitions && (
         <ReportNavigation
           definitions={definitions}
@@ -391,6 +399,8 @@ export default function AdminReportOverview() {
           lang={lang}
         />
       )}
+      <div className="kr-workbench-body">
+      {definition && <h2 className="kr-report-title">{reportLabel(definition, lang)}</h2>}
       {savedViews.length > 0 && (
         <div className="report-saved-views" aria-label={lang === "en" ? "Saved report views" : "តម្រងដែលបានរក្សាទុក"}>
           {savedViews.map((view) => (
@@ -460,6 +470,8 @@ export default function AdminReportOverview() {
           {ledger}
         </>
       )}
+      </div>
+      </div>
       {preview && (
         <ReportPrintPreviewModal
           preview={preview}
