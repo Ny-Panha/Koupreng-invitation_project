@@ -625,8 +625,10 @@
 }
 .report-chart-focus-readout:empty { background: transparent; border-color: transparent; }
 .report-time-facet svg {
+  display: block;
   width: 100%;
   height: auto;
+  max-block-size: 310px;
   overflow: visible;
 }
 .report-time-facet svg text {

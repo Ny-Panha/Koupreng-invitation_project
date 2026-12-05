@@ -112,14 +112,14 @@ test('admin drawer search, current location and navigation focus work at 320px',
   const trigger = page.getByRole('button', { name: 'Open navigation' });
   await trigger.click();
   const menu = page.getByRole('dialog', { name: 'Admin navigation' });
-  await expect(menu.getByRole('link', { name: 'Overview dashboard' })).toHaveAttribute('aria-current', 'page');
+  await expect(menu.getByRole('link', { name: 'Dashboard', exact: true })).toHaveAttribute('aria-current', 'page');
   await menu.getByRole('searchbox').fill('xyz-unmatched');
   await expect(menu.getByRole('status')).toBeVisible();
-  await menu.getByRole('searchbox').fill('users');
-  await menu.getByRole('link', { name: 'Users', exact: true }).click();
+  await menu.getByRole('searchbox').fill('customers');
+  await menu.getByRole('link', { name: 'Customers', exact: true }).click();
   await expect(page).toHaveURL(/\/users$/);
   await expect(page.locator('#admin-main')).toBeFocused();
-  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Users');
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Customers');
   await trigger.click(); await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
   expect(state.writes).toEqual([]);

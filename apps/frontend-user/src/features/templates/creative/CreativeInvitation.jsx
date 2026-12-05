@@ -415,12 +415,12 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const openingButton = useRef(null);
   const skipButton = useRef(null);
   const navigateToContent = useRef(false);
+  const hidden = new Set(overrides.hidden || []);
+  const visible = visibleNodes(document.components, hidden);
   const coverFocus = Boolean(editor && stage === "cover" && (opening || visible.some(node => ["ORNATE_COVER", "HERO_COVER", "PALACE_STAGE"].includes(node.type))));
   const openingFocus = Boolean(editor && stage === "opening" && opening);
   const heldOpen = forceOpen === true || (editor && !coverFocus && !openingFocus) || (!opening && !coverFocus);
   const motionOff = overrides.motion === false || paused || (editor && !replay && !botanical && !openingFocus);
-  const hidden = new Set(overrides.hidden || []);
-  const visible = visibleNodes(document.components, hidden);
   const appearing = botanical || palace ? visible : [];
   const introCover = botanical ? appearing.find(node => node.type === "ORNATE_COVER") : undefined;
   const palaceStage = palace ? appearing.find(node => node.type === "PALACE_STAGE") : undefined;

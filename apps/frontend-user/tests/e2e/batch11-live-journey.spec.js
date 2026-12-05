@@ -19,36 +19,71 @@ test("real owner UI publish, guest RSVP, scanner and admin report share persiste
   await expect(page).toHaveURL(/\/app\/events/);
   await page.goto("/app/events/new");
   await page.getByRole("button", { name: "Birthday", exact: true }).click();
+  const next = page.getByRole("button", { name: "Next", exact: true });
+  await next.click();
   const title = `Batch11 browser ${Date.now()}`;
-  await page.getByLabel("Event title", { exact: false }).fill(title);
-  await page.getByLabel("Celebrant name", { exact: false }).fill("Fictional Batch 11 host");
-  await page.getByLabel("Event date", { exact: false }).fill("2027-01-10");
-  await page.getByLabel("Event time", { exact: false }).fill("17:30");
-  await page.getByRole("textbox", { name: "Venue", exact: true }).fill("Fictional venue");
-  await page.getByLabel("Address (optional)").fill("Fictional Phnom Penh address");
-  await page.getByRole("button", { name: /^Select .*Event Essential$/ }).click();
+  await page.locator('[name="title"]').fill(title);
+  await page.locator('[name="hostName"]').fill("Fictional Batch 11 host");
+  await page.locator("#event-photo-input").setInputFiles({
+    name: "cover.png",
+    mimeType: "image/png",
+    buffer: await readFile(new URL("./support/fixtures/ticket-qr.png", import.meta.url)),
+  });
+  await next.click();
+  const futureDate = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+  await page.locator('[name="eventDate"]').fill(futureDate);
+  await page.locator('[name="eventTime"]').fill("17:30");
+  await page.locator('[name="venueName"]').fill("Fictional venue");
+  await page.locator('[name="venueAddress"]').fill("Fictional address, Phnom Penh");
+  await next.click();
+  await page.getByRole("button", { name: /^(Select|Selected) .*Event Essential$/ }).click();
+  await next.click();
   await page.getByRole("button", { name: "Create event", exact: true }).click();
   await expect(page).toHaveURL(/\/app\/events\/\d+\/invitation/);
   const eventId = page.url().match(/events\/(\d+)/)[1];
-  await page.getByLabel("English Invitation message", { exact: true }).fill("Please join this fictional Batch 11 event.");
+  const venue = "Fictional Garden Venue";
+  const openEnglishFields = async () => {
+    await page.getByText("Invitation translations", { exact: true }).click();
+    await page.getByRole("button", { name: "Edit English", exact: true }).click();
+  };
+  await openEnglishFields();
+  await page.getByLabel("English Venue name", { exact: true }).fill(venue);
   await page.getByRole("button", { name: "Save details", exact: true }).click();
   await expect(page.getByText("Saved to event", { exact: true })).toBeVisible();
   await page.reload();
+  await openEnglishFields();
   await expect(page.getByLabel("English Event title", { exact: true })).toHaveValue(title);
+  await expect(page.getByLabel("English Venue name", { exact: true })).toHaveValue(venue);
   const ownerHeaders = { Authorization: `Bearer ${token}` };
   const guestResponse = await page.request.post(`/api/v1/invitations/${eventId}/guests`, { headers: ownerHeaders, data: { guestName: "Batch 11 fictional guest", seatCount: 2 } });
   expect(guestResponse.status()).toBe(201);
   const guest = (await guestResponse.json()).data;
   await page.getByRole("button", { name: "Review publication", exact: true }).click();
-  await page.getByRole("button", { name: "Confirm publication", exact: true }).click();
-  const view = page.getByRole("link", { name: "View invitation", exact: true });
+  const publication = page.getByRole("dialog", { name: "Review publication", exact: true });
+  const publicLink = publication.getByRole("radio", { name: /^Public link/ });
+  await publicLink.check();
+  await expect(publicLink).toBeChecked();
+  const publishResponse = page.waitForResponse(response => response.url().endsWith(`/invitations/${eventId}/publish`)
+    && response.request().method() === "PATCH", { timeout: 12_000 });
+  const confirm = publication.getByRole("button", { name: "Confirm publication", exact: true });
+  const acceptVisibilityChange = async () => {
+    await confirm.click();
+    const accessChange = page.getByRole("dialog", { name: "Confirm Action", exact: true });
+    await expect(accessChange.getByText("Change who can access this invitation?", { exact: true })).toBeVisible();
+    await accessChange.getByRole("button", { name: /^(Confirm|Continue|OK)$/i }).click();
+  };
+  const [published] = await Promise.all([publishResponse, acceptVisibilityChange()]);
+  expect(published.status(), "Owner publication request").toBe(200);
+  const share = page.getByRole("dialog", { name: "Share invitation", exact: true });
+  await expect(share.getByText("Published", { exact: true })).toBeVisible();
+  const view = share.getByRole("link", { name: "View invitation", exact: true });
   await expect(view).toBeVisible();
   const slug = new URL(await view.getAttribute("href"), page.url()).pathname.split("/").at(-1);
   const guestContext = await browser.newContext();
   try {
     const guestPage = await guestContext.newPage();
     await guestPage.goto(`http://127.0.0.1:4175/i/${slug}?token=${encodeURIComponent(guest.inviteToken)}`);
-    await expect(guestPage.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    await expect(guestPage.getByRole("heading", { name: title, exact: true }).first()).toBeVisible();
     const rsvp = guestPage.waitForResponse(response => response.url().includes(`/guests/${guest.inviteToken}/rsvp`) && response.request().method() === "POST");
     await guestPage.getByRole("button", { name: "Submit RSVP", exact: true }).click();
     expect((await rsvp).status()).toBe(201);

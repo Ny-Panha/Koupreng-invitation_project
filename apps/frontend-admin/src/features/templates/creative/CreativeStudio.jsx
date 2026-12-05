@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from "@dnd-kit/core";
-import { AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowUp, BookOpen, Check, ChevronDown, Clock3, Copy, Eye, FileStack, Globe, Keyboard, LayoutGrid, Layers, Monitor, Moon, Palette, PanelRightClose, PanelRightOpen, Pause, Play, Plus, Redo2, Settings, Smartphone, Sparkles, Square, Sun, Tablet, Trash2, Type, Undo2, Upload, X } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, ArrowDown, ArrowLeft, ArrowUp, BookOpen, Check, ChevronDown, Clock3, Copy, Eye, FileStack, Globe, Keyboard, LayoutGrid, Layers, Minus, Monitor, Moon, Palette, PanelRightClose, PanelRightOpen, Pause, Play, Plus, Redo2, Settings, Smartphone, Sparkles, Square, Sun, Tablet, Trash2, Type, Undo2, Upload, X } from "lucide-react";
 import { useAdminLanguage } from "../../../app/providers/AdminLanguageProvider";
 import { ActionButton, AdminModal, ConfirmDialog } from "../../../shared/ui";
 import adminManagementService from "../../../shared/api/adminService";
@@ -180,7 +180,7 @@ function OpeningSettings({ document, update, assets, contract, preview, scrub, s
   </div>;
 }
 
-function StudioPaneDivider({ side, workspace, label, controls }) {
+function StudioPaneDivider({ side, workspace, label, controls, copy }) {
   const initial = side === "library" ? 224 : 258;
   const minimum = side === "library" ? 178 : 208;
   const maximum = 360;
@@ -204,35 +204,43 @@ function StudioPaneDivider({ side, workspace, label, controls }) {
     drag.current = null;
     workspace.current?.removeAttribute("data-resizing");
   };
-  return <div
-    className="cs-pane-divider"
-    data-side={side}
-    role="separator"
-    tabIndex={0}
-    aria-label={label}
-    aria-controls={controls}
-    aria-orientation="vertical"
-    aria-valuemin={minimum}
-    aria-valuemax={maximum}
-    aria-valuenow={width}
-    onKeyDown={onKeyboard}
-    onDoubleClick={() => resize(initial)}
-    onPointerDown={event => {
-      if (!event.isPrimary || event.button !== 0) return;
-      event.currentTarget.setPointerCapture(event.pointerId);
-      event.currentTarget.focus();
-      drag.current = { origin: event.clientX, width };
-      workspace.current?.setAttribute("data-resizing", "");
-    }}
-    onPointerMove={event => {
-      if (drag.current) resize(drag.current.width + (event.clientX - drag.current.origin) * direction);
-    }}
-    onPointerUp={event => {
-      if (drag.current) resize(drag.current.width + (event.clientX - drag.current.origin) * direction);
-      release();
-    }}
-    onLostPointerCapture={release}
-  />;
+  return <div className="cs-pane-rail">
+    <div
+      className="cs-pane-divider"
+      data-side={side}
+      role="separator"
+      tabIndex={0}
+      aria-label={label}
+      aria-controls={controls}
+      aria-orientation="vertical"
+      aria-valuemin={minimum}
+      aria-valuemax={maximum}
+      aria-valuenow={width}
+      onKeyDown={onKeyboard}
+      onDoubleClick={() => resize(initial)}
+      onPointerDown={event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        event.currentTarget.focus();
+        drag.current = { origin: event.clientX, width };
+        workspace.current?.setAttribute("data-resizing", "");
+      }}
+      onPointerMove={event => {
+        if (drag.current) resize(drag.current.width + (event.clientX - drag.current.origin) * direction);
+      }}
+      onPointerUp={event => {
+        if (drag.current) resize(drag.current.width + (event.clientX - drag.current.origin) * direction);
+        release();
+      }}
+      onLostPointerCapture={release}
+    />
+    <div className="cs-pane-adjustments" role="group" aria-label={label}>
+      <button type="button" aria-controls={controls} aria-label={copy("Narrow panel", "បង្រួមផ្ទាំង")}
+        onClick={() => resize(width - 24)} disabled={width === minimum}><Minus size={14} aria-hidden="true" /></button>
+      <button type="button" aria-controls={controls} aria-label={copy("Widen panel", "ពង្រីកផ្ទាំង")}
+        onClick={() => resize(width + 24)} disabled={width === maximum}><Plus size={14} aria-hidden="true" /></button>
+    </div>
+  </div>;
 }
 
 function Timeline({ rows, document, definitions, copy, select, selected, play, stop, playing, onScrubOpening, openingSeek }) {
@@ -828,7 +836,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
         </aside>
         </div>
         <StudioPaneDivider side="library" workspace={workspace} controls="studio-library-pane"
-          label={copy("Design library width", "ទទឹងបណ្ណាល័យរចនា")} />
+          label={copy("Design library width", "ទទឹងបណ្ណាល័យរចនា")} copy={copy} />
         <div className="cs-canvas-stack">
         <div className="cs-tool-cluster cs-view-modes" role="group" aria-label={copy("Preview mode", "របៀបមើលគំរូ")}>
           <button type="button" className="cs-mode-btn" aria-pressed={viewMode === "focus" && editing} onClick={() => { setViewMode("focus"); setEditing(true); stopPlayback(); setCompactView("canvas"); }}>
@@ -904,7 +912,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
         </div>
         {!inspectorCollapsed && <>
           <StudioPaneDivider side="inspector" workspace={workspace} controls="studio-inspector-pane"
-            label={copy("Component inspector width", "ទទឹងផ្ទាំងលក្ខណៈធាតុ")} />
+            label={copy("Component inspector width", "ទទឹងផ្ទាំងលក្ខណៈធាតុ")} copy={copy} />
           <aside className="cs-right" id="studio-inspector-pane" aria-label={copy("Component inspector", "លក្ខណៈធាតុ")}>
             <header className="cs-inspector-header"><h2>{copy("Inspector", "លក្ខណៈ")}</h2>
               {selected && <small>{optionLabel(device, copy)}</small>}

@@ -847,7 +847,39 @@
   grid-template-columns: var(--cs-library-pane-width) 8px minmax(260px, 1fr);
 }
 .cs-library-pane { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; }
+.cs-pane-rail { position: relative; min-height: 0; }
+.cs-pane-adjustments {
+  position: absolute;
+  inset-block-start: 34%;
+  inset-inline-start: 50%;
+  translate: -50%;
+  z-index: 5;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--cs-line);
+  border-radius: 7px;
+  background: var(--cs-panel);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease-out;
+}
+.cs-pane-rail:is(:hover, :focus-within) .cs-pane-adjustments {
+  opacity: 1;
+  pointer-events: auto;
+}
+.cs-pane-adjustments button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+}
+@media (hover: none) {
+  .cs-pane-rail .cs-pane-adjustments { opacity: 1; pointer-events: auto; }
+}
 .cs-pane-divider {
+  height: 100%;
   position: relative;
   z-index: 2;
   cursor: col-resize;
@@ -2041,7 +2073,7 @@
     min-height: 500px;
     height: auto;
   }
-  .cs-pane-divider { display: none; }
+  .cs-pane-rail { display: none; }
   .cs-body[data-pane="library"] :is(.cs-canvas-stack, .cs-right),
   .cs-body[data-pane="canvas"] :is(.cs-library-pane, .cs-right),
   .cs-body[data-pane="inspector"] :is(.cs-library-pane, .cs-canvas-stack) { display: none; }
