@@ -363,6 +363,7 @@ test.describe("Frontend User 2.0 cross-cutting architecture & Phase 15 acceptanc
   });
 
   test("Phase 15 Studio supports visibility selection, password guard, QR/Share Atelier, and Unpublish", async ({ page }) => {
+    test.setTimeout(60_000);
     const vp = page.viewportSize();
     test.skip(!vp || vp.width < 1024, "Desktop Studio workflow");
     const payloads = [];
@@ -371,16 +372,19 @@ test.describe("Frontend User 2.0 cross-cutting architecture & Phase 15 acceptanc
     await page.goto("/app/events/42/invitation", { waitUntil: "domcontentloaded" });
 
     const publishBtn = page.getByRole("button", { name: "Publish", exact: true });
-    await expect(publishBtn).toBeVisible();
+    await expect(publishBtn).toBeVisible({ timeout: 15_000 });
     await publishBtn.click();
     const dialog = page.getByRole("dialog", { name: "Review publication" });
     await expect(dialog).toBeVisible();
 
     await dialog.getByLabel(/Password protected/i).click();
     const confirmBtn = dialog.getByRole("button", { name: "Confirm publication" });
-    await expect(confirmBtn).toBeDisabled();
+    const pwInput = dialog.getByLabel("Invitation access password", { exact: true });
+    await confirmBtn.click();
+    await expect(pwInput).toBeFocused();
+    await expect(pwInput).toHaveAttribute("aria-invalid", "true");
+    expect(payloads).toEqual([]);
 
-    const pwInput = dialog.getByLabel("Invitation access password");
     await pwInput.fill("royal-2027");
     await expect(confirmBtn).toBeEnabled();
     await confirmBtn.click();
@@ -393,15 +397,17 @@ test.describe("Frontend User 2.0 cross-cutting architecture & Phase 15 acceptanc
     await expect(page.getByRole("link", { name: /WhatsApp/i })).toBeVisible();
 
     await page.getByRole("button", { name: /Visibility & password/i }).click();
-    await expect(dialog).toBeVisible();
-    await expect(dialog.locator("#publish-review-password")).toHaveValue("");
-    await expect(dialog.getByText(/A password is already configured on the server/i)).toBeVisible();
-    await dialog.getByLabel(/Public link/i).click();
-    await dialog.getByRole("button", { name: "Save access settings" }).click();
+    const access = page.getByRole("dialog", { name: "Guest access", exact: true });
+    await expect(access.getByLabel("Invitation access password", { exact: true })).toHaveValue("");
+    await expect(access.getByText(/A password is already configured on the server/i)).toBeVisible();
+    await access.getByRole("radio", { name: /^Public link/i }).check();
+    await access.getByRole("button", { name: "Save access settings" }).click();
     await expect.poll(() => payloads.some((p) => p.type === "update" && p.body.visibility === "PUBLIC" && !("accessPassword" in p.body))).toBe(true);
     await expect(page.locator(".studio-save-status")).toHaveAttribute("data-phase", "saved");
 
-    await page.getByRole("button", { name: "Unpublish invitation" }).click();
+    await page.getByRole("button", { name: "Share", exact: true }).click();
+    const sharing = page.getByRole("dialog", { name: "Share invitation", exact: true });
+    await sharing.getByRole("button", { name: "Unpublish invitation", exact: true }).click();
     const confirmDialog = page.getByRole("dialog", { name: /Unpublish invitation/i });
     await expect(confirmDialog).toBeVisible();
     await confirmDialog.getByRole("button", { name: /Confirm|Continue|Unpublish|OK|បញ្ជាក់/i }).click();
@@ -423,9 +429,13 @@ test.describe("Frontend User 2.0 cross-cutting architecture & Phase 15 acceptanc
 
     await dialog.getByLabel(/Password protected/i).click();
     const confirmBtn = dialog.getByRole("button", { name: "Confirm publication" });
-    await expect(confirmBtn).toBeDisabled();
+    const pwInput = dialog.getByLabel("Invitation access password", { exact: true });
+    await confirmBtn.click();
+    await expect(pwInput).toBeFocused();
+    await expect(pwInput).toHaveAttribute("aria-invalid", "true");
+    expect(payloads).toEqual([]);
 
-    await dialog.getByLabel(/Invitation access password/i).fill("settings-pass-2027");
+    await pwInput.fill("settings-pass-2027");
     await expect(confirmBtn).toBeEnabled();
     await confirmBtn.click();
 
@@ -443,9 +453,9 @@ test.describe("Frontend User 2.0 cross-cutting architecture & Phase 15 acceptanc
     expect(payloads.some((p) => p.type === "publish")).toBe(true);
 
     await page.getByRole("button", { name: /Visibility & password/i }).click();
-    await expect(dialog).toBeVisible();
-    await expect(dialog.locator("#publish-review-password")).toHaveValue("");
-    await expect(dialog.getByText(/A password is already configured on the server/i)).toBeVisible();
+    const access = page.getByRole("dialog", { name: "Guest access", exact: true });
+    await expect(access.getByLabel("Invitation access password", { exact: true })).toHaveValue("");
+    await expect(access.getByText(/A password is already configured on the server/i)).toBeVisible();
   });
 
   test("ProtectedInvitationGate clears stale token, renders visible password input + eye toggle, and respects 429 rate-limit feedback", async ({ page }) => {

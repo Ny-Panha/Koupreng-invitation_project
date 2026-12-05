@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import process from "node:process";
 
@@ -6,13 +7,22 @@ test.skip(!process.env.BATCH11_BROWSER_FIXTURES, "Requires the disposable MySQL 
 // Personalized URLs and disposable credentials must never enter Playwright traces.
 test.use({ trace: "off", screenshot: "off", video: "off" });
 
+// Keep disposable passwords out of Playwright locator diagnostics if a field is unavailable.
+async function enterPassword(field, password) {
+  try {
+    await field.fill(password);
+  } catch {
+    throw new Error("The disposable account password field was unavailable");
+  }
+}
+
 test("real owner UI publish, guest RSVP, scanner and admin report share persistent identity", async ({ page, browser }) => {
   test.setTimeout(150_000);
   const fixtures = JSON.parse(await readFile(process.env.BATCH11_BROWSER_FIXTURES, "utf8"));
   await page.addInitScript(() => localStorage.setItem("koupreng.lang", "en"));
   await page.goto("/login");
   await page.locator('input[autocomplete="username"]').fill(fixtures.owner.email);
-  await page.getByLabel("Password", { exact: true }).fill(fixtures.owner.password);
+  await enterPassword(page.getByLabel("Password", { exact: true }), fixtures.owner.password);
   const login = page.waitForResponse(response => response.url().endsWith("/auth/login") && response.request().method() === "POST");
   await page.locator('.auth-form button[type="submit"]').click();
   const token = (await (await login).json()).accessToken;
@@ -101,7 +111,7 @@ test("real owner UI publish, guest RSVP, scanner and admin report share persiste
   await page.evaluate(() => localStorage.setItem("koupreng.admin.lang", "en"));
   await page.reload();
   await page.locator("#identifier").fill(fixtures.admin.email);
-  await page.locator("#password").fill(fixtures.admin.password);
+  await enterPassword(page.locator("#password"), fixtures.admin.password);
   const adminLogin = page.waitForResponse(response => response.url().endsWith("/auth/login") && response.request().method() === "POST");
   await page.locator('button[type="submit"]').click();
   const adminToken = (await (await adminLogin).json()).accessToken;
@@ -111,4 +121,75 @@ test("real owner UI publish, guest RSVP, scanner and admin report share persiste
   expect((await report.json()).data.rows).toEqual([expect.objectContaining({ id: Number(eventId), title, guestCount: 1, rsvpCount: 1, checkedInCount: 1 })]);
   await page.goto(`http://127.0.0.1:4176/reports?report=invitations&search=${encodeURIComponent(title)}`);
   await expect(page.getByRole("heading", { name: "Reports & Analytics", exact: true })).toBeVisible();
+
+  await test.step("Admin creates a customer and complimentary access, then the customer activates it", async () => {
+    const id = randomUUID();
+    const email = `customer-${id}@koupreng.test`;
+    const password = `Kp!A9${id}`;
+    await page.goto("http://127.0.0.1:4176/users");
+    await page.getByRole("button", { name: "Create customer", exact: true }).click();
+    const create = page.getByRole("dialog", { name: "Create customer", exact: true });
+    await create.getByLabel("Full name", { exact: true }).fill("Fictional customer");
+    await create.getByLabel("Email", { exact: true }).fill(email);
+    await create.getByRole("radio", { name: /^Basic\b/i }).check();
+    await create.getByLabel("Duration in days").fill("14");
+    await create.getByLabel("Reason", { exact: true }).fill("Disposable browser verification");
+    const createdResponse = page.waitForResponse(response => response.url().endsWith("/admin/customers")
+      && response.request().method() === "POST");
+    const [created] = await Promise.all([
+      createdResponse,
+      create.getByRole("button", { name: "Create customer", exact: true }).click(),
+    ]);
+    expect(created.status(), "Customer creation status").toBe(201);
+    expect(created.headers()["cache-control"]).toContain("no-store");
+    const { customer, subscription, temporaryPassword } = (await created.json()).data;
+    expect(customer.role).toBe("USER");
+    expect(subscription).toMatchObject({ grantSource: "ADMIN_GRANT", paymentStatus: "NOT_REQUIRED" });
+    expect(Boolean(temporaryPassword), "The initial response contains a generated credential").toBe(true);
+    const receipt = page.getByRole("dialog", { name: "Activation receipt", exact: true });
+    await expect(receipt.getByText("Password change required", { exact: true })).toBeVisible();
+    await expect(receipt.getByLabel("Temporary password", { exact: true })).toHaveText(/^•+$/);
+    await receipt.getByRole("button", { name: "Done", exact: true }).click();
+    await expect(receipt).toHaveCount(0);
+    expect(await page.evaluate(secret => [...Object.values(localStorage), ...Object.values(sessionStorage)]
+      .some(value => value.includes(secret)), temporaryPassword), "Admin storage excludes the temporary password").toBe(false);
+
+    const customerContext = await browser.newContext();
+    try {
+      await customerContext.addInitScript(() => localStorage.setItem("koupreng.lang", "en"));
+      const customerPage = await customerContext.newPage();
+      await customerPage.goto("http://127.0.0.1:4175/login");
+      const signIn = async secret => {
+        await customerPage.locator('input[autocomplete="username"]').fill(email);
+        await enterPassword(customerPage.getByLabel("Password", { exact: true }), secret);
+        const response = customerPage.waitForResponse(res => res.url().endsWith("/auth/login")
+          && res.request().method() === "POST");
+        const [result] = await Promise.all([response, customerPage.locator('.auth-form button[type="submit"]').click()]);
+        return result;
+      };
+      const initial = await signIn(temporaryPassword);
+      expect(initial.status()).toBe(200);
+      const activation = await initial.json();
+      expect(activation.user.mustChangePassword).toBe(true);
+      const newPassword = customerPage.getByLabel("New password", { exact: true });
+      await expect(newPassword).toBeFocused();
+      expect(await customerPage.evaluate(({ secret, token }) => [...Object.values(localStorage), ...Object.values(sessionStorage)]
+        .some(value => value.includes(secret) || value.includes(token)), { secret: temporaryPassword, token: activation.accessToken }),
+      "User storage excludes the temporary password and activation token").toBe(false);
+      await enterPassword(newPassword, password);
+      await enterPassword(customerPage.getByLabel("Confirm new password", { exact: true }), password);
+      await customerPage.getByRole("button", { name: "Set password", exact: true }).click();
+      await expect(customerPage.getByText("Password changed. Sign in with your new password.", { exact: true })).toBeVisible();
+      const activated = await signIn(password);
+      expect(activated.status()).toBe(200);
+      const session = await activated.json();
+      expect(session.user.mustChangePassword).toBe(false);
+      await expect(customerPage).toHaveURL(/\/app\/events/);
+      const access = await customerPage.request.get("http://127.0.0.1:4175/api/v1/me/entitlements", { headers: { Authorization: `Bearer ${session.accessToken}` } });
+      expect(access.status()).toBe(200);
+      expect((await access.json()).data.packagePlan.code).toBe("BASIC");
+    } finally {
+      await customerContext.close();
+    }
+  });
 });
