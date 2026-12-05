@@ -80,7 +80,7 @@ describe("event navigation", () => {
   it("opens a modal mobile menu, isolates the page and restores focus on Escape", async () => {
     media(false); show(); await screen.findByText("Selected event 101");
     expect(screen.queryByRole("navigation", { name: "Event navigation" })).toBeNull();
-    const trigger = screen.getByRole("button", { name: "Toggle modules menu" }); trigger.focus(); fireEvent.click(trigger);
+    const trigger = screen.getByRole("button", { name: "Tools: Toggle modules menu" }); trigger.focus(); fireEvent.click(trigger);
     const dialog = await screen.findByRole("dialog", { name: "Event navigation" });
     expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(document.body.style.overflow).toBe("hidden");

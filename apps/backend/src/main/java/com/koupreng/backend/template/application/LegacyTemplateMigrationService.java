@@ -231,9 +231,11 @@ public class LegacyTemplateMigrationService {
 
     private static List<String> resolveSectionTypes(JsonNode legacyConfig, boolean premium) {
         LinkedHashSet<String> resolved = new LinkedHashSet<>();
-        JsonNode sectionList = legacyConfig != null && legacyConfig.has("enabledSections")
-                ? legacyConfig.get("enabledSections")
-                : (legacyConfig != null && legacyConfig.has("sections") ? legacyConfig.get("sections") : null);
+        JsonNode sectionList = null;
+        if (legacyConfig != null) {
+            sectionList = legacyConfig.has("enabledSections")
+                    ? legacyConfig.get("enabledSections") : legacyConfig.get("sections");
+        }
 
         if (sectionList != null && sectionList.isArray()) {
             for (JsonNode entry : sectionList) {

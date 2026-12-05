@@ -230,12 +230,15 @@ export async function assertRouteContract(page, contract, state) {
     case 'events': await visible('.event-card'); await text('Dara & Sophea'); await expect(page.locator('.events-create-btn')).toBeVisible(); await expect(page.locator('.events-create-btn')).toHaveAttribute('href','/app/events/new'); break;
     case 'create-event': {
       await heading(copy('Create an event', 'បង្កើតកម្មវិធី'));
-      await page.getByRole('button', { name: copy('Wedding', 'អាពាហ៍ពិពាហ៍'), exact: true }).click();
+      const wedding = page.getByRole('button', { name: copy('Wedding', 'អាពាហ៍ពិពាហ៍'), exact: true });
+      await wedding.click();
       const next = page.getByRole('button', { name: copy('Next', 'បន្ត'), exact: true });
       await next.click();
       await heading(copy('Event essentials', 'ព័ត៌មានកម្មវិធី'));
       await visible('#event-title');
       await expect(next).toBeVisible();
+      await page.getByRole('button', { name: copy('Back', 'ថយក្រោយ'), exact: true }).click();
+      await expect(wedding).toBeVisible();
       break;
     }
     case 'dashboard':

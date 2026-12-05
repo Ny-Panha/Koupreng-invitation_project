@@ -168,14 +168,17 @@ function VerifiedWorkspace({ eventId }) {
         <div className="event-workspace-content" id="event-module-content" tabIndex={-1}>{!allowed(currentModule) && !studioRecovery ? <div className="workspace-page" role="alert"><p>{en ? 'You do not have permission for this event section.' : 'អ្នកមិនមានសិទ្ធិចូលផ្នែកកម្មវិធីនេះទេ។'}</p><Link className="workspace-button" to={eventPath(eventId)}>{en ? 'Event overview' : 'ទិដ្ឋភាពកម្មវិធី'}</Link></div> : !owner && currentModule === '' ? <main className="workspace-page"><h1>{state.event.title}</h1><p>{en ? 'Shared event. Available tools follow your accepted team role and the owner’s current package.' : 'កម្មវិធីចែករំលែក។ ឧបករណ៍អាស្រ័យលើតួនាទីក្រុម និងកញ្ចប់បច្ចុប្បន្នរបស់ម្ចាស់។'}</p><p>{state.event.eventDate} · {state.event.venueName}</p><div className="workspace-actions">{ALL_EVENT_LINKS.filter(item => item.path && allowed(item.path)).map(item => <Link key={item.path} className="workspace-button" to={eventPath(eventId, item.path)}>{item[en ? 'en' : 'km']}</Link>)}</div></main> : <Suspense fallback={<RouteLoadingSkeleton />}><Outlet /></Suspense>}</div>
       </div>
       {overlay && !focusedStudio && <nav className="event-mobile-dock" aria-label={en ? 'Event shortcuts' : 'ផ្លូវកាត់កម្មវិធី'}>
-        {PRIMARY_EVENT_LINKS.filter(item => item.path !== 'delivery' && allowed(item.path)).map(({ path, Icon, en: english, km }) => (
-          <Link key={path} to={eventPath(eventId, path)} aria-current={path === currentModule ? 'page' : undefined} aria-label={en ? english : km}>
+        {PRIMARY_EVENT_LINKS.filter(item => item.path !== 'delivery' && allowed(item.path)).map(({ path, Icon, en: english, km }) => {
+          const label = en ? english : km;
+          const shortLabel = path === 'invitation' ? (en ? 'Studio' : 'រចនា') : path === 'rsvp' ? 'RSVP' : label;
+          const accessibleName = label.includes(shortLabel) ? label : `${shortLabel} · ${label}`;
+          return <Link key={path} to={eventPath(eventId, path)} aria-current={path === currentModule ? 'page' : undefined} aria-label={accessibleName}>
             <Icon size={20} aria-hidden="true" />
-            <span>{path === 'invitation' ? (en ? 'Studio' : 'រចនា') : path === 'rsvp' ? 'RSVP' : en ? english : km}</span>
-          </Link>
-        ))}
+            <span>{shortLabel}</span>
+          </Link>;
+        })}
           <button type="button" ref={menuTrigger} className="event-mobile-nav-toggle" onClick={() => setMobileDrawerOpen(true)}
-            aria-label={en ? "Toggle modules menu" : "បើកម៉ឺនុយមុខងារ"} aria-expanded={mobileDrawerOpen} aria-haspopup="dialog" aria-controls={mobileDrawerOpen ? "event-module-navigation" : undefined}>
+            aria-label={en ? "Tools: Toggle modules menu" : "ឧបករណ៍៖ បើកម៉ឺនុយមុខងារ"} aria-expanded={mobileDrawerOpen} aria-haspopup="dialog" aria-controls={mobileDrawerOpen ? "event-module-navigation" : undefined}>
             <Menu size={20} aria-hidden="true" /><span>{en ? 'Tools' : 'ឧបករណ៍'}</span>
           </button>
       </nav>}
