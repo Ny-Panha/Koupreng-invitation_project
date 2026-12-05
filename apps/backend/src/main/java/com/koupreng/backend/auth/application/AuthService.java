@@ -372,13 +372,6 @@ public class AuthService {
         return value.trim().toLowerCase(Locale.ROOT);
     }
 
-    private String normalizePhone(String value) {
-        if (value == null || value.isBlank()) {
-            return null;
-        }
-        return value.replaceAll("\\s+", "");
-    }
-
     private void requirePasswordPolicy(String password) {
         if (password == null || password.length() < 8) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Password must be at least 8 characters");

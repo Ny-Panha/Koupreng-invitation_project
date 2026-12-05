@@ -53,8 +53,8 @@ public class SubscriptionResponse {
                 .status(subscription.getStatus())
                 .source("DEMO_ADMIN_GRANT".equals(subscription.getConfirmSource())
                         ? "DEMO_ADMIN_GRANT"
-                        : ("ADMIN_GRANT".equals(subscription.getConfirmSource()) || "ADMIN_GRANT".equals(subscription.getGrantSource())
-                            ? "ADMIN_GRANT" : "SUBSCRIPTION_ORDER"))
+                        : "ADMIN_GRANT".equals(subscription.getConfirmSource()) || "ADMIN_GRANT".equals(subscription.getGrantSource())
+                            ? "ADMIN_GRANT" : "SUBSCRIPTION_ORDER")
                 .active(subscription.isActive())
                 .paymentLink(subscription.getPaymentLink())
                 .paymentUrl(subscription.getPaymentLink())

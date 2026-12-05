@@ -27,7 +27,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -150,7 +149,7 @@ public class AdminSubscriptionGrantService {
             Subscription currentGrant = activeRows.stream().filter(PackageSnapshot::isAdminGrant).findFirst().orElse(null);
             result = revokeCurrent(authentication, targetUser, currentGrant, actorId, reason, now, httpRequest);
         } else if ("EXTEND".equals(action)) {
-            result = extendCurrent(authentication, targetUser, currentActive, req.durationDays(), actorId, reason, now, httpRequest);
+            result = extendCurrent(authentication, targetUser, currentActive, req.durationDays(), reason, now, httpRequest);
         } else {
             result = assignOrTransition(authentication, targetUser, activeRows, currentActive, action,
                     req.packageId(), req.startDate(), req.durationDays(), reason, actorId, actorLabel, now, httpRequest);
@@ -228,7 +227,6 @@ public class AdminSubscriptionGrantService {
             AppUser targetUser,
             Subscription currentActive,
             Integer durationDays,
-            Long actorId,
             String reason,
             Instant now,
             HttpServletRequest httpRequest
@@ -298,7 +296,7 @@ public class AdminSubscriptionGrantService {
             }
             Instant anchor = currentActive != null && currentActive.getEndDate() != null && currentActive.getEndDate().isAfter(now)
                     ? currentActive.getEndDate()
-                    : (requestedStart != null && requestedStart.isAfter(now) ? requestedStart : now);
+                    : requestedStart != null && requestedStart.isAfter(now) ? requestedStart : now;
             start = anchor;
             activateImmediately = !start.isAfter(now);
         } else if (requestedStart != null && requestedStart.isAfter(now)) {

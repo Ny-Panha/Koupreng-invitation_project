@@ -31,6 +31,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -46,6 +48,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AdminCustomerProvisioningService {
 
+    private static final Logger log = LoggerFactory.getLogger(AdminCustomerProvisioningService.class);
     private static final String SCOPE_CUSTOMER = "ADMIN_CUSTOMER_CREATE";
     private static final int DEFAULT_TEMP_VALID_HOURS = 24;
     private static final String UPPER = "ABCDEFGHJKLMNPQRSTUVWXYZ";
@@ -110,7 +113,7 @@ public class AdminCustomerProvisioningService {
                     account.setActivePlanCode(plan.getCode());
                     account.setActivePlanName(plan.getPackageName());
                 } catch (ApiException unavailable) {
-                    // Keep the recorded source and expiry even if the plan snapshot cannot be read.
+                    log.debug("Plan snapshot unavailable for subscription {}", subscription.getId());
                 }
             }
         }

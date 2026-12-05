@@ -202,7 +202,7 @@ public class AccountService {
         if (password == null || password.length() < 8 || password.length() > 100) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Password must be between 8 and 100 characters");
         }
-        if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Password exceeds the 72-byte UTF-8 limit");
         }
         if (!password.chars().anyMatch(Character::isLetter)

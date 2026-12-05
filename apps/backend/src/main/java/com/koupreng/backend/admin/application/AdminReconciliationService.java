@@ -220,7 +220,7 @@ public class AdminReconciliationService {
         AppUser user = sub.getUser();
         SubscriptionPackage plan = resolvePlanSafe(sub);
         boolean isAdminGrant = PackageSnapshot.isAdminGrant(sub);
-        var now = java.time.Instant.now();
+        Instant now = Instant.now();
         boolean effective = PackageSnapshot.eligible(sub, now);
         String status = effective ? "ACTIVE" : sub.getStatus();
         if (("ACTIVE".equals(status) || "SCHEDULED".equals(status)) && sub.getEndDate() != null
@@ -229,10 +229,10 @@ public class AdminReconciliationService {
         }
         String source = "DEMO_ADMIN_GRANT".equals(sub.getConfirmSource())
                 ? "DEMO_ADMIN_GRANT"
-                : (isAdminGrant ? "ADMIN_GRANT" : "SUBSCRIPTION_ORDER");
+                : isAdminGrant ? "ADMIN_GRANT" : "SUBSCRIPTION_ORDER";
         String grantSource = sub.getGrantSource() != null
                 ? sub.getGrantSource()
-                : (isAdminGrant ? "ADMIN_GRANT" : "PAID_ORDER");
+                : isAdminGrant ? "ADMIN_GRANT" : "PAID_ORDER";
         return new AdminSubscriptionSummaryResponse(
                 sub.getId(),
                 user != null ? user.getId() : null,
