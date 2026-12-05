@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import process from 'node:process';
 import { routeContracts, installRouteContractFixtures } from './support/batch12RouteContracts.js';
 
 const adminOrigin = process.env.PLAYWRIGHT_ADMIN_URL || 'http://127.0.0.1:4174';

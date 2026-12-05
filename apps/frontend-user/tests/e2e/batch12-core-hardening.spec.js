@@ -30,7 +30,11 @@ test('invitation font library works by keyboard on a short viewport', async ({ p
   await page.keyboard.press('Enter');
   await expect(library.locator('.cs-font-card[aria-pressed="true"]')).toBeVisible();
   await expect(typography).toHaveAttribute('aria-pressed', 'true');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
   await page.screenshot({ path: info.outputPath('invitation-font-library-390.png') });
 });
 

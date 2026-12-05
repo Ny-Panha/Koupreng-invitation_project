@@ -1,3 +1,4 @@
+import process from 'node:process';
 import { routeContracts, installRouteContractFixtures } from './batch12RouteContracts.js';
 
 export async function openPhase06Fixture(page, group, { app = 'frontend-user', lang = 'en', path, mode = 'light', anonymous = false } = {}) {

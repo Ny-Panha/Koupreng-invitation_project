@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import process from 'node:process';
 import { routeContracts, installRouteContractFixtures, assertRouteContract } from './support/batch12RouteContracts.js';
 import { phase8Fixtures } from './support/phase8Fixtures.js';
 

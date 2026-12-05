@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import process from "node:process";
 import { fixtureToken } from "./support/fixtureToken.js";
 
 const evidence = path.resolve("../../docs/qa/premium-modernization/after");

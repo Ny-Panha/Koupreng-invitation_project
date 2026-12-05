@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import process from 'node:process';
 import { routeContracts, installRouteContractFixtures } from './support/batch12RouteContracts.js';
 
 async function openFixture(page, group, app = 'frontend-user', pathname) {
