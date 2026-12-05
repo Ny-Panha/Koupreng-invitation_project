@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { routeContracts, installRouteContractFixtures } from './support/batch12RouteContracts.js';
 
-const adminOrigin = 'http://127.0.0.1:4174';
+const adminOrigin = process.env.PLAYWRIGHT_ADMIN_URL || 'http://127.0.0.1:4174';
 
 async function openFixture(page, group, application, mode = 'light') {
   const contract = routeContracts.find(row => row.group === group && row.application === application);
@@ -52,21 +52,24 @@ test('admin report refresh is an explicit button and does not mutate data', asyn
 test('Studio panel controls remain reachable with pointer and keyboard', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   const state = await openFixture(page, 'admin-template-edit', 'frontend-admin');
-  await expect(page.locator('.template-studio-toolbar')).toBeVisible();
-  const switches = page.locator('.studio-panel-switch button');
-  await expect(switches).toHaveCount(2);
-  await switches.nth(1).click();
-  await expect(page.locator('.studio-preview-panel')).toBeVisible();
-  await switches.first().focus();
-  await switches.first().press('Enter');
-  await expect(page.locator('.studio-controls-scroll')).toBeVisible();
+  const panes = page.getByRole('group', { name: 'Workspace panes' });
+  const canvas = panes.getByRole('button', { name: 'Canvas', exact: true });
+  const library = panes.getByRole('button', { name: 'Library', exact: true });
+  const inspector = panes.getByRole('button', { name: 'Inspector', exact: true });
+  await expect(panes.getByRole('button')).toHaveCount(3);
+  await canvas.click();
+  await expect(page.getByRole('region', { name: 'Invitation canvas' })).toBeVisible();
+  await library.press('Enter');
+  await expect(page.getByRole('navigation', { name: 'Creative Studio panels' })).toBeVisible();
+  await inspector.press('Space');
+  await expect(page.getByRole('complementary', { name: 'Component inspector' })).toBeVisible();
   expect(state.writes).toEqual([]);
 });
 
-test('RSVP kicker meets text contrast in the owner workspace', async ({ page }) => {
+test('RSVP attendance summary meets text contrast in the owner workspace', async ({ page }) => {
   await openFixture(page, 'rsvp', 'frontend-user');
-  await expect(page.locator('.rsvp-kicker')).toBeVisible();
-  const result = await new AxeBuilder({ page }).withRules(['color-contrast']).include('.rsvp-kicker').analyze();
+  await expect(page.getByRole('heading', { name: 'Confirmed people', exact: true })).toBeVisible();
+  const result = await new AxeBuilder({ page }).withRules(['color-contrast']).include('.rsvp-attendance-highlight').analyze();
   expect(result.violations).toEqual([]);
 });
 

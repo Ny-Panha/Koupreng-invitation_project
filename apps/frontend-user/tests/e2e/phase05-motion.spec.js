@@ -20,7 +20,7 @@ async function openFixture(page, group, app = 'frontend-user', pathname) {
   await page.route('**/*', route => ['127.0.0.1', 'localhost'].includes(new URL(route.request().url()).hostname)
     ? route.fallback() : route.request().resourceType() === 'stylesheet'
       ? route.fulfill({ body: '', contentType: 'text/css' }) : route.abort());
-  await page.goto(`${app === 'frontend-admin' ? 'http://127.0.0.1:4174' : ''}${pathname || contract.concreteUrl}`);
+  await page.goto(`${app === 'frontend-admin' ? (process.env.PLAYWRIGHT_ADMIN_URL || 'http://127.0.0.1:4174') : ''}${pathname || contract.concreteUrl}`);
   return state;
 }
 
@@ -75,15 +75,19 @@ test('admin dashboard uses stable operational metrics', async ({ page }) => {
 test('Studio panel handoff survives rapid switches in short landscape', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   const state = await openFixture(page, 'admin-template-edit', 'frontend-admin');
-  const switches = page.locator('.studio-panel-switch button');
-  await expect(switches).toHaveCount(2);
-  await switches.nth(1).click();
-  await switches.first().click();
-  await switches.nth(1).click();
-  await expect(page.locator('.studio-preview-panel')).toBeVisible();
-  await switches.first().focus();
-  await switches.first().press('Enter');
-  await expect(page.locator('.studio-controls-scroll')).toBeVisible();
+  const panes = page.getByRole('group', { name: 'Workspace panes' });
+  const canvas = panes.getByRole('button', { name: 'Canvas', exact: true });
+  const library = panes.getByRole('button', { name: 'Library', exact: true });
+  const inspector = panes.getByRole('button', { name: 'Inspector', exact: true });
+  await expect(panes.getByRole('button')).toHaveCount(3);
+  await canvas.click();
+  await library.click();
+  await inspector.click();
+  await canvas.click();
+  await expect(page.getByRole('region', { name: 'Invitation canvas' })).toBeVisible();
+  await expect(page.locator('iframe[title="Live invitation preview"]')).toHaveCount(1);
+  await library.press('Enter');
+  await expect(page.getByRole('navigation', { name: 'Creative Studio panels' })).toBeVisible();
   expect(state.writes).toEqual([]);
 });
 

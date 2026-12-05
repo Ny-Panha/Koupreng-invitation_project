@@ -32,7 +32,8 @@ export async function openPhase06Fixture(page, group, { app = 'frontend-user', l
   }
   await page.route('**/*', route => ['127.0.0.1', 'localhost'].includes(new URL(route.request().url()).hostname)
     ? route.fallback() : route.request().resourceType() === 'stylesheet' ? route.fulfill({ body: '', contentType: 'text/css' }) : route.abort());
-  await page.goto(`${app === 'frontend-admin' ? 'http://127.0.0.1:4174' : 'http://127.0.0.1:4173'}${path || contract.concreteUrl}`);
+  const adminOrigin = process.env.PLAYWRIGHT_ADMIN_URL || 'http://127.0.0.1:4174';
+  await page.goto(`${app === 'frontend-admin' ? adminOrigin : 'http://127.0.0.1:4173'}${path || contract.concreteUrl}`);
   return state;
 }
 

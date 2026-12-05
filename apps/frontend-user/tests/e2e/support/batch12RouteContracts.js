@@ -89,7 +89,10 @@ export async function installRouteContractFixtures(page, contract, {lang='en'}={
       if (p==='/api/v1/admin/templates/creative/30') return reply(route,{
         template:{id:30,code:'event-essential',name:'Batch 11 fixture template',status:'ACTIVE'},
         draftName:'Batch 11 fixture template',revision:1,editable:true,
-        document:{schemaVersion:1,rendererMode:'native',components:[]},
+        document:{
+          schemaVersion:1,rendererMode:'creative',theme:{},opening:{enabled:false},
+          components:[{id:'fixture-cover',type:'HERO_COVER',props:{text:'Preview celebration'}}],
+        },
       });
     }
     if (p==='/api/auth/me' || p==='/api/users/me') return route.fulfill({json:account});

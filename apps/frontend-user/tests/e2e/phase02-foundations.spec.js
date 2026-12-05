@@ -13,16 +13,6 @@ test.afterEach(({ page }) => expect(pageErrors.get(page), 'No browser JavaScript
 async function open(page, group, { lang = 'en', application } = {}) {
   const contract = routeContracts.find(row => row.group === group && (!application || row.application === application));
   const state = await installRouteContractFixtures(page, contract, { lang });
-  if (group === 'admin-template-edit') {
-    const template = { id: 30, code: 'event-essential', name: 'Batch 11 fixture template', status: 'ACTIVE' };
-    const document = {
-      schemaVersion: 1, rendererMode: 'creative', theme: {}, opening: { enabled: false },
-      components: [{ id: 'fixture-cover', type: 'HERO_COVER', props: { text: 'Preview celebration' } }],
-    };
-    await page.route('**/api/v1/admin/templates/creative/30', route => route.fulfill({
-      json: { data: { template, document, draftName: template.name, revision: 1, editable: true } },
-    }));
-  }
   await page.route('**/*', route => ['127.0.0.1', 'localhost'].includes(new URL(route.request().url()).hostname)
     ? route.fallback() : route.request().resourceType() === 'stylesheet'
       ? route.fulfill({ body: '', contentType: 'text/css' }) : route.abort());
