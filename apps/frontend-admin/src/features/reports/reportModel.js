@@ -37,6 +37,7 @@ const messages = {
   today: ["ថ្ងៃនេះ", "Today"],
   last7: ["៧ ថ្ងៃ", "7D"],
   last30: ["៣០ ថ្ងៃ", "30D"],
+  last90: ["៩០ ថ្ងៃ", "90D"],
   thisMonth: ["ខែនេះ", "Month"],
   previousMonth: ["ខែមុន", "Prev Month"],
   thisYear: ["ឆ្នាំនេះ", "Year"],
@@ -132,7 +133,9 @@ const messages = {
   topUsage: ["គំរូពេញនិយម", "Most-used templates"],
   topPurchases: ["គំរូដែលលក់ដាច់", "Top verified purchases"],
   accountStatuses: ["ស្ថានភាពគណនី", "Account statuses"],
+  accountSources: ["ប្រភពគណនី", "Account sources"],
   activeStates: ["ស្ថានភាពសមាជិកភាព", "Subscription states"],
+  grantStates: ["ស្ថានភាពសិទ្ធិឥតគិតថ្លៃ", "Complimentary grant states"],
   outcomes: ["លទ្ធផលផ្ទៀងផ្ទាត់", "Reconciliation outcomes"],
   statuses: ["ស្ថានភាពទូទាត់", "Payment statuses"],
   suppressed: [
@@ -159,6 +162,7 @@ export function reportPreset(preset, now = new Date()) {
     month = `${today.slice(0, 7)}-01`;
   if (preset === "today") return { from: today, to: tomorrow };
   if (preset === "last7") return { from: addDays(today, -6), to: tomorrow };
+  if (preset === "last90") return { from: addDays(today, -89), to: tomorrow };
   if (preset === "thisMonth") return { from: month, to: tomorrow };
   if (preset === "previousMonth")
     return { from: `${addDays(month, -1).slice(0, 7)}-01`, to: month };

@@ -56,21 +56,21 @@ export function StatCard({
   const body = (
     <article
       style={style}
-      className={`group relative overflow-hidden rounded-[var(--ui-radius-panel)] border border-[var(--ka-border-default)] bg-[var(--ui-theme-surface)] p-[var(--ui-card-pad)] shadow-[var(--ka-shadow-subtle)] transition-colors hover:border-[var(--ka-border-strong)] ${className}`.trim()}
+      className={`group relative overflow-hidden rounded-[var(--ui-radius-panel)] border border-[var(--ka-border-default)] bg-[var(--ui-theme-surface)] p-[var(--ui-card-pad)] transition-colors hover:border-[var(--ka-border-strong)] ${className}`.trim()}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-[var(--ka-text-muted)] truncate">
+        <span className="text-[12px] font-medium text-[var(--ka-text-muted)] truncate">
           {label}
         </span>
         {Icon && (
-          <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[var(--ka-radius-sm)] ${selectedTone}`}>
+          <div className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-[var(--ka-radius-xs)] ${selectedTone}`}>
             <Icon className="h-3.5 w-3.5" aria-hidden="true" />
           </div>
         )}
       </div>
 
-      <div className="flex items-baseline gap-2 mt-2">
-        <strong className="block text-[22px] sm:text-2xl font-bold tracking-tight tabular-nums text-[var(--ka-text)]">
+      <div className="flex items-baseline gap-2 mt-1.5">
+        <strong className="block text-2xl sm:text-[26px] font-semibold tracking-tight tabular-nums text-[var(--ka-text)]">
           {displayValue}
         </strong>
         {trend && (
@@ -311,6 +311,49 @@ export function ErrorStateView({ message, onRetry }) {
         </ActionButton>
       )}
     </div>
+  );
+}
+
+export function MetricRibbon({ items = [], className = "" }) {
+  if (!items.length) return null;
+  return (
+    <section className={`silk-ribbon ${className}`.trim()} aria-label="Key metrics">
+      {items.map((item) => {
+        const displayValue =
+          typeof item.value === "number" ? <AnimatedNumber value={item.value} /> : (item.value ?? "—");
+        const content = (
+          <div className="silk-ribbon-cell h-full transition-colors hover:bg-[var(--ka-hover)]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-medium text-[var(--ka-text-muted)] truncate">
+                {item.label}
+              </span>
+              {item.badge && (
+                <span className="rounded-[var(--ka-radius-xs)] border border-[var(--ka-border-default)] bg-[var(--ka-surface-2)] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-[var(--ka-text-muted)]">
+                  {item.badge}
+                </span>
+              )}
+            </div>
+            <div className="mt-1.5 flex items-baseline gap-2">
+              <strong className="text-[24px] sm:text-[26px] font-semibold tracking-tight tabular-nums text-[var(--ka-text)]">
+                {displayValue}
+              </strong>
+            </div>
+            {item.note && (
+              <p className="mt-1 text-[11.5px] font-medium text-[var(--ka-accent)] truncate">
+                {item.note}
+              </p>
+            )}
+          </div>
+        );
+        return item.to ? (
+          <Link key={item.id || item.label} to={item.to} className="block no-underline">
+            {content}
+          </Link>
+        ) : (
+          <div key={item.id || item.label}>{content}</div>
+        );
+      })}
+    </section>
   );
 }
 

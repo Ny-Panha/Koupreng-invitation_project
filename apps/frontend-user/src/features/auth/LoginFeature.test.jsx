@@ -12,7 +12,7 @@ vi.mock("@/features/auth/hooks/useAuth", () => ({
 }));
 
 vi.mock("./api/authApi", () => ({
-  default: { login: vi.fn() },
+  default: { login: vi.fn(), activatePassword: vi.fn() },
 }));
 
 vi.mock("./components/SocialAuthButtons", () => ({
@@ -115,6 +115,37 @@ describe("LoginFeature", () => {
     await waitFor(() => {
       expect(screen.getByText("Browse Page")).toBeInTheDocument();
     });
+  });
+
+  it("keeps the activation response out of the normal session and requires a new sign-in", async () => {
+    const activationToken = "activation-test";
+    const temporaryPassword = "Fixture11";
+    const permanentPassword = "Fixture22";
+    authService.login.mockResolvedValueOnce({
+      accessToken: activationToken,
+      user: { id: 1, role: "USER", mustChangePassword: true },
+    });
+    authService.activatePassword.mockResolvedValueOnce({});
+    renderLogin();
+    fireEvent.change(screen.getByLabelText(/Phone or Email/i), { target: { value: "012345678" } });
+    fireEvent.change(screen.getByLabelText(/^Password/i), { target: { value: temporaryPassword } });
+    fireEvent.click(screen.getByRole("button", { name: /Sign In/i }));
+
+    const password = await screen.findByLabelText("New password", { exact: true });
+    expect(password).toHaveFocus();
+    expect(mockLogin).not.toHaveBeenCalled();
+    fireEvent.change(password, { target: { value: permanentPassword } });
+    fireEvent.change(screen.getByLabelText("Confirm new password"), { target: { value: "Mismatch1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Set password" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("The passwords do not match.");
+    expect(authService.activatePassword).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText("Confirm new password"), { target: { value: permanentPassword } });
+    fireEvent.click(screen.getByRole("button", { name: "Set password" }));
+    expect(await screen.findByText("Password changed. Sign in with your new password.")).toBeInTheDocument();
+    expect(authService.activatePassword).toHaveBeenCalledWith(activationToken, temporaryPassword, permanentPassword);
+    expect(screen.getByLabelText(/^Password/i)).toHaveValue("");
+    expect(mockLogin).not.toHaveBeenCalled();
   });
 
   it("renders server error alert on failed sign in", async () => {

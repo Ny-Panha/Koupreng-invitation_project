@@ -69,15 +69,7 @@ export default function DashboardFeature() {
     checkInSummary: null,
   });
 
-  // Countdown timer state
-  const [timeRemaining, setTimeRemaining] = useState({
-    days: 0,
-    hours: 0,
-    minutes: 0,
-    seconds: 0,
-    isPast: false,
-    hasDate: false,
-  });
+  const [clock, setClock] = useState(Date.now);
 
   const loadGeneration = useRef(0);
   const loadData = useCallback(async (targetId = null) => {
@@ -208,40 +200,17 @@ export default function DashboardFeature() {
         : { module: "delivery", title: label("Share invitations", "ចែករំលែកសំបុត្រអញ្ជើញ") }
     : nextStep || { module: "invitation", title: label("Continue editing", "បន្តកែសម្រួល") };
 
-  // Live Countdown Effect
+  const countdownTarget = stats.eventDate
+    ? Date.parse(`${String(stats.eventDate).slice(0, 10)}T${invitation?.eventTime || "23:59:59"}`)
+    : NaN;
+  const hasCountdown = Number.isFinite(countdownTarget);
+  const daysToGo = Math.floor((countdownTarget - clock) / 86_400_000);
+
   useEffect(() => {
-    if (!stats.eventDate) {
-      setTimeRemaining({ days: 0, hours: 0, minutes: 0, seconds: 0, isPast: false, hasDate: false });
-      return;
-    }
-
-    const calculateTime = () => {
-      const target = new Date(`${String(stats.eventDate).slice(0,10)}T${state.selectedInvitation?.eventTime || "23:59:59"}`).getTime();
-      const now = new Date().getTime();
-      const diff = target - now;
-
-      if (isNaN(target)) {
-        setTimeRemaining({ days: 0, hours: 0, minutes: 0, seconds: 0, isPast: false, hasDate: false });
-        return;
-      }
-
-      if (diff <= 0) {
-        setTimeRemaining({ days: 0, hours: 0, minutes: 0, seconds: 0, isPast: true, hasDate: true });
-        return;
-      }
-
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-      setTimeRemaining({ days, hours, minutes, seconds, isPast: false, hasDate: true });
-    };
-
-    calculateTime();
-    const interval = setInterval(calculateTime, 60_000);
+    if (!hasCountdown) return undefined;
+    const interval = setInterval(() => setClock(Date.now()), 60_000);
     return () => clearInterval(interval);
-  }, [stats.eventDate, state.selectedInvitation?.eventTime]);
+  }, [hasCountdown]);
 
   const handleCopyLink = async (slug) => {
     if (!slug) return;
@@ -319,13 +288,13 @@ export default function DashboardFeature() {
             </span>
           )}
         </div>
-        {timeRemaining.hasDate && !timeRemaining.isPast && (
+        {hasCountdown && countdownTarget > clock && (
           <p className="workspace-muted overview-countdown-pill">
             <Sparkles size={13} aria-hidden="true" />
-            <span>{timeRemaining.days.toLocaleString(english ? "en-US" : "km-KH")} {label("days to go", "ថ្ងៃទៀតដល់កម្មវិធី")}</span>
+            <span>{daysToGo.toLocaleString(english ? "en-US" : "km-KH")} {label("days to go", "ថ្ងៃទៀតដល់កម្មវិធី")}</span>
           </p>
         )}
-        {timeRemaining.hasDate && timeRemaining.isPast && (
+        {hasCountdown && countdownTarget <= clock && (
           <p className="workspace-muted overview-countdown-pill is-past">
             <span>{label(stats.status === 'COMPLETED' ? "Event completed" : "Date passed", "កាលបរិច្ឆេទបានកន្លងផុត")}</span>
           </p>

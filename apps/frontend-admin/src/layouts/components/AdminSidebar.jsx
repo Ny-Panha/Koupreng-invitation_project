@@ -1,34 +1,32 @@
-import { useId, useState } from "react";
-import { NavLink } from "react-router-dom";
-import { PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import { ListCollapse, ListTree, Search, X } from "lucide-react";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import AdminDialog from "./AdminDialog";
 import { adminNavigationGroups, filterAdminNavigation } from "./adminNavigation";
 import BrandLogo from "../../shared/branding/BrandLogo";
 
-function NavigationGroups({ groups, onNavigate, collapsed = false }) {
+function NavigationGroups({ groups, onNavigate, collapsed = false, dock = false }) {
   const idPrefix = useId();
   return groups.map(
     ({ id, label, items }) =>
       items.length > 0 && (
         <div className="admin-nav-group" key={id} role="group" aria-labelledby={`${idPrefix}-${id}`}>
-          {!collapsed && (
-            <p id={`${idPrefix}-${id}`} className="admin-nav-label">
-              {label}
-            </p>
-          )}
+          <p id={`${idPrefix}-${id}`} className={collapsed ? "sr-only" : "admin-nav-label"}>
+            {label}
+          </p>
           <ul>
-            {items.map(({ to, icon: Icon, label: name, exact }) => (
+            {items.map(({ to, icon: Icon, label: name, shortLabel, exact }) => (
               <li key={to}>
                 <NavLink
                   to={to}
                   end={exact}
                   onClick={onNavigate}
-                  title={collapsed ? name : undefined}
-                  aria-label={collapsed ? name : undefined}
+                  title={collapsed || (dock && shortLabel) ? name : undefined}
+                  aria-label={collapsed || (dock && shortLabel) ? name : undefined}
                 >
                   <Icon size={18} strokeWidth={1.9} aria-hidden="true" />
-                  {!collapsed && <span>{name}</span>}
+                  {!collapsed && <span>{dock ? shortLabel || name : name}</span>}
                 </NavLink>
               </li>
             ))}
@@ -97,12 +95,23 @@ export default function AdminSidebar({ isMobileOpen, onNavigate, collapsed, onTo
   const { lang } = useAdminLanguage();
   const en = lang === "en";
   const groups = adminNavigationGroups(lang);
+  const { pathname } = useLocation();
+  const dock = useRef(null);
+  useEffect(() => {
+    const nav = dock.current;
+    const active = nav?.querySelector('[aria-current="page"]');
+    if (!active || nav.clientWidth === 0) return;
+    const rail = nav.getBoundingClientRect();
+    const link = active.getBoundingClientRect();
+    if (link.right > rail.right) nav.scrollLeft += link.right - rail.right + 18;
+    if (link.left < rail.left) nav.scrollLeft -= rail.left - link.left + 18;
+  }, [pathname, lang, collapsed]);
 
   return (
     <>
       <aside className={`admin-rail ${collapsed ? "is-collapsed" : ""}`}>
-        <nav aria-label={en ? "Admin navigation" : "ម៉ឺនុយរដ្ឋបាល"} className="flex-1">
-          <NavigationGroups groups={groups} collapsed={collapsed} />
+        <nav ref={dock} aria-label={en ? "Admin navigation" : "ម៉ឺនុយរដ្ឋបាល"} className="admin-workspace-dock">
+          <NavigationGroups groups={groups} collapsed={collapsed} dock />
         </nav>
 
         <div className="admin-rail-footer">
@@ -111,12 +120,11 @@ export default function AdminSidebar({ isMobileOpen, onNavigate, collapsed, onTo
               type="button"
               className="admin-rail-collapse"
               onClick={onToggleCollapse}
-              aria-label={collapsed ? (en ? "Expand sidebar" : "ពង្រីករបារចំហៀង") : (en ? "Collapse sidebar" : "បង្រួមរបារចំហៀង")}
+              aria-label={en ? "Compact navigation" : "ម៉ឺនុយបង្រួម"}
               aria-pressed={collapsed}
-              title={collapsed ? (en ? "Expand sidebar" : "ពង្រីករបារចំហៀង") : (en ? "Collapse sidebar" : "បង្រួមរបារចំហៀង")}
+              title={en ? "Compact navigation" : "ម៉ឺនុយបង្រួម"}
             >
-              {collapsed ? <PanelLeftOpen size={17} aria-hidden="true" /> : <PanelLeftClose size={17} aria-hidden="true" />}
-              {!collapsed && <span>{en ? "Collapse rail" : "បង្រួម"}</span>}
+              {collapsed ? <ListTree size={17} aria-hidden="true" /> : <ListCollapse size={17} aria-hidden="true" />}
             </button>
           )}
         </div>

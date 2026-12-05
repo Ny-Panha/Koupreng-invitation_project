@@ -1,0 +1,13 @@
+.audit-workspace { display: grid; gap: 13px; min-width: 0; }
+.audit-workspace-switches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-block: 0 9px;
+  border-block-end: 1px solid var(--ui-theme-border);
+}
+.audit-workspace-switches button { min-height: 40px; }
+.audit-workspace-switches button[aria-pressed="true"] { background: var(--ui-theme-action); color: var(--ui-theme-on-action); }
+.audit-workspace .data th { font-size: 12px; }
+.audit-workspace .data td { padding-block: 10px; }

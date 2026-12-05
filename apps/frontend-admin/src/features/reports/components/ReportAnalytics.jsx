@@ -18,6 +18,8 @@ function ChartCard({ group, report, lang, onCategory }) {
   const label = (row) =>
     row.period || valueLabel(row.category || row.label, lang);
   const amount = (row) => row.count ?? row.total;
+  const formatAmount = (value, currency) => reportValue(value, { type: currency ? "MONEY" : "NUMBER" }, lang, { currency });
+  const inspectPoint = (point, currency) => setFocusedPoint({ period: label(point), value: amount(point), currency });
   const scope = periodLabel(
     report.metadata.filters?.from || report.metadata.from,
     report.metadata.filters?.to || report.metadata.to,
@@ -29,12 +31,12 @@ function ChartCard({ group, report, lang, onCategory }) {
         <h3 id={id}>{text(group.name)}</h3>
         <span className="report-chart-unit">{scope}</span>
       </header>
-      {time && focusedPoint && (
+      {time && (
         <div className="report-chart-focus-readout" role="status">
-          <strong>{focusedPoint.period}</strong>
-          <span>
-            {reportValue(focusedPoint.value, { type: "NUMBER" }, lang)} {focusedPoint.currency || ""}
-          </span>
+          {focusedPoint && <>
+            <strong>{focusedPoint.period}</strong>
+            <span>{formatAmount(focusedPoint.value, focusedPoint.currency)}</span>
+          </>}
         </div>
       )}
       {!group.rows.length ? (
@@ -106,14 +108,15 @@ function ChartCard({ group, report, lang, onCategory }) {
                             r={isFocused ? "6" : "4.5"}
                             tabIndex={0}
                             role="button"
-                            aria-label={`${label(point)}: ${amount(point)} ${currency || ""}`.trim()}
+                            aria-label={`${label(point)}: ${formatAmount(amount(point), currency)}`}
                             className={`report-chart-dot ${isFocused ? "is-active" : ""}`}
-                            onMouseEnter={() => setFocusedPoint({ period: label(point), value: amount(point), currency: currency || "" })}
-                            onFocus={() => setFocusedPoint({ period: label(point), value: amount(point), currency: currency || "" })}
+                            onMouseEnter={() => inspectPoint(point, currency)}
+                            onClick={() => inspectPoint(point, currency)}
+                            onFocus={() => inspectPoint(point, currency)}
                             onKeyDown={(event) => {
                               if (event.key === "Enter" || event.key === " ") {
                                 event.preventDefault();
-                                setFocusedPoint({ period: label(point), value: amount(point), currency: currency || "" });
+                                inspectPoint(point, currency);
                               }
                             }}
                           >
@@ -273,7 +276,9 @@ export default function ReportAnalytics({ report, lang, onCategory }) {
     "topUsage",
     "topPurchases",
     "accountStatuses",
+    "accountSources",
     "activeStates",
+    "grantStates",
     "outcomes",
     "statuses",
   ])
@@ -290,7 +295,9 @@ export default function ReportAnalytics({ report, lang, onCategory }) {
             "outcomes",
             "creation",
             "eventCategoryBreakdown",
+            "accountSources",
             "accountStatuses",
+            "grantStates",
             "activeStates",
           ];
   groups.sort((a, b) => {

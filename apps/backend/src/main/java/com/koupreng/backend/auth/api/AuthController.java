@@ -184,6 +184,9 @@ public class AuthController {
     }
 
     private ResponseEntity<AuthResponse> withAuthCookie(AuthResponse authResponse) {
+        if (authResponse.user() != null && authResponse.user().mustChangePassword()) {
+            return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(authResponse);
+        }
         ResponseEntity.BodyBuilder response = ResponseEntity.ok();
         if (org.springframework.web.context.request.RequestContextHolder.getRequestAttributes()
                 instanceof org.springframework.web.context.request.ServletRequestAttributes attributes

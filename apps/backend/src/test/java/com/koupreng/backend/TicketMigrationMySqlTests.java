@@ -72,8 +72,9 @@ class TicketMigrationMySqlTests {
                             VALUES(900001,'{"layout":"GOLD","headerText":"Preserved design"}',7)
                             """);
                     Flyway flyway = Flyway.configure().dataSource(schemaUrl, username, password)
-                            .locations("filesystem:" + migrations).load();
-                    assertThrows(FlywayException.class, flyway::migrate);
+                            .locations("filesystem:" + migrations.toString().replace('\\', '/')).load();
+                    FlywayException failure = assertThrows(FlywayException.class, flyway::migrate);
+                    assertTrue(failure.getMessage().contains(v39.getFileName().toString()), failure::getMessage);
                     assertEquals("1", scalar(sql, "SELECT COUNT(*) FROM flyway_schema_history WHERE version='39' AND success=false"));
                     assertEquals("NO ACTION", deleteRule(sql));
                     assertEquals(applied, checksums(sql));

@@ -92,9 +92,9 @@ describe("Domain Feature Modules", () => {
       fireEvent.click(screen.getAllByRole("button", { name: /discard|បោះបង់/i }).at(-1));
     }
 
-    fireEvent.click(screen.getByRole("tab", { name: /users|អ្នកប្រើប្រាស់/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^(users|អ្នកប្រើប្រាស់)$/i }));
+    expect(await screen.findByText("Sophea User")).toBeInTheDocument();
     expect(screen.queryByText("Koupreng Admin")).not.toBeInTheDocument();
-    expect(screen.getByText("Sophea User")).toBeInTheDocument();
   });
 
   it("offers only admin roles in the create-admin role dropdown", async () => {
@@ -190,7 +190,7 @@ describe("Domain Feature Modules", () => {
       expect(screen.getByText("Standard Package")).toBeInTheDocument();
       expect(screen.getByText("Pricing & Packages")).toBeInTheDocument();
       expect(screen.getByText("+ New Package")).toBeInTheDocument();
-      expect(screen.getByText("All Packages")).toBeInTheDocument();
+      expect(screen.getByText("Catalog plans")).toBeInTheDocument();
     });
     localStorage.removeItem("koupreng.admin.lang");
   });

@@ -177,10 +177,10 @@ export default function MiniApp({ context = 'USER', onLocale }) {
       <main id="tg-main" className="tg-main" aria-busy={busy || mode === 'loading'}>
         {depth > 0 && <button type="button" className="tg-back" onClick={goBack}><ArrowLeft size={17} aria-hidden="true" />{t('back')}</button>}
         <section className={`tg-intro ${home ? 'tg-intro-home' : ''}`}>
-          <div className="tg-eyebrow"><span aria-hidden="true" />{t(admin ? 'brand.operations' : 'brand.concierge')}</div>
+          {!admin && <div className="tg-eyebrow"><span aria-hidden="true" />{t('brand.concierge')}</div>}
           <h1 ref={heading} tabIndex={-1}>{publicFallback ? t(admin ? 'account.adminTitle' : 'welcome.title') : data?.title || t(query.screen)}</h1>
-          <p>{publicFallback ? t(admin ? 'account.adminRequired' : 'account.openTelegram') : data?.description || t(admin ? 'welcome.admin' : 'welcome.user')}</p>
-          {home && <div className="tg-ornament" aria-hidden="true"><span />{admin ? <ShieldCheck size={23} /> : <Heart size={23} />}<span /></div>}
+          {!(admin && publicFallback) && <p>{publicFallback ? t('account.openTelegram') : data?.description || t(admin ? 'welcome.admin' : 'welcome.user')}</p>}
+          {home && !admin && <div className="tg-ornament" aria-hidden="true"><span /><Heart size={23} /><span /></div>}
         </section>
         {mode === 'browser' && <p className="tg-browser-note"><ShieldCheck size={17} aria-hidden="true" />{t('account.browser')}</p>}
         <div className="tg-announcements" aria-live="polite" aria-atomic="true">{notice && <div className="tg-notice"><Check size={19} aria-hidden="true" />{t(notice)}<button type="button" aria-label={t('a11y.dismiss')} onClick={() => setNotice('')}><X size={18} /></button></div>}</div>

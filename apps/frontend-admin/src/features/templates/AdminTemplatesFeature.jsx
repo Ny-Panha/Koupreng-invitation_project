@@ -9,7 +9,6 @@ import {
   Gift,
   LayoutGrid,
   List,
-  Palette,
   Plus,
   RefreshCw,
   SlidersHorizontal,
@@ -31,13 +30,15 @@ import {
   ErrorState,
   Loading,
   SearchInput,
-  StatCard,
   StatusBadge,
   Toast,
 } from "../../shared/ui";
 import { RefreshStatus } from "../../shared/ui/AdminSkeleton";
 import { USER_APP_URL } from "../../shared/config/runtime";
 import TemplateThumbnail from "./TemplateThumbnail";
+import "./catalog-workbench.css";
+
+const hasDraft = (template) => template.status === "DRAFT" || Boolean(template.hasUnpublishedDraft);
 
 const CATEGORIES = ["TRADITIONAL", "MODERN", "LUXURY", "MINIMALIST", "FLORAL", "OTHER"];
 const EVENT_TYPES = ["WEDDING", "ENGAGEMENT", "HOUSEWARMING", "BIRTHDAY", "ANNIVERSARY"];
@@ -114,7 +115,8 @@ export default function AdminTemplatesPage() {
     const premium = templatesList.filter((item) => Boolean(item.premium)).length;
     const free = total - premium;
     const active = templatesList.filter((item) => item.status === "ACTIVE" || !item.status).length;
-    return { total, premium, free, active };
+    const drafts = templatesList.filter(hasDraft).length;
+    return { total, premium, free, active, drafts };
   }, [templatesList]);
 
   const filteredTemplates = useMemo(() => {
@@ -128,6 +130,7 @@ export default function AdminTemplatesPage() {
       if (statusFilter === "ACTIVE" && item.status !== "ACTIVE") return false;
       if (statusFilter === "INACTIVE" && item.status !== "INACTIVE") return false;
       if (statusFilter === "DRAFT" && item.status !== "DRAFT") return false;
+      if (statusFilter === "UNPUBLISHED" && !hasDraft(item)) return false;
 
       if (!q) return true;
       return [item.name, item.category, item.slug, item.code, item.status, String(item.id), formatTemplateDescription(item.description, lang)]
@@ -343,32 +346,22 @@ export default function AdminTemplatesPage() {
         }
       />
 
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <StatCard
-          label={copy("All Templates", "គំរូទាំងអស់")}
-          value={stats.total}
-          icon={Palette}
-          tone="bronze"
-        />
-        <StatCard
-          label={copy("Premium Suites", "គំរូ Premium")}
-          value={stats.premium}
-          icon={Crown}
-          tone="purple"
-        />
-        <StatCard
-          label={copy("Free Suites", "គំរូឥតគិតថ្លៃ")}
-          value={stats.free}
-          icon={Gift}
-          tone="emerald"
-        />
-        <StatCard
-          label={copy("Active Published", "កំពុងដំណើរការ")}
-          value={stats.active}
-          icon={CheckCircle2}
-          tone="cyan"
-        />
-      </section>
+      <div className="catalog-editing-bar">
+        <button type="button" disabled={!data} aria-pressed={statusFilter === "UNPUBLISHED"}
+          onClick={() => { setQuery(""); setTypeFilter("ALL"); setCategoryFilter("ALL"); setStatusFilter(statusFilter === "UNPUBLISHED" ? "ALL" : "UNPUBLISHED"); }}>
+          <Edit3 size={18} aria-hidden="true" />
+          <span>{copy("Unpublished changes", "ការកែប្រែមិនទាន់ផ្សាយ")}</span>
+          <strong>{data ? stats.drafts : "—"}</strong>
+        </button>
+        <dl aria-label={copy("Catalog activity", "សកម្មភាពបញ្ជីគំរូ")}>
+          {[
+            [copy("Templates", "គំរូ"), stats.total],
+            [copy("Published", "បានផ្សាយ"), stats.active],
+            [copy("Premium", "ប្រណីត"), stats.premium],
+            [copy("Free", "ឥតគិតថ្លៃ"), stats.free],
+          ].map(([label, count]) => <div key={label}><dt>{label}</dt><dd>{count}</dd></div>)}
+        </dl>
+      </div>
 
       <section className="card">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 flex-wrap">
@@ -420,6 +413,7 @@ export default function AdminTemplatesPage() {
               <option value="ALL">{copy("All Statuses", "ស្ថានភាពទាំងអស់")}</option>
               <option value="ACTIVE">{copy("Active", "ដំណើរការ")}</option>
               <option value="DRAFT">{copy("Draft", "ព្រាង")}</option>
+              <option value="UNPUBLISHED">{copy("Unpublished changes", "ការកែប្រែមិនទាន់ផ្សាយ")}</option>
               <option value="INACTIVE">{copy("Inactive", "បានបិទ")}</option>
             </select>
 

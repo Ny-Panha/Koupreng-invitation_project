@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, Eye, Globe, Lock, RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
+import { Eye, RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
 import { RefreshStatus } from "../../shared/ui/AdminSkeleton";
 import {
   ActionButton,
@@ -12,7 +12,6 @@ import {
   FilterTabs,
   Loading,
   SearchInput,
-  StatCard,
   StatusBadge,
   Toast,
 } from "../../shared/ui";
@@ -20,6 +19,7 @@ import { useResource, useToast } from "../../shared/hooks";
 import { formatDate, formatDateTime } from "../../shared/utils";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import adminService from "../../shared/api/adminService";
+import "./invitation-moderation.css";
 
 export default function AdminInvitationsFeature() {
   const { lang } = useAdminLanguage();
@@ -48,7 +48,10 @@ export default function AdminInvitationsFeature() {
     const q = query.trim().toLowerCase();
     return (data || []).filter((inv) => {
       if (statusFilter !== "ALL" && String(inv.status || "").toUpperCase() !== statusFilter) return false;
-      if (moderationFilter !== "ALL" && String(inv.moderationStatus || "ACTIVE").toUpperCase() !== moderationFilter) return false;
+      const moderation = String(inv.moderationStatus || "ACTIVE").toUpperCase();
+      if (moderationFilter === "RESTRICTED_OR_HIDDEN") {
+        if (!["HIDDEN", "RESTRICTED"].includes(moderation)) return false;
+      } else if (moderationFilter !== "ALL" && moderation !== moderationFilter) return false;
       if (!q) return true;
       return [inv.id, inv.title, inv.slug, inv.eventType, inv.templateCode, inv.venueName, inv.ownerEmail]
         .filter(Boolean)
@@ -143,11 +146,6 @@ export default function AdminInvitationsFeature() {
 
       <AdminPageHeader
         title={en ? "Events & Invitations" : "កម្មវិធី និងសំបុត្រអញ្ជើញ"}
-        subtitle={
-          en
-            ? "Platform-wide event moderation, publication health, and owner navigation (private guest lists and gifts stay scoped)."
-            : "ការត្រួតពិនិត្យកម្មវិធី និងស្ថានភាពផ្សាយទូទាំងប្រព័ន្ធ (រក្សាភាពឯកជននៃបញ្ជីភ្ញៀវ)។"
-        }
         actions={
           <ActionButton variant="ghost" size="sm" onClick={reload}>
             <RefreshCw size={14} aria-hidden="true" />
@@ -156,11 +154,20 @@ export default function AdminInvitationsFeature() {
         }
       />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label={en ? "Total events" : "កម្មវិធីសរុប"} value={counts.total} tone="bronze" icon={Calendar} />
-        <StatCard label={en ? "Published" : "បានផ្សាយ"} value={counts.published} tone="emerald" icon={Globe} />
-        <StatCard label={en ? "Drafts" : "សេចក្តីព្រាង"} value={counts.draft} tone="purple" icon={Lock} />
-        <StatCard label={en ? "Restricted / Hidden" : "បានលាក់ / រឹតបន្តឹង"} value={counts.hidden} tone="rose" icon={ShieldAlert} />
+      <div className="invitation-queue-bar">
+        <button type="button" disabled={!data}
+          aria-pressed={moderationFilter === "RESTRICTED_OR_HIDDEN"}
+          onClick={() => { setStatusFilter("ALL"); setModerationFilter(moderationFilter === "RESTRICTED_OR_HIDDEN" ? "ALL" : "RESTRICTED_OR_HIDDEN"); }}>
+          <ShieldAlert size={19} aria-hidden="true" />
+          <span>{en ? "Moderation queue" : "ជួរត្រួតពិនិត្យ"}</span>
+          <strong>{data ? counts.hidden : "—"}</strong>
+        </button>
+        <FilterTabs active={statusFilter} onChange={setStatusFilter}
+          items={[
+            { key: "ALL", label: `${en ? "All events" : "កម្មវិធីទាំងអស់"} (${counts.total})` },
+            { key: "PUBLISHED", label: `${en ? "Published" : "បានផ្សាយ"} (${counts.published})` },
+            { key: "DRAFT", label: `${en ? "Draft" : "ព្រាង"} (${counts.draft})` },
+          ]} />
       </div>
 
       <section className="card space-y-4">
@@ -182,18 +189,10 @@ export default function AdminInvitationsFeature() {
               <option value="ALL">{en ? "All moderation" : "គ្រប់ស្ថានភាពត្រួតពិនិត្យ"}</option>
               <option value="ACTIVE">{en ? "Active" : "សកម្ម"}</option>
               <option value="HIDDEN">{en ? "Hidden" : "បានលាក់"}</option>
+              <option value="RESTRICTED_OR_HIDDEN">{en ? "Restricted or hidden" : "បានរឹតបន្តឹង ឬលាក់"}</option>
             </select>
           </div>
 
-          <FilterTabs
-            active={statusFilter}
-            onChange={setStatusFilter}
-            items={[
-              { key: "ALL", label: `${en ? "All" : "ទាំងអស់"} (${counts.total})` },
-              { key: "PUBLISHED", label: `${en ? "Published" : "បានផ្សាយ"} (${counts.published})` },
-              { key: "DRAFT", label: `${en ? "Draft" : "ព្រាង"} (${counts.draft})` },
-            ]}
-          />
         </div>
 
         {loading ? (

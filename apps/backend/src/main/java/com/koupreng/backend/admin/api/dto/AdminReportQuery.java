@@ -18,6 +18,7 @@ public class AdminReportQuery {
     private String paymentType;
     private String paymentStatus;
     private String provider;
+    private String source;
     private String currency;
     private Long packageId;
     private String search;

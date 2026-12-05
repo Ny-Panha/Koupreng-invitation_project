@@ -222,6 +222,8 @@ jobs:
           --health-retries=10
     env:
       RUN_FLYWAY_INTEGRATION: 'true'
+      # Each cached integration context owns a pool on the job's MySQL service.
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: '4'
       FLYWAY_TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/koupreng_flyway_ci?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       FLYWAY_TEST_DB_USERNAME: root
       FLYWAY_TEST_DB_PASSWORD: ci_only_root_password

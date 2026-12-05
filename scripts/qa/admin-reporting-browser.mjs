@@ -7,6 +7,7 @@ import {
   evidence,
   directory,
   origin,
+  chooseReport,
   exportDialog,
   expect,
   captureFailure,
@@ -14,33 +15,6 @@ import {
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-const groups = {
-  executive: "Overview",
-  payments: "Finance",
-  reconciliation: "Finance",
-  invitations: "Events",
-  engagement: "Events",
-  users: "Customers",
-  subscriptions: "Customers",
-  templates: "Performance",
-  system: "Operations",
-  dictionary: "Operations",
-};
-async function chooseReport(page, code, title) {
-  await page.locator(".report-navigation").waitFor();
-  if (await page.locator(".report-mobile-selector").isVisible())
-    await page.getByLabel("Choose a report").selectOption(code);
-  else {
-    await page
-      .locator(".report-category-list")
-      .getByRole("button", { name: groups[code], exact: true })
-      .click();
-    await page
-      .locator(".report-subnavigation")
-      .getByRole("button", { name: title, exact: true })
-      .click();
-  }
-}
 async function exportAction(root, name) {
   const dialog = await exportDialog(root.page());
   return dialog.getByRole("button", { name, exact: true });
@@ -60,7 +34,7 @@ try {
     );
     const root = page.locator(".management-reports");
     for (const definition of definitions.definitions) {
-      await chooseReport(page, definition.code, definition.titleEn);
+      await chooseReport(page, definition.code);
       await page
         .locator(`.report-ledger[aria-label="${definition.titleEn}"]`)
         .waitFor();
@@ -95,25 +69,17 @@ try {
   );
   const root = page.locator(".management-reports");
   await page.locator(".report-ledger").waitFor();
-  assert.ok(await root.getByText("0 USD", { exact: true }).first().isVisible());
-  assert.ok(
-    await root.getByText("40,000 KHR", { exact: true }).first().isVisible(),
-  );
+  await expect(root.getByText("0 USD", { exact: true }).first()).toBeVisible();
+  await expect(root.getByText("40,000 KHR", { exact: true }).first()).toBeVisible();
   await root.getByRole("button", { name: /More filters/ }).click();
   await root
-    .locator(".report-filters")
+    .getByRole("dialog", { name: "More filters", exact: true })
     .getByLabel("Currency", { exact: true })
     .selectOption("USD");
   await root
     .getByRole("button", { name: "Apply filters", exact: true })
     .click();
-  await page.waitForFunction(
-    () =>
-      document
-        .querySelector(".management-reports")
-        ?.getAttribute("aria-busy") === "false",
-  );
-  assert.ok(await root.getByText("47 USD", { exact: true }).isVisible());
+  await expect(root.getByText("47 USD", { exact: true })).toBeVisible();
   await root.getByRole("button", { name: /Expected amount/ }).click();
   await page.waitForFunction(
     () =>
@@ -189,14 +155,9 @@ try {
     dialog.getByRole("button", { name: "Print / Save as PDF" }),
   );
   const iframe = page.frameLocator(".management-print-preview iframe");
-  assert.ok(
-    await iframe.getByText("ALL FILTERED RECORDS", { exact: true }).isVisible(),
-  );
+  await expect(iframe.getByText(/^\d+\s+·\s+ALL FILTERED RECORDS$/)).toBeVisible();
   await dialog.getByLabel("Page orientation").selectOption("portrait");
-  assert.match(
-    await iframe.locator("#preview-orientation").textContent(),
-    /portrait/,
-  );
+  await expect.poll(() => iframe.locator("#preview-orientation").textContent()).toMatch(/portrait/);
   await dialog.getByLabel("Preview zoom").selectOption("125");
   await page.screenshot({
     path: resolve(directory, "print-preview.png"),

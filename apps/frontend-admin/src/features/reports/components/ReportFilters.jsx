@@ -32,6 +32,7 @@ const choices = {
     "UNKNOWN",
   ],
   currency: ["USD", "KHR"],
+  source: ["ADMIN_CREATED", "SELF_REGISTERED", "OAUTH_GOOGLE", "OAUTH_TELEGRAM", "LEGACY_UNKNOWN"],
 };
 const statusByReport = {
   invitations: ["DRAFT", "PUBLISHED", "UNPUBLISHED", "ARCHIVED"],
@@ -44,6 +45,8 @@ const statusByReport = {
     "REVIEW_REQUIRED",
     "EXPIRED",
     "REPLACED",
+    "SCHEDULED",
+    "REVOKED",
   ],
 };
 export default function ReportFilters({
@@ -56,11 +59,9 @@ export default function ReportFilters({
   const [open, setOpen] = useState(false),
     form = useRef(null);
   const text = (key) => workspaceText(key, lang);
-  const primary = definition.filters.includes("status")
-    ? "status"
-    : definition.filters.includes("paymentStatus")
-      ? "paymentStatus"
-      : null;
+  const primary = ["source", "status", "paymentStatus"].find((key) =>
+    definition.filters.includes(key),
+  );
   const advanced = definition.filters.filter(
     (key) => key !== "search" && key !== primary,
   );
@@ -72,8 +73,10 @@ export default function ReportFilters({
     advanced.filter((key) => params.get(key)).length +
     Number(dimensionChanged) +
     Number(params.get("preset") === "custom");
-  const options = (key) =>
-    key === "status" ? statusByReport[definition.code] || choices.status : choices[key];
+  const options = (key) => {
+    if (key === "source" && definition.code === "subscriptions") return ["ADMIN_GRANT", "PAID_ORDER"];
+    return key === "status" ? statusByReport[definition.code] || choices.status : choices[key];
+  };
   const openFilters = () => { form.current?.reset(); setOpen(true); };
   const select = (key, quick = false) => (
     <label key={key}>
@@ -98,7 +101,7 @@ export default function ReportFilters({
       </select>
     </label>
   );
-  const presetButtons = ["today", "last7", "last30", "thisMonth", "thisYear"];
+  const presetButtons = ["today", "last7", "last30", "last90", "thisMonth", "thisYear"];
   const activePreset = params.get("preset") || "custom";
   return (
     <section className="kr-toolbar" aria-label={text("period")}>

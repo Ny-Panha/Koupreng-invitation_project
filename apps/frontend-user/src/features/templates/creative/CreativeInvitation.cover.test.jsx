@@ -10,6 +10,19 @@ const botanical = {
 
 afterEach(cleanup);
 
+it("renders the Studio cover when the opening sequence is disabled", () => {
+  const document = {
+    theme: {},
+    opening: { enabled: false, title: "A quiet celebration" },
+    components: [{ id: "cover", type: "HERO_COVER", props: { text: "Garden reception" } }],
+  };
+  const { rerender } = render(<CreativeInvitation document={document} editor stage="cover" />);
+  expect(screen.getByRole("heading", { name: "A quiet celebration" })).toBeInTheDocument();
+
+  rerender(<CreativeInvitation document={document} stage="cover" />);
+  expect(screen.getByRole("heading", { name: "Garden reception" })).toBeInTheDocument();
+});
+
 describe("Botanical welcome cover", () => {
   it("shows the named sample guest only in demo mode", () => {
     render(<CreativeInvitation document={botanical} language="km" demo />);

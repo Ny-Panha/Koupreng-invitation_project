@@ -1,0 +1,8 @@
+{
+  "scenario": "Studio Opening Playback, Royal Botanical Heritage, clean Chromium production preview, desktop 1440x900, nominal CPU, concurrent local Playwright verification",
+  "sampleMs": 2500,
+  "frames": 150,
+  "p50Ms": 16.7,
+  "p95Ms": 16.8,
+  "maxMs": 16.8
+}

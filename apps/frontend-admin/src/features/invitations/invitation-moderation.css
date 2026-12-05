@@ -1,0 +1,24 @@
+.invitation-queue-bar {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.invitation-queue-bar > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 13px;
+  border: 1px solid var(--ui-theme-border-strong);
+  border-radius: 6px;
+  background: var(--ui-theme-raised);
+  color: var(--ui-theme-ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: start;
+}
+.invitation-queue-bar > button:not(:disabled) { cursor: pointer; }
+.invitation-queue-bar > button:is(:hover, [aria-pressed="true"]) { border-color: var(--ui-theme-action); }
+.invitation-queue-bar > button[aria-pressed="true"] { background: var(--ui-theme-action); color: var(--ui-theme-on-action); }
+.invitation-queue-bar > button strong { font-family: var(--ui-font-mono, monospace); }

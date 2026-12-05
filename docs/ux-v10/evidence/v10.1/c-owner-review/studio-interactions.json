@@ -1,0 +1,26 @@
+[
+  {
+    "browser": "chromium",
+    "keyboardAndPointerResize": true,
+    "realUserRenderer": true,
+    "openingPauseAndKeyboardScrub": true,
+    "journeyReady": true,
+    "errors": []
+  },
+  {
+    "browser": "firefox",
+    "keyboardAndPointerResize": true,
+    "realUserRenderer": true,
+    "openingPauseAndKeyboardScrub": true,
+    "journeyReady": true,
+    "errors": []
+  },
+  {
+    "browser": "webkit",
+    "keyboardAndPointerResize": true,
+    "realUserRenderer": true,
+    "openingPauseAndKeyboardScrub": true,
+    "journeyReady": true,
+    "errors": []
+  }
+]

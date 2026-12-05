@@ -19,7 +19,7 @@ test('event overview and guest list keep only useful controls and fit both langu
     for (const width of [320,390,768,1024,1440,1920]) {
       await page.setViewportSize({width,height:960});
       await page.goto('/app/events/101',{waitUntil:'domcontentloaded'});
-      await expect(page.locator('.event-overview .overview-hero h2')).toBeVisible();
+      await expect(page.locator('.event-overview').getByRole('heading', { level: 1 })).toBeVisible();
       await expect(page.locator('.overview-metrics')).toContainText('24');
       await expect(page.getByText('Your preparation, guests and next steps in one place.')).toHaveCount(0);
       expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);

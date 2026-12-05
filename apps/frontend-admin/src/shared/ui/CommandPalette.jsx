@@ -13,6 +13,7 @@ import {
   Sun,
   X,
 } from "lucide-react";
+import AdminDialog from "../../layouts/components/AdminDialog";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import { adminNavigation } from "../../layouts/components/adminNavigation";
 import { readRecentRoutes } from "../utils/recentRoutes";
@@ -171,7 +172,6 @@ export default function CommandPalette({
     if (open) {
       setQuery("");
       setActiveIndex(0);
-      requestAnimationFrame(() => inputRef.current?.focus());
     }
   }, [open]);
 
@@ -184,10 +184,8 @@ export default function CommandPalette({
   };
 
   const handleKeyDown = (event) => {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      onClose();
-    } else if (event.key === "ArrowDown") {
+    if (event.target !== inputRef.current) return;
+    if (event.key === "ArrowDown") {
       event.preventDefault();
       setActiveIndex((idx) => (commands.length ? (idx + 1) % commands.length : 0));
     } else if (event.key === "ArrowUp") {
@@ -200,19 +198,13 @@ export default function CommandPalette({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[var(--ka-z-palette)] flex items-start justify-center bg-[var(--ui-theme-scrim)] pt-[12vh] px-4"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
+    <AdminDialog
+      className="admin-command-dialog"
+      label={en ? "Command palette" : "ផ្ទាំងបញ្ជារហ័ស"}
+      initialFocusRef={inputRef}
+      onClose={onClose}
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={en ? "Command palette" : "ផ្ទាំងបញ្ជារហ័ស"}
-        onKeyDown={handleKeyDown}
-        className="w-full max-w-xl overflow-hidden rounded-[var(--ui-radius-panel)] border border-[var(--ui-theme-border-strong)] bg-[var(--ui-theme-surface)] text-[var(--ui-theme-ink)] shadow-[var(--ui-theme-shadow-elevated)]"
-      >
+      <div onKeyDown={handleKeyDown}>
         <div className="flex items-center gap-3 border-b border-[var(--ui-theme-border)] px-4 py-3">
           <Search size={18} className="text-[var(--ui-theme-gold)] shrink-0" aria-hidden="true" />
           <input
@@ -235,7 +227,7 @@ export default function CommandPalette({
             type="button"
             onClick={onClose}
             aria-label={en ? "Close command palette" : "បិទ"}
-            className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--ui-theme-muted)] hover:bg-[var(--ui-theme-hover)] cursor-pointer"
+            className="admin-icon-button"
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -245,7 +237,7 @@ export default function CommandPalette({
           {commands.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-10 text-center text-xs text-[var(--ui-theme-muted)]">
               <Sparkles size={20} className="mb-2 opacity-60" aria-hidden="true" />
-              <p>{en ? "No matching destinations or actions." : "មិនមានលទ្ធផលត្រូវគ្នាទេ។"}</p>
+              <p role="status">{en ? "No matching destinations or actions." : "មិនមានលទ្ធផលត្រូវគ្នាទេ។"}</p>
             </div>
           ) : (
             <ul role="listbox" aria-label={en ? "Commands" : "ពាក្យបញ្ជា"} className="space-y-0.5">
@@ -291,6 +283,6 @@ export default function CommandPalette({
           <span className="font-mono">Ctrl/⌘ + K</span>
         </footer>
       </div>
-    </div>
+    </AdminDialog>
   );
 }

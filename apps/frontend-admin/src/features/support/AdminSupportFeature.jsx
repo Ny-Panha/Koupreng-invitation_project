@@ -9,16 +9,18 @@ import {
   LifeBuoy,
   RefreshCw,
 } from "lucide-react";
-import { AdminPageHeader, Empty, ErrorState, Loading, SearchInput, StatCard } from "../../shared/ui";
+import { AdminPageHeader, Empty, ErrorState, Loading, SearchInput } from "../../shared/ui";
 import { formatDateTime } from "../../shared/utils";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import adminManagementService from "../../shared/api/adminService";
+import "./support-workspace.css";
 
 export default function AdminSupportFeature() {
   const { lang } = useAdminLanguage();
   const copy = useCallback((en, km) => (lang === "en" ? en : km), [lang]);
 
   const [query, setQuery] = useState("");
+  const [scope, setScope] = useState("all");
   const [state, setState] = useState({
     loading: true,
     error: "",
@@ -80,6 +82,14 @@ export default function AdminSupportFeature() {
     return { pendingPayments, flaggedInvitations, failedNotifications };
   }, [state.payments, state.invitations, state.notifications, query]);
 
+  const options = [
+    ["all", copy("All queues", "ជួរទាំងអស់"), LifeBuoy, Object.values(queues).reduce((sum, rows) => sum + rows.length, 0)],
+    ["pendingPayments", copy("KHQR reviews", "ការផ្ទៀងផ្ទាត់ KHQR"), CreditCard, queues.pendingPayments.length],
+    ["flaggedInvitations", copy("Moderated invitations", "សំបុត្រដែលបានរឹតបន្តឹង"), CalendarHeart, queues.flaggedInvitations.length],
+    ["failedNotifications", copy("Failed deliveries", "ការផ្ញើបានបរាជ័យ"), AlertCircle, queues.failedNotifications.length],
+  ];
+  const scopedCount = options.find(([key]) => key === scope)?.[3] || 0;
+  const visible = (key) => (scope === "all" || scope === key) && queues[key].length > 0;
   return (
     <div className="space-y-6">
       <AdminPageHeader
@@ -98,32 +108,21 @@ export default function AdminSupportFeature() {
         }
       />
 
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard
-          label={copy("Pending KHQR Reviews", "ការទូទាត់រង់ចាំផ្ទៀងផ្ទាត់")}
-          value={String(queues.pendingPayments.length)}
-          icon={CreditCard}
-          tone="amber"
-        />
-        <StatCard
-          label={copy("Moderated Invitations", "កម្មវិធីផ្អាក ឬសម្គាល់ទុក")}
-          value={String(queues.flaggedInvitations.length)}
-          icon={CalendarHeart}
-          tone="purple"
-        />
-        <StatCard
-          label={copy("Failed Deliveries", "សារផ្ញើបរាជ័យ")}
-          value={String(queues.failedNotifications.length)}
-          icon={AlertCircle}
-          tone="rose"
-        />
-      </section>
-
-      <section className="card space-y-4">
+      <div className="support-workspace">
+      <div className="support-queue-navigation" role="group" aria-label={copy("Triage queues", "ជួរត្រួតពិនិត្យ")}>
+        {options.map(([key, label, Icon, count]) => (
+          <button key={key} type="button" aria-pressed={scope === key} onClick={() => setScope(key)}>
+            <Icon size={16} aria-hidden="true" />
+            <span>{label}</span>
+            <strong>{state.loading || state.error ? "—" : count}</strong>
+          </button>
+        ))}
+      </div>
+      <section className="card space-y-4 min-w-0">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ka-text-muted)]">
             <LifeBuoy size={15} className="text-[var(--ui-theme-gold)]" aria-hidden="true" />
-            <span>{copy("Active Triage Queues", "បញ្ជីត្រួតពិនិត្យបច្ចុប្បន្ន")}</span>
+            <h2>{options.find(([key]) => key === scope)?.[1]}</h2>
           </div>
           <div className="w-full sm:w-72">
             <SearchInput
@@ -139,13 +138,11 @@ export default function AdminSupportFeature() {
           <Loading />
         ) : state.error ? (
           <ErrorState message={state.error} onRetry={load} />
-        ) : queues.pendingPayments.length === 0 &&
-          queues.flaggedInvitations.length === 0 &&
-          queues.failedNotifications.length === 0 ? (
-          <Empty label={copy("Zero open triage items — queues are clear", "គ្មានករណីត្រូវការដោះស្រាយទេ")} />
+        ) : scopedCount === 0 ? (
+          <Empty label={copy("No matching items in this queue", "គ្មានករណីត្រូវការដោះស្រាយទេ")} />
         ) : (
           <div className="space-y-6">
-            {queues.pendingPayments.length > 0 && (
+            {visible("pendingPayments") && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-bold">{copy("Pending Payment Verification", "ការទូទាត់រង់ចាំផ្ទៀងផ្ទាត់")}</h2>
@@ -153,11 +150,11 @@ export default function AdminSupportFeature() {
                     {copy("Open Payments Ledger →", "បើកបញ្ជីការទូទាត់ →")}
                   </Link>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="support-case-list">
                   {queues.pendingPayments.slice(0, 6).map((p) => (
                     <div
                       key={p.orderCode}
-                      className="rounded-xl border border-[var(--ui-theme-border)] bg-[var(--ui-theme-raised)] p-3.5 text-xs flex items-center justify-between gap-3"
+                      className="support-case-row"
                     >
                       <div className="min-w-0">
                         <div className="font-mono font-bold">{p.orderCode}</div>
@@ -175,7 +172,7 @@ export default function AdminSupportFeature() {
               </div>
             )}
 
-            {queues.flaggedInvitations.length > 0 && (
+            {visible("flaggedInvitations") && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-bold">{copy("Moderated / Suspended Events", "កម្មវិធីដែលត្រូវបានផ្អាក ឬលាក់")}</h2>
@@ -183,11 +180,11 @@ export default function AdminSupportFeature() {
                     {copy("Open Events Ops →", "បើកការគ្រប់គ្រងកម្មវិធី →")}
                   </Link>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="support-case-list">
                   {queues.flaggedInvitations.slice(0, 6).map((inv) => (
                     <div
                       key={inv.id}
-                      className="rounded-xl border border-[var(--ui-theme-border)] bg-[var(--ui-theme-raised)] p-3.5 text-xs flex items-center justify-between gap-3"
+                      className="support-case-row"
                     >
                       <div className="min-w-0">
                         <div className="font-semibold truncate">{inv.title || `Invitation #${inv.id}`}</div>
@@ -204,11 +201,11 @@ export default function AdminSupportFeature() {
               </div>
             )}
 
-            {queues.failedNotifications.length > 0 && (
+            {visible("failedNotifications") && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-bold">{copy("Failed Notification Dispatches", "ការផ្ញើសារជូនដំណឹងបរាជ័យ")}</h2>
-                  <Link to="/notifications" className="text-xs font-semibold text-[var(--ui-theme-primary)] hover:underline">
+                  <Link to="/notifications?status=FAILED" className="text-xs font-semibold text-[var(--ui-theme-primary)] hover:underline">
                     {copy("Open Notifications →", "បើកការជូនដំណឹង →")}
                   </Link>
                 </div>
@@ -235,6 +232,7 @@ export default function AdminSupportFeature() {
           </div>
         )}
       </section>
+      </div>
     </div>
   );
 }

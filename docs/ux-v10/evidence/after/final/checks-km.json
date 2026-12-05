@@ -1,0 +1,175 @@
+[
+  {
+    "label": "dashboard",
+    "title": "ផ្ទាំងគ្រប់គ្រង",
+    "url": "/dashboard",
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "axe": [],
+    "errors": []
+  },
+  {
+    "label": "customers",
+    "title": "អ្នកប្រើប្រាស់",
+    "url": "/users",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "focusInside": true,
+    "dialogDelta": {
+      "x": 0,
+      "y": 0.0078125
+    },
+    "axe": [],
+    "errors": []
+  },
+  {
+    "label": "customer-detail",
+    "title": "Sophea Chann",
+    "url": "/users/902",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "errors": [],
+    "dialogDelta": {
+      "x": 0,
+      "y": 0.0078125
+    }
+  },
+  {
+    "label": "invitations",
+    "title": "កម្មវិធី និងសំបុត្រអញ្ជើញ",
+    "url": "/invitations",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "errors": []
+  },
+  {
+    "label": "payments",
+    "title": "ការទូទាត់ (KHQR)",
+    "url": "/payments",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "errors": []
+  },
+  {
+    "label": "packages",
+    "title": "កញ្ចប់សេវាកម្ម",
+    "url": "/packages",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "errors": []
+  },
+  {
+    "label": "templates",
+    "title": "គំរូសំបុត្រអញ្ជើញ",
+    "url": "/templates",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "errors": []
+  },
+  {
+    "label": "reports",
+    "title": "របាយការណ៍ និងការវិភាគ",
+    "url": "/reports",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "axe": [],
+    "errors": []
+  },
+  {
+    "label": "subscription-report",
+    "title": "របាយការណ៍ និងការវិភាគ",
+    "url": "/reports",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "errors": []
+  },
+  {
+    "label": "notifications",
+    "title": "ការជូនដំណឹង",
+    "url": "/notifications",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "errors": []
+  },
+  {
+    "label": "operations",
+    "title": "ប្រតិបត្តិការ និងសុខភាពប្រព័ន្ធ",
+    "url": "/operations",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "errors": []
+  },
+  {
+    "label": "support",
+    "title": "មជ្ឈមណ្ឌលគាំទ្រ និងដោះស្រាយបញ្ហា",
+    "url": "/support",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "errors": []
+  },
+  {
+    "label": "system-logs",
+    "title": "កំណត់ហេតុប្រព័ន្ធ",
+    "url": "/system-logs",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "errors": []
+  },
+  {
+    "label": "api-monitor",
+    "title": "ត្រួតពិនិត្យ API ផ្ទាល់",
+    "url": "/dev/api-monitor",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "errors": []
+  },
+  {
+    "label": "studio-new",
+    "title": "គំរូសំបុត្រថ្មី",
+    "url": "/templates/new",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "errors": []
+  },
+  {
+    "label": "studio",
+    "title": "Royal Botanical Heritage",
+    "url": "/templates/317",
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, -apple-system, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "axe": [],
+    "errors": []
+  }
+]

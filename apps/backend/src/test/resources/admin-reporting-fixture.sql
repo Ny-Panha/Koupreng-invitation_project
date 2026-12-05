@@ -11,6 +11,8 @@ CREATE TABLE system_audit_logs(log_id BIGINT PRIMARY KEY,actor_user_id BIGINT,ac
 CREATE TABLE notifications(notification_id BIGINT PRIMARY KEY,created_at TIMESTAMP,status VARCHAR(40));
 INSERT INTO users VALUES(1,'របាយការណ៍ សាកល្បង','ADMIN','ACTIVE','2026-10-14 17:00:00',false),(2,'Disabled fixture','USER','DISABLED','2026-10-15 00:00:00',false),(3,'Deleted fixture','USER','ACTIVE','2026-10-15 00:00:00',true);
 INSERT INTO templates VALUES(1,'គំរូមង្គលការ','WEDDING',true,'ACTIVE','2026-01-01 00:00:00'),(2,'Free template','OTHER',false,'ACTIVE','2026-10-15 00:00:00');
+ALTER TABLE users ADD COLUMN account_source VARCHAR(30) DEFAULT 'LEGACY_UNKNOWN' NOT NULL;
+UPDATE users SET account_source='ADMIN_CREATED' WHERE user_id=2;
 INSERT INTO invitations VALUES
 (1,'ពិធីមង្គលការ សាកល្បង',1,1,'WEDDING','PUBLISHED','ACTIVE','2026-10-15','09:00:00','ភ្នំពេញ','2026-10-14 17:00:00','2026-10-15 00:00:00',false),
 (2,'Birthday 100%_fixture',1,2,'BIRTHDAY','DRAFT','HIDDEN','2026-10-16','09:00:00','Venue','2026-10-15 16:59:59',NULL,false),

@@ -22,6 +22,14 @@ public class AdminUserResponse {
     private Role role;
     private String status;
     private boolean active;
+    private String accountSource;
+    private boolean mustChangePassword;
+    private Instant tempPasswordExpiresAt;
+    private Long createdByAdminId;
+    private String activePlanCode;
+    private String activePlanName;
+    private String subscriptionSource;
+    private Instant subscriptionExpiresAt;
     private Instant createdAt;
     private Instant updatedAt;
 
@@ -34,6 +42,10 @@ public class AdminUserResponse {
                 .role(user.getRole())
                 .status(user.getStatus())
                 .active(user.isActive())
+                .accountSource(user.getAccountSource() != null ? user.getAccountSource() : AppUser.SOURCE_LEGACY_UNKNOWN)
+                .mustChangePassword(user.isMustChangePassword())
+                .tempPasswordExpiresAt(user.getTempPasswordExpiresAt())
+                .createdByAdminId(user.getCreatedByAdminId())
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .build();

@@ -15,7 +15,8 @@ export default function CoreMetricsBox({ data = {}, lang = "km", t = (key, fallb
   ];
 
   return (
-    <section aria-label={en ? "Platform summary" : "ស្ថិតិទូទៅនៃប្រព័ន្ធ"}>
+    <section className="dashboard-register" aria-labelledby="dashboard-register-title">
+      <h2 id="dashboard-register-title">{en ? "Platform summary" : "ស្ថិតិទូទៅនៃប្រព័ន្ធ"}</h2>
       <dl className="dashboard-metrics">
         {metrics.map(({ key, label, value, note, icon: Icon }) => (
           <div key={key} className="dashboard-metric">

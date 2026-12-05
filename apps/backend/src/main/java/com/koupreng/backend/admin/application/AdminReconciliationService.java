@@ -57,7 +57,7 @@ public class AdminReconciliationService {
         }
 
         Optional<Subscription> optSub = subscriptionRepository.findByOrderCode(code);
-        if (optSub.isPresent()) {
+        if (optSub.isPresent() && !PackageSnapshot.isAdminGrant(optSub.get())) {
             return buildSubscriptionEvidence(optSub.get());
         }
 
@@ -66,6 +66,12 @@ public class AdminReconciliationService {
 
     public List<AdminSubscriptionSummaryResponse> listSubscriptions() {
         return subscriptionRepository.findAllByOrderByCreatedAtDesc().stream()
+                .map(this::toSubscriptionSummary)
+                .toList();
+    }
+
+    public List<AdminSubscriptionSummaryResponse> customerSubscriptions(Long userId) {
+        return subscriptionRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
                 .map(this::toSubscriptionSummary)
                 .toList();
     }
@@ -213,9 +219,20 @@ public class AdminReconciliationService {
     private AdminSubscriptionSummaryResponse toSubscriptionSummary(Subscription sub) {
         AppUser user = sub.getUser();
         SubscriptionPackage plan = resolvePlanSafe(sub);
+        boolean isAdminGrant = PackageSnapshot.isAdminGrant(sub);
+        Instant now = Instant.now();
+        boolean effective = PackageSnapshot.eligible(sub, now);
+        String status = effective ? "ACTIVE" : sub.getStatus();
+        if (("ACTIVE".equals(status) || "SCHEDULED".equals(status)) && sub.getEndDate() != null
+                && !sub.getEndDate().isAfter(now)) {
+            status = "EXPIRED";
+        }
         String source = "DEMO_ADMIN_GRANT".equals(sub.getConfirmSource())
                 ? "DEMO_ADMIN_GRANT"
-                : "SUBSCRIPTION_ORDER";
+                : isAdminGrant ? "ADMIN_GRANT" : "SUBSCRIPTION_ORDER";
+        String grantSource = sub.getGrantSource() != null
+                ? sub.getGrantSource()
+                : isAdminGrant ? "ADMIN_GRANT" : "PAID_ORDER";
         return new AdminSubscriptionSummaryResponse(
                 sub.getId(),
                 user != null ? user.getId() : null,
@@ -227,15 +244,20 @@ public class AdminReconciliationService {
                 sub.getOrderCode(),
                 sub.getAmount(),
                 sub.getCurrency(),
-                sub.getStatus(),
+                status,
                 sub.getPaymentStatus(),
                 source,
-                sub.isActive(),
+                effective,
                 sub.getStartDate(),
                 sub.getEndDate(),
                 sub.getConfirmSource(),
                 sub.getConfirmedBy(),
-                sub.getCreatedAt()
+                sub.getCreatedAt(),
+                grantSource,
+                sub.getGrantReason(),
+                sub.getGrantedByAdminId(),
+                sub.getRevokedAt(),
+                sub.getRevokeReason()
         );
     }
 

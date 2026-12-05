@@ -320,7 +320,7 @@ class AdminManagementServiceTests {
     }
 
     @Test
-    void platformReportIncludesAllSixEventCategoriesAndExplicitPrivacySuppression() {
+    void platformReportIncludesEverySupportedEventCategoryAndExplicitPrivacySuppression() {
         AppUserRepository userRepository = mock(AppUserRepository.class);
         UserInvitationRepository invitationRepository = mock(UserInvitationRepository.class);
         TemplatePaymentOrderRepository paymentOrderRepository = mock(TemplatePaymentOrderRepository.class);
@@ -365,7 +365,8 @@ class AdminManagementServiceTests {
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> breakdown = (List<Map<String, Object>>) report.getSummary().get("eventCategoryBreakdown");
         assertNotNull(breakdown);
-        assertEquals(6, breakdown.size());
+        assertEquals(java.util.Arrays.stream(EventType.values()).map(Enum::name).collect(java.util.stream.Collectors.toSet()),
+                breakdown.stream().map(row -> row.get("category")).collect(java.util.stream.Collectors.toSet()));
 
         Map<String, Object> wedding = breakdown.stream().filter(m -> "WEDDING".equals(m.get("category"))).findFirst().orElseThrow();
         assertEquals(1L, wedding.get("total"));

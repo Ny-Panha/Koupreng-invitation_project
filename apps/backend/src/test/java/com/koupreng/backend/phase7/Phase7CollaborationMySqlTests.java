@@ -116,7 +116,10 @@ class Phase7CollaborationMySqlTests {
         assertEquals("USER", users.findById(user.id).orElseThrow().getRole().name());
         assertEquals(403, call("GET", "/api/v1/admin/packages", user, null).status);
         assertEquals(200, call("GET", "/api/v1/me/entitlements", user, null).status);
-        java.nio.file.Files.writeString(java.nio.file.Path.of("target/package-policy.json"), json.writerWithDefaultPrettyPrinter().writeValueAsString(observed));
+        var reportDirectory = java.nio.file.Path.of(System.getProperty("koupreng.test.report-output", "target"));
+        java.nio.file.Files.createDirectories(reportDirectory);
+        java.nio.file.Files.writeString(reportDirectory.resolve("package-policy.json"),
+                json.writerWithDefaultPrettyPrinter().writeValueAsString(observed));
     }
 
     @Test void acceptanceIsExplicitRecipientBoundOneTimeAndRemovalRevokesAccess() throws Exception {

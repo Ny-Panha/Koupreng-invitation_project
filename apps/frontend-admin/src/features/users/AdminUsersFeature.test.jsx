@@ -104,10 +104,10 @@ describe("AdminUsersFeature i18n & safety", () => {
     });
 
     // Check filter pills
-    expect(screen.getByRole("tab", { name: "All" })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Admins" })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Staff" })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Users" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "All", exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Admins", exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Staff", exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Users", exact: true })).toBeInTheDocument();
 
     // Open create admin centered modal
     fireEvent.click(screen.getByRole("button", { name: "Create Admin" }));
@@ -125,7 +125,7 @@ describe("AdminUsersFeature i18n & safety", () => {
     expect(screen.getAllByRole("button", { name: "Create Admin" }).length).toBeGreaterThanOrEqual(2);
 
     // Check table headers and role badges
-    expect(screen.getByText("Account (Email / Phone)")).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Customer account" })).toBeInTheDocument();
     expect(screen.getAllByText("Admin").length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText("Staff").length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText("Regular User").length).toBeGreaterThanOrEqual(1);
@@ -149,10 +149,10 @@ describe("AdminUsersFeature i18n & safety", () => {
     });
 
     // Check filter pills in Khmer
-    expect(screen.getByRole("tab", { name: "ទាំងអស់" })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "អ្នកគ្រប់គ្រង" })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "បុគ្គលិក" })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "អ្នកប្រើប្រាស់" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "ទាំងអស់", exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "អ្នកគ្រប់គ្រង", exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "បុគ្គលិក", exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "អ្នកប្រើប្រាស់", exact: true })).toBeInTheDocument();
 
     // Open create admin centered modal in Khmer
     fireEvent.click(screen.getByRole("button", { name: "បង្កើតអេដមីន" }));

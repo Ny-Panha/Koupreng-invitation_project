@@ -1,7 +1,9 @@
 import { render, screen, cleanup } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it } from 'vitest';
 import { Skeleton, SkeletonCard, SkeletonTable } from './Skeleton';
 import { PageSkeleton, CardGridSkeleton } from './LoadingState';
+import RouteLoadingSkeleton from './RouteLoadingSkeleton';
 import { useLanguageStore } from '@/stores/useLanguageStore';
 
 afterEach(cleanup);
@@ -36,4 +38,11 @@ it('uses localized default status and deterministic geometry', () => {
   rerender(<CardGridSkeleton variant="template" count={1000} />);
   expect([...container.querySelectorAll('.k-skeleton')].map(el => el.style.cssText)).toEqual(geometry);
   useLanguageStore.setState({ lang: 'km' });
+});
+
+it('pairs the public route loading label with its theme canvas', () => {
+  render(<MemoryRouter initialEntries={['/contact']}><RouteLoadingSkeleton /></MemoryRouter>);
+  const loading = screen.getByRole('status').closest('[aria-busy="true"]');
+  expect(loading).toHaveAttribute('data-loading-layout', 'public');
+  expect(loading.querySelector('.k-skeleton')).toBeNull();
 });

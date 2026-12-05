@@ -14,8 +14,26 @@ public record UserResponse(
         Role role,
         String status,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        String accountSource,
+        boolean mustChangePassword,
+        Instant tempPasswordExpiresAt
 ) {
+    public UserResponse(
+            Long id,
+            String email,
+            String phone,
+            String fullName,
+            String profileImage,
+            Role role,
+            String status,
+            Instant createdAt,
+            Instant updatedAt
+    ) {
+        this(id, email, phone, fullName, profileImage, role, status, createdAt, updatedAt,
+                AppUser.SOURCE_SELF_REGISTERED, false, null);
+    }
+
     public static UserResponse from(AppUser user) {
         return new UserResponse(
                 user.getId(),
@@ -26,7 +44,10 @@ public record UserResponse(
                 user.getRole(),
                 user.getStatus(),
                 user.getCreatedAt(),
-                user.getUpdatedAt()
+                user.getUpdatedAt(),
+                user.getAccountSource() != null ? user.getAccountSource() : AppUser.SOURCE_SELF_REGISTERED,
+                user.isMustChangePassword(),
+                user.getTempPasswordExpiresAt()
         );
     }
 }

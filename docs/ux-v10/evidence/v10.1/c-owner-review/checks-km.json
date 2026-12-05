@@ -1,0 +1,726 @@
+[
+  {
+    "label": "login",
+    "title": "សូមស្វាគមន៍មកវិញ",
+    "url": "/login",
+    "viewport": 390,
+    "content": 390,
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "widths": [
+      {
+        "w": 320,
+        "content": 320
+      },
+      {
+        "w": 375,
+        "content": 375
+      },
+      {
+        "w": 390,
+        "content": 390
+      },
+      {
+        "w": 430,
+        "content": 430
+      },
+      {
+        "w": 768,
+        "content": 768
+      },
+      {
+        "w": 1024,
+        "content": 1024
+      },
+      {
+        "w": 1440,
+        "content": 1440
+      }
+    ],
+    "errors": []
+  },
+  {
+    "label": "telegram-admin",
+    "title": "ចូលគ្រប់គ្រងដោយសុវត្ថិភាព",
+    "url": "/telegram/admin",
+    "viewport": 390,
+    "content": 390,
+    "font": "TGKhmer, TGLatin, sans-serif",
+    "geist": true,
+    "widths": [
+      {
+        "w": 320,
+        "content": 320
+      },
+      {
+        "w": 375,
+        "content": 375
+      },
+      {
+        "w": 390,
+        "content": 390
+      },
+      {
+        "w": 430,
+        "content": 430
+      },
+      {
+        "w": 768,
+        "content": 768
+      },
+      {
+        "w": 1024,
+        "content": 1024
+      },
+      {
+        "w": 1440,
+        "content": 1440
+      }
+    ],
+    "errors": []
+  },
+  {
+    "label": "dashboard",
+    "title": "ផ្ទាំងគ្រប់គ្រង",
+    "url": "/dashboard",
+    "viewport": 390,
+    "content": 390,
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "widths": [
+      {
+        "w": 320,
+        "content": 320
+      },
+      {
+        "w": 375,
+        "content": 375
+      },
+      {
+        "w": 390,
+        "content": 390
+      },
+      {
+        "w": 430,
+        "content": 430
+      },
+      {
+        "w": 768,
+        "content": 768
+      },
+      {
+        "w": 1024,
+        "content": 1024
+      },
+      {
+        "w": 1440,
+        "content": 1440
+      }
+    ],
+    "errors": [],
+    "axe": []
+  },
+  {
+    "label": "customers",
+    "title": "អ្នកប្រើប្រាស់",
+    "url": "/users",
+    "viewport": 390,
+    "content": 390,
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "widths": [
+      {
+        "w": 320,
+        "content": 320
+      },
+      {
+        "w": 375,
+        "content": 375
+      },
+      {
+        "w": 390,
+        "content": 390
+      },
+      {
+        "w": 430,
+        "content": 430
+      },
+      {
+        "w": 768,
+        "content": 768
+      },
+      {
+        "w": 1024,
+        "content": 1024
+      },
+      {
+        "w": 1440,
+        "content": 1440
+      }
+    ],
+    "errors": [],
+    "axe": []
+  },
+  {
+    "label": "customer-detail",
+    "title": "Sophea Chann",
+    "url": "/users/902",
+    "viewport": 390,
+    "content": 390,
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "widths": [
+      {
+        "w": 320,
+        "content": 320
+      },
+      {
+        "w": 375,
+        "content": 375
+      },
+      {
+        "w": 390,
+        "content": 390
+      },
+      {
+        "w": 430,
+        "content": 430
+      },
+      {
+        "w": 768,
+        "content": 768
+      },
+      {
+        "w": 1024,
+        "content": 1024
+      },
+      {
+        "w": 1440,
+        "content": 1440
+      }
+    ],
+    "errors": []
+  },
+  {
+    "label": "invitations",
+    "title": "កម្មវិធី និងសំបុត្រអញ្ជើញ",
+    "url": "/invitations",
+    "viewport": 390,
+    "content": 390,
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "widths": [
+      {
+        "w": 320,
+        "content": 320
+      },
+      {
+        "w": 375,
+        "content": 375
+      },
+      {
+        "w": 390,
+        "content": 390
+      },
+      {
+        "w": 430,
+        "content": 430
+      },
+      {
+        "w": 768,
+        "content": 768
+      },
+      {
+        "w": 1024,
+        "content": 1024
+      },
+      {
+        "w": 1440,
+        "content": 1440
+      }
+    ],
+    "errors": []
+  },
+  {
+    "label": "payments",
+    "title": "ការទូទាត់ (KHQR)",
+    "url": "/payments",
+    "viewport": 390,
+    "content": 390,
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "widths": [
+      {
+        "w": 320,
+        "content": 320
+      },
+      {
+        "w": 375,
+        "content": 375
+      },
+      {
+        "w": 390,
+        "content": 390
+      },
+      {
+        "w": 430,
+        "content": 430
+      },
+      {
+        "w": 768,
+        "content": 768
+      },
+      {
+        "w": 1024,
+        "content": 1024
+      },
+      {
+        "w": 1440,
+        "content": 1440
+      }
+    ],
+    "errors": []
+  },
+  {
+    "label": "packages",
+    "title": "កញ្ចប់សេវាកម្ម",
+    "url": "/packages",
+    "viewport": 390,
+    "content": 390,
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "widths": [
+      {
+        "w": 320,
+        "content": 320
+      },
+      {
+        "w": 375,
+        "content": 375
+      },
+      {
+        "w": 390,
+        "content": 390
+      },
+      {
+        "w": 430,
+        "content": 430
+      },
+      {
+        "w": 768,
+        "content": 768
+      },
+      {
+        "w": 1024,
+        "content": 1024
+      },
+      {
+        "w": 1440,
+        "content": 1440
+      }
+    ],
+    "errors": []
+  },
+  {
+    "label": "templates",
+    "title": "គំរូសំបុត្រអញ្ជើញ",
+    "url": "/templates",
+    "viewport": 390,
+    "content": 390,
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "widths": [
+      {
+        "w": 320,
+        "content": 320
+      },
+      {
+        "w": 375,
+        "content": 375
+      },
+      {
+        "w": 390,
+        "content": 390
+      },
+      {
+        "w": 430,
+        "content": 430
+      },
+      {
+        "w": 768,
+        "content": 768
+      },
+      {
+        "w": 1024,
+        "content": 1024
+      },
+      {
+        "w": 1440,
+        "content": 1440
+      }
+    ],
+    "errors": []
+  },
+  {
+    "label": "reports",
+    "title": "របាយការណ៍ និងការវិភាគ",
+    "url": "/reports",
+    "viewport": 390,
+    "content": 390,
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "widths": [
+      {
+        "w": 320,
+        "content": 320
+      },
+      {
+        "w": 375,
+        "content": 375
+      },
+      {
+        "w": 390,
+        "content": 390
+      },
+      {
+        "w": 430,
+        "content": 430
+      },
+      {
+        "w": 768,
+        "content": 768
+      },
+      {
+        "w": 1024,
+        "content": 1024
+      },
+      {
+        "w": 1440,
+        "content": 1440
+      }
+    ],
+    "errors": [],
+    "axe": []
+  },
+  {
+    "label": "subscription-report",
+    "title": "របាយការណ៍ និងការវិភាគ",
+    "url": "/reports",
+    "viewport": 390,
+    "content": 390,
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "widths": [
+      {
+        "w": 320,
+        "content": 320
+      },
+      {
+        "w": 375,
+        "content": 375
+      },
+      {
+        "w": 390,
+        "content": 390
+      },
+      {
+        "w": 430,
+        "content": 430
+      },
+      {
+        "w": 768,
+        "content": 768
+      },
+      {
+        "w": 1024,
+        "content": 1024
+      },
+      {
+        "w": 1440,
+        "content": 1440
+      }
+    ],
+    "errors": []
+  },
+  {
+    "label": "notifications",
+    "title": "ការជូនដំណឹង",
+    "url": "/notifications",
+    "viewport": 390,
+    "content": 390,
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "widths": [
+      {
+        "w": 320,
+        "content": 320
+      },
+      {
+        "w": 375,
+        "content": 375
+      },
+      {
+        "w": 390,
+        "content": 390
+      },
+      {
+        "w": 430,
+        "content": 430
+      },
+      {
+        "w": 768,
+        "content": 768
+      },
+      {
+        "w": 1024,
+        "content": 1024
+      },
+      {
+        "w": 1440,
+        "content": 1440
+      }
+    ],
+    "errors": []
+  },
+  {
+    "label": "operations",
+    "title": "ប្រតិបត្តិការ និងសុខភាពប្រព័ន្ធ",
+    "url": "/operations",
+    "viewport": 390,
+    "content": 390,
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "widths": [
+      {
+        "w": 320,
+        "content": 320
+      },
+      {
+        "w": 375,
+        "content": 375
+      },
+      {
+        "w": 390,
+        "content": 390
+      },
+      {
+        "w": 430,
+        "content": 430
+      },
+      {
+        "w": 768,
+        "content": 768
+      },
+      {
+        "w": 1024,
+        "content": 1024
+      },
+      {
+        "w": 1440,
+        "content": 1440
+      }
+    ],
+    "errors": []
+  },
+  {
+    "label": "support",
+    "title": "មជ្ឈមណ្ឌលគាំទ្រ និងដោះស្រាយបញ្ហា",
+    "url": "/support",
+    "viewport": 390,
+    "content": 390,
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "widths": [
+      {
+        "w": 320,
+        "content": 320
+      },
+      {
+        "w": 375,
+        "content": 375
+      },
+      {
+        "w": 390,
+        "content": 390
+      },
+      {
+        "w": 430,
+        "content": 430
+      },
+      {
+        "w": 768,
+        "content": 768
+      },
+      {
+        "w": 1024,
+        "content": 1024
+      },
+      {
+        "w": 1440,
+        "content": 1440
+      }
+    ],
+    "errors": []
+  },
+  {
+    "label": "system-logs",
+    "title": "កំណត់ហេតុប្រព័ន្ធ",
+    "url": "/system-logs",
+    "viewport": 390,
+    "content": 390,
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "widths": [
+      {
+        "w": 320,
+        "content": 320
+      },
+      {
+        "w": 375,
+        "content": 375
+      },
+      {
+        "w": 390,
+        "content": 390
+      },
+      {
+        "w": 430,
+        "content": 430
+      },
+      {
+        "w": 768,
+        "content": 768
+      },
+      {
+        "w": 1024,
+        "content": 1024
+      },
+      {
+        "w": 1440,
+        "content": 1440
+      }
+    ],
+    "errors": []
+  },
+  {
+    "label": "api-monitor",
+    "title": "ត្រួតពិនិត្យ API ផ្ទាល់",
+    "url": "/dev/api-monitor",
+    "viewport": 390,
+    "content": 390,
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "widths": [
+      {
+        "w": 320,
+        "content": 320
+      },
+      {
+        "w": 375,
+        "content": 375
+      },
+      {
+        "w": 390,
+        "content": 390
+      },
+      {
+        "w": 430,
+        "content": 430
+      },
+      {
+        "w": 768,
+        "content": 768
+      },
+      {
+        "w": 1024,
+        "content": 1024
+      },
+      {
+        "w": 1440,
+        "content": 1440
+      }
+    ],
+    "errors": []
+  },
+  {
+    "label": "studio-new",
+    "title": "គំរូសំបុត្រថ្មី",
+    "url": "/templates/new",
+    "viewport": 390,
+    "content": 390,
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "widths": [
+      {
+        "w": 320,
+        "content": 320
+      },
+      {
+        "w": 375,
+        "content": 375
+      },
+      {
+        "w": 390,
+        "content": 390
+      },
+      {
+        "w": 430,
+        "content": 430
+      },
+      {
+        "w": 768,
+        "content": 768
+      },
+      {
+        "w": 1024,
+        "content": 1024
+      },
+      {
+        "w": 1440,
+        "content": 1440
+      }
+    ],
+    "errors": []
+  },
+  {
+    "label": "studio",
+    "title": "Royal Botanical Heritage",
+    "url": "/templates/317",
+    "viewport": 390,
+    "content": 390,
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, -apple-system, sans-serif",
+    "geist": true,
+    "widths": [
+      {
+        "w": 320,
+        "content": 320
+      },
+      {
+        "w": 375,
+        "content": 375
+      },
+      {
+        "w": 390,
+        "content": 390
+      },
+      {
+        "w": 430,
+        "content": 430
+      },
+      {
+        "w": 768,
+        "content": 768
+      },
+      {
+        "w": 1024,
+        "content": 1024
+      },
+      {
+        "w": 1440,
+        "content": 1440
+      }
+    ],
+    "errors": [],
+    "axe": []
+  }
+]

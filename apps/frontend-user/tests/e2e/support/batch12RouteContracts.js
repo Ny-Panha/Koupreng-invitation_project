@@ -84,8 +84,16 @@ export async function installRouteContractFixtures(page, contract, {lang='en'}={
     if (isAdmin && contract.group.startsWith('admin-template-')) {
       if (p==='/api/v1/templates') return reply(route,uxTemplates);
       if (['/api/v1/templates/30','/api/v1/templates/event-essential','/api/v1/templates/slug/event-essential'].includes(p)) return reply(route,uxTemplates[0]);
-      if (contract.group==='admin-template-create' && p==='/api/v1/admin/templates/creative/contract') return reply(route,creativeContract);
-      if (contract.group==='admin-template-create' && p==='/api/v1/admin/templates/creative/assets') return reply(route,[]);
+      if (p==='/api/v1/admin/templates/creative/contract') return reply(route,creativeContract);
+      if (['/api/v1/admin/templates/creative/assets','/api/v1/admin/templates/creative/presets','/api/v1/admin/templates/creative/30/versions'].includes(p)) return reply(route,[]);
+      if (p==='/api/v1/admin/templates/creative/30') return reply(route,{
+        template:{id:30,code:'event-essential',name:'Batch 11 fixture template',status:'ACTIVE'},
+        draftName:'Batch 11 fixture template',revision:1,editable:true,
+        document:{
+          schemaVersion:1,rendererMode:'creative',theme:{},opening:{enabled:false},
+          components:[{id:'fixture-cover',type:'HERO_COVER',props:{text:'Preview celebration'}}],
+        },
+      });
     }
     if (p==='/api/auth/me' || p==='/api/users/me') return route.fulfill({json:account});
     if (p==='/api/v1/me/entitlements') return reply(route,entitlements);
@@ -127,12 +135,23 @@ export async function installRouteContractFixtures(page, contract, {lang='en'}={
     if (p==='/api/v1/invitations/101/check-in/list') return reply(route,[]); // deliberate empty attendance
     if (p==='/api/v1/invitations/101/dashboard') return reply(route,{totalGuests:2,totalInvited:0,attending:1,declined:0,maybe:0,pending:1,deliverySent:0});
     if (p==='/api/v1/dashboard/summary') return reply(route,{totalInvitations:2,totalGuests:2,attending:1});
+    if (p==='/api/v1/templates/browse' && contract.group==='catalog') {
+      return reply(route,{items:uxTemplates,page:0,size:12,total:uxTemplates.length,totalPages:1});
+    }
+    if (p==='/api/v1/templates/version' && contract.group==='catalog') {
+      return reply(route,{version:'batch12-catalog'});
+    }
     if (p==='/api/v1/templates' && contract.group==='checkout') return reply(route,[{...uxTemplates[0],price:15,premium:true,checkoutEligible:true,checkoutAmount:'15.00',checkoutCurrency:'USD'}]);
     if (p==='/api/v1/templates/30' && contract.group==='checkout') return reply(route,{...uxTemplates[0],price:15,premium:true,checkoutEligible:true,checkoutAmount:'15.00',checkoutCurrency:'USD'});
     if (p==='/api/v1/template-payments/AUDIT') return reply(route,pendingOrder);
     if (p==='/api/v1/admin/users') return reply(route,[admin]);
+    if (p==='/api/v1/admin/customers') return reply(route,{accounts:[admin],total:1,totalPages:1,totalAccounts:1,activeAccounts:1,staffAccounts:1});
     if (p==='/api/v1/admin/users/1101/invitations') return reply(route,[invitation]);
     if (p==='/api/v1/admin/payments') return reply(route,[pendingOrder,paidOrder]);
+    if (p==='/api/v1/admin/invitations') return reply(route,[invitation]);
+    if (p==='/api/v1/admin/reports/platform') return reply(route,{summary:{totalInvitations:2},rows:[]});
+    if (p==='/api/v1/admin/reports/system') return reply(route,{summary:{totalUsers:1,totalNotifications:0},rows:[]});
+    if (p==='/api/v1/telegram/experience/admin/config' && isAdmin) return reply(route,{enabled:false});
     if (p==='/api/v1/admin/dashboard/summary') return reply(route,{totalUsers:1,activeUsers:1,totalTemplates:1,totalInvitations:2,totalGuests:2,totalPayments:2,totalRevenue:15,recentUsers:[admin],recentPayments:[pendingOrder,paidOrder],recentInvitations:[invitation]});
     if (/^\/api\/v1\/admin\/analytics\/(overview|revenue|templates|delivery|rsvp|check-in)$/.test(p)) return reply(route,{summary:{totalRsvps:1,attending:1,checkedIn:0,sent:0,opened:0,totalUsers:1},rows:[],series:[]});
     if (p==='/api/v1/admin/system-health') return reply(route,{summary:{status:'HEALTHY'},rows:[]});
@@ -164,7 +183,11 @@ export async function assertRouteContract(page, contract, state) {
   const text = value=>expect(page.getByText(value,{exact:true}).first()).toBeVisible();
   const heading = name=>expect(page.getByRole('heading',{name,exact:true}).first()).toBeVisible();
   const button = name=>expect(page.getByRole('button',{name}).first()).toBeVisible();
-  switch (contract.group) {
+  const legacyAdminGroups = { '/invitations':'admin-invitations', '/operations':'admin-operations', '/support':'admin-support' };
+  const group = contract.group === 'admin-legacy-alias'
+    ? legacyAdminGroups[contract.expectedPathname]
+    : contract.group;
+  switch (group) {
     case 'telegram-mini-app': {
       await visible('.tg-connect-card');
       const labels = telegramCopy[state.lang];
@@ -198,6 +221,7 @@ export async function assertRouteContract(page, contract, state) {
       await expect(page.locator('.checkout-summary-row dd').nth(1)).toHaveText(amount); break;
     }
     case 'template-demo': await visible('[data-template-renderer="event-essential"] h1'); await expect(page.getByText(/Template unavailable/)).toHaveCount(0); break;
+    case 'birthday-preview': await visible('[data-template-renderer="birthday-la-vie"] .lv-wax-button'); break;
     case 'public-invitation': await visible('[data-template-renderer="event-essential"] h1'); await text('Dara & Sophea'); break;
     case 'local-preview': await visible('[data-template-renderer="silk-heritage"] .sh-cover'); await expect(page.locator('[data-template-renderer="silk-heritage"]')).toContainText('Local Dara'); break;
     case 'payment-status': await text('AUDIT'); await text(copy('Awaiting verification','រង់ចាំការផ្ទៀងផ្ទាត់')); await heading(copy('Review your payment','ពិនិត្យការទូទាត់របស់អ្នក')); break;
@@ -206,12 +230,15 @@ export async function assertRouteContract(page, contract, state) {
     case 'events': await visible('.event-card'); await text('Dara & Sophea'); await expect(page.locator('.events-create-btn')).toBeVisible(); await expect(page.locator('.events-create-btn')).toHaveAttribute('href','/app/events/new'); break;
     case 'create-event': {
       await heading(copy('Create an event', 'បង្កើតកម្មវិធី'));
-      await page.getByRole('button', { name: copy('Wedding', 'អាពាហ៍ពិពាហ៍'), exact: true }).click();
+      const wedding = page.getByRole('button', { name: copy('Wedding', 'អាពាហ៍ពិពាហ៍'), exact: true });
+      await wedding.click();
       const next = page.getByRole('button', { name: copy('Next', 'បន្ត'), exact: true });
       await next.click();
       await heading(copy('Event essentials', 'ព័ត៌មានកម្មវិធី'));
       await visible('#event-title');
       await expect(next).toBeVisible();
+      await page.getByRole('button', { name: copy('Back', 'ថយក្រោយ'), exact: true }).click();
+      await expect(wedding).toBeVisible();
       break;
     }
     case 'dashboard':
@@ -248,11 +275,16 @@ export async function assertRouteContract(page, contract, state) {
       break;
     case 'seating': {
       await visible('.seating-page');
+      const mobileTabs = page.getByRole('group', { name: copy('Seating workspace', 'កន្លែងរៀបចំតុ') });
+      if (await mobileTabs.isVisible()) await mobileTabs.getByRole('button', { name: copy('Tables', 'តុ'), exact: true }).click();
+      await expect(page.locator('.seating-table-card').filter({hasText:'Family Table'})).toContainText('Review Guest 1');
+      await expect(page.locator('.seating-table-card')).toHaveCount(2);
+      if (await mobileTabs.isVisible()) await mobileTabs.getByRole('button', { name: copy('Assign guests', 'ចាត់ភ្ញៀវចូលតុ'), exact: true }).click();
       await page.getByRole('button', { name: /Review Guest 2/ }).click();
       const assignment = page.getByRole('dialog');
       await expect(assignment.locator('#seating-assignment-guest')).toHaveValue('502');
-      await expect(page.locator('.seating-table-card').filter({hasText:'Family Table'})).toContainText('Review Guest 1');
-      await expect(page.locator('.seating-table-card')).toHaveCount(2);
+      await page.keyboard.press('Escape');
+      await expect(assignment).toHaveCount(0);
       break;
     }
     case 'check-in': await visible('[data-testid="guest-roster-table"]'); await expect(page.getByTestId('guest-roster-table')).toContainText('Review Guest 1'); await button(copy('Check in','កត់ត្រាវត្តមាន')); break;
@@ -274,22 +306,32 @@ export async function assertRouteContract(page, contract, state) {
     case 'legacy-unsaved-editor': await heading(copy('Invitation studio','ស្ទូឌីយោសំបុត្រអញ្ជើញ')); await visible('.pe-editor-column input:not([type="checkbox"]):not([type="file"])'); await button(copy('Save','រក្សាទុក')); break;
     case 'not-found': await heading('404'); await expect(page.getByRole('link',{name:copy('Back to home','ត្រឡប់ទៅទំព័រដើម')})).toHaveAttribute('href','/'); break;
     case 'admin-not-found': await text('404'); await expect(page.getByRole('link', { name: copy('Return to Dashboard', 'ត្រឡប់ទៅផ្ទាំងគ្រប់គ្រង') })).toHaveAttribute('href', '/dashboard'); break;
-    case 'admin-dashboard': await heading(copy('Dashboard','ផ្ទាំងគ្រប់គ្រង')); await heading(copy('Operations','ប្រតិបត្តិការ')); await text(copy('An overview of your platform and recent activity.','ទិដ្ឋភាពទូទៅនៃប្រព័ន្ធ និងសកម្មភាពថ្មីៗ។')); await text(copy('Recent invitations','សំបុត្រអញ្ជើញថ្មីៗ')); await text('Dara & Sophea'); await text('batch11@example.test'); break;
+    case 'admin-dashboard': await heading(copy('Dashboard','ផ្ទាំងគ្រប់គ្រង')); await heading(copy('Action Center','មជ្ឈមណ្ឌលសកម្មភាព')); await heading(copy('Operations','ប្រតិបត្តិការ')); await text(copy('Recent invitations','សំបុត្រអញ្ជើញថ្មីៗ')); await text('Dara & Sophea'); await text('batch11@example.test'); break;
     case 'admin-users': await text('Batch 11 fictional account'); await text('batch11@example.test'); await visible('a[href="/users/1101"]'); break;
     case 'admin-user-detail': await heading('Batch 11 fictional account'); await text('batch11@example.test'); await text('Dara & Sophea'); break;
-    case 'admin-templates': await text('Batch 11 fixture template'); await expect(page.getByTitle(/\(Edit\)/)).toBeVisible(); await button(copy('+ New Template','+ បង្កើតគំរូថ្មី')); break;
+    case 'admin-templates': await text('Batch 11 fixture template'); await button(copy('Edit Batch 11 fixture template','កែប្រែ Batch 11 fixture template')); await button(copy('New Template','បង្កើតគំរូថ្មី')); break;
     case 'admin-template-create':
       await heading(copy('New invitation template','គំរូសំបុត្រថ្មី'));
       await expect(page.getByRole('button', { name: copy('Khmer Royal Botanical','រុក្ខជាតិរាជវង្សខ្មែរ') })).toBeVisible();
       await button(copy('Continue','បន្ត'));
       break;
-    case 'admin-template-edit': await heading('Batch 11 fixture template'); await button(copy('Save & publish','រក្សាទុក និងផ្សព្វផ្សាយ')); break;
+    case 'admin-template-edit': await heading('Batch 11 fixture template'); await button(copy('Save draft','រក្សាទុកព្រាង')); await button(copy('Publish','ផ្សាយ')); break;
     case 'admin-payments': await text('AUDIT'); await text('AUDIT-PAID'); await visible('table tbody tr'); break;
     case 'admin-packages': await heading(copy('Pricing & Packages','កញ្ចប់សេវាកម្ម')); await text('Fixture Basic'); await button(copy('Edit','កែសម្រួល')); break;
-    case 'admin-notifications': await expect(page.getByLabel(copy('Recipient User ID','User ID អ្នកទទួល'),{exact:false})).toBeVisible(); await expect(page.getByLabel(copy('Action URL','តំណភ្ជាប់'),{exact:false})).toBeDisabled(); await button(copy('Send Notification','ផ្ញើសារជូនដំណឹង')); break;
+    case 'admin-notifications': {
+      const composer = page.getByRole('button',{name:copy('Send Notification','ផ្ញើសារជូនដំណឹង')}).first();
+      await composer.click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog.getByLabel(copy('Recipient User ID','User ID អ្នកទទួល'),{exact:false})).toBeVisible();
+      await expect(dialog.getByLabel(copy('Action URL','តំណភ្ជាប់'),{exact:false})).toHaveCount(0);
+      break;
+    }
     case 'admin-logs': await text('BATCH12_FIXTURE_AUDIT'); await expect(page.locator('#admin-main')).not.toContainText('fictional-marker'); break;
     case 'admin-reports': await heading('Executive Overview'); await text('Batch12 fixture metric'); await expect(page.locator('#admin-main')).toContainText('batch12-fictional-snapshot'); break;
-    case 'admin-monitor': await heading(copy('Developer API Live Monitor V2.0','ឧបករណ៍តាមដានសំណើ API ផ្ទាល់ (Developer API Monitor V2.0)')); await text('/api/v1/templates'); break;
+    case 'admin-monitor': await heading(copy('Developer API Monitor','ត្រួតពិនិត្យ API ផ្ទាល់')); await text('/api/v1/templates'); break;
+    case 'admin-invitations': await heading(copy('Events & Invitations','កម្មវិធី និងសំបុត្រអញ្ជើញ')); await text('Dara & Sophea'); break;
+    case 'admin-operations': await heading(copy('Platform Operations & Health','ប្រតិបត្តិការ និងសុខភាពប្រព័ន្ធ')); await heading(copy('Active Operational Alerts','ការជូនដំណឹងប្រតិបត្តិការ')); break;
+    case 'admin-support': await heading(copy('Support & Intervention Queue','មជ្ឈមណ្ឌលគាំទ្រ និងដោះស្រាយបញ្ហា')); await button(copy('All queues','ជួរទាំងអស់')); break;
     default: throw new Error(`No bounded readiness assertion for ${contract.group}`);
   }
   expect(state.errors,`${contract.pattern}: JavaScript errors`).toEqual([]);

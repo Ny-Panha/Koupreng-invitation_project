@@ -24,9 +24,6 @@ export default function ReportNavigation({
   onChoose,
   lang,
 }) {
-  const active = reportGroups.find((group) => group.codes.includes(code));
-  const subItems = definitions.filter((item) => active?.codes.includes(item.code));
-
   return (
     <nav className="kr-nav" aria-label={workspaceText("title", lang)}>
       <label className="kr-mobile-select">
@@ -53,43 +50,23 @@ export default function ReportNavigation({
         <div className="kr-tabs">
           {reportGroups.map((group, index) => {
             const Icon = icons[index];
-            const first = definitions.find((item) => group.codes.includes(item.code));
-            if (!first) return null;
-            const isActive = active?.key === group.key;
+            const items = definitions.filter((item) => group.codes.includes(item.code));
+            if (!items.length) return null;
             return (
-              <button
-                type="button"
-                key={group.key}
-                data-group={group.key}
-                aria-pressed={isActive}
-                className="kr-tab"
-                onClick={() => {
-                  if (!isActive) onChoose(first.code);
-                }}
-              >
-                <Icon size={15} aria-hidden="true" />
-                <span>{workspaceText(group.key, lang)}</span>
-              </button>
+              <section key={group.key} className="kr-report-group">
+                <h2><Icon size={15} aria-hidden="true" />{workspaceText(group.key, lang)}</h2>
+                {items.map((item) => (
+                  <button type="button" key={item.code} data-code={item.code}
+                    aria-current={code === item.code ? "page" : undefined}
+                    className="kr-subtab" onClick={() => onChoose(item.code)}>
+                    {reportLabel(item, lang)}
+                  </button>
+                ))}
+              </section>
             );
           })}
         </div>
 
-        {subItems.length > 0 && (
-          <div className="kr-subtabs">
-            {subItems.map((item) => (
-              <button
-                key={item.code}
-                type="button"
-                data-code={item.code}
-                aria-current={code === item.code ? "page" : undefined}
-                className="kr-subtab"
-                onClick={() => onChoose(item.code)}
-              >
-                {reportLabel(item, lang)}
-              </button>
-            ))}
-          </div>
-        )}
       </div>
     </nav>
   );

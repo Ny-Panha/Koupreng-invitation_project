@@ -26,15 +26,33 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
             select s
             from Subscription s
             where s.user.id = :userId
-              and s.isActive = true
+              and (s.isActive = true or (s.status = 'SCHEDULED' and s.grantSource = 'ADMIN_GRANT' and s.startDate <= :now))
               and (s.endDate is null or s.endDate > :now)
-            order by s.endDate desc
+            order by case when s.paymentStatus = 'PAID' then 0 else 1 end, s.startDate desc, s.id desc
             """)
     List<Subscription> findActiveForUser(@Param("userId") Long userId, @Param("now") Instant now);
+
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"user", "subscriptionPackage"})
+    @Query("""
+            SELECT s FROM Subscription s
+            WHERE s.user.id IN :userIds
+              AND (s.isActive = true OR (s.status = 'SCHEDULED' AND s.grantSource = 'ADMIN_GRANT' AND s.startDate <= :now))
+              AND (s.endDate IS NULL OR s.endDate > :now)
+            ORDER BY CASE WHEN s.paymentStatus = 'PAID' THEN 0 ELSE 1 END, s.startDate DESC, s.id DESC
+            """)
+    List<Subscription> findCurrentForDirectory(@Param("userIds") List<Long> userIds, @Param("now") Instant now);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select s from Subscription s where s.user.id = :userId and s.activeSlot = 1 order by s.id")
     List<Subscription> findActiveFlagForUserForUpdate(@Param("userId") Long userId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select s from Subscription s where s.user.id = :userId
+              and (s.activeSlot = 1 or (s.status = 'SCHEDULED' and s.grantSource = 'ADMIN_GRANT' and s.endDate > :now))
+            order by case when s.paymentStatus = 'PAID' then 0 else 1 end, s.startDate desc, s.id desc
+            """)
+    List<Subscription> findGrantLifecycleForUpdate(@Param("userId") Long userId, @Param("now") Instant now);
 
     @org.springframework.data.jpa.repository.Modifying
     @Query("""

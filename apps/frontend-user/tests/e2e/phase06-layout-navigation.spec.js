@@ -112,14 +112,14 @@ test('admin drawer search, current location and navigation focus work at 320px',
   const trigger = page.getByRole('button', { name: 'Open navigation' });
   await trigger.click();
   const menu = page.getByRole('dialog', { name: 'Admin navigation' });
-  await expect(menu.getByRole('link', { name: 'Overview dashboard' })).toHaveAttribute('aria-current', 'page');
+  await expect(menu.getByRole('link', { name: 'Dashboard', exact: true })).toHaveAttribute('aria-current', 'page');
   await menu.getByRole('searchbox').fill('xyz-unmatched');
   await expect(menu.getByRole('status')).toBeVisible();
-  await menu.getByRole('searchbox').fill('users');
-  await menu.getByRole('link', { name: 'Users', exact: true }).click();
+  await menu.getByRole('searchbox').fill('customers');
+  await menu.getByRole('link', { name: 'Customers', exact: true }).click();
   await expect(page).toHaveURL(/\/users$/);
   await expect(page.locator('#admin-main')).toBeFocused();
-  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Users');
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Customers');
   await trigger.click(); await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
   expect(state.writes).toEqual([]);
@@ -129,51 +129,73 @@ for (const viewport of [{ width: 844, height: 390 }, { width: 820, height: 430 }
   test(`Studio sections, dirty state, frame and outer scroll remain reachable at ${viewport.width}x${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     const state = await open(page, 'admin-template-edit', { app: 'frontend-admin' });
-    const tabs = page.locator('.studio-section-tabs button');
-    await expect(tabs).toHaveCount(5);
-    for (const tab of await tabs.all()) {
-      await expect.poll(() => centerHit(tab)).toBe(true);
-      await tab.click(); await expect(tab).toHaveAttribute('aria-pressed', 'true');
-    }
-    await page.getByRole('button', { name: 'កំណត់ Catalog & តម្លៃ', exact: true }).click();
-    const field = page.getByLabel(/Template Name/);
-    await field.fill('Phase 06 retained draft');
-    const switches = page.locator('.studio-panel-switch button');
-    await switches.last().focus(); await page.keyboard.press('Enter');
-    await expect(switches.last()).toHaveAttribute('aria-pressed', 'true');
-    for (const button of await page.locator('.studio-preview-toolbar button').all()) {
-      if (await button.isVisible()) { await expect.poll(() => centerHit(button)).toBe(true); await button.click(); }
-    }
-    const frame = page.frameLocator('iframe[title="Live User Template Preview"]');
-    await expect(frame.getByRole('heading', { name: 'Preview celebration', exact: true })).toBeVisible();
-    const geometry = await page.locator('.template-studio').evaluate(el => {
-      el.scrollTop = el.scrollHeight;
-      return { scrollTop: el.scrollTop, max: el.scrollHeight - el.clientHeight };
+    const saved = [];
+    await page.route('**/api/v1/admin/templates/creative/30', route => {
+      if (route.request().method() !== 'PUT') return route.fallback();
+      const change = route.request().postDataJSON();
+      saved.push(change);
+      return route.fulfill({ json: { data: {
+        template: { id: 30, code: 'event-essential', name: 'Batch 11 fixture template', status: 'ACTIVE' },
+        draftName: change.name, revision: change.revision + 1, editable: true, document: change.document,
+      } } });
     });
+    const stages = page.getByRole('group', { name: 'Invitation stages' }).getByRole('button');
+    await expect(stages).toHaveCount(3);
+    for (const stage of await stages.all()) {
+      await expect.poll(() => centerHit(stage)).toBe(true);
+      await stage.click();
+      await expect(stage).toHaveAttribute('aria-pressed', 'true');
+    }
+    await stages.first().click();
+    const field = page.getByRole('textbox', { name: 'Template name' });
+    await field.fill('Phase 06 retained draft');
+    const panes = page.getByRole('group', { name: 'Workspace panes' });
+    await panes.getByRole('button', { name: 'Library', exact: true }).click();
+    const canvas = panes.getByRole('button', { name: 'Canvas', exact: true });
+    await canvas.press('Enter');
+    await expect(canvas).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Guest', exact: true }).click();
+    const frame = page.locator('iframe[title="Live invitation preview"]');
+    await frame.scrollIntoViewIfNeeded();
+    await expect(frame.contentFrame().getByRole('heading', { name: 'Preview celebration', exact: true })).toBeVisible();
+    const geometry = await page.evaluate(() => {
+      const root = document.scrollingElement;
+      root.scrollTop = root.scrollHeight;
+      return { scrollTop: root.scrollTop, max: root.scrollHeight - root.clientHeight };
+    });
+    expect(geometry.max).toBeGreaterThan(0);
     expect(geometry.scrollTop).toBe(geometry.max);
-    await page.locator('iframe').scrollIntoViewIfNeeded();
-    await frame.locator('body').evaluate(el => el.ownerDocument.scrollingElement.scrollTop = el.ownerDocument.scrollingElement.scrollHeight);
-    await switches.first().focus(); await page.keyboard.press('Enter');
+    await panes.getByRole('button', { name: 'Inspector', exact: true }).press('Enter');
+    await expect(page.getByRole('complementary', { name: 'Component inspector' })).toBeVisible();
     await expect(field).toHaveValue('Phase 06 retained draft');
-    await expect.poll(() => centerHit(switches.first())).toBe(true);
+    await expect.poll(() => saved).toEqual([expect.objectContaining({ name: 'Phase 06 retained draft', revision: 1 })]);
     expect(state.writes).toEqual([]);
   });
 }
 
-test('Studio keyboard resizer, preview destination and five sections survive desktop reflow', async ({ page }) => {
+test('Studio keyboard resizers, preview destination and stages survive desktop reflow', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const state = await open(page, 'admin-template-edit', { app: 'frontend-admin', lang: 'km' });
-  const separator = page.getByRole('separator');
-  await separator.focus(); await page.keyboard.press('End');
-  await expect(separator).toHaveAttribute('aria-valuenow', await separator.getAttribute('aria-valuemax'));
-  await page.keyboard.press('Home');
-  await expect(separator).toHaveAttribute('aria-valuenow', await separator.getAttribute('aria-valuemin'));
-  const external = page.getByRole('link', { name: 'បើកគំរូសំបុត្រអញ្ជើញក្នុងផ្ទាំងថ្មី', exact: true });
-  await external.focus();
-  const popupPromise = page.waitForEvent('popup'); await page.keyboard.press('Enter');
-  const popup = await popupPromise; await popup.waitForURL('http://127.0.0.1:4173/templates/event-essential'); await popup.close();
+  const separators = page.getByRole('separator');
+  await expect(separators).toHaveCount(2);
+  for (const separator of await separators.all()) {
+    await separator.press('End');
+    await expect(separator).toHaveAttribute('aria-valuenow', await separator.getAttribute('aria-valuemax'));
+    await separator.press('Home');
+    await expect(separator).toHaveAttribute('aria-valuenow', await separator.getAttribute('aria-valuemin'));
+  }
+  const frame = page.locator('iframe');
+  const publicOrigin = new URL(await frame.getAttribute('src')).origin;
+  await page.getByRole('button', { name: 'ការកំណត់', exact: true }).click();
+  const external = page.getByRole('link', { name: 'បើកមើលគំរូក្នុងបញ្ជី', exact: true });
+  await expect(external).toHaveAttribute('href', `${publicOrigin}/templates/event-essential`);
+  const [popup] = await Promise.all([page.waitForEvent('popup'), external.press('Enter')]);
+  await popup.waitForURL(`${publicOrigin}/templates/event-essential`);
+  await popup.close();
   await page.setViewportSize({ width: 320, height: 640 });
-  await expect(page.locator('.studio-section-tabs button')).toHaveCount(5);
+  const stages = page.getByRole('group', { name: 'ដំណាក់កាលសំបុត្រ' }).getByRole('button');
+  await expect(stages).toHaveCount(3);
+  for (const stage of await stages.all()) await expect(stage).toBeVisible();
   expect(state.writes).toEqual([]);
 });
 

@@ -2,9 +2,10 @@ import { AdminSkeleton } from '../../shared/ui/AdminSkeleton';
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { BookmarkPlus, Printer, RefreshCw, CircleAlert, X } from "lucide-react";
-import { ActionButton, AdminPageHeader } from "../../shared/ui/AdminUI";
+import { ActionButton, AdminModal, AdminPageHeader } from "../../shared/ui";
 import adminService from "../../shared/api/adminService";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
+import { readAuth } from "../../shared/utils";
 import {
   reportLabel,
   reportPreset,
@@ -31,17 +32,20 @@ export default function AdminReportOverview() {
   const { lang } = useAdminLanguage(),
     text = (key) => workspaceText(key, lang);
   const [urlParams, setParams] = useSearchParams();
-  const [defaults] = useState(() => reportPreset("last30"));
   const params = useMemo(() => {
     const next = new URLSearchParams(urlParams);
     if (!next.has("from") && !next.has("to")) {
+      const requested = next.get("preset");
+      const preset = ["today", "last7", "last30", "last90", "thisMonth", "thisYear"].includes(requested)
+        ? requested : "last30";
+      const defaults = reportPreset(preset);
       next.set("from", defaults.from);
       next.set("to", defaults.to);
-      next.set("preset", "last30");
+      next.set("preset", preset);
     } else if (!next.has("preset")) next.set("preset", "custom");
     if (!next.has("report")) next.set("report", "executive");
     return next;
-  }, [urlParams, defaults]);
+  }, [urlParams]);
   const [definitions, setDefinitions] = useState(null),
     [definitionError, setDefinitionError] = useState("");
   const [snapshot, setSnapshot] = useState(null),
@@ -52,10 +56,14 @@ export default function AdminReportOverview() {
     [feedback, setFeedback] = useState(""),
     [exportFailed, setExportFailed] = useState(false),
     [preview, setPreview] = useState(null);
+  const [viewDraft, setViewDraft] = useState(null);
+  const reportOwner = readAuth()?.user?.id;
+  const savedViewsKey = reportOwner == null ? null : `koupreng.admin.report.savedViews.${reportOwner}`;
   const [savedViews, setSavedViews] = useState(() => {
     try {
-      const raw = localStorage.getItem("koupreng.admin.report.savedViews");
-      return raw ? JSON.parse(raw) : [];
+      const raw = savedViewsKey ? localStorage.getItem(savedViewsKey) : null;
+      const stored = raw ? JSON.parse(raw) : [];
+      return Array.isArray(stored) ? stored : [];
     } catch {
       return [];
     }
@@ -153,18 +161,23 @@ export default function AdminReportOverview() {
     snapshot?.key === requestKey && error !== "FORBIDDEN"
       ? snapshot.data
       : null;
-  const saveCurrentView = () => {
+  const openSaveView = () => {
     if (!definition) return;
-    const viewName = `${reportLabel(definition, lang)} · ${params.get("from") || ""}..${params.get("to") || ""}`;
-    const entry = {
-      id: `${Date.now()}`,
-      label: viewName,
+    setViewDraft({
+      label: `${reportLabel(definition, lang)} · ${periodLabel(params.get("from"), params.get("to"), lang)}`,
       search: params.toString(),
-    };
+    });
+  };
+  const saveCurrentView = (event) => {
+    event.preventDefault();
+    const label = viewDraft?.label.trim();
+    if (!label) return;
+    const entry = { id: String(Date.now()), label, search: viewDraft.search };
     const next = [entry, ...savedViews.filter((v) => v.search !== entry.search)].slice(0, 6);
     setSavedViews(next);
+    setViewDraft(null);
     try {
-      localStorage.setItem("koupreng.admin.report.savedViews", JSON.stringify(next));
+      if (savedViewsKey) localStorage.setItem(savedViewsKey, JSON.stringify(next));
     } catch {
       /* Session-only view persistence remains functional. */
     }
@@ -173,7 +186,7 @@ export default function AdminReportOverview() {
     const next = savedViews.filter((v) => v.id !== id);
     setSavedViews(next);
     try {
-      localStorage.setItem("koupreng.admin.report.savedViews", JSON.stringify(next));
+      if (savedViewsKey) localStorage.setItem(savedViewsKey, JSON.stringify(next));
     } catch {
       /* Ignore storage failure. */
     }
@@ -349,7 +362,7 @@ export default function AdminReportOverview() {
             {definition && (
               <ActionButton
                 type="button"
-                onClick={saveCurrentView}
+                onClick={openSaveView}
                 title={text("saveView")}
                 aria-label={text("saveView")}
               >
@@ -383,6 +396,7 @@ export default function AdminReportOverview() {
           </ActionButton>
         </div>
       )}
+      <div className="kr-workbench">
       {definitions && (
         <ReportNavigation
           definitions={definitions}
@@ -391,6 +405,8 @@ export default function AdminReportOverview() {
           lang={lang}
         />
       )}
+      <div className="kr-workbench-body">
+      {definition && <h2 className="kr-report-title">{reportLabel(definition, lang)}</h2>}
       {savedViews.length > 0 && (
         <div className="report-saved-views" aria-label={lang === "en" ? "Saved report views" : "តម្រងដែលបានរក្សាទុក"}>
           {savedViews.map((view) => (
@@ -459,6 +475,26 @@ export default function AdminReportOverview() {
           )}
           {ledger}
         </>
+      )}
+      </div>
+      </div>
+      {viewDraft && (
+        <AdminModal open title={text("saveView")} icon={BookmarkPlus} onClose={() => setViewDraft(null)}
+          footer={<>
+            <ActionButton onClick={() => setViewDraft(null)}>{lang === "en" ? "Cancel" : "បោះបង់"}</ActionButton>
+            <ActionButton variant="primary" type="submit" form="save-report-view" disabled={!viewDraft.label.trim()}>
+              {lang === "en" ? "Save" : "រក្សាទុក"}
+            </ActionButton>
+          </>}>
+          <form id="save-report-view" onSubmit={saveCurrentView}>
+            <label className="kr-save-view-label">
+              {lang === "en" ? "View name" : "ឈ្មោះទិដ្ឋភាព"}
+              <input className="text-input" maxLength={100} value={viewDraft.label} required
+                onChange={event => setViewDraft(previous => ({ ...previous, label: event.target.value }))}
+              />
+            </label>
+          </form>
+        </AdminModal>
       )}
       {preview && (
         <ReportPrintPreviewModal

@@ -32,6 +32,11 @@ public class AppUser {
 
     public static final String STATUS_ACTIVE = "ACTIVE";
     public static final String STATUS_DISABLED = "DISABLED";
+    public static final String SOURCE_SELF_REGISTERED = "SELF_REGISTERED";
+    public static final String SOURCE_LEGACY_UNKNOWN = "LEGACY_UNKNOWN";
+    public static final String SOURCE_ADMIN_CREATED = "ADMIN_CREATED";
+    public static final String SOURCE_OAUTH_GOOGLE = "OAUTH_GOOGLE";
+    public static final String SOURCE_OAUTH_TELEGRAM = "OAUTH_TELEGRAM";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -63,6 +68,18 @@ public class AppUser {
     @Column(nullable = false, name = "token_version")
     private int tokenVersion = 0;
 
+    @Column(nullable = false, name = "account_source", length = 30)
+    private String accountSource = SOURCE_LEGACY_UNKNOWN;
+
+    @Column(nullable = false, name = "must_change_password")
+    private boolean mustChangePassword = false;
+
+    @Column(name = "temp_password_expires_at")
+    private Instant tempPasswordExpiresAt;
+
+    @Column(name = "created_by_admin_id")
+    private Long createdByAdminId;
+
     @Column(nullable = false, name = "created_at")
     private Instant createdAt;
 
@@ -88,6 +105,9 @@ public class AppUser {
         }
         if (status == null || status.isBlank()) {
             status = STATUS_ACTIVE;
+        }
+        if (accountSource == null || accountSource.isBlank()) {
+            accountSource = SOURCE_LEGACY_UNKNOWN;
         }
         updatedAt = now;
     }
@@ -215,5 +235,37 @@ public class AppUser {
 
     public void setLastModifiedBy(String lastModifiedBy) {
         this.lastModifiedBy = lastModifiedBy;
+    }
+
+    public String getAccountSource() {
+        return accountSource;
+    }
+
+    public void setAccountSource(String accountSource) {
+        this.accountSource = accountSource;
+    }
+
+    public boolean isMustChangePassword() {
+        return mustChangePassword;
+    }
+
+    public void setMustChangePassword(boolean mustChangePassword) {
+        this.mustChangePassword = mustChangePassword;
+    }
+
+    public Instant getTempPasswordExpiresAt() {
+        return tempPasswordExpiresAt;
+    }
+
+    public void setTempPasswordExpiresAt(Instant tempPasswordExpiresAt) {
+        this.tempPasswordExpiresAt = tempPasswordExpiresAt;
+    }
+
+    public Long getCreatedByAdminId() {
+        return createdByAdminId;
+    }
+
+    public void setCreatedByAdminId(Long createdByAdminId) {
+        this.createdByAdminId = createdByAdminId;
     }
 }

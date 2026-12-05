@@ -30,17 +30,17 @@ export function adminNavigationGroups(lang) {
       label: en ? "Business" : "អាជីវកម្ម",
       items: [
         { to: paths.users, icon: Users, label: en ? "Customers" : "អតិថិជន" },
-        { to: paths.invitations, icon: CalendarHeart, label: en ? "Events & Invitations" : "កម្មវិធី និងសំបុត្រអញ្ជើញ" },
+        { to: paths.invitations, icon: CalendarHeart, label: en ? "Events & Invitations" : "កម្មវិធី និងសំបុត្រអញ្ជើញ", shortLabel: en ? "Events" : "កម្មវិធី" },
         { to: paths.payments, icon: CreditCard, label: en ? "Payments" : "ការទូទាត់ KHQR" },
-        { to: paths.packages, icon: Layers, label: en ? "Subscriptions & Plans" : "គម្រោង និងសមាជិកភាព" },
-        { to: paths.reports, icon: LineChart, label: en ? "Reports & Analytics" : "របាយការណ៍ និងការវិភាគ" },
+        { to: paths.packages, icon: Layers, label: en ? "Subscriptions & Plans" : "គម្រោង និងសមាជិកភាព", shortLabel: en ? "Plans" : "គម្រោង" },
+        { to: paths.reports, icon: LineChart, label: en ? "Reports & Analytics" : "របាយការណ៍ និងការវិភាគ", shortLabel: en ? "Reports" : "របាយការណ៍" },
       ],
     },
     {
       id: "creative",
       label: en ? "Creative" : "ស្ទូឌីយ៉ូរចនា",
       items: [
-        { to: paths.templates, icon: Palette, label: en ? "Template Catalog" : "បញ្ជីគំរូសំបុត្រអញ្ជើញ", exact: true },
+        { to: paths.templates, icon: Palette, label: en ? "Template Catalog" : "បញ្ជីគំរូសំបុត្រអញ្ជើញ", shortLabel: en ? "Catalog" : "បញ្ជីគំរូ", exact: true },
         { to: paths.templateNew, icon: Sparkles, label: en ? "Creative Studio" : "Creative Studio", exact: true },
       ],
     },
@@ -51,7 +51,7 @@ export function adminNavigationGroups(lang) {
         { to: paths.notifications, icon: Bell, label: en ? "Notifications" : "ការជូនដំណឹង" },
         { to: paths.operations, icon: ServerCog, label: en ? "Operations" : "ប្រតិបត្តិការប្រព័ន្ធ" },
         { to: paths.support, icon: LifeBuoy, label: en ? "Support" : "ជំនួយ និងដោះស្រាយ" },
-        { to: paths.systemLogs, icon: Activity, label: en ? "Security & Audit Logs" : "កំណត់ហេតុសុវត្ថិភាព" },
+        { to: paths.systemLogs, icon: Activity, label: en ? "Security & Audit Logs" : "កំណត់ហេតុសុវត្ថិភាព", shortLabel: en ? "Audit Logs" : "កំណត់ហេតុ" },
         ...(import.meta.env.DEV
           ? [{ to: paths.apiMonitor, icon: Radio, label: en ? "API Monitor" : "ត្រួតពិនិត្យ API" }]
           : []),

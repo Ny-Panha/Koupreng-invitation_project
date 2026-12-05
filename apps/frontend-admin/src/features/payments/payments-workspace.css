@@ -1,0 +1,52 @@
+.payment-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 16px;
+}
+
+.payment-settlement {
+  display: grid;
+  align-content: center;
+  gap: 22px;
+  padding: clamp(18px, 3vw, 34px);
+  border-radius: var(--ui-radius-panel);
+  background: #172723;
+  color: #eaf5f0;
+}
+
+.payment-settlement-heading { display: flex; align-items: center; gap: 10px; }
+.payment-settlement-heading svg { flex: none; color: #9fdec8; }
+.payment-settlement h2 { margin: 0; font-size: 16px; font-weight: 650; }
+.payment-settlement dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+.payment-settlement dl > div + div { padding-inline-start: 16px; border-inline-start: 1px solid #536d64; }
+.payment-settlement dt { margin-block-end: 6px; font-size: 12px; color: #bfddd1; }
+.payment-settlement dd {
+  margin: 0;
+  font: 610 clamp(17px, 2.4vw, 32px) / 1.25 var(--ui-font-mono);
+  overflow-wrap: anywhere;
+}
+
+.payment-order-queue { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.payment-order-queue h2 { font-size: 16px; font-weight: 650; }
+.payment-state-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr)); gap: 7px; }
+.payment-state-list button {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 7px;
+  min-height: 74px;
+  padding: 9px 10px;
+  border: 1px solid var(--ui-theme-border-strong);
+  border-radius: 6px;
+  background: var(--ui-theme-surface);
+  text-align: start;
+  cursor: pointer;
+  font-size: 13px;
+}
+.payment-state-list strong { font-family: var(--ui-font-mono, monospace); font-size: 22px; line-height: 1; }
+.payment-state-list button:is(:hover, [aria-pressed="true"]) { border-color: var(--ui-theme-action); }
+.payment-state-list button[aria-pressed="true"] { background: var(--ui-theme-action); color: var(--ui-theme-on-action); }
+@media (max-width: 1000px) {
+  .payment-overview { grid-template-columns: minmax(0, 1fr); }
+  .payment-settlement { gap: 14px; }
+}

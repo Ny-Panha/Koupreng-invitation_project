@@ -2,9 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
-  Banknote,
-  CheckCircle2,
-  Clock,
   Download,
   ExternalLink,
   Eye,
@@ -12,7 +9,6 @@ import {
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
-  XCircle,
 } from "lucide-react";
 import {
   ActionButton,
@@ -23,7 +19,6 @@ import {
   ErrorState,
   Loading,
   SearchInput,
-  StatCard,
   Toast,
 } from "../../shared/ui";
 import { RefreshStatus } from "../../shared/ui/AdminSkeleton";
@@ -31,6 +26,7 @@ import { useResource, useToast } from "../../shared/hooks";
 import { formatDate, formatDateTime, formatMoney } from "../../shared/utils";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import adminManagementService from "../../shared/api/adminService";
+import "./payments-workspace.css";
 
 const emptyBankRecord = {
   reference: "",
@@ -342,93 +338,43 @@ export default function AdminPaymentsPage() {
         }
       />
 
-      {/* KPI Metrics Strip — preserves count telemetry + separated USD & KHR revenue */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          label={t("payments.statTotal", "Total")}
-          value={String(totals.total)}
-          note={copy("Recorded template & subscription orders", "ការបញ្ជាទិញគំរូ និងកញ្ចប់សរុប")}
-          icon={Banknote}
-          tone="amber"
-        />
-        <StatCard
-          label={t("payments.statPending", "Pending")}
-          value={String(totals.pending)}
-          note={
-            totals.review > 0
-              ? copy(`${totals.review} flagged for manual check`, `${totals.review} ត្រូវការផ្ទៀងផ្ទាត់`)
-              : copy("Awaiting settlement signal", "កំពុងរង់ចាំការបញ្ជាក់")
-          }
-          icon={Clock}
-          tone="amber"
-        />
-        <StatCard
-          label={t("payments.statPaid", "Paid")}
-          value={String(totals.paid)}
-          note={copy("Confirmed & fulfilled", "បានបញ្ជាក់ និងបើកសិទ្ធិ")}
-          icon={CheckCircle2}
-          tone="emerald"
-        />
-        <StatCard
-          label={t("payments.statFailed", "Failed")}
-          value={String(totals.failed)}
-          note={copy("Rejected, cancelled, or expired", "បរាជ័យ បោះបង់ ឬផុតកំណត់")}
-          icon={XCircle}
-          tone="rose"
-        />
+      <div className="payment-overview">
+      <section className="payment-settlement" aria-labelledby="payment-settlement-title">
+        <div className="payment-settlement-heading">
+          <ShieldCheck size={19} aria-hidden="true" />
+          <h2 id="payment-settlement-title">{copy("Settled receipts", "ប្រាក់ទទួលដែលបានផ្ទៀងផ្ទាត់")}</h2>
+        </div>
+        <dl>
+          <div>
+            <dt>USD</dt>
+            <dd>{data ? formatMoney(totals.paidUsd, "USD") : "—"}</dd>
+          </div>
+          <div>
+            <dt>KHR</dt>
+            <dd>{data ? `${Math.round(Number(totals.paidKhr || 0)).toLocaleString("en-US")} ៛` : "—"}</dd>
+          </div>
+        </dl>
       </section>
-
-      <section
-        aria-label={copy("Verified Revenue by Currency", "ចំណូលផ្ទៀងផ្ទាត់តាមរូបិយប័ណ្ណ")}
-        className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--ui-radius-panel)] border border-[var(--ui-theme-border)] bg-[var(--ui-theme-surface)] px-4 py-2.5 text-xs shadow-[var(--ui-theme-shadow)]"
-      >
-        <span className="font-semibold uppercase tracking-wider text-[var(--ui-theme-muted)]">
-          {copy("Settled Revenue (Separated by Currency)", "ចំណូលបានទូទាត់រួច (បែងចែកតាមរូបិយប័ណ្ណ)")}
-        </span>
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-baseline gap-2">
-            <span className="badge badge-green">USD</span>
-            <strong className="font-mono text-sm text-[var(--ui-theme-ink)]">
-              {formatMoney(totals.paidUsd, "USD")}
-            </strong>
-          </div>
-          <span className="text-[var(--ui-theme-border-strong)]" aria-hidden="true">|</span>
-          <div className="flex items-baseline gap-2">
-            <span className="badge badge-amber">KHR</span>
-            <strong className="font-mono text-sm text-[var(--ui-theme-ink)]">
-              {`${Math.round(Number(totals.paidKhr || 0)).toLocaleString("en-US")} ៛`}
-            </strong>
-          </div>
+      <section className="payment-order-queue" aria-labelledby="payment-orders-title">
+        <h2 id="payment-orders-title">{copy("Order queue", "ជួរបញ្ជាទិញ")}</h2>
+        <div className="payment-state-list" role="group" aria-label={t("payments.statusFilters", "Filter payments by status")}>
+          {[
+            ["ALL", copy("All orders", "បញ្ជាទិញទាំងអស់"), totals.total],
+            ["REVIEW", copy("Review required", "ត្រូវការផ្ទៀងផ្ទាត់"), totals.review],
+            ["PENDING", copy("Pending", "កំពុងរង់ចាំ"), totals.pending],
+            ["PAID", copy("Paid", "បានទូទាត់"), totals.paid],
+            ["FAILED", copy("Failed / expired", "បរាជ័យ / ផុតកំណត់"), totals.failed],
+          ].map(([value, label, total]) => <button type="button" key={value}
+            aria-pressed={statusFilter === value} onClick={() => handleStatusChange(value)}>
+            <span>{label}</span><strong>{total}</strong>
+          </button>)}
         </div>
       </section>
+      </div>
 
       <section className="card space-y-4">
         <div className="toolbar flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div
-            className="flex flex-wrap gap-1.5"
-            role="tablist"
-            aria-label={t("payments.statusFilters", "Filter payments by status")}
-          >
-            {[
-              ["ALL", lang === "en" ? `All (${totals.total})` : `ទាំងអស់ (${totals.total})`],
-              ["PENDING", lang === "en" ? `Pending (${totals.pending})` : `កំពុងរង់ចាំ (${totals.pending})`],
-              ["REVIEW", lang === "en" ? `Review Required (${totals.review})` : `ត្រូវការផ្ទៀងផ្ទាត់ (${totals.review})`],
-              ["PAID", lang === "en" ? `Paid (${totals.paid})` : `បានទូទាត់ (${totals.paid})`],
-              ["FAILED", lang === "en" ? `Failed / Expired (${totals.failed})` : `បរាជ័យ / ផុតកំណត់ (${totals.failed})`],
-            ].map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                aria-selected={statusFilter === value}
-                className={`btn btn-sm ${statusFilter === value ? "btn-primary" : "btn-ghost"}`}
-                onClick={() => handleStatusChange(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
+          <h2>{copy("Matching transactions", "ប្រតិបត្តិការដែលត្រូវគ្នា")}</h2>
           <div className="w-full lg:w-72">
             <SearchInput
               value={query}
