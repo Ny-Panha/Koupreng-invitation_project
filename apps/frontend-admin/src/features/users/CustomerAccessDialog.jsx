@@ -34,7 +34,8 @@ export default function CustomerAccessDialog({ mode, customer, subscriptions = [
   const key = useRef(null);
   const formId = useId();
   const catalog = useResource(reset ? emptyCatalog : api.grantCatalog);
-  const selectedPlan = catalog.data?.find(item => String(item.id) === form.plan);
+  const catalogPlans = Array.isArray(catalog.data) ? catalog.data : Array.isArray(catalog.data?.plans) ? catalog.data.plans : [];
+  const selectedPlan = catalogPlans.find(item => String(item.id ?? item.code) === form.plan);
   const isReplacement = grant && ["GRANT_IMMEDIATE", "SCHEDULE_AFTER_CURRENT"].includes(action);
   const needsReason = reset || (grant && Boolean(action)) || Boolean(form.plan);
   const needsDuration = (grant && Boolean(action) && action !== "REVOKE") || (create && Boolean(form.plan));

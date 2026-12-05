@@ -15,6 +15,15 @@ import {
 } from "lucide-react";
 import { ADMIN_ROUTE_PATHS as paths } from "../../app/routes";
 
+export const REPORT_SIDEBAR_SUBLINKS = [
+  { code: "executive", labelEn: "Executive", labelKm: "ទិដ្ឋភាពប្រតិបត្តិ" },
+  { code: "payments", labelEn: "Finance Ledger", labelKm: "ហិរញ្ញវត្ថុ" },
+  { code: "reconciliation", labelEn: "Reconciliation", labelKm: "ផ្ទៀងផ្ទាត់ធនាគារ" },
+  { code: "subscriptions", labelEn: "Subscriptions", labelKm: "ការជាវ និងសិទ្ធិ" },
+  { code: "engagement", labelEn: "Engagement & RSVP", labelKm: "ការចូលរួម RSVP" },
+  { code: "templates", labelEn: "Templates", labelKm: "គំរូសំបុត្រ" },
+];
+
 export function adminNavigationGroups(lang) {
   const en = lang === "en";
   return [
@@ -33,7 +42,7 @@ export function adminNavigationGroups(lang) {
         { to: paths.invitations, icon: CalendarHeart, label: en ? "Events & Invitations" : "កម្មវិធី និងសំបុត្រអញ្ជើញ", shortLabel: en ? "Events" : "កម្មវិធី" },
         { to: paths.payments, icon: CreditCard, label: en ? "Payments" : "ការទូទាត់ KHQR" },
         { to: paths.packages, icon: Layers, label: en ? "Subscriptions & Plans" : "គម្រោង និងសមាជិកភាព", shortLabel: en ? "Plans" : "គម្រោង" },
-        { to: paths.reports, icon: LineChart, label: en ? "Reports & Analytics" : "របាយការណ៍ និងការវិភាគ", shortLabel: en ? "Reports" : "របាយការណ៍" },
+        { to: paths.reports, icon: LineChart, label: en ? "Reports & Analytics" : "របាយការណ៍ និងការវិភាគ", shortLabel: en ? "Reports" : "របាយការណ៍", hasReportSublinks: true },
       ],
     },
     {

@@ -1,8 +1,8 @@
 import { AdminSkeleton } from "../shared/ui/AdminSkeleton";
 import { Suspense, useState, useEffect, useCallback } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
+import { Menu, Search } from "lucide-react";
 import AdminSidebar from "./components/AdminSidebar";
-import AdminHeader from "./components/AdminHeader";
 import { useAdminLanguage } from "../app/providers/AdminLanguageProvider";
 import { adminNavigation } from "./components/adminNavigation";
 import CommandPalette from "../shared/ui/CommandPalette";
@@ -17,6 +17,7 @@ export default function AdminLayout() {
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const location = useLocation();
   const { lang } = useAdminLanguage();
+  const en = lang === "en";
   const currentPage = adminNavigation(lang).find((item) =>
     item.exact
       ? location.pathname === item.to
@@ -25,7 +26,9 @@ export default function AdminLayout() {
 
   const [collapsed, setCollapsed] = useState(() => {
     try {
-      return localStorage.getItem(SIDEBAR_KEY) === "true";
+      const saved = localStorage.getItem(SIDEBAR_KEY);
+      if (saved === "true" || saved === "false") return saved === "true";
+      return typeof window !== "undefined" && window.innerWidth >= 1024 && window.innerWidth < 1260;
     } catch {
       return false;
     }
@@ -86,17 +89,16 @@ export default function AdminLayout() {
   }, [density]);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(SIDEBAR_KEY, String(collapsed));
-    } catch {
-      // ignore
-    }
-  }, [collapsed]);
-
-  useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 1024) {
         setIsMobileOpen(false);
+        try {
+          if (localStorage.getItem(SIDEBAR_KEY) === null) {
+            setCollapsed(window.innerWidth < 1260);
+          }
+        } catch {
+          // ignore
+        }
       }
     };
     window.addEventListener("resize", handleResize);
@@ -125,45 +127,75 @@ export default function AdminLayout() {
     () => setDensity((v) => (v === "compact" ? "comfortable" : "compact")),
     []
   );
-  const toggleCollapse = useCallback(() => setCollapsed((v) => !v), []);
+  const toggleCollapse = useCallback(() => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_KEY, String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
 
   return (
-    <div className="admin-shell">
+    <div className={`admin-shell ${collapsed ? "is-sidebar-collapsed" : ""}`.trim()}>
       <a className="admin-skip-link" href="#admin-main">
-        {lang === "en" ? "Skip to content" : "រំលងទៅមាតិកា"}
+        {en ? "Skip to content" : "រំលងទៅមាតិកា"}
       </a>
-
-      <AdminHeader
-        onShowSidebar={() => setIsMobileOpen((value) => !value)}
-        isMobileOpen={isMobileOpen}
-        isDark={isDark}
-        onToggleTheme={toggleTheme}
-        density={density}
-        onToggleDensity={toggleDensity}
-        onOpenPalette={() => setIsPaletteOpen(true)}
-        currentPageLabel={currentPage?.label}
-      />
 
       <AdminSidebar
         isMobileOpen={isMobileOpen}
         onNavigate={() => setIsMobileOpen(false)}
         collapsed={collapsed}
         onToggleCollapse={toggleCollapse}
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
+        density={density}
+        onToggleDensity={toggleDensity}
+        onOpenPalette={() => setIsPaletteOpen(true)}
       />
 
       <main id="admin-main" tabIndex={-1} className="admin-main">
-        <nav
-          className="admin-breadcrumb"
-          aria-label={lang === "en" ? "Breadcrumb" : "ទីតាំងទំព័រ"}
-        >
-          <Link to="/dashboard">{lang === "en" ? "Workspace" : "ប្រព័ន្ធគ្រប់គ្រង"}</Link>
-          {currentPage && (
-            <>
-              <span aria-hidden="true">/</span>
-              <span aria-current="page">{currentPage.label}</span>
-            </>
-          )}
-        </nav>
+        <div className="admin-context-bar">
+          <button
+            type="button"
+            className="admin-icon-button admin-mobile-toggle"
+            onClick={(event) => {
+              event.currentTarget.focus();
+              setIsMobileOpen((value) => !value);
+            }}
+            aria-label={en ? "Open navigation" : "បើកម៉ឺនុយ"}
+            aria-expanded={isMobileOpen}
+            aria-controls={isMobileOpen ? "admin-mobile-navigation" : undefined}
+          >
+            <Menu size={20} aria-hidden="true" />
+          </button>
+
+          <nav
+            className="admin-breadcrumb"
+            aria-label={en ? "Breadcrumb" : "ទីតាំងទំព័រ"}
+          >
+            <Link to="/dashboard">{en ? "Workspace" : "ប្រព័ន្ធគ្រប់គ្រង"}</Link>
+            {currentPage && (
+              <>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">{currentPage.label}</span>
+              </>
+            )}
+          </nav>
+
+          <button
+            type="button"
+            className="admin-icon-button admin-mobile-search"
+            onClick={() => setIsPaletteOpen(true)}
+            aria-label={en ? "Open command search" : "ស្វែងរករហ័ស"}
+          >
+            <Search size={18} aria-hidden="true" />
+          </button>
+        </div>
+
         <div key={location.pathname} className="min-w-0 ka-page-enter">
           <Suspense fallback={<AdminSkeleton />}>
             <Outlet />

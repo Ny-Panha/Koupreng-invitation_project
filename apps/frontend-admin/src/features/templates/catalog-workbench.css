@@ -1,28 +1,102 @@
+/* Koupreng V10.2 — SILK OS Template Catalog Workbench */
 .catalog-editing-bar {
   display: grid;
   align-items: stretch;
-  grid-template-columns: minmax(215px, 0.85fr) minmax(0, 2fr);
+  grid-template-columns: minmax(220px, 0.85fr) minmax(0, 2fr);
   gap: 14px;
 }
+
 .catalog-editing-bar > button {
   display: inline-grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 10px;
-  padding: 14px 16px;
+  padding: 13px 16px;
   text-align: start;
-  min-height: 54px;
-  color: var(--ui-theme-on-action);
-  background: var(--ui-theme-action);
-  border: 2px solid transparent;
-  border-radius: 6px;
-  font-weight: 650;
+  min-height: 52px;
+  color: var(--ka-text);
+  background: var(--ka-surface-1);
+  border: 1px solid var(--ka-border-default);
+  border-inline-start: 3px solid var(--ka-bronze);
+  border-radius: var(--ui-radius-panel);
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: var(--ka-shadow-subtle);
+  transition:
+    background-color var(--ka-dur-hover) var(--ka-ease-out),
+    border-color var(--ka-dur-hover) var(--ka-ease-out),
+    color var(--ka-dur-hover) var(--ka-ease-out);
 }
-.catalog-editing-bar > button:not(:disabled) { cursor: pointer; }
-.catalog-editing-bar > button:is(:hover, [aria-pressed="true"]) { border-color: var(--ui-theme-ink); }
-.catalog-editing-bar > button strong, .catalog-editing-bar dd { font-family: var(--ui-font-mono, monospace); }
-.catalog-editing-bar dl { display: flex; flex-wrap: wrap; align-items: stretch; margin: 0; }
-.catalog-editing-bar dl > div { display: grid; min-width: 85px; align-content: center; flex: 1 1 0; padding: 8px 11px; border-block-end: 1px solid var(--ui-theme-border); }
-.catalog-editing-bar dt { color: var(--ui-theme-muted); font-size: 13px; }
-.catalog-editing-bar dd { font-size: 16px; font-weight: 650; margin: 0; }
-@media (max-width: 720px) { .catalog-editing-bar { grid-template-columns: minmax(0, 1fr); } }
+
+.catalog-editing-bar > button svg {
+  color: var(--ka-bronze);
+}
+
+.catalog-editing-bar > button:not(:disabled) {
+  cursor: pointer;
+}
+
+.catalog-editing-bar > button:hover {
+  background: var(--ka-hover);
+  border-color: var(--ka-border-strong);
+}
+
+.catalog-editing-bar > button[aria-pressed="true"] {
+  background: var(--ka-accent);
+  border-color: var(--ka-accent);
+  color: var(--ka-on-accent);
+}
+
+.catalog-editing-bar > button[aria-pressed="true"] svg {
+  color: var(--ka-on-accent);
+}
+
+.catalog-editing-bar > button strong,
+.catalog-editing-bar dd {
+  font-family: var(--ui-font-mono, monospace);
+}
+
+.catalog-editing-bar dl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  margin: 0;
+  border: 1px solid var(--ka-border-default);
+  border-radius: var(--ui-radius-panel);
+  background: var(--ka-surface-1);
+  overflow: hidden;
+  box-shadow: var(--ka-shadow-subtle);
+}
+
+.catalog-editing-bar dl > div {
+  display: grid;
+  min-width: 90px;
+  align-content: center;
+  flex: 1 1 0;
+  padding: 10px 14px;
+  border-inline-end: 1px solid var(--ka-border-subtle);
+}
+
+.catalog-editing-bar dl > div:last-child {
+  border-inline-end: 0;
+}
+
+.catalog-editing-bar dt {
+  color: var(--ka-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.catalog-editing-bar dd {
+  font-size: 18px;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+  margin: 2px 0 0;
+  color: var(--ka-text);
+}
+
+@media (max-width: 720px) {
+  .catalog-editing-bar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

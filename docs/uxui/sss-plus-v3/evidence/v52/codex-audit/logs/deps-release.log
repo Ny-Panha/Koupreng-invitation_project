@@ -1,2 +1,0 @@
-> frontend-user@0.0.0 analyze:deps
-> node ../../scripts/ci/run-knip.mjs --include dependencies,unlisted,binaries

@@ -121,36 +121,33 @@ export default function AdminDashboardPage() {
       </header>
 
       <RefreshStatus active={busy} error={Boolean(error)} onRetry={refresh} />
+      <CoreMetricsBox data={data} lang={lang} t={t} />
       <div className="dashboard-operating-grid">
         <div className="dashboard-operating-column">
-          <div className="dashboard-priority">
-            <ActionCenterPanel alertsReport={analytics.alerts} recentPayments={data.recentPayments}
-              lang={lang} loading={analyticsLoading} />
-            <Link to="/templates/new" className="dashboard-studio-link">
-              <Sparkles size={19} aria-hidden="true" />
-              <span>{en ? "Creative Studio" : "ស្ទូឌីយ៉ូរចនា"}</span>
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
           <AnimatedTrendChart
             lang={lang}
             report={analytics.revenue}
             loading={analytics.revenue === undefined}
             data={data}
           />
+          <EventBreakdownPanel platformReport={platformReport} lang={lang} />
         </div>
         <div className="dashboard-operating-column">
-          <CoreMetricsBox data={data} lang={lang} t={t} />
+          <div className="dashboard-priority">
+            <ActionCenterPanel alertsReport={analytics.alerts} recentPayments={data.recentPayments}
+              lang={lang} loading={analyticsLoading} />
+            <Link to="/templates/new" className="dashboard-studio-link">
+              <Sparkles size={18} aria-hidden="true" />
+              <span>{en ? "Open Creative Studio" : "បើក Creative Studio"}</span>
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
           <ConversionHealthBox analytics={analytics} lang={lang} loading={analyticsLoading} />
         </div>
       </div>
 
-      <div className="dashboard-grid dashboard-grid--insights">
-        <EventBreakdownPanel platformReport={platformReport} lang={lang} />
-        <RecentInvitationsCard lang={lang} invitations={data.recentInvitations} />
-      </div>
-
       <div className="dashboard-grid dashboard-grid--recent">
+        <RecentInvitationsCard lang={lang} invitations={data.recentInvitations} />
         <section className="dashboard-panel" aria-labelledby="dashboard-users-title">
           <div className="dashboard-panel-header">
             <div>
@@ -194,6 +191,7 @@ export default function AdminDashboardPage() {
             <p className="dashboard-empty">{t("dashboard.noUsersData")}</p>
           )}
         </section>
+      </div>
       <section className="dashboard-panel" aria-labelledby="dashboard-payments-title">
         <div className="dashboard-panel-header">
           <div>
@@ -239,7 +237,6 @@ export default function AdminDashboardPage() {
           <p className="dashboard-empty">{t("dashboard.noPaymentsData")}</p>
         )}
       </section>
-      </div>
     </div>
   );
 }

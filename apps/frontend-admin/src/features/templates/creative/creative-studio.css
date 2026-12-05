@@ -5,34 +5,34 @@
    ========================================================================== */
 
 .cs-workspace {
-  --cs-bg: #f6f3eb;
-  --cs-panel: #fffefa;
-  --cs-raised: #f0ece1;
-  --cs-elevated: #ffffff;
-  --cs-ink: #1a1d17;
-  --cs-muted: #4d5248;
-  --cs-line: #e2ddd0;
-  --cs-line-strong: #c7c0b0;
-  --cs-primary: #1b4338;
-  --cs-on-primary: #ffffff;
-  --cs-active: #e6efe9;
-  --cs-canvas: #dae4dd;
-  --cs-accent: #1b4338;
-  --cs-brass: #72511e;
-  --cs-brass-soft: #f6efe0;
-  --cs-garnet: #8a2432;
-  --cs-error: #b91c1c;
-  --cs-guide: rgb(49 91 76 / 20%);
-  --cs-rail: #183a32;
-  --cs-rail-ink: #f5f2ea;
-  --cs-rail-muted: #b8bcb2;
+  --cs-bg: #F5F6F7;
+  --cs-panel: #FFFFFF;
+  --cs-raised: #F1F3F5;
+  --cs-elevated: #FFFFFF;
+  --cs-ink: #12171A;
+  --cs-muted: #556068;
+  --cs-line: #E0E4E8;
+  --cs-line-strong: #C2C9D0;
+  --cs-primary: #166553;
+  --cs-on-primary: #FFFFFF;
+  --cs-active: #E5F3EE;
+  --cs-canvas: #E6EAEE;
+  --cs-accent: #166553;
+  --cs-brass: #855D1E;
+  --cs-brass-soft: #FBF4E6;
+  --cs-garnet: #9F1239;
+  --cs-error: #B91C1C;
+  --cs-guide: rgb(22 101 83 / 18%);
+  --cs-rail: #ECEEF0;
+  --cs-rail-ink: #12171A;
+  --cs-rail-muted: #556068;
   --cs-display: var(--ui-font-display, "Geist", "Kantumruy Pro", system-ui, sans-serif);
   --cs-sans: var(--ui-font, "Geist", "Kantumruy Pro", "Noto Sans Khmer", system-ui, sans-serif);
   --cs-mono: var(--ui-font-mono, "Geist Mono", ui-monospace, monospace);
   --cs-ease: cubic-bezier(0.23, 1, 0.32, 1);
-  --cs-shadow-sm: 0 1px 2px rgb(26 29 23 / 5%);
-  --cs-shadow-md: 0 8px 24px -6px rgb(26 29 23 / 10%), 0 0 0 1px rgb(26 29 23 / 5%);
-  --cs-shadow-canvas: 0 2px 8px rgb(26 29 23 / 8%), 0 20px 52px -12px rgb(26 29 23 / 18%);
+  --cs-shadow-sm: 0 1px 2px rgb(18 23 26 / 4%);
+  --cs-shadow-md: 0 8px 24px -6px rgb(18 23 26 / 10%), 0 0 0 1px rgb(18 23 26 / 6%);
+  --cs-shadow-canvas: 0 2px 8px rgb(18 23 26 / 7%), 0 20px 52px -12px rgb(18 23 26 / 16%);
 
   background: var(--cs-bg);
   color: var(--cs-ink);
@@ -44,30 +44,30 @@
 }
 
 .cs-workspace[data-dark="true"] {
-  --cs-bg: #0f110f;
-  --cs-panel: #171a17;
-  --cs-raised: #20241f;
-  --cs-elevated: #262b25;
-  --cs-ink: #f3f0e8;
-  --cs-muted: #b8b5ab;
-  --cs-line: #2d322c;
-  --cs-line-strong: #434941;
-  --cs-primary: #cfaf72;
-  --cs-on-primary: #121411;
-  --cs-active: #27241a;
-  --cs-canvas: #121512;
-  --cs-accent: #cfaf72;
-  --cs-brass: #cfaf72;
-  --cs-brass-soft: #2a251b;
-  --cs-garnet: #e07a88;
-  --cs-error: #fca5a5;
-  --cs-guide: rgb(207 175 114 / 15%);
-  --cs-rail: #0a0c0a;
-  --cs-rail-ink: #f3f0e8;
-  --cs-rail-muted: #b8bcb2;
+  --cs-bg: #0D0F11;
+  --cs-panel: #14171A;
+  --cs-raised: #1B1F23;
+  --cs-elevated: #21262B;
+  --cs-ink: #F2F4F6;
+  --cs-muted: #9BA6B0;
+  --cs-line: #282F36;
+  --cs-line-strong: #414D57;
+  --cs-primary: #77D4B1;
+  --cs-on-primary: #0A1B16;
+  --cs-active: #153027;
+  --cs-canvas: #090B0D;
+  --cs-accent: #77D4B1;
+  --cs-brass: #D9B675;
+  --cs-brass-soft: #2A2213;
+  --cs-garnet: #FCA5A5;
+  --cs-error: #FCA5A5;
+  --cs-guide: rgb(119 212 177 / 14%);
+  --cs-rail: #090A0C;
+  --cs-rail-ink: #F2F4F6;
+  --cs-rail-muted: #9BA6B0;
   --cs-shadow-sm: 0 1px 2px rgb(0 0 0 / 28%);
-  --cs-shadow-md: 0 10px 28px -8px rgb(0 0 0 / 45%), 0 0 0 1px rgb(255 255 255 / 6%);
-  --cs-shadow-canvas: 0 4px 12px rgb(0 0 0 / 35%), 0 24px 64px -14px rgb(0 0 0 / 55%);
+  --cs-shadow-md: 0 10px 28px -8px rgb(0 0 0 / 48%), 0 0 0 1px rgb(255 255 255 / 6%);
+  --cs-shadow-canvas: 0 4px 12px rgb(0 0 0 / 35%), 0 24px 64px -14px rgb(0 0 0 / 60%);
   color-scheme: dark;
 }
 
@@ -962,9 +962,11 @@
   flex-wrap: wrap;
   justify-content: start;
   gap: 3px;
-  padding: 6px 7px;
+  padding: 6px 8px;
   background: var(--cs-rail);
   color: var(--cs-rail-ink);
+  border-bottom: 1px solid var(--cs-line);
+  border-right: 1px solid var(--cs-line);
 }
 
 .cs-rail button {
@@ -974,10 +976,10 @@
   justify-content: center;
   width: 34px;
   min-width: 30px;
-  min-height: 36px;
+  min-height: 34px;
   padding: 5px;
   border-color: transparent;
-  border-radius: 9px;
+  border-radius: 8px;
   background: transparent;
   color: var(--cs-rail-muted);
   font-size: 0.625rem;
@@ -991,15 +993,15 @@
 
 .cs-workspace .cs-rail button:not(:disabled):hover {
   color: var(--cs-rail-ink);
-  background: rgb(255 255 255 / 7%);
-  border-color: rgb(255 255 255 / 12%);
+  background: var(--cs-raised);
+  border-color: var(--cs-line);
 }
 
 .cs-workspace .cs-rail button[aria-pressed="true"] {
-  color: var(--cs-rail-ink);
-  background: rgb(207 175 114 / 14%);
-  border-color: rgb(207 175 114 / 32%);
-  box-shadow: inset 3px 0 0 var(--cs-brass);
+  color: var(--cs-primary);
+  background: var(--cs-active);
+  border-color: color-mix(in srgb, var(--cs-primary) 28%, transparent);
+  box-shadow: inset 0 -2px 0 var(--cs-primary);
 }
 
 .cs-workspace .cs-rail button:focus-visible {
@@ -1575,9 +1577,9 @@
 .cs-timeline-bar {
   display: grid;
   align-items: center;
-  grid-template-columns: var(--cs-track-column) minmax(0, 1fr);
+  grid-template-columns: minmax(280px, var(--cs-track-column)) minmax(0, 1fr);
   gap: 0.85rem;
-  padding: 0.35rem 0.45rem 0.45rem;
+  padding: 0.4rem 0.55rem 0.5rem;
   margin-bottom: 0.25rem;
   border-bottom: 1px solid var(--cs-line);
 }
@@ -1585,8 +1587,9 @@
   padding: 0.35rem 0.45rem;
   font-size: 0.78rem;
 }
-.cs-scrub-bar { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; min-width: 0; overflow: hidden; }
-.cs-scrub-bar > span {
+.cs-scrub-bar { display: flex; align-items: center; gap: 0.35rem; flex-wrap: nowrap; min-width: 0; }
+.cs-time-readout {
+  margin-inline-start: auto;
   white-space: nowrap;
   font-size: 0.68rem;
   font-family: var(--cs-mono);
@@ -1594,9 +1597,14 @@
   background: var(--cs-raised);
   border: 1px solid var(--cs-line);
   border-radius: 999px;
-  padding: 0.1rem 0.42rem;
+  padding: 0.14rem 0.5rem;
 }
-.cs-scrub-slider { flex: 1 1 84px; min-width: 64px; accent-color: var(--cs-brass); cursor: pointer; }
+.cs-timeline-trackhead {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.cs-scrub-slider { width: 100%; min-width: 120px; margin: 0; accent-color: var(--cs-brass); cursor: pointer; }
 .cs-track-ruler {
   display: flex;
   justify-content: space-between;

@@ -319,7 +319,7 @@ export default function AdminPaymentsPage() {
   const evidenceDetail = evidenceState.data;
 
   return (
-    <div className="space-y-6">
+    <div className="payments-workspace space-y-6">
       <RefreshStatus active={refreshing} error={Boolean(error && data)} onRetry={reload} />
 
       <AdminPageHeader
@@ -351,7 +351,7 @@ export default function AdminPaymentsPage() {
           </div>
           <div>
             <dt>KHR</dt>
-            <dd>{data ? `${Math.round(Number(totals.paidKhr || 0)).toLocaleString("en-US")} ៛` : "—"}</dd>
+            <dd>{data ? <>{Math.round(Number(totals.paidKhr || 0)).toLocaleString("en-US")} <span style={{ fontFamily: "var(--font-sans)" }}>៛</span></> : "—"}</dd>
           </div>
         </dl>
       </section>
@@ -417,7 +417,7 @@ export default function AdminPaymentsPage() {
                         <button
                           type="button"
                           onClick={() => openReconciliationDrawer(payment)}
-                          className="font-mono font-bold text-[var(--ui-theme-primary)] hover:underline cursor-pointer text-left"
+                          className="font-mono font-bold text-[var(--ka-accent)] hover:underline cursor-pointer text-left"
                         >
                           {payment.orderCode || "—"}
                         </button>

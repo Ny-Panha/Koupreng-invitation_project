@@ -487,7 +487,7 @@ export default function AdminUsersPage() {
                         {formatDate(user.createdAt, lang)}
                       </td>
                       <td role="cell">
-                        <div className="row-actions justify-end">
+                        <div className="row-actions flex-nowrap justify-end whitespace-nowrap">
                           {user.role === "USER" && <Link className="btn btn-ghost btn-sm" to={`/users/${user.id}?access=grant`}>
                             {en ? "Plan" : "កញ្ចប់"}
                           </Link>}

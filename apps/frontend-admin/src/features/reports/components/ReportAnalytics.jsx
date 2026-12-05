@@ -7,7 +7,8 @@ function ChartCard({ group, report, lang, onCategory }) {
   const id = useId(),
     [focusedPoint, setFocusedPoint] = useState(null),
     text = (key) => workspaceText(key, lang);
-  const time = group.rows.some((row) => row.period);
+  const rows = Array.isArray(group?.rows) ? group.rows : [];
+  const time = rows.some((row) => row.period);
   const distribution = [
     "statuses",
     "outcomes",
@@ -101,6 +102,17 @@ function ChartCard({ group, report, lang, onCategory }) {
                     const isFocused = focusedPoint?.period === point.period && focusedPoint?.currency === (currency || "");
                     return (
                       <g key={point.period}>
+                        {isFocused && (
+                          <line
+                            x1={x(index)}
+                            x2={x(index)}
+                            y1="20"
+                            y2="128"
+                            stroke="var(--report-gold)"
+                            strokeWidth="1.2"
+                            strokeDasharray="3 3"
+                          />
+                        )}
                         {Number.isFinite(amount(point)) && (
                           <circle
                             cx={x(index)}
@@ -117,6 +129,14 @@ function ChartCard({ group, report, lang, onCategory }) {
                               if (event.key === "Enter" || event.key === " ") {
                                 event.preventDefault();
                                 inspectPoint(point, currency);
+                              } else if (event.key === "ArrowRight" && index + 1 < points.length) {
+                                event.preventDefault();
+                                inspectPoint(points[index + 1], currency);
+                                event.currentTarget.closest("svg")?.querySelectorAll("circle[role='button']")[index + 1]?.focus();
+                              } else if (event.key === "ArrowLeft" && index > 0) {
+                                event.preventDefault();
+                                inspectPoint(points[index - 1], currency);
+                                event.currentTarget.closest("svg")?.querySelectorAll("circle[role='button']")[index - 1]?.focus();
                               }
                             }}
                           >
@@ -232,7 +252,7 @@ function ChartCard({ group, report, lang, onCategory }) {
             <tr>
               <th>{text(time ? "period" : "status")}</th>
               <th>{text("count")}</th>
-              {group.rows.some((row) => row.currency) && (
+              {Array.isArray(group?.rows) && group.rows.some((row) => row.currency) && (
                 <th>{text("currency")}</th>
               )}
             </tr>
@@ -267,8 +287,8 @@ function ChartCard({ group, report, lang, onCategory }) {
 }
 export default function ReportAnalytics({ report, lang, onCategory }) {
   const groups = (report.series || []).map((series) => ({
-    name: series.name,
-    rows: series.points,
+    name: series.name || series.titleEn || series.key,
+    rows: Array.isArray(series?.points) ? series.points : Array.isArray(series?.rows) ? series.rows : [],
   }));
   for (const key of [
     "eventCategoryBreakdown",

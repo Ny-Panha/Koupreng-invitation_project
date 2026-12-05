@@ -1,2 +1,0 @@
-﻿"Row","id","orderCode","providerReference","userId","productType","productName","provider","paymentMethod","paymentStatus","expectedAmount","paidAmount","currency","createdAt","paidAt","confirmSource","confirmedAt","reviewedBy","reconciliationOutcome","exceptionCode","verificationResult","resolutionNote"
-"1","TEMPLATE-2","ORDER-2","REF-2","1","TEMPLATE","Khmer","ABA","","PAID","40000.00","40000.00","KHR","2026-10-15 07:00:00 +07:00","2026-10-15 08:00:00 +07:00","MANUAL_ADMIN","2026-10-15 08:00:00 +07:00","","MATCHED","","PERSISTED_CONFIRMATION",""

@@ -4,7 +4,7 @@ import path from "node:path";
 import process from "node:process";
 import { fixtureToken } from "./support/fixtureToken.js";
 
-const evidence = path.resolve("../../docs/qa/premium-modernization/after");
+const evidence = path.resolve("../../output/playwright/silk-os-v102/admin-foundation");
 const adminOrigin = process.env.PLAYWRIGHT_ADMIN_URL || "http://127.0.0.1:4174";
 const widths = [320, 375, 390, 430, 768, 1024, 1440];
 
@@ -47,7 +47,8 @@ for (const lang of ["en", "km"]) {
       await expect.poll(() => page.locator("main .animate-cascade").evaluateAll(nodes => nodes.every(node => getComputedStyle(node).animationDelay === "0s"))).toBe(true);
       await page.evaluate(() => document.fonts.ready);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-      const controls = page.locator(".admin-header button, .admin-header a, .admin-header select, .admin-workspace-dock a, .admin-rail-collapse");
+      await expect(page.locator(".admin-header, .admin-workspace-dock")).toHaveCount(0);
+      const controls = page.locator(".admin-sidebar button, .admin-sidebar a, .admin-sidebar select, .admin-context-bar button");
       const unnamed = await controls.evaluateAll(nodes => nodes.filter(node => node.getBoundingClientRect().width > 0 && !(node.getAttribute("aria-label") || node.textContent.trim())).map(node => node.outerHTML));
       expect(unnamed).toEqual([]);
       const undersized = await controls.evaluateAll(nodes => nodes.filter(node => {
@@ -83,7 +84,7 @@ test("admin page search filters, contains focus, navigates and supports dark mod
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`${adminOrigin}/dashboard`);
   await expect(page.locator("main h2").first()).toBeVisible();
-  const openPalette = page.getByRole("button", { name: /Search workspace, studio, or jump/ });
+  const openPalette = page.getByRole("button", { name: /Search workspace/ });
   await openPalette.click();
   const dialog = page.getByRole("dialog", { name: "Command palette" });
   const search = dialog.getByRole("searchbox", { name: "Command search", exact: true });

@@ -330,6 +330,12 @@ export default function AdminReportOverview() {
                 </span>
               </>
             )}
+            {report?.metadata?.snapshotId && (
+              <>
+                <span aria-hidden="true">·</span>
+                <code className="font-mono text-[11px]">{report.metadata.snapshotId}</code>
+              </>
+            )}
             <span aria-hidden="true">·</span>
             <span>{text("periodHint")}</span>
           </span>

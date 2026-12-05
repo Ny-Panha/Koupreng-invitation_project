@@ -51,29 +51,61 @@ export default function LoginPage() {
 
   return (
     <main className="admin-login" lang={lang}>
-      <div className="admin-login-container">
-        <div className="admin-login-identity">
-          <div className="admin-login-topbar">
-            <div className="admin-login-language" role="group" aria-label={isKm ? "ជ្រើសរើសភាសា" : "Language selection"}>
-              <button type="button" onClick={() => language?.setLang("km")} aria-pressed={isKm} lang="km">
-                ខ្មែរ
-              </button>
-              <span aria-hidden="true">/</span>
-              <button type="button" onClick={() => language?.setLang("en")} aria-pressed={!isKm} lang="en">
-                EN
-              </button>
-            </div>
-          </div>
+      <aside className="admin-login-showcase" aria-label={isKm ? "ការណែនាំអំពីប្រព័ន្ធ" : "Console brand overview"}>
+        <svg className="admin-login-lattice" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+          <defs>
+            <pattern id="silk-lattice" width="48" height="48" patternUnits="userSpaceOnUse">
+              <path d="M24 0L48 24L24 48L0 24Z" stroke="currentColor" strokeWidth="0.7" />
+              <circle cx="24" cy="24" r="3" stroke="currentColor" strokeWidth="0.7" />
+            </pattern>
+          </defs>
+          <rect width="400" height="400" fill="url(#silk-lattice)" />
+        </svg>
 
-          <a href={USER_APP_URL} className="admin-login-brand" aria-label={isKm ? "គូព្រេង · ទំព័រដើម" : "Koupreng · Home"}>
+        <div className="admin-login-showcase-inner">
+          <a
+            href={USER_APP_URL}
+            className="admin-login-showcase-mark"
+            aria-label={isKm ? "គូព្រេង · ទំព័រដើម" : "Koupreng · Home"}
+          >
             <BrandLogo variant="auth" priority decorative />
           </a>
-
+          <div className="admin-login-showcase-copy">
+            <span className="admin-login-os-tag">SILK OS · V10.2</span>
+            <p className="admin-login-showcase-lead">
+              {isKm
+                ? "ប្រព័ន្ធប្រតិបត្តិការគូព្រេង សម្រាប់ការគ្រប់គ្រងអតិថិជន ហិរញ្ញវត្ថុ KHQR និង Creative Studio។"
+                : "Koupreng Operations Console for customer entitlements, KHQR treasury reconciliation, and Creative Studio."}
+            </p>
+          </div>
+          <div className="admin-login-showcase-meta">
+            <span>Asia/Phnom_Penh (ICT)</span>
+            <span>USD / KHR Ledger</span>
+          </div>
         </div>
-        <section className="admin-login-card" aria-labelledby="admin-login-title">
+      </aside>
+
+      <section className="admin-login-workspace" aria-labelledby="admin-login-title">
+        <div className="admin-login-topbar">
+          <a href={USER_APP_URL} className="admin-login-mobile-brand" aria-label={isKm ? "គូព្រេង · ទំព័រដើម" : "Koupreng · Home"}>
+            <BrandLogo variant="icon" priority decorative />
+            <span>Koupreng</span>
+          </a>
+
+          <div className="admin-login-language" role="group" aria-label={isKm ? "ជ្រើសរើសភាសា" : "Language selection"}>
+            <button type="button" onClick={() => language?.setLang("km")} aria-pressed={isKm} lang="km">
+              ខ្មែរ
+            </button>
+            <button type="button" onClick={() => language?.setLang("en")} aria-pressed={!isKm} lang="en">
+              EN
+            </button>
+          </div>
+        </div>
+
+        <div className="admin-login-panel">
           <header className="admin-login-header">
             <p className="admin-login-badge">
-              <ShieldCheck size={15} aria-hidden="true" />
+              <ShieldCheck size={14} aria-hidden="true" />
               {isKm ? "ផ្ទាំងគ្រប់គ្រង" : "Admin portal"}
             </p>
             <h1 id="admin-login-title">{isKm ? "សូមស្វាគមន៍មកវិញ" : "Welcome Back"}</h1>
@@ -165,15 +197,15 @@ export default function LoginPage() {
           </form>
 
           <p className="admin-login-access-note">
-            <LockKeyhole size={15} aria-hidden="true" />
+            <LockKeyhole size={14} aria-hidden="true" />
             <span>{isKm ? "សម្រាប់តែអ្នកគ្រប់គ្រងដែលមានសិទ្ធិ" : "For authorized administrators only"}</span>
           </p>
-        </section>
+        </div>
 
         <footer className="admin-login-footer">
           {isKm ? "© 2026 គូព្រេង។ រក្សាសិទ្ធិគ្រប់យ៉ាង។" : "© 2026 Koupreng. All rights reserved."}
         </footer>
-      </div>
+      </section>
     </main>
   );
 }

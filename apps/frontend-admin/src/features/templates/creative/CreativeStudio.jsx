@@ -181,16 +181,32 @@ function OpeningSettings({ document, update, assets, contract, preview, scrub, s
 }
 
 function StudioPaneDivider({ side, workspace, label, controls, copy }) {
-  const initial = side === "library" ? 224 : 258;
-  const minimum = side === "library" ? 178 : 208;
-  const maximum = 360;
+  const initial = side === "library" ? 236 : 268;
+  const minimum = side === "library" ? 184 : 216;
+  const maximum = 380;
   const direction = side === "library" ? 1 : -1;
-  const [width, setWidth] = useState(initial);
+  const storageKey = `koupreng.studio.pane.${side}`;
+  const [width, setWidth] = useState(() => {
+    try {
+      const saved = Number(localStorage.getItem(storageKey));
+      return Number.isFinite(saved) && saved >= minimum && saved <= maximum ? saved : initial;
+    } catch {
+      return initial;
+    }
+  });
   const drag = useRef(null);
+  useEffect(() => {
+    workspace.current?.style.setProperty(`--cs-${side}-width`, `${width}px`);
+  }, [side, width, workspace]);
   const resize = (next) => {
     const value = Math.max(minimum, Math.min(maximum, next));
     workspace.current?.style.setProperty(`--cs-${side}-width`, `${value}px`);
     setWidth(value);
+    try {
+      localStorage.setItem(storageKey, String(value));
+    } catch {
+      /* ignore storage limit */
+    }
   };
   const onKeyboard = (event) => {
     const arrows = { ArrowLeft: -1, ArrowRight: 1 };
@@ -257,8 +273,13 @@ function Timeline({ rows, document, definitions, copy, select, selected, play, s
   };
   useEffect(() => {
     if (!playing) return undefined;
-    const tick = setInterval(() => setClock(Date.now()), 150);
-    return () => clearInterval(tick);
+    let rafId = 0;
+    const step = () => {
+      setClock(Date.now());
+      rafId = requestAnimationFrame(step);
+    };
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
   }, [playing]);
   const seconds = value => `${(value / 1000).toLocaleString(undefined, { maximumFractionDigits: 2 })} s`;
   return <section className="cs-timeline" aria-label={copy("Motion timeline", "បន្ទាត់ពេលចលនា")}>
@@ -272,6 +293,27 @@ function Timeline({ rows, document, definitions, copy, select, selected, play, s
         ) : (
           <button type="button" disabled={!tracks.length && !openingDuration} onClick={() => play(span)}><Play size={14} aria-hidden="true" />{copy("Replay motion", "ចាក់ចលនាម្តងទៀត")}</button>
         )}
+        <button
+          type="button"
+          disabled={!canScrub || currentScrub <= 0}
+          aria-label={copy("Step back 100ms", "ថយក្រោយ 100ms")}
+          title={copy("Step back 100ms", "ថយក្រោយ 100ms")}
+          onClick={() => onScrubOpening(Math.max(0, currentScrub - 100))}
+        >
+          -0.1s
+        </button>
+        <button
+          type="button"
+          disabled={!canScrub || currentScrub >= span}
+          aria-label={copy("Step forward 100ms", "ទៅមុខ 100ms")}
+          title={copy("Step forward 100ms", "ទៅមុខ 100ms")}
+          onClick={() => onScrubOpening(Math.min(span, currentScrub + 100))}
+        >
+          +0.1s
+        </button>
+        <span className="cs-time-readout">{seconds(currentScrub)} / {seconds(span)}</span>
+      </div>
+      <div className="cs-timeline-trackhead">
         <input
           type="range"
           min={0}
@@ -286,9 +328,8 @@ function Timeline({ rows, document, definitions, copy, select, selected, play, s
             onScrubOpening(Number(event.target.value));
           }}
         />
-        <span className="text-xs font-mono">{seconds(currentScrub)} / {seconds(span)}</span>
+        <div className="cs-track-ruler" aria-hidden="true">{[0, .25, .5, .75, 1].map(fraction => <span key={fraction}>{seconds(span * fraction)}</span>)}</div>
       </div>
-      <div className="cs-track-ruler" aria-hidden="true">{[0, .25, .5, .75, 1].map(fraction => <span key={fraction}>{seconds(span * fraction)}</span>)}</div>
     </div>
     <div className="cs-track-list">
       {playing > 0 && (tracks.length > 0 || openingDuration > 0) && <div className="cs-playhead-area" aria-hidden="true"><div key={playing} className="cs-playhead" style={{ animationDuration: `${span}ms` }} /></div>}
@@ -436,7 +477,20 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
   const [playing, setPlaying] = useState(0);
   const [feedback, setFeedback] = useState("");
   const [confirmPublish, setConfirmPublish] = useState(false);
-  const [inspectorCollapsed, setInspectorCollapsed] = useState(false);
+  const [inspectorCollapsed, setInspectorCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem("koupreng.studio.inspectorCollapsed") === "true";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem("koupreng.studio.inspectorCollapsed", String(inspectorCollapsed));
+    } catch {
+      /* ignore */
+    }
+  }, [inspectorCollapsed]);
   const [duplicating, setDuplicating] = useState(false);
   const [lifecycleAction, setLifecycleAction] = useState(null);
   const [changingLifecycle, setChangingLifecycle] = useState(false);
@@ -792,7 +846,8 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
               onClick={() => { selectStage("content"); selectCanvas(key); }}>{copy(...NATIVE_SECTIONS[key])}</button>)}
           </div> : <CreativeLayers nodes={doc.components} selected={selected?.node.id} select={select} definitions={definitions} copy={copy}
             dragging={dragging} actions={actions} stageFilter={stageFilter ? activeStage : null}
-            onToggleStageFilter={val => setStageFilter(val)} />)}
+            onToggleStageFilter={val => setStageFilter(val)}
+            onToggleHidden={id => patch(id, node => ({ ...node, style: changedField(node.style, "hidden", node.style?.hidden ? undefined : true) }))} />)}
           {panel === "presets" && <CreativePresets selected={selected?.node} presets={presets} refresh={refreshPresets} copy={copy} assets={assets} definitions={definitions}
             insert={node => insert(duplicateNode(node), selected?.parent)} />}
           {panel === "assets" && <CreativeAssets assets={insertableAssets} refresh={refreshAssets} copy={copy}

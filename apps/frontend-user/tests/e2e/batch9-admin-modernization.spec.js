@@ -4,7 +4,7 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fixtureToken } from "./support/fixtureToken.js";
 
-const evidenceDir = path.resolve("../../docs/design/evidence/batch9");
+const evidenceDir = path.resolve("../../output/playwright/silk-os-v102/batch9");
 const responsiveWidths = [320, 375, 390, 430, 768, 1024, 1440];
 
 async function installAdminMockRoutes(page, lang = "en") {

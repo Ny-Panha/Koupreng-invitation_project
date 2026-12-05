@@ -94,13 +94,17 @@ export default function AdminOperationsFeature() {
       ) : (
         <>
           <section className="operations-health" aria-label={copy("System health", "សុខភាពប្រព័ន្ធ")}>
-            <div className="operations-health-banner">
-              <div className="flex items-center gap-2.5">
-                {healthy ? <CheckCircle2 size={20} aria-hidden="true" /> : <AlertTriangle size={20} aria-hidden="true" />}
-                <h2 className="text-sm font-semibold">{copy("System status", "ស្ថានភាពប្រព័ន្ធ")}</h2>
+            <div className="operations-health-banner" data-healthy={healthy}>
+              <div className="flex items-center gap-2.5 text-[var(--ka-text-muted)]">
+                {healthy ? (
+                  <CheckCircle2 size={18} className="text-[var(--ka-accent)]" aria-hidden="true" />
+                ) : (
+                  <AlertTriangle size={18} className="text-[var(--ui-theme-warning)]" aria-hidden="true" />
+                )}
+                <h2 className="text-xs font-semibold uppercase tracking-wider">{copy("System status", "ស្ថានភាពប្រព័ន្ធ")}</h2>
               </div>
-              <p className="text-3xl font-semibold">{statusLabel}</p>
-              <Link to="/system-logs" className="w-fit text-sm font-semibold text-[#a5e6d0] hover:underline">
+              <p>{statusLabel}</p>
+              <Link to="/system-logs" className="w-fit text-xs font-semibold text-[var(--ka-accent)] hover:underline">
                 {copy("Open audit log", "បើកកំណត់ហេតុសវនកម្ម")}
               </Link>
             </div>

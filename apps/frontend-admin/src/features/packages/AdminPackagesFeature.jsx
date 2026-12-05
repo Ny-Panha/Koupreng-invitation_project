@@ -329,7 +329,7 @@ export default function AdminPackagesPage() {
                 onClick={() => setViewMode("cards")}
                 className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
                   viewMode === "cards"
-                    ? "bg-[var(--ui-theme-surface)] text-[var(--ui-theme-primary)] shadow-xs"
+                    ? "bg-[var(--ka-surface-1)] text-[var(--ka-accent)] shadow-xs"
                     : "text-[var(--ui-theme-muted)] hover:text-[var(--ui-theme-ink)]"
                 }`}
               >
@@ -341,7 +341,7 @@ export default function AdminPackagesPage() {
                 onClick={() => setViewMode("table")}
                 className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
                   viewMode === "table"
-                    ? "bg-[var(--ui-theme-surface)] text-[var(--ui-theme-primary)] shadow-xs"
+                    ? "bg-[var(--ka-surface-1)] text-[var(--ka-accent)] shadow-xs"
                     : "text-[var(--ui-theme-muted)] hover:text-[var(--ui-theme-ink)]"
                 }`}
               >
@@ -460,7 +460,7 @@ export default function AdminPackagesPage() {
                               <span className="badge badge-green">{t("packages.freeBadge", "Free $0")}</span>
                             ) : (
                               <span className="text-xs font-semibold text-[var(--ui-theme-muted)]">
-                                / {intervalText} ({plan.billingInterval})
+                                / {intervalText}{plan.billingInterval ? ` (${plan.billingInterval})` : ""}
                               </span>
                             )}
                           </div>

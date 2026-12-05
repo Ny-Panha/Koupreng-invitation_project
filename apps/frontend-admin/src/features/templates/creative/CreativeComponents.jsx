@@ -1,6 +1,27 @@
 import { useState } from "react";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
-import { ArrowDown, ArrowUp, CalendarDays, ChevronDown, Copy, GripVertical, Group, Image, LayoutGrid, ListPlus, MapPin, Music, Plus, Search, Trash2, Type, Ungroup, Video } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  CalendarDays,
+  ChevronDown,
+  Copy,
+  Eye,
+  EyeOff,
+  GripVertical,
+  Group,
+  Image,
+  LayoutGrid,
+  ListPlus,
+  MapPin,
+  Music,
+  Plus,
+  Search,
+  Trash2,
+  Type,
+  Ungroup,
+  Video,
+} from "lucide-react";
 import { optionLabel, resolveNodeStage } from "./creativeEditor";
 
 const icons = { Layout: LayoutGrid, Text: Type, Media: Image, Invitation: Group };
@@ -42,32 +63,54 @@ export function Insertion({ parent = null, index, active, canvas = false }) {
     data-active={active || undefined} data-over={isOver || undefined} />;
 }
 
-function LayerRows({ nodes, parent, depth, selected, select, definitions, copy, dragging, stageFilter }) {
+function LayerRows({ nodes, parent, depth, selected, select, definitions, copy, dragging, stageFilter, query, onToggleHidden }) {
+  const q = (query || "").trim().toLowerCase();
   return <>
     {nodes.map((node, index) => {
       const definition = definitions[node.type];
       const nodeStage = resolveNodeStage(node);
       if (stageFilter && depth === 0 && nodeStage !== stageFilter) return null;
+      const displayLabel = node.props.text || node.props.textKm || labelFor(definition, copy);
+      const childMatch = q && (node.children || []).some((child) => {
+        const childDef = definitions[child.type];
+        return `${child.props?.text || ""} ${child.props?.textKm || ""} ${labelFor(childDef, copy)} ${child.type}`.toLowerCase().includes(q);
+      });
+      if (q && !`${displayLabel} ${node.type}`.toLowerCase().includes(q) && !childMatch) return null;
+      const isHidden = node.style?.hidden === true;
       return <div key={node.id}>
         <Insertion parent={parent} index={index} active={dragging} />
-        <div className="cs-layer-row" style={{ "--cs-level": depth }} data-selected={node.id === selected}>
+        <div className="cs-layer-row" style={{ "--cs-level": depth, opacity: isHidden ? 0.55 : 1 }} data-selected={node.id === selected}>
           <button type="button" aria-pressed={node.id === selected} onClick={() => select(node.id)} className="cs-layer-select">
             {definition?.children ? <Group size={16} aria-hidden="true" /> : <span className="cs-layer-dot" aria-hidden="true" />}
-            <span>{node.props.text || node.props.textKm || labelFor(definition, copy)}</span>
+            <span>{displayLabel}</span>
             {depth === 0 && (
               <em className="cs-layer-stage-tag">{nodeStage === "cover" ? copy("01 Cover", "០១ គម្រប") : copy("03 Content", "០៣ ខ្លឹមសារ")}</em>
             )}
-          </button><Draggable id={node.id} data={{ nodeId: node.id }} label={labelFor(definition, copy)} copy={copy} />
+          </button>
+          {onToggleHidden && (
+            <button
+              type="button"
+              className="cs-drag"
+              aria-label={isHidden ? copy("Show layer", "បង្ហាញស្រទាប់") : copy("Hide layer", "លាក់ស្រទាប់")}
+              title={isHidden ? copy("Show layer", "បង្ហាញស្រទាប់") : copy("Hide layer", "លាក់ស្រទាប់")}
+              aria-pressed={isHidden}
+              onClick={() => onToggleHidden(node.id)}
+            >
+              {isHidden ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
+            </button>
+          )}
+          <Draggable id={node.id} data={{ nodeId: node.id }} label={labelFor(definition, copy)} copy={copy} />
         </div>
         {node.children && <LayerRows nodes={node.children} parent={node.id} depth={depth + 1} selected={selected}
-          select={select} definitions={definitions} copy={copy} dragging={dragging} stageFilter={null} />}
+          select={select} definitions={definitions} copy={copy} dragging={dragging} stageFilter={null} query={query} onToggleHidden={onToggleHidden} />}
       </div>;
     })}
     <Insertion parent={parent} index={nodes.length} active={dragging} />
   </>;
 }
 
-export function CreativeLayers({ nodes, selected, select, definitions, copy, dragging, actions, stageFilter, onToggleStageFilter }) {
+export function CreativeLayers({ nodes, selected, select, definitions, copy, dragging, actions, stageFilter, onToggleStageFilter, onToggleHidden }) {
+  const [layerQuery, setLayerQuery] = useState("");
   const buttons = [
     [ArrowUp, "Move up", "រំកិលឡើង"],
     [ArrowDown, "Move down", "រំកិលចុះ"],
@@ -78,6 +121,15 @@ export function CreativeLayers({ nodes, selected, select, definitions, copy, dra
   ];
   const handlers = [actions.up, actions.down, actions.duplicate, actions.group, actions.ungroup, actions.remove];
   return <>
+    <label className="cs-search">
+      <Search size={14} aria-hidden="true" />
+      <input
+        value={layerQuery}
+        onChange={(e) => setLayerQuery(e.target.value)}
+        placeholder={copy("Filter layers…", "ត្រងស្រទាប់…")}
+        aria-label={copy("Filter layers", "ត្រងស្រទាប់")}
+      />
+    </label>
     <div className="cs-layer-actions">
       {buttons.map(([Icon, en, km], index) => <button key={en} type="button" aria-label={copy(en, km)} title={copy(en, km)}
         onClick={handlers[index]} disabled={!selected || !handlers[index]}><Icon size={16} aria-hidden="true" /></button>)}
@@ -105,6 +157,6 @@ export function CreativeLayers({ nodes, selected, select, definitions, copy, dra
       </div>
     )}
     {!nodes.length && <p className="cs-muted">{copy("Add a component to begin.", "បន្ថែមធាតុមួយដើម្បីចាប់ផ្តើម។")}</p>}
-    <LayerRows nodes={nodes} depth={0} parent={null} selected={selected} select={select} definitions={definitions} copy={copy} dragging={dragging} stageFilter={stageFilter} />
+    <LayerRows nodes={nodes} depth={0} parent={null} selected={selected} select={select} definitions={definitions} copy={copy} dragging={dragging} stageFilter={stageFilter} query={layerQuery} onToggleHidden={onToggleHidden} />
   </>;
 }

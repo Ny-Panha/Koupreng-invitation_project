@@ -1,4 +1,0 @@
-﻿"Row","id","title","guestCount","sentCount","deliveredCount","openedCount","rsvpCount","attendingCount","declinedCount","maybeCount","checkedInCount","rsvpRate","checkInRate","createdAt","eventDate","eventType","status","moderationStatus"
-"1","2","Birthday 100%_fixture","1","0","","0","0","0","0","0","0","0E-8","0E-8","2026-10-15 23:59:59 +07:00","2026-10-16","BIRTHDAY","DRAFT","HIDDEN"
-"2","6","Other event","0","0","","0","0","0","0","0","0","","","2026-10-15 08:00:00 +07:00","2026-10-15","OTHER","DRAFT","ACTIVE"
-"3","1","ពិធីមង្គលការ សាកល្បង","2","1","","1","1","0","0","1","1","0.50000000","0.50000000","2026-10-15 00:00:00 +07:00","2026-10-15","WEDDING","PUBLISHED","ACTIVE"

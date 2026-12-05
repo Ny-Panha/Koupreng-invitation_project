@@ -4,7 +4,7 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fixtureToken } from "./support/fixtureToken.js";
 
-const evidenceDir = path.resolve("../../docs/design/evidence/batch10");
+const evidenceDir = path.resolve("../../output/playwright/silk-os-v102/batch10");
 const responsiveWidths = [320, 375, 390, 430, 768, 1024, 1440];
 
 async function installAdminMockRoutes(page, lang = "en") {
@@ -272,7 +272,7 @@ test.describe("Batch 10: Admin Reports, Notifications, Logs & API Monitor", () =
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Reports & Analytics", { timeout: 15_000 });
 
     await expect(page.getByRole("heading", { name: "Executive Overview" })).toBeVisible();
-    await expect(page.getByText(/snp-20261105-001/)).toBeVisible();
+    await expect(page.getByText(/snp-20261105-001/).first()).toBeVisible();
     await expect(page.getByText("Total Confirmed RSVPs")).toBeVisible();
     await page.getByRole("button", { name: "7D", exact: true }).click();
     await expect(page).toHaveURL(/preset=last7/i);
@@ -285,7 +285,7 @@ test.describe("Batch 10: Admin Reports, Notifications, Logs & API Monitor", () =
     await expect(page).toHaveURL(/preset=last30/i);
     await page.getByRole("button", { name: "Weekly owner snapshot", exact: true }).click();
     await expect(page).toHaveURL(/preset=last7/i);
-    await expect(page.getByText(/snp-20261105-001/)).toBeVisible();
+    await expect(page.getByText(/snp-20261105-001/).first()).toBeVisible();
 
     if (info.project.name === "desktop-chromium") {
       const results = await new AxeBuilder({ page })

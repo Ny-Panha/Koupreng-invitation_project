@@ -576,11 +576,11 @@ export default function AdminTemplatesPage() {
                     )}
                   </div>
 
-                  <div className="mt-3 pt-2.5 border-t border-[var(--ka-border-subtle)] flex items-center justify-between gap-2">
+                  <div className="mt-3 pt-2.5 border-t border-[var(--ka-border-subtle)] flex flex-wrap items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => handleOpenEdit(template)}
-                      className="btn btn-primary btn-sm flex-1 justify-center"
+                      className="btn btn-primary btn-sm whitespace-nowrap shrink-0"
                       aria-label={`${copy("Edit", "កែប្រែ")} ${template.name}`}
                       title={copy("Open in Studio", "បើកក្នុងស្ទូឌីយោ")}
                     >
@@ -588,7 +588,7 @@ export default function AdminTemplatesPage() {
                       <span>{copy("Edit in Studio", "កែក្នុង Studio")}</span>
                     </button>
 
-                    <div className="flex items-center gap-1 shrink-0">
+                    <div className="flex items-center gap-1 flex-wrap shrink-0">
                       <button
                         type="button"
                         disabled={isBusy}
