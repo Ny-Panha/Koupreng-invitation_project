@@ -1,0 +1,103 @@
+[
+  {
+    "url": "/dashboard",
+    "name": "01-dashboard",
+    "error": "TimeoutError: locator.waitFor: Timeout 8500ms exceeded.",
+    "errors": []
+  },
+  {
+    "url": "/users",
+    "name": "02-customers",
+    "error": "TimeoutError: locator.waitFor: Timeout 8500ms exceeded.",
+    "errors": []
+  },
+  {
+    "url": "/users/902",
+    "name": "03-customer-detail",
+    "error": "TimeoutError: locator.waitFor: Timeout 8500ms exceeded.",
+    "errors": []
+  },
+  {
+    "url": "/invitations",
+    "name": "04-invitations",
+    "error": "TimeoutError: locator.waitFor: Timeout 8500ms exceeded.",
+    "errors": []
+  },
+  {
+    "url": "/payments",
+    "name": "05-payments",
+    "error": "TimeoutError: locator.waitFor: Timeout 8500ms exceeded.",
+    "errors": []
+  },
+  {
+    "url": "/packages",
+    "name": "06-packages",
+    "error": "TimeoutError: locator.waitFor: Timeout 8500ms exceeded.",
+    "errors": []
+  },
+  {
+    "url": "/templates",
+    "name": "07-templates",
+    "error": "TimeoutError: locator.waitFor: Timeout 8500ms exceeded.",
+    "errors": []
+  },
+  {
+    "url": "/reports",
+    "name": "08-reports",
+    "error": "TimeoutError: locator.waitFor: Timeout 8500ms exceeded.",
+    "errors": []
+  },
+  {
+    "url": "/reports?report=subscriptions",
+    "name": "09-subscription-report",
+    "error": "TimeoutError: locator.waitFor: Timeout 8500ms exceeded.",
+    "errors": []
+  },
+  {
+    "url": "/notifications",
+    "name": "10-notifications",
+    "error": "TimeoutError: locator.waitFor: Timeout 8500ms exceeded.",
+    "errors": []
+  },
+  {
+    "url": "/operations",
+    "name": "11-operations",
+    "error": "TimeoutError: locator.waitFor: Timeout 8500ms exceeded.",
+    "errors": []
+  },
+  {
+    "url": "/support",
+    "name": "12-support",
+    "error": "TimeoutError: locator.waitFor: Timeout 8500ms exceeded.",
+    "errors": []
+  },
+  {
+    "url": "/system-logs",
+    "name": "13-system-logs",
+    "error": "TimeoutError: locator.waitFor: Timeout 8500ms exceeded.",
+    "errors": []
+  },
+  {
+    "url": "/dev/api-monitor",
+    "name": "14-api-monitor",
+    "error": "TimeoutError: locator.waitFor: Timeout 8500ms exceeded.",
+    "errors": []
+  },
+  {
+    "url": "/templates/317",
+    "name": "15-studio-cover",
+    "error": "TimeoutError: locator.waitFor: Timeout 8500ms exceeded.",
+    "errors": []
+  },
+  {
+    "url": "/users",
+    "name": "16-customer-workflow",
+    "error": "TimeoutError: locator.waitFor: Timeout 8500ms exceeded.",
+    "errors": []
+  },
+  {
+    "name": "workflow",
+    "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Create customer', exact: true })\u001b[22m\n",
+    "errors": []
+  }
+]

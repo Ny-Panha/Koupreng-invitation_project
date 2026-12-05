@@ -1,0 +1,83 @@
+[
+  {
+    "label": "invitations",
+    "title": "កម្មវិធី និងសំបុត្រអញ្ជើញ",
+    "url": "/invitations",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "errors": []
+  },
+  {
+    "label": "reports",
+    "title": "របាយការណ៍ និងការវិភាគ",
+    "url": "/reports",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "axe": [],
+    "errors": []
+  },
+  {
+    "label": "subscription-report",
+    "title": "របាយការណ៍ និងការវិភាគ",
+    "url": "/reports",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "errors": []
+  },
+  {
+    "label": "notifications",
+    "title": "ការជូនដំណឹង",
+    "url": "/notifications",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "errors": []
+  },
+  {
+    "label": "operations",
+    "title": "ប្រតិបត្តិការ និងសុខភាពប្រព័ន្ធ",
+    "url": "/operations",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "errors": []
+  },
+  {
+    "label": "support",
+    "title": "មជ្ឈមណ្ឌលគាំទ្រ និងដោះស្រាយបញ្ហា",
+    "url": "/support",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "errors": []
+  },
+  {
+    "label": "system-logs",
+    "title": "កំណត់ហេតុប្រព័ន្ធ",
+    "url": "/system-logs",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "errors": []
+  },
+  {
+    "label": "api-monitor",
+    "title": "ត្រួតពិនិត្យ API ផ្ទាល់",
+    "url": "/dev/api-monitor",
+    "font": "\"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 390,
+    "content": 390,
+    "errors": []
+  }
+]

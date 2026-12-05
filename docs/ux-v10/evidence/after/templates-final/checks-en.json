@@ -1,0 +1,12 @@
+[
+  {
+    "label": "templates",
+    "title": "Templates",
+    "url": "/templates",
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 1440,
+    "content": 1440,
+    "errors": []
+  }
+]

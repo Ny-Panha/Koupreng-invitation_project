@@ -1,0 +1,156 @@
+[
+  {
+    "label": "dashboard",
+    "title": "Dashboard",
+    "url": "/dashboard",
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 1440,
+    "content": 1440,
+    "errors": []
+  },
+  {
+    "label": "customers",
+    "title": "Users",
+    "url": "/users",
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 1440,
+    "content": 1440,
+    "dialogDelta": {
+      "x": 0,
+      "y": 3.1743621826171875
+    },
+    "errors": []
+  },
+  {
+    "label": "customer-detail",
+    "title": "Sophea Chann",
+    "url": "/users/902",
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 1440,
+    "content": 1440,
+    "errors": []
+  },
+  {
+    "label": "invitations",
+    "title": "Events & Invitations",
+    "url": "/invitations",
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 1440,
+    "content": 1440,
+    "errors": []
+  },
+  {
+    "label": "payments",
+    "title": "Payments (KHQR)",
+    "url": "/payments",
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 1440,
+    "content": 1440,
+    "errors": []
+  },
+  {
+    "label": "packages",
+    "title": "Pricing & Packages",
+    "url": "/packages",
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 1440,
+    "content": 1440,
+    "errors": []
+  },
+  {
+    "label": "templates",
+    "title": "Templates",
+    "url": "/templates",
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 1440,
+    "content": 1440,
+    "errors": []
+  },
+  {
+    "label": "reports",
+    "title": "Reports & Analytics",
+    "url": "/reports",
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 1440,
+    "content": 1440,
+    "errors": []
+  },
+  {
+    "label": "subscription-report",
+    "title": "Reports & Analytics",
+    "url": "/reports",
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 1440,
+    "content": 1440,
+    "errors": []
+  },
+  {
+    "label": "notifications",
+    "title": "Notifications",
+    "url": "/notifications",
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 1440,
+    "content": 1440,
+    "errors": []
+  },
+  {
+    "label": "operations",
+    "title": "Platform Operations & Health",
+    "url": "/operations",
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 1440,
+    "content": 1440,
+    "errors": []
+  },
+  {
+    "label": "support",
+    "title": "Support & Intervention Queue",
+    "url": "/support",
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 1440,
+    "content": 1440,
+    "errors": []
+  },
+  {
+    "label": "system-logs",
+    "title": "System Logs",
+    "url": "/system-logs",
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 1440,
+    "content": 1440,
+    "errors": []
+  },
+  {
+    "label": "api-monitor",
+    "title": "Developer API Monitor",
+    "url": "/dev/api-monitor",
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 1440,
+    "content": 1440,
+    "errors": []
+  },
+  {
+    "label": "studio",
+    "title": "New invitation template",
+    "url": "/templates/new",
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 1440,
+    "content": 1440,
+    "errors": []
+  }
+]

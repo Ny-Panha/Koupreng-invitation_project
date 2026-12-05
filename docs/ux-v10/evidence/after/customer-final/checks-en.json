@@ -1,0 +1,31 @@
+[
+  {
+    "label": "customers",
+    "title": "Users",
+    "url": "/users",
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 1440,
+    "content": 1440,
+    "dialogDelta": {
+      "x": 0,
+      "y": 0.0078125
+    },
+    "axe": [],
+    "errors": []
+  },
+  {
+    "label": "customer-detail",
+    "title": "Sophea Chann",
+    "url": "/users/902",
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
+    "viewport": 1440,
+    "content": 1440,
+    "dialogDelta": {
+      "x": 0,
+      "y": 0
+    },
+    "errors": []
+  }
+]
