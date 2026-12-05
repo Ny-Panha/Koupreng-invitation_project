@@ -196,7 +196,7 @@ export default function AdminHeader({
           </button>
         )}
 
-        <div ref={inboxRef} className="relative">
+        <div ref={inboxRef} className="admin-inbox relative">
           <button
             ref={inboxButtonRef}
             type="button"

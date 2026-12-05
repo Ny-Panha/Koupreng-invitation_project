@@ -3,10 +3,10 @@
     "label": "login",
     "title": "Welcome Back",
     "url": "/login",
-    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
-    "geist": true,
     "viewport": 1440,
     "content": 1440,
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
     "widths": [
       {
         "w": 320,
@@ -43,10 +43,10 @@
     "label": "telegram-admin",
     "title": "Secure access to operations",
     "url": "/telegram/admin",
-    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif, TGKhmer, sans-serif",
-    "geist": true,
     "viewport": 1440,
     "content": 1440,
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif, TGKhmer, sans-serif",
+    "geist": true,
     "widths": [
       {
         "w": 320,
@@ -83,11 +83,10 @@
     "label": "dashboard",
     "title": "Dashboard",
     "url": "/dashboard",
-    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
-    "geist": true,
     "viewport": 1440,
     "content": 1440,
-    "axe": [],
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
     "widths": [
       {
         "w": 320,
@@ -118,21 +117,17 @@
         "content": 1440
       }
     ],
-    "errors": []
+    "errors": [],
+    "axe": []
   },
   {
     "label": "customers",
     "title": "Users",
     "url": "/users",
-    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
-    "geist": true,
     "viewport": 1440,
     "content": 1440,
-    "dialogDelta": {
-      "x": 0,
-      "y": 0.0078125
-    },
-    "axe": [],
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
     "widths": [
       {
         "w": 320,
@@ -163,16 +158,17 @@
         "content": 1440
       }
     ],
-    "errors": []
+    "errors": [],
+    "axe": []
   },
   {
     "label": "customer-detail",
     "title": "Sophea Chann",
     "url": "/users/902",
-    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
-    "geist": true,
     "viewport": 1440,
     "content": 1440,
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
     "widths": [
       {
         "w": 320,
@@ -209,10 +205,10 @@
     "label": "invitations",
     "title": "Events & Invitations",
     "url": "/invitations",
-    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
-    "geist": true,
     "viewport": 1440,
     "content": 1440,
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
     "widths": [
       {
         "w": 320,
@@ -249,10 +245,10 @@
     "label": "payments",
     "title": "Payments (KHQR)",
     "url": "/payments",
-    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
-    "geist": true,
     "viewport": 1440,
     "content": 1440,
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
     "widths": [
       {
         "w": 320,
@@ -289,10 +285,10 @@
     "label": "packages",
     "title": "Pricing & Packages",
     "url": "/packages",
-    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
-    "geist": true,
     "viewport": 1440,
     "content": 1440,
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
     "widths": [
       {
         "w": 320,
@@ -329,10 +325,10 @@
     "label": "templates",
     "title": "Templates",
     "url": "/templates",
-    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
-    "geist": true,
     "viewport": 1440,
     "content": 1440,
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
     "widths": [
       {
         "w": 320,
@@ -369,11 +365,10 @@
     "label": "reports",
     "title": "Reports & Analytics",
     "url": "/reports",
-    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
-    "geist": true,
     "viewport": 1440,
     "content": 1440,
-    "axe": [],
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
     "widths": [
       {
         "w": 320,
@@ -404,13 +399,17 @@
         "content": 1440
       }
     ],
-    "errors": []
+    "errors": [],
+    "axe": []
   },
   {
     "label": "subscription-report",
     "title": "Reports & Analytics",
+    "url": "/reports",
     "viewport": 1440,
     "content": 1440,
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
     "widths": [
       {
         "w": 320,
@@ -447,10 +446,10 @@
     "label": "notifications",
     "title": "Notifications",
     "url": "/notifications",
-    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
-    "geist": true,
     "viewport": 1440,
     "content": 1440,
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
     "widths": [
       {
         "w": 320,
@@ -487,10 +486,10 @@
     "label": "operations",
     "title": "Platform Operations & Health",
     "url": "/operations",
-    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
-    "geist": true,
     "viewport": 1440,
     "content": 1440,
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
     "widths": [
       {
         "w": 320,
@@ -527,10 +526,10 @@
     "label": "support",
     "title": "Support & Intervention Queue",
     "url": "/support",
-    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
-    "geist": true,
     "viewport": 1440,
     "content": 1440,
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
     "widths": [
       {
         "w": 320,
@@ -567,10 +566,10 @@
     "label": "system-logs",
     "title": "System Logs",
     "url": "/system-logs",
-    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
-    "geist": true,
     "viewport": 1440,
     "content": 1440,
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
     "widths": [
       {
         "w": 320,
@@ -607,10 +606,10 @@
     "label": "api-monitor",
     "title": "Developer API Monitor",
     "url": "/dev/api-monitor",
-    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
-    "geist": true,
     "viewport": 1440,
     "content": 1440,
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
     "widths": [
       {
         "w": 320,
@@ -647,10 +646,10 @@
     "label": "studio-new",
     "title": "New invitation template",
     "url": "/templates/new",
-    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
-    "geist": true,
     "viewport": 1440,
     "content": 1440,
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, sans-serif",
+    "geist": true,
     "widths": [
       {
         "w": 320,
@@ -687,11 +686,10 @@
     "label": "studio",
     "title": "Royal Botanical Heritage",
     "url": "/templates/317",
-    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, -apple-system, sans-serif",
-    "geist": true,
     "viewport": 1440,
     "content": 1440,
-    "axe": [],
+    "font": "Geist, \"Kantumruy Pro\", \"Noto Sans Khmer\", system-ui, -apple-system, sans-serif",
+    "geist": true,
     "widths": [
       {
         "w": 320,
@@ -722,6 +720,7 @@
         "content": 1440
       }
     ],
-    "errors": []
+    "errors": [],
+    "axe": []
   }
 ]

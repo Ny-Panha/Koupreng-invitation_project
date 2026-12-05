@@ -272,11 +272,16 @@ export async function assertRouteContract(page, contract, state) {
       break;
     case 'seating': {
       await visible('.seating-page');
+      const mobileTabs = page.getByRole('group', { name: copy('Seating workspace', 'កន្លែងរៀបចំតុ') });
+      if (await mobileTabs.isVisible()) await mobileTabs.getByRole('button', { name: copy('Tables', 'តុ'), exact: true }).click();
+      await expect(page.locator('.seating-table-card').filter({hasText:'Family Table'})).toContainText('Review Guest 1');
+      await expect(page.locator('.seating-table-card')).toHaveCount(2);
+      if (await mobileTabs.isVisible()) await mobileTabs.getByRole('button', { name: copy('Assign guests', 'ចាត់ភ្ញៀវចូលតុ'), exact: true }).click();
       await page.getByRole('button', { name: /Review Guest 2/ }).click();
       const assignment = page.getByRole('dialog');
       await expect(assignment.locator('#seating-assignment-guest')).toHaveValue('502');
-      await expect(page.locator('.seating-table-card').filter({hasText:'Family Table'})).toContainText('Review Guest 1');
-      await expect(page.locator('.seating-table-card')).toHaveCount(2);
+      await page.keyboard.press('Escape');
+      await expect(assignment).toHaveCount(0);
       break;
     }
     case 'check-in': await visible('[data-testid="guest-roster-table"]'); await expect(page.getByTestId('guest-roster-table')).toContainText('Review Guest 1'); await button(copy('Check in','កត់ត្រាវត្តមាន')); break;

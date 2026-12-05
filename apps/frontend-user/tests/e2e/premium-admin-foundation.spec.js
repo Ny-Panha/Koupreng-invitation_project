@@ -4,6 +4,7 @@ import path from "node:path";
 import { fixtureToken } from "./support/fixtureToken.js";
 
 const evidence = path.resolve("../../docs/qa/premium-modernization/after");
+const adminOrigin = process.env.PLAYWRIGHT_ADMIN_URL || "http://127.0.0.1:4174";
 const widths = [320, 375, 390, 430, 768, 1024, 1440];
 
 async function installAdminFixtures(page, lang = "en") {
@@ -39,13 +40,13 @@ for (const lang of ["en", "km"]) {
     await mkdir(evidence, { recursive: true });
     for (const width of widths) {
       await page.setViewportSize({ width, height: 1000 });
-      await page.goto("http://127.0.0.1:4174/dashboard");
+      await page.goto(`${adminOrigin}/dashboard`);
       await expect(page.locator("main")).toBeVisible();
       await expect(page.locator("main h2").first()).toBeVisible();
       await expect.poll(() => page.locator("main .animate-cascade").evaluateAll(nodes => nodes.every(node => getComputedStyle(node).animationDelay === "0s"))).toBe(true);
       await page.evaluate(() => document.fonts.ready);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-      const controls = page.locator(".admin-header button, .admin-header a, .admin-header select, .admin-dock a, .admin-dock button");
+      const controls = page.locator(".admin-header button, .admin-header a, .admin-header select, .admin-workspace-dock a, .admin-rail-collapse");
       const unnamed = await controls.evaluateAll(nodes => nodes.filter(node => node.getBoundingClientRect().width > 0 && !(node.getAttribute("aria-label") || node.textContent.trim())).map(node => node.outerHTML));
       expect(unnamed).toEqual([]);
       const undersized = await controls.evaluateAll(nodes => nodes.filter(node => {
@@ -79,23 +80,29 @@ test("admin page search filters, contains focus, navigates and supports dark mod
   await installAdminFixtures(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("http://127.0.0.1:4174/dashboard");
+  await page.goto(`${adminOrigin}/dashboard`);
   await expect(page.locator("main h2").first()).toBeVisible();
-  await page.getByRole("button", { name: "Find a page in your workspace" }).click();
-  const dialog = page.getByRole("dialog", { name: "Find an admin page" });
-  const search = dialog.getByRole("searchbox", { name: "Page name" });
+  const openPalette = page.getByRole("button", { name: /Search workspace, studio, or jump/ });
+  await openPalette.click();
+  const dialog = page.getByRole("dialog", { name: "Command palette" });
+  const search = dialog.getByRole("searchbox", { name: "Command search", exact: true });
   await expect(search).toBeFocused();
   await search.fill("zzzzzz");
-  await expect(dialog.getByRole("status")).toHaveText("No pages found. Try a different page name.");
+  await expect(dialog.getByRole("status")).toHaveText("No matching destinations or actions.");
   await search.fill("payments");
-  await expect(dialog.getByRole("link")).toHaveCount(1);
+  await expect(dialog.getByRole("button", { name: /^Payments Navigation/ })).toBeVisible();
   await containedFocus(page, dialog, 8);
+  await page.keyboard.press("Escape");
+  await expect(openPalette).toBeFocused();
+  await openPalette.click();
+  await expect(search).toBeFocused();
+  await search.fill("payments");
   await mkdir(evidence, { recursive: true });
   if (info.project.name === "desktop-chromium") await page.screenshot({ path: path.join(evidence, "admin-search-en-1440.png") });
-  await dialog.getByRole("link", { name: "KHQR payments" }).click();
-  await expect(page).toHaveURL("http://127.0.0.1:4174/payments");
+  await dialog.getByRole("button", { name: /^Payments Navigation/ }).click();
+  await expect(page).toHaveURL(`${adminOrigin}/payments`);
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.goto("http://127.0.0.1:4174/dashboard");
+  await page.goto(`${adminOrigin}/dashboard`);
   await expect(page.locator("main h2").first()).toBeVisible();
   await page.getByRole("button", { name: "Use dark theme" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
@@ -107,13 +114,14 @@ test("admin page search filters, contains focus, navigates and supports dark mod
 test("admin drawer keeps actions reachable with a shortened mobile viewport", async ({ page }) => {
   await installAdminFixtures(page);
   await page.setViewportSize({ width: 390, height: 480 });
-  await page.goto("http://127.0.0.1:4174/dashboard");
+  await page.goto(`${adminOrigin}/dashboard`);
   await page.getByRole("button", { name: "Open navigation" }).click();
   const dialog = page.getByRole("dialog");
   const search = dialog.getByRole("searchbox", { name: "Find a page" });
   await search.fill("payments");
-  await expect(dialog.getByRole("link", { name: "KHQR payments" })).toBeInViewport();
-  await expect(dialog.getByRole("link", { name: "Create invitation template" })).toBeInViewport();
+  await expect(dialog.getByRole("link", { name: "Payments", exact: true })).toBeInViewport();
+  await search.fill("Creative Studio");
+  await expect(dialog.getByRole("link", { name: "Creative Studio", exact: true })).toBeInViewport();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });

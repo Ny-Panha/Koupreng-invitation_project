@@ -187,7 +187,7 @@ test('Studio loading transition records CLS, CPU and completion latency', async 
 
 test('admin dark dashboard releases summary before delayed receipts and supports reduced motion', async ({ page }, info) => {
   await page.addInitScript(token => {
-    localStorage.setItem('koupreng.admin.auth', JSON.stringify({ accessToken: token, user: { id: 1, fullName: 'Review admin', role: 'SUPER_ADMIN' } }));
+    localStorage.setItem('koupreng.admin.auth', JSON.stringify({ accessToken: token, user: { id: 1, fullName: 'Review admin', role: 'ADMIN' } }));
     localStorage.setItem('koupreng.admin.lang', 'en'); localStorage.setItem('theme', 'dark');
   }, fixtureToken);
   await page.route('**/api/**', route => {
@@ -198,40 +198,60 @@ test('admin dark dashboard releases summary before delayed receipts and supports
   });
   const release = await hold(page, '**/api/v1/admin/analytics/revenue');
   const releaseSummary = await hold(page, '**/api/v1/admin/dashboard/summary');
-  await page.goto('http://127.0.0.1:4174/dashboard');
+  const adminOrigin = process.env.PLAYWRIGHT_ADMIN_URL || "http://127.0.0.1:4174";
+  await page.goto(`${adminOrigin}/dashboard`);
   await expect(page.locator('[data-loading-layout="dashboard"]')).toBeVisible();
-  releaseSummary();
-  await expect(page.getByText('42', { exact: true }).first()).toBeVisible();
-  await expect(page.locator('[data-loading-layout="chart"]')).toBeVisible();
-  expect((await new AxeBuilder({ page }).include('[data-loading-layout="chart"]').analyze()).violations).toEqual([]);
-  await fs.mkdir(output, { recursive: true });
-  await page.screenshot({ path: `${output}/admin-dark-partial-${info.project.name}.png`, animations: 'disabled', fullPage: true });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   expect(await page.locator('.admin-skeleton-shape').first().evaluate(el => getComputedStyle(el, '::after').animationName)).toBe('none');
+  releaseSummary();
+  await expect(page.getByText('42', { exact: true }).first()).toBeVisible();
+  const receipts = page.getByRole('region', { name: 'Recorded receipts', exact: true });
+  await expect(receipts.getByRole('status')).toHaveText('Loading receipts…');
+  await expect(receipts.getByRole('table')).toHaveCount(0);
+  expect((await new AxeBuilder({ page }).include('.dashboard-receipts').analyze()).violations).toEqual([]);
+  await fs.mkdir(output, { recursive: true });
+  await page.screenshot({ path: `${output}/admin-dark-partial-${info.project.name}.png`, animations: 'disabled', fullPage: true });
   release();
-  await expect(page.locator('[data-loading-layout="chart"]')).toHaveCount(0);
-  await expect(page.getByRole('table').first()).toContainText('USD');
+  await expect(receipts.getByRole('status')).toHaveCount(0);
+  await expect(receipts.getByRole('table')).toContainText('USD');
 });
 
 test('admin table fails explicitly, retries, and retains verified records during another refresh', async ({ page }) => {
   await page.addInitScript(token => {
-    localStorage.setItem('koupreng.admin.auth', JSON.stringify({ accessToken: token, user: { id: 1, role: 'SUPER_ADMIN' } }));
+    localStorage.setItem('koupreng.admin.auth', JSON.stringify({ accessToken: token, user: { id: 1, role: 'ADMIN' } }));
     localStorage.setItem('koupreng.admin.lang', 'en');
   }, fixtureToken);
   let fail = true;
   await page.route('**/api/**', route => {
     const path = new URL(route.request().url()).pathname;
-    if (path.endsWith('/users')) return fail ? route.fulfill({ status: 503, json: { message: 'Fixture unavailable' } }) : route.fulfill({ json: { data: [{ id: 7, fullName: 'Verified account', email: 'review@example.test', role: 'USER', active: true }] } });
+    if (path.endsWith('/customers')) {
+      if (fail) return route.fulfill({ status: 503, json: { message: 'Fixture unavailable' } });
+      const account = { id: 7, fullName: 'Verified account', email: 'review@example.test', role: 'USER', active: true };
+      return route.fulfill({ json: { data: { accounts: [account], total: 1, totalPages: 1 } } });
+    }
     return route.fulfill({ json: { data: [] } });
   });
-  const release = await hold(page, '**/api/v1/admin/users');
-  await page.goto('http://127.0.0.1:4174/users');
+  const customerDirectory = /\/api\/v1\/admin\/customers(?:\?|$)/;
+  const release = await hold(page, customerDirectory);
+  const adminOrigin = process.env.PLAYWRIGHT_ADMIN_URL || 'http://127.0.0.1:4174';
+  await page.goto(`${adminOrigin}/users`);
   await expect(page.locator('[data-loading-layout="table"]')).toBeVisible();
   release();
   await expect(page.getByRole('alert')).toBeVisible();
   fail = false;
   await page.getByRole('button', { name: 'Retry', exact: true }).click();
-  await expect(page.getByRole('cell', { name: /Verified account/ })).toBeVisible();
+  const verifiedAccount = page.getByRole('cell', { name: /Verified account/ });
+  await expect(verifiedAccount).toBeVisible();
+  const releaseRefresh = await hold(page, customerDirectory);
+  try {
+    await page.getByRole('button', { name: 'Refresh', exact: true }).click();
+    await expect(page.getByRole('status').filter({ hasText: /Refresh/i })).toBeVisible();
+    await expect(verifiedAccount).toBeVisible();
+  } finally {
+    releaseRefresh();
+  }
+  await expect(page.getByRole('status').filter({ hasText: /Refresh/i })).toHaveCount(0);
+  await expect(verifiedAccount).toBeVisible();
 });
 
 test('payment refresh keeps pending verification until a trusted PAID response and creates no order', async ({ page }, info) => {
