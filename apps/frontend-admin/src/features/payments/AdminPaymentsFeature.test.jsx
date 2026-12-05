@@ -96,9 +96,10 @@ describe("AdminPaymentsFeature Financial Verification & Safety", () => {
     expect(screen.getByText("KPR-TMP-303")).toBeInTheDocument();
 
     // Summary counts: Total 3, Pending 2, Paid 1, Failed 0
-    expect(screen.getByText("3")).toBeInTheDocument();
-    expect(screen.getByText("2")).toBeInTheDocument();
-    expect(screen.getByText("1")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "All orders 3" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pending 2" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Paid 1" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Review required 1" })).toBeInTheDocument();
 
     // Check money formatting
     expect(screen.getByText("USD 15.00")).toBeInTheDocument();
@@ -243,7 +244,7 @@ describe("AdminPaymentsFeature Financial Verification & Safety", () => {
     });
 
     // Click "Paid" tab -> only KPR-TMP-303 visible
-    const paidTab = screen.getByRole("tab", { name: /Paid/i });
+    const paidTab = screen.getByRole("button", { name: /^Paid \d+$/i });
     fireEvent.click(paidTab);
 
     expect(screen.getByText("KPR-TMP-303")).toBeInTheDocument();
@@ -251,7 +252,7 @@ describe("AdminPaymentsFeature Financial Verification & Safety", () => {
     expect(screen.queryByText("SUB-PKG-202")).not.toBeInTheDocument();
 
     // Click "Pending" tab -> KPR-TMP-101 and SUB-PKG-202 visible, KPR-TMP-303 hidden
-    const pendingTab = screen.getByRole("tab", { name: /Pending/i });
+    const pendingTab = screen.getByRole("button", { name: /^Pending \d+$/i });
     fireEvent.click(pendingTab);
 
     expect(screen.getByText("KPR-TMP-101")).toBeInTheDocument();
@@ -259,7 +260,7 @@ describe("AdminPaymentsFeature Financial Verification & Safety", () => {
     expect(screen.queryByText("KPR-TMP-303")).not.toBeInTheDocument();
 
     // Click "All" tab -> all 3 visible
-    const allTab = screen.getByRole("tab", { name: /All/i });
+    const allTab = screen.getByRole("button", { name: "All orders 3" });
     fireEvent.click(allTab);
 
     expect(screen.getByText("KPR-TMP-101")).toBeInTheDocument();

@@ -5,7 +5,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Map;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -183,6 +185,117 @@ class CustomerAccessMySqlTests {
                     .andReturn().getResponse().getStatus());
             assertThat(new Integer[]{first.get(), second.get()}).containsExactlyInAnyOrder(201, 409);
         }
+    }
+
+    @Test
+    void concurrentGrantReplayCreatesOneRowAndConflictingSchedulesCannotOverlap() throws Exception {
+        String suffix = UUID.randomUUID().toString();
+        String adminToken = createAdministrator(suffix);
+        JsonNode receipt = body(send(post(CUSTOMERS), adminToken,
+                Map.of("fullName", "Concurrent plan fixture", "email", "concurrent-" + suffix + "@example.test"))
+                .andExpect(status().isCreated()));
+        long customerId = receipt.at("/data/customer/id").asLong();
+        String grants = CUSTOMERS + "/" + customerId + "/subscription-grants";
+        var firstGrant = Map.of("action", "GRANT_IMMEDIATE", "packageId", plan("BASIC"), "durationDays", 14,
+                "reason", "Verify concurrent retries", "idempotencyKey", suffix);
+
+        try (var workers = Executors.newFixedThreadPool(2)) {
+            var start = new CountDownLatch(1);
+            var task = (java.util.concurrent.Callable<Long>) () -> {
+                assertThat(start.await(5, TimeUnit.SECONDS)).isTrue();
+                return body(send(post(grants), adminToken, firstGrant).andExpect(status().isOk())).at("/data/id").asLong();
+            };
+            var one = workers.submit(task);
+            var two = workers.submit(task);
+            start.countDown();
+            assertThat(one.get(15, TimeUnit.SECONDS)).isPositive().isEqualTo(two.get(15, TimeUnit.SECONDS));
+
+            var scheduleStart = new CountDownLatch(1);
+            var schedule = (java.util.concurrent.Callable<Integer>) () -> {
+                assertThat(scheduleStart.await(5, TimeUnit.SECONDS)).isTrue();
+                return send(post(grants), adminToken, Map.of("action", "SCHEDULE_AFTER_CURRENT",
+                        "packageId", plan("PRO"), "durationDays", 7, "reason", "Verify schedule concurrency",
+                        "idempotencyKey", UUID.randomUUID().toString())).andReturn().getResponse().getStatus();
+            };
+            var scheduleOne = workers.submit(schedule);
+            var scheduleTwo = workers.submit(schedule);
+            scheduleStart.countDown();
+            assertThat(new Integer[]{scheduleOne.get(15, TimeUnit.SECONDS), scheduleTwo.get(15, TimeUnit.SECONDS)})
+                    .containsExactlyInAnyOrder(200, 409);
+        }
+
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM subscriptions WHERE user_id=? AND active_slot=1",
+                Integer.class, customerId)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("""
+                SELECT COUNT(*) FROM subscriptions WHERE user_id=? AND status='SCHEDULED'
+                AND payment_status='NOT_REQUIRED' AND paid_amount IS NULL AND payway_transaction_id IS NULL
+                """, Integer.class, customerId)).isEqualTo(1);
+    }
+
+    @Test
+    void expiredCredentialsAreRejectedAndPaidAccessSurvivesScheduledGrantRevocation() throws Exception {
+        String suffix = UUID.randomUUID().toString();
+        String adminToken = createAdministrator(suffix);
+        String email = "access-" + suffix + "@example.test";
+        JsonNode receipt = body(send(post(CUSTOMERS), adminToken,
+                Map.of("fullName", "Paid priority fixture", "email", email)).andExpect(status().isCreated()));
+        long customerId = receipt.at("/data/customer/id").asLong();
+        jdbc.update("UPDATE users SET temp_password_expires_at=DATE_SUB(UTC_TIMESTAMP(6), INTERVAL 1 SECOND) WHERE user_id=?",
+                customerId);
+        send(post("/api/auth/login"), null, Map.of("identifier", email, "password", receipt.at("/data/temporaryPassword").asText()))
+                .andExpect(status().isUnauthorized());
+        JsonNode recovered = body(send(post(CUSTOMERS + "/" + customerId + "/activation-reset"), adminToken,
+                Map.of("reason", "Verify expired access recovery")).andExpect(status().isOk()));
+        String password = recovered.at("/data/temporaryPassword").asText();
+        String pendingToken = login(email, password).get("accessToken").asText();
+        String permanentPassword = "Permanent-" + suffix;
+        send(post("/api/auth/change-password"), pendingToken, Map.of("currentPassword", password, "newPassword", permanentPassword))
+                .andExpect(status().isOk());
+        String token = login(email, permanentPassword).get("accessToken").asText();
+
+        String paidOrder = "FIXTURE-" + suffix;
+        jdbc.update("""
+                INSERT INTO subscriptions(user_id,package_id,order_code,start_date,end_date,payment_status,
+                    status,is_active,amount,paid_amount,currency,created_at,paid_at,grant_source)
+                VALUES(?,?,?,DATE_SUB(UTC_TIMESTAMP(6), INTERVAL 1 DAY),DATE_ADD(UTC_TIMESTAMP(6), INTERVAL 7 DAY),
+                    'PAID','ACTIVE',true,25,25,'USD',UTC_TIMESTAMP(6),UTC_TIMESTAMP(6),'PAID_ORDER')
+                """, customerId, plan("PRO"), paidOrder);
+        expectPlan(token, "PRO", "PAID_SUBSCRIPTION");
+
+        String grants = CUSTOMERS + "/" + customerId + "/subscription-grants";
+        send(post(grants), adminToken, Map.of("action", "GRANT_IMMEDIATE", "packageId", plan("PREMIUM"),
+                "reason", "Verify paid access protection")).andExpect(status().isConflict());
+        send(post(grants), adminToken, Map.of("action", "EXTEND", "durationDays", 10,
+                "reason", "Verify paid extension protection")).andExpect(status().isConflict());
+        var schedule = Map.of("action", "SCHEDULE_AFTER_CURRENT", "packageId", plan("PREMIUM"), "durationDays", 10,
+                "reason", "Verify paid and complimentary continuity");
+        JsonNode queued = body(send(post(grants), adminToken, schedule).andExpect(status().isOk()));
+        assertThat(queued.at("/data/status").asText()).isEqualTo("SCHEDULED");
+        expectPlan(token, "PRO", "PAID_SUBSCRIPTION");
+        send(post(grants), adminToken, Map.of("action", "REVOKE", "reason", "Withdraw future complimentary access"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("REVOKED"))
+                .andExpect(jsonPath("$.data.id").value(queued.at("/data/id").asLong()));
+        expectPlan(token, "PRO", "PAID_SUBSCRIPTION");
+
+        JsonNode replacement = body(send(post(grants), adminToken, schedule).andExpect(status().isOk()));
+        long grantId = replacement.at("/data/id").asLong();
+        jdbc.update("UPDATE subscriptions SET end_date=DATE_SUB(UTC_TIMESTAMP(6), INTERVAL 1 SECOND) WHERE order_code=?", paidOrder);
+        jdbc.update("UPDATE subscriptions SET start_date=DATE_SUB(UTC_TIMESTAMP(6), INTERVAL 1 SECOND) WHERE subscription_id=?", grantId);
+        expectPlan(token, "PREMIUM", "ADMIN_GRANT");
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM subscriptions WHERE user_id=? AND payment_status='PAID'",
+                Integer.class, customerId)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT paid_amount FROM subscriptions WHERE order_code=?", java.math.BigDecimal.class, paidOrder))
+                .isEqualByComparingTo("25.00");
+    }
+
+    private String createAdministrator(String suffix) throws Exception {
+        String email = "operator-" + suffix + "@example.test";
+        String password = "Fixture-" + UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO users(full_name,email,password_hash,role,status,created_at,updated_at)
+                VALUES('V10.1 fixture operator',?,?,'ADMIN','ACTIVE',UTC_TIMESTAMP(6),UTC_TIMESTAMP(6))
+                """, email, encoder.encode(password));
+        return login(email, password).get("accessToken").asText();
     }
 
     private long plan(String code) {

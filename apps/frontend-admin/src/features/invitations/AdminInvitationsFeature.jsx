@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, Eye, Globe, Lock, RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
+import { Eye, RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
 import { RefreshStatus } from "../../shared/ui/AdminSkeleton";
 import {
   ActionButton,
@@ -12,7 +12,6 @@ import {
   FilterTabs,
   Loading,
   SearchInput,
-  StatCard,
   StatusBadge,
   Toast,
 } from "../../shared/ui";
@@ -20,6 +19,7 @@ import { useResource, useToast } from "../../shared/hooks";
 import { formatDate, formatDateTime } from "../../shared/utils";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import adminService from "../../shared/api/adminService";
+import "./invitation-moderation.css";
 
 export default function AdminInvitationsFeature() {
   const { lang } = useAdminLanguage();
@@ -154,24 +154,20 @@ export default function AdminInvitationsFeature() {
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <section className="rounded-[var(--ui-radius-panel)] bg-[#172723] p-5 text-[#eaf5f0]" aria-labelledby="invitation-moderation-title">
-          <div className="flex items-center gap-2">
-            <ShieldAlert size={17} aria-hidden="true" />
-            <h2 id="invitation-moderation-title" className="text-sm font-semibold">{en ? "Moderation queue" : "ជួរត្រួតពិនិត្យ"}</h2>
-          </div>
-          <p className="my-3 font-mono text-3xl font-semibold">{data ? counts.hidden : "—"}</p>
-          <button type="button" className="min-h-9 text-start text-sm font-semibold text-[#a5e6d0] hover:underline"
-            disabled={!data} aria-pressed={moderationFilter === "RESTRICTED_OR_HIDDEN"}
-            onClick={() => { setStatusFilter("ALL"); setModerationFilter(moderationFilter === "RESTRICTED_OR_HIDDEN" ? "ALL" : "RESTRICTED_OR_HIDDEN"); }}>
-            {en ? "Show restricted and hidden invitations" : "មើលសំបុត្រដែលបានរឹតបន្តឹង និងលាក់"}
-          </button>
-        </section>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <StatCard label={en ? "Total events" : "កម្មវិធីសរុប"} value={counts.total} tone="bronze" icon={Calendar} />
-        <StatCard label={en ? "Published" : "បានផ្សាយ"} value={counts.published} tone="emerald" icon={Globe} />
-        <StatCard label={en ? "Drafts" : "សេចក្តីព្រាង"} value={counts.draft} tone="purple" icon={Lock} />
-        </div>
+      <div className="invitation-queue-bar">
+        <button type="button" disabled={!data}
+          aria-pressed={moderationFilter === "RESTRICTED_OR_HIDDEN"}
+          onClick={() => { setStatusFilter("ALL"); setModerationFilter(moderationFilter === "RESTRICTED_OR_HIDDEN" ? "ALL" : "RESTRICTED_OR_HIDDEN"); }}>
+          <ShieldAlert size={19} aria-hidden="true" />
+          <span>{en ? "Moderation queue" : "ជួរត្រួតពិនិត្យ"}</span>
+          <strong>{data ? counts.hidden : "—"}</strong>
+        </button>
+        <FilterTabs active={statusFilter} onChange={setStatusFilter}
+          items={[
+            { key: "ALL", label: `${en ? "All events" : "កម្មវិធីទាំងអស់"} (${counts.total})` },
+            { key: "PUBLISHED", label: `${en ? "Published" : "បានផ្សាយ"} (${counts.published})` },
+            { key: "DRAFT", label: `${en ? "Draft" : "ព្រាង"} (${counts.draft})` },
+          ]} />
       </div>
 
       <section className="card space-y-4">
@@ -197,15 +193,6 @@ export default function AdminInvitationsFeature() {
             </select>
           </div>
 
-          <FilterTabs
-            active={statusFilter}
-            onChange={setStatusFilter}
-            items={[
-              { key: "ALL", label: `${en ? "All" : "ទាំងអស់"} (${counts.total})` },
-              { key: "PUBLISHED", label: `${en ? "Published" : "បានផ្សាយ"} (${counts.published})` },
-              { key: "DRAFT", label: `${en ? "Draft" : "ព្រាង"} (${counts.draft})` },
-            ]}
-          />
         </div>
 
         {loading ? (

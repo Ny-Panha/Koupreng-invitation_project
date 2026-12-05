@@ -265,12 +265,6 @@ export default function AdminUsersPage() {
         }
       />
 
-      <dl className="customer-directory-summary" aria-label={en ? "Account totals" : "ចំនួនគណនី"}>
-        {[[en ? "Total accounts" : "គណនីសរុប", counts.total], [en ? "Active accounts" : "គណនីសកម្ម", counts.active],
-          [en ? "Admins & staff" : "អ្នកគ្រប់គ្រង និងបុគ្គលិក", counts.admins], [en ? "Deactivated" : "បានបិទ", counts.inactive]]
-          .map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value ?? "—"}</dd></div>)}
-      </dl>
-
       {showCustomerModal && <CustomerAccessDialog mode="create" onClose={() => setShowCustomerModal(false)} onSaved={reload} />}
 
       <AdminModal
@@ -367,7 +361,34 @@ export default function AdminUsersPage() {
         </form>
       </AdminModal>
 
-      <section className="card space-y-4">
+      <div className="customer-directory-workspace">
+        <aside className="customer-segments" aria-label={en ? "Directory filters and totals" : "តម្រង និងចំនួនគណនី"}>
+          <h2>{en ? "Directory" : "បញ្ជីគណនី"}</h2>
+        <div className="customer-segment-list" role="group" aria-label={t("users.roleFilters", "Filter users by role")}>
+          {[
+            ["ALL", t("users.filterAll", "All")],
+            ["ADMIN", t("users.filterAdmins", "Admins")],
+            ["STAFF", t("users.filterStaff", "Staff")],
+            ["USER", t("users.filterUsers", "Users")],
+          ].map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={roleFilter === value}
+              className="customer-segment"
+              onClick={() => { setRoleFilter(value); setPage(1); }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      <dl className="customer-directory-summary" aria-label={en ? "Account totals" : "ចំនួនគណនី"}>
+        {[[en ? "Total accounts" : "គណនីសរុប", counts.total], [en ? "Active accounts" : "គណនីសកម្ម", counts.active],
+          [en ? "Admins & staff" : "អ្នកគ្រប់គ្រង និងបុគ្គលិក", counts.admins], [en ? "Deactivated" : "បានបិទ", counts.inactive]]
+          .map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value ?? "—"}</dd></div>)}
+      </dl>
+        </aside>
+        <section className="customer-results" aria-label={en ? "Matching accounts" : "គណនីដែលត្រូវគ្នា"}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[240px]">
             <SearchInput
@@ -401,28 +422,8 @@ export default function AdminUsersPage() {
           </div>
 
           <span className="text-xs text-[var(--ui-theme-muted)] font-medium tabular-nums">
-            {resultTotal} {t("users.usersFound", "users")}
+            {resultTotal} {en ? "accounts" : "គណនី"}
           </span>
-        </div>
-
-        <div className="flex flex-wrap gap-2" role="tablist" aria-label={t("users.roleFilters", "Filter users by role")}>
-          {[
-            ["ALL", t("users.filterAll", "All")],
-            ["ADMIN", t("users.filterAdmins", "Admins")],
-            ["STAFF", t("users.filterStaff", "Staff")],
-            ["USER", t("users.filterUsers", "Users")],
-          ].map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={roleFilter === value}
-              className={`btn btn-sm ${roleFilter === value ? "btn-primary" : "btn-ghost"}`}
-              onClick={() => { setRoleFilter(value); setPage(1); }}
-            >
-              {label}
-            </button>
-          ))}
         </div>
 
         {loading ? (
@@ -433,62 +434,59 @@ export default function AdminUsersPage() {
           <Empty />
         ) : (
           <div className="table-wrap" tabIndex={0} role="region" aria-label={en ? "Users table" : "តារាងអ្នកប្រើប្រាស់"}>
-            <table className="data">
-              <thead>
-                <tr>
-                  <th>{t("users.colId", "ID")}</th>
-                  <th>{t("users.colName", "Name")}</th>
-                  <th>{t("users.colEmail", "Account (Email / Phone)")}</th>
-                  <th>{t("users.colRole", "Role")}</th>
-                  <th>{en ? "Plan access" : "សិទ្ធិកញ្ចប់"}</th>
-                  <th>{t("users.colStatus", "Status")}</th>
-                  <th>{t("users.colJoined", "Joined")}</th>
-                  <th className="text-right">{t("users.colActions", "Actions")}</th>
+            <table className="data" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader">{en ? "Customer account" : "គណនីអតិថិជន"}</th>
+                  <th role="columnheader">{t("users.colRole", "Role")}</th>
+                  <th role="columnheader">{en ? "Plan access" : "សិទ្ធិកញ្ចប់"}</th>
+                  <th role="columnheader">{t("users.colStatus", "Status")}</th>
+                  <th role="columnheader">{t("users.colJoined", "Joined")}</th>
+                  <th role="columnheader" className="text-right">{t("users.colActions", "Actions")}</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {paginatedUsers.map((user) => {
                   const protectedUser = isProtectedAdminUser(user);
                   const isCurrent = isCurrentAccount(user);
 
                   return (
-                    <tr key={user.id}>
-                      <td className="font-mono text-xs text-[var(--ui-theme-muted)] tabular-nums">#{user.id}</td>
-                      <td>
-                        <div className="flex items-center gap-2 min-w-0">
-                          <Link
-                            className="font-semibold text-[var(--ui-theme-ink)] hover:text-[var(--ui-theme-gold)] hover:underline truncate max-w-[180px]"
-                            to={`/users/${user.id}`}
-                          >
-                            {user.fullName || "—"}
-                          </Link>
-                          {isCurrent && (
-                            <span className="admin-current-account-badge inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-bold">
-                              {t("users.youBadge", "You")}
-                            </span>
-                          )}
+                    <tr role="row" key={user.id}>
+                      <td role="cell">
+                        <div className="customer-row-identity">
+                          <span className="customer-monogram" aria-hidden="true">
+                            {String(user.fullName || user.email || user.phone || "#").trim().slice(0, 2)}
+                          </span>
+                          <div>
+                            <Link className="customer-row-name" to={`/users/${user.id}`}>
+                              {user.fullName || `#${user.id}`}
+                            </Link>
+                            {isCurrent && <span className="admin-current-account-badge">{t("users.youBadge", "You")}</span>}
+                            <small className="customer-muted">{maskPii(user.email || user.phone, maskEmails)}</small>
+                          </div>
                         </div>
                       </td>
-                      <td className="max-w-[240px] truncate text-xs text-[var(--ui-theme-muted)]">
-                        {maskPii(user.email || user.phone, maskEmails)}
-                      </td>
-                      <td>
+                      <td role="cell">
                         <span className={`badge ${getRoleBadgeClass(user)}`}>
                           {getRoleLabel(user)}
                         </span>
                       </td>
-                      <td>
+                      <td role="cell">
                         <span className="customer-directory-plan">{user.activePlanName || "—"}</span>
                         {user.subscriptionSource === "ADMIN_GRANT" && <small className="customer-muted">{en ? "Complimentary" : "ឥតគិតថ្លៃ"}</small>}
-                        {user.mustChangePassword && <small className="customer-muted">{en ? "Activation required" : "ត្រូវធ្វើឱ្យសកម្ម"}</small>}
                       </td>
-                      <td>
+                      <td role="cell">
                         <StatusBadge status={user.status} />
+                        {user.mustChangePassword && <small className="customer-muted">
+                          {Date.parse(user.tempPasswordExpiresAt) <= Date.now()
+                            ? en ? "Credential expired" : "ពាក្យសម្ងាត់ផុតកំណត់"
+                            : en ? "Activation required" : "ត្រូវធ្វើឱ្យសកម្ម"}
+                        </small>}
                       </td>
-                      <td className="tabular-nums text-xs text-[var(--ui-theme-muted)]">
+                      <td role="cell" className="tabular-nums text-xs text-[var(--ui-theme-muted)]">
                         {formatDate(user.createdAt, lang)}
                       </td>
-                      <td>
+                      <td role="cell">
                         <div className="row-actions justify-end">
                           {user.role === "USER" && <Link className="btn btn-ghost btn-sm" to={`/users/${user.id}?access=grant`}>
                             {en ? "Plan" : "កញ្ចប់"}
@@ -561,7 +559,8 @@ export default function AdminUsersPage() {
             )}
           </div>
         )}
-      </section>
+        </section>
+      </div>
 
       <DetailDrawer
         open={Boolean(inspectedUser)}

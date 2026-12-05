@@ -2,7 +2,7 @@ import { AdminSkeleton } from '../../shared/ui/AdminSkeleton';
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { BookmarkPlus, Printer, RefreshCw, CircleAlert, X } from "lucide-react";
-import { ActionButton, AdminPageHeader } from "../../shared/ui/AdminUI";
+import { ActionButton, AdminModal, AdminPageHeader } from "../../shared/ui";
 import adminService from "../../shared/api/adminService";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import { readAuth } from "../../shared/utils";
@@ -56,6 +56,7 @@ export default function AdminReportOverview() {
     [feedback, setFeedback] = useState(""),
     [exportFailed, setExportFailed] = useState(false),
     [preview, setPreview] = useState(null);
+  const [viewDraft, setViewDraft] = useState(null);
   const reportOwner = readAuth()?.user?.id;
   const savedViewsKey = reportOwner == null ? null : `koupreng.admin.report.savedViews.${reportOwner}`;
   const [savedViews, setSavedViews] = useState(() => {
@@ -160,16 +161,21 @@ export default function AdminReportOverview() {
     snapshot?.key === requestKey && error !== "FORBIDDEN"
       ? snapshot.data
       : null;
-  const saveCurrentView = () => {
+  const openSaveView = () => {
     if (!definition) return;
-    const viewName = `${reportLabel(definition, lang)} · ${params.get("from") || ""}..${params.get("to") || ""}`;
-    const entry = {
-      id: `${Date.now()}`,
-      label: viewName,
+    setViewDraft({
+      label: `${reportLabel(definition, lang)} · ${periodLabel(params.get("from"), params.get("to"), lang)}`,
       search: params.toString(),
-    };
+    });
+  };
+  const saveCurrentView = (event) => {
+    event.preventDefault();
+    const label = viewDraft?.label.trim();
+    if (!label) return;
+    const entry = { id: String(Date.now()), label, search: viewDraft.search };
     const next = [entry, ...savedViews.filter((v) => v.search !== entry.search)].slice(0, 6);
     setSavedViews(next);
+    setViewDraft(null);
     try {
       if (savedViewsKey) localStorage.setItem(savedViewsKey, JSON.stringify(next));
     } catch {
@@ -356,7 +362,7 @@ export default function AdminReportOverview() {
             {definition && (
               <ActionButton
                 type="button"
-                onClick={saveCurrentView}
+                onClick={openSaveView}
                 title={text("saveView")}
                 aria-label={text("saveView")}
               >
@@ -472,6 +478,24 @@ export default function AdminReportOverview() {
       )}
       </div>
       </div>
+      {viewDraft && (
+        <AdminModal open title={text("saveView")} icon={BookmarkPlus} onClose={() => setViewDraft(null)}
+          footer={<>
+            <ActionButton onClick={() => setViewDraft(null)}>{lang === "en" ? "Cancel" : "បោះបង់"}</ActionButton>
+            <ActionButton variant="primary" type="submit" form="save-report-view" disabled={!viewDraft.label.trim()}>
+              {lang === "en" ? "Save" : "រក្សាទុក"}
+            </ActionButton>
+          </>}>
+          <form id="save-report-view" onSubmit={saveCurrentView}>
+            <label className="kr-save-view-label">
+              {lang === "en" ? "View name" : "ឈ្មោះទិដ្ឋភាព"}
+              <input className="text-input" maxLength={100} value={viewDraft.label} required
+                onChange={event => setViewDraft(previous => ({ ...previous, label: event.target.value }))}
+              />
+            </label>
+          </form>
+        </AdminModal>
+      )}
       {preview && (
         <ReportPrintPreviewModal
           preview={preview}

@@ -11,9 +11,11 @@ import {
   Server,
   ShieldCheck,
 } from "lucide-react";
-import { AdminPageHeader, ErrorState, Loading, StatCard } from "../../shared/ui";
+import { AdminPageHeader, ErrorState, Loading } from "../../shared/ui";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import adminManagementService from "../../shared/api/adminService";
+
+import "./operations-console.css";
 
 export default function AdminOperationsFeature() {
   const { lang } = useAdminLanguage();
@@ -69,7 +71,8 @@ export default function AdminOperationsFeature() {
   const systemSummary = state.systemReport?.summary || {};
   const alertRows = Array.isArray(state.alerts?.rows) ? state.alerts.rows : [];
   const healthStatus = healthSummary.status || "UNKNOWN";
-  const statusLabel = healthStatus === "OK" ? copy("Healthy", "ដំណើរការល្អ")
+  const healthy = healthStatus === "OK" || healthStatus === "HEALTHY";
+  const statusLabel = healthy ? copy("Healthy", "ដំណើរការល្អ")
     : healthStatus === "UNKNOWN" ? copy("Unavailable", "មិនអាចប្រើបាន") : healthStatus;
 
   return (
@@ -90,10 +93,10 @@ export default function AdminOperationsFeature() {
         <ErrorState message={state.error} onRetry={load} />
       ) : (
         <>
-          <section className="grid gap-4 lg:grid-cols-[1fr_2fr]" aria-label={copy("System health", "សុខភាពប្រព័ន្ធ")}>
-            <div className="flex min-w-0 flex-col justify-between gap-5 rounded-[var(--ui-radius-panel)] bg-[#172723] p-5 text-[#eaf5f0]">
+          <section className="operations-health" aria-label={copy("System health", "សុខភាពប្រព័ន្ធ")}>
+            <div className="operations-health-banner">
               <div className="flex items-center gap-2.5">
-                {healthStatus === "OK" ? <CheckCircle2 size={20} aria-hidden="true" /> : <AlertTriangle size={20} aria-hidden="true" />}
+                {healthy ? <CheckCircle2 size={20} aria-hidden="true" /> : <AlertTriangle size={20} aria-hidden="true" />}
                 <h2 className="text-sm font-semibold">{copy("System status", "ស្ថានភាពប្រព័ន្ធ")}</h2>
               </div>
               <p className="text-3xl font-semibold">{statusLabel}</p>
@@ -101,38 +104,15 @@ export default function AdminOperationsFeature() {
                 {copy("Open audit log", "បើកកំណត់ហេតុសវនកម្ម")}
               </Link>
             </div>
-            <div className="grid gap-3 sm:grid-cols-3">
-            <StatCard
-              label={copy("Pending Payments", "ការទូទាត់រង់ចាំ")}
-              value={String(healthSummary.pendingPayments ?? "—")}
-              note={copy(
-                `${healthSummary.rejectedPayments ?? 0} failed / rejected`,
-                `${healthSummary.rejectedPayments ?? 0} បរាជ័យ / បដិសេធ`
-              )}
-              icon={Activity}
-              tone="amber"
-            />
-            <StatCard
-              label={copy("Failed Notifications", "សារជូនដំណឹងបរាជ័យ")}
-              value={String(healthSummary.failedNotifications ?? systemSummary.failedNotifications ?? "—")}
-              note={copy(
-                `${systemSummary.totalNotifications ?? 0} total dispatches`,
-                `សរុប ${systemSummary.totalNotifications ?? 0} សារ`
-              )}
-              icon={Server}
-              tone={(healthSummary.failedNotifications ?? 0) > 0 ? "rose" : "cyan"}
-            />
-            <StatCard
-              label={copy("Audit Events", "ព្រឹត្តិការណ៍សវនកម្ម")}
-              value={String(healthSummary.auditLogEvents ?? "—")}
-              note={copy(
-                `${systemSummary.totalUsers ?? healthSummary.totalUsers ?? 0} accounts tracked`,
-                `${systemSummary.totalUsers ?? healthSummary.totalUsers ?? 0} គណនី`
-              )}
-              icon={Database}
-              tone="purple"
-            />
-            </div>
+            <ul className="operations-signals">
+              {[
+                ["/payments?status=PENDING", copy("Pending Payments", "ការទូទាត់រង់ចាំ"), healthSummary.pendingPayments, Activity],
+                ["/notifications?status=FAILED", copy("Failed Notifications", "សារជូនដំណឹងបរាជ័យ"), healthSummary.failedNotifications ?? systemSummary.failedNotifications, Server],
+                ["/system-logs", copy("Audit Events", "ព្រឹត្តិការណ៍សវនកម្ម"), healthSummary.auditLogEvents, Database],
+              ].map(([to, label, count, Icon]) => <li key={label}>
+                <Link to={to}><Icon size={17} aria-hidden="true" /><span>{label}</span><strong>{count ?? "—"}</strong></Link>
+              </li>)}
+            </ul>
           </section>
 
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start gap-5">
@@ -146,7 +126,7 @@ export default function AdminOperationsFeature() {
                 <span className="badge badge-gray">{alertRows.length}</span>
               </div>
 
-              <div className="space-y-2.5">
+              <div className="operations-incident-list">
                 {alertRows.length === 0 ? (
                   <p className="text-xs text-[var(--ui-theme-muted)]">
                     {copy("No alerts reported.", "មិនមានការជូនដំណឹងទេ។")}
@@ -155,7 +135,7 @@ export default function AdminOperationsFeature() {
                   alertRows.map((alert, idx) => (
                     <div
                       key={`${alert.title || "alert"}-${idx}`}
-                      className="rounded-xl border border-[var(--ui-theme-border)] bg-[var(--ui-theme-raised)] p-3.5 text-xs flex items-start justify-between gap-3"
+                      className="operations-incident"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">

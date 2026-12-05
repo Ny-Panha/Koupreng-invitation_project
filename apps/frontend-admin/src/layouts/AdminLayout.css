@@ -1,7 +1,13 @@
 /* Koupreng V8.0 — Atelier Signature Shell */
 .admin-shell, .admin-dialog, .admin-modal-dialog { font-family: var(--font-sans); line-height: 1.6; }
 .admin-shell {
-  --admin-bar-height: 50px;
+  --admin-bar-height: 60px;
+  --dock-ground: #18312b;
+  --dock-border: #426356;
+  --dock-ink: #eaf6ef;
+  --dock-muted: #bbd1c6;
+  --dock-selected: #d7efe4;
+  --dock-selected-ink: #143d30;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
@@ -9,10 +15,18 @@
   background: var(--background);
   color: var(--foreground);
 }
+.dark .admin-shell {
+  --dock-ground: #202d2a;
+  --dock-border: #42544d;
+  --dock-ink: #f2f7f4;
+  --dock-muted: #c0d2c8;
+  --dock-selected: #a9d7c0;
+  --dock-selected-ink: #112c23;
+}
 .admin-main {
   width: 100%;
   min-width: 0;
-  max-width: 1560px;
+  max-width: 1600px;
   margin-inline: auto;
   padding: var(--ui-space-4) var(--ui-page-gutter) var(--ui-space-12);
 }
@@ -65,7 +79,7 @@
   justify-content: space-between;
   gap: 12px;
   min-height: calc(var(--admin-bar-height) + env(safe-area-inset-top));
-  padding: 6px 24px;
+  padding: 5px 24px;
   border-bottom: 1px solid var(--ka-border-default);
   background: var(--ka-surface-1);
 }
@@ -360,32 +374,68 @@
 
 @media (min-width: 1024px) {
   .admin-shell {
-    grid-template-columns: 228px minmax(0, 1fr);
-    transition: grid-template-columns var(--ka-dur-tab) var(--ka-ease-out);
-  }
-  .admin-shell.is-sidebar-collapsed {
-    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
   }
   .admin-rail {
-    position: sticky;
-    top: calc(var(--admin-bar-height) + env(safe-area-inset-top));
-    display: flex;
-    flex-direction: column;
-    align-self: start;
-    height: calc(100dvh - var(--admin-bar-height) - env(safe-area-inset-top));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-gutter: stable;
-    padding: 16px 10px 14px;
-    border-inline-end: 1px solid var(--ka-border-subtle);
-    background: var(--ui-rail-bg);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 0 20px;
+    background: var(--dock-ground);
+    color: var(--dock-ink);
   }
-  .admin-rail.is-collapsed {
-    padding-inline: 10px;
+  .admin-workspace-dock {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--dock-border) transparent;
+    padding: 9px 2px 8px;
+  }
+  .admin-workspace-dock .admin-nav-group { flex: none; padding-inline: 8px; }
+  .admin-workspace-dock .admin-nav-group:first-child { padding-inline-start: 0; }
+  .admin-workspace-dock .admin-nav-group + .admin-nav-group {
+    margin: 0;
+    border-inline-start: 1px solid var(--dock-border);
+  }
+  .admin-workspace-dock .admin-nav-label { color: var(--dock-muted); font-weight: 550; font-size: 11px; margin-bottom: 3px; }
+  .admin-workspace-dock .admin-nav-group ul { display: flex; gap: 3px; }
+  .admin-workspace-dock .admin-nav-group a {
+    min-height: 34px;
+    padding: 4px 7px;
+    gap: 5px;
+    border: 0;
+    border-radius: 5px;
+    color: var(--dock-ink);
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  .admin-workspace-dock .admin-nav-group a svg { color: currentColor; width: 15px; height: 15px; }
+  .admin-workspace-dock .admin-nav-group a:hover { background: var(--dock-border); color: var(--dock-ink); }
+  .admin-workspace-dock .admin-nav-group a[aria-current="page"] {
+    color: var(--dock-selected-ink);
+    background: var(--dock-selected);
+    box-shadow: none;
+  }
+  .admin-rail .admin-rail-footer { margin: 0; padding: 0; border: 0; }
+  .admin-rail .admin-rail-collapse {
+    width: 34px;
+    padding: 0;
+    border-color: var(--dock-border);
+    color: var(--dock-ink);
+  }
+  .admin-rail .admin-rail-collapse:hover,
+  .admin-rail .admin-rail-collapse[aria-pressed="true"] {
+    background: var(--dock-selected);
+    color: var(--dock-selected-ink);
   }
   .admin-rail.is-collapsed .admin-nav-group a {
     justify-content: center;
-    padding-inline: 0;
+    width: 37px;
+    padding-inline: 5px;
   }
 }
 
@@ -459,3 +509,5 @@
   padding-inline-end: max(var(--admin-header-gutter, 24px), env(safe-area-inset-right));
 }
 @media (max-width: 767px) { .admin-header { --admin-header-gutter: 14px; } }
+
+@media (min-width: 1024px) { .admin-header-crumb { display: none; } }

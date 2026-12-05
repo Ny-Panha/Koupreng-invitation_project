@@ -248,7 +248,7 @@ describe("ApiMonitorFeature", () => {
   it("opens Command Palette when trigger button is clicked", () => {
     renderComponent();
 
-    const cmdPaletteBtn = screen.getByRole("button", { name: /Command Palette/i });
+    const cmdPaletteBtn = screen.getByRole("button", { name: "Palette" });
     fireEvent.click(cmdPaletteBtn);
 
     expect(screen.getByPlaceholderText(/Type a command or choose an action/i)).toBeInTheDocument();

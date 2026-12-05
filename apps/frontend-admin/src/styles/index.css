@@ -609,3 +609,6 @@ input, textarea, select {
   .reports-print-only { display: block !important; }
   .reports-screen-only, .report-preview-toolbar { display: none !important; }
 }
+
+/* The named form control uses foreground ink across the application theme. */
+.text-input { color: var(--ui-theme-ink); }

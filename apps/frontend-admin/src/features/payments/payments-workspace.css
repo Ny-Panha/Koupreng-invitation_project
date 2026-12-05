@@ -26,12 +26,26 @@
   overflow-wrap: anywhere;
 }
 
-.payment-overview-counts {
+.payment-order-queue { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.payment-order-queue h2 { font-size: 16px; font-weight: 650; }
+.payment-state-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr)); gap: 7px; }
+.payment-state-list button {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  align-content: start;
+  justify-items: start;
+  gap: 7px;
+  min-height: 74px;
+  padding: 9px 10px;
+  border: 1px solid var(--ui-theme-border-strong);
+  border-radius: 6px;
+  background: var(--ui-theme-surface);
+  text-align: start;
+  cursor: pointer;
+  font-size: 13px;
 }
-
+.payment-state-list strong { font-family: var(--ui-font-mono, monospace); font-size: 22px; line-height: 1; }
+.payment-state-list button:is(:hover, [aria-pressed="true"]) { border-color: var(--ui-theme-action); }
+.payment-state-list button[aria-pressed="true"] { background: var(--ui-theme-action); color: var(--ui-theme-on-action); }
 @media (max-width: 1000px) {
   .payment-overview { grid-template-columns: minmax(0, 1fr); }
   .payment-settlement { gap: 14px; }

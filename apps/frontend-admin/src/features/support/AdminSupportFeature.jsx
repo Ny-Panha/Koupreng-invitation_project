@@ -122,7 +122,7 @@ export default function AdminSupportFeature() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ka-text-muted)]">
             <LifeBuoy size={15} className="text-[var(--ui-theme-gold)]" aria-hidden="true" />
-            <span>{copy("Active Triage Queues", "បញ្ជីត្រួតពិនិត្យបច្ចុប្បន្ន")}</span>
+            <h2>{options.find(([key]) => key === scope)?.[1]}</h2>
           </div>
           <div className="w-full sm:w-72">
             <SearchInput
@@ -150,11 +150,11 @@ export default function AdminSupportFeature() {
                     {copy("Open Payments Ledger →", "បើកបញ្ជីការទូទាត់ →")}
                   </Link>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="support-case-list">
                   {queues.pendingPayments.slice(0, 6).map((p) => (
                     <div
                       key={p.orderCode}
-                      className="rounded-xl border border-[var(--ui-theme-border)] bg-[var(--ui-theme-raised)] p-3.5 text-xs flex items-center justify-between gap-3"
+                      className="support-case-row"
                     >
                       <div className="min-w-0">
                         <div className="font-mono font-bold">{p.orderCode}</div>
@@ -180,11 +180,11 @@ export default function AdminSupportFeature() {
                     {copy("Open Events Ops →", "បើកការគ្រប់គ្រងកម្មវិធី →")}
                   </Link>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="support-case-list">
                   {queues.flaggedInvitations.slice(0, 6).map((inv) => (
                     <div
                       key={inv.id}
-                      className="rounded-xl border border-[var(--ui-theme-border)] bg-[var(--ui-theme-raised)] p-3.5 text-xs flex items-center justify-between gap-3"
+                      className="support-case-row"
                     >
                       <div className="min-w-0">
                         <div className="font-semibold truncate">{inv.title || `Invitation #${inv.id}`}</div>
@@ -205,7 +205,7 @@ export default function AdminSupportFeature() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-bold">{copy("Failed Notification Dispatches", "ការផ្ញើសារជូនដំណឹងបរាជ័យ")}</h2>
-                  <Link to="/notifications" className="text-xs font-semibold text-[var(--ui-theme-primary)] hover:underline">
+                  <Link to="/notifications?status=FAILED" className="text-xs font-semibold text-[var(--ui-theme-primary)] hover:underline">
                     {copy("Open Notifications →", "បើកការជូនដំណឹង →")}
                   </Link>
                 </div>

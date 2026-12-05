@@ -13,7 +13,6 @@ import {
   Phone,
   Shield,
   Sparkles,
-  User,
 } from "lucide-react";
 import {
   ActionButton,
@@ -29,6 +28,7 @@ import { formatDate, formatDateTime, formatMoney } from "../../shared/utils";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import adminManagementService from "../../shared/api/adminService";
 import CustomerAccessDialog from "./CustomerAccessDialog";
+import "./customer-access.css";
 
 function maskValue(value, masked) {
   if (!value) return "—";
@@ -70,16 +70,18 @@ export default function AdminUserDetailPage() {
         (user?.email && p.userEmail && p.userEmail.toLowerCase() === user.email.toLowerCase())
     );
 
+    const subscriptions = subscriptionsRes.status === "fulfilled" ? subscriptionsRes.value : null;
+    const grantIds = new Set((subscriptions || []).map(item => String(item.id)));
     const allLogs = logsRes.status === "fulfilled" && Array.isArray(logsRes.value) ? logsRes.value : [];
     const userLogs = allLogs.filter(
       (log) =>
         (log.actorUserId != null && String(log.actorUserId) === String(userId)) ||
         (String(log.resourceType || "").toUpperCase() === "USER" && String(log.resourceId) === String(userId)) ||
+        (String(log.resourceType || "").toUpperCase() === "SUBSCRIPTION" && grantIds.has(String(log.resourceId))) ||
         (user?.email && log.actorEmail && log.actorEmail.toLowerCase() === user.email.toLowerCase())
     );
 
-    return { user, invitations, userPayments, userLogs,
-      subscriptions: subscriptionsRes.status === "fulfilled" ? subscriptionsRes.value : null };
+    return { user, invitations, userPayments, userLogs, subscriptions };
   }, [userId]);
 
   const { data, loading, refreshing, error, reload } = useResource(load);
@@ -106,7 +108,6 @@ export default function AdminUserDetailPage() {
       <AdminPageHeader
         eyebrow={isEn ? "CUSTOMER 360" : "ព័ត៌មានគណនីអ្នកប្រើប្រាស់ ៣៦០°"}
         title={user.fullName || user.email || (isEn ? `User #${user.id}` : `អ្នកប្រើប្រាស់ #${user.id}`)}
-        subtitle={t("users.detailSubtitle", "ព័ត៌មានលម្អិតអ្នកប្រើប្រាស់ និងបញ្ជីសំបុត្រអញ្ជើញ")}
         actions={
           <>
             {user.role === "USER" && <>
@@ -137,46 +138,29 @@ export default function AdminUserDetailPage() {
       {accessMode && <CustomerAccessDialog key={`${user.id}:${accessMode}`} mode={accessMode}
         customer={user} subscriptions={subscriptions || []} onClose={closeAccess} onSaved={reload} />}
 
-      <section className="card space-y-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-[var(--ui-theme-border)]">
-          <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[var(--ui-theme-border-strong)] bg-[var(--ui-theme-gold-soft)] text-[var(--ui-theme-gold)] font-bold text-lg">
-              {userInitials}
+      <div className="customer-360-workspace">
+        <aside className="customer-360-profile" aria-label={isEn ? "Account profile" : "ព័ត៌មានគណនី"}>
+          <header>
+            <span className="customer-monogram" aria-hidden="true">{userInitials}</span>
+            <div><strong className="font-mono">#{user.id}</strong>
+              <div><StatusBadge status={user.status} /> <StatusBadge status={user.role} tone="gold" /></div>
             </div>
-            <div>
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="text-lg font-bold text-[var(--ui-theme-ink)]">
-                  {user.fullName || (isEn ? "No name specified" : "មិនបានបញ្ជាក់ឈ្មោះ")}
-                </span>
-                <StatusBadge status={user.status} />
-                <StatusBadge status={user.role} tone="gold" />
-              </div>
-              <p className="text-xs text-[var(--ui-theme-muted)] mt-1 flex items-center gap-2 flex-wrap tabular-nums">
-                <span>ID: #{user.id}</span>
-                <span>•</span>
-                <span>
-                  {invitations?.length || 0} {isEn ? "invitations owned" : "សំបុត្រអញ្ជើញជាម្ចាស់"}
-                </span>
-                <span>•</span>
-                <span>
-                  {userPayments.length} {isEn ? "orders" : "ការបញ្ជាទិញ"}
-                </span>
-              </p>
-            </div>
-          </div>
-        </div>
+          </header>
+          <dl>
+            <DetailRow icon={Mail} label={t("users.colEmail", "អ៊ីមែល")} value={maskValue(user.email, maskPii)} />
+            <DetailRow icon={Phone} label={t("users.colPhone", "លេខទូរស័ព្ទ")} value={maskValue(user.phone, maskPii)} />
+            {user.role === "USER" && <>
+              <DetailRow icon={Shield} label={isEn ? "Sign-in" : "ការចូលគណនី"} value={user.mustChangePassword
+                ? (isEn ? "Activation required" : "ត្រូវធ្វើឱ្យសកម្ម") : (isEn ? "Standard sign-in" : "ការចូលធម្មតា")} />
+              {user.mustChangePassword && user.tempPasswordExpiresAt &&
+                <DetailRow icon={Clock} label={isEn ? "Credential expiration" : "ពាក្យសម្ងាត់ផុតកំណត់"} value={formatDateTime(user.tempPasswordExpiresAt, lang)} />}
+            </>}
+            <DetailRow icon={Calendar} label={t("users.colCreated", "កាលបរិច្ឆេទបង្កើត")} value={formatDate(user.createdAt, lang)} />
+            <DetailRow icon={Clock} label={t("users.colUpdated", "កាលបរិច្ឆេទកែប្រែ")} value={formatDate(user.updatedAt, lang)} />
+          </dl>
+        </aside>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          <DetailCard icon={Mail} label={t("users.colEmail", "អ៊ីមែល")} value={maskValue(user.email, maskPii)} />
-          <DetailCard icon={Phone} label={t("users.colPhone", "លេខទូរស័ព្ទ")} value={maskValue(user.phone, maskPii)} />
-          <DetailCard icon={Shield} label={t("users.colRole", "តួនាទី")} value={user.role} />
-          <DetailCard icon={User} label={t("users.colStatus", "ស្ថានភាព")} value={user.status} />
-          <DetailCard icon={Calendar} label={t("users.colCreated", "កាលបរិច្ឆេទបង្កើត")} value={formatDate(user.createdAt, lang)} />
-          <DetailCard icon={Clock} label={t("users.colUpdated", "កាលបរិច្ឆេទកែប្រែ")} value={formatDate(user.updatedAt, lang)} />
-        </div>
-      </section>
-
-      <section className="card space-y-4">
+        <section className="customer-360-history" aria-label={isEn ? "Customer activity" : "សកម្មភាពអតិថិជន"}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <FilterTabs
             active={activeTab}
@@ -190,15 +174,16 @@ export default function AdminUserDetailPage() {
                 key: "payments",
                 label: `${isEn ? "Payments & Orders" : "ការទូទាត់"} (${userPayments.length})`,
               },
+              ...(user.role === "USER" ? [{
+                key: "plans",
+                label: isEn ? "Plan history" : "ប្រវត្តិកញ្ចប់",
+              }] : []),
               {
                 key: "audit",
                 label: `${isEn ? "Audit Activity" : "សកម្មភាពកំណត់ហេតុ"} (${userLogs.length})`,
               },
             ]}
           />
-          <span className="text-xs text-[var(--ui-theme-muted)]">
-            {isEn ? "Scoped view: private guest lists & gifts excluded" : "ទិន្នន័យសង្ខេប៖ មិនបង្ហាញបញ្ជីភ្ញៀវឯកជនទេ"}
-          </span>
         </div>
 
         {activeTab === "invitations" && (
@@ -275,6 +260,18 @@ export default function AdminUserDetailPage() {
           )
         )}
 
+        {activeTab === "plans" && (
+          subscriptions == null ? <ErrorState onRetry={reload} />
+            : !subscriptions.length ? <Empty label={isEn ? "No plan history" : "គ្មានប្រវត្តិកញ្ចប់"} />
+              : <ol className="customer-plan-history">
+                {subscriptions.map(item => <li key={item.id}>
+                  <div><strong>{item.packageName}</strong><StatusBadge status={item.status} /></div>
+                  <p>{item.grantSource === "ADMIN_GRANT" ? (isEn ? "Complimentary" : "ឥតគិតថ្លៃ") : (isEn ? "Paid subscription" : "ការជាវបង់ប្រាក់")}</p>
+                  <p className="font-mono">{formatDateTime(item.startDate, lang)} – {item.endDate ? formatDateTime(item.endDate, lang) : (isEn ? "No end date" : "គ្មានថ្ងៃបញ្ចប់")}</p>
+                </li>)}
+              </ol>
+        )}
+
         {activeTab === "audit" && (
           !userLogs.length ? (
             <Empty label={isEn ? "No recent audit events recorded for this account." : "គ្មានកំណត់ហេតុថ្មីៗសម្រាប់គណនីនេះទេ។"} />
@@ -306,23 +303,17 @@ export default function AdminUserDetailPage() {
             </div>
           )
         )}
-      </section>
+        </section>
+      </div>
     </div>
   );
 }
 
-function DetailCard({ icon: Icon, label, value }) {
+function DetailRow({ icon: Icon, label, value }) {
   return (
-    <div className="flex items-start gap-3 p-3.5 rounded-xl border border-[var(--ui-theme-border)] bg-[var(--ui-theme-raised)]">
-      {Icon && (
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--ui-theme-gold-soft)] text-[var(--ui-theme-gold)]">
-          <Icon className="h-4 w-4" aria-hidden="true" />
-        </div>
-      )}
-      <div className="min-w-0 flex-1">
-        <span className="block text-[11px] font-semibold text-[var(--ui-theme-muted)]">{label}</span>
-        <strong className="block text-sm font-semibold text-[var(--ui-theme-ink)] mt-0.5 truncate">{value || "—"}</strong>
-      </div>
+    <div>
+      <dt><Icon size={15} aria-hidden="true" />{label}</dt>
+      <dd>{value || "—"}</dd>
     </div>
   );
 }

@@ -13,7 +13,7 @@ test("administrative legacy aliases resolve without loops and fullscreen editors
     await expect(page.locator("#admin-main")).toBeVisible();
   }
   await page.goto("http://127.0.0.1:4174/templates/new");
-  await expect(page.getByRole("heading", { name: /Create New Template/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /New invitation template/ })).toBeVisible();
   await page.goto("http://127.0.0.1:4174/templates/30");
   await expect(page.getByRole("heading", { name: /Batch 11 fixture template/ })).toBeVisible();
   expect(errors).toEqual([]);
@@ -40,11 +40,13 @@ test("notification composer reports pending creation truth across languages and 
   test.setTimeout(90_000);
   const { writes } = await installBatch11Admin(page);
   await page.goto("http://127.0.0.1:4174/notifications");
-  await expect(page.getByLabel(/Action URL/)).toBeDisabled();
-  await page.getByLabel(/Recipient User ID/).fill("1101");
-  await page.getByLabel(/^Title/).fill("Batch 11 pending fixture");
-  await page.getByLabel(/Message Content/).fill("No real notification dispatch.");
   await page.getByRole("button", { name: "Send Notification", exact: true }).click();
+  const composer = page.getByRole("dialog");
+  await expect(composer.getByLabel(/Action URL/)).toHaveCount(0);
+  await composer.getByLabel(/Recipient User ID/).fill("1101");
+  await composer.getByLabel(/^Title/).fill("Batch 11 pending fixture");
+  await composer.getByLabel(/Message Content/).fill("No real notification dispatch.");
+  await composer.getByRole("button", { name: "Send Notification", exact: true }).click();
   await expect(page.getByText(/Notification saved. Server status: PENDING/)).toBeVisible();
   expect(writes).toHaveLength(1);
   expect(writes[0].body).not.toHaveProperty("actionUrl");
@@ -52,12 +54,16 @@ test("notification composer reports pending creation truth across languages and 
     await page.evaluate(lang => localStorage.setItem("koupreng.admin.lang", lang), lang);
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    await page.getByRole("button", { name: /^Send Notification$|^ផ្ញើសារជូនដំណឹង$/ }).click();
     for (const width of [320, 375, 390, 430, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await expect(page.locator("#notif-action-url")).toBeVisible();
+      await expect(composer.locator("#notif-title")).toBeVisible();
+      await expect(composer.locator("#notif-message")).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       if (info.project.name === "desktop-chromium") await page.screenshot({ path: info.outputPath(`notifications-${lang}-${width}.png`), fullPage: true });
     }
+    await page.keyboard.press("Escape");
+    await expect(composer).not.toBeVisible();
   }
   await page.evaluate(() => localStorage.setItem("koupreng.admin.lang", "en")); await page.reload();
   await expect(page.getByText(/No notifications found/)).toBeVisible();

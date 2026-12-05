@@ -4,7 +4,6 @@ import {
   Bot,
   Check,
   Crown,
-  DollarSign,
   EyeOff,
   Globe,
   Layers,
@@ -26,7 +25,6 @@ import {
   ErrorState,
   Loading,
   SearchInput,
-  StatCard,
   Toast,
 } from "../../shared/ui";
 import { useResource, useToast } from "../../shared/hooks";
@@ -41,6 +39,7 @@ import {
   toForm,
   toPayload,
 } from "./packageCatalogMeta";
+import "./package-catalog.css";
 
 export default function AdminPackagesPage() {
   const { lang, t } = useAdminLanguage();
@@ -247,7 +246,7 @@ export default function AdminPackagesPage() {
         }
       />
 
-      {/* Workspace Mode Switcher: Plans Catalog vs Customer Subscriptions */}
+
       <div
         className="inline-flex flex-wrap items-center gap-1 rounded-[var(--ui-radius-control)] border border-[var(--ui-theme-border)] bg-[var(--ui-theme-subtle)] p-1"
         role="tablist"
@@ -285,36 +284,14 @@ export default function AdminPackagesPage() {
         <CustomerSubscriptionsTab />
       ) : (
         <>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <StatCard
-              label={t("packages.allPackages", copy("All Packages", "កញ្ចប់ទាំងអស់"))}
-              value={String(stats.total)}
-              note={copy("Total tiers in system", "កញ្ចប់សេវាទាំងអស់ក្នុងប្រព័ន្ធ")}
-              icon={Layers}
-              tone="amber"
-            />
-            <StatCard
-              label={t("packages.activePackages", copy("Active", "សកម្ម (Active)"))}
-              value={String(stats.active)}
-              note={copy("Live & available", "កំពុងដំណើរការលើគេហទំព័រ")}
-              icon={Power}
-              tone="emerald"
-            />
-            <StatCard
-              label={t("packages.paidPackages", copy("Paid", "កញ្ចប់បង់ប្រាក់ (Paid)"))}
-              value={String(stats.paid)}
-              note={copy("Commercial tiers", "កញ្ចប់បង់ប្រាក់ពាណិជ្ជកម្ម")}
-              icon={DollarSign}
-              tone="cyan"
-            />
-            <StatCard
-              label={t("packages.freePackages", copy("Free", "ឥតគិតថ្លៃ (Free)"))}
-              value={String(stats.free)}
-              note={copy("Free starter tiers", "កញ្ចប់ឥតគិតថ្លៃសាកល្បង")}
-              icon={Sparkles}
-              tone="purple"
-            />
-          </div>
+          <dl className="package-catalog-register">
+            {[
+              [copy("Catalog plans", "កញ្ចប់ក្នុងបញ្ជី"), stats.total],
+              [copy("Available", "អាចប្រើបាន"), stats.active],
+              [copy("Paid tiers", "កញ្ចប់បង់ប្រាក់"), stats.paid],
+              [copy("Free tiers", "កញ្ចប់ឥតគិតថ្លៃ"), stats.free],
+            ].map(([label, count]) => <div key={label}><dt>{label}</dt><dd>{count}</dd></div>)}
+          </dl>
 
           <div className="card p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 w-full sm:w-auto flex-1">

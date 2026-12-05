@@ -24,6 +24,8 @@ import { ErrorInvestigationPanel } from "./ErrorInvestigationPanel";
 import { SqlDiagnosticsPanel } from "./SqlDiagnosticsPanel";
 import { ApiMonitorCommandPalette } from "./ApiMonitorCommandPalette";
 
+import { AdminModal } from "../../shared/ui";
+
 export default function ApiMonitorFeature() {
   const { lang, t } = useAdminLanguage();
 
@@ -176,11 +178,6 @@ export default function ApiMonitorFeature() {
               SSE · DEV
             </span>
           </div>
-          <p className="page-subtitle">
-            {lang === "km"
-              ? "ការតាមដានសំណើ HTTP, Waterfall, SQL Diagnostics និង QA Sessions"
-              : "Live HTTP request stream, waterfall timing, SQL diagnostics & QA sessions"}
-          </p>
         </div>
 
         {/* Quick Diagnostic Links & Tools */}
@@ -189,12 +186,12 @@ export default function ApiMonitorFeature() {
             type="button"
             onClick={() => setIsPaletteOpen(true)}
             className="btn btn-ghost btn-sm"
-            aria-label="Command Palette (Ctrl+K)"
+            aria-keyshortcuts="Control+K Meta+K"
             title="Command Palette (Ctrl+K)"
           >
             <Keyboard className="h-3.5 w-3.5 text-[var(--ui-theme-gold)]" aria-hidden="true" />
             <span>{lang === "km" ? "ស្វែងរក" : "Palette"}</span>
-            <kbd className="rounded bg-[var(--ka-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ka-text-muted)]">
+            <kbd aria-hidden="true" className="rounded bg-[var(--ka-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--ka-text-muted)]">
               Ctrl+K
             </kbd>
           </button>
@@ -444,50 +441,10 @@ export default function ApiMonitorFeature() {
         lang={lang}
       />
 
-      {/* Clear Telemetry Confirmation Modal */}
-      {isClearModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="clear-telemetry-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs"
-        >
-          <div className="w-full max-w-md rounded-2xl bg-[var(--ka-surface-1)] border border-[var(--ka-border-default)] p-6 shadow-xl space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-[var(--ui-theme-danger-soft)] text-[var(--ui-theme-danger)] flex items-center justify-center shrink-0">
-                <ShieldAlert className="h-5 w-5" />
-              </div>
-              <div>
-                <h4
-                  id="clear-telemetry-title"
-                  className="text-base font-bold text-[var(--ka-text)]"
-                >
-                  {lang === "km" ? "សម្អាតប្រវត្តិទិន្នន័យ API" : "Clear API Telemetry History"}
-                </h4>
-                <p className="text-xs text-[var(--ka-text-muted)] mt-0.5">
-                  {lang === "km"
-                    ? "ជ្រើសរើសជម្រើសសម្អាតទិន្នន័យ Telemetry"
-                    : "Select server purge or local buffer reset"}
-                </p>
-              </div>
-            </div>
-
-            <p className="text-xs text-[var(--ka-text-secondary)] leading-relaxed">
-              {lang === "km"
-                ? "ការសម្អាតប្រវត្តិលើ Server នឹងលុបទិន្នន័យ API telemetry សម្រាប់គ្រប់ Admin session ទាំងអស់។ អ្នកក៏អាចជ្រើសរើសសម្អាតតែផ្ទាំងទិដ្ឋភាពក្នុង browser របស់អ្នកបានផងដែរ។"
-                : "Clearing server history will permanently purge API telemetry for all active admin sessions on the server. Alternatively, you can clear only your local browser view."}
-            </p>
-
-            {clearError && (
-              <div
-                role="alert"
-                className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-xs text-rose-700 dark:text-rose-300"
-              >
-                {clearError}
-              </div>
-            )}
-
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-end gap-2">
+      <AdminModal open={isClearModalOpen} onClose={() => setIsClearModalOpen(false)} busy={clearBusy}
+        title={lang === "km" ? "សម្អាតប្រវត្តិទិន្នន័យ API" : "Clear API Telemetry History"}
+        icon={ShieldAlert}
+        footer={<>
               <button
                 type="button"
                 className="btn btn-ghost text-xs w-full sm:w-auto"
@@ -521,10 +478,23 @@ export default function ApiMonitorFeature() {
                   lang === "en" ? "Clear Server History" : "សម្អាតលើ Server"
                 )}
               </button>
-            </div>
-          </div>
-        </div>
-      )}
+        </>}>
+            <p className="text-xs text-[var(--ka-text-secondary)] leading-relaxed">
+              {lang === "km"
+                ? "ការសម្អាតប្រវត្តិលើ Server នឹងលុបទិន្នន័យ API telemetry សម្រាប់គ្រប់ Admin session ទាំងអស់។ អ្នកក៏អាចជ្រើសរើសសម្អាតតែផ្ទាំងទិដ្ឋភាពក្នុង browser របស់អ្នកបានផងដែរ។"
+                : "Clearing server history will permanently purge API telemetry for all active admin sessions on the server. Alternatively, you can clear only your local browser view."}
+            </p>
+
+            {clearError && (
+              <div
+                role="alert"
+                className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-xs text-rose-700 dark:text-rose-300"
+              >
+                {clearError}
+              </div>
+            )}
+
+      </AdminModal>
     </div>
   );
 }

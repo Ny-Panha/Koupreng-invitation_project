@@ -132,6 +132,12 @@ export async function installRouteContractFixtures(page, contract, {lang='en'}={
     if (p==='/api/v1/invitations/101/check-in/list') return reply(route,[]); // deliberate empty attendance
     if (p==='/api/v1/invitations/101/dashboard') return reply(route,{totalGuests:2,totalInvited:0,attending:1,declined:0,maybe:0,pending:1,deliverySent:0});
     if (p==='/api/v1/dashboard/summary') return reply(route,{totalInvitations:2,totalGuests:2,attending:1});
+    if (p==='/api/v1/templates/browse' && contract.group==='catalog') {
+      return reply(route,{items:uxTemplates,page:0,size:12,total:uxTemplates.length,totalPages:1});
+    }
+    if (p==='/api/v1/templates/version' && contract.group==='catalog') {
+      return reply(route,{version:'batch12-catalog'});
+    }
     if (p==='/api/v1/templates' && contract.group==='checkout') return reply(route,[{...uxTemplates[0],price:15,premium:true,checkoutEligible:true,checkoutAmount:'15.00',checkoutCurrency:'USD'}]);
     if (p==='/api/v1/templates/30' && contract.group==='checkout') return reply(route,{...uxTemplates[0],price:15,premium:true,checkoutEligible:true,checkoutAmount:'15.00',checkoutCurrency:'USD'});
     if (p==='/api/v1/template-payments/AUDIT') return reply(route,pendingOrder);

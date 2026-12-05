@@ -1,5 +1,6 @@
 import { RefreshStatus } from "../../shared/ui/AdminSkeleton";
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
   Bell,
@@ -22,7 +23,6 @@ import {
   FilterTabs,
   Loading,
   SearchInput,
-  StatCard,
   StatusBadge,
   Toast,
 } from "../../shared/ui";
@@ -30,6 +30,7 @@ import { useResource, useToast } from "../../shared/hooks";
 import { formatDateTime } from "../../shared/utils";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import adminManagementService from "../../shared/api/adminService";
+import "./notification-dispatch.css";
 
 const EMPTY_FORM = {
   audienceMode: "USER", // "USER" | "BROADCAST"
@@ -48,7 +49,15 @@ export default function AdminNotificationsPage() {
   );
   const [form, setForm] = useState(EMPTY_FORM);
   const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [params, setParams] = useSearchParams();
+  const selectedStatus = params.get("status");
+  const statusFilter = ["PENDING", "SENT", "DELIVERED", "FAILED", "READ"].includes(selectedStatus) ? selectedStatus : "ALL";
+  const setStatusFilter = (status) => {
+    const next = new URLSearchParams(params);
+    if (status === "ALL") next.delete("status");
+    else next.set("status", status);
+    setParams(next, { replace: true });
+  };
   const [channelFilter, setChannelFilter] = useState("ALL");
   const [busy, setBusy] = useState(false);
   const [showComposerModal, setShowComposerModal] = useState(false);
@@ -202,44 +211,30 @@ export default function AdminNotificationsPage() {
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-      <section className="rounded-[var(--ui-radius-panel)] bg-[#172723] p-5 text-[#eaf5f0]" aria-labelledby="failed-dispatch-title">
-        <div className="flex items-center gap-2">
-          <XCircle size={17} aria-hidden="true" />
-          <h2 id="failed-dispatch-title" className="text-sm font-semibold">{en ? "Failed deliveries" : "បរាជ័យការផ្ញើ"}</h2>
-        </div>
-        <p className="my-3 font-mono text-3xl font-semibold">{data ? channelMetrics.failed : "—"}</p>
-        <button type="button" className="min-h-9 text-start text-sm font-semibold text-[#a5e6d0] hover:underline"
-          disabled={!data} aria-pressed={statusFilter === "FAILED"}
-          onClick={() => { setChannelFilter("ALL"); setStatusFilter(statusFilter === "FAILED" ? "ALL" : "FAILED"); }}>
-          {en ? "Show failed dispatches" : "មើលការផ្ញើដែលបានបរាជ័យ"}
-        </button>
-      </section>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        <StatCard
-          label={en ? "Total Dispatches" : "ការផ្ញើសរុប"}
-          value={channelMetrics.total}
-          icon={Bell}
-          tone="bronze"
-        />
-        <StatCard
-          label="Telegram"
-          value={channelMetrics.telegram}
-          icon={Bot}
-          tone="cyan"
-        />
-        <StatCard
-          label={en ? "Email Channel" : "ប៉ុស្តិ៍អ៊ីមែល"}
-          value={channelMetrics.email}
-          icon={Mail}
-          tone="emerald"
-        />
-      </div>
-      </div>
+      <div className="notification-dispatch-grid">
+        <aside className="notification-channels" aria-label={en ? "Dispatch channels" : "ប៉ុស្តិ៍ផ្ញើ"}>
+          <h2>{en ? "Channels" : "ប៉ុស្តិ៍"}</h2>
+          {[
+            ["ALL", Bell, en ? "All dispatches" : "ការផ្ញើទាំងអស់", channelMetrics.total],
+            ["TELEGRAM", Bot, "Telegram", channelMetrics.telegram],
+            ["EMAIL", Mail, en ? "Email" : "អ៊ីមែល", channelMetrics.email],
+            ["SYSTEM", Bell, en ? "System" : "ប្រព័ន្ធ", (data || []).filter(item => item.channel === "SYSTEM").length],
+          ].map(([key, Icon, label, count]) => <button key={key} type="button" aria-pressed={channelFilter === key} onClick={() => setChannelFilter(key)}>
+            <Icon size={16} aria-hidden="true" /><span>{label}</span><strong>{count}</strong>
+          </button>)}
+        </aside>
 
-      <section className="card space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
+        <section className="card space-y-4 min-w-0">
+          <div className="notification-dispatch-header">
+            <h2>{en ? "Dispatch history" : "ប្រវត្តិការផ្ញើ"}</h2>
+            <button type="button" className="btn btn-ghost btn-sm" disabled={!data} aria-pressed={statusFilter === "FAILED"}
+              onClick={() => { setChannelFilter("ALL"); setStatusFilter(statusFilter === "FAILED" ? "ALL" : "FAILED"); }}>
+              <XCircle size={15} aria-hidden="true" />
+              <span>{en ? "Failed deliveries" : "បរាជ័យការផ្ញើ"}</span>
+              <strong>{channelMetrics.failed}</strong>
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <SearchInput
               value={query}
               onChange={(val) => setQuery(typeof val === "string" ? val : "")}
@@ -247,19 +242,6 @@ export default function AdminNotificationsPage() {
               placeholder={t("notifications.searchPlaceholder", "Search notifications...")}
               className="min-w-[220px]"
             />
-
-            <select
-              className="select text-xs"
-              value={channelFilter}
-              onChange={(e) => setChannelFilter(e.target.value)}
-              aria-label={t("notifications.channelLabel", "Channel")}
-            >
-              <option value="ALL">{t("notifications.channelAll", "All Channels")}</option>
-              <option value="SYSTEM">SYSTEM</option>
-              <option value="EMAIL">EMAIL</option>
-              <option value="TELEGRAM">TELEGRAM</option>
-            </select>
-          </div>
 
           <FilterTabs items={statusTabs} active={statusFilter} onChange={setStatusFilter} />
         </div>
@@ -322,9 +304,9 @@ export default function AdminNotificationsPage() {
                     <td className="text-xs">
                       {item.recipientEmail ? (
                         <span className="text-[var(--ka-text)]">{item.recipientEmail}</span>
-                      ) : item.recipientId ? (
+                      ) : (item.recipientId ?? item.userId) != null ? (
                         <span className="font-mono text-[var(--ka-text-muted)]">
-                          User #{item.recipientId}
+                          {en ? "User" : "អ្នកប្រើប្រាស់"} #{item.recipientId ?? item.userId}
                         </span>
                       ) : (
                         <StatusBadge
@@ -356,7 +338,8 @@ export default function AdminNotificationsPage() {
             </table>
           </div>
         )}
-      </section>
+        </section>
+      </div>
 
       <AdminModal
         open={showComposerModal}
@@ -397,6 +380,7 @@ export default function AdminNotificationsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <button
                 type="button"
+                aria-pressed={form.audienceMode === "USER"}
                 onClick={() => setField("audienceMode", "USER")}
                 className={`flex items-center gap-2.5 p-3 rounded-[var(--ka-radius-md)] border text-left transition-colors cursor-pointer ${
                   form.audienceMode === "USER"
@@ -412,6 +396,7 @@ export default function AdminNotificationsPage() {
 
               <button
                 type="button"
+                aria-pressed={form.audienceMode === "BROADCAST"}
                 onClick={() => setField("audienceMode", "BROADCAST")}
                 className={`flex items-center gap-2.5 p-3 rounded-[var(--ka-radius-md)] border text-left transition-colors cursor-pointer ${
                   form.audienceMode === "BROADCAST"

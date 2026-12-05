@@ -9,7 +9,6 @@ import {
   Gift,
   LayoutGrid,
   List,
-  Palette,
   Plus,
   RefreshCw,
   SlidersHorizontal,
@@ -31,13 +30,13 @@ import {
   ErrorState,
   Loading,
   SearchInput,
-  StatCard,
   StatusBadge,
   Toast,
 } from "../../shared/ui";
 import { RefreshStatus } from "../../shared/ui/AdminSkeleton";
 import { USER_APP_URL } from "../../shared/config/runtime";
 import TemplateThumbnail from "./TemplateThumbnail";
+import "./catalog-workbench.css";
 
 const hasDraft = (template) => template.status === "DRAFT" || Boolean(template.hasUnpublishedDraft);
 
@@ -347,46 +346,22 @@ export default function AdminTemplatesPage() {
         }
       />
 
-      <section className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" aria-label={copy("Catalog activity", "សកម្មភាពបញ្ជីគំរូ")}>
-        <div className="flex flex-col justify-between gap-4 rounded-[var(--ui-radius-panel)] bg-[#172723] p-5 text-[#eaf5f0]">
-          <h2 className="flex items-center gap-2 text-sm font-semibold">
-            <Edit3 size={16} aria-hidden="true" />
-            {copy("Drafts to review", "ព្រាងដែលត្រូវពិនិត្យ")}
-          </h2>
-          <p className="font-mono text-3xl font-semibold">{data ? stats.drafts : "—"}</p>
-          <button type="button" className="min-h-9 w-fit text-sm font-semibold text-[#a5e6d0] hover:underline"
-            disabled={!data} aria-pressed={statusFilter === "UNPUBLISHED"}
-            onClick={() => { setQuery(""); setTypeFilter("ALL"); setCategoryFilter("ALL"); setStatusFilter(statusFilter === "UNPUBLISHED" ? "ALL" : "UNPUBLISHED"); }}>
-            {copy("Show unpublished changes", "មើលការកែប្រែដែលមិនទាន់ផ្សាយ")}
-          </button>
-        </div>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard
-          label={copy("All Templates", "គំរូទាំងអស់")}
-          value={stats.total}
-          icon={Palette}
-          tone="bronze"
-        />
-        <StatCard
-          label={copy("Premium Suites", "គំរូ Premium")}
-          value={stats.premium}
-          icon={Crown}
-          tone="purple"
-        />
-        <StatCard
-          label={copy("Free Suites", "គំរូឥតគិតថ្លៃ")}
-          value={stats.free}
-          icon={Gift}
-          tone="emerald"
-        />
-        <StatCard
-          label={copy("Active Published", "កំពុងដំណើរការ")}
-          value={stats.active}
-          icon={CheckCircle2}
-          tone="cyan"
-        />
-        </div>
-      </section>
+      <div className="catalog-editing-bar">
+        <button type="button" disabled={!data} aria-pressed={statusFilter === "UNPUBLISHED"}
+          onClick={() => { setQuery(""); setTypeFilter("ALL"); setCategoryFilter("ALL"); setStatusFilter(statusFilter === "UNPUBLISHED" ? "ALL" : "UNPUBLISHED"); }}>
+          <Edit3 size={18} aria-hidden="true" />
+          <span>{copy("Unpublished changes", "ការកែប្រែមិនទាន់ផ្សាយ")}</span>
+          <strong>{data ? stats.drafts : "—"}</strong>
+        </button>
+        <dl aria-label={copy("Catalog activity", "សកម្មភាពបញ្ជីគំរូ")}>
+          {[
+            [copy("Templates", "គំរូ"), stats.total],
+            [copy("Published", "បានផ្សាយ"), stats.active],
+            [copy("Premium", "ប្រណីត"), stats.premium],
+            [copy("Free", "ឥតគិតថ្លៃ"), stats.free],
+          ].map(([label, count]) => <div key={label}><dt>{label}</dt><dd>{count}</dd></div>)}
+        </dl>
+      </div>
 
       <section className="card">
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 flex-wrap">

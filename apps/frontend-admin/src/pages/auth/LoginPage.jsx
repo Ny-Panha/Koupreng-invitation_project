@@ -52,23 +52,24 @@ export default function LoginPage() {
   return (
     <main className="admin-login" lang={lang}>
       <div className="admin-login-container">
-        <div className="admin-login-topbar">
-          <span className="admin-login-os-tag">SILK OS · ADMIN</span>
-          <div className="admin-login-language" role="group" aria-label={isKm ? "ជ្រើសរើសភាសា" : "Language selection"}>
-            <button type="button" onClick={() => language?.setLang("km")} aria-pressed={isKm} lang="km">
-              ខ្មែរ
-            </button>
-            <span aria-hidden="true">/</span>
-            <button type="button" onClick={() => language?.setLang("en")} aria-pressed={!isKm} lang="en">
-              EN
-            </button>
+        <div className="admin-login-identity">
+          <div className="admin-login-topbar">
+            <div className="admin-login-language" role="group" aria-label={isKm ? "ជ្រើសរើសភាសា" : "Language selection"}>
+              <button type="button" onClick={() => language?.setLang("km")} aria-pressed={isKm} lang="km">
+                ខ្មែរ
+              </button>
+              <span aria-hidden="true">/</span>
+              <button type="button" onClick={() => language?.setLang("en")} aria-pressed={!isKm} lang="en">
+                EN
+              </button>
+            </div>
           </div>
+
+          <a href={USER_APP_URL} className="admin-login-brand" aria-label={isKm ? "គូព្រេង · ទំព័រដើម" : "Koupreng · Home"}>
+            <BrandLogo variant="auth" priority decorative />
+          </a>
+
         </div>
-
-        <a href={USER_APP_URL} className="admin-login-brand" aria-label={isKm ? "គូព្រេង · ទំព័រដើម" : "Koupreng · Home"}>
-          <BrandLogo variant="auth" priority decorative />
-        </a>
-
         <section className="admin-login-card" aria-labelledby="admin-login-title">
           <header className="admin-login-header">
             <p className="admin-login-badge">

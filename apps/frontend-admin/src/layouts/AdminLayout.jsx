@@ -128,7 +128,7 @@ export default function AdminLayout() {
   const toggleCollapse = useCallback(() => setCollapsed((v) => !v), []);
 
   return (
-    <div className={`admin-shell ${collapsed ? "is-sidebar-collapsed" : ""}`}>
+    <div className="admin-shell">
       <a className="admin-skip-link" href="#admin-main">
         {lang === "en" ? "Skip to content" : "រំលងទៅមាតិកា"}
       </a>

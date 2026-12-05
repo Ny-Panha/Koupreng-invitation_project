@@ -2,9 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
-  Banknote,
-  CheckCircle2,
-  Clock,
   Download,
   ExternalLink,
   Eye,
@@ -12,7 +9,6 @@ import {
   RefreshCw,
   ShieldAlert,
   ShieldCheck,
-  XCircle,
 } from "lucide-react";
 import {
   ActionButton,
@@ -23,7 +19,6 @@ import {
   ErrorState,
   Loading,
   SearchInput,
-  StatCard,
   Toast,
 } from "../../shared/ui";
 import { RefreshStatus } from "../../shared/ui/AdminSkeleton";
@@ -360,70 +355,26 @@ export default function AdminPaymentsPage() {
           </div>
         </dl>
       </section>
-      <section className="payment-overview-counts" aria-label={copy("Order status totals", "ចំនួនបញ្ជាទិញតាមស្ថានភាព")}>
-        <StatCard
-          label={t("payments.statTotal", "Total")}
-          value={String(totals.total)}
-          note={copy("Recorded template & subscription orders", "ការបញ្ជាទិញគំរូ និងកញ្ចប់សរុប")}
-          icon={Banknote}
-          tone="amber"
-        />
-        <StatCard
-          label={t("payments.statPending", "Pending")}
-          value={String(totals.pending)}
-          note={
-            totals.review > 0
-              ? copy(`${totals.review} flagged for manual check`, `${totals.review} ត្រូវការផ្ទៀងផ្ទាត់`)
-              : copy("Awaiting settlement signal", "កំពុងរង់ចាំការបញ្ជាក់")
-          }
-          icon={Clock}
-          tone="amber"
-        />
-        <StatCard
-          label={t("payments.statPaid", "Paid")}
-          value={String(totals.paid)}
-          note={copy("Confirmed & fulfilled", "បានបញ្ជាក់ និងបើកសិទ្ធិ")}
-          icon={CheckCircle2}
-          tone="emerald"
-        />
-        <StatCard
-          label={t("payments.statFailed", "Failed")}
-          value={String(totals.failed)}
-          note={copy("Rejected, cancelled, or expired", "បរាជ័យ បោះបង់ ឬផុតកំណត់")}
-          icon={XCircle}
-          tone="rose"
-        />
+      <section className="payment-order-queue" aria-labelledby="payment-orders-title">
+        <h2 id="payment-orders-title">{copy("Order queue", "ជួរបញ្ជាទិញ")}</h2>
+        <div className="payment-state-list" role="group" aria-label={t("payments.statusFilters", "Filter payments by status")}>
+          {[
+            ["ALL", copy("All orders", "បញ្ជាទិញទាំងអស់"), totals.total],
+            ["REVIEW", copy("Review required", "ត្រូវការផ្ទៀងផ្ទាត់"), totals.review],
+            ["PENDING", copy("Pending", "កំពុងរង់ចាំ"), totals.pending],
+            ["PAID", copy("Paid", "បានទូទាត់"), totals.paid],
+            ["FAILED", copy("Failed / expired", "បរាជ័យ / ផុតកំណត់"), totals.failed],
+          ].map(([value, label, total]) => <button type="button" key={value}
+            aria-pressed={statusFilter === value} onClick={() => handleStatusChange(value)}>
+            <span>{label}</span><strong>{total}</strong>
+          </button>)}
+        </div>
       </section>
-
       </div>
 
       <section className="card space-y-4">
         <div className="toolbar flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div
-            className="flex flex-wrap gap-1.5"
-            role="tablist"
-            aria-label={t("payments.statusFilters", "Filter payments by status")}
-          >
-            {[
-              ["ALL", lang === "en" ? `All (${totals.total})` : `ទាំងអស់ (${totals.total})`],
-              ["PENDING", lang === "en" ? `Pending (${totals.pending})` : `កំពុងរង់ចាំ (${totals.pending})`],
-              ["REVIEW", lang === "en" ? `Review Required (${totals.review})` : `ត្រូវការផ្ទៀងផ្ទាត់ (${totals.review})`],
-              ["PAID", lang === "en" ? `Paid (${totals.paid})` : `បានទូទាត់ (${totals.paid})`],
-              ["FAILED", lang === "en" ? `Failed / Expired (${totals.failed})` : `បរាជ័យ / ផុតកំណត់ (${totals.failed})`],
-            ].map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                aria-selected={statusFilter === value}
-                className={`btn btn-sm ${statusFilter === value ? "btn-primary" : "btn-ghost"}`}
-                onClick={() => handleStatusChange(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
+          <h2>{copy("Matching transactions", "ប្រតិបត្តិការដែលត្រូវគ្នា")}</h2>
           <div className="w-full lg:w-72">
             <SearchInput
               value={query}

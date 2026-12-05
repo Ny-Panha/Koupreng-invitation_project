@@ -129,3 +129,11 @@
 @media(min-width:1100px){.tg-sidebar{display:flex;flex-direction:column;position:sticky;top:20px;flex:0 0 215px;margin:34px 0 0 24px;padding:0 18px 0 0;border-right:1px solid var(--tg-line);gap:4px}.tg-sidebar button{justify-content:flex-start;border:0;background:transparent;font-size:12px;padding:10px 12px}.tg-sidebar button.is-current{color:var(--tg-accent);background:var(--tg-accent-soft)}.tg-bottom-nav{display:none}.tg-main{padding-bottom:60px}}
 @media(max-width:380px){.tg-quick-actions{gap:8px}.tg-quick-actions button{font-size:12px;padding:10px;gap:7px}.tg-action-icon{width:27px;height:34px}.tg-quick-actions button>svg{display:none}.tg-panel{padding:17px}.tg-brand small{max-width:155px;font-size:10px}.tg-pagination button{font-size:10px}.tg-settings fieldset{gap:9px;padding:9px}}
 @media(prefers-reduced-motion:reduce){.tg-experience *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.tg-experience.tg-admin[lang=en] { font-family: var(--ui-font-management), TGKhmer, sans-serif; }
+.tg-admin .tg-metrics { gap: 0; border-block: 1px solid var(--tg-line); }
+.tg-admin .tg-metrics > div { border: 0; border-radius: 0; padding: 10px 14px; }
+.tg-admin .tg-metrics > div + div { border-inline-start: 1px solid var(--tg-line); }
+.tg-admin .tg-metrics dd { font: 650 clamp(20px, 4vw, 28px)/1.4 var(--ui-font-mono), monospace; }
+.tg-admin .tg-quick-actions button { min-height: 52px; border-radius: 5px; }
+.tg-admin .tg-quick-actions .tg-action-icon { background: transparent; }

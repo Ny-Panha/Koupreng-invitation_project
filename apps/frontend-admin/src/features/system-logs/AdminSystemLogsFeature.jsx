@@ -25,6 +25,8 @@ function isAccessAudit(action) {
     || action.startsWith("ADMIN_SUBSCRIPTION_");
 }
 
+import "./audit-workspace.css";
+
 export default function AdminSystemLogsPage() {
   const { lang, t } = useAdminLanguage();
   const { data, loading, refreshing, error, reload } = useResource(
@@ -101,8 +103,8 @@ export default function AdminSystemLogsPage() {
         }
       />
 
-      <section className="card space-y-4">
-        <div className="flex flex-wrap items-center gap-2 border-b border-[var(--ui-theme-border)] pb-3" role="group"
+      <div className="audit-workspace">
+        <div className="audit-workspace-switches" role="group"
           aria-label={lang === "en" ? "Audit view" : "ទិដ្ឋភាពសវនកម្ម"}>
           <button type="button" className="btn btn-ghost btn-sm" aria-pressed={actionFilter === "ALL"} onClick={resetFilters}>
             {lang === "en" ? "All audit events" : "ព្រឹត្តិការណ៍សវនកម្មទាំងអស់"}
@@ -113,7 +115,7 @@ export default function AdminSystemLogsPage() {
             {lang === "en" ? "Account and plan changes" : "ការផ្លាស់ប្តូរគណនី និងកញ្ចប់"}
           </button>
         </div>
-        {/* Filters Toolbar */}
+        <section className="card space-y-4 min-w-0" aria-label={lang === "en" ? "Audit event history" : "ប្រវត្តិព្រឹត្តិការណ៍សវនកម្ម"}>
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="min-w-[220px] sm:min-w-[280px]">
@@ -309,7 +311,8 @@ export default function AdminSystemLogsPage() {
             </table>
           </div>
         )}
-      </section>
+        </section>
+      </div>
 
       <DetailDrawer
         open={Boolean(activeLog)}

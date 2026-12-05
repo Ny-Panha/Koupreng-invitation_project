@@ -18,8 +18,12 @@ export default function CustomerAccessDialog({ mode, customer, subscriptions = [
   const current = subscriptions.find(item => item.active && item.paymentStatus === "PAID")
     || subscriptions.find(item => item.active);
   const currentGrant = current?.grantSource === "ADMIN_GRANT";
-  const scheduled = subscriptions.some(item => item.grantSource === "ADMIN_GRANT" && item.status === "SCHEDULED");
-  const [action, setAction] = useState(current && !currentGrant ? "SCHEDULE_AFTER_CURRENT" : "GRANT_IMMEDIATE");
+  const scheduled = subscriptions.find(item => item.grantSource === "ADMIN_GRANT" && item.status === "SCHEDULED");
+  const [action, setAction] = useState(() => {
+    if (!current || currentGrant) return "GRANT_IMMEDIATE";
+    if (scheduled) return "REVOKE";
+    return current.endDate ? "SCHEDULE_AFTER_CURRENT" : "";
+  });
   const [form, setForm] = useState(initial);
   const [receipt, setReceipt] = useState(null);
   const [visible, setVisible] = useState(false);
@@ -31,9 +35,9 @@ export default function CustomerAccessDialog({ mode, customer, subscriptions = [
   const formId = useId();
   const catalog = useResource(reset ? emptyCatalog : api.grantCatalog);
   const selectedPlan = catalog.data?.find(item => String(item.id) === form.plan);
-  const isReplacement = grant && !["EXTEND", "REVOKE"].includes(action);
-  const needsReason = reset || grant || Boolean(form.plan);
-  const needsDuration = (grant && action !== "REVOKE") || (create && Boolean(form.plan));
+  const isReplacement = grant && ["GRANT_IMMEDIATE", "SCHEDULE_AFTER_CURRENT"].includes(action);
+  const needsReason = reset || (grant && Boolean(action)) || Boolean(form.plan);
+  const needsDuration = (grant && Boolean(action) && action !== "REVOKE") || (create && Boolean(form.plan));
   const title = create ? copy("Create customer", "បង្កើតអតិថិជន")
     : reset ? copy("Reset activation", "កំណត់ការធ្វើឱ្យសកម្មឡើងវិញ")
       : copy("Manage subscription access", "គ្រប់គ្រងសិទ្ធិជាវ");
@@ -121,7 +125,7 @@ export default function CustomerAccessDialog({ mode, customer, subscriptions = [
   return <AdminModal open onClose={onClose} title={receipt ? copy("Activation receipt", "បង្កាន់ដៃគណនី") : title}
     icon={receipt ? Check : icon} busy={busy} dirty={!receipt && Boolean(form.name || form.email || form.phone || form.password || form.reason)}
     footer={<><ActionButton variant="ghost" onClick={onClose} disabled={busy}>{receipt ? copy("Done", "រួចរាល់") : copy("Cancel", "បោះបង់")}</ActionButton>
-      {!receipt && <ActionButton variant="primary" type="submit" form={formId} disabled={busy}>
+      {!receipt && <ActionButton variant="primary" type="submit" form={formId} disabled={busy || (grant && !action) || (isReplacement && !catalog.data?.length)}>
         {busy ? copy("Saving…", "កំពុងរក្សាទុក…") : create ? title : reset ? copy("Issue password", "ចេញពាក្យសម្ងាត់") : copy("Save access", "រក្សាទុកសិទ្ធិ")}
       </ActionButton>}</>}>
     {receipt ? <section className="customer-receipt">
@@ -143,12 +147,16 @@ export default function CustomerAccessDialog({ mode, customer, subscriptions = [
       {message && <p role="status">{message}</p>}
     </section> : <form id={formId} onSubmit={submit} className="customer-access-form">
       {customer && <div className="customer-access-identity"><strong>{customer.fullName || customer.email || customer.phone}</strong>
-        <span>{current?.packageName || copy("No active subscription", "គ្មានការជាវសកម្ម")}</span></div>}
-      {create && <><label>{copy("Full name", "ឈ្មោះពេញ")}<input className="input" required maxLength={120} value={form.name} onChange={update("name")} /></label>
+        <span>{current?.packageName || copy("No active subscription", "គ្មានការជាវសកម្ម")}
+          {current && <small>{currentGrant ? copy("Complimentary", "ឥតគិតថ្លៃ") : copy("Paid", "បានបង់ប្រាក់")}
+            {current.endDate && ` · ${formatDateTime(current.endDate, lang)}`}</small>}
+          {scheduled && <small>{copy("Scheduled", "បានកំណត់ពេល")} · {scheduled.packageName} · {formatDateTime(scheduled.startDate, lang)}</small>}
+        </span></div>}
+      {create && <fieldset><legend>{copy("Sign-in details", "ព័ត៌មានចូលគណនី")}</legend><label>{copy("Full name", "ឈ្មោះពេញ")}<input className="input" required maxLength={120} value={form.name} onChange={update("name")} /></label>
         <div className="customer-access-grid">
-          <label>{copy("Email", "អ៊ីមែល")}<input className="input" type="email" maxLength={255} value={form.email} onChange={update("email")} /></label>
-          <label>{copy("Phone", "ទូរសព្ទ")}<input className="input" type="tel" maxLength={30} value={form.phone} onChange={update("phone")} placeholder="+855" /></label>
-        </div></>}
+          <label>{copy("Email", "អ៊ីមែល")}<input className="input" type="email" autoComplete="email" maxLength={255} value={form.email} onChange={update("email")} /></label>
+          <label>{copy("Phone", "ទូរសព្ទ")}<input className="input" type="tel" maxLength={30} value={form.phone} onChange={update("phone")} placeholder="+855" autoComplete="tel" /></label>
+        </div></fieldset>}
       {(create || reset) && <div className="customer-credential-options">
         <KeyRound size={16} aria-hidden="true" /><div><strong>{copy("Temporary password", "ពាក្យសម្ងាត់បណ្ដោះអាសន្ន")}</strong>
           <small>{copy("Valid for 24 hours. The customer chooses a new password on first sign-in.", "មានសុពលភាព ២៤ ម៉ោង។ អតិថិជនត្រូវកំណត់ពាក្យសម្ងាត់ថ្មីនៅពេលចូលលើកដំបូង។")}</small></div>
@@ -157,22 +165,32 @@ export default function CustomerAccessDialog({ mode, customer, subscriptions = [
       </div>}
       {form.manual && <label>{copy("Temporary password", "ពាក្យសម្ងាត់បណ្ដោះអាសន្ន")}<input className="input" type="password" autoComplete="new-password"
         required minLength={8} maxLength={72} value={form.password} onChange={update("password")} /></label>}
-      {grant && <label>{copy("Access change", "ការផ្លាស់ប្ដូរសិទ្ធិ")}<select className="input" value={action} onChange={planAction}>
+      {grant && (action ? <label>{copy("Access change", "ការផ្លាស់ប្ដូរសិទ្ធិ")}<select className="input" value={action} onChange={planAction}>
         {(!current || currentGrant) && <option value="GRANT_IMMEDIATE">{copy(current ? "Replace grant now" : "Grant access now", "ផ្តល់សិទ្ធិឥឡូវនេះ")}</option>}
-        {current && (!currentGrant || current.endDate) && <option value="SCHEDULE_AFTER_CURRENT">
+        {current?.endDate && !scheduled && <option value="SCHEDULE_AFTER_CURRENT">
           {currentGrant ? copy("Start after current grant ends", "ចាប់ផ្តើមក្រោយសិទ្ធិបច្ចុប្បន្នផុតកំណត់")
             : copy("Start after paid access ends", "ចាប់ផ្តើមក្រោយការជាវបង់ប្រាក់ផុតកំណត់")}
         </option>}
         {currentGrant && <option value="EXTEND">{copy("Extend grant", "ពន្យារសិទ្ធិ")}</option>}
-        {(currentGrant || scheduled) && <option value="REVOKE">{copy("Revoke complimentary access", "ដកសិទ្ធិឥតគិតថ្លៃ")}</option>}
-      </select></label>}
-      {(create || isReplacement) && <label><span id={`${formId}-plan`}>{copy("Complimentary plan", "កញ្ចប់ឥតគិតថ្លៃ")}</span>
-        <select aria-labelledby={`${formId}-plan`} className="input" required={isReplacement} value={form.plan} onChange={update("plan")} disabled={catalog.loading}>
-          <option value="">{catalog.loading ? copy("Loading plans…", "កំពុងផ្ទុកកញ្ចប់…")
-            : create ? copy("Keep standard access", "រក្សាសិទ្ធិស្តង់ដារ") : copy("Select a plan", "ជ្រើសរើសកញ្ចប់")}</option>
-          {catalog.data?.map(plan => <option key={plan.id} value={plan.id}>{plan.packageName}</option>)}
-        </select>
-      </label>}
+        {(currentGrant || scheduled) && <option value="REVOKE">{scheduled ? copy("Cancel scheduled access", "បោះបង់សិទ្ធិដែលបានកំណត់ពេល")
+          : copy("Revoke complimentary access", "ដកសិទ្ធិឥតគិតថ្លៃ")}</option>}
+      </select></label> : <p className="customer-muted">{copy("Paid access has no expiration date.", "សិទ្ធិបង់ប្រាក់គ្មានថ្ងៃផុតកំណត់។")}</p>)}
+      {(create || isReplacement) && <fieldset disabled={catalog.loading}>
+        <legend>{copy("Complimentary plan", "កញ្ចប់ឥតគិតថ្លៃ")}</legend>
+        {catalog.loading ? <p className="customer-muted" role="status">{copy("Loading plans…", "កំពុងផ្ទុកកញ្ចប់…")}</p>
+          : <div className="customer-tier-options">
+            {create && <label className="customer-tier">
+              <input type="radio" name={`${formId}-plan`} value="" checked={!form.plan} onChange={update("plan")} />
+              {copy("Standard access", "សិទ្ធិស្តង់ដារ")}
+            </label>}
+            {catalog.data?.map(plan => <label className="customer-tier" key={plan.id}>
+              <input type="radio" name={`${formId}-plan`} required={isReplacement} value={plan.id}
+                checked={form.plan === String(plan.id)} onChange={update("plan")} />
+              {plan.packageName}
+              {plan.durationDays > 0 && <small>{plan.durationDays} {copy("days", "ថ្ងៃ")}</small>}
+            </label>)}
+          </div>}
+      </fieldset>}
       {(create || isReplacement) && !catalog.loading && !catalog.data?.length && <p className="customer-muted">
         {copy("No eligible plans available.", "មិនមានកញ្ចប់សម្រាប់ផ្តល់សិទ្ធិទេ។")} <Link to="/packages">{copy("Open packages", "បើកកញ្ចប់")}</Link>
       </p>}

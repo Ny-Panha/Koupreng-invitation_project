@@ -58,17 +58,12 @@ export default function ActionCenterPanel({ alertsReport, recentPayments = [], l
   }
 
   return (
-    <section className="dashboard-panel" aria-labelledby="dashboard-action-center-title">
+    <section className="dashboard-panel dashboard-priority-panel" aria-labelledby="dashboard-action-center-title">
       <div className="dashboard-panel-header">
         <div>
           <h2 id="dashboard-action-center-title">
             {en ? "Action Center" : "មជ្ឈមណ្ឌលសកម្មភាព"}
           </h2>
-          <p>
-            {en
-              ? "Server-verified operational queues requiring review or retry."
-              : "ជួររង់ចាំការត្រួតពិនិត្យ និងដោះស្រាយដែលផ្អែកលើទិន្នន័យម៉ាស៊ីនមេ។"}
-          </p>
         </div>
         <span className="dashboard-period tabular-nums">
           {loading && !alertsReport
