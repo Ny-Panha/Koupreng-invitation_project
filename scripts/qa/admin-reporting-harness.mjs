@@ -40,6 +40,20 @@ const evidence = {
   failedRequests: [],
 };
 const token = `${Buffer.from('{"alg":"none"}').toString("base64url")}.${Buffer.from(JSON.stringify({ sub: "1", exp: Math.floor(Date.now() / 1000) + 3600 })).toString("base64url")}.fixture`;
+async function chooseReport(page, code) {
+  const navigation = page.locator(".management-reports").getByRole("navigation");
+  await navigation.waitFor();
+  const selector = navigation.getByRole("combobox");
+  if (await selector.isVisible()) {
+    await selector.selectOption(code);
+    await expect(selector).toHaveValue(code);
+  } else {
+    const tab = navigation.locator(`button[data-code="${code}"]`);
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-current", "page");
+  }
+}
+
 // Match the current accessible export drawer, including its real action controls.
 async function exportDialog(page) {
   await page.getByRole("button", { name: "Export report", exact: true }).click();
@@ -191,6 +205,7 @@ export {
   evidence,
   directory,
   origin,
+  chooseReport,
   exportDialog,
   expect,
   settleMotion,
