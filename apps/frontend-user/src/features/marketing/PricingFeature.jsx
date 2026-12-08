@@ -13,7 +13,6 @@ import {
   AccordionItem,
   AccordionTrigger,
   AccordionContent,
-  Aurora,
   BlurText,
   FadeContent,
   Magnet,
@@ -21,6 +20,8 @@ import {
   SpotlightCard,
   StarBorder,
 } from "@/shared/ui/vendor";
+import { CeremonialDivider, KbachCornerOrnament, KouprengCrestMark } from "@/shared/ui/KouprengOrnaments";
+import AtelierBackdrop from "./components/AtelierBackdrop";
 import "./MarketingPages.css";
 
 export default function PricingFeature() {
@@ -91,12 +92,11 @@ export default function PricingFeature() {
     : -1;
 
   return <div className="kp-product-page kp-plans-page" lang={lang}>
-    <div className="kp-plans-aurora-wrap">
-      <Aurora variant="silk" opacity={0.44} />
-    </div>
+    <AtelierBackdrop variant="pricing" />
     <header className="kp-page-intro kp-plans-intro">
       <div className="kp-plans-intro-copy">
-        <p className="kp-page-label">
+        <p className="kp-page-label kp-page-label--crest">
+          <KouprengCrestMark size={18} />
           <ShinyText text={copy("តម្លៃ និងកញ្ចប់សេវាកម្ម", "Packages & pricing")} speed={5.5} />
         </p>
         <h1>
@@ -111,20 +111,20 @@ export default function PricingFeature() {
           <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
       </div>
-      <ul className="kp-plans-trust-list" aria-label={copy("ចំណុចទុកចិត្ត", "Service standards")}>
+      <SpotlightCard as="ul" className="kp-plans-trust-list" aria-label={copy("ចំណុចទុកចិត្ត", "Service standards")}>
         <li>
-          <Eye size={16} aria-hidden="true" />
+          <span className="kp-trust-icon" aria-hidden="true"><Eye size={15} /></span>
           <span>{copy("មើលគំរូធៀបពេញលេញជាមុនបានដោយសេរី", "Preview complete designs before choosing")}</span>
         </li>
         <li>
-          <CreditCard size={16} aria-hidden="true" />
+          <span className="kp-trust-icon" aria-hidden="true"><CreditCard size={15} /></span>
           <span>{copy("ទូទាត់តាម ABA PayWay ដោយមានការផ្ទៀងផ្ទាត់ត្រឹមត្រូវ", "Verified ABA PayWay confirmation")}</span>
         </li>
         <li>
-          <ShieldCheck size={16} aria-hidden="true" />
-          <span>{copy("តម្លៃជា USD ឬ KHR ច្បាស់លាស់ គ្មានការបวกថ្លៃបន្ថែមលាក់កំបាំង", "Clear USD or KHR pricing with zero hidden fees")}</span>
+          <span className="kp-trust-icon" aria-hidden="true"><ShieldCheck size={15} /></span>
+          <span>{copy("តម្លៃជា USD ឬ KHR ច្បាស់លាស់ គ្មានការបូកថ្លៃបន្ថែមលាក់កំបាំង", "Clear USD or KHR pricing with zero hidden fees")}</span>
         </li>
-      </ul>
+      </SpotlightCard>
     </header>
 
     <section className="kp-page-section" aria-label={copy("កញ្ចប់បច្ចុប្បន្ន", "Current packages")}>
@@ -174,6 +174,7 @@ export default function PricingFeature() {
                 className={`kp-plan-card${isFeatured ? " kp-plan-card--featured" : ""}${isCurrentPlan ? " kp-plan-card--current" : ""}`}
               >
                 <div>
+                  {isFeatured && <KbachCornerOrnament corner="top-right" size={28} className="kp-plan-corner kp-plan-corner--tr" />}
                   <div className="kp-plan-card-top">
                     <h3>{plan.packageName || plan.code}</h3>
                     {isCurrentPlan ? (
@@ -234,14 +235,22 @@ export default function PricingFeature() {
             <thead>
               <tr>
                 <th scope="col">{copy("ព័ត៌មាន", "Details")}</th>
-                {plans.map((plan, index) => <th scope="col" key={plan.id || index}>{plan.packageName || plan.code}</th>)}
+                {plans.map((plan, index) => (
+                  <th scope="col" key={plan.id || index} className={index === featuredPlanIndex ? "kp-compare-col--featured" : undefined}>
+                    {plan.packageName || plan.code}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
               {rows.map(([key, label, boolean]) => (
                 <tr key={key}>
                   <th scope="row">{label}</th>
-                  {plans.map((plan, index) => <td key={plan.id || index}><span>{value(plan, key, boolean)}</span></td>)}
+                  {plans.map((plan, index) => (
+                    <td key={plan.id || index} className={index === featuredPlanIndex ? "kp-compare-col--featured" : undefined}>
+                      <span>{value(plan, key, boolean)}</span>
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
@@ -265,6 +274,8 @@ export default function PricingFeature() {
       </section>
     )}
 
+    <div className="kp-chapter-divider kp-pricing-divider" aria-hidden="true"><CeremonialDivider /></div>
+
     <PricingFactors copy={copy} />
 
     <section className="kp-page-section kp-access-note">
@@ -285,7 +296,8 @@ export default function PricingFeature() {
       </div>
     </section>
 
-    <section className="kp-guidance-strip">
+    <SpotlightCard as="section" className="kp-guidance-strip">
+      <KbachCornerOrnament corner="top-left" size={26} className="kp-guidance-corner kp-guidance-corner--tl" />
       <div>
         <h2>{copy("មិនប្រាកដថាកញ្ចប់ណាត្រូវនឹងកម្មវិធីរបស់អ្នកមែនទេ?", "Planning something specific?")}</h2>
         <p>{copy("ប្រាប់យើងអំពីចំនួនភ្ញៀវ និងតម្រូវការពិធីរបស់អ្នក ដើម្បីទទួលបានការណែនាំ។", "Tell us about your event and the tools you need.")}</p>
@@ -296,6 +308,6 @@ export default function PricingFeature() {
           <ArrowUpRight size={18} aria-hidden="true" />
         </Link>
       </Magnet>
-    </section>
+    </SpotlightCard>
   </div>;
 }

@@ -300,21 +300,9 @@
   }
 }
 
-/* V2 Pricing Editorial Polish */
+/* V2/V3 Pricing Editorial Polish */
 .kp-plans-page {
   position: relative;
-}
-.kp-plans-aurora-wrap {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 400px;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-.kp-plans-page > :not(.kp-plans-aurora-wrap) {
-  position: relative;
-  z-index: 1;
 }
 .kp-plans-intro {
   display: grid;
@@ -366,4 +354,196 @@
 :root[data-color-mode="dark"] .kp-plans-trust-list {
   background: var(--ui-theme-surface);
   border-color: var(--ui-theme-border);
+}
+
+/* ==========================================================================
+   V3 Iconic Pricing & Contact Atelier Enhancements
+   ========================================================================== */
+.kp-contact-page {
+  position: relative;
+}
+
+.kp-contact-page > :not(.kp-atelier-backdrop),
+.kp-plans-page > :not(.kp-atelier-backdrop) {
+  position: relative;
+  z-index: 1;
+}
+
+.kp-page-label--crest {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 13px 5px 10px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--kp-gold-ink) 28%, var(--kp-border));
+  background: color-mix(in srgb, var(--kp-surface) 84%, transparent);
+}
+
+:root[data-color-mode="dark"] .kp-page-label--crest {
+  background: rgba(24, 22, 18, 0.82);
+  border-color: rgba(216, 184, 117, 0.32);
+}
+
+.kp-trust-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--kp-paper, #f6f1e9);
+  border: 1px solid var(--kp-border);
+  color: var(--kp-gold-ink);
+  flex-shrink: 0;
+}
+
+:root[data-color-mode="dark"] .kp-trust-icon {
+  background: var(--ui-theme-subtle);
+  border-color: rgba(216, 184, 117, 0.28);
+  color: var(--ui-theme-gold-bright, #d8b875);
+}
+
+.kp-plan-card {
+  position: relative;
+}
+
+.kp-plan-corner {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  color: rgba(216, 184, 117, 0.45);
+  pointer-events: none;
+}
+
+.kp-compare-col--featured {
+  background: color-mix(in srgb, var(--kp-gold, #c3a26b) 9%, var(--kp-surface)) !important;
+}
+
+thead .kp-compare-col--featured {
+  background: color-mix(in srgb, var(--kp-gold, #c3a26b) 16%, var(--kp-surface-soft)) !important;
+  color: var(--kp-ink);
+}
+
+:root[data-color-mode="dark"] .kp-compare-col--featured {
+  background: rgba(216, 184, 117, 0.08) !important;
+}
+
+:root[data-color-mode="dark"] thead .kp-compare-col--featured {
+  background: rgba(216, 184, 117, 0.14) !important;
+  color: var(--ui-theme-gold-bright, #e8cc91);
+}
+
+.kp-pricing-divider {
+  max-width: 1200px;
+  margin: 0 auto 36px;
+}
+
+.kp-guidance-strip {
+  position: relative;
+  border: 1px solid var(--kp-border);
+  box-shadow: var(--ui-theme-shadow);
+}
+
+.kp-guidance-corner {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  color: color-mix(in srgb, var(--kp-gold-ink) 45%, transparent);
+  pointer-events: none;
+}
+
+/* Contact Page Atelier Layout & Concierge Cards */
+.kp-contact-intro-divider {
+  display: inline-flex;
+  margin-top: 28px;
+  color: var(--kp-gold-ink);
+  opacity: 0.65;
+}
+
+:root[data-color-mode="dark"] .kp-contact-intro-divider {
+  color: var(--ui-theme-gold-bright, #d8b875);
+}
+
+.kp-contact-help-cards {
+  display: grid;
+  gap: 12px;
+}
+
+.kp-contact-help-card {
+  border: 1px solid var(--kp-border);
+  border-radius: 16px;
+  background: var(--kp-surface);
+  transition: border-color 180ms var(--kp-ease, ease), transform 180ms var(--kp-ease, ease), box-shadow 180ms var(--kp-ease, ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kp-contact-help-card:hover {
+    border-color: var(--kp-gold, #c3a26b);
+    transform: translateY(-2px);
+    box-shadow: var(--ui-theme-shadow);
+  }
+}
+
+.kp-contact-help .kp-contact-help-card a {
+  border-bottom: 0;
+  min-height: 76px;
+  padding: 14px 18px;
+}
+
+.kp-contact-help-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--kp-paper, #f6f1e9);
+  border: 1px solid var(--kp-border);
+  color: var(--kp-gold-ink);
+  flex: none;
+}
+
+.kp-contact-panel {
+  position: relative;
+}
+
+.kp-contact-corner {
+  position: absolute;
+  top: 12px;
+  color: color-mix(in srgb, var(--kp-gold-ink) 45%, transparent);
+  pointer-events: none;
+}
+
+.kp-contact-corner--tl { left: 12px; }
+.kp-contact-corner--tr { right: 12px; }
+
+.kp-contact-form-head {
+  padding-inline-end: 20px;
+}
+
+.kp-contact-accepted-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+}
+
+:root[data-color-mode="dark"] .kp-contact-help-card {
+  background: var(--ui-theme-surface);
+  border-color: var(--ui-theme-border);
+}
+
+:root[data-color-mode="dark"] .kp-contact-help-icon {
+  background: var(--ui-theme-subtle);
+  border-color: rgba(216, 184, 117, 0.28);
+  color: var(--ui-theme-gold-bright, #d8b875);
+}
+
+:root[data-color-mode="dark"] .kp-contact-corner {
+  color: rgba(216, 184, 117, 0.38);
+}
+
+@media (max-width: 600px) {
+  .kp-contact-corner,
+  .kp-guidance-corner {
+    display: none;
+  }
 }

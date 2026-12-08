@@ -25,19 +25,19 @@ export default function LandingStory({ copy }) {
   const steps = [
     [
       LayoutTemplate,
-      copy("១. ជ្រើសរើសគំរូធៀប", "Choose a design"),
+      copy("ជ្រើសរើសគំរូធៀប", "Choose a design"),
       copy("មើលគំរូធៀបការជាមុន រួចជ្រើសរើសស្ទីលដែលស័ក្ដិសមនឹងថ្ងៃមង្គលរបស់អ្នក។", "Explore complete interactive demos and choose the design that fits your ceremony."),
       "/templates",
     ],
     [
       PencilLine,
-      copy("២. បំពេញព័ត៌មានពិធី", "Make it yours"),
+      copy("បំពេញព័ត៌មានពិធី", "Make it yours"),
       copy("បញ្ចូលឈ្មោះគូស្វាមី រូបភាព តារាងម៉ោងពិធី និងទីតាំងផែនទីក្នុងគណនីរបស់អ្នក។", "Add your couple names, photographs, bilingual schedule, and venue in Invitation Studio."),
       "/templates/browse",
     ],
     [
       Send,
-      copy("៣. ផ្ញើជូនភ្ញៀវ និងតាមដាន", "Share & follow replies"),
+      copy("ផ្ញើជូនភ្ញៀវ និងតាមដាន", "Share & follow replies"),
       copy("ផ្ញើតំណភ្ជាប់ជូនភ្ញៀវតាម Telegram ឬបណ្ដាញសង្គម រួចតាមដានចំនួនភ្ញៀវចូលរួមបានភ្លាមៗ។", "Publish personal guest links via Telegram or web and track every RSVP in real time."),
       "/templates/browse",
     ],
@@ -58,27 +58,34 @@ export default function LandingStory({ copy }) {
         <p>{copy("ចាប់ផ្ដើមពីគំរូដែលអ្នកស្រឡាញ់ បំពេញព័ត៌មានគ្រួសារ រួចចែករំលែកជូនភ្ញៀវបានភ្លាម។", "Start with a curated template, personalize every detail, and welcome your guests with clarity.")}</p>
       </div>
 
-      <ol ref={timeline} className="kp-journey">
-        {steps.map(([Icon, title, text, path], index) => (
-          <li key={title} data-step={index} data-active={!reduced && active === index}>
-            <FadeContent delay={index * 0.08} blur={false}>
-              <SpotlightCard className="kp-journey-card">
-                <div className="kp-journey-top">
-                  <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
-                  <span className="kp-journey-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                </div>
-                <h3>
-                  <Link to={path}>
-                    <span>{title}</span>
-                    <ArrowUpRight size={17} aria-hidden="true" />
-                  </Link>
-                </h3>
-                <p>{text}</p>
-              </SpotlightCard>
-            </FadeContent>
-          </li>
-        ))}
-      </ol>
+      <div className="kp-journey-wrap">
+        <div className="kp-journey-rail" aria-hidden="true" />
+        <ol ref={timeline} className="kp-journey">
+          {steps.map(([Icon, title, text, path], index) => (
+            <li key={title} data-step={index} data-active={!reduced && active === index}>
+              <FadeContent delay={index * 0.08} blur={false}>
+                <SpotlightCard className="kp-journey-card">
+                  <div className="kp-journey-top">
+                    <span className="kp-journey-badge">
+                      <Icon size={20} strokeWidth={1.65} aria-hidden="true" />
+                    </span>
+                    <span className="kp-journey-index" aria-hidden="true">
+                      {copy(`ជំហាន ${index + 1}`, `Step ${String(index + 1).padStart(2, "0")}`)}
+                    </span>
+                  </div>
+                  <h3>
+                    <Link to={path}>
+                      <span>{title}</span>
+                      <ArrowUpRight size={17} aria-hidden="true" />
+                    </Link>
+                  </h3>
+                  <p>{text}</p>
+                </SpotlightCard>
+              </FadeContent>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }

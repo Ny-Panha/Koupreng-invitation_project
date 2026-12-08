@@ -10,7 +10,9 @@ import { presentTemplate } from "../model/templatePresentation";
 import PublicTemplateCard from "./PublicTemplateCard";
 import TemplateQuickPreviewModal from "./TemplateQuickPreviewModal";
 import { FEATURED_TEMPLATE_CODES as FEATURED, matchesTemplateSearch } from "../model/catalogPolicy";
-import { Aurora, BlurText, EmptyState, FadeContent, ShinyText } from "@/shared/ui/vendor";
+import { BlurText, EmptyState, FadeContent, Magnet, ShinyText, SpotlightCard } from "@/shared/ui/vendor";
+import { CeremonialDivider, KbachCornerOrnament, KouprengCrestMark } from "@/shared/ui/KouprengOrnaments";
+import AtelierBackdrop from "@/features/marketing/components/AtelierBackdrop";
 import "./templates.css";
 
 function matchesLanguagePreference(tpl, langFilter) {
@@ -409,7 +411,7 @@ export default function TemplateGrid({ featured = false }) {
 
       {status !== "loading" && (
         <>
-          <div className={`kp-design-grid tp-grid${cardFraming === "device" && !featured ? " tp-grid--device" : ""}`}>
+          <div className={`kp-design-grid tp-grid${featured ? " tp-grid--featured" : ""}${cardFraming === "device" && !featured ? " tp-grid--device" : ""}`}>
             {visibleTemplates.map((tpl, index) => (
               <FadeContent
                 key={tpl.identity}
@@ -481,16 +483,19 @@ export default function TemplateGrid({ featured = false }) {
     );
   }
 
+  const freeCount = presented.filter((tpl) => !tpl.isPremium).length;
+  const premiumCount = presented.filter((tpl) => tpl.isPremium).length;
+
   return (
-    <div className="tp-page kp-public-catalog">
-      <div className="tp-editorial-aurora-wrap">
-        <Aurora variant="silk" opacity={0.48} />
-      </div>
+    <div className="tp-page kp-public-catalog" lang={lang}>
+      <AtelierBackdrop variant="templates" />
       <div className="tp-container">
         <header className="tp-header-section tp-header-editorial">
           <div className="tp-header-editorial-main">
             <p className="kp-hero-kicker">
-              <span className="kp-hero-kicker-rule" aria-hidden="true" />
+              <span className="kp-hero-kicker-crest" aria-hidden="true">
+                <KouprengCrestMark size={18} />
+              </span>
               <ShinyText text={copy("បណ្ដុំគំរូធៀបអញ្ជើញគូព្រេង", "The invitation collection")} speed={5.5} />
             </p>
             <h1 className="tp-title">
@@ -500,7 +505,7 @@ export default function TemplateGrid({ featured = false }) {
           <div className="tp-header-editorial-aside">
             <p className="tp-header-editorial-lead">
               {copy(
-                "ចុចមើលគំរូពេញលេញជាមុន មុនពេលជ្រើសរើសរចនាបទសម្រាប់ថ្ងៃមង្គលរបស់អ្នក។",
+                "ចុចមើលគំរូពេញលេញជាមុន មុនពេលជ្រើសរើសរចនាបទសម្រាប់ថ្ងៃមង្គលរបស់អ្នក។ គ្រប់គំរូអាចកែឈ្មោះ រូបភាព និងតារាងកម្មវិធីបានយ៉ាងងាយស្រួល។",
                 "Preview the complete invitation before choosing the aesthetic for your celebration."
               )}
             </p>
@@ -510,11 +515,54 @@ export default function TemplateGrid({ featured = false }) {
                   <Sparkles size={13} />
                   <span>{copy(`${presented.length} គំរូសម្រាប់ជ្រើសរើស`, `${presented.length} curated designs`)}</span>
                 </span>
+                {freeCount > 0 && (
+                  <span className="tp-header-stat-pill tp-header-stat-pill--subtle">
+                    <span>{copy(`${freeCount} ឥតគិតថ្លៃ`, `${freeCount} free`)}</span>
+                  </span>
+                )}
+                {premiumCount > 0 && (
+                  <span className="tp-header-stat-pill tp-header-stat-pill--subtle">
+                    <span>{copy(`${premiumCount} ប្រណីត`, `${premiumCount} premium`)}</span>
+                  </span>
+                )}
               </div>
             )}
           </div>
         </header>
         {content}
+        {status === "ready" && (
+          <>
+            <div className="kp-chapter-divider tp-catalog-divider" aria-hidden="true">
+              <CeremonialDivider />
+            </div>
+            <SpotlightCard as="section" className="tp-collection-footer-cta" aria-label={copy("ជំហានបន្ទាប់", "Next steps")}>
+              <KbachCornerOrnament corner="top-left" size={28} className="tp-footer-corner tp-footer-corner--tl" />
+              <KbachCornerOrnament corner="bottom-right" size={28} className="tp-footer-corner tp-footer-corner--br" />
+              <div className="tp-collection-footer-copy">
+                <p className="tp-collection-footer-eyebrow">{copy("ចង់សាកល្បងរចនាភ្លាមមែនទេ?", "Ready when you are")}</p>
+                <h2>{copy("រកឃើញគំរូដែលត្រូវចិត្តហើយ ឬត្រូវការជំនួយជ្រើសរើស?", "Found your favorite aesthetic or comparing packages?")}</h2>
+                <p>
+                  {copy(
+                    "អ្នកអាចចាប់ផ្ដើមបង្កើតធៀបអញ្ជើញឥឡូវនេះ ឬចូលពិនិត្យតារាងតម្លៃ និងកញ្ចប់សេវាកម្មឱ្យច្បាស់លាស់ជាមុន។",
+                    "Start crafting your invitation in the studio or review transparent package allowances before confirming."
+                  )}
+                </p>
+              </div>
+              <div className="tp-collection-footer-actions">
+                <Magnet strength={0.16} maxOffset={6}>
+                  <Link to="/app/events/new" className="kp-button">
+                    <span>{copy("បង្កើតធៀបអញ្ជើញ", "Create invitation")}</span>
+                    <ArrowUpRight size={18} aria-hidden="true" />
+                  </Link>
+                </Magnet>
+                <Link to="/pricing" className="kp-text-link">
+                  {copy("មើលតម្លៃ និងកញ្ចប់", "Compare packages")}
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+            </SpotlightCard>
+          </>
+        )}
       </div>
     </div>
   );

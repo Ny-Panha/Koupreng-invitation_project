@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
 import { Check, Link2, ArrowUpRight, UsersRound, Send } from "lucide-react";
 import { BlurText, FadeContent, NumberTicker, SpotlightCard } from "@/shared/ui/vendor";
 
@@ -12,6 +13,7 @@ const sampleGuests = [
 
 export default function LandingProduct({ copy, lang }) {
   const [filter, setFilter] = useState("ALL");
+  const reduced = useReducedMotion();
   const statuses = {
     ATTENDING: copy("ចូលរួម", "Attending"),
     PENDING: copy("រង់ចាំ", "Pending"),
@@ -89,11 +91,22 @@ export default function LandingProduct({ copy, lang }) {
                 ["ALL", copy("ទាំងអស់", "All replies")],
                 ["ATTENDING", statuses.ATTENDING],
                 ["PENDING", statuses.PENDING],
-              ].map(([value, label]) => (
-                <button type="button" key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>
-                  {label}
-                </button>
-              ))}
+              ].map(([value, label]) => {
+                const active = filter === value;
+                return (
+                  <button type="button" key={value} aria-pressed={active} onClick={() => setFilter(value)}>
+                    {active && !reduced && (
+                      <motion.span
+                        layoutId="kp-demo-filter-pill"
+                        className="kp-demo-filter-pill"
+                        transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <span className="kp-demo-filter-text">{label}</span>
+                  </button>
+                );
+              })}
             </div>
 
             <table>
@@ -119,16 +132,13 @@ export default function LandingProduct({ copy, lang }) {
                         {statuses[guest.responseStatus]}
                       </span>
                     </td>
-                    <td className="kp-demo-party">{guest.attendeeCount}</td>
+                    <td>{guest.attendeeCount}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            <p className="kp-demo-caption">{copy("ទិន្នន័យគំរូដើម្បីបង្ហាញពីរបៀបដំណើរការ។ ឈ្មោះ និងចម្លើយខាងលើគ្រាន់តែជាឧទាហរណ៍ប៉ុណ្ណោះ។", "Illustrative sample data: names and responses below are sample data matching our live guest table.")}</p>
           </div>
-
-          <p className="kp-guest-demo-note">
-            {copy("ឈ្មោះ និងចម្លើយខាងក្រោមគ្រាន់តែជាឧទាហរណ៍បង្ហាញប៉ុណ្ណោះ។ ភ្ញៀវពិតនឹងឆ្លើយតបនៅលើធៀបអញ្ជើញរបស់អ្នក។", "Illustrative fixture: names and responses below are sample data. Guests respond on the published invitation.")}
-          </p>
         </SpotlightCard>
       </FadeContent>
     </section>

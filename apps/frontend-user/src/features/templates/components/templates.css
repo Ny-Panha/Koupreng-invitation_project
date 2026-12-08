@@ -1520,3 +1520,167 @@
     align-items: flex-start;
   }
 }
+
+/* ==========================================================================
+   V3 Templates & Featured 4-Card Atelier Refinements
+   ========================================================================== */
+.kp-public-catalog {
+  background: var(--kp-bg, var(--ui-theme-canvas, #fbf6ee));
+  color: var(--kp-ink, var(--ui-theme-ink, #1e2824));
+  padding-top: 124px;
+}
+
+.kp-public-catalog[lang="km"] .tp-title {
+  font-family: "Noto Serif Khmer", "Kantumruy Pro", var(--kp-font, serif);
+  line-height: 1.52;
+}
+
+.tp-header-stats {
+  flex-wrap: wrap;
+}
+
+.tp-header-stat-pill--subtle {
+  background: color-mix(in srgb, var(--kp-paper, #f6f1e9) 85%, transparent);
+  color: var(--kp-muted, #59615c);
+  border-color: var(--kp-border, #e6dccb);
+}
+
+:root[data-color-mode="dark"] .tp-header-stat-pill--subtle {
+  background: var(--ui-theme-subtle, #1c1c1c);
+  color: var(--ui-theme-muted, #c2cfc9);
+  border-color: var(--ui-theme-border, #303030);
+}
+
+/* Balance 4-card featured grid on Home so no 3+1 orphan appears */
+.kp-design-grid.tp-grid--featured {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+@media (max-width: 1199px) {
+  .kp-design-grid.tp-grid--featured {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+@media (max-width: 639px) {
+  .kp-design-grid.tp-grid--featured {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+}
+
+/* Frosted silk toolbar dock on /templates */
+.kp-public-catalog .tp-catalog-controls {
+  padding: 18px 20px;
+  border-radius: 18px;
+  border: 1px solid var(--kp-border, #e6dccb);
+  background: color-mix(in srgb, var(--kp-surface, #ffffff) 88%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 34px -26px rgba(24, 34, 28, 0.2);
+  margin-bottom: 32px;
+}
+
+:root[data-color-mode="dark"] .kp-public-catalog {
+  background: var(--ui-theme-canvas, #12110f);
+  color: var(--ui-theme-ink, #f6f4ee);
+}
+
+:root[data-color-mode="dark"] .kp-public-catalog .tp-title {
+  color: var(--ui-theme-ink, #f6f4ee);
+}
+
+:root[data-color-mode="dark"] .kp-public-catalog .tp-catalog-controls {
+  background: rgba(24, 23, 20, 0.88);
+  border-color: var(--ui-theme-border, #303030);
+  box-shadow: 0 18px 42px -26px rgba(0, 0, 0, 0.72);
+}
+
+.tp-catalog-divider {
+  margin-top: 52px;
+}
+
+.tp-collection-footer-cta {
+  position: relative;
+  margin-top: 28px;
+  padding: 34px 36px;
+  border-radius: 22px;
+  border: 1px solid var(--kp-border, #e6dccb);
+  background: var(--kp-surface, #ffffff);
+  box-shadow: var(--ui-theme-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+:root[data-color-mode="dark"] .tp-collection-footer-cta {
+  background: var(--ui-theme-surface, #141414);
+  border-color: var(--ui-theme-border, #303030);
+}
+
+.tp-footer-corner {
+  position: absolute;
+  color: color-mix(in srgb, var(--kp-gold-ink, #8c6628) 45%, transparent);
+  pointer-events: none;
+}
+
+.tp-footer-corner--tl { top: 10px; left: 10px; }
+.tp-footer-corner--br { right: 10px; bottom: 10px; }
+
+.tp-collection-footer-copy {
+  max-width: 640px;
+}
+
+.tp-collection-footer-eyebrow {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--kp-gold-ink, #8c6628);
+}
+
+:root[data-color-mode="dark"] .tp-collection-footer-eyebrow {
+  color: var(--ui-theme-gold-bright, #d8b875);
+}
+
+.tp-collection-footer-copy h2 {
+  margin: 0 0 10px;
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.5;
+  color: var(--kp-ink, #1e2824);
+}
+
+:root[data-color-mode="dark"] .tp-collection-footer-copy h2 {
+  color: var(--ui-theme-ink, #f6f4ee);
+}
+
+.tp-collection-footer-copy p:last-child {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--kp-muted, #59615c);
+}
+
+.tp-collection-footer-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 20px;
+}
+
+@media (max-width: 640px) {
+  .kp-public-catalog {
+    padding-top: 104px;
+  }
+  .kp-public-catalog .tp-catalog-controls {
+    padding: 14px;
+  }
+  .tp-collection-footer-cta {
+    padding: 26px 22px;
+  }
+  .tp-footer-corner {
+    display: none;
+  }
+}

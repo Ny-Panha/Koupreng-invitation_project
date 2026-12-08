@@ -143,18 +143,29 @@ export default function InvitationShowcase({ copy }) {
           />
         </h2>
         <div className="kp-stage-controls" role="group" aria-label={copy("ជ្រើសរើសផ្នែកគំរូ", "Choose a preview stage")}>
-          {choices.map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={stage === key}
-              aria-controls="kp-stage-copy"
-              onClick={() => setStage(key)}
-            >
-              {label}
-              {stage === key && <Check size={15} aria-hidden="true" />}
-            </button>
-          ))}
+          {choices.map(([key, label]) => {
+            const active = stage === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={active}
+                aria-controls="kp-stage-copy"
+                onClick={() => setStage(key)}
+              >
+                {active && !reduced && (
+                  <motion.span
+                    layoutId="kp-stage-tab-pill"
+                    className="kp-stage-tab-pill"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="kp-stage-tab-text">{label}</span>
+                {active && <Check size={15} className="kp-stage-tab-check" aria-hidden="true" />}
+              </button>
+            );
+          })}
         </div>
         <div id="kp-stage-copy" className="kp-stage-copy" aria-live="polite">
           <h3>{current[2]}</h3>

@@ -1,9 +1,12 @@
 import { Globe2, Layers, Send, ShieldCheck } from "lucide-react";
-import { BlurText, FadeContent, SpotlightCard } from "@/shared/ui/vendor";
+import { BlurText, FadeContent, ShinyText, SpotlightCard } from "@/shared/ui/vendor";
+import { KbachCornerOrnament, KouprengCrestMark } from "@/shared/ui/KouprengOrnaments";
 
 export default function LandingPillars({ copy }) {
   const pillars = [
     {
+      index: "០១",
+      indexEn: "01",
       icon: Globe2,
       tag: copy("អក្សរខ្មែរ & អង់គ្លេស", "Bilingual Typography"),
       title: copy("អក្សរខ្មែរ និងអង់គ្លេសស្អាតច្បាស់", "Crafted for Khmer & English equally"),
@@ -13,6 +16,8 @@ export default function LandingPillars({ copy }) {
       ),
     },
     {
+      index: "០២",
+      indexEn: "02",
       icon: Layers,
       tag: copy("ឈុតបើកធៀបការ", "Ceremonial Openings"),
       title: copy("បើកធៀបដោយភាពទាក់ទាញ", "Memorable folio & 3D reveals"),
@@ -22,6 +27,8 @@ export default function LandingPillars({ copy }) {
       ),
     },
     {
+      index: "០៣",
+      indexEn: "03",
       icon: Send,
       tag: copy("Telegram & តំណភ្ជាប់ផ្ទាល់", "Direct Guest Delivery"),
       title: copy("ផ្ញើតាម Telegram និងដឹងចម្លើយភ្ញៀវភ្លាមៗ", "Share links & track replies live"),
@@ -31,6 +38,8 @@ export default function LandingPillars({ copy }) {
       ),
     },
     {
+      index: "០៤",
+      indexEn: "04",
       icon: ShieldCheck,
       tag: copy("បញ្ជី USD & KHR", "Clear Event Accounting"),
       title: copy("កត់ត្រាថវិកា និងចំណងដៃ USD / KHR ដាច់ដោយឡែក", "Separate USD & KHR tracking"),
@@ -61,24 +70,57 @@ export default function LandingPillars({ copy }) {
         </p>
       </div>
 
-      <div className="kp-pillars-grid">
-        {pillars.map((pillar, index) => {
-          const Icon = pillar.icon;
-          return (
-            <FadeContent key={pillar.title} delay={index * 0.06} blur={false} className="kp-pillar-reveal">
-              <SpotlightCard as="article" className="kp-pillar-card">
-                <div className="kp-pillar-head">
-                  <span className="kp-pillar-icon" aria-hidden="true">
-                    <Icon size={20} strokeWidth={1.65} />
-                  </span>
-                  <span className="kp-pillar-tag">{pillar.tag}</span>
-                </div>
-                <h3>{pillar.title}</h3>
-                <p>{pillar.description}</p>
-              </SpotlightCard>
-            </FadeContent>
-          );
-        })}
+      <div className="kp-pillars-showcase">
+        <aside className="kp-pillars-manifesto" aria-label={copy("គុណតម្លៃគូព្រេង", "Koupreng craft promise")}>
+          <KbachCornerOrnament corner="top-left" size={34} className="kp-manifesto-corner kp-manifesto-corner--tl" />
+          <KbachCornerOrnament corner="bottom-right" size={34} className="kp-manifesto-corner kp-manifesto-corner--br" />
+          <span className="kp-manifesto-crest" aria-hidden="true">
+            <KouprengCrestMark size={38} />
+          </span>
+          <p className="kp-manifesto-eyebrow">
+            <ShinyText text={copy("សិល្បៈ និងបច្ចេកវិទ្យា", "Culture meets craft")} speed={6} />
+          </p>
+          <h3>
+            {copy(
+              "ធៀបការប្រពៃណីខ្មែរ ដែលភ្ញៀវបើកមើលហើយចងចាំ",
+              "Invitations your families are proud to send"
+            )}
+          </h3>
+          <p className="kp-manifesto-copy">
+            {copy(
+              "មិនមែនគ្រាន់តែជាតំណភ្ជាប់ផ្ញើទៅភ្ញៀវនោះទេ ប៉ុន្តែជាផ្ទាំងសិល្បៈបង្ហាញពីការគោរព រាប់អាន និងភាពកក់ក្ដៅនៃពិធីមង្គលការរបស់អ្នក។",
+              "Thoughtful Khmer honorifics, ceremonial timing, and refined motion come together so every guest feels genuinely welcomed."
+            )}
+          </p>
+          <ul className="kp-manifesto-marks">
+            <li>{copy("រក្សាទម្រង់គោរពអញ្ជើញតាមប្រពៃណី", "Authentic Cambodian wedding etiquette")}</li>
+            <li>{copy("ស្អាតទាំង Light & Obsidian Dark Mode", "Calibrated for both Ivory & Dark viewing")}</li>
+            <li>{copy("គាំទ្រការឆ្លើយតប និងផែនទីភ្ញៀវ", "Direct RSVP & venue directions")}</li>
+          </ul>
+        </aside>
+
+        <div className="kp-pillars-grid">
+          {pillars.map((pillar, index) => {
+            const Icon = pillar.icon;
+            return (
+              <FadeContent key={pillar.title} delay={index * 0.06} blur={false} className="kp-pillar-reveal">
+                <SpotlightCard as="article" className="kp-pillar-card">
+                  <div className="kp-pillar-head">
+                    <span className="kp-pillar-icon" aria-hidden="true">
+                      <Icon size={20} strokeWidth={1.65} />
+                    </span>
+                    <span className="kp-pillar-tag">
+                      <span className="kp-pillar-num" aria-hidden="true">{copy(pillar.index, pillar.indexEn)}</span>
+                      <span>{pillar.tag}</span>
+                    </span>
+                  </div>
+                  <h3>{pillar.title}</h3>
+                  <p>{pillar.description}</p>
+                </SpotlightCard>
+              </FadeContent>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

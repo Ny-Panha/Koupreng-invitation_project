@@ -789,7 +789,7 @@
    Collections, 3-Step Flow, and Details
    ========================================================================== */
 .kp-collection {
-  border-top: 1px solid var(--kp-border);
+  border-top: 0;
 }
 
 .kp-steps {
@@ -1930,7 +1930,7 @@
 
 /* Why Koupreng — Editorial Pillars */
 .kp-pillars {
-  border-top: 1px solid var(--kp-border);
+  border-top: 0;
 }
 .kp-pillars-grid {
   display: grid;
@@ -2070,3 +2070,271 @@
 :root[data-color-mode="dark"] .kp-stage-controls button { background: var(--ui-theme-subtle); border-color: var(--ui-theme-border); color: var(--ui-theme-ink); }
 :root[data-color-mode="dark"] .kp-stage-controls button[aria-pressed="true"] { background: var(--ui-theme-action); color: var(--ui-theme-on-action); border-color: var(--ui-theme-action); }
 :root[data-color-mode="dark"] .kp-faq details { background: transparent; border-color: var(--ui-theme-border); }
+
+/* ==========================================================================
+   V3 Iconic Home Upgrades: Split Heritage Manifesto, Spring Pills, Journey Rail
+   ========================================================================== */
+.kp-pillars-showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+.kp-pillars-manifesto {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 34px 30px;
+  border-radius: 20px;
+  background: linear-gradient(155deg, #173128 0%, #0f211b 100%);
+  border: 1px solid rgba(216, 184, 117, 0.34);
+  color: #f6f2e8;
+  box-shadow: 0 24px 52px -28px rgba(15, 33, 27, 0.55);
+  overflow: hidden;
+}
+
+.kp-manifesto-corner {
+  position: absolute;
+  color: rgba(216, 184, 117, 0.48);
+  pointer-events: none;
+}
+
+.kp-manifesto-corner--tl { top: 12px; left: 12px; }
+.kp-manifesto-corner--br { right: 12px; bottom: 12px; }
+
+.kp-manifesto-crest {
+  color: #e8cc91;
+  margin-bottom: 14px;
+  display: inline-flex;
+}
+
+.kp-manifesto-eyebrow {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #e8cc91;
+}
+
+.kp-pillars-manifesto h3 {
+  margin: 0 0 14px;
+  font-size: clamp(20px, 2vw, 24px);
+  line-height: 1.5;
+  color: #ffffff;
+}
+
+.kp-manifesto-copy {
+  margin: 0 0 20px;
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: #d3ddd7;
+}
+
+.kp-manifesto-marks {
+  list-style: none;
+  margin: 0;
+  padding: 18px 0 0;
+  border-top: 1px solid rgba(216, 184, 117, 0.24);
+  display: grid;
+  gap: 10px;
+  font-size: 13.5px;
+  color: #ede6d6;
+}
+
+.kp-manifesto-marks li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.kp-manifesto-marks li::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #d8b875;
+  flex-shrink: 0;
+}
+
+.kp-pillar-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kp-pillar-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--kp-gold) 16%, transparent);
+  color: var(--kp-gold-ink);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-color-mode="dark"] .kp-pillars-manifesto {
+  background: linear-gradient(155deg, #1e1911 0%, #121210 100%);
+  border-color: rgba(216, 184, 117, 0.42);
+  box-shadow: 0 26px 56px -28px rgba(0, 0, 0, 0.78);
+}
+
+:root[data-color-mode="dark"] .kp-pillar-num {
+  color: var(--ui-theme-gold-bright, #d8b875);
+}
+
+/* Interactive spring layoutId pills in Showcase & Guest Demo */
+.kp-landing .kp-stage-controls button,
+.kp-demo-filters button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.kp-stage-tab-pill,
+.kp-demo-filter-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--kp-deep);
+  z-index: 0;
+}
+
+.kp-stage-tab-text,
+.kp-stage-tab-check,
+.kp-demo-filter-text {
+  position: relative;
+  z-index: 1;
+}
+
+.kp-demo-filters button[aria-pressed="true"] {
+  color: var(--ui-theme-on-action, #ffffff);
+  border-color: var(--kp-deep);
+}
+
+:root[data-color-mode="dark"] .kp-stage-tab-pill,
+:root[data-color-mode="dark"] .kp-demo-filter-pill {
+  background: var(--ui-theme-action, #d8b875);
+}
+
+:root[data-color-mode="dark"] .kp-demo-filters button[aria-pressed="true"] {
+  color: var(--ui-theme-on-action, #141414);
+  border-color: var(--ui-theme-action, #d8b875);
+}
+
+/* Connected Journey Rail */
+.kp-journey-wrap {
+  position: relative;
+}
+
+.kp-journey-rail {
+  position: absolute;
+  top: 42px;
+  left: 6%;
+  right: 6%;
+  height: 1px;
+  border-top: 1px dashed color-mix(in srgb, var(--kp-gold-ink) 38%, var(--kp-border));
+  pointer-events: none;
+  z-index: 0;
+}
+
+.kp-journey {
+  position: relative;
+  z-index: 1;
+}
+
+.kp-journey-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--kp-paper);
+  border: 1px solid var(--kp-border);
+  color: var(--kp-gold-ink);
+}
+
+:root[data-color-mode="dark"] .kp-journey-badge {
+  background: var(--ui-theme-subtle);
+  border-color: rgba(216, 184, 117, 0.32);
+  color: var(--ui-theme-gold-bright, #d8b875);
+}
+
+/* Elevated Guidance Strip & Framed Final Sanctuary */
+.kp-help-section {
+  padding-top: 0;
+}
+
+.kp-help-preview--elevated {
+  padding: 32px 36px;
+  border-radius: 22px;
+  border: 1px solid var(--kp-border);
+  background: var(--kp-surface);
+  box-shadow: var(--ui-theme-shadow);
+}
+
+:root[data-color-mode="dark"] .kp-help-preview--elevated {
+  background: var(--ui-theme-surface);
+  border-color: var(--ui-theme-border);
+}
+
+.kp-landing .kp-final {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid rgba(216, 184, 117, 0.25);
+}
+
+.kp-final-corner {
+  position: absolute;
+  color: rgba(216, 184, 117, 0.36);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.kp-final-corner--tl { top: 20px; left: 20px; }
+.kp-final-corner--tr { top: 20px; right: 20px; }
+.kp-final-corner--bl { bottom: 20px; left: 20px; }
+.kp-final-corner--br { bottom: 20px; right: 20px; }
+
+.kp-final-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.kp-final-crest {
+  display: inline-flex;
+  color: #e8cc91;
+  margin-bottom: 12px;
+}
+
+.kp-final-divider {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 18px;
+  color: #d8b875;
+  opacity: 0.72;
+}
+
+@media (max-width: 1023px) {
+  .kp-pillars-showcase {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .kp-journey-rail {
+    display: none;
+  }
+  .kp-pillars-manifesto {
+    padding: 26px 22px;
+  }
+  .kp-help-preview--elevated {
+    padding: 24px 20px;
+  }
+  .kp-final-corner {
+    display: none;
+  }
+}
