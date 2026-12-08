@@ -5,37 +5,37 @@ export default function LandingPillars({ copy }) {
   const pillars = [
     {
       icon: Globe2,
-      tag: copy("អក្សរសាស្ត្រខ្មែរ & អង់គ្លេស", "Bilingual Typography"),
-      title: copy("រចនាឡើងសម្រាប់ភាសាខ្មែរ និងអង់គ្លេស", "Crafted for Khmer & English equally"),
+      tag: copy("អក្សរខ្មែរ & អង់គ្លេស", "Bilingual Typography"),
+      title: copy("អក្សរខ្មែរ និងអង់គ្លេសស្អាតច្បាស់", "Crafted for Khmer & English equally"),
       description: copy(
-        "កំណត់គម្លាតអក្សរ កម្ពស់បន្ទាត់ និងពុម្ពអក្សរប្រណិត ដោយគ្មានការដាច់ស្រះ ឬជើងអក្សរឡើយ។",
+        "ពុម្ពអក្សរខ្មែរ និងអង់គ្លេសត្រូវបានរៀបចំយ៉ាងយកចិត្តទុកដាក់ ឱ្យអានស្រួល និងស្រស់ស្អាតនៅលើគ្រប់អេក្រង់ទូរស័ព្ទ។",
         "Measured Khmer vowel spacing, line height, and Cormorant Editorial typography calibrated across every viewport."
       ),
     },
     {
       icon: Layers,
-      tag: copy("បទពិសោធន៍បើកសន្លឹកការ", "Ceremonial Openings"),
-      title: copy("ការបើកសន្លឹកការដ៏មានអារម្មណ៍", "Memorable folio & 3D reveals"),
+      tag: copy("ឈុតបើកធៀបការ", "Ceremonial Openings"),
+      title: copy("បើកធៀបដោយភាពទាក់ទាញ", "Memorable folio & 3D reveals"),
       description: copy(
-        "ពីស្រោមសំបុត្រត្រាប្រណិត ដល់ទំព័រសាច់រឿង និងតន្ត្រីផ្ទៃខាងក្រោយ ដែលគោរពការកំណត់ចលនា។",
+        "ពីក្របស្រោមធៀប ត្រាប្រណីត រហូតដល់រឿងរ៉ាវស្នេហា និងភ្លេងអមដំណើរដ៏កក់ក្ដៅ ដែលផ្តល់អារម្មណ៍ពិសេសដល់ភ្ញៀវកិត្តិយស។",
         "From wax-sealed folios to choreographed garden scenes with synchronized soundtrack and reduced-motion fallbacks."
       ),
     },
     {
       icon: Send,
-      tag: copy("Telegram & តំណភ្ញៀវផ្ទាល់", "Direct Guest Delivery"),
-      title: copy("ផ្ញើតាម Telegram និងទទួល RSVP ផ្ទាល់", "Share links & track replies live"),
+      tag: copy("Telegram & តំណភ្ជាប់ផ្ទាល់", "Direct Guest Delivery"),
+      title: copy("ផ្ញើតាម Telegram និងដឹងចម្លើយភ្ញៀវភ្លាមៗ", "Share links & track replies live"),
       description: copy(
-        "បង្កើតតំណភ្ជាប់ផ្ទាល់ខ្លួនសម្រាប់ភ្ញៀវម្នាក់ៗ ព្រមទាំងពិនិត្យចំនួនកៅអី និងការរៀបចំតុ។",
+        "បង្កើតតំណភ្ជាប់ផ្ទាល់ខ្លួនសម្រាប់ភ្ញៀវម្នាក់ៗ ជួយឱ្យភ្ញៀវឆ្លើយតបបានរហ័ស និងងាយស្រួលដល់អ្នករៀបចំតុទទួលភ្ញៀវ។",
         "Deliver personalized guest links through Telegram or web, then follow confirmations, party counts, and seating."
       ),
     },
     {
       icon: ShieldCheck,
-      tag: copy("ការគ្រប់គ្រង USD / KHR", "Clear Event Accounting"),
-      title: copy("កត់ត្រាថវិកា និងចំណងដៃច្បាស់លាស់", "Separate USD & KHR tracking"),
+      tag: copy("បញ្ជី USD & KHR", "Clear Event Accounting"),
+      title: copy("កត់ត្រាថវិកា និងចំណងដៃ USD / KHR ដាច់ដោយឡែក", "Separate USD & KHR tracking"),
       description: copy(
-        "រក្សាទុកចំណងដៃ ប្រាក់ដុល្លារ និងប្រាក់រៀលដោយឡែកពីគ្នា និងបោះពុម្ពរបាយការណ៍ជា PDF។",
+        "បែងចែកបញ្ជីចំណងដៃ និងការចំណាយជាប្រាក់ដុល្លារ និងប្រាក់រៀលយ៉ាងត្រឹមត្រូវ ព្រមទាំងអាចទាញជារបាយការណ៍ PDF ទុកបាន។",
         "Keep guest gifts and wedding expenses cleanly separated by USD and KHR with printable A4 financial summaries."
       ),
     },
@@ -45,17 +45,17 @@ export default function LandingPillars({ copy }) {
     <section className="kp-pillars kp-section" aria-labelledby="kp-pillars-title">
       <div className="kp-section-heading">
         <div>
-          <p className="kp-showcase-label">{copy("ហេតុអ្វីជ្រើសរើសគូព្រេង", "Why Koupreng")}</p>
+          <p className="kp-showcase-label">{copy("ហេតុអ្វីគូស្វាមីភរិយាជ្រើសរើសគូព្រេង", "Why Koupreng")}</p>
           <h2 id="kp-pillars-title">
             <BlurText
-              text={copy("ប្រណិតភាពនៃប្រពៃណី\nរួមជាមួយបច្ចេកវិទ្យាទំនើប។", "Ceremonial heritage,\nengineered for calm.")}
+              text={copy("រក្សាប្រពៃណីខ្មែរ\nជាមួយភាពងាយស្រួលសម័យថ្មី។", "Ceremonial heritage,\nengineered for calm.")}
               trigger="inView"
             />
           </h2>
         </div>
         <p>
           {copy(
-            "រាល់ចំណុចលម្អិតត្រូវបានរចនាឡើង ដើម្បីឱ្យម្ចាស់កម្មវិធី និងភ្ញៀវកិត្តិយសទទួលបានបទពិសោធន៍ល្អបំផុត។",
+            "គ្រប់ជំហានត្រូវបានគិតគូរយ៉ាងល្អិតល្អន់ ដើម្បីជួយឱ្យការអញ្ជើញ និងការទទួលភ្ញៀវកិត្តិយសរបស់អ្នករលូន និងមានសណ្ដាប់ធ្នាប់។",
             "Every layer—from the guest's first tap to your seating chart—is built as one cohesive studio."
           )}
         </p>

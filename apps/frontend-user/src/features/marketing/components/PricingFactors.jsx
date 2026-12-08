@@ -6,19 +6,19 @@ export default function PricingFactors({ copy, compact = false }) {
   const factors = [
     {
       icon: LayoutTemplate,
-      badge: copy("ជំហាន ១", "Step 1"),
-      title: copy("គំរូសន្លឹកការរបស់អ្នក", "Your invitation design"),
+      badge: copy("ជំហានទី ១", "Step 1"),
+      title: copy("ជ្រើសរើសគំរូធៀបអញ្ជើញ", "Your invitation design"),
       description: copy(
-        "គំរូកំណត់រចនាបទសន្លឹកការ។ មើលគំរូជាមុនបាន។ គំរូប្រណិតនីមួយៗមានព័ត៌មានតម្លៃ និងសិទ្ធិប្រើប្រាស់ដែលត្រូវពិនិត្យពេលជ្រើសរើស។",
+        "គំរូធៀបកំណត់រចនាបទ និងបរិយាកាសនៃថ្ងៃមង្គលរបស់អ្នក។ អ្នកអាចមើលជាមុនបានគ្រប់គំរូ ចំណែកគំរូប្រណីតនីមួយៗមានបង្ហាញតម្លៃ និងលក្ខខណ្ឌប្រើប្រាស់ច្បាស់លាស់។",
         "A design sets the look of your invitation. Preview it first. Individual premium designs have their own price and access checks when you choose."
       ),
     },
     {
       icon: Sparkles,
-      badge: copy("ជំហាន ២", "Step 2"),
-      title: copy("កញ្ចប់សេវាកម្មរបស់អ្នក", "Your service package"),
+      badge: copy("ជំហានទី ២", "Step 2"),
+      title: copy("ជ្រើសរើសកញ្ចប់សេវាកម្ម", "Your service package"),
       description: copy(
-        "កញ្ចប់កំណត់ចំនួនសន្លឹកការ កម្រិតភ្ញៀវ រយៈពេល និងមុខងារដែលរួមបញ្ចូល។ ចូលគណនីដើម្បីមើលព័ត៌មានបច្ចុប្បន្ន រួមទាំងសិទ្ធិគំរូប្រណិត។",
+        "កញ្ចប់សេវាកម្មកំណត់ចំនួនធៀប ចំនួនភ្ញៀវ សុពលភាពប្រើប្រាស់ និងឧបករណ៍គ្រប់គ្រងដូចជាការរៀបតុ និងស្កេន QR។ សូមចូលគណនីដើម្បីមើលព័ត៌មានលម្អិតបច្ចុប្បន្ន។",
         "A package sets invitation and guest limits, duration and included tools. Sign in to compare the current details, including any premium design access."
       ),
     },

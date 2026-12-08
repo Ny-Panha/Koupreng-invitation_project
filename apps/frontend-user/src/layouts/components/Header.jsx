@@ -50,7 +50,7 @@ export default function Header() {
   const location = useLocation();
   const navigate = useNavigate();
   const copy = (km, en) => lang === "en" ? en : km;
-  const items = [["/", copy("ទំព័រដើម", "Home")], ["/templates", copy("គំរូសន្លឹកការ", "Templates")], ["/pricing", copy("កញ្ចប់ និងសិទ្ធិ", "Packages & access")], ["/contact", copy("ទំនាក់ទំនង", "Contact")]];
+  const items = [["/", copy("ទំព័រដើម", "Home")], ["/templates", copy("គំរូធៀបអញ្ជើញ", "Templates")], ["/pricing", copy("តម្លៃ និងកញ្ចប់", "Packages & access")], ["/contact", copy("ទំនាក់ទំនង", "Contact")]];
   const active = (path) => path === "/" ? location.pathname === "/" : location.pathname === path || location.pathname.startsWith(path + "/");
   const closeMenu = (restoreFocus = false) => {
     dialog.current?.close();
@@ -99,7 +99,7 @@ export default function Header() {
   const account = isAuthenticated ? (
     <><button type="button" className="kp-nav-link" onClick={() => { closeMenu(false); logout(); navigate("/"); }}>{copy("ចាកចេញ", "Log out")}</button><Magnet strength={0.16} maxOffset={5}><Link to="/dashboard" className="kp-nav-cta" onClick={() => closeMenu(false)}>{copy("ផ្ទាំងគ្រប់គ្រង", "Dashboard")}<ArrowUpRight size={16} aria-hidden="true" /></Link></Magnet></>
   ) : (
-    <><Link to="/login" className="kp-nav-link" onClick={() => closeMenu(false)}>{copy("ចូលគណនី", "Log in")}</Link><Magnet strength={0.16} maxOffset={5}><Link to="/app/events/new" className="kp-nav-cta" onClick={() => closeMenu(false)}>{copy("បង្កើតសន្លឹកការ", "Create invitation")}<ArrowUpRight size={16} aria-hidden="true" /></Link></Magnet></>
+    <><Link to="/login" className="kp-nav-link" onClick={() => closeMenu(false)}>{copy("ចូលគណនី", "Log in")}</Link><Magnet strength={0.16} maxOffset={5}><Link to="/app/events/new" className="kp-nav-cta" onClick={() => closeMenu(false)}>{copy("បង្កើតធៀបអញ្ជើញ", "Create invitation")}<ArrowUpRight size={16} aria-hidden="true" /></Link></Magnet></>
   );
 
   return (

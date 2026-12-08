@@ -255,8 +255,8 @@ describe("Phase 09.1 — Template Marketplace & Discovery Experience", () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("រចនាបទដែលជារបស់អ្នក។");
-    expect(screen.getByText("គំរូសន្លឹកការប្រណិត")).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("ជ្រើសរើសស្ទីលធៀបដែលត្រូវនឹងកម្មវិធីរបស់អ្នក។");
+    expect(screen.getByText("បណ្ដុំគំរូធៀបអញ្ជើញគូព្រេង")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "ទាំងអស់" })).toHaveLength(2);
     expect(screen.getByRole("button", { name: "ឥតគិតថ្លៃ" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "ប្រណីត" })).toBeInTheDocument();

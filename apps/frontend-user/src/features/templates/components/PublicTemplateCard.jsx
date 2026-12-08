@@ -18,9 +18,9 @@ export default function PublicTemplateCard({
   const demo = `/templates/${encodeURIComponent(template.identity)}`;
   const price = templatePriceLabel(template, lang);
   const accessText = !template.live
-    ? copy("គំរូបង្ហាញ · មើលគំរូប៉ុណ្ណោះ", "Demo design · Preview only")
+    ? copy("គំរូបង្ហាញ · សម្រាប់មើលជាមុនប៉ុណ្ណោះ", "Demo design · Preview only")
     : template.isPremium
-      ? `${copy("ប្រណីត", "Premium")} · ${price || copy("រួមបញ្ចូលក្នុងគម្រោង Premium", "Included with Premium access")}`
+      ? `${copy("ប្រណីត", "Premium")} · ${price || copy("រួមបញ្ចូលក្នុងកញ្ចប់ Premium", "Included with Premium access")}`
       : copy("គំរូឥតគិតថ្លៃ", "Free design");
 
   const badgeClass = !template.live ? "demo" : template.isPremium ? "premium" : "free";
@@ -46,7 +46,7 @@ export default function PublicTemplateCard({
               priority={priority}
               interactive={interactive}
               framed={false}
-              label={`${template.name} — ${copy("ទំព័រដំបូងនៃសំបុត្រអញ្ជើញ", "Invitation first page")}`}
+              label={`${template.name} — ${copy("ទំព័រដំបូងនៃធៀបអញ្ជើញ", "Invitation first page")}`}
             />
             <span className="kp-design-preview" aria-hidden="true">
               <span className="kp-design-preview-label">

@@ -135,7 +135,7 @@ export const KHMER_CELESTIAL_TEMPLATE = withTemplateMedia({
     accent: "#214F3B",
     dark: "#17382C",
     label: "KHMER CELESTIAL",
-    description: "គំរូអាពាហ៍ពិពាហ៍ខ្មែរបែបសួនផ្កាប្រណិត ជាមួយផ្កាពណ៌ស ស្លឹកបៃតង ក្រដាសភ្លុក និងមាសសាំប៉ាញ។",
+    description: "គំរូធៀបការខ្មែរបែបសួនផ្កាប្រណីត រំលេចដោយផ្កាពណ៌ស ស្លឹកបៃតង ក្រដាសពណ៌ភ្លុក និងពណ៌មាសសាំប៉ាញ។",
     message: "ឯកឧត្តម លោកជំទាវ លោក លោកស្រី អ្នកនាងកញ្ញា ព្រមទាំងញាតិមិត្តរាប់អានទាំងឡាយ សូមអញ្ជើញចូលរួមជាភ្ញៀវកិត្តិយស ដើម្បីប្រសិទ្ធពរជ័យជូនកូនប្រុសកូនស្រីយើងខ្ញុំ ក្នុងកម្មវិធីមង្គលអាពាហ៍ពិពាហ៍ ដែលរៀបចំឡើងដោយក្តីរីករាយ។",
     scheduleTitle: "កម្មវិធីមង្គលការ",
     scheduleDate: "ថ្ងៃអាទិត្យ ទី២០ ខែធ្នូ ឆ្នាំ២០២៦",
@@ -167,7 +167,7 @@ export const KHMER_CELESTIAL_TEMPLATE = withTemplateMedia({
         music: true,
     },
     dressCode: {
-        name: "ខ្មែរប្រណិត / Formal Khmer",
+        name: "ខ្មែរប្រណីត / Formal Khmer",
         style: "Botanical ceremonial elegance",
         description: "សូមជ្រើសរើសពណ៌បៃតងចាស់ បៃតងស្រាល សាំប៉ាញ ភ្លុក ឬមាសស្រាល ដើម្បីសមនឹងបរិយាកាសពិធី។",
         colors: [
@@ -217,12 +217,12 @@ const ROYAL_KHMER_TEMPLATE = withTemplateMedia({
     accent: "#8B1E2D",
     dark: "#4A151C",
     label: "ROYAL KHMER",
-    description: "គំរូសន្លឹកការអាពាហ៍ពិពាហ៍បែបប្រពៃណីខ្មែរពិតៗ ជាមួយឈុតសម្លៀកបំពាក់បុរាណប្រណិត និងស៊ុមរចនាបថរាជវង្ស។",
+    description: "គំរូធៀបការប្រពៃណីខ្មែរពិតៗ រំលេចដោយស៊ុមរចនាបថរាជវង្ស និងឈុតប្រពៃណីយ៉ាងថ្លៃថ្នូរ។",
 }, "01-card");
 
 const KHMER_GOLDEN_CANVA_INSPIRED_TEMPLATE = withTemplateMedia({
     id: KHMER_GOLDEN_CANVA_INSPIRED_CODE,
-    name: "មាសប្រណិតអាពាហ៍ពិពាហ៍ខ្មែរ",
+    name: "មាសប្រណីតខ្មែរ",
     style: "Khmer Golden Elegant Wedding",
     category: "modern",
     popular: true,
@@ -275,7 +275,7 @@ const KHMER_GOLDEN_CANVA_INSPIRED_TEMPLATE = withTemplateMedia({
     accent: "#C99A3D",
     dark: "#3A2514",
     label: "KHMER GOLDEN",
-    description: "គំរូសន្លឹកការអាពាហ៍ពិពាហ៍ខ្មែរបែបមាសលើក្រដាស ivory មានស៊ុមលម្អ និងអារម្មណ៍ប្រណិតស្នេហា។",
+    description: "គំរូធៀបការខ្មែររចនាពណ៌មាសលើផ្ទៃក្រដាសភ្លុក មានស៊ុមក្បាច់លម្អយ៉ាងប្រណីត និងផ្អែមល្ហែម។",
     message:
         "ដោយក្តីសោមនស្សរីករាយ យើងខ្ញុំសូមគោរពអញ្ជើញលោកអ្នក និងក្រុមគ្រួសារ មកចូលរួមជាភ្ញៀវកិត្តិយសក្នុងពិធីអាពាហ៍ពិពាហ៍របស់យើងខ្ញុំ។",
     storyText:
@@ -305,7 +305,7 @@ const KHMER_GOLDEN_CANVA_INSPIRED_TEMPLATE = withTemplateMedia({
 
 const COVER_KHMER_GOLDEN_TEMPLATE = withTemplateMedia({
     id: COVER_KHMER_GOLDEN_CODE,
-    name: "សំបុត្រអញ្ជើញមាសខ្មែរ",
+    name: "ធៀបការមាសខ្មែរ",
     style: "Cover Khmer Golden Wedding",
     category: "modern",
     popular: true,
@@ -354,7 +354,7 @@ const COVER_KHMER_GOLDEN_TEMPLATE = withTemplateMedia({
     accent: "#8A5A20",
     dark: "#3B220F",
     label: "COVER KHMER GOLDEN",
-    description: "គំរូសំបុត្រអញ្ជើញបែបខ្មែរមាស ប្រណិត មានស៊ុមលម្អ ផ្កា និងទំព័របើកសំបុត្របែបអនិមេសិន។",
+    description: "គំរូធៀបអញ្ជើញបែបខ្មែរពណ៌មាសប្រណីត មានស៊ុមផ្កាលម្អ និងទំព័របើកធៀបយ៉ាងទន់ភ្លន់។",
 });
 
 export const THE_DIGITAL_YES_TEMPLATE = withTemplateMedia({
@@ -386,7 +386,7 @@ export const THE_DIGITAL_YES_TEMPLATE = withTemplateMedia({
     accent: "#13382c",
     dark: "#081c15",
     label: "THE DIGITAL YES",
-    description: "គំរូសំបុត្រអញ្ជើញបែប Modern Luxury ដែលមានចលនាបើកស្រោមសំបុត្រ 3D ត្រាបោះពុម្ព Wax Seal ផ្កាធ្លាក់ និងចាក់ភ្លេងស្វ័យប្រវត្តិ។",
+    description: "គំរូធៀបការបែប Modern Luxury មានចលនាបើកស្រោមសំបុត្រ 3D ត្រាក្រមួន Wax Seal ផ្កាធ្លាក់ និងចាក់ភ្លេងស្វ័យប្រវត្តិ។",
     design: {
         openingStyle: "envelope-3d",
         primaryColor: "#13382c",
@@ -425,7 +425,7 @@ export const EMERALD_CANVA_LUXE_TEMPLATE = withTemplateMedia({
     accent: "#13382c",
     dark: "#081c15",
     label: "EMERALD ROYAL LUXE",
-    description: "គំរូសំបុត្រអញ្ជើញបែប Modern Emerald & Gold Luxury ដែលមានចលនាបើកវាំងននល្ខោន ផ្កាអ័រគីដេ និងពន្លឺមាសចែងចាំង។",
+    description: "គំរូធៀបការបែបត្បូងមរកត និងពណ៌មាសប្រណីត មានចលនាបើកវាំងននល្ខោន ផ្កាអ័រគីដេ និងពន្លឺមាសចែងចាំង។",
     design: {
         openingStyle: "curtain",
         primaryColor: "#13382c",
@@ -451,7 +451,7 @@ export const WITHJOY_PORTAL_TEMPLATE = withTemplateMedia({
     venueName: "The Premier Center Sen Sok",
     venueAddress: "អគារ A, សែនសុខ, ភ្នំពេញ",
     label: "WITHJOY PORTAL",
-    description: "គំរូសំបុត្រអញ្ជើញបែប Interactive Web App ទំនើប មាន Navigation Bar, Love Story, Schedule, Lightbox Gallery និង RSVP។",
+    description: "គំរូធៀបការបែប Interactive Web ទំនើប មានម៉ឺនុយងាយចុច រឿងរ៉ាវស្នេហា កាលវិភាគ រូបភាព និងទម្រង់បញ្ជាក់ការចូលរួម។",
 }, "03-card");
 
 export const BLISS_EDITORIAL_TEMPLATE = withTemplateMedia({
@@ -475,7 +475,7 @@ export const BLISS_EDITORIAL_TEMPLATE = withTemplateMedia({
     venueName: "The Premier Center Sen Sok",
     venueAddress: "ផ្លូវ 1003, សែនសុខ, ភ្នំពេញ",
     label: "BLISS EDITORIAL",
-    description: "គំរូសំបុត្រអញ្ជើញបែប High-Fashion Vogue Editorial អក្សរ Serif ថ្លៃថ្នូរ Asymmetrical Gallery និង Slide-out RSVP Drawer។",
+    description: "គំរូធៀបការបែបទស្សនាវដ្តីម៉ូដ (Editorial) អក្សរថ្លៃថ្នូរ ប្លង់រូបភាពសិល្បៈ និងទម្រង់បញ្ជាក់ការចូលរួមយ៉ាងទំនើប។",
 }, "03-card");
 
 export const SILK_HERITAGE_TEMPLATE = {
@@ -532,7 +532,7 @@ export const SILK_HERITAGE_TEMPLATE = {
     accent: "#672C39",
     dark: "#362A28",
     label: "SILK HERITAGE",
-    description: "សន្លឹកការបែបសូត្រប្រណីត ពណ៌ក្រហមទុំ ក្រដាសភ្លុក និងមាសសាំប៉ាញ ជាមួយព័ត៌មានគ្រួសារ កម្មវិធីមង្គលការ និងការអញ្ជើញដ៏ថ្លៃថ្នូរ។",
+    description: "ធៀបការបែបសូត្រប្រណីត ពណ៌ក្រហមទុំ ក្រដាសភ្លុក និងមាសសាំប៉ាញ ជាមួយព័ត៌មានគ្រួសារ កម្មវិធីមង្គលការ និងការអញ្ជើញដ៏ថ្លៃថ្នូរ។",
     message: "ឯកឧត្តម លោកជំទាវ លោក លោកស្រី អ្នកនាងកញ្ញា ព្រមទាំងញាតិមិត្តរាប់អានទាំងឡាយ សូមអញ្ជើញចូលរួមជាភ្ញៀវកិត្តិយស ដើម្បីប្រសិទ្ធពរជ័យជូនកូនប្រុសកូនស្រីយើងខ្ញុំ ក្នុងកម្មវិធីមង្គលអាពាហ៍ពិពាហ៍ ដែលរៀបចំឡើងដោយក្តីរីករាយ។",
     scheduleTitle: "កម្មវិធីមង្គលការ",
     messageEn: "Our families warmly invite you to celebrate the wedding of our children, and to share your blessings as they begin their life together.",
@@ -621,7 +621,7 @@ export const ROYAL_GARDEN_CINEMATIC_TEMPLATE = {
     image: "/images/marketing/catalog/royal-garden-cinematic-640.webp", coverBackgroundImage: '',
     gallery: [{ src: '/templates/silk-heritage/portrait.webp', alt: 'Licensed demonstration wedding portrait' }, { src: '/templates/silk-heritage/together.webp', alt: 'Licensed demonstration newlyweds outdoors' }],
     music: { url: getMusicTrack('nisai').url }, musicUrl: getMusicTrack('nisai').url, openingStyle: 'royal-garden-oval', bg: '#f1ede6', paper: '#f1ede6', color: '#98703a', accent: '#c7984d',
-    description: 'ធៀបអញ្ជើញខ្មែរពណ៌ភ្លុក និងមាស ជាមួយការបើកធៀបរាងពងក្រពើ រូបភាពបែបភាពយន្ត និងកម្មវិធីមង្គលការ។',
+    description: 'ធៀបការខ្មែរពណ៌ភ្លុក និងមាស បើកទំព័ររាងកោងសិល្បៈបែបភាពយន្ត រំលេចរូបភាពគូស្វាមីភរិយា និងកម្មវិធីមង្គលការ។',
     schedule: [
         { id: 'blessings', time: '05:00', title: 'ពិធីក្រុងពាលី', titleEn: 'Traditional blessing' },
         { id: 'gathering', time: '06:30', title: 'ជួបជុំភ្ញៀវកិត្តិយស ដើម្បីរៀបចំហែជំនូន', titleEn: 'Gathering for the gift procession' },
@@ -827,8 +827,8 @@ export function templateFromCatalogItem(item) {
         backendId: item.id,
         code: item.code || String(item.id),
         slug: item.slug || item.code || resolvedVariant || String(item.id),
-        name: item.name || parsedConfig.invitationTitle || baseStatic?.name || "គំរូសំបុត្រអញ្ជើញ",
-        title: item.name || parsedConfig.invitationTitle || baseStatic?.title || "គំរូសំបុត្រអញ្ជើញ",
+        name: item.name || parsedConfig.invitationTitle || baseStatic?.name || "គំរូធៀបអញ្ជើញ",
+        title: item.name || parsedConfig.invitationTitle || baseStatic?.title || "គំរូធៀបអញ្ជើញ",
         style: item.name || baseStatic?.style || "Wedding Template",
         category: item.category || baseStatic?.category || "wedding",
         image: item.thumbnailUrl || baseStatic?.image || cover,
@@ -880,7 +880,7 @@ export function templateFromCatalogItem(item) {
         googleMapUrl: parsedConfig.googleMapUrl || baseStatic?.mapQuery || "",
         message: parsedConfig.blessingMessage || baseStatic?.message || "សូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ លោក លោកស្រី...",
         messageText: parsedConfig.blessingMessage || baseStatic?.message || "សូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ លោក លោកស្រី...",
-        description: (parsedConfig.blessingMessage || item.description?.trim().startsWith("{") ? (parsedConfig.blessingMessage || item.name) : item.description) || baseStatic?.description || "គំរូសំបុត្រអញ្ជើញ",
+        description: (parsedConfig.blessingMessage || item.description?.trim().startsWith("{") ? (parsedConfig.blessingMessage || item.name) : item.description) || baseStatic?.description || "គំរូធៀបអញ្ជើញ",
         schedule,
         dressCode,
         dressColors,
@@ -1042,8 +1042,8 @@ export function getTemplatePreset(tpl) {
         templateId: String(tpl.id || tpl.code || ""),
         presetId: presetCandidate,
         variant: tpl.variant || "",
-        name: tpl.name || tpl.style || "គំរូសំបុត្រអញ្ជើញ",
-        title: tpl.name || tpl.title || "គំរូសំបុត្រអញ្ជើញ",
+        name: tpl.name || tpl.style || "គំរូធៀបអញ្ជើញ",
+        title: tpl.name || tpl.title || "គំរូធៀបអញ្ជើញ",
         openingStyle,
         frontColor,
         bottomColor,

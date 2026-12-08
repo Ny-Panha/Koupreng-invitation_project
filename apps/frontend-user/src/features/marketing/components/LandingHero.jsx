@@ -36,13 +36,13 @@ export default function LandingHero({ copy }) {
             <path d="M9 1.5L11.8 6.2L16.5 9L11.8 11.8L9 16.5L6.2 11.8L1.5 9L6.2 6.2L9 1.5Z" stroke="currentColor" strokeWidth="1.2" />
             <circle cx="9" cy="9" r="2" fill="currentColor" />
           </svg>
-          <ShinyText text={copy("ស្ទូឌីយ៉ូសំបុត្រអញ្ជើញឌីជីថលខ្មែរ", "Cambodian Digital Invitation Atelier")} speed={5.5} />
+          <ShinyText text={copy("គូព្រេង · ស្ទូឌីយ៉ូធៀបការឌីជីថលខ្មែរ", "Cambodian Digital Invitation Atelier")} speed={5.5} />
         </motion.p>
 
         <h1 id="kp-hero-title">
           <SplitText
             text={copy(
-              "បង្កើតការអញ្ជើញដ៏ស្រស់ស្អាត\nសម្រាប់ថ្ងៃដ៏មានន័យបំផុតរបស់អ្នក។",
+              "ធៀបការឌីជីថលដ៏ស្រស់ស្អាត\nសម្រាប់ថ្ងៃមង្គលរបស់អ្នក។",
               "Your Story.\nBeautifully Invited."
             )}
             trigger="mount"
@@ -57,7 +57,7 @@ export default function LandingHero({ copy }) {
           transition={reduced ? { duration: 0 } : { duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
         >
           {copy(
-            "រចនាសំបុត្រអញ្ជើញបែបខ្មែរ និងអង់គ្លេស ផ្ញើជូនភ្ញៀវតាម Telegram ឬតំណភ្ជាប់ និងតាមដានការឆ្លើយតបភ្លាមៗ។",
+            "ជ្រើសរើសគំរូធៀបការបែបខ្មែរ និងអង់គ្លេស បំពេញព័ត៌មានពិធី រួចផ្ញើជូនភ្ញៀវតាម Telegram ឬតំណភ្ជាប់យ៉ាងងាយស្រួល ហើយតាមដានការឆ្លើយតបបានភ្លាមៗ។",
             "Design bespoke Khmer & English invitations, deliver personal guest links, and track every RSVP in calm editorial clarity."
           )}
         </motion.p>
@@ -70,12 +70,12 @@ export default function LandingHero({ copy }) {
         >
           <Magnet strength={0.2} maxOffset={8}>
             <Link to="/app/events/new" className="kp-button">
-              {copy("បង្កើតសន្លឹកការ", "Create invitation")}
+              {copy("បង្កើតធៀបអញ្ជើញ", "Create invitation")}
               <ArrowUpRight size={18} aria-hidden="true" />
             </Link>
           </Magnet>
           <Link to="/templates" className="kp-text-link">
-            {copy("មើលគំរូសំបុត្រអញ្ជើញ", "Explore templates")}
+            {copy("មើលគំរូធៀបអញ្ជើញ", "Explore templates")}
             <ArrowUpRight size={18} aria-hidden="true" />
           </Link>
         </motion.div>
@@ -92,16 +92,16 @@ export default function LandingHero({ copy }) {
 
       <dl className="kp-hero-ledger" aria-label={copy("លក្ខណៈពិសេសចម្បង", "Core capabilities")}>
         <div className="kp-hero-ledger-item">
-          <dt>{copy("ភាសា", "Bilingual")}</dt>
+          <dt>{copy("ភាសាគាំទ្រ", "Bilingual")}</dt>
           <dd>{copy("ខ្មែរ និងអង់គ្លេស", "Khmer & English")}</dd>
         </div>
         <div className="kp-hero-ledger-item">
-          <dt>{copy("ការអញ្ជើញ", "Delivery")}</dt>
-          <dd>{copy("Telegram & Web", "Telegram & Web")}</dd>
+          <dt>{copy("ការផ្ញើធៀប", "Delivery")}</dt>
+          <dd>{copy("Telegram & តំណភ្ជាប់ផ្ទាល់", "Telegram & Web")}</dd>
         </div>
         <div className="kp-hero-ledger-item">
-          <dt>{copy("ការតាមដាន", "Guest RSVP")}</dt>
-          <dd>{copy("ចម្លើយភ្ញៀវផ្ទាល់", "Real-time replies")}</dd>
+          <dt>{copy("តាមដានភ្ញៀវ", "Guest RSVP")}</dt>
+          <dd>{copy("ដឹងចំនួនចូលរួមភ្លាមៗ", "Real-time replies")}</dd>
         </div>
       </dl>
     </section>

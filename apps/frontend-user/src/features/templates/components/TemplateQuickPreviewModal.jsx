@@ -16,9 +16,9 @@ export default function TemplateQuickPreviewModal({ template, lang, isAuthentica
   const useUrl = templateUsePath(identity, isAuthenticated);
   const price = templatePriceLabel(template, lang);
   const tierLabel = !template.live
-    ? copy("គំរូបង្ហាញ · មើលគំរូប៉ុណ្ណោះ", "Demo design · Preview only")
+    ? copy("គំរូបង្ហាញ · សម្រាប់មើលជាមុនប៉ុណ្ណោះ", "Demo design · Preview only")
     : template.isPremium
-      ? `${copy("ប្រណីត", "Premium")} · ${price || copy("រួមបញ្ចូលក្នុងគម្រោង Premium", "Included with Premium access")}`
+      ? `${copy("ប្រណីត", "Premium")} · ${price || copy("រួមបញ្ចូលក្នុងកញ្ចប់ Premium", "Included with Premium access")}`
       : copy("គំរូឥតគិតថ្លៃ", "Free design");
 
   return (
@@ -34,7 +34,7 @@ export default function TemplateQuickPreviewModal({ template, lang, isAuthentica
         <div className="tp-quick-preview-footer">
           <div className="tp-quick-preview-meta">
             <span className="tp-quick-preview-note">
-              {copy("សាកល្បងផ្ទាល់នៃទំព័រដំបូង — ចុចបើកគំរូពេញលេញសម្រាប់ទំព័រទាំងអស់ និងចលនា។", "Live first-page preview — open the full demo for every section and animation.")}
+              {copy("នេះជាការសាកមើលទំព័រដំបូង — ចុចបើកគំរូពេញលេញ ដើម្បីមើលគ្រប់ទំព័រ និងចលនាបើកធៀប។", "Live first-page preview — open the full demo for every section and animation.")}
             </span>
           </div>
           <div className="tp-quick-preview-actions">

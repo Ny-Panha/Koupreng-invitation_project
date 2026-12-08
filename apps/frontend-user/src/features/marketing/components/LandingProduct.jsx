@@ -23,16 +23,16 @@ export default function LandingProduct({ copy, lang }) {
   return (
     <section className="kp-product kp-section" aria-labelledby="kp-product-title">
       <div className="kp-product-copy">
-        <p className="kp-showcase-label">{copy("សម្រាប់ការរៀបចំថ្ងៃពិសេស", "Made for the whole celebration")}</p>
+        <p className="kp-showcase-label">{copy("សម្រាប់គ្រប់ការរៀបចំថ្ងៃមង្គល", "Made for the whole celebration")}</p>
         <h2 id="kp-product-title">
           <BlurText
-            text={copy("សន្លឹកការ និងភ្ញៀវ\nនៅកន្លែងតែមួយ។", "Your invitation.\nYour guests. Together.")}
+            text={copy("ធៀបអញ្ជើញ និងបញ្ជីភ្ញៀវ\nគ្រប់គ្រងនៅកន្លែងតែមួយ។", "Your invitation.\nYour guests. Together.")}
             trigger="inView"
           />
         </h2>
         <p className="kp-section-lead">
           {copy(
-            "រៀបចំព័ត៌មានពិធី ចែករំលែកតំណភ្ជាប់ និងតាមដានការឆ្លើយតបភ្ញៀវក្នុងគណនីរបស់អ្នក។",
+            "រៀបចំព័ត៌មានពិធី ផ្ញើតំណភ្ជាប់ជូនភ្ញៀវ និងតាមដានការឆ្លើយតបចូលរួមយ៉ាងងាយស្រួលក្នុងគណនីរបស់អ្នក។",
             "Create your event details, share personalized guest links, and follow RSVP replies in one calm workspace."
           )}
         </p>
@@ -40,15 +40,15 @@ export default function LandingProduct({ copy, lang }) {
           <li>
             <Link2 size={20} aria-hidden="true" />
             <div>
-              <strong>{copy("ការអញ្ជើញផ្ទាល់ខ្លួន", "A personal invitation")}</strong>
-              <p>{copy("ព័ត៌មានគ្រួសារ កម្មវិធី និងទីតាំង សម្រាប់ភ្ញៀវរបស់អ្នក។", "Family details, celebration schedule, and map directions tailored for every guest.")}</p>
+              <strong>{copy("ធៀបអញ្ជើញមានឈ្មោះភ្ញៀវផ្ទាល់ខ្លួន", "A personal invitation")}</strong>
+              <p>{copy("បង្ហាញឈ្មោះភ្ញៀវកិត្តិយស តារាងម៉ោងពិធី និងផែនទីទីតាំងច្បាស់លាស់។", "Family details, celebration schedule, and map directions tailored for every guest.")}</p>
             </div>
           </li>
           <li>
             <Check size={20} aria-hidden="true" />
             <div>
-              <strong>{copy("ដឹងថាអ្នកណានឹងចូលរួម", "Know who is coming")}</strong>
-              <p>{copy("មើលចម្លើយ និងចំនួនអ្នកចូលរួម ដើម្បីត្រៀមទទួលភ្ញៀវ។", "Review responses, party sizes, and seating readiness without spreadsheets.")}</p>
+              <strong>{copy("ដឹងចំនួនភ្ញៀវចូលរួមច្បាស់លាស់", "Know who is coming")}</strong>
+              <p>{copy("មើលចម្លើយភ្ញៀវ និងចំនួនអ្នកចូលរួម ដើម្បីត្រៀមតុ និងអាហារទុកជាមុន។", "Review responses, party sizes, and seating readiness without spreadsheets.")}</p>
             </div>
           </li>
         </ul>
@@ -127,7 +127,7 @@ export default function LandingProduct({ copy, lang }) {
           </div>
 
           <p className="kp-guest-demo-note">
-            {copy("ឈ្មោះ និងចម្លើយខាងក្រោមជាទិន្នន័យគំរូសម្រាប់បង្ហាញប៉ុណ្ណោះ។ ភ្ញៀវឆ្លើយតបនៅលើសន្លឹកការដែលបានផ្សព្វផ្សាយ។", "Illustrative fixture: names and responses below are sample data. Guests respond on the published invitation.")}
+            {copy("ឈ្មោះ និងចម្លើយខាងក្រោមគ្រាន់តែជាឧទាហរណ៍បង្ហាញប៉ុណ្ណោះ។ ភ្ញៀវពិតនឹងឆ្លើយតបនៅលើធៀបអញ្ជើញរបស់អ្នក។", "Illustrative fixture: names and responses below are sample data. Guests respond on the published invitation.")}
           </p>
         </SpotlightCard>
       </FadeContent>

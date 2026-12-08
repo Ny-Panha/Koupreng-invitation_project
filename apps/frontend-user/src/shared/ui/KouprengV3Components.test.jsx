@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import {
@@ -7,16 +7,10 @@ import {
   CeremonialDivider,
   KouprengCrestMark,
   LotusWatermark,
-  CommandPalette,
   LivingSilkBackdrop,
 } from "./index";
 import EventTimelineSection from "@/features/events/workspace/EventTimelineSection";
 import ProfilePhotoEditorModal from "@/features/auth/components/ProfilePhotoEditorModal";
-
-function LocationEcho() {
-  const loc = useLocation();
-  return <output data-testid="loc">{loc.pathname}</output>;
-}
 
 describe("Koupreng V3 UI Primitives & Features", () => {
   beforeEach(() => {
@@ -41,27 +35,6 @@ describe("Koupreng V3 UI Primitives & Features", () => {
     const svgs = [...container.querySelectorAll("svg")];
     expect(svgs).toHaveLength(4);
     expect(svgs.every((svg) => svg.getAttribute("aria-hidden") === "true")).toBe(true);
-  });
-
-  it("opens CommandPalette, filters event and workspace destinations, and navigates", () => {
-    const onOpenChange = vi.fn();
-    render(
-      <MemoryRouter initialEntries={["/app/events/42/guests"]}>
-        <CommandPalette open={true} onOpenChange={onOpenChange} />
-        <LocationEcho />
-      </MemoryRouter>
-    );
-
-    const dialog = screen.getByRole("dialog", { name: /Quick workspace navigation/i });
-    expect(dialog).toHaveAttribute("aria-modal", "true");
-
-    const input = screen.getByRole("searchbox");
-    fireEvent.change(input, { target: { value: "Seating" } });
-    const option = screen.getByRole("option", { name: /Seating/i });
-    fireEvent.click(option);
-
-    expect(onOpenChange).toHaveBeenCalledWith(false);
-    expect(screen.getByTestId("loc")).toHaveTextContent("/app/events/42/seating");
   });
 
   it("renders EventTimelineSection schedule rows from real invitation designJson", () => {

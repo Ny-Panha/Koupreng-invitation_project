@@ -71,9 +71,9 @@ export default function TemplateGrid({ featured = false }) {
         ancient: pick("ប្រពៃណីខ្មែរ", "Khmer tradition"),
         modern: pick("ទំនើប", "Modern"),
         contemporary: pick("សហសម័យ", "Contemporary"),
-        luxury: pick("ប្រណិត", "Luxury"),
-        minimalist: pick("សាមញ្ញ", "Minimalist"),
-        floral: pick("ផ្កា", "Floral"),
+        luxury: pick("បែបប្រណីត", "Luxury"),
+        minimalist: pick("សាមញ្ញថ្លៃថ្នូរ", "Minimalist"),
+        floral: pick("ផ្កាស្រស់", "Floral"),
         other: pick("រចនាបទផ្សេងៗ", "Other designs"),
       };
     },
@@ -176,8 +176,8 @@ export default function TemplateGrid({ featured = false }) {
                   type="search"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder={copy("ឈ្មោះ ឬរចនាបទ…", "Search name or style…")}
-                  aria-label={copy("ស្វែងរកគំរូសន្លឹកការ", "Search invitation designs")}
+                  placeholder={copy("ស្វែងរកតាមឈ្មោះ ឬស្ទីលធៀប…", "Search name or style…")}
+                  aria-label={copy("ស្វែងរកគំរូធៀបអញ្ជើញ", "Search invitation designs")}
                 />
               </label>
               {search && (
@@ -271,9 +271,9 @@ export default function TemplateGrid({ featured = false }) {
                 className="tp-sort-select"
                 value={sortBy}
                 onChange={(event) => setSortBy(event.target.value)}
-                aria-label={copy("តម្រៀបគំរូសន្លឹកការ", "Sort invitation designs")}
+                aria-label={copy("តម្រៀបគំរូធៀបអញ្ជើញ", "Sort invitation designs")}
               >
-                <option value="default">{copy("លំនាំដើម", "Curated order")}</option>
+                <option value="default">{copy("លំដាប់ណែនាំ", "Curated order")}</option>
                 <option value="name-asc">{copy("ឈ្មោះ (A–Z)", "Name (A–Z)")}</option>
                 <option value="name-desc">{copy("ឈ្មោះ (Z–A)", "Name (Z–A)")}</option>
               </select>
@@ -328,7 +328,7 @@ export default function TemplateGrid({ featured = false }) {
                   />
                 )}
                 <BookOpen size={14} aria-hidden="true" />
-                <span>{copy("សន្លឹកការ", "Folio")}</span>
+                <span>{copy("ក្រដាសធៀប", "Folio")}</span>
               </button>
               <button
                 type="button"
@@ -355,7 +355,7 @@ export default function TemplateGrid({ featured = false }) {
       {status === "loading" && (
         <>
           <p role="status" className="tp-catalog-status">
-            {copy("កំពុងផ្ទុកគំរូសន្លឹកការ…", "Loading the invitation collection…")}
+            {copy("កំពុងទាញយកបណ្ដុំគំរូធៀបអញ្ជើញ…", "Loading the invitation collection…")}
           </p>
           <div className="kp-design-grid" aria-hidden="true">
             {[1, 2, 3].map((key) => (
@@ -368,11 +368,11 @@ export default function TemplateGrid({ featured = false }) {
       {status === "error" && (
         <p role="status" className="tp-catalog-status">
           {copy(
-            "មិនអាចផ្ទុកគំរូពីម៉ាស៊ីនមេបាន។ ខាងក្រោមជាគំរូបង្ហាញប៉ុណ្ណោះ។ សិទ្ធិ និងតម្លៃត្រូវពិនិត្យពេលជ្រើសរើស។",
+            "មិនអាចភ្ជាប់ទៅម៉ាស៊ីនមេដើម្បីទាញយកគំរូបានទេ។ ខាងក្រោមនេះជាគំរូសម្រាប់មើលសាកល្បងប៉ុណ្ណោះ សូមពិនិត្យតម្លៃ និងសិទ្ធិប្រើប្រាស់ម្ដងទៀតពេលជ្រើសរើស។",
             "The live collection is unavailable. These are demo designs; availability and price must be checked when you select one."
           )}{" "}
           <button type="button" onClick={retry}>
-            {copy("សាកម្ដងទៀត", "Try again")}
+            {copy("ព្យាយាមម្ដងទៀត", "Try again")}
           </button>
         </p>
       )}
@@ -382,14 +382,14 @@ export default function TemplateGrid({ featured = false }) {
           icon={SearchX}
           headline={
             items.length === 0 && status === "ready"
-              ? copy("មិនទាន់មានគំរូក្នុងបញ្ជីនេះទេ", "There are no designs in the collection yet.")
-              : copy("មិនមានគំរូត្រូវនឹងការជ្រើសរើសនេះទេ", "No designs match this selection")
+              ? copy("មិនទាន់មានគំរូធៀបនៅក្នុងបញ្ជីនេះនៅឡើយទេ", "There are no designs in the collection yet.")
+              : copy("រកមិនឃើញគំរូដែលត្រូវនឹងការស្វែងរកនេះទេ", "No designs match this selection")
           }
           description={
             items.length === 0 && status === "ready"
-              ? copy("សូមពិនិត្យម្ដងទៀតនៅពេលក្រោយ។", "Please check back later for new wedding themes.")
+              ? copy("សូមត្រឡប់មកពិនិត្យម្ដងទៀតនៅពេលក្រោយ។", "Please check back later for new wedding themes.")
               : copy(
-                  "សាកជ្រើសរើសប្រភេទផ្សេង ឬសម្អាតការស្វែងរក។",
+                  "សាកល្បងជ្រើសរើសប្រភេទផ្សេង ឬលុបពាក្យស្វែងរកចេញ។",
                   "Try another category or clear your search to explore other designs."
                 )
           }
@@ -463,16 +463,16 @@ export default function TemplateGrid({ featured = false }) {
       <section className="kp-collection kp-section" aria-labelledby="kp-collection-title">
         <div className="kp-section-heading">
           <div>
-            <p className="kp-showcase-label">{copy("គំរូពេញនិយម", "Curated collection")}</p>
+            <p className="kp-showcase-label">{copy("គំរូធៀបការពេញនិយម", "Curated collection")}</p>
             <h2 id="kp-collection-title">
               <BlurText
-                text={copy("ជ្រើសរើសគំរូដែលសាកសមនឹងថ្ងៃពិសេស", "Curated designs for your wedding day")}
+                text={copy("រើសគំរូធៀបការដែលត្រូវចិត្ត\nសម្រាប់ថ្ងៃសិរីមង្គល", "Curated designs for your wedding day")}
                 trigger="inView"
               />
             </h2>
           </div>
           <Link to="/templates" className="kp-text-link">
-            {copy("មើលគំរូទាំងអស់", "Explore the collection")}
+            {copy("មើលគំរូធៀបទាំងអស់", "Explore the collection")}
             <ArrowUpRight size={18} aria-hidden="true" />
           </Link>
         </div>
@@ -491,16 +491,16 @@ export default function TemplateGrid({ featured = false }) {
           <div className="tp-header-editorial-main">
             <p className="kp-hero-kicker">
               <span className="kp-hero-kicker-rule" aria-hidden="true" />
-              <ShinyText text={copy("គំរូសន្លឹកការប្រណិត", "The invitation collection")} speed={5.5} />
+              <ShinyText text={copy("បណ្ដុំគំរូធៀបអញ្ជើញគូព្រេង", "The invitation collection")} speed={5.5} />
             </p>
             <h1 className="tp-title">
-              <BlurText text={copy("រចនាបទដែលជារបស់អ្នក។", "A design that feels like you.")} trigger="mount" />
+              <BlurText text={copy("ជ្រើសរើសស្ទីលធៀប\nដែលត្រូវនឹងកម្មវិធីរបស់អ្នក។", "A design that feels like you.")} trigger="mount" />
             </h1>
           </div>
           <div className="tp-header-editorial-aside">
             <p className="tp-header-editorial-lead">
               {copy(
-                "មើលគំរូពេញលេញ រួចជ្រើសរើសគំរូសម្រាប់ថ្ងៃពិសេសរបស់អ្នក។",
+                "ចុចមើលគំរូពេញលេញជាមុន មុនពេលជ្រើសរើសរចនាបទសម្រាប់ថ្ងៃមង្គលរបស់អ្នក។",
                 "Preview the complete invitation before choosing the aesthetic for your celebration."
               )}
             </p>
@@ -508,7 +508,7 @@ export default function TemplateGrid({ featured = false }) {
               <div className="tp-header-stats" aria-hidden="true">
                 <span className="tp-header-stat-pill">
                   <Sparkles size={13} />
-                  <span>{copy(`${presented.length} គំរូសកម្ម`, `${presented.length} curated designs`)}</span>
+                  <span>{copy(`${presented.length} គំរូសម្រាប់ជ្រើសរើស`, `${presented.length} curated designs`)}</span>
                 </span>
               </div>
             )}

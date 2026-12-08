@@ -199,7 +199,7 @@ function DemoDevice({
               onClick={onToggleInteractive}
             >
               {interactive ? <X size={15} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
-              <span>{interactive ? copy("បិទគំរូ", "Close demo") : copy("សាកប្រើសំបុត្រអញ្ជើញគំរូ", "Try the invitation")}</span>
+              <span>{interactive ? copy("បិទគំរូ", "Close demo") : copy("សាកបើកមើលធៀបគំរូ", "Try the invitation")}</span>
             </button>
           )}
           <Link to={`/templates/${encodeURIComponent(selected.id)}`} className="public-demo-dock-link">
@@ -285,7 +285,7 @@ export default function InvitationDemo({ copy, deviceName = PHONE_PREVIEW.name }
         />
       </div>
       <p className="public-demo-note">
-        {copy("គំរូបង្ហាញ មិនបង្កើតកម្មវិធី ឬផ្ញើទៅភ្ញៀវទេ។", "Sample event. Exploring it does not create an event or send invitations.")}
+        {copy("នេះជាគំរូសាកល្បងប៉ុណ្ណោះ — មិនទាន់បង្កើតកម្មវិធី ឬផ្ញើជូនភ្ញៀវពិតទេ។", "Sample event. Exploring it does not create an event or send invitations.")}
       </p>
       {compact && active && (
         <Modal

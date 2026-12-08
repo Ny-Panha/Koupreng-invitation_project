@@ -14,13 +14,13 @@ export default function MarketingMetadata() {
     const title = contact ? (en ? 'Contact | Koupreng' : 'ទំនាក់ទំនង | គូព្រេង')
       : venue ? (en ? 'Wedding Venues | Koupreng' : 'ទីតាំងរៀបមង្គលការ | គូព្រេង')
         : pathname === '/pricing' ? (en ? 'Pricing & Packages | Koupreng' : 'តម្លៃ និងកញ្ចប់សេវាកម្ម | គូព្រេង')
-          : pathname === '/templates' ? (en ? 'Templates Catalog | Koupreng' : 'កាតាឡុកគំរូសំបុត្រអញ្ជើញ | គូព្រេង')
-            : (en ? 'Koupreng - Digital Invitation' : 'គូព្រេង - សំបុត្រអញ្ជើញឌីជីថល');
+          : pathname === '/templates' ? (en ? 'Templates Catalog | Koupreng' : 'គំរូធៀបអញ្ជើញ | គូព្រេង')
+            : (en ? 'Koupreng - Digital Invitation' : 'គូព្រេង - ធៀបការឌីជីថល និងធៀបអញ្ជើញសម្រាប់ថ្ងៃពិសេស');
     const description = contact
-      ? en ? 'Questions about a design, a package or your invitation? Contact the Koupreng team.' : 'សួរអំពីគំរូ កញ្ចប់ ឬរបៀបរៀបចំសន្លឹកការរបស់អ្នក។'
+      ? en ? 'Questions about a design, a package or your invitation? Contact the Koupreng team.' : 'មានសំណួរអំពីគំរូធៀប តម្លៃកញ្ចប់ ឬរបៀបរៀបចំធៀបអញ្ជើញ? អាចទាក់ទងមកក្រុមការងារគូព្រេងបានភ្លាម។'
       : venue
-        ? en ? 'Explore an editorial venue directory. Confirm details and availability directly with each venue.' : 'បញ្ជីទីតាំងសម្រាប់ជាឯកសារយោង។ សូមបញ្ជាក់ព័ត៌មានដោយផ្ទាល់ជាមួយទីតាំង។'
-        : en ? 'Choose a design, add your celebration details, and share one invitation with Koupreng.' : 'ជ្រើសរើសគំរូដែលពេញចិត្ត បញ្ចូលព័ត៌មានមង្គលការ ហើយចែករំលែកតំណភ្ជាប់ទៅភ្ញៀវបានងាយៗ។';
+        ? en ? 'Explore an editorial venue directory. Confirm details and availability directly with each venue.' : 'បញ្ជីណែនាំទីតាំងរៀបមង្គលការជាឯកសារយោង។ សូមទាក់ទងសាកសួរព័ត៌មាន និងថ្ងៃទំនេរដោយផ្ទាល់ជាមួយទីតាំងនីមួយៗ។'
+        : en ? 'Choose a design, add your celebration details, and share one invitation with Koupreng.' : 'ជ្រើសរើសគំរូធៀបការដែលពេញចិត្ត បំពេញព័ត៌មានពិធី រួចផ្ញើតំណភ្ជាប់ជូនភ្ញៀវកិត្តិយសយ៉ាងងាយស្រួលជាមួយគូព្រេង។';
     const restore = [];
     const set = (selector, tag, attributes, attribute, value) => {
       let element = document.head.querySelector(selector);

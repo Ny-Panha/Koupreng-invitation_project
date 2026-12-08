@@ -47,12 +47,12 @@ export default function PricingFeature() {
   }, [isAuthenticated]);
 
   const rows = [
-    ["maxInvitations", copy("ចំនួនសន្លឹកការ", "Invitations")],
-    ["maxGuestsPerInvitation", copy("ភ្ញៀវក្នុងមួយសន្លឹកការ", "Guests per invitation")],
-    ["durationDays", copy("រយៈពេល (ថ្ងៃ)", "Duration (days)")],
-    ["premiumTemplatesEnabled", copy("សិទ្ធិគំរូប្រណិត", "Premium template access"), true],
-    ["seatingEnabled", copy("ការរៀបចំកន្លែងអង្គុយ", "Seating management"), true],
-    ["qrCheckInEnabled", copy("ស្កេនចូលពិធី", "QR check-in"), true],
+    ["maxInvitations", copy("ចំនួនធៀបអញ្ជើញ", "Invitations")],
+    ["maxGuestsPerInvitation", copy("ភ្ញៀវក្នុងមួយធៀប", "Guests per invitation")],
+    ["durationDays", copy("សុពលភាព (ថ្ងៃ)", "Duration (days)")],
+    ["premiumTemplatesEnabled", copy("ប្រើគំរូប្រណីត", "Premium template access"), true],
+    ["seatingEnabled", copy("រៀបចំតុអង្គុយភ្ញៀវ", "Seating management"), true],
+    ["qrCheckInEnabled", copy("ស្កេនកូដ QR ចូលពិធី", "QR check-in"), true],
   ];
 
   const value = (plan, key, boolean) => boolean
@@ -72,15 +72,15 @@ export default function PricingFeature() {
   };
 
   const planActionLabel = (price) => {
-    if (price === null) return copy("សួរអំពីកញ្ចប់នេះ", "Ask about this package");
-    if (isAuthenticated) return copy("មើលកញ្ចប់ និងសិទ្ធិប្រើប្រាស់", "View package & eligibility");
-    return copy("ចូលគណនីដើម្បីជ្រើសរើស", "Sign in to select package");
+    if (price === null) return copy("សាកសួរអំពីកញ្ចប់នេះ", "Ask about this package");
+    if (isAuthenticated) return copy("ពិនិត្យកញ្ចប់ និងសិទ្ធិរបស់អ្នក", "View package & eligibility");
+    return copy("ចូលគណនីដើម្បីជ្រើសកញ្ចប់", "Sign in to select package");
   };
 
   const questions = [
-    [copy("តើការមើលគំរូផ្តល់សិទ្ធិប្រណិតទេ?", "Does a preview include premium access?"), copy("ការមើលគំរូជួយអ្នកស្វែងយល់ពីរចនាបទ។ សិទ្ធិប្រើប្រាស់គំរូប្រណិតត្រូវពិនិត្យតាមគណនី និងការបញ្ជាក់ការទូទាត់។", "A preview helps you explore the design. Premium access is checked against your account and confirmed payment.")],
-    [copy("កញ្ចប់ និងគំរូប្រណិតខុសគ្នាដូចម្តេច?", "How do packages and individual designs differ?"), copy("កញ្ចប់កំណត់រយៈពេល កម្រិតប្រើប្រាស់ និងមុខងារដែលរួមបញ្ចូល។ ការទិញគំរូប្រណិតមួយមានការពិនិត្យសិទ្ធិ និងទំព័រទូទាត់របស់វា។ សូមពិនិត្យព័ត៌មានមុនបញ្ជាក់។", "A package defines duration, limits and included tools. An individual premium design has its own access and checkout checks. Review the details before confirming.")],
-    [copy("ពេលណាសិទ្ធិត្រូវបានបើក?", "When is access activated?"), copy("ធ្វើតាមការណែនាំក្នុងគណនីរបស់អ្នក។ ការទូទាត់ដែលតម្រូវត្រូវបានពិនិត្យ និងបញ្ជាក់ មុនបើកសិទ្ធិ។ ការផ្ញើព័ត៌មានទូទាត់មិនមែនជាការបញ្ជាក់ភ្លាមៗទេ។", "Follow the instructions in your account. Required payments are verified before access is activated; sending payment details is not instant approval.")],
+    [copy("តើការមើលគំរូធៀបជាមុន អាចប្រើគំរូប្រណីតបានភ្លាមទេ?", "Does a preview include premium access?"), copy("ការមើលគំរូជាមុនជួយឱ្យអ្នកពិនិត្យមើលពណ៌ និងរចនាបទសិន។ ដើម្បីប្រើប្រាស់គំរូប្រណីត ត្រូវមានកញ្ចប់ ឬសិទ្ធិគំរូដែលបានទូទាត់ និងផ្ទៀងផ្ទាត់រួចរាល់ក្នុងគណនីរបស់អ្នក។", "A preview helps you explore the design. Premium access is checked against your account and confirmed payment.")],
+    [copy("កញ្ចប់សេវាកម្ម និងការទិញគំរូប្រណីតនីមួយៗខុសគ្នាដូចម្ដេច?", "How do packages and individual designs differ?"), copy("កញ្ចប់សេវាកម្មកំណត់ចំនួនធៀប ចំនួនភ្ញៀវ រយៈពេលប្រើប្រាស់ និងមុខងារគ្រប់គ្រងកម្មវិធី។ ចំណែកការទិញគំរូប្រណីតនីមួយៗ មានតម្លៃ និងលក្ខខណ្ឌដាច់ដោយឡែក ដែលអ្នកអាចពិនិត្យមុនបញ្ជាក់ការទិញ។", "A package defines duration, limits and included tools. An individual premium design has its own access and checkout checks. Review the details before confirming.")],
+    [copy("តើក្រោយទូទាត់ប្រាក់ ពេលណាទើបកញ្ចប់ដំណើរការ?", "When is access activated?"), copy("សូមធ្វើតាមជំហានទូទាត់នៅក្នុងគណនីរបស់អ្នក។ រាល់ការទូទាត់ត្រូវរង់ចាំការបញ្ជាក់ពីធនាគារ ឬការពិនិត្យរួចរាល់ជាមុន ទើបសិទ្ធិកញ្ចប់ត្រូវបានបើកឱ្យប្រើប្រាស់។", "Follow the instructions in your account. Required payments are verified before access is activated; sending payment details is not instant approval.")],
   ];
 
   const featuredPlanIndex = plans.length >= 2
@@ -97,32 +97,32 @@ export default function PricingFeature() {
     <header className="kp-page-intro kp-plans-intro">
       <div className="kp-plans-intro-copy">
         <p className="kp-page-label">
-          <ShinyText text={copy("កញ្ចប់ និងសិទ្ធិប្រើប្រាស់", "Packages & pricing")} speed={5.5} />
+          <ShinyText text={copy("តម្លៃ និងកញ្ចប់សេវាកម្ម", "Packages & pricing")} speed={5.5} />
         </p>
         <h1>
           <BlurText
-            text={copy("ស្វែងយល់ពីគំរូ\nកញ្ចប់ និងសិទ្ធិប្រើប្រាស់។", "Transparent pricing\nfor memorable celebrations.")}
+            text={copy("តម្លៃច្បាស់លាស់\nសម្រាប់ថ្ងៃមង្គលរបស់អ្នក។", "Transparent pricing\nfor memorable celebrations.")}
             trigger="mount"
           />
         </h1>
-        <p>{copy("គំរូកំណត់រចនាបទ។ កញ្ចប់កំណត់កម្រិតប្រើប្រាស់ និងមុខងារ។ ជ្រើសរើសកញ្ចប់ដែលស័ក្តិសមសម្រាប់ពិធីរបស់អ្នក។", "Compare packages and choose the tier that fits your wedding celebration. Sign in whenever you are ready to checkout.")}</p>
+        <p>{copy("គំរូធៀបកំណត់រចនាបទ រីឯកញ្ចប់កំណត់ចំនួនភ្ញៀវ និងមុខងារគ្រប់គ្រង។ ជ្រើសរើសកញ្ចប់ដែលត្រូវនឹងពិធីរបស់អ្នក ហើយចូលគណនីនៅពេលអ្នកត្រៀមខ្លួនរួចរាល់។", "Compare packages and choose the tier that fits your wedding celebration. Sign in whenever you are ready to checkout.")}</p>
         <Link className="kp-text-link" to="/templates">
-          {copy("ស្វែងរកគំរូជាមុន", "Explore designs first")}
+          {copy("មើលគំរូធៀបជាមុនសិន", "Explore designs first")}
           <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
       </div>
-      <ul className="kp-plans-trust-list" aria-label={copy("ស្តង់ដារសេវាកម្ម", "Service standards")}>
+      <ul className="kp-plans-trust-list" aria-label={copy("ចំណុចទុកចិត្ត", "Service standards")}>
         <li>
           <Eye size={16} aria-hidden="true" />
-          <span>{copy("មើលគំរូពេញលេញដោយសេរី មុនជ្រើសរើស", "Preview complete designs before choosing")}</span>
+          <span>{copy("មើលគំរូធៀបពេញលេញជាមុនបានដោយសេរី", "Preview complete designs before choosing")}</span>
         </li>
         <li>
           <CreditCard size={16} aria-hidden="true" />
-          <span>{copy("ផ្ទៀងផ្ទាត់ការទូទាត់ ABA PayWay ច្បាស់លាស់", "Verified ABA PayWay confirmation")}</span>
+          <span>{copy("ទូទាត់តាម ABA PayWay ដោយមានការផ្ទៀងផ្ទាត់ត្រឹមត្រូវ", "Verified ABA PayWay confirmation")}</span>
         </li>
         <li>
           <ShieldCheck size={16} aria-hidden="true" />
-          <span>{copy("តម្លៃបង្ហាញជា USD ឬ KHR ដោយមិនគិតថ្លៃលាក់កំបាំង", "Clear USD or KHR pricing with zero hidden fees")}</span>
+          <span>{copy("តម្លៃជា USD ឬ KHR ច្បាស់លាស់ គ្មានការបวกថ្លៃបន្ថែមលាក់កំបាំង", "Clear USD or KHR pricing with zero hidden fees")}</span>
         </li>
       </ul>
     </header>
@@ -134,18 +134,18 @@ export default function PricingFeature() {
 
       {catalog.status === "error" && (
         <div className="kp-page-state" role="alert">
-          <h2>{copy("មិនអាចផ្ទុកកញ្ចប់បាន", "Packages could not be loaded")}</h2>
-          <p>{copy("សូមសាកម្ដងទៀត ដើម្បីមើលព័ត៌មានបច្ចុប្បន្ន។", "Try again to load the current offers.")}</p>
+          <h2>{copy("មិនអាចទាញយកព័ត៌មានកញ្ចប់បានទេ", "Packages could not be loaded")}</h2>
+          <p>{copy("សូមព្យាយាមម្ដងទៀត ដើម្បីពិនិត្យតម្លៃកញ្ចប់បច្ចុប្បន្ន។", "Try again to load the current offers.")}</p>
           <button className="kp-button" type="button" onClick={reload}>
-            {copy("សាកម្ដងទៀត", "Try again")}
+            {copy("ព្យាយាមម្ដងទៀត", "Try again")}
           </button>
         </div>
       )}
 
       {catalog.status === "restricted" && (
         <div className="kp-page-state" role="alert">
-          <h2>{copy("ត្រូវការចូលគណនីឡើងវិញ", "Sign in to check your access")}</h2>
-          <p>{copy("មិនអាចមើលកញ្ចប់ដោយប្រើសម័យគណនីនេះបានទេ។", "Your current session cannot view these packages.")}</p>
+          <h2>{copy("សូមចូលគណនីជាមុនសិន", "Sign in to check your access")}</h2>
+          <p>{copy("មិនអាចពិនិត្យកញ្ចប់សេវាកម្មជាមួយការចូលប្រើប្រាស់បច្ចុប្បន្នបានទេ។", "Your current session cannot view these packages.")}</p>
           <Link className="kp-button" to="/login?next=%2Fpricing">
             {copy("ចូលគណនី", "Sign in")}
           </Link>
@@ -154,8 +154,8 @@ export default function PricingFeature() {
 
       {catalog.status === "ready" && plans.length === 0 && (
         <div className="kp-page-state" role="status">
-          <h2>{copy("មិនទាន់មានកញ្ចប់បច្ចុប្បន្នទេ", "No packages are currently available")}</h2>
-          <p>{copy("អ្នកអាចមើលគំរូ ឬទាក់ទងក្រុមការងារសម្រាប់ព័ត៌មានបន្ថែម។", "Explore the invitation collection or contact us for more information.")}</p>
+          <h2>{copy("មិនទាន់មានកញ្ចប់បង្ហាញនៅពេលនេះទេ", "No packages are currently available")}</h2>
+          <p>{copy("អ្នកអាចចូលមើលគំរូធៀប ឬទាក់ទងមកក្រុមការងារសម្រាប់ព័ត៌មានបន្ថែម។", "Explore the invitation collection or contact us for more information.")}</p>
           <Link className="kp-text-link" to="/contact">{copy("ទាក់ទងក្រុមការងារ", "Contact the team")}</Link>
         </div>
       )}
@@ -225,8 +225,8 @@ export default function PricingFeature() {
     {catalog.status === "ready" && plans.length > 0 && (
       <section className="kp-page-section kp-plan-compare" aria-labelledby="kp-compare-title">
         <div className="kp-page-section-head">
-          <h2 id="kp-compare-title">{copy("ប្រៀបធៀបព័ត៌មានលម្អិត", "Compare the details")}</h2>
-          <p>{copy("មុខងារ និងកម្រិតខាងក្រោមគឺជាព័ត៌មានពីកញ្ចប់បច្ចុប្បន្ន។", "Features and limits below come from the current package catalog.")}</p>
+          <h2 id="kp-compare-title">{copy("ប្រៀបធៀបមុខងារលម្អិតនៃកញ្ចប់នីមួយៗ", "Compare the details")}</h2>
+          <p>{copy("ទិន្នន័យមុខងារ និងចំនួនកំណត់ខាងក្រោម យកចេញពីកញ្ចប់សេវាកម្មបច្ចុប្បន្ន។", "Features and limits below come from the current package catalog.")}</p>
         </div>
         <div className="kp-compare-table" tabIndex={0} role="region" aria-labelledby="kp-compare-title">
           <table>
@@ -269,9 +269,9 @@ export default function PricingFeature() {
 
     <section className="kp-page-section kp-access-note">
       <div>
-        <p className="kp-page-label">{copy("ស្វែងយល់ពីសិទ្ធិប្រើប្រាស់", "Understanding access")}</p>
-        <h2>{copy("មើលគំរូដោយសេរី។\nពិនិត្យសិទ្ធិមុនជ្រើសរើស។", "Explore the design.\nReview your access.")}</h2>
-        <p>{copy("រចនាបទសន្លឹកការ និងកញ្ចប់សេវាកម្មមានព័ត៌មានសិទ្ធិរបស់វា។ ពិនិត្យព័ត៌មានក្នុងគណនី មុនបង្កើត ឬបញ្ជាក់ការទូទាត់។", "Invitation designs and service packages have their own access details. Review your account information before creating an invitation or confirming a payment.")}</p>
+        <p className="kp-page-label">{copy("ព័ត៌មានអំពីសិទ្ធិប្រើប្រាស់", "Understanding access")}</p>
+        <h2>{copy("មើលគំរូធៀបដោយសេរី។\nពិនិត្យសិទ្ធិឱ្យច្បាស់មុនទូទាត់។", "Explore the design.\nReview your access.")}</h2>
+        <p>{copy("គំរូធៀប និងកញ្ចប់សេវាកម្មមានលក្ខខណ្ឌរៀងៗខ្លួន។ សូមពិនិត្យព័ត៌មានក្នុងគណនីរបស់អ្នកមុនពេលបង្កើតធៀប ឬបញ្ជាក់ការបង់ប្រាក់។", "Invitation designs and service packages have their own access details. Review your account information before creating an invitation or confirming a payment.")}</p>
       </div>
       <div className="kp-page-faq">
         <Accordion type="single" collapsible defaultValue="item-0">
@@ -287,8 +287,8 @@ export default function PricingFeature() {
 
     <section className="kp-guidance-strip">
       <div>
-        <h2>{copy("ចង់ជ្រើសរើសឱ្យត្រូវតាមពិធីរបស់អ្នក?", "Planning something specific?")}</h2>
-        <p>{copy("ប្រាប់យើងអំពីពិធី និងមុខងារដែលអ្នកត្រូវការ។", "Tell us about your event and the tools you need.")}</p>
+        <h2>{copy("មិនប្រាកដថាកញ្ចប់ណាត្រូវនឹងកម្មវិធីរបស់អ្នកមែនទេ?", "Planning something specific?")}</h2>
+        <p>{copy("ប្រាប់យើងអំពីចំនួនភ្ញៀវ និងតម្រូវការពិធីរបស់អ្នក ដើម្បីទទួលបានការណែនាំ។", "Tell us about your event and the tools you need.")}</p>
       </div>
       <Magnet strength={0.18} maxOffset={6}>
         <Link to="/contact" className="kp-button kp-button--outline">

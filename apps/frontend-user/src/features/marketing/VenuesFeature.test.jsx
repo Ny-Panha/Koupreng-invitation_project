@@ -12,7 +12,7 @@ describe("VenuesFeature", () => {
     );
 
     // Check heading exists
-    expect(screen.getByText(/ទីកន្លែងមង្គល/i)).toBeInTheDocument();
+    expect(screen.getByText(/ទីកន្លែងមង្គល|ទីតាំងរៀបមង្គលការ/i)).toBeInTheDocument();
 
     // Find first "View Detail" button
     const buttons = screen.getAllByRole("button", { name: /មើលព័ត៌មានលម្អិត|view detail/i });

@@ -25,20 +25,20 @@ export default function LandingStory({ copy }) {
   const steps = [
     [
       LayoutTemplate,
-      copy("ជ្រើសគំរូ", "Choose a design"),
-      copy("មើលគំរូពេញលេញ ហើយជ្រើសរើសរចនាបទសម្រាប់ពិធីរបស់អ្នក។", "Explore complete interactive demos and choose the design that fits your ceremony."),
+      copy("១. ជ្រើសរើសគំរូធៀប", "Choose a design"),
+      copy("មើលគំរូធៀបការជាមុន រួចជ្រើសរើសស្ទីលដែលស័ក្ដិសមនឹងថ្ងៃមង្គលរបស់អ្នក។", "Explore complete interactive demos and choose the design that fits your ceremony."),
       "/templates",
     ],
     [
       PencilLine,
-      copy("កែសម្រួលព័ត៌មាន", "Make it yours"),
-      copy("ចូលគណនី រួចបញ្ចូលឈ្មោះ រូបភាព កម្មវិធី និងទីតាំងពិធី។", "Add your couple names, photographs, bilingual schedule, and venue in Invitation Studio."),
+      copy("២. បំពេញព័ត៌មានពិធី", "Make it yours"),
+      copy("បញ្ចូលឈ្មោះគូស្វាមី រូបភាព តារាងម៉ោងពិធី និងទីតាំងផែនទីក្នុងគណនីរបស់អ្នក។", "Add your couple names, photographs, bilingual schedule, and venue in Invitation Studio."),
       "/templates/browse",
     ],
     [
       Send,
-      copy("ចែករំលែក និងទទួលចម្លើយ", "Share & follow replies"),
-      copy("ពិនិត្យសន្លឹកការ រួចផ្សព្វផ្សាយ និងផ្ញើតំណភ្ជាប់ទៅភ្ញៀវ។ តាមដានចម្លើយក្នុងគណនីរបស់អ្នក។", "Publish personal guest links via Telegram or web and track every RSVP in real time."),
+      copy("៣. ផ្ញើជូនភ្ញៀវ និងតាមដាន", "Share & follow replies"),
+      copy("ផ្ញើតំណភ្ជាប់ជូនភ្ញៀវតាម Telegram ឬបណ្ដាញសង្គម រួចតាមដានចំនួនភ្ញៀវចូលរួមបានភ្លាមៗ។", "Publish personal guest links via Telegram or web and track every RSVP in real time."),
       "/templates/browse",
     ],
   ];
@@ -47,15 +47,15 @@ export default function LandingStory({ copy }) {
     <section className="kp-steps kp-section" aria-labelledby="kp-steps-title">
       <div className="kp-section-heading">
         <div>
-          <p className="kp-showcase-label">{copy("ដំណើរការបង្កើត", "The creation flow")}</p>
+          <p className="kp-showcase-label">{copy("ដំណើរការ ៣ ជំហានងាយៗ", "The creation flow")}</p>
           <h2 id="kp-steps-title">
             <BlurText
-              text={copy("ពីការរចនា ទៅកាន់ការអញ្ជើញដ៏កក់ក្តៅ។", "Three calm stages.\nOne unforgettable day.")}
+              text={copy("រៀបចំធៀបអញ្ជើញបានរហ័ស\nស្រស់ស្អាត និងមានរបៀបរៀបរយ។", "Three calm stages.\nOne unforgettable day.")}
               trigger="inView"
             />
           </h2>
         </div>
-        <p>{copy("ចាប់ផ្តើមពីរចនាបទដែលអ្នកពេញចិត្ត រួចរៀបចំព័ត៌មានឱ្យភ្ញៀវ។", "Start with a curated template, personalize every detail, and welcome your guests with clarity.")}</p>
+        <p>{copy("ចាប់ផ្ដើមពីគំរូដែលអ្នកស្រឡាញ់ បំពេញព័ត៌មានគ្រួសារ រួចចែករំលែកជូនភ្ញៀវបានភ្លាម។", "Start with a curated template, personalize every detail, and welcome your guests with clarity.")}</p>
       </div>
 
       <ol ref={timeline} className="kp-journey">

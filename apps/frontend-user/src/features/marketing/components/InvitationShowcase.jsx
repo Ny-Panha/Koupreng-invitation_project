@@ -14,21 +14,21 @@ export default function InvitationShowcase({ copy }) {
   const choices = [
     [
       "closed",
-      copy("ការអញ្ជើញ", "The arrival"),
-      copy("សន្លឹកការមួយ បើករឿងរ៉ាវថ្មី។", "A ceremonial cover before the reveal."),
-      copy("សូត្រមង្គលបើកដូចសៀវភៅតូចមួយ ជាមួយពណ៌ក្រហមទុំ និងក្រដាសភ្លុក។", "A burgundy folio and warm ivory paper set the tone before your guest unseals the celebration."),
+      copy("ឈុតបើកធៀប", "The arrival"),
+      copy("ក្របធៀបការប្រពៃណី ដ៏ថ្លៃថ្នូរ។", "A ceremonial cover before the reveal."),
+      copy("ផ្ទាំងក្របសូត្រពណ៌ក្រហមទុំ រំលេចដោយពណ៌មាស និងក្រដាសភ្លុក ផ្តល់ភាពទាក់ទាញភ្លាមៗមុនពេលភ្ញៀវចុចបើកមើល។", "A burgundy folio and warm ivory paper set the tone before your guest unseals the celebration."),
     ],
     [
       "open",
-      copy("រឿងរ៉ាវរបស់អ្នក", "Your story"),
-      copy("ឈ្មោះ រូបថត និងថ្ងៃពិសេស។", "Your names, portraits, and ceremony date."),
-      copy("បញ្ចូលឈ្មោះគូស្វាមីភរិយា រូបភាព និងកម្មវិធីពិធី ដើម្បីឱ្យសន្លឹកការក្លាយជារបស់អ្នក។", "Personalize couple portraits, Khmer & English family titles, and your full schedule in the studio."),
+      copy("រឿងរ៉ាវគូស្វាមី", "Your story"),
+      copy("ឈ្មោះគូស្វាមី រូបថត និងថ្ងៃមង្គល។", "Your names, portraits, and ceremony date."),
+      copy("បញ្ចូលឈ្មោះកូនកំលោះ កូនក្រមុំ លោកមេបា រូបថតអនុស្សាវរីយ៍ និងពេលវេលាពិធី ឱ្យត្រូវតាមគ្រួសារទាំងសងខាង។", "Personalize couple portraits, Khmer & English family titles, and your full schedule in the studio."),
     ],
     [
       "details",
-      copy("ព័ត៌មានសម្រាប់ភ្ញៀវ", "Guest experience"),
-      copy("កម្មវិធី ទីតាំង និងការឆ្លើយតប RSVP។", "Everything your guests need, in one scroll."),
-      copy("ភ្ញៀវមើលកម្មវិធី ទីតាំង និងឆ្លើយតប RSVP នៅលើសន្លឹកការដែលបានផ្សព្វផ្សាយ។", "Guests read the morning & evening ceremony schedule, open directions, and confirm attendance effortlessly."),
+      copy("សម្រាប់ភ្ញៀវកិត្តិយស", "Guest experience"),
+      copy("កម្មវិធី ផែនទី និងការឆ្លើយតប RSVP។", "Everything your guests need, in one scroll."),
+      copy("ភ្ញៀវអាចមើលម៉ោងពិធីពេលព្រឹក-ល្ងាច បើក Google Maps ទៅដល់ទីតាំង និងបញ្ជាក់ការចូលរួមបានភ្លាមៗ។", "Guests read the morning & evening ceremony schedule, open directions, and confirm attendance effortlessly."),
     ],
   ];
   const current = choices.find(([key]) => key === stage);
@@ -54,11 +54,11 @@ export default function InvitationShowcase({ copy }) {
                       lang={lang}
                       compact
                       framed={false}
-                      label={copy("ក្របសន្លឹកការសូត្រមង្គល", "The Silk Heritage invitation cover")}
+                      label={copy("ក្របធៀបការសូត្រមង្គល", "The Silk Heritage invitation cover")}
                     />
                     <span className="kp-showcase-seal" aria-hidden="true">
                       <Sparkles size={14} />
-                      <span>{copy("បើកសន្លឹកការ", "Open invitation")}</span>
+                      <span>{copy("បើកធៀបអញ្ជើញ", "Open invitation")}</span>
                     </span>
                   </motion.div>
                 ) : (
@@ -104,8 +104,8 @@ export default function InvitationShowcase({ copy }) {
                         <div className="kp-mini-detail">
                           <Heart aria-hidden="true" size={18} />
                           <div>
-                            <strong>RSVP</strong>
-                            <p>{copy("ឆ្លើយតបតាមតំណភ្ជាប់សន្លឹកការពិត", "Direct guest confirmation")}</p>
+                            <strong>{copy("ការឆ្លើយតប RSVP", "RSVP")}</strong>
+                            <p>{copy("ភ្ញៀវបញ្ជាក់ការចូលរួមផ្ទាល់តាមតំណភ្ជាប់", "Direct guest confirmation")}</p>
                           </div>
                         </div>
                       </>
@@ -122,23 +122,23 @@ export default function InvitationShowcase({ copy }) {
               <dd>{copy("ខ្មែរ និងអង់គ្លេស", "Khmer and English")}</dd>
             </div>
             <div className="kp-anatomy-spec">
-              <dt><Smartphone size={14} aria-hidden="true" /><span>{copy("សំបុត្រអញ្ជើញ", "Invitation")}</span></dt>
-              <dd>{copy("បើកតាមតំណនៅលើទូរស័ព្ទ", "Open on your phone")}</dd>
+              <dt><Smartphone size={14} aria-hidden="true" /><span>{copy("ធៀបអញ្ជើញ", "Invitation")}</span></dt>
+              <dd>{copy("បើកមើលងាយៗលើទូរស័ព្ទ", "Open on your phone")}</dd>
             </div>
             <div className="kp-anatomy-spec">
-              <dt><Check size={14} aria-hidden="true" /><span>{copy("តំណភ្ជាប់", "Guest link")}</span></dt>
-              <dd>{copy("RSVP + ផែនទីទីតាំង", "RSVP + Map directions")}</dd>
+              <dt><Check size={14} aria-hidden="true" /><span>{copy("តំណភ្ជាប់ភ្ញៀវ", "Guest link")}</span></dt>
+              <dd>{copy("ឆ្លើយតប RSVP + ផែនទីទីតាំង", "RSVP + Map directions")}</dd>
             </div>
           </dl>
         </div>
-        <p className="kp-visual-note">{copy("រូបភាពគំរូ · មើលមុខងារពិតក្នុងគំរូពេញលេញ", "Sample illustration · Explore the working design in the full demo")}</p>
+        <p className="kp-visual-note">{copy("រូបភាពគំរូ · អាចចុចមើលគំរូពេញលេញខាងស្ដាំ", "Sample illustration · Explore the working design in the full demo")}</p>
       </div>
 
       <div className="kp-showcase-copy">
-        <p className="kp-showcase-label">{copy("ពីការអញ្ជើញ ដល់ការជួបជុំ", "From a link to a gathering")}</p>
+        <p className="kp-showcase-label">{copy("ពីការអញ្ជើញ ដល់ថ្ងៃជួបជុំ", "From a link to a gathering")}</p>
         <h2 id="kp-showcase-title">
           <BlurText
-            text={copy("ព័ត៌មានពិធីច្បាស់លាស់\nសម្រាប់ភ្ញៀវរបស់អ្នក។", "The details they need.\nThe welcome you imagined.")}
+            text={copy("ព័ត៌មានពិធីច្បាស់លាស់\nសម្រាប់ភ្ញៀវកិត្តិយស។", "The details they need.\nThe welcome you imagined.")}
             trigger="inView"
           />
         </h2>

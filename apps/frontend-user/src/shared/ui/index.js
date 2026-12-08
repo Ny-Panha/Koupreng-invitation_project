@@ -20,4 +20,3 @@ export {
   LotusWatermark,
 } from "./KouprengOrnaments";
 export { default as LivingSilkBackdrop } from "./LivingSilkBackdrop";
-export { default as CommandPalette } from "./CommandPalette";
