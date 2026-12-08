@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight, MessageSquare, Plus } from "lucide-react";
+import { Aurora, BlurText, Magnet } from "@/shared/ui/vendor";
 import LandingPackagePreview from "./LandingPackagePreview";
 
 export default function LandingConversion({ copy }) {
@@ -15,7 +16,13 @@ export default function LandingConversion({ copy }) {
       <section className="kp-pricing-preview kp-section" aria-labelledby="kp-pricing-title">
         <div className="kp-section-heading">
           <div>
-            <h2 id="kp-pricing-title">{copy("គំរូដែលអ្នកពេញចិត្ត។\nកញ្ចប់ដែលអ្នកត្រូវការ។", "The design you love.\nThe package you need.")}</h2>
+            <p className="kp-showcase-label">{copy("កញ្ចប់សេវាកម្ម", "Packages & access")}</p>
+            <h2 id="kp-pricing-title">
+              <BlurText
+                text={copy("គំរូដែលអ្នកពេញចិត្ត។\nកញ្ចប់ដែលអ្នកត្រូវការ។", "The design you love.\nThe package you need.")}
+                trigger="inView"
+              />
+            </h2>
           </div>
           <p>{copy("ស្វែងយល់ពីគំរូ និងកញ្ចប់សេវាកម្ម។ ពិនិត្យព័ត៌មានកញ្ចប់បច្ចុប្បន្ន និងសិទ្ធិរបស់អ្នកមុនបញ្ជាក់។", "Compare transparent packages and guest limits before checkout. Previewing a design never locks you in.")}</p>
         </div>
@@ -36,7 +43,13 @@ export default function LandingConversion({ copy }) {
 
       <section className="kp-faq kp-section" aria-labelledby="kp-faq-title">
         <div>
-          <h2 id="kp-faq-title">{copy("សំណួររបស់អ្នក។\nចម្លើយច្បាស់លាស់។", "Your questions,\nclearly answered.")}</h2>
+          <p className="kp-showcase-label">{copy("សំណួរញឹកញាប់", "Clarity & trust")}</p>
+          <h2 id="kp-faq-title">
+            <BlurText
+              text={copy("សំណួររបស់អ្នក។\nចម្លើយច្បាស់លាស់។", "Your questions,\nclearly answered.")}
+              trigger="inView"
+            />
+          </h2>
         </div>
         <div className="kp-faq-list">
           {questions.map(([question, answer]) => (
@@ -61,17 +74,27 @@ export default function LandingConversion({ copy }) {
       </section>
 
       <section className="kp-final" aria-labelledby="kp-final-title">
-        <h2 id="kp-final-title">{copy("ចាប់ផ្តើមថ្ងៃពិសេសរបស់អ្នក\nដោយការអញ្ជើញដ៏មានន័យ។", "Begin your celebration\nwith a thoughtful invitation.")}</h2>
-        <p>{copy("ជ្រើសរើសគំរូដែលអ្នកពេញចិត្ត ហើយបញ្ចូលរឿងរ៉ាវរបស់អ្នក។", "Choose a design you love and make it part of your story.")}</p>
-        <div className="kp-actions">
-          <Link to="/templates" className="kp-button kp-button--light">
-            {copy("មើលគំរូសន្លឹកការ", "Explore templates")}
-            <ArrowUpRight size={18} aria-hidden="true" />
-          </Link>
-          <Link to="/app/events/new" className="kp-text-link">
-            {copy("ចាប់ផ្តើមបង្កើត", "Start creating")}
-            <ArrowUpRight size={18} aria-hidden="true" />
-          </Link>
+        <Aurora variant="emerald" opacity={0.78} />
+        <div className="kp-final-inner">
+          <h2 id="kp-final-title">
+            <BlurText
+              text={copy("ចាប់ផ្តើមថ្ងៃពិសេសរបស់អ្នក\nដោយការអញ្ជើញដ៏មានន័យ។", "Begin your celebration\nwith a thoughtful invitation.")}
+              trigger="inView"
+            />
+          </h2>
+          <p>{copy("ជ្រើសរើសគំរូដែលអ្នកពេញចិត្ត ហើយបញ្ចូលរឿងរ៉ាវរបស់អ្នក។", "Choose a design you love and make it part of your story.")}</p>
+          <div className="kp-actions">
+            <Magnet strength={0.18} maxOffset={7}>
+              <Link to="/templates" className="kp-button kp-button--light">
+                {copy("មើលគំរូសន្លឹកការ", "Explore templates")}
+                <ArrowUpRight size={18} aria-hidden="true" />
+              </Link>
+            </Magnet>
+            <Link to="/app/events/new" className="kp-text-link">
+              {copy("ចាប់ផ្តើមបង្កើត", "Start creating")}
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
     </>

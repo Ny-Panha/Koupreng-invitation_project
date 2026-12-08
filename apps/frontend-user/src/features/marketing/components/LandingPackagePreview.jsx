@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Check, ArrowUpRight } from "lucide-react";
+import { ShinyText, SpotlightCard, StarBorder } from "@/shared/ui/vendor";
 import { useLanguageStore } from "../../../stores/useLanguageStore";
 import { packageLimit, packagePrice } from "../model/packagePresentation";
 import { usePackageCatalog } from "../model/usePackageCatalog";
@@ -44,10 +45,13 @@ export default function LandingPackagePreview({ copy }) {
   }
 
   const visiblePlans = catalog.items.slice(0, 3);
+  const featuredIndex = visiblePlans.length > 1 ? 1 : -1;
+
   return (
     <div className="kp-pricing-tier-grid" aria-label={copy("កញ្ចប់បច្ចុប្បន្ន", "Current packages")}>
-      {visiblePlans.map((plan) => {
+      {visiblePlans.map((plan, index) => {
         const price = packagePrice(plan, lang);
+        const isFeatured = index === featuredIndex;
         const facts = [
           `${copy("សន្លឹកការ", "Invitations")}: ${packageLimit(plan.maxInvitations, lang)}`,
           `${copy("ភ្ញៀវក្នុងមួយសន្លឹកការ", "Guests per invitation")}: ${packageLimit(plan.maxGuestsPerInvitation, lang)}`,
@@ -55,11 +59,20 @@ export default function LandingPackagePreview({ copy }) {
           ...(plan.seatingEnabled === true ? [copy("រួមបញ្ចូលការរៀបចំកន្លែងអង្គុយ", "Seating management included")] : []),
           ...(plan.qrCheckInEnabled === true ? [copy("រួមបញ្ចូលការស្កេនចូលពិធី", "QR check-in included")] : []),
         ];
-        return (
-          <article className="kp-pricing-card" key={plan.id || plan.code}>
+        const cardNode = (
+          <SpotlightCard
+            as="article"
+            className={`kp-pricing-card${isFeatured ? " kp-pricing-card--featured" : ""}`}
+            key={plan.id || plan.code}
+          >
             <div className="kp-pricing-card-header">
               <div className="kp-pricing-card-title-row">
                 <h3>{plan.packageName || plan.code}</h3>
+                {isFeatured && (
+                  <span className="kp-pricing-tier-tag">
+                    <ShinyText text={copy("ពេញនិយម", "Signature")} />
+                  </span>
+                )}
               </div>
               <p className="kp-pricing-amount">{price || copy("តម្លៃមិនបានបញ្ជាក់", "Price not specified")}</p>
               <p className="kp-pricing-desc">
@@ -75,11 +88,19 @@ export default function LandingPackagePreview({ copy }) {
                 </li>
               ))}
             </ul>
-            <Link to="/pricing" className="kp-button kp-button--outline">
+            <Link to="/pricing" className={`kp-button${isFeatured ? "" : " kp-button--outline"}`}>
               <span>{copy("មើលព័ត៌មានកញ្ចប់", "Review package details")}</span>
               <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
-          </article>
+          </SpotlightCard>
+        );
+
+        return isFeatured ? (
+          <StarBorder key={plan.id || plan.code} radius="16px" speed={8}>
+            {cardNode}
+          </StarBorder>
+        ) : (
+          cardNode
         );
       })}
     </div>

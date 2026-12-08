@@ -1,37 +1,73 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, Sparkles } from "lucide-react";
+import { Aurora, BlurText, ShinyText, SpotlightCard } from "@/shared/ui/vendor";
 import { useLanguageStore } from "../../../stores/useLanguageStore";
 import "../AuthPage.css";
 import BrandLogo from "@/shared/branding/BrandLogo";
 import DisplayPreferences from '@/shared/preferences/DisplayPreferences';
 
-export default function AuthLayout({ children }) {
+export default function AuthLayout({ children, variant = "default" }) {
   const { lang, setLang } = useLanguageStore();
+  const reduced = useReducedMotion();
   const copy = (km, en) => (lang === "en" ? en : km);
+  const isRegister = variant === "register";
+
+  const asideKicker = isRegister
+    ? copy("ចាប់ផ្តើមរឿងរ៉ាវរបស់អ្នក", "Begin Your Celebration")
+    : copy("រោងចក្រសំបុត្រអញ្ជើញឌីជីថលខ្មែរ", "Khmer Digital Atelier");
+
+  const asideHeading = isRegister
+    ? copy("បង្កើតគណនី ដើម្បីរចនា\nសំបុត្រអញ្ជើញដ៏មានអត្ថន័យ", "Craft your signature\nwedding invitation today.")
+    : copy("សិល្បៈនៃការអញ្ជើញ\nសម្រាប់ពិធីមង្គលការដ៏ឧត្តុង្គឧត្តម", "Every celebration begins with an heirloom welcome.");
+
+  const asideDesc = isRegister
+    ? copy(
+        "ជ្រើសរើសគំរូប្រណិត បន្ថែមរូបថត និងកម្មវិធីពិធី ហើយផ្ញើតំណភ្ជាប់ជូនភ្ញៀវបានភ្លាមៗ។",
+        "Choose a curated Khmer-English template, personalize your story, and share guest links via Telegram or web."
+      )
+    : copy(
+        "គ្រប់គ្រងសំបុត្រអញ្ជើញ បញ្ជីភ្ញៀវ តុអាហារ ចំណងដៃ និងការស្កេន QR ចូលរួមក្នុងវេទិកាតែមួយ។",
+        "Design Khmer-English wedding invitations, track RSVPs, arrange tables, and greet guests smoothly from one studio."
+      );
 
   return (
-    <div className="auth-page auth-page--centered auth-page--split" lang={lang}>
+    <div className="auth-page auth-page--centered auth-page--split" lang={lang} data-auth-variant={variant}>
       <aside className="auth-editorial-aside" aria-hidden="true">
+        <Aurora variant="emerald" opacity={0.72} />
+        <svg className="auth-editorial-arch" viewBox="0 0 480 480" fill="none">
+          <path d="M60 460V220C60 120.589 140.589 40 240 40C339.411 40 420 120.589 420 220V460" stroke="currentColor" strokeWidth="1" />
+          <path d="M90 460V224C90 141.157 157.157 74 240 74C322.843 74 390 141.157 390 224V460" stroke="currentColor" strokeWidth="0.75" strokeDasharray="3 6" />
+        </svg>
+
         <div className="auth-editorial-inner">
-          <div className="auth-editorial-frame">
+          <SpotlightCard className="auth-editorial-frame">
             <span className="auth-editorial-kicker">
-              {copy("រោងចក្រសំបុត្រអញ្ជើញឌីជីថលខ្មែរ", "Khmer Digital Atelier")}
+              <ShinyText text={asideKicker} speed={6} />
             </span>
             <h2 className="auth-editorial-heading">
-              {copy("សិល្បៈនៃការអញ្ជើញ\nសម្រាប់ពិធីមង្គលការដ៏ឧត្តុង្គឧត្តម", "Every celebration begins with an heirloom welcome.")}
+              <BlurText text={asideHeading} trigger="mount" delay={35} />
             </h2>
-            <p className="auth-editorial-desc">
-              {copy(
-                "គ្រប់គ្រងសំបុត្រអញ្ជើញ បញ្ជីភ្ញៀវ តុអាហារ ចំណងដៃ និងការស្កេន QR ចូលរួមក្នុងវេទិកាតែមួយ។",
-                "Design Khmer-English wedding invitations, track RSVPs, arrange tables, and greet guests smoothly from one studio."
-              )}
-            </p>
+            <p className="auth-editorial-desc">{asideDesc}</p>
+
+            <div className="auth-editorial-vignette">
+              <div className="auth-editorial-vignette-badge">
+                <Sparkles size={13} />
+                <span>{isRegister ? copy("គំរូប្រពៃណី & ទំនើប", "Heritage & Modern") : copy("ស្ទូឌីយ៉ូម្ចាស់កម្មវិធី", "Host Studio")}</span>
+              </div>
+              <p className="auth-editorial-vignette-title">
+                {isRegister
+                  ? copy("សូត្រមង្គល · ផ្កាមាសខ្មែរ · រាជឧទ្យាន", "Silk Heritage · Khmer Floral Gold · Royal Garden")
+                  : copy("RSVP · តុអង្គុយ · ចំណងដៃ USD / KHR", "Live RSVP · Table Seating · USD & KHR Ledger")}
+              </p>
+            </div>
+
             <ul className="auth-editorial-pillars">
               <li>{copy("អក្សរខ្មែរ និងអង់គ្លេសស្អាតគ្រប់អេក្រង់", "Bilingual Khmer & English editorial typography")}</li>
               <li>{copy("តាមដានការឆ្លើយតប RSVP និងតុអង្គុយភ្លាមៗ", "Live RSVP ledger & guest table coordination")}</li>
               <li>{copy("កត់ត្រាចំណងដៃ USD / KHR ដោយឡែកច្បាស់លាស់", "Clean USD & KHR gift accounting")}</li>
             </ul>
-          </div>
+          </SpotlightCard>
         </div>
       </aside>
 
@@ -68,10 +104,15 @@ export default function AuthLayout({ children }) {
             </div>
           </div>
 
-          <div className="auth-card-wrap">
+          <motion.div
+            className="auth-card-wrap"
+            initial={reduced ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={reduced ? { duration: 0 } : { duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+          >
             <Link to="/" className="auth-brand" aria-label={copy("គូព្រេង · ទំព័រដើម", "Koupreng · Home")}><BrandLogo variant="auth" priority decorative /></Link>
             {children}
-          </div>
+          </motion.div>
         </div>
       </div>
     </div>

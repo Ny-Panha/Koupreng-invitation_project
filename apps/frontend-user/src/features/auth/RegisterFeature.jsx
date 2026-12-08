@@ -1,6 +1,8 @@
 import { useTemplateContinuation } from "./useTemplateContinuation";
 import { useId, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Loader2 } from "lucide-react";
+import { BlurText, Magnet, SpotlightCard } from "@/shared/ui/vendor";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useToggle } from "../../shared/hooks/useToggle";
 import { useT } from "../../shared/i18n/useT";
@@ -70,6 +72,7 @@ function Register() {
     { key: "passwordNumber", met: passwordCharacters.some((character) => /\p{Nd}/u.test(character)) },
   ];
   const passwordValid = passwordRequirements.every((requirement) => requirement.met);
+  const metCount = passwordRequirements.filter((requirement) => requirement.met).length;
   const passwordMatch = Boolean(confirmPassword) && password !== confirmPassword;
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -106,12 +109,14 @@ function Register() {
   };
 
   return (
-    <AuthLayout>
+    <AuthLayout variant="register">
       {/* Card */}
-      <div className="auth-card">
+      <SpotlightCard className="auth-card">
         {/* Header */}
         <div className="auth-header">
-          <h1 className="auth-title">{auth("registerTitle")}</h1>
+          <h1 className="auth-title">
+            <BlurText text={auth("registerTitle")} trigger="mount" />
+          </h1>
           <p className="auth-subtitle">{auth("registerSubtitle")}</p>
         </div>
 
@@ -188,6 +193,14 @@ function Register() {
             </div>
             {password ? (
               <div id={passwordRequirementsId} className="auth-password-guidance">
+                <div className="auth-password-meter" aria-hidden="true">
+                  {passwordRequirements.map(({ key }, idx) => (
+                    <span
+                      key={key}
+                      className={`auth-password-meter-seg${idx < metCount ? (passwordValid ? " is-complete" : " is-active") : ""}`}
+                    />
+                  ))}
+                </div>
                 <p className="auth-password-guidance-title">{auth("passwordRequirements")}</p>
                 <ul className="auth-password-requirements" aria-live="polite" aria-atomic="true">
                   {passwordRequirements.map(({ key, met }) => (
@@ -248,9 +261,17 @@ function Register() {
           </div>
 
           {/* Submit */}
-          <button type="submit" className="auth-submit" disabled={loading || !passwordValid || !confirmPassword || passwordMatch}>
-            {loading ? auth("registering") : auth("registerBtn")}
-          </button>
+          <Magnet
+            className="auth-submit-magnet"
+            strength={0.14}
+            maxOffset={5}
+            disabled={loading || !passwordValid || !confirmPassword || passwordMatch}
+          >
+            <button type="submit" className="auth-submit" disabled={loading || !passwordValid || !confirmPassword || passwordMatch}>
+              {loading && <Loader2 size={16} className="auth-btn-spinner" aria-hidden="true" />}
+              <span>{loading ? auth("registering") : auth("registerBtn")}</span>
+            </button>
+          </Magnet>
         </form>
 
         {/* Divider */}
@@ -260,13 +281,13 @@ function Register() {
         <SocialAuthButtons redirectTo={redirectTo} />
 
         {/* Login link */}
-        <p className="auth-footer-text" style={{ marginTop: "14px" }}>
+        <p className="auth-footer-text auth-footer-text--spaced">
           {auth("haveAccount")}{" "}
           <Link to={redirectTo && redirectTo !== "/app/events" ? `/login?next=${encodeURIComponent(redirectTo)}` : "/login"}>
             {auth("signIn")}
           </Link>
         </p>
-      </div>
+      </SpotlightCard>
     </AuthLayout>
   );
 }

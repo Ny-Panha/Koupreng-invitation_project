@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Eye, Play, Sparkles } from "lucide-react";
+import { SpotlightCard } from "@/shared/ui/vendor";
 import { templateUsePath, templatePriceLabel } from "../model/templateIdentity";
 import TemplateFirstPageStage from "./TemplateFirstPageStage";
 
@@ -30,7 +31,7 @@ export default function PublicTemplateCard({
       : copy("ឥតគិតថ្លៃ", "Free");
 
   return (
-    <article className="kp-design-card tp-card" data-template={template.identity}>
+    <SpotlightCard as="article" className="kp-design-card tp-card" data-template={template.identity}>
       <div className="kp-design-media-wrap">
         <Link
           to={demo}
@@ -110,6 +111,6 @@ export default function PublicTemplateCard({
           )}
         </div>
       </div>
-    </article>
+    </SpotlightCard>
   );
 }

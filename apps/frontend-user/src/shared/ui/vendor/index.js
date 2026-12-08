@@ -25,6 +25,13 @@ export { AnimatedTabs } from "./animateui/AnimatedTabs";
 
 // 6. React Bits (MIT + Commons Clause - SaaS Marketing Only)
 export { FadeContent } from "./reactbits/FadeContent";
+export { BlurText } from "./reactbits/BlurText";
+export { SplitText } from "./reactbits/SplitText";
+export { ShinyText } from "./reactbits/ShinyText";
+export { SpotlightCard } from "./reactbits/SpotlightCard";
+export { TiltedCard } from "./reactbits/TiltedCard";
+export { Magnet } from "./reactbits/Magnet";
+export { StarBorder, Aurora } from "./reactbits/StarBorder";
 
 // 7. Aceternity UI (Custom License - SaaS Marketing Only)
 export { CardHoverEffect } from "./aceternity/CardHoverEffect";

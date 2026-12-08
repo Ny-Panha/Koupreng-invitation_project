@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useLanguageStore } from "../../stores/useLanguageStore";
 import "./MarketingChrome.css";
 import DisplayPreferences from '@/shared/preferences/DisplayPreferences';
 import BrandLogo from '@/shared/branding/BrandLogo';
+import { Magnet } from '@/shared/ui/vendor';
 
-function LanguageSwitch({ lang, setLang, copy }) {
+function LanguageSwitch({ lang, setLang, copy, pillId }) {
+  const reduced = useReducedMotion();
   return (
     <div className="kp-language" role="group" aria-label={copy("ជ្រើសរើសភាសា", "Choose language")}>
       {[["km", "ខ្មែរ"], ["en", "EN"]].map(([code, label], index) => {
@@ -16,7 +19,18 @@ function LanguageSwitch({ lang, setLang, copy }) {
           <span key={code} className="kp-language-slot">
             {index > 0 && <span className="kp-language-sep" aria-hidden="true">/</span>}
             <button type="button" lang={code} aria-pressed={active} onClick={() => setLang(code)}>
-              {active && <span className="kp-language-pill" aria-hidden="true" />}
+              {active && (
+                reduced ? (
+                  <span className="kp-language-pill" aria-hidden="true" />
+                ) : (
+                  <motion.span
+                    layoutId={pillId}
+                    className="kp-language-pill"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    aria-hidden="true"
+                  />
+                )
+              )}
               <span className="kp-language-label">{label}</span>
             </button>
           </span>
@@ -79,12 +93,13 @@ export default function Header() {
     };
   }, [menuOpen]);
 
-  const desktopLanguageControl = <LanguageSwitch lang={lang} setLang={setLang} copy={copy} />;
-  const mobileLanguageControl = <LanguageSwitch lang={lang} setLang={setLang} copy={copy} />;
+  const reduced = useReducedMotion();
+  const desktopLanguageControl = <LanguageSwitch lang={lang} setLang={setLang} copy={copy} pillId="kp-lang-pill-desktop" />;
+  const mobileLanguageControl = <LanguageSwitch lang={lang} setLang={setLang} copy={copy} pillId="kp-lang-pill-mobile" />;
   const account = isAuthenticated ? (
-    <><button type="button" className="kp-nav-link" onClick={() => { closeMenu(false); logout(); navigate("/"); }}>{copy("ចាកចេញ", "Log out")}</button><Link to="/dashboard" className="kp-nav-cta" onClick={() => closeMenu(false)}>{copy("ផ្ទាំងគ្រប់គ្រង", "Dashboard")}<ArrowUpRight size={16} aria-hidden="true" /></Link></>
+    <><button type="button" className="kp-nav-link" onClick={() => { closeMenu(false); logout(); navigate("/"); }}>{copy("ចាកចេញ", "Log out")}</button><Magnet strength={0.16} maxOffset={5}><Link to="/dashboard" className="kp-nav-cta" onClick={() => closeMenu(false)}>{copy("ផ្ទាំងគ្រប់គ្រង", "Dashboard")}<ArrowUpRight size={16} aria-hidden="true" /></Link></Magnet></>
   ) : (
-    <><Link to="/login" className="kp-nav-link" onClick={() => closeMenu(false)}>{copy("ចូលគណនី", "Log in")}</Link><Link to="/app/events/new" className="kp-nav-cta" onClick={() => closeMenu(false)}>{copy("បង្កើតសន្លឹកការ", "Create invitation")}<ArrowUpRight size={16} aria-hidden="true" /></Link></>
+    <><Link to="/login" className="kp-nav-link" onClick={() => closeMenu(false)}>{copy("ចូលគណនី", "Log in")}</Link><Magnet strength={0.16} maxOffset={5}><Link to="/app/events/new" className="kp-nav-cta" onClick={() => closeMenu(false)}>{copy("បង្កើតសន្លឹកការ", "Create invitation")}<ArrowUpRight size={16} aria-hidden="true" /></Link></Magnet></>
   );
 
   return (
@@ -100,7 +115,18 @@ export default function Header() {
               return (
                 <Link key={path} to={path} className="kp-nav-link" aria-current={isCurrent ? "page" : undefined}>
                   <span className="kp-nav-link-text">{label}</span>
-                  {isCurrent && <span className="kp-nav-underline" aria-hidden="true" />}
+                  {isCurrent && (
+                    reduced ? (
+                      <span className="kp-nav-underline" aria-hidden="true" />
+                    ) : (
+                      <motion.span
+                        layoutId="kp-nav-underline"
+                        className="kp-nav-underline"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                        aria-hidden="true"
+                      />
+                    )
+                  )}
                 </Link>
               );
             })}

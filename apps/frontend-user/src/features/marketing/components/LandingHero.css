@@ -1,5 +1,6 @@
 .kp-landing .kp-hero.kp-hero--live {
   position: relative;
+  overflow: hidden;
   max-width: 1360px;
   margin-inline: auto;
   display: grid;
@@ -7,6 +8,11 @@
   gap: clamp(32px, 5vw, 76px);
   align-items: center;
   padding: clamp(92px, 8.5vw, 124px) clamp(20px, 3vw, 40px) clamp(56px, 6vw, 84px);
+}
+
+.kp-landing .kp-hero.kp-hero--live > :not(.rb-aurora):not(.kp-hero-atelier-aura) {
+  position: relative;
+  z-index: 1;
 }
 
 .kp-hero-atelier-aura {

@@ -118,6 +118,12 @@
   background: rgba(20, 20, 20, 0.92);
   border-color: var(--ui-theme-border, #303030);
 }
+@media (max-width: 600px) {
+  .public-demo-switcher {
+    border-radius: 20px;
+    padding: 6px;
+  }
+}
 
 .public-demo-viewport {
   position: relative;

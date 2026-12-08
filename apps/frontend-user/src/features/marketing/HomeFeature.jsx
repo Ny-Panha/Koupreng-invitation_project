@@ -1,5 +1,6 @@
 import { useLanguageStore } from "../../stores/useLanguageStore";
 import LandingHero from "./components/LandingHero";
+import LandingPillars from "./components/LandingPillars";
 import LandingProduct from "./components/LandingProduct";
 import InvitationShowcase from "./components/InvitationShowcase";
 import LandingStory from "./components/LandingStory";
@@ -15,6 +16,7 @@ export default function Home() {
     <div className="kp-landing" lang={lang}>
       <LandingHero copy={copy} />
       <TemplateGrid featured />
+      <LandingPillars copy={copy} />
       <InvitationShowcase copy={copy} />
       <LandingProduct copy={copy} lang={lang} />
       <LandingStory copy={copy} />

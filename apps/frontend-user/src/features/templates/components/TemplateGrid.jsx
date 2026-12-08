@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowUpDown, ArrowUpRight, BookOpen, Search, SearchX, SlidersHorizontal, Smartphone, X } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpDown, ArrowUpRight, BookOpen, Search, SearchX, SlidersHorizontal, Smartphone, Sparkles, X } from "lucide-react";
 import { TEMPLATES } from "../data/templatesData";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useLanguageStore } from "../../../stores/useLanguageStore";
@@ -9,7 +10,7 @@ import { presentTemplate } from "../model/templatePresentation";
 import PublicTemplateCard from "./PublicTemplateCard";
 import TemplateQuickPreviewModal from "./TemplateQuickPreviewModal";
 import { FEATURED_TEMPLATE_CODES as FEATURED, matchesTemplateSearch } from "../model/catalogPolicy";
-import { EmptyState } from "@/shared/ui/vendor/untitledui/EmptyState";
+import { Aurora, BlurText, EmptyState, FadeContent, ShinyText } from "@/shared/ui/vendor";
 import "./templates.css";
 
 function matchesLanguagePreference(tpl, langFilter) {
@@ -59,6 +60,7 @@ export default function TemplateGrid({ featured = false }) {
   const [quickPreviewTemplate, setQuickPreviewTemplate] = useState(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filtersId = useId();
+  const reduced = useReducedMotion();
 
   const copy = (km, en) => (lang === "en" ? en : km);
 
@@ -317,6 +319,14 @@ export default function TemplateGrid({ featured = false }) {
                 aria-pressed={cardFraming === "folio"}
                 onClick={() => setCardFraming("folio")}
               >
+                {cardFraming === "folio" && !reduced && (
+                  <motion.span
+                    layoutId="tp-framing-pill"
+                    className="tp-framing-pill"
+                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                    aria-hidden="true"
+                  />
+                )}
                 <BookOpen size={14} aria-hidden="true" />
                 <span>{copy("សន្លឹកការ", "Folio")}</span>
               </button>
@@ -326,6 +336,14 @@ export default function TemplateGrid({ featured = false }) {
                 aria-pressed={cardFraming === "device"}
                 onClick={() => setCardFraming("device")}
               >
+                {cardFraming === "device" && !reduced && (
+                  <motion.span
+                    layoutId="tp-framing-pill"
+                    className="tp-framing-pill"
+                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                    aria-hidden="true"
+                  />
+                )}
                 <Smartphone size={14} aria-hidden="true" />
                 <span>{copy("ទូរស័ព្ទ", "Device")}</span>
               </button>
@@ -393,16 +411,23 @@ export default function TemplateGrid({ featured = false }) {
         <>
           <div className={`kp-design-grid tp-grid${cardFraming === "device" && !featured ? " tp-grid--device" : ""}`}>
             {visibleTemplates.map((tpl, index) => (
-              <PublicTemplateCard
+              <FadeContent
                 key={tpl.identity}
-                template={tpl}
-                lang={lang}
-                isAuthenticated={isAuthenticated}
-                categoryLabel={categories[tpl.category] || categories.other}
-                compact={featured}
-                priority={!featured && index === 0}
-                onQuickPreview={setQuickPreviewTemplate}
-              />
+                blur={false}
+                duration={0.42}
+                delay={Math.min(index * 0.04, 0.2)}
+                className="kp-design-card-reveal"
+              >
+                <PublicTemplateCard
+                  template={tpl}
+                  lang={lang}
+                  isAuthenticated={isAuthenticated}
+                  categoryLabel={categories[tpl.category] || categories.other}
+                  compact={featured}
+                  priority={!featured && index === 0}
+                  onQuickPreview={setQuickPreviewTemplate}
+                />
+              </FadeContent>
             ))}
           </div>
           {hasMoreTemplates && (
@@ -438,8 +463,12 @@ export default function TemplateGrid({ featured = false }) {
       <section className="kp-collection kp-section" aria-labelledby="kp-collection-title">
         <div className="kp-section-heading">
           <div>
+            <p className="kp-showcase-label">{copy("គំរូពេញនិយម", "Curated collection")}</p>
             <h2 id="kp-collection-title">
-              {copy("ជ្រើសរើសគំរូដែលសាកសមនឹងថ្ងៃពិសេស", "Curated designs for your wedding day")}
+              <BlurText
+                text={copy("ជ្រើសរើសគំរូដែលសាកសមនឹងថ្ងៃពិសេស", "Curated designs for your wedding day")}
+                trigger="inView"
+              />
             </h2>
           </div>
           <Link to="/templates" className="kp-text-link">
@@ -454,21 +483,36 @@ export default function TemplateGrid({ featured = false }) {
 
   return (
     <div className="tp-page kp-public-catalog">
+      <div className="tp-editorial-aurora-wrap">
+        <Aurora variant="silk" opacity={0.48} />
+      </div>
       <div className="tp-container">
         <header className="tp-header-section tp-header-editorial">
           <div className="tp-header-editorial-main">
             <p className="kp-hero-kicker">
               <span className="kp-hero-kicker-rule" aria-hidden="true" />
-              <span>{copy("គំរូសន្លឹកការប្រណិត", "The invitation collection")}</span>
+              <ShinyText text={copy("គំរូសន្លឹកការប្រណិត", "The invitation collection")} speed={5.5} />
             </p>
-            <h1 className="tp-title">{copy("រចនាបទដែលជារបស់អ្នក។", "A design that feels like you.")}</h1>
+            <h1 className="tp-title">
+              <BlurText text={copy("រចនាបទដែលជារបស់អ្នក។", "A design that feels like you.")} trigger="mount" />
+            </h1>
           </div>
-          <p className="tp-header-editorial-lead">
-            {copy(
-              "មើលគំរូពេញលេញ រួចជ្រើសរើសគំរូសម្រាប់ថ្ងៃពិសេសរបស់អ្នក។",
-              "Preview the complete invitation before choosing the aesthetic for your celebration."
+          <div className="tp-header-editorial-aside">
+            <p className="tp-header-editorial-lead">
+              {copy(
+                "មើលគំរូពេញលេញ រួចជ្រើសរើសគំរូសម្រាប់ថ្ងៃពិសេសរបស់អ្នក។",
+                "Preview the complete invitation before choosing the aesthetic for your celebration."
+              )}
+            </p>
+            {status === "ready" && presented.length > 0 && (
+              <div className="tp-header-stats" aria-hidden="true">
+                <span className="tp-header-stat-pill">
+                  <Sparkles size={13} />
+                  <span>{copy(`${presented.length} គំរូសកម្ម`, `${presented.length} curated designs`)}</span>
+                </span>
+              </div>
             )}
-          </p>
+          </div>
         </header>
         {content}
       </div>

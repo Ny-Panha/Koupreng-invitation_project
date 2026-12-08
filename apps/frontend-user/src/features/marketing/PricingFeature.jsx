@@ -1,14 +1,26 @@
 import { useEffect, useState } from "react";
 import { CardGridSkeleton } from '@/shared/ui/LoadingState';
 import { Link } from "react-router-dom";
-import { Check, Minus, ArrowUpRight } from "lucide-react";
+import { Check, Minus, ArrowUpRight, ShieldCheck, Eye, CreditCard } from "lucide-react";
 import { useAuth } from "../auth/hooks/useAuth";
 import { useLanguageStore } from "../../stores/useLanguageStore";
 import PricingFactors from "./components/PricingFactors";
 import { packagePrice, packageLimit } from "./model/packagePresentation";
 import { usePackageCatalog } from "./model/usePackageCatalog";
 import subscriptionService from "../subscriptions/subscriptionService";
-import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/shared/ui/vendor";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+  Aurora,
+  BlurText,
+  FadeContent,
+  Magnet,
+  ShinyText,
+  SpotlightCard,
+  StarBorder,
+} from "@/shared/ui/vendor";
 import "./MarketingPages.css";
 
 export default function PricingFeature() {
@@ -71,15 +83,48 @@ export default function PricingFeature() {
     [copy("ពេលណាសិទ្ធិត្រូវបានបើក?", "When is access activated?"), copy("ធ្វើតាមការណែនាំក្នុងគណនីរបស់អ្នក។ ការទូទាត់ដែលតម្រូវត្រូវបានពិនិត្យ និងបញ្ជាក់ មុនបើកសិទ្ធិ។ ការផ្ញើព័ត៌មានទូទាត់មិនមែនជាការបញ្ជាក់ភ្លាមៗទេ។", "Follow the instructions in your account. Required payments are verified before access is activated; sending payment details is not instant approval.")],
   ];
 
+  const featuredPlanIndex = plans.length >= 2
+    ? (() => {
+        const premiumIdx = plans.findIndex((p) => p.premiumTemplatesEnabled === true && packagePrice(p, lang) !== null);
+        return premiumIdx >= 0 ? premiumIdx : (plans.length >= 3 ? 1 : -1);
+      })()
+    : -1;
+
   return <div className="kp-product-page kp-plans-page" lang={lang}>
-    <header className="kp-page-intro">
-      <p className="kp-page-label">{copy("កញ្ចប់ និងសិទ្ធិប្រើប្រាស់", "Packages & pricing")}</p>
-      <h1>{copy("ស្វែងយល់ពីគំរូ\nកញ្ចប់ និងសិទ្ធិប្រើប្រាស់។", "Transparent pricing\nfor memorable celebrations.")}</h1>
-      <p>{copy("គំរូកំណត់រចនាបទ។ កញ្ចប់កំណត់កម្រិតប្រើប្រាស់ និងមុខងារ។ ជ្រើសរើសកញ្ចប់ដែលស័ក្តិសមសម្រាប់ពិធីរបស់អ្នក។", "Compare packages and choose the tier that fits your wedding celebration. Sign in whenever you are ready to checkout.")}</p>
-      <Link className="kp-text-link" to="/templates">
-        {copy("ស្វែងរកគំរូជាមុន", "Explore designs first")}
-        <ArrowUpRight size={16} aria-hidden="true" />
-      </Link>
+    <div className="kp-plans-aurora-wrap">
+      <Aurora variant="silk" opacity={0.44} />
+    </div>
+    <header className="kp-page-intro kp-plans-intro">
+      <div className="kp-plans-intro-copy">
+        <p className="kp-page-label">
+          <ShinyText text={copy("កញ្ចប់ និងសិទ្ធិប្រើប្រាស់", "Packages & pricing")} speed={5.5} />
+        </p>
+        <h1>
+          <BlurText
+            text={copy("ស្វែងយល់ពីគំរូ\nកញ្ចប់ និងសិទ្ធិប្រើប្រាស់។", "Transparent pricing\nfor memorable celebrations.")}
+            trigger="mount"
+          />
+        </h1>
+        <p>{copy("គំរូកំណត់រចនាបទ។ កញ្ចប់កំណត់កម្រិតប្រើប្រាស់ និងមុខងារ។ ជ្រើសរើសកញ្ចប់ដែលស័ក្តិសមសម្រាប់ពិធីរបស់អ្នក។", "Compare packages and choose the tier that fits your wedding celebration. Sign in whenever you are ready to checkout.")}</p>
+        <Link className="kp-text-link" to="/templates">
+          {copy("ស្វែងរកគំរូជាមុន", "Explore designs first")}
+          <ArrowUpRight size={16} aria-hidden="true" />
+        </Link>
+      </div>
+      <ul className="kp-plans-trust-list" aria-label={copy("ស្តង់ដារសេវាកម្ម", "Service standards")}>
+        <li>
+          <Eye size={16} aria-hidden="true" />
+          <span>{copy("មើលគំរូពេញលេញដោយសេរី មុនជ្រើសរើស", "Preview complete designs before choosing")}</span>
+        </li>
+        <li>
+          <CreditCard size={16} aria-hidden="true" />
+          <span>{copy("ផ្ទៀងផ្ទាត់ការទូទាត់ ABA PayWay ច្បាស់លាស់", "Verified ABA PayWay confirmation")}</span>
+        </li>
+        <li>
+          <ShieldCheck size={16} aria-hidden="true" />
+          <span>{copy("តម្លៃបង្ហាញជា USD ឬ KHR ដោយមិនគិតថ្លៃលាក់កំបាំង", "Clear USD or KHR pricing with zero hidden fees")}</span>
+        </li>
+      </ul>
     </header>
 
     <section className="kp-page-section" aria-label={copy("កញ្ចប់បច្ចុប្បន្ន", "Current packages")}>
@@ -121,16 +166,25 @@ export default function PricingFeature() {
             const price = packagePrice(plan, lang);
             const code = String(plan.code || "").toUpperCase();
             const isCurrentPlan = Boolean(currentPlanCode && code && currentPlanCode === code);
-            return (
-              <article key={plan.id || index} className={`kp-plan-card${isCurrentPlan ? " kp-plan-card--current" : ""}`}>
+            const isFeatured = index === featuredPlanIndex;
+            const cardEl = (
+              <SpotlightCard
+                key={plan.id || index}
+                as="article"
+                className={`kp-plan-card${isFeatured ? " kp-plan-card--featured" : ""}${isCurrentPlan ? " kp-plan-card--current" : ""}`}
+              >
                 <div>
                   <div className="kp-plan-card-top">
                     <h3>{plan.packageName || plan.code}</h3>
-                    {isCurrentPlan && (
+                    {isCurrentPlan ? (
                       <span className="kp-plan-badge kp-plan-badge--current">
                         {copy("កញ្ចប់បច្ចុប្បន្ន", "Current plan")}
                       </span>
-                    )}
+                    ) : isFeatured ? (
+                      <span className="kp-plan-badge">
+                        <ShinyText text={copy("ពេញនិយម", "Signature")} />
+                      </span>
+                    ) : null}
                   </div>
                   <p className={`kp-plan-price${price === null ? " kp-plan-price--missing" : String(price).length > 10 ? " kp-plan-price--long" : ""}`}>{price ?? copy("តម្លៃមិនទាន់មាន", "Price unavailable")}</p>
                   <p className="kp-plan-lead">{plan.description}</p>
@@ -145,11 +199,23 @@ export default function PricingFeature() {
                 </dl>
                 <Link
                   to={planActionUrl(plan, price)}
-                  className={`kp-button${price === null ? " kp-button--outline" : ""}`}
+                  className={`kp-button${price === null && !isFeatured ? " kp-button--outline" : ""}`}
                 >
                   {planActionLabel(price)}
                 </Link>
-              </article>
+              </SpotlightCard>
+            );
+
+            return (
+              <FadeContent key={plan.id || index} blur={false} delay={Math.min(index * 0.06, 0.2)} className="kp-plan-reveal">
+                {isFeatured ? (
+                  <StarBorder radius="16px" speed={8}>
+                    {cardEl}
+                  </StarBorder>
+                ) : (
+                  cardEl
+                )}
+              </FadeContent>
             );
           })}
         </div>
@@ -224,10 +290,12 @@ export default function PricingFeature() {
         <h2>{copy("ចង់ជ្រើសរើសឱ្យត្រូវតាមពិធីរបស់អ្នក?", "Planning something specific?")}</h2>
         <p>{copy("ប្រាប់យើងអំពីពិធី និងមុខងារដែលអ្នកត្រូវការ។", "Tell us about your event and the tools you need.")}</p>
       </div>
-      <Link to="/contact" className="kp-button kp-button--outline">
-        {copy("ទាក់ទងក្រុមការងារ", "Contact the team")}
-        <ArrowUpRight size={18} aria-hidden="true" />
-      </Link>
+      <Magnet strength={0.18} maxOffset={6}>
+        <Link to="/contact" className="kp-button kp-button--outline">
+          {copy("ទាក់ទងក្រុមការងារ", "Contact the team")}
+          <ArrowUpRight size={18} aria-hidden="true" />
+        </Link>
+      </Magnet>
     </section>
   </div>;
 }

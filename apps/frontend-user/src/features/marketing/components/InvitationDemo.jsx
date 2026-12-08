@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import { ArrowUpRight, Maximize2, Play, X } from "lucide-react";
 import PhoneFrame from "../../../shared/ui/PhoneFrame";
 import Modal from "../../../shared/ui/Modal";
@@ -136,7 +137,18 @@ function DemoDevice({
                 aria-pressed={activeItem}
                 onClick={() => onSelectTemplate(item)}
               >
-                {activeItem && <span className="public-demo-switch-bg" aria-hidden="true" />}
+                {activeItem && (
+                  reduced ? (
+                    <span className="public-demo-switch-bg" aria-hidden="true" />
+                  ) : (
+                    <motion.span
+                      layoutId="kp-hero-demo-pill"
+                      className="public-demo-switch-bg"
+                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                      aria-hidden="true"
+                    />
+                  )
+                )}
                 <span className="public-demo-switch-label">{copy(item.labelKm, item.labelEn)}</span>
               </button>
             );

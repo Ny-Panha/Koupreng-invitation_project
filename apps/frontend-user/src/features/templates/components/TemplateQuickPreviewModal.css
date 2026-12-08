@@ -47,15 +47,17 @@
 }
 
 :root[data-theme="dark"] .tp-quick-preview-devices,
+:root[data-color-mode="dark"] .tp-quick-preview-devices,
 body.theme-dark .tp-quick-preview-devices {
-  background: #17201c;
-  border-color: rgba(216, 184, 117, 0.2);
+  background: var(--ui-theme-subtle, #1c1c1c);
+  border-color: rgba(216, 184, 117, 0.24);
 }
 
 :root[data-theme="dark"] .tp-quick-device-btn[aria-pressed="true"],
+:root[data-color-mode="dark"] .tp-quick-device-btn[aria-pressed="true"],
 body.theme-dark .tp-quick-device-btn[aria-pressed="true"] {
-  background: #223029;
-  color: #f6efe2;
+  background: var(--ui-theme-raised, #242424);
+  color: var(--ui-theme-ink, #fafafa);
 }
 
 .tp-quick-preview-desc {

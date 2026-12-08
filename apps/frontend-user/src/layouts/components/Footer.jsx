@@ -8,8 +8,22 @@ export default function Footer() {
   const copy = (km, en) => lang === "en" ? en : km;
   return (
     <footer className="kp-footer">
+      <div className="kp-footer-divider" aria-hidden="true">
+        <span className="kp-footer-divider-line" />
+        <svg className="kp-footer-divider-crest" width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L14.9 8.1L21 11L14.9 13.9L12 20L9.1 13.9L3 11L9.1 8.1L12 2Z" stroke="currentColor" strokeWidth="1.2" />
+          <circle cx="12" cy="11" r="2.2" fill="currentColor" />
+        </svg>
+        <span className="kp-footer-divider-line" />
+      </div>
       <div className="kp-footer-grid">
-        <div className="kp-footer-brand"><Link to="/" aria-label={copy("គូព្រេង · ទំព័រដើម", "Koupreng · Home")}><BrandLogo variant="footer" decorative /></Link><p>{copy("សន្លឹកការឌីជីថល និងការគ្រប់គ្រងភ្ញៀវ សម្រាប់ថ្ងៃពិសេសរបស់អ្នក។", "Thoughtful invitations and guest management for your celebration.")}</p></div>
+        <div className="kp-footer-brand">
+          <Link to="/" aria-label={copy("គូព្រេង · ទំព័រដើម", "Koupreng · Home")}>
+            <BrandLogo variant="footer" decorative />
+          </Link>
+          <p>{copy("សន្លឹកការឌីជីថល និងការគ្រប់គ្រងភ្ញៀវ សម្រាប់ថ្ងៃពិសេសរបស់អ្នក។", "Thoughtful invitations and guest management for your celebration.")}</p>
+          <p className="kp-footer-heritage">{copy("ស្ទូឌីយ៉ូឌីជីថលខ្មែរ · គូព្រេង", "Cambodian Digital Atelier · Koupreng")}</p>
+        </div>
         <nav aria-label={copy("ស្វែងរក", "Explore")}><p>{copy("ស្វែងរក", "Explore")}</p><Link to="/templates">{copy("គំរូសន្លឹកការ", "Invitation designs")}</Link><Link to="/pricing">{copy("កញ្ចប់ និងសិទ្ធិ", "Packages & access")}</Link><Link to="/venues">{copy("ទីកន្លែង", "Venues")}</Link></nav>
         <nav aria-label={copy("ជំនួយ", "Support")}><p>{copy("នៅជាមួយអ្នក", "Here for you")}</p><Link to="/contact">{copy("ទាក់ទងយើង", "Contact us")}</Link><Link to="/contact">{copy("ជំនួយ", "Help with your invitation")}</Link><Link to="/login">{copy("ចូលគណនី", "Log in")}</Link></nav>
       </div>

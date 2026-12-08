@@ -56,7 +56,7 @@
   border-color: #d8b875;
 }
 .kp-plan-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
-.kp-plan-badge { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 9999px; background: #d8b875; color: #141414; border: 1px solid rgba(255, 255, 255, 0.25); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.kp-plan-badge { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 9999px; background: rgba(216, 184, 117, 0.18); color: #f0d79d; border: 1px solid rgba(216, 184, 117, 0.42); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .kp-plan-card--featured :is(.kp-plan-term, .kp-plan-description, .kp-plan-lead, dt) {
   color: #cdd8d1;
 }
@@ -298,4 +298,72 @@
   .kp-contact-help a > svg:last-child {
     transition: none;
   }
+}
+
+/* V2 Pricing Editorial Polish */
+.kp-plans-page {
+  position: relative;
+}
+.kp-plans-aurora-wrap {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 400px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.kp-plans-page > :not(.kp-plans-aurora-wrap) {
+  position: relative;
+  z-index: 1;
+}
+.kp-plans-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 28px 48px;
+  align-items: end;
+}
+.kp-plans-intro-copy {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.kp-plans-trust-list {
+  list-style: none;
+  margin: 0;
+  padding: 20px 24px;
+  border-radius: 16px;
+  background: var(--kp-surface);
+  border: 1px solid var(--kp-border);
+  display: grid;
+  gap: 12px;
+}
+.kp-plans-trust-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--kp-muted);
+  line-height: 1.5;
+}
+.kp-plans-trust-list li svg {
+  color: var(--kp-gold-ink);
+  flex: none;
+}
+.kp-plan-reveal {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.kp-plan-reveal .rb-star-border,
+.kp-plan-reveal .kp-plan-card {
+  height: 100%;
+}
+@media (max-width: 900px) {
+  .kp-plans-intro {
+    grid-template-columns: 1fr;
+  }
+}
+:root[data-color-mode="dark"] .kp-plans-trust-list {
+  background: var(--ui-theme-surface);
+  border-color: var(--ui-theme-border);
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, LayoutTemplate, PencilLine, Send } from "lucide-react";
+import { BlurText, FadeContent, SpotlightCard } from "@/shared/ui/vendor";
 import { usePrefersReducedMotion } from "../../../shared/hooks/usePrefersReducedMotion";
 
 export default function LandingStory({ copy }) {
@@ -46,7 +47,13 @@ export default function LandingStory({ copy }) {
     <section className="kp-steps kp-section" aria-labelledby="kp-steps-title">
       <div className="kp-section-heading">
         <div>
-          <h2 id="kp-steps-title">{copy("ពីការរចនា ទៅកាន់ការអញ្ជើញដ៏កក់ក្តៅ។", "Three calm stages.\nOne unforgettable day.")}</h2>
+          <p className="kp-showcase-label">{copy("ដំណើរការបង្កើត", "The creation flow")}</p>
+          <h2 id="kp-steps-title">
+            <BlurText
+              text={copy("ពីការរចនា ទៅកាន់ការអញ្ជើញដ៏កក់ក្តៅ។", "Three calm stages.\nOne unforgettable day.")}
+              trigger="inView"
+            />
+          </h2>
         </div>
         <p>{copy("ចាប់ផ្តើមពីរចនាបទដែលអ្នកពេញចិត្ត រួចរៀបចំព័ត៌មានឱ្យភ្ញៀវ។", "Start with a curated template, personalize every detail, and welcome your guests with clarity.")}</p>
       </div>
@@ -54,16 +61,21 @@ export default function LandingStory({ copy }) {
       <ol ref={timeline} className="kp-journey">
         {steps.map(([Icon, title, text, path], index) => (
           <li key={title} data-step={index} data-active={!reduced && active === index}>
-            <div className="kp-journey-top">
-              <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
-            </div>
-            <h3>
-              <Link to={path}>
-                <span>{title}</span>
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </Link>
-            </h3>
-            <p>{text}</p>
+            <FadeContent delay={index * 0.08} blur={false}>
+              <SpotlightCard className="kp-journey-card">
+                <div className="kp-journey-top">
+                  <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
+                  <span className="kp-journey-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                </div>
+                <h3>
+                  <Link to={path}>
+                    <span>{title}</span>
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </Link>
+                </h3>
+                <p>{text}</p>
+              </SpotlightCard>
+            </FadeContent>
           </li>
         ))}
       </ol>
