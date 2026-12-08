@@ -118,12 +118,73 @@ export default function AiAssistantPage() {
       <header className="dash-page-header">
         <div>
           <span className="dash-kicker" style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem" }}>
-            <IoSparklesOutline /> AI Writing Helper
+            <IoSparklesOutline /> {copy("ជំនួយការកម្មវិធីគូព្រេង · Event Copilot", "Koupreng Event Copilot")}
           </span>
           <h1>{copy("ជំនួយការសរសេរខ្លឹមសារសំបុត្រអញ្ជើញ", "Invitation writing helper")}</h1>
           <p>{copy("រៀបចំអត្ថបទអញ្ជើញ រឿងរ៉ាវស្នេហា និងលិខិតផ្លូវការ។ ពិនិត្យអត្ថបទមុនប្រើប្រាស់។", "Draft invitation wording, a love story or a formal letter. Review the result before using it.")}</p>
         </div>
       </header>
+
+      {invitation && !invError && !invLoading && (
+        <section className="pe-ai-copilot-brief" aria-label={copy("សង្ខេបព័ត៌មានកម្មវិធីពិត", "Verified event context")}>
+          <div className="pe-ai-copilot-facts">
+            <div>
+              <span className="pe-ai-copilot-label">{copy("ព័ត៌មានពិតពីកម្មវិធី", "Verified event facts")}</span>
+              <strong>{invitation.title || invitation.slug || copy("កម្មវិធីគ្មានចំណងជើង", "Untitled event")}</strong>
+              <p>
+                {invitation.eventDate || copy("មិនទាន់មានកាលបរិច្ឆេទ", "Date not set")}
+                {" · "}
+                {invitation.venueName || copy("មិនទាន់មានទីតាំង", "Venue not set")}
+              </p>
+            </div>
+            <div className="pe-ai-copilot-gaps">
+              {!invitation.venueName && (
+                <span className="pe-ai-gap-chip">{copy("ខ្វះឈ្មោះទីតាំង", "Venue missing")}</span>
+              )}
+              {!invitation.eventDate && (
+                <span className="pe-ai-gap-chip">{copy("ខ្វះកាលបរិច្ឆេទ", "Date missing")}</span>
+              )}
+              {invitation.venueName && invitation.eventDate && (
+                <span className="pe-ai-ready-chip">{copy("ព័ត៌មានស្នូលគ្រប់គ្រាន់សម្រាប់ព្រាងអត្ថបទ", "Core event details verified")}</span>
+              )}
+            </div>
+          </div>
+
+          <div className="pe-ai-copilot-prompts" role="group" aria-label={copy("គំរូសំណួររហ័ស", "Quick copilot prompts")}>
+            {[
+              {
+                id: "kh-formal",
+                label: copy("អញ្ជើញភ្ញៀវខ្មែរផ្លូវការ", "Formal Khmer invite"),
+                patch: { action: "formal", language: "Khmer", tone: "formal", notes: copy("សូមប្រើពាក្យពេចន៍ប្រពៃណីខ្មែរថ្លៃថ្នូរ និងគោរពភ្ញៀវកិត្តិយស។", "Use dignified formal Khmer wording suitable for respected guests.") },
+              },
+              {
+                id: "bilingual-story",
+                label: copy("រឿងរ៉ាវស្នេហាគូស្វាមីភរិយា", "Couple love story"),
+                patch: { action: "story", language: en ? "English" : "Khmer", tone: "warm", notes: copy("រៀបរាប់ពីការជួបគ្នា និងការសន្យារួមដំណើរជីវិតដោយកក់ក្ដៅ។", "Tell a warm narrative about meeting and celebrating together with family.") },
+              },
+              {
+                id: "timeline-plan",
+                label: copy("គម្រោងពេលវេលាមង្គលការ", "Ceremony schedule"),
+                patch: { action: "timeline", language: en ? "English" : "Khmer", tone: "traditional", notes: copy("បង្កើតតារាងពេលវេលាពិធីប្រពៃណីខ្មែរច្បាស់លាស់។", "Suggest a clear chronological Cambodian wedding ceremony schedule.") },
+              },
+              {
+                id: "translate-copy",
+                label: copy("បកប្រែសម្រាប់ភ្ញៀវបរទេស", "Translate wording"),
+                patch: { action: "translate", language: "English", tone: "polite", notes: copy("បកប្រែខ្លឹមសារកម្មវិធីទៅជាភាសាអង់គ្លេសប្រកបដោយសីលធម៌ និងកក់ក្ដៅ។", "Translate invitation wording clearly for international guests.") },
+              },
+            ].map((chip) => (
+              <button
+                key={chip.id}
+                type="button"
+                className="pe-secondary-btn pe-ai-chip-btn"
+                onClick={() => setForm((prev) => ({ ...prev, ...chip.patch }))}
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       {invError ? (
         <ErrorState message={invError} />

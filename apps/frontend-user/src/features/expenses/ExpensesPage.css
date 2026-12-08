@@ -22,10 +22,11 @@
     gap: 24px;
     margin-bottom: 24px;
     padding: 28px 32px;
-    background: var(--app-surface, #ffffff);
-    border: 1px solid var(--app-border);
-    border-radius: 14px;
-    box-shadow: none;
+    background: var(--ui-theme-surface, #ffffff);
+    border: 1px solid var(--ui-theme-border);
+    border-top: 2px solid color-mix(in srgb, var(--ui-theme-gold, #8c6628) 40%, var(--ui-theme-border));
+    border-radius: 16px;
+    box-shadow: var(--ui-theme-shadow, none);
     position: relative;
     overflow: hidden;
 }
@@ -91,25 +92,30 @@
     align-items: center;
     gap: 8px;
     padding: 13px 26px;
-    background: linear-gradient(135deg, #B0926A 0%, #8c6f4b 100%);
-    color: #ffffff;
-    border: none;
+    background: var(--ui-theme-action, #1c3a32);
+    color: var(--ui-theme-on-action, #ffffff);
+    border: 1px solid transparent;
     border-radius: 999px;
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
     font-family: inherit;
-    transition: all 0.25s ease;
-    box-shadow: 0 6px 22px rgba(176, 146, 106, 0.35);
+    transition: background-color 180ms var(--ui-ease-out, ease), transform 140ms var(--ui-ease-out, ease), box-shadow 180ms var(--ui-ease-out, ease);
+    box-shadow: var(--ui-theme-shadow);
     white-space: nowrap;
     z-index: 1;
 }
 
 .exp-add-btn:hover:not(:disabled),
 .ep-add-btn:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 30px rgba(176, 146, 106, 0.45);
-    background: linear-gradient(135deg, #ba9c74 0%, #997c58 100%);
+    transform: translateY(-1px);
+    box-shadow: var(--ui-theme-shadow-elevated);
+    background: var(--ui-theme-action-hover, #142b25);
+}
+
+.exp-add-btn:active:not(:disabled),
+.ep-add-btn:active:not(:disabled) {
+    transform: scale(0.98);
 }
 
 .exp-add-btn:disabled,

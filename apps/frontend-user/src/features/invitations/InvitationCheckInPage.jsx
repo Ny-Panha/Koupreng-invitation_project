@@ -2,7 +2,7 @@ import { PageSkeleton } from '@/shared/ui/LoadingState';
 import AccessFailureState from "@/shared/access/AccessFailureState";
 import { useEventWorkspace } from "../events/workspace/EventContext";
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
-import { useId, useMemo,useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -117,6 +117,13 @@ export default function InvitationCheckInPage() {
         load, scan, handleCameraScan, manual, handleSaveCelebrationAndClose,
         handleCreateWalkInGuest, undoCheckIn,
     } = useCheckInDesk(rawInvitationId, { onCheckIn: playBeep, onDuplicate: playWarningBeep, limitedRoster, canRecordGifts, canManageGuests });
+
+    const [lastSyncedAt, setLastSyncedAt] = useState(null);
+    useEffect(() => {
+        if (!loading && !error) {
+            setLastSyncedAt(new Date());
+        }
+    }, [loading, error, guests, checkIns, summary]);
 
     const checkedGuestIds = useMemo(() => new Set(checkIns.map((item) => String(item.guestId))), [checkIns]);
 
@@ -250,6 +257,13 @@ export default function InvitationCheckInPage() {
                 <div>
                     <h1 className="checkin-hero-title">{copy("កត់ត្រាវត្តមាន", "Check-in")}</h1>
                     {persistenceMode === "LOCAL_DRAFT" && <p role="status">{copy("សេចក្ដីព្រាងក្នុងឧបករណ៍ — ទិន្នន័យនៅតែក្នុងឧបករណ៍នេះ។", "Local draft. Records stay on this device.")}</p>}
+                    {lastSyncedAt && (
+                        <p style={{ margin: "6px 0 0", fontSize: "12.5px", color: "var(--ui-theme-muted)" }}>
+                            {copy("ធ្វើបច្ចុប្បន្នភាពចុងក្រោយ៖", "Last synced:")}{" "}
+                            {new Intl.DateTimeFormat(copy("km-KH", "en-US"), { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(lastSyncedAt)}
+                            {turnoutPercentage !== null ? ` · ${turnoutPercentage}% ${copy("បានចូលរួម", "checked in")}` : ""}
+                        </p>
+                    )}
                 </div>
                 <div className="checkin-hero-actions">
                     <button

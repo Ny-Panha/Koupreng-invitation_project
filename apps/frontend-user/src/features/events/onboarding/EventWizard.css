@@ -28,13 +28,13 @@
 .event-create .event-create-layout { grid-template-columns: minmax(0, 1fr) minmax(240px, 30%); gap: 24px; }
 .event-create .event-create-layout[data-review=true] { grid-template-columns: minmax(0, 1fr); }
 .event-create .event-step-section[hidden] { display: none; }
-.event-create .event-step-section { padding: clamp(20px, 3vw, 36px); border-radius: 14px; box-shadow: none; animation: none; }
+.event-create .event-step-section { padding: clamp(20px, 3vw, 36px); border-radius: 16px; border: 1px solid var(--ui-theme-border); background: var(--ui-theme-surface); box-shadow: var(--ui-theme-shadow); animation: none; }
 .event-create .event-step-header h2 { font-size: clamp(1.275rem, 3vw, 2rem); }
 .event-create .event-type-option { min-height: 78px; display: grid; grid-template-columns: 30px minmax(0, 1fr) 16px; align-items: center; text-align: start; padding: 14px; gap: 8px; box-shadow: none; border-radius: 8px; }
 .event-create .event-type-option[aria-pressed=true] { border-color: var(--ws-primary); background: var(--ui-theme-action-soft); color: var(--ws-ink); }
 .event-create .event-type-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .event-create .event-create-summary { display: block; position: sticky; top: calc(var(--host-nav-offset, 72px) + 12px); padding: 0; border: 0; box-shadow: none; background: transparent; }
-.event-create .event-create-specimen { border-radius: 14px; margin: 0; background: var(--ui-rail-bg); color: var(--ui-rail-ink); border: 0; }
+.event-create .event-create-specimen { border-radius: 16px; margin: 0; background: var(--ui-rail-bg); color: var(--ui-rail-ink); border: 1px solid color-mix(in srgb, var(--ui-rail-gold, #d8b566) 28%, var(--ui-rail-border)); box-shadow: var(--ui-theme-shadow-elevated); }
 .event-create .event-specimen-media { width: 100%; height: auto; aspect-ratio: 4 / 3; min-height: 156px; }
 .event-create .event-specimen-monogram { background: var(--ui-rail-surface); color: var(--ui-rail-gold); border: 1px solid var(--ui-rail-border); }
 .event-create .event-specimen-caption { position: static; display: grid; gap: 6px; background: none; padding: 18px 20px; }

@@ -46,10 +46,10 @@
     font-size: 0.75rem;
     font-weight: 750;
     border-radius: 999px;
-    background: #fef3c7;
-    color: #92400e;
-    border: 1px solid #fde68a;
-    box-shadow: 0 1px 3px rgba(180, 83, 9, 0.1);
+    background: var(--ui-theme-warning-soft, #fef3c7);
+    color: var(--ui-theme-warning, #92400e);
+    border: 1px solid color-mix(in srgb, var(--ui-theme-warning, #92400e) 35%, transparent);
+    box-shadow: var(--ui-theme-shadow, 0 1px 3px rgba(180, 83, 9, 0.1));
 }
 
 .sfp-toolbar__actions {
@@ -86,14 +86,15 @@
 }
 
 .sfp-btn--primary {
-    background: linear-gradient(135deg, #c59b53, #9e732c);
-    color: #ffffff;
-    box-shadow: 0 4px 12px rgba(185, 139, 66, 0.25);
+    background: var(--ui-theme-action, #1c3a32);
+    color: var(--ui-theme-on-action, #ffffff);
+    box-shadow: var(--ui-theme-shadow, 0 4px 12px rgba(28, 58, 50, 0.2));
 }
 
 .sfp-btn--primary:hover:not(:disabled) {
     transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(185, 139, 66, 0.35);
+    background: var(--ui-theme-action-hover, #142b25);
+    box-shadow: var(--ui-theme-shadow-elevated);
 }
 
 .sfp-btn--primary:disabled {

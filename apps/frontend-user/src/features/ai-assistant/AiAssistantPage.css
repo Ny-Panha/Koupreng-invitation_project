@@ -98,6 +98,90 @@
   color: var(--brand-primary);
 }
 
+.pe-ai-copilot-brief {
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--ui-theme-border);
+  border-top: 2px solid color-mix(in srgb, var(--ui-theme-gold, #8c6628) 44%, var(--ui-theme-border));
+  border-radius: 16px;
+  background: var(--ui-theme-surface);
+  box-shadow: var(--ui-theme-shadow);
+}
+
+.pe-ai-copilot-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+}
+
+.pe-ai-copilot-label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ui-theme-gold);
+  margin-bottom: 4px;
+}
+
+.pe-ai-copilot-facts strong {
+  display: block;
+  font-size: 16px;
+  color: var(--ui-theme-ink);
+}
+
+.pe-ai-copilot-facts p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--ui-theme-muted);
+}
+
+.pe-ai-copilot-gaps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pe-ai-gap-chip,
+.pe-ai-ready-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.pe-ai-gap-chip {
+  background: var(--ui-theme-warning-soft, #fef3c7);
+  color: var(--ui-theme-warning, #92400e);
+  border: 1px solid color-mix(in srgb, var(--ui-theme-warning, #92400e) 32%, transparent);
+}
+
+.pe-ai-ready-chip {
+  background: var(--ui-theme-success-soft, #e6f4ee);
+  color: var(--ui-theme-success, #176348);
+  border: 1px solid color-mix(in srgb, var(--ui-theme-success, #176348) 32%, transparent);
+}
+
+.pe-ai-copilot-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ui-theme-border);
+}
+
+.pe-ai-page .pe-ai-chip-btn {
+  min-height: 38px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  border-radius: 999px;
+}
+
 .pe-ai-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

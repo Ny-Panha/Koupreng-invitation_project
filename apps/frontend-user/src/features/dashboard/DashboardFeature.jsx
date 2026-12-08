@@ -22,6 +22,7 @@ import "./DashboardPage.css";
 import "./EventOverview.css";
 import RsvpComposition, { CheckInProgress } from './RsvpComposition';
 import DashboardAnalytics, { AttendanceTrendCard } from './DashboardAnalytics';
+import EventTimelineSection from '@/features/events/workspace/EventTimelineSection';
 import './EventCommandCenter.css';
 
 function asList(val) {
@@ -442,6 +443,7 @@ export default function DashboardFeature() {
           ))}
         </div>
       </div>
+    <EventTimelineSection invitation={invitation} eventId={stats.id} en={english} />
     {state.notifications.length > 0 && (
       <section className="workspace-section overview-notifications">
         <div className="workspace-section-heading">

@@ -17,11 +17,13 @@
   border-radius: 14px;
   background: var(--ui-theme-surface, #fff);
   color: var(--ui-theme-ink, #2a1f10);
+  box-shadow: var(--ui-theme-shadow, none);
 }
 
 .budget-summary-card {
   min-height: 118px;
   padding: 18px;
+  border-top: 2px solid color-mix(in srgb, var(--ui-theme-gold, #8c6628) 32%, var(--ui-theme-border));
 }
 
 .budget-summary-card span,

@@ -103,20 +103,32 @@
     opacity: 1;
 }
 
+.profile-photo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
 .profile-photo-trigger {
     display: inline-flex;
     align-items: center;
-    margin-top: 8px;
+    gap: 6px;
     padding: 5px 12px;
     min-height: 36px;
     border: 1px solid var(--ui-theme-border);
     border-radius: 9999px;
     background: var(--ui-theme-surface);
     color: var(--ui-theme-ink);
+    font: inherit;
     font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
-    transition: border-color 0.18s ease, background-color 0.18s ease;
+    transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
+}
+
+.profile-photo-trigger:active:not(:disabled) {
+    transform: scale(0.97);
 }
 
 .profile-photo-trigger:hover {

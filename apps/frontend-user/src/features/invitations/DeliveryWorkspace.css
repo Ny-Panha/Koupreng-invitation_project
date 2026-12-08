@@ -42,10 +42,11 @@
   flex-wrap: wrap;
   gap: 16px;
   padding: 18px 22px;
-  background: var(--ws-surface, #ffffff);
-  border: 1px solid var(--ws-border, #e8dfcf);
+  background: var(--ui-theme-surface, #ffffff);
+  border: 1px solid var(--ui-theme-border, #e8dfcf);
+  border-top: 2px solid color-mix(in srgb, var(--ui-theme-gold, #8c6628) 38%, var(--ui-theme-border));
   border-radius: 14px;
-  box-shadow: none;
+  box-shadow: var(--ui-theme-shadow, none);
 }
 
 .delivery-readiness-info {
@@ -60,8 +61,8 @@
   width: 42px;
   height: 42px;
   border-radius: 10px;
-  background: rgba(176, 146, 106, 0.14);
-  color: var(--ws-gold-dark, #8c6f4b);
+  background: var(--ui-theme-gold-soft, rgba(176, 146, 106, 0.14));
+  color: var(--ui-theme-gold, #8c6f4b);
 }
 
 .delivery-readiness-text h3 {

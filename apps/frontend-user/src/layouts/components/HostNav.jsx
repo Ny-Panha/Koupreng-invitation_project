@@ -6,6 +6,7 @@ import {
   CalendarDays,
   CalendarPlus,
   ChevronDown,
+  Command,
   LifeBuoy,
   Palette,
   Gem,
@@ -313,6 +314,19 @@ export default function HostNav() {
           </nav>
 
           <div className="host-user-actions">
+            <button
+              type="button"
+              className="host-command-trigger"
+              onClick={() => window.dispatchEvent(new CustomEvent("koupreng:open-command-palette"))}
+              title={language === "en" ? "Quick jump (Ctrl+K)" : "រុករករហ័ស (Ctrl+K)"}
+            >
+              <Command size={15} aria-hidden="true" />
+              <span className="host-command-trigger-label">{language === "en" ? "Jump" : "រុករក"}</span>
+              <span className="sr-only">
+                {language === "en" ? " workspace (Ctrl+K)" : " ផ្ទាំងការងារ (Ctrl+K)"}
+              </span>
+              <kbd className="host-command-trigger-kbd" aria-hidden="true">⌘K</kbd>
+            </button>
             <Link to="/app/notifications" className="host-notification-link" aria-label={getNavLabel('notifications')} title={getNavLabel('notifications')}><Bell size={20} strokeWidth={1.7} aria-hidden="true" /></Link>
             <DisplayPreferences compact />
 

@@ -1,6 +1,7 @@
 import { PageSkeleton } from '@/shared/ui/LoadingState';
 import { useId, useLayoutEffect, useRef, useState, useEffect } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Crop, Eye, EyeOff } from "lucide-react";
+import ProfilePhotoEditorModal from "./components/ProfilePhotoEditorModal";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useLanguageStore } from "../../stores/useLanguageStore";
 import SocialAuthButtons from "./components/SocialAuthButtons";
@@ -33,6 +34,7 @@ export default function ProfilePage() {
   const [profileImage, setProfileImage] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
+  const [photoEditorOpen, setPhotoEditorOpen] = useState(false);
   const [brokenImage, setBrokenImage] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -248,11 +250,39 @@ export default function ProfilePage() {
           <div className="profile-info-text">
             <strong>{fullName || t("newUser")}</strong>
             <span>{user?.email || ""}</span>
-            <label htmlFor={`${fieldId}-avatar`} className="profile-photo-trigger">
-              {t("changePhoto")}
-            </label>
+            <div className="profile-photo-actions">
+              <label htmlFor={`${fieldId}-avatar`} className="profile-photo-trigger">
+                {t("changePhoto")}
+              </label>
+              {displayImage && (
+                <button
+                  type="button"
+                  className="profile-photo-trigger"
+                  onClick={() => setPhotoEditorOpen(true)}
+                  disabled={saving || loadFailed}
+                >
+                  <Crop size={14} aria-hidden="true" />
+                  <span>{isKm ? "កាត់ និងកែទំហំ" : "Crop & resize"}</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
+        <ProfilePhotoEditorModal
+          open={photoEditorOpen}
+          imageSrc={displayImage}
+          fileName={imageFile?.name || "profile-photo.jpg"}
+          mimeType={imageFile?.type || "image/jpeg"}
+          en={!isKm}
+          onClose={() => setPhotoEditorOpen(false)}
+          onApply={(croppedFile, previewUrl) => {
+            setImageFile(croppedFile);
+            setImagePreview(previewUrl);
+            setBrokenImage("");
+            setSaved(false);
+            setError("");
+          }}
+        />
 
         {loadFailed && <div className="profile-msg error" role="alert">
           <p>{t('saveFailed')}</p>

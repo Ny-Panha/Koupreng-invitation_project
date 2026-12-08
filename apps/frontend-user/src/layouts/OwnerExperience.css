@@ -1,6 +1,44 @@
 /* Collection and overview refinements. Shell and navigation styles live with their owners. */
+.dash-wrapper .dash-main-scroll,
+.dash-wrapper .event-workspace { position: relative; z-index: 1; }
 .dash-wrapper :is(button,a,input,select,summary):focus-visible { outline:3px solid var(--ui-theme-focus); outline-offset:3px; }
 .dash-wrapper #host-main-content, .dash-wrapper #event-module-content { scroll-margin-top:calc(var(--host-nav-offset) + 12px); }
+
+/* V3 Global Signature Surface & Tactile Refinement */
+.dash-wrapper .workspace-section {
+  border-color: var(--ui-theme-border);
+  background: var(--ui-theme-surface);
+  box-shadow: var(--ui-theme-shadow);
+  transition: border-color var(--ui-duration-feedback) var(--ui-ease-standard), box-shadow var(--ui-duration-feedback) var(--ui-ease-standard);
+}
+.dash-wrapper .workspace-button {
+  transition: background-color 140ms var(--ui-ease-out, ease), border-color 140ms var(--ui-ease-out, ease), color 140ms var(--ui-ease-out, ease), transform 110ms var(--ui-ease-out, ease);
+}
+.dash-wrapper .workspace-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Reconcile Event Wizard Light + Obsidian Dark Tokens */
+.dash-wrapper .event-wizard {
+  color: var(--ui-theme-ink);
+  --brand-text: var(--ui-theme-ink);
+  --brand-border: var(--ui-theme-border);
+  --brand-surface: var(--ui-theme-surface);
+  --brand-primary: var(--ui-theme-gold);
+}
+.dash-wrapper .event-wizard form,
+.dash-wrapper .event-wizard-card {
+  background: var(--ui-theme-surface);
+  border-color: var(--ui-theme-border);
+  color: var(--ui-theme-ink);
+  box-shadow: var(--ui-theme-shadow);
+}
+.dash-wrapper .event-wizard form > button[type=submit],
+.dash-wrapper .event-wizard-actions > button:last-child {
+  background: var(--ui-theme-action);
+  border-color: var(--ui-theme-action);
+  color: var(--ui-theme-on-action);
+}
 /* Collection: unified architectural command toolbar + stationery cards. */
 .dash-wrapper .events-page { max-width: 1680px; padding: 20px clamp(16px, 3vw, 36px) 64px; box-sizing: border-box; }
 .dash-wrapper .events-page-header { margin-bottom: 18px; padding-bottom: 18px; align-items: center; }
@@ -94,23 +132,26 @@
   border-radius: 18px;
   background: var(--ui-theme-surface);
   border: 1px solid var(--ui-theme-border);
+  border-top: 2px solid color-mix(in srgb, var(--ui-theme-gold, #8c6628) 44%, transparent);
+  box-shadow: var(--ui-theme-shadow);
   color: var(--ui-theme-ink);
 }
-.dash-wrapper .event-overview .overview-cover { min-height: 164px; max-height: 224px; border-radius: 12px; background: #faf5eb; border: 1px solid rgba(216, 184, 117, 0.45); box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.45); }
+.dash-wrapper .event-overview .overview-cover { min-height: 164px; max-height: 224px; border-radius: 12px; background: var(--ui-theme-subtle); border: 1px solid color-mix(in srgb, var(--ui-theme-gold, #8c6628) 38%, var(--ui-theme-border)); box-shadow: var(--ui-theme-shadow); }
 .dash-wrapper .event-overview .overview-hero-content h2 { color: var(--ui-theme-ink); font-size: clamp(24px, 2.7vw, 36px); line-height: 1.3; margin: 10px 0 10px; }
 :root[lang=km] .dash-wrapper .event-overview .overview-hero-content h2 { line-height: 1.65; }
 .dash-wrapper .event-overview .overview-event-labels .workspace-muted { color: var(--ui-theme-muted); background: transparent; padding: 0; }
 .dash-wrapper .event-overview .overview-event-meta { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--ui-theme-muted); }
 .dash-wrapper .event-overview .overview-event-meta svg { color: var(--ui-theme-gold); }
 .dash-wrapper .event-overview .overview-couple-names { color: var(--ui-theme-gold); }
-.dash-wrapper .event-overview .overview-countdown-pill { background: rgba(216, 184, 117, 0.14); color: #f0d79d; border-color: rgba(216, 184, 117, 0.35); }
+.dash-wrapper .event-overview .overview-countdown-pill { background: var(--ui-theme-gold-soft); color: var(--ui-theme-gold); border-color: color-mix(in srgb, var(--ui-theme-gold, #8c6628) 32%, transparent); }
 .dash-wrapper .event-overview .overview-actions { margin-top: 18px; }
-.dash-wrapper .event-overview .overview-actions .workspace-button { font-size: 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2); color: #faf6ed; }
-.dash-wrapper .event-overview .overview-actions .workspace-button:hover { background: rgba(255, 255, 255, 0.16); border-color: rgba(216, 184, 117, 0.55); }
-.dash-wrapper .event-overview .overview-actions .primary { background: #d8b875; color: #141414; border-color: #d8b875; font-weight: 700; }
-.dash-wrapper .event-overview .overview-actions .primary:hover { background: #e6cb90; border-color: #e6cb90; }
-.dash-wrapper .event-overview .overview-publication-controls summary { font-size: 13px; color: #c9d5ce; }
-.dash-wrapper .event-overview .overview-publication .workspace-button { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.24); color: #faf6ed; }
+.dash-wrapper .event-overview .overview-actions .workspace-button { font-size: 14px; border-radius: 999px; background: var(--ui-theme-subtle); border-color: var(--ui-theme-control-border); color: var(--ui-theme-ink); }
+.dash-wrapper .event-overview .overview-actions .workspace-button:hover { background: var(--ui-theme-hover); border-color: var(--ui-theme-gold); }
+.dash-wrapper .event-overview .overview-actions .primary { background: var(--ui-theme-action); color: var(--ui-theme-on-action); border-color: var(--ui-theme-action); font-weight: 700; }
+.dash-wrapper .event-overview .overview-actions .primary:hover { background: var(--ui-theme-action-hover); border-color: var(--ui-theme-action-hover); }
+.dash-wrapper .event-overview .overview-publication-controls summary { font-size: 13px; color: var(--ui-theme-ink); background: var(--ui-theme-subtle); border-color: var(--ui-theme-border); }
+.dash-wrapper .event-overview .overview-publication-controls summary:hover { background: var(--ui-theme-hover); border-color: var(--ui-theme-gold); }
+.dash-wrapper .event-overview .overview-publication .workspace-button { background: var(--ui-theme-subtle); border-color: var(--ui-theme-control-border); color: var(--ui-theme-ink); }
 .dash-wrapper .event-overview .overview-metrics { gap: 0; border: 1px solid var(--ui-theme-border); border-radius: 16px; overflow: hidden; background: var(--ui-theme-surface); box-shadow: var(--ui-theme-shadow); }
 .dash-wrapper .event-overview .overview-metrics > a { border: 0; border-radius: 0; border-inline-end: 1px solid var(--ui-theme-border); padding: 20px 22px; min-height: 128px; background: transparent; transition: background-color var(--ui-duration-feedback) var(--ui-ease-standard); }
 .dash-wrapper .event-overview .overview-metrics > a:last-child { border-inline-end: 0; }
