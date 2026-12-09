@@ -18,12 +18,15 @@ const SilkHeritageLayout = lazy(() => import("../layouts/SilkHeritage/SilkHerita
 const RoyalGardenCinematicLayout = lazy(() => import("../layouts/RoyalGardenCinematic/RoyalGardenCinematicLayout"));
 const KhmerFloralGoldLayout = lazy(() => import('../layouts/KhmerFloralGold/KhmerFloralGoldLayout'));
 const GoldenResidenceLayout = lazy(() => import("../layouts/GoldenResidence/GoldenResidenceLayout"));
+const EngagementEleganceLayout = lazy(() => import('../layouts/EngagementElegance/EngagementEleganceLayout'));
 
 /**
  * 1 Template = 1 Dedicated UI Component Registry
  * Maps template slugs, IDs, and codes to their bespoke UI layout components.
  */
 export const templateRegistry = {
+  'engagement-elegance': EngagementEleganceLayout,
+  ENGAGEMENT_ELEGANCE: EngagementEleganceLayout,
   'khmer-floral-gold': KhmerFloralGoldLayout,
   KHMER_FLORAL_GOLD: KhmerFloralGoldLayout,
   "housewarming-golden-residence": GoldenResidenceLayout,

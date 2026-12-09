@@ -68,7 +68,7 @@ describe("AdminTemplatesFeature Silk & Ink Catalog", () => {
     });
 
     expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "New Template" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "New Template" })).not.toBeInTheDocument();
     expect(screen.queryByText(/\+\s*\+/)).not.toBeInTheDocument();
     expect(screen.queryByText(/បង្កើត៖/)).not.toBeInTheDocument();
   });

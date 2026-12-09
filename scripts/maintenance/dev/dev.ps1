@@ -368,11 +368,13 @@ try {
         }
     $hasWindowsJava = (Get-Command java -ErrorAction SilentlyContinue) -ne $null -or ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME "bin\java.exe")))
     if ($hasWindowsJava) {
-        $backendCmd = ".\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=$($env:SPRING_PROFILES_ACTIVE)"
+        # Resource copying does not remove migrations left by another checkout.
+        # Clean generated classes/resources so Flyway sees only this checkout's migrations.
+        $backendCmd = ".\mvnw.cmd clean spring-boot:run -Dspring-boot.run.profiles=$($env:SPRING_PROFILES_ACTIVE)"
         $backendProcess = Start-DevProcess -Title "[Koupreng] Backend API" -WorkingDir $backendDir -Command $backendCmd
     } else {
         Write-Host "  [*] Windows Java not found. Using WSL Java 25 runtime for Backend..." -ForegroundColor Cyan
-        $backendCmd = "wsl bash -c `"cd apps/backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=$($env:SPRING_PROFILES_ACTIVE)`""
+        $backendCmd = "wsl bash -c `"cd apps/backend && ./mvnw clean spring-boot:run -Dspring-boot.run.profiles=$($env:SPRING_PROFILES_ACTIVE)`""
         $backendProcess = Start-DevProcess -Title "[Koupreng] Backend API (WSL)" -WorkingDir $RootDir -Command $backendCmd
     }
 
