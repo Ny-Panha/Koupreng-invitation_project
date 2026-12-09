@@ -194,5 +194,24 @@ describe("AdminSystemLogsFeature Audit Immutability & Privacy", () => {
     // Ensure no delete, remove, clear, or purge buttons exist in the document
     expect(screen.queryByRole("button", { name: /delete|remove|clear|purge/i })).not.toBeInTheDocument();
   });
+
+  it("exports redacted, formula-safe audit CSV for filtered logs", async () => {
+    const { buildRedactedAuditLogsCsv } = await import("./AdminSystemLogsFeature");
+    const csv = buildRedactedAuditLogsCsv([
+      {
+        id: 2,
+        createdAt: "2026-11-04T11:00:00Z",
+        actorEmail: "=admin@koupreng.com",
+        action: "NOTIFICATION_CREATED",
+        resourceType: "NOTIFICATION",
+        description: "Created notification with secretToken=secret_pass_999 and Bearer eyJhbGciOiJIUzI1NiJ9.abc",
+        ipAddress: "192.168.1.1",
+      },
+    ]);
+    expect(csv.startsWith("\uFEFF")).toBe(true);
+    expect(csv).toContain("\"'=admin@koupreng.com\"");
+    expect(csv).not.toContain("secret_pass_999");
+    expect(csv).not.toContain("eyJhbGciOiJIUzI1NiJ9");
+  });
 });
 

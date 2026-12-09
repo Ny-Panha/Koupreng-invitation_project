@@ -99,6 +99,7 @@ export const adminService = {
   systemHealth: () => api.get("/v1/admin/system-health").then(unwrapApiData),
   alerts: () => api.get("/v1/admin/alerts").then(unwrapApiData),
   systemReport: () => api.get("/v1/admin/reports/system").then(unwrapApiData),
+  analyticsDelivery: () => api.get("/v1/admin/analytics/delivery").then(unwrapApiData),
   telegramAdminConfig: () => api.get("/v1/telegram/experience/admin/config").then(unwrapApiData),
   appHealth: () => api.get("/health").then(unwrap),
 };

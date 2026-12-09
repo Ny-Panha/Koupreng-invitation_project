@@ -27,16 +27,20 @@ export default function AdminOperationsFeature() {
     health: null,
     alerts: null,
     systemReport: null,
+    deliveryAnalytics: null,
     telegramConfig: null,
   });
 
   const load = useCallback(async () => {
     setState((prev) => ({ ...prev, loading: true, error: "" }));
     try {
-      const [healthRes, alertsRes, systemRes, tgRes] = await Promise.allSettled([
+      const [healthRes, alertsRes, systemRes, deliveryRes, tgRes] = await Promise.allSettled([
         adminManagementService.systemHealth(),
         adminManagementService.alerts(),
         adminManagementService.systemReport(),
+        typeof adminManagementService.analyticsDelivery === "function"
+          ? adminManagementService.analyticsDelivery()
+          : Promise.resolve(null),
         adminManagementService.telegramAdminConfig(),
       ]);
 
@@ -49,6 +53,7 @@ export default function AdminOperationsFeature() {
         health: healthRes.status === "fulfilled" ? healthRes.value : null,
         alerts: alertsRes.status === "fulfilled" ? alertsRes.value : null,
         systemReport: systemRes.status === "fulfilled" ? systemRes.value : null,
+        deliveryAnalytics: deliveryRes.status === "fulfilled" ? deliveryRes.value : null,
         telegramConfig: tgRes.status === "fulfilled" ? tgRes.value : null,
       });
     } catch (err) {
@@ -58,6 +63,7 @@ export default function AdminOperationsFeature() {
         health: null,
         alerts: null,
         systemReport: null,
+        deliveryAnalytics: null,
         telegramConfig: null,
       });
     }
@@ -69,6 +75,7 @@ export default function AdminOperationsFeature() {
 
   const healthSummary = state.health?.summary || {};
   const systemSummary = state.systemReport?.summary || {};
+  const deliverySummary = state.deliveryAnalytics?.summary || {};
   const alertRows = Array.isArray(state.alerts?.rows) ? state.alerts.rows : [];
   const healthStatus = healthSummary.status || "UNKNOWN";
   const healthy = healthStatus === "OK" || healthStatus === "HEALTHY";
@@ -111,7 +118,9 @@ export default function AdminOperationsFeature() {
             <ul className="operations-signals">
               {[
                 ["/payments?status=PENDING", copy("Pending Payments", "ការទូទាត់រង់ចាំ"), healthSummary.pendingPayments, Activity],
+                ["/payments?status=REJECTED", copy("Rejected Payments", "ការទូទាត់បដិសេធ"), healthSummary.rejectedPayments, ShieldCheck],
                 ["/notifications?status=FAILED", copy("Failed Notifications", "សារជូនដំណឹងបរាជ័យ"), healthSummary.failedNotifications ?? systemSummary.failedNotifications, Server],
+                ["/notifications", copy("Invitations Opened", "ធៀបដែលបានបើកមើល"), deliverySummary.opened, Bot],
                 ["/system-logs", copy("Audit Events", "ព្រឹត្តិការណ៍សវនកម្ម"), healthSummary.auditLogEvents, Database],
               ].map(([to, label, count, Icon]) => <li key={label}>
                 <Link to={to}><Icon size={17} aria-hidden="true" /><span>{label}</span><strong>{count ?? "—"}</strong></Link>

@@ -2,6 +2,7 @@ import { RefreshStatus } from "../../shared/ui/AdminSkeleton";
 import { useMemo, useState } from "react";
 import {
   FileText,
+  Download,
   RotateCw,
   ShieldCheck,
   User,
@@ -25,6 +26,28 @@ function isAccessAudit(action) {
     || action.startsWith("ADMIN_SUBSCRIPTION_");
 }
 
+function escapeCsvCell(value) {
+  let str = String(value ?? "");
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
+  return `"${str.replace(/"/g, '""')}"`;
+}
+
+export function buildRedactedAuditLogsCsv(logs = []) {
+  const headers = ["ID", "Timestamp (ICT)", "Actor", "Action", "Resource", "Description", "IP Address"];
+  const rows = logs.map((log) => [
+    escapeCsvCell(log.id ?? ""),
+    escapeCsvCell(formatDateTime(log.createdAt)),
+    escapeCsvCell(log.actorEmail || (log.actorUserId ? `User #${log.actorUserId}` : "System")),
+    escapeCsvCell(log.action || ""),
+    escapeCsvCell(log.resourceType || ""),
+    escapeCsvCell(redactSecrets(log.description || "")),
+    escapeCsvCell(log.ipAddress || ""),
+  ]);
+  return "\uFEFF" + [headers.map(escapeCsvCell).join(","), ...rows.map((r) => r.join(","))].join("\r\n");
+}
+
 import "./audit-workspace.css";
 
 export default function AdminSystemLogsPage() {
@@ -35,6 +58,8 @@ export default function AdminSystemLogsPage() {
   const [query, setQuery] = useState("");
   const [actionFilter, setActionFilter] = useState("ALL");
   const [resourceFilter, setResourceFilter] = useState("ALL");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
   const [activeLog, setActiveLog] = useState(null);
   const [copied, setCopied] = useState(false);
 
@@ -49,6 +74,11 @@ export default function AdminSystemLogsPage() {
         const res = String(log.resourceType || "").toUpperCase();
         if (res !== resourceFilter) return false;
       }
+      if (fromDate || toDate) {
+        const day = String(log.createdAt || "").slice(0, 10);
+        if (fromDate && (!day || day < fromDate)) return false;
+        if (toDate && (!day || day > toDate)) return false;
+      }
       if (!q) return true;
       return [
         log.action,
@@ -61,7 +91,21 @@ export default function AdminSystemLogsPage() {
         .filter(Boolean)
         .some((val) => String(val).toLowerCase().includes(q));
     });
-  }, [data, query, actionFilter, resourceFilter]);
+  }, [data, query, actionFilter, resourceFilter, fromDate, toDate]);
+
+  const handleExportCsv = () => {
+    if (!logs.length) return;
+    const csv = buildRedactedAuditLogsCsv(logs);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "koupreng-audit-logs.csv";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
 
   const copyMetadata = (text) => {
     if (!navigator.clipboard || !text) return;
@@ -74,6 +118,8 @@ export default function AdminSystemLogsPage() {
     setQuery("");
     setActionFilter("ALL");
     setResourceFilter("ALL");
+    setFromDate("");
+    setToDate("");
   };
 
   return (
@@ -95,6 +141,15 @@ export default function AdminSystemLogsPage() {
               <ShieldCheck size={13} aria-hidden="true" />
               <span>{lang === "en" ? "Immutable · Redacted" : "មិនអាចកែប្រែ · លាក់ទិន្នន័យសម្ងាត់"}</span>
             </span>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              disabled={!logs.length}
+              onClick={handleExportCsv}
+            >
+              <Download size={14} aria-hidden="true" />
+              <span>{lang === "en" ? "Export CSV" : "នាំចេញ CSV"}</span>
+            </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={reload}>
               <RotateCw size={14} aria-hidden="true" />
               <span>{t("common.refresh", "Refresh")}</span>
@@ -168,7 +223,22 @@ export default function AdminSystemLogsPage() {
               <option value="SYSTEM">SYSTEM</option>
             </select>
 
-            {(query || actionFilter !== "ALL" || resourceFilter !== "ALL") && (
+            <input
+              type="date"
+              className="input text-xs"
+              value={fromDate}
+              onChange={(e) => setFromDate(e.target.value)}
+              aria-label={lang === "en" ? "From date" : "ចាប់ពីថ្ងៃ"}
+            />
+            <input
+              type="date"
+              className="input text-xs"
+              value={toDate}
+              onChange={(e) => setToDate(e.target.value)}
+              aria-label={lang === "en" ? "To date" : "ដល់ថ្ងៃ"}
+            />
+
+            {(query || actionFilter !== "ALL" || resourceFilter !== "ALL" || fromDate || toDate) && (
               <button
                 type="button"
                 onClick={resetFilters}
