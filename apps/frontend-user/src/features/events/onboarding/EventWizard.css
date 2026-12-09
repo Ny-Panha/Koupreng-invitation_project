@@ -36,6 +36,8 @@
 .event-create .event-create-summary { display: block; position: sticky; top: calc(var(--host-nav-offset, 72px) + 12px); padding: 0; border: 0; box-shadow: none; background: transparent; }
 .event-create .event-create-specimen { border-radius: 16px; margin: 0; background: var(--ui-rail-bg); color: var(--ui-rail-ink); border: 1px solid color-mix(in srgb, var(--ui-rail-gold, #d8b566) 28%, var(--ui-rail-border)); box-shadow: var(--ui-theme-shadow-elevated); }
 .event-create .event-specimen-media { width: 100%; height: auto; aspect-ratio: 4 / 3; min-height: 156px; }
+.event-create .event-specimen-media:has(.kp-first-page-stage) { aspect-ratio: 3 / 4; max-height: 260px; align-items: start; }
+.event-create .event-specimen-media > .kp-first-page-stage { height: auto; }
 .event-create .event-specimen-monogram { background: var(--ui-rail-surface); color: var(--ui-rail-gold); border: 1px solid var(--ui-rail-border); }
 .event-create .event-specimen-caption { position: static; display: grid; gap: 6px; background: none; padding: 18px 20px; }
 .event-create .event-specimen-caption > * { color: inherit; overflow-wrap: anywhere; }

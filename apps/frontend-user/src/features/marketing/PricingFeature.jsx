@@ -191,12 +191,15 @@ export default function PricingFeature() {
                   <p className="kp-plan-lead">{plan.description}</p>
                 </div>
                 <dl>
-                  {rows.filter(([key, , boolean]) => boolean ? plan[key] === true : plan[key] != null).map(([key, label, boolean]) => (
-                    <div key={key}>
-                      <dt>{label}</dt>
-                      <dd>{value(plan, key, boolean)}</dd>
-                    </div>
-                  ))}
+                  {rows.filter(([key]) => plan[key] != null).map(([key, label, boolean]) => {
+                    const isExcluded = Boolean(boolean && plan[key] === false);
+                    return (
+                      <div key={key} className={isExcluded ? "kp-plan-feature--muted" : undefined}>
+                        <dt>{label}</dt>
+                        <dd>{value(plan, key, boolean)}</dd>
+                      </div>
+                    );
+                  })}
                 </dl>
                 <Link
                   to={planActionUrl(plan, price)}
@@ -276,7 +279,9 @@ export default function PricingFeature() {
 
     <div className="kp-chapter-divider kp-pricing-divider" aria-hidden="true"><CeremonialDivider /></div>
 
-    <PricingFactors copy={copy} />
+    <section className="kp-page-section kp-price-factors-section" aria-label={copy("ជំហានជ្រើសរើស", "How packages work")}>
+      <PricingFactors copy={copy} />
+    </section>
 
     <section className="kp-page-section kp-access-note">
       <div>

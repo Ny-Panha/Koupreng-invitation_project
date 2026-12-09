@@ -123,10 +123,11 @@ export const templateCatalogService = {
         return pending;
     },
 
-    browse: async ({ q, category, tier, lang, featured, sort = "curated", page = 0, size = 12 } = {}) => {
+    browse: async ({ q, eventType, category, tier, lang, featured, sort = "curated", page = 0, size = 12 } = {}) => {
         const locale = getStoredLang();
         const params = {
             ...(q ? { q } : {}),
+            ...(eventType && eventType !== "ALL" && eventType !== "all" ? { eventType } : {}),
             ...(category && category !== "ALL" && category !== "all" ? { category } : {}),
             ...(tier && tier !== "ALL" && tier !== "all" ? { tier } : {}),
             ...(lang && lang !== "ALL" && lang !== "all" ? { lang } : {}),

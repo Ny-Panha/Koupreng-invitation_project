@@ -280,8 +280,12 @@ export default function GoldenResidenceLayout({
     ensureGoldenFonts();
   }, []);
 
+  // Preview channel listener (Admin Studio / Builder)
+  const rootRef = useRef(null);
+  const channel = useMemo(() => previewChannel || readEmbeddedPreviewChannel(), [previewChannel]);
+
   // Gate state (never replays on scroll or normal rerender)
-  const startClosed = preview ? Boolean(previewStartClosed) : true;
+  const startClosed = preview ? Boolean(previewStartClosed) : previewStartClosed === false && Boolean(channel) ? false : true;
   const [gateCompleted, setGateCompleted] = useState(!startClosed);
   const [portalEntered, setPortalEntered] = useState(false);
   const [activeSection, setActiveSection] = useState("hero");
@@ -297,6 +301,18 @@ export default function GoldenResidenceLayout({
 
   // Music controller
   const [musicAudioRef, music] = useTemplateMusicController(model.musicSource);
+  const musicRef = useRef(music);
+  useEffect(() => {
+    musicRef.current = music;
+  }, [music]);
+  const musicDelayTimerRef = useRef(null);
+  const clearMusicDelay = useCallback(() => {
+    if (musicDelayTimerRef.current !== null) {
+      window.clearTimeout(musicDelayTimerRef.current);
+      musicDelayTimerRef.current = null;
+    }
+  }, []);
+  useEffect(() => () => clearMusicDelay(), [clearMusicDelay]);
 
   // Keep demo wishes synced when model resets
   useEffect(() => {
@@ -339,20 +355,17 @@ export default function GoldenResidenceLayout({
   // Event timing
   const eventResolved = useMemo(() => resolveEvent(model), [model]);
 
-  // Preview channel listener (Admin Studio / Builder)
-  const rootRef = useRef(null);
-  const channel = useMemo(() => previewChannel || readEmbeddedPreviewChannel(), [previewChannel]);
-
   useEffect(() => {
     if (!previewGateCommand) return;
+    clearMusicDelay();
     if (previewGateCommand.open) {
       setGateCompleted(true);
     } else {
       setGateCompleted(false);
       setReplaySignal((s) => s + 1);
-      music.pause();
+      musicRef.current.pause();
     }
-  }, [previewGateCommand, music]);
+  }, [previewGateCommand, clearMusicDelay]);
 
   useEffect(() => {
     if (!channel) return undefined;
@@ -432,31 +445,41 @@ export default function GoldenResidenceLayout({
   }, [lightboxIdx, model.gallery.length]);
 
   const handleOpenStart = useCallback(() => {
-    if (soundEnabled && model.musicSource && !music.playing) {
+    clearMusicDelay();
+    if (soundEnabled && model.musicSource && !musicRef.current.playing) {
       // Let key unlock click and door swing SFX take focus before gentle music enters
       const musicDelayMs = Math.round((model.animation.durationMs || 6200) * 0.6);
-      window.setTimeout(() => {
-        void music.play();
+      musicDelayTimerRef.current = window.setTimeout(() => {
+        musicDelayTimerRef.current = null;
+        void musicRef.current.play();
       }, musicDelayMs);
     }
-  }, [soundEnabled, model.musicSource, model.animation.durationMs, music]);
+  }, [clearMusicDelay, soundEnabled, model.musicSource, model.animation.durationMs]);
 
   const handleOpeningComplete = useCallback(() => {
+    clearMusicDelay();
     setGateCompleted(true);
     setPortalEntered(!reducedMotion);
     setActiveSection("hero");
-    if (soundEnabled && model.musicSource && !music.playing) {
-      void music.play();
+    if (channel) {
+      postPreviewMessage({ type: "GATE_STATE_CHANGE", open: true }, channel);
     }
-  }, [reducedMotion, soundEnabled, model.musicSource, music]);
+    if (soundEnabled && model.musicSource && !musicRef.current.playing) {
+      void musicRef.current.play();
+    }
+  }, [clearMusicDelay, reducedMotion, channel, soundEnabled, model.musicSource]);
 
   const handleReplay = useCallback(() => {
+    clearMusicDelay();
     setNavOpen(false);
     setPortalEntered(false);
     setGateCompleted(false);
     setReplaySignal((s) => s + 1);
+    if (channel) {
+      postPreviewMessage({ type: "GATE_STATE_CHANGE", open: false }, channel);
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+  }, [clearMusicDelay, channel]);
 
   const handleLanguageChange = useCallback(
     (next) => {
@@ -1348,51 +1371,52 @@ export default function GoldenResidenceLayout({
 
         {/* Floating Music, Language & Quick Nav Controls */}
         {gateCompleted && (
-          <div className="gr-floating-dock" role="region" aria-label={t("ឧបករណ៍បញ្ជាសំបុត្រអញ្ជើញ", "Invitation controls")}>
-            {model.musicSource && (
+          <div className="gr-dock-anchor">
+            {navOpen && (
+              <nav className="gr-quick-drawer" aria-label={t("លោតទៅកាន់ផ្នែក", "Jump to section")}>
+                {visibleSections.map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className="gr-quick-link"
+                    onClick={() => scrollToSection(key)}
+                  >
+                    {navLabels[key] || key}
+                  </button>
+                ))}
+              </nav>
+            )}
+            <div className="gr-floating-dock" role="region" aria-label={t("ឧបករណ៍បញ្ជាសំបុត្រអញ្ជើញ", "Invitation controls")}>
+              {model.musicSource && (
+                <button
+                  type="button"
+                  className="gr-dock-btn"
+                  onClick={() => void music.toggle()}
+                  aria-label={music.playing ? t("ផ្អាកតន្ត្រី", "Pause music") : t("ចាក់តន្ត្រី", "Play music")}
+                >
+                  {music.playing ? <Pause size={16} aria-hidden="true" /> : <Music2 size={16} aria-hidden="true" />}
+                </button>
+              )}
               <button
                 type="button"
                 className="gr-dock-btn"
-                onClick={() => void music.toggle()}
-                aria-label={music.playing ? t("ផ្អាកតន្ត្រី", "Pause music") : t("ចាក់តន្ត្រី", "Play music")}
+                onClick={() => handleLanguageChange(en ? "km" : "en")}
+                aria-label={en ? "ប្តូរជាភាសាខ្មែរ" : "Switch to English"}
               >
-                {music.playing ? <Pause size={16} aria-hidden="true" /> : <Music2 size={16} aria-hidden="true" />}
+                <Globe2 size={16} aria-hidden="true" />
+                <span className="gr-dock-lang">{en ? "ខ្មែរ" : "EN"}</span>
               </button>
-            )}
-            <button
-              type="button"
-              className="gr-dock-btn"
-              onClick={() => handleLanguageChange(en ? "km" : "en")}
-              aria-label={en ? "ប្តូរជាភាសាខ្មែរ" : "Switch to English"}
-            >
-              <Globe2 size={16} aria-hidden="true" />
-              <span className="gr-dock-lang">{en ? "ខ្មែរ" : "EN"}</span>
-            </button>
-            <button
-              type="button"
-              className="gr-dock-btn"
-              onClick={() => setNavOpen((v) => !v)}
-              aria-expanded={navOpen}
-              aria-label={t("ម៉ឺនុយផ្នែក", "Section menu")}
-            >
-              {navOpen ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
-            </button>
-          </div>
-        )}
-
-        {gateCompleted && navOpen && (
-          <nav className="gr-quick-drawer" aria-label={t("លោតទៅកាន់ផ្នែក", "Jump to section")}>
-            {visibleSections.map((key) => (
               <button
-                key={key}
                 type="button"
-                className="gr-quick-link"
-                onClick={() => scrollToSection(key)}
+                className="gr-dock-btn"
+                onClick={() => setNavOpen((v) => !v)}
+                aria-expanded={navOpen}
+                aria-label={t("ម៉ឺនុយផ្នែក", "Section menu")}
               >
-                {navLabels[key] || key}
+                {navOpen ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
               </button>
-            ))}
-          </nav>
+            </div>
+          </div>
         )}
 
         {/* Fullscreen Gallery Lightbox */}

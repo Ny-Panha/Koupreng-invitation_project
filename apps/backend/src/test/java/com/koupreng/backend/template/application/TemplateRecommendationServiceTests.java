@@ -58,6 +58,29 @@ class TemplateRecommendationServiceTests {
     }
 
     @Test
+    void ranksDedicatedEventTypeTemplatesAheadOfGenericAndUnspecifiedFallbacks() {
+        var repository = mock(InvitationTemplateRepository.class);
+        var generic = template(5L, TemplateCategory.MINIMALIST);
+        generic.setSortOrder(20);
+        generic.setSupportedEventTypes(Set.of(EventType.values()));
+        var unspecified = template(8L, TemplateCategory.TRADITIONAL);
+        unspecified.setSortOrder(100);
+        unspecified.setSupportedEventTypes(Set.of());
+        var dedicated = template(9L, TemplateCategory.LUXURY);
+        dedicated.setSortOrder(2);
+        dedicated.setSupportedEventTypes(Set.of(EventType.HOUSEWARMING));
+
+        when(repository.findAllByStatusIgnoreCaseOrderBySortOrderAscCreatedAtDesc("ACTIVE"))
+                .thenReturn(List.of(generic, unspecified, dedicated));
+
+        var service = new TemplateRecommendationService(repository);
+        var ids = service.recommend("HOUSEWARMING", null, "KH", "ALL").stream()
+                .map(r -> r.template().getId())
+                .toList();
+        assertEquals(List.of(9L, 5L, 8L), ids);
+    }
+
+    @Test
     void rejectsInvalidFilters() {
         var service = new TemplateRecommendationService(mock(InvitationTemplateRepository.class));
         assertThrows(ApiException.class, () -> service.recommend("unknown", null, "KH", "ALL"));
