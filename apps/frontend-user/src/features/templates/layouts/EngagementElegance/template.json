@@ -1,0 +1,32 @@
+{
+  "slug": "engagement-elegance",
+  "name": "Engagement Elegance",
+  "version": "1.0.0",
+  "category": "ENGAGEMENT",
+  "cover": {
+    "type": "image",
+    "src": "/invitations/engagement-elegance/paper.svg",
+    "poster": "/invitations/engagement-elegance/paper.svg",
+    "objectFit": "cover"
+  },
+  "tokens": {
+    "--ee-paper": "#f5f7f3",
+    "--ee-white": "#ffffff",
+    "--ee-ink": "#25463c",
+    "--ee-muted": "#57675d",
+    "--ee-gold": "#96713c",
+    "--ee-sage": "#e3e9df",
+    "--ee-line": "#cdd7cb",
+    "--ee-on-dark": "#f5f7f3",
+    "--ee-latin": "'Cormorant Garamond', Georgia, serif",
+    "--ee-display": "'Moul', 'Kantumruy Pro', serif",
+    "--ee-body": "'DM Sans', 'Kantumruy Pro', sans-serif"
+  },
+  "assetSlots": {
+    "--asset-hero": "none",
+    "--asset-frame": "none",
+    "--asset-ornament": "none"
+  },
+  "sections": ["hero", "family", "invitation", "countdown", "schedule", "gallery", "map", "rsvp", "closing"],
+  "editable": { "coverBackground": true, "heroPhoto": true, "gallery": true, "music": true, "colors": ["primary", "secondary", "background"] }
+}

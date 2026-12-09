@@ -4,6 +4,12 @@ import { getDedicatedTemplateComponent, templateRegistry } from './templateRegis
 export function templateCapabilities(template = {}) {
   const key = String(template.code || template.slug || template.presetId || template.id || '').toLowerCase();
   const renderer = getDedicatedTemplateComponent(template);
+  if (renderer === templateRegistry['engagement-elegance']) return {
+    familyLayout: false, monogram: false, illustratedMap: false, preWeddingVideo: false, khqr: false,
+    appearance: true, typography: false, coverStyles: false, dateStyles: false, programStyles: false,
+    party: false, faq: false, dressCode: false, story: false, couplePhoto: true,
+    schedule: true, programDays: true, countdown: true, saveTheDate: true, calendar: true, sectionOrdering: true,
+  };
   if (renderer === templateRegistry['khmer-floral-gold']) return {
     familyLayout: true, monogram: false, illustratedMap: false, preWeddingVideo: true, khqr: false, appearance: true, typography: true,
     coverStyles: true, dateStyles: true, programStyles: true,

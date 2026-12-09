@@ -131,3 +131,4 @@ client_secret*.json
 /output/playwright/floral-source-effects/
 /output/playwright/floral-v5*/
 /apps/frontend-user/public/templates/khmer-floral-gold/regal_scroll_frame_08_4k.webp
+/output/

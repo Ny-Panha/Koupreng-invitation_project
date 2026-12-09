@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import {
   Palette,
   Sparkles,
-  Plus,
   RefreshCw,
   Search,
   LayoutGrid,
@@ -177,11 +176,6 @@ export default function AdminTemplatesPage() {
     });
   }, [templatesList, query, categoryFilter, typeFilter, statusFilter]);
 
-  // Open Full Studio for Create
-  const handleOpenCreate = () => {
-    navigate("/templates/new");
-  };
-
   // Open Full Studio for Edit
   const handleOpenEdit = (template) => {
     navigate(`/templates/${template.id}`);
@@ -339,16 +333,10 @@ export default function AdminTemplatesPage() {
             : "គ្រប់គ្រងគំរូសំបុត្រអញ្ជើញឌីជីថល កំណត់កញ្ចប់សេវា និងស្ថានភាពបង្ហាញជូនអតិថិជន"
         }
         actions={
-          <>
-            <ActionButton variant="ghost" size="sm" onClick={reload}>
-              <RefreshCw className="h-4 w-4" />
-              <span>{t("common.refresh", "ផ្ទុកឡើងវិញ")}</span>
-            </ActionButton>
-            <ActionButton variant="primary" size="sm" onClick={handleOpenCreate}>
-              <Plus className="h-4 w-4" />
-              <span>{lang === "en" ? "+ New Template" : "+ បង្កើតគំរូថ្មី"}</span>
-            </ActionButton>
-          </>
+          <ActionButton variant="ghost" size="sm" onClick={reload}>
+            <RefreshCw className="h-4 w-4" />
+            <span>{t("common.refresh", "ផ្ទុកឡើងវិញ")}</span>
+          </ActionButton>
         }
       />
 
@@ -489,14 +477,8 @@ export default function AdminTemplatesPage() {
             រកមិនឃើញគំរូសំបុត្រអញ្ជើញឡើយ
           </h3>
           <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 max-w-sm mx-auto">
-            មិនមានគំរូដែលត្រូវនឹងការស្វែងរករបស់អ្នកទេ។ សូមសាកល្បងប្ដូរពាក្យគន្លឹះ ឬបង្កើតគំរូថ្មី។
+            មិនមានគំរូដែលត្រូវនឹងការស្វែងរករបស់អ្នកទេ។ សូមសាកល្បងប្ដូរពាក្យគន្លឹះ។
           </p>
-          <div className="mt-5">
-            <ActionButton variant="primary" size="sm" onClick={handleOpenCreate}>
-              <Plus className="h-4 w-4" />
-              <span>បង្កើតគំរូថ្មីឥឡូវនេះ</span>
-            </ActionButton>
-          </div>
         </div>
       ) : viewMode === "grid" ? (
         /* ================= GRID VIEW ================= */
