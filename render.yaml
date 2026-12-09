@@ -37,7 +37,7 @@ projects:
               - key: CLIENT_ADDRESS_FORWARDED_HEADERS_ENABLED
                 value: "true"
               - key: CORS_ALLOWED_ORIGINS
-                value: https://koupreng.onrender.com,https://koupreng-frontend-user-wuqg.onrender.com,https://koupreng-frontend-admin-wuqg.onrender.com
+                value: https://koupreng.onrender.com,https://koupreng-admin.onrender.com,https://koupreng-frontend-user-wuqg.onrender.com,https://koupreng-frontend-admin-wuqg.onrender.com
               - key: FRONTEND_BASE_URL
                 value: https://koupreng.onrender.com
               - key: TELEGRAM_BOT_INTERNAL_URL
@@ -80,7 +80,7 @@ projects:
                 destination: /index.html
 
           - type: web
-            name: koupreng-frontend-admin
+            name: koupreng-admin
             runtime: static
             rootDir: apps/frontend-admin
             buildCommand: npm ci && npm run build
