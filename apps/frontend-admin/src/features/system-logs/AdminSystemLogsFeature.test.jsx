@@ -196,7 +196,7 @@ describe("AdminSystemLogsFeature Audit Immutability & Privacy", () => {
   });
 
   it("exports redacted, formula-safe audit CSV for filtered logs", async () => {
-    const { buildRedactedAuditLogsCsv } = await import("./AdminSystemLogsFeature");
+    const { buildRedactedAuditLogsCsv } = await import("./auditCsv");
     const csv = buildRedactedAuditLogsCsv([
       {
         id: 2,
