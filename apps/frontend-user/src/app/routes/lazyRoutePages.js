@@ -39,6 +39,7 @@ export const TemplateDemoPage = lazy(() => import("../../pages/marketing/Templat
 export const TemplatesPage = lazy(() => import("../../pages/marketing/TemplatesPage"));
 export const VenuesPage = lazy(() => import("../../pages/marketing/VenuesPage"));
 export const ForgotPasswordPage = lazy(() => import("../../pages/auth/ForgotPasswordPage"));
+export const AuthEntryLayout = lazy(() => import("../../features/auth/components/AuthEntryLayout"));
 export const LoginPage = lazy(() => import("../../pages/auth/LoginPage"));
 export const RegisterPage = lazy(() => import("../../pages/auth/RegisterPage"));
 export const ResetPasswordPage = lazy(() => import("../../pages/auth/ResetPasswordPage"));

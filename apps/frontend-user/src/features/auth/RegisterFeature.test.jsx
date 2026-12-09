@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import authService from "./api/authApi";
 import Register from "./RegisterFeature";
+import AuthEntryLayout from "./components/AuthEntryLayout";
 import { i18nService } from "../../shared/api/i18nService";
 import { LOCAL_MESSAGES } from "../../shared/i18n/messagesDictionary";
 import { useLanguageStore } from "../../stores/useLanguageStore";
@@ -29,7 +30,9 @@ function renderRegistration() {
   return render(
     <MemoryRouter initialEntries={["/register"]}>
       <Routes>
-        <Route path="/register" element={<Register />} />
+        <Route element={<AuthEntryLayout />}>
+          <Route path="/register" element={<Register />} />
+        </Route>
         <Route path="/app/events" element={<p>Registration complete</p>} />
       </Routes>
     </MemoryRouter>,

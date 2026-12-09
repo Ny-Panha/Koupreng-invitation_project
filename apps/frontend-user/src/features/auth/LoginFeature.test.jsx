@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import authService from "./api/authApi";
 import Login from "./LoginFeature";
+import AuthEntryLayout from "./components/AuthEntryLayout";
 import { useLanguageStore } from "../../stores/useLanguageStore";
 
 const mockLogin = vi.fn();
@@ -23,7 +24,9 @@ function renderLogin(initialEntry = "/login") {
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
       <Routes>
-        <Route path="/login" element={<Login />} />
+        <Route element={<AuthEntryLayout />}>
+          <Route path="/login" element={<Login />} />
+        </Route>
         <Route path="/app/events" element={<div>Dashboard Page</div>} />
         <Route path="/templates/browse" element={<div>Browse Page</div>} />
       </Routes>

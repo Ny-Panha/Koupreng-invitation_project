@@ -9,7 +9,6 @@ import { useT } from "../../shared/i18n/useT";
 import { useLanguageStore } from "../../stores/useLanguageStore";
 import authService from "@/features/auth/api/authApi";
 import SocialAuthButtons from "./components/SocialAuthButtons";
-import AuthLayout from "./components/AuthLayout";
 import { isAccountPasswordValid } from "./accountPasswordPolicy";
 import "./AuthPage.css";
 
@@ -101,7 +100,7 @@ function Login() {
   };
 
   if (activationToken) return (
-    <AuthLayout variant="login">
+    <>
       <div className="auth-card">
         <div className="auth-header">
           <h1 className="auth-title">{copy("Choose your password", "ជ្រើសរើសពាក្យសម្ងាត់")}</h1>
@@ -127,11 +126,11 @@ function Login() {
           </button>
         </form>
       </div>
-    </AuthLayout>
+    </>
   );
 
   return (
-    <AuthLayout variant="login">
+    <>
       {/* Card */}
       <SpotlightCard className="auth-card">
         {/* Header */}
@@ -288,7 +287,7 @@ function Login() {
           </Link>
         </p>
       </SpotlightCard>
-    </AuthLayout>
+    </>
   );
 }
 

@@ -45,7 +45,7 @@
     width: 100%;
     height: 100%;
     color: #d9b675;
-    opacity: 0.08;
+    opacity: 0.035;
     pointer-events: none;
   }
 
@@ -56,7 +56,7 @@
     flex-direction: column;
     justify-content: space-between;
     height: 100%;
-    max-width: 440px;
+    width: 100%;
   }
 
   .admin-login-showcase-mark {

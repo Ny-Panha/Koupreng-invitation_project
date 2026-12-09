@@ -80,6 +80,17 @@
 }
 
 @media (min-width: 980px) {
+    .auth-page--persistent {
+        overflow: clip;
+    }
+
+    .auth-page--persistent .auth-editorial-aside {
+        position: sticky;
+        top: 0;
+        align-self: start;
+        height: 100dvh;
+    }
+
     .auth-page--split {
         grid-template-columns: minmax(360px, 0.92fr) minmax(0, 1.08fr);
         min-height: 100vh;

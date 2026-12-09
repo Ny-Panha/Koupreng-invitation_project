@@ -5,6 +5,7 @@ import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import { ArrowRight, Loader2, ShieldCheck, Eye, EyeOff, AlertCircle, LockKeyhole } from "lucide-react";
 import BrandLogo from "../../shared/branding/BrandLogo";
 import { USER_APP_URL } from "../../shared/config/runtime";
+import AdminLoginScene from './AdminLoginScene';
 import "./LoginPage.css";
 
 function safeNext(searchParams) {
@@ -70,18 +71,7 @@ export default function LoginPage() {
           >
             <BrandLogo variant="auth" priority decorative />
           </a>
-          <div className="admin-login-showcase-copy">
-            <span className="admin-login-os-tag">SILK OS · V10.2</span>
-            <p className="admin-login-showcase-lead">
-              {isKm
-                ? "ប្រព័ន្ធប្រតិបត្តិការគូព្រេង សម្រាប់ការគ្រប់គ្រងអតិថិជន ហិរញ្ញវត្ថុ KHQR និង Creative Studio។"
-                : "Koupreng Operations Console for customer entitlements, KHQR treasury reconciliation, and Creative Studio."}
-            </p>
-          </div>
-          <div className="admin-login-showcase-meta">
-            <span>Asia/Phnom_Penh (ICT)</span>
-            <span>USD / KHR Ledger</span>
-          </div>
+          <AdminLoginScene isKm={isKm} />
         </div>
       </aside>
 

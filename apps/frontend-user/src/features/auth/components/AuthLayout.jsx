@@ -6,12 +6,14 @@ import { useLanguageStore } from "../../../stores/useLanguageStore";
 import "../AuthPage.css";
 import BrandLogo from "@/shared/branding/BrandLogo";
 import DisplayPreferences from '@/shared/preferences/DisplayPreferences';
+import LoginInvitationScene from './LoginInvitationScene';
 
-export default function AuthLayout({ children, variant = "default" }) {
+export default function AuthLayout({ children, variant = "default", persistent = false }) {
   const { lang, setLang } = useLanguageStore();
   const reduced = useReducedMotion();
   const copy = (km, en) => (lang === "en" ? en : km);
   const isRegister = variant === "register";
+  const isIllustrated = variant === "login" || isRegister;
 
   const asideKicker = isRegister
     ? copy("ចាប់ផ្ដើមរឿងរ៉ាវស្នេហារបស់អ្នក", "Begin Your Celebration")
@@ -32,8 +34,13 @@ export default function AuthLayout({ children, variant = "default" }) {
       );
 
   return (
-    <div className="auth-page auth-page--centered auth-page--split" lang={lang} data-auth-variant={variant}>
-      <aside className="auth-editorial-aside" aria-hidden="true">
+    <div className={`auth-page auth-page--centered auth-page--split${persistent ? ' auth-page--persistent' : ''}`} lang={lang} data-auth-variant={variant}>
+      <aside
+        className={`auth-editorial-aside${isIllustrated ? ' auth-editorial-aside--illustrated' : ''}`}
+        aria-hidden={isIllustrated ? undefined : true}
+        aria-label={isIllustrated ? copy('សិល្បៈធៀបអញ្ជើញ', 'Invitation artwork') : undefined}
+      >
+        {isIllustrated ? <LoginInvitationScene lang={lang} reduced={Boolean(reduced)} /> : <>
         <Aurora variant="emerald" opacity={0.72} />
         <svg className="auth-editorial-arch" viewBox="0 0 480 480" fill="none">
           <path d="M60 460V220C60 120.589 140.589 40 240 40C339.411 40 420 120.589 420 220V460" stroke="currentColor" strokeWidth="1" />
@@ -69,6 +76,7 @@ export default function AuthLayout({ children, variant = "default" }) {
             </ul>
           </SpotlightCard>
         </div>
+        </>}
       </aside>
 
       <div className="auth-main-pane">

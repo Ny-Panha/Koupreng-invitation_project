@@ -9,7 +9,6 @@ import { useT } from "../../shared/i18n/useT";
 import { useLanguageStore } from "../../stores/useLanguageStore";
 import authService from "@/features/auth/api/authApi";
 import SocialAuthButtons from "./components/SocialAuthButtons";
-import AuthLayout from "./components/AuthLayout";
 import "./AuthPage.css";
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -109,7 +108,7 @@ function Register() {
   };
 
   return (
-    <AuthLayout variant="register">
+    <>
       {/* Card */}
       <SpotlightCard className="auth-card">
         {/* Header */}
@@ -288,7 +287,7 @@ function Register() {
           </Link>
         </p>
       </SpotlightCard>
-    </AuthLayout>
+    </>
   );
 }
 
