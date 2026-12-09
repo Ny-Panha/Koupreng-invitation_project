@@ -2025,7 +2025,7 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--kp-gold-ink);
-  opacity: 0.78;
+  opacity: 1;
 }
 
 @media (max-width: 767px) {
