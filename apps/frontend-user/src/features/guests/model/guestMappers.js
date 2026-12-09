@@ -51,6 +51,9 @@ export function normalizeBackendGuest(guest) {
     rsvpStatus: guest.rsvpStatus,
     rsvpAttendeeCount: guest.rsvpAttendeeCount,
     rsvpRespondedAt: guest.rsvpRespondedAt,
+    lastSentAt: guest.lastSentAt || null,
+    invitationViewedAt: guest.invitationViewedAt || null,
+    createdAt: guest.createdAt || null,
     checkedIn: guest.checkedIn,
     checkedInAt: guest.checkedInAt,
   };

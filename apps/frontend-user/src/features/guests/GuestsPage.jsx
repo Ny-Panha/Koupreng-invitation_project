@@ -1,9 +1,9 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, Download, QrCode, Trash2, Upload, UserPlus, Users, X } from "lucide-react";
+import { AlertTriangle, BellRing, Check, Download, Pencil, QrCode, Trash2, Upload, UserPlus, Users, X } from "lucide-react";
 import { useBackendMessages } from "@/shared/i18n/useBackendMessages";
 import { feedback } from "@/shared/feedback/feedback";
-import { ErrorState, Pagination, SkeletonTable, toast } from "@/shared/ui";
+import { ErrorState, Modal, Pagination, SkeletonTable, toast } from "@/shared/ui";
 import { useGuests } from "./hooks/useGuests";
 import { useGuestMutations } from "./hooks/useGuestMutations";
 import { useGuestFilters } from "./hooks/useGuestFilters";
@@ -17,7 +17,9 @@ import GuestFilters from "./components/GuestFilters";
 import GuestTable from "./components/GuestTable";
 import GuestDeleteDialog from "./components/GuestDeleteDialog";
 import GuestQrModal from "./components/GuestQrModal";
+import GuestActivityModal from "./components/GuestActivityModal";
 import TicketModal from "@/features/tickets/TicketModal";
+import { findPotentialDuplicates } from "./model/guestIntelligence";
 const GuestImportModal = lazy(() => import('./components/GuestImportModal'));
 import GuestFormDialog from "./components/GuestFormDialog";
 import { guestService } from "./api/guestApi";
@@ -206,6 +208,14 @@ export default function GuestsPage() {
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [editingGuest, setEditingGuest] = useState(null);
   const [guestFormOpen, setGuestFormOpen] = useState(false);
+  const [activityGuest, setActivityGuest] = useState(null);
+  const [duplicatesOpen, setDuplicatesOpen] = useState(false);
+  const [dismissedDuplicateIds, setDismissedDuplicateIds] = useState([]);
+
+  const duplicateGroups = useMemo(
+    () => findPotentialDuplicates(guests).filter((g) => !dismissedDuplicateIds.includes(g.id)),
+    [guests, dismissedDuplicateIds]
+  );
 
   const handleOpenEditGuest = (guest) => {
     setEditingGuest(guest);
@@ -365,6 +375,32 @@ export default function GuestsPage() {
         <div className="guest-list-heading">
           <div className="guest-list-title"><Users size={20} aria-hidden="true" /><h2 id="guest-list-heading">{t("listTitle")}</h2><span className="guest-total-badge">{totalRecords ?? "—"}</span></div>
           <div className="guest-list-tools">
+            {duplicateGroups.length > 0 && (
+              <button
+                type="button"
+                className="guest-text-button guest-duplicate-trigger"
+                onClick={() => setDuplicatesOpen(true)}
+              >
+                <AlertTriangle size={16} aria-hidden="true" />
+                <span>
+                  {en
+                    ? `Review duplicates (${duplicateGroups.length})`
+                    : `ពិនិត្យភ្ញៀវស្ទួន (${duplicateGroups.length})`}
+                </span>
+              </button>
+            )}
+            {serverMode && (
+              <button
+                type="button"
+                className="guest-text-button"
+                onClick={() => setStatusFilter(statusFilter === "unanswered" ? "" : "unanswered")}
+              >
+                <BellRing size={16} aria-hidden="true" />
+                <span>
+                  {en ? "RSVP follow-up" : "តាមដាន RSVP"}
+                </span>
+              </button>
+            )}
             <Link to={checkInUrl} className="guest-text-button"><QrCode size={17} aria-hidden="true" />{t("checkInAction")}</Link>
             <button type="button" className="guest-text-button" disabled={serverMode && (!currentSelected.length || loading || queryPending || exporting)} onClick={handleExportCsv}><Download size={17} aria-hidden="true" />{serverMode ? (en ? `Export selected (${currentSelected.length})` : `នាំចេញដែលបានជ្រើស (${currentSelected.length})`) : t("exportBtn")}</button>
           </div>
@@ -481,6 +517,7 @@ export default function GuestsPage() {
             onDelete={canManageGuests ? (g) => setDeleteGuestTarget(g) : undefined}
             onShowQr={ownerTools ? (g) => setQrGuestTarget(g) : undefined}
             onShowTicket={ownerTools && backendInvitationId ? guest => setTicketGuest(guest) : undefined}
+            onInspectGuest={(g) => setActivityGuest(g)}
             deliveryPath={ownerTools && backendInvitationId ? `/app/events/${backendInvitationId}/delivery` : undefined}
             onCopyLink={handleCopyLink}
             onMarkAsSent={ownerTools ? handleMarkAsSent : undefined}
@@ -518,6 +555,106 @@ export default function GuestsPage() {
       />
 
       {ticketGuest && <TicketModal eventId={backendInvitationId} guestId={ticketGuest.backendId || ticketGuest.id} onClose={() => setTicketGuest(null)} />}
+
+      <GuestActivityModal
+        guest={activityGuest}
+        currentDraft={draftMatch}
+        publicInvitation={publicInvitation || backendInvitation}
+        lang={lang}
+        onCopyReminder={async (reminderText) => {
+          try {
+            if (await copyText(reminderText)) {
+              toast.success(en ? "Follow-up message copied" : "បានចម្លងសាររំលឹកដោយជោគជ័យ");
+            }
+          } catch {
+            toast.error(t("linkCopyFailed"));
+          }
+        }}
+        onClose={() => setActivityGuest(null)}
+      />
+
+      <Modal
+        isOpen={duplicatesOpen}
+        onClose={() => setDuplicatesOpen(false)}
+        title={en ? "Potential duplicate guest records" : "កំណត់ត្រាភ្ញៀវដែលអាចស្ទួន"}
+        size="md"
+        className="workspace-dialog"
+        footer={
+          <button type="button" className="workspace-button primary" onClick={() => setDuplicatesOpen(false)}>
+            {en ? "Close" : "បិទ"}
+          </button>
+        }
+      >
+        <div className="guest-duplicate-review">
+          <p className="guest-duplicate-note">
+            {en
+              ? "Review matching names or phone numbers below. No guest records are deleted or merged automatically."
+              : "សូមពិនិត្យឈ្មោះ ឬលេខទូរស័ព្ទដូចគ្នាខាងក្រោម។ ប្រព័ន្ធមិនលុប ឬបញ្ចូលគ្នាដោយស្វ័យប្រវត្តិទេ។"}
+          </p>
+          {duplicateGroups.length === 0 ? (
+            <p className="guest-duplicate-empty">
+              {en ? "No unreviewed duplicate groups on this list." : "មិនមានក្រុមឈ្មោះស្ទួនត្រូវពិនិត្យទៀតទេ។"}
+            </p>
+          ) : (
+            duplicateGroups.map((group) => (
+              <section key={group.id} className="guest-duplicate-group">
+                <div className="guest-duplicate-group-head">
+                  <strong>
+                    {group.reason === "phone"
+                      ? (en ? `Matching phone: ${group.matchValue}` : `លេខទូរស័ព្ទដូចគ្នា៖ ${group.matchValue}`)
+                      : (en ? `Matching name: ${group.matchValue}` : `ឈ្មោះដូចគ្នា៖ ${group.matchValue}`)}
+                  </strong>
+                  <button
+                    type="button"
+                    className="guest-text-button"
+                    onClick={() => setDismissedDuplicateIds((prev) => [...prev, group.id])}
+                  >
+                    {en ? "Keep both" : "រក្សាទុកទាំងអស់"}
+                  </button>
+                </div>
+                <ul className="guest-duplicate-records">
+                  {group.records.map((rec) => (
+                    <li key={rec.id}>
+                      <div>
+                        <strong>{rec.name}</strong>
+                        <span>
+                          {rec.phone || (en ? "No phone" : "គ្មានលេខទូរស័ព្ទ")} · {rec.group || "—"} · {rec.count || 1} {en ? "seat(s)" : "កៅអី"}
+                        </span>
+                      </div>
+                      {canManageGuests && (
+                        <div className="guest-duplicate-actions">
+                          <button
+                            type="button"
+                            className="guest-icon-button"
+                            aria-label={en ? `Edit ${rec.name}` : `កែប្រែ ${rec.name}`}
+                            onClick={() => {
+                              setDuplicatesOpen(false);
+                              handleOpenEditGuest(rec);
+                            }}
+                          >
+                            <Pencil size={15} aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            className="guest-icon-button guest-danger-action"
+                            aria-label={en ? `Delete ${rec.name}` : `លុប ${rec.name}`}
+                            onClick={() => {
+                              setDuplicatesOpen(false);
+                              setDeleteGuestTarget(rec);
+                            }}
+                          >
+                            <Trash2 size={15} aria-hidden="true" />
+                          </button>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          )}
+        </div>
+      </Modal>
 
       {importModalOpen && <Suspense fallback={<p role="status">{en ? 'Loading import…' : 'កំពុងបើកការនាំចូល…'}</p>}><GuestImportModal
         key={backendInvitationId}

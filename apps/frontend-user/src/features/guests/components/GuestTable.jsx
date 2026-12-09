@@ -10,8 +10,8 @@ import { OPERATIONS_MESSAGES } from "@/shared/i18n/operationsMessages";
 
 export default function GuestTable({
   guests = [], groups = [], saving = false, emptyMessage,
-  currentDraft, publicInvitation, onEdit, onDelete, onShowQr, onCopyLink,
-  onShowTicket, deliveryPath, onMarkAsSent, onOpenAddGuest, onOpenImport, onClearFilters, isFiltered = false, t,
+  currentDraft, publicInvitation, onEdit, onDelete, onShowQr, onShowTicket, onInspectGuest, deliveryPath, onCopyLink,
+  onMarkAsSent, onOpenAddGuest, onOpenImport, onClearFilters, isFiltered = false, t,
   selectedIds = [], onSelectionChange,
 }) {
   const lang = useLanguageStore(state => state.lang);
@@ -39,7 +39,7 @@ export default function GuestTable({
       </tr></thead>
       <tbody>
         {guests.map((guest) => {
-          const actions = <GuestRowActions guest={guest} saving={saving} onShowQr={onShowQr} onShowTicket={onShowTicket} deliveryPath={deliveryPath} inviteUrl={guestInviteUrl(currentDraft, guest, publicInvitation)} onCopyLink={onCopyLink} onMarkAsSent={onMarkAsSent} onEdit={onEdit} onDelete={onDelete} shareMessage={buildShareMessage(guest, currentDraft, publicInvitation, lang) || guestInviteUrl(currentDraft, guest, publicInvitation)} t={t} />;
+          const actions = <GuestRowActions guest={guest} saving={saving} onShowQr={onShowQr} onShowTicket={onShowTicket} onInspectGuest={onInspectGuest} deliveryPath={deliveryPath} inviteUrl={guestInviteUrl(currentDraft, guest, publicInvitation)} onCopyLink={onCopyLink} onMarkAsSent={onMarkAsSent} onEdit={onEdit} onDelete={onDelete} shareMessage={buildShareMessage(guest, currentDraft, publicInvitation, lang) || guestInviteUrl(currentDraft, guest, publicInvitation)} t={t} />;
           return <tr key={guest.id} className="guest-record-row" onDoubleClick={() => !saving && onEdit?.(guest)}>
             <>
               <td className="guest-person-cell" data-label={text("thGuest", "ឈ្មោះភ្ញៀវ")}>
