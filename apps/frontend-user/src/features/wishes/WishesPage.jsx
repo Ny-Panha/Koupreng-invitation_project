@@ -22,8 +22,18 @@ export default function WishesPage({ invitationId: propInvitationId }) {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteError, setDeleteError] = useState("");
   const [search, setSearch] = useState("");
+  const [moderationFilter, setModerationFilter] = useState("all");
   const invitationId = propInvitationId || params.eventId || params.invitationId || params.id;
   const { wishes, loading, error, deletingId, approvingId, loadWishes, approveWish, deleteWish } = useWishes(invitationId);
+
+  const pendingApprovalCount = useMemo(
+    () => wishes.filter((w) => w.wishPublicConsent && !w.wishApproved).length,
+    [wishes]
+  );
+  const approvedCount = useMemo(
+    () => wishes.filter((w) => Boolean(w.wishApproved)).length,
+    [wishes]
+  );
 
   const handleApproveWish = async (wish) => {
     const result = await approveWish(wish);
@@ -35,16 +45,19 @@ export default function WishesPage({ invitationId: propInvitationId }) {
   };
 
   const filteredWishes = useMemo(() => {
-    if (!search.trim()) return wishes;
-    const term = search.trim().toLowerCase();
-    return wishes.filter(
-      (w) =>
+    return wishes.filter((w) => {
+      if (moderationFilter === "pending" && !(w.wishPublicConsent && !w.wishApproved)) return false;
+      if (moderationFilter === "approved" && !w.wishApproved) return false;
+      if (!search.trim()) return true;
+      const term = search.trim().toLowerCase();
+      return (
         (w.guestName || "").toLowerCase().includes(term) ||
         (w.message || w.content || "").toLowerCase().includes(term)
-    );
-  }, [wishes, search]);
+      );
+    });
+  }, [wishes, search, moderationFilter]);
 
-  const { visible, pagination } = useCollectionPage(filteredWishes, search);
+  const { visible, pagination } = useCollectionPage(filteredWishes, `${search}:${moderationFilter}`);
 
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return;
@@ -115,6 +128,22 @@ export default function WishesPage({ invitationId: propInvitationId }) {
           {wishes.length > 0 && (
             <div className="wishes-toolbar">
               <SearchInput value={search} onChange={event => setSearch(event.target.value)} onClear={() => setSearch('')} ariaLabel={en ? 'Search wishes' : 'ស្វែងរកពាក្យជូនពរ'} placeholder={en ? 'Search guest names or messages…' : 'ស្វែងរកឈ្មោះភ្ញៀវ ឬសារ…'} resultCount={filteredWishes.length} />
+              <div className="wishes-moderation-tabs" role="group" aria-label={en ? "Moderation filter" : "តម្រងការត្រួតពិនិត្យ"}>
+                {[
+                  { id: "all", label: en ? `All (${wishes.length})` : `ទាំងអស់ (${wishes.length})` },
+                  { id: "pending", label: en ? `Pending (${pendingApprovalCount})` : `រង់ចាំអនុញ្ញាត (${pendingApprovalCount})` },
+                  { id: "approved", label: en ? `Published (${approvedCount})` : `បានបង្ហាញ (${approvedCount})` },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    aria-pressed={moderationFilter === tab.id}
+                    onClick={() => setModerationFilter(tab.id)}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
               {search && (
                 <span className="wishes-search-count">
                   {filteredWishes.length} / {wishes.length}

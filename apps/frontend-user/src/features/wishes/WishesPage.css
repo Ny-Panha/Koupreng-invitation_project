@@ -355,3 +355,28 @@
     transition: none !important;
   }
 }
+
+.wishes-moderation-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wishes-moderation-tabs button {
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ui-theme-border, #e6dccb);
+  background: var(--ui-theme-surface, #fff);
+  color: var(--ui-theme-muted, #525f58);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wishes-moderation-tabs button[aria-pressed="true"] {
+  background: var(--ui-theme-action, #1c3a32);
+  border-color: var(--ui-theme-action, #1c3a32);
+  color: var(--ui-theme-on-action, #fff);
+}

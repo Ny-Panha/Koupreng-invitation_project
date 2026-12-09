@@ -165,4 +165,28 @@ describe("WishesPage Feature & Deletion Error Safety", () => {
       expect(screen.getByText(/Private to event organizers by default/i)).toBeInTheDocument();
     });
   });
+
+  it("filters wishes by host moderation state (All / Pending / Published)", async () => {
+    wishesApi.listByInvitation.mockResolvedValue([
+      { id: "w-1", guestName: "Sokha", message: "Blessings", wishPublicConsent: true, wishApproved: false },
+      { id: "w-2", guestName: "Dara", message: "Congrats", wishPublicConsent: true, wishApproved: true },
+    ]);
+
+    render(
+      <MemoryRouter initialEntries={["/app/events/101/wishes"]}>
+        <Routes>
+          <Route path="/app/events/:eventId/wishes" element={<WishesPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => expect(screen.getByText("Sokha")).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: "Pending (1)" }));
+    expect(screen.getByText("Sokha")).toBeInTheDocument();
+    expect(screen.queryByText("Dara")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Published (1)" }));
+    expect(screen.queryByText("Sokha")).not.toBeInTheDocument();
+    expect(screen.getByText("Dara")).toBeInTheDocument();
+  });
 });
