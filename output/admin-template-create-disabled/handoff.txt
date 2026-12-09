@@ -1,0 +1,24 @@
+Disable admin New Template action — 26 November 2026
+
+Set native disabled attributes on the New Template header action and the
+equivalent empty-list create action in AdminTemplatesFeature.jsx. Both use the
+existing disabled styling and a Khmer/English tooltip. Reload continues to work.
+This is a frontend control change; no API, route or authorization changes.
+
+Commands and results:
+- npm --prefix apps/frontend-admin run build
+  PASS: exit 0, Vite 10.61s. Log: build.log.
+- node node_modules/eslint/bin/eslint.js src/features/templates/AdminTemplatesFeature.jsx
+  PASS: exit 0, working directory apps/frontend-admin.
+- npm --prefix apps/frontend-admin test -- src/shared/ui/AdminUI.test.jsx
+  PASS: 1 file, 4 tests, 21.79s. Log: tests.log.
+- node output/admin-template-create-disabled/check.cjs
+  PASS: 8 Chromium fixture checks covering English/Khmer, empty/populated
+  template lists, and 1440/390px widths. All New Template actions are disabled,
+  native click attempts do not navigate, and Reload makes a fresh request.
+- git diff --check
+  PASS.
+
+Evidence: results.json and the populated/empty viewport screenshots in this
+directory. Authentication and API data were mocked; no template mutations ran.
+No commit, push or deployment performed for this follow-up.

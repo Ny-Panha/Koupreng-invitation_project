@@ -1,0 +1,5 @@
+
+> frontend-user@0.0.0 test
+> vitest run src/features/auth/components/SocialAuthButtons.test.jsx src/features/events/onboarding/EventCreatePage.test.jsx src/shared/i18n src/features/guests src/features/invitations/config/templateFormFlowConfig.test.js --reporter=json --outputFile=../../output/localization-final-targeted.json
+
+JSON report written to D:/sana/Koupreng-invitation_project/output/localization-final-targeted.json

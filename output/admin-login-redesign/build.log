@@ -1,0 +1,66 @@
+
+> frontend-admin@0.0.0 build
+> vite build
+
+vite v8.3.0 building client environment for production...
+transforming...
+✓ 2068 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                   2.14 kB │ gzip:  0.98 kB
+dist/assets/AdminTemplateEditPage-BjAzf1hV.css    5.24 kB │ gzip:  1.44 kB
+dist/assets/LoginPage-Dh7dsBRQ.css                5.48 kB │ gzip:  1.52 kB
+dist/assets/AdminReportsPage-D9CzHweh.css        24.82 kB │ gzip:  5.27 kB
+dist/assets/index-CH5tPbHa.css                  191.86 kB │ gzip: 28.09 kB
+dist/assets/runtime-l0QTYf6j.js                   0.10 kB │ gzip:  0.11 kB
+dist/assets/check-DkcAKLeE.js                     0.16 kB │ gzip:  0.16 kB
+dist/assets/chevron-right-Bn_Za95n.js             0.17 kB │ gzip:  0.16 kB
+dist/assets/arrow-left-DeGqOaAJ.js                0.20 kB │ gzip:  0.18 kB
+dist/assets/arrow-right-DJKnT-cc.js               0.20 kB │ gzip:  0.18 kB
+dist/assets/clock-BJXw26vg.js                     0.20 kB │ gzip:  0.19 kB
+dist/assets/trending-up-DIxNCXas.js               0.21 kB │ gzip:  0.19 kB
+dist/assets/rotate-cw-CrmMQJra.js                 0.24 kB │ gzip:  0.21 kB
+dist/assets/circle-check-bqRZonTz.js              0.25 kB │ gzip:  0.21 kB
+dist/assets/mail-zOWyxv0l.js                      0.25 kB │ gzip:  0.22 kB
+dist/assets/circle-x-C90kW-Ke.js                  0.26 kB │ gzip:  0.21 kB
+dist/assets/copy-B-akB3jP.js                      0.27 kB │ gzip:  0.23 kB
+dist/assets/external-link-DH_tPjxQ.js             0.29 kB │ gzip:  0.23 kB
+dist/assets/eye-Co5GV3wz.js                       0.29 kB │ gzip:  0.23 kB
+dist/assets/circle-alert-Cfd6nVnv.js              0.31 kB │ gzip:  0.22 kB
+dist/assets/triangle-alert-lhDZXU14.js            0.33 kB │ gzip:  0.25 kB
+dist/assets/shield-check-CM3hkWVR.js              0.36 kB │ gzip:  0.27 kB
+dist/assets/layout-grid-CEvI2dhN.js               0.38 kB │ gzip:  0.22 kB
+dist/assets/trash-DPBOma05.js                     0.38 kB │ gzip:  0.25 kB
+dist/assets/crown-CAip3osk.js                     0.40 kB │ gzip:  0.28 kB
+dist/assets/file-text-Di2R6_fM.js                 0.42 kB │ gzip:  0.28 kB
+dist/assets/eye-off-CC8GDLPq.js                   0.47 kB │ gzip:  0.30 kB
+dist/assets/table-C5M_gwAa.js                     0.47 kB │ gzip:  0.29 kB
+dist/assets/sparkles-C6sAYWIS.js                  0.55 kB │ gzip:  0.32 kB
+dist/assets/download-Cr2k81lw.js                  0.55 kB │ gzip:  0.32 kB
+dist/assets/rotate-ccw-BMEOmkDa.js                0.59 kB │ gzip:  0.35 kB
+dist/assets/sliders-vertical-CEt5HYaj.js          0.69 kB │ gzip:  0.36 kB
+dist/assets/upload-sMQHpDB-.js                    0.77 kB │ gzip:  0.42 kB
+dist/assets/format-DxCPDTVf.js                    0.91 kB │ gzip:  0.45 kB
+dist/assets/hooks-CJ3L1DP9.js                     1.41 kB │ gzip:  0.72 kB
+dist/assets/AdminNotFoundPage-jL9CcuCS.js         1.48 kB │ gzip:  0.83 kB
+dist/assets/auditSanitizer-SwLxg3cE.js            1.65 kB │ gzip:  0.90 kB
+dist/assets/createLucideIcon-Cow8QxZQ.js          4.19 kB │ gzip:  1.89 kB
+dist/assets/LoginPage-D01WAhwG.js                 6.63 kB │ gzip:  2.39 kB
+dist/assets/AdminUI-c9JEwnzQ.js                   7.27 kB │ gzip:  2.92 kB
+dist/assets/AdminUserDetailPage-DDJKNI-Y.js       8.02 kB │ gzip:  2.65 kB
+dist/assets/AdminUsersPage-CB4j2m4E.js           13.08 kB │ gzip:  4.33 kB
+dist/assets/AdminPaymentsPage-CIqnJXvY.js        13.35 kB │ gzip:  4.28 kB
+dist/assets/AdminSystemLogsPage-BsG7YVL-.js      14.56 kB │ gzip:  3.95 kB
+dist/assets/ui-CPFExzMA.js                       16.20 kB │ gzip:  4.77 kB
+dist/assets/AdminNotificationsPage-BIHQxP1U.js   21.55 kB │ gzip:  5.86 kB
+dist/assets/AdminDashboardPage-BNzy9cXa.js       33.09 kB │ gzip:  7.61 kB
+dist/assets/AdminTemplatesPage-DBTLdD9N.js       46.69 kB │ gzip: 10.30 kB
+dist/assets/AdminLanguageProvider-FBOHpbc9.js    50.56 kB │ gzip: 13.83 kB
+dist/assets/adminService-CONscdHN.js             55.91 kB │ gzip: 20.28 kB
+dist/assets/AdminPackagesPage-DEtuudG-.js        57.37 kB │ gzip: 12.84 kB
+dist/assets/AdminReportsPage-BUfOgM38.js         68.84 kB │ gzip: 20.66 kB
+dist/assets/ApiMonitorPage-ntMta9Oo.js          171.45 kB │ gzip: 33.40 kB
+dist/assets/AdminTemplateEditPage-fV0oVoiv.js   238.30 kB │ gzip: 56.40 kB
+dist/assets/index-NRvbfgTv.js                   285.19 kB │ gzip: 90.53 kB
+
+✓ built in 650ms

@@ -1,0 +1,190 @@
+### Page
+- Page URL: http://127.0.0.1:4173/app/events/42/guests
+- Page Title: Koupreng - Digital Invitation
+- Console: 0 errors, 3 warnings
+### Snapshot
+```yaml
+- generic [ref=e2]:
+  - generic [ref=e13]:
+    - banner [ref=e14]:
+      - link "Koupreng — Back to Dashboard" [ref=e15] [cursor=pointer]:
+        - /url: /
+        - img "Koupreng" [ref=e16]
+      - generic [ref=e17]:
+        - button "D" [ref=e19] [cursor=pointer]
+        - button "Main menu" [ref=e21] [cursor=pointer]
+    - navigation [aria-hidden]:
+      - link:
+        - /url: /app/profile
+        - text: Edit Profile
+      - link:
+        - /url: /app/events
+        - text: My Events
+      - link:
+        - /url: /app/events/new
+        - text: Create Event
+      - link:
+        - /url: /app/packages
+        - text: Packages
+      - link:
+        - /url: /templates/browse
+        - text: Browse Templates
+      - link:
+        - /url: /app/templates/paid
+        - generic: Paid Templates
+      - link:
+        - /url: /app/payments
+        - generic: Payment History
+      - button: Sign Out
+    - region "Event workspace" [ref=e26]:
+      - link "Skip to event content" [ref=e27] [cursor=pointer]:
+        - /url: "#event-module-content"
+      - generic [ref=e28]:
+        - generic [ref=e29]:
+          - button "Toggle modules menu" [ref=e30] [cursor=pointer]:
+            - generic [ref=e32]: Guests
+          - generic [ref=e33]:
+            - paragraph [ref=e34]: Dara & Sophea
+            - generic [ref=e35]: Published
+        - main [ref=e37]:
+          - generic [ref=e38]:
+            - generic [ref=e39]:
+              - heading "Guest list" [level=1] [ref=e40]
+              - paragraph [ref=e41]: Bring everyone together. Organize your list, share invitations, and follow each reply.
+            - button "Import" [ref=e43] [cursor=pointer]
+          - region "Guest list statistics" [ref=e48]:
+            - article [ref=e49]:
+              - generic [ref=e57]:
+                - generic [ref=e58]: Total Guests
+                - strong [ref=e59]: "2"
+            - article [ref=e60]:
+              - generic [ref=e66]:
+                - generic [ref=e67]: Total seats
+                - strong [ref=e68]: "3"
+            - article [ref=e69]:
+              - generic [ref=e75]:
+                - generic [ref=e76]: Sent
+                - strong [ref=e77]: "1"
+            - article [ref=e78]:
+              - generic [ref=e84]:
+                - generic [ref=e85]: Responded
+                - strong [ref=e86]: "0"
+          - region [ref=e87]:
+            - generic [ref=e88]:
+              - generic [ref=e89]:
+                - heading "Your guest list" [level=2] [ref=e95]
+                - generic [ref=e96]: "2"
+              - generic [ref=e97]:
+                - link "Guest check-in" [ref=e98] [cursor=pointer]:
+                  - /url: /dashboard/invitations/42/check-in
+                - button "Export CSV" [ref=e105] [cursor=pointer]
+            - group "Filter guests by status" [ref=e109]:
+              - button "All guests 2" [pressed] [ref=e110] [cursor=pointer]:
+                - text: All guests
+                - generic [ref=e111]: "2"
+              - button "To invite 1" [ref=e112] [cursor=pointer]:
+                - text: To invite
+                - generic [ref=e113]: "1"
+              - button "Responded 0" [ref=e114] [cursor=pointer]:
+                - text: Responded
+                - generic [ref=e115]: "0"
+              - button "Checked in 0" [ref=e116] [cursor=pointer]:
+                - text: Checked in
+                - generic [ref=e117]: "0"
+            - generic [ref=e118]:
+              - searchbox "Search name, group, phone..." [ref=e120]
+              - generic [ref=e121]:
+                - generic [ref=e122]:
+                  - generic [ref=e123]: Group
+                  - combobox "Group" [ref=e124] [cursor=pointer]:
+                    - option "All Groups" [selected]
+                    - option "Groom Side"
+                    - option "Bride Side"
+                - generic [ref=e125]:
+                  - generic [ref=e126]: Category
+                  - combobox "Category" [ref=e127] [cursor=pointer]:
+                    - option "All Categories" [selected]
+                    - option "High School Friend"
+                    - option "College Friend"
+                    - option "Friend"
+                    - option "Family"
+                    - option "Coworker"
+                    - option "Other"
+            - status [ref=e128]: Showing 2 of 2 guests
+            - table "Guests List Table" [ref=e131]:
+              - rowgroup [ref=e132]:
+                - row "Add a guest" [ref=e133]:
+                  - cell "Guest Name" [ref=e134]:
+                    - text: Guest Name
+                    - textbox "Guest Name" [ref=e135]:
+                      - /placeholder: Enter name
+                  - cell "Group Groom Side" [ref=e136]:
+                    - text: Group
+                    - combobox "Group" [ref=e137]:
+                      - option "Groom Side" [selected]
+                      - option "Bride Side"
+                  - cell "Category High School Friend" [ref=e138]:
+                    - text: Category
+                    - combobox "Category" [ref=e139]:
+                      - option "High School Friend" [selected]
+                      - option "College Friend"
+                      - option "Friend"
+                      - option "Family"
+                      - option "Coworker"
+                      - option "Other"
+                  - cell "Seats / Persons 1 Include this guest and their companions" [ref=e140]:
+                    - text: Seats / Persons
+                    - spinbutton "Seats / Persons" [ref=e141]: "1"
+                    - generic [ref=e142]: Include this guest and their companions
+                  - cell "Status Not sent" [ref=e143]:
+                    - text: Status
+                    - generic [ref=e144]: Not sent
+                  - cell [ref=e145]:
+                    - text: Actions
+                    - form "Add a guest" [ref=e146]:
+                      - button "Add" [disabled] [ref=e147]
+                - row [ref=e152]:
+                  - cell [ref=e153]:
+                    - generic [ref=e154]:
+                      - generic [aria-hidden] [ref=e155]: SD
+                      - generic [ref=e156]:
+                        - strong [ref=e157]: Sok Dara
+                        - generic [ref=e158]: "012345678"
+                  - cell "Groom Side" [ref=e161]
+                  - cell "Category Family" [ref=e163]:
+                    - text: Category
+                    - generic [ref=e164]: Family
+                  - cell "2 Table not assigned" [ref=e165]:
+                    - generic [ref=e166]: "2"
+                    - generic [ref=e170]: Table not assigned
+                  - cell "Pending" [ref=e171]
+                  - cell [ref=e176]:
+                    - generic [ref=e177]:
+                      - button "Invitation" [ref=e178] [cursor=pointer]
+                      - button "Edit" [ref=e186] [cursor=pointer]
+                      - group [ref=e190]:
+                        - 'generic "More actions: Sok Dara" [ref=e191] [cursor=pointer]'
+                - row [ref=e196]:
+                  - cell [ref=e197]:
+                    - generic [ref=e198]:
+                      - generic [aria-hidden] [ref=e199]: HT
+                      - generic [ref=e200]:
+                        - strong [ref=e201]: Heng Thida
+                        - generic [ref=e202]: "085221144"
+                  - cell "Bride Side" [ref=e205]
+                  - cell "Category College Friend" [ref=e207]:
+                    - text: Category
+                    - generic [ref=e208]: College Friend
+                  - cell "1 Table not assigned" [ref=e209]:
+                    - generic [ref=e210]: "1"
+                    - generic [ref=e214]: Table not assigned
+                  - cell "Sent" [ref=e215]
+                  - cell [ref=e220]:
+                    - generic [ref=e221]:
+                      - button "Invitation" [ref=e222] [cursor=pointer]
+                      - button "Edit" [ref=e230] [cursor=pointer]
+                      - group [ref=e234]:
+                        - 'generic "More actions: Heng Thida" [ref=e235] [cursor=pointer]'
+  - button "Open support chat" [ref=e9] [cursor=pointer]:
+    - generic [ref=e10]: Help & Support
+```

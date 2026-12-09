@@ -1,0 +1,105 @@
+.wishes-page {
+  max-width: 1180px;
+}
+
+.wishes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.wish-card {
+  border: 1px solid #eadfce;
+  border-radius: 14px;
+  background: #fff;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 2px 8px rgba(42, 31, 16, 0.03);
+}
+
+.wish-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.wish-author-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.wish-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f3eadf;
+  color: #7d6443;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.wish-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #2a1f10;
+  margin: 0;
+}
+
+.wish-date {
+  font-size: 13px;
+  color: #7d6d58;
+}
+
+.wish-message {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #5f513f;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.wish-delete-btn {
+  background: #fee4e2;
+  border: 1px solid #fecdca;
+  color: #b42318;
+  border-radius: 6px;
+  padding: 8px 12px;
+  min-height: 44px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wish-delete-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.wishes-empty-state {
+  text-align: center;
+  padding: 48px;
+  color: #7d6d58;
+  background: #fff;
+  border: 1px solid #eadfce;
+  border-radius: 14px;
+  margin-top: 16px;
+}
+.wishes-empty-icon-wrap { display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto 20px; border-radius: 24px; background: var(--ws-gold-light, #f5efdf); color: var(--ws-gold-dark, #76572d); }
+.wishes-empty-title { font-size: 21px; line-height: 1.8; color: var(--ws-ink, #1f2421); margin: 0 0 12px; }
+.wishes-empty-desc { font-size: 16px; line-height: 1.8; max-width: 580px; margin: 0 auto; }
+
+.wishes-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.wishes-next-action { display: flex; justify-content: center; margin-top: 20px; }
+.wishes-dialog-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }

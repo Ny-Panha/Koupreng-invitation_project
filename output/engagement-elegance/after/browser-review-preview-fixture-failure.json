@@ -1,0 +1,126 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "browser": "Installed Microsoft Edge, headless",
+  "started": "2026-12-08T15:53:57.469Z",
+  "viewports": [
+    {
+      "width": 320,
+      "height": 844,
+      "locales": [
+        "en",
+        "km"
+      ],
+      "overflow": false,
+      "labLcpMs": 1240,
+      "transferBytes": 19783586
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "locales": [
+        "en",
+        "km"
+      ],
+      "overflow": false,
+      "labLcpMs": 756,
+      "transferBytes": 19770666
+    },
+    {
+      "width": 768,
+      "height": 1000,
+      "locales": [
+        "en",
+        "km"
+      ],
+      "overflow": false,
+      "labLcpMs": 784,
+      "transferBytes": 19765070
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "locales": [
+        "en",
+        "km"
+      ],
+      "overflow": false,
+      "labLcpMs": 788,
+      "transferBytes": 19610006
+    }
+  ],
+  "accessibility": [
+    {
+      "state": "cover-320-en",
+      "violations": []
+    },
+    {
+      "state": "open-320-en",
+      "violations": []
+    },
+    {
+      "state": "cover-320-km",
+      "violations": []
+    },
+    {
+      "state": "open-320-km",
+      "violations": []
+    },
+    {
+      "state": "cover-390-en",
+      "violations": []
+    },
+    {
+      "state": "open-390-en",
+      "violations": []
+    },
+    {
+      "state": "cover-390-km",
+      "violations": []
+    },
+    {
+      "state": "open-390-km",
+      "violations": []
+    },
+    {
+      "state": "cover-768-en",
+      "violations": []
+    },
+    {
+      "state": "open-768-en",
+      "violations": []
+    },
+    {
+      "state": "cover-768-km",
+      "violations": []
+    },
+    {
+      "state": "open-768-km",
+      "violations": []
+    },
+    {
+      "state": "cover-1440-en",
+      "violations": []
+    },
+    {
+      "state": "open-1440-en",
+      "violations": []
+    },
+    {
+      "state": "cover-1440-km",
+      "violations": []
+    },
+    {
+      "state": "open-1440-km",
+      "violations": []
+    }
+  ],
+  "checks": [
+    "Calendar downloads an ICS with the correct Phnom Penh instant.",
+    "Gallery opens, navigates, closes with Escape, and restores focus.",
+    "Animated opening completes and transfers focus to the invitation."
+  ],
+  "passed": false,
+  "error": "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('iframe').contentFrame().locator('#ee-names')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" locator('iframe').contentFrame().locator('#ee-names') with timeout 5000ms\n  - waiting for locator('iframe').contentFrame().locator('#ee-names')\n\n    at captureRawStack (D:\\sana\\Koupreng-invitation_project\\apps\\frontend-user\\node_modules\\playwright-core\\lib\\coreBundle.js:9282:17)\n    at callMatcherAsStep (D:\\sana\\Koupreng-invitation_project\\apps\\frontend-user\\node_modules\\playwright\\lib\\matchers\\expect.js:13316:57)\n    at Object.toBeVisible (D:\\sana\\Koupreng-invitation_project\\apps\\frontend-user\\node_modules\\playwright\\lib\\matchers\\expect.js:13308:23)\n    at D:\\sana\\Koupreng-invitation_project\\scripts\\qa\\review-engagement-elegance.mjs:94:44",
+  "pageErrors": [],
+  "finished": "2026-12-08T15:54:32.771Z"
+}

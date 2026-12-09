@@ -1,0 +1,190 @@
+### Page
+- Page URL: http://127.0.0.1:4173/app/events/42/guests
+- Page Title: គូព្រេង - ធៀបការឌីជីថល
+- Console: 0 errors, 3 warnings
+### Snapshot
+```yaml
+- generic [ref=f1e2]:
+  - generic [ref=f1e10]:
+    - banner [ref=f1e11]:
+      - link "Koupreng — ត្រឡប់ទៅផ្ទាំងគ្រប់គ្រង" [ref=f1e12] [cursor=pointer]:
+        - /url: /
+        - img "Koupreng" [ref=f1e13]
+      - generic [ref=f1e14]:
+        - button "D" [ref=f1e16] [cursor=pointer]
+        - button "ម៉ឺនុយចម្បង" [ref=f1e18] [cursor=pointer]
+    - navigation [aria-hidden]:
+      - link:
+        - /url: /app/profile
+        - text: កែប្រែប្រវត្តិរូប
+      - link:
+        - /url: /app/events
+        - text: កម្មវិធីរបស់ខ្ញុំ
+      - link:
+        - /url: /app/events/new
+        - text: បង្កើតកម្មវិធី
+      - link:
+        - /url: /app/packages
+        - text: កញ្ចប់សេវាកម្ម
+      - link:
+        - /url: /templates/browse
+        - text: ស្វែងរកគំរូ
+      - link:
+        - /url: /app/templates/paid
+        - generic: គំរូដែលបានទិញ
+      - link:
+        - /url: /app/payments
+        - generic: ប្រវត្តិការទូទាត់
+      - button: ចាកចេញ
+    - region "គ្រប់គ្រងកម្មវិធី" [ref=f1e23]:
+      - link "ទៅមាតិកាកម្មវិធី" [ref=f1e24] [cursor=pointer]:
+        - /url: "#event-module-content"
+      - generic [ref=f1e25]:
+        - generic [ref=f1e26]:
+          - button "បើកម៉ឺនុយមុខងារ" [ref=f1e27] [cursor=pointer]:
+            - generic [ref=f1e29]: បញ្ជីភ្ញៀវ
+          - generic [ref=f1e30]:
+            - paragraph [ref=f1e31]: Dara & Sophea
+            - generic [ref=f1e32]: បានផ្សាយ
+        - main [ref=f1e34]:
+          - generic [ref=f1e35]:
+            - generic [ref=f1e36]:
+              - heading "គ្រប់គ្រងភ្ញៀវកិត្តិយស" [level=1] [ref=f1e37]
+              - paragraph [ref=f1e38]: រៀបចំបញ្ជីភ្ញៀវ ផ្ញើធៀបអញ្ជើញ និងតាមដានការឆ្លើយតបនៅទីនេះ។
+            - button "នាំចូល" [ref=f1e40] [cursor=pointer]
+          - region "Guest list statistics" [ref=f1e45]:
+            - article [ref=f1e46]:
+              - generic [ref=f1e54]:
+                - generic [ref=f1e55]: ភ្ញៀវសរុប
+                - strong [ref=f1e56]: "2"
+            - article [ref=f1e57]:
+              - generic [ref=f1e63]:
+                - generic [ref=f1e64]: ចំនួនកៅអី/មនុស្ស
+                - strong [ref=f1e65]: "3"
+            - article [ref=f1e66]:
+              - generic [ref=f1e72]:
+                - generic [ref=f1e73]: បានផ្ញើ
+                - strong [ref=f1e74]: "1"
+            - article [ref=f1e75]:
+              - generic [ref=f1e81]:
+                - generic [ref=f1e82]: បានឆ្លើយតប
+                - strong [ref=f1e83]: "0"
+          - region [ref=f1e84]:
+            - generic [ref=f1e85]:
+              - generic [ref=f1e86]:
+                - heading "បញ្ជីភ្ញៀវ" [level=2] [ref=f1e92]
+                - generic [ref=f1e93]: "2"
+              - generic [ref=f1e94]:
+                - link "ស្កេនកត់ត្រាវត្តមាន" [ref=f1e95] [cursor=pointer]:
+                  - /url: /dashboard/invitations/42/check-in
+                - button "ទាញយក CSV" [ref=f1e102] [cursor=pointer]
+            - group "ជ្រើសរើសស្ថានភាពភ្ញៀវ" [ref=f1e106]:
+              - button "ភ្ញៀវទាំងអស់ 2" [pressed] [ref=f1e107] [cursor=pointer]:
+                - text: ភ្ញៀវទាំងអស់
+                - generic [ref=f1e108]: "2"
+              - button "មិនទាន់ផ្ញើធៀប 1" [ref=f1e109] [cursor=pointer]:
+                - text: មិនទាន់ផ្ញើធៀប
+                - generic [ref=f1e110]: "1"
+              - button "បានឆ្លើយតប 0" [ref=f1e111] [cursor=pointer]:
+                - text: បានឆ្លើយតប
+                - generic [ref=f1e112]: "0"
+              - button "បានមកដល់ 0" [ref=f1e113] [cursor=pointer]:
+                - text: បានមកដល់
+                - generic [ref=f1e114]: "0"
+            - generic [ref=f1e115]:
+              - searchbox "ស្វែងរកឈ្មោះ ក្រុម លេខទូរស័ព្ទ..." [ref=f1e117]
+              - generic [ref=f1e118]:
+                - generic [ref=f1e119]:
+                  - generic [ref=f1e120]: ក្រុម
+                  - combobox "ក្រុម" [ref=f1e121] [cursor=pointer]:
+                    - option "គ្រប់ក្រុមទាំងអស់" [selected]
+                    - option "ខាងកូនកំលោះ"
+                    - option "ខាងកូនក្រមុំ"
+                - generic [ref=f1e122]:
+                  - generic [ref=f1e123]: ប្រភេទ
+                  - combobox "ប្រភេទ" [ref=f1e124] [cursor=pointer]:
+                    - option "គ្រប់ប្រភេទទាំងអស់" [selected]
+                    - option "មិត្តភក្តិវិទ្យាល័យ"
+                    - option "មិត្តភក្តិសាកលវិទ្យាល័យ"
+                    - option "មិត្តភក្តិ"
+                    - option "គ្រួសារ"
+                    - option "សហការី"
+                    - option "ផ្សេងៗ"
+            - status [ref=f1e125]: បង្ហាញ 2 ក្នុងចំណោម 2 ភ្ញៀវ
+            - table "តារាងបញ្ជីភ្ញៀវ" [ref=f1e128]:
+              - rowgroup [ref=f1e129]:
+                - row "បន្ថែមភ្ញៀវថ្មី" [ref=f1e130]:
+                  - cell "ឈ្មោះភ្ញៀវ" [ref=f1e131]:
+                    - text: ឈ្មោះភ្ញៀវ
+                    - textbox "ឈ្មោះភ្ញៀវ" [ref=f1e132]:
+                      - /placeholder: បញ្ចូលឈ្មោះ
+                  - cell "ក្រុម ខាងកូនកំលោះ" [ref=f1e133]:
+                    - text: ក្រុម
+                    - combobox "ក្រុម" [ref=f1e134]:
+                      - option "ខាងកូនកំលោះ" [selected]
+                      - option "ខាងកូនក្រមុំ"
+                  - cell "ប្រភេទ មិត្តភក្តិវិទ្យាល័យ" [ref=f1e135]:
+                    - text: ប្រភេទ
+                    - combobox "ប្រភេទ" [ref=f1e136]:
+                      - option "មិត្តភក្តិវិទ្យាល័យ" [selected]
+                      - option "មិត្តភក្តិសាកលវិទ្យាល័យ"
+                      - option "មិត្តភក្តិ"
+                      - option "គ្រួសារ"
+                      - option "សហការី"
+                      - option "ផ្សេងៗ"
+                  - cell "ចំនួនកៅអី/មនុស្ស 1 រួមទាំងភ្ញៀវ និងអ្នករួមដំណើរ" [ref=f1e137]:
+                    - text: ចំនួនកៅអី/មនុស្ស
+                    - spinbutton "ចំនួនកៅអី/មនុស្ស" [ref=f1e138]: "1"
+                    - generic [ref=f1e139]: រួមទាំងភ្ញៀវ និងអ្នករួមដំណើរ
+                  - cell "ស្ថានភាព មិនទាន់ផ្ញើ" [ref=f1e140]:
+                    - text: ស្ថានភាព
+                    - generic [ref=f1e141]: មិនទាន់ផ្ញើ
+                  - cell [ref=f1e142]:
+                    - text: សកម្មភាព
+                    - form "បន្ថែមភ្ញៀវថ្មី" [ref=f1e143]:
+                      - button "បន្ថែម" [disabled] [ref=f1e144]
+                - row [ref=f1e149]:
+                  - cell [ref=f1e150]:
+                    - generic [ref=f1e151]:
+                      - generic [aria-hidden] [ref=f1e152]: SD
+                      - generic [ref=f1e153]:
+                        - strong [ref=f1e154]: Sok Dara
+                        - generic [ref=f1e155]: "012345678"
+                  - cell "ខាងកូនកំលោះ" [ref=f1e158]
+                  - cell "ប្រភេទ គ្រួសារ" [ref=f1e160]:
+                    - text: ប្រភេទ
+                    - generic [ref=f1e161]: គ្រួសារ
+                  - cell "2 មិនទាន់កំណត់តុ" [ref=f1e162]:
+                    - generic [ref=f1e163]: "2"
+                    - generic [ref=f1e167]: មិនទាន់កំណត់តុ
+                  - cell "រង់ចាំ" [ref=f1e168]
+                  - cell [ref=f1e173]:
+                    - generic [ref=f1e174]:
+                      - button "ធៀបអញ្ជើញ" [ref=f1e175] [cursor=pointer]
+                      - button "កែប្រែ" [ref=f1e183] [cursor=pointer]
+                      - group [ref=f1e187]:
+                        - 'generic "សកម្មភាពផ្សេងទៀត: Sok Dara" [ref=f1e188] [cursor=pointer]'
+                - row [ref=f1e193]:
+                  - cell [ref=f1e194]:
+                    - generic [ref=f1e195]:
+                      - generic [aria-hidden] [ref=f1e196]: HT
+                      - generic [ref=f1e197]:
+                        - strong [ref=f1e198]: Heng Thida
+                        - generic [ref=f1e199]: "085221144"
+                  - cell "ខាងកូនក្រមុំ" [ref=f1e202]
+                  - cell "ប្រភេទ មិត្តភក្តិសាកលវិទ្យាល័យ" [ref=f1e204]:
+                    - text: ប្រភេទ
+                    - generic [ref=f1e205]: មិត្តភក្តិសាកលវិទ្យាល័យ
+                  - cell "1 មិនទាន់កំណត់តុ" [ref=f1e206]:
+                    - generic [ref=f1e207]: "1"
+                    - generic [ref=f1e211]: មិនទាន់កំណត់តុ
+                  - cell "បានផ្ញើ" [ref=f1e212]
+                  - cell [ref=f1e217]:
+                    - generic [ref=f1e218]:
+                      - button "ធៀបអញ្ជើញ" [ref=f1e219] [cursor=pointer]
+                      - button "កែប្រែ" [ref=f1e227] [cursor=pointer]
+                      - group [ref=f1e231]:
+                        - 'generic "សកម្មភាពផ្សេងទៀត: Heng Thida" [ref=f1e232] [cursor=pointer]'
+  - button "បើកការជជែកជំនួយ" [ref=f1e6] [cursor=pointer]:
+    - generic [ref=f1e7]: ជំនួយ និងការគាំទ្រ
+```

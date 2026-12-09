@@ -1,0 +1,98 @@
+Admin login redesign — 25 November 2026
+
+Follow-up: removed the Back to Koupreng link on request. The language control
+stays right-aligned. Latest evidence: back-link-removed-{km,en}-{320,1440}.png.
+Checks after removal:
+- npm --prefix apps/frontend-admin run build *> output/admin-login-redesign/back-link-removal-build.log
+  PASS, exit 0, Vite 1.10s.
+- node node_modules/eslint/bin/eslint.js src/pages/auth/LoginPage.jsx
+  (working directory apps/frontend-admin): PASS, exit 0.
+- git diff --check: PASS.
+- Chromium inline Playwright check: link absent, language control present and
+  no overflow in Khmer/English at 320px and 1440px. Earlier evidence below
+  documents the initial redesign before this removal.
+
+Scope and result
+- /login now matches frontend-user's centered 440px auth shell, cream/gold
+  background, official logo above the card, rounded inputs and forest action.
+- Admin identity remains explicit. Khmer/English and stored light/dark themes
+  are supported. The customer-home link uses the existing USER_APP_URL config.
+- Visible title, 44px language/password buttons, focus indicators, associated
+  error text, 16px inputs and reduced-motion loading feedback improve access.
+- Existing API, ADMIN role requirement, session storage and safe-next handling
+  are preserved. Duplicate submissions are ignored while loading.
+
+Files
+- apps/frontend-admin/src/pages/auth/LoginPage.jsx
+- apps/frontend-admin/src/pages/auth/LoginPage.css (new, scoped to login)
+- No dependency manifests, backend code or migrations changed.
+
+Baseline
+- Revision: be5c9c7e2e2a587f5d6aae7594038880ce015a2e
+- Existing unrelated untracked files were preserved.
+- admin-before-desktop.png: /login, English, 1440x1000, light preference.
+- user-before-desktop.png: current frontend-user visual reference, same viewport.
+- after-light-en-1440.png, after-light-km-320.png and other after-*.png files
+  show the rendered result. Also retained initial desktop/mobile after images.
+
+Commands and verification
+1. npm --prefix apps/frontend-admin test -- src/pages/auth/LoginPage.test.jsx src/app/providers/AdminAuthProvider.test.jsx src/app/guards/RequireAdmin.test.jsx
+   PASS: 3 files, 21 tests, exit 0, 17.45 seconds. Existing suite covers locale,
+   password toggle, expiration, bad credentials, non-admin rejection, intended
+   destination and unsafe external redirect fallback.
+   Warning: the test process printed ECONNREFUSED for ::1:3000 and
+   127.0.0.1:3000; all selected tests still passed.
+2. npm --prefix apps/frontend-admin run lint -- src/pages/auth/LoginPage.jsx
+   PASS: exit 0. The npm script expands to eslint . src/pages/auth/LoginPage.jsx.
+3. npm --prefix apps/frontend-admin run build
+   Initially FAILED: unresolved @dnd-kit/core (also missing sortable/utilities),
+   imported by TemplateUnifiedSectionsManager.jsx, unrelated to login.
+   Restored manifest-declared packages to the ignored local node_modules using:
+   npm install --prefix output/admin-login-redesign/dependencies --no-save --package-lock=false --ignore-scripts @dnd-kit/core@6.3.1 @dnd-kit/sortable@10.0.0 @dnd-kit/utilities@3.2.2
+   Then copied those @dnd-kit packages into admin node_modules. A second build
+   exposed missing transitive @dnd-kit/accessibility; restored that package too.
+   npm --prefix apps/frontend-admin run build *> output/admin-login-redesign/build.log
+   PASS: exit 0, Vite build 650ms. Full final build output is in build.log.
+4. npm install --prefix output/admin-login-redesign/dependencies --no-save --package-lock=false --ignore-scripts @axe-core/playwright
+   PASS: isolated browser QA dependency; no application manifests changed.
+5. node output/admin-login-redesign/verify.cjs
+   All 20 viewport/theme/locale checks passed. The state-check harness then
+   FAILED because a transient route skeleton also had role=status:
+   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+   + 'Loading...'
+   - 'Your session has expired. Please sign in again.'
+   at output/admin-login-redesign/verify.cjs:81:14
+   Corrected the harness to wait for the expected status text.
+6. node output/admin-login-redesign/verify.cjs --states-only
+   Initial state retry FAILED: Error: Please use browser.newContext()
+   at AxeBuilder.analyze (.../@axe-core/playwright/dist/index.js:271:13).
+   Corrected the harness to create an explicit context for axe.
+   Final retry PASS: 20 retained view checks, 7 state checks, zero axe violations.
+   verification.json contains the detailed results. Authentication uses mocked
+   responses and fixture-only credentials/tokens.
+7. git diff --check
+   PASS: exit 0.
+
+Browser evidence
+- Headless Chromium, English/Khmer, light/dark, reduced motion, viewport sizes
+  320x740, 390x844, 768x1024, 1440x1000, and short landscape 844x390.
+- All 20 combinations: no horizontal overflow, buttons at least 44x44,
+  zero axe violations for WCAG A/AA rules, no page errors.
+- Keyboard order and visible outline, password visibility, expiration, denied
+  resource, pending/disabled state, duplicate submit, error association, retry,
+  STAFF rejection and ADMIN success to /users passed.
+- Normal spinner and reduced-motion static loading indicator verified.
+- Desktop, 320px Khmer and dark desktop screenshots visually inspected.
+
+Performance and limits
+- Built login JS: 6,632 bytes; CSS: 5,481 bytes (about 2.39/1.52 kB gzip).
+- Shared fonts/logo reused; no new application libraries or image payloads.
+- No before/after timing or Lighthouse score is claimed.
+- Live backend credentials, physical devices, screen-reader testing, Firefox
+  and WebKit were not exercised. This is not a production release certification.
+- No commit, push or deployment performed.
+
+Review and rollback
+- Open http://127.0.0.1:5174/login while the local Vite server is running.
+- Reverting the focused LoginPage.jsx change and removing its new CSS restores
+  the previous screen; no persistent data or API migration is involved.

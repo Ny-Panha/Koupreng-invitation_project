@@ -1,0 +1,251 @@
+{
+  "views": [
+    {
+      "theme": "light",
+      "lang": "en",
+      "width": 320,
+      "height": 740,
+      "overflow": false,
+      "axeViolations": 0,
+      "targets": "pass"
+    },
+    {
+      "theme": "light",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "axeViolations": 0,
+      "targets": "pass"
+    },
+    {
+      "theme": "light",
+      "lang": "en",
+      "width": 768,
+      "height": 1024,
+      "overflow": false,
+      "axeViolations": 0,
+      "targets": "pass"
+    },
+    {
+      "theme": "light",
+      "lang": "en",
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "axeViolations": 0,
+      "targets": "pass"
+    },
+    {
+      "theme": "light",
+      "lang": "en",
+      "width": 844,
+      "height": 390,
+      "overflow": false,
+      "axeViolations": 0,
+      "targets": "pass"
+    },
+    {
+      "theme": "light",
+      "lang": "km",
+      "width": 320,
+      "height": 740,
+      "overflow": false,
+      "axeViolations": 0,
+      "targets": "pass"
+    },
+    {
+      "theme": "light",
+      "lang": "km",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "axeViolations": 0,
+      "targets": "pass"
+    },
+    {
+      "theme": "light",
+      "lang": "km",
+      "width": 768,
+      "height": 1024,
+      "overflow": false,
+      "axeViolations": 0,
+      "targets": "pass"
+    },
+    {
+      "theme": "light",
+      "lang": "km",
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "axeViolations": 0,
+      "targets": "pass"
+    },
+    {
+      "theme": "light",
+      "lang": "km",
+      "width": 844,
+      "height": 390,
+      "overflow": false,
+      "axeViolations": 0,
+      "targets": "pass"
+    },
+    {
+      "theme": "dark",
+      "lang": "en",
+      "width": 320,
+      "height": 740,
+      "overflow": false,
+      "axeViolations": 0,
+      "targets": "pass"
+    },
+    {
+      "theme": "dark",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "axeViolations": 0,
+      "targets": "pass"
+    },
+    {
+      "theme": "dark",
+      "lang": "en",
+      "width": 768,
+      "height": 1024,
+      "overflow": false,
+      "axeViolations": 0,
+      "targets": "pass"
+    },
+    {
+      "theme": "dark",
+      "lang": "en",
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "axeViolations": 0,
+      "targets": "pass"
+    },
+    {
+      "theme": "dark",
+      "lang": "en",
+      "width": 844,
+      "height": 390,
+      "overflow": false,
+      "axeViolations": 0,
+      "targets": "pass"
+    },
+    {
+      "theme": "dark",
+      "lang": "km",
+      "width": 320,
+      "height": 740,
+      "overflow": false,
+      "axeViolations": 0,
+      "targets": "pass"
+    },
+    {
+      "theme": "dark",
+      "lang": "km",
+      "width": 390,
+      "height": 844,
+      "overflow": false,
+      "axeViolations": 0,
+      "targets": "pass"
+    },
+    {
+      "theme": "dark",
+      "lang": "km",
+      "width": 768,
+      "height": 1024,
+      "overflow": false,
+      "axeViolations": 0,
+      "targets": "pass"
+    },
+    {
+      "theme": "dark",
+      "lang": "km",
+      "width": 1440,
+      "height": 1000,
+      "overflow": false,
+      "axeViolations": 0,
+      "targets": "pass"
+    },
+    {
+      "theme": "dark",
+      "lang": "km",
+      "width": 844,
+      "height": 390,
+      "overflow": false,
+      "axeViolations": 0,
+      "targets": "pass"
+    }
+  ],
+  "states": [
+    {
+      "state": "keyboard order and visible focus",
+      "result": "pass",
+      "focusOrder": [
+        {
+          "label": "Back to Koupreng",
+          "outline": "solid"
+        },
+        {
+          "label": "ខ្មែរ",
+          "outline": "solid"
+        },
+        {
+          "label": "EN",
+          "outline": "solid"
+        },
+        {
+          "label": "Koupreng · Home",
+          "outline": "solid"
+        },
+        {
+          "label": "identifier",
+          "outline": "solid"
+        },
+        {
+          "label": "password",
+          "outline": "solid"
+        },
+        {
+          "label": "Show password",
+          "outline": "solid"
+        }
+      ]
+    },
+    {
+      "state": "password visibility",
+      "result": "pass"
+    },
+    {
+      "state": "expired=true",
+      "result": "pass",
+      "axeViolations": 0
+    },
+    {
+      "state": "error=unauthorized",
+      "result": "pass",
+      "axeViolations": 0
+    },
+    {
+      "state": "loading, duplicate submission, invalid credentials, associated error, retry enabled",
+      "result": "pass",
+      "authCalls": 1,
+      "animation": "admin-login-spin",
+      "axeViolations": 0
+    },
+    {
+      "state": "non-admin role rejected",
+      "result": "pass"
+    },
+    {
+      "state": "admin success and intended destination",
+      "result": "pass"
+    }
+  ],
+  "browser": "Chromium (headless)",
+  "fixtures": true
+}

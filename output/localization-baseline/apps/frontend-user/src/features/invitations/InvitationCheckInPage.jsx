@@ -1,0 +1,870 @@
+import { useId, useMemo } from "react";
+import { useLanguageStore } from "@/stores/useLanguageStore";
+import { useNavigate, useParams } from "react-router-dom";
+import {
+    ArrowLeft,
+    Users,
+    CheckCircle2,
+    Clock,
+    Search,
+    QrCode,
+    RefreshCw,
+    X,
+    RotateCcw,
+    Sparkles,
+    TrendingUp,
+    UserPlus,
+    Gift,
+    AlertTriangle,
+    Check,
+} from "lucide-react";
+import { useCheckInDesk } from "./hooks/useCheckInDesk";
+import Modal from "@/shared/ui/Modal";
+import QrCameraScanner from "./components/QrCameraScanner";
+import "./InvitationPages.css";
+
+function playBeep() {
+    try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.16);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.16);
+    } catch {
+        // audio muted or blocked
+    }
+}
+
+function playWarningBeep() {
+    try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(320, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.28);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.28);
+    } catch {
+        // audio muted or blocked
+    }
+}
+
+function SummaryCard({ label, value, subtitle, icon: Icon, theme = "gold" }) {
+    const themeStyles = {
+        gold: { bg: "rgba(176, 146, 106, 0.14)", color: "#B0926A" },
+        green: { bg: "rgba(16, 185, 129, 0.12)", color: "#059669" },
+        amber: { bg: "rgba(245, 158, 11, 0.12)", color: "#d97706" },
+        emerald: { bg: "rgba(176, 146, 106, 0.18)", color: "#8c6f4b" },
+    }[theme] || { bg: "rgba(176, 146, 106, 0.14)", color: "#B0926A" };
+
+    return (
+        <article className="checkin-kpi-card guest-stat">
+            <div className="checkin-kpi-icon-wrap" style={{ background: themeStyles.bg, color: themeStyles.color }}>
+                {Icon ? <Icon size={24} /> : null}
+            </div>
+            <div className="checkin-kpi-info">
+                <span className="checkin-kpi-label">{label}</span>
+                <strong className="checkin-kpi-value">{value}</strong>
+                {subtitle && <span className="checkin-kpi-sub">{subtitle}</span>}
+            </div>
+        </article>
+    );
+}
+
+export default function InvitationCheckInPage() {
+    const fieldId = useId();
+    const en = useLanguageStore(state => state.lang) === "en";
+    const copy = (kh, english) => en ? english : kh;
+    const { eventId, invitationId: rawInvitationId = eventId } = useParams();
+    const navigate = useNavigate();
+
+    const {
+        invitationId, persistenceMode, invitation, guests, summary, checkIns,
+        token, setToken, note, setNote, tokenGiftAmount, setTokenGiftAmount,
+        tokenGiftCurrency, setTokenGiftCurrency, search, setSearch,
+        statusFilter, setStatusFilter, loading, saving, error,
+        celebrationData, celebrationGiftAmount, setCelebrationGiftAmount,
+        celebrationGiftCurrency, setCelebrationGiftCurrency, duplicateWarning, setDuplicateWarning,
+        walkInModalOpen, setWalkInModalOpen, walkInForm, setWalkInForm, pendingWalkIn,
+        load, scan, handleCameraScan, manual, handleSaveCelebrationAndClose,
+        handleCreateWalkInGuest, undoCheckIn,
+    } = useCheckInDesk(rawInvitationId, { onCheckIn: playBeep, onDuplicate: playWarningBeep });
+
+    const checkedGuestIds = useMemo(() => new Set(checkIns.map((item) => String(item.guestId))), [checkIns]);
+
+    const filteredGuests = useMemo(() => {
+        return guests.filter((guest) => {
+            const isChecked = checkedGuestIds.has(String(guest.id));
+            if (statusFilter === "pending" && isChecked) return false;
+            if (statusFilter === "checked" && !isChecked) return false;
+
+            const keyword = search.trim().toLowerCase();
+            if (!keyword) return true;
+            return (
+                (guest.guestName || "").toLowerCase().includes(keyword) ||
+                (guest.phone || "").toLowerCase().includes(keyword) ||
+                (guest.email || "").toLowerCase().includes(keyword) ||
+                (guest.tableNumber && String(guest.tableNumber).toLowerCase().includes(keyword)) ||
+                (guest.groupName && guest.groupName.toLowerCase().includes(keyword))
+            );
+        });
+    }, [guests, checkedGuestIds, statusFilter, search]);
+
+    const turnoutPercentage = useMemo(() => {
+        const total = summary?.totalGuests || guests.length;
+        const attended = summary?.checkedIn || checkIns.length;
+        if (!total) return 0;
+        return Math.round((attended / total) * 100);
+    }, [summary, guests.length, checkIns.length]);
+
+    if (loading) {
+        return (
+            <div className="inv-page" role="main">
+                <div className="inv-loading" style={{ padding: "60px 0", textAlign: "center", color: "#64748b" }}>
+                    <RefreshCw className="animate-spin" size={28} style={{ margin: "0 auto 12px" }} />
+                    <p style={{ fontWeight: 600 }}>{copy("កំពុងផ្ទុកវត្តមាន…", "Loading check-in data…")}</p>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="inv-page" role="main">
+            {/* Back Button Bar */}
+            <div style={{ marginBottom: "20px" }}>
+                <button
+                    type="button"
+                    className="checkin-back-nav-btn"
+                    onClick={() => {
+                        if (window.history.length > 1) {
+                            navigate(-1);
+                        } else {
+                            navigate(`/dashboard/invitations/${invitationId}/guests`);
+                        }
+                    }}
+                >
+                    <ArrowLeft size={16} /> {copy("ត្រឡប់ក្រោយ", "Back")}
+                </button>
+            </div>
+
+            {/* Duplicate Scan Warning Banner */}
+            {duplicateWarning && (
+                <div className="checkin-duplicate-banner" style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "14px",
+                    padding: "16px 20px",
+                    background: "#fffbeb",
+                    border: "1px solid #fde68a",
+                    borderRadius: "16px",
+                    marginBottom: "20px",
+                    color: "#92400e"
+                }}>
+                    <AlertTriangle size={24} color="#d97706" style={{ flexShrink: 0 }} />
+                    <div style={{ flex: 1 }}>
+                        <div style={{ fontWeight: 800, fontSize: "0.95rem" }}>
+                            {copy("ភ្ញៀវនេះបានកត់ត្រាវត្តមានរួចហើយ។", "This guest is already checked in.")}
+                        </div>
+                        <div style={{ fontSize: "0.84rem", marginTop: "3px", color: "#78350f" }}>
+                            ឈ្មោះ: <strong>{duplicateWarning.guestName}</strong> • បានចូលនៅម៉ោង: {duplicateWarning.checkedInAt} ({duplicateWarning.source})
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setDuplicateWarning(null)}
+                        style={{ border: "none", background: "none", cursor: "pointer", color: "#92400e" }}
+                    >
+                        <X size={18} />
+                    </button>
+                </div>
+            )}
+
+            {/* Header Banner */}
+            <div className="checkin-hero-banner inv-page-header">
+                <div>
+                    <div className="checkin-badge inv-eyebrow">
+                        <Sparkles size={14} /> {copy("តុកត់ត្រាវត្តមានតាម QR", "QR CHECK-IN DESK")}
+                    </div>
+                    <h1 className="checkin-hero-title">{invitation?.title || "Invitation check-in"}</h1>
+                    <p role="status">{persistenceMode === "LOCAL_DRAFT" ? copy("សេចក្ដីព្រាងក្នុងឧបករណ៍ — ទិន្នន័យនៅតែក្នុងឧបករណ៍នេះ។", "Local draft — records stay on this device.") : copy("ធៀបក្នុងគណនី — វត្តមាន និងចំណងដៃត្រូវបានរក្សាទុកក្នុងគណនីរបស់អ្នក។", "Server invitation — attendance and gifts are saved to your account.")}</p>
+                    <p className="checkin-hero-desc">
+                        {copy("ស្កេន QR កាតអញ្ជើញ ឬស្វែងរកឈ្មោះភ្ញៀវ ដើម្បីកត់ត្រាវត្តមាន។", "Scan a personal invitation QR or find a guest to record attendance.")}
+                    </p>
+                </div>
+                <div className="checkin-hero-actions">
+                    <button
+                        className="checkin-btn-primary"
+                        type="button"
+                        onClick={() => setWalkInModalOpen(true)}
+                    >
+                        <UserPlus size={16} /> {copy("បន្ថែមភ្ញៀវបន្ទាន់", "Add walk-in guest")}
+                    </button>
+                    <button
+                        className="checkin-btn-secondary"
+                        type="button"
+                        onClick={() => navigate(`/dashboard/invitations/${invitationId}/guests`)}
+                    >
+                        <Users size={16} /> Guests
+                    </button>
+                    <button
+                        className="checkin-btn-secondary"
+                        type="button"
+                        onClick={() => load()}
+                        title="ផ្ទុកឡើងវិញ"
+                    >
+                        <RefreshCw size={15} /> {copy("ផ្ទុកឡើងវិញ", "Refresh")}
+                    </button>
+                </div>
+            </div>
+
+            {/* KPI Statistics */}
+            {summary && (
+                <div className="checkin-stats-grid guest-stats checkin-stats">
+                    <SummaryCard
+                        label={copy("ភ្ញៀវសរុប", "Total guests")}
+                        value={summary.totalGuests}
+                        subtitle={copy("ភ្ញៀវសរុបក្នុងបញ្ជី", "Guests on your list")}
+                        icon={Users}
+                        theme="gold"
+                    />
+                    <SummaryCard
+                        label={copy("បានចូលរួម", "Checked in")}
+                        value={summary.checkedIn}
+                        subtitle={copy("បានកត់ត្រាចូលរួមពិធី", "Recorded as present")}
+                        icon={CheckCircle2}
+                        theme="green"
+                    />
+                    <SummaryCard
+                        label={copy("នៅសល់", "Remaining")}
+                        value={summary.remaining}
+                        subtitle={copy("ភ្ញៀវកំពុងរង់ចាំ", "Guests still expected")}
+                        icon={Clock}
+                        theme="amber"
+                    />
+                    <SummaryCard
+                        label={copy("អត្រាវត្តមាន", "Attendance rate")}
+                        value={`${turnoutPercentage}%`}
+                        subtitle={`${summary.checkedIn} / ${summary.totalGuests} នាក់`}
+                        icon={TrendingUp}
+                        theme="emerald"
+                    />
+                </div>
+            )}
+
+            {error && <div role="alert" className="inv-error" style={{ marginBottom: "20px" }}>{error}</div>}
+
+            {/* Live Camera Scanner */}
+            <QrCameraScanner onScan={handleCameraScan} disabled={saving} />
+
+            {/* Main Workstation 2-Columns */}
+            <section className="checkin-layout checkin-workspace-layout">
+                {/* Left Column: Manual / Gun Scanner Token Form */}
+                <form className="guest-form checkin-panel-card" onSubmit={scan}>
+                    <div className="checkin-panel-header">
+                        <h2 className="checkin-panel-title">
+                            <QrCode size={20} color="#B0926A" /> Scan token
+                        </h2>
+                        <span style={{ fontSize: "0.78rem", color: "#8c6f4b", fontWeight: 700, background: "rgba(176, 146, 106, 0.12)", padding: "3px 10px", borderRadius: "999px" }}>
+                            Scanner Gun / Link
+                        </span>
+                    </div>
+
+                    <div className="checkin-input-group">
+                        <label htmlFor={`${fieldId}-token`}>
+                            <span>{copy("តំណ QR ឬលេខសម្គាល់", "QR link or token")}</span>
+                            {token && (
+                                <button
+                                    type="button"
+                                    onClick={() => setToken("")}
+                                    style={{
+                                        border: "none",
+                                        background: "none",
+                                        color: "#94a3b8",
+                                        cursor: "pointer",
+                                        fontSize: "0.75rem",
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        gap: "2px",
+                                    }}
+                                >
+                                    <X size={12} /> Clear
+                                </button>
+                            )}
+                        </label>
+                        <textarea
+                            id={`${fieldId}-token`}
+                            className="checkin-textarea"
+                            value={token}
+                            rows="2"
+                            onChange={(event) => setToken(event.target.value)}
+                            placeholder="Paste /i/slug?token=... or token"
+                            required
+                        />
+                    </div>
+
+                    {/* Quick Gift input during manual entry */}
+                    <div className="checkin-input-group">
+                        <label htmlFor={`${fieldId}-gift`}>
+                            <span><Gift size={13} style={{ display: "inline", marginRight: "3px" }} /> {copy("ចងដៃ (មិនបាច់បំពេញ)", "Gift amount (optional)")}</span>
+                        </label>
+                        <div className="checkin-gift-row">
+                            <input
+                                id={`${fieldId}-gift`}
+                                type="number"
+                                className="checkin-gift-input"
+                                value={tokenGiftAmount}
+                                onChange={(e) => setTokenGiftAmount(e.target.value)}
+                                placeholder="ចំនួនទឹកប្រាក់..."
+                            />
+                            <div className="checkin-gift-currency-toggle">
+                                <button
+                                    type="button"
+                                    className={`checkin-currency-btn ${tokenGiftCurrency === "USD" ? "active" : ""}`} aria-label="USD" aria-pressed={tokenGiftCurrency === "USD"}
+                                    onClick={() => setTokenGiftCurrency("USD")}
+                                >
+                                    $
+                                </button>
+                                <button
+                                    type="button"
+                                    className={`checkin-currency-btn ${tokenGiftCurrency === "KHR" ? "active" : ""}`} aria-label="KHR" aria-pressed={tokenGiftCurrency === "KHR"}
+                                    onClick={() => setTokenGiftCurrency("KHR")}
+                                >
+                                    ៛
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="checkin-input-group">
+                        <label htmlFor={`${fieldId}-note`}>
+                            <span>{copy("ចំណាំ", "Note")}</span>
+                        </label>
+                        <input
+                            id={`${fieldId}-note`}
+                            className="checkin-input"
+                            value={note}
+                            onChange={(event) => setNote(event.target.value)}
+                            placeholder="ចំណាំ (ឧ. មកជាមួយគូស្នេហ៍...)"
+                        />
+                    </div>
+
+                    <button
+                        className="checkin-submit-btn inv-primary-btn"
+                        type="submit"
+                        disabled={saving || !token.trim()}
+                        aria-label="Check in"
+                    >
+                        {saving ? "Checking..." : "Check in"}
+                    </button>
+
+                    <div style={{ marginTop: "16px", padding: "12px 16px", background: "#fdfaf5", border: "1px solid #eadfce", borderRadius: "14px", fontSize: "13px", color: "#7d6443", lineHeight: 1.5 }}>
+                        <strong>{copy("គន្លឹះ៖", "Tip:")}</strong> {copy("ប្រើឧបករណ៍ស្កេន QR ឬបិទភ្ជាប់តំណអញ្ជើញផ្ទាល់ខ្លួនរបស់ភ្ញៀវ។", "Use a USB QR scanner or paste the guest’s personal invitation link.")}
+                    </div>
+                </form>
+
+                {/* Right Column: Guest List & Quick Check-In */}
+                <section className="guest-table-panel checkin-panel-card">
+                    <div className="checkin-panel-header">
+                        <h2 className="checkin-panel-title">
+                            <Users size={20} color="var(--ui-action)" /> {copy("បញ្ជីភ្ញៀវ និងការចូលរួម", "Guest list and attendance")}
+                        </h2>
+                        <span style={{ fontSize: "0.82rem", color: "#8c6f4b", fontWeight: 700, background: "rgba(176, 146, 106, 0.12)", padding: "3px 12px", borderRadius: "999px" }}>
+                            {filteredGuests.length} / {guests.length} នាក់
+                        </span>
+                    </div>
+
+                    <div className="checkin-search-wrap guest-search">
+                        <div className="checkin-search-box">
+                            <Search className="checkin-search-icon" size={16} />
+                            <input
+                                aria-label={copy("ស្វែងរកភ្ញៀវ", "Search guest")}
+                                value={search}
+                                onChange={(event) => setSearch(event.target.value)}
+                                placeholder="Search guest"
+                            />
+                            {search && (
+                                <button
+                                    type="button"
+                                    onClick={() => setSearch("")}
+                                    style={{
+                                        position: "absolute",
+                                        right: "10px",
+                                        top: "50%",
+                                        transform: "translateY(-50%)",
+                                        border: "none",
+                                        background: "none",
+                                        color: "#94a3b8",
+                                        cursor: "pointer",
+                                    }}
+                                >
+                                    <X size={15} />
+                                </button>
+                            )}
+                        </div>
+
+                        <div className="checkin-filter-tabs">
+                            <button
+                                type="button"
+                                className={`checkin-tab-btn ${statusFilter === "all" ? "active" : ""}`}
+                                onClick={() => setStatusFilter("all")}
+                            >
+                                {copy("ទាំងអស់", "All")} ({guests.length})
+                            </button>
+                            <button
+                                type="button"
+                                className={`checkin-tab-btn ${statusFilter === "pending" ? "active" : ""}`}
+                                onClick={() => setStatusFilter("pending")}
+                            >
+                                {copy("រង់ចាំ", "Pending")} ({Math.max(0, guests.length - checkIns.length)})
+                            </button>
+                            <button
+                                type="button"
+                                className={`checkin-tab-btn ${statusFilter === "checked" ? "active" : ""}`}
+                                onClick={() => setStatusFilter("checked")}
+                            >
+                                {copy("បានចូល", "Checked in")} ({checkIns.length})
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="guest-table-wrap">
+                        <table className="checkin-guest-table guest-table">
+                            <thead>
+                                <tr>
+                                    <th>Guest</th>
+                                    <th>Contact</th>
+                                    <th>Status</th>
+                                    <th style={{ textAlign: "right" }}></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {filteredGuests.map((guest) => {
+                                    const checked = checkedGuestIds.has(guest.id);
+                                    const initial = (guest.guestName || "G").charAt(0).toUpperCase();
+                                    return (
+                                        <tr key={guest.id}>
+                                            <td>
+                                                <div className="checkin-guest-cell">
+                                                    <div className="checkin-avatar">{initial}</div>
+                                                    <div>
+                                                        <div className="checkin-guest-name">
+                                                            {guest.guestName}
+                                                            {guest.groupName && (
+                                                                <span className={`checkin-tag-pill ${guest.groupName.includes("VIP") ? "vip" : ""}`}>
+                                                                    {guest.groupName}
+                                                                </span>
+                                                            )}
+                                                            {guest.side && (
+                                                                <span className="checkin-tag-pill">
+                                                                    {guest.side}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        {guest.tableNumber && (
+                                                            <div style={{ marginTop: "4px" }}>
+                                                                <span className="checkin-tag-pill table">
+                                                                    តុលេខ {guest.tableNumber}
+                                                                </span>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div>
+                                                    <span style={{ fontWeight: 600, color: "#1f2421" }}>{guest.phone || "No phone"}</span>
+                                                    {guest.email ? <small style={{ color: "#8b7a66", display: "block" }}>{guest.email}</small> : null}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                {checked ? (
+                                                    <span className="checkin-status-badge checked">
+                                                        <CheckCircle2 size={13} /> Checked in
+                                                    </span>
+                                                ) : (
+                                                    <span className="checkin-status-badge waiting">
+                                                        <Clock size={13} /> Waiting
+                                                    </span>
+                                                )}
+                                            </td>
+                                            <td style={{ textAlign: "right" }}>
+                                                <button
+                                                    className={`checkin-row-btn inv-secondary-btn ${checked ? "is-checked" : "action-checkin"}`}
+                                                    type="button"
+                                                    disabled={saving || checked}
+                                                    onClick={() => manual(guest)}
+                                                    aria-label={checked ? "✓ Checked in" : "Check in"}
+                                                >
+                                                    {checked ? "✓ Checked in" : "Check in"}
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                                {!filteredGuests.length && (
+                                    <tr>
+                                        <td colSpan="4" style={{ textAlign: "center", padding: "36px 16px", color: "#8b7a66" }}>
+                                            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
+                                                <Search size={28} color="#cbbeaa" />
+                                                <span>No guests found.</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+
+            {/* Checked-In History Feed */}
+            <section className="guest-table-panel checkin-list checkin-panel-card" style={{ marginTop: "24px" }}>
+                <div className="checkin-panel-header">
+                    <h2 className="checkin-panel-title">
+                        <CheckCircle2 size={20} color="#059669" /> Checked-in guests
+                    </h2>
+                    <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--ui-success)", background: "rgba(16, 185, 129, 0.12)", padding: "3px 12px", borderRadius: "999px" }}>
+                        សរុប {checkIns.length} នាក់
+                    </span>
+                </div>
+
+                <div className="guest-table-wrap">
+                    <table className="checkin-guest-table guest-table">
+                        <thead>
+                            <tr>
+                                <th>Guest</th>
+                                <th>Source</th>
+                                <th>Checked in</th>
+                                <th style={{ textAlign: "right" }}></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {checkIns.map((item) => (
+                                <tr key={item.id}>
+                                    <td>
+                                        <div style={{ fontWeight: 700, color: "#1f2421" }}>
+                                            {item.guestName || "Guest"}
+                                            {item.tableNumber && (
+                                                <span className="checkin-tag-pill table" style={{ marginLeft: "8px" }}>
+                                                    តុ {item.tableNumber}
+                                                </span>
+                                            )}
+                                        </div>
+                                        {item.giftAmount && (
+                                            <div style={{ fontSize: "0.8rem", color: "#0f766e", fontWeight: 700, marginTop: "2px" }}>
+                                                🎁 ចងដៃ: {item.giftAmount} {item.giftCurrency || "USD"}
+                                            </div>
+                                        )}
+                                        {item.note && (
+                                            <div style={{ fontSize: "0.78rem", color: "#8b7a66", marginTop: "2px" }}>
+                                                📝 {item.note}
+                                            </div>
+                                        )}
+                                    </td>
+                                    <td>
+                                        <span
+                                            style={{
+                                                display: "inline-flex",
+                                                padding: "3px 8px",
+                                                borderRadius: "6px",
+                                                fontSize: "0.74rem",
+                                                fontWeight: 600,
+                                                background: item.source?.includes("Camera") ? "#ecfdf5" : "#f7f1e6",
+                                                color: item.source?.includes("Camera") ? "#0f766e" : "#78664f",
+                                                border: item.source?.includes("Camera") ? "1px solid #a7f3d0" : "1px solid #ebdcc8",
+                                            }}
+                                        >
+                                            {item.source || "Manual"}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div style={{ fontSize: "0.82rem", color: "#1f2421", fontWeight: 600 }}>
+                                            {item.checkedInAt
+                                                ? new Intl.DateTimeFormat("en", {
+                                                      dateStyle: "medium",
+                                                      timeStyle: "short",
+                                                  }).format(new Date(item.checkedInAt))
+                                                : "—"}
+                                        </div>
+                                    </td>
+                                    <td style={{ textAlign: "right" }}>
+                                        <button
+                                            type="button"
+                                            onClick={() => undoCheckIn(item)}
+                                            title="ដកការកត់ត្រាវត្តមានវិញ"
+                                            style={{
+                                                border: "1px solid #fed7aa",
+                                                background: "#fff7ed",
+                                                color: "#c2410c",
+                                                borderRadius: "6px",
+                                                padding: "4px 8px",
+                                                fontSize: "0.74rem",
+                                                fontWeight: 600,
+                                                cursor: "pointer",
+                                                display: "inline-flex",
+                                                alignItems: "center",
+                                                gap: "3px",
+                                            }}
+                                        >
+                                            <RotateCcw size={12} /> ដកចេញ
+                                        </button>
+                                    </td>
+                                </tr>
+                            ))}
+                            {!checkIns.length && (
+                                <tr>
+                                    <td colSpan="4" style={{ textAlign: "center", padding: "36px 16px", color: "#64748b" }}>
+                                        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
+                                            <Clock size={28} color="#cbd5e1" />
+                                            <span>No check-ins yet.</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            {/* Instant Celebration & Seating Pop-up Modal */}
+            {celebrationData && (
+                <Modal isOpen onClose={handleSaveCelebrationAndClose} showHeader={false} ariaLabel={copy("កត់ត្រាវត្តមាន", "Check-in details")} closeOnBackdropClick={false} closeOnEscape={false} className="checkin-accessible-modal">
+                    <div className="checkin-modal" onClick={(e) => e.stopPropagation()}>
+                        <button
+                            type="button"
+                            className="checkin-modal-x"
+                            onClick={handleSaveCelebrationAndClose}
+                            aria-label={copy("បិទ", "Close")}
+                        >
+                            <X size={18} />
+                        </button>
+
+                        <div className="checkin-modal-inner">
+                            <h3 className="checkin-modal-title">
+                                <Sparkles size={22} /> {copy("កត់ត្រាវត្តមានបានជោគជ័យ", "Checked in")}
+                            </h3>
+
+                            <div style={{ textAlign: "center", margin: "14px 0 16px" }}>
+                                <div style={{ fontSize: "1.45rem", fontWeight: 800, color: "#2a1f10" }}>
+                                    {celebrationData.guestName}
+                                </div>
+                                <p style={{ margin: "4px 0 0", fontSize: "0.85rem", color: "#8c7a65" }}>
+                                    សូមស្វាគមន៍វត្តមានក្នុងពិធីមង្គលការដ៏សិរីសួស្តី
+                                </p>
+                            </div>
+
+                            <div className="checkin-table-display-card">
+                                <div className="checkin-table-label">{copy("កន្លែងអង្គុយ", "Seating table")}</div>
+                                <div className="checkin-table-number-huge">
+                                    {celebrationData.tableNumber ? `តុលេខ ${celebrationData.tableNumber}` : "តុភ្ញៀវកិត្តិយស"}
+                                </div>
+                                <div className="checkin-meta-tags">
+                                    {celebrationData.groupName && (
+                                        <span className="checkin-tag-pill vip">ក្រុម: {celebrationData.groupName}</span>
+                                    )}
+                                    {celebrationData.side && (
+                                        <span className="checkin-tag-pill">ផ្នែក: {celebrationData.side}</span>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* Quick Gift Section inside celebration */}
+                            <div className="checkin-gift-section">
+                                <div className="checkin-gift-title">
+                                    <Gift size={16} /> {copy("កត់ត្រាចងដៃ", "Record a gift")}
+                                </div>
+                                <div className="checkin-gift-row">
+                                    <input aria-label={copy("ចំនួនចងដៃ", "Gift amount")}
+                                        type="number"
+                                        className="checkin-gift-input"
+                                        placeholder="ចំនួនទឹកប្រាក់ចងដៃ..."
+                                        value={celebrationGiftAmount}
+                                        onChange={(e) => setCelebrationGiftAmount(e.target.value)}
+                                        autoFocus
+                                    />
+                                    <div className="checkin-gift-currency-toggle">
+                                        <button
+                                            type="button"
+                                            className={`checkin-currency-btn ${celebrationGiftCurrency === "USD" ? "active" : ""}`} aria-label="USD" aria-pressed={celebrationGiftCurrency === "USD"}
+                                            onClick={() => setCelebrationGiftCurrency("USD")}
+                                        >
+                                            $
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className={`checkin-currency-btn ${celebrationGiftCurrency === "KHR" ? "active" : ""}`} aria-label="KHR" aria-pressed={celebrationGiftCurrency === "KHR"}
+                                            onClick={() => setCelebrationGiftCurrency("KHR")}
+                                        >
+                                            ៛
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="checkin-form-actions">
+                                <button
+                                    type="button"
+                                    className="checkin-btn-submit"
+                                    disabled={saving}
+                                    onClick={handleSaveCelebrationAndClose}
+                                >
+                                    <Check size={18} /> {celebrationGiftAmount ? "កត់ត្រាចងដៃ & រួចរាល់" : "យល់ព្រម (Next Guest)"}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </Modal>
+            )}
+
+            {/* Quick Add Walk-in Guest Modal */}
+            {walkInModalOpen && (
+                <Modal isOpen onClose={() => setWalkInModalOpen(false)} showHeader={false} ariaLabel={copy("បន្ថែមភ្ញៀវបន្ទាន់", "Walk-in guest")} closeOnBackdropClick={!saving} closeOnEscape={!saving} className="checkin-accessible-modal">
+                    <div className="checkin-modal" onClick={(e) => e.stopPropagation()}>
+                        <button
+                            type="button"
+                            className="checkin-modal-x"
+                            onClick={() => setWalkInModalOpen(false)}
+                            aria-label={copy("បិទ", "Close")}
+                        >
+                            <X size={18} />
+                        </button>
+
+                        <div className="checkin-modal-inner">
+                            <form onSubmit={handleCreateWalkInGuest}>
+                                {pendingWalkIn && <p role="status">{pendingWalkIn.guest.guestName} is registered. {pendingWalkIn.attendance ? "Attendance is saved; retry the gift only." : "Retry attendance without creating another guest."}</p>}
+                                <h3 className="checkin-modal-title">
+                                    <UserPlus size={22} /> {copy("បន្ថែមភ្ញៀវបន្ទាន់", "Walk-in guest")}
+                                </h3>
+
+                                <div className="checkin-field">
+                                    <label htmlFor={`${fieldId}-walk-name`}>
+                                        <span>{copy("ឈ្មោះភ្ញៀវ", "Guest name")} <em style={{ color: "#dc2626", fontStyle: "normal" }}>*</em></span>
+                                    </label>
+                                    <input id={`${fieldId}-walk-name`}
+                                        required
+                                        value={walkInForm.name}
+                                        disabled={saving || Boolean(pendingWalkIn)}
+                                        onChange={(e) => setWalkInForm({ ...walkInForm, name: e.target.value })}
+                                        placeholder="ឧ. ឯកឧត្តម ជា សំណាង"
+                                        autoFocus
+                                    />
+                                </div>
+
+                                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+                                    <div className="checkin-field">
+                                        <label htmlFor={`${fieldId}-walk-table`}>
+                                            <span>{copy("លេខតុ", "Table number")}</span>
+                                        </label>
+                                        <input id={`${fieldId}-walk-table`}
+                                            value={walkInForm.table}
+                                            onChange={(e) => setWalkInForm({ ...walkInForm, table: e.target.value })}
+                                            placeholder="ឧ. 05 ឬ VIP-01"
+                                        />
+                                    </div>
+                                    <div className="checkin-field">
+                                        <label htmlFor={`${fieldId}-walk-phone`}>
+                                            <span>{copy("លេខទូរស័ព្ទ", "Phone")}</span>
+                                        </label>
+                                        <input id={`${fieldId}-walk-phone`}
+                                            value={walkInForm.phone}
+                                            onChange={(e) => setWalkInForm({ ...walkInForm, phone: e.target.value })}
+                                            placeholder="012 345 678"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+                                    <div className="checkin-field">
+                                        <label htmlFor={`${fieldId}-walk-group`}>
+                                            <span>{copy("ក្រុម", "Group")}</span>
+                                        </label>
+                                        <select id={`${fieldId}-walk-group`}
+                                            value={walkInForm.group}
+                                            onChange={(e) => setWalkInForm({ ...walkInForm, group: e.target.value })}
+                                        >
+                                            <option value="ភ្ញៀវទូទៅ">ភ្ញៀវទូទៅ</option>
+                                            <option value="ភ្ញៀវកិត្តិយស VIP">ភ្ញៀវកិត្តិយស VIP</option>
+                                            <option value="មិត្តភក្តិ">មិត្តភក្តិ</option>
+                                            <option value="សាច់ញាតិ">សាច់ញាតិ</option>
+                                            <option value="មិត្តរួមការងារ">មិត្តរួមការងារ</option>
+                                        </select>
+                                    </div>
+                                    <div className="checkin-field">
+                                        <label htmlFor={`${fieldId}-walk-side`}>
+                                            <span>{copy("ផ្នែក", "Side")}</span>
+                                        </label>
+                                        <select id={`${fieldId}-walk-side`}
+                                            value={walkInForm.side}
+                                            onChange={(e) => setWalkInForm({ ...walkInForm, side: e.target.value })}
+                                        >
+                                            <option value="ខាងកូនកំលោះ">ខាងកូនកំលោះ</option>
+                                            <option value="ខាងកូនក្រមុំ">ខាងកូនក្រមុំ</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div className="checkin-gift-section">
+                                    <div className="checkin-gift-title">
+                                        <Gift size={16} /> {copy("ចងដៃ (មិនបាច់បំពេញ)", "Gift amount (optional)")}
+                                    </div>
+                                    <div className="checkin-gift-row">
+                                        <input aria-label={copy("ចំនួនចងដៃ", "Gift amount")}
+                                            type="number"
+                                            className="checkin-gift-input"
+                                            placeholder="ទឹកប្រាក់..."
+                                            value={walkInForm.gift}
+                                            onChange={(e) => setWalkInForm({ ...walkInForm, gift: e.target.value })}
+                                        />
+                                        <div className="checkin-gift-currency-toggle">
+                                            <button
+                                                type="button"
+                                                className={`checkin-currency-btn ${walkInForm.currency === "USD" ? "active" : ""}`} aria-label="USD" aria-pressed={walkInForm.currency === "USD"}
+                                                onClick={() => setWalkInForm({ ...walkInForm, currency: "USD" })}
+                                            >
+                                                $
+                                            </button>
+                                            <button
+                                                type="button"
+                                                className={`checkin-currency-btn ${walkInForm.currency === "KHR" ? "active" : ""}`} aria-label="KHR" aria-pressed={walkInForm.currency === "KHR"}
+                                                onClick={() => setWalkInForm({ ...walkInForm, currency: "KHR" })}
+                                            >
+                                                ៛
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="checkin-form-actions">
+                                    <button
+                                        type="button"
+                                        className="checkin-btn-cancel"
+                                        onClick={() => setWalkInModalOpen(false)}
+                                    >
+                                        បោះបង់
+                                    </button>
+                                    <button
+                                        type="submit"
+                                        className="checkin-btn-submit"
+                                        disabled={saving}
+                                    >
+                                        <UserPlus size={18} /> {copy("បន្ថែម និងកត់ត្រាវត្តមាន", "Add and check in")}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </Modal>
+            )}
+        </div>
+    );
+}

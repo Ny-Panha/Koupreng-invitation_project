@@ -1,0 +1,13 @@
+
+> frontend-admin@0.0.0 test
+> vitest run src/shared/ui/AdminUI.test.jsx src/features/features.test.jsx src/features/api-monitor/QaSessionBar.test.jsx
+
+
+ RUN  v4.1.11 D:/sana/Koupreng-invitation_project/apps/frontend-admin
+
+
+ Test Files  3 passed (3)
+      Tests  14 passed (14)
+   Start at  22:22:02
+   Duration  2.20s (transform 419ms, setup 859ms, import 1.32s, tests 507ms, environment 1.64s)
+

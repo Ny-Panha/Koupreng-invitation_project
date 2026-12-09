@@ -1,0 +1,30 @@
+[
+  {
+    "theme": "light",
+    "lang": "en",
+    "width": 1440,
+    "height": 1000,
+    "overflow": false
+  },
+  {
+    "theme": "light",
+    "lang": "en",
+    "width": 390,
+    "height": 844,
+    "overflow": false
+  },
+  {
+    "theme": "light",
+    "lang": "km",
+    "width": 1440,
+    "height": 1000,
+    "overflow": false
+  },
+  {
+    "theme": "light",
+    "lang": "km",
+    "width": 390,
+    "height": 844,
+    "overflow": false
+  }
+]

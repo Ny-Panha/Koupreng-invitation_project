@@ -1,0 +1,5 @@
+- generic [ref=e2]:
+  - generic [ref=e4]: Koupreng
+  - status [ref=e7]: Loading page...
+  - button "Open support chat" [ref=e9] [cursor=pointer]:
+    - generic [ref=e10]: Help & Support

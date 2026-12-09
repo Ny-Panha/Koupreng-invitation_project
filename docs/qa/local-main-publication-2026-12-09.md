@@ -6,6 +6,11 @@ The original checkout was at `53896aa7`, 178 commits behind the fetched
 `D:/sana/Koupreng-publish-20261209`, on `codex/publish-local-20261209`.
 The original checkout and its uncommitted files were left unchanged.
 
+Follow-up: the user then requested "push everything to github". The remaining
+artifacts and exact original source versions are included in a subsequent
+publication. See `output/local-checkout-2026-12-09/README.md` and its hash manifest.
+The exclusions described below apply to the initial code publication only.
+
 ## Included work and integration decisions
 
 - Engagement Elegance renderer, data, assets, registry, capabilities, tests,
@@ -120,7 +125,7 @@ Elegance / ពិធីភ្ជាប់ពាក្យប្រណិត`, whe
 The review script now unfolds ICS lines and accepts those two exact titles;
 the exported date assertion was retained. No application behavior changed for
 this fixture correction. The failed JSON remains locally at
-`output/engagement-elegance/after/browser-review-calendar-fixture-failure.json`.
+`output/engagement-elegance/integrated-main-review/browser-review-calendar-fixture-failure.json`.
 
 Final review PASS, 22.650 seconds: 320/390/768/1440px, Khmer and English,
 16 axe scans with zero violations, no horizontal overflow or browser page
@@ -128,7 +133,9 @@ errors, calendar download, gallery navigation and focus restoration, animated
 opening, and trusted iframe sync with wrong-session rejection. Local LCP
 observations were 428–680 ms, without network or CPU throttling. Raw final
 results and screenshots remain locally under
-`output/engagement-elegance/after/`; generated artifacts are not committed.
+`output/engagement-elegance/integrated-main-review/`. These generated artifacts
+are included by the subsequent "push everything" request. Original checkout
+evidence remains at `output/engagement-elegance/after/`.
 
 ## Scope and limits
 

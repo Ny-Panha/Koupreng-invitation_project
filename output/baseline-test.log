@@ -1,0 +1,5 @@
+
+> frontend-user@0.0.0 test
+> vitest run src/features/templates/layouts/KhmerCelestial/KhmerCelestialLayout.test.jsx -t optimized branded opening film --reporter=json --outputFile=../../../baseline-test-results.json
+
+JSON report written to D:/sana/Koupreng-invitation_project/output/baseline-test-results.json

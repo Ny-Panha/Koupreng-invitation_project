@@ -1,0 +1,25 @@
+
+> frontend-user@0.0.0 test:e2e
+> playwright test tests/e2e/guest-workspace.spec.js --grep editing a guest|add guest keeps --workers=2
+
+[WebServer] (node:16344) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:26048) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 2 workers
+
+(node:1780) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11588) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [desktop-chromium] › tests\e2e\guest-workspace.spec.js:100:1 › editing a guest and marking an invitation sent update the list (2.3s)
+  ok 2 [desktop-chromium] › tests\e2e\guest-workspace.spec.js:123:1 › add guest keeps failed entries, validates seat count, and supports save and add another (2.7s)
+(node:23920) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26892) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 3 [mobile-chromium] › tests\e2e\guest-workspace.spec.js:100:1 › editing a guest and marking an invitation sent update the list (2.3s)
+  ok 4 [mobile-chromium] › tests\e2e\guest-workspace.spec.js:123:1 › add guest keeps failed entries, validates seat count, and supports save and add another (2.8s)
+
+  4 passed (8.0s)

@@ -1,0 +1,13 @@
+
+> frontend-admin@0.0.0 test
+> vitest run src/features/dashboard src/layouts/AdminLayout.test.jsx src/shared/hooks/useResource.test.jsx
+
+
+ RUN  v4.1.11 D:/sana/Koupreng-invitation_project/apps/frontend-admin
+
+
+ Test Files  5 passed (5)
+      Tests  23 passed (23)
+   Start at  21:49:05
+   Duration  2.87s (transform 865ms, setup 2.32s, import 2.55s, tests 1.43s, environment 4.46s)
+

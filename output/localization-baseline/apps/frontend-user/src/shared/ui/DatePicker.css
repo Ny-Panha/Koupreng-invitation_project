@@ -1,0 +1,275 @@
+/* ─────────────────────────────────────────
+   DatePicker — Modern Khmer Event Date Picker
+───────────────────────────────────────── */
+
+.dp-wrap {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+/* ── Trigger button ── */
+.dp-trigger {
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    border-radius: 8px;
+    border: 1px solid #e0d8cc;
+    background: #fcfbf9;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.88rem;
+    transition: all 0.2s ease;
+    text-align: left;
+    box-sizing: border-box;
+    color: #222222;
+}
+
+.dp-trigger:hover {
+    border-color: #c5b9a5;
+    background: #ffffff;
+}
+
+.dp-trigger.open {
+    border-color: #b98b42;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(185, 139, 66, 0.12);
+}
+
+.dp-cal-icon {
+    color: #b98b42;
+    flex-shrink: 0;
+}
+
+.dp-caret {
+    margin-left: auto;
+    color: #a8a096;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.dp-caret.open {
+    transform: rotate(180deg);
+    color: #b98b42;
+}
+
+.dp-placeholder {
+    font-size: 0.8125rem;
+    color: #a8a096;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dp-value {
+    font-size: 0.875rem;
+    color: #222222;
+    font-weight: 600;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ── Dropdown ── */
+.dp-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 1000;
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #ede5d8;
+    box-shadow: 0 14px 40px rgba(74, 56, 33, 0.14), 0 2px 8px rgba(0, 0, 0, 0.04);
+    padding: 16px;
+    width: 290px;
+    box-sizing: border-box;
+    animation: dp-fade-in 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dp-dropdown.drop-up {
+    top: auto;
+    bottom: calc(100% + 6px);
+    box-shadow: 0 -14px 40px rgba(74, 56, 33, 0.14), 0 -2px 8px rgba(0, 0, 0, 0.04);
+    animation: dp-fade-in-up 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (max-width: 640px) {
+    .dp-dropdown {
+        width: min(290px, calc(100vw - 32px));
+        left: 0;
+    }
+}
+
+@keyframes dp-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes dp-fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ── Header ── */
+.dp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.dp-month-year {
+    font-size: 14px;
+    font-weight: 700;
+    color: #222222;
+}
+
+.dp-nav-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid #e0d8cc;
+    background: #fdfbf7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #555555;
+    transition: all 0.15s ease;
+}
+
+.dp-nav-btn:hover {
+    border-color: #b98b42;
+    background: #ffffff;
+    color: #b98b42;
+}
+
+/* ── Weekday labels ── */
+.dp-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    margin-bottom: 6px;
+}
+
+.dp-weekday {
+    font-size: 11px;
+    font-weight: 700;
+    color: #8c7b6c;
+    text-align: center;
+    padding: 4px 0;
+}
+
+/* ── Day grid ── */
+.dp-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+}
+
+.dp-cell {
+    width: 100%;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-family: inherit;
+    color: #333333;
+    font-weight: 500;
+    transition: all 0.15s ease;
+}
+
+.dp-empty {
+    cursor: default;
+}
+
+.dp-day:hover {
+    background: #fdf2f4;
+    color: #c51c35;
+}
+
+.dp-day.today {
+    border: 1.5px solid #c51c35;
+    font-weight: 700;
+}
+
+.dp-day.selected {
+    background: #c51c35;
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 2px 6px rgba(197, 28, 53, 0.3);
+}
+
+.dp-day.selected:hover {
+    background: #ad182e;
+    color: #ffffff;
+}
+
+/* ── Actions ── */
+.dp-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #f0ebe1;
+}
+
+.dp-btn-today {
+    padding: 7px 16px;
+    border-radius: 8px;
+    border: none;
+    background: #c51c35;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 2px 6px rgba(197, 28, 53, 0.25);
+    transition: all 0.15s ease;
+}
+
+.dp-btn-today:hover {
+    background: #ad182e;
+}
+
+.dp-btn-cancel {
+    padding: 7px 16px;
+    border-radius: 8px;
+    border: 1px solid #dcd3c4;
+    background: #ffffff;
+    color: #555555;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+}
+
+.dp-btn-cancel:hover {
+    background: #f5f5f7;
+    border-color: #bbb;
+}
