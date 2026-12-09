@@ -2,6 +2,7 @@ import { fixtureToken } from "./support/fixtureToken.js";
 import { expect, test } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
 
 const widths = [320, 360, 375, 390, 430, 768, 1024, 1280, 1440, 1920];
 const output = process.env.MARKETING_EVIDENCE_DIR || "../../output/playwright/cinematic";
@@ -167,7 +168,7 @@ test("mobile drawer contains focus, changes language, closes and restores scroll
   await expect(trigger).toBeFocused();
   expect(await page.evaluate(() => document.body.style.overflow)).not.toBe("hidden");
   await trigger.click();
-  await page.getByRole("dialog").getByRole("link", { name: "គំរូសន្លឹកការ", exact: true }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "គំរូធៀបអញ្ជើញ", exact: true }).click();
   await expect(page).toHaveURL(/\/templates$/);
   await expect(page.locator("#public-mobile-navigation")).not.toBeVisible();
 });
@@ -210,7 +211,7 @@ async function advanceWizardToDesignStep(page) {
   await page.locator('#event-title').fill('Audit Wedding Celebration');
   await page.locator('#event-groomName').fill('Sok');
   await page.locator('#event-brideName').fill('Sophea');
-  await page.locator('.event-create input[type="file"]').setInputFiles('tests/e2e/support/fixtures/ticket-qr.png');
+  await page.locator('.event-create input[type="file"]').setInputFiles(fileURLToPath(new URL('./support/fixtures/ticket-qr.png', import.meta.url)));
   await page.locator('.event-wizard-step-btn').nth(2).click();
   await page.locator('#event-eventDate').fill('2026-12-20');
   await page.locator('#event-eventTime').fill('17:30');
@@ -306,9 +307,15 @@ for (const lang of ["km", "en"]) test(`${lang} hero keeps creation and opt-in de
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
   for (const selector of [".kp-hero .kp-actions .kp-button", ".public-demo-switcher"]) {
-    const box = await page.locator(selector).boundingBox();
-    expect(box.y).toBeGreaterThan(64);
-    expect(box.y + box.height).toBeLessThanOrEqual(844);
+    const boxes = await page.locator(selector).evaluateAll((nodes) => nodes.map((node) => {
+      const rect = node.getBoundingClientRect();
+      return { y: rect.y, height: rect.height };
+    }));
+    expect(boxes.length).toBeGreaterThan(0);
+    for (const box of boxes) {
+      expect(box.y).toBeGreaterThan(64);
+      expect(box.y + box.height).toBeLessThanOrEqual(844);
+    }
   }
   const deviceBox = await page.locator(".public-demo-device").boundingBox();
   expect(deviceBox.y).toBeLessThan(844);

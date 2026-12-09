@@ -738,10 +738,10 @@ export function SeatingFloorPlan({
                     });
                     if (!ok) return;
                 }
+                await Promise.resolve(onReloadLayout());
                 dirtyRef.current = false;
                 setIsDirty(false);
                 setSaveError('');
-                onReloadLayout();
             }}>{label('Reload saved layout', 'ទាញយកប្លង់ដែលរក្សាទុក')}</button>}</div>}
             {saveError && <p role="alert">{saveError}</p>}
 

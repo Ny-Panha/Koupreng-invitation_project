@@ -47,11 +47,13 @@ export default function TemplateGrid({ featured = false }) {
   const sortBy = filter("sort", "default");
   const visibleCount = Math.max(12, Math.min(10000, Number.parseInt(filter("limit", "12"), 10) || 12));
   const setFilter = (key, value, fallback, replace = false) => {
-    const next = new URLSearchParams(searchParams);
-    if (key !== "limit") next.delete("limit");
-    if (value === fallback) next.delete(key);
-    else next.set(key, value);
-    if (next.toString() !== searchParams.toString()) setSearchParams(next, { replace, preventScrollReset: true });
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (key !== "limit") next.delete("limit");
+      if (value === fallback) next.delete(key);
+      else next.set(key, value);
+      return next.toString() !== prev.toString() ? next : prev;
+    }, { replace, preventScrollReset: true });
   };
   const setCategory = (value) => setFilter("category", value, "all");
   const setPricePreference = (value) => setFilter("price", value, "all");
@@ -160,9 +162,11 @@ export default function TemplateGrid({ featured = false }) {
   const hasMoreTemplates = !featured && filtered.length > visibleCount;
 
   const clearAllFilters = () => {
-    const next = new URLSearchParams(searchParams);
-    for (const key of ["category", "price", "langFilter", "sort", "q", "limit"]) next.delete(key);
-    setSearchParams(next, { preventScrollReset: true });
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      for (const key of ["category", "price", "langFilter", "sort", "q", "limit"]) next.delete(key);
+      return next;
+    }, { preventScrollReset: true });
   };
 
   const content = (

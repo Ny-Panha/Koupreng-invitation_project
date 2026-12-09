@@ -6,7 +6,7 @@ test('separate authored values persist and switching does not replace the iframe
   const { events } = await phase9Fixtures(page, { content: { messageText: 'Khmer authored message', photos: [], schedule: [], storyChapters: [], party: [], faq: [] } });
   events.set(101, { ...events.get(101), storyText: 'Khmer authored message', languageMode: 'KH' });
   await page.goto('/app/events/101/invitation');
-  await chooseStudioSection(page, 'eventInformation'); await page.locator('[data-studio-section="invitation"] details').evaluate(node => { node.open = true; });
+  await chooseStudioSection(page, 'eventInformation');
   const field = page.locator('[data-studio-section="invitation"] textarea');
   await expect(field).toHaveValue('Khmer authored message');
   const preview = page.locator('iframe');
@@ -21,7 +21,7 @@ test('separate authored values persist and switching does not replace the iframe
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.locator('.studio-save-status')).toHaveAttribute('data-phase', 'saved');
   expect(JSON.parse(events.get(101).contentJson).localizedContentV1.en.messageText).toBe('English authored message');
-  await page.reload(); await chooseStudioSection(page, 'eventInformation'); await page.locator('[data-studio-section="invitation"] details').evaluate(node => { node.open = true; });
+  await page.reload(); await chooseStudioSection(page, 'eventInformation');
   await expect(field).toHaveValue('Khmer authored message');
   await page.locator('.pe-lang-pill-btn').nth(1).click(); await expect(field).toHaveValue('English authored message');
 });
@@ -31,7 +31,6 @@ test('wording preview is deliberate and confirmed replacement can be undone', as
   events.set(101, { ...events.get(101), languageMode: 'KH' });
   await page.goto('/app/events/101/invitation');
   await chooseStudioSection(page, 'eventInformation');
-  await page.locator('[data-studio-section="invitation"] details').evaluate(node => { node.open = true; });
   const field = page.locator('[data-studio-section="invitation"] textarea');
   await expect(field).toHaveValue('My custom invitation');
   await page.locator('[data-studio-section="invitation"]').getByLabel('Editable wording preset').selectOption('welcome');

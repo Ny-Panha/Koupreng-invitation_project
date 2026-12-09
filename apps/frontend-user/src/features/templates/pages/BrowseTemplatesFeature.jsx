@@ -92,14 +92,16 @@ export default function BrowseTemplatesFeature() {
   const [page, setPage] = useState(0);
 
   const setCatalogFilter = (key, value, replace = false) => {
-    const next = new URLSearchParams(searchParams);
-    if (!value || (key === "category" && value === "ALL") || (key === "langFilter" && value === "ALL") || (key === "sort" && value === "curated")) {
-      next.delete(key);
-    } else {
-      next.set(key, value);
-    }
     setPage(0);
-    setSearchParams(next, { replace, preventScrollReset: true });
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (!value || (key === "category" && value === "ALL") || (key === "langFilter" && value === "ALL") || (key === "sort" && value === "curated")) {
+        next.delete(key);
+      } else {
+        next.set(key, value);
+      }
+      return next;
+    }, { replace, preventScrollReset: true });
   };
   const setActiveCategory = value => setCatalogFilter("category", value);
   const setLangFilter = value => setCatalogFilter("langFilter", value);

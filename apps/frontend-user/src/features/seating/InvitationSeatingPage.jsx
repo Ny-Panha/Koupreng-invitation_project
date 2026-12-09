@@ -91,13 +91,13 @@ export default function InvitationSeatingPage() {
     <div className="seating-mobile-tabs workspace-tabs" role="group" aria-label={t('workspace')}>
       <button type="button" aria-pressed={mobilePanel === 'tables'} onClick={() => { setMobilePanel('tables'); setView('list'); }}>{t('tables')}</button>
       <button type="button" aria-pressed={mobilePanel === 'guests'} onClick={() => setMobilePanel('guests')}>{t('assignment')}</button>
-      <button type="button" aria-pressed={mobilePanel === 'plan'} onClick={() => { setMobilePanel('plan'); setView('plan'); }}>{t('plan')}</button>
+      <button type="button" data-testid="mobile-tab-floor-plan" aria-pressed={mobilePanel === 'plan'} onClick={() => { setMobilePanel('plan'); setView('plan'); }}>{t('plan')}</button>
     </div>
     <section className={`seating-layout ${view === 'plan' ? 'seating-layout--plan' : ''}`} aria-busy={saving}>
       <div className={`seating-table-workspace ${mobilePanel !== 'guests' ? '' : 'mobile-hidden'}`}>
         <div className="workspace-section-heading"><h2>{t('tables')}</h2><div className="workspace-tabs" role="group" aria-label={t('view')}>
-          <button type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}><Grid2X2 size={17} aria-hidden="true" />{t('list')}</button>
-          <button type="button" data-testid="tab-floor-plan" aria-pressed={view === 'plan'} onClick={() => setView('plan')}><Map size={17} aria-hidden="true" />{t('plan')}</button>
+          <button type="button" aria-pressed={view === 'list'} onClick={() => { setView('list'); setMobilePanel('tables'); }}><Grid2X2 size={17} aria-hidden="true" />{t('list')}</button>
+          <button type="button" data-testid="tab-floor-plan" aria-pressed={view === 'plan'} onClick={() => { setView('plan'); setMobilePanel('plan'); }}><Map size={17} aria-hidden="true" />{t('plan')}</button>
         </div></div>
         {!tables.length ? <div className="workspace-empty seating-empty-state"><Armchair size={40} strokeWidth={1.5} aria-hidden="true" /><h2>{t('emptyTitle')}</h2><p>{t('emptyText')}</p>{canManageSeating && <button className="workspace-button primary" type="button" onClick={() => setCreateOpen(true)}><Plus size={18} aria-hidden="true" />{t('createTable')}</button>}</div> : view === 'plan' ? <SeatingFloorPlan key={invitationId} tables={tables} layout={layout} assignmentsByTable={assignmentsByTable} onSavePositions={seating.saveTablePositions} onReloadLayout={refresh} onDirtyChange={setFloorPlanDirty} onAssignTable={canManageSeating ? table => { seating.setAssignmentForm(current => ({ ...current, tableId: String(table.id) })); focusAssignment(); } : undefined} onCreateTable={canManageSeating ? seating.createTableWithData : undefined} onRequestCreate={canManageSeating ? () => setCreateOpen(true) : undefined} readOnly={!canManageSeating} invitationId={invitationId} saving={saving} /> :
           <><SearchInput ariaLabel={en ? 'Search tables' : 'ស្វែងរកតុ'} value={tableSearch} onChange={event => setTableSearch(event.target.value)} resultCount={filteredTables.length} /><Pagination {...collection.pagination} ariaLabel={en ? 'Seating table pages' : 'ទំព័រតុអង្គុយ'} />

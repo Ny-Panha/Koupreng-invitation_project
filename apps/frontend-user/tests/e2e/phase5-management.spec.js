@@ -17,35 +17,38 @@ async function capture(page, name) {
   }
 }
 
-test('inline manual gift entry preserves KHR entries and reuses the retry identity after an uncertain save', async ({ page }) => {
+test('gift record entry preserves KHR entries and reuses the retry identity after an uncertain save', async ({ page }) => {
   test.setTimeout(120000);
   const state = await installPhase5Fixtures(page);
   await page.goto('/app/events/101/gifts', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('.wg-inline-form-row')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Record a gift', exact: true })).toBeVisible();
   await capture(page, 'gifts-populated');
-  const form = page.locator('.wg-inline-form-row');
-  await form.getByRole('button', { name: 'Contributor Name', exact: true }).click();
-  await form.getByPlaceholder(/Search|enter|name/i).fill('Fictional aunt');
-  await form.getByRole('button', { name: /Use new name/ }).click();
-  await form.getByLabel('Amount', { exact: true }).fill('40000');
-  await form.getByRole('combobox', { name: 'Currency', exact: true }).selectOption('KHR');
-  await form.getByRole('combobox', { name: 'Payment Method', exact: true }).selectOption('ABA');
+  await page.getByRole('button', { name: 'Record a gift', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('combobox', { name: /Contributor Name/i }).click();
+  await dialog.getByRole('combobox', { name: /Contributor Name/i }).fill('Fictional aunt');
+  await dialog.getByRole('option', { name: /Use name: Fictional aunt/ }).click();
+  await dialog.getByLabel('Amount', { exact: true }).fill('40000');
+  await dialog.getByRole('combobox', { name: 'Gift currency', exact: true }).selectOption('KHR');
+  await dialog.getByRole('combobox', { name: 'Payment Method', exact: true }).selectOption('ABA');
   await capture(page, 'gift-dialog');
   state.loseGiftResponse = true;
-  await form.getByRole('button', { name: /Record gift|^Add$/, exact: true }).click();
-  await expect(page.getByRole('alert')).toBeVisible();
-  await expect(form.getByLabel('Amount', { exact: true })).toHaveValue('40000');
-  await form.getByRole('button', { name: /Record gift|^Add$/, exact: true }).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dialog.getByRole('alert')).toBeVisible();
+  await expect(dialog.getByLabel('Amount', { exact: true })).toHaveValue('40000');
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
   expect(state.giftRequests).toHaveLength(2); expect(state.giftRequests[0].clientRequestId).toBe(state.giftRequests[1].clientRequestId);
   expect(state.gifts.filter(gift => gift.name === 'Fictional aunt')).toHaveLength(1);
-  const row = page.locator('.wg-table tbody tr').filter({ hasText: 'Fictional aunt' });
-  await expect(row).toContainText('Manual record'); await expect(row).toContainText('៛');
+  const row = page.getByRole('row').filter({ hasText: 'Fictional aunt' });
+  await expect(row).toContainText('40,000'); await expect(row).toContainText('៛'); await expect(row).toContainText('ABA');
   await row.getByRole('button', { name: 'Edit', exact: true }).click();
-  await form.getByLabel('Wishes / Notes').fill('Edited fictional record');
-  await form.getByRole('button', { name: 'Save Gift Record', exact: true }).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0); await expect(row).toContainText('Edited fictional record');
-  page.once('dialog', dialog => dialog.accept()); await row.getByRole('button', { name: 'Delete', exact: true }).click();
+  await dialog.getByLabel(/Wishes or Notes|Wishes \/ Notes/).fill('Edited fictional record');
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dialog).toHaveCount(0); await expect(row).toContainText('Edited fictional record');
+  await row.getByRole('button', { name: 'Delete', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete record', exact: true }).click();
   await expect(row).toHaveCount(0);
 });
 
@@ -63,15 +66,18 @@ test('budget keeps separate currencies and an accessible expense dialog', async 
   await dialog.getByRole('button', { name: 'Add Payment Entry' }).click();
   await dialog.locator('.exp-payment-amount').fill('40000');
   await capture(page, 'expense-dialog');
-  await dialog.getByRole('button', { name: 'Save Expense', exact: true }).click();
-  await expect(dialog).toHaveCount(0); await expect(page.getByText('Fictional catering', { exact: true })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole('button', { name: /KHR/ }).click();
+  await expect(page.getByText('Fictional catering', { exact: true })).toBeVisible();
   const row = page.locator('.exp-table tbody tr').filter({ hasText: 'Fictional catering' });
   await row.getByRole('button', { name: 'Edit', exact: true }).click();
   await dialog.getByLabel('Expense Item Name').fill('Fictional catering updated');
-  await dialog.getByRole('button', { name: 'Save Expense', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(dialog).toHaveCount(0);
   const updated = page.locator('.exp-table tbody tr').filter({ hasText: 'Fictional catering updated' });
-  page.once('dialog', dialog => dialog.accept()); await updated.getByRole('button', { name: 'Delete', exact: true }).click();
+  await updated.getByRole('button', { name: 'Delete', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /Confirm|Delete/i }).click();
   await expect(updated).toHaveCount(0);
 });
 
@@ -86,14 +92,14 @@ test('settings preserve address and maps separately through refresh and Studio p
     return route.fulfill({ json: { data: fixture.events.get(101) } });
   });
   await page.goto('/app/events/101/settings', { waitUntil: 'domcontentloaded' });
-  await page.getByLabel('Address (optional)', { exact: false }).fill('Fictional Garden, Phnom Penh');
-  await page.getByLabel('Google Maps link (optional)', { exact: true }).fill('https://maps.google.com/?q=Phnom+Penh');
+  await page.getByLabel('Address', { exact: true }).fill('Fictional Garden, Phnom Penh');
+  await page.getByLabel('Google Maps link', { exact: true }).fill('https://maps.google.com/?q=Phnom+Penh');
   await page.getByRole('button', { name: 'Save details', exact: true }).click();
   await expect(page.getByText('Saved to event', { exact: true })).toBeVisible();
   const originalViewport = page.viewportSize();
   await capture(page, 'settings-saved');
   await page.setViewportSize(originalViewport);
-  await page.reload({ waitUntil: 'domcontentloaded' }); await expect(page.getByLabel('Address (optional)', { exact: false })).toHaveValue('Fictional Garden, Phnom Penh');
+  await page.reload({ waitUntil: 'domcontentloaded' }); await expect(page.getByLabel('Address', { exact: true })).toHaveValue('Fictional Garden, Phnom Penh');
   const content = JSON.parse(fixture.events.get(101).contentJson); expect(content.event.mapLink).toBe('https://maps.google.com/?q=Phnom+Penh');
   await page.getByRole('link', { name: 'Open invitation Studio' }).click();
   await chooseStudioSection(page, 'scheduleVenue', 'Venue');

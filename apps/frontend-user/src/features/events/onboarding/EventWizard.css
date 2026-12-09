@@ -52,7 +52,8 @@
 }
 @media (max-width: 880px) {
   .event-create .event-create-layout { grid-template-columns: minmax(0, 1fr); }
-  .event-create .event-create-summary { display: none; }
+  .event-create .event-create-summary { position: static; margin-top: 16px; }
+  .event-create .event-specimen-media { max-height: 200px; }
 }
 @media (max-width: 767px) {
   .workspace-page.event-create { padding: 20px 12px 94px; }

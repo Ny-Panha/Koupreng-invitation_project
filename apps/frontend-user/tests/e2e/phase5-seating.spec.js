@@ -9,7 +9,7 @@ test('floor-plan geometry, keyboard controls, save persistence and conflict reco
   state.tables = [{ id: 100, tableName: 'Family A', capacity: 10, assignedSeats: 2, notes: '{"x":25,"y":40}' }, { id: 101, tableName: 'Friends', capacity: 8, assignedSeats: 8, notes: '{"x":75,"y":40}' }];
   state.assignments = [{ id: 1, tableId: 100, guestId: 501, guestName: 'Review Guest 1', seatCount: 2 }, { id: 2, tableId: 101, guestId: 502, guestName: 'Review Guest 2', seatCount: 8 }];
   await page.goto('/app/events/101/seating', { waitUntil: 'domcontentloaded' });
-  await page.getByTestId('tab-floor-plan').click();
+  await page.locator('[data-testid="tab-floor-plan"], [data-testid="mobile-tab-floor-plan"]').filter({ visible: true }).first().click();
   await expect(page.locator('.sfp-canvas-wrapper')).toBeVisible();
   for (const width of [320, 375, 390, 430, 768, 1024, 1366, 1440, 1920]) {
     await page.setViewportSize({ width, height: width === 1366 ? 700 : width < 500 ? 740 : 900 });
@@ -25,7 +25,8 @@ test('floor-plan geometry, keyboard controls, save persistence and conflict reco
   await page.screenshot({ path: info.outputPath("selected-table-1440.png"), fullPage: true });
   await page.getByRole('button', { name: 'Save floor plan', exact: true }).click();
   await expect(page.getByText('Saved to event', { exact: true })).toBeVisible();
-  await page.reload({ waitUntil: 'domcontentloaded' }); await page.getByTestId('tab-floor-plan').click();
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('[data-testid="tab-floor-plan"], [data-testid="mobile-tab-floor-plan"]').filter({ visible: true }).first().click();
   await expect(table).toBeVisible();
   expect(await table.evaluate(node => node.style.left)).toBe('26%');
   await table.focus(); await page.keyboard.press('Enter');
@@ -41,8 +42,8 @@ test('floor-plan geometry, keyboard controls, save persistence and conflict reco
   await expect(page.locator('.sfp-badge-dirty')).toBeVisible();
   await expect(page.getByRole('alert').first()).toBeVisible();
   await page.screenshot({ path: info.outputPath("conflict-retained-1440.png"), fullPage: true });
-  page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: 'Reload saved layout', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Reload', exact: true }).click();
   await expect(page.locator('.sfp-badge-dirty')).toHaveCount(0);
-  expect(await table.evaluate(node => node.style.left)).toBe('26%');
+  await expect.poll(() => table.evaluate(node => node.style.left)).toBe('26%');
 });
