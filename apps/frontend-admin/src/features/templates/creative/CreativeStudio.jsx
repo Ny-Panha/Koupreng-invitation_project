@@ -132,8 +132,8 @@ function OpeningSettings({ document, update, assets, contract, preview, scrub, s
         ["titleKm", gate ? "Khmer greeting" : "Khmer opening title", gate ? "ពាក្យស្វាគមន៍ជាខ្មែរ" : "ចំណងជើងបើកជាខ្មែរ"],
         ["label", "English open button", "ប៊ូតុងបើកជាអង់គ្លេស"], ["labelKm", "Khmer open button", "ប៊ូតុងបើកជាខ្មែរ"]].map(([key, en, km]) =>
         <label key={key}>{copy(en, km)}<input maxLength={240} value={opening[key] || ""}
-          placeholder={gate && key === "titleKm" ? "សិរីសួរស្តី" : undefined} onChange={event => set(key, event.target.value || undefined)} /></label>)}
-      {gate && <p>{copy("The invitation displays the event name below the greeting.", "សំបុត្រអញ្ជើញបង្ហាញឈ្មោះកម្មវិធីក្រោមពាក្យស្វាគមន៍។")}</p>}
+          placeholder={gate && key === "titleKm" ? "សិរីសួស្ដី" : undefined} onChange={event => set(key, event.target.value || undefined)} /></label>)}
+      {gate && <p>{copy("The invitation displays the event name below the greeting.", "ធៀបអញ្ជើញបង្ហាញឈ្មោះកម្មវិធីក្រោមពាក្យស្វាគមន៍។")}</p>}
       <label>{copy("Opening duration (ms)", "រយៈពេលបើក (ms)")}<input type="number" min={0} max={botanical ? 30000 : 8000} step={50}
         value={opening.duration ?? (botanical ? 4300 : palace ? 8000 : gate ? 1100 : 900)} onChange={event => event.target.validity.valid && event.target.value && set("duration", event.target.valueAsNumber)} /></label>
       <label>{copy("Start delay (ms)", "ពន្យារពេលចាប់ផ្តើម (ms)")}<input type="number" min={0} max={4000} step={50}
@@ -403,7 +403,7 @@ function Versions({ id, active, busy, dirty, run, copy, close }) {
           <div className="rounded-[var(--ka-radius-md)] border border-[var(--ka-border-strong)] bg-[var(--ka-surface-2)] p-3 flex flex-wrap items-center justify-between gap-3" role="alert">
             <span className="font-semibold text-[var(--ka-text)]">
               {pendingAction.action === "rollback"
-                ? copy("Make this version active for new invitations?", "ធ្វើឱ្យកំណែនេះសកម្មសម្រាប់សំបុត្រថ្មី?")
+                ? copy("Make this version active for new invitations?", "ធ្វើឱ្យកំណែនេះសកម្មសម្រាប់ធៀបអញ្ជើញថ្មី?")
                 : copy("Replace the current draft with this version?", "ជំនួសសេចក្តីព្រាងដោយកំណែនេះ?")}
             </span>
             <div className="flex items-center gap-2">
@@ -804,12 +804,12 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
           <button key={key} type="button" aria-pressed={compactView === key} onClick={() => { if (key === "inspector") setInspectorCollapsed(false); setCompactView(key); }}>{copy(en, km)}</button>)}
       </div>
       <div ref={workspace} className={`cs-body ${inspectorCollapsed ? "is-inspector-collapsed" : ""}`} data-pane={compactView}>
-          <section className="cs-stage-navigator cs-canvas-stages" aria-label={copy("Invitation flow", "លំដាប់ដំណាក់កាលសំបុត្រ")}>
-            <div className="cs-stage-list" role="group" aria-label={copy("Invitation stages", "ដំណាក់កាលសំបុត្រ")}>
+          <section className="cs-stage-navigator cs-canvas-stages" aria-label={copy("Invitation flow", "លំដាប់ដំណាក់កាលធៀបអញ្ជើញ")}>
+            <div className="cs-stage-list" role="group" aria-label={copy("Invitation stages", "ដំណាក់កាលធៀបអញ្ជើញ")}>
               {[
                 ["cover", "01", BookOpen, "Cover", "គម្រប"],
                 ["opening", "02", Play, "Opening Animation", "ចលនាបើក"],
-                ["content", "03", Layers, "Invitation Content", "ខ្លឹមសារសំបុត្រ"],
+                ["content", "03", Layers, "Invitation Content", "ខ្លឹមសារធៀបអញ្ជើញ"],
               ].map(([id, num, Icon, en, km]) => (
                 <button
                   key={id}
@@ -1022,7 +1022,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
       open={confirmLeave}
       danger
       title={copy("Unsaved Studio edits", "ការកែសម្រួលមិនទាន់រក្សាទុក")}
-      description={copy("Leave Creative Studio without saving your latest edits?", "ចាកចេញពី Creative Studio ដោយមិនរក្សាទុកការកែចុងក្រោយ?")}
+      description={copy("Leave Creative Studio without saving your latest edits?", "ចាកចេញពីស្ទូឌីយោរចនាដោយមិនរក្សាទុកការកែចុងក្រោយ?")}
       confirmLabel={copy("Leave Studio", "ចាកចេញ")}
       onClose={() => setConfirmLeave(false)}
       onConfirm={() => { setConfirmLeave(false); navigate("/templates"); }}
@@ -1051,7 +1051,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
       title={copy("Publish this template?", "ផ្សាយគំរូនេះ?")}
       description={copy(
         "Current draft becomes available for new invitations. Existing invitations preserve their design.",
-        "សេចក្តីព្រាងនេះនឹងអាចប្រើសម្រាប់សំបុត្រថ្មី។ សំបុត្រដែលមានស្រាប់រក្សារចនាដដែល។"
+        "សេចក្តីព្រាងនេះនឹងអាចប្រើសម្រាប់ធៀបអញ្ជើញថ្មី។ ធៀបអញ្ជើញដែលមានស្រាប់នៅរក្សារចនាដដែល។"
       )}
       confirmLabel={copy("Publish to catalog", "ផ្សាយទៅបញ្ជីគំរូ")}
       busy={draft.busy}
@@ -1064,7 +1064,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
       busy={changingLifecycle}
       title={archiving ? copy("Archive this template?", "ទុកគំរូនេះក្នុងបណ្ណសារ?") : copy("Delete this draft?", "លុបសេចក្តីព្រាងនេះ?")}
       description={archiving
-        ? copy("The template leaves the catalog. Existing guest invitations keep their published design.", "គំរូនេះនឹងចេញពីបញ្ជី។ សំបុត្រភ្ញៀវដែលមានស្រាប់រក្សារចនាដែលបានផ្សាយ។")
+        ? copy("The template leaves the catalog. Existing guest invitations keep their published design.", "គំរូនេះនឹងចេញពីបញ្ជី។ ធៀបអញ្ជើញដែលមានស្រាប់នៅរក្សារចនាដែលបានផ្សាយដដែល។")
         : copy("This permanently deletes the template draft and its edits.", "វានឹងលុបសេចក្តីព្រាងគំរូ និងការកែប្រែជាអចិន្ត្រៃយ៍។")}
       confirmLabel={archiving ? copy("Archive", "ទុកក្នុងបណ្ណសារ") : copy("Delete draft", "លុបសេចក្តីព្រាង")}
       onClose={() => setLifecycleAction(null)}

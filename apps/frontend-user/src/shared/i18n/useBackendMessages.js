@@ -5,7 +5,7 @@ import { LOCAL_MESSAGES } from "./messagesDictionary";
 const EMPTY_MESSAGES = Object.freeze({});
 
 // Product names, file formats, and currency codes can appear in either language.
-const SHARED_TERMS = /\b(?:Koupreng|Telegram|Facebook|Google|Maps|ABA|PayWay|Bakong|KHQR|QR|RSVP|PDF|CSV|Excel|XLSX|TXT|PNG|URL|USD|KHR|UTF|HD|MB|API|A4|mm|Esc|Shift|Spotify|YouTube|VIP)\b/gi;
+const SHARED_TERMS = /\b(?:Koupreng|Telegram|Facebook|Google|Maps|ABA|PayWay|Bakong|KHQR|QR|RSVP|PDF|CSV|Excel|XLSX|TXT|PNG|JPG|JPEG|WEBP|SVG|JSON|URL|USD|KHR|UTF|HD|MB|API|IP|ID|HTTP|HTTPS|A4|mm|Esc|Shift|Spotify|YouTube|VIP)\b/gi;
 const KHMER_LETTERS = /[\u1780-\u17b3]/;
 
 function matchesLanguage(value, lang, localValue) {

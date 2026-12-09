@@ -302,7 +302,7 @@ export default function AdminPackagesPage() {
                   onClear={() => setSearchQuery("")}
                   placeholder={t(
                     "packages.searchPlaceholder",
-                    copy("Search by name or code...", "ស្វែងរកតាមឈ្មោះ ឬ Code...")
+                    copy("Search by name or code...", "ស្វែងរកតាមឈ្មោះ ឬកូដ...")
                   )}
                 />
               </div>
@@ -318,8 +318,8 @@ export default function AdminPackagesPage() {
                 className="select text-xs"
               >
                 <option value="ALL">{t("packages.allStatus", copy("All Statuses", "ស្ថានភាពទាំងអស់"))}</option>
-                <option value="ACTIVE">{t("packages.activeStatus", copy("Active", "សកម្ម (Active)"))}</option>
-                <option value="INACTIVE">{t("packages.inactiveStatus", copy("Inactive", "អសកម្ម (Inactive)"))}</option>
+                <option value="ACTIVE">{t("packages.activeStatus", copy("Active", "សកម្ម"))}</option>
+                <option value="INACTIVE">{t("packages.inactiveStatus", copy("Inactive", "អសកម្ម"))}</option>
               </select>
             </div>
 
@@ -480,7 +480,7 @@ export default function AdminPackagesPage() {
                               <span>
                                 {lang === "en"
                                   ? `PayWay resolver enforces $${checkoutStatus.resolverPlan.price}, DB has $${plan.price}`
-                                  : `PayWay គិតថ្លៃ $${checkoutStatus.resolverPlan.price}, ឯក្នុង DB គឺ $${plan.price}`}
+                                  : `PayWay គិតថ្លៃ $${checkoutStatus.resolverPlan.price} រីឯក្នុងប្រព័ន្ធគឺ $${plan.price}`}
                               </span>
                             </div>
                           )}
@@ -498,11 +498,11 @@ export default function AdminPackagesPage() {
                         <div>
                           <span className="text-xs font-bold uppercase tracking-wider text-[var(--ui-theme-muted)] flex items-center gap-1">
                             <Mail className="h-3 w-3 text-[var(--ui-theme-gold)]" />
-                            <span>{copy("Invitations", "សំបុត្រអញ្ជើញ")}</span>
+                            <span>{copy("Invitations", "ធៀបអញ្ជើញ")}</span>
                           </span>
                           <p className="text-xs font-bold mt-0.5">
                             {plan.maxInvitations
-                              ? `${plan.maxInvitations} ${t("packages.invitationsCount", copy("invites", "សំបុត្រ"))}`
+                              ? `${plan.maxInvitations} ${t("packages.invitationsCount", copy("invites", "ច្បាប់"))}`
                               : t("packages.unlimited", copy("Unlimited", "មិនកំណត់"))}
                           </p>
                         </div>
@@ -603,8 +603,8 @@ export default function AdminPackagesPage() {
                     <tr>
                       <th>{t("packages.colCode", "Code")}</th>
                       <th>{t("packages.colName", "ឈ្មោះកញ្ចប់")}</th>
-                      <th>{t("packages.colPrice", "តម្លៃ (Price)")}</th>
-                      <th>{t("packages.colLimits", "កូតាកំណត់ (Limits)")}</th>
+                      <th>{t("packages.colPrice", "តម្លៃ")}</th>
+                      <th>{t("packages.colLimits", "កូតាកំណត់")}</th>
                       <th>{t("packages.colFeatures", "មុខងារសំខាន់ៗ")}</th>
                       <th>{t("packages.colStatus", "ស្ថានភាព")}</th>
                       <th>{t("packages.colActions", "សកម្មភាព")}</th>
@@ -640,7 +640,7 @@ export default function AdminPackagesPage() {
                               <p className="inline-flex items-center gap-1">
                                 <Mail size={12} />
                                 <span>
-                                  {plan.maxInvitations || "—"} {t("packages.invitationsCount", "សំបុត្រអញ្ជើញ")}
+                                  {plan.maxInvitations || "—"} {t("packages.invitationsCount", "ធៀបអញ្ជើញ")}
                                 </span>
                               </p>
                               <p className="text-[var(--ui-theme-muted)] flex items-center gap-1">
@@ -732,12 +732,12 @@ export default function AdminPackagesPage() {
 
       <ConfirmDialog
         open={revisionConfirmOpen}
-        title={copy("Publish new package revision?", "ផ្សព្វផ្ទាត់កំណែកញ្ចប់ថ្មី?")}
+        title={copy("Publish new package revision?", "ផ្សាយកំណែកញ្ចប់ថ្មី?")}
         description={copy(
           "This change will apply to NEW_ORDERS_ONLY. Existing customer entitlement snapshots remain frozen and unchanged.",
           "ការផ្លាស់ប្តូរនេះអនុវត្តចំពោះតែការជាវថ្មីប៉ុណ្ណោះ។ សិទ្ធិដែលអតិថិជនបានទិញរួចត្រូវបានរក្សាទុកដដែល។"
         )}
-        confirmLabel={copy("Publish Revision", "ផ្សព្វផ្ទាត់កំណែថ្មី")}
+        confirmLabel={copy("Publish Revision", "ផ្សាយកំណែថ្មី")}
         onCancel={() => setRevisionConfirmOpen(false)}
         onConfirm={performSave}
         loading={busyId === (editingId || "new")}

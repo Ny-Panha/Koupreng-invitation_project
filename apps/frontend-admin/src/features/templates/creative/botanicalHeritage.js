@@ -14,8 +14,8 @@ const cover = block("garden-cover", "ORNATE_COVER", {
   frame: asset("carved-frame"), frameMask: asset("carved-frame-mask"),
   bird: asset("sunbird"), petals: "/creative-assets/single-lotus-petal.webp", scalloped: true,
   glint: "/templates/khmer-floral-gold/effects/gold-star.webp", butterfly: "/creative-assets/golden-birdwing.webp",
-  caption: "You are warmly invited", captionKm: "សូមគោរពអញ្ចើញ",
-  label: "Invitation details", labelKm: "ព័ត៌មានសំបុត្រអញ្ជើញ",
+  caption: "You are warmly invited", captionKm: "សូមគោរពអញ្ជើញ",
+  label: "Invitation details", labelKm: "ព័ត៌មានធៀបអញ្ជើញ",
 }, { padding: 0, color: ivory, font: "cormorant-garamond" }, {
   motion: { preset: "fade", duration: 450, trigger: "open" },
 });
@@ -74,7 +74,7 @@ export const botanicalPresets = [
   [cover, "Mountain garden cover", "គម្របសួនជាប់បឹងភ្នំ", "mountain-garden"],
   [monogram, "Oval monogram", "អក្សរកាត់រាងពងក្រពើ", "relief-medallion"],
   [title, "Ceremonial Khmer title", "ចំណងជើងពិធីជាខ្មែរ", "gold-flourish"],
-  [invitation, "Family invitation", "សំបុត្រអញ្ជើញគ្រួសារ", "sage"],
+  [invitation, "Family invitation", "ធៀបអញ្ជើញគ្រួសារ", "sage"],
   [agenda, "Wedding program", "កម្មវិធីមង្គលការ", "ivory"],
   [venue, "Venue and map", "ទីតាំង និងផែនទី", "pavilion"],
   [gift, "Wedding gift card", "កាតចំណងដៃ", "offerings"],
@@ -87,8 +87,8 @@ export function botanicalDocument(base) {
     ...base, navigation: true,
     theme: { background: "#e9e8dc", color: "#352e25", accent: "#702e43", font: "noto-serif-khmer" },
     opening: { enabled: true, style: "botanical-cinematic", duration: 15000, artwork: asset("damask-paper"),
-      title: "Wedding invitation", titleKm: "សិរីសួស្តីអាពាហ៍ពីពាហ៍",
-      label: "Open invitation", labelKm: "សូមគោរពអញ្ចើញ" },
+      title: "Wedding invitation", titleKm: "សិរីសួស្តីអាពាហ៍ពិពាហ៍",
+      label: "Open invitation", labelKm: "សូមគោរពអញ្ជើញ" },
     host: { font: true, accent: true, motion: true, visibility: true },
     components: structuredClone([
       cover, monogram,

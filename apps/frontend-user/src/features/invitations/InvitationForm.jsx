@@ -1151,7 +1151,7 @@ export default function InvitationForm({ invitation }) {
             : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
         update("googleMapUrl", generatedUrl);
         setLocationError("");
-        toast(t("mapLinkGenerated") || "បានបង្កើត Link Google Maps ដោយជោគជ័យ!");
+        toast(t("mapLinkGenerated") || "បានបង្កើតតំណ Google Maps រួចរាល់");
     };
 
     const handleGetCurrentLocation = () => {
@@ -1713,7 +1713,7 @@ export default function InvitationForm({ invitation }) {
                     : uiCopy("បានរក្សាទុកក្នុងឧបករណ៍ប៉ុណ្ណោះ។ សូមពិនិត្យអ៊ីនធឺណិត ហើយរក្សាទុកម្ដងទៀត។", "Saved on this device only. Check your connection and save again to sync the invitation.")
                 : mediaSyncError
                     ? uiCopy("កម្មវិធីត្រូវបានរក្សាទុកហើយ ប៉ុន្តែរូបភាពខ្លះមិនទាន់បានផ្ទុកឡើងទេ។", "Your event was saved, but some images have not finished uploading.")
-                : t("savedSuccess") || "បានរក្សាទុកដោយជោគជ័យ!";
+                : t("savedSuccess") || "បានរក្សាទុកការកែប្រែរួចរាល់";
 
             const finalSavedId = saved?.id || targetDraftId;
             if (stayInStudio) {

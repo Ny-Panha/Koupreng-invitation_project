@@ -146,7 +146,7 @@ export default function WeddingPreviewPage() {
             tpl={merged.tpl}
             variant={merged.variant}
                     useTemplateLink={`/dashboard/invitations/${activeDraft.id}/edit`}
-            primaryCtaLabel="កែសម្រួលសន្លឹកការ"
+            primaryCtaLabel="កែសម្រួលធៀបអញ្ជើញ"
             breadcrumbItems={[
                 startCrumb,
                 { label: "មើលជាមុន" },

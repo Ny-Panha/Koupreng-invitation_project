@@ -96,10 +96,10 @@ export default function AiAssistantPage() {
           toInvitationStoryUpdate(invitation, appliedText),
         );
       }
-      toast.success(en ? "Saved to invitation story" : "បានរក្សាទុកក្នុងផ្នែករឿងរ៉ាវជោគជ័យ");
+      toast.success(en ? "Saved to invitation story" : "បានរក្សាទុកក្នុងផ្នែករឿងរ៉ាវរួចរាល់");
       navigate(`/app/events/${invitationId}/invitation`);
     } catch {
-      toast.error(en ? "Could not save text" : "មិនអាចរក្សាទុកអត្ថបទបានទេ");
+      toast.error(en ? "Could not save text" : "មិនអាចរក្សាទុកអត្ថបទបានទេ។ សូមព្យាយាមម្ដងទៀត។");
     }
   };
 
@@ -111,16 +111,16 @@ export default function AiAssistantPage() {
           className="pe-ai-back-link"
         >
           <IoArrowBackOutline aria-hidden="true" />
-          <span>{copy("ត្រឡប់ទៅផ្ទាំងកែសម្រួលសំបុត្រអញ្ជើញ", "Back to invitation editor")}</span>
+          <span>{copy("ត្រឡប់ទៅផ្ទាំងរចនាធៀបអញ្ជើញ", "Back to invitation editor")}</span>
         </Link>
       </div>
 
       <header className="dash-page-header">
         <div>
           <span className="dash-kicker" style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem" }}>
-            <IoSparklesOutline /> {copy("ជំនួយការកម្មវិធីគូព្រេង · Event Copilot", "Koupreng Event Copilot")}
+            <IoSparklesOutline /> {copy("ជំនួយការរៀបចំកម្មវិធីគូព្រេង", "Koupreng Event Copilot")}
           </span>
-          <h1>{copy("ជំនួយការសរសេរខ្លឹមសារសំបុត្រអញ្ជើញ", "Invitation writing helper")}</h1>
+          <h1>{copy("ជំនួយការសរសេរខ្លឹមសារធៀបអញ្ជើញ", "Invitation writing helper")}</h1>
           <p>{copy("រៀបចំអត្ថបទអញ្ជើញ រឿងរ៉ាវស្នេហា និងលិខិតផ្លូវការ។ ពិនិត្យអត្ថបទមុនប្រើប្រាស់។", "Draft invitation wording, a love story or a formal letter. Review the result before using it.")}</p>
         </div>
       </header>

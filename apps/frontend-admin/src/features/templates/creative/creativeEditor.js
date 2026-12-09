@@ -96,7 +96,7 @@ export function starterDocument(contract, starter) {
     motion: { preset: "sway", duration: 1000, trigger: "open" } };
   const cover = { ...node("HERO_COVER", {}, { padding: 36, border: theme.accent, radius: 4 }), motion: { preset: "rise", duration: 760, delay: 120, trigger: "open" } };
   return { ...base, theme, navigation: true,
-    opening: { enabled: true, duration: 1050, label: "Open invitation", labelKm: "បើកសំបុត្រអញ្ជើញ",
+    opening: { enabled: true, duration: 1050, label: "Open invitation", labelKm: "បើកធៀបអញ្ជើញ",
       artwork: royal ? "/creative-assets/garden-envelope.webp" : "/creative-assets/silk-envelope.webp" },
     host: { font: true, accent: true, motion: true, visibility: true },
     components: [ornament, cover, node("FAMILY"), node("STORY"), node("COUNTDOWN"), ...core.slice(0, -2), node("DRESS_CODE"),
@@ -115,7 +115,7 @@ export const STARTERS = [
 ];
 
 export const LABELS = {
-  Layout: ["Layout", "ប្លង់"], Text: ["Text", "អត្ថបទ"], Media: ["Media", "មេឌា"], Invitation: ["Invitation", "សំបុត្រអញ្ជើញ"],
+  Layout: ["Layout", "ប្លង់"], Text: ["Text", "អត្ថបទ"], Media: ["Media", "មេឌា"], Invitation: ["Invitation", "ធៀបអញ្ជើញ"],
   Decorative: ["Decorative", "ក្បាច់លម្អ"],
   text: ["Text in English", "អត្ថបទជាអង់គ្លេស"], textKm: ["Text in Khmer", "អត្ថបទជាខ្មែរ"],
   binding: ["Data field", "ទិន្នន័យ"], alt: ["Alternative text", "អត្ថបទជំនួស"], asset: ["Library asset", "ឯកសារក្នុងបណ្ណាល័យ"], coverPhoto: ["Use host cover photo", "ប្រើរូបគម្របរបស់ម្ចាស់កម្មវិធី"],

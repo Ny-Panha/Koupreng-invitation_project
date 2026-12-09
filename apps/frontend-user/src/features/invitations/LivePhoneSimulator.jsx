@@ -75,7 +75,7 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
         return draftToTemplate(data, data.photos?.map((p) => ({ preview: p.url || p, type: "image" })));
     }, [data, catalogVersion]);
 
-    const templateName = merged?.tpl?.name || merged?.tpl?.style || t("previewTopInfo") || "គំរូសន្លឹកការ (Live Preview)";
+    const templateName = merged?.tpl?.name || merged?.tpl?.style || t("previewTopInfo") || "មើលគំរូធៀបអញ្ជើញ (Live Preview)";
     const templateSlug = merged?.tpl?.code || merged?.tpl?.slug || "";
     const previewKey = `${templateSlug}:${previewAttempt}`;
     useEffect(() => {

@@ -28,7 +28,7 @@ export function pinkPalaceDocument(base) {
     opening: {
       enabled: true, style: "palace-editorial", duration: 8000,
       title: "The Wedding Invitation", titleKm: "សិរីមង្គលអាពាហ៍ពិពាហ៍",
-      label: "Open invitation", labelKm: "សូមគោរពអញ្ចើញ",
+      label: "Open invitation", labelKm: "សូមគោរពអញ្ជើញ",
     },
     host: { accent: true, font: true, visibility: true, motion: true },
     components: [
@@ -87,7 +87,7 @@ export const pinkPalacePresets = [
   [monogram, ["Ornamental initials", "អក្សរកាត់លម្អ"], "floral-crest"],
   [imageLayer("column-left", "fluted-column"), ["Ivory column", "សសរពណ៌ភ្លុក"], "fluted-column"],
   [imageLayer("cornice", "cornice"), ["Carved cornice", "ជាយឆ្លាក់"], "cornice"],
-  [invitation, ["Formal invitation", "សំបុត្រអញ្ជើញផ្លូវការ"], "ivory-paper"],
+  [invitation, ["Formal invitation", "ធៀបអញ្ជើញផ្លូវការ"], "ivory-paper"],
   [countdown, ["Wedding countdown", "រាប់ថយក្រោយ"], "sage-sprig"],
   [gallery, ["Editorial gallery", "រូបភាពអនុស្សាវរីយ៍"], "memory-1"],
   [agenda, ["Ceremony schedule", "កម្មវិធីមង្គលការ"], "rose-swag"],

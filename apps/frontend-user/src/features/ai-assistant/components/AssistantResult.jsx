@@ -97,7 +97,7 @@ export default function AssistantResult({
             className="pe-primary-btn"
             onClick={() => onApply(editedText)}
           >
-            {copy("យកទៅប្រើក្នុងសំបុត្រអញ្ជើញ", "Apply to invitation")}
+            {copy("យកទៅប្រើក្នុងធៀបអញ្ជើញ", "Apply to invitation")}
           </LoadingButton>
         )}
       </div>

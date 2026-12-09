@@ -11,7 +11,7 @@ export default function PackageComparison({ plans, lang, copy }) {
     [copy('កំណត់ត្រាភ្ញៀវក្នុងមួយកម្មវិធី', 'Guest records per event'), p => limit(p.maxGuestsPerInvitation === undefined ? p.maxGuests : p.maxGuestsPerInvitation)],
     [copy('សមាជិកក្រុម (រួមម្ចាស់)', 'Team members (including owner)'), p => p.teamMembersEnabled ? limit(p.maxTeamMembers) : yesNo(false)],
     ...[
-      ['premiumTemplatesEnabled', 'គំរូ Premium', 'Premium templates'], ['qrInvitationsEnabled', 'ធៀប QR', 'QR invitations'],
+      ['premiumTemplatesEnabled', 'គំរូប្រណីត', 'Premium templates'], ['qrInvitationsEnabled', 'ធៀបអញ្ជើញ QR', 'QR invitations'],
       ['qrCheckInEnabled', 'ចូលរួមតាម QR', 'QR check-in'], ['seatingEnabled', 'ប្លង់អង្គុយ', 'Seating'],
       ['advancedAnalyticsEnabled', 'វិភាគកម្រិតខ្ពស់', 'Advanced analytics'], ['customBrandingEnabled', 'អត្តសញ្ញាណផ្ទាល់ខ្លួន', 'Custom branding'],
     ].map(([key, km, en]) => [copy(km, en), p => yesNo(p[key])]),

@@ -102,7 +102,7 @@ export default function ChangePasswordPage() {
         )}
         {message && (
           <div className="dash-alert" role="status" aria-live="polite">
-            {uiCopy("បានប្តូរពាក្យសម្ងាត់ដោយជោគជ័យ។", "Password changed successfully.")}
+            {uiCopy("បានប្តូរពាក្យសម្ងាត់រួចរាល់។", "Password changed successfully.")}
           </div>
         )}
 

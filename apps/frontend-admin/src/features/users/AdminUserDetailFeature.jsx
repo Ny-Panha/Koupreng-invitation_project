@@ -125,7 +125,7 @@ export default function AdminUserDetailPage() {
               aria-pressed={maskPii}
             >
               {maskPii ? <Eye size={14} aria-hidden="true" /> : <EyeOff size={14} aria-hidden="true" />}
-              <span>{maskPii ? (isEn ? "Reveal PII" : "បង្ហាញ PII") : (isEn ? "Mask PII" : "បិទបាំង PII")}</span>
+              <span>{maskPii ? (isEn ? "Reveal PII" : "បង្ហាញព័ត៌មានផ្ទាល់ខ្លួន") : (isEn ? "Mask PII" : "លាក់ព័ត៌មានផ្ទាល់ខ្លួន")}</span>
             </ActionButton>
             <Link to="/users" className="btn btn-ghost btn-sm">
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -168,7 +168,7 @@ export default function AdminUserDetailPage() {
             items={[
               {
                 key: "invitations",
-                label: `${t("users.invitationsTitle", "បញ្ជីសំបុត្រអញ្ជើញ")} (${invitations?.length || 0})`,
+                label: `${t("users.invitationsTitle", "បញ្ជីធៀបអញ្ជើញ")} (${invitations?.length || 0})`,
               },
               {
                 key: "payments",
@@ -188,9 +188,9 @@ export default function AdminUserDetailPage() {
 
         {activeTab === "invitations" && (
           !invitations?.length ? (
-            <Empty label={t("users.noInvitations", "មិនមានសំបុត្រអញ្ជើញទេ")} />
+            <Empty label={t("users.noInvitations", "មិនមានធៀបអញ្ជើញទេ")} />
           ) : (
-            <div className="table-wrap" tabIndex={0} role="region" aria-label={isEn ? "User invitations" : "សំបុត្រអញ្ជើញរបស់អ្នកប្រើប្រាស់"}>
+            <div className="table-wrap" tabIndex={0} role="region" aria-label={isEn ? "User invitations" : "ធៀបអញ្ជើញរបស់អ្នកប្រើប្រាស់"}>
               <table className="data">
                 <thead>
                   <tr>
@@ -208,7 +208,7 @@ export default function AdminUserDetailPage() {
                       <td>
                         <div className="flex items-center gap-2 font-semibold text-[var(--ui-theme-ink)]">
                           <Sparkles size={14} className="text-[var(--ui-theme-gold)]" aria-hidden="true" />
-                          <span>{invitation.title || invitation.slug || (isEn ? "Untitled Invitation" : "សំបុត្រអញ្ជើញគ្មានចំណងជើង")}</span>
+                          <span>{invitation.title || invitation.slug || (isEn ? "Untitled Invitation" : "ធៀបអញ្ជើញគ្មានចំណងជើង")}</span>
                         </div>
                       </td>
                       <td><StatusBadge status={invitation.status} /></td>

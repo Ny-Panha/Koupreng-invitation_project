@@ -196,7 +196,7 @@ export default function CustomerAccessDialog({ mode, customer, subscriptions = [
         {copy("No eligible plans available.", "មិនមានកញ្ចប់សម្រាប់ផ្តល់សិទ្ធិទេ។")} <Link to="/packages">{copy("Open packages", "បើកកញ្ចប់")}</Link>
       </p>}
       {selectedPlan && (!grant || isReplacement) && <p className="customer-muted">
-        {selectedPlan.maxInvitations ?? "—"} {copy("invitations", "សំបុត្រអញ្ជើញ")} · {selectedPlan.maxGuestsPerInvitation ?? "—"} {copy("guests per invitation", "ភ្ញៀវក្នុងមួយសំបុត្រ")}
+        {selectedPlan.maxInvitations ?? "—"} {copy("invitations", "ធៀបអញ្ជើញ")} · {selectedPlan.maxGuestsPerInvitation ?? "—"} {copy("guests per invitation", "ភ្ញៀវក្នុងមួយធៀប")}
       </p>}
       {grant && !current && action === "GRANT_IMMEDIATE" && <label>
         {copy("Start date (optional, ICT)", "ថ្ងៃចាប់ផ្តើម (ជាជម្រើស ម៉ោងកម្ពុជា)")}

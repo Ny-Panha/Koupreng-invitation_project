@@ -66,8 +66,10 @@ const hasTelegramClientId = isNumericId(telegramClientId);
 // Widget iframe flow: needs bot username + BotFather /setdomain configured
 const hasTelegramBot = Boolean(telegramBot);
 const hasPublicAppUrl = Boolean(publicAppUrl) && Boolean(normalizeOrigin(publicAppUrl));
-const TELEGRAM_CONFIG_ERROR = "មុខងារ Login ជាមួយ Telegram មិនទាន់បើកដំណើរការទេ សូមចូលដោយប្រើលេខទូរស័ព្ទ ឬ Email";
-const GOOGLE_CONFIG_ERROR = "មុខងារ Login ជាមួយ Google មិនទាន់បើកដំណើរការទេ សូមចូលដោយប្រើលេខទូរស័ព្ទ ឬ Email";
+const TELEGRAM_CONFIG_ERROR_KM = "ការចូលគណនីតាម Telegram មិនទាន់អាចប្រើបានទេ។ សូមចូលដោយប្រើលេខទូរស័ព្ទ ឬអ៊ីមែល។";
+const TELEGRAM_CONFIG_ERROR_EN = "Telegram sign-in is not enabled yet. Please sign in with your phone number or email.";
+const GOOGLE_CONFIG_ERROR_KM = "ការចូលគណនីតាម Google មិនទាន់អាចប្រើបានទេ។ សូមចូលដោយប្រើលេខទូរស័ព្ទ ឬអ៊ីមែល។";
+const GOOGLE_CONFIG_ERROR_EN = "Google sign-in is not enabled yet. Please sign in with your phone number or email.";
 
 const GOOGLE_GSI_ID = "google-gsi-script";
 const TELEGRAM_LOGIN_ID = "telegram-login-script";
@@ -179,13 +181,17 @@ function redirectToTelegramOrigin() {
   return true;
 }
 
-function prepareTelegramOrigin(setError) {
+function prepareTelegramOrigin(setError, isKm) {
   if (redirectToTelegramOrigin()) {
     return false;
   }
 
   if (isLocalOrigin(window.location.origin)) {
-    setError("Telegram Login តម្រូវឱ្យមាន HTTPS Domain (ឬ Ngrok Tunnel) ព្រោះ Telegram Policy មិនអនុញ្ញាតលើ localhost ផ្ទាល់ទេ។ សម្រាប់ Localhost សូមប្រើ Google Login ឬ Email/Password។");
+    setError(
+      isKm
+        ? "ការចូលគណនីតាម Telegram ទាមទារគេហទំព័រដែលមាន HTTPS (មិនអាចប្រើលើ localhost ផ្ទាល់បានទេ)។ សូមប្រើ Google ឬអ៊ីមែល និងពាក្យសម្ងាត់។"
+        : "Telegram Login requires an HTTPS domain because Telegram does not support localhost directly. On localhost, use Google or email/password."
+    );
     return false;
   }
 
@@ -472,12 +478,12 @@ export default function SocialAuthButtons({ redirectTo = "/app/events", mode = "
     script.setAttribute("data-userpic", "false");
     script.setAttribute("data-request-access", "write");
     script.setAttribute("data-onauth", `${cbName}(user)`);
-    script.onerror = () => setError("Telegram widget failed to load.");
+    script.onerror = () => setError(isKm ? "មិនអាចផ្ទុកប៊ូតុង Telegram បានទេ។ សូមព្យាយាមម្ដងទៀត។" : "Telegram widget failed to load.");
     host.innerHTML = "";
     host.appendChild(script);
 
     return () => { delete window[cbName]; if (host) host.innerHTML = ""; };
-  }, [completeLogin, linking, telegramMode]);
+  }, [completeLogin, isKm, linking, telegramMode]);
 
   /* ── Telegram OAuth click (numeric client_id flow) ── */
   const handleTelegramOidc = useCallback(() => {
@@ -485,7 +491,7 @@ export default function SocialAuthButtons({ redirectTo = "/app/events", mode = "
     setBusy("telegram"); setError("");
 
     if (!hasTelegramClientId) {
-      setError(TELEGRAM_CONFIG_ERROR);
+      setError(isKm ? TELEGRAM_CONFIG_ERROR_KM : TELEGRAM_CONFIG_ERROR_EN);
       setBusy("");
       return;
     }
@@ -494,13 +500,13 @@ export default function SocialAuthButtons({ redirectTo = "/app/events", mode = "
       debugSocialAuth("VITE_PUBLIC_APP_URL is not configured for Telegram on a non-local origin");
     }
 
-    if (!prepareTelegramOrigin(setError)) {
+    if (!prepareTelegramOrigin(setError, isKm)) {
       setBusy("");
       return;
     }
 
     if (!telegramReady) {
-      setError("Telegram login is still loading. Please try again in a moment.");
+      setError(isKm ? "កំពុងរៀបចំការចូលតាម Telegram សូមរង់ចាំបន្តិច រួចសាកម្ដងទៀត។" : "Telegram login is still loading. Please try again in a moment.");
       setBusy("");
       return;
     }
@@ -510,9 +516,9 @@ export default function SocialAuthButtons({ redirectTo = "/app/events", mode = "
       (data) => {
         completeLogin(() => (linking ? authService.linkTelegram : authService.loginWithTelegram)(data.loginData), "Telegram");
       },
-      (err) => { setError(err.message || "Telegram login failed."); setBusy(""); },
+      (err) => { setError(err.message || (isKm ? "មិនអាចចូលតាម Telegram បានទេ។ សូមព្យាយាមម្ដងទៀត។" : "Telegram login failed.")); setBusy(""); },
     );
-  }, [busy, completeLogin, telegramReady, linking]);
+  }, [busy, completeLogin, telegramReady, linking, isKm]);
 
   /* ─── Render ─────────────────────────────────────────────── */
   useEffect(() => {
@@ -542,7 +548,7 @@ export default function SocialAuthButtons({ redirectTo = "/app/events", mode = "
           <button
             type="button"
             className="auth-social-btn google"
-            onClick={() => setError(GOOGLE_CONFIG_ERROR)}
+            onClick={() => setError(isKm ? GOOGLE_CONFIG_ERROR_KM : GOOGLE_CONFIG_ERROR_EN)}
           >
             <GoogleIcon />
             <span>{isKm ? "បន្តជាមួយ Google" : "Continue with Google"}</span>
@@ -577,7 +583,7 @@ export default function SocialAuthButtons({ redirectTo = "/app/events", mode = "
               onClick={() => {
                 setBusy("telegram");
                 setError("");
-                if (!prepareTelegramOrigin(setError)) {
+                if (!prepareTelegramOrigin(setError, isKm)) {
                   setBusy("");
                 }
               }}
@@ -610,7 +616,7 @@ export default function SocialAuthButtons({ redirectTo = "/app/events", mode = "
           <button
             type="button"
             className="auth-social-btn telegram"
-            onClick={() => setError(TELEGRAM_CONFIG_ERROR)}
+            onClick={() => setError(isKm ? TELEGRAM_CONFIG_ERROR_KM : TELEGRAM_CONFIG_ERROR_EN)}
           >
             <TelegramIcon />
             <span>{isKm ? "បន្តជាមួយ Telegram" : "Continue with Telegram"}</span>
@@ -628,7 +634,11 @@ export default function SocialAuthButtons({ redirectTo = "/app/events", mode = "
             <p className="auth-link-recovery">
               <Link to="/forgot-password" className="auth-footer-link">{uiCopy("ស្ដារគណនីដែលមានស្រាប់របស់អ្នក", "Recover your existing account")}</Link>
               {" "}{uiCopy("ដោយប្រើអ៊ីមែលដែលអ្នកអាចចូលបាន បន្ទាប់មកចូលគណនី ហើយភ្ជាប់", "using an email inbox you can access, then sign in and link")} {accountLinkRequired} {uiCopy("ពីប្រវត្តិរូបរបស់អ្នក។", "from your profile.")}
-              {accountLinkRequired === "Telegram" && " If you only used Telegram and have no recovery email, contact support to restore account access."}
+              {accountLinkRequired === "Telegram" && (
+                isKm
+                  ? " ប្រសិនបើអ្នកធ្លាប់ប្រើតែ Telegram និងមិនមានអ៊ីមែលសម្រាប់ស្ដារគណនី សូមទាក់ទងក្រុមការងារដើម្បីជួយបើកសិទ្ធិចូលគណនីឡើងវិញ។"
+                  : " If you only used Telegram and have no recovery email, contact support to restore account access."
+              )}
             </p>
           )}
         </div>

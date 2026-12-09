@@ -277,7 +277,7 @@ export default function PaymentQrCard({ order, onStatusChange, onRetry }) {
                 <strong>{copy("ពិនិត្យព័ត៌មានទូទាត់", "Review the payment details")}</strong> — {copy("ផ្ទៀងផ្ទាត់អ្នកទទួល ចំនួនទឹកប្រាក់ និងរូបិយប័ណ្ណក្នុង PayWay។ ចំនួនទឹកប្រាក់នៃការបញ្ជាទិញ៖ ", "Check the recipient, amount and currency in PayWay. Order amount: ")}<strong>{amountLabel}</strong>
               </li>
               <li>
-                <strong>{isKm ? "បញ្ជាក់ការផ្ទេរប្រាក់" : "Confirm the transfer"}</strong> — {isKm ? `បញ្ចូល Order Code (${order.orderCode}) ក្នុង Remark ប្រសិនបើធនាគារអនុញ្ញាត` : `Include order code (${order.orderCode}) in remark if bank supports it.`}
+                <strong>{isKm ? "បញ្ជាក់ការផ្ទេរប្រាក់" : "Confirm the transfer"}</strong> — {isKm ? `បញ្ចូលលេខកូដបញ្ជាទិញ (${order.orderCode}) ក្នុងប្រអប់កំណត់ចំណាំ ប្រសិនបើកម្មវិធីធនាគារអនុញ្ញាត` : `Include order code (${order.orderCode}) in remark if bank supports it.`}
               </li>
               <li>
                 <strong>{copy("ស្នើពិនិត្យការទូទាត់", "Request payment review")}</strong> — {copy("សំណើរបស់អ្នកមិនបញ្ជាក់ការទូទាត់ទេ។ សិទ្ធិត្រូវបានផ្ដល់ក្រោយការផ្ទៀងផ្ទាត់ពីម៉ាស៊ីនមេប៉ុណ្ណោះ។", "Your request does not confirm payment. Access follows verification by the server.")}
@@ -299,7 +299,7 @@ export default function PaymentQrCard({ order, onStatusChange, onRetry }) {
               </div>
               <div>
                 <strong>{copy("បានផ្ទៀងផ្ទាត់ការទូទាត់។", "Payment verified.")}</strong>
-                <p>{copy("អាចប្រើគំរូនេះបានហើយ។ អ្នកអាចចាប់ផ្តើមបង្កើតសំបុត្រអញ្ជើញបានឥឡូវនេះ។", "This design is available. You can start creating your invitation.")}</p>
+                <p>{copy("អាចប្រើគំរូនេះបានហើយ។ អ្នកអាចចាប់ផ្ដើមបង្កើតធៀបអញ្ជើញបានឥឡូវនេះ។", "This design is available. You can start creating your invitation.")}</p>
               </div>
               <Link
                 to={templateUsePath(order.templateId, true)}

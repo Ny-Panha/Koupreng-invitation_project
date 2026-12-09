@@ -474,7 +474,7 @@ export default function AdminSidebar({
                     </button>
                   </div>
                   {inboxLoading ? (
-                    <p className="admin-inbox-empty">{en ? "Loading recent notices…" : "កំពុងទាញយក…"}</p>
+                    <p className="admin-inbox-empty">{en ? "Loading recent notices…" : "កំពុងផ្ទុក…"}</p>
                   ) : !inboxItems?.length ? (
                     <p className="admin-inbox-empty">{en ? "No recent notifications recorded." : "មិនទាន់មានសារជូនដំណឹងថ្មីទេ។"}</p>
                   ) : (

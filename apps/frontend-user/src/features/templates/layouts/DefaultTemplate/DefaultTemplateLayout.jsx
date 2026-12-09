@@ -168,7 +168,7 @@ export default function DefaultTemplateLayout({
       {!preview && useTemplateLink && (
         <div className="dl-sticky-bar" style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: "rgba(255,255,255,0.95)", backdropFilter: "blur(8px)", borderTop: "1px solid #e5e7eb", padding: "0.75rem 1.5rem max(0.75rem, env(safe-area-inset-bottom))", display: "flex", justifyContent: "space-between", alignItems: "center", zIndex: 50 }}>
           <span style={{ fontSize: "0.875rem", color: "#374151" }}>
-            {tpl.name || "គំរូសន្លឹកការ"}
+            {tpl.name || "គំរូធៀបអញ្ជើញ"}
           </span>
           <Link
             to={useTemplateLink}

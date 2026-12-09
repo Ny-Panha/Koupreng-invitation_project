@@ -193,7 +193,7 @@ export default function WeddingBuilderFeature() {
     }
 
     setIsTemplateModalOpen(false);
-    toast("បានជ្រើសរើសគំរូធៀបដោយជោគជ័យ");
+    toast("បានជ្រើសរើសគំរូធៀបរួចរាល់");
   };
 
   const handleFieldChange = (field, value) => {
@@ -298,7 +298,7 @@ export default function WeddingBuilderFeature() {
     e.preventDefault();
 
     if (!form.title.trim()) {
-      toast("សូមបញ្ចូលឈ្មោះកម្មវិធី (Please enter event title)");
+      toast("សូមបញ្ចូលឈ្មោះកម្មវិធីជាមុន");
       return;
     }
 
@@ -399,12 +399,12 @@ export default function WeddingBuilderFeature() {
         message: form.description || preset.messageText || "",
       });
 
-      toast("បានបង្កើតកម្មវិធីដោយជោគជ័យ! (Event created successfully)");
+      toast("បានបង្កើតកម្មវិធីរួចរាល់");
 
       // 3. Immediately redirect to PlanEssential Customizer & Live Mobile Phone Preview!
       navigate(`/dashboard/invitations/${invitationId}/edit`, { replace: true });
     } catch (err) {
-      toast(err.message || "មិនអាចបង្កើតកម្មវិធីបានទេ (Failed to create event)");
+      toast(err.message || "មិនអាចបង្កើតកម្មវិធីបានទេ។ សូមព្យាយាមម្ដងទៀត។");
     } finally {
       setIsSubmitting(false);
     }
@@ -414,7 +414,7 @@ export default function WeddingBuilderFeature() {
     <div className="pe-create-page-wrapper">
       <div className="pe-create-card">
         <h1 className="pe-create-card-title">
-          {isCustom ? "បង្កើតកម្មវិធីផ្ទាល់ខ្លួន (Custom Wedding Card)" : "បង្កើតកម្មវិធីថ្មី"}
+          {isCustom ? "បង្កើតកម្មវិធីផ្ទាល់ខ្លួន" : "បង្កើតកម្មវិធីថ្មី"}
         </h1>
 
         <form onSubmit={handleSubmit}>

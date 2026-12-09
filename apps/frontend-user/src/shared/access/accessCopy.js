@@ -1,6 +1,6 @@
 export const featureNames = {
-  PREMIUM_TEMPLATES: ['គំរូបុព្វលាភ','Premium templates'], QR_INVITATIONS: ['QR សំបុត្រអញ្ជើញ','Invitation QR'],
-  QR_CHECK_IN: ['ការកត់ត្រាវត្តមានតាម QR','QR check-in'], SEATING: ['ការរៀបចំកន្លែងអង្គុយ','Seating'],
+  PREMIUM_TEMPLATES: ['គំរូប្រណីត','Premium templates'], QR_INVITATIONS: ['ធៀបអញ្ជើញ QR','Invitation QR'],
+  QR_CHECK_IN: ['ការស្កេន QR ចូលពិធី','QR check-in'], SEATING: ['ការរៀបចំតុអង្គុយ','Seating'],
   ADVANCED_ANALYTICS: ['របាយការណ៍កម្រិតខ្ពស់','Advanced analytics'], CUSTOM_BRANDING: ['អត្តសញ្ញាណផ្ទាល់ខ្លួន','Custom branding'],
   TEAM_MEMBERS: ['សមាជិកក្រុម','Team members'], AI_ASSISTANT: ['ជំនួយការ AI','AI assistant'], GUEST_IMPORT: ['ការនាំចូលភ្ញៀវ','Guest import'],
   PRE_WEDDING_VIDEO: ['វីដេអូមុនពិធីមង្គលការ','Pre-wedding video'], COUPLE_MONOGRAM: ['អក្សរកាត់គូស្វាមីភរិយា','Couple monogram'], ILLUSTRATED_VENUE_MAP: ['ផែនទីគំនូរទីតាំង','Illustrated venue map'],

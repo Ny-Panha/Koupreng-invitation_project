@@ -26,7 +26,7 @@ const SYNTHETIC_DATASETS = {
       "ការជួបជុំដោយនិស្ស័យ និងការថែរក្សាក្ដីស្រឡាញ់អស់រយៈពេលប្រាំឆ្នាំ បាននាំឱ្យយើងទាំងពីររួបរួមជាគ្រួសារតែមួយ។ សូមអរគុណក្រុមគ្រួសារ និងមិត្តភក្តិទាំងអស់។",
     schedule: [
       { id: "ceremony", title: "ពិធីហែជំនូន និងកាត់សក់បង្កក់សិរី", time: "07:00" },
-      { id: "blessing", title: "ពិធីសំពះផ្ទឹមចងដៃបួងសួងសិរីសួរស្តី", time: "09:30" },
+      { id: "blessing", title: "ពិធីសំពះផ្ទឹមចងដៃបួងសួងសិរីសួស្ដី", time: "09:30" },
       { id: "dinner", title: "ពិធីពិសាភោជនាហារពេលល្ងាច", time: "17:30" },
     ],
   },
@@ -197,7 +197,7 @@ export default function CreativeStudioCanvas({
   const contentNodes = (document.components || []).filter((n) => resolveNodeStage(n) === "content");
   const stageBadgeLabel =
     viewMode === "journey"
-      ? copy("Full Journey", "ដំណើរសំបុត្រពេញ")
+      ? copy("Full Journey", "ដំណើរធៀបពេញ")
       : viewMode === "overview"
       ? copy("3-Stage Overview", "ទិដ្ឋភាពដំណាក់កាលទាំង ៣")
       : activeStage === "cover"
@@ -207,7 +207,7 @@ export default function CreativeStudioCanvas({
       : copy("03 Content", "០៣ ខ្លឹមសារ");
 
   return (
-    <section className="cs-canvas" aria-label={copy("Invitation canvas", "ផ្ទាំងសំបុត្រអញ្ជើញ")}>
+    <section className="cs-canvas" aria-label={copy("Invitation canvas", "ផ្ទាំងធៀបអញ្ជើញ")}>
       <div className="cs-canvas-bar">
         <div className="cs-canvas-mode">
           <strong>{editing && viewMode !== "journey" ? copy("Design canvas", "ផ្ទាំងរចនា") : copy("Guest preview", "មើលជាភ្ញៀវ")}</strong>
@@ -223,7 +223,7 @@ export default function CreativeStudioCanvas({
                 type="button"
                 className="cs-inline-journey-btn"
                 onClick={onReplayJourney}
-                title={copy("Restart cover-to-content journey", "ចាប់ផ្តើមដំណើរសំបុត្រឡើងវិញ")}
+                title={copy("Restart cover-to-content journey", "ចាប់ផ្តើមដំណើរធៀបឡើងវិញ")}
               >
                 <RotateCcw size={14} aria-hidden="true" />
                 <span>{copy("Restart", "ចាប់ផ្តើមវិញ")}</span>
@@ -317,13 +317,13 @@ export default function CreativeStudioCanvas({
                 <header>
                   <span className="cs-overview-num">01</span>
                   <div>
-                    <strong>{copy("Cover Page", "គម្របសំបុត្រ")}</strong>
+                    <strong>{copy("Cover Page", "គម្របធៀបអញ្ជើញ")}</strong>
                     <small>{copy("Primary entry screen", "ទំព័រដំបូងសម្រាប់ភ្ញៀវ")}</small>
                   </div>
                 </header>
                 <dl className="cs-overview-meta">
                   <dt>{copy("Opening CTA", "ប៊ូតុងបើក")}</dt>
-                  <dd>{(document.opening?.label || copy("Open Invitation", "បើកសំបុត្រ"))}</dd>
+                  <dd>{(document.opening?.label || copy("Open Invitation", "បើកធៀបអញ្ជើញ"))}</dd>
                   <dt>{copy("Cover layers", "ស្រទាប់គម្រប")}</dt>
                   <dd>{nativeSections ? copy("Native Cover Gate", "គម្របដើមរបស់គំរូ") : coverNodes.length}</dd>
                 </dl>
@@ -363,7 +363,7 @@ export default function CreativeStudioCanvas({
                 <header>
                   <span className="cs-overview-num">03</span>
                   <div>
-                    <strong>{copy("Full Invitation Content", "ខ្លឹមសារសំបុត្រពេញ")}</strong>
+                    <strong>{copy("Full Invitation Content", "ខ្លឹមសារធៀបអញ្ជើញពេញ")}</strong>
                     <small>{copy("Scrollable continuous sections", "ផ្នែកទាំងអស់ក្នុងទំព័រតែមួយ")}</small>
                   </div>
                 </header>
@@ -448,7 +448,7 @@ export default function CreativeStudioCanvas({
         >
           <iframe
             key={session}
-            title={copy("Live invitation preview", "មើលសំបុត្រផ្ទាល់")}
+            title={copy("Live invitation preview", "មើលធៀបអញ្ជើញផ្ទាល់")}
             ref={ref}
             src={url}
             style={{ width, height, transform: `scale(${scale})` }}

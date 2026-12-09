@@ -21,7 +21,7 @@ export const REPORT_SIDEBAR_SUBLINKS = [
   { code: "reconciliation", labelEn: "Reconciliation", labelKm: "ផ្ទៀងផ្ទាត់ធនាគារ" },
   { code: "subscriptions", labelEn: "Subscriptions", labelKm: "ការជាវ និងសិទ្ធិ" },
   { code: "engagement", labelEn: "Engagement & RSVP", labelKm: "ការចូលរួម RSVP" },
-  { code: "templates", labelEn: "Templates", labelKm: "គំរូសំបុត្រ" },
+  { code: "templates", labelEn: "Templates", labelKm: "គំរូធៀប" },
 ];
 
 export function adminNavigationGroups(lang) {
@@ -39,7 +39,7 @@ export function adminNavigationGroups(lang) {
       label: en ? "Business" : "អាជីវកម្ម",
       items: [
         { to: paths.users, icon: Users, label: en ? "Customers" : "អតិថិជន" },
-        { to: paths.invitations, icon: CalendarHeart, label: en ? "Events & Invitations" : "កម្មវិធី និងសំបុត្រអញ្ជើញ", shortLabel: en ? "Events" : "កម្មវិធី" },
+        { to: paths.invitations, icon: CalendarHeart, label: en ? "Events & Invitations" : "កម្មវិធី និងធៀបអញ្ជើញ", shortLabel: en ? "Events" : "កម្មវិធី" },
         { to: paths.payments, icon: CreditCard, label: en ? "Payments" : "ការទូទាត់ KHQR" },
         { to: paths.packages, icon: Layers, label: en ? "Subscriptions & Plans" : "គម្រោង និងសមាជិកភាព", shortLabel: en ? "Plans" : "គម្រោង" },
         { to: paths.reports, icon: LineChart, label: en ? "Reports & Analytics" : "របាយការណ៍ និងការវិភាគ", shortLabel: en ? "Reports" : "របាយការណ៍", hasReportSublinks: true },
@@ -49,8 +49,8 @@ export function adminNavigationGroups(lang) {
       id: "creative",
       label: en ? "Creative" : "ស្ទូឌីយ៉ូរចនា",
       items: [
-        { to: paths.templates, icon: Palette, label: en ? "Template Catalog" : "បញ្ជីគំរូសំបុត្រអញ្ជើញ", shortLabel: en ? "Catalog" : "បញ្ជីគំរូ", exact: true },
-        { to: paths.templateNew, icon: Sparkles, label: en ? "Creative Studio" : "Creative Studio", exact: true },
+  { to: paths.templates, icon: Palette, label: en ? "Template Catalog" : "បញ្ជីគំរូធៀប", shortLabel: en ? "Catalog" : "បញ្ជីគំរូ", exact: true },
+  { to: paths.templateNew, icon: Sparkles, label: en ? "Creative Studio" : "ស្ទូឌីយោរចនា", exact: true },
       ],
     },
     {

@@ -103,7 +103,7 @@ export default function PublicTemplateDevicePreview({
             }}
           >
             <BookOpen size={15} aria-hidden="true" />
-            <span>{copy("សន្លឹកការលាត", "Flat folio")}</span>
+            <span>{copy("ក្រដាសធៀបលាត", "Flat folio")}</span>
           </button>
           <button
             type="button"
@@ -121,7 +121,7 @@ export default function PublicTemplateDevicePreview({
         className="kp-stage-canvas"
         style={transformStyle}
         data-animating={!tilt.isHovered}
-        aria-label={copy(`គំរូសន្លឹកការ ${template.name}`, `${template.name} invitation preview`)}
+        aria-label={copy(`គំរូធៀបអញ្ជើញ ${template.name}`, `${template.name} invitation preview`)}
       >
         {mode === "phone" ? (
           <div className="kp-phone-shell">

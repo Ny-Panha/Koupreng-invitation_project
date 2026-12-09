@@ -45,7 +45,7 @@ describe("TemplateQuickNav", () => {
         };
         render(<TemplateQuickNav enabledSections={enabled} onNavigate={() => {}} />);
 
-        expect(screen.getByRole("navigation", { name: "រុករកសន្លឹកការ" })).toBeInTheDocument();
+        expect(screen.getByRole("navigation", { name: "រុករកធៀបអញ្ជើញ" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "កម្មវិធី" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "ទីតាំង" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "ឆ្លើយតប" })).toBeInTheDocument();
@@ -96,7 +96,7 @@ describe("TemplateQuickNav", () => {
         mockMatchMedia(true);
         render(<TemplateQuickNav enabledSections={allSections} onNavigate={() => {}} />);
 
-        const nav = screen.getByRole("navigation", { name: "រុករកសន្លឹកការ" });
+        const nav = screen.getByRole("navigation", { name: "រុករកធៀបអញ្ជើញ" });
         expect(nav).toHaveAttribute("data-compact", "true");
         // Six sections at 320px: all remain reachable as 44px icon targets.
         expect(screen.getAllByRole("button")).toHaveLength(6);
@@ -115,7 +115,7 @@ describe("TemplateQuickNav", () => {
             </div>
         );
 
-        const nav = screen.getByRole("navigation", { name: "រុករកសន្លឹកការ" });
+        const nav = screen.getByRole("navigation", { name: "រុករកធៀបអញ្ជើញ" });
         expect(nav).not.toHaveClass("is-hidden");
 
         const input = screen.getByLabelText("Note");

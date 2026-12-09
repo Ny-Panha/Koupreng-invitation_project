@@ -21,7 +21,7 @@ export function publishReadiness(form, eventType = 'WEDDING') {
       field: 'accessPassword',
       section: 'publishing',
       en: 'Access password',
-      km: 'ពាក្យសម្ងាត់ការពារសន្លឹកការ',
+      km: 'ពាក្យសម្ងាត់ការពារធៀបអញ្ជើញ',
       complete: hasPassword,
     });
   }

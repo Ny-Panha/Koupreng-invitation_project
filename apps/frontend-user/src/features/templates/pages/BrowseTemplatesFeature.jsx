@@ -36,15 +36,15 @@ function formatTemplateDescription(description) {
         return parsed.blessingMessage.trim();
       }
       if (parsed.invitationTitle && typeof parsed.invitationTitle === "string" && parsed.invitationTitle.trim()) {
-        return `${parsed.invitationTitle} — គំរូសំបុត្រអញ្ជើញឌីជីថលបែបប្រណិត`;
+        return `${parsed.invitationTitle} — គំរូធៀបអញ្ជើញឌីជីថលបែបប្រណីត`;
       }
       if (parsed.groomName && parsed.brideName) {
-        return `គំរូសំបុត្រអញ្ជើញមង្គលការ ${parsed.groomName} & ${parsed.brideName}`;
+        return `គំរូធៀបអញ្ជើញមង្គលការ ${parsed.groomName} & ${parsed.brideName}`;
       }
       if (parsed.description && typeof parsed.description === "string" && parsed.description.trim()) {
         return parsed.description.trim();
       }
-      return "គំរូសំបុត្រអញ្ជើញមង្គលការបែបប្រពៃណីខ្មែរ រចនាបទស្រស់ស្អាតនិងទំនើប";
+      return "គំរូធៀបអញ្ជើញមង្គលការបែបប្រពៃណីខ្មែរ រចនាបទស្រស់ស្អាត និងទំនើប";
     } catch {
       return str;
     }
@@ -108,14 +108,14 @@ export default function BrowseTemplatesFeature() {
 
   const categories = useMemo(() => [
     { id: "ALL", label: t("catAll") || (lang === "en" ? "All" : "ទាំងអស់") },
-    { id: "PAID", label: lang === "en" ? "Paid Templates" : "បានទិញរួច (Paid)" },
-    { id: "FREE", label: t("catFree") || (lang === "en" ? "Free" : "ឥតគិតថ្លៃ (Free)") },
-    { id: "PREMIUM", label: t("catPremium") || "Premium" },
-    { id: "MODERN", label: t("catModern") || (lang === "en" ? "Modern" : "សម័យទំនើប (Modern)") },
-    { id: "TRADITIONAL", label: t("catTraditional") || (lang === "en" ? "Traditional" : "ប្រពៃណីខ្មែរ (Traditional)") },
-    { id: "FLORAL", label: t("catFloral") || (lang === "en" ? "Floral" : "ផ្កាភ្ញី (Floral)") },
-    { id: "LUXURY", label: t("catLuxury") || (lang === "en" ? "Luxury" : "ប្រណិត (Luxury)") },
-    { id: "MINIMALIST", label: t("catMinimalist") || (lang === "en" ? "Minimalist" : "បែបសាមញ្ញ (Minimalist)") },
+    { id: "PAID", label: lang === "en" ? "Paid Templates" : "បានទិញរួច" },
+    { id: "FREE", label: t("catFree") || (lang === "en" ? "Free" : "ឥតគិតថ្លៃ") },
+    { id: "PREMIUM", label: t("catPremium") || (lang === "en" ? "Premium" : "ប្រណីត") },
+    { id: "MODERN", label: t("catModern") || (lang === "en" ? "Modern" : "សម័យទំនើប") },
+    { id: "TRADITIONAL", label: t("catTraditional") || (lang === "en" ? "Traditional" : "ប្រពៃណីខ្មែរ") },
+    { id: "FLORAL", label: t("catFloral") || (lang === "en" ? "Floral" : "ផ្កាភ្ញី") },
+    { id: "LUXURY", label: t("catLuxury") || (lang === "en" ? "Luxury" : "ប្រណីត") },
+    { id: "MINIMALIST", label: t("catMinimalist") || (lang === "en" ? "Minimalist" : "បែបសាមញ្ញ") },
   ], [lang, t]);
 
   useEffect(() => {
@@ -171,7 +171,7 @@ export default function BrowseTemplatesFeature() {
         })
         .catch((err) => {
           if (active) {
-            setError(err.message || (t("error") || "មិនអាចទាញយកគំរូសំបុត្រអញ្ជើញបានទេ"));
+            setError(err.message || (t("error") || "មិនអាចផ្ទុកគំរូធៀបអញ្ជើញបានទេ"));
           }
         })
         .finally(() => {
@@ -194,7 +194,7 @@ export default function BrowseTemplatesFeature() {
         })
         .catch((err) => {
           if (active) {
-            setError(err.message || (t("error") || "មិនអាចទាញយកគំរូសំបុត្រអញ្ជើញបានទេ"));
+            setError(err.message || (t("error") || "មិនអាចផ្ទុកគំរូធៀបអញ្ជើញបានទេ"));
           }
         })
         .finally(() => {
@@ -240,7 +240,7 @@ export default function BrowseTemplatesFeature() {
       TRADITIONAL: lang === "en" ? "Traditional" : "ប្រពៃណីខ្មែរ",
       MINIMALIST: lang === "en" ? "Minimalist" : "បែបសាមញ្ញ",
       FLORAL: lang === "en" ? "Floral" : "ផ្កាភ្ញី",
-      LUXURY: lang === "en" ? "Luxury" : "ប្រណិត",
+      LUXURY: lang === "en" ? "Luxury" : "ប្រណីត",
       OTHER: lang === "en" ? "Other" : "ផ្សេងៗ",
     };
     return labels[category] || category;
@@ -447,7 +447,7 @@ export default function BrowseTemplatesFeature() {
                       compact
                       priority={index < 3}
                       framed={false}
-                      label={`${template.name} — ${lang === "en" ? "First page preview" : "ទំព័រដំបូងនៃសំបុត្រអញ្ជើញ"}`}
+                      label={`${template.name} — ${lang === "en" ? "First page preview" : "ទំព័រដំបូងនៃធៀបអញ្ជើញ"}`}
                     />
                   </div>
                 </div>
@@ -461,7 +461,7 @@ export default function BrowseTemplatesFeature() {
                       </span>
                     ) : (
                       <span className={`tb-badge tb-badge--${isPremium(template) ? "premium" : "free"}`}>
-                        {isPremium(template) ? (lang === "en" ? "Premium" : "ប្រណិត") : (lang === "en" ? "Free" : "ឥតគិតថ្លៃ")}
+                        {isPremium(template) ? (lang === "en" ? "Premium" : "ប្រណីត") : (lang === "en" ? "Free" : "ឥតគិតថ្លៃ")}
                       </span>
                     )}
                     {template.category && (
@@ -528,7 +528,7 @@ export default function BrowseTemplatesFeature() {
               >
                 {loadingMore
                   ? (lang === "en" ? "Loading…" : "កំពុងផ្ទុក…")
-                  : (lang === "en" ? `Load more (${totalResultsCount - templates.length} remaining)` : `បង្ហាញបន្ថែម (${totalResultsCount - templates.length})`)}
+                  : (lang === "en" ? `Load more (${totalResultsCount - templates.length} remaining)` : `បង្ហាញបន្ថែម (${totalResultsCount - templates.length} ទៀត)`)}
               </button>
             </div>
           )}

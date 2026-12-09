@@ -86,7 +86,7 @@ describe("ForgotPasswordFeature", () => {
   it("renders in Khmer locale", () => {
     useLanguageStore.getState().setLang("km");
     renderForgotPassword();
-    expect(screen.getByRole("heading", { name: /ភ្លេចលេខសម្ងាត់\?/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /ផ្ញើសំណើកំណត់លេខសម្ងាត់/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /ភ្លេចពាក្យសម្ងាត់\?/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /ផ្ញើសំណើកំណត់ពាក្យសម្ងាត់/i })).toBeInTheDocument();
   });
 });

@@ -247,7 +247,7 @@ export default function AdminTemplatesPage() {
           item.id === template.id ? { ...item, premium: nextVal, ...(updated || {}) } : item
         )
       );
-      show(nextVal ? copy("Updated to Premium tier", "បានកំណត់ជាកញ្ចប់ Premium") : copy("Updated to Free tier", "បានកំណត់ជាកញ្ចប់ Free"));
+      show(nextVal ? copy("Updated to Premium tier", "បានកំណត់ជាគំរូប្រណីត") : copy("Updated to Free tier", "បានកំណត់ជាគំរូឥតគិតថ្លៃ"));
     } catch (err) {
       setData((current) =>
         (current || []).map((item) => (item.id === template.id ? { ...item, premium: !nextVal } : item))
@@ -317,7 +317,7 @@ export default function AdminTemplatesPage() {
     try {
       await adminManagementService.deleteTemplate(deleteConfirm.id);
       setData((current) => (current || []).filter((item) => item.id !== deleteConfirm.id));
-      show(copy("Template deleted", "បានលុបគំរូសំបុត្រអញ្ជើញរួចរាល់"));
+      show(copy("Template deleted", "បានលុបគំរូធៀបអញ្ជើញរួចរាល់"));
       setDeleteConfirm(null);
     } catch (err) {
       show(err?.message || copy("Could not delete template", "មិនអាចលុបគំរូនេះបានទេ"), "error");
@@ -331,7 +331,7 @@ export default function AdminTemplatesPage() {
       <RefreshStatus active={refreshing} error={Boolean(error && data)} onRetry={reload} />
 
       <AdminPageHeader
-        title={t("nav.templates", copy("Invitation Templates", "គំរូសំបុត្រអញ្ជើញ"))}
+        title={t("nav.templates", copy("Invitation Templates", "គំរូធៀបអញ្ជើញ"))}
         actions={
           <>
             <ActionButton variant="ghost" size="sm" onClick={reload}>
@@ -385,7 +385,7 @@ export default function AdminTemplatesPage() {
               <option value="ALL">{copy("All Categories", "គ្រប់ប្រភេទ")}</option>
               <option value="TRADITIONAL">{copy("Traditional Khmer", "ប្រពៃណីខ្មែរ")}</option>
               <option value="MODERN">{copy("Modern Minimal", "សម័យទំនើប")}</option>
-              <option value="LUXURY">{copy("Luxury Royal", "ប្រណិត")}</option>
+              <option value="LUXURY">{copy("Luxury Royal", "ប្រណីត")}</option>
               <option value="MINIMALIST">{copy("Minimalist", "សាមញ្ញ")}</option>
               <option value="FLORAL">{copy("Floral Garden", "ផ្កាស្រស់")}</option>
               <option value="OTHER">{copy("Other", "ផ្សេងៗ")}</option>
@@ -400,7 +400,7 @@ export default function AdminTemplatesPage() {
             >
               <option value="ALL">{copy("All Tiers", "គ្រប់ប្រភេទតម្លៃ")}</option>
               <option value="FREE">{copy("Free", "ឥតគិតថ្លៃ")}</option>
-              <option value="PREMIUM">{copy("Premium", "ប្រណិត (Premium)")}</option>
+              <option value="PREMIUM">{copy("Premium", "ប្រណីត")}</option>
             </select>
 
             <select
@@ -450,12 +450,12 @@ export default function AdminTemplatesPage() {
       </section>
 
       {loading ? (
-        <Loading layout="template" label={copy("Loading templates...", "កំពុងទាញយកបញ្ជីគំរូសំបុត្រអញ្ជើញ...")} />
+        <Loading layout="template" label={copy("Loading templates...", "កំពុងផ្ទុកបញ្ជីគំរូធៀបអញ្ជើញ...")} />
       ) : error && !data ? (
         <ErrorState message={error} onRetry={reload} />
       ) : filteredTemplates.length === 0 ? (
         <div className="card py-12 text-center space-y-3">
-          <Empty label={copy("No templates match your filters", "រកមិនឃើញគំរូសំបុត្រអញ្ជើញឡើយ")} />
+          <Empty label={copy("No templates match your filters", "រកមិនឃើញគំរូធៀបអញ្ជើញឡើយ")} />
           <div>
             <ActionButton variant="primary" size="sm" onClick={handleOpenCreate}>
               <Plus size={15} aria-hidden="true" />
@@ -520,7 +520,7 @@ export default function AdminTemplatesPage() {
                       <span className="font-semibold uppercase tracking-wide">{template.category || "TRADITIONAL"}</span>
                       <span aria-hidden="true">·</span>
                       <span className={isPremium ? "font-bold text-[var(--ui-theme-gold)]" : "font-medium"}>
-                        {isPremium ? copy("Premium", "Premium") : copy("Free", "ឥតគិតថ្លៃ")}
+                        {isPremium ? copy("Premium", "ប្រណីត") : copy("Free", "ឥតគិតថ្លៃ")}
                       </span>
                       {template.activeVersionNumber != null && (
                         <>
@@ -558,10 +558,10 @@ export default function AdminTemplatesPage() {
                       disabled={isBusy}
                       onClick={() => handleTogglePremium(template)}
                       className="inline-flex items-center gap-1 font-semibold hover:text-[var(--ka-text)] cursor-pointer"
-                      title={isPremium ? copy("Switch to Free", "ប្ដូរទៅឥតគិតថ្លៃ") : copy("Switch to Premium", "ប្ដូរទៅ Premium")}
+                      title={isPremium ? copy("Switch to Free", "ប្ដូរទៅឥតគិតថ្លៃ") : copy("Switch to Premium", "ប្ដូរទៅគំរូប្រណីត")}
                     >
                       {isPremium ? <Crown size={12} className="text-[var(--ui-theme-gold)]" aria-hidden="true" /> : <Gift size={12} aria-hidden="true" />}
-                      <span>{isPremium ? copy("Pro tier", "កម្រិត Pro") : copy("Free tier", "ឥតគិតថ្លៃ")}</span>
+                      <span>{isPremium ? copy("Pro tier", "កម្រិតប្រណីត") : copy("Free tier", "ឥតគិតថ្លៃ")}</span>
                     </button>
                     {catalogCode && isActive && (
                       <a
@@ -585,7 +585,7 @@ export default function AdminTemplatesPage() {
                       title={copy("Open in Studio", "បើកក្នុងស្ទូឌីយោ")}
                     >
                       <Edit3 size={13} aria-hidden="true" />
-                      <span>{copy("Edit in Studio", "កែក្នុង Studio")}</span>
+                      <span>{copy("Edit in Studio", "កែក្នុងស្ទូឌីយោ")}</span>
                     </button>
 
                     <div className="flex items-center gap-1 flex-wrap shrink-0">
@@ -661,7 +661,7 @@ export default function AdminTemplatesPage() {
             <table className="data">
               <thead>
                 <tr>
-                  <th>{copy("Template", "គំរូសំបុត្រអញ្ជើញ")}</th>
+                  <th>{copy("Template", "គំរូធៀបអញ្ជើញ")}</th>
                   <th>{copy("Category", "ប្រភេទ")}</th>
                   <th>{copy("Tier", "កញ្ចប់")}</th>
                   <th>{copy("Status", "ស្ថានភាព")}</th>
@@ -1015,12 +1015,12 @@ export default function AdminTemplatesPage() {
       <ConfirmDialog
         open={Boolean(deleteConfirm)}
         danger
-        title={copy("Delete template?", "លុបគំរូសំបុត្រអញ្ជើញ?")}
+        title={copy("Delete template?", "លុបគំរូធៀបអញ្ជើញ?")}
         description={
           deleteConfirm
             ? copy(
                 `Remove "${deleteConfirm.name}" (#${deleteConfirm.id})? Existing user invitations stay intact; this action is recorded in the audit log.`,
-                `តើអ្នកពិតជាចង់លុបគំរូ "${deleteConfirm.name}" (#${deleteConfirm.id}) មែនទេ? សកម្មភាពនេះត្រូវបានកត់ត្រាក្នុងប្រព័ន្ធសវនកម្ម។`
+                `បញ្ជាក់ការលុបគំរូ "${deleteConfirm.name}" (#${deleteConfirm.id})? សកម្មភាពនេះនឹងត្រូវកត់ត្រាទុកក្នុងកំណត់ត្រាសវនកម្ម។`
               )
             : ""
         }

@@ -14,7 +14,7 @@ export const MUSIC_TRACKS = [
     {
         id: "waiting-day",
         name: "ថ្ងៃដែលរង់ចាំ",
-        description: "បទភ្លេងគំរូសម្រាប់សន្លឹកការខ្មែរ",
+        description: "បទភ្លេងគំរូសម្រាប់ធៀបការខ្មែរ",
         url: waitingDay,
     },
     {

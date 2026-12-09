@@ -311,7 +311,7 @@ export default function GuestsPage() {
     const eventTitle = backendInvitation?.title || draftMatch?.title || "wedding";
     const success = exportGuestsToCsv(guests, eventTitle);
     if (success) {
-      toast.success(t ? t("exportSuccess") : "បានទាញយកបញ្ជីភ្ញៀវដោយជោគជ័យ (CSV)");
+      toast.success(t ? t("exportSuccess") : "បានទាញយកបញ្ជីភ្ញៀវ (CSV) រួចរាល់");
     }
   };
 

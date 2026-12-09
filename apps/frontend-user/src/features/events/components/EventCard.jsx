@@ -264,8 +264,8 @@ export function EventCard({
             <AlertCircle size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
             <p style={{ margin: 0, flex: 1 }}>
               {premiumAccessRequired
-                ? (en ? "Premium access required to save this template." : "ត្រូវការសិទ្ធិបុព្វលាភ ដើម្បីរក្សាទុកគំរូនេះ។")
-                : (en ? "Changes are stored on this device. Open the invitation to review and save them online." : "ការកែប្រែបានរក្សាទុកក្នុងឧបករណ៍នេះ។ បើកសំបុត្រអញ្ជើញដើម្បីពិនិត្យ និងរក្សាទុកលើអ៊ីនធឺណិត។")}
+                ? (en ? "Premium access required to save this template." : "ត្រូវការកញ្ចប់ ឬសិទ្ធិប្រណីត ដើម្បីរក្សាទុកគំរូនេះ។")
+                : (en ? "Changes are stored on this device. Open the invitation to review and save them online." : "ការកែប្រែត្រូវបានរក្សាទុកលើឧបករណ៍នេះ។ សូមបើកធៀបអញ្ជើញ ដើម្បីពិនិត្យ និងរក្សាទុកលើប្រព័ន្ធ។")}
             </p>
             {onReviewAccess && (
               <button

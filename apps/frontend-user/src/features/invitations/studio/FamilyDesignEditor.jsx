@@ -183,7 +183,7 @@ export function MonogramEditor({ value, onChange, entitled, supported, english =
     setExportStatus(isEn ? 'Preparing monogram…' : 'កំពុងរៀបចំតែម…');
     try {
       await exportVector(preview.current.querySelector('svg'), { format, name: 'decorative-couple-monogram', color: config.color });
-      setExportStatus(isEn ? `${format.toUpperCase()} monogram exported.` : `បានទាញយកតែម ${format.toUpperCase()} ដោយជោគជ័យ។`);
+      setExportStatus(isEn ? `${format.toUpperCase()} monogram exported.` : `បានទាញយកតែម ${format.toUpperCase()} រួចរាល់។`);
     } catch (error) {
       console.error('Monogram export error:', error);
       setExportStatus(isEn ? 'Could not export monogram. Please try again.' : 'មិនអាចទាញយកតែមបានទេ សូមព្យាយាមម្ដងទៀត។');
@@ -192,7 +192,7 @@ export function MonogramEditor({ value, onChange, entitled, supported, english =
 
   return (
     <section className="studio-design-panel">
-      <h4>{isEn ? 'Couple monogram · Premium' : 'តែមអក្សរកាត់គូស្នេហ៍ · Premium'}</h4>
+      <h4>{isEn ? 'Couple monogram · Premium' : 'តែមអក្សរកាត់គូស្នេហ៍ · ប្រណីត'}</h4>
       <p>
         {isEn
           ? 'Decorative artwork stays separate from your names and guest identity. Enter your own initials or text.'

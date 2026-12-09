@@ -614,7 +614,7 @@ function WeddingTemplateExperience({
     }, [unifiedMode, customSections, content.enabledSections]);
 
     if (DedicatedComponent && !isExplicitSectionsMode) {
-        return <Suspense fallback={<PageSkeleton layout="public" label="កំពុងផ្ទុកសន្លឹកការ… / Loading invitation…" />}><>{createElement(DedicatedTemplateRenderer, {
+        return <Suspense fallback={<PageSkeleton layout="public" label="កំពុងផ្ទុកធៀបអញ្ជើញ… / Loading invitation…" />}><>{createElement(DedicatedTemplateRenderer, {
             component: DedicatedComponent,
             tpl: content,
             content,
@@ -661,7 +661,7 @@ function WeddingTemplateExperience({
                             <span>{backLabel}</span>
                         </Link>
                         <div className="tx-preview-topbar__meta">
-                            <span className="tx-preview-topbar__name">{tpl?.name || content?.title || "គំរូសន្លឹកការ"}</span>
+                            <span className="tx-preview-topbar__name">{tpl?.name || content?.title || "គំរូធៀបអញ្ជើញ"}</span>
                             {tpl?.isPremium ? (
                                 <span className="tx-preview-topbar__badge tx-preview-topbar__badge--premium">Premium</span>
                             ) : (

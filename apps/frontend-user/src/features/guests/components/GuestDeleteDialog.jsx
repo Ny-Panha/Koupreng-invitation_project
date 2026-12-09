@@ -17,7 +17,7 @@ export default function GuestDeleteDialog({
       message={
         t
           ? t("deleteConfirmMsg", { name: guest?.name || "ភ្ញៀវ" })
-          : `តើអ្នកពិតជាចង់លុបឈ្មោះ "${guest?.name || "ភ្ញៀវ"}" ចេញពីបញ្ជីឬ?`
+          : `លុបឈ្មោះ "${guest?.name || "ភ្ញៀវ"}" ចេញពីបញ្ជីឬ?`
       }
       confirmLabel={t ? t("delete") : "លុប"}
       cancelLabel={t ? t("cancel") : "បោះបង់"}

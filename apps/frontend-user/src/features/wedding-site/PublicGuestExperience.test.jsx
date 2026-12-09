@@ -246,7 +246,7 @@ describe("Phase 08 Public Guest Experience & Photo Mapping", () => {
 
     // Initial loading or not found state
     expect(
-      await screen.findByText(/រកសន្លឹកការមិនឃើញ|សន្លឹកការមិនទាន់បានផ្សព្វផ្សាយ|Loading/i)
+      await screen.findByText(/រកធៀបអញ្ជើញមិនឃើញ|ធៀបអញ្ជើញមិនទាន់បានផ្សាយ|Loading/i)
     ).toBeInTheDocument();
   });
 });
@@ -262,7 +262,7 @@ describe("Phase 16 public guest authority", () => {
       state: { backTo: "/dashboard" },
     });
 
-    await screen.findByRole("heading", { name: /Invitation unavailable|រកសន្លឹកការមិនឃើញ/ });
+    await screen.findByRole("heading", { name: /Invitation unavailable|រកធៀបអញ្ជើញមិនឃើញ/ });
     await waitFor(() => expect(mocks.listMine).toHaveBeenCalled());
     // The old code treated state.backTo === "/dashboard" as ownership.
     expect(container.querySelector('a[href="/dashboard"]')).toBeNull();
@@ -289,7 +289,7 @@ describe("Phase 16 public guest authority", () => {
 
     const { container } = renderPublicRoute("/w/local-leak");
 
-    await screen.findByRole("heading", { name: /Invitation unavailable|រកសន្លឹកការមិនឃើញ/ });
+    await screen.findByRole("heading", { name: /Invitation unavailable|រកធៀបអញ្ជើញមិនឃើញ/ });
     expect(container.querySelector('[data-testid="public-template"]')).toBeNull();
     expect(screen.queryByText("Local Leak Title")).toBeNull();
     expect(screen.queryByText("Leak Groom")).toBeNull();

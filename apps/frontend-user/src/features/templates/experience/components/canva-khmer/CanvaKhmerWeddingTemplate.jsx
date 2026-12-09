@@ -584,7 +584,7 @@ function CanvaKhmerGift({ content }) {
 function CanvaKhmerDemoRsvp({ useTemplateLink }) {
     const [completed, setCompleted] = useState(false);
     return (
-        <form className="ck-demo-rsvp" onSubmit={(event) => { event.preventDefault(); setCompleted(true); }} aria-label="គំរូ RSVP សម្រាប់សន្លឹកការ">
+        <form className="ck-demo-rsvp" onSubmit={(event) => { event.preventDefault(); setCompleted(true); }} aria-label="គំរូ RSVP សម្រាប់ធៀបអញ្ជើញ">
             <DemoRsvpNotice completed={completed} />
             <div className="ck-demo-rsvp__grid">
                 <label><InvitationLabel value={"ឈ្មោះភ្ញៀវ"} /><input type="text" placeholder="បញ្ចូលឈ្មោះរបស់អ្នក" />

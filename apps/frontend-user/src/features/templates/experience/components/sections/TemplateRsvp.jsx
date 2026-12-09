@@ -27,7 +27,7 @@ const TemplateRsvp = forwardRef(function TemplateRsvp({ useTemplateLink, languag
                         <p className="tx-section__lead">
                             {lang === "en"
                                 ? "Demo only. These sample fields do not send or save a response. Guests RSVP on your published invitation."
-                                : "នេះជាគំរូបង្ហាញប៉ុណ្ណោះ។ ព័ត៌មាននេះមិនត្រូវបានផ្ញើ ឬរក្សាទុកទេ។ ភ្ញៀវឆ្លើយតបនៅលើសន្លឹកការដែលបានផ្សព្វផ្សាយ។"}
+                                : "នេះជាគំរូបង្ហាញប៉ុណ្ណោះ។ ព័ត៌មាននេះមិនត្រូវបានផ្ញើ ឬរក្សាទុកទេ។ ភ្ញៀវឆ្លើយតបនៅលើធៀបអញ្ជើញដែលបានផ្សាយ។"}
                         </p>
                     </TemplateReveal>
                 </header>

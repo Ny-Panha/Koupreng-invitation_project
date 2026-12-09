@@ -14,20 +14,20 @@ export default function AuthLayout({ children, variant = "default" }) {
   const isRegister = variant === "register";
 
   const asideKicker = isRegister
-    ? copy("ចាប់ផ្តើមរឿងរ៉ាវរបស់អ្នក", "Begin Your Celebration")
-    : copy("រោងចក្រសំបុត្រអញ្ជើញឌីជីថលខ្មែរ", "Khmer Digital Atelier");
+    ? copy("ចាប់ផ្ដើមរឿងរ៉ាវស្នេហារបស់អ្នក", "Begin Your Celebration")
+    : copy("ស្ទូឌីយ៉ូធៀបអញ្ជើញឌីជីថលខ្មែរ", "Khmer Digital Atelier");
 
   const asideHeading = isRegister
-    ? copy("បង្កើតគណនី ដើម្បីរចនា\nសំបុត្រអញ្ជើញដ៏មានអត្ថន័យ", "Craft your signature\nwedding invitation today.")
-    : copy("សិល្បៈនៃការអញ្ជើញ\nសម្រាប់ពិធីមង្គលការដ៏ឧត្តុង្គឧត្តម", "Every celebration begins with an heirloom welcome.");
+    ? copy("បង្កើតគណនី ដើម្បីរចនា\nធៀបអញ្ជើញដ៏មានន័យ", "Craft your signature\nwedding invitation today.")
+    : copy("រាល់ពិធីមង្គល\nចាប់ផ្ដើមដោយការអញ្ជើញដ៏ថ្លៃថ្នូរ", "Every celebration begins with an heirloom welcome.");
 
   const asideDesc = isRegister
     ? copy(
-        "ជ្រើសរើសគំរូប្រណិត បន្ថែមរូបថត និងកម្មវិធីពិធី ហើយផ្ញើតំណភ្ជាប់ជូនភ្ញៀវបានភ្លាមៗ។",
+        "ជ្រើសរើសគំរូប្រណីត បន្ថែមរូបថត និងកម្មវិធីពិធី រួចផ្ញើតំណភ្ជាប់ជូនភ្ញៀវកិត្តិយសបានភ្លាមៗ។",
         "Choose a curated Khmer-English template, personalize your story, and share guest links via Telegram or web."
       )
     : copy(
-        "គ្រប់គ្រងសំបុត្រអញ្ជើញ បញ្ជីភ្ញៀវ តុអាហារ ចំណងដៃ និងការស្កេន QR ចូលរួមក្នុងវេទិកាតែមួយ។",
+        "គ្រប់គ្រងធៀបអញ្ជើញ បញ្ជីភ្ញៀវ តុអង្គុយ ចំណងដៃ និងការស្កេន QR ចូលពិធីនៅកន្លែងតែមួយ។",
         "Design Khmer-English wedding invitations, track RSVPs, arrange tables, and greet guests smoothly from one studio."
       );
 
@@ -53,7 +53,7 @@ export default function AuthLayout({ children, variant = "default" }) {
             <div className="auth-editorial-vignette">
               <div className="auth-editorial-vignette-badge">
                 <Sparkles size={13} />
-                <span>{isRegister ? copy("គំរូប្រពៃណី & ទំនើប", "Heritage & Modern") : copy("ស្ទូឌីយ៉ូម្ចាស់កម្មវិធី", "Host Studio")}</span>
+                <span>{isRegister ? copy("គំរូប្រពៃណី និងទំនើប", "Heritage & Modern") : copy("កន្លែងរៀបចំពិធី", "Host Studio")}</span>
               </div>
               <p className="auth-editorial-vignette-title">
                 {isRegister

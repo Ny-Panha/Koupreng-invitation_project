@@ -223,7 +223,7 @@ function draftWithRemoteMedia(draft, media) {
 
 export function validateDraftForPublish(draft) {
   const missing = [];
-  if (!draft?.templateId) missing.push("គំរូសន្លឹកការ");
+  if (!draft?.templateId) missing.push("គំរូធៀបអញ្ជើញ");
   if (!draft?.couple?.groom?.trim()) missing.push("ឈ្មោះកូនកំលោះ");
   if (!draft?.couple?.bride?.trim()) missing.push("ឈ្មោះកូនក្រមុំ");
   if (!draft?.event?.date) missing.push("ថ្ងៃកម្មវិធី");

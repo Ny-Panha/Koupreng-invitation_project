@@ -237,7 +237,7 @@ export default function AdminUsersPage() {
               aria-pressed={maskEmails}
             >
               <Eye size={14} aria-hidden="true" />
-              <span>{maskEmails ? (en ? "Show contacts" : "បង្ហាញព័ត៌មានទំនាក់ទំនង") : (en ? "Mask PII" : "បិទបាំង PII")}</span>
+              <span>{maskEmails ? (en ? "Show contacts" : "បង្ហាញព័ត៌មានទំនាក់ទំនង") : (en ? "Mask PII" : "លាក់ព័ត៌មានផ្ទាល់ខ្លួន")}</span>
             </ActionButton>
             <ActionButton variant="ghost" size="sm" onClick={handleExport} disabled={!users.length}>
               <Download size={14} aria-hidden="true" />
@@ -608,7 +608,7 @@ export default function AdminUsersPage() {
                 <p className="text-xs text-[var(--ui-theme-muted)]">
                   {en
                     ? "Suspension revokes access tokens immediately while preserving invitations, orders, and audit records."
-                    : "ការផ្អាកគណនីនឹងដកសិទ្ធិចូលប្រើភ្លាមៗ ប៉ុន្តែរក្សាទុកសំបុត្រអញ្ជើញ និងប្រវត្តិទូទាត់។"}
+                    : "ការផ្អាកគណនីនឹងដកសិទ្ធិចូលប្រើភ្លាមៗ ប៉ុន្តែរក្សាទុកធៀបអញ្ជើញ និងប្រវត្តិទូទាត់។"}
                 </p>
                 <div className="pt-1">
                   {inspectedUser.active ? (
@@ -651,10 +651,10 @@ export default function AdminUsersPage() {
             ? confirmModal.action === "deactivate"
               ? en
                 ? `Are you sure you want to deactivate "${confirmModal.user.fullName || confirmModal.user.email}"? They will lose access immediately.`
-                : `តើអ្នកពិតជាចង់បិទដំណើរការ "${confirmModal.user.fullName || confirmModal.user.email}" មែនទេ? គណនីនេះនឹងបាត់បង់សិទ្ធិចូលភ្លាមៗ។`
+                : `បញ្ជាក់ការបិទដំណើរការគណនី "${confirmModal.user.fullName || confirmModal.user.email}"? គណនីនេះនឹងបាត់បង់សិទ្ធិចូលប្រើប្រាស់ភ្លាមៗ។`
               : en
               ? `Are you sure you want to activate "${confirmModal.user.fullName || confirmModal.user.email}"?`
-              : `តើអ្នកពិតជាចង់បើកដំណើរការ "${confirmModal.user.fullName || confirmModal.user.email}" ឡើងវិញមែនទេ?`
+              : `បញ្ជាក់ការបើកដំណើរការគណនី "${confirmModal.user.fullName || confirmModal.user.email}" ឡើងវិញ?`
             : ""
         }
         summaryRows={

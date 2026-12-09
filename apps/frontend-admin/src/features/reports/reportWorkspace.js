@@ -53,7 +53,7 @@ const copy = {
     "Selects events by their scheduled event date.",
   ],
   publishedAtHint: [
-    "ប្រើថ្ងៃផ្សាយសំបុត្រអញ្ជើញ។",
+    "ប្រើថ្ងៃផ្សាយធៀបអញ្ជើញ។",
     "Uses the invitation publication date.",
   ],
   confirmedAtHint: [
@@ -217,7 +217,7 @@ const statuses = {
   CORPORATE: ["កម្មវិធីក្រុមហ៊ុន", "Corporate"],
   HOUSEWARMING: ["ឡើងផ្ទះថ្មី", "Housewarming"],
   OTHER: ["ផ្សេងៗ", "Other"],
-  TEMPLATE: ["គំរូសំបុត្រអញ្ជើញ", "Template"],
+  TEMPLATE: ["គំរូធៀបអញ្ជើញ", "Template"],
   SUBSCRIPTION: ["សមាជិកភាព", "Subscription"],
   FREE: ["ឥតគិតថ្លៃ", "Free"],
   PREMIUM: ["ពិសេស", "Premium"],

@@ -129,7 +129,7 @@ export default function TemplateDemoPage({ backLink, backLabel, primaryCtaLabel 
     const knownLocal = TEMPLATES.some((item) => [item.id, item.code, item.slug].includes(knownId));
     if (unavailable || (!remoteTpl && !knownLocal)) {
         if (loading) return <PageSkeleton layout="public" label="កំពុងផ្ទុកគំរូ… / Loading template…" />;
-        return <main className="public-state"><h1>រកគំរូមិនឃើញ / Template unavailable</h1><Link to={backLink || "/templates"} style={{ display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "0 16px" }}>{backLabel || "មើលគំរូសន្លឹកការ / Browse templates"}</Link></main>;
+        return <main className="public-state"><h1>រកគំរូមិនឃើញ / Template unavailable</h1><Link to={backLink || "/templates"} style={{ display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "0 16px" }}>{backLabel || "មើលគំរូធៀបអញ្ជើញ / Browse templates"}</Link></main>;
     }
 
     return (

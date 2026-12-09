@@ -212,8 +212,8 @@ export default function AdminNotificationsPage() {
       />
 
       <div className="notification-dispatch-grid">
-        <aside className="notification-channels" aria-label={en ? "Dispatch channels" : "ប៉ុស្តិ៍ផ្ញើ"}>
-          <h2>{en ? "Channels" : "ប៉ុស្តិ៍"}</h2>
+        <aside className="notification-channels" aria-label={en ? "Dispatch channels" : "មធ្យោបាយផ្ញើ"}>
+          <h2>{en ? "Channels" : "មធ្យោបាយផ្ញើ"}</h2>
           {[
             ["ALL", Bell, en ? "All dispatches" : "ការផ្ញើទាំងអស់", channelMetrics.total],
             ["TELEGRAM", Bot, "Telegram", channelMetrics.telegram],
@@ -447,7 +447,7 @@ export default function AdminNotificationsPage() {
                 onChange={(e) => setField("type", e.target.value)}
               >
                 <option value="SYSTEM_ALERT">{en ? "System Alert" : "ការជូនដំណឹងប្រព័ន្ធ"}</option>
-                <option value="ADMIN_NOTICE">{en ? "Admin Notice" : "សេចក្តីជូនដំណឹង Admin"}</option>
+                <option value="ADMIN_NOTICE">{en ? "Admin Notice" : "សេចក្ដីជូនដំណឹងពីអ្នកគ្រប់គ្រង"}</option>
               </select>
             </div>
 
@@ -462,9 +462,9 @@ export default function AdminNotificationsPage() {
                 disabled={busy}
                 onChange={(e) => setField("channel", e.target.value)}
               >
-                <option value="SYSTEM">{en ? "System (In-App)" : "ប្រព័ន្ធក្នុងកម្មវិធី (System)"}</option>
-                <option value="EMAIL">{en ? "Email Delivery" : "ផ្ញើតាមអ៊ីមែល (Email)"}</option>
-                <option value="TELEGRAM">{en ? "Telegram Merchant Alert" : "Telegram Alert"}</option>
+                <option value="SYSTEM">{en ? "System (In-App)" : "ប្រព័ន្ធក្នុងកម្មវិធី"}</option>
+                <option value="EMAIL">{en ? "Email Delivery" : "ផ្ញើតាមអ៊ីមែល"}</option>
+                <option value="TELEGRAM">{en ? "Telegram Merchant Alert" : "សារជូនដំណឹង Telegram"}</option>
               </select>
             </div>
 
@@ -548,9 +548,9 @@ export default function AdminNotificationsPage() {
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-[var(--ka-radius-md)] border border-[var(--ka-border-subtle)] bg-[var(--ka-surface-2)] p-3">
             <dt className="text-[var(--ka-text-muted)] font-medium">{en ? "Title" : "ចំណងជើង"}</dt>
             <dd className="text-right font-semibold text-[var(--ka-text)]">{form.title}</dd>
-            <dt className="text-[var(--ka-text-muted)] font-medium">{en ? "Type / Channel" : "ប្រភេទ / ប៉ុស្តិ៍"}</dt>
+            <dt className="text-[var(--ka-text-muted)] font-medium">{en ? "Type / Channel" : "ប្រភេទ / មធ្យោបាយ"}</dt>
             <dd className="text-right font-mono text-[var(--ka-text)]">{form.type} · {form.channel}</dd>
-            <dt className="text-[var(--ka-text-muted)] font-medium">{en ? "Audience" : "ទស្សនិកជន"}</dt>
+            <dt className="text-[var(--ka-text-muted)] font-medium">{en ? "Audience" : "អ្នកទទួល"}</dt>
             <dd className="text-right font-semibold text-[var(--ka-text)]">
               {en ? "All Active Platform Users" : "អ្នកប្រើប្រាស់សកម្មទាំងអស់"}
             </dd>

@@ -115,7 +115,7 @@ export default function CommandPalette({
       {
         id: "report:templates",
         group: en ? "Report Center" : "មជ្ឈមណ្ឌលរបាយការណ៍",
-        label: en ? "Template performance analytics" : "របាយការណ៍គំរូសំបុត្រអញ្ជើញ",
+        label: en ? "Template performance analytics" : "របាយការណ៍គំរូធៀបអញ្ជើញ",
         hint: "/reports?report=templates",
         icon: Sparkles,
         run: () => navigate("/reports?report=templates"),

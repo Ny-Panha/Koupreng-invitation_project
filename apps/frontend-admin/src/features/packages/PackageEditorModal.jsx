@@ -199,7 +199,7 @@ export default function PackageEditorModal({
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label htmlFor="package-code" className="text-xs font-semibold">
-                      {t("packages.packageCodeLabel", "កូដសម្គាល់ (Code)")} <span className="text-rose-500">*</span>
+                      {t("packages.packageCodeLabel", "កូដសម្គាល់")} <span className="text-rose-500">*</span>
                     </label>
                     {!editingId && (
                       <span className="text-[10px] text-[var(--ui-theme-gold)] font-semibold">Auto-generated</span>
@@ -218,7 +218,7 @@ export default function PackageEditorModal({
 
               <div>
                 <label htmlFor="package-description" className="block text-xs font-semibold mb-1.5">
-                  {t("packages.descriptionLabel", "៣. ការពិពណ៌នាសង្ខេប (Description)")}
+                  {t("packages.descriptionLabel", "៣. ការពិពណ៌នាសង្ខេប")}
                 </label>
                 <textarea
                   id="package-description"
@@ -236,7 +236,7 @@ export default function PackageEditorModal({
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-semibold">{t("packages.pricingLabel", "៤. តម្លៃកញ្ចប់ (Pricing)")}</label>
+                  <label className="text-xs font-semibold">{t("packages.pricingLabel", "៤. តម្លៃកញ្ចប់")}</label>
                   <button
                     type="button"
                     onClick={() => setField("price", "0.00")}
@@ -247,8 +247,8 @@ export default function PackageEditorModal({
                     }`}
                   >
                     {Number(form.price) === 0
-                      ? t("packages.freePackageOpt", "កញ្ចប់ឥតគិតថ្លៃ (Free $0)")
-                      : t("packages.setFreeOpt", "កំណត់ជា Free ($0)")}
+                      ? t("packages.freePackageOpt", "កញ្ចប់ឥតគិតថ្លៃ ($0)")
+                      : t("packages.setFreeOpt", "កំណត់ជាឥតគិតថ្លៃ ($0)")}
                   </button>
                 </div>
 
@@ -276,7 +276,7 @@ export default function PackageEditorModal({
 
               <div>
                 <label className="block text-xs font-semibold mb-1.5">
-                  {t("packages.billingIntervalLabel", "៥. របៀបបង់ប្រាក់ (Billing Interval)")}
+                  {t("packages.billingIntervalLabel", "៥. របៀបបង់ប្រាក់")}
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {INTERVALS.map((int) => {
@@ -306,7 +306,7 @@ export default function PackageEditorModal({
 
               <div>
                 <label className="block text-xs font-semibold mb-1.5">
-                  {t("packages.durationOrderLabel", "៦. សុពលភាព និងលំដាប់បង្ហាញ (Duration & Sort Order)")}
+                  {t("packages.durationOrderLabel", "៦. សុពលភាព និងលំដាប់បង្ហាញ")}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
@@ -338,7 +338,7 @@ export default function PackageEditorModal({
                       placeholder="0"
                     />
                     <span className="text-[10px] text-[var(--ui-theme-muted)] mt-1 block">
-                      {t("packages.sortOrderSub", "លេខលំដាប់បង្ហាញ (Sort Order)")}
+                      {t("packages.sortOrderSub", "លេខលំដាប់បង្ហាញ")}
                     </span>
                   </div>
                 </div>
@@ -348,7 +348,7 @@ export default function PackageEditorModal({
                 <label className="block text-xs font-semibold mb-1.5">
                   {t(
                     "packages.visibilityLabel",
-                    lang === "en" ? "7. Public Catalog Visibility" : "៧. ការបង្ហាញជាសាធារណៈ (Public Pricing)"
+                    lang === "en" ? "7. Public Catalog Visibility" : "៧. ការបង្ហាញលើទំព័រតម្លៃសាធារណៈ"
                   )}
                 </label>
                 <PlanToggleSwitch
@@ -362,7 +362,7 @@ export default function PackageEditorModal({
                   sublabel={
                     lang === "en"
                       ? "Allow anonymous visitors to view this package without logging in"
-                      : "អនុញ្ញាតឱ្យភ្ញៀវទូទៅមើលឃើញកញ្ចប់នេះដោយមិនបាច់ Login"
+                      : "អនុញ្ញាតឱ្យភ្ញៀវទូទៅមើលឃើញកញ្ចប់នេះដោយមិនបាច់ចូលគណនី"
                   }
                   icon={Globe}
                 />
@@ -374,7 +374,7 @@ export default function PackageEditorModal({
             <div className="space-y-4">
               <div className="p-3.5 rounded-xl bg-[var(--ui-theme-gold-soft)] border border-[color-mix(in_srgb,var(--ui-theme-gold)_28%,transparent)] text-xs flex items-center gap-2.5">
                 <Info className="h-4 w-4 shrink-0 text-[var(--ui-theme-gold)]" />
-                <span>{t("packages.quotaBanner", "កំណត់កូតា និងទំហំផ្ទុកសម្រាប់គណនី User ដែលប្រើប្រាស់កញ្ចប់នេះ។")}</span>
+                <span>{t("packages.quotaBanner", "កំណត់កូតា និងទំហំផ្ទុកសម្រាប់គណនីអ្នកប្រើប្រាស់ដែលប្រើកញ្ចប់នេះ។")}</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -382,9 +382,9 @@ export default function PackageEditorModal({
                   [
                     "maxInvitations",
                     Mail,
-                    t("packages.quotaMaxInvites", "ចំនួនសំបុត្រអញ្ជើញអតិបរមា"),
-                    t("packages.quotaMaxInvitesSub", "ចំនួនសំបុត្រអញ្ជើញដែល User អាចបង្កើតបាន"),
-                    t("packages.invitationsCount", "សំបុត្រ"),
+                    t("packages.quotaMaxInvites", "ចំនួនធៀបអញ្ជើញអតិបរមា"),
+                    t("packages.quotaMaxInvitesSub", "ចំនួនធៀបអញ្ជើញដែលអ្នកប្រើប្រាស់អាចបង្កើតបាន"),
+                    t("packages.invitationsCount", "ច្បាប់"),
                     "1, 10, 50",
                   ],
                   [
@@ -398,8 +398,8 @@ export default function PackageEditorModal({
                   [
                     "maxGuestsPerInvitation",
                     Users,
-                    t("packages.quotaPerInvite", "ភ្ញៀវក្នុង១សំបុត្រអញ្ជើញ"),
-                    t("packages.quotaPerInviteSub", "ចំនួនភ្ញៀវអតិបរមាក្នុងសំបុត្រនីមួយៗ"),
+                    t("packages.quotaPerInvite", "ភ្ញៀវក្នុង១ធៀបអញ្ជើញ"),
+                    t("packages.quotaPerInviteSub", "ចំនួនភ្ញៀវអតិបរមាក្នុងធៀបនីមួយៗ"),
                     t("packages.guestsCount", "នាក់"),
                     "40, 100",
                   ],
@@ -407,7 +407,7 @@ export default function PackageEditorModal({
                     "maxTeamMembers",
                     Users,
                     t("packages.quotaTeam", "សមាជិកក្រុមជំនួយការ"),
-                    t("packages.quotaTeamSub", "ចំនួន Team members អាចសហការគ្នាបាន"),
+                    t("packages.quotaTeamSub", "ចំនួនសមាជិកក្រុមដែលអាចសហការគ្នាបាន"),
                     lang === "en" ? "members" : "នាក់",
                     "1, 5",
                   ],
@@ -448,10 +448,10 @@ export default function PackageEditorModal({
                 <PlanToggleSwitch
                   checked={Boolean(form.active)}
                   onChange={(val) => setField("active", val)}
-                  label={t("packages.statusActiveLabel", "ស្ថានភាពដំណើរការ (Status: Active)")}
+                  label={t("packages.statusActiveLabel", "ស្ថានភាពដំណើរការ")}
                   sublabel={
                     form.active
-                      ? t("packages.statusActiveSub", "កញ្ចប់នេះកំពុងផ្សាយផ្ទាល់ User អាចមើលឃើញ និងទិញបាន")
+                      ? t("packages.statusActiveSub", "កញ្ចប់នេះកំពុងបើកដំណើរការ អ្នកប្រើប្រាស់អាចមើលឃើញ និងទិញបាន")
                       : t("packages.statusInactiveSub", "កញ្ចប់នេះត្រូវបានលាក់បណ្ដោះអាសន្ន")
                   }
                   icon={Power}
@@ -459,7 +459,7 @@ export default function PackageEditorModal({
               </div>
 
               <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--ui-theme-muted)] px-1 pt-1">
-                {t("packages.featureSwitches", "សិទ្ធិប្រើប្រាស់មុខងារនីមួយៗ (Feature Switches)")}
+                {t("packages.featureSwitches", "សិទ្ធិប្រើប្រាស់មុខងារនីមួយៗ")}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

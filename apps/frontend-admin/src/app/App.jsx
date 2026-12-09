@@ -34,20 +34,20 @@ function AdminTitleAndFocus() {
   const isEn = lang === "en";
 
   useEffect(() => {
-    let title = isEn ? "Admin Dashboard | Koupreng" : "ផ្ទាំងគ្រប់គ្រង Admin | គូព្រេង";
-    if (pathname.includes("/users/")) title = isEn ? "User Detail | Koupreng Admin" : "ព័ត៌មានលម្អិតអ្នកប្រើប្រាស់ | គូព្រេង Admin";
-    else if (pathname.startsWith("/users")) title = isEn ? "Users Management | Koupreng Admin" : "គ្រប់គ្រងអ្នកប្រើប្រាស់ | គូព្រេង Admin";
-    else if (pathname.startsWith("/invitations")) title = isEn ? "Events & Invitations | Koupreng Admin" : "កម្មវិធី និងសំបុត្រអញ្ជើញ | គូព្រេង Admin";
-    else if (pathname.startsWith("/templates")) title = isEn ? "Template Studio | Koupreng Admin" : "គ្រប់គ្រងគំរូសំបុត្រអញ្ជើញ | គូព្រេង Admin";
-    else if (pathname.startsWith("/payments")) title = isEn ? "Payments & Orders | Koupreng Admin" : "ការទូទាត់ និងការបញ្ជាទិញ | គូព្រេង Admin";
-    else if (pathname.startsWith("/packages")) title = isEn ? "Subscription Packages | Koupreng Admin" : "កញ្ចប់សេវាកម្ម | គូព្រេង Admin";
-    else if (pathname.startsWith("/notifications")) title = isEn ? "Notifications | Koupreng Admin" : "ការជូនដំណឹង | គូព្រេង Admin";
-    else if (pathname.startsWith("/system-logs")) title = isEn ? "System Audit Logs | Koupreng Admin" : "កំណត់ហេតុប្រព័ន្ធ | គូព្រេង Admin";
-    else if (pathname.startsWith("/reports")) title = isEn ? "Platform Reports | Koupreng Admin" : "របាយការណ៍ប្រព័ន្ធ | គូព្រេង Admin";
-    else if (pathname.startsWith("/operations")) title = isEn ? "Platform Operations | Koupreng Admin" : "ប្រតិបត្តិការប្រព័ន្ធ | គូព្រេង Admin";
-    else if (pathname.startsWith("/support")) title = isEn ? "Support Queue | Koupreng Admin" : "មជ្ឈមណ្ឌលគាំទ្រ | គូព្រេង Admin";
-    else if (pathname.startsWith("/dev/api-monitor")) title = isEn ? "API Monitor | Koupreng Admin" : "ត្រួតពិនិត្យ API | គូព្រេង Admin";
-    else if (pathname.startsWith("/login")) title = isEn ? "Admin Login | Koupreng" : "ចូលប្រព័ន្ធ Admin | គូព្រេង";
+    let title = isEn ? "Admin Dashboard | Koupreng" : "ផ្ទាំងគ្រប់គ្រង | រដ្ឋបាលគូព្រេង";
+    if (pathname.includes("/users/")) title = isEn ? "User Detail | Koupreng Admin" : "ព័ត៌មានលម្អិតអតិថិជន | រដ្ឋបាលគូព្រេង";
+    else if (pathname.startsWith("/users")) title = isEn ? "Users Management | Koupreng Admin" : "គ្រប់គ្រងអតិថិជន | រដ្ឋបាលគូព្រេង";
+    else if (pathname.startsWith("/invitations")) title = isEn ? "Events & Invitations | Koupreng Admin" : "កម្មវិធី និងធៀបអញ្ជើញ | រដ្ឋបាលគូព្រេង";
+    else if (pathname.startsWith("/templates")) title = isEn ? "Template Studio | Koupreng Admin" : "គ្រប់គ្រងគំរូធៀប | រដ្ឋបាលគូព្រេង";
+    else if (pathname.startsWith("/payments")) title = isEn ? "Payments & Orders | Koupreng Admin" : "ការទូទាត់ និងការបញ្ជាទិញ | រដ្ឋបាលគូព្រេង";
+    else if (pathname.startsWith("/packages")) title = isEn ? "Subscription Packages | Koupreng Admin" : "កញ្ចប់សេវាកម្ម | រដ្ឋបាលគូព្រេង";
+    else if (pathname.startsWith("/notifications")) title = isEn ? "Notifications | Koupreng Admin" : "ការជូនដំណឹង | រដ្ឋបាលគូព្រេង";
+    else if (pathname.startsWith("/system-logs")) title = isEn ? "System Audit Logs | Koupreng Admin" : "កំណត់ហេតុប្រព័ន្ធ | រដ្ឋបាលគូព្រេង";
+    else if (pathname.startsWith("/reports")) title = isEn ? "Platform Reports | Koupreng Admin" : "របាយការណ៍ប្រព័ន្ធ | រដ្ឋបាលគូព្រេង";
+    else if (pathname.startsWith("/operations")) title = isEn ? "Platform Operations | Koupreng Admin" : "ប្រតិបត្តិការប្រព័ន្ធ | រដ្ឋបាលគូព្រេង";
+    else if (pathname.startsWith("/support")) title = isEn ? "Support Queue | Koupreng Admin" : "មជ្ឈមណ្ឌលគាំទ្រ | រដ្ឋបាលគូព្រេង";
+    else if (pathname.startsWith("/dev/api-monitor")) title = isEn ? "API Monitor | Koupreng Admin" : "ត្រួតពិនិត្យ API | រដ្ឋបាលគូព្រេង";
+    else if (pathname.startsWith("/login")) title = isEn ? "Admin Login | Koupreng" : "ចូលគណនីអ្នកគ្រប់គ្រង | គូព្រេង";
 
     document.title = title;
   }, [pathname, lang, isEn]);

@@ -44,7 +44,7 @@ describe("LoginPage", () => {
     renderLoginPage();
     expect(screen.getByRole("button", { name: "ចូលគណនី" })).toBeInTheDocument();
     expect(screen.getByLabelText("អ៊ីមែល ឬ លេខទូរស័ព្ទ")).toBeInTheDocument();
-    expect(screen.getByLabelText("លេខសម្ងាត់")).toBeInTheDocument();
+    expect(screen.getByLabelText("ពាក្យសម្ងាត់")).toBeInTheDocument();
 
     // Toggle to EN
     const enButton = screen.getByRole("button", { name: "EN" });
@@ -57,14 +57,14 @@ describe("LoginPage", () => {
 
   it("toggles password visibility with accessible label", () => {
     renderLoginPage();
-    const passwordInput = screen.getByLabelText("លេខសម្ងាត់");
+    const passwordInput = screen.getByLabelText("ពាក្យសម្ងាត់");
     expect(passwordInput).toHaveAttribute("type", "password");
 
-    const toggleBtn = screen.getByRole("button", { name: /បង្ហាញលេខសម្ងាត់/i });
+    const toggleBtn = screen.getByRole("button", { name: /បង្ហាញពាក្យសម្ងាត់/i });
     fireEvent.click(toggleBtn);
     expect(passwordInput).toHaveAttribute("type", "text");
 
-    const hideBtn = screen.getByRole("button", { name: /លាក់លេខសម្ងាត់/i });
+    const hideBtn = screen.getByRole("button", { name: /លាក់ពាក្យសម្ងាត់/i });
     fireEvent.click(hideBtn);
     expect(passwordInput).toHaveAttribute("type", "password");
   });
@@ -82,7 +82,7 @@ describe("LoginPage", () => {
     fireEvent.change(screen.getByLabelText("អ៊ីមែល ឬ លេខទូរស័ព្ទ"), {
       target: { value: "wrong@koupreng.com" },
     });
-    fireEvent.change(screen.getByLabelText("លេខសម្ងាត់"), {
+    fireEvent.change(screen.getByLabelText("ពាក្យសម្ងាត់"), {
       target: { value: "badpassword" },
     });
     fireEvent.click(screen.getByRole("button", { name: "ចូលគណនី" }));
@@ -103,7 +103,7 @@ describe("LoginPage", () => {
     fireEvent.change(screen.getByLabelText("អ៊ីមែល ឬ លេខទូរស័ព្ទ"), {
       target: { value: "staff@koupreng.com" },
     });
-    fireEvent.change(screen.getByLabelText("លេខសម្ងាត់"), {
+    fireEvent.change(screen.getByLabelText("ពាក្យសម្ងាត់"), {
       target: { value: "validpassword" },
     });
     fireEvent.click(screen.getByRole("button", { name: "ចូលគណនី" }));
@@ -124,7 +124,7 @@ describe("LoginPage", () => {
     fireEvent.change(screen.getByLabelText("អ៊ីមែល ឬ លេខទូរស័ព្ទ"), {
       target: { value: "admin@koupreng.com" },
     });
-    fireEvent.change(screen.getByLabelText("លេខសម្ងាត់"), {
+    fireEvent.change(screen.getByLabelText("ពាក្យសម្ងាត់"), {
       target: { value: "correctpassword" },
     });
     fireEvent.click(screen.getByRole("button", { name: "ចូលគណនី" }));
@@ -144,7 +144,7 @@ describe("LoginPage", () => {
     fireEvent.change(screen.getByLabelText("អ៊ីមែល ឬ លេខទូរស័ព្ទ"), {
       target: { value: "admin@koupreng.com" },
     });
-    fireEvent.change(screen.getByLabelText("លេខសម្ងាត់"), {
+    fireEvent.change(screen.getByLabelText("ពាក្យសម្ងាត់"), {
       target: { value: "correctpassword" },
     });
     fireEvent.click(screen.getByRole("button", { name: "ចូលគណនី" }));

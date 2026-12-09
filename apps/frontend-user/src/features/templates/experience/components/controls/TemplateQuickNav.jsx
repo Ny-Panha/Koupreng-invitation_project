@@ -127,7 +127,7 @@ export default function TemplateQuickNav({ enabledSections, onNavigate, language
     return (
         <nav
             className={`tx-quick-nav${hidden ? " is-hidden" : ""}`}
-            aria-label={isEn ? "Invitation navigation" : "រុករកសន្លឹកការ"}
+            aria-label={isEn ? "Invitation navigation" : "រុករកធៀបអញ្ជើញ"}
             aria-hidden={hidden ? "true" : undefined}
             data-compact={compact ? "true" : undefined}
             style={{ "--tx-quick-nav-count": items.length }}

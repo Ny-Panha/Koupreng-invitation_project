@@ -127,7 +127,7 @@ export default function LoginPage() {
             <div role="status" className="admin-login-notice admin-login-notice--error">
               <AlertCircle size={18} aria-hidden="true" />
               <span>{isKm
-                ? "អ្នកមិនមានសិទ្ធិចូលទំព័រនោះទេ។ សូមប្រើគណនី Admin។"
+                ? "អ្នកមិនមានសិទ្ធិចូលទំព័រនេះទេ។ សូមប្រើគណនីអ្នកគ្រប់គ្រង (Admin)។"
                 : "You do not have permission to view that resource. Please sign in as an Admin."}</span>
             </div>
           )}
@@ -159,14 +159,14 @@ export default function LoginPage() {
             </div>
 
             <div className="admin-login-field">
-              <label htmlFor="password">{isKm ? "លេខសម្ងាត់" : "Password"}</label>
+              <label htmlFor="password">{isKm ? "ពាក្យសម្ងាត់" : "Password"}</label>
               <div className="admin-login-password">
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={isKm ? "បញ្ចូលលេខសម្ងាត់" : "Enter your password"}
+                  placeholder={isKm ? "បញ្ចូលពាក្យសម្ងាត់" : "Enter your password"}
                   autoComplete="current-password"
                   required
                   disabled={loading}
@@ -179,8 +179,8 @@ export default function LoginPage() {
                   className="admin-login-eye"
                   aria-pressed={showPassword}
                   aria-label={showPassword
-                    ? isKm ? "លាក់លេខសម្ងាត់" : "Hide password"
-                    : isKm ? "បង្ហាញលេខសម្ងាត់" : "Show password"}
+                    ? isKm ? "លាក់ពាក្យសម្ងាត់" : "Hide password"
+                    : isKm ? "បង្ហាញពាក្យសម្ងាត់" : "Show password"}
                 >
                   {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
                 </button>

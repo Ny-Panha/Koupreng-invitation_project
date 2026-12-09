@@ -11,8 +11,8 @@ export default function RecentInvitationsCard({ lang = "km", invitations = [] })
     <section className="dashboard-panel" aria-labelledby="dashboard-invitations-title">
       <div className="dashboard-panel-header">
         <div>
-          <h2 id="dashboard-invitations-title">{en ? "Recent invitations" : "សំបុត្រអញ្ជើញថ្មីៗ"}</h2>
-          <p>{en ? "The latest invitations on the platform." : "សំបុត្រអញ្ជើញចុងក្រោយក្នុងប្រព័ន្ធ។"}</p>
+          <h2 id="dashboard-invitations-title">{en ? "Recent invitations" : "ធៀបអញ្ជើញថ្មីៗ"}</h2>
+          <p>{en ? "The latest invitations on the platform." : "ធៀបអញ្ជើញចុងក្រោយក្នុងប្រព័ន្ធ។"}</p>
         </div>
         <Link to="/reports?report=invitations" className="dashboard-text-link">
           {en ? "Reports" : "របាយការណ៍"}<ArrowUpRight size={16} aria-hidden="true" />
@@ -23,7 +23,7 @@ export default function RecentInvitationsCard({ lang = "km", invitations = [] })
           {items.map((invitation, index) => {
             const title = invitation.title || (invitation.groomName && invitation.brideName
               ? `${invitation.groomName} & ${invitation.brideName}`
-              : `${en ? "Invitation" : "សំបុត្រអញ្ជើញ"} #${invitation.id}`);
+              : `${en ? "Invitation" : "ធៀបអញ្ជើញ"} #${invitation.id}`);
             const status = invitation.status || (invitation.published === true ? "PUBLISHED" : undefined);
             const metadata = [invitation.ownerName || invitation.hostName, invitation.eventDate && formatDate(invitation.eventDate), invitation.eventType].filter(Boolean);
             return (
@@ -38,7 +38,7 @@ export default function RecentInvitationsCard({ lang = "km", invitations = [] })
             );
           })}
         </ul>
-      ) : <p className="dashboard-empty" role="status">{en ? "No recent invitations to display." : "មិនមានសំបុត្រអញ្ជើញថ្មីសម្រាប់បង្ហាញ។"}</p>}
+      ) : <p className="dashboard-empty" role="status">{en ? "No recent invitations to display." : "មិនមានធៀបអញ្ជើញថ្មីសម្រាប់បង្ហាញ។"}</p>}
     </section>
   );
 }

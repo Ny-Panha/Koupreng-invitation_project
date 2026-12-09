@@ -54,9 +54,9 @@ export default function WishesPage({ invitationId: propInvitationId }) {
       setDeleteTarget(null);
       setDeleteError("");
       if (typeof toast.success === "function") {
-        toast.success(en ? "Wish deleted successfully" : "បានលុបសារជូនពរដោយជោគជ័យ");
+        toast.success(en ? "Wish deleted successfully" : "បានលុបសារជូនពររួចរាល់");
       } else if (typeof toast === "function") {
-        toast(en ? "Wish deleted successfully" : "បានលុបសារជូនពរដោយជោគជ័យ");
+        toast(en ? "Wish deleted successfully" : "បានលុបសារជូនពររួចរាល់");
       }
     } else {
       setDeleteError(

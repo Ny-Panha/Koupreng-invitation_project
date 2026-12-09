@@ -218,7 +218,7 @@ export default function SilkHeritageLayout({
     faq: enabled("faq") && vm.faq?.length > 0 && <section key="faq" className="sh-section"><h2>{heading("ព័ត៌មានបន្ថែម", "Helpful details")}</h2>{vm.faq.map((item, index) => <details key={item.id || index}><summary>{item.q}</summary><p>{item.a}</p></details>)}</section>,
     rsvp: enabled("rsvp") && <section className="sh-rsvp sh-section" id="sh-rsvp" key="rsvp" aria-labelledby="sh-rsvp-title">
       <div className="sh-section-intro"><SilkOrnament /><p className="sh-kicker">{copy("រីករាយនឹងវត្តមានលោកអ្នក", "A SEAT SAVED WITH LOVE")}</p><h2 id="sh-rsvp-title">{heading("រីករាយនឹងវត្តមានលោកអ្នក", "We would love to see you")}</h2></div>
-      {children || <p className="sh-demo-note">{copy("នេះជាគំរូបង្ហាញ។ ការឆ្លើយតប RSVP អាចធ្វើបានតាមសន្លឹកការដែលបានផ្សព្វផ្សាយ។", "This is a preview. RSVP is available on the published invitation.")}</p>}
+      {children || <p className="sh-demo-note">{copy("នេះជាគំរូបង្ហាញ។ ការឆ្លើយតប RSVP អាចធ្វើបានតាមធៀបអញ្ជើញដែលបានផ្សាយផ្ទាល់។", "This is a preview. RSVP is available on the published invitation.")}</p>}
     </section>,
   };
   const order = [...new Set([
@@ -226,7 +226,7 @@ export default function SilkHeritageLayout({
     "countdown", "schedule", "story", "gallery", "map", "dressCode", "gift", "faq", "rsvp",
   ])];
   return <div ref={root} className={`tpl-silk-heritage${preview ? " sh-preview" : ""}`} style={style} lang={language === "en" ? "en" : "km"} dir="ltr" data-template-version={manifest.version} data-motion={reduced ? "reduced" : "full"}>
-    {showBack && !preview && <nav className="sh-toolbar" aria-label={copy("គំរូសន្លឹកការ", "Template navigation")}><Link to={backTo}>{backLabel}</Link><span className="sh-toolbar-name" lang="en">Silk Heritage</span>{useTemplateLink && showActions && <Link to={useTemplateLink}>{primaryCtaLabel}</Link>}</nav>}
+    {showBack && !preview && <nav className="sh-toolbar" aria-label={copy("រុករកគំរូធៀប", "Template navigation")}><Link to={backTo}>{backLabel}</Link><span className="sh-toolbar-name" lang="en">Silk Heritage</span>{useTemplateLink && showActions && <Link to={useTemplateLink}>{primaryCtaLabel}</Link>}</nav>}
     {!opened && <section ref={cover} className={`sh-cover is-${gate}`} style={gate === "opening" && folioBounds ? { top: folioBounds.top, height: folioBounds.height } : undefined} aria-label={copy("សំបុត្រអញ្ជើញ", "Invitation cover")}>
       <CoverBackground content={vm} templateDefault={manifest.cover} />
       <div className="sh-folio-leaf sh-folio-leaf-left" aria-hidden="true" /><div className="sh-folio-leaf sh-folio-leaf-right" aria-hidden="true" />

@@ -105,7 +105,7 @@ function VerifiedWorkspace({ eventId }) {
   );
 
   if (state.loading || (state.event && state.subject !== subject)) return (
-    <main className="event-workspace workspace-page"><PageSkeleton layout={currentModule === 'invitation' ? 'studio' : 'dashboard'} label={en ? 'Loading event workspace…' : 'កំពុងទាញយកទិន្នន័យកម្មវិធី…'} /></main>
+    <main className="event-workspace workspace-page"><PageSkeleton layout={currentModule === 'invitation' ? 'studio' : 'dashboard'} label={en ? 'Loading event workspace…' : 'កំពុងផ្ទុកទិន្នន័យកម្មវិធី…'} /></main>
   );
 
   if (state.error) return (

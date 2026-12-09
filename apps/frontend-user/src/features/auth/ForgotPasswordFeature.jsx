@@ -46,7 +46,7 @@ export default function ForgotPassword() {
     } catch {
       setError(
           copy(
-            "មិនអាចផ្ញើសំណើកំណត់លេខសម្ងាត់បានទេ។ សូមព្យាយាមម្តងទៀត។",
+            "មិនអាចផ្ញើសំណើកំណត់ពាក្យសម្ងាត់ថ្មីបានទេ។ សូមព្យាយាមម្ដងទៀត។",
             "Could not request password reset. Please try again."
           )
       );
@@ -65,11 +65,11 @@ export default function ForgotPassword() {
           <>
             <div className="auth-header">
               <h1 className="auth-title">
-                {copy("ភ្លេចលេខសម្ងាត់?", "Forgot your password?")}
+                {copy("ភ្លេចពាក្យសម្ងាត់?", "Forgot your password?")}
               </h1>
               <p className="auth-subtitle">
                 {copy(
-                  "បញ្ចូលអ៊ីមែលគណនីរបស់អ្នក ដើម្បីទទួលលេខកូដ Reset Token សម្រាប់កំណត់លេខសម្ងាត់ថ្មី។",
+                  "បញ្ចូលអ៊ីមែលដែលភ្ជាប់ជាមួយគណនីរបស់អ្នក ដើម្បីទទួលលេខកូដសម្រាប់កំណត់ពាក្យសម្ងាត់ថ្មី។",
                   "Enter your registered email address to receive a reset token."
                 )}
               </p>
@@ -101,7 +101,7 @@ export default function ForgotPassword() {
                 </div>
                 <p className="auth-hint">
                   {copy(
-                    "យើងនឹងផ្ញើតំណ ឬលេខកូដសម្ងាត់ទៅកាន់អ៊ីមែលនេះ។",
+                    "យើងនឹងផ្ញើការណែនាំ ឬលេខកូដកំណត់ពាក្យសម្ងាត់ថ្មីទៅកាន់អ៊ីមែលនេះ។",
                     "Email reset requires an email already linked to your account."
                   )}
                 </p>
@@ -112,7 +112,7 @@ export default function ForgotPassword() {
                 <span>
                   {loading
                     ? copy("កំពុងផ្ញើ...", "Sending instructions...")
-                    : copy("ផ្ញើសំណើកំណត់លេខសម្ងាត់", "Send reset instructions")}
+                    : copy("ផ្ញើសំណើកំណត់ពាក្យសម្ងាត់", "Send reset instructions")}
                 </span>
               </button>
             </form>
@@ -141,7 +141,7 @@ export default function ForgotPassword() {
 
             <div className="auth-success-content">
               <h2 className="auth-success-title">
-                {copy("ផ្ញើសំណើកំណត់លេខសម្ងាត់", "Request received")}
+                {copy("បានផ្ញើការណែនាំរួចរាល់", "Request received")}
               </h2>
               <p className="auth-success-desc">
                 {serverMessage}
@@ -155,7 +155,7 @@ export default function ForgotPassword() {
             </div>
 
             <Link to={resetUrl} className="auth-submit" style={{ textDecoration: "none" }}>
-              <span>{copy("បញ្ចូល Reset Token ដើម្បីប្តូរលេខសម្ងាត់", "Enter reset token to set new password")}</span>
+              <span>{copy("បញ្ចូលលេខកូដដើម្បីប្ដូរពាក្យសម្ងាត់", "Enter reset token to set new password")}</span>
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
 

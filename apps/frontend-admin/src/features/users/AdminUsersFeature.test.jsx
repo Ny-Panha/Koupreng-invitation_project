@@ -155,18 +155,18 @@ describe("AdminUsersFeature i18n & safety", () => {
     expect(screen.getByRole("button", { name: "អ្នកប្រើប្រាស់", exact: true })).toBeInTheDocument();
 
     // Open create admin centered modal in Khmer
-    fireEvent.click(screen.getByRole("button", { name: "បង្កើតអេដមីន" }));
-    expect(screen.getByRole("dialog", { name: "បង្កើតគណនីអេដមីនថ្មី" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "បង្កើតគណនីអ្នកគ្រប់គ្រង" }));
+    expect(screen.getByRole("dialog", { name: "បង្កើតគណនីអ្នកគ្រប់គ្រងថ្មី" })).toBeInTheDocument();
     expect(screen.getAllByText("ឈ្មោះ").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByPlaceholderText("ឧ. Sok Dara")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("ឧ. សុខ ដារ៉ា")).toBeInTheDocument();
     expect(screen.getByText("អ៊ីមែល")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("admin@koupreng.local")).toBeInTheDocument();
     expect(screen.getByText("ពាក្យសម្ងាត់")).toBeInTheDocument();
-    const passInput = screen.getByPlaceholderText("យ៉ាងតិច 8 តួអក្សរ");
+    const passInput = screen.getByPlaceholderText("យ៉ាងតិច ៨ តួអក្សរ");
     expect(passInput).toBeInTheDocument();
     expect(passInput).toHaveAttribute("minLength", "8");
     expect(screen.getAllByText("តួនាទី").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByRole("button", { name: "បង្កើតអេដមីន" }).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByRole("button", { name: "បង្កើតគណនីអ្នកគ្រប់គ្រង" }).length).toBeGreaterThanOrEqual(2);
 
     // Check role badges in Khmer
     expect(screen.getAllByText("អ្នកគ្រប់គ្រង").length).toBeGreaterThanOrEqual(1);

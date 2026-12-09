@@ -37,7 +37,7 @@ export default function ConfirmDialog({
   };
   const cleanCancel = String(cancelLabel ?? copy("បោះបង់", "Cancel")).replace(/^[✕xX]\s*/, "");
   const cleanConfirm = String(confirmLabel ?? copy("បញ្ជាក់", "Confirm")).replace(/^[✓✔]\s*/, "");
-  const detail = message === undefined ? copy("តើអ្នកពិតជាចង់បន្តសកម្មភាពនេះមែនទេ?", "Are you sure you want to proceed with this action?") : message;
+  const detail = message === undefined ? copy("បន្តសកម្មភាពនេះឬ?", "Are you sure you want to proceed with this action?") : message;
 
   return (
     <Modal

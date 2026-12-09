@@ -79,7 +79,7 @@ function FirstPageViewport({
   const [frameSrcReady, setFrameSrcReady] = useState(() => !deferLoad || interactive);
 
   const copy = (km, en) => (lang === "en" ? en : km);
-  const templateName = label || copy("គំរូសន្លឹកការ", "Invitation design");
+  const templateName = label || copy("គំរូធៀបអញ្ជើញ", "Invitation design");
   const canLoad = live && Boolean(preview.embedUrl);
 
   useEffect(() => {

@@ -20,7 +20,7 @@ export default function PublicTemplateCard({
   const accessText = !template.live
     ? copy("គំរូបង្ហាញ · សម្រាប់មើលជាមុនប៉ុណ្ណោះ", "Demo design · Preview only")
     : template.isPremium
-      ? `${copy("ប្រណីត", "Premium")} · ${price || copy("រួមបញ្ចូលក្នុងកញ្ចប់ Premium", "Included with Premium access")}`
+      ? `${copy("ប្រណីត", "Premium")} · ${price || copy("រួមបញ្ចូលក្នុងកញ្ចប់ប្រណីត", "Included with Premium access")}`
       : copy("គំរូឥតគិតថ្លៃ", "Free design");
 
   const badgeClass = !template.live ? "demo" : template.isPremium ? "premium" : "free";

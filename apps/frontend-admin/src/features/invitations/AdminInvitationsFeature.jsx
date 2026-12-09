@@ -76,7 +76,7 @@ export default function AdminInvitationsFeature() {
       setData((prev) => (prev || []).map((row) => (row.id === updated.id ? updated : row)));
       if (selected?.id === updated.id) setSelected(updated);
       setConfirmAction(null);
-      show(en ? "Invitation state updated and audited." : "បានធ្វើបច្ចុប្បន្នភាពស្ថានភាពសំបុត្រ និងកត់ត្រាទុក។");
+      show(en ? "Invitation state updated and audited." : "បានកែប្រែស្ថានភាពធៀបអញ្ជើញ និងកត់ត្រាទុក។");
     } catch (err) {
       setModalError(err?.message || (en ? "Action failed." : "សកម្មភាពបរាជ័យ។"));
     } finally {
@@ -87,7 +87,7 @@ export default function AdminInvitationsFeature() {
   const columns = [
     {
       key: "title",
-      header: en ? "Event / Invitation" : "កម្មវិធី / សំបុត្រអញ្ជើញ",
+      header: en ? "Event / Invitation" : "កម្មវិធី / ធៀបអញ្ជើញ",
       wrap: true,
       render: (row) => (
         <div className="min-w-0">
@@ -145,7 +145,7 @@ export default function AdminInvitationsFeature() {
       <RefreshStatus active={refreshing} error={Boolean(error && data)} onRetry={reload} />
 
       <AdminPageHeader
-        title={en ? "Events & Invitations" : "កម្មវិធី និងសំបុត្រអញ្ជើញ"}
+        title={en ? "Events & Invitations" : "កម្មវិធី និងធៀបអញ្ជើញ"}
         actions={
           <ActionButton variant="ghost" size="sm" onClick={reload}>
             <RefreshCw size={14} aria-hidden="true" />
@@ -205,8 +205,8 @@ export default function AdminInvitationsFeature() {
             rows={filtered}
             getRowKey={(r) => r.id}
             selectedKey={selected?.id}
-            emptyLabel={en ? "No invitations match your filters." : "មិនមានសំបុត្រអញ្ជើញត្រូវនឹងការស្វែងរកទេ។"}
-            ariaLabel={en ? "Platform invitations table" : "តារាងសំបុត្រអញ្ជើញ"}
+            emptyLabel={en ? "No invitations match your filters." : "មិនមានធៀបអញ្ជើញត្រូវនឹងការស្វែងរកទេ។"}
+            ariaLabel={en ? "Platform invitations table" : "តារាងធៀបអញ្ជើញ"}
           />
         )}
       </section>
@@ -287,7 +287,7 @@ export default function AdminInvitationsFeature() {
                       setConfirmAction({ kind: "moderation", targetStatus: "HIDDEN", item: selected });
                     }}
                   >
-                    {en ? "Hide invitation" : "លាក់សំបុត្រអញ្ជើញ"}
+                    {en ? "Hide invitation" : "លាក់ធៀបអញ្ជើញ"}
                   </ActionButton>
                 ) : (
                   <ActionButton
@@ -317,17 +317,17 @@ export default function AdminInvitationsFeature() {
         reasonRequired={confirmAction?.kind === "moderation"}
         title={
           confirmAction?.targetStatus === "HIDDEN"
-            ? en ? "Hide invitation from public access" : "លាក់សំបុត្រអញ្ជើញពីសាធារណៈ"
-            : en ? "Restore invitation visibility" : "ស្តារសំបុត្រអញ្ជើញឡើងវិញ"
+            ? en ? "Hide invitation from public access" : "លាក់ធៀបអញ្ជើញពីសាធារណៈ"
+            : en ? "Restore invitation visibility" : "ស្តារធៀបអញ្ជើញឡើងវិញ"
         }
         description={
           confirmAction?.targetStatus === "HIDDEN"
             ? en
               ? "Public guests will no longer be able to view this invitation until restored."
-              : "ភ្ញៀវនឹងមិនអាចមើលសំបុត្រនេះបានទេ រហូតដល់ត្រូវបានស្តារឡើងវិញ។"
+              : "ភ្ញៀវនឹងមិនអាចមើលធៀបអញ្ជើញនេះបានទេ រហូតដល់ត្រូវបានស្តារឡើងវិញ។"
             : en
             ? "Restore this invitation to ACTIVE moderation status."
-            : "ស្តារស្ថានភាពត្រួតពិនិត្យនៃសំបុត្រនេះទៅ ACTIVE។"
+            : "ស្តារស្ថានភាពត្រួតពិនិត្យនៃធៀបអញ្ជើញនេះទៅសកម្ម (ACTIVE)។"
         }
         summaryRows={
           confirmAction

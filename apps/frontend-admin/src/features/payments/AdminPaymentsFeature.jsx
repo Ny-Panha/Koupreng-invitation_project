@@ -657,7 +657,7 @@ export default function AdminPaymentsPage() {
                     <div className="rounded-[var(--ka-radius-md)] border border-[color-mix(in_srgb,var(--ui-theme-success)_30%,transparent)] bg-[var(--ui-theme-success-soft)] p-3 text-xs space-y-1">
                       <div className="flex items-center justify-between">
                         <strong className="text-[var(--ui-theme-success)]">
-                          {copy("Linked payment_evidence Record", "កំណត់ត្រា payment_evidence ដែលភ្ជាប់")}
+                          {copy("Linked payment_evidence Record", "កំណត់ត្រាភស្តុតាងទូទាត់ដែលភ្ជាប់")}
                         </strong>
                         <span className="badge badge-green">{evidenceDetail.matchedEvidence.outcome}</span>
                       </div>
@@ -712,7 +712,7 @@ export default function AdminPaymentsPage() {
                     <p className="text-xs text-[var(--ui-theme-muted)]">
                       {copy(
                         "No payment_evidence alerts recorded yet for this exact amount & currency.",
-                        "មិនទាន់មានសារ payment_evidence សម្រាប់ទឹកប្រាក់នេះនៅឡើយទេ។"
+                        "មិនទាន់មានសារភស្តុតាងទូទាត់សម្រាប់ទឹកប្រាក់នេះនៅឡើយទេ។"
                       )}
                     </p>
                   ) : (
@@ -736,7 +736,7 @@ export default function AdminPaymentsPage() {
                               className="btn btn-primary btn-sm"
                               onClick={() => handleOpenVerifyModal(inspectingOrder, sig.transactionId)}
                             >
-                              {copy("Use Tx ID", "ប្រើលេខ Tx នេះ")}
+                              {copy("Use Tx ID", "ប្រើលេខប្រតិបត្តិការនេះ")}
                             </button>
                           )}
                         </div>

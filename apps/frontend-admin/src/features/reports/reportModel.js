@@ -22,7 +22,7 @@ const messages = {
     "បង្ហាញសកម្មភាព និងបញ្ហាដែលបានកត់ត្រា។ មិនមានទិន្នន័យសម្រាប់បញ្ជាក់ថាប្រព័ន្ធដំណើរការល្អគ្រប់ពេល ឬកំហុស API ទាំងអស់ទេ។",
     "Persisted operational events and exceptions only. Uptime and unpersisted API failures are unavailable; absence of events does not establish system health.",
   ],
-  publishedInvitations: ["សំបុត្រអញ្ជើញបានផ្សាយ", "Published invitations"],
+  publishedInvitations: ["ធៀបអញ្ជើញបានផ្សាយ", "Published invitations"],
   publishedRate: ["អត្រាផ្សាយ", "Published rate"],
   permission: [
     "ត្រូវការសិទ្ធិអ្នកគ្រប់គ្រងសម្រាប់របាយការណ៍នេះ",
@@ -106,7 +106,7 @@ const messages = {
   exportError: ["មិនអាចបង្កើតឯកសារបានទេ", "Could not create the report file"],
   totalUsers: ["អតិថិជនសរុប", "Registered customers"],
   activeUsers: ["គណនីសកម្ម", "Enabled accounts"],
-  totalInvitations: ["សំបុត្រអញ្ជើញសរុប", "Invitations"],
+  totalInvitations: ["ធៀបអញ្ជើញសរុប", "Invitations"],
   totalGuests: ["ភ្ញៀវសរុប", "Guests"],
   totalRsvps: ["ការឆ្លើយតប RSVP", "Guest responses"],
   totalCheckIns: ["វត្តមានចូលរួម", "Checked in"],

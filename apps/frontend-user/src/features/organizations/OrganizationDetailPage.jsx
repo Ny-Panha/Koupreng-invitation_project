@@ -275,7 +275,7 @@ export default function OrganizationDetailPage() {
           onClose={() => setRemovingMember(null)}
           onConfirm={handleRemoveMember}
           title={uiCopy("ដកសមាជិកចេញពីកន្លែងធ្វើការ", "Remove workspace member")}
-          message={uiCopy(`តើអ្នកពិតជាចង់ដក ${removingMember?.email || "សមាជិកនេះ"} ចេញពីក្រុមការងារមែនទេ?`, `Remove ${removingMember?.email || "this member"} from the team?`)}
+          message={uiCopy(`ដក ${removingMember?.email || "សមាជិកនេះ"} ចេញពីក្រុមការងារឬ?`, `Remove ${removingMember?.email || "this member"} from the team?`)}
           confirmLabel={uiCopy("ដកសមាជិកចេញ", "Remove member")}
           cancelLabel={uiCopy("បោះបង់", "Cancel")}
           isDestructive={true}

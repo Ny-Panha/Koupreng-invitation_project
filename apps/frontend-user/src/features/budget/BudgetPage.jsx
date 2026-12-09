@@ -33,7 +33,7 @@ export default function BudgetPage() {
         notes: data?.notes || "",
       });
     } catch (err) {
-      setError(err?.message || (isEn ? "Could not load budget" : "មិនអាចទាញយកទិន្នន័យថវិកាបានទេ"));
+      setError(err?.message || (isEn ? "Could not load budget" : "មិនអាចផ្ទុកទិន្នន័យថវិកាបានទេ"));
     } finally {
       setLoading(false);
     }
@@ -60,7 +60,7 @@ export default function BudgetPage() {
       })
       .catch((err) => {
         if (active) {
-          setError(err?.message || (isEn ? "Could not load budget" : "មិនអាចទាញយកទិន្នន័យថវិកាបានទេ"));
+          setError(err?.message || (isEn ? "Could not load budget" : "មិនអាចផ្ទុកទិន្នន័យថវិកាបានទេ"));
         }
       })
       .finally(() => {
@@ -83,7 +83,7 @@ export default function BudgetPage() {
         notes: budgetForm.notes,
       });
       setBudget(data);
-      toast.success(isEn ? "Budget updated successfully" : "បានរក្សាទុកថវិកាសរុបជោគជ័យ");
+      toast.success(isEn ? "Budget updated successfully" : "បានរក្សាទុកថវិកាសរុបរួចរាល់");
       return true;
     } catch (err) {
       setError(err?.message || (isEn ? "Could not save budget" : "មិនអាចរក្សាទុកថវិកាបានទេ"));
@@ -100,7 +100,7 @@ export default function BudgetPage() {
     try {
       const updated = await budgetService.addItem(invitationId, payload);
       setBudget(updated);
-      toast.success(isEn ? "Budget item added" : "បានបន្ថែមចំណាយថ្មីជោគជ័យ");
+      toast.success(isEn ? "Budget item added" : "បានបន្ថែមមុខចំណាយថ្មីរួចរាល់");
       return true;
     } catch (err) {
       setError(err?.message || (isEn ? "Could not add budget item" : "មិនអាចបន្ថែមចំណាយបានទេ"));
@@ -117,7 +117,7 @@ export default function BudgetPage() {
     try {
       const updated = await budgetService.updateItem(invitationId, itemId, payload);
       setBudget(updated);
-      toast.success(isEn ? "Budget item updated" : "បានកែសម្រួលចំណាយជោគជ័យ");
+      toast.success(isEn ? "Budget item updated" : "បានរក្សាទុកការកែប្រែចំណាយ");
       return true;
     } catch (err) {
       setError(err?.message || (isEn ? "Could not update budget item" : "មិនអាចកែសម្រួលចំណាយបានទេ"));
@@ -131,7 +131,7 @@ export default function BudgetPage() {
   const deleteItem = async (itemId) => {
     const confirmed = await feedback.confirm({
       title: isEn ? "Delete budget item" : "លុបចំណាយ",
-      description: isEn ? "Delete this budget item?" : "តើអ្នកប្រាកដជាចង់លុបចំណាយនេះទេ?",
+      description: isEn ? "Delete this budget item?" : "លុបមុខចំណាយនេះឬ?",
       confirmLabel: isEn ? "Delete" : "លុប",
       cancelLabel: isEn ? "Cancel" : "បោះបង់",
       destructive: true,

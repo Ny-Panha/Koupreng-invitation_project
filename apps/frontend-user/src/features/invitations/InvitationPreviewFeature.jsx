@@ -104,7 +104,7 @@ export default function InvitationPreviewPage() {
     }
 
     const coupleNames = [invitation?.groomName, invitation?.brideName].filter(Boolean).join(" & ");
-    const previewTitle = coupleNames || invitation?.title || uiCopy("មើលសន្លឹកការ", "Invitation preview");
+    const previewTitle = coupleNames || invitation?.title || uiCopy("មើលធៀបអញ្ជើញ", "Invitation preview");
     const isPublished = invitation?.status === "PUBLISHED";
 
     return (

@@ -14,7 +14,7 @@ const PRESETS = [
   { label24: "07:00", hour12: "07", minute: "00", period: "ព្រឹក", desc: "ពិធីពេលព្រឹក" },
   { label24: "11:30", hour12: "11", minute: "30", period: "ព្រឹក", desc: "អាហារថ្ងៃត្រង់" },
   { label24: "17:00", hour12: "05", minute: "00", period: "ល្ងាច", desc: "ទទួលភ្ញៀវល្ងាច" },
-  { label24: "18:00", hour12: "06", minute: "00", period: "ល្ងាច", desc: "ពិសារភោជនាហារ" },
+  { label24: "18:00", hour12: "06", minute: "00", period: "ល្ងាច", desc: "ពិសាភោជនាហារ" },
 ];
 
 /**
@@ -171,7 +171,7 @@ export function TimePicker({
 
           {/* Hours Grid */}
           <div className="mb-2.5">
-            <div className="text-[10px] text-zinc-400 mb-1 font-medium">ជ្រើសរើសម៉ោង (Hour 1-12):</div>
+            <div className="text-[10px] text-zinc-400 mb-1 font-medium">ជ្រើសរើសម៉ោង (១–១២)៖</div>
             <div className="grid grid-cols-6 gap-1">
               {HOURS_12.map((h) => (
                 <button
@@ -192,7 +192,7 @@ export function TimePicker({
 
           {/* Minutes Step Grid */}
           <div className="mb-3">
-            <div className="text-[10px] text-zinc-400 mb-1 font-medium">ជ្រើសរើសនាទី (Minutes):</div>
+            <div className="text-[10px] text-zinc-400 mb-1 font-medium">ជ្រើសរើសនាទី៖</div>
             <div className="grid grid-cols-6 gap-1">
               {MINUTES_STEP.map((m) => (
                 <button
@@ -213,7 +213,7 @@ export function TimePicker({
 
           {/* Popular Presets */}
           <div className="mb-3 pt-2.5 border-t border-zinc-800/80">
-            <div className="text-[10px] text-zinc-400 mb-1.5 font-medium">ម៉ោងពេញនិយម (Presets):</div>
+            <div className="text-[10px] text-zinc-400 mb-1.5 font-medium">ម៉ោងពេញនិយម៖</div>
             <div className="grid grid-cols-2 gap-1.5">
               {PRESETS.map((p) => {
                 const isSelected =

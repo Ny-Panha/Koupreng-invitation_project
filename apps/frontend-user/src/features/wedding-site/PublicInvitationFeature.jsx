@@ -30,15 +30,15 @@ function publicStateCopy(languageMode, stateType = "UNPUBLISHED") {
         const title = isEn
             ? "Invitation unavailable"
             : isKh
-                ? "រកសន្លឹកការមិនឃើញ"
-                : "រកសន្លឹកការមិនឃើញ / Invitation unavailable";
+                ? "រកធៀបអញ្ជើញមិនឃើញ"
+                : "រកធៀបអញ្ជើញមិនឃើញ / Invitation unavailable";
         const message = isEn
             ? "This link is invalid or the invitation was removed."
             : isKh
-                ? "Link មិនត្រឹមត្រូវ ឬសន្លឹកការត្រូវបានលុបចោល។"
-                : "Link មិនត្រឹមត្រូវ ឬសន្លឹកការត្រូវបានលុបចោល។ This link is invalid or the invitation was removed.";
+                ? "តំណភ្ជាប់មិនត្រឹមត្រូវ ឬធៀបអញ្ជើញនេះត្រូវបានលុបចេញហើយ។"
+                : "តំណភ្ជាប់មិនត្រឹមត្រូវ ឬធៀបអញ្ជើញនេះត្រូវបានលុបចេញហើយ។ This link is invalid or the invitation was removed.";
         return {
-            loading: isEn ? "Loading invitation…" : isKh ? "កំពុងផ្ទុកសន្លឹកការ..." : "កំពុងផ្ទុកសន្លឹកការ... / Loading invitation…",
+            loading: isEn ? "Loading invitation…" : isKh ? "កំពុងផ្ទុកធៀបអញ្ជើញ..." : "កំពុងផ្ទុកធៀបអញ្ជើញ... / Loading invitation…",
             title,
             message,
             unavailable: title,
@@ -59,7 +59,7 @@ function publicStateCopy(languageMode, stateType = "UNPUBLISHED") {
                 ? "សូមពិនិត្យការតភ្ជាប់អ៊ីនធឺណិតរបស់លោកអ្នក រួចចុចព្យាយាមម្ដងទៀត។"
                 : "សូមពិនិត្យការតភ្ជាប់អ៊ីនធឺណិត រួចចុចព្យាយាមម្ដងទៀត។ Please check your connection and try again.";
         return {
-            loading: isEn ? "Loading invitation…" : isKh ? "កំពុងផ្ទុកសន្លឹកការ..." : "កំពុងផ្ទុកសន្លឹកការ... / Loading invitation…",
+            loading: isEn ? "Loading invitation…" : isKh ? "កំពុងផ្ទុកធៀបអញ្ជើញ..." : "កំពុងផ្ទុកធៀបអញ្ជើញ... / Loading invitation…",
             title,
             message,
             unavailable: title,
@@ -71,15 +71,15 @@ function publicStateCopy(languageMode, stateType = "UNPUBLISHED") {
     const title = isEn
         ? "This invitation isn't published yet"
         : isKh
-            ? "សន្លឹកការមិនទាន់បានផ្សព្វផ្សាយ"
-            : "សន្លឹកការមិនទាន់បានផ្សព្វផ្សាយ / Invitation unavailable";
+            ? "ធៀបអញ្ជើញមិនទាន់បានផ្សាយ"
+            : "ធៀបអញ្ជើញមិនទាន់បានផ្សាយ / Invitation unavailable";
     const message = isEn
         ? "The host has temporarily unpublished this invitation. Please check back later."
         : isKh
-            ? "ម្ចាស់បានបិទការផ្សព្វផ្សាយជាបណ្តោះអាសន្ន។ សូមត្រឡប់មកម្តងទៀតនៅពេលក្រោយ។"
-            : "ម្ចាស់បានបិទការផ្សព្វផ្សាយជាបណ្តោះអាសន្ន។ Please check back later.";
+            ? "ម្ចាស់កម្មវិធីបានបិទការផ្សាយជាបណ្ដោះអាសន្ន។ សូមពិនិត្យម្ដងទៀតនៅពេលក្រោយ។"
+            : "ម្ចាស់កម្មវិធីបានបិទការផ្សាយជាបណ្ដោះអាសន្ន។ Please check back later.";
     return {
-        loading: isEn ? "Loading invitation…" : isKh ? "កំពុងផ្ទុកសន្លឹកការ..." : "កំពុងផ្ទុកសន្លឹកការ... / Loading invitation…",
+        loading: isEn ? "Loading invitation…" : isKh ? "កំពុងផ្ទុកធៀបអញ្ជើញ..." : "កំពុងផ្ទុកធៀបអញ្ជើញ... / Loading invitation…",
         title,
         message,
         unavailable: title,
@@ -475,14 +475,14 @@ function formatPublicAccessError(err, isEn) {
     if (lower.includes("password required")) {
         return isEn
             ? "Please enter the invitation password."
-            : "សូមបញ្ចូលពាក្យសម្ងាត់ដើម្បីបើកសន្លឹកការ។";
+            : "សូមបញ្ចូលពាក្យសម្ងាត់ ដើម្បីបើកធៀបអញ្ជើញ។";
     }
     if (lower.includes("invalid invitation password") || lower.includes("incorrect password") || err?.status === 401 || err?.status === 403) {
         return isEn
             ? "Incorrect password. Please try again or use your personal guest link."
-            : "ពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។ សូមពិនិត្យម្តងទៀត ឬប្រើតំណភ្ជាប់ផ្ទាល់ខ្លួនរបស់ភ្ញៀវ។";
+            : "ពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។ សូមពិនិត្យម្ដងទៀត ឬប្រើតំណភ្ជាប់ផ្ទាល់ខ្លួនរបស់លោកអ្នក។";
     }
-    return raw || (isEn ? "This invitation requires a password." : "សន្លឹកការនេះត្រូវការពាក្យសម្ងាត់។");
+    return raw || (isEn ? "This invitation requires a password." : "ធៀបអញ្ជើញនេះត្រូវការពាក្យសម្ងាត់។");
 }
 
 function ProtectedInvitationGate({ error, loading, attempt = 0, onSubmit, languageMode = "km" }) {
@@ -517,9 +517,9 @@ function ProtectedInvitationGate({ error, loading, attempt = 0, onSubmit, langua
                 <div className="protected-gate-card-badge" aria-hidden="true">
                     <Lock size={24} />
                 </div>
-                <p className="pub-kicker">{isEn ? "Private Invitation" : "សន្លឹកការឯកជន"}</p>
+                <p className="pub-kicker">{isEn ? "Private Invitation" : "ធៀបអញ្ជើញឯកជន"}</p>
                 <h1>{isEn ? "Enter Password" : "បញ្ចូលពាក្យសម្ងាត់"}</h1>
-                <p>{isEn ? "Please enter the password or use your secure guest link to view the invitation." : "សូមប្រើពាក្យសម្ងាត់ ឬតំណភ្ជាប់ភ្ញៀវដែលមានសុវត្ថិភាពដើម្បីបើកសន្លឹកការ។"}</p>
+                <p>{isEn ? "Please enter the password or use your secure guest link to view the invitation." : "សូមបញ្ចូលពាក្យសម្ងាត់ ឬប្រើតំណភ្ជាប់ផ្ទាល់ខ្លួនរបស់លោកអ្នក ដើម្បីបើកមើលធៀបអញ្ជើញ។"}</p>
                 <label className="protected-gate-field">
                     <span>{isEn ? "Password" : "ពាក្យសម្ងាត់"}</span>
                     <div className="protected-gate-input-wrap">
@@ -548,7 +548,7 @@ function ProtectedInvitationGate({ error, loading, attempt = 0, onSubmit, langua
                 </label>
                 {error && <div id="protected-gate-error" className="inv-error" role="alert">{error}</div>}
                 <button className="inv-primary-btn" type="submit" disabled={loading} aria-busy={loading}>
-                    {loading ? (isEn ? "Checking..." : "កំពុងពិនិត្យ...") : (isEn ? "Unlock Invitation" : "បើកសន្លឹកការ")}
+                    {loading ? (isEn ? "Checking..." : "កំពុងពិនិត្យ...") : (isEn ? "Unlock Invitation" : "បើកធៀបអញ្ជើញ")}
                 </button>
             </form>
         </main>

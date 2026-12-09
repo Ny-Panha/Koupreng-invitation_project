@@ -43,16 +43,16 @@ export default class RouteErrorBoundary extends Component {
       return this.props.children;
     }
 
-    const isKhmer = document.documentElement.lang === "km" || localStorage.getItem("koupreng_lang") === "km";
+    const isKhmer = document.documentElement.lang === "km" || localStorage.getItem("koupreng.lang") === "km" || localStorage.getItem("koupreng_lang") === "km";
     const pathname = typeof window !== "undefined" ? window.location?.pathname || "" : "";
     const isPublicGuestRoute = /^\/(?:i|w|templates)(?:\/|$)/.test(pathname);
     const title = isKhmer ? "មានបញ្ហាក្នុងការបង្ហាញទំព័រនេះ" : "Something went wrong loading this page";
     const description = isPublicGuestRoute
       ? (isKhmer
-          ? "កម្មវិធីបានជួបប្រទះបញ្ហាក្នុងការផ្ទុកសន្លឹកអញ្ជើញ។ សូមព្យាយាមម្ដងទៀត។"
+          ? "មានបញ្ហាក្នុងការផ្ទុកធៀបអញ្ជើញ។ សូមព្យាយាមម្ដងទៀត។"
           : "We hit an unexpected issue loading this invitation. Please try again.")
       : isKhmer
-        ? "កម្មវិធីបានជួបប្រទះបញ្ហាបច្ចេកទេសដែលមិនរំពឹងទុក។ សូមព្យាយាមផ្ទុកទំព័រឡើងវិញ ឬត្រឡប់ទៅផ្ទាំងគ្រប់គ្រង។"
+        ? "មានបញ្ហាបច្ចេកទេសដែលមិនរំពឹងទុក។ សូមផ្ទុកទំព័រឡើងវិញ ឬត្រឡប់ទៅផ្ទាំងគ្រប់គ្រង។"
         : "An unexpected technical error occurred while rendering this page. Please try reloading or return to your events.";
 
     return (

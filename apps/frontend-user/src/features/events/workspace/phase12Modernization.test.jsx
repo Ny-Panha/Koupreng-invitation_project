@@ -62,13 +62,13 @@ describe("Phase 12 Modernization & Data Integrity Suite", () => {
   });
 
   describe("AI Assistant Constants & Linguistic Invariants", () => {
-    it("does not contain the forbidden term ធៀប in any action or option", () => {
+    it("uses unified V4 Khmer terminology without spelling typos", () => {
       AI_ACTIONS.forEach((action) => {
-        expect(action.label).not.toContain("ធៀប");
-        expect(action.labelKm).not.toContain("ធៀប");
+        expect(action.label).not.toContain("សន្លឹកការ");
+        expect(action.labelKm).not.toContain("សន្លឹកការ");
         expect(action.labelKm).not.toContain("សំបុត្រអញ្ចើញ");
       });
-      expect(AI_ACTIONS.find((a) => a.value === "copy").labelKm).toBe("ខ្លឹមសារសំបុត្រអញ្ជើញ");
+      expect(AI_ACTIONS.find((a) => a.value === "copy").labelKm).toBe("ខ្លឹមសារធៀបអញ្ជើញ");
     });
 
     it("contains clean tone and language definitions", () => {
@@ -86,22 +86,22 @@ describe("Phase 12 Modernization & Data Integrity Suite", () => {
   describe("Project Dictionary Linguistic Compliance", () => {
     it("ensures messagesDictionary has zero forbidden terms", () => {
       const dictionaryString = JSON.stringify(LOCAL_MESSAGES);
-      expect(dictionaryString).not.toContain("ធៀប");
+      expect(dictionaryString).not.toContain("សន្លឹកការ");
       expect(dictionaryString).not.toContain("សំបុត្រអញ្ចើញ");
     });
 
-    it("ensures workspace navigation model has zero forbidden terms and uses Chuon Nath standard", () => {
+    it("ensures workspace navigation model uses unified V4 Khmer terminology", () => {
       const navString = JSON.stringify({ PRIMARY_EVENT_LINKS, EVENT_LINK_GROUPS });
-      expect(navString).not.toContain("ធៀប");
+      expect(navString).not.toContain("សន្លឹកការ");
       expect(navString).not.toContain("សំបុត្រអញ្ចើញ");
-      expect(navString).toContain("សំបុត្រអញ្ជើញ");
+      expect(navString).toContain("ធៀបអញ្ជើញ");
     });
 
-    it("ensures access entitlement feature names has zero forbidden terms", () => {
+    it("ensures access entitlement feature names use unified V4 Khmer terminology", () => {
       const accessString = JSON.stringify(featureNames);
-      expect(accessString).not.toContain("ធៀប");
+      expect(accessString).not.toContain("សន្លឹកការ");
       expect(accessString).not.toContain("សំបុត្រអញ្ចើញ");
-      expect(featureNames.QR_INVITATIONS[0]).toBe("QR សំបុត្រអញ្ជើញ");
+      expect(featureNames.QR_INVITATIONS[0]).toBe("ធៀបអញ្ជើញ QR");
     });
   });
 

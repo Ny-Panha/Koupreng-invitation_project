@@ -68,7 +68,7 @@ export default function WeddingSite({
     const variant = useMemo(() => tpl ? resolveVariant(tpl) : null, [tpl]);
     if (id === "creative-canvas") return <Suspense fallback={null}><CreativeCanvas /></Suspense>;
 
-    if (!tpl) return <main className="public-state template-unavailable"><h1>{en ? 'Template unavailable' : 'មិនមានគំរូនេះទេ'}</h1><p>{en ? 'Choose an available design to continue.' : 'សូមជ្រើសរើសគំរូដែលអាចប្រើបាន ដើម្បីបន្ត។'}</p><Link to="/templates">{en ? 'Browse templates' : 'មើលគំរូសន្លឹកការ'}</Link></main>;
+    if (!tpl) return <main className="public-state template-unavailable"><h1>{en ? 'Template unavailable' : 'មិនមានគំរូនេះទេ'}</h1><p>{en ? 'Choose an available design to continue.' : 'សូមជ្រើសរើសគំរូដែលអាចប្រើបាន ដើម្បីបន្ត។'}</p><Link to="/templates">{en ? 'Browse templates' : 'មើលគំរូធៀបអញ្ជើញ'}</Link></main>;
 
     const isEmbedded = typeof window !== "undefined" && (
         window.self !== window.top ||
