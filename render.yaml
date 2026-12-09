@@ -37,9 +37,9 @@ projects:
               - key: CLIENT_ADDRESS_FORWARDED_HEADERS_ENABLED
                 value: "true"
               - key: CORS_ALLOWED_ORIGINS
-                value: https://koupreng-frontend-user-wuqg.onrender.com,https://koupreng-frontend-admin-wuqg.onrender.com
+                value: https://koupreng.onrender.com,https://koupreng-frontend-user-wuqg.onrender.com,https://koupreng-frontend-admin-wuqg.onrender.com
               - key: FRONTEND_BASE_URL
-                value: https://koupreng-frontend-user-wuqg.onrender.com
+                value: https://koupreng.onrender.com
               - key: TELEGRAM_BOT_INTERNAL_URL
                 value: https://koupreng-telegram-bot-wuqg.onrender.com
               - key: TELEGRAM_BOT_TOKEN
@@ -50,7 +50,7 @@ projects:
                 sync: false
 
           - type: web
-            name: koupreng-frontend-user
+            name: koupreng
             runtime: static
             rootDir: apps/frontend-user
             buildCommand: npm ci && npm run build
@@ -59,7 +59,7 @@ projects:
               - key: VITE_API_URL
                 value: /api
               - key: VITE_PUBLIC_APP_URL
-                value: https://koupreng-frontend-user-wuqg.onrender.com
+                value: https://koupreng.onrender.com
               - key: VITE_GOOGLE_CLIENT_ID
                 sync: false
               - key: VITE_TELEGRAM_BOT_USERNAME
@@ -89,7 +89,7 @@ projects:
               - key: VITE_API_URL
                 value: /api
               - key: VITE_USER_APP_URL
-                value: https://koupreng-frontend-user-wuqg.onrender.com
+                value: https://koupreng.onrender.com
             routes:
               - type: rewrite
                 source: /api/*
@@ -116,7 +116,7 @@ projects:
               - key: SPRING_API_BASE_URL
                 value: https://koupreng-backend-wuqg.onrender.com
               - key: FRONTEND_BASE_URL
-                value: https://koupreng-frontend-user-wuqg.onrender.com
+                value: https://koupreng.onrender.com
               - key: TELEGRAM_BOT_TOKEN
                 sync: false
               - key: ADMIN_PAYMENT_SECRET
