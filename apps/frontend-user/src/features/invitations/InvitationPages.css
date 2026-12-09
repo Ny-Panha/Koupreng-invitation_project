@@ -471,9 +471,12 @@
 }
 
 .inv-preview-workspace {
+    position: relative;
+    isolation: isolate;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    overflow-x: clip;
     background: #0d1117;
     color: #f0f6fc;
 }
@@ -731,7 +734,7 @@
             0 0 0 1px rgba(255, 255, 255, 0.1),
             0 24px 60px -10px rgba(0, 0, 0, 0.75),
             0 0 50px rgba(200, 174, 124, 0.06);
-        overflow: hidden;
+        overflow: clip;
     }
 }
 

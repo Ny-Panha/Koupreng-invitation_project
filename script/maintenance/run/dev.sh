@@ -132,15 +132,34 @@ fi
 export SPRING_PROFILES_ACTIVE="${SPRING_PROFILES_ACTIVE:-dev}"
 export SPRING_FLYWAY_IGNORE_MIGRATION_PATTERNS="${SPRING_FLYWAY_IGNORE_MIGRATION_PATTERNS:-*:missing}"
 
-# Auto-detect Java 25 on Windows Git Bash if installed
+# Auto-detect native Java 25 on Windows Git Bash (avoids slow WSL /mnt/e 9P fallback)
 if [ "$IS_WINDOWS" = true ]; then
-  for jdk_dir in "/c/Program Files/Eclipse Adoptium"/jdk-25*; do
-    if [ -d "$jdk_dir/bin" ]; then
-      export JAVA_HOME="$jdk_dir"
-      export PATH="$jdk_dir/bin:$PATH"
-      break
+  if [ -n "${JAVA_HOME:-}" ]; then
+    java_home_posix="$JAVA_HOME"
+    if command -v cygpath >/dev/null 2>&1; then
+      java_home_posix="$(cygpath -u "$JAVA_HOME")"
     fi
-  done
+    if [ -x "$java_home_posix/bin/java.exe" ] || [ -x "$java_home_posix/bin/java" ]; then
+      export PATH="$java_home_posix/bin:$PATH"
+    fi
+  fi
+  if ! command -v java >/dev/null 2>&1; then
+    for jdk_dir in \
+      "/c/Program Files/Eclipse Adoptium"/jdk-25* \
+      "/c/Program Files/Java"/jdk-25* \
+      "/c/Program Files/Microsoft"/jdk-25* \
+      "/c/Program Files/Android/Android Studio/jbr" \
+      "${HOME}/.jdks"/*25*; do
+      if [ -x "$jdk_dir/bin/java.exe" ] || [ -x "$jdk_dir/bin/java" ]; then
+        export JAVA_HOME="$jdk_dir"
+        if command -v cygpath >/dev/null 2>&1; then
+          export JAVA_HOME="$(cygpath -w "$jdk_dir")"
+        fi
+        export PATH="$jdk_dir/bin:$PATH"
+        break
+      fi
+    done
+  fi
 fi
 
 PLATFORM_LABEL="LINUX"
@@ -191,6 +210,14 @@ free_port() {
             fi
           fi
         done
+        sleep 0.5
+      fi
+    fi
+    # Also free stale WSL-hosted listeners (e.g. previous WSL fallback backend on :8080)
+    if [ "$IS_WINDOWS" = true ] && [ "$port" = "8080" ] && command -v wsl.exe >/dev/null 2>&1; then
+      if curl --noproxy 127.0.0.1 --max-time 1 -sS "http://127.0.0.1:${port}/" >/dev/null 2>&1; then
+        echo "  ${YELLOW}[*] Freeing stale WSL process on :${port}...${NC}"
+        wsl.exe bash -c "fuser -k ${port}/tcp 2>/dev/null || true" >/dev/null 2>&1 || true
         sleep 0.5
       fi
     fi
@@ -351,15 +378,21 @@ if [ "$RUN_BACKEND" = true ]; then
   echo "${BOLD}[2/4] Starting Backend (Spring Boot on :8080, profile=${SPRING_PROFILES_ACTIVE})...${NC}"
   (
     cd "${ROOT_DIR}/apps/backend"
+    MVN_OFFLINE_FLAG=""
+    if [ "${DEV_MAVEN_ONLINE:-false}" != "true" ] && [ -d "${HOME}/.m2/repository/org/springframework/boot" ]; then
+      MVN_OFFLINE_FLAG="-o"
+    fi
     if [ "$IS_WINDOWS" = true ]; then
       if command -v java >/dev/null 2>&1; then
-        cmd.exe //c "mvnw.cmd -nsu spring-boot:run -Dmaven.test.skip=true -Dspring-boot.run.profiles=${SPRING_PROFILES_ACTIVE}"
+        java_ver="$(java -version 2>&1 | sed -n '1p' || true)"
+        echo "  ${GREEN}[OK] Using native Windows Java (${java_ver})${NC}"
+        cmd.exe //c "mvnw.cmd ${MVN_OFFLINE_FLAG} -nsu -T 1C spring-boot:run -Dmaven.test.skip=true -Djacoco.skip=true -Dspring-boot.run.profiles=${SPRING_PROFILES_ACTIVE}"
       else
         echo "  ${CYAN}[*] Windows Java not found. Falling back to WSL Java runtime...${NC}"
-        wsl.exe bash -c "./mvnw -nsu spring-boot:run -Dmaven.test.skip=true -Dspring-boot.run.profiles=${SPRING_PROFILES_ACTIVE}"
+        wsl.exe bash -c "./mvnw -nsu -T 1C spring-boot:run -Dmaven.test.skip=true -Djacoco.skip=true -Dspring-boot.run.profiles=${SPRING_PROFILES_ACTIVE}"
       fi
     else
-      ./mvnw -nsu spring-boot:run -Dmaven.test.skip=true -Dspring-boot.run.profiles="${SPRING_PROFILES_ACTIVE}"
+      ./mvnw ${MVN_OFFLINE_FLAG} -nsu -T 1C spring-boot:run -Dmaven.test.skip=true -Djacoco.skip=true -Dspring-boot.run.profiles="${SPRING_PROFILES_ACTIVE}"
     fi
   ) &
   PIDS+=($!)
@@ -399,7 +432,7 @@ if [ "$RUN_BACKEND" = true ] || [ "$RUN_USER" = true ] || [ "$RUN_ADMIN" = true 
   USER_READY=$([ "$RUN_USER" = true ] && echo false || echo true)
   ADMIN_READY=$([ "$RUN_ADMIN" = true ] && echo false || echo true)
   for _ in $(seq 1 90); do
-    if [ "$BACKEND_READY" = false ] && curl --noproxy 127.0.0.1 --max-time 2 -fsS http://127.0.0.1:8080/actuator/health/readiness >/dev/null 2>&1; then
+    if [ "$BACKEND_READY" = false ] && curl --noproxy 127.0.0.1 --max-time 2 -fsS http://127.0.0.1:8080/actuator/health/liveness >/dev/null 2>&1; then
       echo "  ${GREEN}[OK] Backend is READY at http://localhost:8080${NC}"
       BACKEND_READY=true
     fi

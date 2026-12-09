@@ -1,7 +1,5 @@
 import { safeIntroMedia } from '@/features/templates/shared/cinematicIntro';
 import { feedback } from "@/shared/feedback/feedback";
-import QuotaProgress from '@/shared/access/QuotaProgress';
-import { useAccountEntitlements } from '@/shared/access/entitlementContext';
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Link, useBeforeUnload, useNavigate, useSearchParams } from "react-router-dom";
@@ -86,7 +84,6 @@ function EventCreateSession({ user }) {
   const uiCopy = useUiCopy();
   const en = useLanguageStore(state => state.lang) === "en";
   const copy = (kh, english) => en ? english : kh;
-  const account = useAccountEntitlements();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const hasUrlTemplate = ["template", "templateCode", "templateId", "tpl"].some(name => searchParams.has(name));
@@ -245,6 +242,29 @@ function EventCreateSession({ user }) {
         let items = (Array.isArray(rawItems) ? rawItems : [])
           .map(row => (row?.template ? row : row?.id ? { template: row, styleMatch: Boolean(row.styleMatch) } : null))
           .filter(Boolean);
+        if (type !== "WEDDING") {
+          const typeFiltered = items.filter(row => {
+            const types = Array.isArray(row.template.supportedEventTypes) ? row.template.supportedEventTypes : [];
+            const code = String(row.template.code || "").toLowerCase();
+            if (types.length === 0 && code.includes("wedding")) return false;
+            return true;
+          });
+          if (typeFiltered.length > 0) items = typeFiltered;
+        }
+        items = [...items].sort((a, b) => {
+          const aMatch = a.styleMatch ? 1 : 0;
+          const bMatch = b.styleMatch ? 1 : 0;
+          if (aMatch !== bMatch) return bMatch - aMatch;
+          const aTypes = Array.isArray(a.template.supportedEventTypes) ? a.template.supportedEventTypes : [];
+          const bTypes = Array.isArray(b.template.supportedEventTypes) ? b.template.supportedEventTypes : [];
+          const aSpec = aTypes.includes(type) ? aTypes.length : Number.MAX_SAFE_INTEGER;
+          const bSpec = bTypes.includes(type) ? bTypes.length : Number.MAX_SAFE_INTEGER;
+          if (aSpec !== bSpec) return aSpec - bSpec;
+          const aFeat = a.template.featured ? 1 : 0;
+          const bFeat = b.template.featured ? 1 : 0;
+          if (aFeat !== bFeat) return bFeat - aFeat;
+          return (a.template.sortOrder ?? 999) - (b.template.sortOrder ?? 999);
+        });
         const preferred = intentTemplate.current;
         if (preferred && preferred.supportedEventTypes?.includes(type)
             && (!preferred.supportedLanguages?.length || preferred.supportedLanguages.includes(language))
@@ -537,7 +557,6 @@ function EventCreateSession({ user }) {
       {storageError && <p className="event-save-note" role="alert">
                 {copy("កម្មវិធីរុករកមិនអាចរក្សាទុកព័ត៌មានបានទេ។ សូមកុំបិទផ្ទាំងនេះពេលរក្សាទុក។", "Keep this tab open. Refresh recovery is unavailable.")}
               </p>}
-      {account.verified && <QuotaProgress usage={account.value?.quotas?.invitations} resource="invitations" scope="ACCOUNT" />}
 
       {needsCoverReselection && currentStep > 2 && <div className="workspace-notice event-retry-banner">
         <p role="status">{coverReselectionNotice}</p>

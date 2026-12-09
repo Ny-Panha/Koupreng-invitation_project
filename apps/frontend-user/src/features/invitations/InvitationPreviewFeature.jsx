@@ -17,7 +17,7 @@ import { TemplateExperience, registerDynamicTemplates } from "@/features/templat
 import { TemplateUnavailable } from "@/features/templates/experience/TemplateRenderGuard";
 import { draftToTemplate } from "@/features/wedding-builder/utils/draftToTemplate";
 import { publicInvitationToDraft } from "@/features/wedding-builder/utils/invitationDraftAdapter";
-import { createPreviewSession, postPreviewMessage } from "@/shared/preview/previewMessaging";
+import { createPreviewSession, isTrustedPreviewMessage, postPreviewMessage } from "@/shared/preview/previewMessaging";
 import DisplayPreferences from '@/shared/preferences/DisplayPreferences';
 
 export default function InvitationPreviewPage() {
@@ -89,6 +89,17 @@ export default function InvitationPreviewPage() {
         setIsGateOpen(nextState);
         postPreviewMessage({ type: "TOGGLE_GATE", open: nextState }, previewChannel);
     };
+
+    useEffect(() => {
+        const handleMessage = (event) => {
+            if (!isTrustedPreviewMessage(event, previewChannel)) return;
+            if (event.data?.type === "GATE_STATE_CHANGE" && typeof event.data.open === "boolean") {
+                setIsGateOpen(event.data.open);
+            }
+        };
+        window.addEventListener("message", handleMessage);
+        return () => window.removeEventListener("message", handleMessage);
+    }, [previewChannel]);
 
     if (loading) return <PageSkeleton layout="preview" label={uiCopy("កំពុងរៀបចំការមើលជាមុន...", "Loading preview...")} />;
 

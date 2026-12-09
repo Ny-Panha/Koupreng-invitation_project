@@ -15,6 +15,29 @@ import { CeremonialDivider, KbachCornerOrnament, KouprengCrestMark } from "@/sha
 import AtelierBackdrop from "@/features/marketing/components/AtelierBackdrop";
 import "./templates.css";
 
+const EVENT_TYPE_OPTIONS = [
+  ["all", "គ្រប់កម្មវិធី", "All Events"],
+  ["WEDDING", "អាពាហ៍ពិពាហ៍", "Wedding"],
+  ["HOUSEWARMING", "ឡើងផ្ទះថ្មី", "Housewarming"],
+  ["ENGAGEMENT", "ភ្ជាប់ពាក្យ", "Engagement"],
+  ["BIRTHDAY", "ខួបកំណើត", "Birthday"],
+  ["ANNIVERSARY", "ខួបអនុស្សាវរីយ៍", "Anniversary"],
+  ["CORPORATE", "កម្មវិធីក្រុមហ៊ុន", "Corporate"],
+  ["OTHER", "ផ្សេងៗ", "Other"],
+];
+
+function matchesEventTypePreference(tpl, eventTypeFilter) {
+  if (!eventTypeFilter || eventTypeFilter === "all") return true;
+  const supported = Array.isArray(tpl.supportedEventTypes)
+    ? tpl.supportedEventTypes.map((item) => String(item).toUpperCase())
+    : [];
+  if (!supported.length) {
+    const code = String(tpl.code || tpl.identity || "").toLowerCase();
+    return eventTypeFilter === "WEDDING" || !code.includes("wedding");
+  }
+  return supported.includes(eventTypeFilter);
+}
+
 function matchesLanguagePreference(tpl, langFilter) {
   if (langFilter === "all") return true;
   const supported = Array.isArray(tpl.supportedLanguages)
@@ -41,6 +64,7 @@ export default function TemplateGrid({ featured = false }) {
 
   const filter = (key, fallback) => featured ? fallback : searchParams.get(key) || fallback;
   const category = filter("category", "all");
+  const eventTypeFilter = filter("eventType", "all");
   const pricePreference = filter("price", "all");
   const langFilter = filter("langFilter", "all");
   const search = filter("q", "");
@@ -56,6 +80,7 @@ export default function TemplateGrid({ featured = false }) {
     }, { replace, preventScrollReset: true });
   };
   const setCategory = (value) => setFilter("category", value, "all");
+  const setEventTypeFilter = (value) => setFilter("eventType", value, "all");
   const setPricePreference = (value) => setFilter("price", value, "all");
   const setLangFilter = (value) => setFilter("langFilter", value, "all");
   const setSearch = (value) => setFilter("q", value, "", true);
@@ -106,6 +131,7 @@ export default function TemplateGrid({ featured = false }) {
   const baseFiltered = sorted.filter(
     (tpl) =>
       (category === "all" || category === tpl.category) &&
+      matchesEventTypePreference(tpl, eventTypeFilter) &&
       (pricePreference === "all" ||
         (pricePreference === "free" && !tpl.isPremium && tpl.live) ||
         (pricePreference === "premium" && tpl.isPremium)) &&
@@ -120,6 +146,13 @@ export default function TemplateGrid({ featured = false }) {
     if (sortBy === "name-desc") {
       return (b.name || "").localeCompare(a.name || "", lang === "km" ? "km" : "en");
     }
+    if (eventTypeFilter !== "all") {
+      const aTypes = Array.isArray(a.supportedEventTypes) ? a.supportedEventTypes.map((v) => String(v).toUpperCase()) : [];
+      const bTypes = Array.isArray(b.supportedEventTypes) ? b.supportedEventTypes.map((v) => String(v).toUpperCase()) : [];
+      const aSpec = aTypes.includes(eventTypeFilter) ? aTypes.length : Number.MAX_SAFE_INTEGER;
+      const bSpec = bTypes.includes(eventTypeFilter) ? bTypes.length : Number.MAX_SAFE_INTEGER;
+      if (aSpec !== bSpec) return aSpec - bSpec;
+    }
     return 0;
   });
 
@@ -130,6 +163,14 @@ export default function TemplateGrid({ featured = false }) {
     : sortedList;
 
   const activeFilters = [
+    eventTypeFilter !== "all" && {
+      key: "eventType",
+      label: (() => {
+        const match = EVENT_TYPE_OPTIONS.find(([id]) => id === eventTypeFilter);
+        return match ? copy(match[1], match[2]) : eventTypeFilter;
+      })(),
+      clear: () => setEventTypeFilter("all"),
+    },
     category !== "all" && {
       key: "category",
       label: categories[category] || category,
@@ -164,7 +205,7 @@ export default function TemplateGrid({ featured = false }) {
   const clearAllFilters = () => {
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
-      for (const key of ["category", "price", "langFilter", "sort", "q", "limit"]) next.delete(key);
+      for (const key of ["eventType", "category", "price", "langFilter", "sort", "q", "limit"]) next.delete(key);
       return next;
     }, { preventScrollReset: true });
   };
@@ -226,6 +267,20 @@ export default function TemplateGrid({ featured = false }) {
               ))}
             </div>
           )}
+
+          <div className="tp-event-type-buttons" role="group" aria-label={copy("ប្រភេទកម្មវិធី", "Event types")}>
+            <span className="tp-filter-label">{copy("ប្រភេទកម្មវិធី", "Event")}:</span>
+            {EVENT_TYPE_OPTIONS.map(([val, km, enLabel]) => (
+              <button
+                type="button"
+                key={val}
+                aria-pressed={eventTypeFilter === val}
+                onClick={() => setEventTypeFilter(val)}
+              >
+                {copy(km, enLabel)}
+              </button>
+            ))}
+          </div>
 
           <div className="tp-controls-subrow">
             <div className="tp-price-filter-row" role="group" aria-label={copy("តម្លៃគំរូ", "Price filter")}>
