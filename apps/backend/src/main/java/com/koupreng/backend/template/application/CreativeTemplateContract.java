@@ -68,7 +68,7 @@ public final class CreativeTemplateContract {
         if (document.has("opening")) published.set("opening", document.path("opening"));
         if (document.has("experience")) published.set("experience", document.path("experience"));
         ObjectNode hidden = JSON.createObjectNode();
-        document.path("nativeVisibility").fields().forEachRemaining(entry -> {
+        document.path("nativeVisibility").properties().forEach(entry -> {
             if (entry.getValue().isBoolean() && !entry.getValue().asBoolean()) hidden.put(entry.getKey(), false);
         });
         if (!hidden.isEmpty()) published.set("nativeVisibility", hidden);
@@ -94,7 +94,7 @@ public final class CreativeTemplateContract {
                 || !CONTRACT.path("rendererMode").equals(document.path("rendererMode"))) invalid("document", "Unsupported document version");
         JsonNode theme = document.path("theme");
         keys(theme, Set.of("background", "color", "accent", "font"), "theme");
-        theme.fields().forEachRemaining(entry -> field(entry.getValue(), type(entry.getKey().equals("font") ? "font" : "color"), "theme." + entry.getKey(), assets));
+        theme.properties().forEach(entry -> field(entry.getValue(), type(entry.getKey().equals("font") ? "font" : "color"), "theme." + entry.getKey(), assets));
         if (document.has("navigation")) field(document.path("navigation"), type("boolean"), "navigation", assets);
         if (document.has("experience")) validateExperience(document.path("experience"));
         boolean nativeDesign = document.has("nativeRenderer");
@@ -104,7 +104,7 @@ public final class CreativeTemplateContract {
             if (document.has("nativeVisibility")) {
                 JsonNode visibility = document.path("nativeVisibility");
                 keys(visibility, values(CONTRACT.path("nativeRenderers").path(renderer.asText())), "nativeVisibility");
-                visibility.fields().forEachRemaining(entry -> field(entry.getValue(), type("boolean"), "nativeVisibility." + entry.getKey(), assets));
+                visibility.properties().forEach(entry -> field(entry.getValue(), type("boolean"), "nativeVisibility." + entry.getKey(), assets));
             }
         } else if (document.has("nativeVisibility")) {
             invalid("nativeVisibility", "A native invitation renderer is required");
@@ -116,7 +116,7 @@ public final class CreativeTemplateContract {
                     "duration", "delay", "stagger", "easing", "coverExit", "contentEntrance",
                     "particleEffect", "reducedMotionFallback", "artwork", "gateArtwork", "audioUrl", "audioOnOpen"
             ), "opening");
-            opening.fields().forEachRemaining(entry -> {
+            opening.properties().forEach(entry -> {
                 String path = "opening." + entry.getKey();
                 JsonNode value = entry.getValue();
                 switch (entry.getKey()) {
@@ -140,7 +140,7 @@ public final class CreativeTemplateContract {
         }
         if (document.has("host")) {
             keys(document.path("host"), values(CONTRACT.path("hostPermissions")), "host");
-            document.path("host").fields().forEachRemaining(entry -> field(entry.getValue(), type("boolean"), "host." + entry.getKey(), assets));
+            document.path("host").properties().forEach(entry -> field(entry.getValue(), type("boolean"), "host." + entry.getKey(), assets));
         }
         JsonNode components = document.path("components");
         if (!components.isArray() || publishing && !nativeDesign && components.isEmpty()) invalid("components", "Add at least one component");
@@ -189,12 +189,12 @@ public final class CreativeTemplateContract {
         JsonNode fields = definition.path("fields");
         keys(props, fields::has, id + ".props");
         boolean gallery = "GALLERY".equals(component.path("type").asText());
-        props.fields().forEachRemaining(entry -> field(entry.getValue(), fields.path(entry.getKey()), id + "." + entry.getKey(), assets, gallery));
+        props.properties().forEach(entry -> field(entry.getValue(), fields.path(entry.getKey()), id + "." + entry.getKey(), assets, gallery));
         if (publishing) validateRequiredProperties(component.path("type").asText(), props, id);
         if (component.has("style")) style(component.path("style"), id + ".style", assets);
         if (component.has("responsive")) {
             keys(component.path("responsive"), values(CONTRACT.path("responsive")), id + ".responsive");
-            component.path("responsive").fields().forEachRemaining(entry -> style(entry.getValue(), id + "." + entry.getKey(), assets));
+            component.path("responsive").properties().forEach(entry -> style(entry.getValue(), id + "." + entry.getKey(), assets));
         }
         if (component.has("motion")) {
             JsonNode motion = component.path("motion");
@@ -233,7 +233,7 @@ public final class CreativeTemplateContract {
     private static void style(JsonNode style, String path, BiPredicate<String, String> assets) {
         JsonNode styles = CONTRACT.path("styles");
         keys(style, styles::has, path);
-        style.fields().forEachRemaining(entry -> field(entry.getValue(), styles.path(entry.getKey()), path + "." + entry.getKey(), assets));
+        style.properties().forEach(entry -> field(entry.getValue(), styles.path(entry.getKey()), path + "." + entry.getKey(), assets));
     }
 
     private static void field(JsonNode value, JsonNode rule, String path, BiPredicate<String, String> assets) {
@@ -353,6 +353,6 @@ public final class CreativeTemplateContract {
     }
 
     private static ApiException error(String path, String message) {
-        return new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "CREATIVE_DOCUMENT_INVALID", message, Map.of("path", path));
+        return new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "CREATIVE_DOCUMENT_INVALID", message, Map.of("path", path));
     }
 }

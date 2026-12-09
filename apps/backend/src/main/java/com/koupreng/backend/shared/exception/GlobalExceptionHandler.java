@@ -167,7 +167,8 @@ public class GlobalExceptionHandler {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("timestamp", Instant.now());
         body.put("status", status.value());
-        body.put("error", status.getReasonPhrase());
+        // Preserve the public error label for HTTP 422 after Spring renamed the status.
+        body.put("error", status == HttpStatus.UNPROCESSABLE_CONTENT ? "Unprocessable Entity" : status.getReasonPhrase());
         body.put("code", code);
         body.put("message", message);
         body.put("path", currentRequestPath());

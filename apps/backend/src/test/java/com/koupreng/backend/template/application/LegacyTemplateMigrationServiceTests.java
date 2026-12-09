@@ -4,13 +4,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.koupreng.backend.audit.application.AuditLogService;
 import com.koupreng.backend.invitation.domain.EventType;
 import com.koupreng.backend.template.api.dto.CreativeTemplateModels.*;
-import com.koupreng.backend.template.domain.CreativeTemplateVersion;
 import com.koupreng.backend.template.domain.InvitationTemplate;
 import com.koupreng.backend.template.domain.TemplateCategory;
 import com.koupreng.backend.template.infrastructure.persistence.CreativeTemplateVersionRepository;
 import com.koupreng.backend.template.infrastructure.persistence.InvitationTemplateRepository;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 import java.math.BigDecimal;
 import java.util.List;

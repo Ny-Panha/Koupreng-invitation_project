@@ -1,7 +1,6 @@
 package com.koupreng.backend.notification.application;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import com.koupreng.backend.notification.infrastructure.TelegramUserBotProperties;

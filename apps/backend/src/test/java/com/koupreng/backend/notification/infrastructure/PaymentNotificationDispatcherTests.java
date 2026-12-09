@@ -62,7 +62,8 @@ class PaymentNotificationDispatcherTests {
                 {"ok":true,"result":{"message_id":987}}
                 """);
         when(client.send(any(), org.mockito.ArgumentMatchers.<HttpResponse.BodyHandler<String>>any()))
-                .thenReturn(limited, accepted);
+                .thenReturn(limited)
+                .thenReturn(accepted);
 
         Instant before = Instant.now();
         worker().dispatch();

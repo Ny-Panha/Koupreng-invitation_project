@@ -125,7 +125,7 @@ public class CreativeTemplateLibrary {
                 .map(asset -> new Reference(asset.getKind(), asset.getFileUrl()))
                 .collect(Collectors.toSet());
         if (!available.containsAll(uploaded)) {
-            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "CREATIVE_ASSET_UNAVAILABLE", "Choose an available licensed asset from the library");
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "CREATIVE_ASSET_UNAVAILABLE", "Choose an available licensed asset from the library");
         }
     }
 

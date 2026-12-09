@@ -277,7 +277,7 @@ public class CreativeTemplateService {
         if (!premium && document.path("host").isObject()) {
             for (JsonNode permission : document.path("host")) {
                 if (permission.asBoolean()) {
-                    throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "Free templates use Simple Mode");
+                    throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "Free templates use Simple Mode");
                 }
             }
         }
@@ -286,7 +286,7 @@ public class CreativeTemplateService {
     private static void verifyRenderer(InvitationTemplate template, JsonNode candidate) {
         JsonNode previous = CreativeTemplateContract.read(template.getCreativeDraftJson()).path("nativeRenderer");
         if (!previous.equals(candidate.path("nativeRenderer"))) {
-            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "The invitation renderer is fixed for this template.");
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "The invitation renderer is fixed for this template.");
         }
     }
 

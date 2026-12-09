@@ -54,7 +54,7 @@ class PaymentEvidenceIntegrityMySqlTests {
         start.await(5, TimeUnit.SECONDS);
         try {
             new TransactionTemplate(manager).executeWithoutResult(status -> {
-                var row = service.record(id, BigDecimal.ONE, "USD", "-1001", messageId(id), "42", true,
+                service.record(id, BigDecimal.ONE, "USD", "-1001", messageId(id), "42", true,
                         Instant.now(), "FIXTURE", "247", null, null);
                 service.claimReviewedBankRecord(id, order, BigDecimal.ONE, "USD", "fixture", verifiedBankRecord());
             });
@@ -113,7 +113,7 @@ class PaymentEvidenceIntegrityMySqlTests {
     void settlementRollbackLeavesEvidenceAvailableAndUnclaimed() {
         String id = id();
         new TransactionTemplate(manager).executeWithoutResult(status -> {
-            var row = service.record(id, BigDecimal.ONE, "USD", "-1001", messageId(id), "42", true,
+            service.record(id, BigDecimal.ONE, "USD", "-1001", messageId(id), "42", true,
                     Instant.now(), "FIXTURE", "247", null, null);
             service.claimReviewedBankRecord(id, "SUB-QA", BigDecimal.ONE, "USD", "fixture", verifiedBankRecord());
             status.setRollbackOnly();

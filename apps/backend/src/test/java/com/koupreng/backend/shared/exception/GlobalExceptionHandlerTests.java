@@ -50,6 +50,17 @@ class GlobalExceptionHandlerTests {
     }
 
     @Test
+    void unprocessableContentPreservesThePublicErrorLabel() {
+        ResponseEntity<Map<String, Object>> response = handler.handleApiException(
+                new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "CREATIVE_DOCUMENT_INVALID", "Expected a boolean")
+        );
+
+        assertEquals(422, response.getStatusCode().value());
+        assertEquals("Unprocessable Entity", response.getBody().get("error"));
+        assertEquals("CREATIVE_DOCUMENT_INVALID", response.getBody().get("code"));
+    }
+
+    @Test
     void nullStatusFallsBackToInternalServerError() {
         ApiException exception = new ApiException(null, null, "Unexpected failure");
 
