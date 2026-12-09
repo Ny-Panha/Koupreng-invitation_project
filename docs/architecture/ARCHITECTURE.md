@@ -159,6 +159,10 @@ The user and admin applications keep independent routing, authorization UX, buil
 
 Nginx is the reverse proxy; Cloudflare owns edge TLS/WAF/DDoS concerns; Spring Security owns identity/authorization/validation and application abuse controls. Actuator provides health/info/Prometheus endpoints with restricted details. Logs use structured events and never include passwords, tokens, secrets, full provider credentials, or unnecessary personal data.
 
+Health probe semantics:
+- `/actuator/health/liveness`: includes `livenessState` (`200 UP` whenever the JVM is responsive; isolated from external dependencies).
+- `/actuator/health/readiness` and `/actuator/health`: include `readinessState`, `db`, and `redis` (with bounded 1.5s ping and 2s Redis client timeouts). When `app.rate-limit.backend=redis` (production / `application-prod.properties`), an unreachable Redis returns `503 DOWN`. When `app.rate-limit.backend=memory` (local `dev` / `test` fallback), an unreachable Redis reports component status `DEGRADED` (`available=false`, `required=false`, in-memory rate limits and DB auth cache fallback active) with HTTP `200 DEGRADED` rather than falsely claiming Redis is `UP` or failing local startup, while keeping MySQL (`db`) strict (`503 DOWN` on failure). Diagnostic details expose exception class names only, never connection strings or credentials.
+
 The tracked Docker topology uses host-based routing so both existing React applications can preserve their root-relative routes: the public/host app owns the primary hostname and the admin app owns a separate hostname. Only the Nginx gateway publishes a host port; MySQL and Redis stay on an internal data network. See `docs/deployment/DOCKER.md` for the executable topology and operating constraints.
 
 ## Migration record
