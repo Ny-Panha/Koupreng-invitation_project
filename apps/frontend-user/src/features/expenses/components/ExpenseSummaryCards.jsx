@@ -61,6 +61,27 @@ export function ExpenseSummaryCards({expenses=[],onCategory,selectedCategory,lan
     </div>
 
     <div className="budget-insight">
+      {data.overBudgetCategories?.length > 0 && (
+        <div className="budget-overrun-alerts" role="status" aria-label={en ? 'Category budget alerts' : 'ការជូនដំណឹងថវិកាតាមប្រភេទ'}>
+          <span className="budget-overrun-title">
+            <AlertTriangle size={14} aria-hidden="true" />
+            {en ? 'Over planned category limit:' : 'ប្រភេទចំណាយលើសផែនការ៖'}
+          </span>
+          <div className="budget-overrun-pills">
+            {data.overBudgetCategories.slice(0, 4).map(item => (
+              <button
+                key={item.key}
+                type="button"
+                className="budget-overrun-pill"
+                aria-pressed={selectedCategory === item.key}
+                onClick={() => onCategory?.(selectedCategory === item.key ? 'All' : item.key)}
+              >
+                {expenseCategoryLabel(item.key, t, lang)} (+{money(item.overAmount)})
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="budget-view-tabs" role="group" aria-label={en?'Budget summary':'សង្ខេបថវិកា'}>
         <button type="button" aria-pressed={view === 'categories'} onClick={() => setView('categories')}>{en?'By category':'តាមប្រភេទ'}</button>
         <button type="button" aria-pressed={view === 'timeline'} onClick={() => setView('timeline')}>{en?'Spending timeline':'ចំណាយតាមពេលវេលា'}</button>

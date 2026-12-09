@@ -326,3 +326,49 @@
     transition: none;
   }
 }
+
+.budget-overrun-alerts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--ui-theme-danger) 30%, var(--ui-theme-border));
+  background: var(--ui-theme-danger-soft);
+}
+
+.budget-overrun-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ui-theme-danger);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.budget-overrun-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.budget-overrun-pill {
+  min-height: 32px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--ui-theme-danger) 35%, var(--ui-theme-border));
+  background: var(--ui-theme-surface);
+  color: var(--ui-theme-danger);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.budget-overrun-pill[aria-pressed="true"] {
+  background: var(--ui-theme-danger);
+  border-color: var(--ui-theme-danger);
+  color: #ffffff;
+}
