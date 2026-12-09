@@ -40,6 +40,7 @@ function DemoDevice({
   onSelectTemplate,
   interactive = false,
   live = true,
+  autoPlay = false,
   onToggleInteractive,
   onClose,
   deviceName,
@@ -173,6 +174,7 @@ function DemoDevice({
               lang={lang}
               live={live}
               interactive={interactive}
+              autoPlay={autoPlay}
               deferLoad={!interactive}
               framed={false}
               priority
@@ -232,10 +234,13 @@ function DemoDevice({
 
 export default function InvitationDemo({ copy, deviceName = PHONE_PREVIEW.name }) {
   const lang = useLanguageStore((state) => state.lang);
+  const reduced = usePrefersReducedMotion();
   const [selectedId, setSelectedId] = useState(HERO_SHOWCASE_TEMPLATES[0].id);
   const [active, setActive] = useState(false);
+  const [inView, setInView] = useState(true);
   const [compact, setCompact] = useState(() => window.matchMedia("(max-width: 767px)").matches);
   const opener = useRef(null);
+  const wrapperRef = useRef(null);
   const regionId = useId();
 
   const selected = useMemo(
@@ -248,6 +253,19 @@ export default function InvitationDemo({ copy, deviceName = PHONE_PREVIEW.name }
     const changed = (event) => setCompact(event.matches);
     media.addEventListener("change", changed);
     return () => media.removeEventListener("change", changed);
+  }, []);
+
+  useEffect(() => {
+    const node = wrapperRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]) setInView(entries[0].isIntersecting);
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
   }, []);
 
   const close = useCallback(() => {
@@ -263,6 +281,7 @@ export default function InvitationDemo({ copy, deviceName = PHONE_PREVIEW.name }
 
   return (
     <div
+      ref={wrapperRef}
       className="public-invitation-demo"
       onKeyDown={(event) => {
         if (event.key === "Escape" && active) close();
@@ -277,6 +296,7 @@ export default function InvitationDemo({ copy, deviceName = PHONE_PREVIEW.name }
           deviceName={deviceName}
           live={!compact || !active}
           interactive={active && !compact}
+          autoPlay={!active && !reduced && inView}
           onToggleInteractive={() => (active ? close() : setActive(true))}
           onClose={close}
           openerRef={opener}

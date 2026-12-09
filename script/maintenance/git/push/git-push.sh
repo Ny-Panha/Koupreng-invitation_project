@@ -3,8 +3,9 @@ set -Eeuo pipefail
 
 # ─────────────────────────────────────────────────────────────────────────────
 # git-push.sh — Clean, safe team Git push script for Koupreng
-# Commits local changes, rebases/merges onto upstream/main (team repo), pushes,
-# and returns cleanly to your original branch.
+# Commits your local changes first, skips >95MB files that GitHub blocks,
+# previews what the team pushed on upstream/main, merges cleanly (no stuck
+# REBASE 1/1), pushes to upstream/main, and returns to your original branch.
 # ─────────────────────────────────────────────────────────────────────────────
 
 RED=$'\033[0;31m'
@@ -22,6 +23,7 @@ cd "$PROJECT_ROOT"
 TARGET_REMOTE="upstream"
 TEAM_REPO_URL="https://github.com/KoeurngVireakk/Koupreng-invitation_project.git"
 DEFAULT_BRANCH="main"
+MAX_FILE_BYTES=$((95 * 1024 * 1024)) # 95 MB guard (GitHub hard limit is 100 MB)
 STAGED_BY_SCRIPT=0
 ORIGINAL_BRANCH=""
 
@@ -48,6 +50,36 @@ git_path_exists() {
   [ -n "$git_path" ] && [ -e "$git_path" ]
 }
 
+get_file_size() {
+  local f="$1"
+  if stat -c%s "$f" >/dev/null 2>&1; then
+    stat -c%s "$f"
+  elif stat -f%z "$f" >/dev/null 2>&1; then
+    stat -f%z "$f"
+  else
+    wc -c < "$f" | tr -d '[:space:]'
+  fi
+}
+
+unstage_oversized_files() {
+  local skipped=0
+  while IFS= read -r f; do
+    [ -n "$f" ] && [ -f "$f" ] || continue
+    local size
+    size="$(get_file_size "$f" 2>/dev/null || echo 0)"
+    if [ "$size" -ge "$MAX_FILE_BYTES" ]; then
+      local size_mb=$((size / 1024 / 1024))
+      echo -e "  ${YELLOW}[Skipped >95MB]${NC} ${f} (${size_mb} MB — GitHub blocks files >100MB)"
+      git reset HEAD -- "$f" >/dev/null 2>&1 || true
+      skipped=$((skipped + 1))
+    fi
+  done < <(git diff --cached --name-only --diff-filter=AM)
+
+  if [ "$skipped" -gt 0 ]; then
+    echo -e "${YELLOW}Skipped ${skipped} oversized file(s) so GitHub push will succeed.${NC}"
+  fi
+}
+
 return_to_original_branch() {
   if [ -n "$ORIGINAL_BRANCH" ] && [ "$ORIGINAL_BRANCH" != "$DEFAULT_BRANCH" ]; then
     local now_branch
@@ -60,37 +92,115 @@ return_to_original_branch() {
   fi
 }
 
-show_rebase_conflict_help() {
-  cat >&2 <<EOF
+show_incoming_team_updates() {
+  local target_ref="$1"
+  local incoming_count
+  incoming_count="$(git rev-list --count "HEAD..${target_ref}" 2>/dev/null || echo 0)"
 
-${RED}Rebase failed due to conflicts. Resolve them, then continue manually.${NC}
+  echo ""
+  echo -e "${CYAN}── Incoming Team Updates (${target_ref}) ─────────────────────────${NC}"
+  if [ "$incoming_count" -eq 0 ]; then
+    echo -e "  ${GREEN}✓ No new commits from team — ready for direct fast-forward push.${NC}"
+    echo ""
+    return 0
+  fi
 
-${YELLOW}To continue:${NC}
-  git status
-  git add .
-  git rebase --continue
-  git push ${TARGET_REMOTE} ${DEFAULT_BRANCH}
+  echo -e "  ${YELLOW}${incoming_count} new commit(s) pushed by team (will be merged cleanly):${NC}"
+  git log --max-count=15 --pretty=format:"  ${YELLOW}%h${NC} %s ${CYAN}(%an, %ar)${NC}" "HEAD..${target_ref}"
+  echo ""
+  if [ "$incoming_count" -gt 15 ]; then
+    echo -e "  ${YELLOW}... and $((incoming_count - 15)) more commit(s)${NC}"
+  fi
 
-${YELLOW}To cancel:${NC}
-  git rebase --abort
-EOF
+  echo ""
+  echo -e "  ${CYAN}Files updated by team:${NC}"
+  local file_count=0
+  while IFS=$'\t' read -r status file1 file2; do
+    [ -n "$status" ] || continue
+    file_count=$((file_count + 1))
+    if [ "$file_count" -le 25 ]; then
+      case "$status" in
+        A)  echo -e "    ${GREEN}[Added]${NC}    $file1" ;;
+        M)  echo -e "    ${YELLOW}[Modified]${NC} $file1" ;;
+        D)  echo -e "    ${RED}[Deleted]${NC}  $file1" ;;
+        R*) echo -e "    ${CYAN}[Renamed]${NC}  $file1 -> $file2" ;;
+        *)  echo -e "    [$status]      $file1" ;;
+      esac
+    fi
+  done < <(git diff --name-status "HEAD..${target_ref}")
+  if [ "$file_count" -gt 25 ]; then
+    echo -e "    ${YELLOW}... and $((file_count - 25)) more file(s)${NC}"
+  fi
+  echo ""
 }
 
-show_merge_conflict_help() {
-  cat >&2 <<EOF
+resolve_merge_conflicts() {
+  local target_ref="$1"
+  echo ""
+  echo -e "${YELLOW}Overlap detected between your code and ${target_ref}:${NC}"
+  git diff --name-only --diff-filter=U | while IFS= read -r f; do
+    [ -n "$f" ] && echo -e "  ${RED}[Conflict]${NC} $f"
+  done
+  echo ""
+  echo -e "  ${YELLOW}1)${NC} Keep MY code on conflicted files + keep all other team files & push (Recommended)"
+  echo -e "  ${YELLOW}2)${NC} Keep TEAM code on conflicted files + keep all my other files & push"
+  echo -e "  ${YELLOW}3)${NC} Cancel merge (your commit stays safely saved locally)"
+  echo -e "  ${YELLOW}4)${NC} Stop here so I can resolve manually"
+  echo -n -e "${CYAN}Choose [1-4] (default 1): ${NC}"
+  read -r choice
+  choice="$(strip_input "$choice")"
+  choice="${choice:-1}"
 
-${RED}Merge into '${DEFAULT_BRANCH}' failed due to conflicts.${NC}
+  case "$choice" in
+    1)
+      while IFS= read -r f; do
+        [ -n "$f" ] || continue
+        if ! git checkout --ours -- "$f" 2>/dev/null; then
+          git rm -f -- "$f" >/dev/null 2>&1 || true
+        else
+          git add -- "$f"
+        fi
+      done < <(git diff --name-only --diff-filter=U)
+      git commit --no-edit
+      echo -e "${GREEN}✓ Merged cleanly (kept your code on overlapping files + kept all team updates)${NC}"
+      ;;
+    2)
+      while IFS= read -r f; do
+        [ -n "$f" ] || continue
+        if ! git checkout --theirs -- "$f" 2>/dev/null; then
+          git rm -f -- "$f" >/dev/null 2>&1 || true
+        else
+          git add -- "$f"
+        fi
+      done < <(git diff --name-only --diff-filter=U)
+      git commit --no-edit
+      echo -e "${GREEN}✓ Merged cleanly (kept team code on overlapping files + kept all your other files)${NC}"
+      ;;
+    3)
+      git merge --abort
+      return_to_original_branch
+      echo -e "${YELLOW}Merge cancelled cleanly. Your local commit is safe.${NC}"
+      exit 0
+      ;;
+    *)
+      echo -e "${YELLOW}Stopped for manual resolution. After fixing, run:${NC}"
+      echo "  git add ."
+      echo "  git commit --no-edit"
+      echo "  git push ${TARGET_REMOTE} ${DEFAULT_BRANCH}"
+      exit 1
+      ;;
+  esac
+}
 
-${YELLOW}To continue:${NC}
-  git status
-  git add .
-  git commit
-  git push ${TARGET_REMOTE} ${DEFAULT_BRANCH}
-
-${YELLOW}To cancel and return to '${ORIGINAL_BRANCH}':${NC}
-  git merge --abort
-  git checkout ${ORIGINAL_BRANCH}
-EOF
+sync_with_upstream_before_push() {
+  local incoming_count
+  incoming_count="$(git rev-list --count "HEAD..${TARGET_REMOTE}/${DEFAULT_BRANCH}" 2>/dev/null || echo 0)"
+  if [ "$incoming_count" -gt 0 ]; then
+    echo -e "${BLUE}Merging team updates from ${TARGET_REMOTE}/${DEFAULT_BRANCH} (your commit is preserved)...${NC}"
+    if ! git merge --no-edit "${TARGET_REMOTE}/${DEFAULT_BRANCH}"; then
+      resolve_merge_conflicts "${TARGET_REMOTE}/${DEFAULT_BRANCH}"
+    fi
+  fi
 }
 
 show_menu() {
@@ -159,7 +269,17 @@ show_menu() {
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "Not inside a Git repository."
 
 if git_path_exists rebase-merge || git_path_exists rebase-apply || git_path_exists MERGE_HEAD; then
-  fail "A rebase or merge is already in progress. Run 'git status' to finish or abort it first."
+  echo -e "${YELLOW}A previous rebase/merge was left unfinished.${NC}"
+  echo -n -e "${CYAN}Abort it cleanly before pushing? [Y/n]: ${NC}"
+  read -r abort_ans
+  abort_ans="$(strip_input "$abort_ans")"
+  if [[ ! "$abort_ans" =~ ^[Nn] ]]; then
+    git rebase --abort 2>/dev/null || true
+    git merge --abort 2>/dev/null || true
+    echo -e "${GREEN}✓ Cleaned up unfinished rebase/merge${NC}"
+  else
+    fail "Please finish or abort the current rebase/merge first."
+  fi
 fi
 
 CURRENT_BRANCH="$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
@@ -229,7 +349,7 @@ else
 fi
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Sync & Push
+# Fetch & Preview Team Updates
 # ─────────────────────────────────────────────────────────────────────────────
 
 echo ""
@@ -244,26 +364,30 @@ if [ "$(git remote get-url "$TARGET_REMOTE" 2>/dev/null || true)" != "$TEAM_REPO
 fi
 git fetch "$TARGET_REMOTE" "$DEFAULT_BRANCH" --prune
 
-echo ""
+show_incoming_team_updates "${TARGET_REMOTE}/${DEFAULT_BRANCH}"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Stage, Size-Guard, Commit, Merge Cleanly, Push
+# ─────────────────────────────────────────────────────────────────────────────
+
 echo -e "${BLUE}Checking for local changes...${NC}"
 git add -A
 STAGED_BY_SCRIPT=1
+unstage_oversized_files
 
 if git diff --cached --quiet; then
   STAGED_BY_SCRIPT=0
-  echo -e "${YELLOW}No uncommitted changes to stage.${NC}"
+  echo -e "${YELLOW}No new uncommitted changes to stage.${NC}"
 
   if [ "$CURRENT_BRANCH" != "$DEFAULT_BRANCH" ]; then
     echo -e "${BLUE}Switching to ${DEFAULT_BRANCH} and merging '${CURRENT_BRANCH}'...${NC}"
     git checkout "$DEFAULT_BRANCH"
-    if ! git rebase "${TARGET_REMOTE}/${DEFAULT_BRANCH}"; then
-      show_rebase_conflict_help
-      exit 1
+    sync_with_upstream_before_push
+    if ! git merge --no-edit "$CURRENT_BRANCH" -m "Merge branch '${CURRENT_BRANCH}' into ${DEFAULT_BRANCH}"; then
+      resolve_merge_conflicts "$CURRENT_BRANCH"
     fi
-    if ! git merge "$CURRENT_BRANCH" -m "Merge branch '${CURRENT_BRANCH}' into ${DEFAULT_BRANCH}"; then
-      show_merge_conflict_help
-      exit 1
-    fi
+  else
+    sync_with_upstream_before_push
   fi
 
   LOCAL="$(git rev-parse HEAD)"
@@ -275,16 +399,10 @@ if git diff --cached --quiet; then
     exit 0
   fi
 
-  echo -e "${BLUE}Rebasing local commits on ${TARGET_REMOTE}/${DEFAULT_BRANCH}...${NC}"
-  if ! git rebase "${TARGET_REMOTE}/${DEFAULT_BRANCH}"; then
-    show_rebase_conflict_help
-    exit 1
-  fi
-
-  echo -e "${BLUE}Pushing local commits to ${TARGET_REMOTE}/${DEFAULT_BRANCH}...${NC}"
+  echo -e "${BLUE}Pushing commits to ${TARGET_REMOTE}/${DEFAULT_BRANCH}...${NC}"
   git push "$TARGET_REMOTE" "$DEFAULT_BRANCH"
   return_to_original_branch
-  echo -e "${GREEN}✓ Pushed and up to date with ${TARGET_REMOTE}/${DEFAULT_BRANCH}${NC}"
+  echo -e "${GREEN}✓ Pushed and synced with ${TARGET_REMOTE}/${DEFAULT_BRANCH}${NC}"
   exit 0
 fi
 
@@ -305,7 +423,7 @@ echo ""
 echo -e "${CYAN}Commit message:${NC} ${MAGENTA}${MSG}${NC}"
 echo ""
 
-echo -n -e "${YELLOW}Proceed with commit and push to ${TARGET_REMOTE}/${DEFAULT_BRANCH} (${TEAM_REPO_URL})? [Y/n]: ${NC}"
+echo -n -e "${YELLOW}Proceed with commit and push to ${TARGET_REMOTE}/${DEFAULT_BRANCH}? [Y/n]: ${NC}"
 read -r CONFIRM
 CONFIRM="$(strip_input "$CONFIRM")"
 
@@ -317,28 +435,20 @@ if [[ "$CONFIRM" =~ ^[Nn] ]]; then
   exit 0
 fi
 
-echo -e "${BLUE}Committing changes...${NC}"
+echo -e "${BLUE}Committing your changes first...${NC}"
 git commit -m "$MSG"
 STAGED_BY_SCRIPT=0
 
 if [ "$CURRENT_BRANCH" != "$DEFAULT_BRANCH" ]; then
-  echo -e "${BLUE}Switching to ${DEFAULT_BRANCH} and updating from ${TARGET_REMOTE}/${DEFAULT_BRANCH}...${NC}"
+  echo -e "${BLUE}Switching to ${DEFAULT_BRANCH} and syncing with ${TARGET_REMOTE}/${DEFAULT_BRANCH}...${NC}"
   git checkout "$DEFAULT_BRANCH"
-  if ! git rebase "${TARGET_REMOTE}/${DEFAULT_BRANCH}"; then
-    show_rebase_conflict_help
-    exit 1
-  fi
+  sync_with_upstream_before_push
   echo -e "${BLUE}Merging '${CURRENT_BRANCH}' into ${DEFAULT_BRANCH}...${NC}"
-  if ! git merge "$CURRENT_BRANCH" -m "Merge branch '${CURRENT_BRANCH}' into ${DEFAULT_BRANCH}"; then
-    show_merge_conflict_help
-    exit 1
+  if ! git merge --no-edit "$CURRENT_BRANCH" -m "Merge branch '${CURRENT_BRANCH}' into ${DEFAULT_BRANCH}"; then
+    resolve_merge_conflicts "$CURRENT_BRANCH"
   fi
 else
-  echo -e "${BLUE}Rebasing ${DEFAULT_BRANCH} on ${TARGET_REMOTE}/${DEFAULT_BRANCH}...${NC}"
-  if ! git rebase "${TARGET_REMOTE}/${DEFAULT_BRANCH}"; then
-    show_rebase_conflict_help
-    exit 1
-  fi
+  sync_with_upstream_before_push
 fi
 
 echo -e "${BLUE}Pushing to ${TARGET_REMOTE}/${DEFAULT_BRANCH}...${NC}"

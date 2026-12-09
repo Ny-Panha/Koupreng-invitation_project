@@ -6,6 +6,30 @@ import "./TemplateFirstPageStage.css";
 
 const LOGICAL_WIDTH = 390;
 const LOGICAL_HEIGHT = 844;
+const COVER_OPEN_SELECTORS = [
+  ".kfg-open",
+  ".sh-button.sh-button-light",
+  ".rg-open",
+  ".kc-opening button:not(.kc-opening__skip)",
+  '[data-testid="golden-residence-open-btn"]',
+].join(", ");
+
+function findScrollTarget(doc) {
+  const root = doc.scrollingElement || doc.documentElement;
+  if (root && root.scrollHeight > root.clientHeight + 24) {
+    return root;
+  }
+  const candidates = doc.querySelectorAll("main, section, div");
+  for (const el of candidates) {
+    if (el.scrollHeight > el.clientHeight + 48) {
+      const overflowY = doc.defaultView?.getComputedStyle(el)?.overflowY;
+      if (overflowY === "auto" || overflowY === "scroll") {
+        return el;
+      }
+    }
+  }
+  return root;
+}
 
 function safeFallbackPoster(template) {
   const candidate = template?.thumbnailUrl || template?.image;
@@ -23,6 +47,8 @@ export default function TemplateFirstPageStage({
   lang = "km",
   interactive = false,
   live = interactive,
+  autoPlay = false,
+  onAutoCycleComplete,
   deferLoad = false,
   priority = false,
   compact = false,
@@ -56,6 +82,8 @@ export default function TemplateFirstPageStage({
     lang={lang}
     interactive={interactive}
     live={live}
+    autoPlay={autoPlay}
+    onAutoCycleComplete={onAutoCycleComplete}
     deferLoad={deferLoad}
     priority={priority}
     framed={framed}
@@ -67,7 +95,7 @@ export default function TemplateFirstPageStage({
 }
 
 function FirstPageViewport({
-  preview, lang, interactive, live, deferLoad, priority, framed, className, iframeClassName, onExitInteractive, label,
+  preview, lang, interactive, live, autoPlay, onAutoCycleComplete, deferLoad, priority, framed, className, iframeClassName, onExitInteractive, label,
 }) {
   const viewportRef = useRef(null);
   const iframeRef = useRef(null);
@@ -184,6 +212,135 @@ function FirstPageViewport({
     };
   }, [canLoad, failed, frameSrcReady, preview.readySelector, attempt]);
 
+  const onAutoCycleCompleteRef = useRef(onAutoCycleComplete);
+  useEffect(() => {
+    onAutoCycleCompleteRef.current = onAutoCycleComplete;
+  }, [onAutoCycleComplete]);
+
+  // Auto-open cover and gently auto-scroll the opened invitation for showcase demos
+  useEffect(() => {
+    if (!autoPlay || interactive || !ready || failed) return undefined;
+    let cancelled = false;
+    let scrollRafId = 0;
+    let scrollStartTimer;
+    let pauseUntil = 0;
+    let boundDoc = null;
+
+    const pauseAutoScroll = () => {
+      pauseUntil = performance.now() + 3000;
+    };
+
+    const bindUserScrollPause = (doc) => {
+      if (!doc || boundDoc === doc) return;
+      if (boundDoc) {
+        boundDoc.removeEventListener("wheel", pauseAutoScroll, { passive: true });
+        boundDoc.removeEventListener("touchstart", pauseAutoScroll, { passive: true });
+        boundDoc.removeEventListener("pointerdown", pauseAutoScroll, { passive: true });
+      }
+      boundDoc = doc;
+      doc.addEventListener("wheel", pauseAutoScroll, { passive: true });
+      doc.addEventListener("touchstart", pauseAutoScroll, { passive: true });
+      doc.addEventListener("pointerdown", pauseAutoScroll, { passive: true });
+    };
+
+    const muteFrameMedia = (doc) => {
+      doc.querySelectorAll("audio, video").forEach((media) => {
+        media.muted = true;
+      });
+    };
+
+    try {
+      bindUserScrollPause(iframeRef.current?.contentDocument);
+    } catch {
+      // Ignore inaccessible iframe
+    }
+
+    const openTimer = window.setTimeout(() => {
+      if (cancelled) return;
+      try {
+        const doc = iframeRef.current?.contentDocument;
+        if (!doc) return;
+        bindUserScrollPause(doc);
+        muteFrameMedia(doc);
+        const openBtn = doc.querySelector(COVER_OPEN_SELECTORS);
+        if (openBtn && !openBtn.disabled) {
+          openBtn.click();
+        }
+      } catch {
+        // Ignore inaccessible iframe
+      }
+
+      // After opening animation completes, gently loop-scroll through the selected invitation
+      scrollStartTimer = window.setTimeout(() => {
+        if (cancelled) return;
+        let lastTime = performance.now();
+        let direction = 1;
+
+        const stepScroll = (now) => {
+          if (cancelled) return;
+          const dt = Math.min(50, now - lastTime) / 1000;
+          lastTime = now;
+
+          try {
+            const doc = iframeRef.current?.contentDocument;
+            if (doc) {
+              bindUserScrollPause(doc);
+              muteFrameMedia(doc);
+              const vh = doc.defaultView?.innerHeight || LOGICAL_HEIGHT;
+              doc.querySelectorAll('[data-scroll-reveal="pending"]').forEach((el) => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < vh * 1.1 && rect.bottom > 0) {
+                  el.dataset.scrollReveal = "visible";
+                }
+              });
+
+              if (now >= pauseUntil) {
+                const target = findScrollTarget(doc);
+                if (target) {
+                  const maxScroll = Math.max(0, target.scrollHeight - target.clientHeight);
+                  if (maxScroll > 0) {
+                    const speed = direction === 1 ? 58 : 220;
+                    const nextTop = target.scrollTop + direction * speed * dt;
+                    if (direction === 1 && nextTop >= maxScroll) {
+                      target.scrollTop = maxScroll;
+                      direction = -1;
+                      pauseUntil = now + 1500;
+                      onAutoCycleCompleteRef.current?.();
+                    } else if (direction === -1 && nextTop <= 0) {
+                      target.scrollTop = 0;
+                      direction = 1;
+                      pauseUntil = now + 1200;
+                    } else {
+                      target.scrollTop = Math.max(0, Math.min(maxScroll, nextTop));
+                    }
+                  }
+                }
+              }
+            }
+          } catch {
+            return;
+          }
+
+          scrollRafId = window.requestAnimationFrame(stepScroll);
+        };
+
+        scrollRafId = window.requestAnimationFrame(stepScroll);
+      }, 2200);
+    }, 1600);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(openTimer);
+      window.clearTimeout(scrollStartTimer);
+      if (scrollRafId) window.cancelAnimationFrame(scrollRafId);
+      if (boundDoc) {
+        boundDoc.removeEventListener("wheel", pauseAutoScroll, { passive: true });
+        boundDoc.removeEventListener("touchstart", pauseAutoScroll, { passive: true });
+        boundDoc.removeEventListener("pointerdown", pauseAutoScroll, { passive: true });
+      }
+    };
+  }, [autoPlay, interactive, ready, failed]);
+
   useEffect(() => {
     if (!interactive || !ready) return;
     const frame = iframeRef.current;
@@ -246,9 +403,9 @@ function FirstPageViewport({
               width={LOGICAL_WIDTH}
               height={LOGICAL_HEIGHT}
               className={`kp-first-page-iframe${ready ? " is-ready" : ""} ${iframeClassName}`.trim()}
-              aria-hidden={!interactive || !ready}
-              tabIndex={interactive && ready ? 0 : -1}
-              inert={!interactive || !ready}
+              aria-hidden={!(interactive || autoPlay) || !ready}
+              tabIndex={(interactive || autoPlay) && ready ? 0 : -1}
+              inert={!(interactive || autoPlay) || !ready}
               sandbox="allow-scripts allow-same-origin"
               allow="autoplay 'none'"
               onError={() => setFailed(true)}

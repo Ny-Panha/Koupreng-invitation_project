@@ -2,6 +2,9 @@ package com.koupreng.backend.auth.infrastructure.session;
 
 import java.time.Duration;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 
 import com.koupreng.backend.user.domain.AppUser;
 import com.koupreng.backend.user.domain.Role;
@@ -28,11 +31,14 @@ public class UserAuthCacheService {
     private static final Logger log = LoggerFactory.getLogger(UserAuthCacheService.class);
     private static final String CACHE_KEY_PREFIX = "auth:user:";
     private static final long TTL_SECONDS = 60;
+    private static final long REDIS_FAILURE_COOLDOWN_NANOS = TimeUnit.SECONDS.toNanos(30);
     public static final String FALLBACK_METRIC = "auth.cache.fallback";
 
     private final AppUserRepository userRepository;
     private final ObjectProvider<StringRedisTemplate> redisTemplateProvider;
     private final ObjectProvider<MeterRegistry> meterRegistryProvider;
+    private final AtomicLong redisRetryAfterNanos = new AtomicLong(0L);
+    private final AtomicBoolean redisRecoveryProbeInFlight = new AtomicBoolean(false);
 
     @Autowired
     public UserAuthCacheService(
@@ -67,27 +73,35 @@ public class UserAuthCacheService {
 
         StringRedisTemplate redisTemplate = getRedisTemplate();
         String key = CACHE_KEY_PREFIX + userId;
+        boolean allowRedis = false;
 
         if (redisTemplate != null) {
-            try {
-                String cachedValue = redisTemplate.opsForValue().get(key);
-                Optional<CachedAuthInfo> cached = CachedAuthInfo.deserialize(cachedValue);
-                if (cached.isPresent()) {
-                    return cached;
+            if (shouldAttemptRedis()) {
+                try {
+                    String cachedValue = redisTemplate.opsForValue().get(key);
+                    markRedisHealthy();
+                    allowRedis = true;
+                    Optional<CachedAuthInfo> cached = CachedAuthInfo.deserialize(cachedValue);
+                    if (cached.isPresent()) {
+                        return cached;
+                    }
+                } catch (Exception ex) {
+                    markRedisUnavailable();
+                    recordFallback(userId, "redis_read_error", ex.getMessage());
                 }
-            } catch (Exception ex) {
-                recordFallback(userId, "redis_read_error", ex.getMessage());
             }
         } else {
             recordFallback(userId, "redis_unavailable", "RedisTemplate bean not available");
         }
 
+        final boolean shouldWriteCache = allowRedis;
         return userRepository.findById(userId).map(user -> {
             CachedAuthInfo info = CachedAuthInfo.from(user);
-            if (redisTemplate != null) {
+            if (shouldWriteCache) {
                 try {
                     redisTemplate.opsForValue().set(key, info.serialize(), Duration.ofSeconds(TTL_SECONDS));
                 } catch (Exception ex) {
+                    markRedisUnavailable();
                     recordFallback(userId, "redis_write_error", ex.getMessage());
                 }
             }
@@ -119,14 +133,42 @@ public class UserAuthCacheService {
     private void evictNow(Long userId) {
         StringRedisTemplate redisTemplate = getRedisTemplate();
         if (redisTemplate != null) {
+            if (!shouldAttemptRedis()) {
+                return;
+            }
             try {
                 redisTemplate.delete(CACHE_KEY_PREFIX + userId);
+                markRedisHealthy();
             } catch (Exception ex) {
+                markRedisUnavailable();
                 recordFallback(userId, "redis_evict_error", ex.getMessage());
             }
         } else {
             recordFallback(userId, "redis_unavailable", "RedisTemplate bean not available during evict");
         }
+    }
+
+    private boolean shouldAttemptRedis() {
+        long retryAfter = redisRetryAfterNanos.get();
+        if (retryAfter == 0L) {
+            return true;
+        }
+        if (System.nanoTime() - retryAfter < 0L) {
+            return false;
+        }
+        return redisRecoveryProbeInFlight.compareAndSet(false, true);
+    }
+
+    private void markRedisHealthy() {
+        if (redisRetryAfterNanos.get() != 0L) {
+            redisRetryAfterNanos.set(0L);
+        }
+        redisRecoveryProbeInFlight.set(false);
+    }
+
+    private void markRedisUnavailable() {
+        redisRetryAfterNanos.set(System.nanoTime() + REDIS_FAILURE_COOLDOWN_NANOS);
+        redisRecoveryProbeInFlight.set(false);
     }
 
     private void recordFallback(Long userId, String reason, String details) {

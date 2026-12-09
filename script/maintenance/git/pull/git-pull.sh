@@ -3,8 +3,9 @@ set -Eeuo pipefail
 
 # ─────────────────────────────────────────────────────────────────────────────
 # git-pull.sh — Clean, safe team Git pull script for Koupreng
-# Stashes local changes ONCE, rebases cleanly on upstream (team repo)
-# (+ upstream/main for feature branches), and restores local changes cleanly.
+# Shows incoming team commits before pulling, safely stashes local changes,
+# merges upstream cleanly (no stuck REBASE 1/1), and offers 1-key conflict
+# resolution if both you and the team edited the same file.
 # ─────────────────────────────────────────────────────────────────────────────
 
 RED=$'\033[0;31m'
@@ -12,6 +13,7 @@ GREEN=$'\033[0;32m'
 YELLOW=$'\033[1;33m'
 BLUE=$'\033[0;34m'
 CYAN=$'\033[0;36m'
+MAGENTA=$'\033[0;35m'
 NC=$'\033[0m'
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -32,6 +34,13 @@ fail() {
   exit 1
 }
 
+strip_input() {
+  local val="$1"
+  val="${val#$'\xef\xbb\xbf'}"
+  val="${val%$'\r'}"
+  printf '%s' "$val"
+}
+
 git_path_exists() {
   local path_name="$1"
   local git_path
@@ -50,56 +59,161 @@ remote_branch_exists() {
   git ls-remote --exit-code --heads "$remote" "$branch" >/dev/null 2>&1
 }
 
-show_unfinished_help() {
-  cat >&2 <<EOF
+show_incoming_team_updates() {
+  local target_ref="$1"
+  local incoming_count
+  incoming_count="$(git rev-list --count "HEAD..${target_ref}" 2>/dev/null || echo 0)"
 
-${RED}A rebase or merge is already in progress.${NC}
-
-${YELLOW}To continue:${NC}
-  git status
-  git rebase --continue
-
-${YELLOW}To abort:${NC}
-  git rebase --abort
-  git merge --abort
-EOF
-}
-
-show_rebase_conflict_help() {
-  local target="$1"
-  cat >&2 <<EOF
-
-${RED}Pull stopped because collaborator code on '${target}' conflicts with your commits.${NC}
-
-${YELLOW}To fix:${NC}
-  git status
-  Edit conflicted files (look for <<<<<<< markers)
-  git add .
-  git rebase --continue
-
-${YELLOW}To cancel:${NC}
-  git rebase --abort
-EOF
-  if [ "$STASH_CREATED" -eq 1 ]; then
-    echo -e "\n${CYAN}Your uncommitted changes are safely stored in stash@{0}.${NC}" >&2
-    echo -e "${CYAN}After resolving, restore with: git stash pop${NC}" >&2
+  echo ""
+  echo -e "${CYAN}── Incoming Team Updates (${target_ref}) ─────────────────────────${NC}"
+  if [ "$incoming_count" -eq 0 ]; then
+    echo -e "  ${GREEN}✓ No new commits from team — already up to date.${NC}"
+    echo ""
+    return 0
   fi
+
+  echo -e "  ${YELLOW}${incoming_count} new commit(s) pushed by team:${NC}"
+  git log --max-count=15 --pretty=format:"  ${YELLOW}%h${NC} %s ${CYAN}(%an, %ar)${NC}" "HEAD..${target_ref}"
+  echo ""
+  if [ "$incoming_count" -gt 15 ]; then
+    echo -e "  ${YELLOW}... and $((incoming_count - 15)) more commit(s)${NC}"
+  fi
+
+  echo ""
+  echo -e "  ${CYAN}Files updated by team:${NC}"
+  local file_count=0
+  while IFS=$'\t' read -r status file1 file2; do
+    [ -n "$status" ] || continue
+    file_count=$((file_count + 1))
+    if [ "$file_count" -le 25 ]; then
+      case "$status" in
+        A)  echo -e "    ${GREEN}[Added]${NC}    $file1" ;;
+        M)  echo -e "    ${YELLOW}[Modified]${NC} $file1" ;;
+        D)  echo -e "    ${RED}[Deleted]${NC}  $file1" ;;
+        R*) echo -e "    ${CYAN}[Renamed]${NC}  $file1 -> $file2" ;;
+        *)  echo -e "    [$status]      $file1" ;;
+      esac
+    fi
+  done < <(git diff --name-status "HEAD..${target_ref}")
+  if [ "$file_count" -gt 25 ]; then
+    echo -e "    ${YELLOW}... and $((file_count - 25)) more file(s)${NC}"
+  fi
+  echo ""
 }
 
-show_stash_conflict_help() {
-  cat >&2 <<EOF
+restore_stash_safely() {
+  if [ "$STASH_CREATED" -ne 1 ]; then
+    return 0
+  fi
 
-${RED}Your saved local changes conflicted with the latest pulled code.${NC}
+  echo -e "${BLUE}Restoring your local uncommitted changes...${NC}"
+  if git stash apply stash@{0} >/dev/null 2>&1; then
+    git stash drop stash@{0} >/dev/null
+    STASH_CREATED=0
+    echo -e "${GREEN}✓ Your local changes were restored cleanly${NC}"
+    return 0
+  fi
 
-${YELLOW}To fix:${NC}
-  git status
-  Edit conflicted files (look for <<<<<<< markers)
-  git add .
+  echo ""
+  echo -e "${YELLOW}Some of your uncommitted local files overlap with the team's updates:${NC}"
+  git diff --name-only --diff-filter=U | while IFS= read -r f; do
+    [ -n "$f" ] && echo -e "  ${RED}[Conflict]${NC} $f"
+  done
+  echo ""
+  echo -e "  ${YELLOW}1)${NC} Keep MY local changes on conflicted files (Recommended)"
+  echo -e "  ${YELLOW}2)${NC} Keep TEAM version on conflicted files"
+  echo -e "  ${YELLOW}3)${NC} Stop and resolve manually (backup kept in stash@{0})"
+  echo -n -e "${CYAN}Choose [1-3] (default 1): ${NC}"
+  read -r choice
+  choice="$(strip_input "$choice")"
+  choice="${choice:-1}"
 
-${CYAN}Your stash is kept as backup (stash@{0}).${NC}
-${YELLOW}To inspect:${NC} git stash list
-${YELLOW}To drop after verifying:${NC} git stash drop stash@{0}
-EOF
+  case "$choice" in
+    1)
+      while IFS= read -r f; do
+        [ -n "$f" ] || continue
+        git checkout --theirs -- "$f" 2>/dev/null || true
+        git reset HEAD -- "$f" >/dev/null 2>&1 || true
+      done < <(git diff --name-only --diff-filter=U)
+      git stash drop stash@{0} >/dev/null
+      STASH_CREATED=0
+      echo -e "${GREEN}✓ Kept your local changes on conflicted files & kept all other team updates${NC}"
+      ;;
+    2)
+      while IFS= read -r f; do
+        [ -n "$f" ] || continue
+        git checkout --ours -- "$f" 2>/dev/null || true
+        git reset HEAD -- "$f" >/dev/null 2>&1 || true
+      done < <(git diff --name-only --diff-filter=U)
+      git stash drop stash@{0} >/dev/null
+      STASH_CREATED=0
+      echo -e "${GREEN}✓ Kept team's version on conflicted files${NC}"
+      ;;
+    *)
+      echo -e "${YELLOW}Left conflict markers for manual resolution. Backup kept in stash@{0}.${NC}"
+      exit 1
+      ;;
+  esac
+}
+
+resolve_merge_conflicts() {
+  local target_ref="$1"
+  echo ""
+  echo -e "${YELLOW}Overlap detected between your commits and ${target_ref}:${NC}"
+  git diff --name-only --diff-filter=U | while IFS= read -r f; do
+    [ -n "$f" ] && echo -e "  ${RED}[Conflict]${NC} $f"
+  done
+  echo ""
+  echo -e "  ${YELLOW}1)${NC} Keep MY code on conflicted files + pull all other team files (Recommended)"
+  echo -e "  ${YELLOW}2)${NC} Keep TEAM code on conflicted files + keep all my other files"
+  echo -e "  ${YELLOW}3)${NC} Cancel pull cleanly (abort merge, no data lost)"
+  echo -e "  ${YELLOW}4)${NC} Stop here so I can resolve manually"
+  echo -n -e "${CYAN}Choose [1-4] (default 1): ${NC}"
+  read -r choice
+  choice="$(strip_input "$choice")"
+  choice="${choice:-1}"
+
+  case "$choice" in
+    1)
+      while IFS= read -r f; do
+        [ -n "$f" ] || continue
+        if ! git checkout --ours -- "$f" 2>/dev/null; then
+          git rm -f -- "$f" >/dev/null 2>&1 || true
+        else
+          git add -- "$f"
+        fi
+      done < <(git diff --name-only --diff-filter=U)
+      git commit --no-edit
+      echo -e "${GREEN}✓ Merged cleanly (kept your code on overlapping files + pulled all team updates)${NC}"
+      ;;
+    2)
+      while IFS= read -r f; do
+        [ -n "$f" ] || continue
+        if ! git checkout --theirs -- "$f" 2>/dev/null; then
+          git rm -f -- "$f" >/dev/null 2>&1 || true
+        else
+          git add -- "$f"
+        fi
+      done < <(git diff --name-only --diff-filter=U)
+      git commit --no-edit
+      echo -e "${GREEN}✓ Merged cleanly (kept team code on overlapping files + kept all your other files)${NC}"
+      ;;
+    3)
+      git merge --abort
+      restore_stash_safely
+      echo -e "${YELLOW}Pull cancelled cleanly. Your repo is back to its previous state.${NC}"
+      exit 0
+      ;;
+    *)
+      echo -e "${YELLOW}Stopped for manual resolution. After fixing, run:${NC}"
+      echo "  git add ."
+      echo "  git commit --no-edit"
+      if [ "$STASH_CREATED" -eq 1 ]; then
+        echo "  git stash pop"
+      fi
+      exit 1
+      ;;
+  esac
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -109,8 +223,17 @@ EOF
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "Not inside a Git repository."
 
 if git_path_exists rebase-merge || git_path_exists rebase-apply || git_path_exists MERGE_HEAD; then
-  show_unfinished_help
-  exit 1
+  echo -e "${YELLOW}A previous rebase/merge was left unfinished.${NC}"
+  echo -n -e "${CYAN}Abort it cleanly before pulling? [Y/n]: ${NC}"
+  read -r abort_ans
+  abort_ans="$(strip_input "$abort_ans")"
+  if [[ ! "$abort_ans" =~ ^[Nn] ]]; then
+    git rebase --abort 2>/dev/null || true
+    git merge --abort 2>/dev/null || true
+    echo -e "${GREEN}✓ Cleaned up unfinished rebase/merge${NC}"
+  else
+    fail "Please finish or abort the current rebase/merge first."
+  fi
 fi
 
 branch="$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
@@ -140,78 +263,55 @@ remote_branch_exists "$TARGET_REMOTE" "$TARGET_BRANCH" || fail "${TARGET_REMOTE}
 
 echo -e "${GREEN}Current branch:${NC} ${YELLOW}${branch}${NC}"
 echo -e "${GREEN}Pull target:${NC}    ${YELLOW}${TARGET_REMOTE}/${TARGET_BRANCH}${NC}"
-if [ "$TARGET_BRANCH" != "$DEFAULT_BRANCH" ]; then
-  echo -e "${GREEN}Base sync:${NC}      ${YELLOW}${TARGET_REMOTE}/${DEFAULT_BRANCH}${NC} (rebase on top)"
-fi
-echo -e "${GREEN}Pull mode:${NC}      ${YELLOW}single-stash + rebase${NC}"
-echo ""
+echo -e "${GREEN}Pull mode:${NC}      ${YELLOW}preview + safe stash + clean merge${NC}"
 
-# ── Step 1: Single clean stash (never double-stash) ──────────────────────────
+# ── Step 1: Show what the team pushed BEFORE pulling ─────────────────────────
+show_incoming_team_updates "${TARGET_REMOTE}/${TARGET_BRANCH}"
+
+INCOMING_COUNT="$(git rev-list --count "HEAD..${TARGET_REMOTE}/${TARGET_BRANCH}" 2>/dev/null || echo 0)"
+if [ "$INCOMING_COUNT" -eq 0 ] && [ "$TARGET_BRANCH" = "$DEFAULT_BRANCH" ]; then
+  echo -e "${GREEN}✓ Branch '${branch}' is already up to date with ${TARGET_REMOTE}/${TARGET_BRANCH}${NC}"
+  exit 0
+fi
+
+# ── Step 2: Safely stash uncommitted local changes ONCE ──────────────────────
 if has_local_changes; then
-  echo -e "${YELLOW}Stashing local changes...${NC}"
-  # Exclude untracked local script/ folder so the running script never disappears mid-run
+  echo -e "${YELLOW}Saving your uncommitted local changes safely...${NC}"
   if git ls-files --others --exclude-standard -- script/ | grep -q .; then
     git stash push --include-untracked -m "safe-pull auto-stash ${branch} $(date -u +%Y-%m-%dT%H:%M:%SZ)" -- . ':(exclude)script'
   else
     git stash push --include-untracked -m "safe-pull auto-stash ${branch} $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   fi
   STASH_CREATED=1
-  echo -e "${GREEN}✓ Local changes stashed${NC}"
+  echo -e "${GREEN}✓ Local changes saved${NC}"
 fi
 
-# ── Step 2: Rebase on upstream target (no redundant second fetch) ────────────
-echo -e "${BLUE}Rebasing '${branch}' onto ${TARGET_REMOTE}/${TARGET_BRANCH}...${NC}"
-if ! git rebase "${TARGET_REMOTE}/${TARGET_BRANCH}"; then
-  show_rebase_conflict_help "${TARGET_REMOTE}/${TARGET_BRANCH}"
-  exit 1
-fi
-
-# ── Step 3: For feature branches, also rebase on origin/main ─────────────────
-FORCE_PUSHED=0
-if [ "$TARGET_BRANCH" != "$DEFAULT_BRANCH" ] && remote_branch_exists "$TARGET_REMOTE" "$DEFAULT_BRANCH"; then
-  BEFORE_BASE_REBASE="$(git rev-parse HEAD)"
-  echo -e "${BLUE}Syncing latest ${TARGET_REMOTE}/${DEFAULT_BRANCH} commits into '${branch}'...${NC}"
-  if ! git rebase "${TARGET_REMOTE}/${DEFAULT_BRANCH}"; then
-    show_rebase_conflict_help "${TARGET_REMOTE}/${DEFAULT_BRANCH}"
-    exit 1
+# ── Step 3: Clean merge from upstream (no REBASE 1/1 errors) ─────────────────
+if [ "$INCOMING_COUNT" -gt 0 ]; then
+  echo -e "${BLUE}Pulling & merging ${TARGET_REMOTE}/${TARGET_BRANCH} into '${branch}'...${NC}"
+  if ! git merge --no-edit "${TARGET_REMOTE}/${TARGET_BRANCH}"; then
+    resolve_merge_conflicts "${TARGET_REMOTE}/${TARGET_BRANCH}"
   fi
-  AFTER_BASE_REBASE="$(git rev-parse HEAD)"
-  echo -e "${GREEN}✓ Branch is up to date with ${TARGET_REMOTE}/${DEFAULT_BRANCH}${NC}"
+fi
 
-  # Only force-with-lease push if rebase actually moved commits
-  if [ "$BEFORE_BASE_REBASE" != "$AFTER_BASE_REBASE" ]; then
-    echo -e "${BLUE}Updating remote branch '${branch}' (--force-with-lease)...${NC}"
-    if git push --force-with-lease "$TARGET_REMOTE" "$branch"; then
-      echo -e "${GREEN}✓ Remote branch synced${NC}"
-      FORCE_PUSHED=1
-    else
-      echo -e "${YELLOW}[WARN]${NC} Could not update remote branch automatically." >&2
-      echo -e "${YELLOW}Run manually:${NC} git push --force-with-lease ${TARGET_REMOTE} ${branch}" >&2
+# ── Step 4: For feature branches, also merge latest upstream/main ────────────
+if [ "$TARGET_BRANCH" != "$DEFAULT_BRANCH" ] && remote_branch_exists "$TARGET_REMOTE" "$DEFAULT_BRANCH"; then
+  MAIN_INCOMING="$(git rev-list --count "HEAD..${TARGET_REMOTE}/${DEFAULT_BRANCH}" 2>/dev/null || echo 0)"
+  if [ "$MAIN_INCOMING" -gt 0 ]; then
+    show_incoming_team_updates "${TARGET_REMOTE}/${DEFAULT_BRANCH}"
+    echo -e "${BLUE}Merging latest ${TARGET_REMOTE}/${DEFAULT_BRANCH} into '${branch}'...${NC}"
+    if ! git merge --no-edit "${TARGET_REMOTE}/${DEFAULT_BRANCH}"; then
+      resolve_merge_conflicts "${TARGET_REMOTE}/${DEFAULT_BRANCH}"
     fi
   fi
 fi
 
-# ── Step 4: Restore local changes ONCE cleanly ───────────────────────────────
-if [ "$STASH_CREATED" -eq 1 ]; then
-  echo -e "${BLUE}Restoring local changes...${NC}"
-  if ! git stash apply stash@{0}; then
-    show_stash_conflict_help
-    exit 1
-  fi
-  git stash drop stash@{0} >/dev/null
-  STASH_CREATED=0
-  echo -e "${GREEN}✓ Local changes restored${NC}"
-fi
+# ── Step 5: Restore local uncommitted changes cleanly ────────────────────────
+restore_stash_safely
 
 echo ""
 echo -e "${GREEN}═══════════════════════════════════════════════════${NC}"
 echo -e "${GREEN}✓ Pull completed cleanly!${NC}"
-echo -e "${GREEN}✓ Branch '${branch}' is up to date with ${TARGET_REMOTE}/${TARGET_BRANCH}${NC}"
-if [ "$TARGET_BRANCH" != "$DEFAULT_BRANCH" ]; then
-  echo -e "${GREEN}✓ Latest ${TARGET_REMOTE}/${DEFAULT_BRANCH} commits included${NC}"
-fi
-if [ "$FORCE_PUSHED" -eq 1 ]; then
-  echo -e "${GREEN}✓ Remote branch updated (--force-with-lease)${NC}"
-fi
+echo -e "${GREEN}✓ Branch '${branch}' now includes team updates + your code${NC}"
 echo -e "${GREEN}═══════════════════════════════════════════════════${NC}"
 echo ""

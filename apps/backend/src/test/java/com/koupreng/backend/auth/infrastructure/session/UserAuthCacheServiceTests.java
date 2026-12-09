@@ -162,7 +162,13 @@ class UserAuthCacheServiceTests {
         assertTrue(result.isPresent());
         assertEquals(Role.USER, result.get().role());
         verify(userRepository).findById(50L);
+        verify(valueOperations, never()).set(any(), any(), any(Duration.class));
         assertEquals(1.0, meterRegistry.counter(UserAuthCacheService.FALLBACK_METRIC, "reason", "redis_read_error").count());
+
+        // Subsequent requests during cooldown bypass Redis completely without blocking.
+        Optional<CachedAuthInfo> secondResult = cacheService.getAuthInfo(50L);
+        assertTrue(secondResult.isPresent());
+        verify(valueOperations, org.mockito.Mockito.times(1)).get("auth:user:50");
     }
 
     @Test

@@ -224,7 +224,7 @@ export default function GoldenResidenceOpening({
           <h1 className="gr-opening-title">{eventTitle}</h1>
           <div className="gr-opening-guest-plaque">
             <span className="gr-opening-guest-label">
-              {english ? "Honored Guest" : "សូមគោរពអញ្ជើញ"}
+              {english ? "Honored Guest:" : "ជូនចំពោះ៖"}
             </span>
             <strong className="gr-opening-guest-name" data-testid="golden-residence-guest-name">
               {model.guestName}
