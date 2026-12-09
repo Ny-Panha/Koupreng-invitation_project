@@ -110,6 +110,9 @@ export default defineConfig(({ mode }) => {
             if (normalizedId.includes('node_modules/echarts/') || normalizedId.includes('node_modules/zrender/')) {
               return 'vendor-echarts';
             }
+            if (normalizedId.includes('node_modules/three/') || normalizedId.includes('node_modules/@react-three/')) {
+              return 'vendor-three';
+            }
           },
         },
       },
