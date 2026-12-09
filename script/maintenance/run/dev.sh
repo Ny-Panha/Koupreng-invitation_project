@@ -353,31 +353,22 @@ if [ "$RUN_BACKEND" = true ]; then
     cd "${ROOT_DIR}/apps/backend"
     if [ "$IS_WINDOWS" = true ]; then
       if command -v java >/dev/null 2>&1; then
-        cmd.exe //c "mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=${SPRING_PROFILES_ACTIVE}"
+        cmd.exe //c "mvnw.cmd -nsu spring-boot:run -Dmaven.test.skip=true -Dspring-boot.run.profiles=${SPRING_PROFILES_ACTIVE}"
       else
         echo "  ${CYAN}[*] Windows Java not found. Falling back to WSL Java runtime...${NC}"
-        wsl.exe bash -c "./mvnw spring-boot:run -Dspring-boot.run.profiles=${SPRING_PROFILES_ACTIVE}"
+        wsl.exe bash -c "./mvnw -nsu spring-boot:run -Dmaven.test.skip=true -Dspring-boot.run.profiles=${SPRING_PROFILES_ACTIVE}"
       fi
     else
-      ./mvnw spring-boot:run -Dspring-boot.run.profiles="${SPRING_PROFILES_ACTIVE}"
+      ./mvnw -nsu spring-boot:run -Dmaven.test.skip=true -Dspring-boot.run.profiles="${SPRING_PROFILES_ACTIVE}"
     fi
   ) &
   PIDS+=($!)
-
-  echo "  ${CYAN}Waiting for Backend to initialize...${NC}"
-  for _ in $(seq 1 90); do
-    if curl -fsS http://127.0.0.1:8080/actuator/health/readiness >/dev/null 2>&1; then
-      echo "  ${GREEN}[OK] Backend is READY at http://localhost:8080${NC}"
-      break
-    fi
-    sleep 1
-  done
 else
   echo ""
   echo "${BOLD}[1/2] Skipping Backend & Database (UI-only mode active)...${NC}"
 fi
 
-# 3. Start Frontend User (:5173)
+# 3 & 4. Start Frontend User (:5173) and Frontend Admin (:5174) in parallel with Backend
 if [ "$RUN_USER" = true ]; then
   free_port 5173
   echo ""
@@ -388,18 +379,8 @@ if [ "$RUN_USER" = true ]; then
     run_npm run dev -- --host --port 5173
   ) &
   PIDS+=($!)
-
-  echo "  ${CYAN}Waiting for Frontend User to initialize...${NC}"
-  for _ in $(seq 1 45); do
-    if curl -fsS http://127.0.0.1:5173/ >/dev/null 2>&1; then
-      echo "  ${GREEN}[OK] Frontend User is READY at http://localhost:5173${NC}"
-      break
-    fi
-    sleep 1
-  done
 fi
 
-# 4. Start Frontend Admin (:5174)
 if [ "$RUN_ADMIN" = true ]; then
   free_port 5174
   echo ""
@@ -410,11 +391,27 @@ if [ "$RUN_ADMIN" = true ]; then
     run_npm run dev -- --host --port 5174
   ) &
   PIDS+=($!)
+fi
 
-  echo "  ${CYAN}Waiting for Frontend Admin to initialize...${NC}"
-  for _ in $(seq 1 45); do
-    if curl -fsS http://127.0.0.1:5174/ >/dev/null 2>&1; then
+if [ "$RUN_BACKEND" = true ] || [ "$RUN_USER" = true ] || [ "$RUN_ADMIN" = true ]; then
+  echo "  ${CYAN}Waiting for services to initialize...${NC}"
+  BACKEND_READY=$([ "$RUN_BACKEND" = true ] && echo false || echo true)
+  USER_READY=$([ "$RUN_USER" = true ] && echo false || echo true)
+  ADMIN_READY=$([ "$RUN_ADMIN" = true ] && echo false || echo true)
+  for _ in $(seq 1 90); do
+    if [ "$BACKEND_READY" = false ] && curl --noproxy 127.0.0.1 --max-time 2 -fsS http://127.0.0.1:8080/actuator/health/readiness >/dev/null 2>&1; then
+      echo "  ${GREEN}[OK] Backend is READY at http://localhost:8080${NC}"
+      BACKEND_READY=true
+    fi
+    if [ "$USER_READY" = false ] && curl --noproxy 127.0.0.1 --max-time 2 -fsS http://127.0.0.1:5173/ >/dev/null 2>&1; then
+      echo "  ${GREEN}[OK] Frontend User is READY at http://localhost:5173${NC}"
+      USER_READY=true
+    fi
+    if [ "$ADMIN_READY" = false ] && curl --noproxy 127.0.0.1 --max-time 2 -fsS http://127.0.0.1:5174/ >/dev/null 2>&1; then
       echo "  ${GREEN}[OK] Frontend Admin is READY at http://localhost:5174${NC}"
+      ADMIN_READY=true
+    fi
+    if [ "$BACKEND_READY" = true ] && [ "$USER_READY" = true ] && [ "$ADMIN_READY" = true ]; then
       break
     fi
     sleep 1

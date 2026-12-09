@@ -228,9 +228,67 @@
   min-width: 0;
 }
 
+.admin-login-field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .admin-login-field label {
   font-size: 12.5px;
   font-weight: 600;
+  color: var(--ka-text);
+}
+
+.admin-login-link {
+  padding: 2px 6px;
+  border: 0;
+  border-radius: var(--ka-radius-xs);
+  background: transparent;
+  color: var(--ka-accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: opacity var(--ka-dur-hover) var(--ka-ease-out);
+}
+
+.admin-login-link:hover:not(:disabled) {
+  opacity: 0.8;
+}
+
+.admin-login-link:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.admin-login-secondary-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.admin-login-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--ka-radius-xs);
+  background: transparent;
+  color: var(--ka-text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--ka-dur-hover) var(--ka-ease-out);
+}
+
+.admin-login-back-btn:hover:not(:disabled) {
   color: var(--ka-text);
 }
 
@@ -351,6 +409,11 @@
 .admin-login-notice--error {
   color: var(--ui-theme-danger);
   background: var(--ui-theme-danger-soft);
+}
+
+.admin-login-notice--success {
+  color: var(--ka-accent);
+  background: var(--ka-accent-soft);
 }
 
 .admin-login-access-note {

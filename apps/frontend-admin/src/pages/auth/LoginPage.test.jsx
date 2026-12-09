@@ -11,6 +11,8 @@ vi.mock("../../shared/api", () => ({
   authService: {
     login: vi.fn(),
     logout: vi.fn(),
+    forgotPassword: vi.fn(),
+    resetPassword: vi.fn(),
   },
 }));
 
@@ -151,6 +153,45 @@ describe("LoginPage", () => {
 
     await waitFor(() => {
       expect(screen.getByRole("heading", { name: "Dashboard Page" })).toBeInTheDocument();
+    });
+  });
+
+  it("opens forgot password view, requests a reset token, and resets admin password", async () => {
+    authService.forgotPassword.mockResolvedValueOnce({ message: "ok" });
+    authService.resetPassword.mockResolvedValueOnce({ message: "ok" });
+    renderLoginPage();
+
+    fireEvent.click(screen.getByRole("button", { name: "ភ្លេចលេខសម្ងាត់?" }));
+    expect(screen.getByRole("heading", { name: "ភ្លេចលេខសម្ងាត់?" })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("អាសយដ្ឋានអ៊ីមែល"), {
+      target: { value: "admin@koupreng.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "ផ្ញើសំណើកំណត់លេខសម្ងាត់" }));
+
+    await waitFor(() => {
+      expect(authService.forgotPassword).toHaveBeenCalledWith("admin@koupreng.com");
+      expect(screen.getByRole("button", { name: /បញ្ចូល Reset Token/i })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /បញ្ចូល Reset Token/i }));
+    expect(screen.getByRole("heading", { name: "កំណត់លេខសម្ងាត់ថ្មី" })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("លេខកូដសម្ងាត់ (Reset Token)"), {
+      target: { value: "reset-token-123" },
+    });
+    fireEvent.change(screen.getByLabelText("លេខសម្ងាត់ថ្មី"), {
+      target: { value: "AdminPass123" },
+    });
+    fireEvent.change(screen.getByLabelText("បញ្ជាក់លេខសម្ងាត់ថ្មី"), {
+      target: { value: "AdminPass123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "កំណត់លេខសម្ងាត់ថ្មី" }));
+
+    await waitFor(() => {
+      expect(authService.resetPassword).toHaveBeenCalledWith("reset-token-123", "AdminPass123");
+      expect(screen.getByRole("heading", { name: "សូមស្វាគមន៍មកវិញ" })).toBeInTheDocument();
+      expect(screen.getByText(/បានកំណត់លេខសម្ងាត់ថ្មីដោយជោគជ័យ/i)).toBeInTheDocument();
     });
   });
 });

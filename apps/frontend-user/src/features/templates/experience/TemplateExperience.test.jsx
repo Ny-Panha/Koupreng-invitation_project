@@ -119,6 +119,11 @@ describe("TemplateExperience opening gate", () => {
         vi.restoreAllMocks();
     });
 
+    it("returns public demos to the public template catalog by default", () => {
+        renderExperience();
+        expect(screen.getByRole("link", { name: "ត្រឡប់ក្រោយ" })).toHaveAttribute("href", "/templates");
+    });
+
     it("starts closed, locks scrolling, and restores the original overflow on cleanup", () => {
         document.body.style.overflow = "clip";
         const view = renderExperience();

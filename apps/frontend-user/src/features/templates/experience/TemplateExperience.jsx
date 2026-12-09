@@ -103,7 +103,7 @@ function WeddingTemplateExperience({
     useTemplateLink,
     variant,
     content: contentProp,
-    backLink = "/templates/browse",
+    backLink = "/templates",
     backLabel = "ត្រឡប់ក្រោយ",
     primaryCtaLabel = "ប្រើគំរូនេះ",
     preview = false,
