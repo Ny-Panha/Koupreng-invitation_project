@@ -1,0 +1,4 @@
+- generic [ref=f1e2]:
+  - status [ref=f1e4]: កំពុងផ្ទុកទំព័រ...
+  - button "បើកការជជែកជំនួយ" [ref=f1e6] [cursor=pointer]:
+    - generic [ref=f1e7]: ជំនួយ និងការគាំទ្រ

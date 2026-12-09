@@ -1,6 +1,6 @@
 import { AdminSkeleton } from "../shared/ui/AdminSkeleton";
 import { Suspense, useState, useEffect, useCallback } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { Menu, Search } from "lucide-react";
 import AdminSidebar from "./components/AdminSidebar";
 import { useAdminLanguage } from "../app/providers/AdminLanguageProvider";
@@ -172,19 +172,6 @@ export default function AdminLayout() {
           >
             <Menu size={20} aria-hidden="true" />
           </button>
-
-          <nav
-            className="admin-breadcrumb"
-            aria-label={en ? "Breadcrumb" : "ទីតាំងទំព័រ"}
-          >
-            <Link to="/dashboard">{en ? "Workspace" : "ប្រព័ន្ធគ្រប់គ្រង"}</Link>
-            {currentPage && (
-              <>
-                <span aria-hidden="true">/</span>
-                <span aria-current="page">{currentPage.label}</span>
-              </>
-            )}
-          </nav>
 
           <button
             type="button"

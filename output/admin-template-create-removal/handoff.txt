@@ -1,0 +1,20 @@
+Remove admin New Template action — 26 November 2026
+
+Removed the disabled New Template header button and empty-list create shortcut,
+their unused handler and icon import. Updated the empty-state sentence to avoid
+suggesting the removed action. This supersedes the earlier disabled-state change.
+
+Verification:
+- npm --prefix apps/frontend-admin run build
+  PASS: exit 0, Vite 772ms. Log: build.log.
+- node node_modules/eslint/bin/eslint.js src/features/templates/AdminTemplatesFeature.jsx
+  PASS: exit 0, working directory apps/frontend-admin.
+- node output/admin-template-create-removal/check.cjs
+  PASS: 8 Chromium fixture checks covering empty/populated lists, English/Khmer,
+  desktop/mobile. Both create buttons are absent and Reload still fetches data.
+  Evidence: results.json and viewport screenshots in this directory.
+- git diff --check: PASS.
+
+Only AdminTemplatesFeature.jsx changed for this request. The earlier breadcrumb
+removal is preserved. No routes, API authorization or data changed. No new unit
+tests were added for this small UI removal. No commit, push or deployment run.

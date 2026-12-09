@@ -5,6 +5,7 @@ import { getMusicTrack } from '../../../shared/data/musicTracks';
 import { KHMER_CELESTIAL_PROGRAMME } from '../shared/khmerCelestialProgramme';
 import { floralDemoFromCelestial } from './floralDemoAdapter';
 import { GOLDEN_RESIDENCE_CODE, GOLDEN_RESIDENCE_TEMPLATE } from '../layouts/GoldenResidence/goldenResidenceData';
+import { ENGAGEMENT_ELEGANCE_TEMPLATE } from './engagementEleganceTemplate';
 
 export const HOUSEWARMING_GOLDEN_RESIDENCE_CODE = GOLDEN_RESIDENCE_CODE;
 export { GOLDEN_RESIDENCE_TEMPLATE };
@@ -649,6 +650,7 @@ export const KHMER_FLORAL_GOLD_TEMPLATE = floralDemoFromCelestial(KHMER_CELESTIA
 
 export const TEMPLATES = [
     GOLDEN_RESIDENCE_TEMPLATE,
+    ENGAGEMENT_ELEGANCE_TEMPLATE,
     SILK_HERITAGE_TEMPLATE,
     ROYAL_GARDEN_CINEMATIC_TEMPLATE,
     KHMER_FLORAL_GOLD_TEMPLATE,
@@ -724,6 +726,7 @@ export function getCatalogVersion() {
  */
 const PRESET_TO_VARIANT = {
     GOLDEN_RESIDENCE: 'housewarming-golden-residence',
+    ENGAGEMENT_ELEGANCE: 'engagement-elegance',
     KHMER_FLORAL_GOLD: 'khmer-floral-gold',
     ROYAL_GARDEN_CINEMATIC: "royal-garden-cinematic",
     SILK_HERITAGE: SILK_HERITAGE_TEMPLATE_CODE,

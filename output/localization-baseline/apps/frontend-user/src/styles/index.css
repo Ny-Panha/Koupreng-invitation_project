@@ -1,0 +1,619 @@
+@import "../assets/fonts/fonts.css";
+@import "../shared/fonts/core-fonts.css";
+@import "../shared/styles/semantic-tokens.css";
+@import "tailwindcss";
+
+:root {
+  --app-planessential-com-inter-medium-font-family: 'DM Sans', sans-serif;
+  --app-planessential-com-noto-sans-khmer-bold-font-family: 'Noto Sans Khmer', sans-serif;
+  --app-planessential-com-noto-sans-khmer-medium-font-family: 'Noto Sans Khmer', sans-serif;
+  --app-planessential-com-noto-sans-khmer-regular-font-family: 'Noto Sans Khmer', sans-serif;
+  --app-planessential-com-noto-sans-khmer-semibold-font-family: 'Noto Sans Khmer', sans-serif;
+  --apple-com-SF-pro-bold-font-family: 'DM Sans', sans-serif;
+  --apple-com-SF-pro-regular-font-family: 'DM Sans', sans-serif;
+  --apple-com-SF-pro-semibold-font-family: 'DM Sans', sans-serif;
+  --planessential-com-metal-regular-font-family: 'DM Sans', sans-serif;
+  --planessential-com-montserrat-bold-font-family: 'Montserrat', sans-serif;
+  --planessential-com-montserrat-medium-font-family: 'Montserrat', sans-serif;
+  --planessential-com-montserrat-regular-font-family: 'Montserrat', sans-serif;
+  --planessential-com-moulpali-regular-font-family: 'Noto Sans Khmer', sans-serif;
+
+  --font-sans:
+    'DM Sans', 'Kantumruy Pro',
+    system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif:
+    'Noto Serif Khmer', 'Playfair Display', Georgia, serif;
+  --font-display:
+    'Moul', 'Noto Serif Khmer', 'Playfair Display', serif;
+  --font-mono:
+    ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --text-xs: 0.75rem;
+  /* 12 */
+  --text-sm: 0.875rem;
+  /* 14 */
+  --text-base: 1rem;
+  /* 16 */
+  --text-md: 1.0625rem;
+  /* 17 */
+  --text-lg: 1.125rem;
+  /* 18 */
+  --text-xl: 1.25rem;
+  /* 20 */
+  --text-2xl: 1.5rem;
+  /* 24 */
+  --text-3xl: 1.875rem;
+  /* 30 */
+  --text-4xl: 2.25rem;
+  /* 36 */
+  --text-5xl: 3rem;
+  /* 48 */
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ──────────────────────────────────────────────────────────
+     SPACING SCALE (4px base)
+     Use these instead of raw px in component CSS.
+     ────────────────────────────────────────────────────────── */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  /*  4px */
+  --space-2: 0.5rem;
+  /*  8px */
+  --space-3: 0.75rem;
+  /* 12px */
+  --space-4: 1rem;
+  /* 16px */
+  --space-5: 1.25rem;
+  /* 20px */
+  --space-6: 1.5rem;
+  /* 24px */
+  --space-8: 2rem;
+  /* 32px */
+  --space-10: 2.5rem;
+  /* 40px */
+  --space-12: 3rem;
+  /* 48px */
+  --space-16: 4rem;
+  /* 64px */
+  --space-20: 5rem;
+  /* 80px */
+  --space-24: 6rem;
+  /* 96px */
+
+  /* ──────────────────────────────────────────────────────────
+     RADIUS / SHADOWS / TRANSITIONS
+     ────────────────────────────────────────────────────────── */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.10);
+  --shadow-xl: 0 24px 60px rgba(15, 23, 42, 0.14);
+
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* ──────────────────────────────────────────────────────────
+     Z-INDEX
+     ────────────────────────────────────────────────────────── */
+  --z-base: 1;
+  --z-overlay: 100;
+  --z-dropdown: 1000;
+  --z-modal: 2000;
+  --z-toast: 2500;
+  --z-header: 3000;
+  --z-tooltip: 4000;
+
+  /* ============================================================
+     MODERN KHMER PREMIUM DESIGN TOKENS
+     Universal semantic design tokens for Koupreng (ISSUE-P1-03)
+     ============================================================ */
+  --kp-canvas: var(--ui-canvas);
+  --kp-surface: var(--ui-surface);
+  --kp-surface-subtle: var(--ui-surface-subtle);
+  --kp-surface-raised: var(--ui-surface);
+  --kp-ink: var(--ui-ink);
+  --kp-muted: var(--ui-muted);
+  --kp-subtle: var(--ui-muted);
+  --kp-border: var(--ui-border);
+  --kp-border-strong: var(--ui-control-border);
+  --kp-gold: var(--ui-action);
+  --kp-gold-dark: var(--ui-action-hover);
+  --kp-gold-light: var(--ui-action-soft);
+  --kp-teal: var(--ui-focus);
+  --kp-emerald: var(--ui-forest);
+  --kp-success: #15803D;
+  --kp-warning: #B45309;
+  --kp-danger: #B91C1C;
+
+  /* Theme tokens mapped to Modern Khmer Premium */
+  --color-primary: var(--kp-gold);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--kp-surface-subtle);
+  --color-secondary-foreground: var(--kp-ink);
+  --color-accent: var(--kp-gold-light);
+  --color-accent-foreground: var(--kp-gold-dark);
+  --color-background: var(--kp-canvas);
+  --color-foreground: var(--kp-ink);
+  --color-card: var(--kp-surface);
+  --color-card-foreground: var(--kp-ink);
+  --color-popover: var(--kp-surface-raised);
+  --color-popover-foreground: var(--kp-ink);
+  --color-muted: var(--kp-surface-subtle);
+  --color-muted-foreground: var(--kp-muted);
+  --color-destructive: var(--kp-danger);
+  --color-destructive-foreground: #ffffff;
+  --color-border: var(--kp-border);
+  --color-input: var(--kp-border-strong);
+  --color-ring: var(--kp-teal);
+  --color-chart-1: var(--kp-success);
+  --color-chart-2: var(--kp-gold);
+  --color-chart-3: var(--kp-warning);
+  --color-chart-4: var(--kp-teal);
+  --color-chart-5: var(--kp-muted);
+  --color-sidebar: var(--kp-surface-subtle);
+  --color-sidebar-foreground: var(--kp-ink);
+  --color-sidebar-primary: var(--kp-gold);
+  --color-sidebar-primary-foreground: #ffffff;
+  --color-sidebar-accent: var(--kp-gold-light);
+  --color-sidebar-accent-foreground: var(--kp-gold-dark);
+  --color-sidebar-border: var(--kp-border);
+  --color-sidebar-ring: var(--kp-teal);
+
+  /* Host / Workspace Brand Palette mapped to Modern Khmer Gold & Canvas */
+  --brand-bg: var(--kp-canvas);
+  --brand-surface: var(--kp-surface);
+  --brand-surface-2: var(--kp-surface-subtle);
+  --brand-surface-3: var(--kp-gold-light);
+  --brand-overlay: rgba(31, 36, 33, 0.45);
+
+  --brand-50: #fbf6ee;
+  --brand-100: #f5efdf;
+  --brand-200: #e6dccb;
+  --brand-300: #d5c5ad;
+  --brand-400: #b98b42;
+  --brand-500: #926c34;
+  --brand-600: #76572d;
+  --brand-700: #5c4323;
+  --brand-800: #43311a;
+  --brand-900: #2b1f11;
+
+  --brand-primary: var(--kp-gold);
+  --brand-primary-hover: var(--kp-gold-dark);
+  --brand-primary-active: var(--kp-gold-dark);
+  --brand-on-primary: #ffffff;
+  --brand-ring: rgba(146, 108, 52, 0.40);
+  --brand-text: var(--kp-ink);
+  --brand-text-muted: var(--kp-muted);
+  /* used throughout dashboard */
+  --brand-text-subtle: var(--ui-muted);
+  --brand-text-on-tint: var(--ui-action-hover);
+
+  /* Borders */
+  --brand-border: var(--ui-border);
+  --brand-border-subtle: var(--ui-border);
+  --brand-border-strong: var(--ui-control-border);
+
+  /* Status (shared semantic — usable in either palette) */
+  --status-success-bg: #dcfce7;
+  --status-success-fg: var(--ui-success);
+  --status-warning-bg: #fef3c7;
+  --status-warning-fg: var(--ui-warning);
+  --status-danger-bg: #fee2e2;
+  --status-danger-fg: var(--ui-danger);
+  --status-info-bg: #e0f2fe;
+  --status-info-fg: #0369a1;
+  --status-neutral-bg: #f1f5f9;
+  --status-neutral-fg: #475569;
+
+  /* ============================================================
+     WEDDING PALETTE — Builder / Public invitation / Templates
+     Cream + gold. Use on guest-facing & template surfaces.
+     ============================================================ */
+
+  /* Surfaces */
+  --wed-cream: #f6efe4;
+  --wed-paper: #fffaf1;
+  --wed-bg: #fbf5ec;
+  --wed-bg-tint: #f0e6d4;
+  --wed-overlay: rgba(33, 24, 15, 0.55);
+
+  /* Gold ramp */
+  --wed-gold-50: #fbf3e1;
+  --wed-gold-100: #f0e1bf;
+  --wed-gold-200: #e1c890;
+  --wed-gold-300: #d2af67;
+  --wed-gold-400: #c8a35f;
+  /* signature gold */
+  --wed-gold-500: #b0926a;
+  /* legacy gold dark */
+  --wed-gold-600: #8e7245;
+  --wed-gold-700: #7d6443;
+  /* primary action wed */
+  --wed-gold-800: #6f4d24;
+  --wed-gold-900: #4a3414;
+
+  /* Semantic aliases */
+  --wed-primary: var(--wed-gold-700);
+  --wed-primary-hover: var(--wed-gold-800);
+  --wed-primary-active: var(--wed-gold-900);
+  --wed-on-primary: #ffffff;
+  --wed-ring: rgba(125, 100, 67, 0.45);
+
+  /* Text */
+  --wed-ink: #21180f;
+  --wed-text: #2c1f12;
+  --wed-text-muted: #816b50;
+  --wed-text-subtle: #b6a48a;
+
+  /* Borders */
+  --wed-border: rgba(111, 77, 36, 0.18);
+  --wed-border-subtle: rgba(111, 77, 36, 0.10);
+  --wed-border-strong: rgba(111, 77, 36, 0.34);
+
+  /* ──────────────────────────────────────────────────────────
+     SAFE-AREA (mobile notch / home indicator)
+     ────────────────────────────────────────────────────────── */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* ──────────────────────────────────────────────────────────
+     FOCUS RING (use everywhere interactive)
+     ────────────────────────────────────────────────────────── */
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
+}
+
+/* Public marketing aliases; management and template token values stay intact. */
+/* Public marketing tokens — Silk & Ink Editorial design system.
+   Preserves dashboard and wedding template variables intact. */
+.kp-marketing-shell {
+  --kp-page: #F8F5EE;
+  --kp-surface-soft: #F2ECE2;
+  --kp-brand: #2E433A;
+  --kp-brand-hover: #21352D;
+  --kp-gold-decorative: #C3A26B;
+  --kp-gold-text: #77572C;
+  --kp-focus: #254F7E;
+  --kp-motion-silk: cubic-bezier(.22, 1, .36, 1);
+  --kp-public-bg: #F8F5EE;
+  --kp-public-surface: #FFFFFF;
+  --kp-public-surface-warm: #F4EFE6;
+  --kp-public-ink: #262622;
+  --kp-public-muted: #695D50;
+  --kp-public-gold: #C3A26B;
+  --kp-public-gold-ink: #77572C;
+  --kp-public-deep: #2E433A;
+  --kp-public-deep-hover: #22332C;
+  --kp-public-border: #E5DED2;
+
+  --kp-bg: var(--kp-public-bg);
+  --kp-surface: var(--kp-public-surface);
+  --kp-gold: var(--kp-public-gold);
+  --kp-gold-deep: var(--kp-public-gold-ink);
+  --kp-gold-ink: var(--kp-public-gold-ink);
+  --kp-deep: var(--kp-public-deep);
+  --kp-deep-hover: var(--kp-public-deep-hover);
+  --kp-emerald: var(--kp-public-deep);
+  --kp-emerald-deep: var(--kp-public-deep-hover);
+  --kp-ink: var(--kp-public-ink);
+  --kp-muted: var(--kp-public-muted);
+  --kp-border: var(--kp-public-border);
+  --kp-paper: var(--kp-public-surface-warm);
+  --kp-burgundy: #672C39;
+  --kp-font: 'Kantumruy Pro', sans-serif;
+  --kp-display: 'Koupreng Editorial', Georgia, serif;
+  --kp-ease: cubic-bezier(.22, 1, .36, 1);
+  --site-header-offset: 86px;
+  color: var(--kp-ink);
+  background: var(--kp-bg);
+  font-family: var(--kp-font);
+}
+
+.kp-marketing-shell:lang(en) { --kp-font: var(--ui-font); }
+
+/* ============================================================
+   Reduced motion: zero out transitions for users who request it
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+  }
+}
+
+/* ============================================================
+   Reset
+   ============================================================ */
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+}
+
+html,
+body {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: var(--brand-text);
+  background: var(--brand-bg);
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+.app-container {
+  position: relative;
+  z-index: var(--z-base);
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   Visible focus ring — opt-in via :focus-visible
+   Keyboard users see it; mouse users do not.
+   ============================================================ */
+:where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+  outline: var(--focus-ring-width) solid var(--brand-ring);
+  outline-offset: var(--focus-ring-offset);
+  border-radius: inherit;
+}
+
+/* On wedding surfaces, switch the ring color to wedding gold. */
+:where(.tpl-demo-root, .tpl-wed-root, .wb-root, [data-theme="wed"]) :where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+  outline-color: var(--wed-ring);
+}
+
+/* ============================================================
+   Utility class to opt a subtree into the wedding palette
+   without rewriting markup. Useful on builder canvas & templates.
+   Components reference --theme-* if they want to be dual-aware.
+   ============================================================ */
+[data-theme="wed"] {
+  --theme-primary: var(--wed-primary);
+  --theme-primary-hover: var(--wed-primary-hover);
+  --theme-primary-active: var(--wed-primary-active);
+  --theme-on-primary: var(--wed-on-primary);
+  --theme-ring: var(--wed-ring);
+  --theme-bg: var(--wed-bg);
+  --theme-surface: var(--wed-paper);
+  --theme-text: var(--wed-text);
+  --theme-text-muted: var(--wed-text-muted);
+  --theme-border: var(--wed-border);
+}
+
+[data-theme="brand"],
+:root {
+  --theme-primary: var(--brand-primary);
+  --theme-primary-hover: var(--brand-primary-hover);
+  --theme-primary-active: var(--brand-primary-active);
+  --theme-on-primary: var(--brand-on-primary);
+  --theme-ring: var(--brand-ring);
+  --theme-bg: var(--brand-bg);
+  --theme-surface: var(--brand-surface);
+  --theme-text: var(--brand-text);
+  --theme-text-muted: var(--brand-text-muted);
+  --theme-border: var(--brand-border);
+}
+
+/* Screen-reader only utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============================================================
+   Universal Khmer Typography Protection:
+   NEVER allow letter-spacing on Khmer fonts or text across any template.
+   Letter spacing separates Khmer vowels (ស្រៈ) and subscripts (ជើងអក្សរ)
+   causing broken, fragmented text ("បែកៗ").
+   ============================================================ */
+:is(
+  [lang="km"],
+  .font-moul,
+  .font-kantumruy,
+  .font-battambang,
+  .font-siemreap,
+  .font-bayon,
+  .font-koulen,
+  .font-dangrek,
+  .font-angkor,
+  .font-chenla,
+  .font-bokor,
+  .tdy-font-moul,
+  .tdy-font-kantumruy,
+  .kc-heading__khmer,
+  .kc-heading__eyebrow,
+  .kc-opening__couple-names,
+  .kc-opening__time,
+  .kc-opening__date,
+  .kc-opening__subtitle,
+  .kc-opening__guest-label,
+  .kc-opening__guest-name,
+  .el-parents-title,
+  .el-names-title,
+  .ck-cover__title,
+  .ck-hero__copy,
+  .ck-footer,
+  .ck-section-title h2,
+  .ck-section-title small,
+  .wj-nav-brand,
+  .wj-hero-tag,
+  .wj-hero-names,
+  .wj-countdown-label,
+  .wj-section-kicker,
+  .wj-section-title,
+  .bliss-header-link,
+  .bliss-rsvp-trigger,
+  .bliss-editorial-names,
+  .bliss-editorial-date,
+  .bliss-title,
+  .bliss-kicker,
+  .bliss-program-title,
+  .bliss-drawer-title,
+  .rkh-hero-title,
+  .tpl-heading__eyebrow,
+  .tpl-heading__khmer,
+  .tx-hero__subtitle,
+  .tx-hero__families,
+  .tx-kicker,
+  .tx-party__role,
+  .tx-story__kicker
+) {
+  letter-spacing: normal !important;
+}
+
+/* Enforce normal letter-spacing whenever Khmer font families are applied inline */
+[style*="Moul"],
+[style*="Kantumruy"],
+[style*="Battambang"],
+[style*="Bayon"],
+[style*="Siemreap"],
+[style*="Dangrek"],
+[style*="Koulen"],
+[style*="Noto Sans Khmer"],
+[style*="Noto Serif Khmer"] {
+  letter-spacing: normal !important;
+}
+
+/* ============================================================
+   CMS Block Dynamic Animations & Transitions
+   ============================================================ */
+@keyframes cms-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cms-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cms-zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes cms-slide-up {
+  from {
+    transform: translateY(32px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.cms-anim-fade-up,
+.animate-fade-up {
+  animation: cms-fade-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cms-anim-fade-in,
+.animate-fade-in {
+  animation: cms-fade-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cms-anim-zoom-in,
+.animate-zoom-in {
+  animation: cms-zoom-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cms-anim-slide-up,
+.animate-slide-up {
+  animation: cms-slide-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cms-anim-fade-up,
+  .cms-anim-fade-in,
+  .cms-anim-zoom-in,
+  .cms-anim-slide-up,
+  .animate-fade-up,
+  .animate-fade-in,
+  .animate-zoom-in,
+  .animate-slide-up {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Studio Click-to-Inspect / Scroll Highlight Pulse */
+@keyframes studioHighlightPulse {
+  0% {
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.95), 0 0 30px rgba(245, 158, 11, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.4), 0 0 45px rgba(245, 158, 11, 0.9);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.studio-highlight-pulse {
+  scroll-margin-top: 60px;
+  border-radius: 16px;
+  animation: studioHighlightPulse 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  z-index: 30;
+}

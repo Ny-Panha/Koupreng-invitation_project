@@ -9,7 +9,6 @@ import {
   Gift,
   LayoutGrid,
   List,
-  Plus,
   RefreshCw,
   SlidersHorizontal,
   Star,
@@ -138,10 +137,6 @@ export default function AdminTemplatesPage() {
         .some((val) => String(val).toLowerCase().includes(q));
     });
   }, [templatesList, query, categoryFilter, typeFilter, statusFilter, lang]);
-
-  const handleOpenCreate = () => {
-    navigate("/templates/new");
-  };
 
   const handleOpenEdit = (template) => {
     navigate(`/templates/${template.id}`);
@@ -333,16 +328,10 @@ export default function AdminTemplatesPage() {
       <AdminPageHeader
         title={t("nav.templates", copy("Invitation Templates", "គំរូធៀបអញ្ជើញ"))}
         actions={
-          <>
-            <ActionButton variant="ghost" size="sm" onClick={reload}>
-              <RefreshCw size={14} aria-hidden="true" />
-              <span>{t("common.refresh", copy("Refresh", "ផ្ទុកឡើងវិញ"))}</span>
-            </ActionButton>
-            <ActionButton variant="primary" size="sm" onClick={handleOpenCreate}>
-              <Plus size={14} aria-hidden="true" />
-              <span>{copy("New Template", "បង្កើតគំរូថ្មី")}</span>
-            </ActionButton>
-          </>
+          <ActionButton variant="ghost" size="sm" onClick={reload}>
+            <RefreshCw size={14} aria-hidden="true" />
+            <span>{t("common.refresh", copy("Refresh", "ផ្ទុកឡើងវិញ"))}</span>
+          </ActionButton>
         }
       />
 
@@ -456,12 +445,6 @@ export default function AdminTemplatesPage() {
       ) : filteredTemplates.length === 0 ? (
         <div className="card py-12 text-center space-y-3">
           <Empty label={copy("No templates match your filters", "រកមិនឃើញគំរូធៀបអញ្ជើញឡើយ")} />
-          <div>
-            <ActionButton variant="primary" size="sm" onClick={handleOpenCreate}>
-              <Plus size={15} aria-hidden="true" />
-              <span>{copy("New Template", "បង្កើតគំរូថ្មី")}</span>
-            </ActionButton>
-          </div>
         </div>
       ) : viewMode === "grid" ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">

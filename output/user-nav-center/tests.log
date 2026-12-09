@@ -1,0 +1,13 @@
+
+> frontend-user@0.0.0 test
+> vitest run src/layouts/components/HostNav.test.jsx
+
+
+ RUN  v4.1.11 D:/sana/Koupreng-invitation_project/apps/frontend-user
+
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  22:09:55
+   Duration  13.11s (transform 264ms, setup 4.31s, import 513ms, tests 173ms, environment 7.33s)
+

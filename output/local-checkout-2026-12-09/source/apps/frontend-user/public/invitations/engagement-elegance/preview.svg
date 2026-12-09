@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 0 640 800" fill="none">
+  <rect width="640" height="800" fill="#f5f7f3"/>
+  <path d="M0 540C180 380 460 710 640 510V800H0Z" fill="#e3e9df"/>
+  <rect x="26" y="26" width="588" height="748" rx="294" stroke="#cdd7cb"/>
+  <g stroke="#96713c" stroke-width="2"><ellipse cx="278" cy="218" rx="57" ry="77" transform="rotate(-25 278 218)"/><ellipse cx="362" cy="218" rx="57" ry="77" transform="rotate(25 362 218)"/></g>
+  <g fill="#25463c" text-anchor="middle"><text x="320" y="338" font-family="Georgia,serif" font-size="25">Our engagement</text><text x="320" y="433" font-family="Georgia,serif" font-size="78">Dara</text><text x="320" y="483" font-family="Georgia,serif" font-style="italic" font-size="41">&amp;</text><text x="320" y="559" font-family="Georgia,serif" font-size="78">Sophea</text><text x="320" y="657" font-family="sans-serif" font-size="17">14 February 2027</text><text x="320" y="694" font-family="sans-serif" font-size="15">A lifetime starts with a promise.</text></g>
+</svg>

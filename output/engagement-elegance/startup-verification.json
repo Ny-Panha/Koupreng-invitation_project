@@ -1,0 +1,30 @@
+{
+  "checkedAt": "2026-12-08T23:09:21.0705458+07:00",
+  "endpoints": [
+    {
+      "url": "http://127.0.0.1:8080/actuator/health/readiness",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5174/",
+      "status": 200
+    }
+  ],
+  "template": {
+    "id": 8,
+    "code": "engagement-elegance",
+    "status": "ACTIVE",
+    "supportedEventTypes": [
+      "ENGAGEMENT"
+    ],
+    "supportedLanguages": [
+      "BOTH",
+      "EN",
+      "KH"
+    ]
+  }
+}

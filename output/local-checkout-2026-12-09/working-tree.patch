@@ -1,0 +1,242 @@
+diff --git a/apps/backend/src/test/java/com/koupreng/backend/shared/persistence/migration/FlywayMigrationVersionTests.java b/apps/backend/src/test/java/com/koupreng/backend/shared/persistence/migration/FlywayMigrationVersionTests.java
+index c624aa17..e8d86a85 100644
+--- a/apps/backend/src/test/java/com/koupreng/backend/shared/persistence/migration/FlywayMigrationVersionTests.java
++++ b/apps/backend/src/test/java/com/koupreng/backend/shared/persistence/migration/FlywayMigrationVersionTests.java
+@@ -1,16 +1,20 @@
+ package com.koupreng.backend.shared.persistence.migration;
+ 
+ import org.junit.jupiter.api.Test;
++import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
+ 
+ import java.io.IOException;
+ import java.nio.file.Files;
+ import java.nio.file.Path;
++import java.util.Arrays;
+ import java.util.LinkedHashMap;
+ import java.util.List;
+ import java.util.Map;
++import java.util.TreeSet;
+ import java.util.regex.Matcher;
+ import java.util.regex.Pattern;
+ 
++import static org.junit.jupiter.api.Assertions.assertEquals;
+ import static org.junit.jupiter.api.Assertions.assertTrue;
+ 
+ class FlywayMigrationVersionTests {
+@@ -47,6 +51,22 @@ class FlywayMigrationVersionTests {
+         assertTrue(duplicates.isEmpty(), "Duplicate Flyway migration versions: " + duplicates);
+     }
+ 
++    @Test
++    void runtimeMigrationResourcesMatchTheCurrentCheckout() throws IOException {
++        var resolver = new PathMatchingResourcePatternResolver();
++        var runtimeNames = Arrays.stream(resolver.getResources("classpath*:db/migration/V*__*.sql"))
++                .map(resource -> resource.getFilename()).toList();
++        var sourceNames = new TreeSet<String>();
++        try (var paths = Files.list(Path.of("src/main/resources/db/migration"))) {
++            paths.map(path -> path.getFileName().toString())
++                    .filter(name -> MIGRATION_NAME.matcher(name).matches()).forEach(sourceNames::add);
++        }
++        assertEquals(sourceNames, new TreeSet<>(runtimeNames),
++                "Runtime migrations differ from source. Run Maven clean to remove stale resources from another checkout.");
++        assertEquals(sourceNames.size(), runtimeNames.size(),
++                "Migration resources must not be duplicated on the runtime classpath.");
++    }
++
+     private MigrationFile migrationVersion(String fileName) {
+         Matcher matcher = MIGRATION_NAME.matcher(fileName);
+         if (!matcher.matches()) {
+diff --git a/apps/frontend-admin/src/features/templates/AdminTemplatesFeature.jsx b/apps/frontend-admin/src/features/templates/AdminTemplatesFeature.jsx
+index 4690e8e3..fa071871 100644
+--- a/apps/frontend-admin/src/features/templates/AdminTemplatesFeature.jsx
++++ b/apps/frontend-admin/src/features/templates/AdminTemplatesFeature.jsx
+@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
+ import {
+   Palette,
+   Sparkles,
+-  Plus,
+   RefreshCw,
+   Search,
+   LayoutGrid,
+@@ -177,11 +176,6 @@ export default function AdminTemplatesPage() {
+     });
+   }, [templatesList, query, categoryFilter, typeFilter, statusFilter]);
+ 
+-  // Open Full Studio for Create
+-  const handleOpenCreate = () => {
+-    navigate("/templates/new");
+-  };
+-
+   // Open Full Studio for Edit
+   const handleOpenEdit = (template) => {
+     navigate(`/templates/${template.id}`);
+@@ -339,16 +333,10 @@ export default function AdminTemplatesPage() {
+             : "គ្រប់គ្រងគំរូសំបុត្រអញ្ជើញឌីជីថល កំណត់កញ្ចប់សេវា និងស្ថានភាពបង្ហាញជូនអតិថិជន"
+         }
+         actions={
+-          <>
+-            <ActionButton variant="ghost" size="sm" onClick={reload}>
+-              <RefreshCw className="h-4 w-4" />
+-              <span>{t("common.refresh", "ផ្ទុកឡើងវិញ")}</span>
+-            </ActionButton>
+-            <ActionButton variant="primary" size="sm" onClick={handleOpenCreate}>
+-              <Plus className="h-4 w-4" />
+-              <span>{lang === "en" ? "+ New Template" : "+ បង្កើតគំរូថ្មី"}</span>
+-            </ActionButton>
+-          </>
++          <ActionButton variant="ghost" size="sm" onClick={reload}>
++            <RefreshCw className="h-4 w-4" />
++            <span>{t("common.refresh", "ផ្ទុកឡើងវិញ")}</span>
++          </ActionButton>
+         }
+       />
+ 
+@@ -489,14 +477,8 @@ export default function AdminTemplatesPage() {
+             រកមិនឃើញគំរូសំបុត្រអញ្ជើញឡើយ
+           </h3>
+           <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 max-w-sm mx-auto">
+-            មិនមានគំរូដែលត្រូវនឹងការស្វែងរករបស់អ្នកទេ។ សូមសាកល្បងប្ដូរពាក្យគន្លឹះ ឬបង្កើតគំរូថ្មី។
++            មិនមានគំរូដែលត្រូវនឹងការស្វែងរករបស់អ្នកទេ។ សូមសាកល្បងប្ដូរពាក្យគន្លឹះ។
+           </p>
+-          <div className="mt-5">
+-            <ActionButton variant="primary" size="sm" onClick={handleOpenCreate}>
+-              <Plus className="h-4 w-4" />
+-              <span>បង្កើតគំរូថ្មីឥឡូវនេះ</span>
+-            </ActionButton>
+-          </div>
+         </div>
+       ) : viewMode === "grid" ? (
+         /* ================= GRID VIEW ================= */
+diff --git a/apps/frontend-admin/src/layouts/AdminLayout.css b/apps/frontend-admin/src/layouts/AdminLayout.css
+index 4d5ebaea..7a529679 100644
+--- a/apps/frontend-admin/src/layouts/AdminLayout.css
++++ b/apps/frontend-admin/src/layouts/AdminLayout.css
+@@ -9,9 +9,6 @@
+ .admin-skip-link { position: fixed; top: -100px; left: 16px; z-index: 100; padding: 10px 16px; border-radius: 10px; background: var(--foreground); color: var(--background); }
+ .admin-skip-link:focus { top: 12px; }
+ .admin-header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 80px; padding: 12px 24px; border-bottom: 1px solid var(--border); background: var(--background); }
+-.admin-breadcrumb { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 44px; margin-block: -8px 16px; color: var(--muted-foreground); font-size: 13px; overflow-wrap: anywhere; }
+-.admin-breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
+-.admin-breadcrumb [aria-current] { color: var(--foreground); }
+ .admin-mobile-links { overscroll-behavior: contain; }
+ .admin-mobile-links a span { min-width: 0; overflow-wrap: anywhere; }
+ .admin-header-brand, .admin-header-actions, .admin-brand-link { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+diff --git a/apps/frontend-admin/src/layouts/AdminLayout.jsx b/apps/frontend-admin/src/layouts/AdminLayout.jsx
+index c1d41e87..71e3ef79 100644
+--- a/apps/frontend-admin/src/layouts/AdminLayout.jsx
++++ b/apps/frontend-admin/src/layouts/AdminLayout.jsx
+@@ -1,17 +1,15 @@
+ import { AdminSkeleton } from '../shared/ui/AdminSkeleton';
+ import { Suspense, useState, useEffect } from "react";
+-import { Link, Outlet, useLocation } from "react-router-dom";
++import { Outlet, useLocation } from "react-router-dom";
+ import AdminSidebar from "./components/AdminSidebar";
+ import AdminHeader from "./components/AdminHeader";
+ import { useAdminLanguage } from "../app/providers/AdminLanguageProvider";
+-import { adminNavigation } from './components/adminNavigation';
+ import "./AdminLayout.css";
+ 
+ export default function AdminLayout() {
+   const [isMobileOpen, setIsMobileOpen] = useState(false);
+   const location = useLocation();
+   const { lang } = useAdminLanguage();
+-  const currentPage = adminNavigation(lang).find(item => item.exact ? location.pathname === item.to : location.pathname === item.to || location.pathname.startsWith(`${item.to}/`));
+ 
+   useEffect(() => {
+     setIsMobileOpen(false);
+@@ -79,10 +77,6 @@ export default function AdminLayout() {
+         />
+ 
+         <main id="admin-main" tabIndex={-1} className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+-          <nav className="admin-breadcrumb" aria-label={lang === 'en' ? 'Breadcrumb' : 'ទីតាំងទំព័រ'}>
+-            <Link to="/dashboard">{lang === 'en' ? 'Workspace' : 'កន្លែងធ្វើការ'}</Link>
+-            {currentPage && <><span aria-hidden="true">/</span><span aria-current="page">{currentPage.label}</span></>}
+-          </nav>
+           <div
+             key={location.pathname}
+             className="w-full max-w-full min-w-0 page-transition"
+diff --git a/apps/frontend-user/src/features/templates/data/templatesData.js b/apps/frontend-user/src/features/templates/data/templatesData.js
+index c1e4f2c5..367c8e1c 100644
+--- a/apps/frontend-user/src/features/templates/data/templatesData.js
++++ b/apps/frontend-user/src/features/templates/data/templatesData.js
+@@ -4,6 +4,7 @@ import musicInstrumental from "../../../assets/music/Instrumental Wedding Music
+ import { getMusicTrack } from '../../../shared/data/musicTracks';
+ import { KHMER_CELESTIAL_PROGRAMME } from '../shared/khmerCelestialProgramme';
+ import { floralDemoFromCelestial } from './floralDemoAdapter';
++import { ENGAGEMENT_ELEGANCE_TEMPLATE } from './engagementEleganceTemplate';
+ 
+ export const KEEP_TEMPLATE_CODE = "silk-heritage";
+ export const KHMER_CELESTIAL_TEMPLATE_CODE = "khmer-celestial";
+@@ -644,6 +645,7 @@ export const ROYAL_GARDEN_CINEMATIC_TEMPLATE = {
+ export const KHMER_FLORAL_GOLD_TEMPLATE = floralDemoFromCelestial(KHMER_CELESTIAL_TEMPLATE);
+ 
+ export const TEMPLATES = [
++    ENGAGEMENT_ELEGANCE_TEMPLATE,
+     SILK_HERITAGE_TEMPLATE,
+     ROYAL_GARDEN_CINEMATIC_TEMPLATE,
+     KHMER_FLORAL_GOLD_TEMPLATE,
+@@ -718,6 +720,7 @@ export function getCatalogVersion() {
+  * component and theme variant (CSS class, colors, opening gate style, etc.).
+  */
+ const PRESET_TO_VARIANT = {
++    ENGAGEMENT_ELEGANCE: 'engagement-elegance',
+     KHMER_FLORAL_GOLD: 'khmer-floral-gold',
+     ROYAL_GARDEN_CINEMATIC: "royal-garden-cinematic",
+     SILK_HERITAGE: SILK_HERITAGE_TEMPLATE_CODE,
+diff --git a/apps/frontend-user/src/features/templates/registry/templateCapabilities.js b/apps/frontend-user/src/features/templates/registry/templateCapabilities.js
+index ddd459f3..983c23c0 100644
+--- a/apps/frontend-user/src/features/templates/registry/templateCapabilities.js
++++ b/apps/frontend-user/src/features/templates/registry/templateCapabilities.js
+@@ -4,6 +4,12 @@ import { getDedicatedTemplateComponent, templateRegistry } from './templateRegis
+ export function templateCapabilities(template = {}) {
+   const key = String(template.code || template.slug || template.presetId || template.id || '').toLowerCase();
+   const renderer = getDedicatedTemplateComponent(template);
++  if (renderer === templateRegistry['engagement-elegance']) return {
++    familyLayout: false, monogram: false, illustratedMap: false, preWeddingVideo: false, khqr: false,
++    appearance: true, typography: false, coverStyles: false, dateStyles: false, programStyles: false,
++    party: false, faq: false, dressCode: false, story: false, couplePhoto: true,
++    schedule: true, programDays: true, countdown: true, saveTheDate: true, calendar: true, sectionOrdering: true,
++  };
+   if (renderer === templateRegistry['khmer-floral-gold']) return {
+     familyLayout: true, monogram: false, illustratedMap: false, preWeddingVideo: true, khqr: false, appearance: true, typography: true,
+     coverStyles: true, dateStyles: true, programStyles: true,
+diff --git a/apps/frontend-user/src/features/templates/registry/templateRegistry.js b/apps/frontend-user/src/features/templates/registry/templateRegistry.js
+index 719a84e6..3a16fbb7 100644
+--- a/apps/frontend-user/src/features/templates/registry/templateRegistry.js
++++ b/apps/frontend-user/src/features/templates/registry/templateRegistry.js
+@@ -16,12 +16,15 @@ const TemplateBoilerplateLayout = lazy(() => import("../layouts/TemplateBoilerpl
+ const SilkHeritageLayout = lazy(() => import("../layouts/SilkHeritage/SilkHeritageLayout"));
+ const RoyalGardenCinematicLayout = lazy(() => import("../layouts/RoyalGardenCinematic/RoyalGardenCinematicLayout"));
+ const KhmerFloralGoldLayout = lazy(() => import('../layouts/KhmerFloralGold/KhmerFloralGoldLayout'));
++const EngagementEleganceLayout = lazy(() => import('../layouts/EngagementElegance/EngagementEleganceLayout'));
+ 
+ /**
+  * 1 Template = 1 Dedicated UI Component Registry
+  * Maps template slugs, IDs, and codes to their bespoke UI layout components.
+  */
+ export const templateRegistry = {
++  'engagement-elegance': EngagementEleganceLayout,
++  ENGAGEMENT_ELEGANCE: EngagementEleganceLayout,
+   'khmer-floral-gold': KhmerFloralGoldLayout,
+   KHMER_FLORAL_GOLD: KhmerFloralGoldLayout,
+   'royal-garden-cinematic': RoyalGardenCinematicLayout,
+diff --git a/scripts/maintenance/dev/dev.ps1 b/scripts/maintenance/dev/dev.ps1
+index eb91f258..bba8dce9 100644
+--- a/scripts/maintenance/dev/dev.ps1
++++ b/scripts/maintenance/dev/dev.ps1
+@@ -357,11 +357,13 @@ try {
+     $backendDir = Join-Path $RootDir "apps\backend"
+     $hasWindowsJava = (Get-Command java -ErrorAction SilentlyContinue) -ne $null -or ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME "bin\java.exe")))
+     if ($hasWindowsJava) {
+-        $backendCmd = ".\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=$($env:SPRING_PROFILES_ACTIVE)"
++        # Resource copying does not remove migrations left by another checkout.
++        # Clean generated classes/resources so Flyway sees only this checkout's migrations.
++        $backendCmd = ".\mvnw.cmd clean spring-boot:run -Dspring-boot.run.profiles=$($env:SPRING_PROFILES_ACTIVE)"
+         $backendProcess = Start-DevProcess -Title "[Koupreng] Backend API" -WorkingDir $backendDir -Command $backendCmd
+     } else {
+         Write-Host "  [*] Windows Java not found. Using WSL Java 25 runtime for Backend..." -ForegroundColor Cyan
+-        $backendCmd = "wsl bash -c `"cd apps/backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=$($env:SPRING_PROFILES_ACTIVE)`""
++        $backendCmd = "wsl bash -c `"cd apps/backend && ./mvnw clean spring-boot:run -Dspring-boot.run.profiles=$($env:SPRING_PROFILES_ACTIVE)`""
+         $backendProcess = Start-DevProcess -Title "[Koupreng] Backend API (WSL)" -WorkingDir $RootDir -Command $backendCmd
+     }
+ 

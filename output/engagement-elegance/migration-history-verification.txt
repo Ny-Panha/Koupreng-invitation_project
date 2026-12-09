@@ -1,0 +1,11 @@
+version	script	success
+60	V60__register_engagement_elegance_template.sql	1
+version	checksum	success
+52	-508458713	1
+53	-1525162411	1
+54	358108599	1
+55	964640004	1
+56	1356190954	1
+57	-816133477	1
+58	-1318392531	1
+59	-1516842038	1

@@ -1,0 +1,88 @@
+{
+  "accessibility": [
+    {
+      "theme": "light",
+      "lang": "en",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "lang": "en",
+      "width": 320,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "lang": "km",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "theme": "light",
+      "lang": "km",
+      "width": 320,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "lang": "en",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "lang": "en",
+      "width": 320,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "lang": "km",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "theme": "dark",
+      "lang": "km",
+      "width": 320,
+      "violations": []
+    }
+  ],
+  "states": [
+    {
+      "state": "Keyboard details and visible focus",
+      "result": "PASS"
+    },
+    {
+      "state": "Refresh keeps existing records and disables duplicate action",
+      "result": "PASS"
+    },
+    {
+      "state": "Refresh error retains verified records and retry recovers",
+      "result": "PASS"
+    },
+    {
+      "state": "Partial report failure leaves other data available without fictional revenue",
+      "result": "PASS"
+    },
+    {
+      "state": "Empty recent activity",
+      "result": "PASS"
+    },
+    {
+      "state": "Initial failure and retry",
+      "result": "PASS"
+    },
+    {
+      "state": "Authorization loss removes protected records",
+      "result": "PASS"
+    },
+    {
+      "state": "Unauthenticated redirect retained",
+      "result": "PASS"
+    }
+  ],
+  "fixtures": true,
+  "browser": "Chromium"
+}

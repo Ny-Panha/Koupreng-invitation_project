@@ -1,0 +1,84 @@
+.dash-wrapper {
+  --host-nav-offset: clamp(104px, 8vw, 132px);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: #fbf6ee;
+}
+
+.dash-main-scroll {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding-top: var(--host-nav-offset);
+  overflow-x: hidden;
+}
+.dash-wrapper.dash-wrapper--studio { --host-nav-offset: 0px; }
+
+/* Event management owns one fluid shell; public and account pages keep theirs. */
+.dash-wrapper.dash-wrapper--event { --host-nav-offset: 80px; }
+.dash-wrapper--event > .dash-main-scroll { overflow: visible; }
+.dash-wrapper--event .host-header-wrapper { padding: 8px 0; background: var(--ui-canvas); border: 0; box-shadow: none; }
+.dash-wrapper--event .host-header-container { width: calc(100% - 32px); max-width: none; height: 56px; padding-inline: 20px; border-radius: 16px; background: var(--ui-surface); box-shadow: none; }
+.dash-wrapper--event .host-logo-box img { height: 56px; }
+.dash-wrapper--event .host-logo-box:hover { transform: none; }
+.dash-wrapper.dash-wrapper--event.dash-wrapper--studio { --host-nav-offset: 0px; }
+@media (min-width: 1024px) {
+  .dash-wrapper--event:not(.dash-wrapper--studio) { height: 100dvh; min-height: 0; overflow: hidden; }
+  .dash-wrapper--event:not(.dash-wrapper--studio) > .dash-main-scroll { box-sizing: border-box; overflow: hidden; }
+}
+@media (max-width: 767px) {
+  .dash-wrapper--event .host-header-container { width: calc(100% - 16px); padding-inline: 14px; }
+  .dash-wrapper--event .host-logo-box img { height: 48px; }
+}
+
+/* Module headings must also work when opened directly, before another route's CSS loads. */
+.dash-wrapper .dash-page-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; }
+.dash-wrapper .dash-page-header h1 { margin: 0; font-size: clamp(26px, 3vw, 36px); font-weight: 750; line-height: 1.7; color: var(--ws-ink); }
+.dash-wrapper .dash-page-header p { margin: 6px 0 0; color: var(--ws-muted); font-size: 15px; line-height: 1.8; }
+.dash-wrapper .dash-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 650; line-height: 1.7; color: var(--ws-gold-dark); }
+
+/* These pages already sit below the fixed host header. */
+.dash-main-scroll .enterprise-page { margin-top: 28px; }
+
+.dash-main {
+  --dash-gold: #b98b42;
+  --dash-teal: #0f766e;
+  --dash-cream: #fbf6ee;
+  --dash-ink: #1f2421;
+  --dash-muted: #6f766f;
+  width: 100%;
+  max-width: 100vw;
+  box-sizing: border-box;
+  padding-top: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 250, 240, 0.92), rgba(251, 246, 238, 0.96) 42%, rgba(247, 246, 241, 1)),
+    var(--dash-cream);
+  color: var(--dash-ink);
+  overflow-x: clip;
+}
+
+.dash-main * {
+  box-sizing: border-box;
+}
+
+.dash-main::-webkit-scrollbar {
+  width: 10px;
+}
+
+.dash-main::-webkit-scrollbar-track {
+  background: var(--dash-cream);
+}
+
+.dash-main::-webkit-scrollbar-thumb {
+  background: rgba(185, 139, 66, 0.45);
+  border: 3px solid var(--dash-cream);
+  border-radius: 999px;
+}
+
+@media (max-width: 768px) {
+  .dash-wrapper {
+    --host-nav-offset: 96px;
+  }
+}

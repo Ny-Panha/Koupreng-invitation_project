@@ -1,0 +1,46 @@
+
+> frontend-user@0.0.0 test:e2e
+> playwright test tests/e2e/guest-workspace.spec.js --project=desktop-chromium --grep adapts --workers=1
+
+[WebServer] (node:7112) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:19316) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:24048) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [desktop-chromium] › tests\e2e\guest-workspace.spec.js:167:1 › guest workspace adapts from small phones to wide desktops (5.2s)
+
+
+  1) [desktop-chromium] › tests\e2e\guest-workspace.spec.js:167:1 › guest workspace adapts from small phones to wide desktops 
+
+    Error: .pe-summary-grid left edge at 1440px
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1
+    Received:    44
+
+      174 |     for (const selector of [".pe-summary-grid", ".guest-list-panel"]) {
+      175 |       const section = await page.locator(selector).boundingBox();
+    > 176 |       expect(Math.abs(section.x - header.x), `${selector} left edge at ${width}px`).toBeLessThanOrEqual(1);
+          |                                                                                     ^
+      177 |       expect(Math.abs(section.x + section.width - header.x - header.width), `${selector} right edge at ${width}px`).toBeLessThanOrEqual(1);
+      178 |     }
+      179 |     await expect(page.locator(".guest-list-panel")).toHaveCSS("opacity", "1");
+        at D:\sana\Koupreng-invitation_project\apps\frontend-user\tests\e2e\guest-workspace.spec.js:176:85
+
+    Error Context: test-results\guest-workspace-guest-work-b4b0e-all-phones-to-wide-desktops-desktop-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\guest-workspace-guest-work-b4b0e-all-phones-to-wide-desktops-desktop-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\guest-workspace-guest-work-b4b0e-all-phones-to-wide-desktops-desktop-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [desktop-chromium] › tests\e2e\guest-workspace.spec.js:167:1 › guest workspace adapts from small phones to wide desktops 

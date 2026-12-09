@@ -85,9 +85,10 @@
   transform: scale(0.96);
 }
 
-/* Inline top-of-content bar for mobile drawer trigger + subtle breadcrumb */
+/* Mobile drawer and command search controls. */
 .admin-context-bar {
   display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: 8px;
   min-height: 36px;
@@ -105,41 +106,8 @@
     display: none;
   }
   .admin-context-bar {
-    margin-bottom: 8px;
-    min-height: 24px;
+    display: none;
   }
-}
-
-.admin-breadcrumb {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  flex: 1;
-  min-width: 0;
-  color: var(--ka-text-muted);
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
-
-.admin-breadcrumb a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  color: var(--ka-text-muted);
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.admin-breadcrumb a:hover {
-  color: var(--ka-text);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.admin-breadcrumb [aria-current] {
-  color: var(--ka-text);
-  font-weight: 600;
 }
 
 /* Persistent Collapsible Left Sidebar (>= 1024px) */
