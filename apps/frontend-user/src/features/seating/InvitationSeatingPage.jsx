@@ -4,11 +4,12 @@ import { useEventWorkspace } from '@/features/events/workspace/EventContext';
 import { feedback } from '@/shared/feedback/feedback';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Armchair, Download, Grid2X2, Map, Plus, Users } from 'lucide-react';
+import { Armchair, Download, Grid2X2, Map, Plus, Sparkles, Users } from 'lucide-react';
 import { useBackendMessages } from '@/shared/i18n/useBackendMessages';
-import { CrudDialog, Pagination, SearchInput } from '@/shared/ui';
+import { CrudDialog, Modal, Pagination, SearchInput } from '@/shared/ui';
 import { useCollectionPage } from '@/shared/hooks/useCollectionPage';
 import { useSeating } from './hooks/useSeating';
+import { suggestSeatingDraft } from './seatingSuggestions';
 import { SeatingForms } from './components/SeatingForms';
 import { SeatingTableCard } from './components/SeatingTableCard';
 import { SeatingFloorPlan } from './components/SeatingFloorPlan';
@@ -27,8 +28,10 @@ export default function InvitationSeatingPage() {
   const [assignmentOpen, setAssignmentOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [floorPlanDirty, setFloorPlanDirty] = useState(false);
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const [selectedSuggestionIds, setSelectedSuggestionIds] = useState([]);
   const seating = useSeating(invitationId);
-  const { plan, summary, layout, assignmentsByTable, loading, saving, error, tableForm, setTableForm, createTable, refresh } = seating;
+  const { plan, summary, layout, assignmentsByTable, loading, saving, error, tableForm, setTableForm, createTable, assignBatch, refresh } = seating;
 
   useEffect(() => {
     setCreateOpen(false);
@@ -38,6 +41,12 @@ export default function InvitationSeatingPage() {
   }, [invitationId]);
 
   const tables = plan?.tables || [];
+  const unassignedGuests = plan?.unassignedGuests || [];
+  const draftSuggestions = suggestSeatingDraft(tables, unassignedGuests);
+  const openSuggestDialog = () => {
+    setSelectedSuggestionIds(draftSuggestions.suggestions.map(item => String(item.guestId)));
+    setSuggestOpen(true);
+  };
   const [tableSearch,setTableSearch] = useState('');
   const filteredTables = tables.filter(table => `${table.tableName} ${table.tableLabel || ''}`.toLocaleLowerCase().includes(tableSearch.trim().toLocaleLowerCase()));
   const collection = useCollectionPage(filteredTables,tableSearch);
@@ -66,6 +75,12 @@ export default function InvitationSeatingPage() {
       <div><h1>{t('title')}</h1></div>
       <div className="workspace-actions">
         <Link className="workspace-button" to={`/app/events/${invitationId}/guests`}><Users size={18} aria-hidden="true" />{t('guests')}</Link>
+        {canManageSeating && tables.length > 0 && unassignedGuests.length > 0 && (
+          <button className="workspace-button" type="button" disabled={saving || !draftSuggestions.suggestions.length} onClick={openSuggestDialog}>
+            <Sparkles size={17} aria-hidden="true" />
+            {en ? 'Suggest seating' : 'ស្នើរៀបចំតុ'}
+          </button>
+        )}
         <button className="workspace-button" type="button" disabled={!tables.length || saving} onClick={handleExport}><Download size={18} aria-hidden="true" />{t('export')}</button>
         {canManageSeating && <button className="workspace-button primary" type="button" onClick={() => setCreateOpen(true)} disabled={saving}><Plus size={18} aria-hidden="true" />{t('createTable')}</button>}
       </div>
@@ -99,6 +114,83 @@ export default function InvitationSeatingPage() {
       <label>{t('sortOrder')}<input type="number" step="1" value={tableForm.sortOrder} onChange={e => setTableForm({ ...tableForm, sortOrder: e.target.value })} /></label>
       <label className="k-crud-wide">{t('notes')}<textarea rows="2" value={tableForm.notes} onChange={e => setTableForm({ ...tableForm, notes: e.target.value })} /></label>
     </CrudDialog>}
+    {canManageSeating && suggestOpen && (
+      <Modal
+        isOpen={suggestOpen}
+        onClose={() => setSuggestOpen(false)}
+        title={en ? 'Review seating suggestions' : 'ពិនិត្យសំណើរៀបចំតុអង្គុយ'}
+        size="md"
+        className="workspace-dialog"
+        footer={
+          <div className="seating-suggest-footer">
+            <button type="button" className="workspace-button" onClick={() => setSuggestOpen(false)}>
+              {t('cancel')}
+            </button>
+            <button
+              type="button"
+              className="workspace-button primary"
+              disabled={saving || !selectedSuggestionIds.length}
+              onClick={async () => {
+                const chosen = draftSuggestions.suggestions.filter(item =>
+                  selectedSuggestionIds.includes(String(item.guestId))
+                );
+                await assignBatch(chosen);
+                setSuggestOpen(false);
+              }}
+            >
+              {en
+                ? `Apply selected (${selectedSuggestionIds.length})`
+                : `អនុវត្តតាមសំណើ (${selectedSuggestionIds.length})`}
+            </button>
+          </div>
+        }
+      >
+        <div className="seating-suggest-body">
+          <p className="workspace-muted">
+            {en
+              ? 'Suggestions match guest groups to table labels when possible without exceeding table capacity. Uncheck any guest before applying.'
+              : 'សំណើរៀបចំផ្គូផ្គងក្រុមភ្ញៀវទៅនឹងឈ្មោះតុ ដោយគោរពចំនួនកៅអីទំនេរជាក់ស្ដែង។ អ្នកអាចដកធីកមុនពេលអនុវត្ត។'}
+          </p>
+          {draftSuggestions.unplacedCount > 0 && (
+            <p className="workspace-field-error" role="status">
+              {en
+                ? `${draftSuggestions.unplacedCount} guest(s) could not fit in remaining seats.`
+                : `ភ្ញៀវចំនួន ${draftSuggestions.unplacedCount} នាក់មិនទាន់មានកៅអីទំនេរគ្រប់គ្រាន់ទេ។`}
+            </p>
+          )}
+          <ul className="seating-suggest-list">
+            {draftSuggestions.suggestions.map(item => {
+              const id = String(item.guestId);
+              const checked = selectedSuggestionIds.includes(id);
+              return (
+                <li key={id}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() =>
+                        setSelectedSuggestionIds(current =>
+                          checked ? current.filter(val => val !== id) : [...current, id]
+                        )
+                      }
+                    />
+                    <div>
+                      <strong>{item.guestName}</strong>
+                      <small>
+                        {item.seatCount} {t('seats')} · {item.tableName}
+                        {item.reason === 'group-match'
+                          ? (en ? ' · Group match' : ' · ត្រូវតាមក្រុម')
+                          : ''}
+                      </small>
+                    </div>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </Modal>
+    )}
 
   </main>;
 }

@@ -106,3 +106,10 @@
 @media (prefers-reduced-motion: reduce) {
   .seating-page *, .seating-page *::before { animation: none !important; transition: none !important; }
 }
+
+.seating-suggest-body { display: grid; gap: 12px; }
+.seating-suggest-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-height: 320px; overflow-y: auto; }
+.seating-suggest-list li label { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--ui-theme-border); border-radius: 10px; background: var(--ui-theme-subtle); cursor: pointer; }
+.seating-suggest-list li strong { display: block; font-size: 13.5px; color: var(--ui-theme-ink); }
+.seating-suggest-list li small { display: block; font-size: 12px; color: var(--ui-theme-muted); }
+.seating-suggest-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
