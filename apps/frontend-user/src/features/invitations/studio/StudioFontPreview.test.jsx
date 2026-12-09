@@ -11,4 +11,8 @@ it('retains unknown saved fonts and previews authored Khmer without rewriting it
   expect(update).not.toHaveBeenCalled();
   fireEvent.change(screen.getByLabelText('Khmer heading'), { target: { value: 'Battambang' } });
   expect(update).toHaveBeenCalledWith('fontKhmer', 'Battambang');
+
+  fireEvent.change(screen.getByLabelText(/Custom glyph preview/), { target: { value: 'សិរីមង្គល ២០២៦' } });
+  expect(screen.getByText('សិរីមង្គល ២០២៦')).toBeInTheDocument();
+  expect(update).toHaveBeenCalledTimes(1);
 });

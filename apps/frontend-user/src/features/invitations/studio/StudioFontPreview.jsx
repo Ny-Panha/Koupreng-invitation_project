@@ -37,10 +37,12 @@ const CURATED_PAIRINGS = [
   { id: "modern-phnom-penh", khmer: "Kantumruy Pro", latin: "DM Sans", en: "Modern Silk", km: "សូត្រទំនើប" },
   { id: "ceremonial-seal", khmer: "Preahvihear", latin: "Cinzel", en: "Ceremonial Seal", km: "ត្រាមង្គល" },
   { id: "poetic-editorial", khmer: "Bayon", latin: "Playfair Display", en: "Poetic Editorial", km: "បទនិពន្ធប្រពៃណី" },
+  { id: "heritage-classic", khmer: "Noto Serif Khmer", latin: "EB Garamond", en: "Heritage Classic", km: "អក្សរសាស្ត្រប្រពៃណី" },
 ];
 
 export default function StudioFontPreview({ form, update, english }) {
   const [scale, setScale] = useState("heading");
+  const [customSample, setCustomSample] = useState("");
   const activeKhmer = form.fontKhmer || "Moul";
   const activeLatin = form.fontLatin || "Cormorant Garamond";
 
@@ -132,15 +134,26 @@ export default function StudioFontPreview({ form, update, english }) {
           សិរីសួស្តីអាពាហ៍ពិពាហ៍
         </p>
         <p lang="km" className="studio-font-couple" style={{ fontFamily: celestialFont(activeKhmer) }}>
-          {form.groomName || "សុវណ្ណ វិសាល"} និង {form.brideName || "សុភ័ក្រ ស្រីពេជ្រ"}
+          {customSample.trim() || `${form.groomName || "សុវណ្ណ វិសាល"} និង ${form.brideName || "សុភ័ក្រ ស្រីពេជ្រ"}`}
         </p>
         <p
           lang="en"
           className="studio-font-latin"
           style={{ fontFamily: `${JSON.stringify(activeLatin)}, Georgia, serif` }}
         >
-          Together with our families · ១២ / 12
+          Together with our families · ១២ / 12 · ព្រះរាជពិធី
         </p>
+        <label className="pe-label studio-font-sample-input">
+          <span>{english ? "Custom glyph preview (unsaved)" : "សាកល្បងអក្សរខ្មែរ / ឡាតាំង"}</span>
+          <input
+            type="text"
+            className="pe-input"
+            value={customSample}
+            maxLength={120}
+            onChange={(event) => setCustomSample(event.target.value)}
+            placeholder={english ? "Type Khmer subscript & Latin words…" : "វាយឈ្មោះ ឬឃ្លាសាកល្បង…"}
+          />
+        </label>
         <figcaption>
           {english
             ? "Your saved choice stays intact if a font is unavailable. A local Khmer font provides the fallback."

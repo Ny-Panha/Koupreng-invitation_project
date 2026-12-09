@@ -44,7 +44,7 @@ export default function NotificationsPage() {
       <header className="dash-page-header notif-header">
         <div>
           <h1>{uiCopy("ការជូនដំណឹង", "Notifications")}</h1>
-          <p className="notif-intro">{uiCopy('ការឆ្លើយតបភ្ញៀវ ការផ្ញើសំបុត្រ និងព័ត៌មានកម្មវិធីនៅកន្លែងតែមួយ។', 'Guest replies, invitation delivery and event updates in one place.')}</p>
+          <p className="notif-intro">{uiCopy('ការឆ្លើយតបភ្ញៀវ ការផ្ញើធៀបអញ្ជើញ និងព័ត៌មានកម្មវិធីនៅកន្លែងតែមួយ។', 'Guest replies, invitation delivery and event updates in one place.')}</p>
         </div>
         <div className="notif-header-actions">
           <button
@@ -108,6 +108,23 @@ export default function NotificationsPage() {
       </div><aside className="notification-center-sidebar">
         {summary && <section className="notification-delivery-overview"><h2><Send size={18} aria-hidden="true" />{uiCopy('ស្ថានភាពការផ្ញើ', 'Delivery overview')}</h2><NotificationStatsGrid summary={summary} /></section>}
         <TelegramNotificationSettings />
+        <section className="notification-delivery-overview" aria-label={uiCopy('កាលវិភាគរំលឹកកម្មវិធី', 'Automated reminder schedule')}>
+          <h2><BellRing size={18} aria-hidden="true" />{uiCopy('កាលវិភាគរំលឹកស្វ័យប្រវត្តិ', 'Automated reminder rules')}</h2>
+          <ul className="notif-schedule-list">
+            <li>
+              <strong>{uiCopy('ម៉ោងប្រចាំថ្ងៃ (ICT)', 'Daily digest (Asia/Phnom_Penh)')}</strong>
+              <span>{uiCopy('08:00 ព្រឹក · ម៉ោងនៅកម្ពុជា', '08:00 AM · Cambodia time')}</span>
+            </li>
+            <li>
+              <strong>{uiCopy('រំលឹកមុនថ្ងៃកម្មវិធី', 'Event countdown reminders')}</strong>
+              <span>{uiCopy('7 ថ្ងៃ · 3 ថ្ងៃ · 1 ថ្ងៃ មុនកម្មវិធី', '7 days · 3 days · 1 day before event')}</span>
+            </li>
+            <li>
+              <strong>{uiCopy('ការការពារសារស្ទួន', 'Duplicate protection & opt-out')}</strong>
+              <span>{uiCopy('ផ្ញើតែម្ដងតាមកាលវិភាគ · អាចផ្ដាច់គ្រប់ពេល', 'Idempotent delivery · Disconnect anytime')}</span>
+            </li>
+          </ul>
+        </section>
         <section className="notification-center-guide"><BellRing size={24} strokeWidth={1.5} aria-hidden="true" /><h2>{uiCopy('តាមដានកម្មវិធីរបស់អ្នក', 'Stay close to your events')}</h2><p>{uiCopy('មើលការឆ្លើយតបភ្ញៀវ និងការផ្ញើនៅទីនេះ។ បើការផ្ញើបរាជ័យ បើកការជូនដំណឹងដើម្បីពិនិត្យព័ត៌មានលម្អិត។', 'Review guest activity and delivery updates here. If delivery fails, open the notification to check the details.')}</p></section>
       </aside></div>
     </main>
