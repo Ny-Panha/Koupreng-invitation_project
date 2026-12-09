@@ -151,3 +151,4 @@ client_secret*.json
 /apps/backend/target_test-classes/
 /apps/frontend-*/playwright-report/
 /.playwright-cli/
+/output/
