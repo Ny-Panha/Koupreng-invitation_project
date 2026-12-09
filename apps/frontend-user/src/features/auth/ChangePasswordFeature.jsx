@@ -1,11 +1,12 @@
 import { useUiCopy } from "../../shared/i18n/useUiCopy";
 import { useLanguageStore } from "../../stores/useLanguageStore";
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, ShieldCheck } from "lucide-react";
 import authService from "./api/authApi";
 import { useAuth } from './hooks/useAuth';
 import { isAccountPasswordValid } from './accountPasswordPolicy';
 import AccountPasswordGuidance from './components/AccountPasswordGuidance';
+import AccountSettingsLayout from './components/AccountSettingsLayout';
 import "./ChangePasswordFeature.css";
 
 export default function ChangePasswordPage() {
@@ -81,7 +82,7 @@ export default function ChangePasswordPage() {
       : "Show password";
 
   return (
-    <div className="account-password-page">
+    <AccountSettingsLayout active="security"><div className="account-password-page">
       <section className="dash-panel" aria-labelledby="change-password-heading">
         <div className="dash-section-head">
           <div>
@@ -101,11 +102,11 @@ export default function ChangePasswordPage() {
         )}
         {message && (
           <div className="dash-alert" role="status" aria-live="polite">
-            {uiCopy("បានប្តូរពាក្យសម្ងាត់ដោយជោគជ័យ។", "Password changed successfully.")}
+            {uiCopy("បានប្តូរពាក្យសម្ងាត់រួចរាល់។", "Password changed successfully.")}
           </div>
         )}
 
-        <form onSubmit={submit} className="dash-form" noValidate aria-busy={saving}>
+        <div className="account-security-columns"><form onSubmit={submit} className="dash-form" noValidate aria-busy={saving}>
           <div className="dash-field-group">
             <label htmlFor={oldId} className="dash-label">
               {uiCopy("ពាក្យសម្ងាត់បច្ចុប្បន្ន", "Current password")}
@@ -210,7 +211,8 @@ export default function ChangePasswordPage() {
               : uiCopy("ប្តូរពាក្យសម្ងាត់", "Change password")}
           </button>
         </form>
+        <aside className="account-security-note"><ShieldCheck size={30} strokeWidth={1.5} aria-hidden="true" /><h2>{uiCopy('រក្សាគណនីរបស់អ្នកឱ្យមានសុវត្ថិភាព', 'Keep your account secure')}</h2><p>{uiCopy('ប្រើពាក្យសម្ងាត់ដែលអ្នកមិនប្រើនៅកន្លែងផ្សេង។ បន្ទាប់ពីប្ដូរពាក្យសម្ងាត់ អ្នកត្រូវចូលគណនីម្ដងទៀត។', 'Choose a password you do not use elsewhere. After changing it, sign in again with your new password.')}</p></aside></div>
       </section>
-    </div>
+    </div></AccountSettingsLayout>
   );
 }

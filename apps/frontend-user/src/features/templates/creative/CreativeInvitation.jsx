@@ -1,0 +1,725 @@
+import { Fragment, startTransition, useEffect, useId, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowDown, BookOpen, CalendarDays, Download, Gift, Heart, Images, Languages, List, MapPin, Play, Pointer, QrCode, SkipForward, Timer } from "lucide-react";
+import GalleryGrid from "../shared/Gallery/GalleryGrid";
+import ProgramTimeline from "../shared/ProgramTimeline";
+import SaveTheDate from "../shared/SaveTheDate";
+import KhmerLunarDate from "../shared/KhmerLunarDate";
+import FamilyNames from "../shared/FamilyNames";
+import { BOTANICAL_MUSIC_URL, MUSIC_TRACKS, PALACE_MUSIC_URL } from "@/shared/data/musicTracks";
+import { ROYAL_GARDEN_DEMO_PHOTOS } from "../shared/royalGardenDemo";
+import { KHMER_CELESTIAL_TEMPLATE, KHMER_FLORAL_GOLD_TEMPLATE } from "../data/templatesData";
+import { KHMER_CELESTIAL_PROGRAMME } from "../shared/khmerCelestialProgramme";
+import TemplateGift from "../experience/components/sections/TemplateGift";
+import TemplateRsvp from "../experience/components/sections/TemplateRsvp";
+import { useTemplateMusicController } from "../experience/hooks/useTemplateMusicController";
+import { safeIntroMedia } from "../shared/cinematicIntro";
+import { DEFAULT_EVENT_TIMEZONE, eventToday, formatEventDate, formatEventTime } from "../shared/eventDateTime";
+import { programDate } from "../shared/program";
+import PublicRsvpForm from "../../invitations/PublicRsvpForm";
+import { compatibleCreativeOverrides, creativeAssetInfo, creativeComponents, isPalacePresentation, localizedCreativeText, palaceOpeningTiming, safeCreativeAsset } from "./creativeDocument";
+import { BotanicalCouple, BotanicalEmblem, BotanicalGardenLife, BotanicalMusicButton, BotanicalNavigation, BotanicalPaperBirds, CreativeMap, OrnateCover } from "./BotanicalScenes";
+import { BOTANICAL_CEREMONY_ART, BOTANICAL_CHAPTER_ART, BOTANICAL_GARDEN_SPRAYS, BOTANICAL_TITLE_KM } from "./botanicalArtwork";
+import { PalaceClosing, PalaceControls, PalaceCountdown, PalaceCoupleNames, PalaceDivider, PalaceFormalDate, PalaceMonogram, PalaceNavigation, PalaceOpenIcon, PalaceOpening, PalaceReadingFrame } from "./PinkPalaceScenes";
+import "./creative-invitation.css";
+import "./creative-fonts.css";
+
+const FONTS = { serif: "Georgia, 'Kantumruy Pro', serif", sans: "'Kantumruy Pro', system-ui, sans-serif", khmer: "'Moul', 'Kantumruy Pro', serif" };
+const BREAKPOINTS = [["mobile", "m"], ["tablet", "t"], ["desktop", "d"]];
+const NAV = { EVENT_DETAILS: [CalendarDays, "Details", "កាលបរិច្ឆេទ"], SCHEDULE: [List, "Agenda", "កម្មវិធី"],
+  MAP: [MapPin, "Venue", "ទីតាំង"], GALLERY: [Images, "Photos", "រូបថត"], RSVP: [Heart, "RSVP", "វត្តមាន"] };
+const BOTANICAL_NAV = { ...NAV, COUNTDOWN: [Timer, "Calendar", "ប្រតិទិន"], BANK_QR: [Gift, "Gifts", "ចំណងដៃ"], STORY: [BookOpen, "Letter", "លិខិត"] };
+const PALACE_NAV = { ...BOTANICAL_NAV, WISHES: [Heart, "Wishes", "ពាក្យជូនពរ"], CLOSING: [BookOpen, "Thank you", "អំណរគុណ"] };
+
+const font = key => key && (FONTS[key] ?? `var(--creative-font-${key})`);
+const EDITORIAL_IMAGES = ["asset", "assetTwo", "assetThree", "assetFour", "assetFive", "assetSix", "assetSeven", "assetEight"];
+const BOTANICAL_SECTION_REVEALS = ["COUNTDOWN", "MAP", "GALLERY", "BANK_QR", "STORY", "RSVP", "WISHES"];
+
+function galleryImages(content, props, english, useSample, demo) {
+  if (content.gallery?.length) return content.gallery;
+  if (!useSample) return [];
+  return EDITORIAL_IMAGES.map(key => safeCreativeAsset(props[key]))
+    .filter(url => url && (demo || !creativeAssetInfo(url)?.demoOnly)).map(url => {
+    const asset = creativeAssetInfo(url);
+    const photo = ROYAL_GARDEN_DEMO_PHOTOS.find(item => item.src === url);
+    return { src: url, thumbnail: photo?.thumbnail, alt: english ? asset?.alt : asset?.altKm };
+  });
+}
+
+function visibleNodes(nodes, hidden) {
+  return nodes.flatMap(node => hidden.has(node.id) || node.style?.hidden ? [] : [node, ...visibleNodes(node.children || [], hidden)]);
+}
+
+const DEMO_DATA = {
+  en: { title: "An evening in the garden", guestName: "Honored Guest", hostName: "The Chan family", groomName: "Dara", brideName: "Maly",
+    eventDate: "2028-11-18", eventTime: "17:00", venueName: "The Garden Pavilion", venueAddress: "Phnom Penh, Cambodia",
+    storyText: "Please join us for a celebration with the people we love.", schedule: [
+      { id: "arrival", title: "Welcome", time: "17:00" }, { id: "dinner", title: "Dinner", time: "18:30" },
+    ] },
+  km: { title: "ពិធីជប់លៀងក្នុងសួន", guestName: "ភ្ញៀវកិត្តិយស", hostName: "ក្រុមគ្រួសារចាន់", groomName: "ដារ៉ា", brideName: "ម៉ាលី",
+    eventDate: "2028-11-18", eventTime: "17:00", venueName: "សាលក្នុងសួន", venueAddress: "ភ្នំពេញ កម្ពុជា",
+    storyText: "សូមអញ្ជើញចូលរួមអបអរសាទរជាមួយក្រុមគ្រួសារ និងមិត្តភក្តិ។", schedule: [
+      { id: "arrival", title: "ទទួលភ្ញៀវ", time: "17:00" }, { id: "dinner", title: "ពិសាអាហារ", time: "18:30" },
+    ] },
+};
+const BOTANICAL_WELCOME_KM = "សូមគោរពអញ្ចើញ";
+const BOTANICAL_DEMO_GUEST = "លោក រ៉ាន់ ខេវិន និងគ្រួសារ";
+const LEGACY_BOTANICAL_THANKS = {
+  en: "Your presence and blessings mean so much to us. Thank you for being part of this day.",
+  km: "វត្តមាន និងពរជ័យរបស់លោកអ្នកមានអត្ថន័យយ៉ាងធំធេងសម្រាប់យើងខ្ញុំ។ សូមអរគុណដែលបានចូលរួមក្នុងថ្ងៃដ៏ពិសេសនេះ។",
+};
+
+function botanicalDemo(locale) {
+  const floral = KHMER_FLORAL_GOLD_TEMPLATE;
+  const wording = floral.localizedContentV1[locale];
+  // Floral Gold's marketing projection keeps the wording and omits ceremony icons.
+  const schedule = floral.schedule.map(row => {
+    const ceremony = KHMER_CELESTIAL_PROGRAMME.find(item => item.id === row.id);
+    return { ...row, iconKey: row.iconKey || ceremony?.iconKey,
+      time: ceremony?.time || row.time, endTime: ceremony?.endTime || row.endTime };
+  });
+  return { ...wording, guestName: BOTANICAL_DEMO_GUEST,
+    eventDate: floral.eventDate, eventTime: floral.eventTime, eventTimezone: floral.eventTimezone,
+    googleMapUrl: floral.googleMapsUrl, schedule, programDays: floral.programDays,
+    storyText: locale === "km" ? KHMER_CELESTIAL_TEMPLATE.storyText
+      : "From the day we met to the day we chose to share our lives, our love has grown through respect, understanding, and the warmth of our families.",
+    thankYouText: locale === "km" ? KHMER_CELESTIAL_TEMPLATE.thankYouText
+      : "As parents of the bride and groom, we are deeply grateful that you joined us as honored guests at our children’s wedding. We wish you and your families lasting peace, prosperity, and happiness." };
+}
+
+const palaceWishes = [
+  { id: "sopheak", en: ["Sopheak and family", "May your home be full of laughter and every year bring you closer together."], km: ["សុភ័ក្ត្រ និងគ្រួសារ", "សូមជូនពរឱ្យគេហដ្ឋានថ្មីរបស់អ្នកទាំងពីរពោរពេញដោយស្នាមញញឹម និងសុភមង្គលជានិច្ច។"] },
+  { id: "dara", en: ["Dara and Maly", "Congratulations, Vichea and Bopha! We’re so happy to celebrate this day with you."], km: ["ដារ៉ា និងម៉ាលី", "សូមអបអរសាទរ វិជ្ជា និងបុប្ផា! យើងខ្ញុំរីករាយណាស់ដែលបានចូលរួមអបអរថ្ងៃពិសេសនេះ។"] },
+  { id: "sreynich", en: ["Sreynich", "Wishing you both good health, lasting love, and many beautiful days together."], km: ["ស្រីនិច", "សូមជូនពរឱ្យអ្នកទាំងពីរមានសុខភាពល្អ ស្រឡាញ់គ្នាយូរអង្វែង និងជួបតែថ្ងៃល្អៗជាមួយគ្នា។"] },
+];
+
+const PALACE_DEMO_MAP = {
+  directions: "https://maps.app.goo.gl/E11t5659QEtD6HBfA",
+  pin: "13.1141318,103.1973179",
+};
+const ORIGINAL_PALACE_WORDING_KM = "យើងខ្ញុំសូមគោរពអញ្ជើញលោកអ្នកចូលរួមជាភ្ញៀវកិត្តិយសក្នុងពិធីអាពាហ៍ពិពាហ៍របស់យើងខ្ញុំ។";
+const PALACE_DEMO_WORDING_KM = "ឯកឧត្តម លោកជំទាវ លោក លោកស្រី អ្នកនាងកញ្ញា ព្រមទាំងញាតិមិត្តរាប់អានទាំងឡាយ សូមអញ្ជើញចូលរួមជាភ្ញៀវកិត្តិយស ដើម្បីប្រសិទ្ធពរជ័យជូនកូនប្រុសកូនស្រីយើងខ្ញុំ ក្នុងកម្មវិធីមង្គលអាពាហ៍ពិពាហ៍ ដែលរៀបចំឡើងដោយក្តីរីករាយ។";
+
+function palaceDemo(english) {
+  return {
+    title: english ? "Vichea & Bopha" : "វិជ្ជា និង បុប្ផា",
+    groomName: english ? "Vichea" : "វិជ្ជា", brideName: english ? "Bopha" : "បុប្ផា",
+    groomNameEn: "Vichea", brideNameEn: "Bopha",
+    guestName: english ? "Mr. Ran Kevin & Family" : "លោក រ៉ាន់ ខេវិន និងគ្រួសារ",
+    groomFather: english ? "Mr. Chan Rithy" : "លោក ចាន់ រិទ្ធី",
+    groomMother: english ? "Mrs. Neang Soriya" : "លោកស្រី នាង សុរិយា",
+    brideFather: english ? "Mr. Lim Chenda" : "លោក លឹម ចិន្តា",
+    brideMother: english ? "Mrs. Keo Malis" : "លោកស្រី កែវ ម្លិះ",
+    eventDate: programDate({ day: 21 }, eventToday()), eventTime: "17:30", eventTimezone: DEFAULT_EVENT_TIMEZONE,
+    venueName: english ? "Battambang City Hall" : "បាត់ដំបងស៊ីធីហល៍",
+    venueAddress: english ? "Battambang, Cambodia" : "បាត់ដំបង កម្ពុជា",
+    googleMapUrl: PALACE_DEMO_MAP.directions,
+    schedule: KHMER_CELESTIAL_PROGRAMME.slice(0, 9).map(item => ({
+      ...item, iconKey: ({ "krong-peali": "blessing", "guest-gathering": "gathering", procession: "procession", rings: "rings",
+        hair: "hair", "sompeas-ptem": "wrist", lunch: "meal" })[item.id] || item.iconKey,
+      titleEn: item.id === "krong-peali" ? "Krong Porli ceremony" : item.titleEn,
+    })),
+  };
+}
+
+function cssValues(values = {}, suffix = "") {
+  const result = {};
+  const set = (key, value) => { if (value !== undefined) result[`--ci-${key}${suffix}`] = value; };
+  for (const key of ["color", "align", "weight", "opacity"]) set(key, values[key]);
+  const texture = safeCreativeAsset(values.texture);
+  const gradient = values.gradient ? `linear-gradient(150deg, ${values.background || "transparent"}, ${values.gradient})` : "";
+  const tiling = values.repeatTexture ? "center / auto repeat" : "center / cover no-repeat";
+  set("paper", texture ? `url("${encodeURI(texture)}") ${tiling} ${values.background || "transparent"}` : gradient || values.background);
+  set("font", font(values.font));
+  set("size", values.fontSize === undefined ? undefined : `${values.fontSize}px`);
+  set("leading", values.leading);
+  set("tracking", values.tracking === undefined ? undefined : `${values.tracking}px`);
+  set("padding", values.padding === undefined ? undefined : `${values.padding}px`);
+  set("gap", values.gap === undefined ? undefined : `${values.gap}px`);
+  set("width", values.width === undefined ? undefined : `${values.width}%`);
+  set("radius", values.radius === undefined ? undefined : `${values.radius}px`);
+  set("border", values.border === undefined ? undefined : `1px solid ${values.border}`);
+  set("shadow", values.shadow === undefined ? undefined : values.shadow ? "0 10px 28px #0002" : "none");
+  set("columns", values.columns === undefined ? undefined : Math.round(values.columns));
+  set("display", values.hidden === undefined ? undefined : values.hidden ? "none" : "block");
+  return result;
+}
+
+function useMotionVisibility(ref, motion) {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (motion?.trigger !== "scroll" || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([item]) => {
+      if (item.isIntersecting) {
+        setSeen(true);
+        observer.disconnect();
+      }
+    }, { threshold: 0.12 });
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [motion, ref]);
+  return motion?.trigger !== "scroll" || seen;
+}
+
+function BoundImage({ src, alt, eager = false }) {
+  const metadata = creativeAssetInfo(src);
+  return src ? <img src={src} alt={alt || ""} width={metadata?.width} height={metadata?.height}
+    loading={eager ? "eager" : "lazy"} decoding="async" /> : null;
+}
+
+function BotanicalGift({ content, copy, demo }) {
+  if (demo && !content.gift?.length) return <div className="ci-botanical-gift">
+    <QrCode size={54} aria-hidden="true" />
+    <p>{copy("Gift QR preview", "គំរូ QR ចំណងដៃ")}</p>
+  </div>;
+  const images = (content.gift || []).filter(item => safeIntroMedia(item.qrImage || item.qrUrl));
+  if (!images.length) return <TemplateGift content={content} />;
+  return <div className="ci-botanical-gifts">{images.map((item, index) => {
+    const url = safeIntroMedia(item.qrImage || item.qrUrl);
+    const currency = item.currency === "KHR" || item.currency === "USD" ? item.currency : undefined;
+    const label = copy("Wedding gift QR", "QR ចំណងដៃ");
+    return <article key={item.id || index} className="ci-botanical-gift">
+      {currency && <h3>{currency}</h3>}
+      <img src={url} alt={currency ? `${currency} ${label}` : label} width="260" height="260" loading="lazy" />
+      {(item.account || item.accountName) && <p>{item.account || item.accountName}</p>}
+      <a className="ci-action" href={url} download target="_blank" rel="noopener noreferrer">
+        <Download size={16} aria-hidden="true" />{copy("Save gift QR", "រក្សាទុក QR ចំណងដៃ")}
+      </a>
+    </article>;
+  })}</div>;
+}
+
+function CreativeNode({ node, context }) {
+  const { content, english, copy, hidden, motionOff, editor, selected, onSelect, children, useTemplateLink, reference, demo, palace, sampleMedia } = context;
+  const { id, type, props, style, responsive, motion } = node;
+  const fixedPaper = reference && type === "GROUP" && props.editorialPaper;
+  const palaceFormal = palace && id === "palace-invitation" && type === "GROUP" &&
+    (!content.coupleLayout || content.coupleLayout === "template-default") &&
+    node.children?.some(child => child.type === "FAMILY" && !child.style?.hidden && !hidden.has(child.id));
+  const ref = useRef(null);
+  const inView = useMotionVisibility(ref, motion);
+  if (hidden.has(id)) return null;
+  const binding = (
+    props.binding && ({
+      "event.title": content.title,
+      "event.date": content.eventDate && formatEventDate(content.eventDate, english),
+      "event.time": content.eventTime && formatEventTime(content.eventTime, english),
+      "event.venue": content.venueName, "event.address": content.venueAddress,
+      "event.story": content.storyText || content.story,
+      "host.name": content.hostName, "wedding.groom": content.groomName || content.groom,
+      "wedding.bride": content.brideName || content.bride, "guest.name": content.guest?.guestName || content.guestName,
+    })[props.binding]
+  );
+  const authoredText = localizedCreativeText(props, english);
+  const letterText = reference && id === "garden-thanks" && (!authoredText || authoredText === LEGACY_BOTANICAL_THANKS[english ? "en" : "km"])
+    ? content.thankYouText : "";
+  const palaceMessage = palace && type === "CUSTOM_TEXT" && id === "palace-wording";
+  const palaceLetter = palace && type === "CLOSING";
+  const hostText = palaceMessage && content.message !== content.title ? content.message : palaceLetter ? content.thankYouText : "";
+  const displayText = demo && !english && palaceMessage && authoredText === ORIGINAL_PALACE_WORDING_KM
+    ? PALACE_DEMO_WORDING_KM : authoredText;
+  const text = binding || hostText || letterText || displayText;
+  const caption = localizedCreativeText(props, english, "caption");
+  const asset = safeCreativeAsset(props.asset);
+  const photo = safeIntroMedia(content.coverImage);
+  const directions = safeIntroMedia(content.googleMapUrl);
+  let body;
+  switch (type) {
+    case "GROUP": {
+      const items = node.children || [];
+      const [first, second, ...rest] = items;
+      const ordered = palaceFormal && first?.id === "palace-intro-title" && second?.id === "palace-family"
+        ? [second, first, ...rest] : items;
+      const coupleAfter = ordered.some(child => child.id === "palace-wording" && !child.style?.hidden && !hidden.has(child.id))
+        ? "palace-wording" : ordered.find(child => child.type === "FAMILY")?.id;
+      body = <div className="ci-group" data-editorial-paper={props.editorialPaper || undefined} data-palace-formal={palaceFormal || undefined}>
+        {props.editorialPaper && <BotanicalPaperBirds asset={props.bird} />}
+        {ordered.map(child => <Fragment key={child.id}>
+          <CreativeNode node={child} context={palaceFormal ? { ...context, palaceFormal: true } : context} />
+          {palaceFormal && child.id === coupleAfter && <PalaceCoupleNames content={content} copy={copy} />}
+        </Fragment>)}
+        {props.bilingual && context.bilingual && <div className="ci-botanical-translation" lang="en">
+          {items.map(child => <CreativeNode key={child.id} node={child} context={{ ...context,
+            english: true, copy: en => en, translated: true, bilingual: false, editor: false,
+            content: context.demo && context.reference ? botanicalDemo("en") : {
+              ...content, groomName: content.groomNameEn || content.groomName, brideName: content.brideNameEn || content.brideName,
+            },
+          }} />)}
+        </div>}
+      </div>;
+      break;
+    }
+    case "HEADING": body = text && <h2>{context.palaceFormal && id === "palace-intro-title" && text === "សិរីមង្គលអាពាហ៍ពិពាហ៍"
+      ? "យើងខ្ញុំមានកិត្តិយសសូមគោរពអញ្ជើញ" : text}</h2>; break;
+    case "CUSTOM_TEXT": case "CLOSING": body = text && (palaceLetter ? <>
+      <h2>{content.thankYouTitle || copy("With gratitude", "ដោយក្តីដឹងគុណ")}</h2><p>{text}</p>
+    </> : palaceMessage ? <>
+      {content.messageTitle && <h3>{content.messageTitle}</h3>}<p>{text}</p>
+    </> : reference && id === "garden-invitation-message" ? <>
+      <h3 className="ci-paper-message-title">{content.messageTitle || copy("Together with our families", "យើងខ្ញុំមានកិត្តិយស សូមគោរពអញ្ជើញ")}</h3>
+      <p>{text}</p>
+      {context.separateCouple && <BotanicalCouple content={content} copy={copy} />}
+    </> : <p>{text}</p>); break;
+    case "CUSTOM_IMAGE": body = <BoundImage src={props.coverPhoto ? photo || asset : asset} alt={props.alt} />; break;
+    case "VIDEO": body = asset && <video src={asset} controls preload="none" playsInline aria-label={props.alt || copy("Video", "វីដេអូ")} />; break;
+    case "AUDIO": body = asset && <audio src={asset} controls preload="none" aria-label={props.alt || copy("Audio", "សំឡេង")} />; break;
+    case "DIVIDER": body = palace ? <PalaceDivider /> : <hr />; break;
+    case "SPACER": body = <div className="ci-spacer" aria-hidden="true" />; break;
+    case "ORNAMENT": body = <div className="ci-ornament"><BoundImage src={asset || "/creative-assets/garden-sprig.webp"} alt="" /></div>; break;
+    case "HERO_COVER": body = <header className="ci-hero"><BoundImage src={props.coverPhoto !== false ? photo || asset : asset} alt={props.alt} eager /><h1>{text || content.title || copy("You’re invited", "សូមអញ្ជើញចូលរួម")}</h1>
+      {(content.guest?.guestName || content.guestName) && <p>{content.guest?.guestName || content.guestName}</p>}</header>; break;
+    case "ORNATE_COVER": body = <OrnateCover props={props} content={content} english={english} copy={copy} photo={photo}
+      details={context.details} motionOff={motionOff} />; break;
+    case "MONOGRAM": case "TITLE_LOCKUP": body = <BotanicalEmblem props={props} content={content} english={english} title={type === "TITLE_LOCKUP"} />; break;
+    case "PALACE_MONOGRAM": body = palace && <PalaceMonogram node={node} content={content} english={english} copy={copy} />; break;
+    case "EVENT_DETAILS": body = reference && id === "garden-date" ? <>
+      {(content.eventDate || content.eventTime) && <div className="ci-paper-event-time"><p>{text || copy("The wedding day", "ថ្ងៃមង្គលការ")}</p>
+        {content.eventDate && <strong>{formatEventDate(content.eventDate, english)}</strong>}
+        {content.eventTime && <strong>{formatEventTime(content.eventTime, english)}</strong>}
+        <KhmerLunarDate content={content} english={english} />
+      </div>}
+      {content.venueName && <div className="ci-paper-venue"><p>{copy("Venue", "ទីកន្លែងប្រារព្ធពិធី")}</p><strong>{content.venueName}</strong>
+        {content.venueAddress && <p>{content.venueAddress}</p>}</div>}
+    </> : context.palaceFormal && (content.eventDate || content.eventTime) ? <PalaceFormalDate
+      content={content} english={english} text={text} /> : (content.eventDate || content.eventTime) && <><h2>{text || copy("When", "កាលបរិច្ឆេទ")}</h2>
+      <p>{[content.eventDate && formatEventDate(content.eventDate, english), content.eventTime && formatEventTime(content.eventTime, english)].filter(Boolean).join(" · ")}</p>
+      <KhmerLunarDate content={content} english={english} />
+      {palace && content.venueName && <p>{content.venueName}</p>}</>; break;
+    case "SCHEDULE": body = (content.schedule?.length > 0 || content.programDays?.length > 0) && <><h2>{text || copy("Program", "កម្មវិធី")}</h2>
+      <ProgramTimeline content={content} english={english} idPrefix={id}
+        naturalTime={palace} appearance={reference ? "botanical-road" : palace ? "palace-road" : undefined}
+        ceremonyArt={reference ? BOTANICAL_CEREMONY_ART : undefined} /></>; break;
+    case "MAP": body = (content.venueName || content.venueAddress) && <CreativeMap content={content} props={props} copy={copy}
+      english={english} title={text} previousDirections={directions}
+      embedLocation={palace && demo ? PALACE_DEMO_MAP.pin : undefined} />; break;
+    case "GALLERY": {
+      const images = galleryImages(content, props, english, demo || !reference, palace ? demo || sampleMedia : demo);
+      body = images.length > 0 && <><h2>{text || copy("Photos", "រូបថត")}</h2><GalleryGrid images={images} useThumbnails={Boolean(reference && demo)}
+        className={`ci-gallery${props.editorial ? palace ? " pp-gallery" : " ci-gallery-editorial" : ""}`}
+        lightboxClassName={reference || palace ? "ci-botanical-lightbox" : undefined} animateLightbox={(reference || palace) && !motionOff} /></>;
+      break;
+    }
+    case "COUNTDOWN": body = content.eventDate && (palace ? <PalaceCountdown content={content} props={props} copy={copy} english={english} showLunarDate={!context.details} /> : <SaveTheDate english={english} showLunarDate={!context.details}
+      content={reference ? { ...content, saveTheDate: { showCalendar: true, showAddToCalendar: true,
+        showTime: false, countdownStyle: "circle", ...content.saveTheDate,
+        heading: text || content.saveTheDate?.heading || copy("Wedding calendar", "ប្រតិទិនមង្គលការ") } } : content} />); break;
+    case "FAMILY": {
+      const names = [content.groomFather, content.groomMother, content.brideFather, content.brideMother].filter(Boolean);
+      const separateCouple = context.palaceFormal || context.separateCouple && id === "garden-families";
+      const showTitle = !separateCouple || context.palaceFormal && text && !["Together with our families", "តាងនាមគ្រួសារយើងខ្ញុំ"].includes(text);
+      body = reference || palace ? <>{showTitle && <h2>{text || copy("Our families", "ក្រុមគ្រួសារ")}</h2>}
+        <FamilyNames separateCouple={separateCouple} content={{ ...content, languageMode: english ? "EN" : "KH", family: {
+          groomParents: content.family?.groomParents || [content.groomFather, content.groomMother].filter(Boolean),
+          brideParents: content.family?.brideParents || [content.brideFather, content.brideMother].filter(Boolean),
+        } }} /></> : names.length > 0 && <><h2>{text || copy("Our families", "ក្រុមគ្រួសារ")}</h2><ul className="ci-family">{names.map((name, index) => <li key={`${name}-${index}`}>{name}</li>)}</ul></>;
+      break;
+    }
+    case "DRESS_CODE": {
+      const dress = content.dressCode;
+      const colors = (Array.isArray(dress?.colors) ? dress.colors : []).filter(color => /^#[0-9a-f]{6}$/i.test(color));
+      const description = english ? dress?.descriptionEn || dress?.description : dress?.description || dress?.descriptionEn;
+      body = (colors.length > 0 || description) && <><h2>{copy("Dress code", "សម្លៀកបំពាក់")}</h2>{description && <p>{description}</p>}
+        <div className="ci-swatches" aria-hidden="true">{colors.map((color, index) => <span key={`${color}-${index}`} style={{ background: color }} />)}</div></>;
+      break;
+    }
+    case "STORY": {
+      const story = content.storyText || (typeof content.story === "string" ? content.story : "");
+      body = (story || caption) && <><h2>{text || copy("Our story", "រឿងរ៉ាវរបស់យើង")}</h2><p>{story || caption}</p></>;
+      break;
+    }
+    case "BANK_QR": body = (content.gift?.length > 0 || (reference || palace) && demo) && <>
+      {text && <h2>{text}</h2>}{caption && <p>{caption}</p>}
+      {palace && demo ? <figure className="pp-demo-gift">
+        <img src="/creative-assets/pink-palace-demo-gift-qr.webp" alt={copy("ABA wedding gift payment QR", "កូដ ABA QR សម្រាប់ចំណងដៃ")}
+          width="720" height="720" loading="lazy" decoding="async" />
+        <figcaption>{copy("Demo invitation · Live ABA payment QR", "លិខិតអញ្ជើញគំរូ · ABA QR សម្រាប់ទូទាត់ពិត")}</figcaption>
+      </figure> : reference || palace ? <BotanicalGift content={content} copy={copy} demo={demo} /> : <TemplateGift content={content} />}
+    </>; break;
+    case "RSVP": body = children || (palace && demo ? <PublicRsvpForm demo appearance="palace" languageMode={english ? "en" : "kh"} />
+      : content.hasHostContent ? null : <TemplateRsvp useTemplateLink={useTemplateLink} language={english ? "en" : "km"} />); break;
+    case "WISHES": body = (!palace || demo || children) && <>
+      <h2>{text || copy("Guest wishes", "ពាក្យជូនពរ")}</h2>
+      <p>{caption || copy("You can leave a private message with your RSVP.", "អ្នកអាចផ្ញើពាក្យជូនពរឯកជនជាមួយការបញ្ជាក់វត្តមាន។")}</p>
+      {palace && demo && <ul className="pp-demo-wishes" aria-label={copy("Example guest wishes", "គំរូពាក្យជូនពរពីភ្ញៀវ")}>
+        {palaceWishes.map(wish => {
+          const [name, message] = wish[english ? "en" : "km"];
+          return <li key={wish.id}><Heart size={16} aria-hidden="true" /><blockquote>{message}</blockquote><p>{name}</p></li>;
+        })}
+      </ul>}
+      {palace && context.rsvpId && <a className="ci-action" href={`#design-${context.rsvpId}`}>{localizedCreativeText(props, english, "label") || copy("RSVP and leave a wish", "បញ្ជាក់វត្តមាន និងជូនពរ")}</a>}
+    </>; break;
+    default: return null;
+  }
+  if (!body && (!editor || reference)) return null;
+
+  const styles = { ...cssValues(style) };
+  for (const [name, suffix] of BREAKPOINTS) Object.assign(styles, cssValues(responsive?.[name], `-${suffix}`));
+  if (motion) {
+    styles["--ci-duration"] = `${motion.duration ?? 600}ms`;
+    styles["--ci-delay"] = `${motion.delay ?? 0}ms`;
+    styles["--ci-ease"] = motion.easing || "ease-out";
+  }
+  const anchor = context.botanical && Object.hasOwn(palace ? PALACE_NAV : BOTANICAL_NAV, type) || palace && type === "GROUP";
+  return <section ref={ref} id={`design-${id}${context.translated ? "-english" : ""}`} tabIndex={anchor ? -1 : undefined}
+    className="ci-node" data-creative-node={id} data-creative-type={type}
+    data-botanical-paper={fixedPaper || undefined}
+    data-motion={inView && !motionOff && motion && (motion.trigger !== "open" || context.opened) ? motion.preset : undefined}
+    data-selected={editor && selected === id ? "true" : undefined} style={styles}>
+    {editor && <button className="ci-select-node" type="button" onClick={() => onSelect(id)} aria-pressed={selected === id}>
+      {copy("Select", "ជ្រើសរើស")} {context.labels[type]?.[english ? "en" : "km"] || type}
+    </button>}
+    {fixedPaper && <div className="ci-botanical-paper-stage" aria-hidden="true" />}
+    {body || (editor && <div className="ci-empty-node" />)}
+  </section>;
+}
+
+function CeremonialGate({ artwork, greeting, english, eventName, guestName, duration }) {
+  const gate = artwork || "/creative-assets/ceremonial-gate.webp";
+  return <div className="ci-gate" style={{ "--ci-gate-duration": `${duration}ms` }}>
+    <img className="ci-gate-frame" src="/creative-assets/ceremonial-gold-border.webp" alt="" />
+    <div className="ci-gate-door ci-gate-door-left" aria-hidden="true">
+      <img src={gate} alt="" fetchPriority="high" />
+    </div>
+    <div className="ci-gate-door ci-gate-door-right" aria-hidden="true">
+      <img src={gate} alt="" />
+    </div>
+    <img className="ci-gate-petals" src="/creative-assets/lotus-petals.webp" alt="" />
+    <div className="ci-gate-label">
+      <p lang={english && greeting ? "en" : "km"}>{greeting || "សិរីសួរស្តី"}</p>
+      <h1>{eventName}</h1>
+      {guestName && <p className="ci-gate-guest">{guestName}</p>}
+    </div>
+  </div>;
+}
+
+export default function CreativeInvitation({ document, content: supplied = {}, premium = false, language = "en",
+  demo = false, editor = false, selected, onSelect, labels = {}, forceOpen, replay = 0, children, useTemplateLink, backLink, onLanguageChange,
+  palaceSeek, openingSeek, stage, sampleMedia = false }) {
+  const english = language.toLowerCase() === "en";
+  const bilingual = ["both", "bilingual"].includes(language.toLowerCase());
+  const copy = (en, km) => english ? en : km;
+  const overrides = compatibleCreativeOverrides(document, supplied.creativeOverrides, premium);
+  const theme = { ...document.theme, ...overrides };
+  const opening = document.opening?.enabled;
+  const gate = document.opening?.style === "ceremonial-gate";
+  const botanical = document.opening?.style === "botanical-cinematic";
+  const palace = isPalacePresentation(document);
+  const configuredDuration = document.opening?.duration ?? (botanical ? 4300 : palace ? 8000 : gate ? 1100 : 900);
+  const [phase, setPhase] = useState("cover");
+  const [scene, setScene] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [palaceDetailsPrepared, setPalaceDetailsPrepared] = useState(false);
+  const palaceOpenHintId = useId();
+  const headingRef = useRef(null);
+  const compositionRef = useRef(null);
+  const openingButton = useRef(null);
+  const skipButton = useRef(null);
+  const navigateToContent = useRef(false);
+  const hidden = new Set(overrides.hidden || []);
+  const visible = visibleNodes(document.components, hidden);
+  const coverFocus = Boolean(editor && stage === "cover" && (opening || visible.some(node => ["ORNATE_COVER", "HERO_COVER", "PALACE_STAGE"].includes(node.type))));
+  const openingFocus = Boolean(editor && stage === "opening" && opening);
+  const heldOpen = forceOpen === true || (editor && !coverFocus && !openingFocus) || (!opening && !coverFocus);
+  const motionOff = overrides.motion === false || paused || (editor && !replay && !botanical && !openingFocus);
+  const appearing = botanical || palace ? visible : [];
+  const introCover = botanical ? appearing.find(node => node.type === "ORNATE_COVER") : undefined;
+  const palaceStage = palace ? appearing.find(node => node.type === "PALACE_STAGE") : undefined;
+  const palaceMonogram = palaceStage?.children?.find(node => node.type === "PALACE_MONOGRAM" && !node.style?.hidden);
+  const reference = introCover?.props.scalloped === true;
+  const authoredScenes = appearing.filter(node => node.type === "MONOGRAM" || node.type === "TITLE_LOCKUP");
+  const retiredTitle = reference && introCover.id === "garden-cover";
+  const introScenes = authoredScenes.filter(node => !retiredTitle || node.id !== "garden-title");
+  const duration = retiredTitle && configuredDuration === 27000 ? 15000 : configuredDuration;
+  const configuredMusic = supplied.musicUrl || (typeof supplied.music === "string" ? supplied.music : supplied.music?.url);
+  // Older Creative Studio drafts saved music:false before botanical invitations had a soundtrack.
+  const musicDisabled = supplied.musicTrackId === "none" || Boolean(configuredMusic && supplied.enabledSections?.music === false);
+  const palaceSound = palace && palaceStage?.props.musicEnabled !== false;
+  const documentOpeningAudio = safeCreativeAsset(document.opening?.audioUrl);
+  const defaultMusic = reference ? BOTANICAL_MUSIC_URL : documentOpeningAudio || (palaceSound ? palaceStage?.props.musicAsset || PALACE_MUSIC_URL : "");
+  const musicSource = defaultMusic && !editor && forceOpen !== true && !musicDisabled
+    ? safeIntroMedia(configuredMusic) || safeIntroMedia(defaultMusic) : "";
+  const palaceTrack = palace && musicSource ? MUSIC_TRACKS.find(track => safeIntroMedia(track.url) === musicSource) : undefined;
+  const [audioRef, music] = useTemplateMusicController(musicSource, palaceSound ? (palaceStage?.props.musicVolume ?? 45) / 100 : undefined);
+  const inspection = reference && editor && opening
+    ? [introCover, ...authoredScenes].find(node => node.id === selected) : null;
+  const palaceInspection = palace && editor && opening && (coverFocus || openingFocus || typeof palaceSeek === "number" ||
+    Boolean(selected && (palaceStage?.id === selected || palaceStage?.children?.some(layer => layer.id === selected))));
+  const coverVisible = Boolean(inspection) || palaceInspection || coverFocus || openingFocus || !heldOpen && phase !== "main";
+  const effectivePhase = openingFocus ? (typeof openingSeek === "number" || replay > 0 ? "sequence" : "cover") : (inspection ? "inspection" : phase);
+  const palaceHandoff = palace && !heldOpen && phase === "sequence";
+  const palaceTiming = palaceHandoff ? palaceOpeningTiming(duration, palaceStage?.props) : undefined;
+  const showDetails = !coverVisible || (palaceHandoff && palaceDetailsPrepared);
+  const palacePrepareAt = palaceTiming
+    ? Math.max(0, Math.min(palaceTiming.doorEnd, palaceTiming.handoff - 850))
+    : undefined;
+  const locale = english ? "en" : "km";
+  const content = demo ? { ...(reference ? botanicalDemo(locale) : palace ? palaceDemo(english) : DEMO_DATA[locale]), languageMode: english ? "EN" : "KH" } : supplied;
+  const firstInterlude = reference ? 2 : 1;
+  const numberOfScenes = firstInterlude + introScenes.length;
+  const sceneWeight = index => !reference ? 1 : index === 0 ? 2 : index === 1 ? 7.6
+    : introScenes[index - firstInterlude]?.type === "MONOGRAM" ? 5.4 : 8.7;
+  const timelineWeight = Array.from({ length: numberOfScenes }, (_, index) => sceneWeight(index)).reduce((sum, weight) => sum + weight, 0);
+  const durationOf = index => duration * sceneWeight(index) / timelineWeight;
+  const sceneDuration = durationOf(scene);
+  useEffect(() => {
+    if (phase !== "sequence" || heldOpen) return;
+    const timer = setTimeout(() => {
+      if (botanical && scene + 1 < numberOfScenes) setScene(index => index + 1);
+      else setPhase("main");
+    }, botanical ? sceneDuration : duration);
+    return () => clearTimeout(timer);
+  }, [phase, heldOpen, botanical, scene, numberOfScenes, duration, sceneDuration]);
+  useEffect(() => {
+    if (palacePrepareAt === undefined) return;
+    // Prepare the hidden details after the button feedback and before the final dissolve.
+    const timer = setTimeout(() => startTransition(() => setPalaceDetailsPrepared(true)), palacePrepareAt);
+    return () => clearTimeout(timer);
+  }, [palacePrepareAt]);
+  useEffect(() => {
+    if (!coverVisible && navigateToContent.current) {
+      navigateToContent.current = false;
+      headingRef.current?.focus({ preventScroll: palace });
+    }
+  }, [coverVisible, palace]);
+  useEffect(() => {
+    if (phase === "sequence") skipButton.current?.focus({ preventScroll: palace });
+  }, [phase, palace]);
+  useEffect(() => {
+    if (!reference || heldOpen || overrides.motion === false || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+    const assets = creativeComponents(document.components)
+      .filter(node => ["ORNATE_COVER", "MONOGRAM", "TITLE_LOCKUP"].includes(node.type))
+      .flatMap(node => [node.props.gate, node.props.lantern, node.props.asset, node.props.bird, node.props.glint]);
+    const futureArt = [BOTANICAL_CHAPTER_ART.bloomLeft, BOTANICAL_CHAPTER_ART.bloomRight,
+      ...Object.values(BOTANICAL_GARDEN_SPRAYS),
+      ...assets].map(safeCreativeAsset).filter(Boolean);
+    for (const url of new Set(futureArt)) {
+      const image = new Image();
+      image.fetchPriority = "low";
+      image.src = url;
+      void image.decode?.().catch(() => {});
+    }
+  }, [document, heldOpen, overrides.motion, reference]);
+  useEffect(() => {
+    const composition = compositionRef.current;
+    if (!composition || !reference || editor || paused || coverVisible || overrides.motion === false || typeof IntersectionObserver !== "function") return;
+    const observer = new IntersectionObserver(entries => {
+      let roadDelay = 0;
+      for (const entry of entries) {
+        if (entry.target.matches(".kp-timeline > li")) {
+          entry.target.toggleAttribute("data-botanical-road-visible", entry.isIntersecting);
+          if (entry.isIntersecting && !entry.target.dataset.botanicalArrived) {
+            entry.target.style.setProperty("--ci-road-delay", `${roadDelay}ms`);
+            roadDelay = Math.min(roadDelay + 105, 420);
+          }
+        } else if (entry.isIntersecting) {
+          observer.unobserve(entry.target);
+        }
+        if (entry.isIntersecting) entry.target.dataset.botanicalArrived = "true";
+      }
+    }, { threshold: 0.06 });
+    const sections = BOTANICAL_SECTION_REVEALS.map(type => `[data-creative-type="${type}"]`);
+    composition.querySelectorAll(sections.join(",")).forEach(section => {
+      if (!section.dataset.botanicalArrived) observer.observe(section);
+    });
+    composition.querySelectorAll(".kp-program--botanical-road .kp-timeline > li").forEach(row => observer.observe(row));
+    return () => observer.disconnect();
+  }, [coverVisible, editor, overrides.motion, paused, reference, replay]);
+  useEffect(() => {
+    if (!palace || !showDetails || motionOff || window.CSS?.supports("animation-timeline", "view()") || typeof IntersectionObserver !== "function") return;
+    const targets = compositionRef.current?.querySelectorAll(".pp-reading-content h2, .pp-gallery .gallery-item, .pp-agenda-entry");
+    if (!targets?.length) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) target.toggleAttribute("data-pp-visible", isIntersecting);
+    }, { rootMargin: "-3% 0px -6%" });
+    targets.forEach(target => observer.observe(target));
+    return () => {
+      observer.disconnect();
+      targets.forEach(target => target.removeAttribute("data-pp-visible"));
+    };
+  }, [showDetails, motionOff, palace, replay]);
+  const open = (skip = false) => {
+    navigateToContent.current = true;
+    const reduce = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const audioAllowed = palaceStage?.props.musicOnOpen !== false && document.opening?.audioOnOpen !== false;
+    if (!skip && phase === "cover" && music.hasMusic && !music.playing && audioAllowed) void music.play();
+    const immediate = skip || (reduce && document.opening?.reducedMotionFallback !== "fade") || overrides.motion === false || duration === 0;
+    if (palace && phase === "cover") {
+      setPalaceDetailsPrepared(false);
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    setScene(0);
+    setPhase(immediate ? "main" : "sequence");
+  };
+  const usableNav = node => ({
+    EVENT_DETAILS: Boolean(content.eventDate || content.eventTime),
+    COUNTDOWN: Boolean(content.eventDate),
+    SCHEDULE: Boolean(content.schedule?.length || content.programDays?.length),
+    MAP: Boolean(content.venueName || content.venueAddress),
+    GALLERY: Boolean(galleryImages(content, node.props, english, demo || !reference, palace ? demo || sampleMedia : demo).length),
+    BANK_QR: Boolean(content.gift?.length || (reference || palace) && demo),
+    STORY: Boolean(content.storyText || content.story || localizedCreativeText(node.props, english, "caption")),
+    RSVP: Boolean(children || !content.hasHostContent),
+    WISHES: Boolean(children || demo),
+    CLOSING: Boolean(content.thankYouText || localizedCreativeText(node.props, english)),
+  })[node.type];
+  const nodeContext = { content, english, copy, hidden, motionOff, botanical: botanical || palace, reference, demo, bilingual, palace, sampleMedia,
+    rsvpId: appearing.find(node => node.type === "RSVP" && usableNav(node))?.id,
+    separateCouple: reference && !content.coupleMonogram?.enabled && (!content.coupleLayout || content.coupleLayout === "template-default") &&
+      appearing.some(node => node.id === "garden-families") && appearing.some(node => node.id === "garden-invitation-message"),
+    details: visible.find(node => node.type === "EVENT_DETAILS" && usableNav(node))?.id,
+    editor, selected, onSelect, labels, opened: opening && !coverVisible, children, useTemplateLink };
+  const navigation = palace ? PALACE_NAV : botanical ? BOTANICAL_NAV : NAV;
+  const nav = document.navigation && (botanical || palace ? appearing : creativeComponents(document.components)).filter(node =>
+    Object.hasOwn(navigation, node.type) && !hidden.has(node.id) && !node.style?.hidden && (!(botanical || palace) || usableNav(node)));
+  const formalInvitation = palace && appearing.find(node => node.type === "GROUP" && node.children?.some(child => child.type === "FAMILY"));
+  const palaceEntries = palace && nav ? [
+    ...(formalInvitation ? [{ id: `design-${formalInvitation.id}`, Icon: BookOpen, label: copy("Wedding Invitation", "សិរីមង្គលអាពាហ៍ពិពាហ៍") }] : []),
+    ...nav.map(node => ({ id: `design-${node.id}`, Icon: navigation[node.type][0],
+      label: (node.type !== "CLOSING" && localizedCreativeText(node.props, english)) || copy(...navigation[node.type].slice(1)) })),
+  ] : [];
+  const coverName = english ? document.opening?.title : document.opening?.titleKm;
+  const originalCover = reference && introCover.id === "garden-cover";
+  const titleKm = originalCover && document.opening?.titleKm === "សូមគោរពអញ្ជើញ" ? BOTANICAL_TITLE_KM : document.opening?.titleKm;
+  const captionKm = originalCover && introCover.props.captionKm === "ជាមួយក្រុមគ្រួសារយើងខ្ញុំ" ? BOTANICAL_WELCOME_KM : introCover?.props.captionKm;
+  const labelKm = originalCover && document.opening?.labelKm === "បើកសំបុត្រអញ្ជើញ" ? BOTANICAL_WELCOME_KM : document.opening?.labelKm;
+  const palaceKhmerAction = "សូមគោរពអញ្ចើញ";
+  const openLabel = (english ? document.opening?.label : labelKm) || copy("Open invitation",
+    palace ? palaceKhmerAction : reference ? BOTANICAL_WELCOME_KM : "បើកសំបុត្រអញ្ជើញ");
+  const singleLinePalaceLabel = palace && !english && [palaceKhmerAction, "សូមគោរពអញ្ជើញ"].includes(openLabel.replace(/[\s\u200B]+/gu, ""));
+  const openingArt = safeCreativeAsset(gate ? document.opening?.gateArtwork : document.opening?.artwork);
+  const eventName = content.title || copy("You’re invited", "សូមអញ្ជើញចូលរួម");
+  const guestName = content.guest?.guestName || content.guestName;
+  const currentScene = inspection ? (inspection === introCover ? null : inspection)
+    : phase === "sequence" ? introScenes[scene - firstInterlude] : null;
+  const introOnly = node => reference && [introCover, ...authoredScenes].includes(node) || palace && node.type === "PALACE_STAGE";
+  const invitationNodes = document.components.filter(node => !introOnly(node)).map(node => <CreativeNode key={node.id} node={node} context={nodeContext} />);
+  const palaceButtonArtwork = palace && (safeCreativeAsset(palaceStage?.props.buttonArtwork) || "/creative-assets/pink-palace-open-plate.webp");
+  const palaceTogglePause = palace && overrides.motion !== false ? () => setPaused(value => !value) : undefined;
+  const openButton = <button ref={openingButton} type="button" className={`ci-action ci-open${palace ? " pp-open" : ""}`}
+    aria-describedby={palace ? palaceOpenHintId : undefined}
+    disabled={Boolean(inspection) || palaceInspection || phase !== "cover"} onClick={() => open()}>
+    {reference && <img className="ci-opening-button-plate" src={BOTANICAL_CHAPTER_ART.open} alt="" decoding="async" />}
+    {reference ? <span className="ci-botanical-play" aria-hidden="true"><Play size={13} fill="currentColor" /></span> : null}
+    {palace && <>
+      <img className="pp-open-art" src={palaceButtonArtwork} alt="" decoding="async" draggable={false} />
+      <span className="pp-open-sheen" aria-hidden="true" />
+    </>}
+    <span data-single-line={singleLinePalaceLabel || undefined}>{singleLinePalaceLabel ? palaceKhmerAction : openLabel}</span>
+    {palace ? <PalaceOpenIcon /> : !reference && <ArrowDown size={15} aria-hidden="true" />}
+  </button>;
+  const renderShot = (node, coverScene) => node ? <div key={node.id} className="ci-botanical-interlude" data-type={node.type} style={cssValues(node.style)}>
+    <BotanicalEmblem props={node.props} content={content} english={english} title={node.type === "TITLE_LOCKUP"} interlude={reference}
+      garden={introCover.props.asset} butterfly={introCover.props.butterfly} />
+  </div> : <OrnateCover props={{ ...(reference ? { text: document.opening?.title, textKm: titleKm } : {}),
+    ...introCover.props, captionKm, asset: !reference && openingArt || introCover.props.asset }} content={content}
+    english={english} copy={copy} photo={safeIntroMedia(content.coverImage)} scene={coverScene} motionOff={motionOff || Boolean(inspection)}>
+    {(coverScene === "welcome" || coverScene === "transition") && openButton}
+  </OrnateCover>;
+  const links = nav && nav.map((node, index) => {
+    const [Icon, en, km] = navigation[node.type];
+    return <a key={node.id} href={`#design-${node.id}`} style={reference ? { "--ci-menu-delay": `${Math.min(index, 6) * 22}ms` } : undefined}>
+      <Icon size={16} aria-hidden="true" /><span>{copy(en, km)}</span>
+    </a>;
+  });
+  return <main className="creative-invitation" data-template-renderer="creative" data-botanical={botanical || undefined}
+    data-palace={palace || undefined}
+    data-palace-handoff={palaceHandoff || undefined}
+    data-creative-editor={editor || undefined}
+    data-botanical-reference={reference || undefined} data-paused={motionOff || undefined} lang={english ? "en" : "km"} style={{
+    "--ci-theme-background": theme.background, "--ci-theme-color": theme.color, "--ci-accent": theme.accent,
+    "--ci-theme-font": font(theme.font),
+    "--pp-custom-accent": palace && theme.accent !== "#67263e" ? theme.accent : undefined,
+    "--pp-handoff-delay": palaceTiming ? `${palaceTiming.handoff}ms` : undefined,
+    "--pp-handoff-fade": palaceTiming ? `${palaceTiming.fade}ms` : undefined,
+  }}>
+    {music.hasMusic && <audio ref={audioRef} src={musicSource} loop={palaceStage?.props.musicLoop !== false} preload="none" />}
+    {palace && !editor && <PalaceControls copy={copy} english={english}
+      onLanguageChange={onLanguageChange} music={music} audioRef={audioRef}
+      openingSkip={palaceHandoff && <button type="button" ref={skipButton} onClick={() => open(true)}
+        aria-label={copy("Skip opening", "រំលងការបើក")} title={copy("Skip opening", "រំលងការបើក")}>
+        <SkipForward size={17} aria-hidden="true" />
+      </button>}
+      coverMotion={coverVisible && phase === "cover" && palaceTogglePause ? { paused, toggle: palaceTogglePause } : undefined}
+      title={configuredMusic && !demo ? supplied.musicTitle || palaceTrack?.name : palaceTrack?.name || palaceStage?.props.musicTitle}
+      artist={configuredMusic && !demo ? supplied.musicArtist : defaultMusic === PALACE_MUSIC_URL ? undefined : palaceStage?.props.musicArtist} />}
+    {reference && !editor && onLanguageChange && <button type="button" className="ci-botanical-locale"
+      aria-label={copy("Read in Khmer", "អានជាភាសាអង់គ្លេស")}
+      onClick={() => onLanguageChange(english ? "km" : "en")}><Languages size={17} aria-hidden="true" /><span aria-hidden="true">{english ? "EN" : "KH"}</span></button>}
+    {coverVisible && <div className={botanical ? "ci-opening ci-botanical-opening" : "ci-opening"} data-phase={effectivePhase}
+      data-cover-exit={document.opening?.coverExit || undefined}
+      data-particle-effect={document.opening?.particleEffect || undefined}
+      id={inspection ? `design-${inspection.id}` : undefined}
+      style={{
+        "--ci-open-duration": `${duration}ms`,
+        "--ci-open-delay": `${document.opening?.delay ?? 0}ms`,
+        "--ci-open-easing": document.opening?.easing || "ease-out",
+        ...(typeof openingSeek === "number" ? { "--ci-open-seek": `-${openingSeek}ms` } : {}),
+        ...(reference ? { "--ci-scene-duration": `${sceneDuration}ms`, "--ci-cover-paper": openingArt ? `url("${encodeURI(openingArt)}")` : undefined } : {}),
+      }}>
+      {document.opening?.particleEffect && document.opening.particleEffect !== "none" && effectivePhase === "sequence" && (
+        <div className="ci-open-particles" data-effect={document.opening.particleEffect} aria-hidden="true" />
+      )}
+      {palace ? <PalaceOpening stage={palaceStage} opening={document.opening} content={content} english={english} copy={copy}
+        phase={phase} seek={palaceInspection ? palaceSeek : undefined} editor={editor} motion={!editor && !motionOff && !palaceHandoff}
+        action={<div className="pp-open-action">
+          {openButton}
+          <span className="pp-open-hint" id={palaceOpenHintId}>
+            <Pointer size={18} aria-hidden="true" />
+            {copy("Tap to open", "សូមចុចបើក")}
+          </span>
+        </div>} />
+        : botanical && introCover ? <>
+        {!reference && phase === "cover" && coverName && <p className="ci-botanical-greeting">{coverName}</p>}
+        {reference && !inspection ? <div className="ci-botanical-shots">
+          {(scene > 0 ? [scene - 1, scene] : [scene]).map(index => (
+            <div key={index} className="ci-botanical-shot" data-outgoing={index !== scene || undefined}
+              aria-hidden={index !== scene || undefined} inert={index !== scene || undefined}
+              style={{ "--ci-scene-duration": `${durationOf(index)}ms` }}
+              data-shot={index === 0 ? "approach" : index === 1 ? "garden" : introScenes[index - firstInterlude]?.type}>
+              {renderShot(introScenes[index - firstInterlude], index === 0 ? (phase === "cover" ? "welcome" : "transition") : "landscape")}
+            </div>
+          ))}
+        </div> : renderShot(currentScene, inspection || phase === "cover" ? "welcome" : "landscape")}
+      </> : <>{gate ? <CeremonialGate artwork={openingArt} greeting={coverName} english={english}
+        eventName={eventName} guestName={guestName} duration={duration} /> : <>
+        {openingArt && <img className="ci-opening-ornament" src={openingArt} alt="" fetchPriority="high" />}
+        <h1>{coverName || eventName}</h1>
+        {guestName && <p>{guestName}</p>}
+      </>}{openButton}</>}
+      {!inspection && !palaceInspection && (!palace || editor) && (!(reference || palace) || phase === "sequence") && <button ref={skipButton} type="button" className="ci-skip" onClick={() => open(true)}>{copy("Skip opening", "រំលងការបើក")}</button>}
+      {reference && phase === "sequence" && <div className="ci-botanical-opening-music"><BotanicalMusicButton copy={copy} music={music} /></div>}
+    </div>}
+    {showDetails && <>
+      <div tabIndex={-1} ref={headingRef} className={palace ? "ci-focus sr-only" : "ci-focus"} role="region"
+        aria-hidden={palaceHandoff || undefined} aria-label={copy("Invitation content", "ខ្លឹមសារសំបុត្រអញ្ជើញ")} />
+      {(reference || palace) && <h1 className="sr-only" aria-hidden={palaceHandoff || undefined}>{eventName}</h1>}
+      {reference && !editor && !heldOpen && overrides.motion !== false &&
+        <BotanicalGardenLife bird={introCover.props.bird} butterfly={introCover.props.butterfly} glint={introCover.props.glint} />}
+      <div ref={compositionRef} className="ci-composition" key={replay} inert={palaceHandoff || undefined}
+        data-content-entrance={document.opening?.contentEntrance || undefined}
+        data-revealed={reference && !heldOpen && phase === "main" && overrides.motion !== false || undefined}>
+        {palace ? <>
+          <PalaceReadingFrame stage={palaceStage} motion={!editor && !motionOff} />
+          <div className="pp-reading-content" data-scroll-effects={!editor && !motionOff || undefined}>
+            <div className="pp-content-monogram"><PalaceMonogram node={palaceMonogram} content={content} english={english} copy={copy} /></div>
+            {invitationNodes}
+            <PalaceClosing content={content} english={english} copy={copy} />
+          </div>
+        </> : invitationNodes}
+      </div>
+      {!palaceHandoff && opening && !heldOpen && <button className="ci-skip ci-replay" type="button" onClick={() => {
+        setScene(0);
+        setPhase("cover");
+        requestAnimationFrame(() => { openingButton.current?.focus(); window.scrollTo(0, 0); });
+      }}>{copy("Replay opening", "បើកម្ដងទៀត")}</button>}
+      {!palaceHandoff && useTemplateLink && <footer className="ci-footer"><Link className="ci-action" to={useTemplateLink}>{copy("Use this template", "ប្រើគំរូនេះ")}</Link>
+        <Link to={backLink || "/templates"}>{copy("Browse templates", "មើលគំរូ")}</Link></footer>}
+      {!editor && !palaceHandoff && (palace ? (palaceTogglePause || palaceEntries.length > 0) && <PalaceNavigation copy={copy} paused={paused} togglePause={palaceTogglePause}
+        entries={palaceEntries} />
+        : !!nav?.length && (botanical ? <BotanicalNavigation copy={copy} paused={paused}
+        togglePause={reference ? () => setPaused(value => !value) : undefined} canPause={overrides.motion !== false} music={music}>{links}</BotanicalNavigation>
+        : <nav className="ci-nav" aria-label={copy("Invitation sections", "ផ្នែកសំបុត្រអញ្ជើញ")}>{links}</nav>))}
+      {!palace && !nav?.length && music.hasMusic && <div className="ci-botanical-controls"><BotanicalMusicButton copy={copy} music={music} /></div>}
+    </>}
+  </main>;
+}

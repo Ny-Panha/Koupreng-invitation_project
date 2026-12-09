@@ -75,7 +75,8 @@ describe("AdminUserDetailPage", () => {
 
     await waitFor(() => {
       expect(screen.getAllByText("Sokha Mean").length).toBeGreaterThanOrEqual(1);
-      expect(screen.getByText(/0 (invitations owned|សំបុត្រអញ្ជើញជាម្ចាស់)/)).toBeInTheDocument();
+      expect(screen.getByText(/(Invitations|បញ្ជីធៀបអញ្ជើញ) \(0\)/i)).toBeInTheDocument();
+      expect(screen.getByText(/No invitations|មិនមានធៀបអញ្ជើញទេ/i)).toBeInTheDocument();
     });
   });
 

@@ -1,4 +1,5 @@
 import { createElement, lazy } from "react";
+import { readCreativeDocument } from "../creative/creativeDocument";
 
 const LazyDefaultTemplateLayout = lazy(() => import("../layouts/DefaultTemplate/DefaultTemplateLayout"));
 // Keep the registry's callable fallback contract while deferring its optional sections.
@@ -16,6 +17,7 @@ const TemplateBoilerplateLayout = lazy(() => import("../layouts/TemplateBoilerpl
 const SilkHeritageLayout = lazy(() => import("../layouts/SilkHeritage/SilkHeritageLayout"));
 const RoyalGardenCinematicLayout = lazy(() => import("../layouts/RoyalGardenCinematic/RoyalGardenCinematicLayout"));
 const KhmerFloralGoldLayout = lazy(() => import('../layouts/KhmerFloralGold/KhmerFloralGoldLayout'));
+const GoldenResidenceLayout = lazy(() => import("../layouts/GoldenResidence/GoldenResidenceLayout"));
 const EngagementEleganceLayout = lazy(() => import('../layouts/EngagementElegance/EngagementEleganceLayout'));
 
 /**
@@ -27,6 +29,10 @@ export const templateRegistry = {
   ENGAGEMENT_ELEGANCE: EngagementEleganceLayout,
   'khmer-floral-gold': KhmerFloralGoldLayout,
   KHMER_FLORAL_GOLD: KhmerFloralGoldLayout,
+  "housewarming-golden-residence": GoldenResidenceLayout,
+  "HOUSEWARMING_GOLDEN_RESIDENCE": GoldenResidenceLayout,
+  "GOLDEN_RESIDENCE": GoldenResidenceLayout,
+  "golden-residence": GoldenResidenceLayout,
   'royal-garden-cinematic': RoyalGardenCinematicLayout,
   'ROYAL_GARDEN_CINEMATIC': RoyalGardenCinematicLayout,
   "silk-heritage": SilkHeritageLayout,
@@ -95,6 +101,7 @@ export { DefaultTemplateLayout };
  * Returns null if no custom layout is mapped, allowing fallback to default layout engine.
  */
 export function getDedicatedTemplateComponent(tpl, variant, useFallback = false) {
+  if (tpl?.creativeVersionId != null || tpl?.creativeDocument != null) return null;
   const stableKeys = [tpl?.code, tpl?.slug, tpl?.templateCode].filter(Boolean);
   // Ordered most-specific first. Exact slug/code and the Admin presetId win over
   // `variant` and the raw numeric DB id, because dynamic templates reuse the
@@ -124,8 +131,16 @@ export function getDedicatedTemplateComponent(tpl, variant, useFallback = false)
 }
 
 export function resolveTemplateRenderer(tpl, variant) {
-  const component = getDedicatedTemplateComponent(tpl, variant);
   const id = tpl?.code || tpl?.slug || tpl?.templateCode || tpl?.variant || tpl?.id || variant;
+  if (tpl?.creativeVersionId != null || tpl?.creativeDocument != null) {
+    const creative = Number.isSafeInteger(tpl.creativeVersionId) && tpl.creativeVersionId > 0
+      ? readCreativeDocument(tpl.creativeDocument) : null;
+    if (creative?.nativeRenderer) {
+      return { id, component: templateRegistry[creative.nativeRenderer], native: creative, available: true };
+    }
+    return { id, component: null, creative, available: Boolean(creative) };
+  }
+  const component = getDedicatedTemplateComponent(tpl, variant);
   const shared = ["koupreng-demo-wedding", "event-essential"].includes(id);
   return { id, component, available: Boolean(component || shared) };
 }

@@ -20,8 +20,8 @@ export default function LocaleChecklist({ form, locale, onField, onCopy, english
   const copyLabel = isEn ? 'Copy Khmer value' : 'ចម្លងតម្លៃភាសាខ្មែរ';
 
   return (
-    <details className="studio-locale-checklist">
-      <summary>{langLabel}: {readiness.complete}/{readiness.total} · {summarySuffix}</summary>
+    <section className="studio-locale-checklist" aria-label={`${langLabel}: ${readiness.complete}/${readiness.total}`}>
+      <h4 className="studio-locale-checklist-title">{langLabel}: {readiness.complete}/{readiness.total} · {summarySuffix}</h4>
       {!readiness.missing.length && <p>{completeMessage}</p>}
       <ul>
         {readiness.missing.map(key => {
@@ -44,6 +44,6 @@ export default function LocaleChecklist({ form, locale, onField, onCopy, english
           );
         })}
       </ul>
-    </details>
+    </section>
   );
 }

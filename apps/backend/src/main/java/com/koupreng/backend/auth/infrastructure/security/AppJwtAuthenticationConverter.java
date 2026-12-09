@@ -39,7 +39,11 @@ public class AppJwtAuthenticationConverter implements Converter<Jwt, JwtAuthenti
                 .ifPresent(cached -> userAuthCacheService.evict(userId));
         validateTokenVersion(jwt, authInfo);
 
-        String authority = "ROLE_" + authInfo.role().name();
+        boolean passwordChangeRequired = Boolean.TRUE.equals(jwt.getClaim("password_change_required"))
+                || user.isMustChangePassword();
+        String authority = passwordChangeRequired
+                ? "ROLE_PASSWORD_CHANGE_REQUIRED"
+                : "ROLE_" + authInfo.role().name();
         List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority(authority));
         return new JwtAuthenticationToken(jwt, authorities, userId.toString());
     }

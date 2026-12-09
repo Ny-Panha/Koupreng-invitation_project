@@ -20,9 +20,17 @@ public final class PackageSnapshot {
         try { return JSON.readValue(subscription.getBenefitsSnapshot(), SubscriptionPackage.class); }
         catch (Exception e) { throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "ENTITLEMENT_SNAPSHOT_INVALID", "Subscription benefits require administrator review"); }
     }
+    public static boolean isAdminGrant(Subscription s) {
+        return s != null && "NOT_REQUIRED".equals(s.getPaymentStatus())
+                && ("ADMIN_GRANT".equals(s.getConfirmSource())
+                    || "DEMO_ADMIN_GRANT".equals(s.getConfirmSource())
+                    || "ADMIN_GRANT".equals(s.getGrantSource()));
+    }
+
     public static boolean eligible(Subscription s, java.time.Instant now) {
-        return s.isActive() && "ACTIVE".equals(s.getStatus())
-            && ("PAID".equals(s.getPaymentStatus()) || ("NOT_REQUIRED".equals(s.getPaymentStatus()) && "DEMO_ADMIN_GRANT".equals(s.getConfirmSource())))
+        boolean grant = isAdminGrant(s);
+        return ((s.isActive() && "ACTIVE".equals(s.getStatus())) || (grant && "SCHEDULED".equals(s.getStatus())))
+            && ("PAID".equals(s.getPaymentStatus()) || grant)
             && (s.getStartDate() == null || !s.getStartDate().isAfter(now))
             && (s.getEndDate() == null || s.getEndDate().isAfter(now));
     }

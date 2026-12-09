@@ -6,7 +6,10 @@ import com.koupreng.backend.shared.response.ApiResponse;
 import com.koupreng.backend.admin.api.dto.AdminCreateUserRequest;
 import com.koupreng.backend.admin.api.dto.AdminInvitationModerationRequest;
 import com.koupreng.backend.admin.api.dto.AdminInvitationStatusRequest;
+import com.koupreng.backend.admin.api.dto.AdminPaymentEvidenceResponse;
 import com.koupreng.backend.admin.api.dto.AdminReportResponse;
+import com.koupreng.backend.admin.api.dto.AdminSubscriptionSummaryResponse;
+import com.koupreng.backend.admin.api.dto.AdminTemplateFeaturedRequest;
 import com.koupreng.backend.admin.api.dto.AdminTemplatePremiumRequest;
 import com.koupreng.backend.admin.api.dto.AdminTemplateRequest;
 import com.koupreng.backend.admin.api.dto.AdminTemplateResponse;
@@ -21,6 +24,7 @@ import com.koupreng.backend.payment.api.dto.PaymentConfirmResponse;
 import com.koupreng.backend.subscription.application.SubscriptionService;
 import com.koupreng.backend.payment.application.PaymentHistoryService;
 import com.koupreng.backend.admin.application.AdminManagementService;
+import com.koupreng.backend.admin.application.AdminReconciliationService;
 import com.koupreng.backend.audit.application.AuditLogService;
 import com.koupreng.backend.shared.exception.ApiException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -55,6 +59,7 @@ import java.util.List;
 public class AdminManagementController {
 
     private final AdminManagementService adminManagementService;
+    private final AdminReconciliationService reconciliationService;
     private final AuditLogService auditLogService;
     private final SubscriptionService subscriptionService;
     private final PaymentHistoryService paymentHistoryService;
@@ -63,6 +68,7 @@ public class AdminManagementController {
 
     public AdminManagementController(
             AdminManagementService adminManagementService,
+            AdminReconciliationService reconciliationService,
             AuditLogService auditLogService,
             SubscriptionService subscriptionService,
             PaymentHistoryService paymentHistoryService,
@@ -70,6 +76,7 @@ public class AdminManagementController {
             com.koupreng.backend.admin.application.AdminReportExportService reportExports
     ) {
         this.adminManagementService = adminManagementService;
+        this.reconciliationService = reconciliationService;
         this.auditLogService = auditLogService;
         this.subscriptionService = subscriptionService;
         this.paymentHistoryService = paymentHistoryService;
@@ -213,6 +220,20 @@ public class AdminManagementController {
         return ResponseEntity.ok(ApiResponse.success(
                 "Template premium flag updated successfully",
                 adminManagementService.updateTemplatePremium(authentication, templateId, requestBody, request)
+        ));
+    }
+
+    @PatchMapping("/templates/{templateId}/featured")
+    public ResponseEntity<ApiResponse<AdminTemplateResponse>> updateTemplateFeatured(
+            Authentication authentication,
+            @PathVariable Long templateId,
+            @RequestBody(required = false) AdminTemplateFeaturedRequest requestBody,
+            HttpServletRequest request
+    ) {
+        boolean featured = requestBody != null && Boolean.TRUE.equals(requestBody.getFeatured());
+        return ResponseEntity.ok(ApiResponse.success(
+                "Template featured flag updated successfully",
+                adminManagementService.updateTemplateFeatured(authentication, templateId, featured, request)
         ));
     }
 
@@ -509,38 +530,41 @@ public class AdminManagementController {
         ));
     }
 
+    @GetMapping("/payments/{orderCode}/evidence")
+    public ResponseEntity<ApiResponse<AdminPaymentEvidenceResponse>> getPaymentEvidence(
+            @PathVariable String orderCode
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(
+                "Payment reconciliation evidence fetched successfully",
+                reconciliationService.getPaymentEvidence(orderCode)
+        ));
+    }
+
+    @GetMapping("/subscriptions")
+    public ResponseEntity<ApiResponse<List<AdminSubscriptionSummaryResponse>>> listCustomerSubscriptions() {
+        return ResponseEntity.ok(ApiResponse.success(
+                "Customer subscriptions fetched successfully",
+                reconciliationService.listSubscriptions()
+        ));
+    }
+
     @PostMapping("/payments/{orderCode}/confirm")
     public ResponseEntity<ApiResponse<PaymentConfirmResponse>> confirmPayment(
             @PathVariable String orderCode,
             Authentication authentication,
-            @io.swagger.v3.oas.annotations.parameters.RequestBody(
-                    content = @io.swagger.v3.oas.annotations.media.Content(
-                            mediaType = "application/json",
-                            examples = @io.swagger.v3.oas.annotations.media.ExampleObject(
-                                    name = "adminReview",
-                                    summary = "Confirm a pending order through the legacy path endpoint",
-                                    value = """
-                                            {"amount":19.00,"confirmedBy":"admin-demo"}
-                                            """
-                            )
-                    )
-            )
-            @RequestBody(required = false) Map<String, Object> body
+            @Valid @RequestBody LegacyBankVerification body
     ) {
-        BigDecimal amount = null;
-        if (body != null && body.get("amount") != null) {
-            try {
-                amount = new BigDecimal(String.valueOf(body.get("amount")));
-            } catch (NumberFormatException invalidAmount) {
-                throw new ApiException(HttpStatus.BAD_REQUEST, "Payment amount must be a valid number");
-            }
-        }
-        String confirmedBy = authentication.getName();
-        String transactionId = body != null && body.get("paywayTransactionId") != null
-                ? String.valueOf(body.get("paywayTransactionId")) : null;
         return ResponseEntity.ok(ApiResponse.success(
                 "Payment confirmed successfully",
-                paymentHistoryService.confirmPayment(orderCode, amount, confirmedBy, transactionId)
+                paymentHistoryService.confirmPayment(orderCode, body.amount(), authentication.getName(),
+                        body.paywayTransactionId(), body.bankRecord())
         ));
     }
+
+    public record LegacyBankVerification(
+            @jakarta.validation.constraints.NotNull @jakarta.validation.constraints.DecimalMin("0.01") BigDecimal amount,
+            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 100) String paywayTransactionId,
+            @Valid @jakarta.validation.constraints.NotNull
+            com.koupreng.backend.payment.api.dto.BankRecordVerification bankRecord
+    ) {}
 }

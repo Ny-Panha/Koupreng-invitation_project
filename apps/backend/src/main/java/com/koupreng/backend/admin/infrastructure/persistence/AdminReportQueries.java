@@ -45,6 +45,7 @@ final class AdminReportQueries {
                 COALESCE(s.payment_status,CASE WHEN s.status='REVIEW_REQUIRED' THEN 'REVIEW_REQUIRED' ELSE 'UNKNOWN' END),
                 s.amount, s.paid_amount, s.currency, s.created_at, s.paid_at, s.confirm_source, s.confirmed_at, s.confirmed_by
               FROM subscriptions s LEFT JOIN packages p ON p.package_id=s.package_id
+              WHERE COALESCE(s.confirm_source,'') NOT IN ('ADMIN_GRANT','DEMO_ADMIN_GRANT')
             ) facts
           ) verified
         ) evaluated
@@ -91,9 +92,19 @@ final class AdminReportQueries {
           SELECT s.subscription_id id, s.order_code orderCode, s.user_id userId,
             s.package_id packageId, p.package_name packageName, s.payment_status paymentStatus,
             s.status, s.provider, s.confirm_source confirmSource, s.start_date startDate, s.end_date endDate,
-            CASE WHEN s.is_active=true AND s.status='ACTIVE' AND (s.payment_status='PAID' OR (s.payment_status='NOT_REQUIRED' AND s.confirm_source='DEMO_ADMIN_GRANT')) AND s.start_date<=:asOf
+            CASE WHEN s.confirm_source IN ('ADMIN_GRANT','DEMO_ADMIN_GRANT') THEN 'ADMIN_GRANT' ELSE 'PAID_ORDER' END source,
+            CASE WHEN s.status='REVOKED' THEN 'REVOKED'
+              WHEN s.end_date<=:asOf THEN 'EXPIRED'
+              WHEN s.status='SCHEDULED' AND EXISTS (
+                SELECT 1 FROM subscriptions paid WHERE paid.user_id=s.user_id AND paid.is_active=true
+                  AND paid.status='ACTIVE' AND paid.payment_status='PAID' AND paid.start_date<=:asOf
+                  AND (paid.end_date IS NULL OR paid.end_date>:asOf)
+              ) THEN 'SCHEDULED'
+              WHEN (s.is_active=true AND s.status='ACTIVE' OR s.status='SCHEDULED')
+              AND (s.payment_status='PAID' OR (s.payment_status='NOT_REQUIRED' AND s.confirm_source IN ('ADMIN_GRANT','DEMO_ADMIN_GRANT')))
+              AND s.start_date<=:asOf
               AND (s.end_date IS NULL OR s.end_date>:asOf) THEN 'ACTIVE'
-              WHEN s.end_date<=:asOf THEN 'EXPIRED' ELSE 'INACTIVE' END activeState,
+              WHEN s.status='SCHEDULED' THEN 'SCHEDULED' ELSE 'INACTIVE' END activeState,
             s.amount, CASE WHEN s.payment_status='PAID' AND s.confirmed_at IS NOT NULL
               AND s.confirm_source IN ('MANUAL_ADMIN','TRUSTED_TELEGRAM_MERCHANT_ALERT') THEN s.paid_amount ELSE NULL END paidAmount,
             s.currency, s.paid_at paidAt, s.created_at createdAt
@@ -106,7 +117,7 @@ final class AdminReportQueries {
             case "invitations", "engagement" -> invitationBase();
             case "subscriptions" -> subscriptions();
             case "users" -> """
-                SELECT u.user_id id,u.full_name displayName,u.role,u.status,u.created_at createdAt,
+                SELECT u.user_id id,u.full_name displayName,u.role,u.status,u.created_at createdAt,u.account_source source,
                   COALESCE(i.invitationCount,0) invitationCount,COALESCE(p.confirmedPurchases,0) confirmedPurchases,
                   COALESCE(p.allPaidPurchases,0) allPaidPurchases,
                   COALESCE(s.packageName,'Free') currentPackage,s.activeState subscriptionStatus,NULL lastActivityAt
@@ -116,8 +127,12 @@ final class AdminReportQueries {
                 """ + PAYMENTS + """
                 ) verified WHERE reconciliationOutcome='MATCHED' GROUP BY userId) p ON p.userId=u.user_id
                 LEFT JOIN (
+                    SELECT active.*, ROW_NUMBER() OVER (PARTITION BY userId
+                        ORDER BY CASE WHEN paymentStatus='PAID' THEN 0 ELSE 1 END, startDate DESC, id DESC) accessRank
+                    FROM (
                 """ + subscriptions() + """
-                ) s ON s.userId=u.user_id AND s.activeState='ACTIVE'
+                    ) active WHERE active.activeState='ACTIVE'
+                ) s ON s.userId=u.user_id AND s.accessRank=1
                 WHERE u.deleted=false
                 """;
             case "templates" -> """

@@ -1,5 +1,13 @@
 # Engagement Elegance — design and handoff
 
+Publication integration, 9 December 2026: the GitHub `main` branch already
+contains migrations V60–V67. The published registration is therefore a new
+`V68__register_engagement_elegance_template.sql`, with the original SQL content
+preserved. References to V60 and earlier test results below describe the original
+local checkout. Its files and database history were preserved separately; that
+local database requires a separate reconciliation before use with current main.
+See `docs/qa/local-main-publication-2026-12-09.md` for current integration checks.
+
 Built 8 December 2026 for the engagement invitation request. This is a bounded new
 template, not a claim that the full UX/UI master program is complete.
 

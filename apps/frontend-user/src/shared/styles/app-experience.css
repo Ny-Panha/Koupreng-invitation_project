@@ -1,14 +1,18 @@
 /* Application chrome. Public invitation renderers keep their authored palette. */
 :root {
+  scroll-padding-top: calc(var(--host-nav-offset, 84px) + 16px);
   --app-canvas: var(--ui-theme-canvas);
   --app-surface: var(--ui-theme-surface);
   --app-subtle: var(--ui-theme-subtle);
   --app-raised: var(--ui-theme-raised);
+  --app-hover: var(--ui-theme-hover, var(--ui-theme-subtle));
+  --app-pressed: var(--ui-theme-pressed, var(--ui-theme-subtle));
   --app-ink: var(--ui-theme-ink);
   --app-muted: var(--ui-theme-muted);
   --app-border: var(--ui-theme-border);
   --app-control-border: var(--ui-theme-control-border);
   --app-accent: var(--ui-theme-action);
+  --app-accent-hover: var(--ui-theme-action-hover, var(--ui-theme-action));
   --app-on-accent: var(--ui-theme-on-action);
   --app-accent-soft: var(--ui-theme-action-soft);
   --app-gold: var(--ui-theme-gold);
@@ -16,6 +20,7 @@
   --app-focus: var(--ui-theme-focus);
   --app-danger: var(--ui-theme-danger);
   --app-shadow: var(--ui-theme-shadow);
+  --app-shadow-elevated: var(--ui-theme-shadow-elevated, var(--ui-theme-shadow));
 }
 .app-preferences { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .app-language-control { display: block; margin: 0; min-width: 0; }
@@ -59,6 +64,23 @@
   --ws-teal: var(--app-focus);
   --ws-radius: 16px;
   --ws-shadow: var(--app-shadow);
+  --brand-bg: var(--app-canvas);
+  --brand-surface: var(--app-surface);
+  --brand-surface-2: var(--app-subtle);
+  --brand-surface-3: var(--app-raised);
+  --brand-border: var(--app-border);
+  --brand-border-subtle: var(--app-border);
+  --brand-border-strong: var(--app-control-border);
+  --brand-text: var(--app-ink);
+  --brand-text-muted: var(--app-muted);
+  --brand-primary: var(--app-accent);
+  --brand-primary-hover: var(--app-accent-hover);
+  --brand-on-primary: var(--app-on-accent);
+  --brand-overlay: var(--ui-theme-scrim);
+}
+:root[data-color-mode="dark"] body:has(:is(.dash-wrapper, .kp-marketing-shell, .auth-shell, .public-state, .checkout-theme-wrapper, .checkout-overlay, .route-error-boundary)) {
+  background: var(--app-canvas);
+  color: var(--app-ink);
 }
 :root .dash-wrapper { background: var(--app-canvas); color: var(--app-ink); }
 .dash-wrapper .dash-main { background: transparent; color: var(--app-ink); }
@@ -68,40 +90,42 @@
 .dash-wrapper .event-workspace .workspace-heading h1, .dash-wrapper .dash-page-header h1,
 .dash-wrapper .workspace-page-heading h1 { font-size: clamp(24px,2.5vw,32px); font-weight: 650; letter-spacing: -.3px; }
 .dash-wrapper .workspace-section { box-shadow: var(--app-shadow); border-radius: 16px; }
-.dash-wrapper :is(.workspace-button,.guest-button,.rsvp-back-btn,.ticket-designer button) { transition: background-color 160ms ease,border-color 160ms ease,color 160ms ease,box-shadow 160ms ease; }
+.dash-wrapper :is(.workspace-button,.guest-button,.rsvp-back-btn,.ticket-designer button) { transition: background-color var(--ui-duration-feedback, 160ms) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), border-color var(--ui-duration-feedback, 160ms) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), color var(--ui-duration-feedback, 160ms) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), box-shadow var(--ui-duration-feedback, 160ms) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), transform var(--ui-duration-press, 120ms) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)); }
+.dash-wrapper :is(.workspace-button,.guest-button,.rsvp-back-btn,.ticket-designer button):active:not(:disabled) { transform: scale(0.97); }
 .dash-wrapper .workspace-button { background: var(--app-surface); border-color: var(--app-border); color: var(--app-ink); border-radius: 10px; font-size: 14px; }
 .dash-wrapper .workspace-button.primary { background: var(--app-accent); color: var(--app-on-accent); border-color: var(--app-accent); }
 .dash-wrapper .workspace-button:hover:not(:disabled) { background: var(--app-subtle); border-color: var(--app-control-border); }
 .dash-wrapper .workspace-button.primary:hover:not(:disabled) { background: var(--app-accent); filter: brightness(.94); }
-.dash-wrapper .event-workspace-content > main { animation: app-page-enter 180ms cubic-bezier(.2,.7,.3,1) both; }
-@keyframes app-page-enter { from { opacity: .85; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.dash-wrapper .event-workspace-content > main { animation: app-page-enter 180ms var(--ui-ease-out, cubic-bezier(.23,1,.32,1)) both; }
+@keyframes app-page-enter { from { opacity: .88; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .dash-wrapper .host-nav-divider { display: none; }
-.dash-wrapper .host-nav-link { border-radius: 8px; padding: 8px 11px; transition: transform 150ms ease; }
+.dash-wrapper .host-nav-link { border-radius: 8px; padding: 8px 11px; transition: background-color 150ms var(--ui-ease-out, cubic-bezier(.23,1,.32,1)), color 150ms var(--ui-ease-out, cubic-bezier(.23,1,.32,1)), transform 120ms var(--ui-ease-out, cubic-bezier(.23,1,.32,1)); }
+.dash-wrapper .host-nav-link:active { transform: scale(0.98); }
 .dash-wrapper .host-nav-link.active { background: var(--app-accent-soft); color: var(--app-ink); }
 .dash-wrapper .host-header-container { background: var(--app-surface); border-color: var(--app-border); }
 .dash-wrapper .host-profile-pill { border-radius: 10px; }
 .dash-wrapper .host-profile-name, .dash-wrapper .host-nav-link { color: var(--app-ink); }
 .dash-wrapper .host-profile-avatar { background: var(--app-gold); color: var(--app-canvas); }
 .inv-preview-workspace { background: var(--app-canvas); min-height: 100vh; }
-.inv-preview-header { background: var(--app-surface); border-color: var(--app-border); color: var(--app-ink); }
-.inv-preview-header .inv-preview-title { color: var(--app-ink); font-weight: 700; }
-.inv-preview-header .inv-preview-back-btn { background: var(--app-subtle); border: 1px solid var(--app-border); color: var(--app-ink); }
-.inv-preview-header .inv-preview-back-btn:hover { background: var(--app-border); color: var(--app-ink); }
-.inv-preview-header .inv-preview-view-toggle { background: var(--app-subtle); border: 1px solid var(--app-border); }
-.inv-preview-header .inv-preview-toggle-btn { color: var(--app-muted); font-weight: 600; }
-.inv-preview-header .inv-preview-toggle-btn:hover { color: var(--app-ink); }
-.inv-preview-header .inv-preview-toggle-btn.is-active { background: #8C6527; color: #ffffff !important; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
-.inv-preview-header .inv-preview-btn--gate { background: #FAF5EE; border: 1.5px solid #8C6527; color: #745217 !important; font-weight: 700; }
-.inv-preview-header .inv-preview-btn--gate:hover { background: #8C6527; color: #ffffff !important; }
-.inv-preview-header :is(button,select) { min-height: 40px; }
-:root[data-color-mode=dark] .inv-preview-header .inv-preview-title { color: #f0f6fc; }
-:root[data-color-mode=dark] .inv-preview-header .inv-preview-back-btn { background: #21262d; border-color: #30363d; color: #c9d1d9; }
-:root[data-color-mode=dark] .inv-preview-header .inv-preview-view-toggle { background: #21262d; border-color: #30363d; }
-:root[data-color-mode=dark] .inv-preview-header .inv-preview-toggle-btn { color: #8b949e; }
-:root[data-color-mode=dark] .inv-preview-header .inv-preview-toggle-btn:hover { color: #f0f6fc; }
-:root[data-color-mode=dark] .inv-preview-header .inv-preview-toggle-btn.is-active { background: #D4AF37; color: #0d1117 !important; }
-:root[data-color-mode=dark] .inv-preview-header .inv-preview-btn--gate { background: rgba(212, 175, 55, 0.16); border-color: #D4AF37; color: #fce8a9 !important; }
-:root[data-color-mode=dark] .inv-preview-header .inv-preview-btn--gate:hover { background: #D4AF37; color: #0d1117 !important; }
+.inv-preview-workspace .inv-preview-header { background: var(--app-surface); border-color: var(--app-border); color: var(--app-ink); }
+.inv-preview-workspace .inv-preview-header .inv-preview-title { color: var(--app-ink); font-weight: 700; }
+.inv-preview-workspace .inv-preview-header .inv-preview-back-btn { background: var(--app-subtle); border: 1px solid var(--app-border); color: var(--app-ink); }
+.inv-preview-workspace .inv-preview-header .inv-preview-back-btn:hover { background: var(--app-border); color: var(--app-ink); }
+.inv-preview-workspace .inv-preview-header .inv-preview-view-toggle { background: var(--app-subtle); border: 1px solid var(--app-border); }
+.inv-preview-workspace .inv-preview-header .inv-preview-toggle-btn { color: var(--app-muted); font-weight: 600; }
+.inv-preview-workspace .inv-preview-header .inv-preview-toggle-btn:hover { color: var(--app-ink); }
+.inv-preview-workspace .inv-preview-header .inv-preview-toggle-btn.is-active { background: var(--ui-theme-gold, #8c6527); color: #ffffff; box-shadow: 0 1px 4px rgba(0,0,0,0.16); }
+.inv-preview-workspace .inv-preview-header .inv-preview-btn--gate { background: var(--ui-theme-gold-soft, #faf5ee); border: 1.5px solid var(--ui-theme-gold, #8c6527); color: var(--ui-theme-gold, #745217); font-weight: 700; }
+.inv-preview-workspace .inv-preview-header .inv-preview-btn--gate:hover { background: var(--ui-theme-gold, #8c6527); color: #ffffff; }
+.inv-preview-workspace .inv-preview-header :is(button,select) { min-height: 40px; }
+:root[data-color-mode=dark] .inv-preview-workspace .inv-preview-header .inv-preview-title { color: var(--app-ink); }
+:root[data-color-mode=dark] .inv-preview-workspace .inv-preview-header .inv-preview-back-btn { background: var(--app-subtle); border-color: var(--app-border); color: var(--app-ink); }
+:root[data-color-mode=dark] .inv-preview-workspace .inv-preview-header .inv-preview-view-toggle { background: var(--app-subtle); border-color: var(--app-border); }
+:root[data-color-mode=dark] .inv-preview-workspace .inv-preview-header .inv-preview-toggle-btn { color: var(--app-muted); }
+:root[data-color-mode=dark] .inv-preview-workspace .inv-preview-header .inv-preview-toggle-btn:hover { color: var(--app-ink); }
+:root[data-color-mode=dark] .inv-preview-workspace .inv-preview-header .inv-preview-toggle-btn.is-active { background: var(--app-accent); color: var(--app-on-accent); }
+:root[data-color-mode=dark] .inv-preview-workspace .inv-preview-header .inv-preview-btn--gate { background: var(--app-gold-soft); border-color: var(--app-gold); color: var(--ui-theme-gold-bright); }
+:root[data-color-mode=dark] .inv-preview-workspace .inv-preview-header .inv-preview-btn--gate:hover { background: var(--app-accent); color: var(--app-on-accent); }
 
 /* These features already publish local tokens; bind those roles to the theme. */
 .dash-wrapper .guest-workspace, .guest-form-modal {
@@ -129,11 +153,15 @@
 :root .dash-wrapper .events-page .events-create-btn { background: var(--app-accent); color: var(--app-on-accent); border-radius: 10px; box-shadow: none; }
 :root .dash-wrapper :is(.event-card-date,.event-card-venue) { color: var(--app-muted); }
 :root .dash-wrapper .event-card-couple { color: var(--app-ink); }
-:root[data-color-mode=dark] .dash-wrapper :is(.event-status-pill,.workspace-badge) { background: var(--app-accent-soft); color: #c5dcb5; }
+:root[data-color-mode=dark] .dash-wrapper .workspace-badge { background: var(--app-gold-soft); color: var(--ui-theme-gold-bright); border: 1px solid color-mix(in srgb, var(--app-gold) 32%, transparent); }
+:root[data-color-mode=dark] .dash-wrapper .event-status-pill { background: var(--app-subtle); color: var(--app-ink); border: 1px solid var(--app-border); }
+:root[data-color-mode=dark] .dash-wrapper .event-status-pill.badge-published { background: var(--ui-theme-success-soft); color: var(--ui-theme-success); border-color: color-mix(in srgb, var(--ui-theme-success) 38%, transparent); }
+:root[data-color-mode=dark] .dash-wrapper .event-status-pill.badge-draft { background: var(--app-gold-soft); color: var(--ui-theme-gold-bright); border-color: color-mix(in srgb, var(--app-gold) 42%, transparent); }
 :root[data-color-mode=dark] .dash-wrapper :is(.overview-hero,.overview-metrics>a,.overview-preparation,.overview-shortcuts,.overview-notifications,.overview-tool-grid a) { background: var(--app-surface); border-color: var(--app-border); }
 :root[data-color-mode=dark] .dash-wrapper .event-overview { --overview-muted: var(--app-muted); --overview-border: var(--app-border); }
 :root[data-color-mode=dark] .event-overview :is(h1,h2,h3,strong,.overview-checklist strong) { color: var(--app-ink); }
-:root[data-color-mode=dark] .event-overview :is(.overview-metrics span,.overview-event-meta,.overview-publication-controls summary) { color: var(--app-muted); }
+:root[data-color-mode=dark] .event-overview :is(.overview-metrics span,.overview-metric-sub,.overview-event-meta,.overview-publication-controls summary,.overview-activity p,.overview-rsvp>p) { color: var(--app-muted); }
+:root[data-color-mode=dark] .event-overview .overview-countdown-pill { background: var(--app-gold-soft); color: var(--app-gold); border-color: color-mix(in srgb, var(--app-gold) 35%, transparent); }
 :root[data-color-mode=dark] .event-overview :is(.overview-metric-icon,.overview-metric-heading svg,.workspace-badge) { background: var(--app-subtle); color: var(--app-gold); }
 :root[data-color-mode=dark] .event-overview .overview-checklist li { border-color: var(--app-border); }
 :root[data-color-mode=dark] .event-overview .overview-tool-grid a { color: var(--app-ink); }
@@ -157,11 +185,11 @@
 :root[data-color-mode=dark] .dash-wrapper :is(table,thead,tbody,tr,th,td) { border-color: var(--app-border); }
 :root[data-color-mode=dark] .dash-wrapper :is(th,td) { color: var(--app-ink); }
 :root[data-color-mode=dark] .dash-wrapper :is(input,select,textarea) { background-color: var(--app-subtle); border-color: var(--app-control-border); color: var(--app-ink); }
-:root[data-color-mode=dark] .dash-wrapper :is(input,textarea)::placeholder { color: #a1b29a; opacity: 1; }
+:root[data-color-mode=dark] .dash-wrapper :is(input,textarea)::placeholder { color: var(--app-muted); opacity: 1; }
 :root[data-color-mode=dark] .dash-wrapper :is(.workspace-notice,.feature-access-card,.access-quota) { background: var(--app-subtle); border-color: var(--app-border); color: var(--app-ink); }
 :root[data-color-mode=dark] :is(.k-modal-container,.k-modal-header,.k-modal-body,.k-modal-footer,.k-confirm-dialog,.access-plan) { background: var(--app-surface); border-color: var(--app-border); color: var(--app-ink); }
-:root[data-color-mode=dark] .k-modal-container :is(h2,h3,p,label,.access-note,.access-heading h3) { color: var(--app-ink); }
-:root[data-color-mode=dark] .k-modal-container :is(input,select,textarea) { background: var(--app-subtle); border-color: var(--app-control-border); color: var(--app-ink); }
+:root[data-color-mode=dark] .k-modal-container:not(.is-print-preview) :is(h2,h3,p,label,.access-note,.access-heading h3) { color: var(--app-ink); }
+:root[data-color-mode=dark] .k-modal-container:not(.is-print-preview) :is(input,select,textarea) { background: var(--app-subtle); border-color: var(--app-control-border); color: var(--app-ink); }
 :root[data-color-mode=dark] .access-dialog :is(.access-plan,.k-modal-footer) { background: var(--app-subtle); }
 :root[data-color-mode=dark] .feature-access-card :is(h3,p,button) { color: var(--app-ink); }
 :root[data-color-mode=dark] :is(.feature-access-card button,.access-dialog .access-actions>button,.access-dialog .access-actions>a) { background: var(--app-raised); border-color: var(--app-control-border); color: var(--app-ink); }
@@ -172,6 +200,8 @@
 :root[data-color-mode=dark] #invitation-studio-toolbar :is(.studio-action,.studio-more summary,.studio-more-panel) { background: var(--app-surface); border-color: var(--app-border); color: var(--app-ink); }
 :root[data-color-mode=dark] #invitation-studio-toolbar .studio-document h1 { color: var(--app-ink); }
 :root[data-color-mode=dark] #invitation-studio-toolbar .studio-action--save { background: var(--app-accent); color: var(--app-on-accent); }
+:root[data-color-mode=dark] .invitation-studio :is(.studio-action,.studio-toolbar-actions) { background: var(--app-surface); color: var(--app-ink); border-color: var(--app-border); }
+:root[data-color-mode=dark] .invitation-studio .studio-action--save { background: var(--app-accent); color: var(--app-on-accent); }
 :root[data-color-mode=dark] .invitation-studio :is(.pe-main-editor-card,.pe-editor-column,.pe-editor-scroll-body,.studio-workflow-bar,.studio-subsection,.studio-subsection-body,.pe-section-card,.pe-lang-sub-banner) { background: var(--app-surface); border-color: var(--app-border); color: var(--app-ink); }
 :root[data-color-mode=dark] .invitation-studio :is(.studio-sections,.pe-preview-column,.studio-guide-modes,.pe-lang-switch-pills,.studio-message-presets,.pe-sim-gate-switcher) { background: var(--app-subtle); border-color: var(--app-border); }
 :root[data-color-mode=dark] .invitation-studio :is(.studio-tab-heading,.studio-subsection>summary,.pe-label,.studio-section-list button,.studio-field-help,.studio-field-state,.studio-authoring-options,.studio-character-count) { color: var(--app-ink); }
@@ -186,21 +216,69 @@
 :root[data-color-mode=dark] .dash-wrapper .event-settings .studio-guide-modes { background: var(--app-subtle); border-color: var(--app-border); }
 :root[data-color-mode=dark] .dash-wrapper .event-settings .studio-guide-modes button { background: var(--app-surface); color: var(--app-ink); }
 :root[data-color-mode=dark] .dash-wrapper .event-settings .studio-guide-modes button[aria-pressed=true] { background: var(--app-accent-soft); color: var(--app-ink); }
-:root[data-color-mode=dark] .dash-wrapper .event-card-countdown-tag { background: var(--app-subtle); color: #f1dfb8; border: 1px solid rgba(200, 174, 124, 0.4); }
-:root[data-color-mode=dark] .dash-wrapper .event-card-countdown-tag span { color: #f1dfb8; }
-:root[data-color-mode=dark] .dash-wrapper :is(.guest-status-filters button,.guest-tabs button) { color: var(--app-muted); border-color: var(--app-border); }
-:root[data-color-mode=dark] .dash-wrapper :is(.guest-status-filters button.active,.guest-status-filters button[aria-pressed=true],.guest-tabs button.active) { background: var(--app-accent-soft); color: var(--app-ink); border-color: var(--app-accent); font-weight: 700; }
-:root[data-color-mode=dark] .dash-wrapper .rsvp-count-context { color: #cbd5e1; }
+:root[data-color-mode=dark] .dash-wrapper .event-card-countdown-tag { background: var(--app-gold-soft); color: var(--ui-theme-gold-bright); border: 1px solid color-mix(in srgb, var(--app-gold) 38%, transparent); }
+:root[data-color-mode=dark] .dash-wrapper .event-card-countdown-tag span { color: var(--ui-theme-gold-bright); }
+:root[data-color-mode=dark] .dash-wrapper .guest-status-filters button { color: var(--app-muted); border-color: transparent; background: transparent; }
+:root[data-color-mode=dark] .dash-wrapper .guest-status-filters button:is(.active,[aria-pressed=true]) { background: transparent; color: var(--ui-theme-gold-bright); border-bottom-color: var(--app-accent); font-weight: 700; }
+:root[data-color-mode=dark] .dash-wrapper .guest-tabs button { color: var(--app-muted); border-color: var(--app-border); }
+:root[data-color-mode=dark] .dash-wrapper .guest-tabs button.active { background: var(--app-accent-soft); color: var(--ui-theme-gold-bright); border-color: var(--app-accent); font-weight: 700; }
+:root[data-color-mode=dark] .dash-wrapper .rsvp-count-context { color: var(--app-muted); }
 :root[data-color-mode=dark] .dash-wrapper .workspace-section-heading :is(h1,h2,h3) { color: var(--app-ink); }
-:root[data-color-mode=dark] .dash-wrapper .checkin-table td small { color: #cbd5e1; }
+:root[data-color-mode=dark] .dash-wrapper .checkin-table td small { color: var(--app-muted); }
 :root[data-color-mode=dark] .dash-wrapper :is(.delivery-table-card td strong, td[data-label*="ភ្ញៀវ"] strong) { color: var(--app-ink); }
 :root[data-color-mode=dark] .dash-wrapper :is(.media-asset-body h2,.media-workspace h2) { color: var(--app-ink); }
 :root[data-color-mode=dark] .k-loading-btn > span { color: var(--app-on-accent); }
 :root[data-color-mode=dark] .dash-wrapper .profile-page strong { color: var(--app-ink); }
-:root[data-color-mode=dark] .enterprise-eyebrow { color: #d4b572; }
-:root[data-color-mode=dark] .notif-meta > span { color: #cbd5e1; }
+:root[data-color-mode=dark] .enterprise-eyebrow { color: var(--app-gold); }
+:root[data-color-mode=dark] .notif-meta > span { color: var(--app-muted); }
 :root[data-color-mode=dark] :is(.k-org-breadcrumb-link span,.k-org-card a span) { color: var(--app-ink); }
-:root[data-color-mode=dark] .financial-report-page table thead th { color: var(--app-ink); background: var(--app-subtle); }
+:root[data-color-mode=dark] .financial-report-page:not(.is-print-preview) table thead th { color: var(--app-ink); background: var(--app-subtle); }
+
+/* RSVP, Notifications, Organizations, Analytics, and Reports dark-mode coherence */
+:root[data-color-mode=dark] .dash-wrapper .rsvp-page { color: var(--app-ink); --ws-ink: var(--app-ink); --ws-muted: var(--app-muted); }
+:root[data-color-mode=dark] .dash-wrapper .rsvp-page :is(.rsvp-board,.rsvp-table-wrapper,.rsvp-select,.rsvp-wish-card,.rsvp-back-btn,.rsvp-return-btn,.rsvp-table tr,.rsvp-response-form :is(input,select,textarea)) { background: var(--app-surface); border-color: var(--app-border); color: var(--app-ink); }
+:root[data-color-mode=dark] .dash-wrapper .rsvp-page :is(.rsvp-back-btn,.rsvp-return-btn):hover { background: var(--app-hover); border-color: var(--app-gold); color: var(--ui-theme-gold-bright); }
+:root[data-color-mode=dark] .dash-wrapper .rsvp-page :is(.rsvp-guest-name,.rsvp-wishes-head h2,.rsvp-wish-quote,.rsvp-table td) { color: var(--app-ink); }
+:root[data-color-mode=dark] .dash-wrapper .rsvp-page :is(.rsvp-guest-phone,.rsvp-date-cell,.rsvp-kpi-label,.rsvp-kpi-note,.rsvp-wishes-head p,.rsvp-wish-footer,.rsvp-table td::before) { color: var(--app-muted); }
+:root[data-color-mode=dark] .dash-wrapper .rsvp-page .rsvp-table th { background: var(--app-subtle); color: var(--app-muted); border-color: var(--app-border); }
+:root[data-color-mode=dark] .dash-wrapper .rsvp-page .rsvp-table tbody tr:hover { background: var(--app-subtle); }
+:root[data-color-mode=dark] .dash-wrapper .rsvp-page :is(.rsvp-guest-avatar,.rsvp-wish-avatar) { background: var(--app-gold-soft); border-color: color-mix(in srgb, var(--app-gold) 40%, transparent); color: var(--ui-theme-gold-bright); }
+:root[data-color-mode=dark] .dash-wrapper .rsvp-page .rsvp-kpi-card { background: var(--app-surface); border-color: var(--app-border); border-top-color: var(--app-gold); }
+:root[data-color-mode=dark] .dash-wrapper .rsvp-page .rsvp-kpi-card.is-declined { border-top-color: var(--app-danger); }
+:root[data-color-mode=dark] .dash-wrapper .rsvp-page .rsvp-kpi-card.is-pending { border-top-color: var(--ui-theme-warning); }
+:root[data-color-mode=dark] .dash-wrapper .rsvp-page .rsvp-kpi-card.is-active { background: var(--app-gold-soft); border-color: var(--app-gold); }
+:root[data-color-mode=dark] .dash-wrapper .rsvp-page .rsvp-kpi-icon-pill { color: var(--app-gold); }
+:root[data-color-mode=dark] .dash-wrapper .rsvp-page .rsvp-kpi-card.is-declined .rsvp-kpi-icon-pill { color: var(--app-danger); }
+:root[data-color-mode=dark] .dash-wrapper .rsvp-page .rsvp-kpi-card.is-pending .rsvp-kpi-icon-pill { color: var(--ui-theme-warning); }
+
+:root[data-color-mode=dark] .dash-wrapper :is(.notif-stat,.notif-item,.notif-empty,.notif-alert) { background: var(--app-surface); border-color: var(--app-border); color: var(--app-ink); }
+:root[data-color-mode=dark] .dash-wrapper :is(.notif-stat strong,.notif-item-head strong) { color: var(--app-ink); }
+:root[data-color-mode=dark] .dash-wrapper :is(.notif-stat span,.notif-item p,.notif-meta) { color: var(--app-muted); }
+:root[data-color-mode=dark] .dash-wrapper .notif-bell,
+:root[data-color-mode=dark] .dash-wrapper .notif-action { background: var(--app-subtle); border-color: var(--app-control-border); color: var(--app-ink); }
+:root[data-color-mode=dark] .dash-wrapper .notif-badge { background: var(--app-gold-soft); color: var(--ui-theme-gold-bright); }
+:root[data-color-mode=dark] .dash-wrapper .notif-badge.is-sent,
+:root[data-color-mode=dark] .dash-wrapper .notif-badge.is-delivered { background: var(--ui-theme-success-soft); color: var(--ui-theme-success); }
+:root[data-color-mode=dark] .dash-wrapper .notif-badge.is-failed { background: var(--ui-theme-danger-soft); color: var(--app-danger); }
+:root[data-color-mode=dark] .dash-wrapper .notif-badge.is-read,
+:root[data-color-mode=dark] .dash-wrapper .notif-badge.is-cancelled { background: var(--app-subtle); color: var(--app-muted); }
+
+:root[data-color-mode=dark] .dash-wrapper .k-org-page { color: var(--app-ink); }
+:root[data-color-mode=dark] .dash-wrapper :is(.k-org-card-title) { color: var(--ui-theme-gold-bright); }
+:root[data-color-mode=dark] .dash-wrapper :is(.k-org-card-slug,.k-org-stat-pill) { color: var(--app-muted); }
+:root[data-color-mode=dark] .dash-wrapper .k-org-stat-pill { background: var(--app-subtle); border-color: var(--app-border); }
+:root[data-color-mode=dark] .dash-wrapper .k-org-btn-enter { background: var(--app-subtle); border-color: var(--app-border); color: var(--ui-theme-gold-bright); }
+:root[data-color-mode=dark] .dash-wrapper .k-org-btn-enter:hover { background: var(--app-accent); color: var(--app-on-accent); border-color: var(--app-accent); }
+:root[data-color-mode=dark] :is(.k-org-input,.k-org-modal-cancel-btn) { background: var(--app-subtle); border-color: var(--app-control-border); color: var(--app-ink); }
+
+:root[data-color-mode=dark] .dash-wrapper .attendance-analytics { --ws-surface: var(--app-surface); --ws-canvas: var(--app-canvas); --ws-border: var(--app-border); --ws-border-strong: var(--app-control-border); --ws-ink: var(--app-ink); --ws-muted: var(--app-muted); --ws-gold: var(--app-gold); }
+:root[data-color-mode=dark] .dash-wrapper .attendance-analytics th[scope="col"],
+:root[data-color-mode=dark] .dash-wrapper .attendance-analytics tbody tr:hover { background: var(--app-subtle); }
+
+:root[data-color-mode=dark] .dash-wrapper .enterprise-page { color: var(--app-ink); }
+:root[data-color-mode=dark] .dash-wrapper .enterprise-panel { background: var(--app-surface); border-color: var(--app-border); color: var(--app-ink); }
+:root[data-color-mode=dark] .dash-wrapper :is(.enterprise-head p,.enterprise-muted,.enterprise-form label) { color: var(--app-muted); }
+:root[data-color-mode=dark] .dash-wrapper .enterprise-form :is(input,select,textarea) { background: var(--app-subtle); border-color: var(--app-control-border); color: var(--app-ink); }
 
 /* Public marketing owns the same light/dark intent, without repainting artwork. */
 :root[data-color-mode=dark] .kp-marketing-shell {
@@ -213,15 +291,15 @@
   --kp-public-ink: var(--app-ink); --kp-public-muted: var(--app-muted); --kp-ink: var(--app-ink); --kp-muted: var(--app-muted);
   --kp-public-border: var(--app-border); --kp-border: var(--app-border);
   --kp-gold: var(--app-gold); --kp-gold-ink: var(--app-gold); --kp-gold-deep: var(--app-gold); --kp-public-gold-ink: var(--app-gold);
-  --kp-deep: #9eb890; --kp-deep-hover: #bfd4b2; --kp-brand: #9eb890; --kp-brand-hover: #bfd4b2;
+  --kp-deep: var(--app-accent); --kp-deep-hover: var(--app-accent-hover); --kp-brand: var(--app-accent); --kp-brand-hover: var(--app-accent-hover);
   --kp-focus: var(--app-focus);
   background: var(--app-canvas); color: var(--app-ink);
 }
-:root[data-color-mode=dark] .kp-marketing-shell .kp-landing { --kp-deep: var(--app-accent); --kp-deep-hover: #c9debb; --kp-emerald: var(--app-accent); --kp-emerald-deep: #c9debb; --kp-gold-ink: var(--app-gold); }
+:root[data-color-mode=dark] .kp-marketing-shell .kp-landing { --kp-deep: var(--app-accent); --kp-deep-hover: var(--app-accent-hover); --kp-emerald: var(--app-accent); --kp-emerald-deep: var(--app-accent-hover); --kp-gold-ink: var(--app-gold); }
 :root[data-color-mode=dark] .kp-marketing-shell .kp-landing { --kp-gold-text: var(--app-gold); }
 :root[data-color-mode=dark] .kp-marketing-shell .kp-mini-names { color: var(--app-gold); }
-:root[data-color-mode=dark] .kp-marketing-shell .public-demo-caption :is(a,button) { color: var(--app-gold); }
-:root[data-color-mode=dark] .kp-marketing-shell .kp-final { --kp-bg: #f5f4e9; color: #f5f4e9; }
+:root[data-color-mode=dark] .kp-marketing-shell .public-demo-caption :is(a,button):not(.public-demo-launch-btn) { color: var(--app-gold); }
+:root[data-color-mode=dark] .kp-marketing-shell .kp-final { --kp-bg: var(--app-ink); color: var(--app-ink); }
 :root[data-color-mode=dark] .kp-marketing-shell .kp-button { background: var(--app-accent); color: var(--app-on-accent); border-color: var(--app-accent); }
 :root[data-color-mode=dark] .kp-marketing-shell :is(.kp-header-inner,.kp-header--scrolled .kp-header-inner,.kp-mobile-dialog,.kp-mobile-inner,.kp-footer,.kp-price-card,.kp-design-card,.kp-trust-card,.kp-contact-card) { background: var(--app-surface); color: var(--app-ink); border-color: var(--app-border); }
 :root[data-color-mode=dark] .kp-marketing-shell :is(.kp-nav-link,.kp-brand,.kp-language button,.kp-menu-trigger,.kp-menu-close,.kp-mobile-dialog nav a) { color: var(--app-ink); }
@@ -247,13 +325,14 @@
 :root[data-color-mode=dark] .dash-wrapper :is(.delivery-metric-card .metric-label,.card-badge-header p) { color: var(--app-muted); }
 :root[data-color-mode=dark] .dash-wrapper :is(.delivery-unpublished-banner,.checkin-duplicate-banner) { background: var(--app-gold-soft); border-color: var(--app-gold); color: var(--app-gold); }
 :root[data-color-mode=dark] .dash-wrapper .delivery-unpublished-banner :is(h3,p) { color: var(--app-gold); }
-:root[data-color-mode=dark] .dash-wrapper :is(.wg-danger-btn,.ep-danger-btn,.exp-danger-btn,.wish-delete-btn) { background: #402826; color: var(--app-danger); border-color: #80504a; }
+:root[data-color-mode=dark] .dash-wrapper :is(.wg-danger-btn,.ep-danger-btn,.exp-danger-btn,.wish-delete-btn) { background: var(--ui-theme-danger-soft); color: var(--app-danger); border-color: color-mix(in srgb, var(--app-danger) 42%, transparent); }
 
 /* Theme financial controls on screen. Printed and exported paper stays white. */
 @media screen {
   .dash-wrapper .financial-report-page:not(.is-print-preview) { --report-ink: var(--app-ink); --report-muted: var(--app-muted); --report-line: var(--app-border); --report-paper: var(--app-surface); --report-green: var(--app-accent); --report-gold: var(--app-gold); }
   :root[data-color-mode=dark] .financial-report-page:not(.is-print-preview) :is(.financial-report-header h1,.report-section-heading h2,.report-money-card strong,.report-stat-card strong) { color: var(--app-ink); }
-  :root[data-color-mode=dark] .financial-report-page:not(.is-print-preview) :is(.report-summary-card,.owner-report-summary,.report-section,.report-action-btn,.owner-report-export-actions button) { background: var(--app-surface); color: var(--app-ink); border-color: var(--app-border); }
+  :root[data-color-mode=dark] .financial-report-page:not(.is-print-preview) :is(.report-summary-card,.owner-report-summary,.report-section,.report-action-btn,.report-action-btn.report-pdf-btn,.report-print-button,.owner-report-export-actions button) { background: var(--app-surface); color: var(--app-ink); border-color: var(--app-border); }
+  :root[data-color-mode=dark] .financial-report-page:not(.is-print-preview) .report-event-title { color: var(--app-gold); }
   :root[data-color-mode=dark] .financial-report-page:not(.is-print-preview) .owner-report-metric { background: var(--app-subtle); color: var(--app-ink); border-color: var(--app-border); }
   :root[data-color-mode=dark] .financial-report-page:not(.is-print-preview) :is(.owner-report-heading h2,.owner-report-metric strong,.report-section-heading strong,.stat-card>strong) { color: var(--app-ink); }
   :root[data-color-mode=dark] .financial-report-page:not(.is-print-preview) :is(.owner-report-heading p,.owner-report-metric span,.money-card>small) { color: var(--app-muted); }
@@ -263,7 +342,8 @@
 
 /* Shared date/time controls and catalog dialogs also render in portals. */
 :root[data-color-mode=dark] :is(.dash-wrapper,.k-modal-container) :is(.dp-trigger,.tp-trigger,.dp-dropdown,.tp-dropdown,.dp-nav-btn,.dp-cell,.dp-btn-today,.dp-btn-cancel,.tp-preset-card,.tp-btn-cancel,.tp-tab) { background: var(--app-subtle); color: var(--app-ink); border-color: var(--app-control-border); }
-:root[data-color-mode=dark] :is(.dash-wrapper,.k-modal-container) :is(.dp-value,.tp-value,.dp-month-year,.tp-label,.tp-section-label,.tp-preset-time,.tp-preset-desc) { color: var(--app-ink); }
+:root[data-color-mode=dark] :is(.dash-wrapper,.k-modal-container) :is(.dp-value,.tp-value,.dp-month-year,.tp-label,.tp-section-label,.tp-preset-time,.tp-preset-desc,.dp-placeholder,.tp-placeholder) { color: var(--app-ink); }
+:root[data-color-mode=dark] .invitation-studio .studio-section-select { color: var(--app-muted); }
 :root[data-color-mode=dark] :is(.dash-wrapper,.k-modal-container) :is(.dp-day.selected,.dp-btn-today,.tp-btn-confirm) { background: var(--app-accent); color: var(--app-on-accent); border-color: var(--app-accent); }
 :root[data-color-mode=dark] .tc-modal { --brand-text: var(--app-ink); --brand-text-muted: var(--app-muted); --brand-surface: var(--app-surface); --brand-border: var(--app-border); }
 :root[data-color-mode=dark] .tc-modal :is(.tc-filters button[aria-pressed=true],.tc-actions button) { background: var(--app-accent-soft); color: var(--app-ink); border-color: var(--app-control-border); }

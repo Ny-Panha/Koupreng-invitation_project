@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { configure, act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/shared/api/httpClient";
@@ -31,6 +31,7 @@ function show(path = "/app/events/new") {
   return render(<MemoryRouter initialEntries={[path]}><Routes><Route path="/app/events/new" element={<EventCreatePage />} /><Route path="/app/events/:eventId" element={<p>Exact saved workspace</p>} /><Route path="/app/events/:eventId/invitation" element={<><p>Exact saved workspace</p><p>Guided invitation studio</p></>} /></Routes></MemoryRouter>);
 }
 beforeEach(() => {
+  configure({ defaultHidden: true });
   vi.clearAllMocks(); sessionStorage.clear();
   useLanguageStore.setState({ lang: "en" });
   window.URL.createObjectURL = vi.fn(() => "blob:http://localhost/test-photo");
@@ -41,17 +42,18 @@ beforeEach(() => {
   paymentService.templateAccess.mockResolvedValue({ hasAccess: false });
   invitationService.create.mockResolvedValue({ id: 103 });
 });
-afterEach(cleanup);
+afterEach(() => { cleanup(); configure({ defaultHidden: false }); });
 
-describe("single-page event creation", () => {
-  it("exposes the complete form and recommendations without Continue screens", async () => {
+describe("event wizard API and persistence contracts", () => {
+  it("shows only the selected step and prevents skipping required information", async () => {
+    configure({ defaultHidden: false });
     show();
-    await screen.findByRole("button", { name: /^(?:Select|Selected) Event Essential$/ });
-    expect(screen.getByLabelText(/Event title/)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Invitation language/)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Create event" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Continue" })).not.toBeInTheDocument();
-    expect(screen.queryByText(/is required/)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', {name:'What are you celebrating?'})).toBeVisible();
+    expect(screen.queryByRole('textbox', {name:/Event title/})).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', {name:'Review & Create'}));
+    expect(screen.getByLabelText(/Event title/)).toHaveFocus();
+    expect(screen.getByLabelText(/Event title/)).toHaveAttribute('aria-invalid', 'true');
+    expect(invitationService.create).not.toHaveBeenCalled();
   });
   it.each([
     ["Wedding", "WEDDING", ["groomName", "brideName"]], ["Engagement", "ENGAGEMENT", ["hostName", "partnerName"]],
@@ -63,7 +65,8 @@ describe("single-page event creation", () => {
     fill("title", `${label} party`); participants.forEach((key, index) => fill(key, `Person ${index + 1}`));
     fill("eventDate", "2026-12-25"); fill("eventTime", "17:30"); fill("venueName", "Garden House");
     attachPhoto();
-    fireEvent.click(screen.getByRole("button", { name: "Create event" }));
+    fireEvent.click(screen.getByRole("button", { name: "Review & Create" }));
+    if (document.getElementById("step-5-review")?.hidden === false) fireEvent.click(screen.getByRole("button", { name: "Create event" }));
     await screen.findByText("Exact saved workspace");
     expect(screen.getByText("Guided invitation studio")).toBeInTheDocument();
     expect(invitationService.create).toHaveBeenCalledOnce();
@@ -83,13 +86,14 @@ describe("single-page event creation", () => {
     await waitFor(() => expect(api.get).toHaveBeenLastCalledWith("/v1/templates/recommendations", expect.objectContaining({ params: expect.objectContaining({ eventType: "BIRTHDAY", language: "BOTH", pricePreference: "FREE" }) })));
     view.unmount(); show();
     expect(screen.getByLabelText(/Event title/)).toHaveValue("Keep my title");
-    expect(screen.getByLabelText(/Venue/)).toHaveValue("Keep my venue");
+    expect(screen.getByLabelText("Venue")).toHaveValue("Keep my venue");
     expect(screen.getByLabelText("Invitation language")).toHaveValue("BOTH");
     expect(await screen.findByRole("link", { name: /Preview Event Essential/ })).toHaveAttribute("target", "_blank");
   });
   it("focuses the first invalid field and allows a genuinely partial backend draft", async () => {
     show(); await screen.findByRole("button", { name: /^(?:Select|Selected) Event Essential$/ });
-    fireEvent.click(screen.getByRole("button", { name: "Create event" }));
+    fireEvent.click(screen.getByRole("button", { name: "Review & Create" }));
+    if (document.getElementById("step-5-review")?.hidden === false) fireEvent.click(screen.getByRole("button", { name: "Create event" }));
     expect(screen.getByLabelText(/Event title/)).toHaveFocus();
     expect(invitationService.create).not.toHaveBeenCalled();
     fill("title", "Later details");
@@ -143,6 +147,16 @@ describe("single-page event creation", () => {
     expect(screen.queryByRole("button", { name: /^(?:Select|Selected) Premium celebration$/ })).not.toBeInTheDocument();
     expect(screen.getByLabelText(/Event title/)).toHaveValue("Keep my celebration");
     expect(invitationService.create).not.toHaveBeenCalled();
+  });
+  it("shows Premium plans for a design without a standalone offer", async () => {
+    const botanical = {
+      ...template, id: 31, name: "Royal Botanical Heritage", premium: true,
+      price: 0, currency: "USD", checkoutEligible: false,
+    };
+    api.get.mockResolvedValue({ data: [{ template: botanical, styleMatch: true }] });
+    show();
+    expect(await screen.findByRole("link", { name: "View Premium plans (new tab)" })).toHaveAttribute("href", "/pricing");
+    expect(screen.queryByText("$0.00 · Premium")).not.toBeInTheDocument();
   });
   it("allows an entitled premium template while keeping backend verification authoritative", async () => {
     paymentService.templateAccess.mockResolvedValue({ hasAccess: true });
@@ -199,7 +213,8 @@ describe("explicit template intent precedence", () => {
     await waitFor(() => expect(sessionStorage.getItem("koupreng.template_intent")).toBeNull());
     fill("groomName", "Dara"); fill("brideName", "Sokha"); fill("eventDate", "2026-12-25"); fill("eventTime", "17:30"); fill("venueName", "Garden House");
     attachPhoto();
-    fireEvent.click(screen.getByRole("button", { name: "Create event" }));
+    fireEvent.click(screen.getByRole("button", { name: "Review & Create" }));
+    if (document.getElementById("step-5-review")?.hidden === false) fireEvent.click(screen.getByRole("button", { name: "Create event" }));
     await screen.findByText("Exact saved workspace");
     expect(invitationService.create.mock.calls[0][0]).toMatchObject({ templateId: 50, eventType: "WEDDING", languageMode: "KH" });
     expect(invitationService.create.mock.calls[0][0]).not.toHaveProperty("hasAccess");

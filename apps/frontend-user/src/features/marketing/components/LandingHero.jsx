@@ -1,60 +1,116 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Check, Sparkles } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, Sparkles } from "lucide-react";
+import { Magnet, ShinyText, SplitText } from "@/shared/ui/vendor";
+import { KbachCornerOrnament, KouprengCrestMark } from "@/shared/ui/KouprengOrnaments";
+import AtelierBackdrop from "./AtelierBackdrop";
 import InvitationDemo from "./InvitationDemo";
-import { FadeContent } from "@/shared/ui/vendor";
 import "./LandingHero.css";
 
 export default function LandingHero({ copy }) {
+  const reduced = useReducedMotion();
+
   return (
     <section className="kp-hero kp-hero--live" aria-labelledby="kp-hero-title">
-      <FadeContent className="kp-hero-copy" duration={0.6}>
-        <div className="kp-hero-badge" role="text">
-          <Sparkles size={14} aria-hidden="true" />
-          <span>{copy("សំបុត្រអញ្ជើញមង្គលការឌីជីថល", "Digital wedding invitations, thoughtfully made")}</span>
-        </div>
-        <p className="kp-hero-category">{copy("សំបុត្រអញ្ជើញមង្គលការឌីជីថល", "Digital wedding invitations")}</p>
+      <AtelierBackdrop variant="hero" />
+
+      <motion.div
+        className="kp-hero-atelier-aura"
+        aria-hidden="true"
+        initial={reduced ? false : { opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={reduced ? { duration: 0 } : { duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+      >
+        <svg className="kp-hero-arch-ornament" viewBox="0 0 640 640" fill="none">
+          <path d="M96 580V290C96 164 196 64 320 64C444 64 544 164 544 290V580" stroke="currentColor" strokeWidth="1" />
+          <path d="M124 580V296C124 185 212 96 320 96C428 96 516 185 516 296V580" stroke="currentColor" strokeWidth="0.75" strokeDasharray="3 7" />
+          <path d="M320 34L333 56L358 64L333 72L320 94L307 72L282 64L307 56L320 34Z" stroke="currentColor" strokeWidth="1" />
+          <circle cx="320" cy="316" r="228" stroke="currentColor" strokeWidth="0.55" strokeOpacity="0.48" strokeDasharray="2 10" />
+        </svg>
+      </motion.div>
+
+      <div className="kp-hero-copy">
+        <motion.div
+          className="kp-hero-kicker"
+          initial={reduced ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={reduced ? { duration: 0 } : { duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <span className="kp-hero-kicker-crest" aria-hidden="true">
+            <KouprengCrestMark size={20} />
+          </span>
+          <ShinyText text={copy("គូព្រេង · ស្ទូឌីយ៉ូធៀបការឌីជីថលខ្មែរ", "Cambodian Digital Invitation Atelier")} speed={5.5} />
+        </motion.div>
+
         <h1 id="kp-hero-title">
-          <span>{copy("សំបុត្រអញ្ជើញដែលបង្ហាញ", "Invitations crafted")}</span>
-          <span>{copy("រឿងរ៉ាវរបស់អ្នក។", "around your story.")}</span>
+          <SplitText
+            text={copy(
+              "ធៀបការឌីជីថលដ៏ប្រណីត\nសម្រាប់ថ្ងៃសិរីមង្គលរបស់អ្នក។",
+              "Your Story.\nBeautifully Invited."
+            )}
+            trigger="mount"
+            delay={42}
+          />
         </h1>
-        <p className="kp-hero-lead">
+
+        <motion.p
+          className="kp-hero-lead"
+          initial={reduced ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={reduced ? { duration: 0 } : { duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+        >
           {copy(
-            "ជ្រើសរើសគំរូដែលពេញចិត្ត បញ្ចូលព័ត៌មានមង្គលការ និងផ្ញើតំណភ្ជាប់ទៅកាន់ភ្ញៀវដោយទំនុកចិត្ត។ គ្រប់គ្រងការឆ្លើយតបយ៉ាងងាយស្រួលនៅកន្លែងតែមួយ។",
-            "Choose a design, add your celebration details, and share one invitation. Keep your guests and their replies together."
+            "រៀបចំធៀបការខ្មែរ និងអង់គ្លេសយ៉ាងផ្ចិតផ្ចង់ បញ្ជូនតំណភ្ជាប់ជូនភ្ញៀវតាម Telegram ហើយតាមដានការឆ្លើយតបចូលរួមបានភ្លាមៗក្នុងកន្លែងតែមួយ។",
+            "Design bespoke Khmer & English invitations, deliver personal guest links through Telegram or web, and track every RSVP with calm editorial clarity."
           )}
-        </p>
-        <div className="kp-actions">
-          <Link to="/app/events/new" className="kp-button">
-            {copy("បង្កើតសន្លឹកការ", "Create invitation")}
-            <ArrowUpRight size={18} aria-hidden="true" />
+        </motion.p>
+
+        <motion.div
+          className="kp-actions"
+          initial={reduced ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={reduced ? { duration: 0 } : { duration: 0.55, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <Magnet strength={0.2} maxOffset={8}>
+            <Link to="/app/events/new" className="kp-button kp-button--hero">
+              <span>{copy("បង្កើតធៀបអញ្ជើញ", "Create invitation")}</span>
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </Link>
+          </Magnet>
+          <Link to="/templates" className="kp-button kp-button--outline kp-button--hero-secondary">
+            <Sparkles size={16} aria-hidden="true" />
+            <span>{copy("មើលគំរូធៀបអញ្ជើញ", "Explore templates")}</span>
           </Link>
-          <Link to="/templates" className="kp-text-link">
-            {copy("មើលគំរូសំបុត្រអញ្ជើញ", "Explore templates")}
-            <ArrowUpRight size={18} aria-hidden="true" />
-          </Link>
-        </div>
-        <p className="kp-hero-proof">
-          <Check size={16} aria-hidden="true" />
-          {copy("មើលគំរូភ្លាមៗ ដោយមិនបាច់ចុះឈ្មោះ", "Explore a real invitation before signing up")}
-        </p>
-        <div className="kp-hero-highlights" role="list" aria-label={copy("លក្ខណៈពិសេសចម្បង", "Core features")}>
-          <div className="kp-hero-highlight-item" role="listitem">
-            <span className="kp-hero-highlight-dot" aria-hidden="true" />
-            <span>{copy("ផ្ញើតាម Telegram & Messenger", "Share via Telegram & Messenger")}</span>
+        </motion.div>
+
+        <dl className="kp-hero-ledger" aria-label={copy("លក្ខណៈពិសេសចម្បង", "Core capabilities")}>
+          <div className="kp-hero-ledger-item">
+            <dt>{copy("ភាសាគាំទ្រ", "Bilingual")}</dt>
+            <dd>{copy("ខ្មែរ និងអង់គ្លេស", "Khmer & English")}</dd>
           </div>
-          <div className="kp-hero-highlight-item" role="listitem">
-            <span className="kp-hero-highlight-dot" aria-hidden="true" />
-            <span>{copy("តាមដានចម្លើយ RSVP ងាយស្រួល", "Track guest RSVP replies")}</span>
+          <div className="kp-hero-ledger-item">
+            <dt>{copy("ការផ្ញើធៀប", "Delivery")}</dt>
+            <dd>{copy("Telegram & តំណភ្ជាប់ផ្ទាល់", "Telegram & Web")}</dd>
           </div>
-          <div className="kp-hero-highlight-item" role="listitem">
-            <span className="kp-hero-highlight-dot" aria-hidden="true" />
-            <span>{copy("មើលគំរូសំបុត្រអញ្ជើញ", "Explore invitation designs")}</span>
+          <div className="kp-hero-ledger-item">
+            <dt>{copy("តាមដានភ្ញៀវ", "Guest RSVP")}</dt>
+            <dd>{copy("ដឹងចំនួនចូលរួមភ្លាមៗ", "Real-time replies")}</dd>
           </div>
-        </div>
-      </FadeContent>
-      <div className="kp-hero-live-art">
-        <InvitationDemo copy={copy} />
+        </dl>
       </div>
+
+      <motion.div
+        className="kp-hero-live-art"
+        initial={reduced ? false : { opacity: 0, y: 18, scale: 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={reduced ? { duration: 0 } : { duration: 0.72, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+      >
+        <div className="kp-hero-stage-card">
+          <KbachCornerOrnament corner="top-left" size={30} className="kp-hero-stage-corner kp-hero-stage-corner--tl" />
+          <KbachCornerOrnament corner="bottom-right" size={30} className="kp-hero-stage-corner kp-hero-stage-corner--br" />
+          <InvitationDemo copy={copy} />
+        </div>
+      </motion.div>
     </section>
   );
 }

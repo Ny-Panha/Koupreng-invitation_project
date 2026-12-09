@@ -187,12 +187,12 @@ test("home pricing/help and the guest fixture lead to real destinations without 
   const requests = [];
   page.on("request", request => requests.push(request.url()));
   await page.goto("/");
-  await expect(page.locator(".kp-guest-demo-note")).toContainText("demonstration");
+  await expect(page.locator(".kp-guest-demo-note")).toContainText("names and responses below are sample data");
   await page.getByRole("button", { name: "Pending", exact: true }).click();
   await expect(page.locator(".kp-guest-demo tbody tr")).toHaveCount(1);
   await expect(page.locator(".kp-collection .kp-design-card")).toHaveCount(catalog.length);
   await expect(page.locator(".kp-collection .kp-design-card a").first()).toHaveAttribute("href", /silk-heritage/);
-  await page.locator(".kp-pricing-preview").getByRole("link", { name: "Understand packages & access" }).click();
+  await page.locator(".kp-pricing-preview").getByRole("link", { name: "Compare all packages" }).click();
   await expect(page).toHaveURL(/\/pricing$/);
   await page.goto("/");
   await page.locator(".kp-help-preview").getByRole("link", { name: "Contact the team" }).click();

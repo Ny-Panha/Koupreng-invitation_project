@@ -41,6 +41,8 @@ public class OpenApiConfig {
             "/api/v1/payway/callback",
             "/api/v1/payway/return",
             "/api/v1/payway/cancel"
+            ,"/api/v1/telegram/experience/{context}/session"
+            ,"/api/v1/telegram/experience/{context}/config"
     );
 
     private static final Map<String, String> SPECIAL_OPERATION_SUMMARIES = Map.ofEntries(

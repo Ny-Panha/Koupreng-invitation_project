@@ -1,0 +1,24 @@
+User navigation centering — 25 November 2026
+
+Centered the four owner navigation links in the viewport with equal flexible
+columns for the logo and account controls. Profile text can shrink without
+overlapping the menu. The existing mobile navigation breakpoint is preserved.
+Only apps/frontend-user/src/layouts/OwnerExperience.css changed for this request.
+
+Verification commands and results:
+- npm --prefix apps/frontend-user test -- src/layouts/components/HostNav.test.jsx
+  PASS: 1 file, 5 tests, 13.11s. Output: tests.log.
+- npm --prefix apps/frontend-user run build
+  PASS: exit 0, Vite 3.75s. Output: build.log.
+- node output/user-nav-center/check.cjs
+  PASS: 18 English/Khmer viewport combinations at 1920, 1440, 1280, 1201,
+  1200, 1024, 768, 390 and 320px. Desktop group center within 1px of viewport
+  center, no overlap with either side, no document overflow. Mobile menu retained.
+  Chromium using mocked authentication/API data and a long account name.
+- git diff --check
+  PASS.
+
+Evidence: before-1440-km.png, after-{en,km}-*.png and results.json.
+1440px Khmer screenshot visually inspected. No live account/backend or physical
+device certification claimed. No dependency, route, authorization or data changes.
+No commit, push or deployment performed.

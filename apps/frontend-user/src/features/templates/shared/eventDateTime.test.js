@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { absoluteInstant, calendarMonth, countdownParts, formatEventDate, formatNumerals, resolveEvent, shiftMonth, wallTimeToInstant } from './eventDateTime';
+import { absoluteInstant, calendarMonth, countdownParts, formatEventDate, formatKhmerLunarDate, formatNumerals, resolveEvent, shiftMonth, wallTimeToInstant } from './eventDateTime';
 import { buildEventCalendar } from './eventCalendarExport';
 import { publicInvitationToDraft } from '../../wedding-builder/utils/invitationDraftAdapter';
 import { draftToTemplate } from '../../wedding-builder/utils/draftToTemplate';
@@ -55,6 +55,26 @@ describe('localized Gregorian calendar', () => {
     expect(formatEventDate('2026-12-05', false, 'khmer', { weekday: 'long' })).toBe('ថ្ងៃសៅរ៍ ទី៥ ខែធ្នូ ឆ្នាំ២០២៦');
     expect(formatEventDate('2026-12-05', false, 'latin', { day: undefined })).toBe('ខែធ្នូ ឆ្នាំ2026');
     expect(formatEventDate('bad')).toBe(''); expect(calendarMonth('bad')).toEqual([]);
+  });
+});
+
+describe('traditional Khmer wedding date', () => {
+  it('matches the formal invitation wording for the reference date', () => {
+    expect(formatKhmerLunarDate('2026-12-03')).toBe('ត្រូវហ្នឹងថ្ងៃព្រហស្បតិ៍ ៩រោច ខែកត្តិក ឆ្នាំមមី អដ្ឋស័ក ពុទ្ធសករាជ ២៥៧០');
+  });
+  it.each([
+    ['2026-11-24', '១៥កើត ខែកត្តិក'],
+    ['2026-11-25', '១រោច ខែកត្តិក'],
+    ['2026-12-24', '១៥កើត ខែមិគសិរ'],
+    ['2023-07-05', '៣រោច ខែបឋមាសាឍ'],
+    ['2023-08-01', '១៥កើត ខែទុតិយាសាឍ'],
+    ['2026-04-13', 'ឆ្នាំម្សាញ់ សប្តស័ក'],
+    ['2026-04-16', 'ឆ្នាំមមី អដ្ឋស័ក'],
+  ])('resolves %s across lunar phases, months, and year changes', (date, wording) => {
+    expect(formatKhmerLunarDate(date)).toContain(wording);
+  });
+  it.each(['', '2026-02-29', '03/12/2026'])('omits lunar wording when the stored date is invalid or missing (%s)', date => {
+    expect(formatKhmerLunarDate(date)).toBe('');
   });
 });
 

@@ -37,7 +37,7 @@ test('actual create, guided edit, reload, publish, public RSVP and attendance to
   await page.getByRole('textbox',{ name:'Venue',exact:true }).fill('Fictional garden'); await page.getByLabel('Address (optional)').fill('Fictional Phnom Penh address');
   await page.getByRole('button',{ name:/^Select .*Event Essential$/ }).click();
   await page.getByRole('button',{ name:'Create event',exact:true }).click();
-  await expect(page).toHaveURL(/\/app\/events\/\d+\/invitation\?mode=guided/);
+  await expect(page).toHaveURL(/\/app\/events\/\d+\/invitation/);
   await expect(page.getByRole('navigation',{ name:'Creation steps' })).toBeVisible();
   const id=page.url().match(/events\/(\d+)/)[1];
   await page.getByLabel('Event title',{ exact:false }).fill('Phase 7 saved fictional birthday');

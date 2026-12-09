@@ -1,0 +1,165 @@
+package com.koupreng.backend.template.application;
+
+import com.koupreng.backend.shared.exception.ApiException;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class CreativeTemplateContractTests {
+    private static final String VALID = """
+            {"schemaVersion":1,"rendererMode":"creative","theme":{"background":"#f7f3e9"},
+             "host":{"accent":true,"visibility":true},"components":[
+               {"id":"heading","type":"HEADING","props":{"binding":"guest.name"},
+                "hostCanHide":true,"motion":{"preset":"rise","duration":600,"trigger":"open"}},
+               {"id":"details","type":"EVENT_DETAILS","props":{}}
+             ]}
+            """;
+
+    @Test
+    void draftMayBeEmptyButPublicationRequiresAComponent() {
+        var blank = CreativeTemplateContract.emptyDocument();
+        CreativeTemplateContract.validate(blank, false, (kind, url) -> false);
+        assertThatThrownBy(() -> CreativeTemplateContract.validate(blank, true, (kind, url) -> false))
+                .isInstanceOf(ApiException.class);
+    }
+
+    @Test
+    void acceptsTypedBindingsAndRejectsUnknownFieldsAndTypes() {
+        CreativeTemplateContract.validate(CreativeTemplateContract.read(VALID), true, (kind, url) -> false);
+        for (String invalid : java.util.List.of(
+                VALID.replace("guest.name", "guest.email"),
+                VALID.replace("EVENT_DETAILS", "UNSUPPORTED"),
+                VALID.replace("background", "unknownProperty"),
+                VALID.replace("\"details\"", "\"heading\""),
+                VALID.replace("\"details\"", "\"constructor\""))) {
+            assertThatThrownBy(() -> CreativeTemplateContract.validate(CreativeTemplateContract.read(invalid), true, (kind, url) -> false))
+                    .isInstanceOf(ApiException.class);
+        }
+    }
+
+    @Test
+    void onlyAllowsAssetUrlsAcceptedByTheLibrary() {
+        var document = CreativeTemplateContract.read("""
+                {"schemaVersion":1,"rendererMode":"creative","theme":{},"components":[
+                  {"id":"ornament","type":"CUSTOM_IMAGE","props":{"alt":"Ornament","asset":"/creative-assets/jasmine.webp"}}
+                ]}
+                """);
+        CreativeTemplateContract.validate(document, true, (kind, url) -> "image".equals(kind) && CreativeTemplateContract.isBuiltInImage(url));
+        assertThatThrownBy(() -> CreativeTemplateContract.validate(document, true, (kind, url) -> false))
+                .isInstanceOf(ApiException.class);
+    }
+
+    @Test
+    void validatesGateArtworkAndKeepsOldOpeningDocumentsReadable() {
+        var document = CreativeTemplateContract.emptyDocument();
+        var opening = document.putObject("opening").put("enabled", true).put("artwork", "/creative-assets/garden-envelope.webp");
+        CreativeTemplateContract.validate(document, false, (kind, url) -> CreativeTemplateContract.isBuiltInImage(url));
+
+        opening.put("style", "ceremonial-gate").put("gateArtwork", "/creative-assets/ceremonial-gate.webp");
+        CreativeTemplateContract.validate(document, false, (kind, url) -> CreativeTemplateContract.isBuiltInImage(url));
+
+        opening.put("style", "unsupported");
+        assertThatThrownBy(() -> CreativeTemplateContract.validate(document, false, (kind, url) -> true))
+                .isInstanceOfSatisfying(ApiException.class, error -> assertThat(error.getDetails()).containsEntry("path", "opening.style"));
+    }
+
+    @Test
+    void validatesPalaceStageTimingLayerUrlsAndMonogramOptions() {
+        String palace = """
+                {"schemaVersion":1,"rendererMode":"creative","theme":{},
+                 "opening":{"enabled":true,"style":"palace-editorial","duration":8000},"components":[
+                   {"id":"stage","type":"PALACE_STAGE","props":{"doorAngle":78,"doorStart":18,"doorEnd":42,"musicVolume":45,
+                     "gardenEffects":true,"flowerCanopy":"/creative-assets/pink-palace-rose-canopy.webp",
+                     "buttonArtwork":"/creative-assets/pink-palace-open-plate.webp"},"children":[
+                     {"id":"left","type":"PALACE_LAYER","props":{"slot":"door-left","asset":"/creative-assets/pink-palace-door-left.webp"}},
+                     {"id":"mark","type":"PALACE_MONOGRAM","props":{"layout":"intertwined","firstRotation":-8}}
+                   ]}
+                 ]}
+                """;
+        CreativeTemplateContract.validate(CreativeTemplateContract.read(palace), true,
+                (kind, url) -> "image".equals(kind) && CreativeTemplateContract.isBuiltInImage(url));
+        for (String invalid : java.util.List.of(
+                palace.replace("\"doorAngle\":78", "\"doorAngle\":900"),
+                palace.replace("\"duration\":8000", "\"duration\":90000"),
+                palace.replace("/creative-assets/pink-palace-door-left.webp", "javascript:unsafe()"),
+                palace.replace("pink-palace-open-plate.webp", "missing-plate.webp"),
+                palace.replace("\"gardenEffects\":true", "\"gardenEffects\":\"true\""),
+                palace.replace("intertwined", "unknown-layout"),
+                palace.replace("\"mark\"", "\"left\""))) {
+            assertThatThrownBy(() -> CreativeTemplateContract.validate(CreativeTemplateContract.read(invalid), true,
+                    (kind, url) -> "image".equals(kind) && CreativeTemplateContract.isBuiltInImage(url)))
+                    .isInstanceOf(ApiException.class);
+        }
+    }
+
+    @Test
+    void enforcesTierAndPublishedFieldPermissions() {
+        String allowed = """
+                {"creativeOverrides":{"accent":"#008080","hidden":["heading"]}}
+                """;
+        CreativeTemplateContract.validateOverrides(allowed, VALID, true);
+        assertThatThrownBy(() -> CreativeTemplateContract.validateOverrides(allowed, VALID, false))
+                .isInstanceOfSatisfying(ApiException.class, error -> assertThat(error.getStatus()).isEqualTo(HttpStatus.FORBIDDEN));
+        assertThatThrownBy(() -> CreativeTemplateContract.validateOverrides(allowed.replace("heading", "details"), VALID, true))
+                .isInstanceOf(ApiException.class);
+        assertThatThrownBy(() -> CreativeTemplateContract.validateOverrides("{\"creativeOverrides\":{\"motion\":false}}", VALID, true))
+                .isInstanceOfSatisfying(ApiException.class, error -> assertThat(error.getStatus()).isEqualTo(HttpStatus.FORBIDDEN));
+    }
+
+    @Test
+    void validatesMultiStageExperienceFlowAndExtendedOpeningControls() {
+        String multiStage = """
+                {
+                  "schemaVersion":1,
+                  "rendererMode":"creative",
+                  "theme":{"background":"#f7f3e9","color":"#272b24","accent":"#705822","font":"serif"},
+                  "experience":{
+                    "activeStage":"opening",
+                    "flow":[
+                      {"id":"cover","type":"COVER","order":0},
+                      {"id":"opening","type":"OPENING_TRANSITION","order":1},
+                      {"id":"content","type":"INVITATION_CONTENT","order":2}
+                    ]
+                  },
+                  "opening":{
+                    "enabled":true,
+                    "style":"ceremonial-gate",
+                    "duration":1600,
+                    "delay":150,
+                    "stagger":80,
+                    "easing":"ease-out",
+                    "coverExit":"gate-split",
+                    "contentEntrance":"rise",
+                    "particleEffect":"gold-dust",
+                    "reducedMotionFallback":"instant",
+                    "audioOnOpen":true,
+                    "audioUrl":"/uploads/ceremony-theme.mp3"
+                  },
+                  "components":[
+                    {"id":"cover1","type":"HERO_COVER","stage":"cover","props":{}},
+                    {"id":"details1","type":"EVENT_DETAILS","stage":"content","props":{}}
+                  ]
+                }
+                """;
+        CreativeTemplateContract.validate(
+                CreativeTemplateContract.read(multiStage),
+                true,
+                (kind, url) -> "audio".equals(kind) && url.startsWith("/uploads/")
+        );
+
+        for (String invalid : java.util.List.of(
+                multiStage.replace("\"activeStage\":\"opening\"", "\"activeStage\":\"invalid-stage\""),
+                multiStage.replace("\"coverExit\":\"gate-split\"", "\"coverExit\":\"teleport\""),
+                multiStage.replace("\"stagger\":80", "\"stagger\":5000"),
+                multiStage.replace("\"stage\":\"cover\"", "\"stage\":\"opening\"")
+        )) {
+            assertThatThrownBy(() -> CreativeTemplateContract.validate(
+                    CreativeTemplateContract.read(invalid),
+                    true,
+                    (kind, url) -> true
+            )).isInstanceOf(ApiException.class);
+        }
+    }
+}

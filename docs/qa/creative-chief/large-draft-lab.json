@@ -1,0 +1,9 @@
+{
+  "components": 75,
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "reconnectAndRenderMs": 1415,
+  "repetitions": 1
+}

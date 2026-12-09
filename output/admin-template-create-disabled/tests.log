@@ -1,0 +1,13 @@
+
+> frontend-admin@0.0.0 test
+> vitest run src/shared/ui/AdminUI.test.jsx
+
+
+ RUN  v4.1.11 D:/sana/Koupreng-invitation_project/apps/frontend-admin
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  08:27:49
+   Duration  21.79s (transform 402ms, setup 8.57s, import 1.14s, tests 86ms, environment 11.11s)
+

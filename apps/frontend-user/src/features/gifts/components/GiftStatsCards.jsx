@@ -5,6 +5,8 @@ import {
     IoWalletOutline,
 } from "react-icons/io5";
 import { budgetMoney } from "@/features/budget/currencyTotals";
+import { addMoney } from '@/shared/utils/money';
+import './GiftInsights.css';
 
 export function GiftStatsCards({ gifts = [], t }) {
     const groups = gifts.reduce((result, gift, index) => {
@@ -14,14 +16,14 @@ export function GiftStatsCards({ gifts = [], t }) {
             ? `guest:${gift.guestId}`
             : `gift:${gift.id ?? index}`;
         const group = result[currency] ||= { total: 0, contributors: new Map() };
-        group.total += amount;
-        group.contributors.set(contributorKey, (group.contributors.get(contributorKey) || 0) + amount);
+        group.total = addMoney(group.total, amount);
+        group.contributors.set(contributorKey, addMoney(group.contributors.get(contributorKey) || 0, amount));
         return result;
     }, {});
     const contributorCount = new Set(gifts.map((gift, index) => gift.guestId != null
         ? `guest:${gift.guestId}`
         : `gift:${gift.id ?? index}`)).size;
-    const amountText = (kind) => Object.entries(groups).map(([currency, group]) => {
+    const amountParts = (kind) => Object.entries(groups).map(([currency, group]) => {
         const contributorAmounts = [...group.contributors.values()];
         const value = kind === "total"
             ? group.total
@@ -30,16 +32,19 @@ export function GiftStatsCards({ gifts = [], t }) {
                 : Math.max(...contributorAmounts);
         if (Object.keys(groups).length === 1 && currency === "USD") return `$${value.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
         return budgetMoney(value, currency);
-    }).join(" · ") || "$0";
+    });
+    const renderAmount = (kind) => {
+        const parts = amountParts(kind);
+        if (!parts.length) return "$0";
+        if (parts.length === 1) return parts[0];
+        return parts.map((part) => <span className="wg-sum-currency-line" key={part}>{part}</span>);
+    };
 
     return (
-        <div className="wg-summary">
-            <div className="wg-sum-card wg-sum-total">
-                <div className="wg-sum-icon"><IoWalletOutline aria-hidden="true" /></div>
-                <div>
-                    <span className="wg-sum-label">{t ? t("sumTotal") : "Total Gifts"}</span>
-                    <span className="wg-sum-value">{amountText("total")}</span>
-                </div>
+        <div className="wg-summary gift-insights">
+            <div className="gift-balance">
+                <span className="gift-balance-title"><IoWalletOutline aria-hidden="true" />{t ? t("sumTotal") : "Total Gifts"}</span>
+                <div className="gift-currency-totals">{Object.entries(groups).map(([currency, group]) => <div className="gift-currency-total" key={currency}><span>{currency}</span><strong>{Number(group.total).toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></div>)}</div>
             </div>
             <div className="wg-sum-card">
                 <div className="wg-sum-icon"><IoPeopleOutline aria-hidden="true" /></div>
@@ -52,14 +57,14 @@ export function GiftStatsCards({ gifts = [], t }) {
                 <div className="wg-sum-icon"><IoStatsChartOutline aria-hidden="true" /></div>
                 <div>
                     <span className="wg-sum-label">{t ? t("sumAverage") : "Average"}</span>
-                    <span className="wg-sum-value">{amountText("average")}</span>
+                    <span className="wg-sum-value wg-sum-value--stacked">{renderAmount("average")}</span>
                 </div>
             </div>
             <div className="wg-sum-card">
                 <div className="wg-sum-icon"><IoStarOutline aria-hidden="true" /></div>
                 <div>
                     <span className="wg-sum-label">{t ? t("sumMax") : "Highest"}</span>
-                    <span className="wg-sum-value">{amountText("max")}</span>
+                    <span className="wg-sum-value wg-sum-value--stacked">{renderAmount("max")}</span>
                 </div>
             </div>
         </div>

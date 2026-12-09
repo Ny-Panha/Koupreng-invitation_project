@@ -2,9 +2,22 @@ import { useMemo } from "react";
 import { Users, Armchair, Send, CheckCircle2 } from "lucide-react";
 import { SEND_STATUS } from "../model/guestConstants";
 
+function statCountOrUnavailable(value) {
+  if (value === null || value === undefined || value === "") return "—";
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : "—";
+}
+
 export default function GuestStats({ guests = [], summary, t }) {
   const stats = useMemo(() => {
-    if (summary) return { totalCount: summary.guestRecords, totalSeats: summary.reservedSeats, sentCount: summary.markedSentRecords, respondedCount: summary.respondedRecords };
+    if (summary) {
+      return {
+        totalCount: statCountOrUnavailable(summary.guestRecords),
+        totalSeats: statCountOrUnavailable(summary.reservedSeats),
+        sentCount: statCountOrUnavailable(summary.markedSentRecords),
+        respondedCount: statCountOrUnavailable(summary.respondedRecords),
+      };
+    }
     let totalCount = 0;
     let totalSeats = 0;
     let sentCount = 0;
@@ -40,7 +53,7 @@ export default function GuestStats({ guests = [], summary, t }) {
     <section className="pe-summary-grid" aria-label="Guest list statistics">
       <article className="pe-summary-card group">
         <div className="pe-summary-card-inner">
-          <div className="pe-summary-icon-wrap text-[#B98B42] bg-[#B98B42]/10">
+          <div className="pe-summary-icon-wrap pe-summary-icon-gold">
             <Users size={18} aria-hidden="true" />
           </div>
           <div className="pe-summary-details">
@@ -52,7 +65,7 @@ export default function GuestStats({ guests = [], summary, t }) {
 
       <article className="pe-summary-card group">
         <div className="pe-summary-card-inner">
-          <div className="pe-summary-icon-wrap text-emerald-700 bg-emerald-500/10">
+          <div className="pe-summary-icon-wrap pe-summary-icon-action">
             <Armchair size={18} aria-hidden="true" />
           </div>
           <div className="pe-summary-details">
@@ -64,7 +77,7 @@ export default function GuestStats({ guests = [], summary, t }) {
 
       <article className="pe-summary-card group">
         <div className="pe-summary-card-inner">
-          <div className="pe-summary-icon-wrap text-sky-700 bg-sky-500/10">
+          <div className="pe-summary-icon-wrap pe-summary-icon-info">
             <Send size={18} aria-hidden="true" />
           </div>
           <div className="pe-summary-details">
@@ -76,7 +89,7 @@ export default function GuestStats({ guests = [], summary, t }) {
 
       <article className="pe-summary-card group">
         <div className="pe-summary-card-inner">
-          <div className="pe-summary-icon-wrap text-teal-700 bg-teal-500/10">
+          <div className="pe-summary-icon-wrap pe-summary-icon-success">
             <CheckCircle2 size={18} aria-hidden="true" />
           </div>
           <div className="pe-summary-details">

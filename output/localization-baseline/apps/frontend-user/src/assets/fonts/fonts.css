@@ -1,0 +1,18 @@
+
+:root {
+  font-family: 'Noto Sans Khmer', 'DM Sans', sans-serif;
+  --font-dm-sans: 'DM Sans', sans-serif;
+  --font-montserrat: 'Montserrat', sans-serif;
+  --font-noto-sans-khmer: 'Noto Sans Khmer', sans-serif;
+  --font-khmer-title: 'Moul', 'Noto Sans Khmer', serif;
+  --font-khmer-section: 'Koulen', 'Moul', 'Noto Sans Khmer', sans-serif;
+  --font-khmer-heading: var(--font-khmer-section);
+  --font-khmer-body: 'Battambang', 'Noto Sans Khmer', sans-serif;
+  --font-ui: 'Kantumruy Pro', 'Noto Sans Khmer', sans-serif;
+  --font-english-romantic: 'Cormorant Garamond', Georgia, serif;
+  --font-romantic-en: var(--font-english-romantic);
+  --font-kh-title: 'Moul', 'Noto Sans Khmer', serif;
+  --font-kh-heading: 'Koulen', 'Noto Sans Khmer', sans-serif;
+  --font-kh-body: 'Battambang', 'Noto Sans Khmer', serif;
+  --font-en-romantic: 'Cormorant Garamond', Georgia, serif;
+}

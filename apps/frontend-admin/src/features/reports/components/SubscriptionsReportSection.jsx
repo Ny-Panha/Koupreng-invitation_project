@@ -13,6 +13,10 @@ export default function SubscriptionsReportSection({
         className="report-kpis"
         aria-label={reportText("activeSubscriptions", lang)}
       >
+        <ReportKpi label={lang === "en" ? "Paid subscriptions" : "ការជាវដែលបានបង់ប្រាក់"}
+          value={report.filteredSummary.paidSubscriptions} tone="cyan" />
+        <ReportKpi label={lang === "en" ? "Complimentary grants" : "សិទ្ធិឥតគិតថ្លៃ"}
+          value={report.filteredSummary.complimentaryGrants} tone="neutral" />
         {(report.filteredSummary.subscriptionTiers || []).map((tier) => (
           <ReportKpi
             key={tier.tier}
@@ -23,9 +27,6 @@ export default function SubscriptionsReportSection({
           />
         ))}
       </section>
-      <p className="report-scope-note">
-        {reportText("transitionsUnavailable", lang)}
-      </p>
       {children}
       <ReportLedger report={report} lang={lang} {...props} />
     </div>

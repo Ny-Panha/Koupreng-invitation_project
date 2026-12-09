@@ -34,7 +34,6 @@ export default function GuestsRsvpCheckinSection({
           />
         ))}
       </section>
-      <p className="report-scope-note">{reportText("guestPrivacy", lang)}</p>
       {children}
       <ReportLedger report={report} lang={lang} {...props} />
     </div>

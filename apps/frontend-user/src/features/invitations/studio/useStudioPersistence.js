@@ -2,9 +2,10 @@ import { feedback } from "@/shared/feedback/feedback";
 import { useContext, useEffect, useRef, useState } from "react";
 import { UNSAFE_NavigationContext } from "react-router-dom";
 import { registerUnsavedHistoryGuard } from "@/shared/navigation/unsavedHistoryGuard";
+import { readStudioRecovery, writeStudioRecovery } from './studioRecovery';
 
 // One writer per mounted editor. A completion only acknowledges the snapshot it sent.
-export function useStudioPersistence({ value, onRestore, persist, enabled, initialSaved = true, delay = 1500, english = true }) {
+export function useStudioPersistence({ value, onRestore, persist, enabled, initialSaved = true, delay = 1500, english = true, recoveryKey, recoverySource }) {
   const navigation = useContext(UNSAFE_NavigationContext);
   const serialized = JSON.stringify(value);
   const initial = useRef(serialized);
@@ -31,6 +32,22 @@ export function useStudioPersistence({ value, onRestore, persist, enabled, initi
   const [state, setState] = useState({ phase: initialSaved ? "saved" : "unsaved", error: "", version: 0 });
   latest.current = { serialized, persist };
   const dirty = serialized !== acknowledged.current;
+  const acknowledgedSource = useRef(recoverySource || value);
+  const [recovery, setRecovery] = useState(() => readStudioRecovery(recoveryKey, recoverySource || value));
+  useEffect(() => {
+    if (!recoveryKey || recovery || !enabled) return;
+    const timer = setTimeout(() => {
+      try {
+        if (!dirty) sessionStorage.removeItem(recoveryKey);
+        else writeStudioRecovery(recoveryKey, acknowledgedSource.current, JSON.parse(serialized));
+      } catch { /* Server saving remains available when browser storage is blocked. */ }
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [serialized, dirty, enabled, recoveryKey, recovery, state.version]);
+  const discardRecovery = () => {
+    try { if (recoveryKey) sessionStorage.removeItem(recoveryKey); } catch { /* Optional session recovery. */ }
+    setRecovery(null);
+  };
 
   useEffect(() => {
     mounted.current = true;
@@ -59,7 +76,12 @@ export function useStudioPersistence({ value, onRestore, persist, enabled, initi
         const result = await latest.current.persist(options);
         if (!result?.synced) throw Object.assign(new Error(result?.error || copy.current.failed), result?.failure || {}, { status: result?.status });
         if (!mounted.current) return false;
-        acknowledged.current = snapshot;
+        const nextAcknowledged = typeof result.acknowledge === "function" ? JSON.stringify(result.acknowledge(JSON.parse(snapshot))) : snapshot;
+        acknowledged.current = nextAcknowledged;
+        acknowledgedSource.current = result.recoverySource || JSON.parse(nextAcknowledged);
+        if (typeof result.acknowledge === "function" && latest.current.serialized === snapshot) {
+          latest.current.serialized = nextAcknowledged;
+        }
         if (mounted.current) setState(s => ({ phase: "saved", error: "", version: s.version + 1 }));
         return true;
       } catch (error) {
@@ -131,7 +153,11 @@ export function useStudioPersistence({ value, onRestore, persist, enabled, initi
     h.index = index;
     onRestore(JSON.parse(h.entries[index]));
   }
-  return { dirty, savedValue: acknowledged.current ? JSON.parse(acknowledged.current) : null, version: state.version, phase: state.phase === "saved" && dirty ? "unsaved" : state.phase, error: state.error, failure: state.failure,
+  return { dirty, recovery, discardRecovery, restoreRecovery: () => {
+    if (!recovery?.compatible || !enabled || running.current) return;
+    onRestore({ ...JSON.parse(recovery.value), ...(value.accessPassword ? { accessPassword: value.accessPassword } : {}) });
+    discardRecovery();
+  }, savedValue: acknowledged.current ? JSON.parse(acknowledged.current) : null, version: state.version, phase: state.phase === "saved" && dirty ? "unsaved" : state.phase, error: state.error, failure: state.failure,
     save, flush, undo: () => restore(history.current.index - 1), redo: () => restore(history.current.index + 1),
     canUndo: (history.current.index > 0 || history.current.entries[history.current.index] !== serialized) && state.phase !== "saving",
     canRedo: history.current.index < history.current.entries.length - 1 && state.phase !== "saving",

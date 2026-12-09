@@ -16,7 +16,7 @@ describe('eventPlaceholders', () => {
   });
 
   it('supports all core event types', () => {
-    const types = ['WEDDING', 'ENGAGEMENT', 'BIRTHDAY', 'ANNIVERSARY', 'CORPORATE', 'OTHER'];
+    const types = ['WEDDING', 'ENGAGEMENT', 'BIRTHDAY', 'HOUSEWARMING', 'ANNIVERSARY', 'CORPORATE', 'OTHER'];
     for (const type of types) {
       const km = getEventExamples(type, 'km');
       const en = getEventExamples(type, 'en');

@@ -1,18 +1,65 @@
-export default function RsvpComposition({ dashboard, en }) {
-  const rows = [
-    ['attending', en ? 'Attending' : 'ចូលរួម', 'success'],
-    ['declined', en ? 'Declined' : 'មិនចូលរួម', 'muted'],
-    ['maybe', en ? 'Maybe' : 'ប្រហែល', 'info'],
-    ['pending', en ? 'Awaiting reply' : 'រង់ចាំការឆ្លើយតប', 'warning'],
-  ].map(([key,label,tone])=>({key,label,tone,value:dashboard?.[key]}));
-  const known = value => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
-  const total = dashboard?.totalGuests;
-  const complete = known(total) && rows.every(row=>known(row.value)) && rows.reduce((sum,row)=>sum+row.value,0)===total;
-  return <section className="workspace-section overview-rsvp" aria-labelledby="overview-rsvp-title" data-source="GET /api/v1/invitations/:id/dashboard">
-    <div className="workspace-section-heading"><h2 id="overview-rsvp-title">{en ? 'Guest responses' : 'ការឆ្លើយតបរបស់ភ្ញៀវ'}</h2></div>
-    <p className="workspace-muted">{en ? 'Current response status of guest records.' : 'ស្ថានភាពឆ្លើយតបបច្ចុប្បន្ននៃកំណត់ត្រាភ្ញៀវ។'}</p>
-    {complete && total>0 ? <div className="overview-response-track" aria-hidden="true">{rows.map(row=><span key={row.key} className={`response-${row.tone}`} style={{width:`${row.value/total*100}%`}} />)}</div>
-      : <p className="overview-response-empty">{complete && total===0 ? (en ? 'Add guests to start tracking responses.' : 'បន្ថែមភ្ញៀវដើម្បីតាមដានការឆ្លើយតប។') : (en ? 'A complete response breakdown is unavailable.' : 'មិនមានទិន្នន័យឆ្លើយតបពេញលេញ។')}</p>}
-    <dl className="overview-response-legend">{rows.map(row=><div key={row.key} data-source={row.key}><dt><span aria-hidden="true" className={`response-dot response-${row.tone}`} />{row.label}</dt><dd>{known(row.value) ? `${row.value}${complete && total>0 ? ` (${Math.round(row.value/total*100)}%)` : ''}` : (en ? 'Unavailable' : 'មិនមានទិន្នន័យ')}</dd></div>)}</dl>
-  </section>;
+import { Link, useNavigate } from 'react-router-dom';
+import { eventPath } from '@/features/events/workspace/eventRoutes';
+import DataChart from '@/shared/charts/DataChart';
+import { chartValue, isFiniteNonNegativeInt } from '@/shared/charts/chartFormat';
+import { recordedRsvpStatuses } from './dashboardData';
+
+export default function RsvpComposition({ dashboard, en, eventId }) {
+  const navigate = useNavigate();
+  const rsvpPath = eventPath(eventId, 'rsvp');
+  const { rows, total } = recordedRsvpStatuses(dashboard, en);
+  const pending = dashboard?.pending;
+
+  return (
+    <section className="workspace-section overview-rsvp" aria-label={en ? 'Guest responses' : 'ការឆ្លើយតបរបស់ភ្ញៀវ'}>
+      <DataChart
+        kind="donut"
+        title={en ? 'Guest responses' : 'ការឆ្លើយតបរបស់ភ្ញៀវ'}
+        description={en ? 'Recorded RSVP responses by status' : 'កំណត់ត្រា RSVP តាមស្ថានភាពឆ្លើយតប'}
+        rows={total === null ? [] : rows}
+        onSelect={(key) => {
+          const status = rows.find((row) => row.key === key)?.status;
+          if (status) navigate(`${rsvpPath}?status=${status}`);
+        }}
+        centerLabel={en ? 'Responses' : 'ការឆ្លើយតប'}
+        emptyMessage={total === 0
+          ? (en ? 'No RSVP responses yet.' : 'មិនទាន់មានការឆ្លើយតប RSVP។')
+          : (en ? 'A complete response breakdown is unavailable.' : 'មិនមានទិន្នន័យឆ្លើយតបពេញលេញ។')}
+        actions={<Link to={rsvpPath} className="workspace-text-link">{en ? 'Open RSVP' : 'មើល RSVP'}</Link>}
+      />
+      <dl className="overview-response-legend">
+        <div>
+          <dt><Link to={`${rsvpPath}?status=PENDING`}>{en ? 'Awaiting reply' : 'រង់ចាំការឆ្លើយតប'}</Link></dt>
+          <dd>{isFiniteNonNegativeInt(pending) ? chartValue(pending, undefined, en ? 'en' : 'km') : (en ? 'Unavailable' : 'មិនមានទិន្នន័យ')}</dd>
+        </div>
+      </dl>
+    </section>
+  );
+}
+
+export function CheckInProgress({ summary, eventId, en }) {
+  const total = summary?.totalGuests;
+  const checkedIn = summary?.checkedIn ?? summary?.totalCheckedIn;
+  const known = isFiniteNonNegativeInt(checkedIn) && isFiniteNonNegativeInt(total) && checkedIn <= total;
+  return (
+    <section className="workspace-section overview-check-in">
+      <DataChart
+        kind="gauge"
+        title={en ? 'Check-in progress' : 'វឌ្ឍនភាពកត់ត្រាវត្តមាន'}
+        description={en ? 'Guest records checked in' : 'កំណត់ត្រាភ្ញៀវដែលបានកត់វត្តមាន'}
+        gauge={{
+          value: known ? checkedIn : null,
+          total: known ? total : null,
+          label: en ? 'Check-in progress' : 'វឌ្ឍនភាពកត់ត្រាវត្តមាន',
+          numeratorLabel: en ? 'Checked in' : 'បានចូលរួម',
+          denominatorLabel: en ? 'Guest records' : 'ភ្ញៀវសរុប',
+          tone: 'gold',
+        }}
+        emptyMessage={known && total === 0
+          ? (en ? 'No guests to check in yet.' : 'មិនទាន់មានភ្ញៀវសម្រាប់កត់ត្រាវត្តមាន។')
+          : (en ? 'Check-in progress is unavailable.' : 'មិនមានទិន្នន័យវឌ្ឍនភាពវត្តមាន។')}
+        actions={<Link to={eventPath(eventId, 'check-in')} className="workspace-text-link">{en ? 'Open check-in' : 'ទៅកត់ត្រាវត្តមាន'}</Link>}
+      />
+    </section>
+  );
 }

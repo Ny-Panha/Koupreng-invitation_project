@@ -1,5 +1,6 @@
 import { isPublicCatalogTemplate, matchesTemplateSearch, requiresTemplateAccess, templateCategory } from "../model/catalogPolicy";
-import { publicTemplateImage } from "../model/publicTemplateImage";
+import TemplateFirstPageStage from "../components/TemplateFirstPageStage";
+import TemplateQuickPreviewModal from "../components/TemplateQuickPreviewModal";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -9,7 +10,6 @@ import {
   IoCloseCircleOutline,
   IoDiamondOutline,
   IoEyeOutline,
-  IoImageOutline,
   IoSearchOutline,
   IoSparkles,
 } from "react-icons/io5";
@@ -19,8 +19,12 @@ import { paymentService } from "@/features/payments/paymentService";
 import { useBackendMessages } from "@/shared/i18n/useBackendMessages";
 import { CardGridSkeleton } from "@/shared/ui/LoadingState";
 import { feedback } from '@/shared/feedback/feedback';
+import { presentTemplate } from "../model/templatePresentation";
 import { templateIdentity, templatePriceLabel, templateUsePath } from "../model/templateIdentity";
+import { useAuth } from "@/features/auth/hooks/useAuth";
 import "./BrowseTemplates.css";
+
+const PAGE_SIZE = 12;
 
 function formatTemplateDescription(description) {
   if (!description) return "";
@@ -32,15 +36,15 @@ function formatTemplateDescription(description) {
         return parsed.blessingMessage.trim();
       }
       if (parsed.invitationTitle && typeof parsed.invitationTitle === "string" && parsed.invitationTitle.trim()) {
-        return `${parsed.invitationTitle} — គំរូសំបុត្រអញ្ជើញឌីជីថលបែបប្រណិត`;
+        return `${parsed.invitationTitle} — គំរូធៀបអញ្ជើញឌីជីថលបែបប្រណីត`;
       }
       if (parsed.groomName && parsed.brideName) {
-        return `គំរូសំបុត្រអញ្ជើញមង្គលការ ${parsed.groomName} & ${parsed.brideName}`;
+        return `គំរូធៀបអញ្ជើញមង្គលការ ${parsed.groomName} & ${parsed.brideName}`;
       }
       if (parsed.description && typeof parsed.description === "string" && parsed.description.trim()) {
         return parsed.description.trim();
       }
-      return "គំរូសំបុត្រអញ្ជើញមង្គលការបែបប្រពៃណីខ្មែរ រចនាបទស្រស់ស្អាតនិងទំនើប";
+      return "គំរូធៀបអញ្ជើញមង្គលការបែបប្រពៃណីខ្មែរ រចនាបទស្រស់ស្អាត និងទំនើប";
     } catch {
       return str;
     }
@@ -48,53 +52,162 @@ function formatTemplateDescription(description) {
   return str;
 }
 
+function matchesLangFilter(tpl, langFilter) {
+  if (!langFilter || langFilter === "ALL") return true;
+  const supported = Array.isArray(tpl?.supportedLanguages)
+    ? tpl.supportedLanguages.map((item) => String(item).toUpperCase())
+    : [];
+  const mode = String(tpl?.languageMode || "").toUpperCase();
+  if (langFilter === "BOTH") {
+    return mode === "BOTH" || supported.includes("BOTH") || (supported.includes("KH") && supported.includes("EN"));
+  }
+  if (langFilter === "KH") {
+    return mode === "KH" || mode === "BOTH" || supported.includes("KH") || supported.includes("BOTH") || (!mode && !supported.length);
+  }
+  if (langFilter === "EN") {
+    return mode === "EN" || mode === "BOTH" || supported.includes("EN") || supported.includes("BOTH");
+  }
+  return true;
+}
+
 export default function BrowseTemplatesFeature() {
   const { lang, text: t } = useBackendMessages("templates");
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedTemplate = searchParams.get("template");
   const [templates, setTemplates] = useState([]);
+  const [serverStats, setServerStats] = useState(null);
+  const [serverTotal, setServerTotal] = useState(null);
+  const [usingServerBrowse, setUsingServerBrowse] = useState(false);
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
-  const [activeCategory, setActiveCategory] = useState("ALL");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [quickPreviewTemplate, setQuickPreviewTemplate] = useState(null);
+  const activeCategory = searchParams.get("category") || "ALL";
+  const langFilter = searchParams.get("langFilter") || "ALL";
+  const sortBy = searchParams.get("sort") || "curated";
+  const searchQuery = searchParams.get("q") || "";
+  const [page, setPage] = useState(0);
+
+  const setCatalogFilter = (key, value, replace = false) => {
+    const next = new URLSearchParams(searchParams);
+    if (!value || (key === "category" && value === "ALL") || (key === "langFilter" && value === "ALL") || (key === "sort" && value === "curated")) {
+      next.delete(key);
+    } else {
+      next.set(key, value);
+    }
+    setPage(0);
+    setSearchParams(next, { replace, preventScrollReset: true });
+  };
+  const setActiveCategory = value => setCatalogFilter("category", value);
+  const setLangFilter = value => setCatalogFilter("langFilter", value);
+  const setSortBy = value => setCatalogFilter("sort", value);
+  const setSearchQuery = value => setCatalogFilter("q", value, true);
 
   const categories = useMemo(() => [
     { id: "ALL", label: t("catAll") || (lang === "en" ? "All" : "ទាំងអស់") },
-    { id: "PAID", label: lang === "en" ? "Paid Templates" : "បានទិញរួច (Paid)" },
-    { id: "FREE", label: t("catFree") || (lang === "en" ? "Free" : "ឥតគិតថ្លៃ (Free)") },
-    { id: "PREMIUM", label: t("catPremium") || "Premium" },
-    { id: "MODERN", label: t("catModern") || (lang === "en" ? "Modern" : "សម័យទំនើប (Modern)") },
-    { id: "TRADITIONAL", label: t("catTraditional") || (lang === "en" ? "Traditional" : "ប្រពៃណីខ្មែរ (Traditional)") },
-    { id: "FLORAL", label: t("catFloral") || (lang === "en" ? "Floral" : "ផ្កាភ្ញី (Floral)") },
-    { id: "LUXURY", label: t("catLuxury") || (lang === "en" ? "Luxury" : "ប្រណិត (Luxury)") },
-    { id: "MINIMALIST", label: t("catMinimalist") || (lang === "en" ? "Minimalist" : "បែបសាមញ្ញ (Minimalist)") },
+    { id: "PAID", label: lang === "en" ? "Paid Templates" : "បានទិញរួច" },
+    { id: "FREE", label: t("catFree") || (lang === "en" ? "Free" : "ឥតគិតថ្លៃ") },
+    { id: "PREMIUM", label: t("catPremium") || (lang === "en" ? "Premium" : "ប្រណីត") },
+    { id: "MODERN", label: t("catModern") || (lang === "en" ? "Modern" : "សម័យទំនើប") },
+    { id: "TRADITIONAL", label: t("catTraditional") || (lang === "en" ? "Traditional" : "ប្រពៃណីខ្មែរ") },
+    { id: "FLORAL", label: t("catFloral") || (lang === "en" ? "Floral" : "ផ្កាភ្ញី") },
+    { id: "LUXURY", label: t("catLuxury") || (lang === "en" ? "Luxury" : "ប្រណីត") },
+    { id: "MINIMALIST", label: t("catMinimalist") || (lang === "en" ? "Minimalist" : "បែបសាមញ្ញ") },
   ], [lang, t]);
 
   useEffect(() => {
+    const unsubscribe = typeof templateCatalogService?.subscribe === "function"
+      ? templateCatalogService.subscribe(() => { setPage(0); setRevision(value => value + 1); })
+      : () => {};
+    const revalidateOnFocus = () => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      if (typeof templateCatalogService?.checkVersion === "function") {
+        void templateCatalogService.checkVersion().catch(() => {});
+      }
+    };
+    window.addEventListener("focus", revalidateOnFocus);
+    document.addEventListener("visibilitychange", revalidateOnFocus);
+    return () => {
+      unsubscribe();
+      window.removeEventListener("focus", revalidateOnFocus);
+      document.removeEventListener("visibilitychange", revalidateOnFocus);
+    };
+  }, []);
+
+  useEffect(() => {
     let active = true;
-    setLoading(true);
-    templateCatalogService
-      .list({ force: revision > 0 })
-      .then((items) => {
-        if (active) {
-          setTemplates((items || []).filter(isPublicCatalogTemplate));
+    const isLoadMore = page > 0 && usingServerBrowse;
+    if (isLoadMore) setLoadingMore(true);
+    else setLoading(true);
+
+    const canServerBrowse = typeof templateCatalogService.browse === "function"
+      && !selectedTemplate
+      && activeCategory !== "PAID";
+
+    if (canServerBrowse) {
+      const serverTier = activeCategory === "FREE" ? "FREE" : activeCategory === "PREMIUM" ? "PREMIUM" : undefined;
+      const serverCategory = !["ALL", "FREE", "PREMIUM", "PAID"].includes(activeCategory) ? activeCategory : undefined;
+      templateCatalogService
+        .browse({
+          q: searchQuery.trim() || undefined,
+          category: serverCategory,
+          tier: serverTier,
+          lang: langFilter !== "ALL" ? langFilter : undefined,
+          sort: sortBy,
+          page,
+          size: PAGE_SIZE,
+        })
+        .then((res) => {
+          if (!active) return;
+          const incoming = (res?.items || []).filter(isPublicCatalogTemplate);
+          setUsingServerBrowse(true);
+          setServerStats(res?.stats || null);
+          setServerTotal(res?.total ?? incoming.length);
+          setTemplates(prev => (page > 0 ? [...prev, ...incoming.filter(item => !prev.some(p => p.id === item.id))] : incoming));
           setError("");
-        }
-      })
-      .catch((err) => {
-        if (active) {
-          setError(err.message || (t("error") || "មិនអាចទាញយកគំរូសំបុត្រអញ្ជើញបានទេ"));
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+        })
+        .catch((err) => {
+          if (active) {
+            setError(err.message || (t("error") || "មិនអាចផ្ទុកគំរូធៀបអញ្ជើញបានទេ"));
+          }
+        })
+        .finally(() => {
+          if (active) {
+            setLoading(false);
+            setLoadingMore(false);
+          }
+        });
+    } else {
+      templateCatalogService
+        .list({ force: revision > 0 })
+        .then((items) => {
+          if (active) {
+            setUsingServerBrowse(false);
+            setServerStats(null);
+            setServerTotal(null);
+            setTemplates((items || []).filter(isPublicCatalogTemplate));
+            setError("");
+          }
+        })
+        .catch((err) => {
+          if (active) {
+            setError(err.message || (t("error") || "មិនអាចផ្ទុកគំរូធៀបអញ្ជើញបានទេ"));
+          }
+        })
+        .finally(() => {
+          if (active) {
+            setLoading(false);
+            setLoadingMore(false);
+          }
+        });
+    }
     return () => {
       active = false;
     };
-  }, [t, revision]);
+  }, [t, revision, activeCategory, langFilter, sortBy, searchQuery, page, selectedTemplate, usingServerBrowse]);
 
   const [paidIds, setPaidIds] = useState(new Set());
 
@@ -127,17 +240,17 @@ export default function BrowseTemplatesFeature() {
       TRADITIONAL: lang === "en" ? "Traditional" : "ប្រពៃណីខ្មែរ",
       MINIMALIST: lang === "en" ? "Minimalist" : "បែបសាមញ្ញ",
       FLORAL: lang === "en" ? "Floral" : "ផ្កាភ្ញី",
-      LUXURY: lang === "en" ? "Luxury" : "ប្រណិត",
+      LUXURY: lang === "en" ? "Luxury" : "ប្រណីត",
       OTHER: lang === "en" ? "Other" : "ផ្សេងៗ",
     };
     return labels[category] || category;
   }, [lang]);
 
   const filteredTemplates = useMemo(() => {
-    return templates.filter((tpl) => {
+    if (usingServerBrowse) return templates;
+    const list = templates.filter((tpl) => {
       if (selectedTemplate && ![tpl.code, tpl.slug, String(tpl.id)].includes(selectedTemplate)) return false;
       const prem = isPremium(tpl);
-      // Category filter
       if (activeCategory === "PAID" && !(prem && isUnlocked(tpl))) return false;
       if (activeCategory === "FREE" && prem) return false;
       if (activeCategory === "PREMIUM" && !prem) return false;
@@ -147,19 +260,32 @@ export default function BrowseTemplatesFeature() {
       ) {
         return false;
       }
-
+      if (!matchesLangFilter(tpl, langFilter)) return false;
       if (!matchesTemplateSearch(tpl, searchQuery)) return false;
-
       return true;
     });
-  }, [templates, activeCategory, searchQuery, isPremium, isUnlocked, selectedTemplate]);
+    if (sortBy === "name-asc") {
+      return [...list].sort((a, b) => (a.name || "").localeCompare(b.name || "", lang === "km" ? "km" : "en"));
+    }
+    if (sortBy === "name-desc") {
+      return [...list].sort((a, b) => (b.name || "").localeCompare(a.name || "", lang === "km" ? "km" : "en"));
+    }
+    return list;
+  }, [usingServerBrowse, templates, activeCategory, searchQuery, langFilter, sortBy, isPremium, isUnlocked, selectedTemplate, lang]);
 
   const stats = useMemo(() => {
+    if (serverStats) {
+      return {
+        total: serverStats.total ?? templates.length,
+        free: serverStats.free ?? 0,
+        premium: serverStats.premium ?? 0,
+      };
+    }
     const total = templates.length;
     const free = templates.filter((t) => !isPremium(t)).length;
     const premium = templates.filter((t) => isPremium(t)).length;
     return { total, free, premium };
-  }, [templates, isPremium]);
+  }, [serverStats, templates, isPremium]);
 
   const handleSelect = async (template) => {
     if (!isPublicCatalogTemplate(template)) return;
@@ -190,6 +316,9 @@ export default function BrowseTemplatesFeature() {
     navigate(`/templates/browse/${encodeURIComponent(tplId)}`);
   };
 
+  const totalResultsCount = usingServerBrowse && serverTotal != null ? serverTotal : filteredTemplates.length;
+  const hasMore = usingServerBrowse && templates.length < totalResultsCount;
+
   return (
     <main className="dash-main pe-guests-page pe-templates-browse-page">
       {/* Header */}
@@ -210,17 +339,17 @@ export default function BrowseTemplatesFeature() {
           <span>{t("statTotal")}</span>
           <strong>{stats.total}</strong>
         </article>
-        <article className="pe-summary-card">
-          <span style={{ color: "#0f766e" }}>{t("statFree")}</span>
-          <strong style={{ color: "#0f766e" }}>{stats.free}</strong>
+        <article className="pe-summary-card pe-summary-card--free">
+          <span>{t("statFree")}</span>
+          <strong>{stats.free}</strong>
         </article>
-        <article className="pe-summary-card">
-          <span style={{ color: "var(--brand-primary)" }}>{t("statPremium")}</span>
-          <strong style={{ color: "var(--brand-primary)" }}>{stats.premium}</strong>
+        <article className="pe-summary-card pe-summary-card--premium">
+          <span>{t("statPremium")}</span>
+          <strong>{stats.premium}</strong>
         </article>
         <article className="pe-summary-card">
           <span>{t("statResults")}</span>
-          <strong>{filteredTemplates.length}</strong>
+          <strong>{totalResultsCount}</strong>
         </article>
       </section>
 
@@ -242,30 +371,57 @@ export default function BrowseTemplatesFeature() {
           ))}
         </div>
 
-        <div className="tb-search-wrap">
-          <IoSearchOutline aria-hidden="true" />
-          <input
-            type="text"
-            aria-label={t("searchPlaceholder")}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={t("searchPlaceholder")}
-            className="tb-search-input"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              className="tb-search-clear-btn"
-              onClick={() => setSearchQuery("")}
-              aria-label={lang === "en" ? "Clear search" : "សម្អាតការស្វែងរក"}
-            >
-              <IoCloseCircleOutline aria-hidden="true" />
-            </button>
-          )}
+        <div className="tb-toolbar-controls">
+          <div className="tb-search-wrap">
+            <IoSearchOutline aria-hidden="true" />
+            <input
+              type="text"
+              aria-label={t("searchPlaceholder")}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t("searchPlaceholder")}
+              className="tb-search-input"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="tb-search-clear-btn"
+                onClick={() => setSearchQuery("")}
+                aria-label={lang === "en" ? "Clear search" : "សម្អាតការស្វែងរក"}
+              >
+                <IoCloseCircleOutline aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          <select
+            aria-label={lang === "en" ? "Filter by language" : "ចម្រាញ់តាមភាសា"}
+            value={langFilter}
+            onChange={(e) => setLangFilter(e.target.value)}
+            className="tb-select"
+          >
+            <option value="ALL">{lang === "en" ? "All languages" : "គ្រប់ភាសា"}</option>
+            <option value="BOTH">KM + EN</option>
+            <option value="KH">{lang === "en" ? "Khmer" : "ខ្មែរ"}</option>
+            <option value="EN">{lang === "en" ? "English" : "អង់គ្លេស"}</option>
+          </select>
+
+          <select
+            aria-label={lang === "en" ? "Sort templates" : "តម្រៀបគំរូ"}
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="tb-select"
+          >
+            <option value="curated">{lang === "en" ? "Curated" : "លំនាំដើម"}</option>
+            <option value="newest">{lang === "en" ? "Newest" : "ថ្មីបំផុត"}</option>
+            <option value="name-asc">{lang === "en" ? "Name A–Z" : "ឈ្មោះ A–Z"}</option>
+            <option value="name-desc">{lang === "en" ? "Name Z–A" : "ឈ្មោះ Z–A"}</option>
+          </select>
         </div>
       </section>
 
       {/* Content Grid */}
+      {!loading && !error && <p className="tp-catalog-status" role="status">{lang === "en" ? `${totalResultsCount} designs` : `គំរូ ${totalResultsCount}`}</p>}
       {loading ? (
         <CardGridSkeleton variant="template" />
       ) : error ? (
@@ -278,79 +434,114 @@ export default function BrowseTemplatesFeature() {
           </p>
         </div>
       ) : (
-        <section className="tb-grid">
-          {filteredTemplates.map((template) => (
-            <article key={template.id} className="tb-card">
-              {/* Media Preview */}
-              <div className="tb-card-media">
-                <div className="tb-card-badges">
-                  {isPremium(template) && isUnlocked(template) ? (
-                    <span className="tb-badge tb-badge--unlocked">
-                      {lang === "en" ? "Purchased" : "បានទិញរួច"}
-                    </span>
-                  ) : (
-                    <span className={`tb-badge tb-badge--${isPremium(template) ? "premium" : "free"}`}>
-                      {isPremium(template) ? (lang === "en" ? "Premium" : "ប្រណិត") : (lang === "en" ? "Free" : "ឥតគិតថ្លៃ")}
-                    </span>
-                  )}
-                  {template.category && (
-                    <span className="tb-badge tb-badge--cat">{categoryLabel(template)}</span>
-                  )}
-                </div>
-
-                {template.thumbnailUrl ? (
-                  <img className="tb-card-thumb" {...publicTemplateImage(template.thumbnailUrl)} alt={template.name} loading="lazy" />
-                ) : (
-                  <div className="tb-card-empty-thumb">
-                    <IoImageOutline style={{ fontSize: "2.4rem" }} />
-                    <span style={{ fontSize: "0.75rem" }}>{t("fallbackCard")}</span>
+        <>
+          <section className="tb-grid">
+            {filteredTemplates.map((template, index) => (
+              <article key={template.id} className="tb-card" data-template={templateIdentity(template)}>
+                {/* Media Preview */}
+                <div className="tb-card-media">
+                  <div className="tb-card-first-page">
+                    <TemplateFirstPageStage
+                      template={template}
+                      lang={lang}
+                      compact
+                      priority={index < 3}
+                      framed={false}
+                      label={`${template.name} — ${lang === "en" ? "First page preview" : "ទំព័រដំបូងនៃធៀបអញ្ជើញ"}`}
+                    />
                   </div>
-                )}
-              </div>
-
-              {/* Body Info */}
-              <div className="tb-card-body">
-                <h3 className="tb-card-title">{template.name}</h3>
-                {template.description && (
-                  <p className="tb-card-desc">{formatTemplateDescription(template.description)}</p>
-                )}
-
-                {/* Actions */}
-                <div className="tb-card-actions">
-                  <button
-                    type="button"
-                    onClick={() => handleSelect(template)}
-                    className="tb-btn tb-btn--primary"
-                  >
-                    {isPremium(template) && !isUnlocked(template) ? (
-                      <>
-                        <IoDiamondOutline />
-                        <span>{template.checkoutEligible && templatePriceLabel(template, lang)
-                          ? `${lang === "en" ? "Buy design" : "ទិញគំរូ"} (${templatePriceLabel(template, lang)})`
-                          : (lang === "en" ? "View pricing — price unavailable" : "មើលតម្លៃ — មិនមានតម្លៃគំរូ")}</span>
-                      </>
-                    ) : (
-                      <>
-                        <IoAddOutline />
-                        <span>{lang === "en" ? "Use Template" : "ជ្រើសរើស"}</span>
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handlePreview(template)}
-                    className="tb-btn tb-btn--preview"
-                    title={t("previewTitle")}
-                  >
-                    <IoEyeOutline />
-                    <span>{lang === "en" ? "Preview" : "មើលគំរូ"}</span>
-                  </button>
                 </div>
-              </div>
-            </article>
-          ))}
-        </section>
+
+                {/* Body Info */}
+                <div className="tb-card-body">
+                  <div className="tb-card-badges">
+                    {isPremium(template) && isUnlocked(template) ? (
+                      <span className="tb-badge tb-badge--unlocked">
+                        {lang === "en" ? "Purchased" : "បានទិញរួច"}
+                      </span>
+                    ) : (
+                      <span className={`tb-badge tb-badge--${isPremium(template) ? "premium" : "free"}`}>
+                        {isPremium(template) ? (lang === "en" ? "Premium" : "ប្រណីត") : (lang === "en" ? "Free" : "ឥតគិតថ្លៃ")}
+                      </span>
+                    )}
+                    {template.category && (
+                      <span className="tb-badge tb-badge--cat">{categoryLabel(template)}</span>
+                    )}
+                  </div>
+                  <h3 className="tb-card-title">{template.name}</h3>
+                  {template.description && (
+                    <p className="tb-card-desc">{formatTemplateDescription(template.description)}</p>
+                  )}
+
+                  {/* Actions */}
+                  <div className="tb-card-actions">
+                    <button
+                      type="button"
+                      onClick={() => handleSelect(template)}
+                      className="tb-btn tb-btn--primary"
+                    >
+                      {isPremium(template) && !isUnlocked(template) ? (
+                        <>
+                          <IoDiamondOutline />
+                          <span>{template.checkoutEligible && templatePriceLabel(template, lang)
+                            ? `${lang === "en" ? "Buy design" : "ទិញគំរូ"} (${templatePriceLabel(template, lang)})`
+                            : (lang === "en" ? "View pricing — price unavailable" : "មើលតម្លៃ — មិនមានតម្លៃគំរូ")}</span>
+                        </>
+                      ) : (
+                        <>
+                          <IoAddOutline />
+                          <span>{lang === "en" ? "Use Template" : "ជ្រើសរើស"}</span>
+                        </>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handlePreview(template)}
+                      className="tb-btn tb-btn--preview"
+                      title={t("previewTitle")}
+                    >
+                      <IoEyeOutline />
+                      <span>{lang === "en" ? "Preview" : "មើលគំរូ"}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setQuickPreviewTemplate(presentTemplate(template, lang, true))}
+                      className="tb-btn tb-btn--quick"
+                      title={lang === "en" ? "Interactive quick preview" : "មើលរហ័ស"}
+                    >
+                      <span>{lang === "en" ? "Quick view" : "មើលរហ័ស"}</span>
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </section>
+          {hasMore && (
+            <div className="tb-load-more">
+              <button
+                type="button"
+                className="tb-btn tb-btn--preview"
+                disabled={loadingMore}
+                onClick={() => setPage((p) => p + 1)}
+              >
+                {loadingMore
+                  ? (lang === "en" ? "Loading…" : "កំពុងផ្ទុក…")
+                  : (lang === "en" ? `Load more (${totalResultsCount - templates.length} remaining)` : `បង្ហាញបន្ថែម (${totalResultsCount - templates.length} ទៀត)`)}
+              </button>
+            </div>
+          )}
+        </>
+      )}
+
+      {quickPreviewTemplate && (
+        <TemplateQuickPreviewModal
+          template={quickPreviewTemplate}
+          lang={lang}
+          isAuthenticated={isAuthenticated}
+          onClose={() => setQuickPreviewTemplate(null)}
+        />
       )}
     </main>
   );

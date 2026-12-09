@@ -15,7 +15,6 @@ const service = vi.hoisted(() => ({
   exportManagementReport: vi.fn(),
 }));
 vi.mock("../../shared/api/adminService", () => ({ default: service }));
-import { reportGroups, workspaceText } from "./reportWorkspace";
 import AdminReportsPage from "../../pages/reports/AdminReportsPage";
 import {
   AdminLanguageProvider,
@@ -112,13 +111,6 @@ function openExports() {
   fireEvent.click(screen.getByRole("button", { name: "Export report", exact: true }));
 }
 async function chooseReport(code) {
-  const group = reportGroups.find((item) => item.codes.includes(code));
-  fireEvent.click(
-    screen.getByRole("button", {
-      name: workspaceText(group.key, "en"),
-      exact: true,
-    }),
-  );
   fireEvent.click(
     await screen.findByRole("button", { name: code, exact: true }),
   );
@@ -384,7 +376,7 @@ describe("active Reports route", () => {
     ).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Use Khmer" }));
     expect(
-      screen.getByRole("heading", { name: "របាយការណ៍ និងវិភាគ" }),
+      screen.getByRole("heading", { name: "របាយការណ៍ និងការវិភាគ" }),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /ព័ត៌មានលម្អិត #1/ }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();

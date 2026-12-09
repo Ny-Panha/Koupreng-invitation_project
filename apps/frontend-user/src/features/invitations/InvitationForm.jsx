@@ -1,10 +1,10 @@
 import StudioUploadField from "./studio/StudioUploadField";
 import StudioEventFields from "./studio/StudioEventFields";
-import { StudioSectionPanel, StudioValidationSummary, StudioTextEditor } from "./studio/StudioFields";
+import { StudioValidationSummary, StudioTextEditor } from "./studio/StudioFields";
 import { feedback } from "@/shared/feedback/feedback";
 import FeatureAccessCard from "@/shared/access/FeatureAccessCard";
 import { useFeatureAccess } from '@/shared/access/useFeatureAccess';
-import TemplateChooser from "./studio/TemplateChooser";
+const TemplateChooser = lazy(() => import("./studio/TemplateChooser"));
 import { templateService } from "../templates/api/templateService";
 import { isPublicCatalogTemplate, requiresTemplateAccess } from "../templates/model/catalogPolicy";
 import { WORDING_PRESETS, WORDING_PRESET_LABELS, getWordingPresetLabel, wordingPresetId, interpolateWording } from './studio/wordingPresets';
@@ -31,19 +31,21 @@ import StudioSplitControls from './studio/StudioSplitControls';
 import { STUDIO_SECTION_LABELS, studioTabForSection, resolveStudioSection } from "./studio/studioNavigation";
 import PreWeddingVideoEditor from "./studio/PreWeddingVideoEditor";
 import StudioToolbar from "./studio/StudioToolbar";
-import StudioGuide from "./studio/StudioGuide";
+import StudioSharing from "./studio/StudioSharing";
 import PublishReview from "./studio/PublishReview";
 import { publishReadiness } from "./studio/publishReadiness";
 import { createPortal } from "react-dom";
 import StudioAppearance from "./studio/StudioAppearance";
-const InvitationStyleEditor = lazy(() => import('./studio/InvitationStyleEditor'));
+import InvitationStyleEditor from './studio/InvitationStyleEditor';
 import CinematicIntroEditor from './studio/CinematicIntroEditor';
 import { useStudioPersistence } from "./studio/useStudioPersistence";
+import { recoveryDownloadValue, studioRecoveryAuthority } from './studio/studioRecovery';
 import { useStudioAuthority } from "./studio/useStudioAuthority";
 import { normalizeStudioImage, replaceMediaReferences, uploadInlineReferences } from "./studio/studioMedia";
 import "./studio/InvitationStudio.css";
 import "./studio/StudioChrome.css";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import './studio/StudioContext.css';
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
     Music,
     Sparkles,
@@ -58,7 +60,6 @@ import {
     UploadCloud,
     Trash2,
     Plus,
-    Maximize2,
     FileText,
     User,
     Users,
@@ -88,9 +89,13 @@ import { templateCatalogService } from "../templates/api/templateCatalogApi";
 import { useBackendMessages } from "@/shared/i18n/useBackendMessages";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import LivePhoneSimulator from "./LivePhoneSimulator";
-import SpotifyMusicPicker from "./components/SpotifyMusicPicker";
-import { getLocalizedTemplateFormFlow } from "./config/templateFormFlowConfig";
+const SpotifyMusicPicker = lazy(() => import("./components/SpotifyMusicPicker"));
+import { getStudioTemplateProfile, studioEnabledSections, switchStudioTemplate } from "./studio/studioTemplateProfile";
+import { BOTANICAL_MUSIC_TRACK_ID, PALACE_MUSIC_TRACK_ID } from "@/shared/data/musicTracks";
 import { resolveTemplateRenderer } from "../templates/registry/templateRegistry";
+import { creativeTemplateFromInvitation, isPalacePresentation, readCreativeDocument } from "../templates/creative/creativeDocument";
+import { PALACE_OPENING_PHOTO, palaceOpeningPhoto } from "../templates/creative/palaceOpeningPhoto";
+import CreativeAppearance from "./studio/CreativeAppearance";
 import { paymentService } from "../payments/paymentService";
 import "./InvitationPlanEssentialEditor.css";
 
@@ -101,24 +106,16 @@ function CleanGalleryItem({ idx, photo, onUpload, onRemove, onDeleteSlot, canDel
 
     return (
         <div className="pe-gallery-item-card">
-            <div className="pe-gallery-item-badge" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+            <div className="pe-gallery-item-badge">
+                <span className="pe-gallery-item-title">
                     <ImageIcon size={14} /> {uiCopy("រូបភាពទី", "Image")} {idx + 1}
                 </span>
                 {canDeleteSlot && (
                     <button
                         type="button"
+                        className="studio-icon-btn"
                         onClick={onDeleteSlot}
                         title={uiCopy("លុបប្រអប់រូបភាពនេះ", "Remove image slot")}
-                        style={{
-                            border: "none",
-                            background: "transparent",
-                            color: "#94a3b8",
-                            cursor: "pointer",
-                            padding: "2px",
-                            display: "inline-flex",
-                            alignItems: "center"
-                        }}
                     >
                         <Trash2 size={13} />
                     </button>
@@ -127,21 +124,19 @@ function CleanGalleryItem({ idx, photo, onUpload, onRemove, onDeleteSlot, canDel
             {photo?.url ? (
                 <>
                     <div className="pe-gallery-thumb-box">
-                        <img src={photo.url} alt={`Gallery ${idx + 1}`} />
+                        <img src={photo.url} alt={`Gallery ${idx + 1}`} loading="lazy" decoding="async" fetchPriority="low" />
                     </div>
                     <div className="pe-clean-actions-bar">
                         <button
                             type="button"
-                            className="pe-btn-upload-action"
-                            style={{ padding: "5px 8px", fontSize: "0.78rem" }}
+                            className="pe-btn-upload-action pe-btn-sm"
                             onClick={() => inputRef.current?.click()}
                         >
                             <UploadCloud size={13} /> {uiCopy("ប្តូរ", "Change")}
                         </button>
                         <button
                             type="button"
-                            className="pe-btn-delete-action"
-                            style={{ padding: "5px 8px", fontSize: "0.78rem" }}
+                            className="pe-btn-delete-action pe-btn-sm"
                             onClick={onRemove}
                             title={uiCopy("ដករូបភាពនេះចេញ", "Remove this image")}
                         >
@@ -151,12 +146,11 @@ function CleanGalleryItem({ idx, photo, onUpload, onRemove, onDeleteSlot, canDel
                 </>
             ) : (
                 <div
-                    className="pe-clean-dropzone"
-                    style={{ padding: "16px 8px", minHeight: "120px" }}
+                    className="pe-clean-dropzone pe-clean-dropzone--compact"
                     onClick={() => inputRef.current?.click()}
                 >
-                    <UploadCloud size={24} style={{ color: "#94a3b8" }} />
-                    <span style={{ fontSize: "0.8rem", fontWeight: 700 }}>{uiCopy("ដាក់រូបទី", "Add image")} {idx + 1}</span>
+                    <UploadCloud size={24} className="studio-muted-icon" />
+                    <span className="studio-dropzone-label">{uiCopy("ដាក់រូបទី", "Add image")} {idx + 1}</span>
                 </div>
             )}
             <input
@@ -175,26 +169,16 @@ function CleanStoryItem({ idx, item, onChange, onUpload, onRemoveImage, onDelete
     const fileInputRef = useRef(null);
 
     return (
-        <div className="pe-story-item-card" style={{
-            background: "#faf8f5",
-            border: "1px solid #e8e2d8",
-            borderRadius: "10px",
-            padding: "14px",
-            marginBottom: "12px",
-            display: "flex",
-            flexDirection: "column",
-            gap: "10px"
-        }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#92400e", display: "inline-flex", alignItems: "center", gap: "6px" }}>
-                    <Heart size={14} style={{ color: "#e11d48" }} /> {uiCopy("រឿងរ៉ាវ / ដំណាក់កាលទី", "Story / chapter")} {idx + 1}
+        <div className="pe-story-item-card studio-story-card">
+            <div className="studio-story-head">
+                <span className="studio-story-title">
+                    <Heart size={14} className="studio-heart-icon" /> {uiCopy("រឿងរ៉ាវ / ដំណាក់កាលទី", "Story / chapter")} {idx + 1}
                 </span>
                 {canDelete && (
                     <button
                         type="button"
                         onClick={onDelete}
-                        className="pe-btn-delete-action"
-                        style={{ padding: "4px 8px", fontSize: "0.78rem" }}
+                        className="pe-btn-delete-action pe-btn-sm"
                         title={uiCopy("លុបដំណាក់កាលនេះ", "Remove this chapter")}
                     >
                         <Trash2 size={13} /> {uiCopy("លុប", "Delete")}
@@ -202,28 +186,26 @@ function CleanStoryItem({ idx, item, onChange, onUpload, onRemoveImage, onDelete
                 )}
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "130px 1fr", gap: "12px", alignItems: "start" }}>
+            <div className="studio-story-body">
                 {/* Image upload box */}
                 <div>
                     {item.image ? (
-                        <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-                            <div style={{ width: "100%", height: "100px", borderRadius: "8px", overflow: "hidden", border: "1px solid #e8e2d8", background: "#0f172a" }}>
-                                <img src={item.image} alt={item.title || `Story ${idx + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                        <div className="studio-story-media">
+                            <div className="studio-story-thumb">
+                                <img src={item.image} alt={item.title || `Story ${idx + 1}`} loading="lazy" decoding="async" fetchPriority="low" />
                             </div>
-                            <div style={{ display: "flex", gap: "4px" }}>
+                            <div className="studio-story-media-actions">
                                 <button
                                     type="button"
                                     onClick={() => fileInputRef.current?.click()}
-                                    className="pe-btn-upload-action"
-                                    style={{ flex: 1, padding: "4px", fontSize: "0.75rem", justifyContent: "center" }}
+                                    className="pe-btn-upload-action pe-btn-sm"
                                 >
                                     <UploadCloud size={12} /> {uiCopy("ប្តូរ", "Change")}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={onRemoveImage}
-                                    className="pe-btn-delete-action"
-                                    style={{ padding: "4px 8px", fontSize: "0.75rem" }}
+                                    className="pe-btn-delete-action pe-btn-sm"
                                     title={uiCopy("ដករូបភាពចេញ", "Remove image")}
                                 >
                                     <Trash2 size={12} />
@@ -232,12 +214,11 @@ function CleanStoryItem({ idx, item, onChange, onUpload, onRemoveImage, onDelete
                         </div>
                     ) : (
                         <div
-                            className="pe-clean-dropzone"
-                            style={{ minHeight: "100px", padding: "10px 6px", cursor: "pointer" }}
+                            className="pe-clean-dropzone pe-clean-dropzone--compact"
                             onClick={() => fileInputRef.current?.click()}
                         >
-                            <UploadCloud size={20} style={{ color: "#94a3b8" }} />
-                            <span style={{ fontSize: "0.75rem", fontWeight: 700 }}>{uiCopy("ដាក់រូបភាព", "Add image")}</span>
+                            <UploadCloud size={20} className="studio-muted-icon" />
+                            <span className="studio-dropzone-label">{uiCopy("ដាក់រូបភាព", "Add image")}</span>
                         </div>
                     )}
                     <input
@@ -250,29 +231,27 @@ function CleanStoryItem({ idx, item, onChange, onUpload, onRemoveImage, onDelete
                 </div>
 
                 {/* Form fields: Kicker, Title, Date, Description */}
-                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
+                <div className="studio-story-fields">
+                    <div className="studio-story-grid">
                         <div>
-                            <label style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 600, display: "block", marginBottom: "3px" }}>
+                            <label className="studio-field-label">
                                 {uiCopy("ក្បាលរឿង", "Story kicker")}
                             </label>
                             <input
                                 type="text"
-                                className="pe-input"
-                                style={{ padding: "6px 10px", fontSize: "0.82rem" }}
+                                className="pe-input studio-input-compact"
                                 value={item.kicker || ""}
                                 onChange={(e) => onChange("kicker", e.target.value)}
                                 placeholder={uiCopy("រឿងរ៉ាវស្នេហា", "Love story")}
                             />
                         </div>
                         <div>
-                            <label style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 600, display: "block", marginBottom: "3px" }}>
+                            <label className="studio-field-label">
                                 {uiCopy("កាលបរិច្ឆេទ", "Date")}
                             </label>
                             <input
                                 type="text"
-                                className="pe-input"
-                                style={{ padding: "6px 10px", fontSize: "0.82rem" }}
+                                className="pe-input studio-input-compact"
                                 value={item.date || ""}
                                 onChange={(e) => onChange("date", e.target.value)}
                                 placeholder={uiCopy("28 មករា 2026", "28 January 2026")}
@@ -281,13 +260,12 @@ function CleanStoryItem({ idx, item, onChange, onUpload, onRemoveImage, onDelete
                     </div>
 
                     <div>
-                        <label style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 600, display: "block", marginBottom: "3px" }}>
+                        <label className="studio-field-label">
                             {uiCopy("ចំណងជើងរឿងរ៉ាវ", "Story title")}
                         </label>
                         <input
                             type="text"
-                            className="pe-input"
-                            style={{ padding: "6px 10px", fontSize: "0.82rem" }}
+                            className="pe-input studio-input-compact"
                             value={item.title || ""}
                             onChange={(e) => onChange("title", e.target.value)}
                             placeholder={uiCopy("ដំណើររបស់យើង", "Our journey")}
@@ -295,12 +273,11 @@ function CleanStoryItem({ idx, item, onChange, onUpload, onRemoveImage, onDelete
                     </div>
 
                     <div>
-                        <label style={{ fontSize: "0.75rem", color: "#64748b", fontWeight: 600, display: "block", marginBottom: "3px" }}>
+                        <label className="studio-field-label">
                             {uiCopy("អត្ថបទរៀបរាប់", "Description")}
                         </label>
                         <textarea
-                            className="pe-textarea"
-                            style={{ padding: "6px 10px", fontSize: "0.82rem", minHeight: "55px" }}
+                            className="pe-textarea studio-textarea-compact"
                             rows="2"
                             value={item.text || ""}
                             onChange={(e) => onChange("text", e.target.value)}
@@ -442,6 +419,7 @@ const DEFAULT_STATE = {
     // Extra
     languageMode: "KH",
     visibility: "PUBLIC",
+    accessPassword: "",
 };
 
 export default function InvitationForm({ invitation }) {
@@ -451,6 +429,7 @@ export default function InvitationForm({ invitation }) {
     const englishUI = uiLanguage === "en";
     const { user } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
     const params = useParams();
     const [searchParams] = useSearchParams();
     const invitationId = invitation?.id || params.id;
@@ -474,9 +453,10 @@ export default function InvitationForm({ invitation }) {
             }
         }
 
+        const invitationSections = safeJson(invitation?.enabledSections) || {};
         const activeTplId = invitation?.templateCode || invitation?.templateId || customParsed.templateId || searchParams.get("templateId") || DEFAULT_STATE.templateId;
         const canonicalEvent = /^[1-9]\d*$/.test(String(invitation?.id || ""));
-        const tpl = getTemplateById(activeTplId);
+        const tpl = creativeTemplateFromInvitation(invitation) || getTemplateById(activeTplId);
         const preset = getTemplatePreset(tpl) || {};
         const floral = tpl?.code === 'khmer-floral-gold';
         const floralCopy = floral ? tpl.localizedContentV1?.[invitation?.languageMode === 'EN' ? 'en' : 'km'] || {} : {};
@@ -487,11 +467,13 @@ export default function InvitationForm({ invitation }) {
         const isDefaultCover = !customParsed.coverImage || customParsed.coverImage.includes("/facebook/all/03-card/cover-card.jpg");
         const isDefaultTitle = !customParsed.title || customParsed.title === "សួនរាជហង្សខ្មែរ" || customParsed.title === "Garden Royal Khmer Wedding" || customParsed.title.includes("W01");
         const isDefaultCouple = !customParsed.groomName && !customParsed.brideName;
-        const uploadedCover = invitation?.coverUrl || invitation?.media?.coverImage?.fileUrl || "";
-        const templateDefaultCover = preset.coverImage || DEFAULT_STATE.coverImage;
+        const palace = isPalacePresentation(readCreativeDocument(tpl?.creativeDocument));
+        const palaceDefault = palace && customParsed.coverImage === PALACE_OPENING_PHOTO;
+        const uploadedCover = palaceDefault ? "" : invitation?.coverUrl || invitation?.media?.coverImage?.fileUrl || "";
+        const templateDefaultCover = palace ? PALACE_OPENING_PHOTO : preset.coverImage || DEFAULT_STATE.coverImage;
         const templateDefaultCoverBg = preset.coverBackgroundImage || tpl?.coverBackgroundImage || DEFAULT_STATE.coverBackgroundImage;
         const templateDefaultBackground = floral ? '' : preset.backgroundImage || tpl?.backgroundImage || (String(activeTplId).includes("celestial") ? "/invitations/khmer-celestial/botanical-frame.jpg" : "");
-        const uploadedCoverFromDraft = uploadedCover || ((!isDefaultCover && customParsed.coverImage) ? customParsed.coverImage : "");
+        const uploadedCoverFromDraft = uploadedCover || ((!isDefaultCover && !palaceDefault && customParsed.coverImage) ? customParsed.coverImage : "");
 
         const tplCode = tpl?.code || tpl?.slug || String(activeTplId);
         const isDecorativeTemplate = ['silk-heritage', 'cover-khmer-golden-wedding'].includes(tplCode);
@@ -553,6 +535,10 @@ export default function InvitationForm({ invitation }) {
             ...(floral ? Object.fromEntries(['subtitle', 'messageTitle', 'thankYouTitle', 'thankYouText', 'apologyTitle', 'apologyText'].map(key => [key, customParsed[key] ?? floralCopy[key] ?? ''])) : {}),
             templateId: activeTplId,
             templateCode: tpl?.code || tpl?.slug || "",
+            ...(tpl?.creativeVersionId != null ? {
+                creativeVersionId: tpl.creativeVersionId, creativeDocument: tpl.creativeDocument,
+                creativePremium: tpl.premium === true, backendTemplateId: tpl.backendId,
+            } : {}),
             presetId: preset.presetId || tpl?.presetId || invitation?.presetId || "",
             openingStyle,
             frontColor,
@@ -602,12 +588,15 @@ export default function InvitationForm({ invitation }) {
                 : (customParsed.dressCode?.colors?.length
                     ? customParsed.dressCode.colors
                     : (preset.dressColors?.length ? preset.dressColors : (tpl?.dressColors || tpl?.dressCode?.colors || []))),
-            showDressCode: customParsed.showDressCode ?? safeJson(invitation?.enabledSections).dressCode ?? (tpl?.enabledSections?.dressCode !== false),
-            showCountdown: customParsed.showCountdown !== undefined ? customParsed.showCountdown : (tpl?.enabledSections?.countdown !== false),
-            showSchedule: customParsed.showSchedule ?? safeJson(invitation?.enabledSections).schedule ?? true,
+            showDressCode: customParsed.showDressCode ?? invitationSections.dressCode ?? (tpl?.enabledSections?.dressCode !== false),
+            showCountdown: customParsed.showCountdown ?? invitationSections.countdown ?? (tpl?.enabledSections?.countdown !== false),
+            showSchedule: customParsed.showSchedule ?? invitationSections.schedule ?? true,
+            studioSectionVisibility: customParsed.studioSectionVisibility ?? invitationSections,
+            studioTemplateLooks: customParsed.studioTemplateLooks ?? {},
             calendarUid: customParsed.calendarUid || generateSecureUuid(),
             languageMode: invitation?.languageMode || customParsed.languageMode || "KH",
             visibility: invitation?.visibility || "PUBLIC",
+            accessPassword: "",
             photos: (() => {
                 let list = Array.isArray(customParsed.photos)
                     ? [...customParsed.photos]
@@ -625,7 +614,7 @@ export default function InvitationForm({ invitation }) {
                 }
                 return list;
             })(),
-            showStory: customParsed.showStory !== undefined ? customParsed.showStory : (tpl?.enabledSections?.story !== false),
+            showStory: customParsed.showStory ?? invitationSections.story ?? (tpl?.enabledSections?.story !== false),
             storyChapters: Array.isArray(customParsed.storyChapters)
                 ? customParsed.storyChapters
                 : (preset.storyChapters?.length
@@ -633,13 +622,13 @@ export default function InvitationForm({ invitation }) {
                     : (tpl?.storyChapters?.length
                         ? tpl.storyChapters
                         : (tpl?.storyText ? [{ id: "story-1", kicker: "រឿងរ៉ាវស្នេហា", title: "ដំណើររបស់យើង", date: tpl.dateText || "", text: tpl.storyText, image: tpl.phoneCoverImage || tpl.mainImage || "" }] : []))),
-            showParty: customParsed.showParty !== undefined ? customParsed.showParty : (tpl?.enabledSections?.party !== false),
+            showParty: customParsed.showParty ?? invitationSections.party ?? (tpl?.enabledSections?.party !== false),
             party: Array.isArray(customParsed.party)
                 ? customParsed.party
                 : (invitation?.party && invitation.party.length > 0
                     ? invitation.party
                     : (preset.party?.length ? preset.party : (tpl?.party || []))),
-            showFaq: customParsed.showFaq !== undefined ? customParsed.showFaq : (tpl?.enabledSections?.faq !== false),
+            showFaq: customParsed.showFaq ?? invitationSections.faq ?? (tpl?.enabledSections?.faq !== false),
             faq: Array.isArray(customParsed.faq)
                 ? customParsed.faq
                 : (preset.faq?.length ? preset.faq : (tpl?.faq || [])),
@@ -668,52 +657,71 @@ export default function InvitationForm({ invitation }) {
         };
     });
 
-    const initialSection = searchParams.get("section") || searchParams.get("tab") || window.location.hash.slice(1) || "eventInfo";
+    const initialSection = searchParams.get("section") || searchParams.get("tab") || window.location.hash.slice(1) || (location.state?.createdEvent ? 'invitation' : "eventInfo");
     const [selectedSection, setSelectedSectionValue] = useState(initialSection);
-    const [expandedSections, setExpandedSections] = useState({ [initialSection]: true });
     const setSelectedSection = key => {
         setSelectedSectionValue(key);
-        setExpandedSections(current => ({ ...current, [key]: true }));
     };
-    const [editorMode, setEditorMode] = useState(searchParams.get("mode") === "guided" ? "guided" : "advanced");
-    const [workspaceGrid, workspaceSplit] = useStudioSplit(editorMode);
-    const [guideStep, setGuideStep] = useState(0);
+    const [shareOpen, setShareOpen] = useState(false);
+    const [attemptedPublish, setAttemptedPublish] = useState(false);
+    useEffect(() => {
+        if (!searchParams.has("mode")) return;
+        const query = new URLSearchParams(searchParams);
+        query.delete("mode");
+        navigate({ pathname: location.pathname, search: query.toString(), hash: location.hash }, { replace: true, state: location.state });
+    }, [location.hash, location.pathname, location.state, navigate, searchParams]);
     const [publishReviewOpen, setPublishReviewOpen] = useState(false);
     const [publishError, setPublishError] = useState("");
     const [publishedUrl, setPublishedUrl] = useState(invitation?.status === "PUBLISHED" && invitation?.slug ? new URL(`/i/${encodeURIComponent(invitation.slug)}`, window.location.origin).href : "");
     const fieldId = useId();
-    const [compactPreview, setCompactPreview] = useState(() => window.matchMedia("(max-width: 1023px)").matches);
+    const [compactPreview, setCompactPreview] = useState(() => !window.matchMedia("(min-width: 960px)").matches);
     const editorRoot = useRef(null), lastEditorField = useRef(null), previewReturn = useRef(null);
+    const mediaGeneration = useRef(0);
     useEffect(() => {
-        const media = window.matchMedia("(max-width: 1023px)");
-        const change = event => setCompactPreview(event.matches);
+        const media = window.matchMedia("(min-width: 960px)");
+        const change = event => setCompactPreview(!event.matches);
         media.addEventListener("change", change); return () => media.removeEventListener("change", change);
     }, []);
 
     // Mirrors the module-level catalog counter so the live preview recomputes
     // once the async catalog fetch registers the Admin-created templates.
     const [catalogVersion, setCatalogVersion] = useState(getCatalogVersion());
+    const [creativeAccessKey, setCreativeAccessKey] = useState("");
+    const { templateId: studioCode, creativeVersionId, creativeDocument, creativePremium, backendTemplateId } = form;
+    const authorityEventId = workspace?.eventId || invitation?.backendInvitationId || invitationId;
+    const grantKey = `${authorityEventId || "new"}:${backendTemplateId}`;
+    useEffect(() => {
+        if (!creativePremium || creativeVersionId == null || !backendTemplateId) return;
+        let active = true;
+        const request = /^[1-9]\d*$/.test(String(authorityEventId || ""))
+            ? invitationService.templateAccess(authorityEventId, backendTemplateId)
+            : paymentService.templateAccess(backendTemplateId);
+        request.then(access => {
+            if (active) setCreativeAccessKey(access?.hasAccess ? grantKey : "");
+        }).catch(() => { if (active) setCreativeAccessKey(""); });
+        return () => { active = false; };
+    }, [authorityEventId, backendTemplateId, creativePremium, creativeVersionId, grantKey]);
     const flowConfig = useMemo(() => {
         void catalogVersion;
-        const template = getTemplateById(form.templateId);
-        const capabilities = templateCapabilities(template || { id: form.templateId });
-        const config = getLocalizedTemplateFormFlow(template?.code === 'khmer-floral-gold' ? template : capabilities.appearance ? 'khmer-celestial' : template || form.templateId, uiLanguage);
-        config.sectionOrder = config.sectionOrder.filter(key => capabilities[key] !== false && (key !== "story" || !invitation?.eventType || invitation.eventType === "WEDDING"));
-        const appearance = capabilities.typography;
-        return { ...config, sectionOrder: ["eventInfo", ...config.sectionOrder.flatMap(key => key === "cover" && appearance ? [key, "appearance"] : [key]), ...(capabilities.dateStyles || capabilities.programStyles || capabilities.coverStyles ? ['invitationStyles'] : []), ...(capabilities.cinematicIntro ? ['cinematicIntro'] : []), "music", ...(capabilities.preWeddingVideo === false ? [] : ['preWeddingVideo'])] };
-    }, [form.templateId, catalogVersion, invitation?.eventType, uiLanguage]);
+        const pinned = creativeTemplateFromInvitation({ templateId: studioCode, creativeVersionId, creativeDocument, creativePremium, backendTemplateId });
+        return getStudioTemplateProfile(pinned || getTemplateById(studioCode) || { code: String(studioCode) }, {
+            eventType: invitation?.eventType,
+            language: uiLanguage,
+            premiumAllowed: creativeAccessKey === grantKey,
+        });
+    }, [studioCode, creativeVersionId, creativeDocument, creativePremium, backendTemplateId, catalogVersion,
+        invitation?.eventType, uiLanguage, creativeAccessKey, grantKey]);
     const activeSection = resolveStudioSection(selectedSection, flowConfig.sectionOrder);
     const floralTemplate = getTemplateById(form.templateId)?.code === 'khmer-floral-gold';
     const activeStudioTab = studioTabForSection(activeSection);
     function editPreviewSection(section) {
         if (!flowConfig.sectionOrder.includes(section)) return;
         setSelectedSection(section);
-        if (editorMode === 'guided') setGuideStep(1);
         requestAnimationFrame(() => {
-            const control = editorRoot.current?.querySelector(`[data-studio-section="${section}"] input, [data-studio-section="${section}"] textarea, [data-studio-section="${section}"] select`);
+            const sectionEl = editorRoot.current?.querySelector(`[data-studio-section="${section}"]`);
+            const control = sectionEl?.querySelector('input:not([type=hidden]), textarea, select, button');
+            if (sectionEl) sectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
             if (!control) return;
-            // Let the native disclosure lay out before moving focus out of the iframe.
-            control.scrollIntoView({ block: 'nearest' });
             window.focus();
             requestAnimationFrame(() => { if (control.isConnected) control.focus({ preventScroll: true }); });
         });
@@ -746,17 +754,29 @@ export default function InvitationForm({ invitation }) {
     useEffect(() => { editAccess.current = canEdit; }, [canEdit]);
     const brandingAccess = useFeatureAccess({ feature: 'CUSTOM_BRANDING', permission: 'MANAGE_INVITATION' });
     const [focusEditor, setFocusEditor] = useState(false);
+    const [workspaceGrid, workspaceSplit] = useStudioSplit(`${compactPreview}:${focusEditor}`);
     const [validationIssues, setValidationIssues] = useState([]);
     const [wordingPreset, setWordingPreset] = useState("formal");
     const [wordingError, setWordingError] = useState("");
     const [activeLangTab, setActiveLangTab] = useState(() => form.languageMode === "EN" ? "EN" : "KH");
     const authoredForm = projectLocale(form, activeLangTab === "EN" ? "en" : "km");
-    const englishReadiness = translationReadiness({ ...form, translationCapabilities: templateCapabilities(getTemplateById(form.templateId) || {}), eventType: invitation?.eventType || "WEDDING" });
+    const englishReadiness = translationReadiness({ ...form, translationCapabilities: flowConfig.features, eventType: invitation?.eventType || "WEDDING" });
     const [isSaving, setIsSaving] = useState(false);
     const [isPublishing, setIsPublishing] = useState(false);
+    const [isUnpublishing, setIsUnpublishing] = useState(false);
     const [published, setPublished] = useState(invitation?.status === "PUBLISHED");
+    const [hasSavedPassword, setHasSavedPassword] = useState(() => Boolean(
+        invitation?.visibility === "PASSWORD_PROTECTED" &&
+        (invitation?.accessPasswordRequired || invitation?.hasAccessPassword || Boolean(invitation?.id))
+    ));
 
     const [isMobilePreviewOpen, setIsMobilePreviewOpen] = useState(false);
+    const inlinePreview = !compactPreview && !focusEditor && !isMobilePreviewOpen;
+    const previewData = {
+        ...authoredForm,
+        enabledSections: studioEnabledSections(form, flowConfig),
+        googleMapUrl: previewMapUrl(form.googleMapUrl, authoredForm.venueName),
+    };
     const rememberEditorPosition = () => {
         previewReturn.current = { field: lastEditorField.current, x: window.scrollX, y: window.scrollY,
             containers: [...editorRoot.current.querySelectorAll(".pe-editor-column,.pe-editor-scroll-body")].map(node => ({ node, top: node.scrollTop })) };
@@ -806,21 +826,17 @@ export default function InvitationForm({ invitation }) {
             if (!template || Number(template.backendId) !== Number(fresh.id)) throw new Error("Template identity changed");
         } catch {
             if (!request.isCurrent()) return;
-            toast(englishUI ? "This design is unavailable. Refresh the collection and try again." : "គំរូនេះមិនអាចប្រើបានទេ។ សូមផ្ទុកបញ្ជីឡើងវិញ។", "error");
             setCatalogRetry(value => value + 1);
-            return;
+            return { message: uiCopy("គំរូនេះមិនអាចប្រើបានទេ។ សូមព្យាយាមម្ដងទៀតក្រោយពេលបញ្ជីផ្ទុករួច។", "This design is unavailable. Try again after the collection reloads.") };
         }
         if (!resolveTemplateRenderer(template).available) {
-            toast(englishUI ? "This template's renderer is unavailable. Your current design is preserved." : "គំរូនេះមិនអាចបើកបានទេ។ គំរូបច្ចុប្បន្នត្រូវបានរក្សាទុក។", "error");
-            return;
+            return { message: uiCopy("គំរូនេះមិនអាចបើកបានទេ។ គំរូបច្ចុប្បន្នត្រូវបានរក្សាទុក។", "This design cannot open in Studio. Your current design is still selected.") };
         }
         if (template.supportedEventTypes?.length && !template.supportedEventTypes.includes(invitation?.eventType || "WEDDING")) {
-            toast(englishUI ? "This template does not support your event type." : "គំរូនេះមិនគាំទ្រប្រភេទកម្មវិធីនេះទេ។", "error");
-            return;
+            return { message: uiCopy("គំរូនេះមិនគាំទ្រប្រភេទកម្មវិធីនេះទេ។", "This design does not support your event type.") };
         }
         if (template.supportedLanguages?.length && !template.supportedLanguages.includes(form.languageMode || "KH")) {
-            toast(englishUI ? "This template does not support the selected language." : "គំរូនេះមិនគាំទ្រភាសាដែលបានជ្រើសរើសទេ។", "error");
-            return;
+            return { message: uiCopy("គំរូនេះមិនគាំទ្រភាសាដែលបានជ្រើសរើសទេ។", "This design does not support the selected language.") };
         }
         if (requiresTemplateAccess(template)) {
             try {
@@ -835,7 +851,7 @@ export default function InvitationForm({ invitation }) {
             } catch (error) {
                 if (!request.isCurrent()) return;
                 if (!feedback.explain(error, { event: workspace, permission: "MANAGE_INVITATION", feature: "PREMIUM_TEMPLATES" })) {
-                    toast.error(englishUI ? "Could not verify template access. Try again." : "មិនអាចផ្ទៀងផ្ទាត់សិទ្ធិគំរូបានទេ។ សូមសាកម្តងទៀត។");
+                    return { message: uiCopy("មិនអាចផ្ទៀងផ្ទាត់សិទ្ធិគំរូបានទេ។ សូមសាកម្ដងទៀត។", "Could not verify template access. Try again.") };
                 }
                 return;
             }
@@ -845,75 +861,7 @@ export default function InvitationForm({ invitation }) {
             : "ប្ដូរគំរូសំបុត្រអញ្ជើញ? ព័ត៌មានកម្មវិធី និងរូបភាពផ្ទាល់ខ្លួនត្រូវបានរក្សា។ រចនាបថ និងផ្នែកពិសេសមួយចំនួនអាចផ្លាស់ប្ដូរ។"})) return;
         if (!request.isCurrent() || !editAccess.current) { return; }
         const preset = getTemplatePreset(template) || {};
-        const uploadedCoverUrl = form.uploadedCoverUrl || "";
-
-        const nextForm = {
-            ...form,
-            templateId: template.code || template.slug || template.id || form.templateId,
-            templateCode: template.code || template.slug || "",
-            presetId: preset.presetId || template.presetId || "",
-            templateDefaultCover: preset.coverImage || template.phoneCoverImage || template.mainImage || "",
-            templateDefaultCoverBg: preset.coverBackgroundImage || template.coverBackgroundImage || "",
-            templateDefaultBackground: preset.backgroundImage || template.backgroundImage || (String(template.id || template.slug).includes("celestial") ? "/invitations/khmer-celestial/botanical-frame.jpg" : ""),
-            theme: template.theme || preset.theme || template.presetId || form.theme || "",
-            fontFamily: template.fontFamily || preset.fontFamily || form.fontFamily || "",
-            layoutStyles: template.layoutStyles || preset.layoutStyles || form.layoutStyles || {},
-            openingStyle: preset.openingStyle || template.openingStyle || form.openingStyle || "khmer-royal",
-            frontColor: template.primaryColor || preset.frontColor || template.frontColor || form.frontColor,
-            bottomColor: template.secondaryColor || preset.bottomColor || template.bottomColor || form.bottomColor,
-            backgroundColor: template.backgroundColor || preset.backgroundColor || template.bgColor || form.backgroundColor,
-            title: form.title,
-            groomName: form.groomName || "",
-            brideName: form.brideName || "",
-            groomFather: form.groomFather,
-            groomMother: form.groomMother,
-            brideFather: form.brideFather,
-            brideMother: form.brideMother,
-            eventDate: form.eventDate,
-            eventTime: form.eventTime,
-            venueName: form.venueName || "",
-            venueAddress: form.venueAddress || "",
-            schedule: form.schedule,
-                programDays: form.programDays || [],
-            dressCode: form.dressCode,
-            dressColors: form.dressColors,
-            // Sync ALL section toggles from template.enabledSections so the form
-            // adapts its visible sections when the user switches templates.
-            showDressCode: template.enabledSections?.dressCode !== undefined
-                ? (template.enabledSections.dressCode !== false)
-                : form.showDressCode,
-            showCountdown: form.showCountdown,
-            showStory: form.showStory,
-            showParty: template.enabledSections?.party !== undefined
-                ? (template.enabledSections.party !== false)
-                : form.showParty,
-            showFaq: template.enabledSections?.faq !== undefined
-                ? (template.enabledSections.faq !== false)
-                : form.showFaq,
-            storyChapters: form.storyChapters,
-            party: form.party,
-            faq: form.faq,
-        };
-        const isDecorativeSwitch = ['silk-heritage', 'cover-khmer-golden-wedding'].includes(template.code || template.slug);
-        nextForm.hostName = nextForm.groomName;
-        nextForm.partnerName = nextForm.brideName;
-        nextForm.uploadedCoverUrl = uploadedCoverUrl;
-        nextForm.coverImage = isDecorativeSwitch ? nextForm.templateDefaultCover : (uploadedCoverUrl || nextForm.templateDefaultCover);
-        if (uploadedCoverUrl) {
-            if (['the-digital-yes-wedding', 'emerald-luxe', 'emerald-canva-luxe-wedding', 'bliss-editorial-wedding', 'withjoy-modern-portal'].includes(template.code || template.slug)) {
-                nextForm.couplePhoto = form.couplePhoto || uploadedCoverUrl;
-            }
-            if (['royal-garden-cinematic', 'khmer-floral-gold'].includes(template.code || template.slug)) {
-                nextForm.invitationImage = form.invitationImage || uploadedCoverUrl;
-            }
-            if (template.code === 'khmer-floral-gold' && !form.backgroundImage) {
-                nextForm.backgroundImage = uploadedCoverUrl;
-            }
-            if (String(template.code || template.slug || template.id).includes("celestial") && !form.coverBackgroundImage) {
-                nextForm.coverBackgroundImage = uploadedCoverUrl;
-            }
-        }
-        setForm(nextForm);
+        setForm(previous => switchStudioTemplate(previous, template, preset));
         setCatalogVersion(getCatalogVersion());
 
         // The studio writer persists the full template selection with the other changes.
@@ -947,10 +895,14 @@ export default function InvitationForm({ invitation }) {
     };
 
     const handleFileUpload = async (e, callback) => {
+        const generation = mediaGeneration.current;
+        const request = authority.begin();
+        const current = () => generation === mediaGeneration.current && request.isCurrent();
         let file = e.target.files?.[0];
         if (!file) return;
         let invalid = false;
         try { file = await normalizeStudioImage(file); } catch { invalid = true; }
+        if (!current()) return;
         if (invalid || !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
             toast(uiCopy("សូមជ្រើសរូប JPEG, PNG ឬ WebP ក្រោម 5 MB។", "Choose JPEG, PNG or WebP images under 5 MB."), "warning");
             return;
@@ -959,8 +911,10 @@ export default function InvitationForm({ invitation }) {
         if (file.type?.startsWith("image/")) {
             const reader = new FileReader();
             reader.onload = (event) => {
+                if (!current()) return;
                 const img = new Image();
                 img.onload = () => {
+                    if (!current()) return;
                     const maxDim = 1200;
                     let { width, height } = img;
                     if (width > maxDim || height > maxDim) {
@@ -983,7 +937,7 @@ export default function InvitationForm({ invitation }) {
                     const compressedDataUrl = canvas.toDataURL(format, quality);
                     callback(compressedDataUrl, file);
                 };
-                img.onerror = () => callback(event.target.result, file);
+                img.onerror = () => { if (current()) callback(event.target.result, file); };
                 img.src = event.target.result;
             };
             reader.readAsDataURL(file);
@@ -1030,10 +984,13 @@ export default function InvitationForm({ invitation }) {
     };
 
     const handleBatchGalleryUpload = async (e) => {
+        const generation = mediaGeneration.current;
+        const request = authority.begin();
         let files = Array.from(e.target.files || []);
         if (!files.length) return;
         let invalid = false;
         try { files = await Promise.all(files.map(normalizeStudioImage)); } catch { invalid = true; }
+        if (generation !== mediaGeneration.current || !request.isCurrent()) return;
         if (invalid || files.some(file => !["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024)) {
             toast(uiCopy("សូមជ្រើសរូប JPEG, PNG ឬ WebP ក្រោម 5 MB។", "Choose JPEG, PNG or WebP images under 5 MB."), "warning"); return;
         }
@@ -1048,6 +1005,7 @@ export default function InvitationForm({ invitation }) {
         });
 
         Promise.all(readers).then((dataUrls) => {
+            if (generation !== mediaGeneration.current || !request.isCurrent()) return;
             const current = form.photos || [];
             let nextPhotos = dataUrls.map((url, i) => ({
                 id: current[i]?.id || `p${i + 1}`,
@@ -1193,7 +1151,7 @@ export default function InvitationForm({ invitation }) {
             : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
         update("googleMapUrl", generatedUrl);
         setLocationError("");
-        toast(t("mapLinkGenerated") || "បានបង្កើត Link Google Maps ដោយជោគជ័យ!");
+        toast(t("mapLinkGenerated") || "បានបង្កើតតំណ Google Maps រួចរាល់");
     };
 
     const handleGetCurrentLocation = () => {
@@ -1231,10 +1189,10 @@ export default function InvitationForm({ invitation }) {
     // Save action
     const focusValidationIssue = issue => {
         setSelectedSection(issue.section);
-        setExpandedSections(current => ({ ...current, [issue.section]: true }));
         requestAnimationFrame(() => {
             const section = editorRoot.current?.querySelector(`[data-studio-section="${issue.section}"]`);
             const control = [...(section?.querySelectorAll('[name]') || [])].find(node => node.name === issue.field) || section?.querySelector('input,select,textarea');
+            section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             control?.scrollIntoView({ block: 'center' }); control?.focus({ preventScroll: true });
         });
     };
@@ -1292,6 +1250,8 @@ export default function InvitationForm({ invitation }) {
                 theme: form.theme || "",
                 fontFamily: form.fontFamily || "",
                 layoutStyles: form.layoutStyles || {},
+                studioTemplateLooks: form.studioTemplateLooks,
+                studioSectionVisibility: form.studioSectionVisibility,
                 openingStyle: form.openingStyle || activePreset.openingStyle || "khmer-royal",
                 frontColor: form.frontColor || activePreset.frontColor || "#f9af59",
                 bottomColor: form.bottomColor || activePreset.bottomColor || "#B08E4F",
@@ -1307,6 +1267,7 @@ export default function InvitationForm({ invitation }) {
                 brideFather: form.brideFather || "",
                 brideMother: form.brideMother || "",
                 showCountdown: form.showCountdown !== false,
+                showSchedule: form.showSchedule !== false,
                 showStory: form.showStory !== false,
                 storyChapters: form.storyChapters || [],
                 showDressCode: form.showDressCode !== false,
@@ -1326,6 +1287,7 @@ export default function InvitationForm({ invitation }) {
 
             const contentPayload = preserveStudioJson(safeJson(invitation?.contentJson), {
                 ...safeJson(invitation?.contentJson),
+                ...(form.creativeVersionId != null || invitation?.creativeVersionId != null ? { creativeOverrides: form.creativeOverrides ?? null } : {}),
                 ...invitationFeatureFields(form),
                 ...(form.localizedContentV1 ? { localizedContentV1: localeContent(form) } : {}),
                 ...eventPresentationFields(form),
@@ -1390,6 +1352,9 @@ export default function InvitationForm({ invitation }) {
                 apologyText: form.apologyText,
             });
 
+            const submittedPassword = (form.visibility || "PUBLIC") === "PASSWORD_PROTECTED"
+                ? String(form.accessPassword || "").trim()
+                : "";
             const payload = {
                 expectedUpdatedAt: serverRevision.current,
                 title: finalTitle,
@@ -1406,23 +1371,12 @@ export default function InvitationForm({ invitation }) {
                 storyText: form.messageText || "",
                 languageMode: form.languageMode || "KH",
                 visibility: form.visibility || "PUBLIC",
+                ...(submittedPassword ? { accessPassword: submittedPassword } : {}),
                 rsvpDeadline: invitation?.rsvpDeadline || null,
-                templateId: resolveNumericTemplateId(form.templateId),
+                templateId: form.creativeVersionId != null ? Number(form.backendTemplateId) : resolveNumericTemplateId(form.templateId),
                 designJson: JSON.stringify(stripInlineMedia(designPayload)),
                 contentJson: JSON.stringify(stripInlineMedia(contentPayload)),
-                enabledSections: JSON.stringify({
-                    countdown: form.showCountdown !== false,
-                    story: form.showStory !== false && templateCapabilities(getTemplateById(form.templateId) || {}).story !== false,
-                    party: form.showParty !== false && templateCapabilities(getTemplateById(form.templateId) || {}).party !== false,
-                    dressCode: form.showDressCode !== false && templateCapabilities(getTemplateById(form.templateId) || {}).dressCode !== false,
-                    faq: form.showFaq !== false && templateCapabilities(getTemplateById(form.templateId) || {}).faq !== false,
-                    schedule: form.showSchedule !== false && templateCapabilities(getTemplateById(form.templateId) || {}).schedule !== false,
-                    map: true,
-                    gallery: true,
-                    gift: Boolean(form.khqrDollar?.qrUrl || form.khqrRiel?.qrUrl),
-                    rsvp: true,
-                    music: Boolean(form.musicUrl),
-                }),
+                enabledSections: JSON.stringify(studioEnabledSections(form, flowConfig)),
                 customColors: JSON.stringify({ front: form.frontColor || activePreset.frontColor, bottom: form.bottomColor || activePreset.bottomColor }),
             };
 
@@ -1451,6 +1405,22 @@ export default function InvitationForm({ invitation }) {
                 if (!request.isCurrent()) return stopped();
                 if (saved?.id) savedBackendId.current = saved.id;
                 if (saved?.updatedAt) serverRevision.current = saved.updatedAt;
+                const nextSavedVisibility = saved?.visibility || form.visibility || "PUBLIC";
+                if (nextSavedVisibility === "PASSWORD_PROTECTED" && submittedPassword) {
+                    setHasSavedPassword(true);
+                } else if (nextSavedVisibility !== "PASSWORD_PROTECTED") {
+                    setHasSavedPassword(false);
+                }
+                if (submittedPassword) {
+                    setForm(previous =>
+                        String(previous.accessPassword || "").trim() === submittedPassword
+                            ? { ...previous, accessPassword: "" }
+                            : previous
+                    );
+                }
+                if (saved?.slug && published) {
+                    setPublishedUrl(new URL(`/i/${encodeURIComponent(saved.slug)}`, window.location.origin).href);
+                }
             } catch (apiErr) {
                 if (!request.isCurrent()) return stopped();
                 apiFailure = apiErr;
@@ -1643,6 +1613,11 @@ export default function InvitationForm({ invitation }) {
                 syncStatus: apiSyncFailed || mediaSyncError ? (effectiveBackendId || saved?.id ? "SYNC_FAILED" : "LOCAL_ONLY") : "SYNCED",
                 syncError: apiSyncFailed ? "មិនអាចភ្ជាប់ទៅ server បានទេ។" : (mediaSyncError || ""),
                 templateId: form.templateId || "silk-heritage",
+                ...(form.creativeVersionId != null ? {
+                    creativeVersionId: saved?.creativeVersionId ?? form.creativeVersionId,
+                    creativeDocument: saved?.creativeDocument ?? form.creativeDocument, creativePremium: form.creativePremium,
+                    backendTemplateId: form.backendTemplateId, creativeOverrides: form.creativeOverrides,
+                } : {}),
                 presetId: form.presetId || "",
                 couple: {
                     groom: finalGroom,
@@ -1729,19 +1704,7 @@ export default function InvitationForm({ invitation }) {
                 designJson: JSON.stringify(stripInlineMedia(replaceMediaReferences(finalDesign, extraMedia))),
                 contentJson: JSON.stringify(stripInlineMedia(replaceMediaReferences(finalContent, extraMedia))),
                 languageMode: form.languageMode || "KH",
-                enabledSections: {
-                    countdown: form.showCountdown !== false,
-                    story: form.showStory !== false && templateCapabilities(getTemplateById(form.templateId) || {}).story !== false,
-                    party: form.showParty !== false && templateCapabilities(getTemplateById(form.templateId) || {}).party !== false,
-                    dressCode: form.showDressCode !== false && templateCapabilities(getTemplateById(form.templateId) || {}).dressCode !== false,
-                    faq: form.showFaq !== false && templateCapabilities(getTemplateById(form.templateId) || {}).faq !== false,
-                    schedule: form.showSchedule !== false && templateCapabilities(getTemplateById(form.templateId) || {}).schedule !== false,
-                    map: true,
-                    gallery: true,
-                    gift: Boolean(form.khqrDollar?.qrUrl || form.khqrRiel?.qrUrl),
-                    rsvp: true,
-                    music: Boolean(form.musicUrl),
-                },
+                enabledSections: studioEnabledSections(form, flowConfig),
             }, extraMedia)));
 
             const successMsg = apiSyncFailed
@@ -1750,12 +1713,21 @@ export default function InvitationForm({ invitation }) {
                     : uiCopy("បានរក្សាទុកក្នុងឧបករណ៍ប៉ុណ្ណោះ។ សូមពិនិត្យអ៊ីនធឺណិត ហើយរក្សាទុកម្ដងទៀត។", "Saved on this device only. Check your connection and save again to sync the invitation.")
                 : mediaSyncError
                     ? uiCopy("កម្មវិធីត្រូវបានរក្សាទុកហើយ ប៉ុន្តែរូបភាពខ្លះមិនទាន់បានផ្ទុកឡើងទេ។", "Your event was saved, but some images have not finished uploading.")
-                : t("savedSuccess") || "បានរក្សាទុកដោយជោគជ័យ!";
+                : t("savedSuccess") || "បានរក្សាទុកការកែប្រែរួចរាល់";
 
             const finalSavedId = saved?.id || targetDraftId;
             if (stayInStudio) {
-                if (!quiet) toast(successMsg, apiSyncFailed || mediaSyncError ? "warning" : "success");
-                return { id: finalSavedId, synced: !apiSyncFailed && !mediaSyncError, status: apiSyncStatus, failure: apiFailure, error: mediaSyncError || (apiSyncFailed ? (apiSyncError || uiCopy("ម៉ាស៊ីនមេមិនអាចរក្សាទុកការកែប្រែបានទេ។ សូមរក្សាទុកម្ដងទៀត។", "The server could not save these changes. Retry saving.")) : "") };
+                const synced = !apiSyncFailed && !mediaSyncError;
+                if (!quiet) toast(successMsg, synced ? "success" : "warning");
+                return {
+                    id: finalSavedId,
+                    synced,
+                    recoverySource: studioRecoveryAuthority({ ...invitation, ...saved }),
+                    status: apiSyncStatus,
+                    failure: apiFailure,
+                    error: mediaSyncError || (apiSyncFailed ? (apiSyncError || uiCopy("ម៉ាស៊ីនមេមិនអាចរក្សាទុកការកែប្រែបានទេ។ សូមរក្សាទុកម្ដងទៀត។", "The server could not save these changes. Retry saving.")) : ""),
+                    ...(synced && submittedPassword ? { acknowledge: snap => ({ ...snap, accessPassword: "" }) } : {}),
+                };
             }
             if (redirectToPreview && finalSavedId) {
                 toast(successMsg, apiSyncFailed || mediaSyncError ? "warning" : "success");
@@ -1776,33 +1748,34 @@ export default function InvitationForm({ invitation }) {
         }
     };
 
-    const studio = useStudioPersistence({ value: form, initialSaved: /^[1-9]\d*$/.test(String(invitationId || "")), onRestore: value => {
+    const studio = useStudioPersistence({ value: form, recoverySource: studioRecoveryAuthority(invitation || {}), recoveryKey: invitationId && user?.id ? `koupreng.studio-recovery.${user.id}.${invitationId}` : undefined, initialSaved: /^[1-9]\d*$/.test(String(invitationId || "")), onRestore: value => {
         setPendingCoverFile(null); setPendingCoverBgFile(null); setPendingBackgroundFile(null);
         setPendingInvitationFile(null); setPendingInvitation2File(null); setForm(value);
     }, persist: ({ deliberate = false } = {}) => handleSave({ stayInStudio: true, quiet: true, deliberate }),
         english: englishUI, enabled: canEdit && Boolean(invitationId && /^[1-9]\d*$/.test(String(invitationId))) && !pendingCoverFile && !pendingCoverBgFile && !pendingBackgroundFile && !pendingInvitationFile && !pendingInvitation2File && !JSON.stringify(form).includes("data:") });
 
-    const readiness = publishReadiness(form, invitation?.eventType || "WEDDING");
-    const canPublish = canEdit && (workspace ? workspace.isOwner : true) && Boolean(invitation?.backendInvitationId || /^[1-9]\d*$/.test(String(invitationId || "")));
-    function goToGuideStep(step) {
-        setGuideStep(step);
-        if (step === 0) setSelectedSection("eventInfo");
-        if (step === 1 && (!flowConfig.sectionOrder.includes(activeSection) || ["eventInfo", "venue"].includes(activeSection))) setSelectedSection(flowConfig.sectionOrder.find(key => !["eventInfo", "venue"].includes(key)) || "eventInfo");
-        requestAnimationFrame(() => document.getElementById("studio-guide-heading")?.focus());
+    const readiness = publishReadiness({ ...form, hasSavedPassword }, invitation?.eventType || form.eventType || "WEDDING");
+    const publishFieldErrors = attemptedPublish ? Object.fromEntries(readiness
+        .filter(check => !check.complete && check.key !== "accessPassword")
+        .map(check => [check.field, check[englishUI ? "errorEn" : "errorKm"]])) : {};
+    function validatePublicationFields() {
+        setAttemptedPublish(true);
+        const missing = readiness.find(check => !check.complete && check.key !== "accessPassword");
+        if (!missing) return true;
+        setActiveLangTab("KH");
+        completePublishField(missing);
+        return false;
     }
+    const canPublish = canEdit && (workspace ? workspace.isOwner : true) && Boolean(invitation?.backendInvitationId || /^[1-9]\d*$/.test(String(invitationId || "")));
     function completePublishField(check) {
         setPublishReviewOpen(false);
-        setGuideStep(0);
         setSelectedSection(check.section);
         requestAnimationFrame(() => document.getElementById(`${fieldId}-${check.field}`)?.focus());
     }
     function reviewPublication() {
         setPublishError("");
-        if (!String(authoredForm.venueAddress || "").trim()) {
-            setVenueAddressError(uiCopy("សូមបញ្ចូលអាសយដ្ឋានទីកន្លែងមុនពេលផ្សព្វផ្សាយ។", "Enter the venue address before publishing."));
-            completePublishField({ section: "venue", field: "venueAddress" });
-            return;
-        }
+        if (!published && !validatePublicationFields()) return;
+        setShareOpen(false);
         setPublishReviewOpen(true);
     }
     async function openEventTool(tool) {
@@ -1813,8 +1786,8 @@ export default function InvitationForm({ invitation }) {
         setPublishedUrl(result.slug ? new URL(`/i/${encodeURIComponent(result.slug)}`, window.location.origin).href : "");
         setPublished(true);
         setPublishReviewOpen(false);
-        setEditorMode("guided");
-        setGuideStep(4);
+        setAttemptedPublish(false);
+        setShareOpen(true);
         toast(uiCopy("បានផ្សព្វផ្សាយសំបុត្រអញ្ជើញ", "Invitation published"), "success");
     }
     async function checkPublication() {
@@ -1833,9 +1806,9 @@ export default function InvitationForm({ invitation }) {
     async function publishInvitation() {
         const request = authority.begin();
         if (isPublishing || !canPublish || !request.isCurrent()) return;
-        if (!String(authoredForm.venueAddress || "").trim()) {
-            setVenueAddressError(englishUI ? "Enter the venue address before publishing." : "សូមបញ្ចូលអាសយដ្ឋានទីកន្លែងមុនពេលផ្សព្វផ្សាយ។");
-            setSelectedSection("venue");
+        if (!validatePublicationFields()) return;
+        if (form.visibility === "PASSWORD_PROTECTED" && !hasSavedPassword && !String(form.accessPassword || "").trim()) {
+            setPublishError(uiCopy("សូមកំណត់ពាក្យសម្ងាត់មុនពេលផ្សព្វផ្សាយក្នុងរបៀបការពារដោយពាក្យសម្ងាត់។", "Set an access password before publishing in Password Protected mode."));
             return;
         }
         setIsPublishing(true);
@@ -1855,15 +1828,81 @@ export default function InvitationForm({ invitation }) {
             if (/Publish requirements missing:.*\bvenueAddress\b/.test(error.message || "")) {
                 setVenueAddressError(englishUI ? "The server has not saved this venue address. Save it again before publishing." : "ម៉ាស៊ីនមេមិនទាន់រក្សាទុកអាសយដ្ឋាននេះទេ។ សូមរក្សាទុកម្ដងទៀតមុនផ្សព្វផ្សាយ។");
                 completePublishField({ section: "venue", field: "venueAddress" });
+            } else if (/Publish requirements missing:.*\baccessPassword\b/.test(error.message || "")) {
+                setHasSavedPassword(false);
+                setPublishReviewOpen(true);
+                setPublishError(uiCopy("ម៉ាស៊ីនមេមិនទាន់មានពាក្យសម្ងាត់ការពារទេ។ សូមបញ្ចូលពាក្យសម្ងាត់មុនពេលផ្សព្វផ្សាយ។", "No access password is saved on the server yet. Enter a password before publishing."));
+                requestAnimationFrame(() => document.getElementById("publish-review-password")?.focus());
             } else setPublishError(error.message || uiCopy("មិនទាន់អាចបញ្ជាក់ការផ្សព្វផ្សាយបានទេ។ ពិនិត្យស្ថានភាពម្ដងទៀត។", "Publication is not confirmed. Check the server status before sharing."));
         }
         finally { setIsPublishing(false); }
     }
 
+    async function updatePublishedAccess() {
+        const request = authority.begin();
+        if (isPublishing || !canPublish || !request.isCurrent()) return;
+        if (form.visibility === "PASSWORD_PROTECTED" && !hasSavedPassword && !String(form.accessPassword || "").trim()) {
+            setPublishError(uiCopy("សូមបញ្ចូលពាក្យសម្ងាត់ការពារសំបុត្រអញ្ជើញ។", "Enter an access password for password-protected invitations."));
+            requestAnimationFrame(() => document.getElementById("publish-review-password")?.focus());
+            return;
+        }
+        setPublishError("");
+        setIsPublishing(true);
+        try {
+            const ok = await studio.flush({ deliberate: true });
+            if (!request.isCurrent()) return;
+            if (!ok) {
+                setPublishError(uiCopy("មិនទាន់អាចរក្សាទុកការកំណត់សិទ្ធិបានទេ។ ពិនិត្យស្ថានភាពម្ដងទៀត។", "Could not save visibility settings. Check the save status and try again."));
+                return;
+            }
+            if (form.visibility !== "PASSWORD_PROTECTED") {
+                setForm(prev => (prev.accessPassword ? { ...prev, accessPassword: "" } : prev));
+            }
+            setPublishReviewOpen(false);
+            feedback.success({
+                id: "studio-access-updated",
+                title: uiCopy("បានធ្វើបច្ចុប្បន្នភាពការកំណត់សិទ្ធិ", "Visibility & access updated"),
+                description: uiCopy("ការកំណត់ភាពមើលឃើញត្រូវបានរក្សាទុក។", "Your published invitation access rules are saved.")
+            });
+        } catch (error) {
+            if (!request.isCurrent()) return;
+            setPublishError(error.message || uiCopy("មិនទាន់អាចរក្សាទុកការកំណត់សិទ្ធិបានទេ។", "Could not save visibility settings."));
+        } finally {
+            setIsPublishing(false);
+        }
+    }
+
+    async function unpublishInvitation() {
+        const backendId = savedBackendId.current;
+        if (!backendId || isUnpublishing || !canPublish) return;
+        const confirmed = await feedback.confirm({
+            title: uiCopy("ផ្អាកការផ្សព្វផ្សាយសំបុត្រអញ្ជើញ", "Unpublish invitation"),
+            message: uiCopy(
+                "ភ្ញៀវនឹងមិនអាចបើកតំណសាធារណៈបានទេ រហូតដល់អ្នកផ្សព្វផ្សាយម្ដងទៀត។ ទិន្នន័យ និងបញ្ជីភ្ញៀវត្រូវបានរក្សាទុកដដែល។",
+                "Guests will not be able to open the public link until you publish again. Your draft and guest records stay intact."
+            ),
+        });
+        if (!confirmed) return;
+        setIsUnpublishing(true);
+        setPublishError("");
+        try {
+            const result = await invitationService.unpublish(backendId);
+            if (result?.updatedAt) serverRevision.current = result.updatedAt;
+            setPublished(false);
+            setPublishedUrl("");
+            setShareOpen(false);
+            toast(uiCopy("បានផ្អាកការផ្សព្វផ្សាយសំបុត្រអញ្ជើញ", "Invitation unpublished"), "success");
+        } catch (error) {
+            toast(error?.message || uiCopy("មិនអាចផ្អាកការផ្សព្វផ្សាយបានទេ។ សូមព្យាយាមម្ដងទៀត។", "Could not unpublish invitation. Please try again."), "error");
+        } finally {
+            setIsUnpublishing(false);
+        }
+    }
+
     // --- Dynamic Section Renderers (Driven by templateFormFlowConfig) ---
 
     const renderEventInfoSection = () => <StudioEventFields form={form} authoredForm={authoredForm} fieldId={fieldId}
-        update={update} english={englishUI} t={t} copy={uiCopy} errors={Object.fromEntries(validationIssues.map(issue => [issue.field, issue.message]))} />;
+        update={update} english={englishUI} t={t} copy={uiCopy} errors={{ ...Object.fromEntries(validationIssues.map(issue => [issue.field, issue.message])), ...(activeLangTab === "KH" ? publishFieldErrors : {}) }} />;
     const renderMusicSection = () => <section className="pe-section-card" aria-label={uiCopy("តន្ត្រី", "Music")}>
         <h2 className="pe-section-heading">{englishUI ? uiCopy("តន្ត្រី", "Music") : "តន្ត្រី"}</h2>
             {/* Spotify-style Music Selector & Player */}
@@ -1872,16 +1911,19 @@ export default function InvitationForm({ invitation }) {
                     <span className="pe-label-icon"><Music size={15} /></span>
                     {t("labelMusic") || uiCopy("ជ្រើសរើសបទភ្លេង", "Music track")}
                 </label>
-                <SpotifyMusicPicker
-                    value={form.musicTrackId || "waiting-day"}
-                    onChange={(trackId, trackUrl) => {
-                        update("musicTrackId", trackId);
-                        update("musicUrl", trackUrl || "");
-                    }}
-                />
+                <Suspense fallback={null}>
+                  <SpotifyMusicPicker
+                      value={form.musicTrackId || (flowConfig.botanicalMusic ? BOTANICAL_MUSIC_TRACK_ID : flowConfig.palaceMusic ? PALACE_MUSIC_TRACK_ID : "waiting-day")}
+                      onChange={(trackId, trackUrl) => {
+                          update("musicTrackId", trackId);
+                          update("musicUrl", trackUrl || "");
+                      }}
+                  />
+                </Suspense>
             </div>
     </section>;
 
+    const openingPhoto = flowConfig.palaceOpeningPhoto ? palaceOpeningPhoto(form.coverImage, form.templateDefaultCover) : "";
     const renderCoverSection = () => (
         <div className="pe-section-card" key="cover">
             {floralTemplate && <div className="pe-form-group"><label className="pe-label" htmlFor={`${fieldId}-floral-initials`}>{uiCopy('អក្សរកាត់គូស្នេហ៍', 'Couple initials')}</label><input id={`${fieldId}-floral-initials`} name="monogramText" className="pe-input" value={form.monogramText || ''} maxLength={24} onChange={event => update('monogramText', event.target.value)} /><p className="workspace-muted">{uiCopy('ទុកទំនេរ ដើម្បីប្រើអក្សរដំបូងនៃឈ្មោះ។', 'Leave blank to use the first letters of your names.')}</p></div>}
@@ -1889,56 +1931,50 @@ export default function InvitationForm({ invitation }) {
                 <span className="pe-sec-icon-badge">
                     <Sparkles size={17} />
                 </span>
-                <span>{flowConfig.labels.coverSection || t("secCover") || "ក្របខាងមុខ (Front Cover)"}</span>
+                <span>{openingPhoto ? uiCopy("ផ្ទៃខាងក្រោយពេលបើក", "Opening background") : flowConfig.labels.coverSection || t("secCover") || "ក្របខាងមុខ (Front Cover)"}</span>
             </h4>
 
             {/* Clean Cover Image Upload (Image 1) */}
             {flowConfig.hasCoverImage !== false && (
                 <StudioUploadField
-                    label={flowConfig.labels.coverImage || (englishUI ? (flowConfig.labels.coverImageEn || "Front Cover Image") : (t("coverImage") || uiCopy("រូបភាពក្របខាងមុខ", "Front cover image")))}
+                    label={openingPhoto ? uiCopy("រូបភាពផ្ទៃខាងក្រោយពេលបើក", "Opening background photo") : flowConfig.labels.coverImage || (englishUI ? (flowConfig.labels.coverImageEn || "Front Cover Image") : (t("coverImage") || uiCopy("រូបភាពក្របខាងមុខ", "Front cover image")))}
                     icon={ImageIcon}
-                    image={form.coverImage}
+                    image={openingPhoto || form.coverImage}
                     onUpload={(e) => handleFileUpload(e, (url, file) => {
                         update("uploadedCoverUrl", url);
                         update("coverImage", url);
-                        setPendingCoverFile(file);
+                        setPendingCoverFile(openingPhoto ? dataUrlToFile(url, "opening-background.jpg") || file : file);
                     })}
-                    onRemove={() => {
+                    onRemove={openingPhoto ? undefined : () => {
                         update("uploadedCoverUrl", "");
                         update("coverImage", "");
                         setPendingCoverFile(null);
                     }}
-                    onRestoreDefault={form.templateDefaultCover ? () => {
+                    onRestoreDefault={openingPhoto || form.templateDefaultCover ? () => {
                         update("uploadedCoverUrl", "");
-                        update("coverImage", form.templateDefaultCover);
+                        update("coverImage", openingPhoto ? PALACE_OPENING_PHOTO : form.templateDefaultCover);
                         setPendingCoverFile(null);
                     } : undefined}
-                    hasDefault={Boolean(form.templateDefaultCover && form.coverImage !== form.templateDefaultCover)}
+                    hasDefault={openingPhoto ? openingPhoto !== PALACE_OPENING_PHOTO : Boolean(form.templateDefaultCover && form.coverImage !== form.templateDefaultCover)}
                     inputRef={coverInputRef}
                     hint={flowConfig.hints.coverImage || (englishUI ? (flowConfig.hints.coverImageEn || "Shown on front cover / hero") : "បង្ហាញលើក្របទំព័រដើម (Front Cover / Hero)")}
                 />
             )}
+            {openingPhoto && <p className="workspace-muted">{uiCopy("បង្ហាញក្រោយពេលទ្វារបើក។ JPEG, PNG ឬ WebP ក្រោម 5 MB។", "Appears after the doors open. JPEG, PNG or WebP under 5 MB.")}</p>}
 
             {/* Cover Focal Point Alignment */}
             {flowConfig.hasCoverImage !== false && form.coverImage && (
-                <div className="studio-focal-point-control" style={{ marginTop: 8, padding: "8px 12px", background: "#fdfbf7", borderRadius: 8, border: "1px solid #ebdccb" }}>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 6 }}>
-                        <span style={{ fontSize: "0.82rem", fontWeight: 600, color: "#5d4f40" }}>
+                <div className="studio-focal-point-control">
+                    <div className="studio-focal-point-row">
+                        <span className="studio-focal-point-label">
                             {englishUI ? "Focal alignment:" : "ចំណុចតម្រង់រូបភាពក្រប៖"}
                         </span>
-                        <div style={{ display: "flex", gap: 4 }}>
+                        <div className="studio-focal-point-actions">
                             {["top", "center", "bottom"].map((pt) => (
                                 <button
                                     key={pt}
                                     type="button"
-                                    className={`pe-btn-upload-action ${form.coverFocalPoint === pt ? "is-active" : ""}`}
-                                    style={{
-                                        padding: "4px 8px",
-                                        fontSize: "0.78rem",
-                                        background: form.coverFocalPoint === pt ? "#2e433a" : "#fff",
-                                        color: form.coverFocalPoint === pt ? "#fff" : "#4b3f33",
-                                        borderColor: form.coverFocalPoint === pt ? "#2e433a" : "#dcd1c4"
-                                    }}
+                                    className={`pe-btn-upload-action studio-focal-btn ${form.coverFocalPoint === pt ? "is-active" : ""}`}
                                     onClick={() => update("coverFocalPoint", pt)}
                                 >
                                     {pt === "top" ? (englishUI ? "Top" : "លើ") : pt === "bottom" ? (englishUI ? "Bottom" : "ក្រោម") : (englishUI ? "Center" : "កណ្ដាល")}
@@ -2006,15 +2042,16 @@ export default function InvitationForm({ invitation }) {
                 </div>
             )}
 
+            {flowConfig.features.coverDecoration !== false && <>
             {/* Wedding Logo / Calligraphy Mark Controls (Turn On / Turn Off / Custom Upload) */}
-            <div style={{ padding: "14px 16px", background: "#fdfbf7", border: "1px solid #f0e6d6", borderRadius: 10, margin: "14px 0" }}>
-                <div className="pe-switch-row" style={{ margin: 0, paddingBottom: form.showBrandMark !== false ? 12 : 0, borderBottom: form.showBrandMark !== false ? "1px dashed #e6dbcb" : "none" }}>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                        <span className="pe-switch-label" style={{ fontWeight: 600, color: "#43250b", display: "flex", alignItems: "center", gap: 6 }}>
-                            <Sparkles size={16} color="#b88a3a" />
+            <div className="studio-brand-mark-card">
+                <div className={`pe-switch-row studio-brand-mark-header${form.showBrandMark !== false ? " is-expanded" : ""}`}>
+                    <div className="studio-brand-mark-copy">
+                        <span className="pe-switch-label studio-brand-mark-title">
+                            <Sparkles size={16} aria-hidden="true" />
                             {uiCopy("បង្ហាញស្លាកឈ្មោះមាស ឬឡូហ្គោ", "Show gold mark / logo")}
                         </span>
-                        <small style={{ color: "#786148", fontSize: "0.76rem" }}>
+                        <small className="studio-brand-mark-sub">
                             {form.showBrandMark !== false ? uiCopy("កំពុងបើកបង្ហាញលើក្របទំព័រ", "Visible on the cover") : uiCopy("បានបិទ (បង្ហាញតែឈ្មោះគូស្នេហ៍ជាអក្សរមាស)", "Hidden (couple names appear in gold text)")}
                         </small>
                     </div>
@@ -2029,20 +2066,23 @@ export default function InvitationForm({ invitation }) {
                 </div>
 
                 {form.showBrandMark !== false && (
-                    <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 10 }}>
+                    <div className="studio-brand-mark-body">
                         {form.brandMarkUrl ? (
-                            <div className="studio-brand-mark-row" style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", background: "#fff", borderRadius: 8, border: "1px solid #e2e8f0" }}>
+                            <div className="studio-brand-mark-row">
                                 <img
                                     src={form.brandMarkUrl}
                                     alt="Custom Logo"
-                                    style={{ width: 48, height: 48, objectFit: "contain", background: "#fafafa", borderRadius: 6, border: "1px solid #cbd5e1" }}
+                                    loading="lazy"
+                                    decoding="async"
+                                    fetchPriority="low"
+                                    className="studio-brand-mark-thumb studio-brand-mark-thumb--custom"
                                 />
-                                <div style={{ flex: 1, minWidth: 0 }}>
-                                    <div style={{ fontSize: "0.84rem", fontWeight: 600, color: "#1e293b" }}>{uiCopy("ឡូហ្គោផ្ទាល់ខ្លួន", "Custom logo")}</div>
-                                    <div style={{ fontSize: "0.74rem", color: "#64748b" }}>{uiCopy("បានបញ្ចូលរូបភាពផ្ទាល់ខ្លួន", "Custom image uploaded")}</div>
+                                <div className="studio-brand-mark-info">
+                                    <div className="studio-brand-mark-name">{uiCopy("ឡូហ្គោផ្ទាល់ខ្លួន", "Custom logo")}</div>
+                                    <div className="studio-brand-mark-meta">{uiCopy("បានបញ្ចូលរូបភាពផ្ទាល់ខ្លួន", "Custom image uploaded")}</div>
                                 </div>
-                                <div style={{ display: "flex", gap: 6 }}>
-                                    <label className="pe-btn-upload-cover" style={{ cursor: "pointer", padding: "4px 8px", fontSize: "0.75rem", margin: 0 }}>
+                                <div className="studio-brand-mark-actions">
+                                    <label className="pe-btn-upload-cover studio-brand-mark-btn">
                                         {uiCopy("ប្តូរ", "Change")}
                                         <input
                                             type="file"
@@ -2063,38 +2103,39 @@ export default function InvitationForm({ invitation }) {
                                     </label>
                                     <button
                                         type="button"
-                                        className="pe-btn-del-item"
-                                        style={{ padding: "4px 8px", fontSize: "0.75rem" }}
+                                        className="pe-btn-del-item studio-brand-mark-btn"
                                         onClick={() => update("brandMarkUrl", "")}
                                         title={uiCopy("ប្រើឡូហ្គោគំរូដើម", "Use the template’s original logo")}
                                     >
-                                        <RotateCcw size={13} /> {uiCopy("គំរូដើម", "Template default")}
+                                        <RotateCcw size={13} aria-hidden="true" /> {uiCopy("គំរូដើម", "Template default")}
                                     </button>
                                     <button
                                         type="button"
-                                        className="pe-btn-del-item"
-                                        style={{ padding: "4px 8px", fontSize: "0.75rem", color: "#dc2626", borderColor: "#fecaca", background: "#fef2f2" }}
+                                        className="studio-brand-mark-hide-btn"
                                         onClick={() => update("showBrandMark", false)}
                                         title={uiCopy("បិទមិនបង្ហាញឡូហ្គោលើក្រប", "Hide logo on cover")}
                                     >
-                                        <X size={13} /> {uiCopy("បិទ", "Close")}
+                                        <X size={13} aria-hidden="true" /> {uiCopy("បិទឡូហ្គោ", "Hide logo")}
                                     </button>
                                 </div>
                             </div>
                         ) : (
-                            <div className="studio-brand-mark-row" style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", background: "#fff", borderRadius: 8, border: "1px solid #e8decb" }}>
+                            <div className="studio-brand-mark-row">
                                 <img
                                     src="/invitations/khmer-celestial/koupreng-gold-mark.webp"
                                     alt="Template Default Logo"
-                                    style={{ width: 52, height: 38, objectFit: "contain", background: "#faf7f2", borderRadius: 6, border: "1px solid #e2d7c3" }}
+                                    loading="lazy"
+                                    decoding="async"
+                                    fetchPriority="low"
+                                    className="studio-brand-mark-thumb"
                                 />
-                                <div style={{ flex: 1, minWidth: 0 }}>
-                                    <div style={{ fontSize: "0.84rem", fontWeight: 600, color: "#5c401d" }}>{uiCopy("ឡូហ្គោគំរូដើម", "Template logo")}</div>
-                                    <div style={{ fontSize: "0.74rem", color: "#8a755d" }}>{uiCopy("ស្លាកឈ្មោះមាសរបស់គំរូ", "Template gold name mark")}</div>
+                                <div className="studio-brand-mark-info">
+                                    <div className="studio-brand-mark-name">{uiCopy("ឡូហ្គោគំរូដើម", "Template logo")}</div>
+                                    <div className="studio-brand-mark-meta">{uiCopy("ស្លាកឈ្មោះមាសរបស់គំរូ", "Template gold name mark")}</div>
                                 </div>
-                                <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                                    <label className="pe-btn-upload-cover" style={{ cursor: "pointer", padding: "6px 10px", fontSize: "0.76rem", margin: 0, display: "inline-flex", alignItems: "center", gap: 5 }}>
-                                        <UploadCloud size={14} />
+                                <div className="studio-brand-mark-actions">
+                                    <label className="pe-btn-upload-cover studio-brand-mark-btn">
+                                        <UploadCloud size={14} aria-hidden="true" />
                                         <span>{uiCopy("ប្តូរជារូបផ្ទាល់ខ្លួន", "Use your own image")}</span>
                                         <input
                                             type="file"
@@ -2115,22 +2156,21 @@ export default function InvitationForm({ invitation }) {
                                     </label>
                                     <button
                                         type="button"
-                                        className="pe-btn-del-item"
-                                        style={{ padding: "6px 10px", fontSize: "0.76rem", display: "inline-flex", alignItems: "center", gap: 4, color: "#dc2626", borderColor: "#fecaca", background: "#fef2f2" }}
+                                        className="studio-brand-mark-hide-btn"
                                         onClick={() => update("showBrandMark", false)}
                                         title={uiCopy("បិទមិនបង្ហាញឡូហ្គោលើក្រប", "Hide logo on cover")}
                                     >
-                                        <X size={14} />
-                                        <span>{uiCopy("បិទ", "Close")}</span>
+                                        <X size={14} aria-hidden="true" />
+                                        <span>{uiCopy("បិទឡូហ្គោ", "Hide logo")}</span>
                                     </button>
                                 </div>
                             </div>
                         )}
 
-                        <div className="pe-switch-row" style={{ margin: "4px 0 0", padding: "8px 10px", background: "rgba(255,255,255,0.7)", borderRadius: 6 }}>
-                            <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
-                                <span className="pe-switch-label" style={{ fontSize: "0.82rem" }}>{t("hideCoupleCover") || uiCopy("បិទឈ្មោះកូនកំលោះ/កូនក្រមុំ (ក្របខាងលើ)", "Hide couple names on the cover")}</span>
-                                <small style={{ color: "#786148", fontSize: "0.72rem" }}>{uiCopy("* ប្រើពេលឡូហ្គោរបស់អ្នកមានឈ្មោះស្រាប់ ដើម្បីកុំឱ្យជាន់ឈ្មោះគ្នា", "* Use when your logo already includes names to avoid duplicates")}</small>
+                        <div className="pe-switch-row studio-brand-mark-switch">
+                            <div className="studio-brand-mark-copy">
+                                <span className="pe-switch-label">{t("hideCoupleCover") || uiCopy("បិទឈ្មោះកូនកំលោះ/កូនក្រមុំ (ក្របខាងលើ)", "Hide couple names on the cover")}</span>
+                                <small className="studio-brand-mark-sub">{uiCopy("ប្រើពេលឡូហ្គោរបស់អ្នកមានឈ្មោះស្រាប់ ដើម្បីកុំឱ្យជាន់ឈ្មោះគ្នា", "Use when your logo already includes names to avoid duplicates")}</small>
                             </div>
                             <label className="pe-toggle">
                                 <input
@@ -2145,14 +2185,13 @@ export default function InvitationForm({ invitation }) {
                 )}
 
                 {form.showBrandMark === false && (
-                    <div style={{ marginTop: 10, padding: "8px 12px", background: "rgba(255,255,255,0.85)", borderRadius: 8, border: "1px dashed #cbd5e1", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
-                        <span style={{ fontSize: "0.78rem", color: "#64748b" }}>
-                            {uiCopy("🚫 បានបិទឡូហ្គោ (បង្ហាញតែឈ្មោះគូស្នេហ៍ជាអក្សរមាស)", "🚫 Logo hidden (couple names appear in gold text)")}
+                    <div className="studio-brand-mark-hidden-banner">
+                        <span>
+                            {uiCopy("បានបិទឡូហ្គោ (បង្ហាញតែឈ្មោះគូស្នេហ៍ជាអក្សរមាស)", "Logo hidden (couple names appear in gold text)")}
                         </span>
                         <button
                             type="button"
                             className="pe-btn-outline"
-                            style={{ padding: "4px 10px", fontSize: "0.74rem", borderRadius: 6, whiteSpace: "nowrap" }}
                             onClick={() => update("showBrandMark", true)}
                         >
                             {uiCopy("បើកបង្ហាញឡើងវិញ", "Show again")}
@@ -2175,6 +2214,7 @@ export default function InvitationForm({ invitation }) {
                     placeholder={uiCopy("សូមគោរពអញ្ជើញ", "You are cordially invited")}
                 />
             </div>
+            </>}
 
         </div>
     );
@@ -2187,16 +2227,12 @@ export default function InvitationForm({ invitation }) {
                 </span>
                 <span>{flowConfig.labels.familySection || uiCopy("មាតាបិតាទាំងសងខាង", "Together with our families")}</span>
             </h4>
-            <p style={{ margin: "0 0 14px 0", fontSize: "0.8rem", color: "#64748b" }}>
-                {uiCopy("* បញ្ចូលឈ្មោះលោកឪពុក និងអ្នកម្តាយទាំងសងខាងសម្រាប់បង្ហាញក្នុងសំបុត្រអញ្ជើញ", "* Enter the names of parents of both the groom and bride")}
-            </p>
-
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "14px" }}>
                 {/* Groom's Family */}
-                <div style={{ background: "#fdfbf7", border: "1px solid #ebdcc5", borderRadius: "10px", padding: "12px" }}>
-                    <h5 style={{ margin: "0 0 10px 0", fontSize: "0.85rem", fontWeight: 700, color: "#8c6b32", display: "flex", alignItems: "center", gap: "6px" }}>
+                <div className="studio-family-card" style={{ background: "var(--ui-theme-subtle, #fdfbf7)", border: "1px solid var(--ui-theme-border, #ebdcc5)", borderRadius: "10px", padding: "12px" }}>
+                    <h3 style={{ margin: "0 0 10px 0", fontSize: "0.85rem", fontWeight: 700, color: "var(--ui-theme-link, #78551f)", display: "flex", alignItems: "center", gap: "6px" }}>
                         <User size={15} /> {uiCopy("ខាងកូនកំលោះ", "Groom’s side")}
-                    </h5>
+                    </h3>
                     <div className="pe-form-group" style={{ marginBottom: "8px" }}>
                         <label className="pe-label" style={{ fontSize: "0.78rem" }}>{uiCopy("លោកឪពុក", "Father")}</label>
                         <input
@@ -2220,10 +2256,10 @@ export default function InvitationForm({ invitation }) {
                 </div>
 
                 {/* Bride's Family */}
-                <div style={{ background: "#fdfbf7", border: "1px solid #ebdcc5", borderRadius: "10px", padding: "12px" }}>
-                    <h5 style={{ margin: "0 0 10px 0", fontSize: "0.85rem", fontWeight: 700, color: "#8c6b32", display: "flex", alignItems: "center", gap: "6px" }}>
+                <div className="studio-family-card" style={{ background: "var(--ui-theme-subtle, #fdfbf7)", border: "1px solid var(--ui-theme-border, #ebdcc5)", borderRadius: "10px", padding: "12px" }}>
+                    <h3 style={{ margin: "0 0 10px 0", fontSize: "0.85rem", fontWeight: 700, color: "var(--ui-theme-link, #78551f)", display: "flex", alignItems: "center", gap: "6px" }}>
                         <Heart size={15} /> {uiCopy("ខាងកូនក្រមុំ", "Bride’s side")}
-                    </h5>
+                    </h3>
                     <div className="pe-form-group" style={{ marginBottom: "8px" }}>
                         <label className="pe-label" style={{ fontSize: "0.78rem" }}>{uiCopy("លោកឪពុក", "Father")}</label>
                         <input
@@ -2258,7 +2294,7 @@ export default function InvitationForm({ invitation }) {
                 <span>{flowConfig.labels.invitationSection || t("secMessage") || uiCopy("សារលិខិតអញ្ជើញ", "The invitation")}</span>
             </h4>
 
-            <div className="pe-form-group">
+            {flowConfig.features.messageTitle !== false && <div className="pe-form-group">
                 <label className="pe-label">
                     <span className="pe-label-icon"><FileText size={15} /></span>
                     {t("messageTitle") || uiCopy("ចំណងជើងសារ", "Message kicker")}
@@ -2270,7 +2306,7 @@ export default function InvitationForm({ invitation }) {
                     onChange={(e) => update("messageTitle", e.target.value)}
                     placeholder={uiCopy("ដំណឹងអាពាហ៍ពិពាហ៍", "Wedding announcement")}
                 />
-            </div>
+            </div>}
 
             <div className="pe-form-group">
                 <label className="pe-label">
@@ -2311,19 +2347,20 @@ export default function InvitationForm({ invitation }) {
                     setPendingBackgroundFile(null);
                 }}
                 inputRef={bgInputRef}
-                hint="បង្ហាញក្នុងផ្នែកកូនកំលោះ និងកូនក្រមុំ (The Bride & Groom Card)"
+                hint={uiCopy("រូបគូស្នេហ៍នៅខាងក្នុងសំបុត្រ", "Shown inside the invitation")}
             />
         </div>
     );
 
     const renderCountdownSection = () => <SaveTheDateEditor form={authoredForm} english={englishUI}
-        supportsOrdering={templateCapabilities(getTemplateById(form.templateId) || {}).sectionOrdering}
+        supportsOrdering={flowConfig.features.sectionOrdering}
         onChange={patch => setForm(previous => Object.entries(patch).reduce((next, [key, value]) => editLocalizedField(next, activeLangTab === "EN" ? "en" : "km", key, value), previous))} />;
 
     const renderScheduleSection = () => <WeddingProgramEditor value={form.schedule} programDays={form.programDays} masterDate={form.eventDate}
         enabled={form.showSchedule !== false} onEnabled={value => update("showSchedule", value)}
         onChange={(schedule, programDays) => setForm(previous => ({ ...previous, schedule, programDays }))} english={englishUI} />;
 
+    const visibleVenueAddressError = venueAddressError || (activeLangTab === "KH" && publishFieldErrors.venueAddress);
     const renderVenueSection = () => (
         <div className="pe-section-card" key="venue">
             {templateCapabilities(getTemplateById(form.templateId) || {}).cinematicIntro && <label className="pe-label">{uiCopy('ការបង្ហាញផែនទី', 'Map presentation')}<select className="pe-input" value={form.venueMapMode || 'auto'} onChange={e => update('venueMapMode', e.target.value)}>
@@ -2333,13 +2370,6 @@ export default function InvitationForm({ invitation }) {
                 <option value="embed">{uiCopy('ផែនទីអន្តរកម្ម', 'Interactive Google map')}</option>
                 <option value="details">{uiCopy('ព័ត៌មានទីតាំងតែប៉ុណ្ណោះ', 'Venue details only')}</option>
             </select></label>}
-            <h4 className="pe-section-heading">
-                <span className="pe-sec-icon-badge">
-                    <MapPin size={17} />
-                </span>
-                <span>{flowConfig.labels.venueSection || t("secLocation") || uiCopy("ទីតាំង និងផែនទី", "Venue & map")}</span>
-            </h4>
-
             <div className="pe-form-group">
                 <label className="pe-label" htmlFor={`${fieldId}-venueName`}>
                     <span className="pe-label-icon"><MapPin size={15} /></span>
@@ -2350,9 +2380,12 @@ export default function InvitationForm({ invitation }) {
                     className="pe-input"
                     name="venueName" value={authoredForm.venueName}
                     id={`${fieldId}-venueName`}
+                    aria-required="true" aria-invalid={Boolean(activeLangTab === "KH" && publishFieldErrors.venueName) || undefined}
+                    aria-describedby={activeLangTab === "KH" && publishFieldErrors.venueName ? `${fieldId}-venueName-error` : undefined}
                     onChange={(e) => update("venueName", e.target.value)}
                     placeholder={uiCopy("ឧ. សណ្ឋាគារ សុខា ភ្នំពេញ", "e.g. Sokha Hotel Phnom Penh")}
                 />
+                {activeLangTab === "KH" && publishFieldErrors.venueName && <p id={`${fieldId}-venueName-error`} className="workspace-field-error" role="alert">{publishFieldErrors.venueName}</p>}
             </div>
 
             <div className="pe-form-group">
@@ -2362,11 +2395,10 @@ export default function InvitationForm({ invitation }) {
                 <input ref={venueAddressInput} id={`${fieldId}-venueAddress`} name="venueAddress" type="text"
                     className="pe-input" value={authoredForm.venueAddress} maxLength={1000} autoComplete="street-address"
                     placeholder={uiCopy("ឧ. ផ្លូវសុធារស សង្កាត់ទន្លេបាសាក់ រាជធានីភ្នំពេញ", "e.g. Sothearos Blvd, Sangkat Tonle Bassac, Phnom Penh")}
-                    aria-required="true" aria-invalid={Boolean(venueAddressError)}
-                    aria-describedby={venueAddressError ? `${fieldId}-venueAddress-error` : `${fieldId}-venueAddress-hint`}
+                    aria-required="true" aria-invalid={Boolean(visibleVenueAddressError) || undefined}
+                    aria-describedby={visibleVenueAddressError ? `${fieldId}-venueAddress-error` : undefined}
                     onChange={e => update("venueAddress", e.target.value)} />
-                {venueAddressError ? <p id={`${fieldId}-venueAddress-error`} className="workspace-field-error" role="alert">{venueAddressError}</p>
-                    : <p id={`${fieldId}-venueAddress-hint`} className="workspace-muted">{englishUI ? "Required to publish. Include the street, area and city." : "ត្រូវការសម្រាប់ផ្សព្វផ្សាយ។ សូមបញ្ចូលផ្លូវ តំបន់ និងក្រុង។"}</p>}
+                {visibleVenueAddressError && <p id={`${fieldId}-venueAddress-error`} className="workspace-field-error" role="alert">{visibleVenueAddressError}</p>}
             </div>
 
             <div className="pe-form-group">
@@ -2378,67 +2410,28 @@ export default function InvitationForm({ invitation }) {
                     <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "6px" }}>
                         <button
                             type="button"
+                            className="studio-quick-chip studio-quick-chip--info"
                             onClick={handleGetCurrentLocation}
                             disabled={isLocating}
                             title={uiCopy("យកទីតាំងបច្ចុប្បន្នរបស់អ្នក", "Use your current location")}
-                            style={{
-                                fontSize: "0.75rem",
-                                padding: "5px 10px",
-                                borderRadius: "6px",
-                                border: "1px solid #0ea5e9",
-                                background: "#f0f9ff",
-                                color: "#0369a1",
-                                cursor: isLocating ? "wait" : "pointer",
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "4px",
-                                fontWeight: 600,
-                                whiteSpace: "nowrap",
-                            }}
                         >
                             <MapPin size={13} />
                             {isLocating ? uiCopy("កំពុងស្វែងរក...", "Finding location...") : uiCopy("យកទីតាំងបច្ចុប្បន្ន", "Use current location")}
                         </button>
                         <button
                             type="button"
+                            className="studio-quick-chip studio-quick-chip--gold"
                             onClick={handleGenerateMapLink}
                             title={uiCopy("បំលែងឈ្មោះទីតាំងទៅជាតំណផែនទីដោយស្វ័យប្រវត្តិ", "Generate a Google Maps link from the venue name")}
-                            style={{
-                                fontSize: "0.75rem",
-                                padding: "5px 10px",
-                                borderRadius: "6px",
-                                border: "1px solid #f59e0b",
-                                background: "#fffbeb",
-                                color: "#b45309",
-                                cursor: "pointer",
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "4px",
-                                fontWeight: 600,
-                                whiteSpace: "nowrap",
-                            }}
                         >
                             <Zap size={13} />
                             {uiCopy("បង្កើតតំណដោយស្វ័យប្រវត្តិ", "Generate link")}
                         </button>
                         <button
                             type="button"
+                            className="studio-quick-chip"
                             onClick={handleSearchMap}
                             title={uiCopy("បើកស្វែងរកលើ Google Maps", "Search on Google Maps")}
-                            style={{
-                                fontSize: "0.75rem",
-                                padding: "5px 10px",
-                                borderRadius: "6px",
-                                border: "1px solid #cbd5e1",
-                                background: "#f8fafc",
-                                color: "#334155",
-                                cursor: "pointer",
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "4px",
-                                fontWeight: 600,
-                                whiteSpace: "nowrap",
-                            }}
                         >
                             <ExternalLink size={13} />
                             {uiCopy("ស្វែងរក / សាកល្បងមើល", "Search / test")}
@@ -2459,54 +2452,44 @@ export default function InvitationForm({ invitation }) {
                     placeholder={uiCopy("តំណផែនទី ឬឈ្មោះទីតាំង", "Google Maps link or venue name")}
                 />
                 {locationError && (
-                    <div role="alert" style={{ fontSize: "0.75rem", color: "#b91c1c", marginTop: "6px" }}>
+                    <div role="alert" className="studio-field-error">
                         {locationError}
                     </div>
                 )}
-                <div style={{ fontSize: "0.75rem", color: "#64748b", marginTop: "6px", lineHeight: "1.4" }}>
+                <div className="studio-field-hint">
                     <span className="pe-location-help-mobile">{uiCopy("ចុចប៊ូតុង 📍 ដើម្បីយកទីតាំងបច្ចុប្បន្ន ឬបិទភ្ជាប់តំណផែនទី", "Tap 📍 to use your current location or paste a Google Maps link")}</span>
                     <span className="pe-location-help-desktop">{uiCopy("បញ្ចូលតំណផែនទី ឬស្វែងរកឈ្មោះទីតាំងរោងការ", "Paste a Google Maps link or search for your venue")}</span>
                 </div>
             </div>
 
-            <StudioUploadField
+            {flowConfig.features.sketchMap !== false && <StudioUploadField
                 label={t("sketchMap") || uiCopy("រូបគំនូសប្លង់ទីតាំង", "Venue sketch map")}
                 icon={Map}
                 image={form.sketchMapImage}
                 onUpload={(e) => handleFileUpload(e, (url) => update("sketchMapImage", url))}
                 onRemove={() => update("sketchMapImage", null)}
                 inputRef={sketchInputRef}
-                hint="រូបប្លង់បង្ហាញផ្លូវទៅកាន់រោងការ (អាចទុកទំនេរបាន)"
-            />
+            />}
         </div>
     );
 
     const renderGallerySection = () => (
         <div className="pe-section-card" key="gallery">
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", marginBottom: "14px" }}>
+            <div className="studio-section-bar">
                 <h4 className="pe-section-heading" style={{ margin: 0 }}>
                     <span className="pe-sec-icon-badge">
                         <Images size={17} />
                     </span>
                     <span>{flowConfig.labels.gallerySection || t("secGallery") || uiCopy("វិចិត្រសាលរូបថត (5–10 រូប)", "Photo gallery (5–10 images)")}</span>
-                    <span style={{ fontSize: "0.8rem", fontWeight: 700, color: "#4f46e5", background: "#eef2ff", padding: "2px 8px", borderRadius: "12px", marginLeft: "6px" }}>
+                    <span className="studio-pill-badge studio-pill-badge--accent">
                         {form.photos.filter((p) => Boolean(p?.url)).length} / {form.photos.length} {uiCopy("រូប", "images")}
                     </span>
                 </h4>
 
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                <div className="studio-focal-point-actions">
                     {/* Batch upload */}
                     <label
-                        className="pe-btn-upload-action"
-                        style={{
-                            padding: "6px 12px",
-                            fontSize: "0.8rem",
-                            cursor: "pointer",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "6px",
-                            margin: 0
-                        }}
+                        className="pe-btn-upload-action studio-quick-chip"
                         title={uiCopy("ជ្រើសរើសរូបថតច្រើនសន្លឹកក្នុងពេលតែមួយ", "Upload multiple photos")}
                     >
                         <UploadCloud size={14} />
@@ -2525,17 +2508,7 @@ export default function InvitationForm({ invitation }) {
                         <button
                             type="button"
                             onClick={addPhotoSlot}
-                            className="pe-btn-upload-action"
-                            style={{
-                                padding: "6px 12px",
-                                fontSize: "0.8rem",
-                                background: "#f0fdf4",
-                                borderColor: "#86efac",
-                                color: "#166534",
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "4px"
-                            }}
+                            className="pe-btn-upload-action studio-quick-chip studio-quick-chip--success"
                             title={uiCopy("បន្ថែមប្រអប់រូបថតថ្មី (អតិបរមា 10 រូប)", "Add image slot (up to 10 images)")}
                         >
                             <Plus size={14} /> {uiCopy("បន្ថែមរូប (", "Add image (")}{form.photos.length}/10)
@@ -2544,9 +2517,13 @@ export default function InvitationForm({ invitation }) {
                 </div>
             </div>
 
-            <p style={{ margin: "0 0 12px 0", fontSize: "0.8rem", color: "#64748b" }}>
-                {uiCopy("* លោកអ្នកអាចបញ្ចូលរូបថតពី 5 ដល់ 10 សន្លឹកសម្រាប់បង្ហាញក្នុងរូបភាពសំបុត្រអញ្ជើញ", "* Upload 5 to 10 photos for your invitation gallery")}
-            </p>
+            <label className="studio-inline-check">
+                <input type="checkbox" checked={form.studioSectionVisibility?.gallery !== false} onChange={event => {
+                    const gallery = event.target.checked;
+                    setForm(previous => ({ ...previous, studioSectionVisibility: { ...previous.studioSectionVisibility, gallery } }));
+                }} />
+                {uiCopy("បង្ហាញកម្រងរូបថតដល់ភ្ញៀវ", "Show gallery to guests")}
+            </label>
 
             <div className="pe-gallery-grid-clean">
                 {form.photos.map((photo, idx) => (
@@ -2588,32 +2565,18 @@ export default function InvitationForm({ invitation }) {
                 </label>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", marginBottom: "14px" }}>
-                <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#d97706", background: "#fef3c7", padding: "3px 10px", borderRadius: "12px" }}>
+            <div className="studio-section-subrow">
+                <span className="studio-pill-badge studio-pill-badge--gold">
                     {authoredForm.storyChapters?.length || 0} {uiCopy("ដំណាក់កាល", "chapters")}
                 </span>
                 <button
                     type="button"
                     onClick={addStoryItem}
-                    className="pe-btn-upload-action"
-                    style={{
-                        padding: "6px 12px",
-                        fontSize: "0.8rem",
-                        background: "#fffbeb",
-                        borderColor: "#fde68a",
-                        color: "#b45309",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "4px"
-                    }}
+                    className="pe-btn-upload-action studio-quick-chip studio-quick-chip--gold"
                 >
                     <Plus size={14} /> {uiCopy("បន្ថែមដំណាក់កាល", "Add chapter")}
                 </button>
             </div>
-
-            <p style={{ margin: "0 0 12px 0", fontSize: "0.8rem", color: "#64748b" }}>
-                {uiCopy("* បង្ហាញដំណើររឿងស្នេហាតាមពេលវេលា ដូចជាថ្ងៃដំបូងដែលជួបគ្នា ថ្ងៃសុំស្នេហ៍ ឬដំណាក់កាលសំខាន់ៗ", "* Show your love story as a timeline of your first meeting, proposal and other milestones")}
-            </p>
 
             {form.showStory !== false && (
                 <div className="pe-story-list">
@@ -2718,65 +2681,40 @@ export default function InvitationForm({ invitation }) {
                             </button>
                         </div>
 
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: "10px" }}>
+                        <div className="studio-dress-color-grid">
                             {(form.dressColors || []).map((color, cIdx) => {
                                 const hex = typeof color === "string" ? color : color?.hex || "#D4AF37";
                                 const name = typeof color === "string" ? "" : color?.name || "";
                                 return (
                                     <div
                                         key={`color-${cIdx}`}
-                                        style={{
-                                            display: "flex",
-                                            alignItems: "center",
-                                            gap: "8px",
-                                            background: "#f8fafc",
-                                            border: "1px solid #e2e8f0",
-                                            borderRadius: "8px",
-                                            padding: "6px 8px",
-                                        }}
+                                        className="studio-color-card"
                                     >
                                         <input
                                             type="color"
+                                            className="studio-color-swatch"
                                             value={hex}
                                             onChange={(e) => handleDressColorChange(cIdx, "hex", e.target.value)}
-                                            style={{
-                                                width: "32px",
-                                                height: "32px",
-                                                borderRadius: "6px",
-                                                border: "none",
-                                                cursor: "pointer",
-                                                padding: 0,
-                                                background: "transparent",
-                                            }}
                                             title={uiCopy("ជ្រើសពណ៌", "Choose color")}
                                         />
-                                        <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "2px" }}>
+                                        <div className="studio-color-meta">
                                             <input
                                                 type="text"
-                                                className="pe-input"
-                                                style={{ padding: "3px 6px", fontSize: "0.75rem", height: "auto" }}
+                                                className="pe-input studio-input-compact"
                                                 value={name}
                                                 aria-label={uiCopy("ឈ្មោះពណ៌", "Color name") + ` ${cIdx + 1}`}
                                                 onChange={(e) => handleDressColorChange(cIdx, "name", e.target.value)}
                                                 placeholder={uiCopy("ឈ្មោះពណ៌ (ឧ. មាស)", "Color name (e.g. gold)")}
                                             />
-                                            <span style={{ fontSize: "0.7rem", color: "#64748b", fontFamily: "monospace" }}>
+                                            <span className="studio-color-hex">
                                                 {hex}
                                             </span>
                                         </div>
                                         {(form.dressColors || []).length > 1 && (
                                             <button
                                                 type="button"
+                                                className="studio-icon-btn"
                                                 onClick={() => removeDressColor(cIdx)}
-                                                style={{
-                                                    border: "none",
-                                                    background: "transparent",
-                                                    color: "#94a3b8",
-                                                    cursor: "pointer",
-                                                    padding: "4px",
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                }}
                                                 title={uiCopy("លុបពណ៌នេះ", "Remove color")}
                                             >
                                                 <Trash2 size={13} />
@@ -2811,73 +2749,39 @@ export default function InvitationForm({ invitation }) {
                 </label>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", marginBottom: "14px" }}>
-                <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#0284c7", background: "#e0f2fe", padding: "3px 10px", borderRadius: "12px" }}>
+            <div className="studio-section-subrow">
+                <span className="studio-pill-badge studio-pill-badge--info">
                     {authoredForm.party?.length || 0} {uiCopy("នាក់", "people")}
                 </span>
                 <button
                     type="button"
                     onClick={addPartyMember}
-                    className="pe-btn-upload-action"
-                    style={{
-                        padding: "6px 12px",
-                        fontSize: "0.8rem",
-                        background: "#f0f9ff",
-                        borderColor: "#bae6fd",
-                        color: "#0369a1",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "4px"
-                    }}
+                    className="pe-btn-upload-action studio-quick-chip studio-quick-chip--info"
                 >
                     <Plus size={14} /> {uiCopy("បន្ថែមសមាជិក", "Add member")}
                 </button>
             </div>
-
-            <p style={{ margin: "0 0 12px 0", fontSize: "0.8rem", color: "#64748b" }}>
-                {uiCopy("* បង្ហាញកូនកំលោះកិត្តិយស កូនក្រមុំកិត្តិយស ឬក្រុមគ្រួសារ និងមិត្តភក្ដិជិតស្និទ្ធ", "* Introduce your best man, maid of honor, family and close friends")}
-            </p>
 
             {form.showParty !== false && (
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                     {(authoredForm.party || []).map((member, mIdx) => (
                         <div
                             key={member.id || `party-${mIdx}`}
-                            style={{
-                                display: "flex",
-                                gap: "12px",
-                                alignItems: "center",
-                                padding: "10px",
-                                background: "#f8fafc",
-                                border: "1px solid #e2e8f0",
-                                borderRadius: "10px",
-                            }}
+                            className="studio-party-card"
                         >
-                            <div style={{ position: "relative", width: "56px", height: "56px", borderRadius: "50%", overflow: "hidden", flexShrink: 0, background: "#e2e8f0" }}>
+                            <div className="studio-party-avatar">
                                 {member.image ? (
-                                    <img src={member.image} alt={member.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                                    <img src={member.image} alt={member.name} loading="lazy" decoding="async" fetchPriority="low" />
                                 ) : (
-                                    <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#94a3b8" }}>
+                                    <div className="studio-party-avatar-empty">
                                         <User size={24} />
                                     </div>
                                 )}
                                 <label
-                                    style={{
-                                        position: "absolute",
-                                        inset: 0,
-                                        cursor: "pointer",
-                                        background: member.image ? "rgba(0,0,0,0.3)" : "transparent",
-                                        display: "flex",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                        opacity: member.image ? 0 : 1,
-                                        transition: "opacity 0.2s",
-                                    }}
-                                    onMouseEnter={(e) => { e.currentTarget.style.opacity = "1"; }}
-                                    onMouseLeave={(e) => { e.currentTarget.style.opacity = member.image ? "0" : "1"; }}
+                                    className={`studio-party-avatar-upload${member.image ? "" : " is-empty"}`}
                                     title={uiCopy("បញ្ចូលរូបថតសមាជិក", "Upload member photo")}
                                 >
-                                    <UploadCloud size={16} color="#fff" />
+                                    <UploadCloud size={16} />
                                     <input
                                         type="file"
                                         accept="image/*"
@@ -2887,24 +2791,22 @@ export default function InvitationForm({ invitation }) {
                                 </label>
                             </div>
 
-                            <div style={{ flex: 1, minWidth: 0, display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
+                            <div className="studio-party-fields">
                                 <div>
-                                    <label style={{ fontSize: "0.72rem", color: "#64748b", fontWeight: 600, display: "block", marginBottom: "2px" }}>{uiCopy("តួនាទី", "Role")}</label>
+                                    <label className="studio-field-label">{uiCopy("តួនាទី", "Role")}</label>
                                     <input
                                         type="text"
-                                        className="pe-input"
-                                        style={{ padding: "4px 8px", fontSize: "0.8rem", height: "auto" }}
+                                        className="pe-input studio-input-compact"
                                         value={member.role || ""}
                                         onChange={(e) => handlePartyChange(mIdx, "role", e.target.value)}
                                         placeholder={uiCopy("កូនកំលោះកិត្តិយស", "Best man")}
                                     />
                                 </div>
                                 <div>
-                                    <label style={{ fontSize: "0.72rem", color: "#64748b", fontWeight: 600, display: "block", marginBottom: "2px" }}>{uiCopy("ឈ្មោះ", "Name")}</label>
+                                    <label className="studio-field-label">{uiCopy("ឈ្មោះ", "Name")}</label>
                                     <input
                                         type="text"
-                                        className="pe-input"
-                                        style={{ padding: "4px 8px", fontSize: "0.8rem", height: "auto" }}
+                                        className="pe-input studio-input-compact"
                                         value={member.name || ""}
                                         onChange={(e) => handlePartyChange(mIdx, "name", e.target.value)}
                                         placeholder={uiCopy("ឈ្មោះសមាជិក", "Member name")}
@@ -2914,16 +2816,8 @@ export default function InvitationForm({ invitation }) {
 
                             <button
                                 type="button"
+                                className="studio-icon-btn"
                                 onClick={() => removePartyMember(mIdx)}
-                                style={{
-                                    border: "none",
-                                    background: "transparent",
-                                    color: "#94a3b8",
-                                    cursor: "pointer",
-                                    padding: "4px",
-                                    display: "flex",
-                                    alignItems: "center",
-                                }}
                                 title={uiCopy("លុបសមាជិកនេះ", "Remove member")}
                             >
                                 <Trash2 size={16} />
@@ -2954,62 +2848,34 @@ export default function InvitationForm({ invitation }) {
                 </label>
             </div>
 
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap", marginBottom: "14px" }}>
-                <span style={{ fontSize: "0.78rem", fontWeight: 700, color: "#7c3aed", background: "#ede9fe", padding: "3px 10px", borderRadius: "12px" }}>
+            <div className="studio-section-subrow">
+                <span className="studio-pill-badge studio-pill-badge--accent">
                     {authoredForm.faq?.length || 0} {uiCopy("សំណួរ", "questions")}
                 </span>
                 <button
                     type="button"
                     onClick={addFaqItem}
-                    className="pe-btn-upload-action"
-                    style={{
-                        padding: "6px 12px",
-                        fontSize: "0.8rem",
-                        background: "#f5f3ff",
-                        borderColor: "#ddd6fe",
-                        color: "#6d28d9",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "4px"
-                    }}
+                    className="pe-btn-upload-action studio-quick-chip studio-quick-chip--accent"
                 >
                     <Plus size={14} /> {uiCopy("បន្ថែមសំណួរ", "Add question")}
                 </button>
             </div>
 
-            <p style={{ margin: "0 0 12px 0", fontSize: "0.8rem", color: "#64748b" }}>
-                {uiCopy("* ផ្តល់ព័ត៌មានលម្អិតដូចជាចំណតយានយន្ត ការនាំកុមារតូចៗ ឬពេលវេលាកម្មវិធីដល់ភ្ញៀវ", "* Give guests details about parking, children and the event schedule")}
-            </p>
-
             {form.showFaq !== false && (
-                <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                <div className="studio-faq-list">
                     {(authoredForm.faq || []).map((faqItem, fIdx) => (
                         <div
                             key={faqItem.id || `faq-${fIdx}`}
-                            style={{
-                                padding: "10px 12px",
-                                background: "#f8fafc",
-                                border: "1px solid #e2e8f0",
-                                borderRadius: "10px",
-                                display: "flex",
-                                flexDirection: "column",
-                                gap: "8px",
-                            }}
+                            className="studio-faq-card"
                         >
-                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                <span style={{ fontSize: "0.75rem", fontWeight: 700, color: "#64748b" }}>
+                            <div className="studio-faq-head">
+                                <span className="studio-faq-title">
                                     {uiCopy("សំណួរទី", "Question")} {fIdx + 1}
                                 </span>
                                 <button
                                     type="button"
+                                    className="studio-icon-btn"
                                     onClick={() => removeFaqItem(fIdx)}
-                                    style={{
-                                        border: "none",
-                                        background: "transparent",
-                                        color: "#94a3b8",
-                                        cursor: "pointer",
-                                        padding: "2px",
-                                    }}
                                     title={uiCopy("លុបសំណួរនេះ", "Remove question")}
                                 >
                                     <Trash2 size={14} />
@@ -3017,15 +2883,13 @@ export default function InvitationForm({ invitation }) {
                             </div>
                             <input
                                 type="text"
-                                className="pe-input"
-                                style={{ padding: "6px 10px", fontSize: "0.82rem" }}
+                                className="pe-input studio-input-compact"
                                 value={faqItem.q || ""}
                                 onChange={(e) => handleFaqChange(fIdx, "q", e.target.value)}
                                 placeholder={uiCopy("តើមានចំណតរថយន្ត និងម៉ូតូដែរឬទេ?", "Is there parking for cars and motorbikes?")}
                             />
                             <textarea
-                                className="pe-textarea"
-                                style={{ padding: "6px 10px", fontSize: "0.82rem", minHeight: "50px" }}
+                                className="pe-textarea studio-textarea-compact"
                                 rows="2"
                                 value={faqItem.a || ""}
                                 onChange={(e) => handleFaqChange(fIdx, "a", e.target.value)}
@@ -3118,7 +2982,7 @@ export default function InvitationForm({ invitation }) {
                 />
             </div>
 
-            <div style={{ margin: "20px 0 16px", borderTop: "1px dashed #e2e8f0" }} />
+            <div className="studio-divider-dashed" />
 
             <div className="pe-form-group">
                 <label className="pe-label">
@@ -3159,11 +3023,12 @@ export default function InvitationForm({ invitation }) {
                 <span>{t("secLangMode") || uiCopy("ភាសាសំបុត្រអញ្ជើញ", "Invitation language")}</span>
             </h4>
             <div className="pe-form-group">
-                <label className="pe-label">
+                <label className="pe-label" htmlFor={`${fieldId}-languageMode`}>
                     <span className="pe-label-icon"><Globe size={15} /></span>
                     {uiCopy("ភាសាបង្ហាញក្នុងសំបុត្រ", "Invitation language")}
                 </label>
                 <select
+                    id={`${fieldId}-languageMode`}
                     className="pe-select"
                     value={form.languageMode}
                     onChange={(e) => update("languageMode", e.target.value)}
@@ -3190,12 +3055,13 @@ export default function InvitationForm({ invitation }) {
             </label>
             <p>{WORDING_PRESETS[wordingPresetId(wordingPreset)][activeLangTab === 'EN' ? 'en' : 'km'][wordingSection === 'invitation' ? 'messageText' : 'thankYouText']}</p>
             {wordingError && <p role="alert">{wordingError}</p>}
-            <p>{uiCopy("ឃ្លាអញ្ជើញគំរូ (", "Wording preset (")}{activeLangTab === 'EN' ? (englishUI ? 'English' : 'អង់គ្លេស') : (englishUI ? 'Khmer' : 'ខ្មែរ')})</p>
             <button type="button" onClick={async () => {
                 if (!await feedback.confirm({ title: uiCopy('ប្ដូរឃ្លាសំបុត្រអញ្ជើញ', 'Replace invitation wording'), message: uiCopy("ជំនួសឃ្លានៅក្នុងផ្នែកនេះដោយឃ្លាគំរូដែលបានជ្រើសរើស?", "Replace the wording in this section with the selected preset?") })) return;
                 const locale = activeLangTab === 'EN' ? 'en' : 'km';
                 const selected = WORDING_PRESETS[wordingPresetId(wordingPreset)][locale];
-                const keys = wordingSection === 'invitation' ? ['messageTitle', 'messageText'] : ['thankYouTitle', 'thankYouText', 'apologyTitle', 'apologyText'];
+                const keys = wordingSection === 'invitation'
+                    ? (flowConfig.features.messageTitle === false ? ['messageText'] : ['messageTitle', 'messageText'])
+                    : ['thankYouTitle', 'thankYouText', 'apologyTitle', 'apologyText'];
                 const values = { guest_honorific: '', guest_name: authoredForm.guestName || '', groom_name: authoredForm.groomName, bride_name: authoredForm.brideName, event_date: authoredForm.eventDateText || form.eventDate, event_time: form.eventTime, venue_name: authoredForm.venueName, venue_address: authoredForm.venueAddress };
                 const resolved = keys.map(key => [key, interpolateWording(selected[key], values)]);
                 const missing = resolved.flatMap(([, result]) => result.missing);
@@ -3228,14 +3094,29 @@ export default function InvitationForm({ invitation }) {
     );
 
     const sectionRenderers = {
-        invitationStyles: () => <Suspense fallback={<p role="status">{englishUI ? 'Loading invitation styles…' : 'កំពុងផ្ទុករចនាប័ទ្មសំបុត្រអញ្ជើញ…'}</p>}><InvitationStyleEditor form={form} update={update} capabilities={templateCapabilities(getTemplateById(form.templateId) || { id: form.templateId })} english={englishUI} eventId={invitation?.backendInvitationId || invitationId} /></Suspense>,
+        palaceNames: () => <fieldset className="pe-section-card">
+            <legend>{uiCopy("ឈ្មោះខ្លីសម្រាប់ផ្ទាំងបើក", "Short names for the opening")}</legend>
+            {[
+                ["groomShortName", "ឈ្មោះកូនកំលោះ (ខ្មែរ)", "Groom (Khmer)"],
+                ["brideShortName", "ឈ្មោះកូនក្រមុំ (ខ្មែរ)", "Bride (Khmer)"],
+                ["groomShortNameEn", "ឈ្មោះកូនកំលោះ (អង់គ្លេស)", "Groom (English)"],
+                ["brideShortNameEn", "ឈ្មោះកូនក្រមុំ (អង់គ្លេស)", "Bride (English)"],
+            ].map(([key, km, en]) => <label className="pe-label" key={key}>{uiCopy(km, en)}
+                <input className="pe-input" maxLength={40} value={form.invitationStyleV1?.[key] || ""}
+                    onChange={event => update("invitationStyleV1", { ...form.invitationStyleV1, version: 1, [key]: event.target.value })} />
+            </label>)}
+        </fieldset>,
+        invitationStyles: () => <InvitationStyleEditor form={form} update={update} capabilities={flowConfig.features} english={englishUI} eventId={invitation?.backendInvitationId || invitationId} />,
         cinematicIntro: () => <CinematicIntroEditor value={form.cinematicIntro} photos={form.photos} english={englishUI} onChange={change => setForm(previous => ({ ...previous, cinematicIntro: change(previous.cinematicIntro) }))} />,
         eventInfo: renderEventInfoSection,
         music: renderMusicSection,
         preWeddingVideo: () => <PreWeddingVideoEditor eventId={invitation?.backendInvitationId || invitationId} value={form.preWeddingVideo} onChange={value => update("preWeddingVideo", value)} english={englishUI}
             presentation={templateCapabilities(getTemplateById(form.templateId) || {}).cinematicIntro ? form.informationScene?.video || {} : undefined}
             onPresentationChange={video => update('informationScene', { ...form.informationScene, video })} />,
-        appearance: () => <StudioAppearance form={form} update={update}
+        appearance: () => flowConfig.creativeDocument
+            ? <CreativeAppearance document={flowConfig.creativeDocument} value={form.creativeOverrides ?? {}}
+                onChange={value => update("creativeOverrides", value)} english={englishUI} />
+            : <StudioAppearance form={form} update={update}
             supportsPalette={templateCapabilities(getTemplateById(form.templateId) || { id: form.templateId }).appearance} />,
         cover: renderCoverSection,
         family: renderFamilySection,
@@ -3254,32 +3135,51 @@ export default function InvitationForm({ invitation }) {
         languageMode: renderLanguageModeSection,
     };
 
+    const renderSectionContent = sectionKey => (
+        <div>{["invitation", "closing"].includes(sectionKey) && renderWordingPresets(sectionKey)}{sectionRenderers[sectionKey]?.()}
+                                    {sectionKey === 'family' && <FamilyDesignEditor form={form} locale={activeLangTab === 'EN' ? 'en' : 'km'} onChange={update} supported={flowConfig.features.familyLayout} english={englishUI} eventType={invitation?.eventType || form.eventType || 'WEDDING'} />}
+                                    {sectionKey === 'cover' && !floralTemplate && <MonogramEditor value={form.coupleMonogram} onChange={value => update('coupleMonogram', value)} entitled={workspace?.access?.ownerFeatures?.includes('COUPLE_MONOGRAM') === true} supported={flowConfig.features.monogram} english={englishUI} />}
+                                    {sectionKey === 'venue' && flowConfig.features.illustratedMap && <IllustratedMapEditor value={form.illustratedMap} onChange={value => update('illustratedMap', value)} locale={activeLangTab === 'EN' ? 'en' : 'km'} onUndo={studio.undo} onRedo={studio.redo} canUndo={studio.canUndo} canRedo={studio.canRedo} onSave={() => studio.flush({ deliberate: true })} savedValue={studio.savedValue?.illustratedMap ?? null} savePhase={studio.phase} saveError={studio.error} />}</div>
+    );
+
     return (
-        <div ref={editorRoot} className="pe-editor-root invitation-studio" data-focus-editor={focusEditor} data-editor-mode={editorMode} data-guide-step={guideStep} role="main" onFocusCapture={event => {
+        <div ref={editorRoot} className="pe-editor-root invitation-studio" data-focus-editor={focusEditor} role="main" onFocusCapture={event => {
             if (event.target.closest(".pe-editor-column") && event.target.matches("input,textarea,select,button")) lastEditorField.current = event.target;
         }} onBlurCapture={event => {
             if (event.target === lastEditorField.current) rememberEditorPosition();
         }}>
 
             {(() => {
-                const toolbar = <StudioToolbar canEdit={canEdit} title={authoredForm.title} templateName={getTemplateById(form.templateId)?.name || form.templateId}
+                const selectedName = getTemplateById(form.templateId)?.name || invitation?.templateName || form.templateId;
+                const modeLabel = flowConfig.mode === "advanced" ? uiCopy("របៀបកម្រិតខ្ពស់", "Advanced Mode") : uiCopy("របៀបសាមញ្ញ", "Simple Mode");
+                const toolbar = <StudioToolbar canEdit={canEdit} title={authoredForm.title} templateName={flowConfig.mode ? `${selectedName} · ${modeLabel}` : selectedName}
                     english={englishUI} studio={studio} saving={isSaving} publishing={isPublishing} published={published}
                     canPublish={canPublish}
-                    onTemplate={() => setIsTemplateModalOpen(true)} onPreview={openPreview} previewOpen={isMobilePreviewOpen} onPublish={reviewPublication}
+                    onTemplate={() => setIsTemplateModalOpen(true)} onPreview={openPreview} previewOpen={isMobilePreviewOpen} onPublish={reviewPublication} onShare={() => setShareOpen(true)}
                     onBack={() => navigate(params.eventId ? `/app/events/${params.eventId}` : invitationId ? `/app/events/${invitationId}` : "/app/events")} />;
                 const mount = params.eventId && document.getElementById("invitation-studio-toolbar");
                 return mount ? createPortal(toolbar, mount) : toolbar;
             })()}
-            {studio.error && <div className="studio-save-error" role="alert"><span>{studio.error}</span>{studio.failure?.status === 403 && <button type="button" onClick={() => feedback.explain(studio.failure, { event: workspace, permission: "MANAGE_INVITATION" })}>{uiCopy('\u1796\u17b7\u1793\u17b7\u178f\u17d2\u1799\u179f\u17b7\u1791\u17d2\u1792\u17b7', 'Review access')}</button>}{!["conflict", "expired", "denied"].includes(studio.phase) && <button type="button" onClick={() => studio.save({ deliberate: true })} disabled={isSaving || !canEdit}>{uiCopy("រក្សាទុកម្ដងទៀត", "Retry save")}</button>}{["conflict", "expired", "denied"].includes(studio.phase) && <><p>{uiCopy("ចម្លងអត្ថបទសំខាន់ ឬទាញយកពង្រាងនេះ មុនបើកកម្មវិធីម្ដងទៀត។", "Copy important text or download this draft before reopening the event.")}</p><button type="button" onClick={() => { const url = URL.createObjectURL(new Blob([JSON.stringify(form, null, 2)], { type: "application/json" })); const link = document.createElement("a"); link.href = url; link.download = "invitation-unsaved-draft.json"; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }}>{uiCopy("ទាញយកពង្រាងមិនទាន់រក្សាទុក", "Download unsaved draft")}</button></>}</div>}
-            <div className="studio-workflow-bar">
-                <StudioGuide mode={editorMode} onMode={mode => { setEditorMode(mode); if (mode === 'guided') goToGuideStep(guideStep); }} step={guideStep} onStep={goToGuideStep} sections={flowConfig.sectionOrder} activeSection={activeSection} onSection={setSelectedSection} english={englishUI} checks={readiness} onField={completePublishField} onPreview={openPreview} onGuests={() => openEventTool("guests")} onRsvp={() => openEventTool("rsvp")} onPublish={reviewPublication} published={published} publishedUrl={publishedUrl} saving={isSaving || isPublishing} canPublish={canPublish} canManageGuests={workspace ? workspace.can?.("MANAGE_GUESTS") : true} />
-                {!compactPreview && !isMobilePreviewOpen && <StudioSplitControls split={workspaceSplit} english={englishUI} focusEditor={focusEditor} onFocusEditor={() => setFocusEditor(value => !value)} />}
-            </div>
-            <PublishReview open={publishReviewOpen} onClose={() => setPublishReviewOpen(false)} onConfirm={publishInvitation} onCheck={checkPublication} checks={readiness} onField={completePublishField} english={englishUI} publishing={isPublishing} error={publishError} visibility={form.visibility} published={published} />
+            {location.state?.createdEvent && studio.version === 0 && <p className="workspace-notice" role="status">{uiCopy("បានបង្កើតកម្មវិធី។ រក្សាទុកជាពង្រាងឯកជន។", "Event created. Private draft saved.")}</p>}
+            {studio.error && <div className="studio-save-error" role="alert"><span>{studio.error}</span>{studio.failure?.status === 403 && <button type="button" onClick={() => feedback.explain(studio.failure, { event: workspace, permission: "MANAGE_INVITATION" })}>{uiCopy('\u1796\u17b7\u1793\u17b7\u178f\u17d2\u1799\u179f\u17b7\u1791\u17d2\u1792\u17b7', 'Review access')}</button>}{!["conflict", "expired", "denied"].includes(studio.phase) && <button type="button" onClick={() => studio.save({ deliberate: true })} disabled={isSaving || !canEdit}>{uiCopy("រក្សាទុកម្ដងទៀត", "Retry save")}</button>}{["conflict", "expired", "denied"].includes(studio.phase) && <><p>{uiCopy("ចម្លងអត្ថបទសំខាន់ ឬទាញយកពង្រាងនេះ មុនបើកកម្មវិធីម្ដងទៀត។", "Copy important text or download this draft before reopening the event.")}</p><button type="button" onClick={() => { const url = URL.createObjectURL(new Blob([recoveryDownloadValue(form)], { type: "application/json" })); const link = document.createElement("a"); link.href = url; link.download = "invitation-unsaved-draft.json"; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }}>{uiCopy("ទាញយកពង្រាងមិនទាន់រក្សាទុក", "Download unsaved draft")}</button></>}</div>}
+            {!compactPreview && !isMobilePreviewOpen && <div className="studio-workflow-bar">
+                <StudioSplitControls split={workspaceSplit} english={englishUI} focusEditor={focusEditor} onFocusEditor={() => setFocusEditor(value => !value)} />
+            </div>}
+            {shareOpen && published && <StudioSharing open onClose={() => setShareOpen(false)} english={englishUI}
+                visibility={studio.savedValue?.visibility || invitation?.visibility} publishedUrl={publishedUrl} canPublish={canPublish}
+                saving={isSaving || isPublishing} unpublishing={isUnpublishing}
+                onPublish={reviewPublication} onUnpublish={unpublishInvitation} />}
+            <PublishReview open={publishReviewOpen} onClose={() => setPublishReviewOpen(false)} onConfirm={published ? updatePublishedAccess : publishInvitation} onCheck={checkPublication} english={englishUI} publishing={isPublishing} error={publishError} visibility={form.visibility} onVisibilityChange={nextVis => { setPublishError(""); setForm(prev => ({ ...prev, visibility: nextVis, accessPassword: nextVis === "PASSWORD_PROTECTED" ? prev.accessPassword : "" })); }} accessPassword={form.accessPassword} onPasswordChange={nextPass => { setPublishError(""); setForm(prev => ({ ...prev, accessPassword: nextPass })); }} hasSavedPassword={hasSavedPassword} previewUrl={publishedUrl || (invitation?.slug ? new URL(`/i/${encodeURIComponent(invitation.slug)}`, window.location.origin).href : "")} published={published} />
+            {studio.recovery && <aside className="studio-recovery-banner" role="status">
+                <div><strong>{uiCopy('មានពង្រាងដែលអាចស្ដារឡើងវិញ', 'An unfinished draft is available')}</strong><p>{studio.recovery.compatible ? uiCopy('ពង្រាងក្នុងផ្ទាំងនេះមិនទាន់បានរក្សាទុកលើម៉ាស៊ីនមេទេ។ រូបថតបណ្ដោះអាសន្ន និងពាក្យសម្ងាត់មិនត្រូវបានរក្សាទុកទេ។', 'This tab has changes that have not reached the server. Temporary images and passwords are excluded.') : uiCopy('កំណែម៉ាស៊ីនមេបានផ្លាស់ប្ដូរ។ ទាញយកពង្រាង ដើម្បីពិនិត្យមុនបញ្ចូលឡើងវិញ។', 'The server version has changed. Download the draft for review before applying it manually.')}</p></div>
+                {studio.recovery.compatible && <button type="button" className="workspace-button primary" disabled={!canEdit || isSaving} onClick={studio.restoreRecovery}>{uiCopy('ស្ដារពង្រាង', 'Restore draft')}</button>}
+                <button type="button" className="workspace-button" onClick={() => { const url = URL.createObjectURL(new Blob([studio.recovery.value], { type: 'application/json' })); const link = document.createElement('a'); link.href = url; link.download = 'invitation-recovery.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }}>{uiCopy('ទាញយកពង្រាង', 'Download draft')}</button>
+                <button type="button" className="workspace-button" onClick={studio.discardRecovery}>{uiCopy('បោះបង់ពង្រាង', 'Dismiss draft')}</button>
+            </aside>}
             {/* The controls and preview continue to use the original template engine. */}
-            <div className="pe-workspace-grid" ref={workspaceGrid} data-has-preview={!compactPreview && !isMobilePreviewOpen}>
-                {editorMode === "advanced" && <StudioSections sections={flowConfig.sectionOrder} active={activeSection}
-                    onChange={section => { lastEditorField.current = null; previewReturn.current = null; setSelectedSection(section); }} english={englishUI} />}
+            <div className="pe-workspace-grid" ref={workspaceGrid} data-has-preview={inlinePreview}>
+                <StudioSections sections={flowConfig.sectionOrder} active={activeSection}
+                    onChange={section => { lastEditorField.current = null; previewReturn.current = null; setSelectedSection(section); }} english={englishUI} />
                 {/* CENTER COLUMN: Existing template controls */}
                 <div className="pe-editor-column">
 
@@ -3302,20 +3202,36 @@ export default function InvitationForm({ invitation }) {
                                 <Globe size={13} /> {t("langEn") || uiCopy("អង់គ្លេស", "English")}
                             </button>
                         </div>
-                        <span className="pe-lang-editing-indicator" role="status">
-                            {activeLangTab === "KH" ? (t("editingKh") || uiCopy("កំពុងកែសម្រួល៖ ភាសាខ្មែរ", "Editing: Khmer")) : (t("editingEn") || uiCopy("កំពុងកែសម្រួល៖ អង់គ្លេស", "Editing: English"))}
-                        </span>
                         <details className="studio-authoring-options"><summary>{uiCopy('ភាសា និងការផ្សព្វផ្សាយ', 'Language & publishing')}</summary><fieldset className="studio-authoring-options-body" disabled={!canEdit}>
+                        <label>{uiCopy('ភាពមើលឃើញ និងសិទ្ធិមើល', 'Visibility & guest access')}
+                          <select value={form.visibility || 'PUBLIC'} onChange={e => {
+                            const nextVis = e.target.value;
+                            setPublishError('');
+                            setForm(previous => ({ ...previous, visibility: nextVis, accessPassword: nextVis === 'PASSWORD_PROTECTED' ? previous.accessPassword : '' }));
+                          }}>
+                            <option value="PUBLIC">{uiCopy('សាធារណៈ (បើកតាមតំណ)', 'Public link')}</option>
+                            <option value="PRIVATE">{uiCopy('ឯកជន (សម្រាប់តែតំណភ្ញៀវផ្ទាល់ខ្លួន)', 'Private (personal guest links only)')}</option>
+                            <option value="PASSWORD_PROTECTED">{uiCopy('ការពារដោយពាក្យសម្ងាត់', 'Password protected')}</option>
+                          </select>
+                        </label>
+                        {form.visibility === 'PASSWORD_PROTECTED' && (
+                          <label>{uiCopy('ពាក្យសម្ងាត់សំបុត្រអញ្ជើញ', 'Invitation access password')}
+                            <input type="password" value={form.accessPassword || ''} autoComplete="new-password"
+                              placeholder={hasSavedPassword ? uiCopy('ទុកទទេដើម្បីរក្សាពាក្យសម្ងាត់ចាស់', 'Leave blank to keep saved password') : uiCopy('បញ្ចូលពាក្យសម្ងាត់ថ្មី', 'Enter new password')}
+                              onChange={e => setForm(previous => ({ ...previous, accessPassword: e.target.value }))} />
+                          </label>
+                        )}
                         <small>{activeLangTab}: {JSON.stringify(localeContent(form)[activeLangTab === 'EN' ? 'en' : 'km']) !== JSON.stringify(studio.savedValue ? localeContent(studio.savedValue)[activeLangTab === 'EN' ? 'en' : 'km'] : null) ? uiCopy('មិនទាន់រក្សាទុក', 'Unsaved') : uiCopy('បានរក្សាទុក', 'Saved')} · {uiCopy('អង់គ្លេស៖ ', 'English: ')}{englishReadiness.complete}/{englishReadiness.total}</small>
                         <label className="studio-inline-check"><input type="checkbox" checked={localeContent(form).enabledLocales.includes('en')}
                           disabled={!(workspace ? workspace.isOwner : true) || (!englishReadiness.ready && !localeContent(form).enabledLocales.includes('en'))}
                           onChange={e => setForm(previous => ({ ...previous, localizedContentV1: { ...localeContent(previous), enabledLocales: e.target.checked ? ['km', 'en'] : ['km'], defaultLocale: e.target.checked ? localeContent(previous).defaultLocale : 'km' } }))} />{uiCopy('ផ្សព្វផ្សាយជាភាសាអង់គ្លេស', 'Publish English version')}</label>
                         {form.localizedContentV1 && <label>{uiCopy('ភាសាលំនាំដើមសម្រាប់ភ្ញៀវ', 'Default guest language')}<select value={localeContent(form).defaultLocale} onChange={e => setForm(previous => ({ ...previous, localizedContentV1: { ...localeContent(previous), defaultLocale: e.target.value } }))}><option value="km">{uiCopy('ភាសាខ្មែរ', 'Khmer')}</option>{localeContent(form).enabledLocales.includes('en') && <option value="en">{uiCopy('ភាសាអង់គ្លេស', 'English')}</option>}</select></label>}
                         {activeLangTab === 'EN' && <button type="button" onClick={() => setForm(previous => { let next = previous; for (const key of ['groomName', 'brideName', 'hostName', 'partnerName']) next = editLocalizedField(next, 'en', key, localeContent(previous).km[key] || ''); return next; })}>{uiCopy('ចម្លងឈ្មោះពីភាសាខ្មែរ', 'Copy names from Khmer')}</button>}
-                        <LocaleChecklist form={{ ...form, eventType: invitation?.eventType || 'WEDDING', translationCapabilities: templateCapabilities(getTemplateById(form.templateId) || {}) }} locale={activeLangTab === 'EN' ? 'en' : 'km'} english={englishUI}
+                        <LocaleChecklist form={{ ...form, eventType: invitation?.eventType || 'WEDDING', translationCapabilities: flowConfig.features }} locale={activeLangTab === 'EN' ? 'en' : 'km'} english={englishUI}
                           onCopy={key => setForm(previous => editLocalizedField(previous, 'en', key, localeContent(previous).km[key] || ''))}
-                          onField={key => { const section = translationSection(key); setSelectedSection(section); setExpandedSections(current => ({ ...current, [section]: true })); requestAnimationFrame(() => {
+                          onField={key => { const section = translationSection(key); setSelectedSection(section); requestAnimationFrame(() => {
                             const scope = editorRoot.current?.querySelector(`[data-studio-section="${section}"]`);
+                            scope?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                             scope?.querySelectorAll('details').forEach(node => { node.open = true; });
                             if (key.startsWith('map.') && key.endsWith('.label')) scope?.querySelector(`[data-map-layer="${CSS.escape(key.slice(4, -6))}"]`)?.click();
                             const escaped = CSS.escape(key);
@@ -3325,50 +3241,43 @@ export default function InvitationForm({ invitation }) {
                     </div>
 
                     <div className="pe-editor-scroll-body">
-                        {!canEdit && <div className="workspace-notice" role="alert"><p>{uiCopy('សិទ្ធិបានផ្លាស់ប្ដូរ ឬមិនអាចផ្ទៀងផ្ទាត់បាន។ ការកែប្រែនៅទីនេះ ប៉ុន្តែមិនអាចរក្សាទុក ឬផ្សព្វផ្សាយបានទេ។','Access changed or could not be verified. Your edits remain here; saving and publishing are disabled.')}</p><button type="button" className="workspace-button" onClick={() => { const url = URL.createObjectURL(new Blob([JSON.stringify(form, null, 2)], { type: 'application/json' })); const link = document.createElement('a'); link.href = url; link.download = 'invitation-unsaved-draft.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }}>{uiCopy('ទាញយកពង្រាង','Download recovery draft')}</button><button type="button" className="workspace-button" onClick={() => window.dispatchEvent(new Event('koupreng:access-refresh'))}>{uiCopy('ពិនិត្យសិទ្ធិម្ដងទៀត','Recheck access')}</button></div>}
+                        {!canEdit && <div className="workspace-notice" role="alert"><p>{uiCopy('សិទ្ធិបានផ្លាស់ប្ដូរ ឬមិនអាចផ្ទៀងផ្ទាត់បាន។ ការកែប្រែនៅទីនេះ ប៉ុន្តែមិនអាចរក្សាទុក ឬផ្សព្វផ្សាយបានទេ។','Access changed or could not be verified. Your edits remain here; saving and publishing are disabled.')}</p><button type="button" className="workspace-button" onClick={() => { const url = URL.createObjectURL(new Blob([recoveryDownloadValue(form)], { type: 'application/json' })); const link = document.createElement('a'); link.href = url; link.download = 'invitation-unsaved-draft.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }}>{uiCopy('ទាញយកពង្រាង','Download recovery draft')}</button><button type="button" className="workspace-button" onClick={() => window.dispatchEvent(new Event('koupreng:access-refresh'))}>{uiCopy('ពិនិត្យសិទ្ធិម្ដងទៀត','Recheck access')}</button></div>}
                         <fieldset className="studio-editable-fields" aria-label={uiCopy('វាលសំបុត្រអញ្ជើញ','Invitation fields')} disabled={!canEdit}>
                         <StudioValidationSummary issues={validationIssues} onField={focusValidationIssue} english={englishUI} />
-                        {editorMode === "advanced" && <h2 className="studio-tab-heading">{activeStudioTab.labels[englishUI ? 1 : 0]}</h2>}
-                        {activeStudioTab.sections.some(key => templateCapabilities(getTemplateById(form.templateId) || { id: form.templateId })[key] === false) && <p className="workspace-notice">{uiCopy('ផ្នែកខ្លះមិនមានក្នុងគំរូនេះទេ។ មាតិកាដែលបានសរសេរត្រូវបានរក្សាទុកសម្រាប់ពេលប្ដូរគំរូ។', 'Some sections are unavailable in this template. Your authored content stays saved for switching templates.')}</p>}
-                        {editorMode === "advanced" && activeStudioTab.id !== 'ticketsQr' && !activeStudioTab.sections.some(key => flowConfig.sectionOrder.includes(key)) && <p className="workspace-notice">{uiCopy('គំរូនេះមិនបង្ហាញផ្នែកទាំងនេះទេ។ មាតិកាដែលរក្សាទុកត្រូវបានរក្សាដដែល។', 'This template does not provide these sections. Your saved content is retained.')}</p>}
                         {flowConfig.sectionOrder.map((sectionKey) => {
-                            const renderer = sectionRenderers[sectionKey];
-                            if (!renderer) return null;
-                            const advanced = editorMode === "advanced";
-                            const visible = advanced ? activeStudioTab.sections.includes(sectionKey) : sectionKey === activeSection;
-                            return <div key={sectionKey} data-studio-section={sectionKey} hidden={!visible}>
-                                <StudioSectionPanel label={STUDIO_SECTION_LABELS[sectionKey]?.[englishUI ? 1 : 0] || sectionKey} english={englishUI} advanced={advanced} optional={["story","party","faq","dressCode","gift","gallery"].includes(sectionKey)} expanded={!advanced || (expandedSections[sectionKey] ?? sectionKey === activeSection)}
-                                    onToggle={event => {
-                                        if (advanced) {
-                                            const open = event.currentTarget.open;
-                                            setExpandedSections(current => current[sectionKey] === open ? current : { ...current, [sectionKey]: open });
-                                        }
-                                    }}>
-                                    <div>{["invitation", "closing"].includes(sectionKey) && renderWordingPresets(sectionKey)}{renderer()}
-                                    {sectionKey === 'family' && <FamilyDesignEditor form={form} locale={activeLangTab === 'EN' ? 'en' : 'km'} onChange={update} supported={templateCapabilities(getTemplateById(form.templateId) || {}).familyLayout} english={englishUI} eventType={invitation?.eventType || form.eventType || 'WEDDING'} />}
-                                    {sectionKey === 'cover' && !floralTemplate && <MonogramEditor value={form.coupleMonogram} onChange={value => update('coupleMonogram', value)} entitled={workspace?.access?.ownerFeatures?.includes('COUPLE_MONOGRAM') === true} supported={templateCapabilities(getTemplateById(form.templateId) || {}).monogram} english={englishUI} />}
-                                    {sectionKey === 'venue' && !floralTemplate && <IllustratedMapEditor value={form.illustratedMap} onChange={value => update('illustratedMap', value)} locale={activeLangTab === 'EN' ? 'en' : 'km'} onUndo={studio.undo} onRedo={studio.redo} canUndo={studio.canUndo} canRedo={studio.canRedo} onSave={() => studio.flush({ deliberate: true })} savedValue={studio.savedValue?.illustratedMap ?? null} savePhase={studio.phase} saveError={studio.error} />}</div>
-                                </StudioSectionPanel>
-                            </div>;
+                            if (!sectionRenderers[sectionKey]) return null;
+                            const visible = activeStudioTab.sections.includes(sectionKey);
+                            const sectionLabel = STUDIO_SECTION_LABELS[sectionKey]?.[englishUI ? 1 : 0] || sectionKey;
+                            const isHiddenFromGuests = ["story", "party", "faq", "dressCode", "countdown", "schedule", "gallery"].includes(sectionKey) && previewData.enabledSections[sectionKey] === false;
+                            return <section key={sectionKey} data-studio-section={sectionKey} className="studio-flat-group" hidden={!visible} aria-label={sectionLabel}>
+                                <header className="studio-flat-group-head">
+                                    <h2 className="studio-flat-group-title">{sectionLabel}</h2>
+                                    {isHiddenFromGuests && <span className="studio-status">{uiCopy("លាក់ពីភ្ញៀវ", "Hidden from guests")}</span>}
+                                </header>
+                                <div className="studio-flat-group-body">
+                                    {renderSectionContent(sectionKey)}
+                                </div>
+                            </section>;
                         })}
                         <section hidden={activeSection !== "ticketsQr"} className="studio-ticket-entry">
                             <FeatureAccessCard feature="QR_INVITATIONS" permission="MANAGE_INVITATION" ownerOnly />
                             <h3>{uiCopy("រចនាកាត និង QR ភ្ញៀវ", "Ticket design & guest QR")}</h3>
                             <button type="button" className="workspace-button primary" disabled={!workspace?.isOwner || isSaving} onClick={() => openEventTool("tickets/design")}>{uiCopy("រក្សាទុក និងរចនាកាត", "Save & open ticket designer")}</button>
                             <button type="button" className="workspace-button" disabled={!workspace?.can?.("MANAGE_GUESTS") || isSaving} onClick={() => openEventTool("guests")}>{uiCopy("រក្សាទុក និងបើកកាតភ្ញៀវ", "Save & open guest tickets")}</button>
+                            <button type="button" className="workspace-button" disabled={!(workspace ? workspace.can?.("MANAGE_GUESTS") : true) || isSaving} onClick={() => openEventTool("rsvp")}>{uiCopy("រក្សាទុក និងបើក RSVP", "Save & open RSVP")}</button>
                             {!workspace?.isOwner && <p>{uiCopy("ម្ចាស់កម្មវិធីគ្រប់គ្រងរចនាកាត។", "The event owner manages ticket appearance.")}</p>}
                         </section>
                         </fieldset>
                     </div>
                 </div>
 
-                {!compactPreview && !isMobilePreviewOpen && <>
+                {inlinePreview && <>
                     <div className="studio-splitter" role="separator" tabIndex={0} aria-orientation="vertical"
                         aria-label={englishUI ? 'Editor and preview size' : 'ទំហំកន្លែងកែសម្រួល និងមើលជាមុន'}
                         aria-valuemin={workspaceSplit.min} aria-valuemax={workspaceSplit.max} aria-valuenow={workspaceSplit.value}
                         aria-valuetext={englishUI ? `${workspaceSplit.value}% editor` : `${workspaceSplit.value}% កន្លែងកែសម្រួល`}
                         {...workspaceSplit.separator}><span /></div>
-                    <LivePhoneSimulator data={{ ...authoredForm, googleMapUrl: previewMapUrl(form.googleMapUrl, authoredForm.venueName) }} eventId={invitation?.backendInvitationId || invitationId} catalogVersion={catalogVersion} onEditSection={editPreviewSection} />
+                    <LivePhoneSimulator data={previewData} eventId={invitation?.backendInvitationId || invitationId} catalogVersion={catalogVersion} onEditSection={editPreviewSection} />
                 </>}
             </div>
 
@@ -3376,26 +3285,10 @@ export default function InvitationForm({ invitation }) {
             {isMobilePreviewOpen && (
                 <Modal isOpen onClose={closePreview} size="full" className="studio-preview-sheet" title={englishUI ? "Invitation preview" : "មើលសំបុត្រអញ្ជើញជាមុន"} closeLabel={englishUI ? "Return to editing" : "ត្រឡប់ទៅកែសម្រួល"}>
                     <div className="pe-mobile-preview-drawer">
-                        <div className="pe-mobile-preview-drawer-header" hidden>
-                            <span className="pe-mobile-preview-drawer-title">
-                                <Maximize2 size={15} /> {t("previewTitle") || uiCopy("មើលគំរូជាមុន", "Preview template")}
-                            </span>
-                            <button
-                                type="button"
-                                className="pe-mobile-preview-close-btn"
-                                onClick={closePreview}
-                                aria-label={uiCopy("បិទការមើលជាមុន", "Close preview")}
-                            >
-                                <X size={20} />
-                            </button>
-                        </div>
                         <div className="pe-mobile-preview-drawer-body">
                             <LivePhoneSimulator
                                 eventId={invitation?.backendInvitationId || invitationId}
-                                data={{
-                                    ...form,
-                                    googleMapUrl: previewMapUrl(form.googleMapUrl, authoredForm.venueName),
-                                }}
+                                data={previewData}
                                 catalogVersion={catalogVersion}
                                 onRequestClose={closePreview}
                             />
@@ -3404,10 +3297,10 @@ export default function InvitationForm({ invitation }) {
                 </Modal>
             )}
 
-            {isTemplateModalOpen && <TemplateChooser selectionAllowed={canEdit} templates={catalogTemplates} status={catalogStatus}
+            {isTemplateModalOpen && <Suspense fallback={null}><TemplateChooser selectionAllowed={canEdit} templates={catalogTemplates} status={catalogStatus}
                 onRetry={() => setCatalogRetry(value => value + 1)} currentId={form.templateId}
                 eventType={invitation?.eventType || "WEDDING"} language={form.languageMode || "KH"}
-                english={englishUI} onSelect={handleChangeTemplate} onClose={() => setIsTemplateModalOpen(false)} />}
+                english={englishUI} onSelect={handleChangeTemplate} onClose={() => setIsTemplateModalOpen(false)} /></Suspense>}
 
 
         </div>

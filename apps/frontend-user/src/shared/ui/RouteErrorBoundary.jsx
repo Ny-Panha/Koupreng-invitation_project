@@ -1,7 +1,7 @@
 import { Component } from "react";
 import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
-import { IoAlertCircleOutline, IoRefreshOutline, IoHomeOutline, IoCalendarOutline } from "react-icons/io5";
+import { AlertCircle, RefreshCw, Home, Calendar } from "lucide-react";
 import "./RouteErrorBoundary.css";
 
 /**
@@ -43,17 +43,23 @@ export default class RouteErrorBoundary extends Component {
       return this.props.children;
     }
 
-    const isKhmer = document.documentElement.lang === "km" || localStorage.getItem("koupreng_lang") === "km";
+    const isKhmer = document.documentElement.lang === "km" || localStorage.getItem("koupreng.lang") === "km" || localStorage.getItem("koupreng_lang") === "km";
+    const pathname = typeof window !== "undefined" ? window.location?.pathname || "" : "";
+    const isPublicGuestRoute = /^\/(?:i|w|templates)(?:\/|$)/.test(pathname);
     const title = isKhmer ? "មានបញ្ហាក្នុងការបង្ហាញទំព័រនេះ" : "Something went wrong loading this page";
-    const description = isKhmer
-      ? "កម្មវិធីបានជួបប្រទះបញ្ហាបច្ចេកទេសដែលមិនរំពឹងទុក។ សូមព្យាយាមផ្ទុកទំព័រឡើងវិញ ឬត្រឡប់ទៅផ្ទាំងគ្រប់គ្រង។"
-      : "An unexpected technical error occurred while rendering this page. Please try reloading or return to your events.";
+    const description = isPublicGuestRoute
+      ? (isKhmer
+          ? "មានបញ្ហាក្នុងការផ្ទុកធៀបអញ្ជើញ។ សូមព្យាយាមម្ដងទៀត។"
+          : "We hit an unexpected issue loading this invitation. Please try again.")
+      : isKhmer
+        ? "មានបញ្ហាបច្ចេកទេសដែលមិនរំពឹងទុក។ សូមផ្ទុកទំព័រឡើងវិញ ឬត្រឡប់ទៅផ្ទាំងគ្រប់គ្រង។"
+        : "An unexpected technical error occurred while rendering this page. Please try reloading or return to your events.";
 
     return (
       <div className="route-error-boundary" role="alert" aria-live="assertive">
         <div className="route-error-card">
           <div className="route-error-icon-box">
-            <IoAlertCircleOutline className="route-error-icon" aria-hidden="true" />
+            <AlertCircle size={28} className="route-error-icon" aria-hidden="true" />
           </div>
 
           <h2 className="route-error-title">{title}</h2>
@@ -65,25 +71,27 @@ export default class RouteErrorBoundary extends Component {
               className="route-error-btn route-error-btn-primary"
               onClick={this.handleRetry}
             >
-              <IoRefreshOutline aria-hidden="true" />
+              <RefreshCw size={16} aria-hidden="true" />
               <span>{isKhmer ? "ព្យាយាមម្ដងទៀត" : "Try Again"}</span>
             </button>
 
-            <Link
-              to="/app/events"
-              className="route-error-btn route-error-btn-secondary"
-              onClick={() => this.setState({ hasError: false })}
-            >
-              <IoCalendarOutline aria-hidden="true" />
-              <span>{isKhmer ? "កម្មវិធីរបស់ខ្ញុំ" : "My Events"}</span>
-            </Link>
+            {!isPublicGuestRoute && (
+              <Link
+                to="/app/events"
+                className="route-error-btn route-error-btn-secondary"
+                onClick={() => this.setState({ hasError: false })}
+              >
+                <Calendar size={16} aria-hidden="true" />
+                <span>{isKhmer ? "កម្មវិធីរបស់ខ្ញុំ" : "My Events"}</span>
+              </Link>
+            )}
 
             <Link
               to="/"
               className="route-error-btn route-error-btn-ghost"
               onClick={() => this.setState({ hasError: false })}
             >
-              <IoHomeOutline aria-hidden="true" />
+              <Home size={16} aria-hidden="true" />
               <span>{isKhmer ? "ទំព័រដើម" : "Home"}</span>
             </Link>
           </div>

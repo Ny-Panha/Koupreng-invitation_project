@@ -1,0 +1,10 @@
+### Result
+{
+  "language": "",
+  "viewport": 1042,
+  "content": 1042
+}
+### Ran Playwright code
+```js
+await page.evaluate('() => ({language:document.documentElement.lang, page:document.querySelector(".guest-workspace")?.innerText, viewport:innerWidth, content:document.documentElement.scrollWidth})');
+```

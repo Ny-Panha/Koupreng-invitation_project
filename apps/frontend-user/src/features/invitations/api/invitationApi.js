@@ -14,7 +14,8 @@ function isLocalDraftId(id) {
 }
 
 export const invitationService = {
-  listMine: (status) => api.get(`/v1/invitations/my${toQuery({ status })}`).then(unwrap),
+  listMine: (status, signal) =>
+    api.get(`/v1/invitations/my${toQuery({ status })}`, signal ? { signal } : undefined).then(unwrap),
   access: (id, options) => api.get(`/v1/invitations/${id}/access`, options).then(unwrap),
   templateAccess: (id, templateId) => api.get(`/v1/invitations/${encodeURIComponent(id)}/templates/${encodeURIComponent(templateId)}/access`).then(unwrap),
   linkTeam: (id, organizationId, expectedUpdatedAt) => api.patch(`/v1/invitations/${id}/team`, { organizationId, expectedUpdatedAt }).then(unwrap),
@@ -63,14 +64,14 @@ export const invitationService = {
   },
   publicBySlug: (slug, params) =>
     api
-      .get(`/v1/public/invitations/${encodeURIComponent(slug)}${toQuery(publicParams(params))}`, { skipAuth: true })
+      .get(`/v1/public/invitations/${encodeURIComponent(slug)}${toQuery(publicParams(params))}`, { skipAuth: true, suppressAuthRedirect: true })
       .then(unwrap),
   publicGuestView: (slug, params) =>
     api
-      .get(`/v1/public/invitations/${encodeURIComponent(slug)}/guest-view${toQuery(publicParams(params))}`, { skipAuth: true })
+      .get(`/v1/public/invitations/${encodeURIComponent(slug)}/guest-view${toQuery(publicParams(params))}`, { skipAuth: true, suppressAuthRedirect: true })
       .then(unwrap),
   verifyPublicAccess: (slug, data) =>
-    api.post(`/v1/public/invitations/${encodeURIComponent(slug)}/access/verify`, data, { skipAuth: true }).then(unwrap),
+    api.post(`/v1/public/invitations/${encodeURIComponent(slug)}/access/verify`, data, { skipAuth: true, suppressAuthRedirect: true }).then(unwrap),
 };
 
 export default invitationService;

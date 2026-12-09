@@ -1,12 +1,14 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { reportValue } from "../reportModel";
 import { periodLabel, valueLabel, workspaceText } from "../reportWorkspace";
 import CategoryBreakdownSection from "./CategoryBreakdownSection";
 
 function ChartCard({ group, report, lang, onCategory }) {
   const id = useId(),
+    [focusedPoint, setFocusedPoint] = useState(null),
     text = (key) => workspaceText(key, lang);
-  const time = group.rows.some((row) => row.period);
+  const rows = Array.isArray(group?.rows) ? group.rows : [];
+  const time = rows.some((row) => row.period);
   const distribution = [
     "statuses",
     "outcomes",
@@ -17,6 +19,8 @@ function ChartCard({ group, report, lang, onCategory }) {
   const label = (row) =>
     row.period || valueLabel(row.category || row.label, lang);
   const amount = (row) => row.count ?? row.total;
+  const formatAmount = (value, currency) => reportValue(value, { type: currency ? "MONEY" : "NUMBER" }, lang, { currency });
+  const inspectPoint = (point, currency) => setFocusedPoint({ period: label(point), value: amount(point), currency });
   const scope = periodLabel(
     report.metadata.filters?.from || report.metadata.from,
     report.metadata.filters?.to || report.metadata.to,
@@ -26,18 +30,16 @@ function ChartCard({ group, report, lang, onCategory }) {
     <section className="card report-chart-card" aria-labelledby={id}>
       <header>
         <h3 id={id}>{text(group.name)}</h3>
-        <span className="report-chart-unit">{text("countAxis")}</span>
+        <span className="report-chart-unit">{scope}</span>
       </header>
-      <p className="report-chart-definition">
-        {text(
-          group.name === "verifiedReceipts"
-            ? "cashHint"
-            : group.name === "accountStatuses"
-              ? "currentSnapshot"
-              : "fullScope",
-        )}
-      </p>
-      <p className="report-chart-period">{scope}</p>
+      {time && (
+        <div className="report-chart-focus-readout" role="status">
+          {focusedPoint && <>
+            <strong>{focusedPoint.period}</strong>
+            <span>{formatAmount(focusedPoint.value, focusedPoint.currency)}</span>
+          </>}
+        </div>
+      )}
       {!group.rows.length ? (
         <p>{text("empty")}</p>
       ) : time ? (
@@ -60,7 +62,7 @@ function ChartCard({ group, report, lang, onCategory }) {
                 {currency && <strong>{currency}</strong>}
                 <svg
                   viewBox="0 0 340 164"
-                  role="img"
+                  role="group"
                   aria-label={`${text(group.name)} ${currency} · ${text("countAxis")}`}
                 >
                   <title>
@@ -96,33 +98,64 @@ function ChartCard({ group, report, lang, onCategory }) {
                       />
                     </>
                   )}
-                  {points.map((point, index) => (
-                    <g key={point.period}>
-                      {Number.isFinite(amount(point)) && (
-                        <circle
-                          cx={x(index)}
-                          cy={y(amount(point))}
-                          r="4"
-                          className="report-chart-dot"
-                        >
-                          <title>
-                            {label(point)}: {amount(point)}
-                          </title>
-                        </circle>
-                      )}
-                      {(index === 0 ||
-                        index === points.length - 1 ||
-                        points.length <= 4) && (
-                        <text x={x(index)} y="149" textAnchor="middle">
-                          {point.period}
-                        </text>
-                      )}
-                    </g>
-                  ))}
+                  {points.map((point, index) => {
+                    const isFocused = focusedPoint?.period === point.period && focusedPoint?.currency === (currency || "");
+                    return (
+                      <g key={point.period}>
+                        {isFocused && (
+                          <line
+                            x1={x(index)}
+                            x2={x(index)}
+                            y1="20"
+                            y2="128"
+                            stroke="var(--report-gold)"
+                            strokeWidth="1.2"
+                            strokeDasharray="3 3"
+                          />
+                        )}
+                        {Number.isFinite(amount(point)) && (
+                          <circle
+                            cx={x(index)}
+                            cy={y(amount(point))}
+                            r={isFocused ? "6" : "4.5"}
+                            tabIndex={0}
+                            role="button"
+                            aria-label={`${label(point)}: ${formatAmount(amount(point), currency)}`}
+                            className={`report-chart-dot ${isFocused ? "is-active" : ""}`}
+                            onMouseEnter={() => inspectPoint(point, currency)}
+                            onClick={() => inspectPoint(point, currency)}
+                            onFocus={() => inspectPoint(point, currency)}
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault();
+                                inspectPoint(point, currency);
+                              } else if (event.key === "ArrowRight" && index + 1 < points.length) {
+                                event.preventDefault();
+                                inspectPoint(points[index + 1], currency);
+                                event.currentTarget.closest("svg")?.querySelectorAll("circle[role='button']")[index + 1]?.focus();
+                              } else if (event.key === "ArrowLeft" && index > 0) {
+                                event.preventDefault();
+                                inspectPoint(points[index - 1], currency);
+                                event.currentTarget.closest("svg")?.querySelectorAll("circle[role='button']")[index - 1]?.focus();
+                              }
+                            }}
+                          >
+                            <title>
+                              {label(point)}: {amount(point)}
+                            </title>
+                          </circle>
+                        )}
+                        {(index === 0 ||
+                          index === points.length - 1 ||
+                          points.length <= 4) && (
+                          <text x={x(index)} y="149" textAnchor="middle">
+                            {point.period}
+                          </text>
+                        )}
+                      </g>
+                    );
+                  })}
                 </svg>
-                <p className="report-muted">
-                  {text(points.length === 1 ? "onePoint" : "monthAxis")}
-                </p>
                 {points.some((point) => point.suppressed) && (
                   <p className="report-chart-privacy">{text("suppressed")}</p>
                 )}
@@ -219,7 +252,7 @@ function ChartCard({ group, report, lang, onCategory }) {
             <tr>
               <th>{text(time ? "period" : "status")}</th>
               <th>{text("count")}</th>
-              {group.rows.some((row) => row.currency) && (
+              {Array.isArray(group?.rows) && group.rows.some((row) => row.currency) && (
                 <th>{text("currency")}</th>
               )}
             </tr>
@@ -254,8 +287,8 @@ function ChartCard({ group, report, lang, onCategory }) {
 }
 export default function ReportAnalytics({ report, lang, onCategory }) {
   const groups = (report.series || []).map((series) => ({
-    name: series.name,
-    rows: series.points,
+    name: series.name || series.titleEn || series.key,
+    rows: Array.isArray(series?.points) ? series.points : Array.isArray(series?.rows) ? series.rows : [],
   }));
   for (const key of [
     "eventCategoryBreakdown",
@@ -263,7 +296,9 @@ export default function ReportAnalytics({ report, lang, onCategory }) {
     "topUsage",
     "topPurchases",
     "accountStatuses",
+    "accountSources",
     "activeStates",
+    "grantStates",
     "outcomes",
     "statuses",
   ])
@@ -280,7 +315,9 @@ export default function ReportAnalytics({ report, lang, onCategory }) {
             "outcomes",
             "creation",
             "eventCategoryBreakdown",
+            "accountSources",
             "accountStatuses",
+            "grantStates",
             "activeStates",
           ];
   groups.sort((a, b) => {

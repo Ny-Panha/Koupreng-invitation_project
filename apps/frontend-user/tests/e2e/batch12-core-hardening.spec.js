@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { installBatch11Admin } from './support/batch11AdminFixtures.js';
+import { installBatch11Admin, studioDraft } from './support/batch11AdminFixtures.js';
 import { phase8Fixtures } from './support/phase8Fixtures.js';
 
 const admin = 'http://127.0.0.1:4174';
@@ -12,80 +12,119 @@ async function axe(page, info, name) {
   expect(result.violations.filter(v => ['critical', 'serious'].includes(v.impact))).toEqual([]);
 }
 
-test('template save roundtrip preserves authored fields and immutable catalog identity', async ({ page }, info) => {
+test('invitation font library works by keyboard on a short viewport', async ({ page }, info) => {
+  test.slow();
   await installBatch11Admin(page);
-  const authored = { invitationTitle: 'Batch12 preview heading', galleryImages: ['/fixture-gallery.jpg'], elementFonts: { title: 'serif' }, storyText: 'Fictional authored story', scheduleLayout: 'timeline', backgroundImage: '/fixture-background.jpg', showCoverVideo: true, guestLabel: 'Dear guest', guestName: 'Fictional guest', extension: { retained: true } };
-  let template = { id: 30, code: 'event-essential', name: 'Batch12 authored template', category: 'MINIMALIST', status: 'ACTIVE', premium: false, price: 0, description: JSON.stringify(authored) };
-  const saves = [];
-  await page.route('**/api/v1/templates/**', route => route.fulfill({ json: { data: template } }));
-  await page.route('**/api/v1/admin/templates/30', async route => {
-    if (route.request().method() === 'PUT') { const body = route.request().postDataJSON(); saves.push(body); template = { ...template, ...body }; }
-    await route.fulfill({ json: { data: template } });
-  });
-  const errors = []; page.on('pageerror', error => errors.push(error.message));
+  await page.setViewportSize({ width: 390, height: 600 });
   await page.goto(`${admin}/templates/30`);
-  await expect(page.getByRole('heading', { name: /Edit: Batch12 authored template/ })).toBeVisible();
-  const preview = page.getByRole('button', { name: 'Preview', exact: true });
-  if (await preview.isVisible()) await preview.click();
-  await expect(page.frameLocator('iframe[title="Live User Template Preview"]').getByRole('heading', { name: 'Batch12 preview heading', exact: true })).toBeVisible();
-  const edit = page.getByRole('button', { name: 'Edit', exact: true });
-  if (await edit.isVisible()) await edit.click();
-  // An existing catalog code selects public registry/offer policy; layout changes require a new record.
-  await expect(page.locator('button[disabled]').filter({ hasText: 'Khmer Celestial' })).toHaveCount(1);
-  await page.getByRole('button', { name: /Save.*Publish/ }).click();
+  await page.getByRole('button', { name: 'Library', exact: true }).click();
+  const typography = page.getByRole('button', { name: 'Fonts', exact: true });
+  await typography.focus();
+  await page.keyboard.press('Enter');
+  const library = page.getByRole('complementary', { name: 'Design library' });
+  const category = library.getByRole('combobox', { name: 'Font category' });
+  await expect(category).toBeVisible();
+  await category.selectOption({ index: 0 });
+  const option = library.locator('.cs-font-card[aria-pressed="false"]').first();
+  await option.focus();
+  await page.keyboard.press('Enter');
+  await expect(library.locator('.cs-font-card[aria-pressed="true"]')).toBeVisible();
+  await expect(typography).toHaveAttribute('aria-pressed', 'true');
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+  await page.screenshot({ path: info.outputPath('invitation-font-library-390.png') });
+});
+
+test('Studio draft save and reload preserve authored fields and immutable catalog identity', async ({ page }, info) => {
+  test.slow();
+  await installBatch11Admin(page);
+  const original = { id: 30, code: 'event-essential', name: 'Batch12 authored template', category: 'MINIMALIST', status: 'ACTIVE' };
+  let fixture = studioDraft(original);
+  fixture.document.theme.accent = '#355347';
+  fixture.document.components[0].style = { align: 'center', font: 'serif' };
+  const authoredDocument = fixture.document;
+  const saves = [];
+  await page.route('**/api/v1/admin/templates/creative/30', async route => {
+    if (route.request().method() === 'PUT') {
+      const body = route.request().postDataJSON();
+      saves.push(body);
+      fixture = { ...fixture, draftName: body.name, document: body.document, revision: fixture.revision + 1 };
+    }
+    await route.fulfill({ json: { data: fixture } });
+  });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(`${admin}/templates/30`);
+  const title = page.getByRole('textbox', { name: 'Template name' });
+  await expect(title).toHaveValue(original.name);
+  await title.fill('Edited Batch12 template');
+  const save = page.getByRole('button', { name: 'Save draft', exact: true });
+  await save.click();
   await expect.poll(() => saves.length).toBe(1);
-  expect(saves[0].code).toBe('event-essential');
-  expect(JSON.parse(saves[0].description)).toMatchObject(authored);
+  await expect(page.getByText("Draft saved", { exact: true })).toBeVisible();
+  expect(saves[0]).toEqual({ name: 'Edited Batch12 template', document: authoredDocument, revision: 1 });
   await page.reload();
-  await expect(page.getByRole('heading', { name: /Edit: Batch12 authored template/ })).toBeVisible();
-  await page.getByRole('button', { name: /Save.*Publish/ }).click();
+  await expect(title).toHaveValue('Edited Batch12 template');
+  await expect(page.getByRole('heading', { name: 'Edited Batch12 template', exact: true })).toBeAttached();
+  await save.click();
   await expect.poll(() => saves.length).toBe(2);
-  expect(JSON.parse(saves[1].description)).toMatchObject(authored);
+  expect(saves[1]).toEqual({ ...saves[0], revision: 2 });
+  expect(fixture.template.code).toBe('event-essential');
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 });
-    const save = page.getByRole('button', { name: /Save.*Publish/ });
     await expect(save).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   expect(errors).toEqual([]);
-  await page.screenshot({ path: info.outputPath('template-roundtrip.png'), fullPage: true });
+  await page.screenshot({ path: info.outputPath('template-roundtrip.png') });
 });
 
-test('template Back warns before discarding authored changes', async ({ page }) => {
+test('Studio Back warns before discarding authored changes', async ({ page }) => {
+  test.slow();
   await installBatch11Admin(page);
+  await page.route('**/api/v1/admin/templates/creative/30', route => route.request().method() === 'GET'
+    ? route.fallback() : route.fulfill({ status: 503, json: { message: 'Fictional temporary outage' } }));
   await page.goto(`${admin}/templates/30`);
-  await expect(page.getByRole('heading', { name: /Edit: Batch 11 fixture template/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Settings', exact: true }).click();
-  await page.getByRole('button').filter({ hasText: 'Catalog' }).click();
-  await page.getByPlaceholder('Royal Khmer Wedding Studio 2026').fill('Unsaved fictional edit');
-  page.once('dialog', dialog => dialog.dismiss());
-  await page.getByRole('link', { name: 'Back to templates' }).click();
+  const title = page.getByRole('textbox', { name: 'Template name' });
+  await expect(title).toHaveValue('Batch 11 fixture template');
+  await title.fill('Unsaved fictional edit');
+  const back = page.getByRole('button', { name: 'Back to templates' });
+  await back.click();
+  const confirmation = page.getByRole('dialog', { name: 'Unsaved Studio edits' });
+  await expect(confirmation).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(confirmation).not.toBeVisible();
   await expect(page).toHaveURL(`${admin}/templates/30`);
-  await expect(page.getByPlaceholder('Royal Khmer Wedding Studio 2026')).toHaveValue('Unsaved fictional edit');
-  page.once('dialog', dialog => dialog.accept());
-  await page.getByRole('link', { name: 'Back to templates' }).click();
+  await expect(title).toHaveValue('Unsaved fictional edit');
+  await back.click();
+  await confirmation.getByRole('button', { name: 'Leave Studio' }).click();
   await expect(page).toHaveURL(`${admin}/templates`);
 });
 
-test('failed template load blocks overwrite and retry recovers', async ({ page }) => {
-  await installBatch11Admin(page); let failed = true, invalid = false, writes = 0;
-  await page.route('**/api/v1/admin/templates/30', async route => {
+test('failed Studio load blocks overwrite and retry recovers', async ({ page }) => {
+  await installBatch11Admin(page);
+  let failed = true, writes = 0;
+  await page.route('**/api/v1/admin/templates/creative/30', async route => {
     if (route.request().method() !== 'GET') writes++;
-    await route.fulfill({ status: failed ? 503 : 200, json: failed ? { message: 'Fictional temporary outage' } : { data: { id: 30, code: 'event-essential', name: 'Recovered template', status: 'ACTIVE', description: invalid ? '{invalid-json' : '{}' } } });
+    return failed ? route.fulfill({ status: 503, json: { message: 'Fictional temporary outage' } }) : route.fallback();
   });
   await page.goto(`${admin}/templates/30`);
-  await expect(page.getByRole('heading', { name: 'Template could not be loaded' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Save.*Publish/ })).toHaveCount(0);
-  expect(writes).toBe(0); failed = false; invalid = true;
-  await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByText(/Template design data could not be read/).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: /Save.*Publish/ })).toHaveCount(0);
-  expect(writes).toBe(0); invalid = false;
-  await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByRole('heading', { name: /Edit: Recovered template/ })).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveText('Creative Studio could not load.');
+  await expect(page.getByRole('button', { name: 'Save draft', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Publish', exact: true })).toHaveCount(0);
+  expect(writes).toBe(0);
+  failed = false;
+  await page.getByRole('button', { name: 'Retry', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Template name' })).toHaveValue('Batch 11 fixture template');
+  await expect(page.getByRole('button', { name: 'Save draft', exact: true })).toBeEnabled();
+  expect(writes).toBe(0);
 });
 
 test('package dialog traps and restores focus, switches work by keyboard, bilingual responsive axe', async ({ page }, info) => {
+  test.slow();
   await installBatch11Admin(page);
   await page.goto(`${admin}/packages`);
   const opener = page.getByRole('button', { name: /New Package/ });

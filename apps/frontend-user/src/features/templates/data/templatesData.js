@@ -4,7 +4,11 @@ import musicInstrumental from "../../../assets/music/Instrumental Wedding Music 
 import { getMusicTrack } from '../../../shared/data/musicTracks';
 import { KHMER_CELESTIAL_PROGRAMME } from '../shared/khmerCelestialProgramme';
 import { floralDemoFromCelestial } from './floralDemoAdapter';
+import { GOLDEN_RESIDENCE_CODE, GOLDEN_RESIDENCE_TEMPLATE } from '../layouts/GoldenResidence/goldenResidenceData';
 import { ENGAGEMENT_ELEGANCE_TEMPLATE } from './engagementEleganceTemplate';
+
+export const HOUSEWARMING_GOLDEN_RESIDENCE_CODE = GOLDEN_RESIDENCE_CODE;
+export { GOLDEN_RESIDENCE_TEMPLATE };
 
 export const KEEP_TEMPLATE_CODE = "silk-heritage";
 export const KHMER_CELESTIAL_TEMPLATE_CODE = "khmer-celestial";
@@ -132,7 +136,7 @@ export const KHMER_CELESTIAL_TEMPLATE = withTemplateMedia({
     accent: "#214F3B",
     dark: "#17382C",
     label: "KHMER CELESTIAL",
-    description: "គំរូអាពាហ៍ពិពាហ៍ខ្មែរបែបសួនផ្កាប្រណិត ជាមួយផ្កាពណ៌ស ស្លឹកបៃតង ក្រដាសភ្លុក និងមាសសាំប៉ាញ។",
+    description: "គំរូធៀបការខ្មែរបែបសួនផ្កាប្រណីត រំលេចដោយផ្កាពណ៌ស ស្លឹកបៃតង ក្រដាសពណ៌ភ្លុក និងពណ៌មាសសាំប៉ាញ។",
     message: "ឯកឧត្តម លោកជំទាវ លោក លោកស្រី អ្នកនាងកញ្ញា ព្រមទាំងញាតិមិត្តរាប់អានទាំងឡាយ សូមអញ្ជើញចូលរួមជាភ្ញៀវកិត្តិយស ដើម្បីប្រសិទ្ធពរជ័យជូនកូនប្រុសកូនស្រីយើងខ្ញុំ ក្នុងកម្មវិធីមង្គលអាពាហ៍ពិពាហ៍ ដែលរៀបចំឡើងដោយក្តីរីករាយ។",
     scheduleTitle: "កម្មវិធីមង្គលការ",
     scheduleDate: "ថ្ងៃអាទិត្យ ទី២០ ខែធ្នូ ឆ្នាំ២០២៦",
@@ -164,7 +168,7 @@ export const KHMER_CELESTIAL_TEMPLATE = withTemplateMedia({
         music: true,
     },
     dressCode: {
-        name: "ខ្មែរប្រណិត / Formal Khmer",
+        name: "ខ្មែរប្រណីត / Formal Khmer",
         style: "Botanical ceremonial elegance",
         description: "សូមជ្រើសរើសពណ៌បៃតងចាស់ បៃតងស្រាល សាំប៉ាញ ភ្លុក ឬមាសស្រាល ដើម្បីសមនឹងបរិយាកាសពិធី។",
         colors: [
@@ -214,12 +218,12 @@ const ROYAL_KHMER_TEMPLATE = withTemplateMedia({
     accent: "#8B1E2D",
     dark: "#4A151C",
     label: "ROYAL KHMER",
-    description: "គំរូសន្លឹកការអាពាហ៍ពិពាហ៍បែបប្រពៃណីខ្មែរពិតៗ ជាមួយឈុតសម្លៀកបំពាក់បុរាណប្រណិត និងស៊ុមរចនាបថរាជវង្ស។",
+    description: "គំរូធៀបការប្រពៃណីខ្មែរពិតៗ រំលេចដោយស៊ុមរចនាបថរាជវង្ស និងឈុតប្រពៃណីយ៉ាងថ្លៃថ្នូរ។",
 }, "01-card");
 
 const KHMER_GOLDEN_CANVA_INSPIRED_TEMPLATE = withTemplateMedia({
     id: KHMER_GOLDEN_CANVA_INSPIRED_CODE,
-    name: "មាសប្រណិតអាពាហ៍ពិពាហ៍ខ្មែរ",
+    name: "មាសប្រណីតខ្មែរ",
     style: "Khmer Golden Elegant Wedding",
     category: "modern",
     popular: true,
@@ -272,7 +276,7 @@ const KHMER_GOLDEN_CANVA_INSPIRED_TEMPLATE = withTemplateMedia({
     accent: "#C99A3D",
     dark: "#3A2514",
     label: "KHMER GOLDEN",
-    description: "គំរូសន្លឹកការអាពាហ៍ពិពាហ៍ខ្មែរបែបមាសលើក្រដាស ivory មានស៊ុមលម្អ និងអារម្មណ៍ប្រណិតស្នេហា។",
+    description: "គំរូធៀបការខ្មែររចនាពណ៌មាសលើផ្ទៃក្រដាសភ្លុក មានស៊ុមក្បាច់លម្អយ៉ាងប្រណីត និងផ្អែមល្ហែម។",
     message:
         "ដោយក្តីសោមនស្សរីករាយ យើងខ្ញុំសូមគោរពអញ្ជើញលោកអ្នក និងក្រុមគ្រួសារ មកចូលរួមជាភ្ញៀវកិត្តិយសក្នុងពិធីអាពាហ៍ពិពាហ៍របស់យើងខ្ញុំ។",
     storyText:
@@ -302,7 +306,7 @@ const KHMER_GOLDEN_CANVA_INSPIRED_TEMPLATE = withTemplateMedia({
 
 const COVER_KHMER_GOLDEN_TEMPLATE = withTemplateMedia({
     id: COVER_KHMER_GOLDEN_CODE,
-    name: "សំបុត្រអញ្ជើញមាសខ្មែរ",
+    name: "ធៀបការមាសខ្មែរ",
     style: "Cover Khmer Golden Wedding",
     category: "modern",
     popular: true,
@@ -351,7 +355,7 @@ const COVER_KHMER_GOLDEN_TEMPLATE = withTemplateMedia({
     accent: "#8A5A20",
     dark: "#3B220F",
     label: "COVER KHMER GOLDEN",
-    description: "គំរូសំបុត្រអញ្ជើញបែបខ្មែរមាស ប្រណិត មានស៊ុមលម្អ ផ្កា និងទំព័របើកសំបុត្របែបអនិមេសិន។",
+    description: "គំរូធៀបអញ្ជើញបែបខ្មែរពណ៌មាសប្រណីត មានស៊ុមផ្កាលម្អ និងទំព័របើកធៀបយ៉ាងទន់ភ្លន់។",
 });
 
 export const THE_DIGITAL_YES_TEMPLATE = withTemplateMedia({
@@ -365,10 +369,10 @@ export const THE_DIGITAL_YES_TEMPLATE = withTemplateMedia({
     phoneCoverImage: "/images/wedding/couple-hero-meadow.webp",
     gallery: WEDDING_COUPLE_GALLERY,
     music: { url: musicInstrumental },
-    groom: "",
-    groomEn: "",
-    bride: "",
-    brideEn: "",
+    groom: "កឿង វីរៈ",
+    groomEn: "Vireak",
+    bride: "ឡុង សុម៉ាលី",
+    brideEn: "Somaly",
     dateText: "ថ្ងៃសៅរ៍ ទី២៨ ខែវិច្ឆិកា ឆ្នាំ២០២៦",
     dateTextEn: "Saturday, November 28, 2026",
     targetDate: "2026-11-28T17:00:00+07:00",
@@ -383,7 +387,7 @@ export const THE_DIGITAL_YES_TEMPLATE = withTemplateMedia({
     accent: "#13382c",
     dark: "#081c15",
     label: "THE DIGITAL YES",
-    description: "គំរូសំបុត្រអញ្ជើញបែប Modern Luxury ដែលមានចលនាបើកស្រោមសំបុត្រ 3D ត្រាបោះពុម្ព Wax Seal ផ្កាធ្លាក់ និងចាក់ភ្លេងស្វ័យប្រវត្តិ។",
+    description: "គំរូធៀបការបែប Modern Luxury មានចលនាបើកស្រោមសំបុត្រ 3D ត្រាក្រមួន Wax Seal ផ្កាធ្លាក់ និងចាក់ភ្លេងស្វ័យប្រវត្តិ។",
     design: {
         openingStyle: "envelope-3d",
         primaryColor: "#13382c",
@@ -404,10 +408,10 @@ export const EMERALD_CANVA_LUXE_TEMPLATE = withTemplateMedia({
     phoneCoverImage: "/images/wedding/couple-banquet-night.webp",
     gallery: WEDDING_COUPLE_GALLERY,
     music: { url: musicInstrumental },
-    groom: "",
-    groomEn: "",
-    bride: "",
-    brideEn: "",
+    groom: "កឿង វីរៈ",
+    groomEn: "Vireak",
+    bride: "ឡុង សុម៉ាលី",
+    brideEn: "Somaly",
     dateText: "ថ្ងៃសៅរ៍ ទី២៨ ខែវិច្ឆិកា ឆ្នាំ២០២៦",
     dateTextEn: "Saturday, November 28, 2026",
     targetDate: "2026-11-28T17:00:00+07:00",
@@ -422,7 +426,7 @@ export const EMERALD_CANVA_LUXE_TEMPLATE = withTemplateMedia({
     accent: "#13382c",
     dark: "#081c15",
     label: "EMERALD ROYAL LUXE",
-    description: "គំរូសំបុត្រអញ្ជើញបែប Modern Emerald & Gold Luxury ដែលមានចលនាបើកវាំងននល្ខោន ផ្កាអ័រគីដេ និងពន្លឺមាសចែងចាំង។",
+    description: "គំរូធៀបការបែបត្បូងមរកត និងពណ៌មាសប្រណីត មានចលនាបើកវាំងននល្ខោន ផ្កាអ័រគីដេ និងពន្លឺមាសចែងចាំង។",
     design: {
         openingStyle: "curtain",
         primaryColor: "#13382c",
@@ -441,14 +445,14 @@ export const WITHJOY_PORTAL_TEMPLATE = withTemplateMedia({
     phoneCoverImage: "/images/wedding/couple-hero-meadow.webp",
     gallery: WEDDING_COUPLE_GALLERY,
     music: { url: musicWaitingDay },
-    groom: "",
-    bride: "",
+    groom: "កឿង វីរៈ",
+    bride: "ឡុង សុម៉ាលី",
     dateText: "ថ្ងៃសៅរ៍ ទី២៨ ខែវិច្ឆិកា ឆ្នាំ២០២៦",
     targetDate: "2026-11-28T17:00:00+07:00",
     venueName: "The Premier Center Sen Sok",
     venueAddress: "អគារ A, សែនសុខ, ភ្នំពេញ",
     label: "WITHJOY PORTAL",
-    description: "គំរូសំបុត្រអញ្ជើញបែប Interactive Web App ទំនើប មាន Navigation Bar, Love Story, Schedule, Lightbox Gallery និង RSVP។",
+    description: "គំរូធៀបការបែប Interactive Web ទំនើប មានម៉ឺនុយងាយចុច រឿងរ៉ាវស្នេហា កាលវិភាគ រូបភាព និងទម្រង់បញ្ជាក់ការចូលរួម។",
 }, "03-card");
 
 export const BLISS_EDITORIAL_TEMPLATE = withTemplateMedia({
@@ -462,17 +466,17 @@ export const BLISS_EDITORIAL_TEMPLATE = withTemplateMedia({
     phoneCoverImage: "/images/wedding/couple-hero-meadow.webp",
     gallery: WEDDING_COUPLE_GALLERY,
     music: { url: musicInstrumental },
-    groom: "",
-    groomEn: "",
-    bride: "",
-    brideEn: "",
+    groom: "កឿង វីរៈ",
+    groomEn: "Vireak",
+    bride: "ឡុង សុម៉ាលី",
+    brideEn: "Somaly",
     dateText: "ថ្ងៃសៅរ៍ ទី២៨ ខែវិច្ឆិកា ឆ្នាំ២០២៦",
     dateTextEn: "Saturday, November 28, 2026",
     targetDate: "2026-11-28T17:00:00+07:00",
     venueName: "The Premier Center Sen Sok",
     venueAddress: "ផ្លូវ 1003, សែនសុខ, ភ្នំពេញ",
     label: "BLISS EDITORIAL",
-    description: "គំរូសំបុត្រអញ្ជើញបែប High-Fashion Vogue Editorial អក្សរ Serif ថ្លៃថ្នូរ Asymmetrical Gallery និង Slide-out RSVP Drawer។",
+    description: "គំរូធៀបការបែបទស្សនាវដ្តីម៉ូដ (Editorial) អក្សរថ្លៃថ្នូរ ប្លង់រូបភាពសិល្បៈ និងទម្រង់បញ្ជាក់ការចូលរួមយ៉ាងទំនើប។",
 }, "03-card");
 
 export const SILK_HERITAGE_TEMPLATE = {
@@ -529,7 +533,7 @@ export const SILK_HERITAGE_TEMPLATE = {
     accent: "#672C39",
     dark: "#362A28",
     label: "SILK HERITAGE",
-    description: "សន្លឹកការបែបសូត្រប្រណីត ពណ៌ក្រហមទុំ ក្រដាសភ្លុក និងមាសសាំប៉ាញ ជាមួយព័ត៌មានគ្រួសារ កម្មវិធីមង្គលការ និងការអញ្ជើញដ៏ថ្លៃថ្នូរ។",
+    description: "ធៀបការបែបសូត្រប្រណីត ពណ៌ក្រហមទុំ ក្រដាសភ្លុក និងមាសសាំប៉ាញ ជាមួយព័ត៌មានគ្រួសារ កម្មវិធីមង្គលការ និងការអញ្ជើញដ៏ថ្លៃថ្នូរ។",
     message: "ឯកឧត្តម លោកជំទាវ លោក លោកស្រី អ្នកនាងកញ្ញា ព្រមទាំងញាតិមិត្តរាប់អានទាំងឡាយ សូមអញ្ជើញចូលរួមជាភ្ញៀវកិត្តិយស ដើម្បីប្រសិទ្ធពរជ័យជូនកូនប្រុសកូនស្រីយើងខ្ញុំ ក្នុងកម្មវិធីមង្គលអាពាហ៍ពិពាហ៍ ដែលរៀបចំឡើងដោយក្តីរីករាយ។",
     scheduleTitle: "កម្មវិធីមង្គលការ",
     messageEn: "Our families warmly invite you to celebrate the wedding of our children, and to share your blessings as they begin their life together.",
@@ -618,17 +622,17 @@ export const ROYAL_GARDEN_CINEMATIC_TEMPLATE = {
     image: "/images/marketing/catalog/royal-garden-cinematic-640.webp", coverBackgroundImage: '',
     gallery: [{ src: '/templates/silk-heritage/portrait.webp', alt: 'Licensed demonstration wedding portrait' }, { src: '/templates/silk-heritage/together.webp', alt: 'Licensed demonstration newlyweds outdoors' }],
     music: { url: getMusicTrack('nisai').url }, musicUrl: getMusicTrack('nisai').url, openingStyle: 'royal-garden-oval', bg: '#f1ede6', paper: '#f1ede6', color: '#98703a', accent: '#c7984d',
-    description: 'ធៀបអញ្ជើញខ្មែរពណ៌ភ្លុក និងមាស ជាមួយការបើកធៀបរាងពងក្រពើ រូបភាពបែបភាពយន្ត និងកម្មវិធីមង្គលការ។',
+    description: 'ធៀបការខ្មែរពណ៌ភ្លុក និងមាស បើកទំព័ររាងកោងសិល្បៈបែបភាពយន្ត រំលេចរូបភាពគូស្វាមីភរិយា និងកម្មវិធីមង្គលការ។',
     schedule: [
-      { id: 'blessings', time: '05:00', title: 'ពិធីក្រុងពាលី', titleEn: 'Traditional blessing' },
-      { id: 'gathering', time: '06:30', title: 'ជួបជុំភ្ញៀវកិត្តិយស ដើម្បីរៀបចំហែជំនូន', titleEn: 'Gathering for the gift procession' },
-      { id: 'procession', time: '07:00', title: 'ហែជំនូនចូលរោងជ័យ និងនិយាយជើងការ និងរៀបរាប់ផ្លែឈើ ៣៦ មុខ', titleEn: 'Gift procession and presentation of thirty-six fruits' },
-      { id: 'rings', time: '08:00', title: 'ពិធីបំពាក់ចិញ្ចៀន', titleEn: 'Ring ceremony' },
-      { id: 'chanting', time: '09:00', title: 'ពិធីសូត្រមន្តចម្រើនព្រះបរិត្ត', titleEn: 'Buddhist blessing' },
-      { id: 'hair', time: '09:30', endTime: '10:30', title: 'ពិធីកាត់សក់បង្កក់សិរី ចម្រើនកេសា', titleEn: 'Traditional hair blessing' },
-      { id: 'union', time: '11:00', title: 'ពិធីសំពះផ្ទឹម បង្វិលពពិល … និងចងដៃ', titleEn: 'Union ceremony and wrist blessings' },
-      { id: 'lunch', time: '11:30', title: 'អញ្ជើញភ្ញៀវពិសាអាហារថ្ងៃត្រង់', titleEn: 'Wedding lunch' },
-      { id: 'reception', time: '17:00', title: 'អញ្ជើញភ្ញៀវពិសាភោជនាហារពេលល្ងាច', titleEn: 'Wedding reception' },
+        { id: 'blessings', time: '05:00', title: 'ពិធីក្រុងពាលី', titleEn: 'Traditional blessing' },
+        { id: 'gathering', time: '06:30', title: 'ជួបជុំភ្ញៀវកិត្តិយស ដើម្បីរៀបចំហែជំនូន', titleEn: 'Gathering for the gift procession' },
+        { id: 'procession', time: '07:00', title: 'ហែជំនូនចូលរោងជ័យ និងនិយាយជើងការ និងរៀបរាប់ផ្លែឈើ ៣៦ មុខ', titleEn: 'Gift procession and presentation of thirty-six fruits' },
+        { id: 'rings', time: '08:00', title: 'ពិធីបំពាក់ចិញ្ចៀន', titleEn: 'Ring ceremony' },
+        { id: 'chanting', time: '09:00', title: 'ពិធីសូត្រមន្តចម្រើនព្រះបរិត្ត', titleEn: 'Buddhist blessing' },
+        { id: 'hair', time: '09:30', endTime: '10:30', title: 'ពិធីកាត់សក់បង្កក់សិរី ចម្រើនកេសា', titleEn: 'Traditional hair blessing' },
+        { id: 'union', time: '11:00', title: 'ពិធីសំពះផ្ទឹម បង្វិលពពិល … និងចងដៃ', titleEn: 'Union ceremony and wrist blessings' },
+        { id: 'lunch', time: '11:30', title: 'អញ្ជើញភ្ញៀវពិសាអាហារថ្ងៃត្រង់', titleEn: 'Wedding lunch' },
+        { id: 'reception', time: '17:00', title: 'អញ្ជើញភ្ញៀវពិសាភោជនាហារពេលល្ងាច', titleEn: 'Wedding reception' },
     ],
     scheduleEnding: 'ចប់កម្មវិធី សូមអរគុណ!',
     thankYouTitle: 'សេចក្តីថ្លែងអំណរគុណ',
@@ -645,6 +649,7 @@ export const ROYAL_GARDEN_CINEMATIC_TEMPLATE = {
 export const KHMER_FLORAL_GOLD_TEMPLATE = floralDemoFromCelestial(KHMER_CELESTIAL_TEMPLATE);
 
 export const TEMPLATES = [
+    GOLDEN_RESIDENCE_TEMPLATE,
     ENGAGEMENT_ELEGANCE_TEMPLATE,
     SILK_HERITAGE_TEMPLATE,
     ROYAL_GARDEN_CINEMATIC_TEMPLATE,
@@ -720,6 +725,7 @@ export function getCatalogVersion() {
  * component and theme variant (CSS class, colors, opening gate style, etc.).
  */
 const PRESET_TO_VARIANT = {
+    GOLDEN_RESIDENCE: 'housewarming-golden-residence',
     ENGAGEMENT_ELEGANCE: 'engagement-elegance',
     KHMER_FLORAL_GOLD: 'khmer-floral-gold',
     ROYAL_GARDEN_CINEMATIC: "royal-garden-cinematic",
@@ -744,151 +750,168 @@ export function registerDynamicTemplates(catalogList) {
 }
 
 export function templateFromCatalogItem(item) {
-        let parsedConfig = {};
-        if (item.description && typeof item.description === "string") {
-            try {
-                if (item.description.trim().startsWith("{")) {
-                    parsedConfig = JSON.parse(item.description);
-                }
-            } catch {
-                // ignore json error
-            }
-        }
-
-        const presetId = parsedConfig.presetId || parsedConfig.theme || "";
-        const resolvedVariant = PRESET_TO_VARIANT[presetId] || "";
-
-        // Database IDs are allocation details, never preset identities. Resolve
-        // exact stable codes before an explicitly configured admin preset.
-        const matches = (t, key) => key && [t.id, t.code, t.slug].includes(key);
-        const baseStatic = TEMPLATES.find(t => matches(t, item.code || item.slug))
-            || TEMPLATES.find(t => matches(t, resolvedVariant));
-
-        const cover = parsedConfig.coverImage || baseStatic?.phoneCoverImage || baseStatic?.mainImage || item.thumbnailUrl || "";
-        const primaryColor = parsedConfig.primaryColor || item.primaryColor || baseStatic?.frontColor || baseStatic?.color || "#D4AF37";
-        const secondaryColor = parsedConfig.secondaryColor || item.secondaryColor || baseStatic?.bottomColor || baseStatic?.accent || "#F3E5AB";
-        const openingStyle = parsedConfig.openingStyle || parsedConfig.gateStyle || baseStatic?.openingStyle || (
-            String(item.code || item.name || "").toLowerCase().includes("curtain") || String(item.code || item.name || "").toLowerCase().includes("emerald")
-                ? "curtain"
-                : (String(item.code || item.name || "").toLowerCase().includes("envelope") || String(item.code || item.name || "").toLowerCase().includes("yes")
-                    ? "envelope-3d"
-                    : "khmer-royal")
-        );
-
-        const schedule = (parsedConfig.schedule && parsedConfig.schedule.length > 0)
-            ? parsedConfig.schedule
-            : (baseStatic?.schedule || []);
-        const dressCode = parsedConfig.dressCode || baseStatic?.dressCode || null;
-        const dressColors = (parsedConfig.dressColors && parsedConfig.dressColors.length > 0)
-            ? parsedConfig.dressColors
-            : (baseStatic?.dressColors || baseStatic?.dressCode?.colors || []);
-        const storyChapters = (parsedConfig.storyChapters && parsedConfig.storyChapters.length > 0)
-            ? parsedConfig.storyChapters
-            : (baseStatic?.storyChapters || []);
-        const party = (parsedConfig.party && parsedConfig.party.length > 0)
-            ? parsedConfig.party
-            : (baseStatic?.party || []);
-        const faq = (parsedConfig.faq && parsedConfig.faq.length > 0)
-            ? parsedConfig.faq
-            : (baseStatic?.faq || []);
-        const gift = (parsedConfig.gift && parsedConfig.gift.length > 0)
-            ? parsedConfig.gift
-            : (baseStatic?.gift || []);
-        const enabledSections = {
-            ...(baseStatic?.enabledSections || {}),
-            ...(parsedConfig.enabledSections || {}),
-        };
-
+    if (item.creativeVersionId != null || item.creativeDocument != null) {
+        const image = item.thumbnailUrl || "/creative-assets/essential-cover.webp";
+        const isPremium = requiresTemplateAccess(item);
         return {
-            ...(baseStatic || {}),
             ...item,
-            ...parsedConfig,
             id: String(item.id),
             backendId: item.id,
-            code: item.code || String(item.id),
-            slug: item.slug || item.code || resolvedVariant || String(item.id),
-            name: item.name || parsedConfig.invitationTitle || baseStatic?.name || "គំរូសំបុត្រអញ្ជើញ",
-            title: item.name || parsedConfig.invitationTitle || baseStatic?.title || "គំរូសំបុត្រអញ្ជើញ",
-            style: item.name || baseStatic?.style || "Wedding Template",
-            category: item.category || baseStatic?.category || "wedding",
-            image: item.thumbnailUrl || baseStatic?.image || cover,
-            mainImage: cover,
-            phoneCoverImage: cover,
-            thumbnailUrl: item.thumbnailUrl || cover,
-            status: item.status,
-            supportedEventTypes: item.supportedEventTypes || [],
-            supportedLanguages: item.supportedLanguages || [],
-            checkoutEligible: item.checkoutEligible,
-            checkoutAmount: item.checkoutAmount,
-            checkoutCurrency: item.checkoutCurrency,
-            checkoutPolicy: item.checkoutPolicy,
-            price: item.price,
-            currency: item.currency || "USD",
-            premium: requiresTemplateAccess(item),
-            isPremium: requiresTemplateAccess(item),
-            // Admin preset & variant — critical for layout component resolution
-            presetId: baseStatic?.presetId || presetId,
-            variant: resolvedVariant || undefined,
+            slug: item.slug || item.code,
+            title: item.name,
+            style: item.name,
+            image,
+            thumbnailUrl: image,
+            premium: isPremium,
+            isPremium,
+        };
+    }
+
+    let parsedConfig = {};
+    if (item.description && typeof item.description === "string") {
+        try {
+            if (item.description.trim().startsWith("{")) {
+                parsedConfig = JSON.parse(item.description);
+            }
+        } catch {
+            // ignore json error
+        }
+    }
+
+    const presetId = parsedConfig.presetId || parsedConfig.theme || "";
+    const resolvedVariant = PRESET_TO_VARIANT[presetId] || "";
+
+    // Database IDs are allocation details, never preset identities. Resolve
+    // exact stable codes before an explicitly configured admin preset.
+    const matches = (t, key) => key && [t.id, t.code, t.slug].includes(key);
+    const baseStatic = TEMPLATES.find(t => matches(t, item.code || item.slug))
+        || TEMPLATES.find(t => matches(t, resolvedVariant));
+
+    const cover = parsedConfig.coverImage || baseStatic?.phoneCoverImage || baseStatic?.mainImage || item.thumbnailUrl || "";
+    const primaryColor = parsedConfig.primaryColor || item.primaryColor || baseStatic?.frontColor || baseStatic?.color || "#D4AF37";
+    const secondaryColor = parsedConfig.secondaryColor || item.secondaryColor || baseStatic?.bottomColor || baseStatic?.accent || "#F3E5AB";
+    const openingStyle = parsedConfig.openingStyle || parsedConfig.gateStyle || baseStatic?.openingStyle || (
+        String(item.code || item.name || "").toLowerCase().includes("curtain") || String(item.code || item.name || "").toLowerCase().includes("emerald")
+            ? "curtain"
+            : (String(item.code || item.name || "").toLowerCase().includes("envelope") || String(item.code || item.name || "").toLowerCase().includes("yes")
+                ? "envelope-3d"
+                : "khmer-royal")
+    );
+
+    const schedule = (parsedConfig.schedule && parsedConfig.schedule.length > 0)
+        ? parsedConfig.schedule
+        : (baseStatic?.schedule || []);
+    const dressCode = parsedConfig.dressCode || baseStatic?.dressCode || null;
+    const dressColors = (parsedConfig.dressColors && parsedConfig.dressColors.length > 0)
+        ? parsedConfig.dressColors
+        : (baseStatic?.dressColors || baseStatic?.dressCode?.colors || []);
+    const storyChapters = (parsedConfig.storyChapters && parsedConfig.storyChapters.length > 0)
+        ? parsedConfig.storyChapters
+        : (baseStatic?.storyChapters || []);
+    const party = (parsedConfig.party && parsedConfig.party.length > 0)
+        ? parsedConfig.party
+        : (baseStatic?.party || []);
+    const faq = (parsedConfig.faq && parsedConfig.faq.length > 0)
+        ? parsedConfig.faq
+        : (baseStatic?.faq || []);
+    const gift = (parsedConfig.gift && parsedConfig.gift.length > 0)
+        ? parsedConfig.gift
+        : (baseStatic?.gift || []);
+    const enabledSections = {
+        ...(baseStatic?.enabledSections || {}),
+        ...(parsedConfig.enabledSections || {}),
+    };
+
+    return {
+        ...(baseStatic || {}),
+        ...item,
+        ...parsedConfig,
+        id: String(item.id),
+        backendId: item.id,
+        code: item.code || String(item.id),
+        slug: item.slug || item.code || resolvedVariant || String(item.id),
+        name: item.name || parsedConfig.invitationTitle || baseStatic?.name || "គំរូធៀបអញ្ជើញ",
+        title: item.name || parsedConfig.invitationTitle || baseStatic?.title || "គំរូធៀបអញ្ជើញ",
+        style: item.name || baseStatic?.style || "Wedding Template",
+        category: item.category || baseStatic?.category || "wedding",
+        image: item.thumbnailUrl || baseStatic?.image || cover,
+        mainImage: cover,
+        phoneCoverImage: cover,
+        thumbnailUrl: item.thumbnailUrl || cover,
+        status: item.status,
+        supportedEventTypes: item.supportedEventTypes || [],
+        supportedLanguages: item.supportedLanguages || [],
+        checkoutEligible: item.checkoutEligible,
+        checkoutAmount: item.checkoutAmount,
+        checkoutCurrency: item.checkoutCurrency,
+        checkoutPolicy: item.checkoutPolicy,
+        price: item.price,
+        currency: item.currency || "USD",
+        premium: requiresTemplateAccess(item),
+        isPremium: requiresTemplateAccess(item),
+        // Admin preset & variant — critical for layout component resolution
+        presetId: baseStatic?.presetId || presetId,
+        variant: resolvedVariant || undefined,
+        openingStyle,
+        gateStyle: openingStyle,
+        frontColor: primaryColor,
+        bottomColor: secondaryColor,
+        color: primaryColor,
+        accent: secondaryColor,
+        primaryColor,
+        secondaryColor,
+        dark: parsedConfig.backgroundColor || baseStatic?.dark || "#1A1A1A",
+        bg: parsedConfig.backgroundColor || baseStatic?.bg || "#FFFDF7",
+        music: parsedConfig.bgMusicUrl ? { url: parsedConfig.bgMusicUrl } : (item.code === 'khmer-floral-gold' ? null : (baseStatic?.music || { url: musicWaitingDay })),
+        groom: parsedConfig.groomName || baseStatic?.groom || "",
+        bride: parsedConfig.brideName || baseStatic?.bride || "",
+        groomName: parsedConfig.groomName || baseStatic?.groom || "",
+        brideName: parsedConfig.brideName || baseStatic?.bride || "",
+        groomFather: parsedConfig.groomFather || "",
+        groomMother: parsedConfig.groomMother || "",
+        brideFather: parsedConfig.brideFather || "",
+        brideMother: parsedConfig.brideMother || "",
+        groomParents: [parsedConfig.groomFather, parsedConfig.groomMother].filter(Boolean).join(" និង "),
+        brideParents: [parsedConfig.brideFather, parsedConfig.brideMother].filter(Boolean).join(" និង "),
+        dateText: parsedConfig.weddingDate || baseStatic?.dateText || "",
+        targetDate: parsedConfig.weddingDate ? `${parsedConfig.weddingDate}T17:00:00+07:00` : (baseStatic?.targetDate || ""),
+        receptionTime: parsedConfig.weddingTime || baseStatic?.receptionTime || "17:00",
+        ceremonyTime: baseStatic?.ceremonyTime || "07:00",
+        venueName: parsedConfig.venueName || baseStatic?.venueName || "",
+        venueAddress: parsedConfig.venueAddress || baseStatic?.venueAddress || "",
+        mapQuery: parsedConfig.googleMapUrl || baseStatic?.mapQuery || "",
+        googleMapUrl: parsedConfig.googleMapUrl || baseStatic?.mapQuery || "",
+        message: parsedConfig.blessingMessage || baseStatic?.message || "សូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ លោក លោកស្រី...",
+        messageText: parsedConfig.blessingMessage || baseStatic?.message || "សូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ លោក លោកស្រី...",
+        description: (parsedConfig.blessingMessage || item.description?.trim().startsWith("{") ? (parsedConfig.blessingMessage || item.name) : item.description) || baseStatic?.description || "គំរូធៀបអញ្ជើញ",
+        schedule,
+        dressCode,
+        dressColors,
+        storyChapters,
+        party,
+        faq,
+        gift,
+        enabledSections,
+        sections: Array.isArray(parsedConfig.sections) ? parsedConfig.sections : (baseStatic?.sections || []),
+        slideshowImages: parsedConfig.slideshowImages || baseStatic?.slideshowImages,
+        storyImages: parsedConfig.storyImages || baseStatic?.storyImages,
+        storyCards: parsedConfig.storyCards || baseStatic?.storyCards,
+        design: {
+            // Admin JSON first, then normalized values — so an empty or null
+            // property in the stored config cannot clobber what we computed.
+            ...(baseStatic?.design || {}),
+            ...parsedConfig,
             openingStyle,
             gateStyle: openingStyle,
+            coverImage: cover,
             frontColor: primaryColor,
             bottomColor: secondaryColor,
-            color: primaryColor,
-            accent: secondaryColor,
             primaryColor,
             secondaryColor,
-            dark: parsedConfig.backgroundColor || baseStatic?.dark || "#1A1A1A",
-            bg: parsedConfig.backgroundColor || baseStatic?.bg || "#FFFDF7",
-            music: parsedConfig.bgMusicUrl ? { url: parsedConfig.bgMusicUrl } : (item.code === 'khmer-floral-gold' ? null : (baseStatic?.music || { url: musicWaitingDay })),
-            groom: parsedConfig.groomName || baseStatic?.groom || "",
-            bride: parsedConfig.brideName || baseStatic?.bride || "",
-            groomName: parsedConfig.groomName || baseStatic?.groom || "",
-            brideName: parsedConfig.brideName || baseStatic?.bride || "",
-            groomFather: parsedConfig.groomFather || "",
-            groomMother: parsedConfig.groomMother || "",
-            brideFather: parsedConfig.brideFather || "",
-            brideMother: parsedConfig.brideMother || "",
-            groomParents: [parsedConfig.groomFather, parsedConfig.groomMother].filter(Boolean).join(" និង "),
-            brideParents: [parsedConfig.brideFather, parsedConfig.brideMother].filter(Boolean).join(" និង "),
-            dateText: parsedConfig.weddingDate || baseStatic?.dateText || "",
-            targetDate: parsedConfig.weddingDate ? `${parsedConfig.weddingDate}T17:00:00+07:00` : (baseStatic?.targetDate || ""),
-            receptionTime: parsedConfig.weddingTime || baseStatic?.receptionTime || "17:00",
-            ceremonyTime: baseStatic?.ceremonyTime || "07:00",
-            venueName: parsedConfig.venueName || baseStatic?.venueName || "",
-            venueAddress: parsedConfig.venueAddress || baseStatic?.venueAddress || "",
-            mapQuery: parsedConfig.googleMapUrl || baseStatic?.mapQuery || "",
-            googleMapUrl: parsedConfig.googleMapUrl || baseStatic?.mapQuery || "",
-            message: parsedConfig.blessingMessage || baseStatic?.message || "សូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ លោក លោកស្រី...",
-            messageText: parsedConfig.blessingMessage || baseStatic?.message || "សូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ លោក លោកស្រី...",
-            description: (parsedConfig.blessingMessage || item.description?.trim().startsWith("{") ? (parsedConfig.blessingMessage || item.name) : item.description) || baseStatic?.description || "គំរូសំបុត្រអញ្ជើញ",
-            schedule,
-            dressCode,
-            dressColors,
-            storyChapters,
-            party,
-            faq,
-            gift,
-            enabledSections,
-            sections: Array.isArray(parsedConfig.sections) ? parsedConfig.sections : (baseStatic?.sections || []),
-            slideshowImages: parsedConfig.slideshowImages || baseStatic?.slideshowImages,
-            storyImages: parsedConfig.storyImages || baseStatic?.storyImages,
-            storyCards: parsedConfig.storyCards || baseStatic?.storyCards,
-            design: {
-                // Admin JSON first, then normalized values — so an empty or null
-                // property in the stored config cannot clobber what we computed.
-                ...(baseStatic?.design || {}),
-                ...parsedConfig,
-                openingStyle,
-                gateStyle: openingStyle,
-                coverImage: cover,
-                frontColor: primaryColor,
-                bottomColor: secondaryColor,
-                primaryColor,
-                secondaryColor,
-                presetId: presetId || parsedConfig.presetId || "",
-                theme: presetId || parsedConfig.theme || "",
-            },
-        };
+            presetId: presetId || parsedConfig.presetId || "",
+            theme: presetId || parsedConfig.theme || "",
+        },
+    };
 }
 
 export function getTemplateById(id) {
@@ -1022,8 +1045,8 @@ export function getTemplatePreset(tpl) {
         templateId: String(tpl.id || tpl.code || ""),
         presetId: presetCandidate,
         variant: tpl.variant || "",
-        name: tpl.name || tpl.style || "គំរូសំបុត្រអញ្ជើញ",
-        title: tpl.name || tpl.title || "គំរូសំបុត្រអញ្ជើញ",
+        name: tpl.name || tpl.style || "គំរូធៀបអញ្ជើញ",
+        title: tpl.name || tpl.title || "គំរូធៀបអញ្ជើញ",
         openingStyle,
         frontColor,
         bottomColor,

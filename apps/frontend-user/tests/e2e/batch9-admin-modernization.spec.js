@@ -4,7 +4,7 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fixtureToken } from "./support/fixtureToken.js";
 
-const evidenceDir = path.resolve("../../docs/design/evidence/batch9");
+const evidenceDir = path.resolve("../../output/playwright/silk-os-v102/batch9");
 const responsiveWidths = [320, 375, 390, 430, 768, 1024, 1440];
 
 async function installAdminMockRoutes(page, lang = "en") {
@@ -21,6 +21,7 @@ async function installAdminMockRoutes(page, lang = "en") {
 
   await page.route("**/api/**", (route) => {
     const url = route.request().url();
+    if (!new URL(url).pathname.startsWith("/api/")) return route.fallback();
     if (url.includes("/summary")) {
       return route.fulfill({
         status: 200,
@@ -44,19 +45,21 @@ async function installAdminMockRoutes(page, lang = "en") {
       });
     }
 
-    if (url.includes("/admin/users")) {
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          data: [
+    if (url.includes("/admin/users") || url.includes("/admin/customers")) {
+      const requestUrl = new URL(url);
+      const role = requestUrl.searchParams.get("role");
+      const allAccounts = [
             { id: 1, fullName: "Koupreng Admin", email: "admin@koupreng.com", role: "ADMIN", status: "ACTIVE", active: true, createdAt: "2026-08-01T00:00:00Z" },
             { id: 2, fullName: "Demo Master Admin", email: "admin.demo@koupreng.local", role: "ADMIN", status: "ACTIVE", active: true, createdAt: "2026-08-01T00:00:00Z" },
             { id: 3, fullName: "Bora Staff", email: "bora@koupreng.com", role: "STAFF", status: "ACTIVE", active: true, createdAt: "2026-08-02T00:00:00Z" },
             { id: 4, fullName: "Sophea User", email: "sophea@koupreng.com", role: "USER", status: "ACTIVE", active: true, createdAt: "2026-08-03T00:00:00Z" },
-          ],
-        }),
-      });
+      ];
+      if (requestUrl.pathname.endsWith("/admin/users")) return route.fulfill({ json: { data: allAccounts } });
+      const accounts = !role || role === "ALL" ? allAccounts : allAccounts.filter(account => account.role === role);
+      return route.fulfill({ json: { data: {
+        accounts, total: accounts.length, totalPages: 1, totalAccounts: allAccounts.length,
+        activeAccounts: allAccounts.length, staffAccounts: 3, inactiveAccounts: 0,
+      } } });
     }
 
     if (url.includes("/admin/payments")) {
@@ -95,13 +98,15 @@ test.describe("Batch 9: Koupreng Admin Modernization & Security Verification", (
       localStorage.setItem("koupreng.admin.lang", "km");
     });
     await page.goto("http://127.0.0.1:4174/login");
-    await expect(page.locator("h1")).toHaveText("គូព្រេង", { timeout: 15_000 });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("សូមស្វាគមន៍មកវិញ", { timeout: 15_000 });
 
     // Check language toggle to English
     const enBtn = page.getByRole("button", { name: "EN" });
     await enBtn.click();
     await expect(page.getByRole("button", { name: "Sign In" })).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByLabel("Email or Phone", { exact: true })).toBeVisible();
+    const identifier = page.getByLabel("Email or Phone", { exact: true });
+    await expect(identifier).toBeVisible();
+    await expect(identifier).toHaveAttribute("required", "");
 
     // Password input exact check
     const passwordInput = page.locator("#password");
@@ -134,9 +139,11 @@ test.describe("Batch 9: Koupreng Admin Modernization & Security Verification", (
       await page.goto("http://127.0.0.1:4174/dashboard");
       await expect(page.locator("main")).toBeVisible({ timeout: 15_000 });
 
-      // Check live clock capsule is visible
-      const clockCapsule = page.locator("text=LOCAL CLOCK");
-      await expect(clockCapsule).toBeVisible({ timeout: 15_000 });
+      const clockCapsule = page.locator(".admin-clock");
+      await expect(clockCapsule).toHaveAttribute("title", /Asia\/Phnom_Penh/);
+      if (width >= 1200) await expect(clockCapsule).toBeVisible();
+      else await expect(clockCapsule).toBeHidden();
+      await expect(page.getByRole("heading", { name: "Platform summary", exact: true })).toBeVisible();
 
       // Ensure no horizontal document overflow
       const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
@@ -162,17 +169,19 @@ test.describe("Batch 9: Koupreng Admin Modernization & Security Verification", (
 
     await expect(page.locator(".page-head")).toBeVisible({ timeout: 15_000 });
 
-    // Verify all four role tabs exist: All, Admins, Staff, Users
-    await expect(page.getByRole("tab", { name: "All" })).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByRole("tab", { name: "Admins" })).toBeVisible();
-    await expect(page.getByRole("tab", { name: "Staff" })).toBeVisible();
-    await expect(page.getByRole("tab", { name: "Users" })).toBeVisible();
-
-    // Verify self-account protected badge
-    await expect(page.getByText("You (Protected)")).toBeVisible();
-
-    // Verify Master Admin protected label
-    await expect(page.getByText("Master Admin", { exact: true })).toBeVisible();
+    const roleFilters = page.getByRole("group", { name: "Filter users by role" });
+    for (const role of ["All", "Admins", "Staff", "Users"]) {
+      await expect(roleFilters.getByRole("button", { name: role, exact: true })).toBeVisible();
+    }
+    const currentAccount = page.getByRole("row").filter({ hasText: "Koupreng Admin" });
+    await expect(currentAccount.getByText("You (Protected)")).toBeVisible();
+    await expect(currentAccount.getByRole("button", { name: "Deactivate" })).toHaveCount(0);
+    const master = page.getByRole("row").filter({ hasText: "Demo Master Admin" });
+    await expect(master.getByText("Master Admin", { exact: true })).toBeVisible();
+    await expect(master.getByRole("button", { name: "Deactivate" })).toHaveCount(0);
+    await roleFilters.getByRole("button", { name: "Users", exact: true }).click();
+    await expect(page.getByRole("row").filter({ hasText: "Sophea User" })).toBeVisible();
+    await expect(master).toHaveCount(0);
 
     // Axe audit for Users
     const axe = await new AxeBuilder({ page })
@@ -206,7 +215,7 @@ test.describe("Batch 9: Koupreng Admin Modernization & Security Verification", (
     await expect(dialog.getByText("KPR-TMP-101")).toBeVisible();
 
     // Check transaction ID input is required
-    const txInput = dialog.getByLabel(/ABA PayWay Transaction Reference/i);
+    const txInput = dialog.getByLabel(/Official ABA transaction ID/i);
     await expect(txInput).toBeVisible();
 
     // Axe audit for Payments with Modal Open

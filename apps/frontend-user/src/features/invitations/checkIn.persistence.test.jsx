@@ -27,7 +27,7 @@ const originalConfirm = window.confirm;
 function show(id = "10", workspace = null) {
   return render(<EventContext.Provider value={workspace}><MemoryRouter initialEntries={[`/dashboard/invitations/${id}/check-in`]}><Routes><Route path="/dashboard/invitations/:invitationId/check-in" element={<InvitationCheckInPage />} /></Routes></MemoryRouter></EventContext.Provider>);
 }
-async function ready() { await screen.findByRole("heading", { name: "Owned wedding" }); }
+async function ready() { await screen.findByRole("heading", { name: "Check-in" }); }
 async function scanToken(container) {
   fireEvent.change(screen.getByPlaceholderText("Paste /i/slug?token=... or token"), { target: { value: "known-token" } });
   fireEvent.submit(container.querySelector("form.guest-form"));
@@ -91,6 +91,25 @@ describe("FE-004/005/006/007 durable check-in desk", () => {
     expect(container.querySelector(".checkin-kpi-value")).toBeNull();
   });
 
+  it("does not turn an empty scan acknowledgment into locally invented attendance", async () => {
+    guestService.scanCheckIn.mockResolvedValue(null);
+    const { container } = show(); await ready(); await scanToken(container);
+    expect(await screen.findByText("Check-in was not confirmed.")).toBeInTheDocument();
+    expect(screen.queryByText(/Verified & checked in/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Check-in details" })).not.toBeInTheDocument();
+    expect(storage.saveManualCheckIns).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["CHECKIN_INVALID_TOKEN", 404, "QR ticket not recognized."],
+    ["CHECKIN_WRONG_INVITATION", 409, "This QR ticket belongs to a different event."],
+  ])("renders the server's %s outcome with a corrective action", async (code, status, title) => {
+    guestService.scanCheckIn.mockRejectedValue(Object.assign(new Error("Scan rejected"), { code, status }));
+    const { container } = show(); await ready(); await scanToken(container);
+    expect(await screen.findByText(title)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Retry", exact: true })).not.toBeInTheDocument();
+  });
+
   it("creates a server walk-in before recording attendance with the returned guest ID", async () => {
     const { container } = show(); await ready(); await walkIn(container);
     await waitFor(() => expect(guestService.createForInvitation).toHaveBeenCalledWith("10", expect.objectContaining({ guestName: "Walk guest" })));
@@ -122,9 +141,17 @@ describe("FE-004/005/006/007 durable check-in desk", () => {
     const { container } = show(); await ready();
     fireEvent.change(container.querySelector("form.guest-form input[type=number]"), { target: { value: "20" } });
     await scanToken(container);
-    expect(await screen.findByText(/Gift was not saved/)).toBeInTheDocument();
+    const dialog = await screen.findByRole("dialog", { name: "Check-in details" });
+    expect(await within(dialog).findByText(/Gift was not saved/)).toBeInTheDocument();
+    expect(within(dialog).getByRole("heading", { name: "Checked in" })).toBeVisible();
+    expect(within(dialog).getByText("No table assigned")).toBeVisible();
     expect(storage.saveWeddingGifts).not.toHaveBeenCalled();
-    expect(container.querySelector(".checkin-gift-input[value='20']")).toBeInTheDocument();
+    expect(within(dialog).getByRole("spinbutton", { name: "Gift amount" })).toHaveValue(20);
+    planningService.createGift.mockResolvedValueOnce({ id: 45 });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save gift & finish" }));
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+    expect(guestService.scanCheckIn).toHaveBeenCalledOnce();
+    expect(planningService.createGift).toHaveBeenCalledTimes(2);
   });
 
   it("preserves deliberate local-draft attendance without contacting server endpoints", async () => {
@@ -159,5 +186,29 @@ describe("FE-004/005/006/007 durable check-in desk", () => {
     const { container } = show("wed-local"); await ready(); await scanToken(container);
     expect(await screen.findByText("Local storage full; not saved")).toBeInTheDocument();
     expect(container.querySelectorAll(".checkin-guest-table")[1]).not.toHaveTextContent("Known guest");
+  });
+
+  it("enforces read-only attendance mode when collaborator lacks MANAGE_CHECKIN permission", async () => {
+    guestService.checkInRoster.mockResolvedValue({ items: [{ id: 2, guestName: "Known guest" }], totalElements: 1, totalPages: 1 });
+    guestService.checkInList.mockResolvedValue([result]);
+    show("10", { isOwner: false, can: (p) => p === "VIEW_EVENT" });
+    await ready();
+    expect(await screen.findByText(/MANAGE_CHECKIN permission is required/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Check in", exact: true })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Camera test scan" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
+  });
+
+  it("blocks offline server check-in attempts explicitly instead of recording offline attendance", async () => {
+    const onLineSpy = vi.spyOn(window.navigator, "onLine", "get").mockReturnValue(false);
+    try {
+      const { container } = show("10"); await ready();
+      await scanToken(container);
+      expect(await screen.findByText(/live server verification required/i)).toBeInTheDocument();
+      expect(guestService.scanCheckIn).not.toHaveBeenCalled();
+      expect(storage.saveManualCheckIns).not.toHaveBeenCalled();
+    } finally {
+      onLineSpy.mockRestore();
+    }
   });
 });

@@ -23,7 +23,7 @@ class EngagementEleganceMigrationTests {
     }
 
     private void migrate(Connection connection) {
-        ScriptUtils.executeSqlScript(connection, new ClassPathResource("db/migration/V60__register_engagement_elegance_template.sql"));
+        ScriptUtils.executeSqlScript(connection, new ClassPathResource("db/migration/V68__register_engagement_elegance_template.sql"));
     }
 
     private int count(Connection connection, String table) throws SQLException {

@@ -38,6 +38,12 @@ function validData(value, depth = 0) {
 
 export function isPreviewMessage(data) {
   if (!isRecord(data) || !NONCE_PATTERN.test(data.sessionId || "")) return false;
+  if (["MEASURE_CREATIVE_SELECTION", "CREATIVE_SELECTION_SIZE"].includes(data.type)) {
+    if (typeof data.elementId !== "string" || !/^[a-z][a-z0-9_-]{0,63}$/i.test(data.elementId)) return false;
+    if (data.type === "MEASURE_CREATIVE_SELECTION") return Object.keys(data).length === 3;
+    return Object.keys(data).length === 5
+      && [data.width, data.height].every(value => Number.isFinite(value) && value > 0 && value <= 100000);
+  }
   if (Object.keys(data).some((key) => !["type", "sessionId", "data", "open", "isOpen", "elementId", "sectionKey", "blockId"].includes(key))) return false;
   switch (data.type) {
     case "LIVE_PREVIEW_SYNC":

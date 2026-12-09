@@ -79,6 +79,16 @@ server {
         proxy_pass http://koupreng_user_web/health;
     }
 
+    location = /templates/creative-canvas/preview {
+        proxy_pass http://koupreng_user_web;
+        proxy_set_header Host $host;
+        proxy_hide_header X-Frame-Options;
+        add_header Content-Security-Policy "frame-ancestors 'self' ${CREATIVE_ADMIN_PREVIEW_ORIGIN}" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    }
+
     location / {
         proxy_pass http://koupreng_user_web;
         proxy_http_version 1.1;

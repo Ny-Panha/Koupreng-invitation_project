@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  IoCheckmarkCircle,
-  IoAlertCircle,
-  IoInformationCircle,
-  IoWarning,
-  IoClose,
-} from "react-icons/io5";
+  CheckCircle2,
+  AlertCircle,
+  Info,
+  AlertTriangle,
+  X,
+} from "lucide-react";
 import "./Toast.css";
 import { useUiCopy } from '../i18n/useUiCopy';
 
@@ -15,10 +15,23 @@ export default function ToastContainer() {
   const timers = useRef(new Map());
   const activeMessages = useRef(new Map());
   const dismiss = useCallback((id) => {
-    clearTimeout(timers.current.get(id));
+    clearTimeout(timers.current.get(id)?.timer);
     timers.current.delete(id);
     for (const [message, activeId] of activeMessages.current) if (activeId === id) activeMessages.current.delete(message);
     setToasts((current) => current.filter((item) => item.id !== id));
+  }, []);
+  const resume = useCallback(id => {
+    const item = timers.current.get(id);
+    if (!item || item.timer || item.remaining <= 0) return;
+    item.started = performance.now();
+    item.timer = setTimeout(() => dismiss(id), item.remaining);
+  }, [dismiss]);
+  const pause = useCallback(id => {
+    const item = timers.current.get(id);
+    if (!item?.timer) return;
+    clearTimeout(item.timer);
+    item.timer = null;
+    item.remaining = Math.max(1, item.remaining - (performance.now()-item.started));
   }, []);
 
   useEffect(() => {
@@ -38,7 +51,7 @@ export default function ToastContainer() {
         return [...current, newToast];
       });
 
-      if (duration > 0) timers.current.set(id, setTimeout(() => dismiss(id), duration));
+      if (duration > 0) { timers.current.set(id, {remaining:duration,timer:null,started:0});resume(id); }
     };
     const handleLegacyToast = (event) => handleToastEvent({ detail: { message: event.detail, type: "info" } });
 
@@ -50,29 +63,29 @@ export default function ToastContainer() {
     return () => {
       window.removeEventListener("koupreng:toast", handleToastEvent);
       window.removeEventListener("toast", handleLegacyToast);
-      for (const timer of activeTimers.values()) clearTimeout(timer);
+      for (const item of activeTimers.values()) clearTimeout(item.timer);
       activeTimers.clear(); messages.clear();
     };
-  }, [dismiss]);
-
-  if (toasts.length === 0) return null;
+  }, [dismiss,resume]);
 
   return (
     <div className="k-toast-wrapper" role="region" aria-label={copy('សេចក្ដីជូនដំណឹង','Notifications')}>
       {toasts.map((item) => {
         const Icon =
           item.type === "success"
-            ? IoCheckmarkCircle
+            ? CheckCircle2
             : item.type === "error"
-            ? IoAlertCircle
+            ? AlertCircle
             : item.type === "warning"
-            ? IoWarning
-            : IoInformationCircle;
+            ? AlertTriangle
+            : Info;
 
         return (
-          <div key={item.id} className={`k-toast k-toast-${item.type}`} role={item.type === 'error' ? 'alert' : 'status'} aria-live={item.type === 'error' ? 'assertive' : 'polite'}>
+          <div key={item.id} className={`k-toast k-toast-${item.type}`} role={item.type === 'error' ? 'alert' : 'status'} aria-live={item.type === 'error' ? 'assertive' : 'polite'}
+            onPointerEnter={() => pause(item.id)} onPointerLeave={event => {if(!event.currentTarget.contains(document.activeElement)) resume(item.id);}}
+            onFocusCapture={() => pause(item.id)} onBlurCapture={event => {if(!event.currentTarget.contains(event.relatedTarget) && !event.currentTarget.matches(':hover')) resume(item.id);}}>
             <div className="k-toast-icon-wrapper">
-              <Icon className="k-toast-icon" aria-hidden="true" />
+              <Icon size={20} className="k-toast-icon" aria-hidden="true" />
             </div>
             <div className="k-toast-message">{item.title && item.title !== item.message && <strong>{item.title}</strong>}<span>{item.message}</span>{item.action && <button type="button" onClick={async event => {
               const button = event.currentTarget; if (button.disabled) return; button.disabled = true;
@@ -84,7 +97,7 @@ export default function ToastContainer() {
               onClick={() => dismiss(item.id)}
               aria-label={copy('បិទសេចក្ដីជូនដំណឹង', 'Dismiss toast')}
             >
-              <IoClose aria-hidden="true" />
+              <X size={18} aria-hidden="true" />
             </button>
           </div>
         );

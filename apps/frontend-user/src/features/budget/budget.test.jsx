@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import BudgetPage from "./BudgetPage";
+import { feedback } from "@/shared/feedback/feedback";
+import budgetService from './api/budgetApi';
 
 afterEach(() => {
   cleanup();
@@ -101,11 +103,15 @@ describe("BudgetPage Module", () => {
       expect(screen.getByText("Hotel Ballroom Deposit")).toBeInTheDocument();
     });
 
-    const saveBtn = screen.getByRole("button", { name: /រក្សាទុកថវិកា/i });
-    fireEvent.click(saveBtn);
+    fireEvent.click(screen.getByRole('button', { name: /Edit total budget|កែប្រែថវិកាសរុប/i }));
+    fireEvent.change(screen.getByRole('spinbutton'), { target:{ value:'0' } });
+    expect(screen.getByRole('button', { name: /^(Save|រក្សាទុក)$/i })).toBeEnabled();
+    expect(screen.getByRole('form').reportValidity()).toBe(true);
+    fireEvent.submit(screen.getByRole('form'));
 
     await waitFor(() => {
-      expect(saveBtn).toBeInTheDocument();
+      expect(budgetService.updateBudget).toHaveBeenCalledWith('1', { totalBudget:0, notes:'Family support' });
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
   });
 
@@ -127,6 +133,28 @@ describe("BudgetPage Module", () => {
 
     await waitFor(() => {
       expect(exportBtn).toBeInTheDocument();
+    });
+  });
+
+  it("exposes accessible progressbar semantics and confirms deletion through feedback.confirm", async () => {
+    const confirmSpy = vi.spyOn(feedback, "confirm").mockResolvedValueOnce(false);
+    render(
+      <MemoryRouter initialEntries={["/dashboard/invitations/1/budget"]}>
+        <Routes>
+          <Route path="/dashboard/invitations/:invitationId/budget" element={<BudgetPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    const progressBars = await screen.findAllByRole("progressbar");
+    expect(progressBars.length).toBeGreaterThanOrEqual(2);
+    expect(progressBars[0]).toHaveAttribute("aria-valuenow", "64");
+
+    const deleteBtn = screen.getByRole("button", { name: /Delete|លុប/i });
+    fireEvent.click(deleteBtn);
+
+    await waitFor(() => {
+      expect(confirmSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

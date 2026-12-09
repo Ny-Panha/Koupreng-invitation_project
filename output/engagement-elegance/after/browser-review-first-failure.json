@@ -1,0 +1,110 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "browser": "Installed Microsoft Edge, headless",
+  "started": "2026-12-08T15:53:08.657Z",
+  "viewports": [
+    {
+      "width": 320,
+      "height": 844,
+      "locales": [
+        "en",
+        "km"
+      ],
+      "overflow": false,
+      "labLcpMs": 1508,
+      "transferBytes": 19787123
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "locales": [
+        "en",
+        "km"
+      ],
+      "overflow": false,
+      "labLcpMs": 740,
+      "transferBytes": 19779954
+    }
+  ],
+  "accessibility": [
+    {
+      "state": "cover-320-en",
+      "violations": []
+    },
+    {
+      "state": "open-320-en",
+      "violations": []
+    },
+    {
+      "state": "cover-320-km",
+      "violations": []
+    },
+    {
+      "state": "open-320-km",
+      "violations": []
+    },
+    {
+      "state": "cover-390-en",
+      "violations": []
+    },
+    {
+      "state": "open-390-en",
+      "violations": []
+    },
+    {
+      "state": "cover-390-km",
+      "violations": []
+    },
+    {
+      "state": "open-390-km",
+      "violations": []
+    },
+    {
+      "state": "cover-768-en",
+      "violations": []
+    },
+    {
+      "state": "open-768-en",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "nodes": [
+            {
+              "target": [
+                "li:nth-child(1) > .kp-timeline-copy > p"
+              ],
+              "reason": "Fix any of the following:\n  Element has insufficient color contrast of 4 (foreground color: #6f7d74, background color: #f5f7f3, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(2) > .kp-timeline-copy > p"
+              ],
+              "reason": "Fix any of the following:\n  Element has insufficient color contrast of 4 (foreground color: #6f7d74, background color: #f5f7f3, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(3) > .kp-timeline-copy > p"
+              ],
+              "reason": "Fix any of the following:\n  Element has insufficient color contrast of 4 (foreground color: #6f7d74, background color: #f5f7f3, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": [
+                "li:nth-child(4) > .kp-timeline-copy > p"
+              ],
+              "reason": "Fix any of the following:\n  Element has insufficient color contrast of 4 (foreground color: #6f7d74, background color: #f5f7f3, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "checks": [
+    "Calendar downloads an ICS with the correct Phnom Penh instant.",
+    "Gallery opens, navigates, closes with Escape, and restores focus."
+  ],
+  "passed": false,
+  "error": "AssertionError [ERR_ASSERTION]: Accessibility: open-768-en\n+ actual - expected\n\n+ [\n+   {\n+     id: 'color-contrast',\n+     impact: 'serious',\n+     nodes: [\n+       {\n+         reason: 'Fix any of the following:\\n' +\n+           '  Element has insufficient color contrast of 4 (foreground color: #6f7d74, background color: #f5f7f3, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1',\n+         target: [\n+           'li:nth-child(1) > .kp-timeline-copy > p'\n+         ]\n+       },\n+       {\n+         reason: 'Fix any of the following:\\n' +\n+           '  Element has insufficient color contrast of 4 (foreground color: #6f7d74, background color: #f5f7f3, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1',\n+         target: [\n+           'li:nth-child(2) > .kp-timeline-copy > p'\n+         ]\n+       },\n+       {\n+         reason: 'Fix any of the following:\\n' +\n+           '  Element has insufficient color contrast of 4 (foreground color: #6f7d74, background color: #f5f7f3, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1',\n+         target: [\n+           'li:nth-child(3) > .kp-timeline-copy > p'\n+         ]\n+       },\n+       {\n+         reason: 'Fix any of the following:\\n' +\n+           '  Element has insufficient color contrast of 4 (foreground color: #6f7d74, background color: #f5f7f3, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1',\n+         target: [\n+           'li:nth-child(4) > .kp-timeline-copy > p'\n+         ]\n+       }\n+     ]\n+   }\n+ ]\n- []\n\n    at accessibility (file:///D:/sana/Koupreng-invitation_project/scripts/qa/review-engagement-elegance.mjs:19:10)\n    at async file:///D:/sana/Koupreng-invitation_project/scripts/qa/review-engagement-elegance.mjs:51:7",
+  "pageErrors": [],
+  "finished": "2026-12-08T15:53:23.677Z"
+}

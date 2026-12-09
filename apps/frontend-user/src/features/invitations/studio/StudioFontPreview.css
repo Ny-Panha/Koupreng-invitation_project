@@ -1,0 +1,202 @@
+.studio-font-preview {
+  display: grid;
+  gap: 14px;
+}
+
+.studio-font-selects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.studio-font-pairings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.studio-font-pairing-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 11px;
+  border: 1px solid var(--ui-theme-border, #dfd6c7);
+  border-radius: 999px;
+  background: var(--ui-theme-subtle, #faf7f0);
+  color: var(--ui-theme-ink, #173128);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 100ms ease;
+}
+
+.studio-font-pairing-btn:hover {
+  border-color: var(--ui-theme-gold, #8c6628);
+  background: var(--ui-theme-hover, #f4eee1);
+}
+
+.studio-font-pairing-btn:active {
+  transform: scale(0.97);
+}
+
+.studio-font-pairing-btn[aria-pressed="true"] {
+  background: var(--ui-theme-action-soft, rgba(22, 59, 48, 0.1));
+  border-color: var(--ui-theme-action, #163b30);
+  color: var(--ui-theme-ink, #173128);
+}
+
+.studio-font-specimen-card {
+  position: relative;
+  margin: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--ui-theme-border, #e1ddd4);
+  border-top: 2px solid color-mix(in srgb, var(--ui-theme-gold, #8c6628) 42%, var(--ui-theme-border, #e1ddd4));
+  border-radius: 14px;
+  background: var(--ui-theme-surface, #ffffff);
+  color: var(--ui-theme-ink, #173128);
+  display: grid;
+  gap: 8px;
+}
+
+.studio-font-specimen-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.studio-font-scale-pills {
+  display: inline-flex;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--ui-theme-border, #e1ddd4);
+  background: var(--ui-theme-subtle, #faf7f0);
+}
+
+.studio-font-scale-pills button {
+  min-height: 30px;
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ui-theme-muted, #5c6d63);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.studio-font-scale-pills button[aria-pressed="true"] {
+  background: var(--ui-theme-surface, #ffffff);
+  color: var(--ui-theme-ink, #173128);
+  box-shadow: var(--ui-theme-shadow);
+}
+
+.studio-font-kicker {
+  margin: 0;
+  color: var(--ui-theme-gold, #8c6628);
+  font-size: 1.15rem;
+  line-height: 1.85;
+}
+
+.studio-font-couple {
+  margin: 0;
+  color: var(--ui-theme-ink, #173128);
+  font-size: 1.45rem;
+  line-height: 1.8;
+}
+
+.studio-font-specimen-card[data-scale="body"] .studio-font-kicker {
+  font-size: 0.95rem;
+}
+
+.studio-font-specimen-card[data-scale="body"] .studio-font-couple {
+  font-size: 1.05rem;
+}
+
+.studio-font-specimen-card[data-scale="display"] .studio-font-kicker {
+  font-size: 1.3rem;
+}
+
+.studio-font-specimen-card[data-scale="display"] .studio-font-couple {
+  font-size: 1.7rem;
+}
+
+.studio-font-latin {
+  margin: 0;
+  color: var(--ui-theme-ink, #173128);
+  font-size: 1.08rem;
+  line-height: 1.5;
+}
+
+.studio-font-specimen-card figcaption {
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ui-theme-border, #e1ddd4);
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--ui-theme-muted, #5c6d63);
+}
+
+.studio-font-gallery-details {
+  border: 1px solid var(--ui-theme-border, #e1ddd4);
+  border-radius: 12px;
+  background: var(--ui-theme-subtle, #faf7f0);
+}
+
+.studio-font-gallery-details summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ui-theme-ink, #173128);
+  cursor: pointer;
+}
+
+.studio-font-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+
+.studio-font-swatch {
+  display: grid;
+  gap: 3px;
+  padding: 10px;
+  border: 1px solid var(--ui-theme-border, #e1ddd4);
+  border-radius: 10px;
+  background: var(--ui-theme-surface, #ffffff);
+  color: var(--ui-theme-ink, #173128);
+  text-align: start;
+  cursor: pointer;
+}
+
+.studio-font-swatch[aria-pressed="true"] {
+  border-color: var(--ui-theme-action, #163b30);
+  background: var(--ui-theme-action-soft, rgba(22, 59, 48, 0.08));
+}
+
+.studio-font-swatch strong {
+  font-size: 15px;
+  line-height: 1.7;
+  font-weight: 500;
+}
+
+.studio-font-swatch small {
+  font-size: 11px;
+  color: var(--ui-theme-muted, #5c6d63);
+}
+
+@media (max-width: 540px) {
+  .studio-font-selects {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -52,7 +52,7 @@ export default function ResetPasswordPage() {
     setServerMessage("");
 
     if (!token.trim() || token.length > 255) {
-      setError(copy("សូមបញ្ចូល Reset Token ពីអ៊ីមែលរបស់អ្នក", "Reset token is required"));
+      setError(copy("សូមបញ្ចូលលេខកូដកំណត់ពាក្យសម្ងាត់ពីអ៊ីមែលរបស់អ្នក", "Reset token is required"));
       return;
     }
     if (!passwordValid || !confirm) {
@@ -60,7 +60,7 @@ export default function ResetPasswordPage() {
       return;
     }
     if (mismatch) {
-      setError(copy("លេខសម្ងាត់ទាំងពីរមិនត្រូវគ្នាទេ", "Passwords do not match"));
+      setError(copy("ពាក្យសម្ងាត់ទាំងពីរមិនត្រូវគ្នាទេ", "Passwords do not match"));
       return;
     }
 
@@ -71,7 +71,7 @@ export default function ResetPasswordPage() {
       if (!active.current) return;
       setServerMessage(
         response?.message ||
-          copy("បានកំណត់លេខសម្ងាត់ថ្មីដោយជោគជ័យ។", "Password reset successfully.")
+          copy("បានកំណត់ពាក្យសម្ងាត់ថ្មីរួចរាល់។", "Password reset successfully.")
       );
       setSuccess(true);
       setPassword("");
@@ -83,7 +83,7 @@ export default function ResetPasswordPage() {
       setError(
         err.message ||
           copy(
-            "មិនអាចកំណត់លេខសម្ងាត់បានទេ។ សូមពិនិត្យលេខកូដ Token ម្តងទៀត។",
+            "មិនអាចកំណត់ពាក្យសម្ងាត់ថ្មីបានទេ។ សូមពិនិត្យលេខកូដម្ដងទៀត។",
             "Could not reset password. Please verify the reset token."
           )
       );
@@ -101,11 +101,11 @@ export default function ResetPasswordPage() {
           <>
             <div className="auth-header">
               <h1 className="auth-title">
-                {copy("កំណត់លេខសម្ងាត់ថ្មី", "Set new password")}
+                {copy("កំណត់ពាក្យសម្ងាត់ថ្មី", "Set new password")}
               </h1>
               <p className="auth-subtitle">
                 {copy(
-                  "សូមបញ្ចូល Reset Token ដែលបានទទួលក្នុងអ៊ីមែលរបស់អ្នក និងបង្កើតលេខសម្ងាត់ថ្មី។",
+                  "សូមបញ្ចូលលេខកូដដែលបានទទួលក្នុងអ៊ីមែល រួចជ្រើសរើសពាក្យសម្ងាត់ថ្មីរបស់អ្នក។",
                   "Enter the reset token from your email and choose a new password."
                 )}
               </p>
@@ -117,13 +117,13 @@ export default function ResetPasswordPage() {
               </p>
             )}
             {tokenFromLink && <button type="button" className="auth-home-link" onClick={() => { setToken(''); setTokenFromLink(false); setError(''); }} disabled={loading}>
-              {copy('លេខកូដសម្ងាត់ (Reset Token)', 'Enter another reset token')}
+              {copy('បញ្ចូលលេខកូដផ្សេងទៀត', 'Enter another reset token')}
             </button>}
 
             <form onSubmit={submit} className="auth-form" aria-busy={loading}>
               {!tokenFromLink && <div className="auth-field">
                 <label htmlFor={tokenId} className="auth-label">
-                  {copy("លេខកូដសម្ងាត់ (Reset Token)", "Reset token")}
+                  {copy("លេខកូដកំណត់ពាក្យសម្ងាត់", "Reset token")}
                 </label>
                 <div className="auth-input-wrap">
                   <input
@@ -145,7 +145,7 @@ export default function ResetPasswordPage() {
 
               <div className="auth-field">
                 <label htmlFor={passwordId} className="auth-label">
-                  {copy("លេខសម្ងាត់ថ្មី", "New password")}
+                  {copy("ពាក្យសម្ងាត់ថ្មី", "New password")}
                 </label>
                 <div className="auth-input-wrap">
                   <input
@@ -186,7 +186,7 @@ export default function ResetPasswordPage() {
 
               <div className="auth-field">
                 <label htmlFor={confirmId} className="auth-label">
-                  {copy("បញ្ជាក់លេខសម្ងាត់ថ្មី", "Confirm new password")}
+                  {copy("បញ្ជាក់ពាក្យសម្ងាត់ថ្មី", "Confirm new password")}
                 </label>
                 <div className="auth-input-wrap">
                   <input
@@ -194,7 +194,7 @@ export default function ResetPasswordPage() {
                     type={showConfirm ? "text" : "password"}
                     value={confirm}
                     onChange={(event) => setConfirm(event.target.value)}
-                    placeholder={copy("បញ្ចូលលេខសម្ងាត់ម្តងទៀត", "Repeat new password")}
+                    placeholder={copy("បញ្ចូលពាក្យសម្ងាត់ម្ដងទៀត", "Repeat new password")}
                     required
                     autoComplete="new-password"
                     className={`auth-input${mismatch ? " error" : ""}`}
@@ -222,7 +222,7 @@ export default function ResetPasswordPage() {
                 </div>
                 {mismatch && (
                   <p id={`${confirmId}-mismatch`} className="auth-error-msg" role="status">
-                    {copy("លេខសម្ងាត់ទាំងពីរមិនត្រូវគ្នាទេ", "Passwords do not match")}
+                    {copy("ពាក្យសម្ងាត់ទាំងពីរមិនត្រូវគ្នាទេ", "Passwords do not match")}
                   </p>
                 )}
               </div>
@@ -235,8 +235,8 @@ export default function ResetPasswordPage() {
                 <KeyRound size={16} aria-hidden="true" />
                 <span>
                   {loading
-                    ? copy("កំពុងកំណត់...", "Updating password...")
-                    : copy("កំណត់លេខសម្ងាត់ឡើងវិញ", "Update password")}
+                    ? copy("កំពុងរក្សាទុក...", "Updating password...")
+                    : copy("ផ្លាស់ប្តូរពាក្យសម្ងាត់", "Update password")}
                 </span>
               </button>
             </form>
@@ -255,7 +255,7 @@ export default function ResetPasswordPage() {
 
             <div className="auth-success-content">
               <h2 className="auth-success-title">
-                {copy("បានប្តូរលេខសម្ងាត់ដោយជោគជ័យ", "Password updated successfully")}
+                {copy("បានផ្លាស់ប្តូរពាក្យសម្ងាត់រួចរាល់", "Password updated successfully")}
               </h2>
               <p className="auth-success-desc">
                 {serverMessage}

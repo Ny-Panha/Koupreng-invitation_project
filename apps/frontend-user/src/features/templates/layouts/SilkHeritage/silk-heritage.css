@@ -84,7 +84,10 @@
 .tpl-silk-heritage .sh-date-note { text-align: center; padding: 1.5rem; border-block: 1px solid var(--tpl-border); }
 .tpl-silk-heritage .sh-countdown strong { font: 600 3rem var(--sh-latin); padding-inline-end: .4rem; }
 .tpl-silk-heritage .sh-program { color: var(--tpl-bg); background: var(--tpl-jade); }
-.tpl-silk-heritage .sh-program .kp-program { --kp-heading: var(--tpl-bg); --kp-accent: var(--tpl-secondary); }
+.tpl-silk-heritage .sh-program .kp-program { --kp-heading: var(--tpl-bg); --kp-accent: #f3e5ab; }
+.tpl-silk-heritage .sh-program .kp-program-day-title time,
+.tpl-silk-heritage .sh-program .kp-timeline-copy p,
+.tpl-silk-heritage .sh-program .kp-timeline-time small { color: #f6ede0; }
 .tpl-silk-heritage .sh-section-intro { text-align: center; max-width: 620px; margin: 0 auto 2rem; }
 .tpl-silk-heritage .sh-section-intro h2 { margin-block: .6rem 1rem; }
 .tpl-silk-heritage .sh-program ol { max-width: 700px; margin: 0 auto; padding: 0; list-style: none; }
@@ -122,6 +125,7 @@
 .tpl-silk-heritage details { max-width: 680px; margin: .75rem auto; border-bottom: 1px solid var(--tpl-border); padding-block: .5rem; }
 .tpl-silk-heritage summary { cursor: pointer; min-height: 44px; }
 .tpl-silk-heritage .sh-rsvp { text-align: center; }
+.tpl-silk-heritage .sh-rsvp .pub-kicker { color: var(--sh-foil-ink, #6e4e21); }
 .tpl-silk-heritage .sh-demo-note { font-size: .95rem; color: var(--tpl-text-secondary); }
 .tpl-silk-heritage .pub-rsvp-live { max-width: 650px; margin: auto; color: inherit; text-align: start; background: none; border: 0; padding: 0; }
 .tpl-silk-heritage .pub-rsvp-form { background: none; border: 0; padding: 0; }
@@ -135,7 +139,7 @@
 .tpl-silk-heritage .sh-closing > p { max-width: 580px; margin: 1rem auto; }
 .tpl-silk-heritage .sh-closing-names { font-family: var(--sh-display); font-size: 1.3rem; }
 .tpl-silk-heritage .sh-closing nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1rem; margin-top: 2rem; }
-.tpl-silk-heritage .sh-closing :is(a,button) { min-height: 44px; display: inline-flex; align-items: center; color: inherit; font-size: .85rem; }
+.tpl-silk-heritage .sh-closing :is(a,button) { min-height: 44px; min-width: 44px; justify-content: center; padding-inline: 8px; display: inline-flex; align-items: center; color: inherit; font-size: .85rem; }
 .tpl-silk-heritage .sh-closing button { background: none; border: 0; text-decoration: underline; text-underline-offset: .3em; }
 .tpl-silk-heritage .sh-music { position: fixed; z-index: 5; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); background: var(--tpl-bg); color: var(--tpl-primary); border: 1px solid var(--tpl-primary); border-radius: 2px; padding: .5rem .8rem; min-height: 44px; font-size: .85rem; }
 .tpl-silk-heritage .sh-music-error { position: fixed; bottom: 5rem; right: 1rem; padding: .5rem; max-width: 260px; background: var(--tpl-bg); color: var(--tpl-primary); z-index: 5; }
@@ -163,7 +167,7 @@
 
 /* Silk Heritage ceremonial folio: original woven CSS, finite linework and
    compositor-only choreography. No clip masks around Khmer lettering. */
-.tpl-silk-heritage { --sh-ease: cubic-bezier(.22, 1, .36, 1); --sh-foil-ink: #775528; }
+.tpl-silk-heritage { --sh-ease: cubic-bezier(.22, 1, .36, 1); --sh-foil-ink: #6e4e21; }
 .tpl-silk-heritage .sh-linework { display: block; width: min(220px, 80%); height: 48px; margin: 12px auto; stroke: var(--tpl-secondary); stroke-width: 1; }
 .tpl-silk-heritage .sh-kicker { font-family: var(--sh-body); font-size: 12px; font-weight: 500; line-height: 1.9; margin-block: 14px; }
 .tpl-silk-heritage:lang(en) .sh-kicker { letter-spacing: .12em; }
@@ -196,8 +200,8 @@
 .tpl-silk-heritage .sh-hero-photo { padding: 12px; border-radius: 180px 180px 3px 3px; margin-inline: auto; max-width: 520px; box-shadow: 0 24px 70px rgba(54,42,40,.1); }
 .tpl-silk-heritage .sh-hero-photo img, .tpl-silk-heritage .sh-hero-photo .sh-photo-fallback { border-radius: 168px 168px 2px 2px; }
 .tpl-silk-heritage .sh-hero-photo::before { content: ''; position: absolute; inset: -12px; border: 1px solid var(--tpl-border); border-radius: 196px 196px 3px 3px; opacity: .45; pointer-events: none; }
-.tpl-silk-heritage .sh-photo-monogram { position: absolute; bottom: 28px; left: -24px; display: grid; place-items: center; width: 92px; height: 92px; border: 1px solid var(--tpl-border); border-radius: 50%; background: var(--tpl-bg); color: var(--tpl-primary); font: 600 30px/1 var(--sh-latin); }
-.tpl-silk-heritage .sh-scroll-cue { display: inline-flex; gap: 14px; align-items: center; min-height: 44px; margin-top: 28px; color: var(--tpl-text-secondary); font: 400 14px/1.9 var(--sh-body); }
+.tpl-silk-heritage .sh-photo-monogram { position: absolute; bottom: 28px; left: -24px; display: grid; place-items: center; width: 92px; height: 92px; border: 1px solid var(--tpl-border); border-radius: 50%; background: var(--tpl-bg); color: #5a1626; font: 600 30px/1 var(--sh-latin); }
+.tpl-silk-heritage .sh-scroll-cue { display: inline-flex; gap: 14px; align-items: center; min-height: 44px; margin-top: 28px; color: #4c3932; font: 400 14px/1.9 var(--sh-body); }
 .tpl-silk-heritage .sh-formal { max-width: 1100px; padding-bottom: 84px; }
 .tpl-silk-heritage .sh-families { gap: 28px; margin: 36px auto; }
 .tpl-silk-heritage .sh-families article { border: 1px solid var(--tpl-border); background: var(--tpl-surface); padding: 32px 24px; position: relative; min-width: 0; }

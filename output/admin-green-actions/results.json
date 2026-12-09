@@ -1,0 +1,98 @@
+[
+  {
+    "theme": "light",
+    "lang": "en",
+    "width": 1440,
+    "background": "rgb(46, 67, 58)",
+    "color": "rgb(255, 255, 255)",
+    "image": "none",
+    "shadow": "none",
+    "matchedReference": true,
+    "primaryActionAxeViolations": 0,
+    "dangerPreserved": true
+  },
+  {
+    "theme": "light",
+    "lang": "en",
+    "width": 390,
+    "background": "rgb(46, 67, 58)",
+    "color": "rgb(255, 255, 255)",
+    "image": "none",
+    "shadow": "none",
+    "matchedReference": true,
+    "primaryActionAxeViolations": 0,
+    "dangerPreserved": true
+  },
+  {
+    "theme": "light",
+    "lang": "km",
+    "width": 1440,
+    "background": "rgb(46, 67, 58)",
+    "color": "rgb(255, 255, 255)",
+    "image": "none",
+    "shadow": "none",
+    "matchedReference": true,
+    "primaryActionAxeViolations": 0,
+    "dangerPreserved": true
+  },
+  {
+    "theme": "light",
+    "lang": "km",
+    "width": 390,
+    "background": "rgb(46, 67, 58)",
+    "color": "rgb(255, 255, 255)",
+    "image": "none",
+    "shadow": "none",
+    "matchedReference": true,
+    "primaryActionAxeViolations": 0,
+    "dangerPreserved": true
+  },
+  {
+    "theme": "dark",
+    "lang": "en",
+    "width": 1440,
+    "background": "rgb(183, 210, 184)",
+    "color": "rgb(25, 39, 30)",
+    "image": "none",
+    "shadow": "none",
+    "matchedReference": true,
+    "primaryActionAxeViolations": 0,
+    "dangerPreserved": true
+  },
+  {
+    "theme": "dark",
+    "lang": "en",
+    "width": 390,
+    "background": "rgb(183, 210, 184)",
+    "color": "rgb(25, 39, 30)",
+    "image": "none",
+    "shadow": "none",
+    "matchedReference": true,
+    "primaryActionAxeViolations": 0,
+    "dangerPreserved": true
+  },
+  {
+    "theme": "dark",
+    "lang": "km",
+    "width": 1440,
+    "background": "rgb(183, 210, 184)",
+    "color": "rgb(25, 39, 30)",
+    "image": "none",
+    "shadow": "none",
+    "matchedReference": true,
+    "primaryActionAxeViolations": 0,
+    "dangerPreserved": true
+  },
+  {
+    "theme": "dark",
+    "lang": "km",
+    "width": 390,
+    "background": "rgb(183, 210, 184)",
+    "color": "rgb(25, 39, 30)",
+    "image": "none",
+    "shadow": "none",
+    "matchedReference": true,
+    "primaryActionAxeViolations": 0,
+    "dangerPreserved": true
+  }
+]

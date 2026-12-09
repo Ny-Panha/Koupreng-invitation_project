@@ -62,26 +62,26 @@ public class TemplatePaymentService {
     private static final String STATIC_ABA_PAYMENT_LINK = "https://pay.ababank.com/oRF8/vx2dp884";
     private static final List<TelegramAmountPattern> TELEGRAM_AMOUNT_PATTERNS = List.of(
             new TelegramAmountPattern(
-                    Pattern.compile("\\b(USD|KHR)\\s*([0-9]+(?:\\.[0-9]{1,2})?)\\b", Pattern.CASE_INSENSITIVE),
+                    Pattern.compile("\\b(USD|KHR)\\s*+([0-9]{1,18}(?:\\.[0-9]{1,2})?)(?!\\.[0-9])\\b", Pattern.CASE_INSENSITIVE),
                     2,
                     1,
                     null
             ),
             new TelegramAmountPattern(
-                    Pattern.compile("\\b([0-9]+(?:\\.[0-9]{1,2})?)\\s*(USD|KHR)\\b", Pattern.CASE_INSENSITIVE),
+                    Pattern.compile("(?<![\\w.])([0-9]{1,18}(?:\\.[0-9]{1,2})?)\\s*+(USD|KHR)(?!\\.[0-9])\\b", Pattern.CASE_INSENSITIVE),
                     1,
                     2,
                     null
             ),
             new TelegramAmountPattern(
-                    Pattern.compile("\\$\\s*([0-9]+(?:\\.[0-9]{1,2})?)\\b"),
+                    Pattern.compile("\\$\\s*+([0-9]{1,18}(?:\\.[0-9]{1,2})?)(?!\\.[0-9])\\b"),
                     1,
                     0,
                     "USD"
             ),
             new TelegramAmountPattern(
                     Pattern.compile(
-                            "\\b(?:Amount|Paid|Total|Received)\\s*[:=]?\\s*(USD|KHR|US\\$|\\$)\\s*([0-9]+(?:\\.[0-9]{1,2})?)\\b",
+                            "\\b(?:Amount|Paid|Total|Received)(?:\\s*+[:=])?\\s*+(USD|KHR|US\\$|\\$)\\s*+([0-9]{1,18}(?:\\.[0-9]{1,2})?)(?!\\.[0-9])\\b",
                             Pattern.CASE_INSENSITIVE
                     ),
                     2,
@@ -90,7 +90,7 @@ public class TemplatePaymentService {
             ),
             new TelegramAmountPattern(
                     Pattern.compile(
-                            "\\b(?:Amount|Paid|Total|Received)\\s*[:=]?\\s*([0-9]+(?:\\.[0-9]{1,2})?)\\s*(USD|KHR)\\b",
+                            "\\b(?:Amount|Paid|Total|Received)(?:\\s*+[:=])?\\s*+([0-9]{1,18}(?:\\.[0-9]{1,2})?)\\s*+(USD|KHR)(?!\\.[0-9])\\b",
                             Pattern.CASE_INSENSITIVE
                     ),
                     1,
@@ -500,31 +500,15 @@ public class TemplatePaymentService {
                 && !alertAt.isAfter(Instant.now().plusSeconds(60)) && alertAt.isBefore(order.getExpiresAt());
         boolean validReference = request.getRemark() == null || request.getRemark().isBlank()
                 || orderCode.equalsIgnoreCase(request.getRemark().trim());
-        if (!paymentProperties.isAutoConfirmTelegramDetected() || !trusted || !validWindow || !validReference
-                || request.getPaywayTransactionId() == null || request.getPaywayTransactionId().isBlank()) {
-            if (evidence != null) {
-                evidence.setOutcome("REVIEW_REQUIRED");
-                if (trusted && validReference) evidence.setOrderCode(orderCode);
-            }
-            order.setStatus(PaymentStatus.PAID_PENDING_REVIEW);
-            orderRepository.save(order);
-            return PaymentConfirmResponse.builder()
-                    .message("Telegram payment detected. Waiting for admin review.")
-                    .orderCode(order.getOrderCode())
-                    .status(order.getStatus())
-                    .build();
+        boolean matched = trusted && validWindow && validReference;
+        if (evidence != null) {
+            evidence.setOutcome(matched ? "MATCHED_UNVERIFIED" : "REVIEW_REQUIRED");
+            if (matched) evidence.setOrderCode(orderCode);
         }
-
-        if (evidence != null) evidenceService.claim(evidence, orderCode, paidAmount, detectedCurrency);
-
-        markOrderPaid(
-                order,
-                paidAmount,
-                TemplatePaymentOrder.CONFIRM_SOURCE_TELEGRAM_ABA_ALERT,
-                requireText(request.getDetectedBy(), "Detected by is required")
-        );
+        order.setStatus(PaymentStatus.PAID_PENDING_REVIEW);
+        orderRepository.save(order);
         return PaymentConfirmResponse.builder()
-                .message("Trusted Telegram merchant evidence confirmed. Template unlocked.")
+                .message("Telegram payment detected. Waiting for verification against the official bank record.")
                 .orderCode(order.getOrderCode())
                 .status(order.getStatus())
                 .build();
@@ -543,7 +527,7 @@ public class TemplatePaymentService {
                     .build();
         }
 
-        if (isExpired(order)) {
+        if (isExpired(order) && request.getBankRecord() == null) {
             order.setStatus(PaymentStatus.EXPIRED);
             orderRepository.save(order);
             return PaymentConfirmResponse.builder()
@@ -553,7 +537,8 @@ public class TemplatePaymentService {
                     .build();
         }
 
-        if (!EXPIRABLE_STATUSES.contains(order.getStatus())) {
+        if (!EXPIRABLE_STATUSES.contains(order.getStatus())
+                && !(order.getStatus() == PaymentStatus.EXPIRED && request.getBankRecord() != null)) {
             throw new ApiException(HttpStatus.CONFLICT, "Payment order is no longer payable");
         }
 
@@ -564,8 +549,8 @@ public class TemplatePaymentService {
         }
 
         if (evidenceService != null) {
-            var evidence = evidenceService.manualEvidence(request.getPaywayTransactionId(), order.getOrderCode());
-            evidenceService.claim(evidence, order.getOrderCode(), paidAmount, order.getCurrency());
+            var evidence = evidenceService.claimReviewedBankRecord(request.getPaywayTransactionId(),
+                    order.getOrderCode(), paidAmount, order.getCurrency(), request.getConfirmedBy(), request.getBankRecord());
             order.setPaywayTransactionId(evidence.getTransactionId());
             order.setPaywayApprovalCode(evidence.getApprovalCode());
         }
@@ -727,16 +712,12 @@ public class TemplatePaymentService {
             TelegramDetectPaymentRequest request,
             BigDecimal detectedAmount
     ) {
-        order.setPaidAmount(detectedAmount);
-        order.setConfirmSource(TemplatePaymentOrder.CONFIRM_SOURCE_TELEGRAM_ABA_ALERT);
-        order.setConfirmedBy(requireText(request.getDetectedBy(), "Detected by is required"));
         order.setRawTelegramMessage("Normalized Telegram evidence; amount=" + detectedAmount
                 + " " + request.getDetectedCurrency() + "; transaction=" + request.getPaywayTransactionId());
         order.setTelegramChatId(blankToNull(request.getTelegramChatId()));
         order.setTelegramMessageId(blankToNull(request.getTelegramMessageId()));
         order.setTelegramSenderUsername(blankToNull(request.getTelegramSenderUsername()));
         order.setTelegramSenderId(blankToNull(request.getTelegramSenderId()));
-        order.setPaywayTransactionId(blankToNull(request.getPaywayTransactionId()));
         order.setPaywayApprovalCode(blankToNull(request.getPaywayApprovalCode()));
         order.setPaywayStatus(paywayStatusFromTelegram(request));
     }

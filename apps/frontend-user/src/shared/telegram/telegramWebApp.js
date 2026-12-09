@@ -14,9 +14,20 @@ export function getTelegramWebApp() {
   return window.Telegram?.WebApp || null;
 }
 
-export function isInsideTelegram() {
+export function isInAppBrowser() {
+  if (typeof window === "undefined") return false;
   const tg = getTelegramWebApp();
-  return Boolean(tg && tg.initData && tg.initData.length > 0);
+  if ((tg && tg.initData && tg.initData.length > 0) || window.TelegramWebviewProxy) return true;
+  const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
+  return /FBAN|FBAV|FB_IAB|Messenger|WhatsApp|Telegram|Line\//i.test(ua);
+}
+
+export function isInsideTelegram() {
+  if (typeof window === "undefined") return false;
+  const tg = getTelegramWebApp();
+  if (Boolean(tg && tg.initData && tg.initData.length > 0) || Boolean(window.TelegramWebviewProxy)) return true;
+  const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : "";
+  return /Telegram/i.test(ua);
 }
 
 /**
@@ -28,28 +39,37 @@ export function initTelegramWebApp() {
   if (initializedTelegramInstance === tg) return;
 
   try {
+    const supports = (minVersion) =>
+      typeof tg.isVersionAtLeast === "function" && tg.isVersionAtLeast(minVersion);
+
     tg.ready();
     tg.expand();
 
-    // Enable closing confirmation to prevent accidental swipe-down exits on forms
-    if (typeof tg.enableClosingConfirmation === "function") {
+    // Enable closing confirmation (Telegram WebApp 6.2+)
+    if (supports("6.2") && typeof tg.enableClosingConfirmation === "function") {
       tg.enableClosingConfirmation();
     }
 
-    // Set matching ceremonial cream / gold header
-    if (typeof tg.setHeaderColor === "function") {
-      tg.setHeaderColor("#FAF6F0");
+    const isDarkSurface = typeof document !== "undefined" && Boolean(
+      document.querySelector(".el-container, .tdy-page-root, .tpl-boilerplate, .lv-page, [data-theme='dark']")
+    );
+    const chromeColor = isDarkSurface ? "#0b0b0d" : "#FAF6F0";
+
+    // Set matching theme header/background (Telegram WebApp 6.1+)
+    if (supports("6.1") && typeof tg.setHeaderColor === "function") {
+      tg.setHeaderColor(chromeColor);
     }
-    if (typeof tg.setBackgroundColor === "function") {
-      tg.setBackgroundColor("#FAF6F0");
+    if (supports("6.1") && typeof tg.setBackgroundColor === "function") {
+      tg.setBackgroundColor(chromeColor);
     }
 
-    // Bind viewport height CSS variable
+    // Bind stable viewport height CSS variable for Telegram / IAB resizing
     const updateViewport = () => {
-      if (tg.viewportHeight) {
+      const height = tg.viewportStableHeight || tg.viewportHeight;
+      if (height) {
         document.documentElement.style.setProperty(
           "--tg-viewport-height",
-          `${tg.viewportHeight}px`
+          `${height}px`
         );
       }
     };

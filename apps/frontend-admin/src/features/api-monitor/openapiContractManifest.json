@@ -315,6 +315,27 @@
     "isLegacy": false
   },
   {
+    "path": "/api/v1/telegram/user/link",
+    "method": "POST",
+    "tag": "telegram-owner-controller",
+    "summary": "Link",
+    "isLegacy": false
+  },
+  {
+    "path": "/api/v1/telegram/user/link",
+    "method": "DELETE",
+    "tag": "telegram-owner-controller",
+    "summary": "Disconnect Telegram account",
+    "isLegacy": false
+  },
+  {
+    "path": "/api/v1/public/invitations/{slug}/telegram-reminders/link",
+    "method": "POST",
+    "tag": "telegram-guest-reminder-controller",
+    "summary": "Create a guest Telegram reminder opt-in link",
+    "isLegacy": false
+  },
+  {
     "path": "/api/v1/public/invitations/{slug}/rsvp",
     "method": "POST",
     "tag": "RSVP",
@@ -627,13 +648,6 @@
     "method": "POST",
     "tag": "Subscriptions",
     "summary": "Reconcile trusted Telegram evidence for a subscription payment",
-    "isLegacy": false
-  },
-  {
-    "path": "/api/v1/internal/subscription-payments/confirm",
-    "method": "POST",
-    "tag": "Subscriptions",
-    "summary": "Confirm a reviewed subscription with a recorded merchant transaction",
     "isLegacy": false
   },
   {
@@ -1162,6 +1176,13 @@
     "isLegacy": false
   },
   {
+    "path": "/api/v1/telegram/user/settings",
+    "method": "GET",
+    "tag": "telegram-owner-controller",
+    "summary": "Settings",
+    "isLegacy": false
+  },
+  {
     "path": "/api/v1/public/packages",
     "method": "GET",
     "tag": "Subscriptions",
@@ -1537,6 +1558,13 @@
     "method": "GET",
     "tag": "Attendance analytics",
     "summary": "Report",
+    "isLegacy": false
+  },
+  {
+    "path": "/api/v1/invitations/{id}/templates/{templateId}/access",
+    "method": "GET",
+    "tag": "Invitations",
+    "summary": "Template Access",
     "isLegacy": false
   },
   {

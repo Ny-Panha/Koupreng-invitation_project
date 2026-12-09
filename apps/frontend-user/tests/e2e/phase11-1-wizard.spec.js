@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { Buffer } from 'node:buffer';
+import { readFile } from "node:fs/promises";
 
 const TEST_TOKEN = [
   "eyJhbGciOiJub25lIn0",
@@ -133,27 +133,33 @@ function setupMockApis(page) {
   });
 }
 
+async function fillWeddingEssentials(page, { title, groom, bride }) {
+  await page.locator("#event-title").fill(title);
+  await page.locator("#event-groomName").fill(groom);
+  await page.locator("#event-brideName").fill(bride);
+  await page.locator("#event-photo-input").setInputFiles({
+    name: "cover.png",
+    mimeType: "image/png",
+    buffer: await readFile(new URL("./support/fixtures/ticket-qr.png", import.meta.url)),
+  });
+}
+
 test.describe("Phase 11.1 Event Creation & Onboarding Wizard E2E", () => {
-  test("canonical /app/events/new renders accessible 4-step stepper and wayfinding", async ({ page }) => {
+  test("canonical /app/events/new exposes all five steps and marks the current step", async ({ page }) => {
     await establishUserSession(page);
     await setupMockApis(page);
 
     await page.goto("/app/events/new");
     await expect(page).toHaveURL(/\/app\/events\/new/);
 
-    // Heading
-    await expect(page.getByRole("heading", { name: "Bring your event together" })).toBeVisible();
-
-    // Stepper
-    const progressbar = page.getByRole("progressbar");
-    await expect(progressbar).toBeVisible();
-    await expect(progressbar).toHaveAttribute("aria-valuenow", "25");
-
-    // Stepper navigation buttons
-    await expect(page.getByRole("button", { name: /Event Type/ })).toHaveAttribute("aria-current", "step");
-    await expect(page.getByRole("button", { name: /Event Essentials/ })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Choose Design/ })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Review & Create/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Create an event", exact: true })).toBeVisible();
+    const steps = page.getByRole("navigation", { name: "Event creation steps" });
+    await expect(steps.getByRole("button")).toHaveCount(5);
+    await expect(steps.getByRole("button", { name: /Event Type/ })).toHaveAttribute("aria-current", "step");
+    for (const name of [/Event Essentials/, /Schedule & Venue/, /Choose Design/, /Review & Create/]) {
+      await expect(steps.getByRole("button", { name })).toBeVisible();
+    }
+    await expect(page.getByText("Step 1 of 5", { exact: true })).toBeVisible();
 
     // 6 Event types
     const eventTypes = ["Wedding", "Engagement", "Birthday", "Anniversary", "Corporate", "Other"];
@@ -168,36 +174,19 @@ test.describe("Phase 11.1 Event Creation & Onboarding Wizard E2E", () => {
 
     await page.goto("/app/events/new");
 
-    // Step 1: Select Wedding (default)
-    await page.getByRole("button", { name: "Next: Event essentials" }).click();
-
-    // Step 2: Fill essentials
-    await page.locator("#event-title").fill("Kosal & Bopha Wedding");
-    await page.locator("#event-groomName").fill("Kosal");
-    await page.locator("#event-brideName").fill("Bopha");
+    const next = page.getByRole("button", { name: "Next", exact: true });
+    await next.click();
+    await fillWeddingEssentials(page, { title: "Kosal & Bopha Wedding", groom: "Kosal", bride: "Bopha" });
+    await expect(page.locator(".event-photo-preview-card")).toBeVisible();
+    await next.click();
     await page.locator("#event-eventDate").fill("2026-12-18");
     await page.locator("#event-eventTime").fill("17:00");
     await page.locator("#event-venueName").fill("Grand Ballroom");
     await page.locator("#event-venueAddress").fill("123 Preah Norodom Blvd");
 
-    // Attach cover photo
-    const fileChooserPromise = page.waitForEvent("filechooser");
-    await page.locator(".event-photo-dropzone").click();
-    const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles({
-      name: "cover.jpg",
-      mimeType: "image/jpeg",
-      buffer: Buffer.from("dummy-photo-content"),
-    });
-
-    await expect(page.locator(".event-photo-preview-card")).toBeVisible();
-
-    // Step 3: Choose Design
-    await page.getByRole("button", { name: "Next: Choose design" }).click();
+    await next.click();
     await page.getByRole("button", { name: /^(?:Select|Selected) Event Essential$/ }).click();
-
-    // Step 4: Review & Create
-    await page.getByRole("button", { name: "Next: Review & create" }).click();
+    await next.click();
 
     // Review card verification
     await expect(page.getByRole("heading", { name: "Kosal & Bopha Wedding" })).toBeVisible();
@@ -205,10 +194,8 @@ test.describe("Phase 11.1 Event Creation & Onboarding Wizard E2E", () => {
     await expect(page.getByText("Grand Ballroom")).toBeVisible();
 
     // Create event
-    await page.locator(".event-create-actions button.primary").click();
-
-    // Navigates to guided invitation workspace
-    await expect(page).toHaveURL(/\/app\/events\/888\/invitation\?mode=guided/);
+    await page.getByRole("button", { name: "Create event", exact: true }).click();
+    await expect(page).toHaveURL(/\/app\/events\/888\/invitation/);
   });
 
   test("draft save requires only title and skips photo requirement", async ({ page }) => {
@@ -218,11 +205,8 @@ test.describe("Phase 11.1 Event Creation & Onboarding Wizard E2E", () => {
     await page.goto("/app/events/new");
 
     // Go to details and fill only title
-    await page.getByRole("button", { name: "Next: Event essentials" }).click();
+    await page.getByRole("button", { name: "Next", exact: true }).click();
     await page.locator("#event-title").fill("Quick Draft Event");
-
-    // Navigate to Step 4 via stepper or next buttons
-    await page.getByRole("button", { name: /Review & Create/ }).click();
 
     // Save draft
     await page.getByRole("button", { name: /Save draft/i }).first().click();
@@ -237,8 +221,15 @@ test.describe("Phase 11.1 Event Creation & Onboarding Wizard E2E", () => {
 
     await page.goto("/app/events/new?template=khmer-celestial");
 
-    // Navigate to Step 3 in stepper to view design
-    await page.getByRole("button", { name: /Choose Design/ }).click();
+    await expect(page.getByRole("button", { name: "Wedding", exact: true })).toHaveAttribute("aria-pressed", "true");
+    const next = page.getByRole("button", { name: "Next", exact: true });
+    await next.click();
+    await fillWeddingEssentials(page, { title: "Dara & Chenda", groom: "Dara", bride: "Chenda" });
+    await next.click();
+    await page.locator("#event-eventDate").fill("2026-12-18");
+    await page.locator("#event-eventTime").fill("17:00");
+    await page.locator("#event-venueName").fill("Grand Ballroom");
+    await next.click();
 
     // Template should be selected
     const selectedBtn = page.getByRole("button", { name: /^(?:Select|Selected) Khmer Celestial$/ });
@@ -300,41 +291,30 @@ test.describe("Phase 11.1 Event Creation & Onboarding Wizard E2E", () => {
     });
 
     await page.goto("/app/events/new");
-    await page.getByRole("button", { name: "Next: Event essentials" }).click();
-
-    await page.locator("#event-title").fill("Retry Flow Event");
-    await page.locator("#event-groomName").fill("Dara");
-    await page.locator("#event-brideName").fill("Chenda");
+    const next = page.getByRole("button", { name: "Next", exact: true });
+    await next.click();
+    await fillWeddingEssentials(page, { title: "Retry Flow Event", groom: "Dara", bride: "Chenda" });
+    await next.click();
     await page.locator("#event-eventDate").fill("2026-12-25");
     await page.locator("#event-eventTime").fill("18:00");
     await page.locator("#event-venueName").fill("Hotel Cambodiana");
 
-    const fileChooserPromise = page.waitForEvent("filechooser");
-    await page.locator(".event-photo-dropzone").click();
-    const fileChooser = await fileChooserPromise;
-    await fileChooser.setFiles({
-      name: "wedding-photo.jpg",
-      mimeType: "image/jpeg",
-      buffer: Buffer.from("photo-bytes"),
-    });
-
-    await page.getByRole("button", { name: "Next: Choose design" }).click();
+    await next.click();
     await page.getByRole("button", { name: /^(?:Select|Selected) Event Essential$/ }).click();
-    await page.getByRole("button", { name: "Next: Review & create" }).click();
+    await next.click();
 
     // First submit attempt fails at photo upload
-    await page.locator(".event-create-actions button.primary").click();
+    await page.getByRole("button", { name: "Create event", exact: true }).click();
 
     // Expect retry banner
-    await expect(page.getByText("Event created successfully, but photo upload failed.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Retry photo upload" })).toBeVisible();
     expect(createCallCount).toBe(1);
     expect(uploadCallCount).toBe(1);
 
     // Click retry photo upload
     await page.getByRole("button", { name: "Retry photo upload" }).click();
 
-    // Navigates to guided invitation workspace
-    await expect(page).toHaveURL(/\/app\/events\/777\/invitation\?mode=guided/);
+    await expect(page).toHaveURL(/\/app\/events\/777\/invitation/);
 
     // Event creation must NOT have been called twice!
     expect(createCallCount).toBe(1);
@@ -348,10 +328,10 @@ test.describe("Phase 11.1 Event Creation & Onboarding Wizard E2E", () => {
     await page.goto("/app/events/new");
 
     // Khmer heading
-    await expect(page.getByRole("heading", { name: "បង្កើតកម្មវិធីរបស់អ្នក" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "បង្កើតកម្មវិធី", exact: true })).toBeVisible();
 
     // Khmer step labels
-    await expect(page.getByText("ជ្រើសរើសប្រភេទកម្មវិធី", { exact: true })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "ជំហានបង្កើតកម្មវិធី" }).getByRole("button", { name: /ប្រភេទកម្មវិធី/ })).toHaveAttribute("aria-current", "step");
     await expect(page.getByRole("button", { name: "អាពាហ៍ពិពាហ៍", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "ខួបកំណើត", exact: true })).toBeVisible();
   });

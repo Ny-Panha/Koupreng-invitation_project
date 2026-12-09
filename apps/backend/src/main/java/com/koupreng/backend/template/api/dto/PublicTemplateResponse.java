@@ -8,6 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 
 @Data
 @Builder
@@ -19,11 +20,17 @@ public class PublicTemplateResponse {
     private String code;
     private String slug;
     private String name;
+    private Long creativeVersionId;
+    private Integer creativeVersionNumber;
+    private String creativeDocument;
     private TemplateCategory category;
     private String description;
     private String thumbnailUrl;
     private String previewUrl;
     private boolean premium;
+    private boolean featured;
+    private Integer sortOrder;
+    private Instant publishedAt;
     private BigDecimal price;
     private String currency;
     private String status;
@@ -39,16 +46,23 @@ public class PublicTemplateResponse {
 
     public static PublicTemplateResponse from(InvitationTemplate template) {
         var offer = com.koupreng.backend.payment.application.TemplateCheckoutPolicy.offer(template);
+        var version = template.getCreativeActiveVersion();
         return PublicTemplateResponse.builder()
                 .id(template.getId())
                 .code(template.getCode())
                 .slug(template.getCode())
                 .name(template.getName())
+                .creativeVersionId(version == null ? null : version.getId())
+                .creativeVersionNumber(version == null ? null : version.getVersionNumber())
+                .creativeDocument(version == null ? null : version.getDocumentJson())
                 .category(template.getCategory())
                 .description(template.getDescription())
                 .thumbnailUrl(template.getThumbnailUrl())
                 .previewUrl(template.getPreviewUrl())
                 .premium(template.isPremium())
+                .featured(template.isFeatured())
+                .sortOrder(template.getSortOrder())
+                .publishedAt(version != null ? version.getPublishedAt() : template.getUpdatedAt())
                 .price(template.getPrice())
                 .currency(template.getCurrency())
                 .status(template.getStatus())

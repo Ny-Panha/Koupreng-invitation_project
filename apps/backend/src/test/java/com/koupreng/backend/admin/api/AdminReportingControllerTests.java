@@ -8,6 +8,8 @@ import com.koupreng.backend.admin.api.dto.*;
 import com.koupreng.backend.admin.application.*;
 import java.time.*;
 import java.util.*;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -54,8 +56,21 @@ class AdminReportingControllerTests {
         var filter=AdminReportFilter.of(AdminReportCatalog.definition("payments"),new AdminReportQuery(),Instant.parse("2026-10-15T10:00:00Z"));
         var plan=new AdminReportExportService.Plan("payments","csv",filter,"http-snapshot");
         when(exports.plan(any(),eq("payments"),eq("csv"),any())).thenReturn(plan);
-        doAnswer(call -> { ((java.io.OutputStream)call.getArgument(2)).write("\uFEFF\"id\"\r\n\"1\"".getBytes(java.nio.charset.StandardCharsets.UTF_8)); return null; }).when(exports).stream(any(),eq(plan),any());
-        var result=mvc.perform(get(BASE+"/payments/export/csv")).andExpect(request().asyncStarted()).andReturn();
+        var initialDispatchComplete = new CountDownLatch(1);
+        doAnswer(call -> {
+            if (!initialDispatchComplete.await(10, TimeUnit.SECONDS)) {
+                throw new IllegalStateException("Initial MockMvc dispatch did not complete");
+            }
+            ((java.io.OutputStream) call.getArgument(2)).write("\uFEFF\"id\"\r\n\"1\"".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return null;
+        }).when(exports).stream(any(), eq(plan), any());
+        org.springframework.test.web.servlet.MvcResult result;
+        try {
+            result = mvc.perform(get(BASE + "/payments/export/csv")).andExpect(request().asyncStarted()).andReturn();
+        } finally {
+            // MockHttpServletResponse's header map is shared by the initial dispatch and stream.
+            initialDispatchComplete.countDown();
+        }
         mvc.perform(asyncDispatch(result)).andExpect(status().isOk()).andExpect(content().contentType("text/csv;charset=UTF-8"))
             .andExpect(header().string("X-Content-Type-Options","nosniff"))
             .andExpect(header().string("X-Report-Snapshot-Id","http-snapshot"))

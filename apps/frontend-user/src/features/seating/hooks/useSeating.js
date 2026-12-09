@@ -142,8 +142,10 @@ export function useSeating(invitationId) {
             setAssignmentForm(emptyAssignment);
             toast(t("guestAssigned"));
             await load();
+            return true;
         } catch (err) {
             setError(err);
+            return false;
         } finally {
             setSaving(false);
         }
@@ -227,6 +229,35 @@ export function useSeating(invitationId) {
         updateTable,
         saveTablePositions,
         assignGuest,
+        assignBatch: async (items = []) => {
+            if (!items.length) return 0;
+            setSaving(true);
+            setError("");
+            let applied = 0;
+            try {
+                for (const item of items) {
+                    await seatingService.assign(invitationId, {
+                        guestId: Number(item.guestId),
+                        tableId: Number(item.tableId),
+                        seatCount: Number(item.seatCount || 1),
+                        seatLabel: item.seatLabel || "",
+                        notes: item.notes || "",
+                    });
+                    applied += 1;
+                }
+                if (applied > 0) {
+                    toast(t("guestAssigned"));
+                    await load();
+                }
+                return applied;
+            } catch (err) {
+                setError(err);
+                if (applied > 0) await load();
+                return applied;
+            } finally {
+                setSaving(false);
+            }
+        },
         unassign,
         deleteTable,
         exportCsv: () => seatingService.exportCsv(invitationId),

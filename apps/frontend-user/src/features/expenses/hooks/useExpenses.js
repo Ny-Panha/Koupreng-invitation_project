@@ -1,6 +1,8 @@
+import { addMoney } from '@/shared/utils/money';
 import { useParams } from "react-router-dom";
 import { localDateString } from "@/shared/utils/localDate";
 import { useState, useEffect } from "react";
+import { feedback } from "@/shared/feedback/feedback";
 import {
     createHostRecordId,
     saveBudgetExpenses,
@@ -28,7 +30,7 @@ export function toExpensePayload(form) {
     });
     const finalAmount = validPayments.reduce((total, payment) => {
         const amount = Number(payment.amount);
-        return Number.isFinite(amount) && amount >= 0 ? total + amount : total;
+        return Number.isFinite(amount) && amount >= 0 ? addMoney(total,amount) : total;
     }, 0);
     const budgetNum = Number(form.budget) || 0;
     return {
@@ -225,7 +227,7 @@ export function useExpenses() {
 
     const submitExpense = async (event) => {
         event.preventDefault();
-        if (!form.name.trim() || !eventId || !backendInvitation?.id || saving) return;
+        if (!form.name.trim() || !eventId || !backendInvitation?.id || saving) return false;
         setSaving(true);
         setError("");
         try {
@@ -249,13 +251,14 @@ export function useExpenses() {
                 setExpenses(nextExpenses);
                 saveBudgetExpenses(nextExpenses, eventId);
             }
-            resetForm();
+            return true;
         } catch (err) {
             if (err?.status === 401 || err?.statusCode === 401) {
                 setError("Session ផុតកំណត់ សូម Logout រួច Login ចូលម្ដងទៀត។ (Session expired, please log in again)");
             } else {
                 setError(err.message || "Could not save expense item");
             }
+            return false;
         } finally {
             setSaving(false);
         }
@@ -282,7 +285,11 @@ export function useExpenses() {
     };
 
     const deleteExpense = async (expenseId, confirmMsg) => {
-        if (!window.confirm(confirmMsg || "Are you sure you want to delete this expense?")) return;
+        const confirmed = await feedback.confirm({
+            description: confirmMsg || "Are you sure you want to delete this expense?",
+            destructive: true,
+        });
+        if (!confirmed) return;
         if (!eventId || !backendInvitation?.id || saving) return;
         setSaving(true);
         setError("");

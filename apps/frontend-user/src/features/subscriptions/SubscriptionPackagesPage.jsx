@@ -82,7 +82,7 @@ export default function SubscriptionPackagesPage() {
     }
     else setCurrent(null);
     if (orders.status === "fulfilled") setHistory(orders.value || []);
-    if (active.status === "rejected" || orders.status === "rejected") setAccountError(copy("មិនអាចពិនិត្យកញ្ចប់ និងការទូទាត់របស់អ្នកបានទេ។ សូមទាញយកម្ដងទៀតមុនពេលជាវ។", "Could not verify your plan or payment history. Retry before starting another order."));
+    if (active.status === "rejected" || orders.status === "rejected") setAccountError(copy("មិនអាចពិនិត្យកញ្ចប់ និងការទូទាត់របស់អ្នកបានទេ។ សូមផ្ទុកឡើងវិញម្ដងទៀតមុនពេលបន្ត។", "Could not verify your plan or payment history. Retry before starting another order."));
     setLoading(false);
   }, [copy, feature, resource, quotaEventId]);
   useEffect(() => { load(); return () => { loadGeneration.current += 1; }; }, [load]);
@@ -123,7 +123,13 @@ export default function SubscriptionPackagesPage() {
         catch { /* The created order and its explicit payment link stay available. */ }
       }
       if (isActivated(order)) await load();
-    } catch (err) { setCheckout(value => ({ ...value, validationError: err.message || copy("មិនអាចបង្កើតការទូទាត់បានទេ។ សូមពិនិត្យប្រវត្តិមុនព្យាយាមម្ដងទៀត។", "Could not create the order. Check history before retrying.") })); }
+    } catch (err) {
+      const status = Number(err?.status || err?.response?.status || 0);
+      if ([400, 403, 404, 409].includes(status)) {
+        void load();
+      }
+      setCheckout(value => ({ ...value, validationError: err.message || copy("មិនអាចបង្កើតការទូទាត់បានទេ។ សូមពិនិត្យប្រវត្តិមុនព្យាយាមម្ដងទៀត។", "Could not create the order. Check history before retrying.") }));
+    }
     finally { submitting.current = false; setSaving(false); }
   };
   useEffect(() => {
@@ -138,13 +144,13 @@ export default function SubscriptionPackagesPage() {
         const stage = orderStage(order);
         setCheckout(value => ({ ...value, ...order, stage, validationError: "" }));
         if (stage === "success") await load();
-      } catch (err) { if (!cancelled) setCheckout(value => ({ ...value, validationError: err.message || "Could not refresh payment status." })); }
+      } catch (err) { if (!cancelled) setCheckout(value => ({ ...value, validationError: err.message || (lang === "en" ? "Could not refresh payment status." : "មិនអាចពិនិត្យស្ថានភាពការទូទាត់បានទេ។") })); }
       finally { inFlight = false; }
     };
     poll();
     const timer = window.setInterval(poll, 4000);
     return () => { cancelled = true; window.clearInterval(timer); };
-  }, [checkout?.orderCode, checkout?.stage, load]);
+  }, [checkout?.orderCode, checkout?.stage, lang, load]);
 
   const usage = resource === 'guestsPerInvitation' ? eventQuota : current?.quotas?.[resource];
   const contextual = Boolean(feature || resource);
@@ -158,17 +164,17 @@ export default function SubscriptionPackagesPage() {
     </header>
     {contextual && <section className="pkg-context"><span className="pkg-context-icon" aria-hidden="true">{feature==='ILLUSTRATED_VENUE_MAP' ? <MapPinned size={24}/> : <Sparkles size={24}/>}</span><div><span>{copy('កំពុងស្វែងរក','You’re exploring')}</span><h2>{feature ? featureNames[feature][lang === 'en' ? 1 : 0] : quotaNames[resource][lang === 'en' ? 1 : 0]}</h2></div>{!loading && !accountError && displayedPackages.length>0 && <ShieldCheck size={20} className="pkg-context-verified" aria-hidden="true"/>}</section>}
     {refreshing && !loading && <LoadingRegion label={copy("កំពុងធ្វើបច្ចុប្បន្នភាព…", "Refreshing…")} />}
-    {(error || accountError) && <div className="workspace-notice" role="alert"><p>{error || accountError}</p><button className="workspace-button" onClick={load}>{copy("ទាញយកម្ដងទៀត", "Retry")}</button></div>}
+    {(error || accountError) && <div className="workspace-notice" role="alert"><p>{error || accountError}</p><button className="workspace-button" onClick={load}>{copy("ព្យាយាមម្ដងទៀត", "Retry")}</button></div>}
     {!loading && <section className="pkg-current" aria-label={copy("កញ្ចប់បច្ចុប្បន្ន", "Current subscription")}>
       <ShieldCheck size={24} aria-hidden="true" /><div><span className="workspace-muted">{copy("កញ្ចប់បច្ចុប្បន្ន", "Current plan")}</span><strong>{current?.packagePlan ? current.packagePlan?.packageName || copy("កញ្ចប់សកម្ម", "Active plan") : copy("មិនអាចផ្ទៀងផ្ទាត់កញ្ចប់", "Plan could not be verified")}</strong>{current?.source === "DEMO_ADMIN_GRANT" && <small>{copy("សិទ្ធិសាកល្បងពីអ្នកគ្រប់គ្រង · មិនមែនការទូទាត់", "Administrator demo grant · nonrevenue")}</small>}</div>
-      {current?.packagePlan ? <p>{current.expiresAt ? `${copy("ផុតកំណត់", "Expires")} ${dateLabel(current.expiresAt, lang)}` : (current.source === "CONFIGURED_FREE_PACKAGE" ? copy("កញ្ចប់ Free លំនាំដើម", "Default Free plan") : copy("កាលបរិច្ឆេទផុតកំណត់មិនបានបញ្ជាក់", "Expiry date not specified"))}</p> : <p>{copy("កញ្ចប់នឹងបើកដំណើរការក្រោយការទូទាត់ត្រូវបានផ្ទៀងផ្ទាត់។", "Your plan activates after payment has been verified.")}</p>}
+      {current?.packagePlan ? <p>{current.expiresAt ? `${copy("ផុតកំណត់", "Expires")} ${dateLabel(current.expiresAt, lang)}` : (current.source === "CONFIGURED_FREE_PACKAGE" ? copy("កញ្ចប់ឥតគិតថ្លៃលំនាំដើម", "Default Free plan") : copy("កាលបរិច្ឆេទផុតកំណត់មិនបានបញ្ជាក់", "Expiry date not specified"))}</p> : <p>{copy("កញ្ចប់នឹងបើកដំណើរការក្រោយការទូទាត់ត្រូវបានផ្ទៀងផ្ទាត់។", "Your plan activates after payment has been verified.")}</p>}
     </section>}
     {!contextual && usagePanel}
     <section className="pkg-grid" aria-label={copy("បញ្ជីកញ្ចប់សេវាកម្ម", "Available subscription plans")} aria-busy={loading}>
-      {loading ? <CardGridSkeleton variant="pricing" label={copy("កំពុងទាញយកកញ្ចប់សេវាកម្ម…", "Loading subscription packages…")} /> : displayedPackages.map(plan => {
+      {loading ? <CardGridSkeleton variant="pricing" label={copy("កំពុងផ្ទុកកញ្ចប់សេវាកម្ម…", "Loading subscription packages…")} /> : displayedPackages.map(plan => {
         const selected = current?.packagePlan && current.packagePlan?.code === plan.code;
         const pending = history.find(order => isPending(order) && order.packagePlan?.id === plan.id);
-        const featured = plan.code?.toUpperCase() === "PRO";
+        const featured = ["PRO", "SIGNATURE"].includes(plan.code?.toUpperCase()) || Boolean(plan.featured);
         return <article className={`pkg-card ${featured ? "is-featured" : ""} ${target === plan.code?.toUpperCase() ? "is-targeted" : ""}`} key={plan.id}>
           <div className="pkg-card-top"><span className="pkg-plan-icon">{featured ? <Crown size={22} aria-hidden="true" /> : <Sparkles size={22} aria-hidden="true" />}</span>{selected ? <span>{copy("កំពុងប្រើ", "Current")}</span> : target === plan.code?.toUpperCase() && <span className="pkg-selected-badge">{copy('ជម្រើសរបស់អ្នក','Your selection')}</span>}</div>
           <h2>{plan.packageName}</h2><p className="pkg-description">{plan.description}</p>
@@ -177,8 +183,8 @@ export default function SubscriptionPackagesPage() {
             {feature && plan.eligibleFeatures?.includes(feature) && <Feature>{featureNames[feature][lang==='en'?1:0]}</Feature>}
             <Feature>{packageLimit(plan.maxInvitations, lang)} {copy("កម្មវិធី", "events")}</Feature>
             <Feature>{packageLimit(plan.maxGuestsPerInvitation ?? plan.maxGuests, lang)} {copy("កំណត់ត្រាភ្ញៀវក្នុងមួយកម្មវិធី", "guest records per event")}</Feature>
-            {plan.premiumTemplatesEnabled && <Feature>{copy("សិទ្ធិប្រើគំរូ Premium", "Premium templates")}</Feature>}
-            {plan.qrInvitationsEnabled && <Feature>{copy("សំបុត្រអញ្ជើញ QR", "QR invitations")}</Feature>}
+            {plan.premiumTemplatesEnabled && <Feature>{copy("សិទ្ធិប្រើគំរូប្រណីត", "Premium templates")}</Feature>}
+            {plan.qrInvitationsEnabled && <Feature>{copy("ធៀបអញ្ជើញ QR", "QR invitations")}</Feature>}
             {plan.qrCheckInEnabled && <Feature>{copy("ស្កេន QR ចូលរួមកម្មវិធី", "QR guest check-in")}</Feature>}
             {plan.seatingEnabled && <Feature>{copy("រៀបចំកន្លែងអង្គុយ", "Seating arrangements")}</Feature>}
             {plan.advancedAnalyticsEnabled && <Feature>{copy("របាយការណ៍កម្រិតខ្ពស់", "Advanced analytics")}</Feature>}
@@ -238,9 +244,9 @@ function Checkout({ checkout, saving, copy, lang, onChange, onSubmit, onRefresh,
     : checkout.stage === 'failed' ? copy('ការទូទាត់មិនបានបញ្ចប់', 'Payment wasn’t completed')
     : grant ? copy('សិទ្ធិពីអ្នកគ្រប់គ្រង', 'Administrator access')
     : copy('បន្តការទូទាត់តាម ABA', 'Complete your payment with ABA');
-  const message = success ? copy('កញ្ចប់ត្រូវបានបើកដំណើរការដោយជោគជ័យ។', 'Subscription activated successfully.')
+  const message = success ? copy('កញ្ចប់ត្រូវបានបើកដំណើរការរួចរាល់។', 'Subscription activated successfully.')
     : reviewing ? copy('ត្រូវការអ្នកគ្រប់គ្រងពិនិត្យស្ថានភាពទូទាត់។', 'Payment status needs administrator review.')
-    : checkout.stage === 'expired' ? copy('ការទូទាត់នេះផុតកំណត់។ សូមពិនិត្យប្រវត្តិមុនបង្កើតការទូទាត់ថ្មី។', 'This order has expired. Check your history before starting another payment.')
+    : checkout.stage === 'expired' ? copy('ការទូទាត់នេះផុតកំណត់។ សូមពិនិត្យប្រវត្តិមុនបង្កើតការទូទាត់ថ្មី។', 'This order has expired. If you already paid, contact support with your ABA transaction ID before trying again.')
     : checkout.stage === 'failed' ? copy('ការទូទាត់នេះមិនបានបញ្ចប់។ សូមពិនិត្យស្ថានភាពមុនព្យាយាមម្ដងទៀត។', 'This order did not complete. Check its status before retrying.')
     : grant ? copy('សិទ្ធិសាកល្បងពីអ្នកគ្រប់គ្រង មិនមែនជាការទូទាត់ទេ។', 'Administrator demo access is not a payment.')
     : copy('កំពុងរង់ចាំការបញ្ជាក់ការទូទាត់។ ការផ្ញើព័ត៌មានមិនធ្វើឱ្យកញ្ចប់សកម្មភ្លាមៗទេ។', 'Waiting for payment confirmation. Submitting payer details does not activate your plan.');
@@ -249,7 +255,7 @@ function Checkout({ checkout, saving, copy, lang, onChange, onSubmit, onRefresh,
   const expiry = checkout.expiresAt && Number.isFinite(new Date(checkout.expiresAt).getTime()) ? new Date(checkout.expiresAt) : null;
   return <Modal isOpen onClose={onClose} showHeader={false} ariaLabel={title} initialFocusRef={nameInput} className="workspace-dialog pkg-checkout" size="lg" closeOnBackdropClick={!saving} closeOnEscape={!saving}
     footer={<div className="pkg-checkout-actions">
-      {details ? <><button type="button" className="workspace-button" disabled={saving} onClick={onClose}>{copy('បោះបង់', 'Cancel')}</button><button type="submit" form="package-checkout-form" className="workspace-button primary" disabled={saving} aria-label={copy('បន្តទៅ ABA PayWay / Continue to ABA PayWay', 'Continue to ABA PayWay')}>{saving ? <><RefreshCw size={17} aria-hidden="true"/>{copy('កំពុងរៀបចំ…', 'Creating order…')}</> : <>{copy('បន្តទៅ ABA PayWay', 'Continue to ABA PayWay')}<ArrowRight size={17} aria-hidden="true"/></>}</button></>
+      {details ? <><button type="button" className="workspace-button" disabled={saving} onClick={onClose}>{copy('បោះបង់', 'Cancel')}</button><button type="submit" form="package-checkout-form" className="workspace-button primary" disabled={saving} aria-label={copy('បន្តទៅ ABA PayWay', 'Continue to ABA PayWay')}>{saving ? <><RefreshCw size={17} aria-hidden="true"/>{copy('កំពុងរៀបចំ…', 'Creating order…')}</> : <>{copy('បន្តទៅ ABA PayWay', 'Continue to ABA PayWay')}<ArrowRight size={17} aria-hidden="true"/></>}</button></>
         : success ? <Link className="workspace-button primary" to={returnTo} onClick={onClose}>{copy('ត្រឡប់ទៅការងាររបស់អ្នក', 'Return to your work')}<ArrowRight size={17} aria-hidden="true"/></Link>
         : <><button type="button" className="workspace-button" onClick={onClose}>{terminal ? copy('មើលកញ្ចប់សេវាកម្ម', 'Back to plans') : copy('បិទ', 'Close')}</button>{waiting && checkout.paymentUrl && <a className="workspace-button primary" href={checkout.paymentUrl} target="_blank" rel="noreferrer">{copy('បើក ABA PayWay', 'Open ABA PayWay')}<ExternalLink size={17} aria-hidden="true"/></a>}</>}
     </div>}>
@@ -271,12 +277,16 @@ function Checkout({ checkout, saving, copy, lang, onChange, onSubmit, onRefresh,
       </aside>
       {details ? <form id="package-checkout-form" className="pkg-payer-form" onSubmit={event=>{event.preventDefault();onSubmit();}} noValidate aria-busy={saving}>
         <h3>{copy('ព័ត៌មានអ្នកទូទាត់', 'Your payment details')}</h3><p className="pkg-form-intro">{copy('ប្រើព័ត៌មានពីគណនី ABA ដែលអ្នកនឹងប្រើទូទាត់។', 'Use the ABA account you’ll pay from.')}</p>
-        <label htmlFor="payerNameInput">{copy('ឈ្មោះម្ចាស់គណនី ABA', 'ABA account holder name')}<input ref={nameInput} id="payerNameInput" required aria-label={copy('ឈ្មោះម្ចាស់គណនី ABA / ABA Account Holder Name', 'ABA Account Holder Name')} autoComplete="name" value={checkout.payerName} onChange={event=>onChange(value=>({...value,payerName:event.target.value,validationError:''}))} maxLength={120} placeholder={copy('ឈ្មោះក្នុងគណនី ABA របស់អ្នក', 'Name shown in your ABA account')} disabled={saving} aria-invalid={invalidName || undefined} aria-describedby={checkout.validationError?'payer-help checkout-error':'payer-help'}/></label>
-        <label htmlFor="payerLast3Input">{copy('លេខ ៣ ខ្ទង់ចុងក្រោយនៃគណនី ABA', 'Last 3 digits of ABA account')}<input ref={suffixInput} id="payerLast3Input" required aria-label={copy('លេខ ៣ ខ្ទង់ចុងក្រោយនៃគណនី ABA / Last 3 digits of ABA account', 'Last 3 digits of ABA account')} inputMode="numeric" autoComplete="off" className="pkg-account-suffix" value={checkout.payerAccountLast3} onChange={event=>onChange(value=>({...value,payerAccountLast3:event.target.value.replace(/\D/g,'').slice(0,3),validationError:''}))} maxLength={3} placeholder="247" disabled={saving} aria-invalid={invalidSuffix || undefined} aria-describedby={checkout.validationError?'payer-help checkout-error':'payer-help'}/></label>
+        <label htmlFor="payerNameInput">{copy('ឈ្មោះម្ចាស់គណនី ABA', 'ABA account holder name')}<input ref={nameInput} id="payerNameInput" required aria-label={copy('ឈ្មោះម្ចាស់គណនី ABA', 'ABA Account Holder Name')} autoComplete="name" value={checkout.payerName} onChange={event=>onChange(value=>({...value,payerName:event.target.value,validationError:''}))} maxLength={120} placeholder={copy('ឈ្មោះក្នុងគណនី ABA របស់អ្នក', 'Name shown in your ABA account')} disabled={saving} aria-invalid={invalidName || undefined} aria-describedby={checkout.validationError?'payer-help checkout-error':'payer-help'}/></label>
+        <label htmlFor="payerLast3Input">{copy('លេខ ៣ ខ្ទង់ចុងក្រោយនៃគណនី ABA', 'Last 3 digits of ABA account')}<input ref={suffixInput} id="payerLast3Input" required aria-label={copy('លេខ ៣ ខ្ទង់ចុងក្រោយនៃគណនី ABA', 'Last 3 digits of ABA account')} inputMode="numeric" autoComplete="off" className="pkg-account-suffix" value={checkout.payerAccountLast3} onChange={event=>onChange(value=>({...value,payerAccountLast3:event.target.value.replace(/\D/g,'').slice(0,3),validationError:''}))} maxLength={3} placeholder="247" disabled={saving} aria-invalid={invalidSuffix || undefined} aria-describedby={checkout.validationError?'payer-help checkout-error':'payer-help'}/></label>
         <p id="payer-help" className="pkg-field-help">{copy('ត្រូវការតែ ៣ ខ្ទង់ចុងក្រោយប៉ុណ្ណោះ។', 'Only the last 3 digits are needed.')}</p>
         {checkout.validationError && <p id="checkout-error" ref={errorMessage} tabIndex={-1} className="pkg-checkout-error" role="alert"><AlertCircle size={16} aria-hidden="true"/>{checkout.validationError}</p>}
       </form> : <section className="pkg-checkout-status" data-stage={checkout.stage} aria-label={copy('ស្ថានភាពការទូទាត់', 'Payment status')}>
         <span className="pkg-state-icon" aria-hidden="true"><StatusIcon size={30}/></span><h3>{headline}</h3><span className={`pkg-status ${checkout.stage}`}>{statusLabel(checkout, copy)}</span><p role="status">{message}</p>
+        {waiting && <p>{copy(
+          "សូមពិនិត្យចំនួនទឹកប្រាក់ និងរូបិយប័ណ្ណនៅ ABA PayWay មុនពេលបង់។ ប្រសិនបើមានប្រអប់កំណត់ចំណាំ សូមបញ្ចូលលេខកូដបញ្ជាទិញ។",
+          "Check the amount and currency in ABA PayWay before paying. If a remark field is available, enter your order code."
+        )}</p>}
         {waiting && expiry && <p className="pkg-payment-deadline">{copy('សុពលភាពការទូទាត់ដល់', 'Payment window ends')} <time dateTime={checkout.expiresAt}>{new Intl.DateTimeFormat(lang==='en'?'en-GB':'km-KH',{dateStyle:'medium',timeStyle:'short'}).format(expiry)}</time></p>}
         {checkout.validationError && <p className="pkg-checkout-error" role="alert">{checkout.validationError}</p>}
         {(waiting || reviewing) && <button type="button" className="pkg-refresh-status" onClick={refresh} disabled={checking}><RefreshCw size={16} aria-hidden="true"/>{checking ? copy('កំពុងពិនិត្យ…', 'Checking…') : copy('ពិនិត្យស្ថានភាពទូទាត់', 'Check payment status')}</button>}

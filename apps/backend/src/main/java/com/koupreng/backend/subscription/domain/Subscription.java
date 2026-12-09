@@ -98,6 +98,24 @@ public class Subscription {
     @Column(name = "confirmed_at")
     private Instant confirmedAt;
 
+    @Column(name = "grant_source", nullable = false, length = 30)
+    private String grantSource = "PAID_ORDER";
+
+    @Column(name = "grant_reason", length = 240)
+    private String grantReason;
+
+    @Column(name = "granted_by_admin_id")
+    private Long grantedByAdminId;
+
+    @Column(name = "revoked_at")
+    private Instant revokedAt;
+
+    @Column(name = "revoked_by_admin_id")
+    private Long revokedByAdminId;
+
+    @Column(name = "revoke_reason", length = 240)
+    private String revokeReason;
+
     @Column(length = 50, nullable = false)
     private String status = "PENDING_PAYMENT";
 
@@ -119,6 +137,9 @@ public class Subscription {
         Instant now = Instant.now();
         if (currency == null || currency.isBlank()) {
             currency = "USD";
+        }
+        if (grantSource == null || grantSource.isBlank()) {
+            grantSource = "PAID_ORDER";
         }
         if (status == null || status.isBlank()) {
             status = isActive ? "ACTIVE" : "PENDING_PAYMENT";

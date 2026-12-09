@@ -1,5 +1,6 @@
 import { installGuestDashboardFixtures } from "./support/guestDashboardFixtures";
 import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import { fixtureToken } from "./support/fixtureToken";
 
 const host = { id: 7, role: "USER", fullName: "Event Host" };
@@ -31,6 +32,9 @@ async function setup(page) {
       const payload = route.request().postDataJSON();
       created.push({ ...payload, id: 103, status: "DRAFT", templateCode: "event-essential" });
       return reply(created.at(-1), 201);
+    }
+    if (path === "/api/v1/invitations/103/media/cover" && route.request().method() === "POST") {
+      return reply({ id: 99, fileUrl: "/templates/event-essential.svg" });
     }
     const match = path.match(/^\/api\/v1\/invitations\/(\d+)(?:\/(.*))?$/);
     if (match) {
@@ -72,26 +76,35 @@ test("explicit event, switching, refresh, legacy links and denial preserve isola
   expect(requests).not.toContain("/api/v1/invitations/999/guests");
   await page.goto("/dashboard/guests", { waitUntil: 'domcontentloaded' });
   await expect(page).toHaveURL(/\/app\/events\?module=guests$/);
-  await expect(page.getByText("Wedding A", { exact: true })).toBeVisible();
+  await expect(page.locator(".event-card-title").filter({ hasText: /^Wedding A$/ })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("my-events.png"), fullPage: true });
 });
 
-test("single form creates a typed backend draft once and opens its exact workspace", async ({ page }, testInfo) => {
+test("the creation wizard creates a typed event once and opens its exact workspace", async ({ page }, testInfo) => {
   const { created } = await setup(page);
   await page.goto("/app/events/new", { waitUntil: 'domcontentloaded' });
   await page.getByRole("button", { name: /Birthday|ខួបកំណើត/ }).click();
-  await page.getByRole("button", { name: /Select.*Event Essential|ជ្រើសរើស.*Event Essential/ }).click();
-  await expect(page.getByRole("button", { name: /Continue|បន្ត/, exact: true })).toHaveCount(0);
+  const next = page.getByRole("button", { name: "Next", exact: true });
+  await next.click();
   await expect(page.getByLabel(/Groom|កូនកំលោះ/)).toHaveCount(0);
   await page.locator('[name="title"]').fill("Birthday C");
   await page.locator('[name="hostName"]').fill("Sokha");
+  await page.locator("#event-photo-input").setInputFiles({
+    name: "cover.png",
+    mimeType: "image/png",
+    buffer: await readFile(new URL("./support/fixtures/ticket-qr.png", import.meta.url)),
+  });
+  await next.click();
   await page.locator('[name="eventDate"]').fill("2026-12-25");
   await page.locator('[name="eventTime"]').fill("17:30");
   await page.locator('[name="venueName"]').fill("Home C");
+  await next.click();
+  await page.getByRole("button", { name: /^(Select|Selected) Event Essential$/ }).click();
+  await next.click();
   await page.evaluate(() => { window.scrollTo(0, 0); document.querySelector(".dash-main-scroll")?.scrollTo(0, 0); });
   await page.screenshot({ path: testInfo.outputPath("birthday-details.png"), fullPage: true });
   await page.getByRole("button", { name: /Create event|រក្សាទុកកម្មវិធី/, exact: true }).click();
-  await expect(page).toHaveURL(/\/app\/events\/103\/invitation\?mode=guided$/);
+  await expect(page).toHaveURL(/\/app\/events\/103\/invitation$/);
   expect(created).toHaveLength(1);
   expect(created[0]).toMatchObject({ eventType: "BIRTHDAY", hostName: "Sokha", templateId: 30, visibility: "PRIVATE" });
   expect(created[0].clientRequestId).toMatch(/^[a-f0-9-]{36}$/);
@@ -110,7 +123,7 @@ test("workspace and event form fit supported mobile and desktop widths", async (
       else if (path.endsWith("/gifts")) await expect(page.getByText("Gift of Wedding A", { exact: true })).toBeVisible();
       else if (path.endsWith("/rsvp")) await expect(page.locator(".rsvp-page, .pe-rsvp-page, main").last()).toBeVisible();
       else if (path === "/app/events/101") await expect(page.locator(".dash-main")).toBeVisible();
-      else await expect(page.getByText("Wedding A", { exact: true })).toBeVisible();
+      else await expect(page.locator(".event-card-title").filter({ hasText: /^Wedding A$/ })).toBeVisible();
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     }
     if ([320, 1440].includes(width)) await page.screenshot({ path: testInfo.outputPath(`workspace-${width}.png`), fullPage: true });

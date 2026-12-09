@@ -2,7 +2,7 @@ import { PageSkeleton } from '@/shared/ui/LoadingState';
 import AccessFailureState from "@/shared/access/AccessFailureState";
 import { useEventWorkspace } from "../events/workspace/EventContext";
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
-import { useId, useMemo } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -20,11 +20,17 @@ import {
     UserPlus,
     Gift,
     AlertTriangle,
+    AlertCircle,
+    WifiOff,
+    Lock,
     Check,
 } from "lucide-react";
 import { useCheckInDesk } from "./hooks/useCheckInDesk";
 import Modal from "@/shared/ui/Modal";
+import { Pagination, SearchInput } from '@/shared/ui';
+import { useCollectionPage } from '@/shared/hooks/useCollectionPage';
 import QrCameraScanner from "./components/QrCameraScanner";
+import RecordSummary from '@/shared/ui/RecordSummary';
 import "./InvitationPages.css";
 
 function playBeep() {
@@ -65,11 +71,11 @@ function playWarningBeep() {
 
 function SummaryCard({ label, value, subtitle, icon: Icon, theme = "gold" }) {
     const themeStyles = {
-        gold: { bg: "rgba(176, 146, 106, 0.14)", color: "#B0926A" },
-        green: { bg: "rgba(16, 185, 129, 0.12)", color: "#059669" },
-        amber: { bg: "rgba(245, 158, 11, 0.12)", color: "#d97706" },
-        emerald: { bg: "rgba(176, 146, 106, 0.18)", color: "var(--app-gold)" },
-    }[theme] || { bg: "rgba(176, 146, 106, 0.14)", color: "#B0926A" };
+        gold: { bg: "var(--ui-theme-gold-soft, rgba(176, 146, 106, 0.14))", color: "var(--ui-theme-gold, #B0926A)" },
+        green: { bg: "var(--ui-theme-success-soft, rgba(16, 185, 129, 0.12))", color: "var(--ui-theme-success, #059669)" },
+        amber: { bg: "var(--ui-theme-warning-soft, rgba(245, 158, 11, 0.12))", color: "var(--ui-theme-warning, #d97706)" },
+        emerald: { bg: "var(--ui-theme-gold-soft, rgba(176, 146, 106, 0.18))", color: "var(--app-gold)" },
+    }[theme] || { bg: "var(--ui-theme-gold-soft, rgba(176, 146, 106, 0.14))", color: "var(--ui-theme-gold, #B0926A)" };
 
     return (
         <article className="checkin-kpi-card guest-stat">
@@ -86,6 +92,7 @@ function SummaryCard({ label, value, subtitle, icon: Icon, theme = "gold" }) {
 }
 
 export default function InvitationCheckInPage() {
+    const [showDistribution,setShowDistribution]=useState(false);
   const uiCopy = useUiCopy();
     const fieldId = useId();
     const en = useLanguageStore(state => state.lang) === "en";
@@ -95,19 +102,28 @@ export default function InvitationCheckInPage() {
     const workspace = useEventWorkspace();
     const canRecordGifts = workspace?.isOwner !== false;
     const canManageGuests = workspace ? Boolean(workspace.can?.("MANAGE_GUESTS")) : true;
+    const canCheckIn = workspace ? Boolean(workspace.can?.("MANAGE_CHECKIN")) : true;
     const limitedRoster = workspace?.isOwner === false && !canManageGuests;
 
     const {
-        invitationId, persistenceMode, invitation, guests, summary, checkIns,
+        invitationId, persistenceMode, guests, summary, checkIns,
         token, setToken, note, setNote, tokenGiftAmount, setTokenGiftAmount,
         tokenGiftCurrency, setTokenGiftCurrency, search, setSearch,
         statusFilter, setStatusFilter, rosterPage, setRosterPage, rosterMeta, loading, saving, error, failure,
+        scanOutcome, setScanOutcome, performScan,
         celebrationData, celebrationGiftAmount, setCelebrationGiftAmount,
-        celebrationGiftCurrency, setCelebrationGiftCurrency, duplicateWarning, setDuplicateWarning,
+        celebrationGiftCurrency, setCelebrationGiftCurrency, celebrationGiftError, dismissCelebration, duplicateWarning, setDuplicateWarning,
         walkInModalOpen, setWalkInModalOpen, walkInForm, setWalkInForm, pendingWalkIn,
         load, scan, handleCameraScan, manual, handleSaveCelebrationAndClose,
         handleCreateWalkInGuest, undoCheckIn,
     } = useCheckInDesk(rawInvitationId, { onCheckIn: playBeep, onDuplicate: playWarningBeep, limitedRoster, canRecordGifts, canManageGuests });
+
+    const [lastSyncedAt, setLastSyncedAt] = useState(null);
+    useEffect(() => {
+        if (!loading && !error) {
+            setLastSyncedAt(new Date());
+        }
+    }, [loading, error, guests, checkIns, summary]);
 
     const checkedGuestIds = useMemo(() => new Set(checkIns.map((item) => String(item.guestId))), [checkIns]);
 
@@ -129,17 +145,28 @@ export default function InvitationCheckInPage() {
         });
     }, [guests, checkedGuestIds, statusFilter, search]);
 
+    const collection = useCollectionPage(filteredGuests, `${search}:${statusFilter}`);
+    const displayedGuests = limitedRoster ? filteredGuests : collection.visible;
     const turnoutPercentage = useMemo(() => {
-        const total = summary?.totalGuests || guests.length;
-        const attended = summary?.checkedIn || checkIns.length;
-        if (!total) return 0;
+        const total = summary?.totalGuests;
+        const attended = summary?.checkedIn;
+        if (!Number.isSafeInteger(total) || total <= 0 || !Number.isSafeInteger(attended) || attended < 0 || attended > total) return null;
         return Math.round((attended / total) * 100);
-    }, [summary, guests.length, checkIns.length]);
+    }, [summary]);
+    const completeSummary = [summary?.totalGuests,summary?.checkedIn,summary?.remaining].every(value => Number.isSafeInteger(value) && value >= 0)
+        && summary.checkedIn + summary.remaining === summary.totalGuests;
+    const scanTitle = scanOutcome && {
+        OFFLINE: copy("ការតភ្ជាប់មិនដំណើរការ។ ត្រូវការផ្ទៀងផ្ទាត់ជាមួយម៉ាស៊ីនមេ។", "Connection unavailable. Live server verification required."),
+        INVALID: copy("រកមិនឃើញសំបុត្រ QR នេះទេ។", "QR ticket not recognized."),
+        WRONG_EVENT: copy("សំបុត្រ QR នេះសម្រាប់កម្មវិធីផ្សេង។", "This QR ticket belongs to a different event."),
+        UNCONFIRMED: copy("មិនមានការបញ្ជាក់ពីការកត់ត្រាវត្តមានទេ។", "Check-in was not confirmed."),
+        SUCCESS: copy(`បានកត់ត្រាវត្តមាន៖ ${scanOutcome.guestName}`, `Verified & checked in: ${scanOutcome.guestName}`),
+    }[scanOutcome.status];
 
     if (loading) return <main className="inv-page"><PageSkeleton layout="table" label={copy("កំពុងផ្ទុកវត្តមាន…", "Loading check-in data…")} /></main>;
 
     return (
-        <div className="inv-page" role="main">
+        <main className="inv-page">
             {/* Back Button Bar */}
             <div style={{ marginBottom: "20px" }}>
                 <button
@@ -159,47 +186,84 @@ export default function InvitationCheckInPage() {
 
             {/* Duplicate Scan Warning Banner */}
             {duplicateWarning && (
-                <div className="checkin-duplicate-banner" style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "14px",
-                    padding: "16px 20px",
-                    background: "#fffbeb",
-                    border: "1px solid #fde68a",
-                    borderRadius: "16px",
-                    marginBottom: "20px",
-                    color: "#92400e"
-                }}>
-                    <AlertTriangle size={24} color="#d97706" style={{ flexShrink: 0 }} />
-                    <div style={{ flex: 1 }}>
-                        <div style={{ fontWeight: 800, fontSize: "0.95rem" }}>
+                <div className="checkin-duplicate-banner" role="alert">
+                    <AlertTriangle size={24} className="checkin-banner-icon" aria-hidden="true" />
+                    <div className="checkin-banner-body">
+                        <div className="checkin-banner-title">
                             {copy("ភ្ញៀវនេះបានកត់ត្រាវត្តមានរួចហើយ។", "This guest is already checked in.")}
                         </div>
-                        <div style={{ fontSize: "0.84rem", marginTop: "3px", color: "#78350f" }}>
+                        <div className="checkin-banner-sub">
                             {uiCopy("ឈ្មោះ៖", "Name:")} <strong>{duplicateWarning.guestName}</strong> {uiCopy("• បានចូលនៅម៉ោង៖", "• Checked in at:")} {duplicateWarning.checkedInAt} ({duplicateWarning.source})
                         </div>
                     </div>
                     <button
                         type="button"
+                        className="checkin-banner-close"
+                        aria-label={copy("បិទការព្រមាន", "Dismiss warning")}
                         onClick={() => setDuplicateWarning(null)}
-                        style={{ border: "none", background: "none", cursor: "pointer", color: "#92400e" }}
                     >
-                        <X size={18} />
+                        <X size={18} aria-hidden="true" />
                     </button>
+                </div>
+            )}
+
+            {scanOutcome && scanOutcome.status !== "DUPLICATE" && (
+                <div
+                    className={`checkin-scan-outcome checkin-scan-outcome--${scanOutcome.status.toLowerCase()}`}
+                    role={scanOutcome.status === "SUCCESS" ? "status" : "alert"}
+                >
+                    {scanOutcome.status === "OFFLINE" ? (
+                        <WifiOff size={22} className="checkin-banner-icon" aria-hidden="true" />
+                    ) : scanOutcome.status === "SUCCESS" ? (
+                        <CheckCircle2 size={22} className="checkin-banner-icon" aria-hidden="true" />
+                    ) : (
+                        <AlertCircle size={22} className="checkin-banner-icon" aria-hidden="true" />
+                    )}
+                    <div className="checkin-banner-body">
+                        <div className="checkin-banner-title">{scanTitle}</div>
+                        <div className="checkin-banner-sub">
+                            {scanOutcome.status === "SUCCESS"
+                                ? `${scanOutcome.tableNumber ? copy(`តុលេខ ${scanOutcome.tableNumber}`, `Table ${scanOutcome.tableNumber}`) : copy("រក្សាទុកក្នុងបញ្ជីវត្តមានរួចរាល់", "Saved to attendance log")}`
+                                : scanOutcome.status === "INVALID" || scanOutcome.status === "WRONG_EVENT"
+                                ? copy("ស្កេនសំបុត្រសម្រាប់កម្មវិធីនេះ ឬស្វែងរកឈ្មោះភ្ញៀវ។", "Scan a ticket for this event or find the guest by name.")
+                                : scanOutcome.message}
+                        </div>
+                    </div>
+                    <div className="checkin-banner-actions">
+                        {scanOutcome.retryToken && (
+                            <button
+                                type="button"
+                                className="checkin-banner-retry"
+                                disabled={saving || !canCheckIn}
+                                onClick={() => performScan(scanOutcome.retryToken, scanOutcome.retryWithGift)}
+                            >
+                                <RefreshCw size={14} aria-hidden="true" /> {copy("ព្យាយាមម្ដងទៀត", "Retry")}
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            className="checkin-banner-close"
+                            aria-label={copy("បិទលទ្ធផល", "Dismiss result")}
+                            onClick={() => setScanOutcome(null)}
+                        >
+                            <X size={18} aria-hidden="true" />
+                        </button>
+                    </div>
                 </div>
             )}
 
             {/* Header Banner */}
             <div className="checkin-hero-banner inv-page-header">
                 <div>
-                    <div className="checkin-badge inv-eyebrow">
-                        <Sparkles size={14} /> {copy("តុកត់ត្រាវត្តមានតាម QR", "QR CHECK-IN DESK")}
-                    </div>
-                    <h1 className="checkin-hero-title">{invitation?.title || "Invitation check-in"}</h1>
-                    <p role="status">{persistenceMode === "LOCAL_DRAFT" ? copy("សេចក្ដីព្រាងក្នុងឧបករណ៍ — ទិន្នន័យនៅតែក្នុងឧបករណ៍នេះ។", "Local draft — records stay on this device.") : copy("សំបុត្រអញ្ជើញក្នុងគណនី — វត្តមាន និងចំណងដៃត្រូវបានរក្សាទុកក្នុងគណនីរបស់អ្នក។", "Server invitation — attendance and gifts are saved to your account.")}</p>
-                    <p className="checkin-hero-desc">
-                        {copy("ស្កេន QR កាតអញ្ជើញ ឬស្វែងរកឈ្មោះភ្ញៀវ ដើម្បីកត់ត្រាវត្តមាន។", "Scan a personal invitation QR or find a guest to record attendance.")}
-                    </p>
+                    <h1 className="checkin-hero-title">{copy("កត់ត្រាវត្តមាន", "Check-in")}</h1>
+                    {persistenceMode === "LOCAL_DRAFT" && <p role="status">{copy("សេចក្ដីព្រាងក្នុងឧបករណ៍ — ទិន្នន័យនៅតែក្នុងឧបករណ៍នេះ។", "Local draft. Records stay on this device.")}</p>}
+                    {lastSyncedAt && (
+                        <p style={{ margin: "6px 0 0", fontSize: "12.5px", color: "var(--ui-theme-muted)" }}>
+                            {copy("ធ្វើបច្ចុប្បន្នភាពចុងក្រោយ៖", "Last synced:")}{" "}
+                            {new Intl.DateTimeFormat(copy("km-KH", "en-US"), { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(lastSyncedAt)}
+                            {turnoutPercentage !== null ? ` · ${turnoutPercentage}% ${copy("បានចូលរួម", "checked in")}` : ""}
+                        </p>
+                    )}
                 </div>
                 <div className="checkin-hero-actions">
                     <button
@@ -237,7 +301,7 @@ export default function InvitationCheckInPage() {
                         const el = document.getElementById(`${fieldId}-token`);
                         if (el) {
                             el.focus();
-                            el.scrollIntoView({ behavior: "smooth", block: "center" });
+                            el.scrollIntoView({ block: "center" });
                         }
                     }}
                 >
@@ -252,7 +316,7 @@ export default function InvitationCheckInPage() {
                         const el = document.getElementById("checkin-guest-search");
                         if (el) {
                             el.focus();
-                            el.scrollIntoView({ behavior: "smooth", block: "center" });
+                            el.scrollIntoView({ block: "center" });
                         }
                     }}
                 >
@@ -271,46 +335,6 @@ export default function InvitationCheckInPage() {
                 )}
             </nav>
 
-            {/* KPI Statistics */}
-            {summary && (
-                <div className="checkin-stats-grid guest-stats checkin-stats">
-                    <SummaryCard
-                        label={copy("ភ្ញៀវសរុប", "Total guests")}
-                        value={summary.totalGuests}
-                        subtitle={copy("ភ្ញៀវសរុបក្នុងបញ្ជី", "Guests on your list")}
-                        icon={Users}
-                        theme="gold"
-                    />
-                    <SummaryCard
-                        label={copy("បានចូលរួម", "Checked in")}
-                        value={summary.checkedIn}
-                        subtitle={copy("បានកត់ត្រាចូលរួមពិធី", "Recorded as present")}
-                        icon={CheckCircle2}
-                        theme="green"
-                    />
-                    <SummaryCard
-                        label={copy("នៅសល់", "Remaining")}
-                        value={summary.remaining}
-                        subtitle={copy("ភ្ញៀវកំពុងរង់ចាំ", "Guests still expected")}
-                        icon={Clock}
-                        theme="amber"
-                    />
-                    <SummaryCard
-                        label={copy("អត្រាវត្តមាន", "Attendance rate")}
-                        value={`${turnoutPercentage}%`}
-                        subtitle={`${summary.checkedIn} / ${summary.totalGuests} នាក់`}
-                        icon={TrendingUp}
-                        theme="emerald"
-                    />
-                </div>
-            )}
-
-            {error && <AccessFailureState error={failure || error} feature="QR_CHECK_IN" permission="MANAGE_CHECKIN" />}
-
-            {/* Live Camera Scanner */}
-            <QrCameraScanner onScan={handleCameraScan} disabled={saving} />
-
-            {/* Main Workstation 2-Columns */}
             <section className="checkin-layout checkin-workspace-layout">
                 {/* Left Column: Manual / Gun Scanner Token Form */}
                 <form className="guest-form checkin-panel-card" onSubmit={scan}>
@@ -405,59 +429,31 @@ export default function InvitationCheckInPage() {
                     <button
                         className="checkin-submit-btn inv-primary-btn"
                         type="submit"
-                        disabled={saving || !token.trim()}
+                        disabled={!canCheckIn || saving || !token.trim()}
                         aria-label={uiCopy("កត់ត្រាវត្តមាន", "Check in")}
                     >
-                        {saving ? "Checking..." : uiCopy("កត់ត្រាវត្តមាន", "Check in")}
+                        {saving ? copy("កំពុងផ្ទៀងផ្ទាត់…", "Checking…") : uiCopy("កត់ត្រាវត្តមាន", "Check in")}
                     </button>
 
-                    <div style={{ marginTop: "16px", padding: "12px 16px", background: "#fdfaf5", border: "1px solid #eadfce", borderRadius: "14px", fontSize: "13px", color: "#7d6443", lineHeight: 1.5 }}>
+                    <div className="checkin-tip-box">
                         <strong>{copy("គន្លឹះ៖", "Tip:")}</strong> {copy("ប្រើឧបករណ៍ស្កេន QR ឬបិទភ្ជាប់តំណអញ្ជើញផ្ទាល់ខ្លួនរបស់ភ្ញៀវ។", "Use a USB QR scanner or paste the guest’s personal invitation link.")}
                     </div>
                 </form>
 
                 {/* Right Column: Guest List & Quick Check-In */}
-                {limitedRoster && <section className="workspace-section" aria-label={copy("បញ្ជីវត្តមានមានកំណត់", "Limited attendance roster")}><p>{copy("បញ្ជីនេះបង្ហាញតែឈ្មោះ ក្រុម តុ និងកៅអី។ ស្វែងរក ឬប្ដូរទំព័រ ដើម្បីរកភ្ញៀវ។", "This roster contains names, groups, tables and seats. Search or change page to find a guest.")}</p><div className="workspace-actions"><button type="button" className="workspace-button" disabled={rosterPage === 0} onClick={() => setRosterPage(value => value - 1)}>{copy("មុន", "Previous")}</button><span role="status">{rosterPage + 1} / {Math.max(1, rosterMeta.totalPages)} · {rosterMeta.totalElements} {copy("កំណត់ត្រាភ្ញៀវ", "guest records")}</span><button type="button" className="workspace-button" disabled={rosterPage + 1 >= rosterMeta.totalPages} onClick={() => setRosterPage(value => value + 1)}>{copy("បន្ទាប់", "Next")}</button></div></section>}
                 <section className="guest-table-panel checkin-panel-card">
                     <div className="checkin-panel-header">
                         <h2 className="checkin-panel-title">
                             <Users size={20} color="var(--ui-action)" /> {copy("បញ្ជីភ្ញៀវ និងការចូលរួម", "Guest list and attendance")}
                         </h2>
-                        <span style={{ fontSize: "0.82rem", color: "var(--app-gold)", fontWeight: 700, background: "rgba(176, 146, 106, 0.12)", padding: "3px 12px", borderRadius: "999px" }}>
-                            {filteredGuests.length} / {guests.length} {uiCopy("នាក់", "people")}
+                        <span style={{ fontSize: "0.82rem", color: "var(--ui-theme-gold, var(--app-gold))", fontWeight: 700, background: "var(--ui-theme-gold-soft, rgba(176, 146, 106, 0.12))", padding: "3px 12px", borderRadius: "999px" }}>
+                            {limitedRoster ? rosterMeta.totalElements : filteredGuests.length} {uiCopy("នាក់", "people")}
                         </span>
                     </div>
 
-                    <div className="checkin-search-wrap guest-search">
-                        <div className="checkin-search-box">
-                            <Search className="checkin-search-icon" size={16} />
-                            <input
-                                id="checkin-guest-search"
-                                aria-label={copy("ស្វែងរកភ្ញៀវ", "Search guest")}
-                                value={search}
-                                onChange={(event) => setSearch(event.target.value)}
-                                placeholder={uiCopy("ស្វែងរកភ្ញៀវ", "Search guest")}
-                            />
-                            {search && (
-                                <button
-                                    type="button"
-                                    onClick={() => setSearch("")}
-                                    style={{
-                                        position: "absolute",
-                                        right: "10px",
-                                        top: "50%",
-                                        transform: "translateY(-50%)",
-                                        border: "none",
-                                        background: "none",
-                                        color: "#94a3b8",
-                                        cursor: "pointer",
-                                    }}
-                                >
-                                    <X size={15} />
-                                </button>
-                            )}
-                        </div>
-
+                    <Pagination {...(limitedRoster ? {page:rosterPage,size:50,total:rosterMeta.totalElements,onPageChange:setRosterPage} : collection.pagination)} loading={loading || saving} />
+                    <div className="checkin-search-wrap">
+                        <SearchInput id="checkin-guest-search" ariaLabel={copy('ស្វែងរកភ្ញៀវ', 'Search guest')} placeholder={copy('ស្វែងរកភ្ញៀវ', 'Search guest')} value={search} onChange={event => setSearch(event.target.value)} resultCount={limitedRoster ? rosterMeta.totalElements : filteredGuests.length} />
                         <div className="checkin-filter-tabs">
                             <button
                                 type="button"
@@ -484,7 +480,7 @@ export default function InvitationCheckInPage() {
                     </div>
 
                     <div className="guest-table-wrap" tabIndex={0} role="region" aria-label={copy("បញ្ជីភ្ញៀវកត់ត្រាវត្តមាន", "Guest roster")}>
-                        <table className="checkin-guest-table guest-table" aria-label={copy("បញ្ជីភ្ញៀវកត់ត្រាវត្តមាន", "Guest roster")} data-testid="guest-roster-table">
+                        <table className="checkin-guest-table guest-table checkin-roster-table" aria-label={copy("បញ្ជីភ្ញៀវកត់ត្រាវត្តមាន", "Guest roster")} data-testid="guest-roster-table">
                             <thead>
                                 <tr>
                                     <th>{uiCopy("ភ្ញៀវ", "Guest")}</th>
@@ -494,7 +490,7 @@ export default function InvitationCheckInPage() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {filteredGuests.map((guest) => {
+                                {displayedGuests.map((guest) => {
                                     const checked = checkedGuestIds.has(String(guest.id));
                                     const initial = (guest.guestName || "G").charAt(0).toUpperCase();
                                     return (
@@ -528,8 +524,8 @@ export default function InvitationCheckInPage() {
                                             </td>
                                             <td>
                                                 <div>
-                                                    <span style={{ fontWeight: 600, color: "#1f2421" }}>{guest.phone || copy("មិនមានលេខទូរស័ព្ទ", "No phone")}</span>
-                                                    {guest.email ? <small style={{ color: "#5c4f3d", display: "block" }}>{guest.email}</small> : null}
+                                                    <span style={{ fontWeight: 600, color: "var(--app-ink, #1f2421)" }}>{guest.phone || copy("មិនមានលេខទូរស័ព្ទ", "No phone")}</span>
+                                                    {guest.email ? <small style={{ color: "var(--app-muted, #5c4f3d)", display: "block" }}>{guest.email}</small> : null}
                                                 </div>
                                             </td>
                                             <td>
@@ -547,7 +543,7 @@ export default function InvitationCheckInPage() {
                                                 <button
                                                     className={`checkin-row-btn inv-secondary-btn ${checked ? "is-checked" : "action-checkin"}`}
                                                     type="button"
-                                                    disabled={saving || checked}
+                                                    disabled={!canCheckIn || saving || checked}
                                                     onClick={() => manual(guest)}
                                                     aria-label={checked ? "✓ Checked in" : uiCopy("កត់ត្រាវត្តមាន", "Check in")}
                                                 >
@@ -559,9 +555,9 @@ export default function InvitationCheckInPage() {
                                 })}
                                 {!filteredGuests.length && (
                                     <tr>
-                                        <td colSpan="4" style={{ textAlign: "center", padding: "36px 16px", color: "#5c4f3d" }}>
+                                        <td colSpan="4" style={{ textAlign: "center", padding: "36px 16px", color: "var(--app-muted, #5c4f3d)" }}>
                                             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
-                                                <Search size={28} color="#cbbeaa" />
+                                                <Search size={28} color="var(--app-muted, #cbbeaa)" />
                                                 <span>{uiCopy("រកមិនឃើញភ្ញៀវទេ។", "No guests found.")}</span>
                                             </div>
                                         </td>
@@ -571,15 +567,70 @@ export default function InvitationCheckInPage() {
                         </table>
                     </div>
                 </section>
+
+            {/* KPI Statistics */}
+            {summary && (
+                <div className="checkin-stats-grid guest-stats checkin-stats">
+                    <SummaryCard
+                        label={copy("ភ្ញៀវសរុប", "Total guests")}
+                        value={summary.totalGuests}
+                        subtitle={copy("ភ្ញៀវសរុបក្នុងបញ្ជី", "Guests on your list")}
+                        icon={Users}
+                        theme="gold"
+                    />
+                    <SummaryCard
+                        label={copy("បានចូលរួម", "Checked in")}
+                        value={summary.checkedIn}
+                        subtitle={copy("បានកត់ត្រាចូលរួមពិធី", "Recorded as present")}
+                        icon={CheckCircle2}
+                        theme="green"
+                    />
+                    <SummaryCard
+                        label={copy("នៅសល់", "Remaining")}
+                        value={summary.remaining}
+                        subtitle={copy("ភ្ញៀវកំពុងរង់ចាំ", "Guests still expected")}
+                        icon={Clock}
+                        theme="amber"
+                    />
+                    <SummaryCard
+                        label={copy("អត្រាវត្តមាន", "Attendance rate")}
+                        value={turnoutPercentage == null ? '—' : `${turnoutPercentage}%`}
+                        subtitle={`${summary.checkedIn} / ${summary.totalGuests} ${copy("នាក់", "guests")}`}
+                        icon={TrendingUp}
+                        theme="emerald"
+                    />
+                </div>
+            )}
+
+            {completeSummary && !error && <details className="checkin-distribution" onToggle={event => setShowDistribution(event.currentTarget.open)}><summary>{copy('មើលសមាមាត្រវត្តមាន', 'View attendance distribution')}</summary>{showDistribution && <RecordSummary kind="donut"
+                title={copy('ស្ថានភាពវត្តមានភ្ញៀវ', 'Guest check-in status')}
+                description={copy('សរុបបច្ចុប្បន្ន។ រាប់កំណត់ត្រាភ្ញៀវ មិនមែនចំនួនមនុស្ស ឬកៅអី។', 'Current summary counts guest records, rather than people or seats.')}
+                centerLabel={copy('កំណត់ត្រាភ្ញៀវ', 'Guest records')}
+                rows={[{key:'checked',label:copy('បានចូល', 'Checked in'),value:summary.checkedIn},{key:'pending',label:copy('មិនទាន់ចូល', 'Not checked in'),value:summary.remaining}]}
+                selectedKey={statusFilter === 'all' ? undefined : statusFilter} onSelect={key => {setStatusFilter(statusFilter === key ? 'all' : key);setSearch('');}} />}</details>}
+
+            {!canCheckIn && (
+                <div className="checkin-readonly-banner" role="status">
+                    <Lock size={18} aria-hidden="true" />
+                    <span>{copy("មើលតែប៉ុណ្ណោះ — ត្រូវការសិទ្ធិ MANAGE_CHECKIN ដើម្បីស្កេន ឬកត់ត្រាវត្តមាន។", "Read-only attendance view — MANAGE_CHECKIN permission is required to record or undo attendance.")}</span>
+                </div>
+            )}
+
+            {error && <AccessFailureState error={failure || error} feature="QR_CHECK_IN" permission="MANAGE_CHECKIN" />}
+
+            {/* Live Camera Scanner */}
+            <QrCameraScanner onScan={handleCameraScan} disabled={saving || !canCheckIn} />
+
+            {/* Main Workstation 2-Columns */}
             </section>
 
             {/* Checked-In History Feed */}
             <section className="guest-table-panel checkin-list checkin-panel-card" style={{ marginTop: "24px" }}>
                 <div className="checkin-panel-header">
                     <h2 className="checkin-panel-title">
-                        <CheckCircle2 size={20} color="#059669" /> {uiCopy("ភ្ញៀវដែលបានកត់ត្រាវត្តមាន", "Checked-in guests")}
+                        <CheckCircle2 size={20} color="var(--ui-theme-success, #059669)" /> {uiCopy("ភ្ញៀវដែលបានកត់ត្រាវត្តមាន", "Checked-in guests")}
                     </h2>
-                    <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--ui-success)", background: "rgba(16, 185, 129, 0.12)", padding: "3px 12px", borderRadius: "999px" }}>
+                    <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "var(--ui-theme-success, #059669)", background: "var(--ui-theme-success-soft, rgba(16, 185, 129, 0.12))", padding: "3px 12px", borderRadius: "999px" }}>
                         {uiCopy("សរុប", "Total")} {checkIns.length} {uiCopy("នាក់", "people")}
                     </span>
                 </div>
@@ -598,7 +649,7 @@ export default function InvitationCheckInPage() {
                             {checkIns.map((item) => (
                                 <tr key={item.id}>
                                     <td>
-                                        <div style={{ fontWeight: 700, color: "#1f2421" }}>
+                                        <div style={{ fontWeight: 700, color: "var(--app-ink, #1f2421)" }}>
                                             {item.guestName || uiCopy("ភ្ញៀវ", "Guest")}
                                             {item.tableNumber && (
                                                 <span className="checkin-tag-pill table" style={{ marginLeft: "8px" }}>
@@ -607,12 +658,12 @@ export default function InvitationCheckInPage() {
                                             )}
                                         </div>
                                         {item.giftAmount && (
-                                            <div style={{ fontSize: "0.8rem", color: "#0f766e", fontWeight: 700, marginTop: "2px" }}>
+                                            <div style={{ fontSize: "0.8rem", color: "var(--ui-theme-success, #0f766e)", fontWeight: 700, marginTop: "2px" }}>
                                                 {uiCopy("🎁 ចងដៃ៖", "🎁 Gift:")} {item.giftAmount} {item.giftCurrency || "USD"}
                                             </div>
                                         )}
                                         {item.note && (
-                                            <div style={{ fontSize: "0.78rem", color: "#5c4f3d", marginTop: "2px" }}>
+                                            <div style={{ fontSize: "0.78rem", color: "var(--app-muted, #5c4f3d)", marginTop: "2px" }}>
                                                 📝 {item.note}
                                             </div>
                                         )}
@@ -625,16 +676,16 @@ export default function InvitationCheckInPage() {
                                                 borderRadius: "6px",
                                                 fontSize: "0.74rem",
                                                 fontWeight: 600,
-                                                background: item.source?.includes("Camera") ? "#ecfdf5" : "#f7f1e6",
-                                                color: item.source?.includes("Camera") ? "#0f766e" : "#78664f",
-                                                border: item.source?.includes("Camera") ? "1px solid #a7f3d0" : "1px solid #ebdcc8",
+                                                background: item.source?.includes("Camera") ? "var(--ui-theme-success-soft, #ecfdf5)" : "var(--app-subtle, #f7f1e6)",
+                                                color: item.source?.includes("Camera") ? "var(--ui-theme-success, #0f766e)" : "var(--app-muted, #78664f)",
+                                                border: "1px solid var(--app-border)",
                                             }}
                                         >
                                             {item.source || "Manual"}
                                         </span>
                                     </td>
                                     <td>
-                                        <div style={{ fontSize: "0.82rem", color: "#1f2421", fontWeight: 600 }}>
+                                        <div style={{ fontSize: "0.82rem", color: "var(--app-ink, #1f2421)", fontWeight: 600 }}>
                                             {item.checkedInAt
                                                 ? new Intl.DateTimeFormat(en ? "en" : "km", {
                                                       dateStyle: "medium",
@@ -644,34 +695,25 @@ export default function InvitationCheckInPage() {
                                         </div>
                                     </td>
                                     <td style={{ textAlign: "right" }}>
-                                        <button
-                                            type="button"
-                                            onClick={() => undoCheckIn(item)}
-                                            title={uiCopy("ដកការកត់ត្រាវត្តមានវិញ", "Undo check-in")}
-                                            style={{
-                                                border: "1px solid #fed7aa",
-                                                background: "#fff7ed",
-                                                color: "#c2410c",
-                                                borderRadius: "6px",
-                                                padding: "4px 8px",
-                                                fontSize: "0.74rem",
-                                                fontWeight: 600,
-                                                cursor: "pointer",
-                                                display: "inline-flex",
-                                                alignItems: "center",
-                                                gap: "3px",
-                                            }}
-                                        >
-                                            <RotateCcw size={12} /> {uiCopy("ដកចេញ", "Remove")}
-                                        </button>
+                                        {canCheckIn && (
+                                            <button
+                                                type="button"
+                                                className="checkin-undo-btn"
+                                                disabled={saving}
+                                                onClick={() => undoCheckIn(item)}
+                                                title={uiCopy("ដកការកត់ត្រាវត្តមានវិញ", "Undo check-in")}
+                                            >
+                                                <RotateCcw size={12} aria-hidden="true" /> {uiCopy("ដកចេញ", "Remove")}
+                                            </button>
+                                        )}
                                     </td>
                                 </tr>
                             ))}
                             {!checkIns.length && (
                                 <tr>
-                                    <td colSpan="4" style={{ textAlign: "center", padding: "36px 16px", color: "#64748b" }}>
+                                    <td colSpan="4" style={{ textAlign: "center", padding: "36px 16px", color: "var(--app-muted, #64748b)" }}>
                                         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "8px" }}>
-                                            <Clock size={28} color="#cbd5e1" />
+                                            <Clock size={28} color="var(--app-muted, #cbd5e1)" />
                                             <span>{uiCopy("មិនទាន់មានការកត់ត្រាវត្តមានទេ។", "No check-ins yet.")}</span>
                                         </div>
                                     </td>
@@ -684,12 +726,13 @@ export default function InvitationCheckInPage() {
 
             {/* Instant Celebration & Seating Pop-up Modal */}
             {celebrationData && (
-                <Modal isOpen onClose={handleSaveCelebrationAndClose} showHeader={false} ariaLabel={copy("កត់ត្រាវត្តមាន", "Check-in details")} closeOnBackdropClick={false} closeOnEscape={false} className="checkin-accessible-modal">
+                <Modal isOpen onClose={dismissCelebration} showHeader={false} ariaLabel={copy("កត់ត្រាវត្តមាន", "Check-in details")} closeOnBackdropClick={false} closeDisabled={saving} className="checkin-accessible-modal">
                     <div className="checkin-modal" onClick={(e) => e.stopPropagation()}>
                         <button
                             type="button"
                             className="checkin-modal-x"
-                            onClick={handleSaveCelebrationAndClose}
+                            onClick={dismissCelebration}
+                            disabled={saving}
                             aria-label={copy("បិទ", "Close")}
                         >
                             <X size={18} />
@@ -701,18 +744,15 @@ export default function InvitationCheckInPage() {
                             </h3>
 
                             <div style={{ textAlign: "center", margin: "14px 0 16px" }}>
-                                <div style={{ fontSize: "1.45rem", fontWeight: 800, color: "#2a1f10" }}>
+                                <div className="checkin-celebration-guest">
                                     {celebrationData.guestName}
                                 </div>
-                                <p style={{ margin: "4px 0 0", fontSize: "0.85rem", color: "#8c7a65" }}>
-                                    {uiCopy("សូមស្វាគមន៍វត្តមានក្នុងពិធីមង្គលការដ៏សិរីសួស្តី", "Welcome to our wedding celebration")}
-                                </p>
                             </div>
 
                             <div className="checkin-table-display-card">
                                 <div className="checkin-table-label">{copy("កន្លែងអង្គុយ", "Seating table")}</div>
-                                <div className="checkin-table-number-huge">
-                                    {celebrationData.tableNumber ? `តុលេខ ${celebrationData.tableNumber}` : uiCopy("តុភ្ញៀវកិត្តិយស", "VIP table")}
+                                <div className={celebrationData.tableNumber ? "checkin-table-number-huge" : "checkin-table-unassigned"}>
+                                    {celebrationData.tableNumber ? copy(`តុលេខ ${celebrationData.tableNumber}`, `Table ${celebrationData.tableNumber}`) : copy("មិនមានតុដែលបានកំណត់", "No table assigned")}
                                 </div>
                                 <div className="checkin-meta-tags">
                                     {celebrationData.groupName && (
@@ -729,6 +769,10 @@ export default function InvitationCheckInPage() {
                                 <div className="checkin-gift-title">
                                     <Gift size={16} /> {copy("កត់ត្រាចងដៃ", "Record a gift")}
                                 </div>
+                                {celebrationGiftError && <p className="checkin-gift-error" role="alert">
+                                    {copy("វត្តមានត្រូវបានកត់ត្រារួចហើយ។ សូមពិនិត្យបញ្ជីចំណងដៃមុនព្យាយាមម្ដងទៀត។", "Attendance is recorded. Check the gift ledger before retrying.")}
+                                    {" "}{celebrationGiftError}
+                                </p>}
                                 <div className="checkin-gift-row">
                                     <input aria-label={copy("ចំនួនចងដៃ", "Gift amount")}
                                         type="number"
@@ -911,6 +955,6 @@ export default function InvitationCheckInPage() {
                     </div>
                 </Modal>
             )}
-        </div>
+        </main>
     );
 }

@@ -1,61 +1,185 @@
-import { RefreshStatus } from '../../shared/ui/AdminSkeleton';
-import { useMemo, useState } from "react";
-import { ShieldAlert } from "lucide-react";
-import AdminDialog from "../../layouts/components/AdminDialog";
-import { Loading, ErrorState, Empty, Toast } from "../../shared/ui";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import {
+  AlertTriangle,
+  Download,
+  ExternalLink,
+  Eye,
+  FileSearch,
+  RefreshCw,
+  ShieldAlert,
+  ShieldCheck,
+} from "lucide-react";
+import {
+  ActionButton,
+  AdminModal,
+  AdminPageHeader,
+  DetailDrawer,
+  Empty,
+  ErrorState,
+  Loading,
+  SearchInput,
+  Toast,
+} from "../../shared/ui";
+import { RefreshStatus } from "../../shared/ui/AdminSkeleton";
 import { useResource, useToast } from "../../shared/hooks";
-import { formatDate } from "../../shared/utils";
+import { formatDate, formatDateTime, formatMoney } from "../../shared/utils";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import adminManagementService from "../../shared/api/adminService";
+import "./payments-workspace.css";
 
-const ABA_PAYWAY_STATIC_LINK = "https://pay.ababank.com/oRF8/vx2dp884";
+const emptyBankRecord = {
+  reference: "",
+  amount: "",
+  currency: "",
+  merchant: "",
+  notes: "",
+  successfulAndUnreversed: false,
+};
 
 function money(amount, currency = "USD") {
   if (amount === null || amount === undefined || amount === "") return "—";
   const num = Number(amount);
-  const formatted = isNaN(num) ? amount : num.toFixed(2);
-  return `${currency || "USD"} ${formatted}`;
+  if (Number.isNaN(num)) return `${currency || "USD"} ${amount}`;
+  const code = String(currency || "USD").toUpperCase();
+  if (code === "KHR") {
+    return `KHR ${Math.round(num).toLocaleString("en-US")}`;
+  }
+  return `${code} ${num.toFixed(2)}`;
+}
+
+function escapeCsvCell(value) {
+  let str = String(value ?? "");
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
+  return `"${str.replace(/"/g, '""')}"`;
+}
+
+function isSettleable(status) {
+  const normalized = String(status || "").toUpperCase();
+  return normalized.includes("PENDING") || normalized === "REVIEW_REQUIRED" || normalized === "EXPIRED";
+}
+
+function statusBadgeClass(status) {
+  const s = String(status || "").toUpperCase();
+  if (s === "PAID") return "badge-green";
+  if (s.includes("PENDING") || s === "REVIEW_REQUIRED" || s === "QR_CREATED" || s === "CHECKOUT_CREATED") {
+    return "badge-amber";
+  }
+  if (s === "FAILED" || s === "REJECTED") return "badge-red";
+  return "badge-gray";
 }
 
 export default function AdminPaymentsPage() {
   const { lang, t } = useAdminLanguage();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { data, loading, refreshing, error, reload } = useResource(adminManagementService.payments);
-  const [query, setQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("ALL");
+
+  const initialStatus = searchParams.get("status") || "ALL";
+  const initialQuery = searchParams.get("search") || "";
+
+  const [query, setQuery] = useState(initialQuery);
+  const [statusFilter, setStatusFilter] = useState(initialStatus);
+
+  // Side-by-side reconciliation drawer state
+  const [inspectingOrder, setInspectingOrder] = useState(null);
+  const [evidenceState, setEvidenceState] = useState({ loading: false, error: "", data: null });
+
+  // Manual payment verification modal state
   const [verifyingPayment, setVerifyingPayment] = useState(null);
-  const [transactionReference, setTransactionReference] = useState("");
+  const [bankRecord, setBankRecord] = useState(emptyBankRecord);
   const [modalError, setModalError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { toast, show, clear } = useToast();
 
-  const handleOpenVerifyModal = (payment) => {
+  const { toast, show, clear } = useToast();
+  const copy = useCallback((en, km) => (lang === "en" ? en : km), [lang]);
+  const updateBankRecord = (field, value) => setBankRecord((record) => ({ ...record, [field]: value }));
+
+  useEffect(() => {
+    const urlStatus = searchParams.get("status") || "ALL";
+    const urlQuery = searchParams.get("search") || "";
+    setStatusFilter(urlStatus);
+    setQuery(urlQuery);
+  }, [searchParams]);
+
+  const syncFilterUrl = useCallback(
+    (nextStatus, nextQuery) => {
+      const next = new URLSearchParams(searchParams);
+      if (nextStatus && nextStatus !== "ALL") next.set("status", nextStatus);
+      else next.delete("status");
+      if (nextQuery && nextQuery.trim()) next.set("search", nextQuery);
+      else next.delete("search");
+      setSearchParams(next, { replace: true });
+    },
+    [searchParams, setSearchParams]
+  );
+
+  const handleStatusChange = (nextStatus) => {
+    setStatusFilter(nextStatus);
+    syncFilterUrl(nextStatus, query);
+  };
+
+  const handleQueryChange = (nextQuery) => {
+    setQuery(nextQuery);
+    syncFilterUrl(statusFilter, nextQuery);
+  };
+
+  const openReconciliationDrawer = async (payment) => {
+    setInspectingOrder(payment);
+    if (typeof adminManagementService.paymentEvidence !== "function") {
+      setEvidenceState({ loading: false, error: "", data: null });
+      return;
+    }
+    setEvidenceState({ loading: true, error: "", data: null });
+    try {
+      const res = await adminManagementService.paymentEvidence(payment.orderCode);
+      setEvidenceState({ loading: false, error: "", data: res });
+    } catch (err) {
+      setEvidenceState({
+        loading: false,
+        error: err?.message || copy("Could not load detailed evidence", "មិនអាចផ្ទុកភស្តុតាងលម្អិតបានទេ"),
+        data: null,
+      });
+    }
+  };
+
+  const handleOpenVerifyModal = (payment, prefillTxId = "") => {
     setVerifyingPayment(payment);
-    setTransactionReference(payment.paywayTransactionId || "");
+    setBankRecord({
+      ...emptyBankRecord,
+      reference: prefillTxId || "",
+    });
     setModalError("");
   };
 
   const handleManualVerifySubmit = async (e) => {
     e.preventDefault();
     if (!verifyingPayment) return;
-    const trimmedTx = transactionReference.trim();
+    const trimmedTx = bankRecord.reference.trim();
     if (!trimmedTx) {
-      setModalError(lang === "en" ? "Transaction reference is required" : "សូមបញ្ចូលលេខប្រតិបត្តិការ");
+      setModalError(copy("Transaction reference is required", "សូមបញ្ចូលលេខប្រតិបត្តិការ"));
       return;
     }
 
     setIsSubmitting(true);
     setModalError("");
     try {
-      // Invariant: Server-authoritative amount, never fabricate 0.01
       const payload = {
         orderCode: verifyingPayment.orderCode,
         confirmedBy: "admin",
-        itemType: verifyingPayment.itemType || (verifyingPayment.orderCode?.startsWith("SUB") ? "SUBSCRIPTION" : "TEMPLATE"),
+        itemType:
+          verifyingPayment.itemType ||
+          (verifyingPayment.orderCode?.startsWith("SUB") ? "SUBSCRIPTION" : "TEMPLATE"),
         paywayTransactionId: trimmedTx,
+        amount: bankRecord.amount,
+        bankRecord: {
+          currency: bankRecord.currency,
+          merchant: bankRecord.merchant.trim(),
+          notes: bankRecord.notes.trim(),
+          successfulAndUnreversed: bankRecord.successfulAndUnreversed,
+        },
       };
-      if (verifyingPayment.amount != null) {
-        payload.amount = Number(verifyingPayment.amount);
-      }
 
       await adminManagementService.confirmPayment(payload);
 
@@ -65,10 +189,12 @@ export default function AdminPaymentsPage() {
         })
       );
       setVerifyingPayment(null);
-      setTransactionReference("");
+      if (inspectingOrder?.orderCode === verifyingPayment.orderCode) {
+        setInspectingOrder(null);
+      }
       await reload();
     } catch (err) {
-      setModalError(err?.message || (lang === "en" ? "Failed to confirm payment" : "បរាជ័យក្នុងការបញ្ជាក់ការទូទាត់"));
+      setModalError(err?.message || copy("Failed to confirm payment", "បរាជ័យក្នុងការបញ្ជាក់ការទូទាត់"));
     } finally {
       setIsSubmitting(false);
     }
@@ -77,7 +203,6 @@ export default function AdminPaymentsPage() {
   const payments = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (data || []).filter((payment) => {
-      // Status tab filter
       if (statusFilter === "PENDING") {
         const isPending = String(payment.status || "").includes("PENDING") || payment.status === "REVIEW_REQUIRED";
         if (!isPending) return false;
@@ -101,93 +226,163 @@ export default function AdminPaymentsPage() {
         payment.itemType,
         payment.paywayTransactionId,
         payment.payerName,
-      ].filter(Boolean).some((value) => String(value).toLowerCase().includes(q));
+      ]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(q));
     });
   }, [data, query, statusFilter]);
 
   const totals = useMemo(() => {
     const rows = data || [];
+    let paidUsd = 0;
+    let paidKhr = 0;
+    let pendingCount = 0;
+    let paidCount = 0;
+    let failedCount = 0;
+    let reviewCount = 0;
+
+    for (const row of rows) {
+      const status = String(row.status || "").toUpperCase();
+      if (status === "PAID") {
+        paidCount += 1;
+        const val = Number(row.paidAmount ?? row.amount ?? 0);
+        if (!Number.isNaN(val)) {
+          if (String(row.currency || "USD").toUpperCase() === "KHR") paidKhr += val;
+          else paidUsd += val;
+        }
+      } else if (status.includes("PENDING") || status === "REVIEW_REQUIRED") {
+        pendingCount += 1;
+      } else if (["FAILED", "REJECTED", "CANCELLED", "EXPIRED"].includes(status)) {
+        failedCount += 1;
+      }
+
+      if (status === "REVIEW_REQUIRED" || status === "PAID_PENDING_REVIEW") {
+        reviewCount += 1;
+      }
+    }
+
     return {
       total: rows.length,
-      pending: rows.filter((row) => String(row.status || "").includes("PENDING") || row.status === "REVIEW_REQUIRED").length,
-      paid: rows.filter((row) => String(row.status || "") === "PAID").length,
-      failed: rows.filter((row) => ["FAILED", "REJECTED", "CANCELLED", "EXPIRED"].includes(String(row.status || ""))).length,
-      review: rows.filter((row) => row.status === "REVIEW_REQUIRED" || row.status === "PAID_PENDING_REVIEW").length,
+      pending: pendingCount,
+      paid: paidCount,
+      failed: failedCount,
+      review: reviewCount,
+      paidUsd,
+      paidKhr,
     };
   }, [data]);
 
+  const exportCsv = () => {
+    const headers = [
+      "Order Code",
+      "Type",
+      "Item",
+      "Amount",
+      "Currency",
+      "Status",
+      "Provider",
+      "Payer",
+      "Tx Reference",
+      "Created At",
+      "Paid At",
+    ];
+    const csvRows = [
+      headers.map(escapeCsvCell).join(","),
+      ...payments.map((p) =>
+        [
+          p.orderCode,
+          p.itemType || (p.orderCode?.startsWith("SUB") ? "SUBSCRIPTION" : "TEMPLATE"),
+          p.templateName || p.packageName || "",
+          p.amount ?? "",
+          p.currency || "USD",
+          p.status || "",
+          p.provider || "",
+          p.payerName ? `${p.payerName}${p.payerAccountLast3 ? ` (*${p.payerAccountLast3})` : ""}` : "",
+          p.paywayTransactionId || "",
+          p.createdAt || "",
+          p.paidAt || "",
+        ]
+          .map(escapeCsvCell)
+          .join(",")
+      ),
+    ];
+    const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `koupreng-payments-${new Date().toISOString().slice(0, 10)}.csv`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    show(copy("Exported filtered payment ledger CSV", "បាននាំចេញរបាយការណ៍ការទូទាត់ CSV"));
+  };
+
+  const evidenceDetail = evidenceState.data;
+
   return (
-    <div>
+    <div className="payments-workspace space-y-6">
       <RefreshStatus active={refreshing} error={Boolean(error && data)} onRetry={reload} />
-      <div className="page-head">
-        <div>
-          <h2 className="page-title">{t("payments.title", "Payments")}</h2>
-          <p className="page-subtitle">{t("payments.subtitle", "Template and subscription payment orders from the active admin API.")}</p>
+
+      <AdminPageHeader
+        title={t("payments.title", "Payments")}
+        actions={
+          <>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={exportCsv} disabled={payments.length === 0}>
+              <Download size={14} />
+              <span>{copy("Export CSV", "នាំចេញ CSV")}</span>
+            </button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={reload}>
+              <RefreshCw size={14} className={refreshing ? "animate-spin" : ""} />
+              <span>{t("common.refresh", "Refresh")}</span>
+            </button>
+          </>
+        }
+      />
+
+      <div className="payment-overview">
+      <section className="payment-settlement" aria-labelledby="payment-settlement-title">
+        <div className="payment-settlement-heading">
+          <ShieldCheck size={19} aria-hidden="true" />
+          <h2 id="payment-settlement-title">{copy("Settled receipts", "ប្រាក់ទទួលដែលបានផ្ទៀងផ្ទាត់")}</h2>
         </div>
-        <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-          <a
-            href={ABA_PAYWAY_STATIC_LINK}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-ghost"
-            style={{ display: "inline-flex", alignItems: "center", gap: "6px", textDecoration: "none" }}
-          >
-            <span>🔗 ABA Pay Link</span>
-          </a>
-          <button type="button" className="btn btn-ghost" onClick={reload}>
-            {t("common.refresh", "Refresh")}
-          </button>
+        <dl>
+          <div>
+            <dt>USD</dt>
+            <dd>{data ? formatMoney(totals.paidUsd, "USD") : "—"}</dd>
+          </div>
+          <div>
+            <dt>KHR</dt>
+            <dd>{data ? <>{Math.round(Number(totals.paidKhr || 0)).toLocaleString("en-US")} <span style={{ fontFamily: "var(--font-sans)" }}>៛</span></> : "—"}</dd>
+          </div>
+        </dl>
+      </section>
+      <section className="payment-order-queue" aria-labelledby="payment-orders-title">
+        <h2 id="payment-orders-title">{copy("Order queue", "ជួរបញ្ជាទិញ")}</h2>
+        <div className="payment-state-list" role="group" aria-label={t("payments.statusFilters", "Filter payments by status")}>
+          {[
+            ["ALL", copy("All orders", "បញ្ជាទិញទាំងអស់"), totals.total],
+            ["REVIEW", copy("Review required", "ត្រូវការផ្ទៀងផ្ទាត់"), totals.review],
+            ["PENDING", copy("Pending", "កំពុងរង់ចាំ"), totals.pending],
+            ["PAID", copy("Paid", "បានទូទាត់"), totals.paid],
+            ["FAILED", copy("Failed / expired", "បរាជ័យ / ផុតកំណត់"), totals.failed],
+          ].map(([value, label, total]) => <button type="button" key={value}
+            aria-pressed={statusFilter === value} onClick={() => handleStatusChange(value)}>
+            <span>{label}</span><strong>{total}</strong>
+          </button>)}
         </div>
+      </section>
       </div>
 
-      <section className="admin-feature-grid">
-        <article className="admin-feature-card">
-          <span>{t("payments.statTotal", "Total")}</span>
-          <strong>{totals.total}</strong>
-        </article>
-        <article className="admin-feature-card">
-          <span>{t("payments.statPending", "Pending")}</span>
-          <strong>{totals.pending}</strong>
-        </article>
-        <article className="admin-feature-card">
-          <span>{t("payments.statPaid", "Paid")}</span>
-          <strong>{totals.paid}</strong>
-        </article>
-        <article className="admin-feature-card">
-          <span>{t("payments.statFailed", "Failed")}</span>
-          <strong>{totals.failed}</strong>
-        </article>
-      </section>
-
-      <section className="card">
-        <div className="toolbar" style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center", justifyContent: "space-between" }}>
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label={t("payments.statusFilters", "Filter payments by status")}>
-            {[
-              ["ALL", lang === "en" ? `All (${totals.total})` : `ទាំងអស់ (${totals.total})`],
-              ["PENDING", lang === "en" ? `Pending (${totals.pending})` : `កំពុងរង់ចាំ (${totals.pending})`],
-              ["REVIEW", lang === "en" ? `Review Required (${totals.review})` : `ត្រូវការផ្ទៀងផ្ទាត់ (${totals.review})`],
-              ["PAID", lang === "en" ? `Paid (${totals.paid})` : `បានទូទាត់ (${totals.paid})`],
-              ["FAILED", lang === "en" ? `Failed / Expired (${totals.failed})` : `បរាជ័យ / ផុតកំណត់ (${totals.failed})`],
-            ].map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                aria-selected={statusFilter === value}
-                className={`btn btn-sm ${statusFilter === value ? "btn-primary" : "btn-ghost"}`}
-                onClick={() => setStatusFilter(value)}
-              >
-                {label}
-              </button>
-            ))}
+      <section className="card space-y-4">
+        <div className="toolbar flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <h2>{copy("Matching transactions", "ប្រតិបត្តិការដែលត្រូវគ្នា")}</h2>
+          <div className="w-full lg:w-72">
+            <SearchInput
+              value={query}
+              onChange={(val) => handleQueryChange(typeof val === "string" ? val : val?.target?.value ?? "")}
+              onClear={() => handleQueryChange("")}
+              placeholder={t("payments.searchPlaceholder", "Search payments...")}
+            />
           </div>
-          <input
-            className="text-input"
-            style={{ maxWidth: "260px" }}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={t("payments.searchPlaceholder", "Search payments...")}
-          />
         </div>
 
         {loading ? (
@@ -195,7 +390,7 @@ export default function AdminPaymentsPage() {
         ) : error && !data ? (
           <ErrorState onRetry={reload} />
         ) : payments.length === 0 ? (
-          <Empty label={t("payments.empty", "រកមិនឃើញទិន្នន័យការទូទាត់ទេ")} />
+          <Empty label={t("payments.empty", copy("No matching payment orders found", "រកមិនឃើញទិន្នន័យការទូទាត់ទេ"))} />
         ) : (
           <div className="table-wrap" tabIndex={0} role="region" aria-label={t("payments.title", "Payments")}>
             <table className="data">
@@ -207,173 +402,541 @@ export default function AdminPaymentsPage() {
                   <th>{t("payments.colAmount", "Amount")}</th>
                   <th>{t("payments.colStatus", "Status")}</th>
                   <th>{t("payments.colMethod", "Provider")}</th>
-                  <th>{lang === "en" ? "Payer / Reference" : "អ្នកបង់ / លេខកូដ"}</th>
-                  <th>{lang === "en" ? "Created" : "បង្កើត"}</th>
-                  <th>{lang === "en" ? "Paid" : "ទូទាត់"}</th>
+                  <th>{copy("Payer / Reference", "អ្នកបង់ / លេខកូដ")}</th>
+                  <th>{copy("Created", "បង្កើត")}</th>
+                  <th>{copy("Paid", "ទូទាត់")}</th>
                   <th>{t("payments.colActions", "Action")}</th>
                 </tr>
               </thead>
               <tbody>
-                {payments.map((payment) => (
-                  <tr key={payment.orderCode}>
-                    <td><strong className="font-mono">{payment.orderCode || "—"}</strong></td>
-                    <td>{payment.templateName || payment.packageName || "—"}</td>
-                    <td>{payment.itemType || (payment.orderCode?.startsWith("SUB") ? "SUBSCRIPTION" : "TEMPLATE")}</td>
-                    <td>{money(payment.amount, payment.currency)}</td>
-                    <td>
-                      <span className={`badge ${payment.status === "PAID" ? "badge-green" : String(payment.status || "").includes("PENDING") || payment.status === "REVIEW_REQUIRED" ? "badge-amber" : "badge-gray"}`}>
-                        {payment.status || "—"}
-                      </span>
-                    </td>
-                    <td>{payment.provider || "—"}</td>
-                    <td>
-                      <div className="text-xs">
-                        {payment.payerName && <span className="font-medium">{payment.payerName}</span>}
-                        {payment.payerAccountLast3 && <span className="text-slate-500 font-mono"> (*{payment.payerAccountLast3})</span>}
-                        {payment.paywayTransactionId && (
-                          <div className="font-mono text-[11px] text-slate-500 truncate max-w-[140px]" title={payment.paywayTransactionId}>
-                            Tx: {payment.paywayTransactionId}
-                          </div>
-                        )}
-                        {!payment.payerName && !payment.paywayTransactionId && "—"}
-                      </div>
-                    </td>
-                    <td>{formatDate(payment.createdAt)}</td>
-                    <td>{formatDate(payment.paidAt)}</td>
-                    <td>
-                      {String(payment.status || "").includes("PENDING") || payment.status === "REVIEW_REQUIRED" ? (
+                {payments.map((payment) => {
+                  const settleable = isSettleable(payment.status);
+                  return (
+                    <tr key={payment.orderCode}>
+                      <td>
                         <button
                           type="button"
-                          className="btn btn-primary btn-sm"
-                          onClick={() => handleOpenVerifyModal(payment)}
-                          style={{ padding: "4px 10px", fontSize: "0.8rem", cursor: "pointer" }}
+                          onClick={() => openReconciliationDrawer(payment)}
+                          className="font-mono font-bold text-[var(--ka-accent)] hover:underline cursor-pointer text-left"
                         >
-                          {t("payments.confirmBtn", "Confirm")}
+                          {payment.orderCode || "—"}
                         </button>
-                      ) : (
-                        <span style={{ color: "#888", fontSize: "0.8rem" }}>—</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td>{payment.templateName || payment.packageName || "—"}</td>
+                      <td>
+                        <span className="font-mono text-xs text-[var(--ui-theme-muted)]">
+                          {payment.itemType || (payment.orderCode?.startsWith("SUB") ? "SUBSCRIPTION" : "TEMPLATE")}
+                        </span>
+                      </td>
+                      <td className="font-mono font-semibold whitespace-nowrap">
+                        {money(payment.amount, payment.currency)}
+                      </td>
+                      <td>
+                        <span className={`badge ${statusBadgeClass(payment.status)}`}>{payment.status || "—"}</span>
+                      </td>
+                      <td className="text-xs text-[var(--ui-theme-muted)] max-w-[140px] truncate" title={payment.provider || ""}>
+                        {payment.provider || "—"}
+                      </td>
+                      <td>
+                        <div className="text-xs">
+                          {payment.payerName && <span className="font-medium">{payment.payerName}</span>}
+                          {payment.payerAccountLast3 && (
+                            <span className="font-mono text-[var(--ui-theme-muted)]"> (*{payment.payerAccountLast3})</span>
+                          )}
+                          {payment.paywayTransactionId && (
+                            <div
+                              className="font-mono text-[11px] text-[var(--ui-theme-muted)] truncate max-w-[140px]"
+                              title={payment.paywayTransactionId}
+                            >
+                              Tx: {payment.paywayTransactionId}
+                            </div>
+                          )}
+                          {!payment.payerName && !payment.paywayTransactionId && "—"}
+                        </div>
+                      </td>
+                      <td className="whitespace-nowrap text-xs">{formatDate(payment.createdAt, lang)}</td>
+                      <td className="whitespace-nowrap text-xs">{formatDate(payment.paidAt, lang)}</td>
+                      <td>
+                        <div className="row-actions">
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => openReconciliationDrawer(payment)}
+                            title={copy("Inspect reconciliation evidence", "ពិនិត្យភស្តុតាងផ្ទៀងផ្ទាត់")}
+                          >
+                            <Eye size={13} />
+                            <span>{copy("Inspect", "ពិនិត្យ")}</span>
+                          </button>
+                          {settleable && (
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              onClick={() => handleOpenVerifyModal(payment)}
+                            >
+                              {t("payments.confirmBtn", "Confirm Payment")}
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
       </section>
 
-      {/* Manual Payment Verification Modal */}
-      {verifyingPayment && (
-        <AdminDialog
-          label={lang === "en" ? "Manual Payment Verification" : "ផ្ទៀងផ្ទាត់ការទូទាត់ដោយដៃ"}
-          onClose={() => !isSubmitting && setVerifyingPayment(null)}
-          className="w-full max-w-lg p-0 rounded-2xl bg-transparent border-none"
-        >
-          <div
-            className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-[#151518]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start gap-4">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 border border-amber-500/20 dark:bg-amber-500/20 dark:text-amber-400">
-                <ShieldAlert size={22} />
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-2">
-                  <h3 id="verify-modal-title" className="text-base font-bold text-slate-900 dark:text-zinc-100">
-                    {lang === "en" ? "Manual Payment Verification" : "ផ្ទៀងផ្ទាត់ការទូទាត់ដោយដៃ"}
-                  </h3>
-                  <span className="text-[10px] font-bold text-amber-800 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
-                    Privileged
-                  </span>
+      {/* Side-by-side Payment Reconciliation & Evidence Drawer */}
+      <DetailDrawer
+        open={Boolean(inspectingOrder)}
+        onClose={() => setInspectingOrder(null)}
+        title={inspectingOrder ? `${copy("Reconcile", "ផ្ទៀងផ្ទាត់")} · ${inspectingOrder.orderCode}` : ""}
+        subtitle={
+          inspectingOrder
+            ? `${inspectingOrder.templateName || inspectingOrder.packageName || "Order"} · ${money(
+                inspectingOrder.amount,
+                inspectingOrder.currency
+              )}`
+            : ""
+        }
+        footer={
+          inspectingOrder && isSettleable(inspectingOrder.status) ? (
+            <>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setInspectingOrder(null)}>
+                {t("common.close", "Close")}
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => handleOpenVerifyModal(inspectingOrder)}
+              >
+                <ShieldCheck size={14} />
+                <span>{copy("Open Manual Verification", "បើកការផ្ទៀងផ្ទាត់ដោយដៃ")}</span>
+              </button>
+            </>
+          ) : null
+        }
+      >
+        {inspectingOrder && (
+          <div className="space-y-5 text-sm">
+            {/* Competing Order Risk Alert */}
+            {evidenceDetail && evidenceDetail.competingPendingCount > 0 && (
+              <div
+                role="status"
+                className="rounded-[var(--ka-radius-md)] border border-[color-mix(in_srgb,var(--ui-theme-warning)_35%,transparent)] bg-[var(--ui-theme-warning-soft)] p-3.5 text-xs text-[var(--ui-theme-warning)] flex items-start gap-2.5"
+              >
+                <AlertTriangle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
+                <div>
+                  <strong className="block font-semibold">
+                    {copy(
+                      `${evidenceDetail.competingPendingCount} competing pending order(s) at this exact amount`,
+                      `មានការបញ្ជាទិញរង់ចាំចំនួន ${evidenceDetail.competingPendingCount} ទៀតដែលមានទឹកប្រាក់ដូចគ្នា`
+                    )}
+                  </strong>
+                  <p className="mt-0.5 opacity-90">
+                    {copy(
+                      "Verify payer last 3 ABA digits, payer name, and exact bank timestamp before manual confirmation.",
+                      "សូមផ្ទៀងផ្ទាត់លេខគណនី ABA ៣ ខ្ទង់ចុងក្រោយ ឈ្មោះអ្នកបង់ និងម៉ោងធនាគារជាក់លាក់មុនបញ្ជាក់។"
+                    )}
+                  </p>
                 </div>
-                <p className="mt-1 text-xs text-slate-500 dark:text-zinc-400">
-                  {lang === "en"
-                    ? "Verify bank evidence before settling this order manually."
-                    : "សូមពិនិត្យមើលភស្តុតាងធនាគារមុននឹងបញ្ជាក់ការទូទាត់ដោយដៃ។"}
-                </p>
               </div>
+            )}
+
+            {/* Order Summary Card */}
+            <div className="rounded-xl border border-[var(--ui-theme-border)] bg-[var(--ui-theme-raised)] p-4 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-[var(--ui-theme-muted)]">
+                  {copy("Order Summary", "សង្ខេបការបញ្ជាទិញ")}
+                </span>
+                <span className={`badge ${statusBadgeClass(inspectingOrder.status)}`}>{inspectingOrder.status}</span>
+              </div>
+
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs pt-1">
+                <div>
+                  <dt className="text-[var(--ui-theme-muted)]">{copy("Order Code", "លេខកូដបញ្ជាទិញ")}</dt>
+                  <dd className="font-mono font-bold mt-0.5">{inspectingOrder.orderCode}</dd>
+                </div>
+                <div>
+                  <dt className="text-[var(--ui-theme-muted)]">{copy("Authoritative Amount", "ចំនួនទឹកប្រាក់ផ្លូវការ")}</dt>
+                  <dd className="font-mono font-bold text-[var(--ui-theme-primary)] mt-0.5">
+                    {money(inspectingOrder.amount, inspectingOrder.currency)}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[var(--ui-theme-muted)]">{copy("Customer", "អតិថិជន")}</dt>
+                  <dd className="mt-0.5">
+                    {evidenceDetail?.customerId ? (
+                      <Link
+                        to={`/users/${evidenceDetail.customerId}`}
+                        className="font-semibold text-[var(--ui-theme-primary)] hover:underline inline-flex items-center gap-1"
+                      >
+                        <span>{evidenceDetail.customerName || evidenceDetail.customerEmail}</span>
+                        <ExternalLink size={11} />
+                      </Link>
+                    ) : (
+                      <span>{evidenceDetail?.customerName || inspectingOrder.payerName || "—"}</span>
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-[var(--ui-theme-muted)]">{copy("Provider", "អ្នកផ្តល់សេវា")}</dt>
+                  <dd className="font-mono mt-0.5 truncate">{inspectingOrder.provider || "—"}</dd>
+                </div>
+                <div>
+                  <dt className="text-[var(--ui-theme-muted)]">{copy("Created At", "បង្កើតនៅ")}</dt>
+                  <dd className="mt-0.5">{formatDateTime(inspectingOrder.createdAt, lang)}</dd>
+                </div>
+                <div>
+                  <dt className="text-[var(--ui-theme-muted)]">{copy("Expires / Paid At", "ផុតកំណត់ / បង់នៅ")}</dt>
+                  <dd className="mt-0.5">
+                    {inspectingOrder.paidAt
+                      ? formatDateTime(inspectingOrder.paidAt, lang)
+                      : formatDateTime(inspectingOrder.expiresAt, lang)}
+                  </dd>
+                </div>
+              </dl>
             </div>
 
+            {/* Claimant vs Matched Evidence */}
+            {evidenceState.loading ? (
+              <Loading />
+            ) : evidenceState.error ? (
+              <div className="rounded-[var(--ka-radius-md)] border border-[color-mix(in_srgb,var(--ui-theme-danger)_35%,transparent)] bg-[var(--ui-theme-danger-soft)] p-3 text-xs text-[var(--ui-theme-danger)]">
+                {evidenceState.error}
+              </div>
+            ) : evidenceDetail ? (
+              <>
+                <div className="rounded-xl border border-[var(--ui-theme-border)] bg-[var(--ui-theme-surface)] p-4 space-y-3">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ui-theme-muted)] flex items-center gap-1.5">
+                    <FileSearch size={14} />
+                    <span>{copy("Claimant vs Official Bank Evidence", "ភស្តុតាងអ្នកបង់ប្រាក់ និងធនាគារ")}</span>
+                  </h3>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div className="rounded-lg bg-[var(--ui-theme-raised)] p-3 border border-[var(--ui-theme-border-subtle)] space-y-1">
+                      <div className="font-semibold text-[var(--ui-theme-muted)]">
+                        {copy("Customer Claim (Untrusted Input)", "ព័ត៌មានអ្នកប្រើប្រាស់បញ្ចូល")}
+                      </div>
+                      <div>
+                        {copy("Payer Name:", "ឈ្មោះ៖")}{" "}
+                        <strong>{evidenceDetail.claimantPayerName || "—"}</strong>
+                      </div>
+                      <div>
+                        {copy("ABA Last 3:", "ABA ៣ ខ្ទង់៖")}{" "}
+                        <strong className="font-mono">
+                          {evidenceDetail.claimantLast3 ? `*${evidenceDetail.claimantLast3}` : "—"}
+                        </strong>
+                      </div>
+                      <div>
+                        {copy("Note:", "ចំណាំ៖")} <span>{evidenceDetail.paymentNote || "—"}</span>
+                      </div>
+                    </div>
+
+                    <div className="rounded-lg bg-[var(--ui-theme-raised)] p-3 border border-[var(--ui-theme-border-subtle)] space-y-1">
+                      <div className="font-semibold text-[var(--ui-theme-muted)]">
+                        {copy("Recorded Settlement / Audit", "កំណត់ត្រាផ្ទៀងផ្ទាត់ផ្លូវការ")}
+                      </div>
+                      <div>
+                        {copy("Tx ID:", "លេខប្រតិបត្តិការ៖")}{" "}
+                        <strong className="font-mono">{evidenceDetail.paywayTransactionId || "—"}</strong>
+                      </div>
+                      <div>
+                        {copy("Source:", "ប្រភព៖")}{" "}
+                        <strong>{evidenceDetail.confirmSource || "—"}</strong>
+                      </div>
+                      <div>
+                        {copy("Confirmed By:", "បញ្ជាក់ដោយ៖")}{" "}
+                        <span>{evidenceDetail.confirmedBy || "—"}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {evidenceDetail.matchedEvidence && (
+                    <div className="rounded-[var(--ka-radius-md)] border border-[color-mix(in_srgb,var(--ui-theme-success)_30%,transparent)] bg-[var(--ui-theme-success-soft)] p-3 text-xs space-y-1">
+                      <div className="flex items-center justify-between">
+                        <strong className="text-[var(--ui-theme-success)]">
+                          {copy("Linked payment_evidence Record", "កំណត់ត្រាភស្តុតាងទូទាត់ដែលភ្ជាប់")}
+                        </strong>
+                        <span className="badge badge-green">{evidenceDetail.matchedEvidence.outcome}</span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 pt-1">
+                        <span>
+                          {copy("Method:", "វិធីសាស្ត្រ៖")} {evidenceDetail.matchedEvidence.verificationMethod || "—"}
+                        </span>
+                        <span>
+                          {copy("Trusted Bot:", "Bot គួរឱ្យទុកចិត្ត៖")}{" "}
+                          {evidenceDetail.matchedEvidence.trusted ? "YES" : "NO"}
+                        </span>
+                        <span>
+                          {copy("Merchant:", "ពាណិជ្ជករ៖")} {evidenceDetail.matchedEvidence.verifiedMerchant || "—"}
+                        </span>
+                        <span>
+                          {copy("Payer:", "អ្នកបង់៖")} {evidenceDetail.matchedEvidence.payerName || "—"}{" "}
+                          {evidenceDetail.matchedEvidence.payerLast3 ? `(*${evidenceDetail.matchedEvidence.payerLast3})` : ""}
+                        </span>
+                      </div>
+                      {evidenceDetail.matchedEvidence.verificationNotes && (
+                        <p className="pt-1 text-[var(--ui-theme-muted)]">
+                          {copy("Notes:", "កំណត់ចំណាំ៖")} {evidenceDetail.matchedEvidence.verificationNotes}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {evidenceDetail.rawTelegramMessage && (
+                    <div className="space-y-1">
+                      <span className="text-[11px] font-semibold text-[var(--ui-theme-muted)]">
+                        {copy("Raw ABA / Telegram Source Excerpt", "សារដើមពី ABA / Telegram")}
+                      </span>
+                      <pre className="whitespace-pre-wrap break-words rounded-lg bg-[var(--ui-theme-raised)] border border-[var(--ui-theme-border)] p-2.5 text-[11px] font-mono">
+                        {evidenceDetail.rawTelegramMessage}
+                      </pre>
+                    </div>
+                  )}
+                </div>
+
+                {/* Candidate Bank Signals Matching Amount + Currency */}
+                <div className="rounded-xl border border-[var(--ui-theme-border)] bg-[var(--ui-theme-surface)] p-4 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ui-theme-muted)]">
+                      {copy("Candidate Bank Alerts (Exact Amount & Currency)", "សារធនាគារដែលមានចំនួនទឹកប្រាក់ដូចគ្នា")}
+                    </h3>
+                    <span className="text-xs font-mono text-[var(--ui-theme-muted)]">
+                      {evidenceDetail.candidateSignals?.length || 0}
+                    </span>
+                  </div>
+
+                  {!evidenceDetail.candidateSignals || evidenceDetail.candidateSignals.length === 0 ? (
+                    <p className="text-xs text-[var(--ui-theme-muted)]">
+                      {copy(
+                        "No payment_evidence alerts recorded yet for this exact amount & currency.",
+                        "មិនទាន់មានសារភស្តុតាងទូទាត់សម្រាប់ទឹកប្រាក់នេះនៅឡើយទេ។"
+                      )}
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {evidenceDetail.candidateSignals.map((sig) => (
+                        <div
+                          key={sig.transactionId}
+                          className="rounded-lg border border-[var(--ui-theme-border)] bg-[var(--ui-theme-raised)] p-2.5 text-xs flex flex-wrap items-center justify-between gap-2"
+                        >
+                          <div className="space-y-0.5 min-w-0">
+                            <div className="font-mono font-bold truncate">{sig.transactionId}</div>
+                            <div className="text-[var(--ui-theme-muted)]">
+                              {sig.payerName || "Unknown Payer"}{" "}
+                              {sig.payerLast3 ? `(*${sig.payerLast3})` : ""} · {sig.outcome}
+                              {sig.linkedOrderCode ? ` · Order: ${sig.linkedOrderCode}` : ""}
+                            </div>
+                          </div>
+                          {isSettleable(inspectingOrder.status) && !sig.linkedOrderCode && (
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              onClick={() => handleOpenVerifyModal(inspectingOrder, sig.transactionId)}
+                            >
+                              {copy("Use Tx ID", "ប្រើលេខប្រតិបត្តិការនេះ")}
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : null}
+          </div>
+        )}
+      </DetailDrawer>
+
+      {/* Manual Payment Verification Modal */}
+      <AdminModal
+        open={Boolean(verifyingPayment)}
+        onClose={() => !isSubmitting && setVerifyingPayment(null)}
+        title={lang === "en" ? "Manual Payment Verification" : "ផ្ទៀងផ្ទាត់ការទូទាត់ដោយដៃ"}
+        subtitle={
+          lang === "en"
+            ? "Verify bank evidence before settling this order manually."
+            : "សូមពិនិត្យមើលភស្តុតាងធនាគារមុននឹងបញ្ជាក់ការទូទាត់ដោយដៃ។"
+        }
+        icon={ShieldAlert}
+        badge={
+          <span className="rounded-[var(--ka-radius-xs)] border border-[color-mix(in_srgb,var(--ui-theme-warning)_32%,transparent)] bg-[var(--ui-theme-warning-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--ui-theme-warning)]">
+            {lang === "en" ? "Privileged" : "សិទ្ធិពិសេស"}
+          </span>
+        }
+        size="standard"
+        busy={isSubmitting}
+        footer={
+          <>
+            <ActionButton
+              variant="ghost"
+              disabled={isSubmitting}
+              onClick={() => setVerifyingPayment(null)}
+            >
+              {t("common.cancel", "Cancel")}
+            </ActionButton>
+            <button
+              type="submit"
+              form="manual-payment-verify-form"
+              className="btn btn-primary"
+              disabled={isSubmitting || !bankRecord.successfulAndUnreversed}
+            >
+              {isSubmitting
+                ? lang === "en"
+                  ? "Verifying..."
+                  : "កំពុងផ្ទៀងផ្ទាត់..."
+                : lang === "en"
+                ? "Confirm & Settle Order"
+                : "បញ្ជាក់ការទូទាត់"}
+            </button>
+          </>
+        }
+      >
+        {verifyingPayment && (
+          <div className="space-y-4">
             {modalError && (
-              <div role="alert" className="mt-4 rounded-xl bg-rose-500/10 border border-rose-500/20 p-3 text-xs font-semibold text-rose-500">
+              <div
+                role="alert"
+                className="rounded-[var(--ka-radius-md)] border border-[color-mix(in_srgb,var(--ui-theme-danger)_38%,transparent)] bg-[var(--ui-theme-danger-soft)] p-3 text-xs font-semibold text-[var(--ui-theme-danger)]"
+              >
                 {modalError}
               </div>
             )}
 
-            {/* Order Details Grid */}
-            <div className="mt-4 rounded-xl bg-slate-50 p-3.5 border border-slate-200/80 dark:bg-zinc-900/60 dark:border-zinc-800 space-y-2 text-xs">
-              <div className="flex justify-between">
-                <span className="text-slate-500 dark:text-zinc-400">Order Code:</span>
-                <strong className="font-mono text-slate-900 dark:text-white">{verifyingPayment.orderCode}</strong>
+            <dl className="rounded-[var(--ka-radius-md)] bg-[var(--ka-surface-2)] p-3.5 border border-[var(--ka-border-subtle)] space-y-2 text-xs">
+              <div className="flex justify-between gap-4">
+                <dt className="text-[var(--ka-text-muted)]">Order Code</dt>
+                <dd className="font-mono font-semibold text-[var(--ka-text)]">{verifyingPayment.orderCode}</dd>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500 dark:text-zinc-400">Item / Package:</span>
-                <span className="font-medium text-slate-800 dark:text-zinc-200">{verifyingPayment.templateName || verifyingPayment.packageName || "—"}</span>
+              <div className="flex justify-between gap-4">
+                <dt className="text-[var(--ka-text-muted)]">Item / Package</dt>
+                <dd className="font-medium text-right text-[var(--ka-text)]">
+                  {verifyingPayment.templateName || verifyingPayment.packageName || "—"}
+                </dd>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500 dark:text-zinc-400">Order Type:</span>
-                <span className="font-mono text-slate-800 dark:text-zinc-300">{verifyingPayment.itemType || (verifyingPayment.orderCode?.startsWith("SUB") ? "SUBSCRIPTION" : "TEMPLATE")}</span>
+              <div className="flex justify-between gap-4">
+                <dt className="text-[var(--ka-text-muted)]">Order Type</dt>
+                <dd className="font-mono text-[var(--ka-text)]">
+                  {verifyingPayment.itemType ||
+                    (verifyingPayment.orderCode?.startsWith("SUB") ? "SUBSCRIPTION" : "TEMPLATE")}
+                </dd>
               </div>
-              <div className="flex justify-between border-t border-slate-200/60 pt-2 dark:border-zinc-800">
-                <span className="text-slate-500 dark:text-zinc-400 font-semibold">Authoritative Amount:</span>
-                <strong className="text-sm font-extrabold text-emerald-800 dark:text-emerald-400 font-mono">
+              <div className="flex justify-between items-baseline border-t border-[var(--ka-border-subtle)] pt-2">
+                <dt className="text-[var(--ka-text-muted)] font-semibold">Authoritative Amount</dt>
+                <dd className="text-sm font-bold text-[var(--ui-theme-gold)] font-mono tabular-nums">
                   {money(verifyingPayment.amount, verifyingPayment.currency)}
-                </strong>
+                </dd>
               </div>
-            </div>
+            </dl>
 
-            <form onSubmit={handleManualVerifySubmit} className="mt-4 space-y-4">
+            <form id="manual-payment-verify-form" onSubmit={handleManualVerifySubmit} className="space-y-4">
               <div>
-                <label htmlFor="tx-ref" className="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1.5">
-                  {lang === "en" ? "ABA PayWay Transaction Reference / Merchant Alert ID" : "លេខកូដប្រតិបត្តិការ ABA PayWay / សារធនាគារ"} *
+                <label htmlFor="tx-ref" className="block text-xs font-semibold mb-1.5 text-[var(--ka-text)]">
+                  {lang === "en" ? "Official ABA transaction ID" : "លេខកូដប្រតិបត្តិការផ្លូវការរបស់ ABA"} *
                 </label>
                 <input
                   id="tx-ref"
                   type="text"
                   required
                   disabled={isSubmitting}
-                  value={transactionReference}
-                  onChange={(e) => setTransactionReference(e.target.value)}
+                  value={bankRecord.reference}
+                  onChange={(e) => updateBankRecord("reference", e.target.value)}
+                  maxLength={100}
                   placeholder="e.g. 2026110598765432"
                   className="text-input w-full font-mono text-xs"
                 />
-                <span className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1 block">
-                  {lang === "en"
-                    ? "Must match the official ABA Bank notification received in merchant alert channel."
-                    : "ត្រូវតែត្រូវគ្នានឹងសារផ្លូវការរបស់ធនាគារ ABA ដែលទទួលបានក្នុង Telegram Channel។"}
+                <span className="text-[11px] text-[var(--ka-text-muted)] mt-1 block">
+                  {copy(
+                    "Enter the ID from the official ABA Merchant Portal or Merchant App.",
+                    "បញ្ចូលលេខកូដពី ABA Merchant Portal ឬ ABA Merchant App ផ្លូវការ។"
+                  )}
                 </span>
               </div>
 
-              <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-2.5 text-[11px] text-amber-700 dark:text-amber-400 leading-relaxed">
-                ⚠️ <strong>{lang === "en" ? "Audit Invariant:" : "គោលការណ៍សវនកម្ម៖"}</strong>{" "}
+              <fieldset disabled={isSubmitting} className="space-y-3">
+                <legend className="text-xs font-semibold text-[var(--ka-text)]">
+                  {copy("Official merchant record", "កំណត់ត្រាផ្លូវការរបស់ពាណិជ្ជករ")}
+                </legend>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label className="text-xs font-medium text-[var(--ka-text)]">
+                    {copy("Bank record amount", "ចំនួនទឹកប្រាក់ក្នុងកំណត់ត្រាធនាគារ")}
+                    <input
+                      className="text-input w-full mt-1"
+                      required
+                      inputMode="decimal"
+                      maxLength={15}
+                      pattern={bankRecord.currency === "KHR" ? "[0-9]+" : "[0-9]+(?:[.][0-9]{1,2})?"}
+                      value={bankRecord.amount}
+                      onChange={(event) => updateBankRecord("amount", event.target.value)}
+                    />
+                  </label>
+                  <label className="text-xs font-medium text-[var(--ka-text)]">
+                    {copy("Bank record currency", "រូបិយប័ណ្ណក្នុងកំណត់ត្រាធនាគារ")}
+                    <select
+                      className="select w-full mt-1"
+                      required
+                      value={bankRecord.currency}
+                      onChange={(event) => updateBankRecord("currency", event.target.value)}
+                    >
+                      <option value="">{copy("Select currency", "ជ្រើសរូបិយប័ណ្ណ")}</option>
+                      <option value="USD">USD</option>
+                      <option value="KHR">KHR</option>
+                    </select>
+                  </label>
+                </div>
+                <label className="block text-xs font-medium text-[var(--ka-text)]">
+                  {copy("Merchant name on bank record", "ឈ្មោះពាណិជ្ជករក្នុងកំណត់ត្រាធនាគារ")}
+                  <input
+                    className="text-input w-full mt-1"
+                    required
+                    maxLength={120}
+                    value={bankRecord.merchant}
+                    onChange={(event) => updateBankRecord("merchant", event.target.value)}
+                  />
+                </label>
+                <label className="block text-xs font-medium text-[var(--ka-text)]">
+                  {copy(
+                    "How did you match this transaction to the order?",
+                    "តើអ្នកបានផ្គូផ្គងប្រតិបត្តិការនេះនឹងការបញ្ជាទិញដោយរបៀបណា?"
+                  )}
+                  <textarea
+                    className="text-input w-full mt-1 py-2 min-h-[76px]"
+                    rows={3}
+                    required
+                    maxLength={280}
+                    value={bankRecord.notes}
+                    onChange={(event) => updateBankRecord("notes", event.target.value)}
+                  />
+                </label>
+                <label className="flex items-start gap-2.5 text-xs text-[var(--ka-text)] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5"
+                    required
+                    checked={bankRecord.successfulAndUnreversed}
+                    onChange={(event) => updateBankRecord("successfulAndUnreversed", event.target.checked)}
+                  />
+                  <span>
+                    {copy(
+                      "I verified that the official bank record shows a successful payment with no reversal.",
+                      "ខ្ញុំបានផ្ទៀងផ្ទាត់ថាកំណត់ត្រាផ្លូវការរបស់ធនាគារបង្ហាញការទូទាត់ជោគជ័យ និងគ្មានការលុបចោល។"
+                    )}
+                  </span>
+                </label>
+              </fieldset>
+
+              <div className="rounded-[var(--ka-radius-md)] bg-[var(--ui-theme-warning-soft)] border border-[color-mix(in_srgb,var(--ui-theme-warning)_30%,transparent)] p-3 text-[11px] text-[var(--ui-theme-warning)] leading-relaxed">
+                <strong>{lang === "en" ? "Audit Invariant:" : "គោលការណ៍សវនកម្ម៖"}</strong>{" "}
                 {lang === "en"
                   ? "Manual verification activates access entitlements immediately. The action is audited with your admin ID."
                   : "ការផ្ទៀងផ្ទាត់ដោយដៃនឹងបើកសិទ្ធិប្រើប្រាស់ភ្លាមៗ។ សកម្មភាពនេះត្រូវបានកត់ត្រាក្នុងប្រព័ន្ធសវនកម្ម។"}
               </div>
-
-              <div className="flex justify-end gap-2.5 pt-2">
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm"
-                  disabled={isSubmitting}
-                  onClick={() => setVerifyingPayment(null)}
-                >
-                  {t("common.cancel", "Cancel")}
-                </button>
-                <button
-                  type="submit"
-                  className="btn btn-primary btn-sm"
-                  disabled={isSubmitting || !transactionReference.trim()}
-                >
-                  {isSubmitting
-                    ? (lang === "en" ? "Verifying..." : "កំពុងផ្ទៀងផ្ទាត់...")
-                    : (lang === "en" ? "Confirm & Settle Order" : "បញ្ជាក់ការទូទាត់")}
-                </button>
-              </div>
             </form>
           </div>
-        </AdminDialog>
-      )}
+        )}
+      </AdminModal>
 
       <Toast toast={toast} onClose={clear} />
     </div>

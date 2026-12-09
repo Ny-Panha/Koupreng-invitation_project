@@ -6,6 +6,7 @@ import { isTrustedPreviewMessage, postPreviewMessage, readEmbeddedPreviewChannel
 import { InvitationLocaleContext } from '../../shared/invitationLocaleContext';
 import { guestLocale } from '../../shared/localizedContent';
 import ProgramTimeline from '../../shared/ProgramTimeline';
+import KhmerLunarDate from '../../shared/KhmerLunarDate';
 import { visibleProgramDays } from '../../shared/program';
 import FamilyNames from '../../shared/FamilyNames';
 import InvitationBranding from '../../shared/InvitationBranding';
@@ -223,8 +224,9 @@ export default function RoyalGardenCinematicLayout({ tpl = {}, content = {}, liv
         {presentation.information.enabled && <RoyalGardenMonogram settings={presentation.monogram} initials={monogram} />}
         <div className="rg-names" data-couple-layout={base.coupleLayout} style={font('couple')}><div><small>{t('កូនប្រុសនាម', 'Groom')}</small><strong>{groom}</strong></div><em aria-hidden="true">&</em><div><small>{t('កូនស្រីនាម', 'Bride')}</small><strong>{bride}</strong></div></div>
         {event.validDate && <div className="rg-date-display" style={font('date')}><p>{formatEventDate(event.date, english, digits, { day: undefined, year: undefined })}</p><div><span>{formatEventDate(event.date, english, digits, { weekday: 'long', year: undefined, month: undefined, day: undefined })}</span><strong>{formatNumerals(Number(event.date.slice(-2)), digits)}</strong><span>{formatEventTime(event.time, english, digits)}</span></div><p>{formatNumerals(event.date.slice(0, 4), digits)}</p></div>}
+        <KhmerLunarDate date={event.date} english={english} />
         <p className="rg-copy">{venueName}{address && <><br />{address}</>}</p></>; break;
-      case 'countdown': section = <RoyalGardenWeddingCalendar content={base} days={programDays} english={english} />; break;
+      case 'countdown': section = <RoyalGardenWeddingCalendar content={base} days={programDays} english={english} showLunarDate={!visible('invitation')} />; break;
       case 'schedule': section = <><CalendarDays className="rg-agenda-heading-icon" aria-hidden="true"/><Heading>{t('របៀបវារៈកម្មវិធី', 'Wedding agenda')}</Heading><div className="rg-program"><ProgramTimeline content={{...base,languageMode:english ? 'EN' : 'KH',saveTheDate:{...base.saveTheDate,numerals:digits}}} days={programDays} english={english} idPrefix="rg-program-day" naturalTime /></div>{base.scheduleEnding && <p>{english ? (base.scheduleEndingEn || base.scheduleEnding) : base.scheduleEnding}</p>}</>; break;
       case 'venue': section = <><Heading>{t('ទីតាំងកម្មវិធី', 'Venue & directions')}</Heading><p className="rg-copy">{venueName}{address && <><br />{address}</>}</p>
         {illustratedVisible ? <figure className="kp-illustrated-map rg-venue-map" lang={english ? 'en' : 'km'}><MapDrawing value={base.illustratedMap} locale={english ? 'en' : 'km'} /></figure> : ['auto', 'sketch'].includes(mapMode) && mapImage ? <img className="rg-map-image" src={mapImage} alt={t('ផែនទីទីតាំងមង្គលការ', 'Wedding venue sketch map')} loading="lazy" /> : ['auto', 'embed'].includes(mapMode) && directions && (venueName || address) ? <iframe className="rg-map-image" title={t('ផែនទីទីតាំងកម្មវិធី', 'Wedding venue map')} loading="lazy" referrerPolicy="no-referrer" src={`https://maps.google.com/maps?q=${encodeURIComponent([venueName, address].filter(Boolean).join(' '))}&output=embed`} /> : !venueName && <p className="rg-muted"><MapPin aria-hidden="true" />{t('ទីតាំងនឹងត្រូវបានបញ្ជាក់។', 'Venue details will be confirmed.')}</p>}
@@ -268,7 +270,7 @@ export default function RoyalGardenCinematicLayout({ tpl = {}, content = {}, liv
       ? <RoyalGardenEntranceScene sequence={sequence} intro={intro} presentation={presentation} content={base} title={title} names={names} date={date} english={english} onOpen={open} onSkip={skip} reduced={reduced || intro.reducedMotion || navigator.connection?.saveData} />
       : <RoyalGardenIntro sequence={sequence} intro={intro} slides={slides} content={base} title={title} names={names} date={date} english={english} onOpen={open} reducedMotion={reduced || intro.reducedMotion || navigator.connection?.saveData} />)}
     {shellVisible && <RoyalGardenInformationScene presentation={presentation} reduced={reduced || intro.reducedMotion} active={informationVisible} gated={curtainActive} controls={informationVisible && <>
-      {showBack && !preview && !hosted && <Link className="rg-back-link" to={backTo}><ArrowLeft size={16} />{t('គំរូសន្លឹកការ', 'All templates')}</Link>}
+      {showBack && !preview && !hosted && <Link className="rg-back-link" to={backTo}><ArrowLeft size={16} />{t('គំរូធៀបអញ្ជើញ', 'All templates')}</Link>}
       <nav className="rg-bottom-nav" aria-label={t('ផ្នែកធៀប', 'Invitation sections')}>{orderedNav.map(([key, Icon, km, en]) => <button key={key} type="button" aria-controls={`rg-${key}`} aria-current={activeNav === key ? 'location' : undefined} onClick={() => visitSection(key)}><Icon aria-hidden="true" /><span>{t(km, en)}</span></button>)}</nav>
       {showActions && useTemplateLink && !preview && !hosted && <Link className="rg-use-template" to={useTemplateLink}>{primaryCtaLabel}</Link>}
     </>}>

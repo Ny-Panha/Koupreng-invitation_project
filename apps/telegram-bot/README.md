@@ -8,6 +8,35 @@ The bot listens for ABA PayWay bot alerts in the Telegram payment group. When a 
 
 The frontend never marks an order paid and never unlocks a template.
 
+## Dual-bot local testing
+
+In dual-bot mode, Spring Boot handles the User Bot at
+`/api/v1/telegram/user/webhook`; this FastAPI worker handles the Admin Bot at
+`/telegram/webhook`. Set `TELEGRAM_ADMIN_BOT_TOKEN` and
+`TELEGRAM_ADMIN_WEBHOOK_SECRET`, and give the User Bot its own
+`TELEGRAM_USER_WEBHOOK_SECRET`. Tokens and secrets must be distinct. Keep both
+automatic settlement flags disabled for live connectivity tests.
+
+Use `scripts/qa/probe-live-telegram.py` from the repository root to validate both
+identities and capture the original webhook configuration in ignored local
+evidence. The Bot API does not return an existing webhook secret; retain the
+original deployment's secret separately before changing an existing webhook.
+
+For a restricted ngrok session, run
+`python -m uvicorn scripts.qa.telegram_webhook_gateway:app --host 127.0.0.1 --port 8010`
+from the root, then `ngrok http http://127.0.0.1:8010 --inspect=false`.
+Register the temporary User Bot URL ending in `/telegram/user/webhook` and the
+Admin Bot URL ending in `/telegram/admin/webhook`, with their respective secrets.
+This gateway exposes only those two POST routes; keep backend, database,
+frontends, internal notifications, and development tools outside the tunnel.
+
+Authorized operators may use `/start`, `/help`, `/status`, `/payments`, `/pending`,
+`/review`, `/stats`, `/id`, and `/debug` in private Admin Bot chats. Navigation
+commands direct operators to the authenticated dashboard. Payment detection
+still requires an original merchant message in a configured group. A private
+chat never becomes an allowed merchant group merely because its operator is
+authorized.
+
 ## Environment
 
 Set these values in `.env`:

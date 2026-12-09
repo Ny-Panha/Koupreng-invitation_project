@@ -93,6 +93,46 @@ tags:
 - name: Events
   description: ADMIN-only lifecycle operations for the legacy event model.
 paths:
+  /api/v1/telegram/experience/{context}/preferences:
+    put:
+      tags:
+      - telegram-experience-controller
+      summary: Save
+      operationId: save
+      parameters:
+      - name: context
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Preferences"
+            examples:
+              telegramPreferences:
+                summary: Update this account's shared Telegram preferences
+                value:
+                  locale: km
+                  timezone: Asia/Phnom_Penh
+                  publication: true
+                  rsvp: true
+                  payment: true
+                  countdown: true
+                  daily: true
+                  quietStart: 22:00:00
+                  quietEnd: 07:00:00
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Preferences"
+      security:
+      - bearerAuth: []
   /api/v1/invitations/{invitationId}/seating/tables/{tableId}:
     put:
       tags:
@@ -272,7 +312,7 @@ paths:
       summary: Save the event floor-plan layout
       description: "Requires event ownership, seating entitlement and the last retrieved\
         \ version. Stale versions return 409 without overwriting edits."
-      operationId: save
+      operationId: save_1
       parameters:
       - name: invitationId
         in: path
@@ -1021,7 +1061,7 @@ paths:
       tags:
       - Invitation Tickets
       summary: Save
-      operationId: save_1
+      operationId: save_2
       parameters:
       - name: eventId
         in: path
@@ -1325,6 +1365,68 @@ paths:
                 $ref: "#/components/schemas/ApiResponseVoid"
       security:
       - bearerAuth: []
+  /api/v1/admin/templates/creative/{id}:
+    get:
+      tags:
+      - creative-template-controller
+      summary: Get Creative Draft
+      operationId: getCreativeDraft
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseDraft"
+    put:
+      tags:
+      - creative-template-controller
+      summary: Save Creative Draft
+      operationId: saveCreativeDraft
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveDraft"
+            examples:
+              creativeDocument:
+                summary: Save or validate a design using its current draft revision
+                value:
+                  revision: 0
+                  name: Garden invitation
+                  document:
+                    schemaVersion: 1
+                    rendererMode: creative
+                    theme: {}
+                    components:
+                    - id: headline
+                      type: HEADING
+                      props:
+                        binding: event.title
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseDraft"
   /api/v1/admin/packages/{packageId}:
     put:
       tags:
@@ -1652,6 +1754,120 @@ paths:
                 $ref: "#/components/schemas/ApiResponseCreateTemplatePaymentResponse"
       security:
       - bearerAuth: []
+  /api/v1/telegram/user/link:
+    post:
+      tags:
+      - telegram-owner-controller
+      summary: Link
+      operationId: link
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseConnectLink"
+    delete:
+      tags:
+      - telegram-owner-controller
+      summary: Disconnect Telegram account
+      operationId: disconnect
+      responses:
+        "204":
+          description: No Content
+      security:
+      - bearerAuth: []
+  /api/v1/telegram/experience/{context}/session:
+    post:
+      tags:
+      - telegram-experience-controller
+      summary: Exchange
+      operationId: exchange
+      parameters:
+      - name: context
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Exchange"
+            examples:
+              telegramMiniSession:
+                summary: "Requires fresh, genuinely signed Telegram initData from\
+                  \ the matching bot"
+                value:
+                  initData: <telegram-signed-init-data>
+                  nonce: isolated_client_nonce_32_characters_minimum
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+      security: []
+    delete:
+      tags:
+      - telegram-experience-controller
+      summary: Revoke
+      operationId: revoke
+      parameters:
+      - name: context
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: No Content
+      security: []
+  /api/v1/telegram/experience/user/disconnect:
+    post:
+      tags:
+      - telegram-experience-controller
+      summary: Disconnect
+      operationId: disconnect_1
+      responses:
+        "204":
+          description: No Content
+      security:
+      - bearerAuth: []
+  /api/v1/public/invitations/{slug}/telegram-reminders/link:
+    post:
+      tags:
+      - telegram-guest-reminder-controller
+      summary: Create a guest Telegram reminder opt-in link
+      operationId: begin
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+        example: demo-wedding
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuestReminderLinkRequest"
+            examples:
+              guestReminderOptIn:
+                summary: Use the token from a personalized invitation
+                value:
+                  inviteToken: <guest-invitation-token>
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseConnectLink"
   /api/v1/public/invitations/{slug}/rsvp:
     post:
       tags:
@@ -2147,6 +2363,45 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseInvitationResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/invitations/{invitationId}/wishes/{wishId}/approve:
+    post:
+      tags:
+      - RSVP
+      summary: Approve a consented guest wish for public display
+      operationId: approveWish
+      parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      - name: wishId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WishApproval"
+            examples:
+              approveWish:
+                summary: Approve a consented guest wish for public display
+                value:
+                  message: Warm congratulations on your new home!
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseWishResponse"
       security:
       - bearerAuth: []
   /api/v1/invitations/{invitationId}/tables/{tableId}/assign-guests:
@@ -3345,35 +3600,6 @@ paths:
                 $ref: "#/components/schemas/ApiResponseSubscriptionPaymentDetectionResponse"
       security:
       - adminPaymentSecret: []
-  /api/v1/internal/subscription-payments/confirm:
-    post:
-      tags:
-      - Subscriptions
-      summary: Confirm a reviewed subscription with a recorded merchant transaction
-      operationId: confirmInternal
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/ConfirmPaymentRequest"
-            examples:
-              subscriptionReview:
-                summary: Confirm a real server-priced order after administrator review
-                value:
-                  orderCode: <pending-order-code>
-                  amount: 19.0
-                  confirmedBy: admin-demo
-                  itemType: SUBSCRIPTION
-        required: true
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponsePaymentConfirmResponse"
-      security:
-      - adminPaymentSecret: []
   /api/v1/events:
     get:
       tags:
@@ -4302,6 +4528,283 @@ paths:
                 $ref: "#/components/schemas/ApiResponseAdminTemplateResponse"
       security:
       - bearerAuth: []
+  /api/v1/admin/templates/creative:
+    post:
+      tags:
+      - creative-template-controller
+      summary: Create Creative Template
+      operationId: createCreativeTemplate
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Create"
+            examples:
+              creativeDraft:
+                summary: "Create a fictional, private Creative Studio draft"
+                value:
+                  name: Garden invitation
+                  code: garden-invitation-demo
+                  category: FLORAL
+                  premium: false
+                  price: 0
+                  currency: USD
+                  supportedEventTypes:
+                  - WEDDING
+                  supportedLanguages:
+                  - KH
+                  - EN
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseDraft"
+  /api/v1/admin/templates/creative/{id}/versions/{versionId}/restore:
+    post:
+      tags:
+      - creative-template-controller
+      summary: Restore Creative Version
+      operationId: restoreCreativeVersion
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      - name: versionId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: activate
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Publish"
+            examples:
+              creativeRevision:
+                summary: Use the revision returned by Creative Studio
+                value:
+                  revision: 1
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseDraft"
+  /api/v1/admin/templates/creative/{id}/validate:
+    post:
+      tags:
+      - creative-template-controller
+      summary: Validate Creative Draft
+      operationId: validateCreativeDraft
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveDraft"
+            examples:
+              creativeDocument:
+                summary: Save or validate a design using its current draft revision
+                value:
+                  revision: 0
+                  name: Garden invitation
+                  document:
+                    schemaVersion: 1
+                    rendererMode: creative
+                    theme: {}
+                    components:
+                    - id: headline
+                      type: HEADING
+                      props:
+                        binding: event.title
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseValidation"
+  /api/v1/admin/templates/creative/{id}/publish:
+    post:
+      tags:
+      - creative-template-controller
+      summary: Publish Creative Template
+      operationId: publishCreativeTemplate
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Publish"
+            examples:
+              creativeRevision:
+                summary: Use the revision returned by Creative Studio
+                value:
+                  revision: 1
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseDraft"
+  /api/v1/admin/templates/creative/{id}/duplicate:
+    post:
+      tags:
+      - creative-template-controller
+      summary: Duplicate Creative Template
+      operationId: duplicateCreativeTemplate
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Duplicate"
+            examples:
+              duplicateCreativeTemplate:
+                summary: Clone a template into a new Creative Studio draft
+                value:
+                  name: Garden invitation (Copy)
+                  code: creative-garden-invitation-copy
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseDraft"
+  /api/v1/admin/templates/creative/presets:
+    get:
+      tags:
+      - creative-template-controller
+      summary: List Creative Presets
+      operationId: listCreativePresets
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListPreset"
+    post:
+      tags:
+      - creative-template-controller
+      summary: Save Creative Preset
+      operationId: saveCreativePreset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SavePreset"
+            examples:
+              headingPreset:
+                summary: Save a reusable event heading
+                value:
+                  name: Event heading
+                  category: Typography
+                  component:
+                    id: headline
+                    type: HEADING
+                    props:
+                      binding: event.title
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponsePreset"
+  /api/v1/admin/templates/creative/migrate-legacy:
+    post:
+      tags:
+      - creative-template-controller
+      summary: Migrate All Legacy Templates
+      operationId: migrateAllLegacyTemplates
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseMapStringInteger"
+  /api/v1/admin/templates/creative/assets:
+    get:
+      tags:
+      - creative-template-controller
+      summary: List Creative Assets
+      operationId: listCreativeAssets
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListAsset"
+    post:
+      tags:
+      - creative-template-controller
+      summary: Upload Creative Asset
+      operationId: uploadCreativeAsset
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                metadata:
+                  $ref: "#/components/schemas/AssetInput"
+              required:
+              - file
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseAsset"
   /api/v1/admin/template-payments/telegram-detect:
     post:
       tags:
@@ -4358,6 +4861,12 @@ paths:
                   orderCode: <pending-order-code>
                   amount: 0.01
                   confirmedBy: admin-demo
+                  paywayTransactionId: <bank-transaction-id>
+                  bankRecord:
+                    currency: USD
+                    merchant: Example Merchant
+                    notes: Matched official merchant record
+                    successfulAndUnreversed: true
         required: true
       responses:
         "200":
@@ -4385,15 +4894,19 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              additionalProperties: {}
+              $ref: "#/components/schemas/LegacyBankVerification"
             examples:
-              adminReview:
-                summary: Confirm a pending order through the legacy path endpoint
-                description: adminReview
+              bankRecordReview:
+                summary: Verify a real order against official merchant records
                 value:
                   amount: 19.0
-                  confirmedBy: admin-demo
+                  paywayTransactionId: <bank-transaction-id>
+                  bankRecord:
+                    currency: USD
+                    merchant: Example Merchant
+                    notes: Matched official merchant record
+                    successfulAndUnreversed: true
+        required: true
       responses:
         "200":
           description: OK
@@ -4424,6 +4937,12 @@ paths:
                   amount: 19.0
                   confirmedBy: admin-demo
                   itemType: SUBSCRIPTION
+                  paywayTransactionId: <bank-transaction-id>
+                  bankRecord:
+                    currency: USD
+                    merchant: Example Merchant
+                    notes: Matched official merchant record
+                    successfulAndUnreversed: true
         required: true
       responses:
         "200":
@@ -4584,6 +5103,177 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseNotificationResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/admin/customers:
+    get:
+      tags:
+      - Customer access administration
+      summary: Directory
+      operationId: directory
+      parameters:
+      - name: role
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: USER|STAFF|ADMIN
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ACTIVE|DISABLED
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 160
+          minLength: 0
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+          maximum: 100000
+          minimum: 0
+        example: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 50
+          maximum: 100
+          minimum: 1
+        example: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseAdminAccountPage"
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Customer access administration
+      summary: Create a admin customers record
+      operationId: create_5
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
+          maxLength: 80
+          minLength: 0
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminCreateCustomerRequest"
+            examples:
+              emailCustomer:
+                summary: Create a customer with a generated credential
+                value:
+                  fullName: Fictional Customer
+                  email: customer@example.test
+                  passwordMode: GENERATED
+                  idempotencyKey: create-example
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseAdminCustomerProvisioningResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/admin/customers/{userId}/subscription-grants:
+    post:
+      tags:
+      - Customer access administration
+      summary: Change Grant
+      operationId: changeGrant
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      - name: Idempotency-Key
+        in: header
+        required: false
+        schema:
+          type: string
+          maxLength: 80
+          minLength: 0
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminGrantSubscriptionRequest"
+            examples:
+              grantAccess:
+                summary: Grant complimentary plan access
+                value:
+                  action: GRANT_IMMEDIATE
+                  packageId: 1
+                  durationDays: 30
+                  reason: Customer support resolution
+                  idempotencyKey: grant-example
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseAdminSubscriptionSummaryResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/admin/customers/{userId}/activation-reset:
+    post:
+      tags:
+      - Customer access administration
+      summary: Reset Activation
+      operationId: resetActivation
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminActivationResetRequest"
+            examples:
+              resetActivation:
+                summary: Issue a replacement credential
+                value:
+                  passwordMode: GENERATED
+                  reason: Customer requested activation help
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseAdminCustomerProvisioningResponse"
       security:
       - bearerAuth: []
   /api/users/me:
@@ -5113,6 +5803,39 @@ paths:
                 $ref: "#/components/schemas/ApiResponseAdminTemplateResponse"
       security:
       - bearerAuth: []
+  /api/v1/admin/templates/{templateId}/featured:
+    patch:
+      tags:
+      - Administration
+      summary: Update Template Featured
+      operationId: updateTemplateFeatured
+      parameters:
+      - name: templateId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminTemplateFeaturedRequest"
+            examples:
+              featureTemplate:
+                summary: Feature an active template in catalog discovery
+                value:
+                  featured: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseAdminTemplateResponse"
+      security:
+      - bearerAuth: []
   /api/v1/admin/templates/{templateId}/deactivate:
     patch:
       tags:
@@ -5159,6 +5882,119 @@ paths:
                 $ref: "#/components/schemas/ApiResponseAdminTemplateResponse"
       security:
       - bearerAuth: []
+  /api/v1/admin/templates/creative/{id}/metadata:
+    patch:
+      tags:
+      - creative-template-controller
+      summary: Update Creative Metadata
+      operationId: updateCreativeMetadata
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateMetadata"
+            examples:
+              updateCreativeMetadata:
+                summary: "Update catalog metadata, pricing, and supported locales"
+                value:
+                  name: Garden invitation
+                  category: FLORAL
+                  description: A refined Khmer and English ceremonial invitation.
+                  thumbnailUrl: /creative-assets/botanical-arch.webp
+                  premium: false
+                  price: 0.0
+                  currency: USD
+                  status: ACTIVE
+                  supportedEventTypes:
+                  - WEDDING
+                  supportedLanguages:
+                  - KH
+                  - EN
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseDraft"
+  /api/v1/admin/templates/creative/presets/{id}:
+    patch:
+      tags:
+      - creative-template-controller
+      summary: Update Creative Preset
+      operationId: updateCreativePreset
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PresetStatus"
+            examples:
+              favoritePreset:
+                summary: Mark an active preset as a favorite
+                value:
+                  favorite: true
+                  archived: false
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponsePreset"
+  /api/v1/admin/templates/creative/assets/{id}:
+    patch:
+      tags:
+      - creative-template-controller
+      summary: Update Creative Asset
+      operationId: updateCreativeAsset
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssetUpdate"
+            examples:
+              updateAsset:
+                summary: Update the display metadata of an uploaded asset
+                value:
+                  name: Reception flowers
+                  collection: Botanical
+                  tags: "flowers, reception"
+                  favorite: true
+                  archived: false
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseAsset"
   /api/v1/admin/packages/{packageId}/toggle-visibility:
     patch:
       tags:
@@ -5413,6 +6249,19 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponsePublicTemplateResponse"
+  /api/v1/templates/version:
+    get:
+      tags:
+      - Templates
+      summary: Get Catalog Version
+      operationId: getCatalogVersion
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseMapStringObject"
   /api/v1/templates/slug/{code}:
     get:
       tags:
@@ -5448,6 +6297,7 @@ paths:
           - WEDDING
           - ENGAGEMENT
           - BIRTHDAY
+          - HOUSEWARMING
           - ANNIVERSARY
           - CORPORATE
           - OTHER
@@ -5489,6 +6339,68 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseListTemplateRecommendationResponse"
+  /api/v1/templates/browse:
+    get:
+      tags:
+      - Templates
+      summary: Browse Templates
+      operationId: browseTemplates
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: tier
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: lang
+        in: query
+        required: false
+        schema:
+          type: string
+        example: km
+      - name: featured
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          default: curated
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+        example: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 12
+        example: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponsePublicTemplateBrowseResponse"
   /api/v1/template-payments/{orderCode}:
     get:
       tags:
@@ -5511,6 +6423,107 @@ paths:
                 $ref: "#/components/schemas/ApiResponseTemplatePaymentStatusResponse"
       security:
       - bearerAuth: []
+  /api/v1/telegram/user/settings:
+    get:
+      tags:
+      - telegram-owner-controller
+      summary: Settings
+      operationId: settings
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseSettings"
+  /api/v1/telegram/experience/{context}/screen:
+    get:
+      tags:
+      - telegram-experience-controller
+      summary: Screen
+      operationId: screen
+      parameters:
+      - name: context
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: screen
+        in: query
+        required: false
+        schema:
+          type: string
+          default: home
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+        example: 0
+      - name: eventId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 0
+        example: 1
+      - name: ref
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ""
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ""
+      - name: filter
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ""
+      - name: range
+        in: query
+        required: false
+        schema:
+          type: string
+          default: last7
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Screen"
+      security:
+      - bearerAuth: []
+  /api/v1/telegram/experience/{context}/config:
+    get:
+      tags:
+      - telegram-experience-controller
+      summary: Config
+      operationId: config
+      parameters:
+      - name: context
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: object
+                additionalProperties: {}
+      security: []
   /api/v1/public/packages:
     get:
       tags:
@@ -7157,6 +8170,40 @@ paths:
                 $ref: "#/components/schemas/ApiResponseListInvitationResponse"
       security:
       - bearerAuth: []
+  /api/v1/admin/templates/creative/{id}/versions:
+    get:
+      tags:
+      - creative-template-controller
+      summary: List Creative Versions
+      operationId: listCreativeVersions
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListVersion"
+  /api/v1/admin/templates/creative/contract:
+    get:
+      tags:
+      - creative-template-controller
+      summary: Get Creative Contract
+      operationId: getCreativeContract
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseMapStringObject"
   /api/v1/admin/template-payments:
     get:
       tags:
@@ -7201,6 +8248,21 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseAdminReportResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/admin/subscriptions:
+    get:
+      tags:
+      - Administration
+      summary: List Customer Subscriptions
+      operationId: listCustomerSubscriptions
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListAdminSubscriptionSummaryResponse"
       security:
       - bearerAuth: []
   /api/v1/admin/reports/users:
@@ -7340,6 +8402,11 @@ paths:
         required: false
         schema:
           type: string
+      - name: source
+        in: query
+        required: false
+        schema:
+          type: string
       - name: currency
         in: query
         required: false
@@ -7468,6 +8535,11 @@ paths:
         schema:
           type: string
       - name: provider
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: source
         in: query
         required: false
         schema:
@@ -7605,6 +8677,11 @@ paths:
         schema:
           type: string
       - name: provider
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: source
         in: query
         required: false
         schema:
@@ -7764,6 +8841,11 @@ paths:
         required: false
         schema:
           type: string
+      - name: source
+        in: query
+        required: false
+        schema:
+          type: string
       - name: currency
         in: query
         required: false
@@ -7886,6 +8968,11 @@ paths:
         required: false
         schema:
           type: string
+      - name: source
+        in: query
+        required: false
+        schema:
+          type: string
       - name: currency
         in: query
         required: false
@@ -7984,6 +9071,28 @@ paths:
                 $ref: "#/components/schemas/ApiResponsePaymentHistoryResponse"
       security:
       - bearerAuth: []
+  /api/v1/admin/payments/{orderCode}/evidence:
+    get:
+      tags:
+      - Administration
+      summary: Get Payment Evidence
+      operationId: getPaymentEvidence
+      parameters:
+      - name: orderCode
+        in: path
+        required: true
+        schema:
+          type: string
+        example: <pending-order-code>
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseAdminPaymentEvidenceResponse"
+      security:
+      - bearerAuth: []
   /api/v1/admin/invitations:
     get:
       tags:
@@ -8060,6 +9169,44 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseAdminDashboardSummaryResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/admin/customers/{userId}/subscriptions:
+    get:
+      tags:
+      - Customer access administration
+      summary: Subscriptions
+      operationId: subscriptions
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListAdminSubscriptionSummaryResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/admin/customers/grant-catalog:
+    get:
+      tags:
+      - Customer access administration
+      summary: Grant Catalog
+      operationId: grantCatalog
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListAdminGrantCatalogItemResponse"
       security:
       - bearerAuth: []
   /api/v1/admin/audit-logs/recent:
@@ -8364,6 +9511,29 @@ paths:
       - bearerAuth: []
 components:
   schemas:
+    Preferences:
+      type: object
+      properties:
+        locale:
+          type: string
+        timezone:
+          type: string
+        publication:
+          type: boolean
+        rsvp:
+          type: boolean
+        payment:
+          type: boolean
+        countdown:
+          type: boolean
+        daily:
+          type: boolean
+        quietStart:
+          type: string
+          format: time-local
+        quietEnd:
+          type: string
+          format: time-local
     EventTableRequest:
       type: object
       properties:
@@ -8929,6 +10099,7 @@ components:
           - WEDDING
           - ENGAGEMENT
           - BIRTHDAY
+          - HOUSEWARMING
           - ANNIVERSARY
           - CORPORATE
           - OTHER
@@ -9025,6 +10196,13 @@ components:
           type: string
         templateName:
           type: string
+        creativeVersionId:
+          type: integer
+          format: int64
+        creativeDocument:
+          type: string
+        creativePremium:
+          type: boolean
         organizationId:
           type: integer
           format: int64
@@ -9040,6 +10218,7 @@ components:
           - WEDDING
           - ENGAGEMENT
           - BIRTHDAY
+          - HOUSEWARMING
           - ANNIVERSARY
           - CORPORATE
           - OTHER
@@ -9388,9 +10567,9 @@ components:
         publishedAt:
           type: string
           format: date-time
-        published:
-          type: boolean
         draft:
+          type: boolean
+        published:
           type: boolean
     UpdateProfileRequest:
       type: object
@@ -9437,6 +10616,13 @@ components:
         updatedAt:
           type: string
           format: date-time
+        accountSource:
+          type: string
+        mustChangePassword:
+          type: boolean
+        tempPasswordExpiresAt:
+          type: string
+          format: date-time
     AdminTemplateRequest:
       type: object
       properties:
@@ -9466,6 +10652,8 @@ components:
           type: string
         premium:
           type: boolean
+        featured:
+          type: boolean
         status:
           type: string
         sortOrder:
@@ -9485,6 +10673,7 @@ components:
             - WEDDING
             - ENGAGEMENT
             - BIRTHDAY
+            - HOUSEWARMING
             - ANNIVERSARY
             - CORPORATE
             - OTHER
@@ -9511,6 +10700,8 @@ components:
           type: string
         code:
           type: string
+        creative:
+          type: boolean
         category:
           type: string
           enum:
@@ -9532,11 +10723,24 @@ components:
           type: string
         premium:
           type: boolean
+        featured:
+          type: boolean
         status:
           type: string
         sortOrder:
           type: integer
           format: int32
+        activeVersionId:
+          type: integer
+          format: int64
+        activeVersionNumber:
+          type: integer
+          format: int32
+        publishedAt:
+          type: string
+          format: date-time
+        hasUnpublishedDraft:
+          type: boolean
         primaryColor:
           type: string
         secondaryColor:
@@ -9569,6 +10773,52 @@ components:
         timestamp:
           type: string
           format: date-time
+    SaveDraft:
+      type: object
+      properties:
+        revision:
+          type: integer
+          format: int64
+          minimum: 0
+        name:
+          type: string
+          maxLength: 255
+          minLength: 0
+        document:
+          type: object
+          additionalProperties: {}
+      required:
+      - document
+      - name
+      - revision
+    ApiResponseDraft:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/Draft"
+        timestamp:
+          type: string
+          format: date-time
+    Draft:
+      type: object
+      properties:
+        template:
+          $ref: "#/components/schemas/AdminTemplateResponse"
+        revision:
+          type: integer
+          format: int64
+        draftName:
+          type: string
+        document:
+          type: object
+          additionalProperties: {}
+        activeVersionId:
+          type: integer
+          format: int64
     SubscriptionPackageRequest:
       type: object
       properties:
@@ -9856,6 +11106,48 @@ components:
           - CANCELLED
           - EXPIRED
           - REJECTED
+    ApiResponseConnectLink:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/ConnectLink"
+        timestamp:
+          type: string
+          format: date-time
+    ConnectLink:
+      type: object
+      properties:
+        url:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    Exchange:
+      type: object
+      properties:
+        initData:
+          type: string
+          description: Raw signed Telegram Mini App initData; never log or persist
+            it
+          writeOnly: true
+        nonce:
+          type: string
+          description: Random per-client nonce for idempotent session exchange
+          writeOnly: true
+    GuestReminderLinkRequest:
+      type: object
+      properties:
+        inviteToken:
+          type: string
+          maxLength: 128
+          minLength: 0
+          writeOnly: true
+      required:
+      - inviteToken
     RsvpRequest:
       type: object
       properties:
@@ -9877,6 +11169,8 @@ components:
           minimum: 0
         message:
           type: string
+        wishPublicConsent:
+          type: boolean
       required:
       - responseStatus
     ApiError:
@@ -10227,6 +11521,46 @@ components:
         message:
           type: string
         createdAt:
+          type: string
+          format: date-time
+    WishApproval:
+      type: object
+      properties:
+        message:
+          type: string
+          minLength: 1
+      required:
+      - message
+    ApiResponseWishResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/WishResponse"
+        timestamp:
+          type: string
+          format: date-time
+    WishResponse:
+      type: object
+      properties:
+        rsvpId:
+          type: integer
+          format: int64
+        guestId:
+          type: integer
+          format: int64
+        guestName:
+          type: string
+        message:
+          type: string
+        wishPublicConsent:
+          type: boolean
+        wishApproved:
+          type: boolean
+        respondedAt:
           type: string
           format: date-time
     SeatAssignmentRequest:
@@ -10864,33 +12198,6 @@ components:
           type: string
         active:
           type: boolean
-    ConfirmPaymentRequest:
-      type: object
-      properties:
-        orderCode:
-          type: string
-          maxLength: 50
-          minLength: 0
-        amount:
-          type: number
-          minimum: 0.01
-        confirmedBy:
-          type: string
-          maxLength: 120
-          minLength: 0
-        itemType:
-          type: string
-          maxLength: 30
-          minLength: 0
-        paywayTransactionId:
-          type: string
-          maxLength: 100
-          minLength: 0
-      required:
-      - amount
-      - confirmedBy
-      - itemType
-      - orderCode
     ContactRequest:
       type: object
       properties:
@@ -11206,6 +12513,25 @@ components:
           type: string
         active:
           type: boolean
+        accountSource:
+          type: string
+        mustChangePassword:
+          type: boolean
+        tempPasswordExpiresAt:
+          type: string
+          format: date-time
+        createdByAdminId:
+          type: integer
+          format: int64
+        activePlanCode:
+          type: string
+        activePlanName:
+          type: string
+        subscriptionSource:
+          type: string
+        subscriptionExpiresAt:
+          type: string
+          format: date-time
         createdAt:
           type: string
           format: date-time
@@ -11222,6 +12548,277 @@ components:
         data:
           $ref: "#/components/schemas/AdminUserResponse"
         timestamp:
+          type: string
+          format: date-time
+    Create:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          minLength: 0
+        code:
+          type: string
+          maxLength: 100
+          minLength: 0
+          pattern: "[a-z][a-z0-9]*(?:-[a-z0-9]+)*"
+        category:
+          type: string
+          enum:
+          - MODERN
+          - TRADITIONAL
+          - MINIMALIST
+          - FLORAL
+          - LUXURY
+          - OTHER
+        description:
+          type: string
+          maxLength: 1400
+          minLength: 0
+        thumbnailUrl:
+          type: string
+          maxLength: 1000
+          minLength: 0
+        premium:
+          type: boolean
+        price:
+          type: number
+          minimum: 0
+        currency:
+          type: string
+          minLength: 1
+          pattern: USD|KHR
+        supportedEventTypes:
+          type: array
+          items:
+            type: string
+            enum:
+            - WEDDING
+            - ENGAGEMENT
+            - BIRTHDAY
+            - HOUSEWARMING
+            - ANNIVERSARY
+            - CORPORATE
+            - OTHER
+          maxItems: 6
+          minItems: 0
+          uniqueItems: true
+        supportedLanguages:
+          type: array
+          items:
+            type: string
+            pattern: KH|EN|BOTH
+          maxItems: 3
+          minItems: 0
+          uniqueItems: true
+        document:
+          type: object
+          additionalProperties: {}
+      required:
+      - category
+      - code
+      - currency
+      - name
+      - supportedEventTypes
+      - supportedLanguages
+    Publish:
+      type: object
+      properties:
+        revision:
+          type: integer
+          format: int64
+          minimum: 0
+      required:
+      - revision
+    ApiResponseValidation:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/Validation"
+        timestamp:
+          type: string
+          format: date-time
+    Validation:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        warnings:
+          type: array
+          items:
+            type: string
+    Duplicate:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          minLength: 0
+        code:
+          type: string
+          maxLength: 100
+          minLength: 0
+          pattern: "[a-z][a-z0-9]*(?:-[a-z0-9]+)*"
+    SavePreset:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          minLength: 0
+        category:
+          type: string
+          maxLength: 80
+          minLength: 0
+        description:
+          type: string
+          maxLength: 500
+          minLength: 0
+        component:
+          type: object
+          additionalProperties: {}
+      required:
+      - category
+      - component
+      - name
+    ApiResponsePreset:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/Preset"
+        timestamp:
+          type: string
+          format: date-time
+    Preset:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        componentJson:
+          type: string
+        favorite:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    ApiResponseMapStringInteger:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int32
+        timestamp:
+          type: string
+          format: date-time
+    AssetInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 180
+          minLength: 0
+        collection:
+          type: string
+          maxLength: 80
+          minLength: 0
+        tags:
+          type: string
+          maxLength: 255
+          minLength: 0
+        source:
+          type: string
+          maxLength: 500
+          minLength: 0
+        author:
+          type: string
+          maxLength: 180
+          minLength: 0
+        license:
+          type: string
+          maxLength: 180
+          minLength: 0
+        attribution:
+          type: string
+          maxLength: 500
+          minLength: 0
+        commercialUse:
+          type: boolean
+        redistribution:
+          type: boolean
+      required:
+      - author
+      - license
+      - name
+      - source
+    ApiResponseAsset:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/Asset"
+        timestamp:
+          type: string
+          format: date-time
+    Asset:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        kind:
+          type: string
+        mimeType:
+          type: string
+        size:
+          type: integer
+          format: int64
+        url:
+          type: string
+        collection:
+          type: string
+        tags:
+          type: string
+        source:
+          type: string
+        author:
+          type: string
+        license:
+          type: string
+        attribution:
+          type: string
+        commercialUse:
+          type: boolean
+        redistribution:
+          type: boolean
+        favorite:
+          type: boolean
+        createdAt:
           type: string
           format: date-time
     TelegramDetectPaymentRequest:
@@ -11275,6 +12872,27 @@ components:
       required:
       - detectedBy
       - rawMessage
+    BankRecordVerification:
+      type: object
+      properties:
+        currency:
+          type: string
+          minLength: 1
+          pattern: USD|KHR
+        merchant:
+          type: string
+          maxLength: 120
+          minLength: 0
+        notes:
+          type: string
+          maxLength: 280
+          minLength: 0
+        successfulAndUnreversed:
+          type: boolean
+      required:
+      - currency
+      - merchant
+      - notes
     ConfirmTemplatePaymentRequest:
       type: object
       properties:
@@ -11291,9 +12909,56 @@ components:
           type: string
           maxLength: 100
           minLength: 0
+        bankRecord:
+          $ref: "#/components/schemas/BankRecordVerification"
       required:
       - amount
       - confirmedBy
+      - orderCode
+    LegacyBankVerification:
+      type: object
+      properties:
+        amount:
+          type: number
+          minimum: 0.01
+        paywayTransactionId:
+          type: string
+          maxLength: 100
+          minLength: 0
+        bankRecord:
+          $ref: "#/components/schemas/BankRecordVerification"
+      required:
+      - amount
+      - bankRecord
+      - paywayTransactionId
+    ConfirmPaymentRequest:
+      type: object
+      properties:
+        orderCode:
+          type: string
+          maxLength: 50
+          minLength: 0
+        amount:
+          type: number
+          minimum: 0.01
+        confirmedBy:
+          type: string
+          maxLength: 120
+          minLength: 0
+        itemType:
+          type: string
+          maxLength: 30
+          minLength: 0
+        paywayTransactionId:
+          type: string
+          maxLength: 100
+          minLength: 0
+        bankRecord:
+          $ref: "#/components/schemas/BankRecordVerification"
+      required:
+      - amount
+      - confirmedBy
+      - itemType
       - orderCode
     CreateNotificationRequest:
       type: object
@@ -11450,6 +13115,212 @@ components:
         updatedAt:
           type: string
           format: date-time
+    AdminCreateCustomerRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+          maxLength: 120
+          minLength: 0
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          minLength: 0
+        phone:
+          type: string
+          maxLength: 30
+          minLength: 0
+        passwordMode:
+          type: string
+          description: GENERATED (default) or MANUAL
+        temporaryPassword:
+          type: string
+          format: password
+          maxLength: 100
+          minLength: 8
+          writeOnly: true
+        tempPasswordValidHours:
+          type: integer
+          format: int32
+          maximum: 72
+          minimum: 1
+        packageId:
+          type: integer
+          format: int64
+        durationDays:
+          type: integer
+          format: int32
+          maximum: 3650
+          minimum: 1
+        grantReason:
+          type: string
+          maxLength: 240
+          minLength: 0
+        idempotencyKey:
+          type: string
+          maxLength: 80
+          minLength: 0
+      required:
+      - fullName
+    AdminCustomerProvisioningResponse:
+      type: object
+      properties:
+        customer:
+          $ref: "#/components/schemas/AdminUserResponse"
+        subscription:
+          $ref: "#/components/schemas/AdminSubscriptionSummaryResponse"
+        loginIdentifiers:
+          type: array
+          items:
+            type: string
+        activationState:
+          type: string
+        deliveryChannel:
+          type: string
+        tempPasswordExpiresAt:
+          type: string
+          format: date-time
+        temporaryPassword:
+          type: string
+        secretReturnedOnce:
+          type: boolean
+        replayed:
+          type: boolean
+    AdminSubscriptionSummaryResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        userId:
+          type: integer
+          format: int64
+        userName:
+          type: string
+        userEmail:
+          type: string
+        packageId:
+          type: integer
+          format: int64
+        packageCode:
+          type: string
+        packageName:
+          type: string
+        orderCode:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+        paymentStatus:
+          type: string
+        source:
+          type: string
+        active:
+          type: boolean
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date-time
+        confirmSource:
+          type: string
+        confirmedBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        grantSource:
+          type: string
+        grantReason:
+          type: string
+        grantedByAdminId:
+          type: integer
+          format: int64
+        revokedAt:
+          type: string
+          format: date-time
+        revokeReason:
+          type: string
+    ApiResponseAdminCustomerProvisioningResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/AdminCustomerProvisioningResponse"
+        timestamp:
+          type: string
+          format: date-time
+    AdminGrantSubscriptionRequest:
+      type: object
+      properties:
+        action:
+          type: string
+          description: "GRANT_IMMEDIATE, UPGRADE, DOWNGRADE, EXTEND, SCHEDULE_AFTER_CURRENT,\
+            \ or REVOKE"
+          minLength: 1
+        packageId:
+          type: integer
+          format: int64
+        startDate:
+          type: string
+          format: date-time
+        durationDays:
+          type: integer
+          format: int32
+          maximum: 3650
+          minimum: 1
+        reason:
+          type: string
+          maxLength: 240
+          minLength: 3
+        idempotencyKey:
+          type: string
+          maxLength: 80
+          minLength: 0
+      required:
+      - action
+      - reason
+    ApiResponseAdminSubscriptionSummaryResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/AdminSubscriptionSummaryResponse"
+        timestamp:
+          type: string
+          format: date-time
+    AdminActivationResetRequest:
+      type: object
+      properties:
+        passwordMode:
+          type: string
+          description: GENERATED (default) or MANUAL
+        temporaryPassword:
+          type: string
+          format: password
+          maxLength: 100
+          minLength: 8
+          writeOnly: true
+        tempPasswordValidHours:
+          type: integer
+          format: int32
+          maximum: 72
+          minimum: 1
+        reason:
+          type: string
+          maxLength: 240
+          minLength: 0
     OrganizationMemberRoleRequest:
       type: object
       properties:
@@ -11515,6 +13386,106 @@ components:
       properties:
         premium:
           type: boolean
+    AdminTemplateFeaturedRequest:
+      type: object
+      properties:
+        featured:
+          type: boolean
+    UpdateMetadata:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+          minLength: 0
+        category:
+          type: string
+          enum:
+          - MODERN
+          - TRADITIONAL
+          - MINIMALIST
+          - FLORAL
+          - LUXURY
+          - OTHER
+        description:
+          type: string
+          maxLength: 1400
+          minLength: 0
+        thumbnailUrl:
+          type: string
+          maxLength: 1000
+          minLength: 0
+        premium:
+          type: boolean
+        price:
+          type: number
+          minimum: 0
+        currency:
+          type: string
+          minLength: 1
+          pattern: USD|KHR
+        status:
+          type: string
+          pattern: DRAFT|ACTIVE|INACTIVE
+        supportedEventTypes:
+          type: array
+          items:
+            type: string
+            enum:
+            - WEDDING
+            - ENGAGEMENT
+            - BIRTHDAY
+            - HOUSEWARMING
+            - ANNIVERSARY
+            - CORPORATE
+            - OTHER
+          maxItems: 6
+          minItems: 0
+          uniqueItems: true
+        supportedLanguages:
+          type: array
+          items:
+            type: string
+            pattern: KH|EN|BOTH
+          maxItems: 3
+          minItems: 0
+          uniqueItems: true
+        featured:
+          type: boolean
+      required:
+      - category
+      - currency
+      - name
+      - supportedEventTypes
+      - supportedLanguages
+    PresetStatus:
+      type: object
+      properties:
+        favorite:
+          type: boolean
+        archived:
+          type: boolean
+    AssetUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 180
+          minLength: 0
+        collection:
+          type: string
+          maxLength: 80
+          minLength: 0
+        tags:
+          type: string
+          maxLength: 255
+          minLength: 0
+        favorite:
+          type: boolean
+        archived:
+          type: boolean
+      required:
+      - name
     NotificationStatusUpdateRequest:
       type: object
       properties:
@@ -11586,6 +13557,14 @@ components:
           type: string
         name:
           type: string
+        creativeVersionId:
+          type: integer
+          format: int64
+        creativeVersionNumber:
+          type: integer
+          format: int32
+        creativeDocument:
+          type: string
         category:
           type: string
           enum:
@@ -11603,6 +13582,14 @@ components:
           type: string
         premium:
           type: boolean
+        featured:
+          type: boolean
+        sortOrder:
+          type: integer
+          format: int32
+        publishedAt:
+          type: string
+          format: date-time
         price:
           type: number
         currency:
@@ -11643,6 +13630,19 @@ components:
         timestamp:
           type: string
           format: date-time
+    ApiResponseMapStringObject:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: object
+          additionalProperties: {}
+        timestamp:
+          type: string
+          format: date-time
     ApiResponseListTemplateRecommendationResponse:
       type: object
       properties:
@@ -11667,6 +13667,60 @@ components:
           format: int32
         styleMatch:
           type: boolean
+    ApiResponsePublicTemplateBrowseResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/PublicTemplateBrowseResponse"
+        timestamp:
+          type: string
+          format: date-time
+    CatalogStats:
+      type: object
+      properties:
+        total:
+          type: integer
+          format: int64
+        free:
+          type: integer
+          format: int64
+        premium:
+          type: integer
+          format: int64
+        featured:
+          type: integer
+          format: int64
+    PublicTemplateBrowseResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicTemplateResponse"
+        total:
+          type: integer
+          format: int64
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        totalPages:
+          type: integer
+          format: int32
+        catalogVersion:
+          type: integer
+          format: int64
+        catalogUpdatedAt:
+          type: string
+          format: date-time
+        stats:
+          $ref: "#/components/schemas/CatalogStats"
     ApiResponseTemplatePaymentStatusResponse:
       type: object
       properties:
@@ -11737,6 +13791,91 @@ components:
           format: date-time
         message:
           type: string
+    ApiResponseSettings:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/Settings"
+        timestamp:
+          type: string
+          format: date-time
+    Settings:
+      type: object
+      properties:
+        available:
+          type: boolean
+        connected:
+          type: boolean
+    Row:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+        fields:
+          type: object
+          additionalProperties:
+            type: string
+        action:
+          type: string
+        eventId:
+          type: integer
+          format: int64
+        image:
+          type: string
+        url:
+          type: string
+    Screen:
+      type: object
+      properties:
+        context:
+          type: string
+        locale:
+          type: string
+        screen:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        linked:
+          type: boolean
+        metrics:
+          type: object
+          additionalProperties:
+            type: string
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/Row"
+        actions:
+          type: array
+          items:
+            type: string
+        page:
+          type: integer
+          format: int32
+        hasNext:
+          type: boolean
+        eventId:
+          type: integer
+          format: int64
+        preferences:
+          $ref: "#/components/schemas/Preferences"
+        handoff:
+          type: string
+        miniUrl:
+          type: string
+        refreshedAt:
+          type: string
+          format: date-time
     ApiResponseListPublicPackageResponse:
       type: object
       properties:
@@ -11866,6 +14005,13 @@ components:
           type: string
         templateName:
           type: string
+        creativeVersionId:
+          type: integer
+          format: int64
+        creativeDocument:
+          type: string
+        creativePremium:
+          type: boolean
         title:
           type: string
         slug:
@@ -11876,6 +14022,7 @@ components:
           - WEDDING
           - ENGAGEMENT
           - BIRTHDAY
+          - HOUSEWARMING
           - ANNIVERSARY
           - CORPORATE
           - OTHER
@@ -11932,22 +14079,6 @@ components:
           items:
             $ref: "#/components/schemas/WishResponse"
         timestamp:
-          type: string
-          format: date-time
-    WishResponse:
-      type: object
-      properties:
-        rsvpId:
-          type: integer
-          format: int64
-        guestId:
-          type: integer
-          format: int64
-        guestName:
-          type: string
-        message:
-          type: string
-        respondedAt:
           type: string
           format: date-time
     ApiResponseTicketResponse:
@@ -12712,24 +14843,6 @@ components:
         totalPages:
           type: integer
           format: int32
-    Row:
-      type: object
-      properties:
-        guest:
-          $ref: "#/components/schemas/GuestResponse"
-        rsvpStatus:
-          type: string
-        attendeeCount:
-          type: integer
-          format: int32
-        respondedAt:
-          type: string
-          format: date-time
-        checkedIn:
-          type: boolean
-        checkedInAt:
-          type: string
-          format: date-time
     ApiResponseGuestOverviewResponse:
       type: object
       properties:
@@ -13312,6 +15425,7 @@ components:
           - WEDDING
           - ENGAGEMENT
           - BIRTHDAY
+          - HOUSEWARMING
           - ANNIVERSARY
           - CORPORATE
           - OTHER
@@ -13329,19 +15443,6 @@ components:
           - ARCHIVED
         designJson:
           type: string
-    ApiResponseMapStringObject:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          type: object
-          additionalProperties: {}
-        timestamp:
-          type: string
-          format: date-time
     ApiResponseListEventResponse:
       type: object
       properties:
@@ -13508,6 +15609,62 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/AdminTemplateResponse"
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponseListVersion:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Version"
+        timestamp:
+          type: string
+          format: date-time
+    Version:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        number:
+          type: integer
+          format: int32
+        name:
+          type: string
+        publishedAt:
+          type: string
+          format: date-time
+    ApiResponseListPreset:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Preset"
+        timestamp:
+          type: string
+          format: date-time
+    ApiResponseListAsset:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Asset"
         timestamp:
           type: string
           format: date-time
@@ -13706,6 +15863,20 @@ components:
           items:
             type: object
             additionalProperties: {}
+    ApiResponseListAdminSubscriptionSummaryResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminSubscriptionSummaryResponse"
+        timestamp:
+          type: string
+          format: date-time
     ApiResponseCatalog:
       type: object
       properties:
@@ -13758,6 +15929,148 @@ components:
           type: string
         version:
           type: string
+    AdminPaymentEvidenceResponse:
+      type: object
+      properties:
+        orderCode:
+          type: string
+        itemType:
+          type: string
+        status:
+          type: string
+        amount:
+          type: number
+        paidAmount:
+          type: number
+        currency:
+          type: string
+        provider:
+          type: string
+        itemName:
+          type: string
+        customerId:
+          type: integer
+          format: int64
+        customerName:
+          type: string
+        customerEmail:
+          type: string
+        claimantPayerName:
+          type: string
+        claimantLast3:
+          type: string
+        paymentNote:
+          type: string
+        paymentLink:
+          type: string
+        paywayTransactionId:
+          type: string
+        paywayApprovalCode:
+          type: string
+        confirmSource:
+          type: string
+        confirmedBy:
+          type: string
+        confirmedAt:
+          type: string
+          format: date-time
+        paidAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        telegramMessageId:
+          type: string
+        telegramSenderUsername:
+          type: string
+        rawTelegramMessage:
+          type: string
+        matchedEvidence:
+          $ref: "#/components/schemas/EvidenceRecord"
+        candidateSignals:
+          type: array
+          items:
+            $ref: "#/components/schemas/CandidateAlert"
+        competingPendingCount:
+          type: integer
+          format: int64
+    ApiResponseAdminPaymentEvidenceResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/AdminPaymentEvidenceResponse"
+        timestamp:
+          type: string
+          format: date-time
+    CandidateAlert:
+      type: object
+      properties:
+        transactionId:
+          type: string
+        payerName:
+          type: string
+        payerLast3:
+          type: string
+        approvalCode:
+          type: string
+        outcome:
+          type: string
+        trusted:
+          type: boolean
+        linkedOrderCode:
+          type: string
+        merchantMessageAt:
+          type: string
+          format: date-time
+        receivedAt:
+          type: string
+          format: date-time
+    EvidenceRecord:
+      type: object
+      properties:
+        transactionId:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        payerName:
+          type: string
+        payerLast3:
+          type: string
+        approvalCode:
+          type: string
+        remark:
+          type: string
+        trusted:
+          type: boolean
+        verificationMethod:
+          type: string
+        verifiedBy:
+          type: string
+        verifiedAt:
+          type: string
+          format: date-time
+        verifiedMerchant:
+          type: string
+        verificationNotes:
+          type: string
+        outcome:
+          type: string
+        merchantMessageAt:
+          type: string
+          format: date-time
+        receivedAt:
+          type: string
+          format: date-time
     AdminDashboardSummaryResponse:
       type: object
       properties:
@@ -13830,6 +16143,99 @@ components:
           type: string
         data:
           $ref: "#/components/schemas/AdminDashboardSummaryResponse"
+        timestamp:
+          type: string
+          format: date-time
+    AdminAccountPage:
+      type: object
+      properties:
+        accounts:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminUserResponse"
+        total:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int32
+        totalAccounts:
+          type: integer
+          format: int64
+        activeAccounts:
+          type: integer
+          format: int64
+        staffAccounts:
+          type: integer
+          format: int64
+    ApiResponseAdminAccountPage:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/AdminAccountPage"
+        timestamp:
+          type: string
+          format: date-time
+    AdminGrantCatalogItemResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        revision:
+          type: integer
+          format: int64
+        code:
+          type: string
+        packageName:
+          type: string
+        description:
+          type: string
+        catalogPrice:
+          type: number
+        currency:
+          type: string
+        billingInterval:
+          type: string
+        durationDays:
+          type: integer
+          format: int32
+        maxInvitations:
+          type: integer
+          format: int32
+        maxGuests:
+          type: integer
+          format: int32
+        maxGuestsPerInvitation:
+          type: integer
+          format: int32
+        maxTeamMembers:
+          type: integer
+          format: int32
+        active:
+          type: boolean
+        publicVisible:
+          type: boolean
+        eligibleFeatures:
+          type: array
+          items:
+            type: string
+          uniqueItems: true
+    ApiResponseListAdminGrantCatalogItemResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminGrantCatalogItemResponse"
         timestamp:
           type: string
           format: date-time

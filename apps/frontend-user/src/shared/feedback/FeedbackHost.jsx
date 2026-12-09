@@ -22,6 +22,6 @@ export default function FeedbackHost() {
   const request = queue[0];
   if (!request) return null;
   const close = value => { settleFeedback(request.id, value); setQueue(current => current.filter(item => item.id !== request.id)); };
-  if (request.kind === 'confirm') return <ConfirmDialog isOpen title={request.title} message={request.message || request.description} confirmLabel={request.confirmText} cancelLabel={request.cancelText} isDestructive={request.destructive} onClose={() => close(false)} onConfirm={() => close(true)} />;
+  if (request.kind === 'confirm') return <ConfirmDialog key={request.id} isOpen title={request.title} message={request.message || request.description} confirmLabel={request.confirmText || request.confirmLabel} cancelLabel={request.cancelText || request.cancelLabel} variant={request.variant} isDestructive={request.destructive} onClose={() => close(false)} onConfirm={() => close(true)} />;
   return <UpgradeFeatureDialog key={request.id} request={request} onClose={() => close(false)} />;
 }

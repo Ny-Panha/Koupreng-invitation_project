@@ -1,0 +1,21 @@
+.organization-workspaces-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 24px; align-items: start; }
+.organization-workspaces-main { min-width: 0; }
+.organization-launch { padding: 36px; border-radius: 14px; background: var(--ui-theme-surface); border: 1px solid var(--ui-theme-border); color: var(--ui-theme-ink); }
+.organization-launch > svg { color: var(--ui-theme-action); }
+.k-org-page .organization-launch h2 { margin: 24px 0 14px; font-family: var(--font-display, 'Cormorant Garamond', serif); font-size: 42px; font-weight: 600; line-height: 1.2; max-width: 18ch; color: var(--ui-theme-ink); }
+.organization-launch p { color: var(--ui-theme-muted); font-size: 15px; line-height: 1.8; max-width: 48ch; }
+.organization-launch > button { display: inline-flex; align-items: center; gap: 24px; min-height: 46px; margin-top: 26px; border: 0; border-radius: 8px; background: var(--ui-theme-action); color: var(--ui-theme-on-action); padding: 10px 18px; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; transition: transform 160ms var(--ui-ease-out, ease-out); }
+.organization-launch > button:active { transform: scale(.98); }
+.organization-launch-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 24px 0 0; margin: 32px 0 0; border-top: 1px solid var(--ui-theme-border); list-style: none; gap: 20px; }
+.organization-launch-steps li { display: flex; align-items: flex-start; gap: 10px; font-size: 12px; color: var(--ui-theme-muted); }
+.organization-launch-steps svg { flex-shrink: 0; width: 18px; height: 18px; margin-top: 3px; color: var(--ui-theme-action); }
+.k-org-page .organization-invitation-sidebar .k-org-invite-card { padding: 28px; margin: 0; box-shadow: none; border-radius: 14px; }
+.k-org-page .organization-invitation-sidebar .k-org-invite-card h2 { font-size: 18px; line-height: 1.6; margin-bottom: 12px; }
+.k-org-page .organization-invitation-sidebar .k-org-invite-card p { font-size: 13px; line-height: 1.8; }
+.k-org-page .organization-invitation-sidebar .k-org-invite-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.k-org-page .organization-invitation-sidebar .workspace-field { margin: 12px 0 0; }
+.k-org-page .organization-invitation-sidebar .workspace-button { width: 100%; margin: 0; }
+:root[lang=km] .k-org-page .organization-launch h2 { font-family: var(--font-sans); font-size: 30px; line-height: 1.8; }
+@media (max-width: 800px) { .organization-workspaces-layout { grid-template-columns: 1fr; } .organization-launch { padding: 28px 24px; } .k-org-page .organization-launch h2 { font-size: 36px; } }
+@media (max-width: 450px) { .organization-launch-steps { grid-template-columns: 1fr; gap: 14px; } .k-org-page .organization-invitation-sidebar .k-org-invite-card { padding: 24px; } }
+@media (prefers-reduced-motion: reduce) { .organization-launch > button { transition: none; } }

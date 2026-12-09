@@ -3,11 +3,36 @@
   "date": "2026-11-05",
   "method": "Executed React route factories; layout/index at the same URL coalesced into one pattern. Runtime evidence is separate from historical modernization status.",
   "declaredCounts": {
-    "frontend-user": 111,
-    "frontend-admin": 24,
-    "total": 135
+    "frontend-user": 113,
+    "frontend-admin": 31,
+    "total": 144
   },
   "routes": [
+    {
+      "application": "frontend-user",
+      "routePattern": "/telegram",
+      "accessRequirement": "public",
+      "index": false,
+      "canonicalDestination": "/telegram",
+      "visibility": "public locked entry",
+      "requiredParameters": [],
+      "queryHashSemantics": "Screen/event/reference are navigation hints only; signed bot-specific initData and backend permissions authorize data.",
+      "existingComponent": "TelegramPage",
+      "routeSource": "apps/frontend-user/src/app/router.jsx",
+      "expectedStatus": "Locked fallback or verified linked-account content",
+      "actualObservedStatus": "Browser fixture matrix verified; genuine Telegram launch remains separately tracked",
+      "automatedTest": [
+        "src/features/telegram/MiniApp.test.jsx"
+      ],
+      "evidenceReference": [
+        "docs/telegram/V7_1_PROGRESS.md"
+      ],
+      "modernizationStatus": "Telegram V7.1 extension",
+      "effectiveAccessRequirement": "Backend linked account and USER/ADMIN token context; ADMIN additionally requires existing RBAC",
+      "remainingLimitations": [
+        "Public page entry does not grant Telegram identity or private data access."
+      ]
+    },
     {
       "application": "frontend-user",
       "routePattern": "/templates/:id/preview",
@@ -742,6 +767,37 @@
         "docs/qa/batch11/test-results.md"
       ],
       "modernizationStatus": "VERIFIED COMPLETE",
+      "tiers": {
+        "A": "pending",
+        "B": "pending",
+        "C": "pending",
+        "D": "pending where applicable"
+      },
+      "remainingLimitations": [
+        "Source registration is not runtime or system-journey evidence."
+      ],
+      "effectiveAccessRequirement": "public"
+    },
+    {
+      "application": "frontend-user",
+      "routePattern": "/templates/birthday/la-vie",
+      "index": false,
+      "canonicalDestination": "/templates/birthday/la-vie",
+      "accessRequirement": "public",
+      "visibility": "public",
+      "requiredParameters": [],
+      "queryHashSemantics": "Template identity and existing preview/embed parameters remain in their own routes; external/provider state is not inferred.",
+      "existingComponent": "LaVieBirthdayPage",
+      "routeSource": "apps/frontend-user/src/app/routes/marketingRoutes.jsx",
+      "expectedStatus": "Guard or resolved destination with route-specific content",
+      "actualObservedStatus": "SOURCE_RECONCILED; runtime verification pending",
+      "automatedTest": [
+        "apps/frontend-user/src/app/batch11RouteInventory.test.jsx"
+      ],
+      "evidenceReference": [
+        "docs/qa/batch11/test-results.md"
+      ],
+      "modernizationStatus": "SOURCE_RECONCILED",
       "tiers": {
         "A": "pending",
         "B": "pending",
@@ -3693,6 +3749,31 @@
     },
     {
       "application": "frontend-admin",
+      "routePattern": "/telegram/admin",
+      "accessRequirement": "public",
+      "index": false,
+      "canonicalDestination": "/telegram/admin",
+      "visibility": "public locked entry",
+      "requiredParameters": [],
+      "queryHashSemantics": "Screen/event/reference are navigation hints only; signed bot-specific initData and backend permissions authorize data.",
+      "existingComponent": "TelegramPage",
+      "routeSource": "apps/frontend-admin/src/app/App.jsx",
+      "expectedStatus": "Locked fallback or verified linked-account content",
+      "actualObservedStatus": "Browser fixture matrix verified; genuine Telegram launch remains separately tracked",
+      "automatedTest": [
+        "src/features/telegram/MiniApp.test.jsx"
+      ],
+      "evidenceReference": [
+        "docs/telegram/V7_1_PROGRESS.md"
+      ],
+      "modernizationStatus": "Telegram V7.1 extension",
+      "effectiveAccessRequirement": "Backend linked account and USER/ADMIN token context; ADMIN additionally requires existing RBAC",
+      "remainingLimitations": [
+        "Public page entry does not grant Telegram identity or private data access."
+      ]
+    },
+    {
+      "application": "frontend-admin",
       "routePattern": "/login",
       "index": false,
       "canonicalDestination": "/login",
@@ -3927,6 +4008,28 @@
     },
     {
       "application": "frontend-admin",
+      "routePattern": "/invitations",
+      "index": false,
+      "canonicalDestination": "/invitations",
+      "accessRequirement": "admin",
+      "visibility": "admin",
+      "requiredParameters": [],
+      "queryHashSemantics": "Operational search/status filters only; backend enforces ADMIN authority.",
+      "existingComponent": "AdminInvitationsPage",
+      "routeSource": "apps/frontend-admin/src/app/App.jsx",
+      "expectedStatus": "Guard or resolved destination with route-specific content",
+      "actualObservedStatus": "ATELIER_V7_VERIFIED",
+      "automatedTest": [
+        "apps/frontend-admin/src/app/batch11RouteInventory.test.jsx"
+      ],
+      "evidenceReference": [
+        "docs/admin-v7/01-baseline-audit-and-feature-matrix.md"
+      ],
+      "modernizationStatus": "VERIFIED COMPLETE",
+      "effectiveAccessRequirement": "admin"
+    },
+    {
+      "application": "frontend-admin",
       "routePattern": "/templates",
       "index": false,
       "canonicalDestination": "/templates",
@@ -4126,6 +4229,50 @@
     },
     {
       "application": "frontend-admin",
+      "routePattern": "/operations",
+      "index": false,
+      "canonicalDestination": "/operations",
+      "accessRequirement": "admin",
+      "visibility": "admin",
+      "requiredParameters": [],
+      "queryHashSemantics": "Operational search/status filters only; backend enforces ADMIN authority.",
+      "existingComponent": "AdminOperationsPage",
+      "routeSource": "apps/frontend-admin/src/app/App.jsx",
+      "expectedStatus": "Guard or resolved destination with route-specific content",
+      "actualObservedStatus": "ATELIER_V7_VERIFIED",
+      "automatedTest": [
+        "apps/frontend-admin/src/app/batch11RouteInventory.test.jsx"
+      ],
+      "evidenceReference": [
+        "docs/admin-v7/01-baseline-audit-and-feature-matrix.md"
+      ],
+      "modernizationStatus": "VERIFIED COMPLETE",
+      "effectiveAccessRequirement": "admin"
+    },
+    {
+      "application": "frontend-admin",
+      "routePattern": "/support",
+      "index": false,
+      "canonicalDestination": "/support",
+      "accessRequirement": "admin",
+      "visibility": "admin",
+      "requiredParameters": [],
+      "queryHashSemantics": "Operational search/status filters only; backend enforces ADMIN authority.",
+      "existingComponent": "AdminSupportPage",
+      "routeSource": "apps/frontend-admin/src/app/App.jsx",
+      "expectedStatus": "Guard or resolved destination with route-specific content",
+      "actualObservedStatus": "ATELIER_V7_VERIFIED",
+      "automatedTest": [
+        "apps/frontend-admin/src/app/batch11RouteInventory.test.jsx"
+      ],
+      "evidenceReference": [
+        "docs/admin-v7/01-baseline-audit-and-feature-matrix.md"
+      ],
+      "modernizationStatus": "VERIFIED COMPLETE",
+      "effectiveAccessRequirement": "admin"
+    },
+    {
+      "application": "frontend-admin",
       "routePattern": "/dev/api-monitor",
       "index": false,
       "canonicalDestination": "/dev/api-monitor",
@@ -4254,6 +4401,28 @@
       "remainingLimitations": [
         "Destination/guard/container checks are not proof of the authenticated leaf page functionality."
       ],
+      "effectiveAccessRequirement": "admin"
+    },
+    {
+      "application": "frontend-admin",
+      "routePattern": "/admin/invitations",
+      "index": false,
+      "canonicalDestination": "/invitations",
+      "accessRequirement": "admin",
+      "visibility": "admin",
+      "requiredParameters": [],
+      "queryHashSemantics": "Operational search/status filters only; backend enforces ADMIN authority.",
+      "existingComponent": "Legacy alias redirect",
+      "routeSource": "apps/frontend-admin/src/app/App.jsx",
+      "expectedStatus": "Guard or resolved destination with route-specific content",
+      "actualObservedStatus": "ATELIER_V7_VERIFIED",
+      "automatedTest": [
+        "apps/frontend-admin/src/app/batch11RouteInventory.test.jsx"
+      ],
+      "evidenceReference": [
+        "docs/admin-v7/01-baseline-audit-and-feature-matrix.md"
+      ],
+      "modernizationStatus": "VERIFIED COMPLETE",
       "effectiveAccessRequirement": "admin"
     },
     {
@@ -4456,6 +4625,50 @@
     },
     {
       "application": "frontend-admin",
+      "routePattern": "/admin/operations",
+      "index": false,
+      "canonicalDestination": "/operations",
+      "accessRequirement": "admin",
+      "visibility": "admin",
+      "requiredParameters": [],
+      "queryHashSemantics": "Operational search/status filters only; backend enforces ADMIN authority.",
+      "existingComponent": "Legacy alias redirect",
+      "routeSource": "apps/frontend-admin/src/app/App.jsx",
+      "expectedStatus": "Guard or resolved destination with route-specific content",
+      "actualObservedStatus": "ATELIER_V7_VERIFIED",
+      "automatedTest": [
+        "apps/frontend-admin/src/app/batch11RouteInventory.test.jsx"
+      ],
+      "evidenceReference": [
+        "docs/admin-v7/01-baseline-audit-and-feature-matrix.md"
+      ],
+      "modernizationStatus": "VERIFIED COMPLETE",
+      "effectiveAccessRequirement": "admin"
+    },
+    {
+      "application": "frontend-admin",
+      "routePattern": "/admin/support",
+      "index": false,
+      "canonicalDestination": "/support",
+      "accessRequirement": "admin",
+      "visibility": "admin",
+      "requiredParameters": [],
+      "queryHashSemantics": "Operational search/status filters only; backend enforces ADMIN authority.",
+      "existingComponent": "Legacy alias redirect",
+      "routeSource": "apps/frontend-admin/src/app/App.jsx",
+      "expectedStatus": "Guard or resolved destination with route-specific content",
+      "actualObservedStatus": "ATELIER_V7_VERIFIED",
+      "automatedTest": [
+        "apps/frontend-admin/src/app/batch11RouteInventory.test.jsx"
+      ],
+      "evidenceReference": [
+        "docs/admin-v7/01-baseline-audit-and-feature-matrix.md"
+      ],
+      "modernizationStatus": "VERIFIED COMPLETE",
+      "effectiveAccessRequirement": "admin"
+    },
+    {
+      "application": "frontend-admin",
       "routePattern": "*",
       "index": false,
       "canonicalDestination": "/dashboard",
@@ -4489,7 +4702,7 @@
   ],
   "coverageNote": "Guard-only checks, route smoke, selected functional controls, real backend journeys and external verification are distinct. See test-results.md and remaining-gaps.md.",
   "summary": {
-    "sourceReconciledPatterns": 135,
+    "sourceReconciledPatterns": 136,
     "anonymousGuardPatterns": 106,
     "contentOrDestinationSmokePatterns": 77,
     "functionalPatterns": 22,
@@ -4497,7 +4710,18 @@
     "historicalNotImplementedModernizationRows": 87,
     "routeContentOrFallbackSmokePatterns": 30,
     "destinationOrContainerOnlyPatterns": 47,
-    "pendingDedicatedRouteSmokePatterns": 105,
+    "pendingDedicatedRouteSmokePatterns": 106,
     "legacyAliasDestinationPatterns": 34
-  }
+  },
+  "extensions": [
+    {
+      "date": "2026-11-29",
+      "program": "Telegram V7.1",
+      "patternsAdded": [
+        "/telegram",
+        "/telegram/admin"
+      ],
+      "evidence": "docs/telegram/V7_1_PROGRESS.md"
+    }
+  ]
 }

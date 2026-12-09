@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="Koupreng — Celebrate Tradition. Connect Digitally.">
+  <defs>
+    <!-- Light background gradient -->
+    <linearGradient id="bg-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FAF8F3;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#F5F0E8;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#EDE8DC;stop-opacity:1" />
+    </linearGradient>
+    <!-- Gold gradient for text and accents -->
+    <linearGradient id="gold-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#B8963E;stop-opacity:1" />
+      <stop offset="40%" style="stop-color:#D4AF37;stop-opacity:1" />
+      <stop offset="70%" style="stop-color:#E8D5A5;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#C9A227;stop-opacity:1" />
+    </linearGradient>
+    <!-- Burgundy accent -->
+    <linearGradient id="burgundy-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#701C32;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#9B2335;stop-opacity:1" />
+    </linearGradient>
+    <!-- Subtle vignette -->
+    <radialGradient id="vignette" cx="50%" cy="50%" r="80%">
+      <stop offset="60%" style="stop-color:#FAF8F3;stop-opacity:0" />
+      <stop offset="100%" style="stop-color:#E8E0D0;stop-opacity:0.4" />
+    </radialGradient>
+    <!-- Clip path for rounded corners -->
+    <clipPath id="rounded">
+      <rect width="1200" height="400" rx="12" ry="12"/>
+    </clipPath>
+    <!-- Filter for subtle glow -->
+    <filter id="gold-glow" x="-5%" y="-5%" width="110%" height="110%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+    <!-- Ornamental filter -->
+    <filter id="soft-shadow">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#C9A22740" />
+    </filter>
+  </defs>
+
+  <g clip-path="url(#rounded)">
+    <!-- Background -->
+    <rect width="1200" height="400" fill="url(#bg-light)"/>
+    <rect width="1200" height="400" fill="url(#vignette)"/>
+
+    <!-- === KHMER ORNAMENTAL BORDER PATTERNS === -->
+    <!-- Top ornamental border line -->
+    <rect x="0" y="0" width="1200" height="3" fill="url(#gold-gradient)"/>
+    <!-- Bottom ornamental border line -->
+    <rect x="0" y="397" width="1200" height="3" fill="url(#gold-gradient)"/>
+
+    <!-- Left ornamental panel -->
+    <rect x="0" y="0" width="80" height="400" fill="#FAF4E8" opacity="0.6"/>
+    <!-- Right ornamental panel -->
+    <rect x="1120" y="0" width="80" height="400" fill="#FAF4E8" opacity="0.6"/>
+
+    <!-- Left vertical gold accent -->
+    <rect x="80" y="20" width="1" height="360" fill="#D4AF37" opacity="0.4"/>
+    <!-- Right vertical gold accent -->
+    <rect x="1119" y="20" width="1" height="360" fill="#D4AF37" opacity="0.4"/>
+
+    <!-- === KHMER KBACH ORNAMENTAL MOTIFS (Stylized) === -->
+    <!-- Top-left corner ornament -->
+    <g transform="translate(20, 16)" opacity="0.6">
+      <path d="M0,30 Q5,15 15,10 Q25,5 30,0" stroke="#D4AF37" stroke-width="1.5" fill="none"/>
+      <path d="M5,35 Q12,22 20,18 Q28,14 32,8" stroke="#D4AF37" stroke-width="1" fill="none"/>
+      <circle cx="30" cy="0" r="2" fill="#D4AF37"/>
+      <circle cx="32" cy="8" r="1.5" fill="#C9A227" opacity="0.8"/>
+    </g>
+    <!-- Top-right corner ornament -->
+    <g transform="translate(1180, 16) scale(-1,1)" opacity="0.6">
+      <path d="M0,30 Q5,15 15,10 Q25,5 30,0" stroke="#D4AF37" stroke-width="1.5" fill="none"/>
+      <path d="M5,35 Q12,22 20,18 Q28,14 32,8" stroke="#D4AF37" stroke-width="1" fill="none"/>
+      <circle cx="30" cy="0" r="2" fill="#D4AF37"/>
+    </g>
+    <!-- Bottom-left corner ornament -->
+    <g transform="translate(20, 384) scale(1,-1)" opacity="0.6">
+      <path d="M0,30 Q5,15 15,10 Q25,5 30,0" stroke="#D4AF37" stroke-width="1.5" fill="none"/>
+      <path d="M5,35 Q12,22 20,18 Q28,14 32,8" stroke="#D4AF37" stroke-width="1" fill="none"/>
+      <circle cx="30" cy="0" r="2" fill="#D4AF37"/>
+    </g>
+    <!-- Bottom-right corner ornament -->
+    <g transform="translate(1180, 384) scale(-1,-1)" opacity="0.6">
+      <path d="M0,30 Q5,15 15,10 Q25,5 30,0" stroke="#D4AF37" stroke-width="1.5" fill="none"/>
+      <path d="M5,35 Q12,22 20,18 Q28,14 32,8" stroke="#D4AF37" stroke-width="1" fill="none"/>
+      <circle cx="30" cy="0" r="2" fill="#D4AF37"/>
+    </g>
+
+    <!-- === FLORAL BOTANICAL MOTIFS (Left side) === -->
+    <g transform="translate(100, 80)" opacity="0.18">
+      <!-- Stylized lotus / romduol flower -->
+      <ellipse cx="0" cy="0" rx="22" ry="8" fill="#D4AF37" transform="rotate(-30)"/>
+      <ellipse cx="0" cy="0" rx="22" ry="8" fill="#D4AF37" transform="rotate(30)"/>
+      <ellipse cx="0" cy="0" rx="22" ry="8" fill="#D4AF37" transform="rotate(90)"/>
+      <ellipse cx="0" cy="0" rx="22" ry="8" fill="#D4AF37" transform="rotate(-90)"/>
+      <ellipse cx="0" cy="0" rx="22" ry="8" fill="#D4AF37" transform="rotate(0)"/>
+      <circle cx="0" cy="0" r="6" fill="#C9A227"/>
+    </g>
+    <!-- Stem and leaves left -->
+    <g transform="translate(85, 160)" opacity="0.15">
+      <path d="M15,0 Q10,30 5,60 Q0,90 8,120" stroke="#C9A227" stroke-width="2" fill="none"/>
+      <ellipse cx="10" cy="40" rx="18" ry="8" fill="#D4AF37" transform="rotate(-25, 10, 40)"/>
+      <ellipse cx="6" cy="80" rx="15" ry="6" fill="#B8963E" transform="rotate(20, 6, 80)"/>
+    </g>
+
+    <!-- === FLORAL BOTANICAL MOTIFS (Right side) === -->
+    <g transform="translate(1100, 320)" opacity="0.18">
+      <ellipse cx="0" cy="0" rx="22" ry="8" fill="#D4AF37" transform="rotate(-30)"/>
+      <ellipse cx="0" cy="0" rx="22" ry="8" fill="#D4AF37" transform="rotate(30)"/>
+      <ellipse cx="0" cy="0" rx="22" ry="8" fill="#D4AF37" transform="rotate(90)"/>
+      <ellipse cx="0" cy="0" rx="22" ry="8" fill="#D4AF37" transform="rotate(-90)"/>
+      <ellipse cx="0" cy="0" rx="22" ry="8" fill="#D4AF37" transform="rotate(0)"/>
+      <circle cx="0" cy="0" r="6" fill="#C9A227"/>
+    </g>
+    <!-- Stem and leaves right -->
+    <g transform="translate(1115, 240)" opacity="0.15">
+      <path d="M5,0 Q10,30 15,60 Q20,90 12,120" stroke="#C9A227" stroke-width="2" fill="none"/>
+      <ellipse cx="10" cy="40" rx="18" ry="8" fill="#D4AF37" transform="rotate(25, 10, 40)"/>
+      <ellipse cx="14" cy="80" rx="15" ry="6" fill="#B8963E" transform="rotate(-20, 14, 80)"/>
+    </g>
+
+    <!-- Background lotus pattern (subtle) -->
+    <g opacity="0.05">
+      <circle cx="600" cy="200" r="180" fill="none" stroke="#D4AF37" stroke-width="1"/>
+      <circle cx="600" cy="200" r="140" fill="none" stroke="#C9A227" stroke-width="0.5"/>
+    </g>
+
+    <!-- === CENTRAL CONTENT AREA === -->
+    <!-- Subtle central highlight -->
+    <ellipse cx="600" cy="200" rx="400" ry="180" fill="#FFFFFF" opacity="0.3"/>
+
+    <!-- === BRAND MONOGRAM / LOGO PLACEHOLDER === -->
+    <!-- Circular emblem backdrop -->
+    <circle cx="210" cy="200" r="68" fill="#FAF4E8" opacity="0.9" filter="url(#soft-shadow)"/>
+    <circle cx="210" cy="200" r="68" fill="none" stroke="#D4AF37" stroke-width="1.5"/>
+    <circle cx="210" cy="200" r="60" fill="none" stroke="#D4AF37" stroke-width="0.5" stroke-dasharray="4,4"/>
+
+    <!-- Lotus crown at top of emblem -->
+    <g transform="translate(210, 148)" opacity="0.9">
+      <path d="M0,0 Q-6,-12 -12,-8 Q-8,-2 0,0" fill="#D4AF37"/>
+      <path d="M0,0 Q6,-12 12,-8 Q8,-2 0,0" fill="#D4AF37"/>
+      <path d="M0,0 Q0,-14 0,-12" stroke="#D4AF37" stroke-width="1.5" fill="none"/>
+      <circle cx="0" cy="-14" r="2" fill="#D4AF37"/>
+    </g>
+
+    <!-- K monogram in emblem -->
+    <text x="210" y="195" font-family="Georgia, 'Times New Roman', serif" font-size="52" font-weight="700" fill="url(#gold-gradient)" text-anchor="middle" dominant-baseline="middle" letter-spacing="2">K</text>
+    <!-- Emblem subtitle -->
+    <text x="210" y="230" font-family="Georgia, 'Times New Roman', serif" font-size="10" fill="#8B6914" text-anchor="middle" letter-spacing="4">KOUPRENG</text>
+
+    <!-- Thin horizontal divider in emblem -->
+    <line x1="175" y1="218" x2="245" y2="218" stroke="#D4AF37" stroke-width="0.75" opacity="0.6"/>
+
+    <!-- === MAIN TYPOGRAPHY === -->
+    <!-- Khmer name -->
+    <text x="600" y="130" font-family="'Noto Serif Khmer', 'Khmer OS', Georgia, serif" font-size="42" font-weight="700" fill="url(#gold-gradient)" text-anchor="middle" filter="url(#gold-glow)" letter-spacing="1">គូព្រេង</text>
+
+    <!-- Thin decorative line under Khmer name -->
+    <line x1="460" y1="150" x2="740" y2="150" stroke="url(#gold-gradient)" stroke-width="0.75" opacity="0.7"/>
+    <!-- Diamond accent center -->
+    <polygon points="600,146 604,150 600,154 596,150" fill="#D4AF37" opacity="0.9"/>
+
+    <!-- English brand name -->
+    <text x="600" y="193" font-family="Georgia, 'Times New Roman', serif" font-size="58" font-weight="700" fill="#111827" text-anchor="middle" letter-spacing="8">KOUPRENG</text>
+
+    <!-- Tagline -->
+    <text x="600" y="232" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="400" fill="#701C32" text-anchor="middle" letter-spacing="2" font-style="italic">Celebrate Tradition. Connect Digitally.</text>
+
+    <!-- Product description -->
+    <text x="600" y="275" font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#374151" text-anchor="middle" letter-spacing="0.5">A Cambodian digital invitation and event management platform</text>
+    <text x="600" y="296" font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" fill="#374151" text-anchor="middle" letter-spacing="0.5">designed to bring traditional celebrations into the modern digital era.</text>
+
+    <!-- Bottom decorative rule -->
+    <line x1="380" y1="324" x2="820" y2="324" stroke="url(#gold-gradient)" stroke-width="0.75" opacity="0.5"/>
+
+    <!-- Tech badges row -->
+    <g transform="translate(600, 350)" text-anchor="middle">
+      <!-- React badge -->
+      <g transform="translate(-195, 0)">
+        <rect x="-28" y="-11" width="56" height="22" rx="11" fill="#E8F4FD" opacity="0.9"/>
+        <text y="4" font-family="-apple-system, Arial, sans-serif" font-size="10" fill="#087EA4" letter-spacing="0.5">⚛ React</text>
+      </g>
+      <!-- Spring Boot badge -->
+      <g transform="translate(-110, 0)">
+        <rect x="-40" y="-11" width="80" height="22" rx="11" fill="#E8F5E9" opacity="0.9"/>
+        <text y="4" font-family="-apple-system, Arial, sans-serif" font-size="10" fill="#2E7D32" letter-spacing="0.5">◉ Spring Boot</text>
+      </g>
+      <!-- MySQL badge -->
+      <g transform="translate(-5, 0)">
+        <rect x="-32" y="-11" width="64" height="22" rx="11" fill="#FFF3E0" opacity="0.9"/>
+        <text y="4" font-family="-apple-system, Arial, sans-serif" font-size="10" fill="#E65100" letter-spacing="0.5">⬢ MySQL</text>
+      </g>
+      <!-- Docker badge -->
+      <g transform="translate(90, 0)">
+        <rect x="-30" y="-11" width="60" height="22" rx="11" fill="#E3F2FD" opacity="0.9"/>
+        <text y="4" font-family="-apple-system, Arial, sans-serif" font-size="10" fill="#1565C0" letter-spacing="0.5">◈ Docker</text>
+      </g>
+      <!-- Khmer badge -->
+      <g transform="translate(185, 0)">
+        <rect x="-36" y="-11" width="72" height="22" rx="11" fill="#FCE8F3" opacity="0.9"/>
+        <text y="4" font-family="-apple-system, Arial, sans-serif" font-size="10" fill="#6D1B7B" letter-spacing="0.5">✦ Bilingual KH</text>
+      </g>
+    </g>
+  </g>
+</svg>

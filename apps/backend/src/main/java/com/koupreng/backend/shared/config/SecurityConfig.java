@@ -73,6 +73,9 @@ public class SecurityConfig {
             "/api/v1/payway/cancel", "/api/v1/internal/template-payments/**",
             "/api/v1/internal/subscription-payments/**", "/api/v1/public/invitations/**",
             "/api/v1/public/packages",
+            "/api/v1/telegram/user/webhook",
+            "/api/v1/telegram/experience/user/session", "/api/v1/telegram/experience/admin/session",
+            "/api/v1/internal/telegram/**",
             "/api/v1/contact", "/api/health", "/actuator/**"
     };
 
@@ -99,7 +102,6 @@ public class SecurityConfig {
                         "/v3/api-docs/**",
                         "/v3/api-docs.yaml"
                 )
-                .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .headers(headers -> headers
@@ -142,6 +144,7 @@ public class SecurityConfig {
             RateLimitService rateLimitService,
             ClientAddressResolver clientAddressResolver,
             org.springframework.beans.factory.ObjectProvider<com.koupreng.backend.devmonitor.application.ApiMonitorService> apiMonitorServiceProvider
+            ,com.koupreng.backend.telegram.application.TelegramMiniSessions telegramMiniSessions
     ) throws Exception {
         WafFilter wafFilter = new WafFilter(wafProperties, rateLimitService, clientAddressResolver);
         AuthRateLimitFilter authRateLimitFilter = new AuthRateLimitFilter(
@@ -207,6 +210,7 @@ public class SecurityConfig {
                 .addFilterAfter(publicRsvpRateLimitFilter, AuthRateLimitFilter.class)
                 .addFilterBefore(apiRequestLoggingFilter, WafFilter.class)
                 .addFilterAfter(uploadSecurityFilter, BearerTokenAuthenticationFilter.class)
+                .addFilterAfter(new com.koupreng.backend.telegram.infrastructure.TelegramSessionScopeFilter(telegramMiniSessions), BearerTokenAuthenticationFilter.class)
                 .addFilterAfter(reportAccessAuditFilter, BearerTokenAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/api/**").permitAll()
@@ -233,12 +237,18 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/payway/callback",
                                 "/api/v1/payway/return",
                                 "/api/v1/payway/cancel").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/telegram/user/webhook").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/telegram/experience/user/session", "/api/v1/telegram/experience/admin/session").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/telegram/experience/user/config", "/api/v1/telegram/experience/admin/config").permitAll()
+                        .requestMatchers("/api/v1/internal/telegram/**").permitAll()
                         .requestMatchers("/api/v1/internal/template-payments/**").permitAll()
                         .requestMatchers("/api/v1/internal/subscription-payments/**").permitAll()
                         .requestMatchers("/api/v1/dev-monitor/telemetry").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .anyRequest().authenticated()
+                        .requestMatchers("/api/v1/auth/me", "/api/v1/auth/change-password", "/api/v1/auth/logout",
+                                "/api/auth/me", "/api/auth/change-password", "/api/auth/logout").authenticated()
+                        .anyRequest().hasAnyRole("USER", "STAFF", "ADMIN")
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .bearerTokenResolver(bearerTokenResolver)

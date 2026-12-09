@@ -1,5 +1,5 @@
 // Automated task completion and heuristic/accessibility evidence, not human usability testing.
-import { browser, contextFor, definitions, fixtures, evidence, origin, exportDialog, settleMotion, expect, captureFailure } from "./admin-reporting-harness.mjs";
+import { browser, contextFor, definitions, fixtures, evidence, origin, chooseReport, exportDialog, settleMotion, expect, captureFailure } from "./admin-reporting-harness.mjs";
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -9,7 +9,6 @@ const output = resolve(process.env.ADMIN_REPORT_WORKSPACE_OUTPUT || "output/play
 await mkdir(output, { recursive: true });
 const axePath = process.env.ADMIN_REPORT_AXE_PATH || resolve("output/playwright/cinematic/qa-tools/node_modules/axe-core/axe.min.js");
 const result = { mode: "Synthetic backend fixtures plus explicitly supplemental UI error/review scenarios; no production API or database", matrix: [], journeys: [], states: [], accessibility: [], errors: [] };
-const groupIndex = { executive: 0, payments: 1, reconciliation: 1, invitations: 2, engagement: 2, users: 3, subscriptions: 3, templates: 4, system: 5, dictionary: 5 };
 const period = "from=2026-10-15&to=2026-10-16";
 async function ready(page, code) {
   if (code) {
@@ -18,18 +17,8 @@ async function ready(page, code) {
     await page.locator('.management-reports[aria-busy="false"] .report-ledger').waitFor();
   }
 }
-async function choose(page, code, lang = "en") {
-  await page.locator(".report-navigation").waitFor();
-  if (await page.locator(".report-mobile-selector").isVisible()) await page.locator(".report-mobile-selector select").selectOption(code);
-  else {
-    const group = page.locator(".report-category-list button").nth(groupIndex[code]);
-    if (await group.getAttribute("aria-pressed") !== "true") {
-      await group.click();
-      await page.locator(`.report-category-list button:nth-child(${groupIndex[code] + 1})[aria-pressed="true"]`).waitFor();
-    }
-    const definition = definitions.definitions.find((value) => value.code === code);
-    if (new URL(page.url()).searchParams.get("report") !== code) await page.locator(".report-subnavigation").getByRole("button", { name: lang === "en" ? definition.titleEn : definition.titleKm, exact: true }).click();
-  }
+async function choose(page, code) {
+  await chooseReport(page, code);
   await ready(page, code);
   assert.equal(new URL(page.url()).searchParams.get("report"), code);
 }
@@ -54,7 +43,7 @@ try {
     await ready(page);
     await page.addScriptTag({ path: axePath });
     for (const definition of definitions.definitions) {
-      await choose(page, definition.code, lang);
+      await choose(page, definition.code);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `Overflow: ${width}/${lang}/${theme}/${definition.code}`);
       const visibleColumns = await page.locator('.management-report-table thead th button').count();
       assert.ok(visibleColumns <= 7, `Too many default columns: ${definition.code}`);
@@ -71,7 +60,7 @@ try {
   await page.clock.setFixedTime(new Date("2026-10-16T12:00:00+07:00"));
   page.on("pageerror", (error) => result.errors.push(error.message));
   await page.goto(`${origin}/reports?report=executive&${period}`); await ready(page);
-  await page.getByRole("combobox", { name: "Reporting period", exact: true }).selectOption("thisMonth"); await ready(page);
+  await page.getByRole("group", { name: "Reporting period", exact: true }).getByRole("button", { name: "Month", exact: true }).click(); await ready(page);
   await expect(page.getByText("47 USD", { exact: true })).toBeVisible();
   await expect(page.getByText("40,000 KHR", { exact: true })).toBeVisible();
   journey("A - Find verified receipts", "Reports / Executive summary", ["Select This month"], "Both verified-currency totals are visible immediately", ["Amounts are synthetic fixture totals, not live revenue."]);

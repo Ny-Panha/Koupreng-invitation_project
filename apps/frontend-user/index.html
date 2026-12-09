@@ -2,13 +2,16 @@
 <html lang="km">
   <head>
     <meta charset="UTF-8" />
-    <meta name="referrer" content="no-referrer" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="icon" type="image/png" sizes="32x32" href="/branding/icons/icon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/branding/icons/icon-16.png" />
     <link rel="shortcut icon" href="/branding/icons/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/branding/icons/icon-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#172b25" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#090909" media="(prefers-color-scheme: dark)" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-    <title>Koupreng - សំបុត្រអញ្ជើញឌីជីថល (Digital Invitation)</title>
+    <title>គូព្រេង - ធៀបអញ្ជើញឌីជីថល (Koupreng)</title>
     <script src="/color-mode.js"></script>
 
     <!-- Public marketing uses locally licensed fonts; legacy catalogs load per route. -->
@@ -16,15 +19,24 @@
       if (["/", "/pricing", "/contact", "/templates", "/venues"].includes(location.pathname)) {
         let marketingLanguage = "km";
         try { marketingLanguage = localStorage.getItem("koupreng.lang") || "km"; } catch (_) {}
+        const locale = marketingLanguage === "en" ? "en" : "km";
         const fontHint = document.createElement("link");
         fontHint.rel = "preload"; fontHint.as = "font"; fontHint.type = "font/woff2"; fontHint.crossOrigin = "anonymous";
-        fontHint.href = marketingLanguage === "en" ? "/fonts/marketing/DMSans-Latin.woff2" : "/fonts/silk-heritage/KantumruyPro.woff2";
+        fontHint.href = locale === "en" ? "/fonts/marketing/DMSans-Latin.woff2" : "/fonts/silk-heritage/KantumruyPro.woff2";
         document.head.appendChild(fontHint);
+        if (locale === "en") {
+          const displayHint = document.createElement("link");
+          displayHint.rel = "preload"; displayHint.as = "font"; displayHint.type = "font/woff2"; displayHint.crossOrigin = "anonymous";
+          displayHint.href = "/fonts/silk-heritage/CormorantGaramond.woff2";
+          document.head.appendChild(displayHint);
+        }
         if (location.pathname === "/") {
           const portraitHint = document.createElement("link");
-          portraitHint.rel = "preload"; portraitHint.as = "image"; portraitHint.href = "/templates/khmer-floral-gold/phone-preview-440.webp"; portraitHint.fetchPriority = "high";
-          portraitHint.imageSrcset = "/templates/khmer-floral-gold/phone-preview-440.webp 440w, /templates/khmer-floral-gold/phone-preview-880.webp 880w";
-          portraitHint.imageSizes = "(max-width: 767px) 300px, 360px";
+          portraitHint.rel = "preload"; portraitHint.as = "image";
+          portraitHint.href = `/images/marketing/previews/khmer-floral-gold-${locale}-390.webp`;
+          portraitHint.fetchPriority = "high";
+          portraitHint.imageSrcset = `/images/marketing/previews/khmer-floral-gold-${locale}-390.webp 390w, /images/marketing/previews/khmer-floral-gold-${locale}-780.webp 780w`;
+          portraitHint.imageSizes = "(max-width: 600px) 88vw, 340px";
           document.head.appendChild(portraitHint);
         }
       }
@@ -61,9 +73,9 @@
 
     <!-- Open Graph / Telegram / Facebook / Messenger -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Koupreng - សំបុត្រអញ្ជើញឌីជីថល" />
-    <meta property="og:title" content="លិខិតអញ្ជើញអាពាហ៍ពិពាហ៍ | Koupreng Invitation" />
-    <meta property="og:description" content="សូមគោរពអញ្ជើញចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយសក្នុងពិធីមង្គលការ។ សូមចុចតំណភ្ជាប់ដើម្បីមើលសំបុត្រអញ្ជើញ និង RSVP។" />
+    <meta property="og:site_name" content="គូព្រេង - ធៀបអញ្ជើញឌីជីថល" />
+    <meta property="og:title" content="ធៀបអញ្ជើញអាពាហ៍ពិពាហ៍ | គូព្រេង" />
+    <meta property="og:description" content="សូមគោរពអញ្ជើញចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយសក្នុងពិធីមង្គលការ។ សូមចុចតំណភ្ជាប់ដើម្បីបើកមើលធៀបអញ្ជើញ និងឆ្លើយតបចូលរួម។" />
     <meta property="og:image" content="%VITE_PUBLIC_APP_URL%/branding/social-card.jpg" />
     <meta property="og:image:secure_url" content="%VITE_PUBLIC_APP_URL%/branding/social-card.jpg" />
     <meta property="og:image:alt" content="គូព្រេង · Koupreng" />
@@ -73,8 +85,8 @@
 
     <!-- Twitter / Telegram Preview Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="លិខិតអញ្ជើញអាពាហ៍ពិពាហ៍ | Koupreng Invitation" />
-    <meta name="twitter:description" content="សូមគោរពអញ្ជើញចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយសក្នុងពិធីមង្គលការ។ សូមចុចតំណភ្ជាប់ដើម្បីមើលសំបុត្រអញ្ជើញ និង RSVP។" />
+    <meta name="twitter:title" content="ធៀបអញ្ជើញអាពាហ៍ពិពាហ៍ | គូព្រេង" />
+    <meta name="twitter:description" content="សូមគោរពអញ្ជើញចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយសក្នុងពិធីមង្គលការ។ សូមចុចតំណភ្ជាប់ដើម្បីបើកមើលធៀបអញ្ជើញ និងឆ្លើយតបចូលរួម។" />
     <meta name="twitter:image" content="%VITE_PUBLIC_APP_URL%/branding/social-card.jpg" />
     <meta name="twitter:image:alt" content="គូព្រេង · Koupreng" />
   </head>

@@ -28,7 +28,7 @@ export function useActiveEventReport() {
       ]);
       if (request !== generation.current) return;
       setLoadedEventId(eventId);
-      setSourceData({ invitation, gifts: asList(gifts), expenses: asList(budget?.items || budget?.budgetItems || budget), guests: asList(guests), rsvps: asList(rsvps), checkIns: asList(checkIns) });
+      setSourceData({ invitation, budget, gifts: asList(gifts), expenses: asList(budget?.items || budget?.budgetItems || budget), guests: asList(guests), rsvps: asList(rsvps), checkIns: asList(checkIns) });
       setGeneratedAt(new Date());
     } catch (err) {
       if (request === generation.current) {

@@ -4,7 +4,7 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fixtureToken } from "./support/fixtureToken.js";
 
-const evidenceDir = path.resolve("../../docs/design/evidence/batch10");
+const evidenceDir = path.resolve("../../output/playwright/silk-os-v102/batch10");
 const responsiveWidths = [320, 375, 390, 430, 768, 1024, 1440];
 
 async function installAdminMockRoutes(page, lang = "en") {
@@ -29,6 +29,7 @@ async function installAdminMockRoutes(page, lang = "en") {
 
   await page.route("**/api/**", (route) => {
     const url = route.request().url();
+    if (!new URL(url).pathname.startsWith("/api/")) return route.fallback();
 
     // Report definitions
     if (url.includes("/admin/reports/management/definitions") || url.includes("/admin/reports/definitions")) {
@@ -263,19 +264,28 @@ test.describe("Batch 10: Admin Reports, Notifications, Logs & API Monitor", () =
     await mkdir(evidenceDir, { recursive: true });
   });
 
-  test("1. Admin Reports: renders executive overview, filters, and passes Axe audit", async ({ page }, info) => {
+  test("1. Admin Reports: renders executive snapshot, changes the period, and passes Axe audit", async ({ page }, info) => {
     test.setTimeout(60_000);
     await installAdminMockRoutes(page, "en");
 
     await page.goto("http://127.0.0.1:4174/reports");
-    await expect(page.locator("h2")).toContainText("Reports & Analytics", { timeout: 15_000 });
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Reports & Analytics", { timeout: 15_000 });
 
-    // Expand data notes disclosure to view snapshot metadata
-    const notesSummary = page.locator(".report-notes summary");
-    await notesSummary.click();
-
-    // Verify snapshot notice is displayed
-    await expect(page.locator(".report-notes").getByText("snp-20261105-001")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Executive Overview" })).toBeVisible();
+    await expect(page.getByText(/snp-20261105-001/).first()).toBeVisible();
+    await expect(page.getByText("Total Confirmed RSVPs")).toBeVisible();
+    await page.getByRole("button", { name: "7D", exact: true }).click();
+    await expect(page).toHaveURL(/preset=last7/i);
+    await page.getByRole("button", { name: "Save view", exact: true }).click();
+    const saveView = page.getByRole("dialog", { name: "Save view" });
+    await saveView.getByRole("textbox", { name: "View name" }).fill("Weekly owner snapshot");
+    await saveView.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(saveView).not.toBeVisible();
+    await page.getByRole("button", { name: "30D", exact: true }).click();
+    await expect(page).toHaveURL(/preset=last30/i);
+    await page.getByRole("button", { name: "Weekly owner snapshot", exact: true }).click();
+    await expect(page).toHaveURL(/preset=last7/i);
+    await expect(page.getByText(/snp-20261105-001/).first()).toBeVisible();
 
     if (info.project.name === "desktop-chromium") {
       const results = await new AxeBuilder({ page })
@@ -294,32 +304,36 @@ test.describe("Batch 10: Admin Reports, Notifications, Logs & API Monitor", () =
     }
   });
 
-  test("2. Admin Notifications: enforces broadcast confirmation modal and validates URLs", async ({ page }, info) => {
+  test("2. Admin Notifications: enforces broadcast confirmation before dispatch", async ({ page }, info) => {
     test.setTimeout(60_000);
     await installAdminMockRoutes(page, "en");
 
     await page.goto("http://127.0.0.1:4174/notifications");
-    await expect(page.locator("h2")).toContainText("Notifications", { timeout: 15_000 });
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Notifications", { timeout: 15_000 });
 
     // Verify history rows
     await expect(page.getByText("Wedding Template Activation")).toBeVisible();
     await expect(page.getByText("Platform Maintenance Alert")).toBeVisible();
 
-    // Switch to Broadcast mode
-    const broadcastBtn = page.getByRole("button", { name: "All Users Broadcast" });
-    await broadcastBtn.click();
+    await page.getByRole("button", { name: "Send Notification", exact: true }).click();
+    const composer = page.getByRole("dialog");
+    await composer.getByRole("button", { name: "All Users Broadcast" }).click();
 
-    // Verify broadcast warning notice
-    await expect(
-      page.getByText("System-wide announcement visible to all registered platform users")
-    ).toBeVisible();
+    await expect(composer.getByRole("button", { name: "All Users Broadcast" })).toHaveAttribute("aria-pressed", "true");
+    await expect(composer.getByLabel("Recipient User ID", { exact: false })).toHaveCount(0);
+    const writes = [];
+    page.on("request", request => {
+      if (request.method() === "POST" && new URL(request.url()).pathname.endsWith("/admin/notifications")) {
+        writes.push(request.postDataJSON());
+      }
+    });
 
     // Fill form
     await page.locator("#notif-title").fill("Playwright E2E Broadcast Announcement");
     await page.locator("#notif-message").fill("This is a verified test broadcast to all users.");
 
     // Submit form -> triggers broadcast confirmation modal
-    await page.getByRole("button", { name: /^Send Notification$/ }).click();
+    await composer.getByRole("button", { name: /^Send Notification$/ }).click();
 
     const modal = page.getByRole("dialog", { name: "Confirm Broadcast Announcement" });
     await expect(modal).toBeVisible();
@@ -327,12 +341,14 @@ test.describe("Batch 10: Admin Reports, Notifications, Logs & API Monitor", () =
       modal.getByText("You are about to broadcast this notification to all active users on the platform")
     ).toBeVisible();
 
-    // Confirm broadcast in modal
+    expect(writes).toHaveLength(0);
     await modal.getByRole("button", { name: "Confirm & Broadcast" }).click();
 
     // Modal closes and announcement appears in history
     await expect(modal).not.toBeVisible();
     await expect(page.getByText("Playwright E2E Broadcast Announcement")).toBeVisible();
+    expect(writes).toHaveLength(1);
+    expect(writes[0]).toMatchObject({ userId: null, title: "Playwright E2E Broadcast Announcement" });
 
     if (info.project.name === "desktop-chromium") {
       const results = await new AxeBuilder({ page })
@@ -355,7 +371,7 @@ test.describe("Batch 10: Admin Reports, Notifications, Logs & API Monitor", () =
     await installAdminMockRoutes(page, "en");
 
     await page.goto("http://127.0.0.1:4174/system-logs");
-    await expect(page.locator("h2")).toContainText("System Logs", { timeout: 15_000 });
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("System Logs", { timeout: 15_000 });
 
     // Verify log entries are rendered
     await expect(page.getByText("ADMIN_LOGIN")).toBeVisible();
@@ -365,9 +381,8 @@ test.describe("Batch 10: Admin Reports, Notifications, Logs & API Monitor", () =
     await expect(page.getByText("live_key_999")).not.toBeVisible();
     await expect(page.getByText(/secretKey=\[REDACTED\]/)).toBeVisible();
 
-    // Open inspect drawer for payment log
-    const inspectButtons = page.getByRole("button", { name: "Inspect" });
-    await inspectButtons.nth(1).click();
+    const paymentLog = page.getByRole("row").filter({ hasText: "PAYMENT_CONFIRMED" });
+    await paymentLog.getByRole("button", { name: "Inspect" }).click();
 
     const drawer = page.getByRole("dialog", { name: /Audit Log Entry/i });
     await expect(drawer).toBeVisible();
@@ -401,7 +416,7 @@ test.describe("Batch 10: Admin Reports, Notifications, Logs & API Monitor", () =
     await installAdminMockRoutes(page, "en");
 
     await page.goto("http://127.0.0.1:4174/dev/api-monitor");
-    await expect(page.locator("h2")).toContainText("Developer API Live Monitor", { timeout: 15_000 });
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Developer API Monitor", { timeout: 15_000 });
 
     // Verify QA Session Recorder bar exists
     await expect(page.getByText("QA Diagnostic Session Recorder")).toBeVisible();

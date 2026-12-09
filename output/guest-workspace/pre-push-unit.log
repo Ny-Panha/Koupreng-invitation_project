@@ -1,0 +1,13 @@
+
+> frontend-user@0.0.0 test
+> vitest run src/features/guests src/shared/i18n/i18n.test.jsx
+
+
+ RUN  v4.1.11 D:/sana/Koupreng-invitation_project/apps/frontend-user
+
+
+ Test Files  7 passed (7)
+      Tests  38 passed (38)
+   Start at  14:32:36
+   Duration  2.72s (transform 1.31s, setup 2.50s, import 3.49s, tests 2.14s, environment 4.48s)
+

@@ -1,0 +1,55 @@
+{
+  "name": "frontend-user",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "analyze:knip": "node ../../scripts/ci/run-knip.mjs --include files,dependencies,unlisted,binaries",
+    "analyze:deps": "node ../../scripts/ci/run-knip.mjs --include dependencies,unlisted,binaries"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "axios": "^1.19.0",
+    "framer-motion": "^13.4.6",
+    "jsqr": "^1.4.0",
+    "lucide-react": "^1.49.0",
+    "prop-types": "^15.8.1",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-icons": "^5.7.0",
+    "react-qr-code": "^2.2.0",
+    "react-router-dom": "^7.18.2",
+    "tailwindcss": "^4.3.3",
+    "zustand": "^5.0.14"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.62.1",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.2",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@vitejs/plugin-react": "^6.0.5",
+    "eslint": "^10.8.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.3",
+    "globals": "^17.9.0",
+    "happy-dom": "^20.11.8",
+    "jsdom": "^30.0.1",
+    "knip": "^6.38.0",
+    "vite": "^8.2.1",
+    "vitest": "^5.0.2"
+  },
+  "optionalDependencies": {
+    "@esbuild/linux-x64": "^0.28.2",
+    "@rolldown/binding-linux-x64-gnu": "^1.2.3",
+    "@rollup/rollup-linux-x64-gnu": "^4.63.5"
+  }
+}

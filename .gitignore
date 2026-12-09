@@ -37,6 +37,7 @@ target/
 **/target/
 dist/
 **/dist/
+**/dist-telegram/
 .vite/
 **/.vite/
 
@@ -131,4 +132,23 @@ client_secret*.json
 /output/playwright/floral-source-effects/
 /output/playwright/floral-v5*/
 /apps/frontend-user/public/templates/khmer-floral-gold/regal_scroll_frame_08_4k.webp
+
+# V10.2 SILK OS artifact retention guardrails (prevent generated media & logs from re-entering Git)
+/output/playwright/
+/output/design-review/
+/output/admin-reporting/
+/output/skeleton-loading/
+/output/*.log
+/output/*.png
+/output/*.jpg
+/output/*.jsonl
+/docs/ux-v10/evidence/
+/docs/**/evidence/**/*.png
+/docs/**/evidence/**/*.webp
+/docs/**/evidence/**/*.webm
+/docs/**/evidence/**/*.jpg
+/docs/qa/**/after/
+/apps/backend/target_test-classes/
+/apps/frontend-*/playwright-report/
+/.playwright-cli/
 /output/

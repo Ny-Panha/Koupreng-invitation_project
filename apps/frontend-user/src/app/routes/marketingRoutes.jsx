@@ -1,4 +1,5 @@
-import { TemplateCheckoutPage, HomePage, PricingPage, ContactPage, TemplateDemoPage, TemplatesPage, VenuesPage } from "./lazyRoutePages";
+import laVie from "../../features/templates/birthday/la-vie/config/template.json";
+import { TemplateCheckoutPage, HomePage, PricingPage, ContactPage, TemplateDemoPage, TemplatesPage, VenuesPage, LaVieBirthdayPage } from "./lazyRoutePages";
 import { Navigate, Route } from "react-router-dom";
 
 import MarketingShell from "../../layouts/MarketingShell";
@@ -32,6 +33,7 @@ export function marketingRoutes() {
         <Route path="/about" element={<Navigate to="/contact" replace />} />
         <Route path="/help" element={<Navigate to="/contact" replace />} />
       </Route>
+      <Route path={laVie.previewPath} element={<LaVieBirthdayPage />} />
       <Route path="/templates/:id" element={<TemplateDemoPage />} />
       <Route path="/templates/:id/demo" element={<TemplateDemoPage />} />
     </>

@@ -56,6 +56,7 @@ public class SubscriptionService {
     private static final String STATUS_REVIEW_REQUIRED = "REVIEW_REQUIRED";
     private static final String CONFIRM_SOURCE_MANUAL_ADMIN = "MANUAL_ADMIN";
     private static final String CONFIRM_SOURCE_TELEGRAM_ADMIN = "TELEGRAM_ADMIN_DETECT";
+    private static final String CONFIRM_SOURCE_PAYWAY_TELEGRAM = "PAYWAY_TELEGRAM";
     private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Phnom_Penh");
     private static final DateTimeFormatter ORDER_DATE_FORMAT = DateTimeFormatter.ofPattern("yyMMdd")
             .withZone(BUSINESS_ZONE);
@@ -271,14 +272,19 @@ public class SubscriptionService {
         }
     }
 
-    /**
-     * Reconciles static-link subscription payments using trusted merchant Telegram evidence.
-     * Official PayWay API verification can replace this evidence boundary without changing
-     * the subscription activation transaction.
-     */
     @Transactional
-    public SubscriptionPaymentDetectionResponse detectTelegramPayment(
-            TelegramDetectSubscriptionPaymentRequest request
+    public SubscriptionPaymentDetectionResponse detectTelegramPayment(TelegramDetectSubscriptionPaymentRequest request) {
+        return reconcileTelegramPayment(request, false);
+    }
+
+    @Transactional
+    public SubscriptionPaymentDetectionResponse reconcileDirectPayWayAlert(TelegramDetectSubscriptionPaymentRequest request) {
+        return reconcileTelegramPayment(request, paymentProperties.isSubscriptionPayWayTelegramAutoSettleEnabled()
+                && paymentProperties.getAdminSecret().length() >= 32);
+    }
+
+    private SubscriptionPaymentDetectionResponse reconcileTelegramPayment(
+            TelegramDetectSubscriptionPaymentRequest request, boolean autoSettle
     ) {
         Instant now = Instant.now();
         String transactionId = requireText(request.getPaywayTransactionId(), "PayWay transaction ID is required");
@@ -317,12 +323,24 @@ public class SubscriptionService {
             );
         }
 
+        if (autoSettle && evidence != null && evidence.isTrusted()) {
+            var settled = settleMatchedPayWayAlert(request, evidence, now);
+            if (settled != null) return settled;
+        }
         List<Subscription> matches = subscriptionRepository.findPendingMatchesForUpdate(
                 currency,
                 detectedAmount,
                 payerLast3,
                 now
         );
+        String orderReference = blankToNull(request.getDetectedOrderCode());
+        String remark = blankToNull(request.getRemark());
+        if (orderReference != null || remark != null) {
+            matches = matches.stream()
+                    .filter(order -> orderReference == null || order.getOrderCode().equalsIgnoreCase(orderReference))
+                    .filter(order -> remark == null || order.getOrderCode().equalsIgnoreCase(remark))
+                    .toList();
+        }
         if (matches.isEmpty()) {
             if (evidence != null) evidence.setOutcome("UNMATCHED");
             auditDetection("SUBSCRIPTION_PAYMENT_UNMATCHED", null, request, detectedAmount, currency);
@@ -338,7 +356,7 @@ public class SubscriptionService {
             if (evidence != null) evidence.setOutcome("REVIEW_REQUIRED");
             for (Subscription match : matches) {
                 match.setStatus(STATUS_REVIEW_REQUIRED);
-                applyTelegramEvidence(match, request, now, false);
+                applyTelegramEvidence(match, request, now);
             }
             subscriptionRepository.saveAll(matches);
             auditDetection(
@@ -361,11 +379,7 @@ public class SubscriptionService {
         requirePendingMatch(subscription, detectedAmount, currency, payerLast3, now);
         boolean matchingName = request.getPayerName() != null && subscription.getPayerName() != null
                 && normalizedName(request.getPayerName()).equals(normalizedName(subscription.getPayerName()));
-        boolean matchingReference = blankToNull(request.getRemark()) == null
-                || subscription.getOrderCode().equalsIgnoreCase(request.getRemark().trim());
-        matchingReference = matchingReference && (blankToNull(request.getDetectedOrderCode()) == null
-                || subscription.getOrderCode().equalsIgnoreCase(request.getDetectedOrderCode().trim()));
-        boolean hasReference = blankToNull(request.getRemark()) != null || blankToNull(request.getDetectedOrderCode()) != null;
+        boolean hasReference = orderReference != null || remark != null;
         boolean competingTemplate = !hasReference
                 && templatePaymentOrderRepository.hasCompetingPendingPayment(currency, detectedAmount, now);
         Instant alertAt = request.getMerchantMessageAt();
@@ -373,57 +387,60 @@ public class SubscriptionService {
                 && !alertAt.isBefore(subscription.getCreatedAt().minusSeconds(60))
                 && !alertAt.isAfter(now.plusSeconds(60)) && alertAt.isBefore(subscription.getPaymentExpiresAt());
         boolean trusted = evidence != null ? evidence.isTrusted() : request.isTrustedMerchantAlert();
-        if (!paymentProperties.isAutoConfirmTelegramDetected() || !trusted
-                || !matchingName || !matchingReference || !validWindow || competingTemplate) {
-            subscription.setStatus(STATUS_REVIEW_REQUIRED);
-            applyTelegramEvidence(subscription, request, now, false);
-            subscriptionRepository.save(subscription);
-            if (evidence != null) {
-                evidence.setOutcome("REVIEW_REQUIRED");
-                // Only non-conflicting unique matches can be associated automatically for manual review.
-                if (matchingName && matchingReference && trusted && validWindow && !competingTemplate) {
-                    evidence.setOrderCode(subscription.getOrderCode());
-                }
-            }
-            auditDetection("SUBSCRIPTION_PAYMENT_REVIEW_REQUIRED", subscription.getId(), request, detectedAmount, currency);
-            return detectionResponse(subscription, SubscriptionPaymentDetectionStatus.REVIEW_REQUIRED,
-                    "Merchant evidence recorded. Automatic policy is disabled or evidence requires manual review.");
+        boolean matched = matchingName && trusted && validWindow && !competingTemplate;
+        subscription.setStatus(STATUS_REVIEW_REQUIRED);
+        applyTelegramEvidence(subscription, request, now);
+        subscriptionRepository.save(subscription);
+        if (evidence != null) {
+            evidence.setOutcome(matched ? "MATCHED_UNVERIFIED" : "REVIEW_REQUIRED");
+            if (matched) evidence.setOrderCode(subscription.getOrderCode());
         }
-        if (evidence != null) evidenceService.claim(evidence, subscription.getOrderCode(), detectedAmount, currency);
-        deactivateActiveSubscriptions(subscription.getUser().getId(), now);
-        applyTelegramEvidence(subscription, request, now, true);
-        subscription.setPaidAmount(detectedAmount);
-        subscription.setPaymentStatus(PAYMENT_STATUS_PAID);
-        subscription.setPaidAt(now);
-        subscription.setConfirmedAt(now);
-        subscription.setStartDate(now);
-        subscription.setEndDate(endDate(now, PackageSnapshot.resolve(subscription).getDurationDays()));
-        subscription.setStatus(STATUS_ACTIVE);
-        subscription.setActive(true);
-        Subscription saved = subscriptionRepository.save(subscription);
-        saved.setConfirmSource("TRUSTED_TELEGRAM_MERCHANT_ALERT");
-        if (paymentNotifications != null) paymentNotifications.subscriptionConfirmed(saved);
+        if (paymentNotifications != null) paymentNotifications.subscriptionReview(subscription, matched);
+        auditDetection("SUBSCRIPTION_PAYMENT_REVIEW_REQUIRED", subscription.getId(), request, detectedAmount, currency);
+        return detectionResponse(subscription, SubscriptionPaymentDetectionStatus.REVIEW_REQUIRED,
+                matched ? "Payment matched. Waiting for verification against the official bank record."
+                        : "Merchant evidence requires manual review.");
+    }
 
-        if (auditLogService != null) {
-            auditLogService.logSystemEvent(
-                    "SUBSCRIPTION_PAYMENT_CONFIRMED",
-                    "SUBSCRIPTION",
-                    saved.getId(),
-                    "Subscription payment confirmed from trusted Telegram evidence",
-                    Map.of(
-                            "orderCode", saved.getOrderCode(),
-                            "transactionId", transactionId,
-                            "amount", detectedAmount,
-                            "currency", currency,
-                            "payerAccountLast3", payerLast3
-                    )
-            );
-        }
-        return detectionResponse(
-                saved,
-                SubscriptionPaymentDetectionStatus.PAID,
-                "Subscription payment confirmed and package activated."
-        );
+    private SubscriptionPaymentDetectionResponse settleMatchedPayWayAlert(
+            TelegramDetectSubscriptionPaymentRequest request, PaymentEvidence evidence, Instant now
+    ) {
+        // The fixed checkout does not carry the Koupreng order code. Use the original ABA receipt fields.
+        Instant postedAt = request.getMerchantMessageAt();
+        var parsed = PayWaySubscriptionAlert.parse(request.getRawMessage(), postedAt, now);
+        if (parsed.isEmpty() || blankToNull(request.getDetectedOrderCode()) != null
+                || blankToNull(request.getRemark()) != null) return null;
+        var alert = parsed.get();
+        String payer = normalizedName(alert.payer());
+        if (!normalizedName(paymentProperties.getAba().getExpectedMerchant()).equals(normalizedName(alert.merchant()))
+                || !alert.transactionId().equals(evidence.getTransactionId())
+                || !alert.approvalCode().equals(evidence.getApprovalCode())
+                || !alert.currency().equals(evidence.getCurrency()) || alert.amount().compareTo(evidence.getAmount()) != 0
+                || !alert.suffix().equals(evidence.getPayerLast3()) || evidence.getPayerName() == null
+                || !payer.equals(normalizedName(evidence.getPayerName()))) return null;
+
+        Instant minuteEnd = alert.bankMinute().plusSeconds(60);
+        List<Subscription> candidates = subscriptionRepository.findPayWayCandidatesForUpdate(
+                alert.currency(), alert.amount(), alert.suffix(), alert.bankMinute(), minuteEnd, postedAt)
+                .stream().filter(candidate -> candidate.getPayerName() != null
+                        && payer.equals(normalizedName(candidate.getPayerName()))).toList();
+        if (candidates.size() != 1 || templatePaymentOrderRepository.hasCompetingPaymentAt(
+                alert.currency(), alert.amount(), alert.bankMinute(), minuteEnd)) return null;
+
+        Subscription selected = candidates.getFirst();
+        // The bank reports only a minute. A checkout created inside that minute might follow the payment.
+        if (selected.getCreatedAt().isAfter(alert.bankMinute())) return null;
+        if (!STATUS_PENDING_PAYMENT.equals(selected.getStatus()) || !PAYMENT_STATUS_PENDING.equals(selected.getPaymentStatus())
+                || !selected.getPaymentExpiresAt().isAfter(now) || !selected.getPaymentExpiresAt().isAfter(postedAt)) return null;
+
+        evidenceService.claimTrustedPayWayAlert(evidence, selected.getOrderCode(), alert.amount(), alert.currency());
+        applyTelegramEvidence(selected, request, now);
+        selected.setPaywayTransactionId(evidence.getTransactionId());
+        activatePaidSubscription(selected, alert.amount(), now, CONFIRM_SOURCE_PAYWAY_TELEGRAM, evidence.getVerifiedBy());
+        auditDetection("SUBSCRIPTION_PAYMENT_CONFIRMED_PAYWAY_TELEGRAM", selected.getId(), request,
+                alert.amount(), alert.currency());
+        return detectionResponse(selected, SubscriptionPaymentDetectionStatus.PAID,
+                "Subscription payment confirmed from the original PayWay alert.");
     }
 
     private void requirePendingMatch(
@@ -452,12 +469,8 @@ public class SubscriptionService {
     private void applyTelegramEvidence(
             Subscription subscription,
             TelegramDetectSubscriptionPaymentRequest request,
-            Instant now,
-            boolean claimTransaction
+            Instant now
     ) {
-        subscription.setPaywayTransactionId(claimTransaction
-                ? requireText(request.getPaywayTransactionId(), "PayWay transaction ID is required")
-                : null);
         subscription.setPaywayApprovalCode(blankToNull(request.getPaywayApprovalCode()));
         subscription.setPaywayPayerName(blankToNull(request.getPayerName()));
         subscription.setPaymentDetectedAt(now);
@@ -556,9 +569,12 @@ public class SubscriptionService {
         if (PAYMENT_STATUS_PAID.equalsIgnoreCase(subscription.getPaymentStatus())) {
             return confirmationResponse(subscription, "Subscription payment is already confirmed.");
         }
-        if ((!STATUS_PENDING_PAYMENT.equalsIgnoreCase(subscription.getStatus())
-                && !STATUS_REVIEW_REQUIRED.equalsIgnoreCase(subscription.getStatus()))
-                || !PAYMENT_STATUS_PENDING.equalsIgnoreCase(subscription.getPaymentStatus())) {
+        boolean pending = PAYMENT_STATUS_PENDING.equals(subscription.getPaymentStatus())
+                && (STATUS_PENDING_PAYMENT.equals(subscription.getStatus())
+                    || STATUS_REVIEW_REQUIRED.equals(subscription.getStatus()));
+        boolean expired = STATUS_EXPIRED.equals(subscription.getPaymentStatus())
+                && STATUS_EXPIRED.equals(subscription.getStatus()) && subscription.getOrderCode() != null;
+        if (!pending && !expired) {
             throw new ApiException(
                     HttpStatus.CONFLICT,
                     "SUBSCRIPTION_NOT_PENDING",
@@ -573,28 +589,14 @@ public class SubscriptionService {
         }
 
         Instant now = Instant.now();
-        if (subscription.getPaymentExpiresAt() == null || !subscription.getPaymentExpiresAt().isAfter(now)) {
-            throw new ApiException(HttpStatus.CONFLICT, "Expired subscription requires separate payment investigation");
-        }
         if (evidenceService != null) {
-            PaymentEvidence evidence = evidenceService.manualEvidence(request.paywayTransactionId(), orderCode);
-            evidenceService.claim(evidence, orderCode, paidAmount, subscription.getCurrency());
+            PaymentEvidence evidence = evidenceService.claimReviewedBankRecord(request.paywayTransactionId(), orderCode,
+                    paidAmount, subscription.getCurrency(), request.confirmedBy(), request.bankRecord());
             subscription.setPaywayTransactionId(evidence.getTransactionId());
             subscription.setPaywayApprovalCode(evidence.getApprovalCode());
         }
-        deactivateActiveSubscriptions(subscription.getUser().getId(), now);
-        subscription.setPaidAmount(paidAmount);
-        subscription.setPaymentStatus(PAYMENT_STATUS_PAID);
-        subscription.setPaidAt(now);
-        subscription.setConfirmSource(CONFIRM_SOURCE_MANUAL_ADMIN);
-        subscription.setConfirmedBy(requireText(request.confirmedBy(), "Confirmed by is required"));
-        subscription.setConfirmedAt(now);
-        subscription.setStartDate(now);
-        subscription.setEndDate(endDate(now, PackageSnapshot.resolve(subscription).getDurationDays()));
-        subscription.setStatus(STATUS_ACTIVE);
-        subscription.setActive(true);
-        subscriptionRepository.save(subscription);
-        if (paymentNotifications != null) paymentNotifications.subscriptionConfirmed(subscription);
+        activatePaidSubscription(subscription, paidAmount, now, CONFIRM_SOURCE_MANUAL_ADMIN,
+                requireText(request.confirmedBy(), "Confirmed by is required"));
 
         if (auditLogService != null) {
             auditLogService.logSystemEvent(
@@ -609,6 +611,23 @@ public class SubscriptionService {
             );
         }
         return confirmationResponse(subscription, "Subscription payment confirmed and package activated.");
+    }
+
+    private void activatePaidSubscription(Subscription subscription, BigDecimal amount, Instant now,
+                                          String source, String verifiedBy) {
+        deactivateActiveSubscriptions(subscription.getUser().getId(), now);
+        subscription.setPaidAmount(amount);
+        subscription.setPaymentStatus(PAYMENT_STATUS_PAID);
+        subscription.setPaidAt(now);
+        subscription.setConfirmSource(source);
+        subscription.setConfirmedBy(verifiedBy);
+        subscription.setConfirmedAt(now);
+        subscription.setStartDate(now);
+        subscription.setEndDate(endDate(now, PackageSnapshot.resolve(subscription).getDurationDays()));
+        subscription.setStatus(STATUS_ACTIVE);
+        subscription.setActive(true);
+        subscriptionRepository.save(subscription);
+        if (paymentNotifications != null) paymentNotifications.subscriptionConfirmed(subscription);
     }
 
     private Instant endDate(Instant start, Integer durationDays) {
@@ -692,11 +711,11 @@ public class SubscriptionService {
         if (amount == null) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Payment amount is required");
         }
-        normalizeCurrency(currency);
+        int scale = "KHR".equals(normalizeCurrency(currency)) ? 0 : 2;
         try {
-            return amount.setScale(2, RoundingMode.UNNECESSARY);
+            return amount.setScale(scale, RoundingMode.UNNECESSARY);
         } catch (ArithmeticException exception) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Payment amount must have at most two decimal places");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Payment amount has invalid precision for its currency");
         }
     }
 

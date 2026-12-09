@@ -1,0 +1,60 @@
+
+> frontend-user@0.0.0 test
+> vitest run --reporter=json --outputFile=../../output/localization-full-results.json
+
+DOMException [NotSupportedError]: Failed to load iframe page "http://localhost:3000/templates/silk-heritage?embed=demo". Iframe page loading is disabled.
+    at HTMLIFrameElement.#loadPage (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/html-iframe-element/HTMLIFrameElement.js:333:27)
+    at HTMLIFrameElement.[connectedToDocument] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/html-iframe-element/HTMLIFrameElement.js:230:23)
+    at HTMLIFrameElement.[connectedToNode] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:801:53)
+    at HTMLDivElement.[connectedToNode] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:793:58)
+    at HTMLDivElement.[connectedToNode] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:793:58)
+    at HTMLDivElement.[connectedToNode] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:793:58)
+    at HTMLDivElement.[connectedToNode] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:793:58)
+    at HTMLElement.[connectedToNode] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:793:58)
+    at HTMLDivElement.[connectedToNode] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:793:58)
+    at HTMLDivElement.[connectedToNode] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:793:58)
+DOMException [NotSupportedError]: Failed to load external stylesheet "https://fonts.googleapis.com/css2?family=Hanuman&display=swap". CSS file loading is disabled.
+    at HTMLLinkElement.#loadStyleSheet (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/html-link-element/HTMLLinkElement.js:378:31)
+    at HTMLLinkElement.[connectedToDocument] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/html-link-element/HTMLLinkElement.js:213:41)
+    at HTMLLinkElement.[connectedToNode] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:801:53)
+    at HTMLHeadElement.[appendChild] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:421:45)
+    at HTMLHeadElement.[appendChild] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/element/Element.js:1102:62)
+    at HTMLHeadElement.appendChild (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:314:48)
+    at ensureGoogleFontLoaded (D:/sana/Koupreng-invitation_project/apps/frontend-user/src/features/templates/experience/TemplateExperience.jsx:50:19)
+    at D:/sana/Koupreng-invitation_project/apps/frontend-user/src/features/templates/experience/TemplateExperience.jsx:399:36
+    at Set.forEach (<anonymous>)
+    at D:/sana/Koupreng-invitation_project/apps/frontend-user/src/features/templates/experience/TemplateExperience.jsx:399:21
+DOMException [NotSupportedError]: Failed to load external stylesheet "https://fonts.googleapis.com/css2?family=Cinzel&display=swap". CSS file loading is disabled.
+    at HTMLLinkElement.#loadStyleSheet (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/html-link-element/HTMLLinkElement.js:378:31)
+    at HTMLLinkElement.[connectedToDocument] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/html-link-element/HTMLLinkElement.js:213:41)
+    at HTMLLinkElement.[connectedToNode] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:801:53)
+    at HTMLHeadElement.[appendChild] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:421:45)
+    at HTMLHeadElement.[appendChild] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/element/Element.js:1102:62)
+    at HTMLHeadElement.appendChild (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:314:48)
+    at ensureGoogleFontLoaded (D:/sana/Koupreng-invitation_project/apps/frontend-user/src/features/templates/experience/TemplateExperience.jsx:50:19)
+    at D:/sana/Koupreng-invitation_project/apps/frontend-user/src/features/templates/experience/TemplateExperience.jsx:399:36
+    at Set.forEach (<anonymous>)
+    at D:/sana/Koupreng-invitation_project/apps/frontend-user/src/features/templates/experience/TemplateExperience.jsx:399:21
+DOMException [NotSupportedError]: Failed to load external stylesheet "https://fonts.googleapis.com/css2?family=Battambang&display=swap". CSS file loading is disabled.
+    at HTMLLinkElement.#loadStyleSheet (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/html-link-element/HTMLLinkElement.js:378:31)
+    at HTMLLinkElement.[connectedToDocument] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/html-link-element/HTMLLinkElement.js:213:41)
+    at HTMLLinkElement.[connectedToNode] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:801:53)
+    at HTMLHeadElement.[appendChild] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:421:45)
+    at HTMLHeadElement.[appendChild] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/element/Element.js:1102:62)
+    at HTMLHeadElement.appendChild (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:314:48)
+    at ensureGoogleFontLoaded (D:/sana/Koupreng-invitation_project/apps/frontend-user/src/features/templates/experience/TemplateExperience.jsx:50:19)
+    at D:/sana/Koupreng-invitation_project/apps/frontend-user/src/features/templates/experience/TemplateExperience.jsx:399:36
+    at Set.forEach (<anonymous>)
+    at D:/sana/Koupreng-invitation_project/apps/frontend-user/src/features/templates/experience/TemplateExperience.jsx:399:21
+DOMException [NotSupportedError]: Failed to load iframe page "https://www.google.com/maps/embed?pb=!1m18". Iframe page loading is disabled.
+    at HTMLIFrameElement.#loadPage (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/html-iframe-element/HTMLIFrameElement.js:333:27)
+    at HTMLIFrameElement.[connectedToDocument] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/html-iframe-element/HTMLIFrameElement.js:230:23)
+    at HTMLIFrameElement.[connectedToNode] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:801:53)
+    at HTMLDivElement.[connectedToNode] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:793:58)
+    at HTMLDivElement.[connectedToNode] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:793:58)
+    at HTMLDivElement.[connectedToNode] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:793:58)
+    at HTMLElement.[connectedToNode] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:793:58)
+    at HTMLDivElement.[connectedToNode] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:793:58)
+    at HTMLDivElement.[insertBefore] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/node/Node.js:556:48)
+    at HTMLDivElement.[insertBefore] (file:///D:/sana/Koupreng-invitation_project/apps/frontend-user/node_modules/happy-dom/lib/nodes/element/Element.js:1118:63)
+JSON report written to D:/sana/Koupreng-invitation_project/output/localization-full-results.json

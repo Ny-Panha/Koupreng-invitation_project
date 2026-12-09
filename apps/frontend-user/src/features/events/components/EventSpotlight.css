@@ -1,0 +1,44 @@
+.dash-wrapper .event-spotlight { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(180px, .8fr) minmax(240px, .85fr); margin-block: 10px 32px; border: 1px solid var(--ui-theme-border); border-top: 2px solid color-mix(in srgb, var(--ui-theme-gold, #8c6628) 42%, transparent); border-radius: 16px; overflow: hidden; background: var(--ui-theme-surface); box-shadow: var(--ui-theme-shadow); }
+.event-spotlight-ornament { position: absolute; color: var(--ui-theme-gold, #8c6628); opacity: 0.45; pointer-events: none; }
+.event-spotlight-ornament--tl { top: 10px; left: 10px; }
+.event-spotlight-ornament--br { right: 10px; bottom: 10px; }
+.event-spotlight-story { padding: 32px; min-width: 0; align-self: center; }
+.event-spotlight-context { display: flex; align-items: center; gap: 8px; color: var(--ui-theme-muted); font-size: 13px; }
+.dash-wrapper .event-spotlight h2 { font-family: var(--font-display, 'Cormorant Garamond', serif); font-size: 46px; line-height: 1.15; font-weight: 600; margin: 14px 0 16px; overflow-wrap: anywhere; }
+.event-spotlight-date { font-size: 15px; color: var(--ui-theme-ink); }
+.event-spotlight-venue { display: flex; align-items: center; gap: 7px; color: var(--ui-theme-muted); font-size: 13px; margin-top: 4px; }
+.event-spotlight-open { display: inline-flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 24px; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 8px; background: var(--ui-theme-action); color: var(--ui-theme-on-action); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; transition: transform 180ms ease-out, background 180ms; }
+.event-spotlight-open:hover { background: var(--ui-theme-action-hover); transform: translateY(-2px); }
+.event-spotlight-open:active { transform: scale(.98); }
+.event-spotlight-art { position: relative; display: grid; place-items: center; min-height: 300px; background: var(--ui-theme-subtle); isolation: isolate; overflow: hidden; }
+.event-spotlight-print { width: 150px; height: 224px; padding: 7px; background: var(--ui-theme-surface); border: 1px solid var(--ui-theme-border); border-radius: 4px; transform: rotate(-7deg) translateX(-12px); box-shadow: 0 18px 24px -14px rgb(0 0 0 / 35%); }
+.event-spotlight-print img { width: 100%; height: 100%; object-fit: cover; }
+.event-spotlight-print img[src$='.svg'] { object-fit: contain; }
+.event-spotlight-calendar { position: absolute; display: grid; justify-items: center; right: 22px; bottom: 30px; width: 92px; padding: 12px 8px; border: 1px solid var(--ui-theme-border); border-radius: 9px; background: var(--ui-theme-surface); color: var(--ui-theme-ink); box-shadow: 0 12px 20px -12px rgb(0 0 0 / 25%); transform: rotate(5deg); }
+.event-spotlight-calendar span { font-size: 12px; color: var(--ui-theme-muted); }
+.event-spotlight-calendar strong { font-size: 36px; line-height: 1.3; font-weight: 500; font-variant-numeric: tabular-nums; }
+.event-spotlight-agenda { padding: 26px 22px; border-inline-start: 1px solid var(--ui-theme-border); align-self: stretch; }
+.dash-wrapper .event-spotlight-agenda h3 { font-size: 14px; margin: 0 0 12px; font-weight: 650; }
+.event-spotlight-agenda button { display: flex; align-items: center; gap: 12px; text-align: start; width: 100%; min-height: 74px; padding: 12px 0; border: 0; border-top: 1px solid var(--ui-theme-border); background: transparent; color: var(--ui-theme-ink); font: inherit; cursor: pointer; }
+.event-spotlight-agenda button:hover { color: var(--ui-theme-action); }
+.event-spotlight-agenda button > span:nth-child(2) { flex: 1; min-width: 0; }
+.event-spotlight-agenda strong { display: block; font-size: 13px; overflow-wrap: anywhere; }
+.event-spotlight-agenda small { display: block; font-size: 12px; color: var(--ui-theme-muted); }
+.event-agenda-day { display: grid; place-items: center; width: 38px; min-height: 42px; flex-shrink: 0; background: var(--ui-theme-subtle); border-radius: 6px; font-size: 20px; font-variant-numeric: tabular-nums; }
+/* Collection rows keep the actual event details in view rather than repeating large thumbnails. */
+.dash-wrapper .events-page.events-collection .events-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; gap: 16px; }
+.dash-wrapper .events-collection .event-card:not(.event-card--featured) { display: grid; grid-template-columns: 120px minmax(0, 1fr); overflow: visible; }
+.dash-wrapper .events-collection .event-card:not(.event-card--featured) .event-card-img-wrap { height: 100%; aspect-ratio: auto; border-radius: 15px 0 0 15px; border: 0; overflow: hidden; }
+.dash-wrapper .events-collection .event-card:not(.event-card--featured) .event-card-img { height: 100%; padding: 14px; object-fit: contain; }
+.dash-wrapper .events-collection .event-card:not(.event-card--featured) .event-card-body { padding: 20px; }
+.dash-wrapper .events-collection .event-card:not(.event-card--featured) .event-card-badge { top: 8px; left: 8px; font-size: 11px; }
+.dash-wrapper .events-collection .event-card-title { font-size: 19px; }
+.dash-wrapper .events-collection .event-card-eyebrow { gap: 6px; }
+.dash-wrapper .events-collection .event-card-countdown-tag { display: none; }
+:root[lang=km] .event-spotlight h2 { font-family: var(--font-sans); font-size: 32px; line-height: 1.7; }
+@media (max-width: 1100px) { .dash-wrapper .event-spotlight { grid-template-columns: minmax(0, 1fr) 220px; } .event-spotlight-agenda { grid-column: 1 / -1; border-inline-start: 0; border-top: 1px solid var(--ui-theme-border); display: flex; flex-wrap: wrap; gap: 0 24px; padding: 16px 24px; } .event-spotlight-agenda h3 { width: 100%; } .event-spotlight-agenda button { flex: 1 1 200px; border-top: 0; } .dash-wrapper .events-page.events-collection .events-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .dash-wrapper .event-spotlight { grid-template-columns: minmax(0, 1fr) 100px; margin-bottom: 24px; } .event-spotlight-story { padding: 22px 0 22px 20px; } .dash-wrapper .event-spotlight h2 { font-size: 34px; } .event-spotlight-art { min-height: 240px; background: transparent; } .event-spotlight-print { display: none; } .event-spotlight-calendar { position: static; width: 72px; transform: none; box-shadow: none; margin: 0 10px; } .event-spotlight-context { font-size: 12px; } .event-spotlight-open { gap: 8px; padding-inline: 12px; font-size: 13px; } .event-spotlight-agenda { display: none; } .dash-wrapper .events-collection .event-card:not(.event-card--featured) { grid-template-columns: 82px minmax(0, 1fr); } .dash-wrapper .events-collection .event-card:not(.event-card--featured) .event-card-body { padding: 16px 12px; } .dash-wrapper .events-collection .event-card-footer { flex-wrap: wrap; gap: 8px; } .dash-wrapper .events-collection .event-card-actions-left { flex-wrap: wrap; } .dash-wrapper .events-collection .event-card-template-tag { display: none; } }
+@media (prefers-reduced-motion: reduce) { .event-spotlight-open { transition: none; } .event-spotlight-open:hover { transform: none; } }
+.event-spotlight-skeleton { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; min-height: 300px; padding: 32px; margin-block: 10px 32px; border: 1px solid var(--ui-theme-border); border-radius: 16px; background: var(--ui-theme-surface); }
+.event-spotlight-skeleton > div:first-child { display: grid; align-content: center; gap: 20px; }
+@media (max-width: 600px) { .event-spotlight-skeleton { min-height: 325px; padding: 24px; grid-template-columns: 1fr; } .event-spotlight-skeleton > div:last-child { display: none; } }

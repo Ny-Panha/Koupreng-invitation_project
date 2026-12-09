@@ -6,9 +6,9 @@
 /* ─── Page Container ─── */
 .exp-page,
 .ep-page {
-    width: min(1200px, calc(100% - 48px));
+    width: min(1200px, calc(100% - 32px));
     margin: 0 auto;
-    padding: 32px 0 64px;
+    padding: 20px 0 48px;
     font-family: 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     color: var(--app-ink);
 }
@@ -21,25 +21,19 @@
     justify-content: space-between;
     gap: 24px;
     margin-bottom: 24px;
-    padding: 32px 36px;
-    background: linear-gradient(135deg, #ffffff 0%, #fdf8f0 60%, #faede0 100%);
-    border: 1px solid var(--app-border);
-    border-radius: 24px;
-    box-shadow: 0 12px 40px rgba(93, 67, 32, 0.06);
+    padding: 28px 32px;
+    background: var(--ui-theme-surface, #ffffff);
+    border: 1px solid var(--ui-theme-border);
+    border-top: 2px solid color-mix(in srgb, var(--ui-theme-gold, #8c6628) 40%, var(--ui-theme-border));
+    border-radius: 16px;
+    box-shadow: var(--ui-theme-shadow, none);
     position: relative;
     overflow: hidden;
 }
 
 .exp-hero::before,
 .ep-hero::before {
-    content: "";
-    position: absolute;
-    top: -60px;
-    right: -60px;
-    width: 220px;
-    height: 220px;
-    background: radial-gradient(circle, rgba(176, 146, 106, 0.18) 0%, transparent 70%);
-    pointer-events: none;
+    display: none;
 }
 
 .exp-hero-content,
@@ -52,15 +46,15 @@
 .exp-hero-tag,
 .ep-hero-tag {
     display: inline-block;
-    padding: 4px 14px;
-    background: rgba(176, 146, 106, 0.14);
-    color: var(--app-gold);
-    font-size: 14px;
-    font-weight: 800;
-    letter-spacing: normal;
-    text-transform: none;
-    border-radius: 999px;
-    margin-bottom: 12px;
+    padding: 0;
+    background: transparent;
+    color: var(--ui-theme-gold, #8c6628);
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: 0;
+    margin-bottom: 6px;
 }
 
 .exp-title,
@@ -98,25 +92,30 @@
     align-items: center;
     gap: 8px;
     padding: 13px 26px;
-    background: linear-gradient(135deg, #B0926A 0%, #8c6f4b 100%);
-    color: #ffffff;
-    border: none;
+    background: var(--ui-theme-action, #1c3a32);
+    color: var(--ui-theme-on-action, #ffffff);
+    border: 1px solid transparent;
     border-radius: 999px;
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
     font-family: inherit;
-    transition: all 0.25s ease;
-    box-shadow: 0 6px 22px rgba(176, 146, 106, 0.35);
+    transition: background-color 180ms var(--ui-ease-out, ease), transform 140ms var(--ui-ease-out, ease), box-shadow 180ms var(--ui-ease-out, ease);
+    box-shadow: var(--ui-theme-shadow);
     white-space: nowrap;
     z-index: 1;
 }
 
 .exp-add-btn:hover:not(:disabled),
 .ep-add-btn:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 30px rgba(176, 146, 106, 0.45);
-    background: linear-gradient(135deg, #ba9c74 0%, #997c58 100%);
+    transform: translateY(-1px);
+    box-shadow: var(--ui-theme-shadow-elevated);
+    background: var(--ui-theme-action-hover, #142b25);
+}
+
+.exp-add-btn:active:not(:disabled),
+.ep-add-btn:active:not(:disabled) {
+    transform: scale(0.98);
 }
 
 .exp-add-btn:disabled,
@@ -134,66 +133,138 @@
     flex-shrink: 0;
 }
 
-/* ─── Summary / KPI Cards ─── */
+/* ─── Summary / Unified Ledger Strip ─── */
 .exp-summary,
 .ep-summary {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
     margin-bottom: 24px;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--ui-theme-shadow);
 }
 
 .exp-sum-card,
 .ep-sum-card {
     display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 20px 22px;
-    background: var(--app-surface);
-    border: 1px solid var(--app-border);
-    border-radius: 20px;
-    box-shadow: 0 6px 20px rgba(93, 67, 32, 0.04);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 18px 20px;
+    background: transparent;
+    border: 0;
+    border-right: 1px solid var(--app-border);
+    border-radius: 0;
+    box-shadow: none;
+    transition: background-color 180ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+    min-width: 0;
+}
+
+.exp-sum-card:last-child,
+.ep-sum-card:last-child {
+    border-right: 0;
 }
 
 .exp-sum-card:hover,
 .ep-sum-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 28px rgba(93, 67, 32, 0.08);
+    transform: none;
+    box-shadow: none;
+    background: color-mix(in srgb, var(--app-subtle) 55%, transparent);
 }
 
 .exp-sum-total,
 .ep-sum-total {
-    background: linear-gradient(135deg, #fdfaf4 0%, #f8f1e5 100%);
-    border-color: var(--app-border);
+    background: color-mix(in srgb, var(--app-subtle) 70%, var(--app-surface));
     color: var(--app-ink);
 }
 
 .exp-sum-icon,
 .ep-sum-icon {
-    width: 50px;
-    height: 50px;
-    border-radius: 14px;
-    background: rgba(176, 146, 106, 0.12);
-    color: var(--app-gold);
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 24px;
-    flex-shrink: 0;
+    width: auto;
+    height: auto;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--app-gold);
+    font-size: 16px;
+    margin-bottom: 2px;
 }
 
 .exp-sum-total .exp-sum-icon,
 .ep-sum-total .ep-sum-icon {
-    background: linear-gradient(135deg, #B0926A 0%, #8c6f4b 100%);
-    color: #ffffff;
-    box-shadow: 0 4px 14px rgba(176, 146, 106, 0.35);
+    background: transparent;
+    color: var(--app-gold);
+    box-shadow: none;
+}
+
+@media (max-width: 900px) {
+    .exp-summary,
+    .ep-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .exp-sum-card,
+    .ep-sum-card {
+        border-bottom: 1px solid var(--app-border);
+    }
+    .exp-sum-card:nth-child(2n),
+    .ep-sum-card:nth-child(2n) {
+        border-right: 0;
+    }
+    .exp-sum-card:nth-last-child(-n+2),
+    .ep-sum-card:nth-last-child(-n+2) {
+        border-bottom: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .exp-summary,
+    .ep-summary {
+        grid-template-columns: 1fr;
+    }
+    .exp-sum-card,
+    .ep-sum-card {
+        border-right: 0;
+    }
+    .exp-sum-card:not(:last-child),
+    .ep-sum-card:not(:last-child) {
+        border-bottom: 1px solid var(--app-border);
+    }
 }
 
 .exp-sum-card.exp-sum-over .exp-sum-icon,
 .ep-sum-card.ep-sum-over .ep-sum-icon {
     background: #fee2e2;
-    color: #ef4444;
+    color: #b91c1c;
+}
+
+.exp-sum-value.is-over {
+    color: #b91c1c;
+}
+
+.exp-progress-track {
+    margin-top: 8px;
+    width: 100%;
+    height: 6px;
+    background: var(--app-subtle);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.exp-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #B0926A, #8c6f4b);
+    border-radius: 999px;
+    transition: width 0.4s ease;
+}
+
+.exp-progress-fill.is-over {
+    background: linear-gradient(90deg, #dc2626, #b91c1c);
 }
 
 .exp-sum-label,
@@ -234,13 +305,14 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 12px 16px;
     flex-wrap: wrap;
-    background: var(--app-surface);
-    padding: 16px 20px;
-    border: 1px solid var(--app-border);
-    border-radius: 18px;
-    box-shadow: 0 4px 18px rgba(93, 67, 32, 0.04);
+    background: transparent;
+    padding: 0 0 14px;
+    border: 0;
+    border-bottom: 1px solid var(--app-border);
+    border-radius: 0;
+    box-shadow: none;
 }
 
 .exp-cats,
@@ -294,6 +366,27 @@
     width: 15px;
     height: 15px;
     flex-shrink: 0;
+}
+
+.exp-toolbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex: 1 1 320px;
+    justify-content: flex-end;
+}
+
+.exp-currency-filter {
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--app-border);
+    background: var(--app-subtle);
+    color: var(--app-ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
 }
 
 /* ─── Search Box ─── */
@@ -408,12 +501,12 @@
 /* Row over budget */
 .exp-row-over,
 .ep-row-over {
-    background: #fffcfc !important;
+    background: var(--ui-theme-danger-soft, #fffcfc);
 }
 
 .exp-row-over:hover,
 .ep-row-over:hover {
-    background: #fef2f2 !important;
+    background: color-mix(in srgb, var(--ui-theme-danger, #b91c1c) 12%, var(--app-surface));
 }
 
 /* Item Name Cell */
@@ -465,6 +558,10 @@
     color: var(--app-gold);
 }
 
+.exp-amount.is-over {
+    color: #b91c1c;
+}
+
 .exp-over-tag,
 .ep-over-tag {
     display: inline-flex;
@@ -473,7 +570,7 @@
     margin-left: 8px;
     padding: 3px 8px;
     background: #fee2e2;
-    color: #dc2626;
+    color: #991b1b;
     border-radius: 6px;
     font-size: 11px;
     font-weight: 800;
@@ -1066,11 +1163,12 @@
 
 .exp-payment-desc {
     min-width: 0;
-    font-size: 16px !important;
-    padding: 9px 12px !important;
-    background: #ffffff !important;
-    border: 1.5px solid var(--app-border) !important;
-    border-radius: 10px !important;
+    font-size: 16px;
+    padding: 9px 12px;
+    background: var(--app-surface, #ffffff);
+    color: var(--app-ink, #1e2824);
+    border: 1.5px solid var(--app-control-border, var(--app-border));
+    border-radius: 10px;
     box-sizing: border-box;
 }
 
@@ -1094,11 +1192,12 @@
 .exp-payment-amount-wrap input {
     width: 100%;
     min-width: 0;
-    font-size: 16px !important;
-    padding: 9px 10px 9px 24px !important;
-    background: #ffffff !important;
-    border: 1.5px solid var(--app-border) !important;
-    border-radius: 10px !important;
+    font-size: 16px;
+    padding: 9px 10px 9px 24px;
+    background: var(--app-surface, #ffffff);
+    color: var(--app-ink, #1e2824);
+    border: 1.5px solid var(--app-control-border, var(--app-border));
+    border-radius: 10px;
     box-sizing: border-box;
 }
 
@@ -1348,6 +1447,8 @@
 
 @media (max-width: 520px) {
   .exp-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .exp-toolbar-controls { flex: 1 1 100%; justify-content: stretch; }
+  .exp-search-box { min-width: 0; max-width: none; width: 100%; flex: 1 1 100%; }
   .exp-sum-card { min-width: 0; padding: 14px; align-items: flex-start; }
   .exp-sum-card > div:last-child { min-width: 0; width: 100%; }
   .exp-sum-icon { display: none; }
@@ -1359,4 +1460,172 @@
   .exp-summary { grid-template-columns: 1fr; }
   .exp-page, .ep-page { width: calc(100% - 24px); }
   .exp-hero, .ep-hero { padding: 20px 16px; border-radius: 16px; }
+}
+
+/* Obsidian x Champagne Gold dark treatment for budget/expense chrome. */
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) .exp-add-payment-btn,
+:root.dark :is(.exp-page, .ep-page) .exp-add-payment-btn {
+  background: var(--ui-theme-action);
+  border-color: var(--ui-theme-action);
+  color: var(--ui-theme-on-action);
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) .exp-add-payment-btn:hover,
+:root.dark :is(.exp-page, .ep-page) .exp-add-payment-btn:hover {
+  background: var(--ui-theme-action-hover);
+  border-color: var(--ui-theme-action-hover);
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) .exp-payment-status-paid,
+:root.dark :is(.exp-page, .ep-page) .exp-payment-status-paid {
+  background: var(--ui-theme-success-soft);
+  color: var(--ui-theme-success);
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) .exp-payment-status-partial,
+:root.dark :is(.exp-page, .ep-page) .exp-payment-status-partial {
+  background: var(--ui-theme-warning-soft);
+  color: var(--ui-theme-warning);
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) .exp-payment-status-unpaid,
+:root.dark :is(.exp-page, .ep-page) .exp-payment-status-unpaid {
+  background: var(--ui-theme-subtle);
+  color: var(--ui-theme-ink);
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) .exp-payment-progress,
+:root.dark :is(.exp-page, .ep-page) .exp-payment-progress {
+  background: var(--ui-theme-surface);
+  border-color: var(--ui-theme-border);
+  color: var(--ui-theme-muted);
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) .exp-payment-progress-track,
+:root.dark :is(.exp-page, .ep-page) .exp-payment-progress-track {
+  background: var(--ui-theme-subtle);
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) .exp-payment-progress-track span,
+:root.dark :is(.exp-page, .ep-page) .exp-payment-progress-track span {
+  background: var(--ui-theme-action);
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) :is(.exp-payment-desc, .exp-payment-amount-wrap input),
+:root.dark :is(.exp-page, .ep-page) :is(.exp-payment-desc, .exp-payment-amount-wrap input) {
+  background: var(--ui-theme-subtle) !important;
+  border-color: var(--ui-theme-control-border) !important;
+  color: var(--ui-theme-ink) !important;
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) :is(.exp-calculated-input, .exp-calculated-input:focus),
+:root.dark :is(.exp-page, .ep-page) :is(.exp-calculated-input, .exp-calculated-input:focus) {
+  background: var(--ui-theme-disabled-bg) !important;
+  border-color: var(--ui-theme-border) !important;
+  color: var(--ui-theme-muted) !important;
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) :is(.exp-row-over, .ep-row-over),
+:root.dark :is(.exp-page, .ep-page) :is(.exp-row-over, .ep-row-over) {
+  background: var(--ui-theme-danger-soft) !important;
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) :is(.exp-row-over, .ep-row-over):hover,
+:root.dark :is(.exp-page, .ep-page) :is(.exp-row-over, .ep-row-over):hover {
+  background: var(--ui-theme-raised) !important;
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) :is(.exp-table tbody tr, .ep-table tbody tr),
+:root.dark :is(.exp-page, .ep-page) :is(.exp-table tbody tr, .ep-table tbody tr) {
+  border-bottom-color: var(--ui-theme-border);
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) .exp-secondary-btn:hover,
+:root.dark :is(.exp-page, .ep-page) .exp-secondary-btn:hover {
+  background: var(--ui-theme-hover);
+  color: var(--ui-theme-ink);
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) .exp-field-hint,
+:root.dark :is(.exp-page, .ep-page) .exp-field-hint {
+  color: var(--ui-theme-muted);
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) :is(.exp-hero-tag, .ep-hero-tag),
+:root.dark :is(.exp-page, .ep-page) :is(.exp-hero-tag, .ep-hero-tag) {
+  background: transparent;
+  color: var(--ui-theme-gold, #d8b875);
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) :is(.exp-hero, .ep-hero, .exp-sum-total, .ep-sum-total),
+:root.dark :is(.exp-page, .ep-page) :is(.exp-hero, .ep-hero, .exp-sum-total, .ep-sum-total) {
+  background: var(--app-surface);
+  border-color: var(--app-border);
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) .exp-amount.is-over,
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) .exp-sum-value.is-over,
+:root.dark :is(.exp-page, .ep-page) .exp-amount.is-over,
+:root.dark :is(.exp-page, .ep-page) .exp-sum-value.is-over {
+  color: #fca5a5;
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) :is(.exp-over-tag, .ep-over-tag),
+:root.dark :is(.exp-page, .ep-page) :is(.exp-over-tag, .ep-over-tag) {
+  background: rgba(239, 68, 68, 0.22);
+  color: #fecaca;
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) .exp-sum-card.exp-sum-over .exp-sum-icon,
+:root.dark :is(.exp-page, .ep-page) .exp-sum-card.exp-sum-over .exp-sum-icon {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) :is(.exp-status-badge.paid, .ep-status-badge.paid),
+:root.dark :is(.exp-page, .ep-page) :is(.exp-status-badge.paid, .ep-status-badge.paid) {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) :is(.exp-status-badge.pending, .ep-status-badge.pending),
+:root.dark :is(.exp-page, .ep-page) :is(.exp-status-badge.pending, .ep-status-badge.pending) {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) .exp-action-btn.exp-danger-btn,
+:root.dark :is(.exp-page, .ep-page) .exp-action-btn.exp-danger-btn {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fecaca;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+:root[data-color-mode="dark"] :is(.exp-page, .ep-page) .exp-cat-badge,
+:root.dark :is(.exp-page, .ep-page) .exp-cat-badge {
+  color: #e9c88c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exp-sum-card,
+  .ep-sum-card,
+  .exp-cat-btn,
+  .ep-cat-btn,
+  .exp-action-btn,
+  .ep-action-btn,
+  .exp-progress-fill,
+  .exp-modal,
+  .ep-modal {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .exp-sum-card:hover,
+  .ep-sum-card:hover,
+  .exp-cat-btn:hover,
+  .ep-cat-btn:hover {
+    transform: none;
+  }
 }

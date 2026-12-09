@@ -6,7 +6,7 @@
  * Adapted to React 19 JSX, framer-motion layoutId sliding active pill, and WAI-ARIA tablist.
  */
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import PropTypes from "prop-types";
 import "./AnimatedTabs.css";
 
@@ -18,6 +18,7 @@ export function AnimatedTabs({
   layoutId = "animated-tab-pill",
   "aria-label": ariaLabel = "Navigation tabs",
 }) {
+  const prefersReducedMotion = useReducedMotion();
   const handleKeyDown = (event, index) => {
     let nextIndex = null;
     if (event.key === "ArrowRight") {
@@ -59,7 +60,11 @@ export function AnimatedTabs({
               <motion.div
                 layoutId={layoutId}
                 className="animate-ui-tab__pill"
-                transition={{ type: "spring", stiffness: 350, damping: 30 }}
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0 }
+                    : { type: "spring", stiffness: 380, damping: 32, mass: 0.85 }
+                }
                 aria-hidden="true"
               />
             )}

@@ -67,6 +67,64 @@ describe("guest state authority", () => {
     ]);
   });
 
+  it("aborts superseded guest reads and keeps the latest page when an older response arrives", async () => {
+    const page = name => ({ items: [{ guest: { id: 7, guestName: name } }], page: 0, size: 25 });
+    let finishOldPage;
+    let finishOldOverview;
+    guestService.page
+      .mockImplementationOnce(() => new Promise(resolve => { finishOldPage = resolve; }))
+      .mockResolvedValueOnce(page("Latest guest"));
+    guestService.overview
+      .mockImplementationOnce(() => new Promise(resolve => { finishOldOverview = resolve; }))
+      .mockResolvedValue({ guestRecords: 5 });
+    const { result, rerender, unmount } = renderHook(
+      ({ search }) => useGuests({ paged: true, query: { search } }),
+      { initialProps: { search: "old" }, wrapper: routeWrapper() }
+    );
+
+    await waitFor(() => expect(guestService.page).toHaveBeenCalledTimes(1));
+    const oldPageSignal = guestService.page.mock.calls[0][2];
+    const oldOverviewSignal = guestService.overview.mock.calls[0][1];
+    rerender({ search: "latest" });
+    await waitFor(() => expect(result.current.guests[0]?.name).toBe("Latest guest"));
+    expect([oldPageSignal?.aborted, oldOverviewSignal?.aborted]).toEqual([true, true]);
+
+    await act(async () => {
+      finishOldPage(page("Stale guest"));
+      finishOldOverview({ guestRecords: 99 });
+    });
+    expect(result.current.guests[0].name).toBe("Latest guest");
+    expect(result.current.overview.guestRecords).toBe(5);
+    expect(result.current.error).toBe("");
+
+    const unmountRequest = new Promise(() => {});
+    guestService.page.mockReturnValueOnce(unmountRequest);
+    rerender({ search: "" });
+    await waitFor(() => expect(guestService.page).toHaveBeenCalledTimes(3));
+    const unmountSignal = guestService.page.mock.calls[2][2];
+    unmount();
+    expect(unmountSignal?.aborted).toBe(true);
+  });
+
+  it("refreshes the current query when a mutation began under an older query", async () => {
+    guestService.page.mockImplementation((_id, query) => Promise.resolve({
+      items: [{ guest: { id: 7, guestName: query.search } }], page: 0, size: 25,
+    }));
+    guestService.overview.mockResolvedValue({ guestRecords: 1 });
+    const { result, rerender } = renderHook(
+      ({ search }) => useGuests({ paged: true, query: { search } }),
+      { initialProps: { search: "old" }, wrapper: routeWrapper() }
+    );
+    await waitFor(() => expect(result.current.guests[0]?.name).toBe("old"));
+    const refreshAfterMutation = result.current.refreshData;
+    rerender({ search: "latest" });
+    await waitFor(() => expect(result.current.guests[0]?.name).toBe("latest"));
+
+    await act(async () => { await refreshAfterMutation(); });
+    expect(guestService.page.mock.calls.map(([, query]) => query.search)).toEqual(["old", "latest", "latest"]);
+    expect(result.current.guests[0].name).toBe("latest");
+  });
+
   it("uses the route invitation and excludes browser-only guest records", async () => {
     const { result } = renderHook(() => useGuests(), { wrapper: routeWrapper() });
 

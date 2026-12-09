@@ -5,9 +5,14 @@ import GiftStatsCards from "../gifts/components/GiftStatsCards";
 afterEach(cleanup);
 describe("BE-003 active mixed ledgers", () => {
   it("shows currency-specific expense budget, spent and remaining amounts", () => {
-    const { container } = render(<ExpenseSummaryCards totalBudget={40010} totalSpent={30008} diff={10002} percent={75}
-      byCurrency={{ USD: { totalBudget: 10, totalSpent: 8, diff: 2, percent: 80, isOver: false }, KHR: { totalBudget: 40000, totalSpent: 30000, diff: 10000, percent: 75, isOver: false } }} />);
-    expect(container.textContent).toContain("USD 8"); expect(container.textContent).toContain("KHR 30,000");
+    const expenses=[{id:1,budget:10,amount:8,currency:'USD'},{id:2,budget:40000,amount:30000,currency:'KHR'}];
+    const { container,rerender } = render(<ExpenseSummaryCards expenses={expenses} currency="USD" />);
+    expect(container.textContent).toContain("$8.00");
+    expect(container.textContent).toContain("$2.00");
+    expect(container.textContent).not.toContain("30,000");
+    rerender(<ExpenseSummaryCards expenses={expenses} currency="KHR" />);
+    expect(container.textContent).toMatch(/30,000/);
+    expect(container.textContent).toMatch(/10,000/);
     expect(container.textContent).not.toContain("$30,008");
   });
   it("shows gifts separately and does not combine currencies into dollars", () => {

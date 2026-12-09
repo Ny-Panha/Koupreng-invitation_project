@@ -15,6 +15,12 @@ final class OpenApiExamples {
 
     static List<NamedExample> forRequestType(Class<?> requestType) {
         return switch (requestType.getSimpleName()) {
+            case "Exchange" -> one("telegramMiniSession", "Requires fresh, genuinely signed Telegram initData from the matching bot", """
+                    {"initData":"<telegram-signed-init-data>","nonce":"isolated_client_nonce_32_characters_minimum"}
+                    """);
+            case "Preferences" -> one("telegramPreferences", "Update this account's shared Telegram preferences", """
+                    {"locale":"km","timezone":"Asia/Phnom_Penh","publication":true,"rsvp":true,"payment":true,"countdown":true,"daily":true,"quietStart":"22:00:00","quietEnd":"07:00:00"}
+                    """);
             case "CinematicAccess" -> one("invitationAccess", "Use existing invitation access; public invitations accept null tokens", """
                     {"accessToken":null,"inviteToken":null}
                     """);
@@ -64,6 +70,15 @@ final class OpenApiExamples {
                       "profileImage": "https://example.com/images/demo-profile.webp"
                     }
                     """);
+            case "AdminCreateCustomerRequest" -> one("emailCustomer", "Create a customer with a generated credential", """
+                    {"fullName":"Fictional Customer","email":"customer@example.test","passwordMode":"GENERATED","idempotencyKey":"create-example"}
+                    """);
+            case "AdminActivationResetRequest" -> one("resetActivation", "Issue a replacement credential", """
+                    {"passwordMode":"GENERATED","reason":"Customer requested activation help"}
+                    """);
+            case "AdminGrantSubscriptionRequest" -> one("grantAccess", "Grant complimentary plan access", """
+                    {"action":"GRANT_IMMEDIATE","packageId":1,"durationDays":30,"reason":"Customer support resolution","idempotencyKey":"grant-example"}
+                    """);
             case "ChangePasswordRequest" -> one("changePassword", "Change the demo user's password", """
                     {
                       "currentPassword": "%s",
@@ -88,6 +103,9 @@ final class OpenApiExamples {
             case "InvitationRequest" -> invitationExamples();
             case "GuestSelectionExportRequest" -> one("selectedGuests", "Export up to 100 selected records from this event", """
                     {"guestIds":[501,502]}
+                    """);
+            case "GuestReminderLinkRequest" -> one("guestReminderOptIn", "Use the token from a personalized invitation", """
+                    {"inviteToken":"<guest-invitation-token>"}
                     """);
             case "InvitationCustomizationRequest" -> one("weddingDesign", "Customize a bilingual wedding invitation", """
                     {
@@ -182,6 +200,9 @@ final class OpenApiExamples {
                     }
                     """);
             case "RsvpRequest" -> rsvpExamples();
+            case "WishApproval" -> one("approveWish", "Approve a consented guest wish for public display", """
+                    {"message":"Warm congratulations on your new home!"}
+                    """);
             case "RsvpUpdateRequest" -> List.of(
                     example("attending", "Mark the RSVP as attending", """
                             {"responseStatus":"ATTENDING","attendeeCount":2,"message":"We look forward to celebrating with you."}
@@ -369,14 +390,29 @@ final class OpenApiExamples {
                     {"reference":"ABA-TRANSACTION-REFERENCE"}
                     """);
             case "ConfirmTemplatePaymentRequest" -> one("adminReview", "Requires a real pending order and administrator authorization", """
-                    {"orderCode":"<pending-order-code>","amount":0.01,"confirmedBy":"admin-demo"}
+                    {
+                      "orderCode":"<pending-order-code>","amount":0.01,"confirmedBy":"admin-demo",
+                      "paywayTransactionId":"<bank-transaction-id>",
+                      "bankRecord":{"currency":"USD","merchant":"Example Merchant","notes":"Matched official merchant record",
+                        "successfulAndUnreversed":true}
+                    }
                     """);
             case "ConfirmPaymentRequest" -> one("subscriptionReview", "Confirm a real server-priced order after administrator review", """
                     {
                       "orderCode": "<pending-order-code>",
                       "amount": 19.00,
                       "confirmedBy": "admin-demo",
-                      "itemType": "SUBSCRIPTION"
+                      "itemType": "SUBSCRIPTION",
+                      "paywayTransactionId": "<bank-transaction-id>",
+                      "bankRecord": {"currency":"USD","merchant":"Example Merchant","notes":"Matched official merchant record",
+                        "successfulAndUnreversed":true}
+                    }
+                    """);
+            case "LegacyBankVerification" -> one("bankRecordReview", "Verify a real order against official merchant records", """
+                    {
+                      "amount":19.00,"paywayTransactionId":"<bank-transaction-id>",
+                      "bankRecord":{"currency":"USD","merchant":"Example Merchant","notes":"Matched official merchant record",
+                        "successfulAndUnreversed":true}
                     }
                     """);
             case "TelegramDetectPaymentRequest" -> one("adminReview", "Safe placeholder requiring administrator authorization", """
@@ -423,6 +459,71 @@ final class OpenApiExamples {
             case "AdminUpdateUserStatusRequest" -> one("activateUser", "Activate a user account", """
                     {"status":"ACTIVE"}
                     """);
+            case "Create" -> one("creativeDraft", "Create a fictional, private Creative Studio draft", """
+                    {
+                      "name": "Garden invitation",
+                      "code": "garden-invitation-demo",
+                      "category": "FLORAL",
+                      "premium": false,
+                      "price": 0,
+                      "currency": "USD",
+                      "supportedEventTypes": ["WEDDING"],
+                      "supportedLanguages": ["KH", "EN"]
+                    }
+                    """);
+            case "SaveDraft" -> one("creativeDocument", "Save or validate a design using its current draft revision", """
+                    {
+                      "revision": 0,
+                      "name": "Garden invitation",
+                      "document": {
+                        "schemaVersion": 1,
+                        "rendererMode": "creative",
+                        "theme": {},
+                        "components": [
+                          {"id": "headline", "type": "HEADING", "props": {"binding": "event.title"}}
+                        ]
+                      }
+                    }
+                    """);
+            case "Publish" -> one("creativeRevision", "Use the revision returned by Creative Studio", """
+                    {"revision": 1}
+                    """);
+            case "Duplicate" -> one("duplicateCreativeTemplate", "Clone a template into a new Creative Studio draft", """
+                    {"name": "Garden invitation (Copy)", "code": "creative-garden-invitation-copy"}
+                    """);
+            case "UpdateMetadata" -> one("updateCreativeMetadata", "Update catalog metadata, pricing, and supported locales", """
+                    {
+                      "name": "Garden invitation",
+                      "category": "FLORAL",
+                      "description": "A refined Khmer and English ceremonial invitation.",
+                      "thumbnailUrl": "/creative-assets/botanical-arch.webp",
+                      "premium": false,
+                      "price": 0.00,
+                      "currency": "USD",
+                      "status": "ACTIVE",
+                      "supportedEventTypes": ["WEDDING"],
+                      "supportedLanguages": ["KH", "EN"]
+                    }
+                    """);
+            case "SavePreset" -> one("headingPreset", "Save a reusable event heading", """
+                    {
+                      "name": "Event heading",
+                      "category": "Typography",
+                      "component": {"id": "headline", "type": "HEADING", "props": {"binding": "event.title"}}
+                    }
+                    """);
+            case "PresetStatus" -> one("favoritePreset", "Mark an active preset as a favorite", """
+                    {"favorite": true, "archived": false}
+                    """);
+            case "AssetUpdate" -> one("updateAsset", "Update the display metadata of an uploaded asset", """
+                    {
+                      "name": "Reception flowers",
+                      "collection": "Botanical",
+                      "tags": "flowers, reception",
+                      "favorite": true,
+                      "archived": false
+                    }
+                    """);
             case "AdminTemplateRequest" -> one("demoTemplate", "Create a fictional wedding template", """
                     {
                       "name": "Koupreng Demo Wedding",
@@ -440,6 +541,9 @@ final class OpenApiExamples {
                     """.formatted(DevSampleData.TEMPLATE_CODE));
             case "AdminTemplatePremiumRequest" -> one("markPremium", "Change the premium classification", """
                     {"premium":true}
+                    """);
+            case "AdminTemplateFeaturedRequest" -> one("featureTemplate", "Feature an active template in catalog discovery", """
+                    {"featured":true}
                     """);
             case "AdminInvitationModerationRequest" -> one("hideInvitation", "Hide an invitation after review", """
                     {"status":"HIDDEN","reason":"Fictional moderation example"}

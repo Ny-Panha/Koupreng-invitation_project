@@ -9,6 +9,7 @@ import { useCinematicOpening } from "../../shared/Openings/cinematicOpeningConte
 import useEventCountdown from '../../../wedding-site/hooks/useCountdown';
 import { CALENDAR_FALLBACK_MINUTES, resolveEvent, wallTimeToInstant } from '../../shared/eventDateTime';
 import SaveTheDate from '../../shared/SaveTheDate';
+import KhmerLunarDate from '../../shared/KhmerLunarDate';
 import ProgramTimeline from '../../shared/ProgramTimeline';
 import ProgramDetails from "../../shared/ProgramDetails";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -159,7 +160,9 @@ export default function KhmerCelestialLayout({
   backTo = "/templates",
   backLabel = "ត្រឡប់ទៅគំរូទាំងអស់",
   preview = false,
+  previewStartClosed = false,
   previewChannel,
+  previewGateCommand,
   useTemplateLink,
   primaryCtaLabel = "ប្រើគំរូនេះ",
   showActions = true,
@@ -168,7 +171,7 @@ export default function KhmerCelestialLayout({
 }) {
   const reducedMotion = usePrefersReducedMotion();
   const startCinematic = useCinematicOpening();
-  const [opened, setOpened] = useState(preview);
+  const [opened, setOpened] = useState(preview && !previewStartClosed);
   const [openTransitionActive, setOpenTransitionActive] = useState(false);
   const [musicState, setMusicState] = useState("idle");
   const mainRef = useRef(null);
@@ -209,12 +212,6 @@ export default function KhmerCelestialLayout({
       document.documentElement.style.overflow = previousRootOverflow;
     };
   }, [opened, preview]);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || opened) return;
-    const img = new Image();
-    img.src = KHMER_CELESTIAL_ASSETS.openButton;
-  }, [opened]);
 
   useEffect(() => {
     const channel = previewChannel || readEmbeddedPreviewChannel();
@@ -291,6 +288,17 @@ export default function KhmerCelestialLayout({
     return () => window.clearTimeout(timeout);
   }, [openTransitionActive]);
 
+  useEffect(() => {
+    if (!previewGateCommand) return;
+    const shouldOpen = Boolean(previewGateCommand.open);
+    setOpenTransitionActive(Boolean(previewGateCommand.replay) && transitionEnabled && shouldOpen);
+    setOpened(shouldOpen);
+    if (!shouldOpen && audioRef.current && !audioRef.current.paused) {
+      audioRef.current.pause();
+      setMusicState("paused");
+    }
+  }, [previewGateCommand, transitionEnabled]);
+
   const startMusic = useCallback(async () => {
     if (!musicEnabled || !audioRef.current) return;
     try {
@@ -304,8 +312,8 @@ export default function KhmerCelestialLayout({
   const handleOpen = useCallback(() => {
     if (transitionEnabled) setOpenTransitionActive(true);
     setOpened(true);
-    if (!startCinematic(() => void startMusic(), transitionEnabled ? 500 : 0)) void startMusic();
-  }, [startMusic, transitionEnabled, startCinematic]);
+    startCinematic();
+  }, [transitionEnabled, startCinematic]);
   const handleSkip = () => {
     playback.stop();
     setOpenTransitionActive(false);
@@ -423,10 +431,11 @@ export default function KhmerCelestialLayout({
             <h1 id="kc-hero-title">{content.familyHeading || "គ្រួសារទាំងសងខាង"}</h1>
             <span className="kc-hero__divider" aria-hidden="true"><i />◆<i /></span>
             {content.dateText ? <p className="kc-hero__date" style={celestialElementFont(content, "date")}>{content.dateText}</p> : null}
+            <KhmerLunarDate content={content} />
             {content.eventTime ? <p className="kc-hero__time" style={celestialElementFont(content, "time")}>{content.eventTime}</p> : null}
             {content.venue?.name ? <p className="kc-hero__venue">{content.venue.name}</p> : null}
           </motion.div>
-          <button type="button" className="kc-hero__scroll" onClick={scrollToInvitation} aria-label="រំកិលទៅព័ត៌មានគ្រួសារ">
+          <button type="button" className="kc-hero__scroll" onClick={scrollToInvitation} aria-label={languageMode === "en" ? "សូមអញ្ជើញ · Scroll to family details" : "សូមអញ្ជើញ · រំកិលទៅព័ត៌មានគ្រួសារ"}>
             <span><InvitationLabel value={"សូមអញ្ជើញ"} /></span>
             <ArrowDown aria-hidden="true" />
           </button>
@@ -493,7 +502,7 @@ export default function KhmerCelestialLayout({
         {sectionEnabled("countdown") ? (
           <section className="kc-section kc-countdown" data-tx-section="countdown" aria-labelledby={content.saveTheDate ? undefined : 'kc-countdown-title'}>
             <div className="kc-shell kc-shell--narrow">
-              {content.saveTheDate ? <SaveTheDate content={content} /> : <>
+              {content.saveTheDate ? <SaveTheDate content={content} showLunarDate={false} /> : <>
               <LegacyCelestialDate content={content} languageMode={languageMode} />
               </>}
             </div>
@@ -693,18 +702,24 @@ export default function KhmerCelestialLayout({
       </main>
 
       <GuestSectionNavigation rootRef={mainRef} visible={opened && !playback.active} english={languageMode === "en"} sectionKeys={JSON.stringify(content.enabledSections)} />
-      {musicEnabled && opened && musicState !== "error" ? (
+      {musicEnabled && opened ? (
         <button
           type="button"
           className={`kc-music-fab${musicState === "playing" ? " is-playing" : ""}`}
           onClick={toggleMusic}
-          aria-label={musicState === "playing" ? "ផ្អាកតន្ត្រី" : "បើកតន្ត្រី"}
+          aria-label={languageMode === "en"
+            ? (musicState === "playing" ? "Pause music" : "Play music")
+            : (musicState === "playing" ? "ផ្អាកតន្ត្រី" : "បើកតន្ត្រី")}
           aria-pressed={musicState === "playing"}
         >
           <Music2 aria-hidden="true" />
-          <span className="kc-sr-only">Wedding music</span>
         </button>
       ) : null}
+      {musicEnabled && musicState === "error" && (
+        <p className="kc-music-error" role="status">
+          {languageMode === "en" ? "Music could not play." : "មិនអាចចាក់តន្ត្រីបានទេ។"}
+        </p>
+      )}
     </div></CelestialMotion>
   );
 }

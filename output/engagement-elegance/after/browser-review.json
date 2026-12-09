@@ -1,0 +1,126 @@
+{
+  "base": "http://127.0.0.1:4173",
+  "browser": "Installed Microsoft Edge, headless",
+  "started": "2026-12-08T15:56:34.007Z",
+  "viewports": [
+    {
+      "width": 320,
+      "height": 844,
+      "locales": [
+        "en",
+        "km"
+      ],
+      "overflow": false,
+      "labLcpMs": 888,
+      "transferBytes": 911381
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "locales": [
+        "en",
+        "km"
+      ],
+      "overflow": false,
+      "labLcpMs": 736,
+      "transferBytes": 911381
+    },
+    {
+      "width": 768,
+      "height": 1000,
+      "locales": [
+        "en",
+        "km"
+      ],
+      "overflow": false,
+      "labLcpMs": 776,
+      "transferBytes": 911381
+    },
+    {
+      "width": 1440,
+      "height": 1000,
+      "locales": [
+        "en",
+        "km"
+      ],
+      "overflow": false,
+      "labLcpMs": 728,
+      "transferBytes": 911381
+    }
+  ],
+  "accessibility": [
+    {
+      "state": "cover-320-en",
+      "violations": []
+    },
+    {
+      "state": "open-320-en",
+      "violations": []
+    },
+    {
+      "state": "cover-320-km",
+      "violations": []
+    },
+    {
+      "state": "open-320-km",
+      "violations": []
+    },
+    {
+      "state": "cover-390-en",
+      "violations": []
+    },
+    {
+      "state": "open-390-en",
+      "violations": []
+    },
+    {
+      "state": "cover-390-km",
+      "violations": []
+    },
+    {
+      "state": "open-390-km",
+      "violations": []
+    },
+    {
+      "state": "cover-768-en",
+      "violations": []
+    },
+    {
+      "state": "open-768-en",
+      "violations": []
+    },
+    {
+      "state": "cover-768-km",
+      "violations": []
+    },
+    {
+      "state": "open-768-km",
+      "violations": []
+    },
+    {
+      "state": "cover-1440-en",
+      "violations": []
+    },
+    {
+      "state": "open-1440-en",
+      "violations": []
+    },
+    {
+      "state": "cover-1440-km",
+      "violations": []
+    },
+    {
+      "state": "open-1440-km",
+      "violations": []
+    }
+  ],
+  "checks": [
+    "Calendar downloads an ICS with the correct Phnom Penh instant.",
+    "Gallery opens, navigates, closes with Escape, and restores focus.",
+    "Animated opening completes and transfers focus to the invitation.",
+    "Trusted iframe sync updates authored fields, clears media, and toggles the cover; a wrong session is ignored."
+  ],
+  "pageErrors": [],
+  "passed": true,
+  "finished": "2026-12-08T15:57:00.346Z"
+}

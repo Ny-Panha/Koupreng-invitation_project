@@ -1,13 +1,17 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef, useCallback } from "react";
+import { motion, MotionConfig } from "framer-motion";
 import {
+  Bell,
   CalendarDays,
   CalendarPlus,
   ChevronDown,
+  LifeBuoy,
   Palette,
   Gem,
   LogOut,
   UserRound,
+  Users,
   Receipt,
   BarChart3,
   X,
@@ -29,6 +33,9 @@ const NAV_DICTIONARY = {
     paidTemplates: "គំរូដែលបានទិញ",
     paymentHistory: "ប្រវត្តិការទូទាត់",
     financialReports: "របាយការណ៍ហិរញ្ញវត្ថុ",
+    organizations: "ក្រុមការងារ",
+    notifications: "ការជូនដំណឹង",
+    support: "ជំនួយ និងការគាំទ្រ",
     dashboard: "ផ្ទាំងគ្រប់គ្រង",
     guests: "បញ្ជីភ្ញៀវ",
     expenses: "គម្រោងថវិកា",
@@ -43,6 +50,9 @@ const NAV_DICTIONARY = {
     paidTemplates: "Paid Templates",
     paymentHistory: "Payment History",
     financialReports: "Financial Reports",
+    organizations: "Teams & Workspaces",
+    notifications: "Notifications",
+    support: "Help & Support",
     dashboard: "Dashboard",
     guests: "Guests",
     expenses: "Budget",
@@ -258,7 +268,7 @@ export default function HostNav() {
   };
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <div className={`host-header-wrapper${scrolled ? " is-scrolled" : ""}`}>
         <header className="host-header-container">
           <Link
@@ -286,7 +296,16 @@ export default function HostNav() {
                     className={`host-nav-link${active ? " active" : ""}`}
                     aria-current={active ? "page" : undefined}
                   >
-                    <item.Icon size={17} aria-hidden="true" />{getNavLabel(item.labelKey)}
+                    <item.Icon size={17} aria-hidden="true" />
+                    <span>{getNavLabel(item.labelKey)}</span>
+                    {active && (
+                      <motion.span
+                        layoutId="kp-host-nav-indicator"
+                        className="host-nav-indicator"
+                        transition={{ type: "spring", stiffness: 460, damping: 38 }}
+                        aria-hidden="true"
+                      />
+                    )}
                   </Link>
                 </span>
               );
@@ -294,6 +313,7 @@ export default function HostNav() {
           </nav>
 
           <div className="host-user-actions">
+            <Link to="/app/notifications" className="host-notification-link" aria-label={getNavLabel('notifications')} title={getNavLabel('notifications')}><Bell size={20} strokeWidth={1.7} aria-hidden="true" /></Link>
             <DisplayPreferences compact />
 
             {/* Profile Menu Trigger */}
@@ -307,8 +327,12 @@ export default function HostNav() {
                 aria-label={displayName}
                 onClick={() => setProfileOpen((value) => !value)}
               >
-                <span className="host-profile-avatar">
-                  {profileImage ? <img key={profileImage} src={profileImage} alt="" /> : profileInitial}
+                <span
+                  className="host-profile-avatar"
+                  aria-hidden="true"
+                  data-initial={!profileImage ? profileInitial : undefined}
+                >
+                  {profileImage ? <img key={profileImage} src={profileImage} alt="" /> : null}
                 </span>
                 <span className="host-profile-name">{displayName}</span>
                 <ChevronDown className="host-profile-chevron" aria-hidden="true" />
@@ -370,6 +394,36 @@ export default function HostNav() {
                     <span>{getNavLabel("financialReports")}</span>
                   </Link>
 
+                  <Link
+                    to="/app/organizations"
+                    className="host-profile-menu-item"
+                    onClick={() => setProfileOpen(false)}
+                    role="menuitem"
+                  >
+                    <Users aria-hidden="true" />
+                    <span>{getNavLabel("organizations")}</span>
+                  </Link>
+
+                  <Link
+                    to="/app/notifications"
+                    className="host-profile-menu-item"
+                    onClick={() => setProfileOpen(false)}
+                    role="menuitem"
+                  >
+                    <Bell aria-hidden="true" />
+                    <span>{getNavLabel("notifications")}</span>
+                  </Link>
+
+                  <Link
+                    to="/contact"
+                    className="host-profile-menu-item"
+                    onClick={() => setProfileOpen(false)}
+                    role="menuitem"
+                  >
+                    <LifeBuoy aria-hidden="true" />
+                    <span>{getNavLabel("support")}</span>
+                  </Link>
+
                   <div className="host-profile-menu-divider" role="separator" />
 
                   <button
@@ -419,10 +473,15 @@ export default function HostNav() {
           <Link
             to="/app/profile"
             className="host-profile-pill"
+            aria-label={displayName}
             onClick={closeMobileMenu}
           >
-            <span className="host-profile-avatar">
-              {profileImage ? <img src={profileImage} alt="" /> : profileInitial}
+            <span
+              className="host-profile-avatar"
+              aria-hidden="true"
+              data-initial={!profileImage ? profileInitial : undefined}
+            >
+              {profileImage ? <img src={profileImage} alt="" /> : null}
             </span>
             <span className="host-profile-name">{displayName}</span>
           </Link>
@@ -485,6 +544,36 @@ export default function HostNav() {
           <span>{getNavLabel("financialReports")}</span>
         </Link>
 
+        <Link
+          to="/app/organizations"
+          className={`host-mobile-menu-item${isActive("/app/organizations") ? " active" : ""}`}
+          aria-current={isActive("/app/organizations") ? "page" : undefined}
+          onClick={closeMobileMenu}
+        >
+          <span className="menu-icon"><Users aria-hidden="true" /></span>
+          <span>{getNavLabel("organizations")}</span>
+        </Link>
+
+        <Link
+          to="/app/notifications"
+          className={`host-mobile-menu-item${isActive("/app/notifications") ? " active" : ""}`}
+          aria-current={isActive("/app/notifications") ? "page" : undefined}
+          onClick={closeMobileMenu}
+        >
+          <span className="menu-icon"><Bell aria-hidden="true" /></span>
+          <span>{getNavLabel("notifications")}</span>
+        </Link>
+
+        <Link
+          to="/contact"
+          className={`host-mobile-menu-item${isActive("/contact") ? " active" : ""}`}
+          aria-current={isActive("/contact") ? "page" : undefined}
+          onClick={closeMobileMenu}
+        >
+          <span className="menu-icon"><LifeBuoy aria-hidden="true" /></span>
+          <span>{getNavLabel("support")}</span>
+        </Link>
+
         <div className="host-mobile-menu-divider" />
 
         <button
@@ -497,6 +586,6 @@ export default function HostNav() {
         </button>
       </nav>
       </dialog>
-    </>
+    </MotionConfig>
   );
 }

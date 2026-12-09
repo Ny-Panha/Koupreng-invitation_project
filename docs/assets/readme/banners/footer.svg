@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 200" width="960" height="200" role="img" aria-label="Koupreng footer — Rooted in Cambodian culture. Designed for the digital future.">
+  <defs>
+    <linearGradient id="footer-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0D1117"/>
+      <stop offset="100%" style="stop-color:#111827"/>
+    </linearGradient>
+    <linearGradient id="gold-f" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#B8963E"/>
+      <stop offset="50%" style="stop-color:#D4AF37"/>
+      <stop offset="100%" style="stop-color:#C9A227"/>
+    </linearGradient>
+    <clipPath id="footer-clip">
+      <rect width="960" height="200" rx="12" ry="12"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#footer-clip)">
+    <rect width="960" height="200" fill="url(#footer-bg)"/>
+
+    <!-- Top gold line -->
+    <rect x="0" y="0" width="960" height="2" fill="url(#gold-f)"/>
+    <!-- Bottom gold line -->
+    <rect x="0" y="198" width="960" height="2" fill="url(#gold-f)"/>
+
+    <!-- Floral left motif -->
+    <g transform="translate(60, 100)" opacity="0.2">
+      <ellipse cx="0" cy="0" rx="20" ry="7" fill="#D4AF37" transform="rotate(-30)"/>
+      <ellipse cx="0" cy="0" rx="20" ry="7" fill="#D4AF37" transform="rotate(30)"/>
+      <ellipse cx="0" cy="0" rx="20" ry="7" fill="#D4AF37" transform="rotate(90)"/>
+      <ellipse cx="0" cy="0" rx="20" ry="7" fill="#D4AF37" transform="rotate(-90)"/>
+      <ellipse cx="0" cy="0" rx="20" ry="7" fill="#D4AF37"/>
+      <circle cx="0" cy="0" r="5" fill="#C9A227"/>
+    </g>
+    <!-- Floral right motif -->
+    <g transform="translate(900, 100)" opacity="0.2">
+      <ellipse cx="0" cy="0" rx="20" ry="7" fill="#D4AF37" transform="rotate(-30)"/>
+      <ellipse cx="0" cy="0" rx="20" ry="7" fill="#D4AF37" transform="rotate(30)"/>
+      <ellipse cx="0" cy="0" rx="20" ry="7" fill="#D4AF37" transform="rotate(90)"/>
+      <ellipse cx="0" cy="0" rx="20" ry="7" fill="#D4AF37" transform="rotate(-90)"/>
+      <ellipse cx="0" cy="0" rx="20" ry="7" fill="#D4AF37"/>
+      <circle cx="0" cy="0" r="5" fill="#C9A227"/>
+    </g>
+
+    <!-- Khmer decorative motif circles -->
+    <circle cx="480" cy="100" r="70" fill="none" stroke="#D4AF37" stroke-width="0.5" opacity="0.1"/>
+    <circle cx="480" cy="100" r="90" fill="none" stroke="#D4AF37" stroke-width="0.3" opacity="0.07"/>
+
+    <!-- Main Khmer quote -->
+    <text x="480" y="75" font-family="'Noto Serif Khmer', 'Khmer OS', Georgia, serif" font-size="17" font-weight="600" fill="#D4AF37" text-anchor="middle" letter-spacing="1" opacity="0.9">រក្សាប្រពៃណី តភ្ជាប់តាមបច្ចេកវិទ្យាឌីជីថល។</text>
+
+    <!-- Thin rule -->
+    <line x1="300" y1="90" x2="660" y2="90" stroke="#D4AF37" stroke-width="0.5" opacity="0.4"/>
+    <polygon points="480,86 484,90 480,94 476,90" fill="#D4AF37" opacity="0.6"/>
+
+    <!-- Main English closing statement -->
+    <text x="480" y="118" font-family="Georgia, 'Times New Roman', serif" font-size="20" font-weight="400" fill="#E8D5A5" text-anchor="middle" letter-spacing="1" font-style="italic">Rooted in Cambodian culture.</text>
+    <text x="480" y="143" font-family="Georgia, 'Times New Roman', serif" font-size="20" font-weight="400" fill="#E8D5A5" text-anchor="middle" letter-spacing="1" font-style="italic">Designed for the digital future.</text>
+
+    <!-- Copyright line -->
+    <text x="480" y="175" font-family="-apple-system, Arial, sans-serif" font-size="10" fill="#374151" text-anchor="middle" letter-spacing="1">© KOUPRENG · គូព្រេង · Final-Year Information Technology Project</text>
+  </g>
+</svg>

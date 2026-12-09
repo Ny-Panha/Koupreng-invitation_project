@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import process from 'node:process';
 import { openPhase06Fixture } from './support/phase06Fixtures.js';
@@ -7,7 +7,8 @@ import { openPhase06Fixture } from './support/phase06Fixtures.js';
 const stage = process.env.PHASE10_STAGE || 'acceptance-shared';
 const output = resolve('../../output/playwright/phase10-codex-2026-11-18', stage);
 mkdirSync(output, { recursive: true });
-const build = JSON.parse(readFileSync(resolve('../../output/playwright/phase10-codex-2026-11-18/current-build-source.json'), 'utf8'));
+const buildFile = resolve('../../output/playwright/phase10-codex-2026-11-18/current-build-source.json');
+const fingerprint = existsSync(buildFile) ? JSON.parse(readFileSync(buildFile, 'utf8')).source_fingerprint : null;
 
 for (const family of ['event-essential', 'koupreng-demo-wedding']) {
   test(`shared identity ${family} paints without granting ownership`, async ({ page }, info) => {
@@ -34,8 +35,8 @@ for (const family of ['event-essential', 'koupreng-demo-wedding']) {
     expect(state.errors).toEqual([]);
     const capture = `${info.project.name}-${family}.png`;
     await page.screenshot({ path: join(output, capture), scale: 'css' });
-    writeFileSync(join(output, capture + '.json'), JSON.stringify({ stage, fingerprint: build.source_fingerprint, capture_type: 'viewport', geometry: { viewport: { width, height: 900 } } }, null, 2));
-    writeFileSync(join(output, `${info.project.name}-${family}.json`), JSON.stringify({ stage, fingerprint: build.source_fingerprint, rows: [{ family, project: info.project.name, viewport: { width, height: 900 }, route: `/templates/${family}`, motion: 'reduce', paint, capture, permission: 'anonymous fixture; no purchase/publish operation', errors: state.errors }] }, null, 2));
+    writeFileSync(join(output, capture + '.json'), JSON.stringify({ stage, fingerprint, capture_type: 'viewport', geometry: { viewport: { width, height: 900 } } }, null, 2));
+    writeFileSync(join(output, `${info.project.name}-${family}.json`), JSON.stringify({ stage, fingerprint, rows: [{ family, project: info.project.name, viewport: { width, height: 900 }, route: `/templates/${family}`, motion: 'reduce', paint, capture, permission: 'anonymous fixture; no purchase/publish operation', errors: state.errors }] }, null, 2));
   });
 }
 

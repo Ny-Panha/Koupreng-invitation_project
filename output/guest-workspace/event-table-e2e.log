@@ -1,0 +1,27 @@
+
+> frontend-user@0.0.0 test:e2e
+> playwright test tests/e2e/guest-workspace.spec.js --grep editing a guest|add guest keeps|meeting tables --workers=2
+
+[WebServer] (node:12468) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:27364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 2 workers
+
+(node:11684) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15796) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [desktop-chromium] › tests\e2e\guest-workspace.spec.js:100:1 › editing a guest and marking an invitation sent update the list (2.5s)
+  ok 2 [desktop-chromium] › tests\e2e\guest-workspace.spec.js:125:1 › add guest keeps failed entries, validates seat count, and supports save and add another (3.0s)
+(node:3364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 3 [desktop-chromium] › tests\e2e\guest-workspace.spec.js:157:1 › meeting tables can be assigned when creating and editing a guest (2.6s)
+(node:21384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 4 [mobile-chromium] › tests\e2e\guest-workspace.spec.js:100:1 › editing a guest and marking an invitation sent update the list (2.3s)
+  ok 6 [mobile-chromium] › tests\e2e\guest-workspace.spec.js:157:1 › meeting tables can be assigned when creating and editing a guest (2.8s)
+  ok 5 [mobile-chromium] › tests\e2e\guest-workspace.spec.js:125:1 › add guest keeps failed entries, validates seat count, and supports save and add another (3.2s)
+
+  6 passed (11.0s)

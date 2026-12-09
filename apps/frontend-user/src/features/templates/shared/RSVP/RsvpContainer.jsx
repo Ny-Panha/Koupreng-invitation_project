@@ -17,13 +17,13 @@ export default function RsvpContainer({
     lead: "សូមជួយបញ្ជាក់ការចូលរួមមុនថ្ងៃពិធី ដើម្បីឱ្យយើងខ្ញុំរៀបចំទទួលបដិសណ្ឋារកិច្ចបានសមរម្យ",
     namePlaceholder: "ឈ្មោះរបស់អ្នក",
     phonePlaceholder: "លេខទូរស័ព្ទ",
-    attendingYes: "ចូលរួម (Attending)",
-    attendingNo: "មិនអាចចូលរួម (Decline)",
+    attendingYes: "ចូលរួម",
+    attendingNo: "មិនអាចចូលរួម",
     guestCount: "ចំនួនភ្ញៀវ",
     wishes: "ពាក្យជូនពរដល់គូស្នេហ៍...",
     submitBtn: "ផ្ញើការឆ្លើយតប",
-    thankYou: "អរគុណសម្រាប់ការឆ្លើយតប!",
-    thankYouDesc: "ការឆ្លើយតបរបស់អ្នកត្រូវបានកត់ត្រាដោយជោគជ័យ។",
+    thankYou: "សូមអរគុណសម្រាប់ការឆ្លើយតប!",
+    thankYouDesc: "ការឆ្លើយតបរបស់លោកអ្នកត្រូវបានកត់ត្រារួចរាល់។",
   },
 }) {
   const rsvpId = useId();

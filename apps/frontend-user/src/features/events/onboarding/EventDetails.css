@@ -31,10 +31,10 @@
 
 .event-settings form {
   padding: clamp(20px, 3vw, 32px);
-  border-radius: 20px;
+  border-radius: 14px;
   border: 1px solid var(--ws-border);
   background: var(--ws-surface);
-  box-shadow: 0 4px 24px rgba(31, 43, 36, 0.04);
+  box-shadow: none;
 }
 
 .event-settings-nav {
@@ -75,13 +75,18 @@
 
 .event-settings .event-settings-section {
   scroll-margin-top: 100px;
-  margin: 0 0 28px;
-  padding: clamp(18px, 3vw, 28px);
-  border: 1px solid var(--ws-border);
-  border-radius: 16px;
-  background: #fafcfb;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+  margin: 0 0 12px;
+  padding: 24px 0 12px;
+  border: 0;
+  border-top: 1px solid var(--ws-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   min-width: 0;
+}
+.event-settings form > .event-settings-section:first-of-type {
+  border-top: 0;
+  padding-top: 4px;
 }
 
 .event-settings .event-settings-section legend {
@@ -155,16 +160,12 @@
 }
 
 .event-settings-save {
-  position: sticky;
-  bottom: 0;
-  z-index: 40;
-  margin: 20px -24px -24px;
-  padding: 16px 24px max(16px, env(safe-area-inset-bottom));
+  position: static;
+  margin: 24px 0 0;
+  padding: 18px 0 0;
   border-top: 1px solid var(--ws-border);
-  background: rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 -4px 20px rgba(31, 43, 36, 0.08);
+  background: transparent;
+  box-shadow: none;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -173,17 +174,17 @@
 
 @media (max-width: 1023px) {
   .event-settings-save {
-    margin: 20px -16px -16px;
-    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
-    background: rgba(255, 255, 255, 0.98);
-    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+    margin: 20px 0 0;
+    padding: 16px 0 0;
+    background: transparent;
+    box-shadow: none;
   }
 }
 
 :root[data-color-mode=dark] .event-settings-save {
-  background: rgba(26, 32, 28, 0.96);
+  background: transparent;
   border-top-color: var(--ws-border);
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.35);
+  box-shadow: none;
 }
 
 .event-settings-save .workspace-button {
@@ -195,15 +196,16 @@
 }
 
 .event-settings-save .workspace-button.primary {
-  background: linear-gradient(135deg, #245740 0%, #1a4230 100%);
-  border-color: #1a4230;
-  color: #ffffff;
-  box-shadow: 0 2px 10px rgba(36, 87, 64, 0.2);
+  background: var(--ui-theme-action, #173128);
+  border-color: var(--ui-theme-action, #173128);
+  color: var(--ui-theme-on-action, #ffffff);
+  box-shadow: none;
 }
 
 .event-settings-save .workspace-button.primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #2e6e51 0%, #245740 100%);
-  box-shadow: 0 4px 16px rgba(36, 87, 64, 0.3);
+  background: color-mix(in srgb, var(--ui-theme-action, #173128) 88%, black);
+  border-color: color-mix(in srgb, var(--ui-theme-action, #173128) 88%, black);
+  box-shadow: none;
 }
 
 .event-settings-save [role="status"] {
@@ -215,7 +217,25 @@
   color: var(--ws-emerald);
 }
 
+.event-settings-save [role="status"]:empty {
+  display: none;
+}
+
+:root[data-color-mode="dark"] .event-settings-save [role="status"] {
+  background: var(--app-accent-soft);
+  color: var(--app-ink);
+}
+
+.event-settings label.studio-inline-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-block: 16px;
+}
+
 .event-settings .studio-inline-check input {
+  flex: 0 0 20px;
   width: 20px;
   min-height: 20px;
   height: 20px;
@@ -236,8 +256,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .event-settings .event-settings-save {
-    margin: 12px -16px -16px;
-    padding-inline: 16px;
+    margin: 16px 0 0;
+    padding: 16px 0 0;
     flex-direction: column;
     align-items: stretch;
   }
@@ -246,3 +266,79 @@
     justify-content: center;
   }
 }
+
+:root[data-color-mode="dark"] .event-settings {
+  --ws-gold: var(--app-gold);
+  --ws-gold-dark: var(--app-gold);
+  --ws-gold-light: var(--app-gold-soft);
+  --ws-surface: var(--app-surface);
+  --ws-canvas: var(--app-canvas);
+  --ws-border: var(--app-border);
+  --ws-border-strong: var(--app-control-border);
+  --ws-ink: var(--app-ink);
+  --ws-muted: var(--app-muted);
+  --ws-emerald: var(--app-accent);
+  color-scheme: dark;
+}
+
+:root[data-color-mode="dark"] .event-settings :is(form, .event-settings-section, .event-settings-nav a, .event-settings-save) {
+  background: var(--app-surface);
+  border-color: var(--app-border);
+  color: var(--app-ink);
+}
+
+:root[data-color-mode="dark"] .event-settings .event-settings-nav a:hover,
+:root[data-color-mode="dark"] .event-settings .event-settings-nav a.is-active {
+  background: var(--app-accent-soft);
+  border-color: var(--app-accent);
+  color: var(--app-ink);
+}
+
+:root[data-color-mode="dark"] .event-settings .event-settings-section {
+  background: var(--app-subtle);
+}
+
+:root[data-color-mode="dark"] .event-settings .event-settings-save .workspace-button.primary {
+  background: var(--app-accent);
+  border-color: var(--app-accent);
+  color: var(--app-on-accent);
+}
+
+:root[data-color-mode="dark"] .event-settings-save .workspace-button.primary {
+  background: var(--ui-theme-action);
+  border-color: var(--ui-theme-action);
+  color: var(--ui-theme-on-action);
+  box-shadow: none;
+}
+
+:root[data-color-mode="dark"] .event-settings .event-settings-save .workspace-button.primary:hover:not(:disabled),
+:root[data-color-mode="dark"] .event-settings-save .workspace-button.primary:hover:not(:disabled) {
+  background: var(--ui-theme-action-hover);
+  border-color: var(--ui-theme-action-hover);
+  color: var(--ui-theme-on-action);
+  box-shadow: none;
+}
+
+.event-settings-workspace[data-inline-preview=true] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, .78fr);
+  gap: 24px;
+  align-items: start;
+}
+.essential-live-preview {
+  position: sticky;
+  top: 1rem;
+  height: clamp(520px, 80dvh, 900px);
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ui-theme-border);
+  border-radius: 12px;
+}
+.essential-live-preview > .pe-preview-column { height: 100%; }
+@media (max-height: 600px) {
+  .essential-live-preview { height: max(320px, 88dvh); }
+}
+
+.workspace-page.event-settings--studio { width: min(100%, 1460px); margin-inline: auto; }
+.event-translation-panel > summary { font-weight: 650; cursor: pointer; }
+.event-translation-panel[open] > summary { margin-bottom: 14px; }

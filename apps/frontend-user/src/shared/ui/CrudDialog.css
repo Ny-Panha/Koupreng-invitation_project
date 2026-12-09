@@ -1,0 +1,33 @@
+.k-crud-dialog { background:var(--ui-theme-surface); color:var(--ui-theme-ink); border-color:var(--ui-theme-border); box-shadow:var(--ui-theme-shadow-elevated); }
+.k-crud-dialog .k-modal-header { border-color:var(--ui-theme-border); padding:24px; }
+.k-crud-dialog .k-modal-title { color:var(--ui-theme-ink); font-size:1.4rem; }
+.k-crud-dialog .k-modal-subtitle { color:var(--ui-theme-muted); max-width:54ch; line-height:1.8; }
+.k-crud-dialog .k-modal-close-btn { color:var(--ui-theme-muted); }
+.k-crud-dialog .k-modal-close-btn:hover { background:var(--ui-theme-hover); }
+.k-crud-dialog .k-modal-footer { background:var(--ui-theme-subtle); border-color:var(--ui-theme-border); }
+.k-crud-fields { margin:0; padding:0; border:0; min-width:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.k-crud-fields > label, .k-crud-field { display:flex; flex-direction:column; gap:8px; min-width:0; font-size:.875rem; font-weight:600; line-height:1.8; }
+.k-crud-fields .k-crud-wide { grid-column:1/-1; }
+.k-crud-fields :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { box-sizing:border-box; width:100%; min-width:0; min-height:46px; border:1px solid var(--ui-theme-control-border); border-radius:10px; background:var(--ui-theme-raised); color:var(--ui-theme-ink); padding:10px 12px; font:inherit; font-weight:400; }
+.k-crud-fields textarea { min-height:96px; resize:vertical; }
+.k-crud-fields :is(input,select,textarea):focus-visible, .k-crud-dialog button:focus-visible { outline:3px solid var(--ui-theme-focus); outline-offset:3px; }
+.k-crud-fields small { font-weight:400; color:var(--ui-theme-muted); }
+.k-crud-dialog .k-modal-footer button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:10px 16px; border-radius:10px; font:inherit; font-size:.875rem; font-weight:600; cursor:pointer; transition:transform 120ms var(--ui-ease-out),background-color 160ms ease; }
+.k-crud-save { color:var(--ui-theme-on-action); background:var(--ui-theme-action); border:1px solid var(--ui-theme-action); }
+.k-crud-save:hover { background:var(--ui-theme-action-hover); }
+.k-crud-cancel, .k-crud-another { color:var(--ui-theme-ink); background:var(--ui-theme-surface); border:1px solid var(--ui-theme-control-border); }
+.k-crud-cancel { margin-inline-end:auto; }
+.k-crud-dialog button:active:not(:disabled) { transform:scale(.97); }
+.k-crud-dialog button:disabled, .k-crud-fields:disabled { opacity:.65; cursor:wait; }
+.k-crud-error { color:var(--ui-theme-danger); background:var(--ui-theme-danger-soft); border:1px solid currentColor; border-radius:8px; padding:12px 16px; margin:0 0 20px; line-height:1.8; }
+@media(max-width:600px) {
+  .k-crud-dialog { max-height:calc(100dvh - 24px); }
+  .k-crud-dialog .k-modal-header, .k-crud-dialog .k-modal-body { padding:18px; }
+  .k-crud-fields { grid-template-columns:minmax(0,1fr); gap:16px; }
+  .k-crud-fields :is(input,select,textarea) { font-size:16px; }
+  .k-crud-dialog .k-modal-footer { padding:12px 18px max(12px,env(safe-area-inset-bottom)); gap:8px; }
+  .k-crud-dialog .k-modal-footer button { flex:1 1 auto; }
+  .k-crud-dialog .k-modal-footer .k-crud-cancel { flex:0 1 auto; }
+  .k-crud-another { order:3; flex-basis:100% !important; }
+}
+@media(prefers-reduced-motion:reduce) { .k-crud-dialog button { transition:none; } }

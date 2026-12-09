@@ -11,6 +11,7 @@ import com.koupreng.backend.invitation.domain.EventType;
 
 @Data
 @Entity
+@org.hibernate.annotations.DynamicUpdate
 @Table(name = "templates")
 public class InvitationTemplate {
     @Id
@@ -57,6 +58,9 @@ public class InvitationTemplate {
     @Column(name = "is_premium", nullable = false)
     private boolean isPremium = false;
 
+    @Column(name = "is_featured", nullable = false)
+    private boolean featured = false;
+
     @Column(nullable = false, length = 20)
     private String status = "ACTIVE";
 
@@ -77,6 +81,23 @@ public class InvitationTemplate {
 
     @Column(name = "updated_at")
     private Instant updatedAt;
+
+    @Column(name = "creative_draft_json", columnDefinition = "LONGTEXT")
+    private String creativeDraftJson;
+
+    @Column(name = "creative_draft_name")
+    private String creativeDraftName;
+
+    @Column(name = "creative_draft_revision", nullable = false)
+    private long creativeDraftRevision;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "creative_active_version_id")
+    private CreativeTemplateVersion creativeActiveVersion;
+
+    public boolean isCreative() {
+        return creativeDraftJson != null;
+    }
 
     @PrePersist
     protected void onCreate() {

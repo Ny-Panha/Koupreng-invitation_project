@@ -1,0 +1,88 @@
+/* ==========================================================================
+   Koupreng Silk Sanctuary & Khmer Lattice Backdrop
+   GPU-composited layers; Light Silk Ivory & Obsidian Dark adaptive.
+   ========================================================================== */
+
+.kp-atelier-backdrop {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(680px, 100%);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.kp-atelier-backdrop--hero {
+  height: 100%;
+}
+
+.kp-atelier-backdrop--templates,
+.kp-atelier-backdrop--pricing,
+.kp-atelier-backdrop--contact {
+  height: 480px;
+}
+
+.kp-atelier-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.48;
+  background-image:
+    radial-gradient(64% 48% at 18% 12%, rgba(216, 184, 117, 0.16), transparent 70%),
+    radial-gradient(52% 46% at 86% 24%, rgba(46, 67, 58, 0.09), transparent 72%);
+  will-change: transform, opacity;
+  animation: kpAtelierBreathe 14s ease-in-out infinite alternate;
+}
+
+@keyframes kpAtelierBreathe {
+  0% {
+    opacity: 0.42;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0.62;
+    transform: translate3d(0, -6px, 0) scale(1.02);
+  }
+}
+
+.kp-atelier-lattice {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: color-mix(in srgb, var(--kp-gold-ink, #8c6628) 26%, transparent);
+  opacity: 0.85;
+}
+
+:root[data-color-mode="dark"] .kp-atelier-grain {
+  opacity: 0.72;
+  background-image:
+    radial-gradient(64% 48% at 18% 12%, rgba(216, 184, 117, 0.12), transparent 70%),
+    radial-gradient(52% 46% at 86% 24%, rgba(28, 58, 50, 0.24), transparent 72%);
+}
+
+:root[data-color-mode="dark"] .kp-atelier-lattice {
+  color: rgba(216, 184, 117, 0.16);
+}
+
+/* Shared chapter divider rhythm between public bands */
+.kp-chapter-divider {
+  display: flex;
+  justify-content: center;
+  padding-block: 6px;
+  color: var(--kp-gold-ink, #8c6628);
+  opacity: 0.65;
+}
+
+:root[data-color-mode="dark"] .kp-chapter-divider {
+  color: var(--ui-theme-gold-bright, #d8b875);
+  opacity: 0.52;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kp-atelier-backdrop *,
+  .kp-atelier-backdrop *::before,
+  .kp-atelier-backdrop *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,10 +1,11 @@
 import { useState, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { Smartphone, BookOpen, RotateCcw, ArrowUpRight, Music } from "lucide-react";
+import { Smartphone, BookOpen, RotateCcw, ArrowUpRight, Play } from "lucide-react";
 import { SILK_HERITAGE_TEMPLATE } from "../data/templatesData";
 import { templateUsePath } from "../model/templateIdentity";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { usePrefersReducedMotion } from "@/shared/hooks/usePrefersReducedMotion";
+import TemplateFirstPageStage from "./TemplateFirstPageStage";
 import "./PublicTemplateDevicePreview.css";
 
 export default function PublicTemplateDevicePreview({
@@ -14,18 +15,21 @@ export default function PublicTemplateDevicePreview({
   initialMode = "phone",
   showModeSwitch = true,
   showActionFooter = true,
+  interactive = false,
+  onToggleInteractive,
 }) {
   const [mode, setMode] = useState(initialMode); // "phone" | "flat"
+  const [localInteractive, setLocalInteractive] = useState(interactive);
   const [tilt, setTilt] = useState({ x: 0, y: 0, isHovered: false });
   const containerRef = useRef(null);
   const { isAuthenticated } = useAuth();
   const prefersReducedMotion = usePrefersReducedMotion();
+  const isLive = onToggleInteractive ? interactive : localInteractive;
 
   const copy = useCallback((km, en) => (lang === "en" ? en : km), [lang]);
 
-  // Handle 3D perspective tilt bounded to 5-6 degrees
   const handlePointerMove = (e) => {
-    if (!enableTilt || prefersReducedMotion || mode === "flat") return;
+    if (!enableTilt || prefersReducedMotion || mode === "flat" || isLive) return;
     if (!containerRef.current) return;
 
     const rect = containerRef.current.getBoundingClientRect();
@@ -35,7 +39,6 @@ export default function PublicTemplateDevicePreview({
     const normX = Math.max(-1, Math.min(1, (e.clientX - centerX) / (rect.width / 2)));
     const normY = Math.max(-1, Math.min(1, (e.clientY - centerY) / (rect.height / 2)));
 
-    // Bounded between -5.5 and +5.5 deg
     const maxTilt = 5.5;
     setTilt({
       x: -normY * maxTilt,
@@ -52,14 +55,20 @@ export default function PublicTemplateDevicePreview({
     setTilt({ x: 0, y: 0, isHovered: false });
   };
 
-  const groomName = copy(template.groom || "សុខា", template.groomEn || "Sokha");
-  const brideName = copy(template.bride || "ចរិយា", template.brideEn || "Chariya");
-  const ceremonyDate = copy(template.dateText || "ថ្ងៃសៅរ៍ ទី១៨ ខែវិច្ឆិកា ឆ្នាំ២០២៦", template.dateTextEn || "Saturday, November 18, 2026");
-  const venue = copy(template.venueName || "សណ្ឋាគារ ហ៊ីម៉ាវ៉ារី ភ្នំពេញ", template.venueNameEn || "Himawari Hotel, Phnom Penh");
-  const demoPath = `/templates/${encodeURIComponent(template.id || "silk-heritage")}`;
-  const usePath = templateUsePath(template.id || "silk-heritage", isAuthenticated);
+  const toggleLive = () => {
+    if (onToggleInteractive) {
+      onToggleInteractive(!isLive);
+    } else {
+      setLocalInteractive((prev) => !prev);
+    }
+    resetView();
+  };
 
-  const transformStyle = prefersReducedMotion || !enableTilt || mode === "flat"
+  const slug = template.code || template.slug || template.id || "silk-heritage";
+  const demoPath = `/templates/${encodeURIComponent(slug)}`;
+  const usePath = templateUsePath(slug, isAuthenticated);
+
+  const transformStyle = prefersReducedMotion || !enableTilt || mode === "flat" || isLive
     ? undefined
     : {
         transform: `perspective(1100px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) scale3d(1, 1, 1)`,
@@ -73,7 +82,6 @@ export default function PublicTemplateDevicePreview({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >
-      {/* Viewport mode switcher */}
       {showModeSwitch && (
         <div className="kp-stage-switcher" role="group" aria-label={copy("ជ្រើសរើសរបៀបមើល", "Select view mode")}>
           <button
@@ -95,116 +103,62 @@ export default function PublicTemplateDevicePreview({
             }}
           >
             <BookOpen size={15} aria-hidden="true" />
-            <span>{copy("សន្លឹកការលាត", "Flat folio")}</span>
+            <span>{copy("ក្រដាសធៀបលាត", "Flat folio")}</span>
+          </button>
+          <button
+            type="button"
+            className="kp-stage-switch-btn"
+            aria-pressed={isLive}
+            onClick={toggleLive}
+          >
+            <Play size={14} aria-hidden="true" />
+            <span>{isLive ? copy("បិទការសាកល្បង", "Static cover") : copy("សាកល្បងផ្ទាល់", "Interactive")}</span>
           </button>
         </div>
       )}
 
-      {/* 3D Canvas / Shell */}
       <div
         className="kp-stage-canvas"
         style={transformStyle}
         data-animating={!tilt.isHovered}
-        aria-label={copy(`គំរូសន្លឹកការ ${template.name}`, `${template.name} invitation preview`)}
+        aria-label={copy(`គំរូធៀបអញ្ជើញ ${template.name}`, `${template.name} invitation preview`)}
       >
         {mode === "phone" ? (
           <div className="kp-phone-shell">
-            {/* Physical hardware details */}
             <div className="kp-phone-btn-power" aria-hidden="true" />
             <div className="kp-phone-btn-volume" aria-hidden="true" />
             <div className="kp-phone-island" aria-hidden="true">
               <div className="kp-phone-camera-lens" />
             </div>
 
-            {/* Screen Glass Area */}
             <div className="kp-phone-screen">
-              <div className="kp-phone-content">
-                {/* Mini Statusbar / Music Pill */}
-                <div className="kp-invitation-statusbar" aria-hidden="true">
-                  <span>9:41</span>
-                  <div className="kp-music-indicator">
-                    <Music size={11} />
-                    <span className="kp-music-pulse" />
-                    <span>{copy("ភ្លេងការ", "Wedding Melody")}</span>
-                  </div>
-                </div>
-
-                {/* Hero Invitation Inside Phone */}
-                <div className="kp-phone-hero-card">
-                  <img
-                    className="kp-phone-ornament"
-                    src="/templates/silk-heritage/woven-ornament.svg"
-                    alt=""
-                    aria-hidden="true"
-                  />
-                  <span className="kp-phone-ceremony-label">
-                    {copy("សិរីសួស្តីអាពាហ៍ពិពាហ៍", "Together with our families")}
-                  </span>
-
-                  <h2 className="kp-phone-couple-names">
-                    <span>{groomName}</span>
-                    <span className="kp-phone-ampersand">&</span>
-                    <span>{brideName}</span>
-                  </h2>
-
-                  <div className="kp-phone-portrait-wrap">
-                    <img
-                      className="kp-phone-portrait-img"
-                      src={template.mainImage || "/templates/silk-heritage/portrait.webp"}
-                      alt={copy("រូបថតគូស្វាមីភរិយា", "Couple portrait")}
-                      loading="lazy"
-                    />
-                    <span className="kp-phone-badge">
-                      {copy("សូត្រមង្គល · គំរូ", "Silk Heritage")}
-                    </span>
-                  </div>
-
-                  <p className="kp-phone-date">{ceremonyDate}</p>
-                  <p className="kp-phone-venue">{venue}</p>
-
-                  <Link to={demoPath} className="kp-phone-rsvp-cta">
-                    <span>{copy("ឆ្លើយតប RSVP គំរូ", "Preview guest RSVP")}</span>
-                    <ArrowUpRight size={15} aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
+              <TemplateFirstPageStage
+                template={template}
+                lang={lang}
+                interactive={isLive}
+                framed={false}
+                priority
+                onExitInteractive={() => (onToggleInteractive ? onToggleInteractive(false) : setLocalInteractive(false))}
+              />
             </div>
           </div>
         ) : (
-          /* Flat Folio Mode */
-          <div className="kp-flat-folio">
-            <img
-              className="kp-phone-ornament"
-              src="/templates/silk-heritage/woven-ornament.svg"
-              alt=""
-              aria-hidden="true"
+          <div className="kp-flat-folio kp-flat-folio--renderer">
+            <TemplateFirstPageStage
+              template={template}
+              lang={lang}
+              interactive={isLive}
+              framed
+              priority
+              onExitInteractive={() => (onToggleInteractive ? onToggleInteractive(false) : setLocalInteractive(false))}
             />
-            <span className="kp-phone-ceremony-label">
-              {copy("សិរីសួស្តីអាពាហ៍ពិពាហ៍", "Wedding Celebration")}
-            </span>
-            <h2 className="kp-phone-couple-names" style={{ fontSize: "28px" }}>
-              <span>{groomName}</span>
-              <span className="kp-phone-ampersand">&</span>
-              <span>{brideName}</span>
-            </h2>
-            <div className="kp-phone-portrait-wrap" style={{ height: "280px" }}>
-              <img
-                className="kp-phone-portrait-img"
-                src={template.mainImage || "/templates/silk-heritage/portrait.webp"}
-                alt={copy("រូបថតគូស្វាមីភរិយា", "Couple portrait")}
-                loading="lazy"
-              />
-            </div>
-            <p className="kp-phone-date">{ceremonyDate}</p>
-            <p className="kp-phone-venue">{venue}</p>
           </div>
         )}
       </div>
 
-      {/* Stage footer with Reset View and links */}
       {showActionFooter && (
         <div className="kp-stage-footer">
-          {enableTilt && !prefersReducedMotion && mode === "phone" ? (
+          {enableTilt && !prefersReducedMotion && mode === "phone" && !isLive ? (
             <button
               type="button"
               className="kp-stage-reset-btn"
@@ -231,4 +185,3 @@ export default function PublicTemplateDevicePreview({
     </div>
   );
 }
-

@@ -1,0 +1,36 @@
+
+> frontend-user@0.0.0 test:e2e
+> playwright test tests/e2e/guest-workspace.spec.js tests/e2e/critical-routes.spec.js --grep guest --workers=2
+
+[WebServer] (node:24616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:22136) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 14 tests using 2 workers
+
+(node:8032) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25140) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [desktop-chromium] › tests\e2e\critical-routes.spec.js:65:1 › authenticated guest route renders server authority and RSVP state (1.9s)
+  ok  2 [desktop-chromium] › tests\e2e\guest-workspace.spec.js:63:1 › guest list filters intersect and reset; invitation and tools remain usable (3.1s)
+  ok  3 [desktop-chromium] › tests\e2e\guest-workspace.spec.js:100:1 › editing a guest and marking an invitation sent update the list (2.4s)
+  ok  4 [desktop-chromium] › tests\e2e\guest-workspace.spec.js:120:1 › add guest keeps failed entries, validates seat count, and supports save and add another (2.5s)
+  ok  5 [desktop-chromium] › tests\e2e\guest-workspace.spec.js:145:1 › Khmer guest list and form remain readable without overflowing (2.4s)
+  ok  6 [desktop-chromium] › tests\e2e\guest-workspace.spec.js:157:1 › empty guest list offers adding and importing (2.0s)
+(node:18128) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  7 [desktop-chromium] › tests\e2e\guest-workspace.spec.js:167:1 › guest workspace adapts from small phones to wide desktops (3.3s)
+  ok  8 [mobile-chromium] › tests\e2e\critical-routes.spec.js:65:1 › authenticated guest route renders server authority and RSVP state (2.0s)
+(node:9528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  9 [mobile-chromium] › tests\e2e\guest-workspace.spec.js:100:1 › editing a guest and marking an invitation sent update the list (2.6s)
+  ok 10 [mobile-chromium] › tests\e2e\guest-workspace.spec.js:63:1 › guest list filters intersect and reset; invitation and tools remain usable (3.4s)
+  ok 11 [mobile-chromium] › tests\e2e\guest-workspace.spec.js:120:1 › add guest keeps failed entries, validates seat count, and supports save and add another (3.1s)
+  ok 12 [mobile-chromium] › tests\e2e\guest-workspace.spec.js:145:1 › Khmer guest list and form remain readable without overflowing (3.1s)
+  -  14 [mobile-chromium] › tests\e2e\guest-workspace.spec.js:167:1 › guest workspace adapts from small phones to wide desktops
+  ok 13 [mobile-chromium] › tests\e2e\guest-workspace.spec.js:157:1 › empty guest list offers adding and importing (2.0s)
+
+  1 skipped
+  13 passed (20.1s)

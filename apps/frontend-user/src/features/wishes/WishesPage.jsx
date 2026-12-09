@@ -1,3 +1,4 @@
+import { useCollectionPage } from '@/shared/hooks/useCollectionPage';
 import { PageSkeleton, LoadingRegion } from '@/shared/ui/LoadingState';
 import { Link, useParams } from "react-router-dom";
 import { useState, useMemo } from "react";
@@ -7,29 +8,56 @@ import { eventPath } from "@/features/events/workspace/eventRoutes";
 import Modal from "@/shared/ui/Modal";
 import { useWishes } from "./hooks/useWishes";
 import { WishList } from "./components/WishList";
-import { ErrorState, toast } from "@/shared/ui";
-import { MessageSquareHeart, Search, X, AlertTriangle } from "lucide-react";
+import { ErrorState, Pagination, SearchInput, toast } from "@/shared/ui";
+import { Lock, MessageSquareHeart, AlertTriangle } from "lucide-react";
 import "./WishesPage.css";
 
 export default function WishesPage({ invitationId: propInvitationId }) {
   const params = useParams();
   const en = useLanguageStore((state) => state.lang) === "en";
   const workspace = useEventWorkspace();
+  const canManageWishes = workspace?.access
+    ? workspace.access.owner === true || Boolean(workspace.access.permissions?.includes("MANAGE_GUESTS"))
+    : workspace?.isOwner !== false;
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleteError, setDeleteError] = useState("");
   const [search, setSearch] = useState("");
+  const [moderationFilter, setModerationFilter] = useState("all");
   const invitationId = propInvitationId || params.eventId || params.invitationId || params.id;
-  const { wishes, loading, error, deletingId, loadWishes, deleteWish } = useWishes(invitationId);
+  const { wishes, loading, error, deletingId, approvingId, loadWishes, approveWish, deleteWish } = useWishes(invitationId);
+
+  const pendingApprovalCount = useMemo(
+    () => wishes.filter((w) => w.wishPublicConsent && !w.wishApproved).length,
+    [wishes]
+  );
+  const approvedCount = useMemo(
+    () => wishes.filter((w) => Boolean(w.wishApproved)).length,
+    [wishes]
+  );
+
+  const handleApproveWish = async (wish) => {
+    const result = await approveWish(wish);
+    if (result?.success) {
+      if (typeof toast.success === "function") {
+        toast.success(en ? "Wish approved for public display" : "បានអនុញ្ញាតឱ្យបង្ហាញសារជូនពរជាសាធារណៈ");
+      }
+    }
+  };
 
   const filteredWishes = useMemo(() => {
-    if (!search.trim()) return wishes;
-    const term = search.trim().toLowerCase();
-    return wishes.filter(
-      (w) =>
+    return wishes.filter((w) => {
+      if (moderationFilter === "pending" && !(w.wishPublicConsent && !w.wishApproved)) return false;
+      if (moderationFilter === "approved" && !w.wishApproved) return false;
+      if (!search.trim()) return true;
+      const term = search.trim().toLowerCase();
+      return (
         (w.guestName || "").toLowerCase().includes(term) ||
         (w.message || w.content || "").toLowerCase().includes(term)
-    );
-  }, [wishes, search]);
+      );
+    });
+  }, [wishes, search, moderationFilter]);
+
+  const { visible, pagination } = useCollectionPage(filteredWishes, `${search}:${moderationFilter}`);
 
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return;
@@ -39,9 +67,9 @@ export default function WishesPage({ invitationId: propInvitationId }) {
       setDeleteTarget(null);
       setDeleteError("");
       if (typeof toast.success === "function") {
-        toast.success(en ? "Wish deleted successfully" : "បានលុបសារជូនពរដោយជោគជ័យ");
+        toast.success(en ? "Wish deleted successfully" : "បានលុបសារជូនពររួចរាល់");
       } else if (typeof toast === "function") {
-        toast(en ? "Wish deleted successfully" : "បានលុបសារជូនពរដោយជោគជ័យ");
+        toast(en ? "Wish deleted successfully" : "បានលុបសារជូនពររួចរាល់");
       }
     } else {
       setDeleteError(
@@ -80,6 +108,14 @@ export default function WishesPage({ invitationId: propInvitationId }) {
               ? "Read congratulations and blessings sent by your friends and family."
               : "អានពាក្យជូនពរ និងមនោសញ្ចេតនាដ៏កក់ក្តៅពីមិត្តភក្តិ និងក្រុមគ្រួសាររបស់អ្នក។"}
           </p>
+          <p className="wishes-privacy-note">
+            <Lock size={13} aria-hidden="true" />
+            <span>
+              {en
+                ? "Private to event organizers by default; deleted wishes cannot be recovered."
+                : "សារទាំងនេះត្រូវបានរក្សាជាឯកជនសម្រាប់អ្នករៀបចំកម្មវិធី ហើយសារដែលបានលុបមិនអាចយកមកវិញបានទេ។"}
+            </span>
+          </p>
         </div>
       </header>
 
@@ -91,26 +127,23 @@ export default function WishesPage({ invitationId: propInvitationId }) {
         <>
           {wishes.length > 0 && (
             <div className="wishes-toolbar">
-              <label className="wishes-search-bar">
-                <Search size={16} aria-hidden="true" />
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder={en ? "Search wishes by guest or message..." : "ស្វែងរកសារតាមឈ្មោះភ្ញៀវ ឬអត្ថបទ..."}
-                  aria-label={en ? "Search wishes" : "ស្វែងរកសារជូនពរ"}
-                />
-                {search && (
+              <SearchInput value={search} onChange={event => setSearch(event.target.value)} onClear={() => setSearch('')} ariaLabel={en ? 'Search wishes' : 'ស្វែងរកពាក្យជូនពរ'} placeholder={en ? 'Search guest names or messages…' : 'ស្វែងរកឈ្មោះភ្ញៀវ ឬសារ…'} resultCount={filteredWishes.length} />
+              <div className="wishes-moderation-tabs" role="group" aria-label={en ? "Moderation filter" : "តម្រងការត្រួតពិនិត្យ"}>
+                {[
+                  { id: "all", label: en ? `All (${wishes.length})` : `ទាំងអស់ (${wishes.length})` },
+                  { id: "pending", label: en ? `Pending (${pendingApprovalCount})` : `រង់ចាំអនុញ្ញាត (${pendingApprovalCount})` },
+                  { id: "approved", label: en ? `Published (${approvedCount})` : `បានបង្ហាញ (${approvedCount})` },
+                ].map((tab) => (
                   <button
+                    key={tab.id}
                     type="button"
-                    onClick={() => setSearch("")}
-                    className="wishes-clear-search"
-                    aria-label={en ? "Clear search" : "សម្អាតការស្វែងរក"}
+                    aria-pressed={moderationFilter === tab.id}
+                    onClick={() => setModerationFilter(tab.id)}
                   >
-                    <X size={14} />
+                    {tab.label}
                   </button>
-                )}
-              </label>
+                ))}
+              </div>
               {search && (
                 <span className="wishes-search-count">
                   {filteredWishes.length} / {wishes.length}
@@ -120,12 +153,14 @@ export default function WishesPage({ invitationId: propInvitationId }) {
           )}
 
           <WishList
-            wishes={filteredWishes}
-            onDelete={(id) => {
+            wishes={visible}
+            onDelete={canManageWishes ? (id) => {
               setDeleteError("");
               setDeleteTarget(id);
-            }}
+            } : undefined}
+            onApprove={canManageWishes ? handleApproveWish : undefined}
             deletingId={deletingId}
+            approvingId={approvingId}
           />
 
           {wishes.length === 0 && workspace && (
@@ -147,6 +182,7 @@ export default function WishesPage({ invitationId: propInvitationId }) {
               </Link>
             </div>
           )}
+          {wishes.length > 0 && <Pagination {...pagination} loading={loading} />}
         </>
       )}
 

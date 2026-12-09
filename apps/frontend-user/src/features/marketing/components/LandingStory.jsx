@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowUpRight, LayoutTemplate, PencilLine, Send } from "lucide-react";
+import { BlurText, FadeContent, SpotlightCard } from "@/shared/ui/vendor";
 import { usePrefersReducedMotion } from "../../../shared/hooks/usePrefersReducedMotion";
 
 export default function LandingStory({ copy }) {
@@ -24,20 +25,20 @@ export default function LandingStory({ copy }) {
   const steps = [
     [
       LayoutTemplate,
-      copy("ជ្រើសគំរូ", "Choose a design"),
-      copy("មើលគំរូពេញលេញ ហើយជ្រើសរើសរចនាបទសម្រាប់ពិធីរបស់អ្នក។", "Explore the complete demos and choose a design for your event."),
+      copy("ជ្រើសរើសគំរូធៀប", "Choose a design"),
+      copy("មើលគំរូធៀបការជាមុន រួចជ្រើសរើសស្ទីលដែលស័ក្ដិសមនឹងថ្ងៃមង្គលរបស់អ្នក។", "Explore complete interactive demos and choose the design that fits your ceremony."),
       "/templates",
     ],
     [
       PencilLine,
-      copy("កែសម្រួលព័ត៌មាន", "Make it yours"),
-      copy("ចូលគណនី រួចបញ្ចូលឈ្មោះ រូបភាព កម្មវិធី និងទីតាំងពិធី។", "Sign in, then add your names, photos, program and venue."),
+      copy("បំពេញព័ត៌មានពិធី", "Make it yours"),
+      copy("បញ្ចូលឈ្មោះគូស្វាមី រូបភាព តារាងម៉ោងពិធី និងទីតាំងផែនទីក្នុងគណនីរបស់អ្នក។", "Add your couple names, photographs, bilingual schedule, and venue in Invitation Studio."),
       "/templates/browse",
     ],
     [
       Send,
-      copy("ចែករំលែក និងទទួលចម្លើយ", "Share & follow replies"),
-      copy("ពិនិត្យសន្លឹកការ រួចផ្សព្វផ្សាយ និងផ្ញើតំណភ្ជាប់ទៅភ្ញៀវ។ តាមដានចម្លើយក្នុងគណនីរបស់អ្នក។", "Review, publish and share your guest links. Follow the replies in your account."),
+      copy("ផ្ញើជូនភ្ញៀវ និងតាមដាន", "Share & follow replies"),
+      copy("ផ្ញើតំណភ្ជាប់ជូនភ្ញៀវតាម Telegram ឬបណ្ដាញសង្គម រួចតាមដានចំនួនភ្ញៀវចូលរួមបានភ្លាមៗ។", "Publish personal guest links via Telegram or web and track every RSVP in real time."),
       "/templates/browse",
     ],
   ];
@@ -46,44 +47,45 @@ export default function LandingStory({ copy }) {
     <section className="kp-steps kp-section" aria-labelledby="kp-steps-title">
       <div className="kp-section-heading">
         <div>
-          <p className="kp-eyebrow">{copy("ពីគំនិត ទៅកាន់ការអញ្ជើញ", "From an idea to an invitation")}</p>
-          <h2 id="kp-steps-title">{copy("បីជំហាន។\nថ្ងៃពិសេសមួយ។", "Three steps.\nOne special day.")}</h2>
+          <p className="kp-showcase-label">{copy("ដំណើរការ ៣ ជំហានងាយៗ", "The creation flow")}</p>
+          <h2 id="kp-steps-title">
+            <BlurText
+              text={copy("រៀបចំធៀបអញ្ជើញបានរហ័ស\nស្រស់ស្អាត និងមានរបៀបរៀបរយ។", "Three calm stages.\nOne unforgettable day.")}
+              trigger="inView"
+            />
+          </h2>
         </div>
-        <p>{copy("ចាប់ផ្តើមពីរចនាបទដែលអ្នកពេញចិត្ត រួចរៀបចំព័ត៌មានឱ្យភ្ញៀវ។", "Start with a design you love, then bring the details together for your guests.")}</p>
+        <p>{copy("ចាប់ផ្ដើមពីគំរូដែលអ្នកស្រឡាញ់ បំពេញព័ត៌មានគ្រួសារ រួចចែករំលែកជូនភ្ញៀវបានភ្លាម។", "Start with a curated template, personalize every detail, and welcome your guests with clarity.")}</p>
       </div>
 
-      <div className="kp-metrics-ribbon" role="region" aria-label={copy("លក្ខណៈពិសេសចម្បង", "Core features")}>
-        <article className="kp-metric-card">
-          <strong className="kp-metric-value"><PencilLine size={36} aria-hidden="true" /></strong>
-          <span className="kp-metric-label">{copy("គំរូសន្លឹកការ", "Invitation designs")}</span>
-        </article>
-        <article className="kp-metric-card">
-          <strong className="kp-metric-value" lang="en">KM / EN</strong>
-          <span className="kp-metric-label">{copy("ខ្មែរ និងអង់គ្លេស", "Khmer & English")}</span>
-        </article>
-        <article className="kp-metric-card">
-          <strong className="kp-metric-value"><LayoutTemplate size={36} aria-hidden="true" /></strong>
-          <span className="kp-metric-label">{copy("ទម្រង់អេក្រង់ឆ្លើយតប", "Adaptive viewports")}</span>
-        </article>
+      <div className="kp-journey-wrap">
+        <div className="kp-journey-rail" aria-hidden="true" />
+        <ol ref={timeline} className="kp-journey">
+          {steps.map(([Icon, title, text, path], index) => (
+            <li key={title} data-step={index} data-active={!reduced && active === index}>
+              <FadeContent delay={index * 0.08} blur={false}>
+                <SpotlightCard className="kp-journey-card">
+                  <div className="kp-journey-top">
+                    <span className="kp-journey-badge">
+                      <Icon size={20} strokeWidth={1.65} aria-hidden="true" />
+                    </span>
+                    <span className="kp-journey-index" aria-hidden="true">
+                      {copy(`ជំហាន ${index + 1}`, `Step ${String(index + 1).padStart(2, "0")}`)}
+                    </span>
+                  </div>
+                  <h3>
+                    <Link to={path}>
+                      <span>{title}</span>
+                      <ArrowUpRight size={17} aria-hidden="true" />
+                    </Link>
+                  </h3>
+                  <p>{text}</p>
+                </SpotlightCard>
+              </FadeContent>
+            </li>
+          ))}
+        </ol>
       </div>
-
-      <ol ref={timeline} className="kp-journey">
-        {steps.map(([Icon, title, text, path], index) => (
-          <li key={title} data-step={index} data-active={!reduced && active === index}>
-            <div className="kp-journey-top">
-              <span aria-hidden="true">0{index + 1}</span>
-              <Icon size={25} strokeWidth={1.4} aria-hidden="true" />
-            </div>
-            <h3>
-              <Link to={path}>
-                {title}
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </Link>
-            </h3>
-            <p>{text}</p>
-          </li>
-        ))}
-      </ol>
     </section>
   );
 }

@@ -1,6 +1,6 @@
 export function budgetMoney(value, currency = "USD") {
   if (value == null || !Number.isFinite(Number(value))) return "Unavailable";
-  return `${currency} ${Number(value).toLocaleString(undefined, { maximumFractionDigits: currency === "KHR" ? 0 : 2 })}`;
+  return `${currency} ${Number(value).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
 }
 export function isMixedBudget(budget) {
   return budget?.totalsComparable === false || new Set((budget?.items || []).map((item) => item.currency || "USD")).size > 1;

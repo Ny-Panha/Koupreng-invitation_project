@@ -1,0 +1,159 @@
+{
+  "date": "2026-11-28",
+  "timezone": "Asia/Phnom_Penh",
+  "bots": {
+    "user": "kouprengggggg_INVITATION_bot",
+    "admin": "kouprenggg_bot",
+    "getMe_validated": true,
+    "distinct_tokens": true,
+    "bot_to_bot_both_directions_received": true,
+    "payway_membership_and_sender_identity_verified": true,
+    "genuine_payway_updates_received": 0
+  },
+  "automated_tests": {
+    "python": {
+      "passed": 108,
+      "failed": 0,
+      "skipped": 0
+    },
+    "backend_broad": {
+      "passed": 187,
+      "failed": 0,
+      "skipped": 22
+    },
+    "mysql": {
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "reports": [
+        {
+          "name": "com.koupreng.backend.notification.application.TelegramOwnerMySqlTests",
+          "tests": "4",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "17.814"
+        },
+        {
+          "name": "com.koupreng.backend.payment.application.PaymentEvidenceIntegrityMySqlTests",
+          "tests": "5",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "4.894"
+        },
+        {
+          "name": "com.koupreng.backend.subscription.application.SubscriptionIntegrityMySqlTests",
+          "tests": "20",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "2.922"
+        }
+      ]
+    },
+    "owner_csrf_arch_followup": {
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "overlaps_backend_broad": 19
+    },
+    "live_delivery": {
+      "exitCode": 0,
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "22.499"
+    },
+    "unique_passed": 336,
+    "final_failures": 0
+  },
+  "acceptance_checks": {
+    "public_gateway_security_passed": 11,
+    "http_passed": 21,
+    "http_failed": 0,
+    "link_disconnect_passed": 6,
+    "link_disconnect_failed": 0
+  },
+  "env_configuration": {
+    "validation_passed": 11,
+    "validation_failed": 0,
+    "checks": {
+      "tokens_distinct": true,
+      "webhook_secrets_distinct": true,
+      "secrets_at_least_32_chars": true,
+      "shared_values_synchronized": true,
+      "settlement_disabled": true,
+      "admin_id_configured": true,
+      "merchant_group_configured": true,
+      "payway_sender_id_configured": true,
+      "frontend_bot_identity_matches_backend": true,
+      "daily_reports_configured": true,
+      "local_bot_binding_only": true
+    },
+    "changed_keys": {
+      ".env": {
+        "added": [
+          "FRONTEND_BASE_URL",
+          "TELEGRAM_BOT_HOST",
+          "TELEGRAM_BOT_PORT",
+          "TELEGRAM_DAILY_RSVP_TIME",
+          "TELEGRAM_DAILY_RSVP_ENABLED"
+        ],
+        "updated": [
+          "SPRING_API_BASE_URL",
+          "TELEGRAM_AUTH_MAX_AGE_SECONDS"
+        ]
+      },
+      "apps/telegram-bot/.env": {
+        "added": [
+          "FRONTEND_BASE_URL",
+          "TELEGRAM_BOT_HOST",
+          "TELEGRAM_BOT_PORT",
+          "AUTO_CONFIRM_TELEGRAM_DETECTED"
+        ],
+        "updated": [
+          "SPRING_API_BASE_URL"
+        ]
+      }
+    }
+  },
+  "live_notifications": {
+    "telegram_accepted": 15,
+    "automation_categories": 7,
+    "business_events": "simulated fixtures",
+    "clock": "simulated scheduling instants",
+    "real_bank_payment_made": false,
+    "subscriptions_in_live_qa_schema": 0
+  },
+  "webhook_restoration": {
+    "user": {
+      "operation_ok": true,
+      "url_restored": true,
+      "pending": 0,
+      "original_had_webhook": true,
+      "allowed_updates_restored": true,
+      "max_connections_restored": true
+    },
+    "admin": {
+      "operation_ok": true,
+      "url_restored": true,
+      "pending": 0,
+      "original_had_webhook": false
+    }
+  },
+  "cleanup": {
+    "ngrok": "stopped",
+    "gateway": "stopped",
+    "bot": "stopped",
+    "backend": "stopped",
+    "user-frontend": "stopped",
+    "admin-frontend": "stopped",
+    "owned_qa_schema_removed": true,
+    "temporary_auth_artifacts_removed": true
+  },
+  "production_automatic_settlement_ready": false,
+  "real_bank_reconciliation_verified": false,
+  "no_commit_push_or_deployment": true
+}

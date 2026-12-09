@@ -3,6 +3,7 @@ export const ADMIN_ROUTE_PATHS = Object.freeze({
   dashboard: "/dashboard",
   users: "/users",
   userDetail: "/users/:userId",
+  invitations: "/invitations",
   templates: "/templates",
   templateNew: "/templates/new",
   templateEdit: "/templates/:templateId",
@@ -11,5 +12,7 @@ export const ADMIN_ROUTE_PATHS = Object.freeze({
   notifications: "/notifications",
   systemLogs: "/system-logs",
   reports: "/reports",
+  operations: "/operations",
+  support: "/support",
   apiMonitor: "/dev/api-monitor",
 });

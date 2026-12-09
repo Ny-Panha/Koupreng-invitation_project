@@ -290,7 +290,7 @@ test.describe("Batch 8 — Operational Journey Verification", () => {
     await setupBatch8(page);
 
     await page.goto("/app/events/42/check-in");
-    await expect(page.getByRole("heading", { name: "Dara & Sophea Wedding" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Check-in", exact: true })).toBeVisible();
 
     // Verify KPI summary cards
     await expect(page.locator(".checkin-kpi-label", { hasText: "Total guests" })).toBeVisible();
@@ -383,7 +383,7 @@ test.describe("Batch 8 — Operational Journey Verification", () => {
 
       // Check-in
       await page.goto("/app/events/42/check-in");
-      await expect(page.getByRole("heading", { name: "Dara & Sophea Wedding" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Check-in", exact: true })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
       await page.screenshot({ path: `../../docs/design/evidence/batch8/checkin-${width}.png` });
 

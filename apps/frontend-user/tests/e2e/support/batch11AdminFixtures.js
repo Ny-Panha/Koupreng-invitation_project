@@ -1,4 +1,19 @@
+import { readFileSync } from "node:fs";
 import { fixtureToken } from "./fixtureToken.js";
+const creativeContract = JSON.parse(readFileSync(new URL("../../../../backend/src/main/resources/creative/contract-v1.json", import.meta.url), "utf8"));
+
+export function studioDraft(template) {
+  return {
+    template, draftName: template.name, revision: 1, editable: true,
+    document: {
+      schemaVersion: creativeContract.schemaVersion,
+      rendererMode: creativeContract.rendererMode,
+      theme: { font: "serif" },
+      components: [{ id: "fixture-heading", type: "HEADING", stage: "content", props: { text: "Batch 12 authored heading" } }],
+    },
+  };
+}
+
 
 // Browser contract fixture only. Unrecognized writes fail closed; no external dispatch.
 export async function installBatch11Admin(page, { role = "ADMIN", lang = "en", expired = false, customerSessionOnly = false } = {}) {
@@ -22,6 +37,8 @@ export async function installBatch11Admin(page, { role = "ADMIN", lang = "en", e
     }
     if (pathname.endsWith("/admin/users/1101/invitations")) return reply([]);
     if (pathname.endsWith("/admin/users/1101")) return reply(user);
+    if (pathname.endsWith("/admin/templates/creative/contract")) return reply(creativeContract);
+    if (pathname.endsWith("/admin/templates/creative/30")) return reply(studioDraft(template));
     if (pathname.endsWith("/admin/templates/30")) return reply(template);
     if (pathname.endsWith("/admin/templates")) return reply([template]);
     if (pathname.endsWith("/admin/packages")) return reply([{ id: 1101, code: "BASIC", packageName: "Fixture Basic", price: 10, currency: "USD", active: true, publicVisible: false, maxInvitations: 1, maxGuests: 40 }]);

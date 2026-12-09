@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { configure, act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api } from '@/shared/api/httpClient';
@@ -24,7 +24,7 @@ vi.mock('@/features/payments/paymentService', () => ({ paymentService: { templat
 vi.mock('@/features/auth/hooks/useAuth', () => ({ useAuth: () => ({ user: currentUser }) }));
 const template = { id: 30, name: 'Event Essential', code: 'event-essential', category: 'MINIMALIST', price: 0,
   supportedEventTypes: ['WEDDING','ENGAGEMENT','BIRTHDAY','ANNIVERSARY','CORPORATE','OTHER'], supportedLanguages: ['EN','KH','BOTH'] };
-const draft = { type: 'WEDDING', templateId: 30, requestId: '11111111-1111-4111-8111-111111111111',
+const draft = { currentStep: 5, type: 'WEDDING', templateId: 30, requestId: '11111111-1111-4111-8111-111111111111',
   form: { title: 'Fictional celebration', groomName: 'Dara', brideName: 'Soriya', eventDate: '2026-12-20', eventTime: '17:00', venueName: 'Fixture Hall' } };
 const defer = () => { let resolve, reject; const promise = new Promise((a,b) => { resolve=a; reject=b; }); return { promise, resolve, reject }; };
 const fill = (name,value) => fireEvent.change(document.querySelector(`[name="${name}"]`),{target:{value}});
@@ -36,6 +36,8 @@ function tree() { return <MemoryRouter initialEntries={['/app/events/new']}><Rou
 </Routes></MemoryRouter>; }
 async function ready() { const view=render(tree()); await screen.findByRole('button',{name: /^(?:Select|Selected) Event Essential$/}); return view; }
 beforeEach(() => {
+  // These tests exercise API/authority contracts against mounted fields. Browser tests cover visible step gating.
+  configure({ defaultHidden: true });
   vi.clearAllMocks(); currentUser={id:7}; sessionStorage.clear(); useLanguageStore.setState({lang:'en'});
   sessionStorage.setItem('koupreng.onboarding.7',JSON.stringify(draft));
   URL.createObjectURL=vi.fn(()=>'blob:fixture'); URL.revokeObjectURL=vi.fn();
@@ -44,7 +46,7 @@ beforeEach(() => {
   invitationService.create.mockResolvedValue({id:501,userId:7,visibility:'PRIVATE'});
   invitationService.get.mockResolvedValue({id:501,userId:7,visibility:'PRIVATE'}); mediaService.uploadCover.mockResolvedValue({id:1});
 });
-afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+afterEach(() => { cleanup(); configure({ defaultHidden: false }); vi.restoreAllMocks(); });
 describe('Phase 11 independent authority, recovery and negative contracts',()=>{
   it.each(EVENT_TYPES.flatMap(([type])=>['en','km'].map(lang=>[type,lang])))('N11-01/14 actual %s enum creates PRIVATE with %s UI',async(type,lang)=>{
     useLanguageStore.setState({lang});sessionStorage.setItem('koupreng.onboarding.7',JSON.stringify({...draft,type,form:{...draft.form,hostName:'Fixture host',partnerName:'Fixture partner'}}));
@@ -121,7 +123,7 @@ describe('Phase 11 independent authority, recovery and negative contracts',()=>{
   });
   it('N11-12 storage denied discloses unavailable recovery rather than saved success',async()=>{
     vi.spyOn(sessionStorage,'setItem').mockImplementation(()=>{throw new Error('Fixture storage denied');});await ready();
-    expect(screen.getByText(/refresh recovery is unavailable/)).toBeInTheDocument();expect(invitationService.create).not.toHaveBeenCalled();
+    expect(screen.getByText(/refresh recovery is unavailable/i)).toBeInTheDocument();expect(invitationService.create).not.toHaveBeenCalled();
   });
   it('N11-03 absent identity writes no undefined draft key',()=>{
     currentUser=null;render(tree());expect(sessionStorage.getItem('koupreng.onboarding.undefined')).toBeNull();

@@ -82,9 +82,35 @@ export default defineConfig(({ mode }) => {
           target: `http://127.0.0.1:${backendPort}`,
           changeOrigin: true,
         },
-        "/telegram": {
+        "/telegram/webhook": {
           target: `http://127.0.0.1:${telegramBotPort}`,
           changeOrigin: true,
+        },
+      },
+    },
+    build: {
+      outDir: mode === 'telegram' ? 'dist-telegram' : 'dist',
+      copyPublicDir: mode !== 'telegram',
+      rollupOptions: {
+        input: fileURLToPath(new URL(mode === 'telegram' ? './telegram.html' : './index.html', import.meta.url)),
+        output: {
+          manualChunks(id) {
+            const normalizedId = id.replaceAll('\\', '/');
+            if (
+              normalizedId.includes('node_modules/react/') ||
+              normalizedId.includes('node_modules/react-dom/') ||
+              normalizedId.includes('node_modules/scheduler/') ||
+              normalizedId.includes('node_modules/react-router')
+            ) {
+              return 'vendor-react';
+            }
+            if (normalizedId.includes('node_modules/lucide-react/')) {
+              return 'vendor-icons';
+            }
+            if (normalizedId.includes('node_modules/echarts/') || normalizedId.includes('node_modules/zrender/')) {
+              return 'vendor-echarts';
+            }
+          },
         },
       },
     },

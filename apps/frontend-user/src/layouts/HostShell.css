@@ -1,9 +1,10 @@
 .dash-wrapper {
-  --host-nav-offset: calc(clamp(104px, 8vw, 132px) + env(safe-area-inset-top, 0px));
+  --host-nav-offset: calc(68px + env(safe-area-inset-top, 0px));
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  background: #fbf6ee;
+  min-height: 100dvh;
+  background: var(--ui-theme-canvas, #f7f5f0);
+  color: var(--ui-theme-ink, #1e2824);
 }
 
 .dash-main-scroll {
@@ -13,22 +14,22 @@
   min-height: 0;
   padding-top: var(--host-nav-offset);
   overflow-x: clip;
+  overflow-y: visible;
 }
 .dash-wrapper.dash-wrapper--studio { --host-nav-offset: 0px; }
 
-/* Event management owns one fluid shell; public and account pages keep theirs. */
-.dash-wrapper.dash-wrapper--event { --host-nav-offset: calc(80px + env(safe-area-inset-top, 0px)); }
-.dash-wrapper--event > .dash-main-scroll { overflow: visible; }
-.dash-wrapper--event .host-header-wrapper { padding: 8px 0; background: var(--ui-canvas); border: 0; box-shadow: none; }
-.dash-wrapper--event .host-header-container { width: calc(100% - 32px); max-width: none; height: 56px; padding-inline: 20px; border-radius: 16px; background: var(--ui-surface); box-shadow: none; }
+/* Event management owns a single-document scroll shell with sticky rail. */
+.dash-wrapper.dash-wrapper--event { --host-nav-offset: calc(68px + env(safe-area-inset-top, 0px)); }
+.dash-wrapper--event > .dash-main-scroll { overflow-x: clip; overflow-y: visible; }
 .dash-wrapper--event .host-logo-box:hover { transform: none; }
 .dash-wrapper.dash-wrapper--event.dash-wrapper--studio { --host-nav-offset: 0px; }
 @media (min-width: 1024px) {
-  .dash-wrapper--event:not(.dash-wrapper--studio) { height: 100dvh; min-height: 0; overflow: hidden; }
-  .dash-wrapper--event:not(.dash-wrapper--studio) > .dash-main-scroll { box-sizing: border-box; overflow: hidden; }
+  .dash-wrapper--event:not(.dash-wrapper--studio) { height: auto; min-height: 100dvh; overflow-x: clip; overflow-y: visible; }
+  .dash-wrapper--event:not(.dash-wrapper--studio) > .dash-main-scroll { box-sizing: border-box; overflow-x: clip; overflow-y: visible; }
 }
 @media (max-width: 767px) {
-  .dash-wrapper--event .host-header-container { width: calc(100% - 16px); padding-inline: 14px; }
+  .dash-wrapper,
+  .dash-wrapper--event { --host-nav-offset: calc(64px + env(safe-area-inset-top, 0px)); }
 }
 
 /* Module headings must also work when opened directly, before another route's CSS loads. */
@@ -41,20 +42,23 @@
 .dash-main-scroll .enterprise-page { margin-top: 28px; }
 
 .dash-main {
-  --dash-gold: #b98b42;
-  --dash-teal: #0f766e;
-  --dash-cream: #fbf6ee;
-  --dash-ink: #1f2421;
-  --dash-muted: #6f766f;
+  --dash-gold: var(--ui-theme-gold, #b98b42);
+  --dash-teal: var(--ui-theme-focus, #0f766e);
+  --dash-cream: var(--ui-theme-canvas, #fbf6ee);
+  --dash-ink: var(--ui-theme-ink, #1f2421);
+  --dash-muted: var(--ui-theme-muted, #6f766f);
   width: 100%;
   max-width: 100vw;
   box-sizing: border-box;
   padding-top: 0;
+  background: var(--ui-theme-canvas, #fbf6ee);
+  color: var(--dash-ink);
+  overflow-x: clip;
+}
+:root:not([data-color-mode="dark"]) .dash-main {
   background:
     linear-gradient(180deg, rgba(255, 250, 240, 0.92), rgba(251, 246, 238, 0.96) 42%, rgba(247, 246, 241, 1)),
     var(--dash-cream);
-  color: var(--dash-ink);
-  overflow-x: clip;
 }
 
 .dash-main * {
@@ -98,11 +102,3 @@
   outline: 3px solid var(--ui-focus, #0f766e);
   outline-offset: 2px;
 }
-
-@media (max-width: 768px) {
-  .dash-wrapper {
-    --host-nav-offset: calc(96px + env(safe-area-inset-top, 0px));
-  }
-}
-
-.dash-wrapper .host-header-wrapper { padding-block-start: max(8px, env(safe-area-inset-top)); padding-inline-start: env(safe-area-inset-left); padding-inline-end: env(safe-area-inset-right); box-sizing: border-box; }

@@ -1,5 +1,5 @@
 import { InvitationStudioSkeleton } from '@/shared/ui/LoadingState';
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import InvitationForm from "./InvitationForm";
 import { invitationService } from "@/features/invitations/api/invitationApi";
@@ -10,7 +10,10 @@ import { templateCatalogService } from "../templates/api/templateCatalogApi";
 import { useBackendMessages } from "@/shared/i18n/useBackendMessages";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { resolveTemplateRenderer } from "../templates/registry/templateRegistry";
+import { creativeTemplateFromInvitation } from "../templates/creative/creativeDocument";
 import { TemplateUnavailable } from "../templates/experience/TemplateRenderGuard";
+import { useEventWorkspace } from "@/features/events/workspace/EventContext";
+import { prefetchStudioPreviewChunks } from "./studio/studioPreviewPrefetch";
 import "@/features/events/EventsFeature.css";
 
 export default function InvitationEditPage() {
@@ -21,6 +24,12 @@ export default function InvitationEditPage() {
 
 function VerifiedInvitationEditor() {
     const { eventId, id = eventId } = useParams();
+    const workspace = useEventWorkspace();
+    const workspaceEvent = workspace?.event && String(workspace.event.id) === String(id) ? workspace.event : null;
+    const workspaceEventRef = useRef(workspaceEvent);
+    useEffect(() => {
+        workspaceEventRef.current = workspaceEvent;
+    }, [workspaceEvent]);
     const location = useLocation();
     const createEventUrl = `/app/events/new${location.search}`;
     const { user } = useAuth();
@@ -37,17 +46,6 @@ function VerifiedInvitationEditor() {
             setLoading(true);
             setInvitation(null);
             setTemplateError(false);
-            // 0. Fetch dynamic catalog from backend to register any admin-created templates
-            let catalogItems;
-            try {
-                catalogItems = await templateCatalogService.list();
-                if (!active) return;
-                registerDynamicTemplates(catalogItems || []);
-                if (!catalogItems?.length) throw new Error("Template catalog unavailable");
-            } catch {
-                if (active) { setTemplateError(true); setLoading(false); }
-                return;
-            }
 
             const ownerUserId = user?.id || user?.userId;
             const targetId = id;
@@ -56,11 +54,38 @@ function VerifiedInvitationEditor() {
                 return;
             }
             const localDraft = !eventId && targetId ? getDraft(targetId, ownerUserId) : null;
+            const shouldFetchRemote = !localDraft && Boolean(id && /^\d+$/.test(String(id)));
+
+            // Pre-warm the Studio preview route & experience modules while API calls run.
+            const prefetchedEvent = workspaceEventRef.current;
+            prefetchStudioPreviewChunks(localDraft?.templateCode || localDraft?.templateId || prefetchedEvent?.templateCode);
+
+            // 0. Fetch template catalog in parallel with event details & media to eliminate serial waterfalls.
+            let catalogItems;
+            let remoteInvitationPromise = null;
+            let remoteMediaPromise = null;
+            if (shouldFetchRemote) {
+                remoteInvitationPromise = prefetchedEvent ? Promise.resolve(prefetchedEvent) : invitationService.get(id).catch(() => null);
+                remoteMediaPromise = mediaService.list(id).catch(() => null);
+            }
+            try {
+                catalogItems = await templateCatalogService.list();
+                if (!active) return;
+                registerDynamicTemplates(catalogItems || []);
+                if (!catalogItems?.length) throw new Error("Template catalog unavailable");
+            } catch {
+                const pinned = creativeTemplateFromInvitation(remoteInvitationPromise ? await remoteInvitationPromise : null);
+                if (!resolveTemplateRenderer(pinned).creative) {
+                    if (active) { setTemplateError(true); setLoading(false); }
+                    return;
+                }
+                catalogItems = [];
+            }
 
             // 1. Check local wedding draft storage first
             if (localDraft) {
                 const chosenTemplateId = localDraft.templateId;
-                const tpl = getTemplateById(chosenTemplateId);
+                const tpl = creativeTemplateFromInvitation(localDraft) || getTemplateById(chosenTemplateId);
                 if (!tpl || !resolveTemplateRenderer(tpl).available) {
                     if (active) { setTemplateError(true); setLoading(false); }
                     return;
@@ -152,19 +177,20 @@ function VerifiedInvitationEditor() {
                 }
             }
 
-            // 2. If not found locally, query backend API (only for numeric backend IDs)
+            // 2. If not found locally, await parallelized backend API fetches (only for numeric backend IDs)
             if (id && /^\d+$/.test(String(id))) {
                 try {
                     const [data, media] = await Promise.all([
-                        invitationService.get(id),
-                        mediaService.list(id).catch(() => null),
+                        remoteInvitationPromise || invitationService.get(id),
+                        remoteMediaPromise || mediaService.list(id).catch(() => null),
                     ]);
                     if (active && data) {
                         const catalogRow = catalogItems.find(item => String(item.id) === String(data.templateId));
-                        const assigned = catalogRow && getTemplateById(catalogRow.code || catalogRow.id);
+                        const assigned = creativeTemplateFromInvitation(data) || (catalogRow && getTemplateById(catalogRow.code || catalogRow.id));
                         if (!assigned || (data.templateCode && assigned.code !== data.templateCode) || !resolveTemplateRenderer(assigned).available) {
                             setTemplateError(true); setLoading(false); return;
                         }
+                        prefetchStudioPreviewChunks(data.templateCode || assigned.code);
                         setInvitation({
                             ...data,
                             coverUrl: media?.coverImage?.fileUrl || data.coverUrl || null,

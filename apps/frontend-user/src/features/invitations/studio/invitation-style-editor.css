@@ -139,8 +139,10 @@
   background: #fcfbf8;
 }
 
-.studio-floral-settings { min-width: 0; border-block-start: 1px solid #d5d0c6; padding-block: 16px; }
-.studio-floral-settings > summary { cursor: pointer; color: #17372d; font-weight: 650; line-height: 1.8; min-height: 44px; }
+.studio-floral-settings { min-width: 0; border-block-start: 1px solid #d5d0c6; padding-block: 18px; }
+.studio-floral-settings > summary,
+.studio-floral-heading { margin: 0 0 10px; color: #17372d; font-size: 14px; font-weight: 650; line-height: 1.7; letter-spacing: 0.01em; }
+.studio-floral-settings > summary { cursor: pointer; min-height: 44px; }
 .studio-floral-settings-body { display: grid; gap: 16px; min-width: 0; padding: 8px 0 0; border: 0; }
 .studio-floral-field { display: grid; gap: 8px; min-width: 0; }
 .studio-floral-range { display: grid; grid-template-columns: minmax(0,1fr) 3ch; gap: 12px; align-items: center; }
@@ -178,4 +180,40 @@
 .studio-invitation-styles .kp-timeline-marker svg {
   width: 22px;
   height: 22px;
+}
+
+/* Obsidian x Champagne Gold: only the editor chrome text follows the theme.
+   .studio-style-mini and .kp-* previews are authored invitation art and keep
+   their cream identity. */
+:root[data-color-mode="dark"] .studio-invitation-styles .studio-style-option,
+.dark .studio-invitation-styles .studio-style-option {
+  background: var(--ui-theme-surface);
+  border-color: var(--ui-theme-border);
+}
+
+:root[data-color-mode="dark"] .studio-invitation-styles .studio-style-option:has(input:checked),
+.dark .studio-invitation-styles .studio-style-option:has(input:checked) {
+  background: var(--ui-theme-action-soft);
+  border-color: var(--ui-theme-gold);
+}
+
+:root[data-color-mode="dark"] .studio-invitation-styles :is(.studio-style-picker legend, .studio-style-label, .studio-floral-settings > summary, .studio-floral-heading),
+.dark .studio-invitation-styles :is(.studio-style-picker legend, .studio-style-label, .studio-floral-settings > summary, .studio-floral-heading) {
+  color: var(--ui-theme-ink);
+}
+
+:root[data-color-mode="dark"] .studio-invitation-styles :is(.studio-style-example, .studio-floral-settings-body > legend),
+.dark .studio-invitation-styles :is(.studio-style-example, .studio-floral-settings-body > legend) {
+  color: var(--ui-theme-muted);
+}
+
+:root[data-color-mode="dark"] .studio-floral-settings,
+.dark .studio-floral-settings {
+  border-block-start-color: var(--ui-theme-border);
+}
+
+:root[data-color-mode="dark"] .studio-style-image,
+.dark .studio-style-image {
+  background: var(--ui-theme-surface);
+  border-color: var(--ui-theme-border);
 }

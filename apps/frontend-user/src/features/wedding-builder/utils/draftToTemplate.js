@@ -1,23 +1,17 @@
 import { invitationFeatureFields } from '../../templates/shared/invitationFeatures';
 import { eventPresentationFields } from '../../templates/shared/eventPresentation';
-import { resolveEvent } from '../../templates/shared/eventDateTime';
+import { formatEventDate, resolveEvent } from '../../templates/shared/eventDateTime';
 import { legacyProgram, normalizeProgram } from "../../templates/shared/program";
-import { getTemplateById } from "@/features/templates/data/templatesData";
+import { getTemplateById, TEMPLATES } from "@/features/templates/data/templatesData";
+import { getDedicatedTemplateComponent } from "@/features/templates/registry/templateRegistry";
 import { resolveVariant } from "@/features/templates/experience/config/templateExperienceThemes";
+import { creativeTemplateFromInvitation, readCreativeDocument } from "@/features/templates/creative/creativeDocument";
 
 
 function displayDate(date, languageMode) {
     if (!date) return "";
-    try {
-        return new Intl.DateTimeFormat(String(languageMode).toLowerCase() === "en" ? "en-US" : "km-KH", {
-            weekday: "long",
-            year: "numeric",
-            month: "long",
-            day: "numeric",
-        }).format(new Date(`${date}T00:00:00`));
-    } catch {
-        return date;
-    }
+    const isEn = String(languageMode).toLowerCase() === "en";
+    return formatEventDate(date, isEn, isEn ? "latin" : "khmer", { weekday: "long" }) || date;
 }
 
 function initials(couple = {}) {
@@ -46,9 +40,27 @@ export function draftToTemplate(draft, gallery = []) {
     if (!draft) return null;
 
     const templateId = draft.templateCode || draft.templateId;
-    const baseTpl = templateId === "event-essential"
-        ? { id: "event-essential", code: "event-essential", slug: "event-essential", enabledSections: {} }
-        : getTemplateById(templateId);
+    const creativeTemplate = creativeTemplateFromInvitation(draft) || getTemplateById(templateId);
+    const nativeCode = creativeTemplate?.creativeVersionId != null
+        ? readCreativeDocument(creativeTemplate.creativeDocument)?.nativeRenderer : null;
+    if (creativeTemplate?.creativeVersionId != null && !nativeCode) {
+        const photos = gallery.map(photo => ({
+            src: typeof photo === "string" ? photo : photo?.url || photo?.preview || photo?.src,
+            alt: photo?.alt || "",
+        })).filter(photo => photo.src);
+        return { tpl: { ...creativeTemplate, hostContent: { ...draft, hasHostContent: true,
+            guestName: draft.guest?.guestName || (draft.backendInvitationId ? "" : draft.guestName),
+            gallery: photos.length ? photos : draft.gallery || [],
+        } } };
+    }
+    const isSharedTemplate = ["event-essential", "koupreng-demo-wedding"].includes(templateId);
+    const dedicatedFallback = templateId && getDedicatedTemplateComponent({ code: templateId, slug: templateId, templateCode: templateId })
+        ? { id: templateId, code: templateId, slug: templateId, enabledSections: {} }
+        : null;
+    const baseTpl = isSharedTemplate
+        ? { id: templateId, code: templateId, slug: templateId, enabledSections: {} }
+        : (nativeCode ? TEMPLATES.find(item => item.code === nativeCode || item.id === nativeCode)
+            : getTemplateById(templateId) || dedicatedFallback);
     if (!baseTpl) return null;
 
     const sectionEnabled = (legacyValue, key, defaultValue = true) => {
@@ -251,6 +263,13 @@ export function draftToTemplate(draft, gallery = []) {
                 musicTrackId: draft.musicTrackId,
                 musicUrl: draft.musicTrackId === 'none' ? '' : (draft.musicUrl ?? (typeof draft.music === 'string' ? draft.music : draft.music?.url) ?? ''),
             } : {}),
+            ...(baseTpl.code === 'housewarming-golden-residence' ? {
+                hostName: draft.hostName || groomName || '',
+                partnerName: draft.partnerName || brideName || '',
+                hostPhoto: draft.hostPhoto || draft.invitationImage || draft.design?.hostPhoto || '',
+                hostWelcome: draft.hostWelcome || draft.storyText || '',
+                musicUrl: draft.musicTrackId === 'none' ? '' : (draft.musicUrl ?? (typeof draft.music === 'string' ? draft.music : draft.music?.url) ?? ''),
+            } : {}),
             localizedContentV1: draft.localizedContentV1,
             studioStyle: draft.studioStyle || draft.design?.studioStyle || {},
             ...eventPresentationFields(draft),
@@ -336,5 +355,6 @@ export function draftToTemplate(draft, gallery = []) {
             : [],
     };
 
-    return { tpl, variant: resolveVariant(baseTpl) };
+    return { tpl: nativeCode ? { ...tpl, creativeVersionId: creativeTemplate.creativeVersionId,
+        creativeDocument: creativeTemplate.creativeDocument } : tpl, variant: resolveVariant(baseTpl) };
 }

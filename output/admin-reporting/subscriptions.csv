@@ -1,4 +1,0 @@
-﻿"Row","id","orderCode","userId","packageId","packageName","paymentStatus","status","activeState","startDate","endDate","amount","paidAmount","currency","provider","confirmSource","paidAt","createdAt"
-"1","3","SUB-3","2","1","Premium fixture","PENDING","PENDING_PAYMENT","INACTIVE","","","45.00","","USD","ABA","","","2026-10-15 07:00:00 +07:00"
-"2","2","SUB-2","2","1","Premium fixture","PAID","EXPIRED","EXPIRED","2026-09-01 07:00:00 +07:00","2026-10-01 07:00:00 +07:00","88.00","","USD","ABA","TELEGRAM_ADMIN_DETECT","2026-10-15 08:00:00 +07:00","2026-10-15 07:00:00 +07:00"
-"3","1","SUB-1","1","1","Premium fixture","PAID","ACTIVE","ACTIVE","2026-10-01 07:00:00 +07:00","2026-11-01 07:00:00 +07:00","25.00","25.00","USD","ABA","MANUAL_ADMIN","2026-10-15 08:00:00 +07:00","2026-10-15 07:00:00 +07:00"

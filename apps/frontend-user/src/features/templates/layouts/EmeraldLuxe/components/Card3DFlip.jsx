@@ -1,3 +1,5 @@
+import { safeDirections } from '@/features/templates/shared/invitationFeatures';
+import { safeIntroMedia } from '@/features/templates/shared/cinematicIntro';
 import IllustratedMap from '@/features/templates/shared/IllustratedMap';
 import ProgramTimeline from '../../../shared/ProgramTimeline';
 import { authoredHeadingStyle } from '../../../shared/templateTypography';
@@ -23,7 +25,7 @@ export default function Card3DFlip({
 
           <div className="el-card-header">
             <Sparkles className="el-ornament-icon" />
-            <p style={{ fontSize: "0.8rem", letterSpacing: "0.25em", color: "var(--el-gold-primary)", textTransform: "uppercase" }}>
+            <p style={{ fontSize: "0.85rem", letterSpacing: "normal", color: "var(--el-gold-primary)", textTransform: "uppercase" }}>
               {tpl.title || 'ROYAL EMERALD INVITATION'}
             </p>
           </div>
@@ -63,7 +65,7 @@ export default function Card3DFlip({
           {(tpl.couplePhoto || (tpl.coverImage && !String(tpl.coverImage).endsWith('.svg') && !String(tpl.coverImage).includes('cover-card.jpg'))) && (
             <div style={{ margin: "1rem auto 1.25rem", width: "150px", height: "190px", borderRadius: "75px 75px 16px 16px", overflow: "hidden", border: "2px solid var(--el-gold-primary)", boxShadow: "0 8px 24px rgba(0,0,0,0.6)" }}>
               <img
-                src={tpl.couplePhoto || tpl.coverImage}
+                src={safeIntroMedia(tpl.couplePhoto || tpl.coverImage) || undefined}
                 alt={`${tpl.groom} & ${tpl.bride}`}
                 style={{
                   width: "100%",
@@ -129,24 +131,25 @@ export default function Card3DFlip({
             {tpl.googleMapsUrl && (
               <div style={{ marginTop: "0.75rem" }}>
                 <a
-                  href={tpl.googleMapsUrl}
+                  href={safeDirections(tpl.googleMapsUrl) || "https://maps.google.com"}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
                     display: "inline-flex",
                     alignItems: "center",
                     gap: "6px",
+                    minHeight: "44px",
                     background: "linear-gradient(135deg, var(--el-gold-primary), #997320)",
                     color: "#061510",
-                    padding: "0.4rem 1rem",
+                    padding: "0.55rem 1.15rem",
                     borderRadius: "9999px",
                     textDecoration: "none",
                     fontWeight: "700",
-                    fontSize: "0.75rem",
+                    fontSize: "0.8rem",
                     boxShadow: "0 2px 8px rgba(0, 0, 0, 0.3)",
                   }}
                 >
-                  <MapPin className="w-3.5 h-3.5" />
+                  <MapPin className="w-4 h-4" aria-hidden="true" />
                   មើលទីតាំងលើ Google Maps
                 </a>
               </div>
@@ -155,10 +158,10 @@ export default function Card3DFlip({
                   {tpl.sketchMapImage && (
               <div style={{ marginTop: "0.75rem", borderTop: "1px solid rgba(212,175,55,0.15)", paddingTop: "0.5rem", textAlign: "center" }}>
                 <p style={{ fontSize: "0.75rem", color: "var(--el-gold-light)", margin: "0 0 6px", fontWeight: "600" }}>
-                  🗺️ គំនូសប្លង់ទីតាំង (Sketch Map)
+                  គំនូសប្លង់ទីតាំង (Sketch Map)
                 </p>
                 <img
-                  src={tpl.sketchMapImage}
+                  src={safeIntroMedia(tpl.sketchMapImage) || undefined}
                   alt="Sketch Map"
                   style={{
                     maxWidth: "100%",

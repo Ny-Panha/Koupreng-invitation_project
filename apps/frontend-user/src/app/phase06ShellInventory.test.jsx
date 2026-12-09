@@ -5,7 +5,7 @@ import AppRouter from './router';
 
 it('exports expanded customer leaf bindings and inherited shell chains for Phase 06 evidence', () => {
   const rows=inventoryShells(AppRouter(),'frontend-user');
-  expect(rows).toHaveLength(111);
+  expect(rows).toHaveLength(113);
   const event=rows.find(row=>row.pattern==='/app/events/:eventId/guests');
   expect(event.shells.map(row=>row.name)).toEqual(expect.arrayContaining(['RequireAuth','HostShell','EventWorkspace']));
   expect(event.components.some(row=>row.module?.includes('GuestsPage'))).toBe(true);

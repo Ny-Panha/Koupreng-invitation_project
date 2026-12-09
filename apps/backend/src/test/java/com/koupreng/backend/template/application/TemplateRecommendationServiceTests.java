@@ -39,6 +39,25 @@ class TemplateRecommendationServiceTests {
     }
 
     @Test
+    void matchesBilingualTemplatesAndExcludesUnpublishedCreativeDrafts() {
+        var repository = mock(InvitationTemplateRepository.class);
+        var bilingual = template(10L, TemplateCategory.TRADITIONAL);
+        bilingual.setSupportedLanguages(Set.of("BOTH"));
+        var unpublishedCreative = template(11L, TemplateCategory.TRADITIONAL);
+        unpublishedCreative.setCode("creative-unpublished-test");
+        unpublishedCreative.setCreativeActiveVersion(null);
+
+        when(repository.findAllByStatusIgnoreCaseOrderBySortOrderAscCreatedAtDesc("ACTIVE"))
+                .thenReturn(List.of(bilingual, unpublishedCreative));
+
+        var service = new TemplateRecommendationService(repository);
+        assertEquals(List.of(10L), service.recommend("WEDDING", null, "KH", "ALL").stream()
+                .map(r -> r.template().getId()).toList());
+        assertEquals(List.of(10L), service.recommend("WEDDING", null, "EN", "ALL").stream()
+                .map(r -> r.template().getId()).toList());
+    }
+
+    @Test
     void rejectsInvalidFilters() {
         var service = new TemplateRecommendationService(mock(InvitationTemplateRepository.class));
         assertThrows(ApiException.class, () -> service.recommend("unknown", null, "KH", "ALL"));

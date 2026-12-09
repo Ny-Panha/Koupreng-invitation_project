@@ -1,33 +1,41 @@
 /* Koupreng Attendance Analytics - Luxury Khmer Design System */
 
 .attendance-analytics {
-  --ws-gold: #967037;
-  --ws-gold-dark: #6e4e1f;
-  --ws-gold-light: #f7f1e5;
-  --ws-surface: #ffffff;
-  --ws-canvas: #fcfbf9;
-  --ws-border: #e3ded5;
-  --ws-border-strong: #c2b9aa;
-  --ws-ink: #1f2b24;
-  --ws-muted: #5e6f66;
-  --ws-emerald: #245740;
+  --ws-surface: var(--app-surface, #ffffff);
+  --ws-border: var(--app-border, #e3ded5);
+  --ws-border-strong: var(--app-control-border, #c2b9aa);
+  --ws-ink: var(--app-ink, #1f2b24);
+  --ws-muted: var(--app-muted, #5e6f66);
+}
+
+.analytics-range-error {
+  color: var(--ui-theme-danger, #b91c1c) !important;
+  font-weight: 700;
+}
+
+:root[data-color-mode="dark"] .analytics-range-error {
+  color: #fca5a5 !important;
 }
 
 .analytics-range {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 16px;
-  padding: 24px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto auto;
+  align-items: end;
+  gap: 12px;
+  padding: 20px;
   border-radius: 16px;
   border: 1px solid var(--ws-border);
   background: var(--ws-surface);
   box-shadow: 0 2px 10px rgba(31, 43, 36, 0.03);
 }
 
-.analytics-range p {
-  flex-basis: 100%;
-  margin: 8px 0 0;
+.analytics-range > h2,
+.analytics-range > p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.analytics-range > p {
   font-size: 13px;
   line-height: 1.6;
   color: var(--ws-muted);
@@ -35,10 +43,12 @@
 
 .analytics-range .workspace-field {
   min-width: 0;
-  flex: 1 1 180px;
+  margin: 0;
 }
 
 .analytics-range .workspace-field input {
+  width: 100%;
+  min-width: 0;
   min-height: 48px;
   padding: 10px 14px;
   border: 1px solid var(--ws-border-strong);
@@ -55,6 +65,10 @@
   border-radius: 10px;
 }
 
+.attendance-analytics > .workspace-section + .workspace-section {
+  margin-block-start: clamp(12px, 2vw, 20px);
+}
+
 .analytics-totals {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -68,13 +82,6 @@
   border-radius: 14px;
   background: var(--ws-surface);
   box-shadow: 0 2px 8px rgba(31, 43, 36, 0.03);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
-}
-
-.analytics-totals div:hover {
-  border-color: #b59860;
-  box-shadow: 0 4px 16px rgba(150, 112, 55, 0.08);
-  transform: translateY(-1px);
 }
 
 .analytics-totals dt {
@@ -90,35 +97,6 @@
   font-weight: 700;
   line-height: 1.2;
   color: var(--ws-ink);
-}
-
-.analytics-bars {
-  display: flex;
-  height: 140px;
-  gap: 3px;
-  margin-block: 24px;
-  padding-bottom: 4px;
-  border-bottom: 2px solid var(--ws-border);
-}
-
-.analytics-bars div {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: flex-end;
-  cursor: pointer;
-}
-
-.analytics-bars span {
-  width: 100%;
-  border-radius: 4px 4px 0 0;
-  background: linear-gradient(to top, var(--ws-gold) 0%, #b89352 100%);
-  transition: opacity 0.15s ease, background 0.15s ease;
-}
-
-.analytics-bars div:hover span {
-  background: linear-gradient(to top, var(--ws-emerald) 0%, #347c5b 100%);
-  opacity: 0.9;
 }
 
 .analytics-table-scroll {
@@ -156,7 +134,7 @@
 }
 
 .attendance-analytics tbody tr:hover {
-  background: #fbf9f4;
+  background: var(--app-subtle, #fbf9f4);
 }
 
 .attendance-analytics tbody tr:last-child th,
@@ -165,25 +143,38 @@
 }
 
 .attendance-analytics th[scope="col"] {
-  background: #fafcfb;
+  background: var(--app-subtle, #fafcfb);
   color: var(--ws-muted);
   font-size: 13px;
   font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attendance-analytics * {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 .attendance-analytics p {
   line-height: 1.8;
 }
 
+@media (max-width: 1040px) {
+  .analytics-range {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .analytics-range .workspace-button {
+    justify-content: center;
+  }
+}
+
 @media (max-width: 600px) {
   .analytics-range {
     padding: 16px;
-    flex-direction: column;
-    align-items: stretch;
   }
   .analytics-range .workspace-button {
-    width: 100%;
-    justify-content: center;
+    padding-inline: 10px;
   }
   .analytics-totals {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -200,5 +191,11 @@
   }
   .analytics-range {
     padding: 12px;
+  }
+}
+
+@media (max-width: 374px) {
+  .analytics-range .workspace-field {
+    grid-column: 1 / -1;
   }
 }

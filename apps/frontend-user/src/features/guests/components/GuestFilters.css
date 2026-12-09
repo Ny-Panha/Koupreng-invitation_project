@@ -1,0 +1,16 @@
+﻿.guest-workspace .guest-filters {display:grid;grid-template-columns:minmax(220px,1.4fr) minmax(300px,1fr) auto;align-items:end;gap:14px;padding:18px 24px;border-top:1px solid var(--guest-line);}
+.guest-workspace .guest-filters .k-search-input-wrap {width:100%;max-width:none;min-width:0;}
+.guest-filter-field {display:grid;gap:7px;min-width:0;margin:0;}
+.guest-filter-caption {color:var(--ui-theme-muted);font-size:12px;font-weight:600;line-height:1.8;}
+.guest-filter-selects {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0;}
+.guest-filter-control {position:relative;display:block;min-width:0;}
+.guest-filter-control select {appearance:none;width:100%;min-width:0;min-height:max(46px,calc(1.8em + 20px));height:auto;padding:9px 32px 9px 12px;border:1px solid var(--ui-theme-control-border);border-radius:10px;box-sizing:border-box;background:var(--ui-theme-surface);color:var(--ui-theme-ink);font:inherit;font-size:13px;line-height:1.8;text-overflow:ellipsis;cursor:pointer;}
+.guest-filter-control>svg {position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--ui-theme-muted);}
+.guest-filter-reset,.guest-filter-trigger {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:9px 12px;border:1px solid var(--ui-theme-border);border-radius:10px;background:var(--ui-theme-surface);color:var(--ui-theme-ink);font:inherit;font-size:12px;font-weight:600;line-height:1.8;white-space:nowrap;cursor:pointer;}
+.guest-filter-reset:disabled {opacity:.45;cursor:default;}
+.guest-filter-trigger {display:none;}
+.guest-filter-trigger>span {display:grid;place-items:center;min-width:20px;height:20px;border-radius:5px;background:var(--ui-theme-action);color:var(--ui-theme-on-action);font-size:11px;}
+.guest-filter-panel {display:grid;gap:20px;}
+.guest-filter-dialog .guest-filter-control select {font-size:16px;}
+.guest-filters :is(button,select):focus-visible,.guest-filter-panel select:focus-visible {outline:3px solid var(--ui-theme-focus);outline-offset:3px;}
+@media(max-width:767px) {.guest-workspace .guest-filters {grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:16px 18px;} .guest-search-field {grid-column:1/-1;} .guest-filter-desktop {display:none;} .guest-filter-trigger {display:inline-flex;justify-content:flex-start;} .guest-filter-reset {justify-self:end;} }

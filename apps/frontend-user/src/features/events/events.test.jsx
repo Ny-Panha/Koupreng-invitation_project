@@ -34,16 +34,17 @@ describe("Events Feature", () => {
         vi.spyOn(eventsApi, "listMine").mockResolvedValue(Array.from({ length: 13 }, (_, index) => ({ id: index + 101, title: `Event ${index + 1}`, status: "DRAFT" })));
         const remove = vi.spyOn(eventsApi, "remove").mockResolvedValue(undefined);
         render(<BrowserRouter><EventsFeature /></BrowserRouter>);
-        await screen.findByText("Event 1");
-        fireEvent.click(screen.getByRole("button", { name: "Next" }));
-        expect(screen.getByText("Event 13")).toBeInTheDocument();
+        await screen.findByText("Event 1", { selector: ".event-card-title" });
+        fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+        expect(screen.getByText("Event 13", { selector: ".event-card-title" })).toBeInTheDocument();
         fireEvent.click(screen.getByRole("button", { name: "More options" }));
         fireEvent.click(screen.getByRole("button", { name: "Delete", exact: true }));
         fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "យល់ព្រម" }));
-        await waitFor(() => expect(screen.getByText("Event 1")).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText("Event 1", { selector: ".event-card-title" })).toBeInTheDocument());
         expect(remove).toHaveBeenCalledWith(113);
-        expect(screen.queryByText("Event 13")).not.toBeInTheDocument();
-        expect(screen.queryByRole("navigation", { name: "Event pages" })).not.toBeInTheDocument();
+        expect(screen.queryByText("Event 13", { selector: ".event-card-title" })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name:'Next page' })).toBeDisabled();
+        expect(screen.getByRole('status')).toHaveTextContent('Showing 1–12 of 12 records');
     });
 
     it("renders events list with wedding invitations", async () => {
@@ -66,7 +67,7 @@ describe("Events Feature", () => {
         );
 
         await waitFor(() => {
-            expect(screen.getByText("Dara & Sophea Wedding")).toBeInTheDocument();
+            expect(screen.getByText("Dara & Sophea Wedding", { selector: ".event-card-title" })).toBeInTheDocument();
             expect(screen.getByText("Dara & Sophea")).toBeInTheDocument();
         });
     });
@@ -83,7 +84,7 @@ describe("Events Feature", () => {
             </BrowserRouter>
         );
 
-        expect(await screen.findByText("Khmer Celestial")).toBeInTheDocument();
+        expect(await screen.findByText("Khmer Celestial", { selector: ".event-card-title" })).toBeInTheDocument();
     await waitFor(() => expect(persistWeddingDraft).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(getDraft("wed-local-only")?.syncError).toBe("template unavailable"));
     expect(getDraft("wed-local-only")).toMatchObject({
@@ -140,7 +141,7 @@ describe("Events Feature", () => {
         );
 
         await waitFor(() => expect(persistWeddingDraft).toHaveBeenCalledWith(expect.objectContaining({ id: "wed-khmer-celestial" })));
-        expect(screen.getByText("Khmer Celestial")).toBeInTheDocument();
+        expect(screen.getByText("Khmer Celestial", { selector: ".event-card-title" })).toBeInTheDocument();
     });
 
     it("reuses a backend ID returned by a partial sync on the next automatic attempt", async () => {
@@ -213,7 +214,7 @@ describe("Events Feature", () => {
         );
 
         await waitFor(() => {
-            expect(screen.getByText("Dara & Sophea Wedding")).toBeInTheDocument();
+            expect(screen.getByText("Dara & Sophea Wedding", { selector: ".event-card-title" })).toBeInTheDocument();
         });
 
         const moreBtn = screen.getByRole("button", { name: /ជម្រើស|More/i });
@@ -244,7 +245,7 @@ describe("Events Feature", () => {
         );
 
         await waitFor(() => {
-            expect(screen.getByText("To Be Deleted Event")).toBeInTheDocument();
+            expect(screen.getByText("To Be Deleted Event", { selector: ".event-card-title" })).toBeInTheDocument();
         });
 
         const moreBtn = screen.getByRole("button", { name: /ជម្រើស|More/i });
@@ -263,7 +264,7 @@ describe("Events Feature", () => {
 
         await waitFor(() => {
             expect(removeSpy).toHaveBeenCalledWith("123");
-            expect(screen.queryByText("To Be Deleted Event")).not.toBeInTheDocument();
+            expect(screen.queryByText("To Be Deleted Event", { selector: ".event-card-title" })).not.toBeInTheDocument();
         });
     });
 
@@ -283,11 +284,11 @@ describe("Events Feature", () => {
         );
 
         await waitFor(() => {
-            expect(screen.getByText("Card Click Wedding")).toBeInTheDocument();
+            expect(screen.getByText("Card Click Wedding", { selector: ".event-card-title" })).toBeInTheDocument();
         });
 
         const initialPath = window.location.pathname;
-        const card = screen.getByText("Card Click Wedding").closest(".event-card");
+        const card = screen.getByText("Card Click Wedding", { selector: ".event-card-title" }).closest(".event-card");
         expect(card).toBeInTheDocument();
         card.click();
 

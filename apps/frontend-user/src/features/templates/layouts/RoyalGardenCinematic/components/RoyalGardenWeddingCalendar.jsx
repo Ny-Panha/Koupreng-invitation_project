@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import { WeddingCountdown } from '../../../shared/SaveTheDate';
+import KhmerLunarDate from '../../../shared/KhmerLunarDate';
 import { calendarMonth, eventToday, formatEventDate, formatEventTime, formatNumerals, resolveEvent, shiftMonth } from '../../../shared/eventDateTime';
 import { validProgramDate } from '../../../shared/program';
 
@@ -29,7 +30,7 @@ function CalendarExportActions({ content, english, mainAvailable, programAvailab
   </div>;
 }
 
-export default function RoyalGardenWeddingCalendar({ content = {}, days = [], english = false }) {
+export default function RoyalGardenWeddingCalendar({ content = {}, days = [], english = false, showLunarDate }) {
   const settings = content.saveTheDate || {};
   const event = resolveEvent(content);
   const numerals = english ? 'latin' : (settings.numerals || 'khmer');
@@ -52,6 +53,7 @@ export default function RoyalGardenWeddingCalendar({ content = {}, days = [], en
     <div className="rg-heading"><span className="rg-calendar-kicker">{english ? 'A DATE TO REMEMBER' : 'ថ្ងៃដ៏មានអត្ថន័យ'}</span><h2>{settings.heading || (english ? 'Save the date' : 'កំណត់ថ្ងៃមង្គល')}</h2><span className="rg-divider" aria-hidden="true" /></div>
     {settings.subtitle && <p className="rg-copy">{settings.subtitle}</p>}
     {event.validDate ? <p className="rg-calendar-date"><time dateTime={event.date}>{formatEventDate(event.date, english, numerals, { weekday: 'long' })}</time></p> : <p>{english ? 'The date will be announced soon.' : 'កាលបរិច្ឆេទនឹងត្រូវប្រកាសឆាប់ៗនេះ។'}</p>}
+    {showLunarDate && <KhmerLunarDate date={event.date} english={english} />}
     {settings.showTime !== false && event.time && <p>{formatEventTime(event.time, english, numerals)}</p>}
     {settings.showVenue && (content.venueName || content.venue?.name) && <p>{content.venueName || content.venue?.name}</p>}
     {(settings.showCountdown ?? content.showCountdown ?? true) && event.instant !== null && <WeddingCountdown instant={event.instant} english={english} numerals={numerals} style={settings.countdownStyle || 'circles'} />}

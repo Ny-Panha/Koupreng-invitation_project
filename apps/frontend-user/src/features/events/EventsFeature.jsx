@@ -1,19 +1,23 @@
-import { CardGridSkeleton } from '@/shared/ui/LoadingState';
+import { Pagination } from '@/shared/ui';
+import { CardGridSkeleton, LoadingRegion } from '@/shared/ui/LoadingState';
+import { Skeleton } from '@/shared/ui/Skeleton';
 import { useEffect, useRef } from "react";
 import { Link, useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { useBackendMessages } from "../../shared/i18n/useBackendMessages";
 import { useEvents } from "./hooks/useEvents";
 import { EventCard } from "./components/EventCard";
+import EventSpotlight from './components/EventSpotlight';
+import EventCollectionInsights from './components/EventCollectionInsights';
 import { EventCalendar } from "./components/EventCalendar";
 import { EventDeleteModal } from "./components/EventDeleteModal";
 import { toast } from "../../shared/ui/toast";
-import { CalendarHeart, Search, X, FilterX, LayoutList, CalendarDays, Plus, Sparkles, ArrowRight } from "lucide-react";
+import { CalendarHeart, Search, X, FilterX, LayoutList, CalendarDays, Plus, Sparkles, ArrowRight, SlidersHorizontal, ChevronDown } from "lucide-react";
 import "./EventsFeature.css";
 import "./workspace/EventWorkspace.css";
 import { backendEventId, eventPath, EVENT_MODULES } from "./workspace/eventRoutes";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import { EVENT_TYPES } from "./onboarding/eventFields";
-import { compareEvents, eventDay, pageItems } from "./model/eventListModel";
+import { compareEvents, eventDay } from "./model/eventListModel";
 import { localDateString } from "@/shared/utils/localDate";
 
 export function EventsFeature() {
@@ -64,7 +68,7 @@ export function EventsFeature() {
     useEffect(() => {
         if (location.state?.savedSuccess && !hasTriggeredRef.current) {
             hasTriggeredRef.current = true;
-            toast(location.state.message || "បានរក្សាទុកដោយជោគជ័យ!", location.state.syncFailed ? "warning" : "success");
+            toast(location.state.message || "បានរក្សាទុករួចរាល់", location.state.syncFailed ? "warning" : "success");
             navigate(location.pathname, { replace: true, state: {} });
         }
     }, [location.state, navigate, location.pathname]);
@@ -140,6 +144,7 @@ export function EventsFeature() {
     const visible = filtered.slice(currentPage * 12, (currentPage + 1) * 12);
 
     const hasActiveFilters = Boolean(search || status || eventType || sort !== "newest" || period !== "all");
+    const refinementCount = Number(Boolean(status)) + Number(Boolean(eventType)) + Number(sort !== "newest");
     const createBtnText = (t("createBtn") || (en ? "Create Event" : "បង្កើតកម្មវិធី")).replace(/^\+*\s*/, "");
     const emptyActionText = (t("goToCreate") || t("createBtn") || (en ? "Create First Event" : "បង្កើតកម្មវិធីថ្មី")).replace(/^\+*\s*/, "");
 
@@ -152,7 +157,7 @@ export function EventsFeature() {
     ));
 
     return (
-        <main className="events-page workspace-page">
+        <main className="events-page events-collection workspace-page">
             <header className="events-page-header">
                 <div>
                     <h1>{en ? "My Events" : "កម្មវិធីរបស់ខ្ញុំ"}</h1>
@@ -228,7 +233,10 @@ export function EventsFeature() {
                 </div>
             )}
 
+            {loading && drafts.length === 0 && view === 'list' ? <LoadingRegion className="event-spotlight-loading" label={en ? 'Loading your celebrations…' : 'កំពុងទាញយកកម្មវិធីរបស់អ្នក…'}><div className="event-spotlight-skeleton"><div><Skeleton width="45%" /><Skeleton width="80%" height="3rem" /><Skeleton width="60%" /><Skeleton width="55%" height="2.75rem" /></div><Skeleton height="100%" /></div></LoadingRegion> : !error && !hasActiveFilters && view === 'list' && <EventSpotlight events={drafts} today={todayStr} en={en} onManage={handleDashboard} />}
+
             {/* Filter and Search Bar */}
+            {!loading && !error && <EventCollectionInsights events={drafts} en={en} status={status} onStatus={value => updateFilter('status',value)} />}
             <div className="events-filters-container">
                 {/* Period Quick Filter Tabs */}
                 <div className="events-period-tabs" role="group" aria-label={en ? "Event period" : "កាលវេលាកម្មវិធី"}>
@@ -258,12 +266,13 @@ export function EventsFeature() {
                     </button>
                 </div>
 
-                <div className="events-filters">
-                    <label className="events-filter-search-label">
-                        {en ? "Search events" : "ស្វែងរកកម្មវិធី"}
+                <div className="events-filter-bar">
+                    <div className="events-filter-search">
+                        <label htmlFor="event-list-search">{en ? "Search events" : "ស្វែងរកកម្មវិធី"}</label>
                         <div className="events-search-input-wrap">
                             <Search size={16} className="events-search-icon" aria-hidden="true" />
                             <input
+                                id="event-list-search"
                                 ref={searchInputRef}
                                 type="search"
                                 placeholder={en ? "Filter by name or venue…" : "ស្វែងរកតាមឈ្មោះ ឬទីតាំង…"}
@@ -281,56 +290,68 @@ export function EventsFeature() {
                                 </button>
                             )}
                         </div>
-                    </label>
+                    </div>
 
-                    <label>
-                        {en ? "Status" : "ស្ថានភាព"}
-                        <select value={status} onChange={e => updateFilter("status", e.target.value)}>
-                            <option value="">{en ? "All statuses" : "គ្រប់ស្ថានភាព"}</option>
-                            <option value="DRAFT">{en ? "Draft" : "ព្រាង"}</option>
-                            <option value="PUBLISHED">{en ? "Published" : "បានផ្សាយ"}</option>
-                            <option value="UNPUBLISHED">{en ? "Unpublished" : "ផ្អាកផ្សាយ"}</option>
-                        </select>
-                    </label>
+                    <div className="events-filter-options">
+                        <details className="events-filter-disclosure">
+                            <summary>
+                                <SlidersHorizontal size={17} aria-hidden="true" />
+                                {en ? "Filters & sort" : "ចម្រោះ និងតម្រៀប"}
+                                {refinementCount > 0 && <span className="events-filter-count">{refinementCount}</span>}
+                                <ChevronDown size={16} aria-hidden="true" className="events-filter-chevron" />
+                            </summary>
+                            <div className="events-filters">
+                                <label>
+                                    {en ? "Status" : "ស្ថានភាព"}
+                                    <select value={status} onChange={e => updateFilter("status", e.target.value)}>
+                                        <option value="">{en ? "All statuses" : "គ្រប់ស្ថានភាព"}</option>
+                                        <option value="DRAFT">{en ? "Draft" : "ព្រាង"}</option>
+                                        <option value="PUBLISHED">{en ? "Published" : "បានផ្សាយ"}</option>
+                                        <option value="UNPUBLISHED">{en ? "Unpublished" : "ផ្អាកផ្សាយ"}</option>
+                                    </select>
+                                </label>
 
-                    <label>
-                        {en ? "Event type" : "ប្រភេទកម្មវិធី"}
-                        <select
-                            aria-label={en ? "Event type" : "ប្រភេទកម្មវិធី"}
-                            value={eventType}
-                            onChange={e => updateFilter("type", e.target.value)}
-                        >
-                            <option value="">{en ? "All event types" : "គ្រប់ប្រភេទកម្មវិធី"}</option>
-                            {eventTypes.map(type => (
-                                <option key={type} value={type}>
-                                    {EVENT_TYPES.find(item => item[0] === type)?.[en ? 2 : 1] || type}
-                                </option>
-                            ))}
-                        </select>
-                    </label>
+                                <label>
+                                    {en ? "Event type" : "ប្រភេទកម្មវិធី"}
+                                    <select
+                                        aria-label={en ? "Event type" : "ប្រភេទកម្មវិធី"}
+                                        value={eventType}
+                                        onChange={e => updateFilter("type", e.target.value)}
+                                    >
+                                        <option value="">{en ? "All event types" : "គ្រប់ប្រភេទកម្មវិធី"}</option>
+                                        {eventTypes.map(type => (
+                                            <option key={type} value={type}>
+                                                {EVENT_TYPES.find(item => item[0] === type)?.[en ? 2 : 1] || type}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
 
-                    <label>
-                        {en ? "Sort" : "តម្រៀប"}
-                        <select value={sort} onChange={e => updateFilter("sort", e.target.value)}>
-                            <option value="newest">{en ? "Newest" : "ថ្មីបំផុត"}</option>
-                            <option value="date">{en ? "Event date" : "កាលបរិច្ឆេទ"}</option>
-                            <option value="title">{en ? "Title" : "ឈ្មោះ"}</option>
-                        </select>
-                    </label>
+                                <label>
+                                    {en ? "Sort" : "តម្រៀប"}
+                                    <select value={sort} onChange={e => updateFilter("sort", e.target.value)}>
+                                        <option value="newest">{en ? "Newest" : "ថ្មីបំផុត"}</option>
+                                        <option value="date">{en ? "Event date" : "កាលបរិច្ឆេទ"}</option>
+                                        <option value="title">{en ? "Title" : "ឈ្មោះ"}</option>
+                                    </select>
+                                </label>
 
-                    {hasActiveFilters && (
-                        <div className="events-filter-reset-wrap">
-                            <button
-                                type="button"
-                                className="events-filter-reset-btn"
-                                onClick={resetAllFilters}
-                                title={en ? "Reset all filters" : "សម្អាតការចម្រោះ"}
-                            >
-                                <FilterX size={15} aria-hidden="true" />
-                                <span>{en ? "Clear filters" : "សម្អាតការចម្រោះ"}</span>
-                            </button>
-                        </div>
-                    )}
+                            </div>
+                        </details>
+                        {hasActiveFilters && (
+                            <div className="events-filter-reset-wrap">
+                                <button
+                                    type="button"
+                                    className="events-filter-reset-btn"
+                                    onClick={resetAllFilters}
+                                    title={en ? "Reset all filters" : "សម្អាតការចម្រោះ"}
+                                >
+                                    <FilterX size={15} aria-hidden="true" />
+                                    <span>{en ? "Clear filters" : "សម្អាតការចម្រោះ"}</span>
+                                </button>
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
 
@@ -427,31 +448,8 @@ export function EventsFeature() {
                 </div>
             )}
 
-            {view !== "calendar" && filtered.length > 12 && (
-                <nav className="events-pagination" aria-label={en ? "Event pages" : "ទំព័រកម្មវិធី"}>
-                    <button
-                        type="button"
-                        disabled={currentPage === 0}
-                        onClick={() => setPage(currentPage - 1)}
-                        className="workspace-button"
-                    >
-                        {en ? "Previous" : "មុន"}
-                    </button>
-                    <div className="events-pagination-pages">
-                        {pageItems(currentPage, maxPage + 1).map(item => typeof item === 'number'
-                            ? <button type="button" key={item} className="workspace-button" aria-label={`${en ? 'Page' : 'ទំព័រ'} ${item+1}`} aria-current={item===currentPage ? 'page' : undefined} onClick={()=>setPage(item)}>{item+1}</button>
-                            : <span key={item} aria-hidden="true">…</span>)}
-                    </div>
-                    <button
-                        type="button"
-                        disabled={(currentPage + 1) * 12 >= filtered.length}
-                        onClick={() => setPage(currentPage + 1)}
-                        className="workspace-button"
-                    >
-                        {en ? "Next" : "បន្ទាប់"}
-                    </button>
-                </nav>
-            )}
+            {view !== 'calendar' && <Pagination page={currentPage} size={12} total={filtered.length} onPageChange={setPage} ariaLabel={en ? 'Event pages' : 'ទំព័រកម្មវិធី'} />}
+
 
             <EventDeleteModal
                 draftToDelete={draftToDelete}

@@ -9,6 +9,8 @@ import { invitationService } from '@/features/invitations/api/invitationApi';
 import { useEventWorkspace } from './EventContext';
 import FeatureAccessCard from '@/shared/access/FeatureAccessCard';
 import { feedback, refreshAccess } from '@/shared/feedback/feedback';
+import { Users, ShieldCheck, Link2, MailCheck, ArrowUpRight } from 'lucide-react';
+import './EventTeamExperience.css';
 
 export default function EventTeamPanel() {
   const { event, eventId, updateEvent } = useEventWorkspace();
@@ -17,6 +19,9 @@ export default function EventTeamPanel() {
   const [state, setState] = useState({ loading: true, teams: [], access: null, error: '' });
   const [selection, setSelection] = useState(String(event.organizationId || ''));
   const [busy, setBusy] = useState(false), [review, setReview] = useState(false);
+  useEffect(() => {
+    setSelection(String(event.organizationId || ''));
+  }, [eventId, event.organizationId]);
   useEffect(() => {
     let active = true;
     Promise.all([invitationService.access(eventId), owner ? organizationService.listMine() : Promise.resolve([])])
@@ -39,8 +44,12 @@ export default function EventTeamPanel() {
     finally { setBusy(false); }
   }
   const eligible = state.access?.ownerFeatures?.includes('TEAM_MEMBERS');
-  return <main className="workspace-page"><header className="workspace-heading"><h1>{copy('ក្រុមកម្មវិធី', 'Event team')}</h1><p>{copy('ភ្ជាប់ក្រុមដែលអ្នកជាម្ចាស់ ដើម្បីសហការតាមតួនាទី។', 'Link a team you own to collaborate according to each member’s role.')}</p></header>
-    <section className="workspace-section"><p>{copy('សមាជិកទទួលសិទ្ធិលើកម្មវិធីទាំងអស់ដែលម្ចាស់ភ្ជាប់ទៅក្រុមនេះ។ ម្ចាស់គ្រប់គ្រងការផ្សព្វផ្សាយ ហិរញ្ញវត្ថុ សិទ្ធិចូល និងសមាជិក។ ការដកសមាជិកបញ្ចប់សិទ្ធិលើកម្មវិធីដែលភ្ជាប់។', 'Members can access all owner events linked to this team. Publishing, finances, access settings and membership stay owner-controlled. Removing a member revokes their access to linked events.')}</p>
+  return <main className="workspace-page event-team-page"><header className="workspace-heading"><h1>{copy('ក្រុមកម្មវិធី', 'Event team')}</h1><p>{copy('នាំអ្នករៀបចំ និងបុគ្គលិកទទួលភ្ញៀវមកធ្វើការជាមួយគ្នា។', 'Bring your planners and reception team together.')}</p></header>
+    <div className="event-team-layout">
+    <section className="workspace-section event-team-link-panel">
+      <div className="event-team-connection"><span className="event-team-connection-icon"><Users size={25} strokeWidth={1.5} aria-hidden="true" /></span><div><span>{copy('កម្មវិធីដែលបានជ្រើស', 'Selected event')}</span><h2>{event.title}</h2></div><Link2 size={20} aria-hidden="true" /></div>
+      <h2 className="event-team-form-title">{copy('ភ្ជាប់ក្រុមការងារ', 'Connect a workspace')}</h2>
+      <p className="workspace-muted">{copy('ភ្ជាប់ក្រុមដែលអ្នកជាម្ចាស់ ដើម្បីសហការតាមតួនាទី។', 'Link a team you own to collaborate according to each member’s role.')}</p>
       {state.loading ? <PageSkeleton layout="form" /> : <>
         {!owner && <p>{copy('មានតែម្ចាស់អាចប្ដូរក្រុមកម្មវិធី។', 'Only the event owner can change its team.')}</p>}
         {owner && !eligible && <FeatureAccessCard feature="TEAM_MEMBERS" ownerOnly force />}
@@ -49,6 +58,8 @@ export default function EventTeamPanel() {
       </>}
       {state.error && <div role="alert"><p>{state.error}</p><button type="button" className="workspace-button" disabled={busy} onClick={reload}>{copy('ទាញយកកម្មវិធីម្ដងទៀត', 'Reload event')}</button></div>}
     </section>
+    <aside className="event-team-access-guide" aria-labelledby="team-access-guide-title"><ShieldCheck size={30} strokeWidth={1.5} aria-hidden="true" /><h2 id="team-access-guide-title">{copy('សហការដោយមានការគ្រប់គ្រង', 'Collaboration, with control')}</h2><p>{copy('ម្ចាស់គ្រប់គ្រងការផ្សព្វផ្សាយ ហិរញ្ញវត្ថុ សិទ្ធិចូល និងសមាជិក។', 'Publishing, finances, access settings and membership stay owner-controlled.')}</p><ul><li><MailCheck size={18} aria-hidden="true" /><span>{copy('សមាជិកត្រូវទទួលយកការអញ្ជើញ មុននឹងទទួលបានសិទ្ធិ។', 'Members accept their invitation before gaining access.')}</span></li><li><Link2 size={18} aria-hidden="true" /><span>{copy('សមាជិកអាចចូលកម្មវិធីទាំងអស់ដែលម្ចាស់ភ្ជាប់ទៅក្រុមនេះ តាមតួនាទី។', 'Team roles apply to all owner events linked to this workspace.')}</span></li><li><ShieldCheck size={18} aria-hidden="true" /><span>{copy('ការដកសមាជិកបញ្ចប់សិទ្ធិលើកម្មវិធីដែលភ្ជាប់។', 'Removing a member revokes access to linked events.')}</span></li></ul><Link to="/app/organizations">{copy('មើលក្រុមការងារ', 'View your workspaces')}<ArrowUpRight size={16} aria-hidden="true" /></Link></aside>
+    </div>
     <ConfirmDialog isOpen={review} onClose={() => setReview(false)} onConfirm={save} isLoading={busy} title={copy('បញ្ជាក់ការប្ដូរក្រុម', 'Confirm team change')} message={selection ? copy('សមាជិកដែលទទួលយកការអញ្ជើញក្នុងក្រុមនេះ អាចចូលកម្មវិធីតាមតួនាទី។', 'Accepted members of this team will gain event access according to their roles.') : copy('សមាជិកក្រុមនឹងបាត់សិទ្ធិលើកម្មវិធីនេះ។', 'Team members will lose access to this event.')} confirmLabel={copy('បញ្ជាក់', 'Confirm')} cancelLabel={copy('បោះបង់', 'Cancel')} />
   </main>;
 }

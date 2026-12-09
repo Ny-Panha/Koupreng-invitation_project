@@ -3,6 +3,8 @@ import { KEEP_TEMPLATE_CODE } from "@/features/templates/data/templatesData";
 import { legacyProgram, normalizeProgram } from "../../templates/shared/program";
 import { eventPresentationFields } from '../../templates/shared/eventPresentation';
 import { preserveStudioJson } from '../../invitations/invitationPayloadUtils';
+import { isPalacePresentation, readCreativeDocument } from '../../templates/creative/creativeDocument';
+import { PALACE_OPENING_PHOTO } from '../../templates/creative/palaceOpeningPhoto';
 import {
   normalizeOpeningCopy,
   normalizeOpeningDesign,
@@ -114,6 +116,8 @@ export function publicInvitationToDraft(invitation, media) {
   const canonicalDate = Object.hasOwn(invitation || {}, 'eventDate') ? invitation.eventDate || '' : content.eventDate || contentEvent.date || content.eventDateText || '';
   const canonicalTime = Object.hasOwn(invitation || {}, 'eventTime') ? eventTime : content.eventTime || contentEvent.receptionTime || contentEvent.ceremonyTime || '';
   const mediaCover = media?.coverImage?.fileUrl || "";
+  const restoredPalacePhoto = content.coverImage === PALACE_OPENING_PHOTO &&
+    isPalacePresentation(readCreativeDocument(invitation?.creativeDocument));
   const mediaMusic = media?.backgroundMusic?.fileUrl
     ? {
         id: "uploaded-music",
@@ -174,6 +178,14 @@ export function publicInvitationToDraft(invitation, media) {
     slug: invitation?.slug || "",
     templateId: invitation?.templateCode || invitation?.templateId || content.templateId || design.templateId || null,
     templateCode: invitation?.templateCode || "",
+    ...(invitation?.creativeVersionId != null ? {
+      creativeVersionId: invitation.creativeVersionId,
+      creativeDocument: invitation.creativeDocument,
+      creativePremium: invitation.creativePremium,
+      backendTemplateId: invitation.templateId,
+      templateName: invitation.templateName,
+      creativeOverrides: content.creativeOverrides,
+    } : {}),
     templateThumbnailUrl: invitation?.templateThumbnailUrl || "",
     title: content.title || invitation?.title || "",
     eventType: invitation?.eventType || "WEDDING",
@@ -232,7 +244,8 @@ export function publicInvitationToDraft(invitation, media) {
     showDressCode: content.showDressCode ?? design.showDressCode ?? enabled.dressCode,
     showParty: content.showParty ?? design.showParty ?? enabled.party,
     showFaq: content.showFaq ?? design.showFaq ?? enabled.faq,
-    coverImage: mediaCover || invitation?.coverUrl || invitation?.media?.coverImage?.fileUrl || content.coverImage || invitation?.templateThumbnailUrl || "",
+    coverImage: restoredPalacePhoto ? PALACE_OPENING_PHOTO
+      : mediaCover || invitation?.coverUrl || invitation?.media?.coverImage?.fileUrl || content.coverImage || invitation?.templateThumbnailUrl || "",
     couplePhoto: content.couplePhoto || mediaCover || invitation?.coverUrl || invitation?.media?.coverImage?.fileUrl || (content.coverImage && content.coverImage !== invitation?.templateThumbnailUrl ? content.coverImage : "") || "",
     coverFocalPoint: content.coverFocalPoint || design.coverFocalPoint || "center",
     invitationImage: content.invitationImage || design.invitationImage || "",
@@ -260,6 +273,7 @@ export function publicInvitationToDraft(invitation, media) {
       : (Array.isArray(content.gallery)
         ? content.gallery.map(normalizeGalleryItem).filter(Boolean)
         : savedGallery),
+    musicTrackId: content.musicTrackId ?? design.musicTrackId ?? "",
     music: mediaMusic || (content.musicUrl ?? content.music ?? design.musicUrl) || null,
     openingVideo: reconstructedOpeningVideo,
     openingVideoEnabled,
@@ -354,6 +368,7 @@ export function draftToInvitationPayload(draft, backendTemplateId) {
     showFaq: draft?.showFaq,
     gallery: serializableGallery(draft?.gallery || []),
     coverImage,
+    musicTrackId: draft?.musicTrackId,
     music: publicMediaRef(draft?.music),
     openingVideo: draft?.openingVideoEnabled === false ? null : publicMediaRef(draft?.openingVideo),
     opening: normalizeOpeningCopy(draft?.opening),

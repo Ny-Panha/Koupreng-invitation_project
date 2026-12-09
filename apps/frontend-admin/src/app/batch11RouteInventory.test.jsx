@@ -6,8 +6,9 @@ import App from "./App";
 
 it("reconciles admin routes including fullscreen editor guards and aliases", () => {
   const rows = inventoryRoutes(App(), "apps/frontend-admin/src/app/App.jsx");
-  expect(rows).toHaveLength(24);
-  expect(rows.filter(row => !["/login", "*"].includes(row.pattern))).toSatisfy(items => items.every(row => row.access === "admin"));
+  expect(rows).toHaveLength(31);
+  expect(rows.find(row => row.pattern === '/telegram/admin')?.access).toBe('public'); // Locked entry; backend independently verifies ADMIN identity.
+  expect(rows.filter(row => !["/login", "/telegram/admin", "*"].includes(row.pattern))).toSatisfy(items => items.every(row => row.access === "admin"));
   if (process.env.BATCH11_UPDATE_ROUTES) {
     mkdirSync("../../.cache/batch11", { recursive: true });
     writeFileSync("../../.cache/batch11/admin-routes.json", JSON.stringify(rows, null, 2));

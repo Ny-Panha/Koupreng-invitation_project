@@ -1,6 +1,8 @@
 import { useTemplateContinuation } from "./useTemplateContinuation";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Loader2 } from "lucide-react";
+import { BlurText, Magnet, SpotlightCard } from "@/shared/ui/vendor";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useToggle } from "../../shared/hooks/useToggle";
 import { useT } from "../../shared/i18n/useT";
@@ -8,6 +10,7 @@ import { useLanguageStore } from "../../stores/useLanguageStore";
 import authService from "@/features/auth/api/authApi";
 import SocialAuthButtons from "./components/SocialAuthButtons";
 import AuthLayout from "./components/AuthLayout";
+import { isAccountPasswordValid } from "./accountPasswordPolicy";
 import "./AuthPage.css";
 
 function Login() {
@@ -19,6 +22,11 @@ function Login() {
   const [showPassword, togglePassword] = useToggle();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [activationToken, setActivationToken] = useState(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [notice, setNotice] = useState("");
+  const newPasswordInput = useRef(null);
 
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -27,11 +35,49 @@ function Login() {
   const lang = useLanguageStore((state) => state.lang);
   const isKm = lang === "km";
   const redirectTo = useTemplateContinuation(searchParams);
+  const copy = (english, khmer) => isKm ? khmer : english;
+
+  useEffect(() => {
+    if (activationToken) newPasswordInput.current?.focus();
+  }, [activationToken]);
+
+  const endActivation = () => {
+    setActivationToken(null);
+    setPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    setError("");
+  };
+
+  const activate = async (event) => {
+    event.preventDefault();
+    if (loading) return;
+    if (!isAccountPasswordValid(newPassword) || new TextEncoder().encode(newPassword).length > 72) {
+      setError(copy("Use at least 8 characters with a letter and a number, up to 72 UTF-8 bytes.", "ប្រើយ៉ាងតិច ៨ តួអក្សរ ដោយមានអក្សរ និងលេខ។"));
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError(copy("The passwords do not match.", "ពាក្យសម្ងាត់មិនត្រូវគ្នាទេ។"));
+      return;
+    }
+    setError("");
+    setLoading(true);
+    try {
+      await authService.activatePassword(activationToken, password, newPassword);
+      endActivation();
+      setNotice(copy("Password changed. Sign in with your new password.", "បានប្តូរពាក្យសម្ងាត់។ ចូលដោយប្រើពាក្យសម្ងាត់ថ្មី។"));
+    } catch (err) {
+      setError(err.message || copy("Could not change your password.", "មិនអាចប្តូរពាក្យសម្ងាត់បានទេ។"));
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (loading) return;
     setError("");
+    setNotice("");
 
     if (!identifier.trim() || !password) {
       setError(auth("requiredFields"));
@@ -41,6 +87,10 @@ function Login() {
     setLoading(true);
     try {
       const authData = await authService.login(identifier.trim(), password);
+      if (authData.user?.mustChangePassword) {
+        setActivationToken(authData.accessToken);
+        return;
+      }
       login(authData);
       navigate(redirectTo, { replace: true });
     } catch (err) {
@@ -50,13 +100,45 @@ function Login() {
     }
   };
 
-  return (
-    <AuthLayout>
-      {/* Card */}
+  if (activationToken) return (
+    <AuthLayout variant="login">
       <div className="auth-card">
+        <div className="auth-header">
+          <h1 className="auth-title">{copy("Choose your password", "ជ្រើសរើសពាក្យសម្ងាត់")}</h1>
+          <p className="auth-subtitle">{copy("Replace your temporary password to activate your account.", "ប្តូរពាក្យសម្ងាត់បណ្ដោះអាសន្ន ដើម្បីដំណើរការគណនី។")}</p>
+        </div>
+        {error && <p id={errorId} role="alert" className="auth-error">{error}</p>}
+        <form className="auth-form" onSubmit={activate} aria-busy={loading}>
+          <div className="auth-field">
+            <label className="auth-label" htmlFor={passwordId}>{copy("New password", "ពាក្យសម្ងាត់ថ្មី")}</label>
+            <input id={passwordId} ref={newPasswordInput} className="auth-input" type="password" autoComplete="new-password"
+              value={newPassword} onChange={(event) => setNewPassword(event.target.value)} minLength={8} maxLength={72} required />
+          </div>
+          <div className="auth-field">
+            <label className="auth-label" htmlFor={emailId}>{copy("Confirm new password", "បញ្ជាក់ពាក្យសម្ងាត់ថ្មី")}</label>
+            <input id={emailId} className="auth-input" type="password" autoComplete="new-password"
+              value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} maxLength={72} required />
+          </div>
+          <button className="auth-submit" type="submit" disabled={loading}>
+            {loading ? copy("Saving…", "កំពុងរក្សាទុក…") : copy("Set password", "កំណត់ពាក្យសម្ងាត់")}
+          </button>
+          <button className="auth-footer-link" type="button" disabled={loading} onClick={endActivation}>
+            {copy("Back to sign in", "ត្រឡប់ទៅចូលគណនី")}
+          </button>
+        </form>
+      </div>
+    </AuthLayout>
+  );
+
+  return (
+    <AuthLayout variant="login">
+      {/* Card */}
+      <SpotlightCard className="auth-card">
         {/* Header */}
         <div className="auth-header">
-          <h1 className="auth-title">{auth("loginTitle")}</h1>
+          <h1 className="auth-title">
+            <BlurText text={auth("loginTitle")} trigger="mount" />
+          </h1>
           <p className="auth-subtitle">{auth("loginSubtitle")}</p>
         </div>
 
@@ -65,6 +147,7 @@ function Login() {
             {error}
           </p>
         )}
+        {notice && <p role="status" className="auth-subtitle">{notice}</p>}
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="auth-form" aria-busy={loading}>
@@ -169,9 +252,12 @@ function Login() {
           </div>
 
           {/* Submit */}
-          <button type="submit" className="auth-submit" disabled={loading}>
-            {loading ? auth("signingIn") : auth("signIn")}
-          </button>
+          <Magnet className="auth-submit-magnet" strength={0.14} maxOffset={5} disabled={loading}>
+            <button type="submit" className="auth-submit" disabled={loading}>
+              {loading && <Loader2 size={16} className="auth-btn-spinner" aria-hidden="true" />}
+              <span>{loading ? auth("signingIn") : auth("signIn")}</span>
+            </button>
+          </Magnet>
         </form>
 
         {/* Divider */}
@@ -201,7 +287,7 @@ function Login() {
             {nav("register")}
           </Link>
         </p>
-      </div>
+      </SpotlightCard>
     </AuthLayout>
   );
 }

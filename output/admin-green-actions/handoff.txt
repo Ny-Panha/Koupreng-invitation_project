@@ -1,0 +1,42 @@
+Admin green primary actions — 25 November 2026
+
+Changed the legacy orange primary button style to the same semantic colors as
+the dashboard View reports button: #2e433a with white text in light mode, and
+the existing accessible green action pair in dark mode. Removed the gradient
+and orange glow. New Package, primary create/save actions and filled action
+buttons in the template editor/gallery, time picker, QA notes and report print
+toolbar use this treatment. Existing shared primary controls inherit it.
+Destructive monitor reset retains the danger style. Status/warning indicators,
+invitation artwork, prices, entitlements, routes and behavior are unchanged.
+
+Files changed for this request:
+- apps/frontend-admin/src/styles/index.css
+- features/packages/AdminPackagesFeature.jsx
+- features/notifications/AdminNotificationsFeature.jsx
+- features/api-monitor/ApiMonitorFeature.jsx
+- features/api-monitor/QaSessionBar.jsx
+- features/templates/AdminTemplateEditFeature.jsx
+- features/templates/AdminTemplatesFeature.jsx
+- features/templates/components/TemplateGallerySection.jsx
+- shared/ui/TimePicker.jsx
+Feature/shared paths above are relative to apps/frontend-admin/src.
+
+Commands and results:
+- npm --prefix apps/frontend-admin test -- src/shared/ui/AdminUI.test.jsx src/features/features.test.jsx src/features/api-monitor/QaSessionBar.test.jsx
+  PASS: 3 files, 14 tests, 2.20s. Log: tests.log.
+- npm --prefix apps/frontend-admin run build
+  PASS: exit 0, Vite 1.06s. Log: build.log.
+- npm --prefix apps/frontend-admin run lint
+  PASS: exit 0, full admin ESLint. Log: lint.log.
+- node output/admin-green-actions/check.cjs
+  PASS: 8 English/Khmer, light/dark, 1440/390px combinations. Computed New
+  Package background/text colors exactly match View reports; background image
+  and shadow are none. The creation drawer opens. Scoped axe checks on primary
+  actions have zero violations; danger colors remain distinct.
+- git diff --check
+  PASS.
+
+Evidence: before-packages.png, after-*.png, drawer-*.png and results.json.
+Light desktop screenshot visually inspected. Browser authentication/API data
+were fixtures; no real package or financial mutation was performed. No live
+backend/device certification, commit, push or deployment is claimed.

@@ -1,0 +1,226 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Koupreng System Architecture — Conceptual Overview">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#0D1117"/>
+      <stop offset="100%" style="stop-color:#111827"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#B8963E"/>
+      <stop offset="50%" style="stop-color:#D4AF37"/>
+      <stop offset="100%" style="stop-color:#C9A227"/>
+    </linearGradient>
+    <linearGradient id="green-box" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#065F46"/>
+      <stop offset="100%" style="stop-color:#047857"/>
+    </linearGradient>
+    <linearGradient id="blue-box" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#1E3A5F"/>
+      <stop offset="100%" style="stop-color:#1A4A8A"/>
+    </linearGradient>
+    <linearGradient id="purple-box" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#3B1A5F"/>
+      <stop offset="100%" style="stop-color:#4C1D95"/>
+    </linearGradient>
+    <linearGradient id="orange-box" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#7C2D12"/>
+      <stop offset="100%" style="stop-color:#9A3412"/>
+    </linearGradient>
+    <linearGradient id="teal-box" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#164E63"/>
+      <stop offset="100%" style="stop-color:#0E7490"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M0,1 L8,4 L0,7 Z" fill="#D4AF37" opacity="0.7"/>
+    </marker>
+    <filter id="card-shadow">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#00000060"/>
+    </filter>
+    <clipPath id="rounded-arch">
+      <rect width="960" height="540" rx="12" ry="12"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#rounded-arch)">
+    <rect width="960" height="540" fill="url(#bg)"/>
+
+    <!-- Border -->
+    <rect x="0" y="0" width="960" height="540" fill="none" stroke="#D4AF37" stroke-width="1.5" opacity="0.4" rx="12"/>
+    <rect x="0" y="0" width="960" height="2" fill="url(#gold)"/>
+    <rect x="0" y="538" width="960" height="2" fill="url(#gold)"/>
+
+    <!-- Title -->
+    <text x="480" y="36" font-family="Georgia, serif" font-size="17" font-weight="600" fill="#D4AF37" text-anchor="middle" letter-spacing="2">KOUPRENG — SYSTEM ARCHITECTURE</text>
+    <text x="480" y="55" font-family="-apple-system, Arial, sans-serif" font-size="11" fill="#6B7280" text-anchor="middle" letter-spacing="1">CONCEPTUAL OVERVIEW · PUBLIC-SAFE REPRESENTATION</text>
+    <line x1="200" y1="66" x2="760" y2="66" stroke="#D4AF37" stroke-width="0.5" opacity="0.4"/>
+
+    <!-- ========= ROW 1: CLIENT LAYER ========= -->
+    <text x="90" y="98" font-family="-apple-system, Arial, sans-serif" font-size="10" fill="#6B7280" letter-spacing="2">CLIENT LAYER</text>
+
+    <!-- Guest / Public User -->
+    <rect x="30" y="108" width="120" height="72" rx="8" fill="url(#green-box)" filter="url(#card-shadow)"/>
+    <rect x="30" y="108" width="120" height="72" rx="8" fill="none" stroke="#6EE7B7" stroke-width="1" opacity="0.6"/>
+    <text x="90" y="135" font-family="-apple-system, Arial, sans-serif" font-size="22" text-anchor="middle" fill="#6EE7B7">👤</text>
+    <text x="90" y="155" font-family="-apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#D1FAE5" text-anchor="middle">Guest</text>
+    <text x="90" y="170" font-family="-apple-system, Arial, sans-serif" font-size="9.5" fill="#A7F3D0" text-anchor="middle">RSVP · Wishes · QR</text>
+
+    <!-- Event Host -->
+    <rect x="175" y="108" width="120" height="72" rx="8" fill="url(#blue-box)" filter="url(#card-shadow)"/>
+    <rect x="175" y="108" width="120" height="72" rx="8" fill="none" stroke="#93C5FD" stroke-width="1" opacity="0.6"/>
+    <text x="235" y="135" font-family="-apple-system, Arial, sans-serif" font-size="22" text-anchor="middle" fill="#93C5FD">🎪</text>
+    <text x="235" y="155" font-family="-apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#DBEAFE" text-anchor="middle">Event Host</text>
+    <text x="235" y="170" font-family="-apple-system, Arial, sans-serif" font-size="9.5" fill="#BFDBFE" text-anchor="middle">Events · Invitations</text>
+
+    <!-- Admin -->
+    <rect x="320" y="108" width="120" height="72" rx="8" fill="url(#purple-box)" filter="url(#card-shadow)"/>
+    <rect x="320" y="108" width="120" height="72" rx="8" fill="none" stroke="#C4B5FD" stroke-width="1" opacity="0.6"/>
+    <text x="380" y="135" font-family="-apple-system, Arial, sans-serif" font-size="22" text-anchor="middle" fill="#C4B5FD">🛡</text>
+    <text x="380" y="155" font-family="-apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#EDE9FE" text-anchor="middle">Administrator</text>
+    <text x="380" y="170" font-family="-apple-system, Arial, sans-serif" font-size="9.5" fill="#DDD6FE" text-anchor="middle">Platform · Templates</text>
+
+    <!-- Mobile -->
+    <rect x="465" y="108" width="120" height="72" rx="8" fill="#1A2A1A" filter="url(#card-shadow)"/>
+    <rect x="465" y="108" width="120" height="72" rx="8" fill="none" stroke="#86EFAC" stroke-width="1" opacity="0.6"/>
+    <text x="525" y="135" font-family="-apple-system, Arial, sans-serif" font-size="22" text-anchor="middle" fill="#86EFAC">📱</text>
+    <text x="525" y="155" font-family="-apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#DCFCE7" text-anchor="middle">Mobile Web</text>
+    <text x="525" y="170" font-family="-apple-system, Arial, sans-serif" font-size="9.5" fill="#BBF7D0" text-anchor="middle">Responsive · PWA</text>
+
+    <!-- Telegram Bot -->
+    <rect x="610" y="108" width="120" height="72" rx="8" fill="url(#teal-box)" filter="url(#card-shadow)"/>
+    <rect x="610" y="108" width="120" height="72" rx="8" fill="none" stroke="#67E8F9" stroke-width="1" opacity="0.6"/>
+    <text x="670" y="135" font-family="-apple-system, Arial, sans-serif" font-size="22" text-anchor="middle" fill="#67E8F9">✈</text>
+    <text x="670" y="155" font-family="-apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#CFFAFE" text-anchor="middle">Telegram Bot</text>
+    <text x="670" y="170" font-family="-apple-system, Arial, sans-serif" font-size="9.5" fill="#A5F3FC" text-anchor="middle">Notifications · Alerts</text>
+
+    <!-- ========= CONNECTOR ARROWS (down from clients) ========= -->
+    <line x1="90" y1="180" x2="90" y2="218" stroke="#D4AF37" stroke-width="1" opacity="0.5" marker-end="url(#arrow)"/>
+    <line x1="235" y1="180" x2="235" y2="218" stroke="#D4AF37" stroke-width="1" opacity="0.5" marker-end="url(#arrow)"/>
+    <line x1="380" y1="180" x2="380" y2="218" stroke="#D4AF37" stroke-width="1" opacity="0.5" marker-end="url(#arrow)"/>
+    <line x1="525" y1="180" x2="525" y2="218" stroke="#D4AF37" stroke-width="1" opacity="0.5" marker-end="url(#arrow)"/>
+    <line x1="670" y1="180" x2="670" y2="218" stroke="#67E8F9" stroke-width="1" opacity="0.5" marker-end="url(#arrow)"/>
+
+    <!-- ========= ROW 2: FRONTEND / GATEWAY LAYER ========= -->
+    <text x="90" y="212" font-family="-apple-system, Arial, sans-serif" font-size="10" fill="#6B7280" letter-spacing="2">PRESENTATION LAYER</text>
+
+    <!-- Frontend User App -->
+    <rect x="30" y="222" width="230" height="68" rx="8" fill="#1A2535" filter="url(#card-shadow)"/>
+    <rect x="30" y="222" width="230" height="68" rx="8" fill="none" stroke="#60A5FA" stroke-width="1" opacity="0.7"/>
+    <text x="145" y="248" font-family="-apple-system, Arial, sans-serif" font-size="12" font-weight="600" fill="#93C5FD" text-anchor="middle">React 19 · Vite · Tailwind CSS</text>
+    <text x="145" y="264" font-family="-apple-system, Arial, sans-serif" font-size="10.5" fill="#6B7280" text-anchor="middle">Invitation Studio · Event Dashboard</text>
+    <text x="145" y="278" font-family="-apple-system, Arial, sans-serif" font-size="10.5" fill="#6B7280" text-anchor="middle">RSVP · Guest Check-in · Analytics</text>
+
+    <!-- Frontend Admin App -->
+    <rect x="280" y="222" width="210" height="68" rx="8" fill="#1E1A35" filter="url(#card-shadow)"/>
+    <rect x="280" y="222" width="210" height="68" rx="8" fill="none" stroke="#C4B5FD" stroke-width="1" opacity="0.7"/>
+    <text x="385" y="248" font-family="-apple-system, Arial, sans-serif" font-size="12" font-weight="600" fill="#C4B5FD" text-anchor="middle">React · Admin Panel</text>
+    <text x="385" y="264" font-family="-apple-system, Arial, sans-serif" font-size="10.5" fill="#6B7280" text-anchor="middle">Platform Management</text>
+    <text x="385" y="278" font-family="-apple-system, Arial, sans-serif" font-size="10.5" fill="#6B7280" text-anchor="middle">Templates · Subscriptions</text>
+
+    <!-- Telegram Service box -->
+    <rect x="510" y="222" width="230" height="68" rx="8" fill="#0E2228" filter="url(#card-shadow)"/>
+    <rect x="510" y="222" width="230" height="68" rx="8" fill="none" stroke="#22D3EE" stroke-width="1" opacity="0.6"/>
+    <text x="625" y="248" font-family="-apple-system, Arial, sans-serif" font-size="12" font-weight="600" fill="#67E8F9" text-anchor="middle">Telegram Bot Service</text>
+    <text x="625" y="264" font-family="-apple-system, Arial, sans-serif" font-size="10.5" fill="#6B7280" text-anchor="middle">Bilingual Notifications</text>
+    <text x="625" y="278" font-family="-apple-system, Arial, sans-serif" font-size="10.5" fill="#6B7280" text-anchor="middle">RSVP Alerts · Event Updates</text>
+
+    <!-- Arrows down -->
+    <line x1="145" y1="290" x2="145" y2="324" stroke="#D4AF37" stroke-width="1" opacity="0.5" marker-end="url(#arrow)"/>
+    <line x1="385" y1="290" x2="385" y2="324" stroke="#D4AF37" stroke-width="1" opacity="0.5" marker-end="url(#arrow)"/>
+    <line x1="625" y1="290" x2="625" y2="324" stroke="#67E8F9" stroke-width="1" opacity="0.4" marker-end="url(#arrow)"/>
+
+    <!-- ========= ROW 3: BACKEND LAYER ========= -->
+    <text x="90" y="318" font-family="-apple-system, Arial, sans-serif" font-size="10" fill="#6B7280" letter-spacing="2">APPLICATION LAYER</text>
+
+    <!-- Backend API -->
+    <rect x="30" y="328" width="500" height="80" rx="8" fill="#1C2412" filter="url(#card-shadow)"/>
+    <rect x="30" y="328" width="500" height="80" rx="8" fill="none" stroke="#6EE7B7" stroke-width="1" opacity="0.7"/>
+    <text x="280" y="354" font-family="-apple-system, Arial, sans-serif" font-size="13" font-weight="600" fill="#A7F3D0" text-anchor="middle">Spring Boot 4 · Java 25 · REST API</text>
+    <!-- Services row -->
+    <text x="80" y="376" font-family="-apple-system, Arial, sans-serif" font-size="10" fill="#6B7280" text-anchor="middle">Auth &amp; Security</text>
+    <text x="180" y="376" font-family="-apple-system, Arial, sans-serif" font-size="10" fill="#6B7280" text-anchor="middle">Events &amp; Invitations</text>
+    <text x="280" y="376" font-family="-apple-system, Arial, sans-serif" font-size="10" fill="#6B7280" text-anchor="middle">Guest Management</text>
+    <text x="380" y="376" font-family="-apple-system, Arial, sans-serif" font-size="10" fill="#6B7280" text-anchor="middle">Payments</text>
+    <text x="470" y="376" font-family="-apple-system, Arial, sans-serif" font-size="10" fill="#6B7280" text-anchor="middle">Templates</text>
+    <!-- Mini dividers -->
+    <line x1="123" y1="366" x2="123" y2="386" stroke="#6B7280" stroke-width="0.5" opacity="0.4"/>
+    <line x1="225" y1="366" x2="225" y2="386" stroke="#6B7280" stroke-width="0.5" opacity="0.4"/>
+    <line x1="325" y1="366" x2="325" y2="386" stroke="#6B7280" stroke-width="0.5" opacity="0.4"/>
+    <line x1="420" y1="366" x2="420" y2="386" stroke="#6B7280" stroke-width="0.5" opacity="0.4"/>
+    <text x="280" y="398" font-family="-apple-system, Arial, sans-serif" font-size="10" fill="#374151" text-anchor="middle">Spring Security · Spring Data JPA · Flyway · OAuth2 Resource Server</text>
+
+    <!-- Telegram service connecting to backend -->
+    <rect x="550" y="328" width="175" height="80" rx="8" fill="#0E2228" filter="url(#card-shadow)"/>
+    <rect x="550" y="328" width="175" height="80" rx="8" fill="none" stroke="#22D3EE" stroke-width="1" opacity="0.5"/>
+    <text x="637" y="354" font-family="-apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#67E8F9" text-anchor="middle">Telegram API</text>
+    <text x="637" y="372" font-family="-apple-system, Arial, sans-serif" font-size="10" fill="#6B7280" text-anchor="middle">Webhook Integration</text>
+    <text x="637" y="388" font-family="-apple-system, Arial, sans-serif" font-size="10" fill="#6B7280" text-anchor="middle">Bot Framework</text>
+
+    <!-- ========= ROW 4: DATA / SERVICES LAYER ========= -->
+    <!-- Connecting arrows -->
+    <line x1="280" y1="408" x2="280" y2="440" stroke="#D4AF37" stroke-width="1" opacity="0.5" marker-end="url(#arrow)"/>
+    <line x1="637" y1="408" x2="637" y2="440" stroke="#67E8F9" stroke-width="1" opacity="0.4" marker-end="url(#arrow)"/>
+
+    <text x="90" y="434" font-family="-apple-system, Arial, sans-serif" font-size="10" fill="#6B7280" letter-spacing="2">DATA &amp; SERVICES LAYER</text>
+
+    <!-- MySQL -->
+    <rect x="30" y="444" width="140" height="68" rx="8" fill="url(#orange-box)" filter="url(#card-shadow)"/>
+    <rect x="30" y="444" width="140" height="68" rx="8" fill="none" stroke="#FED7AA" stroke-width="1" opacity="0.6"/>
+    <text x="100" y="468" font-family="-apple-system, Arial, sans-serif" font-size="20" text-anchor="middle" fill="#FED7AA">🗄</text>
+    <text x="100" y="488" font-family="-apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#FFEDD5" text-anchor="middle">MySQL 8</text>
+    <text x="100" y="502" font-family="-apple-system, Arial, sans-serif" font-size="9.5" fill="#FED7AA" text-anchor="middle">Primary Data Store</text>
+
+    <!-- Redis -->
+    <rect x="190" y="444" width="130" height="68" rx="8" fill="#3B1A14" filter="url(#card-shadow)"/>
+    <rect x="190" y="444" width="130" height="68" rx="8" fill="none" stroke="#FCA5A5" stroke-width="1" opacity="0.6"/>
+    <text x="255" y="468" font-family="-apple-system, Arial, sans-serif" font-size="20" text-anchor="middle" fill="#FCA5A5">⚡</text>
+    <text x="255" y="488" font-family="-apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#FEE2E2" text-anchor="middle">Redis Cache</text>
+    <text x="255" y="502" font-family="-apple-system, Arial, sans-serif" font-size="9.5" fill="#FCA5A5" text-anchor="middle">Sessions · Cache</text>
+
+    <!-- Payment -->
+    <rect x="340" y="444" width="130" height="68" rx="8" fill="#1A2635" filter="url(#card-shadow)"/>
+    <rect x="340" y="444" width="130" height="68" rx="8" fill="none" stroke="#93C5FD" stroke-width="1" opacity="0.6"/>
+    <text x="405" y="468" font-family="-apple-system, Arial, sans-serif" font-size="20" text-anchor="middle" fill="#93C5FD">💳</text>
+    <text x="405" y="488" font-family="-apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#DBEAFE" text-anchor="middle">Payment Service</text>
+    <text x="405" y="502" font-family="-apple-system, Arial, sans-serif" font-size="9.5" fill="#BFDBFE" text-anchor="middle">ABA PayWay</text>
+
+    <!-- Mail -->
+    <rect x="490" y="444" width="120" height="68" rx="8" fill="#222" filter="url(#card-shadow)"/>
+    <rect x="490" y="444" width="120" height="68" rx="8" fill="none" stroke="#6B7280" stroke-width="1" opacity="0.4"/>
+    <text x="550" y="468" font-family="-apple-system, Arial, sans-serif" font-size="20" text-anchor="middle" fill="#9CA3AF">✉</text>
+    <text x="550" y="488" font-family="-apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#D1D5DB" text-anchor="middle">Email Service</text>
+    <text x="550" y="502" font-family="-apple-system, Arial, sans-serif" font-size="9.5" fill="#9CA3AF" text-anchor="middle">Notifications</text>
+
+    <!-- CI/CD Box (right side) -->
+    <rect x="740" y="108" width="195" height="404" rx="8" fill="#141414" filter="url(#card-shadow)"/>
+    <rect x="740" y="108" width="195" height="404" rx="8" fill="none" stroke="#D4AF37" stroke-width="1" opacity="0.4" stroke-dasharray="6,4"/>
+    <text x="837" y="132" font-family="-apple-system, Arial, sans-serif" font-size="10" fill="#D4AF37" text-anchor="middle" letter-spacing="2">PLATFORM</text>
+
+    <!-- Docker -->
+    <rect x="755" y="142" width="165" height="52" rx="6" fill="#0F1E3A"/>
+    <text x="837" y="162" font-family="-apple-system, Arial, sans-serif" font-size="20" text-anchor="middle" fill="#60A5FA">◈</text>
+    <text x="837" y="182" font-family="-apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#93C5FD" text-anchor="middle">Docker Compose</text>
+
+    <!-- GitHub Actions -->
+    <rect x="755" y="210" width="165" height="52" rx="6" fill="#1A1A2E"/>
+    <text x="837" y="230" font-family="-apple-system, Arial, sans-serif" font-size="20" text-anchor="middle" fill="#C4B5FD">▶</text>
+    <text x="837" y="250" font-family="-apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#DDD6FE" text-anchor="middle">GitHub Actions CI</text>
+
+    <!-- CodeQL -->
+    <rect x="755" y="278" width="165" height="52" rx="6" fill="#1E1428"/>
+    <text x="837" y="298" font-family="-apple-system, Arial, sans-serif" font-size="20" text-anchor="middle" fill="#E879F9">🔍</text>
+    <text x="837" y="318" font-family="-apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#F5D0FE" text-anchor="middle">CodeQL · Gitleaks</text>
+
+    <!-- Vitest + Playwright -->
+    <rect x="755" y="346" width="165" height="52" rx="6" fill="#12201A"/>
+    <text x="837" y="366" font-family="-apple-system, Arial, sans-serif" font-size="20" text-anchor="middle" fill="#6EE7B7">✓</text>
+    <text x="837" y="386" font-family="-apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#A7F3D0" text-anchor="middle">Vitest · Playwright</text>
+
+    <!-- Dependabot -->
+    <rect x="755" y="414" width="165" height="52" rx="6" fill="#1A1E12"/>
+    <text x="837" y="434" font-family="-apple-system, Arial, sans-serif" font-size="20" text-anchor="middle" fill="#86EFAC">🤖</text>
+    <text x="837" y="454" font-family="-apple-system, Arial, sans-serif" font-size="11" font-weight="600" fill="#DCFCE7" text-anchor="middle">Dependabot</text>
+
+    <!-- Footer legend -->
+    <line x1="30" y1="526" x2="720" y2="526" stroke="#D4AF37" stroke-width="0.5" opacity="0.3"/>
+    <text x="480" y="537" font-family="-apple-system, Arial, sans-serif" font-size="9.5" fill="#374151" text-anchor="middle">Conceptual overview only · Internal hostnames, credentials and infrastructure details are not disclosed · © Koupreng</text>
+  </g>
+</svg>

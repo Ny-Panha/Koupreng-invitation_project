@@ -1,0 +1,13 @@
+
+> frontend-admin@0.0.0 test
+> vitest run src/features/users src/features/features.test.jsx
+
+
+ RUN  v4.1.11 D:/sana/Koupreng-invitation_project/apps/frontend-admin
+
+
+ Test Files  3 passed (3)
+      Tests  21 passed (21)
+   Start at  08:55:23
+   Duration  18.22s (transform 1.60s, setup 18.72s, import 5.75s, tests 1.99s, environment 23.61s)
+

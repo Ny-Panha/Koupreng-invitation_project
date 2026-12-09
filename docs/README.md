@@ -4,6 +4,8 @@ The retained [UX/UI master scope](uxui/MASTER_SCOPE.md) describes the 27-phase p
 
 Start with [repository guidance](../AGENTS.md), the [skill router](../.agents/ROUTER.md), the [skill index](../.agents/SKILLS_INDEX.md), and the [Codex workflow](../CODEX.md).
 
+For a fresh Windows checkout, follow [team local setup](development/TEAM_LOCAL_SETUP.md). [Local stack runner](../run-local-stack.ps1).
+
 Current owner-dashboard work has two evidence packages:
 
 - [Gemini Phase 12.1 handoff](uxui/phase12-1-gemini-owner-dashboard-2026-11-19/README.md).

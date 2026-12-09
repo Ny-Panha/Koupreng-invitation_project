@@ -11,8 +11,9 @@ import TemplateReveal from "../shared/TemplateReveal";
  * "Use this template" routes the visitor into the real flow, so no RSVP logic
  * is duplicated here.
  */
-const TemplateRsvp = forwardRef(function TemplateRsvp({ useTemplateLink }, ref) {
-    const lang = useLanguageStore((state) => state.lang);
+const TemplateRsvp = forwardRef(function TemplateRsvp({ useTemplateLink, language }, ref) {
+    const currentLanguage = useLanguageStore((state) => state.lang);
+    const lang = language || currentLanguage;
 
     return (
         <section className="tx-section tx-rsvp" data-tx-section="rsvp" aria-labelledby="tx-rsvp-title" ref={ref}>
@@ -26,7 +27,7 @@ const TemplateRsvp = forwardRef(function TemplateRsvp({ useTemplateLink }, ref) 
                         <p className="tx-section__lead">
                             {lang === "en"
                                 ? "Demo only. These sample fields do not send or save a response. Guests RSVP on your published invitation."
-                                : "នេះជាគំរូបង្ហាញប៉ុណ្ណោះ។ ព័ត៌មាននេះមិនត្រូវបានផ្ញើ ឬរក្សាទុកទេ។ ភ្ញៀវឆ្លើយតបនៅលើសន្លឹកការដែលបានផ្សព្វផ្សាយ។"}
+                                : "នេះជាគំរូបង្ហាញប៉ុណ្ណោះ។ ព័ត៌មាននេះមិនត្រូវបានផ្ញើ ឬរក្សាទុកទេ។ ភ្ញៀវឆ្លើយតបនៅលើធៀបអញ្ជើញដែលបានផ្សាយ។"}
                         </p>
                     </TemplateReveal>
                 </header>

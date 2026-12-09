@@ -1,0 +1,20 @@
+Remove admin breadcrumb — 26 November 2026
+
+Removed the shared Workspace / current-page breadcrumb row from AdminLayout,
+including unused routing imports, current-page lookup and breadcrumb CSS.
+The earlier New Template disabled-state change is preserved.
+
+Verification:
+- npm --prefix apps/frontend-admin run build
+  PASS: exit 0, Vite 1.16s. Log: build.log.
+- npm --prefix apps/frontend-admin test -- src/layouts/AdminLayout.test.jsx
+  PASS: 1 file, 4 tests, 1.86s.
+- node node_modules/eslint/bin/eslint.js src/layouts/AdminLayout.jsx
+  PASS: exit 0, working directory apps/frontend-admin.
+- git diff --check: PASS.
+- Chromium fixture check: breadcrumb absent, eight navigation destinations
+  present and no overflow in English/Khmer at 1440px and 390px.
+  Evidence: en-1440.png, en-390.png, km-1440.png, km-390.png.
+
+Only AdminLayout.jsx and AdminLayout.css changed for this request. No routes,
+authorization or API behavior changed. No commit, push or deployment performed.

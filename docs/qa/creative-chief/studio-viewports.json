@@ -1,0 +1,86 @@
+[
+  {
+    "surface": "creation",
+    "width": 360,
+    "height": 800,
+    "overflow": 0
+  },
+  {
+    "surface": "creation",
+    "width": 390,
+    "height": 844,
+    "overflow": 0
+  },
+  {
+    "surface": "creation",
+    "width": 430,
+    "height": 932,
+    "overflow": 0
+  },
+  {
+    "surface": "creation",
+    "width": 768,
+    "height": 1024,
+    "overflow": 0
+  },
+  {
+    "surface": "creation",
+    "width": 1024,
+    "height": 768,
+    "overflow": 0
+  },
+  {
+    "surface": "creation",
+    "width": 1440,
+    "height": 900,
+    "overflow": 0
+  },
+  {
+    "surface": "creation",
+    "width": 1920,
+    "height": 1080,
+    "overflow": 0
+  },
+  {
+    "surface": "editor",
+    "width": 360,
+    "height": 800,
+    "overflow": 0
+  },
+  {
+    "surface": "editor",
+    "width": 390,
+    "height": 844,
+    "overflow": 0
+  },
+  {
+    "surface": "editor",
+    "width": 430,
+    "height": 932,
+    "overflow": 0
+  },
+  {
+    "surface": "editor",
+    "width": 768,
+    "height": 1024,
+    "overflow": 0
+  },
+  {
+    "surface": "editor",
+    "width": 1024,
+    "height": 768,
+    "overflow": 0
+  },
+  {
+    "surface": "editor",
+    "width": 1440,
+    "height": 900,
+    "overflow": 0
+  },
+  {
+    "surface": "editor",
+    "width": 1920,
+    "height": 1080,
+    "overflow": 0
+  }
+]

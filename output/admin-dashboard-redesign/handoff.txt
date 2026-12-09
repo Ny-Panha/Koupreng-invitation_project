@@ -1,0 +1,157 @@
+Admin dashboard cleanup — 25 November 2026
+
+Latest correction: restored the original tall sidebar (96px from the top,
+24px from the bottom) and distributed all eight features evenly through it.
+This supersedes the compact-height spacing change below.
+- npm --prefix apps/frontend-admin run build
+  PASS: exit 0, Vite 887ms. Log: even-sidebar-build.log.
+- Chromium geometry/keyboard checks at 1440px wide, 900/720/600/390px high:
+  PASS. Equal gaps within subpixel rounding; equal 13px end padding when all
+  features fit. Short screens retain scrolling and access to the last item.
+- git diff --check: PASS.
+- Latest evidence: even-tall-sidebar-{900,720,600,390}.png. 720px visually checked.
+
+Latest follow-up: balanced the sidebar spacing. It now fits the eight icons,
+with 8px gaps and equal 13px top/bottom insets, instead of stretching to the
+bottom of the screen. A maximum viewport-based height retains scrolling on
+short displays, including keyboard access to the last destination.
+- npm --prefix apps/frontend-admin run build
+  PASS: exit 0, Vite 772ms. Log: dock-spacing-build.log.
+- Chromium geometry/keyboard check at 1440px wide and 900/600/390px high:
+  PASS. Natural dock height 434px; short-height cap 270px. All links keep
+  their 44px touch height; focus scrolls the last item into view.
+- Dock stays hidden at the existing 390px mobile width: PASS.
+- git diff --check: PASS.
+- Latest evidence: balanced-dock-{900,600,390}.png. Desktop visually inspected.
+
+Latest follow-up: removed the API monitor (terminal icon) and create-template
+(plus icon) shortcuts from both desktop and mobile admin navigation. The eight
+remaining destinations stay available. Underlying API monitor/template routes
+and authorization are unchanged.
+- npm --prefix apps/frontend-admin test -- src/layouts/AdminLayout.test.jsx
+  PASS: 1 file, 4 tests, 1.45s. Log: shortcut-removal-tests.log.
+- npm --prefix apps/frontend-admin run build
+  PASS: exit 0, Vite 871ms. Log: shortcut-removal-build.log.
+- node node_modules/eslint/bin/eslint.js src/layouts/components/AdminSidebar.jsx src/layouts/components/adminNavigation.js src/layouts/AdminLayout.test.jsx
+  PASS: exit 0, working directory apps/frontend-admin.
+- git diff --check: PASS.
+- Chromium: shortcuts absent, eight other destinations remain in English/Khmer,
+  desktop dock and mobile drawer. Evidence: shortcuts-removed-*.png.
+
+Latest follow-up: removed the workspace search trigger from the header and
+the search icon from the desktop dock, as requested. Removed their unused
+dialog, state, props and CSS. Existing mobile drawer navigation is preserved.
+Two tests for the removed dialog were retired; four relevant shell tests pass.
+Latest checks:
+- npm --prefix apps/frontend-admin test -- src/layouts/AdminLayout.test.jsx
+  PASS: 1 file, 4 tests, 1.41s. Log: search-removal-tests.log.
+- npm --prefix apps/frontend-admin run build
+  PASS: exit 0, Vite 841ms. Log: search-removal-build.log.
+- node node_modules/eslint/bin/eslint.js src/layouts/AdminLayout.jsx src/layouts/components/AdminHeader.jsx src/layouts/components/AdminSidebar.jsx src/layouts/AdminLayout.test.jsx
+  PASS: exit 0, working directory apps/frontend-admin.
+- git diff --check: PASS.
+- Chromium: both controls absent and no overflow in English/Khmer at 320/1440px.
+  Latest screenshots: search-removed-{en,km}-{320,1440}.png.
+The evidence below records the original redesign before this follow-up.
+
+Scope: /dashboard and the dashboard landing view. This is a focused UX update,
+not a completion claim for the full Phase 24 admin modernization program.
+Baseline revision: be5c9c7e2e2a587f5d6aae7594038880ce015a2e.
+
+Result
+- Four readable summary cards replace repeated totals, summary pills and ticker.
+- Receipts and operations use the same quiet surface, spacing and type system.
+- USD and KHR receipts remain separate. Payment and failed-payment counts are
+  retained under receipts; users, invitations, guests and templates remain visible.
+- Recent invitations and users are simple lists. Payment rows reflow on phones.
+- Reporting caveats remain available through keyboard-operable disclosure rows.
+- A single refresh action covers summary and analytics, stays disabled while
+  requests are pending, and retains verified records during refresh.
+- Initial, partial, stale-data, empty and denied states remain explicit.
+- Removed the extra second-by-second dashboard clock. The shell's clock remains.
+- Programmatic route focus on main remains; its full-workspace outline is
+  suppressed. Interactive focus indicators are preserved.
+- Existing routes, API calls, ADMIN boundary, money formatting and template
+  identities remain intact. No dependency manifests or backend files changed.
+
+Files
+- apps/frontend-admin/src/features/dashboard/AdminDashboardPage.jsx
+- apps/frontend-admin/src/features/dashboard/AdminDashboardPage.css (new)
+- apps/frontend-admin/src/features/dashboard/AdminDashboardPage.test.jsx (new)
+- dashboard/components/CoreMetricsBox.jsx
+- dashboard/components/AnimatedTrendChart.jsx
+- dashboard/components/ConversionHealthBox.jsx
+- dashboard/components/RecentInvitationsCard.jsx
+- dashboard/components/DashboardFacts.test.jsx
+- apps/frontend-admin/src/layouts/AdminLayout.css (non-interactive main focus)
+- Earlier login edits and unrelated untracked work were preserved.
+
+Evidence
+- before-light-{en,km}-{1440,390}.png: current-source baseline using API fixtures.
+- after-{light,dark}-{en,km}-{1440,1024,768,390,320,844}.png: 24 view checks.
+- final-light-en-1440.png and final-light-en-360.png: final markup screenshots.
+- refresh-pending.png, refresh-failed.png, partial-report-failure.png,
+  empty-activity.png: state evidence.
+- after-views.json and states-and-accessibility.json: detailed browser results.
+- Desktop English, mobile Khmer and dark desktop were visually inspected.
+
+Commands actually run and results
+1. npm --prefix apps/frontend-admin run build *> output/admin-dashboard-redesign/before-build.log
+   PASS, Vite 726ms. Source was unchanged when the baseline build was captured.
+2. node output/admin-dashboard-redesign/browser-check.cjs before
+   First attempt FAILED: locator.waitFor: Timeout 30000ms exceeded, waiting for
+   getByText('KP-20261125-0096', { exact: true }) to be visible.
+   at browser-check.cjs:62:69.
+   Harness route '**/api/**' intercepted frontend source modules under shared/api.
+   Restricted interception to http://127.0.0.1:5174/api/**. Retry PASS: 4 views.
+3. npm --prefix apps/frontend-admin test -- src/features/dashboard src/layouts/AdminLayout.test.jsx src/shared/hooks/useResource.test.jsx
+   PASS: 5 files, 23 tests. Initial run 2.87s; final run 2.10s, exit 0.
+   Final output: final-tests.log. Coverage includes retained snapshots, disabled
+   duplicate refresh, partial report failure, initial retry, authorization loss,
+   empty invitation records, truthful currency values, zero versus unknown counts,
+   shell behavior and shared request ownership.
+4. npm --prefix apps/frontend-admin run lint *> output/admin-dashboard-redesign/lint.log
+   PASS, exit 0. Full admin ESLint run.
+5. npm --prefix apps/frontend-admin run build *> output/admin-dashboard-redesign/after-build.log
+   PASS, Vite 1.40s.
+6. node output/admin-dashboard-redesign/browser-check.cjs after
+   PASS: 24 language/theme/viewport combinations, no horizontal overflow or
+   uncaught page errors. Sizes: 1440x1000, 1024x900, 768x1024, 390x844,
+   320x740 and short landscape 844x390. English/Khmer, light/dark, reduced motion.
+7. node output/admin-dashboard-redesign/state-check.cjs
+   Initial accessibility check FAILED with definition-list:
+   dl element has direct children that are not allowed: div > p.
+   AssertionError [ERR_ASSERTION]: 1 !== 0 at state-check.cjs:34:18.
+   Fixed metric descriptions to be inside dd; no content removed.
+8. node output/admin-dashboard-redesign/state-check.cjs *> output/admin-dashboard-redesign/accessibility-and-states.log
+   PASS: 8 full-page axe audits, 8 state checks. WCAG 2 A/AA, 2.1 AA and
+   2.2 AA tags; zero violations in English/Khmer, light/dark, 320/1440px.
+   Dashboard links/buttons/disclosure targets >=44x44; one h1; visible keyboard
+   focus and disclosure Enter interaction verified.
+   States: keyboard disclosure, pending refresh, refresh error/retry, partial
+   report failure, empty lists, initial error/retry, 403 data removal, anonymous
+   redirect to /login?next=%2Fdashboard.
+9. npm --prefix apps/frontend-admin run build *> output/admin-dashboard-redesign/final-build.log
+   PASS, exit 0, Vite 1.24s, after the semantic correction.
+10. Additional inline Node/Playwright check using browser-check.cjs fixtures:
+    PASS at 360, 600, 601, 899, 900, 1199, 1200 and 1440px. No horizontal overflow,
+    including both sides of changed responsive breakpoints.
+11. git diff --check
+    PASS.
+
+Measured build sizes (decimal kB, same local build toolchain)
+- Dashboard JavaScript: 33.09 -> 16.97 kB; gzip 7.61 -> 4.71 kB.
+- New dashboard CSS: 9.27 kB, gzip 2.00 kB.
+- Shared index CSS: 191.86 -> 185.00 kB; gzip 28.09 -> 27.45 kB.
+- No route-latency or Lighthouse improvement is claimed. The changed layout
+  adds no image payload or runtime library dependency.
+
+Limits and release
+- Browser data and authentication are fixtures. Live backend/database correctness
+  was not verified in this task. Fixtures are kept outside application source.
+- Chromium emulation only; physical devices, screen readers, Firefox and WebKit
+  were not exercised. Automated accessibility checks are not manual certification.
+- No migrations, financial mutations, commit, push or deployment performed.
+- Review at http://127.0.0.1:5174/dashboard with a real admin session.
+- Rollback is limited to the listed dashboard/layout changes; no data changes
+  require migration or recovery.

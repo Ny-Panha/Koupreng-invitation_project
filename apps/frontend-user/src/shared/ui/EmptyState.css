@@ -5,8 +5,8 @@
   justify-content: center;
   padding: 3rem 1.5rem;
   text-align: center;
-  background: var(--ws-surface, var(--brand-surface, #ffffff));
-  border: 1px dashed var(--ws-border-strong, var(--brand-border-strong, #d3ccf2));
+  background: var(--ui-theme-surface, var(--ws-surface, var(--brand-surface, #ffffff)));
+  border: 1px dashed var(--ui-theme-border-strong, var(--ws-border-strong, var(--brand-border-strong, #dcd4c6)));
   border-radius: var(--radius-xl, 20px);
   line-height: var(--leading-relaxed, 1.65);
   overflow-wrap: anywhere;
@@ -17,8 +17,8 @@
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background: var(--ws-gold-light, var(--brand-surface-3, #eae9f8));
-  color: var(--ws-gold, var(--brand-primary, #6b6bc4));
+  background: var(--ui-theme-accent-soft, rgba(195, 162, 107, 0.14));
+  color: var(--ui-theme-gold, var(--ws-gold, #b28d4f));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -48,15 +48,19 @@
   min-height: 44px;
   padding: 0.625rem 1.25rem;
   border-radius: var(--radius-md, 10px);
-  background: var(--ws-gold, var(--brand-primary, #6b6bc4));
-  color: var(--brand-on-primary, #ffffff);
+  background: var(--ui-theme-action, var(--ws-gold, #173128));
+  color: var(--ui-theme-on-action, var(--brand-on-primary, #ffffff));
   border: none;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background-color 160ms var(--ui-ease-out, ease), transform 140ms var(--ui-ease-out, ease);
 }
 
 .k-empty-action-btn:hover {
-  background: var(--ws-gold-dark, var(--brand-primary-hover, #5a55b3));
+  background: var(--ui-theme-action-hover, var(--ws-gold-dark, #10251e));
+}
+
+.k-empty-action-btn:active {
+  transform: scale(0.97);
 }
 
 .k-empty-description:last-child { margin-bottom: 0; }

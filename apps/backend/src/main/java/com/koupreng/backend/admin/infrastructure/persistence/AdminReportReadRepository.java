@@ -24,14 +24,27 @@ public class AdminReportReadRepository {
             if (filter.dimension().equals("activePeriod")) {
                 clauses.add("r.startDate < :toUtc AND (r.endDate IS NULL OR r.endDate > :fromUtc)");
             } else if (filter.dimension().equals("eventDate")) clauses.add("r.eventDate >= :fromDate AND r.eventDate < :toDate");
-            else clauses.add(filter.period("r." + filter.dimension()));
+            else clauses.add(filter.period("r." + dateColumn(filter.dimension())));
         }
         filter.filters().forEach((key, value) -> {
             if (key.equals("search")) {
                 var search = AdminReportCatalog.definition(definition.code()).columns().stream().filter(c -> c.type().equals("TEXT"))
                     .map(c -> "LOWER(COALESCE(r." + c.key() + ",'')) LIKE :keyword ESCAPE '!' ").collect(Collectors.joining(" OR "));
                 clauses.add("(" + search + ")");
-            } else clauses.add("r." + (key.equals("paymentType") ? "productType" : key) + " = :" + key);
+            } else {
+                clauses.add(switch (key) {
+                    case "eventType" -> "r.eventType = :eventType";
+                    case "status" -> "r.status = :status";
+                    case "moderationStatus" -> "r.moderationStatus = :moderationStatus";
+                    case "paymentType" -> "r.productType = :paymentType";
+                    case "paymentStatus" -> "r.paymentStatus = :paymentStatus";
+                    case "provider" -> "r.provider = :provider";
+                    case "source" -> "r.source = :source";
+                    case "currency" -> "r.currency = :currency";
+                    case "packageId" -> "r.packageId = :packageId";
+                    default -> throw new IllegalArgumentException("Unsupported report filter");
+                });
+            }
         });
         return String.join(" AND ", clauses);
     }
@@ -44,8 +57,14 @@ public class AdminReportReadRepository {
     public List<Map<String, Object>> rows(Definition definition, AdminReportFilter filter, long offset, int size) {
         var params = new HashMap<>(filter.parameters()); params.put("limit", size); params.put("offset", offset);
         String columns = definition.columns().stream().map(c -> "r." + c.key()).collect(Collectors.joining(","));
-        String order = " ORDER BY r." + filter.sort() + " " + filter.direction();
-        if (!filter.sort().equals("id")) order += ",r.id " + filter.direction();
+        String sortColumn = AdminReportCatalog.definition(definition.code()).columns().stream()
+                .filter(column -> column.key().equals(filter.sort()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Unsupported report sort column"))
+                .key();
+        String direction = "ASC".equals(filter.direction()) ? " ASC" : " DESC";
+        String order = " ORDER BY r." + sortColumn + direction;
+        if (!sortColumn.equals("id")) order += ",r.id" + direction;
         return jdbc.query("SELECT " + columns + source(definition, filter) + order + " LIMIT :limit OFFSET :offset", params,
             (rs, rowNumber) -> {
                 var row = new LinkedHashMap<String, Object>();
@@ -93,17 +112,25 @@ public class AdminReportReadRepository {
                 + "SUM(CASE WHEN status='PUBLISHED' THEN 1 ELSE 0 END) published, SUM(CASE WHEN status='DRAFT' THEN 1 ELSE 0 END) draft"
                 + source(definition, filter) + " GROUP BY eventType ORDER BY eventType", filter);
             var complete = new ArrayList<Map<String,Object>>();
-            for (String category : List.of("WEDDING","ENGAGEMENT","BIRTHDAY","ANNIVERSARY","CORPORATE","OTHER")) {
+            for (var eventType : com.koupreng.backend.invitation.domain.EventType.values()) {
+                String category = eventType.name();
                 var value = new LinkedHashMap<String,Object>(categories.stream().filter(c -> category.equals(c.get("category"))).findFirst().orElse(Map.of("category",category,"total",0L,"published",0L,"draft",0L)));
                 value.put("publishedRate",ratio(value.get("published"),value.get("total"))); complete.add(value);
             }
             result.put("eventCategoryBreakdown", complete);
         } else if (code.equals("users")) {
             result.put("accountStatuses", aggregates("SELECT status label,COUNT(*) count" + source(definition, filter) + " GROUP BY status", filter));
+            result.put("accountSources", aggregates("SELECT source label,COUNT(*) count" + source(definition, filter) + " GROUP BY source", filter));
             result.put("paidUsers", aggregates("SELECT COUNT(*) count" + source(definition, filter) + " AND allPaidPurchases>0", filter).getFirst().get("count"));
             result.put("noVerifiedReceiptUsers", aggregates("SELECT COUNT(*) count" + source(definition, filter) + " AND allPaidPurchases=0", filter).getFirst().get("count"));
         } else if (code.equals("subscriptions")) {
             result.put("activeStates", aggregates("SELECT activeState label,COUNT(*) count" + source(definition, filter) + " GROUP BY activeState", filter));
+            result.put("grantStates", aggregates("SELECT activeState label,COUNT(*) count" + source(definition, filter)
+                    + " AND source='ADMIN_GRANT' GROUP BY activeState", filter));
+            result.put("paidSubscriptions", aggregates("SELECT COUNT(*) count" + source(definition, filter)
+                    + " AND source='PAID_ORDER' AND paymentStatus='PAID'", filter).getFirst().get("count"));
+            result.put("complimentaryGrants", aggregates("SELECT COUNT(*) count" + source(definition, filter)
+                    + " AND source='ADMIN_GRANT'", filter).getFirst().get("count"));
             result.put("subscriptionTiers", aggregates("SELECT packageName tier,COUNT(*) activeSubscriptions" + source(definition, filter) + " AND activeState='ACTIVE' GROUP BY packageName", filter));
         } else if (code.equals("templates")) {
             result.put("categories", aggregates("SELECT category label,COUNT(*) count" + source(definition, filter) + " GROUP BY category", filter));
@@ -128,14 +155,26 @@ public class AdminReportReadRepository {
             return row;
         };
     }
-    public List<Map<String, Object>> monthly(Definition definition, AdminReportFilter filter, String dateColumn, String amount) {
+    private String dateColumn(String dimension) {
+        return switch (dimension) {
+            case "createdAt" -> "createdAt";
+            case "publishedAt" -> "publishedAt";
+            case "paidAt" -> "paidAt";
+            case "confirmedAt" -> "confirmedAt";
+            case "activityAt" -> "activityAt";
+            default -> throw new IllegalArgumentException("Unsupported report date column");
+        };
+    }
+
+    public List<Map<String, Object>> monthly(Definition definition, AdminReportFilter filter, String dimension, boolean sumReceipts) {
         // DATETIME columns are UTC. Add 7 hours before extracting calendar months;
         // Phnom Penh has no DST. H2 MySQL mode and MySQL 8 share DATEADD via TIMESTAMPADD.
+        String dateColumn = dateColumn(dimension);
         String month = "CONCAT(YEAR(TIMESTAMPADD(HOUR,7,r." + dateColumn + ")), '-', LPAD(MONTH(TIMESTAMPADD(HOUR,7,r." + dateColumn + ")),2,'0'))";
-        String extra = amount == null ? "" : ",r.currency currency,SUM(r." + amount + ") amount";
+        String extra = sumReceipts ? ",r.currency currency,SUM(r.confirmedReceipt) amount" : "";
         return aggregates("SELECT " + month + " period,COUNT(*) count" + extra + source(definition, filter)
-            + (amount == null ? "" : " AND r.reconciliationOutcome='MATCHED'")
-            + " GROUP BY " + month + (amount == null ? "" : ",r.currency") + " ORDER BY period", filter);
+            + (sumReceipts ? " AND r.reconciliationOutcome='MATCHED'" : "")
+            + " GROUP BY " + month + (sumReceipts ? ",r.currency" : "") + " ORDER BY period", filter);
     }
     public Map<String, Object> executive(AdminReportFilter filter) {
         var params = filter.parameters();

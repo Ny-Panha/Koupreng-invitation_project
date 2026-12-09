@@ -1,0 +1,79 @@
+/* Koupreng V10.2 — SILK OS Support Triage Split View */
+.support-workspace {
+  display: grid;
+  grid-template-columns: minmax(210px, 0.72fr) minmax(0, 2.2fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.support-queue-navigation {
+  overflow: hidden;
+  border: 1px solid var(--ka-border-default);
+  border-radius: var(--ui-radius-panel);
+  background: var(--ka-surface-1);
+  box-shadow: var(--ka-shadow-subtle);
+}
+
+.support-queue-navigation button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  color: var(--ka-text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--ka-dur-hover) var(--ka-ease-out), color var(--ka-dur-hover) var(--ka-ease-out);
+}
+
+.support-queue-navigation button + button {
+  border-block-start: 1px solid var(--ka-border-subtle);
+}
+
+.support-queue-navigation button:hover {
+  background: var(--ka-hover);
+}
+
+.support-queue-navigation button[aria-pressed="true"] {
+  box-shadow: inset 3px 0 var(--ka-accent);
+  background: var(--ka-accent-soft);
+  color: var(--ka-accent);
+  font-weight: 650;
+}
+
+.support-queue-navigation button:focus-visible {
+  outline-offset: -4px;
+}
+
+.support-queue-navigation strong {
+  font-family: var(--ui-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 800px) {
+  .support-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.support-case-list {
+  display: grid;
+}
+
+.support-case-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 12px 4px;
+  min-height: 58px;
+  border-block-start: 1px solid var(--ka-border-subtle);
+  font-size: 13px;
+}

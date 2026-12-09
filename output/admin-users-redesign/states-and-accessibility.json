@@ -1,0 +1,95 @@
+{
+  "accessibility": [
+    {
+      "name": "list/light/en/1440",
+      "violations": []
+    },
+    {
+      "name": "create/light/en/1440",
+      "violations": []
+    },
+    {
+      "name": "list/light/en/320",
+      "violations": []
+    },
+    {
+      "name": "create/light/en/320",
+      "violations": []
+    },
+    {
+      "name": "list/light/km/1440",
+      "violations": []
+    },
+    {
+      "name": "create/light/km/1440",
+      "violations": []
+    },
+    {
+      "name": "list/light/km/320",
+      "violations": []
+    },
+    {
+      "name": "create/light/km/320",
+      "violations": []
+    },
+    {
+      "name": "list/dark/en/1440",
+      "violations": []
+    },
+    {
+      "name": "create/dark/en/1440",
+      "violations": []
+    },
+    {
+      "name": "list/dark/en/320",
+      "violations": []
+    },
+    {
+      "name": "create/dark/en/320",
+      "violations": []
+    },
+    {
+      "name": "list/dark/km/1440",
+      "violations": []
+    },
+    {
+      "name": "create/dark/km/1440",
+      "violations": []
+    },
+    {
+      "name": "list/dark/km/320",
+      "violations": []
+    },
+    {
+      "name": "create/dark/km/320",
+      "violations": []
+    },
+    {
+      "name": "filtered empty state",
+      "violations": []
+    },
+    {
+      "name": "create error",
+      "violations": []
+    },
+    {
+      "name": "deactivate denied",
+      "violations": []
+    },
+    {
+      "name": "refresh failure retains list",
+      "violations": []
+    }
+  ],
+  "states": [
+    "Current account and master admin protected",
+    "Combined filters, empty state and clear filters",
+    "Email validity, password toggle, create error/retry, fixed ADMIN payload, pending guard and success refresh",
+    "Deactivate cancel, server rejection, confirmed deactivation and activation",
+    "Refresh error retains rows and retry recovers",
+    "Pagination and filter reset",
+    "Authorization loss removes protected list data"
+  ],
+  "fixtures": true,
+  "browser": "Chromium"
+}

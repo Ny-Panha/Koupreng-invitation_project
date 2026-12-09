@@ -1,0 +1,286 @@
+/* ==========================================================================
+   React Bits — Koupreng Silk Atelier Adaptation
+   Zero inline <style> tags; respects prefers-reduced-motion & Light/Obsidian Dark modes.
+   ========================================================================== */
+
+/* 1. BlurText & SplitText */
+.rb-blur-text,
+.rb-split-text {
+  display: inline;
+}
+
+.rb-split-line {
+  display: block;
+}
+
+.rb-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-block: 0.34em;
+  margin-block: -0.34em;
+}
+
+.rb-word-span {
+  display: inline-block;
+  will-change: transform, opacity, filter;
+}
+
+/* 2. ShinyText */
+.rb-shiny-text {
+  display: inline-block;
+  --rb-shiny-base: var(--kp-gold-ink, #8c6628);
+  --rb-shiny-highlight: #e2b866;
+  color: var(--rb-shiny-base);
+  background-image: linear-gradient(
+    115deg,
+    var(--rb-shiny-base) 0%,
+    var(--rb-shiny-base) 38%,
+    var(--rb-shiny-highlight) 50%,
+    var(--rb-shiny-base) 62%,
+    var(--rb-shiny-base) 100%
+  );
+  background-size: 240% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: rb-shiny-sweep var(--rb-shiny-speed, 5.5s) ease-in-out infinite;
+}
+
+:root[data-color-mode="dark"] .rb-shiny-text {
+  --rb-shiny-base: var(--ui-theme-gold-bright, #e8cc91);
+  --rb-shiny-highlight: #fff6db;
+}
+
+.auth-editorial-kicker .rb-shiny-text,
+.kp-plan-card--featured .rb-shiny-text,
+.kp-pricing-card--featured .rb-shiny-text {
+  --rb-shiny-base: #f0d79d;
+  --rb-shiny-highlight: #fff7e0;
+}
+
+.rb-shiny-text--disabled {
+  animation: none;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: inherit;
+}
+
+@keyframes rb-shiny-sweep {
+  0% {
+    background-position: 120% 0;
+  }
+  50%,
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+/* 3. SpotlightCard */
+.rb-spotlight-card {
+  position: relative;
+  overflow: hidden;
+  --rb-spotlight-x: 50%;
+  --rb-spotlight-y: 50%;
+  --rb-spotlight-color: rgba(140, 102, 40, 0.14);
+}
+
+:root[data-color-mode="dark"] .rb-spotlight-card {
+  --rb-spotlight-color: rgba(216, 184, 117, 0.16);
+}
+
+.rb-spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--rb-spotlight-x) var(--rb-spotlight-y),
+    var(--rb-spotlight-color),
+    transparent 65%
+  );
+  transition: opacity 280ms cubic-bezier(0.23, 1, 0.32, 1);
+  z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rb-spotlight-card:hover::before,
+  .rb-spotlight-card:focus-within::before {
+    opacity: 1;
+  }
+}
+
+.rb-spotlight-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* 4. TiltedCard */
+.rb-tilted-card {
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+.rb-tilted-card__inner {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.rb-tilted-card__glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--rb-glare-x, 50%) var(--rb-glare-y, 50%),
+    rgba(255, 250, 238, 0.22),
+    transparent 60%
+  );
+  transition: opacity 240ms cubic-bezier(0.23, 1, 0.32, 1);
+  z-index: 4;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rb-tilted-card:hover .rb-tilted-card__glare {
+    opacity: 1;
+  }
+}
+
+/* 5. Magnet */
+.rb-magnet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rb-magnet__inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+
+/* 6. StarBorder */
+.rb-star-border {
+  position: relative;
+  border-radius: var(--rb-star-radius, 20px);
+  padding: 1px;
+  overflow: hidden;
+  background: var(--kp-border, #e4dccd);
+}
+
+.rb-star-border__beam {
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(
+    from 0deg at 50% 50%,
+    transparent 0deg,
+    transparent 240deg,
+    rgba(216, 184, 117, 0.88) 300deg,
+    rgba(255, 240, 198, 0.96) 330deg,
+    transparent 360deg
+  );
+  animation: rb-star-spin var(--rb-star-speed, 7s) linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.rb-star-border__content {
+  position: relative;
+  z-index: 1;
+  border-radius: calc(var(--rb-star-radius, 20px) - 1px);
+  height: 100%;
+}
+
+@keyframes rb-star-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 7. Aurora Ambient Wash */
+.rb-aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.rb-aurora__layer {
+  position: absolute;
+  inset: -25%;
+  opacity: var(--rb-aurora-opacity, 0.55);
+  background:
+    radial-gradient(ellipse 52% 42% at 22% 24%, rgba(216, 184, 117, 0.22), transparent 62%),
+    radial-gradient(ellipse 46% 38% at 78% 18%, rgba(28, 58, 50, 0.14), transparent 60%),
+    radial-gradient(ellipse 50% 42% at 56% 78%, rgba(195, 162, 107, 0.14), transparent 64%);
+  filter: blur(36px);
+  transform: translate3d(0, 0, 0);
+  animation: rb-aurora-drift 20s ease-in-out infinite alternate;
+}
+
+.rb-aurora--emerald .rb-aurora__layer {
+  background:
+    radial-gradient(ellipse 55% 44% at 20% 25%, rgba(216, 184, 117, 0.22), transparent 64%),
+    radial-gradient(ellipse 48% 40% at 82% 72%, rgba(44, 112, 88, 0.28), transparent 62%),
+    radial-gradient(ellipse 40% 34% at 62% 20%, rgba(240, 207, 139, 0.12), transparent 60%);
+}
+
+:root[data-color-mode="dark"] .rb-aurora__layer {
+  opacity: 0.42;
+  background:
+    radial-gradient(ellipse 52% 42% at 24% 24%, rgba(216, 184, 117, 0.18), transparent 62%),
+    radial-gradient(ellipse 46% 38% at 78% 22%, rgba(46, 98, 82, 0.24), transparent 60%),
+    radial-gradient(ellipse 50% 42% at 52% 78%, rgba(216, 184, 117, 0.1), transparent 64%);
+}
+
+@keyframes rb-aurora-drift {
+  0% {
+    transform: translate3d(-2%, -1.5%, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(2%, 1.5%, 0) scale(1.04);
+  }
+}
+
+/* 8. Scroll Progress Hairline */
+.kp-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  transform-origin: 0% 50%;
+  background: linear-gradient(90deg, var(--kp-brand, #1c3a32), var(--kp-gold, #d8b875));
+  z-index: calc(var(--z-header, 1000) + 2);
+  pointer-events: none;
+}
+
+/* Reduced Motion Guard */
+@media (prefers-reduced-motion: reduce) {
+  .rb-shiny-text,
+  .rb-star-border__beam,
+  .rb-aurora__layer {
+    animation: none !important;
+  }
+
+  .rb-shiny-text {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: inherit;
+  }
+
+  .rb-spotlight-card::before,
+  .rb-tilted-card__glare {
+    display: none;
+  }
+
+  .kp-scroll-progress {
+    display: none;
+  }
+}

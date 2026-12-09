@@ -5,6 +5,7 @@
   width: 100%;
   max-width: 360px;
 }
+.k-search-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 
 .k-search-icon {
   position: absolute;
@@ -16,11 +17,14 @@
 
 .k-search-input {
   width: 100%;
-  min-height: var(--ui-control-min-height);
+  min-height: 46px;
+  height: auto;
+  line-height: 1.5;
+  box-sizing: border-box;
   font-family: var(--ui-font-management);
   font-size: var(--text-sm, 0.875rem);
   padding: 0.5rem 3rem 0.5rem 2.375rem;
-  border-radius: var(--radius-pill, 999px);
+  border-radius: 10px;
   border: 1px solid var(--ui-theme-control-border);
   background: var(--ui-theme-surface);
   color: var(--ui-theme-ink);
@@ -36,7 +40,7 @@
 .k-search-clear-btn {
   position: absolute;
   top: 50%;
-  right: 0.625rem;
+  right: 3px;
   transform: translateY(-50%);
   background: transparent;
   border: none;
@@ -46,8 +50,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--ui-control-min-height);
-  min-width: var(--ui-control-min-height);
+  min-height: 40px;
+  min-width: 40px;
   padding: 0.125rem;
 }
 
@@ -67,3 +71,4 @@
 }
 
 .k-search-input::-webkit-search-cancel-button { -webkit-appearance: none; }
+@media(max-width:600px) { .k-search-input {font-size:16px;} }

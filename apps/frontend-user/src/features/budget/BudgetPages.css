@@ -13,20 +13,23 @@
 .budget-panel,
 .budget-alert,
 .budget-empty {
-  border: 1px solid #eadfce;
+  border: 1px solid var(--ui-theme-border, #eadfce);
   border-radius: 14px;
-  background: #fff;
+  background: var(--ui-theme-surface, #fff);
+  color: var(--ui-theme-ink, #2a1f10);
+  box-shadow: var(--ui-theme-shadow, none);
 }
 
 .budget-summary-card {
   min-height: 118px;
   padding: 18px;
+  border-top: 2px solid color-mix(in srgb, var(--ui-theme-gold, #8c6628) 32%, var(--ui-theme-border));
 }
 
 .budget-summary-card span,
 .budget-summary-card small {
   display: block;
-  color: #7d6d58;
+  color: var(--ui-theme-muted, #7d6d58);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -39,12 +42,13 @@
 .budget-summary-card strong {
   display: block;
   margin: 8px 0;
-  color: #2a1f10;
+  color: var(--ui-theme-ink, #2a1f10);
   font-size: 28px;
+  font-variant-numeric: tabular-nums;
 }
 
 .budget-summary-card.is-danger strong {
-  color: #b42318;
+  color: var(--ui-theme-danger, #b42318);
 }
 
 .budget-panel {
@@ -56,13 +60,15 @@
 .budget-empty {
   margin-bottom: 14px;
   padding: 14px 16px;
-  color: #306638;
-  background: #f3fbf4;
+  color: var(--ui-theme-success, #306638);
+  background: var(--ui-theme-success-soft, #f3fbf4);
+  border-color: color-mix(in srgb, var(--ui-theme-success, #306638) 35%, transparent);
 }
 
 .budget-alert.is-error {
-  color: #b42318;
-  background: #fff6f5;
+  color: var(--ui-theme-danger, #b42318);
+  background: var(--ui-theme-danger-soft, #fff6f5);
+  border-color: color-mix(in srgb, var(--ui-theme-danger, #b42318) 35%, transparent);
 }
 
 .budget-total-form,
@@ -90,7 +96,7 @@
 .budget-item-form label,
 .budget-total-form label,
 .budget-table label {
-  color: #5f513f;
+  color: var(--ui-theme-muted, #5f513f);
   font-size: 13px;
   font-weight: 800;
 }
@@ -101,19 +107,19 @@
 .budget-table input,
 .budget-table select {
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   margin-top: 6px;
-  border: 1px solid #d8cab6;
+  border: 1px solid var(--ui-theme-control-border, #d8cab6);
   border-radius: 10px;
   padding: 9px 11px;
-  background: #fffdfa;
-  color: #2a1f10;
+  background: var(--ui-theme-surface, #fffdfa);
+  color: var(--ui-theme-ink, #2a1f10);
   font: inherit;
 }
 
 .budget-table-wrap {
   overflow-x: auto;
-  border: 1px solid #eadfce;
+  border: 1px solid var(--ui-theme-border, #eadfce);
   border-radius: 12px;
 }
 
@@ -121,21 +127,22 @@
   width: 100%;
   min-width: 920px;
   border-collapse: collapse;
-  background: #fff;
+  background: var(--ui-theme-surface, #fff);
+  color: var(--ui-theme-ink, #2a1f10);
   font-size: 14px;
 }
 
 .budget-table th,
 .budget-table td {
   padding: 12px 14px;
-  border-bottom: 1px solid #eadfce;
+  border-bottom: 1px solid var(--ui-theme-border, #eadfce);
   text-align: left;
   vertical-align: middle;
 }
 
 .budget-table thead th {
-  background: #f6efe4;
-  color: #4a3a26;
+  background: var(--ui-theme-subtle, #f6efe4);
+  color: var(--ui-theme-muted, #4a3a26);
   font-size: 12px;
   text-transform: uppercase;
 }
@@ -146,8 +153,12 @@
   gap: 8px;
 }
 
+.budget-row-actions button {
+  min-height: 44px;
+}
+
 .budget-danger-btn {
-  color: #b42318;
+  color: var(--ui-theme-danger, #b42318);
 }
 
 @media (max-width: 900px) {
@@ -163,5 +174,148 @@
   .budget-form-grid,
   .budget-total-form {
     grid-template-columns: 1fr;
+  }
+}
+
+:root[data-color-mode="dark"] .dash-wrapper .budget-page :is(.budget-summary-card, .budget-panel, .budget-table),
+:root[data-color-mode="dark"] .budget-page :is(.budget-summary-card, .budget-panel, .budget-table) {
+  background: var(--app-surface);
+  border-color: var(--app-border);
+  color: var(--app-ink);
+}
+
+:root[data-color-mode="dark"] .dash-wrapper .budget-page :is(.budget-summary-card strong, .budget-table th, .budget-table td),
+:root[data-color-mode="dark"] .budget-page :is(.budget-summary-card strong, .budget-table th, .budget-table td) {
+  color: var(--app-ink);
+}
+
+:root[data-color-mode="dark"] .dash-wrapper .budget-page :is(.budget-summary-card span, .budget-summary-card small, .budget-item-form label, .budget-total-form label, .budget-table label),
+:root[data-color-mode="dark"] .budget-page :is(.budget-summary-card span, .budget-summary-card small, .budget-item-form label, .budget-total-form label, .budget-table label) {
+  color: var(--app-muted);
+}
+
+:root[data-color-mode="dark"] .dash-wrapper .budget-page .budget-table thead th,
+:root[data-color-mode="dark"] .budget-page .budget-table thead th {
+  background: var(--app-subtle);
+  color: var(--app-ink);
+}
+
+:root[data-color-mode="dark"] .dash-wrapper .budget-page .budget-table-wrap,
+:root[data-color-mode="dark"] .dash-wrapper .budget-page .budget-table th,
+:root[data-color-mode="dark"] .dash-wrapper .budget-page .budget-table td,
+:root[data-color-mode="dark"] .budget-page .budget-table-wrap,
+:root[data-color-mode="dark"] .budget-page .budget-table th,
+:root[data-color-mode="dark"] .budget-page .budget-table td {
+  border-color: var(--app-border);
+}
+
+:root[data-color-mode="dark"] .dash-wrapper .budget-page :is(.budget-item-form input, .budget-item-form select, .budget-total-form input, .budget-table input, .budget-table select),
+:root[data-color-mode="dark"] .budget-page :is(.budget-item-form input, .budget-item-form select, .budget-total-form input, .budget-table input, .budget-table select) {
+  background: var(--app-subtle);
+  border-color: var(--app-control-border);
+  color: var(--app-ink);
+}
+
+:root[data-color-mode="dark"] .dash-wrapper .budget-page :is(.budget-alert, .budget-empty),
+:root[data-color-mode="dark"] .budget-page :is(.budget-alert, .budget-empty) {
+  background: var(--app-subtle);
+  border-color: var(--app-border);
+  color: var(--app-ink);
+}
+
+:root[data-color-mode="dark"] .dash-wrapper .budget-page .budget-alert.is-error,
+:root[data-color-mode="dark"] .dash-wrapper .budget-page .budget-summary-card.is-danger strong,
+:root[data-color-mode="dark"] .dash-wrapper .budget-page .budget-danger-btn,
+:root[data-color-mode="dark"] .budget-page .budget-alert.is-error,
+:root[data-color-mode="dark"] .budget-page .budget-summary-card.is-danger strong,
+:root[data-color-mode="dark"] .budget-page .budget-danger-btn {
+  color: var(--app-danger);
+}
+
+.budget-progress-card {
+  background: var(--app-surface, var(--brand-surface, #fff));
+  border: 1px solid var(--app-border, var(--brand-border, #eadfce));
+  padding: 1.25rem;
+  border-radius: var(--radius-xl, 14px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.budget-progress-card.is-over {
+  background: #fff5f5;
+  border-color: #feb2b2;
+}
+
+.budget-progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.budget-progress-title {
+  font-size: 0.9375rem;
+  color: var(--app-ink, var(--brand-text, #2a1f10));
+}
+
+.budget-progress-ratio {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--app-gold, var(--brand-primary, #8c6f4b));
+}
+
+.budget-progress-card.is-over .budget-progress-title,
+.budget-progress-card.is-over .budget-progress-ratio {
+  color: #b91c1c;
+}
+
+.budget-progress-track {
+  background: var(--app-subtle, #f0e6d8);
+  border-radius: 999px;
+  height: 12px;
+  overflow: hidden;
+}
+
+.budget-progress-fill {
+  background: var(--app-gold, var(--brand-primary, #8c6f4b));
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.budget-progress-card.is-over .budget-progress-fill {
+  background: #b91c1c;
+}
+
+:root[data-color-mode="dark"] .budget-progress-card,
+:root.dark .budget-progress-card {
+  background: var(--app-surface, #141414);
+  border-color: var(--app-border, #2e2a23);
+}
+
+:root[data-color-mode="dark"] .budget-progress-card.is-over,
+:root.dark .budget-progress-card.is-over {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+:root[data-color-mode="dark"] .budget-progress-card.is-over .budget-progress-title,
+:root[data-color-mode="dark"] .budget-progress-card.is-over .budget-progress-ratio,
+:root.dark .budget-progress-card.is-over .budget-progress-title,
+:root.dark .budget-progress-card.is-over .budget-progress-ratio {
+  color: #fca5a5;
+}
+
+:root[data-color-mode="dark"] .budget-progress-track,
+:root.dark .budget-progress-track {
+  background: var(--app-subtle, #221f1a);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .budget-page * {
+    transition: none !important;
+    animation: none !important;
   }
 }

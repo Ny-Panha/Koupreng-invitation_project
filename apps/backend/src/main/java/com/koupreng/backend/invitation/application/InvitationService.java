@@ -19,6 +19,7 @@ import com.koupreng.backend.invitation.domain.EventType;
 import com.koupreng.backend.guest.domain.Guest;
 import com.koupreng.backend.seating.domain.GuestSeatAssignment;
 import com.koupreng.backend.template.domain.InvitationTemplate;
+import com.koupreng.backend.template.application.CreativeTemplateContract;
 import com.koupreng.backend.invitation.domain.UserInvitation;
 import com.koupreng.backend.rsvp.domain.Rsvp;
 import com.koupreng.backend.organization.domain.Organization;
@@ -356,15 +357,20 @@ public class InvitationService {
         return toResponse(save(invitation));
     }
 
+    @Autowired
+    private com.koupreng.backend.notification.application.TelegramOwnerNotifications telegramNotifications;
+
     @Transactional
     public InvitationResponse publish(Authentication authentication, Long id) {
         UserInvitation invitation = requireOwnedInvitation(authentication, id);
+        boolean publication = invitation.getStatus() == InvitationStatus.DRAFT;
         ensureSlug(invitation);
         ensureAccessToken(invitation);
         validatePublishReady(invitation);
         invitation.setStatus(InvitationStatus.PUBLISHED);
         invitation.setPublishedAt(Instant.now());
         UserInvitation saved = save(invitation);
+        if (publication && telegramNotifications != null) telegramNotifications.published(saved);
         if (auditLogService != null) {
             auditLogService.logSystemEvent("INVITATION_PUBLISHED", "INVITATION", saved.getId(), "Invitation published by owner", java.util.Map.of("userId", saved.getUser().getId()));
         }
@@ -402,7 +408,12 @@ public class InvitationService {
             InvitationCustomizationRequest request
     ) {
         UserInvitation invitation = requireOwnedInvitation(authentication, id);
-        invitation.setTemplate(resolveTemplate(request.getTemplateId(), invitation.getUser()));
+        var selected = resolveTemplate(request.getTemplateId(), invitation.getUser());
+        if (selected != null && selected.isCreative()) {
+            validateCreativeSelection(invitation, selected, invitation.getEventType(), request.getLanguageMode());
+            InvitationContentPolicy.validate(request.getContentJson());
+        }
+        assignTemplate(invitation, selected, request.getContentJson());
         invitation.setLanguageMode(trimToNull(request.getLanguageMode()));
         invitation.setDesignJson(trimToNull(request.getDesignJson()));
         invitation.setContentJson(trimToNull(request.getContentJson()));
@@ -538,7 +549,9 @@ public class InvitationService {
     public com.koupreng.backend.invitation.api.dto.EventTemplateAccessResponse templateAccess(Authentication authentication, Long id, Long templateId) {
         UserInvitation event = requireEventPermission(authentication, id, EventAccessPolicy.Permission.MANAGE_INVITATION);
         InvitationTemplate template = templateRepository.findById(templateId)
-                .filter(value -> "ACTIVE".equalsIgnoreCase(value.getStatus()))
+                .filter(value -> "ACTIVE".equalsIgnoreCase(value.getStatus()) || value.isCreative()
+                        && event.getCreativeTemplateVersion() != null
+                        && java.util.Objects.equals(event.getCreativeTemplateVersion().getTemplateId(), value.getId()))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Template not found"));
         if (entitlementService == null) throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Template policy is unavailable");
         return new com.koupreng.backend.invitation.api.dto.EventTemplateAccessResponse(template.getId(), entitlementService.hasTemplateAccess(event.getUser(), template));
@@ -690,23 +703,22 @@ public class InvitationService {
         }
         Long previousTemplateId = invitation.getTemplate() == null ? null : invitation.getTemplate().getId();
         invitation.setTitle(trimToNull(request.getTitle()));
-        invitation.setTemplate(resolveTemplate(request.getTemplateId(), user));
-        var selectedTemplate = invitation.getTemplate();
+        var selectedTemplate = resolveTemplate(request.getTemplateId(), user);
         if (selectedTemplate != null) {
             if (!java.util.Objects.equals(previousTemplateId, selectedTemplate.getId())
-                    && !"ACTIVE".equalsIgnoreCase(selectedTemplate.getStatus())) {
+                    && !com.koupreng.backend.template.application.TemplateCatalogService.isPubliclyEligible(selectedTemplate)) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "Template is not active");
             }
             if (!selectedTemplate.getSupportedEventTypes().isEmpty() && request.getEventType() != null
                     && !selectedTemplate.getSupportedEventTypes().contains(request.getEventType())) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "Template does not support this event type");
             }
-            if (!selectedTemplate.getSupportedLanguages().isEmpty() && request.getLanguageMode() != null
-                    && !selectedTemplate.getSupportedLanguages().contains(
-                            "BILINGUAL".equalsIgnoreCase(request.getLanguageMode()) ? "BOTH" : request.getLanguageMode().toUpperCase(Locale.ROOT))) {
+            if (request.getLanguageMode() != null
+                    && !com.koupreng.backend.template.application.TemplateCatalogService.supportsLanguage(selectedTemplate, request.getLanguageMode())) {
                 throw new ApiException(HttpStatus.BAD_REQUEST, "Template does not support this language");
             }
         }
+        assignTemplate(invitation, selectedTemplate, request.getContentJson());
         if (request.getOrganizationId() != null) invitation.setOrganization(resolveOrganization(request.getOrganizationId(), user));
         invitation.setEventType(request.getEventType());
         invitation.setEventDate(request.getEventDate());
@@ -737,6 +749,43 @@ public class InvitationService {
             }
         } else {
             invitation.setAccessPassword(null);
+        }
+    }
+
+    private void assignTemplate(UserInvitation invitation, InvitationTemplate selected, String contentJson) {
+        var previous = invitation.getTemplate();
+        boolean same = previous != null && selected != null && java.util.Objects.equals(previous.getId(), selected.getId());
+        boolean usesLegacyPublishedRenderer = selected != null
+                && selected.getCreativeActiveVersion() == null
+                && "ACTIVE".equalsIgnoreCase(selected.getStatus())
+                && (selected.getCode() == null || !selected.getCode().startsWith("creative-"));
+        if (selected == null || !selected.isCreative() || usesLegacyPublishedRenderer) {
+            invitation.setCreativeTemplateVersion(null);
+        } else {
+            var pinned = same ? invitation.getCreativeTemplateVersion() : null;
+            if (pinned == null) {
+                pinned = selected.getCreativeActiveVersion();
+                if (pinned == null || !"ACTIVE".equalsIgnoreCase(selected.getStatus())) {
+                    throw new ApiException(HttpStatus.BAD_REQUEST, "Template has no active publication");
+                }
+            }
+            CreativeTemplateContract.validateOverrides(contentJson, pinned.getDocumentJson(), selected.isPremium());
+            invitation.setCreativeTemplateVersion(pinned);
+        }
+        invitation.setTemplate(selected);
+    }
+
+    private void validateCreativeSelection(UserInvitation invitation, InvitationTemplate selected, EventType type, String language) {
+        var previous = invitation.getTemplate();
+        if ((previous == null || !java.util.Objects.equals(previous.getId(), selected.getId()))
+                && !com.koupreng.backend.template.application.TemplateCatalogService.isPubliclyEligible(selected)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Template is not active");
+        }
+        if (!selected.getSupportedEventTypes().isEmpty() && type != null && !selected.getSupportedEventTypes().contains(type)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Template does not support this event type");
+        }
+        if (language != null && !com.koupreng.backend.template.application.TemplateCatalogService.supportsLanguage(selected, language)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Template does not support this language");
         }
     }
 

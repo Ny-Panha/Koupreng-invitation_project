@@ -3,6 +3,7 @@ package com.koupreng.backend.invitation.domain;
 import com.koupreng.backend.user.domain.AppUser;
 import com.koupreng.backend.organization.domain.Organization;
 import com.koupreng.backend.template.domain.InvitationTemplate;
+import com.koupreng.backend.template.domain.CreativeTemplateVersion;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.time.Instant;
@@ -28,6 +29,10 @@ public class UserInvitation {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "template_id")
     private InvitationTemplate template;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "creative_template_version_id")
+    private CreativeTemplateVersion creativeTemplateVersion;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "organization_id")

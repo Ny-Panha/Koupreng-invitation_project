@@ -1,5 +1,12 @@
 # Engagement template startup correction — 8 December 2026
 
+Historical local verification. For GitHub publication on 9 December 2026,
+the registration was added as a new V68 migration because current main already
+uses V60–V67. The original checkout, its applied V60 file, and database history
+were left unchanged. Current integration verification is recorded in
+`docs/qa/local-main-publication-2026-12-09.md`; the database used below was not
+validated against current main and needs separate reconciliation before use.
+
 The reported startup failed because Flyway found two V52 migrations in
 `apps/backend/target/classes/db/migration`. The payment migration and V53–V59
 were generated resources from an older checkout, absent from current source.

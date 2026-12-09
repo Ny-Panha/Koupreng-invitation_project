@@ -1,7 +1,7 @@
 ﻿import { defineConfig, devices } from '@playwright/test';
 import process from 'node:process';
 export default defineConfig({
-  testDir: './tests/e2e', testMatch: /batch12-.*\.spec\.js/,
+  testDir: './tests/e2e', testMatch: /(?:batch12-.*|batch11-(?:auth-boundaries|payment-journey))\.spec\.js/,
   fullyParallel: true, workers: 2, timeout: 90000, retries: process.env.CI ? 1 : 0,
   outputDir: './test-results/batch12',
   reporter: [['list'], ['json', { outputFile: './test-results/batch12-results.json' }]],

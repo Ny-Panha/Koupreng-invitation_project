@@ -1,3 +1,5 @@
+import { cambodiaDay } from '@/shared/charts/chartFormat';
+
 const CURRENCY_FIELDS = ["currency", "currencyCode", "amountCurrency", "currencyType"];
 
 export function asList(value) {
@@ -11,7 +13,7 @@ export function asList(value) {
 export function normalizeCurrency(record) {
   const currency = CURRENCY_FIELDS.map((field) => record?.[field]).find(Boolean);
   const normalized = String(currency || "USD").trim().toUpperCase();
-  return normalized === "KHR" || normalized === "RIEL" || normalized === "៛" ? "KHR" : "USD";
+  return normalized === "KHR" || normalized === "RIEL" || normalized === "៛" ? "KHR" : normalized;
 }
 
 function numericAmount(record, fields) {
@@ -23,6 +25,12 @@ function numericAmount(record, fields) {
     }
   }
   return 0;
+}
+function expenseNote(value) {
+  try {
+    const notes = typeof value === 'string' ? JSON.parse(value) : value;
+    return typeof notes?.text === 'string' ? notes.text : '';
+  } catch { return typeof value === 'string' ? value : ''; }
 }
 
 function guestSide(guest) {
@@ -42,10 +50,37 @@ function paymentMethod(value) {
 }
 
 function addByCurrency(totals, amount, currency) {
-  totals[currency] += amount;
+  // Sum integer minor units; avoid accumulating floating-point currency errors.
+  const minor = Math.round(totals[currency] * 100) + Math.round(amount * 100);
+  if (!Number.isSafeInteger(minor)) throw new RangeError('The financial total is too large to represent accurately. Narrow the report period or correct the source records.');
+  totals[currency] = minor / 100;
 }
 
-export function buildFinancialReport({ invitation, gifts = [], expenses = [], guests = [], rsvps = [], checkIns = [] }) {
+const validMoney = value => value == null || value === '' || (/^\d+(?:\.\d{1,2})?$/.test(String(value)) && Number.isSafeInteger(Math.round(Number(value) * 100)));
+const received = record => record.verified !== false && [record.status, record.paymentStatus, record.verificationStatus].filter(Boolean)
+  .every(status => ['RECEIVED', 'PAID', 'COMPLETED', 'CONFIRMED', 'SUCCESS', 'VERIFIED'].includes(String(status).toUpperCase()));
+
+export function filterFinancialSource(source, { currency = '', from = '', to = '', kind = 'all' } = {}) {
+  const matches = record => {
+    const date = cambodiaDay(record.date || record.giftDate || record.expenseDate || record.createdAt) || '';
+    return (!currency || normalizeCurrency(record) === currency) && (!from || date >= from) && (!to || Boolean(date) && date <= to);
+  };
+  // Whole-event authoritative totals cannot represent a date-filtered subset.
+  const budget = from || to || kind !== 'all' ? null : source.budget && currency ? { ...source.budget,
+    estimatedByCurrency: { [currency]:source.budget.estimatedByCurrency?.[currency] },
+    actualByCurrency: { [currency]:source.budget.actualByCurrency?.[currency] },
+    currency:source.budget.currency === currency ? currency : null,
+  } : source.budget;
+  return { ...source, budget, gifts: kind === 'expenses' ? [] : (source.gifts || []).filter(matches), expenses: kind === 'income' ? [] : (source.expenses || []).filter(matches) };
+}
+
+export function buildFinancialReport({ invitation, budget, gifts = [], expenses = [], guests = [], rsvps = [], checkIns = [] }) {
+  const validRecord = (record, fields) => ['USD', 'KHR'].includes(normalizeCurrency(record)) && fields.every(field => validMoney(record[field]));
+  const invalidRecords = gifts.filter(row => !validRecord(row, ['amount', 'totalAmount'])).length
+    + expenses.filter(row => !validRecord(row, ['budget', 'estimatedCost', 'plannedCost', 'amount', 'actualCost'])).length;
+  const pendingContributions = gifts.filter(row => validRecord(row, ['amount', 'totalAmount']) && !received(row)).length;
+  gifts = gifts.filter(row => validRecord(row, ['amount', 'totalAmount']) && received(row));
+  expenses = expenses.filter(row => validRecord(row, ['budget', 'estimatedCost', 'plannedCost', 'amount', 'actualCost']));
   const guestById = new Map(guests
     .filter((guest) => guest.id != null || guest.guestId != null)
     .map((guest) => [String(guest.id ?? guest.guestId), guest]));
@@ -73,17 +108,20 @@ export function buildFinancialReport({ invitation, gifts = [], expenses = [], gu
       currency: normalizeCurrency(gift),
       method: paymentMethod(gift.method || gift.paymentMethod),
       note: gift.note || "",
+      date: cambodiaDay(gift.date || gift.giftDate || gift.createdAt) || '',
     };
   });
   const expenseRows = expenses.map((expense, index) => ({
     id: expense.id || `expense-${index}`,
+    name: expense.name || expense.itemName || '',
+    note: expenseNote(expense.notes),
     category: expense.category || "ផ្សេងៗ / Other",
     vendor: expense.vendorName || expense.vendor || "",
     budget: numericAmount(expense, ["estimatedCost", "budget", "plannedCost"]),
     amount: numericAmount(expense, ["actualCost", "amount"]),
     hasActual: ["actualCost", "amount"].some((field) => expense?.[field] !== null && expense?.[field] !== undefined && expense?.[field] !== ""),
     currency: normalizeCurrency(expense),
-    date: expense.date || expense.expenseDate || "",
+    date: cambodiaDay(expense.date || expense.expenseDate || expense.createdAt) || '',
   }));
 
   const totalIncome = { USD: 0, KHR: 0 };
@@ -101,6 +139,18 @@ export function buildFinancialReport({ invitation, gifts = [], expenses = [], gu
     addByCurrency(plannedBudget, row.budget, row.currency);
     if (row.hasActual) addByCurrency(totalExpenses, row.amount, row.currency);
   });
+  const allocatedBudget={USD:null,KHR:null};
+  let aggregateMismatch = false;
+  if (budget && invalidRecords === 0) {
+    for (const code of ['USD','KHR']) {
+      const comparable=budget.totalsComparable !== false && budget.currency === code;
+      const estimate=budget.estimatedByCurrency?.[code] ?? (comparable ? budget.totalEstimated : undefined);
+      const actual=budget.actualByCurrency?.[code] ?? (comparable ? budget.totalActual : undefined);
+      if (estimate != null && validMoney(estimate) && Math.round(Number(estimate) * 100) !== Math.round(plannedBudget[code] * 100)) aggregateMismatch = true;
+      if (actual != null && validMoney(actual) && Math.round(Number(actual) * 100) !== Math.round(totalExpenses[code] * 100)) aggregateMismatch = true;
+      if (comparable && budget.totalBudget != null && validMoney(budget.totalBudget)) allocatedBudget[code]=Number(budget.totalBudget);
+    }
+  }
 
   const attending = rsvps.filter((rsvp) => {
     const status = String(rsvp.responseStatus || rsvp.status || "").toUpperCase();
@@ -108,26 +158,47 @@ export function buildFinancialReport({ invitation, gifts = [], expenses = [], gu
   }).reduce((total, rsvp) => total + Math.max(1, Number(rsvp.attendeeCount ?? rsvp.count) || 1), 0);
 
   const unpaidBalance = {
-    USD: plannedBudget.USD - totalExpenses.USD,
-    KHR: plannedBudget.KHR - totalExpenses.KHR,
+    USD: (Math.round((allocatedBudget.USD ?? plannedBudget.USD) * 100) - Math.round(totalExpenses.USD * 100)) / 100,
+    KHR: (Math.round((allocatedBudget.KHR ?? plannedBudget.KHR) * 100) - Math.round(totalExpenses.KHR * 100)) / 100,
   };
   const checkedIn = checkIns.filter((checkIn) => checkIn?.active !== false).length;
+  const netBalance = Object.fromEntries(['USD', 'KHR'].map(code => {
+    const minor = Math.round(totalIncome[code] * 100) - Math.round(totalExpenses[code] * 100);
+    if (!Number.isSafeInteger(minor)) throw new RangeError('The financial balance exceeds safe precision.');
+    return [code, minor / 100];
+  }));
+  const categories = new Map();
+  for (const row of expenseRows) {
+    const key = `${row.category}:${row.currency}`;
+    const category = categories.get(key) || { category:row.category, currency:row.currency, budget:{USD:0,KHR:0}, amount:{USD:0,KHR:0} };
+    addByCurrency(category.budget,row.budget,row.currency);
+    if (row.hasActual) addByCurrency(category.amount,row.amount,row.currency);
+    categories.set(key,category);
+  }
 
   return {
     invitation,
+    aggregateMismatch,
+    invalidRecords,
+    pendingContributions,
     incomeRows,
     expenseRows,
+    categoryTotals:[...categories.values()],
     totalIncome,
     digitalIncome,
     cashIncome,
     otherIncome,
     plannedBudget,
+    allocatedBudget,
     totalExpenses,
     unpaidBalance,
-    netBalance: {
-      USD: totalIncome.USD - totalExpenses.USD,
-      KHR: totalIncome.KHR - totalExpenses.KHR,
-    },
+    remainingBudget: unpaidBalance,
+    netBalance,
+    paidExpenses: { ...totalExpenses },
+    // The API records payments and estimates, not invoiced/accrued liabilities.
+    outstandingExpenses: { USD: null, KHR: null },
+    profit: Object.fromEntries(['USD', 'KHR'].map(code => [code, Math.max(0, netBalance[code])])),
+    loss: Object.fromEntries(['USD', 'KHR'].map(code => [code, Math.max(0, -netBalance[code])])),
     guestStats: {
       invited: guests.length,
       attending,

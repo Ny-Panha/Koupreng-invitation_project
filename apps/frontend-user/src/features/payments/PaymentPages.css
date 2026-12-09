@@ -133,31 +133,20 @@
 }
 
 .gold-gradient-text {
-  background: linear-gradient(135deg, #b0926a 0%, #7d6443 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--kp-gold-700);
 }
 
 .checkout-divider {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin: 14px auto 16px;
-}
-
-.checkout-divider span {
-  width: 48px;
-  height: 1px;
+  width: 56px;
+  height: 2px;
   background: var(--kp-gold-400);
-  opacity: 0.6;
+  margin: 14px auto 16px;
+  opacity: 0.7;
 }
 
+.checkout-divider span,
 .checkout-divider .diamond {
-  width: 8px;
-  height: 8px;
-  background: var(--kp-gold-500);
-  transform: rotate(45deg);
+  display: none;
 }
 
 .checkout-subtitle {
@@ -190,17 +179,15 @@
 
 /* Generic Card Base */
 .checkout-card {
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(16px);
+  background: var(--kp-surface);
   border: 1px solid var(--kp-border);
-  border-radius: 20px;
+  border-radius: 16px;
   padding: 24px;
-  box-shadow: var(--kp-shadow-sm);
-  transition: all 0.3s ease;
+  box-shadow: none;
+  transition: border-color 0.25s ease;
 }
 
 .checkout-card:hover {
-  box-shadow: var(--kp-shadow-md);
   border-color: var(--kp-gold-400);
 }
 
@@ -1432,7 +1419,7 @@
   gap: 6px;
   background: #fdf6ec;
   border: 1px solid #f2d8b3;
-  color: #b0926a;
+  color: #795c38;
   padding: 4px 12px;
   border-radius: 999px;
   font-size: 0.75rem;
@@ -1662,7 +1649,7 @@
 .paid-card-cat {
   font-size: 0.775rem;
   font-weight: 700;
-  color: #b0926a;
+  color: #795c38;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   margin-bottom: 6px;
@@ -1746,4 +1733,253 @@
 .paid-btn-preview:hover {
   background: #fbf2e3;
   border-color: #b0926a;
+}
+
+/* Frontend User 2.0 Semantic Surface & Dark Mode Integration */
+:root[data-color-mode="dark"] .checkout-theme-wrapper,
+:root[data-color-mode="dark"] .checkout-overlay {
+  background: var(--ui-theme-canvas);
+  color: var(--ui-theme-ink);
+}
+
+:root[data-color-mode="dark"] .checkout-back-btn,
+:root[data-color-mode="dark"] .paid-btn-preview {
+  background: var(--ui-theme-surface);
+  color: var(--ui-theme-ink);
+  border-color: var(--ui-theme-border);
+}
+
+:root[data-color-mode="dark"] .checkout-back-btn:hover,
+:root[data-color-mode="dark"] .paid-btn-preview:hover {
+  background: var(--ui-theme-subtle);
+  border-color: var(--ui-theme-gold);
+  color: var(--ui-theme-gold);
+}
+
+:root[data-color-mode="dark"] .checkout-summary-card,
+:root[data-color-mode="dark"] .checkout-method-card,
+:root[data-color-mode="dark"] .payment-status-card,
+:root[data-color-mode="dark"] .paid-template-card {
+  background: var(--ui-theme-surface);
+  color: var(--ui-theme-ink);
+  border-color: var(--ui-theme-border);
+  box-shadow: var(--ui-theme-shadow);
+}
+
+:root[data-color-mode="dark"] .paid-btn-use {
+  background: var(--ui-theme-action);
+  color: var(--ui-theme-on-action);
+}
+
+:root[data-color-mode="dark"] .paid-meta-row,
+:root[data-color-mode="dark"] .checkout-note {
+  color: var(--ui-theme-muted);
+}
+
+:root[data-color-mode="dark"] .paid-card-item {
+  background: var(--ui-theme-surface);
+  border-color: var(--ui-theme-border);
+}
+
+:root[data-color-mode="dark"] :is(.paid-breadcrumb-active, .paid-card-title) {
+  color: var(--ui-theme-ink);
+}
+
+:root[data-color-mode="dark"] :is(.paid-breadcrumb-link, .paid-card-cat) {
+  color: var(--ui-theme-gold);
+}
+
+:root[data-color-mode="dark"] .checkout-theme-wrapper {
+  --kp-dark: var(--ui-theme-ink, #f5f2eb);
+  --kp-muted: var(--ui-theme-muted, #b8b2a6);
+  --kp-surface: var(--ui-theme-surface, #141414);
+  --kp-border: var(--ui-theme-border, #2e2a23);
+  --kp-gold-600: var(--app-gold, #d8b875);
+  --kp-gold-700: var(--app-gold, #d8b875);
+}
+
+:root[data-color-mode="dark"] .checkout-template-card,
+:root[data-color-mode="dark"] .checkout-card,
+:root[data-color-mode="dark"] .payment-qr-card-lux,
+:root[data-color-mode="dark"] .payment-card {
+  background: var(--ui-theme-surface, #141414);
+  color: var(--ui-theme-ink, #f5f2eb);
+  border-color: var(--ui-theme-border, #2e2a23);
+}
+
+:root[data-color-mode="dark"] .checkout-template-name,
+:root[data-color-mode="dark"] .checkout-summary-heading,
+:root[data-color-mode="dark"] .checkout-section-title,
+:root[data-color-mode="dark"] .payment-title-lux,
+:root[data-color-mode="dark"] .payment-code-number {
+  color: var(--ui-theme-ink, #f5f2eb);
+}
+
+:root[data-color-mode="dark"] .payment-qr-box-lux {
+  background: #ffffff;
+  color: #1f2421;
+}
+
+:root[data-color-mode="dark"] .payment-status-panel h2 {
+  color: var(--ui-theme-ink);
+}
+
+:root[data-color-mode="dark"] .payment-status-panel > p {
+  color: var(--ui-theme-muted);
+}
+
+:root[data-color-mode="dark"] .payment-qr-box-lux .payment-khqr-footer strong,
+:root[data-color-mode="dark"] .payment-qr-box-lux .payment-khqr-footer span,
+:root[data-color-mode="dark"] .payment-qr-box-lux .payment-khqr-sub,
+:root[data-color-mode="dark"] .payment-qr-box-lux .payment-qr-brand-label {
+  color: #3f2e16;
+}
+
+:root[data-color-mode="dark"] .payment-status-badge {
+  background: var(--ui-theme-subtle, #1f1d19);
+  color: var(--ui-theme-ink, #f5f2eb);
+  border-color: var(--ui-theme-border, #3a342a);
+}
+
+:root[data-color-mode="dark"] .payment-status-badge.pending,
+:root[data-color-mode="dark"] .payment-status-badge.qr_created,
+:root[data-color-mode="dark"] .payment-status-badge.checkout_created,
+:root[data-color-mode="dark"] .payment-status-badge.paid_pending_review {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+:root[data-color-mode="dark"] .payment-status-badge.paid {
+  background: rgba(16, 185, 129, 0.16);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+:root[data-color-mode="dark"] .payment-status-badge.expired,
+:root[data-color-mode="dark"] .payment-status-badge.failed,
+:root[data-color-mode="dark"] .payment-status-badge.cancelled,
+:root[data-color-mode="dark"] .payment-status-badge.rejected {
+  background: rgba(239, 68, 68, 0.16);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.45);
+}
+
+:root[data-color-mode="dark"] .payment-code-box-lux {
+  background: var(--ui-theme-subtle, #1c1a16);
+  border-color: rgba(216, 184, 117, 0.45);
+}
+
+:root[data-color-mode="dark"] .payment-copy-btn,
+:root[data-color-mode="dark"] .payment-action-secondary-btn {
+  background: var(--ui-theme-subtle, #1c1a16);
+  color: var(--ui-theme-ink, #f5f2eb);
+  border-color: var(--ui-theme-border, #3a342a);
+}
+
+:root[data-color-mode="dark"] .payment-countdown-lux {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+:root[data-color-mode="dark"] .payment-countdown-lux span,
+:root[data-color-mode="dark"] .payment-countdown-lux strong {
+  color: #6ee7b7;
+}
+
+:root[data-color-mode="dark"] .payment-instructions-lux {
+  color: var(--ui-theme-muted, #c8c2b6);
+}
+
+:root[data-color-mode="dark"] .payment-instructions-heading {
+  color: var(--ui-theme-ink, #f5f2eb);
+}
+
+:root[data-color-mode="dark"] .payment-instructions-note {
+  color: #6ee7b7;
+}
+
+:root[data-color-mode="dark"] .payment-confirmed-lux {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #6ee7b7;
+}
+
+:root[data-color-mode="dark"] .payment-confirmed-lux p {
+  color: #d1fae5;
+}
+
+:root[data-color-mode="dark"] .payment-footer-links a {
+  color: var(--kp-gold-700);
+}
+
+.payment-tx-type-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  margin-top: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--kp-border);
+  background: var(--app-subtle, #fdfaf5);
+  color: var(--app-ink, #1f2421);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+:root[data-color-mode="dark"] .payment-tx-type-bar {
+  background: var(--ui-theme-subtle, #1c1a16);
+  border-color: var(--ui-theme-border, #2e2a23);
+  color: var(--ui-theme-ink, #f5f2eb);
+}
+
+.payment-instructions-heading {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--kp-dark, #1f2421);
+}
+
+.payment-instructions-note {
+  margin-top: 12px;
+  color: #0f766e;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.payment-claim-btn-theme {
+  background: var(--app-accent, #1f2421);
+  color: var(--app-on-accent, #ffffff);
+  font-weight: 700;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.payment-claim-btn-theme:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.payment-renew-btn-lux {
+  background: #f59e0b;
+  color: #111827;
+  font-weight: 700;
+  border: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .checkout-theme-wrapper *,
+  .payment-qr-card-lux *,
+  .paid-templates-page * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@media print {
+  body * { visibility: hidden !important; }
+  .receipt-box, .receipt-box * { visibility: visible !important; }
+  .receipt-box { position: fixed; inset: 24px auto auto 24px; width: calc(100% - 48px); box-shadow: none !important; border: 1px solid #333 !important; }
 }

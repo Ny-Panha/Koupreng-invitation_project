@@ -10,6 +10,8 @@ import { useLanguageStore } from '@/stores/useLanguageStore';
 import { ApiError } from '../api/ApiError';
 
 vi.mock('@/features/subscriptions/subscriptionService', () => ({ default: { publicPackages: vi.fn(), entitlements: vi.fn() } }));
+// Keep lifecycle/announcement assertions deterministic; real Motion is checked in the browser.
+vi.mock('framer-motion',async importOriginal => ({...await importOriginal(),useReducedMotion:() => true,AnimatePresence:({children}) => children}));
 const owner = { eventId: '101', access: { owner: true, permissions: ['MANAGE_INVITATION'], ownerFeatures: [] } };
 const pro = { id: 2, code: 'PRO', packageName: 'Configured Pro', purchasable: true, price: 12.34, currency: 'USD', durationDays: 30, billingInterval: 'CUSTOM', eligibleFeatures: ['PREMIUM_TEMPLATES','QR_CHECK_IN'], maxGuests: 100, maxInvitations: 20 };
 const premium = { ...pro, id: 3, code: 'PREMIUM', packageName: 'Configured Premium', price: 48000, currency: 'KHR', eligibleFeatures: [...pro.eligibleFeatures,'PRE_WEDDING_VIDEO'] };

@@ -7,8 +7,6 @@ import { Search, MapPin, Users, Banknote, X } from "lucide-react";
 import { EmptyState } from "@/shared/ui/vendor";
 import { usePrefersReducedMotion } from "../../shared/hooks/usePrefersReducedMotion";
 
-// Import Background ដូច Homepage
-import heroBg from "../../assets/icons/background.png";
 import { useBackendMessages } from "../../shared/i18n/useBackendMessages";
 import "./VenuesFeature.css";
 
@@ -69,12 +67,12 @@ const VenuesPage = () => {
   const triggerRef = useRef(null);
   const searchRef = useRef(null);
   const [failedImages, setFailedImages] = useState({});
-  const media = (venue, detail = false) => <>
+  const media = (venue, detail = false, priority = false) => <>
     <img src={venue.image} alt="" className={detail ? "venue-modal-img" : "venue-img"}
-      loading={detail ? "eager" : "lazy"} decoding="async" hidden={failedImages[venue.id]}
+      loading={detail ? "eager" : "lazy"} fetchPriority={detail || priority ? "high" : undefined} decoding="async" hidden={failedImages[venue.id]}
       onError={() => setFailedImages(current => ({ ...current, [venue.id]: true }))} />
     {failedImages[venue.id] && <span className="venue-photo-fallback">{uiCopy("មិនមានរូបភាព", "Photo unavailable")}</span>}
-    <span className="venue-photo-caption">{uiCopy("រូបភាពសម្រាប់បង្ហាញប៉ុណ្ណោះ", "Illustrative photo · not a verified venue photograph")}</span>
+    {detail && <span className="venue-photo-caption">{uiCopy("រូបភាពសម្រាប់បង្ហាញប៉ុណ្ណោះ · មិនមែនជារូបភាពផ្លូវការនៃទីតាំង", "Illustrative photo · confirm current hall photos directly with venue")}</span>}
   </>;
 
   const handleOpenVenue = (venue, event) => {
@@ -124,56 +122,37 @@ const VenuesPage = () => {
 
   return (
     <div className="venues-page-wrapper" lang={lang}>
-      {/* Background Section ដូច Homepage */}
-      <div className="fixed-bg-overlay">
-        <div
-          className="bg-image"
-          style={{ backgroundImage: `url(${heroBg})` }}
-        ></div>
-        <div className="bg-gradient-cover"></div>
-      </div>
-
       <section className="venues-content" aria-label={lang === "en" ? "Venues" : "ទីតាំង"}>
         <div className="container">
-          <div>
-            <div className="header-content">
-              <motion.span
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="sub-title"
-              >
-                {t("subtitle") || "FIND YOUR PERFECT VENUE"}
-              </motion.span>
+          <div className="header-content header-editorial-band">
+            <div className="header-editorial-copy">
               <h1 className="main-title">
-                {t("titleFind") || "ស្វែងរក"}<span className="gold-text">{t("titleVenues") || "ទីកន្លែងមង្គល"}</span>
+                {t("titleFind") || "ស្វែងរក"}{" "}
+                <span className="gold-text">{t("titleVenues") || "ទីកន្លែងមង្គល"}</span>
               </h1>
-              <div className="divider-modern">
-                <span></span>
-                <div className="diamond"></div>
-                <span></span>
-              </div>
-              <p className="venue-directory-note">{uiCopy("បញ្ជីទីតាំងសម្រាប់ជាឯកសារយោង។ សូមបញ្ជាក់ព័ត៌មាន និងការកក់ដោយផ្ទាល់ជាមួយទីតាំង។", "An editorial starting point. Confirm capacity, prices and availability directly with each venue. Koupreng does not book venues.")}</p>
-              {id && !venues.some(venue => String(venue.id) === id) && <div className="venue-missing" role="status">
-                <h2>{uiCopy("រកមិនឃើញទីតាំង", "Venue not found")}</h2>
-                <Link to="/venues" replace className="view-detail-btn">{uiCopy("មើលទីតាំង", "Browse venues")}</Link>
-              </div>}
+              <p className="venue-directory-note">{uiCopy("បញ្ជីទីតាំងសម្រាប់ជាឯកសារយោង (រូបភាពជាគំរូ)។ សូមបញ្ជាក់ចំណុះ តម្លៃ និងការកក់ដោយផ្ទាល់ជាមួយទីតាំង។", "Cambodia celebration venue directory (illustrative photos). Confirm capacity, pricing, and availability directly with each venue.")}</p>
+            </div>
 
-              {/* Modern Search Bar */}
-              <div className="search-box-wrapper">
-                <div className="search-box">
-                  <input
-                    ref={searchRef}
-                    type="text"
-                    value={searchTerm}
-                    aria-label={t("searchPlaceholder")}
-                    placeholder={t("searchPlaceholder") || "ស្វែងរកតាមឈ្មោះ ឬទីតាំង..."}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                  />
-                  <button type="button" className="btn-search" onClick={() => searchRef.current?.focus()}>{t("searchBtn") || "ស្វែងរក"}</button>
-                </div>
+            <div className="search-box-wrapper">
+              <div className="search-box">
+                <Search size={18} className="venue-search-icon" aria-hidden="true" />
+                <input
+                  ref={searchRef}
+                  type="text"
+                  value={searchTerm}
+                  aria-label={t("searchPlaceholder")}
+                  placeholder={t("searchPlaceholder") || "ស្វែងរកតាមឈ្មោះ ឬទីតាំង..."}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+                <button type="button" className="btn-search" onClick={() => searchRef.current?.focus()}>{t("searchBtn") || "ស្វែងរក"}</button>
               </div>
             </div>
           </div>
+
+          {id && !venues.some(venue => String(venue.id) === id) && <div className="venue-missing" role="status">
+            <h2>{uiCopy("រកមិនឃើញទីតាំង", "Venue not found")}</h2>
+            <Link to="/venues" replace className="view-detail-btn">{uiCopy("មើលទីតាំង", "Browse venues")}</Link>
+          </div>}
 
           {filteredVenues.length === 0 ? (
             <EmptyState
@@ -194,35 +173,34 @@ const VenuesPage = () => {
             />
           ) : (
             <div className="venues-grid">
-            {filteredVenues.map((venue) => (
+            {filteredVenues.map((venue, index) => (
               <div key={venue.id}>
-                <motion.div whileHover={reduced ? undefined : { y: -4 }} className="venue-card">
+                <motion.article whileHover={reduced ? undefined : { y: -3 }} className="venue-card">
                   <div className="venue-image-container">
-                    {media(venue)}
-                    <div className="venue-tags">
-                      {venue.tags.map((tag) => (
-                        <span key={tag} className="venue-tag">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                    <div className="venue-img-overlay"></div>
+                    {media(venue, false, index < 2)}
                   </div>
 
                   <div className="venue-info">
+                    <div className="venue-eyebrow-row">
+                      <span className="venue-location-inline">
+                        <MapPin size={14} aria-hidden="true" /> {venue.location}
+                      </span>
+                      <div className="venue-tags-inline">
+                        {venue.tags.slice(0, 2).map((tag) => (
+                          <span key={tag} className="venue-tag">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
                     <h2 className="venue-name">{venue.name}</h2>
                     <div className="venue-meta">
                       <p>
-                        <MapPin size={16} aria-hidden="true" /> {venue.location}
+                        <Users size={15} aria-hidden="true" /> <span>{venue.capacity}</span>
                       </p>
                       <p>
-                        <Users size={16} aria-hidden="true" /> {t("capacity") || "ចំណុះ:"} {venue.capacity}
-                      </p>
-                      <p>
-                        <Banknote size={16} aria-hidden="true" /> {t("priceRangeText") || "កម្រិតតម្លៃ:"}{" "}
-                        <span className="venue-gold-text">
-                          {venue.priceRange}
-                        </span>
+                        <Banknote size={15} aria-hidden="true" />{" "}
+                        <span className="venue-gold-text">{venue.priceRange}</span>
                       </p>
                     </div>
                     <button
@@ -230,12 +208,11 @@ const VenuesPage = () => {
                       aria-haspopup="dialog"
                       onClick={(event) => handleOpenVenue(venue, event)}
                       className="view-detail-btn"
-                      style={{ width: "100%", cursor: "pointer" }}
                     >
                       {t("viewDetail") || "មើលព័ត៌មានលម្អិត"}
                     </button>
                   </div>
-                </motion.div>
+                </motion.article>
               </div>
             ))}
           </div>

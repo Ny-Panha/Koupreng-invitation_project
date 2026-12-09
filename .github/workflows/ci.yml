@@ -122,6 +122,7 @@ jobs:
       - name: Lint, test, and analyze
         working-directory: apps/frontend-user
         run: |
+          node ../../scripts/ci/sync-creative-contract.mjs --check
           npm run lint
           npm test
           npm run analyze:knip
@@ -221,6 +222,8 @@ jobs:
           --health-retries=10
     env:
       RUN_FLYWAY_INTEGRATION: 'true'
+      # Each cached integration context owns a pool on the job's MySQL service.
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: '4'
       FLYWAY_TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/koupreng_flyway_ci?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       FLYWAY_TEST_DB_USERNAME: root
       FLYWAY_TEST_DB_PASSWORD: ci_only_root_password
@@ -239,7 +242,28 @@ jobs:
         working-directory: apps/backend
         run: |
           chmod +x mvnw
-          ./mvnw --batch-mode '-Dtest=*MySqlTests,FreshDatabaseMigrationTests' test
+          ./mvnw --batch-mode '-Dtest=*MySqlTests,FreshDatabaseMigrationTests,!TelegramExperienceMySqlTests' test
+
+      - name: Verify Telegram against its owned MySQL schema
+        working-directory: apps/backend
+        env:
+          MYSQL_CONTAINER_ID: ${{ job.services.mysql.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          schema="koupreng_telegram_qa_$(openssl rand -hex 16)"
+          schema_grant=${schema//_/\\_}
+          password=$(openssl rand -hex 24)
+          echo "::add-mask::$password"
+          # The job-owned MySQL service discards the schema and account on teardown.
+          MYSQL_PWD="$FLYWAY_TEST_DB_PASSWORD" docker exec -i --env MYSQL_PWD "$MYSQL_CONTAINER_ID" mysql --user=root <<SQL
+          CREATE DATABASE \`$schema\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+          CREATE USER 'telegram_qa'@'%' IDENTIFIED BY '$password';
+          GRANT ALL PRIVILEGES ON \`$schema_grant\`.* TO 'telegram_qa'@'%';
+          SQL
+          FLYWAY_TEST_DB_URL="jdbc:mysql://127.0.0.1:3306/$schema?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC" \
+            FLYWAY_TEST_DB_USERNAME=telegram_qa FLYWAY_TEST_DB_PASSWORD="$password" \
+            ./mvnw --batch-mode -Dtest=TelegramExperienceMySqlTests test
 
       - name: Upload MySQL test reports
         if: always()
@@ -285,7 +309,7 @@ jobs:
         working-directory: apps/backend
         run: |
           chmod +x mvnw
-          ./mvnw --batch-mode -Dtest=Phase7CollaborationMySqlTests,Phase9MediaMySqlTests test
+          ./mvnw --batch-mode -Dtest=Phase7CollaborationMySqlTests,Phase9MediaMySqlTests,Phase15PublishingAccessMySqlTests test
 
       - name: Upload HTTP integration reports
         if: always()

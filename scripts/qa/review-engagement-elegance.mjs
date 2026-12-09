@@ -55,7 +55,9 @@ try {
         const download = await downloadPromise;
         const calendar = await fs.readFile(await download.path(), 'utf8');
         assert.match(calendar, /BEGIN:VEVENT/); assert.match(calendar, /DTSTART:20270214T020000Z/);
-        assert.match(calendar, /SUMMARY:Our engagement/);
+        // The live catalog can supply the seeded title instead of the static demo title.
+        const unfoldedCalendar = calendar.replace(/\r\n[ \t]/g, '');
+        assert.match(unfoldedCalendar, /^SUMMARY:(?:Our engagement|Engagement Elegance \/ ពិធីភ្ជាប់ពាក្យប្រណិត)\r?$/m);
         results.checks.push('Calendar downloads an ICS with the correct Phnom Penh instant.');
         const trigger = page.getByRole('button', { name: 'View photo 1', exact: true });
         await trigger.click();

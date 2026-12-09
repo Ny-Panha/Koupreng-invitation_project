@@ -8,6 +8,7 @@ import { useCinematicPlayback } from "../../shared/Openings/cinematicOpeningCont
 import { cloneElement } from "react";
 import { useCinematicOpening } from "../../shared/Openings/cinematicOpeningContext";
 import SaveTheDate from '../../shared/SaveTheDate';
+import KhmerLunarDate from '../../shared/KhmerLunarDate';
 import ProgramTimeline from '../../shared/ProgramTimeline';
 import ProgramDetails from "../../shared/ProgramDetails";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -184,7 +185,7 @@ export default function SilkHeritageLayout({
   const sections = {
     countdown: opened && enabled("countdown") && <section className="sh-date-note" key="countdown">
       <p className="sh-kicker">{copy("រង់ចាំថ្ងៃមង្គល", "COUNTING THE DAYS TO OUR CELEBRATION")}</p>
-      <SaveTheDate content={vm} english={language === "en"} />
+      <SaveTheDate content={vm} english={language === "en"} showLunarDate={false} />
     </section>,
     schedule: enabled("schedule") && vm.schedule.length > 0 && <section className="sh-program sh-section" id="sh-program" key="schedule" aria-labelledby="sh-program-title">
       <div className="sh-section-intro"><SilkOrnament /><p className="sh-kicker">{copy("ថ្ងៃពិសេសរបស់យើង", "THE DAY, BEAUTIFULLY TOGETHER")}</p><h2 id="sh-program-title">{heading(vm.scheduleTitle || "កម្មវិធីមង្គលការ", "The wedding program")}</h2><p>{language === "en" ? date : vm.scheduleDate || date}</p></div>
@@ -217,7 +218,7 @@ export default function SilkHeritageLayout({
     faq: enabled("faq") && vm.faq?.length > 0 && <section key="faq" className="sh-section"><h2>{heading("ព័ត៌មានបន្ថែម", "Helpful details")}</h2>{vm.faq.map((item, index) => <details key={item.id || index}><summary>{item.q}</summary><p>{item.a}</p></details>)}</section>,
     rsvp: enabled("rsvp") && <section className="sh-rsvp sh-section" id="sh-rsvp" key="rsvp" aria-labelledby="sh-rsvp-title">
       <div className="sh-section-intro"><SilkOrnament /><p className="sh-kicker">{copy("រីករាយនឹងវត្តមានលោកអ្នក", "A SEAT SAVED WITH LOVE")}</p><h2 id="sh-rsvp-title">{heading("រីករាយនឹងវត្តមានលោកអ្នក", "We would love to see you")}</h2></div>
-      {children || <p className="sh-demo-note">{copy("នេះជាគំរូបង្ហាញ។ ការឆ្លើយតប RSVP អាចធ្វើបានតាមសន្លឹកការដែលបានផ្សព្វផ្សាយ។", "This is a preview. RSVP is available on the published invitation.")}</p>}
+      {children || <p className="sh-demo-note">{copy("នេះជាគំរូបង្ហាញ។ ការឆ្លើយតប RSVP អាចធ្វើបានតាមធៀបអញ្ជើញដែលបានផ្សាយផ្ទាល់។", "This is a preview. RSVP is available on the published invitation.")}</p>}
     </section>,
   };
   const order = [...new Set([
@@ -225,7 +226,7 @@ export default function SilkHeritageLayout({
     "countdown", "schedule", "story", "gallery", "map", "dressCode", "gift", "faq", "rsvp",
   ])];
   return <div ref={root} className={`tpl-silk-heritage${preview ? " sh-preview" : ""}`} style={style} lang={language === "en" ? "en" : "km"} dir="ltr" data-template-version={manifest.version} data-motion={reduced ? "reduced" : "full"}>
-    {showBack && !preview && <nav className="sh-toolbar" aria-label={copy("គំរូសន្លឹកការ", "Template navigation")}><Link to={backTo}>{backLabel}</Link><span className="sh-toolbar-name" lang="en">Silk Heritage</span>{useTemplateLink && showActions && <Link to={useTemplateLink}>{primaryCtaLabel}</Link>}</nav>}
+    {showBack && !preview && <nav className="sh-toolbar" aria-label={copy("រុករកគំរូធៀប", "Template navigation")}><Link to={backTo}>{backLabel}</Link><span className="sh-toolbar-name" lang="en">Silk Heritage</span>{useTemplateLink && showActions && <Link to={useTemplateLink}>{primaryCtaLabel}</Link>}</nav>}
     {!opened && <section ref={cover} className={`sh-cover is-${gate}`} style={gate === "opening" && folioBounds ? { top: folioBounds.top, height: folioBounds.height } : undefined} aria-label={copy("សំបុត្រអញ្ជើញ", "Invitation cover")}>
       <CoverBackground content={vm} templateDefault={manifest.cover} />
       <div className="sh-folio-leaf sh-folio-leaf-left" aria-hidden="true" /><div className="sh-folio-leaf sh-folio-leaf-right" aria-hidden="true" />
@@ -254,6 +255,7 @@ export default function SilkHeritageLayout({
         </div>))}
         <p className="sh-invitation-copy">{passage(vm.messageText, vm.messageEn)}</p>
         <div className="sh-formal-names" style={elementFont("couple")}>{names}</div><p>{date}</p>
+        <KhmerLunarDate content={vm} english={language === "en"} />
         {vm.invitationImage && <div className="sh-invitation-photo"><Photo src={vm.invitationImage} alt={copy("រូបភាពអញ្ជើញ", "Invitation artwork")} /></div>}
         {vm.invitationImage2 && <div className="sh-invitation-photo"><Photo src={vm.invitationImage2} alt={copy("រូបភាពអញ្ជើញបន្ថែម", "Additional invitation artwork")} /></div>}
       </section>

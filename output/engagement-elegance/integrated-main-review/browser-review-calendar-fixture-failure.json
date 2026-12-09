@@ -1,0 +1,49 @@
+{
+  "base": "http://127.0.0.1:4183",
+  "browser": "Installed Microsoft Edge, headless",
+  "started": "2026-12-09T01:27:49.407Z",
+  "viewports": [
+    {
+      "width": 320,
+      "height": 844,
+      "locales": [
+        "en",
+        "km"
+      ],
+      "overflow": false,
+      "labLcpMs": 812,
+      "transferBytes": 1001794
+    }
+  ],
+  "accessibility": [
+    {
+      "state": "cover-320-en",
+      "violations": []
+    },
+    {
+      "state": "open-320-en",
+      "violations": []
+    },
+    {
+      "state": "cover-320-km",
+      "violations": []
+    },
+    {
+      "state": "open-320-km",
+      "violations": []
+    },
+    {
+      "state": "cover-390-en",
+      "violations": []
+    },
+    {
+      "state": "open-390-en",
+      "violations": []
+    }
+  ],
+  "checks": [],
+  "passed": false,
+  "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /SUMMARY:Our engagement/. Input:\n\n'BEGIN:VCALENDAR\\r\\n' +\n  'VERSION:2.0\\r\\n' +\n  'PRODID:-//Koupreng//Invitation Calendar//EN\\r\\n' +\n  'CALSCALE:GREGORIAN\\r\\n' +\n  'BEGIN:VEVENT\\r\\n' +\n  'UID:5fa5c3d@calendar.koupreng\\r\\n' +\n  'DTSTAMP:20261209T012757Z\\r\\n' +\n  'DTSTART:20270214T020000Z\\r\\n' +\n  'DTEND:20270214T040000Z\\r\\n' +\n  'SUMMARY:Engagement Elegance / ពិធីភ្ជាប់ពាក្យ\\r\\n' +\n  ' ប្រណិត\\r\\n' +\n  'LOCATION:The Garden House\\\\, Phnom Penh\\\\, Cambodia\\r\\n' +\n  'DESCRIPTION:\\r\\n' +\n  'END:VEVENT\\r\\n' +\n  'END:VCALENDAR\\r\\n'\n\n    at file:///D:/sana/Koupreng-publish-20261209/scripts/qa/review-engagement-elegance.mjs:58:16",
+  "pageErrors": [],
+  "finished": "2026-12-09T01:27:57.667Z"
+}

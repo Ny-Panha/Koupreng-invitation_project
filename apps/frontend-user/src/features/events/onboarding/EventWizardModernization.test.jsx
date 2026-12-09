@@ -60,121 +60,65 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-describe("Phase 04 Event Creation Multi-Step Wizard Modernization", () => {
-  it("renders the 4-step progress stepper with accessible labels and ARIA attributes", async () => {
+describe('five-step event wizard', () => {
+  const next = () => fireEvent.click(screen.getByRole('button', { name:'Next',exact:true }));
+  async function start() {
+    URL.createObjectURL = vi.fn(() => 'blob:fixture'); URL.revokeObjectURL = vi.fn();
     renderWizard();
-    await screen.findByRole("button", { name: /^(?:Select|Selected) Event Essential$/ });
-
-    // Progress bar
-    const progressTrack = screen.getByRole("progressbar");
-    expect(progressTrack).toBeInTheDocument();
-    expect(progressTrack).toHaveAttribute("aria-valuemin", "0");
-    expect(progressTrack).toHaveAttribute("aria-valuemax", "100");
-
-    // Stepper buttons
-    const stepsNav = screen.getByRole("navigation", { name: "Event creation steps" });
-    expect(stepsNav).toBeInTheDocument();
-
-    const typeStep = screen.getByRole("button", { name: /Event Type/ });
-    const detailsStep = screen.getByRole("button", { name: /Event Essentials/ });
-    const designStep = screen.getByRole("button", { name: /Choose Design/ });
-    const reviewStep = screen.getByRole("button", { name: /Review & Create/ });
-
-    expect(typeStep).toBeInTheDocument();
-    expect(detailsStep).toBeInTheDocument();
-    expect(designStep).toBeInTheDocument();
-    expect(reviewStep).toBeInTheDocument();
-
-    // Step 1 is active on mount
-    expect(typeStep).toHaveAttribute("aria-current", "step");
+    expect(screen.getByRole('button', { name: 'Event Type' })).toHaveAttribute('aria-current', 'step');
+  }
+  function information() {
+    fill('title','Koupreng Royal Wedding'); fill('groomName','Visal'); fill('brideName','Sophea');
+    fireEvent.change(document.getElementById('event-photo-input'), {target:{files:[new File(['fixture'],'photo.jpg',{type:'image/jpeg'})]}});
+  }
+  it('exposes five labeled steps and only one active form', async () => {
+    await start();
+    expect(screen.getByRole('navigation',{name:'Event creation steps'}).querySelectorAll('button')).toHaveLength(5);
+    expect(screen.queryByRole('textbox',{name:/Event title/})).not.toBeInTheDocument();
+    expect(screen.getByRole('button',{name:'Event Type'})).toHaveAttribute('aria-current','step');
   });
-
-  it("navigates forward using next step transition buttons", async () => {
-    renderWizard();
-    await screen.findByRole("button", { name: /^(?:Select|Selected) Event Essential$/ });
-
-    // Step 1 next button
-    const nextToDetails = screen.getByRole("button", { name: "Next: Event essentials" });
-    expect(nextToDetails).toBeInTheDocument();
-    fireEvent.click(nextToDetails);
-
-    // Step 2 next button
-    const nextToDesign = screen.getByRole("button", { name: "Next: Choose design" });
-    expect(nextToDesign).toBeInTheDocument();
-    fireEvent.click(nextToDesign);
-
-    // Step 3 next button
-    const nextToReview = screen.getByRole("button", { name: "Next: Review & create" });
-    expect(nextToReview).toBeInTheDocument();
-    fireEvent.click(nextToReview);
-
-    // Step 4 heading
-    expect(screen.getByRole("heading", { name: "Review and create your event" })).toBeInTheDocument();
+  it('gates information, then separates schedule and design before review', async () => {
+    await start(); next(); next();
+    expect(screen.getByLabelText(/Event title/)).toHaveFocus();
+    information(); next();
+    expect(screen.getByLabelText(/Event date/)).toBeVisible();
+    expect(screen.queryByRole('textbox',{name:/Event title/})).not.toBeInTheDocument();
+    fill('eventDate','2026-12-20'); fill('eventTime','17:00'); fill('venueName','Sokha Hotel'); next();
+    fireEvent.click(await screen.findByRole('button',{name:/^(?:Select|Selected) Event Essential$/})); next();
+    expect(screen.getByRole('heading',{name:'Review and create your event'})).toBeVisible();
+    expect(screen.getByText('Visal & Sophea')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Review & Create' })).toHaveAttribute('aria-current', 'step');
   });
-
-  it("renders live review summary in Step 4 reflecting entered wedding details", async () => {
-    renderWizard();
-    await screen.findByRole("button", { name: /^(?:Select|Selected) Event Essential$/ });
-
-    fireEvent.click(screen.getByRole("button", { name: "Wedding", exact: true }));
-    fill("title", "Koupreng Royal Wedding");
-    fill("groomName", "Visal");
-    fill("brideName", "Sophea");
-    fill("eventDate", "2026-11-28");
-    fill("eventTime", "16:00");
-    fill("venueName", "Sokha Hotel Grand Ballroom");
-    fill("venueAddress", "Street 51, Phnom Penh");
-    fill("googleMapUrl", "https://maps.google.com/?q=sokha");
-
-    // Select template
-    fireEvent.click(screen.getByRole("button", { name: /^(?:Select|Selected) Event Essential$/ }));
-
-    // Review card checks
-    expect(screen.getAllByText("Koupreng Royal Wedding").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("Visal & Sophea")).toBeInTheDocument();
-    expect(screen.getAllByText("2026-11-28").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("16:00")).toBeInTheDocument();
-    expect(screen.getByText("Sokha Hotel Grand Ballroom")).toBeInTheDocument();
-    expect(screen.getByText("Street 51, Phnom Penh")).toBeInTheDocument();
-
-    const mapLink = screen.getByRole("link", { name: "https://maps.google.com/?q=sokha" });
-    expect(mapLink).toHaveAttribute("href", "https://maps.google.com/?q=sokha");
-    expect(mapLink).toHaveAttribute("target", "_blank");
+  it('keeps completed information when navigating backwards', async () => {
+    await start(); next(); information();
+    fireEvent.click(screen.getByRole('button',{name:'Back',exact:true})); next();
+    expect(screen.getByLabelText(/Event title/)).toHaveValue('Koupreng Royal Wedding');
+    expect(screen.getByLabelText(/Bride name/)).toHaveValue('Sophea');
   });
-
-  it("allows jump-to-step editing via edit buttons on the review card", async () => {
-    renderWizard();
-    await screen.findByRole("button", { name: /^(?:Select|Selected) Event Essential$/ });
-
-    const editTypeBtn = screen.getByRole("button", { name: "Edit event type" });
-    const editDetailsBtn = screen.getByRole("button", { name: "Edit event details" });
-    const editDesignBtn = screen.getByRole("button", { name: "Edit design" });
-
-    expect(editTypeBtn).toBeInTheDocument();
-    expect(editDetailsBtn).toBeInTheDocument();
-    expect(editDesignBtn).toBeInTheDocument();
-
-    fireEvent.click(editTypeBtn);
-    expect(screen.getByRole("button", { name: /Event Type/ })).toHaveAttribute("aria-current", "step");
-
-    fireEvent.click(editDetailsBtn);
-    expect(screen.getByRole("button", { name: /Event Essentials/ })).toHaveAttribute("aria-current", "step");
-
-    fireEvent.click(editDesignBtn);
-    expect(screen.getByRole("button", { name: /Choose Design/ })).toHaveAttribute("aria-current", "step");
+  it('restores the current step and warns that image files must be reselected after a reload', async () => {
+    await start(); next(); information();
+    cleanup(); renderWizard();
+    expect(screen.getByLabelText(/Event title/)).toHaveValue('Koupreng Royal Wedding');
+    expect(screen.getByText(/Photos are not stored/)).toBeVisible();
+    next(); expect(screen.getByText('Choose an event photo to continue.')).toBeVisible();
   });
-
-  it("renders Khmer language step badges and labels cleanly when Khmer is selected", async () => {
-    useLanguageStore.setState({ lang: "km" });
+  it('guides a restored review back to its missing cover and preserves previously entered details', () => {
+    sessionStorage.setItem('koupreng.onboarding.7', JSON.stringify({
+      currentStep: 5,
+      form: { title: 'Koupreng Royal Wedding', groomName: 'Visal', brideName: 'Sophea', eventDate: '2026-12-20', venueName: 'Garden House' },
+    }));
     renderWizard();
-    await screen.findByRole("button", { name: "ជ្រើសរើស Event Essential" });
-
-    expect(screen.getByText("ជំហានទី ១")).toBeInTheDocument();
-    expect(screen.getByText("ជំហានទី ២")).toBeInTheDocument();
-    expect(screen.getByText("ជំហានទី ៣")).toBeInTheDocument();
-    expect(screen.getByText("ជំហានទី ៤")).toBeInTheDocument();
-
-    expect(screen.getByRole("navigation", { name: "ជំហានបង្កើតកម្មវិធី" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "ពិនិត្យ និងបង្កើតកម្មវិធី" })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Review & Create' })).toHaveAttribute('aria-current', 'step');
+    expect(screen.getByText(/Photos are not stored/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Select cover photo' }));
+    expect(screen.getByRole('button', { name: 'Event Essentials' })).toHaveAttribute('aria-current', 'step');
+    expect(document.getElementById('event-photo-picker')).toHaveFocus();
+    const title = screen.getByLabelText(/Event title/);
+    expect(title).toHaveValue('Koupreng Royal Wedding');
+    expect(screen.getByText(/Photos are not stored/)).toBeVisible();
+    const primaryAction = screen.getByRole('button', { name: 'Next', exact: true });
+    expect(primaryAction).toHaveAttribute('type', 'submit');
+    expect(primaryAction).toHaveAttribute('form', title.closest('form').id);
+    expect(invitationService.create).not.toHaveBeenCalled();
   });
 });

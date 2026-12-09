@@ -38,6 +38,13 @@ function Designer({ eventId }) {
   const serial = JSON.stringify(design);
   const dirty = design !== null && serial !== baseline;
   const items = useMemo(() => [...new Map([...(state.media?.all || []), state.media?.coverImage, ...(state.media?.gallery || state.media?.galleryImages || [])].filter(item => item?.id && item?.mimeType?.startsWith("image/")).map(item => [item.id, item])).values()], [state.media]);
+  const guestOptions = useMemo(() => {
+    const raw = state.guests;
+    if (Array.isArray(raw)) return raw;
+    if (Array.isArray(raw?.items)) return raw.items;
+    if (Array.isArray(raw?.content)) return raw.content;
+    return [];
+  }, [state.guests]);
   const preview = useMemo(() => {
     if (!ticket || !design) return null;
     const mediaUrl = id => items.find(item => String(item.id) === String(id))?.fileUrl || null;
@@ -50,6 +57,9 @@ function Designer({ eventId }) {
     Promise.all([ticketService.design(eventId), ticketService.ticket(eventId), guestService.listByInvitation(eventId), mediaService.list(eventId)])
       .then(([appearance, initial, guests, media]) => {
         if (!active) return;
+        if (!appearance?.design || !initial) {
+          throw new Error("The ticket designer is unavailable for this event or package.");
+        }
         setBaseline(JSON.stringify(appearance.design));
         setDesign(appearance.design); setTicket(initial); setState({ guests, media, appearance });
       }).catch(err => { if (active) setState({ error: err.message || "The ticket designer is unavailable for this event or package.", failure: err }); });
@@ -106,11 +116,11 @@ function Designer({ eventId }) {
     finally { setBusy(false); setUploading(false); }
   }
   return <section role="main" className="ticket-studio workspace-page" data-mobile-panel={mobilePanel}>
-    <header className="dash-page-header ticket-designer-header"><div><span className="dash-kicker"><Ticket size={16} aria-hidden="true" />{text("Digital invitations", "សំបុត្រអញ្ជើញឌីជីថល")}</span><h1>{text("Ticket designer", "រចនាកាតអញ្ជើញ")}</h1><p>{ticket?.title}</p></div>
+    <header className="dash-page-header ticket-designer-header"><div><h1><Ticket size={27} strokeWidth={1.5} aria-hidden="true" />{text("Ticket designer", "រចនាកាតអញ្ជើញ")}</h1><p>{ticket?.title}</p></div>
       <div className="ticket-header-actions"><p className="ticket-save-status" role="status" data-dirty={dirty}>{!dirty && <Check size={14} aria-hidden="true" />}{notice ? text("Saved", "បានរក្សាទុក") : dirty ? text("Unsaved design", "ការកែប្រែមិនទាន់រក្សាទុក") : text("Saved design", "បានរក្សាទុករចនា")}</p><button className="ticket-save-button" disabled={busy || !dirty} onClick={save}><Save size={18} aria-hidden="true" />{uploading ? text("Uploading…", "កំពុងបញ្ចូល…") : saving ? text("Saving…", "កំពុងរក្សាទុក…") : text("Save design", "រក្សាទុករចនា")}</button></div></header>
-    {uploading && <div role="status">{uploadProgress}%<progress aria-label={text("Image upload progress", "ដំណើរការបញ្ចូលរូបភាព")} value={uploadProgress} max="100" /></div>}
+    {uploading && <div className="ticket-upload-status" role="status">{uploadProgress}%<progress aria-label={text("Image upload progress", "ដំណើរការបញ្ចូលរូបភាព")} value={uploadProgress} max="100" /></div>}
     <div className="ticket-mobile-switch" role="group" aria-label={text("Ticket workspace", "ផ្ទាំងរចនាកាត")}><button type="button" aria-pressed={mobilePanel === "edit"} onClick={() => setMobilePanel("edit")}>{text("Edit", "កែសម្រួល")}</button><button type="button" aria-pressed={mobilePanel === "preview"} onClick={() => setMobilePanel("preview")}>{text("Preview & export", "មើល និងទាញយក")}</button></div>
-    {error && <p role="alert">{error}</p>}
+    {error && <p className="ticket-error-banner" role="alert">{error}</p>}
     <div className="ticket-designer-grid"><fieldset disabled={busy} className="ticket-design-controls"><legend>{text("Customize your ticket", "កែសម្រួលកាតរបស់អ្នក")}</legend>
       <section className="ticket-control-section"><h2><Palette size={18} aria-hidden="true" />{text("Style", "រចនាប័ទ្ម")}</h2>
       <label>{text("Layout", "រចនាប័ទ្ម")}<select value={design.layout} onChange={e => update("layout", e.target.value)}>
@@ -142,8 +152,8 @@ function Designer({ eventId }) {
       {[["showTable", text("Table & seat", "តុ និងកៅអី")], ["showSeatCount", text("Guest count", "ចំនួនភ្ញៀវ")], ["showGroup", text("Guest group", "ក្រុមភ្ញៀវ")]].map(([key, label]) => <label className="ticket-checkbox" key={key}><input type="checkbox" checked={design[key]} onChange={e => update(key, e.target.checked)} />{label}</label>)}
       </section><button type="button" className="ticket-reset-button" disabled={!dirty} onClick={async () => { if (await feedback.confirm({ message: text("Discard unsaved ticket design changes?", "បោះបង់ការកែប្រែរចនាកាតដែលមិនទាន់រក្សាទុកឬ?"), destructive: true })) setDesign(JSON.parse(baseline)); }}>{text("Reset changes", "កំណត់ឡើងវិញ")}</button>
     </fieldset><div className="ticket-preview-panel"><h2><Eye size={20} aria-hidden="true" />{text("Live preview", "មើលជាមុន")}</h2><label className="ticket-guest-select">{text("Preview recipient", "ភ្ញៀវសម្រាប់មើលជាមុន")}<select value={guestId} onChange={e => setGuestId(e.target.value)}><option value="">{text("General invitation · no guest check-in", "សំបុត្រអញ្ជើញទូទៅ · គ្មានការកត់ត្រាវត្តមានភ្ញៀវ")}</option>
-      {state.guests.map(guest => <option key={guest.id} value={guest.id}>{guest.guestName}</option>)}</select></label>
-      {preview && <><div className="ticket-preview-stage"><TicketPreview ticket={preview} onReady={setReady} /></div><TicketActions ticket={preview} ready={ready && !dirty} />{dirty && <p className="workspace-notice">{text("Save the design before downloading or sharing.", "រក្សាទុករចនាមុនទាញយក ឬចែករំលែក។")}</p>}</>}
+      {guestOptions.map(guest => <option key={guest.id} value={guest.id}>{guest.guestName}</option>)}</select></label>
+      {preview && <><div className="ticket-preview-stage"><TicketPreview ticket={preview} onReady={setReady} /></div><TicketActions ticket={preview} ready={ready && !dirty} />{dirty && <p className="workspace-notice">{text("Save the design before downloading or sharing.", "រក្សាទុករចនាមុនទាញយក ឬចែករំលែក។")}</p>}<p className="ticket-print-note">{text("Export at 2× or 3× resolution for print. Keep the white area around the QR clear so guests can scan it easily.", "នាំចេញរូបភាពកម្រិត 2× ឬ 3× សម្រាប់បោះពុម្ព។ រក្សាផ្ទៃពណ៌សជុំវិញ QR ដើម្បីងាយស្រួលស្កេន។")}</p></>}
     </div></div>
   </section>;
 }

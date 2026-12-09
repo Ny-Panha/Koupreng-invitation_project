@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { CrudDialog } from "@/shared/ui";
+import { Plus } from "lucide-react";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import { BUDGET_CATEGORIES } from "../budgetCategories";
 
@@ -20,23 +22,23 @@ function toPayload(form) {
   };
 }
 
-export default function BudgetItemForm({ onSubmit, saving }) {
+export default function BudgetItemForm({ onSubmit, saving, item, onClose, error }) {
   const isEn = useLanguageStore((state) => state.lang) === "en";
-  const [form, setForm] = useState(initialForm);
+  const [form, setForm] = useState(() => item ? { ...initialForm, ...item } : initialForm);
 
   const update = (field, value) => {
     setForm((current) => ({ ...current, [field]: value }));
   };
 
-  const submit = async (event) => {
-    event.preventDefault();
-    await onSubmit(toPayload(form));
-    setForm(initialForm);
-  };
-
-  return (
-    <form className="budget-item-form" onSubmit={submit}>
-      <div className="budget-form-grid">
+  const [open, setOpen] = useState(Boolean(item));
+  const close = () => { setOpen(false); setForm(initialForm); onClose?.(); };
+  return <>
+    {!item && <button type="button" className="workspace-button primary" onClick={() => setOpen(true)} disabled={saving}><Plus size={18} aria-hidden="true" />{isEn ? 'Add budget item' : 'បន្ថែមមុខទំនិញចំណាយ'}</button>}
+    {open && <CrudDialog title={item ? (isEn ? 'Edit budget item' : 'កែប្រែមុខទំនិញចំណាយ') : (isEn ? 'Add budget item' : 'បន្ថែមមុខទំនិញចំណាយ')}
+      value={form} saving={saving} editing={Boolean(item)} error={error} onClose={close}
+      onSubmit={() => onSubmit(toPayload(form))}
+      onAddAnother={() => { const next = { ...initialForm, category: form.category, currency: form.currency }; setForm(next); return next; }}>
+      <div className="budget-form-grid k-crud-wide">
         <label>
           {isEn ? "Category" : "ប្រភេទចំណាយ"}
           <select value={form.category} onChange={(event) => update("category", event.target.value)}>
@@ -102,9 +104,6 @@ export default function BudgetItemForm({ onSubmit, saving }) {
           />
         </label>
       </div>
-      <button type="submit" className="dash-btn dash-btn-primary" disabled={saving}>
-        {saving ? (isEn ? "Saving..." : "កំពុងរក្សាទុក...") : (isEn ? "Add item" : "បន្ថែមមុខទំនិញ")}
-      </button>
-    </form>
-  );
+    </CrudDialog>}
+  </>;
 }

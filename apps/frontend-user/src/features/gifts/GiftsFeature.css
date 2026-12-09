@@ -16,24 +16,17 @@
     justify-content: space-between;
     gap: 20px;
     margin-bottom: 24px;
-    padding: 32px 36px;
-    background: linear-gradient(135deg, #fff 0%, #fdf6ec 100%);
+    padding: 28px 32px;
+    background: var(--app-surface, #ffffff);
     border: 1px solid var(--app-border);
-    border-radius: 24px;
-    box-shadow: 0 18px 50px rgba(93, 67, 32, 0.08);
+    border-radius: 14px;
+    box-shadow: none;
     position: relative;
     overflow: hidden;
 }
 
 .wg-hero::before {
-    content: "";
-    position: absolute;
-    top: -40px;
-    right: -40px;
-    width: 200px;
-    height: 200px;
-    background: radial-gradient(circle, rgba(176, 146, 106, 0.15) 0%, transparent 70%);
-    pointer-events: none;
+    display: none;
 }
 
 .wg-hero-content {
@@ -44,15 +37,30 @@
 
 .wg-hero-tag {
     display: inline-block;
-    padding: 4px 12px;
-    background: rgba(176, 146, 106, 0.15);
-    color: var(--ws-gold-dark);
-    font-size: 14px;
-    font-weight: 800;
-    letter-spacing: normal;
-    text-transform: none;
-    border-radius: 50px;
-    margin-bottom: 12px;
+    padding: 0;
+    background: transparent;
+    color: var(--ui-theme-gold, #8c6628);
+    border: 0;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: 0;
+    margin-bottom: 6px;
+}
+:root[data-color-mode="dark"] .wg-hero-tag {
+    color: var(--app-gold, #d8b875);
+}
+.wg-tx-scope-note {
+    margin: 10px 0 0;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--app-border);
+    background: var(--app-subtle);
+    color: var(--ui-ink);
+    font-size: 12.5px;
+    line-height: 1.5;
+    display: inline-block;
 }
 
 .wg-title {
@@ -75,7 +83,7 @@
 
 .wg-subtitle {
     margin: 0;
-    color: var(--app-muted);
+    color: var(--ui-ink);
     font-size: 14px;
     line-height: 1.6;
     max-width: 540px;
@@ -120,67 +128,104 @@
 /* ─── Summary stats ─── */
 .wg-summary {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
     margin-bottom: 24px;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: var(--ui-theme-shadow, 0 4px 16px rgba(93, 67, 32, 0.05));
 }
 
 .wg-sum-card {
     display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 20px;
-    background: var(--app-surface);
-    border: 1px solid var(--app-border);
-    border-radius: 16px;
-    box-shadow: 0 4px 16px rgba(93, 67, 32, 0.05);
-    transition: transform 0.2s, box-shadow 0.2s;
+    flex-direction: row-reverse;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 18px 20px;
+    background: transparent;
+    border: 0;
+    border-inline-end: 1px solid var(--app-border);
+    border-radius: 0;
+    box-shadow: none;
+    transition: background-color 180ms var(--ui-ease-out, ease);
+}
+
+.wg-sum-card:last-child {
+    border-inline-end: 0;
+}
+
+.wg-sum-card > div:last-child {
+    min-width: 0;
+    flex: 1;
 }
 
 .wg-sum-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(93, 67, 32, 0.1);
+    background: var(--ui-theme-hover, rgba(23, 49, 40, 0.025));
 }
 
-.wg-sum-total {
-    background: linear-gradient(135deg, #B0926A, #8a6f4f);
-    border-color: #B0926A;
-    color: #fff;
+.wg-sum-card.wg-sum-total {
+    background: var(--ui-theme-action, #173128);
+    color: var(--ui-theme-on-action, #ffffff);
+}
+
+.wg-sum-card.wg-sum-total:hover {
+    background: var(--ui-theme-action-hover, #10251e);
 }
 
 .wg-sum-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    background: rgba(176, 146, 106, 0.12);
-    display: flex;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ui-theme-gold, #8c6628);
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 22px;
+    font-size: 18px;
     flex-shrink: 0;
+    margin-top: 2px;
 }
 
 .wg-sum-total .wg-sum-icon {
-    background: rgba(255, 255, 255, 0.2);
+    background: transparent;
+    color: var(--ui-theme-gold-bright, #d8b875);
 }
 
 .wg-sum-label {
     display: block;
-    color: var(--app-muted);
+    color: var(--ui-ink);
     font-size: 12px;
-    font-weight: 600;
-    margin-bottom: 4px;
+    font-weight: 700;
+    margin-bottom: 6px;
 }
 
 .wg-sum-total .wg-sum-label {
-    color: rgba(255, 255, 255, 0.85);
+    color: color-mix(in srgb, var(--ui-theme-on-action, #ffffff) 78%, transparent);
 }
 
 .wg-sum-value {
     display: block;
-    font-size: 22px;
+    font-size: clamp(19px, 1.8vw, 24px);
+    line-height: 1.3;
     font-weight: 800;
+    font-variant-numeric: tabular-nums;
     color: var(--app-ink);
+}
+
+.wg-sum-total .wg-sum-value {
+    color: var(--ui-theme-on-action, #ffffff);
+}
+.wg-sum-value--stacked {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.wg-sum-currency-line {
+    display: block;
+    white-space: nowrap;
 }
 
 .wg-sum-total .wg-sum-value {
@@ -233,7 +278,7 @@
     background: transparent;
     border: none;
     border-radius: 50%;
-    color: var(--app-muted);
+    color: var(--ui-ink);
     cursor: pointer;
     transition: background 0.15s, color 0.15s;
     z-index: 1;
@@ -341,7 +386,7 @@
 .wg-input-prefix {
     position: absolute;
     left: 14px;
-    color: var(--app-muted);
+    color: var(--ui-ink);
     font-weight: bold;
     z-index: 1;
     pointer-events: none;
@@ -388,7 +433,7 @@
     gap: 6px;
     padding: 12px 22px;
     background: var(--app-subtle);
-    color: var(--app-muted);
+    color: var(--ui-ink);
     border: none;
     border-radius: 50px;
     font-size: 13px;
@@ -475,7 +520,7 @@
     gap: 6px;
     padding: 10px 16px;
     background: var(--app-surface);
-    color: var(--app-muted);
+    color: var(--ui-ink);
     border: 1.5px solid var(--app-border);
     border-radius: 50px;
     font-size: 13px;
@@ -577,7 +622,7 @@
 
 .wg-card-date {
     font-size: 11px;
-    color: var(--app-muted);
+    color: var(--ui-ink);
     font-weight: 500;
 }
 
@@ -621,10 +666,10 @@
     margin: 0 0 14px;
     padding: 10px 12px;
     background: var(--app-subtle);
-    border-left: 3px solid #B0926A;
+    border: 1px solid var(--app-border);
     border-radius: 8px;
     font-size: 12.5px;
-    color: var(--app-muted);
+    color: var(--ui-ink);
     line-height: 1.5;
 }
 
@@ -643,7 +688,7 @@
     flex: 1;
     padding: 8px 12px;
     background: var(--app-subtle);
-    color: var(--app-muted);
+    color: var(--ui-ink);
     border: none;
     border-radius: 8px;
     font-size: 12px;
@@ -659,11 +704,18 @@
 
 .wg-danger-btn {
     background: #fef2f2;
-    color: #dc2626;
+    color: #b91c1c;
 }
 
 .wg-danger-btn:hover {
     background: #fecaca;
+}
+:root[data-color-mode="dark"] .wg-danger-btn {
+    background: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+}
+:root[data-color-mode="dark"] .wg-danger-btn:hover {
+    background: rgba(239, 68, 68, 0.28);
 }
 
 /* ─── Empty state ─── */
@@ -706,7 +758,7 @@
 .wg-empty p {
     margin: 0;
     font-size: 13px;
-    color: var(--app-muted);
+    color: var(--ui-ink);
 }
 
 /* ─── Responsive ─── */
@@ -780,11 +832,13 @@
 }
 
 .wg-table-fixed {
-    table-layout: fixed;
+    table-layout: auto;
+    min-width: 980px;
 }
 
 .wg-table-wrap {
-    overflow: visible;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 .wg-table-fixed th,
@@ -825,7 +879,7 @@
 
 .wg-inline-amount {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 84px;
+    grid-template-columns: minmax(56px, 1fr) 74px;
     gap: 5px;
 }
 
@@ -839,22 +893,23 @@
 .wg-inline-save,
 .wg-inline-cancel {
     display: inline-flex;
-    min-height: 40px;
+    min-height: 44px;
+    white-space: nowrap;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    padding: 7px 10px;
+    gap: 6px;
+    padding: 8px 14px;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: 9999px;
     font: inherit;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 650;
     cursor: pointer;
 }
 
 .wg-inline-save {
-    background: var(--ws-gold, #926c34);
-    color: #fff;
+    background: var(--ui-theme-action, #1c3a32);
+    color: var(--ui-theme-on-action, #fff);
 }
 
 .wg-inline-save:disabled {
@@ -862,28 +917,81 @@
     opacity: 0.55;
 }
 
+:root[data-color-mode="dark"] .wg-inline-save:disabled {
+    background: var(--ui-theme-disabled-bg, #202020);
+    color: var(--ui-theme-disabled, #a3a3a3);
+    border-color: var(--ui-theme-border, #303030);
+    opacity: 1;
+}
+
 .wg-inline-cancel {
     border-color: var(--app-border);
     background: var(--app-surface);
-    color: var(--app-muted);
+    color: var(--ui-ink);
 }
 
 .wg-inline-error {
     display: block;
     margin-top: 5px;
-    color: #b42318;
+    color: var(--ui-theme-danger, #b42318);
     font-size: 11px;
 }
 
 .wg-inline-empty {
     padding: 28px 16px !important;
-    color: #7d6443 !important;
+    color: var(--app-muted) !important;
     text-align: center;
 }
 
-.gift-filter-toolbar { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px; border: 1px solid var(--ws-border); border-radius: 14px; background: var(--ws-surface); margin-bottom: 18px; }
-.gift-filter-toolbar label { display: grid; gap: 6px; font-size: 14px; flex: 1; min-width: min(100%, 180px); }
-.gift-filter-toolbar input, .gift-filter-toolbar select { min-height: 44px; border: 1px solid var(--ws-border-strong); border-radius: 8px; background: var(--ws-surface); padding: 9px 12px; font: inherit; color: var(--ws-ink); }
+.gift-filter-toolbar {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.5fr) repeat(2, minmax(150px, 1fr)) auto;
+  align-items: end;
+  gap: 14px 16px;
+  padding: 16px;
+  border: 1px solid var(--ws-border);
+  border-radius: 14px;
+  background: var(--ws-surface);
+  margin-bottom: 18px;
+}
+.gift-filter-toolbar label {
+  display: grid;
+  align-content: end;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ws-ink);
+  min-width: 0;
+}
+.gift-filter-toolbar select {
+  min-height: 44px;
+  border: 1px solid var(--ws-border-strong);
+  border-radius: 8px;
+  background: var(--ws-surface);
+  padding: 9px 12px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--ws-ink);
+}
+.gift-filter-toolbar .k-search-input-wrap {
+  max-width: none;
+  width: 100%;
+  align-self: stretch;
+}
+@media (max-width: 900px) {
+  .gift-filter-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gift-filter-toolbar > label:first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 560px) {
+  .gift-filter-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .gift-source-label { display: block; margin-top: 6px; color: var(--ws-muted); font-size: 12px; font-weight: 400; }
 .gift-name-field { display: grid; gap: 6px; }
 .gift-form .workspace-notice { margin: 0; }
@@ -905,7 +1013,7 @@
 }
 
 .wg-table thead {
-    background: linear-gradient(135deg, #fdf6ec, #f5efe5);
+    background: var(--app-subtle, #f7f4ec);
     border-bottom: 2px solid var(--app-border);
 }
 
@@ -914,7 +1022,7 @@
     text-align: left;
     font-size: 12px;
     font-weight: 700;
-    color: var(--app-muted);
+    color: var(--ui-ink);
     letter-spacing: 0.02em;
     white-space: nowrap;
 }
@@ -924,7 +1032,7 @@
 }
 
 .wg-table tbody tr {
-    border-bottom: 1px solid #f5efe5;
+    border-bottom: 1px solid var(--app-border);
     transition: background 0.15s;
 }
 
@@ -962,7 +1070,7 @@
 }
 
 .wg-muted {
-    color: var(--app-muted);
+    color: var(--ui-ink);
     font-size: 12.5px;
 }
 
@@ -1043,7 +1151,7 @@
         align-items: center;
         gap: 12px;
         padding: 8px 0;
-        border-bottom: 1px solid #f5efe5;
+        border-bottom: 1px solid var(--app-border);
         text-align: right;
     }
 
@@ -1059,7 +1167,7 @@
     .wg-table td::before {
         content: attr(data-label);
         font-weight: 700;
-        color: var(--app-muted);
+        color: var(--ui-ink);
         font-size: 11.5px;
         text-align: left;
         flex-shrink: 0;
@@ -1086,17 +1194,25 @@
 .wg-inline-actions :is(button) { min-height: 44px; font-size: 14px; }
 .wg-row-actions button { min-height: 44px; }
 
-@media (max-width: 520px) {
+@media (max-width: 900px) {
   .wg-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wg-sum-card:nth-child(2n) { border-inline-end: 0; }
+  .wg-sum-card:nth-child(-n+2) { border-bottom: 1px solid var(--app-border); }
+}
+
+@media (max-width: 520px) {
+  .wg-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 14px; }
   .wg-sum-card { min-width: 0; padding: 14px; align-items: flex-start; }
   .wg-sum-card > div:last-child { min-width: 0; width: 100%; }
   .wg-sum-icon { display: none; }
-  .wg-sum-label { font-size: 14px; line-height: 1.7; }
+  .wg-sum-label { font-size: 13px; line-height: 1.6; }
   .wg-sum-value { font-size: 19px; line-height: 1.5; overflow-wrap: anywhere; }
 }
 
 @media (max-width: 360px) {
   .wg-summary { grid-template-columns: 1fr; }
+  .wg-sum-card { border-inline-end: 0; border-bottom: 1px solid var(--app-border); }
+  .wg-sum-card:last-child { border-bottom: 0; }
   .wg-page, .wp-page { width: calc(100% - 24px); }
   .wg-hero, .wp-hero { padding: 20px 16px; border-radius: 16px; }
 }
@@ -1108,3 +1224,4 @@
   .wg-inline-form-row .wg-inline-amount select { flex: 0 0 84px; width: 84px; }
   .wg-inline-actions { justify-content: flex-start; }
 }
+.wg-page .gift-filter-toolbar{display:grid;grid-template-columns:minmax(200px,1.8fr) minmax(130px,.8fr) minmax(150px,1fr) auto;align-items:end;gap:14px}.wg-page .gift-filter-toolbar>label{display:flex;min-width:0;flex-direction:column;gap:7px;font-size:12px;font-weight:600;color:var(--ui-theme-muted)}.wg-page .gift-filter-toolbar select{box-sizing:border-box;min-height:46px;width:100%;border:1px solid var(--ui-theme-control-border);border-radius:10px;background:var(--ui-theme-raised);color:var(--ui-theme-ink);padding:9px 30px 9px 12px;font-size:14px}.wg-page .gift-filter-toolbar .workspace-button{min-height:46px}.wg-page .kp-chart{margin:24px 0}@media(max-width:1024px){.wg-page .gift-filter-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.wg-page .gift-filter-toolbar{grid-template-columns:minmax(0,1fr)}.wg-page .gift-filter-toolbar select{font-size:16px}}

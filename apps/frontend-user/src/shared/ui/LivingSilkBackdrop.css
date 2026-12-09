@@ -1,0 +1,90 @@
+.kp-living-silk {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout style paint;
+}
+
+.kp-living-silk-aurora {
+  position: absolute;
+  border-radius: 999px;
+  will-change: transform, opacity;
+  filter: blur(88px);
+  opacity: 0.42;
+}
+
+.kp-living-silk-aurora--gold {
+  top: -140px;
+  right: -8%;
+  width: min(560px, 58vw);
+  height: min(440px, 46vw);
+  background: radial-gradient(
+    circle at 42% 45%,
+    color-mix(in srgb, var(--ui-theme-gold, #8c6628) 26%, transparent),
+    transparent 70%
+  );
+  animation: kp-silk-drift-a 26s ease-in-out infinite alternate;
+}
+
+.kp-living-silk-aurora--celadon {
+  bottom: -160px;
+  left: -8%;
+  width: min(520px, 54vw);
+  height: min(420px, 44vw);
+  background: radial-gradient(
+    circle at 55% 55%,
+    color-mix(in srgb, var(--ui-theme-accent, #163b30) 14%, transparent),
+    transparent 72%
+  );
+  animation: kp-silk-drift-b 32s ease-in-out infinite alternate;
+}
+
+:root[data-color-mode="dark"] .kp-living-silk-aurora--gold {
+  opacity: 0.3;
+  background: radial-gradient(
+    circle at 42% 45%,
+    color-mix(in srgb, var(--ui-theme-gold, #d8b566) 22%, transparent),
+    transparent 72%
+  );
+}
+
+:root[data-color-mode="dark"] .kp-living-silk-aurora--celadon {
+  opacity: 0.28;
+  background: radial-gradient(
+    circle at 55% 55%,
+    color-mix(in srgb, var(--ui-theme-accent, #5ec49f) 15%, transparent),
+    transparent 72%
+  );
+}
+
+@keyframes kp-silk-drift-a {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-44px, 28px, 0) scale(1.06);
+  }
+}
+
+@keyframes kp-silk-drift-b {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(38px, -24px, 0) scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kp-living-silk-aurora {
+    animation: none;
+  }
+}
+
+@media print {
+  .kp-living-silk {
+    display: none;
+  }
+}

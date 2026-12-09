@@ -23,17 +23,17 @@ const TRANSLATIONS = {
     poweredBy: "powered by"
   },
   km: {
-    greeting: "សួស្តី 👋 តើមានអ្វីឱ្យយើងខ្ញុំជួយទេ ថ្ងៃនេះ?",
-    support: "ជំនួយ និងការគាំទ្រ",
-    internal: "ស្វែងយល់ពីរបៀបរៀបចំសន្លឹកការ គ្រប់គ្រងភ្ញៀវ និងដំណោះស្រាយបច្ចេកទេស។",
-    opt1Title: "ស្វែងរកគំរូសន្លឹកការ (Templates)",
-    opt1Desc: "ស្វែងរកការរចនាដ៏ស្រស់ស្អាតសម្រាប់ពិធីមង្គលការរបស់អ្នក។",
-    opt2Title: "ចង់ដំឡើងកញ្ចប់សេវាកម្ម (Packages)",
-    opt2Desc: "ពិនិត្យកញ្ចប់បច្ចុប្បន្ន និងមុខងារដែលមាន។",
-    opt3Title: "ជំនួយផ្ទាល់តាម Telegram Bot",
-    opt3Desc: `បើក Bot របស់យើងតាម Telegram (@${BOT_USERNAME})។`,
-    adminSayHi: "សួស្តី! 👋 តើខ្ញុំអាចជួយអ្វីអ្នកបានទេថ្ងៃនេះ?",
-    inputPlaceholder: "វាយបញ្ចូលសារដើម្បីសួរ Telegram Bot...",
+    greeting: "សួស្តី! 👋 តើមានអ្វីឱ្យក្រុមការងារគូព្រេងជួយទេថ្ងៃនេះ?",
+    support: "ជំនួយ និងការប្រឹក្សា",
+    internal: "ស្វែងយល់ពីការរៀបចំធៀបអញ្ជើញ ការគ្រប់គ្រងបញ្ជីភ្ញៀវ ឬសួរព័ត៌មានបន្ថែមមកកាន់យើង។",
+    opt1Title: "មើលគំរូធៀបអញ្ជើញស្អាតៗ",
+    opt1Desc: "ស្វែងរកគំរូដែលស័ក្ដិសមនឹងថ្ងៃមង្គលរបស់អ្នក ហើយសាកមើលជាមុនបាន។",
+    opt2Title: "ពិនិត្យតម្លៃ និងកញ្ចប់សេវាកម្ម",
+    opt2Desc: "មើលកញ្ចប់បច្ចុប្បន្ន និងមុខងារដែលរួមបញ្ចូល។",
+    opt3Title: "សួរជំនួយតាម Telegram",
+    opt3Desc: `បើកការជជែកជាមួយ Bot តាម Telegram (@${BOT_USERNAME})។`,
+    adminSayHi: "សួស្តី! 👋 តើមានអ្វីឱ្យខ្ញុំជួយណែនាំទេថ្ងៃនេះ?",
+    inputPlaceholder: "សរសេរសារដើម្បីផ្ញើទៅ Telegram Bot...",
     poweredBy: "គាំទ្រដោយ"
   }
 };
@@ -91,8 +91,10 @@ export default function ChatBot() {
     setInputMsg("");
   };
 
-  // Hide chatbot on live invitation preview pages and public guest pages
+  // Hide chatbot on live invitation preview pages, public guest pages, and dedicated auth forms
+  const isAuthRoute = ["/login", "/register", "/forgot-password", "/reset-password"].includes(location.pathname);
   const isExcluded =
+    isAuthRoute ||
     location.pathname.startsWith("/w/") ||
     location.pathname.startsWith("/i/") ||
     location.pathname.startsWith("/preview/") ||
@@ -209,7 +211,7 @@ export default function ChatBot() {
       <AnimatePresence>
         {!isOpen && showGreeting && allowGreeting && (
           <motion.div
-            initial={{ opacity: 0, x: 20 }}
+            initial={false}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 15 }}
             transition={{ duration: 0.25 }}

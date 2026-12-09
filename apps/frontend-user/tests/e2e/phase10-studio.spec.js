@@ -25,7 +25,7 @@ test('touch pointer capture resizes and cancellation restores the saved layout',
   await expect(page.locator('.pe-workspace-grid')).not.toHaveAttribute('data-resizing');
 });
 
-test('split dragging, presets, keyboard, reload and Guided mode retain the same preview', async ({ page }, info) => {
+test('split dragging, presets, keyboard, and reload retain the same preview', async ({ page }, info) => {
   const { events } = await phase9Fixtures(page);
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.goto('/app/events/101/invitation');
@@ -58,7 +58,7 @@ test('split dragging, presets, keyboard, reload and Guided mode retain the same 
   expect(events.get(101).title).toBe('Phase 10 authored title');
   await page.reload(); await expect(handle).toHaveAttribute('aria-valuenow', '60');
   await expect(title).toHaveValue('Phase 10 authored title');
-  await page.getByRole('button', { name: 'Guided creation', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Guided creation', exact: true })).toHaveCount(0);
   await page.getByRole('combobox', { name: 'Workspace layout', exact: true }).selectOption('70');
   await expect(handle).toHaveAttribute('aria-valuenow', '70');
   const results = await new AxeBuilder({ page }).include('.studio-splitter').include('.studio-split-controls').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();

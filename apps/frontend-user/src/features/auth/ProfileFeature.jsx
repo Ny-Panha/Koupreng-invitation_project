@@ -1,9 +1,11 @@
 import { PageSkeleton } from '@/shared/ui/LoadingState';
 import { useId, useLayoutEffect, useRef, useState, useEffect } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Crop, Eye, EyeOff } from "lucide-react";
+import ProfilePhotoEditorModal from "./components/ProfilePhotoEditorModal";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useLanguageStore } from "../../stores/useLanguageStore";
 import SocialAuthButtons from "./components/SocialAuthButtons";
+import DisplayPreferences from "@/shared/preferences/DisplayPreferences";
 import { userService } from "@/features/auth/api/userApi";
 import { useBackendMessages } from "../../shared/i18n/useBackendMessages";
 import "./ProfileFeature.css";
@@ -11,6 +13,7 @@ import { useUiCopy } from '../../shared/i18n/useUiCopy';
 import { useT } from '../../shared/i18n/useT';
 import { isAccountPasswordValid } from './accountPasswordPolicy';
 import AccountPasswordGuidance from './components/AccountPasswordGuidance';
+import AccountSettingsLayout from './components/AccountSettingsLayout';
 
 /**
  * ProfilePage — create or edit user profile + change password.
@@ -31,6 +34,7 @@ export default function ProfilePage() {
   const [profileImage, setProfileImage] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
+  const [photoEditorOpen, setPhotoEditorOpen] = useState(false);
   const [brokenImage, setBrokenImage] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -215,12 +219,14 @@ export default function ProfilePage() {
   if (loading) return <PageSkeleton label={t("loading")} />;
 
   return (
-    <section className="profile-page" aria-labelledby="profile-heading">
+    <AccountSettingsLayout active="profile"><section className="profile-page" aria-labelledby="profile-heading">
       <div className="profile-card">
+        <header className="profile-settings-heading">
         <h1 id="profile-heading">{hasProfile ? t("editTitle") : t("createTitle")}</h1>
         <p className="profile-subtitle">
           {hasProfile ? t("editSubtitle") : t("createSubtitle")}
         </p>
+        </header>
 
         {/* ── Avatar ── */}
         <div className="profile-avatar-section">
@@ -230,8 +236,9 @@ export default function ProfilePage() {
             ) : (
               displayInitial
             )}
-            <div className="profile-avatar-overlay">{t("changePhoto")}</div>
+            <div className="profile-avatar-overlay" aria-hidden="true">{t("changePhoto")}</div>
             <input
+              id={`${fieldId}-avatar`}
               type="file"
               accept="image/jpeg,image/png,image/webp"
               disabled={saving || loadFailed}
@@ -243,8 +250,39 @@ export default function ProfilePage() {
           <div className="profile-info-text">
             <strong>{fullName || t("newUser")}</strong>
             <span>{user?.email || ""}</span>
+            <div className="profile-photo-actions">
+              <label htmlFor={`${fieldId}-avatar`} className="profile-photo-trigger">
+                {t("changePhoto")}
+              </label>
+              {displayImage && (
+                <button
+                  type="button"
+                  className="profile-photo-trigger"
+                  onClick={() => setPhotoEditorOpen(true)}
+                  disabled={saving || loadFailed}
+                >
+                  <Crop size={14} aria-hidden="true" />
+                  <span>{isKm ? "កាត់ និងកែទំហំ" : "Crop & resize"}</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
+        <ProfilePhotoEditorModal
+          open={photoEditorOpen}
+          imageSrc={displayImage}
+          fileName={imageFile?.name || "profile-photo.jpg"}
+          mimeType={imageFile?.type || "image/jpeg"}
+          en={!isKm}
+          onClose={() => setPhotoEditorOpen(false)}
+          onApply={(croppedFile, previewUrl) => {
+            setImageFile(croppedFile);
+            setImagePreview(previewUrl);
+            setBrokenImage("");
+            setSaved(false);
+            setError("");
+          }}
+        />
 
         {loadFailed && <div className="profile-msg error" role="alert">
           <p>{t('saveFailed')}</p>
@@ -252,7 +290,7 @@ export default function ProfilePage() {
         </div>}
 
         {/* ── Profile form ── */}
-        <form onSubmit={handleSave} aria-busy={saving}>
+        <form className="profile-details-form" onSubmit={handleSave} aria-busy={saving}>
           <div className="profile-form-group">
             <label htmlFor={`${fieldId}-name`}>{t("fullNameLabel")}</label>
             <input
@@ -311,6 +349,18 @@ export default function ProfilePage() {
             <p className="profile-msg error" role="alert">{error}</p>
           )}
         </form>
+
+        {/* ── Preferences: Language & Theme ── */}
+        <hr className="profile-section-divider" />
+        <section className="profile-preferences-section" aria-labelledby="profile-preferences-heading">
+          <h2 id="profile-preferences-heading">
+            {copy("ចំណូលចិត្តភាសា និងផ្ទាំងបង្ហាញ", "Language & display preferences")}
+          </h2>
+          <p className="profile-preferences-note">
+            {copy("ជ្រើសភាសា និងពន្លឺផ្ទាំងបង្ហាញសម្រាប់កន្លែងធ្វើការរបស់អ្នក។", "Choose the language and appearance for your workspace.")}
+          </p>
+          <DisplayPreferences />
+        </section>
 
         {/* ── Linked identities ── */}
         <hr className="profile-section-divider" />
@@ -445,6 +495,6 @@ export default function ProfilePage() {
           </form>
         </div>
       </div>
-    </section>
+    </section></AccountSettingsLayout>
   );
 }

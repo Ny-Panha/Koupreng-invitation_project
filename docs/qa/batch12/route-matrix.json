@@ -3,6 +3,18 @@
   "routes": [
     {
       "application": "frontend-user",
+      "pattern": "/telegram",
+      "accessRequirement": "public",
+      "concreteUrl": "/telegram",
+      "expectedPathname": "/telegram",
+      "group": "telegram-mini-app",
+      "readinessContract": "Telegram branded locked entry, language choice and safe existing-site sign-in handoff; no private data without verified session",
+      "smokeStatus": "PASS - authenticated browser fallback matrix; SDK emulated, no genuine Telegram launch claim",
+      "functionalCoverage": "Telegram V7.1 component/backend/security and isolated QA browser checks",
+      "evidence": "docs/telegram/V7_1_PROGRESS.md"
+    },
+    {
+      "application": "frontend-user",
       "pattern": "/templates/:id/preview",
       "concreteUrl": "/templates/event-essential/preview",
       "expectedPathname": "/templates/event-essential/preview",
@@ -276,6 +288,18 @@
       "smokeStatus": "PASS - Chromium; fictional read-only DTOs",
       "functionalCoverage": "See scoped journey tests; leaf smoke verifies read/render only",
       "evidence": "batch12-route-content.spec.js; 174-case final run; route-specific content/controls; no opaque shell assertion"
+    },
+    {
+      "application": "frontend-user",
+      "pattern": "/templates/birthday/la-vie",
+      "concreteUrl": "/templates/birthday/la-vie",
+      "expectedPathname": "/templates/birthday/la-vie",
+      "group": "birthday-preview",
+      "readinessContract": "La Vie invitation cover with its wax-seal opening control",
+      "accessRequirement": "public",
+      "smokeStatus": "PENDING - V10 route coverage",
+      "functionalCoverage": "See scoped journey tests; leaf smoke verifies read/render only",
+      "evidence": "batch12-route-content.spec.js"
     },
     {
       "application": "frontend-user",
@@ -1335,6 +1359,18 @@
     },
     {
       "application": "frontend-admin",
+      "pattern": "/telegram/admin",
+      "accessRequirement": "public",
+      "concreteUrl": "/telegram/admin",
+      "expectedPathname": "/telegram/admin",
+      "group": "telegram-mini-app",
+      "readinessContract": "Telegram branded locked entry, language choice and safe existing-site sign-in handoff; no private data without verified session",
+      "smokeStatus": "PASS - authenticated browser fallback matrix; SDK emulated, no genuine Telegram launch claim",
+      "functionalCoverage": "Telegram V7.1 component/backend/security and isolated QA browser checks",
+      "evidence": "docs/telegram/V7_1_PROGRESS.md"
+    },
+    {
+      "application": "frontend-admin",
       "pattern": "/login",
       "concreteUrl": "/login",
       "expectedPathname": "/login",
@@ -1351,7 +1387,7 @@
       "concreteUrl": "/templates/new",
       "expectedPathname": "/templates/new",
       "group": "admin-template-create",
-      "readinessContract": "Create New Template heading plus editable catalog name and Save",
+      "readinessContract": "New invitation template heading, starter gallery and Continue",
       "accessRequirement": "admin",
       "smokeStatus": "PASS - Chromium; fictional read-only DTOs",
       "functionalCoverage": "See scoped journey tests; leaf smoke verifies read/render only",
@@ -1416,6 +1452,18 @@
       "smokeStatus": "PASS - Chromium; fictional read-only DTOs",
       "functionalCoverage": "See scoped journey tests; leaf smoke verifies read/render only",
       "evidence": "batch12-route-content.spec.js; 174-case final run; route-specific content/controls; no opaque shell assertion"
+    },
+    {
+      "application": "frontend-admin",
+      "pattern": "/invitations",
+      "concreteUrl": "/invitations",
+      "expectedPathname": "/invitations",
+      "group": "admin-invitations",
+      "readinessContract": "Events & invitations moderation queue, search and ConfirmDialog moderation",
+      "accessRequirement": "admin",
+      "smokeStatus": "ATELIER_V7_ADDED",
+      "functionalCoverage": "Unit + route-inventory + Atelier V7 browser verification",
+      "evidence": "docs/admin-v7/"
     },
     {
       "application": "frontend-admin",
@@ -1491,6 +1539,30 @@
     },
     {
       "application": "frontend-admin",
+      "pattern": "/operations",
+      "concreteUrl": "/operations",
+      "expectedPathname": "/operations",
+      "group": "admin-operations",
+      "readinessContract": "System health posture, active alerts and Telegram bot configuration",
+      "accessRequirement": "admin",
+      "smokeStatus": "ATELIER_V7_ADDED",
+      "functionalCoverage": "Unit + route-inventory + Atelier V7 browser verification",
+      "evidence": "docs/admin-v7/"
+    },
+    {
+      "application": "frontend-admin",
+      "pattern": "/support",
+      "concreteUrl": "/support",
+      "expectedPathname": "/support",
+      "group": "admin-support",
+      "readinessContract": "Support & intervention queue across pending payments, moderated events and failed deliveries",
+      "accessRequirement": "admin",
+      "smokeStatus": "ATELIER_V7_ADDED",
+      "functionalCoverage": "Unit + route-inventory + Atelier V7 browser verification",
+      "evidence": "docs/admin-v7/"
+    },
+    {
+      "application": "frontend-admin",
       "pattern": "/dev/api-monitor",
       "concreteUrl": "/dev/api-monitor",
       "expectedPathname": "/dev/api-monitor",
@@ -1536,6 +1608,18 @@
       "smokeStatus": "PASS - Chromium; fictional read-only DTOs",
       "functionalCoverage": "See scoped journey tests; leaf smoke verifies read/render only",
       "evidence": "batch12-route-content.spec.js; 174-case final run; route-specific content/controls; no opaque shell assertion"
+    },
+    {
+      "application": "frontend-admin",
+      "pattern": "/admin/invitations",
+      "concreteUrl": "/admin/invitations",
+      "expectedPathname": "/invitations",
+      "group": "admin-legacy-alias",
+      "readinessContract": "Redirects legacy /admin/invitations to /invitations",
+      "accessRequirement": "admin",
+      "smokeStatus": "ATELIER_V7_ADDED",
+      "functionalCoverage": "Unit + route-inventory + Atelier V7 browser verification",
+      "evidence": "docs/admin-v7/"
     },
     {
       "application": "frontend-admin",
@@ -1611,6 +1695,30 @@
     },
     {
       "application": "frontend-admin",
+      "pattern": "/admin/operations",
+      "concreteUrl": "/admin/operations",
+      "expectedPathname": "/operations",
+      "group": "admin-legacy-alias",
+      "readinessContract": "Redirects legacy /admin/operations to /operations",
+      "accessRequirement": "admin",
+      "smokeStatus": "ATELIER_V7_ADDED",
+      "functionalCoverage": "Unit + route-inventory + Atelier V7 browser verification",
+      "evidence": "docs/admin-v7/"
+    },
+    {
+      "application": "frontend-admin",
+      "pattern": "/admin/support",
+      "concreteUrl": "/admin/support",
+      "expectedPathname": "/support",
+      "group": "admin-legacy-alias",
+      "readinessContract": "Redirects legacy /admin/support to /support",
+      "accessRequirement": "admin",
+      "smokeStatus": "ATELIER_V7_ADDED",
+      "functionalCoverage": "Unit + route-inventory + Atelier V7 browser verification",
+      "evidence": "docs/admin-v7/"
+    },
+    {
+      "application": "frontend-admin",
       "pattern": "*",
       "concreteUrl": "/__batch12_unknown_route__",
       "expectedPathname": "/__batch12_unknown_route__",
@@ -1620,6 +1728,17 @@
       "smokeStatus": "PASS - Chromium; fictional read-only DTOs",
       "functionalCoverage": "See scoped journey tests; leaf smoke verifies read/render only",
       "evidence": "batch12-route-content.spec.js; 174-case final run; route-specific content/controls; no opaque shell assertion"
+    }
+  ],
+  "extensions": [
+    {
+      "date": "2026-11-29",
+      "program": "Telegram V7.1",
+      "patternsAdded": [
+        "/telegram",
+        "/telegram/admin"
+      ],
+      "evidence": "docs/telegram/V7_1_PROGRESS.md"
     }
   ]
 }

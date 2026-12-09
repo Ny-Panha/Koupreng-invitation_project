@@ -29,6 +29,9 @@ public class InvitationResponse {
     private String templateCode;
     private String templateThumbnailUrl;
     private String templateName;
+    private Long creativeVersionId;
+    private String creativeDocument;
+    private Boolean creativePremium;
     private Long organizationId;
     private String organizationName;
     private String title;
@@ -72,6 +75,9 @@ public class InvitationResponse {
                 .templateCode(template == null ? null : template.getCode())
                 .templateThumbnailUrl(template == null ? null : template.getThumbnailUrl())
                 .templateName(template == null ? null : template.getName())
+                .creativeVersionId(invitation.getCreativeTemplateVersion() == null ? null : invitation.getCreativeTemplateVersion().getId())
+                .creativeDocument(invitation.getCreativeTemplateVersion() == null ? null : invitation.getCreativeTemplateVersion().getDocumentJson())
+                .creativePremium(invitation.getCreativeTemplateVersion() == null || template == null ? null : template.isPremium())
                 .organizationId(organization == null ? null : organization.getId())
                 .organizationName(organization == null ? null : organization.getName())
                 .title(invitation.getTitle())

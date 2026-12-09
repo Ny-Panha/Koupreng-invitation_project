@@ -139,7 +139,7 @@ describe("Phase 12.1 Truthful Dashboard & Strict Currency Separation", () => {
 
     // Future event
     const { unmount } = renderDashboard();
-    expect(await screen.findByText(/days to your celebration/i)).toBeInTheDocument();
+    expect(await screen.findByText(/days to go/i)).toBeInTheDocument();
     unmount();
 
     // Past event

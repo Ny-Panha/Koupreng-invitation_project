@@ -59,4 +59,34 @@ describe("A11Y-001 modal keyboard and background isolation", () => {
     expect(document.body.style.overflow).toBe("hidden");
     expect(screen.getByRole("dialog", { name: "Parent" }).closest("[inert]")).toBeNull();
   });
+
+  it("wraps through a closed disclosure without focusing hidden controls", () => {
+    render(<Modal isOpen title="Filters" showHeader={false}>
+      <button>Search</button>
+      <details><summary tabIndex={0}>More filters</summary><button>Hidden filter</button></details>
+    </Modal>);
+    const first = screen.getByRole("button", { name: "Search" });
+    const summary = screen.getByText("More filters");
+    summary.focus();
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(first).toHaveFocus();
+    fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
+    expect(summary).toHaveFocus();
+  });
+
+  it("leaves Escape to an inner control that handled it and blocks dismissal during a pending operation", () => {
+    const close = vi.fn();
+    const content = <input aria-label="Search options" onKeyDown={event => { if (event.key === "Escape") event.preventDefault(); }} />;
+    const { rerender } = render(<Modal isOpen title="Select" onClose={close}>{content}</Modal>);
+    fireEvent.keyDown(screen.getByRole("textbox"), { key: "Escape" });
+    expect(close).not.toHaveBeenCalled();
+    rerender(<Modal isOpen title="Select" onClose={close} closeDisabled>{content}</Modal>);
+    expect(screen.getByRole("button", { name: "Close modal" })).toBeDisabled();
+    fireEvent.keyDown(document, { key: "Escape" });
+    fireEvent.click(screen.getByRole("dialog").parentElement);
+    expect(close).not.toHaveBeenCalled();
+    rerender(<Modal isOpen title="Select" onClose={close}>{content}</Modal>);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(close).toHaveBeenCalledOnce();
+  });
 });

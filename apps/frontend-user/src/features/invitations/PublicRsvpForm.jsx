@@ -10,6 +10,7 @@ const initialForm = {
     responseStatus: "ATTENDING",
     attendeeCount: 1,
     message: "",
+    wishPublicConsent: false,
 };
 
 const englishLabels = {
@@ -40,6 +41,18 @@ const englishLabels = {
     seat: "Seat",
     copied: "Link copied!",
     copyLink: "Copy Pass Link",
+    reminder: "Get a Telegram RSVP reminder",
+    reminderOpen: "Open Telegram and press Start",
+    reminderError: "Telegram reminders are unavailable. Try again later.",
+    personalScope: "Verified personal invitation",
+    generalScope: "Guest RSVP form",
+    deadlinePrefix: "Please reply by",
+    deadlineClosedTitle: "RSVP deadline has passed",
+    deadlineClosedText: "New RSVP responses are closed for this event. Please contact the hosts directly if your plans changed.",
+    maxGuestsHint: "Up to {max} guests",
+    maxGuestsError: "Please enter at most {max} guests per invitation.",
+    decliningCountHint: "0 seats reserved when unable to attend.",
+    wishConsent: "Allow hosts to display my wish on the public blessing wall",
 };
 
 const khmerLabels = {
@@ -70,11 +83,51 @@ const khmerLabels = {
     seat: "កៅអី",
     copied: "បានចម្លងតំណភ្ជាប់!",
     copyLink: "ចម្លងតំណភ្ជាប់ QR Pass",
+    reminder: "ទទួលការរំលឹក RSVP តាម Telegram",
+    reminderOpen: "បើក Telegram ហើយចុច Start",
+    reminderError: "ការរំលឹកតាម Telegram មិនអាចប្រើបានទេ។ សូមព្យាយាមពេលក្រោយ។",
+    personalScope: "ការអញ្ជើញផ្ទាល់ខ្លួនដែលបានផ្ទៀងផ្ទាត់",
+    generalScope: "ទម្រង់ឆ្លើយតប RSVP សម្រាប់ភ្ញៀវ",
+    deadlinePrefix: "សូមឆ្លើយតបត្រឹមថ្ងៃ",
+    deadlineClosedTitle: "ការទទួល RSVP ត្រូវបានបិទ",
+    deadlineClosedText: "ថ្ងៃកំណត់ឆ្លើយតបបានផុតកំណត់ហើយ។ សូមទាក់ទងម្ចាស់កម្មវិធីដោយផ្ទាល់ ប្រសិនបើមានការផ្លាស់ប្តូរ។",
+    maxGuestsHint: "អតិបរមា {max} នាក់",
+    maxGuestsError: "សូមបញ្ចូលចំនួនភ្ញៀវមិនឱ្យលើសពី {max} នាក់។",
+    decliningCountHint: "រក្សាកៅអី 0 នៅពេលមិនអាចចូលរួម។",
+    wishConsent: "អនុញ្ញាតឱ្យម្ចាស់ផ្ទះបង្ហាញសារជូនពររបស់ខ្ញុំជាសាធារណៈ",
 };
+
+function parseDeadlineDate(value) {
+    if (!value) return null;
+    const raw = String(value).trim();
+    const parsed = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? new Date(`${raw}T23:59:59`) : new Date(raw);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function formatRsvpSubmitError(err, language) {
+    const status = err?.status ?? err?.response?.status;
+    const kh = language === "kh";
+    if (status === 409) {
+        return kh
+            ? "ការឆ្លើយតប RSVP នេះមានរួចហើយ ឬមានការកែប្រែព្រមគ្នា។ សូមផ្ទុកទំព័រឡើងវិញដើម្បីពិនិត្យប័ណ្ណ QR។"
+            : "This RSVP already has a conflicting update. Reload the page to inspect your current confirmation.";
+    }
+    if (status === 410 || status === 404 || status === 403) {
+        return kh
+            ? "តំណអញ្ជើញនេះមិនត្រឹមត្រូវ ឬផុតកំណត់ហើយ។ សូមស្នើសុំតំណថ្មីពីម្ចាស់កម្មវិធី។"
+            : "This invitation link is invalid, expired, or closed. Please ask the host for an updated link.";
+    }
+    if (status === 429) {
+        return kh
+            ? "មានការស្នើសុំច្រើនពេក។ សូមរង់ចាំមួយភ្លែត រួចព្យាយាមម្ដងទៀត។"
+            : "Too many attempts right now. Please wait a moment and try again.";
+    }
+    return err?.message || (kh ? "មិនអាចផ្ញើ RSVP បានទេ។ សូមព្យាយាមម្ដងទៀត។" : "Could not submit RSVP");
+}
 
 export default function PublicRsvpForm(props) {
     // Each guest authority owns an independent state lifetime, including async writes.
-    return <GuestRsvpSession key={JSON.stringify([props.slug, props.inviteToken, props.accessToken])} {...props} />;
+    return <GuestRsvpSession key={JSON.stringify([props.slug, props.inviteToken, props.accessToken, props.demo])} {...props} />;
 }
 
 function GuestRsvpSession({
@@ -85,20 +138,34 @@ function GuestRsvpSession({
     showPublicWishes = true,
     khmerLabels: useKhmerLabels = false,
     appearance,
+    rsvpDeadline,
+    maxGuests,
+    demo = false,
+    onRsvpSuccess,
 }) {
     const language = languageMode ? normalizeInvitationLanguage(languageMode) : useKhmerLabels ? "kh" : "en";
+    const palace = appearance === "palace";
     const labels = language === "kh" ? khmerLabels : language === "both"
         ? Object.fromEntries(Object.entries(englishLabels).map(([key, text]) => [key, `${khmerLabels[key]} / ${text}`]))
         : englishLabels;
+    const deadlineDate = parseDeadlineDate(rsvpDeadline);
+    const deadlineClosed = Boolean(deadlineDate && Date.now() > deadlineDate.getTime());
+    const formattedDeadline = deadlineDate
+        ? new Intl.DateTimeFormat(language === "kh" ? "km-KH" : "en-GB", { dateStyle: "medium" }).format(deadlineDate)
+        : "";
+    const parsedMaxGuests = Number.isFinite(Number(maxGuests)) && Number(maxGuests) > 0 ? Number(maxGuests) : null;
 
     const [form, setForm] = useState(initialForm);
     const countId = useId();
+    const nameInput = useRef(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const [submitted, setSubmitted] = useState(null);
     const [isEditing, setIsEditing] = useState(false);
     const [copied, setCopied] = useState(false);
     const [wishes, setWishes] = useState([]);
+    const [guestVerified, setGuestVerified] = useState(false);
+    const [reminder, setReminder] = useState({ busy: false, error: false, url: "" });
     const sessionActive = useRef(true);
     useEffect(() => {
         sessionActive.current = true;
@@ -106,11 +173,11 @@ function GuestRsvpSession({
     }, []);
 
     const loadWishes = useCallback(() => {
-        if (!slug || !showPublicWishes) return;
+        if (demo || !slug || !showPublicWishes) return;
         rsvpService.publicWishes(slug, { token: inviteToken, accessToken })
             .then((items) => setWishes(Array.isArray(items) ? items : []))
             .catch(() => setWishes([]));
-    }, [slug, inviteToken, accessToken, showPublicWishes]);
+    }, [slug, inviteToken, accessToken, showPublicWishes, demo]);
 
     useEffect(() => {
         loadWishes();
@@ -118,6 +185,7 @@ function GuestRsvpSession({
 
     // Restore or fetch existing RSVP status so guest does not need to fill again
     useEffect(() => {
+        if (demo) return;
         let active = true;
         const storageKey = slug ? `koupreng_guest_rsvp_${slug}` : "";
 
@@ -126,6 +194,7 @@ function GuestRsvpSession({
             invitationService.publicGuestView(slug, { token: inviteToken })
                 .then((data) => {
                     if (!active || !data) return;
+                    setGuestVerified(true);
                     if (data.rsvpStatus && data.rsvpStatus !== "PENDING") {
                         const existingData = {
                             guestName: data.guestName || "",
@@ -136,13 +205,6 @@ function GuestRsvpSession({
                             seatNumber: data.seatNumber,
                         };
                         setSubmitted(existingData);
-                        if (storageKey) {
-                            try {
-                                localStorage.setItem(storageKey, JSON.stringify(existingData));
-                            } catch {
-                                // ignore storage error
-                            }
-                        }
                     } else if (data.guestName) {
                         setForm((prev) => ({
                             ...prev,
@@ -163,14 +225,6 @@ function GuestRsvpSession({
                 const cached = JSON.parse(localStorage.getItem(storageKey) || "null");
                 if (cached && (cached.responseStatus || cached.inviteToken)) {
                     setSubmitted(cached);
-                    // Softly set query param ?token=... in the browser bar
-                    if (cached.inviteToken && typeof window !== "undefined") {
-                        const currentUrl = new URL(window.location.href);
-                        if (!currentUrl.searchParams.get("token")) {
-                            currentUrl.searchParams.set("token", cached.inviteToken);
-                            window.history.replaceState(null, "", currentUrl.toString());
-                        }
-                    }
                 }
             } catch {
                 // ignore storage error
@@ -180,20 +234,61 @@ function GuestRsvpSession({
         return () => {
             active = false;
         };
-    }, [slug, inviteToken, language]);
+    }, [slug, inviteToken, language, demo]);
 
     const update = (field, value) => {
         setForm((current) => ({ ...current, [field]: value }));
     };
 
+    const beginReminder = async () => {
+        setReminder({ busy: true, error: false, url: "" });
+        try {
+            const link = await rsvpService.beginGuestTelegramReminders(slug, inviteToken);
+            if (!sessionActive.current) return;
+            const url = new URL(link.url);
+            if (url.origin !== "https://t.me") throw new Error("Invalid Telegram URL");
+            setReminder({ busy: false, error: false, url: url.href });
+        } catch {
+            if (sessionActive.current) setReminder({ busy: false, error: true, url: "" });
+        }
+    };
+
     const submit = async (event) => {
         event.preventDefault();
+        if (loading || deadlineClosed) return;
+        if ((!inviteToken || isEditing) && !String(form.guestName || "").trim()) {
+            setError(language === "kh" ? "សូមបញ្ចូលឈ្មោះរបស់អ្នក។" : "Please enter your name before submitting.");
+            if (palace) nameInput.current?.focus();
+            return;
+        }
+        const countNum = Number(form.attendeeCount);
+        if (palace && form.responseStatus !== "NOT_ATTENDING" && (!Number.isInteger(countNum) || countNum < 1)) {
+            setError(language === "kh" ? "សូមជ្រើសរើសយ៉ាងតិចម្នាក់។" : "Choose at least one guest.");
+            return;
+        }
+        if (parsedMaxGuests && form.responseStatus !== "NOT_ATTENDING" && countNum > parsedMaxGuests) {
+            setError(labels.maxGuestsError.replace("{max}", String(parsedMaxGuests)));
+            return;
+        }
+        if (demo) {
+            setError("");
+            setSubmitted({ guestName: form.guestName, responseStatus: form.responseStatus, attendeeCount: countNum });
+            setIsEditing(false);
+            return;
+        }
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+            setError(language === "kh"
+                ? "គ្មានការតភ្ជាប់អ៊ីនធឺណិត។ សូមភ្ជាប់ឡើងវិញ រួចផ្ញើ RSVP ម្ដងទៀត។"
+                : "You are offline. Reconnect and try submitting your RSVP again.");
+            return;
+        }
         setLoading(true);
         setError("");
         try {
             const payload = {
                 ...form,
-                attendeeCount: Number(form.attendeeCount),
+                attendeeCount: form.responseStatus === "NOT_ATTENDING" ? 0 : countNum,
+                wishPublicConsent: Boolean(form.wishPublicConsent && String(form.message || "").trim()),
             };
             const response = inviteToken
                 ? await rsvpService.submitPublicWithToken(slug, inviteToken, payload)
@@ -213,7 +308,7 @@ function GuestRsvpSession({
             setSubmitted(submittedData);
             setIsEditing(false);
 
-            if (slug) {
+            if (slug && !inviteToken) {
                 const storageKey = `koupreng_guest_rsvp_${slug}`;
                 try {
                     localStorage.setItem(storageKey, JSON.stringify(submittedData));
@@ -239,8 +334,9 @@ function GuestRsvpSession({
             } else {
                 loadWishes();
             }
+            onRsvpSuccess?.(submittedData);
         } catch (err) {
-            if (sessionActive.current) setError(err.message || "Could not submit RSVP");
+            if (sessionActive.current) setError(formatRsvpSubmitError(err, language));
         } finally {
             if (sessionActive.current) setLoading(false);
         }
@@ -262,17 +358,20 @@ function GuestRsvpSession({
     const showQrPass = submitted && !isEditing;
 
     return (
-        <section className="pub-rsvp-live">
+        <section className="pub-rsvp-live" data-appearance={palace ? "palace" : undefined}>
             {showQrPass ? (
-                <div className="pub-rsvp-done" role="status" style={{ textAlign: "center", padding: "1.25rem 1rem" }}>
+                <div className="pub-rsvp-done" style={{ textAlign: "center", padding: "1.25rem 1rem" }}>
+                    <div role="status">
                     <h2>{labels.receivedTitle}</h2>
-                    <p style={{ margin: "0.5rem 0 1rem", color: "#475569" }}>
-                        {submitted.guestName ? `${submitted.guestName}, ` : ""}{labels.receivedText}
+                    <p style={{ margin: "0.5rem 0 1rem", opacity: 0.85 }}>
+                        {demo ? (language === "kh" ? "នេះជាគំរូ។ ចម្លើយរបស់អ្នកមិនត្រូវបានផ្ញើទេ។" : "Your demo response stayed on this page.") : <>{submitted.guestName ? `${submitted.guestName}, ` : ""}{labels.receivedText}</>}
                     </p>
+                    </div>
 
-                    {(submitted.responseStatus === "ATTENDING" || submitted.responseStatus === "attending" || !submitted.responseStatus) ? (
+                    {demo ? null : (submitted.responseStatus === "ATTENDING" || submitted.responseStatus === "attending" || !submitted.responseStatus) ? (
                         <div style={{
                             background: "#fafaf9",
+                            color: "#1c1917",
                             border: "1.5px dashed #b0926a",
                             borderRadius: "16px",
                             padding: "1.25rem",
@@ -283,7 +382,7 @@ function GuestRsvpSession({
                             <div style={{ fontSize: "0.9rem", fontWeight: 700, color: "#78350f", marginBottom: "4px" }}>
                                 {labels.qrPassTitle}
                             </div>
-                            <p style={{ fontSize: "0.75rem", color: "#78716c", margin: "0 0 12px 0" }}>
+                            <p style={{ fontSize: "0.75rem", color: "#57534e", margin: "0 0 12px 0" }}>
                                 {labels.qrPassHint}
                             </p>
                             <div style={{
@@ -332,14 +431,15 @@ function GuestRsvpSession({
                     ) : (
                         <div style={{
                             background: "#f8fafc",
+                            color: "#1e293b",
                             border: "1px solid #cbd5e1",
                             borderRadius: "12px",
                             padding: "1rem",
                             maxWidth: "320px",
                             margin: "1rem auto 0"
                         }}>
-                            <span style={{ fontSize: "1.2rem" }}>💌</span>
-                            <p style={{ margin: "6px 0 0", fontSize: "0.85rem", color: "#475569" }}>
+                            <span style={{ fontSize: "1.2rem" }} aria-hidden="true">💌</span>
+                            <p style={{ margin: "6px 0 0", fontSize: "0.85rem", color: "#334155" }}>
                                 {submitted.responseStatus === "NOT_ATTENDING" ? labels.notAttending : labels.maybe}
                             </p>
                         </div>
@@ -350,16 +450,16 @@ function GuestRsvpSession({
                             <button
                                 type="button"
                                 className="inv-secondary-btn"
-                                style={{ fontSize: "0.8rem", padding: "6px 14px" }}
+                                style={{ fontSize: "0.8rem", padding: "8px 14px", minHeight: "44px" }}
                                 onClick={handleCopy}
                             >
-                                {copied ? `✓ ${labels.copied}` : `📋 ${labels.copyLink}`}
+                                {copied ? `✓ ${labels.copied}` : labels.copyLink}
                             </button>
                         )}
                         <button
                             type="button"
                             className="inv-secondary-btn"
-                            style={{ fontSize: "0.8rem", padding: "6px 14px" }}
+                            style={{ fontSize: "0.8rem", padding: "8px 14px", minHeight: "44px" }}
                             onClick={() => {
                                 setForm((prev) => ({
                                     ...prev,
@@ -370,22 +470,33 @@ function GuestRsvpSession({
                                 setIsEditing(true);
                             }}
                         >
-                            ✏️ {labels.editResponse}
+                            {labels.editResponse}
                         </button>
                     </div>
                 </div>
+            ) : deadlineClosed && !isEditing ? (
+                <div className="pub-rsvp-closed" role="status" style={{ padding: "1.25rem", borderRadius: "14px", border: "1px solid #d6c5ab", background: "#faf6ee", color: "#2a1f10", textAlign: "center" }}>
+                    <p className="pub-kicker">{labels.kicker}</p>
+                    <h2 style={{ margin: "0 0 6px" }}>{labels.deadlineClosedTitle}</h2>
+                    <p style={{ margin: 0, fontSize: "0.9rem", color: "#57534e" }}>{labels.deadlineClosedText}</p>
+                </div>
             ) : (
-                <form className="pub-rsvp-form" onSubmit={submit}>
+                <form className="pub-rsvp-form" noValidate onSubmit={submit}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "8px" }}>
                         <div>
                             <p className="pub-kicker">{labels.kicker}</p>
                             <h2>{labels.title}</h2>
+                            <p style={{ margin: "4px 0 0", fontSize: "0.8rem", color: "#57534e" }}>
+                                {demo ? (language === "kh" ? "សាកល្បងបញ្ជាក់វត្តមាននៅក្នុងគំរូនេះ។" : "Try replying in this demo invitation.") : guestVerified ? labels.personalScope : labels.generalScope}
+                                {formattedDeadline ? ` · ${labels.deadlinePrefix} ${formattedDeadline}` : ""}
+                                {parsedMaxGuests ? ` · ${labels.maxGuestsHint.replace("{max}", String(parsedMaxGuests))}` : ""}
+                            </p>
                         </div>
                         {isEditing && (
                             <button
                                 type="button"
                                 className="inv-secondary-btn"
-                                style={{ fontSize: "0.8rem", padding: "4px 12px" }}
+                                style={{ fontSize: "0.8rem", padding: "8px 14px", minHeight: "44px" }}
                                 onClick={() => setIsEditing(false)}
                             >
                                 {labels.cancelEdit}
@@ -397,6 +508,8 @@ function GuestRsvpSession({
                             <label>
                                 {labels.guestName}
                                 <input
+                                    ref={nameInput}
+                                    autoComplete="name"
                                     value={form.guestName}
                                     onChange={(event) => update("guestName", event.target.value)}
                                     required
@@ -405,6 +518,8 @@ function GuestRsvpSession({
                             <label>
                                 {labels.phone}
                                 <input
+                                    type="tel"
+                                    autoComplete="tel"
                                     value={form.phone}
                                     onChange={(event) => update("phone", event.target.value)}
                                 />
@@ -412,7 +527,15 @@ function GuestRsvpSession({
                         </div>
                     )}
                     <div className="inv-form-grid">
-                        {['floral', 'royal'].includes(appearance) ? <fieldset className={appearance === 'royal' ? 'rg-response-field' : 'kfg-response-field'}><legend>{labels.response}</legend><div className={appearance === 'royal' ? 'rg-attendance' : 'kfg-attendance'}>{[['ATTENDING', labels.attending], ['NOT_ATTENDING', labels.notAttending], ...(appearance === 'royal' ? [['MAYBE', labels.maybe]] : [])].map(([value, label]) => <label key={value}><input type="radio" name="responseStatus" value={value} checked={form.responseStatus === value} onChange={() => update('responseStatus', value)} /><span>{label}</span></label>)}</div></fieldset> : <label>
+                        {palace ? <fieldset className="pp-rsvp-response">
+                            <legend>{labels.response}</legend>
+                            <div className="pp-rsvp-options">{[['ATTENDING', labels.attending], ['NOT_ATTENDING', labels.notAttending], ['MAYBE', labels.maybe]].map(([value, label]) => (
+                                <label key={value}>
+                                    <input type="radio" name={`${countId}-response`} value={value} checked={form.responseStatus === value} onChange={() => update('responseStatus', value)} />
+                                    <span>{label}</span>
+                                </label>
+                            ))}</div>
+                        </fieldset> : ['floral', 'royal'].includes(appearance) ? <fieldset className={appearance === 'royal' ? 'rg-response-field' : 'kfg-response-field'}><legend>{labels.response}</legend><div className={appearance === 'royal' ? 'rg-attendance' : 'kfg-attendance'}>{[['ATTENDING', labels.attending], ['NOT_ATTENDING', labels.notAttending], ...(appearance === 'royal' ? [['MAYBE', labels.maybe]] : [])].map(([value, label]) => <label key={value}><input type="radio" name="responseStatus" value={value} checked={form.responseStatus === value} onChange={() => update('responseStatus', value)} /><span>{label}</span></label>)}</div></fieldset> : <label>
                             {labels.response}
                             <select
                                 value={form.responseStatus}
@@ -423,18 +546,25 @@ function GuestRsvpSession({
                                 <option value="MAYBE">{labels.maybe}</option>
                             </select>
                         </label>}
-                        {appearance === 'royal' ? <div className="rg-guest-count"><label htmlFor={countId}>{labels.attendeeCount}</label><div>
-                            <button type="button" aria-label={labels.fewerGuests} disabled={Number(form.attendeeCount) <= 0} onClick={() => update('attendeeCount', Math.max(0, Number(form.attendeeCount) - 1))}>−</button>
-                            <input id={countId} type="number" min="0" value={form.attendeeCount} onChange={event => update('attendeeCount', event.target.value)} />
-                            <button type="button" aria-label={labels.moreGuests} onClick={() => update('attendeeCount', Number(form.attendeeCount) + 1)}>+</button>
+                        {palace || appearance === 'royal' ? <div className={palace ? "pp-rsvp-count" : "rg-guest-count"}><label htmlFor={countId}>{labels.attendeeCount}</label><div>
+                            <button type="button" aria-label={labels.fewerGuests} disabled={Number(form.attendeeCount) <= Number(palace) || form.responseStatus === "NOT_ATTENDING"} onClick={() => update('attendeeCount', Math.max(Number(palace), Number(form.attendeeCount) - 1))}>−</button>
+                            <input id={countId} type="number" min={Number(palace)} inputMode="numeric" max={parsedMaxGuests || undefined} disabled={form.responseStatus === "NOT_ATTENDING"} value={form.responseStatus === "NOT_ATTENDING" ? 0 : form.attendeeCount} onChange={event => update('attendeeCount', event.target.value)} />
+                            <button type="button" aria-label={labels.moreGuests} disabled={form.responseStatus === "NOT_ATTENDING" || (parsedMaxGuests != null && Number(form.attendeeCount) >= parsedMaxGuests)} onClick={() => update('attendeeCount', Number(form.attendeeCount) + 1)}>+</button>
                         </div></div> : <label>
                             {labels.attendeeCount}
                             <input
                                 type="number"
                                 min="0"
-                                value={form.attendeeCount}
+                                max={parsedMaxGuests || undefined}
+                                disabled={form.responseStatus === "NOT_ATTENDING"}
+                                value={form.responseStatus === "NOT_ATTENDING" ? 0 : form.attendeeCount}
                                 onChange={(event) => update("attendeeCount", event.target.value)}
                             />
+                            {form.responseStatus === "NOT_ATTENDING" && (
+                                <small style={{ display: "block", marginTop: "4px", fontSize: "0.75rem", color: "#57534e" }}>
+                                    {labels.decliningCountHint}
+                                </small>
+                            )}
                         </label>}
                     </div>
                     <label>
@@ -445,10 +575,36 @@ function GuestRsvpSession({
                             rows="3"
                         />
                     </label>
+                    {String(form.message || "").trim() && (
+                        <label style={{ display: "flex", alignItems: "flex-start", gap: "8px", fontSize: "0.85rem", cursor: "pointer" }}>
+                            <input
+                                type="checkbox"
+                                checked={Boolean(form.wishPublicConsent)}
+                                onChange={(event) => update("wishPublicConsent", event.target.checked)}
+                                style={{ marginTop: "4px" }}
+                            />
+                            <span>{labels.wishConsent}</span>
+                        </label>
+                    )}
                     {error && <div className="inv-error" role="alert" aria-live="assertive">{error}</div>}
                     <button className="inv-primary-btn" type="submit" disabled={loading} style={{ minHeight: "48px" }}>
                         {loading ? labels.submitting : labels.submit}
                     </button>
+                    {guestVerified && !submitted && (
+                        <div>
+                            {reminder.url ? (
+                                <a className="inv-secondary-btn" style={{ minHeight: "44px" }} href={reminder.url} target="_blank" rel="noreferrer">
+                                    {labels.reminderOpen}
+                                </a>
+                            ) : (
+                                <button className="inv-secondary-btn" style={{ minHeight: "44px" }} type="button" disabled={reminder.busy}
+                                    onClick={beginReminder}>
+                                    {labels.reminder}
+                                </button>
+                            )}
+                            {reminder.error && <p role="status">{labels.reminderError}</p>}
+                        </div>
+                    )}
                 </form>
             )}
 

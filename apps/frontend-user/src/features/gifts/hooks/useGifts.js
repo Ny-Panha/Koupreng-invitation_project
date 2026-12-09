@@ -1,3 +1,5 @@
+import { feedback } from '@/shared/feedback/feedback';
+import { useUiCopy } from '@/shared/i18n/useUiCopy';
 import { useParams } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -34,6 +36,7 @@ export function normalizeGift(gift) {
         method: gift.method || "",
         date: gift.date || "",
         note: gift.note || "",
+        ...(gift.status != null ? {status: gift.status} : {}),
     };
 }
 
@@ -49,6 +52,7 @@ export function normalizeGuestOption(guest) {
 }
 
 export function useGifts() {
+    const copy = useUiCopy();
     const { user } = useAuth();
     const ownerUserId = user?.id || user?.userId;
     const [backendInvitation, setBackendInvitation] = useState(null);
@@ -174,7 +178,7 @@ export function useGifts() {
                 setGifts(nextGifts);
                 saveWeddingGifts(nextGifts, eventId);
             }
-            resetForm();
+            createRequestId.current = null;
             return true;
         } catch (err) {
             setError(err.message || "Could not save wedding gift");
@@ -192,7 +196,10 @@ export function useGifts() {
     };
 
     const deleteGift = async (giftId, confirmMsg) => {
-        if (!window.confirm(confirmMsg || "Are you sure you want to delete this gift?")) return;
+        const record = gifts.find(gift => gift.id === giftId);
+        if (!await feedback.confirm({ title: copy('លុបកំណត់ត្រាចំណងដៃ?', 'Delete gift record?'),
+            message: `${record?.name || ''} — ${confirmMsg || copy('មិនអាចត្រឡប់វិញបានទេ។', 'This cannot be undone.')}`,
+            confirmText: copy('លុបកំណត់ត្រា', 'Delete record'), destructive: true })) return;
         if (!eventId || !backendInvitation?.id || saving) return;
         setSaving(true);
         setError("");

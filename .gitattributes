@@ -11,3 +11,7 @@ docs/uxui/**/evidence/*.patch -text -whitespace
 
 # Publication command transcripts retain the exact bytes used by their hashes.
 docs/uxui/phase10-publication-2026-11-19/evidence/command-output/*.txt -text -whitespace
+
+# Archived local work and generated evidence retain their original bytes.
+output/** -text -whitespace
+apps/frontend-user/.playwright-cli/page-2026-10-23*.yml -text -whitespace

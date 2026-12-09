@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { configure, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/shared/api/httpClient";
@@ -50,6 +50,8 @@ const fill = (name, value) => {
 };
 
 function renderWizard(path = "/app/events/new") {
+  const setup = JSON.parse(sessionStorage.getItem('koupreng.onboarding.7') || '{}');
+  sessionStorage.setItem('koupreng.onboarding.7', JSON.stringify({ ...setup, currentStep: 5 }));
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
@@ -65,6 +67,8 @@ function renderWizard(path = "/app/events/new") {
 }
 
 beforeEach(() => {
+  // These tests exercise API/authority contracts against mounted fields. Browser tests cover visible step gating.
+  configure({ defaultHidden: true });
   vi.clearAllMocks();
   sessionStorage.clear();
   useLanguageStore.setState({ lang: "en" });
@@ -78,7 +82,7 @@ beforeEach(() => {
   mediaService.uploadCover.mockResolvedValue({ id: 1, fileUrl: "https://example.com/cover.jpg" });
 });
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); configure({ defaultHidden: false }); });
 
 describe("Phase 11.1 Wizard Regression: Type Semantics, Navigation, and Field Contracts", () => {
   it("clears irrelevant participant fields when switching from couple type to single-host type", async () => {
@@ -106,9 +110,6 @@ describe("Phase 11.1 Wizard Regression: Type Semantics, Navigation, and Field Co
     await screen.findByRole("button", { name: /^(?:Select|Selected) Event Essential$/ });
 
     // Step 4 review
-    fireEvent.click(screen.getByRole("button", { name: "Next: Event essentials" }));
-    fireEvent.click(screen.getByRole("button", { name: "Next: Choose design" }));
-    fireEvent.click(screen.getByRole("button", { name: "Next: Review & create" }));
 
     // Verify Review step is active
     expect(screen.getByRole("heading", { name: "Review and create your event" })).toBeInTheDocument();

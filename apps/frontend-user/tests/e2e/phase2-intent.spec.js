@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import { installPhase2Fixtures } from "./support/phase2Fixtures.js";
 
 for (const [key, name, id] of [["khmer-celestial", "Khmer Celestial", 4], ["silk-heritage", "Silk Heritage", 5]]) {
@@ -15,15 +16,25 @@ for (const [key, name, id] of [["khmer-celestial", "Khmer Celestial", 4], ["silk
     await page.getByRole("button", { name: "Sign In", exact: true }).click();
     await expect(page).toHaveURL(/\/app\/events\/new/);
     await page.evaluate(() => sessionStorage.setItem("phase2.fixture.authenticated", "yes"));
-    await expect(page.getByRole("button", { name: `Select ${name}`, exact: true })).toHaveAttribute("aria-pressed", "true");
+    const next = page.getByRole("button", { name: "Next", exact: true });
+    await next.click();
     await page.getByLabel(/Event title/).fill(`Phase 2 ${name}`);
     await page.locator('[name="groomName"]').fill("Dara");
     await page.locator('[name="brideName"]').fill("Sokha");
+    await page.locator("#event-photo-input").setInputFiles({
+      name: "cover.png",
+      mimeType: "image/png",
+      buffer: await readFile(new URL("./support/fixtures/ticket-qr.png", import.meta.url)),
+    });
+    await next.click();
     await page.locator('[name="eventDate"]').fill("2026-12-25");
     await page.locator('[name="eventTime"]').fill("17:30");
     await page.locator('[name="venueName"]').fill("Sample venue");
+    await next.click();
+    await expect(page.getByRole("button", { name: `Selected ${name}`, exact: true })).toHaveAttribute("aria-pressed", "true");
+    await next.click();
     await page.getByRole("button", { name: "Create event", exact: true }).click();
-    await expect(page).toHaveURL(/\/app\/events\/301\/invitation\?mode=guided$/);
+    await expect(page).toHaveURL(/\/app\/events\/301\/invitation$/);
     expect(created).toHaveLength(1);
     expect(created[0]).toMatchObject({ templateId: id, templateCode: key });
     await page.goto("/app/events/301/invitation");

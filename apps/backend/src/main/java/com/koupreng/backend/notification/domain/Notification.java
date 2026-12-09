@@ -87,8 +87,15 @@ public class Notification {
 
     @Column(name = "payment_delivery_key", unique = true, length = 100)
     private String paymentDeliveryKey;
+    @Column(name="telegram_template_key",length=100)
+    private String telegramTemplateKey;
+    @Column(name="telegram_template_args",columnDefinition="JSON")
+    private String telegramTemplateArgs;
     @Column(name = "delivery_attempts", nullable = false)
     private int deliveryAttempts;
+
+    @Column(name = "telegram_delivery_in_flight", nullable = false)
+    private boolean telegramDeliveryInFlight;
     @Column(name = "next_delivery_at")
     private Instant nextDeliveryAt;
 

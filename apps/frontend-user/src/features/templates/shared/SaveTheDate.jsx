@@ -1,22 +1,23 @@
 import { useId, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Heart } from 'lucide-react';
 import useCountdown from '../../wedding-site/hooks/useCountdown';
 import { calendarMonth, formatEventDate, formatNumerals, resolveEvent, shiftMonth } from './eventDateTime';
 import { buildEventCalendar } from './eventCalendarExport';
 import './event-sections.css';
 import DatePresentation from './DatePresentation';
+import KhmerLunarDate from './KhmerLunarDate';
 
-export function WeddingCountdown({ instant, english, numerals, style = 'theme' }) {
+export function WeddingCountdown({ instant, english, numerals, style = 'theme', completed }) {
   const count = useCountdown(instant);
   if (!count.valid) return null;
-  if (count.expired) return <p className="kp-event-started" role="status">{english ? 'The celebration has begun.' : 'កម្មវិធីបានចាប់ផ្ដើមហើយ។'}</p>;
+  if (count.expired) return <p className="kp-event-started" role="status">{completed || (english ? 'The celebration has begun.' : 'កម្មវិធីបានចាប់ផ្ដើមហើយ។')}</p>;
   const labels = english ? ['Days', 'Hours', 'Minutes', 'Seconds'] : ['ថ្ងៃ', 'ម៉ោង', 'នាទី', 'វិនាទី'];
   return <div className={`kp-countdown kp-countdown--${style}`} role="timer" aria-live="off" aria-label={english ? 'Time until the celebration' : 'ពេលវេលារហូតដល់កម្មវិធី'}>
     {[count.d, count.h, count.m, count.s].map((value, index) => <div className="kp-countdown-unit" key={labels[index]}><strong style={{ '--kp-countdown-digits': value.length }}>{formatNumerals(value, numerals)}</strong><span>{labels[index]}</span></div>)}
   </div>;
 }
 
-export function EventCalendar({ date, english, numerals, navigation = false }) {
+export function EventCalendar({ date, english, numerals, navigation = false, heartMarker = false }) {
   const [browsing, setBrowsing] = useState(null);
   const month = browsing?.event === date ? browsing.date : date;
   const id = useId();
@@ -31,7 +32,14 @@ export function EventCalendar({ date, english, numerals, navigation = false }) {
       {navigation && <button type="button" aria-label={english ? 'Next month' : 'ខែបន្ទាប់'} onClick={() => setBrowsing({ event: date, date: shiftMonth(month, 1) })}><ChevronRight size={18} aria-hidden="true" /></button>}
     </div>
     <table aria-labelledby={id}><thead><tr>{weekdays.map((day, index) => <th key={index} scope="col"><abbr title={fullWeekdays[index]}>{day}</abbr></th>)}</tr></thead>
-      <tbody>{Array.from({ length: days.length / 7 }, (_, week) => <tr key={week}>{days.slice(week * 7, week * 7 + 7).map((day, index) => <td key={index}>{day && <time dateTime={day} className={day === date ? 'kp-calendar-event' : undefined} aria-label={`${formatEventDate(day, english, numerals)}${day === date ? (english ? ', event date' : ' ថ្ងៃកម្មវិធី') : ''}`}>{formatNumerals(Number(day.slice(-2)), numerals)}</time>}</td>)}</tr>)}</tbody>
+      <tbody>{Array.from({ length: days.length / 7 }, (_, week) => <tr key={week}>
+        {days.slice(week * 7, week * 7 + 7).map((day, index) => <td key={index}>{day && <time dateTime={day}
+          className={day === date ? 'kp-calendar-event' : undefined}
+          aria-label={`${formatEventDate(day, english, numerals)}${day === date ? (english ? ', event date' : ' ថ្ងៃកម្មវិធី') : ''}`}>
+          {formatNumerals(Number(day.slice(-2)), numerals)}
+          {day === date && heartMarker && <Heart className="kp-calendar-heart" size={11} fill="currentColor" aria-hidden="true" />}
+        </time>}</td>)}
+      </tr>)}</tbody>
     </table>
     {navigation && month.slice(0, 7) !== date.slice(0, 7) && <button type="button" onClick={() => setBrowsing(null)}>{english ? 'Return to event month' : 'ត្រឡប់ទៅខែកម្មវិធី'}</button>}
   </div>;
@@ -52,7 +60,7 @@ export function AddToCalendar({ content, english }) {
 }
 
 // Lives in the existing countdown slot, with each template retaining its wrapper.
-export default function SaveTheDate({ content = {}, english = String(content.languageMode).toLowerCase() === 'en', heading = true }) {
+export default function SaveTheDate({ content = {}, english = String(content.languageMode).toLowerCase() === 'en', heading = true, showLunarDate = true }) {
   const settings = content.saveTheDate || {};
   const event = resolveEvent(content);
   const numerals = settings.numerals || (english ? 'latin' : 'khmer');
@@ -64,6 +72,7 @@ export default function SaveTheDate({ content = {}, english = String(content.lan
     {event.validDate ? <>
       <p className="kp-save-date-date"><time dateTime={event.date}>{formatEventDate(event.date, english, numerals, { weekday: 'long' })}</time></p>
       {settings.showTime !== false && event.time && <p>{formatNumerals(event.time, numerals)} · {event.timezone}</p>}
+      {showLunarDate && <KhmerLunarDate date={event.date} english={english} />}
       {settings.showVenue && <p>{content.venueName || content.venue?.name}</p>}
       {(settings.showCountdown ?? content.showCountdown ?? true) && event.instant !== null && <WeddingCountdown instant={event.instant} english={english} numerals={numerals} style={settings.countdownStyle || 'theme'} />}
       {event.time && event.instant === null && <p>{english ? 'Event time will be confirmed.' : 'ម៉ោងកម្មវិធីនឹងត្រូវបានបញ្ជាក់។'}</p>}

@@ -58,6 +58,16 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+function enterBankRecord(transactionId) {
+  const dialog = within(screen.getByRole("dialog"));
+  fireEvent.change(dialog.getByLabelText(/Official ABA transaction ID/i), { target: { value: transactionId } });
+  fireEvent.change(dialog.getByLabelText(/Bank record amount/i), { target: { value: "15.00" } });
+  fireEvent.change(dialog.getByLabelText(/Bank record currency/i), { target: { value: "USD" } });
+  fireEvent.change(dialog.getByLabelText(/Merchant name on bank record/i), { target: { value: "KOEURNG VIREAK" } });
+  fireEvent.change(dialog.getByLabelText(/How did you match/i), { target: { value: "Matched ABA Merchant Portal record" } });
+  fireEvent.click(dialog.getByRole("checkbox"));
+}
+
 describe("AdminPaymentsFeature Financial Verification & Safety", () => {
   beforeEach(() => {
     localStorage.setItem("koupreng.admin.lang", "en");
@@ -86,9 +96,10 @@ describe("AdminPaymentsFeature Financial Verification & Safety", () => {
     expect(screen.getByText("KPR-TMP-303")).toBeInTheDocument();
 
     // Summary counts: Total 3, Pending 2, Paid 1, Failed 0
-    expect(screen.getByText("3")).toBeInTheDocument();
-    expect(screen.getByText("2")).toBeInTheDocument();
-    expect(screen.getByText("1")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "All orders 3" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pending 2" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Paid 1" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Review required 1" })).toBeInTheDocument();
 
     // Check money formatting
     expect(screen.getByText("USD 15.00")).toBeInTheDocument();
@@ -164,8 +175,7 @@ describe("AdminPaymentsFeature Financial Verification & Safety", () => {
     const confirmButtons = screen.getAllByRole("button", { name: /Confirm Payment/i });
     fireEvent.click(confirmButtons[0]);
 
-    const txInput = screen.getByLabelText(/ABA PayWay Transaction Reference/i);
-    fireEvent.change(txInput, { target: { value: "ABA-TXN-987654" } });
+    enterBankRecord("ABA-TXN-987654");
 
     const submitBtn = screen.getByRole("button", { name: /Confirm & Settle Order/i });
     fireEvent.click(submitBtn);
@@ -173,10 +183,16 @@ describe("AdminPaymentsFeature Financial Verification & Safety", () => {
     await waitFor(() => {
       expect(mockAdminService.confirmPayment).toHaveBeenCalledWith({
         orderCode: "KPR-TMP-101",
-        amount: 15.00,
+        amount: "15.00",
         confirmedBy: "admin",
         itemType: "TEMPLATE",
         paywayTransactionId: "ABA-TXN-987654",
+        bankRecord: {
+          currency: "USD",
+          merchant: "KOEURNG VIREAK",
+          notes: "Matched ABA Merchant Portal record",
+          successfulAndUnreversed: true,
+        },
       });
     });
   });
@@ -201,8 +217,7 @@ describe("AdminPaymentsFeature Financial Verification & Safety", () => {
     const confirmButtons = screen.getAllByRole("button", { name: /Confirm Payment/i });
     fireEvent.click(confirmButtons[0]);
 
-    const txInput = screen.getByLabelText(/ABA PayWay Transaction Reference/i);
-    fireEvent.change(txInput, { target: { value: "DUPLICATE-TXN" } });
+    enterBankRecord("DUPLICATE-TXN");
 
     fireEvent.click(screen.getByRole("button", { name: /Confirm & Settle Order/i }));
 
@@ -229,7 +244,7 @@ describe("AdminPaymentsFeature Financial Verification & Safety", () => {
     });
 
     // Click "Paid" tab -> only KPR-TMP-303 visible
-    const paidTab = screen.getByRole("tab", { name: /Paid/i });
+    const paidTab = screen.getByRole("button", { name: /^Paid \d+$/i });
     fireEvent.click(paidTab);
 
     expect(screen.getByText("KPR-TMP-303")).toBeInTheDocument();
@@ -237,7 +252,7 @@ describe("AdminPaymentsFeature Financial Verification & Safety", () => {
     expect(screen.queryByText("SUB-PKG-202")).not.toBeInTheDocument();
 
     // Click "Pending" tab -> KPR-TMP-101 and SUB-PKG-202 visible, KPR-TMP-303 hidden
-    const pendingTab = screen.getByRole("tab", { name: /Pending/i });
+    const pendingTab = screen.getByRole("button", { name: /^Pending \d+$/i });
     fireEvent.click(pendingTab);
 
     expect(screen.getByText("KPR-TMP-101")).toBeInTheDocument();
@@ -245,7 +260,7 @@ describe("AdminPaymentsFeature Financial Verification & Safety", () => {
     expect(screen.queryByText("KPR-TMP-303")).not.toBeInTheDocument();
 
     // Click "All" tab -> all 3 visible
-    const allTab = screen.getByRole("tab", { name: /All/i });
+    const allTab = screen.getByRole("button", { name: "All orders 3" });
     fireEvent.click(allTab);
 
     expect(screen.getByText("KPR-TMP-101")).toBeInTheDocument();

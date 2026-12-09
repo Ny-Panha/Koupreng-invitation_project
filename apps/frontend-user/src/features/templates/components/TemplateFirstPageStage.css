@@ -1,0 +1,117 @@
+.kp-first-page-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 390 / 844;
+  overflow: hidden;
+  background: var(--ui-theme-subtle, #efebe2);
+}
+
+.kp-first-page-stage.is-framed {
+  border-radius: 16px;
+  border: 1px solid var(--ui-theme-border, #e4dccd);
+  box-shadow: 0 12px 32px -14px rgb(20 34 29 / 18%);
+}
+
+.kp-first-page-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.kp-first-page-canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-origin: center center;
+  overflow: hidden;
+  background: #fbf6ee;
+}
+
+.kp-first-page-poster,
+.kp-first-page-iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.kp-first-page-poster {
+  object-fit: cover;
+  object-position: top center;
+}
+
+.kp-first-page-iframe {
+  opacity: 0;
+  transition: opacity 220ms var(--ui-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+  background: #ffffff;
+}
+
+.kp-first-page-iframe.is-ready {
+  opacity: 1;
+}
+
+.kp-first-page-iframe[inert] {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kp-first-page-iframe { transition: none; }
+}
+
+.kp-first-page-unavailable {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  color: var(--ui-theme-muted, #525f58);
+  background: var(--ui-theme-subtle, #efebe2);
+  font-size: 14px;
+}
+
+.kp-first-page-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  background: rgb(20 26 24 / 42%);
+  backdrop-filter: blur(4px);
+  color: #ffffff;
+  text-align: center;
+}
+
+.kp-first-page-pill {
+  padding: 8px 16px;
+  border-radius: 9999px;
+  background: rgb(20 26 24 / 84%);
+  border: 1px solid rgb(216 184 117 / 45%);
+  color: #fffefb;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.kp-first-page-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  border: 1px solid #d8b875;
+  background: #1c3a32;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}

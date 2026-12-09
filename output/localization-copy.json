@@ -1,0 +1,1810 @@
+{
+  "Loading page...": [
+    "កំពុងផ្ទុកទំព័រ...",
+    "Loading page..."
+  ],
+  "Checking your session…": [
+    "កំពុងពិនិត្យការចូលគណនី…",
+    "Checking your session…"
+  ],
+  "Try again": [
+    "ព្យាយាមម្ដងទៀត",
+    "Try again"
+  ],
+  "Retry": [
+    "ព្យាយាមម្ដងទៀត",
+    "Retry"
+  ],
+  "Retry preview": [
+    "មើលជាមុនម្ដងទៀត",
+    "Retry preview"
+  ],
+  "Upload File CSV": [
+    "បញ្ចូលឯកសារ CSV",
+    "Upload CSV file"
+  ],
+  "វាយអក្សរដោយដៃ (Paste Text)": [
+    "បិទភ្ជាប់អត្ថបទ",
+    "Paste text"
+  ],
+  "Processing file…": [
+    "កំពុងដំណើរការឯកសារ…",
+    "Processing file…"
+  ],
+  "Preview:": [
+    "មើលជាមុន៖",
+    "Preview:"
+  ],
+  "valid rows ·": [
+    "ជួរត្រឹមត្រូវ ·",
+    "valid rows ·"
+  ],
+  "skipped rows. Nothing has been imported yet.": [
+    "ជួរត្រូវបានរំលង។ មិនទាន់មានទិន្នន័យត្រូវបាននាំចូលទេ។",
+    "skipped rows. Nothing has been imported yet."
+  ],
+  "Row": [
+    "ជួរ",
+    "Row"
+  ],
+  "Imported:": [
+    "បាននាំចូល៖",
+    "Imported:"
+  ],
+  "· Skipped:": [
+    "· បានរំលង៖",
+    "· Skipped:"
+  ],
+  "Choose guest import file": [
+    "ជ្រើសឯកសារបញ្ជីភ្ញៀវសម្រាប់នាំចូល",
+    "Choose guest import file"
+  ],
+  "Guest import file": [
+    "ឯកសារបញ្ជីភ្ញៀវសម្រាប់នាំចូល",
+    "Guest import file"
+  ],
+  "ទាញយកគំរូ File (Sample CSV)": [
+    "ទាញយកឯកសារគំរូ CSV",
+    "Download sample CSV"
+  ],
+  "✓ រកឃើញភ្ញៀវចំនួន": [
+    "✓ រកឃើញភ្ញៀវចំនួន",
+    "✓ Guests found:"
+  ],
+  "នាក់": [
+    "នាក់",
+    "people"
+  ],
+  "មើលគំរូទិន្នន័យដែលបានអាន (": [
+    "មើលគំរូទិន្នន័យដែលបានអាន (",
+    "Parsed data preview ("
+  ],
+  "នាក់)៖": [
+    "នាក់)៖",
+    "people):"
+  ],
+  "ឈ្មោះ": [
+    "ឈ្មោះ",
+    "Name"
+  ],
+  "ទូរស័ព្ទ": [
+    "ទូរស័ព្ទ",
+    "Phone"
+  ],
+  "ក្រុម": [
+    "ក្រុម",
+    "Group"
+  ],
+  "លេខតុ": [
+    "លេខតុ",
+    "Table number"
+  ],
+  "...និង": [
+    "...និង",
+    "...and"
+  ],
+  "នាក់ផ្សេងទៀត": [
+    "នាក់ផ្សេងទៀត",
+    "more people"
+  ],
+  "ឈ្មោះ:": [
+    "ឈ្មោះ៖",
+    "Name:"
+  ],
+  "• បានចូលនៅម៉ោង:": [
+    "• បានចូលនៅម៉ោង៖",
+    "• Checked in at:"
+  ],
+  "Guests": [
+    "បញ្ជីភ្ញៀវ",
+    "Guests"
+  ],
+  "ផ្ទុកឡើងវិញ": [
+    "ផ្ទុកឡើងវិញ",
+    "Refresh"
+  ],
+  "Scan token": [
+    "ស្កេនលេខកូដ",
+    "Scan token"
+  ],
+  "Scanner Gun / Link": [
+    "ឧបករណ៍ស្កេន ឬតំណ",
+    "Scanner / Link"
+  ],
+  "Clear": [
+    "សម្អាត",
+    "Clear"
+  ],
+  "Paste /i/slug?token=... or token": [
+    "បិទភ្ជាប់តំណធៀបអញ្ជើញ ឬលេខកូដ",
+    "Paste /i/slug?token=... or token"
+  ],
+  "ចំនួនទឹកប្រាក់...": [
+    "ចំនួនទឹកប្រាក់...",
+    "Amount..."
+  ],
+  "ចំណាំ (ឧ. មកជាមួយគូស្នេហ៍...)": [
+    "ចំណាំ (ឧ. មកជាមួយគូស្នេហ៍...)",
+    "Notes (e.g. bringing a partner...)"
+  ],
+  "Check in": [
+    "កត់ត្រាវត្តមាន",
+    "Check in"
+  ],
+  "Search guest": [
+    "ស្វែងរកភ្ញៀវ",
+    "Search guest"
+  ],
+  "Guest": [
+    "ភ្ញៀវ",
+    "Guest"
+  ],
+  "Contact": [
+    "ទំនាក់ទំនង",
+    "Contact"
+  ],
+  "Status": [
+    "ស្ថានភាព",
+    "Status"
+  ],
+  "តុលេខ": [
+    "តុលេខ",
+    "Table"
+  ],
+  "Checked in": [
+    "បានកត់ត្រាវត្តមាន",
+    "Checked in"
+  ],
+  "Waiting": [
+    "កំពុងរង់ចាំ",
+    "Waiting"
+  ],
+  "No guests found.": [
+    "រកមិនឃើញភ្ញៀវទេ។",
+    "No guests found."
+  ],
+  "Checked-in guests": [
+    "ភ្ញៀវដែលបានកត់ត្រាវត្តមាន",
+    "Checked-in guests"
+  ],
+  "សរុប": [
+    "សរុប",
+    "Total"
+  ],
+  "Source": [
+    "ប្រភព",
+    "Source"
+  ],
+  "តុ": [
+    "តុ",
+    "Table"
+  ],
+  "🎁 ចងដៃ:": [
+    "🎁 ចងដៃ៖",
+    "🎁 Gift:"
+  ],
+  "ដកការកត់ត្រាវត្តមានវិញ": [
+    "ដកការកត់ត្រាវត្តមានវិញ",
+    "Undo check-in"
+  ],
+  "ដកចេញ": [
+    "ដកចេញ",
+    "Remove"
+  ],
+  "No check-ins yet.": [
+    "មិនទាន់មានការកត់ត្រាវត្តមានទេ។",
+    "No check-ins yet."
+  ],
+  "សូមស្វាគមន៍វត្តមានក្នុងពិធីមង្គលការដ៏សិរីសួស្តី": [
+    "សូមស្វាគមន៍វត្តមានក្នុងពិធីមង្គលការដ៏សិរីសួស្តី",
+    "Welcome to our wedding celebration"
+  ],
+  "ក្រុម:": [
+    "ក្រុម៖",
+    "Group:"
+  ],
+  "ផ្នែក:": [
+    "ផ្នែក៖",
+    "Side:"
+  ],
+  "ចំនួនទឹកប្រាក់ចងដៃ...": [
+    "ចំនួនទឹកប្រាក់ចងដៃ...",
+    "Gift amount..."
+  ],
+  "is registered.": [
+    "ត្រូវបានកត់ត្រារួចហើយ។",
+    "is registered."
+  ],
+  "ឧ. ឯកឧត្តម ជា សំណាង": [
+    "ឧ. ឯកឧត្តម ជា សំណាង",
+    "e.g. Mr. Chea Samnang"
+  ],
+  "ឧ. 05 ឬ VIP-01": [
+    "ឧ. 05 ឬ VIP-01",
+    "e.g. 05 or VIP-01"
+  ],
+  "ភ្ញៀវទូទៅ": [
+    "ភ្ញៀវទូទៅ",
+    "General guest"
+  ],
+  "ភ្ញៀវកិត្តិយស VIP": [
+    "ភ្ញៀវកិត្តិយស",
+    "VIP guest"
+  ],
+  "មិត្តភក្តិ": [
+    "មិត្តភក្តិ",
+    "Friend"
+  ],
+  "សាច់ញាតិ": [
+    "សាច់ញាតិ",
+    "Relative"
+  ],
+  "មិត្តរួមការងារ": [
+    "មិត្តរួមការងារ",
+    "Coworker"
+  ],
+  "ខាងកូនកំលោះ": [
+    "ខាងកូនកំលោះ",
+    "Groom Side"
+  ],
+  "ខាងកូនក្រមុំ": [
+    "ខាងកូនក្រមុំ",
+    "Bride Side"
+  ],
+  "ទឹកប្រាក់...": [
+    "ទឹកប្រាក់...",
+    "Amount..."
+  ],
+  "បោះបង់": [
+    "បោះបង់",
+    "Cancel"
+  ],
+  "កំពុងរៀបចំការមើលជាមុន (Loading preview)...": [
+    "កំពុងរៀបចំការមើលជាមុន...",
+    "Loading preview..."
+  ],
+  "ត្រឡប់ទៅបញ្ជីធៀប": [
+    "ត្រឡប់ទៅបញ្ជីធៀប",
+    "Back to invitations"
+  ],
+  "ត្រឡប់ទៅផ្ទាំងគ្រប់គ្រង": [
+    "ត្រឡប់ទៅផ្ទាំងគ្រប់គ្រង",
+    "Back to dashboard"
+  ],
+  "ត្រឡប់": [
+    "ត្រឡប់",
+    "Back"
+  ],
+  "ប្តូរទិដ្ឋភាព": [
+    "ប្តូរទិដ្ឋភាព",
+    "Switch view"
+  ],
+  "ទិដ្ឋភាពទូរស័ព្ទ (Phone View)": [
+    "ទិដ្ឋភាពទូរស័ព្ទ",
+    "Phone view"
+  ],
+  "ពេញអេក្រង់": [
+    "ពេញអេក្រង់",
+    "Full screen"
+  ],
+  "ទិដ្ឋភាពពេញអេក្រង់ (Full Screen)": [
+    "ទិដ្ឋភាពពេញអេក្រង់",
+    "Full screen view"
+  ],
+  "Invitation canvas": [
+    "ផ្ទាំងធៀបអញ្ជើញ",
+    "Invitation canvas"
+  ],
+  "Could not resolve the selected template.": [
+    "មិនអាចផ្ទុកគំរូដែលបានជ្រើសរើសទេ។",
+    "Could not resolve the selected template."
+  ],
+  "តន្ត្រីសាវតារ (Spotify Music)": [
+    "តន្ត្រីពី Spotify",
+    "Spotify music"
+  ],
+  "កំពុងលេង...": [
+    "កំពុងលេង...",
+    "Playing..."
+  ],
+  "ស្វែងរកបទចម្រៀង ឬអ្នកច្រៀង...": [
+    "ស្វែងរកបទចម្រៀង ឬអ្នកច្រៀង...",
+    "Search songs or artists..."
+  ],
+  "មិនមានបទចម្រៀងត្រូវនឹង \"": [
+    "មិនមានបទចម្រៀងត្រូវនឹង \"",
+    "No songs match \""
+  ],
+  "\" ទេ": [
+    "\" ទេ",
+    "\""
+  ],
+  "ស្កេន QR Code កាមេរ៉ាផ្ទាល់ (Live QR Scanner)": [
+    "ស្កេនកូដតាមកាមេរ៉ា",
+    "Live QR scanner"
+  ],
+  "កំពុងដំណើរការ (Scanning Live)": [
+    "កំពុងស្កេន",
+    "Scanning live"
+  ],
+  "មិនទាន់បើក (Ready)": [
+    "រួចរាល់សម្រាប់ស្កេន",
+    "Ready"
+  ],
+  "ប្រើកាមេរ៉ាទូរស័ព្ទ ឬ Webcam កុំព្យូទ័រ ដើម្បីស្កេនកាតអញ្ជើញ QR របស់ភ្ញៀវពេលមកដល់មាត់រោងការ": [
+    "ប្រើកាមេរ៉ាទូរស័ព្ទ ឬកុំព្យូទ័រ ដើម្បីស្កេនកូដកាតអញ្ជើញរបស់ភ្ញៀវពេលមកដល់។",
+    "Use your phone or computer camera to scan guests’ invitation QR codes on arrival."
+  ],
+  "ប្តូរកាមេរ៉ាមុខ/ក្រោយ": [
+    "ប្តូរកាមេរ៉ាមុខ/ក្រោយ",
+    "Switch front/back camera"
+  ],
+  "ប្តូរកាមេរ៉ា": [
+    "ប្តូរកាមេរ៉ា",
+    "Switch camera"
+  ],
+  "បើកកាមេរ៉ាស្កេន": [
+    "បើកកាមេរ៉ាស្កេន",
+    "Start camera scanner"
+  ],
+  "បិទកាមេរ៉ា": [
+    "បិទកាមេរ៉ា",
+    "Stop camera"
+  ],
+  "បានស្កេនដោយជោគជ័យ Token:": [
+    "បានស្កេនលេខកូដដោយជោគជ័យ៖",
+    "Scanned token:"
+  ],
+  "(កំពុងកត់ត្រាវត្តមាន...)": [
+    "(កំពុងកត់ត្រាវត្តមាន...)",
+    "(Recording check-in...)"
+  ],
+  "🎯 សូមដាក់ QR Code កាតអញ្ជើញក្នុងប្រអប់": [
+    "🎯 សូមដាក់កូដកាតអញ្ជើញក្នុងប្រអប់",
+    "🎯 Place the invitation QR code inside the frame"
+  ],
+  "Notifications": [
+    "ការជូនដំណឹង",
+    "Notifications"
+  ],
+  "ការជូនដំណឹង": [
+    "ការជូនដំណឹង",
+    "Notifications"
+  ],
+  "មើលស្ថានភាពការផ្ញើ RSVP ការរំលឹក និងសារប្រព័ន្ធរបស់អ្នក។": [
+    "មើលស្ថានភាពការផ្ញើ ការឆ្លើយតប ការរំលឹក និងសារប្រព័ន្ធរបស់អ្នក។",
+    "View delivery updates, guest responses, reminders and system messages."
+  ],
+  "Mark all read": [
+    "សម្គាល់ទាំងអស់ថាបានអាន",
+    "Mark all read"
+  ],
+  "No notifications": [
+    "មិនមានការជូនដំណឹង",
+    "No notifications"
+  ],
+  "You are fully caught up with guest RSVPs, deliveries, and wedding activities.": [
+    "អ្នកបានមើលការឆ្លើយតបភ្ញៀវ ការផ្ញើ និងសកម្មភាពមង្គលការទាំងអស់រួចហើយ។",
+    "You are fully caught up with guest RSVPs, deliveries, and wedding activities."
+  ],
+  "Notifications list": [
+    "បញ្ជីការជូនដំណឹង",
+    "Notifications list"
+  ],
+  "Unread": [
+    "មិនទាន់អាន",
+    "Unread"
+  ],
+  "Sent": [
+    "បានផ្ញើ",
+    "Sent"
+  ],
+  "Delivered": [
+    "បានបញ្ជូនដល់",
+    "Delivered"
+  ],
+  "Failed": [
+    "បរាជ័យ",
+    "Failed"
+  ],
+  "Mark read": [
+    "សម្គាល់ថាបានអាន",
+    "Mark read"
+  ],
+  "Change password": [
+    "ប្តូរពាក្យសម្ងាត់",
+    "Change password"
+  ],
+  "ប្តូរលេខសម្ងាត់គណនីរបស់អ្នក": [
+    "ប្តូរពាក្យសម្ងាត់គណនីរបស់អ្នក",
+    "Update your account password"
+  ],
+  "Current password": [
+    "ពាក្យសម្ងាត់បច្ចុប្បន្ន",
+    "Current password"
+  ],
+  "New password": [
+    "ពាក្យសម្ងាត់ថ្មី",
+    "New password"
+  ],
+  "Confirm new password": [
+    "បញ្ជាក់ពាក្យសម្ងាត់ថ្មី",
+    "Confirm new password"
+  ],
+  "Passwords do not match.": [
+    "ពាក្យសម្ងាត់ទាំងពីរមិនត្រូវគ្នាទេ។",
+    "Passwords do not match."
+  ],
+  "Loading payments...": [
+    "កំពុងផ្ទុកការទូទាត់...",
+    "Loading payments..."
+  ],
+  "Payments": [
+    "ការទូទាត់",
+    "Payments"
+  ],
+  "Payment history": [
+    "ប្រវត្តិការទូទាត់",
+    "Payment history"
+  ],
+  "Review template payments, pending orders, and receipts.": [
+    "ពិនិត្យការទូទាត់គំរូ ការបញ្ជាទិញកំពុងរង់ចាំ និងបង្កាន់ដៃ។",
+    "Review template payments, pending orders, and receipts."
+  ],
+  "Order": [
+    "ការបញ្ជាទិញ",
+    "Order"
+  ],
+  "Item": [
+    "មុខទំនិញ",
+    "Item"
+  ],
+  "Amount": [
+    "ចំនួនទឹកប្រាក់",
+    "Amount"
+  ],
+  "Created": [
+    "បានបង្កើត",
+    "Created"
+  ],
+  "Receipt": [
+    "បង្កាន់ដៃ",
+    "Receipt"
+  ],
+  "No payment orders yet.": [
+    "មិនទាន់មានការបញ្ជាទិញទេ។",
+    "No payment orders yet."
+  ],
+  "Loading receipt...": [
+    "កំពុងផ្ទុកបង្កាន់ដៃ...",
+    "Loading receipt..."
+  ],
+  "Receipt generated from the verified payment order.": [
+    "បង្កាន់ដៃសម្រាប់ការបញ្ជាទិញដែលបានផ្ទៀងផ្ទាត់ការទូទាត់។",
+    "Receipt generated from the verified payment order."
+  ],
+  "Order code": [
+    "លេខកូដបញ្ជាទិញ",
+    "Order code"
+  ],
+  "Customer": [
+    "អតិថិជន",
+    "Customer"
+  ],
+  "Provider": [
+    "អ្នកផ្ដល់សេវា",
+    "Provider"
+  ],
+  "Paid at": [
+    "បានទូទាត់នៅ",
+    "Paid at"
+  ],
+  "Issued at": [
+    "បានចេញនៅ",
+    "Issued at"
+  ],
+  "ផ្ទាំងគ្រប់គ្រង": [
+    "ផ្ទាំងគ្រប់គ្រង",
+    "Dashboard"
+  ],
+  "គំរូដែលបានទិញ": [
+    "គំរូដែលបានទិញ",
+    "Purchased templates"
+  ],
+  "PREMIUM LIFETIME ACCESS": [
+    "សិទ្ធិប្រើប្រាស់បុព្វលាភជារៀងរហូត",
+    "PREMIUM LIFETIME ACCESS"
+  ],
+  "គំរូធៀបការ": [
+    "គំរូធៀបការ",
+    "Invitation templates"
+  ],
+  "បានទិញរួច": [
+    "បានទិញរួច",
+    "Purchased"
+  ],
+  "គំរូ": [
+    "គំរូ",
+    "templates"
+  ],
+  "បញ្ជីគំរូ Premium ដែលអ្នកបានទូទាត់ប្រាក់ជោគជ័យ។ អ្នកអាចជ្រើសរើសដើម្បីចាប់ផ្តើមបង្កើតធៀបការមង្គលការបានគ្រប់ពេលវេលា។": [
+    "បញ្ជីគំរូបុព្វលាភដែលអ្នកបានទូទាត់ប្រាក់ជោគជ័យ។ អ្នកអាចជ្រើសរើសដើម្បីចាប់ផ្តើមបង្កើតធៀបការមង្គលការបានគ្រប់ពេលវេលា។",
+    "Your purchased premium templates. Choose one to start creating an invitation at any time."
+  ],
+  "ស្វែងរកគំរូថ្មីៗ": [
+    "ស្វែងរកគំរូថ្មីៗ",
+    "Browse new templates"
+  ],
+  "កំពុងទាញយកបញ្ជីគំរូដែលបានទិញ...": [
+    "កំពុងទាញយកបញ្ជីគំរូដែលបានទិញ...",
+    "Loading purchased templates..."
+  ],
+  "មិនទាន់មានគំរូដែលបានទិញនៅឡើយទេ": [
+    "មិនទាន់មានគំរូដែលបានទិញនៅឡើយទេ",
+    "No purchased templates yet"
+  ],
+  "លោកអ្នកមិនទាន់មានគំរូ Premium ណាមួយឡើយ។ លោកអ្នកអាចជ្រើសរើស": [
+    "លោកអ្នកមិនទាន់មានគំរូបុព្វលាភណាមួយឡើយ។ លោកអ្នកអាចជ្រើសរើស",
+    "You have no premium templates yet. Choose a"
+  ],
+  "គំរូឥតគិតថ្លៃ (Free)": [
+    "គំរូឥតគិតថ្លៃ",
+    "free template"
+  ],
+  "ដើម្បីចាប់ផ្តើមបង្កើតធៀបការភ្លាមៗ ឬជ្រើសរើសទិញ": [
+    "ដើម្បីចាប់ផ្តើមបង្កើតធៀបការភ្លាមៗ ឬជ្រើសរើសទិញ",
+    "to create your invitation immediately, or purchase a"
+  ],
+  "គំរូ Premium": [
+    "គំរូបុព្វលាភ",
+    "premium template"
+  ],
+  "ខាងក្រោម៖": [
+    "ខាងក្រោម៖",
+    "below:"
+  ],
+  "មើលគំរូទាំងអស់ក្នុង Catalog (Browse All)": [
+    "មើលគំរូទាំងអស់",
+    "Browse all templates"
+  ],
+  "✨ គំរូធៀបការណែនាំសម្រាប់អ្នក (Suggested Templates)": [
+    "✨ គំរូធៀបការណែនាំសម្រាប់អ្នក",
+    "✨ Suggested invitation templates"
+  ],
+  "ជ្រើសរើសគំរូឥតគិតថ្លៃ (Free) ឬគំរូ Premium ដើម្បីចាប់ផ្តើម": [
+    "ជ្រើសរើសគំរូឥតគិតថ្លៃ ឬគំរូបុព្វលាភដើម្បីចាប់ផ្តើម",
+    "Choose a free or premium template to get started"
+  ],
+  "មើលទាំងអស់ក្នុង Catalog →": [
+    "មើលគំរូទាំងអស់ →",
+    "Browse all templates →"
+  ],
+  "ទិញគំរូ ($": [
+    "ទិញគំរូ ($",
+    "Buy template ($"
+  ],
+  "ប្រើគំរូឥតគិតថ្លៃ (Free)": [
+    "ប្រើគំរូឥតគិតថ្លៃ",
+    "Use free template"
+  ],
+  "មើលគំរូផ្ទាល់": [
+    "មើលគំរូផ្ទាល់",
+    "Preview template"
+  ],
+  "មើល": [
+    "មើល",
+    "View"
+  ],
+  "UNLOCKED": [
+    "មានសិទ្ធិប្រើប្រាស់",
+    "UNLOCKED"
+  ],
+  "ទិញនៅ៖": [
+    "ទិញនៅ៖",
+    "Purchased:"
+  ],
+  "សិទ្ធិប្រើប្រាស់ពេញលេញ (Unlimited Guests)": [
+    "សិទ្ធិប្រើប្រាស់ពេញលេញ មិនកំណត់ចំនួនភ្ញៀវ",
+    "Full access with unlimited guests"
+  ],
+  "បង្កើតធៀបការ (Use Template)": [
+    "បង្កើតធៀបការ",
+    "Use template"
+  ],
+  "មើលគំរូ": [
+    "មើលគំរូ",
+    "Preview"
+  ],
+  "Payment cancelled": [
+    "បានបោះបង់ការទូទាត់",
+    "Payment cancelled"
+  ],
+  "Payment was cancelled or not completed.": [
+    "ការទូទាត់ត្រូវបានបោះបង់ ឬមិនទាន់បានបញ្ចប់។",
+    "Payment was cancelled or not completed."
+  ],
+  "No template access was unlocked.": [
+    "មិនទាន់បានផ្ដល់សិទ្ធិប្រើគំរូទេ។",
+    "No template access was unlocked."
+  ],
+  "Open Status": [
+    "មើលស្ថានភាព",
+    "Open status"
+  ],
+  "Browse Templates": [
+    "ស្វែងរកគំរូ",
+    "Browse templates"
+  ],
+  "Browse templates": [
+    "ស្វែងរកគំរូ",
+    "Browse templates"
+  ],
+  "Payment return": [
+    "ត្រឡប់ពីការទូទាត់",
+    "Payment return"
+  ],
+  "Payment is being verified. Please wait.": [
+    "កំពុងផ្ទៀងផ្ទាត់ការទូទាត់។ សូមរង់ចាំ។",
+    "Payment is being verified. Please wait."
+  ],
+  "View paid templates": [
+    "មើលគំរូដែលបានទិញ",
+    "View paid templates"
+  ],
+  "ក្រុមការងារ & Workspaces": [
+    "ក្រុមការងារ និងកន្លែងធ្វើការ",
+    "Teams & workspaces"
+  ],
+  "TEAM COLLABORATION": [
+    "សហការជាក្រុម",
+    "TEAM COLLABORATION"
+  ],
+  "ក្រុមការងារ": [
+    "ក្រុមការងារ",
+    "Teams"
+  ],
+  "& Workspaces": [
+    "និងកន្លែងធ្វើការ",
+    "& Workspaces"
+  ],
+  "Workspace": [
+    "កន្លែងធ្វើការ",
+    "Workspace"
+  ],
+  "គ្រប់គ្រងក្រុមការងារ ដៃគូសហការ អ្នករៀបចំការ (Planners) និងបុគ្គលិកកត់ត្រាលុយចងដៃ ឬ Check-in ភ្ញៀវរួមគ្នា។": [
+    "គ្រប់គ្រងក្រុមការងារ ដៃគូសហការ អ្នករៀបចំការ និងបុគ្គលិកកត់ត្រាចងដៃ ឬវត្តមានភ្ញៀវរួមគ្នា។",
+    "Manage your team, collaborators, planners, gift recorders and check-in staff together."
+  ],
+  "បង្កើត Workspace ថ្មី": [
+    "បង្កើតកន្លែងធ្វើការថ្មី",
+    "Create workspace"
+  ],
+  "មិនទាន់មានក្រុមការងារនៅឡើយទេ": [
+    "មិនទាន់មានក្រុមការងារនៅឡើយទេ",
+    "No teams yet"
+  ],
+  "បង្កើត Workspace ដំបូងរបស់អ្នក ដើម្បីអញ្ជើញសហការី ដៃគូ ឬបុគ្គលិក និងរៀបចំការងារមង្គលការរួមគ្នាយ៉ាងរលូន។": [
+    "បង្កើតកន្លែងធ្វើការដំបូង ដើម្បីអញ្ជើញសហការី ដៃគូ ឬបុគ្គលិក និងរៀបចំមង្គលការរួមគ្នា។",
+    "Create your first workspace to invite collaborators, partners or staff and organize weddings together."
+  ],
+  "បង្កើត Workspace ដំបូង (Create Workspace)": [
+    "បង្កើតកន្លែងធ្វើការដំបូង",
+    "Create your first workspace"
+  ],
+  "បង្កើត Team Workspace ថ្មី": [
+    "បង្កើតកន្លែងធ្វើការក្រុមថ្មី",
+    "Create team workspace"
+  ],
+  "រៀបចំក្រុមការងារ Planners, Designers, និង Check-in Staff ក្នុង Workspace តែមួយ។": [
+    "រៀបចំអ្នករៀបចំការ អ្នករចនា និងបុគ្គលិកកត់ត្រាវត្តមានក្នុងកន្លែងធ្វើការតែមួយ។",
+    "Bring planners, designers and check-in staff into one workspace."
+  ],
+  "ឈ្មោះ Workspace / ក្រុមការងារ (Team Name)": [
+    "ឈ្មោះកន្លែងធ្វើការ ឬក្រុមការងារ",
+    "Workspace / team name"
+  ],
+  "ឧ. Royal Wedding Planners ឬ ក្រុមការងារមង្គលការ": [
+    "ឧ. ក្រុមរៀបចំមង្គលការ",
+    "e.g. Royal Wedding Planners"
+  ],
+  "បោះបង់ (Cancel)": [
+    "បោះបង់",
+    "Cancel"
+  ],
+  "បង្កើត Workspace": [
+    "បង្កើតកន្លែងធ្វើការ",
+    "Create workspace"
+  ],
+  "រកមិនឃើញ Workspace នេះទេ": [
+    "រកមិនឃើញកន្លែងធ្វើការនេះទេ",
+    "Workspace not found"
+  ],
+  "Workspace ដែលអ្នកបានស្នើសុំមិនមាន ឬអ្នកមិនមានសិទ្ធិចូលមើលឡើយ។": [
+    "កន្លែងធ្វើការដែលអ្នកបានស្នើសុំមិនមាន ឬអ្នកមិនមានសិទ្ធិចូលមើលទេ។",
+    "This workspace does not exist or you do not have access."
+  ],
+  "WORKSPACE DETAILS": [
+    "ព័ត៌មានកន្លែងធ្វើការ",
+    "WORKSPACE DETAILS"
+  ],
+  "គ្រប់គ្រងសមាជិកក្រុម សិទ្ធិចូលប្រើប្រាស់ និងការងារសហការលើកម្មវិធីការក្នុង Workspace": [
+    "គ្រប់គ្រងសមាជិកក្រុម សិទ្ធិចូលប្រើប្រាស់ និងការសហការរៀបចំកម្មវិធីក្នុងកន្លែងធ្វើការ",
+    "Manage team members, access permissions and event collaboration in your workspace"
+  ],
+  "អញ្ជើញសមាជិក (Invite Member)": [
+    "អញ្ជើញសមាជិក",
+    "Invite member"
+  ],
+  "សមាជិកសរុប (Total Members)": [
+    "សមាជិកសរុប",
+    "Total members"
+  ],
+  "សិទ្ធិគ្រប់គ្រង (Your Access)": [
+    "សិទ្ធិគ្រប់គ្រងរបស់អ្នក",
+    "Your access"
+  ],
+  "បង្កើតនៅថ្ងៃ (Created At)": [
+    "បង្កើតនៅថ្ងៃ",
+    "Created at"
+  ],
+  "បញ្ជីសមាជិកក្រុម (Team Members)": [
+    "បញ្ជីសមាជិកក្រុម",
+    "Team members"
+  ],
+  "អ្នករៀបចំការ (Planners), បុគ្គលិកកត់ត្រាលុយចងដៃ, និង Staff Check-in ក្នុងក្រុម": [
+    "អ្នករៀបចំការ បុគ្គលិកកត់ត្រាចងដៃ និងបុគ្គលិកកត់ត្រាវត្តមានក្នុងក្រុម",
+    "Planners, gift recorders and check-in staff in your team"
+  ],
+  "Members": [
+    "សមាជិក",
+    "Members"
+  ],
+  "មិនទាន់មានសមាជិកក្នុងក្រុមនៅឡើយទេ": [
+    "មិនទាន់មានសមាជិកក្នុងក្រុមនៅឡើយទេ",
+    "No team members yet"
+  ],
+  "អញ្ជើញសហការី ឬបុគ្គលិកដំបូងរបស់អ្នក ដើម្បីចាប់ផ្តើមធ្វើការរួមគ្នា។": [
+    "អញ្ជើញសហការី ឬបុគ្គលិកដំបូងរបស់អ្នក ដើម្បីចាប់ផ្តើមធ្វើការរួមគ្នា។",
+    "Invite your first collaborator or staff member to start working together."
+  ],
+  "ដកសមាជិកចេញពី Workspace": [
+    "ដកសមាជិកចេញពីកន្លែងធ្វើការ",
+    "Remove workspace member"
+  ],
+  "ចូលគ្រប់គ្រង Workspace": [
+    "ចូលគ្រប់គ្រងកន្លែងធ្វើការ",
+    "Open workspace"
+  ],
+  "Organization Members Table": [
+    "តារាងសមាជិកក្រុម",
+    "Organization members table"
+  ],
+  "សមាជិក (Member)": [
+    "សមាជិក",
+    "Member"
+  ],
+  "តួនាទី (Role)": [
+    "តួនាទី",
+    "Role"
+  ],
+  "ស្ថានភាព (Status)": [
+    "ស្ថានភាព",
+    "Status"
+  ],
+  "កាលបរិច្ឆេទចូលរួម (Joined Date)": [
+    "កាលបរិច្ឆេទចូលរួម",
+    "Joined date"
+  ],
+  "សកម្មភាព (Actions)": [
+    "សកម្មភាព",
+    "Actions"
+  ],
+  "👑 Owner": [
+    "👑 ម្ចាស់",
+    "👑 Owner"
+  ],
+  "ប្តូរតួនាទី (Change role)": [
+    "ប្តូរតួនាទី",
+    "Change role"
+  ],
+  "Change role": [
+    "ប្តូរតួនាទី",
+    "Change role"
+  ],
+  "Edit Role": [
+    "កែប្រែតួនាទី",
+    "Edit role"
+  ],
+  "ដកសមាជិកចេញ (Remove member)": [
+    "ដកសមាជិកចេញ",
+    "Remove member"
+  ],
+  "Remove member": [
+    "ដកសមាជិកចេញ",
+    "Remove member"
+  ],
+  "Owner Protected": [
+    "មិនអាចដកម្ចាស់ចេញ",
+    "Owner protected"
+  ],
+  "អញ្ជើញសមាជិកក្រុមថ្មី (Invite Team Member)": [
+    "អញ្ជើញសមាជិកក្រុមថ្មី",
+    "Invite team member"
+  ],
+  "បន្ថែមសហការី អ្នករៀបចំការ ឬបុគ្គលិកកត់ត្រាលុយចងដៃទៅកាន់ Workspace របស់អ្នក។": [
+    "បន្ថែមសហការី អ្នករៀបចំការ ឬបុគ្គលិកកត់ត្រាចងដៃទៅកាន់កន្លែងធ្វើការរបស់អ្នក។",
+    "Add collaborators, planners or gift recorders to your workspace."
+  ],
+  "អ៊ីមែលសមាជិក (Member Email)": [
+    "អ៊ីមែលសមាជិក",
+    "Member email"
+  ],
+  "តួនាទី និងសិទ្ធិ (Role & Permissions)": [
+    "តួនាទី និងសិទ្ធិ",
+    "Role & permissions"
+  ],
+  "ផ្ញើការអញ្ជើញ (Send Invite)": [
+    "ផ្ញើការអញ្ជើញ",
+    "Send invite"
+  ],
+  "កាតអញ្ជើញ · Invitation ticket": [
+    "កាតអញ្ជើញ",
+    "Invitation ticket"
+  ],
+  "កំពុងរៀបចំកាត · Loading ticket…": [
+    "កំពុងរៀបចំកាត…",
+    "Loading ticket…"
+  ],
+  "Close venue details": [
+    "បិទព័ត៌មានទីតាំង",
+    "Close venue details"
+  ],
+  "VENUE DETAIL • ព័ត៌មានលម្អិត": [
+    "ព័ត៌មានទីតាំងលម្អិត",
+    "VENUE DETAILS"
+  ],
+  "ទីតាំង / Location": [
+    "ទីតាំង",
+    "Location"
+  ],
+  "ចំណុះ / Capacity": [
+    "ចំណុះ",
+    "Capacity"
+  ],
+  "តម្លៃ / Price Range": [
+    "តម្លៃ",
+    "Price range"
+  ],
+  "ទំនាក់ទំនងសាកសួរ / Inquire Venue": [
+    "ទំនាក់ទំនងសាកសួរ",
+    "Inquire about venue"
+  ],
+  "បិទ / Close": [
+    "បិទ",
+    "Close"
+  ],
+  "ចុចដើម្បីប្តូររូបភាព (Click to change image)": [
+    "ចុចដើម្បីប្តូររូបភាព",
+    "Click to change image"
+  ],
+  "ចុចដើម្បីប្តូររូបភាព": [
+    "ចុចដើម្បីប្តូររូបភាព",
+    "Click to change image"
+  ],
+  "ប្តូររូបភាព": [
+    "ប្តូររូបភាព",
+    "Change image"
+  ],
+  "ប្រើរូបដើមរបស់គំរូ (Reset to template default)": [
+    "ប្រើរូបដើមរបស់គំរូ",
+    "Reset to template default"
+  ],
+  "រូបដើម": [
+    "រូបដើម",
+    "Original image"
+  ],
+  "លុប": [
+    "លុប",
+    "Delete"
+  ],
+  "ចុចដើម្បីជ្រើសរើសរូបភាពថ្មី": [
+    "ចុចដើម្បីជ្រើសរើសរូបភាពថ្មី",
+    "Click to choose a new image"
+  ],
+  "មិនអាចទាញយករូបភាពបានទេ": [
+    "មិនអាចទាញយករូបភាពបានទេ",
+    "Could not load image"
+  ],
+  "តំណភ្ជាប់រូបភាពអាចខូច ឬមិនមាន។ សូមចុចទីនេះដើម្បីជ្រើសរើសរូបថ្មី": [
+    "តំណភ្ជាប់រូបភាពអាចខូច ឬមិនមាន។ សូមចុចទីនេះដើម្បីជ្រើសរើសរូបថ្មី",
+    "The image link may be broken or unavailable. Click to choose a new image."
+  ],
+  "ជ្រើសរើសរូបភាពថ្មី": [
+    "ជ្រើសរើសរូបភាពថ្មី",
+    "Choose a new image"
+  ],
+  "ប្រើរូបដើមរបស់គំរូ": [
+    "ប្រើរូបដើមរបស់គំរូ",
+    "Use template image"
+  ],
+  "លុបចេញ": [
+    "លុបចេញ",
+    "Remove"
+  ],
+  "ចុចបញ្ចូលរូបភាព": [
+    "ចុចបញ្ចូលរូបភាព",
+    "Click to upload image"
+  ],
+  "ប្រើរូបគំរូដើម": [
+    "ប្រើរូបគំរូដើម",
+    "Use template image"
+  ],
+  "រូបភាពទី": [
+    "រូបភាពទី",
+    "Image"
+  ],
+  "លុបប្រអប់រូបភាពនេះ (Remove slot)": [
+    "លុបប្រអប់រូបភាពនេះ",
+    "Remove image slot"
+  ],
+  "ប្តូរ": [
+    "ប្តូរ",
+    "Change"
+  ],
+  "ដករូបភាពនេះចេញ": [
+    "ដករូបភាពនេះចេញ",
+    "Remove this image"
+  ],
+  "ដាក់រូបទី": [
+    "ដាក់រូបទី",
+    "Add image"
+  ],
+  "រឿងរ៉ាវ / ដំណាក់កាលទី": [
+    "រឿងរ៉ាវ / ដំណាក់កាលទី",
+    "Story / chapter"
+  ],
+  "លុបដំណាក់កាលនេះ": [
+    "លុបដំណាក់កាលនេះ",
+    "Remove this chapter"
+  ],
+  "ដករូបភាពចេញ": [
+    "ដករូបភាពចេញ",
+    "Remove image"
+  ],
+  "ដាក់រូបភាព": [
+    "ដាក់រូបភាព",
+    "Add image"
+  ],
+  "ក្បាលរឿង (Kicker)": [
+    "ក្បាលរឿង",
+    "Story kicker"
+  ],
+  "រឿងរ៉ាវស្នេហា": [
+    "រឿងរ៉ាវស្នេហា",
+    "Love story"
+  ],
+  "កាលបរិច្ឆេទ (Date)": [
+    "កាលបរិច្ឆេទ",
+    "Date"
+  ],
+  "28 មករា 2026": [
+    "28 មករា 2026",
+    "28 January 2026"
+  ],
+  "ចំណងជើងរឿងរ៉ាវ (Title)": [
+    "ចំណងជើងរឿងរ៉ាវ",
+    "Story title"
+  ],
+  "ដំណើររបស់យើង": [
+    "ដំណើររបស់យើង",
+    "Our journey"
+  ],
+  "អត្ថបទរៀបរាប់ (Description)": [
+    "អត្ថបទរៀបរាប់",
+    "Description"
+  ],
+  "រៀបរាប់ដំណើរនៃក្ដីស្រឡាញ់របស់អ្នកទាំងពីរ...": [
+    "រៀបរាប់ដំណើរនៃក្ដីស្រឡាញ់របស់អ្នកទាំងពីរ...",
+    "Describe your love story..."
+  ],
+  "Event information": [
+    "ព័ត៌មានកម្មវិធី",
+    "Event information"
+  ],
+  "សិរីមង្គលអាពាហ៍ពិពាហ៍": [
+    "សិរីមង្គលអាពាហ៍ពិពាហ៍",
+    "Wedding celebration"
+  ],
+  "វណ្ណដា": [
+    "វណ្ណដា",
+    "VannDa"
+  ],
+  "ស្រីពេជ្រ": [
+    "ស្រីពេជ្រ",
+    "Sreypich"
+  ],
+  "ជ្រើសកាលបរិច្ឆេទ": [
+    "ជ្រើសកាលបរិច្ឆេទ",
+    "Choose date"
+  ],
+  "ជ្រើសម៉ោង": [
+    "ជ្រើសម៉ោង",
+    "Choose time"
+  ],
+  "Music": [
+    "តន្ត្រី",
+    "Music"
+  ],
+  "បង្ហាញស្លាកឈ្មោះមាស / ឡូហ្គោ (Gold Mark / Logo)": [
+    "បង្ហាញស្លាកឈ្មោះមាស ឬឡូហ្គោ",
+    "Show gold mark / logo"
+  ],
+  "ឡូហ្គោផ្ទាល់ខ្លួន (Custom Logo)": [
+    "ឡូហ្គោផ្ទាល់ខ្លួន",
+    "Custom logo"
+  ],
+  "បានបញ្ចូលរូបភាពផ្ទាល់ខ្លួន": [
+    "បានបញ្ចូលរូបភាពផ្ទាល់ខ្លួន",
+    "Custom image uploaded"
+  ],
+  "ប្រើឡូហ្គោគំរូដើមរបស់ Template": [
+    "ប្រើឡូហ្គោគំរូដើម",
+    "Use the template’s original logo"
+  ],
+  "គំរូដើម": [
+    "គំរូដើម",
+    "Template default"
+  ],
+  "បិទមិនបង្ហាញឡូហ្គោលើក្រប": [
+    "បិទមិនបង្ហាញឡូហ្គោលើក្រប",
+    "Hide logo on cover"
+  ],
+  "បិទ": [
+    "បិទ",
+    "Close"
+  ],
+  "ឡូហ្គោគំរូដើម (Template Preset)": [
+    "ឡូហ្គោគំរូដើម",
+    "Template logo"
+  ],
+  "ស្លាកឈ្មោះមាសរបស់ Template": [
+    "ស្លាកឈ្មោះមាសរបស់គំរូ",
+    "Template gold name mark"
+  ],
+  "ប្តូរជារូបផ្ទាល់ខ្លួន": [
+    "ប្តូរជារូបផ្ទាល់ខ្លួន",
+    "Use your own image"
+  ],
+  "* ប្រើពេលឡូហ្គោរបស់អ្នកមានឈ្មោះស្រាប់ ដើម្បីកុំឱ្យជាន់ឈ្មោះគ្នា": [
+    "* ប្រើពេលឡូហ្គោរបស់អ្នកមានឈ្មោះស្រាប់ ដើម្បីកុំឱ្យជាន់ឈ្មោះគ្នា",
+    "* Use when your logo already includes names to avoid duplicates"
+  ],
+  "🚫 បានបិទឡូហ្គោ (បង្ហាញតែឈ្មោះគូស្នេហ៍ជាអក្សរមាស)": [
+    "🚫 បានបិទឡូហ្គោ (បង្ហាញតែឈ្មោះគូស្នេហ៍ជាអក្សរមាស)",
+    "🚫 Logo hidden (couple names appear in gold text)"
+  ],
+  "បើកបង្ហាញឡើងវិញ": [
+    "បើកបង្ហាញឡើងវិញ",
+    "Show again"
+  ],
+  "សូមគោរពអញ្ជើញ": [
+    "សូមគោរពអញ្ជើញ",
+    "You are cordially invited"
+  ],
+  "ខាងកូនប្រុស (Groom's Side)": [
+    "ខាងកូនកំលោះ",
+    "Groom’s side"
+  ],
+  "លោកឪពុក (Father)": [
+    "លោកឪពុក",
+    "Father"
+  ],
+  "លោក ឃុន ស៊ីវខេង": [
+    "លោក ឃុន ស៊ីវខេង",
+    "Mr. Khun Sivkheng"
+  ],
+  "អ្នកម្តាយ (Mother)": [
+    "អ្នកម្តាយ",
+    "Mother"
+  ],
+  "លោកស្រី គុយ ដាលី": [
+    "លោកស្រី គុយ ដាលី",
+    "Mrs. Kuy Daly"
+  ],
+  "ខាងកូនស្រី (Bride's Side)": [
+    "ខាងកូនក្រមុំ",
+    "Bride’s side"
+  ],
+  "លោក ឡាំ គីមឡុង": [
+    "លោក ឡាំ គីមឡុង",
+    "Mr. Lam Kimlong"
+  ],
+  "លោកស្រី ឡេង​ យ៉ុងស៊ី": [
+    "លោកស្រី ឡេង​ យ៉ុងស៊ី",
+    "Mrs. Leng Yongsy"
+  ],
+  "ដំណឹងអាពាហ៍ពិពាហ៍": [
+    "ដំណឹងអាពាហ៍ពិពាហ៍",
+    "Wedding announcement"
+  ],
+  "បើក/បិទ រាប់ថយក្រោយ": [
+    "បើក/បិទ រាប់ថយក្រោយ",
+    "Toggle countdown"
+  ],
+  "គណនាចំនួន": [
+    "គណនាចំនួន",
+    "Automatically calculate"
+  ],
+  "ថ្ងៃ • ម៉ោង • នាទី • វិនាទី": [
+    "ថ្ងៃ • ម៉ោង • នាទី • វិនាទី",
+    "days • hours • minutes • seconds"
+  ],
+  "ដោយស្វ័យប្រវត្តិតាមកាលបរិច្ឆេទនៃពិធីមង្គលការ។ (បើក ឬបិទកាតនេះបាន)": [
+    "ដោយស្វ័យប្រវត្តិតាមកាលបរិច្ឆេទនៃពិធីមង្គលការ។ (បើក ឬបិទកាតនេះបាន)",
+    "until your wedding date. You can show or hide this card."
+  ],
+  "កាលបរិច្ឆេទ · Date": [
+    "កាលបរិច្ឆេទ",
+    "Date"
+  ],
+  "ពិធីហែជំនូន": [
+    "ពិធីហែជំនូន",
+    "Gift procession ceremony"
+  ],
+  "Delete item": [
+    "លុបធាតុ",
+    "Delete item"
+  ],
+  "ពិពណ៌នា · Description": [
+    "ពិពណ៌នា",
+    "Description"
+  ],
+  "យកទីតាំងបច្ចុប្បន្នរបស់អ្នក": [
+    "យកទីតាំងបច្ចុប្បន្នរបស់អ្នក",
+    "Use your current location"
+  ],
+  "បំលែងឈ្មោះទីតាំងទៅជា Link Google Maps ស្វ័យប្រវត្តិ": [
+    "បំលែងឈ្មោះទីតាំងទៅជាតំណផែនទីដោយស្វ័យប្រវត្តិ",
+    "Generate a Google Maps link from the venue name"
+  ],
+  "បង្កើត Link ស្វ័យប្រវត្តិ": [
+    "បង្កើតតំណដោយស្វ័យប្រវត្តិ",
+    "Generate link"
+  ],
+  "បើកស្វែងរកលើ Google Maps ផ្ទាល់": [
+    "បើកស្វែងរកលើ Google Maps",
+    "Search on Google Maps"
+  ],
+  "ស្វែងរក / តេស្តមើល": [
+    "ស្វែងរក / សាកល្បងមើល",
+    "Search / test"
+  ],
+  "https://maps.app.goo.gl/... ឬ ឈ្មោះទីតាំង": [
+    "តំណផែនទី ឬឈ្មោះទីតាំង",
+    "Google Maps link or venue name"
+  ],
+  "ចុចប៊ូតុង 📍 ដើម្បីទាញយកទីតាំងបច្ចុប្បន្នរបស់អ្នក ឬ Paste Google Maps Link": [
+    "ចុចប៊ូតុង 📍 ដើម្បីយកទីតាំងបច្ចុប្បន្ន ឬបិទភ្ជាប់តំណផែនទី",
+    "Tap 📍 to use your current location or paste a Google Maps link"
+  ],
+  "បញ្ចូល Google Maps Link ឬស្វែងរកឈ្មោះទីតាំងរោងការ": [
+    "បញ្ចូលតំណផែនទី ឬស្វែងរកឈ្មោះទីតាំងរោងការ",
+    "Paste a Google Maps link or search for your venue"
+  ],
+  "រូប": [
+    "រូប",
+    "images"
+  ],
+  "ជ្រើសរើសរូបថតច្រើនសន្លឹកក្នុងពេលតែមួយ (Upload multiple photos)": [
+    "ជ្រើសរើសរូបថតច្រើនសន្លឹកក្នុងពេលតែមួយ",
+    "Upload multiple photos"
+  ],
+  "ជ្រើសរើសរូបច្រើនសន្លឹក": [
+    "ជ្រើសរើសរូបច្រើនសន្លឹក",
+    "Choose multiple photos"
+  ],
+  "បន្ថែមប្រអប់រូបថតថ្មី (អតិបរមា 10 រូប)": [
+    "បន្ថែមប្រអប់រូបថតថ្មី (អតិបរមា 10 រូប)",
+    "Add image slot (up to 10 images)"
+  ],
+  "បន្ថែមរូប (": [
+    "បន្ថែមរូប (",
+    "Add image ("
+  ],
+  "* លោកអ្នកអាចបញ្ចូលរូបថតពី 5 ដល់ 10 សន្លឹកសម្រាប់បង្ហាញក្នុងវិចិត្រសាលធៀបការ (Can upload 5 to 10 photos)": [
+    "* លោកអ្នកអាចបញ្ចូលរូបថតពី 5 ដល់ 10 សន្លឹកសម្រាប់បង្ហាញក្នុងវិចិត្រសាលធៀបការ",
+    "* Upload 5 to 10 photos for your invitation gallery"
+  ],
+  "ដំណើរនៃក្ដីស្រឡាញ់ (Our Love Story)": [
+    "ដំណើរនៃក្ដីស្រឡាញ់",
+    "Our love story"
+  ],
+  "បើក/បិទ ដំណើររឿង": [
+    "បើក/បិទ ដំណើររឿង",
+    "Toggle love story"
+  ],
+  "ដំណាក់កាល": [
+    "ដំណាក់កាល",
+    "chapters"
+  ],
+  "បន្ថែមដំណាក់កាល": [
+    "បន្ថែមដំណាក់កាល",
+    "Add chapter"
+  ],
+  "* បង្ហាញដំណើររឿងស្នេហាជា Timeline ដូចជា ថ្ងៃដំបូងដែលជួបគ្នា, ថ្ងៃសុំស្នេហ៍, ឬដំណាក់កាលសំខាន់ៗ": [
+    "* បង្ហាញដំណើររឿងស្នេហាតាមពេលវេលា ដូចជាថ្ងៃដំបូងដែលជួបគ្នា ថ្ងៃសុំស្នេហ៍ ឬដំណាក់កាលសំខាន់ៗ",
+    "* Show your love story as a timeline of your first meeting, proposal and other milestones"
+  ],
+  "បើក/បិទ សម្លៀកបំពាក់": [
+    "បើក/បិទ សម្លៀកបំពាក់",
+    "Toggle dress code"
+  ],
+  "ឈ្មោះកូដសម្លៀកបំពាក់ (Name)": [
+    "ឈ្មោះកូដសម្លៀកបំពាក់",
+    "Dress code name"
+  ],
+  "ខ្មែរប្រពៃណី / Formal Khmer": [
+    "ខ្មែរប្រពៃណី",
+    "Formal Khmer"
+  ],
+  "រចនាបថ (Style)": [
+    "រចនាបថ",
+    "Style"
+  ],
+  "Traditional elegance": [
+    "ប្រពៃណីដ៏ប្រណិត",
+    "Traditional elegance"
+  ],
+  "ការណែនាំសម្លៀកបំពាក់ (Description)": [
+    "ការណែនាំសម្លៀកបំពាក់",
+    "Dress code description"
+  ],
+  "សូមជ្រើសរើសសម្លៀកបំពាក់តាមពណ៌ដែលបានកំណត់ ដើម្បីបង្កើនភាពស្រស់ស្អាតនៃពិធី...": [
+    "សូមជ្រើសរើសសម្លៀកបំពាក់តាមពណ៌ដែលបានកំណត់ ដើម្បីបង្កើនភាពស្រស់ស្អាតនៃពិធី...",
+    "Please choose clothing in the suggested colors for our celebration..."
+  ],
+  "ក្ដារពណ៌សម្លៀកបំពាក់ (Color Palette Swatches)": [
+    "ក្ដារពណ៌សម្លៀកបំពាក់",
+    "Dress code color palette"
+  ],
+  "បន្ថែមពណ៌": [
+    "បន្ថែមពណ៌",
+    "Add color"
+  ],
+  "ជ្រើសពណ៌": [
+    "ជ្រើសពណ៌",
+    "Choose color"
+  ],
+  "ឈ្មោះពណ៌ (e.g. មាស)": [
+    "ឈ្មោះពណ៌ (ឧ. មាស)",
+    "Color name (e.g. gold)"
+  ],
+  "លុបពណ៌នេះ": [
+    "លុបពណ៌នេះ",
+    "Remove color"
+  ],
+  "បើក/បិទ ក្រុមអម": [
+    "បើក/បិទ ក្រុមអម",
+    "Toggle wedding party"
+  ],
+  "បន្ថែមសមាជិក": [
+    "បន្ថែមសមាជិក",
+    "Add member"
+  ],
+  "* បង្ហាញកូនកំលោះកិត្តិយស (Best Man), កូនក្រមុំកិត្តិយស (Maid of Honor), ឬក្រុមគ្រួសារ និងមិត្តភក្ដិជិតស្និទ្ធ": [
+    "* បង្ហាញកូនកំលោះកិត្តិយស កូនក្រមុំកិត្តិយស ឬក្រុមគ្រួសារ និងមិត្តភក្ដិជិតស្និទ្ធ",
+    "* Introduce your best man, maid of honor, family and close friends"
+  ],
+  "បញ្ចូលរូបថតសមាជិក": [
+    "បញ្ចូលរូបថតសមាជិក",
+    "Upload member photo"
+  ],
+  "កូនកំលោះកិត្តិយស": [
+    "កូនកំលោះកិត្តិយស",
+    "Best man"
+  ],
+  "ឈ្មោះ (Name)": [
+    "ឈ្មោះ",
+    "Name"
+  ],
+  "ឈ្មោះសមាជិក": [
+    "ឈ្មោះសមាជិក",
+    "Member name"
+  ],
+  "លុបសមាជិកនេះ": [
+    "លុបសមាជិកនេះ",
+    "Remove member"
+  ],
+  "បើក/បិទ សំណួរញឹកញាប់": [
+    "បើក/បិទ សំណួរញឹកញាប់",
+    "Toggle frequently asked questions"
+  ],
+  "សំណួរ": [
+    "សំណួរ",
+    "questions"
+  ],
+  "បន្ថែមសំណួរ": [
+    "បន្ថែមសំណួរ",
+    "Add question"
+  ],
+  "* ផ្តល់ព័ត៌មានលម្អិតដូចជាចំណតយានយន្ត ការនាំកុមារតូចៗ ឬពេលវេលាកម្មវិធីដល់ភ្ញៀវ": [
+    "* ផ្តល់ព័ត៌មានលម្អិតដូចជាចំណតយានយន្ត ការនាំកុមារតូចៗ ឬពេលវេលាកម្មវិធីដល់ភ្ញៀវ",
+    "* Give guests details about parking, children and the event schedule"
+  ],
+  "សំណួរទី": [
+    "សំណួរទី",
+    "Question"
+  ],
+  "លុបសំណួរនេះ": [
+    "លុបសំណួរនេះ",
+    "Remove question"
+  ],
+  "តើមានចំណតរថយន្ត និងម៉ូតូដែរឬទេ?": [
+    "តើមានចំណតរថយន្ត និងម៉ូតូដែរឬទេ?",
+    "Is there parking for cars and motorbikes?"
+  ],
+  "បាទ/ចាស មានចំណតធំទូលាយដោយឥតគិតថ្លៃ...": [
+    "បាទ/ចាស មានចំណតធំទូលាយដោយឥតគិតថ្លៃ...",
+    "Yes, free parking is available..."
+  ],
+  "សារថ្លែងអំណរគុណ": [
+    "សារថ្លែងអំណរគុណ",
+    "Thank-you message"
+  ],
+  "វត្តមាន និងពរជ័យរបស់លោកអ្នក គឺជាអំណោយដ៏មានតម្លៃសម្រាប់យើងខ្ញុំ...": [
+    "វត្តមាន និងពរជ័យរបស់លោកអ្នក គឺជាអំណោយដ៏មានតម្លៃសម្រាប់យើងខ្ញុំ...",
+    "Your presence and blessings are a precious gift to us..."
+  ],
+  "លិខិតសូមអភ័យទោស": [
+    "លិខិតសូមអភ័យទោស",
+    "Apology message"
+  ],
+  "យើងខ្ញុំសូមអភ័យទោសក្នុងករណីពុំបានជូនសំបុត្រអញ្ជើញដោយផ្ទាល់...": [
+    "យើងខ្ញុំសូមអភ័យទោសក្នុងករណីពុំបានជូនសំបុត្រអញ្ជើញដោយផ្ទាល់...",
+    "Please accept our apologies if we could not deliver your invitation in person..."
+  ],
+  "ភាសាបង្ហាញក្នុងសំបុត្រ": [
+    "ភាសាបង្ហាញក្នុងសំបុត្រ",
+    "Invitation language"
+  ],
+  "ភាសាខ្មែរ (Khmer)": [
+    "ភាសាខ្មែរ",
+    "Khmer"
+  ],
+  "ភាសាអង់គ្លេស (English)": [
+    "ភាសាអង់គ្លេស",
+    "English"
+  ],
+  "ភាសាទាំងពីរ (Bilingual Khmer + English)": [
+    "ភាសាខ្មែរ និងអង់គ្លេស",
+    "Khmer and English"
+  ],
+  "Retry save": [
+    "រក្សាទុកម្ដងទៀត",
+    "Retry save"
+  ],
+  "ឃ្លាអញ្ជើញ · Wording preset (": [
+    "ឃ្លាអញ្ជើញគំរូ (",
+    "Wording preset ("
+  ],
+  "ប្រើឃ្លាសុភាព · Apply formal wording": [
+    "ប្រើឃ្លាសុភាព",
+    "Apply formal wording"
+  ],
+  "បិទ Preview": [
+    "បិទការមើលជាមុន",
+    "Close preview"
+  ],
+  "ប្តូរគំរូ · Change template": [
+    "ប្តូរគំរូ",
+    "Change template"
+  ],
+  "ប្តូរគំរូធៀបការ (Change Template)": [
+    "ប្តូរគំរូធៀបការ",
+    "Change invitation template"
+  ],
+  "ជ្រើសរើសគំរូរចនាប័ទ្មដែលអ្នកពេញចិត្តសម្រាប់ធៀបការ": [
+    "ជ្រើសរើសគំរូរចនាប័ទ្មដែលអ្នកពេញចិត្តសម្រាប់ធៀបការ",
+    "Choose your preferred invitation design"
+  ],
+  "ស្វែងរកតាមឈ្មោះគំរូ...": [
+    "ស្វែងរកតាមឈ្មោះគំរូ...",
+    "Search template names..."
+  ],
+  "កំពុងប្រើ": [
+    "កំពុងប្រើ",
+    "In use"
+  ],
+  "មិនមានគំរូធៀបការដែលត្រូវគ្នានឹងការស្វែងរកទេ": [
+    "មិនមានគំរូធៀបការដែលត្រូវគ្នានឹងការស្វែងរកទេ",
+    "No invitation templates match your search"
+  ],
+  "សូមព្យាយាមស្វែងរកដោយពាក្យគន្លឹះផ្សេងទៀត": [
+    "សូមព្យាយាមស្វែងរកដោយពាក្យគន្លឹះផ្សេងទៀត",
+    "Try searching with different keywords"
+  ],
+  "English": [
+    "ភាសាអង់គ្លេស",
+    "English"
+  ],
+  "ខ្មែរ": [
+    "ភាសាខ្មែរ",
+    "Khmer"
+  ],
+  "ខ្មែរ / English": [
+    "ភាសាខ្មែរ និងអង់គ្លេស",
+    "Khmer and English"
+  ],
+  "ចំណងជើងធំលើក្រប": [
+    "ចំណងជើងធំលើក្រប",
+    "Cover title"
+  ],
+  "កូនប្រុស (Groom Name)": [
+    "ឈ្មោះកូនកំលោះ",
+    "Groom name"
+  ],
+  "កូនស្រី (Bride Name)": [
+    "ឈ្មោះកូនក្រមុំ",
+    "Bride name"
+  ],
+  "កាលបរិច្ឆេទ (Event Date)": [
+    "កាលបរិច្ឆេទកម្មវិធី",
+    "Event date"
+  ],
+  "ម៉ោងទទួលភ្ញៀវ (Event Time)": [
+    "ម៉ោងទទួលភ្ញៀវ",
+    "Event time"
+  ],
+  "ជ្រើសរើសបទភ្លេង / Music Track": [
+    "ជ្រើសរើសបទភ្លេង",
+    "Music track"
+  ],
+  "រូបភាពក្របខាងមុខ (Front Cover Image)": [
+    "រូបភាពក្របខាងមុខ",
+    "Front cover image"
+  ],
+  "បង្ហាញលើក្របទំព័រដើម (Front Cover / Hero)": [
+    "បង្ហាញលើក្របទំព័រដើម",
+    "Shown on front cover / hero"
+  ],
+  "ផ្ទៃខាងក្រោយគ្របមុខ (ពេលមិនទាន់បើក)": [
+    "ផ្ទៃខាងក្រោយគ្របមុខ (ពេលមិនទាន់បើក)",
+    "Cover background (closed state)"
+  ],
+  "បង្ហាញលើគ្របមុខពេលមិនទាន់បើកធៀបការ": [
+    "បង្ហាញលើគ្របមុខពេលមិនទាន់បើកធៀបការ",
+    "Shown on the cover before opening"
+  ],
+  "ស៊ុមផ្កា / រូបភាពផ្ទៃខាងក្រោយ (Botanical Frame)": [
+    "ស៊ុមផ្កា ឬរូបភាពផ្ទៃខាងក្រោយ",
+    "Botanical frame / background image"
+  ],
+  "ស៊ុមផ្កា ឬរូបភាពផ្ទៃខាងក្រោយពេលបើកធៀបការពេញ (Full)": [
+    "ស៊ុមផ្កា ឬរូបភាពផ្ទៃខាងក្រោយពេលបើកធៀបការ",
+    "Background or frame shown after opening"
+  ],
+  "កំពុងបើកបង្ហាញលើក្របទំព័រ": [
+    "កំពុងបើកបង្ហាញលើក្របទំព័រ",
+    "Visible on the cover"
+  ],
+  "បានបិទ (បង្ហាញតែឈ្មោះគូស្នេហ៍ជាអក្សរមាស)": [
+    "បានបិទ (បង្ហាញតែឈ្មោះគូស្នេហ៍ជាអក្សរមាស)",
+    "Hidden (couple names appear in gold text)"
+  ],
+  "បិទឈ្មោះកូនកំលោះ/កូនក្រមុំ (ក្របខាងលើ)": [
+    "បិទឈ្មោះកូនកំលោះ/កូនក្រមុំ (ក្របខាងលើ)",
+    "Hide couple names on the cover"
+  ],
+  "ចំណងជើងរងលើក្រប (Subtitle / Kicker)": [
+    "ចំណងជើងរងលើក្រប",
+    "Cover subtitle / kicker"
+  ],
+  "មាតាបិតាទាំងសងខាង (Together with our families)": [
+    "មាតាបិតាទាំងសងខាង",
+    "Together with our families"
+  ],
+  "សារលិខិតអញ្ជើញ (The Invitation)": [
+    "សារលិខិតអញ្ជើញ",
+    "The invitation"
+  ],
+  "ចំណងជើងសារ (Kicker)": [
+    "ចំណងជើងសារ",
+    "Message kicker"
+  ],
+  "អត្ថបទសារអញ្ជើញ": [
+    "អត្ថបទសារអញ្ជើញ",
+    "Invitation message"
+  ],
+  "រូបថតគូស្នេហ៍ (The Bride & Groom Photo)": [
+    "រូបថតគូស្នេហ៍",
+    "Couple photo"
+  ],
+  "រូបថតគូស្នេហ៍ / ខាងក្នុង (Couple & Inner Photo)": [
+    "រូបថតគូស្នេហ៍ខាងក្នុង",
+    "Couple / inner photo"
+  ],
+  "របៀបវារៈកម្មវិធី": [
+    "របៀបវារៈកម្មវិធី",
+    "Event schedule"
+  ],
+  "បន្ថែមកម្មវិធី": [
+    "បន្ថែមកម្មវិធី",
+    "Add schedule item"
+  ],
+  "ទីតាំង & ផែនទី": [
+    "ទីតាំង និងផែនទី",
+    "Venue & map"
+  ],
+  "ទីតាំងប្រារព្ធពិធី (Venue Name)": [
+    "ទីតាំងប្រារព្ធពិធី",
+    "Venue name"
+  ],
+  "Google Maps Link (URL)": [
+    "តំណផែនទី Google Maps",
+    "Google Maps link (URL)"
+  ],
+  "កំពុងស្វែងរក...": [
+    "កំពុងស្វែងរក...",
+    "Finding location..."
+  ],
+  "យកទីតាំងបច្ចុប្បន្ន": [
+    "យកទីតាំងបច្ចុប្បន្ន",
+    "Use current location"
+  ],
+  "Link នេះមិនមែនជា Google Maps URL ត្រឹមត្រូវទេ។": [
+    "តំណផែនទីនេះមិនត្រឹមត្រូវទេ។",
+    "This is not a valid Google Maps link."
+  ],
+  "រូបគំនូសប្លង់ទីតាំង (Sketch Map)": [
+    "រូបគំនូសប្លង់ទីតាំង",
+    "Venue sketch map"
+  ],
+  "វិចិត្រសាលរូបថត (Gallery 5-10 រូប)": [
+    "វិចិត្រសាលរូបថត (5–10 រូប)",
+    "Photo gallery (5–10 images)"
+  ],
+  "សម្លៀកបំពាក់ (Dress Code)": [
+    "សម្លៀកបំពាក់",
+    "Dress code"
+  ],
+  "មនុស្សជាទីស្រឡាញ់ / ក្រុមអម (Wedding Party)": [
+    "មនុស្សជាទីស្រឡាញ់ ឬក្រុមអម",
+    "Wedding party"
+  ],
+  "សំណួរញឹកញាប់ (Guest Notes & FAQ)": [
+    "សំណួរញឹកញាប់ និងចំណាំសម្រាប់ភ្ញៀវ",
+    "Guest notes & FAQ"
+  ],
+  "KHQR ផ្ញើរចំណងដៃ": [
+    "កូដសម្រាប់ផ្ញើចងដៃ",
+    "Gift payment QR"
+  ],
+  "KHQR Dollar ($)": [
+    "កូដចងដៃជាប្រាក់ដុល្លារ ($)",
+    "USD gift QR ($)"
+  ],
+  "KHQR Riel (៛)": [
+    "កូដចងដៃជាប្រាក់រៀល (៛)",
+    "KHR gift QR"
+  ],
+  "ចំណងជើងសារអរគុណ": [
+    "ចំណងជើងសារអរគុណ",
+    "Thank-you title"
+  ],
+  "អត្ថបទសារអរគុណ": [
+    "អត្ថបទសារអរគុណ",
+    "Thank-you message"
+  ],
+  "ចំណងជើងលិខិតសូមអភ័យទោស": [
+    "ចំណងជើងលិខិតសូមអភ័យទោស",
+    "Apology title"
+  ],
+  "អត្ថបទសូមអភ័យទោស": [
+    "អត្ថបទសូមអភ័យទោស",
+    "Apology message"
+  ],
+  "ភាសាធៀបការ": [
+    "ភាសាធៀបការ",
+    "Invitation language"
+  ],
+  "ភាសាខ្មែរ": [
+    "ភាសាខ្មែរ",
+    "Khmer"
+  ],
+  "អង់គ្លេស": [
+    "អង់គ្លេស",
+    "English"
+  ],
+  "កំពុងកែសម្រួល៖ ភាសាខ្មែរ": [
+    "កំពុងកែសម្រួល៖ ភាសាខ្មែរ",
+    "Editing: Khmer"
+  ],
+  "កំពុងកែសម្រួល៖ អង់គ្លេស": [
+    "កំពុងកែសម្រួល៖ អង់គ្លេស",
+    "Editing: English"
+  ],
+  "មើលគំរូជាមុន": [
+    "មើលគំរូជាមុន",
+    "Preview template"
+  ],
+  "ទាំងអស់": [
+    "ទាំងអស់",
+    "All"
+  ],
+  "គំរូថ្មី Admin": [
+    "គំរូថ្មីពីអ្នកគ្រប់គ្រង",
+    "New templates"
+  ],
+  "វាំងនន (Curtain)": [
+    "វាំងនន",
+    "Curtain"
+  ],
+  "ស្រោមសំបុត្រ 3D": [
+    "ស្រោមសំបុត្របីវិមាត្រ",
+    "3D envelope"
+  ],
+  "ប្រពៃណីខ្មែរ": [
+    "ប្រពៃណីខ្មែរ",
+    "Khmer traditional"
+  ],
+  "បានជ្រើស ✓": [
+    "បានជ្រើស ✓",
+    "Selected ✓"
+  ],
+  "ជ្រើសរើស": [
+    "ជ្រើសរើស",
+    "Select"
+  ],
+  "មើលគម្របសំបុត្រ": [
+    "មើលគម្របសំបុត្រ",
+    "View invitation cover"
+  ],
+  "បើកមើលធៀបពេញ": [
+    "បើកមើលធៀបពេញ",
+    "Open full invitation"
+  ],
+  "គម្រប": [
+    "គម្រប",
+    "Cover"
+  ],
+  "ធៀប": [
+    "ធៀប",
+    "Invitation"
+  ],
+  "តុភ្ញៀវកិត្តិយស": [
+    "តុភ្ញៀវកិត្តិយស",
+    "VIP table"
+  ],
+  "កត់ត្រាចងដៃ & រួចរាល់": [
+    "កត់ត្រាចងដៃ និងរួចរាល់",
+    "Save gift & finish"
+  ],
+  "យល់ព្រម (Next Guest)": [
+    "យល់ព្រម ទៅភ្ញៀវបន្ទាប់",
+    "Next guest"
+  ],
+  "Attendance is saved; retry the gift only.": [
+    "បានរក្សាទុកវត្តមានរួចហើយ។ សូមកត់ត្រាចងដៃម្ដងទៀតប៉ុណ្ណោះ។",
+    "Attendance is saved; retry the gift only."
+  ],
+  "Retry attendance without creating another guest.": [
+    "កត់ត្រាវត្តមានម្ដងទៀត ដោយមិនបង្កើតភ្ញៀវថ្មី។",
+    "Retry attendance without creating another guest."
+  ],
+  "ចុចទីនេះដើម្បីជ្រើសរើស File CSV / Excel": [
+    "ចុចទីនេះដើម្បីជ្រើសរើសឯកសារ CSV / Excel",
+    "Click to choose a CSV / Excel file"
+  ],
+  "CSV / XLSX · server validation and preview before import": [
+    "CSV / XLSX · ផ្ទៀងផ្ទាត់ និងមើលជាមុន មុនពេលនាំចូល",
+    "CSV / XLSX · server validation and preview before import"
+  ],
+  "Workspace Details": [
+    "ព័ត៌មានកន្លែងធ្វើការ",
+    "Workspace details"
+  ],
+  "👑 Workspace Owner": [
+    "👑 ម្ចាស់កន្លែងធ្វើការ",
+    "👑 Workspace owner"
+  ],
+  "អញ្ជើញសមាជិកថ្មី": [
+    "អញ្ជើញសមាជិកថ្មី",
+    "Invite new member"
+  ],
+  "សមាជិកនេះ": [
+    "សមាជិកនេះ",
+    "this member"
+  ],
+  "បុរាណ / Ancient": [
+    "បុរាណ",
+    "Traditional"
+  ],
+  "ទំនើប / Modern": [
+    "ទំនើប",
+    "Modern"
+  ],
+  "ផ្លាស់ប្តូរតួនាទីសមាជិក (Change Member Role)": [
+    "ផ្លាស់ប្តូរតួនាទីសមាជិក",
+    "Change member role"
+  ],
+  "តួនាទីថ្មី (New Role)": [
+    "តួនាទីថ្មី",
+    "New role"
+  ],
+  "រក្សាទុកតួនាទី": [
+    "រក្សាទុកតួនាទី",
+    "Save role"
+  ],
+  "Recover your existing account": [
+    "ស្ដារគណនីដែលមានស្រាប់របស់អ្នក",
+    "Recover your existing account"
+  ],
+  "Completing": [
+    "កំពុងបញ្ចប់ការចូលតាម",
+    "Completing"
+  ],
+  "login…": [
+    "…",
+    "login…"
+  ],
+  "using an email inbox you can access, then sign in and link": [
+    "ដោយប្រើអ៊ីមែលដែលអ្នកអាចចូលបាន បន្ទាប់មកចូលគណនី ហើយភ្ជាប់",
+    "using an email inbox you can access, then sign in and link"
+  ],
+  "from your profile.": [
+    "ពីប្រវត្តិរូបរបស់អ្នក។",
+    "from your profile."
+  ],
+  "Template unavailable / មិនអាចបើកគំរូបាន។ Please reload the catalog to recover your assigned template.": [
+    "មិនអាចបើកគំរូបានទេ។ សូមផ្ទុកបណ្ណាល័យគំរូឡើងវិញ ដើម្បីយកគំរូដែលបានជ្រើសរើស។",
+    "Template unavailable. Reload the catalog to recover your selected template."
+  ],
+  "➕ បន្ថែមតុថ្មីលើប្លង់សាលការ": [
+    "➕ បន្ថែមតុថ្មីលើប្លង់សាលការ",
+    "➕ Add table to floor plan"
+  ],
+  "ឈ្មោះតុ (Table Name) *": [
+    "ឈ្មោះតុ *",
+    "Table name *"
+  ],
+  "ប្រភេទសម្គាល់ (Label)": [
+    "ស្លាកសម្គាល់",
+    "Label"
+  ],
+  "ចំនួនកៅអី (Capacity)": [
+    "ចំនួនកៅអី",
+    "Capacity"
+  ],
+  "ផ្ទាំងប្លង់សាលការទទេស្អាត (Empty Canvas)": [
+    "ប្លង់សាលការទទេ",
+    "Empty floor plan"
+  ],
+  "+ បន្ថែមតុដំបូងឥឡូវនេះ": [
+    "+ បន្ថែមតុដំបូងឥឡូវនេះ",
+    "+ Add your first table"
+  ],
+  "មិនទាន់មានទិន្នន័យប្លង់តុនៅឡើយទេ": [
+    "មិនទាន់មានទិន្នន័យប្លង់តុនៅឡើយទេ",
+    "No floor plan data yet"
+  ]
+}

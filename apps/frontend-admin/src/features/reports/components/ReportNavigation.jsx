@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { reportLabel } from "../reportModel";
 import { reportGroups, workspaceText } from "../reportWorkspace";
+
 const icons = [
   LayoutDashboard,
   WalletCards,
@@ -16,20 +17,17 @@ const icons = [
   ChartNoAxesCombined,
   Settings2,
 ];
+
 export default function ReportNavigation({
   definitions,
   code,
   onChoose,
   lang,
 }) {
-  const active = reportGroups.find((group) => group.codes.includes(code));
   return (
-    <nav
-      className="report-navigation"
-      aria-label={workspaceText("title", lang)}
-    >
-      <label className="report-mobile-selector">
-        {workspaceText("chooseReport", lang)}
+    <nav className="kr-nav" aria-label={workspaceText("title", lang)}>
+      <label className="kr-mobile-select">
+        <span>{workspaceText("chooseReport", lang)}</span>
         <select value={code} onChange={(event) => onChoose(event.target.value)}>
           {!definitions.some((item) => item.code === code) && (
             <option value={code}>{workspaceText("chooseReport", lang)}</option>
@@ -47,40 +45,28 @@ export default function ReportNavigation({
           ))}
         </select>
       </label>
-      <div className="report-category-list">
-        {reportGroups.map((group, index) => {
-          const Icon = icons[index],
-            first = definitions.find((item) => group.codes.includes(item.code));
-          return (
-            first && (
-              <button
-                type="button"
-                key={group.key}
-                data-group={group.key}
-                aria-pressed={active?.key === group.key}
-                onClick={() => { if (active?.key !== group.key) onChoose(first.code); }}
-              >
-                <Icon size={17} aria-hidden="true" />
-                {workspaceText(group.key, lang)}
-              </button>
-            )
-          );
-        })}
-      </div>
-      <div className="report-subnavigation">
-        {definitions
-          .filter((item) => active?.codes.includes(item.code))
-          .map((item) => (
-            <button
-              key={item.code}
-              type="button"
-              data-code={item.code}
-              aria-current={code === item.code ? "page" : undefined}
-              onClick={() => onChoose(item.code)}
-            >
-              {reportLabel(item, lang)}
-            </button>
-          ))}
+
+      <div className="kr-tabs-row">
+        <div className="kr-tabs">
+          {reportGroups.map((group, index) => {
+            const Icon = icons[index];
+            const items = definitions.filter((item) => group.codes.includes(item.code));
+            if (!items.length) return null;
+            return (
+              <section key={group.key} className="kr-report-group">
+                <h2><Icon size={15} aria-hidden="true" />{workspaceText(group.key, lang)}</h2>
+                {items.map((item) => (
+                  <button type="button" key={item.code} data-code={item.code}
+                    aria-current={code === item.code ? "page" : undefined}
+                    className="kr-subtab" onClick={() => onChoose(item.code)}>
+                    {reportLabel(item, lang)}
+                  </button>
+                ))}
+              </section>
+            );
+          })}
+        </div>
+
       </div>
     </nav>
   );

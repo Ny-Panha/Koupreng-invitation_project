@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { ActionButton } from "../../../shared/ui/AdminUI";
 import { addDays, reportPreset } from "../reportModel";
-import { periodLabel, valueLabel, workspaceText } from "../reportWorkspace";
+import { valueLabel, workspaceText } from "../reportWorkspace";
 import ReportDrawer from "./ReportDrawer";
 
 const choices = {
@@ -12,6 +12,7 @@ const choices = {
     "ENGAGEMENT",
     "BIRTHDAY",
     "ANNIVERSARY",
+    "HOUSEWARMING",
     "CORPORATE",
     "OTHER",
   ],
@@ -31,6 +32,7 @@ const choices = {
     "UNKNOWN",
   ],
   currency: ["USD", "KHR"],
+  source: ["ADMIN_CREATED", "SELF_REGISTERED", "OAUTH_GOOGLE", "OAUTH_TELEGRAM", "LEGACY_UNKNOWN"],
 };
 const statusByReport = {
   invitations: ["DRAFT", "PUBLISHED", "UNPUBLISHED", "ARCHIVED"],
@@ -43,6 +45,8 @@ const statusByReport = {
     "REVIEW_REQUIRED",
     "EXPIRED",
     "REPLACED",
+    "SCHEDULED",
+    "REVOKED",
   ],
 };
 export default function ReportFilters({
@@ -55,11 +59,9 @@ export default function ReportFilters({
   const [open, setOpen] = useState(false),
     form = useRef(null);
   const text = (key) => workspaceText(key, lang);
-  const primary = definition.filters.includes("status")
-    ? "status"
-    : definition.filters.includes("paymentStatus")
-      ? "paymentStatus"
-      : null;
+  const primary = ["source", "status", "paymentStatus"].find((key) =>
+    definition.filters.includes(key),
+  );
   const advanced = definition.filters.filter(
     (key) => key !== "search" && key !== primary,
   );
@@ -71,8 +73,10 @@ export default function ReportFilters({
     advanced.filter((key) => params.get(key)).length +
     Number(dimensionChanged) +
     Number(params.get("preset") === "custom");
-  const options = (key) =>
-    key === "status" ? statusByReport[definition.code] || choices.status : choices[key];
+  const options = (key) => {
+    if (key === "source" && definition.code === "subscriptions") return ["ADMIN_GRANT", "PAID_ORDER"];
+    return key === "status" ? statusByReport[definition.code] || choices.status : choices[key];
+  };
   const openFilters = () => { form.current?.reset(); setOpen(true); };
   const select = (key, quick = false) => (
     <label key={key}>
@@ -97,97 +101,86 @@ export default function ReportFilters({
       </select>
     </label>
   );
+  const presetButtons = ["today", "last7", "last30", "last90", "thisMonth", "thisYear"];
+  const activePreset = params.get("preset") || "custom";
   return (
-    <section className="report-filters" aria-label={text("period")}>
-      <div className="report-quick-filters">
-        <label className="report-period-select">
-          {text("period")}
-          <select
-            aria-label={text("period")}
-            value={params.get("preset") || "custom"}
-            onChange={(event) => {
-              if (event.target.value === "custom") openFilters();
-              else
+    <section className="kr-toolbar" aria-label={text("period")}>
+      <div className="kr-toolbar-row">
+        <div className="kr-preset-pills" role="group" aria-label={text("period")}>
+          {presetButtons.map((key) => (
+            <button
+              key={key}
+              type="button"
+              className="kr-preset-pill"
+              aria-pressed={activePreset === key}
+              onClick={() =>
                 onQuery({
-                  preset: event.target.value,
-                  ...reportPreset(event.target.value),
+                  preset: key,
+                  ...reportPreset(key),
                   page: 0,
-                });
-            }}
-          >
-            {[
-              "today",
-              "last7",
-              "last30",
-              "thisMonth",
-              "previousMonth",
-              "thisYear",
-              "custom",
-            ].map((key) => (
-              <option value={key} key={key}>
-                {text(key)}
-              </option>
-            ))}
-          </select>
-        </label>
-        {definition.filters.includes("search") && (
-          <form
-            className="report-search"
-            key={`search-${params.get("search") || ""}`}
-            onSubmit={(event) => {
-              event.preventDefault();
-              onQuery({
-                search: new FormData(event.currentTarget).get("search").trim(),
-                page: 0,
-              });
-            }}
-          >
-            <label>
-              {text("search")}
-              <span>
-                <input
-                  name="search"
-                  type="search"
-                  aria-label={text("search")}
-                  maxLength={160}
-                  defaultValue={params.get("search") || ""}
-                  placeholder={text("search")}
-                />
-                <button type="submit" aria-label={text("apply")}>
-                  <Search size={18} aria-hidden="true" />
-                </button>
-              </span>
-            </label>
-          </form>
-        )}
-        {primary && select(primary, true)}
-        <ActionButton
-          onClick={openFilters}
-          className="report-more-filters"
-        >
-          <SlidersHorizontal size={16} aria-hidden="true" />
-          {text("moreFilters")}
-          {count > 0 && <span className="report-count">{count}</span>}
-        </ActionButton>
-        {(active.length > 0 || dimensionChanged) && (
+                })
+              }
+            >
+              {text(key)}
+            </button>
+          ))}
           <button
             type="button"
-            className="report-text-button"
-            onClick={onReset}
+            className="kr-preset-pill"
+            aria-pressed={!presetButtons.includes(activePreset)}
+            onClick={openFilters}
           >
-            {text("clearFilters")}
+            {text("custom")}
           </button>
-        )}
+        </div>
+
+        <div className="kr-toolbar-controls">
+          {definition.filters.includes("search") && (
+            <form
+              className="kr-search-form"
+              key={`search-${params.get("search") || ""}`}
+              onSubmit={(event) => {
+                event.preventDefault();
+                onQuery({
+                  search: new FormData(event.currentTarget).get("search").trim(),
+                  page: 0,
+                });
+              }}
+            >
+              <input
+                name="search"
+                type="search"
+                aria-label={text("search")}
+                maxLength={160}
+                defaultValue={params.get("search") || ""}
+                placeholder={text("search")}
+              />
+              <button type="submit" aria-label={text("apply")}>
+                <Search size={15} aria-hidden="true" />
+              </button>
+            </form>
+          )}
+          {primary && select(primary, true)}
+          <ActionButton
+            onClick={openFilters}
+            className="kr-more-filters"
+          >
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            {text("moreFilters")}
+            {count > 0 && <span className="report-count">{count}</span>}
+          </ActionButton>
+          {(active.length > 0 || dimensionChanged) && (
+            <button
+              type="button"
+              className="report-text-button"
+              onClick={onReset}
+            >
+              {text("clearFilters")}
+            </button>
+          )}
+        </div>
       </div>
-      <div className="report-period-caption">
-        <strong>
-          {periodLabel(params.get("from"), params.get("to"), lang)}
-        </strong>
-        <span>
-          {text("dateScope")}: {text(dimension)} · {text("periodHint")}
-        </span>
-      </div>
-      <p className="report-date-explanation">{text(`${dimension}Hint`)}</p>
+
       {(active.length > 0 || dimensionChanged) && (
         <div className="report-filter-chips" aria-label={text("clearFilters")}>
           {active.map((key) => (
@@ -242,7 +235,6 @@ export default function ReportFilters({
             setOpen(false);
           }}
         >
-          <p className="report-muted">{text("advancedHint")}</p>
           <fieldset>
             <legend>{text("period")}</legend>
             <div className="report-date-fields">
@@ -269,7 +261,6 @@ export default function ReportFilters({
                 />
               </label>
             </div>
-            <p className="report-muted">{text("periodHint")}</p>
           </fieldset>
           <label>
             {text("dimension")}

@@ -1,3 +1,4 @@
+import { safeIntroMedia } from '@/features/templates/shared/cinematicIntro';
 import { PageSkeleton } from '@/shared/ui/LoadingState';
 import { InvitationLocaleContext } from '../shared/invitationLocaleContext';
 import { invitationFeatureFields } from '../shared/invitationFeatures';
@@ -10,6 +11,7 @@ import { Link } from "react-router-dom";
 
 import { IoArrowBackOutline, IoSparkles, IoLayersOutline } from "react-icons/io5";
 import { buildTemplateContent } from "./config/templateExperienceContent";
+import { TEMPLATES } from "../data/templatesData";
 import {
     getVariantTheme,
     resolveVariant,
@@ -116,10 +118,16 @@ function WeddingTemplateExperience({
     const theme = useMemo(() => getVariantTheme(resolvedVariant), [resolvedVariant]);
     const [liveData, setLiveData] = useState(null);
     const [previewGateCommand, setPreviewGateCommand] = useState(null);
-    const messageChannel = useMemo(() => previewChannel || readEmbeddedPreviewChannel(), [previewChannel]);
+    const messageChannel = useMemo(() => previewChannel ?? readEmbeddedPreviewChannel(), [previewChannel]);
 
     const baseContent = useMemo(
-        () => contentProp || buildTemplateContent(tpl, resolvedVariant),
+        () => {
+            const base = contentProp || buildTemplateContent(tpl, resolvedVariant);
+            if (!tpl.nativeVisibility) return base;
+            const disabled = Object.fromEntries(Object.keys(tpl.nativeVisibility)
+                .filter(key => tpl.nativeVisibility[key] === false).map(key => [key, false]));
+            return { ...base, enabledSections: { ...base.enabledSections, ...disabled } };
+        },
         [contentProp, tpl, resolvedVariant]
     );
 
@@ -606,7 +614,7 @@ function WeddingTemplateExperience({
     }, [unifiedMode, customSections, content.enabledSections]);
 
     if (DedicatedComponent && !isExplicitSectionsMode) {
-        return <Suspense fallback={<PageSkeleton layout="public" label="កំពុងផ្ទុកសន្លឹកការ… / Loading invitation…" />}><>{createElement(DedicatedTemplateRenderer, {
+        return <Suspense fallback={<PageSkeleton layout="public" label="កំពុងផ្ទុកធៀបអញ្ជើញ… / Loading invitation…" />}><>{createElement(DedicatedTemplateRenderer, {
             component: DedicatedComponent,
             tpl: content,
             content,
@@ -653,7 +661,7 @@ function WeddingTemplateExperience({
                             <span>{backLabel}</span>
                         </Link>
                         <div className="tx-preview-topbar__meta">
-                            <span className="tx-preview-topbar__name">{tpl?.name || content?.title || "គំរូសន្លឹកការ"}</span>
+                            <span className="tx-preview-topbar__name">{tpl?.name || content?.title || "គំរូធៀបអញ្ជើញ"}</span>
                             {tpl?.isPremium ? (
                                 <span className="tx-preview-topbar__badge tx-preview-topbar__badge--premium">Premium</span>
                             ) : (
@@ -771,7 +779,7 @@ function WeddingTemplateExperience({
                 </div>
             )}
 
-            {content.music && <audio ref={musicAudioRef} src={content.music} loop preload="auto" />}
+            {content.music && <audio ref={musicAudioRef} src={safeIntroMedia(content.music) || undefined} loop preload="none" />}
             {gateOpen && <TemplateMusicControl controller={musicController} />}
             {gateOpen && showStickyCta && heroOpened && (
                 <TemplateQuickNav
@@ -787,9 +795,20 @@ function WeddingTemplateExperience({
 }
 
 const EventEssentialLayout = lazy(() => import("../layouts/EventEssentialLayout"));
+const CreativeInvitation = lazy(() => import("../creative/CreativeInvitation"));
 export default function TemplateExperience(props) {
-    const tpl = props.tpl;
-    const channel = useMemo(() => props.previewChannel || readEmbeddedPreviewChannel(), [props.previewChannel]);
+    const { tpl: source, variant } = props;
+    const resolution = useMemo(() => resolveTemplateRenderer(source, variant), [source, variant]);
+    const native = props.nativeDraft || resolution.native;
+    const { nativeRenderer: nativeCode, nativeVisibility } = native || {};
+    const tpl = useMemo(() => nativeCode ? {
+        ...TEMPLATES.find(item => item.code === nativeCode || item.id === nativeCode),
+        ...source,
+        id: nativeCode, code: nativeCode, slug: nativeCode, templateCode: nativeCode,
+        creativeVersionId: undefined, creativeDocument: undefined,
+        nativeVisibility,
+    } : source, [nativeCode, nativeVisibility, source]);
+    const channel = useMemo(() => props.previewChannel ?? readEmbeddedPreviewChannel(), [props.previewChannel]);
     const [previewContent, setPreviewContent] = useState(null);
     useEffect(() => {
         if (!channel) return;
@@ -808,8 +827,21 @@ export default function TemplateExperience(props) {
     // A public catalog sample is never inherited by owner drafts or public invitations.
     const demoVideo = royalDemo
         ? { src: ROYAL_ASSETS.demoVideo, poster: ROYAL_ASSETS.poster } : undefined;
-    const renderer = resolveTemplateRenderer(tpl, props.variant);
+    const renderer = native ? resolveTemplateRenderer(tpl) : resolution;
     if (!renderer.available) return <TemplateUnavailable />;
+    if (renderer.creative) {
+        const content = tpl.hostContent || props.content;
+        return <TemplateRenderGuard key={renderer.id} id={renderer.id}><Suspense fallback={<PageSkeleton layout="public" />}>
+            <CreativeInvitation key={tpl.creativeVersionId} document={renderer.creative} content={content}
+                premium={tpl.premium === true} demo={!content && !props.isHostedInvitation}
+                language={String(content?.languageMode || tpl.languageMode || "EN").toLowerCase()}
+                onLanguageChange={props.onTemplateLanguageChange}
+                useTemplateLink={props.showActions ? props.useTemplateLink : undefined} backLink={props.backLink}
+                forceOpen={props.preview && props.previewStartClosed === false}>
+                {props.children}
+            </CreativeInvitation>
+        </Suspense></TemplateRenderGuard>;
+    }
     const coverless = renderer.id === 'event-essential' || ['withjoy-modern-portal', 'bliss-editorial-wedding', 'template-boilerplate']
         .map(code => getDedicatedTemplateComponent({ code })).includes(renderer.component);
     const wrap = node => <CinematicOpeningProvider key={props.cinematicKey || renderer.id} configuration={channel ? previewConfiguration : props.cinematicOpening} loadVideo={channel ? ownerLoad : props.loadCinematicVideo}
@@ -818,5 +850,5 @@ export default function TemplateExperience(props) {
     if ([tpl?.code, tpl?.slug, tpl?.templateCode, tpl?.templateId].includes("event-essential")) {
         return wrap(<TemplateRenderGuard key={renderer.id} id={renderer.id}><Suspense fallback={<PageSkeleton layout="public" label="កំពុងផ្ទុក… / Loading…" />}><EventEssentialLayout {...props} /></Suspense></TemplateRenderGuard>);
     }
-    return wrap(<TemplateRenderGuard key={renderer.id} id={renderer.id}><Suspense fallback={<PageSkeleton layout="public" label="កំពុងផ្ទុក… / Loading…" />}><WeddingTemplateExperience {...props} /></Suspense></TemplateRenderGuard>);
+    return wrap(<TemplateRenderGuard key={renderer.id} id={renderer.id}><Suspense fallback={<PageSkeleton layout="public" label="កំពុងផ្ទុក… / Loading…" />}><WeddingTemplateExperience {...props} tpl={tpl} variant={native ? undefined : props.variant} /></Suspense></TemplateRenderGuard>);
 }

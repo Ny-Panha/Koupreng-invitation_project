@@ -6,8 +6,8 @@ export async function fixtures(page, lang = "en", options = {}) {
   await installUxFixtures(page, lang, options);
   const qrCodeDataUri = `data:image/png;base64,${(await readFile(new URL("./fixtures/ticket-qr.png", import.meta.url))).toString("base64")}`;
   let design = { version: 0, layout: "GOLD", accent: "#956d2c", font: "MOUL", frame: "DOUBLE", header: "សូមគោរពអញ្ជើញ", footer: "សូមបង្ហាញកាតនេះនៅច្រកចូល · Present at the entrance", backgroundMediaId: null, coverMediaId: null, showGroup: false, showTable: true, showSeatCount: true };
-  const template = { id: 10, code: "khmer-celestial", name: "Khmer Celestial", status: "ACTIVE", premium: false, supportedEventTypes: ["WEDDING"], supportedLanguages: ["KH", "EN", "BOTH"] };
-  let event = { ...uxEvents[0], templateId: 10, templateCode: "khmer-celestial", partnerName: "ស្រីពេជ្រ", hostName: "សុខ", groomName: "សុខ", brideName: "ស្រីពេជ្រ", title: "សិរីមង្គលអាពាហ៍ពិពាហ៍", slug: "audit-event", visibility: "PUBLIC" };
+  const template = options.template || { id: 10, code: "khmer-celestial", name: "Khmer Celestial", status: "ACTIVE", premium: false, supportedEventTypes: ["WEDDING"], supportedLanguages: ["KH", "EN", "BOTH"] };
+  let event = { ...uxEvents[0], templateId: template.id, templateCode: template.code, partnerName: "ស្រីពេជ្រ", hostName: "សុខ", groomName: "សុខ", brideName: "ស្រីពេជ្រ", title: "សិរីមង្គលអាពាហ៍ពិពាហ៍", slug: "audit-event", visibility: "PUBLIC", ...options.event };
   const writes = [];
   await page.route("**/api/v1/**", async route => {
     const request = route.request(), url = new URL(request.url()), pathname = url.pathname;
@@ -25,7 +25,7 @@ export async function fixtures(page, lang = "en", options = {}) {
     }
     if (pathname.endsWith("/invitations/my")) return reply([event, uxEvents[1]]);
     if (pathname === "/api/v1/templates") return reply([template]);
-    if (pathname.includes("/templates/slug/") || pathname === "/api/v1/templates/10" || pathname === "/api/v1/templates/khmer-celestial") return reply(template);
+    if (pathname.includes("/templates/slug/") || pathname === `/api/v1/templates/${template.id}` || pathname === `/api/v1/templates/${template.code}`) return reply(template);
     if (pathname === "/api/v1/public/invitations/audit-event") return reply({ ...event, status: "PUBLISHED" });
     return route.fallback();
   });

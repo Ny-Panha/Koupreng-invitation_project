@@ -37,14 +37,15 @@
 
 /* Greeting Bubble */
 .chat-greeting-bubble {
-  background: white;
-  padding: 16px 36px 16px 20px;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-  font-size: 15px;
-  color: #333;
+  background: var(--ui-theme-surface, #ffffff);
+  border: 1px solid var(--ui-theme-border, #e3ded5);
+  padding: 16px 40px 16px 20px;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+  font-size: 14.5px;
+  color: var(--ui-theme-ink, #1f2b24);
   position: relative;
-  max-width: 250px;
+  max-width: 260px;
   line-height: 1.5;
   margin-bottom: 8px;
 }
@@ -56,16 +57,18 @@
   right: 24px;
   border-width: 8px 8px 0 0;
   border-style: solid;
-  border-color: white transparent transparent transparent;
+  border-color: var(--ui-theme-surface, #ffffff) transparent transparent transparent;
 }
 
 .close-bubble {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: 2px;
+  right: 2px;
+  min-width: 44px;
+  min-height: 44px;
   background: none;
   border: none;
-  color: #999;
+  color: var(--ui-theme-muted, #6f756c);
   cursor: pointer;
   padding: 4px;
   display: flex;
@@ -74,7 +77,7 @@
 }
 
 .close-bubble:hover {
-  color: #333;
+  color: var(--ui-theme-ink, #1f2b24);
 }
 
 /* Chat Window */
@@ -291,4 +294,60 @@
 .chat-toggle-btn:focus-visible, .chat-window :is(button,input):focus-visible, .close-bubble:focus-visible {
   outline: 3px solid #7D6443;
   outline-offset: 4px;
+}
+
+.chatbot-wrapper:not(.chatbot-wrapper--workspace) .chat-toggle-btn {
+  background-color: var(--ui-theme-accent, #244632);
+  color: var(--ui-theme-on-accent, #fdfaf4);
+  border: 1px solid color-mix(in srgb, var(--ui-theme-gold, #c3a26b) 48%, transparent);
+  box-shadow: 0 10px 26px rgba(20, 34, 27, 0.28);
+}
+
+.chatbot-wrapper:not(.chatbot-wrapper--workspace) .chat-toggle-btn:hover {
+  background-color: var(--ui-theme-accent-hover, #1b3627);
+}
+
+@media (max-width: 640px) {
+  .chatbot-wrapper:not(.chatbot-wrapper--workspace) {
+    bottom: 14px;
+    right: 14px;
+  }
+  .chatbot-wrapper:not(.chatbot-wrapper--workspace) .chat-toggle-btn {
+    width: 46px;
+    height: 46px;
+  }
+}
+
+:root[data-color-mode="dark"] .chatbot-wrapper--workspace:not(.is-open) {
+  background: var(--app-canvas);
+}
+
+:root[data-color-mode="dark"] .chatbot-wrapper--workspace:not(.is-open) .chat-toggle-btn {
+  background: var(--app-surface);
+  border-color: var(--app-border);
+  color: var(--app-ink);
+}
+
+:root[data-color-mode="dark"] .chatbot-wrapper--workspace:not(.is-open) .chat-toggle-btn:hover {
+  background: var(--app-raised);
+}
+
+:root[data-color-mode="dark"] .chatbot-wrapper .chat-window {
+  background: var(--app-surface);
+  color: var(--app-ink);
+  border: 1px solid var(--app-border);
+}
+
+:root[data-color-mode="dark"] .chatbot-wrapper .chat-bubble.admin-bubble,
+:root[data-color-mode="dark"] .chatbot-wrapper .chat-greeting-internal,
+:root[data-color-mode="dark"] .chatbot-wrapper .chat-footer {
+  background: var(--app-subtle);
+  color: var(--app-ink);
+  border-color: var(--app-border);
+}
+
+:root[data-color-mode="dark"] .chatbot-wrapper .chat-input {
+  background: var(--app-surface);
+  color: var(--app-ink);
+  border-color: var(--app-control-border);
 }

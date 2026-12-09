@@ -7,6 +7,7 @@ import { planningService } from "@/features/planning/api/planningApi";
 import { createHostRecordId, getDraft, listManualGuests, saveManualGuests, listManualCheckIns, saveManualCheckIns, listWeddingGifts, saveWeddingGifts } from "@/shared/storage";
 import { localDateString } from "@/shared/utils/localDate";
 import { toast } from "@/shared/ui/toast";
+import { useUiCopy } from "@/shared/i18n/useUiCopy";
 
 const initialWalkIn = () => ({ name: "", table: "", phone: "", group: "ភ្ញៀវទូទៅ", side: "ខាងកូនកំលោះ", gift: "", currency: "USD" });
 const normalizeGuest = (guest) => ({ ...guest, guestName: guest.guestName || guest.name || "", groupName: guest.groupName || guest.guestGroup || "", side: guest.side || guest.sideType || "" });
@@ -22,6 +23,7 @@ export function resolveDeskScope(rawId) {
 
 /** One desk, two deliberate persistence modes. A server failure never changes mode. */
 export function useCheckInDesk(rawId, { onCheckIn, onDuplicate, limitedRoster = false, canRecordGifts = true, canManageGuests = true }) {
+  const copy = useUiCopy();
   const scope = useMemo(() => resolveDeskScope(rawId), [rawId]);
   const invitationId = scope.id;
   const server = scope.mode === "SERVER_BACKED_INVITATION";
@@ -41,7 +43,9 @@ export function useCheckInDesk(rawId, { onCheckIn, onDuplicate, limitedRoster = 
   const [celebrationData, setCelebrationData] = useState(null);
   const [celebrationGiftAmount, setCelebrationGiftAmount] = useState("");
   const [celebrationGiftCurrency, setCelebrationGiftCurrency] = useState("USD");
+  const [celebrationGiftError, setCelebrationGiftError] = useState("");
   const [duplicateWarning, setDuplicateWarning] = useState(null);
+  const [scanOutcome, setScanOutcome] = useState(null);
   const [walkInModalOpen, setWalkInModalOpen] = useState(false);
   const [walkInForm, setWalkInForm] = useState(initialWalkIn);
   const [pendingWalkIn, setPendingWalkIn] = useState(null);
@@ -119,6 +123,7 @@ export function useCheckInDesk(rawId, { onCheckIn, onDuplicate, limitedRoster = 
     setDuplicateWarning(null);
     setCelebrationData({ guestName: guest.guestName, tableNumber: guest.tableNumber || guest.table || "", groupName: guest.groupName || "", side: guest.side || "", checkInId: result.id, guestId: result.guestId });
     setCelebrationGiftAmount("");
+    setCelebrationGiftError("");
     onCheckIn?.();
   };
 
@@ -126,12 +131,15 @@ export function useCheckInDesk(rawId, { onCheckIn, onDuplicate, limitedRoster = 
     if (!result?.id || !result?.guestId) throw new Error("The server did not confirm attendance. Refresh before retrying.");
     if (result.alreadyCheckedIn) {
       onDuplicate?.();
-      setDuplicateWarning({ guestName: result.guestName || guest.guestName, checkedInAt: result.checkedInAt ? new Date(result.checkedInAt).toLocaleString() : "Previously", source: server ? "Server Record" : result.source });
+      const warning = { guestName: result.guestName || guest.guestName, checkedInAt: result.checkedInAt ? new Date(result.checkedInAt).toLocaleString() : "Previously", source: server ? "Server Record" : result.source };
+      setDuplicateWarning(warning);
+      setScanOutcome({ status: "DUPLICATE", ...warning });
       return false;
     }
     const next = [result, ...checkIns.filter((item) => String(item.guestId) !== String(result.guestId))];
     if (!server) { saveManualCheckIns(next, invitationId, { throwOnError: true }); setSummary(localSummary(guests, next)); }
     setCheckIns(next);
+    setScanOutcome({ status: "SUCCESS", guestName: result.guestName || guest.guestName, tableNumber: guest.tableNumber || result.tableNumber || "", checkedInAt: result.checkedInAt });
     if (celebrate) triggerCelebration(guest, result);
     return true;
   };
@@ -147,26 +155,55 @@ export function useCheckInDesk(rawId, { onCheckIn, onDuplicate, limitedRoster = 
     return existing ? { ...existing, alreadyCheckedIn: true } : { id: createHostRecordId("cin"), guestId: guest.id, guestName: guest.guestName, source, note, tableNumber: guest.tableNumber || "", groupName: guest.groupName || "", side: guest.side || "", checkedInAt: new Date().toISOString() };
   };
 
+  const isOfflineScanError = (err) => {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return true;
+    const msg = String(err?.message || "").toLowerCase();
+    return err?.code === "ERR_NETWORK" || err?.status === 0 || msg.includes("network error") || msg.includes("failed to fetch");
+  };
+
+  const showCheckInFailure = (err, retryToken, retryWithGift = false) => {
+    if (err?.status === 401 || err?.status === 403 || err?.code === "ACCESS_DENIED") {
+      setError(err);
+      return;
+    }
+    const status = isOfflineScanError(err) ? "OFFLINE"
+      : err?.code === "CHECKIN_INVALID_TOKEN" ? "INVALID"
+      : err?.code === "CHECKIN_WRONG_INVITATION" ? "WRONG_EVENT"
+      : "UNCONFIRMED";
+    const retry = status === "OFFLINE" || status === "UNCONFIRMED";
+    setScanOutcome({ status, message: err?.message, retryToken: retry ? retryToken : undefined, retryWithGift });
+  };
+
   const performScan = async (value, withGift = false) => {
-    if (!value?.trim() || busy.current || !invitation) return;
-    busy.current = true; setSaving(true); setError("");
+    const cleanToken = value?.trim();
+    if (!cleanToken || busy.current || !invitation) return;
+    setDuplicateWarning(null);
+    if (server && typeof navigator !== "undefined" && navigator.onLine === false) {
+      setScanOutcome({ status: "OFFLINE", retryToken: cleanToken, retryWithGift: withGift });
+      return;
+    }
+    busy.current = true; setSaving(true); setError(""); setScanOutcome(null);
     try {
-      const cleanToken = value.trim();
       const result = server ? await guestService.scanCheckIn(invitationId, cleanToken, note) : null;
-      const guest = server ? normalizeGuest({ ...guests.find((item) => String(item.id) === String(result?.guestId)), guestName: result?.guestName || cleanToken })
-        : matchLocal(cleanToken) || { id: createHostRecordId("guest"), guestName: cleanToken };
-      const saved = result || localResult(guest, withGift ? "QR Token" : "Camera QR");
+      const rosterGuest = server ? guests.find((item) => String(item.id) === String(result?.guestId)) : null;
+      const guest = server ? normalizeGuest({ ...rosterGuest, guestName: result?.guestName || rosterGuest?.guestName || copy("ភ្ញៀវ", "Guest") })
+        : matchLocal(cleanToken);
+      if (!guest) { setScanOutcome({ status: "INVALID" }); return; }
+      const saved = server ? result : localResult(guest, withGift ? "QR Token" : "Camera QR");
       const created = applyCheckIn(saved, guest);
       if (server) await refreshCheckIns();
       if (created && withGift && tokenGiftAmount) {
         try { await recordGiftItem(guest.guestName, tokenGiftAmount, tokenGiftCurrency, note); }
         catch (err) {
           setCelebrationGiftAmount(tokenGiftAmount); setCelebrationGiftCurrency(tokenGiftCurrency);
-          throw new Error(`Attendance confirmed. ${err.message || "Gift was not saved"}`, { cause: err });
+          setCelebrationData(current => current && { ...current, giftNote: note });
+          setCelebrationGiftError(err?.message || copy("មិនមានការបញ្ជាក់ពីការកត់ត្រាចំណងដៃទេ។", "Gift save was not confirmed."));
         }
       }
       if (withGift) { setToken(""); setNote(""); setTokenGiftAmount(""); }
-    } catch (err) { setError(err); }
+    } catch (err) {
+      showCheckInFailure(err, cleanToken, withGift);
+    }
     finally { busy.current = false; setSaving(false); }
   };
   const scan = (event) => { event?.preventDefault(); return performScan(token, true); };
@@ -174,22 +211,40 @@ export function useCheckInDesk(rawId, { onCheckIn, onDuplicate, limitedRoster = 
 
   const manual = async (guest) => {
     if (busy.current || !invitation) return;
-    busy.current = true; setSaving(true); setError("");
+    setDuplicateWarning(null);
+    if (server && typeof navigator !== "undefined" && navigator.onLine === false) {
+      setScanOutcome({ status: "OFFLINE" });
+      return;
+    }
+    busy.current = true; setSaving(true); setError(""); setScanOutcome(null);
     try {
       const result = server ? await guestService.manualCheckIn(invitationId, guest.id, note) : localResult(guest, "Manual Desk");
       applyCheckIn(result, guest);
       if (server) await refreshCheckIns();
-    } catch (err) { setError(err); }
+    } catch (err) {
+      showCheckInFailure(err);
+    }
     finally { busy.current = false; setSaving(false); }
   };
 
+  const closeCelebration = () => {
+    setCelebrationData(null); setCelebrationGiftAmount(""); setCelebrationGiftError("");
+  };
+  const dismissCelebration = async () => {
+    if (busy.current) return;
+    if (celebrationGiftAmount && !await feedback.confirm({
+      title: copy("បោះបង់ការបញ្ចូលចំណងដៃ?", "Discard gift entry?"),
+      message: copy("វត្តមានត្រូវបានកត់ត្រារួចហើយ។", "Attendance is already recorded."),
+    })) return;
+    closeCelebration();
+  };
   const handleSaveCelebrationAndClose = async () => {
     if (busy.current) return;
-    busy.current = true; setSaving(true); setError("");
+    busy.current = true; setSaving(true); setCelebrationGiftError("");
     try {
-      if (celebrationData && celebrationGiftAmount) await recordGiftItem(celebrationData.guestName, celebrationGiftAmount, celebrationGiftCurrency, "Gift recorded at check-in");
-      setCelebrationData(null); setCelebrationGiftAmount("");
-    } catch (err) { setError(err); }
+      if (celebrationData && celebrationGiftAmount) await recordGiftItem(celebrationData.guestName, celebrationGiftAmount, celebrationGiftCurrency, celebrationData.giftNote || "Gift recorded at check-in");
+      closeCelebration();
+    } catch (err) { setCelebrationGiftError(err?.message || copy("មិនមានការបញ្ជាក់ពីការកត់ត្រាចំណងដៃទេ។", "Gift save was not confirmed.")); }
     finally { busy.current = false; setSaving(false); }
   };
 
@@ -239,5 +294,5 @@ export function useCheckInDesk(rawId, { onCheckIn, onDuplicate, limitedRoster = 
     finally { busy.current = false; setSaving(false); }
   };
 
-  return { invitationId, persistenceMode: scope.mode, invitation, guests, summary, checkIns, token, setToken, note, setNote, tokenGiftAmount, setTokenGiftAmount, tokenGiftCurrency, setTokenGiftCurrency, search, setSearch: value => { setSearch(value); setRosterPage(0); }, statusFilter, setStatusFilter: value => { setStatusFilter(value); setRosterPage(0); }, rosterPage, setRosterPage, rosterMeta, loading, saving, error, failure, celebrationData, setCelebrationData, celebrationGiftAmount, setCelebrationGiftAmount, celebrationGiftCurrency, setCelebrationGiftCurrency, duplicateWarning, setDuplicateWarning, walkInModalOpen, setWalkInModalOpen, walkInForm, setWalkInForm, pendingWalkIn, load, scan, handleCameraScan, manual, handleSaveCelebrationAndClose, handleCreateWalkInGuest, undoCheckIn };
+  return { invitationId, persistenceMode: scope.mode, invitation, guests, summary, checkIns, token, setToken, note, setNote, tokenGiftAmount, setTokenGiftAmount, tokenGiftCurrency, setTokenGiftCurrency, search, setSearch: value => { setSearch(value); setRosterPage(0); }, statusFilter, setStatusFilter: value => { setStatusFilter(value); setRosterPage(0); }, rosterPage, setRosterPage, rosterMeta, loading, saving, error, failure, scanOutcome, setScanOutcome, performScan, celebrationData, celebrationGiftAmount, setCelebrationGiftAmount, celebrationGiftCurrency, setCelebrationGiftCurrency, celebrationGiftError, dismissCelebration, duplicateWarning, setDuplicateWarning, walkInModalOpen, setWalkInModalOpen, walkInForm, setWalkInForm, pendingWalkIn, load, scan, handleCameraScan, manual, handleSaveCelebrationAndClose, handleCreateWalkInGuest, undoCheckIn };
 }

@@ -1,18 +1,26 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Eye, ImageOff, Sparkles } from "lucide-react";
+import { ArrowUpRight, Eye, Play, Sparkles } from "lucide-react";
+import { SpotlightCard } from "@/shared/ui/vendor";
 import { templateUsePath, templatePriceLabel } from "../model/templateIdentity";
-import { publicTemplateImage } from "../model/publicTemplateImage";
+import TemplateFirstPageStage from "./TemplateFirstPageStage";
 
-export default function PublicTemplateCard({ template, lang, isAuthenticated, categoryLabel, priority = false, compact = false }) {
-  const [broken, setBroken] = useState(false);
-  const copy = (km, en) => lang === "en" ? en : km;
+export default function PublicTemplateCard({
+  template,
+  lang,
+  isAuthenticated,
+  categoryLabel,
+  priority = false,
+  compact = false,
+  interactive = false,
+  onQuickPreview,
+}) {
+  const copy = (km, en) => (lang === "en" ? en : km);
   const demo = `/templates/${encodeURIComponent(template.identity)}`;
   const price = templatePriceLabel(template, lang);
   const accessText = !template.live
-    ? copy("គំរូបង្ហាញ · មើលគំរូប៉ុណ្ណោះ", "Demo design · Preview only")
+    ? copy("គំរូបង្ហាញ · សម្រាប់មើលជាមុនប៉ុណ្ណោះ", "Demo design · Preview only")
     : template.isPremium
-      ? `${copy("ប្រណីត", "Premium")} · ${price || copy("រួមបញ្ចូលក្នុងគម្រោង Premium", "Included with Premium access")}`
+      ? `${copy("ប្រណីត", "Premium")} · ${price || copy("រួមបញ្ចូលក្នុងកញ្ចប់ប្រណីត", "Included with Premium access")}`
       : copy("គំរូឥតគិតថ្លៃ", "Free design");
 
   const badgeClass = !template.live ? "demo" : template.isPremium ? "premium" : "free";
@@ -23,47 +31,47 @@ export default function PublicTemplateCard({ template, lang, isAuthenticated, ca
       : copy("ឥតគិតថ្លៃ", "Free");
 
   return (
-    <article className="kp-design-card tp-card" data-template={template.identity}>
-      <Link
-        to={demo}
-        className="kp-design-media"
-        aria-label={`${broken || !template.image ? copy("រូបភាពគំរូមិនមាន។ ", "Preview image unavailable. ") : ""}${copy("មើលគំរូ", "Preview design")} ${template.name}`}
-      >
-        <span className={`tp-card-badge tp-card-badge--${badgeClass}`} aria-hidden="true">
-          {template.isPremium && <Sparkles size={12} aria-hidden="true" />}
-          <span>{badgeLabel}</span>
-        </span>
-        {template.image && !broken ? (
-          <img
-            loading={priority ? "eager" : "lazy"}
-            fetchPriority={priority ? "high" : undefined}
-            decoding="async"
-            {...publicTemplateImage(template.image, compact)}
-            width="720"
-            height="1080"
-            alt={template.name}
-            onError={() => setBroken(true)}
-          />
-        ) : (
-          <span className="kp-design-placeholder">
-            <ImageOff size={32} aria-hidden="true" />
-            {copy("រូបភាពគំរូមិនមាន", "Preview image unavailable")}
-          </span>
-        )}
-        <span className="kp-design-preview">
-          <Eye size={16} aria-hidden="true" />
-          <span>{copy("មើលគំរូ", "Preview design")}</span>
-          <ArrowUpRight size={16} aria-hidden="true" />
-        </span>
-      </Link>
+    <SpotlightCard as="article" className="kp-design-card tp-card" data-template={template.identity}>
+      <div className="kp-design-media-wrap">
+        <Link
+          to={demo}
+          className="kp-design-media"
+          aria-label={`${copy("មើលគំរូ", "Preview design")} ${template.name}`}
+        >
+          <div className="kp-design-mat">
+            <TemplateFirstPageStage
+              template={template}
+              lang={lang}
+              compact={compact}
+              priority={priority}
+              interactive={interactive}
+              framed={false}
+              label={`${template.name} — ${copy("ទំព័រដំបូងនៃធៀបអញ្ជើញ", "Invitation first page")}`}
+            />
+            <span className="kp-design-preview" aria-hidden="true">
+              <span className="kp-design-preview-label">
+                <Eye size={14} aria-hidden="true" />
+                <span>{copy("មើលគំរូ", "Preview design")}</span>
+              </span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </span>
+          </div>
+        </Link>
+      </div>
       <div className="kp-design-body">
         <div className="kp-design-meta-row">
           <p className="kp-design-category">{categoryLabel}</p>
-          {template.languageMode && (
-            <span className="tp-card-lang-tag">
-              {template.languageMode === "BOTH" ? "KM + EN" : template.languageMode}
+          <div className="kp-design-tags">
+            {template.languageMode && (
+              <span className="tp-card-lang-tag">
+                {template.languageMode === "BOTH" ? "KM + EN" : template.languageMode}
+              </span>
+            )}
+            <span className={`tp-card-badge tp-card-badge--${badgeClass}`}>
+              {template.isPremium && <Sparkles size={11} aria-hidden="true" />}
+              <span>{badgeLabel}</span>
             </span>
-          )}
+          </div>
         </div>
         <h3>{template.name}</h3>
         <p className="kp-design-description">{template.description}</p>
@@ -75,12 +83,34 @@ export default function PublicTemplateCard({ template, lang, isAuthenticated, ca
               <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           )}
-          <Link to={demo} className="kp-action-preview">
-            <Eye size={14} aria-hidden="true" />
-            <span>{copy("មើលគំរូ", "Preview")}</span>
-          </Link>
+          {onQuickPreview ? (
+            <button
+              type="button"
+              className="kp-action-preview"
+              onClick={() => onQuickPreview(template)}
+              aria-label={`${copy("មើលរហ័ស", "Quick preview")} ${template.name}`}
+            >
+              <Play size={13} aria-hidden="true" />
+              <span>{copy("មើលរហ័ស", "Quick preview")}</span>
+            </button>
+          ) : (
+            <Link to={demo} className="kp-action-preview">
+              <Eye size={14} aria-hidden="true" />
+              <span>{copy("មើលគំរូ", "Preview")}</span>
+            </Link>
+          )}
+          {onQuickPreview && (
+            <Link
+              to={demo}
+              className="kp-action-demo-link"
+              aria-label={`${copy("បើកគំរូពេញលេញ", "Full demo")} ${template.name}`}
+            >
+              <Eye size={14} aria-hidden="true" />
+              <span>{copy("ពេញលេញ", "Full demo")}</span>
+            </Link>
+          )}
         </div>
       </div>
-    </article>
+    </SpotlightCard>
   );
 }

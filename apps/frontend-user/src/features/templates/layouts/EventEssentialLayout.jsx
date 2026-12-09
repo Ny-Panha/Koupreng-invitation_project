@@ -1,5 +1,6 @@
 import IllustratedMap from '../shared/IllustratedMap';
 import SaveTheDate from '../shared/SaveTheDate';
+import KhmerLunarDate from '../shared/KhmerLunarDate';
 import ProgramTimeline from '../shared/ProgramTimeline';
 import InvitationBranding from '../shared/InvitationBranding';
 import { formatEventTime } from '../shared/eventDateTime';
@@ -24,8 +25,8 @@ export default function EventEssentialLayout({ tpl = {}, preview = false, backLi
   const cover = details.couplePhoto || details.coverImage || tpl.coverImage || "";
   const focal = details.coverFocalPoint || tpl.coverFocalPoint || "center";
   const objectPosition = focal === "top" ? "50% 15%" : focal === "bottom" ? "50% 85%" : "50% 50%";
-  return <main className="event-wizard" style={{ minHeight: "100vh", background: "#faf6ee", textAlign: "center", paddingTop: "clamp(32px,8vw,100px)" }}>
-    {!preview && showBreadcrumb && <Link to={backLink}>← {copy("ត្រឡប់", "Back")}</Link>}
+  return <main className="event-wizard" style={{ "--app-ink": "#33291f", "--app-surface": "#fffdf9", "--app-border": "#e4d7c3", color: "#33291f", minHeight: "100vh", background: "#faf6ee", textAlign: "center", paddingTop: "clamp(32px,8vw,100px)" }}>
+    {!preview && showBreadcrumb && <Link to={backLink} style={{ color: "#725321", display: "inline-flex", alignItems: "center", minHeight: 44 }}>← {copy("ត្រឡប់", "Back")}</Link>}
     <article className="event-wizard-card" style={{ padding: "clamp(24px,6vw,64px)", overflowWrap: "anywhere" }}>
       {cover && !String(cover).endsWith('.svg') && (
         <div style={{ maxWidth: "440px", margin: "0 auto 1.5rem", borderRadius: "16px", overflow: "hidden", aspectRatio: "16/9", border: "1px solid rgba(195, 162, 107, 0.4)", boxShadow: "0 8px 24px rgba(0,0,0,0.06)" }}>
@@ -36,10 +37,11 @@ export default function EventEssentialLayout({ tpl = {}, preview = false, backLi
       {names && !isRedundantHeading && <h2>{names}</h2>}
       <p>{copy("សូមអញ្ជើញចូលរួមកម្មវិធីរបស់យើង", "Please join us for our event")}</p>
       <p><time dateTime={tpl.eventDate || undefined}>{tpl.eventDate || tpl.dateText || ""}</time>{displayTime ? ` ${displayTime}` : tpl.eventTime ? ` ${tpl.eventTime}` : ""}</p>
+      <KhmerLunarDate content={{ ...tpl, ...details }} english={language === "en"} />
       <IllustratedMap content={{ ...tpl, ...details }} />
       {tpl.venueName && <h2>{tpl.venueName}</h2>}<p>{tpl.venueAddress || ""}</p>
       {(details.messageText || tpl.message) && <p>{details.messageText || tpl.message}</p>}
-      {details.saveTheDate && details.saveTheDate.enabled !== false && details.enabledSections?.countdown !== false && <SaveTheDate content={{ ...tpl, ...details }} english={language === "en"} />}
+      {details.saveTheDate && details.saveTheDate.enabled !== false && details.enabledSections?.countdown !== false && <SaveTheDate content={{ ...tpl, ...details }} english={language === "en"} showLunarDate={false} />}
       {details.showSchedule !== false && details.enabledSections?.schedule !== false && details.schedule?.length > 0 && <section><h2>{copy("កាលវិភាគ", "Schedule")}</h2>{(details.programDays || details.invitationStyleV1?.program) ? <ProgramTimeline content={{ ...tpl, ...details }} english={language === "en"} /> : details.schedule.map((item, index) => <p key={item.id || index}>{item.time} · {item.title}</p>)}</section>}
       {(details.contact?.name || details.contact?.phone || details.contact?.email) && <section><h2>{copy("ទំនាក់ទំនង", "Contact")}</h2><p>{[details.contact.name, details.contact.phone, details.contact.email].filter(Boolean).join(" · ")}</p></section>}
       {children}

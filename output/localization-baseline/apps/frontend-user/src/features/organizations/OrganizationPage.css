@@ -1,0 +1,520 @@
+/* ==========================================================================
+   Organizations & Workspaces Page Styles
+   ========================================================================== */
+
+.k-org-page {
+  min-height: calc(100vh - var(--host-nav-offset, 110px));
+  padding: 24px 20px 80px;
+  font-family: 'Kantumruy Pro', sans-serif;
+  color: var(--kp-dark, #1e293b);
+}
+
+.k-org-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.k-org-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  margin-bottom: 20px;
+  color: #64748b;
+  flex-wrap: wrap;
+}
+
+.k-org-breadcrumb-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #7d6443;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.k-org-breadcrumb-link:hover {
+  color: #b0926a;
+}
+
+.k-org-breadcrumb-sep {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.k-org-breadcrumb-active {
+  color: #1e293b;
+  font-weight: 700;
+}
+
+.k-org-header-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(253, 250, 245, 0.95) 100%);
+  border: 1.5px solid rgba(176, 146, 106, 0.3);
+  border-radius: 20px;
+  padding: 32px 36px;
+  box-shadow: 0 10px 30px rgba(125, 100, 67, 0.08);
+  margin-bottom: 28px;
+  backdrop-filter: blur(12px);
+  flex-wrap: wrap;
+}
+
+.k-org-header-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fdf6ec;
+  border: 1px solid #f2d8b3;
+  color: #b0926a;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin-bottom: 12px;
+}
+
+.k-org-header-title {
+  font-family: 'Moul', serif;
+  font-size: clamp(1.4rem, 3.5vw, 1.85rem);
+  color: #7d6443;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.k-org-count-badge {
+  font-family: 'Kantumruy Pro', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #b0926a 0%, #7d6443 100%);
+  color: #ffffff;
+  padding: 3px 12px;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+.k-org-header-desc {
+  color: #64748b;
+  font-size: 0.925rem;
+  margin: 0;
+  max-width: 640px;
+  line-height: 1.6;
+}
+
+.k-org-btn-create {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #b0926a 0%, #7d6443 100%);
+  color: #ffffff;
+  padding: 12px 22px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(125, 100, 67, 0.25);
+  transition: all 0.25s ease;
+}
+
+.k-org-btn-create:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(125, 100, 67, 0.35);
+  color: #ffffff;
+}
+
+/* Stats Grid on Detail Page */
+.k-org-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.k-org-stat-card {
+  background: #ffffff;
+  border: 1.5px solid rgba(176, 146, 106, 0.25);
+  border-radius: 16px;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  box-shadow: 0 6px 18px rgba(125, 100, 67, 0.06);
+}
+
+.k-org-stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #fdf8f0;
+  border: 1px solid #f5e4cc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b0926a;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.k-org-stat-label {
+  display: block;
+  font-size: 0.775rem;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 2px;
+}
+
+.k-org-stat-value {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #7d6443;
+}
+
+/* Detail Section Card */
+.k-org-detail-card {
+  background: #ffffff;
+  border: 1.5px solid rgba(176, 146, 106, 0.3);
+  border-radius: 20px;
+  padding: 28px 32px;
+  box-shadow: 0 8px 24px rgba(125, 100, 67, 0.08);
+}
+
+.k-org-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(176, 146, 106, 0.2);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.k-org-section-title {
+  font-family: 'Moul', serif;
+  font-size: 1.25rem;
+  color: #7d6443;
+  margin: 0 0 4px;
+}
+
+.k-org-section-desc {
+  font-size: 0.875rem;
+  color: #64748b;
+  margin: 0;
+}
+
+.k-org-table-wrapper {
+  overflow-x: auto;
+}
+
+.k-org-member-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fdf8f0;
+  border: 1.5px solid rgba(176, 146, 106, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b0926a;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.k-org-owner-tag {
+  display: inline-block;
+  margin-left: 8px;
+  font-size: 0.725rem;
+  font-weight: 800;
+  background: #fef3c7;
+  color: #92400e;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #fde68a;
+}
+
+.k-org-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.k-org-action-btn.edit {
+  background: #fdf8f0;
+  border-color: rgba(176, 146, 106, 0.35);
+  color: #7d6443;
+}
+
+.k-org-action-btn.edit:hover {
+  background: #fbf2e3;
+  border-color: #b0926a;
+}
+
+.k-org-action-btn.danger {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+  padding: 6px 10px;
+}
+
+.k-org-action-btn.danger:hover {
+  background: #fee2e2;
+}
+
+/* Empty State */
+.k-org-empty-state {
+  text-align: center;
+  background: #ffffff;
+  border: 2px dashed rgba(176, 146, 106, 0.35);
+  border-radius: 24px;
+  padding: 64px 28px;
+  box-shadow: 0 10px 30px rgba(125, 100, 67, 0.05);
+}
+
+.k-org-empty-icon {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 20px;
+  background: #fdf8f0;
+  border: 1px solid #f5e4cc;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b0926a;
+  font-size: 2.2rem;
+}
+
+.k-org-empty-title {
+  font-family: 'Moul', serif;
+  font-size: 1.35rem;
+  color: #7d6443;
+  margin: 0 0 10px;
+}
+
+.k-org-empty-desc {
+  color: #64748b;
+  font-size: 0.95rem;
+  max-width: 500px;
+  margin: 0 auto 28px;
+  line-height: 1.6;
+}
+
+.k-org-empty-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #b0926a 0%, #7d6443 100%);
+  color: #ffffff;
+  padding: 13px 28px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(125, 100, 67, 0.25);
+  transition: all 0.25s ease;
+}
+
+.k-org-empty-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(125, 100, 67, 0.35);
+}
+
+/* Grid & Cards */
+.k-org-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 24px;
+}
+
+.k-org-card-lux {
+  background: #ffffff;
+  border: 1.5px solid rgba(176, 146, 106, 0.3);
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 8px 24px rgba(125, 100, 67, 0.08);
+  transition: all 0.25s ease;
+}
+
+.k-org-card-lux:hover {
+  transform: translateY(-4px);
+  border-color: #b0926a;
+  box-shadow: 0 16px 36px rgba(125, 100, 67, 0.16);
+}
+
+.k-org-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.k-org-icon-box {
+  width: 46px;
+  height: 46px;
+  background: #fdf8f0;
+  border: 1px solid #f5e4cc;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #b0926a;
+  font-size: 1.4rem;
+}
+
+.k-org-badge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 0.725rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+  border: 1px solid #bbf7d0;
+}
+
+.k-org-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.k-org-card-title {
+  font-family: 'Moul', serif;
+  font-size: 1.15rem;
+  color: #7d6443;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.k-org-card-slug {
+  font-size: 0.8rem;
+  color: #64748b;
+  font-family: monospace, sans-serif;
+}
+
+.k-org-card-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.k-org-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.825rem;
+  color: #64748b;
+  background: #f8fafc;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+}
+
+.k-org-stat-pill svg {
+  color: #b0926a;
+}
+
+.k-org-card-footer-lux {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(176, 146, 106, 0.2);
+}
+
+.k-org-btn-enter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #7d6443;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fdfaf5;
+  border: 1px solid rgba(176, 146, 106, 0.25);
+  transition: all 0.2s ease;
+}
+
+.k-org-btn-enter:hover {
+  background: linear-gradient(135deg, #b0926a 0%, #7d6443 100%);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+/* Modal Form Styles */
+.k-org-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-family: 'Kantumruy Pro', sans-serif;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.k-org-input:focus {
+  border-color: #b0926a;
+  box-shadow: 0 0 0 3px rgba(176, 146, 106, 0.2);
+}
+
+.k-org-modal-cancel-btn {
+  padding: 10px 18px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-family: 'Kantumruy Pro', sans-serif;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  color: #475569;
+  transition: background 0.2s ease;
+}
+
+.k-org-modal-cancel-btn:hover {
+  background: #e2e8f0;
+}
+
+.k-org-modal-submit-btn {
+  padding: 10px 22px;
+  background: linear-gradient(135deg, #b0926a 0%, #7d6443 100%);
+  border: none;
+  border-radius: 10px;
+  font-family: 'Kantumruy Pro', sans-serif;
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(125, 100, 67, 0.2);
+  transition: all 0.2s ease;
+}
+
+.k-org-modal-submit-btn:hover {
+  background: linear-gradient(135deg, #9b7133 0%, #685031 100%);
+}

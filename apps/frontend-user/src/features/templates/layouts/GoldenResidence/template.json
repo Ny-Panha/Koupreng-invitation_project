@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "slug": "housewarming-golden-residence",
+  "name": "Golden Residence",
+  "version": "1.0.0",
+  "category": "HOUSEWARMING",
+  "cover": {
+    "type": "image",
+    "src": "/templates/golden-residence/background.webp",
+    "poster": "/templates/golden-residence/cover-preview.webp",
+    "autoplay": true,
+    "loop": true,
+    "muted": true,
+    "objectFit": "cover"
+  },
+  "tokens": {
+    "--tpl-primary": "#D4AF37",
+    "--tpl-secondary": "#F7F1E3",
+    "--tpl-bg": "#12382C",
+    "--tpl-surface": "rgba(18, 56, 44, 0.88)",
+    "--tpl-surface-elevated": "rgba(32, 40, 32, 0.92)",
+    "--tpl-border": "rgba(212, 175, 55, 0.34)",
+    "--tpl-text-primary": "#F7F1E3",
+    "--tpl-text-secondary": "#E8DCC2",
+    "--tpl-text-muted": "#CBBBA0",
+    "--gr-emerald": "#12382C",
+    "--gr-gold": "#D4AF37",
+    "--gr-ivory": "#F7F1E3",
+    "--gr-wood": "#52331F",
+    "--gr-dark": "#202820"
+  },
+  "assetSlots": {
+    "--asset-hero": "url('/templates/golden-residence/house.png')",
+    "--asset-frame": "url('/templates/golden-residence/invitation-frame.png')",
+    "--asset-ornament": "url('/templates/golden-residence/khmer-ornament.svg')",
+    "--asset-paper": "url('/templates/golden-residence/paper-texture.webp')",
+    "--asset-hero-ratio": "16 / 10"
+  },
+  "sections": [
+    "hero",
+    "invitation",
+    "hosts",
+    "countdown",
+    "schedule",
+    "gallery",
+    "map",
+    "rsvp",
+    "wishes",
+    "gift",
+    "closing"
+  ],
+  "editable": {
+    "coverBackground": true,
+    "heroPhoto": true,
+    "gallery": true,
+    "music": true,
+    "doors": true,
+    "key": true,
+    "flowers": true,
+    "lanterns": true,
+    "animation": true,
+    "colors": ["primary", "secondary", "background"]
+  }
+}

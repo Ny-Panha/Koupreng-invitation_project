@@ -1,20 +1,20 @@
 import { PageSkeleton } from '@/shared/ui/LoadingState';
 import { guestLocale, localeContent, projectLocale } from '../templates/shared/localizedContent';
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
-import { IoHomeOutline, IoLockClosedOutline, IoSearchOutline } from "react-icons/io5";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { IoHomeOutline, IoLockClosedOutline, IoRefreshOutline, IoSearchOutline, IoWifiOutline } from "react-icons/io5";
+import { Eye, EyeOff, Lock } from "lucide-react";
+import { useLanguageStore } from "@/stores/useLanguageStore";
 
 import PublicRsvpForm from "../invitations/PublicRsvpForm";
 import "../invitations/InvitationPages.css";
 import TemplateExperience from "@/features/templates/experience/TemplateExperience";
+import { isBotanicalPresentation, isPalacePresentation, readCreativeDocument } from "@/features/templates/creative/creativeDocument";
 import { TemplateUnavailable } from "@/features/templates/experience/TemplateRenderGuard";
 import { registerDynamicTemplates } from "@/features/templates/data/templatesData";
 import { templateCatalogService } from "@/features/templates/api/templateCatalogApi";
 import { draftToTemplate } from "../wedding-builder/utils/draftToTemplate";
 import { publicInvitationToDraft } from "../wedding-builder/utils/invitationDraftAdapter";
-import { useWeddingStore } from "../../stores/useWeddingStore";
-import { getDraft, getDraftBySlug, listDrafts } from "../../shared/storage/weddingStorage";
-import { loadGallery } from "../../shared/storage/galleryStorage";
 import { invitationService } from "@/features/invitations/api/invitationApi";
 import { mediaService } from "@/features/invitations/api/mediaApi";
 import { useAuth } from "@/features/auth/hooks/useAuth";
@@ -30,15 +30,15 @@ function publicStateCopy(languageMode, stateType = "UNPUBLISHED") {
         const title = isEn
             ? "Invitation unavailable"
             : isKh
-                ? "រកសន្លឹកការមិនឃើញ"
-                : "រកសន្លឹកការមិនឃើញ / Invitation unavailable";
+                ? "រកធៀបអញ្ជើញមិនឃើញ"
+                : "រកធៀបអញ្ជើញមិនឃើញ / Invitation unavailable";
         const message = isEn
             ? "This link is invalid or the invitation was removed."
             : isKh
-                ? "Link មិនត្រឹមត្រូវ ឬសន្លឹកការត្រូវបានលុបចោល។"
-                : "Link មិនត្រឹមត្រូវ ឬសន្លឹកការត្រូវបានលុបចោល។ This link is invalid or the invitation was removed.";
+                ? "តំណភ្ជាប់មិនត្រឹមត្រូវ ឬធៀបអញ្ជើញនេះត្រូវបានលុបចេញហើយ។"
+                : "តំណភ្ជាប់មិនត្រឹមត្រូវ ឬធៀបអញ្ជើញនេះត្រូវបានលុបចេញហើយ។ This link is invalid or the invitation was removed.";
         return {
-            loading: isEn ? "Loading invitation…" : isKh ? "កំពុងផ្ទុកសន្លឹកការ..." : "កំពុងផ្ទុកសន្លឹកការ... / Loading invitation…",
+            loading: isEn ? "Loading invitation…" : isKh ? "កំពុងផ្ទុកធៀបអញ្ជើញ..." : "កំពុងផ្ទុកធៀបអញ្ជើញ... / Loading invitation…",
             title,
             message,
             unavailable: title,
@@ -47,18 +47,39 @@ function publicStateCopy(languageMode, stateType = "UNPUBLISHED") {
         };
     }
 
+    if (stateType === "NETWORK_ERROR") {
+        const title = isEn
+            ? "Unable to connect"
+            : isKh
+                ? "មិនអាចតភ្ជាប់បានទេ"
+                : "មិនអាចតភ្ជាប់បានទេ / Unable to connect";
+        const message = isEn
+            ? "Please check your internet connection and tap Retry to open the invitation."
+            : isKh
+                ? "សូមពិនិត្យការតភ្ជាប់អ៊ីនធឺណិតរបស់លោកអ្នក រួចចុចព្យាយាមម្ដងទៀត។"
+                : "សូមពិនិត្យការតភ្ជាប់អ៊ីនធឺណិត រួចចុចព្យាយាមម្ដងទៀត។ Please check your connection and try again.";
+        return {
+            loading: isEn ? "Loading invitation…" : isKh ? "កំពុងផ្ទុកធៀបអញ្ជើញ..." : "កំពុងផ្ទុកធៀបអញ្ជើញ... / Loading invitation…",
+            title,
+            message,
+            unavailable: title,
+            unavailableDetail: message,
+            stateType: "NETWORK_ERROR",
+        };
+    }
+
     const title = isEn
         ? "This invitation isn't published yet"
         : isKh
-            ? "សន្លឹកការមិនទាន់បានផ្សព្វផ្សាយ"
-            : "សន្លឹកការមិនទាន់បានផ្សព្វផ្សាយ / Invitation unavailable";
+            ? "ធៀបអញ្ជើញមិនទាន់បានផ្សាយ"
+            : "ធៀបអញ្ជើញមិនទាន់បានផ្សាយ / Invitation unavailable";
     const message = isEn
         ? "The host has temporarily unpublished this invitation. Please check back later."
         : isKh
-            ? "ម្ចាស់បានបិទការផ្សព្វផ្សាយជាបណ្តោះអាសន្ន។ សូមត្រឡប់មកម្តងទៀតនៅពេលក្រោយ។"
-            : "ម្ចាស់បានបិទការផ្សព្វផ្សាយជាបណ្តោះអាសន្ន។ Please check back later.";
+            ? "ម្ចាស់កម្មវិធីបានបិទការផ្សាយជាបណ្ដោះអាសន្ន។ សូមពិនិត្យម្ដងទៀតនៅពេលក្រោយ។"
+            : "ម្ចាស់កម្មវិធីបានបិទការផ្សាយជាបណ្ដោះអាសន្ន។ Please check back later.";
     return {
-        loading: isEn ? "Loading invitation…" : isKh ? "កំពុងផ្ទុកសន្លឹកការ..." : "កំពុងផ្ទុកសន្លឹកការ... / Loading invitation…",
+        loading: isEn ? "Loading invitation…" : isKh ? "កំពុងផ្ទុកធៀបអញ្ជើញ..." : "កំពុងផ្ទុកធៀបអញ្ជើញ... / Loading invitation…",
         title,
         message,
         unavailable: title,
@@ -67,13 +88,25 @@ function publicStateCopy(languageMode, stateType = "UNPUBLISHED") {
     };
 }
 
+function readStoredAccessToken(slug) {
+    if (!slug) return "";
+    try {
+        return sessionStorage.getItem(`koupreng_invitation_access_${slug}`) || "";
+    } catch {
+        return "";
+    }
+}
+
 export default function PublicInvitationPage() {
     const { slug } = useParams();
     const [searchParams, setSearchParams] = useSearchParams();
-    const location = useLocation();
     const { user, isAuthenticated } = useAuth();
-    const currentUserId = user?.id || user?.userId;
+    const currentUserId = user?.id || user?.userId || "";
     const inviteToken = resolveInviteToken(searchParams);
+    const queryAccessToken = searchParams.get("accessToken") || "";
+    const queryLang = searchParams.get("lang") || "";
+    const accessStorageKey = slug ? `koupreng_invitation_access_${slug}` : "";
+
     const [invitation, setInvitation] = useState(null);
     const [media, setMedia] = useState(null);
     const [remoteLoading, setRemoteLoading] = useState(true);
@@ -81,91 +114,113 @@ export default function PublicInvitationPage() {
     const [errorType, setErrorType] = useState(null);
     const [userOwnsInvitation, setUserOwnsInvitation] = useState(false);
     const [protectedMode, setProtectedMode] = useState(false);
-    const [verifiedAccessToken, setVerifiedAccessToken] = useState("");
     const [verifyingAccess, setVerifyingAccess] = useState(false);
-    const draft = useWeddingStore((state) => state.draft);
-    const [gallery, setGallery] = useState(null);
-    const activeDraft = useMemo(() => {
-        if (!slug) return null;
-        const norm = slug.trim().toLowerCase();
-        if (draft && (
-            draft.slug?.toLowerCase() === norm ||
-            draft.id?.toLowerCase() === norm ||
-            draft.title?.trim().toLowerCase() === norm ||
-            draft.title?.trim().toLowerCase().replace(/\s+/g, "-") === norm
-        )) {
-            return draft;
-        }
-        return getDraftBySlug(slug);
-    }, [draft, slug]);
-    const shouldBackToDashboard = location.state?.backTo === "/dashboard";
-    const queryAccessToken = searchParams.get("accessToken") || "";
-    const accessStorageKey = slug ? `koupreng_invitation_access_${slug}` : "";
-    const effectiveAccessToken = queryAccessToken || verifiedAccessToken;
-    const loadCinematicVideo = useCallback(signal => mediaService.publicCinematicContent(slug, invitation?.cinematicOpening?.videoMediaId,
-        { accessToken: effectiveAccessToken || null, inviteToken: inviteToken || null }, signal), [slug, invitation?.cinematicOpening?.videoMediaId, effectiveAccessToken, inviteToken]);
+    const [accessAttempt, setAccessAttempt] = useState(0);
+    const [retryCount, setRetryCount] = useState(0);
+    const [isOnline, setIsOnline] = useState(() => (typeof navigator === "undefined" ? true : navigator.onLine !== false));
+    // Access grants are namespaced by slug so a token minted for one invitation
+    // can never be presented to another slug during a route switch.
+    const [accessGrant, setAccessGrant] = useState(() => ({
+        slug: slug || "",
+        token: readStoredAccessToken(slug),
+    }));
+    // The identity that produced the currently painted payload. Anything the
+    // guest sees must match the live slug/token identity, never a prior one.
+    const [loadedIdentity, setLoadedIdentity] = useState("");
+
+    const queryLangRef = useRef(queryLang);
+    const requestGeneration = useRef(0);
+    const invitationShellRef = useRef(null);
+    const restoreFocusRef = useRef(false);
 
     useEffect(() => {
-        if (!isAuthenticated) {
+        queryLangRef.current = queryLang;
+    }, [queryLang]);
+
+    useEffect(() => {
+        if (typeof window === "undefined") return undefined;
+        const goOnline = () => setIsOnline(true);
+        const goOffline = () => setIsOnline(false);
+        window.addEventListener("online", goOnline);
+        window.addEventListener("offline", goOffline);
+        return () => {
+            window.removeEventListener("online", goOnline);
+            window.removeEventListener("offline", goOffline);
+        };
+    }, []);
+
+    const verifiedAccessToken = accessGrant.slug === slug ? accessGrant.token : "";
+    const effectiveAccessToken = queryAccessToken || verifiedAccessToken;
+    // Server-owned identity. Only a slug/invite-token/access-token change may
+    // trigger a re-fetch; a locale change is a pure view transform.
+    const requestIdentity = `${slug || ""}\u0000${inviteToken || ""}\u0000${effectiveAccessToken || ""}\u0000${retryCount}`;
+
+    // Owner chrome is granted only by the authenticated account's own server
+    // list. A navigation hint, a slug/id heuristic or an ownerless local draft
+    // is never authority.
+    useEffect(() => {
+        if (!isAuthenticated || !slug) {
             setUserOwnsInvitation(false);
-            return;
+            return undefined;
         }
         let active = true;
+        setUserOwnsInvitation(false);
         invitationService.listMine()
             .then((items) => {
                 if (!active) return;
                 const list = Array.isArray(items) ? items : items?.data || [];
-                const owns = list.some((i) => {
-                    const s = String(i.slug || "").toLowerCase();
-                    const id = String(i.id || i.invitationId || "");
-                    const target = String(slug || "").toLowerCase();
-                    return s === target || id === target;
+                const target = String(slug || "").toLowerCase();
+                const owns = list.some((item) => {
+                    const itemSlug = String(item?.slug || "").toLowerCase();
+                    const itemId = String(item?.id || item?.invitationId || "");
+                    const itemBackendId = String(item?.backendInvitationId || "");
+                    return itemSlug === target || itemId === target || itemBackendId === target;
                 });
-                if (owns) setUserOwnsInvitation(true);
+                setUserOwnsInvitation(owns);
             })
-            .catch(() => {});
+            .catch(() => {
+                if (active) setUserOwnsInvitation(false);
+            });
         return () => {
             active = false;
         };
-    }, [isAuthenticated, slug]);
-
-    const isOwner = Boolean(
-        isAuthenticated && (
-            userOwnsInvitation ||
-            (activeDraft && (activeDraft.ownerUserId == null || String(activeDraft.ownerUserId) === String(currentUserId))) ||
-            (slug && listDrafts(currentUserId).some((d) => {
-                const s = String(d.slug || "").toLowerCase();
-                const id = String(d.id || "");
-                const bId = String(d.backendInvitationId || "");
-                const target = String(slug || "").toLowerCase();
-                return s === target || id === target || bId === target;
-            })) ||
-            shouldBackToDashboard
-        )
-    );
+    }, [isAuthenticated, slug, currentUserId]);
 
     useEffect(() => {
-        setVerifiedAccessToken(slug ? sessionStorage.getItem(`koupreng_invitation_access_${slug}`) || "" : "");
+        // Reload the grant that belongs to the active slug only; a prior slug's
+        // grant must never survive the switch.
+        setAccessGrant({ slug: slug || "", token: readStoredAccessToken(slug) });
         setProtectedMode(false);
     }, [slug]);
 
+    const loadCinematicVideo = useCallback(signal => mediaService.publicCinematicContent(slug, invitation?.cinematicOpening?.videoMediaId,
+        { accessToken: effectiveAccessToken || null, inviteToken: inviteToken || null }, signal), [slug, invitation?.cinematicOpening?.videoMediaId, effectiveAccessToken, inviteToken]);
+
     useEffect(() => {
         if (!slug) {
+            requestGeneration.current += 1;
             setInvitation(null);
             setMedia(null);
             setErrorType("NOT_FOUND");
-            setRemoteError(publicStateCopy(null, "NOT_FOUND").message);
+            setRemoteError(publicStateCopy(queryLangRef.current || useLanguageStore.getState().lang, "NOT_FOUND").message);
             setRemoteLoading(false);
-            return;
+            setLoadedIdentity(requestIdentity);
+            return undefined;
         }
 
-        let active = true;
+        const generation = requestGeneration.current + 1;
+        requestGeneration.current = generation;
+        const isCurrent = () => generation === requestGeneration.current;
+
+        // Clear the prior identity before any request starts so a slow response
+        // can never repaint the previous guest/owner payload.
         setRemoteLoading(true);
         setRemoteError("");
         setErrorType(null);
         setProtectedMode(false);
         setInvitation(null);
         setMedia(null);
+
         const publicParams = {
             accessToken: effectiveAccessToken,
             token: inviteToken,
@@ -180,67 +235,100 @@ export default function PublicInvitationPage() {
             }).catch(() => {}),
         ])
             .then(([invitationData, mediaData]) => {
-                if (active) {
-                    setInvitation(invitationData);
-                    setMedia(mediaData);
-                    setRemoteError("");
-                    setErrorType(null);
-                    setProtectedMode(false);
-                }
+                if (!isCurrent()) return;
+                setInvitation(invitationData || null);
+                setMedia(mediaData || null);
+                setRemoteError("");
+                setErrorType(null);
+                setProtectedMode(false);
+                setLoadedIdentity(requestIdentity);
             })
             .catch((err) => {
-                if (active) {
-                    const protectedError = err?.status === 403;
-                    const is404 = err?.status === 404 || String(err?.message || "").toLowerCase().includes("not found");
-                    const detectedType = is404 ? "NOT_FOUND" : "UNPUBLISHED";
-                    setErrorType(detectedType);
-                    setProtectedMode(protectedError);
-                    setRemoteError(protectedError ? (err?.message || "សន្លឹកការនេះត្រូវការពាក្យសម្ងាត់។") : (err?.message || publicStateCopy(null, detectedType).message));
+                if (!isCurrent()) return;
+                const protectedError = err?.status === 403;
+                const storedToken = accessStorageKey ? readStoredAccessToken(slug) : "";
+                if (protectedError && storedToken) {
+                    try {
+                        sessionStorage.removeItem(accessStorageKey);
+                    } catch {
+                        // Storage may be disabled; authority still derives from the server.
+                    }
+                    setAccessGrant({ slug: slug || "", token: "" });
                 }
+                const status = err?.status;
+                const lowerMessage = String(err?.message || "").toLowerCase();
+                const isOfflineOrNetwork = (typeof navigator !== "undefined" && navigator.onLine === false)
+                    || !status
+                    || status >= 500
+                    || lowerMessage.includes("network")
+                    || lowerMessage.includes("failed to fetch");
+                const is404 = status === 404 || lowerMessage.includes("not found");
+                const detectedType = is404 ? "NOT_FOUND" : isOfflineOrNetwork ? "NETWORK_ERROR" : "UNPUBLISHED";
+                const fallbackLang = String(queryLangRef.current || useLanguageStore.getState().lang || "km").toUpperCase();
+                setErrorType(detectedType);
+                setProtectedMode(protectedError);
+                setRemoteError(protectedError
+                    ? formatPublicAccessError(err, fallbackLang === "EN")
+                    : (err?.message || publicStateCopy(fallbackLang, detectedType).message));
+                setLoadedIdentity(requestIdentity);
             })
             .finally(() => {
-                if (active) {
-                    setRemoteLoading(false);
-                }
+                if (isCurrent()) setRemoteLoading(false);
             });
 
         return () => {
-            active = false;
+            requestGeneration.current += 1;
         };
-    }, [slug, inviteToken, effectiveAccessToken]);
+    }, [requestIdentity, slug, accessStorageKey, inviteToken, effectiveAccessToken, retryCount]);
 
-    const activeDraftId = activeDraft?.id;
-
+    // Move focus into the unlocked invitation once it has actually painted.
     useEffect(() => {
-        if (!activeDraftId) {
-            setGallery([]);
-            return;
-        }
+        if (!restoreFocusRef.current || remoteLoading || !invitation) return undefined;
+        restoreFocusRef.current = false;
+        const target = invitationShellRef.current;
+        if (!target) return undefined;
+        const schedule = typeof window !== "undefined" && typeof window.requestAnimationFrame === "function"
+            ? window.requestAnimationFrame
+            : (callback) => window.setTimeout(callback, 0);
+        const cancel = typeof window !== "undefined" && typeof window.cancelAnimationFrame === "function"
+            ? window.cancelAnimationFrame
+            : window.clearTimeout;
+        const frame = schedule(() => {
+            if (document.activeElement === document.body || document.activeElement == null) {
+                target.focus();
+            }
+        });
+        return () => cancel(frame);
+    }, [invitation, remoteLoading]);
 
-        let active = true;
-        setGallery(null);
-        loadGallery(activeDraftId)
-            .then((items) => {
-                if (active) setGallery(items || []);
-            })
-            .catch(() => {
-                if (active) setGallery([]);
-            });
+    const rawDraft = useMemo(
+        () => (invitation ? publicInvitationToDraft(invitation, media) : null),
+        [invitation, media]
+    );
+    const creativeDocument = useMemo(() => readCreativeDocument(rawDraft?.creativeDocument), [rawDraft?.creativeDocument]);
+    const palace = isPalacePresentation(creativeDocument);
+    const creativeLocaleControl = palace || isBotanicalPresentation(creativeDocument);
+    const legacyBilingualBotanical = creativeLocaleControl && !rawDraft?.localizedContentV1 && rawDraft?.languageMode === "BOTH";
+    // Locale is a view-only projection over the already fetched payload. It must
+    // never clear the payload or flip the remote loading state.
+    const displayLocale = useMemo(
+        () => (legacyBilingualBotanical && queryLang === "en" ? "en" : rawDraft ? guestLocale(rawDraft, queryLang) : "km"),
+        [legacyBilingualBotanical, rawDraft, queryLang]
+    );
+    const publicDraft = useMemo(() => {
+        if (!rawDraft) return null;
+        if (rawDraft.localizedContentV1) return projectLocale(rawDraft, displayLocale);
+        return legacyBilingualBotanical && queryLang ? { ...rawDraft, languageMode: displayLocale === "en" ? "EN" : "KH" } : rawDraft;
+    }, [rawDraft, displayLocale, legacyBilingualBotanical, queryLang]);
+    const mergedPublicGarden = useMemo(
+        () => (publicDraft ? draftToTemplate(publicDraft, publicDraft.gallery) : null),
+        [publicDraft]
+    );
 
-        return () => {
-            active = false;
-        };
-    }, [activeDraftId]);
+    const isOwner = Boolean(isAuthenticated && userOwnsInvitation);
 
-    const merged = useMemo(() => {
-        if (!activeDraft?.id || gallery === null) return null;
-
-        const templateId = activeDraft.templateId;
-        return draftToTemplate({ ...activeDraft, templateId }, gallery);
-    }, [activeDraft, gallery]);
-
-    if (remoteLoading) {
-        const effectiveLang = invitation?.languageMode || activeDraft?.languageMode || searchParams.get("lang");
+    if (remoteLoading || loadedIdentity !== requestIdentity) {
+        const effectiveLang = invitation?.languageMode || queryLang || useLanguageStore.getState().lang;
         return <PageSkeleton layout="public" label={publicStateCopy(effectiveLang).loading} />;
     }
 
@@ -254,12 +342,20 @@ export default function PublicInvitationPage() {
                 accessToken: effectiveAccessToken,
             });
             if (response?.accessToken) {
-                sessionStorage.setItem(accessStorageKey, response.accessToken);
-                setVerifiedAccessToken(response.accessToken);
+                try {
+                    sessionStorage.setItem(accessStorageKey, response.accessToken);
+                } catch {
+                    // Storage may be disabled; the in-memory grant still authorizes this view.
+                }
+                setAccessGrant({ slug: slug || "", token: response.accessToken });
             }
             setProtectedMode(false);
+            restoreFocusRef.current = true;
         } catch (err) {
-            setRemoteError(err?.message || "Could not verify invitation access.");
+            const fallbackLang = String(invitation?.languageMode || queryLang || useLanguageStore.getState().lang || "km").toUpperCase();
+            setRemoteError(formatPublicAccessError(err, fallbackLang === "EN"));
+            // A rejected attempt must clear the field and never echo the secret.
+            setAccessAttempt((value) => value + 1);
         } finally {
             setVerifyingAccess(false);
         }
@@ -276,68 +372,73 @@ export default function PublicInvitationPage() {
                 />
             );
         }
-        const rawDraft = publicInvitationToDraft(invitation, media);
-        const displayLocale = guestLocale(rawDraft, searchParams.get("lang"));
-        const publicDraft = rawDraft.localizedContentV1 ? projectLocale(rawDraft, displayLocale) : rawDraft;
-
-        // Fallback / merge KHQR and local draft data if remote backend draft is missing them
-        if (!publicDraft.khqrDollar?.qrUrl || !publicDraft.khqrRiel?.qrUrl) {
-            const drafts = listDrafts();
-            const localCandidate =
-                (activeDraft && (activeDraft.slug === slug || activeDraft.id === slug || String(activeDraft.backendInvitationId) === String(invitation.id)))
-                ? activeDraft
-                : (getDraftBySlug(slug) || (invitation.id ? getDraft(invitation.id) : null) || getDraft(slug) ||
-                   drafts.find((d) => d.slug === slug || (invitation.id && String(d.backendInvitationId) === String(invitation.id)) || d.id === slug));
-
-            if (localCandidate) {
-                if (!publicDraft.khqrDollar?.qrUrl && localCandidate.khqrDollar?.qrUrl) {
-                    publicDraft.khqrDollar = localCandidate.khqrDollar;
-                    if (!publicDraft.enabledSections) publicDraft.enabledSections = {};
-                    publicDraft.enabledSections.gift = true;
-                }
-                if (!publicDraft.khqrRiel?.qrUrl && localCandidate.khqrRiel?.qrUrl) {
-                    publicDraft.khqrRiel = localCandidate.khqrRiel;
-                    if (!publicDraft.enabledSections) publicDraft.enabledSections = {};
-                    publicDraft.enabledSections.gift = true;
-                }
-            }
-        }
-
-        const mergedPublicGarden = draftToTemplate(publicDraft, publicDraft.gallery);
-        if (!mergedPublicGarden) return <TemplateUnavailable />;
+        if (!publicDraft || !mergedPublicGarden) return <TemplateUnavailable />;
         const showRsvp = publicDraft.enabledSections?.rsvp !== false;
 
-        if (mergedPublicGarden) {
-            const royalGarden = [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('royal-garden-cinematic');
-            const ownLocaleControl = royalGarden || [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('khmer-floral-gold');
-            return (
-                <div lang={displayLocale} className={royalGarden ? 'public-royal-garden' : undefined}>
-                {!ownLocaleControl && rawDraft.localizedContentV1 && localeContent(rawDraft).enabledLocales.includes('en') && <nav className="public-locale-switch" aria-label="Invitation language">{[['km', '\u1781\u17d2\u1798\u17c2\u179a'], ['en', 'English']].map(([locale, label]) => <button key={locale} type="button" lang={locale} aria-pressed={displayLocale === locale} onClick={() => { const params = new URLSearchParams(searchParams); params.set('lang', locale); setSearchParams(params, { replace: true, preventScrollReset: true }); }}>{label}</button>)}</nav>}
-                {!ownLocaleControl && searchParams.get('lang') === 'en' && displayLocale !== 'en' && <p role="status" lang="en">English is not published for this invitation. Showing Khmer.</p>}
-                <TemplateExperience
-                    cinematicOpening={invitation?.cinematicOpening}
-                    cinematicLanguage={publicDraft.languageMode}
-                    cinematicKey={slug}
-                    loadCinematicVideo={loadCinematicVideo}
-                    tpl={mergedPublicGarden.tpl}
-                    variant={mergedPublicGarden.variant}
-                    showActions={false}
-                    showBreadcrumb={false}
-                    showStickyCta={true}
+        const royalGarden = [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('royal-garden-cinematic');
+        const goldenResidence = [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('housewarming-golden-residence');
+        const ownLocaleControl = royalGarden || goldenResidence || [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('khmer-floral-gold');
+        const switchLocale = locale => {
+            const params = new URLSearchParams(searchParams);
+            params.set('lang', locale);
+            setSearchParams(params, { replace: true, preventScrollReset: true });
+        };
+        const botanicalCanSwitch = creativeLocaleControl && (legacyBilingualBotanical || (rawDraft.localizedContentV1 && guestLocale(rawDraft, "en") === "en"));
+        return (
+            <div
+                ref={invitationShellRef}
+                tabIndex={-1}
+                lang={displayLocale}
+                className={royalGarden ? 'public-royal-garden' : undefined}
+                style={{ outline: "none" }}
+            >
+            {!isOnline && (
+                <div
+                    role="status"
+                    aria-live="polite"
+                    style={{
+                        background: "#451a03",
+                        color: "#fef3c7",
+                        borderBottom: "1px solid rgba(245, 158, 11, 0.35)",
+                        padding: "10px 16px",
+                        textAlign: "center",
+                        fontSize: "0.85rem",
+                    }}
                 >
-                    {showRsvp && (
-                        <PublicRsvpForm
-                            slug={slug}
-                            inviteToken={inviteToken}
-                            accessToken={effectiveAccessToken}
-                            languageMode={publicDraft.languageMode}
-                        />
-                    )}
-                </TemplateExperience>
-                <PublicTicketAccess compact={ownLocaleControl} displayContent={publicDraft} languageMode={publicDraft.languageMode} slug={slug} token={inviteToken} accessToken={effectiveAccessToken} />
+                    {displayLocale === "en"
+                        ? "Offline — reconnect before submitting RSVP or loading maps."
+                        : "គ្មានការតភ្ជាប់អ៊ីនធឺណិត — សូមភ្ជាប់ឡើងវិញ ដើម្បីផ្ញើ RSVP ឬមើលផែនទី។"}
                 </div>
-            );
-        }
+            )}
+            {!creativeLocaleControl && !ownLocaleControl && rawDraft.localizedContentV1 && localeContent(rawDraft).enabledLocales.includes('en') && <nav className="public-locale-switch" aria-label="Invitation language">{[['km', '\u1781\u17d2\u1798\u17c2\u179a'], ['en', 'English']].map(([locale, label]) => <button key={locale} type="button" lang={locale} aria-pressed={displayLocale === locale} onClick={() => switchLocale(locale)}>{label}</button>)}</nav>}
+            {!ownLocaleControl && searchParams.get('lang') === 'en' && displayLocale !== 'en' && <p role="status" lang="en">English is not published for this invitation. Showing Khmer.</p>}
+            <TemplateExperience
+                onTemplateLanguageChange={botanicalCanSwitch ? switchLocale : undefined}
+                cinematicOpening={invitation?.cinematicOpening}
+                cinematicLanguage={publicDraft.languageMode}
+                cinematicKey={slug}
+                loadCinematicVideo={loadCinematicVideo}
+                tpl={mergedPublicGarden.tpl}
+                variant={mergedPublicGarden.variant}
+                showActions={false}
+                showBreadcrumb={false}
+                showStickyCta={true}
+            >
+                {showRsvp && (
+                    <PublicRsvpForm
+                        slug={slug}
+                        inviteToken={inviteToken}
+                        accessToken={effectiveAccessToken}
+                        languageMode={publicDraft.languageMode}
+                        appearance={palace ? "palace" : undefined}
+                        rsvpDeadline={publicDraft.rsvpDeadline || invitation?.rsvpDeadline}
+                        maxGuests={invitation?.maxGuestsPerInvite || publicDraft?.maxGuestsPerInvite}
+                    />
+                )}
+            </TemplateExperience>
+            <PublicTicketAccess compact={ownLocaleControl} displayContent={publicDraft} languageMode={publicDraft.languageMode} slug={slug} token={inviteToken} accessToken={effectiveAccessToken} />
+            </div>
+        );
     }
 
     if (protectedMode) {
@@ -345,69 +446,63 @@ export default function PublicInvitationPage() {
             <ProtectedInvitationGate
                 error={remoteError}
                 loading={verifyingAccess}
+                attempt={accessAttempt}
                 onSubmit={verifyAccess}
-                languageMode={invitation?.languageMode || activeDraft?.languageMode || searchParams.get("lang")}
+                languageMode={invitation?.languageMode || queryLang || useLanguageStore.getState().lang || "km"}
             />
         );
     }
 
-    if (activeDraft?.id && gallery === null) {
-        return (
-            <main className="public-state" role="status">
-                <div style={{ padding: 80, textAlign: "center", color: "#7d6443" }}>
-                    កំពុងផ្ទុក...
-                </div>
-            </main>
-        );
-    }
-
-    if (activeDraft?.id && merged) {
-        const isDraftPublished = activeDraft.status === "PUBLISHED" || activeDraft.published === true;
-        if (!isDraftPublished && !shouldBackToDashboard) {
-            return (
-                <PublicUnavailableView
-                    stateType="UNPUBLISHED"
-                    languageMode={activeDraft?.languageMode}
-                    isOwner={isOwner}
-                />
-            );
-        }
-        return (
-            <TemplateExperience
-                tpl={merged.tpl}
-                variant={merged.variant}
-                useTemplateLink={shouldBackToDashboard ? `/dashboard/invitations/${activeDraft.id}/edit` : ""}
-                primaryCtaLabel="កែសម្រួលសន្លឹកការ"
-                breadcrumbItems={[
-                    { label: "ផ្ទាំងគ្រប់គ្រង", to: "/dashboard" },
-                    { label: "ចម្លងតំណភ្ជាប់" },
-                ]}
-                backLink="/dashboard"
-                backLabel="ត្រឡប់ទៅផ្ទាំងគ្រប់គ្រង"
-                showBreadcrumb={shouldBackToDashboard}
-                showActions={shouldBackToDashboard}
-                showStickyCta={shouldBackToDashboard}
-            >
-                {activeDraft.rsvp?.enabled !== false && activeDraft.enabledSections?.rsvp !== false && (
-                    <PublicRsvpForm slug={slug} inviteToken={inviteToken} />
-                )}
-            </TemplateExperience>
-        );
-    }
-
-    const effectiveStateType = (userOwnsInvitation || activeDraft) ? "UNPUBLISHED" : (errorType || "NOT_FOUND");
+    const effectiveStateType = userOwnsInvitation ? "UNPUBLISHED" : (errorType || "NOT_FOUND");
     return (
         <PublicUnavailableView
             stateType={effectiveStateType}
-            languageMode={invitation?.languageMode || activeDraft?.languageMode || searchParams.get("lang")}
+            languageMode={invitation?.languageMode || queryLang}
             isOwner={isOwner}
+            onRetry={effectiveStateType === "NETWORK_ERROR" ? () => setRetryCount((c) => c + 1) : undefined}
         />
     );
 }
 
-function ProtectedInvitationGate({ error, loading, onSubmit, languageMode = "km" }) {
+function formatPublicAccessError(err, isEn) {
+    const raw = String(err?.message || "");
+    const lower = raw.toLowerCase();
+    if (err?.status === 429 || lower.includes("too many") || lower.includes("rate limit")) {
+        return isEn
+            ? "Too many attempts. Please wait a minute and try again."
+            : "ព្យាយាមបញ្ចូលពាក្យសម្ងាត់ច្រើនដងពេក។ សូមរង់ចាំមួយភ្លែត រួចសាកល្បងម្តងទៀត។";
+    }
+    if (lower.includes("password required")) {
+        return isEn
+            ? "Please enter the invitation password."
+            : "សូមបញ្ចូលពាក្យសម្ងាត់ ដើម្បីបើកធៀបអញ្ជើញ។";
+    }
+    if (lower.includes("invalid invitation password") || lower.includes("incorrect password") || err?.status === 401 || err?.status === 403) {
+        return isEn
+            ? "Incorrect password. Please try again or use your personal guest link."
+            : "ពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។ សូមពិនិត្យម្ដងទៀត ឬប្រើតំណភ្ជាប់ផ្ទាល់ខ្លួនរបស់លោកអ្នក។";
+    }
+    return raw || (isEn ? "This invitation requires a password." : "ធៀបអញ្ជើញនេះត្រូវការពាក្យសម្ងាត់។");
+}
+
+function ProtectedInvitationGate({ error, loading, attempt = 0, onSubmit, languageMode = "km" }) {
     const [password, setPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
+    const passwordRef = useRef(null);
     const isEn = String(languageMode).toUpperCase() === "EN";
+
+    // The gate is the only thing a protected guest can act on: focus the field.
+    useEffect(() => {
+        passwordRef.current?.focus?.();
+    }, []);
+
+    // A rejected attempt clears the secret (it is never echoed) and returns
+    // focus to the field for a clean retry.
+    useEffect(() => {
+        if (!attempt) return;
+        setPassword("");
+        passwordRef.current?.focus?.();
+    }, [attempt, error]);
 
     return (
         <main className="public-state protected-gate">
@@ -415,25 +510,45 @@ function ProtectedInvitationGate({ error, loading, onSubmit, languageMode = "km"
                 className="protected-gate-card"
                 onSubmit={(event) => {
                     event.preventDefault();
+                    if (loading) return;
                     onSubmit(password);
                 }}
             >
-                <p className="pub-kicker">{isEn ? "Private Invitation" : "សន្លឹកការឯកជន"}</p>
+                <div className="protected-gate-card-badge" aria-hidden="true">
+                    <Lock size={24} />
+                </div>
+                <p className="pub-kicker">{isEn ? "Private Invitation" : "ធៀបអញ្ជើញឯកជន"}</p>
                 <h1>{isEn ? "Enter Password" : "បញ្ចូលពាក្យសម្ងាត់"}</h1>
-                <p>{isEn ? "Please enter the password or use your secure guest link to view the invitation." : "សូមប្រើពាក្យសម្ងាត់ ឬតំណភ្ជាប់ភ្ញៀវដែលមានសុវត្ថិភាពដើម្បីបើកសន្លឹកការ។"}</p>
-                <label>
-                    {isEn ? "Password" : "ពាក្យសម្ងាត់"}
-                    <input
-                        type="password"
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                        autoComplete="current-password"
-                        required
-                    />
+                <p>{isEn ? "Please enter the password or use your secure guest link to view the invitation." : "សូមបញ្ចូលពាក្យសម្ងាត់ ឬប្រើតំណភ្ជាប់ផ្ទាល់ខ្លួនរបស់លោកអ្នក ដើម្បីបើកមើលធៀបអញ្ជើញ។"}</p>
+                <label className="protected-gate-field">
+                    <span>{isEn ? "Password" : "ពាក្យសម្ងាត់"}</span>
+                    <div className="protected-gate-input-wrap">
+                        <input
+                            ref={passwordRef}
+                            type={showPassword ? "text" : "password"}
+                            value={password}
+                            onChange={(event) => setPassword(event.target.value)}
+                            autoComplete="current-password"
+                            aria-invalid={Boolean(error)}
+                            aria-describedby={error ? "protected-gate-error" : undefined}
+                            placeholder={isEn ? "Enter access password" : "វាយបញ្ចូលពាក្យសម្ងាត់"}
+                            disabled={loading}
+                            required
+                        />
+                        <button
+                            type="button"
+                            className="protected-gate-toggle"
+                            onClick={() => setShowPassword((prev) => !prev)}
+                            aria-label={showPassword ? (isEn ? "Hide password" : "លាក់ពាក្យសម្ងាត់") : (isEn ? "Show password" : "បង្ហាញពាក្យសម្ងាត់")}
+                            aria-pressed={showPassword}
+                        >
+                            {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                        </button>
+                    </div>
                 </label>
-                {error && <div className="inv-error">{error}</div>}
-                <button className="inv-primary-btn" type="submit" disabled={loading}>
-                    {loading ? (isEn ? "Checking..." : "កំពុងពិនិត្យ...") : (isEn ? "Unlock Invitation" : "បើកសន្លឹកការ")}
+                {error && <div id="protected-gate-error" className="inv-error" role="alert">{error}</div>}
+                <button className="inv-primary-btn" type="submit" disabled={loading} aria-busy={loading}>
+                    {loading ? (isEn ? "Checking..." : "កំពុងពិនិត្យ...") : (isEn ? "Unlock Invitation" : "បើកធៀបអញ្ជើញ")}
                 </button>
             </form>
         </main>
@@ -446,23 +561,25 @@ function PublicUnavailableView({
     message,
     languageMode = "",
     isOwner = false,
+    onRetry,
 }) {
     const isEn = String(languageMode).toUpperCase() === "EN";
     const copy = publicStateCopy(languageMode, stateType);
     const finalTitle = title || copy.title;
     const finalMessage = message || copy.message;
     const isNotFound = stateType === "NOT_FOUND";
+    const isNetworkError = stateType === "NETWORK_ERROR";
 
     return (
         <main
             style={{
-                minHeight: "100vh",
+                minHeight: "100dvh",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 padding: "24px",
-                background: "radial-gradient(ellipse at top, #fdfbf7 0%, #f4ede2 100%)",
-                fontFamily: "'Inter', 'Battambang', system-ui, -apple-system, sans-serif",
+                background: "var(--ui-theme-canvas, #f7f5f0)",
+                fontFamily: "var(--ui-font, 'DM Sans', 'Kantumruy Pro', system-ui, sans-serif)",
                 boxSizing: "border-box",
             }}
         >
@@ -470,97 +587,115 @@ function PublicUnavailableView({
                 style={{
                     width: "100%",
                     maxWidth: "460px",
-                    background: "rgba(255, 255, 255, 0.96)",
-                    backdropFilter: "blur(16px)",
-                    border: "1px solid rgba(185, 139, 66, 0.25)",
+                    background: "var(--ui-theme-surface, #fffefb)",
+                    border: "1px solid var(--ui-theme-border, rgba(185, 139, 66, 0.25))",
                     borderRadius: "24px",
                     padding: "44px 32px 36px",
                     textAlign: "center",
-                    boxShadow: "0 20px 48px -10px rgba(92, 64, 28, 0.12), 0 4px 16px rgba(0, 0, 0, 0.04)",
+                    boxShadow: "var(--ui-theme-shadow-elevated, 0 20px 48px -10px rgba(28, 40, 34, 0.14))",
                 }}
             >
-                {/* Gold Icon Badge: 🔒 for UNPUBLISHED, 🔍 for NOT_FOUND */}
                 <div
                     style={{
                         width: "68px",
                         height: "68px",
                         margin: "0 auto 20px",
                         borderRadius: "22px",
-                        background: "linear-gradient(135deg, rgba(185, 139, 66, 0.18) 0%, rgba(185, 139, 66, 0.06) 100%)",
-                        border: "1px solid rgba(185, 139, 66, 0.3)",
+                        background: "var(--ui-theme-gold-soft, rgba(185, 139, 66, 0.14))",
+                        border: "1px solid var(--ui-theme-border, rgba(185, 139, 66, 0.3))",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
-                        color: "#b98b42",
+                        color: "var(--ui-theme-gold, #8c6628)",
                         fontSize: "2rem",
-                        boxShadow: "0 8px 24px rgba(185, 139, 66, 0.15)",
                     }}
                 >
-                    {isNotFound ? <IoSearchOutline /> : <IoLockClosedOutline />}
+                    {isNotFound ? <IoSearchOutline /> : isNetworkError ? <IoWifiOutline /> : <IoLockClosedOutline />}
                 </div>
 
-                {/* Kicker */}
                 <div
                     style={{
                         fontSize: "0.75rem",
                         fontWeight: 700,
-                        letterSpacing: "0.1em",
+                        letterSpacing: "0.08em",
                         textTransform: "uppercase",
-                        color: "#b98b42",
+                        color: "var(--ui-theme-gold, #8c6628)",
                         marginBottom: "12px",
                     }}
                 >
                     {isEn ? "Digital Wedding Hub" : "គូព្រេង • សំបុត្រអញ្ជើញឌីជីថល"}
                 </div>
 
-                {/* Main Title */}
                 <h1
                     style={{
                         fontSize: "1.375rem",
                         fontWeight: 800,
-                        color: "#292524",
+                        color: "var(--ui-theme-ink, #1e2824)",
                         margin: "0 0 12px",
-                        lineHeight: 1.4,
+                        lineHeight: 1.5,
                     }}
                 >
                     {finalTitle}
                 </h1>
 
-                {/* Message */}
                 <p
                     style={{
                         fontSize: "0.9375rem",
-                        color: "#78716c",
-                        lineHeight: 1.65,
-                        margin: isOwner ? "0 0 28px" : "0",
+                        color: "var(--ui-theme-muted, #525f58)",
+                        lineHeight: 1.7,
+                        margin: (isOwner || onRetry) ? "0 0 28px" : "0",
                     }}
                 >
                     {finalMessage}
                 </p>
 
-                {/* Action Button: render ONLY when the viewer is authenticated as the invitation owner */}
-                {isOwner && (
-                    <div style={{ display: "flex", gap: "10px", justifyContent: "center" }}>
-                        <Link
-                            to="/dashboard"
-                            style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "8px",
-                                padding: "11px 24px",
-                                borderRadius: "14px",
-                                background: "var(--brand-primary, #b98b42)",
-                                color: "#ffffff",
-                                fontSize: "0.875rem",
-                                fontWeight: 700,
-                                textDecoration: "none",
-                                boxShadow: "0 4px 16px rgba(185, 139, 66, 0.28)",
-                                transition: "all 0.2s ease",
-                            }}
-                        >
-                            <IoHomeOutline style={{ fontSize: "1.1rem" }} />
-                            <span>{isEn ? "Go to Dashboard" : "ត្រឡប់ទៅផ្ទាំងគ្រប់គ្រង"}</span>
-                        </Link>
+                {(onRetry || isOwner) && (
+                    <div style={{ display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap" }}>
+                        {onRetry && (
+                            <button
+                                type="button"
+                                onClick={onRetry}
+                                style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: "8px",
+                                    padding: "11px 24px",
+                                    minHeight: "44px",
+                                    borderRadius: "14px",
+                                    border: "none",
+                                    cursor: "pointer",
+                                    background: "var(--ui-theme-action, #1c3a32)",
+                                    color: "var(--ui-theme-on-action, #ffffff)",
+                                    fontSize: "0.875rem",
+                                    fontWeight: 700,
+                                }}
+                            >
+                                <IoRefreshOutline style={{ fontSize: "1.1rem" }} aria-hidden="true" />
+                                <span>{isEn ? "Retry" : "ព្យាយាមម្ដងទៀត / Retry"}</span>
+                            </button>
+                        )}
+                        {isOwner && (
+                            <Link
+                                to="/dashboard"
+                                style={{
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: "8px",
+                                    padding: "11px 24px",
+                                    minHeight: "44px",
+                                    borderRadius: "14px",
+                                    background: "var(--ui-theme-action, #1c3a32)",
+                                    color: "var(--ui-theme-on-action, #ffffff)",
+                                    fontSize: "0.875rem",
+                                    fontWeight: 700,
+                                    textDecoration: "none",
+                                    transition: "transform 0.15s ease",
+                                }}
+                            >
+                                <IoHomeOutline style={{ fontSize: "1.1rem" }} />
+                                <span>{isEn ? "Go to Dashboard" : "ត្រឡប់ទៅផ្ទាំងគ្រប់គ្រង"}</span>
+                            </Link>
+                        )}
                     </div>
                 )}
             </div>

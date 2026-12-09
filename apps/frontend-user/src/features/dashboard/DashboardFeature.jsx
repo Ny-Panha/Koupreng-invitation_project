@@ -9,17 +9,21 @@ import { invitationService } from "@/features/invitations/api/invitationApi";
 import { eventPath } from "@/features/events/workspace/eventRoutes";
 import { eventStatus } from "@/features/events/workspace/eventNavigationModel";
 import { EVENT_TYPES } from "@/features/events/onboarding/eventFields";
-import EventCover from '@/features/events/components/EventCover';
-import { CheckCircle2, Circle, ArrowRight, Eye, Palette, Users, ScanLine, Wallet, ChartColumn, CalendarDays, MapPin, Clock3, Send, QrCode, Heart, Sparkles } from "lucide-react";
+import EventIdentityArtwork from '@/features/events/components/EventIdentityArtwork';
+import { CheckCircle2, Circle, ArrowRight, Eye, Palette, Users, ScanLine, Wallet, ChartColumn, CalendarDays, MapPin, Clock3, Send, QrCode, Heart, Sparkles, SlidersHorizontal, ChevronDown } from "lucide-react";
 import { formatLocalDate } from "@/shared/utils/localDate";
 import { loadServerDashboard, groupAmounts } from "./dashboardData";
 import { currencyAmounts } from "@/features/budget/currencyTotals";
 import { getDraft, getDraftBySlug, saveDraft } from "../../shared/storage/weddingStorage";
 import { useBackendMessages } from "../../shared/i18n/useBackendMessages";
 import { ErrorState } from "@/shared/ui";
+import AnimatedKpiValue from "@/shared/charts/AnimatedKpiValue";
 import "./DashboardPage.css";
 import "./EventOverview.css";
-import RsvpComposition from './RsvpComposition';
+import RsvpComposition, { CheckInProgress } from './RsvpComposition';
+import DashboardAnalytics, { AttendanceTrendCard } from './DashboardAnalytics';
+import EventTimelineSection from '@/features/events/workspace/EventTimelineSection';
+import './EventCommandCenter.css';
 
 function asList(val) {
   if (Array.isArray(val)) return val;
@@ -66,15 +70,7 @@ export default function DashboardFeature() {
     checkInSummary: null,
   });
 
-  // Countdown timer state
-  const [timeRemaining, setTimeRemaining] = useState({
-    days: 0,
-    hours: 0,
-    minutes: 0,
-    seconds: 0,
-    isPast: false,
-    hasDate: false,
-  });
+  const [clock, setClock] = useState(Date.now);
 
   const loadGeneration = useRef(0);
   const loadData = useCallback(async (targetId = null) => {
@@ -153,8 +149,6 @@ export default function DashboardFeature() {
     const totalGuestsCount = count(state.dashboard?.totalGuests);
     const totalInvited = count(state.dashboard?.totalInvited);
     const rsvpYes = count(state.dashboard?.attending);
-    const rsvpNo = count(state.dashboard?.declined);
-    const rsvpMaybe = count(state.dashboard?.maybe);
     const rsvpPending = count(state.dashboard?.pending);
 
     const expenseAmounts = groupAmounts(state.budgetItems, "actualCost");
@@ -163,7 +157,6 @@ export default function DashboardFeature() {
     const hasBudget = [...Object.values(expenseAmounts), ...Object.values(estimatedAmounts)].some((amount) => amount > 0);
 
     const checkedInCount = count(state.checkInSummary?.checkedIn ?? state.checkInSummary?.totalCheckedIn);
-    const rsvpRate = totalGuestsCount > 0 && rsvpYes !== null ? Math.round((rsvpYes / totalGuestsCount) * 100) : null;
 
     return {
       hasInvitation: !!inv,
@@ -177,11 +170,8 @@ export default function DashboardFeature() {
       id: inv?.id || inv?.invitationId,
       guestTotal: totalGuestsCount,
       totalInvited,
-      rsvpMaybe,
       rsvpYes,
-      rsvpNo,
       rsvpPending,
-      rsvpRate,
       checkedInCount,
       hasBudget,
       expenseAmounts,
@@ -197,10 +187,11 @@ export default function DashboardFeature() {
   const publicationStatus = eventStatus(invitation, english);
   const preparation = [
     { done: Boolean(invitation?.title && stats.eventDate && stats.venue && invitation?.eventTime), module: "settings", title: label("Complete event details", "បំពេញព័ត៌មានកម្មវិធី") },
-    { done: Boolean(invitation?.templateId || invitation?.templateCode), module: "invitation", title: label("Choose your invitation", "ជ្រើសរើសសំបុត្រអញ្ជើញ") },
+    { done: Boolean(invitation?.templateId || invitation?.templateCode), module: "invitation", title: label("Choose your invitation", "ជ្រើសរើសធៀបអញ្ជើញ") },
     { done: stats.status === "PUBLISHED", module: "invitation", title: label("Review and publish", "ពិនិត្យ និងផ្សព្វផ្សាយ") },
     { done: stats.guestTotal > 0, module: "guests", title: label("Add your guests", "បន្ថែមបញ្ជីភ្ញៀវ") },
-    { done: Number(state.dashboard?.deliverySent) > 0, module: "delivery", title: label("Send invitations", "ផ្ញើសំបុត្រអញ្ជើញ") },
+    { done: Number(state.dashboard?.deliverySent) > 0, module: "delivery", title: label("Send invitations", "ផ្ញើធៀបអញ្ជើញ") },
+    { done: stats.hasBudget, module: "budget", title: label("Set event budget", "រៀបចំគម្រោងថវិកា") },
   ];
   const nextStep = preparation.find(step => !step.done);
   const primaryAction = stats.status === "PUBLISHED"
@@ -208,49 +199,71 @@ export default function DashboardFeature() {
       ? { module: "guests", title: label("Add your guests", "បន្ថែមបញ្ជីភ្ញៀវ") }
       : Number(state.dashboard?.deliverySent) > 0
         ? { module: "rsvp", title: label("Track responses", "តាមដានការឆ្លើយតប") }
-        : { module: "delivery", title: label("Share invitations", "ចែករំលែកសំបុត្រអញ្ជើញ") }
+        : { module: "delivery", title: label("Share invitations", "ចែករំលែកធៀបអញ្ជើញ") }
     : nextStep || { module: "invitation", title: label("Continue editing", "បន្តកែសម្រួល") };
 
-  // Live Countdown Effect
+  const deliveryFailedCount = Number(state.dashboard?.deliveryFailed) || 0;
+  const deliverySentCount = Number(state.dashboard?.deliverySent) || 0;
+  const openedCount = Number(state.dashboard?.openedCount) || 0;
+  const priorityActions = [];
+  if (stats.status !== "PUBLISHED") {
+    priorityActions.push({
+      id: "publish",
+      tone: "warning",
+      module: "invitation",
+      title: label("Invitation is still in draft", "ធៀបអញ្ជើញស្ថិតក្នុងសេចក្ដីព្រាងនៅឡើយ"),
+      detail: label("Publish when your schedule and venue are ready so guests can open and RSVP.", "ផ្សព្វផ្សាយនៅពេលព័ត៌មានកម្មវិធីរួចរាល់ ដើម្បីឱ្យភ្ញៀវបើកមើល និងឆ្លើយតប។"),
+      cta: label("Open Studio", "បើកស្ទូឌីយោ"),
+    });
+  }
+  if (deliveryFailedCount > 0) {
+    priorityActions.push({
+      id: "delivery-failed",
+      tone: "danger",
+      module: "delivery",
+      title: label(`${deliveryFailedCount} invitation deliveries failed`, `ការផ្ញើធៀបចំនួន ${deliveryFailedCount} មិនបានសម្រេច`),
+      detail: label("Review guest contacts and resend failed invitations.", "ពិនិត្យព័ត៌មានទំនាក់ទំនងភ្ញៀវ និងផ្ញើម្ដងទៀត។"),
+      cta: label("Review delivery", "ពិនិត្យការផ្ញើ"),
+    });
+  }
+  if (stats.rsvpPending != null && stats.rsvpPending > 0) {
+    priorityActions.push({
+      id: "pending-rsvp",
+      tone: "info",
+      module: "rsvp",
+      title: label(`${stats.rsvpPending} guests awaiting RSVP reply`, `ភ្ញៀវ ${stats.rsvpPending} នាក់មិនទាន់ឆ្លើយតប`),
+      detail: label("Send polite follow-up reminders or update confirmed attendees.", "តាមដាន ឬផ្ញើសាររំលឹកដោយគួរសមទៅកាន់ភ្ញៀវដែលមិនទាន់ឆ្លើយតប។"),
+      cta: label("Follow up", "តាមដានភ្ញៀវ"),
+    });
+  }
+  if (stats.guestTotal === 0) {
+    priorityActions.push({
+      id: "add-guests",
+      tone: "neutral",
+      module: "guests",
+      title: label("Guest list is empty", "មិនទាន់មានបញ្ជីភ្ញៀវ"),
+      detail: label("Import contacts or add guests to generate personal links and QR passes.", "បន្ថែម ឬនាំចូលបញ្ជីភ្ញៀវ ដើម្បីបង្កើតតំណផ្ទាល់ខ្លួន និងកូដ QR។"),
+      cta: label("Add guests", "បន្ថែមភ្ញៀវ"),
+    });
+  }
+
+  const countdownTarget = stats.eventDate
+    ? Date.parse(`${String(stats.eventDate).slice(0, 10)}T${invitation?.eventTime || "23:59:59"}`)
+    : NaN;
+  const hasCountdown = Number.isFinite(countdownTarget);
+  const daysToGo = Math.floor((countdownTarget - clock) / 86_400_000);
+
   useEffect(() => {
-    if (!stats.eventDate) {
-      setTimeRemaining({ days: 0, hours: 0, minutes: 0, seconds: 0, isPast: false, hasDate: false });
-      return;
-    }
-
-    const calculateTime = () => {
-      const target = new Date(`${String(stats.eventDate).slice(0,10)}T${state.selectedInvitation?.eventTime || "23:59:59"}`).getTime();
-      const now = new Date().getTime();
-      const diff = target - now;
-
-      if (isNaN(target)) {
-        setTimeRemaining({ days: 0, hours: 0, minutes: 0, seconds: 0, isPast: false, hasDate: false });
-        return;
-      }
-
-      if (diff <= 0) {
-        setTimeRemaining({ days: 0, hours: 0, minutes: 0, seconds: 0, isPast: true, hasDate: true });
-        return;
-      }
-
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-      setTimeRemaining({ days, hours, minutes, seconds, isPast: false, hasDate: true });
-    };
-
-    calculateTime();
-    const interval = setInterval(calculateTime, 60_000);
+    if (!hasCountdown) return undefined;
+    const interval = setInterval(() => setClock(Date.now()), 60_000);
     return () => clearInterval(interval);
-  }, [stats.eventDate, state.selectedInvitation?.eventTime]);
+  }, [hasCountdown]);
 
   const handleCopyLink = async (slug) => {
     if (!slug) return;
     const url = `${window.location.origin}/w/${slug}`;
     try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2200); }
-    catch { setActionError(label("Could not copy the invitation link. Please try again.", "មិនអាចចម្លងតំណសំបុត្រអញ្ជើញបានទេ។ សូមព្យាយាមម្ដងទៀត។")); }
+    catch { setActionError(label("Could not copy the invitation link. Please try again.", "មិនអាចចម្លងតំណធៀបអញ្ជើញបានទេ។ សូមព្យាយាមម្ដងទៀត។")); }
   };
 
   const handlePublishToggle = async () => {
@@ -288,21 +301,21 @@ export default function DashboardFeature() {
   if (state.loading && !state.selectedInvitation) return <main className="dash-main pe-dashboard-page"><header className="dash-page-header"><h1>{text("title")}</h1></header><PageSkeleton layout="dashboard" /></main>;
   if (state.error && !state.selectedInvitation) return <main className="dash-main pe-dashboard-page"><ErrorState message={state.error} onRetry={() => loadData(selectedInvId)} /></main>;
   if (!stats.hasInvitation) return <main className="workspace-page"><h1>{text("title")}</h1><Link className="workspace-button primary" to="/app/events">{text("viewList")}</Link></main>;
-  return <main className="dash-main pe-dashboard-page event-overview" aria-busy={state.loading}>
+  return <main className="dash-main pe-dashboard-page event-overview overview-command-center" aria-busy={state.loading}>
     {state.loading && <LoadingRegion label={label("Refreshing…", "កំពុងធ្វើបច្ចុប្បន្នភាព…")} />}
     {state.error && <ErrorState message={state.error} onRetry={() => loadData(selectedInvId)} />}
-    <header className="dash-page-header"><div><h1>{label("Event overview", "ទិដ្ឋភាពទូទៅនៃកម្មវិធី")}</h1></div></header>
+
     {actionError && <p className="workspace-notice" role="alert">{actionError}</p>}
-    <section className="overview-hero">
+    <section className="overview-hero" aria-label={label('Your celebration', 'កម្មវិធីរបស់អ្នក')}>
       <div className="overview-cover" aria-hidden="true">
-        <EventCover event={invitation} alt="" />
+        <EventIdentityArtwork event={invitation} alt="" loading="eager" useTemplateArtwork />
       </div>
       <div className="overview-hero-content">
         <div className="overview-event-labels">
           <span className={`event-status-pill badge-${publicationStatus.tone}`}>{publicationStatus.label}</span>
           <span className="workspace-muted">{EVENT_TYPES.find(type => type[0] === invitation.eventType)?.[english ? 2 : 1]}</span>
         </div>
-        <h2>{stats.title}</h2>
+        <h1>{stats.title}</h1>
         {stats.couple && !stats.title.includes(stats.couple) && (
           <p className="overview-couple-names">
             <Heart size={14} aria-hidden="true" />
@@ -322,22 +335,19 @@ export default function DashboardFeature() {
             </span>
           )}
         </div>
-        {timeRemaining.hasDate && !timeRemaining.isPast && (
+        {hasCountdown && countdownTarget > clock && (
           <p className="workspace-muted overview-countdown-pill">
             <Sparkles size={13} aria-hidden="true" />
-            <span>{timeRemaining.days} {label("days to your celebration", "ថ្ងៃទៀតដល់កម្មវិធីរបស់អ្នក")}</span>
+            <span>{daysToGo.toLocaleString(english ? "en-US" : "km-KH")} {label("days to go", "ថ្ងៃទៀតដល់កម្មវិធី")}</span>
           </p>
         )}
-        {timeRemaining.hasDate && timeRemaining.isPast && (
+        {hasCountdown && countdownTarget <= clock && (
           <p className="workspace-muted overview-countdown-pill is-past">
             <span>{label(stats.status === 'COMPLETED' ? "Event completed" : "Date passed", "កាលបរិច្ឆេទបានកន្លងផុត")}</span>
           </p>
         )}
         <div className="overview-actions">
-          <Link className="workspace-button primary" to={eventPath(stats.id, primaryAction.module)}>
-            <ArrowRight size={18} />
-            {primaryAction.title}
-          </Link>
+          <Link className="workspace-button primary" to={eventPath(stats.id, primaryAction.module)}>{primaryAction.title}<ArrowRight size={17} aria-hidden="true" /></Link>
           <Link className="workspace-button" to={eventPath(stats.id, "preview")}>
             <Eye size={18} />
             {label("Preview", "មើលជាមុន")}
@@ -350,14 +360,18 @@ export default function DashboardFeature() {
           )}
         </div>
         <details className="overview-publication-controls">
-          <summary>{label("Publication settings", "ការកំណត់ការផ្សព្វផ្សាយ")}</summary>
+          <summary>
+            <SlidersHorizontal size={14} aria-hidden="true" />
+            <span>{label("Publication settings", "ការកំណត់ការផ្សព្វផ្សាយ")}</span>
+            <ChevronDown size={14} className="overview-pub-chevron" aria-hidden="true" />
+          </summary>
           <div className="overview-publication">
             {stats.status === "PUBLISHED" ? (
               <button type="button" className="workspace-button" onClick={handlePublishToggle} disabled={publishing}>
-                {publishing ? label("Updating…", "កំពុងកែប្រែ…") : label("Unpublish invitation", "ផ្អាកផ្សាយសំបុត្រអញ្ជើញ")}
+                {publishing ? label("Updating…", "កំពុងកែប្រែ…") : label("Unpublish invitation", "ផ្អាកផ្សាយធៀបអញ្ជើញ")}
               </button>
             ) : (
-              <Link className="workspace-button" to={`${eventPath(stats.id,'invitation')}?mode=guided`}>
+              <Link className="workspace-button" to={eventPath(stats.id, "invitation")}>
                 {label("Review and publish", "ពិនិត្យ និងផ្សព្វផ្សាយ")}
               </Link>
             )}
@@ -376,7 +390,9 @@ export default function DashboardFeature() {
           <span>{text("statGuests") || label("Guests", "ភ្ញៀវ")}</span>
           <Users size={20} aria-hidden="true" />
         </div>
-        <strong>{stats.guestTotal ?? label("Unavailable", "មិនមានទិន្នន័យ")}</strong>
+        <strong>
+          <AnimatedKpiValue value={stats.guestTotal} lang={lang} fallback={label("Unavailable", "មិនមានទិន្នន័យ")} />
+        </strong>
         <span className="overview-metric-sub">
           {stats.totalInvited !== null && stats.guestTotal > 0
             ? `${stats.totalInvited} ${label("total invited", "នាក់បានអញ្ជើញ")}`
@@ -385,37 +401,30 @@ export default function DashboardFeature() {
       </Link>
       <Link to={eventPath(stats.id, "rsvp")} className="overview-metric-card">
         <div className="overview-metric-heading">
-          <span>{label("Confirmed", "បានយល់ព្រម")}</span>
+          <span>{label("Attending RSVPs", "RSVP បញ្ជាក់ចូលរួម")}</span>
           <CheckCircle2 className="overview-metric-icon" size={20} aria-hidden="true" />
         </div>
-        <strong>{stats.rsvpYes ?? label("Unavailable", "មិនមានទិន្នន័យ")}</strong>
-        <span className="overview-metric-sub">
-          {stats.rsvpRate !== null
-            ? `${stats.rsvpRate}% ${label("attending", "នឹងមកចូលរួម")}`
-            : label("Awaiting reply", "រង់ចាំការឆ្លើយតប")}
-        </span>
+        <strong>
+          <AnimatedKpiValue value={stats.rsvpYes} lang={lang} fallback={label("Unavailable", "មិនមានទិន្នន័យ")} />
+        </strong>
       </Link>
       <Link to={eventPath(stats.id, "rsvp")} className="overview-metric-card">
         <div className="overview-metric-heading">
           <span>{label("Pending responses", "រង់ចាំការឆ្លើយតប")}</span>
           <Clock3 className="overview-metric-icon" size={20} aria-hidden="true" />
         </div>
-        <strong>{stats.rsvpPending ?? label("Unavailable", "មិនមានទិន្នន័យ")}</strong>
-        <span className="overview-metric-sub">
-          {label("Awaiting reply", "មិនទាន់ឆ្លើយតប")}
-        </span>
+        <strong>
+          <AnimatedKpiValue value={stats.rsvpPending} lang={lang} fallback={label("Unavailable", "មិនមានទិន្នន័យ")} />
+        </strong>
       </Link>
       <Link to={eventPath(stats.id, "check-in")} className="overview-metric-card">
         <div className="overview-metric-heading">
           <span>{label("Checked in", "បានចូលរួម")}</span>
           <ScanLine className="overview-metric-icon" size={20} aria-hidden="true" />
         </div>
-        <strong>{stats.checkedInCount ?? label("Unavailable", "មិនមានទិន្នន័យ")}</strong>
-        <span className="overview-metric-sub">
-          {stats.guestTotal > 0 && stats.checkedInCount !== null
-            ? `${Math.round((stats.checkedInCount / stats.guestTotal) * 100)}% ${label("of guest records", "នៃកំណត់ត្រាភ្ញៀវ")}`
-            : label("Ready for reception", "ត្រៀមសម្រាប់ពិធី")}
-        </span>
+        <strong>
+          <AnimatedKpiValue value={stats.checkedInCount} lang={lang} fallback={label("Unavailable", "មិនមានទិន្នន័យ")} />
+        </strong>
       </Link>
     </section>
     {(state.budgetItems.length > 0 || state.gifts.length > 0) && <section className="overview-finance" aria-label={label('Recorded finances', 'ហិរញ្ញវត្ថុដែលបានកត់ត្រា')}>
@@ -440,19 +449,52 @@ export default function DashboardFeature() {
         </Link>
       )}
     </section>}
-    <RsvpComposition dashboard={state.dashboard} en={english} />
-    <section className="overview-columns">
+    {(priorityActions.length > 0 || deliverySentCount > 0 || openedCount > 0) && (
+      <section className="workspace-section overview-priority-center" aria-label={label("Command center actions", "មជ្ឈមណ្ឌលសកម្មភាពសំខាន់ៗ")}>
+        <div className="workspace-section-heading">
+          <h2>{label("Action center", "សកម្មភាពអាទិភាព")}</h2>
+          {(deliverySentCount > 0 || openedCount > 0) && (
+            <div className="overview-delivery-pills">
+              <span>{label(`${deliverySentCount} sent`, `បានផ្ញើ ${deliverySentCount}`)}</span>
+              <span>{label(`${openedCount} opened`, `បានបើកមើល ${openedCount}`)}</span>
+            </div>
+          )}
+        </div>
+        {priorityActions.length > 0 && (
+          <ul className="overview-priority-list">
+            {priorityActions.map((item) => (
+              <li key={item.id} className={`overview-priority-item tone-${item.tone}`}>
+                <div className="overview-priority-copy">
+                  <strong>{item.title}</strong>
+                  <p>{item.detail}</p>
+                </div>
+                <Link className="workspace-button" to={eventPath(stats.id, item.module)}>
+                  {item.cta}
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    )}
+    <AttendanceTrendCard eventId={stats.id} access={workspace?.access} en={english} />
+    <RsvpComposition dashboard={state.dashboard} en={english} eventId={stats.id} />
+    <CheckInProgress summary={state.checkInSummary} en={english} eventId={stats.id} />
+    <DashboardAnalytics stats={stats} dashboard={state.dashboard} budgetItems={state.budgetItems} gifts={state.gifts} en={english} eventId={stats.id} />
       <div className="workspace-section overview-preparation">
         <div className="workspace-section-heading">
           <h2>{stats.status === "PUBLISHED" ? label("Next steps", "ជំហានបន្ទាប់") : label("Prepare your celebration", "រៀបចំកម្មវិធីរបស់អ្នក")}</h2>
-          <span className="workspace-badge">{preparation.filter(step => step.done).length}/{preparation.length}</span>
+          <span className="overview-preparation-count" aria-label={label("Completed tasks", "កិច្ចការរួចរាល់")}>{preparation.filter(step => step.done).length}/{preparation.length}</span>
+        </div>
+        <div className="overview-preparation-meter" aria-hidden="true">
+          <span style={{ width: `${Math.round((preparation.filter(step => step.done).length / preparation.length) * 100)}%` }} />
         </div>
         <ol className="overview-checklist">
           {(stats.status === "PUBLISHED" ? [...preparation.slice(3), ...preparation.slice(0, 3)] : preparation).map(step => (
             <li key={step.module + step.title} className={step.done ? "is-done" : ""}>
               {step.done ? <CheckCircle2 size={22} aria-label={label("Complete", "រួចរាល់")} /> : <Circle size={22} aria-label={label("To do", "ត្រូវធ្វើ")} />}
-              <Link to={eventPath(stats.id, step.module)}><strong>{step.title}</strong></Link>
-              <ArrowRight size={16} aria-hidden="true" />
+              <Link to={eventPath(stats.id, step.module)}>{step.title}<ArrowRight size={16} aria-hidden="true" /></Link>
             </li>
           ))}
         </ol>
@@ -461,7 +503,7 @@ export default function DashboardFeature() {
         <h2>{label("Plan the event day", "រៀបចំថ្ងៃកម្មវិធី")}</h2>
         <div className="overview-tool-grid">
           {[
-            ["delivery", Send, label("Delivery", "ការផ្ញើសំបុត្រអញ្ជើញ")],
+            ["delivery", Send, label("Delivery", "ការផ្ញើធៀបអញ្ជើញ")],
             ["tickets/design", Palette, label("Digital tickets", "កាតឌីជីថល")],
             ["check-in", ScanLine, label("Check-in", "កត់ត្រាវត្តមាន")],
             ["seating", Users, label("Seating", "រៀបកៅអី")],
@@ -476,14 +518,13 @@ export default function DashboardFeature() {
           ))}
         </div>
       </div>
-    </section>
+    <EventTimelineSection invitation={invitation} eventId={stats.id} en={english} />
     {state.notifications.length > 0 && (
       <section className="workspace-section overview-notifications">
         <div className="workspace-section-heading">
           <h2>{text("notificationsTitle")}</h2>
           <Link to="/app/notifications" className="workspace-button">{text("notificationsViewAll")}</Link>
         </div>
-        {state.notifications.length ? (
           <ul className="overview-activity">
             {state.notifications.slice(0, 4).map((notification, index) => (
               <li key={notification.id || index}>
@@ -492,9 +533,6 @@ export default function DashboardFeature() {
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="workspace-muted">{text("notificationsEmpty")}</p>
-        )}
         <Link className="overview-report-link" to={eventPath(stats.id, "reports")}>
           <ChartColumn size={18} />
           {label("View event report", "មើលរបាយការណ៍កម្មវិធី")}

@@ -1,0 +1,22 @@
+{
+  "oldStatusCount": [
+    {
+      "EXPLAIN": "-> Aggregate: count(0)  (cost=1098 rows=1) (actual time=84.6..84.6 rows=1 loops=1)\n    -> Filter: (rsvps.response_status = 'ATTENDING')  (cost=682 rows=4169) (actual time=0.195..83.6 rows=25001 loops=1)\n        -> Index lookup on rsvps using idx_rsvps_invitation_id (invitation_id=38)  (cost=682 rows=41685) (actual time=0.191..77.5 rows=75002 loops=1)\n"
+    }
+  ],
+  "oldAttendeeSum": [
+    {
+      "EXPLAIN": "-> Aggregate: sum(rsvps.attendee_count)  (cost=1098 rows=1) (actual time=87.1..87.1 rows=1 loops=1)\n    -> Filter: (rsvps.response_status = 'ATTENDING')  (cost=682 rows=4169) (actual time=0.159..85.3 rows=25001 loops=1)\n        -> Index lookup on rsvps using idx_rsvps_invitation_id (invitation_id=38)  (cost=682 rows=41685) (actual time=0.155..79.2 rows=75002 loops=1)\n"
+    }
+  ],
+  "combinedCounts": [
+    {
+      "EXPLAIN": "-> Aggregate: sum((case when (rsvps.response_status = 'ATTENDING') then rsvps.attendee_count else 0 end)), sum((case when (rsvps.response_status = 'MAYBE') then 1 else 0 end)), sum((case when (rsvps.response_status = 'NOT_ATTENDING') then 1 else 0 end)), sum((case when (rsvps.response_status = 'ATTENDING') then 1 else 0 end))  (cost=8602 rows=1) (actual time=115..115 rows=1 loops=1)\n    -> Index lookup on rsvps using idx_rsvps_invitation_id (invitation_id=38)  (cost=4433 rows=41685) (actual time=0.105..83.7 rows=75002 loops=1)\n"
+    }
+  ],
+  "pendingGuests": [
+    {
+      "EXPLAIN": "-> Aggregate: count(0)  (cost=30186 rows=1) (actual time=210..210 rows=1 loops=1)\n    -> Nested loop antijoin  (cost=24703 rows=54835) (actual time=0.0702..208 rows=25000 loops=1)\n        -> Covering index lookup on g using idx_guests_invitation_id (invitation_id=38)  (cost=5510 rows=54835) (actual time=0.043..26.4 rows=100000 loops=1)\n        -> Single-row covering index lookup on r using uk_rsvps_guest_id (guest_id=g.guest_id)  (cost=0.25 rows=1) (actual time=0.00172..0.00172 rows=0.75 loops=100000)\n"
+    }
+  ]
+}

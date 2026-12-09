@@ -1,0 +1,2 @@
+.gift-record-amount { display:grid; grid-template-columns:minmax(0,1fr) 86px; gap:8px; }
+.gift-record-amount select { padding-inline:8px; }

@@ -15,8 +15,11 @@
     "analyze:deps": "node ../../scripts/ci/run-knip.mjs --include dependencies,unlisted,binaries"
   },
   "dependencies": {
+    "@react-three/fiber": "^9.8.2",
     "@tailwindcss/vite": "^4.3.3",
+    "@thyrith/momentkh": "3.0.3",
     "axios": "^1.19.0",
+    "echarts": "6.1.0",
     "framer-motion": "^14.5.0",
     "jsqr": "^1.4.0",
     "lucide-react": "^1.61.0",
@@ -27,6 +30,7 @@
     "react-qr-code": "^2.2.0",
     "react-router-dom": "^7.18.2",
     "tailwindcss": "^4.3.3",
+    "three": "0.182.0",
     "zustand": "^5.0.16"
   },
   "devDependencies": {
@@ -38,7 +42,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
-    "eslint": "^10.13.0",
+    "eslint": "^10.15.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.3",
     "globals": "^17.13.0",

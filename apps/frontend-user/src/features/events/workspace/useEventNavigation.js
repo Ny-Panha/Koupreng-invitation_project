@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
-const defaults = { mode: "auto", groups: { invitation: true, attendance: false, operations: true, other: false } };
+const defaults = { mode: "auto", groups: { invitation: false, attendance: false, operations: false, other: false } };
 function readPreferences(key) {
   try {
     const value = JSON.parse(localStorage.getItem(key));
@@ -29,7 +29,7 @@ export function useEventNavigation(userId) {
     try { localStorage.setItem(key, JSON.stringify(preferences)); } catch { /* Navigation works without persistent storage. */ }
   }, [key, preferences]);
   const desktop = useMediaMatch("(min-width: 1024px)");
-  const wide = useMediaMatch("(min-width: 1440px)");
+  const wide = useMediaMatch("(min-width: 1280px)");
   const collapsed = preferences.mode === "auto" ? !wide : preferences.mode === "collapsed";
   return { desktop, collapsed, manual: preferences.mode !== "auto", groups: preferences.groups,
     toggleCollapsed: () => setPreferences(value => ({ ...value, mode: collapsed ? "expanded" : "collapsed" })),

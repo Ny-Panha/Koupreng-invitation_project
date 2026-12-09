@@ -1,3 +1,4 @@
+import json
 import logging
 import os
 import re
@@ -7,7 +8,7 @@ from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 import httpx
 from dotenv import load_dotenv
@@ -17,11 +18,22 @@ from pydantic import BaseModel, Field
 BOT_DIR = Path(__file__).resolve().parent
 load_dotenv(BOT_DIR / ".env")
 
-TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
+USER_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
+ADMIN_BOT_TOKEN = os.getenv("TELEGRAM_ADMIN_BOT_TOKEN", "").strip()
+ADMIN_BOT_ENABLED = bool(ADMIN_BOT_TOKEN)
+TELEGRAM_BOT_TOKEN = ADMIN_BOT_TOKEN or USER_BOT_TOKEN
 SPRING_API_BASE_URL = os.getenv("SPRING_API_BASE_URL", "http://localhost:8080").rstrip("/")
 FRONTEND_BASE_URL = os.getenv("FRONTEND_BASE_URL", "http://localhost:5173").rstrip("/")
 ADMIN_PAYMENT_SECRET = os.getenv("ADMIN_PAYMENT_SECRET", "")
-TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
+USER_WEBHOOK_SECRET = os.getenv("TELEGRAM_USER_WEBHOOK_SECRET", "").strip()
+TELEGRAM_EXPERIENCE_ENABLED = os.getenv("TELEGRAM_EXPERIENCE_ENABLED", "false").lower() == "true"
+TELEGRAM_CONFIGURE_COMMANDS = os.getenv("TELEGRAM_CONFIGURE_COMMANDS", "false").lower() == "true"
+TELEGRAM_GROUP_LOCALE = "km" if os.getenv("TELEGRAM_GROUP_LOCALE", "en") == "km" else "en"
+V71_CATALOG = json.loads((BOT_DIR / "v71/catalog.generated.json").read_text(encoding="utf-8"))
+TELEGRAM_WEBHOOK_SECRET = (
+    os.getenv("TELEGRAM_ADMIN_WEBHOOK_SECRET", "") if ADMIN_BOT_ENABLED
+    else os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
+)
 WELCOME_PHOTO_FILE_ID = os.getenv("WELCOME_PHOTO_FILE_ID", "")
 TELEGRAM_ALLOWED_GROUP_IDS = {
     value
@@ -52,6 +64,7 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 logger = logging.getLogger("koupreng.telegram_bot")
 
 MAX_PROCESSED_UPDATES = 4096
+MAX_PAYMENT_ALERT_LENGTH = 4096
 PROCESSED_UPDATE_IDS: OrderedDict[str, None] = OrderedDict()
 PROCESSING_UPDATE_IDS: set[str] = set()
 DELIVERED_NOTIFICATION_IDS: OrderedDict[str, None] = OrderedDict()
@@ -59,21 +72,29 @@ PROCESSING_NOTIFICATION_IDS: set[str] = set()
 
 ORDER_CODE_RE = re.compile(r"\b(?:EVT[0-9]{9,10}|SUB[0-9]{10})\b", re.IGNORECASE)
 PAYWAY_TRX_RE = re.compile(
-    r"\b(?:Transaction|Txn|Trx)\.?\s*(?:ID|No\.?|Number)\s*[:#=]\s*([A-Za-z0-9_-]+)\b",
+    r"\b(?:Transaction|Txn|Trx)\.?[\t ]{0,16}(?:ID|No\.?|Number)[\t ]{0,16}[:#=][\t ]{0,16}"
+    r"([A-Za-z0-9_-]{1,100})\b(?![A-Za-z0-9_-])",
     re.IGNORECASE,
 )
 PAYWAY_APV_RE = re.compile(
-    r"\b(?:APV|Approval\s*(?:Code|No\.?|Number)?)\s*[:#=]?\s*([A-Za-z0-9_-]+)\b",
+    r"\b(?:APV|Approval(?:[\t ]{0,16}(?:Code|No\.?|Number))?)\b"
+    r"(?:[\t ]{0,16}[:#=][\t ]{0,16}|[\t ]{1,16})([A-Za-z0-9_-]{1,100})\b(?![A-Za-z0-9_-])",
     re.IGNORECASE,
 )
 PAYER_WITH_SUFFIX_RE = re.compile(
-    r"\bpaid by\s+(?P<name>.+?)\s*\(\s*\*(?P<last3>[0-9]{3})\s*\)"
-    r"(?=\s+on\b|\s+via\b|[.,]|$)",
+    r"\bpaid by[\t ]{1,16}(?P<name>.{1,120}?)[\t ]{0,16}\([\t ]{0,16}\*(?P<last3>[0-9]{3})[\t ]{0,16}\)"
+    r"(?=[\t ]{1,16}(?:on|via)\b|[.,]|$)",
     re.IGNORECASE,
 )
-PAYER_RE = re.compile(r"\bpaid by\s+(.+?)(?:\s+via\b|\s+on\b|[.,]|$)", re.IGNORECASE)
-REMARK_RE = re.compile(r"\bRemark\s*[:#=]?\s*([^\s,.]+)", re.IGNORECASE)
-TRANSACTION_DATE_RE = re.compile(r"\bon\s+(.+?)(?=\s+via\b|\.\s*(?:Trx|Remark)\b|$)", re.IGNORECASE)
+PAYER_RE = re.compile(r"\bpaid by[\t ]{1,16}(.{1,120}?)(?:[\t ]{1,16}(?:via|on)\b|[.,]|$)", re.IGNORECASE)
+REMARK_RE = re.compile(
+    r"\bRemark\b(?:[\t ]{0,16}[:#=][\t ]{0,16}|[\t ]{1,16})([^\s,.]{1,120})(?=[\s,.]|$)",
+    re.IGNORECASE,
+)
+TRANSACTION_DATE_RE = re.compile(
+    r"\bon[\t ]{1,16}(.{1,120}?)(?=[\t ]{1,16}via\b|\.[\t ]{0,16}(?:Trx|Remark)\b|$)",
+    re.IGNORECASE,
+)
 AMOUNT_PATTERNS = [
     re.compile(
         r"\b(?P<currency>USD|KHR)\s*(?P<amount>[0-9]+(?:\.[0-9]{1,2})?)(?![0-9.])\b",
@@ -164,7 +185,11 @@ async def lifespan(_app: FastAPI):
     missing = missing_payment_security_configuration()
     if missing:
         raise RuntimeError("Missing required Telegram payment configuration: " + ", ".join(missing))
-    await set_bot_commands()
+    if ADMIN_BOT_ENABLED and (ADMIN_BOT_TOKEN == USER_BOT_TOKEN
+                              or TELEGRAM_WEBHOOK_SECRET == USER_WEBHOOK_SECRET):
+        raise RuntimeError("The User Bot and Admin Bot require distinct tokens and webhook secrets")
+    if TELEGRAM_CONFIGURE_COMMANDS:
+        await set_bot_commands()
     yield
 
 
@@ -175,6 +200,8 @@ class PaymentNotification(BaseModel):
     notificationId: str = Field(min_length=1, max_length=100)
     chatId: str = Field(min_length=1, max_length=100)
     text: str = Field(min_length=1, max_length=4000)
+    parseMode: Literal["HTML"] | None = None
+    replyMarkup: dict | None = None
 
 
 @app.post("/internal/payment-notifications")
@@ -195,7 +222,12 @@ async def payment_notification(
         raise HTTPException(status_code=503, detail="Notification is still processing")
     PROCESSING_NOTIFICATION_IDS.add(key)
     try:
-        if not await send_message(notification.chatId, notification.text):
+        options = {}
+        if notification.parseMode:
+            options["parse_mode"] = notification.parseMode
+        if notification.replyMarkup:
+            options["reply_markup"] = notification.replyMarkup
+        if not await send_message(notification.chatId, notification.text, **options):
             raise HTTPException(status_code=503, detail="Telegram notification delivery unavailable")
         DELIVERED_NOTIFICATION_IDS[key] = None
         if len(DELIVERED_NOTIFICATION_IDS) > MAX_PROCESSED_UPDATES:
@@ -220,11 +252,38 @@ async def set_bot_commands():
     """Register bot command menu entries."""
     if not TELEGRAM_BOT_TOKEN:
         return
+    if TELEGRAM_EXPERIENCE_ENABLED:
+        command_catalog = V71_CATALOG["adminCommands" if ADMIN_BOT_ENABLED else "userCommands"]
+        url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/setMyCommands"
+        async with httpx.AsyncClient(timeout=10) as client:
+            for locale in ("km", "en"):
+                labels = V71_CATALOG["locales"][locale]
+                commands = [
+                    {"command": command, "description": labels[action][:256]}
+                    for command, action in command_catalog.items()
+                ]
+                try:
+                    response = await client.post(url, json={"commands": commands, "language_code": locale})
+                    response.raise_for_status()
+                    result = response.json()
+                except (httpx.HTTPError, ValueError) as exc:
+                    logger.warning("Telegram command registration failed for %s: %s", locale, type(exc).__name__)
+                    continue
+                if not isinstance(result, dict) or result.get("ok") is not True:
+                    logger.warning("Telegram command registration rejected for %s", locale)
+        return
     commands = [
         {"command": "start", "description": "Start the bot / Profile"},
         {"command": "menu", "description": "Show main menu"},
         {"command": "help",  "description": "How to use & Support"},
     ]
+    if ADMIN_BOT_ENABLED:
+        commands = [{"command": cmd, "description": description} for cmd, description in {
+            "start": "Koupreng payment operations", "help": "Admin Bot help",
+            "payments": "Open payment operations", "pending": "Open pending payments",
+            "review": "Open reconciliation", "detect": "Reply to an original PayWay alert",
+            "stats": "Open payment reports", "status": "Open admin dashboard",
+        }.items()]
     url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/setMyCommands"
     try:
         async with httpx.AsyncClient(timeout=10) as client:
@@ -235,7 +294,7 @@ async def set_bot_commands():
         return
 
     if result.get("ok"):
-        logger.info("Bot commands registered: /start, /menu, /help")
+        logger.info("Bot commands registered")
     else:
         logger.warning("Failed to set bot commands: %s", result.get("description") or "rejected")
 
@@ -376,18 +435,49 @@ async def process_telegram_update(update: dict):
         logger.info("Ignoring Telegram update without a chat and text payload")
         return {"ok": True}
 
+    if TELEGRAM_EXPERIENCE_ENABLED and ADMIN_BOT_ENABLED and (
+        callback_query_id or command_name(text) not in {"/detect", "/confirm", "/paid", "/id", "/debug"}
+        or chat.get("type") == "private" and command_name(text) in {"/detect", "/confirm"}
+    ) and (callback_query_id or text.startswith("/")):
+        # The backend resolves a previously verified account and enforces website ADMIN RBAC.
+        # A Telegram allowlist alone never grants access to operational information.
+        if chat.get("type") != "private" or chat_id != sender_id or sender.get("is_bot"):
+            return {"ok": True}
+        if message.get("forward_origin") or message.get("via_bot") or message.get("sender_chat"):
+            return {"ok": True}
+        try:
+            async with httpx.AsyncClient(timeout=18) as client:
+                result = await client.post(f"{SPRING_API_BASE_URL}/api/v1/internal/telegram/admin-update",
+                                           headers={"X-ADMIN-PAYMENT-SECRET": ADMIN_PAYMENT_SECRET}, json=update)
+                if result.status_code != 200:
+                    raise HTTPException(503, "Admin navigation is temporarily unavailable")
+                return result.json()
+        except httpx.HTTPError as exc:
+            raise HTTPException(503, "Admin navigation is temporarily unavailable") from exc
+
+    admin_navigation = ADMIN_BOT_ENABLED and command_name(text) in {
+        "/start", "/help", "/status", "/payments", "/pending", "/review", "/stats", "/id", "/debug",
+    }
+    # Authorized operators may open the admin dashboard from their private chat.
+    # Merchant evidence and reconciliation commands remain restricted to configured groups.
+    private_admin = (chat.get("type") == "private" and chat_id == sender_id
+                     and sender_id in TELEGRAM_ALLOWED_ADMIN_IDS and not sender.get("is_bot"))
+    if admin_navigation:
+        if (private_admin or group_allowed(chat_id)) and sender_id in TELEGRAM_ALLOWED_ADMIN_IDS \
+                and not sender.get("is_bot"):
+            if command_name(text) in {"/id", "/debug"}:
+                await send_message(chat_id, f"Chat ID: {chat_id}\nSender ID: {sender_id}", message_id)
+            else:
+                await send_message(
+                    chat_id, "Open the authenticated Koupreng Admin Dashboard to review payments.", message_id
+                )
+        return {"ok": True}
+
     if not group_allowed(chat_id):
         logger.info("Ignoring Telegram update from a disallowed group")
         return {"ok": True}
 
-    logger.info(
-        "Received Telegram update is_bot=%s trusted_payment_bot=%s callback=%s",
-        sender.get("is_bot"),
-        trusted_payment_sender,
-        bool(callback_query_id),
-    )
-
-    if command_name(text) == "/start":
+    if not ADMIN_BOT_ENABLED and command_name(text) == "/start":
         import datetime as _dt
         first_name = str(sender.get("first_name") or "").strip()
         last_name  = str(sender.get("last_name")  or "").strip()
@@ -432,6 +522,10 @@ async def process_telegram_update(update: dict):
         await send_main_menu(chat_id)
         return {"ok": True}
 
+    if ADMIN_BOT_ENABLED and (callback_query_id or (
+            text.startswith("/") and command_name(text) not in {"/detect", "/confirm", "/paid"}
+    )):
+        return {"ok": True}
     if callback_query_id:
         await answer_callback_query(callback_query_id)
 
@@ -482,13 +576,11 @@ async def process_telegram_update(update: dict):
         )
         return {"ok": True}
 
-    if text.startswith("/paid"):
-        if chat_id not in TELEGRAM_ALLOWED_GROUP_IDS:
-            return {"ok": True}
-        if sender_id not in TELEGRAM_ALLOWED_ADMIN_IDS:
-            await send_message(chat_id, "You are not allowed to confirm payments.", message_id)
-            return {"ok": True}
-        await handle_paid_command(chat_id, message_id, text, sender_display)
+    if command_name(text) == "/paid":
+        if chat_id in TELEGRAM_ALLOWED_GROUP_IDS:
+            reply = ("Verify the official bank record in the Koupreng Admin Dashboard."
+                     if sender_id in TELEGRAM_ALLOWED_ADMIN_IDS else "You are not allowed to confirm payments.")
+            await send_message(chat_id, reply, message_id)
         return {"ok": True}
 
     if command_name(text) in {"/detect", "/confirm"}:
@@ -571,6 +663,10 @@ async def process_telegram_update(update: dict):
         detected_by=f"telegram-payway-bot:{sender_identity(username, sender_id)}",
         payment=payment,
         merchant_message=message,
+        direct_payway_alert=(
+            ADMIN_BOT_ENABLED and update.get("message") is message
+            and chat.get("type") in {"group", "supergroup"} and not message.get("edit_date")
+        ),
     )
     return {"ok": True}
 
@@ -600,6 +696,9 @@ def detect_amount(text: str) -> str | None:
 
 
 def parse_payment_alert(text: str) -> dict | None:
+    if len(text) > MAX_PAYMENT_ALERT_LENGTH:
+        return None
+
     order_match = ORDER_CODE_RE.search(text)
     amount_match = None
     for pattern in AMOUNT_PATTERNS:
@@ -660,7 +759,8 @@ def original_merchant_message(message: dict) -> bool:
         and sender.get("is_bot") is True
         and message.get("message_id")
         and not any(message.get(key) for key in (
-            "forward_origin", "forward_from", "forward_from_chat", "forward_date", "is_automatic_forward"
+            "forward_origin", "forward_from", "forward_from_chat", "forward_date", "is_automatic_forward",
+            "sender_chat", "via_bot", "via_business_bot"
         ))
     )
 
@@ -701,39 +801,6 @@ def command_name(text: str) -> str:
     return text.split(maxsplit=1)[0].split("@", 1)[0]
 
 
-async def handle_paid_command(chat_id: str, message_id: str, text: str, username: str):
-    parts = text.split()
-    if len(parts) < 3:
-        await send_message(chat_id, "Usage: /paid EVT260520001 0.01", message_id)
-        return
-    if len(parts) != 4:
-        await send_message(
-            chat_id, "Usage: /paid ORDER AMOUNT REAL_ABA_TRANSACTION_ID (record /detect first)", message_id
-        )
-        return
-
-    order_code = parts[1].upper()
-    try:
-        amount = str(Decimal(parts[2]))
-    except InvalidOperation:
-        await send_message(chat_id, "Invalid amount.", message_id)
-        return
-
-    result = await post_to_backend(
-        "/api/v1/internal/subscription-payments/confirm" if order_code.startswith("SUB")
-        else "/api/v1/internal/template-payments/confirm",
-        {
-            "orderCode": order_code,
-            "amount": amount,
-            "confirmedBy": username,
-            "itemType": "SUBSCRIPTION" if order_code.startswith("SUB") else "TEMPLATE",
-            "paywayTransactionId": parts[3],
-        },
-    )
-    require_backend_delivery(result)
-    await reply_from_backend(chat_id, message_id, result, success_prefix=f"Payment confirmed: {order_code}")
-
-
 async def handle_detect_message(
     chat_id: str,
     message_id: str,
@@ -744,6 +811,7 @@ async def handle_detect_message(
     payment: dict | None = None,
     evidence_message_id: str | None = None,
     merchant_message: dict | None = None,
+    direct_payway_alert: bool = False,
 ):
     payment = payment or parse_payment_alert(text)
     if not payment:
@@ -773,11 +841,11 @@ async def handle_detect_message(
         ),
     }
     subscription_payment = not payment.get("orderCode") or payment["orderCode"].startswith("SUB")
-    endpoint = (
-        "/api/v1/internal/subscription-payments/telegram-detect"
-        if subscription_payment
-        else "/api/v1/internal/template-payments/telegram-detect"
-    )
+    if subscription_payment:
+        operation = "payway-alert" if direct_payway_alert else "telegram-detect"
+        endpoint = f"/api/v1/internal/subscription-payments/{operation}"
+    else:
+        endpoint = "/api/v1/internal/template-payments/telegram-detect"
     result = await post_to_backend(endpoint, payload)
     require_backend_delivery(result)
     data = result.get("data") or {}
@@ -809,6 +877,10 @@ async def handle_detect_message(
 async def reply_for_subscription_detection(chat_id: str, message_id: str, result: dict, payment: dict):
     data = result.get("data") or {}
     status = data.get("status")
+    if TELEGRAM_EXPERIENCE_ENABLED:
+        notice = localized_payment_notice(data.get("orderCode"), status if result.get("ok") else "FAILED", payment)
+        await send_message(chat_id, notice, message_id)
+        return
     if result.get("ok") and status == "PAID":
         lines = [
             "✅ Subscription payment confirmed",
@@ -853,6 +925,8 @@ async def reply_for_subscription_detection(chat_id: str, message_id: str, result
 
 
 def payment_confirmed_reply(order_code: str, payment: dict) -> str:
+    if TELEGRAM_EXPERIENCE_ENABLED:
+        return localized_payment_notice(order_code, "PAID", payment)
     lines = [
         "✅ Payment confirmed automatically",
         f"Order: {order_code}",
@@ -864,6 +938,8 @@ def payment_confirmed_reply(order_code: str, payment: dict) -> str:
 
 
 def payment_pending_review_reply(order_code: str, payment: dict) -> str:
+    if TELEGRAM_EXPERIENCE_ENABLED:
+        return localized_payment_notice(order_code, "PAID_PENDING_REVIEW", payment)
     lines = [
         "⚠️ Payment detected but pending review",
         f"Order: {order_code}",
@@ -878,6 +954,25 @@ def append_payment_metadata(lines: list[str], payment: dict):
         lines.append(f"Trx ID: {payment['paywayTransactionId']}")
     if payment.get("paywayApprovalCode"):
         lines.append(f"APV: {payment['paywayApprovalCode']}")
+
+
+def localized_payment_notice(order_code: str | None, status: str | None, payment: dict) -> str:
+    labels = V71_CATALOG["locales"][TELEGRAM_GROUP_LOCALE]
+    state = V71_CATALOG["statusMap"].get(status, "unknown")
+    icons = V71_CATALOG["icons"]
+    lines = [labels["notification.payment.title"], "",
+             f"{icons['field.reference']} {labels['field.reference']}: {order_code or '—'}",
+             f"{icons.get('status.' + state, '')} {labels['field.status']}: {labels['status.' + state]}",
+             f"{icons['field.amount']} {labels['field.amount']}: "
+             f"{payment.get('currency', '—')} {payment.get('amount', '—')}"]
+    for key, field in [("paywayTransactionId", "field.transaction"), ("paywayApprovalCode", "field.apv")]:
+        if payment.get(key):
+            lines.append(f"{icons[field]} {labels[field]}: {payment[key]}")
+    if payment.get("payerAccountLast3"):
+        lines.append(f"{icons['field.payer']} {labels['field.payer']}: ***{payment['payerAccountLast3']}")
+    next_step = "payment.confirmedNext" if status in {"ACTIVE", "PAID", "VERIFIED"} else "payment.bankReview"
+    lines.extend(["", "🏦 " + labels[next_step]])
+    return "\n".join(lines)
 
 
 async def post_to_backend(path: str, payload: dict):
@@ -915,12 +1010,23 @@ async def reply_from_backend(chat_id: str, message_id: str, result: dict, succes
         await send_message(chat_id, f"Failed: {result.get('message')}", message_id)
 
 
-async def send_message(chat_id: str, text: str, reply_to_message_id: str | None = None):
+async def send_message(
+    chat_id: str,
+    text: str,
+    reply_to_message_id: str | None = None,
+    *,
+    parse_mode: str | None = None,
+    reply_markup: dict | None = None,
+):
     if not TELEGRAM_BOT_TOKEN:
         logger.warning("sendMessage skipped: TELEGRAM_BOT_TOKEN is empty")
         return False
     url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
     payload = {"chat_id": chat_id, "text": text}
+    if parse_mode:
+        payload["parse_mode"] = parse_mode
+    if reply_markup:
+        payload["reply_markup"] = reply_markup
     if reply_to_message_id:
         payload["reply_to_message_id"] = reply_to_message_id
         payload["allow_sending_without_reply"] = True

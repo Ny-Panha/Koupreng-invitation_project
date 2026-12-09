@@ -19,6 +19,8 @@ public class WishResponse {
     private Long guestId;
     private String guestName;
     private String message;
+    private boolean wishPublicConsent;
+    private boolean wishApproved;
     private Instant respondedAt;
 
     public static WishResponse from(Rsvp rsvp) {
@@ -28,6 +30,8 @@ public class WishResponse {
                 .guestId(guest == null ? null : guest.getId())
                 .guestName(guest == null ? null : guest.getGuestName())
                 .message(rsvp.getMessage())
+                .wishPublicConsent(rsvp.isWishPublicConsent())
+                .wishApproved(rsvp.isWishApproved())
                 .respondedAt(rsvp.getRespondedAt())
                 .build();
     }

@@ -43,6 +43,6 @@ public record ChangePasswordRequest(
     }
 
     private static String trimToNull(String value) {
-        return value == null || value.isBlank() ? null : value.trim();
+        return value == null || value.isBlank() ? null : value;
     }
 }

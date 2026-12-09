@@ -1,26 +1,46 @@
-import { AdminSkeleton } from '../shared/ui/AdminSkeleton';
-import { Suspense, useState, useEffect } from "react";
+import { AdminSkeleton } from "../shared/ui/AdminSkeleton";
+import { Suspense, useState, useEffect, useCallback } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import { Menu, Search } from "lucide-react";
 import AdminSidebar from "./components/AdminSidebar";
-import AdminHeader from "./components/AdminHeader";
 import { useAdminLanguage } from "../app/providers/AdminLanguageProvider";
+import { adminNavigation } from "./components/adminNavigation";
+import CommandPalette from "../shared/ui/CommandPalette";
+import { recordRecentRoute } from "../shared/utils/recentRoutes";
 import "./AdminLayout.css";
+
+const SIDEBAR_KEY = "koupreng.admin.sidebarCollapsed";
+const DENSITY_KEY = "koupreng.admin.density";
 
 export default function AdminLayout() {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const location = useLocation();
   const { lang } = useAdminLanguage();
+  const en = lang === "en";
+  const currentPage = adminNavigation(lang).find((item) =>
+    item.exact
+      ? location.pathname === item.to
+      : location.pathname === item.to || location.pathname.startsWith(`${item.to}/`)
+  );
 
-  useEffect(() => {
-    setIsMobileOpen(false);
-  }, [location.pathname]);
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      const saved = localStorage.getItem(SIDEBAR_KEY);
+      if (saved === "true" || saved === "false") return saved === "true";
+      return typeof window !== "undefined" && window.innerWidth >= 1024 && window.innerWidth < 1260;
+    } catch {
+      return false;
+    }
+  });
 
-  useEffect(() => {
-    // Dialog cleanup may restore its trigger; orient only actual route changes
-    // after that native close step. Locale/theme edits keep the user's focus.
-    const frame = requestAnimationFrame(() => document.getElementById('admin-main')?.focus({ preventScroll: true }));
-    return () => cancelAnimationFrame(frame);
-  }, [location.pathname]);
+  const [density, setDensity] = useState(() => {
+    try {
+      return localStorage.getItem(DENSITY_KEY) === "compact" ? "compact" : "comfortable";
+    } catch {
+      return "comfortable";
+    }
+  });
 
   const [isDark, setIsDark] = useState(() => {
     if (typeof window !== "undefined") {
@@ -30,61 +50,154 @@ export default function AdminLayout() {
   });
 
   useEffect(() => {
+    setIsMobileOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (currentPage?.label) {
+      recordRecentRoute(location.pathname, currentPage.label);
+    }
+  }, [location.pathname, currentPage?.label]);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() =>
+      document.getElementById("admin-main")?.focus({ preventScroll: true })
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [location.pathname]);
+
+  useEffect(() => {
     const root = window.document.documentElement;
     if (isDark) {
       root.classList.add("dark");
+      root.dataset.colorMode = "dark";
       localStorage.setItem("theme", "dark");
     } else {
       root.classList.remove("dark");
+      root.dataset.colorMode = "light";
       localStorage.setItem("theme", "light");
     }
   }, [isDark]);
 
   useEffect(() => {
+    window.document.documentElement.dataset.density = density;
+    try {
+      localStorage.setItem(DENSITY_KEY, density);
+    } catch {
+      // ignore
+    }
+  }, [density]);
+
+  useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 1024) {
         setIsMobileOpen(false);
+        try {
+          if (localStorage.getItem(SIDEBAR_KEY) === null) {
+            setCollapsed(window.innerWidth < 1260);
+          }
+        } catch {
+          // ignore
+        }
       }
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Tavola-style: with slim left floating dock (w-14, left-4), desktop padding is lg:pl-20
-  const sidebarPadding = "lg:pl-20";
+  useEffect(() => {
+    const handleShortcut = (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setIsPaletteOpen((value) => !value);
+      } else if (event.altKey && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === "t") {
+        const tag = event.target?.tagName;
+        if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+          event.preventDefault();
+          setIsDark((v) => !v);
+        }
+      }
+    };
+    document.addEventListener("keydown", handleShortcut);
+    return () => document.removeEventListener("keydown", handleShortcut);
+  }, []);
+
+  const toggleTheme = useCallback(() => setIsDark((v) => !v), []);
+  const toggleDensity = useCallback(
+    () => setDensity((v) => (v === "compact" ? "comfortable" : "compact")),
+    []
+  );
+  const toggleCollapse = useCallback(() => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_KEY, String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
 
   return (
-    <div className="admin-shell min-h-screen w-full overflow-x-hidden bg-background text-foreground">
-      <a className="admin-skip-link" href="#admin-main">{lang === "en" ? "Skip to content" : "រំលងទៅមាតិកា"}</a>
+    <div className={`admin-shell ${collapsed ? "is-sidebar-collapsed" : ""}`.trim()}>
+      <a className="admin-skip-link" href="#admin-main">
+        {en ? "Skip to content" : "រំលងទៅមាតិកា"}
+      </a>
 
-      {/* Modern Tavola-Style Left Floating Dock */}
       <AdminSidebar
         isMobileOpen={isMobileOpen}
-        onNavigate={() => {
-          if (window.innerWidth < 1024) setIsMobileOpen(false);
-        }}
+        onNavigate={() => setIsMobileOpen(false)}
+        collapsed={collapsed}
+        onToggleCollapse={toggleCollapse}
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
+        density={density}
+        onToggleDensity={toggleDensity}
+        onOpenPalette={() => setIsPaletteOpen(true)}
       />
 
-      {/* Main Content Area */}
-      <div
-        className={`${sidebarPadding} min-w-0 max-w-full transition-all duration-300 flex flex-col min-h-screen relative`}
-      >
-        <AdminHeader
-          onShowSidebar={() => setIsMobileOpen(!isMobileOpen)}
-          isMobileOpen={isMobileOpen}
-          isDark={isDark}
-          onToggleTheme={() => setIsDark(!isDark)}
-        />
-
-        <main id="admin-main" tabIndex={-1} className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div
-            key={location.pathname}
-            className="w-full max-w-full min-w-0 page-transition"
+      <main id="admin-main" tabIndex={-1} className="admin-main">
+        <div className="admin-context-bar">
+          <button
+            type="button"
+            className="admin-icon-button admin-mobile-toggle"
+            onClick={(event) => {
+              event.currentTarget.focus();
+              setIsMobileOpen((value) => !value);
+            }}
+            aria-label={en ? "Open navigation" : "បើកម៉ឺនុយ"}
+            aria-expanded={isMobileOpen}
+            aria-controls={isMobileOpen ? "admin-mobile-navigation" : undefined}
           >
-            <Suspense fallback={<AdminSkeleton />}><Outlet /></Suspense>
-          </div>
-        </main>
-      </div>
+            <Menu size={20} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            className="admin-icon-button admin-mobile-search"
+            onClick={() => setIsPaletteOpen(true)}
+            aria-label={en ? "Open command search" : "ស្វែងរករហ័ស"}
+          >
+            <Search size={18} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div key={location.pathname} className="min-w-0 ka-page-enter">
+          <Suspense fallback={<AdminSkeleton />}>
+            <Outlet />
+          </Suspense>
+        </div>
+      </main>
+
+      <CommandPalette
+        open={isPaletteOpen}
+        onClose={() => setIsPaletteOpen(false)}
+        isDark={isDark}
+        onToggleTheme={toggleTheme}
+        density={density}
+        onToggleDensity={toggleDensity}
+      />
     </div>
   );
 }

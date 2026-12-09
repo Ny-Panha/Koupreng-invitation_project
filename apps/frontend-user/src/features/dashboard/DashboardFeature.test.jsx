@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DashboardFeature from "./DashboardFeature";
@@ -125,25 +125,30 @@ describe("DashboardFeature Component", () => {
   });
 
   it("displays 4 authoritative metric cards with calculated statistics and subtitles", async () => {
-    renderDashboard();
+    const { container } = renderDashboard();
 
     await screen.findByRole("heading", { name: "Koupreng Grand Wedding" });
+    const metrics = within(container.querySelector(".overview-metrics"));
 
     // Total guests: 250
-    expect(screen.getByText("250")).toBeInTheDocument();
-    expect(screen.getByText("250 total invited")).toBeInTheDocument();
+    expect(metrics.getByText("250")).toBeInTheDocument();
+    expect(metrics.getByText("250 total invited")).toBeInTheDocument();
 
-    // Attending / Confirmed: 180 (72% response rate)
-    expect(screen.getByText("72% attending").closest("a")).toHaveTextContent("180");
-    expect(screen.getByText(/72% attending/)).toBeInTheDocument();
+    // The report counts RSVP rows and does not establish a guest conversion rate.
+    expect(metrics.getByText("Attending RSVPs").closest("a")).toHaveTextContent("180");
+    expect(metrics.queryByText(/72% attending/)).not.toBeInTheDocument();
 
     // Pending: 50
-    expect(screen.getAllByText("Awaiting reply")[0].closest("a")).toHaveTextContent("50");
-    expect(screen.getAllByText("Awaiting reply").length).toBeGreaterThan(0);
+    expect(metrics.getByText("Pending responses").closest("a")).toHaveTextContent("50");
 
     // Checked in: 90
-    expect(screen.getByText("90")).toBeInTheDocument();
-    expect(screen.getByText(/36% of guest records/)).toBeInTheDocument();
+    expect(metrics.getByText("90")).toBeInTheDocument();
+    expect(screen.getByText("Check-in progress is unavailable.")).toBeInTheDocument();
+
+    // Phase G: Dashboard analytics charts render real guest funnel and currency-separated USD comparison
+    expect(screen.getByRole("heading", { name: "Invitation reach & attendance" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Financial comparison (USD)" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Financial comparison (KHR)" })).not.toBeInTheDocument();
   });
 
   it("renders preparation checklist with completion progress", async () => {
@@ -190,5 +195,36 @@ describe("DashboardFeature Component", () => {
     expect(writeTextSpy).toHaveBeenCalledWith(
       expect.stringContaining("/w/dara-sophea-2026")
     );
+  });
+
+  it("distinguishes owner-recorded gifts from ABA PayWay and supports Khmer localization", async () => {
+    useLanguageStore.setState({ lang: "km" });
+    renderDashboard();
+
+    expect(await screen.findByRole("heading", { name: "Koupreng Grand Wedding" })).toBeInTheDocument();
+    expect(screen.getAllByText(/ចំណងដៃកត់ត្រា/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { name: "ការឆ្លើយតបរបស់ភ្ញៀវ" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "វឌ្ឍនភាពភ្ញៀវ និងការចូលរួម" })).toBeInTheDocument();
+  });
+
+  it("renders prioritized Command Center action items from real delivery and RSVP counts", async () => {
+    reportsApi.invitationDashboard.mockResolvedValue({
+      totalGuests: 100,
+      totalInvited: 100,
+      attending: 60,
+      declined: 5,
+      pending: 35,
+      deliverySent: 90,
+      deliveryFailed: 4,
+      openedCount: 72,
+    });
+    renderDashboard();
+
+    await screen.findByRole("heading", { name: "Koupreng Grand Wedding" });
+    expect(screen.getByRole("heading", { name: "Action center" })).toBeInTheDocument();
+    expect(screen.getByText("4 invitation deliveries failed")).toBeInTheDocument();
+    expect(screen.getByText("35 guests awaiting RSVP reply")).toBeInTheDocument();
+    expect(screen.getByText("90 sent")).toBeInTheDocument();
+    expect(screen.getByText("72 opened")).toBeInTheDocument();
   });
 });

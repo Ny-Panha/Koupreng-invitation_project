@@ -76,16 +76,16 @@
 
 :root[data-color-mode="dark"] .event-create,
 .dark .event-create {
-  --ws-gold: #c59b4e;
-  --ws-gold-dark: #dfb76c;
-  --ws-gold-light: #2c2518;
-  --ws-surface: #1e2420;
-  --ws-canvas: #141815;
-  --ws-border: #2d3830;
-  --ws-border-strong: #3f4e44;
-  --ws-ink: #f0ede6;
-  --ws-muted: #9eb0a4;
-  --ws-emerald: #91c5a4;
+  --ws-gold: var(--ui-theme-gold);
+  --ws-gold-dark: var(--ui-theme-action-hover);
+  --ws-gold-light: var(--ui-theme-gold-soft);
+  --ws-surface: var(--ui-theme-surface);
+  --ws-canvas: var(--ui-theme-canvas);
+  --ws-border: var(--ui-theme-border);
+  --ws-border-strong: var(--ui-theme-control-border);
+  --ws-ink: var(--ui-theme-ink);
+  --ws-muted: var(--ui-theme-muted);
+  --ws-emerald: var(--ui-theme-action);
   color-scheme: dark;
 }
 
@@ -128,12 +128,12 @@
    Modern Accessible Multi-Step Progress Stepper
    ========================================================================== */
 .event-wizard-stepper-wrap {
-  margin-bottom: 28px;
+  margin-bottom: 24px;
   background: var(--ws-surface);
   border: 1px solid var(--ws-border);
-  border-radius: 18px;
+  border-radius: 14px;
   padding: 16px 20px;
-  box-shadow: 0 2px 10px rgba(31, 43, 36, 0.03);
+  box-shadow: none;
 }
 
 .event-wizard-stepper-inner {
@@ -217,8 +217,8 @@
 }
 
 .event-wizard-step-btn.is-active .event-wizard-step-num {
-  background: var(--ws-gold);
-  color: #ffffff;
+  background: var(--ui-theme-action);
+  color: var(--ui-theme-on-action);
 }
 
 .event-wizard-step-btn.is-completed .event-wizard-step-num {
@@ -545,8 +545,13 @@
 }
 
 .event-template-grid--selected .event-template-card img {
-  height: 168px;
+  height: 184px;
   object-position: top;
+}
+
+.event-template-grid--selected .event-template-stage {
+  aspect-ratio: 3 / 4;
+  height: auto;
 }
 
 .event-template-grid--selected .event-template-content {
@@ -584,6 +589,30 @@
   height: 190px;
   object-fit: cover;
   background: #f9f4ea;
+}
+
+.event-template-stage {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  height: auto;
+  overflow: hidden;
+  background: #f9f4ea;
+  border-bottom: 1px solid rgba(140, 102, 40, 0.14);
+}
+
+.event-template-stage > * {
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 560px) {
+  .event-template-grid--selected .event-template-card {
+    grid-template-columns: 1fr;
+  }
+  .event-template-grid--selected .event-template-stage {
+    aspect-ratio: 3 / 4;
+    height: auto;
+  }
 }
 
 .event-template-content {
@@ -913,6 +942,10 @@
   margin-bottom: 16px;
 }
 
+.event-retry-banner > .workspace-button {
+  margin-block-start: 8px;
+}
+
 /* Actions Bar */
 .event-create-final {
   padding: 8px 0;
@@ -956,12 +989,80 @@
 /* Sticky Summary Card (Desktop) */
 .event-create-summary {
   position: sticky;
-  top: 120px;
-  padding: 24px;
+  top: calc(var(--host-nav-offset, 68px) + 18px);
+  padding: 22px;
   border: 1px solid var(--ws-border);
   border-radius: 16px;
-  background: white;
-  box-shadow: 0 4px 20px rgba(31, 43, 36, 0.04);
+  background: var(--ws-surface);
+  box-shadow: var(--ui-theme-shadow, 0 8px 28px rgba(31, 43, 36, 0.05));
+}
+
+.event-create-specimen {
+  margin: 14px 0 18px;
+  border: 1px solid color-mix(in srgb, var(--ws-gold, #c3a26b) 42%, var(--ws-border));
+  border-radius: 12px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #173128 0%, #10231c 100%);
+  color: #f8f5ee;
+}
+
+.event-specimen-media {
+  position: relative;
+  height: 156px;
+  background: radial-gradient(circle at 50% 35%, rgba(216, 184, 117, 0.18), rgba(16, 35, 28, 0.92));
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(216, 184, 117, 0.25);
+}
+
+.event-specimen-media img,
+.event-specimen-media > :not(.event-specimen-monogram) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.event-specimen-monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: auto;
+  min-width: 72px;
+  padding: 10px 18px;
+  border-radius: 9999px;
+  border: 1px solid rgba(216, 184, 117, 0.45);
+  color: #edd18a;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.event-specimen-caption {
+  padding: 12px 14px;
+  display: grid;
+  gap: 3px;
+}
+
+.event-specimen-caption strong {
+  font-size: 14.5px;
+  font-weight: 650;
+  color: #fdfaf3;
+  line-height: 1.45;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.event-specimen-caption span {
+  font-size: 12px;
+  color: rgba(247, 244, 236, 0.78);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .event-create-summary h2 {
@@ -1237,4 +1338,30 @@
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* Obsidian x Champagne Gold dark treatment for onboarding primary actions. */
+:root[data-color-mode="dark"] .event-create :is(.event-step-nav-btn.next, .event-mobile-nav-btn.create, .event-mobile-nav-btn.next, .event-create-actions .workspace-button.primary),
+.dark .event-create :is(.event-step-nav-btn.next, .event-mobile-nav-btn.create, .event-mobile-nav-btn.next, .event-create-actions .workspace-button.primary) {
+  background: var(--ui-theme-action);
+  border-color: var(--ui-theme-action);
+  color: var(--ui-theme-on-action);
+  box-shadow: none;
+}
+
+:root[data-color-mode="dark"] .event-create :is(.event-step-nav-btn.next, .event-create-actions .workspace-button.primary):hover:not(:disabled),
+.dark .event-create :is(.event-step-nav-btn.next, .event-create-actions .workspace-button.primary):hover:not(:disabled) {
+  background: var(--ui-theme-action-hover);
+  border-color: var(--ui-theme-action-hover);
+  box-shadow: none;
+}
+
+:root[data-color-mode="dark"] .event-create .event-wizard-progress-bar,
+.dark .event-create .event-wizard-progress-bar {
+  background: linear-gradient(90deg, var(--ui-theme-gold) 0%, var(--ui-theme-action) 100%);
+}
+
+:root[data-color-mode="dark"] .event-create :is(.event-create-back),
+.dark .event-create :is(.event-create-back) {
+  color: var(--ui-theme-gold);
 }

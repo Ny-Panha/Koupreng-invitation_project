@@ -70,7 +70,7 @@ describe("InvitationCheckInPage Feature", () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Dara & Sophea Wedding");
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Check-in");
       expect(screen.getByText("Total guests")).toBeInTheDocument();
       expect(screen.getAllByText("Sok Dara").length).toBeGreaterThanOrEqual(1);
       expect(screen.getByText("Keo Sophea")).toBeInTheDocument();

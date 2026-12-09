@@ -50,7 +50,7 @@ describe("EventsFeature View Modes & Period Filters", () => {
       </MemoryRouter>
     );
 
-    expect(await screen.findByText("Upcoming Royal Wedding")).toBeInTheDocument();
+    expect(await screen.findByText("Upcoming Royal Wedding", { selector: ".event-card-title" })).toBeInTheDocument();
 
     const listBtn = screen.getByRole("button", { name: "List view" });
     const calBtn = screen.getByRole("button", { name: "Calendar view" });
@@ -70,7 +70,7 @@ describe("EventsFeature View Modes & Period Filters", () => {
       </MemoryRouter>
     );
 
-    await screen.findByText("Upcoming Royal Wedding");
+    await screen.findByText("Upcoming Royal Wedding", { selector: ".event-card-title" });
 
     const calBtn = screen.getByRole("button", { name: "Calendar view" });
     fireEvent.click(calBtn);
@@ -82,7 +82,7 @@ describe("EventsFeature View Modes & Period Filters", () => {
   it('uses the visible Khmer list label as its accessible name', async () => {
     useLanguageStore.setState({ lang: 'km' });
     render(<MemoryRouter initialEntries={['/app/events']}><EventsFeature /></MemoryRouter>);
-    await screen.findByText('Upcoming Royal Wedding');
+    await screen.findByText('Upcoming Royal Wedding', { selector: ".event-card-title" });
     const list = screen.getByRole('button', { name: 'បញ្ជី', exact: true });
     expect(list).toHaveAttribute('aria-pressed', 'true');
   });
@@ -94,16 +94,16 @@ describe("EventsFeature View Modes & Period Filters", () => {
       </MemoryRouter>
     );
 
-    await screen.findByText("Upcoming Royal Wedding");
-    expect(screen.getByText("Completed Anniversary Gala")).toBeInTheDocument();
+    await screen.findByText("Upcoming Royal Wedding", { selector: ".event-card-title" });
+    expect(screen.getByText("Completed Anniversary Gala", { selector: ".event-card-title" })).toBeInTheDocument();
 
     // Click "Upcoming" tab
     const upcomingTab = screen.getByRole("button", { name: "Upcoming" });
     fireEvent.click(upcomingTab);
 
     await waitFor(() => {
-      expect(screen.getByText("Upcoming Royal Wedding")).toBeInTheDocument();
-      expect(screen.queryByText("Completed Anniversary Gala")).not.toBeInTheDocument();
+      expect(screen.getByText("Upcoming Royal Wedding", { selector: ".event-card-title" })).toBeInTheDocument();
+      expect(screen.queryByText("Completed Anniversary Gala", { selector: ".event-card-title" })).not.toBeInTheDocument();
     });
 
     // Click "Past" tab
@@ -111,8 +111,8 @@ describe("EventsFeature View Modes & Period Filters", () => {
     fireEvent.click(pastTab);
 
     await waitFor(() => {
-      expect(screen.queryByText("Upcoming Royal Wedding")).not.toBeInTheDocument();
-      expect(screen.getByText("Completed Anniversary Gala")).toBeInTheDocument();
+      expect(screen.queryByText("Upcoming Royal Wedding", { selector: ".event-card-title" })).not.toBeInTheDocument();
+      expect(screen.getByText("Completed Anniversary Gala", { selector: ".event-card-title" })).toBeInTheDocument();
     });
 
     // Click "All" tab
@@ -120,8 +120,8 @@ describe("EventsFeature View Modes & Period Filters", () => {
     fireEvent.click(allTab);
 
     await waitFor(() => {
-      expect(screen.getByText("Upcoming Royal Wedding")).toBeInTheDocument();
-      expect(screen.getByText("Completed Anniversary Gala")).toBeInTheDocument();
+      expect(screen.getByText("Upcoming Royal Wedding", { selector: ".event-card-title" })).toBeInTheDocument();
+      expect(screen.getByText("Completed Anniversary Gala", { selector: ".event-card-title" })).toBeInTheDocument();
     });
   });
 });

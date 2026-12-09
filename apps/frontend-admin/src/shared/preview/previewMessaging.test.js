@@ -37,4 +37,21 @@ describe("FE-010 admin preview boundary", () => {
     expect(isTrustedPreviewReply({ ...event, data: { ...event.data, sessionId: "other-preview-session-1234567890" } }, iframe, sessionId)).toBe(false);
     expect(isTrustedPreviewReply({ ...event, data: { type: "SELECT_TARGET_ELEMENT", elementId: {}, sessionId } }, iframe, sessionId)).toBe(false);
   });
+
+  it("measures only a valid selection and accepts bounded dimensions from the same preview", () => {
+    const source = { postMessage: vi.fn() };
+    const iframe = { src: "https://user.example/templates/creative-canvas/preview", contentWindow: source };
+    const message = { type: "MEASURE_CREATIVE_SELECTION", elementId: "heading-1" };
+    expect(postIframePreview(iframe, sessionId, message)).toBe(true);
+    expect(source.postMessage).toHaveBeenCalledWith({ ...message, sessionId }, "https://user.example");
+    expect(postIframePreview(iframe, sessionId, { ...message, elementId: "article div" })).toBe(false);
+    expect(postIframePreview({ ...iframe, src: "https://user.example/templates/default/preview" }, sessionId, message)).toBe(false);
+    const event = { source, origin: "https://user.example", data: {
+      type: "CREATIVE_SELECTION_SIZE", elementId: "heading-1", width: 390, height: 50, sessionId,
+    } };
+    expect(isTrustedPreviewReply(event, iframe, sessionId)).toBe(true);
+    expect(isTrustedPreviewReply({ ...event, source: {} }, iframe, sessionId)).toBe(false);
+    expect(isTrustedPreviewReply({ ...event, data: { ...event.data, width: Infinity } }, iframe, sessionId)).toBe(false);
+    expect(isTrustedPreviewReply({ ...event, data: { ...event.data, extra: true } }, iframe, sessionId)).toBe(false);
+  });
 });
