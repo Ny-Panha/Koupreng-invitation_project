@@ -126,7 +126,7 @@ function DemoDevice({
       </div>
 
       {!large && (
-        <div className="public-demo-switcher" role="group" aria-label={copy("ជ្រើសរើសគំរូសំបុត្រអញ្ជើញ", "Switch hero invitation preview")}>
+        <div className="public-demo-switcher" role="group" aria-label={copy("ជ្រើសរើសគំរូធៀបអញ្ជើញ", "Switch hero invitation preview")}>
           {HERO_SHOWCASE_TEMPLATES.map((item) => {
             const activeItem = item.id === selected.id;
             return (

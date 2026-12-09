@@ -17,8 +17,8 @@
   display: inline-block;
   overflow: hidden;
   vertical-align: bottom;
-  padding-block: 0.08em;
-  margin-block: -0.08em;
+  padding-block: 0.34em;
+  margin-block: -0.34em;
 }
 
 .rb-word-span {

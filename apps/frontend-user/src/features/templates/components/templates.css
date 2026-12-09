@@ -1504,6 +1504,13 @@
     box-shadow: 0 22px 44px -24px rgba(24, 34, 28, 0.28);
     transform: translateY(-3px);
   }
+  :root[data-color-mode="dark"] .kp-public-catalog .kp-design-card.tp-card:hover {
+    border-color: var(--ui-theme-gold, #d8b875);
+    box-shadow: 0 24px 48px -22px rgba(0, 0, 0, 0.85);
+  }
+}
+.kp-public-catalog :is(.tp-price-pill, .tp-category-buttons button, .kp-design-card .kp-action-preview):active:not(:disabled) {
+  transform: scale(0.97);
 }
 :root[data-color-mode="dark"] .kp-public-catalog .kp-design-card.tp-card {
   background: var(--ui-theme-surface, #141414);
@@ -1532,7 +1539,7 @@
 
 .kp-public-catalog[lang="km"] .tp-title {
   font-family: "Noto Serif Khmer", "Kantumruy Pro", var(--kp-font, serif);
-  line-height: 1.52;
+  line-height: 1.56;
 }
 
 .tp-header-stats {

@@ -1828,6 +1828,9 @@
     box-shadow: 0 12px 28px -18px rgba(24, 34, 28, 0.22);
   }
 }
+:root[data-color-mode="dark"] .kp-pricing-card:not(.kp-pricing-card--featured):hover {
+  box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.65);
+}
 .kp-pricing-card--featured {
   background: #173128;
   border-color: rgba(216, 184, 117, 0.45);
@@ -1955,7 +1958,11 @@
   .kp-pillar-card:hover {
     border-color: var(--kp-gold);
     transform: translateY(-2px);
+    box-shadow: 0 14px 32px -22px rgba(24, 34, 28, 0.22);
   }
+}
+:root[data-color-mode="dark"] .kp-pillar-card:hover {
+  box-shadow: 0 16px 36px -22px rgba(0, 0, 0, 0.68);
 }
 .kp-pillar-head {
   display: flex;
@@ -2003,6 +2010,7 @@
 @media (hover: hover) and (pointer: fine) {
   .kp-journey-card:hover {
     border-color: var(--kp-gold);
+    transform: translateY(-2px);
   }
 }
 .kp-journey-top {

@@ -16,8 +16,8 @@
 .kp-page-section { max-width: 1200px; margin: 0 auto; padding-bottom: 72px; }
 .kp-page-section-head { margin-bottom: 28px; }
 .kp-page-section-head p { margin-top: 12px; color: var(--kp-muted); }
-.kp-price-factors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
-.kp-price-factors article { padding: 24px 0 24px 24px; border-left: 2px solid var(--kp-gold); }
+.kp-price-factors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.kp-price-factors article:not(.kokonut-bento) { padding: 24px 0 24px 24px; border-left: 2px solid var(--kp-gold); }
 .kp-price-factors svg { color: var(--kp-brand); margin-bottom: 16px; }
 .kp-price-factors h3 { font: 600 18px/1.6 var(--kp-font); margin: 0 0 12px; }
 .kp-price-factors p { color: var(--kp-muted); font: 400 16px/1.75 var(--kp-font); margin: 0; }
@@ -98,6 +98,13 @@
 .kp-compare-table table { width: 100%; border-collapse: collapse; background: var(--kp-surface); text-align: start; font-size: 15px; }
 .kp-compare-table th, .kp-compare-table td { padding: 20px; border-bottom: 1px solid var(--kp-border); vertical-align: middle; min-width: 160px; }
 .kp-compare-table th { font-weight: 550; }
+.kp-compare-table tbody tr { transition: background-color 150ms var(--kp-ease, ease); }
+@media (hover: hover) and (pointer: fine) {
+  .kp-compare-table tbody tr:hover td,
+  .kp-compare-table tbody tr:hover th { background: color-mix(in srgb, var(--kp-paper) 55%, var(--kp-surface)); }
+  :root[data-color-mode="dark"] .kp-compare-table tbody tr:hover td,
+  :root[data-color-mode="dark"] .kp-compare-table tbody tr:hover th { background: color-mix(in srgb, var(--ui-theme-subtle) 85%, var(--ui-theme-surface)); }
+}
 .kp-compare-table thead { background: var(--kp-surface-soft); }
 .kp-compare-table td > span { display: inline-flex; align-items: center; gap: 8px; }
 .kp-compare-table td svg { flex: none; }

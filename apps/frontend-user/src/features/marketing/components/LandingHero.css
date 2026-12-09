@@ -102,7 +102,7 @@
   font-family: "Noto Serif Khmer", "Kantumruy Pro", var(--kp-font, serif);
   font-size: clamp(30px, 3.6vw, 50px);
   font-weight: 600;
-  line-height: 1.58;
+  line-height: 1.62;
   letter-spacing: 0;
 }
 
@@ -207,6 +207,16 @@
   box-shadow:
     0 28px 64px -32px rgba(24, 34, 28, 0.24),
     inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  transition: border-color 240ms var(--kp-ease, ease), box-shadow 240ms var(--kp-ease, ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kp-hero-stage-card:hover {
+    border-color: color-mix(in srgb, var(--kp-gold) 52%, var(--kp-border));
+    box-shadow:
+      0 34px 72px -30px rgba(24, 34, 28, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
 }
 
 :root[data-color-mode="dark"] .kp-hero-stage-card {
