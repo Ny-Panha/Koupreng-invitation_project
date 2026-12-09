@@ -206,4 +206,25 @@ describe("DashboardFeature Component", () => {
     expect(screen.getByRole("heading", { name: "ការឆ្លើយតបរបស់ភ្ញៀវ" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "វឌ្ឍនភាពភ្ញៀវ និងការចូលរួម" })).toBeInTheDocument();
   });
+
+  it("renders prioritized Command Center action items from real delivery and RSVP counts", async () => {
+    reportsApi.invitationDashboard.mockResolvedValue({
+      totalGuests: 100,
+      totalInvited: 100,
+      attending: 60,
+      declined: 5,
+      pending: 35,
+      deliverySent: 90,
+      deliveryFailed: 4,
+      openedCount: 72,
+    });
+    renderDashboard();
+
+    await screen.findByRole("heading", { name: "Koupreng Grand Wedding" });
+    expect(screen.getByRole("heading", { name: "Action center" })).toBeInTheDocument();
+    expect(screen.getByText("4 invitation deliveries failed")).toBeInTheDocument();
+    expect(screen.getByText("35 guests awaiting RSVP reply")).toBeInTheDocument();
+    expect(screen.getByText("90 sent")).toBeInTheDocument();
+    expect(screen.getByText("72 opened")).toBeInTheDocument();
+  });
 });

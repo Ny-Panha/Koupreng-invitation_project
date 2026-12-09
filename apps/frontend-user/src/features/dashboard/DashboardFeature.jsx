@@ -187,10 +187,11 @@ export default function DashboardFeature() {
   const publicationStatus = eventStatus(invitation, english);
   const preparation = [
     { done: Boolean(invitation?.title && stats.eventDate && stats.venue && invitation?.eventTime), module: "settings", title: label("Complete event details", "បំពេញព័ត៌មានកម្មវិធី") },
-    { done: Boolean(invitation?.templateId || invitation?.templateCode), module: "invitation", title: label("Choose your invitation", "ជ្រើសរើសសំបុត្រអញ្ជើញ") },
+    { done: Boolean(invitation?.templateId || invitation?.templateCode), module: "invitation", title: label("Choose your invitation", "ជ្រើសរើសធៀបអញ្ជើញ") },
     { done: stats.status === "PUBLISHED", module: "invitation", title: label("Review and publish", "ពិនិត្យ និងផ្សព្វផ្សាយ") },
     { done: stats.guestTotal > 0, module: "guests", title: label("Add your guests", "បន្ថែមបញ្ជីភ្ញៀវ") },
-    { done: Number(state.dashboard?.deliverySent) > 0, module: "delivery", title: label("Send invitations", "ផ្ញើសំបុត្រអញ្ជើញ") },
+    { done: Number(state.dashboard?.deliverySent) > 0, module: "delivery", title: label("Send invitations", "ផ្ញើធៀបអញ្ជើញ") },
+    { done: stats.hasBudget, module: "budget", title: label("Set event budget", "រៀបចំគម្រោងថវិកា") },
   ];
   const nextStep = preparation.find(step => !step.done);
   const primaryAction = stats.status === "PUBLISHED"
@@ -198,8 +199,53 @@ export default function DashboardFeature() {
       ? { module: "guests", title: label("Add your guests", "បន្ថែមបញ្ជីភ្ញៀវ") }
       : Number(state.dashboard?.deliverySent) > 0
         ? { module: "rsvp", title: label("Track responses", "តាមដានការឆ្លើយតប") }
-        : { module: "delivery", title: label("Share invitations", "ចែករំលែកសំបុត្រអញ្ជើញ") }
+        : { module: "delivery", title: label("Share invitations", "ចែករំលែកធៀបអញ្ជើញ") }
     : nextStep || { module: "invitation", title: label("Continue editing", "បន្តកែសម្រួល") };
+
+  const deliveryFailedCount = Number(state.dashboard?.deliveryFailed) || 0;
+  const deliverySentCount = Number(state.dashboard?.deliverySent) || 0;
+  const openedCount = Number(state.dashboard?.openedCount) || 0;
+  const priorityActions = [];
+  if (stats.status !== "PUBLISHED") {
+    priorityActions.push({
+      id: "publish",
+      tone: "warning",
+      module: "invitation",
+      title: label("Invitation is still in draft", "ធៀបអញ្ជើញស្ថិតក្នុងសេចក្ដីព្រាងនៅឡើយ"),
+      detail: label("Publish when your schedule and venue are ready so guests can open and RSVP.", "ផ្សព្វផ្សាយនៅពេលព័ត៌មានកម្មវិធីរួចរាល់ ដើម្បីឱ្យភ្ញៀវបើកមើល និងឆ្លើយតប។"),
+      cta: label("Open Studio", "បើកស្ទូឌីយោ"),
+    });
+  }
+  if (deliveryFailedCount > 0) {
+    priorityActions.push({
+      id: "delivery-failed",
+      tone: "danger",
+      module: "delivery",
+      title: label(`${deliveryFailedCount} invitation deliveries failed`, `ការផ្ញើធៀបចំនួន ${deliveryFailedCount} មិនបានសម្រេច`),
+      detail: label("Review guest contacts and resend failed invitations.", "ពិនិត្យព័ត៌មានទំនាក់ទំនងភ្ញៀវ និងផ្ញើម្ដងទៀត។"),
+      cta: label("Review delivery", "ពិនិត្យការផ្ញើ"),
+    });
+  }
+  if (stats.rsvpPending != null && stats.rsvpPending > 0) {
+    priorityActions.push({
+      id: "pending-rsvp",
+      tone: "info",
+      module: "rsvp",
+      title: label(`${stats.rsvpPending} guests awaiting RSVP reply`, `ភ្ញៀវ ${stats.rsvpPending} នាក់មិនទាន់ឆ្លើយតប`),
+      detail: label("Send polite follow-up reminders or update confirmed attendees.", "តាមដាន ឬផ្ញើសាររំលឹកដោយគួរសមទៅកាន់ភ្ញៀវដែលមិនទាន់ឆ្លើយតប។"),
+      cta: label("Follow up", "តាមដានភ្ញៀវ"),
+    });
+  }
+  if (stats.guestTotal === 0) {
+    priorityActions.push({
+      id: "add-guests",
+      tone: "neutral",
+      module: "guests",
+      title: label("Guest list is empty", "មិនទាន់មានបញ្ជីភ្ញៀវ"),
+      detail: label("Import contacts or add guests to generate personal links and QR passes.", "បន្ថែម ឬនាំចូលបញ្ជីភ្ញៀវ ដើម្បីបង្កើតតំណផ្ទាល់ខ្លួន និងកូដ QR។"),
+      cta: label("Add guests", "បន្ថែមភ្ញៀវ"),
+    });
+  }
 
   const countdownTarget = stats.eventDate
     ? Date.parse(`${String(stats.eventDate).slice(0, 10)}T${invitation?.eventTime || "23:59:59"}`)
@@ -217,7 +263,7 @@ export default function DashboardFeature() {
     if (!slug) return;
     const url = `${window.location.origin}/w/${slug}`;
     try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 2200); }
-    catch { setActionError(label("Could not copy the invitation link. Please try again.", "មិនអាចចម្លងតំណសំបុត្រអញ្ជើញបានទេ។ សូមព្យាយាមម្ដងទៀត។")); }
+    catch { setActionError(label("Could not copy the invitation link. Please try again.", "មិនអាចចម្លងតំណធៀបអញ្ជើញបានទេ។ សូមព្យាយាមម្ដងទៀត។")); }
   };
 
   const handlePublishToggle = async () => {
@@ -322,7 +368,7 @@ export default function DashboardFeature() {
           <div className="overview-publication">
             {stats.status === "PUBLISHED" ? (
               <button type="button" className="workspace-button" onClick={handlePublishToggle} disabled={publishing}>
-                {publishing ? label("Updating…", "កំពុងកែប្រែ…") : label("Unpublish invitation", "ផ្អាកផ្សាយសំបុត្រអញ្ជើញ")}
+                {publishing ? label("Updating…", "កំពុងកែប្រែ…") : label("Unpublish invitation", "ផ្អាកផ្សាយធៀបអញ្ជើញ")}
               </button>
             ) : (
               <Link className="workspace-button" to={eventPath(stats.id, "invitation")}>
@@ -403,6 +449,35 @@ export default function DashboardFeature() {
         </Link>
       )}
     </section>}
+    {(priorityActions.length > 0 || deliverySentCount > 0 || openedCount > 0) && (
+      <section className="workspace-section overview-priority-center" aria-label={label("Command center actions", "មជ្ឈមណ្ឌលសកម្មភាពសំខាន់ៗ")}>
+        <div className="workspace-section-heading">
+          <h2>{label("Action center", "សកម្មភាពអាទិភាព")}</h2>
+          {(deliverySentCount > 0 || openedCount > 0) && (
+            <div className="overview-delivery-pills">
+              <span>{label(`${deliverySentCount} sent`, `បានផ្ញើ ${deliverySentCount}`)}</span>
+              <span>{label(`${openedCount} opened`, `បានបើកមើល ${openedCount}`)}</span>
+            </div>
+          )}
+        </div>
+        {priorityActions.length > 0 && (
+          <ul className="overview-priority-list">
+            {priorityActions.map((item) => (
+              <li key={item.id} className={`overview-priority-item tone-${item.tone}`}>
+                <div className="overview-priority-copy">
+                  <strong>{item.title}</strong>
+                  <p>{item.detail}</p>
+                </div>
+                <Link className="workspace-button" to={eventPath(stats.id, item.module)}>
+                  {item.cta}
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    )}
     <AttendanceTrendCard eventId={stats.id} access={workspace?.access} en={english} />
     <RsvpComposition dashboard={state.dashboard} en={english} eventId={stats.id} />
     <CheckInProgress summary={state.checkInSummary} en={english} eventId={stats.id} />
@@ -428,7 +503,7 @@ export default function DashboardFeature() {
         <h2>{label("Plan the event day", "រៀបចំថ្ងៃកម្មវិធី")}</h2>
         <div className="overview-tool-grid">
           {[
-            ["delivery", Send, label("Delivery", "ការផ្ញើសំបុត្រអញ្ជើញ")],
+            ["delivery", Send, label("Delivery", "ការផ្ញើធៀបអញ្ជើញ")],
             ["tickets/design", Palette, label("Digital tickets", "កាតឌីជីថល")],
             ["check-in", ScanLine, label("Check-in", "កត់ត្រាវត្តមាន")],
             ["seating", Users, label("Seating", "រៀបកៅអី")],
