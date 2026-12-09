@@ -10,7 +10,8 @@ RUN groupadd --system koupreng \
     && useradd --system --gid koupreng --home-dir /app koupreng
 COPY requirements.txt ./
 RUN python -m pip install --disable-pip-version-check -r requirements.txt
-COPY --chown=koupreng:koupreng main.py ./
+COPY --chown=koupreng:koupreng main.py start.py ./
+COPY --chown=koupreng:koupreng v71 ./v71
 
 USER koupreng
 EXPOSE 8000

@@ -37,11 +37,11 @@ projects:
               - key: CLIENT_ADDRESS_FORWARDED_HEADERS_ENABLED
                 value: "true"
               - key: CORS_ALLOWED_ORIGINS
-                value: https://koupreng-frontend-user.onrender.com,https://koupreng-frontend-admin.onrender.com
+                value: https://koupreng-frontend-user-wuqg.onrender.com,https://koupreng-frontend-admin-wuqg.onrender.com
               - key: FRONTEND_BASE_URL
-                value: https://koupreng-frontend-user.onrender.com
+                value: https://koupreng-frontend-user-wuqg.onrender.com
               - key: TELEGRAM_BOT_INTERNAL_URL
-                value: https://koupreng-telegram-bot.onrender.com
+                value: https://koupreng-telegram-bot-wuqg.onrender.com
               - key: TELEGRAM_BOT_TOKEN
                 sync: false
               - key: TELEGRAM_BOT_USERNAME
@@ -59,18 +59,22 @@ projects:
               - key: VITE_API_URL
                 value: /api
               - key: VITE_PUBLIC_APP_URL
-                value: https://koupreng-frontend-user.onrender.com
+                value: https://koupreng-frontend-user-wuqg.onrender.com
               - key: VITE_GOOGLE_CLIENT_ID
                 sync: false
               - key: VITE_TELEGRAM_BOT_USERNAME
                 sync: false
+              - key: VITE_TELEGRAM_BOT_ID
+                sync: false
+              - key: VITE_TELEGRAM_CLIENT_ID
+                sync: false
             routes:
               - type: rewrite
                 source: /api/*
-                destination: https://koupreng-backend.onrender.com/api/*
+                destination: https://koupreng-backend-wuqg.onrender.com/api/*
               - type: rewrite
                 source: /uploads/*
-                destination: https://koupreng-backend.onrender.com/uploads/*
+                destination: https://koupreng-backend-wuqg.onrender.com/uploads/*
               - type: rewrite
                 source: /*
                 destination: /index.html
@@ -85,14 +89,14 @@ projects:
               - key: VITE_API_URL
                 value: /api
               - key: VITE_USER_APP_URL
-                value: https://koupreng-frontend-user.onrender.com
+                value: https://koupreng-frontend-user-wuqg.onrender.com
             routes:
               - type: rewrite
                 source: /api/*
-                destination: https://koupreng-backend.onrender.com/api/*
+                destination: https://koupreng-backend-wuqg.onrender.com/api/*
               - type: rewrite
                 source: /uploads/*
-                destination: https://koupreng-backend.onrender.com/uploads/*
+                destination: https://koupreng-backend-wuqg.onrender.com/uploads/*
               - type: rewrite
                 source: /*
                 destination: /index.html
@@ -110,9 +114,9 @@ projects:
               - key: PORT
                 value: "8000"
               - key: SPRING_API_BASE_URL
-                value: https://koupreng-backend.onrender.com
+                value: https://koupreng-backend-wuqg.onrender.com
               - key: FRONTEND_BASE_URL
-                value: https://koupreng-frontend-user.onrender.com
+                value: https://koupreng-frontend-user-wuqg.onrender.com
               - key: TELEGRAM_BOT_TOKEN
                 sync: false
               - key: ADMIN_PAYMENT_SECRET
