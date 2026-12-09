@@ -7,7 +7,7 @@ export default function GiftRecordForm({ gifts, guestOptions, form, editingId, u
   const en = lang === 'en';
   const label = (key, fallback) => t ? t(key) : fallback;
   return <CrudDialog title={editingId ? (en ? 'Edit gift record' : 'កែប្រែកំណត់ត្រាចំណងដៃ') : (en ? 'Record a gift' : 'កត់ត្រាចំណងដៃ')}
-    subtitle={en ? 'Record the amount received. USD and KHR stay in separate ledgers.' : 'កត់ត្រាប្រាក់ដែលបានទទួល។ USD និង KHR ត្រូវបានគណនាដាច់ដោយឡែក។'}
+    subtitle={en ? 'Enter gift amount, currency, and payment method.' : 'បញ្ចូលចំនួនប្រាក់ រូបិយប័ណ្ណ និងវិធីបង់ប្រាក់។'}
     value={form} onClose={resetForm} editing={Boolean(editingId)} saving={saving} error={error}
     onSubmit={async event => { if (isDuplicateGift) return false; const saved = await submitGift(event); if (saved) toast.success(en ? 'Gift record saved' : 'បានរក្សាទុកកំណត់ត្រាចំណងដៃ'); return saved; }}
     onAddAnother={() => { const next = { ...form, name: '', guestId: null, amount: '', note: '' }; Object.entries(next).forEach(([key,value]) => updateForm(key,value)); return next; }}>

@@ -76,7 +76,7 @@ export function GiftTable({
                         const linkedGuest = guestOptions.find((guest) => String(guest.id) === String(gift.guestId));
                         return (
                             <tr key={gift.id}>
-                                <td data-label={labels.name}><span className="wg-name-text">{linkedGuest ? getGuestLabel(linkedGuest) : gift.name}</span><small className="gift-source-label">{lang === "en" ? "Manual record" : "កំណត់ត្រាដោយដៃ"}</small></td>
+                                <td data-label={labels.name}><span className="wg-name-text">{linkedGuest ? getGuestLabel(linkedGuest) : gift.name}</span></td>
                                 <td data-label={labels.amount}><span className="wg-amount">{gift.currency === "KHR" ? `${gift.amount.toLocaleString()} ៛` : `$${gift.amount.toLocaleString()}`}</span></td>
                                 <td data-label={labels.method}>
                                     <span className="wg-method-badge" style={{ background: methodStyle.bg, color: methodStyle.color }}>
@@ -108,7 +108,7 @@ export function GiftTable({
                 const style = METHOD_STYLES[gift.method] || METHOD_STYLES['Bakong QR'];
                 const Icon = style.Icon;
                 return <article className="gift-mobile-record" key={gift.id}>
-                    <div className="gift-mobile-record-heading"><div><h2>{linkedGuest ? getGuestLabel(linkedGuest) : gift.name}</h2><span>{lang === 'en' ? 'Manual record' : 'កំណត់ត្រាដោយដៃ'}</span></div><div className="gift-mobile-record-amount"><span>{gift.currency}</span><strong>{Number(gift.amount).toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></div></div>
+                    <div className="gift-mobile-record-heading"><div><h2>{linkedGuest ? getGuestLabel(linkedGuest) : gift.name}</h2></div><div className="gift-mobile-record-amount"><span>{gift.currency}</span><strong>{Number(gift.amount).toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></div></div>
                     <dl><div><dt>{labels.method}</dt><dd><Icon aria-hidden="true" />{gift.method === 'Cash' ? (lang === 'en' ? 'Cash' : 'សាច់ប្រាក់') : gift.method || '—'}</dd></div><div><dt>{labels.date}</dt><dd>{formatLocalDate(gift.date, lang)}</dd></div>{gift.note && <div><dt>{labels.note}</dt><dd>{gift.note}</dd></div>}</dl>
                     <div className="wg-row-actions"><button type="button" className="wg-action-btn" onClick={() => editGift(gift)} disabled={saving}><IoCreateOutline aria-hidden="true" />{t ? t('editBtn') : 'Edit'}</button><button type="button" className="wg-action-btn wg-danger-btn" onClick={() => deleteGift(gift.id)} disabled={saving}><IoTrashOutline aria-hidden="true" />{t ? t('deleteBtn') : 'Delete'}</button></div>
                 </article>;

@@ -336,8 +336,8 @@ function CurrencyFinancialChart({ currency, budgetItems, gifts, estimated, expen
           currency={currency}
           title={en ? `Financial comparison (${currency})` : `ប្រៀបធៀបហិរញ្ញវត្ថុ (${currency})`}
           description={en
-            ? `Budget categories in ${currency} only (separate from ${otherCurrency} and ABA PayWay settlements).`
-            : `ប្រភេទថវិកាជា ${currency} ប៉ុណ្ណោះ (ដាច់ដោយឡែកពី ${otherCurrency} និងការទូទាត់ ABA PayWay)។`}
+            ? `Budget categories in ${currency} only (separate from ${otherCurrency}).`
+            : `ប្រភេទថវិកាជា ${currency} ដាច់ដោយឡែកពី ${otherCurrency}។`}
           categories={categoryNames}
           series={categorySeries}
           actions={actionLink}
@@ -350,8 +350,8 @@ function CurrencyFinancialChart({ currency, budgetItems, gifts, estimated, expen
           currency={currency}
           title={en ? `Financial comparison (${currency})` : `ប្រៀបធៀបហិរញ្ញវត្ថុ (${currency})`}
           description={en
-            ? `Actual spent vs estimated ${currency} budget (separate from ${otherCurrency} and ABA PayWay settlements).`
-            : `ចំណាយជាក់ស្ដែងធៀបនឹងថវិកាប៉ាន់ស្មាន ${currency} (ដាច់ដោយឡែកពី ${otherCurrency})។`}
+            ? `Actual spent vs estimated ${currency} budget.`
+            : `ចំណាយជាក់ស្ដែងធៀបនឹងថវិកាគ្រោងទុក (${currency})។`}
           gauge={{
             value: expense,
             total: estimated,
@@ -372,8 +372,8 @@ function CurrencyFinancialChart({ currency, budgetItems, gifts, estimated, expen
           currency={currency}
           title={en ? `Financial comparison (${currency})` : `ប្រៀបធៀបហិរញ្ញវត្ថុ (${currency})`}
           description={en
-            ? `Owner-recorded ${currency} gifts by date (distinct from ABA PayWay settlements).`
-            : `ចំណងដៃកត់ត្រាដោយម្ចាស់ជា ${currency} តាមកាលបរិច្ឆេទ (មិនមែនជាការទូទាត់ ABA PayWay)។`}
+            ? `Recorded ${currency} gifts by date.`
+            : `ចំណងដៃ ${currency} តាមកាលបរិច្ឆេទ។`}
           rows={giftSummary.timelineRows}
           summary={giftSummary.undatedCount > 0
             ? (en ? `${giftSummary.undatedCount} undated gift record(s) excluded from timeline.` : `កំណត់ត្រាចំណងដៃគ្មានថ្ងៃទី ${giftSummary.undatedCount} មិនរាប់ក្នុងក្រាហ្វពេលវេលា។`)
@@ -388,8 +388,8 @@ function CurrencyFinancialChart({ currency, budgetItems, gifts, estimated, expen
           currency={currency}
           title={en ? `Financial comparison (${currency})` : `ប្រៀបធៀបហិរញ្ញវត្ថុ (${currency})`}
           description={en
-            ? `Recorded ${currency} budget and owner-recorded gifts kept separate from ${otherCurrency} and ABA PayWay settlements.`
-            : `ទិន្នន័យថវិកា និងចំណងដៃកត់ត្រាជា ${currency} បង្ហាញដាច់ដោយឡែកពី ${otherCurrency} និងការទូទាត់ ABA PayWay។`}
+            ? `Recorded ${currency} budget and gifts kept separate from ${otherCurrency}.`
+            : `ថវិកា និងចំណងដៃជា ${currency} ដាច់ដោយឡែកពី ${otherCurrency}។`}
           rows={overviewRows}
           actions={actionLink}
           toolbar={viewToolbar}

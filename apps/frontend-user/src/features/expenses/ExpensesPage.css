@@ -6,9 +6,9 @@
 /* ─── Page Container ─── */
 .exp-page,
 .ep-page {
-    width: min(1200px, calc(100% - 48px));
+    width: min(1200px, calc(100% - 32px));
     margin: 0 auto;
-    padding: 32px 0 64px;
+    padding: 20px 0 48px;
     font-family: 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     color: var(--app-ink);
 }

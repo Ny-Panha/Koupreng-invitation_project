@@ -655,9 +655,9 @@ export const LOCAL_MESSAGES = {
 
   gifts: {
     km: {
-      kicker: "ចំណងដៃ និងអំណោយ",
-      title: "កត់ត្រាចំណងដៃមង្គលការ",
-      subtitle: "កត់ត្រា និងគ្រប់គ្រងចំណងដៃដែលទទួលបានតាម Bakong QR, ABA និងសាច់ប្រាក់។",
+      kicker: "ចំណងដៃ",
+      title: "ចំណងដៃមង្គលការ",
+      subtitle: "កំណត់ត្រាចំណងដៃតាម Bakong QR, ABA និងសាច់ប្រាក់។",
       addBtn: "កត់ត្រាចំណងដៃ",
       noInvitationsTitle: "សូមជ្រើសរើសកម្មវិធី", noInvitationsText: "ជ្រើសរើសកម្មវិធីរបស់អ្នក ដើម្បីកត់ត្រាចំណងដៃ។",
       addItemBtn: "កត់ត្រា", savingText: "កំពុងរក្សាទុក…", loadingText: "កំពុងផ្ទុកបញ្ជីចំណងដៃ…",
@@ -687,7 +687,7 @@ export const LOCAL_MESSAGES = {
       cancelBtn: "បោះបង់",
       saveBtn: "រក្សាទុកកំណត់ត្រា",
       emptyTitle: "មិនទាន់មានទិន្នន័យចំណងដៃនៅឡើយ",
-      emptyText: "ជ្រើសកត់ត្រាចំណងដៃ ដើម្បីបន្ថែមអំណោយដែលអ្នកបានទទួល។ កំណត់ត្រានេះមិនផ្ទៀងផ្ទាត់ការទូទាត់ពីធនាគារទេ។",
+      emptyText: "មិនទាន់មានកំណត់ត្រាចំណងដៃនៅឡើយទេ។",
       deleteConfirmTitle: "លុបកំណត់ត្រាចំណងដៃនេះឬ?",
       deleteConfirmText: "ការលុបនេះមិនអាចត្រឡប់វិញបានទេ។",
       countPersons: "{count} នាក់",
@@ -697,9 +697,9 @@ export const LOCAL_MESSAGES = {
       givenGift: "បានចងដៃ",
     },
     en: {
-      kicker: "Wedding Gifts",
-      title: "Wedding Gift Records",
-      subtitle: "Record and manage monetary gifts received via Bakong QR, ABA, and Cash accurately.",
+      kicker: "Gifts",
+      title: "Wedding Gifts",
+      subtitle: "Gift records via Bakong QR, ABA, and Cash.",
       addBtn: "Record New Gift",
       noInvitationsTitle: "Choose an event", noInvitationsText: "Choose your event to record gifts.",
       addItemBtn: "Record gift", savingText: "Saving…", loadingText: "Loading gifts…",
@@ -729,7 +729,7 @@ export const LOCAL_MESSAGES = {
       cancelBtn: "Cancel",
       saveBtn: "Save Gift Record",
       emptyTitle: "No wedding gifts recorded yet",
-      emptyText: "Use Record New Gift to add a gift you received. These records do not verify bank payments.",
+      emptyText: "No gift records yet.",
       deleteConfirmTitle: "Delete this gift record?",
       deleteConfirmText: "This action cannot be undone.",
       countPersons: "{count} persons",

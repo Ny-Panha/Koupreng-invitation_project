@@ -70,7 +70,7 @@ describe('DashboardAnalytics', () => {
     expect(screen.getByRole('heading', { name: 'Invitation reach & attendance' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Financial comparison (USD)' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Financial comparison (KHR)' })).toBeInTheDocument();
-    expect(screen.getAllByText(/ABA PayWay settlements/i)).toHaveLength(2);
+    expect(screen.getAllByText(/separate from (KHR|USD)/i)).toHaveLength(2);
 
     fireEvent.click(screen.getByRole('button', { name: 'Daily RSVPs' }));
     expect(await screen.findByRole('heading', { name: 'Daily RSVP breakdown' })).toBeInTheDocument();
