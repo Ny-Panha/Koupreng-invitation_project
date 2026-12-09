@@ -1,0 +1,119 @@
+# Render Blueprint — Koupreng Invitation Project
+# Groups all 4 apps under Render Project "Koupreng" (environment: production)
+
+projects:
+  - name: Koupreng
+    environments:
+      - name: production
+        services:
+          - type: web
+            name: koupreng-backend
+            runtime: docker
+            region: singapore
+            plan: free
+            rootDir: apps/backend
+            dockerfilePath: ./Dockerfile
+            dockerContext: .
+            healthCheckPath: /actuator/health/liveness
+            envVars:
+              - key: PORT
+                value: "8080"
+              - key: SPRING_PROFILES_ACTIVE
+                value: prod
+              - key: DB_URL
+                sync: false
+              - key: DB_USERNAME
+                sync: false
+              - key: DB_PASSWORD
+                sync: false
+              - key: JWT_SECRET
+                generateValue: true
+              - key: ADMIN_PAYMENT_SECRET
+                generateValue: true
+              - key: RATE_LIMIT_BACKEND
+                value: memory
+              - key: HTTPS_REQUIRED
+                value: "true"
+              - key: CLIENT_ADDRESS_FORWARDED_HEADERS_ENABLED
+                value: "true"
+              - key: CORS_ALLOWED_ORIGINS
+                value: https://koupreng-frontend-user.onrender.com,https://koupreng-frontend-admin.onrender.com
+              - key: FRONTEND_BASE_URL
+                value: https://koupreng-frontend-user.onrender.com
+              - key: TELEGRAM_BOT_INTERNAL_URL
+                value: https://koupreng-telegram-bot.onrender.com
+              - key: TELEGRAM_BOT_TOKEN
+                sync: false
+              - key: TELEGRAM_BOT_USERNAME
+                sync: false
+              - key: GOOGLE_CLIENT_IDS
+                sync: false
+
+          - type: web
+            name: koupreng-frontend-user
+            runtime: static
+            rootDir: apps/frontend-user
+            buildCommand: npm ci && npm run build
+            staticPublishPath: dist
+            envVars:
+              - key: VITE_API_URL
+                value: /api
+              - key: VITE_PUBLIC_APP_URL
+                value: https://koupreng-frontend-user.onrender.com
+              - key: VITE_GOOGLE_CLIENT_ID
+                sync: false
+              - key: VITE_TELEGRAM_BOT_USERNAME
+                sync: false
+            routes:
+              - type: rewrite
+                source: /api/*
+                destination: https://koupreng-backend.onrender.com/api/*
+              - type: rewrite
+                source: /uploads/*
+                destination: https://koupreng-backend.onrender.com/uploads/*
+              - type: rewrite
+                source: /*
+                destination: /index.html
+
+          - type: web
+            name: koupreng-frontend-admin
+            runtime: static
+            rootDir: apps/frontend-admin
+            buildCommand: npm ci && npm run build
+            staticPublishPath: dist
+            envVars:
+              - key: VITE_API_URL
+                value: /api
+              - key: VITE_USER_APP_URL
+                value: https://koupreng-frontend-user.onrender.com
+            routes:
+              - type: rewrite
+                source: /api/*
+                destination: https://koupreng-backend.onrender.com/api/*
+              - type: rewrite
+                source: /uploads/*
+                destination: https://koupreng-backend.onrender.com/uploads/*
+              - type: rewrite
+                source: /*
+                destination: /index.html
+
+          - type: web
+            name: koupreng-telegram-bot
+            runtime: docker
+            region: singapore
+            plan: free
+            rootDir: apps/telegram-bot
+            dockerfilePath: ./Dockerfile
+            dockerContext: .
+            healthCheckPath: /health
+            envVars:
+              - key: PORT
+                value: "8000"
+              - key: SPRING_API_BASE_URL
+                value: https://koupreng-backend.onrender.com
+              - key: FRONTEND_BASE_URL
+                value: https://koupreng-frontend-user.onrender.com
+              - key: TELEGRAM_BOT_TOKEN
+                sync: false
+              - key: ADMIN_PAYMENT_SECRET
+                sync: false
