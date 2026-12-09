@@ -14,6 +14,7 @@ const layouts = [
   ['withjoy-modern-portal', ['story', 'gallery', 'closing'], ['party', 'cinematicIntro']],
   ['bliss-editorial-wedding', ['gallery', 'faq', 'closing'], ['story', 'party', 'family']],
   ['khmer-golden-canva-inspired-wedding', ['story', 'gallery', 'khqr'], ['party', 'closing']],
+  ['engagement-elegance', ['couplePhoto', 'gallery', 'schedule', 'countdown'], ['party', 'faq', 'dressCode', 'story', 'khqr', 'preWeddingVideo']],
   ['template-boilerplate', ['story', 'schedule', 'countdown'], ['dressCode', 'faq', 'closing']],
   ['event-essential', ['cover', 'invitation', 'venue', 'countdown', 'schedule'], ['gallery', 'music', 'party', 'family', 'khqr']],
   ['koupreng-demo-wedding', ['cover', 'story', 'gallery', 'schedule'], ['cinematicIntro']],

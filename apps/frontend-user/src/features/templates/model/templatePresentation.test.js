@@ -55,7 +55,13 @@ describe("static demo dates", () => {
   });
   it.each(TEMPLATES)("aligns $id human date with its event date", (tpl) => {
     const date = new Date(`${tpl.targetDate.slice(0, 10)}T12:00:00Z`);
-    const formatted = (part) => new Intl.DateTimeFormat("km-KH", { [part]: part === "day" || part === "year" ? "numeric" : "long", timeZone: "UTC", numberingSystem: "khmr" }).format(date);
+    const locale = tpl.languageMode === "EN" ? "en-GB" : "km-KH";
+    const options = (part) => ({
+      [part]: part === "day" || part === "year" ? "numeric" : "long",
+      timeZone: "UTC",
+      ...(tpl.languageMode === "EN" ? {} : { numberingSystem: "khmr" }),
+    });
+    const formatted = (part) => new Intl.DateTimeFormat(locale, options(part)).format(date);
     expect(tpl.dateText).toContain(formatted("weekday"));
     expect(tpl.dateText).toContain(formatted("day"));
     expect(tpl.dateText).toContain(formatted("month"));

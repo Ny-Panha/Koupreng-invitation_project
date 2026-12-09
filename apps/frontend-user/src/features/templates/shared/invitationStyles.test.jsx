@@ -53,8 +53,8 @@ describe('canonical presentation styles', () => {
   });
   it.each(TEMPLATES)('exposes style capabilities separately from template price: $id', template => {
     const caps = templateCapabilities(template);
-    expect(caps.programStyles).toBe(true);
-    expect(caps.dateStyles).toBe(template.code === 'royal-garden-cinematic' ? undefined : true);
+    expect(caps.programStyles).toBe(template.code !== 'engagement-elegance');
+    expect(caps.dateStyles).toBe(template.code === 'royal-garden-cinematic' ? undefined : template.code !== 'engagement-elegance');
     if (template.code === 'khmer-floral-gold') expect(caps).toMatchObject({ coverStyles: true, preWeddingVideo: true, monogram: false, illustratedMap: false });
   });
 });
