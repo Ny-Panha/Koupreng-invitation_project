@@ -233,6 +233,10 @@ export function useGuestMutations({
     try {
       const backendIdToUse = backendInvitation ? invitationId(backendInvitation) : null;
       if (backendIdToUse && guest.source === "backend") {
+        if (backendInvitation?.status && backendInvitation.status !== "PUBLISHED") {
+          setError("សូមផ្សព្វផ្សាយធៀបអញ្ជើញជាមុនសិន មុននឹងសម្គាល់ថាបានផ្ញើ។");
+          return false;
+        }
         await deliveryService.markShared(backendIdToUse, guest.backendId || guest.id);
         await refreshData();
       } else {

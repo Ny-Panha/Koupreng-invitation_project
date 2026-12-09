@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CardGridSkeleton } from '@/shared/ui/LoadingState';
-import { Link } from "react-router-dom";
-import { Check, Minus, ArrowUpRight, ShieldCheck, Eye, CreditCard } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { Check, Minus, ArrowLeft, ArrowUpRight, ShieldCheck, Eye, CreditCard } from "lucide-react";
 import { useAuth } from "../auth/hooks/useAuth";
 import { useLanguageStore } from "../../stores/useLanguageStore";
 import PricingFactors from "./components/PricingFactors";
@@ -26,6 +26,11 @@ import "./MarketingPages.css";
 
 export default function PricingFeature() {
   const lang = useLanguageStore(state => state.lang);
+  const location = useLocation();
+  const returnToCandidate = location.state?.returnTo;
+  const returnTo = typeof returnToCandidate === "string" && returnToCandidate.startsWith("/") && !returnToCandidate.startsWith("//")
+    ? returnToCandidate
+    : null;
   const copy = (km, en) => lang === "en" ? en : km;
   const { isAuthenticated } = useAuth();
   const { catalog, reload } = usePackageCatalog();
@@ -95,6 +100,12 @@ export default function PricingFeature() {
     <AtelierBackdrop variant="pricing" />
     <header className="kp-page-intro kp-plans-intro">
       <div className="kp-plans-intro-copy">
+        {returnTo === "/app/events/new" && (
+          <Link className="kp-text-link kp-plans-back-link" to={returnTo}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            {copy("ត្រឡប់ទៅបង្កើតកម្មវិធី", "Back to event setup")}
+          </Link>
+        )}
         <p className="kp-page-label kp-page-label--crest">
           <KouprengCrestMark size={18} />
           <ShinyText text={copy("តម្លៃ និងកញ្ចប់សេវាកម្ម", "Packages & pricing")} speed={5.5} />

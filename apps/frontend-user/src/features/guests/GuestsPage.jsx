@@ -144,6 +144,10 @@ export default function GuestsPage() {
 
   async function handleBulkMarkShared() {
     if (!canManageGuests || !ownerTools || bulkBusy || !selectedGuestRecords.length) return;
+    if (backendInvitation?.status && backendInvitation.status !== "PUBLISHED") {
+      toast.info(en ? "Publish your invitation first before marking guests as sent." : "សូមផ្សព្វផ្សាយធៀបអញ្ជើញជាមុនសិន មុននឹងសម្គាល់ថាបានផ្ញើ។");
+      return;
+    }
     const targets = selectedGuestRecords.filter(guest => !['SENT', 'OPENED', 'RESPONDED'].includes(guest.sendStatus));
     if (!targets.length) {
       toast.info(en ? 'All selected guests are already marked sent or responded' : 'ភ្ញៀវដែលបានជ្រើសទាំងអស់ត្រូវបានសម្គាល់ផ្ញើរួចហើយ');
@@ -260,6 +264,10 @@ export default function GuestsPage() {
 
   const handleMarkAsSent = async (guest) => {
     if (!guest) return false;
+    if (guest.source === "backend" && backendInvitation?.status && backendInvitation.status !== "PUBLISHED") {
+      toast.info(en ? "Publish your invitation first before marking guests as sent." : "សូមផ្សព្វផ្សាយធៀបអញ្ជើញជាមុនសិន មុននឹងសម្គាល់ថាបានផ្ញើ។");
+      return false;
+    }
     const success = await markGuestAsSent(guest);
     if (success) {
       toast.success(t("statusSent"));
@@ -520,7 +528,7 @@ export default function GuestsPage() {
             onInspectGuest={(g) => setActivityGuest(g)}
             deliveryPath={ownerTools && backendInvitationId ? `/app/events/${backendInvitationId}/delivery` : undefined}
             onCopyLink={handleCopyLink}
-            onMarkAsSent={ownerTools ? handleMarkAsSent : undefined}
+            onMarkAsSent={ownerTools && (!backendInvitation?.status || backendInvitation.status === "PUBLISHED") ? handleMarkAsSent : undefined}
             t={t}
           />
         </div>
@@ -549,7 +557,7 @@ export default function GuestsPage() {
         onGuestSynced={handleGuestSynced}
         onClose={() => setQrGuestTarget(null)}
         onCopyLink={handleCopyLink}
-        onMarkAsSent={ownerTools ? handleMarkAsSent : undefined}
+        onMarkAsSent={ownerTools && (!backendInvitation?.status || backendInvitation.status === "PUBLISHED") ? handleMarkAsSent : undefined}
         saving={saving}
         t={t}
       />

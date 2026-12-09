@@ -391,6 +391,28 @@ public class InvitationService {
         return toResponse(saved);
     }
 
+    @Transactional
+    public InvitationResponse updateVisibility(Authentication authentication, Long id, String rawVisibility) {
+        UserInvitation invitation = requireOwnedInvitation(authentication, id);
+        InvitationVisibility visibility = parseVisibility(rawVisibility);
+        if (visibility == InvitationVisibility.PASSWORD_PROTECTED) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Use studio settings to configure password protection");
+        }
+        invitation.setVisibility(visibility);
+        invitation.setAccessPassword(null);
+        UserInvitation saved = save(invitation);
+        if (auditLogService != null) {
+            auditLogService.logSystemEvent(
+                    "INVITATION_VISIBILITY_UPDATED",
+                    "INVITATION",
+                    saved.getId(),
+                    "Invitation visibility changed to " + visibility.name(),
+                    java.util.Map.of("userId", saved.getUser().getId(), "visibility", visibility.name())
+            );
+        }
+        return toResponse(saved);
+    }
+
     @Transactional(readOnly = true)
     public InvitationResponse preview(Authentication authentication, Long id) {
         return toResponse(requireEventPermission(authentication, id, EventAccessPolicy.Permission.VIEW_EVENT));

@@ -88,7 +88,9 @@ describe("event wizard API and persistence contracts", () => {
     expect(screen.getByLabelText(/Event title/)).toHaveValue("Keep my title");
     expect(screen.getByLabelText("Venue")).toHaveValue("Keep my venue");
     expect(screen.getByLabelText("Invitation language")).toHaveValue("BOTH");
-    expect(await screen.findByRole("link", { name: /Preview Event Essential/ })).toHaveAttribute("target", "_blank");
+    const previewLink = await screen.findByRole("link", { name: /Preview Event Essential/ });
+    expect(previewLink).not.toHaveAttribute("target", "_blank");
+    expect(previewLink).toHaveAttribute("href", "/templates/browse/event-essential?returnTo=%2Fapp%2Fevents%2Fnew");
   });
   it("focuses the first invalid field and allows a genuinely partial backend draft", async () => {
     show(); await screen.findByRole("button", { name: /^(?:Select|Selected) Event Essential$/ });
@@ -142,8 +144,10 @@ describe("event wizard API and persistence contracts", () => {
   it("shows a purchase path for a compatible premium template without implying access", async () => {
     api.get.mockResolvedValue({ data: [{ template: { ...template, id: 31, name: "Premium celebration", premium: true, price: 25 }, styleMatch: true }] });
     show(); fill("title", "Keep my celebration");
-    const accessLink = await screen.findByRole("link", { name: "Get access (new tab)" });
+    // The card shows "Get access" link instead of Select button
+    const accessLink = await screen.findByRole("link", { name: "Get access" });
     expect(accessLink).toHaveAttribute("href", "/templates/31/checkout");
+    expect(accessLink).not.toHaveAttribute("target", "_blank");
     expect(screen.queryByRole("button", { name: /^(?:Select|Selected) Premium celebration$/ })).not.toBeInTheDocument();
     expect(screen.getByLabelText(/Event title/)).toHaveValue("Keep my celebration");
     expect(invitationService.create).not.toHaveBeenCalled();
@@ -155,7 +159,7 @@ describe("event wizard API and persistence contracts", () => {
     };
     api.get.mockResolvedValue({ data: [{ template: botanical, styleMatch: true }] });
     show();
-    expect(await screen.findByRole("link", { name: "View Premium plans (new tab)" })).toHaveAttribute("href", "/pricing");
+    expect(await screen.findByRole("link", { name: "View Premium plans" })).toHaveAttribute("href", "/pricing");
     expect(screen.queryByText("$0.00 · Premium")).not.toBeInTheDocument();
   });
   it("allows an entitled premium template while keeping backend verification authoritative", async () => {

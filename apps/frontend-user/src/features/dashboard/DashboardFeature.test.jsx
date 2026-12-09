@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DashboardFeature from "./DashboardFeature";
@@ -15,6 +15,8 @@ vi.mock("@/features/invitations/api/invitationApi", () => ({
     listMine: vi.fn(),
     get: vi.fn(),
     unpublish: vi.fn(),
+    publish: vi.fn(),
+    updateVisibility: vi.fn(),
     access: vi.fn(),
   },
 }));
@@ -226,5 +228,57 @@ describe("DashboardFeature Component", () => {
     expect(screen.getByText("35 guests awaiting RSVP reply")).toBeInTheDocument();
     expect(screen.getByText("90 sent")).toBeInTheDocument();
     expect(screen.getByText("72 opened")).toBeInTheDocument();
+  });
+
+  it("toggles Public and Private visibility directly from the event dashboard", async () => {
+    invitationService.updateVisibility.mockResolvedValue({
+      id: 42,
+      status: "PUBLISHED",
+      visibility: "PUBLIC",
+    });
+
+    renderDashboard();
+    await screen.findByRole("heading", { name: "Koupreng Grand Wedding" });
+
+    const publicBtn = screen.getByRole("button", { name: "Public" });
+    fireEvent.click(publicBtn);
+
+    await waitFor(() => {
+      expect(invitationService.updateVisibility).toHaveBeenCalledWith(42, "PUBLIC");
+    });
+  });
+
+  it("updates visibility to Public on incomplete draft without firing publish 400", async () => {
+    invitationService.listMine.mockResolvedValue([
+      {
+        id: 42,
+        title: "Koupreng Grand Wedding",
+        groomName: "Dara",
+        brideName: "Sophea",
+        eventType: "WEDDING",
+        eventDate: "2026-11-28",
+        eventTime: "17:00",
+        venueName: "Nagaworld Ballroom",
+        status: "DRAFT",
+        visibility: "PRIVATE",
+        slug: "dara-sophea-2026",
+      },
+    ]);
+    invitationService.updateVisibility.mockResolvedValue({
+      id: 42,
+      status: "DRAFT",
+      visibility: "PUBLIC",
+    });
+
+    renderDashboard();
+    await screen.findByRole("heading", { name: "Koupreng Grand Wedding" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Public" }));
+
+    await waitFor(() => {
+      expect(invitationService.updateVisibility).toHaveBeenCalledWith(42, "PUBLIC");
+    });
+    expect(invitationService.publish).not.toHaveBeenCalled();
+    expect(await screen.findByText(/Visibility set to Public\. Add venue address in Studio before publishing\./i)).toBeInTheDocument();
   });
 });

@@ -12,6 +12,7 @@ import com.koupreng.backend.invitation.api.dto.InvitationRequest;
 import com.koupreng.backend.invitation.api.dto.InvitationResponse;
 import com.koupreng.backend.invitation.api.dto.InvitationStatusFilter;
 import com.koupreng.backend.invitation.api.dto.InvitationSummaryResponse;
+import com.koupreng.backend.invitation.api.dto.InvitationVisibilityRequest;
 import com.koupreng.backend.invitation.api.dto.PublicInvitationResponse;
 import com.koupreng.backend.invitation.application.InvitationService;
 import jakarta.validation.Valid;
@@ -157,6 +158,18 @@ public class InvitationController {
         return ResponseEntity.ok(ApiResponse.success(
                 "Invitation unpublished successfully",
                 invitationService.unpublish(authentication, id)
+        ));
+    }
+
+    @PatchMapping("/invitations/{id}/visibility")
+    public ResponseEntity<ApiResponse<InvitationResponse>> updateVisibility(
+            Authentication authentication,
+            @PathVariable Long id,
+            @Valid @RequestBody InvitationVisibilityRequest request
+    ) {
+        return ResponseEntity.ok(ApiResponse.success(
+                "Invitation visibility updated successfully",
+                invitationService.updateVisibility(authentication, id, request.visibility())
         ));
     }
 

@@ -27,7 +27,6 @@ import { generateSecureUuid } from '@/shared/utils/uuid';
 import { legacyProgram, normalizeProgram } from "../templates/shared/program";
 import StudioSections from "./studio/StudioSections";
 import { useStudioSplit } from './studio/useStudioSplit';
-import StudioSplitControls from './studio/StudioSplitControls';
 import { STUDIO_SECTION_LABELS, studioTabForSection, resolveStudioSection } from "./studio/studioNavigation";
 import PreWeddingVideoEditor from "./studio/PreWeddingVideoEditor";
 import StudioToolbar from "./studio/StudioToolbar";
@@ -39,7 +38,7 @@ import StudioAppearance from "./studio/StudioAppearance";
 import InvitationStyleEditor from './studio/InvitationStyleEditor';
 import CinematicIntroEditor from './studio/CinematicIntroEditor';
 import { useStudioPersistence } from "./studio/useStudioPersistence";
-import { recoveryDownloadValue, studioRecoveryAuthority } from './studio/studioRecovery';
+import { studioRecoveryAuthority } from './studio/studioRecovery';
 import { useStudioAuthority } from "./studio/useStudioAuthority";
 import { normalizeStudioImage, replaceMediaReferences, uploadInlineReferences } from "./studio/studioMedia";
 import "./studio/InvitationStudio.css";
@@ -753,8 +752,7 @@ export default function InvitationForm({ invitation }) {
     const editAccess = useRef(canEdit);
     useEffect(() => { editAccess.current = canEdit; }, [canEdit]);
     const brandingAccess = useFeatureAccess({ feature: 'CUSTOM_BRANDING', permission: 'MANAGE_INVITATION' });
-    const [focusEditor, setFocusEditor] = useState(false);
-    const [workspaceGrid, workspaceSplit] = useStudioSplit(`${compactPreview}:${focusEditor}`);
+    const [workspaceGrid, workspaceSplit] = useStudioSplit(`${compactPreview}`);
     const [validationIssues, setValidationIssues] = useState([]);
     const [wordingPreset, setWordingPreset] = useState("formal");
     const [wordingError, setWordingError] = useState("");
@@ -771,7 +769,7 @@ export default function InvitationForm({ invitation }) {
     ));
 
     const [isMobilePreviewOpen, setIsMobilePreviewOpen] = useState(false);
-    const inlinePreview = !compactPreview && !focusEditor && !isMobilePreviewOpen;
+    const inlinePreview = !compactPreview && !isMobilePreviewOpen;
     const previewData = {
         ...authoredForm,
         enabledSections: studioEnabledSections(form, flowConfig),
@@ -3143,7 +3141,7 @@ export default function InvitationForm({ invitation }) {
     );
 
     return (
-        <div ref={editorRoot} className="pe-editor-root invitation-studio" data-focus-editor={focusEditor} role="main" onFocusCapture={event => {
+        <div ref={editorRoot} className="pe-editor-root invitation-studio" role="main" onFocusCapture={event => {
             if (event.target.closest(".pe-editor-column") && event.target.matches("input,textarea,select,button")) lastEditorField.current = event.target;
         }} onBlurCapture={event => {
             if (event.target === lastEditorField.current) rememberEditorPosition();
@@ -3161,19 +3159,15 @@ export default function InvitationForm({ invitation }) {
                 return mount ? createPortal(toolbar, mount) : toolbar;
             })()}
             {location.state?.createdEvent && studio.version === 0 && <p className="workspace-notice" role="status">{uiCopy("បានបង្កើតកម្មវិធី។ រក្សាទុកជាពង្រាងឯកជន។", "Event created. Private draft saved.")}</p>}
-            {studio.error && <div className="studio-save-error" role="alert"><span>{studio.error}</span>{studio.failure?.status === 403 && <button type="button" onClick={() => feedback.explain(studio.failure, { event: workspace, permission: "MANAGE_INVITATION" })}>{uiCopy('\u1796\u17b7\u1793\u17b7\u178f\u17d2\u1799\u179f\u17b7\u1791\u17d2\u1792\u17b7', 'Review access')}</button>}{!["conflict", "expired", "denied"].includes(studio.phase) && <button type="button" onClick={() => studio.save({ deliberate: true })} disabled={isSaving || !canEdit}>{uiCopy("រក្សាទុកម្ដងទៀត", "Retry save")}</button>}{["conflict", "expired", "denied"].includes(studio.phase) && <><p>{uiCopy("ចម្លងអត្ថបទសំខាន់ ឬទាញយកពង្រាងនេះ មុនបើកកម្មវិធីម្ដងទៀត។", "Copy important text or download this draft before reopening the event.")}</p><button type="button" onClick={() => { const url = URL.createObjectURL(new Blob([recoveryDownloadValue(form)], { type: "application/json" })); const link = document.createElement("a"); link.href = url; link.download = "invitation-unsaved-draft.json"; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }}>{uiCopy("ទាញយកពង្រាងមិនទាន់រក្សាទុក", "Download unsaved draft")}</button></>}</div>}
-            {!compactPreview && !isMobilePreviewOpen && <div className="studio-workflow-bar">
-                <StudioSplitControls split={workspaceSplit} english={englishUI} focusEditor={focusEditor} onFocusEditor={() => setFocusEditor(value => !value)} />
-            </div>}
+            {studio.error && <div className="studio-save-error" role="alert"><span>{studio.error}</span>{studio.failure?.status === 403 && <button type="button" onClick={() => feedback.explain(studio.failure, { event: workspace, permission: "MANAGE_INVITATION" })}>{uiCopy('\u1796\u17b7\u1793\u17b7\u178f\u17d2\u1799\u179f\u17b7\u1791\u17d2\u1792\u17b7', 'Review access')}</button>}{!["conflict", "expired", "denied"].includes(studio.phase) && <button type="button" onClick={() => studio.save({ deliberate: true })} disabled={isSaving || !canEdit}>{uiCopy("រក្សាទុកម្ដងទៀត", "Retry save")}</button>}{["conflict", "expired"].includes(studio.phase) && <button type="button" onClick={() => window.location.reload()}>{uiCopy("ផ្ទុកទំព័រឡើងវិញ", "Reload page")}</button>}</div>}
             {shareOpen && published && <StudioSharing open onClose={() => setShareOpen(false)} english={englishUI}
                 visibility={studio.savedValue?.visibility || invitation?.visibility} publishedUrl={publishedUrl} canPublish={canPublish}
                 saving={isSaving || isPublishing} unpublishing={isUnpublishing}
                 onPublish={reviewPublication} onUnpublish={unpublishInvitation} />}
             <PublishReview open={publishReviewOpen} onClose={() => setPublishReviewOpen(false)} onConfirm={published ? updatePublishedAccess : publishInvitation} onCheck={checkPublication} english={englishUI} publishing={isPublishing} error={publishError} visibility={form.visibility} onVisibilityChange={nextVis => { setPublishError(""); setForm(prev => ({ ...prev, visibility: nextVis, accessPassword: nextVis === "PASSWORD_PROTECTED" ? prev.accessPassword : "" })); }} accessPassword={form.accessPassword} onPasswordChange={nextPass => { setPublishError(""); setForm(prev => ({ ...prev, accessPassword: nextPass })); }} hasSavedPassword={hasSavedPassword} previewUrl={publishedUrl || (invitation?.slug ? new URL(`/i/${encodeURIComponent(invitation.slug)}`, window.location.origin).href : "")} published={published} />
             {studio.recovery && <aside className="studio-recovery-banner" role="status">
-                <div><strong>{uiCopy('មានពង្រាងដែលអាចស្ដារឡើងវិញ', 'An unfinished draft is available')}</strong><p>{studio.recovery.compatible ? uiCopy('ពង្រាងក្នុងផ្ទាំងនេះមិនទាន់បានរក្សាទុកលើម៉ាស៊ីនមេទេ។ រូបថតបណ្ដោះអាសន្ន និងពាក្យសម្ងាត់មិនត្រូវបានរក្សាទុកទេ។', 'This tab has changes that have not reached the server. Temporary images and passwords are excluded.') : uiCopy('កំណែម៉ាស៊ីនមេបានផ្លាស់ប្ដូរ។ ទាញយកពង្រាង ដើម្បីពិនិត្យមុនបញ្ចូលឡើងវិញ។', 'The server version has changed. Download the draft for review before applying it manually.')}</p></div>
+                <div><strong>{uiCopy('មានពង្រាងដែលអាចស្ដារឡើងវិញ', 'An unfinished draft is available')}</strong><p>{studio.recovery.compatible ? uiCopy('ពង្រាងក្នុងផ្ទាំងនេះមិនទាន់បានរក្សាទុកលើម៉ាស៊ីនមេទេ។ រូបថតបណ្ដោះអាសន្ន និងពាក្យសម្ងាត់មិនត្រូវបានរក្សាទុកទេ។', 'This tab has changes that have not reached the server. Temporary images and passwords are excluded.') : uiCopy('កំណែម៉ាស៊ីនមេបានផ្លាស់ប្ដូរ។ សូមពិនិត្យកំណែថ្មីមុនកែប្រែ។', 'The server version has changed. Review the latest saved version before editing.')}</p></div>
                 {studio.recovery.compatible && <button type="button" className="workspace-button primary" disabled={!canEdit || isSaving} onClick={studio.restoreRecovery}>{uiCopy('ស្ដារពង្រាង', 'Restore draft')}</button>}
-                <button type="button" className="workspace-button" onClick={() => { const url = URL.createObjectURL(new Blob([studio.recovery.value], { type: 'application/json' })); const link = document.createElement('a'); link.href = url; link.download = 'invitation-recovery.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }}>{uiCopy('ទាញយកពង្រាង', 'Download draft')}</button>
                 <button type="button" className="workspace-button" onClick={studio.discardRecovery}>{uiCopy('បោះបង់ពង្រាង', 'Dismiss draft')}</button>
             </aside>}
             {/* The controls and preview continue to use the original template engine. */}
@@ -3241,7 +3235,7 @@ export default function InvitationForm({ invitation }) {
                     </div>
 
                     <div className="pe-editor-scroll-body">
-                        {!canEdit && <div className="workspace-notice" role="alert"><p>{uiCopy('សិទ្ធិបានផ្លាស់ប្ដូរ ឬមិនអាចផ្ទៀងផ្ទាត់បាន។ ការកែប្រែនៅទីនេះ ប៉ុន្តែមិនអាចរក្សាទុក ឬផ្សព្វផ្សាយបានទេ។','Access changed or could not be verified. Your edits remain here; saving and publishing are disabled.')}</p><button type="button" className="workspace-button" onClick={() => { const url = URL.createObjectURL(new Blob([recoveryDownloadValue(form)], { type: 'application/json' })); const link = document.createElement('a'); link.href = url; link.download = 'invitation-unsaved-draft.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }}>{uiCopy('ទាញយកពង្រាង','Download recovery draft')}</button><button type="button" className="workspace-button" onClick={() => window.dispatchEvent(new Event('koupreng:access-refresh'))}>{uiCopy('ពិនិត្យសិទ្ធិម្ដងទៀត','Recheck access')}</button></div>}
+                        {!canEdit && <div className="workspace-notice" role="alert"><p>{uiCopy('សិទ្ធិបានផ្លាស់ប្ដូរ ឬមិនអាចផ្ទៀងផ្ទាត់បាន។ ការកែប្រែនៅទីនេះ ប៉ុន្តែមិនអាចរក្សាទុក ឬផ្សព្វផ្សាយបានទេ។','Access changed or could not be verified. Your edits remain here; saving and publishing are disabled.')}</p><button type="button" className="workspace-button" onClick={() => window.dispatchEvent(new Event('koupreng:access-refresh'))}>{uiCopy('ពិនិត្យសិទ្ធិម្ដងទៀត','Recheck access')}</button></div>}
                         <fieldset className="studio-editable-fields" aria-label={uiCopy('វាលសំបុត្រអញ្ជើញ','Invitation fields')} disabled={!canEdit}>
                         <StudioValidationSummary issues={validationIssues} onField={focusValidationIssue} english={englishUI} />
                         {flowConfig.sectionOrder.map((sectionKey) => {

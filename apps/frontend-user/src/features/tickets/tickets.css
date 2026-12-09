@@ -41,8 +41,8 @@
 .ticket-preview-panel { min-width: 0; padding: 22px; border: 1px solid var(--app-border); border-radius: 20px; background: var(--app-subtle); }
 .ticket-preview-panel h2 { justify-content: space-between; margin-bottom: 16px; }
 .ticket-preview-panel h2 > svg { order: 1; color: var(--app-muted); }
-.ticket-preview-stage { padding: 24px clamp(10px, 3vw, 36px); margin: 20px -6px; border: 1px solid var(--app-border); border-radius: 14px; background: radial-gradient(ellipse at 50% 0%, var(--app-surface), transparent 85%), var(--app-subtle); }
-.ticket-preview { width: 100%; max-width: 360px; margin: 0 auto; }
+.ticket-preview-stage { padding: 20px clamp(10px, 2.5vw, 28px); margin: 16px 0; border: 1px solid var(--app-border); border-radius: 14px; background: radial-gradient(ellipse at 50% 0%, var(--app-surface), transparent 85%), var(--app-subtle); }
+.ticket-preview { width: 100%; max-width: 330px; margin: 0 auto; }
 .ticket-preview canvas { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; filter:drop-shadow(0 12px 16px rgb(41 39 26 / 15%)); }
 .ticket-preview canvas[hidden] { display: none; }
 .ticket-text-equivalent { margin: 15px 0 0; font-size: 12px; line-height: 1.8; color: var(--app-muted); text-align: center; overflow-wrap: anywhere; }
@@ -72,7 +72,18 @@
 body:has(.guest-section-navigation, .tx-quick-nav, .ck-bottom-nav, .rg-bottom-nav, .floating-action-bar) .public-ticket-button { bottom: calc(82px + env(safe-area-inset-bottom)); left: max(12px, env(safe-area-inset-left)); }
 body:has(.el-sticky-bar, .tdy-sticky-bar, .dl-sticky-bar) .public-ticket-button { bottom: calc(74px + env(safe-area-inset-bottom)); left: max(12px, env(safe-area-inset-left)); }
 body:has(.kc-opening, .kfg-opening, .sh-cover, .ck-cover, .el-curtain-overlay:not(.opened), .tdy-envelope-scene, .bliss-opening, .wj-opening, .ribbon-opening-overlay, [role="dialog"][aria-modal="true"], dialog[open]) .public-ticket-button { visibility: hidden; pointer-events: none; }
-@media(min-width:900px) { .ticket-preview-panel { position:static; overflow:visible; } }
+@media (min-width: 900px) {
+  .ticket-preview-panel {
+    position: sticky;
+    top: calc(var(--host-nav-offset, 68px) + 16px);
+    max-height: calc(100dvh - var(--host-nav-offset, 68px) - 32px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--app-border) transparent;
+  }
+}
 @media(max-width:899px) {
   .ticket-studio { width: 100%; margin: 0; padding: 16px; border-radius: 18px; }
   .ticket-studio .ticket-designer-header { align-items: flex-start; flex-direction: column; gap: 14px; margin-bottom: 18px; padding-bottom: 18px; }

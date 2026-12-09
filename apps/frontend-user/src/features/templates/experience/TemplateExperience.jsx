@@ -836,7 +836,7 @@ export default function TemplateExperience(props) {
                 premium={tpl.premium === true} demo={!content && !props.isHostedInvitation}
                 language={String(content?.languageMode || tpl.languageMode || "EN").toLowerCase()}
                 onLanguageChange={props.onTemplateLanguageChange}
-                useTemplateLink={props.showActions ? props.useTemplateLink : undefined} backLink={props.backLink}
+                useTemplateLink={props.showActions ? props.useTemplateLink : undefined} backLink={props.backLink} backLabel={props.backLabel}
                 forceOpen={props.preview && props.previewStartClosed === false}>
                 {props.children}
             </CreativeInvitation>

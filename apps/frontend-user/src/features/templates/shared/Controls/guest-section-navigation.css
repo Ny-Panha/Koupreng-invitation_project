@@ -4,3 +4,4 @@ body:has([role=dialog][aria-modal=true],dialog[open]) .guest-section-navigation{
 @media print{.guest-section-navigation{display:none}}
 
 .tpl-silk-heritage .guest-section-navigation{background:#481f2aef;color:#f8e9ca;border-color:#b59a67}.tpl-silk-heritage .guest-section-navigation button[aria-current]{background:#6d3441;color:#fff7e5}.tpl-silk-heritage main{padding-bottom:90px}.kc-root .guest-section-navigation{background:#fffaf2f2;color:#214f3b}.kc-root main{padding-bottom:85px}.kc-root .kc-music-fab,.tpl-silk-heritage .sh-music{bottom:90px}
+.inv-preview-workspace .guest-section-navigation{position:sticky;bottom:14px;left:auto;transform:none;margin:16px auto 14px;width:fit-content;max-width:calc(100% - 24px)}

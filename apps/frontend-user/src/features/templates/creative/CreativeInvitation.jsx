@@ -1,6 +1,6 @@
 import { Fragment, startTransition, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowDown, BookOpen, CalendarDays, Download, Gift, Heart, Images, Languages, List, MapPin, Play, Pointer, QrCode, SkipForward, Timer } from "lucide-react";
+import { ArrowDown, ArrowLeft, BookOpen, CalendarDays, Download, Gift, Heart, Images, Languages, List, MapPin, Play, Pointer, QrCode, SkipForward, Timer } from "lucide-react";
 import GalleryGrid from "../shared/Gallery/GalleryGrid";
 import ProgramTimeline from "../shared/ProgramTimeline";
 import SaveTheDate from "../shared/SaveTheDate";
@@ -393,7 +393,7 @@ function CeremonialGate({ artwork, greeting, english, eventName, guestName, dura
 }
 
 export default function CreativeInvitation({ document, content: supplied = {}, premium = false, language = "en",
-  demo = false, editor = false, selected, onSelect, labels = {}, forceOpen, replay = 0, children, useTemplateLink, backLink, onLanguageChange,
+  demo = false, editor = false, selected, onSelect, labels = {}, forceOpen, replay = 0, children, useTemplateLink, backLink, backLabel, onLanguageChange,
   palaceSeek, openingSeek, stage, sampleMedia = false }) {
   const english = language.toLowerCase() === "en";
   const bilingual = ["both", "bilingual"].includes(language.toLowerCase());
@@ -635,6 +635,7 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
     {music.hasMusic && <audio ref={audioRef} src={musicSource} loop={palaceStage?.props.musicLoop !== false} preload="none" />}
     {palace && !editor && <PalaceControls copy={copy} english={english}
       onLanguageChange={onLanguageChange} music={music} audioRef={audioRef}
+      backAction={demo && backLink && !forceOpen ? <Link className="pp-back-link" to={backLink}><ArrowLeft size={16} aria-hidden="true" /><span>{backLabel || copy("Back", "ត្រឡប់ក្រោយ")}</span></Link> : null}
       openingSkip={palaceHandoff && <button type="button" ref={skipButton} onClick={() => open(true)}
         aria-label={copy("Skip opening", "រំលងការបើក")} title={copy("Skip opening", "រំលងការបើក")}>
         <SkipForward size={17} aria-hidden="true" />
@@ -642,6 +643,9 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
       coverMotion={coverVisible && phase === "cover" && palaceTogglePause ? { paused, toggle: palaceTogglePause } : undefined}
       title={configuredMusic && !demo ? supplied.musicTitle || palaceTrack?.name : palaceTrack?.name || palaceStage?.props.musicTitle}
       artist={configuredMusic && !demo ? supplied.musicArtist : defaultMusic === PALACE_MUSIC_URL ? undefined : palaceStage?.props.musicArtist} />}
+    {!palace && demo && backLink && !editor && !forceOpen && <Link className="ci-floating-back" to={backLink}>
+      <ArrowLeft size={16} aria-hidden="true" /><span>{backLabel || copy("Back", "ត្រឡប់ក្រោយ")}</span>
+    </Link>}
     {reference && !editor && onLanguageChange && <button type="button" className="ci-botanical-locale"
       aria-label={copy("Read in Khmer", "អានជាភាសាអង់គ្លេស")}
       onClick={() => onLanguageChange(english ? "km" : "en")}><Languages size={17} aria-hidden="true" /><span aria-hidden="true">{english ? "EN" : "KH"}</span></button>}

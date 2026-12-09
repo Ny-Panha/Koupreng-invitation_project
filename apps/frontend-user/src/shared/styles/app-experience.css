@@ -106,7 +106,7 @@
 .dash-wrapper .host-profile-pill { border-radius: 10px; }
 .dash-wrapper .host-profile-name, .dash-wrapper .host-nav-link { color: var(--app-ink); }
 .dash-wrapper .host-profile-avatar { background: var(--app-gold); color: var(--app-canvas); }
-.inv-preview-workspace { background: var(--app-canvas); min-height: 100vh; }
+.inv-preview-workspace { background: var(--app-canvas); min-height: calc(100dvh - var(--host-nav-offset, 68px) - 120px); }
 .inv-preview-workspace .inv-preview-header { background: var(--app-surface); border-color: var(--app-border); color: var(--app-ink); }
 .inv-preview-workspace .inv-preview-header .inv-preview-title { color: var(--app-ink); font-weight: 700; }
 .inv-preview-workspace .inv-preview-header .inv-preview-back-btn { background: var(--app-subtle); border: 1px solid var(--app-border); color: var(--app-ink); }

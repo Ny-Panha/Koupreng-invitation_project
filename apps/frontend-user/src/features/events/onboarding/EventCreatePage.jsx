@@ -843,14 +843,12 @@ function EventCreateSession({ user }) {
                             <small className="event-access-highlight">{copy("មានសិទ្ធិប្រើប្រាស់", "Included in your access")}</small>
                           )}
                           <div className="event-template-actions">
-                            <a
-                              href={`/templates/${encodeURIComponent(template.code)}`}
-                              target="_blank"
-                              rel="noreferrer"
-                              aria-label={`${copy("មើលជាមុន", "Preview")} ${template.name} (${copy("ផ្ទាំងថ្មី", "new tab")})`}
+                            <Link
+                              to={`/templates/browse/${encodeURIComponent(template.code)}?returnTo=${encodeURIComponent("/app/events/new")}`}
+                              aria-label={`${copy("មើលជាមុន", "Preview")} ${template.name}`}
                             >
                               {copy("មើលជាមុន", "Preview")}
-                            </a>
+                            </Link>
                             {(template.premium || Number(template.price) > 0) ? (
                               access[template.id] === true ? (
                                 <button
@@ -870,11 +868,14 @@ function EventCreateSession({ user }) {
                                   )}
                                 </button>
                               ) : access[template.id] === false ? (
-                                <a href={template.checkoutEligible === false ? "/pricing" : `/templates/${template.id}/checkout`} target="_blank" rel="noreferrer">
+                                <Link
+                                  to={template.checkoutEligible === false ? "/pricing" : `/templates/${template.id}/checkout`}
+                                  state={{ returnTo: "/app/events/new" }}
+                                >
                                   {template.checkoutEligible === false
-                                    ? copy("មើលកញ្ចប់ Premium (ផ្ទាំងថ្មី)", "View Premium plans (new tab)")
-                                    : copy("ទិញសិទ្ធិ (ផ្ទាំងថ្មី)", "Get access (new tab)")}
-                                </a>
+                                    ? copy("មើលកញ្ចប់ Premium", "View Premium plans")
+                                    : copy("ទិញសិទ្ធិ", "Get access")}
+                                </Link>
                               ) : accessFailures.includes(template.id) ? (
                                 <button className="workspace-button" type="button" onClick={() => setAccessRetry(value => value + 1)}>
                                   {copy("មិនអាចផ្ទៀងផ្ទាត់សិទ្ធិ។ ព្យាយាមម្ដងទៀត", "Access unavailable. Retry access")}

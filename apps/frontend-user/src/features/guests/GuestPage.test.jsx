@@ -71,6 +71,7 @@ it('hides redundant pagination and guidance for one small page', async () => {
 });
 
 it('shows the bulk action bar, confirms bulk mark-sent and delete, and supports clear selection', async () => {
+  invitationService.listMine.mockResolvedValue([{ id: 10, title: 'Bounded event', status: 'PUBLISHED' }]);
   guestService.page.mockResolvedValue({
     items: [{ guest: { id: 1, guestName: 'Sokha', seatCount: 2, sendStatus: 'PENDING' } }],
     page: 0,

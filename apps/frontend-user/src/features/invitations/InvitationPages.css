@@ -473,29 +473,33 @@
 .inv-preview-workspace {
     position: relative;
     isolation: isolate;
-    min-height: 100vh;
+    min-height: calc(100dvh - var(--host-nav-offset, 68px) - 120px);
     display: flex;
     flex-direction: column;
     overflow-x: clip;
-    background: #0d1117;
-    color: #f0f6fc;
+    border-radius: 18px;
+    border: 1px solid var(--app-border, #e4dccd);
+    background: var(--app-canvas, #f7f5f0);
+    color: var(--app-ink, #1e2824);
+    box-shadow: var(--app-shadow, 0 12px 30px -22px rgba(24, 22, 18, 0.24));
 }
 
 /* Compact, Ultra-responsive Header Bar */
 .inv-preview-header {
     position: sticky;
-    top: 0;
-    z-index: 1000;
+    top: var(--host-nav-offset, 68px);
+    z-index: 40;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 10px 14px;
-    background: rgba(13, 17, 23, 0.94);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding: 12px 18px;
+    border-radius: 18px 18px 0 0;
+    background: var(--app-surface, #fffefb);
+    color: var(--app-ink, #1e2824);
+    border-bottom: 1px solid var(--app-border, #e4dccd);
+    box-shadow: 0 6px 20px -16px rgba(24, 22, 18, 0.25);
 }
 
 /* This route is lazy loaded after the global theme bridge. Keep the header's
@@ -658,9 +662,16 @@
     flex-direction: column;
     align-items: center;
     position: relative;
+    border-radius: 0 0 18px 18px;
     background:
-        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(200, 174, 124, 0.06), transparent 70%),
-        #0d1117;
+        radial-gradient(ellipse 75% 45% at 50% 0%, color-mix(in srgb, var(--app-gold, #c3a26b) 10%, transparent), transparent 70%),
+        var(--app-subtle, #efebe2);
+}
+
+:root[data-color-mode="dark"] .inv-preview-canvas {
+    background:
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(216, 184, 117, 0.08), transparent 70%),
+        #141310;
 }
 
 /* Segmented Pill Toggle for View Mode (Phone vs Full) */
@@ -722,26 +733,55 @@
     width: 100% !important;
 }
 
+.inv-preview-canvas--full:has(.kfg-invitation) {
+    padding: 20px 16px !important;
+}
+
+.inv-preview-canvas--full:has(.kfg-invitation) > .inv-phone-viewport--full,
+.inv-preview-canvas--full:has(.kfg-invitation) [data-cinematic-content]:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    width: 100%;
+}
+
 /* On Desktop screens: add a clean, elegant phone-like chassis frame (no artificial notch blocking photos!) */
 @media (min-width: 641px) {
     .inv-preview-canvas:not(.inv-preview-canvas--full) {
-        padding: 24px 16px 48px;
+        padding: 28px 16px 48px;
     }
 
     .inv-phone-viewport:not(.inv-phone-viewport--full) {
+        max-width: 410px;
+        border: 7px solid #1e2723;
         border-radius: 36px;
         box-shadow:
-            0 0 0 1px rgba(255, 255, 255, 0.1),
-            0 24px 60px -10px rgba(0, 0, 0, 0.75),
-            0 0 50px rgba(200, 174, 124, 0.06);
+            0 0 0 1px rgba(195, 162, 107, 0.28),
+            0 24px 54px -18px rgba(24, 22, 18, 0.34);
         overflow: clip;
+    }
+
+    :root[data-color-mode="dark"] .inv-phone-viewport:not(.inv-phone-viewport--full) {
+        border-color: #2c2821;
+        box-shadow:
+            0 0 0 1px rgba(216, 184, 117, 0.22),
+            0 24px 60px -10px rgba(0, 0, 0, 0.72);
     }
 }
 
 /* On Mobile screens: fill the entire phone screen cleanly and naturally */
 @media (max-width: 640px) {
+    .inv-preview-workspace {
+        border-radius: 12px;
+    }
+
     .inv-preview-canvas {
         padding: 0;
+        border-radius: 0 0 12px 12px;
+    }
+
+    .inv-preview-canvas--full:has(.kfg-invitation) {
+        padding: 12px 8px 32px !important;
     }
 
     .inv-phone-viewport {
@@ -753,6 +793,7 @@
     .inv-preview-header {
         padding: 8px 10px;
         gap: 6px;
+        border-radius: 12px 12px 0 0;
     }
 
     .inv-back-label {

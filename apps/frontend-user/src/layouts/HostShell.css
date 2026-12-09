@@ -16,7 +16,15 @@
   overflow-x: clip;
   overflow-y: visible;
 }
-.dash-wrapper.dash-wrapper--studio { --host-nav-offset: 0px; }
+.dash-wrapper.dash-wrapper--studio,
+.dash-wrapper.dash-wrapper--preview { --host-nav-offset: 0px; }
+@media (min-width: 1024px) {
+  .dash-wrapper.dash-wrapper--preview {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+}
 
 /* Event management owns a single-document scroll shell with sticky rail. */
 .dash-wrapper.dash-wrapper--event { --host-nav-offset: calc(68px + env(safe-area-inset-top, 0px)); }

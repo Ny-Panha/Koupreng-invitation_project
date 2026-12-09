@@ -356,7 +356,7 @@ export function PalaceCountdown({ content, props, copy, english, showLunarDate }
   </div>;
 }
 
-export function PalaceControls({ copy, english, onLanguageChange, music, audioRef, title, artist, coverMotion, openingSkip }) {
+export function PalaceControls({ copy, english, onLanguageChange, music, audioRef, title, artist, coverMotion, openingSkip, backAction }) {
   const [muted, setMuted] = useState(false);
   const toggleMute = () => {
     if (!audioRef.current) return;
@@ -365,6 +365,7 @@ export function PalaceControls({ copy, english, onLanguageChange, music, audioRe
   };
   return <div className="pp-controls">
     <div className="pp-music">
+      {backAction}
       {music.hasMusic && <>
         <button type="button" onClick={music.toggle} aria-label={music.playing ? copy("Pause music", "ផ្អាកតន្ត្រី") : copy("Play music", "ចាក់តន្ត្រី")}>
           {music.playing ? <Pause size={17} /> : <Play size={17} />}
