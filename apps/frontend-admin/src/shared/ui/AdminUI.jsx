@@ -276,6 +276,7 @@ export function DataTable({ columns, rows, getRowKey, emptyLabel, onRowClick, se
                 {columns.map((column) => (
                   <td
                     key={column.key}
+                    data-label={typeof column.header === "string" ? column.header : undefined}
                     className={`${column.align === "right" ? "text-right tabular-nums" : ""} ${column.wrap ? "whitespace-normal" : "whitespace-nowrap"}`.trim()}
                   >
                     {column.render ? column.render(row) : row[column.key] ?? "—"}

@@ -661,7 +661,7 @@
 
 .pe-clean-dropzone-hint {
     font-size: 0.75rem;
-    color: #94a3b8;
+    color: var(--ui-theme-muted, #55645c);
 }
 
 .pe-clean-preview-box {

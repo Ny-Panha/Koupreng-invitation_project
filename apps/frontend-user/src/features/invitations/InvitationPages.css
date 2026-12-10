@@ -3016,6 +3016,16 @@
 }
 @media (max-width: 767px) {
     .checkin-quick-anchor { flex-direction: column; gap: 4px; font-size: 12px; padding: 8px 6px; text-align: center; }
+    .checkin-roster-table.guest-table { min-width: 0; }
+    .checkin-roster-table thead { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+    .checkin-roster-table tbody tr { display: grid; gap: 8px; padding: 14px 10px; border-bottom: 1px solid var(--ui-theme-border, #e6ebf0); }
+    .checkin-roster-table tbody td { display: grid; grid-template-columns: minmax(88px, 0.8fr) minmax(0, 1.2fr); gap: 8px; padding: 4px 0; border: 0; align-items: center; text-align: start; overflow-wrap: anywhere; }
+    .checkin-roster-table tbody td[data-label]::before { content: attr(data-label); font-size: 12px; font-weight: 700; color: var(--app-muted, #607084); }
+    .checkin-roster-table tbody td:first-child { grid-template-columns: minmax(0, 1fr); }
+    .checkin-roster-table tbody td:first-child::before { display: none; }
+    .checkin-roster-table :is(th, td):last-child { position: static; width: auto; white-space: normal; padding-top: 8px; }
+    .checkin-roster-table tbody td.checkin-action-cell { grid-template-columns: minmax(0, 1fr); text-align: start !important; }
+    .checkin-roster-table tbody td.checkin-action-cell .checkin-row-btn { width: 100%; justify-content: center; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .checkin-kpi-card, .checkin-btn-primary, .checkin-btn-secondary, .checkin-row-btn, .checkin-modal {

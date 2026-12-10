@@ -5,7 +5,7 @@ import { usesFamilyLayout } from '@/features/templates/shared/invitationFeatures
 import IllustratedMap from '@/features/templates/shared/IllustratedMap';
 import GuestSectionNavigation from "../../shared/Controls/GuestSectionNavigation";
 import { useCinematicPlayback } from "../../shared/Openings/cinematicOpeningContext";
-import { cloneElement, Fragment } from "react";
+import { cloneElement } from "react";
 import { useCinematicOpening } from "../../shared/Openings/cinematicOpeningContext";
 import SaveTheDate from '../../shared/SaveTheDate';
 import KhmerLunarDate from '../../shared/KhmerLunarDate';
@@ -218,13 +218,13 @@ export default function SilkHeritageLayout({
     </section>,
     faq: enabled("faq") && vm.faq?.length > 0 && <section key="faq" className="sh-section"><h2>{heading("ព័ត៌មានបន្ថែម", "Helpful details")}</h2>{vm.faq.map((item, index) => <details key={item.id || index}><summary>{item.q}</summary><p>{item.a}</p></details>)}</section>,
     rsvp: enabled("rsvp") && (
-      <Fragment key="rsvp">
+      <div key="rsvp" className="sh-rsvp-group">
         <InvitationMenuSection content={vm} english={language === "en"} />
         <section className="sh-rsvp sh-section" id="sh-rsvp" aria-labelledby="sh-rsvp-title">
           <div className="sh-section-intro"><SilkOrnament /><p className="sh-kicker">{copy("រីករាយនឹងវត្តមានលោកអ្នក", "A SEAT SAVED WITH LOVE")}</p><h2 id="sh-rsvp-title">{heading("រីករាយនឹងវត្តមានលោកអ្នក", "We would love to see you")}</h2></div>
           {children || <p className="sh-demo-note">{copy("នេះជាគំរូបង្ហាញ។ ការឆ្លើយតប RSVP អាចធ្វើបានតាមធៀបអញ្ជើញដែលបានផ្សាយផ្ទាល់។", "This is a preview. RSVP is available on the published invitation.")}</p>}
         </section>
-      </Fragment>
+      </div>
     ),
   };
   const order = [...new Set([

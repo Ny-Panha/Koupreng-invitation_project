@@ -11,7 +11,7 @@ import { createElement, lazy, Suspense, useCallback, useEffect, useLayoutEffect,
 import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
 
-import { IoArrowBackOutline, IoSparkles, IoLayersOutline } from "react-icons/io5";
+import { IoArrowBackOutline, IoSparkles, IoLayersOutline, IoQrCodeOutline } from "react-icons/io5";
 import { buildTemplateContent } from "./config/templateExperienceContent";
 import { TEMPLATES } from "../data/templatesData";
 import {
@@ -65,12 +65,45 @@ const ensureGoogleFontLoaded = (fontFamily) => {
     document.head.appendChild(link);
 };
 
+function StudioPreviewQrAnchor({ english }) {
+    return (
+        <section
+            data-preview-section="ticketsQr"
+            data-section-key="qr"
+            className="kp-preview-qr-target"
+            aria-label={english ? "Digital Ticket & Guest QR Preview" : "មើលកាតអញ្ជើញ និង QR ជាមុន"}
+            style={{
+                margin: "20px auto",
+                maxWidth: "min(360px, calc(100% - 24px))",
+                padding: "16px 18px",
+                borderRadius: "16px",
+                border: "1px dashed #bfa167",
+                background: "#fcf8ee",
+                color: "#292117",
+                textAlign: "center",
+                boxShadow: "0 6px 20px rgba(41, 33, 23, 0.08)",
+            }}
+        >
+            <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "8px", fontWeight: 700, fontSize: "0.9rem", color: "#5e4316" }}>
+                <IoQrCodeOutline aria-hidden="true" size={18} />
+                <span>{english ? "Guest Digital Ticket & Check-In QR" : "សំបុត្រឌីជីថល និង QR ចូលកម្មវិធី"}</span>
+            </div>
+            <p style={{ margin: "6px 0 0", fontSize: "0.8rem", color: "#4e4131", lineHeight: 1.65 }}>
+                {english
+                    ? "Personalized invitation links, guest check-in passes, and event welcome QR codes are configured in Tickets & QR."
+                    : "កាតអញ្ជើញ QR ផ្ទាល់ខ្លួនសម្រាប់ភ្ញៀវ និង QR ស្វាគមន៍ចូលរួមត្រូវបានរៀបចំនៅក្នុងផ្នែក កាតអញ្ជើញ និង QR។"}
+            </p>
+        </section>
+    );
+}
+
 function DedicatedTemplateRenderer({ component, previewChannel, children, ...props }) {
     // A lazy layout must commit its listeners before the editor receives READY.
     useEffect(() => {
         if (previewChannel) postPreviewMessage({ type: "PREVIEW_READY" }, previewChannel);
     }, [component, previewChannel]);
-    return <InvitationLocaleContext.Provider value={props.content?.languageMode}>{createElement(component, { ...props, previewChannel }, children)}</InvitationLocaleContext.Provider>;
+    const isEn = String(props.content?.languageMode || "").toLowerCase() === "en";
+    return <InvitationLocaleContext.Provider value={props.content?.languageMode}>{createElement(component, { ...props, previewChannel }, children)}{props.preview && <StudioPreviewQrAnchor english={isEn} />}</InvitationLocaleContext.Provider>;
 }
 
 /**
@@ -774,6 +807,8 @@ function WeddingTemplateExperience({
                                 {customSections?.length > 0 && (
                                     <DynamicTemplateRenderer sections={customSections} content={content} />
                                 )}
+
+                                {preview && <StudioPreviewQrAnchor english={String(content.languageMode || "").toLowerCase() === "en"} />}
 
                                 <TemplateFooter content={content} />
                             </>

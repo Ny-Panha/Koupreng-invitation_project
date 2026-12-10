@@ -289,11 +289,17 @@ export const PREVIEW_SECTION_MAP = {
     ],
   },
   ticketsQr: {
-    previewSection: 'rsvp',
+    previewSection: 'ticketsQr',
     requiresOpenGate: true,
     preferClosedGate: false,
     royalScene: 'information',
     selectors: [
+      '[data-preview-section="ticketsQr"]',
+      '[data-preview-section="qr"]',
+      '[data-section-key="ticketsQr"]',
+      '[data-section-key="qr"]',
+      '.kp-preview-qr-target',
+      '.kp-ticket-preview',
       '[data-preview-section="rsvp"]',
       '[data-tx-section="rsvp"]',
       '[data-section-key="rsvp"]',
@@ -308,7 +314,40 @@ export const PREVIEW_SECTION_MAP = {
   },
 };
 
-export function getPreviewFollowMeta(sectionKey) {
+export const PREVIEW_FIELD_MAP = {
+  groomName: ['[data-preview-field="groom"]', '[data-tx-field="groom"]', '.tx-couple__person--groom', '.ck-groom', '.sh-groom', '.kfg-groom', '[data-tx-section="couple"]', '[data-tx-section="hero"]'],
+  groomFather: ['[data-preview-field="groom"]', '.tx-couple__person--groom', '[data-tx-section="couple"]', '.kc-family', '.kfg-family', '#sh-formal'],
+  groomMother: ['[data-preview-field="groom"]', '.tx-couple__person--groom', '[data-tx-section="couple"]', '.kc-family', '.kfg-family', '#sh-formal'],
+  groomShortName: ['[data-preview-field="groom"]', ...COVER_SELECTORS],
+  groomShortNameEn: ['[data-preview-field="groom"]', ...COVER_SELECTORS],
+  brideName: ['[data-preview-field="bride"]', '[data-tx-field="bride"]', '.tx-couple__person--bride', '.ck-bride', '.sh-bride', '.kfg-bride', '[data-tx-section="couple"]', '[data-tx-section="hero"]'],
+  brideFather: ['[data-preview-field="bride"]', '.tx-couple__person--bride', '[data-tx-section="couple"]', '.kc-family', '.kfg-family', '#sh-formal'],
+  brideMother: ['[data-preview-field="bride"]', '.tx-couple__person--bride', '[data-tx-section="couple"]', '.kc-family', '.kfg-family', '#sh-formal'],
+  brideShortName: ['[data-preview-field="bride"]', ...COVER_SELECTORS],
+  brideShortNameEn: ['[data-preview-field="bride"]', ...COVER_SELECTORS],
+  title: ['[data-preview-field="title"]', '.tx-hero__title', '.sh-hero h1', '.ck-hero h1', '[data-tx-section="hero"] h1', 'h1'],
+  invitationTitle: ['[data-preview-field="title"]', '.tx-hero__title', '[data-tx-section="hero"] h1', 'h1'],
+  subtitle: ['[data-preview-field="title"]', '.tx-hero__kicker', '[data-tx-section="hero"]'],
+  eventDate: ['[data-preview-field="date"]', '.tx-hero__date', '[data-tx-section="countdown"]', '.kp-save-date', '.kc-countdown'],
+  eventTime: ['[data-preview-field="time"]', '.tx-hero__meta', '[data-tx-section="schedule"]', '.kc-schedule', '.kp-program'],
+  eventTimezone: ['[data-preview-field="date"]', '.tx-hero__meta', '[data-tx-section="countdown"]'],
+  venueName: ['[data-preview-section="venue"]', '[data-tx-section="venue"]', '[data-tx-section="map"]', '#ee-venue', '#sh-venue', '.kc-venue', '.kfg-map', '.gr-location'],
+  venueAddress: ['[data-preview-section="venue"]', '[data-tx-section="venue"]', '[data-tx-section="map"]', '#ee-venue', '#sh-venue', '.kc-venue'],
+  video: ['[data-preview-section="preWeddingVideo"]', '.rg-video-scene', 'video', ...OPENING_SELECTORS],
+  poster: ['[data-preview-field="poster"]', '.rg-video-poster', 'video[poster]', '.rg-video-scene', ...OPENING_SELECTORS],
+};
+
+export function getPreviewFollowMeta(sectionKey, fieldKey = null) {
+  if (fieldKey && ['poster', 'coverImage', 'openingVideoEnabled', 'openingStyle', 'gateStyle', 'groomShortName', 'brideShortName'].includes(fieldKey)) {
+    return {
+      ...DEFAULT_META,
+      previewSection: fieldKey === 'poster' ? 'opening' : 'cover',
+      requiresOpenGate: false,
+      preferClosedGate: true,
+      royalScene: fieldKey === 'poster' ? 'video' : 'entrance',
+      selectors: PREVIEW_FIELD_MAP[fieldKey] || OPENING_SELECTORS,
+    };
+  }
   if (!sectionKey) return DEFAULT_META;
   return PREVIEW_SECTION_MAP[sectionKey] || {
     ...DEFAULT_META,
@@ -322,7 +361,7 @@ export function getPreviewFollowMeta(sectionKey) {
   };
 }
 
-export function findPreviewTargetElement(doc, sectionKey, itemId, blockId) {
+export function findPreviewTargetElement(doc, sectionKey, itemId, blockId, fieldKey = null) {
   if (!doc || typeof doc.querySelector !== 'function') return null;
 
   if (itemId && /^[A-Za-z0-9_-]{1,80}$/.test(String(itemId))) {
@@ -337,7 +376,18 @@ export function findPreviewTargetElement(doc, sectionKey, itemId, blockId) {
     if (blockEl) return blockEl;
   }
 
-  const meta = getPreviewFollowMeta(sectionKey);
+  if (fieldKey && PREVIEW_FIELD_MAP[fieldKey]) {
+    for (const selector of PREVIEW_FIELD_MAP[fieldKey]) {
+      try {
+        const candidate = doc.querySelector(selector);
+        if (candidate) return candidate;
+      } catch {
+        // Ignore invalid selectors
+      }
+    }
+  }
+
+  const meta = getPreviewFollowMeta(sectionKey, fieldKey);
   for (const selector of meta.selectors) {
     try {
       const candidate = doc.querySelector(selector);

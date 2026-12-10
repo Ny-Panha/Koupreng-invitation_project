@@ -250,7 +250,7 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
         if (!followTarget?.section || !followEdits) return;
         if (followPaused && !followTarget.deliberate) return;
         if (followTarget.deliberate && followPaused) setFollowPaused(false);
-        const meta = getPreviewFollowMeta(followTarget.section);
+        const meta = getPreviewFollowMeta(followTarget.section, followTarget.fieldKey);
         const shouldOpenGate = Boolean(meta.requiresOpenGate);
         if (shouldOpenGate && !isGateOpen) {
             setIsGateOpen(true);
@@ -263,6 +263,7 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
             type: 'PREVIEW_FOCUS_SECTION',
             sectionKey: followTarget.section,
             itemId: followTarget.itemId || undefined,
+            fieldKey: followTarget.fieldKey || undefined,
             open: shouldOpenGate,
         });
     }, [followTarget, followEdits, followPaused, isGateOpen, sendPreview]);
@@ -321,8 +322,8 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
                             if (followPaused) {
                                 setFollowPaused(false);
                                 if (followTarget?.section) {
-                                    const meta = getPreviewFollowMeta(followTarget.section);
-                                    sendPreview({ type: 'PREVIEW_FOCUS_SECTION', sectionKey: followTarget.section, itemId: followTarget.itemId || undefined, open: Boolean(meta.requiresOpenGate) });
+                                    const meta = getPreviewFollowMeta(followTarget.section, followTarget.fieldKey);
+                                    sendPreview({ type: 'PREVIEW_FOCUS_SECTION', sectionKey: followTarget.section, itemId: followTarget.itemId || undefined, fieldKey: followTarget.fieldKey || undefined, open: Boolean(meta.requiresOpenGate) });
                                 }
                             } else {
                                 setFollowEdits((v) => !v);

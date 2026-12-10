@@ -333,7 +333,7 @@ export default function PreWeddingVideoEditor({ eventId, value, onChange, englis
           )}
 
           <div className="studio-video-poster-strip">
-            <label className="pe-label">
+            <label className="pe-label" data-studio-field="video">
               {text('Pre-wedding video', 'វីដេអូមុនអាពាហ៍ពិពាហ៍')}
               <select
                 className="pe-input"
@@ -357,7 +357,7 @@ export default function PreWeddingVideoEditor({ eventId, value, onChange, englis
               </select>
             </label>
 
-            <label className="pe-label">
+            <label className="pe-label" data-studio-field="poster">
               {text('Poster / thumbnail', 'រូបមុខវីដេអូ')}
               <select
                 className="pe-input"
@@ -375,7 +375,7 @@ export default function PreWeddingVideoEditor({ eventId, value, onChange, englis
             </label>
 
             {posters.length > 0 && (
-              <div className="studio-video-poster-thumbs" role="group" aria-label={text('Visual poster selector', 'ជ្រើសរូបមុខវីដេអូ')}>
+              <div className="studio-video-poster-thumbs" data-studio-field="poster" role="group" aria-label={text('Visual poster selector', 'ជ្រើសរូបមុខវីដេអូ')}>
                 <button
                   type="button"
                   className={`studio-video-poster-chip ${!config.posterMediaId ? 'is-selected' : ''}`}

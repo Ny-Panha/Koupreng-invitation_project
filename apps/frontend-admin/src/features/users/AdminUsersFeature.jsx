@@ -452,7 +452,7 @@ export default function AdminUsersPage() {
 
                   return (
                     <tr role="row" key={user.id}>
-                      <td role="cell">
+                      <td role="cell" data-label={en ? "Customer account" : "គណនីអតិថិជន"} data-card-primary="true">
                         <div className="customer-row-identity">
                           <span className="customer-monogram" aria-hidden="true">
                             {String(user.fullName || user.email || user.phone || "#").trim().slice(0, 2)}
@@ -466,16 +466,16 @@ export default function AdminUsersPage() {
                           </div>
                         </div>
                       </td>
-                      <td role="cell">
+                      <td role="cell" data-label={t("users.colRole", "Role")}>
                         <span className={`badge ${getRoleBadgeClass(user)}`}>
                           {getRoleLabel(user)}
                         </span>
                       </td>
-                      <td role="cell">
+                      <td role="cell" data-label={en ? "Plan access" : "សិទ្ធិកញ្ចប់"}>
                         <span className="customer-directory-plan">{user.activePlanName || "—"}</span>
                         {user.subscriptionSource === "ADMIN_GRANT" && <small className="customer-muted">{en ? "Complimentary" : "ឥតគិតថ្លៃ"}</small>}
                       </td>
-                      <td role="cell">
+                      <td role="cell" data-label={t("users.colStatus", "Status")}>
                         <StatusBadge status={user.status} />
                         {user.mustChangePassword && <small className="customer-muted">
                           {Date.parse(user.tempPasswordExpiresAt) <= Date.now()
@@ -483,10 +483,10 @@ export default function AdminUsersPage() {
                             : en ? "Activation required" : "ត្រូវធ្វើឱ្យសកម្ម"}
                         </small>}
                       </td>
-                      <td role="cell" className="tabular-nums text-xs text-[var(--ui-theme-muted)]">
+                      <td role="cell" data-label={t("users.colJoined", "Joined")} className="tabular-nums text-xs text-[var(--ui-theme-muted)]">
                         {formatDate(user.createdAt, lang)}
                       </td>
-                      <td role="cell">
+                      <td role="cell" data-label={t("users.colActions", "Actions")} data-card-actions="true">
                         <div className="row-actions flex-nowrap justify-end whitespace-nowrap">
                           {user.role === "USER" && <Link className="btn btn-ghost btn-sm" to={`/users/${user.id}?access=grant`}>
                             {en ? "Plan" : "កញ្ចប់"}

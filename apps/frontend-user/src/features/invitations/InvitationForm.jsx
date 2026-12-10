@@ -39,7 +39,7 @@ import StudioAppearance from "./studio/StudioAppearance";
 import InvitationStyleEditor from './studio/InvitationStyleEditor';
 import CinematicIntroEditor from './studio/CinematicIntroEditor';
 import { useStudioPersistence } from "./studio/useStudioPersistence";
-import { studioRecoveryAuthority } from './studio/studioRecovery';
+import { recoveryDownloadValue, studioRecoveryAuthority } from './studio/studioRecovery';
 import { useStudioAuthority } from "./studio/useStudioAuthority";
 import { normalizeStudioImage, replaceMediaReferences, uploadInlineReferences } from "./studio/studioMedia";
 import "./studio/InvitationStudio.css";
@@ -720,12 +720,12 @@ export default function InvitationForm({ invitation }) {
     const activeSection = resolveStudioSection(selectedSection, flowConfig.sectionOrder);
     const floralTemplate = getTemplateById(form.templateId)?.code === 'khmer-floral-gold';
 
-    const schedulePreviewFollow = useCallback((section, itemId = null, deliberate = false, immediate = false) => {
+    const schedulePreviewFollow = useCallback((section, itemId = null, deliberate = false, immediate = false, fieldKey = null) => {
         if (!section) return;
         if (editFollowTimer.current) clearTimeout(editFollowTimer.current);
         const dispatch = () => {
             followSeq.current += 1;
-            setFollowTarget({ section, itemId: itemId || null, deliberate, seq: followSeq.current });
+            setFollowTarget({ section, itemId: itemId || null, fieldKey: fieldKey || null, deliberate, seq: followSeq.current });
         };
         if (immediate || deliberate) {
             dispatch();
@@ -825,8 +825,23 @@ export default function InvitationForm({ invitation }) {
         const sectionKey = sectionEl.dataset.studioSection;
         const itemEl = targetEl.closest("[data-studio-item-id]");
         const itemId = itemEl?.dataset.studioItemId || null;
-        schedulePreviewFollow(sectionKey, itemId, false, immediate);
+        const fieldEl = targetEl.closest("[data-studio-field]");
+        const fieldKey = fieldEl?.dataset.studioField || targetEl.getAttribute("name") || null;
+        schedulePreviewFollow(sectionKey, itemId, false, immediate, fieldKey);
     }, [schedulePreviewFollow]);
+
+    const downloadRecoveryDraft = useCallback(() => {
+        const payload = recoveryDownloadValue(form);
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `koupreng-recovery-${invitation?.slug || invitationId || "draft"}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+    }, [form, invitation?.slug, invitationId]);
 
     function editPreviewSection(section) {
         if (!flowConfig.sectionOrder.includes(section) && section !== "ticketsQr") return;
@@ -2162,6 +2177,7 @@ export default function InvitationForm({ invitation }) {
                     <label className="pe-toggle">
                         <input
                             type="checkbox"
+                            aria-label={uiCopy("បង្ហាញស្លាកឈ្មោះមាស ឬឡូហ្គោ", "Show gold mark / logo")}
                             checked={form.showBrandMark !== false}
                             onChange={(e) => update("showBrandMark", e.target.checked)}
                         />
@@ -2279,6 +2295,7 @@ export default function InvitationForm({ invitation }) {
                             <label className="pe-toggle">
                                 <input
                                     type="checkbox"
+                                    aria-label={t("hideCoupleCover") || uiCopy("បិទឈ្មោះកូនកំលោះ/កូនក្រមុំ (ក្របខាងលើ)", "Hide couple names on the cover")}
                                     checked={form.hideCoupleNameOnCover}
                                     onChange={(e) => update("hideCoupleNameOnCover", e.target.checked)}
                                 />
@@ -2662,6 +2679,7 @@ export default function InvitationForm({ invitation }) {
                 <label className="pe-toggle" title={uiCopy("បើក/បិទ ដំណើររឿង", "Toggle love story")} style={{ flexShrink: 0 }}>
                     <input
                         type="checkbox"
+                        aria-label={uiCopy("បង្ហាញដំណើរនៃក្ដីស្រឡាញ់", "Show our love story")}
                         checked={form.showStory !== false}
                         onChange={(e) => update("showStory", e.target.checked)}
                     />
@@ -2846,6 +2864,7 @@ export default function InvitationForm({ invitation }) {
                 <label className="pe-toggle" title={uiCopy("បើក/បិទ ក្រុមអម", "Toggle wedding party")} style={{ flexShrink: 0 }}>
                     <input
                         type="checkbox"
+                        aria-label={flowConfig.labels.partySection || uiCopy("បង្ហាញក្រុមអម", "Show wedding party")}
                         checked={form.showParty !== false}
                         onChange={(e) => update("showParty", e.target.checked)}
                     />
@@ -2945,6 +2964,7 @@ export default function InvitationForm({ invitation }) {
                 <label className="pe-toggle" title={uiCopy("បើក/បិទ សំណួរញឹកញាប់", "Toggle frequently asked questions")} style={{ flexShrink: 0 }}>
                     <input
                         type="checkbox"
+                        aria-label={flowConfig.labels.faqSection || uiCopy("បង្ហាញសំណួរញឹកញាប់", "Show guest notes & FAQ")}
                         checked={form.showFaq !== false}
                         onChange={(e) => update("showFaq", e.target.checked)}
                     />
@@ -3266,7 +3286,7 @@ export default function InvitationForm({ invitation }) {
                 return mount ? createPortal(toolbar, mount) : toolbar;
             })()}
             {location.state?.createdEvent && studio.version === 0 && <p className="workspace-notice" role="status">{uiCopy("បានបង្កើតកម្មវិធី។ រក្សាទុកជាពង្រាងឯកជន។", "Event created. Private draft saved.")}</p>}
-            {studio.error && <div className="studio-save-error" role="alert"><span>{studio.error}</span>{studio.failure?.status === 403 && <button type="button" onClick={() => feedback.explain(studio.failure, { event: workspace, permission: "MANAGE_INVITATION" })}>{uiCopy('\u1796\u17b7\u1793\u17b7\u178f\u17d2\u1799\u179f\u17b7\u1791\u17d2\u1792\u17b7', 'Review access')}</button>}{!["conflict", "expired", "denied"].includes(studio.phase) && <button type="button" onClick={() => studio.save({ deliberate: true })} disabled={isSaving || !canEdit}>{uiCopy("រក្សាទុកម្ដងទៀត", "Retry save")}</button>}{["conflict", "expired"].includes(studio.phase) && <button type="button" onClick={() => window.location.reload()}>{uiCopy("ផ្ទុកទំព័រឡើងវិញ", "Reload page")}</button>}</div>}
+            {studio.error && <div className="studio-save-error" role="alert"><span>{studio.error}</span>{studio.failure?.status === 403 && <button type="button" onClick={() => feedback.explain(studio.failure, { event: workspace, permission: "MANAGE_INVITATION" })}>{uiCopy('\u1796\u17b7\u1793\u17b7\u178f\u17d2\u1799\u179f\u17b7\u1791\u17d2\u1792\u17b7', 'Review access')}</button>}{!["conflict", "expired", "denied"].includes(studio.phase) && <button type="button" onClick={() => studio.save({ deliberate: true })} disabled={isSaving || !canEdit}>{uiCopy("រក្សាទុកម្ដងទៀត", "Retry save")}</button>}{["conflict", "expired"].includes(studio.phase) && <button type="button" onClick={() => window.location.reload()}>{uiCopy("ផ្ទុកទំព័រឡើងវិញ", "Reload page")}</button>}{["conflict", "expired", "denied"].includes(studio.phase) && <button type="button" onClick={downloadRecoveryDraft}>{uiCopy("ទាញយកពង្រាងមិនទាន់រក្សាទុក", "Download unsaved draft")}</button>}</div>}
             {shareOpen && published && <StudioSharing open onClose={() => setShareOpen(false)} english={englishUI}
                 visibility={studio.savedValue?.visibility || invitation?.visibility} publishedUrl={publishedUrl} canPublish={canPublish}
                 saving={isSaving || isPublishing} unpublishing={isUnpublishing}
@@ -3347,7 +3367,7 @@ export default function InvitationForm({ invitation }) {
                         onInputCapture={e => handleEditorActivity(e, false)}
                         onChangeCapture={e => handleEditorActivity(e, false)}
                     >
-                        {!canEdit && <div className="workspace-notice" role="alert"><p>{uiCopy('សិទ្ធិបានផ្លាស់ប្ដូរ ឬមិនអាចផ្ទៀងផ្ទាត់បាន។ ការកែប្រែនៅទីនេះ ប៉ុន្តែមិនអាចរក្សាទុក ឬផ្សព្វផ្សាយបានទេ។','Access changed or could not be verified. Your edits remain here; saving and publishing are disabled.')}</p><button type="button" className="workspace-button" onClick={() => window.dispatchEvent(new Event('koupreng:access-refresh'))}>{uiCopy('ពិនិត្យសិទ្ធិម្ដងទៀត','Recheck access')}</button></div>}
+                        {!canEdit && <div className="workspace-notice" role="alert"><p>{uiCopy('សិទ្ធិបានផ្លាស់ប្ដូរ ឬមិនអាចផ្ទៀងផ្ទាត់បាន។ ការកែប្រែនៅទីនេះ ប៉ុន្តែមិនអាចរក្សាទុក ឬផ្សព្វផ្សាយបានទេ។','Access changed or could not be verified. Your edits remain here; saving and publishing are disabled.')}</p><div className="workspace-actions"><button type="button" className="workspace-button" onClick={() => window.dispatchEvent(new Event('koupreng:access-refresh'))}>{uiCopy('ពិនិត្យសិទ្ធិម្ដងទៀត','Recheck access')}</button><button type="button" className="workspace-button" onClick={downloadRecoveryDraft}>{uiCopy('ទាញយកពង្រាងសង្គ្រោះ','Download recovery draft')}</button></div></div>}
                         <fieldset className="studio-editable-fields" aria-label={uiCopy('វាលសំបុត្រអញ្ជើញ','Invitation fields')} disabled={!canEdit}>
                         <StudioValidationSummary issues={validationIssues} onField={focusValidationIssue} english={englishUI} />
                         {flowConfig.sectionOrder.map((sectionKey) => {

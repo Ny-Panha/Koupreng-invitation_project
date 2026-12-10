@@ -21,15 +21,15 @@ export function usePreviewFocusListener(messageChannel, onEnsureGateState) {
     if (!messageChannel || typeof window === 'undefined') return undefined;
     let pendingFocus;
 
-    const tryFocus = ({ sectionKey, itemId, blockId }, attempt = 0) => {
-      const target = findPreviewTargetElement(document, sectionKey, itemId, blockId);
+    const tryFocus = ({ sectionKey, itemId, blockId, fieldKey }, attempt = 0) => {
+      const target = findPreviewTargetElement(document, sectionKey, itemId, blockId, fieldKey);
       if (target) {
         programmaticScrollUntilRef.current = Date.now() + 900;
         focusPreviewElement(target, reducedMotion);
         return;
       }
       if (attempt < 6) {
-        pendingFocus = window.setTimeout(() => tryFocus({ sectionKey, itemId, blockId }, attempt + 1), 90);
+        pendingFocus = window.setTimeout(() => tryFocus({ sectionKey, itemId, blockId, fieldKey }, attempt + 1), 90);
       }
     };
 
@@ -37,8 +37,8 @@ export function usePreviewFocusListener(messageChannel, onEnsureGateState) {
       if (!isTrustedPreviewMessage(event, messageChannel)) return;
       if (event.data?.type !== 'PREVIEW_FOCUS_SECTION') return;
 
-      const { sectionKey, itemId, blockId, open } = event.data;
-      const meta = getPreviewFollowMeta(sectionKey);
+      const { sectionKey, itemId, blockId, fieldKey, open } = event.data;
+      const meta = getPreviewFollowMeta(sectionKey, fieldKey);
       const shouldOpen = typeof open === 'boolean' ? open : meta.requiresOpenGate;
 
       if (typeof gateCallbackRef.current === 'function') {
@@ -46,7 +46,7 @@ export function usePreviewFocusListener(messageChannel, onEnsureGateState) {
       }
 
       window.clearTimeout(pendingFocus);
-      pendingFocus = window.setTimeout(() => tryFocus({ sectionKey, itemId, blockId }), 60);
+      pendingFocus = window.setTimeout(() => tryFocus({ sectionKey, itemId, blockId, fieldKey }), 60);
     };
 
     const notifyManualScroll = () => {

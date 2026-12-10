@@ -276,16 +276,16 @@ export default function AdminNotificationsPage() {
               <tbody>
                 {notifications.map((item) => (
                   <tr key={item.id}>
-                    <td className="font-mono text-xs text-[var(--ka-text-muted)] tabular-nums">
+                    <td data-label={t("users.colId", "ID")} className="font-mono text-xs text-[var(--ka-text-muted)] tabular-nums">
                       #{item.id}
                     </td>
-                    <td>
+                    <td data-label={t("notifications.colType", "Type")}>
                       <StatusBadge status={item.type} tone="gray" label={item.type} />
                     </td>
-                    <td className="text-xs font-medium text-[var(--ka-text)]">
+                    <td data-label={t("notifications.colChannel", "Channel")} className="text-xs font-medium text-[var(--ka-text)]">
                       {item.channel}
                     </td>
-                    <td>
+                    <td data-label={t("notifications.colTitle", "Title")}>
                       <strong className="text-sm font-semibold text-[var(--ka-text)]">
                         {item.title}
                       </strong>
@@ -301,7 +301,7 @@ export default function AdminNotificationsPage() {
                         </div>
                       )}
                     </td>
-                    <td className="text-xs">
+                    <td data-label={t("notifications.colRecipient", "Recipient")} className="text-xs">
                       {item.recipientEmail ? (
                         <span className="text-[var(--ka-text)]">{item.recipientEmail}</span>
                       ) : (item.recipientId ?? item.userId) != null ? (
@@ -316,7 +316,7 @@ export default function AdminNotificationsPage() {
                         />
                       )}
                     </td>
-                    <td>
+                    <td data-label={t("notifications.colStatus", "Status")}>
                       <div className="space-y-0.5">
                         <StatusBadge
                           status={item.status}
@@ -329,7 +329,7 @@ export default function AdminNotificationsPage() {
                         )}
                       </div>
                     </td>
-                    <td className="text-xs text-[var(--ka-text-muted)] whitespace-nowrap tabular-nums">
+                    <td data-label={t("notifications.colSentAt", "Created")} className="text-xs text-[var(--ka-text-muted)] whitespace-nowrap tabular-nums">
                       {formatDateTime(item.createdAt)}
                     </td>
                   </tr>

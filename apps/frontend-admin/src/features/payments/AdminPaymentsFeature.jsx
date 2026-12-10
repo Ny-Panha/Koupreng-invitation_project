@@ -413,7 +413,7 @@ export default function AdminPaymentsPage() {
                   const settleable = isSettleable(payment.status);
                   return (
                     <tr key={payment.orderCode}>
-                      <td>
+                      <td data-label={t("payments.colOrder", "Order")} data-card-primary="true">
                         <button
                           type="button"
                           onClick={() => openReconciliationDrawer(payment)}
@@ -422,22 +422,22 @@ export default function AdminPaymentsPage() {
                           {payment.orderCode || "—"}
                         </button>
                       </td>
-                      <td>{payment.templateName || payment.packageName || "—"}</td>
-                      <td>
+                      <td data-label={t("payments.colItem", "Item")}>{payment.templateName || payment.packageName || "—"}</td>
+                      <td data-label={t("payments.colType", "Type")}>
                         <span className="font-mono text-xs text-[var(--ui-theme-muted)]">
                           {payment.itemType || (payment.orderCode?.startsWith("SUB") ? "SUBSCRIPTION" : "TEMPLATE")}
                         </span>
                       </td>
-                      <td className="font-mono font-semibold whitespace-nowrap">
+                      <td data-label={t("payments.colAmount", "Amount")} className="font-mono font-semibold whitespace-nowrap">
                         {money(payment.amount, payment.currency)}
                       </td>
-                      <td>
+                      <td data-label={t("payments.colStatus", "Status")}>
                         <span className={`badge ${statusBadgeClass(payment.status)}`}>{payment.status || "—"}</span>
                       </td>
-                      <td className="text-xs text-[var(--ui-theme-muted)] max-w-[140px] truncate" title={payment.provider || ""}>
+                      <td data-label={t("payments.colMethod", "Provider")} className="text-xs text-[var(--ui-theme-muted)] max-w-[140px] truncate" title={payment.provider || ""}>
                         {payment.provider || "—"}
                       </td>
-                      <td>
+                      <td data-label={copy("Payer / Reference", "អ្នកបង់ / លេខកូដ")}>
                         <div className="text-xs">
                           {payment.payerName && <span className="font-medium">{payment.payerName}</span>}
                           {payment.payerAccountLast3 && (
@@ -454,9 +454,9 @@ export default function AdminPaymentsPage() {
                           {!payment.payerName && !payment.paywayTransactionId && "—"}
                         </div>
                       </td>
-                      <td className="whitespace-nowrap text-xs">{formatDate(payment.createdAt, lang)}</td>
-                      <td className="whitespace-nowrap text-xs">{formatDate(payment.paidAt, lang)}</td>
-                      <td>
+                      <td data-label={copy("Created", "បង្កើត")} className="whitespace-nowrap text-xs">{formatDate(payment.createdAt, lang)}</td>
+                      <td data-label={copy("Paid", "ទូទាត់")} className="whitespace-nowrap text-xs">{formatDate(payment.paidAt, lang)}</td>
+                      <td data-label={t("payments.colActions", "Action")} data-card-actions="true">
                         <div className="row-actions">
                           <button
                             type="button"

@@ -188,6 +188,22 @@ describe('KOUPRENG V6.1 Studio & Guest Experience', () => {
     row.setAttribute('data-program-item-id', 'ceremony-42');
     doc.body.appendChild(row);
     expect(findPreviewTargetElement(doc, 'schedule', 'ceremony-42')).toBe(row);
+
+    const qrAnchor = doc.createElement('section');
+    qrAnchor.setAttribute('data-preview-section', 'ticketsQr');
+    const rsvpAnchor = doc.createElement('div');
+    rsvpAnchor.setAttribute('data-tx-section', 'rsvp');
+    doc.body.append(rsvpAnchor, qrAnchor);
+    expect(findPreviewTargetElement(doc, 'ticketsQr')).toBe(qrAnchor);
+
+    const groomEl = doc.createElement('div');
+    groomEl.className = 'tx-couple__person--groom';
+    const posterEl = doc.createElement('img');
+    posterEl.className = 'rg-video-poster';
+    doc.body.append(groomEl, posterEl);
+    expect(findPreviewTargetElement(doc, 'eventInfo', null, null, 'groomName')).toBe(groomEl);
+    expect(findPreviewTargetElement(doc, 'preWeddingVideo', null, null, 'poster')).toBe(posterEl);
+    expect(getPreviewFollowMeta('preWeddingVideo', 'poster').requiresOpenGate).toBe(false);
   });
 
   it('supports luxury Khmer digital ticket styles & 5 font presets', () => {

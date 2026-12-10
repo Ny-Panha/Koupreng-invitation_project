@@ -185,3 +185,24 @@
     gap: 14px;
   }
 }
+
+@media (max-width: 767px) {
+  .payments-workspace .row-actions .btn {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 460px) {
+  .payment-settlement dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .payment-settlement dl > div + div {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--ka-border-subtle);
+  }
+}

@@ -612,3 +612,106 @@ input, textarea, select {
 
 /* The named form control uses foreground ink across the application theme. */
 .text-input { color: var(--ui-theme-ink); }
+
+/* KOUPRENG V7: Mobile Admin Table -> Card Transformation & Touch Targets */
+@media (max-width: 767px), (pointer: coarse) {
+  .btn-sm {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 0.84rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .table-wrap:has(table.data td[data-label]) {
+    overflow-x: visible;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  table.data:has(td[data-label]) {
+    display: block;
+    width: 100%;
+  }
+
+  table.data:has(td[data-label]) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  table.data:has(td[data-label]) tbody {
+    display: grid;
+    gap: 12px;
+  }
+
+  table.data:has(td[data-label]) tbody tr {
+    display: grid;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid var(--ka-border-default);
+    border-radius: var(--ui-radius-panel);
+    background: var(--ka-surface-1);
+    box-shadow: var(--ka-shadow-subtle);
+  }
+
+  table.data:has(td[data-label]) tbody td {
+    display: grid;
+    grid-template-columns: minmax(96px, 0.82fr) minmax(0, 1.18fr);
+    gap: 10px;
+    align-items: center;
+    padding: 4px 0;
+    border: 0;
+    text-align: start !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  table.data:has(td[data-label]) tbody td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ka-text-muted);
+    letter-spacing: 0.02em;
+  }
+
+  table.data:has(td[data-label]) tbody td[data-card-primary="true"] {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 8px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid var(--ka-border-subtle);
+  }
+
+  table.data:has(td[data-label]) tbody td[data-card-primary="true"]::before {
+    display: none;
+  }
+
+  table.data:has(td[data-label]) tbody td[data-card-actions="true"],
+  table.data:has(td[data-label]) tbody td:has(.row-actions) {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 8px;
+    border-top: 1px solid var(--ka-border-subtle);
+  }
+
+  table.data:has(td[data-label]) tbody td[data-card-actions="true"]::before,
+  table.data:has(td[data-label]) tbody td:has(.row-actions)::before {
+    display: none;
+  }
+
+  table.data:has(td[data-label]) tbody td .row-actions {
+    width: 100%;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    gap: 8px;
+  }
+
+  table.data:has(td[data-label]) tbody td .row-actions :is(a, button) {
+    flex: 1 1 auto;
+    min-height: 44px;
+    justify-content: center;
+  }
+}

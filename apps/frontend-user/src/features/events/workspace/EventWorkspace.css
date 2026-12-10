@@ -246,6 +246,16 @@
   .event-mobile-dock > button > span { display: block; }
   .event-workspace:has(input:not([type=checkbox],[type=radio]):focus, textarea:focus, [contenteditable=true]:focus) .event-mobile-dock { visibility: hidden; }
 }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .event-mobile-dock {
+    padding-inline: 24px;
+    gap: 8px;
+  }
+  .event-mobile-dock > :is(a, button) {
+    max-width: 156px;
+    font-size: 0.78rem;
+  }
+}
 @media (max-height: 500px) and (orientation: landscape) {
   .event-mobile-dock { position: sticky; bottom: 0; }
 }
