@@ -922,3 +922,160 @@
     padding: 0;
   }
 }
+
+/* ============================================================
+   KOUPRENG V8 — Compact Admin PWA Shell, Safe-Area & Bottom Bar
+   ============================================================ */
+.admin-context-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  padding-inline: 8px;
+}
+
+.admin-context-title span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--ka-text);
+}
+
+.admin-context-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.admin-mobile-dock {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .admin-context-bar {
+    position: sticky;
+    top: 0;
+    z-index: var(--ka-z-header, 30);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: calc(48px + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+    margin-bottom: 12px;
+    background: color-mix(in srgb, var(--ka-surface-1) 92%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--ka-border-default);
+  }
+  .admin-context-bar .admin-icon-button {
+    min-width: 36px;
+    min-height: 36px;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+  }
+  .admin-main {
+    padding-top: 0 !important;
+    padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(14px, env(safe-area-inset-right, 0px)) !important;
+  }
+  .admin-context-bar {
+    margin-inline: calc(-1 * max(14px, env(safe-area-inset-left, 0px))) calc(-1 * max(14px, env(safe-area-inset-right, 0px)));
+  }
+}
+
+@media (max-width: 767px) {
+  .admin-main {
+    padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .admin-mobile-dock {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 35;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 4px max(8px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+    background: color-mix(in srgb, var(--ka-surface-1) 94%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--ka-border-default);
+    box-shadow: 0 -6px 20px rgb(0 0 0 / 8%);
+    transition: transform 180ms var(--ka-ease-out, ease), opacity 180ms var(--ka-ease-out, ease);
+  }
+  @supports selector(:has(*)) {
+    .admin-shell:has(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="button"]):not([type="range"]):focus, textarea:focus, select:focus) .admin-mobile-dock {
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+  .admin-mobile-dock-item {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px 2px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ka-text-muted);
+    font: 600 10.5px/1.35 var(--ui-font-management);
+    text-decoration: none;
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .admin-mobile-dock-item::before {
+    content: "";
+    position: absolute;
+    top: 1px;
+    left: 50%;
+    width: 18px;
+    height: 2.5px;
+    border-radius: 99px;
+    background: var(--ka-accent);
+    transform: translateX(-50%) scaleX(0);
+    transition: transform 160ms var(--ka-ease-out, ease);
+  }
+  .admin-mobile-dock-item span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .admin-mobile-dock-item.is-active {
+    color: var(--ka-accent);
+    background: var(--ka-accent-soft);
+    font-weight: 700;
+  }
+  .admin-mobile-dock-item.is-active::before {
+    transform: translateX(-50%) scaleX(1);
+  }
+  .page-head {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .page-title {
+    font-size: var(--ui-text-page-title, 22px) !important;
+  }
+  .btn:not(.btn-sm) {
+    min-height: var(--ui-button-height, 38px);
+    padding: 7px 12px;
+  }
+  .text-input {
+    min-height: var(--ui-input-height, 40px);
+  }
+}
+
+@media (display-mode: standalone) {
+  html,
+  body {
+    overscroll-behavior-y: contain;
+  }
+}

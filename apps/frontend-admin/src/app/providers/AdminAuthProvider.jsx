@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { readAuth, writeAuth, clearAuth } from "../../shared/utils";
 import { authService } from "../../shared/api";
+import { clearAdminPrivateLocalData } from "../../shared/pwa/clearAdminPrivateData";
 
 const AuthContext = createContext(null);
 
@@ -36,6 +37,10 @@ export function AuthProvider({ children }) {
         if (role !== "ADMIN") {
             throw new Error("គណនីនេះមិនមែនជា Admin ទេ។ សូមប្រើគណនី Admin ដើម្បីចូល។");
         }
+        const prevId = readAuth()?.user?.id;
+        if (prevId && res?.user?.id && String(prevId) !== String(res.user.id)) {
+            clearAdminPrivateLocalData().catch(() => {});
+        }
         const session = {
             accessToken: res.accessToken,
             tokenType: res.tokenType || "Bearer",
@@ -50,6 +55,7 @@ export function AuthProvider({ children }) {
     const logout = useCallback(async () => {
         clearAuth();
         setAuth(null);
+        clearAdminPrivateLocalData().catch(() => {});
         try {
             await authService.logout();
         } catch {

@@ -2569,18 +2569,15 @@
 .checkin-modal-layer,
 .checkin-modal-backdrop {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(42, 31, 16, 0.5);
+    inset: 0;
+    background: var(--ui-theme-scrim, rgba(42, 31, 16, 0.5));
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 10000;
-    padding: 20px;
+    z-index: var(--ui-z-modal-nested, 340);
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     box-sizing: border-box;
     animation: peFadeIn 0.2s ease-out;
 }

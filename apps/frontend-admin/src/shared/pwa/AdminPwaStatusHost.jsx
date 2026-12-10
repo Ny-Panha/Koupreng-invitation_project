@@ -1,0 +1,106 @@
+import { Download, RefreshCw, Share, WifiOff, X } from 'lucide-react';
+import { useAdminLanguage } from '../../app/providers/AdminLanguageProvider';
+import { createPwaController, usePwaController } from './pwaRuntime';
+import './AdminPwaStatusHost.css';
+
+const adminPwaController = createPwaController({
+  appId: 'admin',
+  swUrl: '/admin-sw.js',
+  scope: '/',
+});
+
+export default function AdminPwaStatusHost() {
+  const { lang } = useAdminLanguage();
+  const en = lang === 'en';
+  const pwa = usePwaController(adminPwaController);
+
+  const canSuggestInstall =
+    !pwa.isStandalone &&
+    !pwa.dismissed &&
+    (pwa.installPromptReady || pwa.iosEligible);
+
+  if (pwa.isOnline && !pwa.updateReady && !canSuggestInstall) {
+    return null;
+  }
+
+  return (
+    <div className="ka-pwa-stack" role="region" aria-label={en ? 'Admin connection and updates' : 'ស្ថានភាពប្រព័ន្ធរដ្ឋបាល'}>
+      {!pwa.isOnline && (
+        <div className="ka-pwa-pill ka-pwa-pill--offline" role="status" aria-live="polite">
+          <WifiOff size={15} aria-hidden="true" />
+          <div className="ka-pwa-copy">
+            <strong>{en ? 'Admin offline' : 'ប្រព័ន្ធគ្មានអ៊ីនធឺណិត'}</strong>
+            <span>
+              {en
+                ? 'Approvals, KHQR reviews, and directory actions require live connectivity.'
+                : 'ការអនុម័ត និងការផ្ទៀងផ្ទាត់ KHQR ត្រូវការអ៊ីនធឺណិតផ្ទាល់។'}
+            </span>
+          </div>
+          <button type="button" className="ka-pwa-btn" onClick={() => window.location.reload()}>
+            <RefreshCw size={13} aria-hidden="true" />
+            <span>{en ? 'Retry' : 'ព្យាយាមម្ដងទៀត'}</span>
+          </button>
+        </div>
+      )}
+
+      {pwa.updateReady && (
+        <div className="ka-pwa-pill ka-pwa-pill--update" role="status" aria-live="polite">
+          <RefreshCw size={15} aria-hidden="true" />
+          <div className="ka-pwa-copy">
+            <strong>{en ? 'SILK OS update ready' : 'មានកំណែ SILK OS ថ្មីរួចរាល់'}</strong>
+            <span>{en ? 'Reload when ready to switch safely.' : 'ផ្ទុកឡើងវិញដើម្បីប្រើកំណែថ្មី។'}</span>
+          </div>
+          <div className="ka-pwa-actions">
+            <button type="button" className="ka-pwa-btn ka-pwa-btn--primary" onClick={pwa.applyUpdate}>
+              {en ? 'Reload' : 'ផ្ទុកឡើងវិញ'}
+            </button>
+            <button
+              type="button"
+              className="ka-pwa-close"
+              onClick={pwa.dismissUpdate}
+              aria-label={en ? 'Dismiss update' : 'បិទ'}
+            >
+              <X size={14} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {canSuggestInstall && (
+        <div className="ka-pwa-pill" role="region" aria-label={en ? 'Install SILK OS' : 'ដំឡើងកម្មវិធី SILK OS'}>
+          <Download size={15} aria-hidden="true" />
+          <div className="ka-pwa-copy">
+            <strong>{en ? 'Install Koupreng Admin' : 'ដំឡើង Koupreng Admin'}</strong>
+            <span>
+              {pwa.installPromptReady
+                ? (en ? 'Dedicated SILK OS window for approvals & monitoring.' : 'បើកប្រើផ្ទាំងរដ្ឋបាលរហ័សពីអេក្រង់ដើម។')
+                : (en ? 'Safari: tap Share, then "Add to Home Screen".' : 'Safari៖ ចុច Share រួចជ្រើស "Add to Home Screen"។')}
+            </span>
+          </div>
+          <div className="ka-pwa-actions">
+            {pwa.installPromptReady ? (
+              <button
+                type="button"
+                className="ka-pwa-btn ka-pwa-btn--primary"
+                disabled={pwa.installing}
+                onClick={pwa.promptInstall}
+              >
+                {en ? (pwa.installing ? 'Installing…' : 'Install') : (pwa.installing ? 'កំពុងដំឡើង…' : 'ដំឡើង')}
+              </button>
+            ) : (
+              <span className="ka-pwa-ios-badge" aria-hidden="true"><Share size={13} /></span>
+            )}
+            <button
+              type="button"
+              className="ka-pwa-close"
+              onClick={pwa.dismissInstall}
+              aria-label={en ? 'Dismiss install suggestion' : 'បិទ'}
+            >
+              <X size={14} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

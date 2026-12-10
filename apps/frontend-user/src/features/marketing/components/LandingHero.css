@@ -272,9 +272,9 @@
 
 @media (max-width: 600px) {
   .kp-landing .kp-hero.kp-hero--live {
-    gap: 24px;
-    padding-top: 78px;
-    padding-bottom: 40px;
+    gap: 18px;
+    padding-top: 66px;
+    padding-bottom: 32px;
   }
   .kp-hero-stage-card {
     padding: 10px 8px 8px;

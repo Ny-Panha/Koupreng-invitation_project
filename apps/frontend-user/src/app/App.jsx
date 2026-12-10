@@ -8,6 +8,7 @@ import SupportWidget from "../shared/ui/SupportWidget";
 import RouteFontLoader from "../shared/fonts/RouteFontLoader";
 import ToastContainer from "../shared/ui/ToastContainer";
 import FeedbackHost from "../shared/feedback/FeedbackHost";
+import PwaStatusHost from "../shared/pwa/PwaStatusHost";
 import EntitlementProvider from "../shared/access/EntitlementProvider";
 import {
   initTelegramWebApp,
@@ -57,6 +58,7 @@ function App() {
             </div>
             <ToastContainer />
             <FeedbackHost />
+            <PwaStatusHost />
             <SupportWidget />
             </EntitlementProvider>
           </Router>

@@ -21,8 +21,8 @@
 }
 
 .budget-summary-card {
-  min-height: 118px;
-  padding: 18px;
+  min-height: 92px;
+  padding: 13px 15px;
   border-top: 2px solid color-mix(in srgb, var(--ui-theme-gold, #8c6628) 32%, var(--ui-theme-border));
 }
 
@@ -30,20 +30,20 @@
 .budget-summary-card small {
   display: block;
   color: var(--ui-theme-muted, #7d6d58);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: 11.5px;
+  line-height: 1.45;
 }
 
 .budget-summary-card span {
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
 .budget-summary-card strong {
   display: block;
-  margin: 8px 0;
+  margin: 4px 0;
   color: var(--ui-theme-ink, #2a1f10);
-  font-size: 28px;
+  font-size: clamp(20px, 2vw, 25px);
   font-variant-numeric: tabular-nums;
 }
 
@@ -52,8 +52,8 @@
 }
 
 .budget-panel {
-  margin-bottom: 18px;
-  padding: 20px;
+  margin-bottom: 14px;
+  padding: 14px 16px;
 }
 
 .budget-alert,

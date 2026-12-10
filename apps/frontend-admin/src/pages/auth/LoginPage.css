@@ -295,13 +295,13 @@
 .admin-login-field input {
   width: 100%;
   min-width: 0;
-  height: 44px;
-  padding: 0 13px;
+  height: var(--ui-input-height, 40px);
+  padding: 0 12px;
   border: 1px solid var(--ka-border-strong);
   border-radius: var(--ka-radius-md);
   background: var(--ka-surface-1);
   color: var(--ka-text);
-  font-size: 14.5px;
+  font-size: 14px;
   transition: border-color var(--ka-dur-hover) var(--ka-ease-out), box-shadow var(--ka-dur-hover) var(--ka-ease-out);
 }
 

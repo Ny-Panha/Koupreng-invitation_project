@@ -6,6 +6,7 @@ import {
   writeStoredAuth,
   isCookieAuthStorage,
 } from "../shared/storage/authStorage";
+import { clearUserPrivateLocalData } from "../shared/pwa/clearUserPrivateData";
 
 /**
  * useAuthStore — Zustand store for authentication state.
@@ -84,6 +85,11 @@ export const useAuthStore = create((set, get) => ({
 
   login: (authData) => {
     if (!validUser(authData?.user)) throw new Error("Invalid authentication response");
+    const prevUserId = get().user?.id;
+    const nextUserId = authData.user?.id;
+    if (prevUserId && nextUserId && String(prevUserId) !== String(nextUserId)) {
+      clearUserPrivateLocalData().catch(() => {});
+    }
     sessionGeneration += 1;
     const nextState = {
       accessToken: cookieAuth ? null : authData.accessToken,
@@ -112,7 +118,7 @@ export const useAuthStore = create((set, get) => ({
     const userId = get().user?.id;
     sessionGeneration += 1;
     clearStoredAuth();
-    localStorage.removeItem("koupreng.host.activeEventId");
+    clearUserPrivateLocalData().catch(() => {});
     set({ user: null, accessToken: null, isAuthenticated: false, authStatus: "anonymous", sessionError: "" });
     if (broadcast && userId != null) localStorage.setItem("koupreng.auth.logout", JSON.stringify({ userId, at: Date.now() }));
   },

@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
+import { kouprengPwaPlugin } from './src/shared/pwa/viteServiceWorkerPlugin.mjs'
 
 const envDir = fileURLToPath(new URL('../../', import.meta.url))
 
@@ -43,7 +44,12 @@ export default defineConfig(({ mode }) => {
   });
 
   return {
-    plugins: [react(), tailwindcss(), dynamicOgMetaPlugin()],
+    plugins: [
+      react(),
+      tailwindcss(),
+      dynamicOgMetaPlugin(),
+      kouprengPwaPlugin({ appId: 'user', swFilename: 'sw.js', enabled: mode !== 'telegram' }),
+    ],
     envDir,
     resolve: {
       alias: {

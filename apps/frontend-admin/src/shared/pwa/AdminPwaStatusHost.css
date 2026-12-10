@@ -1,0 +1,121 @@
+.ka-pwa-stack {
+  position: fixed;
+  z-index: var(--ka-z-toast, 100);
+  right: max(14px, env(safe-area-inset-right, 0px));
+  bottom: max(14px, env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: min(376px, calc(100vw - 24px));
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .ka-pwa-stack {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    max-width: none;
+  }
+}
+
+.ka-pwa-pill {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--ka-border-strong);
+  background: color-mix(in srgb, var(--ka-surface-1) 96%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--ka-text);
+  box-shadow: var(--ka-shadow-popover, 0 10px 28px rgb(0 0 0 / 16%));
+  font-family: var(--ui-font-management);
+}
+
+.ka-pwa-pill > svg {
+  flex: none;
+  color: var(--ka-accent);
+}
+
+.ka-pwa-pill--offline > svg {
+  color: var(--ui-theme-warning, #f59e0b);
+}
+
+.ka-pwa-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.ka-pwa-copy strong {
+  font-size: 12.5px;
+  font-weight: 680;
+  line-height: 1.4;
+}
+
+.ka-pwa-copy span {
+  font-size: 11.5px;
+  color: var(--ka-text-muted);
+  line-height: 1.45;
+}
+
+.ka-pwa-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ka-pwa-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--ka-border-strong);
+  background: var(--ka-surface-2);
+  color: var(--ka-text);
+  font: 600 12px/1.2 var(--ui-font-management);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ka-pwa-btn--primary {
+  border-color: var(--ka-accent);
+  background: var(--ka-accent);
+  color: var(--ka-on-accent);
+}
+
+.ka-pwa-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ka-text-muted);
+  cursor: pointer;
+}
+
+.ka-pwa-close:hover {
+  background: var(--ka-hover);
+  color: var(--ka-text);
+}
+
+.ka-pwa-ios-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--ka-accent-soft);
+  color: var(--ka-accent);
+}

@@ -47,7 +47,7 @@
   position: fixed; 
   top: 12px; 
   left: 20px; 
-  z-index: 4000; 
+  z-index: var(--ui-z-tooltip, 500); 
   padding: 12px 24px; 
   color: #FFFFFF; 
   background: var(--kp-brand);
@@ -480,7 +480,7 @@
 }
 .kp-public-support.is-open {
   position: fixed;
-  z-index: 1100;
+  z-index: var(--ui-z-dropdown, 160);
   right: max(20px, env(safe-area-inset-right));
   bottom: max(20px, env(safe-area-inset-bottom));
   max-width: none;
@@ -489,7 +489,7 @@
 @media (min-width: 1520px) {
   .kp-public-support {
     position: fixed;
-    z-index: 1100;
+    z-index: var(--ui-z-floating, 80);
     right: max(20px, env(safe-area-inset-right));
     bottom: max(20px, env(safe-area-inset-bottom));
     max-width: none;

@@ -1,24 +1,24 @@
 .chatbot-wrapper {
   position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 9999;
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  right: max(18px, env(safe-area-inset-right, 0px));
+  z-index: var(--ui-z-floating, 80);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 16px;
+  gap: 12px;
   font-family: 'Kantumruy Pro', sans-serif;
 }
 
 /* Toggle Button */
-.chatbot-wrapper--workspace:not(.is-open) { position: static; z-index: auto; align-items: center; padding: 16px 16px 32px; background: #fbf6ee; }
-.chatbot-wrapper--workspace:not(.is-open) .chat-toggle-btn { width: auto; min-width: 160px; height: 44px; gap: 10px; padding: 10px 16px; border: 1px solid #d5c5ad; border-radius: 12px; background: #fff; color: #76572d; box-shadow: none; font-size: 14px; line-height: 1.7; }
-.chatbot-wrapper--workspace:not(.is-open) .chat-toggle-btn:hover { background: #f5efdf; }
+.chatbot-wrapper--workspace:not(.is-open) { position: static; z-index: auto; align-items: center; padding: 14px 14px 24px; background: var(--ui-theme-subtle, #fbf6ee); }
+.chatbot-wrapper--workspace:not(.is-open) .chat-toggle-btn { width: auto; min-width: 148px; height: 40px; gap: 8px; padding: 8px 14px; border: 1px solid var(--ui-theme-border, #d5c5ad); border-radius: 10px; background: var(--ui-theme-surface, #fff); color: var(--ui-theme-gold, #76572d); box-shadow: none; font-size: 13.5px; line-height: 1.55; }
+.chatbot-wrapper--workspace:not(.is-open) .chat-toggle-btn:hover { background: var(--ui-theme-hover, #f5efdf); }
 .workspace-support-label { order: 1; }
 
 .chat-toggle-btn {
-  width: 60px;
-  height: 60px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   background-color: #4285F4;
   color: white;

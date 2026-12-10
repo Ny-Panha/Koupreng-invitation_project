@@ -1,7 +1,7 @@
-/* Authenticated navigation. Global offset values retained for existing consumers. */
-:root { --site-header-offset:calc(68px + env(safe-area-inset-top,0px)); --host-nav-offset:calc(68px + env(safe-area-inset-top,0px)); }
-@media(max-width:768px) { :root { --site-header-offset:calc(58px + env(safe-area-inset-top,0px)); --host-nav-offset:calc(58px + env(safe-area-inset-top,0px)); } }
-.host-header-wrapper { position:fixed; inset:0 0 auto; z-index:3000; padding-top:env(safe-area-inset-top,0px); background:color-mix(in srgb,var(--ui-theme-surface,#fffefb) 90%,transparent); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border-bottom:1px solid var(--ui-theme-border); transition:box-shadow 180ms ease; }
+/* Authenticated navigation. Compact V8 PWA header & unified overlay layer. */
+:root { --site-header-offset:calc(58px + env(safe-area-inset-top,0px)); --host-nav-offset:calc(58px + env(safe-area-inset-top,0px)); }
+@media(max-width:768px) { :root { --site-header-offset:calc(50px + env(safe-area-inset-top,0px)); --host-nav-offset:calc(50px + env(safe-area-inset-top,0px)); } }
+.host-header-wrapper { position:fixed; inset:0 0 auto; z-index:var(--ui-z-header,100); padding-top:env(safe-area-inset-top,0px); padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px); background:color-mix(in srgb,var(--ui-theme-surface,#fffefb) 92%,transparent); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border-bottom:1px solid var(--ui-theme-border); transition:box-shadow 180ms ease; }
 .host-header-wrapper.is-scrolled { box-shadow:0 8px 26px -18px rgb(20 35 29 / 36%); }
 .host-header-container { display:grid; grid-template-columns:minmax(114px,1fr) auto minmax(300px,1fr); gap:24px; align-items:center; width:100%; max-width:1920px; height:68px; margin:auto; padding:0 24px; box-sizing:border-box; }
 .host-logo-box { position:relative; display:flex; align-items:center; justify-self:start; min-height:44px; text-decoration:none; border-radius:8px; }
@@ -60,6 +60,7 @@
 .host-header-wrapper :is(button,a):focus-visible,.host-navigation-dialog :is(button,a):focus-visible { outline:3px solid var(--ui-theme-focus); outline-offset:3px; }
 @keyframes host-menu-entry { from {opacity:0;transform:translateY(-5px) scale(.985);} to {opacity:1;transform:none;} }
 @media(max-width:1200px) { .host-header-container { display:flex; justify-content:space-between; gap:16px; } .host-nav-links {display:none;} .host-hamburger-btn {display:flex;} .host-notification-link {display:none;} }
-@media(max-width:767px) { .host-header-container {height:64px;padding-inline:16px;gap:12px;} .host-logo-box img {width:96px;height:40px;} .host-profile-pill {width:44px;max-width:44px;padding:5px;border:0;} .host-profile-name,.host-profile-chevron {display:none;} .host-user-actions {gap:6px;} .host-user-actions .app-preferences {gap:6px;} .host-user-actions .app-language-options span:not([data-active=true]) {display:none;} .host-user-actions .app-language-toggle {padding-inline:8px;min-width:44px;} .host-user-actions .app-language-toggle>svg {display:none;} }
+@media(max-width:767px) { .host-header-container {height:50px;padding-inline:12px;gap:8px;} .host-logo-box img {width:84px;height:34px;} .host-profile-pill {width:38px;max-width:38px;min-height:38px;padding:3px;border:0;} .host-profile-name,.host-profile-chevron {display:none;} .host-user-actions {gap:6px;} .host-user-actions .app-preferences {gap:6px;} .host-user-actions .app-language-options span:not([data-active=true]) {display:none;} .host-user-actions .app-language-toggle {padding-inline:8px;min-width:40px;} .host-user-actions .app-language-toggle>svg {display:none;} }
+@media (display-mode: standalone) { .host-header-wrapper { background: var(--ui-theme-surface, #fffefb); } }
 @media(max-width:359px) { .host-header-container {padding-inline:12px;gap:6px;} .host-logo-box img {width:78px;} .host-user-actions,.host-user-actions .app-preferences {gap:4px;} }
 @media(prefers-reduced-motion:reduce) { .host-header-wrapper,.host-nav-link {transition:none;} .host-profile-menu {animation:none;} }

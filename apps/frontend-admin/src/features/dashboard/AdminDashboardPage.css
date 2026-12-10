@@ -675,23 +675,37 @@
 
 @media (max-width: 600px) {
   .admin-dashboard {
-    gap: 16px;
+    gap: 12px;
   }
   .dashboard-heading {
     align-items: flex-start;
-    gap: 12px;
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+  .dashboard-heading h1 {
+    font-size: var(--ui-text-page-title, 22px);
   }
   .dashboard-heading-actions {
     width: 100%;
   }
   .dashboard-heading-actions > * {
-    flex: 1;
+    flex: 1 1 auto;
+    min-height: var(--ui-button-height, 38px);
+    padding-inline: 10px;
+    font-size: 12.5px;
+    white-space: nowrap;
   }
   .dashboard-metric {
-    padding: 14px 12px;
+    padding: 11px 12px;
+  }
+  .dashboard-metric dd {
+    margin-top: 4px;
+  }
+  .dashboard-metric dd strong {
+    font-size: 21px;
   }
   .dashboard-panel {
-    padding: 16px 14px;
+    padding: 12px 13px;
   }
   .dashboard-user-list > li {
     flex-wrap: wrap;
