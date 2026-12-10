@@ -71,21 +71,18 @@ export default function ProgramTimeline({ content = {}, english = String(content
       const timeLabel = <span className="kp-timeline-time"><span>{time(item.time || '')}</span>{item.endTime && <><span aria-hidden="true">–</span><span>{time(item.endTime)}</span></>}{item.period && <small>{PROGRAM_PERIODS[item.period]?.[english ? 1 : 0] || item.period}</small>}</span>;
       const entry = <div className="kp-timeline-copy"><h4>{(english ? item.titleEn : item.titleKm) || item.title || item.titleEn}</h4>
         {bilingual && !english && item.titleEn && <p lang="en">{item.titleEn}</p>}
-        {((english ? item.descriptionEn : item.descriptionKm) || item.description) && <p>{(english ? item.descriptionEn : item.descriptionKm) || item.description}</p>}
-        {(english ? item.locationEn || item.location : item.location) && <p>{english ? item.locationEn || item.location : item.location}</p>}
-        {bilingual && !english && item.descriptionEn && <p lang="en">{item.descriptionEn}</p>}
       </div>;
-      if (style === 'botanical-road') return <li key={item.id} style={{ '--ci-current-phase': `${-(rowIndex % 4) * 600}ms` }}>
+      if (style === 'botanical-road') return <li key={item.id} data-program-item-id={item.id} style={{ '--ci-current-phase': `${-(rowIndex % 4) * 600}ms` }}>
         <span className="kp-timeline-marker" aria-hidden="true"><BotanicalRoadMarker item={item} ceremonyArt={ceremonyArt} /></span>
         <div className="kp-botanical-card">{timeLabel}{entry}</div>
       </li>;
-      if (style === 'palace-road') return <li key={item.id}>
+      if (style === 'palace-road') return <li key={item.id} data-program-item-id={item.id}>
         <span className="pp-agenda-marker" aria-hidden="true">
           {item.iconKey !== "none" && <span className="pp-agenda-icon"><PalaceCeremonyIcon name={item.iconKey} /></span>}
         </span>
         <div className="pp-agenda-entry">{timeLabel}{entry}</div>
       </li>;
-      return <li key={item.id}>{timeLabel}
+      return <li key={item.id} data-program-item-id={item.id}>{timeLabel}
         <span className="kp-timeline-marker" aria-hidden="true">{style === 'gold-curve' ? <><svg className="kp-program-curve" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none"><path d="M50 0C50 18 82 20 82 50S50 82 50 100" vectorEffect="non-scaling-stroke" /></svg><i className="kp-curve-dot" /></> : (
           ceremonyArt && Object.hasOwn(ceremonyArt, item.iconKey || 'calendar')
             ? <img className="kp-ceremony-art" src={ceremonyArt[item.iconKey || 'calendar']} alt="" loading="lazy" decoding="async" />

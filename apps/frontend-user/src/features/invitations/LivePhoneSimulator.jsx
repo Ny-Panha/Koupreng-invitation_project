@@ -1,7 +1,8 @@
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useCallback } from "react";
-import { Eye, Layers, Signal, Wifi, BatteryFull, Minus, Plus, Smartphone, Monitor, Maximize2, RotateCcw, MousePointerClick } from "lucide-react";
+import { Eye, Layers, Signal, Wifi, BatteryFull, Minus, Plus, Smartphone, Monitor, Maximize2, RotateCcw, MousePointerClick, Navigation, Play } from "lucide-react";
 import "./LivePhoneSimulator.css";
+import { getPreviewFollowMeta } from "./studio/previewFollowRegistry";
 import { useBackendMessages } from "@/shared/i18n/useBackendMessages";
 import { formatTime24toKhmer } from "@/shared/ui/TimePicker";
 import { draftToTemplate } from "../wedding-builder/utils/draftToTemplate";
@@ -30,13 +31,15 @@ function displayKhmerDate(dateStr, languageMode) {
     }
 }
 
-export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion = 0, deviceName, onRequestClose, onEditSection }) {
+export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion = 0, deviceName, followTarget = null, onRequestClose, onEditSection }) {
   const uiCopy = useUiCopy();
     const { text: t, lang } = useBackendMessages("invitations");
     const en = lang === "en";
     const workspace = useEventWorkspace();
     const videoEntitled = workspace?.access?.ownerFeatures?.includes('PRE_WEDDING_VIDEO') === true;
     const [scene, setScene] = useState('entrance');
+    const [followEdits, setFollowEdits] = useState(true);
+    const [followPaused, setFollowPaused] = useState(false);
     const iframeRef = useRef(null);
     const previewRef = useRef(null);
     const viewportRef = useRef(null);
@@ -116,7 +119,7 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
                 title: view.title, guestName: view.guestName, hostName: view.hostName, groomName: view.groomName, brideName: view.brideName,
                 eventDate: view.eventDate, eventTime: view.eventTime, venueName: view.venueName, venueAddress: view.venueAddress,
                 googleMapUrl: view.googleMapUrl, storyText: view.storyText, coverImage: view.coverImage,
-                schedule: view.schedule, programDays: view.programDays, gallery: view.gallery, gift: view.gift,
+                schedule: view.schedule, programDays: view.programDays, gallery: view.gallery, gift: view.gift, eventMenuV1: view.eventMenuV1,
             } });
             return;
         }
@@ -191,6 +194,7 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
                 storyText: data.storyText,
                 musicTrackId: data.musicTrackId,
                 musicUrl: data.musicUrl,
+                eventMenuV1: data.eventMenuV1,
                 sectionOrder: data.sectionOrder,
             };
             sendPreview({ type: "LIVE_PREVIEW_SYNC", data: livePayload });
@@ -236,10 +240,32 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
             }
             if (event.data?.type === 'EDIT_STUDIO_SECTION' && clickEditing) onEditSection?.(event.data.sectionKey);
             if (event.data?.type === 'PREVIEW_SCENE_STATE') setScene(event.data.data.scene);
+            if (event.data?.type === 'PREVIEW_USER_SCROLL') setFollowPaused(true);
         };
         window.addEventListener("message", handleMsg);
         return () => window.removeEventListener("message", handleMsg);
     }, [broadcastSync, isGateOpen, previewSession, sendPreview, previewKey, clickEditing, onEditSection]);
+
+    useEffect(() => {
+        if (!followTarget?.section || !followEdits) return;
+        if (followPaused && !followTarget.deliberate) return;
+        if (followTarget.deliberate && followPaused) setFollowPaused(false);
+        const meta = getPreviewFollowMeta(followTarget.section);
+        const shouldOpenGate = Boolean(meta.requiresOpenGate);
+        if (shouldOpenGate && !isGateOpen) {
+            setIsGateOpen(true);
+            sendPreview({ type: "TOGGLE_GATE", open: true, isOpen: true });
+        } else if (!shouldOpenGate && meta.preferClosedGate && isGateOpen) {
+            setIsGateOpen(false);
+            sendPreview({ type: "TOGGLE_GATE", open: false, isOpen: false });
+        }
+        sendPreview({
+            type: 'PREVIEW_FOCUS_SECTION',
+            sectionKey: followTarget.section,
+            itemId: followTarget.itemId || undefined,
+            open: shouldOpenGate,
+        });
+    }, [followTarget, followEdits, followPaused, isGateOpen, sendPreview]);
 
     // Check if running in headless test environment (Vitest / HappyDOM)
     const isTest = import.meta.env.MODE === "test" || Boolean(globalThis.__vitest_worker__);
@@ -286,6 +312,26 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
                             <span>{en ? "Click to edit" : "ចុចកែ"}</span>
                         </button>
                     )}
+                    <button
+                        type="button"
+                        className="studio-tool-icon-btn"
+                        aria-pressed={followEdits && !followPaused}
+                        title={en ? "Automatically follow edited section in preview" : "រំកិលតាមផ្នែកដែលកំពុងកែស្វ័យប្រវត្តិ"}
+                        onClick={() => {
+                            if (followPaused) {
+                                setFollowPaused(false);
+                                if (followTarget?.section) {
+                                    const meta = getPreviewFollowMeta(followTarget.section);
+                                    sendPreview({ type: 'PREVIEW_FOCUS_SECTION', sectionKey: followTarget.section, itemId: followTarget.itemId || undefined, open: Boolean(meta.requiresOpenGate) });
+                                }
+                            } else {
+                                setFollowEdits((v) => !v);
+                            }
+                        }}
+                    >
+                        {followPaused ? <Play size={14} /> : <Navigation size={14} />}
+                        <span>{followPaused ? (en ? "Resume follow" : "បន្តតាមដាន") : (en ? "Follow edits" : "តាមដានការកែ")}</span>
+                    </button>
                     <div className="studio-device-switch" role="group" aria-label={uiCopy("ឧបករណ៍មើលជាមុន", "Preview device")}>
                         <button type="button" aria-pressed={device === "mobile"} title={deviceName || (en ? PHONE_PREVIEW.name : "ទូរស័ព្ទ")} aria-label={deviceName || (en ? PHONE_PREVIEW.name : "មើលតាមទូរស័ព្ទ")} onClick={() => setDevice("mobile")}>
                             <Smartphone size={15} />

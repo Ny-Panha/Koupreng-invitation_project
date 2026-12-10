@@ -1,4 +1,5 @@
 import InvitationLightbox from "../shared/Gallery/InvitationLightbox";
+import InvitationMenuSection from "../shared/menu/InvitationMenuSection";
 import DemoRsvpNotice from "../shared/RSVP/DemoRsvpNotice";
 import InvitationLabel from '@/features/templates/shared/InvitationLabel';
 import IllustratedMap from '@/features/templates/shared/IllustratedMap';
@@ -482,6 +483,13 @@ export default function WithJoyPortalLayout({
             ))}
           </div>
         </section>
+      )}
+
+      {isEnabled("rsvp") && (
+        <InvitationMenuSection
+          content={effectiveContent}
+          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
+        />
       )}
 
       {/* Multi-step RSVP Section */}

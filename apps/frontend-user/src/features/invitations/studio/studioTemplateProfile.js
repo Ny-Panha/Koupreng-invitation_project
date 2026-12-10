@@ -44,7 +44,7 @@ export function getStudioTemplateProfile(template, { eventType = 'WEDDING', lang
     return { ...flow, features, creativeDocument: resolution.creative, botanicalMusic, palaceMusic,
       ...(palace && resolution.creative.opening.enabled ? { palaceOpeningPhoto: true, hasCoverImage: true } : {}),
       mode: advanced ? "advanced" : "simple",
-      sectionOrder: ["eventInfo", "languageMode", ...Object.keys(features).filter(key => features[key]),
+      sectionOrder: ["eventInfo", "languageMode", ...Object.keys(features).filter(key => features[key]), "menu",
         ...(palace && advanced ? ["palaceNames"] : []), ...(hasAdvanced ? ["appearance"] : [])] };
   }
   const renderer = resolution.component;
@@ -77,6 +77,7 @@ export function getStudioTemplateProfile(template, { eventType = 'WEDDING', lang
       ...(features.music !== false ? ['music'] : []),
       // CinematicOpeningProvider wraps the registered invitation renderers.
       ...(features.preWeddingVideo !== false ? ['preWeddingVideo'] : []),
+      ...(sectionOrder.includes('menu') ? [] : ['menu']),
     ],
   };
 }

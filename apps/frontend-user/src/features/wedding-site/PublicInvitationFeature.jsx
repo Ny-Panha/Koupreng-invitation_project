@@ -433,6 +433,8 @@ export default function PublicInvitationPage() {
                         appearance={palace ? "palace" : undefined}
                         rsvpDeadline={publicDraft.rsvpDeadline || invitation?.rsvpDeadline}
                         maxGuests={invitation?.maxGuestsPerInvite || publicDraft?.maxGuestsPerInvite}
+                        allowMealPreference={Boolean(publicDraft?.eventMenuV1?.enabled && publicDraft?.eventMenuV1?.items?.some(i => i?.enabled !== false))}
+                        mealOptions={(publicDraft?.eventMenuV1?.items || []).filter(i => i?.enabled !== false).map(i => (displayLocale === "en" ? (i.nameEn || i.nameKm) : (i.nameKm || i.nameEn))).filter(Boolean)}
                     />
                 )}
             </TemplateExperience>

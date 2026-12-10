@@ -183,6 +183,30 @@
     },
     {
       "application": "frontend-user",
+      "pattern": "/welcome/:slug",
+      "concreteUrl": "/welcome/audit-event?w=welcome-token",
+      "expectedPathname": "/welcome/audit-event",
+      "group": "event-welcome-hub",
+      "readinessContract": "Event Welcome Hub with Seat Finder, Program, Food & Drink Menu, and Approved Memories Gallery",
+      "accessRequirement": "public",
+      "smokeStatus": "V6.1_ADDED",
+      "functionalCoverage": "Backend integration + Vitest route registration + V6.1 feature coverage",
+      "evidence": "WelcomeAndMemoryIntegrationTests.java; v61StudioFeatures.test.jsx"
+    },
+    {
+      "application": "frontend-user",
+      "pattern": "/photographer/:slug",
+      "concreteUrl": "/photographer/audit-event?access=photo-pass",
+      "expectedPathname": "/photographer/audit-event",
+      "group": "photographer-portal",
+      "readinessContract": "Scoped photographer upload dropzone for event memories without exposing dashboard or guest PII",
+      "accessRequirement": "public",
+      "smokeStatus": "V6.1_ADDED",
+      "functionalCoverage": "Backend integration + Vitest route registration",
+      "evidence": "WelcomeAndMemoryIntegrationTests.java"
+    },
+    {
+      "application": "frontend-user",
       "pattern": "/",
       "concreteUrl": "/",
       "expectedPathname": "/",
@@ -1739,6 +1763,15 @@
         "/telegram/admin"
       ],
       "evidence": "docs/telegram/V7_1_PROGRESS.md"
+    },
+    {
+      "date": "2026-12-10",
+      "program": "Koupreng V6.1 Invitation Studio & Wedding Guest Experience",
+      "patternsAdded": [
+        "/welcome/:slug",
+        "/photographer/:slug"
+      ],
+      "evidence": "WelcomeAndMemoryIntegrationTests.java"
     }
   ]
 }

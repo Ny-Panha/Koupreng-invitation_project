@@ -3,7 +3,7 @@ export const STUDIO_TABS = [
   { id: 'scheduleVenue', labels: ['កម្មវិធី និងទីតាំង', 'Schedule & Venue'], sections: ['schedule', 'countdown', 'venue'] },
   { id: 'mediaOpening', labels: ['មេឌៀ និងការបើកសំបុត្រអញ្ជើញ', 'Media & Opening'], sections: ['cinematicIntro', 'gallery', 'couplePhoto', 'music', 'preWeddingVideo'] },
   { id: 'designCover', labels: ['រចនា និងក្របសំបុត្រអញ្ជើញ', 'Design & Cover'], sections: ['cover', 'palaceNames', 'appearance', 'invitationStyles'] },
-  { id: 'guestExperience', labels: ['បទពិសោធន៍ភ្ញៀវ', 'Guest Experience'], sections: ['story', 'dressCode', 'party', 'faq', 'khqr'] },
+  { id: 'guestExperience', labels: ['បទពិសោធន៍ភ្ញៀវ', 'Guest Experience'], sections: ['menu', 'story', 'dressCode', 'party', 'faq', 'khqr'] },
   { id: 'ticketsQr', labels: ['កាតអញ្ជើញ និង QR', 'Tickets & QR'], sections: ['ticketsQr'] },
 ];
 
@@ -16,7 +16,7 @@ export const STUDIO_SECTION_LABELS = {
   schedule: ['កាលវិភាគ', 'Schedule'], countdown: ['កំណត់ថ្ងៃ និងប្រតិទិន', 'Save the date & calendar'], venue: ['ទីតាំង', 'Venue & map'],
   gallery: ['វិចិត្រសាល', 'Gallery'], couplePhoto: ['រូបគូស្វាមីភរិយា', 'Couple photos'], music: ['តន្ត្រី', 'Music'],
   preWeddingVideo: ['វីដេអូមុនអាពាហ៍ពិពាហ៍', 'Pre-wedding video'], cover: ['ក្របសំបុត្រអញ្ជើញ', 'Invitation cover'], appearance: ['ពណ៌ និងអក្សរ', 'Colors & typography'],
-  story: ['រឿងរ៉ាវ', 'Our story'], dressCode: ['សម្លៀកបំពាក់', 'Dress code'], party: ['ក្រុមអម', 'Wedding party'], faq: ['សំណួរ និងចម្លើយ', 'Guest notes'], khqr: ['ចំណងដៃ KHQR', 'Gift KHQR'],
+  story: ['រឿងរ៉ាវ', 'Our story'], menu: ['មុខម្ហូប និងភេសជ្ជៈ', 'Food & drink menu'], dressCode: ['សម្លៀកបំពាក់', 'Dress code'], party: ['ក្រុមអម', 'Wedding party'], faq: ['សំណួរ និងចម្លើយ', 'Guest notes'], khqr: ['ចំណងដៃ KHQR', 'Gift KHQR'],
 };
 
 export function studioTabForSection(key) {

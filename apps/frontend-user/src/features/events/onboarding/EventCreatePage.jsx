@@ -336,7 +336,7 @@ function EventCreateSession({ user }) {
 
   const completedSteps = [];
   if (type) completedSteps.push(1);
-  if (!Object.keys(validateWizardStep(form, type, 2, en)).length && photoFile) completedSteps.push(2);
+  if (!Object.keys(validateWizardStep(form, type, 2, en)).length) completedSteps.push(2);
   if (!Object.keys(validateWizardStep(form, type, 3, en)).length) completedSteps.push(3);
   if (selectedTemplate && (!(selectedTemplate.premium || Number(selectedTemplate.price) > 0) || access[selectedTemplate.id] === true)) completedSteps.push(4);
 
@@ -399,11 +399,6 @@ function EventCreateSession({ user }) {
     const firstError = Object.keys(validation)[0];
     if (firstError) {
       scrollToStep(fieldStep(firstError), `event-${firstError}`);
-      return;
-    }
-    if (!continueWithoutPhoto && (mode !== "draft" || pendingEventId) && !photoFile) {
-      setPhotoError(copy("សូមជ្រើសរើសរូបថតគម្រប។", "Choose a cover photo."));
-      scrollToStep(2, "event-photo-picker");
       return;
     }
     if (!pendingEventId && !createAttempt && selectedTemplate && (selectedTemplate.premium || Number(selectedTemplate.price) > 0) && access[selectedTemplate.id] !== true) {
@@ -493,11 +488,6 @@ function EventCreateSession({ user }) {
       if (first) {
         setTouched(current => ({ ...current, ...Object.fromEntries(Object.keys(validation).map(key => [key, true])) }));
         scrollToStep(step, `event-${first}`);
-        return;
-      }
-      if (step === 2 && !photoFile) {
-        setPhotoError(copy("សូមជ្រើសរើសរូបថតកម្មវិធី។", "Choose an event photo to continue."));
-        scrollToStep(2, 'event-photo-picker');
         return;
       }
       if (step === 4 && (!selectedTemplate || ((selectedTemplate.premium || Number(selectedTemplate.price) > 0) && access[selectedTemplate.id] !== true))) {
@@ -681,7 +671,7 @@ function EventCreateSession({ user }) {
                 setPhotoPreviewUrl(null);
               }}
               error={photoError}
-              required={submitted !== "draft"}
+              required={false}
               disabled={saving}
               focalDisabled={Boolean(pendingEventId || createAttempt)}
               en={en}
@@ -1025,11 +1015,11 @@ function EventCreateSession({ user }) {
                     <Camera size={20} />
                   </div>
                   <div className="event-review-group-info">
-                    <span className="event-review-group-kicker">{copy("រូបថតកម្មវិធី", "Event Photo")}</span>
+                    <span className="event-review-group-kicker">{copy("រូបថតកម្មវិធី (ជាជម្រើស)", "Couple / Event Portrait (Optional)")}</span>
                     <h3 className="event-review-group-title">
                       {photoFile
                         ? photoFile.name || copy("រូបថតបានជ្រើសរើស", "Photo selected")
-                        : copy("មិនទាន់ជ្រើសរើសរូបថត", "No photo selected")}
+                        : copy("មិនទាន់ជ្រើសរើសរូបថត (អាចបន្ថែមពេលក្រោយ)", "Optional — add later in Studio")}
                     </h3>
                   </div>
                   <button

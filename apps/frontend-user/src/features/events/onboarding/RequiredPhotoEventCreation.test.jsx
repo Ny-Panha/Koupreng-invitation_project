@@ -95,8 +95,8 @@ beforeEach(() => {
 
 afterEach(() => { cleanup(); configure({ defaultHidden: false }); });
 
-describe("Required Event Photo Onboarding & Sequential Upload Flow", () => {
-  it("blocks event creation when photo is not selected and presents validation error", async () => {
+describe("Optional Event Photo Onboarding & Sequential Upload Flow", () => {
+  it("creates event without requiring a couple photo and skips cover upload", async () => {
     renderWizard();
     await screen.findByRole("button", { name: /^(?:Select|Selected) Event Essential$/ });
 
@@ -114,19 +114,9 @@ describe("Required Event Photo Onboarding & Sequential Upload Flow", () => {
     // Click Create Event
     fireEvent.click(screen.getByRole("button", { name: "Create event" }));
 
-    // Must not call invitationService.create
-    expect(invitationService.create).not.toHaveBeenCalled();
-
-    // Error message should be displayed
-    expect(
-      screen.getAllByText("Choose a cover photo.").length
-    ).toBeGreaterThanOrEqual(1);
-
-    // Stepper should navigate back to Step 2
-    expect(screen.getByRole("button", { name: /Event Essentials/ })).toHaveAttribute(
-      "aria-current",
-      "step"
-    );
+    await screen.findByText("Guided invitation studio");
+    expect(invitationService.create).toHaveBeenCalledOnce();
+    expect(mediaService.uploadCover).not.toHaveBeenCalled();
   });
 
   it("permits saving an incomplete draft without requiring a photo", async () => {

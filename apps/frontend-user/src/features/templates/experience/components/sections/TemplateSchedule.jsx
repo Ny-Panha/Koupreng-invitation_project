@@ -146,8 +146,6 @@ function ScheduleTimeline({ content }) {
                                                 <span className="tx-schedule__time">{item.time}<ProgramDetails item={item} content={content} /></span>
                                                 <h3 className="tx-schedule__title">{item.title}</h3>
                                                 {item.titleEn && <p className="tx-schedule__en">{item.titleEn}</p>}
-                                                <p className="tx-schedule__desc">{item.description}</p>
-                                                {item.location && <p className="tx-schedule__loc">{item.location}</p>}
                                             </article>
                                         );
                                     })}
@@ -165,8 +163,6 @@ function ScheduleTimeline({ content }) {
                                         <span className="tx-schedule__time">{item.time}<ProgramDetails item={item} content={content} /></span>
                                         <h3 className="tx-schedule__title">{item.title}</h3>
                                         {item.titleEn && <p className="tx-schedule__en">{item.titleEn}</p>}
-                                        <p className="tx-schedule__desc">{item.description}</p>
-                                        {item.location && <p className="tx-schedule__loc">{item.location}</p>}
                                     </TemplateReveal>
                                 );
                             })}

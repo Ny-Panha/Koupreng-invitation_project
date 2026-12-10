@@ -1,3 +1,4 @@
+import InvitationMenuSection from "../../../shared/menu/InvitationMenuSection";
 import InvitationLabel from '@/features/templates/shared/InvitationLabel';
 import InvitationBranding from '../../../shared/InvitationBranding';
 import DemoRsvpNotice from '../../../shared/RSVP/DemoRsvpNotice';
@@ -367,8 +368,6 @@ function CanvaKhmerProgram({ content }) {
                             <div>
                                 <ProgramDetails item={item} content={content} />{scheduleTime(item) && <time>{scheduleTime(item)}</time>}
                                 {scheduleTitle(item) && <h3>{scheduleTitle(item)}</h3>}
-                                {item.description && <p>{item.description}</p>}
-                                {item.location && <small>{item.location}</small>}
                             </div>
                         </article>
                     ))}
@@ -783,6 +782,7 @@ export default function CanvaKhmerWeddingTemplate({
                             )}
                             {sectionEnabled("gallery") && <CanvaKhmerGallery content={content} />}
                             {sectionEnabled("gift") && <CanvaKhmerGift content={content} />}
+                            {sectionEnabled("rsvp") && <InvitationMenuSection content={content} english={String(content.languageMode).toLowerCase() === "en"} />}
                             {(sectionEnabled("wish") || sectionEnabled("rsvp") || sectionEnabled("faq")) && (
                                 <CanvaKhmerWishRsvp
                                     content={content}

@@ -114,7 +114,6 @@ export default function Card3DFlip({
                 <div className="el-time font-mono">{item.time}</div>
                 <div>
                   <h4 style={{ color: "#fff", fontSize: "0.95rem", fontWeight: "600", margin: 0 }}>{item.title}</h4>
-                  <p style={{ color: "var(--el-text-muted)", fontSize: "0.8rem", margin: "2px 0 0" }}>{item.description || item.desc}</p>
                 </div>
               </div>
             )))}

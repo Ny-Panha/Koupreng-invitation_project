@@ -11,6 +11,7 @@ import { ROYAL_GARDEN_DEMO_PHOTOS } from "../shared/royalGardenDemo";
 import { KHMER_CELESTIAL_TEMPLATE, KHMER_FLORAL_GOLD_TEMPLATE } from "../data/templatesData";
 import { KHMER_CELESTIAL_PROGRAMME } from "../shared/khmerCelestialProgramme";
 import TemplateGift from "../experience/components/sections/TemplateGift";
+import InvitationMenuSection from "../shared/menu/InvitationMenuSection";
 import TemplateRsvp from "../experience/components/sections/TemplateRsvp";
 import { useTemplateMusicController } from "../experience/hooks/useTemplateMusicController";
 import { safeIntroMedia } from "../shared/cinematicIntro";
@@ -335,8 +336,13 @@ function CreativeNode({ node, context }) {
         <figcaption>{copy("Demo invitation · Live ABA payment QR", "លិខិតអញ្ជើញគំរូ · ABA QR សម្រាប់ទូទាត់ពិត")}</figcaption>
       </figure> : reference || palace ? <BotanicalGift content={content} copy={copy} demo={demo} /> : <TemplateGift content={content} />}
     </>; break;
-    case "RSVP": body = children || (palace && demo ? <PublicRsvpForm demo appearance="palace" languageMode={english ? "en" : "kh"} />
-      : content.hasHostContent ? null : <TemplateRsvp useTemplateLink={useTemplateLink} language={english ? "en" : "km"} />); break;
+    case "RSVP": body = (
+      <>
+        <InvitationMenuSection content={content} english={english} />
+        {children || (palace && demo ? <PublicRsvpForm demo appearance="palace" languageMode={english ? "en" : "kh"} />
+          : content.hasHostContent ? null : <TemplateRsvp useTemplateLink={useTemplateLink} language={english ? "en" : "km"} />)}
+      </>
+    ); break;
     case "WISHES": body = (!palace || demo || children) && <>
       <h2>{text || copy("Guest wishes", "ពាក្យជូនពរ")}</h2>
       <p>{caption || copy("You can leave a private message with your RSVP.", "អ្នកអាចផ្ញើពាក្យជូនពរឯកជនជាមួយការបញ្ជាក់វត្តមាន។")}</p>

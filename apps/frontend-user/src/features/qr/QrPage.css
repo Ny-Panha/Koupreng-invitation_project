@@ -172,6 +172,117 @@
   color: var(--app-muted);
 }
 
+.qr-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--ui-theme-subtle, #f7f4ec);
+  border: 1px solid var(--ui-theme-border, #e5e0d5);
+}
+
+.qr-tab-btn {
+  flex: 1 1 200px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ui-theme-muted, #5e6661);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.qr-tab-btn:hover {
+  color: var(--ui-theme-ink, #17372d);
+  background: color-mix(in srgb, var(--ui-theme-surface, #ffffff) 65%, transparent);
+}
+
+.qr-tab-btn.is-active {
+  background: var(--ui-theme-surface, #ffffff);
+  color: var(--ui-theme-ink, #17372d);
+  border-color: var(--ui-theme-gold, #b88c38);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  font-weight: 700;
+}
+
+.qr-guest-picker-bar,
+.qr-welcome-settings {
+  width: 100%;
+  max-width: 960px;
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  border-radius: 18px;
+  border: 1px solid var(--ui-theme-border, #e5e0d5);
+  background: var(--ui-theme-surface, #ffffff);
+  color: var(--ui-theme-ink, #17372d);
+}
+
+.qr-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.qr-settings-grid > .pe-label {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.qr-settings-grid > .pe-label .pe-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ui-theme-control-border, #d9d3c7);
+  background: var(--ui-theme-subtle, #faf7f0);
+  color: var(--ui-theme-ink, #17372d);
+  font: inherit;
+}
+
+.qr-toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ui-theme-border, #e5e0d5);
+  background: var(--ui-theme-subtle, #faf7f0);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.qr-toggle-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ui-theme-gold, #b88c38);
+}
+
+.qr-welcome-stack {
+  width: 100%;
+  display: grid;
+  gap: 20px;
+  justify-items: center;
+}
+
+.qr-welcome-stack > .memories-manager {
+  width: 100%;
+  max-width: 960px;
+}
+
 @media print {
   body * {
     visibility: hidden;

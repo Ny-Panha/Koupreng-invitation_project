@@ -1,6 +1,7 @@
 import { safeIntroMedia } from '@/features/templates/shared/cinematicIntro';
 import InvitationLabel from '@/features/templates/shared/InvitationLabel';
 import InvitationLightbox from '../../shared/Gallery/InvitationLightbox';
+import InvitationMenuSection from "../../shared/menu/InvitationMenuSection";
 import IllustratedMap from '@/features/templates/shared/IllustratedMap';
 import { useCinematicOpening } from "../../shared/Openings/cinematicOpeningContext";
 import SaveTheDate from '../../shared/SaveTheDate';
@@ -619,6 +620,15 @@ export default function DigitalYesLayout({
                   </div>
                 </div>
               </>
+            )}
+
+            {/* Food & Drink Menu immediately above RSVP */}
+            {isEnabled("rsvp") && (
+              <InvitationMenuSection
+                content={tpl}
+                english={String(tpl.languageMode).toLowerCase() === "en"}
+                theme="dark"
+              />
             )}
 
             {/* Action Row: RSVP & Gift Button */}

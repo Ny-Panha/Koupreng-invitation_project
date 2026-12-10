@@ -458,12 +458,6 @@ export default function TemplateBoilerplateLayout({
                                 </span>
                                 <div>
                                   <h4 className="text-xs font-bold text-white">{item.title || item.name || ""}</h4>
-                                  {(item.description || item.desc) && (
-                                    <p className="text-[11px] text-zinc-400 mt-0.5">{item.description || item.desc}</p>
-                                  )}
-                                  {item.location && (
-                                    <p className="text-[10px] text-amber-400/80 mt-0.5">{item.location}</p>
-                                  )}
                                 </div>
                               </div>
                             ))}

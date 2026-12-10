@@ -48,5 +48,7 @@ export const PaymentStatusPage = lazy(() => import("../../features/payments/Paym
 export const PaymentSuccessPage = lazy(() => import("../../features/payments/PaymentSuccessPage"));
 export const WeddingSite = lazy(() => import("../../features/wedding-site/WeddingSite"));
 export const PublicInvitationPage = lazy(() => import("../../pages/public/PublicInvitationPage"));
+export const EventWelcomeHubPage = lazy(() => import("../../features/welcome/EventWelcomeHubPage"));
+export const PhotographerPortalPage = lazy(() => import("../../features/welcome/PhotographerPortalPage"));
 export const WeddingPreviewPage = lazy(() => import("../../pages/public/WeddingPreviewPage"));
 export const LaVieBirthdayPage = lazy(() => import("../../features/templates/birthday/la-vie/LaVieLayout"));

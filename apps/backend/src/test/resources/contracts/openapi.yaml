@@ -19,6 +19,9 @@ tags:
 - name: Subscriptions
   description: "Authenticated package catalog, subscription history, and purchase\
     \ creation."
+- name: Event Memories
+  description: "Owner/collaborator wedding memories gallery management, moderation,\
+    \ and photographer upload passes."
 - name: Payments
   description: Administrative payment verification and fulfillment.
 - name: Contact
@@ -31,6 +34,9 @@ tags:
   description: Invitation-owner lifecycle and public published-invitation access.
 - name: RSVP
   description: Rate-limited public RSVP submission and invitation-owner RSVP management.
+- name: Public Welcome Hub
+  description: "Venue entrance QR guest portal: welcome hub, secure seat lookup, program,\
+    \ and menu."
 - name: Notifications
   description: Current-user and invitation-owner notification views and read state.
 - name: QR Codes
@@ -78,6 +84,9 @@ tags:
 - name: Payments
   description: "Authenticated template payments, public PayWay redirects/callback,\
     \ and ADMIN-only confirmation."
+- name: Public Memories & Photographer Portal
+  description: "Approved guest memories viewing, moderated guest submissions, and\
+    \ scoped photographer upload portal."
 - name: Budget
   description: "Invitation-owner budget planning, line items, summaries, and exports."
 - name: Users
@@ -90,6 +99,8 @@ tags:
 - name: Management reporting
   description: Read-only ADMIN reports. Calendar dates use Asia/Phnom_Penh; from inclusive
     / to exclusive. No settlement operations.
+- name: Event Welcome QR
+  description: Owner management for venue entrance Welcome QR and guest hub settings.
 - name: Events
   description: ADMIN-only lifecycle operations for the legacy event model.
 paths:
@@ -1837,6 +1848,217 @@ paths:
           description: No Content
       security:
       - bearerAuth: []
+  /api/v1/public/welcome/{slug}/seat-lookup:
+    post:
+      tags:
+      - Public Welcome Hub
+      summary: Lookup Seat
+      operationId: lookupSeat
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+        example: demo-wedding
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublicSeatLookupRequest"
+            examples:
+              searchByName:
+                summary: Search guest seat candidates by name or table
+                value:
+                  welcomeToken: <welcome-hub-token>
+                  query: Sophea
+              verifyCandidate:
+                summary: Verify candidate seat with phone last 4 digits or invite
+                  code
+                value:
+                  welcomeToken: <welcome-hub-token>
+                  candidateId: 50
+                  verificationCode: "7788"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponsePublicSeatLookupResponse"
+  /api/v1/public/welcome/{slug}/memories:
+    get:
+      tags:
+      - Public Memories & Photographer Portal
+      summary: List Public Memories
+      operationId: listPublicMemories
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+        example: demo-wedding
+      - name: w
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+        example: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 24
+        example: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseMapStringObject"
+    post:
+      tags:
+      - Public Memories & Photographer Portal
+      summary: Guest Upload
+      operationId: guestUpload
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+        example: demo-wedding
+      - name: w
+        in: query
+        required: true
+        schema:
+          type: string
+      - name: uploaderName
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: caption
+        in: query
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                files:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListMemoryResponse"
+  /api/v1/public/photographer/{slug}/memories:
+    get:
+      tags:
+      - Public Memories & Photographer Portal
+      summary: Photographer Portal
+      operationId: photographerPortal
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+        example: demo-wedding
+      - name: access
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: X-Photographer-Token
+        in: header
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseMapStringObject"
+    post:
+      tags:
+      - Public Memories & Photographer Portal
+      summary: Photographer Upload
+      operationId: photographerUpload
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+        example: demo-wedding
+      - name: access
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: X-Photographer-Token
+        in: header
+        required: false
+        schema:
+          type: string
+      - name: albumName
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: caption
+        in: query
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                files:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListMemoryResponse"
   /api/v1/public/invitations/{slug}/telegram-reminders/link:
     post:
       tags:
@@ -2404,6 +2626,29 @@ paths:
                 $ref: "#/components/schemas/ApiResponseWishResponse"
       security:
       - bearerAuth: []
+  /api/v1/invitations/{invitationId}/welcome-qr/regenerate:
+    post:
+      tags:
+      - Event Welcome QR
+      summary: Regenerate Welcome Qr
+      operationId: regenerateWelcomeQr
+      parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseWelcomeQrResponse"
+      security:
+      - bearerAuth: []
   /api/v1/invitations/{invitationId}/tables/{tableId}/assign-guests:
     post:
       tags:
@@ -2583,6 +2828,147 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseSeatAssignmentResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/invitations/{invitationId}/memories:
+    get:
+      tags:
+      - Event Memories
+      summary: List memory records
+      operationId: list
+      parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+        example: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 24
+        example: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseMapStringObject"
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Event Memories
+      summary: Upload
+      operationId: upload
+      parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      - name: albumName
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: caption
+        in: query
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                files:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListMemoryResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/invitations/{invitationId}/memories/photographer-passes:
+    get:
+      tags:
+      - Event Memories
+      summary: List Passes
+      operationId: listPasses
+      parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListPhotographerPassResponse"
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Event Memories
+      summary: Create Pass
+      operationId: createPass
+      parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePhotographerPassRequest"
+            examples:
+              createPhotographerPass:
+                summary: Create a scoped photographer memory upload pass
+                value:
+                  label: Main Wedding Photographer
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponsePhotographerPassResponse"
       security:
       - bearerAuth: []
   /api/v1/invitations/{invitationId}/media/video:
@@ -2803,7 +3189,7 @@ paths:
       tags:
       - Guests
       summary: List guest records
-      operationId: list
+      operationId: list_1
       parameters:
       - name: invitationId
         in: path
@@ -3238,7 +3624,7 @@ paths:
       tags:
       - Wedding Gifts
       summary: List wedding gift records
-      operationId: list_1
+      operationId: list_2
       parameters:
       - name: invitationId
         in: path
@@ -5019,7 +5405,7 @@ paths:
       tags:
       - Administration
       summary: List admin notification records
-      operationId: list_2
+      operationId: list_3
       parameters:
       - name: status
         in: query
@@ -5439,6 +5825,44 @@ paths:
                 $ref: "#/components/schemas/ApiResponseListNotificationResponse"
       security:
       - bearerAuth: []
+  /api/v1/invitations/{invitationId}/welcome-qr/settings:
+    patch:
+      tags:
+      - Event Welcome QR
+      summary: Update Settings
+      operationId: updateSettings
+      parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WelcomeQrSettingsRequest"
+            examples:
+              updateWelcomeSettings:
+                summary: Update Event Welcome QR privacy and Memories moderation settings
+                value:
+                  seatLookupMode: VERIFIED
+                  memoriesEnabled: true
+                  guestUploadsEnabled: false
+                  autoApprovePhotographer: true
+                  active: true
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseWelcomeQrResponse"
+      security:
+      - bearerAuth: []
   /api/v1/invitations/{invitationId}/rsvps/{rsvpId}:
     delete:
       tags:
@@ -5515,6 +5939,81 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseRsvpResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/invitations/{invitationId}/memories/{memoryId}/moderate:
+    patch:
+      tags:
+      - Event Memories
+      summary: Moderate
+      operationId: moderate
+      parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      - name: memoryId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemoryModerationRequest"
+            examples:
+              approveMemory:
+                summary: Approve or reject a submitted event memory photo
+                value:
+                  status: APPROVED
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseMemoryResponse"
+      security:
+      - bearerAuth: []
+  /api/v1/invitations/{id}/visibility:
+    patch:
+      tags:
+      - Invitations
+      summary: Update Visibility
+      operationId: updateVisibility
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InvitationVisibilityRequest"
+            examples:
+              makePublic:
+                summary: Switch invitation visibility
+                value:
+                  visibility: PUBLIC
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseInvitationResponse"
       security:
       - bearerAuth: []
   /api/v1/invitations/{id}/unpublish:
@@ -6351,6 +6850,11 @@ paths:
         required: false
         schema:
           type: string
+      - name: eventType
+        in: query
+        required: false
+        schema:
+          type: string
       - name: category
         in: query
         required: false
@@ -6524,6 +7028,102 @@ paths:
                 type: object
                 additionalProperties: {}
       security: []
+  /api/v1/public/welcome/{slug}:
+    get:
+      tags:
+      - Public Welcome Hub
+      summary: Hub
+      operationId: hub
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+        example: demo-wedding
+      - name: w
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponsePublicWelcomeHubResponse"
+  /api/v1/public/welcome/{slug}/memories/{memoryId}/content:
+    get:
+      tags:
+      - Public Memories & Photographer Portal
+      summary: Read Public Memory
+      operationId: readPublicMemory
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+        example: demo-wedding
+      - name: memoryId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      - name: w
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+  /api/v1/public/photographer/{slug}/memories/{memoryId}/content:
+    get:
+      tags:
+      - Public Memories & Photographer Portal
+      summary: Read Photographer Content
+      operationId: readPhotographerContent
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+        example: demo-wedding
+      - name: memoryId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      - name: access
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: X-Photographer-Token
+        in: header
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
   /api/v1/public/packages:
     get:
       tags:
@@ -7034,6 +7634,29 @@ paths:
                 $ref: "#/components/schemas/ApiResponseListWishResponse"
       security:
       - bearerAuth: []
+  /api/v1/invitations/{invitationId}/welcome-qr:
+    get:
+      tags:
+      - Event Welcome QR
+      summary: Get Welcome Qr
+      operationId: getWelcomeQr
+      parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseWelcomeQrResponse"
+      security:
+      - bearerAuth: []
   /api/v1/invitations/{invitationId}/seating:
     get:
       tags:
@@ -7108,7 +7731,7 @@ paths:
       tags:
       - RSVP
       summary: List rsvp records
-      operationId: list_3
+      operationId: list_4
       parameters:
       - name: invitationId
         in: path
@@ -7287,12 +7910,43 @@ paths:
                 $ref: "#/components/schemas/ApiResponseListNotificationResponse"
       security:
       - bearerAuth: []
+  /api/v1/invitations/{invitationId}/memories/{memoryId}/content:
+    get:
+      tags:
+      - Event Memories
+      summary: Content
+      operationId: content
+      parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      - name: memoryId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+      security:
+      - bearerAuth: []
   /api/v1/invitations/{invitationId}/media:
     get:
       tags:
       - Media
       summary: List media records
-      operationId: list_4
+      operationId: list_5
       parameters:
       - name: invitationId
         in: path
@@ -7733,7 +8387,7 @@ paths:
       tags:
       - Check-In
       summary: List check in records
-      operationId: list_5
+      operationId: list_6
       parameters:
       - name: invitationId
         in: path
@@ -9450,12 +10104,72 @@ paths:
                 $ref: "#/components/schemas/ApiResponseVoid"
       security:
       - bearerAuth: []
+  /api/v1/invitations/{invitationId}/memories/{memoryId}:
+    delete:
+      tags:
+      - Event Memories
+      summary: Delete a memory record
+      operationId: delete_4
+      parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      - name: memoryId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoid"
+      security:
+      - bearerAuth: []
+  /api/v1/invitations/{invitationId}/memories/photographer-passes/{passId}:
+    delete:
+      tags:
+      - Event Memories
+      summary: Revoke Pass
+      operationId: revokePass
+      parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      - name: passId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseVoid"
+      security:
+      - bearerAuth: []
   /api/v1/invitations/{invitationId}/media/{mediaId}:
     delete:
       tags:
       - Media
       summary: Delete a media record
-      operationId: delete_4
+      operationId: delete_5
       parameters:
       - name: invitationId
         in: path
@@ -9728,6 +10442,7 @@ components:
           - VIDEO
           - BACKGROUND_MUSIC
           - PROFILE_IMAGE
+          - MEMORY_IMAGE
         fileUrl:
           type: string
         sortOrder:
@@ -10377,9 +11092,12 @@ components:
           type: string
           enum:
           - GOLD
-          - MINIMAL
+          - PKA_HERITAGE
+          - APSARA
           - FLORAL
           - IVORY
+          - CELESTIAL
+          - MINIMAL
         accent:
           type: string
           minLength: 1
@@ -10390,12 +11108,15 @@ components:
           - MOUL
           - KANTUMRUY
           - CORMORANT
+          - PREAHVIHEAR
+          - SIEMREAP
         frame:
           type: string
           enum:
           - DOUBLE
           - SINGLE
           - NONE
+          - ORNATE_KBACH
         header:
           type: string
           maxLength: 100
@@ -10438,6 +11159,62 @@ components:
           format: double
           maximum: 0.4
           minimum: 0.0
+        primaryColor:
+          type: string
+          pattern: "#[0-9a-fA-F]{6}"
+        cornerOrnament:
+          type: string
+          enum:
+          - KBACH
+          - LOTUS
+          - FLORAL
+          - GEOMETRIC
+          - NONE
+        backgroundPattern:
+          type: string
+          enum:
+          - SILK
+          - DOTS
+          - BOTANICAL
+          - CELESTIAL
+          - SOLID
+        layoutVariant:
+          type: string
+          enum:
+          - PORTRAIT_TOP
+          - CLASSIC
+          - ARCH_FRAME
+          - COMPACT
+        fontScale:
+          type: string
+          enum:
+          - SM
+          - MD
+          - LG
+        qrSize:
+          type: string
+          enum:
+          - SM
+          - MD
+          - LG
+        qrPosition:
+          type: string
+          enum:
+          - BOTTOM_CENTER
+          - BOTTOM_RIGHT
+          - SPLIT_BOTTOM
+        showDate:
+          type: boolean
+        showVenue:
+          type: boolean
+        showCeremonyLabel:
+          type: boolean
+        ceremonyLabel:
+          type: string
+          maxLength: 60
+          minLength: 0
+        useEventPortrait:
+          type: boolean
       required:
       - accent
       - font
@@ -11138,6 +11915,163 @@ components:
           type: string
           description: Random per-client nonce for idempotent session exchange
           writeOnly: true
+    PublicSeatLookupRequest:
+      type: object
+      properties:
+        welcomeToken:
+          type: string
+          maxLength: 120
+          minLength: 0
+        query:
+          type: string
+          maxLength: 120
+          minLength: 0
+        candidateId:
+          type: integer
+          format: int64
+          exclusiveMinimum: 0
+        verificationCode:
+          type: string
+          maxLength: 120
+          minLength: 0
+      required:
+      - welcomeToken
+    ApiResponsePublicSeatLookupResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/PublicSeatLookupResponse"
+        timestamp:
+          type: string
+          format: date-time
+    Candidate:
+      type: object
+      properties:
+        candidateId:
+          type: integer
+          format: int64
+        displayName:
+          type: string
+        verificationMethod:
+          type: string
+        hint:
+          type: string
+    FloorPlanView:
+      type: object
+      properties:
+        tables:
+          type: array
+          items:
+            $ref: "#/components/schemas/TableMarker"
+        venue:
+          $ref: "#/components/schemas/Venue"
+    PublicSeatLookupResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        seatLookupMode:
+          type: string
+        candidates:
+          type: array
+          items:
+            $ref: "#/components/schemas/Candidate"
+        match:
+          $ref: "#/components/schemas/SeatMatch"
+        floorPlan:
+          $ref: "#/components/schemas/FloorPlanView"
+    SeatMatch:
+      type: object
+      properties:
+        guestDisplayName:
+          type: string
+        assigned:
+          type: boolean
+        tableId:
+          type: integer
+          format: int64
+        tableName:
+          type: string
+        tableLabel:
+          type: string
+        seatLabel:
+          type: string
+        seatCount:
+          type: integer
+          format: int32
+        directionKm:
+          type: string
+        directionEn:
+          type: string
+    TableMarker:
+      type: object
+      properties:
+        tableId:
+          type: integer
+          format: int64
+        tableName:
+          type: string
+        tableLabel:
+          type: string
+        capacity:
+          type: integer
+          format: int32
+        x:
+          type: number
+          format: double
+        "y":
+          type: number
+          format: double
+    ApiResponseListMemoryResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/MemoryResponse"
+        timestamp:
+          type: string
+          format: date-time
+    MemoryResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        uploaderRole:
+          type: string
+        uploaderName:
+          type: string
+        albumName:
+          type: string
+        caption:
+          type: string
+        mimeType:
+          type: string
+        fileSize:
+          type: integer
+          format: int64
+        width:
+          type: integer
+          format: int32
+        height:
+          type: integer
+          format: int32
+        moderationStatus:
+          type: string
+        imageUrl:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
     GuestReminderLinkRequest:
       type: object
       properties:
@@ -11171,6 +12105,10 @@ components:
           type: string
         wishPublicConsent:
           type: boolean
+        mealPreference:
+          type: string
+          maxLength: 255
+          minLength: 0
       required:
       - responseStatus
     ApiError:
@@ -11246,6 +12184,8 @@ components:
           type: integer
           format: int32
         message:
+          type: string
+        mealPreference:
           type: string
         respondedAt:
           type: string
@@ -11563,6 +12503,51 @@ components:
         respondedAt:
           type: string
           format: date-time
+    ApiResponseWelcomeQrResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/WelcomeQrResponse"
+        timestamp:
+          type: string
+          format: date-time
+    WelcomeQrResponse:
+      type: object
+      properties:
+        invitationId:
+          type: integer
+          format: int64
+        slug:
+          type: string
+        welcomeUrl:
+          type: string
+        qrCodeDataUri:
+          type: string
+        tokenType:
+          type: string
+        status:
+          type: string
+        seatLookupMode:
+          type: string
+        memoriesEnabled:
+          type: boolean
+        guestUploadsEnabled:
+          type: boolean
+        autoApprovePhotographer:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
+        rotatedAt:
+          type: string
+          format: date-time
+        revokedAt:
+          type: string
+          format: date-time
     SeatAssignmentRequest:
       type: object
       properties:
@@ -11624,6 +12609,52 @@ components:
         notes:
           type: string
         assignedAt:
+          type: string
+          format: date-time
+    CreatePhotographerPassRequest:
+      type: object
+      properties:
+        label:
+          type: string
+          maxLength: 120
+          minLength: 0
+      required:
+      - label
+    ApiResponsePhotographerPassResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/PhotographerPassResponse"
+        timestamp:
+          type: string
+          format: date-time
+    PhotographerPassResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        label:
+          type: string
+        tokenPrefix:
+          type: string
+        rawToken:
+          type: string
+        portalUrl:
+          type: string
+        active:
+          type: boolean
+        lastUsedAt:
+          type: string
+          format: date-time
+        revokedAt:
+          type: string
+          format: date-time
+        createdAt:
           type: string
           format: date-time
     ApiResponseListMediaResponse:
@@ -13343,6 +14374,22 @@ components:
         timestamp:
           type: string
           format: date-time
+    WelcomeQrSettingsRequest:
+      type: object
+      properties:
+        seatLookupMode:
+          type: string
+          enum:
+          - VERIFIED
+          - NAME_ONLY
+        memoriesEnabled:
+          type: boolean
+        guestUploadsEnabled:
+          type: boolean
+        autoApprovePhotographer:
+          type: boolean
+        active:
+          type: boolean
     RsvpUpdateRequest:
       type: object
       properties:
@@ -13358,6 +14405,38 @@ components:
           minimum: 0
         message:
           type: string
+    MemoryModerationRequest:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - PENDING
+          - APPROVED
+          - REJECTED
+          - REMOVED
+      required:
+      - status
+    ApiResponseMemoryResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/MemoryResponse"
+        timestamp:
+          type: string
+          format: date-time
+    InvitationVisibilityRequest:
+      type: object
+      properties:
+        visibility:
+          type: string
+          minLength: 1
+      required:
+      - visibility
     EventTeamLinkRequest:
       type: object
       properties:
@@ -13876,6 +14955,62 @@ components:
         refreshedAt:
           type: string
           format: date-time
+    ApiResponsePublicWelcomeHubResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/PublicWelcomeHubResponse"
+        timestamp:
+          type: string
+          format: date-time
+    PublicWelcomeHubResponse:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        eventType:
+          type: string
+        hostName:
+          type: string
+        partnerName:
+          type: string
+        groomName:
+          type: string
+        brideName:
+          type: string
+        eventDate:
+          type: string
+          format: date
+        eventTime:
+          type: string
+          format: time-local
+        venueName:
+          type: string
+        venueAddress:
+          type: string
+        googleMapUrl:
+          type: string
+        languageMode:
+          type: string
+        portraitUrl:
+          type: string
+        contentJson:
+          type: string
+        seatLookupMode:
+          type: string
+        memoriesEnabled:
+          type: boolean
+        guestUploadsEnabled:
+          type: boolean
+        approvedMemoriesCount:
+          type: integer
+          format: int64
     ApiResponseListPublicPackageResponse:
       type: object
       properties:
@@ -14751,6 +15886,20 @@ components:
           type: string
         tokenType:
           type: string
+    ApiResponseListPhotographerPassResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/PhotographerPassResponse"
+        timestamp:
+          type: string
+          format: date-time
     ApiResponseGuestSendListResponse:
       type: object
       properties:

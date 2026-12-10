@@ -67,9 +67,10 @@
 }
 .invitation-studio .studio-action,
 .invitation-studio .studio-more summary {
-  border-color: #dce4de;
+  border-color: var(--ui-theme-border, #dce4de);
   border-radius: 10px;
-  background: white;
+  background: var(--ui-theme-surface, white);
+  color: var(--ui-theme-ink, inherit);
   font-weight: 600;
   transition: background-color 0.15s var(--ui-ease-out, ease), border-color 0.15s var(--ui-ease-out, ease), color 0.15s var(--ui-ease-out, ease), transform 0.12s var(--ui-ease-out, ease);
 }
@@ -199,7 +200,7 @@
   padding: 12px 14px;
   border: 1px solid transparent;
   border-radius: 10px;
-  color: #5d6c62;
+  color: var(--ui-theme-muted, #5d6c62);
   font-size: 13.5px;
   font-weight: 500;
   display: flex;
@@ -213,13 +214,13 @@
   transform: scale(0.985);
 }
 .invitation-studio .studio-section-list button:hover {
-  background: #edf3ee;
-  color: #17372d;
+  background: var(--ui-theme-hover, #edf3ee);
+  color: var(--ui-theme-ink, #17372d);
 }
 .invitation-studio .studio-section-list button[aria-current] {
-  background: #e6efe8;
-  color: #1a4b32;
-  box-shadow: inset 2.5px 0 0 #245740;
+  background: var(--ui-theme-action-soft, #e6efe8);
+  color: var(--ui-theme-ink, #1a4b32);
+  box-shadow: inset 2.5px 0 0 var(--ui-theme-gold, #245740);
   font-weight: 650;
 }
 .invitation-studio .pe-lang-sub-banner {
@@ -448,28 +449,28 @@
   gap: 12px;
 }
 .invitation-studio .pe-sim-gate-switcher {
-  background: #e2e9e3;
+  background: var(--ui-theme-subtle, #e2e9e3);
   padding: 3px;
 }
 .invitation-studio .pe-sim-gate-btn {
   border-radius: 7px;
-  color: #4b6150;
+  color: var(--ui-theme-muted, #4b6150);
 }
 .invitation-studio .pe-sim-gate-btn.is-active {
-  background: white;
-  color: #284d37;
+  background: var(--ui-theme-surface, white);
+  color: var(--ui-theme-ink, #284d37);
   box-shadow: 0 1px 4px rgb(25 55 35 / 7%);
 }
 .invitation-studio .studio-preview-tools button {
-  background: #f9fbf8;
-  border-color: #d8e2d9;
-  color: #59705d;
+  background: var(--ui-theme-surface, #f9fbf8);
+  border-color: var(--ui-theme-border, #d8e2d9);
+  color: var(--ui-theme-ink, #59705d);
   border-radius: 8px;
 }
 .invitation-studio .studio-preview-tools button[aria-pressed=true] {
-  background: #2c5940;
-  border-color: #2c5940;
-  color: white;
+  background: var(--ui-theme-action, #2c5940);
+  border-color: var(--ui-theme-action, #2c5940);
+  color: var(--ui-theme-on-action, white);
 }
 .studio-preview-sheet .pe-preview-column {
   background: var(--ui-theme-subtle);

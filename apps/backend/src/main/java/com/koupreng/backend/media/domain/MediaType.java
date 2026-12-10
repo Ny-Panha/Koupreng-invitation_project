@@ -7,5 +7,6 @@ public enum MediaType {
     PRE_WEDDING_VIDEO,
     VIDEO,
     BACKGROUND_MUSIC,
-    PROFILE_IMAGE
+    PROFILE_IMAGE,
+    MEMORY_IMAGE
 }

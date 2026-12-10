@@ -50,7 +50,7 @@ public class CloudinaryStorageService implements StorageService {
     @Override
     public StorageUploadResult upload(MultipartFile file, MediaType mediaType, Long invitationId) {
         validateConfigured();
-        boolean privateAsset = mediaType == MediaType.PRE_WEDDING_VIDEO;
+        boolean privateAsset = mediaType == MediaType.PRE_WEDDING_VIDEO || mediaType == MediaType.MEMORY_IMAGE;
         String resourceType = resourceType(mediaType);
         String timestamp = String.valueOf(Instant.now().getEpochSecond());
         String publicId = "%s/invitations/%d/%s/%s".formatted(
@@ -107,7 +107,7 @@ public class CloudinaryStorageService implements StorageService {
         validateConfigured();
         String resourceType = resourceType(mediaType);
         String timestamp = String.valueOf(Instant.now().getEpochSecond());
-        boolean privateAsset = mediaType == MediaType.PRE_WEDDING_VIDEO;
+        boolean privateAsset = mediaType == MediaType.PRE_WEDDING_VIDEO || mediaType == MediaType.MEMORY_IMAGE;
         String signature = sha1("public_id=%s&timestamp=%s%s%s".formatted(publicId, timestamp,
                 privateAsset ? "&type=authenticated" : "", properties.getApiSecret()));
         String boundary = "----KouprengBoundary" + UUID.randomUUID().toString().replace("-", "");
@@ -144,7 +144,7 @@ public class CloudinaryStorageService implements StorageService {
     public org.springframework.core.io.Resource readPrivate(String publicId, String mimeType) {
         validateConfigured();
         if (publicId == null || publicId.length() > 255 || !publicId.startsWith(trimSlashes(properties.getFolder()) + "/invitations/")
-                || !publicId.contains("/pre_wedding_video/"))
+                || (!publicId.contains("/pre_wedding_video/") && !publicId.contains("/memory_image/")))
             throw new ApiException(HttpStatus.NOT_FOUND, "Media file not found");
         HttpRequest request = HttpRequest.newBuilder(privateDownloadUri(publicId, mimeType, Instant.now().getEpochSecond()))
                 .timeout(REQUEST_TIMEOUT).GET().build();

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { isTrustedPreviewMessage, postPreviewMessage, readEmbeddedPreviewChannel } from "@/shared/preview/previewMessaging";
+import { usePreviewFocusListener } from "../../invitations/studio/usePreviewFocusListener";
 import CreativeInvitation from "./CreativeInvitation";
 import { readCreativeDocument } from "./creativeDocument";
 import { draftToTemplate } from "../../wedding-builder/utils/draftToTemplate";
@@ -58,6 +59,8 @@ export default function CreativeCanvas() {
   const [channel] = useState(readEmbeddedPreviewChannel);
   const [preview, setPreview] = useState(null);
   const [forceOpen, setForceOpen] = useState(false);
+
+  usePreviewFocusListener(channel, shouldOpen => setForceOpen(Boolean(shouldOpen)));
 
   useEffect(() => {
     if (!channel) return;

@@ -8,6 +8,7 @@ import { InvitationLocaleContext } from '../../shared/invitationLocaleContext';
 import { normalizeTemplateViewModel } from '../../model/templateModel';
 import FamilyNames from '../../shared/FamilyNames';
 import InvitationBranding from '../../shared/InvitationBranding';
+import InvitationMenuSection from '../../shared/menu/InvitationMenuSection';
 import ProgramTimeline from '../../shared/ProgramTimeline';
 import FloralProgramTimeline from './FloralProgramTimeline';
 import { EventCalendar, WeddingCountdown, AddToCalendar } from '../../shared/SaveTheDate';
@@ -160,7 +161,7 @@ export default function KhmerFloralGoldLayout({ content = {}, liveData, preview 
       case 'map': return <><h2>{headings.map}</h2><p className="kfg-venue-name">{venue || t('ទីតាំងនឹងត្រូវបានបញ្ជាក់។', 'Venue to be confirmed.')}</p>{address && <p>{address}</p>}{vm.sketchMapImage && <figure className="kfg-map"><button type="button" onClick={() => setMapOpen(true)} aria-label={t('មើលផែនទីធំ', 'View larger venue map')}><FloralPhoto src={vm.sketchMapImage} alt={t('គំនូសប្លង់ទីតាំងកម្មវិធី', 'Illustrative venue diagram')} /></button><figcaption>{t('គំនូសប្លង់ទីតាំងកម្មវិធី', 'Illustrative venue diagram')}</figcaption></figure>}{directions && <a className="kfg-gold-button kfg-map-directions" href={directions} target="_blank" rel="noopener noreferrer"><GoldPlaque /><span>{t('មើលទីតាំងក្នុង Google Maps', 'View in Google Maps')}</span></a>}</>;
       case 'gallery': return <><h2>{headings.gallery}</h2><FloralDivider /><FloralGallery photos={photos} english={en} layout={style.gallery} motion={environment.saveData ? 'none' : motionPreset} onExpandedChange={setGalleryOpen} /></>;
       case 'closing': return <><h2>{vm.thankYouTitle || t('សូមថ្លែងអំណរគុណ', 'With our sincere thanks')}</h2><p>{vm.thankYouText || t('វត្តមានរបស់លោកអ្នក គឺជាកិត្តិយសសម្រាប់យើងខ្ញុំ។', 'Your presence would be an honor to us.')}</p>{vm.apologyText && <div className="kfg-apology"><FloralDivider /><h3>{vm.apologyTitle || t('លិខិតសូមអភ័យទោស', 'A personal invitation')}</h3><p>{vm.apologyText}</p></div>}</>;
-      case 'rsvp': return <><h2>{headings.rsvp}</h2><FloralDivider />{children ? Children.map(children, child => isValidElement(child) ? cloneElement(child, { languageMode: en ? 'EN' : 'KH', appearance: 'floral' }) : child) : hosted ? <p className="kfg-muted">{t('សូមទាក់ទងម្ចាស់កម្មវិធី ដើម្បីបញ្ជាក់ការចូលរួម។', 'Please contact your hosts to confirm your attendance.')}</p> : <DemoRsvp english={en} />}</>;
+      case 'rsvp': return <><InvitationMenuSection content={vm} english={en} /><h2>{headings.rsvp}</h2><FloralDivider />{children ? Children.map(children, child => isValidElement(child) ? cloneElement(child, { languageMode: en ? 'EN' : 'KH', appearance: 'floral' }) : child) : hosted ? <p className="kfg-muted">{t('សូមទាក់ទងម្ចាស់កម្មវិធី ដើម្បីបញ្ជាក់ការចូលរួម។', 'Please contact your hosts to confirm your attendance.')}</p> : <DemoRsvp english={en} />}</>;
       default: return null;
     }
   };

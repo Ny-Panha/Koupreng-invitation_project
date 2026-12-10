@@ -18,10 +18,17 @@ export function programDate(item, master = '') {
 }
 
 export function normalizeProgram(value) {
-  return Array.isArray(value) ? value.filter(s => s && typeof s === 'object' && !Array.isArray(s)).map((s, i) => ({
-    ...s, id: s.id || `schedule-${i}`, time: s.time || s.startTime || s.timeText || '',
-    title: s.title || s.titleKm || s.name || s.label || '', description: s.description || s.descriptionKm || s.desc || '',
-  })) : [];
+  return Array.isArray(value) ? value.filter(s => s && typeof s === 'object' && !Array.isArray(s)).map((s, i) => {
+    const clean = { ...s };
+    delete clean.location; delete clean.locationEn; delete clean.locationKm;
+    delete clean.description; delete clean.descriptionEn; delete clean.descriptionKm; delete clean.desc;
+    return {
+      ...clean,
+      id: s.id || `schedule-${i}`,
+      time: s.time || s.startTime || s.timeText || '',
+      title: s.title || s.titleKm || s.name || s.label || '',
+    };
+  }) : [];
 }
 
 export function legacyProgram(days) {

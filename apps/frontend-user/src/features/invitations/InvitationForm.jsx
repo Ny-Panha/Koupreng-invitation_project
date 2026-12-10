@@ -29,6 +29,7 @@ import StudioSections from "./studio/StudioSections";
 import { useStudioSplit } from './studio/useStudioSplit';
 import { STUDIO_SECTION_LABELS, studioTabForSection, resolveStudioSection } from "./studio/studioNavigation";
 import PreWeddingVideoEditor from "./studio/PreWeddingVideoEditor";
+import EventMenuEditor from "./studio/EventMenuEditor";
 import StudioToolbar from "./studio/StudioToolbar";
 import StudioSharing from "./studio/StudioSharing";
 import PublishReview from "./studio/PublishReview";
@@ -675,6 +676,12 @@ export default function InvitationForm({ invitation }) {
     const fieldId = useId();
     const [compactPreview, setCompactPreview] = useState(() => !window.matchMedia("(min-width: 960px)").matches);
     const editorRoot = useRef(null), lastEditorField = useRef(null), previewReturn = useRef(null);
+    const scrollBodyRef = useRef(null);
+    const programmaticScrollUntil = useRef(0);
+    const editFollowTimer = useRef(null);
+    const followSeq = useRef(0);
+    const [followTarget, setFollowTarget] = useState(null);
+    const reducedMotion = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
     const mediaGeneration = useRef(0);
     useEffect(() => {
         const media = window.matchMedia("(min-width: 960px)");
@@ -713,17 +720,110 @@ export default function InvitationForm({ invitation }) {
     const activeSection = resolveStudioSection(selectedSection, flowConfig.sectionOrder);
     const floralTemplate = getTemplateById(form.templateId)?.code === 'khmer-floral-gold';
     const activeStudioTab = studioTabForSection(activeSection);
-    function editPreviewSection(section) {
-        if (!flowConfig.sectionOrder.includes(section)) return;
+
+    const schedulePreviewFollow = useCallback((section, itemId = null, deliberate = false, immediate = false) => {
+        if (!section) return;
+        if (editFollowTimer.current) clearTimeout(editFollowTimer.current);
+        const dispatch = () => {
+            followSeq.current += 1;
+            setFollowTarget({ section, itemId: itemId || null, deliberate, seq: followSeq.current });
+        };
+        if (immediate || deliberate) {
+            dispatch();
+        } else {
+            editFollowTimer.current = setTimeout(dispatch, 240);
+        }
+    }, []);
+
+    useEffect(() => () => {
+        if (editFollowTimer.current) clearTimeout(editFollowTimer.current);
+    }, []);
+
+    const scrollToStudioSection = useCallback((section, { deliberate = true, focusControl = false } = {}) => {
         setSelectedSection(section);
+        programmaticScrollUntil.current = Date.now() + (reducedMotion ? 120 : 800);
         requestAnimationFrame(() => {
-            const sectionEl = editorRoot.current?.querySelector(`[data-studio-section="${section}"]`);
-            const control = sectionEl?.querySelector('input:not([type=hidden]), textarea, select, button');
-            if (sectionEl) sectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            if (!control) return;
-            window.focus();
-            requestAnimationFrame(() => { if (control.isConnected) control.focus({ preventScroll: true }); });
+            const scope = editorRoot.current?.querySelector(`[data-studio-section="${CSS.escape(section)}"]`);
+            if (scope) {
+                scope.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+                if (focusControl) {
+                    const control = scope.querySelector('input:not([type=hidden]):not([type=checkbox]), textarea, select, button');
+                    if (control) {
+                        window.focus();
+                        requestAnimationFrame(() => { if (control.isConnected) control.focus({ preventScroll: true }); });
+                    }
+                }
+            }
         });
+        schedulePreviewFollow(section, null, deliberate, true);
+    }, [reducedMotion, schedulePreviewFollow]);
+
+    // Continuous-scroll IntersectionObserver + scroll fallback scrollspy
+    useEffect(() => {
+        const container = scrollBodyRef.current;
+        if (!container) return undefined;
+        const nodes = [...container.querySelectorAll("[data-studio-section]")];
+        if (!nodes.length) return undefined;
+
+        let scrollDebounce = null;
+        const pickVisibleSection = () => {
+            if (Date.now() < programmaticScrollUntil.current) return;
+            const cRect = container.getBoundingClientRect();
+            const probeY = cRect.top + Math.min(180, (cRect.height || 600) * 0.25);
+            let bestKey = nodes[0]?.dataset.studioSection;
+            let bestDist = Infinity;
+            for (const node of nodes) {
+                const rect = node.getBoundingClientRect();
+                if (rect.height === 0 && rect.width === 0) continue;
+                const dist = rect.top <= probeY && rect.bottom >= probeY
+                    ? 0
+                    : Math.min(Math.abs(rect.top - probeY), Math.abs(rect.bottom - probeY));
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestKey = node.dataset.studioSection;
+                }
+            }
+            if (bestKey) {
+                setSelectedSectionValue((prev) => (prev === bestKey ? prev : bestKey));
+            }
+        };
+
+        let observer;
+        if (typeof IntersectionObserver === "function") {
+            observer = new IntersectionObserver(
+                () => pickVisibleSection(),
+                { root: container, rootMargin: "-12% 0px -65% 0px", threshold: [0, 0.2, 0.5] }
+            );
+            nodes.forEach((node) => observer.observe(node));
+        }
+
+        const handleScroll = () => {
+            if (Date.now() < programmaticScrollUntil.current) return;
+            if (scrollDebounce) clearTimeout(scrollDebounce);
+            scrollDebounce = setTimeout(pickVisibleSection, 50);
+        };
+        container.addEventListener("scroll", handleScroll, { passive: true });
+        return () => {
+            if (scrollDebounce) clearTimeout(scrollDebounce);
+            observer?.disconnect();
+            container.removeEventListener("scroll", handleScroll);
+        };
+    }, [flowConfig.sectionOrder]);
+
+    const handleEditorActivity = useCallback((event, immediate = false) => {
+        const targetEl = event.target;
+        if (!(targetEl instanceof Element)) return;
+        const sectionEl = targetEl.closest("[data-studio-section]");
+        if (!sectionEl) return;
+        const sectionKey = sectionEl.dataset.studioSection;
+        const itemEl = targetEl.closest("[data-studio-item-id]");
+        const itemId = itemEl?.dataset.studioItemId || null;
+        schedulePreviewFollow(sectionKey, itemId, false, immediate);
+    }, [schedulePreviewFollow]);
+
+    function editPreviewSection(section) {
+        if (!flowConfig.sectionOrder.includes(section) && section !== "ticketsQr") return;
+        scrollToStudioSection(section, { deliberate: true, focusControl: true });
     }
     const [catalogTemplates, setCatalogTemplates] = useState([]);
     const [catalogStatus, setCatalogStatus] = useState("loading");
@@ -1186,11 +1286,10 @@ export default function InvitationForm({ invitation }) {
     };
     // Save action
     const focusValidationIssue = issue => {
-        setSelectedSection(issue.section);
+        scrollToStudioSection(issue.section, { deliberate: true });
         requestAnimationFrame(() => {
             const section = editorRoot.current?.querySelector(`[data-studio-section="${issue.section}"]`);
             const control = [...(section?.querySelectorAll('[name]') || [])].find(node => node.name === issue.field) || section?.querySelector('input,select,textarea');
-            section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             control?.scrollIntoView({ block: 'center' }); control?.focus({ preventScroll: true });
         });
     };
@@ -3129,6 +3228,7 @@ export default function InvitationForm({ invitation }) {
         party: renderPartySection,
         faq: renderFaqSection,
         khqr: renderKhqrSection,
+        menu: () => <EventMenuEditor value={form.eventMenuV1} onChange={v => update("eventMenuV1", v)} english={englishUI} />,
         closing: renderClosingSection,
         languageMode: renderLanguageModeSection,
     };
@@ -3173,7 +3273,7 @@ export default function InvitationForm({ invitation }) {
             {/* The controls and preview continue to use the original template engine. */}
             <div className="pe-workspace-grid" ref={workspaceGrid} data-has-preview={inlinePreview}>
                 <StudioSections sections={flowConfig.sectionOrder} active={activeSection}
-                    onChange={section => { lastEditorField.current = null; previewReturn.current = null; setSelectedSection(section); }} english={englishUI} />
+                    onChange={section => { lastEditorField.current = null; previewReturn.current = null; scrollToStudioSection(section, { deliberate: true }); }} english={englishUI} />
                 {/* CENTER COLUMN: Existing template controls */}
                 <div className="pe-editor-column">
 
@@ -3223,9 +3323,8 @@ export default function InvitationForm({ invitation }) {
                         {activeLangTab === 'EN' && <button type="button" onClick={() => setForm(previous => { let next = previous; for (const key of ['groomName', 'brideName', 'hostName', 'partnerName']) next = editLocalizedField(next, 'en', key, localeContent(previous).km[key] || ''); return next; })}>{uiCopy('ចម្លងឈ្មោះពីភាសាខ្មែរ', 'Copy names from Khmer')}</button>}
                         <LocaleChecklist form={{ ...form, eventType: invitation?.eventType || 'WEDDING', translationCapabilities: flowConfig.features }} locale={activeLangTab === 'EN' ? 'en' : 'km'} english={englishUI}
                           onCopy={key => setForm(previous => editLocalizedField(previous, 'en', key, localeContent(previous).km[key] || ''))}
-                          onField={key => { const section = translationSection(key); setSelectedSection(section); requestAnimationFrame(() => {
+                          onField={key => { const section = translationSection(key); scrollToStudioSection(section, { deliberate: true }); requestAnimationFrame(() => {
                             const scope = editorRoot.current?.querySelector(`[data-studio-section="${section}"]`);
-                            scope?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                             scope?.querySelectorAll('details').forEach(node => { node.open = true; });
                             if (key.startsWith('map.') && key.endsWith('.label')) scope?.querySelector(`[data-map-layer="${CSS.escape(key.slice(4, -6))}"]`)?.click();
                             const escaped = CSS.escape(key);
@@ -3234,16 +3333,22 @@ export default function InvitationForm({ invitation }) {
                         </fieldset></details>
                     </div>
 
-                    <div className="pe-editor-scroll-body">
+                    <div
+                        className="pe-editor-scroll-body"
+                        ref={scrollBodyRef}
+                        onFocusCapture={e => handleEditorActivity(e, true)}
+                        onInputCapture={e => handleEditorActivity(e, false)}
+                        onChangeCapture={e => handleEditorActivity(e, true)}
+                    >
                         {!canEdit && <div className="workspace-notice" role="alert"><p>{uiCopy('សិទ្ធិបានផ្លាស់ប្ដូរ ឬមិនអាចផ្ទៀងផ្ទាត់បាន។ ការកែប្រែនៅទីនេះ ប៉ុន្តែមិនអាចរក្សាទុក ឬផ្សព្វផ្សាយបានទេ។','Access changed or could not be verified. Your edits remain here; saving and publishing are disabled.')}</p><button type="button" className="workspace-button" onClick={() => window.dispatchEvent(new Event('koupreng:access-refresh'))}>{uiCopy('ពិនិត្យសិទ្ធិម្ដងទៀត','Recheck access')}</button></div>}
                         <fieldset className="studio-editable-fields" aria-label={uiCopy('វាលសំបុត្រអញ្ជើញ','Invitation fields')} disabled={!canEdit}>
                         <StudioValidationSummary issues={validationIssues} onField={focusValidationIssue} english={englishUI} />
                         {flowConfig.sectionOrder.map((sectionKey) => {
                             if (!sectionRenderers[sectionKey]) return null;
-                            const visible = activeStudioTab.sections.includes(sectionKey);
+                            const isCurrent = activeStudioTab.sections.includes(sectionKey) || activeSection === sectionKey;
                             const sectionLabel = STUDIO_SECTION_LABELS[sectionKey]?.[englishUI ? 1 : 0] || sectionKey;
                             const isHiddenFromGuests = ["story", "party", "faq", "dressCode", "countdown", "schedule", "gallery"].includes(sectionKey) && previewData.enabledSections[sectionKey] === false;
-                            return <section key={sectionKey} data-studio-section={sectionKey} className="studio-flat-group" hidden={!visible} aria-label={sectionLabel}>
+                            return <section key={sectionKey} data-studio-section={sectionKey} data-studio-group-tab={studioTabForSection(sectionKey).id} className={`studio-flat-group${isCurrent ? " is-active-section" : ""}`} aria-label={sectionLabel}>
                                 <header className="studio-flat-group-head">
                                     <h2 className="studio-flat-group-title">{sectionLabel}</h2>
                                     {isHiddenFromGuests && <span className="studio-status">{uiCopy("លាក់ពីភ្ញៀវ", "Hidden from guests")}</span>}
@@ -3253,13 +3358,18 @@ export default function InvitationForm({ invitation }) {
                                 </div>
                             </section>;
                         })}
-                        <section hidden={activeSection !== "ticketsQr"} className="studio-ticket-entry">
-                            <FeatureAccessCard feature="QR_INVITATIONS" permission="MANAGE_INVITATION" ownerOnly />
-                            <h3>{uiCopy("រចនាកាត និង QR ភ្ញៀវ", "Ticket design & guest QR")}</h3>
-                            <button type="button" className="workspace-button primary" disabled={!workspace?.isOwner || isSaving} onClick={() => openEventTool("tickets/design")}>{uiCopy("រក្សាទុក និងរចនាកាត", "Save & open ticket designer")}</button>
-                            <button type="button" className="workspace-button" disabled={!workspace?.can?.("MANAGE_GUESTS") || isSaving} onClick={() => openEventTool("guests")}>{uiCopy("រក្សាទុក និងបើកកាតភ្ញៀវ", "Save & open guest tickets")}</button>
-                            <button type="button" className="workspace-button" disabled={!(workspace ? workspace.can?.("MANAGE_GUESTS") : true) || isSaving} onClick={() => openEventTool("rsvp")}>{uiCopy("រក្សាទុក និងបើក RSVP", "Save & open RSVP")}</button>
-                            {!workspace?.isOwner && <p>{uiCopy("ម្ចាស់កម្មវិធីគ្រប់គ្រងរចនាកាត។", "The event owner manages ticket appearance.")}</p>}
+                        <section data-studio-section="ticketsQr" data-studio-group-tab="ticketsQr" className={`studio-flat-group studio-ticket-entry${activeSection === "ticketsQr" ? " is-active-section" : ""}`} aria-label={uiCopy("កាតអញ្ជើញ និង QR", "Tickets & QR")}>
+                            <header className="studio-flat-group-head">
+                                <h2 className="studio-flat-group-title">{uiCopy("កាតអញ្ជើញ និង QR", "Tickets & QR")}</h2>
+                            </header>
+                            <div className="studio-flat-group-body">
+                                <FeatureAccessCard feature="QR_INVITATIONS" permission="MANAGE_INVITATION" ownerOnly />
+                                <h3>{uiCopy("រចនាកាត និង QR ភ្ញៀវ", "Ticket design & guest QR")}</h3>
+                                <button type="button" className="workspace-button primary" disabled={!workspace?.isOwner || isSaving} onClick={() => openEventTool("tickets/design")}>{uiCopy("រក្សាទុក និងរចនាកាត", "Save & open ticket designer")}</button>
+                                <button type="button" className="workspace-button" disabled={!workspace?.can?.("MANAGE_GUESTS") || isSaving} onClick={() => openEventTool("guests")}>{uiCopy("រក្សាទុក និងបើកកាតភ្ញៀវ", "Save & open guest tickets")}</button>
+                                <button type="button" className="workspace-button" disabled={!(workspace ? workspace.can?.("MANAGE_GUESTS") : true) || isSaving} onClick={() => openEventTool("rsvp")}>{uiCopy("រក្សាទុក និងបើក RSVP", "Save & open RSVP")}</button>
+                                {!workspace?.isOwner && <p>{uiCopy("ម្ចាស់កម្មវិធីគ្រប់គ្រងរចនាកាត។", "The event owner manages ticket appearance.")}</p>}
+                            </div>
                         </section>
                         </fieldset>
                     </div>
@@ -3271,7 +3381,7 @@ export default function InvitationForm({ invitation }) {
                         aria-valuemin={workspaceSplit.min} aria-valuemax={workspaceSplit.max} aria-valuenow={workspaceSplit.value}
                         aria-valuetext={englishUI ? `${workspaceSplit.value}% editor` : `${workspaceSplit.value}% កន្លែងកែសម្រួល`}
                         {...workspaceSplit.separator}><span /></div>
-                    <LivePhoneSimulator data={previewData} eventId={invitation?.backendInvitationId || invitationId} catalogVersion={catalogVersion} onEditSection={editPreviewSection} />
+                    <LivePhoneSimulator data={previewData} eventId={invitation?.backendInvitationId || invitationId} catalogVersion={catalogVersion} followTarget={followTarget} onEditSection={editPreviewSection} />
                 </>}
             </div>
 
@@ -3284,6 +3394,7 @@ export default function InvitationForm({ invitation }) {
                                 eventId={invitation?.backendInvitationId || invitationId}
                                 data={previewData}
                                 catalogVersion={catalogVersion}
+                                followTarget={followTarget}
                                 onRequestClose={closePreview}
                             />
                         </div>

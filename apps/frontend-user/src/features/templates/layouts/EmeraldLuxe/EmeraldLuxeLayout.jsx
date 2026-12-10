@@ -25,6 +25,7 @@ import VelvetCurtainOpening from "./components/VelvetCurtainOpening";
 import TemplateOpeningGate from "../../experience/components/sections/TemplateOpeningGate";
 import Card3DFlip from "./components/Card3DFlip";
 import GalleryGrid from "../../shared/Gallery/GalleryGrid";
+import InvitationMenuSection from "../../shared/menu/InvitationMenuSection";
 import RsvpContainer from "../../shared/RSVP/RsvpContainer";
 import { safeImageUrl } from "../../shared/invitationFeatures";
 import { isTrustedPreviewMessage, readEmbeddedPreviewChannel } from "@/shared/preview/previewMessaging";
@@ -402,6 +403,15 @@ export default function EmeraldLuxeLayout({
             </div>
           </div>
         </section>
+      )}
+
+      {/* Menu immediately above RSVP */}
+      {isEnabled("rsvp") && (
+        <InvitationMenuSection
+          content={tpl}
+          english={String(tpl.languageMode).toLowerCase() === "en"}
+          theme="dark"
+        />
       )}
 
       {/* RSVP Section */}

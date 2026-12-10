@@ -456,6 +456,21 @@ public class InvitationService {
         return publicBySlug(slug, null, inviteToken);
     }
 
+    @Transactional(readOnly = true)
+    public UserInvitation requirePublishedEventBySlug(String slug) {
+        UserInvitation invitation = findPublicInvitationEntity(slug);
+        requirePubliclyVisibleByModeration(invitation);
+        return invitation;
+    }
+
+    public String sanitizePublicContent(UserInvitation invitation) {
+        String sanitized = LocalizedInvitationPolicy.publicContent(invitation.getContentJson());
+        if (invitationDesignPolicy != null) {
+            sanitized = invitationDesignPolicy.publicContent(invitation, sanitized);
+        }
+        return sanitized;
+    }
+
     private UserInvitation findPublicInvitationEntity(String slug) {
         Optional<UserInvitation> invitationOpt = invitationRepository
                 .findBySlugAndStatusAndDeletedFalse(slug, InvitationStatus.PUBLISHED);
@@ -716,7 +731,7 @@ public class InvitationService {
         InvitationContentPolicy.validateDirections(request.getGoogleMapUrl());
         if (invitationDesignPolicy != null) request.setContentJson(invitationDesignPolicy.prepare(invitation, request));
         request.setContentJson(LocalizedInvitationPolicy.merge(invitation.getContentJson(), request));
-        InvitationContentPolicy.validate(request.getContentJson());
+        request.setContentJson(InvitationContentPolicy.sanitizeAndValidate(request.getContentJson()));
         if (preWeddingVideoPolicy != null) preWeddingVideoPolicy.validateChange(invitation, invitation.getContentJson(), request.getContentJson());
         else if (request.getContentJson() != null && request.getContentJson().contains("preWeddingVideo"))
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Cinematic policy is unavailable");

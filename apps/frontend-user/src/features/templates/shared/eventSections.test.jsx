@@ -9,7 +9,7 @@ import SaveTheDate, { EventCalendar, WeddingCountdown } from './SaveTheDate';
 import { groupProgram } from './program';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); });
-const content = { eventDate: '2027-12-05', eventTime: '17:00', languageMode: 'EN', saveTheDate: { enabled: true, showCalendar: true, showAddToCalendar: true }, programDays: [{ id: 'one', title: 'ពិធី', titleEn: 'Our first day' }, { id: 'two', date: '2027-12-07' }], schedule: [{ id: 'a', dayId: 'one', time: '07:00', title: 'ពិធី', titleEn: 'Ceremony', note: 'retain extension', description: 'line one\nline two' }, { id: 'b', dayId: 'two', title: 'Reception', enabled: false }] };
+const content = { eventDate: '2027-12-05', eventTime: '17:00', languageMode: 'EN', saveTheDate: { enabled: true, showCalendar: true, showAddToCalendar: true }, programDays: [{ id: 'one', title: 'ពិធី', titleEn: 'Our first day' }, { id: 'two', date: '2027-12-07' }], schedule: [{ id: 'a', dayId: 'one', time: '07:00', title: 'ពិធី', titleEn: 'Ceremony\nline two', note: 'retain extension', description: 'removed field' }, { id: 'b', dayId: 'two', title: 'Reception', enabled: false }] };
 function Editor() {
   const [state, setState] = useState(content);
   return <><WeddingProgramEditor english masterDate={state.eventDate} value={state.schedule} programDays={state.programDays} onChange={(schedule, programDays) => setState({ ...state, schedule, programDays })} /><output data-testid="state">{JSON.stringify(state)}</output></>;
@@ -38,11 +38,12 @@ describe('multi-day editing and preservation', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Remove program day' })[0]);
     expect(confirm).toHaveBeenCalledTimes(2); expect(screen.getAllByRole('group', { name: /^Day \d/ })).toHaveLength(2);
   });
-  it('renders grouped dates, authored multiline text, and hides disabled entries without mutating input', () => {
+  it('renders grouped dates, authored multiline ceremony titles, strips deprecated description/location, and hides disabled entries without mutating input', () => {
     render(<ProgramTimeline content={content} />);
     expect(screen.getByRole('heading', { name: /Our first day/ })).toBeInTheDocument();
-    expect(screen.getByText('Ceremony')).toBeInTheDocument(); expect(screen.queryByText('Reception')).not.toBeInTheDocument();
-    expect(content.schedule).toHaveLength(2); expect(screen.getByText(/line one/).textContent).toContain('\n');
+    expect(screen.getByText(/Ceremony/)).toBeInTheDocument(); expect(screen.queryByText('Reception')).not.toBeInTheDocument();
+    expect(screen.queryByText('removed field')).not.toBeInTheDocument();
+    expect(content.schedule).toHaveLength(2); expect(screen.getByText(/line two/).textContent).toContain('\n');
   });
 });
 

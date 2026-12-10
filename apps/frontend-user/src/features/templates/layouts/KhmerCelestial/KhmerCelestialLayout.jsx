@@ -1,3 +1,4 @@
+import InvitationMenuSection from "../../shared/menu/InvitationMenuSection";
 import InvitationLabel from '@/features/templates/shared/InvitationLabel';
 import FamilyNames from '@/features/templates/shared/FamilyNames';
 import InvitationBranding from '../../shared/InvitationBranding';
@@ -555,8 +556,6 @@ export default function KhmerCelestialLayout({
                       <div>
                         <h3>{item.title}</h3>
                         {item.titleEn ? <p className="kc-schedule__english">{item.titleEn}</p> : null}
-                        {item.description ? <p>{item.description}</p> : null}
-                        {item.location ? <small>{item.location}</small> : null}
                       </div>
                     </CelestialReveal>
                   );
@@ -657,14 +656,17 @@ export default function KhmerCelestialLayout({
         ) : null}
 
         {sectionEnabled("rsvp") ? (
-          <section className="kc-section kc-rsvp" data-tx-section="rsvp" aria-labelledby="kc-rsvp-title">
-            <div className="kc-shell kc-rsvp__layout">
-              <CelestialHeading id="kc-rsvp-title" khmer="សូមបញ្ជាក់ការចូលរួម" english="We hope you can join us" eyebrow="RSVP" align="left" languageMode={languageMode} />
-              <CelestialReveal className="kc-rsvp__form">
-                {children || <TemplateRsvp useTemplateLink={useTemplateLink} />}
-              </CelestialReveal>
-            </div>
-          </section>
+          <>
+            <InvitationMenuSection content={content} english={languageMode === "en"} theme="dark" />
+            <section className="kc-section kc-rsvp" data-tx-section="rsvp" aria-labelledby="kc-rsvp-title">
+              <div className="kc-shell kc-rsvp__layout">
+                <CelestialHeading id="kc-rsvp-title" khmer="សូមបញ្ជាក់ការចូលរួម" english="We hope you can join us" eyebrow="RSVP" align="left" languageMode={languageMode} />
+                <CelestialReveal className="kc-rsvp__form">
+                  {children || <TemplateRsvp useTemplateLink={useTemplateLink} />}
+                </CelestialReveal>
+              </div>
+            </section>
+          </>
         ) : null}
 
         <section className="kc-section kc-closing" aria-label="Closing messages">

@@ -1,0 +1,157 @@
+.kp-menu-section {
+  --kp-menu-accent: var(--tx-accent, var(--primary-color, #956d2c));
+  --kp-menu-ink: var(--tx-ink, var(--text-color, #2a241b));
+  --kp-menu-muted: var(--tx-muted, #625a4e);
+  --kp-menu-surface: var(--tx-card-bg, rgba(255, 250, 240, 0.85));
+  --kp-menu-border: var(--tx-border, rgba(149, 109, 44, 0.25));
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: clamp(24px, 4vw, 44px) clamp(16px, 3.5vw, 32px);
+  color: var(--kp-menu-ink);
+}
+
+.kp-menu-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.kp-menu-kicker {
+  display: inline-block;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--kp-menu-accent);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.kp-menu-title {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+  line-height: 1.55;
+  font-weight: 700;
+}
+
+.kp-menu-title-alt {
+  margin: 2px 0 0;
+  font-size: 0.95rem;
+  color: var(--kp-menu-muted);
+}
+
+.kp-menu-subtitle {
+  margin: 8px auto 0;
+  max-width: 50ch;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--kp-menu-muted);
+}
+
+.kp-menu-groups {
+  display: grid;
+  gap: 20px;
+}
+
+.kp-menu-group {
+  padding: 18px 18px 16px;
+  border-radius: 16px;
+  background: var(--kp-menu-surface);
+  border: 1px solid var(--kp-menu-border);
+}
+
+.kp-menu-group-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--kp-menu-border);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--kp-menu-accent);
+  font-weight: 700;
+}
+
+.kp-menu-group-sub {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--kp-menu-muted);
+}
+
+.kp-menu-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px 16px;
+}
+
+.kp-menu-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 6px;
+}
+
+.kp-menu-item-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--kp-menu-border);
+  color: var(--kp-menu-accent);
+  background: rgba(149, 109, 44, 0.08);
+}
+
+.kp-menu-item-body {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.kp-menu-item-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.kp-menu-item-name {
+  font-size: 0.96rem;
+  line-height: 1.65;
+  font-weight: 600;
+}
+
+.kp-menu-item-name-alt {
+  font-size: 0.84rem;
+  color: var(--kp-menu-muted);
+}
+
+.kp-menu-item-desc {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.65;
+  color: var(--kp-menu-muted);
+}
+
+.kp-menu-item-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.kp-menu-diet-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--kp-menu-border);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--kp-menu-accent);
+}

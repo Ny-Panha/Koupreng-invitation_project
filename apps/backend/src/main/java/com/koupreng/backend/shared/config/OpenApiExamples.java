@@ -548,6 +548,25 @@ final class OpenApiExamples {
             case "AdminInvitationModerationRequest" -> one("hideInvitation", "Hide an invitation after review", """
                     {"status":"HIDDEN","reason":"Fictional moderation example"}
                     """);
+            case "InvitationVisibilityRequest" -> one("makePublic", "Switch invitation visibility", """
+                    {"visibility":"PUBLIC"}
+                    """);
+            case "PublicSeatLookupRequest" -> List.of(
+                    example("searchByName", "Search guest seat candidates by name or table", """
+                            {"welcomeToken":"<welcome-hub-token>","query":"Sophea"}
+                            """),
+                    example("verifyCandidate", "Verify candidate seat with phone last 4 digits or invite code", """
+                            {"welcomeToken":"<welcome-hub-token>","candidateId":50,"verificationCode":"7788"}
+                            """));
+            case "WelcomeQrSettingsRequest" -> one("updateWelcomeSettings", "Update Event Welcome QR privacy and Memories moderation settings", """
+                    {"seatLookupMode":"VERIFIED","memoriesEnabled":true,"guestUploadsEnabled":false,"autoApprovePhotographer":true,"active":true}
+                    """);
+            case "CreatePhotographerPassRequest" -> one("createPhotographerPass", "Create a scoped photographer memory upload pass", """
+                    {"label":"Main Wedding Photographer"}
+                    """);
+            case "MemoryModerationRequest" -> one("approveMemory", "Approve or reject a submitted event memory photo", """
+                    {"status":"APPROVED"}
+                    """);
             default -> List.of();
         };
     }

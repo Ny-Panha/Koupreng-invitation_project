@@ -5,6 +5,7 @@ import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion'
 import { isTrustedPreviewMessage, postPreviewMessage, readEmbeddedPreviewChannel } from '@/shared/preview/previewMessaging';
 import { InvitationLocaleContext } from '../../shared/invitationLocaleContext';
 import { guestLocale } from '../../shared/localizedContent';
+import InvitationMenuSection from '../../shared/menu/InvitationMenuSection';
 import ProgramTimeline from '../../shared/ProgramTimeline';
 import KhmerLunarDate from '../../shared/KhmerLunarDate';
 import { visibleProgramDays } from '../../shared/program';
@@ -235,7 +236,7 @@ export default function RoyalGardenCinematicLayout({ tpl = {}, content = {}, liv
       case 'dressCode': section = <><Heading>{t('សម្លៀកបំពាក់ចូលរួមពិធី', 'Dress code')}</Heading><RoyalGardenDressCode content={base} english={english} /></>; break;
       case 'wishes': section = <><Heading>{t('សារជូនពរ', 'Wedding wishes')}</Heading><p className="rg-muted">{t('សូមផ្ញើពាក្យជូនពរជាមួយការបញ្ជាក់វត្តមាន។ សារជូនពររបស់ភ្ញៀវជាព័ត៌មានឯកជន។', 'Send a personal wish with your RSVP. Guest messages are private.')}</p></>; break;
       case 'gift': section = <><Heading>{t('ចំណងដៃសិរីមង្គល', 'Wedding gifts')}</Heading><RoyalGardenGifts items={gift} english={english} /></>; break;
-      case 'rsvp': section = <><Heading>{t('សូមបញ្ជាក់វត្តមាន', 'RSVP')}</Heading>{children ? isValidElement(children) && typeof children.type !== 'string' ? cloneElement(children, { languageMode: english ? 'EN' : 'KH', appearance: 'royal', showPublicWishes: false }) : children : <p className="rg-muted">{t('ការបញ្ជាក់វត្តមាននឹងបើកនៅពេលផ្សព្វផ្សាយសំបុត្រអញ្ជើញ។', 'RSVP will be available on your published invitation.')}</p>}</>; break;
+      case 'rsvp': section = <><InvitationMenuSection content={base} english={english} /><Heading>{t('សូមបញ្ជាក់វត្តមាន', 'RSVP')}</Heading>{children ? isValidElement(children) && typeof children.type !== 'string' ? cloneElement(children, { languageMode: english ? 'EN' : 'KH', appearance: 'royal', showPublicWishes: false }) : children : <p className="rg-muted">{t('ការបញ្ជាក់វត្តមាននឹងបើកនៅពេលផ្សព្វផ្សាយសំបុត្រអញ្ជើញ។', 'RSVP will be available on your published invitation.')}</p>}</>; break;
       case 'closing': section = <>
         <HeartHandshake className="rg-closing-motif" aria-hidden="true" />
         <RoyalGardenCeremonialLetter variant="thanks" title={text(english && !hosted ? base.thankYouTitleEn || undefined : undefined, base.thankYouTitle)} body={text(english && !hosted ? base.thankYouTextEn || undefined : undefined, base.thankYouText)} />

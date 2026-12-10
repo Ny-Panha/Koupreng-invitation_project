@@ -5,10 +5,11 @@ import { usesFamilyLayout } from '@/features/templates/shared/invitationFeatures
 import IllustratedMap from '@/features/templates/shared/IllustratedMap';
 import GuestSectionNavigation from "../../shared/Controls/GuestSectionNavigation";
 import { useCinematicPlayback } from "../../shared/Openings/cinematicOpeningContext";
-import { cloneElement } from "react";
+import { cloneElement, Fragment } from "react";
 import { useCinematicOpening } from "../../shared/Openings/cinematicOpeningContext";
 import SaveTheDate from '../../shared/SaveTheDate';
 import KhmerLunarDate from '../../shared/KhmerLunarDate';
+import InvitationMenuSection from '../../shared/menu/InvitationMenuSection';
 import ProgramTimeline from '../../shared/ProgramTimeline';
 import ProgramDetails from "../../shared/ProgramDetails";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -192,7 +193,7 @@ export default function SilkHeritageLayout({
       {(vm.programDays || vm.invitationStyleV1?.program) ? <ProgramTimeline content={vm} english={language === "en"} /> : <ol>{vm.schedule.map((item, index) => <li key={item.id}>
         <div>{language === "en" ? latinTime(item.time) : item.time}<ProgramDetails item={item} content={vm} /></div>
         <span className="sh-timeline-point" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-        <div><h3>{language === "en" ? item.titleEn || item.title : item.title}</h3>{language === "both" && item.titleEn && <p lang="en">{item.titleEn}</p>}{item.description && <p>{item.description}</p>}{item.location && <p>{item.location}</p>}</div>
+        <div><h3>{language === "en" ? item.titleEn || item.title : item.title}</h3>{language === "both" && item.titleEn && <p lang="en">{item.titleEn}</p>}</div>
       </li>)}</ol>}
       {vm.scheduleEnding && <p className="sh-program-ending">{passage(vm.scheduleEnding, "With gratitude, we look forward to celebrating with you.")}</p>}
     </section>,
@@ -216,10 +217,15 @@ export default function SilkHeritageLayout({
       {vm.hasHostContent && vm.gift?.length > 0 ? <TemplateGift content={vm} /> : <p className="sh-demo-note">{copy("វត្តមាន និងពរជ័យរបស់លោកអ្នក ជាអំណោយដ៏មានតម្លៃ។ នេះជាគំរូបង្ហាញ មិនមានព័ត៌មានទូទាត់ប្រាក់ពិតទេ។", "Your presence and blessings are our greatest gifts. This preview contains no real payment details.")}</p>}
     </section>,
     faq: enabled("faq") && vm.faq?.length > 0 && <section key="faq" className="sh-section"><h2>{heading("ព័ត៌មានបន្ថែម", "Helpful details")}</h2>{vm.faq.map((item, index) => <details key={item.id || index}><summary>{item.q}</summary><p>{item.a}</p></details>)}</section>,
-    rsvp: enabled("rsvp") && <section className="sh-rsvp sh-section" id="sh-rsvp" key="rsvp" aria-labelledby="sh-rsvp-title">
-      <div className="sh-section-intro"><SilkOrnament /><p className="sh-kicker">{copy("រីករាយនឹងវត្តមានលោកអ្នក", "A SEAT SAVED WITH LOVE")}</p><h2 id="sh-rsvp-title">{heading("រីករាយនឹងវត្តមានលោកអ្នក", "We would love to see you")}</h2></div>
-      {children || <p className="sh-demo-note">{copy("នេះជាគំរូបង្ហាញ។ ការឆ្លើយតប RSVP អាចធ្វើបានតាមធៀបអញ្ជើញដែលបានផ្សាយផ្ទាល់។", "This is a preview. RSVP is available on the published invitation.")}</p>}
-    </section>,
+    rsvp: enabled("rsvp") && (
+      <Fragment key="rsvp">
+        <InvitationMenuSection content={vm} english={language === "en"} />
+        <section className="sh-rsvp sh-section" id="sh-rsvp" aria-labelledby="sh-rsvp-title">
+          <div className="sh-section-intro"><SilkOrnament /><p className="sh-kicker">{copy("រីករាយនឹងវត្តមានលោកអ្នក", "A SEAT SAVED WITH LOVE")}</p><h2 id="sh-rsvp-title">{heading("រីករាយនឹងវត្តមានលោកអ្នក", "We would love to see you")}</h2></div>
+          {children || <p className="sh-demo-note">{copy("នេះជាគំរូបង្ហាញ។ ការឆ្លើយតប RSVP អាចធ្វើបានតាមធៀបអញ្ជើញដែលបានផ្សាយផ្ទាល់។", "This is a preview. RSVP is available on the published invitation.")}</p>}
+        </section>
+      </Fragment>
+    ),
   };
   const order = [...new Set([
     ...(Array.isArray(vm.sectionOrder) ? vm.sectionOrder.map((key) => key === "venue" ? "map" : key) : []),

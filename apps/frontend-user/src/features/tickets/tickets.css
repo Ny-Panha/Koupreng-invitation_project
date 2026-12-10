@@ -45,6 +45,10 @@
 .ticket-preview { width: 100%; max-width: 330px; margin: 0 auto; }
 .ticket-preview canvas { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; filter:drop-shadow(0 12px 16px rgb(41 39 26 / 15%)); }
 .ticket-preview canvas[hidden] { display: none; }
+.ticket-preset-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.ticket-studio .ticket-swatch-btn { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; min-height: 40px; border-radius: 999px; font-size: 12.5px; border: 1px solid var(--app-control-border); background: var(--app-subtle); }
+.ticket-studio .ticket-swatch-btn.is-active { border-color: var(--app-accent); background: color-mix(in srgb, var(--app-accent) 14%, var(--app-surface)); font-weight: 700; }
+.ticket-swatch-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid; flex-shrink: 0; }
 .ticket-text-equivalent { margin: 15px 0 0; font-size: 12px; line-height: 1.8; color: var(--app-muted); text-align: center; overflow-wrap: anywhere; }
 .ticket-error-banner { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 18px; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--ui-theme-danger, #dc2626) 40%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--ui-theme-danger, #dc2626) 10%, var(--app-surface)); color: var(--ui-theme-danger, #b91c1c); font-weight: 600; }
 :root[data-color-mode=dark] .ticket-error-banner { color: #fca5a5; }

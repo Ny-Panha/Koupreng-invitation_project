@@ -44,7 +44,7 @@ export function isPreviewMessage(data) {
     return Object.keys(data).length === 5
       && [data.width, data.height].every(value => Number.isFinite(value) && value > 0 && value <= 100000);
   }
-  if (Object.keys(data).some((key) => !["type", "sessionId", "data", "open", "isOpen", "elementId", "sectionKey", "blockId"].includes(key))) return false;
+  if (Object.keys(data).some((key) => !["type", "sessionId", "data", "open", "isOpen", "elementId", "sectionKey", "blockId", "itemId"].includes(key))) return false;
   switch (data.type) {
     case "LIVE_PREVIEW_SYNC":
       return isRecord(data.data) && validData(data.data) && Object.entries(data.data).every(([key, value]) =>
@@ -60,6 +60,14 @@ export function isPreviewMessage(data) {
         && (data.isOpen === undefined || typeof data.isOpen === "boolean");
     case "SCROLL_TO_SECTION":
       return (typeof data.sectionKey === "string" || typeof data.blockId === "string");
+    case "PREVIEW_FOCUS_SECTION":
+      return typeof data.sectionKey === "string"
+        && data.sectionKey.length <= 64
+        && (data.itemId === undefined || data.itemId === null || (typeof data.itemId === "string" && data.itemId.length <= 80))
+        && (data.blockId === undefined || data.blockId === null || (typeof data.blockId === "string" && data.blockId.length <= 80))
+        && (data.open === undefined || typeof data.open === "boolean");
+    case "PREVIEW_USER_SCROLL":
+      return data.data === undefined && data.open === undefined && data.elementId === undefined;
     case 'EDIT_STUDIO_SECTION':
       return STUDIO_EDIT_SECTIONS.includes(data.sectionKey) && data.data === undefined && data.blockId === undefined && data.elementId === undefined;
     case "SELECT_TARGET_ELEMENT":

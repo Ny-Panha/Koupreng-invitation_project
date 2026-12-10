@@ -21,4 +21,7 @@ public class RsvpRequest {
     private String message;
 
     private boolean wishPublicConsent;
+
+    @jakarta.validation.constraints.Size(max = 255, message = "Meal preference must be 255 characters or less")
+    private String mealPreference;
 }

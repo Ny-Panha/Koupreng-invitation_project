@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { PaymentCancelPage, PaymentStatusPage, PaymentSuccessPage, WeddingSite, PublicInvitationPage, WeddingPreviewPage, InvitationEditPage } from "./lazyRoutePages";
+import { PaymentCancelPage, PaymentStatusPage, PaymentSuccessPage, WeddingSite, PublicInvitationPage, WeddingPreviewPage, InvitationEditPage, EventWelcomeHubPage, PhotographerPortalPage } from "./lazyRoutePages";
 import { Navigate, Route, useParams } from "react-router-dom";
 import InvitationScopedRedirect from "./InvitationScopedRedirect";
 
@@ -48,6 +48,8 @@ export function builderRoutes() {
       <Route path="/payments/cancel" element={<PaymentCancelPage />} />
       <Route path="/w/:slug" element={<PublicInvitationPage />} />
       <Route path="/i/:slug" element={<PublicInvitationPage />} />
+      <Route path="/welcome/:slug" element={<EventWelcomeHubPage />} />
+      <Route path="/photographer/:slug" element={<PhotographerPortalPage />} />
     </>
   );
 }

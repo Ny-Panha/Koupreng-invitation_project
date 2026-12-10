@@ -216,6 +216,7 @@ export function draftToTemplate(draft, gallery = []) {
         storyText: (draft.storyChapters?.length || (draft.story && draft.story !== draft.messageText)) ? (draft.story || draft.storyText || "") : "",
         dressCode: draft.dressCode || (draft.dressColors?.length ? { colors: draft.dressColors } : undefined),
         dressColors: draft.dressColors || draft.design?.dressColors || [],
+        eventMenuV1: draft.eventMenuV1 || baseTpl.eventMenuV1 || null,
         enabledSections: {
             ...(baseTpl.enabledSections || {}),
             ...(draft.enabledSections || {}),

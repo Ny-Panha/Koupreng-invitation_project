@@ -555,6 +555,7 @@ export default function GuestsPage() {
         publicInvitation={publicInvitation || backendInvitation}
         backendInvitationId={backendInvitationId}
         onGuestSynced={handleGuestSynced}
+        onOpenTicket={ownerTools && backendInvitationId ? (g) => { setQrGuestTarget(null); setTicketGuest(g); } : undefined}
         onClose={() => setQrGuestTarget(null)}
         onCopyLink={handleCopyLink}
         onMarkAsSent={ownerTools && (!backendInvitation?.status || backendInvitation.status === "PUBLISHED") ? handleMarkAsSent : undefined}

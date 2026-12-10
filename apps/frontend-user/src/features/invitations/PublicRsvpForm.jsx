@@ -9,6 +9,7 @@ const initialForm = {
     phone: "",
     responseStatus: "ATTENDING",
     attendeeCount: 1,
+    mealPreference: "",
     message: "",
     wishPublicConsent: false,
 };
@@ -31,6 +32,8 @@ const englishLabels = {
     submitting: "Submitting...",
     submit: "Submit RSVP",
     wishes: "Wishes",
+    mealPreference: "Meal / dietary note (optional)",
+    mealPreferencePlaceholder: "E.g. No beef, Vegetarian...",
     blessings: "Blessings from guests",
     guest: "Guest",
     qrPassTitle: "🎫 Check-in QR Pass",
@@ -73,6 +76,8 @@ const khmerLabels = {
     submitting: "កំពុងផ្ញើ...",
     submit: "ផ្ញើ RSVP",
     wishes: "ពាក្យជូនពរ",
+    mealPreference: "ចំណង់ចំណូលចិត្តម្ហូបអាហារ (ជាជម្រើស)",
+    mealPreferencePlaceholder: "ឧ. មិនទទួលទានសាច់គោ ឬម្ហូបបួស...",
     blessings: "ពរជ័យពីភ្ញៀវ",
     guest: "ភ្ញៀវ",
     qrPassTitle: "🎫 ប័ណ្ណស្កេនចូលរួម (QR Pass)",
@@ -140,6 +145,8 @@ function GuestRsvpSession({
     appearance,
     rsvpDeadline,
     maxGuests,
+    mealOptions = [],
+    allowMealPreference = false,
     demo = false,
     onRsvpSuccess,
 }) {
@@ -288,6 +295,7 @@ function GuestRsvpSession({
             const payload = {
                 ...form,
                 attendeeCount: form.responseStatus === "NOT_ATTENDING" ? 0 : countNum,
+                mealPreference: form.mealPreference?.trim() ? form.mealPreference.trim().slice(0, 255) : undefined,
                 wishPublicConsent: Boolean(form.wishPublicConsent && String(form.message || "").trim()),
             };
             const response = inviteToken
@@ -567,6 +575,26 @@ function GuestRsvpSession({
                             )}
                         </label>}
                     </div>
+                    {(allowMealPreference || (Array.isArray(mealOptions) && mealOptions.length > 0)) && form.responseStatus !== "NOT_ATTENDING" && (
+                        <label>
+                            {labels.mealPreference}
+                            <input
+                                type="text"
+                                maxLength={255}
+                                list={mealOptions.length ? `${countId}-meals` : undefined}
+                                value={form.mealPreference || ""}
+                                onChange={(event) => update("mealPreference", event.target.value)}
+                                placeholder={labels.mealPreferencePlaceholder}
+                            />
+                            {mealOptions.length > 0 && (
+                                <datalist id={`${countId}-meals`}>
+                                    {mealOptions.map((opt, idx) => (
+                                        <option key={`${opt}-${idx}`} value={opt} />
+                                    ))}
+                                </datalist>
+                            )}
+                        </label>
+                    )}
                     <label>
                         {labels.message}
                         <textarea

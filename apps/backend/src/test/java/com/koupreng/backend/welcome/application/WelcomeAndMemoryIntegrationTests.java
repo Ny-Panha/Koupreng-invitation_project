@@ -1,0 +1,326 @@
+package com.koupreng.backend.welcome.application;
+
+import com.koupreng.backend.entitlement.application.EntitlementService;
+import com.koupreng.backend.guest.domain.Guest;
+import com.koupreng.backend.guest.infrastructure.persistence.GuestRepository;
+import com.koupreng.backend.invitation.api.dto.InvitationRequest;
+import com.koupreng.backend.invitation.application.InvitationService;
+import com.koupreng.backend.invitation.domain.EventType;
+import com.koupreng.backend.invitation.domain.InvitationStatus;
+import com.koupreng.backend.invitation.domain.InvitationVisibility;
+import com.koupreng.backend.invitation.domain.UserInvitation;
+import com.koupreng.backend.media.domain.MediaFile;
+import com.koupreng.backend.media.domain.MediaType;
+import com.koupreng.backend.memory.api.dto.CreatePhotographerPassRequest;
+import com.koupreng.backend.memory.api.dto.MemoryModerationRequest;
+import com.koupreng.backend.memory.application.MemoryService;
+import com.koupreng.backend.memory.domain.MemoryModerationStatus;
+import com.koupreng.backend.seating.domain.EventTable;
+import com.koupreng.backend.seating.domain.GuestSeatAssignment;
+import com.koupreng.backend.shared.exception.ApiException;
+import com.koupreng.backend.ticket.api.dto.TicketDesignRequest;
+import com.koupreng.backend.ticket.application.TicketService;
+import com.koupreng.backend.user.application.CurrentUserService;
+import com.koupreng.backend.user.domain.AppUser;
+import com.koupreng.backend.welcome.api.dto.PublicSeatLookupRequest;
+import com.koupreng.backend.welcome.api.dto.WelcomeQrSettingsRequest;
+import com.koupreng.backend.welcome.domain.SeatLookupMode;
+import jakarta.persistence.EntityManager;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpStatus;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.util.List;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:v61-tests;MODE=MySQL;DB_CLOSE_DELAY=-1",
+        "spring.datasource.driver-class-name=org.h2.Driver", "spring.datasource.username=sa", "spring.datasource.password=",
+        "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect", "spring.jpa.hibernate.ddl-auto=create-drop",
+        "spring.jpa.properties.hibernate.boot.allow_jdbc_metadata_access=true"
+})
+@ActiveProfiles("test")
+@Transactional
+class WelcomeAndMemoryIntegrationTests {
+
+    @Autowired EntityManager em;
+    @Autowired WelcomeHubService welcomeHubService;
+    @Autowired MemoryService memoryService;
+    @Autowired InvitationService invitationService;
+    @Autowired TicketService ticketService;
+    @Autowired GuestRepository guestRepository;
+
+    @MockitoBean CurrentUserService currentUserService;
+    @MockitoBean EntitlementService entitlementService;
+
+    AppUser owner;
+    AppUser stranger;
+    Authentication ownerAuth;
+    Authentication strangerAuth;
+    UserInvitation event;
+    Guest guestA;
+    Guest guestB;
+    EventTable table1;
+
+    @BeforeEach
+    void setup() {
+        owner = new AppUser();
+        owner.setEmail(UUID.randomUUID() + "@example.test");
+        owner.setFullName("V61 Owner");
+        em.persist(owner);
+
+        stranger = new AppUser();
+        stranger.setEmail(UUID.randomUUID() + "@example.test");
+        stranger.setFullName("Stranger");
+        em.persist(stranger);
+
+        ownerAuth = new UsernamePasswordAuthenticationToken(owner.getId().toString(), "", List.of(new SimpleGrantedAuthority("ROLE_USER")));
+        strangerAuth = new UsernamePasswordAuthenticationToken(stranger.getId().toString(), "", List.of(new SimpleGrantedAuthority("ROLE_USER")));
+        when(currentUserService.currentUser(ownerAuth)).thenReturn(owner);
+        when(currentUserService.currentUser(strangerAuth)).thenReturn(stranger);
+
+        event = new UserInvitation();
+        event.setUser(owner);
+        event.setTitle("V61 Wedding");
+        event.setGroomName("Dara");
+        event.setBrideName("Sokha");
+        event.setEventType(EventType.WEDDING);
+        event.setSlug("v61-" + UUID.randomUUID().toString().substring(0, 8));
+        event.setStatus(InvitationStatus.PUBLISHED);
+        event.setVisibility(InvitationVisibility.PUBLIC);
+        em.persist(event);
+
+        table1 = new EventTable();
+        table1.setInvitation(event);
+        table1.setTableName("Lotus 01");
+        table1.setTableLabel("VIP Front");
+        table1.setCapacity(10);
+        em.persist(table1);
+
+        guestA = new Guest();
+        guestA.setInvitation(event);
+        guestA.setGuestName("Sokha Meas");
+        guestA.setPhone("012889944");
+        guestA.setInviteToken("tok-a-" + UUID.randomUUID());
+        guestA.setSeatCount(2);
+        em.persist(guestA);
+
+        GuestSeatAssignment assignment = new GuestSeatAssignment();
+        assignment.setInvitation(event);
+        assignment.setTable(table1);
+        assignment.setGuest(guestA);
+        assignment.setSeatLabel("A1-A2");
+        assignment.setSeatCount(2);
+        em.persist(assignment);
+
+        guestB = new Guest();
+        guestB.setInvitation(event);
+        guestB.setGuestName("Bopha Chan");
+        guestB.setPhone("099112233");
+        guestB.setInviteToken("tok-b-" + UUID.randomUUID());
+        guestB.setSeatCount(1);
+        em.persist(guestB);
+
+        em.flush();
+    }
+
+    @Test
+    void welcomeQrLifecycleAndTokenRotationInvalidatesOldQr() {
+        var initial = welcomeHubService.getOrCreateWelcomeQr(ownerAuth, event.getId());
+        assertEquals("ACTIVE", initial.status());
+        assertNotNull(initial.qrCodeDataUri());
+        String oldToken = initial.welcomeUrl().split("w=")[1];
+
+        var hub = welcomeHubService.publicHub(event.getSlug(), oldToken, "127.0.0.1");
+        assertEquals(event.getSlug(), hub.slug());
+        assertEquals("VERIFIED", hub.seatLookupMode());
+
+        var rotated = welcomeHubService.regenerateWelcomeQr(ownerAuth, event.getId());
+        String newToken = rotated.welcomeUrl().split("w=")[1];
+        assertNotEquals(oldToken, newToken);
+
+        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ApiException.class,
+                () -> welcomeHubService.publicHub(event.getSlug(), oldToken, "127.0.0.1")).getStatus());
+        assertEquals(event.getSlug(), welcomeHubService.publicHub(event.getSlug(), newToken, "127.0.0.1").slug());
+    }
+
+    @Test
+    void seatLookupProtectsGuestPrivacyAndVerifiesIdentity() {
+        var welcome = welcomeHubService.getOrCreateWelcomeQr(ownerAuth, event.getId());
+        String token = welcome.welcomeUrl().split("w=")[1];
+
+        // Step 1: Search returns masked candidates without exposing table or phone
+        var searchRes = welcomeHubService.lookupSeat(event.getSlug(),
+                new PublicSeatLookupRequest(token, "Sokha", null, null), "127.0.0.2");
+        assertEquals("CANDIDATES", searchRes.status());
+        assertEquals(1, searchRes.candidates().size());
+        assertNull(searchRes.match());
+        assertFalse(searchRes.candidates().getFirst().displayName().contains("012889944"));
+
+        // Step 2: Wrong last-4 phone fails
+        var wrongRes = welcomeHubService.lookupSeat(event.getSlug(),
+                new PublicSeatLookupRequest(token, null, guestA.getId(), "0000"), "127.0.0.2");
+        assertEquals("VERIFICATION_FAILED", wrongRes.status());
+        assertNull(wrongRes.match());
+
+        // Step 3: Correct last-4 phone reveals ONLY this guest's seat
+        var verifiedRes = welcomeHubService.lookupSeat(event.getSlug(),
+                new PublicSeatLookupRequest(token, null, guestA.getId(), "9944"), "127.0.0.2");
+        assertEquals("MATCHED", verifiedRes.status());
+        assertNotNull(verifiedRes.match());
+        assertEquals("Lotus 01", verifiedRes.match().tableName());
+        assertEquals("A1-A2", verifiedRes.match().seatLabel());
+        assertNotNull(verifiedRes.floorPlan());
+        assertEquals(1, verifiedRes.floorPlan().tables().size());
+
+        // Unassigned guest receives graceful unassigned state
+        var unassignedRes = welcomeHubService.lookupSeat(event.getSlug(),
+                new PublicSeatLookupRequest(token, null, guestB.getId(), "2233"), "127.0.0.3");
+        assertEquals("MATCHED", unassignedRes.status());
+        assertFalse(unassignedRes.match().assigned());
+    }
+
+    @Test
+    void memoriesModerationAndPhotographerPassLifecycle() throws Exception {
+        var welcome = welcomeHubService.getOrCreateWelcomeQr(ownerAuth, event.getId());
+        String wToken = welcome.welcomeUrl().split("w=")[1];
+        welcomeHubService.updateSettings(ownerAuth, event.getId(),
+                new WelcomeQrSettingsRequest(SeatLookupMode.VERIFIED, true, true, true, true));
+
+        byte[] pngBytes = createSamplePng();
+        MockMultipartFile file = new MockMultipartFile("files", "guest-shot.png", "image/png", pngBytes);
+
+        // Guest upload enters PENDING and is NOT visible publicly until approved
+        var guestUploads = memoryService.uploadGuestMemories(event.getSlug(), wToken, "Guest A", "Cheers!", List.of(file), "127.0.0.4");
+        assertEquals(1, guestUploads.size());
+        assertEquals("PENDING", guestUploads.getFirst().moderationStatus());
+        assertNull(guestUploads.getFirst().imageUrl());
+
+        var publicBefore = memoryService.listPublicApprovedMemories(event.getSlug(), wToken, 0, 20, "127.0.0.4");
+        assertEquals(0L, publicBefore.get("totalElements"));
+
+        Long pendingId = guestUploads.getFirst().id();
+        assertEquals(HttpStatus.NOT_FOUND, assertThrows(ApiException.class,
+                () -> memoryService.readPublicApprovedContent(event.getSlug(), wToken, pendingId, "127.0.0.4")).getStatus());
+
+        // Owner approves -> now publicly visible
+        memoryService.moderate(ownerAuth, event.getId(), pendingId, new MemoryModerationRequest(MemoryModerationStatus.APPROVED));
+        var publicAfter = memoryService.listPublicApprovedMemories(event.getSlug(), wToken, 0, 20, "127.0.0.4");
+        assertEquals(1L, publicAfter.get("totalElements"));
+
+        // Photographer pass creation, upload, and revocation
+        var pass = memoryService.createPhotographerPass(ownerAuth, event.getId(), new CreatePhotographerPassRequest("Lead Photographer"));
+        assertNotNull(pass.rawToken());
+        var photoUploads = memoryService.uploadPhotographerMemories(event.getSlug(), pass.rawToken(), "Ceremony", "Grand entrance",
+                List.of(new MockMultipartFile("files", "pro-shot.png", "image/png", pngBytes)), "127.0.0.5");
+        assertEquals("APPROVED", photoUploads.getFirst().moderationStatus());
+
+        memoryService.revokePhotographerPass(ownerAuth, event.getId(), pass.id());
+        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ApiException.class,
+                () -> memoryService.photographerPortalInfo(event.getSlug(), pass.rawToken(), "127.0.0.5")).getStatus());
+
+        // Non-owner cannot moderate or create passes
+        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ApiException.class,
+                () -> memoryService.createPhotographerPass(strangerAuth, event.getId(), new CreatePhotographerPassRequest("Bad"))).getStatus());
+    }
+
+    @Test
+    void ticketAutomaticallyFallsBackToEventCoverPortraitAndSupportsAllLayouts() {
+        MediaFile cover = new MediaFile();
+        cover.setInvitation(event);
+        cover.setMediaType(MediaType.COVER_IMAGE);
+        cover.setMimeType("image/jpeg");
+        cover.setFileUrl("/uploads/invitations/1/cover_image/couple.jpg");
+        em.persist(cover);
+        em.flush();
+
+        var design = ticketService.design(ownerAuth, event.getId());
+        assertEquals("/uploads/invitations/1/cover_image/couple.jpg", design.coverUrl());
+
+        var d = TicketDesignRequest.defaults();
+        var updated = new TicketDesignRequest(
+                0L, TicketDesignRequest.Layout.PKA_HERITAGE, "#b48a3e", TicketDesignRequest.Font.PREAHVIHEAR,
+                TicketDesignRequest.Frame.ORNATE_KBACH, "សូមគោរពអញ្ជើញ", "Welcome",
+                null, null, false, true, true, 50, 40, TicketDesignRequest.Fit.COVER, 0.12,
+                "#fbf6ea", TicketDesignRequest.CornerOrnament.LOTUS, TicketDesignRequest.BackgroundPattern.BOTANICAL,
+                TicketDesignRequest.LayoutVariant.ARCH_FRAME, TicketDesignRequest.ScaleTier.MD,
+                TicketDesignRequest.ScaleTier.LG, TicketDesignRequest.QrPosition.BOTTOM_CENTER,
+                true, true, true, "ពិធីមង្គលការ", true
+        );
+        var saved = ticketService.save(ownerAuth, event.getId(), updated);
+        assertEquals(TicketDesignRequest.Layout.PKA_HERITAGE, saved.design().layout());
+        assertEquals("/uploads/invitations/1/cover_image/couple.jpg", saved.coverUrl());
+    }
+
+    @Test
+    void stripsDeprecatedAgendaFieldsOnSaveAndValidatesMenu() {
+        InvitationRequest req = new InvitationRequest();
+        req.setTitle("Cleaned Agenda Event");
+        req.setGroomName("Groom");
+        req.setBrideName("Bride");
+        req.setVenueName("Hall");
+        req.setVenueAddress("Phnom Penh");
+        req.setEventType(EventType.WEDDING);
+        req.setContentJson("""
+                {
+                  "schedule": [
+                    {
+                      "id": "ceremony-1",
+                      "time": "08:00",
+                      "title": "ពិធីហែជំនូន",
+                      "titleEn": "Gift procession",
+                      "location": "Deprecated Khmer Location",
+                      "locationEn": "Deprecated English Location",
+                      "description": "Deprecated Khmer Description",
+                      "descriptionEn": "Deprecated English Description"
+                    }
+                  ],
+                  "eventMenuV1": {
+                    "enabled": true,
+                    "titleKm": "បញ្ជីមុខម្ហូប",
+                    "titleEn": "Wedding Menu",
+                    "items": [
+                      {
+                        "id": "m1",
+                        "category": "cambodian",
+                        "iconKey": "fish-amok",
+                        "nameKm": "អាម៉ុកត្រី",
+                        "nameEn": "Fish Amok",
+                        "dietaryTags": ["seafood"]
+                      }
+                    ]
+                  }
+                }
+                """);
+        var created = invitationService.create(ownerAuth, req);
+        assertFalse(created.getContentJson().contains("Deprecated Khmer Location"));
+        assertFalse(created.getContentJson().contains("Deprecated English Location"));
+        assertFalse(created.getContentJson().contains("Deprecated Khmer Description"));
+        assertFalse(created.getContentJson().contains("Deprecated English Description"));
+        assertTrue(created.getContentJson().contains("fish-amok"));
+        assertTrue(created.getContentJson().contains("Gift procession"));
+    }
+
+    private byte[] createSamplePng() throws Exception {
+        BufferedImage img = new BufferedImage(80, 60, BufferedImage.TYPE_INT_RGB);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(img, "png", out);
+        return out.toByteArray();
+    }
+}

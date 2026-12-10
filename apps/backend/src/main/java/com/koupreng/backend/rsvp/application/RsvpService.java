@@ -276,6 +276,7 @@ public class RsvpService {
         String normalizedMessage = trimToNull(request.getMessage());
         boolean messageChanged = !java.util.Objects.equals(normalizedMessage, rsvp.getMessage());
         rsvp.setMessage(normalizedMessage);
+        rsvp.setMealPreference(trimToNull(request.getMealPreference()));
         rsvp.setWishPublicConsent(normalizedMessage != null && request.isWishPublicConsent());
         if (normalizedMessage == null || !rsvp.isWishPublicConsent() || messageChanged) {
             rsvp.setWishApproved(false);

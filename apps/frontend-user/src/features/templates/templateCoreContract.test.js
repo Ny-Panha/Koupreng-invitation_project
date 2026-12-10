@@ -8,7 +8,7 @@ import { templateCapabilities } from './registry/templateCapabilities';
 describe.each(TEMPLATES)('$id editor/storage/preview adapter contract', template => {
   it('retains program metadata and saved story through serialized reopen without template defaults overwriting edits', () => {
     const content = {
-      schedule: [{ id: 'first', day: 1, date: '2028-02-29', time: '07:30', period: 'MORNING', title: 'ពិធី', description: 'Edited' },
+      schedule: [{ id: 'first', day: 1, date: '2028-02-29', time: '07:30', period: 'MORNING', title: 'ពិធី', iconKey: 'blessing', description: 'Deprecated', location: 'Deprecated' },
         { id: 'second', day: 2, date: '2028-03-02', time: '17:30', endTime: '20:00', period: 'EVENING', title: 'Reception' }],
       showStory: true, storyChapters: [{ id: 'story', title: 'រឿងរ៉ាវ', text: 'ក្តីស្រឡាញ់\nLiteral <script>text</script>', image: '' }],
     };
@@ -17,7 +17,12 @@ describe.each(TEMPLATES)('$id editor/storage/preview adapter contract', template
     const reopened = draftToTemplate(JSON.parse(JSON.stringify(draft)), []);
     expect(reopened).not.toBeNull();
     const view = buildTemplateContent(reopened.tpl, reopened.variant);
-    expect(view.schedule).toMatchObject(content.schedule);
+    expect(view.schedule).toMatchObject([
+      { id: 'first', day: 1, date: '2028-02-29', time: '07:30', period: 'MORNING', title: 'ពិធី', iconKey: 'blessing' },
+      { id: 'second', day: 2, date: '2028-03-02', time: '17:30', endTime: '20:00', period: 'EVENING', title: 'Reception' },
+    ]);
+    expect(view.schedule[0].description).toBeUndefined();
+    expect(view.schedule[0].location).toBeUndefined();
     expect(view.scheduleDate).toBe(reopened.tpl.hostContent.dateText);
     expect(view.story).toMatchObject(content.storyChapters);
     const hidden = draftToTemplate({ ...draft, showStory: false }, []);

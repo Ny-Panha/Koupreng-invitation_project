@@ -1,3 +1,5 @@
+import InvitationMenuSection from "../shared/menu/InvitationMenuSection";
+import { usePreviewFocusListener } from "../../invitations/studio/usePreviewFocusListener";
 import { safeIntroMedia } from '@/features/templates/shared/cinematicIntro';
 import { PageSkeleton } from '@/shared/ui/LoadingState';
 import { InvitationLocaleContext } from '../shared/invitationLocaleContext';
@@ -318,6 +320,7 @@ function WeddingTemplateExperience({
             story: Array.isArray(liveData.storyChapters) ? liveData.storyChapters : baseContent.story,
             schedule: Array.isArray(liveData.schedule) ? normalizeProgram(liveData.schedule) : baseContent.schedule,
             programDays: liveData.programDays ?? baseContent.programDays,
+            eventMenuV1: liveData.eventMenuV1 !== undefined ? liveData.eventMenuV1 : baseContent.eventMenuV1,
             saveTheDate: liveData.saveTheDate ?? baseContent.saveTheDate,
             invitationStyleV1: liveData.invitationStyleV1 ?? baseContent.invitationStyleV1,
             eventDate: liveData.eventDate ?? baseContent.eventDate,
@@ -351,6 +354,12 @@ function WeddingTemplateExperience({
     const [gateState, setGateState] = useState(preview && !previewStartClosed ? "opened" : "closed");
     const [heroOpened, setHeroOpened] = useState(false);
     const gateOpen = gateState === "opened";
+
+    usePreviewFocusListener(messageChannel, useCallback((shouldOpen) => {
+        setPreviewGateCommand({ open: shouldOpen });
+        setGateState(shouldOpen ? "opened" : "closed");
+        setHeroOpened(shouldOpen);
+    }, []));
 
     useEffect(() => {
         if (!messageChannel) return undefined;
@@ -392,6 +401,7 @@ function WeddingTemplateExperience({
                             dressCode: '[data-tx-section="dress"], [data-tx-section="dressCode"], .kc-dress',
                             party: '[data-tx-section="party"], .kc-party',
                             faq: '[data-tx-section="faq"], .kc-faq',
+                            menu: '[data-preview-section="menu"], [data-tx-section="menu"], .kp-menu-section',
                             rsvp: '[data-tx-section="rsvp"], .kc-rsvp',
                             hero: '[data-tx-section="hero"], .kc-hero',
                         };
@@ -742,6 +752,7 @@ function WeddingTemplateExperience({
                                 {sectionEnabled("gift") && <TemplateGift content={content} />}
                                 {sectionEnabled("dressCode") && <TemplateDressCode content={content} />}
                                 {sectionEnabled("faq") && <TemplateFaq content={content} />}
+                                {sectionEnabled("rsvp") && <InvitationMenuSection content={content} english={String(content.languageMode).toLowerCase() === "en"} />}
 
                                 {sectionEnabled("rsvp") && (
                                     children ? (
