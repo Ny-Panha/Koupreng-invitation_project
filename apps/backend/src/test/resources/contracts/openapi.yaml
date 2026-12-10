@@ -11924,7 +11924,7 @@ components:
           minLength: 0
         query:
           type: string
-          maxLength: 120
+          maxLength: 255
           minLength: 0
         candidateId:
           type: integer

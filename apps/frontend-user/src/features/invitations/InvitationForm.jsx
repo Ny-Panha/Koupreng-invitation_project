@@ -719,7 +719,6 @@ export default function InvitationForm({ invitation }) {
         invitation?.eventType, uiLanguage, creativeAccessKey, grantKey]);
     const activeSection = resolveStudioSection(selectedSection, flowConfig.sectionOrder);
     const floralTemplate = getTemplateById(form.templateId)?.code === 'khmer-floral-gold';
-    const activeStudioTab = studioTabForSection(activeSection);
 
     const schedulePreviewFollow = useCallback((section, itemId = null, deliberate = false, immediate = false) => {
         if (!section) return;
@@ -764,12 +763,18 @@ export default function InvitationForm({ invitation }) {
         if (!container) return undefined;
         const nodes = [...container.querySelectorAll("[data-studio-section]")];
         if (!nodes.length) return undefined;
+        const navigation = editorRoot.current?.querySelector('.studio-sections');
 
         let scrollDebounce = null;
         const pickVisibleSection = () => {
             if (Date.now() < programmaticScrollUntil.current) return;
             const cRect = container.getBoundingClientRect();
-            const probeY = cRect.top + Math.min(180, (cRect.height || 600) * 0.25);
+            const navRect = navigation?.getBoundingClientRect();
+            const overlapsEditor = navRect && navRect.right > cRect.left && navRect.left < cRect.right;
+            const viewTop = Math.max(0, cRect.top, overlapsEditor ? navRect.bottom : 0);
+            const viewBottom = Math.min(window.innerHeight, cRect.bottom);
+            if (viewBottom <= viewTop) return;
+            const probeY = viewTop + Math.min(180, (viewBottom - viewTop) * 0.25);
             let bestKey = nodes[0]?.dataset.studioSection;
             let bestDist = Infinity;
             for (const node of nodes) {
@@ -792,7 +797,7 @@ export default function InvitationForm({ invitation }) {
         if (typeof IntersectionObserver === "function") {
             observer = new IntersectionObserver(
                 () => pickVisibleSection(),
-                { root: container, rootMargin: "-12% 0px -65% 0px", threshold: [0, 0.2, 0.5] }
+                { root: compactPreview ? null : container, threshold: [0, 0.2, 0.5] }
             );
             nodes.forEach((node) => observer.observe(node));
         }
@@ -803,12 +808,14 @@ export default function InvitationForm({ invitation }) {
             scrollDebounce = setTimeout(pickVisibleSection, 50);
         };
         container.addEventListener("scroll", handleScroll, { passive: true });
+        window.addEventListener("scroll", handleScroll, { passive: true });
         return () => {
             if (scrollDebounce) clearTimeout(scrollDebounce);
             observer?.disconnect();
             container.removeEventListener("scroll", handleScroll);
+            window.removeEventListener("scroll", handleScroll);
         };
-    }, [flowConfig.sectionOrder]);
+    }, [flowConfig.sectionOrder, compactPreview]);
 
     const handleEditorActivity = useCallback((event, immediate = false) => {
         const targetEl = event.target;
@@ -3338,14 +3345,14 @@ export default function InvitationForm({ invitation }) {
                         ref={scrollBodyRef}
                         onFocusCapture={e => handleEditorActivity(e, true)}
                         onInputCapture={e => handleEditorActivity(e, false)}
-                        onChangeCapture={e => handleEditorActivity(e, true)}
+                        onChangeCapture={e => handleEditorActivity(e, false)}
                     >
                         {!canEdit && <div className="workspace-notice" role="alert"><p>{uiCopy('សិទ្ធិបានផ្លាស់ប្ដូរ ឬមិនអាចផ្ទៀងផ្ទាត់បាន។ ការកែប្រែនៅទីនេះ ប៉ុន្តែមិនអាចរក្សាទុក ឬផ្សព្វផ្សាយបានទេ។','Access changed or could not be verified. Your edits remain here; saving and publishing are disabled.')}</p><button type="button" className="workspace-button" onClick={() => window.dispatchEvent(new Event('koupreng:access-refresh'))}>{uiCopy('ពិនិត្យសិទ្ធិម្ដងទៀត','Recheck access')}</button></div>}
                         <fieldset className="studio-editable-fields" aria-label={uiCopy('វាលសំបុត្រអញ្ជើញ','Invitation fields')} disabled={!canEdit}>
                         <StudioValidationSummary issues={validationIssues} onField={focusValidationIssue} english={englishUI} />
                         {flowConfig.sectionOrder.map((sectionKey) => {
                             if (!sectionRenderers[sectionKey]) return null;
-                            const isCurrent = activeStudioTab.sections.includes(sectionKey) || activeSection === sectionKey;
+                            const isCurrent = activeSection === sectionKey;
                             const sectionLabel = STUDIO_SECTION_LABELS[sectionKey]?.[englishUI ? 1 : 0] || sectionKey;
                             const isHiddenFromGuests = ["story", "party", "faq", "dressCode", "countdown", "schedule", "gallery"].includes(sectionKey) && previewData.enabledSections[sectionKey] === false;
                             return <section key={sectionKey} data-studio-section={sectionKey} data-studio-group-tab={studioTabForSection(sectionKey).id} className={`studio-flat-group${isCurrent ? " is-active-section" : ""}`} aria-label={sectionLabel}>

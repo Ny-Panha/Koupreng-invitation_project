@@ -58,7 +58,7 @@ public class PublicMemoryController {
                 slug, welcomeToken, memoryId, clientAddressResolver.resolve(servletRequest)
         );
         return ResponseEntity.ok()
-                .header("Cache-Control", "private, max-age=300")
+                .header("Cache-Control", "no-store, private")
                 .header("Referrer-Policy", "no-referrer")
                 .header("X-Content-Type-Options", "nosniff")
                 .contentType(MediaType.parseMediaType(content.mimeType()))

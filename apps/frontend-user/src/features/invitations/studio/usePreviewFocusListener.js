@@ -19,6 +19,7 @@ export function usePreviewFocusListener(messageChannel, onEnsureGateState) {
 
   useEffect(() => {
     if (!messageChannel || typeof window === 'undefined') return undefined;
+    let pendingFocus;
 
     const tryFocus = ({ sectionKey, itemId, blockId }, attempt = 0) => {
       const target = findPreviewTargetElement(document, sectionKey, itemId, blockId);
@@ -28,7 +29,7 @@ export function usePreviewFocusListener(messageChannel, onEnsureGateState) {
         return;
       }
       if (attempt < 6) {
-        window.setTimeout(() => tryFocus({ sectionKey, itemId, blockId }, attempt + 1), 90);
+        pendingFocus = window.setTimeout(() => tryFocus({ sectionKey, itemId, blockId }, attempt + 1), 90);
       }
     };
 
@@ -44,7 +45,8 @@ export function usePreviewFocusListener(messageChannel, onEnsureGateState) {
         gateCallbackRef.current(shouldOpen);
       }
 
-      window.setTimeout(() => tryFocus({ sectionKey, itemId, blockId }), 60);
+      window.clearTimeout(pendingFocus);
+      pendingFocus = window.setTimeout(() => tryFocus({ sectionKey, itemId, blockId }), 60);
     };
 
     const notifyManualScroll = () => {
@@ -60,6 +62,7 @@ export function usePreviewFocusListener(messageChannel, onEnsureGateState) {
     window.addEventListener('touchmove', notifyManualScroll, { passive: true });
 
     return () => {
+      window.clearTimeout(pendingFocus);
       window.removeEventListener('message', handleMessage);
       window.removeEventListener('wheel', notifyManualScroll);
       window.removeEventListener('touchmove', notifyManualScroll);

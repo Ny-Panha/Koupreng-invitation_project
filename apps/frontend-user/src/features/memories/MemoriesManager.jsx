@@ -41,13 +41,13 @@ export default function MemoriesManager({ invitationId, english = false }) {
   const [creatingPass, setCreatingPass] = useState(false);
   const [error, setError] = useState('');
 
-  const loadAll = useCallback(async () => {
+  const loadAll = useCallback(async (page = 0) => {
     if (!invitationId) return;
     setLoading(true);
     setError('');
     try {
       const [memRes, passRes] = await Promise.all([
-        memoryApi.listOwner(invitationId, { page: 0, size: 48 }),
+        memoryApi.listOwner(invitationId, { page, size: 48 }),
         memoryApi.listPhotographerPasses(invitationId).catch(() => []),
       ]);
       setData(memRes || { items: [], counts: { approved: 0, pending: 0, rejected: 0 } });
@@ -139,6 +139,7 @@ export default function MemoriesManager({ invitationId, english = false }) {
 
   const counts = data.counts || { approved: 0, pending: 0, rejected: 0 };
   const items = (data.items || []).filter((item) => filter === 'ALL' || item.moderationStatus === filter);
+  const page = data.page ?? 0;
 
   return (
     <section className="memories-manager" aria-label={text('Wedding Memories & Photographer Portal', 'វិចិត្រសាលអនុស្សាវរីយ៍ និងសិទ្ធិអ្នកថតរូប')}>
@@ -201,7 +202,7 @@ export default function MemoriesManager({ invitationId, english = false }) {
       {loading ? (
         <p className="studio-help">{text('Loading memories…', 'កំពុងទាញយករូបភាព…')}</p>
       ) : items.length === 0 ? (
-        <p className="studio-help">{text('No photos in this filter yet.', 'មិនទាន់មានរូបភាពក្នុងផ្នែកនេះទេ។')}</p>
+        <p className="studio-help">{text('No photos match this filter on this page.', 'មិនមានរូបភាពត្រូវនឹងតម្រងនៅទំព័រនេះទេ។')}</p>
       ) : (
         <div className="memories-grid">
           {items.map((item) => (
@@ -233,6 +234,17 @@ export default function MemoriesManager({ invitationId, english = false }) {
               </div>
             </article>
           ))}
+        </div>
+      )}
+      {data.totalPages > 1 && (
+        <div className="memories-upload-controls" role="group" aria-label={text('Gallery pages', 'ទំព័រវិចិត្រសាល')}>
+          <button type="button" className="workspace-button" disabled={loading || page === 0} onClick={() => loadAll(page - 1)}>
+            {text('Previous page', 'ទំព័រមុន')}
+          </button>
+          <span role="status">{text(`Page ${page + 1} of ${data.totalPages}`, `ទំព័រ ${page + 1} នៃ ${data.totalPages}`)}</span>
+          <button type="button" className="workspace-button" disabled={loading || page + 1 >= data.totalPages} onClick={() => loadAll(page + 1)}>
+            {text('Next page', 'ទំព័របន្ទាប់')}
+          </button>
         </div>
       )}
 

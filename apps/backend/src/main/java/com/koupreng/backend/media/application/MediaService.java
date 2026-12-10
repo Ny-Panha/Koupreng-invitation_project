@@ -275,8 +275,11 @@ public class MediaService {
         UserInvitation event = requireMutableInvitation(authentication, invitationId);
         MediaFile mediaFile = requireMedia(invitationId, mediaId);
         if (mediaFile.getMediaType() == MediaType.TICKET_IMAGE) invitationService.requireOwnedInvitationEntity(authentication, invitationId);
-        if (mediaFile.getMediaType() == MediaType.TICKET_IMAGE && ticketDesigns != null) {
+        if (isTicketImageSource(mediaFile) && ticketDesigns != null) {
             ticketDesigns.findById(invitationId).ifPresent(design -> requireUnreferenced(design.getDesignJson(), mediaId, "coverMediaId", "backgroundMediaId"));
+        }
+        if (isTicketImageSource(mediaFile)) {
+            requireUnreferenced(event.getContentJson(), mediaId, "preWeddingVideo.posterMediaId");
         }
         if (mediaFile.getMediaType() == MediaType.PRE_WEDDING_VIDEO)
             requireUnreferenced(event.getContentJson(), mediaId, "preWeddingVideo.videoMediaId");
@@ -285,6 +288,13 @@ public class MediaService {
             mediaFileRepository.delete(mediaFile);
             return null;
         });
+    }
+
+    private boolean isTicketImageSource(MediaFile mediaFile) {
+        return switch (mediaFile.getMediaType()) {
+            case TICKET_IMAGE, COVER_IMAGE, GALLERY_IMAGE -> true;
+            default -> false;
+        };
     }
 
     private MediaFile requireMedia(Long invitationId, Long mediaId) {

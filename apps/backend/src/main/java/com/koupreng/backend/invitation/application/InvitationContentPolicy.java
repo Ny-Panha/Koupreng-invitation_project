@@ -16,6 +16,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 final class InvitationContentPolicy {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final List<String> RETIRED_AGENDA_FIELDS =
+            List.of("location", "locationEn", "locationKm", "description", "descriptionEn", "descriptionKm", "desc");
 
     private InvitationContentPolicy() { }
 
@@ -77,27 +79,37 @@ final class InvitationContentPolicy {
         }
     }
 
-    private static void stripDeprecatedAgendaFields(ObjectNode root) {
-        var schedule = root.get("schedule");
-        if (schedule != null && schedule.isArray()) {
-            for (var row : schedule) {
-                if (row.isObject()) {
-                    ((ObjectNode) row).remove(List.of("location", "locationEn", "locationKm", "description", "descriptionEn", "descriptionKm"));
+    static String withoutDeprecatedAgendaFields(String content) {
+        if (content == null || content.isBlank()) return content;
+        try {
+            if (OBJECT_MAPPER.readTree(content) instanceof ObjectNode root && stripDeprecatedAgendaFields(root)) {
+                return root.toString();
+            }
+        } catch (JsonProcessingException ignored) {
+            // Existing legacy payloads can still be recovered by the editor.
+        }
+        return content;
+    }
+
+    static boolean stripDeprecatedAgendaFields(ObjectNode root) {
+        boolean changed = stripAgendaItems(root.path("schedule"));
+        for (JsonNode day : root.path("programDays")) {
+            changed |= stripAgendaItems(day.path("items"));
+        }
+        return changed;
+    }
+
+    private static boolean stripAgendaItems(JsonNode items) {
+        if (!items.isArray()) return false;
+        boolean changed = false;
+        for (JsonNode item : items) {
+            if (item instanceof ObjectNode row) {
+                for (String field : RETIRED_AGENDA_FIELDS) {
+                    changed |= row.remove(field) != null;
                 }
             }
         }
-        var days = root.get("programDays");
-        if (days != null && days.isArray()) {
-            for (var day : days) {
-                if (day.isObject() && day.has("items") && day.get("items").isArray()) {
-                    for (var item : day.get("items")) {
-                        if (item.isObject()) {
-                            ((ObjectNode) item).remove(List.of("location", "locationEn", "locationKm", "description", "descriptionEn", "descriptionKm"));
-                        }
-                    }
-                }
-            }
-        }
+        return changed;
     }
 
     private static void validate(JsonNode root) {

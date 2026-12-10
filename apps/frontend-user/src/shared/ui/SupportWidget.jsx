@@ -35,6 +35,7 @@ export default function SupportWidget() {
   if (pathname.replace(/\/$/, "") === laVie.previewPath) return null;
   if (new URLSearchParams(search).get("embed") === "demo" && /^\/templates\/[^/]+$/.test(pathname)) return null;
   if (pathname.replace(/\/$/, "") === "/contact") return null;
+  if (/^\/(welcome|photographer)(\/|$)/.test(pathname)) return null;
   return publicRoutes.has(pathname.replace(/\/$/, "") || "/")
     ? <PublicSupport /> : <Suspense fallback={null}><LegacyChat /></Suspense>;
 }

@@ -129,6 +129,10 @@
   background: #f2ead8;
 }
 
+.welcome-hub-shell section[id] {
+  scroll-margin-top: 80px;
+}
+
 .welcome-section-card {
   display: grid;
   gap: 16px;
@@ -161,7 +165,7 @@
 }
 
 .seat-search-form input {
-  flex: 1 1 220px;
+  box-sizing: border-box;
   min-height: 46px;
   padding: 10px 14px;
   border-radius: 12px;
@@ -171,31 +175,26 @@
   font: inherit;
 }
 
-.seat-candidate-list {
+.seat-search-form label {
   display: grid;
-  gap: 8px;
-}
-
-.seat-candidate-btn {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  border: 1px solid #dfd4bf;
-  background: #faf6eb;
+  flex: 1 1 220px;
+  min-width: 0;
+  gap: 5px;
   color: #17372d;
-  font: inherit;
   font-weight: 600;
-  cursor: pointer;
-  text-align: left;
 }
 
-.seat-candidate-btn.is-selected {
-  border-color: #b88c38;
-  background: #f5ebd5;
+.seat-search-form input {
+  width: 100%;
+}
+
+.seat-search-form button {
+  align-self: end;
+}
+
+.welcome-seat-feedback {
+  margin: 0;
+  color: #6c5a37;
 }
 
 .seat-match-banner {
@@ -300,6 +299,19 @@
 }
 
 @media (max-width: 639px) {
+  .welcome-sticky-nav {
+    position: static;
+    border-radius: 18px;
+  }
+
+  .welcome-sticky-nav a {
+    min-height: 44px;
+  }
+
+  .welcome-hub-shell section[id] {
+    scroll-margin-top: 12px;
+  }
+
   .welcome-hero-card {
     padding: 20px 16px;
   }

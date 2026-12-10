@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Size;
 
 public record PublicSeatLookupRequest(
         @NotBlank @Size(max = 120) String welcomeToken,
-        @Size(max = 120) String query,
+        @Size(max = 255) String query,
         @Positive Long candidateId,
         @Size(max = 120) String verificationCode
 ) {}

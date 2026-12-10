@@ -100,6 +100,7 @@ describe('KOUPRENG V6.1 Studio & Guest Experience', () => {
     expect(FOOD_ICON_CATALOG.length).toBeGreaterThanOrEqual(40);
     const ids = new Set(FOOD_ICON_CATALOG.map((i) => i.id));
     expect(ids.size).toBe(FOOD_ICON_CATALOG.length);
+    const geometries = new Set();
     for (const icon of FOOD_ICON_CATALOG) {
       expect(icon.km).toBeTruthy();
       expect(icon.en).toBeTruthy();
@@ -107,8 +108,10 @@ describe('KOUPRENG V6.1 Studio & Guest Experience', () => {
       const svg = container.querySelector('svg');
       expect(svg).not.toBeNull();
       expect(svg.getAttribute('viewBox')).toBe('0 0 24 24');
+      geometries.add(svg.innerHTML);
       unmount();
     }
+    expect(geometries.size).toBe(ids.size);
   });
 
   it('adds dishes and selects custom icons inside EventMenuEditor', () => {
@@ -209,7 +212,8 @@ describe('KOUPRENG V6.1 Studio & Guest Experience', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: /3\. Event Welcome QR & Memories/i }));
     expect(await screen.findByRole('button', { name: /Download Entrance QR PNG/i })).toBeInTheDocument();
-    expect(screen.getByLabelText(/Guest Seat Finder Privacy Mode/i)).toHaveValue('VERIFIED');
+    expect(screen.getByRole('checkbox', { name: /Entrance QR active/i })).toBeChecked();
+    expect(screen.queryByRole('option', { name: /Name search/i })).not.toBeInTheDocument();
   });
 
   it('renders EventWelcomeHubPage with verified seat lookup, highlighted floor plan, menu, and approved memories', async () => {
@@ -237,9 +241,9 @@ describe('KOUPRENG V6.1 Studio & Guest Experience', () => {
     });
     welcomeApi.lookupPublicSeat
       .mockResolvedValueOnce({
-        status: 'VERIFICATION_REQUIRED',
+        status: 'VERIFICATION_FAILED',
         seatLookupMode: 'VERIFIED',
-        candidates: [{ candidateId: 50, displayName: 'Sophea C***', verificationMethod: 'PHONE_LAST_4', hint: '••88' }],
+        candidates: [],
       })
       .mockResolvedValueOnce({
         status: 'MATCHED',
@@ -274,13 +278,17 @@ describe('KOUPRENG V6.1 Studio & Guest Experience', () => {
     expect(screen.getByText('Fish Amok')).toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Morning arrival' })).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText(/Guest name search/i), { target: { value: 'Sophea' } });
+    fireEvent.change(screen.getByLabelText(/Full guest name/i), { target: { value: 'Sophea Chan' } });
+    const proof = screen.getByLabelText(/Phone last 4 digits or invitation code/i);
+    fireEvent.change(proof, { target: { value: '0000' } });
     fireEvent.click(screen.getByRole('button', { name: /Find Table/i }));
-
-    expect(await screen.findByText(/Sophea C\*\*\*/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Sophea C\*\*\*/ }));
-    fireEvent.change(screen.getByPlaceholderText(/Enter phone last 4 digits/i), { target: { value: '7788' } });
-    fireEvent.click(screen.getByRole('button', { name: /Verify & Reveal Seat/i }));
+    expect(await screen.findByText(/could not verify these details/i)).toBeInTheDocument();
+    expect(screen.queryByText(/VIP 2/)).not.toBeInTheDocument();
+    fireEvent.change(proof, { target: { value: '7788' } });
+    fireEvent.click(screen.getByRole('button', { name: /Find Table/i }));
+    expect(welcomeApi.lookupPublicSeat).toHaveBeenLastCalledWith('dara-sokha', {
+      welcomeToken: 'welcome-tok', query: 'Sophea Chan', verificationCode: '7788',
+    });
 
     expect(await screen.findByText(/VIP 2 · A1/)).toBeInTheDocument();
     expect(screen.getByRole('region', { name: /Reception floor plan/i })).toBeInTheDocument();

@@ -4,6 +4,7 @@ import path from "node:path";
 import process from 'node:process';
 import { fixtures, qrPayload } from "./support/studioFixtures.js";
 import { chooseStudioSection } from './support/studioNavigationActions';
+import { TICKET_LAYOUTS } from '../../src/features/tickets/ticketCatalog.js';
 
 const evidence = path.resolve(process.env.STUDIO_EVIDENCE_DIR || "../../docs/qa/ux-overhaul/studio-tickets");
 for (const lang of ["en", "km"]) {
@@ -44,7 +45,7 @@ test("exports exact 2x/3x personalized canvases with decodable QR for every layo
   const panels = page.getByRole('group', { name: 'Ticket workspace', exact: true });
   if (mobile) await panels.getByRole('button', { name: 'Preview & export', exact: true }).click();
   await page.getByLabel(/Preview recipient/).selectOption("501");
-  for (const layout of ["GOLD", "MINIMAL", "FLORAL", "IVORY"]) {
+  for (const { id: layout } of TICKET_LAYOUTS) {
     if (mobile) await panels.getByRole('button', { name: 'Edit', exact: true }).click();
     await page.getByLabel(/Layout/).selectOption(layout);
     const save = page.getByRole("button", { name: /Save design/ });

@@ -9,7 +9,6 @@ import {
   ExternalLink,
   MapPin,
   Search,
-  ShieldCheck,
   Sparkles,
   Upload,
   UtensilsCrossed,
@@ -27,6 +26,9 @@ import './EventWelcomeHubPage.css';
 
 function FloorPlanHighlight({ floorPlan, matchedTableId, english }) {
   const tables = floorPlan?.tables || [];
+  const venue = floorPlan?.venue;
+  const markerX = value => Math.max(85, Math.min(715, value * 7.2 + 40));
+  const markerY = value => Math.max(30, Math.min(465, value * 4.4 + 30));
   if (!tables.length) return null;
 
   return (
@@ -34,16 +36,19 @@ function FloorPlanHighlight({ floorPlan, matchedTableId, english }) {
       <svg viewBox="0 0 800 500" style={{ width: '100%', height: 'auto', display: 'block' }}>
         <rect x="0" y="0" width="800" height="500" rx="18" fill="#fdfaf0" />
         <rect x="18" y="18" width="764" height="464" rx="14" fill="none" stroke="#d8c398" strokeWidth="1.5" />
-        {/* Stage focal marker at top center */}
-        <rect x="275" y="28" width="250" height="36" rx="10" fill="#17372d" />
-        <text x="400" y="51" textAnchor="middle" fill="#fff7e8" fontSize="13" fontWeight="700">
-          {english ? 'Main Stage / ឆាកប្រារព្ធពិធី' : 'ឆាកប្រារព្ធពិធី · Stage'}
-        </text>
+        {venue?.stage && (
+          <g transform={`translate(${markerX(venue.stage.x)}, ${markerY(venue.stage.y)})`}>
+            <rect x="-70" y="-16" width="140" height="32" rx="10" fill="#17372d" />
+            <text y="4" textAnchor="middle" fill="#fff7e8" fontSize="15" fontWeight="700">
+              {english ? 'Stage' : 'ឆាក'}
+            </text>
+          </g>
+        )}
 
         {tables.map((t) => {
           const isMatch = matchedTableId != null && Number(t.tableId) === Number(matchedTableId);
-          const cx = Math.max(55, Math.min(745, Number(t.x || 50) * 7.2 + 40));
-          const cy = Math.max(92, Math.min(450, Number(t.y || 50) * 3.7 + 85));
+          const cx = Math.max(55, Math.min(745, Number(t.x ?? 50) * 7.2 + 40));
+          const cy = Math.max(92, Math.min(450, Number(t.y ?? 50) * 4.4 + 30));
           return (
             <g key={t.tableId} transform={`translate(${cx}, ${cy})`}>
               {isMatch && (
@@ -66,12 +71,18 @@ function FloorPlanHighlight({ floorPlan, matchedTableId, english }) {
           );
         })}
 
-        {/* Entrance label bottom */}
-        <rect x="315" y="454" width="170" height="24" rx="8" fill="#e9dec7" />
-        <text x="400" y="470" textAnchor="middle" fill="#4f3e21" fontSize="11.5" fontWeight="700">
-          {english ? 'Welcome Entrance / ច្រកចូល' : 'ច្រកចូលស្វាគមន៍'}
-        </text>
+        {venue?.entrance && (
+          <g transform={`translate(${markerX(venue.entrance.x)}, ${markerY(venue.entrance.y)})`}>
+            <rect x="-70" y="-13" width="140" height="26" rx="8" fill="#e9dec7" />
+            <text y="4" textAnchor="middle" fill="#4f3e21" fontSize="15" fontWeight="700">
+              {english ? 'Entrance' : 'ច្រកចូល'}
+            </text>
+          </g>
+        )}
       </svg>
+      {!venue && (
+        <p>{english ? 'Table overview. A venue layout has not been published.' : 'តារាងតុ។ ប្លង់ទីតាំងមិនទាន់បានផ្សព្វផ្សាយទេ។'}</p>
+      )}
     </div>
   );
 }
@@ -81,6 +92,10 @@ export default function EventWelcomeHubPage() {
   const [searchParams] = useSearchParams();
   const welcomeToken = searchParams.get('w') || '';
 
+  return <WelcomeHub key={JSON.stringify([slug, welcomeToken])} slug={slug} welcomeToken={welcomeToken} />;
+}
+
+function WelcomeHub({ slug, welcomeToken }) {
   const [hub, setHub] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -88,7 +103,6 @@ export default function EventWelcomeHubPage() {
 
   // Seat finder state
   const [seatQuery, setSeatQuery] = useState('');
-  const [selectedCandidateId, setSelectedCandidateId] = useState(null);
   const [verificationCode, setVerificationCode] = useState('');
   const [seatResult, setSeatResult] = useState(null);
   const [seatError, setSeatError] = useState('');
@@ -96,7 +110,9 @@ export default function EventWelcomeHubPage() {
 
   // Memories gallery state
   const [memories, setMemories] = useState([]);
+  const [nextMemoriesPage, setNextMemoriesPage] = useState(null);
   const [memoriesLoading, setMemoriesLoading] = useState(false);
+  const [memoriesError, setMemoriesError] = useState(false);
   const [lightboxMemory, setLightboxMemory] = useState(null);
   const [guestName, setGuestName] = useState('');
   const [guestCaption, setGuestCaption] = useState('');
@@ -131,14 +147,19 @@ export default function EventWelcomeHubPage() {
     return () => { active = false; };
   }, [slug, welcomeToken]);
 
-  const loadMemories = useCallback(async () => {
+  const loadMemories = useCallback(async (page = 0) => {
     if (!slug || !welcomeToken || !hub?.memoriesEnabled) return;
     setMemoriesLoading(true);
+    setMemoriesError(false);
     try {
-      const res = await memoryApi.listPublic(slug, welcomeToken, 0, 48);
-      setMemories(res?.items || []);
+      const res = await memoryApi.listPublic(slug, welcomeToken, page, 48);
+      const items = res?.items || [];
+      setMemories(current => page === 0 ? items : [
+        ...new Map([...current, ...items].map(item => [item.id, item])).values(),
+      ]);
+      setNextMemoriesPage(page + 1 < res?.totalPages ? page + 1 : null);
     } catch {
-      setMemories([]);
+      setMemoriesError(true);
     } finally {
       setMemoriesLoading(false);
     }
@@ -157,24 +178,21 @@ export default function EventWelcomeHubPage() {
   const hasMenu = menuState.enabled && menuState.items.some((item) => item.enabled !== false);
   const mapHref = safeDirections(hub?.googleMapUrl || parsedContent?.googleMapUrl);
 
-  async function runSeatSearch(e, candidateOverride = null) {
-    e?.preventDefault?.();
-    if (!seatQuery.trim() || seatQuery.trim().length < 2) {
-      setSeatError(text('Enter at least 2 characters of your name.', 'សូមវាយបញ្ចូលឈ្មោះយ៉ាងតិច ២ តួអក្សរ។'));
-      return;
-    }
+  async function runSeatSearch(event) {
+    event.preventDefault();
     setSearchingSeat(true);
     setSeatError('');
+    setSeatResult(null);
     try {
       const res = await welcomeApi.lookupPublicSeat(slug, {
         welcomeToken,
         query: seatQuery.trim(),
-        candidateId: candidateOverride ?? selectedCandidateId ?? undefined,
-        verificationCode: verificationCode.trim() || undefined,
+        verificationCode: verificationCode.trim(),
       });
       setSeatResult(res);
-    } catch (err) {
-      setSeatError(err.message || text('Lookup could not be completed.', 'មិនអាចស្វែងរកបានទេ។ សូមព្យាយាមម្ដងទៀត។'));
+      if (res.status === 'MATCHED') setVerificationCode('');
+    } catch {
+      setSeatError(text('Seat lookup is unavailable. Try again shortly or ask at the welcome desk.', 'មិនអាចស្វែងរកតុបានទេ។ សូមព្យាយាមម្ដងទៀត ឬសួរនៅតុស្វាគមន៍។'));
     } finally {
       setSearchingSeat(false);
     }
@@ -290,36 +308,43 @@ export default function EventWelcomeHubPage() {
               <Armchair size={20} aria-hidden="true" />
               <span>{text('Find Your Table & Seat', 'ស្វែងរកតុ និងកៅអីរបស់លោកអ្នក')}</span>
             </h2>
-            <p>
-              {hub.seatLookupMode === 'NAME_ONLY'
-                ? text('Enter your name to locate your assigned table.', 'សូមវាយបញ្ចូលឈ្មោះរបស់លោកអ្នក ដើម្បីស្វែងរកលេខតុ។')
-                : text(
-                    'Enter your name (and last 4 digits of your phone or invite code if prompted) to view your personal table safely.',
-                    'សូមវាយឈ្មោះរបស់លោកអ្នក (និងលេខទូរស័ព្ទ ៤ ខ្ទង់ចុង ឬកូដអញ្ជើញ) ដើម្បីបង្ហាញតុអង្គុយផ្ទាល់ខ្លួនដោយសុវត្ថិភាព។'
-                  )}
-            </p>
+            <p>{text(
+              'Enter your full invitation name and the last 4 digits of your phone number or your complete invitation code.',
+              'សូមបញ្ចូលឈ្មោះពេញក្នុងលិខិតអញ្ជើញ និងលេខទូរស័ព្ទ ៤ ខ្ទង់ចុងក្រោយ ឬកូដអញ្ជើញពេញ។'
+            )}</p>
           </div>
 
-          <form className="seat-search-form" onSubmit={(e) => runSeatSearch(e)}>
-            <input
-              type="text"
-              value={seatQuery}
-              onChange={(e) => {
-                setSeatQuery(e.target.value);
-                setSelectedCandidateId(null);
-              }}
-              placeholder={text('Your full or partial name…', 'វាយឈ្មោះភ្ញៀវ (ឧ. សុខា)…')}
-              aria-label={text('Guest name search', 'ស្វែងរកឈ្មោះភ្ញៀវ')}
-            />
-            {selectedCandidateId && (
+          <form className="seat-search-form" onSubmit={runSeatSearch}>
+            <label>
+              <span>{text('Full guest name', 'ឈ្មោះពេញរបស់ភ្ញៀវ')}</span>
               <input
                 type="text"
-                value={verificationCode}
-                onChange={(e) => setVerificationCode(e.target.value)}
-                placeholder={text('Last 4 digits of phone / code', 'លេខទូរស័ព្ទ ៤ ខ្ទង់ចុង')}
-                aria-label={text('Verification code or phone digits', 'លេខផ្ទៀងផ្ទាត់')}
+                autoComplete="name"
+                required
+                maxLength={255}
+                disabled={searchingSeat}
+                value={seatQuery}
+                onChange={(event) => {
+                  setSeatQuery(event.target.value);
+                  setSeatResult(null);
+                }}
               />
-            )}
+            </label>
+            <label>
+              <span>{text('Phone last 4 digits or invitation code', 'លេខទូរស័ព្ទ ៤ ខ្ទង់ចុងក្រោយ ឬកូដអញ្ជើញ')}</span>
+              <input
+                type="password"
+                autoComplete="off"
+                required
+                maxLength={120}
+                disabled={searchingSeat}
+                value={verificationCode}
+                onChange={(event) => {
+                  setVerificationCode(event.target.value);
+                  setSeatResult(null);
+                }}
+              />
+            </label>
             <button type="submit" className="welcome-btn-primary" disabled={searchingSeat}>
               <Search size={16} aria-hidden="true" />
               <span>{searchingSeat ? text('Searching…', 'កំពុងស្វែងរក…') : text('Find Table', 'ស្វែងរកតុ')}</span>
@@ -328,56 +353,11 @@ export default function EventWelcomeHubPage() {
 
           {seatError && <p className="workspace-notice" role="alert">{seatError}</p>}
 
-          {seatResult?.status === 'NOT_FOUND' && (
-            <p role="status" style={{ margin: 0, color: '#6c5a37' }}>
-              {text('No matching guest name was found. Please check spelling or ask the welcome desk.', 'រកមិនឃើញឈ្មោះភ្ញៀវនេះទេ។ សូមពិនិត្យអក្ខរាវិរុទ្ធ ឬសាកសួរតុស្វាគមន៍។')}
+          {seatResult && seatResult.status !== 'MATCHED' && (
+            <p role="status" className="welcome-seat-feedback">
+              {text('We could not verify these details. Check your name and try your complete invitation code or ask at the welcome desk.', 'មិនអាចផ្ទៀងផ្ទាត់ព័ត៌មាននេះបានទេ។ សូមពិនិត្យឈ្មោះ រួចប្រើកូដអញ្ជើញពេញ ឬសាកសួរនៅតុស្វាគមន៍។')}
             </p>
           )}
-
-          {(seatResult?.status === 'VERIFICATION_REQUIRED' || seatResult?.status === 'AMBIGUOUS_CANDIDATES') &&
-            seatResult.candidates?.length > 0 && (
-              <div className="seat-candidate-list">
-                <p style={{ margin: 0, fontSize: 13.5, fontWeight: 600 }}>
-                  {text('Select your name below to verify:', 'សូមជ្រើសឈ្មោះរបស់លោកអ្នកដើម្បីបញ្ជាក់៖')}
-                </p>
-                {seatResult.candidates.map((cand) => (
-                  <button
-                    key={cand.candidateId}
-                    type="button"
-                    className={`seat-candidate-btn ${selectedCandidateId === cand.candidateId ? 'is-selected' : ''}`}
-                    onClick={() => {
-                      setSelectedCandidateId(cand.candidateId);
-                      if (hub.seatLookupMode === 'NAME_ONLY') {
-                        void runSeatSearch(null, cand.candidateId);
-                      }
-                    }}
-                  >
-                    <span>{cand.displayName}</span>
-                    {cand.hint && <span style={{ fontSize: 12.5, opacity: 0.78 }}>{cand.hint}</span>}
-                  </button>
-                ))}
-                {hub.seatLookupMode !== 'NAME_ONLY' && (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
-                    <input
-                      type="text"
-                      value={verificationCode}
-                      onChange={(e) => setVerificationCode(e.target.value)}
-                      placeholder={text('Enter phone last 4 digits or invite code', 'បញ្ចូលលេខទូរស័ព្ទ ៤ ខ្ទង់ចុង')}
-                      style={{ flex: '1 1 200px', minHeight: 44, padding: '8px 12px', borderRadius: 10, border: '1px solid #d5cab5' }}
-                    />
-                    <button
-                      type="button"
-                      className="welcome-btn-primary"
-                      disabled={searchingSeat || !verificationCode.trim()}
-                      onClick={(e) => runSeatSearch(e, selectedCandidateId)}
-                    >
-                      <ShieldCheck size={15} aria-hidden="true" />
-                      <span>{text('Verify & Reveal Seat', 'ផ្ទៀងផ្ទាត់ & មើលតុ')}</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
 
           {seatResult?.status === 'MATCHED' && seatResult.match && (
             <div style={{ display: 'grid', gap: 14 }}>
@@ -489,13 +469,14 @@ export default function EventWelcomeHubPage() {
               </div>
             )}
 
-            {memoriesLoading ? (
-              <p>{text('Loading memories…', 'កំពុងទាញយករូបភាព…')}</p>
-            ) : memories.length === 0 ? (
+            {memoriesLoading && <p role="status">{text('Loading memories…', 'កំពុងទាញយករូបភាព…')}</p>}
+            {memoriesError && <p role="alert">{text('Could not load photos. Try again shortly.', 'មិនអាចទាញយករូបភាពបានទេ។ សូមព្យាយាមម្ដងទៀត។')}</p>}
+            {!memoriesLoading && !memoriesError && memories.length === 0 && (
               <p style={{ margin: 0, color: '#6b675c' }}>
                 {text('Event photos will appear here soon.', 'រូបភាពអនុស្សាវរីយ៍នឹងបង្ហាញនៅទីនេះក្នុងពេលឆាប់ៗ។')}
               </p>
-            ) : (
+            )}
+            {memories.length > 0 && (
               <div className="welcome-memories-grid">
                 {memories.map((item) => {
                   const src = memoryApi.publicContentUrl(slug, item.id, welcomeToken);
@@ -511,6 +492,14 @@ export default function EventWelcomeHubPage() {
                     </button>
                   );
                 })}
+              </div>
+            )}
+            {(nextMemoriesPage !== null || memoriesError) && (
+              <div>
+                <button type="button" className="welcome-btn-secondary" disabled={memoriesLoading}
+                  onClick={() => loadMemories(nextMemoriesPage ?? 0)}>
+                  {memoriesError ? text('Try again', 'ព្យាយាមម្ដងទៀត') : text('More photos', 'រូបភាពបន្ថែម')}
+                </button>
               </div>
             )}
           </section>

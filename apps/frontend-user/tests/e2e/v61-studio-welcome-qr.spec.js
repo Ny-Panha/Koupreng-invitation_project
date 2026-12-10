@@ -4,9 +4,10 @@ import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { fixtures, qrPayload } from './support/studioFixtures.js';
+import { chooseStudioSection } from './support/studioNavigationActions';
 
 const screenshotDir = path.resolve(
-  process.env.V61_SCREENSHOT_DIR || '../../docs/qa/ux-overhaul/v61'
+  process.env.V61_SCREENSHOT_DIR || '../../output/playwright/v61'
 );
 
 const QR_SVG_PNG_DATA_URI =
@@ -46,7 +47,7 @@ async function installV61Routes(page, lang = 'en') {
         qrCodeDataUri: QR_SVG_PNG_DATA_URI,
       });
     }
-    if (pathname === '/api/v1/guests/1/qr') {
+    if (pathname === '/api/v1/invitations/101/guests/1/qr') {
       return reply({
         title: 'Dara & Sokha Wedding',
         guestName: 'Sophea Chan',
@@ -66,7 +67,13 @@ async function installV61Routes(page, lang = 'en') {
       return reply(welcomeSettings);
     }
     if (pathname === '/api/v1/invitations/101/memories') {
-      return reply({ items: [], counts: { approved: 0, pending: 0, rejected: 0 } });
+      const page = Number(url.searchParams.get('page') || 0);
+      return reply({
+        items: [{ id: 3 + page, caption: page === 0 ? 'Ceremony entrance' : 'Banquet arrival', moderationStatus: 'APPROVED' }],
+        counts: { approved: 2, pending: 0, rejected: 0 },
+        page,
+        totalPages: 2,
+      });
     }
     if (pathname === '/api/v1/invitations/101/memories/photographer-passes') {
       return reply([]);
@@ -103,11 +110,11 @@ async function installV61Routes(page, lang = 'en') {
     }
     if (pathname === '/api/v1/public/welcome/audit-event/seat-lookup' && request.method() === 'POST') {
       const body = request.postDataJSON();
-      if (!body.verificationCode) {
+      if (body.query !== 'Sophea Chan' || body.verificationCode !== '7788') {
         return reply({
-          status: 'VERIFICATION_REQUIRED',
+          status: 'VERIFICATION_FAILED',
           seatLookupMode: 'VERIFIED',
-          candidates: [{ candidateId: 50, displayName: 'Sophea C***', verificationMethod: 'PHONE_LAST_4', hint: '••88' }],
+          candidates: [],
         });
       }
       return reply({
@@ -132,13 +139,21 @@ async function installV61Routes(page, lang = 'en') {
       });
     }
     if (pathname === '/api/v1/public/welcome/audit-event/memories') {
+      const page = Number(url.searchParams.get('page') || 0);
       return reply({
         items: [
-          { id: 9, uploaderName: 'Lead Photographer', caption: 'Morning ceremony moments', moderationStatus: 'APPROVED' },
+          {
+            id: 9 + page,
+            uploaderName: 'Lead Photographer',
+            caption: page === 0 ? 'Morning ceremony moments' : 'Evening reception moments',
+            moderationStatus: 'APPROVED',
+          },
         ],
+        page,
+        totalPages: 2,
       });
     }
-    if (pathname === '/api/v1/public/welcome/audit-event/memories/9/content') {
+    if (/^\/api\/v1\/public\/welcome\/audit-event\/memories\/(9|10)\/content$/.test(pathname)) {
       const base64 = QR_SVG_PNG_DATA_URI.split(',')[1];
       return route.fulfill({
         status: 200,
@@ -152,21 +167,33 @@ async function installV61Routes(page, lang = 'en') {
   return state;
 }
 
-test.describe('KOUPRENG V6.1 Real Browser Verification', () => {
-  test('Studio continuous scroll, dark mode, menu editor SVG catalog, ticket designer, 3 QR tabs, and public Welcome Hub', async ({ page }) => {
+test.describe('Koupreng V6.1 browser workflows with fixture APIs', () => {
+  test('Studio continuous scroll, dark mode, menu editor SVG catalog, ticket designer, 3 QR tabs, and public Welcome Hub', async ({ page }, testInfo) => {
     test.setTimeout(120_000);
     await mkdir(screenshotDir, { recursive: true });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await installV61Routes(page, 'en');
 
-    // 1. Studio continuous scroll + scrollspy + dark mode + menu editor (Desktop 1440px)
-    await page.setViewportSize({ width: 1440, height: 960 });
+    // 1. Studio continuous scroll, responsive scrollspy, and dark mode
+    const viewport = testInfo.project.name;
     await page.goto('/app/events/101/invitation');
     await expect(page.locator('.invitation-studio')).toBeVisible({ timeout: 15000 });
 
     // Confirm multiple flat sections exist simultaneously in continuous scroll (no hidden tab panels)
     const sectionCount = await page.locator('.pe-editor-scroll-body section.studio-flat-group').count();
     expect(sectionCount).toBeGreaterThanOrEqual(6);
+
+    const menuSection = page.locator('[data-studio-section="menu"]');
+    const mobileSections = page.getByLabel('Edit section', { exact: true });
+    const assertCurrentSection = async (id) => {
+      if (await mobileSections.isVisible()) await expect(mobileSections).toHaveValue(id);
+      else await expect(page.locator(`[data-studio-tab="${id}"]`)).toHaveAttribute('aria-current', 'page');
+    };
+    await menuSection.evaluate((section) => section.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await assertCurrentSection('guestExperience');
+    await chooseStudioSection(page, 'scheduleVenue');
+    await assertCurrentSection('scheduleVenue');
+    await expect(page.locator('[data-studio-group-tab="scheduleVenue"]').first()).toBeInViewport();
 
     // Toggle dark mode cleanly and verify dark canvas tokens apply on studio while iframe keeps light canvas
     await page.getByRole('button', { name: /Switch to dark mode/i }).click();
@@ -179,7 +206,6 @@ test.describe('KOUPRENG V6.1 Real Browser Verification', () => {
     expect(studioDarkContrast.bg).not.toBe('rgb(255, 255, 255)');
 
     // Scroll to Menu section, enable it, insert Khmer starter, and open SVG icon picker (verify >= 40 SVG icons)
-    const menuSection = page.locator('[data-studio-section="menu"]');
     await menuSection.scrollIntoViewIfNeeded();
     await page.getByLabel(/Show menu section on invitation/i).check();
     await page.getByRole('button', { name: /Insert Khmer banquet starter/i }).click();
@@ -187,41 +213,45 @@ test.describe('KOUPRENG V6.1 Real Browser Verification', () => {
     await page.locator('[data-studio-section="menu"] .studio-menu-icon-trigger').first().click();
     const iconCount = await page.locator('.studio-icon-grid .studio-icon-option svg').count();
     expect(iconCount).toBeGreaterThanOrEqual(40);
-    await page.screenshot({ path: path.join(screenshotDir, 'studio-dark-menu-1440.png'), fullPage: false });
+    await page.screenshot({ path: path.join(screenshotDir, `studio-dark-menu-${viewport}.png`), fullPage: false });
 
     // 2. Digital Ticket Designer presets in dark mode
     await page.goto('/app/events/101/tickets/design');
-    await expect(page.locator('.ticket-studio')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole('group', { name: 'Khmer & modern ticket presets' })).toBeVisible({ timeout: 15000 });
     await page.getByRole('button', { name: /Celestial Emerald/i }).click();
-    await page.screenshot({ path: path.join(screenshotDir, 'ticket-dark-1440.png'), fullPage: false });
+    await page.screenshot({ path: path.join(screenshotDir, `ticket-dark-${viewport}.png`), fullPage: false });
 
     // 3. QR Management 3-Purpose Hub
     await page.goto('/app/events/101/qr');
     await expect(page.getByRole('tab', { name: /1\. Public Invitation QR/i })).toBeVisible({ timeout: 15000 });
     await page.getByRole('tab', { name: /3\. Event Welcome QR & Memories/i }).click();
     await expect(page.getByRole('button', { name: /Download Entrance QR PNG/i })).toBeVisible();
-    await page.screenshot({ path: path.join(screenshotDir, 'qr-welcome-tab-1440.png'), fullPage: false });
+    await expect(page.getByText('Ceremony entrance', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Next page', exact: true }).click();
+    await expect(page.getByText('Banquet arrival', { exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Next page', exact: true })).toBeDisabled();
+    await page.screenshot({ path: path.join(screenshotDir, `qr-welcome-tab-${viewport}.png`), fullPage: false });
 
     // 4. Public Welcome Hub (Desktop + Mobile light mode)
     await page.getByRole('button', { name: /Switch to light mode/i }).click();
     await page.goto('/welcome/audit-event?w=welcome-tok');
     await expect(page.getByText('Dara & Sokha Royal Wedding')).toBeVisible({ timeout: 15000 });
     await page.getByRole('button', { name: 'English', exact: true }).click();
-    await page.getByLabel(/Guest name search/i).fill('Sophea');
+    await page.getByLabel(/Full guest name/i).fill('Sophea Chan');
+    await page.getByLabel(/Phone last 4 digits or invitation code/i).fill('7788');
     await page.getByRole('button', { name: /Find Table/i }).click();
-    await page.getByRole('button', { name: /Sophea C\*\*\*/i }).click();
-    await page.getByPlaceholder(/Enter phone last 4 digits/i).fill('7788');
-    await page.getByRole('button', { name: /Verify & Reveal Seat/i }).click();
     await expect(page.getByText(/VIP 2 · A1/)).toBeVisible();
     await expect(page.getByRole('region', { name: /Reception floor plan/i })).toBeVisible();
-    await page.screenshot({ path: path.join(screenshotDir, 'welcome-hub-1440.png'), fullPage: true });
+    await page.getByRole('button', { name: 'More photos' }).click();
+    await expect(page.getByRole('button', { name: 'Morning ceremony moments' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Evening reception moments' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'More photos' })).toHaveCount(0);
+    await page.screenshot({ path: path.join(screenshotDir, `welcome-hub-${viewport}.png`), fullPage: true });
 
-    // Mobile Welcome Hub overflow check (390px)
-    await page.setViewportSize({ width: 390, height: 844 });
+    // Verify reflow at the actual project viewport.
     const mobileOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth + 1
     );
     expect(mobileOverflow).toBe(true);
-    await page.screenshot({ path: path.join(screenshotDir, 'welcome-hub-390.png'), fullPage: true });
   });
 });

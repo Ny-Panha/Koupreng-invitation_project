@@ -169,13 +169,7 @@ final class LocalizedInvitationPolicy {
 
     static String publicContent(String content) {
         var root = object(content);
-        for (var key : List.of("schedule", "programDays")) {
-            for (var row : root.path(key)) {
-                if (row.isObject()) {
-                    ((ObjectNode) row).remove(List.of("location", "locationEn", "locationKm", "description", "descriptionEn", "descriptionKm"));
-                }
-            }
-        }
+        InvitationContentPolicy.stripDeprecatedAgendaFields(root);
         if (!root.has(KEY)) return root.toString();
         var localized = (ObjectNode) root.path(KEY);
         boolean english = false;

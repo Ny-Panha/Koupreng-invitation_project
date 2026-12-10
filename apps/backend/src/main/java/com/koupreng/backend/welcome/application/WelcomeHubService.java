@@ -1,6 +1,8 @@
 package com.koupreng.backend.welcome.application;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.koupreng.backend.guest.domain.Guest;
 import com.koupreng.backend.guest.infrastructure.persistence.GuestRepository;
 import com.koupreng.backend.invitation.application.EventAccessPolicy.Permission;
@@ -23,6 +25,9 @@ import com.koupreng.backend.welcome.api.dto.*;
 import com.koupreng.backend.welcome.domain.EventWelcomeQr;
 import com.koupreng.backend.welcome.domain.SeatLookupMode;
 import com.koupreng.backend.welcome.infrastructure.persistence.EventWelcomeQrRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -32,6 +37,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
+import java.text.Normalizer;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
@@ -40,7 +46,7 @@ import java.util.*;
 public class WelcomeHubService {
 
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
-    private static final int MAX_CANDIDATES = 8;
+    private static final int MAX_SAME_NAME_GUESTS = 50;
 
     private final EventWelcomeQrRepository welcomeQrRepository;
     private final InvitationService invitationService;
@@ -52,6 +58,7 @@ public class WelcomeHubService {
     private final MediaFileRepository mediaFileRepository;
     private final AppProperties appProperties;
     private final RateLimitService rateLimitService;
+    private final EntityManager entityManager;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -67,7 +74,8 @@ public class WelcomeHubService {
             SeatingLayoutRepository seatingLayoutRepository,
             MediaFileRepository mediaFileRepository,
             AppProperties appProperties,
-            RateLimitService rateLimitService
+            RateLimitService rateLimitService,
+            EntityManager entityManager
     ) {
         this.welcomeQrRepository = welcomeQrRepository;
         this.invitationService = invitationService;
@@ -79,6 +87,7 @@ public class WelcomeHubService {
         this.mediaFileRepository = mediaFileRepository;
         this.appProperties = appProperties;
         this.rateLimitService = rateLimitService;
+        this.entityManager = entityManager;
     }
 
     @Transactional
@@ -103,9 +112,6 @@ public class WelcomeHubService {
         UserInvitation event = invitationService.requireEventPermission(auth, invitationId, Permission.MANAGE_INVITATION);
         EventWelcomeQr config = getOrCreateConfig(event);
         if (request != null) {
-            if (request.seatLookupMode() != null) {
-                config.setSeatLookupMode(request.seatLookupMode());
-            }
             if (request.memoriesEnabled() != null) {
                 config.setMemoriesEnabled(request.memoriesEnabled());
             }
@@ -168,60 +174,121 @@ public class WelcomeHubService {
                 event.getGoogleMapUrl(),
                 event.getLanguageMode(),
                 portraitUrl,
-                invitationService.sanitizePublicContent(event),
-                config.getSeatLookupMode().name(),
+                publicHubContent(event),
+                SeatLookupMode.VERIFIED.name(),
                 config.isMemoriesEnabled(),
                 config.isGuestUploadsEnabled(),
-                approvedMemories
+                config.isMemoriesEnabled() ? approvedMemories : 0L
         );
+    }
+
+    private String publicHubContent(UserInvitation event) {
+        ObjectNode result = objectMapper.createObjectNode();
+        JsonNode content;
+        try {
+            content = objectMapper.readTree(invitationService.sanitizePublicContent(event));
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            return result.toString();
+        }
+        copyFields(content, result, "eventTimezone", "showSchedule");
+        if (content.path("enabledSections").path("schedule").isBoolean()
+                && !content.path("enabledSections").path("schedule").asBoolean()) {
+            result.put("showSchedule", false);
+        }
+        if (result.path("showSchedule").asBoolean(true)) {
+            if (content.path("schedule").isArray()) {
+                var schedule = result.putArray("schedule");
+                content.path("schedule").forEach(row -> schedule.add(publicAgendaItem(row)));
+            }
+            if (content.path("programDays").isArray()) {
+                var days = result.putArray("programDays");
+                for (JsonNode day : content.path("programDays")) {
+                    ObjectNode publicDay = days.addObject();
+                    copyFields(day, publicDay, "id", "date", "day", "title", "titleKm", "titleEn", "enabled", "period");
+                    if (day.path("items").isArray()) {
+                        var items = publicDay.putArray("items");
+                        day.path("items").forEach(row -> items.add(publicAgendaItem(row)));
+                    }
+                }
+            }
+        }
+        JsonNode menu = content.path("eventMenuV1");
+        if (menu.path("enabled").asBoolean(false)) {
+            ObjectNode publicMenu = result.putObject("eventMenuV1");
+            copyFields(menu, publicMenu, "enabled", "titleKm", "titleEn", "subtitleKm", "subtitleEn",
+                    "showDescriptions", "showDietaryTags");
+            var items = publicMenu.putArray("items");
+            for (JsonNode item : menu.path("items")) {
+                if (item.path("enabled").asBoolean(true)
+                        && !(item.path("nameKm").asText("").isBlank() && item.path("nameEn").asText("").isBlank())) {
+                    copyFields(item, items.addObject(), "id", "category", "iconKey", "nameKm", "nameEn",
+                            "descriptionKm", "descriptionEn", "dietaryTags", "imageUrl");
+                }
+            }
+        }
+        return result.toString();
+    }
+
+    private ObjectNode publicAgendaItem(JsonNode source) {
+        ObjectNode item = objectMapper.createObjectNode();
+        copyFields(source, item, "id", "date", "day", "dayId", "dayTitle", "time", "timeText", "startTime",
+                "endTime", "title", "titleKm", "titleEn", "name", "label", "enabled", "period", "iconKey");
+        return item;
+    }
+
+    private void copyFields(JsonNode source, ObjectNode target, String... fields) {
+        for (String field : fields) {
+            JsonNode value = source.get(field);
+            if (value != null && (value.isValueNode() || field.equals("dietaryTags") && value.isArray())) {
+                target.set(field, value);
+            }
+        }
     }
 
     @Transactional(readOnly = true)
     public PublicSeatLookupResponse lookupSeat(String slug, PublicSeatLookupRequest request, String clientIp) {
         String ipKey = safeIp(clientIp);
         rateLimitService.check("welcome-seat-lookup:" + slug + ":" + ipKey, 30, Duration.ofMinutes(1));
-        rateLimitService.assertAllowed("welcome-seat-verify-fail:" + slug + ":" + ipKey, 10);
-
+        String failureKey = "welcome-seat-verify-fail:" + slug + ":" + ipKey;
+        rateLimitService.assertAllowed(failureKey, 10);
         EventWelcomeQr config = requireActiveWelcomeAccess(slug, request.welcomeToken());
         UserInvitation event = config.getInvitation();
-        SeatLookupMode mode = config.getSeatLookupMode();
-
-        if (request.candidateId() != null) {
-            Optional<Guest> candidateOpt = guestRepository.findByIdAndInvitationId(request.candidateId(), event.getId());
-            if (candidateOpt.isEmpty()) {
-                rateLimitService.check("welcome-seat-verify-fail:" + slug + ":" + ipKey, 10, Duration.ofMinutes(5));
-                return new PublicSeatLookupResponse("VERIFICATION_FAILED", mode.name(), List.of(), null, null);
-            }
-            Guest guest = candidateOpt.get();
-            if (mode == SeatLookupMode.VERIFIED && !verifyGuestIdentity(guest, request.verificationCode())) {
-                rateLimitService.check("welcome-seat-verify-fail:" + slug + ":" + ipKey, 10, Duration.ofMinutes(5));
-                return new PublicSeatLookupResponse("VERIFICATION_FAILED", mode.name(), List.of(), null, null);
-            }
-            return buildMatchedResponse(event, guest, mode);
+        String name = normalizeName(request.query());
+        String proof = Objects.toString(request.verificationCode(), "").strip();
+        if (proof.isEmpty()) {
+            return new PublicSeatLookupResponse("VERIFICATION_REQUIRED", SeatLookupMode.VERIFIED.name(), List.of(), null, null);
         }
-
-        String rawQuery = request.query() == null ? "" : request.query().trim();
-        if (rawQuery.length() < 2) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "Enter at least 2 characters of your name");
+        Guest guest = name.isEmpty() || request.candidateId() != null ? null : findVerifiedGuest(event.getId(), name, proof);
+        if (guest != null) {
+            return buildMatchedResponse(event, guest, SeatLookupMode.VERIFIED);
         }
+        rateLimitService.check(failureKey, 10, Duration.ofMinutes(5));
+        return new PublicSeatLookupResponse("VERIFICATION_FAILED", SeatLookupMode.VERIFIED.name(), List.of(), null, null);
+    }
 
-        List<Guest> matches = guestRepository.search(event.getId(), rawQuery).stream()
-                .filter(g -> g.getGuestName() != null && g.getGuestName().toLowerCase(Locale.ROOT).contains(rawQuery.toLowerCase(Locale.ROOT)))
-                .limit(MAX_CANDIDATES)
-                .toList();
-
-        if (matches.isEmpty()) {
-            return new PublicSeatLookupResponse("NOT_FOUND", mode.name(), List.of(), null, null);
+    private Guest findVerifiedGuest(Long invitationId, String name, String proof) {
+        String digits = digitsOnly(proof);
+        if (digits.length() != 4 || !proof.codePoints().allMatch(Character::isDigit)) {
+            return guestRepository.findByInvitationIdAndInviteToken(invitationId, proof)
+                    .filter(guest -> constantTimeEquals(guest.getInviteToken(), proof)
+                            && normalizeName(guest.getGuestName()).equalsIgnoreCase(name))
+                    .orElse(null);
         }
+        var sameName = guestRepository.findByInvitationIdAndGuestNameIgnoreCaseOrderByIdAsc(
+                invitationId, name, PageRequest.of(0, MAX_SAME_NAME_GUESTS + 1));
+        if (sameName.size() > MAX_SAME_NAME_GUESTS) return null;
+        var matches = sameName.stream()
+                .filter(guest -> normalizeName(guest.getGuestName()).equalsIgnoreCase(name))
+                .filter(guest -> {
+                    String phone = digitsOnly(guest.getPhone());
+                    return phone.length() >= 4 && constantTimeEquals(phone.substring(phone.length() - 4), digits);
+                })
+                .limit(2).toList();
+        return matches.size() == 1 ? matches.getFirst() : null;
+    }
 
-        if (mode == SeatLookupMode.NAME_ONLY && matches.size() == 1) {
-            return buildMatchedResponse(event, matches.getFirst(), mode);
-        }
-
-        List<PublicSeatLookupResponse.Candidate> candidates = matches.stream()
-                .map(guest -> toMaskedCandidate(guest, mode))
-                .toList();
-        return new PublicSeatLookupResponse("CANDIDATES", mode.name(), candidates, null, null);
+    private String normalizeName(String value) {
+        return Normalizer.normalize(Objects.toString(value, "").strip(), Normalizer.Form.NFC);
     }
 
     private PublicSeatLookupResponse buildMatchedResponse(UserInvitation event, Guest guest, SeatLookupMode mode) {
@@ -243,7 +310,8 @@ public class WelcomeHubService {
         Integer seatCount = assignment != null ? assignment.getSeatCount() : guest.getSeatCount();
 
         boolean assigned = matchedTableId != null || (tableName != null && !tableName.isBlank());
-        String[] directions = buildDirections(matchedTableId, positions, layoutData == null ? null : layoutData.venue(), tableName);
+        String[] directions = buildDirections(positions.get(matchedTableId == null ? -1L : matchedTableId),
+                layoutData == null ? null : layoutData.venue(), tableName);
 
         PublicSeatLookupResponse.SeatMatch match = new PublicSeatLookupResponse.SeatMatch(
                 guest.getGuestName(),
@@ -296,38 +364,17 @@ public class WelcomeHubService {
                 .orElse(null);
     }
 
-    private String[] buildDirections(Long tableId, Map<Long, SeatingLayoutRequest.Point> positions, SeatingLayoutRequest.Venue venue, String tableName) {
-        if (tableId == null || positions == null || !positions.containsKey(tableId)) {
-            if (tableName == null || tableName.isBlank()) {
-                return new String[]{
-                        "សូមទាក់ទងក្រុមការងារទទួលភ្ញៀវនៅច្រកចូល ដើម្បីរៀបចំកន្លែងអង្គុយជូនលោកអ្នក។",
-                        "Please check with our welcome desk at the entrance for your table assignment."
-                };
-            }
-            return new String[]{
-                    "សូមអញ្ជើញទៅកាន់តុលេខ " + tableName + " តាមស្លាកសញ្ញាណែនាំក្នុងសាល។",
-                    "Proceed to Table " + tableName + " inside the reception hall."
-            };
+    private String[] buildDirections(SeatingLayoutRequest.Point table, SeatingLayoutRequest.Venue venue, String tableName) {
+        SeatingLayoutRequest.Point entrance = venue == null ? null : venue.entrance();
+        if (table == null || table.x() == null || entrance == null || entrance.x() == null) {
+            return new String[]{null, null};
         }
-        SeatingLayoutRequest.Point tablePt = positions.get(tableId);
-        SeatingLayoutRequest.Point entrance = venue != null ? venue.entrance() : new SeatingLayoutRequest.Point(50.0, 92.0);
-        double dx = tablePt.x() - (entrance != null && entrance.x() != null ? entrance.x() : 50.0);
-        double dy = tablePt.y() - (entrance != null && entrance.y() != null ? entrance.y() : 92.0);
-
-        String sideEn = dx < -12 ? "toward the left side" : dx > 12 ? "toward the right side" : "along the center aisle";
-        String sideKm = dx < -12 ? "ទៅខាងឆ្វេង" : dx > 12 ? "ទៅខាងស្ដាំ" : "តាមច្រកកណ្ដាល";
-        String depthEn = tablePt.y() < 35 ? "near the front stage" : tablePt.y() < 65 ? "in the middle section" : "near the entrance area";
-        String depthKm = tablePt.y() < 35 ? "ជិតឆាកធំ" : tablePt.y() < 65 ? "នៅផ្នែកកណ្ដាលសាល" : "ជិតច្រកចូល";
-
-        if (dy > 10) {
-            return new String[]{
-                    "ពីច្រកចូល សូមដើរ" + sideKm + " (" + depthKm + ") ទៅកាន់តុ " + tableName + "។",
-                    "From the entrance, head " + sideEn + ", " + depthEn + " to Table " + tableName + "."
-            };
-        }
+        double dx = table.x() - entrance.x();
         return new String[]{
-                "ពីច្រកចូល សូមដើរត្រង់" + sideKm + " ឆ្ពោះទៅ" + depthKm + " រកតុ " + tableName + "។",
-                "From the entrance, walk forward " + sideEn + ", " + depthEn + " to Table " + tableName + "."
+                dx < -12 ? "តុ " + tableName + " ស្ថិតនៅខាងឆ្វេងច្រកចូលនៅលើប្លង់។"
+                        : dx > 12 ? "តុ " + tableName + " ស្ថិតនៅខាងស្ដាំច្រកចូលនៅលើប្លង់។" : null,
+                dx < -12 ? "Table " + tableName + " is left of the entrance on the map."
+                        : dx > 12 ? "Table " + tableName + " is right of the entrance on the map." : null
         };
     }
 
@@ -344,70 +391,11 @@ public class WelcomeHubService {
         return rows == 1 ? 50.0 : 28.0 + (row * (46.0 / Math.max(1, rows - 1)));
     }
 
-    private PublicSeatLookupResponse.Candidate toMaskedCandidate(Guest guest, SeatLookupMode mode) {
-        String digits = digitsOnly(guest.getPhone());
-        boolean hasPhone4 = digits.length() >= 4;
-        String method = mode == SeatLookupMode.NAME_ONLY
-                ? "SELECT_ONLY"
-                : (hasPhone4 ? "PHONE_LAST_4" : "INVITE_CODE");
-        String hint = hasPhone4 ? ("••" + digits.substring(digits.length() - 2)) : null;
-        return new PublicSeatLookupResponse.Candidate(
-                guest.getId(),
-                maskGuestName(guest.getGuestName()),
-                method,
-                hint
-        );
-    }
-
-    private boolean verifyGuestIdentity(Guest guest, String verificationCode) {
-        if (verificationCode == null || verificationCode.isBlank()) {
-            return false;
-        }
-        String candidate = verificationCode.trim();
-        String inviteToken = guest.getInviteToken();
-        if (inviteToken != null && !inviteToken.isBlank()) {
-            if (constantTimeEquals(inviteToken, candidate)) {
-                return true;
-            }
-            if (candidate.length() >= 8 && inviteToken.toLowerCase(Locale.ROOT).startsWith(candidate.toLowerCase(Locale.ROOT))) {
-                return true;
-            }
-        }
-        String phoneDigits = digitsOnly(guest.getPhone());
-        String codeDigits = digitsOnly(candidate);
-        if (phoneDigits.length() >= 4 && codeDigits.length() == 4) {
-            return constantTimeEquals(phoneDigits.substring(phoneDigits.length() - 4), codeDigits);
-        }
-        return false;
-    }
-
-    private String maskGuestName(String rawName) {
-        if (rawName == null || rawName.isBlank()) return "Guest";
-        String trimmed = rawName.trim();
-        String[] parts = trimmed.split("\\s+");
-        if (parts.length == 1) {
-            int cpCount = trimmed.codePointCount(0, trimmed.length());
-            if (cpCount <= 2) return trimmed;
-            int cut = trimmed.offsetByCodePoints(0, Math.min(3, cpCount - 1));
-            return trimmed.substring(0, cut) + "…";
-        }
-        StringBuilder sb = new StringBuilder(parts[0]);
-        for (int i = 1; i < parts.length; i++) {
-            String p = parts[i];
-            if (p.isEmpty()) continue;
-            int firstEnd = p.offsetByCodePoints(0, 1);
-            sb.append(' ').append(p, 0, firstEnd).append("••");
-        }
-        return sb.toString();
-    }
-
     private String digitsOnly(String value) {
         if (value == null) return "";
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < value.length(); i++) {
-            char c = value.charAt(i);
-            if (c >= '0' && c <= '9') sb.append(c);
-        }
+        value.codePoints().map(codePoint -> Character.digit(codePoint, 10))
+                .filter(digit -> digit >= 0).forEach(sb::append);
         return sb.toString();
     }
 
@@ -418,6 +406,7 @@ public class WelcomeHubService {
     }
 
     private EventWelcomeQr getOrCreateConfig(UserInvitation event) {
+        entityManager.lock(event, LockModeType.PESSIMISTIC_WRITE);
         return welcomeQrRepository.findById(event.getId()).orElseGet(() -> {
             EventWelcomeQr created = new EventWelcomeQr();
             created.setInvitation(event);
@@ -448,7 +437,7 @@ public class WelcomeHubService {
                 qrUri,
                 "WELCOME_ENTRANCE",
                 config.getRevokedAt() == null ? "ACTIVE" : "REVOKED",
-                config.getSeatLookupMode().name(),
+                SeatLookupMode.VERIFIED.name(),
                 config.isMemoriesEnabled(),
                 config.isGuestUploadsEnabled(),
                 config.isAutoApprovePhotographer(),

@@ -420,7 +420,9 @@ public class InvitationService {
 
     @Transactional(readOnly = true)
     public InvitationCustomizationResponse getCustomization(Authentication authentication, Long id) {
-        return InvitationCustomizationResponse.from(requireOwnedInvitation(authentication, id));
+        var response = InvitationCustomizationResponse.from(requireOwnedInvitation(authentication, id));
+        response.setContentJson(InvitationContentPolicy.withoutDeprecatedAgendaFields(response.getContentJson()));
+        return response;
     }
 
     @Transactional
@@ -438,7 +440,7 @@ public class InvitationService {
         assignTemplate(invitation, selected, request.getContentJson());
         invitation.setLanguageMode(trimToNull(request.getLanguageMode()));
         invitation.setDesignJson(trimToNull(request.getDesignJson()));
-        invitation.setContentJson(trimToNull(request.getContentJson()));
+        invitation.setContentJson(trimToNull(InvitationContentPolicy.withoutDeprecatedAgendaFields(request.getContentJson())));
         invitation.setCustomColors(trimToNull(request.getCustomColors()));
         invitation.setCustomFonts(trimToNull(request.getCustomFonts()));
         invitation.setEnabledSections(trimToNull(request.getEnabledSections()));
@@ -1033,7 +1035,9 @@ public class InvitationService {
     }
 
     private InvitationResponse toResponse(UserInvitation invitation) {
-        return InvitationResponse.from(invitation);
+        var response = InvitationResponse.from(invitation);
+        response.setContentJson(InvitationContentPolicy.withoutDeprecatedAgendaFields(response.getContentJson()));
+        return response;
     }
 
     @Autowired

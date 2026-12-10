@@ -25,6 +25,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.net.URLEncoder;
@@ -138,11 +140,12 @@ public class MemoryService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Memory not found"));
         String storageKey = memory.getStorageKey();
         memoryRepository.delete(memory);
-        try {
-            storageService.delete(storageKey, MediaType.MEMORY_IMAGE);
-        } catch (RuntimeException ignored) {
-            // DB deletion remains authoritative.
-        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                deleteMemoryObject(storageKey);
+            }
+        });
         auditLogService.logSystemEvent("MEMORY_DELETED", "EVENT_MEMORY", memoryId,
                 "Memory deleted", Map.of("invitationId", invitationId, "actorId", actor.getId()));
     }
@@ -379,8 +382,18 @@ public class MemoryService {
         String safeAlbum = trimLimit(albumName, 120);
         String safeCaption = trimLimit(caption, 500);
         List<MemoryResponse> responses = new ArrayList<>();
+        List<String> stagedObjects = new ArrayList<>();
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCompletion(int status) {
+                if (status == STATUS_ROLLED_BACK) {
+                    stagedObjects.forEach(MemoryService.this::deleteMemoryObject);
+                }
+            }
+        });
         for (ImageSanitizer.SanitizedImage clean : sanitized) {
             StorageUploadResult upload = storageService.upload(clean.file(), MediaType.MEMORY_IMAGE, event.getId());
+            stagedObjects.add(upload.publicId());
             EventMemory entity = new EventMemory();
             entity.setInvitation(event);
             entity.setUploadedByUser(actor);
@@ -403,6 +416,14 @@ public class MemoryService {
             responses.add(toOwnerResponse(event.getId(), saved));
         }
         return responses;
+    }
+
+    private void deleteMemoryObject(String storageKey) {
+        try {
+            storageService.delete(storageKey, MediaType.MEMORY_IMAGE);
+        } catch (RuntimeException ignored) {
+            // The committed database state still controls which images can be served.
+        }
     }
 
     private Map<String, Object> pagePayload(Page<EventMemory> page, java.util.function.Function<EventMemory, MemoryResponse> mapper) {

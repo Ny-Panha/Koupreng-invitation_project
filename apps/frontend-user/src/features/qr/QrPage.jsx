@@ -310,23 +310,6 @@ export default function QrPage({ invitationId: propInvitationId, guestId: propGu
                 </h2>
 
                 <div className="qr-settings-grid">
-                  <label className="pe-label">
-                    <span>{text('Guest Seat Finder Privacy Mode', 'របៀបស្វែងរកតុភ្ញៀវ')}</span>
-                    <select
-                      className="pe-input"
-                      disabled={savingWelcome}
-                      value={welcomeQr.seatLookupMode || 'VERIFIED'}
-                      onChange={(e) => patchWelcomeSettings({ seatLookupMode: e.target.value })}
-                    >
-                      <option value="VERIFIED">
-                        {text('Verified (Recommended: phone last 4 or code)', 'ផ្ទៀងផ្ទាត់សុវត្ថិភាព (លេខទូរស័ព្ទ ៤ខ្ទង់ចុង)')}
-                      </option>
-                      <option value="NAME_ONLY">
-                        {text('Name search (faster walk-in convenience)', 'ស្វែងរកតាមឈ្មោះ (រហ័ស)')}
-                      </option>
-                    </select>
-                  </label>
-
                   <label className="qr-toggle-row">
                     <input
                       type="checkbox"
