@@ -52,6 +52,48 @@ function formatTemplateDescription(description) {
   return str;
 }
 
+const EVENT_TYPE_FILTERS = [
+  { id: "ALL", km: "គ្រប់កម្មវិធី", en: "All Events" },
+  { id: "WEDDING", km: "អាពាហ៍ពិពាហ៍", en: "Wedding" },
+  { id: "HOUSEWARMING", km: "ឡើងផ្ទះថ្មី", en: "Housewarming" },
+  { id: "ENGAGEMENT", km: "ភ្ជាប់ពាក្យ", en: "Engagement" },
+  { id: "BIRTHDAY", km: "ខួបកំណើត", en: "Birthday" },
+  { id: "ANNIVERSARY", km: "ខួបអនុស្សាវរីយ៍", en: "Anniversary" },
+  { id: "CORPORATE", km: "កម្មវិធីក្រុមហ៊ុន", en: "Corporate" },
+  { id: "OTHER", km: "ផ្សេងៗ", en: "Other" },
+];
+
+function matchesEventTypeFilter(tpl, eventType) {
+  if (!eventType || eventType === "ALL") return true;
+  const supported = Array.isArray(tpl?.supportedEventTypes)
+    ? tpl.supportedEventTypes.map((item) => String(item).toUpperCase())
+    : [];
+  if (!supported.length) {
+    const code = String(tpl?.code || "").toLowerCase();
+    return eventType === "WEDDING" || !code.includes("wedding");
+  }
+  return supported.includes(eventType);
+}
+
+function eventTypeBadgeLabel(tpl, lang) {
+  const supported = Array.isArray(tpl?.supportedEventTypes)
+    ? tpl.supportedEventTypes.map((item) => String(item).toUpperCase())
+    : [];
+  if (!supported.length) {
+    const code = String(tpl?.code || "").toLowerCase();
+    if (code.includes("wedding")) return lang === "en" ? "Wedding" : "អាពាហ៍ពិពាហ៍";
+    return lang === "en" ? "All Events" : "គ្រប់កម្មវិធី";
+  }
+  if (supported.length >= 5) return lang === "en" ? "All Events" : "គ្រប់កម្មវិធី";
+  return supported
+    .slice(0, 2)
+    .map((key) => {
+      const match = EVENT_TYPE_FILTERS.find((item) => item.id === key);
+      return match ? (lang === "en" ? match.en : match.km) : key;
+    })
+    .join(" · ");
+}
+
 function matchesLangFilter(tpl, langFilter) {
   if (!langFilter || langFilter === "ALL") return true;
   const supported = Array.isArray(tpl?.supportedLanguages)
@@ -86,6 +128,7 @@ export default function BrowseTemplatesFeature() {
   const [error, setError] = useState("");
   const [quickPreviewTemplate, setQuickPreviewTemplate] = useState(null);
   const activeCategory = searchParams.get("category") || "ALL";
+  const activeEventType = (searchParams.get("eventType") || "ALL").toUpperCase();
   const langFilter = searchParams.get("langFilter") || "ALL";
   const sortBy = searchParams.get("sort") || "curated";
   const searchQuery = searchParams.get("q") || "";
@@ -95,7 +138,7 @@ export default function BrowseTemplatesFeature() {
     setPage(0);
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
-      if (!value || (key === "category" && value === "ALL") || (key === "langFilter" && value === "ALL") || (key === "sort" && value === "curated")) {
+      if (!value || ((key === "category" || key === "eventType" || key === "langFilter") && value === "ALL") || (key === "sort" && value === "curated")) {
         next.delete(key);
       } else {
         next.set(key, value);
@@ -104,6 +147,7 @@ export default function BrowseTemplatesFeature() {
     }, { replace, preventScrollReset: true });
   };
   const setActiveCategory = value => setCatalogFilter("category", value);
+  const setActiveEventType = value => setCatalogFilter("eventType", value);
   const setLangFilter = value => setCatalogFilter("langFilter", value);
   const setSortBy = value => setCatalogFilter("sort", value);
   const setSearchQuery = value => setCatalogFilter("q", value, true);
@@ -112,11 +156,11 @@ export default function BrowseTemplatesFeature() {
     { id: "ALL", label: t("catAll") || (lang === "en" ? "All" : "ទាំងអស់") },
     { id: "PAID", label: lang === "en" ? "Paid Templates" : "បានទិញរួច" },
     { id: "FREE", label: t("catFree") || (lang === "en" ? "Free" : "ឥតគិតថ្លៃ") },
-    { id: "PREMIUM", label: t("catPremium") || (lang === "en" ? "Premium" : "ប្រណីត") },
+    { id: "PREMIUM", label: lang === "en" ? "Premium" : "គំរូបង់ប្រាក់" },
     { id: "MODERN", label: t("catModern") || (lang === "en" ? "Modern" : "សម័យទំនើប") },
     { id: "TRADITIONAL", label: t("catTraditional") || (lang === "en" ? "Traditional" : "ប្រពៃណីខ្មែរ") },
     { id: "FLORAL", label: t("catFloral") || (lang === "en" ? "Floral" : "ផ្កាភ្ញី") },
-    { id: "LUXURY", label: t("catLuxury") || (lang === "en" ? "Luxury" : "ប្រណីត") },
+    { id: "LUXURY", label: lang === "en" ? "Luxury" : "រចនាបទប្រណីត" },
     { id: "MINIMALIST", label: t("catMinimalist") || (lang === "en" ? "Minimalist" : "បែបសាមញ្ញ") },
   ], [lang, t]);
 
@@ -155,6 +199,7 @@ export default function BrowseTemplatesFeature() {
       templateCatalogService
         .browse({
           q: searchQuery.trim() || undefined,
+          eventType: activeEventType !== "ALL" ? activeEventType : undefined,
           category: serverCategory,
           tier: serverTier,
           lang: langFilter !== "ALL" ? langFilter : undefined,
@@ -209,7 +254,7 @@ export default function BrowseTemplatesFeature() {
     return () => {
       active = false;
     };
-  }, [t, revision, activeCategory, langFilter, sortBy, searchQuery, page, selectedTemplate, usingServerBrowse]);
+  }, [t, revision, activeEventType, activeCategory, langFilter, sortBy, searchQuery, page, selectedTemplate, usingServerBrowse]);
 
   const [paidIds, setPaidIds] = useState(new Set());
 
@@ -252,6 +297,7 @@ export default function BrowseTemplatesFeature() {
     if (usingServerBrowse) return templates;
     const list = templates.filter((tpl) => {
       if (selectedTemplate && ![tpl.code, tpl.slug, String(tpl.id)].includes(selectedTemplate)) return false;
+      if (!matchesEventTypeFilter(tpl, activeEventType)) return false;
       const prem = isPremium(tpl);
       if (activeCategory === "PAID" && !(prem && isUnlocked(tpl))) return false;
       if (activeCategory === "FREE" && prem) return false;
@@ -272,8 +318,17 @@ export default function BrowseTemplatesFeature() {
     if (sortBy === "name-desc") {
       return [...list].sort((a, b) => (b.name || "").localeCompare(a.name || "", lang === "km" ? "km" : "en"));
     }
+    if (activeEventType !== "ALL" && sortBy === "curated") {
+      return [...list].sort((a, b) => {
+        const aTypes = Array.isArray(a.supportedEventTypes) ? a.supportedEventTypes : [];
+        const bTypes = Array.isArray(b.supportedEventTypes) ? b.supportedEventTypes : [];
+        const aSpec = aTypes.includes(activeEventType) ? aTypes.length : Number.MAX_SAFE_INTEGER;
+        const bSpec = bTypes.includes(activeEventType) ? bTypes.length : Number.MAX_SAFE_INTEGER;
+        return aSpec - bSpec;
+      });
+    }
     return list;
-  }, [usingServerBrowse, templates, activeCategory, searchQuery, langFilter, sortBy, isPremium, isUnlocked, selectedTemplate, lang]);
+  }, [usingServerBrowse, templates, activeEventType, activeCategory, searchQuery, langFilter, sortBy, isPremium, isUnlocked, selectedTemplate, lang]);
 
   const stats = useMemo(() => {
     if (serverStats) {
@@ -357,7 +412,22 @@ export default function BrowseTemplatesFeature() {
 
       {/* Toolbar & Filters */}
       <section className="tb-toolbar">
-        <div className="tb-categories">
+        <div className="tb-event-types" role="group" aria-label={lang === "en" ? "Filter by event type" : "តម្រងតាមប្រភេទកម្មវិធី"}>
+          <span className="tb-filter-heading">{lang === "en" ? "Event Type:" : "ប្រភេទកម្មវិធី៖"}</span>
+          {EVENT_TYPE_FILTERS.map((ev) => (
+            <button
+              key={ev.id}
+              type="button"
+              onClick={() => setActiveEventType(ev.id)}
+              aria-pressed={activeEventType === ev.id}
+              className={`tb-category-chip tb-event-chip ${activeEventType === ev.id ? "active" : ""}`}
+            >
+              <span>{lang === "en" ? ev.en : ev.km}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="tb-categories" role="group" aria-label={lang === "en" ? "Filter by style and price" : "តម្រងតាមរចនាបទ និងតម្លៃ"}>
           {categories.map((cat) => (
             <button
               key={cat.id}
@@ -469,6 +539,7 @@ export default function BrowseTemplatesFeature() {
                     {template.category && (
                       <span className="tb-badge tb-badge--cat">{categoryLabel(template)}</span>
                     )}
+                    <span className="tb-badge tb-badge--event">{eventTypeBadgeLabel(template, lang)}</span>
                   </div>
                   <h3 className="tb-card-title">{template.name}</h3>
                   {template.description && (

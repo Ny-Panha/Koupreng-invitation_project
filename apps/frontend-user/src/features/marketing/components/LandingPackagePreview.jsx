@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Check, ArrowUpRight } from "lucide-react";
+import { Check, Minus, ArrowUpRight } from "lucide-react";
 import { ShinyText, SpotlightCard, StarBorder } from "@/shared/ui/vendor";
 import { useLanguageStore } from "../../../stores/useLanguageStore";
 import { packageLimit, packagePrice } from "../model/packagePresentation";
@@ -45,20 +45,42 @@ export default function LandingPackagePreview({ copy }) {
   }
 
   const visiblePlans = catalog.items.slice(0, 3);
-  const featuredIndex = visiblePlans.length > 1 ? 1 : -1;
+  const featuredIndex = visiblePlans.length >= 2
+    ? (() => {
+        const premiumIdx = visiblePlans.findIndex((p) => p.premiumTemplatesEnabled === true && packagePrice(p, lang) !== null);
+        return premiumIdx >= 0 ? premiumIdx : (visiblePlans.length >= 3 ? 1 : -1);
+      })()
+    : -1;
 
   return (
     <div className="kp-pricing-tier-grid" aria-label={copy("កញ្ចប់សេវាកម្មបច្ចុប្បន្ន", "Current packages")}>
       {visiblePlans.map((plan, index) => {
         const price = packagePrice(plan, lang);
         const isFeatured = index === featuredIndex;
+        const booleanRow = (enabled, includedText, excludedText) => {
+          if (enabled === true) return { text: includedText, included: true };
+          if (enabled === false) return { text: excludedText, included: false };
+          return null;
+        };
         const facts = [
-          `${copy("ចំនួនធៀបអញ្ជើញ", "Invitations")}: ${packageLimit(plan.maxInvitations, lang)}`,
-          `${copy("ភ្ញៀវក្នុងមួយធៀប", "Guests per invitation")}: ${packageLimit(plan.maxGuestsPerInvitation, lang)}`,
-          ...(plan.premiumTemplatesEnabled === true ? [copy("រួមបញ្ចូលការប្រើគំរូប្រណីត", "Premium template access included")] : []),
-          ...(plan.seatingEnabled === true ? [copy("រួមបញ្ចូលការរៀបចំតុអង្គុយ", "Seating management included")] : []),
-          ...(plan.qrCheckInEnabled === true ? [copy("រួមបញ្ចូលការស្កេនកូដ QR ចូលពិធី", "QR check-in included")] : []),
-        ];
+          { text: `${copy("ចំនួនធៀបអញ្ជើញ", "Invitations")}: ${packageLimit(plan.maxInvitations, lang)}`, included: true },
+          { text: `${copy("ភ្ញៀវក្នុងមួយធៀប", "Guests per invitation")}: ${packageLimit(plan.maxGuestsPerInvitation, lang)}`, included: true },
+          booleanRow(
+            plan.premiumTemplatesEnabled,
+            copy("រួមបញ្ចូលការប្រើគំរូប្រណីត", "Premium template access included"),
+            copy("មិនរួមបញ្ចូលគំរូប្រណីត", "Not included: Premium template access")
+          ),
+          booleanRow(
+            plan.seatingEnabled,
+            copy("រួមបញ្ចូលការរៀបចំតុអង្គុយ", "Seating management included"),
+            copy("មិនរួមបញ្ចូលការរៀបចំតុអង្គុយ", "Not included: Seating management")
+          ),
+          booleanRow(
+            plan.qrCheckInEnabled,
+            copy("រួមបញ្ចូលការស្កេនកូដ QR ចូលពិធី", "QR check-in included"),
+            copy("មិនរួមបញ្ចូលការស្កេនកូដ QR", "Not included: QR check-in")
+          ),
+        ].filter(Boolean);
         const cardNode = (
           <SpotlightCard
             as="article"
@@ -82,9 +104,9 @@ export default function LandingPackagePreview({ copy }) {
             </div>
             <ul className="kp-pricing-features">
               {facts.map((fact) => (
-                <li key={fact}>
-                  <Check size={16} aria-hidden="true" />
-                  <span>{fact}</span>
+                <li key={fact.text} className={fact.included ? undefined : "kp-pricing-feature--muted"}>
+                  {fact.included ? <Check size={16} aria-hidden="true" /> : <Minus size={16} aria-hidden="true" />}
+                  <span>{fact.text}</span>
                 </li>
               ))}
             </ul>

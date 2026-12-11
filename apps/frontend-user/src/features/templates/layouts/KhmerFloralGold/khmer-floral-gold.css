@@ -414,3 +414,55 @@
   .kfg-welcome-scene > .kfg-continue { grid-column: 1 / -1; grid-row: 4; }
   .kfg-welcome-scene > .kfg-welcome-copy { grid-column: 1; grid-row: 3; }
 }
+
+/* Host workspace preview containment: keep floating controls and petals inside the preview frame */
+.inv-preview-workspace .kfg-invitation {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  width: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--kfg-highlight) 42%, transparent);
+  box-shadow: 0 20px 50px -24px rgba(56, 42, 18, 0.25);
+}
+
+.inv-preview-workspace .inv-phone-viewport:not(.inv-phone-viewport--full) .kfg-invitation {
+  min-height: min(680px, calc(100dvh - 140px));
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.inv-preview-workspace .kfg-toolbar {
+  position: sticky;
+  top: 14px;
+  inset: auto;
+  transform: none;
+  width: calc(100% - 32px);
+  margin: 0 auto;
+  padding-top: 14px;
+  z-index: 6;
+}
+
+.inv-preview-workspace .kfg-petals,
+.inv-preview-workspace .kfg-scene-backdrop {
+  position: absolute;
+  inset: 0;
+  transform: none;
+  width: 100%;
+}
+
+.inv-preview-workspace .kfg-invitation > .kfg-opening {
+  flex: 1 0 auto;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  padding-top: 28px;
+  padding-bottom: 36px;
+}
+
+.inv-preview-workspace .kfg-content {
+  padding-top: 28px;
+}

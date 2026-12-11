@@ -47,3 +47,13 @@ it("does not silently substitute another template for an invalid selection", asy
   await screen.findByText("emptyTitle");
   expect(screen.queryByRole("button", { name: /Use Template|Buy design/ })).not.toBeInTheDocument();
 });
+it("filters templates by event type including Housewarming", async () => {
+  const housewarming = { ...base, id: 9, code: "housewarming-golden-residence", slug: "housewarming-golden-residence", name: "Golden Residence", category: "LUXURY", premium: false, supportedEventTypes: ["HOUSEWARMING"] };
+  const wedding = { ...base, id: 2, supportedEventTypes: ["WEDDING"] };
+  templateCatalogService.list.mockResolvedValue([wedding, housewarming]);
+  show("/templates/browse");
+  await screen.findByText("Silk Heritage");
+  fireEvent.click(screen.getByRole("button", { name: "Housewarming" }));
+  expect(await screen.findByText("Golden Residence")).toBeInTheDocument();
+  expect(screen.queryByText("Silk Heritage")).not.toBeInTheDocument();
+});

@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.koupreng.backend.shared.exception.ApiException;
+import com.koupreng.backend.invitation.domain.EventType;
 import com.koupreng.backend.template.api.dto.PublicTemplateBrowseResponse;
 import com.koupreng.backend.template.api.dto.PublicTemplateResponse;
 import com.koupreng.backend.template.api.dto.TemplateResponse;
@@ -201,6 +202,29 @@ class TemplateCatalogServiceTests {
         assertEquals(2, paged.totalPages());
         assertEquals(1, paged.items().size());
         assertEquals("gold-premium", paged.items().getFirst().getCode());
+    }
+
+    @Test
+    void browseFiltersByEventTypeAndRanksDedicatedTemplatesFirst() {
+        InvitationTemplateRepository repository = mock(InvitationTemplateRepository.class);
+        InvitationTemplate wedding = template(1L, "silk-heritage", false);
+        wedding.setSupportedEventTypes(Set.of(EventType.WEDDING));
+
+        InvitationTemplate generic = template(2L, "event-essential", false);
+        generic.setSupportedEventTypes(Set.of(EventType.values()));
+
+        InvitationTemplate housewarming = template(3L, "housewarming-golden-residence", false);
+        housewarming.setSupportedEventTypes(Set.of(EventType.HOUSEWARMING));
+
+        when(repository.findAllByStatusIgnoreCaseOrderBySortOrderAscCreatedAtDesc(ACTIVE))
+                .thenReturn(List.of(wedding, generic, housewarming));
+
+        TemplateCatalogService service = new TemplateCatalogService(repository, new CatalogCacheService());
+        PublicTemplateBrowseResponse res = service.browseActiveTemplates(
+                null, "HOUSEWARMING", "ALL", "ALL", "ALL", null, "curated", 0, 10);
+
+        assertEquals(List.of("housewarming-golden-residence", "event-essential"),
+                res.items().stream().map(PublicTemplateResponse::getCode).toList());
     }
 
     private InvitationTemplate template(Long id, String code, boolean premium) {

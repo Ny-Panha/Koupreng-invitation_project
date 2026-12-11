@@ -4,6 +4,28 @@ import { SpotlightCard } from "@/shared/ui/vendor";
 import { templateUsePath, templatePriceLabel } from "../model/templateIdentity";
 import TemplateFirstPageStage from "./TemplateFirstPageStage";
 
+const EVENT_LABELS = {
+  WEDDING: ["អាពាហ៍ពិពាហ៍", "Wedding"],
+  HOUSEWARMING: ["ឡើងផ្ទះថ្មី", "Housewarming"],
+  ENGAGEMENT: ["ភ្ជាប់ពាក្យ", "Engagement"],
+  BIRTHDAY: ["ខួបកំណើត", "Birthday"],
+  ANNIVERSARY: ["ខួបអនុស្សាវរីយ៍", "Anniversary"],
+  CORPORATE: ["កម្មវិធីក្រុមហ៊ុន", "Corporate"],
+  OTHER: ["ផ្សេងៗ", "Other"],
+};
+
+function resolveCardEventLabel(template, lang) {
+  const supported = Array.isArray(template?.supportedEventTypes)
+    ? template.supportedEventTypes.map((item) => String(item).toUpperCase())
+    : [];
+  if (!supported.length) return "";
+  if (supported.length >= 5) return lang === "en" ? "All Events" : "គ្រប់កម្មវិធី";
+  return supported
+    .slice(0, 2)
+    .map((key) => EVENT_LABELS[key]?.[lang === "en" ? 1 : 0] || key)
+    .join(" · ");
+}
+
 export default function PublicTemplateCard({
   template,
   lang,
@@ -29,6 +51,7 @@ export default function PublicTemplateCard({
     : template.isPremium
       ? copy("ប្រណីត", "Premium")
       : copy("ឥតគិតថ្លៃ", "Free");
+  const eventTag = resolveCardEventLabel(template, lang);
 
   return (
     <SpotlightCard as="article" className="kp-design-card tp-card" data-template={template.identity}>
@@ -62,6 +85,7 @@ export default function PublicTemplateCard({
         <div className="kp-design-meta-row">
           <p className="kp-design-category">{categoryLabel}</p>
           <div className="kp-design-tags">
+            {eventTag && <span className="tp-card-event-tag">{eventTag}</span>}
             {template.languageMode && (
               <span className="tp-card-lang-tag">
                 {template.languageMode === "BOTH" ? "KM + EN" : template.languageMode}

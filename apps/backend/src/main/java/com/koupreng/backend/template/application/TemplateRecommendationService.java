@@ -4,6 +4,7 @@ import com.koupreng.backend.invitation.domain.EventType;
 import com.koupreng.backend.shared.exception.ApiException;
 import com.koupreng.backend.template.api.dto.PublicTemplateResponse;
 import com.koupreng.backend.template.api.dto.TemplateRecommendationResponse;
+import com.koupreng.backend.template.domain.InvitationTemplate;
 import com.koupreng.backend.template.domain.TemplateCategory;
 import com.koupreng.backend.template.infrastructure.persistence.InvitationTemplateRepository;
 import org.springframework.http.HttpStatus;
@@ -34,12 +35,14 @@ public class TemplateRecommendationService {
                 .filter(t -> TemplateCatalogService.supportsLanguage(t, mode))
                 .filter(t -> price.equals("ALL") || (price.equals("PREMIUM") == (t.isPremium()
                         || t.getPrice() != null && t.getPrice().signum() > 0)))
+                .sorted(Comparator.comparingInt((InvitationTemplate t) -> category == null || category == t.getCategory() ? 100 : 0).reversed()
+                        .thenComparingInt(t -> t.getSupportedEventTypes().isEmpty() ? Integer.MAX_VALUE : t.getSupportedEventTypes().size())
+                        .thenComparing(InvitationTemplate::isFeatured, Comparator.reverseOrder())
+                        .thenComparingInt(InvitationTemplate::getSortOrder)
+                        .thenComparing(InvitationTemplate::getId))
                 .map(t -> new TemplateRecommendationResponse(PublicTemplateResponse.from(t),
                         category == null || category == t.getCategory() ? 100 : 0,
                         category == null || category == t.getCategory()))
-                .sorted(Comparator.comparingInt(TemplateRecommendationResponse::score).reversed()
-                        .thenComparing(r -> r.template().isFeatured(), Comparator.reverseOrder())
-                        .thenComparing(r -> r.template().getId()))
                 .toList();
     }
 

@@ -10,7 +10,7 @@ import { eventPath } from "@/features/events/workspace/eventRoutes";
 import { eventStatus } from "@/features/events/workspace/eventNavigationModel";
 import { EVENT_TYPES } from "@/features/events/onboarding/eventFields";
 import EventIdentityArtwork from '@/features/events/components/EventIdentityArtwork';
-import { CheckCircle2, Circle, ArrowRight, Eye, Palette, Users, ScanLine, Wallet, ChartColumn, CalendarDays, MapPin, Clock3, Send, QrCode, Heart, Sparkles, SlidersHorizontal, ChevronDown } from "lucide-react";
+import { CheckCircle2, Circle, ArrowRight, Eye, Palette, Users, ScanLine, Wallet, ChartColumn, CalendarDays, MapPin, Clock3, Send, QrCode, Heart, Sparkles, SlidersHorizontal, ChevronDown, Globe, Lock } from "lucide-react";
 import { formatLocalDate } from "@/shared/utils/localDate";
 import { loadServerDashboard, groupAmounts } from "./dashboardData";
 import { currencyAmounts } from "@/features/budget/currencyTotals";
@@ -167,6 +167,7 @@ export default function DashboardFeature() {
       venue: inv?.venueName || inv?.venue || inv?.location || "",
       slug: inv?.slug || "",
       status: inv?.status || (inv?.published ? "PUBLISHED" : "DRAFT"),
+      visibility: inv?.visibility || "PRIVATE",
       id: inv?.id || inv?.invitationId,
       guestTotal: totalGuestsCount,
       totalInvited,
@@ -298,9 +299,86 @@ export default function DashboardFeature() {
     }
   };
 
+  const missingPublishLabel = (inv) => {
+    if (!inv) return "";
+    const eventType = String(inv.eventType || "").toUpperCase();
+    if (!String(inv.title || "").trim()) return label("event title", "ចំណងជើងកម្មវិធី");
+    if (!eventType) return label("event type", "ប្រភេទកម្មវិធី");
+    if (!inv.eventDate) return label("event date", "កាលបរិច្ឆេទកម្មវិធី");
+    if (!inv.eventTime) return label("event time", "ម៉ោងកម្មវិធី");
+    if (!String(inv.venueName || "").trim()) return label("venue name", "ឈ្មោះទីតាំង");
+    if (!String(inv.venueAddress || "").trim()) return label("venue address", "អាសយដ្ឋានទីតាំង");
+    if (!String(inv.slug || "").trim()) return label("invitation link", "តំណធៀបអញ្ជើញ");
+    if (eventType === "WEDDING" || eventType === "ENGAGEMENT") {
+      if (!String(inv.groomName || "").trim()) return label("groom name", "ឈ្មោះកូនកំលោះ");
+      if (!String(inv.brideName || "").trim()) return label("bride name", "ឈ្មោះកូនក្រមុំ");
+    } else if (!String(inv.hostName || "").trim()) {
+      return label("host name", "ឈ្មោះម្ចាស់កម្មវិធី");
+    }
+    return "";
+  };
+
+  const handleVisibilityChange = async (nextVisibility) => {
+    if (!stats.id || publishing) return;
+    try {
+      setPublishing(true);
+      setActionError("");
+      let updated = await invitationService.updateVisibility(stats.id, nextVisibility);
+      let publishNotice = "";
+      if (nextVisibility === "PUBLIC" && stats.status !== "PUBLISHED") {
+        const missingField = missingPublishLabel({ ...invitation, ...updated });
+        if (missingField) {
+          publishNotice = label(
+            `Visibility set to Public. Add ${missingField} in Studio before publishing.`,
+            `បានប្ដូរទៅ Public ហើយ — សូមបន្ថែម "${missingField}" នៅស្ទូឌីយោ មុនចុចផ្សព្វផ្សាយ។`
+          );
+        } else {
+          try {
+            updated = await invitationService.publish(stats.id);
+          } catch (publishErr) {
+            publishNotice = label(
+              "Visibility set to Public. Complete required details in Studio before publishing.",
+              "បានប្ដូរទៅ Public ហើយ — សូមបំពេញព័ត៌មានកម្មវិធីឱ្យគ្រប់នៅស្ទូឌីយោ មុនចុចផ្សព្វផ្សាយ។"
+            );
+            if (publishErr?.response?.data?.message && !/Publish requirements missing/i.test(publishErr.response.data.message)) {
+              publishNotice = publishErr.response.data.message;
+            }
+          }
+        }
+      }
+      if (updated) {
+        workspace?.updateEvent(updated);
+        setState((prev) => ({
+          ...prev,
+          selectedInvitation: prev.selectedInvitation ? { ...prev.selectedInvitation, ...updated } : updated,
+          invitations: prev.invitations.map((item) =>
+            String(item.id || item.invitationId) === String(stats.id) ? { ...item, ...updated } : item
+          ),
+        }));
+      }
+      const localDraft = getDraft(stats.id) || (stats.slug ? getDraftBySlug(stats.slug) : null);
+      if (localDraft) {
+        saveDraft({
+          ...localDraft,
+          visibility: updated?.visibility || nextVisibility,
+          status: updated?.status || localDraft.status,
+          published: (updated?.status || localDraft.status) === "PUBLISHED",
+        });
+      }
+      if (publishNotice) setActionError(publishNotice);
+    } catch (err) {
+      setActionError(err?.response?.data?.message || err?.message || label("Failed to update visibility.", "មិនអាចផ្លាស់ប្តូរ Public/Private បានទេ។"));
+    } finally {
+      setPublishing(false);
+    }
+  };
+
   if (state.loading && !state.selectedInvitation) return <main className="dash-main pe-dashboard-page"><header className="dash-page-header"><h1>{text("title")}</h1></header><PageSkeleton layout="dashboard" /></main>;
   if (state.error && !state.selectedInvitation) return <main className="dash-main pe-dashboard-page"><ErrorState message={state.error} onRetry={() => loadData(selectedInvId)} /></main>;
   if (!stats.hasInvitation) return <main className="workspace-page"><h1>{text("title")}</h1><Link className="workspace-button primary" to="/app/events">{text("viewList")}</Link></main>;
+  const pendingPublishField = stats.status !== "PUBLISHED" ? missingPublishLabel(invitation) : "";
+  const isDraftPublicBlocked = stats.status !== "PUBLISHED" && stats.visibility === "PUBLIC";
+
   return <main className="dash-main pe-dashboard-page event-overview overview-command-center" aria-busy={state.loading}>
     {state.loading && <LoadingRegion label={label("Refreshing…", "កំពុងធ្វើបច្ចុប្បន្នភាព…")} />}
     {state.error && <ErrorState message={state.error} onRetry={() => loadData(selectedInvId)} />}
@@ -313,6 +391,11 @@ export default function DashboardFeature() {
       <div className="overview-hero-content">
         <div className="overview-event-labels">
           <span className={`event-status-pill badge-${publicationStatus.tone}`}>{publicationStatus.label}</span>
+          <span className={`overview-visibility-pill${stats.visibility === "PUBLIC" ? " is-public" : ""}`}>
+            {stats.visibility === "PUBLIC"
+              ? <><Globe size={12} aria-hidden="true" />{label("Public", "សាធារណៈ")}</>
+              : <><Lock size={12} aria-hidden="true" />{stats.visibility === "PASSWORD_PROTECTED" ? label("Password", "មានពាក្យសម្ងាត់") : label("Private", "ឯកជន")}</>}
+          </span>
           <span className="workspace-muted">{EVENT_TYPES.find(type => type[0] === invitation.eventType)?.[english ? 2 : 1]}</span>
         </div>
         <h1>{stats.title}</h1>
@@ -359,6 +442,46 @@ export default function DashboardFeature() {
             </Link>
           )}
         </div>
+        <div className="overview-visibility-bar" role="group" aria-label={label("Invitation visibility", "ភាពមើលឃើញធៀបអញ្ជើញ")}>
+          <button
+            type="button"
+            className={`overview-vis-btn${stats.visibility === "PUBLIC" ? " is-active" : ""}`}
+            aria-pressed={stats.visibility === "PUBLIC"}
+            disabled={publishing}
+            onClick={() => handleVisibilityChange("PUBLIC")}
+          >
+            <Globe size={14} aria-hidden="true" />
+            <span>{label("Public", "Public (សាធារណៈ)")}</span>
+          </button>
+          <button
+            type="button"
+            className={`overview-vis-btn${stats.visibility !== "PUBLIC" ? " is-active" : ""}`}
+            aria-pressed={stats.visibility !== "PUBLIC"}
+            disabled={publishing}
+            onClick={() => handleVisibilityChange("PRIVATE")}
+          >
+            <Lock size={14} aria-hidden="true" />
+            <span>{label("Private", "Private (ឯកជន)")}</span>
+          </button>
+        </div>
+        {isDraftPublicBlocked && (
+          <p className="overview-visibility-note">
+            <span>
+              {pendingPublishField
+                ? label(
+                    `Public link /w/${stats.slug || ""} is not live yet (still Draft — missing ${pendingPublishField}).`,
+                    `តំណ /w/${stats.slug || ""} មិនទាន់បើកបានទេ ព្រោះធៀបនៅជា «ព្រាង» (ខ្វះ៖ ${pendingPublishField})។`
+                  )
+                : label(
+                    `Public link /w/${stats.slug || ""} is not live yet until you publish.`,
+                    `តំណ /w/${stats.slug || ""} មិនទាន់បើកបានទេ រហូតដល់អ្នកចុច «ផ្សព្វផ្សាយ»។`
+                  )}
+            </span>{" "}
+            <Link to={eventPath(stats.id, "invitation")}>
+              {label("Complete & publish", "បំពេញ និងផ្សព្វផ្សាយ")}
+            </Link>
+          </p>
+        )}
         <details className="overview-publication-controls">
           <summary>
             <SlidersHorizontal size={14} aria-hidden="true" />

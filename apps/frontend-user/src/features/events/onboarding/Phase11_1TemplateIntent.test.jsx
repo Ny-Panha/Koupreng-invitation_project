@@ -91,9 +91,10 @@ describe("Phase 11.1 Template Intent & Paid Access Verification Truth", () => {
     renderWizard();
     await screen.findByText("Emerald Royal Luxe");
 
-    // The card shows "Get access (new tab)" link instead of Select button
-    const getAccessLink = await screen.findByRole("link", { name: "Get access (new tab)" });
+    // The card shows "Get access" link instead of Select button
+    const getAccessLink = await screen.findByRole("link", { name: "Get access" });
     expect(getAccessLink).toBeInTheDocument();
     expect(getAccessLink).toHaveAttribute("href", "/templates/42/checkout");
+    expect(getAccessLink).not.toHaveAttribute("target", "_blank");
   });
 });

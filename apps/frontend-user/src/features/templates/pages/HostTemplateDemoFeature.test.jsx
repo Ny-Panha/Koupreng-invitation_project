@@ -6,12 +6,17 @@ import HostTemplateDemoFeature from "./HostTemplateDemoFeature";
 vi.mock("../api/templateService", () => ({ templateService: { getPublic: vi.fn(), getPublicBySlug: vi.fn() } }));
 vi.mock("../experience/TemplateExperience", () => ({ default: ({ tpl, backLink }) => <main><h1>{tpl.code}</h1><a href={backLink}>Back</a></main> }));
 afterEach(cleanup);
-function show(id) { return render(<MemoryRouter initialEntries={[`/templates/browse/${id}`]}><Routes><Route path="/templates/browse/:id" element={<HostTemplateDemoFeature />} /></Routes></MemoryRouter>); }
+function show(id, query = "") { return render(<MemoryRouter initialEntries={[`/templates/browse/${id}${query}`]}><Routes><Route path="/templates/browse/:id" element={<HostTemplateDemoFeature />} /></Routes></MemoryRouter>); }
 it("resolves a neutral host preview from the backend on a cold page load", async () => {
   templateService.getPublicBySlug.mockResolvedValue({ id: 30, code: "event-essential", name: "Event Essential", price: 0, currency: "USD" });
   show("event-essential");
   expect(await screen.findByRole("heading", { name: "event-essential" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Back" })).toHaveAttribute("href", "/templates/browse");
+});
+it("links back to event setup when opened from onboarding Step 4", async () => {
+  templateService.getPublicBySlug.mockResolvedValue({ id: 30, code: "event-essential", name: "Event Essential", price: 0, currency: "USD" });
+  show("event-essential", "?returnTo=%2Fapp%2Fevents%2Fnew");
+  expect(await screen.findByRole("link", { name: "Back" })).toHaveAttribute("href", "/app/events/new");
 });
 it("shows recovery for an unknown host template without borrowing another template", async () => {
   templateService.getPublicBySlug.mockRejectedValue(new Error("Not found"));

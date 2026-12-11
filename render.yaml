@@ -15,6 +15,9 @@ projects:
             dockerfilePath: ./Dockerfile
             dockerContext: .
             healthCheckPath: /actuator/health/liveness
+            buildFilter:
+              paths:
+                - apps/backend/**
             envVars:
               - key: PORT
                 value: "8080"
@@ -48,6 +51,14 @@ projects:
                 sync: false
               - key: GOOGLE_CLIENT_IDS
                 sync: false
+              - key: STORAGE_PROVIDER
+                sync: false
+              - key: CLOUDINARY_CLOUD_NAME
+                sync: false
+              - key: CLOUDINARY_API_KEY
+                sync: false
+              - key: CLOUDINARY_API_SECRET
+                sync: false
 
           - type: web
             name: koupreng
@@ -55,6 +66,9 @@ projects:
             rootDir: apps/frontend-user
             buildCommand: npm ci && npm run build
             staticPublishPath: dist
+            buildFilter:
+              paths:
+                - apps/frontend-user/**
             envVars:
               - key: VITE_API_URL
                 value: /api
@@ -85,6 +99,9 @@ projects:
             rootDir: apps/frontend-admin
             buildCommand: npm ci && npm run build
             staticPublishPath: dist
+            buildFilter:
+              paths:
+                - apps/frontend-admin/**
             envVars:
               - key: VITE_API_URL
                 value: /api
@@ -110,6 +127,9 @@ projects:
             dockerfilePath: ./Dockerfile
             dockerContext: .
             healthCheckPath: /health
+            buildFilter:
+              paths:
+                - apps/telegram-bot/**
             envVars:
               - key: PORT
                 value: "8000"

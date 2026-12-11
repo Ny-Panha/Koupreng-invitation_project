@@ -812,10 +812,10 @@
 .pp-controls > *, .pp-navigation { pointer-events: auto; }
 .pp-music { position: relative; display: flex; align-items: center; gap: .26rem; }
 .pp-controls-end { display: flex; gap: .35rem; margin-inline-start: auto; }
-.pp-controls :is(button, summary), .pp-navigation > button, .pp-menu button {
+.pp-controls :is(button, summary, .pp-back-link), .pp-navigation > button, .pp-menu button {
   display: inline-flex; justify-content: center; align-items: center; min-width: 44px; min-height: 44px;
   gap: .35rem; padding: .38rem .65rem; border: 1px solid #be8c9e; border-radius: 2rem;
-  background: #fff5f0f5; color: var(--pp-wine); cursor: pointer;
+  background: #fff5f0f5; color: var(--pp-wine); cursor: pointer; text-decoration: none;
   font: 650 .86rem/1.4 var(--creative-font-kantumruy-pro);
 }
 .pp-controls .pp-controls-end > button { width: 3.85rem; height: 44px; }

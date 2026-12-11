@@ -447,6 +447,38 @@ class InvitationServiceTests {
         return request;
     }
 
+    @Test
+    void updateVisibilityAllowsOwnerToTogglePublicAndPrivateAndClearsPasscode() {
+        Fixture fixture = fixture();
+        UserInvitation invitation = validInvitation(fixture.owner);
+        invitation.setVisibility(InvitationVisibility.PASSWORD_PROTECTED);
+        invitation.setAccessPassword("encoded-secret");
+        when(fixture.invitationRepository.findByIdAndDeletedFalse(10L)).thenReturn(Optional.of(invitation));
+        when(fixture.invitationRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+
+        InvitationResponse publicRes = fixture.service.updateVisibility(fixture.authentication, 10L, "PUBLIC");
+        assertEquals(InvitationVisibility.PUBLIC, publicRes.getVisibility());
+        assertNull(invitation.getAccessPassword());
+
+        InvitationResponse privateRes = fixture.service.updateVisibility(fixture.authentication, 10L, "PRIVATE");
+        assertEquals(InvitationVisibility.PRIVATE, privateRes.getVisibility());
+    }
+
+    @Test
+    void updateVisibilityRejectsPasswordProtectedOrInvalidValue() {
+        Fixture fixture = fixture();
+        UserInvitation invitation = validInvitation(fixture.owner);
+        when(fixture.invitationRepository.findByIdAndDeletedFalse(10L)).thenReturn(Optional.of(invitation));
+
+        ApiException pwEx = assertThrows(ApiException.class,
+                () -> fixture.service.updateVisibility(fixture.authentication, 10L, "PASSWORD_PROTECTED"));
+        assertEquals(HttpStatus.BAD_REQUEST, pwEx.getStatus());
+
+        ApiException badEx = assertThrows(ApiException.class,
+                () -> fixture.service.updateVisibility(fixture.authentication, 10L, "EVERYONE"));
+        assertEquals(HttpStatus.BAD_REQUEST, badEx.getStatus());
+    }
+
     private UserInvitation invitation(AppUser owner) {
         UserInvitation invitation = new UserInvitation();
         invitation.setId(10L);

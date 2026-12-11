@@ -58,6 +58,16 @@ export const invitationService = {
     if (isLocalDraftId(id)) return Promise.resolve(getDraft(id));
     return api.patch(`/v1/invitations/${id}/unpublish`).then(unwrap);
   },
+  updateVisibility: (id, visibility) => {
+    if (isLocalDraftId(id)) {
+      const existing = getDraft(id);
+      if (!existing) return Promise.resolve(null);
+      const next = { ...existing, visibility };
+      saveDraft(next);
+      return Promise.resolve(next);
+    }
+    return api.patch(`/v1/invitations/${id}/visibility`, { visibility }).then(unwrap);
+  },
   preview: (id) => {
     if (isLocalDraftId(id)) return Promise.resolve(getDraft(id));
     return api.get(`/v1/invitations/${id}/preview`).then(unwrap);

@@ -33,6 +33,7 @@ function VerifiedWorkspace({ eventId }) {
   const currentModuleRef = useRef(currentModule);
   useEffect(() => { currentModuleRef.current = currentModule; }, [currentModule]);
   const focusedStudio = currentModule === "invitation";
+  const isPreview = currentModule === "preview";
   const overlay = !navigation.desktop || focusedStudio;
 
   useEffect(() => { setMobileDrawerOpen(false); }, [location.pathname, overlay]);
@@ -155,11 +156,11 @@ function VerifiedWorkspace({ eventId }) {
     openNavigation: () => setMobileDrawerOpen(true), navigationOpen: mobileDrawerOpen,
     registerNavigationTrigger,
   }}>
-    <div className={`event-workspace${navigation.collapsed ? " is-collapsed" : ""}${navigation.manual ? " has-nav-preference" : ""}${focusedStudio ? " is-studio" : ""}`}>
+    <div className={`event-workspace${navigation.collapsed ? " is-collapsed" : ""}${navigation.manual ? " has-nav-preference" : ""}${focusedStudio ? " is-studio" : ""}${isPreview ? " is-preview" : ""}`}>
       {!focusedStudio && <a className="event-skip-link" href="#event-module-content">{en ? "Skip to event content" : "ទៅមាតិកាកម្មវិធី"}</a>}
       {!overlay && <aside className="event-workspace-sidebar"><EventNavigation {...navProps} /></aside>}
       <div className="event-workspace-main" ref={mainPanel}>
-        {!focusedStudio && <header className="event-route-context" role="presentation"><nav className="event-breadcrumb" aria-label={en ? 'Event breadcrumb' : 'ទីតាំងកម្មវិធី'}>
+        {!focusedStudio && !isPreview && <header className="event-route-context" role="presentation"><nav className="event-breadcrumb" aria-label={en ? 'Event breadcrumb' : 'ទីតាំងកម្មវិធី'}>
           <Link className="event-breadcrumb-home" aria-label={en ? 'My Events' : 'កម្មវិធីរបស់ខ្ញុំ'} to="/app/events"><CalendarDays size={17} aria-hidden="true" /><span>{en ? 'My Events' : 'កម្មវិធីរបស់ខ្ញុំ'}</span></Link><ChevronRight className="event-breadcrumb-separator" size={14} aria-hidden="true" />
           {currentModule ? <><Link className="event-breadcrumb-event" title={state.event.title} to={eventPath(eventId)}>{state.event.title}</Link><ChevronRight className="event-breadcrumb-separator" size={14} aria-hidden="true" /><span className="event-breadcrumb-current" aria-current="page"><ActiveIcon size={16} aria-hidden="true" />{activeModuleLabel}</span></> : <span className="event-breadcrumb-event" aria-current="page" title={state.event.title}>{state.event.title}</span>}
         </nav>

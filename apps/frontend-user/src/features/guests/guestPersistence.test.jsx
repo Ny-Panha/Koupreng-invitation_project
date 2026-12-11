@@ -199,4 +199,19 @@ describe("guest persistence after refresh", () => {
     expect(listManualGuests("wed-1")).toEqual([]);
     expect(page.result.current.guests).toEqual([expect.objectContaining({ id: 7, name: "Original guest" })]);
   });
+
+  it("skips delivery markShared on unpublished server drafts instead of triggering a 400 error", async () => {
+    invitationService.listMine.mockResolvedValue([{ id: 42, slug: "our-day", status: "DRAFT" }]);
+    guestService.listByInvitation.mockResolvedValue([{ id: 7, guestName: "Draft guest", sendStatus: "PENDING" }]);
+    const page = await openGuestPage();
+
+    let marked;
+    await act(async () => {
+      marked = await page.result.current.mutations.markGuestAsSent(page.result.current.guests[0]);
+    });
+
+    expect(marked).toBe(false);
+    expect(deliveryService.markShared).not.toHaveBeenCalled();
+    expect(page.result.current.mutations.error).toMatch(/ផ្សព្វផ្សាយ/);
+  });
 });

@@ -178,6 +178,71 @@
 .dash-wrapper .overview-command-center .overview-event-meta { color: var(--ui-theme-muted); font-size: .875rem; }
 .dash-wrapper .overview-command-center .overview-event-meta svg { color: var(--ui-theme-gold); }
 .dash-wrapper .overview-command-center .overview-actions { display: flex; flex-flow: row wrap; align-items: center; gap: 8px; }
+.overview-visibility-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 650;
+  border: 1px solid var(--ui-theme-border);
+  background: var(--ui-theme-subtle);
+  color: var(--ui-theme-muted);
+}
+.overview-visibility-pill.is-public {
+  background: var(--ui-theme-success-soft, #e8f5e9);
+  border-color: color-mix(in srgb, var(--ui-theme-success, #166534) 32%, transparent);
+  color: var(--ui-theme-success, #166534);
+}
+.overview-visibility-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  padding: 4px;
+  border: 1px solid var(--ui-theme-border);
+  border-radius: 12px;
+  background: var(--ui-theme-subtle);
+}
+.overview-vis-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ui-theme-muted);
+  font: 600 13px/1.4 var(--ui-font);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+.overview-vis-btn:hover:not(:disabled) {
+  color: var(--ui-theme-ink);
+}
+.overview-vis-btn.is-active {
+  background: var(--ui-theme-action, #1c3a32);
+  color: var(--ui-theme-on-action, #ffffff);
+  box-shadow: 0 2px 6px rgba(16, 35, 28, 0.16);
+}
+.overview-vis-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.overview-visibility-note {
+  margin: 8px 0 2px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ui-theme-warning, #92400e);
+}
+.overview-visibility-note a {
+  color: var(--ui-theme-action, #1c3a32);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .dash-wrapper .overview-command-center .overview-actions .workspace-button { min-height: 44px; width: auto; }
 .dash-wrapper .overview-command-center .overview-actions .workspace-button:not(.primary) {
   background: var(--ui-theme-surface);

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { IoArrowBackOutline, IoLockClosedOutline, IoQrCodeOutline, IoShieldCheckmarkOutline } from "react-icons/io5";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import { packagePrice } from "../marketing/model/packagePresentation";
@@ -14,7 +14,12 @@ import "./PaymentPages.css";
 
 export default function TemplateCheckoutPage() {
   const navigate = useNavigate();
+  const location = useLocation();
   const lang = useLanguageStore(state => state.lang);
+  const returnToCandidate = location.state?.returnTo;
+  const backTo = typeof returnToCandidate === "string" && returnToCandidate.startsWith("/") && !returnToCandidate.startsWith("//")
+    ? returnToCandidate
+    : "/templates";
   const copy = useCallback((kh, en) => lang === "en" ? en : kh, [lang]);
   const { templateId = KEEP_TEMPLATE_CODE } = useParams();
   const [catalogList, setCatalogList] = useState([]);
@@ -141,7 +146,7 @@ export default function TemplateCheckoutPage() {
   return <div className="checkout-theme-wrapper">
     <div className="checkout-bg" style={{backgroundImage:`url(${heroBg})`}} aria-hidden="true"><div className="checkout-overlay"/></div>
     <section className="checkout-main-container" aria-busy={creating || catalogLoading}>
-      <nav className="checkout-nav-bar" aria-label={copy("ជម្រើសការទូទាត់", "Checkout navigation")}><Link className="checkout-back-btn" to="/templates"><IoArrowBackOutline aria-hidden="true"/>{copy("ត្រឡប់ទៅគំរូ", "Back to designs")}</Link><Link to="/app/payments">{copy("ប្រវត្តិការទូទាត់", "Payment history")}</Link></nav>
+      <nav className="checkout-nav-bar" aria-label={copy("ជម្រើសការទូទាត់", "Checkout navigation")}><Link className="checkout-back-btn" to={backTo}><IoArrowBackOutline aria-hidden="true"/>{backTo === "/app/events/new" ? copy("ត្រឡប់ទៅបង្កើតកម្មវិធី", "Back to event setup") : copy("ត្រឡប់ទៅគំរូ", "Back to designs")}</Link><Link to="/app/payments">{copy("ប្រវត្តិការទូទាត់", "Payment history")}</Link></nav>
       <header className="checkout-header"><p className="checkout-kicker">{copy("សិទ្ធិប្រើគំរូ", "Template access")}</p><h1 className="checkout-title">{copy("ពិនិត្យមុនទូទាត់", "Review your template order")}</h1><p className="checkout-subtitle">{copy("ពិនិត្យគំរូ តម្លៃ និងរូបិយប័ណ្ណ។ ការបញ្ជាទិញនឹងត្រូវបង្កើតមុនបង្ហាញតំណទូទាត់។", "Check the design, amount and currency. Your order is created before its payment link is shown.")}</p></header>
       {error && (
         <div className="checkout-alert-error" role="alert">

@@ -40,6 +40,7 @@ public class TemplateCatalogController {
     @GetMapping("/browse")
     public ResponseEntity<ApiResponse<PublicTemplateBrowseResponse>> browseTemplates(
             @RequestParam(required = false) String q,
+            @RequestParam(required = false) String eventType,
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String tier,
             @RequestParam(required = false) String lang,
@@ -51,7 +52,7 @@ public class TemplateCatalogController {
         return withCatalogHeaders(ResponseEntity.ok())
                 .body(ApiResponse.success(
                         "Templates catalog fetched successfully",
-                        templateCatalogService.browseActiveTemplates(q, category, tier, lang, featured, sort, page, size)
+                        templateCatalogService.browseActiveTemplates(q, eventType, category, tier, lang, featured, sort, page, size)
                 ));
     }
 

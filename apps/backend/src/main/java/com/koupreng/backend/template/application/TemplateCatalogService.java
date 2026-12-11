@@ -1,5 +1,6 @@
 package com.koupreng.backend.template.application;
 
+import com.koupreng.backend.invitation.domain.EventType;
 import com.koupreng.backend.shared.exception.ApiException;
 import com.koupreng.backend.template.api.dto.PublicTemplateBrowseResponse;
 import com.koupreng.backend.template.api.dto.PublicTemplateResponse;
@@ -101,6 +102,21 @@ public class TemplateCatalogService {
             int page,
             int size
     ) {
+        return browseActiveTemplates(q, null, category, tier, lang, featured, sort, page, size);
+    }
+
+    @Transactional(readOnly = true)
+    public PublicTemplateBrowseResponse browseActiveTemplates(
+            String q,
+            String eventType,
+            String category,
+            String tier,
+            String lang,
+            Boolean featured,
+            String sort,
+            int page,
+            int size
+    ) {
         int safePage = Math.max(0, page);
         int safeSize = Math.min(48, Math.max(1, size));
 
@@ -116,6 +132,7 @@ public class TemplateCatalogService {
         long featuredAll = eligible.stream().filter(InvitationTemplate::isFeatured).count();
 
         String normalizedQ = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
+        EventType parsedEventType = parseEventType(eventType);
         String rawCategory = category == null ? "ALL" : category.trim().toUpperCase(Locale.ROOT);
         String normalizedCategory = "ANCIENT".equals(rawCategory) ? "TRADITIONAL" : rawCategory;
         String normalizedTier = tier == null ? "ALL" : tier.trim().toUpperCase(Locale.ROOT);
@@ -124,6 +141,7 @@ public class TemplateCatalogService {
 
         List<InvitationTemplate> filtered = eligible.stream()
                 .filter(t -> featured == null || t.isFeatured() == featured)
+                .filter(t -> supportsEventType(t, parsedEventType))
                 .filter(t -> "ALL".equals(normalizedCategory)
                         || (t.getCategory() != null && normalizedCategory.equals(t.getCategory().name())))
                 .filter(t -> "ALL".equals(normalizedTier)
@@ -131,7 +149,7 @@ public class TemplateCatalogService {
                         || ("PREMIUM".equals(normalizedTier) && isTierPremium(t)))
                 .filter(t -> supportsLanguage(t, normalizedLang))
                 .filter(t -> matchesQuery(t, normalizedQ))
-                .sorted(buildComparator(normalizedSort))
+                .sorted(buildComparator(normalizedSort, parsedEventType))
                 .toList();
 
         long totalMatched = filtered.size();
@@ -205,15 +223,44 @@ public class TemplateCatalogService {
         return source != null && source.toLowerCase(Locale.ROOT).contains(query);
     }
 
-    private static Comparator<InvitationTemplate> buildComparator(String sort) {
+    private static EventType parseEventType(String eventType) {
+        if (eventType == null || eventType.isBlank()) return null;
+        String normalized = eventType.trim().toUpperCase(Locale.ROOT);
+        if ("ALL".equals(normalized)) return null;
+        try {
+            return EventType.valueOf(normalized);
+        } catch (IllegalArgumentException ex) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid eventType");
+        }
+    }
+
+    private static boolean supportsEventType(InvitationTemplate template, EventType eventType) {
+        if (eventType == null) return true;
+        Set<EventType> supported = template.getSupportedEventTypes();
+        if (supported == null || supported.isEmpty()) {
+            String code = template.getCode() == null ? "" : template.getCode().toLowerCase(Locale.ROOT);
+            return eventType == EventType.WEDDING || !code.contains("wedding");
+        }
+        return supported.contains(eventType);
+    }
+
+    private static Comparator<InvitationTemplate> buildComparator(String sort, EventType eventType) {
         return switch (sort) {
             case "newest" -> Comparator.comparing(InvitationTemplate::getCreatedAt, Comparator.nullsLast(Comparator.reverseOrder()));
             case "name-asc" -> Comparator.comparing(t -> t.getName() == null ? "" : t.getName(), String.CASE_INSENSITIVE_ORDER);
             case "name-desc" -> Comparator.<InvitationTemplate, String>comparing(
                     t -> t.getName() == null ? "" : t.getName(), String.CASE_INSENSITIVE_ORDER).reversed();
-            default -> Comparator.comparing(InvitationTemplate::isFeatured).reversed()
-                    .thenComparing(t -> t.getSortOrder() == null ? 0 : t.getSortOrder())
-                    .thenComparing(InvitationTemplate::getCreatedAt, Comparator.nullsLast(Comparator.reverseOrder()));
+            default -> {
+                Comparator<InvitationTemplate> curated = Comparator.comparing(InvitationTemplate::isFeatured).reversed()
+                        .thenComparing(t -> t.getSortOrder() == null ? 0 : t.getSortOrder())
+                        .thenComparing(InvitationTemplate::getCreatedAt, Comparator.nullsLast(Comparator.reverseOrder()));
+                if (eventType == null) yield curated;
+                yield Comparator.<InvitationTemplate>comparingInt(t -> {
+                            Set<EventType> supported = t.getSupportedEventTypes();
+                            return (supported == null || supported.isEmpty()) ? Integer.MAX_VALUE : supported.size();
+                        })
+                        .thenComparing(curated);
+            }
         };
     }
 }
