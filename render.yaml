@@ -59,6 +59,10 @@ projects:
                 sync: false
               - key: CLOUDINARY_API_SECRET
                 sync: false
+              - key: RESEND_API_KEY
+                sync: false
+              - key: RESEND_FROM_EMAIL
+                sync: false
 
           - type: web
             name: koupreng
