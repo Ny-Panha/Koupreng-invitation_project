@@ -30,6 +30,8 @@ public interface AppUserRepository extends JpaRepository<AppUser, Long> {
 
     long countByRole(Role role);
 
+    List<AppUser> findByRole(Role role);
+
     long countByStatus(String status);
 
     List<AppUser> findAllByOrderByCreatedAtDesc();
