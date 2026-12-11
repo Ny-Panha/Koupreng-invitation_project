@@ -34,7 +34,7 @@ projects:
               - key: ADMIN_PAYMENT_SECRET
                 generateValue: true
               - key: RATE_LIMIT_BACKEND
-                value: memory
+                value: redis
               - key: HTTPS_REQUIRED
                 value: "true"
               - key: CLIENT_ADDRESS_FORWARDED_HEADERS_ENABLED
