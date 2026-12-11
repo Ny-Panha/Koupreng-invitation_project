@@ -171,9 +171,16 @@ public class AccountService {
     }
 
     private boolean isMailConfigured() {
-        return mailSenderProvider.getIfAvailable() != null
-                && environment.getProperty("spring.mail.host") != null
-                && !environment.getProperty("spring.mail.host", "").isBlank();
+        if (mailSenderProvider.getIfAvailable() == null) {
+            return false;
+        }
+        String resendKey = environment.getProperty("app.mail.resend.api-key",
+                environment.getProperty("RESEND_API_KEY", ""));
+        if (resendKey != null && !resendKey.isBlank()) {
+            return true;
+        }
+        String mailHost = environment.getProperty("spring.mail.host", "");
+        return mailHost != null && !mailHost.isBlank();
     }
 
     private boolean isProductionProfile() {
