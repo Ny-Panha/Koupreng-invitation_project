@@ -7,6 +7,7 @@ import com.koupreng.backend.payment.infrastructure.webhook.PaymentWebhookWorker;
 import com.koupreng.backend.subscription.api.dto.TelegramDetectSubscriptionPaymentRequest;
 import com.koupreng.backend.subscription.application.SubscriptionService;
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -21,7 +22,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -186,8 +187,9 @@ class KouprengPayMySqlTests {
     }
 
     @ParameterizedTest
-    @ValueSource(booleans = {true, false})
-    void directTelegramAlertUnlocksOnlyTheOrderWithItsMatchingBankReference(boolean isSubscription) throws Exception {
+    @CsvSource({"true, 0", "false, 0", "true, 360", "false, 360"})
+    void directTelegramAlertUnlocksOnlyTheOrderWithItsMatchingBankReference(boolean isSubscription, int deliveryDelaySeconds)
+            throws Exception {
         String buyer = login("USER");
         String samePriceBuyer = login("USER");
         long plan = basicPlan();
@@ -201,7 +203,12 @@ class KouprengPayMySqlTests {
         String reference = first.path("paymentNote").asText();
         String amount = first.path("amount").asText();
         assertThat(reference).startsWith("KPR-" + code);
-        Instant sent = Instant.now();
+        Instant sent = Instant.now().minusSeconds(deliveryDelaySeconds);
+        if (deliveryDelaySeconds > 0) {
+            String backdateOrder = isSubscription ? "UPDATE subscriptions SET created_at=? WHERE order_code=?"
+                    : "UPDATE template_payment_orders SET created_at=? WHERE order_code=?";
+            assertThat(db.update(backdateOrder, Timestamp.from(sent.minusSeconds(60)), code)).isEqualTo(1);
+        }
         String time = sent.atZone(ZoneId.of("Asia/Phnom_Penh"))
                 .format(DateTimeFormatter.ofPattern("MMM d, h:mm a", Locale.ENGLISH));
         String transaction = String.valueOf(System.nanoTime() & Long.MAX_VALUE);

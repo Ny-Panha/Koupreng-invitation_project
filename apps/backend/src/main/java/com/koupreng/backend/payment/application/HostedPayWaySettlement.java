@@ -74,6 +74,7 @@ public class HostedPayWaySettlement {
     @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public SubscriptionPaymentDetectionResponse process(String code, TelegramDetectSubscriptionPaymentRequest request) {
         Instant now = Instant.now();
+        // Check the bank time against the original post time. A retry can arrive later while the order is still open.
         var alert = PayWaySubscriptionAlert.parseEvidence(request.getRawMessage(), request.getMerchantMessageAt(), now)
                 .filter(parsed -> request.getRemark().equals(parsed.reference()))
                 .filter(parsed -> code.equals(request.getDetectedOrderCode()))
@@ -87,7 +88,6 @@ public class HostedPayWaySettlement {
         boolean eligible = checkout.telegramAutoSettlement()
                 && HostedAbaCheckout.MERCHANT.equalsIgnoreCase(alert.merchant())
                 && HostedAbaCheckout.CURRENCY.equals(alert.currency())
-                && !request.getMerchantMessageAt().plusSeconds(300).isBefore(now)
                 && intents.find(code).map(intent -> intent.fingerprint().equals(fingerprint(alert))).orElse(true)
                 && (subscription ? subscriptionOrders.findForUpdateByOrderCode(code).isPresent()
                     : templateOrders.findForUpdateByOrderCode(code).isPresent());
