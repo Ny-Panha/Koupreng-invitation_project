@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, Download, Printer, QrCode, Share2 } from 'lucide-react';
+import { Download, QrCode, Share2 } from 'lucide-react';
 import { copyText } from '@/features/guests/model/guestMappers';
 import { useLanguageStore } from '@/stores/useLanguageStore';
 import { isInAppBrowser } from '@/shared/telegram/telegramWebApp';
@@ -14,7 +14,6 @@ export default function TicketActions({ ticket, ready, languageMode }) {
   const inFlight = useRef(false);
   const [failed, setFailed] = useState(false);
   const [message, setMessage] = useState('');
-  const [copiedLink, setCopiedLink] = useState(false);
   const [fallbackImageUrl, setFallbackImageUrl] = useState('');
   const inAppBrowser = isInAppBrowser();
 
@@ -68,35 +67,31 @@ export default function TicketActions({ ticket, ready, languageMode }) {
     return true;
   }
 
-  async function renderTicketFile(scale = 2) {
+  async function renderTicketFile(scale = 3) {
     const canvas = document.createElement('canvas');
     await renderTicket(canvas, { ...ticket, languageMode: ticket.languageMode || languageMode || uiLanguage }, scale);
     const filename = buildTicketFilename(ticket, 'ticket');
     return new File([await ticketBlob(canvas)], filename, { type: 'image/png' });
   }
 
-  async function downloadTicket(scale = 2) {
-    const png = await renderTicketFile(scale);
+  async function downloadTicket() {
+    const png = await renderTicketFile(3);
     if (triggerBlobDownload(png)) {
-      setMessage(
-        en
-          ? `Ticket downloaded (${600 * scale} × ${900 * scale}px PNG)`
-          : `បានទាញយកសំបុត្ររួចរាល់ (${600 * scale} × ${900 * scale}px)`
-      );
+      setMessage(en ? 'Ticket downloaded (1173 × 2016 PNG)' : 'បានទាញយកសំបុត្ររួចរាល់');
     }
   }
 
   async function downloadQrOnly() {
     const qrFile = await createStandaloneQrPngFile(ticket);
     if (triggerBlobDownload(qrFile)) {
-      setMessage(en ? 'QR code downloaded (PNG)' : 'បានទាញយករូបភាព QR រួចរាល់ (PNG)');
+      setMessage(en ? 'QR code downloaded' : 'បានទាញយក QR រួចរាល់');
     }
   }
 
   async function shareTicket() {
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
-        const png = await renderTicketFile(2);
+        const png = await renderTicketFile(3);
         if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [png] })) {
           await navigator.share({
             files: [png],
@@ -122,30 +117,11 @@ export default function TicketActions({ ticket, ready, languageMode }) {
     }
 
     if (ticket.invitationUrl && (await copyText(ticket.invitationUrl))) {
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2400);
-      setMessage(
-        en
-          ? 'Personalized link copied. You can also download the PNG ticket above.'
-          : 'បានចម្លងតំណសំបុត្រអញ្ជើញ។ លោកអ្នកក៏អាចទាញយកសំបុត្រ PNG ផងដែរ។'
-      );
+      setMessage(en ? 'Invitation link copied' : 'បានចម្លងតំណសំបុត្រអញ្ជើញរួចរាល់');
       return;
     }
 
-    await downloadTicket(2);
-  }
-
-  async function handleCopyLink() {
-    if (!(await copyText(ticket.invitationUrl))) {
-      throw new Error(
-        en
-          ? 'Copy is unavailable. Please download the ticket to share it.'
-          : 'មិនអាចចម្លងបានទេ។ សូមទាញយកសំបុត្រដើម្បីចែករំលែក។'
-      );
-    }
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2400);
-    setMessage(en ? 'Invitation link copied' : 'បានចម្លងតំណសំបុត្រអញ្ជើញ');
+    await downloadTicket();
   }
 
   return (
@@ -155,9 +131,9 @@ export default function TicketActions({ ticket, ready, languageMode }) {
           type="button"
           className="ticket-btn ticket-btn--gold"
           disabled={!ready || busy}
-          onClick={() => perform('download-ticket', () => downloadTicket(2))}
+          onClick={() => perform('download-ticket', downloadTicket)}
         >
-          <Download size={18} aria-hidden="true" />
+          <Download size={18} strokeWidth={1.85} aria-hidden="true" />
           <span>
             {activeAction === 'download-ticket'
               ? en
@@ -175,14 +151,14 @@ export default function TicketActions({ ticket, ready, languageMode }) {
           disabled={!ready || busy}
           onClick={() => perform('share-ticket', shareTicket)}
         >
-          <Share2 size={18} aria-hidden="true" />
+          <Share2 size={17} strokeWidth={1.85} aria-hidden="true" />
           <span>
             {activeAction === 'share-ticket'
               ? en
                 ? 'Sharing…'
                 : 'កំពុងចែករំលែក…'
               : en
-                ? 'Share Ticket'
+                ? 'Share'
                 : 'ចែករំលែក'}
           </span>
         </button>
@@ -194,7 +170,7 @@ export default function TicketActions({ ticket, ready, languageMode }) {
         disabled={!ready || busy}
         onClick={() => perform('download-qr', downloadQrOnly)}
       >
-        <QrCode size={18} aria-hidden="true" />
+        <QrCode size={17} strokeWidth={1.85} aria-hidden="true" />
         <span>
           {activeAction === 'download-qr'
             ? en
@@ -205,49 +181,6 @@ export default function TicketActions({ ticket, ready, languageMode }) {
               : 'ទាញយកតែ QR'}
         </span>
       </button>
-
-      <div className="ticket-actions-utility-row">
-        <button
-          type="button"
-          className="ticket-btn-subtle"
-          disabled={!ready || busy}
-          onClick={() => window.print?.()}
-        >
-          <Printer size={15} aria-hidden="true" />
-          <span>{en ? 'Print / PDF' : 'បោះពុម្ព / PDF'}</span>
-        </button>
-
-        <button
-          type="button"
-          className="ticket-btn-subtle"
-          disabled={busy || !ticket.invitationUrl}
-          onClick={() => perform('copy-link', handleCopyLink)}
-        >
-          {copiedLink ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-          <span>{en ? 'Copy invitation link' : 'ចម្លងតំណសំបុត្រអញ្ជើញ'}</span>
-        </button>
-
-        <button
-          type="button"
-          className="ticket-btn-subtle"
-          disabled={!ready || busy}
-          onClick={() => perform('download-3x', () => downloadTicket(3))}
-        >
-          <span>{en ? 'Ultra HD · 3×' : 'ច្បាស់ខ្លាំង · 3×'}</span>
-        </button>
-
-        {ticket.kind !== 'GUEST' && ticket.invitationUrl && (
-          <a
-            className="ticket-btn-subtle"
-            href={`https://t.me/share/url?url=${encodeURIComponent(ticket.invitationUrl)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            referrerPolicy="no-referrer"
-          >
-            Telegram
-          </a>
-        )}
-      </div>
 
       {fallbackImageUrl && (
         <div className="ticket-fallback-card">
@@ -268,23 +201,15 @@ export default function TicketActions({ ticket, ready, languageMode }) {
         </div>
       )}
 
-      <p className="ticket-security-note">
-        {ticket.kind === 'GUEST'
-          ? en
-            ? 'Share this personal ticket only with its invited guest.'
-            : 'សំបុត្រ និងកូដ QR នេះសម្រាប់ផ្ញើជូនភ្ញៀវម្ចាស់ឈ្មោះនេះតែប៉ុណ្ណោះ។'
-          : en
-            ? 'This QR opens the general event invitation. Use a personal ticket for guest check-in.'
-            : 'QR នេះបើកធៀបអញ្ជើញទូទៅ។ សូមប្រើសំបុត្រភ្ញៀវផ្ទាល់ខ្លួនសម្រាប់ស្កេនចូលពិធី។'}
-      </p>
-
-      <p
-        className={`ticket-status-msg ${failed ? 'is-error' : ''}`}
-        role={failed ? 'alert' : 'status'}
-        aria-live={failed ? 'assertive' : 'polite'}
-      >
-        {busy ? (en ? 'Preparing…' : 'កំពុងរៀបចំ…') : message}
-      </p>
+      {(busy || message) && (
+        <p
+          className={`ticket-status-msg ${failed ? 'is-error' : ''}`}
+          role={failed ? 'alert' : 'status'}
+          aria-live={failed ? 'assertive' : 'polite'}
+        >
+          {busy ? (en ? 'Preparing…' : 'កំពុងរៀបចំ…') : message}
+        </p>
+      )}
     </div>
   );
 }

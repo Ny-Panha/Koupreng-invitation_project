@@ -55,8 +55,8 @@ describe('Koupreng V7.1 Digital Ticket & Guest Details Regression', () => {
     expect(normalized.qrPosition).toBe('BOTTOM');
 
     const palette = resolveTicketPalette(normalized);
-    expect(palette.primary).toBe('#17372d');
-    expect(palette.paper).toBe('#fffcf7');
+    expect(palette.primary).toBe('#292622');
+    expect(palette.paper).toBe('#ffffff');
   });
 
   it('ignores stale TicketModal async responses during rapid guest switching and supports retry on failure', async () => {

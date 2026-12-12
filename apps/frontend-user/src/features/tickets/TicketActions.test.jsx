@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { copyText } from '@/features/guests/model/guestMappers';
 import TicketActions from './TicketActions';
 import PublicTicketAccess from './PublicTicketAccess';
 import { createStandaloneQrPngFile } from './ticketFormat';
@@ -27,17 +28,47 @@ afterEach(() => {
 });
 
 describe('Phase 16 Ticket & In-App Browser Controls', () => {
-  it('hides public Telegram share for personal GUEST tickets while keeping it for GENERAL tickets', () => {
-    const guestTicket = { kind: 'GUEST', invitationUrl: 'https://example.test/i/wed?token=secret-1' };
-    const { rerender } = render(<TicketActions ticket={guestTicket} ready={true} languageMode="EN" />);
+  it('renders only the 3 reference actions and falls back to clipboard copy on Share when Web Share is unavailable', async () => {
+    const guestTicket = { kind: 'GUEST', guestName: 'Sokha', invitationUrl: 'https://example.test/i/wed?token=secret-1' };
+    render(<TicketActions ticket={guestTicket} ready={true} languageMode="EN" />);
+
     expect(screen.queryByRole('link', { name: 'Telegram' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Copy invitation link' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Print / PDF' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Copy invitation link' })).toBeNull();
+
+    const buttons = screen.getAllByRole('button');
+    expect(buttons).toHaveLength(3);
     expect(screen.getByRole('button', { name: 'Download Ticket' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Share Ticket' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Share' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Download QR Only' })).toBeInTheDocument();
 
-    rerender(<TicketActions ticket={{ kind: 'GENERAL', invitationUrl: 'https://example.test/i/wed' }} ready={true} languageMode="EN" />);
-    expect(screen.getByRole('link', { name: 'Telegram' })).toHaveAttribute('href', expect.stringContaining('https://t.me/share/url'));
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+    await waitFor(() => {
+      expect(copyText).toHaveBeenCalledWith('https://example.test/i/wed?token=secret-1');
+      expect(screen.getByRole('status')).toHaveTextContent('Invitation link copied');
+    });
+  });
+
+  it('treats native share cancellation (AbortError) gracefully without showing an error alert', async () => {
+    const abortErr = Object.assign(new Error('Share canceled'), { name: 'AbortError' });
+    const originalShare = navigator.share;
+    const originalCanShare = navigator.canShare;
+    Object.defineProperty(navigator, 'canShare', { value: vi.fn().mockReturnValue(true), configurable: true });
+    Object.defineProperty(navigator, 'share', { value: vi.fn().mockRejectedValue(abortErr), configurable: true });
+
+    try {
+      const ticket = { kind: 'GUEST', guestName: 'Sokha', invitationUrl: 'https://example.test/i/wed?token=secret-1' };
+      render(<TicketActions ticket={ticket} ready={true} languageMode="EN" />);
+      fireEvent.click(screen.getByRole('button', { name: 'Share' }));
+
+      await waitFor(() => {
+        expect(navigator.share).toHaveBeenCalledTimes(1);
+      });
+      expect(screen.queryByRole('alert')).toBeNull();
+    } finally {
+      Object.defineProperty(navigator, 'share', { value: originalShare, configurable: true });
+      Object.defineProperty(navigator, 'canShare', { value: originalCanShare, configurable: true });
+    }
   });
 
   it('shows inline ticket image preview fallback when download is triggered inside an in-app browser', async () => {
@@ -81,18 +112,5 @@ describe('Phase 16 Ticket & In-App Browser Controls', () => {
     fireEvent.focusIn(screen.getByLabelText('Guest name'));
     expect(btn).toHaveAttribute('data-keyboard-hidden', 'true');
     expect(btn).toHaveAttribute('tabindex', '-1');
-  });
-
-  it('triggers print preview when Print / PDF is clicked on a ready ticket', () => {
-    const originalPrint = window.print;
-    const printSpy = vi.fn();
-    window.print = printSpy;
-    try {
-      render(<TicketActions ticket={{ kind: 'GUEST', invitationUrl: 'https://example.test/i/wed?token=secret-1' }} ready={true} languageMode="EN" />);
-      fireEvent.click(screen.getByRole('button', { name: 'Print / PDF' }));
-      expect(printSpy).toHaveBeenCalledTimes(1);
-    } finally {
-      window.print = originalPrint;
-    }
   });
 });

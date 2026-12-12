@@ -214,8 +214,8 @@ describe('KOUPRENG V6.1 Studio & Guest Experience', () => {
   it('supports luxury Khmer digital ticket styles & 5 font presets', () => {
     expect(TICKET_LAYOUTS.length).toBeGreaterThanOrEqual(7);
     expect(TICKET_FONTS.length).toBeGreaterThanOrEqual(5);
-    expect(resolveTicketPalette({ layout: 'CELESTIAL' }).darkSurface).toBe(true);
-    expect(resolveTicketPalette({ layout: 'PKA_HERITAGE' }).paper).toBe('#fdf6ea');
+    expect(resolveTicketPalette({ layout: 'CELESTIAL' }).darkSurface).toBe(false);
+    expect(resolveTicketPalette({ layout: 'PKA_HERITAGE' }).paper).toBe('#ffffff');
   });
 
   it('separates all 3 QR purposes cleanly inside QrPage', async () => {

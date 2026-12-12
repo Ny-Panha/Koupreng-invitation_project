@@ -1,22 +1,22 @@
 export const TICKET_LAYOUTS = [
-  { id: 'GOLD', nameEn: 'Royal Gold', nameKm: 'មាសរាជវង្ស', paper: '#fffcf7', primary: '#17372d', accent: '#b68940', darkText: false },
-  { id: 'PKA_HERITAGE', nameEn: 'Pka Heritage', nameKm: 'ផ្កាមរតកខ្មែរ', paper: '#fdf6ea', primary: '#6f1d2b', accent: '#c59b43', darkText: false },
-  { id: 'APSARA', nameEn: 'Apsara Lotus', nameKm: 'អប្សរាឈូកមាស', paper: '#fcf7ee', primary: '#4b2c17', accent: '#c9973b', darkText: false },
-  { id: 'FLORAL', nameEn: 'Botanical Floral', nameKm: 'រុក្ខជាតិ និងផ្កា', paper: '#f5f7f2', primary: '#1c3b2e', accent: '#7c8f5c', darkText: false },
-  { id: 'IVORY', nameEn: 'Ivory Seal', nameKm: 'ត្រាភ្លុកបុរាណ', paper: '#faf8f3', primary: '#2d261e', accent: '#a8844c', darkText: false },
-  { id: 'CELESTIAL', nameEn: 'Celestial Emerald', nameKm: 'ត្បូងមរកតរាត្រី', paper: '#0f2720', primary: '#fdf7e7', accent: '#d8b467', darkText: true },
-  { id: 'MINIMAL', nameEn: 'Modern Minimal', nameKm: 'សាមញ្ញទាន់សម័យ', paper: '#ffffff', primary: '#18181b', accent: '#9a7a3e', darkText: false },
+  { id: 'GOLD', nameEn: 'Royal Gold', nameKm: 'មាសរាជវង្ស', paper: '#ffffff', primary: '#292622', accent: '#c49a60', darkText: false },
+  { id: 'PKA_HERITAGE', nameEn: 'Pka Heritage', nameKm: 'ផ្កាមរតកខ្មែរ', paper: '#ffffff', primary: '#292622', accent: '#c49a60', darkText: false },
+  { id: 'APSARA', nameEn: 'Apsara Lotus', nameKm: 'អប្សរាឈូកមាស', paper: '#ffffff', primary: '#292622', accent: '#c49a60', darkText: false },
+  { id: 'FLORAL', nameEn: 'Botanical Floral', nameKm: 'រុក្ខជាតិ និងផ្កា', paper: '#ffffff', primary: '#292622', accent: '#a98045', darkText: false },
+  { id: 'IVORY', nameEn: 'Ivory Seal', nameKm: 'ត្រាភ្លុកបុរាណ', paper: '#ffffff', primary: '#292622', accent: '#c49a60', darkText: false },
+  { id: 'CELESTIAL', nameEn: 'Ivory Heritage', nameKm: 'ភ្លុកមាសប្រណីត', paper: '#ffffff', primary: '#292622', accent: '#c49a60', darkText: false },
+  { id: 'MINIMAL', nameEn: 'Modern Minimal', nameKm: 'សាមញ្ញទាន់សម័យ', paper: '#ffffff', primary: '#292622', accent: '#b89158', darkText: false },
 ];
 
 export const TICKET_FRAMES = [
-  { id: 'DOUBLE', en: 'Double frame', km: 'ស៊ុមពីរជាន់' },
-  { id: 'ORNATE_KBACH', en: 'Ornate Kbach Khmer', km: 'ស៊ុមក្បាច់ខ្មែរប្រណីត' },
-  { id: 'SINGLE', en: 'Single line', km: 'ស៊ុមមួយជាន់' },
-  { id: 'NONE', en: 'Minimal / No frame', km: 'គ្មានស៊ុម' },
+  { id: 'DOUBLE', en: 'Classic Gold Perimeter', km: 'ស៊ុមមាសប្រណីត' },
+  { id: 'ORNATE_KBACH', en: 'Double Gold Line', km: 'ស៊ុមពីរជាន់' },
+  { id: 'SINGLE', en: 'Single Line', km: 'ស៊ុមមួយជាន់' },
+  { id: 'NONE', en: 'Minimal / Borderless', km: 'គ្មានស៊ុម' },
 ];
 
 export const TICKET_CORNER_ORNAMENTS = [
-  { id: 'KBACH_CLASSIC', en: 'Kbach Classic', km: 'ក្បាច់ភ្ញីទេស' },
+  { id: 'KBACH_CLASSIC', en: 'Clean Reference Corners', km: 'ជ្រុងស្អាតបែបស្តង់ដារ' },
   { id: 'LOTUS', en: 'Lotus Petal', km: 'ត្របកផ្កាឈូក' },
   { id: 'DIAMOND', en: 'Royal Diamond', km: 'ពេជ្ររាជ' },
   { id: 'FLORAL_VINE', en: 'Botanical Vine', km: 'វល្លិ៍ផ្កា' },
@@ -24,7 +24,7 @@ export const TICKET_CORNER_ORNAMENTS = [
 ];
 
 export const TICKET_PATTERNS = [
-  { id: 'NONE', en: 'Clean paper', km: 'ផ្ទៃរលោង' },
+  { id: 'NONE', en: 'Clean White Paper', km: 'ផ្ទៃសស្អាត' },
   { id: 'KBACH_DIAMOND', en: 'Kbach lattice', km: 'ក្រឡាក្បាច់ពេជ្រ' },
   { id: 'SILK_STRIPE', en: 'Khmer silk weave', km: 'សរសៃសូត្រ' },
   { id: 'SUBTLE_GRID', en: 'Architectural grid', km: 'ក្រឡាសម័យ' },
@@ -78,21 +78,26 @@ export function normalizeTicketDesign(design = {}) {
 export function resolveTicketPalette(design = {}) {
   const preset = TICKET_LAYOUTS.find((l) => l.id === design.layout) || TICKET_LAYOUTS[0];
   const candidatePrimary = design.primaryColor;
-  // Backend defaults initialized primaryColor to #fffaf0 (ivory paper). Ignore it when it blends into light paper.
   const validPrimary =
     candidatePrimary &&
     candidatePrimary.toLowerCase() !== preset.paper.toLowerCase() &&
-    candidatePrimary.toLowerCase() !== '#fffaf0'
+    candidatePrimary.toLowerCase() !== '#fffaf0' &&
+    candidatePrimary.toLowerCase() !== '#ffffff'
       ? candidatePrimary
-      : preset.primary;
+      : '#292622';
 
   return {
-    paper: preset.paper,
-    darkSurface: preset.darkText,
+    paper: '#ffffff',
+    borderStroke: '#DFCFC0',
+    darkSurface: false,
     primary: validPrimary,
-    accent: design.accent || preset.accent,
-    goldTitle: preset.darkText ? '#e2be74' : design.accent || '#b68940',
-    mutedInk: preset.darkText ? '#d9cdb3' : '#6f6c66',
-    bodyInk: preset.darkText ? '#f8f2e4' : '#212520',
+    accent: '#C49A60',
+    goldTitle: '#BA915C',
+    goldTime: '#C19A67',
+    goldBracket: '#B88D53',
+    dateInk: '#2E3033',
+    mutedInk: '#84858A',
+    footerInk: '#8C867E',
+    bodyInk: '#292622',
   };
 }

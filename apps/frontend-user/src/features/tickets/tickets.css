@@ -43,7 +43,7 @@
 .ticket-preview-panel h2 > svg { order: 1; color: var(--app-muted); }
 .ticket-preview-stage { padding: 20px clamp(10px, 2.5vw, 28px); margin: 16px 0; border: 1px solid var(--app-border); border-radius: 14px; background: radial-gradient(ellipse at 50% 0%, var(--app-surface), transparent 85%), var(--app-subtle); }
 .ticket-preview { width: 100%; max-width: 330px; margin: 0 auto; }
-.ticket-preview canvas { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; filter:drop-shadow(0 12px 16px rgb(41 39 26 / 15%)); }
+.ticket-preview canvas { display: block; width: 100%; height: auto; aspect-ratio: 391 / 672; filter: drop-shadow(0 12px 24px rgba(104, 82, 52, 0.14)); }
 .ticket-preview canvas[hidden] { display: none; }
 .ticket-preset-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .ticket-studio .ticket-swatch-btn { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; min-height: 40px; border-radius: 999px; font-size: 12.5px; border: 1px solid var(--app-control-border); background: var(--app-subtle); }
@@ -102,84 +102,89 @@ body:has(.kc-opening, .kfg-opening, .sh-cover, .ck-cover, .el-curtain-overlay:no
 }
 
 /* ============================================================================
-   KOUPRENG V7.1 — Royal Digital Invitation Pass Modal & Action Bar
+   KOUPRENG V7.2 — Reference-Exact Royal Digital Ticket Modal & Action Bar
+   Outer modal proportions anchored to 605 x 1120 reference (ticket 391 x 672).
+   Always retains warm ivory & champagne stationery styling in light and dark modes.
    ============================================================================ */
 .ticket-royal-backdrop {
-  background: rgba(17, 25, 21, 0.56);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(24, 21, 16, 0.48);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  animation: ticket-backdrop-fade 200ms ease-out;
 }
 
-.k-modal-container.ticket-royal-dialog {
-  width: min(468px, calc(100vw - 20px));
-  max-height: min(94dvh, 920px);
-  border-radius: 28px;
-  border: 1px solid rgba(196, 147, 74, 0.28);
-  background: linear-gradient(180deg, #fffcf6 0%, #faf1e2 100%);
-  box-shadow: 0 30px 70px -20px rgba(24, 21, 14, 0.38);
-  color: #1f2421;
-  font-family: "Kantumruy Pro", "Noto Sans Khmer", "DM Sans", sans-serif;
-  animation: ticket-royal-enter 340ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
+.k-modal-container.ticket-royal-dialog,
 :root[data-color-mode="dark"] .k-modal-container.ticket-royal-dialog {
-  border-color: rgba(216, 184, 117, 0.28);
-  background: radial-gradient(circle at 50% 0%, rgba(28, 58, 46, 0.45), transparent 65%), #111a16;
-  color: #f4efe4;
-  box-shadow: 0 32px 76px -18px rgba(0, 0, 0, 0.72);
+  width: min(520px, calc(100vw - 24px));
+  max-width: 560px;
+  max-height: min(94dvh, 980px);
+  border-radius: 30px;
+  border: 1px solid rgba(223, 207, 192, 0.72);
+  background-color: #fcf4e7;
+  background-image:
+    radial-gradient(ellipse 82% 36% at 50% 0%, #fcebd3 0%, transparent 74%),
+    linear-gradient(180deg, #fcf4e7 0%, #fdf9f4 54%, #ffffff 100%);
+  box-shadow: 0 28px 64px -20px rgba(48, 36, 20, 0.34);
+  color: #292622;
+  color-scheme: light;
+  font-family: "Kantumruy Pro", "Noto Sans Khmer", "DM Sans", sans-serif;
+  animation: ticket-royal-enter 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.ticket-royal-dialog .k-modal-body {
+.k-modal-backdrop .k-modal-container.ticket-royal-dialog::before {
+  display: none;
+}
+
+.ticket-royal-dialog > .k-modal-body,
+:root[data-color-mode="dark"] .k-modal-container.ticket-royal-dialog > .k-modal-body {
   padding: 0;
+  background: transparent;
+  color: #292622;
   overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(196, 154, 96, 0.35) transparent;
 }
 
 .ticket-royal-shell {
-  padding: 20px 22px 24px;
-}
-
-.ticket-royal-header {
   position: relative;
-  text-align: center;
-  padding: 2px 36px 14px;
+  padding: clamp(16px, 2.2vh, 26px) clamp(20px, 5vw, 52px) clamp(18px, 2.6vh, 30px);
 }
 
-.ticket-royal-close {
+.ticket-royal-close,
+:root[data-color-mode="dark"] .ticket-royal-close {
   position: absolute;
-  top: -2px;
-  right: 0;
-  width: 40px;
-  height: 40px;
+  top: 16px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
   border-radius: 999px;
-  border: 1px solid rgba(182, 137, 64, 0.28);
-  background: rgba(255, 255, 255, 0.85);
-  color: #5b5346;
+  border: 1px solid #eadfd0;
+  background: rgba(255, 255, 255, 0.94);
+  color: #8f7257;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  box-shadow: 0 4px 12px rgba(96, 74, 44, 0.08);
   transition: transform 120ms ease, background-color 160ms ease, border-color 160ms ease;
 }
 
-.ticket-royal-close:hover {
+.ticket-royal-close:hover,
+:root[data-color-mode="dark"] .ticket-royal-close:hover {
   background: #ffffff;
-  border-color: #b68940;
-  color: #1f2421;
+  border-color: #c49a60;
+  color: #292622;
 }
 
 .ticket-royal-close:active {
   transform: scale(0.94);
 }
 
-:root[data-color-mode="dark"] .ticket-royal-close {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(216, 184, 117, 0.28);
-  color: #e2d8c5;
-}
-
-:root[data-color-mode="dark"] .ticket-royal-close:hover {
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
+.ticket-royal-header {
+  text-align: center;
+  padding: 4px 36px 14px;
 }
 
 .ticket-royal-crest {
@@ -187,71 +192,67 @@ body:has(.kc-opening, .kfg-opening, .sh-cover, .ck-cover, .el-curtain-overlay:no
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin-bottom: 6px;
+  margin-bottom: 10px;
 }
 
 .ticket-royal-line {
-  width: 28px;
+  width: 24px;
   height: 1px;
-  background: rgba(182, 137, 64, 0.55);
+  background: #dec8a8;
 }
 
-.ticket-royal-crest-icon {
-  color: #b68940;
-}
-
+.ticket-royal-crest-icon,
 :root[data-color-mode="dark"] .ticket-royal-crest-icon {
-  color: #d8b875;
+  color: #b6905c;
 }
 
-.ticket-royal-heading {
-  margin: 0;
-  font-size: clamp(19px, 2.4vw, 22px);
-  font-weight: 700;
-  line-height: 1.5;
-  color: #1c221d;
-}
-
+.ticket-royal-heading,
 :root[data-color-mode="dark"] .ticket-royal-heading {
-  color: #f8f4ea;
+  margin: 0;
+  font-family: "Battambang", "Kantumruy Pro", "Noto Sans Khmer", sans-serif;
+  font-size: clamp(20px, 2.5vw, 23px);
+  font-weight: 700;
+  line-height: 1.45;
+  color: #292622;
 }
 
-.ticket-royal-guest-sub {
-  margin: 3px 0 0;
-  font-size: 14.5px;
-  font-weight: 650;
-  line-height: 1.55;
-  color: #b68940;
-  overflow-wrap: anywhere;
-}
-
+.ticket-royal-guest-sub,
 :root[data-color-mode="dark"] .ticket-royal-guest-sub {
-  color: #d8b875;
+  margin: 6px 0 0;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #b99364;
+  overflow-wrap: anywhere;
 }
 
 .ticket-royal-content {
   display: grid;
-  gap: 16px;
-  animation: ticket-card-reveal 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  justify-items: center;
+  gap: clamp(14px, 2vh, 22px);
+  animation: ticket-card-reveal 260ms ease-out;
 }
 
-.ticket-royal-dialog .ticket-preview {
-  max-width: 316px;
-  margin: 0 auto;
-  padding: 10px;
-  border-radius: 26px;
-  background: rgba(242, 230, 208, 0.55);
-  box-shadow: 0 22px 46px -18px rgba(68, 52, 24, 0.24), inset 0 0 0 1px rgba(196, 147, 74, 0.22);
-}
-
+/* Soft cream frosted pedestal mat surrounding the pure-white 391x672 notched pass.
+   Proportionally capped so all 3 action buttons stay visible above the fold on 900px viewports
+   while preserving exact reference ratios at 605x1120. */
+.ticket-royal-dialog .ticket-preview,
 :root[data-color-mode="dark"] .ticket-royal-dialog .ticket-preview {
-  background: rgba(255, 255, 255, 0.04);
-  box-shadow: 0 24px 54px -18px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(216, 184, 117, 0.2);
+  width: min(358px, calc((90dvh - 304px) * 391 / 672 + 28px), 100%);
+  max-width: 366px;
+  margin: 0 auto;
+  padding: 14px 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #faf2e7 0%, #f5ecdf 100%);
+  box-shadow: 0 22px 44px -18px rgba(102, 78, 48, 0.22), 0 4px 12px rgba(122, 96, 60, 0.06);
 }
 
 .ticket-royal-dialog .ticket-preview canvas {
-  border-radius: 20px;
-  filter: drop-shadow(0 10px 22px rgba(48, 38, 22, 0.14));
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 391 / 672;
+  filter: drop-shadow(0 8px 16px rgba(96, 74, 45, 0.1));
 }
 
 .ticket-royal-dialog .ticket-text-equivalent {
@@ -262,144 +263,90 @@ body:has(.kc-opening, .kfg-opening, .sh-cover, .ck-cover, .el-curtain-overlay:no
   clip-path: inset(50%);
 }
 
-.ticket-royal-actions {
+.ticket-actions.ticket-royal-actions {
+  width: min(390px, 100%);
   display: grid;
   gap: 10px;
-  margin-top: 2px;
+  margin: 0 auto;
 }
 
-.ticket-actions-primary-row {
+.ticket-actions.ticket-royal-actions > .ticket-actions-primary-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+  width: 100%;
 }
 
-.ticket-btn {
+.ticket-royal-actions .ticket-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 46px;
+  min-height: 52px;
   padding: 10px 16px;
   border-radius: 999px;
   font-family: inherit;
-  font-size: 13.5px;
-  font-weight: 650;
-  line-height: 1.45;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
   cursor: pointer;
-  transition: transform 120ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  transition: transform 120ms ease, box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease;
 }
 
-.ticket-btn:active:not(:disabled) {
-  transform: scale(0.98);
+.ticket-royal-actions .ticket-btn:active:not(:disabled) {
+  transform: scale(0.985);
 }
 
-.ticket-btn:disabled {
+.ticket-royal-actions .ticket-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
 .ticket-actions .ticket-btn.ticket-btn--gold,
-.ticket-royal-actions .ticket-btn.ticket-btn--gold {
-  border: 1px solid #b8843b;
-  background: linear-gradient(135deg, #c6964b 0%, #b58237 100%);
+.ticket-royal-actions .ticket-btn.ticket-btn--gold,
+:root[data-color-mode="dark"] .ticket-royal-actions .ticket-btn.ticket-btn--gold {
+  border: 1px solid #bd8e51;
+  background: linear-gradient(135deg, #d5a86e 0%, #bd8d4e 100%);
   color: #ffffff;
-  box-shadow: 0 10px 22px -10px rgba(181, 130, 55, 0.65);
+  box-shadow: 0 10px 22px -8px rgba(189, 141, 78, 0.5);
 }
 
 .ticket-actions .ticket-btn.ticket-btn--gold:hover:not(:disabled),
 .ticket-royal-actions .ticket-btn.ticket-btn--gold:hover:not(:disabled) {
-  background: linear-gradient(135deg, #cf9f54 0%, #bd8a3d 100%);
-  box-shadow: 0 12px 26px -10px rgba(181, 130, 55, 0.78);
+  background: linear-gradient(135deg, #dbb17a 0%, #c49556 100%);
+  box-shadow: 0 12px 26px -8px rgba(189, 141, 78, 0.62);
 }
 
-.ticket-btn--outline {
-  border: 1px solid rgba(182, 137, 64, 0.34);
-  background: rgba(255, 255, 255, 0.92);
-  color: #5d4928;
-}
-
-.ticket-btn--outline:hover:not(:disabled) {
+.ticket-royal-actions .ticket-btn--outline,
+:root[data-color-mode="dark"] .ticket-royal-actions .ticket-btn--outline {
+  border: 1px solid #e2d1b8;
   background: #ffffff;
-  border-color: #b68940;
-  color: #1f2421;
+  color: #8f6f44;
+  box-shadow: 0 4px 12px -4px rgba(102, 78, 48, 0.08);
 }
 
-:root[data-color-mode="dark"] .ticket-btn--outline {
-  border-color: rgba(216, 184, 117, 0.28);
-  background: rgba(255, 255, 255, 0.06);
-  color: #f3ead8;
+.ticket-royal-actions .ticket-btn--outline:hover:not(:disabled) {
+  background: #fffdf9;
+  border-color: #c49a60;
+  color: #6b4e27;
 }
 
-:root[data-color-mode="dark"] .ticket-btn--outline:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: #d8b875;
-}
-
-.ticket-btn--full {
+.ticket-royal-actions .ticket-btn--full {
   width: 100%;
+  color: #5b4d3b;
 }
 
-.ticket-actions-utility-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px 14px;
-  padding-top: 2px;
-}
-
-.ticket-btn-subtle {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 36px;
-  padding: 4px 8px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #706657;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.ticket-btn-subtle:hover:not(:disabled) {
-  color: #1f2421;
-  background: rgba(182, 137, 64, 0.1);
-}
-
-:root[data-color-mode="dark"] .ticket-btn-subtle {
-  color: #b5ae9f;
-}
-
-:root[data-color-mode="dark"] .ticket-btn-subtle:hover:not(:disabled) {
-  color: #f6eedc;
-  background: rgba(216, 184, 117, 0.12);
-}
-
-.ticket-security-note,
 .ticket-status-msg {
-  margin: 0;
+  margin: 2px 0 0;
   text-align: center;
-  font-size: 11.5px;
-  line-height: 1.55;
-  color: #756b5d;
-}
-
-:root[data-color-mode="dark"] .ticket-security-note,
-:root[data-color-mode="dark"] .ticket-status-msg {
-  color: #a9a292;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #7c7163;
 }
 
 .ticket-status-msg.is-error {
   color: #b91c1c;
   font-weight: 600;
-}
-
-:root[data-color-mode="dark"] .ticket-status-msg.is-error {
-  color: #fca5a5;
 }
 
 .ticket-royal-error {
@@ -411,67 +358,65 @@ body:has(.kc-opening, .kfg-opening, .sh-cover, .ck-cover, .el-curtain-overlay:no
   border-radius: 18px;
   border: 1px solid rgba(185, 28, 28, 0.25);
   background: rgba(185, 28, 28, 0.06);
+  color: #292622;
 }
 
 .ticket-updating-pill {
   margin: 0 0 8px;
   text-align: center;
   font-size: 12px;
-  color: #8c6628;
+  color: #9e7b49;
 }
 
 @media (max-width: 520px) {
-  .k-modal-container.ticket-royal-dialog {
-    width: 100vw;
-    max-width: 100vw;
-    max-height: 95dvh;
-    margin-top: auto;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-  }
-
   .ticket-royal-backdrop {
     align-items: flex-end;
     padding: 0;
   }
 
+  .k-modal-container.ticket-royal-dialog,
+  :root[data-color-mode="dark"] .k-modal-container.ticket-royal-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 95dvh;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
   .ticket-royal-shell {
-    padding: 18px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+    padding: 18px 16px calc(22px + env(safe-area-inset-bottom, 0px));
   }
 
-  .ticket-royal-dialog .ticket-preview {
-    max-width: 284px;
+  .ticket-royal-dialog .ticket-preview,
+  :root[data-color-mode="dark"] .ticket-royal-dialog .ticket-preview {
+    width: min(306px, calc((88dvh - 236px) * 391 / 672 + 24px), 100%);
+    max-width: 312px;
+    padding: 11px 11px 13px;
   }
 
-  .ticket-actions-primary-row {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+  .ticket-royal-actions .ticket-btn {
+    min-height: 46px;
+    font-size: 13.5px;
   }
+}
+
+@keyframes ticket-backdrop-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes ticket-royal-enter {
-  from {
-    opacity: 0;
-    transform: translateY(14px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes ticket-card-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ticket-royal-backdrop,
   .k-modal-container.ticket-royal-dialog,
   .ticket-royal-content {
     animation: none !important;

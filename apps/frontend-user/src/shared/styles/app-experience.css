@@ -187,9 +187,9 @@
 :root[data-color-mode=dark] .dash-wrapper :is(input,select,textarea) { background-color: var(--app-subtle); border-color: var(--app-control-border); color: var(--app-ink); }
 :root[data-color-mode=dark] .dash-wrapper :is(input,textarea)::placeholder { color: var(--app-muted); opacity: 1; }
 :root[data-color-mode=dark] .dash-wrapper :is(.workspace-notice,.feature-access-card,.access-quota) { background: var(--app-subtle); border-color: var(--app-border); color: var(--app-ink); }
-:root[data-color-mode=dark] :is(.k-modal-container,.k-modal-header,.k-modal-body,.k-modal-footer,.k-confirm-dialog,.access-plan) { background: var(--app-surface); border-color: var(--app-border); color: var(--app-ink); }
-:root[data-color-mode=dark] .k-modal-container:not(.is-print-preview) :is(h2,h3,p,label,.access-note,.access-heading h3) { color: var(--app-ink); }
-:root[data-color-mode=dark] .k-modal-container:not(.is-print-preview) :is(input,select,textarea) { background: var(--app-subtle); border-color: var(--app-control-border); color: var(--app-ink); }
+:root[data-color-mode=dark] :is(.k-modal-container:not(.ticket-royal-dialog),.k-modal-container:not(.ticket-royal-dialog) > .k-modal-header,.k-modal-container:not(.ticket-royal-dialog) > .k-modal-body,.k-modal-container:not(.ticket-royal-dialog) > .k-modal-footer,.k-confirm-dialog,.access-plan) { background: var(--app-surface); border-color: var(--app-border); color: var(--app-ink); }
+:root[data-color-mode=dark] .k-modal-container:not(.is-print-preview):not(.ticket-royal-dialog) :is(h2,h3,p,label,.access-note,.access-heading h3) { color: var(--app-ink); }
+:root[data-color-mode=dark] .k-modal-container:not(.is-print-preview):not(.ticket-royal-dialog) :is(input,select,textarea) { background: var(--app-subtle); border-color: var(--app-control-border); color: var(--app-ink); }
 :root[data-color-mode=dark] .access-dialog :is(.access-plan,.k-modal-footer) { background: var(--app-subtle); }
 :root[data-color-mode=dark] .feature-access-card :is(h3,p,button) { color: var(--app-ink); }
 :root[data-color-mode=dark] :is(.feature-access-card button,.access-dialog .access-actions>button,.access-dialog .access-actions>a) { background: var(--app-raised); border-color: var(--app-control-border); color: var(--app-ink); }

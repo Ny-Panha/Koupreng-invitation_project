@@ -19,7 +19,7 @@ export default function TicketModal({
   displayContent,
 }) {
   const uiLanguage = useLanguageStore((state) => state.lang);
-  const en = (displayContent?.languageMode ? String(displayContent.languageMode).toLowerCase() === 'en' : uiLanguage === 'en');
+  const en = displayContent?.languageMode ? String(displayContent.languageMode).toLowerCase() === 'en' : uiLanguage === 'en';
   const [state, setState] = useState({ loading: true });
   const [ready, setReady] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -73,20 +73,20 @@ export default function TicketModal({
       ariaLabel={headingIsEn ? 'Digital Invitation Ticket' : 'សំបុត្រឌីជីថល'}
     >
       <div className="ticket-royal-shell" data-ticket-state={state.loading ? 'loading' : state.error ? 'error' : 'ready'}>
-        <header className="ticket-royal-header">
-          <button
-            type="button"
-            className="ticket-royal-close"
-            onClick={onClose}
-            aria-label={headingIsEn ? 'Close digital ticket' : 'បិទសំបុត្រឌីជីថល'}
-            title={headingIsEn ? 'Close' : 'បិទ'}
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
+        <button
+          type="button"
+          className="ticket-royal-close"
+          onClick={onClose}
+          aria-label={headingIsEn ? 'Close digital ticket' : 'បិទសំបុត្រឌីជីថល'}
+          title={headingIsEn ? 'Close' : 'បិទ'}
+        >
+          <X size={20} strokeWidth={1.75} aria-hidden="true" />
+        </button>
 
+        <header className="ticket-royal-header">
           <div className="ticket-royal-crest" aria-hidden="true">
             <span className="ticket-royal-line" />
-            <QrCode size={15} className="ticket-royal-crest-icon" />
+            <QrCode size={16} strokeWidth={1.75} className="ticket-royal-crest-icon" />
             <span className="ticket-royal-line" />
           </div>
 
@@ -116,7 +116,7 @@ export default function TicketModal({
               <p>{state.error}</p>
               <button
                 type="button"
-                className="ticket-btn ticket-btn--secondary"
+                className="ticket-btn ticket-btn--outline"
                 onClick={() => setRetry((n) => n + 1)}
               >
                 <RotateCcw size={16} aria-hidden="true" />

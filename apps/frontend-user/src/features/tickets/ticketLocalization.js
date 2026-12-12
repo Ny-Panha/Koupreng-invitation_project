@@ -1,7 +1,7 @@
 // Presentation only. Identity, guest credentials, QR bytes and purchased artwork stay server-owned.
 function extractContentCoverUrl(content) {
   if (!content) return null;
-  const direct = content.coverUrl || content.invitationCoverUrl || content.coverImage || null;
+  const direct = content.coverUrl || content.invitationCoverUrl || content.coverImageUrl || content.coverImage || null;
   if (direct) return direct;
   if (typeof content.contentJson === 'string' && content.contentJson.trim()) {
     try {
