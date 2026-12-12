@@ -6,6 +6,7 @@ import com.koupreng.backend.notification.infrastructure.persistence.TelegramOwne
 import com.koupreng.backend.rsvp.domain.Rsvp;
 import com.koupreng.backend.shared.config.AppProperties;
 import com.koupreng.backend.subscription.domain.Subscription;
+import com.koupreng.backend.payment.domain.TemplatePaymentOrder;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
@@ -57,6 +58,20 @@ public class TelegramOwnerNotifications {
         owners.enqueue(order.getUser().getId(), "subscription:" + order.getOrderCode() + ":" + stage, title,
                 order.getOrderCode() + " · " + order.getCurrency() + " " + order.getAmount()
                         + "\n" + baseUrl + "/app/payments");
+    }
+
+    public void templateConfirmed(TemplatePaymentOrder order) {
+        if (!bot.enabled()) return;
+        String key = "template-payment:" + order.getOrderCode() + ":paid";
+        String amount = order.getCurrency() + " " + order.getPaidAmount();
+        if (presentation != null && presentation.enabled()) {
+            presentation.enqueue(order.getUser().getId(), key, "payment", java.util.Map.of(
+                    "reference", order.getOrderCode(), "status", "PAID", "amount", amount,
+                    "link", baseUrl + "/telegram?screen=payments"));
+            return;
+        }
+        owners.enqueue(order.getUser().getId(), key, "បានផ្ទៀងផ្ទាត់ការទូទាត់ / Payment verified",
+                order.getTemplateName() + "\n" + order.getOrderCode() + " · " + amount + "\n" + baseUrl + "/app/payments");
     }
 
     private String eventLink(UserInvitation invitation) {

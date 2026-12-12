@@ -608,11 +608,11 @@ async def process_telegram_update(update: dict):
         if not payment:
             await send_message(chat_id, "Could not find a payment amount in that message.", message_id)
             return {"ok": True}
-        if not payment.get("orderCode") and not subscription_evidence_complete(payment):
+        if not payment.get("orderCode") and not has_merchant_transaction(payment):
             logger.info("Admin subscription detection omitted because evidence was incomplete")
             await send_message(
                 chat_id,
-                "Subscription alert must include payer *last3, Trx ID, and amount.",
+                "The alert must include a bank transaction ID, amount and currency.",
                 message_id,
             )
             return {"ok": True}
@@ -633,7 +633,8 @@ async def process_telegram_update(update: dict):
         logger.info("Telegram update did not match a payment alert")
         return {"ok": True}
 
-    if chat_id not in TELEGRAM_ALLOWED_GROUP_IDS or not original_merchant_message(message):
+    if (chat_id not in TELEGRAM_ALLOWED_GROUP_IDS or not original_merchant_message(message)
+            or "edited_message" in update or "edited_channel_post" in update):
         logger.warning(
             "Ignoring payment-like Telegram update from an untrusted sender is_bot=%s",
             sender.get("is_bot"),
@@ -649,7 +650,7 @@ async def process_telegram_update(update: dict):
     if not payment:
         await send_message(chat_id, "Could not find a payment amount in that message.", message_id)
         return {"ok": True}
-    if not payment.get("orderCode") and not subscription_evidence_complete(payment):
+    if not payment.get("orderCode") and not has_merchant_transaction(payment):
         logger.info("Trusted payment alert omitted because the order code was missing")
         await send_message(chat_id, "Payment detected but no order code found. Please check manually.", message_id)
         return {"ok": True}
@@ -760,7 +761,7 @@ def original_merchant_message(message: dict) -> bool:
         and message.get("message_id")
         and not any(message.get(key) for key in (
             "forward_origin", "forward_from", "forward_from_chat", "forward_date", "is_automatic_forward",
-            "sender_chat", "via_bot", "via_business_bot"
+            "sender_chat", "via_bot", "via_business_bot", "edit_date"
         ))
     )
 
@@ -769,11 +770,10 @@ def payment_sender_identity_available(sender: dict) -> bool:
     return bool(sender.get("id") or sender.get("username"))
 
 
-def subscription_evidence_complete(payment: dict) -> bool:
+def has_merchant_transaction(payment: dict) -> bool:
     return bool(
         payment.get("amount")
         and payment.get("currency")
-        and payment.get("payerAccountLast3")
         and payment.get("paywayTransactionId")
     )
 

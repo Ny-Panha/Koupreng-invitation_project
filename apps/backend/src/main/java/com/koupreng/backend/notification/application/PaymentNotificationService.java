@@ -5,6 +5,7 @@ import com.koupreng.backend.notification.infrastructure.persistence.Notification
 import com.koupreng.backend.payment.infrastructure.config.PaymentProperties;
 import com.koupreng.backend.subscription.domain.Subscription;
 import com.koupreng.backend.payment.domain.TemplatePaymentOrder;
+import com.koupreng.backend.payment.application.HostedAbaCheckout;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,7 +40,8 @@ public class PaymentNotificationService {
                 + "\nPackage: " + order.getSubscriptionPackage().getCode()
                 + "\nExpected: " + order.getCurrency() + " " + order.getAmount()
                 + "\nPayer: " + order.getPayerName() + "\nABA Account: ***" + order.getPayerAccountLast3()
-                + "\nMethod: ABA PayWay Static Link\nOrder Status: PENDING_PAYMENT\nPayment Status: PENDING"
+                + "\nMethod: " + (HostedAbaCheckout.PROVIDER.equals(order.getProvider()) ? "ABA Hosted Checkout" : "ABA PayWay Static Link")
+                + "\nOrder Status: PENDING_PAYMENT\nPayment Status: PENDING"
                 + "\nCreated: " + order.getCreatedAt() + "\nExpires: " + order.getPaymentExpiresAt()
                 + "\nAwaiting genuine ABA merchant payment notification.");
     }
@@ -49,6 +51,10 @@ public class PaymentNotificationService {
                 "Order: " + order.getOrderCode() + "\nUser: " + order.getUser().getId()
                 + "\nTemplate: " + order.getTemplateName() + "\nExpected: " + order.getCurrency() + " " + order.getAmount()
                 + "\nStatus: PENDING REVIEW\nBuyer request is not payment evidence. Template remains locked.");
+    }
+
+    public void templateConfirmed(TemplatePaymentOrder order) {
+        if (ownerNotifications != null) ownerNotifications.templateConfirmed(order);
     }
 
     public void subscriptionConfirmed(Subscription order) {

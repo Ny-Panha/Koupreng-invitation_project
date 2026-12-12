@@ -41,7 +41,8 @@ public class PaymentEvidenceService {
         evidence.setRemark(remark);
         evidence.setTrusted(original && allowed(properties.getTelegramGroupIds(), chatId)
                 && allowed(properties.getTelegramPaymentBotIds(), senderId)
-                && messageId != null && messageId.matches("[0-9]+"));
+                && messageId != null && messageId.matches("[0-9]+")
+                && messageAt != null && !messageAt.isAfter(Instant.now().plusSeconds(60)));
         // Flush metadata now: the message unique key also rejects an altered replay.
         return repository.saveAndFlush(evidence);
     }
@@ -72,9 +73,16 @@ public class PaymentEvidenceService {
 
     public PaymentEvidence claimReviewedBankRecord(String transactionId, String orderCode, BigDecimal amount,
             String currency, String reviewer, BankRecordVerification bankRecord) {
+        return claimReviewedBankRecord(transactionId, orderCode, amount, currency, reviewer, bankRecord, null);
+    }
+
+    public PaymentEvidence claimReviewedBankRecord(String transactionId, String orderCode, BigDecimal amount,
+            String currency, String reviewer, BankRecordVerification bankRecord, String provider) {
+        String expectedMerchant = HostedAbaCheckout.PROVIDER.equals(provider)
+                ? HostedAbaCheckout.MERCHANT : properties.getAba().getExpectedMerchant();
         if (bankRecord == null || !bankRecord.successfulAndUnreversed() || !currency.equals(bankRecord.currency())
                 || bankRecord.merchant() == null || bankRecord.merchant().length() > 120
-                || !properties.getAba().getExpectedMerchant().equalsIgnoreCase(bankRecord.merchant().strip())
+                || !expectedMerchant.equalsIgnoreCase(bankRecord.merchant().strip())
                 || bankRecord.notes() == null || bankRecord.notes().isBlank() || bankRecord.notes().length() > 280
                 || reviewer == null || reviewer.isBlank()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "BANK_RECORD_VERIFICATION_REQUIRED",
@@ -89,7 +97,7 @@ public class PaymentEvidenceService {
         evidence.setVerificationMethod("ADMIN_BANK_RECORD");
         evidence.setVerifiedAt(Instant.now());
         evidence.setVerifiedBy(reviewer);
-        evidence.setVerifiedMerchant(properties.getAba().getExpectedMerchant());
+        evidence.setVerifiedMerchant(expectedMerchant);
         evidence.setVerificationNotes(bankRecord.notes().strip());
         claim(evidence, orderCode, amount, currency);
         return evidence;

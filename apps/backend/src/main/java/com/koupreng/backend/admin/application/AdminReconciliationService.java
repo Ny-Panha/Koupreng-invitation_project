@@ -20,6 +20,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -63,6 +65,21 @@ public class AdminReconciliationService {
 
         throw new ApiException(HttpStatus.NOT_FOUND, "Payment order not found");
     }
+
+    public ReconciliationQueue listEvidenceForReview(int page, int size) {
+        if (page < 0 || size < 1 || size > 100) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Use a nonnegative page and a page size from 1 to 100");
+        }
+        var records = evidenceRepository.findByOutcomeIn(List.of("UNMATCHED", "REVIEW_REQUIRED", "MATCHED_UNVERIFIED"),
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "receivedAt", "transactionId")));
+        return new ReconciliationQueue(records.stream().map(e -> new ReviewEvidence(e.getTransactionId(),
+                e.getAmount(), e.getCurrency(), e.getOutcome(), e.getOrderCode(), e.isTrusted(), e.getReceivedAt()))
+                .toList(), records.getTotalElements());
+    }
+
+    public record ReconciliationQueue(List<ReviewEvidence> items, long total) { }
+    public record ReviewEvidence(String transactionId, BigDecimal amount, String currency, String outcome,
+            String orderCode, boolean trusted, Instant receivedAt) { }
 
     public List<AdminSubscriptionSummaryResponse> listSubscriptions() {
         return subscriptionRepository.findAllByOrderByCreatedAtDesc().stream()
