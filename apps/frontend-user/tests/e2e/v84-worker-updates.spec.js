@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { kouprengPwaPlugin } from '../../src/shared/pwa/viteServiceWorkerPlugin.mjs';
 import { fixtures } from './support/studioFixtures.js';
 
+test.use({ serviceWorkers: 'allow' });
+
 const distribution = fileURLToPath(new URL('../../dist/', import.meta.url));
 const types = {
   '.html': 'text/html',

@@ -361,6 +361,7 @@
         <profile>
             <id>dependency-security</id>
             <properties>
+                <dependency-check.version>13.0.0</dependency-check.version>
                 <nvdDatafeedUrl>https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-{0}.json.gz</nvdDatafeedUrl>
             </properties>
             <build>
@@ -368,7 +369,7 @@
                     <plugin>
                         <groupId>org.owasp</groupId>
                         <artifactId>dependency-check-maven</artifactId>
-                        <version>13.0.0</version>
+                        <version>${dependency-check.version}</version>
                         <configuration>
                             <failBuildOnCVSS>8</failBuildOnCVSS>
                             <skipTestScope>true</skipTestScope>

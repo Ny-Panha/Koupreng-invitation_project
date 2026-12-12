@@ -114,4 +114,24 @@ test('published Welcome QR renders the verified seat, saved program, menu and ap
   await apiData(await request.post(`${ownerUrl}/welcome-qr/regenerate`, { headers }));
   const expired = await request.get(publicApi, { params: { w: token } });
   expect(expired.status()).toBe(403);
+
+  // Verify the public portal consumes the live backend's scoped metadata and uploads.
+  const passesUrl = `${ownerUrl}/memories/photographer-passes`;
+  const pass = await apiData(await request.post(passesUrl, {
+    headers, data: { label: 'Welcome QA photographer' },
+  }), 201);
+  const portalUrl = new URL(pass.portalUrl);
+  expect(portalUrl.pathname).toBe(`/photographer/${event.slug}`);
+  await page.goto(portalUrl.pathname + portalUrl.search);
+  await expect(page.getByRole('heading', { name: event.title, exact: true })).toBeVisible();
+  await expect(page.getByText(pass.label, { exact: true })).toBeVisible();
+  await page.getByLabel('Caption (optional)').fill('Photographer fixture upload');
+  const upload = page.getByLabel('Upload Event Photos (up to 10/batch)');
+  await upload.setInputFiles({ name: 'photographer-fixture.png', mimeType: 'image/png', buffer: png });
+  await expect(page.getByRole('status').filter({ hasText: 'Uploaded 1 photo successfully.' })).toBeVisible();
+
+  await apiData(await request.delete(`${passesUrl}/${pass.id}`, { headers }));
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Photographer Link Unavailable', exact: true })).toBeVisible();
+  await expect(upload).toHaveCount(0);
 });

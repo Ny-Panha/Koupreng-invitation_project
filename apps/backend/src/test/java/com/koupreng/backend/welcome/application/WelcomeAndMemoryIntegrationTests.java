@@ -348,17 +348,32 @@ class WelcomeAndMemoryIntegrationTests {
         assertEquals(HttpStatus.NOT_FOUND, assertThrows(ApiException.class,
                 () -> memoryService.readPublicApprovedContent(event.getSlug(), wToken, pendingId, "127.0.0.4")).getStatus());
 
+        var pass = memoryService.createPhotographerPass(ownerAuth, event.getId(), new CreatePhotographerPassRequest("Lead Photographer"));
+        assertNotNull(pass.rawToken());
+        assertEquals(HttpStatus.NOT_FOUND, assertThrows(ApiException.class,
+                () -> memoryService.readPhotographerContent(event.getSlug(), pass.rawToken(), pendingId, "127.0.0.5")).getStatus());
+
         // Owner approves -> now publicly visible
         memoryService.moderate(ownerAuth, event.getId(), pendingId, new MemoryModerationRequest(MemoryModerationStatus.APPROVED));
         var publicAfter = memoryService.listPublicApprovedMemories(event.getSlug(), wToken, 0, 20, "127.0.0.4");
         assertEquals(1L, publicAfter.get("totalElements"));
+        assertNotNull(memoryService.readPhotographerContent(event.getSlug(), pass.rawToken(), pendingId, "127.0.0.5"));
 
-        // Photographer pass creation, upload, and revocation
-        var pass = memoryService.createPhotographerPass(ownerAuth, event.getId(), new CreatePhotographerPassRequest("Lead Photographer"));
-        assertNotNull(pass.rawToken());
+        // Photographer upload and revocation
+        var portal = memoryService.photographerPortalInfo(event.getSlug(), pass.rawToken(), "127.0.0.5");
+        assertEquals("Lead Photographer", portal.get("passLabel"));
+        assertEquals(true, portal.get("autoApprove"));
         var photoUploads = memoryService.uploadPhotographerMemories(event.getSlug(), pass.rawToken(), "Ceremony", "Grand entrance",
                 List.of(new MockMultipartFile("files", "pro-shot.png", "image/png", pngBytes)), "127.0.0.5");
         assertEquals("APPROVED", photoUploads.getFirst().moderationStatus());
+
+        welcomeHubService.updateSettings(ownerAuth, event.getId(),
+                new WelcomeQrSettingsRequest(SeatLookupMode.VERIFIED, true, true, false, true));
+        portal = memoryService.photographerPortalInfo(event.getSlug(), pass.rawToken(), "127.0.0.5");
+        assertEquals(false, portal.get("autoApprove"));
+        var pendingPhotoUploads = memoryService.uploadPhotographerMemories(event.getSlug(), pass.rawToken(), null, null,
+                List.of(new MockMultipartFile("files", "review-shot.png", "image/png", pngBytes)), "127.0.0.5");
+        assertEquals("PENDING", pendingPhotoUploads.getFirst().moderationStatus());
 
         memoryService.revokePhotographerPass(ownerAuth, event.getId(), pass.id());
         assertEquals(HttpStatus.FORBIDDEN, assertThrows(ApiException.class,

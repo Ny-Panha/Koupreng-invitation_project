@@ -74,6 +74,7 @@ async function contextFor(width, lang = "en", theme = "light", options = {}) {
   const context = await browser.newContext({
     viewport: { width, height: 960 },
     acceptDownloads: true,
+    serviceWorkers: 'block',
   });
   await context.tracing.start({ screenshots: true, snapshots: true });
   context.on("page", page => {

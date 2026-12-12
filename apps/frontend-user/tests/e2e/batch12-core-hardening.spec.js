@@ -62,7 +62,7 @@ test('Studio draft save and reload preserve authored fields and immutable catalo
   await expect(title).toHaveValue(original.name);
   await title.fill('Edited Batch12 template');
   const save = page.getByRole('button', { name: 'Save draft', exact: true });
-  await save.click();
+  // Verify the autosave before checking an explicit save on the reloaded draft.
   await expect.poll(() => saves.length).toBe(1);
   await expect(page.getByText("Draft saved", { exact: true })).toBeVisible();
   expect(saves[0]).toEqual({ name: 'Edited Batch12 template', document: authoredDocument, revision: 1 });
@@ -163,15 +163,17 @@ test('package dialog traps and restores focus, switches work by keyboard, biling
   }
 });
 
-test('public wedding opens in three engines with reduced motion and bilingual responsive content', async ({ page }, info) => {
-  test.setTimeout(120000);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  const errors = []; page.on('pageerror', error => errors.push(error.message));
-  for (const lang of ['en', 'km']) {
+for (const lang of ['en', 'km']) {
+  test(`public wedding opens with reduced motion and responsive content (${lang})`, async ({ page }, info) => {
+    test.setTimeout(120000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
     await phase8Fixtures(page, { lang });
     await page.goto('/i/review-celestial');
-    const open = page.locator('.kc-opening button').first();
-    await expect(open).toBeVisible(); await open.click();
+    const open = page.locator('.kc-opening__cta-button');
+    await expect(open).toBeVisible({ timeout: 15000 });
+    await open.click();
     await expect(page.locator('.kc-shell').first()).toBeVisible();
     await expect(page.locator('h1').first()).toBeVisible();
     for (const width of widths) {
@@ -180,6 +182,6 @@ test('public wedding opens in three engines with reduced motion and bilingual re
     }
     await axe(page, info, `wedding-${lang}-axe`);
     await page.screenshot({ path: info.outputPath(`wedding-${lang}.png`), fullPage: true });
-  }
-  expect(errors).toEqual([]);
-});
+    expect(errors).toEqual([]);
+  });
+}

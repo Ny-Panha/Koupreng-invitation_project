@@ -5,6 +5,8 @@ import path from 'node:path';
 import { fixtures } from './support/studioFixtures.js';
 import { fixtureToken } from './support/fixtureToken.js';
 
+test.use({ serviceWorkers: 'allow' });
+
 const SCREENSHOT_DIR = path.resolve('../../output/playwright/v8');
 const ADMIN_ORIGIN = 'http://127.0.0.1:4174';
 

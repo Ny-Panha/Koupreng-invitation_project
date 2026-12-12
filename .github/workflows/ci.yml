@@ -4,10 +4,10 @@ on:
   push:
     branches:
       - main
-      - chore/repository-cleanup-and-qa
   pull_request:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,13 +20,16 @@ jobs:
   secret-scan:
     name: Secret Scan
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - name: Checkout current tree
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Scan tracked source with Gitleaks
+        id: gitleaks
         shell: bash
         run: |
           set -euo pipefail
@@ -41,20 +44,37 @@ jobs:
           "${RUNNER_TEMP}/gitleaks" dir . --redact --no-banner \
             --report-format json --report-path "${RUNNER_TEMP}/gitleaks-redacted.json"
 
+      - name: Summarize the secret scan
+        if: ${{ !cancelled() }}
+        env:
+          SCAN_OUTCOME: ${{ steps.gitleaks.outcome }}
+        run: |
+          printf '### Secret scan\n\nGitleaks outcome is **%s**. See the log for redacted details.\n' "$SCAN_OUTCOME" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload redacted secret scan evidence
-        if: always()
+        id: upload-gitleaks-redacted
+        if: ${{ failure() }}
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: gitleaks-redacted
+          retention-days: 7
           path: ${{ runner.temp }}/gitleaks-redacted.json
-          if-no-files-found: error
+          if-no-files-found: warn
+
+      - name: Warn if gitleaks-redacted could not be uploaded
+        if: ${{ !cancelled() && steps.upload-gitleaks-redacted.outcome == 'failure' }}
+        run: echo '::warning::Could not upload gitleaks-redacted. Review the job logs for the actual check result.'
 
   backend:
     name: Backend Build, Test, Coverage & Static Analysis
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Java 25
         uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
@@ -63,6 +83,7 @@ jobs:
           distribution: temurin
           cache: maven
 
+      # verify runs the checked-in JaCoCo, SpotBugs and PMD gates.
       - name: Verify backend
         working-directory: apps/backend
         run: |
@@ -74,39 +95,29 @@ jobs:
         run: ./mvnw --batch-mode dependency:analyze
 
       - name: Upload coverage report
-        if: always()
+        id: upload-backend-jacoco-report
+        if: ${{ !cancelled() }}
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: backend-jacoco-report
+          retention-days: 3
           path: apps/backend/target/site/jacoco/
-          if-no-files-found: error
+          if-no-files-found: warn
 
-  backend-static:
-    name: Backend Static & Dependency Usage Analysis
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Java 25
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
-        with:
-          java-version: '25'
-          distribution: temurin
-          cache: maven
-
-      - name: Run SpotBugs, PMD, and dependency analysis
-        working-directory: apps/backend
-        run: |
-          chmod +x mvnw
-          ./mvnw --batch-mode -DskipTests compile spotbugs:check pmd:check dependency:analyze
+      - name: Warn if backend-jacoco-report could not be uploaded
+        if: ${{ !cancelled() && steps.upload-backend-jacoco-report.outcome == 'failure' }}
+        run: echo '::warning::Could not upload backend-jacoco-report. Review the job logs for the actual check result.'
 
   frontend-user:
     name: User Frontend Lint, Test, Analysis & Build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js 22
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -132,19 +143,15 @@ jobs:
         working-directory: apps/frontend-user
         run: npm run build
 
-      - name: Upload production bundle
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: frontend-user-dist
-          path: apps/frontend-user/dist/
-          if-no-files-found: error
-
   frontend-admin:
     name: Admin Frontend Lint, Test, Analysis & Build
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js 22
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -169,19 +176,15 @@ jobs:
         working-directory: apps/frontend-admin
         run: npm run build
 
-      - name: Upload production bundle
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: frontend-admin-dist
-          path: apps/frontend-admin/dist/
-          if-no-files-found: error
-
   telegram-bot:
     name: Telegram Bot Lint, Test & Compile
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Python 3.13
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -207,6 +210,7 @@ jobs:
   flyway-migration:
     name: Fresh MySQL Flyway Migration
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     services:
       mysql:
         image: mysql:8.0
@@ -230,6 +234,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Java 25
         uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
@@ -242,7 +248,21 @@ jobs:
         working-directory: apps/backend
         run: |
           chmod +x mvnw
-          ./mvnw --batch-mode '-Dtest=*MySqlTests,FreshDatabaseMigrationTests,!TelegramExperienceMySqlTests' test
+          ./mvnw --batch-mode -Dspring.test.context.cache.maxSize=8 '-Dtest=*MySqlTests,FreshDatabaseMigrationTests,!TelegramExperienceMySqlTests,!SubscriptionIntegrityMySqlTests' test
+
+      - name: Verify subscription integrity in a fresh MySQL schema
+        working-directory: apps/backend
+        env:
+          MYSQL_CONTAINER_ID: ${{ job.services.mysql.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Hosted-checkout fixtures are durable in the general schema and
+          # correctly disable legacy auto-settlement there.
+          MYSQL_PWD="$FLYWAY_TEST_DB_PASSWORD" docker exec --env MYSQL_PWD "$MYSQL_CONTAINER_ID" \
+            mysql --user=root --execute='CREATE DATABASE koupreng_subscription_ci CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
+          FLYWAY_TEST_DB_URL='jdbc:mysql://127.0.0.1:3306/koupreng_subscription_ci?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC' \
+            ./mvnw --batch-mode -Dtest=SubscriptionIntegrityMySqlTests test
 
       - name: Verify Telegram against its owned MySQL schema
         working-directory: apps/backend
@@ -266,16 +286,24 @@ jobs:
             ./mvnw --batch-mode -Dtest=TelegramExperienceMySqlTests test
 
       - name: Upload MySQL test reports
-        if: always()
+        id: upload-mysql-integrity-reports
+        if: ${{ failure() }}
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mysql-integrity-reports
-          path: apps/backend/target/surefire-reports/
-          if-no-files-found: error
+          retention-days: 3
+          path: apps/backend/target/surefire-reports/TEST-*.xml
+          if-no-files-found: warn
+
+      - name: Warn if mysql-integrity-reports could not be uploaded
+        if: ${{ !cancelled() && steps.upload-mysql-integrity-reports.outcome == 'failure' }}
+        run: echo '::warning::Could not upload mysql-integrity-reports. Review the job logs for the actual check result.'
 
   backend-http-mysql:
     name: Real HTTP MySQL Ownership, RBAC & Entitlements
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       mysql:
         image: mysql:8.0
@@ -297,6 +325,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Java 25
         uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
@@ -312,24 +342,34 @@ jobs:
           ./mvnw --batch-mode -Dtest=Phase7CollaborationMySqlTests,Phase9MediaMySqlTests,Phase15PublishingAccessMySqlTests test
 
       - name: Upload HTTP integration reports
-        if: always()
+        id: upload-http-mysql-security-reports
+        if: ${{ failure() }}
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: http-mysql-security-reports
+          retention-days: 3
           path: |
-            apps/backend/target/surefire-reports/
+            apps/backend/target/surefire-reports/TEST-*.xml
             apps/backend/target/package-policy.json
-          if-no-files-found: error
+          if-no-files-found: warn
+
+      - name: Warn if http-mysql-security-reports could not be uploaded
+        if: ${{ !cancelled() && steps.upload-http-mysql-security-reports.outcome == 'failure' }}
+        run: echo '::warning::Could not upload http-mysql-security-reports. Review the job logs for the actual check result.'
 
   browser-tests:
     name: Browser E2E & Route Smoke
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     needs:
       - frontend-user
       - frontend-admin
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js 22
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -342,7 +382,9 @@ jobs:
 
       - name: Install and build frontends
         env:
+          VITE_API_URL: /api
           VITE_USER_APP_URL: http://127.0.0.1:4173
+          VITE_PUBLIC_APP_URL: http://127.0.0.1:4173
         run: |
           npm --prefix apps/frontend-user ci
           npm --prefix apps/frontend-admin ci
@@ -354,43 +396,54 @@ jobs:
         run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Verify final release contracts across browser engines
+        id: batch12
         working-directory: apps/frontend-user
         run: npx playwright test --config=playwright.batch12.config.js
 
       - name: Verify PWA update consent and account cleanup
         working-directory: apps/frontend-user
-        run: npx playwright test tests/e2e/v84-worker-updates.spec.js --project=desktop-chromium
+        run: npx playwright test tests/e2e/v84-worker-updates.spec.js --project=desktop-chromium --output=test-results/pwa
 
       - name: Upload final release browser evidence
-        if: always()
+        id: upload-batch12-browser-release-evidence
+        if: ${{ !cancelled() && steps.batch12.outcome != 'skipped' }}
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: batch12-browser-release-evidence
+          retention-days: 3
           path: |
-            apps/frontend-user/test-results/batch12/
+            apps/frontend-user/test-results/batch12/**/trace.zip
+            apps/frontend-user/test-results/batch12/**/test-failed-*.png
             apps/frontend-user/test-results/batch12-results.json
-          if-no-files-found: ignore
+          if-no-files-found: warn
+
+      - name: Warn if batch12-browser-release-evidence could not be uploaded
+        if: ${{ !cancelled() && steps.upload-batch12-browser-release-evidence.outcome == 'failure' }}
+        run: echo '::warning::Could not upload batch12-browser-release-evidence. Review the job logs for the actual check result.'
 
       - name: Run controlled browser journeys
         working-directory: apps/frontend-user
-        run: npx playwright test tests/e2e/critical-routes.spec.js
+        run: npx playwright test tests/e2e/critical-routes.spec.js --output=test-results/critical
 
       - name: Run all-route browser smoke
         working-directory: apps/frontend-user
-        run: npx playwright test tests/e2e/route-smoke.spec.js
+        run: npx playwright test tests/e2e/route-smoke.spec.js --output=test-results/smoke
 
       - name: Verify Studio, template locales, guests and tickets
         working-directory: apps/frontend-user
         env:
           PHASE12_WRITE_MATRIX: "true"
+          PHASE12_MATRIX_PATH: ${{ runner.temp }}/phase12-contract-matrix.json
+          STUDIO_EVIDENCE_DIR: ${{ runner.temp }}/studio-evidence
         run: |
           npx vitest run src/features/templates/registry/phase12ContractMatrix.test.jsx
-          npx playwright test tests/e2e/guest-workspace.spec.js tests/e2e/studio-tickets.spec.js tests/e2e/next-studio-ux.spec.js tests/e2e/phase12-matrix.spec.js
+          npx playwright test tests/e2e/guest-workspace.spec.js tests/e2e/studio-tickets.spec.js tests/e2e/next-studio-ux.spec.js tests/e2e/phase12-matrix.spec.js --output=test-results/studio
 
       - name: Verify mobile package purchase and activation contracts
         working-directory: apps/frontend-user
         # Desktop pixel comparisons use reviewed Windows baselines locally.
-        run: npx playwright test tests/e2e/package-purchase-ux.spec.js --project=mobile-chromium
+        run: npx playwright test tests/e2e/package-purchase-ux.spec.js --project=mobile-chromium --output=test-results/package
 
       - name: Install isolated accessibility QA tool
         run: npm install --prefix "$RUNNER_TEMP/report-a11y" --no-save --ignore-scripts --no-audit axe-core@4.14.0
@@ -426,53 +479,76 @@ jobs:
           node apps/frontend-admin/node_modules/vite/bin/vite.js preview apps/frontend-admin --host 127.0.0.1 --port 4184 --strictPort > "$RUNNER_TEMP/report-preview.log" 2>&1 &
           preview_pid=$!
           trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          ready=false
           for attempt in $(seq 1 60); do
-            if curl --fail --silent http://127.0.0.1:4184/ > /dev/null; then break; fi
+            if curl --fail --silent --max-time 2 http://127.0.0.1:4184/ > /dev/null; then
+              ready=true
+              break
+            fi
+            kill -0 "$preview_pid" 2>/dev/null || break
             sleep 1
           done
+          if [[ "$ready" != true ]]; then
+            echo '::error::Admin reporting preview did not become ready on port 4184.'
+            tail -n 50 "$RUNNER_TEMP/report-preview.log"
+            exit 1
+          fi
           node scripts/qa/admin-reporting-browser.mjs
           node scripts/qa/admin-reports-workspace.mjs
           python scripts/qa/inspect-admin-reporting-pdfs.py
 
       - name: Upload reporting workspace evidence
-        if: always()
+        id: upload-admin-reports-workspace-evidence
+        if: ${{ !cancelled() }}
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: admin-reports-workspace-evidence
+          retention-days: 3
           path: |
-            output/playwright/admin-reports-workspace/after/
             output/admin-reporting/browser-evidence.json
             output/admin-reporting/pdf-inspection.json
             output/admin-reporting/download-inspection.json
-            output/admin-reporting/*.pdf
             output/admin-reporting/failure*
-          if-no-files-found: ignore
+          if-no-files-found: warn
+
+      - name: Warn if admin-reports-workspace-evidence could not be uploaded
+        if: ${{ !cancelled() && steps.upload-admin-reports-workspace-evidence.outcome == 'failure' }}
+        run: echo '::warning::Could not upload admin-reports-workspace-evidence. Review the job logs for the actual check result.'
 
       - name: Upload Playwright diagnostics
-        if: failure()
+        id: upload-playwright-diagnostics
+        if: ${{ failure() }}
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-diagnostics
+          retention-days: 3
           path: |
-            apps/frontend-user/playwright-report/
-            apps/frontend-user/test-results/
-          if-no-files-found: ignore
+            apps/frontend-user/test-results/**/trace.zip
+            apps/frontend-user/test-results/**/test-failed-*.png
+            !apps/frontend-user/test-results/batch12/**
+          if-no-files-found: warn
+
+      - name: Warn if playwright-diagnostics could not be uploaded
+        if: ${{ !cancelled() && steps.upload-playwright-diagnostics.outcome == 'failure' }}
+        run: echo '::warning::Could not upload playwright-diagnostics. Review the job logs for the actual check result.'
 
   vulnerability-audit:
     name: Dependency Vulnerability Audit
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js 22
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: |
-            apps/frontend-user/package-lock.json
-            apps/frontend-admin/package-lock.json
+          package-manager-cache: false
 
       - name: Audit Node lockfiles
         run: |
@@ -517,31 +593,44 @@ jobs:
           case "$NVD_SOURCE" in
             feed) ;;
             api)
-              # Bootstrap all historical records efficiently, even when feeds are
-              # stale. This is not an audit; the following verify must refresh
-              # from the live API with nvdValidForHours=0 before scanning.
-              ./mvnw --batch-mode --update-snapshots -Pdependency-security -DskipTests dependency-check:update-only
+              # DependencyCheck 13.0.0 has a keyless API error (#8715).
+              # Keep the fallback's data separate from the default scanner.
+              audit_args=("-Ddependency-check.version=12.2.2"
+                "-DdataDirectory=$HOME/.m2/repository/org/owasp/dependency-check-data/v12.2.2")
+              ./mvnw --batch-mode --update-snapshots -Pdependency-security -DskipTests \
+                "${audit_args[@]}" dependency-check:update-only
               audit_args+=("-DnvdDatafeedUrl=")
               ;;
             *) echo "Invalid NVD audit source" >&2; exit 1 ;;
           esac
-          # Recheck missing artifacts instead of retaining failures from the restored Maven cache.
-          ./mvnw --batch-mode --update-snapshots -Pdependency-security -DskipTests "${audit_args[@]}" verify
+          # A zero-hour validity window requires a source refresh before analysis.
+          ./mvnw --batch-mode --update-snapshots -Pdependency-security -DskipTests \
+            "${audit_args[@]}" dependency-check:check
 
       - name: Upload Java dependency audit reports
-        if: always()
+        id: upload-java-dependency-audit
+        if: ${{ !cancelled() }}
+        continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: java-dependency-audit
+          retention-days: 7
           path: apps/backend/target/dependency-check-report.*
           if-no-files-found: warn
+
+      - name: Warn if java-dependency-audit could not be uploaded
+        if: ${{ !cancelled() && steps.upload-java-dependency-audit.outcome == 'failure' }}
+        run: echo '::warning::Could not upload java-dependency-audit. Review the job logs for the actual check result.'
 
   deployment-config:
     name: Deployment Configuration & Docker Applicability
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -563,8 +652,8 @@ jobs:
           from pathlib import Path
           import yaml
 
-          paths = [
-              Path('.github/workflows/ci.yml'),
+          paths = sorted(Path('.github/workflows').glob('*.yml')) + [
+              Path('.github/semgrep.yml'),
               Path('docker-compose.yml'),
               Path('infra/monitoring/prometheus.yml'),
               Path('apps/backend/src/test/resources/contracts/openapi.yaml'),
@@ -599,15 +688,44 @@ jobs:
           ABA_PAYWAY_STATIC_LINK: https://example.invalid/khqr
         run: docker compose config --quiet
 
-      - name: Build tracked Dockerfiles when applicable
+      - name: Measure Docker build disk headroom
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t dockerfiles < <(git ls-files | grep -E '(^|/)(Dockerfile|Dockerfile\.[^/]+)$' || true)
+          git ls-files | awk '/(^|\/)Dockerfile(\.[^/]+)?$/' > "$RUNNER_TEMP/dockerfiles.txt"
+          if [[ ! -s "$RUNNER_TEMP/dockerfiles.txt" ]]; then
+            echo 'No tracked Dockerfiles.'
+            exit 0
+          fi
+          df -h "$GITHUB_WORKSPACE"
+          df -i "$GITHUB_WORKSPACE"
+          du -sh "$GITHUB_WORKSPACE"
+          docker system df
+          available_kib=$(df -Pk "$GITHUB_WORKSPACE" | awk 'NR == 2 {print $4}')
+          if (( available_kib < 2097152 )); then
+            echo "::error::Docker validation requires at least 2 GiB of available runner workspace disk."
+            exit 1
+          fi
+
+      - name: Build tracked Dockerfiles when applicable
+        id: docker-build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t dockerfiles < "$RUNNER_TEMP/dockerfiles.txt"
           if (( ${#dockerfiles[@]} == 0 )); then
             echo 'No tracked Dockerfiles; Docker build validation is not applicable.'
             exit 0
           fi
+          echo "attempted=true" >> "$GITHUB_OUTPUT"
           for dockerfile in "${dockerfiles[@]}"; do
             docker build --file "$dockerfile" "$(dirname "$dockerfile")"
           done
+
+      - name: Record runner disk after Docker builds
+        if: ${{ !cancelled() && steps.docker-build.outputs.attempted == 'true' }}
+        shell: bash
+        run: |
+          df -h "$GITHUB_WORKSPACE"
+          df -i "$GITHUB_WORKSPACE"
+          docker system df

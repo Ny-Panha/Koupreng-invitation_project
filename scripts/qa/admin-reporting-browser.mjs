@@ -20,7 +20,12 @@ async function exportAction(root, name) {
   return dialog.getByRole("button", { name, exact: true });
 }
 try {
-  const anonymous = await browser.newPage();
+  const anonymous = await browser.newPage({ serviceWorkers: 'block' });
+  await anonymous.route('**/api/**', (route) =>
+    new URL(route.request().url()).pathname === '/api/v1/i18n/messages'
+      ? route.fulfill({ json: { data: { messages: {} } } })
+      : route.fulfill({ status: 401, json: { message: 'Authentication required' } }),
+  );
   await anonymous.goto(origin + "/reports");
   await anonymous.waitForURL(/\/login\?next=/);
   await anonymous.close();

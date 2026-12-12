@@ -35,24 +35,38 @@ for (const lang of ['en', 'km']) {
     }
   });
 
-  test(`payment history can be scrolled by keyboard (${lang})`, async ({ page }) => {
+  test(`payment history remains keyboard accessible at narrow widths (${lang})`, async ({ page, browserName }) => {
     await installUxFixtures(page, lang);
-    for (const width of [320, 390]) {
+    for (const width of [320, 390, 768]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/app/payments');
       const table = page.getByRole('region', { name: lang === 'en' ? 'Payment history' : 'ប្រវត្តិការទូទាត់', exact: true });
       await expect(table).toBeVisible();
       await table.focus();
       await expect(table).toBeFocused();
-      await page.keyboard.press('ArrowRight');
-      await expect.poll(() => table.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
-      await table.getByRole('link', { name: lang === 'en' ? 'Receipt' : 'បង្កាន់ដៃ' }).focus();
-      const receipt = table.getByRole('link');
+      // Phones use stacked rows. The shortest table viewport can still overflow
+      // when content needs more room, where arrow-key scrolling must work.
+      const overflow = await table.evaluate(element => element.scrollWidth > element.clientWidth + 1);
+      if (overflow) {
+        expect(width).toBe(768);
+        await page.keyboard.press('ArrowRight');
+        await expect.poll(() => table.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+      }
+      const receipt = table.getByRole('link', { name: lang === 'en' ? 'Receipt' : 'បង្កាន់ដៃ', exact: true });
+      // WebKit's OS-dependent default can omit links from sequential focus.
+      if (browserName === 'webkit') {
+        await expect(receipt).toHaveJSProperty('tabIndex', 0);
+        await receipt.focus();
+      } else {
+        await page.keyboard.press('Tab');
+      }
       await expect(receipt).toBeFocused();
-      expect(await receipt.evaluate(link => {
-        const r = link.getBoundingClientRect();
-        return r.left >= 0 && r.right <= innerWidth;
-      })).toBe(true);
+      await expect(receipt).toHaveAttribute('href', '/app/payments/AUDIT');
+      await expect(receipt).toBeInViewport({ ratio: 0.95 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     }
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/app\/payments\/AUDIT$/);
+    await expect(page.getByRole('heading', { name: 'RECEIPT-AUDIT', exact: true })).toBeVisible();
   });
 }

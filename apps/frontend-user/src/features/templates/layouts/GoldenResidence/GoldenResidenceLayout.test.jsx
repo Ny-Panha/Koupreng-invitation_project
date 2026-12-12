@@ -175,4 +175,46 @@ describe("GoldenResidence Housewarming Template", () => {
     expect(card).toHaveTextContent("សុខ សុផល");
     expect(card).not.toHaveTextContent(/Table|តុ/);
   });
+
+  it.each([
+    {
+      advertisedLocale: "Khmer",
+      requestedLocale: "en",
+      expectedLocale: "km",
+      content: {
+        languageMode: "KH",
+        localizedContentV1: {
+          version: 1,
+          enabledLocales: ["km"],
+          defaultLocale: "km",
+          km: { title: "ពិធីឡើងគេហដ្ឋានថ្មី" },
+        },
+      },
+      unavailableSwitch: "Switch to English",
+    },
+    {
+      advertisedLocale: "English",
+      requestedLocale: "km",
+      expectedLocale: "en",
+      content: { languageMode: "EN", title: "Our housewarming" },
+      unavailableSwitch: "ប្តូរជាភាសាខ្មែរ",
+    },
+  ])("keeps a published $advertisedLocale-only invitation in its selected language", ({
+    requestedLocale,
+    expectedLocale,
+    content,
+    unavailableSwitch,
+  }) => {
+    const { container } = render(
+      <MemoryRouter initialEntries={[`/i/housewarming?lang=${requestedLocale}`]}>
+        <GoldenResidenceLayout isHostedInvitation content={content} />
+      </MemoryRouter>
+    );
+
+    expect(container.querySelector(".gr-root")).toHaveAttribute("lang", expectedLocale);
+    fireEvent.click(screen.getByTestId("golden-residence-open-btn"));
+    act(() => { vi.advanceTimersByTime(6400); });
+    expect(screen.queryByTestId("golden-residence-opening")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: unavailableSwitch })).not.toBeInTheDocument();
+  });
 });
