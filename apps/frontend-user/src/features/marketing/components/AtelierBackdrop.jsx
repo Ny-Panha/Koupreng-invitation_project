@@ -13,7 +13,7 @@ export default function AtelierBackdrop({ variant = "hero", className = "" }) {
     <div className={`kp-atelier-backdrop kp-atelier-backdrop--${variant} ${className}`} aria-hidden="true">
       <Aurora variant={auroraVariant} opacity={auroraOpacity} />
       <div className="kp-atelier-grain" />
-      {variant !== "subtle" && (
+      {variant !== "subtle" && variant !== "hero" && (
         <svg className="kp-atelier-lattice" viewBox="0 0 1200 720" fill="none" preserveAspectRatio="xMidYMin slice">
           <defs>
             <radialGradient id={`kp-lattice-fade-${variant}`} cx="50%" cy="32%" r="62%">

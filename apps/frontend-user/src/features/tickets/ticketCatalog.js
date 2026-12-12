@@ -1,8 +1,8 @@
 export const TICKET_LAYOUTS = [
-  { id: 'GOLD', nameEn: 'Royal Gold', nameKm: 'មាសរាជវង្ស', paper: '#fffaf0', primary: '#17372d', accent: '#b88c38', darkText: false },
+  { id: 'GOLD', nameEn: 'Royal Gold', nameKm: 'មាសរាជវង្ស', paper: '#fffcf7', primary: '#17372d', accent: '#b68940', darkText: false },
   { id: 'PKA_HERITAGE', nameEn: 'Pka Heritage', nameKm: 'ផ្កាមរតកខ្មែរ', paper: '#fdf6ea', primary: '#6f1d2b', accent: '#c59b43', darkText: false },
   { id: 'APSARA', nameEn: 'Apsara Lotus', nameKm: 'អប្សរាឈូកមាស', paper: '#fcf7ee', primary: '#4b2c17', accent: '#c9973b', darkText: false },
-  { id: 'FLORAL', nameEn: 'Botanical Floral', nameKm: 'រុក្ខជាតិ និងផ្កា', paper: '#f3f6ef', primary: '#1c3b2e', accent: '#7c8f5c', darkText: false },
+  { id: 'FLORAL', nameEn: 'Botanical Floral', nameKm: 'រុក្ខជាតិ និងផ្កា', paper: '#f5f7f2', primary: '#1c3b2e', accent: '#7c8f5c', darkText: false },
   { id: 'IVORY', nameEn: 'Ivory Seal', nameKm: 'ត្រាភ្លុកបុរាណ', paper: '#faf8f3', primary: '#2d261e', accent: '#a8844c', darkText: false },
   { id: 'CELESTIAL', nameEn: 'Celestial Emerald', nameKm: 'ត្បូងមរកតរាត្រី', paper: '#0f2720', primary: '#fdf7e7', accent: '#d8b467', darkText: true },
   { id: 'MINIMAL', nameEn: 'Modern Minimal', nameKm: 'សាមញ្ញទាន់សម័យ', paper: '#ffffff', primary: '#18181b', accent: '#9a7a3e', darkText: false },
@@ -51,14 +51,48 @@ export const TICKET_SCALE_TIERS = [
   { id: 'LG', en: 'Large', km: 'ធំច្បាស់' },
 ];
 
+const PATTERN_ALIASES = {
+  SILK: 'SILK_STRIPE',
+  DIAMOND: 'KBACH_DIAMOND',
+  GRID: 'SUBTLE_GRID',
+  STARS: 'CELESTIAL_STARS',
+};
+
+const CORNER_ALIASES = {
+  KBACH: 'KBACH_CLASSIC',
+  VINE: 'FLORAL_VINE',
+};
+
+export function normalizeTicketDesign(design = {}) {
+  const corner = CORNER_ALIASES[design.cornerOrnament] || design.cornerOrnament;
+  const pattern = PATTERN_ALIASES[design.backgroundPattern] || design.backgroundPattern;
+  const qrPosition = design.qrPosition === 'BOTTOM_CENTER' ? 'BOTTOM' : design.qrPosition;
+  return {
+    ...design,
+    cornerOrnament: corner,
+    backgroundPattern: pattern,
+    qrPosition,
+  };
+}
+
 export function resolveTicketPalette(design = {}) {
   const preset = TICKET_LAYOUTS.find((l) => l.id === design.layout) || TICKET_LAYOUTS[0];
+  const candidatePrimary = design.primaryColor;
+  // Backend defaults initialized primaryColor to #fffaf0 (ivory paper). Ignore it when it blends into light paper.
+  const validPrimary =
+    candidatePrimary &&
+    candidatePrimary.toLowerCase() !== preset.paper.toLowerCase() &&
+    candidatePrimary.toLowerCase() !== '#fffaf0'
+      ? candidatePrimary
+      : preset.primary;
+
   return {
     paper: preset.paper,
     darkSurface: preset.darkText,
-    primary: design.primaryColor || preset.primary,
+    primary: validPrimary,
     accent: design.accent || preset.accent,
-    mutedInk: preset.darkText ? '#d9cdb3' : '#735b31',
-    bodyInk: preset.darkText ? '#f8f2e4' : '#262823',
+    goldTitle: preset.darkText ? '#e2be74' : design.accent || '#b68940',
+    mutedInk: preset.darkText ? '#d9cdb3' : '#6f6c66',
+    bodyInk: preset.darkText ? '#f8f2e4' : '#212520',
   };
 }

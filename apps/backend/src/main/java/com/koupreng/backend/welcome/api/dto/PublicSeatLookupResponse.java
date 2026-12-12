@@ -13,6 +13,7 @@ public record PublicSeatLookupResponse(
 ) {
     public record Candidate(
             Long candidateId,
+            String candidateRef,
             String displayName,
             String verificationMethod,
             String hint

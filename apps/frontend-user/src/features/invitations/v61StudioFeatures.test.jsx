@@ -30,6 +30,8 @@ vi.mock('@/features/qr/api/welcomeApi', () => ({
     updateWelcomeSettings: vi.fn(),
     getPublicWelcomeHub: vi.fn(),
     lookupPublicSeat: vi.fn(),
+    listPublicWishes: vi.fn(),
+    submitPublicWish: vi.fn(),
   },
 }));
 
@@ -60,6 +62,8 @@ vi.mock('@/features/guests/api/guestApi', () => ({
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  welcomeApi.lookupPublicSeat.mockReset();
+  welcomeApi.listPublicWishes.mockReset();
 });
 
 beforeEach(() => {
@@ -93,6 +97,7 @@ beforeEach(() => {
   });
   memoryApi.listOwner.mockResolvedValue({ items: [], counts: { approved: 0, pending: 0, rejected: 0 } });
   memoryApi.listPhotographerPasses.mockResolvedValue([]);
+  welcomeApi.listPublicWishes.mockResolvedValue([]);
 });
 
 describe('KOUPRENG V6.1 Studio & Guest Experience', () => {
@@ -229,7 +234,77 @@ describe('KOUPRENG V6.1 Studio & Guest Experience', () => {
     fireEvent.click(screen.getByRole('tab', { name: /3\. Event Welcome QR & Memories/i }));
     expect(await screen.findByRole('button', { name: /Download Entrance QR PNG/i })).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: /Entrance QR active/i })).toBeChecked();
-    expect(screen.queryByRole('option', { name: /Name search/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Smart Khmer Name Search/i })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Verified Lookup/i })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /Disabled Public Lookup/i })).toBeInTheDocument();
+  });
+
+  it('supports smart Khmer partial-name search, selection, unassigned state, and wishes on EventWelcomeHubPage', async () => {
+    useLanguageStore.setState({ lang: 'km' });
+    welcomeApi.getPublicWelcomeHub.mockResolvedValue({
+      slug: 'dara-sokha',
+      title: 'ពិធីមង្គលការ ដារ៉ា និង សុខា',
+      groomName: 'ដារ៉ា',
+      brideName: 'សុខា',
+      eventDate: '2026-12-25',
+      venueName: 'ភោជនីយដ្ឋាន ជ្រោយចង្វារ',
+      languageMode: 'KH',
+      seatLookupMode: 'NAME_ONLY',
+      memoriesEnabled: false,
+      guestUploadsEnabled: false,
+      contentJson: JSON.stringify({
+        eventMenuV1: { enabled: false, items: [] },
+      }),
+    });
+    welcomeApi.listPublicWishes.mockResolvedValue([
+      { guestName: 'មិត្តភក្តិ', message: 'ជូនពរគូស្វាមីភរិយាថ្មី!', respondedAt: '2026-12-20T10:00:00Z' },
+    ]);
+    welcomeApi.lookupPublicSeat
+      .mockResolvedValueOnce({
+        status: 'CANDIDATES',
+        seatLookupMode: 'NAME_ONLY',
+        candidates: [
+          { candidateId: null, candidateRef: 'ref-rana', displayName: 'សុខ រ៉ាណា', verificationMethod: 'NONE', hint: null },
+          { candidateId: null, candidateRef: 'ref-ravi', displayName: 'ហេង រ៉ាវី', verificationMethod: 'NONE', hint: null },
+        ],
+      })
+      .mockResolvedValueOnce({
+        status: 'MATCHED',
+        seatLookupMode: 'NAME_ONLY',
+        match: {
+          guestDisplayName: 'សុខ រ៉ាណា',
+          assigned: false,
+          tableId: null,
+          tableName: null,
+          tableLabel: null,
+          seatLabel: null,
+        },
+      });
+
+    render(
+      <MemoryRouter initialEntries={['/welcome/dara-sokha?w=welcome-tok']}>
+        <Routes>
+          <Route path="/welcome/:slug" element={<EventWelcomeHubPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText('ពិធីមង្គលការ ដារ៉ា និង សុខា')).toBeInTheDocument();
+    expect(await screen.findByText(/ជូនពរគូស្វាមីភរិយាថ្មី/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Event Menu/i)).not.toBeInTheDocument();
+
+    const input = screen.getByRole('combobox');
+    fireEvent.change(input, { target: { value: 'រ៉ា' } });
+
+    expect(await screen.findByText('សុខ រ៉ាណា', {}, { timeout: 2500 })).toBeInTheDocument();
+    expect(screen.getByText('ហេង រ៉ាវី')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /សុខ រ៉ាណា/ }));
+    expect(welcomeApi.lookupPublicSeat).toHaveBeenLastCalledWith('dara-sokha', {
+      welcomeToken: 'welcome-tok',
+      candidateRef: 'ref-rana',
+    });
+    expect(await screen.findByText(/មិនទាន់មានការរៀបចំតុសម្រាប់អ្នកនៅឡើយទេ/)).toBeInTheDocument();
   });
 
   it('renders EventWelcomeHubPage with verified seat lookup, highlighted floor plan, menu, and approved memories', async () => {

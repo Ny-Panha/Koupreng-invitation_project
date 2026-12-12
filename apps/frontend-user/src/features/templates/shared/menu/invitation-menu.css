@@ -108,6 +108,15 @@
   background: rgba(149, 109, 44, 0.08);
 }
 
+.kp-menu-item-thumb {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid var(--kp-menu-border);
+}
+
 .kp-menu-item-body {
   min-width: 0;
   display: grid;

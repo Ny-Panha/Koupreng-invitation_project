@@ -63,9 +63,13 @@ export default function InvitationMenuSection({
                   : '';
                 return (
                   <li key={item.id} className="kp-menu-item" data-menu-item-id={item.id}>
-                    <span className="kp-menu-item-icon" aria-hidden="true">
-                      <FoodDrinkIcon iconKey={item.iconKey} size={22} />
-                    </span>
+                    {item.imageUrl ? (
+                      <img src={item.imageUrl} alt={primaryName} className="kp-menu-item-thumb" loading="lazy" />
+                    ) : (
+                      <span className="kp-menu-item-icon" aria-hidden="true">
+                        <FoodDrinkIcon iconKey={item.iconKey} size={22} />
+                      </span>
+                    )}
                     <div className="kp-menu-item-body">
                       <div className="kp-menu-item-name-row">
                         <strong className="kp-menu-item-name">{primaryName}</strong>

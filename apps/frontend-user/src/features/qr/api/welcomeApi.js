@@ -19,9 +19,26 @@ export const welcomeApi = {
       })
       .then(unwrap),
 
-  lookupPublicSeat: (slug, payload) =>
+  lookupPublicSeat: (slug, payload, options = {}) =>
     api
       .post(`/v1/public/welcome/${encodeURIComponent(slug)}/seat-lookup`, payload, {
+        skipAuth: true,
+        suppressAuthRedirect: true,
+        ...(options?.signal ? { signal: options.signal } : {}),
+      })
+      .then(unwrap),
+
+  listPublicWishes: (slug, welcomeToken) =>
+    api
+      .get(`/v1/public/welcome/${encodeURIComponent(slug)}/wishes${toQuery({ w: welcomeToken })}`, {
+        skipAuth: true,
+        suppressAuthRedirect: true,
+      })
+      .then(unwrap),
+
+  submitPublicWish: (slug, payload) =>
+    api
+      .post(`/v1/public/welcome/${encodeURIComponent(slug)}/wishes`, payload, {
         skipAuth: true,
         suppressAuthRedirect: true,
       })
