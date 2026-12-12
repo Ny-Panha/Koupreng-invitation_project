@@ -1,9 +1,10 @@
 /* Synced from scripts/pwa/pwaRuntime.js. Run node scripts/sync-pwa-assets.cjs to update. */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { setUnreadBadge } from './pushBinding.mjs';
 
 const INSTALL_DISMISS_COOLDOWN_MS = 7 * 86400 * 1000;
 
-export function isStandaloneMode() {
+function isStandaloneMode() {
   if (typeof window === 'undefined') return false;
   return Boolean(
     window.matchMedia?.('(display-mode: standalone)').matches ||
@@ -12,7 +13,7 @@ export function isStandaloneMode() {
   );
 }
 
-export function isIosSafari() {
+function isIosSafari() {
   if (typeof navigator === 'undefined') return false;
   const ua = navigator.userAgent || '';
   const isIos = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -21,62 +22,41 @@ export function isIosSafari() {
   return /safari/i.test(ua) && !isThirdPartyIosBrowser;
 }
 
-export function getDeviceCapabilities() {
-  if (typeof window === 'undefined') {
-    return {
-      standalone: false,
-      iosSafari: false,
-      notificationSupported: false,
-      pushSupported: false,
-      notificationPermission: 'unsupported',
-      serviceWorkerSupported: false,
-      shareSupported: false,
-    };
-  }
-  const notificationSupported = typeof Notification !== 'undefined';
-  const serviceWorkerSupported = typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
-  const pushSupported = serviceWorkerSupported && 'PushManager' in window && notificationSupported;
-  return {
-    standalone: isStandaloneMode(),
-    iosSafari: isIosSafari(),
-    notificationSupported,
-    pushSupported,
-    notificationPermission: notificationSupported ? Notification.permission : 'unsupported',
-    serviceWorkerSupported,
-    shareSupported: typeof navigator !== 'undefined' && typeof navigator.share === 'function',
-  };
-}
-
 export function useVisualViewportKeyboard() {
   useEffect(() => {
     if (typeof window === 'undefined' || typeof document === 'undefined') return undefined;
     const root = document.documentElement;
+    let layoutWidth = window.innerWidth;
+    let unobstructedHeight = window.innerHeight;
+    let pendingFocusUpdate = 0;
     const isTextEntry = (el) => {
       if (!el || el.nodeType !== 1) return false;
       const tag = el.tagName;
-      if (tag === 'TEXTAREA') return true;
+      if (tag === 'TEXTAREA') return !el.readOnly;
       if (el.isContentEditable) return true;
       if (tag === 'INPUT') {
         const type = (el.getAttribute('type') || 'text').toLowerCase();
-        return !['checkbox', 'radio', 'file', 'button', 'submit', 'reset', 'range', 'color', 'hidden'].includes(type);
+        return !el.readOnly && ['text', 'search', 'email', 'password', 'tel', 'url', 'number'].includes(type);
       }
       return false;
     };
 
     const update = () => {
       const vv = window.visualViewport;
-      const coarse = Boolean(
-        window.matchMedia?.('(pointer: coarse)')?.matches ||
-        window.matchMedia?.('(any-pointer: coarse)')?.matches ||
-        (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0 && window.innerWidth <= 900)
-      );
       const activeIsText = isTextEntry(document.activeElement);
+      if (!activeIsText || Math.abs(layoutWidth - window.innerWidth) > 40) {
+        layoutWidth = window.innerWidth;
+        unobstructedHeight = window.innerHeight;
+      }
       const heightDelta = vv ? Math.max(0, window.innerHeight - vv.height - (vv.offsetTop || 0)) : 0;
-      // Treat as virtual keyboard when viewport meaningfully shrinks OR a touch-viewport text field is focused.
-      const keyboardVisible = heightDelta >= 120 || (coarse && activeIsText);
+      const keyboardHeight = navigator.virtualKeyboard?.boundingRect?.height || 0;
+      const layoutDelta = Math.max(0, unobstructedHeight - window.innerHeight);
+      const touch = navigator.maxTouchPoints > 0;
+      const keyboardVisible = keyboardHeight > 0 || (touch && Math.abs((vv?.scale || 1) - 1) < 0.05
+        && Math.max(heightDelta, layoutDelta) >= 120);
       if (keyboardVisible && activeIsText) {
         root.dataset.keyboardOpen = 'true';
-        root.style.setProperty('--ui-keyboard-offset', `${Math.round(heightDelta)}px`);
+        root.style.setProperty('--ui-keyboard-offset', `${Math.round(Math.max(heightDelta, keyboardHeight))}px`);
       } else {
         delete root.dataset.keyboardOpen;
         root.style.setProperty('--ui-keyboard-offset', '0px');
@@ -85,17 +65,26 @@ export function useVisualViewportKeyboard() {
 
     window.visualViewport?.addEventListener('resize', update);
     window.visualViewport?.addEventListener('scroll', update);
+    window.addEventListener('resize', update);
+    navigator.virtualKeyboard?.addEventListener('geometrychange', update);
     window.addEventListener('orientationchange', update);
     document.addEventListener('focusin', update);
-    document.addEventListener('focusout', update);
+    const onBlur = () => {
+      window.cancelAnimationFrame(pendingFocusUpdate);
+      pendingFocusUpdate = window.requestAnimationFrame(update);
+    };
+    document.addEventListener('focusout', onBlur);
     update();
 
     return () => {
       window.visualViewport?.removeEventListener('resize', update);
       window.visualViewport?.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+      navigator.virtualKeyboard?.removeEventListener('geometrychange', update);
       window.removeEventListener('orientationchange', update);
       document.removeEventListener('focusin', update);
-      document.removeEventListener('focusout', update);
+      document.removeEventListener('focusout', onBlur);
+      window.cancelAnimationFrame(pendingFocusUpdate);
       delete root.dataset.keyboardOpen;
       root.style.setProperty('--ui-keyboard-offset', '0px');
     };
@@ -105,7 +94,9 @@ export function useVisualViewportKeyboard() {
 export function createPwaController({ appId, swUrl, scope = '/' }) {
   const dismissKey = `koupreng.${appId}.pwaInstallDismissedAt`;
   let registration = null;
+  let initialized = false;
   let waitingWorker = null;
+  let reloadAvailable = false;
   let deferredPrompt = null;
   const listeners = new Set();
   let reloading = false;
@@ -122,6 +113,7 @@ export function createPwaController({ appId, swUrl, scope = '/' }) {
     dismissed: false,
     swReady: false,
     checkingUpdate: false,
+    closeOtherTabs: false,
   };
 
   try {
@@ -143,15 +135,16 @@ export function createPwaController({ appId, swUrl, scope = '/' }) {
   };
 
   async function init() {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || initialized) return;
     const params = new URLSearchParams(window.location.search);
     if (
       params.has('embed') ||
-      window.location.pathname.startsWith('/telegram') ||
+      /^(?:\/telegram(?:\/|$)|\/(?:i|w|welcome|photographer|ticket|tickets)\/)/.test(window.location.pathname) ||
       window.location.pathname === '/templates/creative-canvas/preview'
     ) {
       return;
     }
+    initialized = true;
 
     const handleOnline = () => {
       state.isOnline = true;
@@ -171,7 +164,7 @@ export function createPwaController({ appId, swUrl, scope = '/' }) {
     const handleInstalled = () => {
       deferredPrompt = null;
       state.installPromptReady = false;
-      state.isStandalone = true;
+      state.isStandalone = isStandaloneMode();
       emit();
     };
     const handleDisplayModeChange = () => {
@@ -192,9 +185,13 @@ export function createPwaController({ appId, swUrl, scope = '/' }) {
       (!import.meta.env.DEV || window.__KOUPRENG_ENABLE_DEV_SW__)
     ) {
       try {
-        const hadController = Boolean(navigator.serviceWorker.controller);
+        let previousController = navigator.serviceWorker.controller;
+        const existing = await navigator.serviceWorker.getRegistration(scope);
+        const expected = new URL(swUrl, window.location.origin).href;
+        if (existing && [existing.active, existing.waiting, existing.installing]
+          .some((worker) => worker && worker.scriptURL !== expected)) return;
         registration = await navigator.serviceWorker.register(swUrl, { scope, updateViaCache: 'none' });
-        state.swReady = Boolean(registration.active || registration.installing || registration.waiting);
+        state.swReady = registration.active?.state === 'activated';
         emit();
         if (registration.waiting && navigator.serviceWorker.controller) {
           attachWaiting(registration.waiting);
@@ -209,11 +206,17 @@ export function createPwaController({ appId, swUrl, scope = '/' }) {
           });
         });
         navigator.serviceWorker.addEventListener('controllerchange', () => {
-          // Never interrupt a first-time visit when clients.claim() attaches an initial worker.
-          if (!hadController && !updateRequestedByUser) return;
-          if (reloading) return;
-          reloading = true;
-          window.location.reload();
+          const controller = navigator.serviceWorker.controller;
+          if (controller?.scriptURL !== expected) return;
+          state.swReady = true;
+          if ((previousController && previousController !== controller) || updateRequestedByUser) {
+            waitingWorker = null;
+            reloadAvailable = true;
+            state.updateReady = true;
+            if (updateRequestedByUser) reload();
+          }
+          previousController = controller;
+          emit();
         });
       } catch {
         // Non-fatal registration failure in unsupported or sandboxed contexts.
@@ -221,11 +224,36 @@ export function createPwaController({ appId, swUrl, scope = '/' }) {
     }
   }
 
+  function reload() {
+    if (reloading) return;
+    if (!window.dispatchEvent(new Event('koupreng:pwa-reload', { cancelable: true }))) {
+      updateRequestedByUser = false;
+      return;
+    }
+    reloading = true;
+    window.location.reload();
+  }
+
   function applyUpdate() {
-    if (!waitingWorker) return false;
+    if (reloadAvailable && !waitingWorker) {
+      reload();
+      return true;
+    }
+    if (!waitingWorker || waitingWorker.state !== 'installed') return false;
+    if (!window.dispatchEvent(new Event('koupreng:pwa-reload', { cancelable: true }))) return false;
     try {
       updateRequestedByUser = true;
-      waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+      const channel = new MessageChannel();
+      channel.port1.onmessage = (event) => {
+        channel.port1.close();
+        if (event.data?.closeOtherTabs) {
+          updateRequestedByUser = false;
+          state.closeOtherTabs = true;
+          emit();
+        }
+      };
+      navigator.serviceWorker.addEventListener('controllerchange', () => channel.port1.close(), { once: true });
+      waitingWorker.postMessage({ type: 'SKIP_WAITING' }, [channel.port2]);
       return true;
     } catch {
       updateRequestedByUser = false;
@@ -248,9 +276,7 @@ export function createPwaController({ appId, swUrl, scope = '/' }) {
       deferredPrompt = null;
       state.installPromptReady = false;
       state.installing = false;
-      if (result?.outcome === 'accepted') {
-        state.isStandalone = true;
-      } else {
+      if (result?.outcome !== 'accepted') {
         dismissInstall();
       }
       emit();
@@ -288,6 +314,7 @@ export function createPwaController({ appId, swUrl, scope = '/' }) {
       if (registration.waiting && navigator.serviceWorker?.controller) {
         attachWaiting(registration.waiting);
       } else {
+        if (reloadAvailable) state.updateReady = true;
         emit();
       }
       return true;
@@ -331,6 +358,7 @@ export function usePwaController(controller) {
       dismissed: false,
       swReady: false,
       checkingUpdate: false,
+      closeOtherTabs: false,
     }),
     applyUpdate,
     dismissUpdate,
@@ -338,4 +366,38 @@ export function usePwaController(controller) {
     dismissInstall,
     checkForUpdates,
   };
+}
+
+export function useNotificationBadge({ audience, accountId, api }) {
+  useEffect(() => {
+    if (!accountId || typeof navigator.setAppBadge !== 'function' || !navigator.serviceWorker) return undefined;
+    let current = true;
+    let pending = false;
+    async function refresh() {
+      if (pending || document.hidden || navigator.onLine === false) return;
+      pending = true;
+      try {
+        const response = await api.get('/v1/notifications/summary');
+        if (current) await setUnreadBadge((response.data || response)?.unread);
+      } catch {
+        // Preserve the last confirmed count until a foreground request succeeds.
+      } finally {
+        pending = false;
+      }
+    }
+    function message(event) {
+      if (event.source === navigator.serviceWorker.controller && event.data?.type === 'NOTIFICATION_RECEIVED'
+          && event.data.appId === audience) void refresh();
+    }
+    void refresh();
+    window.addEventListener('online', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    navigator.serviceWorker.addEventListener('message', message);
+    return () => {
+      current = false;
+      window.removeEventListener('online', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+      navigator.serviceWorker.removeEventListener('message', message);
+    };
+  }, [accountId, api, audience]);
 }

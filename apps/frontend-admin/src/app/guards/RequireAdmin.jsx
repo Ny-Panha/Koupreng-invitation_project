@@ -1,4 +1,5 @@
 import { ShieldAlert } from "lucide-react";
+import { Fragment } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../providers/AdminAuthProvider";
 
@@ -14,7 +15,7 @@ export default function RequireAdmin({ children }) {
     const isAdmin = userRole === "ADMIN" || userRoles.includes("ADMIN");
 
     if (isAuthenticated && isAdmin) {
-        return children;
+        return <Fragment key={user?.id}>{children}</Fragment>;
     }
 
     if (isAuthenticated && !isAdmin) {

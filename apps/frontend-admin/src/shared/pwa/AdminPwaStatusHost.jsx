@@ -1,6 +1,8 @@
 import { Download, RefreshCw, Share, WifiOff, X } from 'lucide-react';
 import { useAdminLanguage } from '../../app/providers/AdminLanguageProvider';
-import { usePwaController, useVisualViewportKeyboard } from './pwaRuntime';
+import { useNotificationBadge, usePwaController, useVisualViewportKeyboard } from './pwaRuntime';
+import { useAuth } from '../../app/providers/AdminAuthProvider';
+import { api } from '../api/adminHttpClient';
 import { adminPwaController } from './adminPwaController';
 import './AdminPwaStatusHost.css';
 
@@ -8,7 +10,9 @@ export default function AdminPwaStatusHost() {
   const { lang } = useAdminLanguage();
   const en = lang === 'en';
   const pwa = usePwaController(adminPwaController);
+  const { user } = useAuth();
   useVisualViewportKeyboard();
+  useNotificationBadge({ audience: 'admin', accountId: user?.id, api });
 
   const canSuggestInstall =
     !pwa.isStandalone &&
@@ -44,7 +48,9 @@ export default function AdminPwaStatusHost() {
           <RefreshCw size={15} aria-hidden="true" />
           <div className="ka-pwa-copy">
             <strong>{en ? 'SILK OS update ready' : 'មានកំណែ SILK OS ថ្មីរួចរាល់'}</strong>
-            <span>{en ? 'Reload when ready to switch safely.' : 'ផ្ទុកឡើងវិញដើម្បីប្រើកំណែថ្មី។'}</span>
+            <span>{pwa.closeOtherTabs
+              ? (en ? 'Save your work, then close all Admin tabs and reopen SILK OS.' : 'រក្សាទុកការងារ បិទផ្ទាំងរដ្ឋបាលទាំងអស់ រួចបើក SILK OS ម្ដងទៀត។')
+              : (en ? 'Reload when ready to switch safely.' : 'ផ្ទុកឡើងវិញដើម្បីប្រើកំណែថ្មី។')}</span>
           </div>
           <div className="ka-pwa-actions">
             <button type="button" className="ka-pwa-btn ka-pwa-btn--primary" onClick={pwa.applyUpdate}>

@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const files = ['swPolicy.mjs', 'viteServiceWorkerPlugin.mjs', 'pwaRuntime.js'];
+const files = ['swPolicy.mjs', 'viteServiceWorkerPlugin.mjs', 'pwaRuntime.js', 'pushBinding.mjs', 'PushPreferences.jsx', 'PushPreferences.css'];
 const targets = [
   'apps/frontend-user/src/shared/pwa',
   'apps/frontend-admin/src/shared/pwa',

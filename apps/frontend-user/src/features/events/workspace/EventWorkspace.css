@@ -246,7 +246,6 @@
   }
   .event-mobile-dock > [aria-current=page] { background: var(--ui-theme-action-soft); color: var(--ui-theme-ink); font-weight: 700; }
   .event-mobile-dock > button > span { display: block; }
-  .event-workspace:has(input:not([type=checkbox],[type=radio]):focus, textarea:focus, [contenteditable=true]:focus) .event-mobile-dock { visibility: hidden; }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
   .event-mobile-dock {
@@ -274,20 +273,11 @@
     -webkit-backdrop-filter: blur(16px);
     transition: transform 180ms var(--ui-ease-out, ease), opacity 180ms var(--ui-ease-out, ease);
   }
-  :root[data-keyboard-open="true"] .event-mobile-dock,
-  .event-mobile-dock[data-keyboard-open="true"] {
+  :root[data-keyboard-open="true"] .event-mobile-dock {
     transform: translateY(100%);
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-  }
-  @media (pointer: coarse) {
-    @supports selector(:has(*)) {
-      .event-workspace:has(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="button"]):not([type="range"]):focus, textarea:focus) .event-mobile-dock {
-        transform: translateY(100%);
-        opacity: 0;
-        pointer-events: none;
-      }
-    }
   }
   .event-mobile-dock :is(a, button) {
     position: relative;

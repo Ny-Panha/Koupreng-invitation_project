@@ -357,6 +357,10 @@ jobs:
         working-directory: apps/frontend-user
         run: npx playwright test --config=playwright.batch12.config.js
 
+      - name: Verify PWA update consent and account cleanup
+        working-directory: apps/frontend-user
+        run: npx playwright test tests/e2e/v84-worker-updates.spec.js --project=desktop-chromium
+
       - name: Upload final release browser evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

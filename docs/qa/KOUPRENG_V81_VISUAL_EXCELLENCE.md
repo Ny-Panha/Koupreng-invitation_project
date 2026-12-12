@@ -131,3 +131,23 @@ Part A intentionally did **not** build fake push subscriptions, alter backend pa
    - Conduct physical-device testing (iPhone Safari + Home Screen install, Android Chrome / Samsung Internet, physical USB/camera scanner, iPad split view) — **not verified in desktop Chromium emulation**.
    - Obtain native Khmer editorial review sign-off for V8.1 notifications/device labels.
    - Investigate the reported open Dependabot #5 high alert (historically tied to archival `output/localization-baseline/` snapshots) and inspect live GitHub Actions / CodeQL / SARIF upload workflow limits.
+
+## 6. Independent Part B audit
+
+The original Part A commit is `ace0caad`. It changes CSS, status cards and notification labels. The available local artifact directory contains 26 before files and 33 after files, including metrics JSON. The independent review visually inspected the populated Khmer profile and Admin tablet directory and reran representative V8, V7, V6.1, Studio and Guest journeys. The original screenshot count claims remain historical.
+
+| Area | Route or workflow | Independent evidence |
+| --- | --- | --- |
+| User marketing and authentication | `/`, `/templates`, `/pricing`, `/contact`, `/venues/:id?`, `/login`, `/register`, `/forgot-password`, `/reset-password`, template demo/preview/checkout | Selected marketing and sign-in routes rendered. Recovery, checkout and venue lifecycle visual acceptance are open. |
+| User event workspace | `/app/events`, `/app/events/new`, workspace overview, invitation, settings, team, analytics, preview, guests, RSVP, gifts, budget, seating, check-in, reports, delivery, media, QR, wishes, assistant, ticket design | Chromium geometry and selected fixture workflows, including Studio, check-in keyboard, guest editing, QR types and event dashboard renders. Full error, empty and loading state visual coverage is open. |
+| User account | Profile, change-password, notifications, packages, payment list/receipt, organizations/detail and paid templates | Profile screenshot, notification settings source, representative package and sign-in flows. Complete state coverage is open. |
+| Guest, embed and legacy | `/i/:slug`, `/w/:slug`, `/welcome/:slug`, `/photographer/:slug`, Telegram, event and preview aliases, public payment return routes, legacy dashboard aliases, not-found | Public wedding and Welcome fixtures, guest install suppression and tokenized navigation policy. Legacy and permission matrix is open. |
+| Admin | Login, Dashboard, Users/detail, Invitations, Templates/new/edit, Payments, Packages, Notifications, System Logs, Reports, Operations, Support, API Monitor, Telegram, legacy Admin aliases and not-found | Tablet directory screenshot and production Dashboard/Payments viewports. Full Creative Studio, system and account-role visual matrix is open. |
+
+| Before | After | Evidence |
+| --- | --- | --- |
+| Touch focus alone hid the dock. Studio independently inferred keyboard state. | Docks and Studio use the shared viewport and keyboard observer. Focus can remain without automatically hiding navigation. | Runtime and CSS review. Physical keyboard and OS keyboard coverage are open. |
+| A Firefox Payments header expanded the document to 394 px at a 390 px viewport. | Admin header uses the existing main gutter and safe-area padding. | Firefox geometry regression and retest recorded in the release gate. |
+| Readiness cards described future push delivery. | Device controls distinguish browser permission, server configuration, active subscription and test result. | Shared bilingual component with existing User/Admin tokens. |
+
+Plan Essential's task tabs support keeping high-frequency event actions prominent. GoEvent's public page connects guest management, seating and budget in its copy. React Bits, Motion, 60fps and Awwwards informed interaction and layout review without importing effects or assets. The current User and Admin directions were retained. Stageshow, Dimensional Drawing, Oil UI and Brand Identity were considered for demo, engineering illustration, restyling and brand exploration. The audit used the existing product and its production renders. [Plan Essential](https://planessential.com/) · [GoEvent](https://goevent.online/) · [React Bits](https://reactbits.dev/) · [Motion](https://motion.dev/) · [60fps.design](https://60fps.design/) · [Awwwards](https://www.awwwards.com/)

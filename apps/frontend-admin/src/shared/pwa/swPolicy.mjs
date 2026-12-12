@@ -33,6 +33,16 @@ export const SENSITIVE_PATH_PREFIXES = [
   '/api/v1/organizations',
   '/api/v1/ai',
   '/uploads-private/',
+  '/api/',
+  '/uploads/',
+  '/i/',
+  '/w/',
+  '/welcome/',
+  '/photographer/',
+  '/preview/',
+  '/event/',
+  '/payments/',
+  '/reset-password',
   '/telegram/',
   '/templates/creative-canvas/preview',
 ];
@@ -80,30 +90,41 @@ export function isCacheablePublicApi(pathname, hasAuthHeader = false) {
 
 export function shouldCacheHttpResponse(response, requestUrl = '') {
   if (!response || !response.ok) return false;
-  if (response.type === 'opaque') return false;
+  if (response.type === 'opaque' || response.redirected || response.status === 206) return false;
   const cc = (response.headers?.get?.('cache-control') || '').toLowerCase();
   if (cc.includes('no-store') || cc.includes('private')) return false;
-  if (response.headers?.has?.('set-cookie')) return false;
+  if (response.headers?.has?.('set-cookie') || /(?:^|,)\s*(?:cookie|authorization|\*)\s*(?:,|$)/i.test(response.headers?.get?.('vary') || '')) return false;
   const ct = (response.headers?.get?.('content-type') || '').toLowerCase();
   if (String(requestUrl).includes('/api/') && ct.includes('text/html')) return false;
   return true;
 }
 
-export function classifyRequestStrategy({ method, url, origin, mode, hasAuthHeader, acceptHeader, appId = 'user' }) {
+export function classifyRequestStrategy({ method, url, origin, mode, hasAuthHeader, acceptHeader, appId = 'user', hasRange = false }) {
   if (String(method || 'GET').toUpperCase() !== 'GET') return 'network-only';
   const parsed = new URL(url, origin);
-  if (parsed.origin !== origin) return 'network-only';
-  if (hasAuthHeader) return 'network-only';
+  if (parsed.origin !== origin || parsed.search) return 'network-only';
+  if (hasAuthHeader || hasRange) return 'network-only';
   if ((acceptHeader || '').includes('text/event-stream')) return 'network-only';
-  if (parsed.searchParams.has('embed') || parsed.searchParams.has('token')) return 'network-only';
 
   const pathname = parsed.pathname;
+  if (mode !== 'navigate' && pathname.startsWith('/assets/')) {
+    // Vite may preserve spaces and Khmer filenames in fingerprinted chunks.
+    try {
+      const name = decodeURIComponent(pathname.slice('/assets/'.length));
+      if (/^[\p{L}\p{M}\p{N}_. ()-]+-[\w-]{8,}\.[\w]+$/u.test(name)) return 'immutable-static';
+    } catch { return 'network-only'; }
+  }
+  if (pathname.includes('%')) return 'network-only';
   if (pathname.endsWith('/sw.js') || pathname.endsWith('/admin-sw.js')) return 'network-only';
   if (isSensitivePath(pathname)) return 'network-only';
 
-  if (mode === 'navigate') return 'navigate-shell';
+  if (mode === 'navigate') {
+    const shell = appId === 'admin'
+      ? /^\/(?:dashboard|login)?\/?$/.test(pathname)
+      : /^\/(?:app(?:\/[a-z0-9-]+)*|templates|pricing|contact|login|register)?\/?$/i.test(pathname);
+    return shell ? 'navigate-shell' : 'network-only';
+  }
 
-  if (pathname.startsWith('/assets/')) return 'immutable-static';
   if (pathname.startsWith('/fonts/') || pathname.startsWith('/branding/')) return 'static-asset';
   if (pathname === '/manifest.webmanifest') return 'manifest-revalidate';
   if (appId === 'admin') return 'network-only';

@@ -249,7 +249,6 @@ html:has(.dash-wrapper--studio), body:has(.dash-wrapper--studio), #root:has(.das
 @media (max-width: 767px) {
   .invitation-studio { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important; }
   .studio-toolbar-actions { position: fixed; z-index: var(--ui-z-dock, 40); bottom: 0; left: 0; right: 0; width: auto; display: flex; justify-content: space-between; gap: 6px; padding: 6px max(10px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); background: var(--ui-surface-glass, var(--ws-canvas, #fbf6ee)); backdrop-filter: blur(14px); border-top: 1px solid var(--ws-border, #e5e0d5); }
-  .studio-toolbar-actions[data-keyboard-open=true] { visibility: hidden; pointer-events: none; }
   .studio-toolbar-actions .studio-action--save { flex: 1 1 auto; }
   .studio-more-panel { top: auto; bottom: calc(100% + 8px); }
   .studio-save-status { white-space: normal; }

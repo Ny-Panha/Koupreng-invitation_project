@@ -1,15 +1,16 @@
 import { useState } from "react";
-import { BellRing, Download, RefreshCw, Share, Smartphone, Wifi, WifiOff } from "lucide-react";
+import { Download, RefreshCw, Share, Smartphone, Wifi, WifiOff } from "lucide-react";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
-import { getDeviceCapabilities, usePwaController } from "./pwaRuntime";
+import { usePwaController } from "./pwaRuntime";
 import { adminPwaController } from "./adminPwaController";
 import { ActionButton } from "../ui";
+import { api } from "../api/adminHttpClient";
+import PushPreferences from "./PushPreferences";
 
 export default function AdminDeviceReadinessCard() {
   const { lang } = useAdminLanguage();
   const en = lang === "en";
   const pwa = usePwaController(adminPwaController);
-  const [caps, setCaps] = useState(() => getDeviceCapabilities());
   const [checkNote, setCheckNote] = useState("");
 
   const handleCheckUpdate = async () => {
@@ -24,28 +25,7 @@ export default function AdminDeviceReadinessCard() {
           ? "Update check unavailable right now."
           : "មិនអាចពិនិត្យកំណែថ្មីនៅពេលនេះទេ។"
     );
-    setCaps(getDeviceCapabilities());
   };
-
-  const pushLabel = !caps.pushSupported
-    ? caps.iosSafari && !caps.standalone
-      ? en
-        ? "Requires Add to Home Screen"
-        : "ត្រូវដំឡើងលើអេក្រង់ដើមជាមុន"
-      : en
-        ? "Unsupported on this browser"
-        : "មិនគាំទ្រលើកម្មវិធីរុករកនេះ"
-    : caps.notificationPermission === "granted"
-      ? en
-        ? "Browser allowed (Awaiting V8.2 Admin Push)"
-        : "បានអនុញ្ញាតក្នុងកម្មវិធីរុករក (រង់ចាំ V8.2 Server Push)"
-      : caps.notificationPermission === "denied"
-        ? en
-          ? "Blocked in browser settings"
-          : "ត្រូវបានបិទក្នុងការកំណត់កម្មវិធីរុករក"
-        : en
-          ? "Ready (Opt-in on V8.2 release)"
-          : "រួចរាល់ (អាចបើកពេលតភ្ជាប់ V8.2)";
 
   return (
     <section
@@ -71,7 +51,7 @@ export default function AdminDeviceReadinessCard() {
         </span>
       </div>
 
-      <dl className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs m-0">
+      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs m-0">
         <div className="rounded-[var(--ka-radius-md)] border border-[var(--ka-border-subtle)] bg-[var(--ka-surface-2)] px-3 py-2 flex sm:block items-center justify-between gap-2">
           <dt className="text-[var(--ka-text-muted)] font-medium">{en ? "Display mode" : "របៀបបង្ហាញ"}</dt>
           <dd className="m-0 sm:mt-0.5 font-semibold text-[var(--ka-text)]">
@@ -94,30 +74,15 @@ export default function AdminDeviceReadinessCard() {
                   : "រង់ចាំ"}
           </dd>
         </div>
-        <div className="rounded-[var(--ka-radius-md)] border border-[var(--ka-border-subtle)] bg-[var(--ka-surface-2)] px-3 py-2 flex sm:block items-center justify-between gap-2">
-          <dt className="text-[var(--ka-text-muted)] font-medium">{en ? "Alert Push" : "ការជូនដំណឹង Push"}</dt>
-          <dd className="m-0 sm:mt-0.5 font-semibold text-[var(--ka-text)]">{pushLabel}</dd>
-        </div>
       </dl>
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <p className="m-0 text-xs text-[var(--ka-text-muted)] inline-flex items-center gap-1.5">
-          <BellRing size={13} aria-hidden="true" className="shrink-0 text-[var(--ui-theme-gold)]" />
-          <span>
-            {!pwa.isStandalone && pwa.iosEligible ? (
-              <span className="inline-flex items-center gap-1">
-                <Share size={12} aria-hidden="true" />
-                {en
-                  ? 'Tap Share → "Add to Home Screen" for full-screen Admin launch.'
-                  : 'ចុច Share → "Add to Home Screen" ដើម្បីប្រើ SILK OS ពេញអេក្រង់។'}
-              </span>
-            ) : en ? (
-              "Admin approvals and KHQR reconciliation stay online-only; background push activates in V8.2."
-            ) : (
-              "ការអនុម័ត និង KHQR តម្រូវឱ្យមានអ៊ីនធឺណិតផ្ទាល់។ Web Push នឹងដំណើរការក្នុង V8.2។"
-            )}
-          </span>
-        </p>
+        {!pwa.isStandalone && pwa.iosEligible && (
+          <p className="m-0 text-xs text-[var(--ka-text-muted)] inline-flex items-center gap-1.5">
+            <Share size={12} aria-hidden="true" />
+            {en ? 'Tap Share, then Add to Home Screen.' : '??? Share ???????? Add to Home Screen?'}
+          </p>
+        )}
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           {pwa.updateReady ? (
@@ -139,6 +104,8 @@ export default function AdminDeviceReadinessCard() {
           )}
         </div>
       </div>
+
+      <PushPreferences audience="admin" lang={lang} api={api} pwa={pwa} />
 
       {checkNote && (
         <p className="m-0 text-xs font-medium text-[var(--ka-accent)]" role="status">

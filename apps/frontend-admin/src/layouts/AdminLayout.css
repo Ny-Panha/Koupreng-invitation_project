@@ -25,6 +25,7 @@
 }
 
 .admin-main {
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
   max-width: 1560px;
@@ -956,6 +957,8 @@
 
 @media (max-width: 1023px) {
   .admin-context-bar {
+    box-sizing: border-box;
+    inline-size: 100%;
     position: sticky;
     top: 0;
     z-index: var(--ka-z-header, 30);
@@ -964,7 +967,7 @@
     justify-content: space-between;
     gap: 8px;
     min-height: calc(48px + env(safe-area-inset-top, 0px));
-    padding: env(safe-area-inset-top, 0px) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+    padding: env(safe-area-inset-top, 0px) 0 0;
     margin-bottom: 12px;
     background: color-mix(in srgb, var(--ka-surface-1) 92%, transparent);
     backdrop-filter: blur(14px);
@@ -974,6 +977,7 @@
   .admin-context-bar .admin-icon-button {
     min-width: 36px;
     min-height: 36px;
+    flex-basis: 36px;
     width: 36px;
     height: 36px;
     border-radius: 9px;
@@ -981,9 +985,6 @@
   .admin-main {
     padding-top: 0 !important;
     padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(14px, env(safe-area-inset-right, 0px)) !important;
-  }
-  .admin-context-bar {
-    margin-inline: calc(-1 * max(14px, env(safe-area-inset-left, 0px))) calc(-1 * max(14px, env(safe-area-inset-right, 0px)));
   }
 }
 
@@ -1009,16 +1010,8 @@
   :root[data-keyboard-open="true"] .admin-mobile-dock {
     transform: translateY(100%);
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-  }
-  @media (pointer: coarse) {
-    @supports selector(:has(*)) {
-      .admin-shell:has(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="button"]):not([type="range"]):focus, textarea:focus) .admin-mobile-dock {
-        transform: translateY(100%);
-        opacity: 0;
-        pointer-events: none;
-      }
-    }
   }
   .admin-mobile-dock-item {
     position: relative;

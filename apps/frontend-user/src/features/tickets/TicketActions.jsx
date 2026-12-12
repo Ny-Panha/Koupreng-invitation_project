@@ -13,6 +13,7 @@ export default function TicketActions({ ticket, ready, languageMode }) {
   const [failed, setFailed] = useState(false);
   const [message, setMessage] = useState("");
   const [fallbackImageUrl, setFallbackImageUrl] = useState("");
+  const [preparedShare, setPreparedShare] = useState(null);
   const inAppBrowser = isInAppBrowser();
 
   useEffect(() => {
@@ -57,15 +58,27 @@ export default function TicketActions({ ticket, ready, languageMode }) {
     setMessage(en ? `PNG ready · ${600 * scale} × ${900 * scale}px` : `រួចរាល់ · ${600 * scale} × ${900 * scale}px`);
   }
   async function share() {
-    const png = await file();
-    if (navigator.share && navigator.canShare?.({ files: [png] })) await navigator.share({ files: [png], title: "Invitation ticket" });
-    else if (navigator.share) await navigator.share({ url: ticket.invitationUrl, title: "Invitation" });
-    else {
-      if (!await copyText(ticket.invitationUrl)) {
-        throw new Error(en ? "Copy is unavailable. Please download the ticket to share it." : "មិនអាចចម្លងបានទេ។ សូមទាញយករូបភាពកាតដើម្បីចែករំលែក។");
-      }
-      setMessage(en ? "Invitation link copied. You can also download the PNG to send it." : "បានចម្លងតំណសំបុត្រអញ្ជើញ។ លោកអ្នកក៏អាចទាញយកជា PNG បានដែរ។");
+    if (navigator.share) {
+      try { await navigator.share({ url: ticket.invitationUrl, title: en ? "Invitation" : "សំបុត្រអញ្ជើញ" }); return; }
+      catch (error) { if (error.name === "AbortError") return; }
     }
+    if (!await copyText(ticket.invitationUrl)) {
+      throw new Error(en ? "Copy is unavailable. Please download the ticket to share it." : "មិនអាចចម្លងបានទេ។ សូមទាញយករូបភាពកាតដើម្បីចែករំលែក។");
+    }
+    setMessage(en ? "Invitation link copied. You can also download the PNG to send it." : "បានចម្លងតំណសំបុត្រអញ្ជើញ។ លោកអ្នកក៏អាចទាញយកជា PNG បានដែរ។");
+  }
+  async function shareImage() {
+    if (preparedShare?.ticket === ticket) {
+      await navigator.share({ files: [preparedShare.png], title: en ? "Invitation ticket" : "កាតអញ្ជើញ" });
+      return;
+    }
+    const png = await file();
+    if (!navigator.canShare?.({ files: [png] })) {
+      setMessage(en ? "Download the PNG to share it." : "ទាញយក PNG ដើម្បីចែករំលែក។");
+      return;
+    }
+    setPreparedShare({ ticket, png });
+    setMessage(en ? "Ticket image ready to share." : "រូបភាពកាតអាចចែករំលែកបាន។");
   }
   return <div className="ticket-actions">
     <div>
@@ -73,6 +86,13 @@ export default function TicketActions({ ticket, ready, languageMode }) {
       <button type="button" disabled={!ready || busy} onClick={() => perform(() => download(3))}>PNG · 3×</button>
       <button type="button" disabled={!ready || busy} onClick={() => window.print?.()}><Printer size={18} aria-hidden="true" />{en ? "Print / PDF" : "បោះពុម្ព / PDF"}</button>
       <button type="button" disabled={!ready || busy} onClick={() => perform(share)}><Share2 size={18} aria-hidden="true" />{en ? "Share" : "ចែករំលែក"}</button>
+      {typeof navigator.share === "function" && typeof navigator.canShare === "function" && (
+        <button type="button" disabled={!ready || busy} onClick={() => perform(shareImage)}>
+          {preparedShare?.ticket === ticket
+            ? (en ? "Share PNG" : "ចែករំលែក PNG")
+            : (en ? "Prepare PNG to share" : "រៀបចំ PNG សម្រាប់ចែករំលែក")}
+        </button>
+      )}
       <button type="button" disabled={busy} onClick={() => perform(async () => { if (!await copyText(ticket.invitationUrl)) throw new Error(en ? "Copy is unavailable. Please download the ticket to share it." : "មិនអាចចម្លងបានទេ។ សូមទាញយកកាតដើម្បីចែករំលែក។"); setMessage(en ? "Invitation link copied" : "បានចម្លងតំណសំបុត្រអញ្ជើញ"); })}><Copy size={18} aria-hidden="true" />{en ? "Copy invitation link" : "ចម្លងតំណសំបុត្រអញ្ជើញ"}</button>
       {ticket.kind !== "GUEST" && (
         <a href={`https://t.me/share/url?url=${encodeURIComponent(ticket.invitationUrl)}`} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Telegram</a>

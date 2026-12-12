@@ -3,11 +3,12 @@ import { useUiCopy } from "@/shared/i18n/useUiCopy";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { ShieldAlert, RefreshCw } from "lucide-react";
+import { Fragment } from "react";
 import "@/features/auth/AuthPage.css";
 
 export default function RequireAuth({ children }) {
   const uiCopy = useUiCopy();
-  const { isAuthenticated, isLoading, authStatus, retrySession } = useAuth();
+  const { isAuthenticated, isLoading, authStatus, retrySession, user } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -53,7 +54,7 @@ export default function RequireAuth({ children }) {
   }
 
   if (isAuthenticated) {
-    return children;
+    return <Fragment key={user?.id}>{children}</Fragment>;
   }
 
   const nextPath = `${location.pathname}${location.search}${location.hash}`;

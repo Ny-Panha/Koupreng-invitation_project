@@ -3,14 +3,15 @@ import { useLocation } from 'react-router-dom';
 import { Download, RefreshCw, Share, WifiOff, X } from 'lucide-react';
 import { useLanguageStore } from '@/stores/useLanguageStore';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { usePwaController, useVisualViewportKeyboard } from './pwaRuntime';
+import { useNotificationBadge, usePwaController, useVisualViewportKeyboard } from './pwaRuntime';
+import { api } from '@/shared/api/httpClient';
 import { userPwaController } from './userPwaController';
 import './PwaStatusHost.css';
 
 export default function PwaStatusHost() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const lang = useLanguageStore((s) => s.lang);
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const en = lang === 'en';
   const pwa = usePwaController(userPwaController);
   useVisualViewportKeyboard();
@@ -20,11 +21,15 @@ export default function PwaStatusHost() {
       pathname.startsWith('/i/') ||
       pathname.startsWith('/w/') ||
       pathname.startsWith('/welcome/') ||
-      pathname.startsWith('/telegram'),
-    [pathname]
+      pathname.startsWith('/photographer/') ||
+      pathname.startsWith('/telegram') ||
+      pathname === '/templates/creative-canvas/preview' ||
+      new URLSearchParams(search).has('embed'),
+    [pathname, search]
   );
 
   const isStudio = /^\/app\/events\/\d+\/invitation(?:\/|$)/.test(pathname);
+  useNotificationBadge({ audience: 'user', accountId: !isGuestSurface && isAuthenticated ? user?.id : null, api });
   const canSuggestInstall =
     !isGuestSurface &&
     !pwa.isStandalone &&
@@ -65,8 +70,10 @@ export default function PwaStatusHost() {
           <div className="kp-pwa-copy">
             <strong>{en ? 'Update available' : 'មានកំណែថ្មីរួចរាល់'}</strong>
             <span>
-              {isStudio
-                ? (en ? 'Save your edits before reloading.' : 'សូមរក្សាទុកការកែប្រែជាមុនមុនពេលផ្ទុកឡើងវិញ។')
+              {pwa.closeOtherTabs
+                ? (en ? 'Save your work, then close all Koupreng tabs and reopen the app.' : 'រក្សាទុកការងារ បិទផ្ទាំងគូព្រេងទាំងអស់ រួចបើកកម្មវិធីម្ដងទៀត។')
+                : isStudio
+                ? (en ? 'Save your edits if the editor cannot reload.' : 'សូមរក្សាទុកការកែប្រែ បើមិនអាចផ្ទុកឡើងវិញបាន។')
                 : (en ? 'Reload to activate the latest version.' : 'ផ្ទុកឡើងវិញដើម្បីប្រើកំណែថ្មីបំផុត។')}
             </span>
           </div>

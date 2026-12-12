@@ -5,6 +5,11 @@ export function isCookieAuthStorage() {
   return AUTH_STORAGE_MODE === "cookie";
 }
 
+export function isSharedAuthStorageEvent(event) {
+  return AUTH_STORAGE_MODE === "localstorage" && event.key === AUTH_STORAGE_KEY
+    && event.storageArea === window.localStorage;
+}
+
 function getStorage() {
   if (typeof window === "undefined") {
     return null;

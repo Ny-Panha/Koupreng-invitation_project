@@ -15,6 +15,7 @@ import {
   Printer,
   QrCode,
   RefreshCw,
+  Share2,
   ShieldCheck,
   Sparkles,
   Ticket,
@@ -112,6 +113,15 @@ export default function QrPage({ invitationId: propInvitationId, guestId: propGu
       setTimeout(() => setCopiedUrl(''), 2000);
     } catch {
       toast.error(text('Could not copy link', 'មិនអាចចម្លងតំណភ្ជាប់បានទេ'));
+    }
+  };
+
+  const shareWelcome = async () => {
+    if (!welcomeQr?.welcomeUrl) return;
+    try {
+      await navigator.share({ url: welcomeQr.welcomeUrl, title: text('Event Welcome Hub', 'ទំព័រស្វាគមន៍') });
+    } catch (error) {
+      if (error.name !== 'AbortError') await handleCopyLink(welcomeQr.welcomeUrl, 'welcome');
     }
   };
 
@@ -290,6 +300,12 @@ export default function QrPage({ invitationId: propInvitationId, guestId: propGu
                       {copiedUrl === 'welcome' ? <Check size={16} /> : <Copy size={16} />}
                       <span>{copiedUrl === 'welcome' ? text('Copied', 'បានចម្លង') : text('Copy Hub Link', 'ចម្លងតំណ')}</span>
                     </button>
+                    {welcomeQr.welcomeUrl && typeof navigator.share === 'function' && (
+                      <button type="button" className="workspace-button" onClick={shareWelcome}>
+                        <Share2 size={16} aria-hidden="true" />
+                        {text('Share Welcome link', 'ចែករំលែកតំណស្វាគមន៍')}
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="workspace-button"

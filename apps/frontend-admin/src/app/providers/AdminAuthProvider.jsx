@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { readAuth, writeAuth, clearAuth } from "../../shared/utils";
+import { readAuth, writeAuth, clearAuth, clearAdminSessionCopy } from "../../shared/utils";
 import { authService } from "../../shared/api";
 import { clearAdminPrivateLocalData } from "../../shared/pwa/clearAdminPrivateData";
 
@@ -16,6 +16,7 @@ export function AuthProvider({ children }) {
     useEffect(() => {
         const handleStorage = (event) => {
             if (event.key === "koupreng.admin.auth") {
+                clearAdminSessionCopy();
                 refreshSession();
             }
         };
@@ -30,6 +31,10 @@ export function AuthProvider({ children }) {
             window.removeEventListener("focus", handleWindowFocus);
         };
     }, [refreshSession]);
+
+    useEffect(() => {
+        if (!auth) clearAdminPrivateLocalData().catch(() => {});
+    }, [auth]);
 
     const login = useCallback(async (identifier, password) => {
         const res = await authService.login(identifier, password);
@@ -53,11 +58,12 @@ export function AuthProvider({ children }) {
     }, []);
 
     const logout = useCallback(async () => {
+        const token = readAuth()?.accessToken;
         clearAuth();
         setAuth(null);
         clearAdminPrivateLocalData().catch(() => {});
         try {
-            await authService.logout();
+            await authService.logout(token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
         } catch {
             // ignore network/logout errors
         }

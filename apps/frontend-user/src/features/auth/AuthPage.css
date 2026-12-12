@@ -1162,6 +1162,12 @@
 }
 
 /* Mobile-first responsive refinements (Phase 03) */
+@media (max-width: 767px) {
+    .auth-page--split .auth-main-pane {
+        justify-content: flex-start;
+    }
+}
+
 @media (max-width: 480px) {
     .auth-page--centered {
         padding: 18px 12px 48px;

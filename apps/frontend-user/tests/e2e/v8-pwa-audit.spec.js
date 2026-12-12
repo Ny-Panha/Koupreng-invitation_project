@@ -101,10 +101,15 @@ async function assertNoOverflow(page, label) {
   const metrics = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
     innerWidth: window.innerWidth,
+    overflow: [...document.querySelectorAll('main *')].flatMap((element) => {
+      const box = element.getBoundingClientRect();
+      return box.right > innerWidth + 1 && box.width
+        ? [{ tag: element.tagName, class: String(element.className), right: Math.round(box.right) }] : [];
+    }).slice(0, 8),
   }));
   expect(
     metrics.scrollWidth,
-    `${label}: horizontal overflow ${metrics.scrollWidth} > ${metrics.innerWidth}`
+    `${label}: horizontal overflow ${metrics.scrollWidth} > ${metrics.innerWidth} ${JSON.stringify(metrics.overflow)}`
   ).toBeLessThanOrEqual(metrics.innerWidth + 1);
 }
 
@@ -341,7 +346,12 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     await page.goto('/i/audit-event');
     await expect(page.locator('.kp-pwa-pill--install')).toHaveCount(0);
 
-    // Offline honesty + cached shell reload verification.
+    // Tokenized guest URLs must not receive an offline application shell.
+    await context.setOffline(true);
+    await expect(page.goto('/welcome/offline-private-fixture?token=fixture')).rejects.toThrow();
+    await context.setOffline(false);
+    await page.goto('/app/events/101');
+    // The event workspace can load a shell without implying its private data was cached.
     await context.setOffline(true);
     await page.evaluate(() => window.dispatchEvent(new Event('offline')));
     await expect(page.locator('.kp-pwa-pill--offline')).toBeVisible();

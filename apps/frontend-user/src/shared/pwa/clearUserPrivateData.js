@@ -4,6 +4,8 @@
  * devices never expose a previous account's drafts or cached responses.
  */
 
+import { clearPushDevice } from './pushBinding.mjs';
+
 const USER_PUBLIC_CACHE_PREFIX = 'koupreng-user-public-';
 
 function clearIndexedDbStore(dbName, storeName) {
@@ -77,18 +79,13 @@ export async function clearUserPrivateLocalData() {
   ]);
 
   await Promise.all([
+    clearPushDevice('user'),
     clearIndexedDbStore('koupreng_draft_media', 'files'),
     clearIndexedDbStore('koupreng_gallery', 'items'),
   ]);
 
-  if (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller) {
-    try {
-      navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_PRIVATE_CACHES' });
-    } catch {
-      // Fall back to direct Cache API cleanup below.
-    }
-  }
-
+  // An older active worker can delete the waiting release's static cache.
+  // Remove the current app's public caches directly during the rollout.
   if (typeof caches !== 'undefined') {
     try {
       const names = await caches.keys();

@@ -730,10 +730,10 @@
 :root[data-color-mode=dark] #invitation-studio-toolbar .studio-template-button { color: var(--app-ink); }
 
 @media (max-width: 767px) {
-  .studio-toolbar-actions[data-keyboard-open=true] {
+  :root[data-keyboard-open=true] .studio-toolbar-actions {
     visibility: visible;
     pointer-events: auto;
-    bottom: var(--studio-keyboard-inset, 0px);
+    bottom: var(--ui-keyboard-offset, 0px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
