@@ -428,7 +428,13 @@
 }
 .kr-search-form input {
   width: min(220px, 100%);
-  padding-inline-end: 2rem;
+  padding-inline-end: 2.625rem;
+}
+
+.kr-search-form input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
 }
 .kr-search-form button {
   position: absolute;

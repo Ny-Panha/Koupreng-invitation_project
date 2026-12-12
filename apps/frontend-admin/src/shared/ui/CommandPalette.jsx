@@ -205,7 +205,7 @@ export default function CommandPalette({
       onClose={onClose}
     >
       <div onKeyDown={handleKeyDown}>
-        <div className="flex items-center gap-3 border-b border-[var(--ui-theme-border)] px-4 py-3">
+        <div className="ka-cmdk-search-row flex items-center gap-3 border-b border-[var(--ui-theme-border)] px-4 py-3">
           <Search size={18} className="text-[var(--ui-theme-gold)] shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
@@ -221,7 +221,7 @@ export default function CommandPalette({
                 : "រកមើលទំព័រ Creative Studio ការទូទាត់ ឬការកំណត់..."
             }
             aria-label={en ? "Command search" : "ស្វែងរកពាក្យបញ្ជា"}
-            className="w-full bg-transparent text-sm text-[var(--ui-theme-ink)] placeholder:text-[var(--ui-theme-muted)] outline-none"
+            className="ka-cmdk-search-input w-full min-w-0 bg-transparent text-sm text-[var(--ui-theme-ink)] placeholder:text-[var(--ui-theme-muted)] outline-none"
           />
           <button
             type="button"

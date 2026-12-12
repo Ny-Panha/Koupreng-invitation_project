@@ -146,6 +146,12 @@
   --ui-card-pad: clamp(12px, 1.6vw, 18px);
   --ui-input-height: 40px;
   --ui-input-height-sm: 36px;
+  --ui-input-icon-size: 18px;
+  --ui-input-icon-inset: 14px;
+  --ui-input-icon-gap: 10px;
+  --ui-input-lead-pad: calc(var(--ui-input-icon-inset) + var(--ui-input-icon-size) + var(--ui-input-icon-gap));
+  --ui-input-trail-pad: 44px;
+  --ui-input-trail-pad-dual: 76px;
   --ui-button-height: 38px;
   --ui-button-height-sm: 34px;
   --ui-z-sticky: 20;

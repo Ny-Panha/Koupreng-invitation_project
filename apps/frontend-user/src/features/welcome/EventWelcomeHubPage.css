@@ -312,7 +312,7 @@
 
 .welcome-search-icon {
   position: absolute;
-  left: 14px;
+  inset-inline-start: var(--ui-input-icon-inset, 14px);
   color: var(--wh-gold);
   pointer-events: none;
 }
@@ -320,7 +320,7 @@
 .welcome-search-input-wrap input {
   width: 100%;
   min-height: 50px;
-  padding: 12px 48px 12px 42px;
+  padding: 12px var(--ui-input-trail-pad, 44px) 12px var(--ui-input-lead-pad, 42px);
   border-radius: 14px;
   border: 1.5px solid var(--wh-border);
   background: var(--wh-subtle);
@@ -328,6 +328,10 @@
   font: 500 15px/1.6 inherit;
   box-sizing: border-box;
   transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.welcome-search-input-wrap:has(.welcome-search-spinner):has(.welcome-search-clear) input {
+  padding-inline-end: var(--ui-input-trail-pad-dual, 76px);
 }
 
 .welcome-search-input-wrap input[type="search"]::-webkit-search-cancel-button,

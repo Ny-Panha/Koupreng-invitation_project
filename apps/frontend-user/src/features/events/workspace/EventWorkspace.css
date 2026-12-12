@@ -79,11 +79,14 @@
 .event-switcher-arrow { position:absolute; right:0; top:10px; color:var(--ws-muted); pointer-events:none; }
 .event-context-details { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; min-width:0; color:var(--ws-muted); font-size:11px; line-height:1.8; }
 .event-context-icon { display:grid; place-items:center; width:44px; height:48px; margin-inline:auto; padding:0; border:1px solid var(--ws-border); border-radius:10px; color:var(--ui-theme-action); background:var(--ui-theme-action-soft); cursor:pointer; }
-.event-tool-search { display:flex; align-items:center; gap:8px; min-width:0; margin:0 16px 8px; padding:0 10px; border:1px solid var(--ws-border); border-radius:9px; background:var(--ws-surface); color:var(--ws-muted); }
-.event-tool-search input { width:100%; min-width:0; min-height:42px; padding:4px 0; border:0; background:transparent; color:var(--ws-ink); font:inherit; font-size:12px; }
+.event-tool-search { display:flex; align-items:center; gap:10px; min-width:0; margin:0 16px 8px; padding:0 12px; border:1px solid var(--ws-border); border-radius:9px; background:var(--ws-surface); color:var(--ws-muted); transition:border-color 150ms ease, box-shadow 150ms ease; }
+.event-tool-search:focus-within { border-color:var(--ui-theme-focus); box-shadow:0 0 0 3px color-mix(in srgb,var(--ui-theme-focus) 22%,transparent); }
+.event-tool-search input { flex:1 1 auto; width:100%; min-width:0; min-height:42px; padding:4px 0; border:0; outline:none; background:transparent; color:var(--ws-ink); font:inherit; font-size:12px; }
+.event-tool-search input:focus-visible { outline:none; }
 .event-tool-search input::placeholder { color:var(--ws-muted); }
 .event-tool-search input::-webkit-search-cancel-button { display:none; }
-.event-tool-search button { display:grid; place-items:center; flex:0 0 28px; width:28px; min-height:36px; padding:0; border:0; color:var(--ws-muted); background:transparent; cursor:pointer; }
+.event-tool-search button { display:grid; place-items:center; flex:0 0 28px; width:28px; min-height:28px; border-radius:6px; padding:0; border:0; color:var(--ws-muted); background:transparent; cursor:pointer; }
+.event-tool-search button:hover { color:var(--ws-ink); background:var(--ws-surface-subtle); }
 .event-navigation-body { flex:1 1 auto; min-height:0; padding:8px 12px 20px; overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain; scrollbar-width:thin; scrollbar-color:var(--ws-border) transparent; scroll-padding-block:8px; }
 .event-workspace-nav { display:flex; flex-direction:column; gap:12px; }
 .event-primary-links,.event-nav-group-items { display:grid; gap:4px; }

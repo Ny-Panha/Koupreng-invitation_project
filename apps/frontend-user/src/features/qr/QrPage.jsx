@@ -1,4 +1,5 @@
 import { LoadingRegion } from '@/shared/ui/LoadingState';
+import { SearchInput } from '@/shared/ui';
 import AccessFailureState from '@/shared/access/AccessFailureState';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -16,7 +17,6 @@ import {
   QrCode,
   RefreshCw,
   ScanLine,
-  Search,
   Share2,
   ShieldCheck,
   Sparkles,
@@ -599,16 +599,14 @@ export default function QrPage({ invitationId: propInvitationId, guestId: propGu
               <div className="qr-guest-picker-grid">
                 <label className="qr-picker-field">
                   <span>{text('Filter guest list', 'ស្វែងរកក្នុងបញ្ជីភ្ញៀវ')}</span>
-                  <div className="qr-search-input-wrap">
-                    <Search size={15} aria-hidden="true" />
-                    <input
-                      type="search"
-                      className="pe-input"
-                      value={guestFilter}
-                      onChange={(e) => setGuestFilter(e.target.value)}
-                      placeholder={text('Search by name or table…', 'ស្វែងរកតាមឈ្មោះ ឬតុ…')}
-                    />
-                  </div>
+                  <SearchInput
+                    value={guestFilter}
+                    onChange={(e) => setGuestFilter(e.target.value)}
+                    onClear={() => setGuestFilter('')}
+                    placeholder={text('Search by name or table…', 'ស្វែងរកតាមឈ្មោះ ឬតុ…')}
+                    ariaLabel={text('Filter guest list', 'ស្វែងរកក្នុងបញ្ជីភ្ញៀវ')}
+                    resultCount={filteredGuests.length}
+                  />
                 </label>
 
                 <label className="qr-picker-field">

@@ -1,5 +1,6 @@
 import { useId, useRef } from 'react';
 import { IoSearchOutline, IoCloseCircleOutline } from "react-icons/io5";
+import { Loader2 } from 'lucide-react';
 import "./SearchInput.css";
 import { useUiCopy } from "../i18n/useUiCopy";
 
@@ -20,9 +21,14 @@ export default function SearchInput({
   const generatedId = useId();
   const input = useRef(null);
   const statusId = `${id || generatedId}-status`;
+  const hasValue = Boolean(value);
   const clear = onClear || (() => onChange?.({ target: { value: '' } }));
   return (
-    <div className={`k-search-input-wrap ${className}`}>
+    <div
+      className={`k-search-input-wrap ${className}`.trim()}
+      data-loading={loading ? 'true' : undefined}
+      data-has-value={hasValue ? 'true' : undefined}
+    >
       <IoSearchOutline className="k-search-icon" aria-hidden="true" />
       <input
         type="search"
@@ -38,7 +44,8 @@ export default function SearchInput({
         aria-describedby={loading || resultCount !== undefined ? statusId : undefined}
         onKeyDown={event => { if (event.key === 'Escape' && value) { event.stopPropagation(); clear(); } }}
       />
-      {value && (
+      {loading && <Loader2 size={16} className="k-search-spinner" aria-hidden="true" />}
+      {hasValue && (
         <button
           type="button"
           className="k-search-clear-btn"

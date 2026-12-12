@@ -81,8 +81,8 @@
 .dash-wrapper .events-filters { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 160px),1fr)); align-items: end; gap: 12px; padding: 14px; margin: 10px 0 0; border: 1px solid var(--ui-theme-border); border-radius: var(--ui-radius-control); background: var(--ui-theme-subtle); box-shadow: none; }
 .dash-wrapper .events-filter-bar label { font-size: 13px; color: var(--ui-theme-muted); min-width: 0; }
 .dash-wrapper .events-filter-bar :is(input,select) { min-height: 40px; color: var(--ui-theme-ink); background: var(--ui-theme-surface); border-color: var(--ui-theme-border); border-radius: var(--ui-radius-compact); }
-.dash-wrapper .events-search-input-wrap input { padding-right: 44px; }
-.dash-wrapper .events-search-clear-btn { width: 40px; height: 40px; right: 0; top: 0; transform: none; color: var(--ui-theme-muted); }
+.dash-wrapper .events-search-input-wrap input { padding-inline-start: var(--ui-input-lead-pad, 42px); padding-inline-end: var(--ui-input-trail-pad, 44px); }
+.dash-wrapper .events-search-clear-btn { width: 40px; height: 40px; inset-inline-end: 2px; top: 50%; transform: translateY(-50%); color: var(--ui-theme-muted); }
 .dash-wrapper .events-results-summary { margin: 12px 0 18px; font-size: 13.5px; color: var(--ui-theme-muted); font-variant-numeric: tabular-nums; }
 .dash-wrapper .events-applied-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .dash-wrapper .events-applied-filters button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; padding: 8px 12px; border: 1px solid var(--ui-theme-border); border-radius: 8px; background: var(--ui-theme-subtle); color: var(--ui-theme-ink); font: inherit; font-size: 13px; cursor: pointer; }

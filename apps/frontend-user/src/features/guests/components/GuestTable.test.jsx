@@ -99,4 +99,46 @@ describe("GuestTable", () => {
     render(<GuestTable guests={[{id:10,name:'Read only guest'}]} />);
     expect(screen.queryByRole('button',{name:'កែប្រែ'})).not.toBeInTheDocument();
   });
+
+  it('keeps only one guest row menu open at a time, separates delete, flips near bottom edge, and closes on Escape', () => {
+    useLanguageStore.setState({ lang: 'en' });
+    const guests = [
+      { id: 101, name: 'Row One', source: 'backend', inviteToken: 'tok_1' },
+      { id: 102, name: 'Row Two', source: 'backend', inviteToken: 'tok_2' },
+    ];
+    const onDelete = vi.fn();
+    render(<GuestTable guests={guests} currentDraft={{ slug: 'sample-event' }} onDelete={onDelete} />);
+
+    const trigger1 = screen.getByLabelText('More actions: Row One');
+    const trigger2 = screen.getByLabelText('More actions: Row Two');
+
+    vi.spyOn(trigger2, 'getBoundingClientRect').mockReturnValue({
+      top: window.innerHeight - 28,
+      bottom: window.innerHeight - 4,
+      left: 700,
+      right: 736,
+      width: 36,
+      height: 24,
+      x: 700,
+      y: window.innerHeight - 28,
+      toJSON: () => ({}),
+    });
+
+    fireEvent.click(trigger1);
+    expect(trigger1).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getAllByRole('menu')).toHaveLength(1);
+    expect(screen.getByRole('separator')).toBeInTheDocument();
+
+    fireEvent.click(trigger2);
+    expect(trigger1).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger2).toHaveAttribute('aria-expanded', 'true');
+    const menus = screen.getAllByRole('menu');
+    expect(menus).toHaveLength(1);
+    expect(menus[0].style.transformOrigin).toBe('bottom right');
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(trigger2).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    useLanguageStore.setState({ lang: 'km' });
+  });
 });

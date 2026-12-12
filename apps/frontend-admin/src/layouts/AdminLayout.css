@@ -37,9 +37,9 @@
   outline: none;
 }
 
-.admin-shell :is(button, a, select, input):focus-visible,
-.admin-dialog :is(button, a, input, select):focus-visible,
-.admin-modal-dialog :is(button, a, input, select, textarea):focus-visible {
+.admin-shell :is(button, a, select, input:not(.ka-cmdk-search-input)):focus-visible,
+.admin-dialog :is(button, a, input:not(.ka-cmdk-search-input), select):focus-visible,
+.admin-modal-dialog :is(button, a, input:not(.ka-cmdk-search-input), select, textarea):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }

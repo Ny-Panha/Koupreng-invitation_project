@@ -1242,7 +1242,7 @@
 
 .kp-catalog-search-icon {
   position: absolute;
-  left: 14px;
+  inset-inline-start: var(--ui-input-icon-inset, 14px);
   color: var(--kp-muted, #718096);
   pointer-events: none;
 }
@@ -1250,7 +1250,7 @@
 .kp-catalog-search input {
   width: 100%;
   min-height: 44px;
-  padding: 10px 42px 10px 40px;
+  padding: 10px var(--ui-input-trail-pad, 44px) 10px var(--ui-input-lead-pad, 42px);
   border: 1px solid var(--kp-border, #e3ded5);
   border-radius: var(--kp-radius-pill, 9999px);
   font: inherit;

@@ -439,15 +439,21 @@
   align-items: center;
 }
 
+.qr-picker-field .k-search-input-wrap {
+  width: 100%;
+  max-width: none;
+}
+
 .qr-search-input-wrap svg {
   position: absolute;
-  left: 12px;
+  inset-inline-start: var(--ui-input-icon-inset, 14px);
   color: var(--ui-theme-muted, #525f58);
   pointer-events: none;
 }
 
 .qr-search-input-wrap .pe-input {
-  padding-left: 36px;
+  padding-inline-start: var(--ui-input-lead-pad, 42px);
+  padding-inline-end: var(--ui-input-trail-pad, 44px);
 }
 
 .qr-picker-field .pe-input {
@@ -463,7 +469,8 @@
 }
 
 .qr-picker-field .qr-search-input-wrap .pe-input {
-  padding-left: 38px;
+  padding-inline-start: var(--ui-input-lead-pad, 42px);
+  padding-inline-end: var(--ui-input-trail-pad, 44px);
 }
 
 .qr-organizer-ops-card {

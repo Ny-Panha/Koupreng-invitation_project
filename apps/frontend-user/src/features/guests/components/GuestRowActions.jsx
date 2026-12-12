@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
@@ -41,7 +41,13 @@ export default function GuestRowActions({
   const menuRef = useRef(null);
   const menuId = useId();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0, maxHeight: 360 });
+  const [menuPosition, setMenuPosition] = useState({
+    top: 0,
+    left: 0,
+    maxHeight: 360,
+    origin: 'top right',
+    ready: false,
+  });
   const en = useLanguageStore((state) => state.lang) === 'en';
   const label = (key, fallback) => t ? t(key) : LOCAL_MESSAGES.guests[en ? 'en' : 'km'][key] || fallback;
 
@@ -49,33 +55,51 @@ export default function GuestRowActions({
     const anchorEl = triggerRef.current;
     if (!anchorEl || typeof window === 'undefined') return;
     const anchor = anchorEl.getBoundingClientRect();
-    const measuredWidth = menuRef.current?.offsetWidth || 238;
-    const measuredHeight = menuRef.current?.offsetHeight || 340;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const maxHeight = Math.min(380, Math.max(200, vh - 24));
+    if (anchor.bottom < 0 || anchor.top > vh || anchor.right < 0 || anchor.left > vw) {
+      setMenuOpen(false);
+      return;
+    }
+    const measuredWidth = Math.max(248, Math.min(menuRef.current?.offsetWidth || 260, Math.min(300, vw - 24)));
+    const measuredHeight = menuRef.current?.offsetHeight || 340;
+    const maxHeight = Math.min(400, Math.max(200, vh - 24));
     const effectiveHeight = Math.min(measuredHeight, maxHeight);
-    const fitsBelow = anchor.bottom + 8 + effectiveHeight <= vh - 12;
-    const top = fitsBelow
-      ? anchor.bottom + 8
-      : Math.max(12, anchor.top - effectiveHeight - 8);
+    const spaceBelow = vh - anchor.bottom - 12;
+    const spaceAbove = anchor.top - 12;
+    const openBelow = spaceBelow >= effectiveHeight || spaceBelow >= spaceAbove;
+    const top = openBelow
+      ? Math.min(vh - Math.min(effectiveHeight, spaceBelow) - 12, anchor.bottom + 6)
+      : Math.max(12, anchor.top - Math.min(effectiveHeight, spaceAbove) - 6);
     const left = Math.max(12, Math.min(anchor.right - measuredWidth, vw - measuredWidth - 12));
-    setMenuPosition({ top, left, maxHeight });
+    setMenuPosition({
+      top: Math.round(top),
+      left: Math.round(left),
+      maxHeight: Math.round(openBelow ? Math.max(180, Math.min(maxHeight, spaceBelow)) : Math.max(180, Math.min(maxHeight, spaceAbove))),
+      origin: openBelow ? 'top right' : 'bottom right',
+      ready: true,
+    });
   }, []);
 
   const closeMenu = useCallback((restoreFocus = false) => {
     setMenuOpen(false);
+    setMenuPosition((prev) => ({ ...prev, ready: false }));
     if (restoreFocus) {
       requestAnimationFrame(() => triggerRef.current?.focus({ preventScroll: true }));
     }
   }, []);
 
+  useLayoutEffect(() => {
+    if (!menuOpen) return;
+    updateMenuPosition();
+  }, [menuOpen, updateMenuPosition]);
+
   useEffect(() => {
     if (!menuOpen) return undefined;
-    updateMenuPosition();
-    const frame = requestAnimationFrame(() => {
-      updateMenuPosition();
-    });
+    window.dispatchEvent(new CustomEvent('koupreng:guest-row-menu-open', { detail: menuId }));
+    const onOtherMenuOpen = (event) => {
+      if (event.detail !== menuId) setMenuOpen(false);
+    };
     const onScrollOrResize = () => updateMenuPosition();
     const onPointerDown = (event) => {
       const target = event.target;
@@ -91,19 +115,20 @@ export default function GuestRowActions({
       }
     };
 
+    window.addEventListener('koupreng:guest-row-menu-open', onOtherMenuOpen);
     window.addEventListener('resize', onScrollOrResize);
     window.addEventListener('scroll', onScrollOrResize, true);
     document.addEventListener('pointerdown', onPointerDown, true);
     document.addEventListener('keydown', onKeyDown);
 
     return () => {
-      cancelAnimationFrame(frame);
+      window.removeEventListener('koupreng:guest-row-menu-open', onOtherMenuOpen);
       window.removeEventListener('resize', onScrollOrResize);
       window.removeEventListener('scroll', onScrollOrResize, true);
       document.removeEventListener('pointerdown', onPointerDown, true);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [menuOpen, updateMenuPosition, closeMenu]);
+  }, [menuId, menuOpen, updateMenuPosition, closeMenu]);
 
   const act = async (callback) => {
     closeMenu(true);
@@ -157,9 +182,13 @@ export default function GuestRowActions({
         position: 'fixed',
         top: `${menuPosition.top}px`,
         left: `${menuPosition.left}px`,
+        right: 'auto',
+        bottom: 'auto',
         maxHeight: `${menuPosition.maxHeight}px`,
         overflowY: 'auto',
-        zIndex: 11000,
+        transformOrigin: menuPosition.origin,
+        visibility: menuPosition.ready ? 'visible' : 'hidden',
+        zIndex: 'calc(var(--ui-z-dropdown, 160) + 10)',
       }}
       onKeyDown={handleMenuKeyDown}
     >
@@ -306,16 +335,19 @@ export default function GuestRowActions({
       )}
 
       {onDelete && (
-        <button
-          type="button"
-          role="menuitem"
-          className="guest-danger-action"
-          disabled={saving}
-          onClick={() => act(onDelete)}
-        >
-          <Trash2 size={16} aria-hidden="true" />
-          <span>{label('delete', 'លុប')}</span>
-        </button>
+        <>
+          <div role="separator" className="guest-menu-separator" />
+          <button
+            type="button"
+            role="menuitem"
+            className="guest-danger-action"
+            disabled={saving}
+            onClick={() => act(onDelete)}
+          >
+            <Trash2 size={16} aria-hidden="true" />
+            <span>{label('delete', 'លុប')}</span>
+          </button>
+        </>
       )}
     </div>
   ) : null;

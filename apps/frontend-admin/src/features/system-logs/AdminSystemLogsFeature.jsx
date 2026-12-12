@@ -204,14 +204,14 @@ export default function AdminSystemLogsPage() {
 
             <input
               type="date"
-              className="input text-xs"
+              className="text-input text-xs"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
               aria-label={lang === "en" ? "From date" : "ចាប់ពីថ្ងៃ"}
             />
             <input
               type="date"
-              className="input text-xs"
+              className="text-input text-xs"
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
               aria-label={lang === "en" ? "To date" : "ដល់ថ្ងៃ"}

@@ -780,14 +780,14 @@
 
 .events-search-icon {
     position: absolute;
-    left: 12px;
+    inset-inline-start: var(--ui-input-icon-inset, 14px);
     color: var(--ui-muted, #59615c);
     pointer-events: none;
 }
 
 .events-search-input-wrap input[type="search"] {
-    padding-left: 36px;
-    padding-right: 48px;
+    padding-inline-start: var(--ui-input-lead-pad, 42px);
+    padding-inline-end: var(--ui-input-trail-pad, 44px);
 }
 
 .events-search-input-wrap input[type="search"]::-webkit-search-cancel-button { display: none; }

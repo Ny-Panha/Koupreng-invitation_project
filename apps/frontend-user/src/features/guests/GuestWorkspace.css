@@ -579,18 +579,23 @@ body:has(.guest-workspace) .chat-greeting-bubble { display: none; }
 
 /* Portal-rendered More Actions Popover (immune to ancestor transforms & table overflow) */
 .guest-tools-popover.guest-tools-popover--portal {
+  position: fixed;
+  inset: auto;
   right: auto;
+  bottom: auto;
+  margin: 0;
+  box-sizing: border-box;
   width: max-content;
-  min-width: 232px;
-  max-width: min(296px, calc(100vw - 24px));
+  min-width: 248px;
+  max-width: min(300px, calc(100vw - 24px));
   padding: 6px;
   border: 1px solid var(--ui-theme-border, #e4dccd);
   border-radius: 14px;
   background: var(--ui-theme-surface, #fffefb);
   color: var(--ui-theme-ink, #1e2824);
-  box-shadow: 0 18px 42px -12px rgba(24, 34, 28, 0.22), 0 4px 12px rgba(24, 34, 28, 0.08);
+  box-shadow: 0 16px 38px -10px rgba(24, 34, 28, 0.2), 0 4px 12px rgba(24, 34, 28, 0.07);
   font-family: "Kantumruy Pro", "Noto Sans Khmer", "DM Sans", sans-serif;
-  animation: guest-menu-enter 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: guest-menu-enter 140ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
 :root[data-color-mode="dark"] .guest-tools-popover--portal {
@@ -606,7 +611,7 @@ body:has(.guest-workspace) .chat-greeting-bubble { display: none; }
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 42px;
+  min-height: 40px;
   padding: 8px 12px;
   border: 0;
   border-radius: 9px;
@@ -615,10 +620,42 @@ body:has(.guest-workspace) .chat-greeting-bubble { display: none; }
   font: inherit;
   font-size: 13px;
   font-weight: 550;
+  line-height: 1.5;
   text-decoration: none;
   text-align: left;
   cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.guest-tools-popover--portal button > span,
+.guest-tools-popover--portal a > span {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.guest-tools-popover--portal button > svg,
+.guest-tools-popover--portal a > svg {
+  flex-shrink: 0;
+}
+
+.guest-menu-separator {
+  height: 1px;
+  margin: 5px 4px;
+  background: var(--ui-theme-divider, var(--ui-theme-border, #e4dccd));
+}
+
+:root[data-color-mode="dark"] .guest-menu-separator {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+@media (pointer: coarse) {
+  .guest-tools-popover--portal button,
+  .guest-tools-popover--portal a {
+    min-height: 44px;
+  }
 }
 
 .guest-tools-popover--portal button:hover:not(:disabled),
@@ -639,15 +676,22 @@ body:has(.guest-workspace) .chat-greeting-bubble { display: none; }
 
 .guest-tools-popover--portal .guest-danger-action {
   color: var(--ui-theme-danger, #b91c1c);
-  border-top: 1px solid var(--ui-theme-border, #e4dccd);
-  border-radius: 0 0 9px 9px;
-  margin-top: 5px;
-  padding-top: 10px;
+  border-top: 0;
+  border-radius: 9px;
+  margin-top: 0;
+  padding-top: 8px;
+}
+
+.guest-tools-popover--portal .guest-danger-action:hover:not(:disabled) {
+  background: var(--ui-theme-danger-soft, #fff0ed);
 }
 
 :root[data-color-mode="dark"] .guest-tools-popover--portal .guest-danger-action {
   color: #fca5a5;
-  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-color-mode="dark"] .guest-tools-popover--portal .guest-danger-action:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.14);
 }
 
 /* ============================================================================
