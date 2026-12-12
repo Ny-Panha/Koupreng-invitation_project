@@ -21,7 +21,7 @@ for (const lang of ["en", "km"]) {
         await expect(page.locator(name === "editor" ? ".invitation-studio" : ".ticket-studio")).toBeVisible({ timeout: 15000 });
         if (name === "designer") {
           if (width < 900) await page.locator('.ticket-mobile-switch button').nth(1).click();
-          await expect(page.getByRole("button", { name: /ទាញយក PNG|Download PNG/ })).toBeEnabled();
+          await expect(page.getByRole("button", { name: /^(ទាញយកសំបុត្រ|Download Ticket)$/ })).toBeEnabled();
         }
         else {
           await expect(page.locator(".studio-sections")).toBeVisible();
@@ -36,7 +36,7 @@ for (const lang of ["en", "km"]) {
     expect(errors).toEqual([]);
   });
 }
-test("exports exact 2x/3x personalized canvases with decodable QR for every layout", async ({ page }, info) => {
+test("exports the fixed-size personalized ticket and a decodable QR", async ({ page }, info) => {
   test.setTimeout(120_000);
   await mkdir(path.join(evidence, "exports"), { recursive: true });
   await fixtures(page);
@@ -45,31 +45,40 @@ test("exports exact 2x/3x personalized canvases with decodable QR for every layo
   const panels = page.getByRole('group', { name: 'Ticket workspace', exact: true });
   if (mobile) await panels.getByRole('button', { name: 'Preview & export', exact: true }).click();
   await page.getByLabel(/Preview recipient/).selectOption("501");
+  await page.addScriptTag({ path: "node_modules/jsqr/dist/jsQR.js" });
+  async function downloadImage(button, filename) {
+    await expect(button).toBeEnabled();
+    const pending = page.waitForEvent("download");
+    await button.click();
+    const download = await pending;
+    const output = path.join(evidence, "exports", filename);
+    await download.saveAs(output);
+    return page.evaluate(async data => {
+      const image = new Image();
+      image.src = data;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = image.width;
+      canvas.height = image.height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(image, 0, 0);
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      return { width: image.width, height: image.height, qr: window.jsQR(pixels.data, image.width, image.height)?.data };
+    }, "data:image/png;base64," + (await readFile(output)).toString("base64"));
+  }
   for (const { id: layout } of TICKET_LAYOUTS) {
     if (mobile) await panels.getByRole('button', { name: 'Edit', exact: true }).click();
     await page.getByLabel(/Layout/).selectOption(layout);
     const save = page.getByRole("button", { name: /Save design/ });
     if (await save.isEnabled()) await save.click();
     if (mobile) await panels.getByRole('button', { name: 'Preview & export', exact: true }).click();
-    const download = page.getByRole("button", { name: /ទាញយក PNG|Download PNG/ });
-    await expect(download).toBeEnabled();
-    for (const scale of [2, 3]) {
-      const waiting = page.waitForEvent("download");
-      await page.getByRole("button", { name: scale === 2 ? /ទាញយក PNG|Download PNG/ : "PNG · 3×", exact: scale === 3 }).click();
-      const file = await waiting;
-      const output = path.join(evidence, "exports", `${layout.toLowerCase()}-${scale}x-${info.project.name}.png`);
-      await file.saveAs(output);
-      await page.addScriptTag({ path: "node_modules/jsqr/dist/jsQR.js" });
-      const decoded = await page.evaluate(async data => {
-        const image = new Image(); image.src = data; await image.decode();
-        const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height;
-        const ctx = canvas.getContext("2d"); ctx.drawImage(image, 0, 0);
-        const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        return { width: image.width, height: image.height, qr: window.jsQR(pixels.data, image.width, image.height)?.data };
-      }, `data:image/png;base64,${(await readFile(output)).toString("base64")}`);
-      expect(decoded).toEqual({ width: 600 * scale, height: 900 * scale, qr: qrPayload });
-    }
+    const decoded = await downloadImage(page.getByRole("button", { name: "Download Ticket", exact: true }),
+      layout.toLowerCase() + "-" + info.project.name + ".png");
+    expect(decoded).toEqual({ width: 1173, height: 2016, qr: qrPayload });
   }
+  const qr = await downloadImage(page.getByRole("button", { name: "Download QR Only", exact: true }),
+    "qr-" + info.project.name + ".png");
+  expect(qr.qr).toBe(qrPayload);
 });
 test("autosaves real editor payloads without navigation and restores edits with undo", async ({ page }) => {
   const { writes } = await fixtures(page);
@@ -95,7 +104,7 @@ test("personal public ticket opens without submitting RSVP and modal restores fo
   const trigger = page.getByRole("button", { name: /My ticket/ });
   await trigger.click();
   await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.getByRole("button", { name: /ទាញយក PNG|Download PNG/ })).toBeEnabled();
+  await expect(page.getByRole("button", { name: /^(ទាញយកសំបុត្រ|Download Ticket)$/ })).toBeEnabled();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(trigger).toBeFocused();

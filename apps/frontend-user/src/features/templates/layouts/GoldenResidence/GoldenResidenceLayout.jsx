@@ -40,6 +40,7 @@ import {
 import { usePrefersReducedMotion } from "@/shared/hooks/usePrefersReducedMotion";
 import { isTrustedPreviewMessage, postPreviewMessage, readEmbeddedPreviewChannel } from "@/shared/preview/previewMessaging";
 import { InvitationLocaleContext } from "../../shared/invitationLocaleContext";
+import { guestLocale } from "../../shared/localizedContent";
 import { useTemplateMusicController } from "../../experience/hooks/useTemplateMusicController";
 import { formatEventDate, formatEventTime, resolveEvent } from "../../shared/eventDateTime";
 import { AddToCalendar, EventCalendar, WeddingCountdown } from "../../shared/SaveTheDate";
@@ -251,26 +252,35 @@ export default function GoldenResidenceLayout({
   const [searchParams, setSearchParams] = useSearchParams();
   const reducedMotion = usePrefersReducedMotion();
 
-  // Locale toggle
-  const initialLang = useMemo(() => {
-    const paramLang = String(searchParams.get("lang") || "").toLowerCase();
-    if (paramLang === "en" || paramLang === "km") return paramLang;
-    const rawLang = String(liveData?.languageMode || content?.languageMode || tpl?.languageMode || "km").toLowerCase();
-    return rawLang === "en" ? "en" : "km";
-  }, [searchParams, liveData?.languageMode, content?.languageMode, tpl?.languageMode]);
-
-  const [locale, setLocale] = useState(initialLang);
-  useEffect(() => {
-    setLocale(initialLang);
-  }, [initialLang]);
-
-  const en = locale === "en";
-  const t = useCallback((kmText, enText) => (en ? enText : kmText), [en]);
-
   const mergedBase = useMemo(
     () => ({ ...tpl, ...content, ...(isHostedInvitation ? { hasHostContent: true } : {}) }),
     [tpl, content, isHostedInvitation]
   );
+  const published = !preview && mergedBase.hasHostContent;
+  const { defaultLocale, canSwitchLanguage } = useMemo(() => {
+    const localeSource = { ...mergedBase, ...liveData };
+    const savedLanguage = String(localeSource.languageMode || "km").toLowerCase();
+    if (!published || (!localeSource.localizedContentV1 && savedLanguage === "both")) {
+      return { defaultLocale: savedLanguage === "en" ? "en" : "km", canSwitchLanguage: true };
+    }
+    return {
+      defaultLocale: guestLocale(localeSource),
+      canSwitchLanguage: localeSource.localizedContentV1?.enabledLocales?.includes("km") === true
+        && guestLocale(localeSource, "en") === "en",
+    };
+  }, [mergedBase, liveData, published]);
+  const requestedLanguage = searchParams.get("lang")?.toLowerCase();
+  const requestedLocale = requestedLanguage === "en" || requestedLanguage === "km" ? requestedLanguage : undefined;
+  const initialLang = canSwitchLanguage && requestedLocale ? requestedLocale : defaultLocale;
+
+  const [selectedLocale, setLocale] = useState(initialLang);
+  useEffect(() => {
+    setLocale(initialLang);
+  }, [initialLang]);
+
+  const locale = canSwitchLanguage ? selectedLocale : initialLang;
+  const en = locale === "en";
+  const t = useCallback((kmText, enText) => (en ? enText : kmText), [en]);
   const model = useMemo(
     () => normalizeGoldenResidenceContent(mergedBase, liveData, locale),
     [mergedBase, liveData, locale]
@@ -1399,15 +1409,17 @@ export default function GoldenResidenceLayout({
                   {music.playing ? <Pause size={16} aria-hidden="true" /> : <Music2 size={16} aria-hidden="true" />}
                 </button>
               )}
-              <button
-                type="button"
-                className="gr-dock-btn"
-                onClick={() => handleLanguageChange(en ? "km" : "en")}
-                aria-label={en ? "ប្តូរជាភាសាខ្មែរ" : "Switch to English"}
-              >
-                <Globe2 size={16} aria-hidden="true" />
-                <span className="gr-dock-lang">{en ? "ខ្មែរ" : "EN"}</span>
-              </button>
+              {canSwitchLanguage && (
+                <button
+                  type="button"
+                  className="gr-dock-btn"
+                  onClick={() => handleLanguageChange(en ? "km" : "en")}
+                  aria-label={en ? "ប្តូរជាភាសាខ្មែរ" : "Switch to English"}
+                >
+                  <Globe2 size={16} aria-hidden="true" />
+                  <span className="gr-dock-lang">{en ? "ខ្មែរ" : "EN"}</span>
+                </button>
+              )}
               <button
                 type="button"
                 className="gr-dock-btn"

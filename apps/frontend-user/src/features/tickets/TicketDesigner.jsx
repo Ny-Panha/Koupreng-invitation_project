@@ -566,8 +566,8 @@ function Designer({ eventId }) {
               {dirty && <p className="workspace-notice">{text('Save the design before downloading or sharing.', 'រក្សាទុករចនាមុនទាញយក ឬចែករំលែក។')}</p>}
               <p className="ticket-print-note">
                 {text(
-                  'Export at 2× or 3× resolution for print. Keep the white area around the QR clear so guests can scan it easily.',
-                  'នាំចេញរូបភាពកម្រិត 2× ឬ 3× សម្រាប់បោះពុម្ព។ រក្សាផ្ទៃពណ៌សជុំវិញ QR ដើម្បីងាយស្រួលស្កេន។'
+                  'The ticket downloads as a 1173 × 2016 PNG for print. Keep the white area around the QR clear so guests can scan it easily.',
+                  'សំបុត្រទាញយកជា PNG ទំហំ 1173 × 2016 សម្រាប់បោះពុម្ព។ រក្សាផ្ទៃពណ៌សជុំវិញ QR ដើម្បីងាយស្រួលស្កេន។'
                 )}
               </p>
             </>

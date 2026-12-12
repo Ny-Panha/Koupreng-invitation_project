@@ -279,13 +279,14 @@ public class MemoryService {
                         event.getId(), MemoryModerationStatus.REMOVED, PageRequest.of(0, 60))
                 .getContent()
                 .stream()
-                .filter(m -> m.getUploaderRole() == MemoryUploaderRole.PHOTOGRAPHER || m.getModerationStatus() == MemoryModerationStatus.APPROVED)
+                .filter(this::isPhotographerVisible)
                 .map(m -> toPhotographerResponse(slug, passToken, m))
                 .toList();
         return Map.of(
                 "slug", event.getSlug(),
                 "title", event.getTitle() == null ? "" : event.getTitle(),
                 "passLabel", pass.getLabel(),
+                "autoApprove", autoApprovePhotographerUploads(event),
                 "items", items
         );
     }
@@ -302,8 +303,7 @@ public class MemoryService {
         rateLimitService.check("photographer-upload:" + slug + ":" + safeIp(clientIp), 60, Duration.ofMinutes(5));
         EventPhotographerPass pass = requireActivePhotographerPass(slug, passToken);
         UserInvitation event = pass.getInvitation();
-        EventWelcomeQr config = welcomeHubService.getConfigOptional(event);
-        MemoryModerationStatus initialStatus = (config == null || config.isAutoApprovePhotographer())
+        MemoryModerationStatus initialStatus = autoApprovePhotographerUploads(event)
                 ? MemoryModerationStatus.APPROVED
                 : MemoryModerationStatus.PENDING;
         List<MemoryResponse> saved = saveUploads(
@@ -324,16 +324,27 @@ public class MemoryService {
         )).toList();
     }
 
+    private boolean autoApprovePhotographerUploads(UserInvitation event) {
+        EventWelcomeQr config = welcomeHubService.getConfigOptional(event);
+        return config == null || config.isAutoApprovePhotographer();
+    }
+
     @Transactional(readOnly = true)
     public MemoryContent readPhotographerContent(String slug, String passToken, Long memoryId, String clientIp) {
         rateLimitService.check("photographer-read:" + slug + ":" + safeIp(clientIp), 180, Duration.ofMinutes(1));
         EventPhotographerPass pass = requireActivePhotographerPass(slug, passToken);
         EventMemory memory = memoryRepository.findByIdAndInvitationId(memoryId, pass.getInvitation().getId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Memory not found"));
-        if (memory.getModerationStatus() == MemoryModerationStatus.REMOVED) {
+        if (!isPhotographerVisible(memory)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "Memory not found");
         }
         return new MemoryContent(storageService.readPrivate(memory.getStorageKey(), memory.getMimeType()), memory.getMimeType());
+    }
+
+    private boolean isPhotographerVisible(EventMemory memory) {
+        var status = memory.getModerationStatus();
+        return status == MemoryModerationStatus.APPROVED
+                || (status != MemoryModerationStatus.REMOVED && memory.getUploaderRole() == MemoryUploaderRole.PHOTOGRAPHER);
     }
 
     private EventPhotographerPass requireActivePhotographerPass(String slug, String rawToken) {

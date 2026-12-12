@@ -9,6 +9,10 @@ export default function PhotographerPortalPage() {
   const [searchParams] = useSearchParams();
   const accessToken = searchParams.get('access') || '';
 
+  return <PhotographerPortal key={JSON.stringify([slug, accessToken])} slug={slug} accessToken={accessToken} />;
+}
+
+function PhotographerPortal({ slug, accessToken }) {
   const [portal, setPortal] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -44,20 +48,28 @@ export default function PhotographerPortalPage() {
     event.target.value = '';
     if (!files.length) return;
     const formData = new FormData();
-    files.slice(0, 10).forEach((f) => formData.append('files', f));
+    const batch = files.slice(0, 10);
+    batch.forEach((file) => formData.append('files', file));
     if (albumName.trim()) formData.append('albumName', albumName.trim());
     if (caption.trim()) formData.append('caption', caption.trim());
     setUploading(true);
     setError('');
     try {
       const res = await memoryApi.uploadPhotographer(slug, accessToken, formData);
-      setUploadedCount((c) => c + (Array.isArray(res) ? res.length : files.length));
+      setUploadedCount((c) => c + (Array.isArray(res) ? res.length : batch.length));
       await loadPortal();
     } catch (err) {
       setError(err.message || 'Upload failed.');
     } finally {
       setUploading(false);
     }
+  }
+
+  let approvalMessage = 'Uploads follow the host’s approval settings.';
+  if (portal?.autoApprove === true) {
+    approvalMessage = 'Uploads are approved automatically.';
+  } else if (portal?.autoApprove === false) {
+    approvalMessage = 'Uploads enter the host moderation queue for approval.';
   }
 
   return (
@@ -81,13 +93,11 @@ export default function PhotographerPortalPage() {
               <p className="welcome-kicker">Scoped Photographer Portal · កន្លែងបង្ហោះរូបអ្នកថតរូប</p>
               <h1>
                 <Camera size={22} aria-hidden="true" />
-                <span>{portal?.eventTitle || slug}</span>
+                <span>{portal?.title || slug}</span>
               </h1>
               <p>
-                Signed pass: <strong>{portal?.photographerLabel}</strong> ·{' '}
-                {portal?.autoApprove
-                  ? 'Uploads publish immediately to the Welcome Hub gallery.'
-                  : 'Uploads enter the host moderation queue for approval.'}
+                Signed pass: <strong>{portal?.passLabel}</strong> ·{' '}
+                {approvalMessage}
               </p>
             </div>
 
@@ -95,7 +105,7 @@ export default function PhotographerPortalPage() {
             {uploadedCount > 0 && (
               <p role="status" style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#15803d', fontWeight: 600 }}>
                 <CheckCircle2 size={18} aria-hidden="true" />
-                <span>Uploaded {uploadedCount} photo(s) successfully! Total event memories: {portal?.totalMemories || 0}</span>
+                <span>Uploaded {uploadedCount} {uploadedCount === 1 ? 'photo' : 'photos'} successfully.</span>
               </p>
             )}
 

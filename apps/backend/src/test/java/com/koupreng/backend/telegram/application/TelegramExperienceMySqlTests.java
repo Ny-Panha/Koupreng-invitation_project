@@ -56,7 +56,7 @@ class TelegramExperienceMySqlTests {
     private final JsonMapper mapper=JsonMapper.builder().build();
     @DynamicPropertySource static void database(DynamicPropertyRegistry r){
         String url=System.getenv("FLYWAY_TEST_DB_URL");
-        if(url==null||!url.matches("jdbc:mysql://127\\.0\\.0\\.1:3306/koupreng_telegram_qa_[a-f0-9]{32}\\?.*"))throw new IllegalStateException("Owned QA schema required");
+        if(url==null||!url.matches("jdbc:mysql://127\\.0\\.0\\.1:[0-9]{1,5}/koupreng_telegram_qa_[a-f0-9]{32}\\?.*"))throw new IllegalStateException("Owned QA schema required");
         r.add("spring.datasource.url",()->url);r.add("spring.datasource.username",()->System.getenv("FLYWAY_TEST_DB_USERNAME"));
         r.add("spring.datasource.password",()->System.getenv("FLYWAY_TEST_DB_PASSWORD"));r.add("spring.datasource.driver-class-name",()->"com.mysql.cj.jdbc.Driver");
         r.add("spring.flyway.enabled",()->true);r.add("spring.jpa.hibernate.ddl-auto",()->"validate");r.add("spring.jpa.properties.hibernate.boot.allow_jdbc_metadata_access",()->true);

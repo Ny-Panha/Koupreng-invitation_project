@@ -5,7 +5,7 @@ export default defineConfig({
   fullyParallel: true, workers: 2, timeout: 90000, retries: process.env.CI ? 1 : 0,
   outputDir: './test-results/batch12',
   reporter: [['list'], ['json', { outputFile: './test-results/batch12-results.json' }]],
-  use: { baseURL: 'http://127.0.0.1:4173', reducedMotion: 'reduce', trace: 'retain-on-failure', screenshot: 'only-on-failure' },
+  use: { baseURL: 'http://127.0.0.1:4173', serviceWorkers: 'block', reducedMotion: 'reduce', trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   projects: [
     { name: 'batch12-chromium', use: { ...devices['Desktop Chrome'] } },
     { name: 'batch12-firefox', testIgnore: /batch12-route-content\.spec\.js/, use: { ...devices['Desktop Firefox'] } },

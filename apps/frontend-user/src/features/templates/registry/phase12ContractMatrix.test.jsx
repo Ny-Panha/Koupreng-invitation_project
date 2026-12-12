@@ -1,4 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import process from 'node:process';
 import { afterAll, afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -15,8 +16,9 @@ const rows = [], presentations = [...TEMPLATES, { id: 'event-essential', code: '
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 afterAll(() => {
   if (process.env.PHASE12_WRITE_MATRIX !== 'true') return;
-  mkdirSync('../../docs/phase12/evidence', { recursive: true });
-  writeFileSync('../../docs/phase12/evidence/studio-template-locales-matrix.json', JSON.stringify({
+  const output = process.env.PHASE12_MATRIX_PATH || '../../docs/phase12/evidence/studio-template-locales-matrix.json';
+  mkdirSync(dirname(output), { recursive: true });
+  writeFileSync(output, JSON.stringify({
     source: 'Current TEMPLATES, templateRegistry and templateCapabilities, rendered by Vitest through the public adapter. These are not HTTP journeys.',
     registryKeys: Object.keys(templateRegistry), presentations: presentations.map(template => ({ code: template.code || template.id, capabilities: templateCapabilities(template) })),
     stages: ['studioInput', 'livePreview', 'saveApi', 'persistence', 'reload', 'publish', 'publicResponse', 'publicRenderer', 'guestLocaleSwitch', 'identity'], rows,

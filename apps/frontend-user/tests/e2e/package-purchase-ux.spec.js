@@ -21,16 +21,26 @@ async function setup(page,lang='en'){
 }
 async function capture(page,name){await fs.mkdir(evidence,{recursive:true});await page.evaluate(()=>document.fonts.ready);await page.screenshot({path:`${evidence}/${name}.jpg`,type:'jpeg',quality:86,animations:'disabled'});}
 async function audit(page){const result=await new AxeBuilder({page}).include('.pkg-checkout').withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze();expect(result.violations).toEqual([]);expect(await page.locator('.pkg-checkout').evaluate(n=>n.scrollWidth<=n.clientWidth+1)).toBe(true);}
-async function details(page){await page.getByLabel(/ABA Account Holder Name/).fill('Example payer');await page.getByLabel(/Last 3 digits/).fill('247');}
+function payerFields(page, lang = 'en') {
+  const name = lang === 'km' ? 'ឈ្មោះម្ចាស់គណនី ABA' : 'ABA Account Holder Name';
+  const suffix = lang === 'km' ? 'លេខ ៣ ខ្ទង់ចុងក្រោយនៃគណនី ABA' : 'Last 3 digits of ABA account';
+  return { holder: page.getByRole('textbox', { name, exact: true }), last3: page.getByRole('textbox', { name: suffix, exact: true }) };
+}
 
 for(const lang of['en','km'])test(`package purchase: ${lang} details, pending resume, review and verified activation`,async({page},info)=>{
   test.setTimeout(120000);const state=await setup(page,lang);
   await page.goto('/app/packages?feature=ILLUSTRATED_VENUE_MAP&returnTo=%2Fapp%2Fevents%2F101%2Finvitation%23venue');
   await page.locator('.pkg-card button').click();
-  const submit=page.getByRole('button',{name:/Continue to ABA PayWay/});
-  await submit.click();await expect(page.getByLabel(/ABA Account Holder Name/)).toBeFocused();
-  await page.getByLabel(/ABA Account Holder Name/).fill('Example payer');await page.getByLabel(/Last 3 digits/).fill('24');await submit.click();await expect(page.getByLabel(/Last 3 digits/)).toBeFocused();
-  await details(page);
+  const submit = page.getByRole('button', { name: lang === 'km' ? 'បន្តទៅ ABA PayWay' : 'Continue to ABA PayWay', exact: true });
+  const { holder, last3 } = payerFields(page, lang);
+  await expect(submit).toBeVisible();
+  await submit.click();
+  await expect(holder).toBeFocused();
+  await holder.fill('Example payer');
+  await last3.fill('24');
+  await submit.click();
+  await expect(last3).toBeFocused();
+  await last3.fill('247');
   const widths=info.project.name==='desktop-chromium'?[320,390,1440]:[390];
   for(const width of widths){await page.setViewportSize({width,height:width===320?568:900});await expect(submit).toBeInViewport();await audit(page);await capture(page,`details-${lang}-${width}-${info.project.name}`);if(lang==='en'&&info.project.name==='desktop-chromium'&&width!==320)await expect(page.locator('.pkg-checkout')).toHaveScreenshot(`checkout-details-${width}.png`,{animations:'disabled',maxDiffPixelRatio:.005});}
   await submit.click();await expect(page.locator('.pkg-checkout-status[data-stage=waiting]')).toBeVisible();
@@ -48,7 +58,11 @@ for(const lang of['en','km'])test(`package purchase: ${lang} details, pending re
 });
 
 for(const status of['EXPIRED','FAILED'])test(`package purchase: ${status} offers recovery without another payment`,async({page},info)=>{
-  const state=await setup(page);await page.goto('/app/packages');await page.locator('.pkg-card button').click();await details(page);await page.getByRole('button',{name:'Continue to ABA PayWay'}).click();
+  const state=await setup(page);await page.goto('/app/packages');await page.locator('.pkg-card button').click();
+  const { holder, last3 } = payerFields(page);
+  await holder.fill('Example payer');
+  await last3.fill('247');
+  await page.getByRole('button',{name:'Continue to ABA PayWay',exact:true}).click();
   await expect(page.locator('.pkg-checkout-status[data-stage=waiting]')).toBeVisible();
   // Polling can remove the refresh control before a click in slower engines.
   // Observe the actual terminal server response; manual refresh is tested above.
