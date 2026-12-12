@@ -563,13 +563,26 @@ export default function GuestsPage() {
         t={t}
       />
 
-      {ticketGuest && <TicketModal eventId={backendInvitationId} guestId={ticketGuest.backendId || ticketGuest.id} onClose={() => setTicketGuest(null)} />}
+      {ticketGuest && (
+        <TicketModal
+          eventId={backendInvitationId}
+          guestId={ticketGuest.backendId || ticketGuest.id}
+          guestName={ticketGuest.name}
+          displayContent={backendInvitation || workspace?.event || draftMatch}
+          onClose={() => setTicketGuest(null)}
+        />
+      )}
 
       <GuestActivityModal
         guest={activityGuest}
         currentDraft={draftMatch}
         publicInvitation={publicInvitation || backendInvitation}
         lang={lang}
+        canManageGuests={canManageGuests}
+        canViewPrivateNotes={ownerTools || canManageGuests}
+        onOpenTicket={ownerTools && backendInvitationId ? (g) => setTicketGuest(g) : undefined}
+        onEdit={canManageGuests ? handleOpenEditGuest : undefined}
+        onCopyLink={handleCopyLink}
         onCopyReminder={async (reminderText) => {
           try {
             if (await copyText(reminderText)) {

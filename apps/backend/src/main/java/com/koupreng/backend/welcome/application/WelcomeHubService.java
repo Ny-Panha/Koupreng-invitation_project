@@ -1,7 +1,7 @@
 package com.koupreng.backend.welcome.application;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.koupreng.backend.guest.domain.Guest;
 import com.koupreng.backend.guest.infrastructure.persistence.GuestRepository;
@@ -12,6 +12,7 @@ import com.koupreng.backend.invitation.domain.UserInvitation;
 import com.koupreng.backend.media.domain.MediaFile;
 import com.koupreng.backend.media.domain.MediaType;
 import com.koupreng.backend.media.infrastructure.persistence.MediaFileRepository;
+import com.koupreng.backend.rsvp.application.RsvpService;
 import com.koupreng.backend.seating.api.dto.SeatingLayoutRequest;
 import com.koupreng.backend.seating.domain.EventTable;
 import com.koupreng.backend.seating.domain.GuestSeatAssignment;
@@ -33,6 +34,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -47,6 +50,7 @@ public class WelcomeHubService {
 
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     private static final int MAX_SAME_NAME_GUESTS = 50;
+    private static final int MAX_NAME_SEARCH_SUGGESTIONS = 8;
 
     private final EventWelcomeQrRepository welcomeQrRepository;
     private final InvitationService invitationService;
@@ -63,6 +67,9 @@ public class WelcomeHubService {
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private com.koupreng.backend.memory.infrastructure.persistence.EventMemoryRepository memoryRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private RsvpService rsvpService;
 
     public WelcomeHubService(
             EventWelcomeQrRepository welcomeQrRepository,
@@ -112,6 +119,9 @@ public class WelcomeHubService {
         UserInvitation event = invitationService.requireEventPermission(auth, invitationId, Permission.MANAGE_INVITATION);
         EventWelcomeQr config = getOrCreateConfig(event);
         if (request != null) {
+            if (request.seatLookupMode() != null) {
+                config.setSeatLookupMode(request.seatLookupMode());
+            }
             if (request.memoriesEnabled() != null) {
                 config.setMemoriesEnabled(request.memoriesEnabled());
             }
@@ -159,6 +169,7 @@ public class WelcomeHubService {
                         event.getId(),
                         com.koupreng.backend.memory.domain.MemoryModerationStatus.APPROVED
                 );
+        SeatLookupMode mode = resolveMode(config);
         return new PublicWelcomeHubResponse(
                 event.getSlug(),
                 event.getTitle(),
@@ -175,11 +186,34 @@ public class WelcomeHubService {
                 event.getLanguageMode(),
                 portraitUrl,
                 publicHubContent(event),
-                SeatLookupMode.VERIFIED.name(),
+                mode.name(),
                 config.isMemoriesEnabled(),
                 config.isGuestUploadsEnabled(),
                 config.isMemoriesEnabled() ? approvedMemories : 0L
         );
+    }
+
+    @Transactional(readOnly = true)
+    public List<PublicWishResponse> publicWishes(String slug, String welcomeToken, String clientIp) {
+        rateLimitService.check("welcome-wishes-list:" + slug + ":" + safeIp(clientIp), 60, Duration.ofMinutes(1));
+        EventWelcomeQr config = requireActiveWelcomeAccess(slug, welcomeToken);
+        if (rsvpService == null) {
+            return List.of();
+        }
+        return rsvpService.listApprovedWishesForEvent(config.getInvitation()).stream()
+                .map(w -> new PublicWishResponse(w.getGuestName(), w.getMessage(), w.getRespondedAt()))
+                .toList();
+    }
+
+    @Transactional
+    public PublicWishResponse submitPublicWish(String slug, PublicWelcomeWishRequest request, String clientIp) {
+        rateLimitService.check("welcome-wishes-submit:" + slug + ":" + safeIp(clientIp), 12, Duration.ofMinutes(5));
+        EventWelcomeQr config = requireActiveWelcomeAccess(slug, request.welcomeToken());
+        if (rsvpService == null) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Wishes service unavailable");
+        }
+        var saved = rsvpService.submitWelcomeWish(config.getInvitation(), request.guestName(), request.message());
+        return new PublicWishResponse(saved.getGuestName(), saved.getMessage(), saved.getRespondedAt());
     }
 
     private String publicHubContent(UserInvitation event) {
@@ -190,9 +224,13 @@ public class WelcomeHubService {
         } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
             return result.toString();
         }
+        JsonNode columnSections = parseSectionsNode(event.getEnabledSections());
         copyFields(content, result, "eventTimezone", "showSchedule");
-        if (content.path("enabledSections").path("schedule").isBoolean()
-                && !content.path("enabledSections").path("schedule").asBoolean()) {
+        boolean scheduleDisabledInContent = content.path("enabledSections").path("schedule").isBoolean()
+                && !content.path("enabledSections").path("schedule").asBoolean();
+        boolean scheduleDisabledInColumn = columnSections != null && columnSections.path("schedule").isBoolean()
+                && !columnSections.path("schedule").asBoolean();
+        if (scheduleDisabledInContent || scheduleDisabledInColumn) {
             result.put("showSchedule", false);
         }
         if (result.path("showSchedule").asBoolean(true)) {
@@ -212,8 +250,12 @@ public class WelcomeHubService {
                 }
             }
         }
+        boolean menuDisabledInColumn = columnSections != null && columnSections.path("menu").isBoolean()
+                && !columnSections.path("menu").asBoolean();
+        boolean menuDisabledInContent = content.path("enabledSections").path("menu").isBoolean()
+                && !content.path("enabledSections").path("menu").asBoolean();
         JsonNode menu = content.path("eventMenuV1");
-        if (menu.path("enabled").asBoolean(false)) {
+        if (!menuDisabledInColumn && !menuDisabledInContent && menu.path("enabled").asBoolean(false)) {
             ObjectNode publicMenu = result.putObject("eventMenuV1");
             copyFields(menu, publicMenu, "enabled", "titleKm", "titleEn", "subtitleKm", "subtitleEn",
                     "showDescriptions", "showDietaryTags");
@@ -227,6 +269,17 @@ public class WelcomeHubService {
             }
         }
         return result.toString();
+    }
+
+    private JsonNode parseSectionsNode(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return objectMapper.readTree(raw);
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     private ObjectNode publicAgendaItem(JsonNode source) {
@@ -248,11 +301,21 @@ public class WelcomeHubService {
     @Transactional(readOnly = true)
     public PublicSeatLookupResponse lookupSeat(String slug, PublicSeatLookupRequest request, String clientIp) {
         String ipKey = safeIp(clientIp);
-        rateLimitService.check("welcome-seat-lookup:" + slug + ":" + ipKey, 30, Duration.ofMinutes(1));
+        rateLimitService.check("welcome-seat-lookup:" + slug + ":" + ipKey, 45, Duration.ofMinutes(1));
         String failureKey = "welcome-seat-verify-fail:" + slug + ":" + ipKey;
-        rateLimitService.assertAllowed(failureKey, 10);
         EventWelcomeQr config = requireActiveWelcomeAccess(slug, request.welcomeToken());
         UserInvitation event = config.getInvitation();
+        SeatLookupMode mode = resolveMode(config);
+
+        if (mode == SeatLookupMode.DISABLED) {
+            return new PublicSeatLookupResponse("DISABLED", SeatLookupMode.DISABLED.name(), List.of(), null, null);
+        }
+
+        if (mode == SeatLookupMode.NAME_ONLY) {
+            return lookupBySmartName(event, config, request, failureKey);
+        }
+
+        rateLimitService.assertAllowed(failureKey, 10);
         String name = normalizeName(request.query());
         String proof = Objects.toString(request.verificationCode(), "").strip();
         if (proof.isEmpty()) {
@@ -264,6 +327,183 @@ public class WelcomeHubService {
         }
         rateLimitService.check(failureKey, 10, Duration.ofMinutes(5));
         return new PublicSeatLookupResponse("VERIFICATION_FAILED", SeatLookupMode.VERIFIED.name(), List.of(), null, null);
+    }
+
+    private PublicSeatLookupResponse lookupBySmartName(
+            UserInvitation event,
+            EventWelcomeQr config,
+            PublicSeatLookupRequest request,
+            String failureKey
+    ) {
+        String candidateRef = Objects.toString(request.candidateRef(), "").strip();
+        if (!candidateRef.isEmpty()) {
+            Long guestId = verifyCandidateRef(event.getId(), config.getWelcomeToken(), candidateRef);
+            if (guestId == null) {
+                return new PublicSeatLookupResponse("NO_MATCH", SeatLookupMode.NAME_ONLY.name(), List.of(), null, null);
+            }
+            Guest guest = guestRepository.findByIdAndInvitationId(guestId, event.getId()).orElse(null);
+            if (guest == null) {
+                return new PublicSeatLookupResponse("NO_MATCH", SeatLookupMode.NAME_ONLY.name(), List.of(), null, null);
+            }
+            if (requiresDuplicateDisambiguation(event.getId(), guest)) {
+                String proof = Objects.toString(request.verificationCode(), "").strip();
+                if (proof.isEmpty()) {
+                    return new PublicSeatLookupResponse("VERIFICATION_REQUIRED", SeatLookupMode.NAME_ONLY.name(), List.of(), null, null);
+                }
+                rateLimitService.assertAllowed(failureKey, 10);
+                if (!matchesGuestProof(guest, proof)) {
+                    rateLimitService.check(failureKey, 10, Duration.ofMinutes(5));
+                    return new PublicSeatLookupResponse("VERIFICATION_FAILED", SeatLookupMode.NAME_ONLY.name(), List.of(), null, null);
+                }
+            }
+            return buildMatchedResponse(event, guest, SeatLookupMode.NAME_ONLY);
+        }
+
+        String normalizedQuery = KhmerSearchNormalizer.normalize(request.query());
+        String compactQuery = KhmerSearchNormalizer.compactKey(normalizedQuery);
+        if (KhmerSearchNormalizer.meaningfulLength(normalizedQuery) < 2) {
+            return new PublicSeatLookupResponse("QUERY_TOO_SHORT", SeatLookupMode.NAME_ONLY.name(), List.of(), null, null);
+        }
+
+        List<Guest> allGuests = guestRepository.findByInvitationIdOrderByGuestGroupAscTableNumberAscGuestNameAsc(event.getId());
+        Map<String, List<Guest>> nameBuckets = new HashMap<>();
+        for (Guest g : allGuests) {
+            String key = KhmerSearchNormalizer.compactKey(KhmerSearchNormalizer.normalize(g.getGuestName()));
+            if (!key.isEmpty()) {
+                nameBuckets.computeIfAbsent(key, ignored -> new ArrayList<>()).add(g);
+            }
+        }
+
+        record ScoredGuest(Guest guest, int tier, String normalizedName) {}
+        List<ScoredGuest> scored = new ArrayList<>();
+        for (Guest g : allGuests) {
+            int tier = KhmerSearchNormalizer.rank(g.getGuestName(), normalizedQuery, compactQuery);
+            if (tier >= 0) {
+                scored.add(new ScoredGuest(g, tier, KhmerSearchNormalizer.normalize(g.getGuestName())));
+            }
+        }
+        if (scored.isEmpty()) {
+            return new PublicSeatLookupResponse("NO_MATCH", SeatLookupMode.NAME_ONLY.name(), List.of(), null, null);
+        }
+
+        scored.sort(Comparator
+                .comparingInt(ScoredGuest::tier)
+                .thenComparing(ScoredGuest::normalizedName)
+                .thenComparingLong(sg -> sg.guest().getId()));
+
+        List<PublicSeatLookupResponse.Candidate> candidates = new ArrayList<>();
+        for (ScoredGuest sg : scored.stream().limit(MAX_NAME_SEARCH_SUGGESTIONS).toList()) {
+            Guest g = sg.guest();
+            String key = KhmerSearchNormalizer.compactKey(sg.normalizedName());
+            List<Guest> sameName = nameBuckets.getOrDefault(key, List.of());
+            boolean isDuplicate = sameName.size() > 1;
+            String safeHint = isDuplicate ? safePublicDisambiguationHint(g) : null;
+            boolean needsProof = isDuplicate && !hasDistinctHint(sameName, g);
+            candidates.add(new PublicSeatLookupResponse.Candidate(
+                    null,
+                    signCandidateRef(event.getId(), config.getWelcomeToken(), g.getId()),
+                    g.getGuestName(),
+                    needsProof ? "PHONE_LAST_4" : "NONE",
+                    safeHint
+            ));
+        }
+        return new PublicSeatLookupResponse("CANDIDATES", SeatLookupMode.NAME_ONLY.name(), candidates, null, null);
+    }
+
+    private boolean requiresDuplicateDisambiguation(Long invitationId, Guest target) {
+        String key = KhmerSearchNormalizer.compactKey(KhmerSearchNormalizer.normalize(target.getGuestName()));
+        if (key.isEmpty()) return false;
+        List<Guest> all = guestRepository.findByInvitationIdOrderByGuestGroupAscTableNumberAscGuestNameAsc(invitationId);
+        List<Guest> sameName = all.stream()
+                .filter(g -> key.equals(KhmerSearchNormalizer.compactKey(KhmerSearchNormalizer.normalize(g.getGuestName()))))
+                .toList();
+        return sameName.size() > 1 && !hasDistinctHint(sameName, target);
+    }
+
+    private boolean hasDistinctHint(List<Guest> sameName, Guest target) {
+        String hint = safePublicDisambiguationHint(target);
+        if (hint == null) return false;
+        long matchingHints = sameName.stream()
+                .filter(g -> hint.equals(safePublicDisambiguationHint(g)))
+                .count();
+        return matchingHints == 1;
+    }
+
+    private String safePublicDisambiguationHint(Guest guest) {
+        List<String> parts = new ArrayList<>();
+        String side = Objects.toString(guest.getSideType(), "").strip();
+        if (!side.isEmpty()) {
+            String upper = side.toUpperCase(Locale.ROOT);
+            if ("GROOM".equals(upper)) parts.add("ខាងកូនកំលោះ · Groom side");
+            else if ("BRIDE".equals(upper)) parts.add("ខាងកូនក្រមុំ · Bride side");
+            else if ("BOTH".equals(upper)) parts.add("រួមគ្នា · Shared");
+        }
+        String group = Objects.toString(guest.getGuestGroup(), "").strip();
+        if (!group.isEmpty() && !looksSensitive(group)) {
+            parts.add(group);
+        }
+        return parts.isEmpty() ? null : String.join(" · ", parts);
+    }
+
+    private boolean looksSensitive(String value) {
+        return value.contains("@") || value.matches(".*\\d{4,}.*");
+    }
+
+    private String signCandidateRef(Long invitationId, String welcomeToken, Long guestId) {
+        String payloadRaw = invitationId + ":" + guestId;
+        String payload = Base64.getUrlEncoder().withoutPadding().encodeToString(payloadRaw.getBytes(StandardCharsets.UTF_8));
+        byte[] sig = computeCandidateHmac(welcomeToken, payload);
+        String sigEncoded = Base64.getUrlEncoder().withoutPadding().encodeToString(sig);
+        return payload + "." + sigEncoded;
+    }
+
+    private Long verifyCandidateRef(Long expectedInvitationId, String welcomeToken, String candidateRef) {
+        int dot = candidateRef.indexOf('.');
+        if (dot <= 0 || dot >= candidateRef.length() - 1) {
+            return null;
+        }
+        String payload = candidateRef.substring(0, dot);
+        String sigPart = candidateRef.substring(dot + 1);
+        byte[] expectedSig = computeCandidateHmac(welcomeToken, payload);
+        byte[] actualSig;
+        try {
+            actualSig = Base64.getUrlDecoder().decode(sigPart);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+        if (!MessageDigest.isEqual(expectedSig, actualSig)) {
+            return null;
+        }
+        try {
+            String decoded = new String(Base64.getUrlDecoder().decode(payload), StandardCharsets.UTF_8);
+            int colon = decoded.indexOf(':');
+            if (colon <= 0) return null;
+            long invId = Long.parseLong(decoded.substring(0, colon));
+            long guestId = Long.parseLong(decoded.substring(colon + 1));
+            return invId == expectedInvitationId && guestId > 0 ? guestId : null;
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private byte[] computeCandidateHmac(String welcomeToken, String payload) {
+        try {
+            String secret = appProperties.getJwt().getSecret() + ":" + welcomeToken;
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            return mac.doFinal(payload.getBytes(StandardCharsets.UTF_8));
+        } catch (Exception e) {
+            throw new IllegalStateException("Could not compute candidate HMAC", e);
+        }
+    }
+
+    private boolean matchesGuestProof(Guest guest, String proof) {
+        String digits = digitsOnly(proof);
+        if (digits.length() == 4 && proof.codePoints().allMatch(Character::isDigit)) {
+            String phone = digitsOnly(guest.getPhone());
+            return phone.length() >= 4 && constantTimeEquals(phone.substring(phone.length() - 4), digits);
+        }
+        return guest.getInviteToken() != null && constantTimeEquals(guest.getInviteToken(), proof);
     }
 
     private Guest findVerifiedGuest(Long invitationId, String name, String proof) {
@@ -289,6 +529,10 @@ public class WelcomeHubService {
 
     private String normalizeName(String value) {
         return Normalizer.normalize(Objects.toString(value, "").strip(), Normalizer.Form.NFC);
+    }
+
+    private SeatLookupMode resolveMode(EventWelcomeQr config) {
+        return config.getSeatLookupMode() == null ? SeatLookupMode.VERIFIED : config.getSeatLookupMode();
     }
 
     private PublicSeatLookupResponse buildMatchedResponse(UserInvitation event, Guest guest, SeatLookupMode mode) {
@@ -437,7 +681,7 @@ public class WelcomeHubService {
                 qrUri,
                 "WELCOME_ENTRANCE",
                 config.getRevokedAt() == null ? "ACTIVE" : "REVOKED",
-                SeatLookupMode.VERIFIED.name(),
+                resolveMode(config).name(),
                 config.isMemoriesEnabled(),
                 config.isGuestUploadsEnabled(),
                 config.isAutoApprovePhotographer(),

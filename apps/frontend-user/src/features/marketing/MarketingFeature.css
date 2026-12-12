@@ -1934,8 +1934,10 @@
   justify-content: center;
 }
 :root[data-color-mode="dark"] .kp-landing .kp-final {
-  background: linear-gradient(145deg, #141414 0%, #090909 100%);
-  border-top: 1px solid var(--kp-border);
+  background:
+    radial-gradient(56% 64% at 24% 20%, rgba(216, 184, 117, 0.12) 0%, transparent 70%),
+    linear-gradient(155deg, #10241d 0%, #090d0b 100%);
+  border-top: 1px solid rgba(216, 184, 117, 0.22);
 }
 .kp-landing .kp-final h2 { max-width: 780px; margin-inline: auto; color: #f8f5ee; }
 .kp-landing .kp-final p { color: #d5dfd9; max-width: 560px; margin-inline: auto; margin-top: 16px; }

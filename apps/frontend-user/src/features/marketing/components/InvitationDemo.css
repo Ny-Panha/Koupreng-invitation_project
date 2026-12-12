@@ -1,5 +1,6 @@
 .public-invitation-demo {
   min-width: 0;
+  width: 100%;
   text-align: center;
 }
 
@@ -7,85 +8,38 @@
   position: relative;
   margin: 0;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-.public-demo-backdrop {
-  position: absolute;
-  inset: 28px 18px 68px;
-  border-radius: 28px;
-  background:
-    radial-gradient(circle at 68% 24%, color-mix(in srgb, var(--kp-gold) 20%, transparent), transparent 62%),
-    radial-gradient(circle at 30% 78%, color-mix(in srgb, var(--kp-brand) 8%, transparent), transparent 58%),
-    linear-gradient(155deg, color-mix(in srgb, var(--kp-paper) 94%, transparent), color-mix(in srgb, var(--kp-surface) 82%, transparent));
-  border: 1px solid color-mix(in srgb, var(--kp-gold) 28%, var(--kp-border));
-  box-shadow: 0 24px 60px -32px rgb(28 42 35 / 22%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.public-demo-backdrop-ring {
-  position: absolute;
-  inset: 14px;
-  border-radius: 20px;
-  border: 1px solid color-mix(in srgb, var(--kp-gold) 22%, transparent);
-}
-
-.public-demo-kbach {
-  position: absolute;
-  color: color-mix(in srgb, var(--kp-gold-ink, #8c6628) 58%, transparent);
-}
-
-.public-demo-kbach--tl {
-  top: 10px;
-  left: 10px;
-}
-
-.public-demo-kbach--br {
-  right: 10px;
-  bottom: 10px;
-}
-
-:root[data-color-mode="dark"] .public-demo-backdrop {
-  background:
-    radial-gradient(circle at 68% 24%, rgba(216, 184, 117, 0.16), transparent 64%),
-    radial-gradient(circle at 30% 78%, rgba(46, 80, 69, 0.22), transparent 58%),
-    linear-gradient(155deg, rgba(22, 22, 22, 0.96), rgba(12, 12, 12, 0.98));
-  border-color: rgba(216, 184, 117, 0.28);
-  box-shadow: 0 28px 64px -24px rgb(0 0 0 / 72%);
-}
-
-:root[data-color-mode="dark"] .public-demo-kbach {
-  color: rgba(216, 184, 117, 0.45);
-}
-
+/* Segmented template control floating cleanly above the phone */
 .public-demo-switcher {
   position: relative;
   z-index: 3;
   display: inline-flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 4px;
-  padding: 5px;
-  margin-bottom: 14px;
+  gap: 3px;
+  padding: 4px;
+  margin-bottom: 18px;
   border-radius: 9999px;
-  background: color-mix(in srgb, var(--kp-surface, #fffefb) 90%, transparent);
-  border: 1px solid var(--kp-border, #e4dccd);
-  box-shadow: 0 6px 20px -12px rgb(20 34 29 / 18%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--kp-surface, #fffefb) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--kp-gold-ink) 18%, var(--kp-border, #e4dccd));
+  box-shadow: 0 4px 16px -8px rgb(20 34 29 / 14%);
 }
 
 .public-demo-switch-pill {
   position: relative;
   min-height: 36px;
-  padding: 6px 13px;
+  padding: 6px 14px;
   border: 0;
   border-radius: 9999px;
   background: transparent;
   color: var(--kp-muted, #525f58);
   font: 600 12.5px/1.4 var(--kp-font);
   cursor: pointer;
-  transition: color 160ms ease, transform 120ms ease;
+  transition: color 160ms var(--ui-ease-out, ease), transform 120ms var(--ui-ease-out, ease);
 }
 
 .public-demo-switch-pill:hover:not(.is-active) {
@@ -97,7 +51,7 @@
   inset: 0;
   z-index: 0;
   border-radius: 9999px;
-  background: var(--ui-theme-action, #1c3a32);
+  background: #1c3a32;
   box-shadow: 0 3px 10px -3px rgb(20 34 29 / 34%);
 }
 
@@ -107,7 +61,7 @@
 }
 
 .public-demo-switch-pill.is-active {
-  color: var(--ui-theme-on-action, #ffffff);
+  color: #ffffff;
 }
 
 .public-demo-switch-pill:active {
@@ -115,41 +69,104 @@
 }
 
 :root[data-color-mode="dark"] .public-demo-switcher {
-  background: rgba(20, 20, 20, 0.92);
-  border-color: var(--ui-theme-border, #303030);
+  background: rgba(16, 26, 22, 0.85);
+  border-color: rgba(216, 184, 117, 0.24);
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.6);
 }
+
+:root[data-color-mode="dark"] .public-demo-switch-bg {
+  background: #d8b875;
+}
+
+:root[data-color-mode="dark"] .public-demo-switch-pill.is-active {
+  color: #141414;
+}
+
 @media (max-width: 600px) {
   .public-demo-switcher {
-    border-radius: 20px;
-    padding: 6px;
+    border-radius: 18px;
+    padding: 5px;
+    margin-bottom: 14px;
   }
 }
 
+/* Apple-inspired floating phone stage with pure subtle CSS ambient lighting (no SVG/frames) */
 .public-demo-viewport {
   position: relative;
   z-index: 1;
   display: grid;
   place-items: center;
   width: 100%;
-  height: 580px;
+  height: 556px;
   min-width: 0;
+}
+
+.public-demo-viewport::before {
+  content: "";
+  position: absolute;
+  inset: 8% 14% 6%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(216, 184, 117, 0.22) 0%,
+    rgba(46, 67, 58, 0.08) 52%,
+    transparent 74%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+:root[data-color-mode="dark"] .public-demo-viewport::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(216, 184, 117, 0.16) 0%,
+    rgba(30, 74, 58, 0.22) 52%,
+    transparent 74%
+  );
 }
 
 .public-demo-stage {
   position: relative;
-  transition: transform var(--ui-duration-overlay) var(--kp-ease, ease);
+  z-index: 1;
+  transition: transform var(--ui-duration-overlay, 220ms) var(--kp-ease, ease);
+  filter: drop-shadow(0 28px 46px rgba(20, 30, 25, 0.22));
 }
 
-.public-demo-first-page { height: 100%; }
+:root[data-color-mode="dark"] .public-demo-stage {
+  filter: drop-shadow(0 32px 54px rgba(0, 0, 0, 0.68));
+}
 
-/* Cohesive control dock below the stage */
+.public-demo-stage .kp-phone-frame {
+  box-shadow:
+    0 0 0 1px rgba(216, 184, 117, 0.28),
+    0 0 0 3px rgba(28, 36, 32, 0.9),
+    0 24px 60px -18px rgba(15, 24, 20, 0.34);
+}
+
+:root[data-color-mode="dark"] .public-demo-stage .kp-phone-frame {
+  box-shadow:
+    0 0 0 1px rgba(216, 184, 117, 0.34),
+    0 0 0 3px rgba(10, 12, 11, 0.95),
+    0 26px 64px -14px rgba(0, 0, 0, 0.78);
+}
+
+.public-demo-screen-transition {
+  width: 100%;
+  height: 100%;
+}
+
+.public-demo-first-page {
+  height: 100%;
+}
+
+/* Cohesive control dock below the floating phone */
 .public-demo-caption {
   position: relative;
   z-index: 2;
   display: grid;
   justify-items: center;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 18px;
   color: var(--ui-muted);
   font: 400 13px/1.75 var(--ui-font);
 }
@@ -160,17 +177,17 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 6px;
+  padding: 5px;
   border-radius: 999px;
   background: var(--kp-surface, #ffffff);
   border: 1px solid var(--kp-border, #e4dccd);
-  box-shadow: 0 8px 24px -14px rgba(24, 34, 28, 0.18);
+  box-shadow: 0 10px 26px -14px rgba(24, 34, 28, 0.16);
 }
 
 :root[data-color-mode="dark"] .public-demo-dock {
-  background: var(--ui-theme-surface);
-  border-color: var(--ui-theme-border);
-  box-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.65);
+  background: rgba(18, 28, 24, 0.92);
+  border-color: rgba(216, 184, 117, 0.24);
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.65);
 }
 
 .public-demo-launch-btn {
@@ -182,20 +199,24 @@
   padding: 8px 18px;
   border: 0;
   border-radius: 999px;
-  background: var(--ui-theme-action, #1c3a32);
-  color: var(--ui-theme-on-action, #ffffff);
+  background: #1c3a32;
+  color: #ffffff;
   font: 600 13.5px/1.4 var(--ui-font);
   cursor: pointer;
   transition: background-color 160ms ease, transform 120ms ease;
 }
 
 :root[data-color-mode="dark"] .public-demo-dock .public-demo-launch-btn {
-  background: var(--ui-theme-action, #d8b875);
-  color: var(--ui-theme-on-action, #141414);
+  background: #d8b875;
+  color: #141414;
 }
 
 .public-demo-launch-btn:hover {
-  background: var(--ui-theme-action-hover, #142b25);
+  background: #142b25;
+}
+
+:root[data-color-mode="dark"] .public-demo-dock .public-demo-launch-btn:hover {
+  background: #e8cc91;
 }
 
 .public-demo-launch-btn:active {
@@ -229,7 +250,7 @@
 }
 
 .public-demo-note {
-  max-width: 40ch;
+  max-width: 42ch;
   margin: 10px auto 0;
   font-size: 12.5px;
   line-height: 1.7;
@@ -296,10 +317,6 @@
   min-height: 0;
 }
 
-.public-demo-device--large .public-demo-backdrop {
-  display: none;
-}
-
 .public-demo-device--large .public-demo-caption {
   margin-top: 8px;
   flex-shrink: 0;
@@ -307,26 +324,18 @@
 
 @media (min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
   .public-demo-device[data-straight="false"] .public-demo-stage {
-    transform: perspective(1100px) rotateY(var(--demo-tilt-y, -5deg)) rotateX(var(--demo-tilt-x, 2deg));
+    transform: perspective(1100px) rotateY(var(--demo-tilt-y, -4deg)) rotateX(var(--demo-tilt-x, 1.5deg));
   }
 }
 
 @media (max-width: 767px) {
-  .public-demo-device {
-    display: flex;
-    flex-direction: column;
-  }
   .public-demo-caption {
-    order: 0;
     margin-top: 14px;
     margin-bottom: 0;
     gap: 8px;
   }
   .public-demo-viewport {
-    height: min(520px, 72dvh);
-  }
-  .public-demo-backdrop {
-    inset: 14px 4px 20px;
+    height: min(500px, 70dvh);
   }
   .public-demo-dock {
     border-radius: 18px;

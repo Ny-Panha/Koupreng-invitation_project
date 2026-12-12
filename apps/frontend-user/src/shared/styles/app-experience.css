@@ -285,6 +285,7 @@
   color-scheme: dark;
   --ui-canvas: var(--app-canvas); --ui-surface: var(--app-surface); --ui-surface-subtle: var(--app-subtle);
   --ui-ink: var(--app-ink); --ui-muted: var(--app-muted); --ui-border: var(--app-border);
+  --ui-action: var(--app-accent); --ui-action-hover: var(--app-accent-hover); --ui-on-action: var(--app-on-accent);
   --kp-page: var(--app-canvas); --kp-bg: var(--app-canvas); --kp-canvas: var(--app-canvas);
   --kp-surface: var(--app-surface); --kp-paper: var(--app-subtle); --kp-surface-soft: var(--app-subtle);
   --kp-public-bg: var(--app-canvas); --kp-public-surface: var(--app-surface); --kp-public-surface-warm: var(--app-subtle);

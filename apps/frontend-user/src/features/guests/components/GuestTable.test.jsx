@@ -19,16 +19,14 @@ describe("GuestTable", () => {
     useLanguageStore.setState({ lang: 'en' });
     const onMarkAsSent = vi.fn();
     render(<GuestTable guests={[{id:501,name:'Sample guest',source:'backend',inviteToken:'fixture-link-only',sendStatus:'PENDING'}]} currentDraft={{slug:'sample-event'}} onMarkAsSent={onMarkAsSent} />);
-    fireEvent.click(screen.getByLabelText('More actions: Sample guest'));
-    const share=screen.getByRole('link',{name:'Share invitation for Sample guest via Telegram'});
+    const trigger = screen.getByLabelText('More actions: Sample guest');
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    const share=screen.getByRole('menuitem',{name:'Share invitation for Sample guest via Telegram'});
     expect(share).toHaveAttribute('target','_blank');
-    const menu = share.closest('details');
-    fireEvent.mouseDown(share, { button: 0 });
-    expect(share).toHaveFocus();
-    expect(menu).toHaveAttribute('open');
+    expect(share.closest('[role="menu"]')).toBeInTheDocument();
     fireEvent.click(share);
-    expect(menu).not.toHaveAttribute('open');
-    expect(screen.getByLabelText('More actions: Sample guest')).toHaveFocus();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
     expect(onMarkAsSent).toHaveBeenCalledTimes(1);
     expect(onMarkAsSent).toHaveBeenCalledWith(expect.objectContaining({ id: 501 }));
     useLanguageStore.setState({lang:'km'});
@@ -41,20 +39,26 @@ describe("GuestTable", () => {
     const onMarkAsSent = vi.fn();
     render(<GuestTable guests={[guest]} currentDraft={{ slug: "sample-event" }} onCopyLink={onCopyLink} onMarkAsSent={onMarkAsSent} />);
     fireEvent.click(screen.getByLabelText("More actions: Sample guest"));
-    fireEvent.click(screen.getByRole("button", { name: "Copy invitation message" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Copy invitation message" }));
     await waitFor(() => expect(onCopyLink).toHaveBeenCalledWith(expect.stringContaining("fixture-link-only"), guest));
     expect(onMarkAsSent).toHaveBeenCalledTimes(copied ? 1 : 0);
     useLanguageStore.setState({ lang: "km" });
   });
-  it("localizes RSVP and ticket actions without changing the guest passed to the ticket flow", () => {
+  it("opens personalized Digital Ticket directly from row Invitation button and from More Actions", () => {
     useLanguageStore.setState({ lang: "km" });
     const guest = { id: 501, name: "Sokha", source: "backend", rsvpStatus: "ATTENDING", count: 2 };
     const onShowTicket = vi.fn();
-    render(<GuestTable guests={[guest]} onShowTicket={onShowTicket} />);
+    const onInspectGuest = vi.fn();
+    render(<GuestTable guests={[guest]} onShowTicket={onShowTicket} onInspectGuest={onInspectGuest} />);
     expect(screen.getByText("RSVP: ចូលរួម")).toBeInTheDocument();
-    fireEvent.click(screen.getByLabelText("សកម្មភាពផ្សេងទៀត: Sokha"));
-    fireEvent.click(screen.getByRole("button", { name: "កាតអញ្ជើញ" }));
+    fireEvent.click(screen.getByRole("button", { name: /បើកសំបុត្រអញ្ជើញឌីជីថលសម្រាប់ Sokha/ }));
     expect(onShowTicket).toHaveBeenCalledWith(guest);
+    fireEvent.click(screen.getByLabelText("សកម្មភាពផ្សេងទៀត: Sokha"));
+    fireEvent.click(screen.getByRole("menuitem", { name: "ព័ត៌មានលម្អិត" }));
+    expect(onInspectGuest).toHaveBeenCalledWith(guest);
+    fireEvent.click(screen.getByLabelText("សកម្មភាពផ្សេងទៀត: Sokha"));
+    fireEvent.click(screen.getByRole("menuitem", { name: "សំបុត្រឌីជីថល" }));
+    expect(onShowTicket).toHaveBeenCalledTimes(2);
   });
   it("renders empty state with call to action when no guests are present", () => {
     const onOpenAddGuest = vi.fn();

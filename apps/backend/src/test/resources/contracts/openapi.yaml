@@ -19,6 +19,9 @@ tags:
 - name: Subscriptions
   description: "Authenticated package catalog, subscription history, and purchase\
     \ creation."
+- name: Public Welcome Hub
+  description: "Venue entrance QR guest portal: welcome hub, secure seat lookup, program,\
+    \ menu, and wishes."
 - name: Event Memories
   description: "Owner/collaborator wedding memories gallery management, moderation,\
     \ and photographer upload passes."
@@ -34,9 +37,6 @@ tags:
   description: Invitation-owner lifecycle and public published-invitation access.
 - name: RSVP
   description: Rate-limited public RSVP submission and invitation-owner RSVP management.
-- name: Public Welcome Hub
-  description: "Venue entrance QR guest portal: welcome hub, secure seat lookup, program,\
-    \ and menu."
 - name: Notifications
   description: Current-user and invitation-owner notification views and read state.
 - name: QR Codes
@@ -2014,11 +2014,68 @@ paths:
           description: No Content
       security:
       - bearerAuth: []
+  /api/v1/public/welcome/{slug}/wishes:
+    get:
+      tags:
+      - Public Welcome Hub
+      summary: List approved wedding wishes for Welcome Hub
+      operationId: listWishes
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+        example: demo-wedding
+      - name: w
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseListPublicWishResponse"
+    post:
+      tags:
+      - Public Welcome Hub
+      summary: Submit a guest wish from Welcome Hub for host approval
+      operationId: submitWish
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+        example: demo-wedding
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublicWelcomeWishRequest"
+            examples:
+              submitWish:
+                summary: Submit a guest wish from the Event Welcome Hub
+                value:
+                  welcomeToken: <welcome-hub-token>
+                  guestName: Sokha Meas
+                  message: Wishing you a lifetime of joy!
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponsePublicWishResponse"
   /api/v1/public/welcome/{slug}/seat-lookup:
     post:
       tags:
       - Public Welcome Hub
-      summary: Lookup Seat
+      summary: Lookup guest table assignment on Welcome Hub
       operationId: lookupSeat
       parameters:
       - name: slug
@@ -2034,16 +2091,22 @@ paths:
               $ref: "#/components/schemas/PublicSeatLookupRequest"
             examples:
               searchByName:
-                summary: Search guest seat candidates by name or table
+                summary: Search guest seat candidates by partial Khmer or English
+                  name
                 value:
                   welcomeToken: <welcome-hub-token>
                   query: Sophea
+              selectCandidate:
+                summary: Select an opaque candidate reference in NAME_ONLY mode
+                value:
+                  welcomeToken: <welcome-hub-token>
+                  candidateRef: <opaque-candidate-ref>
               verifyCandidate:
                 summary: Verify candidate seat with phone last 4 digits or invite
                   code
                 value:
                   welcomeToken: <welcome-hub-token>
-                  candidateId: 50
+                  query: Sophea Meas
                   verificationCode: "7788"
         required: true
       responses:
@@ -7463,7 +7526,7 @@ paths:
     get:
       tags:
       - Public Welcome Hub
-      summary: Hub
+      summary: Load public Event Welcome Hub
       operationId: hub
       parameters:
       - name: slug
@@ -12632,6 +12695,47 @@ components:
           type: string
           description: Random per-client nonce for idempotent session exchange
           writeOnly: true
+    PublicWelcomeWishRequest:
+      type: object
+      properties:
+        welcomeToken:
+          type: string
+          maxLength: 120
+          minLength: 0
+        guestName:
+          type: string
+          maxLength: 120
+          minLength: 0
+        message:
+          type: string
+          maxLength: 600
+          minLength: 0
+      required:
+      - guestName
+      - message
+      - welcomeToken
+    ApiResponsePublicWishResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/PublicWishResponse"
+        timestamp:
+          type: string
+          format: date-time
+    PublicWishResponse:
+      type: object
+      properties:
+        guestName:
+          type: string
+        message:
+          type: string
+        respondedAt:
+          type: string
+          format: date-time
     PublicSeatLookupRequest:
       type: object
       properties:
@@ -12647,6 +12751,10 @@ components:
           type: integer
           format: int64
           exclusiveMinimum: 0
+        candidateRef:
+          type: string
+          maxLength: 160
+          minLength: 0
         verificationCode:
           type: string
           maxLength: 120
@@ -12671,6 +12779,8 @@ components:
         candidateId:
           type: integer
           format: int64
+        candidateRef:
+          type: string
         displayName:
           type: string
         verificationMethod:
@@ -15241,6 +15351,7 @@ components:
           enum:
           - VERIFIED
           - NAME_ONLY
+          - DISABLED
         memoriesEnabled:
           type: boolean
         guestUploadsEnabled:
@@ -15872,6 +15983,20 @@ components:
         approvedMemoriesCount:
           type: integer
           format: int64
+    ApiResponseListPublicWishResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicWishResponse"
+        timestamp:
+          type: string
+          format: date-time
     ApiResponseListPublicPackageResponse:
       type: object
       properties:

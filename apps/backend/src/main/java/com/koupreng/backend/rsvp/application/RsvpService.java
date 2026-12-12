@@ -226,6 +226,33 @@ public class RsvpService {
         return WishResponse.from(rsvpRepository.save(rsvp));
     }
 
+    @Transactional(readOnly = true)
+    public List<WishResponse> listApprovedWishesForEvent(UserInvitation invitation) {
+        return approvedWishes(invitation);
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public WishResponse submitWelcomeWish(UserInvitation invitation, String guestName, String message) {
+        String cleanName = trimToNull(guestName);
+        String cleanMessage = trimToNull(message);
+        if (cleanName == null || cleanMessage == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Guest name and wish message are required");
+        }
+        RsvpRequest req = new RsvpRequest();
+        req.setGuestName(cleanName);
+        req.setResponseStatus(RsvpStatus.ATTENDING);
+        req.setAttendeeCount(1);
+        req.setMessage(cleanMessage);
+        req.setWishPublicConsent(true);
+        Guest guest = createPublicGuest(invitation, req);
+        guest.setInvitationViewedAt(Instant.now());
+        guest.setSendStatus("RESPONDED");
+        guestRepository.save(guest);
+        Rsvp saved = upsertRsvp(invitation, guest, req);
+        notifyRsvpRecorded(saved);
+        return WishResponse.from(saved);
+    }
+
     private List<WishResponse> approvedWishes(UserInvitation invitation) {
         if (invitation == null) {
             return List.of();

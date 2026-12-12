@@ -15,6 +15,7 @@ import com.koupreng.backend.memory.api.dto.CreatePhotographerPassRequest;
 import com.koupreng.backend.memory.api.dto.MemoryModerationRequest;
 import com.koupreng.backend.memory.application.MemoryService;
 import com.koupreng.backend.memory.domain.MemoryModerationStatus;
+import com.koupreng.backend.rsvp.application.RsvpService;
 import com.koupreng.backend.seating.domain.EventTable;
 import com.koupreng.backend.seating.domain.GuestSeatAssignment;
 import com.koupreng.backend.shared.exception.ApiException;
@@ -23,6 +24,7 @@ import com.koupreng.backend.ticket.application.TicketService;
 import com.koupreng.backend.user.application.CurrentUserService;
 import com.koupreng.backend.user.domain.AppUser;
 import com.koupreng.backend.welcome.api.dto.PublicSeatLookupRequest;
+import com.koupreng.backend.welcome.api.dto.PublicWelcomeWishRequest;
 import com.koupreng.backend.welcome.api.dto.WelcomeQrSettingsRequest;
 import com.koupreng.backend.welcome.domain.SeatLookupMode;
 import jakarta.persistence.EntityManager;
@@ -65,6 +67,7 @@ class WelcomeAndMemoryIntegrationTests {
     @Autowired InvitationService invitationService;
     @Autowired TicketService ticketService;
     @Autowired GuestRepository guestRepository;
+    @Autowired RsvpService rsvpService;
 
     @MockitoBean CurrentUserService currentUserService;
     @MockitoBean EntitlementService entitlementService;
@@ -167,21 +170,21 @@ class WelcomeAndMemoryIntegrationTests {
 
         // The same challenge is returned for a real or unknown name.
         var searchRes = welcomeHubService.lookupSeat(event.getSlug(),
-                new PublicSeatLookupRequest(token, "Sokha Meas", null, null), "127.0.0.2");
+                new PublicSeatLookupRequest(token, "Sokha Meas", null, null, null), "127.0.0.2");
         var unknown = welcomeHubService.lookupSeat(event.getSlug(),
-                new PublicSeatLookupRequest(token, "Unknown guest", null, null), "127.0.0.2");
+                new PublicSeatLookupRequest(token, "Unknown guest", null, null, null), "127.0.0.2");
         assertEquals("VERIFICATION_REQUIRED", searchRes.status());
         assertEquals(searchRes, unknown);
         assertTrue(searchRes.candidates().isEmpty());
         assertNull(searchRes.match());
 
         var wrongRes = welcomeHubService.lookupSeat(event.getSlug(),
-                new PublicSeatLookupRequest(token, "Sokha Meas", null, "0000"), "127.0.0.2");
+                new PublicSeatLookupRequest(token, "Sokha Meas", null, null, "0000"), "127.0.0.2");
         assertEquals("VERIFICATION_FAILED", wrongRes.status());
         assertNull(wrongRes.match());
 
         var verifiedRes = welcomeHubService.lookupSeat(event.getSlug(),
-                new PublicSeatLookupRequest(token, "  Sokha Meas  ", null, "៩៩៤៤"), "127.0.0.2");
+                new PublicSeatLookupRequest(token, "  Sokha Meas  ", null, null, "៩៩៤៤"), "127.0.0.2");
         assertEquals("MATCHED", verifiedRes.status());
         assertNotNull(verifiedRes.match());
         assertEquals("Lotus 01", verifiedRes.match().tableName());
@@ -191,35 +194,117 @@ class WelcomeAndMemoryIntegrationTests {
         assertNull(verifiedRes.match().directionEn());
 
         var unassignedRes = welcomeHubService.lookupSeat(event.getSlug(),
-                new PublicSeatLookupRequest(token, "Bopha Chan", null, "2233"), "127.0.0.3");
+                new PublicSeatLookupRequest(token, "Bopha Chan", null, null, "2233"), "127.0.0.3");
         assertEquals("MATCHED", unassignedRes.status());
         assertFalse(unassignedRes.match().assigned());
     }
 
     @Test
-    void duplicateNamesRequireDistinctProofAndLegacySettingsCannotSkipVerification() {
+    void duplicateNamesRequireDistinctProofAndSmartNameLookupSupportsKhmerPartialSearch() {
+        // 1. Default VERIFIED mode still requires proof even for duplicate names
         guestA.setGuestName("សុខា មាស");
         guestB.setGuestName(guestA.getGuestName());
         guestB.setPhone("099009944");
         em.flush();
-        var welcome = welcomeHubService.updateSettings(ownerAuth, event.getId(),
-                new WelcomeQrSettingsRequest(SeatLookupMode.NAME_ONLY, null, null, null, null));
-        assertEquals("VERIFIED", welcome.seatLookupMode());
-        String token = welcome.welcomeUrl().split("w=")[1];
+        var initialWelcome = welcomeHubService.getOrCreateWelcomeQr(ownerAuth, event.getId());
+        assertEquals("VERIFIED", initialWelcome.seatLookupMode());
+        String token = initialWelcome.welcomeUrl().split("w=")[1];
 
         for (var request : List.of(
-                new PublicSeatLookupRequest(token, guestA.getGuestName(), null, "9944"),
-                new PublicSeatLookupRequest(token, guestA.getGuestName(), guestA.getId(), "9944"),
-                new PublicSeatLookupRequest(token, guestA.getGuestName(), null, guestA.getInviteToken().substring(0, 12)))) {
+                new PublicSeatLookupRequest(token, guestA.getGuestName(), null, null, "9944"),
+                new PublicSeatLookupRequest(token, guestA.getGuestName(), guestA.getId(), null, "9944"),
+                new PublicSeatLookupRequest(token, guestA.getGuestName(), null, null, guestA.getInviteToken().substring(0, 12)))) {
             var denied = welcomeHubService.lookupSeat(event.getSlug(), request, "127.0.0.12");
             assertEquals("VERIFICATION_FAILED", denied.status());
             assertNull(denied.match());
         }
 
         var verified = welcomeHubService.lookupSeat(event.getSlug(),
-                new PublicSeatLookupRequest(token, guestA.getGuestName(), null, guestA.getInviteToken()), "127.0.0.12");
+                new PublicSeatLookupRequest(token, guestA.getGuestName(), null, null, guestA.getInviteToken()), "127.0.0.12");
         assertEquals("MATCHED", verified.status());
         assertEquals("A1-A2", verified.match().seatLabel());
+
+        // 2. Organizer switches to NAME_ONLY smart Khmer partial-name search
+        Guest khmer1 = new Guest();
+        khmer1.setInvitation(event);
+        khmer1.setGuestName("សុខ រ៉ាណា");
+        khmer1.setInviteToken("tok-k1-" + UUID.randomUUID());
+        em.persist(khmer1);
+
+        GuestSeatAssignment k1Seat = new GuestSeatAssignment();
+        k1Seat.setInvitation(event);
+        k1Seat.setTable(table1);
+        k1Seat.setGuest(khmer1);
+        k1Seat.setSeatLabel("B4");
+        k1Seat.setSeatCount(1);
+        em.persist(k1Seat);
+
+        Guest khmer2 = new Guest();
+        khmer2.setInvitation(event);
+        khmer2.setGuestName("ហេង\u200Bរ៉ាវី");
+        khmer2.setInviteToken("tok-k2-" + UUID.randomUUID());
+        em.persist(khmer2);
+        em.flush();
+
+        var nameMode = welcomeHubService.updateSettings(ownerAuth, event.getId(),
+                new WelcomeQrSettingsRequest(SeatLookupMode.NAME_ONLY, null, null, null, null));
+        assertEquals("NAME_ONLY", nameMode.seatLookupMode());
+        assertEquals("NAME_ONLY", welcomeHubService.publicHub(event.getSlug(), token, "127.0.0.12").seatLookupMode());
+
+        // Single character rejected as QUERY_TOO_SHORT
+        var tooShort = welcomeHubService.lookupSeat(event.getSlug(),
+                new PublicSeatLookupRequest(token, "ស", null, null, null), "127.0.0.21");
+        assertEquals("QUERY_TOO_SHORT", tooShort.status());
+
+        // Partial Khmer name "រ៉ា" matches both token-prefix Khmer guests using opaque candidateRef (null candidateId)
+        var partialRes = welcomeHubService.lookupSeat(event.getSlug(),
+                new PublicSeatLookupRequest(token, "រ៉ា", null, null, null), "127.0.0.21");
+        assertEquals("CANDIDATES", partialRes.status());
+        assertEquals(2, partialRes.candidates().size());
+        assertTrue(partialRes.candidates().stream().allMatch(c -> c.candidateId() == null && c.candidateRef() != null));
+        var ranaCandidate = partialRes.candidates().stream()
+                .filter(c -> "សុខ រ៉ាណា".equals(c.displayName()))
+                .findFirst().orElseThrow();
+        assertEquals("NONE", ranaCandidate.verificationMethod());
+
+        // Selecting opaque candidateRef resolves table and seat
+        var selectedRes = welcomeHubService.lookupSeat(event.getSlug(),
+                new PublicSeatLookupRequest(token, null, null, ranaCandidate.candidateRef(), null), "127.0.0.21");
+        assertEquals("MATCHED", selectedRes.status());
+        assertEquals("Lotus 01", selectedRes.match().tableName());
+        assertEquals("B4", selectedRes.match().seatLabel());
+
+        // Unassigned candidate resolves cleanly with assigned=false
+        var raviCandidate = partialRes.candidates().stream()
+                .filter(c -> c.displayName().contains("រ៉ាវី"))
+                .findFirst().orElseThrow();
+        var unassigned = welcomeHubService.lookupSeat(event.getSlug(),
+                new PublicSeatLookupRequest(token, null, null, raviCandidate.candidateRef(), null), "127.0.0.21");
+        assertEquals("MATCHED", unassigned.status());
+        assertFalse(unassigned.match().assigned());
+        assertNull(unassigned.match().seatLabel());
+
+        // Identical duplicate names in NAME_ONLY without distinct hint require PHONE_LAST_4 verification
+        var dupSearch = welcomeHubService.lookupSeat(event.getSlug(),
+                new PublicSeatLookupRequest(token, "សុខា", null, null, null), "127.0.0.22");
+        assertEquals("CANDIDATES", dupSearch.status());
+        assertEquals("PHONE_LAST_4", dupSearch.candidates().getFirst().verificationMethod());
+        var dupNeedsProof = welcomeHubService.lookupSeat(event.getSlug(),
+                new PublicSeatLookupRequest(token, null, null, dupSearch.candidates().getFirst().candidateRef(), null), "127.0.0.22");
+        assertEquals("VERIFICATION_REQUIRED", dupNeedsProof.status());
+
+        // Cross-event isolation: forged/tampered candidateRef returns NO_MATCH
+        var tampered = welcomeHubService.lookupSeat(event.getSlug(),
+                new PublicSeatLookupRequest(token, null, null, ranaCandidate.candidateRef() + "x", null), "127.0.0.23");
+        assertEquals("NO_MATCH", tampered.status());
+
+        // 3. DISABLED mode blocks public lookup
+        welcomeHubService.updateSettings(ownerAuth, event.getId(),
+                new WelcomeQrSettingsRequest(SeatLookupMode.DISABLED, null, null, null, null));
+        var disabledRes = welcomeHubService.lookupSeat(event.getSlug(),
+                new PublicSeatLookupRequest(token, "រ៉ា", null, null, null), "127.0.0.24");
+        assertEquals("DISABLED", disabledRes.status());
+        assertTrue(disabledRes.candidates().isEmpty());
     }
 
     @Test
@@ -359,6 +444,55 @@ class WelcomeAndMemoryIntegrationTests {
         assertFalse(created.getContentJson().contains("Deprecated English Description"));
         assertTrue(created.getContentJson().contains("fish-amok"));
         assertTrue(created.getContentJson().contains("Gift procession"));
+    }
+
+    @Test
+    void disabledMenuAndScheduleStayHiddenAndPublicWishesRequireModeration() {
+        event.setContentJson("""
+                {
+                  "enabledSections":{"schedule":false,"menu":false},
+                  "schedule":[{"id":"s1","time":"08:00","title":"Morning Ceremony"}],
+                  "eventMenuV1":{"enabled":true,"items":[{"nameEn":"Hidden Dish","enabled":true}]}
+                }
+                """);
+        em.flush();
+
+        var welcome = welcomeHubService.getOrCreateWelcomeQr(ownerAuth, event.getId());
+        String wToken = welcome.welcomeUrl().split("w=")[1];
+
+        var hiddenHub = welcomeHubService.publicHub(event.getSlug(), wToken, "127.0.0.14");
+        assertFalse(hiddenHub.contentJson().contains("Morning Ceremony"));
+        assertFalse(hiddenHub.contentJson().contains("Hidden Dish"));
+
+        // Re-enable in enabledSections -> published menu and schedule synchronize immediately
+        event.setContentJson("""
+                {
+                  "enabledSections":{"schedule":true,"menu":true},
+                  "schedule":[{"id":"s1","time":"08:00","title":"Morning Ceremony"}],
+                  "eventMenuV1":{"enabled":true,"items":[{"nameEn":"Synced Dish","enabled":true}]}
+                }
+                """);
+        em.flush();
+        var syncedHub = welcomeHubService.publicHub(event.getSlug(), wToken, "127.0.0.14");
+        assertTrue(syncedHub.contentJson().contains("Morning Ceremony"));
+        assertTrue(syncedHub.contentJson().contains("Synced Dish"));
+
+        // Submit public wish -> stays hidden until owner approves
+        welcomeHubService.submitPublicWish(
+                event.getSlug(),
+                new PublicWelcomeWishRequest(wToken, "Chanthou", "Wishing eternal happiness!"),
+                "127.0.0.15"
+        );
+        assertTrue(welcomeHubService.publicWishes(event.getSlug(), wToken, "127.0.0.15").isEmpty());
+
+        var ownerWishes = rsvpService.wishes(ownerAuth, event.getId());
+        assertEquals(1, ownerWishes.size());
+        rsvpService.approveWish(ownerAuth, event.getId(), ownerWishes.getFirst().getRsvpId(), null);
+
+        var approvedWishes = welcomeHubService.publicWishes(event.getSlug(), wToken, "127.0.0.15");
+        assertEquals(1, approvedWishes.size());
+        assertEquals("Chanthou", approvedWishes.getFirst().guestName());
+        assertEquals("Wishing eternal happiness!", approvedWishes.getFirst().message());
     }
 
     private byte[] createSamplePng() throws Exception {

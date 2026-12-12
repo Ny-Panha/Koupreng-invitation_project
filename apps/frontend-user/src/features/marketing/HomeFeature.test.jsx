@@ -63,3 +63,19 @@ it("shows a labeled guest fixture, lazy featured images and connected pricing/he
   expect(container.querySelector(".kp-pricing-preview .kp-button")).toHaveAttribute("href", "/pricing");
   expect(container.querySelector(".kp-help-preview .kp-button")).toHaveAttribute("href", "/contact");
 });
+
+it("uses a full-bleed hero band without decorative SVG frames around the phone simulation and switches templates cleanly", async () => {
+  const { container } = show();
+  expect(container.querySelector(".kp-hero-band > .kp-hero--live")).toBeInTheDocument();
+  expect(container.querySelector(".kp-hero-atelier-aura")).toBeNull();
+  expect(container.querySelector(".kp-hero-arch-ornament")).toBeNull();
+  expect(container.querySelector(".kp-hero-stage-card")).toBeNull();
+  expect(container.querySelector(".public-demo-backdrop")).toBeNull();
+  expect(container.querySelector(".public-demo-kbach")).toBeNull();
+
+  const silkBtn = screen.getByRole("button", { name: "Silk Heritage" });
+  fireEvent.click(silkBtn);
+  expect(silkBtn).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("link", { name: "View the full demo" })).toHaveAttribute("href", "/templates/silk-heritage");
+  expect(document.querySelectorAll("iframe")).toHaveLength(1);
+});
