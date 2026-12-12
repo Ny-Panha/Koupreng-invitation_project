@@ -4,12 +4,14 @@ The first-party endpoints use the repository's normal bearer or session authenti
 
 | Method and path | Behavior |
 | --- | --- |
-| `POST /api/v1/payments/checkout` | Requires `Idempotency-Key` with 16–128 ASCII letters, digits, underscores or hyphens. Body accepts `purpose` (`TEMPLATE` or `SUBSCRIPTION`) and positive `productId`. Subscription orders also require payer name and the last three account digits. |
+| `POST /api/v1/payments/checkout` | Requires `Idempotency-Key` with 16–128 ASCII letters, digits, underscores or hyphens. Body accepts `purpose` (`TEMPLATE` or `SUBSCRIPTION`) and positive `productId`. Both hosted purchase types require the full ABA account name and the last three digits. |
 | `GET /api/v1/payments/capabilities` | Hosted and static checkout availability. |
 | `GET /api/v1/payments/{code}` and `/{code}/status` | Returns the local checkout view and timestamps. |
 | `POST /api/v1/payments/{code}/refresh` | Reads the latest local state. |
 | `POST /api/v1/payments/{code}/cancel` | Cancels an open hosted order locally. |
 | `GET /api/v1/payments/{code}/receipt` | Returns the existing paid-order receipt. |
+| `POST /api/v1/payments/{code}/recovery` | Saves a buyer’s ABA receipt `transactionId` and `approvalCode` for an owned V2 hosted order. |
+| `GET /api/v1/payments/{code}/recovery` | Returns the owned lookup state. An evidence match still requires independent verification to settle. |
 | `GET /api/v1/admin/payments/providers` and `/providers/health` | Returns configured capabilities to ADMIN. |
 | `GET /api/v1/admin/payments/reconciliation?page=0&size=20` | Paged unresolved evidence for ADMIN, with a maximum page size of 100. |
 | `POST /api/v1/admin/payments/{code}/reconcile` | Existing bank-record confirmation contract. ADMIN submits `amount`, `paywayTransactionId`, and `bankRecord` with `currency`, `merchant`, `notes`, and `successfulAndUnreversed`. |

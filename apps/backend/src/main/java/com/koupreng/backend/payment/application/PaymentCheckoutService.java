@@ -7,6 +7,7 @@ import com.koupreng.backend.payment.api.dto.PaymentProviderCapability;
 import com.koupreng.backend.payment.api.dto.PaymentReceiptResponse;
 import com.koupreng.backend.payment.domain.PaymentStatus;
 import com.koupreng.backend.payment.domain.TemplatePaymentOrder;
+import com.koupreng.backend.payment.infrastructure.persistence.HostedPaymentIntents;
 import com.koupreng.backend.payment.infrastructure.persistence.PaymentCheckoutKeys;
 import com.koupreng.backend.payment.infrastructure.persistence.TemplatePaymentOrderRepository;
 import com.koupreng.backend.shared.exception.ApiException;
@@ -35,6 +36,7 @@ public class PaymentCheckoutService {
     private final SubscriptionRepository subscriptionOrders;
     private final TemplatePaymentOrderRepository templateOrders;
     private final HostedAbaCheckout hosted;
+    private final HostedPaymentIntents hostedIntents;
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public CheckoutResponse create(Authentication authentication, String key, CheckoutRequest request) {
@@ -51,7 +53,8 @@ public class PaymentCheckoutService {
         String code = entry.orderCode();
         if (code == null) {
             code = switch (request.purpose()) {
-                case TEMPLATE -> templates.createCatalogCheckout(authentication, request.productId()).getOrderCode();
+                case TEMPLATE -> templates.createCatalogCheckout(authentication, request.productId(),
+                        request.payerName(), request.payerAccountLast3()).getOrderCode();
                 case SUBSCRIPTION -> subscriptions.purchase(authentication, subscriptionRequest(request)).getOrderCode();
             };
             keys.associate(userId, key, code);
@@ -79,6 +82,7 @@ public class PaymentCheckoutService {
             requireOwner(userId, order.getUser().getId());
             requireCancellable(order.getProvider(), order.getStatus().name(), order.getExpiresAt());
             order.setStatus(PaymentStatus.CANCELLED);
+            hostedIntents.close(code);
             return response(PaymentHistoryResponse.from(order));
         }
         var order = subscriptionOrders.findForUpdateByOrderCode(code)
@@ -90,6 +94,7 @@ public class PaymentCheckoutService {
         requireCancellable(order.getProvider(), order.getPaymentStatus(), order.getPaymentExpiresAt());
         order.setStatus("CANCELLED");
         order.setPaymentStatus("CANCELLED");
+        hostedIntents.close(code);
         return response(PaymentHistoryResponse.from(order));
     }
 

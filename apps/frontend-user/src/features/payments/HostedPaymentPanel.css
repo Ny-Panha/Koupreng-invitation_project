@@ -369,3 +369,31 @@
 .kp-hosted-reference bdi {
   overflow-wrap: anywhere;
 }
+
+.kp-payment-recovery form {
+  display: grid;
+  gap: 12px;
+  margin-block: 10px;
+}
+
+.kp-payment-recovery button {
+  justify-self: start;
+}
+
+.kp-payment-recovery [role="status"]:empty {
+  display: none;
+}
+
+.kp-payment-recovery [role="status"] {
+  max-inline-size: 34ch;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .kp-hosted-checking {
+    animation: kp-hosted-check 900ms linear infinite;
+  }
+}
+
+@keyframes kp-hosted-check {
+  to { transform: rotate(1turn); }
+}

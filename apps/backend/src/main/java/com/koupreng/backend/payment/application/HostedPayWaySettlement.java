@@ -1,6 +1,7 @@
 package com.koupreng.backend.payment.application;
 
 import com.koupreng.backend.payment.domain.PaymentEvidence;
+import com.koupreng.backend.payment.infrastructure.persistence.HostedPaymentIntents;
 import com.koupreng.backend.payment.infrastructure.persistence.TemplatePaymentOrderRepository;
 import com.koupreng.backend.subscription.api.dto.SubscriptionPaymentDetectionResponse;
 import com.koupreng.backend.subscription.api.dto.TelegramDetectSubscriptionPaymentRequest;
@@ -22,51 +23,82 @@ public class HostedPayWaySettlement {
     private final TemplatePaymentService templates;
     private final SubscriptionRepository subscriptionOrders;
     private final TemplatePaymentOrderRepository templateOrders;
+    private final HostedPaymentIntents intents;
 
     public HostedPayWaySettlement(HostedAbaCheckout checkout, PaymentEvidenceService evidence,
             SubscriptionService subscriptions, TemplatePaymentService templates,
-            SubscriptionRepository subscriptionOrders, TemplatePaymentOrderRepository templateOrders) {
+            SubscriptionRepository subscriptionOrders, TemplatePaymentOrderRepository templateOrders,
+            HostedPaymentIntents intents) {
         this.checkout = checkout;
         this.evidence = evidence;
         this.subscriptions = subscriptions;
         this.templates = templates;
         this.subscriptionOrders = subscriptionOrders;
         this.templateOrders = templateOrders;
+        this.intents = intents;
+    }
+
+    public boolean collectsUnreferencedAlerts() {
+        return checkout.enabled();
+    }
+
+    @Transactional
+    public SubscriptionPaymentDetectionResponse collectUnreferenced(TelegramDetectSubscriptionPaymentRequest request) {
+        var alert = PayWaySubscriptionAlert.parseEvidence(request.getRawMessage(), request.getMerchantMessageAt(), Instant.now())
+                .filter(parsed -> parsed.reference() == null && parsed.matchesReportedFields(request))
+                .orElse(null);
+        if (!evidence.trustedAlert(request)) {
+            return SubscriptionPaymentDetectionResponse.builder().status(SubscriptionPaymentDetectionStatus.UNMATCHED).build();
+        }
+        if (alert == null && !"USD".equals(request.getDetectedCurrency()) && !"KHR".equals(request.getDetectedCurrency())) {
+            return SubscriptionPaymentDetectionResponse.builder().status(SubscriptionPaymentDetectionStatus.UNMATCHED).build();
+        }
+        PaymentEvidence record = alert == null
+                ? evidence.record(request.getPaywayTransactionId(), request.getDetectedAmount(), request.getDetectedCurrency(),
+                    request.getTelegramChatId(), request.getTelegramMessageId(), request.getTelegramSenderId(), false,
+                    request.getMerchantMessageAt(), request.getPayerName(), request.getPayerAccountLast3(),
+                    request.getPaywayApprovalCode(), request.getRemark())
+                : evidence.recordOriginal(request, alert);
+        if ("PAID".equals(record.getOutcome())) {
+            return SubscriptionPaymentDetectionResponse.builder().status(SubscriptionPaymentDetectionStatus.ALREADY_PROCESSED).build();
+        }
+        if ("RECEIVED".equals(record.getOutcome())) {
+            int candidates = alert != null && HostedAbaCheckout.MERCHANT.equalsIgnoreCase(alert.merchant())
+                    ? intents.countCandidates(fingerprint(alert), alert.bankMinute()) : 0;
+            record.setOutcome(candidates == 1 ? "MATCHED_UNVERIFIED" : "REVIEW_REQUIRED");
+        }
+        return SubscriptionPaymentDetectionResponse.builder().status(SubscriptionPaymentDetectionStatus.REVIEW_REQUIRED)
+                .amount(record.getAmount()).currency(record.getCurrency()).build();
     }
 
     @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public SubscriptionPaymentDetectionResponse process(String code, TelegramDetectSubscriptionPaymentRequest request) {
         Instant now = Instant.now();
-        var alert = PayWaySubscriptionAlert.parse(request.getRawMessage(), request.getMerchantMessageAt(), now)
+        var alert = PayWaySubscriptionAlert.parseEvidence(request.getRawMessage(), request.getMerchantMessageAt(), now)
                 .filter(parsed -> request.getRemark().equals(parsed.reference()))
                 .filter(parsed -> code.equals(request.getDetectedOrderCode()))
-                .filter(parsed -> HostedAbaCheckout.MERCHANT.equalsIgnoreCase(parsed.merchant()))
-                .filter(parsed -> HostedAbaCheckout.CURRENCY.equals(parsed.currency()))
-                .filter(parsed -> parsed.amount().signum() > 0 && parsed.amount().compareTo(request.getDetectedAmount()) == 0)
-                .filter(parsed -> parsed.currency().equals(request.getDetectedCurrency()))
-                .filter(parsed -> parsed.transactionId().equals(request.getPaywayTransactionId()))
-                .filter(parsed -> parsed.approvalCode().equals(request.getPaywayApprovalCode()))
-                .filter(parsed -> parsed.suffix().equals(request.getPayerAccountLast3()));
+                .filter(parsed -> parsed.matchesReportedFields(request)).orElse(null);
 
-        if (!"USD".equals(request.getDetectedCurrency()) && !"KHR".equals(request.getDetectedCurrency())) {
+        if (alert == null || !evidence.trustedAlert(request)) {
             return SubscriptionPaymentDetectionResponse.builder().status(SubscriptionPaymentDetectionStatus.REVIEW_REQUIRED)
                     .orderCode(code).build();
         }
         boolean subscription = code.startsWith("SUB");
-        boolean eligible = checkout.telegramAutoSettlement() && alert.isPresent()
+        boolean eligible = checkout.telegramAutoSettlement()
+                && HostedAbaCheckout.MERCHANT.equalsIgnoreCase(alert.merchant())
+                && HostedAbaCheckout.CURRENCY.equals(alert.currency())
+                && !request.getMerchantMessageAt().plusSeconds(300).isBefore(now)
+                && intents.find(code).map(intent -> intent.fingerprint().equals(fingerprint(alert))).orElse(true)
                 && (subscription ? subscriptionOrders.findForUpdateByOrderCode(code).isPresent()
                     : templateOrders.findForUpdateByOrderCode(code).isPresent());
-        PaymentEvidence record = evidence.record(request.getPaywayTransactionId(), request.getDetectedAmount(),
-                request.getDetectedCurrency(), request.getTelegramChatId(), request.getTelegramMessageId(),
-                request.getTelegramSenderId(), request.isTrustedMerchantAlert(), request.getMerchantMessageAt(),
-                null, request.getPayerAccountLast3(), request.getPaywayApprovalCode(), null);
+        PaymentEvidence record = evidence.recordOriginal(request, alert);
         var result = SubscriptionPaymentDetectionStatus.REVIEW_REQUIRED;
         if ("PAID".equals(record.getOutcome())) {
             result = SubscriptionPaymentDetectionStatus.ALREADY_PROCESSED;
         } else if ("RECEIVED".equals(record.getOutcome())) {
             boolean settled = eligible && record.isTrusted()
-                    && (subscription ? subscriptions.settleHostedPayWay(code, alert.orElseThrow(), record, now)
-                        : templates.settleHostedPayWay(code, alert.get(), record, now));
+                    && (subscription ? subscriptions.settleHostedPayWay(code, alert, record, now)
+                        : templates.settleHostedPayWay(code, alert, record, now));
             if (settled) {
                 result = SubscriptionPaymentDetectionStatus.PAID;
             } else {
@@ -75,6 +107,10 @@ public class HostedPayWaySettlement {
         }
         return SubscriptionPaymentDetectionResponse.builder().status(result).orderCode(code)
                 .amount(record.getAmount()).currency(record.getCurrency()).build();
+    }
+
+    private static String fingerprint(PayWaySubscriptionAlert alert) {
+        return HostedAbaCheckout.payerFingerprint(alert.payer(), alert.suffix(), alert.amount(), alert.currency());
     }
 
     public static boolean matches(PayWaySubscriptionAlert alert, String provider, String reference, BigDecimal amount,

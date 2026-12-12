@@ -3,6 +3,7 @@ package com.koupreng.backend.payment.application;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.koupreng.backend.payment.infrastructure.PaymentExpirationWorker;
+import com.koupreng.backend.payment.infrastructure.webhook.PaymentWebhookWorker;
 import com.koupreng.backend.subscription.api.dto.TelegramDetectSubscriptionPaymentRequest;
 import com.koupreng.backend.subscription.application.SubscriptionService;
 import java.math.BigDecimal;
@@ -10,6 +11,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.Base64;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -29,6 +31,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -43,12 +46,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     "app.payment.subscription-payway-telegram-auto-settle-enabled=false",
     "app.payment.hosted.telegram-auto-settle-enabled=true",
     "app.payment.admin-secret=isolated-fixture-secret-for-payway-tests",
-    "app.payment.telegram-group-ids=-1001", "app.payment.telegram-payment-bot-ids=42"})
+    "app.payment.telegram-group-ids=-1001", "app.payment.telegram-payment-bot-ids=42",
+    "KOUPRENG_PAY_WEBHOOK_ENABLED=true",
+    "KOUPRENG_PAY_WEBHOOK_ENDPOINT=https://pay-flow.fixture.test/payment",
+    "KOUPRENG_PAY_WEBHOOK_ALLOWED_IPV4=8.8.8.8",
+    "KOUPRENG_PAY_WEBHOOK_SIGNING_KEY_ID=fixture"})
 @ActiveProfiles("test")
 @AutoConfigureMockMvc(print = MockMvcPrint.NONE)
 @EnabledIfEnvironmentVariable(named = "RUN_FLYWAY_INTEGRATION", matches = "true")
 class KouprengPayMySqlTests {
     private static final String CHECKOUT = "/api/v1/payments/checkout";
+    private static final String INGEST = "/api/v1/internal/subscription-payments/payway-alert";
     private final ObjectMapper json = new ObjectMapper();
 
     @Autowired private MockMvc http;
@@ -56,6 +64,7 @@ class KouprengPayMySqlTests {
     @Autowired private PasswordEncoder encoder;
     @Autowired private PaymentExpirationWorker expiration;
     @Autowired private SubscriptionService subscriptions;
+    @MockitoBean private PaymentWebhookWorker webhookWorker;
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry settings) {
@@ -66,6 +75,7 @@ class KouprengPayMySqlTests {
         settings.add("spring.flyway.enabled", () -> true);
         settings.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
         settings.add("spring.jpa.properties.hibernate.boot.allow_jdbc_metadata_access", () -> true);
+        settings.add("KOUPRENG_PAY_WEBHOOK_SIGNING_SECRET", () -> Base64.getEncoder().encodeToString(new byte[32]));
     }
 
     @Test
@@ -73,26 +83,27 @@ class KouprengPayMySqlTests {
         String buyer = login("USER");
         String other = login("USER");
         long plan = basicPlan();
+        var purchase = purchase("SUBSCRIPTION", plan, fixturePayer());
         String key = UUID.randomUUID().toString();
         var start = new CountDownLatch(1);
         String order;
         try (var pool = Executors.newFixedThreadPool(2)) {
             var first = pool.submit(() -> {
                 start.await(5, TimeUnit.SECONDS);
-                return checkout(buyer, key, subscription(plan));
+                return checkout(buyer, key, purchase);
             });
             var retry = pool.submit(() -> {
                 start.await(5, TimeUnit.SECONDS);
-                return checkout(buyer, key, subscription(plan));
+                return checkout(buyer, key, purchase);
             });
             start.countDown();
             order = first.get(20, TimeUnit.SECONDS);
             assertThat(retry.get(20, TimeUnit.SECONDS)).isEqualTo(order);
         }
-        assertThat(checkout(other, key, subscription(plan))).isNotEqualTo(order);
+        assertThat(checkout(other, key, purchase("SUBSCRIPTION", plan, fixturePayer()))).isNotEqualTo(order);
         assertThat(db.queryForObject("SELECT COUNT(*) FROM payment_checkout_keys WHERE request_key=?",
                 Integer.class, key)).isEqualTo(2);
-        send(post(CHECKOUT).header("Idempotency-Key", key), buyer, subscription(plan + 1))
+        send(post(CHECKOUT).header("Idempotency-Key", key), buyer, purchase("SUBSCRIPTION", plan + 1, fixturePayer()))
                 .andExpect(status().isConflict());
         http.perform(get("/api/v1/payments/{code}/status", order).header("Authorization", other))
                 .andExpect(status().isNotFound());
@@ -111,8 +122,8 @@ class KouprengPayMySqlTests {
         BigDecimal amount = db.queryForObject("SELECT price FROM packages WHERE package_id=?", BigDecimal.class, plan);
         long templateId = fixtureTemplate(amount);
         String template = checkout(templateBuyer, UUID.randomUUID().toString(),
-                Map.of("purpose", "TEMPLATE", "productId", templateId));
-        String subscription = checkout(subscriptionBuyer, UUID.randomUUID().toString(), subscription(plan));
+                purchase("TEMPLATE", templateId, fixturePayer()));
+        String subscription = checkout(subscriptionBuyer, UUID.randomUUID().toString(), purchase("SUBSCRIPTION", plan, fixturePayer()));
         send(post("/api/v1/payments/{code}/cancel", template), templateBuyer, null)
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("CANCELLED"));
         db.update("UPDATE subscriptions SET payment_expires_at=UTC_TIMESTAMP(6) - INTERVAL 2 MINUTE WHERE order_code=?",
@@ -180,11 +191,12 @@ class KouprengPayMySqlTests {
         String buyer = login("USER");
         String samePriceBuyer = login("USER");
         long plan = basicPlan();
-        Map<String, Object> purchase = isSubscription ? subscription(plan) : Map.of("purpose", "TEMPLATE",
-                "productId", fixtureTemplate(db.queryForObject("SELECT price FROM packages WHERE package_id=?",
-                        BigDecimal.class, plan)));
-        JsonNode first = checkoutBody(buyer, UUID.randomUUID().toString(), purchase);
-        JsonNode other = checkoutBody(samePriceBuyer, UUID.randomUUID().toString(), purchase);
+        String purpose = isSubscription ? "SUBSCRIPTION" : "TEMPLATE";
+        long id = isSubscription ? plan : fixtureTemplate(db.queryForObject("SELECT price FROM packages WHERE package_id=?",
+                BigDecimal.class, plan));
+        String payer = fixturePayer();
+        JsonNode first = checkoutBody(buyer, UUID.randomUUID().toString(), purchase(purpose, id, payer));
+        JsonNode other = checkoutBody(samePriceBuyer, UUID.randomUUID().toString(), purchase(purpose, id, fixturePayer()));
         String code = first.path("orderCode").asText();
         String reference = first.path("paymentNote").asText();
         String amount = first.path("amount").asText();
@@ -193,7 +205,7 @@ class KouprengPayMySqlTests {
         String time = sent.atZone(ZoneId.of("Asia/Phnom_Penh"))
                 .format(DateTimeFormatter.ofPattern("MMM d, h:mm a", Locale.ENGLISH));
         String transaction = String.valueOf(System.nanoTime() & Long.MAX_VALUE);
-        String raw = "$" + amount + " paid by Payment tester (*247) on " + time + " via ABA PAY at "
+        String raw = "$" + amount + " paid by " + payer + " (*247) on " + time + " via ABA PAY at "
                 + HostedAbaCheckout.MERCHANT + ". Trx. ID: " + transaction + ", APV: 123456. Remark: " + reference;
         Map<String, Object> alert = Map.ofEntries(Map.entry("rawMessage", raw), Map.entry("detectedBy", "isolated-fixture"),
                 Map.entry("telegramChatId", "-1001"), Map.entry("telegramSenderId", "42"),
@@ -202,27 +214,111 @@ class KouprengPayMySqlTests {
                 Map.entry("detectedAmount", amount), Map.entry("detectedCurrency", "USD"),
                 Map.entry("payerAccountLast3", "247"), Map.entry("paywayTransactionId", transaction),
                 Map.entry("paywayApprovalCode", "123456"), Map.entry("remark", reference));
-        String ingest = "/api/v1/internal/subscription-payments/payway-alert";
-        send(post(ingest), null, alert).andExpect(status().isUnauthorized());
+        send(post(INGEST), null, alert).andExpect(status().isUnauthorized());
         var conflicting = new HashMap<>(alert);
         String conflictingTransaction = transaction + "9";
         conflicting.put("paywayTransactionId", conflictingTransaction);
         conflicting.put("telegramMessageId", conflictingTransaction);
         conflicting.put("rawMessage", raw.replace(transaction, conflictingTransaction)
                 .replace(reference, other.path("paymentNote").asText()));
-        send(post(ingest).header("X-ADMIN-PAYMENT-SECRET", "isolated-fixture-secret-for-payway-tests"), null, conflicting)
+        ingest(conflicting)
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("REVIEW_REQUIRED"));
+        int suffix = 0;
+        for (String mismatch : java.util.List.of(raw.replace(payer, "Unrelated payer"),
+                raw.replace("*247", "*837"), raw.replace("$" + amount, "$2.95"),
+                raw.replace("$" + amount, "KHR 1"))) {
+            String mismatchedTransaction = transaction + "8" + suffix++;
+            var mismatchedAlert = new HashMap<>(alert);
+            mismatchedAlert.put("paywayTransactionId", mismatchedTransaction);
+            mismatchedAlert.put("telegramMessageId", mismatchedTransaction);
+            mismatchedAlert.put("rawMessage", mismatch.replace(transaction, mismatchedTransaction));
+            ingest(mismatchedAlert).andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("REVIEW_REQUIRED"));
+        }
         http.perform(get("/api/v1/payments/{code}/status", code).header("Authorization", buyer))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("PENDING"));
-        send(post(ingest).header("X-ADMIN-PAYMENT-SECRET", "isolated-fixture-secret-for-payway-tests"), null, alert)
+        ingest(alert)
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("PAID"));
-        send(post(ingest).header("X-ADMIN-PAYMENT-SECRET", "isolated-fixture-secret-for-payway-tests"), null, alert)
+        ingest(alert)
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("ALREADY_PROCESSED"));
+        assertThat(db.queryForObject("""
+                SELECT COUNT(*) FROM payment_webhook_outbox
+                WHERE payment_id=? AND event_type IN ('payment.completed', ?)
+                """, Integer.class, code, isSubscription ? "subscription.activated" : "template.access_granted"))
+                .isEqualTo(2);
         http.perform(get("/api/v1/payments/{code}/receipt", code).header("Authorization", buyer))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("PAID"));
         http.perform(get("/api/v1/payments/{code}/status", other.path("orderCode").asText())
                         .header("Authorization", samePriceBuyer))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("PENDING"));
+    }
+
+    @Test
+    void onePayerTupleCanReserveOnlyOneOpenOrderAcrossProducts() throws Exception {
+        String templateBuyer = login("USER");
+        String subscriptionBuyer = login("USER");
+        long plan = basicPlan();
+        long template = fixtureTemplate(db.queryForObject("SELECT price FROM packages WHERE package_id=?", BigDecimal.class, plan));
+        String payer = fixturePayer();
+        var start = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var one = pool.submit(() -> {
+                start.await(5, TimeUnit.SECONDS);
+                return send(post(CHECKOUT).header("Idempotency-Key", UUID.randomUUID().toString()),
+                        templateBuyer, purchase("TEMPLATE", template, payer)).andReturn().getResponse().getStatus();
+            });
+            var two = pool.submit(() -> {
+                start.await(5, TimeUnit.SECONDS);
+                return send(post(CHECKOUT).header("Idempotency-Key", UUID.randomUUID().toString()),
+                        subscriptionBuyer, purchase("SUBSCRIPTION", plan, "  " + payer.toUpperCase(Locale.ROOT) + " "))
+                        .andReturn().getResponse().getStatus();
+            });
+            start.countDown();
+            assertThat(java.util.List.of(one.get(20, TimeUnit.SECONDS), two.get(20, TimeUnit.SECONDS)))
+                    .containsExactlyInAnyOrder(200, 409);
+        }
+    }
+
+    @Test
+    void recoveryKeepsOriginalUnreferencedFundsAndNeverConfirmsACustomerClaim() throws Exception {
+        String buyer = login("USER");
+        String other = login("USER");
+        String payer = fixturePayer();
+        JsonNode order = checkoutBody(buyer, UUID.randomUUID().toString(), purchase("SUBSCRIPTION", basicPlan(), payer));
+        String code = order.path("orderCode").asText();
+        String amount = order.path("amount").asText();
+        String transaction = String.valueOf(System.nanoTime() & Long.MAX_VALUE);
+        String recovery = "/api/v1/payments/" + code + "/recovery";
+        Map<String, Object> lookup = Map.of("transactionId", transaction, "approvalCode", "648921");
+        send(post(recovery), other, lookup).andExpect(status().isNotFound());
+        send(post(recovery), buyer, lookup).andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").value("WAITING_FOR_EVIDENCE"));
+        send(get(recovery), buyer, null).andExpect(jsonPath("$.data").value("WAITING_FOR_EVIDENCE"));
+        Instant sent = Instant.now();
+        String bankTime = sent.atZone(ZoneId.of("Asia/Phnom_Penh"))
+                .format(DateTimeFormatter.ofPattern("MMM d, h:mm a", Locale.ENGLISH));
+        String raw = "$" + amount + " paid by " + payer + " (*247) on " + bankTime + " via ABA PAY at "
+                + HostedAbaCheckout.MERCHANT + ". Trx. ID: " + transaction + ", APV: 648921.";
+        var alert = new HashMap<String, Object>(Map.ofEntries(Map.entry("rawMessage", raw),
+                Map.entry("detectedBy", "isolated-fixture"), Map.entry("telegramChatId", "-1001"),
+                Map.entry("telegramSenderId", "99"), Map.entry("telegramMessageId", transaction),
+                Map.entry("trustedMerchantAlert", true), Map.entry("merchantMessageAt", sent.toString()),
+                Map.entry("detectedAmount", amount), Map.entry("detectedCurrency", "USD"),
+                Map.entry("payerAccountLast3", "247"), Map.entry("paywayTransactionId", transaction),
+                Map.entry("paywayApprovalCode", "648921")));
+        ingest(alert).andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("UNMATCHED"));
+        assertThat(db.queryForObject("SELECT COUNT(*) FROM payment_evidence WHERE transaction_id=?",
+                Integer.class, transaction)).isZero();
+        alert.put("telegramSenderId", "42");
+        ingest(alert).andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("REVIEW_REQUIRED"));
+        ingest(alert).andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("REVIEW_REQUIRED"));
+        assertThat(db.queryForObject("SELECT COUNT(*) FROM payment_evidence WHERE transaction_id=? AND order_code IS NULL",
+                Integer.class, transaction)).isEqualTo(1);
+        send(get(recovery), buyer, null).andExpect(jsonPath("$.data").value("EVIDENCE_RECEIVED"));
+        send(get("/api/v1/payments/{code}/status", code), buyer, null).andExpect(jsonPath("$.data.status").value("PENDING"));
+        send(get("/api/v1/payments/{code}/receipt", code), buyer, null).andExpect(status().isConflict());
+        send(post(recovery), buyer, Map.of("transactionId", transaction, "approvalCode", "999999"))
+                .andExpect(status().isOk());
+        send(get(recovery), buyer, null).andExpect(jsonPath("$.data").value("WAITING_FOR_EVIDENCE"));
     }
 
     private long fixtureTemplate(BigDecimal amount) {
@@ -270,8 +366,16 @@ class KouprengPayMySqlTests {
         return db.queryForObject("SELECT package_id FROM packages WHERE code='BASIC' AND active=true", Long.class);
     }
 
-    private Map<String, Object> subscription(long plan) {
-        return Map.of("purpose", "SUBSCRIPTION", "productId", plan, "payerName", "Payment tester", "payerAccountLast3", "247");
+    private Map<String, Object> purchase(String purpose, long id, String payer) {
+        return Map.of("purpose", purpose, "productId", id, "payerName", payer, "payerAccountLast3", "247");
+    }
+
+    private String fixturePayer() {
+        return "Fixture " + UUID.randomUUID().toString().substring(0, 8);
+    }
+
+    private ResultActions ingest(Map<String, Object> alert) throws Exception {
+        return send(post(INGEST).header("X-ADMIN-PAYMENT-SECRET", "isolated-fixture-secret-for-payway-tests"), null, alert);
     }
 
     private ResultActions send(MockHttpServletRequestBuilder builder, String bearer, Map<String, Object> input) throws Exception {

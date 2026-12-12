@@ -4,6 +4,8 @@ import com.koupreng.backend.payment.api.dto.CheckoutRequest;
 import com.koupreng.backend.payment.api.dto.CheckoutResponse;
 import com.koupreng.backend.payment.api.dto.PaymentProviderCapability;
 import com.koupreng.backend.payment.api.dto.PaymentReceiptResponse;
+import com.koupreng.backend.payment.api.dto.PaymentRecoveryRequest;
+import com.koupreng.backend.payment.application.HostedPaymentRecovery;
 import com.koupreng.backend.payment.application.PaymentCheckoutService;
 import com.koupreng.backend.shared.response.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -28,6 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 public class PaymentCheckoutController {
     private final PaymentCheckoutService checkout;
+    private final HostedPaymentRecovery recovery;
 
     @PostMapping("/payments/checkout")
     public ApiResponse<CheckoutResponse> create(Authentication authentication,
@@ -43,6 +46,18 @@ public class PaymentCheckoutController {
     @PostMapping("/payments/{orderCode}/refresh")
     public ApiResponse<CheckoutResponse> refresh(Authentication authentication, @PathVariable String orderCode) {
         return get(authentication, orderCode);
+    }
+
+    @GetMapping("/payments/{orderCode}/recovery")
+    public ApiResponse<HostedPaymentRecovery.State> recoveryStatus(Authentication authentication,
+            @PathVariable String orderCode) {
+        return ApiResponse.success("Payment lookup status", recovery.get(authentication, orderCode));
+    }
+
+    @PostMapping("/payments/{orderCode}/recovery")
+    public ApiResponse<HostedPaymentRecovery.State> submitRecovery(Authentication authentication,
+            @PathVariable String orderCode, @Valid @RequestBody PaymentRecoveryRequest request) {
+        return ApiResponse.success("Payment lookup saved", recovery.submit(authentication, orderCode, request));
     }
 
     @PostMapping("/payments/{orderCode}/cancel")

@@ -2333,6 +2333,61 @@ paths:
                 $ref: "#/components/schemas/ApiResponseCheckoutResponse"
       security:
       - bearerAuth: []
+  /api/v1/payments/{orderCode}/recovery:
+    get:
+      tags:
+      - Koupreng Pay
+      summary: Recovery Status
+      operationId: recoveryStatus
+      parameters:
+      - name: orderCode
+        in: path
+        required: true
+        schema:
+          type: string
+        example: <pending-order-code>
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseState"
+      security:
+      - bearerAuth: []
+    post:
+      tags:
+      - Koupreng Pay
+      summary: Submit Recovery
+      operationId: submitRecovery
+      parameters:
+      - name: orderCode
+        in: path
+        required: true
+        schema:
+          type: string
+        example: <pending-order-code>
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentRecoveryRequest"
+            examples:
+              abaReceipt:
+                summary: Look up the identifiers printed on an ABA receipt
+                value:
+                  transactionId: "990000000001"
+                  approvalCode: "123456"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponseState"
+      security:
+      - bearerAuth: []
   /api/v1/payments/{orderCode}/cancel:
     post:
       tags:
@@ -2378,6 +2433,8 @@ paths:
                 value:
                   purpose: TEMPLATE
                   productId: 123
+                  payerName: Sokha Demo
+                  payerAccountLast3: "247"
               subscription:
                 summary: Purchase a subscription with bank payer details
                 value:
@@ -11703,9 +11760,9 @@ components:
         publishedAt:
           type: string
           format: date-time
-        draft:
-          type: boolean
         published:
+          type: boolean
+        draft:
           type: boolean
     UpdateProfileRequest:
       type: object
@@ -12140,6 +12197,13 @@ components:
           type: string
         buyerPhone:
           type: string
+        payerName:
+          type: string
+          maxLength: 120
+          minLength: 0
+        payerAccountLast3:
+          type: string
+          pattern: "[0-9]{3}"
       required:
       - amount
       - packageName
@@ -12691,6 +12755,38 @@ components:
           type: string
         checkout:
           $ref: "#/components/schemas/Checkout"
+    PaymentRecoveryRequest:
+      type: object
+      properties:
+        transactionId:
+          type: string
+          minLength: 1
+          pattern: "[0-9]{1,32}"
+        approvalCode:
+          type: string
+          minLength: 1
+          pattern: "[0-9]{1,32}"
+      required:
+      - approvalCode
+      - transactionId
+    ApiResponseState:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: string
+          enum:
+          - UNAVAILABLE
+          - READY
+          - WAITING_FOR_EVIDENCE
+          - EVIDENCE_RECEIVED
+          - PAID
+        timestamp:
+          type: string
+          format: date-time
     CheckoutRequest:
       type: object
       properties:
@@ -13586,6 +13682,10 @@ components:
           type: string
           format: date-time
         transactionDateText:
+          type: string
+          maxLength: 120
+          minLength: 0
+        detectedMerchant:
           type: string
           maxLength: 120
           minLength: 0

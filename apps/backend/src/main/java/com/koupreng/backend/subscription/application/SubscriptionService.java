@@ -15,6 +15,7 @@ import com.koupreng.backend.payment.infrastructure.config.PaymentProperties;
 import com.koupreng.backend.payment.application.PaymentEvidenceService;
 import com.koupreng.backend.payment.application.HostedAbaCheckout;
 import com.koupreng.backend.payment.application.HostedPayWaySettlement;
+import com.koupreng.backend.payment.infrastructure.persistence.HostedPaymentIntents;
 import com.koupreng.backend.payment.application.PaymentMilestones;
 import com.koupreng.backend.payment.application.webhook.PaymentWebhookEvent.Type;
 import com.koupreng.backend.payment.domain.PaymentEvidence;
@@ -79,6 +80,9 @@ public class SubscriptionService {
 
     @org.springframework.beans.factory.annotation.Autowired
     private HostedAbaCheckout hostedCheckout;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private HostedPaymentIntents hostedIntents;
 
     @org.springframework.beans.factory.annotation.Autowired
     private PaymentMilestones milestones;
@@ -223,7 +227,7 @@ public class SubscriptionService {
         return subscriptionResponse(subscription, statusMessage(subscription));
     }
 
-    @Transactional
+    @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public SubscriptionResponse purchase(Authentication authentication, SubscriptionPurchaseRequest request) {
         AppUser user = currentUserService.currentUser(authentication);
         SubscriptionPackage plan = packageRepository.findByIdAndActiveTrue(request.getPackageId())
@@ -252,6 +256,11 @@ public class SubscriptionService {
         subscription.setPayerName(normalizePayerName(request.getPayerName()));
         subscription.setPayerAccountLast3(requireLast3(request.getPayerAccountLast3()));
         subscription.setPaymentExpiresAt(now.plusSeconds(paymentProperties.getOrderExpiryMinutes() * 60L));
+        if (hosted) {
+            hostedIntents.reserve(subscription.getOrderCode(), subscription.getPayerName(),
+                    subscription.getPayerAccountLast3(), price, subscription.getCurrency(), now,
+                    subscription.getPaymentExpiresAt());
+        }
         Subscription saved = subscriptionRepository.save(subscription);
         if (milestones != null) {
             milestones.publish(saved, Type.PAYMENT_CREATED, "PENDING");
@@ -320,6 +329,11 @@ public class SubscriptionService {
                 transactionId, detectedAmount, currency, request.getTelegramChatId(), request.getTelegramMessageId(),
                 request.getTelegramSenderId(), request.isTrustedMerchantAlert(), request.getMerchantMessageAt(),
                 request.getPayerName(), payerLast3, request.getPaywayApprovalCode(), request.getRemark());
+        if (evidence != null && evidence.isTrusted()) {
+            PayWaySubscriptionAlert.parseEvidence(request.getRawMessage(), request.getMerchantMessageAt(), now)
+                    .filter(alert -> alert.matchesReportedFields(request))
+                    .ifPresent(alert -> evidenceService.enrichOriginal(evidence, request, alert));
+        }
         if (evidence != null && !"RECEIVED".equals(evidence.getOutcome())) {
             return unmatchedDetectionResponse(request, detectedAmount, currency,
                     "PAID".equals(evidence.getOutcome()) ? SubscriptionPaymentDetectionStatus.ALREADY_PROCESSED
@@ -686,6 +700,9 @@ public class SubscriptionService {
         subscription.setEndDate(endDate(now, PackageSnapshot.resolve(subscription).getDurationDays()));
         subscription.setStatus(STATUS_ACTIVE);
         subscription.setActive(true);
+        if (hostedIntents != null && HostedAbaCheckout.PROVIDER.equals(subscription.getProvider())) {
+            hostedIntents.close(subscription.getOrderCode());
+        }
         subscriptionRepository.save(subscription);
         if (milestones != null) {
             milestones.publish(subscription, Type.PAYMENT_COMPLETED, "PAID");

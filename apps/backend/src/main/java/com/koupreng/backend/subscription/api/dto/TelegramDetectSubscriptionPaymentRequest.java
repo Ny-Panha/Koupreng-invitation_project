@@ -28,6 +28,7 @@ public class TelegramDetectSubscriptionPaymentRequest {
     private boolean trustedMerchantAlert;
     private java.time.Instant merchantMessageAt;
     @Size(max = 120) private String transactionDateText;
+    @Size(max = 120) private String detectedMerchant;
     @Size(max = 50) private String detectedOrderCode;
 
     @NotNull(message = "Detected amount is required")

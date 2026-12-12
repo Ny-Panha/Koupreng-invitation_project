@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import { packagePrice } from "../marketing/model/packagePresentation";
 import { hostedPaymentStage, hostedPaymentUrl } from "./hostedPayment";
+import PaymentRecovery from "./PaymentRecovery";
 import "./HostedPaymentPanel.css";
 
 function remainingSeconds(deadline) {
@@ -62,10 +63,10 @@ export default function HostedPaymentPanel({
   const markExpired = useCallback(() => setExpiredDeadline(deadline), [deadline]);
   const statusCopy = {
     pending: [copy("រង់ចាំការទូទាត់", "Awaiting payment"), copy("បន្តការទូទាត់នៅគេហទំព័រ ABA PayWay។ សូមត្រឡប់មកទីនេះដើម្បីពិនិត្យការបញ្ជាក់។", "Complete your payment on ABA PayWay. Return here to check for confirmation.")],
-    review: [copy("ត្រូវការពិនិត្យការទូទាត់", "Payment under review"), copy("ក្រុមការងារនឹងផ្ទៀងផ្ទាត់ជាមួយកំណត់ត្រាធនាគារ។ សូមកុំទូទាត់ម្ដងទៀត។", "Our team will check the bank record. Please avoid paying again.")],
+    review: [copy("ត្រូវការពិនិត្យការទូទាត់", "Payment under review"), copy("កំពុងរង់ចាំការផ្ទៀងផ្ទាត់កំណត់ត្រាពីធនាគារ។ សូមកុំទូទាត់ម្ដងទៀត។", "Waiting for verification of the bank record. Please avoid paying again.")],
     verifying: [copy("កំពុងផ្ទៀងផ្ទាត់", "Verifying payment"), copy("ការទូទាត់របស់អ្នកកំពុងត្រូវបានផ្ទៀងផ្ទាត់។ សូមរង់ចាំការបញ្ជាក់។", "Your payment is being checked. Please wait for confirmation.")],
     paid: [copy("បានផ្ទៀងផ្ទាត់ការទូទាត់", "Payment verified"), copy("បង្កាន់ដៃរបស់អ្នករួចរាល់ហើយ។", "Your receipt is ready.")],
-    expired: [copy("ការបញ្ជាទិញផុតកំណត់", "Checkout window ended"), copy("បើអ្នកបានទូទាត់ សូមទាក់ទងជំនួយដោយប្រើលេខកូដបញ្ជាទិញ និងលេខយោង ABA មុនបង់ម្ដងទៀត។", "If you already paid, contact support with the order code and ABA reference before paying again.")],
+    expired: [copy("ការបញ្ជាទិញផុតកំណត់", "Checkout window ended"), copy("បើអ្នកបានទូទាត់ សូមរក្សាបង្កាន់ដៃ ABA ហើយពិនិត្យស្ថានភាពមុនពេលបង់ម្ដងទៀត។", "If you already paid, keep your ABA receipt and check the payment status before paying again.")],
     cancelled: [copy("បានបិទការបញ្ជាទិញ", "Checkout closed"), copy("បើអ្នកបានទូទាត់ សូមទាក់ទងជំនួយដើម្បីពិនិត្យការផ្ទេរប្រាក់។", "If you already paid, contact support to check the transfer.")],
     failed: [copy("ការបញ្ជាទិញមិនបានបញ្ចប់", "Checkout did not complete"), copy("សូមទាក់ទងជំនួយ បើប្រាក់ត្រូវបានដកពីគណនីរបស់អ្នក។", "Contact support if your account was charged.")],
     unavailable: [copy("មិនទាន់មានស្ថានភាពទូទាត់", "Payment status unavailable"), copy("សូមពិនិត្យស្ថានភាពឡើងវិញ ឬទាក់ទងជំនួយ។", "Check the status again or contact support.")],
@@ -152,7 +153,7 @@ export default function HostedPaymentPanel({
             <ReceiptText size={17} aria-hidden="true" />{copy("មើលបង្កាន់ដៃ", "View receipt")}
           </Link>{paidAction}</> : <>
             <button type="button" className="kp-hosted-button" onClick={onRefresh} disabled={checking || !online}>
-              <RefreshCw size={16} aria-hidden="true" />{checking ? copy("កំពុងពិនិត្យ…", "Checking…") : copy("ពិនិត្យស្ថានភាព", "Check order status")}
+              <RefreshCw size={16} className={checking ? "kp-hosted-checking" : undefined} aria-hidden="true" />{checking ? copy("កំពុងពិនិត្យ…", "Checking…") : copy("ពិនិត្យស្ថានភាព", "Check order status")}
             </button>
             {currentStage === "pending" && !abaReference && onRequestReview && <button type="button" className="kp-hosted-button" onClick={onRequestReview} disabled={requestingReview || checking || !online}>
               {requestingReview ? copy("កំពុងស្នើពិនិត្យ…", "Requesting review…") : copy("ស្នើពិនិត្យការទូទាត់", "Request payment review")}
@@ -160,6 +161,8 @@ export default function HostedPaymentPanel({
           </>}
           <Link className="kp-hosted-button" to="/contact"><CircleHelp size={16} aria-hidden="true" />{copy("ជំនួយការទូទាត់", "Payment support")}</Link>
         </div>
+        {!paid && <PaymentRecovery key={order.orderCode} orderCode={order.orderCode}
+          online={online} copy={copy} onRefresh={onRefresh} />}
         {currentStage === "pending" && Number.isFinite(deadline) && onCancel && (
           <details className="kp-hosted-close">
             <summary>{copy("បិទការបញ្ជាទិញ", "Close checkout")}</summary>

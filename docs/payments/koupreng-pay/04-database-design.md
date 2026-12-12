@@ -6,6 +6,7 @@ MySQL remains the source of truth. V71 adds the checkout idempotency table. V72 
 | --- | --- |
 | `V71__koupreng_pay_checkout_idempotency.sql` | A composite primary key binds the case-sensitive request key to its owner. The reservation and order commit together. The owner FK cascades on deletion. |
 | `V72__payment_webhook_outbox.sql` | Unique event and delivery identity, lease state, retry scheduling, and delivery history. |
+| `V73__hosted_payment_recovery.sql` | Shared active payer fingerprint for hosted purchases, one saved receipt lookup per order, and structured merchant and bank-time evidence. |
 | `payment_evidence` | One bank transaction ID across all products. The chat/message unique key blocks altered replays using the same Telegram message. |
 | `subscriptions` | Server-owned amount and benefit snapshot. An active-subscription uniqueness constraint serializes entitlement activation with user locking. |
 | `template_payment_orders`, `user_template_access` | Purchase and financial history. Order and user locks serialize purchase confirmation and access grant. |

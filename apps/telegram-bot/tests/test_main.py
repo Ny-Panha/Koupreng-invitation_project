@@ -97,6 +97,7 @@ def test_parse_payment_alert_extracts_order_amount_and_currency(text, order_code
         "payerAccountLast3": None,
         "remark": None,
         "transactionDateText": None,
+        "merchantName": None,
     }
 
 
@@ -152,6 +153,7 @@ def test_parse_full_payway_alert_preserves_remark_and_separates_suffix():
         "payerAccountLast3": "288",
         "remark": "EVT260529932",
         "transactionDateText": "May 29, 10:23 AM",
+        "merchantName": "KOEURNG VIREAK",
     }
 
 
@@ -376,6 +378,30 @@ async def test_direct_hosted_template_alert_reaches_reference_verifier(monkeypat
     assert operation == "/api/v1/internal/subscription-payments/payway-alert"
     assert evidence["remark"] == reference
     assert evidence["detectedOrderCode"] == "EVT260529001"
+
+
+@pytest.mark.asyncio
+async def test_sanitized_reference_less_payway_receipt_is_sent_automatically(monkeypatch):
+    backend = AsyncMock(return_value={"ok": True, "data": {"status": "REVIEW_REQUIRED"}})
+    monkeypatch.setattr(main, "post_to_backend", backend)
+    monkeypatch.setattr(main, "send_message", AsyncMock(return_value=True))
+    monkeypatch.setattr(main, "ADMIN_BOT_ENABLED", True)
+    update = message_update(215, "$0.01 paid by FIXTURE PAYER (*247) on Nov 26, 01:07 PM via ABA PAY at "
+                                "KOEURNG VIREAK. Trx. ID: 990000000002, APV: 648921.")
+    update["message"]["chat"]["type"] = "supergroup"
+    await main.telegram_webhook(FakeRequest(update))
+    operation, fields = backend.call_args.args
+    assert operation == "/api/v1/internal/subscription-payments/payway-alert"
+    assert fields["detectedMerchant"] == "KOEURNG VIREAK"
+    assert fields["payerName"] == "FIXTURE PAYER"
+    assert fields["payerAccountLast3"] == "247"
+    assert fields["detectedAmount"] == "0.01"
+    assert fields["detectedCurrency"] == "USD"
+    assert fields["transactionDateText"] == "Nov 26, 01:07 PM"
+    assert fields["paywayTransactionId"] == "990000000002"
+    assert fields["paywayApprovalCode"] == "648921"
+    assert fields["detectedOrderCode"] is None
+    assert fields["remark"] is None
 
 
 @pytest.mark.asyncio

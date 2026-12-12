@@ -15,9 +15,12 @@ final class OpenApiExamples {
 
     static List<NamedExample> forRequestType(Class<?> requestType) {
         return switch (requestType.getSimpleName()) {
+            case "PaymentRecoveryRequest" -> one("abaReceipt", "Look up the identifiers printed on an ABA receipt", """
+                    {"transactionId":"990000000001","approvalCode":"123456"}
+                    """);
             case "CheckoutRequest" -> List.of(
                     example("template", "Purchase an eligible template at the catalog price", """
-                            {"purpose":"TEMPLATE","productId":123}
+                            {"purpose":"TEMPLATE","productId":123,"payerName":"Sokha Demo","payerAccountLast3":"247"}
                             """),
                     example("subscription", "Purchase a subscription with bank payer details", """
                             {"purpose":"SUBSCRIPTION","productId":2,"payerName":"Sokha Demo","payerAccountLast3":"247"}

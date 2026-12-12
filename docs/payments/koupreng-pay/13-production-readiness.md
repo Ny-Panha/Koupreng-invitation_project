@@ -9,6 +9,7 @@ The owner confirmed that the merchant has the public ABA link only. The target i
 | Manual bank-record reconciliation, receipt and entitlement | Implemented and exercised with isolated MySQL fixtures. A real financial acceptance test remains pending. |
 | Direct ABA dynamic QR or transaction API, in-app bank expiry and ABA Mobile deep link | BLOCKED. Merchant API access and an authorized order-correlation contract were not established. |
 | Telegram evidence and automatic settlement | PARTIAL. Existing bots and configuration checked. The gated reference verifier is implemented. Genuine original alert delivery with an intact checkout reference is unverified. |
+| Buyer-assisted lookup | Implemented for V2 orders. A matching receipt lookup keeps the transaction unpaid until independent verification is available. |
 | Signed webhooks | Implemented and verified with isolated MySQL and local HTTPS fixtures. A live receiver and its approved IP are pending. |
 | Khmer and English checkout and admin UI | Implemented. Browser fixture evidence covers the requested localized and responsive states listed in the test report. |
 | Payment operations | PARTIAL. Order status, currency totals, evidence queue, delivery activity and provider configuration are available. Live provider failure rates and verified provider polling require a supported provider contract. |

@@ -9,6 +9,8 @@ export const paymentsApi = {
   checkout: (payload, idempotencyKey) =>
     api.post("/v1/payments/checkout", payload, { headers: { "Idempotency-Key": idempotencyKey } }).then(unwrap),
   cancelCheckout: (orderCode) => api.post(`/v1/payments/${encodeURIComponent(orderCode)}/cancel`).then(unwrap),
+  recoveryStatus: (orderCode) => api.get(`/v1/payments/${encodeURIComponent(orderCode)}/recovery`).then(unwrap),
+  submitRecovery: (orderCode, body) => api.post(`/v1/payments/${encodeURIComponent(orderCode)}/recovery`, body).then(unwrap),
   createPaymentOrder: (payload) => api.post("/v1/template-payments/orders", payload).then(unwrap),
   createStaticPaymentOrder: (payload) =>
     api.post("/v1/template-payments/static/create", payload).then(unwrap),

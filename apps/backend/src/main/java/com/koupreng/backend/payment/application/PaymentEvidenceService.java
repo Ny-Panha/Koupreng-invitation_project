@@ -5,6 +5,8 @@ import com.koupreng.backend.payment.domain.PaymentEvidence;
 import com.koupreng.backend.payment.infrastructure.config.PaymentProperties;
 import com.koupreng.backend.payment.infrastructure.persistence.PaymentEvidenceRepository;
 import com.koupreng.backend.shared.exception.ApiException;
+import com.koupreng.backend.subscription.api.dto.TelegramDetectSubscriptionPaymentRequest;
+import com.koupreng.backend.subscription.application.PayWaySubscriptionAlert;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -39,12 +41,33 @@ public class PaymentEvidenceService {
         evidence.setPayerLast3(last3);
         evidence.setApprovalCode(approval);
         evidence.setRemark(remark);
-        evidence.setTrusted(original && allowed(properties.getTelegramGroupIds(), chatId)
-                && allowed(properties.getTelegramPaymentBotIds(), senderId)
-                && messageId != null && messageId.matches("[0-9]+")
-                && messageAt != null && !messageAt.isAfter(Instant.now().plusSeconds(60)));
+        evidence.setTrusted(trustedAlert(original, chatId, senderId, messageId, messageAt));
         // Flush metadata now: the message unique key also rejects an altered replay.
         return repository.saveAndFlush(evidence);
+    }
+
+    public boolean trustedAlert(TelegramDetectSubscriptionPaymentRequest request) {
+        return trustedAlert(request.isTrustedMerchantAlert(), request.getTelegramChatId(), request.getTelegramSenderId(),
+                request.getTelegramMessageId(), request.getMerchantMessageAt());
+    }
+
+    public PaymentEvidence recordOriginal(TelegramDetectSubscriptionPaymentRequest request, PayWaySubscriptionAlert alert) {
+        PaymentEvidence evidence = record(alert.transactionId(), alert.amount(), alert.currency(), request.getTelegramChatId(),
+                request.getTelegramMessageId(), request.getTelegramSenderId(), true, request.getMerchantMessageAt(),
+                alert.payer(), alert.suffix(), alert.approvalCode(), alert.reference());
+        enrichOriginal(evidence, request, alert);
+        return evidence;
+    }
+
+    public void enrichOriginal(PaymentEvidence evidence, TelegramDetectSubscriptionPaymentRequest request,
+            PayWaySubscriptionAlert alert) {
+        if (evidence.isTrusted() && evidence.getChatId() != null && evidence.getChatId().equals(request.getTelegramChatId())
+                && evidence.getMessageId() != null && evidence.getMessageId().equals(request.getTelegramMessageId())
+                && evidence.getAmount().compareTo(alert.amount()) == 0 && alert.currency().equals(evidence.getCurrency())
+                && alert.approvalCode().equals(evidence.getApprovalCode()) && evidence.getBankTransactionAt() == null) {
+            evidence.setReportedMerchant(alert.merchant());
+            evidence.setBankTransactionAt(alert.bankMinute());
+        }
     }
 
     private void claim(PaymentEvidence evidence, String orderCode, BigDecimal amount, String currency) {
@@ -126,5 +149,12 @@ public class PaymentEvidenceService {
 
     private boolean allowed(String configured, String value) {
         return value != null && Arrays.stream(configured.split(",")).map(String::trim).anyMatch(value::equals);
+    }
+
+    private boolean trustedAlert(boolean original, String chatId, String senderId, String messageId, Instant messageAt) {
+        return original && allowed(properties.getTelegramGroupIds(), chatId)
+                && allowed(properties.getTelegramPaymentBotIds(), senderId)
+                && messageId != null && messageId.matches("[0-9]{1,32}")
+                && messageAt != null && !messageAt.isAfter(Instant.now().plusSeconds(60));
     }
 }

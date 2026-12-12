@@ -18,6 +18,7 @@ import com.koupreng.backend.payment.api.dto.TemplatePaymentStatusResponse;
 import com.koupreng.backend.payment.api.dto.TelegramDetectPaymentRequest;
 import com.koupreng.backend.payment.api.dto.UserTemplateAccessResponse;
 import com.koupreng.backend.payment.domain.TemplatePaymentOrder;
+import com.koupreng.backend.payment.infrastructure.persistence.HostedPaymentIntents;
 import com.koupreng.backend.payment.application.webhook.PaymentWebhookEvent.Type;
 import com.koupreng.backend.payment.domain.UserTemplateAccess;
 import com.koupreng.backend.user.domain.AppUser;
@@ -138,6 +139,9 @@ public class TemplatePaymentService {
     private HostedAbaCheckout hostedCheckout;
 
     @org.springframework.beans.factory.annotation.Autowired
+    private HostedPaymentIntents hostedIntents;
+
+    @org.springframework.beans.factory.annotation.Autowired
     private PaymentMilestones milestones;
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -213,18 +217,20 @@ public class TemplatePaymentService {
         return createPaywayQrCheckout(authentication, request);
     }
 
-    @Transactional
+    @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public CreateTemplatePaymentResponse createPayment(
             Authentication authentication,
             CreateTemplatePaymentRequest request
     ) {
         return createCheckout(authentication, request.getTemplateId(),
-                requireText(request.getPackageName(), "Package name is required"), true, request);
+                requireText(request.getPackageName(), "Package name is required"), true, request,
+                request.getPayerName(), request.getPayerAccountLast3());
     }
 
     @Transactional
-    public CreateTemplatePaymentResponse createCatalogCheckout(Authentication authentication, long templateId) {
-        return createCheckout(authentication, templateId, "Template purchase", true, null);
+    public CreateTemplatePaymentResponse createCatalogCheckout(Authentication authentication, long templateId,
+            String payerName, String payerAccountLast3) {
+        return createCheckout(authentication, templateId, "Template purchase", true, null, payerName, payerAccountLast3);
     }
 
     @Transactional
@@ -233,12 +239,12 @@ public class TemplatePaymentService {
             CreateTemplatePaymentRequest request
     ) {
         return createCheckout(authentication, request.getTemplateId(),
-                requireText(request.getPackageName(), "Package name is required"), false, request);
+                requireText(request.getPackageName(), "Package name is required"), false, request, null, null);
     }
 
     private CreateTemplatePaymentResponse createCheckout(
             Authentication authentication, Long requestedTemplateId, String packageName,
-            boolean allowHosted, CreateTemplatePaymentRequest legacyRequest
+            boolean allowHosted, CreateTemplatePaymentRequest legacyRequest, String payerName, String payerAccountLast3
     ) {
         AppUser user = currentUserService.currentUser(authentication);
         Long templateId = requirePositiveTemplateId(requestedTemplateId);
@@ -290,7 +296,12 @@ public class TemplatePaymentService {
         order.setPaymentNote(hosted ? hostedCheckout.paymentNote(orderCode) : orderCode);
         order.setProvider(hosted ? HostedAbaCheckout.PROVIDER : TemplatePaymentOrder.PROVIDER_ABA_PAYWAY_STATIC_TELEGRAM);
         order.setStatus(PaymentStatus.PENDING);
-        order.setExpiresAt(Instant.now().plusSeconds(paymentProperties.getOrderExpiryMinutes() * 60));
+        Instant now = Instant.now();
+        order.setExpiresAt(now.plusSeconds(paymentProperties.getOrderExpiryMinutes() * 60));
+        if (hosted) {
+            hostedIntents.reserve(orderCode, payerName, payerAccountLast3, order.getAmount(), order.getCurrency(),
+                    now, order.getExpiresAt());
+        }
 
         TemplatePaymentOrder saved = orderRepository.save(order);
         if (milestones != null) {
@@ -764,6 +775,9 @@ public class TemplatePaymentService {
     ) {
         Instant now = Instant.now();
         order.setStatus(PaymentStatus.PAID);
+        if (hostedIntents != null && HostedAbaCheckout.PROVIDER.equals(order.getProvider())) {
+            hostedIntents.close(order.getOrderCode());
+        }
         order.setPaidAmount(paidAmount);
         order.setConfirmSource(confirmSource);
         order.setConfirmedBy(confirmedBy);

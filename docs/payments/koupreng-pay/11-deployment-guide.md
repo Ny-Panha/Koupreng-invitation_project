@@ -18,7 +18,7 @@ The implementation is configured with existing Spring and Compose conventions. D
 ### Deploy or rehearse
 
 1. Run `docker compose config --quiet` and verify the exact values using a secure local session.
-2. Back up the target database and verify Flyway history through V70. Allow V71 and V72 to apply forward. Confirm schema validation and check `/actuator/health/readiness`.
+2. Back up the target database and verify Flyway history. Apply any pending payment migrations through V73. Confirm schema validation and check `/actuator/health/readiness`.
 3. Exercise the existing fixed-link flow with safe fixtures while hosted checkout remains disabled.
 4. Verify admin provider and webhook capability labels. Keep hosted creation disabled until the owner can enable automatic activation with verified bank-to-order evidence. Keep webhook delivery disabled until an approved receiver is ready.
 

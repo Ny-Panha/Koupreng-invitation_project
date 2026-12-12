@@ -96,6 +96,10 @@ TRANSACTION_DATE_RE = re.compile(
     r"\bon[\t ]{1,16}(.{1,120}?)(?=[\t ]{1,16}via\b|\.[\t ]{0,16}(?:Trx|Remark)\b|$)",
     re.IGNORECASE,
 )
+PAYMENT_MERCHANT_RE = re.compile(
+    r"\bvia\s+ABA\s+PAY\s+at\s+([^\r\n]{1,120}?)\.\s+(?:Remark|Trx|Txn|Transaction)\b",
+    re.IGNORECASE,
+)
 AMOUNT_PATTERNS = [
     re.compile(
         r"\b(?P<currency>USD|KHR)\s*(?P<amount>[0-9]+(?:\.[0-9]{1,2})?)(?![0-9.])\b",
@@ -725,6 +729,7 @@ def parse_payment_alert(text: str) -> dict | None:
     payer_match = PAYER_RE.search(text)
     remark_match = REMARK_RE.search(text)
     date_match = TRANSACTION_DATE_RE.search(text)
+    merchant_match = PAYMENT_MERCHANT_RE.search(text)
     return {
         "orderCode": order_match.group(0).upper() if order_match else None,
         "amount": amount,
@@ -739,6 +744,7 @@ def parse_payment_alert(text: str) -> dict | None:
         "payerAccountLast3": payer_with_suffix_match.group("last3") if payer_with_suffix_match else None,
         "remark": remark_match.group(1) if remark_match else None,
         "transactionDateText": date_match.group(1).strip().rstrip(".") if date_match else None,
+        "merchantName": merchant_match.group(1).strip() if merchant_match else None,
     }
 
 
@@ -835,6 +841,7 @@ async def handle_detect_message(
         "paywayApprovalCode": payment["paywayApprovalCode"],
         "remark": payment.get("remark"),
         "transactionDateText": payment.get("transactionDateText"),
+        "detectedMerchant": payment.get("merchantName"),
         "trustedMerchantAlert": original_merchant_message(merchant_message or {}),
         "merchantMessageAt": (
             datetime.fromtimestamp(merchant_message["date"], UTC).isoformat()

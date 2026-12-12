@@ -56,6 +56,8 @@ test("template checkout retries with the same key and waits for server verificat
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.goto("/templates/khmer-celestial/checkout");
   await expect(page.getByText(/Continue on ABA PayWay/)).toBeVisible();
+  await page.getByLabel("Full ABA account name").fill("QA payer");
+  await page.getByLabel("Last 3 digits of the ABA account").fill("247");
   const create = page.getByRole("button", { name: "Create payment order" });
   await create.click();
   await expect(page.getByRole("alert")).toContainText("Checkout response temporarily unavailable");
@@ -67,7 +69,7 @@ test("template checkout retries with the same key and waits for server verificat
   await expect(page.locator(".payment-qr-box-lux")).toHaveCount(0);
   expect(attempts[0].key).toMatch(/^[a-f\d-]{36}$/);
   expect(attempts).toEqual([attempts[0], attempts[0]]);
-  expect(attempts[0].data).toEqual({ purpose: "TEMPLATE", productId: template.id });
+  expect(attempts[0].data).toEqual({ purpose: "TEMPLATE", productId: template.id, payerName: "QA payer", payerAccountLast3: "247" });
   await expect(hosted.getByRole("link", { name: "View receipt" })).toHaveCount(0);
   await hostedAudit(page, hosted, 1440);
   await capture(page, "template-hosted-en-desktop.png");
@@ -165,6 +167,40 @@ test("closing a hosted checkout requires explicit local confirmation", async ({ 
   await expect(hosted).toHaveAttribute("data-stage", "cancelled");
   await expect(hosted.getByRole("link", { name: /Open ABA PayWay|View receipt/ })).toHaveCount(0);
   expect(closures).toBe(1);
+});
+
+test("an expired checkout can look up ABA evidence without claiming payment", async ({ page }) => {
+  await installIdentityFixtures(page, { catalog: [template], lang: "en" });
+  const orderCode = "EVT261212002";
+  const order = { orderCode, templateId: template.id, templateName: template.name, provider,
+    amount: "15.00", currency: "USD", merchantName: merchant, expiresAt: new Date(0).toISOString(), status: "EXPIRED" };
+  let submitted = false;
+  let received = false;
+  await page.route("https://link.payway.com.kh/**", route => route.abort());
+  await page.route(`**/api/v1/template-payments/${orderCode}`, route => reply(route, order));
+  await page.route(`**/api/v1/payments/${orderCode}/recovery`, route => {
+    if (route.request().method() === "POST") {
+      expect(route.request().postDataJSON()).toEqual({ transactionId: "990000000002", approvalCode: "648921" });
+      submitted = true;
+      return reply(route, "WAITING_FOR_EVIDENCE");
+    }
+    return reply(route, received ? "EVIDENCE_RECEIVED" : submitted ? "WAITING_FOR_EVIDENCE" : "READY");
+  });
+  await page.clock.install();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/payments/${orderCode}/status`);
+  const hosted = page.locator(".kp-hosted");
+  await hosted.getByText("Find my ABA payment").click();
+  await hosted.getByLabel("Transaction ID").fill("990000000002");
+  await hosted.getByLabel("Approval code (APV)").fill("648921");
+  await hosted.getByRole("button", { name: "Look up payment" }).click();
+  await expect(hosted.getByText(/Waiting for a matching ABA alert/)).toBeVisible();
+  received = true;
+  await page.clock.fastForward(13000);
+  await expect(hosted.getByText(/We found a matching ABA alert/)).toBeVisible();
+  await expect(hosted.getByRole("link", { name: "View receipt" })).toHaveCount(0);
+  await hostedAudit(page, hosted, 390);
+  await capture(page, "v2-expired-payment-recovery-en-mobile.png");
 });
 
 test("admin sees configured provider capabilities and distinct currencies", async ({ page }) => {

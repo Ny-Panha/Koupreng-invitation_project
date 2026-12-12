@@ -31,6 +31,8 @@ export default function TemplateCheckoutPage() {
   const [orderError, setOrderError] = useState("");
   const [orderConflict, setOrderConflict] = useState(false);
   const [catalogRevision, setCatalogRevision] = useState(0);
+  const [payerName, setPayerName] = useState("");
+  const [payerAccountLast3, setPayerAccountLast3] = useState("");
   const capabilities = usePaymentCapabilities();
   const attempt = useRef(null);
   const submitting = useRef(false);
@@ -109,8 +111,9 @@ export default function TemplateCheckoutPage() {
   );
 
   const hosted = canStartHostedPayment(capabilities, checkout.currency);
+  const payerDetailsValid = payerName.trim() && /^[0-9]{3}$/.test(payerAccountLast3);
   const createOrder = async () => {
-    if (submitting.current) return;
+    if (submitting.current || (hosted && !payerDetailsValid)) return;
     if (!checkout.templateId || !checkout.eligible) {
       setOrderError(copy("បញ្ជីគំរូមិនទាន់មានការផ្ដល់ជូនសកម្មទេ។ សូមផ្ទុកឡើងវិញ ហើយសាកល្បងម្ដងទៀត។", "Template catalog is not available yet. Please refresh and try again."));
       return;
@@ -121,12 +124,14 @@ export default function TemplateCheckoutPage() {
 
     try {
       if (hosted && attempt.current?.productId !== checkout.templateId) {
-        attempt.current = { productId: checkout.templateId, key: crypto.randomUUID() };
+        attempt.current = { productId: checkout.templateId, key: crypto.randomUUID(),
+          payerName: payerName.trim(), payerAccountLast3 };
       }
       const activeAttempt = attempt.current?.productId === checkout.templateId ? attempt.current : null;
       let response;
       if (activeAttempt) {
-        const session = await paymentService.checkout({ purpose: "TEMPLATE", productId: checkout.templateId }, activeAttempt.key);
+        const session = await paymentService.checkout({ purpose: "TEMPLATE", productId: checkout.templateId,
+          payerName: activeAttempt.payerName, payerAccountLast3: activeAttempt.payerAccountLast3 }, activeAttempt.key);
         if (session?.purpose === "TEMPLATE" && session.paymentId) {
           response = { ...session, templateId: checkout.templateId, templateName: session.productName,
             paymentLink: session.checkout?.checkoutUrl };
@@ -196,7 +201,16 @@ export default function TemplateCheckoutPage() {
             : copy("QR នៅទំព័របន្ទាប់បើកតំណ PayWay។ វាមិនមែនជា KHQR ផ្ទាល់ខ្លួន ដែលកំណត់ចំនួនទឹកប្រាក់ជាមុនទេ។ សូមពិនិត្យអ្នកទទួល ចំនួនទឹកប្រាក់ និងរូបិយប័ណ្ណក្នុង PayWay។", "The QR on the next page opens a PayWay link. It is not a personalized KHQR payload with a locked amount. Check the recipient, amount and currency in PayWay.")}</p><p>{copy("សិទ្ធិប្រើគំរូបើកក្រោយការផ្ទៀងផ្ទាត់ការទូទាត់។", "Template access starts after payment verification.")}</p></article>
         </div>
         <aside className="checkout-card checkout-summary-card"><h2 className="checkout-summary-heading">{copy("សង្ខេបការបញ្ជាទិញ", "Order summary")}</h2><dl className="checkout-summary-rows"><div className="checkout-summary-row"><dt>{copy("គំរូ", "Design")}</dt><dd>{checkout.templateName}</dd></div><div className="checkout-summary-row"><dt>{copy("តម្លៃដែលបានអនុម័ត", "Approved offer")}</dt><dd>{amountLabel || copy("មិនមានការផ្ដល់ជូនបច្ចុប្បន្ន", "Current offer unavailable")}</dd></div></dl><p>{copy("តម្លៃ និងសិទ្ធិប្រើប្រាស់នឹងត្រូវពិនិត្យម្ដងទៀតពេលម៉ាស៊ីនមេបង្កើតការបញ្ជាទិញ។", "The server checks the amount and eligibility again when creating your order.")}</p>
-          <button type="button" className="checkout-pay-btn" disabled={creating || catalogLoading || orderConflict || !checkout.templateId || !checkout.eligible || !amountLabel} onClick={createOrder}><IoLockClosedOutline aria-hidden="true"/>{creating ? copy("កំពុងបង្កើតការបញ្ជាទិញ…", "Creating order…") : catalogLoading ? copy("កំពុងផ្ទុកការផ្ដល់ជូន…", "Loading offer…") : copy("បង្កើតការបញ្ជាទិញ", "Create payment order")}</button>
+          {hosted && <div className="checkout-payer-fields">
+            <label>{copy("ឈ្មោះពេញលើគណនី ABA", "Full ABA account name")}
+              <input value={payerName} onChange={event => setPayerName(event.target.value)} maxLength={120} disabled={creating} />
+            </label>
+            <label>{copy("លេខ ៣ ខ្ទង់ចុងក្រោយនៃគណនី ABA", "Last 3 digits of the ABA account")}
+              <input value={payerAccountLast3} onChange={event => setPayerAccountLast3(event.target.value.replace(/[^0-9]/g, "").slice(0, 3))}
+                inputMode="numeric" maxLength={3} autoComplete="off" disabled={creating} />
+            </label>
+          </div>}
+          <button type="button" className="checkout-pay-btn" disabled={creating || catalogLoading || orderConflict || !checkout.templateId || !checkout.eligible || !amountLabel || (hosted && !payerDetailsValid)} onClick={createOrder}><IoLockClosedOutline aria-hidden="true"/>{creating ? copy("កំពុងបង្កើតការបញ្ជាទិញ…", "Creating order…") : catalogLoading ? copy("កំពុងផ្ទុកការផ្ដល់ជូន…", "Loading offer…") : copy("បង្កើតការបញ្ជាទិញ", "Create payment order")}</button>
           {!catalogLoading && !checkout.eligible && <p role="status">{copy("មិនទាន់មានការផ្ដល់ជូនដែលបានអនុម័តសម្រាប់គំរូនេះទេ។ សូមត្រឡប់ទៅគំរូ ឬទាក់ទងក្រុមការងារ។", "An approved offer is unavailable for this design. Return to the catalog or contact support.")}</p>}
           <p className="checkout-guarantee-item"><IoShieldCheckmarkOutline aria-hidden="true"/>{copy("សិទ្ធិត្រូវការការផ្ទៀងផ្ទាត់ការទូទាត់", "Access requires verified payment")}</p><Link to="/contact">{copy("ជំនួយការទូទាត់", "Payment help")}</Link>
         </aside>

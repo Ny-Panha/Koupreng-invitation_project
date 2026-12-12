@@ -126,10 +126,13 @@ public class SubscriptionController {
             @Valid @RequestBody TelegramDetectSubscriptionPaymentRequest request
     ) {
         String hostedOrder = com.koupreng.backend.payment.application.HostedAbaCheckout.orderFromReference(request.getRemark());
+        var response = hostedOrder != null ? hostedSettlement.process(hostedOrder, request)
+                : request.getDetectedOrderCode() == null && hostedSettlement.collectsUnreferencedAlerts()
+                        ? hostedSettlement.collectUnreferenced(request)
+                : subscriptionService.reconcileDirectPayWayAlert(request);
         return ResponseEntity.ok(ApiResponse.success(
                 "PayWay alert processed",
-                hostedOrder == null ? subscriptionService.reconcileDirectPayWayAlert(request)
-                        : hostedSettlement.process(hostedOrder, request)
+                response
         ));
     }
 
