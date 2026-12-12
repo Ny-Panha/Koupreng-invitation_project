@@ -1006,11 +1006,18 @@
     box-shadow: 0 -6px 20px rgb(0 0 0 / 8%);
     transition: transform 180ms var(--ka-ease-out, ease), opacity 180ms var(--ka-ease-out, ease);
   }
-  @supports selector(:has(*)) {
-    .admin-shell:has(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="button"]):not([type="range"]):focus, textarea:focus, select:focus) .admin-mobile-dock {
-      transform: translateY(100%);
-      opacity: 0;
-      pointer-events: none;
+  :root[data-keyboard-open="true"] .admin-mobile-dock {
+    transform: translateY(100%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  @media (pointer: coarse) {
+    @supports selector(:has(*)) {
+      .admin-shell:has(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="button"]):not([type="range"]):focus, textarea:focus) .admin-mobile-dock {
+        transform: translateY(100%);
+        opacity: 0;
+        pointer-events: none;
+      }
     }
   }
   .admin-mobile-dock-item {

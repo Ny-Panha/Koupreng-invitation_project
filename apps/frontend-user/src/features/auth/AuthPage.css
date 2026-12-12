@@ -1164,21 +1164,46 @@
 /* Mobile-first responsive refinements (Phase 03) */
 @media (max-width: 480px) {
     .auth-page--centered {
-        padding: 24px 12px 64px;
+        padding: 18px 12px 48px;
+    }
+    .auth-main-pane {
+        padding: max(16px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
     }
     .auth-card {
         padding: 20px 16px 18px;
-        border-radius: 16px;
+        border-radius: 14px;
+    }
+    .auth-header {
+        margin-bottom: 14px;
     }
     .auth-title {
-        font-size: clamp(20px, 5.5vw, 24px);
+        font-size: var(--ui-text-page-title, clamp(1.25rem, 4.8vw, 1.45rem));
+        line-height: 1.45;
+    }
+    .auth-subtitle {
+        font-size: 13px;
+        margin-top: 4px;
+    }
+    .auth-form {
+        gap: 12px;
+    }
+    .auth-input {
+        height: var(--ui-input-height, 40px);
+    }
+    .auth-submit {
+        min-height: var(--ui-button-height, 40px);
+        margin-top: 4px;
+    }
+    .auth-social-btn {
+        height: 40px;
+        font-size: 13.5px;
     }
     .auth-top-bar {
-        margin-bottom: 16px;
+        margin-bottom: 12px;
         /* Reserve both preference rows before local Khmer fonts settle. */
         flex-direction: column;
         align-items: stretch;
-        gap: 8px;
+        gap: 6px;
     }
     .auth-preferences { align-self: flex-end; }
 }

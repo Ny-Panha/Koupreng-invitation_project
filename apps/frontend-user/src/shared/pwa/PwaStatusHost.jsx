@@ -3,14 +3,9 @@ import { useLocation } from 'react-router-dom';
 import { Download, RefreshCw, Share, WifiOff, X } from 'lucide-react';
 import { useLanguageStore } from '@/stores/useLanguageStore';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { createPwaController, usePwaController } from './pwaRuntime';
+import { usePwaController, useVisualViewportKeyboard } from './pwaRuntime';
+import { userPwaController } from './userPwaController';
 import './PwaStatusHost.css';
-
-const userPwaController = createPwaController({
-  appId: 'user',
-  swUrl: '/sw.js',
-  scope: '/',
-});
 
 export default function PwaStatusHost() {
   const { pathname } = useLocation();
@@ -18,6 +13,7 @@ export default function PwaStatusHost() {
   const { isAuthenticated } = useAuth();
   const en = lang === 'en';
   const pwa = usePwaController(userPwaController);
+  useVisualViewportKeyboard();
 
   const isGuestSurface = useMemo(
     () =>

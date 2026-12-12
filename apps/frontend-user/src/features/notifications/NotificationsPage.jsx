@@ -7,6 +7,7 @@ import { NotificationList } from "./components/NotificationList";
 import { NotificationStatsGrid } from "./components/NotificationStatsGrid";
 import { ErrorState, LoadingButton, Pagination, SearchInput } from "@/shared/ui";
 import TelegramNotificationSettings from "./components/TelegramNotificationSettings";
+import DevicePreferencesCard from "@/shared/pwa/DevicePreferencesCard";
 import { BellRing, Send } from 'lucide-react';
 import "./NotificationPages.css";
 import './NotificationCenter.css';
@@ -108,6 +109,7 @@ export default function NotificationsPage() {
       </div><aside className="notification-center-sidebar">
         {summary && <section className="notification-delivery-overview"><h2><Send size={18} aria-hidden="true" />{uiCopy('ស្ថានភាពការផ្ញើ', 'Delivery overview')}</h2><NotificationStatsGrid summary={summary} /></section>}
         <TelegramNotificationSettings />
+        <DevicePreferencesCard />
         <section className="notification-delivery-overview" aria-label={uiCopy('កាលវិភាគរំលឹកកម្មវិធី', 'Automated reminder schedule')}>
           <h2><BellRing size={18} aria-hidden="true" />{uiCopy('កាលវិភាគរំលឹកស្វ័យប្រវត្តិ', 'Automated reminder rules')}</h2>
           <ul className="notif-schedule-list">

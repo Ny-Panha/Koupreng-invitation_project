@@ -187,11 +187,11 @@ input, textarea, select {
 
   .page-title {
     font-family: var(--ui-font-display);
-    font-size: clamp(1.55rem, 1.35rem + 0.65vw, 1.875rem);
+    font-size: var(--ui-text-page-title, clamp(1.25rem, 1.15rem + 0.5vw, 1.625rem));
     font-weight: 650;
-    letter-spacing: -0.028em;
+    letter-spacing: -0.024em;
     color: var(--ka-text);
-    line-height: 1.15;
+    line-height: 1.2;
   }
   :lang(km) .page-title,
   .page-title:lang(km) {
@@ -453,6 +453,14 @@ input, textarea, select {
     font-weight: 500;
     animation: ka-page-enter var(--ka-dur-toast) var(--ka-ease-out) both;
   }
+  @media (max-width: 900px) {
+    .toast {
+      right: 12px;
+      left: 12px;
+      bottom: calc(var(--ka-dock-total, 72px) + var(--ui-keyboard-offset, 0px) + 12px);
+      max-width: none;
+    }
+  }
   .toast-error {
     background: var(--ui-theme-danger-soft);
     color: var(--ui-theme-danger);
@@ -613,16 +621,16 @@ input, textarea, select {
 /* The named form control uses foreground ink across the application theme. */
 .text-input { color: var(--ui-theme-ink); }
 
-/* KOUPRENG V7: Mobile Admin Table -> Card Transformation & Touch Targets */
+/* KOUPRENG V7/V8.1: Mobile Admin Table -> Card Transformation & Compact Touch Controls */
 @media (max-width: 767px), (pointer: coarse) {
   .btn-sm {
-    min-height: 44px;
-    padding: 8px 12px;
-    font-size: 0.84rem;
+    min-height: var(--ui-button-height-sm, 34px);
+    padding: 4px 10px;
+    font-size: var(--ui-text-label, 0.78rem);
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 899px) {
   .table-wrap:has(table.data td[data-label]) {
     overflow-x: visible;
     background: transparent;
@@ -711,7 +719,7 @@ input, textarea, select {
 
   table.data:has(td[data-label]) tbody td .row-actions :is(a, button) {
     flex: 1 1 auto;
-    min-height: 44px;
+    min-height: var(--ui-button-height-sm, 36px);
     justify-content: center;
   }
 }

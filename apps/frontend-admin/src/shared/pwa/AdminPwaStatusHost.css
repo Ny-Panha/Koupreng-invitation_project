@@ -1,12 +1,19 @@
 .ka-pwa-stack {
   position: fixed;
-  z-index: var(--ka-z-toast, 100);
+  z-index: 38;
   right: max(14px, env(safe-area-inset-right, 0px));
   bottom: max(14px, env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   gap: 8px;
   max-width: min(376px, calc(100vw - 24px));
+  pointer-events: none;
+  transition: transform 160ms var(--ka-ease-out, ease), opacity 160ms var(--ka-ease-out, ease);
+}
+
+:root[data-keyboard-open="true"] .ka-pwa-stack {
+  transform: translateY(16px);
+  opacity: 0;
   pointer-events: none;
 }
 

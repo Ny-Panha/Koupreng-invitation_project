@@ -8,6 +8,13 @@
   gap: 8px;
   max-width: min(372px, calc(100vw - 24px));
   pointer-events: none;
+  transition: transform 160ms var(--ui-ease-out, ease), opacity 160ms var(--ui-ease-out, ease);
+}
+
+:root[data-keyboard-open="true"] .kp-pwa-stack {
+  transform: translateY(16px);
+  opacity: 0;
+  pointer-events: none;
 }
 
 @media (max-width: 1023px) {

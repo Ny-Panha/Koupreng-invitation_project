@@ -229,19 +229,19 @@ export default function AdminUsersPage() {
       <AdminPageHeader
         title={t("users.title", "Users")}
         actions={
-          <>
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <ActionButton
               variant="ghost"
               size="sm"
               onClick={() => setMaskEmails((v) => !v)}
               aria-pressed={maskEmails}
             >
-              <Eye size={14} aria-hidden="true" />
-              <span>{maskEmails ? (en ? "Show contacts" : "បង្ហាញព័ត៌មានទំនាក់ទំនង") : (en ? "Mask PII" : "លាក់ព័ត៌មានផ្ទាល់ខ្លួន")}</span>
+              <Eye size={13} aria-hidden="true" />
+              <span>{maskEmails ? (en ? "Show contacts" : "បង្ហាញព័ត៌មាន") : (en ? "Mask PII" : "លាក់ព័ត៌មាន")}</span>
             </ActionButton>
             <ActionButton variant="ghost" size="sm" onClick={handleExport} disabled={!users.length}>
-              <Download size={14} aria-hidden="true" />
-              <span>{en ? "Export page CSV" : "នាំចេញ CSV ទំព័រនេះ"}</span>
+              <Download size={13} aria-hidden="true" />
+              <span>{en ? "Export CSV" : "នាំចេញ CSV"}</span>
             </ActionButton>
             <ActionButton variant="ghost" size="sm" onClick={reload}>
               <span>{t("users.refresh", "Refresh")}</span>
@@ -254,14 +254,14 @@ export default function AdminUsersPage() {
                 setShowCreateModal(true);
               }}
             >
-              <UserPlus size={14} aria-hidden="true" />
+              <UserPlus size={13} aria-hidden="true" />
               <span>{t("users.createAdminBtn", "Create Admin")}</span>
             </ActionButton>
             <ActionButton variant="primary" size="sm" onClick={() => setShowCustomerModal(true)}>
-              <UserPlus size={14} aria-hidden="true" />
+              <UserPlus size={13} aria-hidden="true" />
               <span>{en ? "Create customer" : "បង្កើតអតិថិជន"}</span>
             </ActionButton>
-          </>
+          </div>
         }
       />
 

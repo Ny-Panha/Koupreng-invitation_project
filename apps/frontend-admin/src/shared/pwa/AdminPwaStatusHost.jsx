@@ -1,18 +1,14 @@
 import { Download, RefreshCw, Share, WifiOff, X } from 'lucide-react';
 import { useAdminLanguage } from '../../app/providers/AdminLanguageProvider';
-import { createPwaController, usePwaController } from './pwaRuntime';
+import { usePwaController, useVisualViewportKeyboard } from './pwaRuntime';
+import { adminPwaController } from './adminPwaController';
 import './AdminPwaStatusHost.css';
-
-const adminPwaController = createPwaController({
-  appId: 'admin',
-  swUrl: '/admin-sw.js',
-  scope: '/',
-});
 
 export default function AdminPwaStatusHost() {
   const { lang } = useAdminLanguage();
   const en = lang === 'en';
   const pwa = usePwaController(adminPwaController);
+  useVisualViewportKeyboard();
 
   const canSuggestInstall =
     !pwa.isStandalone &&

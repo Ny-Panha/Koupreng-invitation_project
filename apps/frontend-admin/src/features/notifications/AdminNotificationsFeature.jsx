@@ -30,7 +30,26 @@ import { useResource, useToast } from "../../shared/hooks";
 import { formatDateTime } from "../../shared/utils";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import adminManagementService from "../../shared/api/adminService";
+import AdminDeviceReadinessCard from "../../shared/pwa/AdminDeviceReadinessCard";
 import "./notification-dispatch.css";
+
+const NOTIF_STATUS_LABELS = {
+  PENDING: { en: "Pending", km: "កំពុងរង់ចាំ" },
+  QUEUED: { en: "Queued", km: "កំពុងរង់ចាំផ្ញើ" },
+  SENT: { en: "Sent", km: "បានផ្ញើ" },
+  DELIVERED: { en: "Delivered", km: "បានដល់ដៃ" },
+  FAILED: { en: "Failed", km: "បរាជ័យ" },
+  CANCELLED: { en: "Cancelled", km: "បានបោះបង់" },
+  READ: { en: "Read", km: "បានអាន" },
+};
+
+const NOTIF_TYPE_LABELS = {
+  SYSTEM_ALERT: { en: "System Alert", km: "ដំណឹងប្រព័ន្ធ" },
+  PAYMENT_PENDING: { en: "Payment Pending", km: "រង់ចាំការទូទាត់" },
+  PAYMENT_CONFIRMED: { en: "Payment Confirmed", km: "បានបញ្ជាក់ការទូទាត់" },
+  INVITATION_REVIEW: { en: "Invitation Review", km: "ត្រួតពិនិត្យធៀប" },
+  RSVP_UPDATE: { en: "RSVP Update", km: "បច្ចុប្បន្នភាព RSVP" },
+};
 
 const EMPTY_FORM = {
   audienceMode: "USER", // "USER" | "BROADCAST"
@@ -171,13 +190,13 @@ export default function AdminNotificationsPage() {
   const statusTabs = useMemo(
     () => [
       { key: "ALL", label: t("notifications.filterAll", "All Statuses") },
-      { key: "PENDING", label: "PENDING" },
-      { key: "SENT", label: "SENT" },
-      { key: "DELIVERED", label: "DELIVERED" },
-      { key: "FAILED", label: "FAILED" },
-      { key: "READ", label: "READ" },
+      { key: "PENDING", label: en ? "Pending" : "កំពុងរង់ចាំ" },
+      { key: "SENT", label: en ? "Sent" : "បានផ្ញើ" },
+      { key: "DELIVERED", label: en ? "Delivered" : "បានដល់ដៃ" },
+      { key: "FAILED", label: en ? "Failed" : "បរាជ័យ" },
+      { key: "READ", label: en ? "Read" : "បានអាន" },
     ],
-    [t]
+    [en, t]
   );
 
   return (
@@ -280,7 +299,11 @@ export default function AdminNotificationsPage() {
                       #{item.id}
                     </td>
                     <td data-label={t("notifications.colType", "Type")}>
-                      <StatusBadge status={item.type} tone="gray" label={item.type} />
+                      <StatusBadge
+                        status={item.type}
+                        tone="gray"
+                        label={NOTIF_TYPE_LABELS[item.type]?.[en ? "en" : "km"] || item.type}
+                      />
                     </td>
                     <td data-label={t("notifications.colChannel", "Channel")} className="text-xs font-medium text-[var(--ka-text)]">
                       {item.channel}
@@ -321,6 +344,7 @@ export default function AdminNotificationsPage() {
                         <StatusBadge
                           status={item.status}
                           tone={item.status === "SENT" ? "info" : undefined}
+                          label={NOTIF_STATUS_LABELS[item.status]?.[en ? "en" : "km"] || item.status}
                         />
                         {item.errorMessage && (
                           <div className="text-[11px] text-[var(--ui-theme-danger)] font-mono">
@@ -340,6 +364,8 @@ export default function AdminNotificationsPage() {
         )}
         </section>
       </div>
+
+      <AdminDeviceReadinessCard />
 
       <AdminModal
         open={showComposerModal}

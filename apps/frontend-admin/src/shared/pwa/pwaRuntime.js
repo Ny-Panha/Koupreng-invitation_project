@@ -21,6 +21,87 @@ export function isIosSafari() {
   return /safari/i.test(ua) && !isThirdPartyIosBrowser;
 }
 
+export function getDeviceCapabilities() {
+  if (typeof window === 'undefined') {
+    return {
+      standalone: false,
+      iosSafari: false,
+      notificationSupported: false,
+      pushSupported: false,
+      notificationPermission: 'unsupported',
+      serviceWorkerSupported: false,
+      shareSupported: false,
+    };
+  }
+  const notificationSupported = typeof Notification !== 'undefined';
+  const serviceWorkerSupported = typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
+  const pushSupported = serviceWorkerSupported && 'PushManager' in window && notificationSupported;
+  return {
+    standalone: isStandaloneMode(),
+    iosSafari: isIosSafari(),
+    notificationSupported,
+    pushSupported,
+    notificationPermission: notificationSupported ? Notification.permission : 'unsupported',
+    serviceWorkerSupported,
+    shareSupported: typeof navigator !== 'undefined' && typeof navigator.share === 'function',
+  };
+}
+
+export function useVisualViewportKeyboard() {
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return undefined;
+    const root = document.documentElement;
+    const isTextEntry = (el) => {
+      if (!el || el.nodeType !== 1) return false;
+      const tag = el.tagName;
+      if (tag === 'TEXTAREA') return true;
+      if (el.isContentEditable) return true;
+      if (tag === 'INPUT') {
+        const type = (el.getAttribute('type') || 'text').toLowerCase();
+        return !['checkbox', 'radio', 'file', 'button', 'submit', 'reset', 'range', 'color', 'hidden'].includes(type);
+      }
+      return false;
+    };
+
+    const update = () => {
+      const vv = window.visualViewport;
+      const coarse = Boolean(
+        window.matchMedia?.('(pointer: coarse)')?.matches ||
+        window.matchMedia?.('(any-pointer: coarse)')?.matches ||
+        (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0 && window.innerWidth <= 900)
+      );
+      const activeIsText = isTextEntry(document.activeElement);
+      const heightDelta = vv ? Math.max(0, window.innerHeight - vv.height - (vv.offsetTop || 0)) : 0;
+      // Treat as virtual keyboard when viewport meaningfully shrinks OR a touch-viewport text field is focused.
+      const keyboardVisible = heightDelta >= 120 || (coarse && activeIsText);
+      if (keyboardVisible && activeIsText) {
+        root.dataset.keyboardOpen = 'true';
+        root.style.setProperty('--ui-keyboard-offset', `${Math.round(heightDelta)}px`);
+      } else {
+        delete root.dataset.keyboardOpen;
+        root.style.setProperty('--ui-keyboard-offset', '0px');
+      }
+    };
+
+    window.visualViewport?.addEventListener('resize', update);
+    window.visualViewport?.addEventListener('scroll', update);
+    window.addEventListener('orientationchange', update);
+    document.addEventListener('focusin', update);
+    document.addEventListener('focusout', update);
+    update();
+
+    return () => {
+      window.visualViewport?.removeEventListener('resize', update);
+      window.visualViewport?.removeEventListener('scroll', update);
+      window.removeEventListener('orientationchange', update);
+      document.removeEventListener('focusin', update);
+      document.removeEventListener('focusout', update);
+      delete root.dataset.keyboardOpen;
+      root.style.setProperty('--ui-keyboard-offset', '0px');
+    };
+  }, []);
+}
+
 export function createPwaController({ appId, swUrl, scope = '/' }) {
   const dismissKey = `koupreng.${appId}.pwaInstallDismissedAt`;
   let registration = null;
@@ -39,6 +120,8 @@ export function createPwaController({ appId, swUrl, scope = '/' }) {
     updateReady: false,
     installing: false,
     dismissed: false,
+    swReady: false,
+    checkingUpdate: false,
   };
 
   try {
@@ -111,6 +194,8 @@ export function createPwaController({ appId, swUrl, scope = '/' }) {
       try {
         const hadController = Boolean(navigator.serviceWorker.controller);
         registration = await navigator.serviceWorker.register(swUrl, { scope, updateViaCache: 'none' });
+        state.swReady = Boolean(registration.active || registration.installing || registration.waiting);
+        emit();
         if (registration.waiting && navigator.serviceWorker.controller) {
           attachWaiting(registration.waiting);
         }
@@ -193,7 +278,27 @@ export function createPwaController({ appId, swUrl, scope = '/' }) {
     return () => listeners.delete(cb);
   }
 
-  return { init, subscribe, applyUpdate, dismissUpdate, promptInstall, dismissInstall };
+  async function checkForUpdates() {
+    if (!registration) return false;
+    state.checkingUpdate = true;
+    emit();
+    try {
+      await registration.update();
+      state.checkingUpdate = false;
+      if (registration.waiting && navigator.serviceWorker?.controller) {
+        attachWaiting(registration.waiting);
+      } else {
+        emit();
+      }
+      return true;
+    } catch {
+      state.checkingUpdate = false;
+      emit();
+      return false;
+    }
+  }
+
+  return { init, subscribe, applyUpdate, dismissUpdate, promptInstall, dismissInstall, checkForUpdates };
 }
 
 export function usePwaController(controller) {
@@ -212,6 +317,7 @@ export function usePwaController(controller) {
   const dismissUpdate = useCallback(() => controller.dismissUpdate(), [controller]);
   const promptInstall = useCallback(() => controller.promptInstall(), [controller]);
   const dismissInstall = useCallback(() => controller.dismissInstall(), [controller]);
+  const checkForUpdates = useCallback(() => controller.checkForUpdates(), [controller]);
 
   return {
     ...(snapshot || {
@@ -223,10 +329,13 @@ export function usePwaController(controller) {
       updateReady: false,
       installing: false,
       dismissed: false,
+      swReady: false,
+      checkingUpdate: false,
     }),
     applyUpdate,
     dismissUpdate,
     promptInstall,
     dismissInstall,
+    checkForUpdates,
   };
 }
