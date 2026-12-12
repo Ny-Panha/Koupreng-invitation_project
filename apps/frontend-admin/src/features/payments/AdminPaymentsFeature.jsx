@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   AlertTriangle,
@@ -23,10 +23,14 @@ import {
 } from "../../shared/ui";
 import { RefreshStatus } from "../../shared/ui/AdminSkeleton";
 import { useResource, useToast } from "../../shared/hooks";
-import { formatDate, formatDateTime, formatMoney } from "../../shared/utils";
+import { formatDate, formatDateTime } from "../../shared/utils";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import adminManagementService from "../../shared/api/adminService";
+import AdminPaymentProviders from "./AdminPaymentProviders";
+import AdminPaymentOperations from "./AdminPaymentOperations";
 import "./payments-workspace.css";
+
+const PAGE_SIZE = 25;
 
 const emptyBankRecord = {
   reference: "",
@@ -46,6 +50,13 @@ function money(amount, currency = "USD") {
     return `KHR ${Math.round(num).toLocaleString("en-US")}`;
   }
   return `${code} ${num.toFixed(2)}`;
+}
+
+function minorUnits(amount, currency) {
+  const match = String(amount ?? "").match(/^(\d+)(?:\.(\d{1,2}0*))?$/);
+  if (!match) return 0n;
+  if (currency === "KHR") return /^0*$/.test(match[2] || "") ? BigInt(match[1]) : 0n;
+  return BigInt(match[1]) * 100n + BigInt((match[2] || "").slice(0, 2).padEnd(2, "0"));
 }
 
 function escapeCsvCell(value) {
@@ -81,6 +92,13 @@ export default function AdminPaymentsPage() {
 
   const [query, setQuery] = useState(initialQuery);
   const [statusFilter, setStatusFilter] = useState(initialStatus);
+  const [currencyFilter, setCurrencyFilter] = useState("");
+  const [purposeFilter, setPurposeFilter] = useState("");
+  const [providerFilter, setProviderFilter] = useState("");
+  const [createdFrom, setCreatedFrom] = useState("");
+  const [createdThrough, setCreatedThrough] = useState("");
+  const [page, setPage] = useState(0);
+  const evidenceGeneration = useRef(0);
 
   // Side-by-side reconciliation drawer state
   const [inspectingOrder, setInspectingOrder] = useState(null);
@@ -117,15 +135,18 @@ export default function AdminPaymentsPage() {
 
   const handleStatusChange = (nextStatus) => {
     setStatusFilter(nextStatus);
+    setPage(0);
     syncFilterUrl(nextStatus, query);
   };
 
   const handleQueryChange = (nextQuery) => {
     setQuery(nextQuery);
+    setPage(0);
     syncFilterUrl(statusFilter, nextQuery);
   };
 
   const openReconciliationDrawer = async (payment) => {
+    const generation = ++evidenceGeneration.current;
     setInspectingOrder(payment);
     if (typeof adminManagementService.paymentEvidence !== "function") {
       setEvidenceState({ loading: false, error: "", data: null });
@@ -134,8 +155,10 @@ export default function AdminPaymentsPage() {
     setEvidenceState({ loading: true, error: "", data: null });
     try {
       const res = await adminManagementService.paymentEvidence(payment.orderCode);
+      if (evidenceGeneration.current !== generation) return;
       setEvidenceState({ loading: false, error: "", data: res });
     } catch (err) {
+      if (evidenceGeneration.current !== generation) return;
       setEvidenceState({
         loading: false,
         error: err?.message || copy("Could not load detailed evidence", "មិនអាចផ្ទុកភស្តុតាងលម្អិតបានទេ"),
@@ -203,6 +226,12 @@ export default function AdminPaymentsPage() {
   const payments = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (data || []).filter((payment) => {
+      if (currencyFilter && payment.currency !== currencyFilter) return false;
+      if (purposeFilter && payment.itemType !== purposeFilter) return false;
+      if (providerFilter && payment.provider !== providerFilter) return false;
+      const createdAt = payment.createdAt?.slice(0, 10);
+      if (createdFrom && (!createdAt || createdAt < createdFrom)) return false;
+      if (createdThrough && (!createdAt || createdAt > createdThrough)) return false;
       if (statusFilter === "PENDING") {
         const isPending = String(payment.status || "").includes("PENDING") || payment.status === "REVIEW_REQUIRED";
         if (!isPending) return false;
@@ -230,12 +259,20 @@ export default function AdminPaymentsPage() {
         .filter(Boolean)
         .some((value) => String(value).toLowerCase().includes(q));
     });
-  }, [data, query, statusFilter]);
+  }, [data, query, statusFilter, currencyFilter, purposeFilter, providerFilter, createdFrom, createdThrough]);
+  const providers = [...new Set((data || []).map((payment) => payment.provider).filter(Boolean))].sort();
+  const totalPages = Math.max(1, Math.ceil(payments.length / PAGE_SIZE));
+  const shownPage = Math.min(page, totalPages - 1);
+  const displayedPayments = payments.slice(shownPage * PAGE_SIZE, (shownPage + 1) * PAGE_SIZE);
+  const applyFilter = (setter) => (event) => {
+    setter(event.target.value);
+    setPage(0);
+  };
 
   const totals = useMemo(() => {
     const rows = data || [];
-    let paidUsd = 0;
-    let paidKhr = 0;
+    let paidUsd = 0n;
+    let paidKhr = 0n;
     let pendingCount = 0;
     let paidCount = 0;
     let failedCount = 0;
@@ -245,11 +282,9 @@ export default function AdminPaymentsPage() {
       const status = String(row.status || "").toUpperCase();
       if (status === "PAID") {
         paidCount += 1;
-        const val = Number(row.paidAmount ?? row.amount ?? 0);
-        if (!Number.isNaN(val)) {
-          if (String(row.currency || "USD").toUpperCase() === "KHR") paidKhr += val;
-          else paidUsd += val;
-        }
+        const amount = row.paidAmount ?? row.amount;
+        if (row.currency === "KHR") paidKhr += minorUnits(amount, "KHR");
+        if (row.currency === "USD") paidUsd += minorUnits(amount, "USD");
       } else if (status.includes("PENDING") || status === "REVIEW_REQUIRED") {
         pendingCount += 1;
       } else if (["FAILED", "REJECTED", "CANCELLED", "EXPIRED"].includes(status)) {
@@ -323,7 +358,7 @@ export default function AdminPaymentsPage() {
       <RefreshStatus active={refreshing} error={Boolean(error && data)} onRetry={reload} />
 
       <AdminPageHeader
-        title={t("payments.title", "Payments")}
+        title={copy("KoupReng Pay", "ការទូទាត់ KoupReng Pay")}
         actions={
           <>
             <button type="button" className="btn btn-ghost btn-sm" onClick={exportCsv} disabled={payments.length === 0}>
@@ -347,11 +382,11 @@ export default function AdminPaymentsPage() {
         <dl>
           <div>
             <dt>USD</dt>
-            <dd>{data ? formatMoney(totals.paidUsd, "USD") : "—"}</dd>
+            <dd>{data ? `$${(totals.paidUsd / 100n).toLocaleString("en-US")}.${String(totals.paidUsd % 100n).padStart(2, "0")}` : "—"}</dd>
           </div>
           <div>
             <dt>KHR</dt>
-            <dd>{data ? <>{Math.round(Number(totals.paidKhr || 0)).toLocaleString("en-US")} <span style={{ fontFamily: "var(--font-sans)" }}>៛</span></> : "—"}</dd>
+            <dd>{data ? <>{totals.paidKhr.toLocaleString("en-US")} <span style={{ fontFamily: "var(--font-sans)" }}>៛</span></> : "—"}</dd>
           </div>
         </dl>
       </section>
@@ -372,6 +407,9 @@ export default function AdminPaymentsPage() {
       </section>
       </div>
 
+      {adminManagementService.paymentProviderHealth && <AdminPaymentProviders />}
+      {adminManagementService.paymentReconciliationQueue && adminManagementService.paymentWebhookDeliveries && <AdminPaymentOperations />}
+
       <section className="card space-y-4">
         <div className="toolbar flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <h2>{copy("Matching transactions", "ប្រតិបត្តិការដែលត្រូវគ្នា")}</h2>
@@ -383,6 +421,22 @@ export default function AdminPaymentsPage() {
               placeholder={t("payments.searchPlaceholder", "Search payments...")}
             />
           </div>
+        </div>
+        <div className="payment-filters" role="group" aria-label={copy("Payment filters", "តម្រងការទូទាត់")}>
+          <label>{copy("Currency", "រូបិយប័ណ្ណ")}<select value={currencyFilter} onChange={applyFilter(setCurrencyFilter)}>
+            <option value="">{copy("All currencies", "រូបិយប័ណ្ណទាំងអស់")}</option><option>USD</option><option>KHR</option>
+          </select></label>
+          <label>{copy("Purpose", "គោលបំណង")}<select value={purposeFilter} onChange={applyFilter(setPurposeFilter)}>
+            <option value="">{copy("All purposes", "គោលបំណងទាំងអស់")}</option>
+            <option value="SUBSCRIPTION">{copy("Subscription", "ការជាវកញ្ចប់")}</option>
+            <option value="TEMPLATE">{copy("Template", "គំរូធៀបអញ្ជើញ")}</option>
+          </select></label>
+          <label>{copy("Provider", "អ្នកផ្ដល់សេវា")}<select value={providerFilter} onChange={applyFilter(setProviderFilter)}>
+            <option value="">{copy("All providers", "អ្នកផ្ដល់សេវាទាំងអស់")}</option>
+            {providers.map((provider) => <option key={provider}>{provider}</option>)}
+          </select></label>
+          <label>{copy("Created from (UTC)", "បង្កើតចាប់ពី (UTC)")}<input type="date" value={createdFrom} max={createdThrough || undefined} onChange={applyFilter(setCreatedFrom)} /></label>
+          <label>{copy("Created through (UTC)", "បង្កើតរហូតដល់ (UTC)")}<input type="date" value={createdThrough} min={createdFrom || undefined} onChange={applyFilter(setCreatedThrough)} /></label>
         </div>
 
         {loading ? (
@@ -409,7 +463,7 @@ export default function AdminPaymentsPage() {
                 </tr>
               </thead>
               <tbody>
-                {payments.map((payment) => {
+                {displayedPayments.map((payment) => {
                   const settleable = isSettleable(payment.status);
                   return (
                     <tr key={payment.orderCode}>
@@ -485,12 +539,17 @@ export default function AdminPaymentsPage() {
             </table>
           </div>
         )}
+        {totalPages > 1 && <nav className="payment-pages" aria-label={copy("Payment order pages", "ទំព័របញ្ជាទិញ")}>
+          <button type="button" className="btn btn-ghost" disabled={shownPage === 0} onClick={() => setPage(shownPage - 1)}>{copy("Previous", "មុន")}</button>
+          <span aria-live="polite">{copy("Page", "ទំព័រ")} {shownPage + 1} / {totalPages}</span>
+          <button type="button" className="btn btn-ghost" disabled={shownPage === totalPages - 1} onClick={() => setPage(shownPage + 1)}>{copy("Next", "បន្ទាប់")}</button>
+        </nav>}
       </section>
 
       {/* Side-by-side Payment Reconciliation & Evidence Drawer */}
       <DetailDrawer
         open={Boolean(inspectingOrder)}
-        onClose={() => setInspectingOrder(null)}
+        onClose={() => { evidenceGeneration.current += 1; setInspectingOrder(null); }}
         title={inspectingOrder ? `${copy("Reconcile", "ផ្ទៀងផ្ទាត់")} · ${inspectingOrder.orderCode}` : ""}
         subtitle={
           inspectingOrder

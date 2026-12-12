@@ -7,6 +7,7 @@ import "../enterprise/EnterprisePages.css";
 import paymentService from "./paymentService";
 import { Pagination, SearchInput, StatusBadge } from "@/shared/ui";
 import { packagePrice } from "../marketing/model/packagePresentation";
+import { isHostedPayment } from "./hostedPayment";
 
 function money(amount, currency, lang) {
     return packagePrice({ price: amount, currency }, lang) || (lang === "en" ? "Amount unavailable" : "មិនមានចំនួនទឹកប្រាក់");
@@ -44,7 +45,7 @@ export default function PaymentHistoryPage() {
     const visiblePayments = payments.filter(payment => !search.trim() || `${payment.orderCode} ${payment.templateName || payment.packageName || ""}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())).filter((payment) => {
         if (statusFilter === "ALL") return true;
         if (statusFilter === "PAID") return payment.status === "PAID";
-        if (statusFilter === "PENDING") return ["PENDING", "CREATED", "QR_CREATED", "CHECKOUT_CREATED", "PAID_PENDING_REVIEW", "CONFIRMED"].includes(payment.status);
+        if (statusFilter === "PENDING") return ["PENDING", "PENDING_PAYMENT", "CREATED", "QR_CREATED", "CHECKOUT_CREATED", "PAID_PENDING_REVIEW", "REVIEW_REQUIRED", "CONFIRMED"].includes(payment.status);
         return ["FAILED", "CANCELLED", "EXPIRED", "REJECTED"].includes(payment.status);
     });
 
@@ -90,7 +91,13 @@ export default function PaymentHistoryPage() {
                                 <tr><th>{uiCopy("ការបញ្ជាទិញ", "Order")}</th><th>{uiCopy("មុខទំនិញ", "Item")}</th><th>{uiCopy("ស្ថានភាព", "Status")}</th><th>{uiCopy("ចំនួនទឹកប្រាក់", "Amount")}</th><th>{uiCopy("បានបង្កើត", "Created")}</th><th></th></tr>
                             </thead>
                             <tbody>
-                                {visible.map((payment) => (
+                                {visible.map((payment) => {
+                                  const code = encodeURIComponent(payment.orderCode);
+                                  const showOrder = isHostedPayment(payment) && payment.status !== "PAID";
+                                  const target = showOrder
+                                    ? payment.itemType === "SUBSCRIPTION" ? `/app/packages?order=${code}` : `/payments/${code}/status`
+                                    : `/app/payments/${code}`;
+                                  return (
                                     <tr key={payment.orderCode}>
                                         <td data-label={uiCopy("ការបញ្ជាទិញ", "Order")}>{payment.orderCode}</td>
                                         <td data-label={uiCopy("មុខទំនិញ", "Item")}>
@@ -100,9 +107,10 @@ export default function PaymentHistoryPage() {
                                         <td data-label={uiCopy("ស្ថានភាព", "Status")}><StatusBadge status={payment.status} /></td>
                                         <td data-label={uiCopy("ចំនួនទឹកប្រាក់", "Amount")}>{money(payment.paidAmount ?? payment.amount, payment.currency, uiCopy("km", "en"))}</td>
                                         <td data-label={uiCopy("បានបង្កើត", "Created")}>{dateTime(payment.createdAt, uiCopy("km", "en"))}</td>
-                                        <td><Link className="enterprise-btn secondary" to={`/dashboard/payments/${payment.orderCode}`}>{uiCopy("បង្កាន់ដៃ", "Receipt")}</Link></td>
+                                        <td><Link className="enterprise-btn secondary" to={target}>{showOrder ? uiCopy("មើលការទូទាត់", "View payment") : uiCopy("បង្កាន់ដៃ", "Receipt")}</Link></td>
                                     </tr>
-                                ))}
+                                  );
+                                })}
                             </tbody>
                         </table>
                     </div>

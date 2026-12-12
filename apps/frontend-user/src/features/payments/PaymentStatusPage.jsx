@@ -1,5 +1,5 @@
 import { PageSkeleton, LoadingRegion } from '@/shared/ui/LoadingState';
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { IoArrowBackOutline, IoSparkles, IoShieldCheckmarkOutline } from "react-icons/io5";
 import PaymentQrCard from "./PaymentQrCard";
@@ -9,6 +9,73 @@ import heroBg from "../../assets/icons/background.webp";
 import "./PaymentPages.css";
 import { packagePrice } from "../marketing/model/packagePresentation";
 import { useLanguageStore } from '@/stores/useLanguageStore';
+import { templateUsePath } from "../templates/model/templateIdentity";
+import HostedPaymentPanel from "./HostedPaymentPanel";
+import { hostedPaymentStage, isHostedPayment } from "./hostedPayment";
+
+function HostedTemplateStatus({ order, onStatusChange, en }) {
+  const [checking, setChecking] = useState(false);
+  const [requestingReview, setRequestingReview] = useState(false);
+  const [hasConnectionError, setHasConnectionError] = useState(false);
+  const inFlight = useRef(false);
+  const { orderCode } = order;
+  const refreshStatus = useCallback(async (requestReview = false) => {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    if (requestReview) setRequestingReview(true);
+    else setChecking(true);
+    try {
+      if (requestReview) await paymentService.claimPayment(orderCode);
+      const latest = await paymentService.getTemplateOrder(orderCode);
+      if (latest?.orderCode !== orderCode || !latest.status || !isHostedPayment(latest)) throw new Error("Invalid checkout response");
+      onStatusChange((current) => current?.orderCode === orderCode && current.status !== "PAID" &&
+        (current.status !== "CANCELLED" || latest.status === "PAID") ? latest : current);
+      setHasConnectionError(false);
+    } catch {
+      setHasConnectionError(true);
+    } finally {
+      inFlight.current = false;
+      setRequestingReview(false);
+      setChecking(false);
+    }
+  }, [orderCode, onStatusChange]);
+
+  useEffect(() => {
+    if (!["pending", "review", "verifying"].includes(hostedPaymentStage(order.status))) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible" && navigator.onLine) void refreshStatus();
+    }, 12000);
+    return () => window.clearInterval(timer);
+  }, [order.status, refreshStatus]);
+
+  const cancelCheckout = async () => {
+    const latest = await paymentService.cancelCheckout(orderCode);
+    if (latest?.orderCode !== orderCode || latest.status !== "CANCELLED") throw new Error("Checkout closure unavailable");
+    onStatusChange((current) => current?.orderCode === orderCode && current.status !== "PAID"
+      ? { ...current, status: latest.status, checkoutUrl: null, paymentLink: null } : current);
+  };
+
+  return <main className="kp-hosted-page">
+    <nav className="kp-hosted-page-nav" aria-label={en ? "Checkout navigation" : "ជម្រើសការទូទាត់"}>
+      <Link to="/templates/browse"><IoArrowBackOutline aria-hidden="true" />{en ? "Back to templates" : "ត្រឡប់ទៅមើលគំរូ"}</Link>
+      <Link to="/app/payments">{en ? "Payment history" : "ប្រវត្តិការទូទាត់"}</Link>
+    </nav>
+    <HostedPaymentPanel
+      order={order}
+      title={order.templateName || (en ? "Template payment" : "ការទូទាត់គំរូ")}
+      status={order.status}
+      checking={checking || requestingReview}
+      hasConnectionError={hasConnectionError}
+      onRefresh={() => refreshStatus()}
+      onRequestReview={() => refreshStatus(true)}
+      requestingReview={requestingReview}
+      onCancel={cancelCheckout}
+      paidAction={order.templateId && <Link className="kp-hosted-button" to={templateUsePath(order.templateId, true)}>
+        {en ? "Use template" : "ប្រើគំរូនេះ"}
+      </Link>}
+    />
+  </main>;
+}
 
 export default function PaymentStatusPage() {
   const en = useLanguageStore(state => state.lang) === 'en';
@@ -67,6 +134,10 @@ export default function PaymentStatusPage() {
       active = false;
     };
   }, [orderCode]);
+
+  if (isHostedPayment(order) && order.orderCode === orderCode) {
+    return <HostedTemplateStatus key={orderCode} order={order} onStatusChange={setOrder} en={en} />;
+  }
 
   return (
     <div className="checkout-theme-wrapper">

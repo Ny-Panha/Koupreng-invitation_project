@@ -5,6 +5,10 @@ function unwrap(response) {
 }
 
 export const paymentsApi = {
+  capabilities: () => api.get("/v1/payments/capabilities").then(unwrap),
+  checkout: (payload, idempotencyKey) =>
+    api.post("/v1/payments/checkout", payload, { headers: { "Idempotency-Key": idempotencyKey } }).then(unwrap),
+  cancelCheckout: (orderCode) => api.post(`/v1/payments/${encodeURIComponent(orderCode)}/cancel`).then(unwrap),
   createPaymentOrder: (payload) => api.post("/v1/template-payments/orders", payload).then(unwrap),
   createStaticPaymentOrder: (payload) =>
     api.post("/v1/template-payments/static/create", payload).then(unwrap),
