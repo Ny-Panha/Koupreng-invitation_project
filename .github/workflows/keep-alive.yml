@@ -1,0 +1,22 @@
+name: keep-alive
+
+on:
+  schedule:
+    - cron: "*/14 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Ping Render free services
+        run: |
+          for url in \
+            https://koupreng-backend-wuqg.onrender.com/actuator/health/liveness \
+            https://koupreng-telegram-bot-wuqg.onrender.com/health; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 300 "$url" || true)
+            echo "$url -> $code"
+          done
