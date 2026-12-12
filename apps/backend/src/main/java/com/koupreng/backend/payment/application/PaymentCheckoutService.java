@@ -97,7 +97,7 @@ public class PaymentCheckoutService {
         return List.of(
                 new PaymentProviderCapability(HostedAbaCheckout.PROVIDER, hosted.enabled(), "HOSTED_HANDOFF",
                         hosted.configured(), HostedAbaCheckout.MERCHANT, HostedAbaCheckout.CURRENCY,
-                        false, false, false, true),
+                        false, false, hosted.telegramAutoSettlement(), true),
                 new PaymentProviderCapability(TemplatePaymentOrder.PROVIDER_ABA_PAYWAY_STATIC_TELEGRAM,
                         true, "STATIC_LINK", true, null, "USD", false, false, false, true));
     }
@@ -137,6 +137,6 @@ public class PaymentCheckoutService {
         return new CheckoutResponse(order.getOrderCode(), order.getOrderCode(), order.getProvider(),
                 order.getItemType(), name, order.getAmount().toPlainString(), order.getCurrency(),
                 status == PaymentStatus.PAID_PENDING_REVIEW ? "REVIEW_REQUIRED" : status.name(),
-                HostedAbaCheckout.merchantFor(order.getProvider()), checkout);
+                HostedAbaCheckout.merchantFor(order.getProvider()), order.getPaymentNote(), checkout);
     }
 }

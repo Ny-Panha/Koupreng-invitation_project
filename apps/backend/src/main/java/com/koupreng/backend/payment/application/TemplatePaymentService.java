@@ -287,7 +287,7 @@ public class TemplatePaymentService {
         order.setCurrency(offer.currency());
         order.setPaymentLink(hosted ? hostedCheckout.link() : staticLink);
         order.setCheckoutUrl(order.getPaymentLink());
-        order.setPaymentNote(orderCode);
+        order.setPaymentNote(hosted ? hostedCheckout.paymentNote(orderCode) : orderCode);
         order.setProvider(hosted ? HostedAbaCheckout.PROVIDER : TemplatePaymentOrder.PROVIDER_ABA_PAYWAY_STATIC_TELEGRAM);
         order.setStatus(PaymentStatus.PENDING);
         order.setExpiresAt(Instant.now().plusSeconds(paymentProperties.getOrderExpiryMinutes() * 60));
@@ -468,6 +468,23 @@ public class TemplatePaymentService {
         if (HostedAbaCheckout.PROVIDER.equals(order.getProvider())) {
             throw new ApiException(HttpStatus.CONFLICT, "Hosted ABA orders require official bank record review");
         }
+    }
+
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public boolean settleHostedPayWay(String code,
+            com.koupreng.backend.subscription.application.PayWaySubscriptionAlert alert,
+            com.koupreng.backend.payment.domain.PaymentEvidence evidence, Instant now) {
+        var order = orderRepository.findForUpdateByOrderCode(code).orElse(null);
+        if (order == null || order.getStatus() != PaymentStatus.PENDING
+                || !HostedPayWaySettlement.matches(alert, order.getProvider(), order.getPaymentNote(), order.getAmount(),
+                    order.getCurrency(), order.getCreatedAt(), order.getExpiresAt(), now)) {
+            return false;
+        }
+        evidenceService.claimTrustedPayWayAlert(evidence, code, alert.amount(), alert.currency(), HostedAbaCheckout.MERCHANT);
+        order.setPaywayTransactionId(evidence.getTransactionId());
+        order.setPaywayApprovalCode(evidence.getApprovalCode());
+        markOrderPaid(order, alert.amount(), TemplatePaymentOrder.CONFIRM_SOURCE_TELEGRAM_ABA_ALERT, evidence.getVerifiedBy());
+        return true;
     }
 
     @Transactional

@@ -358,6 +358,27 @@ async def test_original_bank_payment_without_payer_suffix_reaches_manual_review(
 
 
 @pytest.mark.asyncio
+async def test_direct_hosted_template_alert_reaches_reference_verifier(monkeypatch):
+    backend = AsyncMock(return_value={"ok": True, "data": {"status": "PAID"}})
+    monkeypatch.setattr(main, "post_to_backend", backend)
+    monkeypatch.setattr(main, "send_message", AsyncMock(return_value=True))
+    monkeypatch.setattr(main, "ADMIN_BOT_ENABLED", True)
+    reference = "KPR-EVT260529001-" + "A" * 32
+    alert = (
+        "$0.01 paid by DEMO PAYER (*741) on Nov 26, 01:07 PM via ABA PAY at "
+        "DEMO MERCHANT. Trx. ID: 990000000003, APV: 123456. Remark: " + reference
+    )
+    update = message_update(214, alert)
+    update["message"]["chat"]["type"] = "supergroup"
+    await main.telegram_webhook(FakeRequest(update))
+    backend.assert_awaited_once()
+    operation, evidence = backend.call_args.args
+    assert operation == "/api/v1/internal/subscription-payments/payway-alert"
+    assert evidence["remark"] == reference
+    assert evidence["detectedOrderCode"] == "EVT260529001"
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize(("update_type", "chat_type", "operation"), [
     ("message", "supergroup", "payway-alert"),
     ("message", "private", "telegram-detect"),

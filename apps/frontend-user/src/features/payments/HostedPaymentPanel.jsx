@@ -54,6 +54,8 @@ export default function HostedPaymentPanel({
   const expired = stage === "pending" && (expiredDeadline === deadline || remainingSeconds(deadline) === 0);
   const currentStage = expired ? "expired" : stage;
   const paid = currentStage === "paid";
+  const abaReference = currentStage === "pending" && /^KPR-(?:EVT|SUB)/.test(order.paymentNote || "");
+  const reference = abaReference ? order.paymentNote : order.orderCode;
   const amount = packagePrice({ price: order.amount, currency: order.currency }, lang);
   const bankUrl = currentStage === "pending" && amount && hostedPaymentUrl(order);
   const review = ["review", "verifying"].includes(currentStage);
@@ -74,7 +76,7 @@ export default function HostedPaymentPanel({
 
   const copyReference = async () => {
     try {
-      await navigator.clipboard.writeText(order.orderCode);
+      await navigator.clipboard.writeText(reference);
       setCopied(true);
     } catch {
       setCopied(false);
@@ -109,7 +111,7 @@ export default function HostedPaymentPanel({
           <div className="kp-hosted-reference">
             <dt>{copy("លេខកូដបញ្ជាទិញ", "Order reference")}</dt>
             <dd>
-              <bdi>{order.orderCode}</bdi>
+              <bdi>{reference}</bdi>
               <button type="button" className="kp-hosted-copy" onClick={copyReference}>
                 {copied === true ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
                 {copy("ចម្លង", "Copy")}
@@ -134,6 +136,7 @@ export default function HostedPaymentPanel({
         {currentStage === "pending" && (
           <div className="kp-hosted-bank">
             {bankUrl ? <>
+              {abaReference && <p>{copy("ចម្លងលេខយោងខាងលើ ហើយបញ្ចូលវាក្នុងប្រអប់ Remark របស់ ABA។ ប្រសិនបើ ABA មិនបង្ហាញប្រអប់នេះ សូមកុំទូទាត់។", "Paste the reference above into ABA’s Remark field. If ABA does not show that field, stop before paying.")}</p>}
               <p>{copy("ពិនិត្យអ្នកទទួល ចំនួន និងរូបិយប័ណ្ណក្នុង ABA មុនបញ្ជាក់ការទូទាត់។ រក្សាទុកលេខយោងប្រតិបត្តិការរបស់ ABA។", "Check the merchant, amount, and currency in ABA before paying. Keep your ABA transaction reference.")}</p>
               <a className="kp-hosted-button primary" href={bankUrl} target="_blank" rel="noopener noreferrer">
                 {copy("បើក ABA PayWay", "Open ABA PayWay")}<ArrowUpRight size={18} aria-hidden="true" />
@@ -151,7 +154,7 @@ export default function HostedPaymentPanel({
             <button type="button" className="kp-hosted-button" onClick={onRefresh} disabled={checking || !online}>
               <RefreshCw size={16} aria-hidden="true" />{checking ? copy("កំពុងពិនិត្យ…", "Checking…") : copy("ពិនិត្យស្ថានភាព", "Check order status")}
             </button>
-            {currentStage === "pending" && onRequestReview && <button type="button" className="kp-hosted-button" onClick={onRequestReview} disabled={requestingReview || checking || !online}>
+            {currentStage === "pending" && !abaReference && onRequestReview && <button type="button" className="kp-hosted-button" onClick={onRequestReview} disabled={requestingReview || checking || !online}>
               {requestingReview ? copy("កំពុងស្នើពិនិត្យ…", "Requesting review…") : copy("ស្នើពិនិត្យការទូទាត់", "Request payment review")}
             </button>}
           </>}

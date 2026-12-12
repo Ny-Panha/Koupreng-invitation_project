@@ -138,9 +138,11 @@ test("subscription hosted checkout resumes on refresh and shows expired recovery
 test("closing a hosted checkout requires explicit local confirmation", async ({ page }) => {
   await installIdentityFixtures(page, { catalog: [template], lang: "en" });
   await page.route("https://link.payway.com.kh/**", route => route.abort());
-  const code = "KPR-PAY-CLOSE-QA";
+  const code = "EVT261212001";
+  const paymentNote = `KPR-${code}-${"A".repeat(32)}`;
   const order = { orderCode: code, templateId: template.id, templateName: template.name, provider,
-    amount: "15.00", currency: "USD", merchantName: merchant, expiresAt: expiresAt(), checkoutUrl: bankUrl, status: "PENDING" };
+    amount: "15.00", currency: "USD", merchantName: merchant, expiresAt: expiresAt(), checkoutUrl: bankUrl,
+    paymentNote, status: "PENDING" };
   let closures = 0;
   await page.route(`**/api/v1/template-payments/${code}`, route => reply(route, order));
   await page.route(`**/api/v1/payments/${code}/cancel`, route => {
@@ -148,9 +150,14 @@ test("closing a hosted checkout requires explicit local confirmation", async ({ 
     order.status = "CANCELLED";
     return reply(route, { paymentId: code, orderCode: code, status: order.status });
   });
+  await page.setViewportSize({ width: 320, height: 840 });
   await page.goto(`/payments/${code}/status`);
   const hosted = page.locator(".kp-hosted");
   await expect(hosted.getByRole("link", { name: /Open ABA PayWay/ })).toBeVisible();
+  await expect(hosted.getByText(paymentNote)).toBeVisible();
+  await expect(hosted.getByText(/ABA’s Remark field/)).toBeVisible();
+  await expect(hosted.getByRole("button", { name: "Request payment review" })).toHaveCount(0);
+  await hostedAudit(page, hosted, 320);
   await hosted.getByText("Close checkout", { exact: true }).click();
   await expect(hosted.getByText(/ABA controls bank transfers/)).toBeVisible();
   expect(closures).toBe(0);

@@ -7,6 +7,10 @@ import com.koupreng.backend.subscription.api.dto.TelegramDetectSubscriptionPayme
 import com.koupreng.backend.subscription.application.SubscriptionService;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
@@ -14,6 +18,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -35,6 +41,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest(properties = {"app.payment.hosted.enabled=true",
     "app.payment.subscription-payway-telegram-auto-settle-enabled=false",
+    "app.payment.hosted.telegram-auto-settle-enabled=true",
+    "app.payment.admin-secret=isolated-fixture-secret-for-payway-tests",
     "app.payment.telegram-group-ids=-1001", "app.payment.telegram-payment-bot-ids=42"})
 @ActiveProfiles("test")
 @AutoConfigureMockMvc(print = MockMvcPrint.NONE)
@@ -101,12 +109,7 @@ class KouprengPayMySqlTests {
         String admin = login("ADMIN");
         long plan = basicPlan();
         BigDecimal amount = db.queryForObject("SELECT price FROM packages WHERE package_id=?", BigDecimal.class, plan);
-        String fixture = "pay-test-" + UUID.randomUUID();
-        db.update("""
-                INSERT INTO templates (code, name, category, is_premium, status, price, currency, created_at, updated_at)
-                VALUES (?, 'Checkout Test Template', 'TRADITIONAL', true, 'ACTIVE', ?, 'USD', NOW(6), NOW(6))
-                """, fixture, amount);
-        long templateId = db.queryForObject("SELECT template_id FROM templates WHERE code=?", Long.class, fixture);
+        long templateId = fixtureTemplate(amount);
         String template = checkout(templateBuyer, UUID.randomUUID().toString(),
                 Map.of("purpose", "TEMPLATE", "productId", templateId));
         String subscription = checkout(subscriptionBuyer, UUID.randomUUID().toString(), subscription(plan));
@@ -171,13 +174,77 @@ class KouprengPayMySqlTests {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.items[0].outcome").value("REVIEW_REQUIRED"));
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void directTelegramAlertUnlocksOnlyTheOrderWithItsMatchingBankReference(boolean isSubscription) throws Exception {
+        String buyer = login("USER");
+        String samePriceBuyer = login("USER");
+        long plan = basicPlan();
+        Map<String, Object> purchase = isSubscription ? subscription(plan) : Map.of("purpose", "TEMPLATE",
+                "productId", fixtureTemplate(db.queryForObject("SELECT price FROM packages WHERE package_id=?",
+                        BigDecimal.class, plan)));
+        JsonNode first = checkoutBody(buyer, UUID.randomUUID().toString(), purchase);
+        JsonNode other = checkoutBody(samePriceBuyer, UUID.randomUUID().toString(), purchase);
+        String code = first.path("orderCode").asText();
+        String reference = first.path("paymentNote").asText();
+        String amount = first.path("amount").asText();
+        assertThat(reference).startsWith("KPR-" + code);
+        Instant sent = Instant.now();
+        String time = sent.atZone(ZoneId.of("Asia/Phnom_Penh"))
+                .format(DateTimeFormatter.ofPattern("MMM d, h:mm a", Locale.ENGLISH));
+        String transaction = String.valueOf(System.nanoTime() & Long.MAX_VALUE);
+        String raw = "$" + amount + " paid by Payment tester (*247) on " + time + " via ABA PAY at "
+                + HostedAbaCheckout.MERCHANT + ". Trx. ID: " + transaction + ", APV: 123456. Remark: " + reference;
+        Map<String, Object> alert = Map.ofEntries(Map.entry("rawMessage", raw), Map.entry("detectedBy", "isolated-fixture"),
+                Map.entry("telegramChatId", "-1001"), Map.entry("telegramSenderId", "42"),
+                Map.entry("telegramMessageId", transaction), Map.entry("trustedMerchantAlert", true),
+                Map.entry("merchantMessageAt", sent.toString()), Map.entry("detectedOrderCode", code),
+                Map.entry("detectedAmount", amount), Map.entry("detectedCurrency", "USD"),
+                Map.entry("payerAccountLast3", "247"), Map.entry("paywayTransactionId", transaction),
+                Map.entry("paywayApprovalCode", "123456"), Map.entry("remark", reference));
+        String ingest = "/api/v1/internal/subscription-payments/payway-alert";
+        send(post(ingest), null, alert).andExpect(status().isUnauthorized());
+        var conflicting = new HashMap<>(alert);
+        String conflictingTransaction = transaction + "9";
+        conflicting.put("paywayTransactionId", conflictingTransaction);
+        conflicting.put("telegramMessageId", conflictingTransaction);
+        conflicting.put("rawMessage", raw.replace(transaction, conflictingTransaction)
+                .replace(reference, other.path("paymentNote").asText()));
+        send(post(ingest).header("X-ADMIN-PAYMENT-SECRET", "isolated-fixture-secret-for-payway-tests"), null, conflicting)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("REVIEW_REQUIRED"));
+        http.perform(get("/api/v1/payments/{code}/status", code).header("Authorization", buyer))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("PENDING"));
+        send(post(ingest).header("X-ADMIN-PAYMENT-SECRET", "isolated-fixture-secret-for-payway-tests"), null, alert)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("PAID"));
+        send(post(ingest).header("X-ADMIN-PAYMENT-SECRET", "isolated-fixture-secret-for-payway-tests"), null, alert)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("ALREADY_PROCESSED"));
+        http.perform(get("/api/v1/payments/{code}/receipt", code).header("Authorization", buyer))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("PAID"));
+        http.perform(get("/api/v1/payments/{code}/status", other.path("orderCode").asText())
+                        .header("Authorization", samePriceBuyer))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("PENDING"));
+    }
+
+    private long fixtureTemplate(BigDecimal amount) {
+        String fixture = "pay-test-" + UUID.randomUUID();
+        db.update("""
+                INSERT INTO templates (code, name, category, is_premium, status, price, currency, created_at, updated_at)
+                VALUES (?, 'Checkout Test Template', 'TRADITIONAL', true, 'ACTIVE', ?, 'USD', NOW(6), NOW(6))
+                """, fixture, amount);
+        return db.queryForObject("SELECT template_id FROM templates WHERE code=?", Long.class, fixture);
+    }
+
     private String checkout(String buyer, String key, Map<String, Object> input) throws Exception {
+        return checkoutBody(buyer, key, input).path("orderCode").asText();
+    }
+
+    private JsonNode checkoutBody(String buyer, String key, Map<String, Object> input) throws Exception {
         return body(send(post(CHECKOUT).header("Idempotency-Key", key), buyer, input)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.provider").value(HostedAbaCheckout.PROVIDER))
                 .andExpect(jsonPath("$.data.checkout.qrString").doesNotExist())
                 .andExpect(jsonPath("$.data.checkout.checkoutUrl").value("https://link.payway.com.kh/ABAPAYC8600402j")))
-                .at("/data/orderCode").asText();
+                .path("data");
     }
 
     private ResultActions reconcile(String code, String admin, String bankId, BigDecimal amount,

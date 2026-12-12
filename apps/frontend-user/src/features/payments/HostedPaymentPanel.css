@@ -366,3 +366,6 @@
     transition: none;
   }
 }
+.kp-hosted-reference bdi {
+  overflow-wrap: anywhere;
+}

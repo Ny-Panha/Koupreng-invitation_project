@@ -147,6 +147,7 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
             from Subscription s
             where s.paymentStatus = 'PENDING'
               and s.status = 'PENDING_PAYMENT'
+              and (s.provider is null or s.provider <> 'ABA_WEB_CHECKOUT')
               and s.currency = :currency
               and s.amount = :amount
               and s.payerAccountLast3 = :payerAccountLast3

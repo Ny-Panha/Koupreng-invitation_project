@@ -71,6 +71,7 @@ DELIVERED_NOTIFICATION_IDS: OrderedDict[str, None] = OrderedDict()
 PROCESSING_NOTIFICATION_IDS: set[str] = set()
 
 ORDER_CODE_RE = re.compile(r"\b(?:EVT[0-9]{9,10}|SUB[0-9]{10})\b", re.IGNORECASE)
+HOSTED_REFERENCE_RE = re.compile(r"KPR-(EVT[0-9]{9,10}|SUB[0-9]{10})-[A-F0-9]{32}")
 PAYWAY_TRX_RE = re.compile(
     r"\b(?:Transaction|Txn|Trx)\.?[\t ]{0,16}(?:ID|No\.?|Number)[\t ]{0,16}[:#=][\t ]{0,16}"
     r"([A-Za-z0-9_-]{1,100})\b(?![A-Za-z0-9_-])",
@@ -841,7 +842,8 @@ async def handle_detect_message(
         ),
     }
     subscription_payment = not payment.get("orderCode") or payment["orderCode"].startswith("SUB")
-    if subscription_payment:
+    hosted_reference = HOSTED_REFERENCE_RE.fullmatch(payment.get("remark") or "")
+    if subscription_payment or (hosted_reference and direct_payway_alert):
         operation = "payway-alert" if direct_payway_alert else "telegram-detect"
         endpoint = f"/api/v1/internal/subscription-payments/{operation}"
     else:

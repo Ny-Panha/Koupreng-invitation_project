@@ -60,6 +60,11 @@ public class PaymentEvidenceService {
     }
 
     public void claimTrustedPayWayAlert(PaymentEvidence evidence, String orderCode, BigDecimal amount, String currency) {
+        claimTrustedPayWayAlert(evidence, orderCode, amount, currency, properties.getAba().getExpectedMerchant());
+    }
+
+    public void claimTrustedPayWayAlert(PaymentEvidence evidence, String orderCode, BigDecimal amount,
+            String currency, String merchant) {
         if (!evidence.isTrusted() || !"RECEIVED".equals(evidence.getOutcome())) {
             throw new ApiException(HttpStatus.CONFLICT, "PAYMENT_EVIDENCE_CONFLICT",
                     "A new original PayWay merchant alert is required");
@@ -67,7 +72,7 @@ public class PaymentEvidenceService {
         evidence.setVerificationMethod("PAYWAY_TELEGRAM");
         evidence.setVerifiedAt(Instant.now());
         evidence.setVerifiedBy("telegram-bot:" + evidence.getSenderId());
-        evidence.setVerifiedMerchant(properties.getAba().getExpectedMerchant());
+        evidence.setVerifiedMerchant(merchant);
         claim(evidence, orderCode, amount, currency);
     }
 

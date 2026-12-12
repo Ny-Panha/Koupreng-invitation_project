@@ -14,6 +14,7 @@ import java.util.Map;
 import com.koupreng.backend.payment.infrastructure.config.PaymentProperties;
 import com.koupreng.backend.payment.application.PaymentEvidenceService;
 import com.koupreng.backend.payment.application.HostedAbaCheckout;
+import com.koupreng.backend.payment.application.HostedPayWaySettlement;
 import com.koupreng.backend.payment.application.PaymentMilestones;
 import com.koupreng.backend.payment.application.webhook.PaymentWebhookEvent.Type;
 import com.koupreng.backend.payment.domain.PaymentEvidence;
@@ -247,7 +248,7 @@ public class SubscriptionService {
         subscription.setActive(false);
         subscription.setProvider(hosted ? HostedAbaCheckout.PROVIDER : "ABA_PAYWAY_STATIC_TELEGRAM");
         subscription.setPaymentLink(hosted ? hostedCheckout.link() : paymentPlan.paymentUrl());
-        subscription.setPaymentNote(subscription.getOrderCode());
+        subscription.setPaymentNote(hosted ? hostedCheckout.paymentNote(subscription.getOrderCode()) : subscription.getOrderCode());
         subscription.setPayerName(normalizePayerName(request.getPayerName()));
         subscription.setPayerAccountLast3(requireLast3(request.getPayerAccountLast3()));
         subscription.setPaymentExpiresAt(now.plusSeconds(paymentProperties.getOrderExpiryMinutes() * 60L));
@@ -441,7 +442,7 @@ public class SubscriptionService {
         // The fixed checkout does not carry the Koupreng order code. Use the original ABA receipt fields.
         Instant postedAt = request.getMerchantMessageAt();
         var parsed = PayWaySubscriptionAlert.parse(request.getRawMessage(), postedAt, now);
-        if (parsed.isEmpty() || blankToNull(request.getDetectedOrderCode()) != null
+        if (parsed.isEmpty() || parsed.get().reference() != null || blankToNull(request.getDetectedOrderCode()) != null
                 || blankToNull(request.getRemark()) != null) return null;
         var alert = parsed.get();
         String payer = normalizedName(alert.payer());
@@ -474,6 +475,28 @@ public class SubscriptionService {
                 alert.amount(), alert.currency());
         return detectionResponse(selected, SubscriptionPaymentDetectionStatus.PAID,
                 "Subscription payment confirmed from the original PayWay alert.");
+    }
+
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public boolean settleHostedPayWay(String code, PayWaySubscriptionAlert alert, PaymentEvidence evidence, Instant now) {
+        var order = subscriptionRepository.findForUpdateByOrderCode(code).orElse(null);
+        if (order == null || !STATUS_PENDING_PAYMENT.equals(order.getStatus())
+                || !PAYMENT_STATUS_PENDING.equals(order.getPaymentStatus())
+                || !HostedPayWaySettlement.matches(alert, order.getProvider(), order.getPaymentNote(), order.getAmount(),
+                    order.getCurrency(), order.getCreatedAt(), order.getPaymentExpiresAt(), now)
+                || order.getPayerName() == null || !normalizedName(order.getPayerName()).equals(normalizedName(alert.payer()))
+                || !alert.suffix().equals(order.getPayerAccountLast3())) {
+            return false;
+        }
+        evidenceService.claimTrustedPayWayAlert(evidence, code, alert.amount(), alert.currency(), HostedAbaCheckout.MERCHANT);
+        order.setPaywayTransactionId(evidence.getTransactionId());
+        order.setPaywayApprovalCode(evidence.getApprovalCode());
+        activatePaidSubscription(order, alert.amount(), now, CONFIRM_SOURCE_PAYWAY_TELEGRAM, evidence.getVerifiedBy());
+        if (auditLogService != null) {
+            auditLogService.logSystemEvent("HOSTED_PAYWAY_PAYMENT_CONFIRMED", "SUBSCRIPTION", order.getId(),
+                    "Original ABA merchant payment matched to checkout", Map.of("orderCode", code));
+        }
+        return true;
     }
 
     private void requirePendingMatch(

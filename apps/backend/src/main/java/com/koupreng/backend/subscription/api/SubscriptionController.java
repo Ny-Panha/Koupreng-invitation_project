@@ -35,9 +35,12 @@ import java.util.List;
 public class SubscriptionController {
 
     private final SubscriptionService subscriptionService;
+    private final com.koupreng.backend.payment.application.HostedPayWaySettlement hostedSettlement;
 
-    public SubscriptionController(SubscriptionService subscriptionService) {
+    public SubscriptionController(SubscriptionService subscriptionService,
+            com.koupreng.backend.payment.application.HostedPayWaySettlement hostedSettlement) {
         this.subscriptionService = subscriptionService;
+        this.hostedSettlement = hostedSettlement;
     }
 
     @GetMapping("/public/packages")
@@ -122,9 +125,11 @@ public class SubscriptionController {
     public ResponseEntity<ApiResponse<SubscriptionPaymentDetectionResponse>> receivePayWayAlert(
             @Valid @RequestBody TelegramDetectSubscriptionPaymentRequest request
     ) {
+        String hostedOrder = com.koupreng.backend.payment.application.HostedAbaCheckout.orderFromReference(request.getRemark());
         return ResponseEntity.ok(ApiResponse.success(
                 "PayWay alert processed",
-                subscriptionService.reconcileDirectPayWayAlert(request)
+                hostedOrder == null ? subscriptionService.reconcileDirectPayWayAlert(request)
+                        : hostedSettlement.process(hostedOrder, request)
         ));
     }
 

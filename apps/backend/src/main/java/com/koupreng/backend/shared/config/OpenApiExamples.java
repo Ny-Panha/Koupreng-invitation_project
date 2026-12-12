@@ -15,6 +15,13 @@ final class OpenApiExamples {
 
     static List<NamedExample> forRequestType(Class<?> requestType) {
         return switch (requestType.getSimpleName()) {
+            case "CheckoutRequest" -> List.of(
+                    example("template", "Purchase an eligible template at the catalog price", """
+                            {"purpose":"TEMPLATE","productId":123}
+                            """),
+                    example("subscription", "Purchase a subscription with bank payer details", """
+                            {"purpose":"SUBSCRIPTION","productId":2,"payerName":"Sokha Demo","payerAccountLast3":"247"}
+                            """));
             case "Exchange" -> one("telegramMiniSession", "Requires fresh, genuinely signed Telegram initData from the matching bot", """
                     {"initData":"<telegram-signed-init-data>","nonce":"isolated_client_nonce_32_characters_minimum"}
                     """);
