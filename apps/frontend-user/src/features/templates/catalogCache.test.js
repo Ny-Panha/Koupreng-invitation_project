@@ -62,4 +62,18 @@ describe("PERF-002 public catalog cache", () => {
     expect(listener).toHaveBeenCalledTimes(2);
     unsubscribe();
   });
+  it("persists localStorage snapshot for instant stale-while-revalidate peek and clears on invalidate", async () => {
+    const sample = { id: 901, code: "khmer-floral-gold", status: "ACTIVE", price: 0, currency: "USD" };
+    api.get.mockResolvedValueOnce({ data: [sample] });
+    await templateCatalogService.list({ force: true });
+    expect(templateCatalogService.peek("km")).toEqual([{ ...sample, premium: false, isPremium: false }]);
+
+    // Survives in-memory TTL expiry via localStorage snapshot
+    vi.setSystemTime(new Date("2026-10-02T01:00:00Z"));
+    expect(templateCatalogService.peek("km")).toEqual([{ ...sample, premium: false, isPremium: false }]);
+
+    // Cleared when invalidated
+    templateCatalogService.invalidate();
+    expect(templateCatalogService.peek("km")).toBeNull();
+  });
 });

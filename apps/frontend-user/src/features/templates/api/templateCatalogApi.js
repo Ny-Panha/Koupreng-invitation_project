@@ -6,7 +6,47 @@ const catalogCache = new Map();
 const TTL_MS = 30_000;
 const CATALOG_EVENT = "koupreng:template-catalog-invalidated";
 const STORAGE_KEY = "koupreng.templateCatalog.version";
+const SNAPSHOT_PREFIX = "koupreng.templateCatalog.snapshot:";
+const SNAPSHOT_TTL_MS = 24 * 60 * 60 * 1000;
 let lastSeenServerVersion = null;
+
+function readStoredSnapshot(lang) {
+    if (typeof window === "undefined") return null;
+    try {
+        const raw = localStorage.getItem(`${SNAPSHOT_PREFIX}${lang}`);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.items) || !parsed.items.length) return null;
+        if (typeof parsed.savedAt !== "number" || Date.now() - parsed.savedAt > SNAPSHOT_TTL_MS) return null;
+        const items = parsed.items.filter(isPublicCatalogTemplate).map(normalizeTemplate);
+        return items.length ? items : null;
+    } catch {
+        return null;
+    }
+}
+
+function writeStoredSnapshot(lang, items) {
+    if (typeof window === "undefined" || !Array.isArray(items) || !items.length) return;
+    try {
+        localStorage.setItem(`${SNAPSHOT_PREFIX}${lang}`, JSON.stringify({ items, savedAt: Date.now() }));
+    } catch {
+        // Ignore storage quota or private-mode restrictions.
+    }
+}
+
+function clearStoredSnapshots() {
+    if (typeof window === "undefined") return;
+    try {
+        const keys = [];
+        for (let i = 0; i < localStorage.length; i += 1) {
+            const key = localStorage.key(i);
+            if (key && key.startsWith(SNAPSHOT_PREFIX)) keys.push(key);
+        }
+        for (const key of keys) localStorage.removeItem(key);
+    } catch {
+        // Ignore storage restrictions.
+    }
+}
 
 const listeners = new Set();
 
@@ -27,6 +67,7 @@ if (typeof window !== "undefined") {
     window.addEventListener("storage", (event) => {
         if (event.key === STORAGE_KEY) {
             catalogCache.clear();
+            clearStoredSnapshots();
             notifyListeners();
         }
     });
@@ -36,6 +77,7 @@ if (typeof window !== "undefined") {
             channel.addEventListener("message", (event) => {
                 if (event?.data?.type === "CATALOG_INVALIDATED") {
                     catalogCache.clear();
+                    clearStoredSnapshots();
                     notifyListeners();
                 }
             });
@@ -62,6 +104,7 @@ export function subscribeCatalogInvalidation(listener) {
 
 export function broadcastCatalogInvalidation() {
     catalogCache.clear();
+    clearStoredSnapshots();
     lastSeenServerVersion = null;
     if (typeof window !== "undefined") {
         try {
@@ -83,6 +126,13 @@ export function broadcastCatalogInvalidation() {
 }
 
 export const templateCatalogService = {
+    peek: (lang = getStoredLang()) => {
+        const key = lang || getStoredLang();
+        const mem = catalogCache.get(key)?.items;
+        if (Array.isArray(mem) && mem.length) return mem;
+        return readStoredSnapshot(key);
+    },
+
     list: ({ force = false } = {}) => {
         const key = getStoredLang();
         const cached = catalogCache.get(key);
@@ -113,6 +163,7 @@ export const templateCatalogService = {
                 entry.items = items;
                 entry.expiresAt = Date.now() + TTL_MS;
                 entry.pending = null;
+                writeStoredSnapshot(key, items);
                 return items;
             }).catch((error) => {
                 if (catalogCache.get(key) === entry) catalogCache.delete(key);
@@ -162,6 +213,7 @@ export const templateCatalogService = {
         if (nextVersion != null && lastSeenServerVersion != null && nextVersion !== lastSeenServerVersion) {
             lastSeenServerVersion = nextVersion;
             catalogCache.clear();
+            clearStoredSnapshots();
             notifyListeners();
             return true;
         }
@@ -173,6 +225,7 @@ export const templateCatalogService = {
 
     invalidate: () => {
         catalogCache.clear();
+        clearStoredSnapshots();
         lastSeenServerVersion = null;
         notifyListeners();
     },

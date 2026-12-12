@@ -2,9 +2,16 @@ import { useEffect, useState } from "react";
 import { templateService } from "../api/templateService";
 import { templateCatalogService } from "../api/templateCatalogApi";
 
+function readCachedCatalog(lang) {
+  if (typeof templateCatalogService?.peek !== "function") return null;
+  const cached = templateCatalogService.peek(lang);
+  return Array.isArray(cached) && cached.length > 0 ? cached : null;
+}
+
 export function usePublicTemplateCatalog(lang) {
-  const [items, setItems] = useState([]);
-  const [status, setStatus] = useState("loading");
+  const initialCached = readCachedCatalog(lang);
+  const [items, setItems] = useState(() => initialCached || []);
+  const [status, setStatus] = useState(() => (initialCached ? "ready" : "loading"));
   const [revision, setRevision] = useState(0);
 
   useEffect(() => {
@@ -28,13 +35,24 @@ export function usePublicTemplateCatalog(lang) {
 
   useEffect(() => {
     let active = true;
-    setStatus("loading");
+    const cached = revision === 0 ? readCachedCatalog(lang) : null;
+    if (cached) {
+      setItems(cached);
+      setStatus("ready");
+    } else {
+      setStatus("loading");
+    }
     templateService.listPublic({ force: revision > 0 }).then((result) => {
       if (!active) return;
       if (!Array.isArray(result)) throw new Error("Invalid template catalog");
       setItems(result);
       setStatus("ready");
-    }).catch(() => { if (active) { setItems([]); setStatus("error"); } });
+    }).catch(() => {
+      if (active && !cached) {
+        setItems([]);
+        setStatus("error");
+      }
+    });
     return () => { active = false; };
   }, [lang, revision]);
 
