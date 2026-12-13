@@ -251,7 +251,7 @@ self.addEventListener('fetch', (event) => {
 `;
 }
 
-export function kouprengPwaPlugin({ appId, swFilename = 'sw.js', enabled = true, offlineEntry }) {
+export function kouprengPwaPlugin({ appId, swFilename = 'sw.js', enabled = true, offlineEntry, offlineEntries = [] }) {
   let outDir = 'dist';
   let rootDir = process.cwd();
   const offlineAssets = new Set();
@@ -263,15 +263,16 @@ export function kouprengPwaPlugin({ appId, swFilename = 'sw.js', enabled = true,
       rootDir = config.root;
     },
     writeBundle(_, bundle) {
-      if (!enabled || !offlineEntry) return;
+      if (!enabled) return;
       offlineAssets.clear();
-      const sourcePath = path.resolve(rootDir, offlineEntry);
-      const entry = Object.values(bundle).find((item) => item.type === 'chunk' &&
-        item.facadeModuleId && path.normalize(item.facadeModuleId) === sourcePath);
-      if (!entry) throw new Error(`Missing offline entry in the ${appId} build: ${offlineEntry}`);
-
       // Follow static imports only. Protected features stay lazy and require live data.
-      const pending = [entry.fileName];
+      const pending = [offlineEntry, ...offlineEntries].filter(Boolean).map(source => {
+        const sourcePath = path.resolve(rootDir, source);
+        const entry = Object.values(bundle).find(item => item.type === 'chunk'
+          && item.facadeModuleId && path.normalize(item.facadeModuleId) === sourcePath);
+        if (!entry) throw new Error(`Missing offline entry in the ${appId} build: ${source}`);
+        return entry.fileName;
+      });
       for (const filename of pending) {
         const chunk = bundle[filename];
         if (!chunk || chunk.type !== 'chunk' || offlineAssets.has(filename)) continue;

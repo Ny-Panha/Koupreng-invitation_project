@@ -1,19 +1,13 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
 import "./styles/index.css";
-import App from "./app/App.jsx";
-import { preloadDirectEntry } from "./app/routes/lazyRoutePages.js";
+import { readEmbeddedPreviewChannel } from "./shared/preview/previewMessaging";
 
-preloadDirectEntry(location.pathname);
+const params = new URLSearchParams(location.search);
+const studioPreview = params.get('studio') === 'true' && params.get('embed') === 'true'
+  && /^\/templates\/[^/]+\/preview\/?$/.test(location.pathname)
+  && readEmbeddedPreviewChannel()?.origin === location.origin;
 
-// Warm the same lazy module while the catalog route resolves its shared chunks.
-// This does not render a second invitation or run on owner/public invite routes.
-if (location.pathname === '/templates/royal-garden-cinematic') {
-  void import('./features/templates/layouts/RoyalGardenCinematic/RoyalGardenCinematicLayout.jsx').catch(() => {});
+if (studioPreview) {
+  void import('./features/wedding-site/mountStudioPreview.jsx').catch(() => import('./app/mountApp.jsx'));
+} else {
+  void import('./app/mountApp.jsx');
 }
-
-createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
-);

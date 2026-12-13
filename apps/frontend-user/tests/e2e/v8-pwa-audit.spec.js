@@ -161,7 +161,8 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
       const action = install.getByRole('button', { name: 'Install', exact: true });
       await offer('error');
       await action.click();
-      await expect(install).toHaveCount(0);
+      await expect(install.getByRole('status')).toContainText('Installation did not finish.');
+      await expect(action).toHaveCount(0);
       expect(await page.evaluate(() => window.v88PromptCalls)).toBe(1);
       await offer('accepted');
       await action.click();

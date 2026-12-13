@@ -8,7 +8,6 @@ import { useBackendMessages } from "@/shared/i18n/useBackendMessages";
 import { formatTime24toKhmer } from "@/shared/ui/TimePicker";
 import { draftToTemplate } from "../wedding-builder/utils/draftToTemplate";
 import { buildPreviewUrl, createPreviewSession, iframePreviewChannel, isTrustedPreviewMessage, postPreviewMessage } from "@/shared/preview/previewMessaging";
-import { usePreviewSyncRetries } from "@/shared/hooks/usePreviewSyncRetries";
 import { PHONE_PREVIEW } from "@/shared/preview/previewDevices";
 import { useEventWorkspace } from '@/features/events/workspace/EventContext';
 
@@ -89,6 +88,13 @@ function LivePhoneSimulator({ data = {}, eventId, catalogVersion = 0, deviceName
     const [readyPreview, setReadyPreview] = useState("");
     const handshakenPreview = useRef('');
     const [slowPreview, setSlowPreview] = useState("");
+    const attachFrame = useCallback(node => {
+        iframeRef.current = node;
+        if (!node) return;
+        handshakenPreview.current = '';
+        setReadyPreview('');
+        setSlowPreview('');
+    }, []);
     const sendPreview = useCallback((message) => postPreviewMessage(message,
         iframePreviewChannel(iframeRef.current, previewSession)), [previewSession]);
 
@@ -102,7 +108,8 @@ function LivePhoneSimulator({ data = {}, eventId, catalogVersion = 0, deviceName
 
     const templateName = merged?.tpl?.name || merged?.tpl?.style || t("previewTopInfo") || "មើលគំរូធៀបអញ្ជើញ (Live Preview)";
     const templateSlug = merged?.tpl?.code || merged?.tpl?.slug || "";
-    const previewKey = `${templateSlug}:${previewAttempt}`;
+    const frameTemplate = merged?.tpl?.creativeVersionId != null ? 'creative-canvas' : templateSlug;
+    const previewKey = `${frameTemplate}:${templateSlug}:${previewAttempt}`;
     useEffect(() => {
         const timer = setTimeout(() => setSlowPreview(previewKey), 12000);
         return () => clearTimeout(timer);
@@ -206,11 +213,11 @@ function LivePhoneSimulator({ data = {}, eventId, catalogVersion = 0, deviceName
             // ignore
         }
     }, [data, eventId, videoEntitled, templateSlug, sendPreview, merged, previewKey]);
-    const synchronizeLoadedPreview = usePreviewSyncRetries(broadcastSync);
-
     useEffect(() => {
-        broadcastSync();
-    }, [broadcastSync]);
+        if (handshakenPreview.current !== previewKey) return undefined;
+        const frame = requestAnimationFrame(broadcastSync);
+        return () => cancelAnimationFrame(frame);
+    }, [broadcastSync, previewKey]);
 
     const handleSetGate = (shouldOpen) => {
         setIsGateOpen(shouldOpen);
@@ -230,17 +237,16 @@ function LivePhoneSimulator({ data = {}, eventId, catalogVersion = 0, deviceName
                 setIsGateOpen(Boolean(event.data.open ?? event.data.isOpen));
             }
             if (event.data?.type === "PREVIEW_READY") {
+                if (handshakenPreview.current === previewKey) return;
+                performance.mark('koupreng:preview-handshake');
+                if (deferIframe && performance.getEntriesByName('koupreng:preview-open', 'mark').length) {
+                    performance.measure('koupreng:preview-to-handshake', 'koupreng:preview-open', 'koupreng:preview-handshake');
+                }
                 setReadyPreview(previewKey);
                 broadcastSync();
                 sendPreview({ type: 'PREVIEW_EDIT_MODE', open: clickEditing });
-                if (iframeRef.current?.contentWindow && handshakenPreview.current !== previewKey) {
-                    handshakenPreview.current = previewKey;
-                    try {
-                        sendPreview({ type: "TOGGLE_GATE", open: isGateOpen, isOpen: isGateOpen });
-                    } catch {
-                        // The preview may navigate while the gate state is being sent.
-                    }
-                }
+                handshakenPreview.current = previewKey;
+                sendPreview({ type: "TOGGLE_GATE", open: isGateOpen, isOpen: isGateOpen });
             }
             if (event.data?.type === 'EDIT_STUDIO_SECTION' && clickEditing) onEditSection?.(event.data.sectionKey);
             if (event.data?.type === 'PREVIEW_SCENE_STATE') setScene(event.data.data.scene);
@@ -248,10 +254,10 @@ function LivePhoneSimulator({ data = {}, eventId, catalogVersion = 0, deviceName
         };
         window.addEventListener("message", handleMsg);
         return () => window.removeEventListener("message", handleMsg);
-    }, [broadcastSync, isGateOpen, previewSession, sendPreview, previewKey, clickEditing, onEditSection]);
+    }, [broadcastSync, isGateOpen, previewSession, sendPreview, previewKey, clickEditing, onEditSection, deferIframe]);
 
     useEffect(() => {
-        if (!followTarget?.section || !followEdits) return;
+        if (readyPreview !== previewKey || !followTarget?.section || !followEdits) return;
         if (followPaused && !followTarget.deliberate) return;
         if (followTarget.deliberate && followPaused) setFollowPaused(false);
         const meta = getPreviewFollowMeta(followTarget.section, followTarget.fieldKey);
@@ -270,7 +276,7 @@ function LivePhoneSimulator({ data = {}, eventId, catalogVersion = 0, deviceName
             fieldKey: followTarget.fieldKey || undefined,
             open: shouldOpenGate,
         });
-    }, [followTarget, followEdits, followPaused, isGateOpen, sendPreview]);
+    }, [followTarget, followEdits, followPaused, isGateOpen, previewKey, readyPreview, sendPreview]);
 
     // Check if running in headless test environment (Vitest / HappyDOM)
     const isTest = import.meta.env.MODE === "test" || Boolean(globalThis.__vitest_worker__);
@@ -404,21 +410,11 @@ function LivePhoneSimulator({ data = {}, eventId, catalogVersion = 0, deviceName
                     ) : iframeReadyToMount ? (
                         <iframe
                             key={previewKey}
-                            ref={iframeRef}
+                            ref={attachFrame}
                             allow="clipboard-write; clipboard-read; autoplay"
-                            src={buildPreviewUrl(`/templates/${merged?.tpl?.creativeVersionId != null ? "creative-canvas" : templateSlug}/preview?embed=true`, previewSession)}
+                            src={buildPreviewUrl(`/templates/${frameTemplate}/preview?embed=true&studio=true`, previewSession)}
                             className="w-full h-full border-0 bg-zinc-950"
                             title={en ? "Live User Template Preview" : "មើលគំរូសំបុត្រអញ្ជើញផ្ទាល់"}
-                            onLoad={() => {
-                                synchronizeLoadedPreview();
-                                if (iframeRef.current?.contentWindow) {
-                                    try {
-                                        sendPreview({ type: "TOGGLE_GATE", open: isGateOpen, isOpen: isGateOpen });
-                                    } catch {
-                                        // The preview may navigate while the gate state is being sent.
-                                    }
-                                }
-                            }}
                         />
                     ) : null}
                 </div>

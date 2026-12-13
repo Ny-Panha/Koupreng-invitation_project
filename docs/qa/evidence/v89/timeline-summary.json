@@ -1,0 +1,114 @@
+[
+  {
+    "label": "baseline",
+    "browser": "156.0.8078.4",
+    "longTimelineEvents": [
+      {
+        "name": "UpdateLayoutTree",
+        "durationMs": 62
+      },
+      {
+        "name": "UpdateLayoutTree",
+        "durationMs": 75
+      },
+      {
+        "name": "Layout",
+        "durationMs": 61
+      },
+      {
+        "name": "UpdateLayoutTree",
+        "durationMs": 122
+      },
+      {
+        "name": "Layout",
+        "durationMs": 318
+      },
+      {
+        "name": "UpdateLayoutTree",
+        "durationMs": 116
+      },
+      {
+        "name": "UpdateLayoutTree",
+        "durationMs": 133
+      },
+      {
+        "name": "Layout",
+        "durationMs": 70
+      },
+      {
+        "name": "Layout",
+        "durationMs": 105
+      },
+      {
+        "name": "Layout",
+        "durationMs": 51
+      },
+      {
+        "name": "UpdateLayoutTree",
+        "durationMs": 87
+      },
+      {
+        "name": "UpdateLayoutTree",
+        "durationMs": 110
+      },
+      {
+        "name": "Layout",
+        "durationMs": 415
+      },
+      {
+        "name": "Layout",
+        "durationMs": 156
+      },
+      {
+        "name": "Layout",
+        "durationMs": 59
+      },
+      {
+        "name": "Layout",
+        "durationMs": 62
+      }
+    ]
+  },
+  {
+    "label": "optimized",
+    "browser": "156.0.8078.4",
+    "longTimelineEvents": [
+      {
+        "name": "UpdateLayoutTree",
+        "durationMs": 55
+      },
+      {
+        "name": "Layout",
+        "durationMs": 571
+      },
+      {
+        "name": "UpdateLayoutTree",
+        "durationMs": 133
+      },
+      {
+        "name": "UpdateLayoutTree",
+        "durationMs": 249
+      },
+      {
+        "name": "Layout",
+        "durationMs": 131
+      },
+      {
+        "name": "UpdateLayoutTree",
+        "durationMs": 161
+      },
+      {
+        "name": "UpdateLayoutTree",
+        "durationMs": 245
+      },
+      {
+        "name": "Layout",
+        "durationMs": 475
+      },
+      {
+        "name": "Layout",
+        "durationMs": 155
+      }
+    ]
+  }
+]

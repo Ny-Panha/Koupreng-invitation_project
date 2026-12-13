@@ -25,7 +25,7 @@ function AdminPwaStatus({ login }) {
     !pwa.isStandalone &&
     !pwa.installedThisSession &&
     !pwa.dismissed &&
-    (pwa.installPromptReady || pwa.iosEligible);
+    (pwa.installPromptReady || pwa.iosEligible || pwa.installFailed);
 
   if (pwa.isOnline && !pwa.updateReady && !canSuggestInstall && !pwa.connectionRestored) {
     return null;
@@ -90,8 +90,10 @@ function AdminPwaStatus({ login }) {
           <Download size={15} aria-hidden="true" />
           <div className="ka-pwa-copy">
             <strong>{en ? 'Install Koupreng Admin' : 'ដំឡើង Koupreng Admin'}</strong>
-            <span>
-              {pwa.installPromptReady
+            <span role={pwa.installFailed ? 'status' : undefined}>
+              {pwa.installFailed
+                ? (en ? 'Installation did not finish. Open Device Readiness to try again.' : 'ការដំឡើងមិនទាន់បានជោគជ័យ។ សូមចូលផ្នែកស្ថានភាពឧបករណ៍ ដើម្បីសាកម្ដងទៀត។')
+                : pwa.installPromptReady
                 ? (en ? 'Dedicated SILK OS window for approvals & monitoring.' : 'បើកប្រើផ្ទាំងរដ្ឋបាលរហ័សពីអេក្រង់ដើម។')
                 : (en ? 'Safari: tap Share, then "Add to Home Screen".' : 'Safari៖ ចុច Share រួចជ្រើស "Add to Home Screen"។')}
             </span>
@@ -106,7 +108,7 @@ function AdminPwaStatus({ login }) {
               >
                 {en ? (pwa.installing ? 'Installing…' : 'Install') : (pwa.installing ? 'កំពុងដំឡើង…' : 'ដំឡើង')}
               </button>
-            ) : (
+            ) : pwa.iosEligible && !pwa.installFailed && (
               <span className="ka-pwa-ios-badge" aria-hidden="true"><Share size={13} /></span>
             )}
             <button

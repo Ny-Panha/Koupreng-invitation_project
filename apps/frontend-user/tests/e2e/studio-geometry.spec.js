@@ -68,6 +68,63 @@ test("featured event uses a compact horizontal card and actual type filters",asy
   await expect(wedding).toHaveCount(0);
 });
 
+test('a delayed preview receives the latest draft and ignores a sibling message', async ({ page }) => {
+  await fixtures(page, 'en');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  let resume;
+  const delay = new Promise(resolve => { resume = resolve; });
+  await page.route('**/templates/khmer-celestial/preview?*', async route => {
+    await delay;
+    await route.continue();
+  });
+  try {
+    await page.goto('/app/events/101/invitation', { waitUntil: 'domcontentloaded' });
+    const frame = page.locator('.invitation-studio iframe');
+    await expect(frame).toHaveCount(1);
+    const title = page.getByRole('textbox', { name: 'Main Title', exact: true });
+    await title.fill('Previous fixture title');
+    await title.fill('Current fixture title');
+    await frame.evaluate(iframe => {
+      const sessionId = new URL(iframe.src).searchParams.get('previewSession');
+      window.postMessage({ type: 'PREVIEW_READY', sessionId }, location.origin);
+    });
+    await expect(page.locator('.studio-preview-recovery')).toBeVisible();
+    resume();
+    const canvas = frame.contentFrame();
+    await expect(canvas.locator('.kc-root')).toBeVisible();
+    await expect(page.locator('.studio-preview-recovery')).toHaveCount(0);
+    await page.getByRole('tab', { name: 'Full invitation' }).click();
+    await expect(canvas.getByText('Current fixture title', { exact: true }).first()).toBeVisible();
+    await expect(canvas.getByText('Previous fixture title', { exact: true })).toHaveCount(0);
+    await expect(page.locator('.invitation-studio iframe')).toHaveCount(1);
+  } finally {
+    resume();
+  }
+});
+
+test('offline preview retries in place after reconnecting', async ({ page, context }) => {
+  await fixtures(page, 'en');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/app/events/101/invitation');
+  const trigger = page.getByRole('button', { name: 'Preview invitation', exact: true });
+  await expect(trigger).toBeVisible();
+  await context.setOffline(true);
+  try {
+    await trigger.click();
+    const dialog = page.getByRole('dialog', { name: 'Invitation preview' });
+    const retry = dialog.getByRole('button', { name: 'Reload preview' });
+    await expect(retry).toBeVisible({ timeout: 16_000 });
+    await expect(dialog.getByRole('status')).toContainText('Your draft is still in the editor.');
+    await context.setOffline(false);
+    await retry.click();
+    await expect(dialog.locator('iframe')).toHaveCount(1);
+    await expect(dialog.frameLocator('iframe').locator('.kc-root')).toBeVisible();
+    await expect(dialog.locator('.studio-preview-recovery')).toHaveCount(0);
+  } finally {
+    await context.setOffline(false);
+  }
+});
+
 test.describe('Studio preview and notices on touch screens', () => {
   test.use({ hasTouch: true, reducedMotion: 'reduce' });
 

@@ -2,6 +2,7 @@ import { useLocation } from 'react-router-dom';
 import { Download, RefreshCw, Share, Wifi, WifiOff, X } from 'lucide-react';
 import { useLanguageStore } from '@/stores/useLanguageStore';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import { isAuthScreen } from '@/features/auth/model/authScreenPaths';
 import { isPwaSurface, useNotificationBadge, usePwaController, useVisualViewportKeyboard } from './pwaRuntime';
 import { api } from '@/shared/api/httpClient';
 import { userPwaController } from './userPwaController';
@@ -17,6 +18,11 @@ export default function PwaStatusHost() {
   useVisualViewportKeyboard();
 
   const isStudio = /^\/app\/events\/\d+\/invitation(?:\/|$)/.test(pathname);
+  const offlineMessage = isAuthScreen(pathname)
+    ? (en ? 'Reconnect to sign in.' : 'ភ្ជាប់អ៊ីនធឺណិតឡើងវិញ ដើម្បីចូលប្រើកម្មវិធី។')
+    : isStudio
+      ? (en ? 'Keep this editor open. Reconnect to save or publish.' : 'សូមទុកផ្ទាំងកែសម្រួលនេះឱ្យនៅបើក។ ភ្ជាប់អ៊ីនធឺណិតឡើងវិញ ដើម្បីរក្សាទុក ឬផ្សព្វផ្សាយ។')
+      : (en ? 'Saves, payments, tickets & check-in require an internet connection.' : 'ការរក្សាទុក ការទូទាត់ សំបុត្រ QR និងការស្កេនត្រូវការអ៊ីនធឺណិត។');
   useNotificationBadge({ audience: 'user', accountId: enabled && isAuthenticated ? user?.id : null, api });
   const canSuggestInstall =
     isAuthenticated && /^\/app(?:\/|$)/.test(pathname) &&
@@ -24,7 +30,7 @@ export default function PwaStatusHost() {
     !pwa.isStandalone &&
     !pwa.installedThisSession &&
     !pwa.dismissed &&
-    (pwa.installPromptReady || pwa.iosEligible);
+    (pwa.installPromptReady || pwa.iosEligible || pwa.installFailed);
 
   if (!enabled || (pwa.isOnline && !pwa.updateReady && !canSuggestInstall && !pwa.connectionRestored)) {
     return null;
@@ -38,9 +44,7 @@ export default function PwaStatusHost() {
           <div className="kp-pwa-copy" role="status">
             <strong>{pwa.connectionChecked ? (en ? 'Still offline' : 'នៅតែគ្មានអ៊ីនធឺណិត') : (en ? 'Offline mode' : 'គ្មានអ៊ីនធឺណិត')}</strong>
             <span>
-              {en
-                ? 'Saves, payments, tickets & check-in require an internet connection.'
-                : 'ការរក្សាទុក ការទូទាត់ សំបុត្រ QR និងការស្កេនត្រូវការអ៊ីនធឺណិត។'}
+              {offlineMessage}
             </span>
           </div>
           <button
@@ -96,8 +100,10 @@ export default function PwaStatusHost() {
           <Download size={15} aria-hidden="true" />
           <div className="kp-pwa-copy">
             <strong>{en ? 'Install Koupreng' : 'ដំឡើងកម្មវិធីគូព្រេង'}</strong>
-            <span>
-              {pwa.installPromptReady
+            <span role={pwa.installFailed ? 'status' : undefined}>
+              {pwa.installFailed
+                ? (en ? 'Installation did not finish. Open App & Device Readiness to try again.' : 'ការដំឡើងមិនទាន់បានជោគជ័យ។ សូមចូលផ្នែកស្ថានភាពកម្មវិធី និងឧបករណ៍ ដើម្បីសាកម្ដងទៀត។')
+                : pwa.installPromptReady
                 ? (en ? 'Open your event workspace from the home screen.' : 'បើកកន្លែងគ្រប់គ្រងកម្មវិធីពីអេក្រង់ដើម។')
                 : (en ? 'Safari: tap Share, then "Add to Home Screen".' : 'Safari៖ ចុចប៊ូតុង Share រួចជ្រើស "Add to Home Screen"។')}
             </span>
@@ -112,7 +118,7 @@ export default function PwaStatusHost() {
               >
                 {en ? (pwa.installing ? 'Installing…' : 'Install') : (pwa.installing ? 'កំពុងដំឡើង…' : 'ដំឡើង')}
               </button>
-            ) : (
+            ) : pwa.iosEligible && !pwa.installFailed && (
               <span className="kp-pwa-ios-badge" aria-hidden="true"><Share size={13} /></span>
             )}
             <button

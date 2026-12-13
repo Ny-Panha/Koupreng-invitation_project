@@ -37,8 +37,9 @@
 .invitation-studio .pe-workspace-divider { display: none; }
 .invitation-studio .pe-editor-column { display: flex; flex-direction: column; min-width: 0; height: 100%; border: 0; border-radius: 0; background: var(--ui-theme-surface, #fff); color: var(--ui-theme-ink, #1e2824); container-type: inline-size; }
 .invitation-studio .pe-editor-scroll-body { flex: 1; min-height: 0; max-height: none; padding: 16px 18px; overflow-y: auto; scrollbar-width: thin; scroll-behavior: smooth; }
-.invitation-studio .studio-flat-group { padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--ui-theme-border, #ebe5d9); scroll-margin-top: 10px; contain: layout style; content-visibility: auto; contain-intrinsic-size: auto 340px; }
+.invitation-studio .studio-flat-group { padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--ui-theme-border, #ebe5d9); scroll-margin-top: 10px; contain: layout style; }
 .invitation-studio .studio-flat-group:last-child { border-bottom: 0; margin-bottom: 0; }
+.invitation-studio .kp-date--floral { background-image: url('/images/studio/floral-date-sample.webp'); }
 .invitation-studio .studio-flat-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .invitation-studio .studio-flat-group-title { margin: 0; font-size: var(--ui-text-section-title, 15.5px); font-weight: 720; color: var(--ui-theme-ink, #17372d); padding-inline-start: 10px; border-inline-start: 3px solid transparent; transition: border-color 0.16s ease, color 0.16s ease; }
 .invitation-studio .studio-flat-group.is-active-section > .studio-flat-group-head .studio-flat-group-title { border-inline-start-color: var(--ui-theme-gold, #b88c38); color: var(--ui-theme-gold, #715019); }
@@ -260,7 +261,7 @@ html:has(.dash-wrapper--studio), body:has(.dash-wrapper--studio), #root:has(.das
 }
 @media (max-width: 767px) {
   .invitation-studio { padding-bottom: calc(8px + var(--ui-studio-dock-height, calc(56px + env(safe-area-inset-bottom, 0px)))) !important; }
-  .studio-toolbar-actions { position: fixed; z-index: var(--ui-z-dock, 40); bottom: 0; left: 0; right: 0; width: auto; display: flex; justify-content: space-between; gap: 6px; padding: 6px max(10px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); background: var(--ui-surface-glass, var(--ws-canvas, #fbf6ee)); backdrop-filter: blur(14px); border-top: 1px solid var(--ws-border, #e5e0d5); }
+  .studio-toolbar-actions { position: fixed; z-index: var(--ui-z-dock, 40); bottom: 0; left: 0; right: 0; width: auto; display: flex; justify-content: space-between; gap: 6px; padding: 6px max(10px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); background: var(--ui-theme-surface, var(--ws-canvas, #fbf6ee)); border-top: 1px solid var(--ws-border, #e5e0d5); }
   .studio-toolbar-actions .studio-action--save { flex: 1 1 auto; }
   .studio-more-panel { top: auto; bottom: calc(100% + 8px); }
   .studio-save-status { white-space: normal; }

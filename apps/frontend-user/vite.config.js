@@ -16,17 +16,24 @@ function directRoutePreload() {
       handler(html, { bundle }) {
         if (!bundle) return;
         const chunks = Object.values(bundle).filter(item => item.type === 'chunk');
-        const entryAssets = modules => {
-          const selected = chunks.filter(chunk => modules.some(module =>
-            chunk.facadeModuleId?.replaceAll('\\', '/').endsWith(module)));
+        const entryAssets = (modules, includeCore = false) => {
+          const selected = chunks.filter(chunk => {
+            const sources = [chunk.facadeModuleId, ...Object.keys(chunk.modules)].filter(Boolean);
+            return (includeCore && /^assets\/vendor-(react|icons)-/.test(chunk.fileName))
+              || sources.some(source => modules.some(module => source.replaceAll('\\', '/').endsWith(module)));
+          });
           return {
             modules: selected.map(chunk => `/${chunk.fileName}`),
             styles: Array.from(new Set(selected.flatMap(chunk => [...(chunk.viteMetadata?.importedCss || [])])), file => `/${file}`),
           };
         };
         const studio = entryAssets(['/layouts/HostShell.jsx', '/workspace/EventWorkspace.jsx',
-          '/workspace/EventInvitation.jsx', '/invitations/InvitationEditFeature.jsx']);
-        const preview = entryAssets(['/wedding-site/WeddingSite.jsx', '/experience/TemplateExperience.jsx']);
+          '/workspace/EventInvitation.jsx', '/invitations/InvitationEditFeature.jsx',
+          '/invitations/InvitationForm.jsx', '/api/templateCatalogApi.js']);
+        const preview = entryAssets(['/wedding-site/mountStudioPreview.jsx', '/wedding-site/WeddingSite.jsx',
+          '/experience/TemplateExperience.jsx', '/experience/config/templateExperienceContent.js'], true);
+        const app = entryAssets(['/app/mountApp.jsx'], true);
+        const embeddedCelestial = entryAssets(['/KhmerCelestial/KhmerCelestialLayout.jsx']);
         const login = entryAssets(['/components/AuthEntryLayout.jsx', '/pages/auth/LoginPage.jsx']);
         const register = entryAssets(['/components/AuthEntryLayout.jsx', '/pages/auth/RegisterPage.jsx']);
         // Preload the route entry points while the normal bootstrap loads. The
@@ -34,18 +41,21 @@ function directRoutePreload() {
         return html.replace('<!-- koupreng-route-preload -->', `<script>(() => {
           const path = location.pathname;
           const studio = window.parent === window && /^\\/app\\/events\\/\\d+\\/invitation\\/?$/.test(path);
+          const params = new URLSearchParams(location.search);
           const preview = window.parent !== window && /^\\/templates\\/[^/]+\\/preview\\/?$/.test(path)
-            && new URLSearchParams(location.search).get('embed') === 'true';
-          const assets = studio ? ${JSON.stringify(studio)} : preview ? ${JSON.stringify(preview)} : /^\\/login\\/?$/i.test(path) ? ${JSON.stringify(login)} : /^\\/register\\/?$/i.test(path) ? ${JSON.stringify(register)} : null;
-          if (!assets) return;
-          for (const href of assets.modules) {
+            && params.get('embed') === 'true' && params.get('studio') === 'true'
+            && params.get('previewOrigin') === location.origin;
+          const base = preview ? ${JSON.stringify(preview)} : ${JSON.stringify(app)};
+          const route = studio ? ${JSON.stringify(studio)} : /^\\/login\\/?$/i.test(path) ? ${JSON.stringify(login)} : /^\\/register\\/?$/i.test(path) ? ${JSON.stringify(register)} : null;
+          const renderer = preview && /^\\/templates\\/khmer-celestial\\/preview\\/?$/.test(path) ? ${JSON.stringify(embeddedCelestial)} : null;
+          for (const href of new Set([...base.modules, ...(route?.modules || []), ...(renderer?.modules || [])])) {
             const link = document.createElement('link');
             link.rel = 'modulepreload';
             link.href = href;
             link.crossOrigin = 'anonymous';
             document.head.appendChild(link);
           }
-          for (const href of assets.styles) {
+          for (const href of new Set([...base.styles, ...(route?.styles || []), ...(renderer?.styles || [])])) {
             const link = document.createElement('link');
             link.rel = 'preload';
             link.as = 'style';
@@ -106,6 +116,7 @@ export default defineConfig(({ mode }) => {
         swFilename: 'sw.js',
         enabled: mode !== 'telegram',
         offlineEntry: 'src/pages/marketing/HomePage.jsx',
+        offlineEntries: ['src/app/mountApp.jsx'],
       }),
     ],
     envDir,

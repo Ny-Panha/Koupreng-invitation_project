@@ -28,16 +28,12 @@ import { legacyProgram, normalizeProgram } from "../templates/shared/program";
 import StudioSections from "./studio/StudioSections";
 import { useStudioSplit } from './studio/useStudioSplit';
 import { STUDIO_SECTION_LABELS, studioTabForSection, resolveStudioSection } from "./studio/studioNavigation";
-import PreWeddingVideoEditor from "./studio/PreWeddingVideoEditor";
-import EventMenuEditor from "./studio/EventMenuEditor";
 import StudioToolbar from "./studio/StudioToolbar";
 import StudioSharing from "./studio/StudioSharing";
 import PublishReview from "./studio/PublishReview";
 import { publishReadiness } from "./studio/publishReadiness";
 import { createPortal } from "react-dom";
 import StudioAppearance from "./studio/StudioAppearance";
-import InvitationStyleEditor from './studio/InvitationStyleEditor';
-import CinematicIntroEditor from './studio/CinematicIntroEditor';
 import { useStudioPersistence } from "./studio/useStudioPersistence";
 import { recoveryDownloadValue, studioRecoveryAuthority } from './studio/studioRecovery';
 import { useStudioAuthority } from "./studio/useStudioAuthority";
@@ -95,9 +91,14 @@ import { BOTANICAL_MUSIC_TRACK_ID, PALACE_MUSIC_TRACK_ID } from "@/shared/data/m
 import { resolveTemplateRenderer } from "../templates/registry/templateRegistry";
 import { creativeTemplateFromInvitation, isPalacePresentation, readCreativeDocument } from "../templates/creative/creativeDocument";
 import { PALACE_OPENING_PHOTO, palaceOpeningPhoto } from "../templates/creative/palaceOpeningPhoto";
-import CreativeAppearance from "./studio/CreativeAppearance";
 import { paymentService } from "../payments/paymentService";
 import "./InvitationPlanEssentialEditor.css";
+
+const PreWeddingVideoEditor = lazy(() => import('./studio/PreWeddingVideoEditor'));
+const EventMenuEditor = lazy(() => import('./studio/EventMenuEditor'));
+const InvitationStyleEditor = lazy(() => import('./studio/InvitationStyleEditor'));
+const CinematicIntroEditor = lazy(() => import('./studio/CinematicIntroEditor'));
+const CreativeAppearance = lazy(() => import('./studio/CreativeAppearance'));
 
 
 function createSectionStore(initial) {
@@ -966,6 +967,7 @@ export default function InvitationForm({ invitation }) {
     }), [authoredForm, enabledSections, resolvedPreviewMapUrl]);
     const openPreview = useCallback(() => {
         if (!editorRoot.current || previewOpenStoreRef.current.get()) return;
+        performance.mark('koupreng:preview-open');
         previewReturn.current = { field: lastEditorField.current, x: window.scrollX, y: window.scrollY,
             containers: [...editorRoot.current.querySelectorAll(".pe-editor-column,.pe-editor-scroll-body")].map(node => ({ node, top: node.scrollTop })) };
         previewOpenStoreRef.current.set(true);
@@ -3284,6 +3286,12 @@ export default function InvitationForm({ invitation }) {
         </div>
     );
 
+    const renderOptionalTool = (tool) => (
+        <Suspense fallback={<p role="status">{uiCopy('កំពុងផ្ទុកឧបករណ៍កែសម្រួល…', 'Loading editing tools…')}</p>}>
+            {tool}
+        </Suspense>
+    );
+
     const sectionRenderers = {
         palaceNames: () => <fieldset className="pe-section-card">
             <legend>{uiCopy("ឈ្មោះខ្លីសម្រាប់ផ្ទាំងបើក", "Short names for the opening")}</legend>
@@ -3297,16 +3305,16 @@ export default function InvitationForm({ invitation }) {
                     onChange={event => update("invitationStyleV1", { ...form.invitationStyleV1, version: 1, [key]: event.target.value })} />
             </label>)}
         </fieldset>,
-        invitationStyles: () => <InvitationStyleEditor form={form} update={update} capabilities={flowConfig.features} english={englishUI} eventId={invitation?.backendInvitationId || invitationId} />,
-        cinematicIntro: () => <CinematicIntroEditor value={form.cinematicIntro} photos={form.photos} english={englishUI} onChange={change => setForm(previous => ({ ...previous, cinematicIntro: change(previous.cinematicIntro) }))} />,
+        invitationStyles: () => renderOptionalTool(<InvitationStyleEditor form={form} update={update} capabilities={flowConfig.features} english={englishUI} eventId={invitation?.backendInvitationId || invitationId} />),
+        cinematicIntro: () => renderOptionalTool(<CinematicIntroEditor value={form.cinematicIntro} photos={form.photos} english={englishUI} onChange={change => setForm(previous => ({ ...previous, cinematicIntro: change(previous.cinematicIntro) }))} />),
         eventInfo: renderEventInfoSection,
         music: renderMusicSection,
-        preWeddingVideo: () => <PreWeddingVideoEditor eventId={invitation?.backendInvitationId || invitationId} value={form.preWeddingVideo} onChange={value => update("preWeddingVideo", value)} english={englishUI}
+        preWeddingVideo: () => renderOptionalTool(<PreWeddingVideoEditor eventId={invitation?.backendInvitationId || invitationId} value={form.preWeddingVideo} onChange={value => update("preWeddingVideo", value)} english={englishUI}
             presentation={templateCapabilities(getTemplateById(form.templateId) || {}).cinematicIntro ? form.informationScene?.video || {} : undefined}
-            onPresentationChange={video => update('informationScene', { ...form.informationScene, video })} />,
+            onPresentationChange={video => update('informationScene', { ...form.informationScene, video })} />),
         appearance: () => flowConfig.creativeDocument
-            ? <CreativeAppearance document={flowConfig.creativeDocument} value={form.creativeOverrides ?? {}}
-                onChange={value => update("creativeOverrides", value)} english={englishUI} />
+            ? renderOptionalTool(<CreativeAppearance document={flowConfig.creativeDocument} value={form.creativeOverrides ?? {}}
+                onChange={value => update("creativeOverrides", value)} english={englishUI} />)
             : <StudioAppearance form={form} update={update}
             supportsPalette={templateCapabilities(getTemplateById(form.templateId) || { id: form.templateId }).appearance} />,
         cover: renderCoverSection,
@@ -3322,7 +3330,7 @@ export default function InvitationForm({ invitation }) {
         party: renderPartySection,
         faq: renderFaqSection,
         khqr: renderKhqrSection,
-        menu: () => <EventMenuEditor value={form.eventMenuV1} onChange={v => update("eventMenuV1", v)} english={englishUI} />,
+        menu: () => renderOptionalTool(<EventMenuEditor value={form.eventMenuV1} onChange={v => update("eventMenuV1", v)} english={englishUI} />),
         closing: renderClosingSection,
         languageMode: renderLanguageModeSection,
     };

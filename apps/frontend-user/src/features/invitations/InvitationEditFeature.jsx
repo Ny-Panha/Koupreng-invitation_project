@@ -40,6 +40,7 @@ function VerifiedInvitationEditor() {
 
     useEffect(() => {
         let active = true;
+        performance.mark('koupreng:editor-data-start');
 
         const loadData = async () => {
             setLoading(true);
@@ -192,6 +193,7 @@ function VerifiedInvitationEditor() {
                             coverUrl: media?.coverImage?.fileUrl || data.coverUrl || null,
                             media,
                         });
+                        performance.measure('koupreng:editor-data', 'koupreng:editor-data-start');
                         setLoading(false);
                         return;
                     }

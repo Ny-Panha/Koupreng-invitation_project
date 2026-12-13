@@ -1,0 +1,1442 @@
+[
+  {
+    "build": "before",
+    "app": "admin",
+    "lang": "km",
+    "theme": "light",
+    "axeViolations": [],
+    "measures": [
+      {
+        "route": "/dashboard",
+        "width": 320,
+        "height": 700,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      }
+    ]
+  },
+  {
+    "build": "before",
+    "app": "admin",
+    "lang": "en",
+    "theme": "dark",
+    "axeViolations": [],
+    "measures": [
+      {
+        "route": "/dashboard",
+        "width": 320,
+        "height": 700,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 11,
+        "mode": "dark"
+      }
+    ]
+  },
+  {
+    "build": "before",
+    "app": "user",
+    "lang": "km",
+    "theme": "light",
+    "axeViolations": [],
+    "measures": [
+      {
+        "route": "/app/events/101",
+        "width": 320,
+        "height": 700,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      }
+    ]
+  },
+  {
+    "build": "before",
+    "app": "user",
+    "lang": "en",
+    "theme": "dark",
+    "axeViolations": [],
+    "measures": [
+      {
+        "route": "/app/events/101",
+        "width": 320,
+        "height": 700,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "dark"
+      }
+    ]
+  },
+  {
+    "build": "after",
+    "app": "admin",
+    "lang": "km",
+    "theme": "light",
+    "axeViolations": [],
+    "measures": [
+      {
+        "route": "/dashboard",
+        "width": 320,
+        "height": 700,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      },
+      {
+        "route": "/dashboard",
+        "width": 360,
+        "height": 800,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      },
+      {
+        "route": "/dashboard",
+        "width": 375,
+        "height": 812,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      },
+      {
+        "route": "/dashboard",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      },
+      {
+        "route": "/dashboard",
+        "width": 414,
+        "height": 896,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      },
+      {
+        "route": "/dashboard",
+        "width": 430,
+        "height": 932,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      },
+      {
+        "route": "/dashboard",
+        "width": 768,
+        "height": 1024,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/dashboard",
+        "width": 820,
+        "height": 1180,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/dashboard",
+        "width": 1024,
+        "height": 768,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/dashboard",
+        "width": 1280,
+        "height": 800,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/dashboard",
+        "width": 1440,
+        "height": 900,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/notifications",
+        "width": 320,
+        "height": 700,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      },
+      {
+        "route": "/notifications",
+        "width": 360,
+        "height": 800,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      },
+      {
+        "route": "/notifications",
+        "width": 375,
+        "height": 812,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      },
+      {
+        "route": "/notifications",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      },
+      {
+        "route": "/notifications",
+        "width": 414,
+        "height": 896,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      },
+      {
+        "route": "/notifications",
+        "width": 430,
+        "height": 932,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      },
+      {
+        "route": "/notifications",
+        "width": 768,
+        "height": 1024,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/notifications",
+        "width": 820,
+        "height": 1180,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/notifications",
+        "width": 1024,
+        "height": 768,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/notifications",
+        "width": 1280,
+        "height": 800,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/notifications",
+        "width": 1440,
+        "height": 900,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      }
+    ]
+  },
+  {
+    "build": "after",
+    "app": "admin",
+    "lang": "en",
+    "theme": "dark",
+    "axeViolations": [],
+    "measures": [
+      {
+        "route": "/dashboard",
+        "width": 320,
+        "height": 700,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 11,
+        "mode": "dark"
+      },
+      {
+        "route": "/dashboard",
+        "width": 360,
+        "height": 800,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 11,
+        "mode": "dark"
+      },
+      {
+        "route": "/dashboard",
+        "width": 375,
+        "height": 812,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 11,
+        "mode": "dark"
+      },
+      {
+        "route": "/dashboard",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 11,
+        "mode": "dark"
+      },
+      {
+        "route": "/dashboard",
+        "width": 414,
+        "height": 896,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 11,
+        "mode": "dark"
+      },
+      {
+        "route": "/dashboard",
+        "width": 430,
+        "height": 932,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 11,
+        "mode": "dark"
+      },
+      {
+        "route": "/dashboard",
+        "width": 768,
+        "height": 1024,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/dashboard",
+        "width": 820,
+        "height": 1180,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/dashboard",
+        "width": 1024,
+        "height": 768,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/dashboard",
+        "width": 1280,
+        "height": 800,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/dashboard",
+        "width": 1440,
+        "height": 900,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/notifications",
+        "width": 320,
+        "height": 700,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 11,
+        "mode": "dark"
+      },
+      {
+        "route": "/notifications",
+        "width": 360,
+        "height": 800,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 11,
+        "mode": "dark"
+      },
+      {
+        "route": "/notifications",
+        "width": 375,
+        "height": 812,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 11,
+        "mode": "dark"
+      },
+      {
+        "route": "/notifications",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 11,
+        "mode": "dark"
+      },
+      {
+        "route": "/notifications",
+        "width": 414,
+        "height": 896,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 11,
+        "mode": "dark"
+      },
+      {
+        "route": "/notifications",
+        "width": 430,
+        "height": 932,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 11,
+        "mode": "dark"
+      },
+      {
+        "route": "/notifications",
+        "width": 768,
+        "height": 1024,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/notifications",
+        "width": 820,
+        "height": 1180,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/notifications",
+        "width": 1024,
+        "height": 768,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/notifications",
+        "width": 1280,
+        "height": 800,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/notifications",
+        "width": 1440,
+        "height": 900,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      }
+    ]
+  },
+  {
+    "build": "after",
+    "app": "user",
+    "lang": "km",
+    "theme": "light",
+    "axeViolations": [],
+    "measures": [
+      {
+        "route": "/app/events/101",
+        "width": 320,
+        "height": 700,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101",
+        "width": 360,
+        "height": 800,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101",
+        "width": 375,
+        "height": 812,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101",
+        "width": 414,
+        "height": 896,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101",
+        "width": 430,
+        "height": 932,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101",
+        "width": 768,
+        "height": 1024,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101",
+        "width": 820,
+        "height": 1180,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101",
+        "width": 1024,
+        "height": 768,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101",
+        "width": 1280,
+        "height": 800,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101",
+        "width": 1440,
+        "height": 900,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 320,
+        "height": 700,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 8,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 360,
+        "height": 800,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 8,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 375,
+        "height": 812,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 8,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 8,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 414,
+        "height": 896,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 8,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 430,
+        "height": 932,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 8,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 768,
+        "height": 1024,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 820,
+        "height": 1180,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 1024,
+        "height": 768,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 1280,
+        "height": 800,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 1440,
+        "height": 900,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 320,
+        "height": 700,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 7,
+        "mode": "light"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 360,
+        "height": 800,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 7,
+        "mode": "light"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 375,
+        "height": 812,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 7,
+        "mode": "light"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 7,
+        "mode": "light"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 414,
+        "height": 896,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 7,
+        "mode": "light"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 430,
+        "height": 932,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": 7,
+        "mode": "light"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 768,
+        "height": 1024,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 820,
+        "height": 1180,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 1024,
+        "height": 768,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 1280,
+        "height": 800,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 1440,
+        "height": 900,
+        "overflow": 0,
+        "target": [
+          70,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "light"
+      }
+    ]
+  },
+  {
+    "build": "after",
+    "app": "user",
+    "lang": "en",
+    "theme": "dark",
+    "axeViolations": [],
+    "measures": [
+      {
+        "route": "/app/events/101",
+        "width": 320,
+        "height": 700,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101",
+        "width": 360,
+        "height": 800,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101",
+        "width": 375,
+        "height": 812,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101",
+        "width": 414,
+        "height": 896,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101",
+        "width": 430,
+        "height": 932,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101",
+        "width": 768,
+        "height": 1024,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101",
+        "width": 820,
+        "height": 1180,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 9,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101",
+        "width": 1024,
+        "height": 768,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101",
+        "width": 1280,
+        "height": 800,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101",
+        "width": 1440,
+        "height": 900,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 320,
+        "height": 700,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 8,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 360,
+        "height": 800,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 8,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 375,
+        "height": 812,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 8,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 8,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 414,
+        "height": 896,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 8,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 430,
+        "height": 932,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 8,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 768,
+        "height": 1024,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 820,
+        "height": 1180,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 1024,
+        "height": 768,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 1280,
+        "height": 800,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/events/101/invitation",
+        "width": 1440,
+        "height": 900,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 320,
+        "height": 700,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 7,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 360,
+        "height": 800,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 7,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 375,
+        "height": 812,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 7,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 7,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 414,
+        "height": 896,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 7,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 430,
+        "height": 932,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": 7,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 768,
+        "height": 1024,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 820,
+        "height": 1180,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 1024,
+        "height": 768,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 1280,
+        "height": 800,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      },
+      {
+        "route": "/app/notifications",
+        "width": 1440,
+        "height": 900,
+        "overflow": 0,
+        "target": [
+          81,
+          44
+        ],
+        "dockClearance": null,
+        "mode": "dark"
+      }
+    ]
+  }
+]

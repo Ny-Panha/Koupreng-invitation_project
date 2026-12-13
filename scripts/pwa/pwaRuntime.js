@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { setUnreadBadge } from './pushBinding.mjs';
 
 const INSTALL_DISMISS_COOLDOWN_MS = 7 * 86400 * 1000;
-const INSTALLED_DISPLAY = '(display-mode: standalone), (display-mode: minimal-ui), (display-mode: fullscreen)';
+const INSTALLED_DISPLAY = '(display-mode: standalone), (display-mode: minimal-ui)';
 
 function isStandaloneMode() {
   if (typeof window === 'undefined') return false;
@@ -14,8 +14,8 @@ function isStandaloneMode() {
 
 export function isPwaSurface(pathname, search) {
   return !new URLSearchParams(search).has('embed') &&
-    !/^\/(?:telegram|i|w|welcome|photographer|tickets?)(?:\/|$)/.test(pathname) &&
-    !/^\/templates\/creative-canvas\/preview\/?$/.test(pathname);
+    !/^\/(?:telegram|i|w|welcome|photographer|tickets?)(?:\/|$)/i.test(pathname) &&
+    !/^\/templates\/creative-canvas\/preview\/?$/i.test(pathname);
 }
 
 function isIosSafari() {
