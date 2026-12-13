@@ -325,7 +325,7 @@ body:has(.guest-workspace) .chat-greeting-bubble { display: none; }
 }
 
 /* Search and filter controls keep their own geometry within the guest workspace while respecting light/dark theme tokens. */
-.guest-workspace .guest-list-panel { border-radius: 20px; box-shadow: var(--ui-theme-shadow); background: var(--guest-paper); border-color: var(--guest-line); }
+.guest-workspace .guest-list-panel { min-height: 340px; border-radius: 20px; box-shadow: var(--ui-theme-shadow); background: var(--guest-paper); border-color: var(--guest-line); }
 .guest-workspace .pe-summary-grid { gap: 12px; border: 0; background: transparent; box-shadow: none; }
 .guest-workspace .pe-summary-card,
 .guest-workspace .pe-summary-card:last-child {
