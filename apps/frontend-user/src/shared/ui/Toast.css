@@ -21,6 +21,9 @@
     max-width: none;
     align-items: stretch;
   }
+  body:has(.studio-toolbar-actions) .k-toast-wrapper {
+    bottom: calc(12px + var(--ui-studio-dock-height, calc(96px + env(safe-area-inset-bottom, 0px))));
+  }
   :root[data-keyboard-open="true"] .k-toast-wrapper {
     bottom: calc(12px + var(--ui-keyboard-offset, 0px));
   }

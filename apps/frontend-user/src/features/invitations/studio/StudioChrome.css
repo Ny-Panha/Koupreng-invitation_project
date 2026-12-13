@@ -672,6 +672,13 @@
     padding: 6px 8px;
     font-size: 12px;
   }
+  #invitation-studio-toolbar .studio-toolbar-actions {
+    padding-inline: max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-right, 0px));
+    gap: 6px;
+  }
+  #invitation-studio-toolbar .studio-action--save {
+    padding-inline: 8px;
+  }
   .invitation-studio .studio-save-status {
     font-size: 11px;
     padding: 3px 6px;

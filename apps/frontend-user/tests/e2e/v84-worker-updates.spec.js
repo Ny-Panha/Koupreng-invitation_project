@@ -40,7 +40,7 @@ test('a waiting worker reloads only the consenting tab and retains the previous 
   const nextWorker = await fs.readFile(path.join(staged, 'sw.js'), 'utf8');
   expect(nextWorker).not.toEqual(originalWorker);
   let version = 1;
-  const requests = { redirect: 0, publicAsset: [] };
+  const requests = { redirect: 0, redirectTarget: 0, publicAsset: [], updateShell: [] };
   const server = createServer(async (request, response) => {
     const { pathname } = new URL(request.url, 'http://localhost');
     if (pathname === '/sw.js') {
@@ -50,12 +50,21 @@ test('a waiting worker reloads only the consenting tab and retains the previous 
     }
     if (pathname === '/images/redirect-fixture.png') {
       requests.redirect += 1;
-      response.writeHead(302, { Location: '/api/private' }).end();
+      response.writeHead(302, { Location: '/api/redirect-target' }).end();
+      return;
+    }
+    if (pathname === '/api/session-fixture') {
+      response.writeHead(204, {
+        'Cache-Control': 'no-store',
+        'Set-Cookie': 'privacy_fixture=1; HttpOnly; SameSite=Strict; Path=/',
+      }).end();
       return;
     }
     if (pathname.startsWith('/api/')) {
-      response.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-      response.end(JSON.stringify({ data: null, cookie: Boolean(request.headers.cookie) }));
+      if (pathname === '/api/redirect-target') requests.redirectTarget += 1;
+      const cookie = /(?:^|;\s*)privacy_fixture=1(?:;|$)/.test(request.headers.cookie || '');
+      response.writeHead(cookie ? 200 : 401, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      response.end(JSON.stringify({ data: null, cookie }));
       return;
     }
     if (pathname === '/images/public-fixture.png') {
@@ -68,6 +77,7 @@ test('a waiting worker reloads only the consenting tab and retains the previous 
       response.end('private response at a public-looking URL');
       return;
     }
+    if (version === 2 && pathname === '/index.html') requests.updateShell.push(Boolean(request.headers.cookie));
     const publicFile = pathname === '/' || !path.extname(pathname) ? 'index.html' : decodeURIComponent(pathname.slice(1));
     const directory = version === 2 && publicFile === 'index.html' ? staged : distribution;
     try {
@@ -89,33 +99,40 @@ test('a waiting worker reloads only the consenting tab and retains the previous 
     await first.waitForFunction(() => navigator.serviceWorker.controller);
     await second.goto(origin + '/login');
     await second.waitForFunction(() => navigator.serviceWorker.controller);
-    await second.evaluate(() => {
+    await second.evaluate(async () => {
       window.unsavedFixture = 'Do not reload this tab';
-      document.cookie = 'privacy_fixture=1; SameSite=Lax';
+      await fetch('/api/session-fixture', { method: 'POST' });
     });
     const probes = await second.evaluate(async () => {
-      const privateResponse = await fetch('/api/private').then((res) => res.json());
+      const privateResponse = await fetch('/api/private');
       await fetch('/images/public-fixture.png');
       const privateAssetStatus = (await fetch('/images/archive-fixture.png')).status;
       await fetch('/images/redirect-fixture.png').catch(() => {});
       const names = await caches.keys();
       const keys = await Promise.all(names.map(async (name) => (await (await caches.open(name)).keys()).map((key) => key.url)));
-      return { cookie: privateResponse.cookie, privateAssetStatus, keys: keys.flat() };
+      return { privateStatus: privateResponse.status, cookie: (await privateResponse.json()).cookie, privateAssetStatus, names, keys: keys.flat() };
     });
-    expect(probes.cookie).toBe(true);
+    expect(probes).toMatchObject({ privateStatus: 200, cookie: true });
     expect.soft(requests.publicAsset, 'Static worker requests must omit session credentials').toEqual([false]);
     expect(probes.privateAssetStatus).toBe(200);
     expect(requests.redirect).toBeGreaterThan(0);
+    expect(requests.redirectTarget).toBe(0);
     expect(probes.keys.some((url) => /\/api\/|redirect-fixture|archive-fixture/.test(url))).toBe(false);
     expect(probes.keys).toContain(origin + '/images/public-fixture.png');
+    const previousCache = probes.names.find(name => name.startsWith('koupreng-user-static-v83-'));
+    expect(previousCache).toBeTruthy();
 
     version = 2;
     await first.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
     const reload = first.locator('.kp-pwa-pill--update .kp-pwa-btn--primary');
     await expect(reload).toBeVisible();
+    expect.soft(requests.updateShell, 'Waiting worker precache must omit session credentials').toEqual([false]);
     await first.evaluate(() => window.addEventListener('koupreng:pwa-reload', (event) => event.preventDefault(), { once: true }));
     await reload.click();
     expect(await first.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration()).waiting))).toBe(true);
+    expect(await second.evaluate(async ({ url, cacheName }) => Boolean(await caches.match(url, { cacheName })), {
+      url: previousChunk, cacheName: previousCache,
+    })).toBe(true);
     await Promise.all([
       first.waitForEvent('framenavigated', (frame) => frame === first.mainFrame()),
       reload.click(),
@@ -124,10 +141,10 @@ test('a waiting worker reloads only the consenting tab and retains the previous 
     expect(new URL(first.url()).pathname).toBe('/login');
     expect(await second.evaluate(() => window.unsavedFixture)).toBe('Do not reload this tab');
     await expect(second.locator('.kp-pwa-pill--update')).toBeVisible();
-    const retained = await second.evaluate(async (url) => {
+    const retained = await second.evaluate(async ({ url, cacheName }) => {
       const names = (await caches.keys()).filter((name) => name.startsWith('koupreng-user-static-v83-'));
-      return { names, hasAsset: Boolean(await caches.match(url)) };
-    }, previousChunk);
+      return { names, hasAsset: Boolean(await caches.match(url, { cacheName })) };
+    }, { url: previousChunk, cacheName: previousCache });
     expect(retained.names).toHaveLength(2);
     expect(retained.hasAsset).toBe(true);
   } finally {

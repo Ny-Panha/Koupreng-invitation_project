@@ -143,13 +143,17 @@ function StudioMobilePreviewSheet({ previewStore, englishUI, eventId, previewDat
                         data={previewData}
                         catalogVersion={catalogVersion}
                         followStore={followStore}
-                        onRequestClose={onClose}
                         deferIframe
                     />
                 </div>
             </div>
         </Modal>
     );
+}
+
+function StudioInlinePreview({ previewStore, ...previewProps }) {
+    const isOpen = useSyncExternalStore(previewStore.subscribe, previewStore.get, previewStore.get);
+    return isOpen ? null : <LivePhoneSimulator {...previewProps} />;
 }
 
 function CleanGalleryItem({ idx, photo, onUpload, onRemove, onDeleteSlot, canDeleteSlot }) {
@@ -905,7 +909,6 @@ export default function InvitationForm({ invitation }) {
     }, [flowConfig.sectionOrder, scrollToStudioSection]);
     const handleSectionSelect = useCallback((section) => {
         lastEditorField.current = null;
-        previewReturn.current = null;
         scrollToStudioSection(section, { deliberate: true });
     }, [scrollToStudioSection]);
     const [catalogTemplates, setCatalogTemplates] = useState([]);
@@ -961,20 +964,18 @@ export default function InvitationForm({ invitation }) {
         enabledSections,
         googleMapUrl: resolvedPreviewMapUrl,
     }), [authoredForm, enabledSections, resolvedPreviewMapUrl]);
-    const rememberEditorPosition = useCallback(() => {
-        if (!editorRoot.current) return;
+    const openPreview = useCallback(() => {
+        if (!editorRoot.current || previewOpenStoreRef.current.get()) return;
         previewReturn.current = { field: lastEditorField.current, x: window.scrollX, y: window.scrollY,
             containers: [...editorRoot.current.querySelectorAll(".pe-editor-column,.pe-editor-scroll-body")].map(node => ({ node, top: node.scrollTop })) };
-    }, []);
-    const openPreview = useCallback(() => {
-        if (!previewReturn.current) rememberEditorPosition();
         previewOpenStoreRef.current.set(true);
-    }, [rememberEditorPosition]);
+    }, []);
     const closePreview = useCallback(() => {
+        const position = previewReturn.current;
+        previewReturn.current = null;
         previewOpenStoreRef.current.set(false);
         requestAnimationFrame(() => {
-            const position = previewReturn.current;
-            if (!position) return;
+            if (!position || previewOpenStoreRef.current.get() || !editorRoot.current) return;
             if (position.field?.isConnected) position.field.focus({ preventScroll: true });
             for (const { node, top } of position.containers) if (node.isConnected) node.scrollTo({ top, behavior: 'instant' });
             window.scrollTo({ left: position.x, top: position.y, behavior: 'instant' });
@@ -3336,8 +3337,6 @@ export default function InvitationForm({ invitation }) {
     return (
         <div ref={editorRoot} className="pe-editor-root invitation-studio" role="main" onFocusCapture={event => {
             if (event.target.closest(".pe-editor-column") && event.target.matches("input,textarea,select,button")) lastEditorField.current = event.target;
-        }} onBlurCapture={event => {
-            if (event.target === lastEditorField.current) rememberEditorPosition();
         }}>
 
             {(() => {
@@ -3473,7 +3472,7 @@ export default function InvitationForm({ invitation }) {
                         aria-valuemin={workspaceSplit.min} aria-valuemax={workspaceSplit.max} aria-valuenow={workspaceSplit.value}
                         aria-valuetext={englishUI ? `${workspaceSplit.value}% editor` : `${workspaceSplit.value}% កន្លែងកែសម្រួល`}
                         {...workspaceSplit.separator}><span /></div>
-                    <LivePhoneSimulator data={previewData} eventId={invitation?.backendInvitationId || invitationId} catalogVersion={catalogVersion} followStore={followStoreRef.current} onEditSection={editPreviewSection} />
+                    <StudioInlinePreview previewStore={previewOpenStoreRef.current} data={previewData} eventId={invitation?.backendInvitationId || invitationId} catalogVersion={catalogVersion} followStore={followStoreRef.current} onEditSection={editPreviewSection} />
                 </>}
             </div>
 

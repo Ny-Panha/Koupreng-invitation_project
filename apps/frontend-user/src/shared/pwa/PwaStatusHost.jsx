@@ -43,9 +43,9 @@ export default function PwaStatusHost() {
   return (
     <div className="kp-pwa-stack" role="region" aria-label={en ? 'App connection and updates' : 'ស្ថានភាពកម្មវិធី'}>
       {!pwa.isOnline && (
-        <div className="kp-pwa-pill kp-pwa-pill--offline" role="status" aria-live="polite">
+        <div className="kp-pwa-pill kp-pwa-pill--offline">
           <WifiOff size={15} aria-hidden="true" />
-          <div className="kp-pwa-copy">
+          <div className="kp-pwa-copy" role="status">
             <strong>{en ? 'Offline mode' : 'គ្មានអ៊ីនធឺណិត'}</strong>
             <span>
               {en
@@ -65,9 +65,9 @@ export default function PwaStatusHost() {
       )}
 
       {pwa.updateReady && (
-        <div className="kp-pwa-pill kp-pwa-pill--update" role="status" aria-live="polite">
+        <div className="kp-pwa-pill kp-pwa-pill--update">
           <RefreshCw size={15} aria-hidden="true" />
-          <div className="kp-pwa-copy">
+          <div className="kp-pwa-copy" role="status">
             <strong>{en ? 'Update available' : 'មានកំណែថ្មីរួចរាល់'}</strong>
             <span>
               {pwa.closeOtherTabs

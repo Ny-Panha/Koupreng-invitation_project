@@ -29,7 +29,7 @@
 
 @media (max-width: 767px) {
   body:has(.studio-toolbar-actions) .kp-pwa-stack {
-    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(8px + var(--ui-studio-dock-height, calc(96px + env(safe-area-inset-bottom, 0px))));
     left: max(12px, env(safe-area-inset-left, 0px));
     right: max(12px, env(safe-area-inset-right, 0px));
     max-width: none;
@@ -39,14 +39,13 @@
 .kp-pwa-pill {
   pointer-events: auto;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   padding: 9px 11px;
   border-radius: 12px;
   border: 1px solid var(--ui-theme-border, #dfd8cb);
-  background: color-mix(in srgb, var(--ui-theme-surface, #fffefb) 95%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--ui-theme-surface, #fffefb);
   color: var(--ui-theme-ink, #172b25);
   box-shadow: var(--ui-theme-shadow-elevated, 0 10px 26px rgb(15 23 42 / 12%));
   font-family: var(--ui-font-management, 'Kantumruy Pro', sans-serif);
@@ -62,10 +61,11 @@
 }
 
 .kp-pwa-copy {
-  flex: 1 1 auto;
+  flex: 1 1 8rem;
   min-width: 0;
   display: grid;
-  gap: 1px;
+  gap: 2px;
+  overflow-wrap: break-word;
 }
 
 .kp-pwa-copy strong {
@@ -77,21 +77,31 @@
 .kp-pwa-copy span {
   font-size: 11.5px;
   color: var(--ui-theme-muted, #55635d);
-  line-height: 1.45;
+  line-height: 1.55;
 }
 
 .kp-pwa-actions {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  flex-shrink: 0;
+  margin-inline-start: auto;
+  max-width: 100%;
+}
+
+.kp-pwa-pill--offline > .kp-pwa-btn {
+  margin-inline-start: auto;
+}
+
+.kp-pwa-pill--offline .kp-pwa-copy {
+  flex-basis: 6rem;
 }
 
 .kp-pwa-btn {
-  position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
+  min-width: 36px;
   min-height: 36px;
   padding: 6px 12px;
   border-radius: 8px;
@@ -100,7 +110,8 @@
   color: var(--ui-theme-ink, #172b25);
   font: 650 12px/1.2 var(--ui-font-management, inherit);
   cursor: pointer;
-  white-space: nowrap;
+  max-width: 100%;
+  text-align: center;
   transition: background-color 140ms var(--ui-ease-out, ease), transform 110ms var(--ui-ease-out, ease);
 }
 
@@ -115,8 +126,8 @@
 }
 
 .kp-pwa-close {
-  position: relative;
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   width: 36px;
@@ -140,11 +151,8 @@
 }
 
 @media (pointer: coarse) {
-  .kp-pwa-btn::after,
-  .kp-pwa-close::after {
-    content: "";
-    position: absolute;
-    inset: -4px;
+  .kp-pwa-btn,
+  .kp-pwa-close {
     min-width: 44px;
     min-height: 44px;
   }
@@ -173,5 +181,10 @@
   .kp-pwa-close {
     transition: none;
     animation: none;
+  }
+
+  .kp-pwa-btn:active,
+  .kp-pwa-close:active {
+    transform: none;
   }
 }

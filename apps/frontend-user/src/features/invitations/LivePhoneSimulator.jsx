@@ -32,7 +32,7 @@ function displayKhmerDate(dateStr, languageMode) {
     }
 }
 
-function LivePhoneSimulator({ data = {}, eventId, catalogVersion = 0, deviceName, followTarget: followTargetProp = null, followStore = null, onRequestClose, onEditSection, deferIframe = false }) {
+function LivePhoneSimulator({ data = {}, eventId, catalogVersion = 0, deviceName, followTarget: followTargetProp = null, followStore = null, onEditSection, deferIframe = false }) {
   const uiCopy = useUiCopy();
     const { text: t, lang } = useBackendMessages("invitations");
     const en = lang === "en";
@@ -75,15 +75,16 @@ function LivePhoneSimulator({ data = {}, eventId, catalogVersion = 0, deviceName
             if (!width || !height) return;
             setAvailableSpace(prev => (Math.abs(prev.width - width) < 1 && Math.abs(prev.height - height) < 1 ? prev : { width, height }));
         };
-        const rect = el.getBoundingClientRect();
-        measure(rect.width, rect.height);
+        // The sheet can paint before its deferred iframe loads. Let the observer
+        // measure it without forcing layout during the open interaction.
+        if (!deferIframe || typeof ResizeObserver === "undefined") measure(el.clientWidth, el.clientHeight);
         if (typeof ResizeObserver === "undefined") return undefined;
         const observer = new ResizeObserver(([entry]) => {
             measure(entry.contentRect.width, entry.contentRect.height);
         });
         observer.observe(el);
         return () => observer.disconnect();
-    }, []);
+    }, [deferIframe]);
     const [previewSession] = useState(createPreviewSession);
     const [previewAttempt, setPreviewAttempt] = useState(0);
     const [readyPreview, setReadyPreview] = useState("");
@@ -116,18 +117,6 @@ function LivePhoneSimulator({ data = {}, eventId, catalogVersion = 0, deviceName
 
     // Start closed on Cover if template supports gate opening, identical to Admin
     const [isGateOpen, setIsGateOpen] = useState(false);
-    useEffect(() => {
-        if (!onRequestClose) return;
-        const frame = iframeRef.current;
-        let doc;
-        const escape = event => { if (event.key === "Escape") { event.preventDefault(); onRequestClose(); } };
-        const attach = () => {
-            doc?.removeEventListener("keydown", escape);
-            try { doc = frame?.contentDocument; doc?.addEventListener("keydown", escape); } catch { /* Same-origin preview may be navigating. */ }
-        };
-        attach(); frame?.addEventListener("load", attach);
-        return () => { doc?.removeEventListener("keydown", escape); frame?.removeEventListener("load", attach); };
-    }, [onRequestClose, templateSlug]);
 
     const broadcastSync = useCallback(() => {
         if (!iframeRef.current?.contentWindow) return;
@@ -392,9 +381,11 @@ function LivePhoneSimulator({ data = {}, eventId, catalogVersion = 0, deviceName
             {/* Keep scroll focus stable as the iframe becomes interactive. Firefox's
                 implicit scroll-container tab stop can disappear during that load. */}
             <div ref={viewportRef} className="studio-preview-viewport" tabIndex={0} role="region" aria-label={uiCopy("ផ្ទៃរំកិលមើលជាមុន", "Preview scroll area")}>
-            {!isTest && readyPreview !== previewKey && <div className="studio-preview-recovery" role="status">
-                <p>{slowPreview === previewKey ? uiCopy("មើលជាមុនមិនទាន់ឆ្លើយតប។ ពង្រាងរបស់អ្នកនៅក្នុងផ្ទាំងកែសម្រួល។", "Preview has not responded. Your draft is still in the editor.") : uiCopy("កំពុងបើកពង្រាងមើលជាមុន…", "Loading draft preview…")}</p>
-                {slowPreview === previewKey && <button type="button" onClick={() => setPreviewAttempt(value => value + 1)}>{uiCopy("ផ្ទុកមើលជាមុនម្ដងទៀត", "Reload preview")}</button>}
+            {!isTest && readyPreview !== previewKey && <div className="studio-preview-notice">
+                <div className="studio-preview-recovery">
+                    <p role="status">{slowPreview === previewKey ? uiCopy("មើលជាមុនមិនទាន់ឆ្លើយតប។ ពង្រាងរបស់អ្នកនៅក្នុងផ្ទាំងកែសម្រួល។", "Preview has not responded. Your draft is still in the editor.") : uiCopy("កំពុងបើកពង្រាងមើលជាមុន…", "Loading draft preview…")}</p>
+                    {slowPreview === previewKey && <button type="button" onClick={() => setPreviewAttempt(value => value + 1)}>{uiCopy("ផ្ទុកមើលជាមុនម្ដងទៀត", "Reload preview")}</button>}
+                </div>
             </div>}
             <div className="studio-device-stage" style={{ width: deviceSize.width * scale, height: deviceSize.height * scale }}>
             <div className="pe-phone-frame pe-device-frame" data-device={device}

@@ -7,6 +7,67 @@
 
 ---
 
+## Independent review of `e804501c`
+
+**Release decision: HOLD.** Windows Playwright WebKit 27.2 still sends the session cookie on both a worker-initiated static image request and the waiting worker's `/index.html` precache. Physical-device acceptance and the production gates below remain open. The numbered sections below retain the original implementation report for comparison.
+
+### Confirmed and corrected
+
+- At 320 CSS px, the Khmer offline notice covered 25.4 px of the Studio dock. The notice and toast now use the dock's measured height, including any safe-area padding. The Khmer controls fit more comfortably at narrow widths, Retry and dismiss have 44 px touch boxes on coarse pointers, and the notice announces its status text separately from its controls.
+- Each preview opening now captures the editor's current scroll position. The shared modal owns Escape and focus trapping, including when the preview iframe loads after the modal opens. The inline desktop preview is unmounted while the expanded preview is open so a second iframe cannot play or render in the background. The recovery message stays at the top of the preview scroll area without adding layout height.
+- The mobile preview observes its dimensions without forcing a synchronous layout read during opening. The embedded draft preview also skips the Telegram SDK request. The existing top-level bootstrap continues to load the SDK and shares its script element with the Telegram page loader.
+- Restored the two route and shell inventory helpers still imported by Vitest, along with the PWA asset synchronization command referenced by the synchronized files and their tests. The Events browser test now expands Filters & sort and exercises Wedding and Birthday against fixtures containing both types.
+
+### Privacy evidence
+
+The local server set an `HttpOnly; SameSite=Strict; Path=/` test cookie. The browser authenticated to the fixture API on all four browser projects. The static request that redirected to a private path reached the initial URL and did not reach the private target. The tested API and marked-private responses did not appear in Cache Storage. The multi-tab update and offline draft cleanup assertions ran on all four projects, including WebKit.
+
+An independent probe blocked service workers and compared raw incoming HTTP Cookie headers for a default request and three `credentials: 'omit'` forms (`fetch`, `new Request`, and `no-cors`). The default carried the cookie in all engines. Only Windows WebKit 27.2 carried it in the three `omit` cases. A second probe repeated the `fetch` and `new Request` cases over loopback HTTPS with a `Secure; HttpOnly; SameSite=Strict` test cookie and obtained the same result. This establishes that the failure reproduces outside the worker on this engine build over both transports. Safari on Apple hardware was not exercised. Fetch reserves control of the `Cookie` request header to the browser and filters `Set-Cookie` from network responses exposed to JavaScript. The browser cache test therefore verifies the observable `Cache-Control` and `Vary` protections on its private fixture. [Fetch Standard](https://fetch.spec.whatwg.org/) · [Playwright browser differences](https://playwright.dev/docs/browsers)
+
+### Independent performance and visual evidence
+
+Five cold fixture sessions per build used headless Chromium, 390 × 844, 4× CPU throttling, 150 ms latency, and 200,000 bytes per second. Each session recorded the largest frame gap within 1.8 seconds of opening the mobile preview. The click's Event Timing duration is a lab interaction measurement. Field INP remains unmeasured.
+
+| Metric | `e804501c` median [min–max] | Candidate median [min–max] |
+|---|---:|---:|
+| Studio CLS | `0.000` `[0.000–0.000]` | `0.000` `[0.000–0.000]` |
+| Studio cold LCP | `6,752 ms` `[6,560–7,512]` | `6,728 ms` `[6,624–6,812]` |
+| Preview opening frame p50 | `17 ms` `[17–17]` | `17 ms` `[17–17]` |
+| Preview opening frame p95 | `17 ms` `[17–33]` | `17 ms` `[17–33]` |
+| Largest gap per preview opening | `168 ms` `[155–276]` | `152 ms` `[139–167]` |
+| Preview click Event Timing | `208 ms` `[184–312]` | `176 ms` `[160–200]` |
+| Preview readiness observed after opening | `4,959 ms` `[4,868–5,893]` | `4,826 ms` `[4,800–5,024]` |
+
+There was at least one gap above 100 ms in every trial. The 2.5 s Studio LCP target also remains open under these conditions. The candidate entry is **48.64 kB gzip**, compared with **48.65 kB** in the original V8.7 report and **48.57 kB** in the historical V8.5/V8.6 budget. Vite still warns about separately built chunks above 500 kB.
+
+The 320 × 700 offline notice changed from **25.4 px of dock overlap to 8 px of clearance** in Khmer Light and **1 px of overlap to 8 px of clearance** in English Dark. The Retry button measured 44 px high in both cases. Both layouts had zero horizontal overflow and zero scoped axe violations. The complete samples include per-trial frame durations and the measured geometry. [Baseline samples](evidence/v87/independent-review/baseline-metrics.json) · [Candidate samples](evidence/v87/independent-review/candidate-metrics.json)
+
+Local captures are under `docs/qa/evidence/v87/independent-review/`. The before and after offline screenshots cover Khmer Light and English Dark at 320 × 700. The preview captures cover Khmer Light at 390 × 844. Repository ignore rules exclude the PNGs. Local DevTools traces from the initial baseline and candidate investigation are in `.cache/v87-baseline-studio-trace.json` and `.cache/v87-candidate-studio-trace.json`. The local measurement harness ran with `node .cache/v87-browser-profile.mjs baseline http://127.0.0.1:4175` and `node .cache/v87-browser-profile.mjs candidate http://127.0.0.1:4176` against the two production builds.
+
+### Independent verification commands
+
+| Command | Result |
+|---|---|
+| `npm run lint` in `apps/frontend-user` | PASS |
+| `npm --prefix apps/frontend-user run build` | PASS in 2.35 s |
+| `npm test -- --maxWorkers=2` in `apps/frontend-user` | 293/293 files and 2,292/2,292 tests passed in 159.80 s |
+| `npm --prefix apps/frontend-admin test -- --maxWorkers=1 src/app/batch11RouteInventory.test.jsx src/app/phase06ShellInventory.test.jsx` | 2/2 files and 3/3 tests passed in 17.57 s |
+| `node scripts/sync-pwa-assets.cjs --check` | All 12 synchronized helper files matched |
+| `npm run test:e2e -- --config=playwright.v84.config.js --workers=1 --reporter=line --output=../../.cache/v87-final-browser-artifacts` in `apps/frontend-user` | 31 passed and 1 failed in 3.6 min. Chromium Desktop, Chromium Mobile, and Firefox Desktop passed 8/8 each. WebKit Desktop passed 7/8. |
+| `npm run test:e2e -- studio-geometry.spec.js --project=desktop-chromium --project=mobile-chromium --workers=1 --reporter=line --output=../../.cache/v87-studio-confirmation-artifacts` in `apps/frontend-user` | 8/8 passed in 1.4 min. Covered nine viewport widths, type filtering, a single iframe during expanded preview, Escape and scroll restoration, and Khmer mobile notice clearance. |
+
+On the original commit, the 32-case run also encountered `net::ERR_NO_BUFFER_SPACE` when the mobile Chromium test navigated to the Admin fixture origin. Both candidate runs passed that case. In the final WebKit run, `Static worker requests must omit session credentials` and `Waiting worker precache must omit session credentials` each received `[true]` where the test required `[false]`. The log and browser trace are under `.cache/v87-final-browser.log` and `.cache/v87-final-browser-artifacts/`.
+
+The first Events filter reruns exposed two fixture problems. The single-event fixture did not offer a Birthday option, and the two-event fixture rendered the featured event's name in both the spotlight and the cards. The final checks use the two-event fixture and scope assertions to the cards.
+
+### Review scope
+
+The product changes are under `apps/frontend-user`. The shared changes restore three QA scripts from Git history. `HEAD` and fetched `origin/main` matched at `e804501c` when the review started. This follow-up is a local review and repair.
+
+The review uses the Koupreng UI guidance and WCAG checks for the existing Studio controls, Emil Kowalski's animation-performance guidance for the local Chromium trace, and Koupreng QA with the existing Playwright fixtures for release verification. The global collection descriptions were reviewed. New brand directions, alternative designs, demo production, dimensional drawings, and Awwwards reference research were inapplicable to these measured defects in the existing UI.
+
+---
+
 ## 1. Executive Summary
 
 V8.7 focused on four primary engineering mandates across `apps/frontend-user` without altering backend APIs, `apps/frontend-admin`, or weakened test assertions:

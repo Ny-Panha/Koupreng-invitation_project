@@ -22,6 +22,13 @@ test("studio allocates useful controls and preview space at nine viewport widths
       expect(100 * controls.width / (controls.width + preview.width)).toBeCloseTo(split, 0);
       expect(preview.width).toBeGreaterThanOrEqual(280);
       expect(Math.abs(controls.y-preview.y)).toBeLessThan(2);
+      if (width === 1440) {
+        await page.getByRole('button', { name: 'Preview invitation', exact: true }).click();
+        await expect(page.locator('.studio-preview-sheet iframe')).toBeAttached();
+        await expect(page.locator('iframe')).toHaveCount(1);
+        await page.getByRole('button', { name: 'Return to editing', exact: true }).click();
+        await expect(page.locator('.invitation-studio iframe')).toBeAttached();
+      }
     } else {
       await expect(page.locator('iframe')).toHaveCount(0);
       await page.getByRole('button', { name: 'Preview invitation', exact: true }).click();
@@ -37,15 +44,74 @@ test("studio allocates useful controls and preview space at nine viewport widths
 });
 
 test("featured event uses a compact horizontal card and actual type filters",async({page})=>{
-  await installOverhaulFixtures(page,"en",{single:true});
+  await installOverhaulFixtures(page,"en");
   await page.setViewportSize({width:1440,height:900});
   await page.goto("/app/events");
+  const cards = page.locator('.event-card');
+  const wedding = cards.getByRole('heading', { name: 'Dara & Sophea' });
+  const birthday = cards.getByRole('heading', { name: 'Sokha’s birthday' });
+  await expect(wedding).toBeVisible();
+  await expect(birthday).toBeVisible();
+  await page.getByText('Filters & sort', { exact: true }).click();
+  const filter = page.getByLabel('Event type', { exact: true });
+  await filter.selectOption('WEDDING');
   const card=page.locator(".event-card--featured");
   await expect(card).toBeVisible();
+  await expect(card.getByRole('heading', { name: 'Dara & Sophea' })).toBeVisible();
+  await expect(birthday).toHaveCount(0);
   const image=await card.locator(".event-card-img-wrap").boundingBox();
   const body=await card.locator(".event-card-body").boundingBox();
   expect(body.x).toBeGreaterThan(image.x+image.width-2);
   expect((await card.boundingBox()).height).toBeLessThan(480);
-  await page.getByLabel("Event type",{exact:true}).selectOption("WEDDING");
-  await expect(page.getByRole("heading",{name:"Dara & Sophea"})).toBeVisible();
+  await filter.selectOption('BIRTHDAY');
+  await expect(card.getByRole('heading', { name: 'Sokha’s birthday' })).toBeVisible();
+  await expect(wedding).toHaveCount(0);
+});
+
+test.describe('Studio preview and notices on touch screens', () => {
+  test.use({ hasTouch: true, reducedMotion: 'reduce' });
+
+  test('the deferred preview restores the current editor position on repeated Escape', async ({ page }) => {
+    await fixtures(page, 'en');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/app/events/101/invitation');
+    const title = page.getByRole('textbox', { name: 'Main Title', exact: true });
+    const trigger = page.getByRole('button', { name: 'Preview invitation', exact: true });
+    const preview = page.getByRole('dialog', { name: 'Invitation preview' });
+    await title.focus();
+
+    for (const offset of [120, 340]) {
+      await title.blur();
+      await page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), offset);
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(offset);
+      await trigger.click();
+      const frame = preview.frameLocator('iframe');
+      await expect(frame.locator('#root')).toBeAttached();
+      await expect(frame.locator('script[src*="telegram-web-app.js"]')).toHaveCount(0);
+      await frame.locator('body').press('Escape');
+      await expect(preview).toHaveCount(0);
+      await expect(title).toBeFocused();
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(offset);
+    }
+  });
+
+  test('Khmer offline actions clear the Studio dock with measurable touch targets', async ({ page }) => {
+    await fixtures(page, 'km');
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto('/app/events/101/invitation');
+    await expect(page.locator('.studio-toolbar-actions')).toBeVisible();
+    await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+    const offline = page.locator('.kp-pwa-pill--offline');
+    await expect(offline).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await expect.poll(() => offline.evaluate(pill => {
+      const dock = document.querySelector('.studio-toolbar-actions').getBoundingClientRect();
+      const retry = pill.querySelector('button').getBoundingClientRect();
+      return {
+        clearsDock: pill.getBoundingClientRect().bottom <= dock.top - 7,
+        touchTarget: retry.width >= 44 && retry.height >= 44,
+        overflow: document.documentElement.scrollWidth > innerWidth,
+      };
+    })).toEqual({ clearsDock: true, touchTarget: true, overflow: false });
+  });
 });

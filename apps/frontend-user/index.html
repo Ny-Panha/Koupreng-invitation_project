@@ -58,7 +58,6 @@
       }
     </script>
 
-    <!-- Telegram WebApp SDK -->
     <script>
       // Only this known catalog cover is safe to discover before owner/API data.
       // Hosted invitations keep their authorized, owner-selected media pipeline.
@@ -85,7 +84,20 @@
         document.head.appendChild(royalLettering);
       }
     </script>
-    <script async src="https://telegram.org/js/telegram-web-app.js" onload="window.dispatchEvent(new Event('telegram-web-app-ready'))"></script>
+    <script>
+      // The Studio iframe renders a draft and does not use Telegram's WebView APIs.
+      const studioPreview = window.parent !== window &&
+        /^\/templates\/[^/]+\/preview\/?$/.test(location.pathname) &&
+        new URLSearchParams(location.search).get("embed") === "true";
+      if (!studioPreview) {
+        const telegramSdk = document.createElement("script");
+        telegramSdk.async = true;
+        telegramSdk.dataset.kouprengTelegramSdk = "true";
+        telegramSdk.src = "https://telegram.org/js/telegram-web-app.js";
+        telegramSdk.addEventListener("load", () => window.dispatchEvent(new Event("telegram-web-app-ready")), { once: true });
+        document.head.appendChild(telegramSdk);
+      }
+    </script>
 
     <!-- Open Graph / Telegram / Facebook / Messenger -->
     <meta property="og:type" content="website" />

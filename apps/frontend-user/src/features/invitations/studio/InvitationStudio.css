@@ -247,7 +247,8 @@ html:has(.dash-wrapper--studio), body:has(.dash-wrapper--studio), #root:has(.das
 .studio-readiness li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--ws-border, #e5e0d5); }
 .studio-check-state { margin-inline-start: auto; font-size: 13px; }
 .studio-share-url { flex-basis: 100%; overflow-wrap: anywhere; user-select: all; }
-.studio-preview-recovery { position: absolute; top: 8px; inset-inline: 12px; z-index: 4; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--ui-theme-border, #e5e0d5); background: var(--ui-theme-surface, var(--ws-canvas, #fbf6ee)); color: var(--ui-theme-ink, #1e2824); box-shadow: var(--ui-theme-shadow, 0 2px 10px rgb(28 40 34 / 8%)); font-size: 12.5px; line-height: 1.6; pointer-events: auto; }
+.studio-preview-notice { position: sticky; top: 0; height: 0; z-index: 4; }
+.studio-preview-recovery { position: absolute; top: 8px; inset-inline: 12px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--ui-theme-border, #e5e0d5); background: var(--ui-theme-surface, var(--ws-canvas, #fbf6ee)); color: var(--ui-theme-ink, #1e2824); box-shadow: var(--ui-theme-shadow, 0 2px 10px rgb(28 40 34 / 8%)); font-size: 12.5px; line-height: 1.6; }
 .studio-preview-recovery p { margin: 0; }
 .studio-save-status:is([data-phase=conflict],[data-phase=expired]) { color: #a52838; }
 @media (max-width: 1023px) {
@@ -258,7 +259,7 @@ html:has(.dash-wrapper--studio), body:has(.dash-wrapper--studio), #root:has(.das
   .studio-toolbar-actions { justify-content: center; }
 }
 @media (max-width: 767px) {
-  .invitation-studio { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important; }
+  .invitation-studio { padding-bottom: calc(8px + var(--ui-studio-dock-height, calc(56px + env(safe-area-inset-bottom, 0px)))) !important; }
   .studio-toolbar-actions { position: fixed; z-index: var(--ui-z-dock, 40); bottom: 0; left: 0; right: 0; width: auto; display: flex; justify-content: space-between; gap: 6px; padding: 6px max(10px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); background: var(--ui-surface-glass, var(--ws-canvas, #fbf6ee)); backdrop-filter: blur(14px); border-top: 1px solid var(--ws-border, #e5e0d5); }
   .studio-toolbar-actions .studio-action--save { flex: 1 1 auto; }
   .studio-more-panel { top: auto; bottom: calc(100% + 8px); }

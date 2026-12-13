@@ -1,5 +1,5 @@
 import { AlertTriangle, ArrowLeft, Check, CloudOff, Eye, LoaderCircle, Lock, Menu, MoreHorizontal, Palette, Share2, RotateCcw, Undo2, Redo2 } from "lucide-react";
-import { memo, useCallback, useEffect, useSyncExternalStore } from "react";
+import { memo, useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { useEventWorkspace } from "../../events/workspace/EventContext";
 import { feedback } from '@/shared/feedback/feedback';
 import { StudioActionBar } from './StudioFields';
@@ -12,6 +12,7 @@ function StudioToolbar({ title, templateName, english, studio, saving, publishin
   const storePreviewOpen = useSyncExternalStore(subscribePreview, getPreviewSnapshot, getPreviewSnapshot);
   const previewOpen = previewStore ? storePreviewOpen : previewOpenProp;
   const workspace = useEventWorkspace();
+  const actionBarRef = useRef(null);
   const labels = english
     ? { saved:"Saved to server", unsaved:"Unsaved changes", saving:"Saving…", failed:"Save failed", offline:"Offline" }
     : { saved:"បានរក្សាទុក", unsaved:"មិនទាន់រក្សាទុក", saving:"កំពុងរក្សាទុក…", failed:"រក្សាទុកបរាជ័យ", offline:"គ្មានអ៊ីនធឺណិត" };
@@ -24,6 +25,21 @@ function StudioToolbar({ title, templateName, english, studio, saving, publishin
     : studio.phase === "conflict" ? AlertTriangle
     : ["expired", "denied"].includes(studio.phase) ? Lock
     : CloudOff;
+
+  useEffect(() => {
+    const dock = actionBarRef.current;
+    if (!dock || typeof ResizeObserver === 'undefined') return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(([entry]) => {
+      const height = entry.borderBoxSize[0].blockSize;
+      root.style.setProperty('--ui-studio-dock-height', `${Math.ceil(height)}px`);
+    });
+    observer.observe(dock, { box: 'border-box' });
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--ui-studio-dock-height');
+    };
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -81,7 +97,7 @@ function StudioToolbar({ title, templateName, english, studio, saving, publishin
     </div>
     <div className="studio-navbar-preferences"><DisplayPreferences compact /></div>
     <span className="studio-save-status" data-phase={studio.phase} role="status" aria-live="polite" title={labels[studio.phase]}><StatusIcon size={15} className={studio.phase === "saving" ? "animate-spin" : undefined} aria-hidden="true" /><span className="studio-save-status-label">{labels[studio.phase]}</span></span>
-    <StudioActionBar>
+    <StudioActionBar ref={actionBarRef}>
       <button type="button" className="studio-action studio-action--preview" aria-haspopup="dialog" aria-expanded={Boolean(previewOpen)} aria-label={english ? "Preview invitation" : "មើលសំបុត្រអញ្ជើញជាមុន"} onClick={event => { event.currentTarget.focus({ preventScroll: true }); onPreview?.(); }}><Eye size={18} aria-hidden="true" /><span>{english ? "Preview" : "មើលជាមុន"}</span></button>
       <button type="button" className="studio-action studio-action--save pe-save-main-btn" disabled={saving || blocked || !canEdit} aria-keyshortcuts="Control+s Meta+s" title={english ? "Save changes (Ctrl+S)" : "រក្សាទុកការកែប្រែ (Ctrl+S)"} onClick={async () => { if (await studio.flush({ deliberate: true })) feedback.success({ id: 'studio-save', title: english ? 'Saved to server' : 'បានរក្សាទុកលើម៉ាស៊ីនមេ', description: english ? 'Your invitation changes have been saved.' : 'ការកែប្រែសំបុត្រអញ្ជើញរបស់អ្នកត្រូវបានរក្សាទុក។' }); }}>{english ? (saving ? "Saving…" : "Save") : (saving ? "កំពុងរក្សាទុក…" : "រក្សាទុក")}</button>
       {canPublish && canEdit && !published && <button type="button" className="studio-action studio-action--publish" disabled={saving || publishing || blocked} onClick={event => { event.currentTarget.focus({ preventScroll: true }); onPublish?.(); }}>{english ? (publishing ? "Publishing…" : "Publish") : "ផ្សព្វផ្សាយ"}</button>}
