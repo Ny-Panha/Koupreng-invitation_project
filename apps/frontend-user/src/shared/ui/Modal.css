@@ -12,9 +12,7 @@
   position: fixed;
   inset: 0;
   z-index: var(--ui-z-modal, var(--z-modal, 300));
-  background: var(--ui-theme-scrim, rgba(15, 23, 42, 0.52));
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: var(--ui-theme-scrim, rgba(15, 23, 42, 0.54));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -36,6 +34,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  contain: layout style;
   animation: k-slide-up var(--ui-duration-overlay, 200ms) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
   line-height: 1.65;
   overflow-wrap: anywhere;

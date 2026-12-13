@@ -17,7 +17,7 @@ import { translationSection } from './studio/localeNavigation';
 import { templateCapabilities } from "../templates/registry/templateCapabilities";
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
 import { useEventWorkspace } from "../events/workspace/EventContext";
-import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import WeddingProgramEditor from "./studio/WeddingProgramEditor";
 import SaveTheDateEditor from "./studio/SaveTheDateEditor";
 import { eventPresentationFields } from '../templates/shared/eventPresentation';
@@ -99,6 +99,58 @@ import CreativeAppearance from "./studio/CreativeAppearance";
 import { paymentService } from "../payments/paymentService";
 import "./InvitationPlanEssentialEditor.css";
 
+
+function createSectionStore(initial) {
+    let value = initial;
+    const listeners = new Set();
+    return {
+        get: () => value,
+        set: (next) => {
+            const resolved = typeof next === "function" ? next(value) : next;
+            if (resolved === value) return;
+            value = resolved;
+            listeners.forEach((listener) => listener());
+        },
+        subscribe: (listener) => {
+            listeners.add(listener);
+            return () => listeners.delete(listener);
+        },
+    };
+}
+
+function StudioSectionRail({ store, sections, scrollBodyRef, onChange, english }) {
+    const selected = useSyncExternalStore(store.subscribe, store.get, store.get);
+    const active = resolveStudioSection(selected, sections);
+    useEffect(() => {
+        const container = scrollBodyRef.current;
+        if (!container) return;
+        for (const node of container.querySelectorAll("[data-studio-section]")) {
+            node.classList.toggle("is-active-section", node.dataset.studioSection === active);
+        }
+    }, [active, sections, scrollBodyRef]);
+    return <StudioSections sections={sections} active={active} onChange={onChange} english={english} />;
+}
+
+function StudioMobilePreviewSheet({ previewStore, englishUI, eventId, previewData, catalogVersion, followStore, onClose }) {
+    const isOpen = useSyncExternalStore(previewStore.subscribe, previewStore.get, previewStore.get);
+    if (!isOpen) return null;
+    return (
+        <Modal isOpen onClose={onClose} size="full" className="studio-preview-sheet" title={englishUI ? "Invitation preview" : "មើលសំបុត្រអញ្ជើញជាមុន"} closeLabel={englishUI ? "Return to editing" : "ត្រឡប់ទៅកែសម្រួល"}>
+            <div className="pe-mobile-preview-drawer">
+                <div className="pe-mobile-preview-drawer-body">
+                    <LivePhoneSimulator
+                        eventId={eventId}
+                        data={previewData}
+                        catalogVersion={catalogVersion}
+                        followStore={followStore}
+                        onRequestClose={onClose}
+                        deferIframe
+                    />
+                </div>
+            </div>
+        </Modal>
+    );
+}
 
 function CleanGalleryItem({ idx, photo, onUpload, onRemove, onDeleteSlot, canDeleteSlot }) {
   const uiCopy = useUiCopy();
@@ -658,10 +710,14 @@ export default function InvitationForm({ invitation }) {
     });
 
     const initialSection = searchParams.get("section") || searchParams.get("tab") || window.location.hash.slice(1) || (location.state?.createdEvent ? 'invitation' : "eventInfo");
-    const [selectedSection, setSelectedSectionValue] = useState(initialSection);
-    const setSelectedSection = key => {
-        setSelectedSectionValue(key);
-    };
+    const sectionStoreRef = useRef(null);
+    if (!sectionStoreRef.current) sectionStoreRef.current = createSectionStore(initialSection);
+    const setSelectedSectionValue = useCallback(next => {
+        sectionStoreRef.current.set(next);
+    }, []);
+    const setSelectedSection = useCallback(key => {
+        sectionStoreRef.current.set(key);
+    }, []);
     const [shareOpen, setShareOpen] = useState(false);
     const [attemptedPublish, setAttemptedPublish] = useState(false);
     useEffect(() => {
@@ -680,7 +736,8 @@ export default function InvitationForm({ invitation }) {
     const programmaticScrollUntil = useRef(0);
     const editFollowTimer = useRef(null);
     const followSeq = useRef(0);
-    const [followTarget, setFollowTarget] = useState(null);
+    const followStoreRef = useRef(null);
+    if (!followStoreRef.current) followStoreRef.current = createSectionStore(null);
     const reducedMotion = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
     const mediaGeneration = useRef(0);
     useEffect(() => {
@@ -717,7 +774,6 @@ export default function InvitationForm({ invitation }) {
         });
     }, [studioCode, creativeVersionId, creativeDocument, creativePremium, backendTemplateId, catalogVersion,
         invitation?.eventType, uiLanguage, creativeAccessKey, grantKey]);
-    const activeSection = resolveStudioSection(selectedSection, flowConfig.sectionOrder);
     const floralTemplate = getTemplateById(form.templateId)?.code === 'khmer-floral-gold';
 
     const schedulePreviewFollow = useCallback((section, itemId = null, deliberate = false, immediate = false, fieldKey = null) => {
@@ -725,7 +781,7 @@ export default function InvitationForm({ invitation }) {
         if (editFollowTimer.current) clearTimeout(editFollowTimer.current);
         const dispatch = () => {
             followSeq.current += 1;
-            setFollowTarget({ section, itemId: itemId || null, fieldKey: fieldKey || null, deliberate, seq: followSeq.current });
+            followStoreRef.current.set({ section, itemId: itemId || null, fieldKey: fieldKey || null, deliberate, seq: followSeq.current });
         };
         if (immediate || deliberate) {
             dispatch();
@@ -755,7 +811,7 @@ export default function InvitationForm({ invitation }) {
             }
         });
         schedulePreviewFollow(section, null, deliberate, true);
-    }, [reducedMotion, schedulePreviewFollow]);
+    }, [reducedMotion, schedulePreviewFollow, setSelectedSection]);
 
     // Continuous-scroll IntersectionObserver + scroll fallback scrollspy
     useEffect(() => {
@@ -815,7 +871,7 @@ export default function InvitationForm({ invitation }) {
             container.removeEventListener("scroll", handleScroll);
             window.removeEventListener("scroll", handleScroll);
         };
-    }, [flowConfig.sectionOrder, compactPreview]);
+    }, [flowConfig.sectionOrder, compactPreview, setSelectedSectionValue]);
 
     const handleEditorActivity = useCallback((event, immediate = false) => {
         const targetEl = event.target;
@@ -843,10 +899,15 @@ export default function InvitationForm({ invitation }) {
         URL.revokeObjectURL(url);
     }, [form, invitation?.slug, invitationId]);
 
-    function editPreviewSection(section) {
+    const editPreviewSection = useCallback((section) => {
         if (!flowConfig.sectionOrder.includes(section) && section !== "ticketsQr") return;
         scrollToStudioSection(section, { deliberate: true, focusControl: true });
-    }
+    }, [flowConfig.sectionOrder, scrollToStudioSection]);
+    const handleSectionSelect = useCallback((section) => {
+        lastEditorField.current = null;
+        previewReturn.current = null;
+        scrollToStudioSection(section, { deliberate: true });
+    }, [scrollToStudioSection]);
     const [catalogTemplates, setCatalogTemplates] = useState([]);
     const [catalogStatus, setCatalogStatus] = useState("loading");
     const [catalogRetry, setCatalogRetry] = useState(0);
@@ -879,7 +940,7 @@ export default function InvitationForm({ invitation }) {
     const [wordingPreset, setWordingPreset] = useState("formal");
     const [wordingError, setWordingError] = useState("");
     const [activeLangTab, setActiveLangTab] = useState(() => form.languageMode === "EN" ? "EN" : "KH");
-    const authoredForm = projectLocale(form, activeLangTab === "EN" ? "en" : "km");
+    const authoredForm = useMemo(() => projectLocale(form, activeLangTab === "EN" ? "en" : "km"), [form, activeLangTab]);
     const englishReadiness = translationReadiness({ ...form, translationCapabilities: flowConfig.features, eventType: invitation?.eventType || "WEDDING" });
     const [isSaving, setIsSaving] = useState(false);
     const [isPublishing, setIsPublishing] = useState(false);
@@ -890,23 +951,27 @@ export default function InvitationForm({ invitation }) {
         (invitation?.accessPasswordRequired || invitation?.hasAccessPassword || Boolean(invitation?.id))
     ));
 
-    const [isMobilePreviewOpen, setIsMobilePreviewOpen] = useState(false);
-    const inlinePreview = !compactPreview && !isMobilePreviewOpen;
-    const previewData = {
+    const previewOpenStoreRef = useRef(null);
+    if (!previewOpenStoreRef.current) previewOpenStoreRef.current = createSectionStore(false);
+    const inlinePreview = !compactPreview;
+    const enabledSections = useMemo(() => studioEnabledSections(form, flowConfig), [form, flowConfig]);
+    const resolvedPreviewMapUrl = previewMapUrl(form.googleMapUrl, authoredForm.venueName);
+    const previewData = useMemo(() => ({
         ...authoredForm,
-        enabledSections: studioEnabledSections(form, flowConfig),
-        googleMapUrl: previewMapUrl(form.googleMapUrl, authoredForm.venueName),
-    };
-    const rememberEditorPosition = () => {
+        enabledSections,
+        googleMapUrl: resolvedPreviewMapUrl,
+    }), [authoredForm, enabledSections, resolvedPreviewMapUrl]);
+    const rememberEditorPosition = useCallback(() => {
+        if (!editorRoot.current) return;
         previewReturn.current = { field: lastEditorField.current, x: window.scrollX, y: window.scrollY,
             containers: [...editorRoot.current.querySelectorAll(".pe-editor-column,.pe-editor-scroll-body")].map(node => ({ node, top: node.scrollTop })) };
-    };
-    const openPreview = () => {
+    }, []);
+    const openPreview = useCallback(() => {
         if (!previewReturn.current) rememberEditorPosition();
-        setIsMobilePreviewOpen(true);
-    };
+        previewOpenStoreRef.current.set(true);
+    }, [rememberEditorPosition]);
     const closePreview = useCallback(() => {
-        setIsMobilePreviewOpen(false);
+        previewOpenStoreRef.current.set(false);
         requestAnimationFrame(() => {
             const position = previewReturn.current;
             if (!position) return;
@@ -924,8 +989,9 @@ export default function InvitationForm({ invitation }) {
     const [venueAddressError, setVenueAddressError] = useState("");
     const venueAddressInput = useRef(null);
     useEffect(() => {
-        if (venueAddressError && activeSection === "venue") venueAddressInput.current?.focus();
-    }, [venueAddressError, activeSection]);
+        const currentActive = resolveStudioSection(sectionStoreRef.current.get(), flowConfig.sectionOrder);
+        if (venueAddressError && currentActive === "venue") venueAddressInput.current?.focus();
+    }, [venueAddressError, flowConfig.sectionOrder]);
     const [isLocating, setIsLocating] = useState(false);
     const serverRevision = useRef(invitation?.updatedAt || null);
     const savedBackendId = useRef(invitation?.backendInvitationId || (/^[1-9]\d*$/.test(String(invitationId)) ? invitationId : null));
@@ -3280,7 +3346,7 @@ export default function InvitationForm({ invitation }) {
                 const toolbar = <StudioToolbar canEdit={canEdit} title={authoredForm.title} templateName={flowConfig.mode ? `${selectedName} · ${modeLabel}` : selectedName}
                     english={englishUI} studio={studio} saving={isSaving} publishing={isPublishing} published={published}
                     canPublish={canPublish}
-                    onTemplate={() => setIsTemplateModalOpen(true)} onPreview={openPreview} previewOpen={isMobilePreviewOpen} onPublish={reviewPublication} onShare={() => setShareOpen(true)}
+                    onTemplate={() => setIsTemplateModalOpen(true)} onPreview={openPreview} previewStore={previewOpenStoreRef.current} onPublish={reviewPublication} onShare={() => setShareOpen(true)}
                     onBack={() => navigate(params.eventId ? `/app/events/${params.eventId}` : invitationId ? `/app/events/${invitationId}` : "/app/events")} />;
                 const mount = params.eventId && document.getElementById("invitation-studio-toolbar");
                 return mount ? createPortal(toolbar, mount) : toolbar;
@@ -3299,8 +3365,8 @@ export default function InvitationForm({ invitation }) {
             </aside>}
             {/* The controls and preview continue to use the original template engine. */}
             <div className="pe-workspace-grid" ref={workspaceGrid} data-has-preview={inlinePreview}>
-                <StudioSections sections={flowConfig.sectionOrder} active={activeSection}
-                    onChange={section => { lastEditorField.current = null; previewReturn.current = null; scrollToStudioSection(section, { deliberate: true }); }} english={englishUI} />
+                <StudioSectionRail store={sectionStoreRef.current} sections={flowConfig.sectionOrder}
+                    scrollBodyRef={scrollBodyRef} onChange={handleSectionSelect} english={englishUI} />
                 {/* CENTER COLUMN: Existing template controls */}
                 <div className="pe-editor-column">
 
@@ -3372,10 +3438,9 @@ export default function InvitationForm({ invitation }) {
                         <StudioValidationSummary issues={validationIssues} onField={focusValidationIssue} english={englishUI} />
                         {flowConfig.sectionOrder.map((sectionKey) => {
                             if (!sectionRenderers[sectionKey]) return null;
-                            const isCurrent = activeSection === sectionKey;
                             const sectionLabel = STUDIO_SECTION_LABELS[sectionKey]?.[englishUI ? 1 : 0] || sectionKey;
                             const isHiddenFromGuests = ["story", "party", "faq", "dressCode", "countdown", "schedule", "gallery"].includes(sectionKey) && previewData.enabledSections[sectionKey] === false;
-                            return <section key={sectionKey} data-studio-section={sectionKey} data-studio-group-tab={studioTabForSection(sectionKey).id} className={`studio-flat-group${isCurrent ? " is-active-section" : ""}`} aria-label={sectionLabel}>
+                            return <section key={sectionKey} data-studio-section={sectionKey} data-studio-group-tab={studioTabForSection(sectionKey).id} className="studio-flat-group" aria-label={sectionLabel}>
                                 <header className="studio-flat-group-head">
                                     <h2 className="studio-flat-group-title">{sectionLabel}</h2>
                                     {isHiddenFromGuests && <span className="studio-status">{uiCopy("លាក់ពីភ្ញៀវ", "Hidden from guests")}</span>}
@@ -3385,7 +3450,7 @@ export default function InvitationForm({ invitation }) {
                                 </div>
                             </section>;
                         })}
-                        <section data-studio-section="ticketsQr" data-studio-group-tab="ticketsQr" className={`studio-flat-group studio-ticket-entry${activeSection === "ticketsQr" ? " is-active-section" : ""}`} aria-label={uiCopy("កាតអញ្ជើញ និង QR", "Tickets & QR")}>
+                        <section data-studio-section="ticketsQr" data-studio-group-tab="ticketsQr" className="studio-flat-group studio-ticket-entry" aria-label={uiCopy("កាតអញ្ជើញ និង QR", "Tickets & QR")}>
                             <header className="studio-flat-group-head">
                                 <h2 className="studio-flat-group-title">{uiCopy("កាតអញ្ជើញ និង QR", "Tickets & QR")}</h2>
                             </header>
@@ -3408,26 +3473,20 @@ export default function InvitationForm({ invitation }) {
                         aria-valuemin={workspaceSplit.min} aria-valuemax={workspaceSplit.max} aria-valuenow={workspaceSplit.value}
                         aria-valuetext={englishUI ? `${workspaceSplit.value}% editor` : `${workspaceSplit.value}% កន្លែងកែសម្រួល`}
                         {...workspaceSplit.separator}><span /></div>
-                    <LivePhoneSimulator data={previewData} eventId={invitation?.backendInvitationId || invitationId} catalogVersion={catalogVersion} followTarget={followTarget} onEditSection={editPreviewSection} />
+                    <LivePhoneSimulator data={previewData} eventId={invitation?.backendInvitationId || invitationId} catalogVersion={catalogVersion} followStore={followStoreRef.current} onEditSection={editPreviewSection} />
                 </>}
             </div>
 
             {/* Mobile Live Phone Simulator Overlay */}
-            {isMobilePreviewOpen && (
-                <Modal isOpen onClose={closePreview} size="full" className="studio-preview-sheet" title={englishUI ? "Invitation preview" : "មើលសំបុត្រអញ្ជើញជាមុន"} closeLabel={englishUI ? "Return to editing" : "ត្រឡប់ទៅកែសម្រួល"}>
-                    <div className="pe-mobile-preview-drawer">
-                        <div className="pe-mobile-preview-drawer-body">
-                            <LivePhoneSimulator
-                                eventId={invitation?.backendInvitationId || invitationId}
-                                data={previewData}
-                                catalogVersion={catalogVersion}
-                                followTarget={followTarget}
-                                onRequestClose={closePreview}
-                            />
-                        </div>
-                    </div>
-                </Modal>
-            )}
+            <StudioMobilePreviewSheet
+                previewStore={previewOpenStoreRef.current}
+                englishUI={englishUI}
+                eventId={invitation?.backendInvitationId || invitationId}
+                previewData={previewData}
+                catalogVersion={catalogVersion}
+                followStore={followStoreRef.current}
+                onClose={closePreview}
+            />
 
             {isTemplateModalOpen && <Suspense fallback={null}><TemplateChooser selectionAllowed={canEdit} templates={catalogTemplates} status={catalogStatus}
                 onRetry={() => setCatalogRetry(value => value + 1)} currentId={form.templateId}

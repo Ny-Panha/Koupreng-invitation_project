@@ -1205,6 +1205,7 @@
     grid-template-columns: 36px 36px minmax(0, 1fr) auto;
     column-gap: 4px;
     row-gap: 4px;
+    min-height: 99px;
   }
   :is(#invitation-studio-toolbar, .invitation-studio) .studio-toolbar > .studio-back:first-child { grid-area: 1 / 1; }
   :is(#invitation-studio-toolbar, .invitation-studio) .studio-event-menu { grid-area: 1 / 2; }

@@ -445,7 +445,7 @@ export default function GuestsPage() {
         <ErrorState message={error || mutationError} onRetry={refreshData} />
       )}
 
-      {(!serverMode || !pageInfo) && <div className="guest-results-summary" role="status" aria-live="polite">{loading || queryPending ? t("loadingGuests") : serverMode ? (en ? `${filteredGuests.length} / ${matchingRecords ?? '—'} guests` : `${filteredGuests.length} / ${matchingRecords ?? '—'} ភ្ញៀវ`) : t("resultsCount", { shown: filteredGuests.length, total: guests.length })}</div>}
+      {(!serverMode || !pageInfo) && <div className={`guest-results-summary${serverMode ? ' guest-results-summary--pending' : ''}`} role="status" aria-live="polite">{loading || queryPending ? t("loadingGuests") : serverMode ? (en ? `${filteredGuests.length} / ${matchingRecords ?? '—'} guests` : `${filteredGuests.length} / ${matchingRecords ?? '—'} ភ្ញៀវ`) : t("resultsCount", { shown: filteredGuests.length, total: guests.length })}</div>}
       {serverMode && pageInfo && <Pagination page={serverQuery.page} size={serverQuery.size} total={pageInfo.totalElements}
         sizes={[25, 50, 100]} loading={loading || queryPending}
         onSizeChange={size => changeQuery({ size })}

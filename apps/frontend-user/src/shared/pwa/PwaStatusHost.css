@@ -27,6 +27,15 @@
   }
 }
 
+@media (max-width: 767px) {
+  body:has(.studio-toolbar-actions) .kp-pwa-stack {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    max-width: none;
+  }
+}
+
 .kp-pwa-pill {
   pointer-events: auto;
   display: flex;
@@ -79,11 +88,12 @@
 }
 
 .kp-pwa-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 32px;
-  padding: 5px 10px;
+  min-height: 36px;
+  padding: 6px 12px;
   border-radius: 8px;
   border: 1px solid var(--ui-theme-border, #d8d1c4);
   background: var(--ui-theme-subtle, #f6f2e8);
@@ -91,6 +101,11 @@
   font: 650 12px/1.2 var(--ui-font-management, inherit);
   cursor: pointer;
   white-space: nowrap;
+  transition: background-color 140ms var(--ui-ease-out, ease), transform 110ms var(--ui-ease-out, ease);
+}
+
+.kp-pwa-btn:active {
+  transform: scale(0.97);
 }
 
 .kp-pwa-btn--primary {
@@ -100,16 +115,39 @@
 }
 
 .kp-pwa-close {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border: 0;
   border-radius: 8px;
   background: transparent;
   color: var(--ui-theme-muted, #55635d);
   cursor: pointer;
+  transition: background-color 140ms var(--ui-ease-out, ease), color 140ms var(--ui-ease-out, ease), transform 110ms var(--ui-ease-out, ease);
+}
+
+.kp-pwa-close:active {
+  transform: scale(0.94);
+}
+
+.kp-pwa-btn:focus-visible,
+.kp-pwa-close:focus-visible {
+  outline: 2.5px solid var(--ui-theme-focus, #0f766e);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .kp-pwa-btn::after,
+  .kp-pwa-close::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 .kp-pwa-close:hover {
@@ -129,7 +167,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kp-pwa-pill {
+  .kp-pwa-stack,
+  .kp-pwa-pill,
+  .kp-pwa-btn,
+  .kp-pwa-close {
     transition: none;
     animation: none;
   }

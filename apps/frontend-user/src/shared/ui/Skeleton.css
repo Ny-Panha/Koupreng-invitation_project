@@ -85,6 +85,8 @@
 .k-media-image-error { display: grid; place-content: center; gap: .5rem; height: 100%; padding: 1rem; text-align: center; }
 .k-media-image-error button { min-height: 44px; text-decoration: underline; }
 .k-studio-loading { padding: 1rem; background: var(--brand-surface, #fff); border-radius: var(--radius-xl, 20px); }
+.event-workspace.is-studio .k-studio-loading { padding: 1rem; border-radius: 12px; border: 1px solid var(--ui-theme-border, #e5e0d5); }
+.event-workspace.is-studio .k-studio-loading-toolbar { display: none; }
 .k-studio-loading-toolbar { display: flex; justify-content: space-between; gap: 1rem; padding-block: .5rem 1.5rem; }
 .k-studio-loading-body { display: grid; grid-template-columns: 10rem minmax(0, var(--skeleton-editor-ratio, 60fr)) minmax(0, var(--skeleton-preview-ratio, 40fr)); gap: 1.5rem; min-height: 38rem; }
 .k-studio-loading-sidebar { display: grid; align-content: start; gap: .75rem; }

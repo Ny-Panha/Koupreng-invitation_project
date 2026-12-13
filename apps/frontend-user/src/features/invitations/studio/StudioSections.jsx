@@ -1,9 +1,10 @@
+import { memo } from 'react';
 import { CalendarDays, MapPin, Images, Palette, Heart, Ticket } from 'lucide-react';
 import { STUDIO_TABS, studioTabForSection, resolveStudioSection } from './studioNavigation';
 
 const icons = { eventInformation: CalendarDays, scheduleVenue: MapPin, mediaOpening: Images, designCover: Palette, guestExperience: Heart, ticketsQr: Ticket };
 
-export default function StudioSections({ sections, active, onChange, english }) {
+function StudioSections({ sections, active, onChange, english }) {
   const tabs = STUDIO_TABS.filter(tab => tab.id === 'ticketsQr' || tab.sections.some(section => sections.includes(section)));
   const current = studioTabForSection(resolveStudioSection(active, sections));
   const choose = id => onChange(resolveStudioSection(id, sections));
@@ -47,3 +48,5 @@ export default function StudioSections({ sections, active, onChange, english }) 
     </div>
   </nav>;
 }
+
+export default memo(StudioSections);

@@ -1,5 +1,6 @@
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { resolveTemplateRenderer } from "../templates/registry/templateRegistry";
+import { lazy, memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback, useSyncExternalStore } from "react";
 import { Eye, Layers, Signal, Wifi, BatteryFull, Minus, Plus, Smartphone, Monitor, Maximize2, RotateCcw, MousePointerClick, Navigation, Play } from "lucide-react";
 import "./LivePhoneSimulator.css";
 import { getPreviewFollowMeta } from "./studio/previewFollowRegistry";
@@ -31,11 +32,15 @@ function displayKhmerDate(dateStr, languageMode) {
     }
 }
 
-export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion = 0, deviceName, followTarget = null, onRequestClose, onEditSection }) {
+function LivePhoneSimulator({ data = {}, eventId, catalogVersion = 0, deviceName, followTarget: followTargetProp = null, followStore = null, onRequestClose, onEditSection, deferIframe = false }) {
   const uiCopy = useUiCopy();
     const { text: t, lang } = useBackendMessages("invitations");
     const en = lang === "en";
     const workspace = useEventWorkspace();
+    const subscribeFollow = useCallback((listener) => (followStore ? followStore.subscribe(listener) : () => {}), [followStore]);
+    const getFollowSnapshot = useCallback(() => (followStore ? followStore.get() : null), [followStore]);
+    const storeFollowTarget = useSyncExternalStore(subscribeFollow, getFollowSnapshot, getFollowSnapshot);
+    const followTarget = followStore ? storeFollowTarget : followTargetProp;
     const videoEntitled = workspace?.access?.ownerFeatures?.includes('PRE_WEDDING_VIDEO') === true;
     const [scene, setScene] = useState('entrance');
     const [followEdits, setFollowEdits] = useState(true);
@@ -48,18 +53,35 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
     const [clickEditing, setClickEditing] = useState(false);
     const [showTools, setShowTools] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
     const [availableSpace, setAvailableSpace] = useState({ width: 480, height: 720 });
+    const [iframeReadyToMount, setIframeReadyToMount] = useState(!deferIframe);
+    useEffect(() => {
+        if (!deferIframe) { setIframeReadyToMount(true); return undefined; }
+        let inner = 0;
+        const outer = requestAnimationFrame(() => {
+            inner = requestAnimationFrame(() => setIframeReadyToMount(true));
+        });
+        return () => { cancelAnimationFrame(outer); cancelAnimationFrame(inner); };
+    }, [deferIframe]);
     // Keep the 440 × 860 CSS content viewport stable, including during zoom.
     // The frame is a visual simulation; it does not emulate Safari/iOS hardware.
     const deviceSize = device === "mobile" ? PHONE_PREVIEW : { width: 1216, height: 816 };
     const fitScale = Math.max(.2, Math.min(1, (availableSpace.width - 24) / deviceSize.width, (availableSpace.height - 24) / deviceSize.height));
     const scale = zoom === "fit" ? fitScale : Number(zoom) / 100;
 
-    useEffect(() => {
-        if (!viewportRef.current || typeof ResizeObserver === "undefined") return;
+    useLayoutEffect(() => {
+        const el = viewportRef.current;
+        if (!el) return undefined;
+        const measure = (width, height) => {
+            if (!width || !height) return;
+            setAvailableSpace(prev => (Math.abs(prev.width - width) < 1 && Math.abs(prev.height - height) < 1 ? prev : { width, height }));
+        };
+        const rect = el.getBoundingClientRect();
+        measure(rect.width, rect.height);
+        if (typeof ResizeObserver === "undefined") return undefined;
         const observer = new ResizeObserver(([entry]) => {
-            if (entry.contentRect.width && entry.contentRect.height) setAvailableSpace({ width: entry.contentRect.width, height: entry.contentRect.height });
+            measure(entry.contentRect.width, entry.contentRect.height);
         });
-        observer.observe(viewportRef.current);
+        observer.observe(el);
         return () => observer.disconnect();
     }, []);
     const [previewSession] = useState(createPreviewSession);
@@ -275,10 +297,6 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
 
     return (
         <aside ref={previewRef} className="pe-preview-column" aria-label={uiCopy("មើលសំបុត្រអញ្ជើញជាមុន", "Live invitation preview")}>
-            {!isTest && readyPreview !== previewKey && <div className="studio-preview-recovery" role="status">
-                <p>{slowPreview === previewKey ? uiCopy("មើលជាមុនមិនទាន់ឆ្លើយតប។ ពង្រាងរបស់អ្នកនៅក្នុងផ្ទាំងកែសម្រួល។", "Preview has not responded. Your draft is still in the editor.") : uiCopy("កំពុងបើកពង្រាងមើលជាមុន…", "Loading draft preview…")}</p>
-                {slowPreview === previewKey && <button type="button" onClick={() => setPreviewAttempt(value => value + 1)}>{uiCopy("ផ្ទុកមើលជាមុនម្ដងទៀត", "Reload preview")}</button>}
-            </div>}
             {/* Compact Atelier Preview Control Bar */}
             <div className="pe-preview-top-bar">
                 {templateSlug !== 'event-essential' && <div className="pe-sim-gate-switcher" role="tablist" aria-label={uiCopy("ទិដ្ឋភាពសំបុត្រអញ្ជើញ", "Invitation view")}>
@@ -374,6 +392,10 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
             {/* Keep scroll focus stable as the iframe becomes interactive. Firefox's
                 implicit scroll-container tab stop can disappear during that load. */}
             <div ref={viewportRef} className="studio-preview-viewport" tabIndex={0} role="region" aria-label={uiCopy("ផ្ទៃរំកិលមើលជាមុន", "Preview scroll area")}>
+            {!isTest && readyPreview !== previewKey && <div className="studio-preview-recovery" role="status">
+                <p>{slowPreview === previewKey ? uiCopy("មើលជាមុនមិនទាន់ឆ្លើយតប។ ពង្រាងរបស់អ្នកនៅក្នុងផ្ទាំងកែសម្រួល។", "Preview has not responded. Your draft is still in the editor.") : uiCopy("កំពុងបើកពង្រាងមើលជាមុន…", "Loading draft preview…")}</p>
+                {slowPreview === previewKey && <button type="button" onClick={() => setPreviewAttempt(value => value + 1)}>{uiCopy("ផ្ទុកមើលជាមុនម្ដងទៀត", "Reload preview")}</button>}
+            </div>}
             <div className="studio-device-stage" style={{ width: deviceSize.width * scale, height: deviceSize.height * scale }}>
             <div className="pe-phone-frame pe-device-frame" data-device={device}
                 style={{ width: deviceSize.width, height: deviceSize.height, transform: `scale(${scale})` }}>
@@ -395,7 +417,7 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
                                 />
                             </Suspense>
                         ) : null
-                    ) : (
+                    ) : iframeReadyToMount ? (
                         <iframe
                             key={previewKey}
                             ref={iframeRef}
@@ -414,7 +436,7 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
                                 }
                             }}
                         />
-                    )}
+                    ) : null}
                 </div>
                 {device === "mobile" && <div className="pe-device-home" aria-hidden="true"><span /></div>}
             </div>
@@ -423,4 +445,4 @@ export default function LivePhoneSimulator({ data = {}, eventId, catalogVersion 
         </aside>
     );
 }
-import { resolveTemplateRenderer } from "../templates/registry/templateRegistry";
+export default memo(LivePhoneSimulator);

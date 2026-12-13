@@ -398,9 +398,12 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
 
     // Tokenized guest URLs must not receive an offline application shell.
     await context.setOffline(true);
-    await expect(page.goto(`${userPwa.origin}/welcome/offline-private-fixture?token=fixture`)).rejects.toThrow();
+    const offlineGuestTab = await context.newPage();
+    await expect(offlineGuestTab.goto(`${userPwa.origin}/welcome/offline-private-fixture?token=fixture`)).rejects.toThrow();
+    await offlineGuestTab.close();
     await context.setOffline(false);
     await page.goto(`${userPwa.origin}/app/events/101`);
+    await page.locator('.event-overview').first().waitFor({ state: 'visible', timeout: 15000 });
     await expect.poll(() => page.evaluate(async () => ({
       controlled: Boolean(navigator.serviceWorker.controller),
       appShell: Boolean(await caches.match('/index.html')),

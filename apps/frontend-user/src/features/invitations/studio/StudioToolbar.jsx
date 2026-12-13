@@ -1,12 +1,16 @@
 import { AlertTriangle, ArrowLeft, Check, CloudOff, Eye, LoaderCircle, Lock, Menu, MoreHorizontal, Palette, Share2, RotateCcw, Undo2, Redo2 } from "lucide-react";
-import { useEffect } from "react";
+import { memo, useCallback, useEffect, useSyncExternalStore } from "react";
 import { useEventWorkspace } from "../../events/workspace/EventContext";
 import { feedback } from '@/shared/feedback/feedback';
 import { StudioActionBar } from './StudioFields';
 import DisplayPreferences from '@/shared/preferences/DisplayPreferences';
 import BrandLogo from '@/shared/branding/BrandLogo';
 
-export default function StudioToolbar({ title, templateName, english, studio, saving, publishing, published, canPublish, canEdit = true, onTemplate, onPreview, previewOpen, onPublish, onShare, onBack }) {
+function StudioToolbar({ title, templateName, english, studio, saving, publishing, published, canPublish, canEdit = true, onTemplate, onPreview, previewOpen: previewOpenProp, previewStore = null, onPublish, onShare, onBack }) {
+  const subscribePreview = useCallback((listener) => (previewStore ? previewStore.subscribe(listener) : () => {}), [previewStore]);
+  const getPreviewSnapshot = useCallback(() => (previewStore ? previewStore.get() : false), [previewStore]);
+  const storePreviewOpen = useSyncExternalStore(subscribePreview, getPreviewSnapshot, getPreviewSnapshot);
+  const previewOpen = previewStore ? storePreviewOpen : previewOpenProp;
   const workspace = useEventWorkspace();
   const labels = english
     ? { saved:"Saved to server", unsaved:"Unsaved changes", saving:"Saving…", failed:"Save failed", offline:"Offline" }
@@ -93,3 +97,5 @@ export default function StudioToolbar({ title, templateName, english, studio, sa
     </StudioActionBar>
   </header>;
 }
+
+export default memo(StudioToolbar);
