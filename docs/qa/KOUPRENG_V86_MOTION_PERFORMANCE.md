@@ -1,5 +1,18 @@
 # KOUPRENG V8.6 — MOTION, ACCESSIBILITY & LAB PERFORMANCE TRACE REPORT
 
+## Independent interaction traces
+
+Chromium 156.0.8078.4 rendered production bundles at 390 × 844 with 4× CPU throttling. The traces and short WebM recordings use real clicks on the Guest creation modal and Admin payment inspection sheet. Each cell represents one observed interaction from a shared Windows host. Main-thread frame intervals over 25 ms are diagnostic and can include screenshot tracing overhead. Event Timing is a lab interaction sample.
+
+| Interaction | Baseline | Independent checkpoint `dd734a8b` |
+| --- | --- | --- |
+| User Guest modal, normal motion | 200 ms slide, 17/19 frame gaps over 25 ms, longest 417 ms | 220 ms slide, 22/26 gaps, longest 400 ms |
+| User Guest modal, reduced motion | Animation name `none` | Animation name `none` |
+| Admin payment inspection, normal motion | 240 ms lateral drawer, 8/45 gaps, longest 200 ms | 240 ms bottom sheet, 6/45 gaps, longest 200 ms |
+| Admin payment inspection, reduced motion | Lateral keyframe remained present with a negligible duration | Animation name `none`, native focus containment |
+
+The 400 ms Guest modal long task and 200 ms Admin frame gaps remain visible under throttling. The measurements support the sheet direction and reduced-motion behavior. Smoothness and low-end frame budgets remain open. Recordings and Playwright traces are stored alongside `motion.json` in the local evidence package.
+
 See [`KOUPRENG_V85_PERFORMANCE.md`](./KOUPRENG_V85_PERFORMANCE.md) for the complete 5-trial cold/warm throttled metrics and Vite bundle audit.
 
 ---

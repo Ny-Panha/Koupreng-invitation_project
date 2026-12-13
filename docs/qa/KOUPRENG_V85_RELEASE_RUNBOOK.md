@@ -6,6 +6,10 @@
 
 ## 1. GitHub Actions Remote CI Status (Verified on `origin/main`)
 
+The independent repository check found zero open Dependabot alerts and verified that alert #5 is fixed. GitHub's Code Scanning API returned HTTP 403 with Code Scanning disabled. The Actions annotation on the merged Gemini revision said the job did not start because an Actions budget prevented further use. This is a runner startup failure. Docker Compose interpolation passed locally, the deployment-policy tests passed 18/18, and the Linux Docker builds and hosted staging rehearsal remain open. [Main CI run](https://github.com/KoeurngVireakk/Koupreng-invitation_project/actions/runs/49089536022)
+
+The repository's NVD source check rejected the public feed timestamp as stale. The supported keyless fallback refreshed 3,448 records via the NVD API, and the local Dependency-Check 12.2.2 analysis reported zero vulnerable dependencies across 194 inputs (113 unique). Its HTML report is in the backend build output. Remote CI and SARIF upload remain open. The Windows execution policy rejected the command to launch the downloaded Nginx harness. No live infrastructure was changed.
+
 | Workflow Run | Head SHA | Conclusion | Cause |
 |---|---|---|---|
 | [`48975613638`](https://github.com/KoeurngVireakk/Koupreng-invitation_project/actions/runs/48975613638) (Security Scan — `zizmor`, `Semgrep CE`) | `c8d9cb53` | **FAILURE** (startup blocked) | *"The job was not started because an Actions budget is preventing further use."* |
@@ -32,7 +36,7 @@
 | Nginx SPA Fallback & Header Policy | **PASS (Config + HTTP Fixture)** | Replicated in `apps/frontend-{user,admin}/docker/nginx.conf` |
 | Remote GitHub Actions CI & Security Scans | **BLOCKED** | Owner must restore GitHub Actions billing quota and re-run required workflows on PR head SHA |
 | Production HTTPS / Cloudflare WAF / Live CDN Headers | **BLOCKED (No staging access)** | Verify actual CDN cache rules do not cache `/index.html`, `/api/**`, or tokenized routes |
-| Database Backup & Point-in-Time Restore Rehearsal | **NOT RUN (No staging DB)** | Owner/Ops to rehearse `mysqldump` / snapshot restore on disposable staging before production deploy |
+| Database backup and restore | **PASS for local logical backup; staging BLOCKED** | A loopback MySQL logical dump took 763 ms and restore took 2,685 ms. Both schemas returned 71 successful Flyway versions, 5 synthetic payment orders and 62 tables. Production recovery time and point-in-time restore remain unmeasured. |
 | Live ABA PayWay & Live Web Push Delivery | **BLOCKED (No sandbox/hardware)** | Verify sandbox/live webhook signature & VAPID delivery separately on staging |
 
 ### Owner Release Preflight Checklist

@@ -6,6 +6,10 @@
 
 ## 1. Automated Verification Summary (Code & Architecture)
 
+Full Chromium 156 on Windows accepted both app installs using a disposable profile. It launched each separate manifest identity and reported the expected worker script. After disconnecting, the User landing page rendered and the Admin dashboard shortcut reopened the sign-in page with the offline status visible. The headless windows reported `display-mode: standalone` as false. This verifies installation API, launch routing and offline content on the test host. OS window chrome and physical devices remain open. The disposable apps were uninstalled after testing.
+
+The Web Push MySQL checks ran with the fresh and upgrade migration tests and passed 8/8 as a combined group. Real receipt requires authorized staging settings `KOUPRENG_PUSH_PUBLIC_KEY`, `KOUPRENG_PUSH_PRIVATE_KEY`, `KOUPRENG_PUSH_STORAGE_KEY` and `KOUPRENG_PUSH_SUBJECT`, plus controlled devices and a synthetic account. No live provider acceptance or notification receipt is recorded. [WebKit Home Screen push behavior](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/)
+
 | Capability | Verified Scope | Result | Limitation / Residual |
 |---|---|---|---|
 | Push Subscription Storage & SSRF Guard | Backend V74 encrypted push preferences & allowlisted URLs ([`KOUPRENG_V82_DEVICE_AND_PUSH.md`](./KOUPRENG_V82_DEVICE_AND_PUSH.md)) | **PASS (Code/Unit)** | Live APNS/FCM push receipt requires configured `KOUPRENG_PUSH_*` VAPID env vars on staging HTTPS |

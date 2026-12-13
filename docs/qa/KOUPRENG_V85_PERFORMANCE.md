@@ -1,5 +1,35 @@
 # KOUPRENG V8.5 — COMPARABLE PERFORMANCE & RELIABILITY EVIDENCE
 
+## Independent 200-navigation lab, 2026-12-13
+
+Baseline `5d6d7dcd` and candidate `6cf60122` ran on Windows in Chromium 156.0.8078.4, at 390 × 844, with 4× CPU throttling, 150 ms latency, 200,000 bytes/s down and gzip. Each route and revision used five independent contexts and a paired warm revisit for each cold run. Startup used deterministic HTTP API fixtures and the normal HTTP asset cache. Service workers were disabled in these runs. Warm worker behavior was tested separately in the offline tests. Measurements came from the shared Windows host, so variation includes background load. The median LCP values below are in milliseconds. All 200 navigations completed, and the data includes per-trial ranges, transferred bytes, LCP elements and layout shift observations.
+
+| Screen | Baseline cold | Candidate cold | Baseline warm | Candidate warm | Candidate cold median CLS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| User sign-in | 3,880 | 4,396 | 1,472 | 1,456 | 0.012 |
+| Admin sign-in | 2,624 | 2,644 | 752 | 908 | 0.014 |
+| User event overview | 5,036 | 5,984 | 1,800 | 3,100 | 0.043 |
+| User Guests | 4,504 | 5,176 | 1,440 | 2,172 | 0.055 |
+| User Studio | 3,440 | 4,068 | 924 | 944 | 0.111 |
+| User Check-in | 5,424 | 6,024 | 1,924 | 3,376 | 0.028 |
+| Admin Payments | 2,612 | 2,632 | 748 | 744 | 0.000 |
+| Admin Dashboard | 2,984 | 3,100 | 1,148 | 1,200 | 0.058 |
+| User Templates | 3,636 | 3,712 | 1,180 | 1,140 | 0.063 |
+| Public invitation | 6,008 | 6,236 | 1,532 | 1,408 | 0.002 |
+
+The cold sign-in start target of 2,500 ms remains open. The Studio median shift of 0.111 also remains above 0.10. Guests reserve space while fetching authoritative counts. The lab timing distribution does not demonstrate a startup improvement for that screen. User's gzip entry JavaScript changed from 112.76 kB to 111.45 kB, and Admin's from 100.74 kB to 100.72 kB. The release budget for each entry is its starting gzip size plus 5 kB. The 265.99 kB gzip Golden Residence scene and the 47.51 kB gzip software QR decoder remain in separate chunks. The final Admin worker precaches the login route's emitted static dependencies. That improves offline startup without making the login module eager on all online routes.
+
+The public invitation had a broad cold range of 5.66–12.52 s at baseline and 5.72–12.57 s at the checkpoint. It needs a staging trace with realistic media delivery before production approval. Event Timing and frame gaps from the overlay exercise are reported separately. Field p75 LCP, INP and CLS remain unmeasured. [Core Web Vitals](https://web.dev/articles/vitals)
+
+### Sign-in rerun on `304a7258`
+
+After the browser suites finished, the two sign-in routes were run again under the same throttling and gzip profile using the exact final application build. Each reported cell includes five samples. Admin met the cold lab goal in this quieter comparison. User cold startup remains above the goal. Values are median LCP in milliseconds with the observed range in brackets.
+
+| Screen | Baseline cold | Final cold | Baseline warm | Final warm |
+| --- | ---: | ---: | ---: | ---: |
+| User sign-in | 3,312 [3,284–3,332] | 3,616 [3,608–3,652] | 932 [828–1,012] | 908 [888–924] |
+| Admin sign-in | 2,532 [2,492–2,544] | 2,412 [2,364–2,440] | 688 [680–712] | 720 [668–764] |
+
 **Measurement Conditions:** Headless Chromium (`390×844`), CDP `CPUThrottlingRate = 4`, CDP `Network.emulateNetworkConditions` (`latency = 150 ms`, `downloadThroughput = ~1.6 Mbps`, `uploadThroughput = ~750 Kbps`), 5 independent cold browser contexts + 5 warm reloads per route against built production `dist/` bundles and local fixture APIs.  
 **Notice:** Local lab measurements are diagnostics, not real-user Core Web Vitals p75 field data.
 

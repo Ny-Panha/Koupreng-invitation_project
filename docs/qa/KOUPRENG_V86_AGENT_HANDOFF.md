@@ -1,5 +1,21 @@
 # KOUPRENG V8.6 — ENGINEERING HANDOFF FOR CODEX REVIEW
 
+## Independent handoff, 2026-12-13
+
+The full combined brief and Appendix A were read and matched the supplied pasted copy. The earlier branch had weakened the WebKit cookie assertion and the current audit restores it. Production application work is in `dd734a8b`, `6cf60122`, `33e301f1`, `35dad9cd` and `304a7258`. The Admin signed-out launcher fix retains the exact dashboard return route and only uses the generic static shell while offline. Vite's output metadata supplies the Admin login module, static dependencies and CSS to precaching. Creative Studio retains its existing overlay ownership. [Vite output metadata](https://vite.dev/guide/api-plugin.html#output-bundle-metadata)
+
+| Before | After | Reason |
+| --- | --- | --- |
+| Event creation could render a fixed global dock over its own step actions | The wizard owns its bottom action area | Next and Back remain within reach with the keyboard inset |
+| Admin detail sheet used an overlay-level Escape handler with no native focus loop | A responsive native dialog uses shared keyboard behavior and a named heading | Focus remains inside the sheet and returns to the inspected row |
+| Auth forms faded in and moved their submit target on pointer movement | Labels and buttons render in place. The editorial illustration keeps its playback controls | Form input starts as soon as the document renders |
+| Khmer mobile Admin wordmark exposed an unrelated spoken label | The accessible name begins with the visible Koupreng wordmark | Voice control can address the label shown on screen |
+| The signed-out Admin launcher relied on its HTTP cache for a lazy route | The Worker precaches the emitted login assets and serves the safe launcher shell while offline | WebKit can render sign-in without authenticated data or network access |
+
+Applied Koupreng QA Release and Playwright for engine and release checks, Koupreng Database/Flyway for isolated MySQL, and the original Emil design-engineering, frontend-design, WCAG Audit Patterns and Performance Optimization workflows for targeted review. GStack, UI/UX Pro Max, Impeccable, Taste Skill, Oil UI, Brand Identity, Dimensional Drawing and Stageshow descriptions were reviewed. A new brand kit, faux product demo and measured drawing were outside the implementation needs. Gemini's alternative gallery remains review material. Awwwards MCP returned HTTP 403. PlanEssential's roomy Khmer hero was a marketing hierarchy reference. GoEvent returned headings in the DOM while the first visual capture was blank. React Bits was reviewed as a motion reference and the auth controls now use simpler rendering. 60fps.design was reviewed for compact navigation and direct interaction patterns. No external visual assets or code were introduced. [PlanEssential](https://planessential.com), [GoEvent](https://goevent.online), [React Bits](https://reactbits.dev), [60fps.design](https://60fps.design/)
+
+The earlier Gemini handoff remains below as historical evidence. Current status is recorded in the [production decision](KOUPRENG_V85_PRODUCTION_ACCEPTANCE.md).
+
 **Branch:** `codex/v85-v86-signature-pwa` (started from `origin/main` `c8d9cb53`)  
 **Key Stabilization & Implementation Commits:**
 - `8f4e62e9` — `fix(v8.5): isolate subscription MySQL test schema and stabilize Firefox/WebKit PWA suites`

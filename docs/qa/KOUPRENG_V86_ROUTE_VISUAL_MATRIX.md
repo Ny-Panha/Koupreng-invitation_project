@@ -1,5 +1,13 @@
 # KOUPRENG V8.6 — COMPLETE ROUTE VISUAL & SHELL MIGRATION MATRIX
 
+## Independent route review
+
+The source-backed Batch 12 inventory contains 115 User entries and 31 Admin entries, including aliases and a not-found route in each app. It covers 146 route contracts at each of 390 × 844 and 1440 × 900. The first sweep passed 290/292 route cases and all 10 Batch 8 journey cases. Both route failures were the mobile Admin directory and its alias. A locator selected the hidden counterpart of the account name while the right account and detail link were plainly visible. The revised assertion identifies the visible table row and checks its account name, address and exact detail URL. The follow-up passed 14/14 across both viewports, including both directory URLs and the five auth routes.
+
+These were routes rendered against synthetic API contracts, with screenshots captured after route readiness assertions and font settlement. Representative Khmer dark captures independently confirmed that Guest status filters fit a single scrollable row and that the SILK OS reconciliation sheet presents the authoritative amount and evidence. The final keyboard checks exercised Escape, focus containment, focus restoration, reduced motion, and one mobile action dock during event creation. The accessibility review found a label-in-name violation on the Khmer Admin sign-in link. The corrected link includes the visible wordmark and passes its focused axe rerun.
+
+The run covers route contracts and representative loaded views. It leaves per-route empty and error states, 200% browser zoom, physical keyboard and assistive-technology behavior, Khmer editorial review and owner visual sign-off open. Neither product's visual acceptance is certified by this run.
+
 **Method:** Route inventory extracted directly from [`apps/frontend-user/src/app/router.jsx`](../../apps/frontend-user/src/app/router.jsx), [`authRoutes.jsx`](../../apps/frontend-user/src/app/routes/authRoutes.jsx), [`builderRoutes.jsx`](../../apps/frontend-user/src/app/routes/builderRoutes.jsx), [`hostRoutes.jsx`](../../apps/frontend-user/src/app/routes/hostRoutes.jsx), [`marketingRoutes.jsx`](../../apps/frontend-user/src/app/routes/marketingRoutes.jsx), and [`apps/frontend-admin/src/app/routes.js`](../../apps/frontend-admin/src/app/routes.js) (`31` declared Admin route entries + dev-only gated `/dev/design-gallery`).
 
 ---

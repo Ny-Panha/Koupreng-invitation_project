@@ -6,6 +6,14 @@
 
 ---
 
+## Independent audit, 2026-12-13
+
+MySQL 8.0 ran in a disposable loopback instance on port 34086. At `5d6d7dcd`, Surefire ran hosted payments before subscriptions in a shared fresh schema and reproduced the three failures below. The total was 27 passed and 3 failed out of 30. With distinct test-owned schemas and explicit `FLYWAY_TEST_DB_*` and `SUBSCRIPTION_TEST_DB_*` inputs, hosted payments passed 9/9 twice and subscriptions passed 21/21 twice. The combined command passed 30/30 twice with `-Dsurefire.runOrder=alphabetical` and twice with `-Dsurefire.runOrder=reversealphabetical`. The test logs record the actual class order. CI now invokes both classes together against separately provisioned schemas. The independent revision uses CI-provisioned schemas to make isolation explicit and avoid silently falling back after an automatic schema-creation failure.
+
+The `ABA_WEB_CHECKOUT` history guard and production reconciliation implementation are unchanged. The regression test intentionally keeps a legacy alert in `REVIEW_REQUIRED` when durable hosted history exists. These are real MySQL results using synthetic provider evidence.
+
+The original implementation report follows.
+
 ## 1. Original Three Failures (Reproduced Deterministically)
 
 Running standalone `SubscriptionIntegrityMySqlTests` on a clean schema (`koupreng_v85_sub_qa`) passed `20/20`. Running combined `-Dtest=KouprengPayMySqlTests,SubscriptionIntegrityMySqlTests` on a shared schema (`koupreng_v85_combined_qa`) reproduced the exact three `REVIEW_REQUIRED` failures (`17 passed, 3 failed`):

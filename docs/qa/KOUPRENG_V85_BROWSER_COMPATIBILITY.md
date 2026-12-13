@@ -1,5 +1,17 @@
 # KOUPRENG V8.5 — CROSS-BROWSER COMPATIBILITY & PWA PRIVACY REPORT
 
+## Independent audit, 2026-12-13
+
+At `dd734a8b`, `node node_modules/@playwright/test/cli.js test --config=playwright.v84.config.js --workers=1` completed with **31 passed and 1 failed**. Both Chromium projects and Firefox passed all eight cases. Firefox completed offline reload after the fixture confirmed active control and the cached static shell. WebKit passed the Studio/Welcome, manifests, User and Admin layout, offline navigation, keyboard and offline sign-out cases. Its update case continued after a soft failure and completed the update, consent and cache-retention checks. The strict cookie result was **expected `[false]`, observed `[true]`**. The first report's WebKit pass came from a browser-specific exception in the test. That exception has been removed.
+
+An independent loopback probe compared page fetches and four worker fetch forms with `credentials: 'omit'`. Playwright WebKit 27.2 sent the synthetic cookie in each case. Chromium 156.0.8078.4 and Firefox 157.0 omitted it. All engines sent the cookie on the intentional credentialed control. A synthetic response marked `Cache-Control: private, no-store` and `Vary: Cookie` remained outside Cache Storage even under a public-looking image URL. This is scope-limited evidence with a synthetic cookie. Physical Safari and HTTPS staging remain open.
+
+Admin previously registered its worker after authentication. Starting it on sign-in and allowing the exact dashboard launcher redirect enabled cached generic navigation. WebKit still lost the lazy login module on its first offline launch. The final build includes the Admin login route and static dependencies in precache via Vite output metadata. The regression passes 4/4 across Chromium desktop, Chromium mobile, Firefox and WebKit. It exercises offline reload for `/login?next=%2Fdashboard` and checks that other query-bearing login URLs remain network-only. The worker recipe sync covers both applications.
+
+At `304a7258` the final four-engine command used `--workers=2` and finished in 2.1 minutes with **31 passed, 1 failed and 0 skipped**. The remaining error is the strict synthetic cookie transmission assertion on Windows WebKit. Chromium desktop, Chromium mobile and Firefox each passed 8/8. WebKit passed 7/8, including the new Admin launcher regression.
+
+The following sections record Gemini's original handoff. Use the independent findings above for the current privacy decision.
+
 **Four-Project Matrix Config:** [`apps/frontend-user/playwright.v84.config.js`](../../apps/frontend-user/playwright.v84.config.js) (`desktop-chromium`, `mobile-chromium`, `desktop-firefox`, `desktop-webkit`, 7 specs per project = `28` cases).  
 **Real HTTP Origin Harness:** [`apps/frontend-user/tests/e2e/support/pwaHttpFixture.js`](../../apps/frontend-user/tests/e2e/support/pwaHttpFixture.js) (serves actual built `dist/` artifacts alongside `/api/**` fixture endpoints without Vite proxy ECONNREFUSED artifacts).
 
