@@ -365,14 +365,26 @@
 }
 
 @media (max-width: 460px) {
-  .payment-settlement dl {
-    grid-template-columns: minmax(0, 1fr);
+  .payment-overview {
     gap: 12px;
   }
+
+  .payment-settlement,
+  .payment-order-queue {
+    padding: 14px;
+  }
+
   .payment-settlement dl > div + div {
-    padding-inline-start: 0;
-    border-inline-start: 0;
-    padding-top: 12px;
-    border-top: 1px solid var(--ka-border-subtle);
+    padding-inline-start: 12px;
+  }
+
+  .payment-state-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .payment-state-list button {
+    min-height: 54px;
+    padding: 7px 8px;
   }
 }

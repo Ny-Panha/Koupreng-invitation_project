@@ -184,7 +184,7 @@ test.describe('Koupreng V6.1 browser workflows with fixture APIs', () => {
     expect(sectionCount).toBeGreaterThanOrEqual(6);
 
     const menuSection = page.locator('[data-studio-section="menu"]');
-    const guestSection = page.locator('.studio-flat-group[data-studio-section="guestExperience"]');
+    const guestSection = page.locator('.studio-flat-group[data-studio-group-tab="guestExperience"]').first();
     const mobileSections = page.getByLabel('Edit section', { exact: true });
     const assertCurrentSection = async (id) => {
       if (await mobileSections.isVisible()) await expect(mobileSections).toHaveValue(id);

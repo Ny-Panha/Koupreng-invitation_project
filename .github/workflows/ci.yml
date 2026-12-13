@@ -248,9 +248,9 @@ jobs:
         working-directory: apps/backend
         run: |
           chmod +x mvnw
-          ./mvnw --batch-mode -Dspring.test.context.cache.maxSize=8 '-Dtest=*MySqlTests,FreshDatabaseMigrationTests,!TelegramExperienceMySqlTests,!SubscriptionIntegrityMySqlTests' test
+          ./mvnw --batch-mode -Dspring.test.context.cache.maxSize=8 '-Dtest=*MySqlTests,FreshDatabaseMigrationTests,!TelegramExperienceMySqlTests,!SubscriptionIntegrityMySqlTests,!KouprengPayMySqlTests' test
 
-      - name: Verify subscription integrity in a fresh MySQL schema
+      - name: Verify hosted payment and subscription integrity with isolated MySQL schemas
         working-directory: apps/backend
         env:
           MYSQL_CONTAINER_ID: ${{ job.services.mysql.id }}
@@ -260,9 +260,12 @@ jobs:
           # Hosted-checkout fixtures are durable in the general schema and
           # correctly disable legacy auto-settlement there.
           MYSQL_PWD="$FLYWAY_TEST_DB_PASSWORD" docker exec --env MYSQL_PWD "$MYSQL_CONTAINER_ID" \
-            mysql --user=root --execute='CREATE DATABASE koupreng_subscription_ci CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
-          FLYWAY_TEST_DB_URL='jdbc:mysql://127.0.0.1:3306/koupreng_subscription_ci?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC' \
-            ./mvnw --batch-mode -Dtest=SubscriptionIntegrityMySqlTests test
+            mysql --user=root --execute='CREATE DATABASE koupreng_hosted_ci CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE DATABASE koupreng_subscription_ci CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
+          FLYWAY_TEST_DB_URL='jdbc:mysql://127.0.0.1:3306/koupreng_hosted_ci?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC' \
+            SUBSCRIPTION_TEST_DB_URL='jdbc:mysql://127.0.0.1:3306/koupreng_subscription_ci?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC' \
+            SUBSCRIPTION_TEST_DB_USERNAME="$FLYWAY_TEST_DB_USERNAME" \
+            SUBSCRIPTION_TEST_DB_PASSWORD="$FLYWAY_TEST_DB_PASSWORD" \
+            ./mvnw --batch-mode '-Dtest=KouprengPayMySqlTests,SubscriptionIntegrityMySqlTests' -Dsurefire.runOrder=alphabetical test
 
       - name: Verify Telegram against its owned MySQL schema
         working-directory: apps/backend

@@ -75,6 +75,7 @@ export const ADMIN_ICON_MAP = {
   download: Download,
   upload: Upload,
   search: Search,
+  close: X,
   clear: X,
   filter: Filter,
   preferences: SlidersHorizontal,

@@ -264,6 +264,19 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'dark');
     await assertNoOverflow(page, 'admin:payments-km-dark@390x844');
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'admin-payments-390-km-dark.png') });
+    const inspectOrder = page.getByRole('button', { name: 'ORD-V8-001', exact: true });
+    await inspectOrder.focus();
+    await page.keyboard.press('Enter');
+    const drawer = page.locator('dialog.ka-detail-drawer:modal');
+    const closeDrawer = drawer.getByRole('button', { name: 'បិទផ្ទាំង' });
+    await expect(drawer).toBeVisible();
+    await expect(closeDrawer).toBeFocused();
+    await expect(drawer).toHaveCSS('animation-name', 'none');
+    await page.keyboard.press('Shift+Tab');
+    await expect(drawer.locator(':focus')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(drawer).toHaveCount(0);
+    await expect(inspectOrder).toBeFocused();
 
     // Verify tablet hides mobile bottom dock cleanly & keeps compact layout
     await page.setViewportSize({ width: 820, height: 1180 });
@@ -386,7 +399,11 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
   test('mobile event creation keeps step actions above the keyboard inset', async ({ page, userPwa }) => {
     await fixtures(userPwa.fixturePage(page));
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(userPwa.origin + '/app/events');
+    await expect(page.locator('.host-mobile-dock')).toBeVisible();
+    await expect(page.locator('.host-mobile-dock [aria-current="page"]')).toHaveCount(1);
     await page.goto(userPwa.origin + '/app/events/new');
+    await expect(page.locator('.host-mobile-dock')).toHaveCount(0);
     const footer = page.locator('.event-wizard-navigation');
     const next = footer.getByRole('button', { name: 'Next', exact: true });
     await expect(next).toBeVisible();

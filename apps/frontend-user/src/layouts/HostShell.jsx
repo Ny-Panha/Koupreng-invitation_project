@@ -15,6 +15,8 @@ export default function HostShell() {
     const isPreview = location.pathname.replace(/\/+$/,'').endsWith("/preview");
     const isStudio = /^\/app\/events\/\d+\/invitation\/?$/.test(location.pathname);
     const isEventWorkspace = /^\/app\/events\/\d+(?:\/|$)/.test(location.pathname);
+    const isEventCreation = /^\/app\/events\/new\/?$/.test(location.pathname);
+    const showHostDock = !isEventWorkspace && !isEventCreation;
 
     if (isPreview) {
         return (
@@ -27,7 +29,7 @@ export default function HostShell() {
     }
 
     return (
-        <div className={`dash-wrapper${isEventWorkspace ? " dash-wrapper--event" : ""}${isStudio ? " dash-wrapper--studio" : ""}`}>
+        <div className={`dash-wrapper${isEventWorkspace ? " dash-wrapper--event" : ""}${isStudio ? " dash-wrapper--studio" : ""}${showHostDock ? " dash-wrapper--with-dock" : ""}`}>
             <LivingSilkBackdrop disabled={isStudio} />
             {!isStudio && (
                 <>
@@ -42,7 +44,7 @@ export default function HostShell() {
                     <Outlet />
                 </Suspense>
             </div>
-            {!isStudio && !isEventWorkspace && <HostMobileDock />}
+            {showHostDock && <HostMobileDock />}
         </div>
     );
 }

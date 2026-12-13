@@ -377,7 +377,14 @@ export default function GuestsPage() {
       </header>
 
       <div className="guest-ledger-layout">
-      {(!serverMode || overview) && <GuestStats guests={guests} summary={serverMode ? overview : undefined} t={key => serverMode ? ({ statTotalGuests: en ? 'Guest records' : 'កំណត់ត្រាភ្ញៀវ', statTotalSeats: en ? 'Reserved seats' : 'កៅអីកក់', statSent: en ? 'Marked sent / opened' : 'បានសម្គាល់ផ្ញើ / បើក' })[key] || t(key) : t(key)} />}
+      <GuestStats
+        guests={guests}
+        summary={serverMode ? overview : undefined}
+        serverMode={serverMode}
+        loading={serverMode && loading && !overview}
+        label={en ? "Guest list statistics" : "ស្ថិតិបញ្ជីភ្ញៀវ"}
+        t={key => serverMode ? ({ statTotalGuests: en ? 'Guest records' : 'កំណត់ត្រាភ្ញៀវ', statTotalSeats: en ? 'Reserved seats' : 'កៅអីកក់', statSent: en ? 'Marked sent / opened' : 'បានសម្គាល់ផ្ញើ / បើក' })[key] || t(key) : t(key)}
+      />
 
       <section className="guest-list-panel" aria-labelledby="guest-list-heading" aria-busy={loading || queryPending}>
         <div className="guest-list-heading">

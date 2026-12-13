@@ -867,3 +867,55 @@ input[type="search"]::-webkit-search-decoration {
     transform: translateY(0);
   }
 }
+
+dialog.admin-dialog.ka-detail-drawer {
+  inset: 0 0 0 auto;
+  width: min(100%, 42rem);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  animation: ka-detail-drawer-in var(--ka-dur-drawer) var(--ka-ease-drawer) both;
+}
+
+.ka-detail-drawer .admin-modal-shell {
+  height: 100%;
+}
+
+.ka-detail-drawer__footer {
+  padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+}
+
+dialog.ka-detail-drawer::backdrop {
+  backdrop-filter: none;
+}
+
+@keyframes ka-detail-drawer-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (max-width: 639px) {
+  dialog.admin-dialog.ka-detail-drawer {
+    inset: auto 0 var(--ui-keyboard-offset, 0px);
+    height: auto;
+    max-width: none;
+    max-height: min(90dvh, calc(100dvh - var(--ui-keyboard-offset, 0px) - 12px));
+    border-width: 1px 0 0;
+    border-radius: var(--ka-radius-xl) var(--ka-radius-xl) 0 0;
+    animation-name: ka-sheet-up;
+  }
+
+  .ka-detail-drawer .admin-modal-shell {
+    height: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.admin-dialog.ka-detail-drawer,
+  dialog.ka-detail-drawer::backdrop {
+    animation: none;
+  }
+}

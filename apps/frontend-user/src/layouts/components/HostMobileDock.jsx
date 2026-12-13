@@ -1,5 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
-import { motion } from "framer-motion";
+import { NavLink } from "react-router-dom";
 import { AppIcon } from "@/shared/icons/iconRegistry";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import "./HostMobileDock.css";
@@ -17,42 +16,25 @@ const DOCK_ITEMS = [
  * Yields automatically to EventWorkspace's .event-mobile-dock inside /app/events/:id/*.
  */
 export default function HostMobileDock() {
-  const { pathname } = useLocation();
   const lang = useLanguageStore((state) => state.lang);
   const en = lang === "en";
-
-  const isActive = (path) =>
-    path === "/app/events"
-      ? pathname === "/app/events" || pathname === "/dashboard"
-      : pathname === path || pathname.startsWith(`${path}/`);
 
   return (
     <nav
       className="host-mobile-dock"
       aria-label={en ? "Mobile host navigation" : "របារនាំផ្លូវទូរស័ព្ទ"}
     >
-      {DOCK_ITEMS.map((item) => {
-        const active = isActive(item.path);
-        return (
-          <Link
+      {DOCK_ITEMS.map((item) => (
+          <NavLink
             key={item.key}
             to={item.path}
-            className={`host-mobile-dock__item${active ? " is-active" : ""}`}
-            aria-current={active ? "page" : undefined}
+            end
+            className="host-mobile-dock__item"
           >
-            {active && (
-              <motion.span
-                layoutId="hostMobileDockIndicator"
-                className="host-mobile-dock__indicator"
-                transition={{ type: "spring", stiffness: 500, damping: 38 }}
-                aria-hidden="true"
-              />
-            )}
-            <AppIcon name={item.icon} size={18} strokeWidth={active ? 2 : 1.75} />
+            <AppIcon name={item.icon} size={18} />
             <span>{en ? item.en : item.km}</span>
-          </Link>
-        );
-      })}
+          </NavLink>
+      ))}
     </nav>
   );
 }

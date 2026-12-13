@@ -48,68 +48,19 @@ class SubscriptionIntegrityMySqlTests {
     @Autowired private com.koupreng.backend.payment.infrastructure.config.PaymentProperties paymentProperties;
     @Autowired private com.koupreng.backend.notification.infrastructure.persistence.NotificationRepository notifications;
 
-    private static String isolatedSchemaName;
-    private static String isolatedBaseUrl;
-    private static String isolatedUsername;
-    private static String isolatedPassword;
-
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
         // Hosted checkout history makes legacy auto-settlement review-only by design.
-        // Provision an isolated disposable schema on localhost when sharing FLYWAY_TEST_DB_ across combined runs.
-        String prefix = System.getenv("SUBSCRIPTION_TEST_DB_URL") != null ? "SUBSCRIPTION_TEST_DB_" : "FLYWAY_TEST_DB_";
-        String url = required(prefix + "URL");
-        String username = required(prefix + "USERNAME");
-        String password = required(prefix + "PASSWORD");
-        final String jdbcUrl = ("FLYWAY_TEST_DB_".equals(prefix) && isLocalhostJdbcUrl(url))
-                ? provisionIsolatedSchema(url, username, password)
-                : url;
-        registry.add("spring.datasource.url", () -> jdbcUrl);
-        registry.add("spring.datasource.username", () -> username);
-        registry.add("spring.datasource.password", () -> password);
+        // For combined runs, point this class at its own fresh MySQL fixture.
+        String prefix = System.getenv("SUBSCRIPTION_TEST_DB_URL") == null ? "FLYWAY_TEST_DB_" : "SUBSCRIPTION_TEST_DB_";
+        registry.add("spring.datasource.url", () -> required(prefix + "URL"));
+        registry.add("spring.datasource.username", () -> required(prefix + "USERNAME"));
+        registry.add("spring.datasource.password", () -> required(prefix + "PASSWORD"));
         registry.add("spring.datasource.driver-class-name", () -> "com.mysql.cj.jdbc.Driver");
         registry.add("spring.flyway.enabled", () -> true);
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
         registry.add("spring.jpa.database-platform", () -> "org.hibernate.dialect.MySQLDialect");
         registry.add("spring.jpa.properties.hibernate.boot.allow_jdbc_metadata_access", () -> true);
-    }
-
-    @org.junit.jupiter.api.AfterAll
-    static void dropIsolatedSchema() {
-        if (isolatedSchemaName == null || isolatedBaseUrl == null) return;
-        try (var conn = java.sql.DriverManager.getConnection(isolatedBaseUrl, isolatedUsername, isolatedPassword);
-             var stmt = conn.createStatement()) {
-            stmt.executeUpdate("DROP DATABASE IF EXISTS `" + isolatedSchemaName + "`");
-        } catch (Exception ignored) {
-            // Best-effort cleanup of test-owned disposable schema.
-        } finally {
-            isolatedSchemaName = null;
-        }
-    }
-
-    private static boolean isLocalhostJdbcUrl(String url) {
-        return url != null && (url.contains("//127.0.0.1:") || url.contains("//localhost:"));
-    }
-
-    private static String provisionIsolatedSchema(String url, String username, String password) {
-        int queryIdx = url.indexOf('?');
-        String withoutQuery = queryIdx >= 0 ? url.substring(0, queryIdx) : url;
-        String query = queryIdx >= 0 ? url.substring(queryIdx) : "";
-        int lastSlash = withoutQuery.lastIndexOf('/');
-        if (lastSlash <= "jdbc:mysql://".length()) return url;
-        String serverUrl = withoutQuery.substring(0, lastSlash) + query;
-        String schema = "koupreng_sub_iso_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
-        try (var conn = java.sql.DriverManager.getConnection(serverUrl, username, password);
-             var stmt = conn.createStatement()) {
-            stmt.executeUpdate("CREATE DATABASE `" + schema + "` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-            isolatedSchemaName = schema;
-            isolatedBaseUrl = serverUrl;
-            isolatedUsername = username;
-            isolatedPassword = password;
-            return withoutQuery.substring(0, lastSlash + 1) + schema + query;
-        } catch (Exception ignored) {
-            return url;
-        }
     }
 
     @Test

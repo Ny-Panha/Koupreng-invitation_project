@@ -20,7 +20,7 @@ const types = {
   '.webmanifest': 'application/manifest+json',
 };
 
-test('a waiting worker reloads only the consenting tab and retains the previous private-free bundle cache', async ({ context, browserName }, testInfo) => {
+test('a waiting worker reloads only the consenting tab and retains the previous private-free bundle cache', async ({ context }) => {
   test.setTimeout(60_000);
   const staged = await fs.mkdtemp(path.join(os.tmpdir(), 'koupreng-pwa-release-'));
   const originalIndex = await fs.readFile(path.join(distribution, 'index.html'), 'utf8');
@@ -63,6 +63,11 @@ test('a waiting worker reloads only the consenting tab and retains the previous 
       response.writeHead(200, { 'Content-Type': 'image/png' }).end('fixture bytes');
       return;
     }
+    if (pathname === '/images/archive-fixture.png') {
+      response.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'private, no-store', Vary: 'Cookie' });
+      response.end('private response at a public-looking URL');
+      return;
+    }
     const publicFile = pathname === '/' || !path.extname(pathname) ? 'index.html' : decodeURIComponent(pathname.slice(1));
     const directory = version === 2 && publicFile === 'index.html' ? staged : distribution;
     try {
@@ -89,23 +94,17 @@ test('a waiting worker reloads only the consenting tab and retains the previous 
     const probes = await second.evaluate(async () => {
       const privateResponse = await fetch('/api/private').then((res) => res.json());
       await fetch('/images/public-fixture.png');
+      const privateAssetStatus = (await fetch('/images/archive-fixture.png')).status;
       await fetch('/images/redirect-fixture.png').catch(() => {});
       const names = await caches.keys();
       const keys = await Promise.all(names.map(async (name) => (await (await caches.open(name)).keys()).map((key) => key.url)));
-      return { cookie: privateResponse.cookie, keys: keys.flat() };
+      return { cookie: privateResponse.cookie, privateAssetStatus, keys: keys.flat() };
     });
     expect(probes.cookie).toBe(true);
-    if (browserName === 'webkit') {
-      testInfo.annotations.push({
-        type: 'platform-limitation',
-        description: 'Upstream Playwright WebKit SW fetch(credentials: omit) still transmits same-origin cookies; response-side cache policy rejects private responses.',
-      });
-      expect(requests.publicAsset.length).toBeGreaterThan(0);
-    } else {
-      expect(requests.publicAsset).toEqual([false]);
-    }
+    expect.soft(requests.publicAsset, 'Static worker requests must omit session credentials').toEqual([false]);
+    expect(probes.privateAssetStatus).toBe(200);
     expect(requests.redirect).toBeGreaterThan(0);
-    expect(probes.keys.some((url) => /\/api\/|redirect-fixture/.test(url))).toBe(false);
+    expect(probes.keys.some((url) => /\/api\/|redirect-fixture|archive-fixture/.test(url))).toBe(false);
     expect(probes.keys).toContain(origin + '/images/public-fixture.png');
 
     version = 2;

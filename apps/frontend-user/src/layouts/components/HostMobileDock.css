@@ -13,18 +13,20 @@
     padding: 5px max(8px, env(safe-area-inset-right, 0px))
       calc(5px + env(safe-area-inset-bottom, 0px))
       max(8px, env(safe-area-inset-left, 0px));
-    background: var(--ui-theme-surface-glass, color-mix(in srgb, var(--ui-theme-surface) 92%, transparent));
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: var(--ui-theme-surface);
     border-top: 1px solid var(--ui-theme-border);
     box-shadow: 0 -8px 24px -16px rgb(20 34 29 / 20%);
-    transition: transform 180ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
-      opacity 180ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+  }
+
+  .dash-wrapper--with-dock > .dash-main-scroll {
+    padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  }
+
+  :root[data-keyboard-open="true"] .dash-wrapper--with-dock > .dash-main-scroll {
+    padding-bottom: 0;
   }
 
   :root[data-keyboard-open="true"] .host-mobile-dock {
-    transform: translateY(100%);
-    opacity: 0;
     visibility: hidden;
     pointer-events: none;
   }
@@ -42,9 +44,9 @@
     color: var(--ui-theme-muted);
     font: 600 10.5px/1.35 var(--ui-font-management);
     text-decoration: none;
-    transition: color 140ms var(--ui-ease-out, ease),
-      background-color 140ms var(--ui-ease-out, ease),
-      transform 110ms var(--ui-ease-out, ease);
+    transition: color var(--ui-duration-fast) var(--ui-ease-out, ease),
+      background-color var(--ui-duration-fast) var(--ui-ease-out, ease),
+      transform var(--ui-duration-press) var(--ui-ease-out, ease);
   }
 
   .host-mobile-dock__item:active {
@@ -58,13 +60,14 @@
     white-space: nowrap;
   }
 
-  .host-mobile-dock__item.is-active {
+  .host-mobile-dock__item[aria-current="page"] {
     color: var(--ui-theme-action);
     background: color-mix(in srgb, var(--ui-theme-action-soft) 72%, transparent);
     font-weight: 700;
   }
 
-  .host-mobile-dock__indicator {
+  .host-mobile-dock__item[aria-current="page"]::before {
+    content: "";
     position: absolute;
     top: 1px;
     width: 20px;
@@ -78,12 +81,19 @@
   .host-mobile-dock {
     position: sticky;
   }
+
+  .dash-wrapper--with-dock > .dash-main-scroll {
+    padding-bottom: 0;
+  }
 }
 
 @media print, (prefers-reduced-motion: reduce) {
-  .host-mobile-dock,
   .host-mobile-dock__item {
     transition: none;
+  }
+
+  .host-mobile-dock__item:active {
+    transform: none;
   }
 }
 
