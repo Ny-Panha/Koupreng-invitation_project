@@ -113,7 +113,7 @@ async function assertNoOverflow(page, label) {
 
 test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
   test.beforeAll(async () => {
-    await mkdir(SCREENSHOT_DIR, { recursive: true });
+    await mkdir(path.join(SCREENSHOT_DIR, test.info().project.name), { recursive: true });
   });
 
   test('User and Admin ship distinct PWA manifests, viewport-fit=cover, and standalone readiness', async ({ page, context, request, userPwa, adminPwa }) => {
@@ -141,6 +141,7 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     const adminViewport = await page.locator('meta[name="viewport"]').getAttribute('content');
     expect(adminViewport).toContain('viewport-fit=cover');
     expect(adminViewport).toContain('interactive-widget=resizes-content');
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/manifest.webmanifest');
 
     await expect.poll(() => page.evaluate(async () => ({
       worker: navigator.serviceWorker.controller?.scriptURL,
@@ -160,7 +161,6 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     } finally {
       await context.setOffline(false);
     }
-    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/manifest.webmanifest');
   });
 
   test('User PWA enforces compact mobile typography, unified header<modal layering, and zero 11-viewport overflow', async ({ page, userPwa }) => {
@@ -204,7 +204,7 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     expect(mobileMetrics.ctxHeight).toBeLessThanOrEqual(46);
     expect(mobileMetrics.dockHeight).toBeLessThanOrEqual(62);
     expect(mobileMetrics.h1Size).toBeLessThanOrEqual(28);
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'user-dashboard-390-km-light.png') });
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, test.info().project.name, 'user-dashboard-390-km-light.png') });
 
     // Open mobile navigation modal and verify backdrop z-index strictly beats header z-index
     await page.locator('.event-mobile-dock .event-mobile-nav-toggle').click();
@@ -217,24 +217,24 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     // Toggle dark theme and inspect mobile dashboard & guests form
     await page.locator('button.app-theme-toggle').first().click();
     await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'dark');
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'user-dashboard-390-km-dark.png') });
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, test.info().project.name, 'user-dashboard-390-km-dark.png') });
 
     await page.goto(`${userPwa.origin}/app/events/101/guests`);
     await page.locator('.guest-workspace').first().waitFor({ state: 'visible', timeout: 15000 });
     await page.evaluate(() => document.fonts?.ready);
     await assertNoOverflow(page, 'user:guests-km-dark@390x844');
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'user-guests-390-km-dark.png') });
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, test.info().project.name, 'user-guests-390-km-dark.png') });
 
     // Capture tablet & desktop views across core user routes & verify zero overflow across 11 viewports
     await page.setViewportSize({ width: 820, height: 1180 });
     await page.goto(`${userPwa.origin}/app/events/101`);
     await page.locator('.event-overview').first().waitFor({ state: 'visible', timeout: 15000 });
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'user-dashboard-820-km-dark.png') });
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, test.info().project.name, 'user-dashboard-820-km-dark.png') });
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`${userPwa.origin}/app/events/101/invitation`);
     await expect(page.locator('.invitation-studio')).toBeVisible({ timeout: 15000 });
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'user-studio-1440-km-dark.png') });
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, test.info().project.name, 'user-studio-1440-km-dark.png') });
 
     for (const vp of VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
@@ -270,19 +270,19 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     expect(adminMetrics.ctxHeight).toBeLessThanOrEqual(54);
     expect(adminMetrics.dockHeight).toBeLessThanOrEqual(62);
     expect(adminMetrics.h1Size).toBeLessThanOrEqual(27);
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'admin-dashboard-390-km-light.png') });
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, test.info().project.name, 'admin-dashboard-390-km-light.png') });
 
     // Switch to dark mode using mobile header theme button
     await page.locator('.admin-context-actions button').first().click();
     await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'dark');
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'admin-dashboard-390-km-dark.png') });
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, test.info().project.name, 'admin-dashboard-390-km-dark.png') });
 
     // Tap Payments from the mobile operational dock
     await dock.locator('a[href="/payments"]').click();
     await expect(page.getByText('ORD-V8-001', { exact: true })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'dark');
     await assertNoOverflow(page, 'admin:payments-km-dark@390x844');
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'admin-payments-390-km-dark.png') });
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, test.info().project.name, 'admin-payments-390-km-dark.png') });
     const inspectOrder = page.getByRole('button', { name: 'ORD-V8-001', exact: true });
     await inspectOrder.focus();
     await page.keyboard.press('Enter');
@@ -303,7 +303,7 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     await page.locator('.admin-dashboard').first().waitFor({ state: 'visible', timeout: 15000 });
     await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'dark');
     await expect(dock).toBeHidden();
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'admin-dashboard-820-km-dark.png') });
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, test.info().project.name, 'admin-dashboard-820-km-dark.png') });
 
     // 11 viewport overflow check across Admin Dashboard & Payments
     for (const url of [`${adminPwa.origin}/dashboard`, `${adminPwa.origin}/payments`]) {

@@ -7,6 +7,7 @@ import { ADMIN_ROUTE_PATHS as paths } from "../app/routes";
 import { useAdminLanguage } from "../app/providers/AdminLanguageProvider";
 import { adminNavigation } from "./components/adminNavigation";
 import CommandPalette from "../shared/ui/CommandPalette";
+import AdminPwaStatusHost from "../shared/pwa/AdminPwaStatusHost";
 import { recordRecentRoute } from "../shared/utils/recentRoutes";
 import "./AdminLayout.css";
 
@@ -242,6 +243,7 @@ export default function AdminLayout() {
         density={density}
         onToggleDensity={toggleDensity}
       />
+      <AdminPwaStatusHost />
     </div>
   );
 }

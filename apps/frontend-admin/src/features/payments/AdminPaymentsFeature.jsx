@@ -674,7 +674,7 @@ export default function AdminPaymentsPage() {
                   </h3>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div className="rounded-lg bg-[var(--ui-theme-raised)] p-3 border border-[var(--ui-theme-border-subtle)] space-y-1">
+                    <div className="rounded-lg bg-[var(--ui-theme-raised)] p-3 border border-[var(--ka-border-subtle)] space-y-1">
                       <div className="font-semibold text-[var(--ui-theme-muted)]">
                         {copy("Customer Claim (Untrusted Input)", "ព័ត៌មានអ្នកប្រើប្រាស់បញ្ចូល")}
                       </div>
@@ -693,7 +693,7 @@ export default function AdminPaymentsPage() {
                       </div>
                     </div>
 
-                    <div className="rounded-lg bg-[var(--ui-theme-raised)] p-3 border border-[var(--ui-theme-border-subtle)] space-y-1">
+                    <div className="rounded-lg bg-[var(--ui-theme-raised)] p-3 border border-[var(--ka-border-subtle)] space-y-1">
                       <div className="font-semibold text-[var(--ui-theme-muted)]">
                         {copy("Recorded Settlement / Audit", "កំណត់ត្រាផ្ទៀងផ្ទាត់ផ្លូវការ")}
                       </div>

@@ -1,5 +1,4 @@
 import { Download, RefreshCw, Share, WifiOff, X } from 'lucide-react';
-import { useLocation } from 'react-router-dom';
 import { useAdminLanguage } from '../../app/providers/AdminLanguageProvider';
 import { useNotificationBadge, usePwaController, useVisualViewportKeyboard } from './pwaRuntime';
 import { useAuth } from '../../app/providers/AdminAuthProvider';
@@ -7,10 +6,9 @@ import { api } from '../api/adminHttpClient';
 import { adminPwaController } from './adminPwaController';
 import './AdminPwaStatusHost.css';
 
-export default function AdminPwaStatusHost() {
-  const { pathname } = useLocation();
-  if (import.meta.env.MODE === 'telegram' || pathname === '/telegram/admin') return null;
-  return <AdminPwaStatus login={pathname === '/login'} />;
+export default function AdminPwaStatusHost({ login = false }) {
+  if (import.meta.env.MODE === 'telegram') return null;
+  return <AdminPwaStatus login={login} />;
 }
 
 function AdminPwaStatus({ login }) {

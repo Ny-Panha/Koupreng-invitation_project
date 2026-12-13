@@ -72,7 +72,9 @@ test('a waiting worker reloads only the consenting tab and retains the previous 
     const directory = version === 2 && publicFile === 'index.html' ? staged : distribution;
     try {
       const data = await fs.readFile(path.join(directory, publicFile));
-      response.writeHead(200, { 'Content-Type': types[path.extname(publicFile)] || 'application/octet-stream' });
+      const headers = { 'Content-Type': types[path.extname(publicFile)] || 'application/octet-stream' };
+      if (publicFile === 'index.html') headers['Cache-Control'] = 'no-cache, must-revalidate';
+      response.writeHead(200, headers);
       response.end(data);
     } catch {
       response.writeHead(404).end();
@@ -114,7 +116,10 @@ test('a waiting worker reloads only the consenting tab and retains the previous 
     await first.evaluate(() => window.addEventListener('koupreng:pwa-reload', (event) => event.preventDefault(), { once: true }));
     await reload.click();
     expect(await first.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration()).waiting))).toBe(true);
-    await reload.click();
+    await Promise.all([
+      first.waitForEvent('framenavigated', (frame) => frame === first.mainFrame()),
+      reload.click(),
+    ]);
     await expect(first.locator('meta[name="release-test"]')).toHaveAttribute('content', 'next');
     expect(new URL(first.url()).pathname).toBe('/login');
     expect(await second.evaluate(() => window.unsavedFixture)).toBe('Do not reload this tab');

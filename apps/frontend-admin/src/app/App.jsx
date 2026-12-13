@@ -73,7 +73,7 @@ export default function App() {
               {ENABLE_DEV_GALLERY && DesignGalleryPage && (
                 <Route path="/dev/design-gallery" element={<DesignGalleryPage />} />
               )}
-              <Route path={ADMIN_ROUTE_PATHS.login} element={<LoginPage />} />
+              <Route path={ADMIN_ROUTE_PATHS.login} element={<><LoginPage /><AdminPwaStatusHost login /></>} />
               {/* Standalone Fullscreen Template Visual Studio */}
               <Route
                 path={ADMIN_ROUTE_PATHS.templateNew}
@@ -132,7 +132,6 @@ export default function App() {
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
             </Suspense>
-            <AdminPwaStatusHost />
           </BrowserRouter>
         </AdminLanguageProvider>
       </QueryProvider>
