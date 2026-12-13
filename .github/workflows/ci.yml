@@ -400,9 +400,9 @@ jobs:
         working-directory: apps/frontend-user
         run: npx playwright test --config=playwright.batch12.config.js
 
-      - name: Verify PWA update consent and account cleanup
+      - name: Verify PWA privacy, updates and offline behavior across browser engines
         working-directory: apps/frontend-user
-        run: npx playwright test tests/e2e/v84-worker-updates.spec.js --project=desktop-chromium --output=test-results/pwa
+        run: npx playwright test --config=playwright.v84.config.js --workers=2 --output=test-results/pwa
 
       - name: Upload final release browser evidence
         id: upload-batch12-browser-release-evidence
@@ -416,6 +416,8 @@ jobs:
             apps/frontend-user/test-results/batch12/**/trace.zip
             apps/frontend-user/test-results/batch12/**/test-failed-*.png
             apps/frontend-user/test-results/batch12-results.json
+            apps/frontend-user/test-results/pwa/**/trace.zip
+            apps/frontend-user/test-results/pwa/**/test-failed-*.png
           if-no-files-found: warn
 
       - name: Warn if batch12-browser-release-evidence could not be uploaded

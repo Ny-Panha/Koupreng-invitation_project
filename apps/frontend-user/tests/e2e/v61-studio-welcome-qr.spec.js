@@ -184,12 +184,15 @@ test.describe('Koupreng V6.1 browser workflows with fixture APIs', () => {
     expect(sectionCount).toBeGreaterThanOrEqual(6);
 
     const menuSection = page.locator('[data-studio-section="menu"]');
+    const guestSection = page.locator('.studio-flat-group[data-studio-section="guestExperience"]');
     const mobileSections = page.getByLabel('Edit section', { exact: true });
     const assertCurrentSection = async (id) => {
       if (await mobileSections.isVisible()) await expect(mobileSections).toHaveValue(id);
       else await expect(page.locator(`[data-studio-tab="${id}"]`)).toHaveAttribute('aria-current', 'page');
     };
-    await menuSection.evaluate((section) => section.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await page.evaluate(() => document.fonts.ready);
+    await guestSection.evaluate((section) => section.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await expect(guestSection).toBeInViewport();
     await assertCurrentSection('guestExperience');
     await chooseStudioSection(page, 'scheduleVenue');
     await assertCurrentSection('scheduleVenue');
@@ -218,7 +221,9 @@ test.describe('Koupreng V6.1 browser workflows with fixture APIs', () => {
     // 2. Digital Ticket Designer presets in dark mode
     await page.goto('/app/events/101/tickets/design');
     await expect(page.getByRole('group', { name: 'Khmer & modern ticket presets' })).toBeVisible({ timeout: 15000 });
-    await page.getByRole('button', { name: /Celestial Emerald/i }).click();
+    const celestialPreset = page.getByRole('button', { name: 'Ivory Heritage', exact: true });
+    await celestialPreset.click();
+    await expect(celestialPreset).toHaveAttribute('aria-pressed', 'true');
     await page.screenshot({ path: path.join(screenshotDir, `ticket-dark-${viewport}.png`), fullPage: false });
 
     // 3. QR Management 3-Purpose Hub
