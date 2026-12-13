@@ -839,3 +839,31 @@ input[type="search"]::-webkit-search-decoration {
     justify-content: center;
   }
 }
+
+/* KOUPRENG V8.6 — SILK OS precision surfaces, 16px mobile input ergonomics & bottom-sheet keyframes */
+@media (max-width: 767px) {
+  :is(.admin-shell, .admin-dialog, .admin-login) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) {
+    font-size: 16px;
+  }
+}
+
+.admin-shell .card,
+.admin-shell .table-wrap,
+.admin-shell .silk-ribbon {
+  box-shadow: var(--ui-theme-card-shadow, var(--ka-shadow-subtle));
+}
+
+.admin-shell :is(th, td, .kpi-value, .ka-stat-value, .ui-tabular-nums) {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes ka-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

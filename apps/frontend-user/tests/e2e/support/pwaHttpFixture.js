@@ -19,7 +19,7 @@ const contentTypes = {
   '.woff2': 'font/woff2',
 };
 
-async function usingProductionOrigin(distribution, use) {
+async function usingProductionOrigin(distribution, provideFixture) {
   const root = fileURLToPath(new URL(distribution, import.meta.url));
   const routes = [];
   const overrides = new Map();
@@ -82,7 +82,7 @@ async function usingProductionOrigin(distribution, use) {
   origin = `http://127.0.0.1:${server.address().port}`;
 
   try {
-    await use({
+    await provideFixture({
       origin,
       serveStatic(pathname, contentType, body) {
         overrides.set(pathname, { contentType, body });
@@ -103,6 +103,8 @@ async function usingProductionOrigin(distribution, use) {
 }
 
 export const test = base.extend({
+  // eslint-disable-next-line no-empty-pattern
   userPwa: async ({}, use) => usingProductionOrigin('../../../dist/', use),
+  // eslint-disable-next-line no-empty-pattern
   adminPwa: async ({}, use) => usingProductionOrigin('../../../../frontend-admin/dist/', use),
 });

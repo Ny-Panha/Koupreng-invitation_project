@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import {
-    IoCalendarClearOutline,
-    IoCreateOutline,
-    IoTrashOutline,
-} from "react-icons/io5";
+    Calendar,
+    PencilLine,
+    Trash2,
+} from "lucide-react";
 import { getGuestLabel } from "./guestLabels";
 import { formatGiftMethod, getGiftMethodStyle } from "./giftMethodDisplay";
 import './GiftLedger.css';
@@ -75,15 +75,15 @@ export function GiftTable({
                                         <MethodIcon aria-hidden="true" />{methodLabel}
                                     </span>
                                 </td>
-                                <td data-label={labels.date} className="wg-muted"><IoCalendarClearOutline aria-hidden="true" />{formatLocalDate(gift.date, lang)}</td>
+                                <td data-label={labels.date} className="wg-muted"><Calendar size={14} strokeWidth={1.75} aria-hidden="true" />{formatLocalDate(gift.date, lang)}</td>
                                 <td data-label={labels.note} className="wg-muted wg-note-cell">{gift.note || <span className="wg-dash">—</span>}</td>
                                 <td data-label={labels.actions}>
                                     <div className="wg-row-actions">
                                         <button type="button" className="wg-action-btn" onClick={() => editGift(gift)} disabled={saving}>
-                                            <IoCreateOutline aria-hidden="true" />{t ? t("editBtn") : "Edit"}
+                                            <PencilLine size={15} strokeWidth={1.75} aria-hidden="true" />{t ? t("editBtn") : "Edit"}
                                         </button>
                                         <button type="button" className="wg-action-btn wg-danger-btn" disabled={saving} onClick={() => deleteGift(gift.id)}>
-                                            <IoTrashOutline aria-hidden="true" />{t ? t("deleteBtn") : "Delete"}
+                                            <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />{t ? t("deleteBtn") : "Delete"}
                                         </button>
                                     </div>
                                 </td>
@@ -102,7 +102,7 @@ export function GiftTable({
                 return <article className="gift-mobile-record" key={gift.id}>
                     <div className="gift-mobile-record-heading"><div><h2>{linkedGuest ? getGuestLabel(linkedGuest) : gift.name}</h2></div><div className="gift-mobile-record-amount"><span>{gift.currency}</span><strong>{Number(gift.amount).toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></div></div>
                     <dl><div><dt>{labels.method}</dt><dd><Icon aria-hidden="true" />{formatGiftMethod(gift.method, lang)}</dd></div><div><dt>{labels.date}</dt><dd>{formatLocalDate(gift.date, lang)}</dd></div>{gift.note && <div><dt>{labels.note}</dt><dd>{gift.note}</dd></div>}</dl>
-                    <div className="wg-row-actions"><button type="button" className="wg-action-btn" onClick={() => editGift(gift)} disabled={saving}><IoCreateOutline aria-hidden="true" />{t ? t('editBtn') : 'Edit'}</button><button type="button" className="wg-action-btn wg-danger-btn" onClick={() => deleteGift(gift.id)} disabled={saving}><IoTrashOutline aria-hidden="true" />{t ? t('deleteBtn') : 'Delete'}</button></div>
+                    <div className="wg-row-actions"><button type="button" className="wg-action-btn" onClick={() => editGift(gift)} disabled={saving}><PencilLine size={15} strokeWidth={1.75} aria-hidden="true" />{t ? t('editBtn') : 'Edit'}</button><button type="button" className="wg-action-btn wg-danger-btn" onClick={() => deleteGift(gift.id)} disabled={saving}><Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />{t ? t('deleteBtn') : 'Delete'}</button></div>
                 </article>;
             })}
             {!gifts.length && <p className="gift-mobile-empty">{t ? t('emptyText') : 'No gift records yet.'}</p>}

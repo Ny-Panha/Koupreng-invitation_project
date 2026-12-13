@@ -2,14 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import QRCode from "react-qr-code";
 import { Link } from "react-router-dom";
 import {
-  IoCopyOutline,
-  IoCheckmarkCircle,
-  IoRefreshOutline,
-  IoShieldCheckmarkOutline,
-  IoOpenOutline,
-  IoSparkles,
-  IoArrowBackOutline,
-} from "react-icons/io5";
+  ArrowLeft,
+  CheckCircle2,
+  Copy,
+  ExternalLink,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 
 import { paymentService } from "./paymentService";
 import { isTerminalStatus, statusMessage } from "./paymentStatus";
@@ -212,7 +212,7 @@ export default function PaymentQrCard({ order, onStatusChange, onRetry }) {
                     className="payment-qr-renew-btn"
                     onClick={onRetry}
                   >
-                    <IoRefreshOutline /> {copy("បង្កើតការបញ្ជាទិញថ្មី", "Create new order")}
+                    <RefreshCw size={16} strokeWidth={1.75} aria-hidden="true" /> {copy("បង្កើតការបញ្ជាទិញថ្មី", "Create new order")}
                   </button>
                 )}
               </div>
@@ -230,7 +230,7 @@ export default function PaymentQrCard({ order, onStatusChange, onRetry }) {
           </div>
 
           <span className="payment-qr-brand-label">
-            <IoShieldCheckmarkOutline /> {copy("ស្កេនដើម្បីបើកតំណ PayWay", "Scan to open the PayWay link")}
+            <ShieldCheck size={16} strokeWidth={1.75} aria-hidden="true" /> {copy("ស្កេនដើម្បីបើកតំណ PayWay", "Scan to open the PayWay link")}
           </span>
         </div>
 
@@ -246,7 +246,7 @@ export default function PaymentQrCard({ order, onStatusChange, onRetry }) {
                 onClick={copyOrderCode}
                 title={copy("ចម្លងលេខកូដការបញ្ជាទិញ", "Copy order code")}
               >
-                {copied ? <IoCheckmarkCircle style={{ color: "#0f766e" }} /> : <IoCopyOutline />}
+                {copied ? <CheckCircle2 size={16} strokeWidth={1.75} style={{ color: "#0f766e" }} aria-hidden="true" /> : <Copy size={16} strokeWidth={1.75} aria-hidden="true" />}
                 <span>{copied ? copy("បានចម្លង", "Copied") : copy("ចម្លង", "Copy")}</span>
               </button>
             </div>
@@ -295,7 +295,7 @@ export default function PaymentQrCard({ order, onStatusChange, onRetry }) {
           {status === "PAID" && (
             <div className="payment-confirmed-lux">
               <div className="payment-confirmed-icon">
-                <IoCheckmarkCircle />
+                <CheckCircle2 size={18} strokeWidth={1.75} aria-hidden="true" />
               </div>
               <div>
                 <strong>{copy("បានផ្ទៀងផ្ទាត់ការទូទាត់។", "Payment verified.")}</strong>
@@ -306,7 +306,7 @@ export default function PaymentQrCard({ order, onStatusChange, onRetry }) {
                 className="checkout-pay-btn"
                 style={{ marginTop: "12px", width: "100%" }}
               >
-                <IoSparkles /> {copy("ប្រើគំរូនេះ", "Use Template")}
+                <Sparkles size={16} strokeWidth={1.75} aria-hidden="true" /> {copy("ប្រើគំរូនេះ", "Use Template")}
               </Link>
             </div>
           )}
@@ -323,7 +323,7 @@ export default function PaymentQrCard({ order, onStatusChange, onRetry }) {
                   onClick={onRetry}
                   style={{ marginTop: "10px" }}
                 >
-                  <IoRefreshOutline /> {copy("បង្កើតការបញ្ជាទិញថ្មី", "Create new order")}
+                  <RefreshCw size={16} strokeWidth={1.75} aria-hidden="true" /> {copy("បង្កើតការបញ្ជាទិញថ្មី", "Create new order")}
                 </button>
               )}
             </div>
@@ -334,7 +334,7 @@ export default function PaymentQrCard({ order, onStatusChange, onRetry }) {
               <strong>{statusMessage(status, lang)}</strong>
               {onRetry && (
                 <button type="button" className="payment-primary-btn" onClick={onRetry}>
-                  <IoRefreshOutline /> {copy("បង្កើតការបញ្ជាទិញថ្មី", "Create new order")}
+                  <RefreshCw size={16} strokeWidth={1.75} aria-hidden="true" /> {copy("បង្កើតការបញ្ជាទិញថ្មី", "Create new order")}
                 </button>
               )}
             </div>
@@ -349,7 +349,7 @@ export default function PaymentQrCard({ order, onStatusChange, onRetry }) {
                 disabled={claiming}
                 onClick={handleClaim}
               >
-                <IoSparkles aria-hidden="true" />
+                <Sparkles size={16} strokeWidth={1.75} aria-hidden="true" />
                 <span>{claiming ? copy("កំពុងផ្ញើសំណើ…", "Requesting review…") : copy("ស្នើពិនិត្យការទូទាត់", "Request payment review")}</span>
               </button>
             )}
@@ -361,7 +361,7 @@ export default function PaymentQrCard({ order, onStatusChange, onRetry }) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <IoOpenOutline aria-hidden="true" /> {copy("បើកតំណ PayWay", "Open PayWay link")}
+                <ExternalLink size={16} strokeWidth={1.75} aria-hidden="true" /> {copy("បើកតំណ PayWay", "Open PayWay link")}
               </a>
             )}
 
@@ -371,7 +371,7 @@ export default function PaymentQrCard({ order, onStatusChange, onRetry }) {
                 className="payment-action-gold-btn payment-renew-btn-lux"
                 onClick={onRetry}
               >
-                <IoRefreshOutline aria-hidden="true" /> {copy("បង្កើតការបញ្ជាទិញថ្មី", "Create new order")}
+                <RefreshCw size={16} strokeWidth={1.75} aria-hidden="true" /> {copy("បង្កើតការបញ្ជាទិញថ្មី", "Create new order")}
               </button>
             )}
 
@@ -381,7 +381,7 @@ export default function PaymentQrCard({ order, onStatusChange, onRetry }) {
               disabled={checking || isExpired}
               onClick={() => checkStatus()}
             >
-              <IoRefreshOutline className={checking ? "checkout-spinner" : ""} />
+              <RefreshCw size={16} strokeWidth={1.75} className={checking ? "checkout-spinner" : ""} aria-hidden="true" />
               <span>{checking ? copy("កំពុងពិនិត្យ…", "Checking…") : copy("ពិនិត្យស្ថានភាព", "Check Status")}</span>
             </button>
 
@@ -389,7 +389,7 @@ export default function PaymentQrCard({ order, onStatusChange, onRetry }) {
               to="/templates/browse"
               className="payment-action-secondary-btn"
             >
-              <IoArrowBackOutline />
+              <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
               <span>{copy("ជ្រើសរើសគំរូផ្សេង", "Choose another design")}</span>
             </Link>
           </div>

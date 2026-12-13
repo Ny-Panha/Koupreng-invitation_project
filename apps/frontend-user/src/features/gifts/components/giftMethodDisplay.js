@@ -1,9 +1,9 @@
 import {
-  IoCardOutline,
-  IoCashOutline,
-  IoPhonePortraitOutline,
-  IoSwapHorizontalOutline,
-} from "react-icons/io5";
+  ArrowLeftRight,
+  Banknote,
+  CreditCard,
+  Smartphone,
+} from "lucide-react";
 
 const METHOD_MAP = {
   CASH: {
@@ -11,56 +11,56 @@ const METHOD_MAP = {
     km: "សាច់ប្រាក់",
     bg: "var(--ui-theme-success-soft, #dcfce7)",
     color: "var(--ui-theme-success, #15803d)",
-    Icon: IoCashOutline,
+    Icon: Banknote,
   },
   "សាច់ប្រាក់": {
     en: "Cash",
     km: "សាច់ប្រាក់",
     bg: "var(--ui-theme-success-soft, #dcfce7)",
     color: "var(--ui-theme-success, #15803d)",
-    Icon: IoCashOutline,
+    Icon: Banknote,
   },
   BAKONG_QR: {
     en: "Bakong QR",
     km: "Bakong QR",
     bg: "var(--ui-theme-info-soft, #e0f2fe)",
     color: "var(--ui-theme-info, #0369a1)",
-    Icon: IoPhonePortraitOutline,
+    Icon: Smartphone,
   },
   KHQR: {
     en: "Bakong QR",
     km: "Bakong QR",
     bg: "var(--ui-theme-info-soft, #e0f2fe)",
     color: "var(--ui-theme-info, #0369a1)",
-    Icon: IoPhonePortraitOutline,
+    Icon: Smartphone,
   },
   ABA: {
     en: "ABA",
     km: "ABA",
     bg: "var(--ui-theme-warning-soft, #fef3c7)",
     color: "var(--ui-theme-warning, #b45309)",
-    Icon: IoCardOutline,
+    Icon: CreditCard,
   },
   BANK_TRANSFER: {
     en: "Bank Transfer",
     km: "ផ្ទេរប្រាក់តាមធនាគារ",
     bg: "var(--ui-theme-info-soft, #e0f2fe)",
     color: "var(--ui-theme-info, #0369a1)",
-    Icon: IoSwapHorizontalOutline,
+    Icon: ArrowLeftRight,
   },
   WING: {
     en: "Wing",
     km: "Wing",
     bg: "var(--ui-theme-info-soft, #e0f2fe)",
     color: "var(--ui-theme-info, #0369a1)",
-    Icon: IoPhonePortraitOutline,
+    Icon: Smartphone,
   },
   ACLEDA: {
     en: "ACLEDA",
     km: "ACLEDA",
     bg: "var(--ui-theme-warning-soft, #fef3c7)",
     color: "var(--ui-theme-warning, #b45309)",
-    Icon: IoCardOutline,
+    Icon: CreditCard,
   },
 };
 

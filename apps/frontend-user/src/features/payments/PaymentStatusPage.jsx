@@ -1,7 +1,7 @@
 import { PageSkeleton, LoadingRegion } from '@/shared/ui/LoadingState';
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { IoArrowBackOutline, IoSparkles, IoShieldCheckmarkOutline } from "react-icons/io5";
+import { ArrowLeft, ShieldCheck, Sparkles } from "lucide-react";
 import PaymentQrCard from "./PaymentQrCard";
 import { statusMessage } from "./paymentStatus";
 import { paymentService } from "./paymentService";
@@ -57,7 +57,7 @@ function HostedTemplateStatus({ order, onStatusChange, en }) {
 
   return <main className="kp-hosted-page">
     <nav className="kp-hosted-page-nav" aria-label={en ? "Checkout navigation" : "ជម្រើសការទូទាត់"}>
-      <Link to="/templates/browse"><IoArrowBackOutline aria-hidden="true" />{en ? "Back to templates" : "ត្រឡប់ទៅមើលគំរូ"}</Link>
+      <Link to="/templates/browse"><ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />{en ? "Back to templates" : "ត្រឡប់ទៅមើលគំរូ"}</Link>
       <Link to="/app/payments">{en ? "Payment history" : "ប្រវត្តិការទូទាត់"}</Link>
     </nav>
     <HostedPaymentPanel
@@ -153,11 +153,11 @@ export default function PaymentStatusPage() {
         {/* Navigation Bar */}
         <div className="checkout-nav-bar">
           <Link className="checkout-back-btn" to="/templates/browse">
-            <IoArrowBackOutline />
+            <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
             <span>{en ? 'Back to templates' : 'ត្រឡប់ទៅមើលគំរូ'}</span>
           </Link>
           <div className="checkout-secure-tag">
-            <IoShieldCheckmarkOutline />
+            <ShieldCheck size={16} strokeWidth={1.75} aria-hidden="true" />
             <span>{en ? 'Payment verification' : 'ការផ្ទៀងផ្ទាត់ការទូទាត់'}</span>
           </div>
         </div>
@@ -165,7 +165,7 @@ export default function PaymentStatusPage() {
         {/* Hero Header */}
         <header className="checkout-header">
           <span className="checkout-kicker">
-            <IoSparkles /> {en ? 'Payment status' : 'ស្ថានភាពការទូទាត់'}
+            <Sparkles size={16} strokeWidth={1.75} aria-hidden="true" /> {en ? 'Payment status' : 'ស្ថានភាពការទូទាត់'}
           </span>
           <h1 className="checkout-title">
             {en ? 'Review your payment' : 'ពិនិត្យការទូទាត់របស់អ្នក'}

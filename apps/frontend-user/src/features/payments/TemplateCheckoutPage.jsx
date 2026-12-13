@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { IoArrowBackOutline, IoLockClosedOutline, IoQrCodeOutline, IoShieldCheckmarkOutline } from "react-icons/io5";
+import { ArrowLeft, Lock, QrCode, ShieldCheck } from "lucide-react";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import { packagePrice } from "../marketing/model/packagePresentation";
 
@@ -172,7 +172,7 @@ export default function TemplateCheckoutPage() {
   return <div className="checkout-theme-wrapper">
     <div className="checkout-bg" style={{backgroundImage:`url(${heroBg})`}} aria-hidden="true"><div className="checkout-overlay"/></div>
     <section className="checkout-main-container" aria-busy={creating || catalogLoading}>
-      <nav className="checkout-nav-bar" aria-label={copy("ជម្រើសការទូទាត់", "Checkout navigation")}><Link className="checkout-back-btn" to={backTo}><IoArrowBackOutline aria-hidden="true"/>{backTo === "/app/events/new" ? copy("ត្រឡប់ទៅបង្កើតកម្មវិធី", "Back to event setup") : copy("ត្រឡប់ទៅគំរូ", "Back to designs")}</Link><Link to="/app/payments">{copy("ប្រវត្តិការទូទាត់", "Payment history")}</Link></nav>
+      <nav className="checkout-nav-bar" aria-label={copy("ជម្រើសការទូទាត់", "Checkout navigation")}><Link className="checkout-back-btn" to={backTo}><ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true"/>{backTo === "/app/events/new" ? copy("ត្រឡប់ទៅបង្កើតកម្មវិធី", "Back to event setup") : copy("ត្រឡប់ទៅគំរូ", "Back to designs")}</Link><Link to="/app/payments">{copy("ប្រវត្តិការទូទាត់", "Payment history")}</Link></nav>
       <header className="checkout-header"><p className="checkout-kicker">{copy("សិទ្ធិប្រើគំរូ", "Template access")}</p><h1 className="checkout-title">{copy("ពិនិត្យមុនទូទាត់", "Review your template order")}</h1><p className="checkout-subtitle">{copy("ពិនិត្យគំរូ តម្លៃ និងរូបិយប័ណ្ណ។ ការបញ្ជាទិញនឹងត្រូវបង្កើតមុនបង្ហាញតំណទូទាត់។", "Check the design, amount and currency. Your order is created before its payment link is shown.")}</p></header>
       {error && (
         <div className="checkout-alert-error" role="alert">
@@ -196,7 +196,7 @@ export default function TemplateCheckoutPage() {
       <div className="checkout-grid-layout">
         <div className="checkout-left-col">
           <article className="checkout-card checkout-template-card"><div className="checkout-template-media"><img src={matchedTemplate.image} alt={checkout.templateName} className="checkout-template-thumb"/></div><div className="checkout-template-info"><h2 className="checkout-template-name">{checkout.templateName}</h2><p>{copy("មើលគំរូនេះ និងពិនិត្យព័ត៌មាន មុនស្នើការបញ្ជាទិញ។", "Preview this design and review its details before creating an order.")}</p><Link to={previewPath}>{copy("មើលគំរូ", "Preview design")}</Link></div></article>
-          <article className="checkout-card checkout-method-card"><h2 className="checkout-section-title">{hosted ? <IoShieldCheckmarkOutline aria-hidden="true" /> : <IoQrCodeOutline aria-hidden="true"/>}ABA PayWay</h2><p>{hosted
+          <article className="checkout-card checkout-method-card"><h2 className="checkout-section-title">{hosted ? <ShieldCheck size={18} strokeWidth={1.75} aria-hidden="true" /> : <QrCode size={18} strokeWidth={1.75} aria-hidden="true"/>}ABA PayWay</h2><p>{hosted
             ? copy("អ្នកនឹងបន្តការទូទាត់នៅគេហទំព័រ ABA PayWay។ សូមពិនិត្យអ្នកទទួល ចំនួន និងរូបិយប័ណ្ណនៅ ABA។", "Continue on ABA PayWay and check the merchant, amount, and currency before paying.")
             : copy("QR នៅទំព័របន្ទាប់បើកតំណ PayWay។ វាមិនមែនជា KHQR ផ្ទាល់ខ្លួន ដែលកំណត់ចំនួនទឹកប្រាក់ជាមុនទេ។ សូមពិនិត្យអ្នកទទួល ចំនួនទឹកប្រាក់ និងរូបិយប័ណ្ណក្នុង PayWay។", "The QR on the next page opens a PayWay link. It is not a personalized KHQR payload with a locked amount. Check the recipient, amount and currency in PayWay.")}</p><p>{copy("សិទ្ធិប្រើគំរូបើកក្រោយការផ្ទៀងផ្ទាត់ការទូទាត់។", "Template access starts after payment verification.")}</p></article>
         </div>
@@ -210,9 +210,9 @@ export default function TemplateCheckoutPage() {
                 inputMode="numeric" maxLength={3} autoComplete="off" disabled={creating} />
             </label>
           </div>}
-          <button type="button" className="checkout-pay-btn" disabled={creating || catalogLoading || orderConflict || !checkout.templateId || !checkout.eligible || !amountLabel || (hosted && !payerDetailsValid)} onClick={createOrder}><IoLockClosedOutline aria-hidden="true"/>{creating ? copy("កំពុងបង្កើតការបញ្ជាទិញ…", "Creating order…") : catalogLoading ? copy("កំពុងផ្ទុកការផ្ដល់ជូន…", "Loading offer…") : copy("បង្កើតការបញ្ជាទិញ", "Create payment order")}</button>
+          <button type="button" className="checkout-pay-btn" disabled={creating || catalogLoading || orderConflict || !checkout.templateId || !checkout.eligible || !amountLabel || (hosted && !payerDetailsValid)} onClick={createOrder}><Lock size={16} strokeWidth={1.75} aria-hidden="true"/>{creating ? copy("កំពុងបង្កើតការបញ្ជាទិញ…", "Creating order…") : catalogLoading ? copy("កំពុងផ្ទុកការផ្ដល់ជូន…", "Loading offer…") : copy("បង្កើតការបញ្ជាទិញ", "Create payment order")}</button>
           {!catalogLoading && !checkout.eligible && <p role="status">{copy("មិនទាន់មានការផ្ដល់ជូនដែលបានអនុម័តសម្រាប់គំរូនេះទេ។ សូមត្រឡប់ទៅគំរូ ឬទាក់ទងក្រុមការងារ។", "An approved offer is unavailable for this design. Return to the catalog or contact support.")}</p>}
-          <p className="checkout-guarantee-item"><IoShieldCheckmarkOutline aria-hidden="true"/>{copy("សិទ្ធិត្រូវការការផ្ទៀងផ្ទាត់ការទូទាត់", "Access requires verified payment")}</p><Link to="/contact">{copy("ជំនួយការទូទាត់", "Payment help")}</Link>
+          <p className="checkout-guarantee-item"><ShieldCheck size={16} strokeWidth={1.75} aria-hidden="true"/>{copy("សិទ្ធិត្រូវការការផ្ទៀងផ្ទាត់ការទូទាត់", "Access requires verified payment")}</p><Link to="/contact">{copy("ជំនួយការទូទាត់", "Payment help")}</Link>
         </aside>
       </div>
     </section>

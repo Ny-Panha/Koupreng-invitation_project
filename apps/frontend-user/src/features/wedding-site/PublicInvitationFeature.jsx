@@ -2,8 +2,7 @@ import { PageSkeleton } from '@/shared/ui/LoadingState';
 import { guestLocale, localeContent, projectLocale } from '../templates/shared/localizedContent';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { IoHomeOutline, IoLockClosedOutline, IoRefreshOutline, IoSearchOutline, IoWifiOutline } from "react-icons/io5";
-import { Eye, EyeOff, Lock } from "lucide-react";
+import { Eye, EyeOff, Home, Lock, RefreshCw, Search, Wifi } from "lucide-react";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 
 import PublicRsvpForm from "../invitations/PublicRsvpForm";
@@ -612,7 +611,7 @@ function PublicUnavailableView({
                         fontSize: "2rem",
                     }}
                 >
-                    {isNotFound ? <IoSearchOutline /> : isNetworkError ? <IoWifiOutline /> : <IoLockClosedOutline />}
+                    {isNotFound ? <Search size={24} strokeWidth={1.75} aria-hidden="true" /> : isNetworkError ? <Wifi size={24} strokeWidth={1.75} aria-hidden="true" /> : <Lock size={24} strokeWidth={1.75} aria-hidden="true" />}
                 </div>
 
                 <div
@@ -672,7 +671,7 @@ function PublicUnavailableView({
                                     fontWeight: 700,
                                 }}
                             >
-                                <IoRefreshOutline style={{ fontSize: "1.1rem" }} aria-hidden="true" />
+                                <RefreshCw size={17} strokeWidth={1.75} aria-hidden="true" />
                                 <span>{isEn ? "Retry" : "ព្យាយាមម្ដងទៀត / Retry"}</span>
                             </button>
                         )}
@@ -694,7 +693,7 @@ function PublicUnavailableView({
                                     transition: "transform 0.15s ease",
                                 }}
                             >
-                                <IoHomeOutline style={{ fontSize: "1.1rem" }} />
+                                <Home size={17} strokeWidth={1.75} aria-hidden="true" />
                                 <span>{isEn ? "Go to Dashboard" : "ត្រឡប់ទៅផ្ទាំងគ្រប់គ្រង"}</span>
                             </Link>
                         )}

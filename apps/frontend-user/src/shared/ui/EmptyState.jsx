@@ -1,9 +1,9 @@
-import { IoFolderOpenOutline } from "react-icons/io5";
+import { FolderOpen } from "lucide-react";
 import "./EmptyState.css";
 import { useUiCopy } from "../i18n/useUiCopy";
 
 export default function EmptyState({
-  icon: Icon = IoFolderOpenOutline,
+  icon: Icon = FolderOpen,
   title,
   description,
   actionLabel,

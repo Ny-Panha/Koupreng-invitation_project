@@ -1,8 +1,8 @@
 import {
-    IoAddOutline,
-    IoWalletOutline,
-    IoAlertCircleOutline,
-} from "react-icons/io5";
+    AlertCircle,
+    Plus,
+    Wallet,
+} from "lucide-react";
 import { LoadingRegion, PageSkeleton } from "@/shared/ui/LoadingState";
 import { useBackendMessages } from "../../shared/i18n/useBackendMessages";
 import { useExpenses } from "./hooks/useExpenses";
@@ -66,7 +66,7 @@ export function ExpensesList() {
             <header className="dash-page-header">
                 <div className="exp-hero-content">
                     <h1 className="exp-title">
-                        <IoWalletOutline aria-hidden="true" />
+                        <Wallet size={20} strokeWidth={1.75} aria-hidden="true" />
                         {lang === 'en' ? 'Budget & expenses' : 'ថវិកា និងចំណាយ'}
                     </h1>
                 </div>
@@ -76,21 +76,21 @@ export function ExpensesList() {
                     disabled={!eventId || saving}
                     onClick={openScopedAdd}
                 >
-                    <IoAddOutline aria-hidden="true" />
+                    <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
                     {t ? t("addBtn") : "+ Add Expense"}
                 </button>
             </header>
 
             {error && (
                 <div className="exp-alert exp-alert-error" role="alert">
-                    <IoAlertCircleOutline aria-hidden="true" />
+                    <AlertCircle size={18} strokeWidth={1.75} aria-hidden="true" />
                     <span>{error}</span>
                 </div>
             )}
 
             {!backendInvitation?.id && !drafts.length && (
                 <div className="exp-empty">
-                    <div className="exp-empty-icon"><IoWalletOutline aria-hidden="true" /></div>
+                    <div className="exp-empty-icon"><Wallet size={28} strokeWidth={1.5} aria-hidden="true" /></div>
                     <h3>{t ? t("noInvitationsTitle") || "No events found" : "No events"}</h3>
                     <p>{t ? t("noInvitationsText") || "Create an event first to track expenses." : "Create event first."}</p>
                 </div>

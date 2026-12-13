@@ -3,7 +3,7 @@ import { Pagination, SearchInput } from '@/shared/ui';
 import GiftRecordForm from './components/GiftRecordForm';
 import '@/shared/ui/CollectionControls.css';
 import { PageSkeleton, LoadingRegion } from '@/shared/ui/LoadingState';
-import { IoGiftOutline } from "react-icons/io5";
+import { Gift } from "lucide-react";
 
 import { useBackendMessages } from "../../shared/i18n/useBackendMessages";
 import { useGifts } from "./hooks/useGifts";
@@ -57,7 +57,7 @@ export function GiftsFeature() {
             <header className="dash-page-header">
                 <div className="wg-hero-content">
                     <h1 className="wg-title">
-                        <IoGiftOutline aria-hidden="true" />
+                        <Gift size={20} strokeWidth={1.75} aria-hidden="true" />
                         {t("title")}
                     </h1>
                     <p className="wg-subtitle">{t("subtitle")}</p>
@@ -69,7 +69,7 @@ export function GiftsFeature() {
 
             {!backendInvitation?.id && !drafts.length && (
                 <div className="wg-empty">
-                    <div className="wg-empty-icon"><IoGiftOutline aria-hidden="true" /></div>
+                    <div className="wg-empty-icon"><Gift size={28} strokeWidth={1.5} aria-hidden="true" /></div>
                     <h3>{t("noInvitationsTitle")}</h3>
                     <p>{t("noInvitationsText")}</p>
                 </div>

@@ -7,6 +7,9 @@ import AdminLayout from "../layouts/AdminLayout";
 const LoginPage = lazy(() => import("../pages/auth/LoginPage"));
 const NotFoundPage = lazy(() => import("../pages/notFound/AdminNotFoundPage"));
 const TelegramPage = lazy(() => import('../features/telegram/TelegramPage'));
+const DesignGalleryPage = import.meta.env.DEV
+  ? lazy(() => import("../pages/dev/DesignGalleryPage"))
+  : null;
 
 // Admin Pages from pages/...
 const DashboardPage = lazy(() => import("../pages/dashboard/AdminDashboardPage"));
@@ -65,6 +68,9 @@ export default function App() {
             <Suspense fallback={<AdminSkeleton />}>
             <Routes>
               <Route path="/telegram/admin" element={<TelegramPage />} />
+              {import.meta.env.DEV && DesignGalleryPage && (
+                <Route path="/dev/design-gallery" element={<DesignGalleryPage />} />
+              )}
               <Route path={ADMIN_ROUTE_PATHS.login} element={<LoginPage />} />
               {/* Standalone Fullscreen Template Visual Studio */}
               <Route

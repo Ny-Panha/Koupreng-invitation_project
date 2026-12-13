@@ -1,9 +1,9 @@
 import {
-    IoPeopleOutline,
-    IoStarOutline,
-    IoStatsChartOutline,
-    IoWalletOutline,
-} from "react-icons/io5";
+    BarChart3,
+    Star,
+    Users,
+    Wallet,
+} from "lucide-react";
 import { budgetMoney } from "@/features/budget/currencyTotals";
 import { addMoney } from '@/shared/utils/money';
 import './GiftInsights.css';
@@ -43,25 +43,25 @@ export function GiftStatsCards({ gifts = [], t }) {
     return (
         <div className="wg-summary gift-insights">
             <div className="gift-balance">
-                <span className="gift-balance-title"><IoWalletOutline aria-hidden="true" />{t ? t("sumTotal") : "Total Gifts"}</span>
+                <span className="gift-balance-title"><Wallet size={17} strokeWidth={1.75} aria-hidden="true" />{t ? t("sumTotal") : "Total Gifts"}</span>
                 <div className="gift-currency-totals">{Object.entries(groups).map(([currency, group]) => <div className="gift-currency-total" key={currency}><span>{currency}</span><strong>{Number(group.total).toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></div>)}</div>
             </div>
             <div className="wg-sum-card">
-                <div className="wg-sum-icon"><IoPeopleOutline aria-hidden="true" /></div>
+                <div className="wg-sum-icon"><Users size={18} strokeWidth={1.75} aria-hidden="true" /></div>
                 <div>
                     <span className="wg-sum-label">{t ? t("sumCount") : "Contributors"}</span>
                     <span className="wg-sum-value">{t ? t("countPersons", { count: contributorCount }) : `${contributorCount}`}</span>
                 </div>
             </div>
             <div className="wg-sum-card">
-                <div className="wg-sum-icon"><IoStatsChartOutline aria-hidden="true" /></div>
+                <div className="wg-sum-icon"><BarChart3 size={18} strokeWidth={1.75} aria-hidden="true" /></div>
                 <div>
                     <span className="wg-sum-label">{t ? t("sumAverage") : "Average"}</span>
                     <span className="wg-sum-value wg-sum-value--stacked">{renderAmount("average")}</span>
                 </div>
             </div>
             <div className="wg-sum-card">
-                <div className="wg-sum-icon"><IoStarOutline aria-hidden="true" /></div>
+                <div className="wg-sum-icon"><Star size={18} strokeWidth={1.75} aria-hidden="true" /></div>
                 <div>
                     <span className="wg-sum-label">{t ? t("sumMax") : "Highest"}</span>
                     <span className="wg-sum-value wg-sum-value--stacked">{renderAmount("max")}</span>

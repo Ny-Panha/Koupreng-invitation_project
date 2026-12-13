@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { MotionConfig } from "framer-motion";
 import "@/shared/navigation/unsavedHistoryGuard";
 import { BrowserRouter as Router } from "react-router-dom";
 import AppRouter from "./router";
@@ -46,25 +47,27 @@ function App() {
   }, []);
   if (window.location.pathname === '/telegram') return <Router><AppRouter /></Router>;
   return (
-    <AuthProvider>
-      <QueryProvider>
-        <ThemeProvider>
-          <Router>
-            <EntitlementProvider>
-            <RouteFontLoader />
-            <ScrollToTop />
-            <div className="app-container">
-              <AppRouter />
-            </div>
-            <ToastContainer />
-            <FeedbackHost />
-            <PwaStatusHost />
-            <SupportWidget />
-            </EntitlementProvider>
-          </Router>
-        </ThemeProvider>
-      </QueryProvider>
-    </AuthProvider>
+    <MotionConfig reducedMotion="user">
+      <AuthProvider>
+        <QueryProvider>
+          <ThemeProvider>
+            <Router>
+              <EntitlementProvider>
+              <RouteFontLoader />
+              <ScrollToTop />
+              <div className="app-container">
+                <AppRouter />
+              </div>
+              <ToastContainer />
+              <FeedbackHost />
+              <PwaStatusHost />
+              <SupportWidget />
+              </EntitlementProvider>
+            </Router>
+          </ThemeProvider>
+        </QueryProvider>
+      </AuthProvider>
+    </MotionConfig>
   );
 }
 

@@ -1,6 +1,5 @@
 import { useId, useRef } from 'react';
-import { IoSearchOutline, IoCloseCircleOutline } from "react-icons/io5";
-import { Loader2 } from 'lucide-react';
+import { Loader2, Search, X } from 'lucide-react';
 import "./SearchInput.css";
 import { useUiCopy } from "../i18n/useUiCopy";
 
@@ -29,7 +28,7 @@ export default function SearchInput({
       data-loading={loading ? 'true' : undefined}
       data-has-value={hasValue ? 'true' : undefined}
     >
-      <IoSearchOutline className="k-search-icon" aria-hidden="true" />
+      <Search size={17} strokeWidth={1.75} className="k-search-icon" aria-hidden="true" />
       <input
         type="search"
         ref={input}
@@ -53,7 +52,7 @@ export default function SearchInput({
           aria-label={clearLabel ?? copy("សម្អាតការស្វែងរក", "Clear search input")}
           disabled={disabled}
         >
-          <IoCloseCircleOutline aria-hidden="true" />
+          <X size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
       )}
       {(loading || resultCount !== undefined) && <span id={statusId} className="k-search-status" role="status">{loading ? copy('កំពុងស្វែងរក…', 'Searching…') : copy(`លទ្ធផល ${resultCount}`, `${resultCount} results`)}</span>}
