@@ -20,7 +20,19 @@
 
     <!-- Public marketing uses locally licensed fonts; legacy catalogs load per route. -->
     <script>
-      if (["/", "/pricing", "/contact", "/templates", "/venues"].includes(location.pathname)) {
+      if (/^\/(?:login|register)\/?$/i.test(location.pathname)) {
+        // Match the responsive BrandLogo auth preset so the wordmark can load before React.
+        const logoHint = document.createElement("link");
+        logoHint.rel = "preload";
+        logoHint.as = "image";
+        logoHint.type = "image/webp";
+        logoHint.fetchPriority = "high";
+        logoHint.imageSrcset = [128, 160, 192, 256, 320, 384, 480, 640]
+          .map((width) => `/branding/webp/koupreng-logo-${width}w.webp ${width}w`)
+          .join(", ");
+        logoHint.imageSizes = "(max-width: 767px) 176px, 200px";
+        document.head.appendChild(logoHint);
+      } else if (["/", "/pricing", "/contact", "/templates", "/venues"].includes(location.pathname)) {
         let marketingLanguage = "km";
         try { marketingLanguage = localStorage.getItem("koupreng.lang") || "km"; } catch (_) {}
         const locale = marketingLanguage === "en" ? "en" : "km";

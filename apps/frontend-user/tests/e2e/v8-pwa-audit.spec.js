@@ -137,6 +137,7 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     expect(userViewport).toContain('viewport-fit=cover');
     expect(userViewport).toContain('interactive-widget=resizes-content');
     await expect(page.locator('#auth-content h1')).toBeVisible();
+    await expect(page.locator('link[rel="preload"][as="image"][imagesrcset*="koupreng-logo"]')).toHaveCount(1);
     const userLoginRequests = await page.evaluate(() => performance.getEntriesByType('resource').map(({ name }) => new URL(name).pathname));
     expect(userLoginRequests.some((url) => /\/assets\/(?:HomePage|ChatBot)-/.test(url))).toBe(false);
     await expect.poll(() => page.evaluate(async () => ({
