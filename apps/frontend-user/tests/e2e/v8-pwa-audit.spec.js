@@ -260,7 +260,8 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
 
     // Tap Payments from the mobile operational dock
     await dock.locator('a[href="/payments"]').click();
-    await page.locator('main table tbody tr').first().waitFor({ state: 'visible', timeout: 10000 });
+    await expect(page.getByText('ORD-V8-001', { exact: true })).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'dark');
     await assertNoOverflow(page, 'admin:payments-km-dark@390x844');
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'admin-payments-390-km-dark.png') });
 
@@ -268,6 +269,7 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     await page.setViewportSize({ width: 820, height: 1180 });
     await page.goto(`${adminPwa.origin}/dashboard`);
     await page.locator('.admin-dashboard').first().waitFor({ state: 'visible', timeout: 15000 });
+    await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'dark');
     await expect(dock).toBeHidden();
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'admin-dashboard-820-km-dark.png') });
 
@@ -379,5 +381,23 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     expect(adminSw.scriptURL).toContain('/admin-sw.js');
     expect(adminSw.cacheNames.some((n) => n.startsWith('koupreng-admin-'))).toBe(true);
     expect(adminSw.cacheNames.some((n) => n.startsWith('koupreng-user-'))).toBe(false);
+  });
+
+  test('mobile event creation keeps step actions above the keyboard inset', async ({ page, userPwa }) => {
+    await fixtures(userPwa.fixturePage(page));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(userPwa.origin + '/app/events/new');
+    const footer = page.locator('.event-wizard-navigation');
+    const next = footer.getByRole('button', { name: 'Next', exact: true });
+    await expect(next).toBeVisible();
+    await expect(footer).toHaveCSS('bottom', '0px');
+
+    // Exercise the CSS contract with the inset emitted by the viewport observer.
+    await page.evaluate(() => {
+      document.documentElement.dataset.keyboardOpen = 'true';
+      document.documentElement.style.setProperty('--ui-keyboard-offset', '290px');
+    });
+    await expect(footer).toHaveCSS('bottom', '290px');
+    await expect(next).toBeInViewport();
   });
 });

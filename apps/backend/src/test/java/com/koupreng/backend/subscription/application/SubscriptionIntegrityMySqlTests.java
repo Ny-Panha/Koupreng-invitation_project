@@ -55,6 +55,8 @@ class SubscriptionIntegrityMySqlTests {
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
+        // Hosted checkout history makes legacy auto-settlement review-only by design.
+        // Provision an isolated disposable schema on localhost when sharing FLYWAY_TEST_DB_ across combined runs.
         String prefix = System.getenv("SUBSCRIPTION_TEST_DB_URL") != null ? "SUBSCRIPTION_TEST_DB_" : "FLYWAY_TEST_DB_";
         String url = required(prefix + "URL");
         String username = required(prefix + "USERNAME");
