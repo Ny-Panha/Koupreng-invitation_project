@@ -116,7 +116,7 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     await mkdir(SCREENSHOT_DIR, { recursive: true });
   });
 
-  test('User and Admin ship distinct PWA manifests, viewport-fit=cover, and standalone readiness', async ({ page, request, userPwa, adminPwa }) => {
+  test('User and Admin ship distinct PWA manifests, viewport-fit=cover, and standalone readiness', async ({ page, context, request, userPwa, adminPwa }) => {
     const userManifestRes = await request.get(`${userPwa.origin}/manifest.webmanifest`);
     expect(userManifestRes.ok()).toBe(true);
     const userManifest = await userManifestRes.json();
@@ -141,6 +141,21 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     const adminViewport = await page.locator('meta[name="viewport"]').getAttribute('content');
     expect(adminViewport).toContain('viewport-fit=cover');
     expect(adminViewport).toContain('interactive-widget=resizes-content');
+
+    await expect.poll(() => page.evaluate(async () => ({
+      worker: navigator.serviceWorker.controller?.scriptURL,
+      appShell: Boolean(await caches.match('/index.html')),
+    }))).toEqual({ worker: `${adminPwa.origin}/admin-sw.js`, appShell: true });
+    await context.setOffline(true);
+    try {
+      await page.goto(`${adminPwa.origin}/dashboard`);
+      await expect(page).toHaveURL(/\/login(?:\?|$)/);
+      await expect(page.locator('#admin-login-title')).toBeVisible();
+      await expect(page.locator('.ka-pwa-pill--offline')).toBeVisible();
+      await expect(page.locator('.admin-dashboard')).toHaveCount(0);
+    } finally {
+      await context.setOffline(false);
+    }
     await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/manifest.webmanifest');
   });
 

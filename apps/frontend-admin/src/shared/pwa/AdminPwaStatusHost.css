@@ -25,6 +25,10 @@
     right: max(12px, env(safe-area-inset-right, 0px));
     max-width: none;
   }
+
+  .ka-pwa-stack--login {
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .ka-pwa-pill {

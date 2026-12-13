@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-route
 import { AuthProvider, QueryProvider, AdminLanguageProvider, useAdminLanguage } from "./providers";
 import RequireAdmin from "./guards/RequireAdmin";
 import AdminLayout from "../layouts/AdminLayout";
+import AdminPwaStatusHost from "../shared/pwa/AdminPwaStatusHost";
 const LoginPage = lazy(() => import("../pages/auth/LoginPage"));
 const NotFoundPage = lazy(() => import("../pages/notFound/AdminNotFoundPage"));
 const TelegramPage = lazy(() => import('../features/telegram/TelegramPage'));
@@ -131,6 +132,7 @@ export default function App() {
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
             </Suspense>
+            <AdminPwaStatusHost />
           </BrowserRouter>
         </AdminLanguageProvider>
       </QueryProvider>

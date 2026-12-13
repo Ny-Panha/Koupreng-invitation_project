@@ -1332,14 +1332,6 @@
   color: #f7f4ec;
   line-height: 1.5;
 }
-.auth-submit-magnet {
-  width: 100%;
-  display: block;
-}
-.auth-submit-magnet .rb-magnet__inner {
-  width: 100%;
-  display: block;
-}
 .auth-submit {
   display: inline-flex;
   align-items: center;

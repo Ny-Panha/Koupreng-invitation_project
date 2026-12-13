@@ -1,4 +1,5 @@
 import { Download, RefreshCw, Share, WifiOff, X } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { useAdminLanguage } from '../../app/providers/AdminLanguageProvider';
 import { useNotificationBadge, usePwaController, useVisualViewportKeyboard } from './pwaRuntime';
 import { useAuth } from '../../app/providers/AdminAuthProvider';
@@ -7,6 +8,12 @@ import { adminPwaController } from './adminPwaController';
 import './AdminPwaStatusHost.css';
 
 export default function AdminPwaStatusHost() {
+  const { pathname } = useLocation();
+  if (import.meta.env.MODE === 'telegram' || pathname === '/telegram/admin') return null;
+  return <AdminPwaStatus login={pathname === '/login'} />;
+}
+
+function AdminPwaStatus({ login }) {
   const { lang } = useAdminLanguage();
   const en = lang === 'en';
   const pwa = usePwaController(adminPwaController);
@@ -15,6 +22,7 @@ export default function AdminPwaStatusHost() {
   useNotificationBadge({ audience: 'admin', accountId: user?.id, api });
 
   const canSuggestInstall =
+    !login &&
     !pwa.isStandalone &&
     !pwa.dismissed &&
     (pwa.installPromptReady || pwa.iosEligible);
@@ -24,14 +32,16 @@ export default function AdminPwaStatusHost() {
   }
 
   return (
-    <div className="ka-pwa-stack" role="region" aria-label={en ? 'Admin connection and updates' : 'ស្ថានភាពប្រព័ន្ធរដ្ឋបាល'}>
+    <div className={`ka-pwa-stack${login ? ' ka-pwa-stack--login' : ''}`} role="region" aria-label={en ? 'Admin connection and updates' : 'ស្ថានភាពប្រព័ន្ធរដ្ឋបាល'}>
       {!pwa.isOnline && (
         <div className="ka-pwa-pill ka-pwa-pill--offline" role="status" aria-live="polite">
           <WifiOff size={15} aria-hidden="true" />
           <div className="ka-pwa-copy">
             <strong>{en ? 'Admin offline' : 'ប្រព័ន្ធគ្មានអ៊ីនធឺណិត'}</strong>
             <span>
-              {en
+              {login
+                ? (en ? 'Reconnect to sign in.' : 'ភ្ជាប់អ៊ីនធឺណិតឡើងវិញដើម្បីចូលគណនី។')
+                : en
                 ? 'Approvals, KHQR reviews, and directory actions require live connectivity.'
                 : 'ការអនុម័ត និងការផ្ទៀងផ្ទាត់ KHQR ត្រូវការអ៊ីនធឺណិតផ្ទាល់។'}
             </span>

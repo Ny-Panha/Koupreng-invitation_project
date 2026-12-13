@@ -2,7 +2,6 @@ import { useTemplateContinuation } from "./useTemplateContinuation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
-import { BlurText, Magnet, SpotlightCard } from "@/shared/ui/vendor";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useToggle } from "../../shared/hooks/useToggle";
 import { useT } from "../../shared/i18n/useT";
@@ -132,12 +131,10 @@ function Login() {
   return (
     <>
       {/* Card */}
-      <SpotlightCard className="auth-card">
+      <div className="auth-card">
         {/* Header */}
         <div className="auth-header">
-          <h1 className="auth-title">
-            <BlurText text={auth("loginTitle")} trigger="mount" />
-          </h1>
+          <h1 className="auth-title">{auth("loginTitle")}</h1>
           <p className="auth-subtitle">{auth("loginSubtitle")}</p>
         </div>
 
@@ -251,12 +248,10 @@ function Login() {
           </div>
 
           {/* Submit */}
-          <Magnet className="auth-submit-magnet" strength={0.14} maxOffset={5} disabled={loading}>
-            <button type="submit" className="auth-submit" disabled={loading}>
-              {loading && <Loader2 size={16} className="auth-btn-spinner" aria-hidden="true" />}
-              <span>{loading ? auth("signingIn") : auth("signIn")}</span>
-            </button>
-          </Magnet>
+          <button type="submit" className="auth-submit" disabled={loading}>
+            {loading && <Loader2 size={16} className="auth-btn-spinner" aria-hidden="true" />}
+            <span>{loading ? auth("signingIn") : auth("signIn")}</span>
+          </button>
         </form>
 
         {/* Divider */}
@@ -286,7 +281,7 @@ function Login() {
             {nav("register")}
           </Link>
         </p>
-      </SpotlightCard>
+      </div>
     </>
   );
 }
