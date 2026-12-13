@@ -19,7 +19,7 @@
 }
 
 @media (max-width: 1023px) {
-  body:has(.event-mobile-dock) .kp-pwa-stack {
+  body:has(:is(.event-mobile-dock, .host-mobile-dock)) .kp-pwa-stack {
     bottom: calc(64px + env(safe-area-inset-bottom, 0px));
     left: max(12px, env(safe-area-inset-left, 0px));
     right: max(12px, env(safe-area-inset-right, 0px));

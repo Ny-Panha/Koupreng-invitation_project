@@ -37,7 +37,10 @@
 }
 @media (max-width: 767px) {
   .dash-wrapper,
-  .dash-wrapper--event { --host-nav-offset: calc(64px + env(safe-area-inset-top, 0px)); }
+  .dash-wrapper--event { --host-nav-offset: calc(58px + env(safe-area-inset-top, 0px)); }
+  .dash-wrapper:not(.dash-wrapper--event):not(.dash-wrapper--studio):not(.dash-wrapper--preview) .dash-main-scroll {
+    padding-bottom: calc(var(--ui-dock-height, 58px) + 22px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* Module headings must also work when opened directly, before another route's CSS loads. */

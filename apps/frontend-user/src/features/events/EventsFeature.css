@@ -60,11 +60,11 @@
     background: var(--ui-theme-action, #1c3a32);
     color: var(--ui-theme-on-action, #ffffff);
     border: 1px solid transparent;
-    border-radius: 999px;
+    border-radius: var(--ui-radius-control, 10px);
     font-size: 13.5px;
     font-weight: 600;
     cursor: pointer;
-    transition: background var(--ui-duration-feedback, 180ms) var(--ui-ease-out, cubic-bezier(0.22, 1, 0.36, 1)), transform var(--ui-duration-press, 140ms) var(--ui-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    transition: background-color var(--ui-duration-feedback, 160ms) var(--ui-ease-silk, cubic-bezier(0.22, 1, 0.36, 1)), transform var(--ui-duration-press, 100ms) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
     font-family: inherit;
     text-decoration: none;
     flex-shrink: 0;

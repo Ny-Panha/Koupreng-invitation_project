@@ -3,6 +3,7 @@ import RouteLoadingSkeleton from "@/shared/ui/RouteLoadingSkeleton";
 import LivingSilkBackdrop from "@/shared/ui/LivingSilkBackdrop";
 import { Outlet, useLocation } from "react-router-dom";
 import HostNav from "./components/HostNav";
+import HostMobileDock from "./components/HostMobileDock";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import "@/shared/styles/workspace-ui.css";
 import "./HostShell.css";
@@ -41,6 +42,7 @@ export default function HostShell() {
                     <Outlet />
                 </Suspense>
             </div>
+            {!isStudio && !isEventWorkspace && <HostMobileDock />}
         </div>
     );
 }

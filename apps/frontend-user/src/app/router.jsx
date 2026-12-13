@@ -9,7 +9,8 @@ import { builderRoutes } from "./routes/builderRoutes";
 import { hostRoutes } from "./routes/hostRoutes";
 import { marketingRoutes } from "./routes/marketingRoutes";
 const TelegramPage = lazy(() => import('../features/telegram/TelegramPage'));
-const DesignGalleryPage = import.meta.env.DEV
+const ENABLE_DEV_GALLERY = import.meta.env.DEV && import.meta.env.MODE !== 'test';
+const DesignGalleryPage = ENABLE_DEV_GALLERY
   ? lazy(() => import('../pages/dev/DesignGalleryPage'))
   : null;
 
@@ -19,7 +20,7 @@ export default function AppRouter() {
       <Suspense fallback={<RouteLoadingSkeleton />}>
         <Routes>
           <Route path="/telegram" element={<TelegramPage />} />
-          {import.meta.env.DEV && DesignGalleryPage && (
+          {ENABLE_DEV_GALLERY && DesignGalleryPage && (
             <Route path="/dev/design-gallery" element={<DesignGalleryPage />} />
           )}
           {builderRoutes()}

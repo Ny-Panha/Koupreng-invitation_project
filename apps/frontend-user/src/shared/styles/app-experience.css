@@ -96,8 +96,11 @@
 .dash-wrapper .workspace-button.primary { background: var(--app-accent); color: var(--app-on-accent); border-color: var(--app-accent); }
 .dash-wrapper .workspace-button:hover:not(:disabled) { background: var(--app-subtle); border-color: var(--app-control-border); }
 .dash-wrapper .workspace-button.primary:hover:not(:disabled) { background: var(--app-accent); filter: brightness(.94); }
-.dash-wrapper .event-workspace-content > main { animation: app-page-enter 180ms var(--ui-ease-out, cubic-bezier(.23,1,.32,1)) both; }
-@keyframes app-page-enter { from { opacity: .88; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.dash-wrapper .event-workspace-content > main,
+.dash-wrapper:not(.dash-wrapper--event):not(.dash-wrapper--studio) > .dash-main-scroll > * {
+  animation: app-page-enter 200ms var(--ui-ease-silk, cubic-bezier(.22,1,.36,1)) both;
+}
+@keyframes app-page-enter { from { opacity: .9; transform: translateY(5px); } to { opacity: 1; transform: none; } }
 .dash-wrapper .host-nav-divider { display: none; }
 .dash-wrapper .host-nav-link { border-radius: 8px; padding: 8px 11px; transition: background-color 150ms var(--ui-ease-out, cubic-bezier(.23,1,.32,1)), color 150ms var(--ui-ease-out, cubic-bezier(.23,1,.32,1)), transform 120ms var(--ui-ease-out, cubic-bezier(.23,1,.32,1)); }
 .dash-wrapper .host-nav-link:active { transform: scale(0.98); }
@@ -380,7 +383,8 @@
   :root[data-color-mode=dark] #invitation-studio-toolbar .studio-toolbar-actions { background: var(--app-surface); border-color: var(--app-border); }
 }
 @media(prefers-reduced-motion:reduce) {
-  .dash-wrapper .event-workspace-content>main { animation: none; }
+  .dash-wrapper .event-workspace-content > main,
+  .dash-wrapper:not(.dash-wrapper--event):not(.dash-wrapper--studio) > .dash-main-scroll > * { animation: none; }
   .app-preferences *, .dash-wrapper :is(button,a,input,select,textarea) { transition: none; }
 }
 /* Compact language switch shared by application chrome. */

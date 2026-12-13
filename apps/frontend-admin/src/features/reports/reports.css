@@ -1433,7 +1433,7 @@
 }
 
 .kr-cash-register {
-  border-inline-start: 3px solid var(--ka-accent);
+  border-color: var(--report-border);
 }
 
 .kr-cash-register h3,
@@ -1483,7 +1483,7 @@
 }
 
 .kr-activity-register {
-  border-inline-start: 3px solid var(--ka-bronze);
+  border-color: var(--report-border);
 }
 
 .kr-activity-register dl {

@@ -266,7 +266,7 @@
 @media print { .event-mobile-dock { display: none; } }
 
 @media (max-width: 1023px) {
-  .event-workspace:not(.is-studio) .event-workspace-main { padding-bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+  .event-workspace:not(.is-studio) .event-workspace-main { padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
   .event-mobile-dock {
     z-index: var(--ui-z-dock, 40);
     gap: 2px;
