@@ -14,6 +14,12 @@ The full combined brief and Appendix A were read and matched the supplied pasted
 
 Applied Koupreng QA Release and Playwright for engine and release checks, Koupreng Database/Flyway for isolated MySQL, and the original Emil design-engineering, frontend-design, WCAG Audit Patterns and Performance Optimization workflows for targeted review. GStack, UI/UX Pro Max, Impeccable, Taste Skill, Oil UI, Brand Identity, Dimensional Drawing and Stageshow descriptions were reviewed. A new brand kit, faux product demo and measured drawing were outside the implementation needs. Gemini's alternative gallery remains review material. Awwwards MCP returned HTTP 403. PlanEssential's roomy Khmer hero was a marketing hierarchy reference. GoEvent returned headings in the DOM while the first visual capture was blank. React Bits was reviewed as a motion reference and the auth controls now use simpler rendering. 60fps.design was reviewed for compact navigation and direct interaction patterns. No external visual assets or code were introduced. [PlanEssential](https://planessential.com), [GoEvent](https://goevent.online), [React Bits](https://reactbits.dev), [60fps.design](https://60fps.design/)
 
+### Startup follow-up on `bee2efb0`
+
+Builds passed for User and Admin and the User Telegram build emitted no worker. `node scripts/sync-pwa-assets.cjs --check` verified 12 synchronized PWA files. User `npm test -- --maxWorkers=2` passed 2,292 tests across 293 files. The edited Google provider test file was also run separately on its final source and passed 6/6, including retry and a Khmer language switch. User `npm run lint` passed.
+
+`node node_modules/@playwright/test/cli.js test tests/e2e/phase07-marketing-audit.spec.js --workers=2` passed 58/58. That suite includes keyboard and focus recovery, reflow, both languages, both themes and axe scans. The targeted route and guest sweep initially passed 56/58. Both remaining failures came from the same stale homepage link selector and passed when run with the accessible link locators in the full marketing suite. The [browser matrix](KOUPRENG_V85_BROWSER_COMPATIBILITY.md) carries the WebKit failure and isolated Studio recovery. The [performance report](KOUPRENG_V85_PERFORMANCE.md) records the User bundle reduction and remaining targets.
+
 The earlier Gemini handoff remains below as historical evidence. Current status is recorded in the [production decision](KOUPRENG_V85_PRODUCTION_ACCEPTANCE.md).
 
 **Branch:** `codex/v85-v86-signature-pwa` (started from `origin/main` `c8d9cb53`)  

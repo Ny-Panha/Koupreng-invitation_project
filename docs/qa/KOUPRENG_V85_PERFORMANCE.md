@@ -30,6 +30,28 @@ After the browser suites finished, the two sign-in routes were run again under t
 | User sign-in | 3,312 [3,284–3,332] | 3,616 [3,608–3,652] | 932 [828–1,012] | 908 [888–924] |
 | Admin sign-in | 2,532 [2,492–2,544] | 2,412 [2,364–2,440] | 688 [680–712] | 720 [668–764] |
 
+### User startup follow-up on `bee2efb0`
+
+The User entry JavaScript fell from 111.45 kB to 48.57 kB gzip, a 56.4% reduction. Direct login and registration start fetching their layout and form together. The homepage, template catalog initialization, and chatbot stay out of direct sign-in startup. The service worker precaches the lazy homepage's emitted static dependencies so a controlled User install can still open it offline. The Google provider fallback fits in the existing slot and reports unavailability in Khmer and English if its SDK fails.
+
+The first 40-navigation comparison overlapped with browser testing. Across its five cold sign-in samples, the encoded JavaScript loaded from the application origin fell from 328,116 bytes to 259,201 bytes. The five cold homepage samples loaded 283,192 bytes at baseline and 289,247 bytes at the startup-split checkpoint. Host load varied during the timing results from this run.
+
+An isolated 40-navigation repeat used the archived `6cf60122` User build and the final `bee2efb0` User build under the same throttling and gzip settings. Each cell is the median LCP in milliseconds with the five-trial range in brackets.
+
+| Screen | Baseline cold | Follow-up cold | Baseline warm | Follow-up warm |
+| --- | ---: | ---: | ---: | ---: |
+| User sign-in | 3,700 [3,636–3,748] | 2,632 [2,624–3,008] | 932 [900–976] | 916 [868–932] |
+| User homepage | 4,212 [3,928–4,760] | 4,108 [3,968–4,376] | 1,652 [1,424–1,904] | 1,656 [1,552–1,724] |
+
+The next 20-navigation comparison isolated the auth wordmark preload in `369c31b1`. Chromium identified the 192 px WebP wordmark as the cold LCP image in all ten cold navigations. The preload matches the responsive source and moved the median request start from 2,084 ms to 384 ms. Every sample requested one wordmark. The compared preload build had byte-identical `index.html` and `sw.js` in the normal production build and the measurement build.
+
+| User sign-in | Cold LCP | Warm LCP | Cold median CLS |
+| --- | ---: | ---: | ---: |
+| Startup split `bee2efb0` | 2,660 [2,612–2,692] | 904 [888–928] | 0.006 |
+| Responsive preload `369c31b1` | 2,348 [2,328–2,424] | 784 [756–812] | 0.006 |
+
+All five cold preload trials met the 2,500 ms User sign-in lab target. The earlier Studio CLS, long task and field performance gates remain open.
+
 **Measurement Conditions:** Headless Chromium (`390×844`), CDP `CPUThrottlingRate = 4`, CDP `Network.emulateNetworkConditions` (`latency = 150 ms`, `downloadThroughput = ~1.6 Mbps`, `uploadThroughput = ~750 Kbps`), 5 independent cold browser contexts + 5 warm reloads per route against built production `dist/` bundles and local fixture APIs.  
 **Notice:** Local lab measurements are diagnostics, not real-user Core Web Vitals p75 field data.
 

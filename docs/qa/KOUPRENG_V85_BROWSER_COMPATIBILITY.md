@@ -10,6 +10,10 @@ Admin previously registered its worker after authentication. Starting it on sign
 
 At `304a7258` the final four-engine command used `--workers=2` and finished in 2.1 minutes with **31 passed, 1 failed and 0 skipped**. The remaining error is the strict synthetic cookie transmission assertion on Windows WebKit. Chromium desktop, Chromium mobile and Firefox each passed 8/8. WebKit passed 7/8, including the new Admin launcher regression.
 
+At `bee2efb0`, all four projects passed the expanded User and Admin manifests scenario. It verifies that direct User sign-in omits the homepage and chatbot JavaScript and that loading the controlled User homepage works offline. The full run recorded 29/32. Two Studio workflows lost their shared Vite preview when the concurrent marketing suite stopped its server. Both workflows passed in the isolated Firefox and WebKit rerun on the same build. The WebKit credentials-omission assertion failed again. Its cache exclusions and update consent assertions remained in the spec.
+
+The final `369c31b1` rebuild and isolated matrix passed **31/32 in 2.6 minutes**. Chromium desktop, Chromium mobile and Firefox passed all eight cases. WebKit passed seven, including Studio, the User wordmark preload and offline homepage, and the Admin offline launcher. The strict WebKit cookie assertion remains the only failure. Headless Chromium also installed both manifests in a fresh profile, rendered `/` and `/login?next=%2Fdashboard` with the network disabled, and displayed both offline status indicators. This environment reported browser display mode. Native window and physical-device acceptance are still open.
+
 The following sections record Gemini's original handoff. Use the independent findings above for the current privacy decision.
 
 **Four-Project Matrix Config:** [`apps/frontend-user/playwright.v84.config.js`](../../apps/frontend-user/playwright.v84.config.js) (`desktop-chromium`, `mobile-chromium`, `desktop-firefox`, `desktop-webkit`, 7 specs per project = `28` cases).  
