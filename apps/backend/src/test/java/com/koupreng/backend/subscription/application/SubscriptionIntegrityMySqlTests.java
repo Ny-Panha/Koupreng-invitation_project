@@ -1,6 +1,7 @@
 package com.koupreng.backend.subscription.application;
 
 import com.koupreng.backend.payment.api.dto.ConfirmPaymentRequest;
+import com.koupreng.backend.payment.domain.PaymentStatus;
 import com.koupreng.backend.payment.domain.TemplatePaymentOrder;
 import com.koupreng.backend.payment.infrastructure.persistence.TemplatePaymentOrderRepository;
 import com.koupreng.backend.subscription.api.dto.TelegramDetectSubscriptionPaymentRequest;
@@ -47,16 +48,66 @@ class SubscriptionIntegrityMySqlTests {
     @Autowired private com.koupreng.backend.payment.infrastructure.config.PaymentProperties paymentProperties;
     @Autowired private com.koupreng.backend.notification.infrastructure.persistence.NotificationRepository notifications;
 
+    private static String isolatedSchemaName;
+    private static String isolatedBaseUrl;
+    private static String isolatedUsername;
+    private static String isolatedPassword;
+
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", () -> required("FLYWAY_TEST_DB_URL"));
-        registry.add("spring.datasource.username", () -> required("FLYWAY_TEST_DB_USERNAME"));
-        registry.add("spring.datasource.password", () -> required("FLYWAY_TEST_DB_PASSWORD"));
+        String prefix = System.getenv("SUBSCRIPTION_TEST_DB_URL") != null ? "SUBSCRIPTION_TEST_DB_" : "FLYWAY_TEST_DB_";
+        String url = required(prefix + "URL");
+        String username = required(prefix + "USERNAME");
+        String password = required(prefix + "PASSWORD");
+        final String jdbcUrl = ("FLYWAY_TEST_DB_".equals(prefix) && isLocalhostJdbcUrl(url))
+                ? provisionIsolatedSchema(url, username, password)
+                : url;
+        registry.add("spring.datasource.url", () -> jdbcUrl);
+        registry.add("spring.datasource.username", () -> username);
+        registry.add("spring.datasource.password", () -> password);
         registry.add("spring.datasource.driver-class-name", () -> "com.mysql.cj.jdbc.Driver");
         registry.add("spring.flyway.enabled", () -> true);
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
         registry.add("spring.jpa.database-platform", () -> "org.hibernate.dialect.MySQLDialect");
         registry.add("spring.jpa.properties.hibernate.boot.allow_jdbc_metadata_access", () -> true);
+    }
+
+    @org.junit.jupiter.api.AfterAll
+    static void dropIsolatedSchema() {
+        if (isolatedSchemaName == null || isolatedBaseUrl == null) return;
+        try (var conn = java.sql.DriverManager.getConnection(isolatedBaseUrl, isolatedUsername, isolatedPassword);
+             var stmt = conn.createStatement()) {
+            stmt.executeUpdate("DROP DATABASE IF EXISTS `" + isolatedSchemaName + "`");
+        } catch (Exception ignored) {
+            // Best-effort cleanup of test-owned disposable schema.
+        } finally {
+            isolatedSchemaName = null;
+        }
+    }
+
+    private static boolean isLocalhostJdbcUrl(String url) {
+        return url != null && (url.contains("//127.0.0.1:") || url.contains("//localhost:"));
+    }
+
+    private static String provisionIsolatedSchema(String url, String username, String password) {
+        int queryIdx = url.indexOf('?');
+        String withoutQuery = queryIdx >= 0 ? url.substring(0, queryIdx) : url;
+        String query = queryIdx >= 0 ? url.substring(queryIdx) : "";
+        int lastSlash = withoutQuery.lastIndexOf('/');
+        if (lastSlash <= "jdbc:mysql://".length()) return url;
+        String serverUrl = withoutQuery.substring(0, lastSlash) + query;
+        String schema = "koupreng_sub_iso_" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+        try (var conn = java.sql.DriverManager.getConnection(serverUrl, username, password);
+             var stmt = conn.createStatement()) {
+            stmt.executeUpdate("CREATE DATABASE `" + schema + "` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+            isolatedSchemaName = schema;
+            isolatedBaseUrl = serverUrl;
+            isolatedUsername = username;
+            isolatedPassword = password;
+            return withoutQuery.substring(0, lastSlash + 1) + schema + query;
+        } catch (Exception ignored) {
+            return url;
+        }
     }
 
     @Test
@@ -224,17 +275,8 @@ class SubscriptionIntegrityMySqlTests {
         subscription.setAmount(new BigDecimal("0.03"));
         subscriptions.saveAndFlush(subscription);
         Instant bankMinute = recentBankMinute();
-        var template = new TemplatePaymentOrder();
-        template.setUser(user());
-        template.setOrderCode("QA-" + UUID.randomUUID());
-        template.setTransactionId("QA-" + UUID.randomUUID());
-        template.setTemplateId(1L);
-        template.setTemplateName("Fixture template");
-        template.setPackageName("Fixture package");
-        template.setAmount(subscription.getAmount());
-        template.setCurrency(subscription.getCurrency());
-        template.setExpiresAt(Instant.now().plusSeconds(120));
-        templates.saveAndFlush(template);
+        var template = templateOrder(subscription.getAmount(), "ABA_PAYWAY_DYNAMIC_QR_SANDBOX",
+                PaymentStatus.PENDING, Instant.now().plusSeconds(120));
         jdbc.sql("UPDATE template_payment_orders SET created_at = :created WHERE order_code = :code")
                 .param("created", java.time.LocalDateTime.ofInstant(bankMinute, java.time.ZoneOffset.UTC))
                 .param("code", template.getOrderCode()).update();
@@ -242,6 +284,39 @@ class SubscriptionIntegrityMySqlTests {
         assertEquals(SubscriptionPaymentDetectionStatus.REVIEW_REQUIRED,
                 service.reconcileDirectPayWayAlert(directAlert(subscription, bankMinute)).status());
         assertFalse(subscriptions.findById(subscription.getId()).orElseThrow().isActive());
+    }
+
+    @Test
+    void hostedTemplateHistoryKeepsLegacyAlertsInReviewEvenWithoutAnOverlappingOrder() {
+        enableDirectAlertSettlement();
+        Subscription pending = alertsOrder("DEMO PAYER", "835");
+        var alert = directAlert(pending);
+        new TransactionTemplate(transactions).executeWithoutResult(status -> {
+            status.setRollbackOnly();
+            templateOrder(new BigDecimal("27.19"), "ABA_WEB_CHECKOUT", PaymentStatus.EXPIRED,
+                    alert.getMerchantMessageAt().minusSeconds(600));
+            assertEquals(SubscriptionPaymentDetectionStatus.REVIEW_REQUIRED,
+                    service.reconcileDirectPayWayAlert(alert).status());
+            assertFalse(subscriptions.findById(pending.getId()).orElseThrow().isActive());
+            assertEquals("REVIEW_REQUIRED", subscriptions.findById(pending.getId()).orElseThrow().getStatus());
+            assertNull(evidenceRepository.findById(alert.getPaywayTransactionId()).orElseThrow().getVerificationMethod());
+        });
+    }
+
+    private TemplatePaymentOrder templateOrder(BigDecimal amount, String provider, PaymentStatus status, Instant expiresAt) {
+        var template = new TemplatePaymentOrder();
+        template.setUser(user());
+        template.setOrderCode("QA-" + UUID.randomUUID());
+        template.setTransactionId("QA-" + UUID.randomUUID());
+        template.setTemplateId(1L);
+        template.setTemplateName("Fixture template");
+        template.setPackageName("Fixture package");
+        template.setAmount(amount);
+        template.setCurrency("USD");
+        template.setProvider(provider);
+        template.setStatus(status);
+        template.setExpiresAt(expiresAt);
+        return templates.saveAndFlush(template);
     }
 
     @org.junit.jupiter.params.ParameterizedTest

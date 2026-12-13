@@ -1,14 +1,16 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import process from 'node:process';
 import { fixtures } from './support/studioFixtures.js';
 import { fixtureToken } from './support/fixtureToken.js';
+import { installGuestDashboardFixtures } from './support/guestDashboardFixtures.js';
+import { test } from './support/pwaHttpFixture.js';
 
 test.use({ serviceWorkers: 'allow' });
 
-const SCREENSHOT_DIR = path.resolve('../../output/playwright/v8');
-const ADMIN_ORIGIN = 'http://127.0.0.1:4174';
+const SCREENSHOT_DIR = path.resolve(process.env.V8_SCREENSHOT_DIR || '../../output/playwright/v8');
 
 const VIEWPORTS = [
   { name: 'small-mobile', width: 320, height: 720 },
@@ -35,13 +37,7 @@ async function installAdminV8Fixtures(page, { lang = 'km', dark = false } = {}) 
         })
       );
       localStorage.setItem('koupreng.admin.lang', lang);
-      if (dark) {
-        localStorage.setItem('theme', 'dark');
-        localStorage.setItem('koupreng.colorMode', 'dark');
-      } else {
-        localStorage.setItem('theme', 'light');
-        localStorage.removeItem('koupreng.colorMode');
-      }
+      if (!localStorage.getItem('theme')) localStorage.setItem('theme', dark ? 'dark' : 'light');
     },
     { token: fixtureToken, lang, dark }
   );
@@ -120,14 +116,14 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     await mkdir(SCREENSHOT_DIR, { recursive: true });
   });
 
-  test('User and Admin ship distinct PWA manifests, viewport-fit=cover, and standalone readiness', async ({ page, request }) => {
-    const userManifestRes = await request.get('http://127.0.0.1:4173/manifest.webmanifest');
+  test('User and Admin ship distinct PWA manifests, viewport-fit=cover, and standalone readiness', async ({ page, request, userPwa, adminPwa }) => {
+    const userManifestRes = await request.get(`${userPwa.origin}/manifest.webmanifest`);
     expect(userManifestRes.ok()).toBe(true);
     const userManifest = await userManifestRes.json();
     expect(userManifest.display).toBe('standalone');
     expect(userManifest.name).toContain('Koupreng');
 
-    const adminManifestRes = await request.get(`${ADMIN_ORIGIN}/manifest.webmanifest`);
+    const adminManifestRes = await request.get(`${adminPwa.origin}/manifest.webmanifest`);
     expect(adminManifestRes.ok()).toBe(true);
     const adminManifest = await adminManifestRes.json();
     expect(adminManifest.display).toBe('standalone');
@@ -136,21 +132,21 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     expect(adminManifest.theme_color).toBe('#166553');
     expect(adminManifest.icons?.length).toBeGreaterThanOrEqual(2);
 
-    await page.goto('/login');
+    await page.goto(`${userPwa.origin}/login`);
     const userViewport = await page.locator('meta[name="viewport"]').getAttribute('content');
     expect(userViewport).toContain('viewport-fit=cover');
     expect(userViewport).toContain('interactive-widget=resizes-content');
 
-    await page.goto(`${ADMIN_ORIGIN}/login`);
+    await page.goto(`${adminPwa.origin}/login`);
     const adminViewport = await page.locator('meta[name="viewport"]').getAttribute('content');
     expect(adminViewport).toContain('viewport-fit=cover');
     expect(adminViewport).toContain('interactive-widget=resizes-content');
     await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', '/manifest.webmanifest');
   });
 
-  test('User PWA enforces compact mobile typography, unified header<modal layering, and zero 11-viewport overflow', async ({ page }) => {
+  test('User PWA enforces compact mobile typography, unified header<modal layering, and zero 11-viewport overflow', async ({ page, userPwa }) => {
     test.setTimeout(180_000);
-    await fixtures(page, 'km', {
+    await fixtures(userPwa.fixturePage(page), 'km', {
       event: {
         id: 101,
         slug: 'audit-event',
@@ -160,10 +156,13 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
         status: 'PUBLISHED',
       },
     });
+    await installGuestDashboardFixtures(userPwa.fixturePage(page), {
+      guests: [{ id: 501, guestName: 'Sokha Chan', seatCount: 2, tableNumber: 'A-01', sendStatus: 'SENT' }],
+    });
     await page.emulateMedia({ reducedMotion: 'reduce' });
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/app/events/101');
+    await page.goto(`${userPwa.origin}/app/events/101`);
     await page.locator('.event-overview').first().waitFor({ state: 'visible', timeout: 15000 });
     await page.evaluate(() => document.fonts?.ready);
 
@@ -201,7 +200,7 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'dark');
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'user-dashboard-390-km-dark.png') });
 
-    await page.goto('/app/events/101/guests');
+    await page.goto(`${userPwa.origin}/app/events/101/guests`);
     await page.locator('.guest-workspace').first().waitFor({ state: 'visible', timeout: 15000 });
     await page.evaluate(() => document.fonts?.ready);
     await assertNoOverflow(page, 'user:guests-km-dark@390x844');
@@ -209,13 +208,13 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
 
     // Capture tablet & desktop views across core user routes & verify zero overflow across 11 viewports
     await page.setViewportSize({ width: 820, height: 1180 });
-    await page.goto('/app/events/101');
+    await page.goto(`${userPwa.origin}/app/events/101`);
     await page.locator('.event-overview').first().waitFor({ state: 'visible', timeout: 15000 });
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'user-dashboard-820-km-dark.png') });
 
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/app/events/101/invitation');
-    await expect(page.locator('.invitation-studio')).toBeVisible();
+    await page.goto(`${userPwa.origin}/app/events/101/invitation`);
+    await expect(page.locator('.invitation-studio')).toBeVisible({ timeout: 15000 });
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'user-studio-1440-km-dark.png') });
 
     for (const vp of VIEWPORTS) {
@@ -224,13 +223,13 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     }
   });
 
-  test('Admin PWA ships 5-action mobile operational dock, compact layout, and dark/light 11-viewport parity', async ({ page }) => {
+  test('Admin PWA ships 5-action mobile operational dock, compact layout, and dark/light 11-viewport parity', async ({ page, adminPwa }) => {
     test.setTimeout(150_000);
-    await installAdminV8Fixtures(page, { lang: 'km', dark: false });
+    await installAdminV8Fixtures(adminPwa.fixturePage(page), { lang: 'km', dark: false });
     await page.emulateMedia({ reducedMotion: 'reduce' });
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(`${ADMIN_ORIGIN}/dashboard`);
+    await page.goto(`${adminPwa.origin}/dashboard`);
     await page.locator('.admin-dashboard').first().waitFor({ state: 'visible', timeout: 15000 });
     await page.evaluate(() => document.fonts?.ready);
 
@@ -267,13 +266,13 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
 
     // Verify tablet hides mobile bottom dock cleanly & keeps compact layout
     await page.setViewportSize({ width: 820, height: 1180 });
-    await page.goto(`${ADMIN_ORIGIN}/dashboard`);
+    await page.goto(`${adminPwa.origin}/dashboard`);
     await page.locator('.admin-dashboard').first().waitFor({ state: 'visible', timeout: 15000 });
     await expect(dock).toBeHidden();
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'admin-dashboard-820-km-dark.png') });
 
     // 11 viewport overflow check across Admin Dashboard & Payments
-    for (const url of [`${ADMIN_ORIGIN}/dashboard`, `${ADMIN_ORIGIN}/payments`]) {
+    for (const url of [`${adminPwa.origin}/dashboard`, `${adminPwa.origin}/payments`]) {
       await page.goto(url);
       await page.locator('main h1').first().waitFor({ state: 'visible', timeout: 15000 });
       for (const vp of VIEWPORTS) {
@@ -290,13 +289,13 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     expect(seriousOrCritical).toEqual([]);
   });
 
-  test('Service Workers register separately with cache isolation, privacy, offline shell, guest guard & Web Vitals budgets', async ({ page, context }) => {
+  test('Service Workers register separately with cache isolation, privacy, offline shell, guest guard & Web Vitals budgets', async ({ page, context, userPwa, adminPwa }) => {
     test.setTimeout(120_000);
-    await fixtures(page, 'km');
+    await fixtures(userPwa.fixturePage(page), 'km');
     await page.emulateMedia({ reducedMotion: 'reduce' });
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
+    await page.goto(userPwa.origin);
     await page.locator('main').first().waitFor({ state: 'visible', timeout: 15000 });
 
     const userSw = await page.evaluate(async () => {
@@ -310,10 +309,10 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     });
     expect(userSw.supported).toBe(true);
     expect(userSw.scriptURL).toContain('/sw.js');
-    expect(userSw.scope).toBe('http://127.0.0.1:4173/');
+    expect(userSw.scope).toBe(`${userPwa.origin}/`);
 
     // Perform sensitive requests and ensure Cache Storage never retains auth, payment, guest, or ticket URLs.
-    await page.goto('/app/events/101');
+    await page.goto(`${userPwa.origin}/app/events/101`);
     await page.locator('.event-overview').first().waitFor({ state: 'visible', timeout: 15000 });
 
     const cacheAudit = await page.evaluate(async () => {
@@ -345,14 +344,18 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     expect(perfMetrics.cls).toBeLessThanOrEqual(0.1);
 
     // Public guest page must NEVER render install prompts.
-    await page.goto('/i/audit-event');
+    await page.goto(`${userPwa.origin}/i/audit-event`);
     await expect(page.locator('.kp-pwa-pill--install')).toHaveCount(0);
 
     // Tokenized guest URLs must not receive an offline application shell.
     await context.setOffline(true);
-    await expect(page.goto('/welcome/offline-private-fixture?token=fixture')).rejects.toThrow();
+    await expect(page.goto(`${userPwa.origin}/welcome/offline-private-fixture?token=fixture`)).rejects.toThrow();
     await context.setOffline(false);
-    await page.goto('/app/events/101');
+    await page.goto(`${userPwa.origin}/app/events/101`);
+    await expect.poll(() => page.evaluate(async () => ({
+      controlled: Boolean(navigator.serviceWorker.controller),
+      appShell: Boolean(await caches.match('/index.html')),
+    }))).toEqual({ controlled: true, appShell: true });
     // The event workspace can load a shell without implying its private data was cached.
     await context.setOffline(true);
     await page.evaluate(() => window.dispatchEvent(new Event('offline')));
@@ -365,8 +368,8 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     await expect(page.locator('.kp-pwa-pill--offline')).toHaveCount(0);
 
     // Verify Admin origin registers its distinct /admin-sw.js and koupreng-admin-* cache namespace cleanly.
-    await installAdminV8Fixtures(page, { lang: 'en', dark: false });
-    await page.goto(`${ADMIN_ORIGIN}/dashboard`);
+    await installAdminV8Fixtures(adminPwa.fixturePage(page), { lang: 'en', dark: false });
+    await page.goto(`${adminPwa.origin}/dashboard`);
     await page.locator('.admin-dashboard').first().waitFor({ state: 'visible', timeout: 15000 });
     const adminSw = await page.evaluate(async () => {
       const reg = await navigator.serviceWorker.ready;

@@ -218,7 +218,7 @@ test.describe('Koupreng V6.1 browser workflows with fixture APIs', () => {
     // 2. Digital Ticket Designer presets in dark mode
     await page.goto('/app/events/101/tickets/design');
     await expect(page.getByRole('group', { name: 'Khmer & modern ticket presets' })).toBeVisible({ timeout: 15000 });
-    await page.getByRole('button', { name: /Celestial Emerald/i }).click();
+    await page.getByRole('button', { name: /Ivory Heritage/i }).click();
     await page.screenshot({ path: path.join(screenshotDir, `ticket-dark-${viewport}.png`), fullPage: false });
 
     // 3. QR Management 3-Purpose Hub
