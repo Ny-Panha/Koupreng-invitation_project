@@ -248,15 +248,34 @@ self.addEventListener('fetch', (event) => {
 `;
 }
 
-export function kouprengPwaPlugin({ appId, swFilename = 'sw.js', enabled = true }) {
+export function kouprengPwaPlugin({ appId, swFilename = 'sw.js', enabled = true, offlineEntry }) {
   let outDir = 'dist';
   let rootDir = process.cwd();
+  const offlineAssets = new Set();
 
   return {
     name: `koupreng-pwa-${appId}`,
     configResolved(config) {
       outDir = config.build.outDir || 'dist';
       rootDir = config.root;
+    },
+    generateBundle(_, bundle) {
+      if (!enabled || !offlineEntry) return;
+      offlineAssets.clear();
+      const sourcePath = path.resolve(rootDir, offlineEntry);
+      const entry = Object.values(bundle).find((item) => item.type === 'chunk' &&
+        item.facadeModuleId && path.normalize(item.facadeModuleId) === sourcePath);
+      if (!entry) throw new Error(`Missing offline entry in the ${appId} build: ${offlineEntry}`);
+
+      // Follow static imports only. Protected features stay lazy and require live data.
+      const pending = [entry.fileName];
+      for (const filename of pending) {
+        const chunk = bundle[filename];
+        if (!chunk || chunk.type !== 'chunk' || offlineAssets.has(filename)) continue;
+        offlineAssets.add(filename);
+        pending.push(...chunk.imports);
+        for (const css of chunk.viteMetadata?.importedCss || []) offlineAssets.add(css);
+      }
     },
     closeBundle() {
       if (!enabled) return;
@@ -295,7 +314,7 @@ export function kouprengPwaPlugin({ appId, swFilename = 'sw.js', enabled = true 
             '/fonts/silk-heritage/KantumruyPro.woff2',
           ];
 
-      const precacheUrls = Array.from(new Set([...iconFiles, ...coreAssets]));
+      const precacheUrls = Array.from(new Set([...iconFiles, ...coreAssets, ...Array.from(offlineAssets, (file) => `/${file}`)]));
       const fingerprint = createHash('sha256').update(renderServiceWorkerSource({ appId, buildId: '', precacheUrls }));
       for (const url of precacheUrls) {
         fingerprint.update(url).update(fs.readFileSync(path.join(targetOutDir, decodeURIComponent(url.slice(1)))));

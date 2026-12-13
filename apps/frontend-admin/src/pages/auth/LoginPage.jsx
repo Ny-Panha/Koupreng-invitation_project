@@ -225,7 +225,7 @@ export default function LoginPage() {
 
       <section className="admin-login-workspace" aria-labelledby="admin-login-title">
         <div className="admin-login-topbar">
-          <a href={USER_APP_URL} className="admin-login-mobile-brand" aria-label={isKm ? "គូព្រេង · ទំព័រដើម" : "Koupreng · Home"}>
+          <a href={USER_APP_URL} className="admin-login-mobile-brand" aria-label={isKm ? "Koupreng · ទំព័រដើម" : "Koupreng · Home"}>
             <BrandLogo variant="icon" priority decorative />
             <span>Koupreng</span>
           </a>
