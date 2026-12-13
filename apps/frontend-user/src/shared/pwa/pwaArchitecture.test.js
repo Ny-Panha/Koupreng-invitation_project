@@ -159,4 +159,16 @@ describe('Koupreng V8 PWA architecture & cache privacy policy', () => {
     expect(strategy('/assets/ចម្រៀង%20ខ្មែរ-ABCDEFGH.js', 'cors')).toBe('immutable-static');
     expect(strategy('/assets/%2fprivate-ABCDEFGH.js', 'cors')).toBe('network-only');
   });
+
+  test('lets the signed-out Admin launcher reload the static shell without allowing other login queries', () => {
+    const origin = 'https://admin.koupreng.example';
+    const strategy = (query, overrides) => classifyRequestStrategy({
+      url: `${origin}/login${query}`, origin, mode: 'navigate', appId: 'admin', ...overrides,
+    });
+    expect(strategy('?next=%2Fdashboard')).toBe('navigate-shell');
+    expect(strategy('?next=%2Fdashboard', { appId: 'user' })).toBe('network-only');
+    expect(strategy('?next=%2Fdashboard', { hasAuthHeader: true })).toBe('network-only');
+    expect(strategy('?next=%2Fdashboard&token=fixture')).toBe('network-only');
+    expect(strategy('?next=%2Fpayments')).toBe('network-only');
+  });
 });

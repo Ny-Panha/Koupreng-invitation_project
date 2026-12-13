@@ -149,10 +149,14 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     await context.setOffline(true);
     try {
       await page.goto(`${adminPwa.origin}/dashboard`);
-      await expect(page).toHaveURL(/\/login(?:\?|$)/);
+      await expect(page).toHaveURL(`${adminPwa.origin}/login?next=%2Fdashboard`);
       await expect(page.locator('#admin-login-title')).toBeVisible();
       await expect(page.locator('.ka-pwa-pill--offline')).toBeVisible();
       await expect(page.locator('.admin-dashboard')).toHaveCount(0);
+      await page.reload();
+      await expect(page.locator('#admin-login-title')).toBeVisible();
+      await expect(page.locator('.admin-dashboard')).toHaveCount(0);
+      await expect(page.goto(`${adminPwa.origin}/login?next=%2Fpayments`)).rejects.toThrow();
     } finally {
       await context.setOffline(false);
     }

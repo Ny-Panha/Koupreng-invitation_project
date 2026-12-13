@@ -102,7 +102,12 @@ export function shouldCacheHttpResponse(response, requestUrl = '') {
 export function classifyRequestStrategy({ method, url, origin, mode, hasAuthHeader, acceptHeader, appId = 'user', hasRange = false }) {
   if (String(method || 'GET').toUpperCase() !== 'GET') return 'network-only';
   const parsed = new URL(url, origin);
-  if (parsed.origin !== origin || parsed.search) return 'network-only';
+  if (parsed.origin !== origin) return 'network-only';
+  // The Admin launcher lands here after the signed-out dashboard redirect.
+  // It receives the generic offline shell, never a response cached by query.
+  const adminLauncherSignIn = appId === 'admin' && mode === 'navigate'
+    && parsed.pathname === '/login' && parsed.search === '?next=%2Fdashboard';
+  if (parsed.search && !adminLauncherSignIn) return 'network-only';
   if (hasAuthHeader || hasRange) return 'network-only';
   if ((acceptHeader || '').includes('text/event-stream')) return 'network-only';
 
