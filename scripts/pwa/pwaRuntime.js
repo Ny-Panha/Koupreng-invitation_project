@@ -1,15 +1,21 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { setUnreadBadge } from './pushBinding.mjs';
 
 const INSTALL_DISMISS_COOLDOWN_MS = 7 * 86400 * 1000;
+const INSTALLED_DISPLAY = '(display-mode: standalone), (display-mode: minimal-ui), (display-mode: fullscreen)';
 
 function isStandaloneMode() {
   if (typeof window === 'undefined') return false;
   return Boolean(
-    window.matchMedia?.('(display-mode: standalone)').matches ||
-    window.matchMedia?.('(display-mode: fullscreen)').matches ||
+    window.matchMedia?.(INSTALLED_DISPLAY).matches ||
     window.navigator?.standalone === true
   );
+}
+
+export function isPwaSurface(pathname, search) {
+  return !new URLSearchParams(search).has('embed') &&
+    !/^\/(?:telegram|i|w|welcome|photographer|tickets?)(?:\/|$)/.test(pathname) &&
+    !/^\/templates\/creative-canvas\/preview\/?$/.test(pathname);
 }
 
 function isIosSafari() {
@@ -100,15 +106,20 @@ export function createPwaController({ appId, swUrl, scope = '/' }) {
   const listeners = new Set();
   let reloading = false;
   let updateRequestedByUser = false;
+  let recoveryTimer;
 
   const state = {
     isOnline: typeof navigator === 'undefined' ? true : navigator.onLine !== false,
     lastOnlineAt: typeof navigator !== 'undefined' && navigator.onLine !== false ? Date.now() : null,
+    connectionRestored: false,
+    connectionChecked: false,
     isStandalone: isStandaloneMode(),
     iosEligible: isIosSafari(),
     installPromptReady: false,
     updateReady: false,
     installing: false,
+    installedThisSession: false,
+    installFailed: false,
     dismissed: false,
     swReady: false,
     checkingUpdate: false,
@@ -135,39 +146,49 @@ export function createPwaController({ appId, swUrl, scope = '/' }) {
 
   async function init() {
     if (typeof window === 'undefined' || initialized) return;
-    const params = new URLSearchParams(window.location.search);
-    if (
-      params.has('embed') ||
-      /^(?:\/telegram(?:\/|$)|\/(?:i|w|welcome|photographer|ticket|tickets)\/)/.test(window.location.pathname) ||
-      window.location.pathname === '/templates/creative-canvas/preview'
-    ) {
-      return;
-    }
+    if (!isPwaSurface(window.location.pathname, window.location.search)) return;
     initialized = true;
 
     const handleOnline = () => {
+      if (state.isOnline) return;
       state.isOnline = true;
       state.lastOnlineAt = Date.now();
+      state.connectionRestored = true;
+      recoveryTimer = window.setTimeout(() => {
+        state.connectionRestored = false;
+        emit();
+      }, 4500);
       emit();
     };
     const handleOffline = () => {
+      window.clearTimeout(recoveryTimer);
       state.isOnline = false;
+      state.connectionRestored = false;
+      state.connectionChecked = false;
       emit();
     };
     const handleBeforeInstall = (event) => {
+      if (state.isStandalone || state.installedThisSession) return;
       event.preventDefault();
       deferredPrompt = event;
       state.installPromptReady = true;
+      state.installFailed = false;
       emit();
     };
     const handleInstalled = () => {
       deferredPrompt = null;
       state.installPromptReady = false;
+      state.installedThisSession = true;
+      state.installFailed = false;
       state.isStandalone = isStandaloneMode();
       emit();
     };
     const handleDisplayModeChange = () => {
       state.isStandalone = isStandaloneMode();
+      if (state.isStandalone) {
+        deferredPrompt = null;
+        state.installPromptReady = false;
+      }
       emit();
     };
 
@@ -175,8 +196,11 @@ export function createPwaController({ appId, swUrl, scope = '/' }) {
     window.addEventListener('offline', handleOffline);
     window.addEventListener('beforeinstallprompt', handleBeforeInstall);
     window.addEventListener('appinstalled', handleInstalled);
-    const mq = window.matchMedia?.('(display-mode: standalone)');
+    const mq = window.matchMedia?.(INSTALLED_DISPLAY);
     mq?.addEventListener?.('change', handleDisplayModeChange);
+
+    if (navigator.onLine === false) handleOffline();
+    else if (!state.isOnline) handleOnline();
 
     if (
       typeof navigator !== 'undefined' &&
@@ -266,24 +290,27 @@ export function createPwaController({ appId, swUrl, scope = '/' }) {
   }
 
   async function promptInstall() {
-    if (!deferredPrompt) return { outcome: 'unavailable' };
+    if (!deferredPrompt || state.installing || state.isStandalone || state.installedThisSession || !state.isOnline) {
+      return { outcome: 'unavailable' };
+    }
+    const prompt = deferredPrompt;
+    deferredPrompt = null;
     state.installing = true;
+    state.installFailed = false;
     emit();
     try {
-      await deferredPrompt.prompt();
-      const result = await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      state.installPromptReady = false;
-      state.installing = false;
-      if (result?.outcome !== 'accepted') {
-        dismissInstall();
-      }
-      emit();
+      await prompt.prompt();
+      const result = await prompt.userChoice;
+      if (result?.outcome === 'accepted') state.installedThisSession = true;
+      else dismissInstall();
       return result || { outcome: 'dismissed' };
     } catch {
+      state.installFailed = !state.installedThisSession;
+      return { outcome: 'error' };
+    } finally {
+      state.installPromptReady = Boolean(deferredPrompt) && !state.installedThisSession;
       state.installing = false;
       emit();
-      return { outcome: 'error' };
     }
   }
 
@@ -304,7 +331,7 @@ export function createPwaController({ appId, swUrl, scope = '/' }) {
   }
 
   async function checkForUpdates() {
-    if (!registration) return false;
+    if (!registration || !state.isOnline || state.checkingUpdate) return false;
     state.checkingUpdate = true;
     emit();
     try {
@@ -324,36 +351,48 @@ export function createPwaController({ appId, swUrl, scope = '/' }) {
     }
   }
 
-  return { init, subscribe, applyUpdate, dismissUpdate, promptInstall, dismissInstall, checkForUpdates };
+  function recheckConnection() {
+    if (navigator.onLine === false) {
+      state.connectionChecked = true;
+      emit();
+      return false;
+    }
+    if (!state.isOnline) window.dispatchEvent(new Event('online'));
+    return true;
+  }
+
+  return { init, subscribe, applyUpdate, dismissUpdate, promptInstall, dismissInstall, checkForUpdates, recheckConnection };
 }
 
-export function usePwaController(controller) {
+export function usePwaController(controller, enabled = true) {
   const [snapshot, setSnapshot] = useState(null);
-  const initializedRef = useRef(false);
 
   useEffect(() => {
-    if (!initializedRef.current) {
-      initializedRef.current = true;
-      controller.init();
-    }
+    if (!enabled) return undefined;
+    controller.init();
     return controller.subscribe(setSnapshot);
-  }, [controller]);
+  }, [controller, enabled]);
 
   const applyUpdate = useCallback(() => controller.applyUpdate(), [controller]);
   const dismissUpdate = useCallback(() => controller.dismissUpdate(), [controller]);
   const promptInstall = useCallback(() => controller.promptInstall(), [controller]);
   const dismissInstall = useCallback(() => controller.dismissInstall(), [controller]);
   const checkForUpdates = useCallback(() => controller.checkForUpdates(), [controller]);
+  const recheckConnection = useCallback(() => controller.recheckConnection(), [controller]);
 
   return {
     ...(snapshot || {
       isOnline: true,
       lastOnlineAt: null,
+      connectionRestored: false,
+      connectionChecked: false,
       isStandalone: false,
       iosEligible: false,
       installPromptReady: false,
       updateReady: false,
       installing: false,
+      installedThisSession: false,
+      installFailed: false,
       dismissed: false,
       swReady: false,
       checkingUpdate: false,
@@ -364,6 +403,7 @@ export function usePwaController(controller) {
     promptInstall,
     dismissInstall,
     checkForUpdates,
+    recheckConnection,
   };
 }
 

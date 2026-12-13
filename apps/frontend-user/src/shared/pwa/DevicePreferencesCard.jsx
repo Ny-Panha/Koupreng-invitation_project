@@ -39,7 +39,7 @@ export default function DevicePreferencesCard() {
       <dl className="kp-device-rows">
         <div className="kp-device-row">
           <dt>{en ? 'Display mode' : 'របៀបបង្ហាញ'}</dt>
-          <dd>{pwa.isStandalone ? (en ? 'Installed PWA' : 'បានដំឡើងជាកម្មវិធី') : (en ? 'Browser tab' : 'ផ្ទាំងកម្មវិធីរុករក')}</dd>
+          <dd>{pwa.isStandalone ? (en ? 'Running as an app' : 'កំពុងប្រើជាកម្មវិធី') : (en ? 'Browser tab' : 'ផ្ទាំងកម្មវិធីរុករក')}</dd>
         </div>
         <div className="kp-device-row">
           <dt>{en ? 'App worker' : 'ប្រព័ន្ធក្រៅអ៊ីនធឺណិត'}</dt>
@@ -54,21 +54,21 @@ export default function DevicePreferencesCard() {
             <span>{en ? 'Reload update' : 'ផ្ទុកកំណែថ្មី'}</span>
           </button>
         ) : (
-          <button type="button" className="kp-device-btn" onClick={handleCheckUpdate} disabled={pwa.checkingUpdate}>
+          <button type="button" className="kp-device-btn" onClick={handleCheckUpdate} disabled={!pwa.isOnline || pwa.checkingUpdate}>
             <RefreshCw size={14} aria-hidden="true" />
             <span>{pwa.checkingUpdate ? (en ? 'Checking…' : 'កំពុងពិនិត្យ…') : (en ? 'Check updates' : 'ពិនិត្យកំណែថ្មី')}</span>
           </button>
         )}
 
-        {!pwa.isStandalone && pwa.installPromptReady && (
-          <button type="button" className="kp-device-btn is-primary" onClick={pwa.promptInstall} disabled={pwa.installing}>
+        {!pwa.isStandalone && !pwa.installedThisSession && pwa.installPromptReady && (
+          <button type="button" className="kp-device-btn is-primary" onClick={pwa.promptInstall} disabled={!pwa.isOnline || pwa.installing}>
             <Download size={14} aria-hidden="true" />
             <span>{en ? 'Install app' : 'ដំឡើងកម្មវិធី'}</span>
           </button>
         )}
       </div>
 
-      {!pwa.isStandalone && pwa.iosEligible && (
+      {!pwa.isStandalone && !pwa.installedThisSession && pwa.iosEligible && (
         <p className="kp-device-note">
           <Share size={13} aria-hidden="true" />
           <span>
@@ -78,6 +78,10 @@ export default function DevicePreferencesCard() {
           </span>
         </p>
       )}
+
+      {pwa.installFailed && <p className="kp-device-feedback" role="status">{en
+        ? 'The install prompt closed unexpectedly. Try opening the app again from your browser.'
+        : 'ផ្ទាំងដំឡើងបានបិទដោយមិនរំពឹងទុក។ សូមសាកបើកកម្មវិធីម្ដងទៀតពីកម្មវិធីរុករក។'}</p>}
 
       {checkNote && <p className="kp-device-feedback" role="status">{checkNote}</p>}
 

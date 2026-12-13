@@ -197,6 +197,9 @@ function revalidatePublic(event, stale) {
         const response = await fetchStatic(request.url, stale ? 'default' : 'no-cache');
         if (cacheableAsset(response, request.url)) {
           await cache.put(request, response.clone()).then(trimPublicCache).catch(() => {});
+        } else if (response.ok || response.status === 404 || response.status === 410) {
+          // A response that has become private or disappeared must not stay in the public cache.
+          await cache.delete(request).catch(() => {});
         }
         return response;
       } catch {

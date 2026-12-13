@@ -65,7 +65,7 @@ export default function PushPreferences({ audience, lang, api, pwa }) {
     return () => { current = false; };
   }, [api, audience, path, pwa.isOnline, pwa.swReady, revision, supported]);
 
-  const update = async (operation) => {
+  const update = async (operation, failure) => {
     setBusy(true);
     setMessage('');
     try {
@@ -73,7 +73,7 @@ export default function PushPreferences({ audience, lang, api, pwa }) {
     } catch (error) {
       setMessage(error?.status === 429
         ? copy('Wait a minute before sending another test.', 'សូមរង់ចាំមួយនាទីសិន មុនសាកល្បងម្ដងទៀត។')
-        : copy('Push settings could not be updated. Try again.', 'មិនអាចកែការកំណត់ការជូនដំណឹង។ សូមព្យាយាមម្ដងទៀត។'));
+        : failure || copy('Push settings could not be updated. Try again.', 'មិនអាចកែការកំណត់ការជូនដំណឹង។ សូមព្យាយាមម្ដងទៀត។'));
     } finally {
       setBusy(false);
       setRevision((value) => value + 1);
@@ -115,12 +115,12 @@ export default function PushPreferences({ audience, lang, api, pwa }) {
       ? copy('The push service accepted the test. Check this device for the notification.',
         'សេវាកម្មបានទទួលសារសាកល្បង។ សូមពិនិត្យការជូនដំណឹងលើឧបករណ៍នេះ។')
       : copy('The push service did not accept the test.', 'សេវាកម្មមិនបានទទួលសារសាកល្បងទេ។'));
-  });
+  }, copy('The test could not be sent. Try again.', 'មិនអាចផ្ញើសារសាកល្បង។ សូមព្យាយាមម្ដងទៀត។'));
 
   let status;
   if (pwa.iosEligible && !pwa.isStandalone) status = copy('Add to Home Screen to use push notifications.', 'បន្ថែមទៅអេក្រង់ដើម ដើម្បីប្រើការជូនដំណឹង។');
   else if (!supported) status = copy('Push is unavailable in this browser.', 'កម្មវិធីរុករកនេះមិនគាំទ្រការជូនដំណឹង Push។');
-  else if (Notification.permission === 'denied') status = copy('Blocked in browser settings.', 'បានបិទក្នុងការកំណត់កម្មវិធីរុករក។');
+  else if (Notification.permission === 'denied') status = copy('Allow notifications for this site in your browser settings, then reopen the app.', 'សូមអនុញ្ញាតការជូនដំណឹងសម្រាប់គេហទំព័រនេះក្នុងការកំណត់កម្មវិធីរុករក រួចបើកកម្មវិធីម្ដងទៀត។');
   else if (!pwa.isOnline) status = copy('Reconnect to change push settings.', 'ភ្ជាប់អ៊ីនធឺណិតឡើងវិញ ដើម្បីកែការជូនដំណឹង។');
   else if (!pwa.swReady) status = copy('Waiting for the app worker.', 'កំពុងរង់ចាំកម្មវិធី។');
   else if (!state) status = copy('Checking this device…', 'កំពុងពិនិត្យឧបករណ៍នេះ…');
@@ -169,7 +169,7 @@ export default function PushPreferences({ audience, lang, api, pwa }) {
         </>
       )}
       {supported && (state?.failed || (state?.available && !state.registration)) && (
-        <button type="button" onClick={() => setRevision((value) => value + 1)}>{copy('Retry', 'ព្យាយាមម្ដងទៀត')}</button>
+        <button type="button" disabled={busy || !pwa.isOnline} onClick={() => setRevision((value) => value + 1)}>{copy('Retry', 'ព្យាយាមម្ដងទៀត')}</button>
       )}
       {message && <p role="status">{message}</p>}
     </div>

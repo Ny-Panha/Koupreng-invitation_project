@@ -1,9 +1,8 @@
-import { useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
-import { Download, RefreshCw, Share, WifiOff, X } from 'lucide-react';
+import { Download, RefreshCw, Share, Wifi, WifiOff, X } from 'lucide-react';
 import { useLanguageStore } from '@/stores/useLanguageStore';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useNotificationBadge, usePwaController, useVisualViewportKeyboard } from './pwaRuntime';
+import { isPwaSurface, useNotificationBadge, usePwaController, useVisualViewportKeyboard } from './pwaRuntime';
 import { api } from '@/shared/api/httpClient';
 import { userPwaController } from './userPwaController';
 import './PwaStatusHost.css';
@@ -13,30 +12,21 @@ export default function PwaStatusHost() {
   const lang = useLanguageStore((s) => s.lang);
   const { isAuthenticated, user } = useAuth();
   const en = lang === 'en';
-  const pwa = usePwaController(userPwaController);
+  const enabled = isPwaSurface(pathname, search);
+  const pwa = usePwaController(userPwaController, enabled);
   useVisualViewportKeyboard();
 
-  const isGuestSurface = useMemo(
-    () =>
-      pathname.startsWith('/i/') ||
-      pathname.startsWith('/w/') ||
-      pathname.startsWith('/welcome/') ||
-      pathname.startsWith('/photographer/') ||
-      pathname.startsWith('/telegram') ||
-      pathname === '/templates/creative-canvas/preview' ||
-      new URLSearchParams(search).has('embed'),
-    [pathname, search]
-  );
-
   const isStudio = /^\/app\/events\/\d+\/invitation(?:\/|$)/.test(pathname);
-  useNotificationBadge({ audience: 'user', accountId: !isGuestSurface && isAuthenticated ? user?.id : null, api });
+  useNotificationBadge({ audience: 'user', accountId: enabled && isAuthenticated ? user?.id : null, api });
   const canSuggestInstall =
-    !isGuestSurface &&
+    isAuthenticated && /^\/app(?:\/|$)/.test(pathname) &&
+    pwa.isOnline && !pwa.updateReady && !pwa.connectionRestored &&
     !pwa.isStandalone &&
+    !pwa.installedThisSession &&
     !pwa.dismissed &&
-    (pwa.installPromptReady || (pwa.iosEligible && isAuthenticated && pathname.startsWith('/app')));
+    (pwa.installPromptReady || pwa.iosEligible);
 
-  if (pwa.isOnline && !pwa.updateReady && !canSuggestInstall) {
+  if (!enabled || (pwa.isOnline && !pwa.updateReady && !canSuggestInstall && !pwa.connectionRestored)) {
     return null;
   }
 
@@ -46,7 +36,7 @@ export default function PwaStatusHost() {
         <div className="kp-pwa-pill kp-pwa-pill--offline">
           <WifiOff size={15} aria-hidden="true" />
           <div className="kp-pwa-copy" role="status">
-            <strong>{en ? 'Offline mode' : 'គ្មានអ៊ីនធឺណិត'}</strong>
+            <strong>{pwa.connectionChecked ? (en ? 'Still offline' : 'នៅតែគ្មានអ៊ីនធឺណិត') : (en ? 'Offline mode' : 'គ្មានអ៊ីនធឺណិត')}</strong>
             <span>
               {en
                 ? 'Saves, payments, tickets & check-in require an internet connection.'
@@ -56,15 +46,23 @@ export default function PwaStatusHost() {
           <button
             type="button"
             className="kp-pwa-btn"
-            onClick={() => window.location.reload()}
+            onClick={pwa.recheckConnection}
+            aria-label={en ? 'Check connection' : 'ពិនិត្យការតភ្ជាប់'}
           >
             <RefreshCw size={13} aria-hidden="true" />
-            <span>{en ? 'Retry' : 'ព្យាយាមម្ដងទៀត'}</span>
+            <span>{en ? 'Check' : 'ពិនិត្យ'}</span>
           </button>
         </div>
       )}
 
-      {pwa.updateReady && (
+      {pwa.connectionRestored && (
+        <div className="kp-pwa-pill kp-pwa-pill--online" role="status">
+          <Wifi size={15} aria-hidden="true" />
+          <strong>{en ? 'Connection restored' : 'បានភ្ជាប់អ៊ីនធឺណិតឡើងវិញ'}</strong>
+        </div>
+      )}
+
+      {pwa.isOnline && !pwa.connectionRestored && pwa.updateReady && (
         <div className="kp-pwa-pill kp-pwa-pill--update">
           <RefreshCw size={15} aria-hidden="true" />
           <div className="kp-pwa-copy" role="status">
@@ -73,7 +71,7 @@ export default function PwaStatusHost() {
               {pwa.closeOtherTabs
                 ? (en ? 'Save your work, then close all Koupreng tabs and reopen the app.' : 'រក្សាទុកការងារ បិទផ្ទាំងគូព្រេងទាំងអស់ រួចបើកកម្មវិធីម្ដងទៀត។')
                 : isStudio
-                ? (en ? 'Save your edits if the editor cannot reload.' : 'សូមរក្សាទុកការកែប្រែ បើមិនអាចផ្ទុកឡើងវិញបាន។')
+                ? (en ? 'Save your edits before reloading.' : 'សូមរក្សាទុកការកែប្រែមុនពេលផ្ទុកឡើងវិញ។')
                 : (en ? 'Reload to activate the latest version.' : 'ផ្ទុកឡើងវិញដើម្បីប្រើកំណែថ្មីបំផុត។')}
             </span>
           </div>
@@ -97,10 +95,10 @@ export default function PwaStatusHost() {
         <div className="kp-pwa-pill kp-pwa-pill--install" role="region" aria-label={en ? 'Install Koupreng' : 'ដំឡើងកម្មវិធីគូព្រេង'}>
           <Download size={15} aria-hidden="true" />
           <div className="kp-pwa-copy">
-            <strong>{en ? 'Install Koupreng App' : 'ដំឡើងកម្មវិធី គូព្រេង'}</strong>
+            <strong>{en ? 'Install Koupreng' : 'ដំឡើងកម្មវិធីគូព្រេង'}</strong>
             <span>
               {pwa.installPromptReady
-                ? (en ? 'Quick home-screen access for your events & guest desk.' : 'បើកប្រើរហ័សពីអេក្រង់ដើមសម្រាប់កម្មវិធីរបស់អ្នក។')
+                ? (en ? 'Open your event workspace from the home screen.' : 'បើកកន្លែងគ្រប់គ្រងកម្មវិធីពីអេក្រង់ដើម។')
                 : (en ? 'Safari: tap Share, then "Add to Home Screen".' : 'Safari៖ ចុចប៊ូតុង Share រួចជ្រើស "Add to Home Screen"។')}
             </span>
           </div>

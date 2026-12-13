@@ -26,20 +26,23 @@ const reports = {
   alerts: dashboardService.alerts,
 };
 
+async function loadSummary() {
+  const data = await dashboardService.summary();
+  return data ? { data, receivedAt: new Date() } : null;
+}
+
 export default function AdminDashboardPage() {
   const { lang, t } = useAdminLanguage();
   const en = lang === "en";
-  const { data, loading, refreshing, error, reload } = useResource(dashboardService.summary);
+  const { data: summary, loading, refreshing, error, reload } = useResource(loadSummary);
   const [analytics, setAnalytics] = useState({});
   const [platformReport, setPlatformReport] = useState(null);
   const [analyticsRefresh, setAnalyticsRefresh] = useState(0);
   const [analyticsLoading, setAnalyticsLoading] = useState(true);
-  const [lastUpdated, setLastUpdated] = useState(() => new Date());
 
   const refresh = () => {
     setAnalyticsLoading(true);
     setAnalyticsRefresh((value) => value + 1);
-    setLastUpdated(new Date());
     return reload();
   };
 
@@ -57,10 +60,7 @@ export default function AdminDashboardPage() {
         })
         .finally(() => {
           remaining -= 1;
-          if (active && remaining === 0) {
-            setAnalyticsLoading(false);
-            setLastUpdated(new Date());
-          }
+          if (active && remaining === 0) setAnalyticsLoading(false);
         });
     });
 
@@ -81,8 +81,9 @@ export default function AdminDashboardPage() {
   }, [analyticsRefresh]);
 
   if (loading) return <LoadingState layout="dashboard" label={t("dashboard.loading")} />;
-  if (!data) return <ErrorStateView message={t("dashboard.error")} onRetry={refresh} />;
+  if (!summary) return <ErrorStateView message={t("dashboard.error")} onRetry={refresh} />;
 
+  const { data, receivedAt } = summary;
   const busy = refreshing || analyticsLoading;
 
   return (
@@ -93,7 +94,7 @@ export default function AdminDashboardPage() {
           <div className="dashboard-meta-strip">
             <span className="inline-flex items-center gap-1.5 text-xs text-[var(--ui-theme-muted)] tabular-nums">
               <Clock size={13} aria-hidden="true" />
-              {en ? "Updated" : "ធ្វើបច្ចុប្បន្នភាព"}: {formatDateTime(lastUpdated, lang)} (ICT)
+              <span>{en ? "Summary received" : "បានទទួលសេចក្ដីសង្ខេប"} <time dateTime={receivedAt.toISOString()}>{formatDateTime(receivedAt, lang)} (ICT)</time></span>
             </span>
             <div className="dashboard-range-links" aria-label={en ? "Report time ranges" : "ចន្លោះពេលរបាយការណ៍"}>
               <CalendarRange size={13} aria-hidden="true" />

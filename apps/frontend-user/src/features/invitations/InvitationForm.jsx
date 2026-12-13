@@ -2309,8 +2309,8 @@ export default function InvitationForm({ invitation }) {
                         ) : (
                             <div className="studio-brand-mark-row">
                                 <img
-                                    src="/invitations/khmer-celestial/koupreng-gold-mark.webp"
-                                    alt="Template Default Logo"
+                                    src="/images/studio/celestial-gold-mark-thumbnail.webp"
+                                    alt={uiCopy("ឡូហ្គោគំរូដើម", "Template logo")}
                                     loading="lazy"
                                     decoding="async"
                                     fetchPriority="low"

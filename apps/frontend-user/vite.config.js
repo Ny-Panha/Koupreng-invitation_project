@@ -7,6 +7,58 @@ import { kouprengPwaPlugin } from './src/shared/pwa/viteServiceWorkerPlugin.mjs'
 
 const envDir = fileURLToPath(new URL('../../', import.meta.url))
 
+function directRoutePreload() {
+  return {
+    name: 'koupreng-direct-route-preload',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { bundle }) {
+        if (!bundle) return;
+        const chunks = Object.values(bundle).filter(item => item.type === 'chunk');
+        const entryAssets = modules => {
+          const selected = chunks.filter(chunk => modules.some(module =>
+            chunk.facadeModuleId?.replaceAll('\\', '/').endsWith(module)));
+          return {
+            modules: selected.map(chunk => `/${chunk.fileName}`),
+            styles: Array.from(new Set(selected.flatMap(chunk => [...(chunk.viteMetadata?.importedCss || [])])), file => `/${file}`),
+          };
+        };
+        const studio = entryAssets(['/layouts/HostShell.jsx', '/workspace/EventWorkspace.jsx',
+          '/workspace/EventInvitation.jsx', '/invitations/InvitationEditFeature.jsx']);
+        const preview = entryAssets(['/wedding-site/WeddingSite.jsx', '/experience/TemplateExperience.jsx']);
+        const login = entryAssets(['/components/AuthEntryLayout.jsx', '/pages/auth/LoginPage.jsx']);
+        const register = entryAssets(['/components/AuthEntryLayout.jsx', '/pages/auth/RegisterPage.jsx']);
+        // Preload the route entry points while the normal bootstrap loads. The
+        // router still owns evaluation, authorization and all data requests.
+        return html.replace('<!-- koupreng-route-preload -->', `<script>(() => {
+          const path = location.pathname;
+          const studio = window.parent === window && /^\\/app\\/events\\/\\d+\\/invitation\\/?$/.test(path);
+          const preview = window.parent !== window && /^\\/templates\\/[^/]+\\/preview\\/?$/.test(path)
+            && new URLSearchParams(location.search).get('embed') === 'true';
+          const assets = studio ? ${JSON.stringify(studio)} : preview ? ${JSON.stringify(preview)} : /^\\/login\\/?$/i.test(path) ? ${JSON.stringify(login)} : /^\\/register\\/?$/i.test(path) ? ${JSON.stringify(register)} : null;
+          if (!assets) return;
+          for (const href of assets.modules) {
+            const link = document.createElement('link');
+            link.rel = 'modulepreload';
+            link.href = href;
+            link.crossOrigin = 'anonymous';
+            document.head.appendChild(link);
+          }
+          for (const href of assets.styles) {
+            const link = document.createElement('link');
+            link.rel = 'preload';
+            link.as = 'style';
+            link.href = href;
+            link.crossOrigin = 'anonymous';
+            document.head.appendChild(link);
+          }
+        })();</script>`);
+      },
+    },
+  };
+}
+
 const hostnameFromUrl = (value) => {
   if (!value) return ''
 
@@ -48,6 +100,7 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       dynamicOgMetaPlugin(),
+      mode !== 'telegram' && directRoutePreload(),
       kouprengPwaPlugin({
         appId: 'user',
         swFilename: 'sw.js',

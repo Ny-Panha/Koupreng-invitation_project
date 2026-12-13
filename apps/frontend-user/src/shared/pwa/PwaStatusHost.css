@@ -60,6 +60,9 @@
   color: var(--ui-theme-warning, #b45309);
 }
 
+.kp-pwa-pill--online > svg { color: var(--ui-theme-success); }
+.kp-pwa-pill--online > strong { font-size: 12.5px; line-height: 1.5; }
+
 .kp-pwa-copy {
   flex: 1 1 8rem;
   min-width: 0;
@@ -124,6 +127,8 @@
   background: var(--ui-theme-action, #172b25);
   color: var(--ui-theme-on-action, #ffffff);
 }
+
+.kp-pwa-btn > svg { flex: none; }
 
 .kp-pwa-close {
   display: inline-flex;

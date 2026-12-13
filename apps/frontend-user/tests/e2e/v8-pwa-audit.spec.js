@@ -116,6 +116,76 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     await mkdir(path.join(SCREENSHOT_DIR, test.info().project.name), { recursive: true });
   });
 
+  test('User and Admin preserve the workspace while offline and consume each install prompt once', async ({ page, context, userPwa, adminPwa }) => {
+    test.setTimeout(60_000);
+    await fixtures(userPwa.fixturePage(page), 'en');
+    await installAdminV8Fixtures(adminPwa.fixturePage(page), { lang: 'en' });
+    await page.setViewportSize({ width: 320, height: 700 });
+
+    for (const { origin, route, ready, prefix } of [
+      { origin: userPwa.origin, route: '/app/events/101', ready: '.event-overview', prefix: 'kp' },
+      { origin: adminPwa.origin, route: '/dashboard', ready: '.admin-dashboard', prefix: 'ka' },
+    ]) {
+      await page.goto(origin + route);
+      await expect(page.locator(ready).first()).toBeVisible();
+      await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+      const notice = page.locator(`.${prefix}-pwa-pill--offline`);
+      await page.evaluate(() => { window.v88UnsavedFixture = true; });
+      await context.setOffline(true);
+      try {
+        await notice.getByRole('button', { name: 'Check connection' }).click();
+        await expect(notice.getByRole('status')).toContainText('Still offline');
+        expect(await page.evaluate(() => window.v88UnsavedFixture)).toBe(true);
+      } finally {
+        await context.setOffline(false);
+      }
+      const restored = page.locator(`.${prefix}-pwa-pill--online`);
+      await expect(restored).toHaveText('Connection restored');
+      await expect(notice).toHaveCount(0);
+      await expect(restored).toHaveCount(0, { timeout: 7000 });
+      const waitingUpdate = page.locator(`.${prefix}-pwa-pill--update`);
+      if (await waitingUpdate.isVisible()) {
+        await waitingUpdate.getByRole('button', { name: /dismiss update/i }).click();
+      }
+
+      const offer = async outcome => page.evaluate(result => {
+        const event = new Event('beforeinstallprompt', { cancelable: true });
+        event.prompt = async () => {
+          window.v88PromptCalls = (window.v88PromptCalls || 0) + 1;
+          if (result === 'error') throw new Error('Fixture prompt closed');
+        };
+        event.userChoice = Promise.resolve({ outcome: result });
+        window.dispatchEvent(event);
+      }, outcome);
+      const install = page.locator(`.${prefix}-pwa-pill--install`);
+      const action = install.getByRole('button', { name: 'Install', exact: true });
+      await offer('error');
+      await action.click();
+      await expect(install).toHaveCount(0);
+      expect(await page.evaluate(() => window.v88PromptCalls)).toBe(1);
+      await offer('accepted');
+      await action.click();
+      await expect(install).toHaveCount(0);
+      await offer('accepted');
+      await expect(install).toHaveCount(0);
+      expect(await page.evaluate(() => window.v88PromptCalls)).toBe(2);
+    }
+  });
+
+  test('revalidation retires a public asset after the server removes it', async ({ page, userPwa }) => {
+    const banner = '/images/v88-retired-public-fixture.png';
+    await page.goto(`${userPwa.origin}/login`);
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    userPwa.serveStatic(banner, 'image/png', 'public fixture', { headers: { 'Cache-Control': 'public, no-cache' } });
+    const cached = () => page.evaluate(async url => Boolean(await caches.match(url)), banner);
+    await page.evaluate(url => fetch(url), banner);
+    await expect.poll(cached).toBe(true);
+    userPwa.serveStatic(banner, 'image/png', '', { status: 410 });
+    await page.evaluate(url => fetch(url), banner);
+    await expect.poll(cached).toBe(false);
+    expect(await page.evaluate(url => fetch(url).then(response => response.status), banner)).toBe(410);
+  });
+
   test('User and Admin ship distinct PWA manifests, viewport-fit=cover, and standalone readiness', async ({ page, context, request, userPwa, adminPwa }) => {
     const userManifestRes = await request.get(`${userPwa.origin}/manifest.webmanifest`);
     expect(userManifestRes.ok()).toBe(true);

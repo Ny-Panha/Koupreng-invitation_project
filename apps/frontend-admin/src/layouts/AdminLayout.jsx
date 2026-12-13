@@ -208,15 +208,16 @@ export default function AdminLayout() {
 
       <nav className="admin-mobile-dock" aria-label={en ? "Quick operations" : "មុខងារប្រតិបត្តិការរហ័ស"}>
         {[
-          { to: paths.dashboard, Icon: LayoutDashboard, label: en ? "Dashboard" : "ផ្ទាំងគ្រប់គ្រង", end: true },
+          { to: paths.dashboard, Icon: LayoutDashboard, label: en ? "Overview" : "ទិដ្ឋភាព", accessibleLabel: en ? "Overview dashboard" : "ទិដ្ឋភាពផ្ទាំងគ្រប់គ្រង", end: true },
           { to: paths.users, Icon: Users, label: en ? "Users" : "អតិថិជន" },
           { to: paths.payments, Icon: CreditCard, label: en ? "Payments" : "ទូទាត់" },
           { to: paths.invitations, Icon: CalendarHeart, label: en ? "Events" : "កម្មវិធី" },
-        ].map(({ to, Icon: NavIcon, label, end }) => (
+        ].map(({ to, Icon: NavIcon, label, accessibleLabel, end }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
+            aria-label={accessibleLabel}
             className={({ isActive }) => `admin-mobile-dock-item${isActive ? " is-active" : ""}`}
           >
             <NavIcon size={18} aria-hidden="true" />

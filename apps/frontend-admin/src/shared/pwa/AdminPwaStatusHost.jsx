@@ -1,4 +1,4 @@
-import { Download, RefreshCw, Share, WifiOff, X } from 'lucide-react';
+import { Download, RefreshCw, Share, Wifi, WifiOff, X } from 'lucide-react';
 import { useAdminLanguage } from '../../app/providers/AdminLanguageProvider';
 import { useNotificationBadge, usePwaController, useVisualViewportKeyboard } from './pwaRuntime';
 import { useAuth } from '../../app/providers/AdminAuthProvider';
@@ -20,22 +20,24 @@ function AdminPwaStatus({ login }) {
   useNotificationBadge({ audience: 'admin', accountId: user?.id, api });
 
   const canSuggestInstall =
-    !login &&
+    !login && Boolean(user) &&
+    pwa.isOnline && !pwa.updateReady && !pwa.connectionRestored &&
     !pwa.isStandalone &&
+    !pwa.installedThisSession &&
     !pwa.dismissed &&
     (pwa.installPromptReady || pwa.iosEligible);
 
-  if (pwa.isOnline && !pwa.updateReady && !canSuggestInstall) {
+  if (pwa.isOnline && !pwa.updateReady && !canSuggestInstall && !pwa.connectionRestored) {
     return null;
   }
 
   return (
     <div className={`ka-pwa-stack${login ? ' ka-pwa-stack--login' : ''}`} role="region" aria-label={en ? 'Admin connection and updates' : 'ស្ថានភាពប្រព័ន្ធរដ្ឋបាល'}>
       {!pwa.isOnline && (
-        <div className="ka-pwa-pill ka-pwa-pill--offline" role="status" aria-live="polite">
+        <div className="ka-pwa-pill ka-pwa-pill--offline">
           <WifiOff size={15} aria-hidden="true" />
-          <div className="ka-pwa-copy">
-            <strong>{en ? 'Admin offline' : 'ប្រព័ន្ធគ្មានអ៊ីនធឺណិត'}</strong>
+          <div className="ka-pwa-copy" role="status">
+            <strong>{pwa.connectionChecked ? (en ? 'Still offline' : 'នៅតែគ្មានអ៊ីនធឺណិត') : (en ? 'Admin offline' : 'ប្រព័ន្ធគ្មានអ៊ីនធឺណិត')}</strong>
             <span>
               {login
                 ? (en ? 'Reconnect to sign in.' : 'ភ្ជាប់អ៊ីនធឺណិតឡើងវិញដើម្បីចូលគណនី។')
@@ -44,17 +46,24 @@ function AdminPwaStatus({ login }) {
                 : 'ការអនុម័ត និងការផ្ទៀងផ្ទាត់ KHQR ត្រូវការអ៊ីនធឺណិតផ្ទាល់។'}
             </span>
           </div>
-          <button type="button" className="ka-pwa-btn" onClick={() => window.location.reload()}>
+          <button type="button" className="ka-pwa-btn" onClick={pwa.recheckConnection} aria-label={en ? 'Check connection' : 'ពិនិត្យការតភ្ជាប់'}>
             <RefreshCw size={13} aria-hidden="true" />
-            <span>{en ? 'Retry' : 'ព្យាយាមម្ដងទៀត'}</span>
+            <span>{en ? 'Check' : 'ពិនិត្យ'}</span>
           </button>
         </div>
       )}
 
-      {pwa.updateReady && (
-        <div className="ka-pwa-pill ka-pwa-pill--update" role="status" aria-live="polite">
+      {pwa.connectionRestored && (
+        <div className="ka-pwa-pill ka-pwa-pill--online" role="status">
+          <Wifi size={15} aria-hidden="true" />
+          <strong>{en ? 'Connection restored' : 'បានភ្ជាប់អ៊ីនធឺណិតឡើងវិញ'}</strong>
+        </div>
+      )}
+
+      {pwa.isOnline && !pwa.connectionRestored && pwa.updateReady && (
+        <div className="ka-pwa-pill ka-pwa-pill--update">
           <RefreshCw size={15} aria-hidden="true" />
-          <div className="ka-pwa-copy">
+          <div className="ka-pwa-copy" role="status">
             <strong>{en ? 'SILK OS update ready' : 'មានកំណែ SILK OS ថ្មីរួចរាល់'}</strong>
             <span>{pwa.closeOtherTabs
               ? (en ? 'Save your work, then close all Admin tabs and reopen SILK OS.' : 'រក្សាទុកការងារ បិទផ្ទាំងរដ្ឋបាលទាំងអស់ រួចបើក SILK OS ម្ដងទៀត។')
@@ -68,7 +77,7 @@ function AdminPwaStatus({ login }) {
               type="button"
               className="ka-pwa-close"
               onClick={pwa.dismissUpdate}
-              aria-label={en ? 'Dismiss update' : 'បិទ'}
+              aria-label={en ? 'Dismiss update' : 'បិទដំណឹងកំណែថ្មី'}
             >
               <X size={14} aria-hidden="true" />
             </button>
@@ -77,7 +86,7 @@ function AdminPwaStatus({ login }) {
       )}
 
       {canSuggestInstall && (
-        <div className="ka-pwa-pill" role="region" aria-label={en ? 'Install SILK OS' : 'ដំឡើងកម្មវិធី SILK OS'}>
+        <div className="ka-pwa-pill ka-pwa-pill--install" role="region" aria-label={en ? 'Install SILK OS' : 'ដំឡើងកម្មវិធី SILK OS'}>
           <Download size={15} aria-hidden="true" />
           <div className="ka-pwa-copy">
             <strong>{en ? 'Install Koupreng Admin' : 'ដំឡើង Koupreng Admin'}</strong>
@@ -104,7 +113,7 @@ function AdminPwaStatus({ login }) {
               type="button"
               className="ka-pwa-close"
               onClick={pwa.dismissInstall}
-              aria-label={en ? 'Dismiss install suggestion' : 'បិទ'}
+              aria-label={en ? 'Dismiss install suggestion' : 'បិទការណែនាំដំឡើង'}
             >
               <X size={14} aria-hidden="true" />
             </button>

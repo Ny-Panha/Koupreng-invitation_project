@@ -55,7 +55,7 @@ export default function AdminDeviceReadinessCard() {
         <div className="rounded-[var(--ka-radius-md)] border border-[var(--ka-border-subtle)] bg-[var(--ka-surface-2)] px-3 py-2 flex sm:block items-center justify-between gap-2">
           <dt className="text-[var(--ka-text-muted)] font-medium">{en ? "Display mode" : "របៀបបង្ហាញ"}</dt>
           <dd className="m-0 sm:mt-0.5 font-semibold text-[var(--ka-text)]">
-            {pwa.isStandalone ? (en ? "Installed PWA" : "បានដំឡើងជាកម្មវិធី") : en ? "Browser tab" : "ផ្ទាំងកម្មវិធីរុករក"}
+            {pwa.isStandalone ? (en ? "Running as an app" : "កំពុងប្រើជាកម្មវិធី") : en ? "Browser tab" : "ផ្ទាំងកម្មវិធីរុករក"}
           </dd>
         </div>
         <div className="rounded-[var(--ka-radius-md)] border border-[var(--ka-border-subtle)] bg-[var(--ka-surface-2)] px-3 py-2 flex sm:block items-center justify-between gap-2">
@@ -77,10 +77,10 @@ export default function AdminDeviceReadinessCard() {
       </dl>
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-        {!pwa.isStandalone && pwa.iosEligible && (
+        {!pwa.isStandalone && !pwa.installedThisSession && pwa.iosEligible && (
           <p className="m-0 text-xs text-[var(--ka-text-muted)] inline-flex items-center gap-1.5">
             <Share size={12} aria-hidden="true" />
-            {en ? 'Tap Share, then Add to Home Screen.' : '??? Share ???????? Add to Home Screen?'}
+            {en ? 'In Safari, tap Share, then Add to Home Screen.' : 'នៅក្នុង Safari ចុច Share រួចជ្រើស Add to Home Screen។'}
           </p>
         )}
 
@@ -91,19 +91,23 @@ export default function AdminDeviceReadinessCard() {
               <span>{en ? "Reload update" : "ផ្ទុកកំណែថ្មី"}</span>
             </ActionButton>
           ) : (
-            <ActionButton variant="ghost" size="sm" onClick={handleCheckUpdate} disabled={pwa.checkingUpdate}>
+            <ActionButton variant="ghost" size="sm" onClick={handleCheckUpdate} disabled={!pwa.isOnline || pwa.checkingUpdate}>
               <RefreshCw size={13} aria-hidden="true" />
               <span>{pwa.checkingUpdate ? (en ? "Checking..." : "កំពុងពិនិត្យ...") : en ? "Check updates" : "ពិនិត្យកំណែថ្មី"}</span>
             </ActionButton>
           )}
-          {!pwa.isStandalone && pwa.installPromptReady && (
-            <ActionButton variant="primary" size="sm" onClick={pwa.promptInstall} disabled={pwa.installing}>
+          {!pwa.isStandalone && !pwa.installedThisSession && pwa.installPromptReady && (
+            <ActionButton variant="primary" size="sm" onClick={pwa.promptInstall} disabled={!pwa.isOnline || pwa.installing}>
               <Download size={13} aria-hidden="true" />
               <span>{en ? "Install SILK OS" : "ដំឡើង SILK OS"}</span>
             </ActionButton>
           )}
         </div>
       </div>
+
+      {pwa.installFailed && <p className="m-0 text-xs font-medium text-[var(--ka-text-muted)]" role="status">{en
+        ? 'The install prompt closed unexpectedly. Try opening SILK OS again from your browser.'
+        : 'ផ្ទាំងដំឡើងបានបិទដោយមិនរំពឹងទុក។ សូមសាកបើក SILK OS ម្ដងទៀតពីកម្មវិធីរុករក។'}</p>}
 
       <PushPreferences audience="admin" lang={lang} api={api} pwa={pwa} />
 

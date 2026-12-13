@@ -29,7 +29,9 @@ async function usingProductionOrigin(distribution, provideFixture) {
       const url = new URL(incoming.url, origin);
       if (overrides.has(url.pathname)) {
         const entry = overrides.get(url.pathname);
-        response.writeHead(200, { 'Cache-Control': 'no-store', 'Content-Type': entry.contentType }).end(entry.body);
+        response.writeHead(entry.status, {
+          'Cache-Control': 'no-store', 'Content-Type': entry.contentType, ...entry.headers,
+        }).end(entry.body);
         return;
       }
       if (url.pathname.startsWith('/api/')) {
@@ -84,8 +86,8 @@ async function usingProductionOrigin(distribution, provideFixture) {
   try {
     await provideFixture({
       origin,
-      serveStatic(pathname, contentType, body) {
-        overrides.set(pathname, { contentType, body });
+      serveStatic(pathname, contentType, body, { status = 200, headers = {} } = {}) {
+        overrides.set(pathname, { contentType, body, status, headers });
       },
       fixturePage: (page) => ({
         addInitScript: (script, args) => page.addInitScript(script, args),

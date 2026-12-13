@@ -226,9 +226,7 @@
     inset: auto 0 0;
     display: flex;
     justify-content: center;
-    background: color-mix(in srgb, var(--ui-theme-surface) 92%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: var(--ui-theme-surface);
     border-top: 1px solid var(--ui-theme-border);
     box-shadow: 0 -6px 20px -14px rgb(20 34 29 / 22%);
     padding: 5px max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
@@ -276,10 +274,9 @@
     z-index: var(--ui-z-dock, 40);
     gap: 2px;
     padding: 4px max(8px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
-    background: color-mix(in srgb, var(--ui-theme-surface, var(--ws-surface)) 94%, transparent);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    transition: transform 180ms var(--ui-ease-out, ease), opacity 180ms var(--ui-ease-out, ease);
+    background: var(--ui-theme-surface, var(--ws-surface));
+    transition: transform var(--ui-duration-feedback, 160ms) var(--ui-ease-out, ease),
+      opacity var(--ui-duration-feedback, 160ms) var(--ui-ease-out, ease);
   }
   :root[data-keyboard-open="true"] .event-mobile-dock {
     transform: translateY(100%);
