@@ -609,14 +609,14 @@
     z-index: 1;
 }
 
-.auth-google-wrap:hover .auth-google-display-btn {
+.auth-google-wrap:not(.is-unavailable):hover .auth-google-display-btn {
     background: #f8f9fa;
     border-color: #c2c7ce;
     box-shadow: 0 4px 12px rgba(60, 64, 67, 0.16);
     transform: translateY(-1px);
 }
 
-.auth-google-wrap:active .auth-google-display-btn {
+.auth-google-wrap:not(.is-unavailable):active .auth-google-display-btn {
     transform: translateY(0);
     box-shadow: 0 1px 4px rgba(60, 64, 67, 0.1);
 }

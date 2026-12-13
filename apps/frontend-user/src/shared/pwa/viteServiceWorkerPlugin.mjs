@@ -260,7 +260,7 @@ export function kouprengPwaPlugin({ appId, swFilename = 'sw.js', enabled = true,
       outDir = config.build.outDir || 'dist';
       rootDir = config.root;
     },
-    generateBundle(_, bundle) {
+    writeBundle(_, bundle) {
       if (!enabled || !offlineEntry) return;
       offlineAssets.clear();
       const sourcePath = path.resolve(rootDir, offlineEntry);

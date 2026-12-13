@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { MessageSquare, X, ArrowUpRight } from "lucide-react";
 import { useLanguageStore } from "../../stores/useLanguageStore";
+import { isAuthScreen } from "../../features/auth/model/authScreenPaths";
 
 const LegacyChat = lazy(() => import("./ChatBot"));
 const publicRoutes = new Set(["/", "/pricing", "/contact", "/templates", "/venues"]);
@@ -32,6 +33,7 @@ function PublicSupport() {
 
 export default function SupportWidget() {
   const { pathname, search } = useLocation();
+  if (isAuthScreen(pathname)) return null;
   if (pathname.replace(/\/$/, "") === laVie.previewPath) return null;
   if (new URLSearchParams(search).get("embed") === "demo" && /^\/templates\/[^/]+$/.test(pathname)) return null;
   if (pathname.replace(/\/$/, "") === "/contact") return null;

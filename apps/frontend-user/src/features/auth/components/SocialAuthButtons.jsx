@@ -655,8 +655,9 @@ let latestGoogleCredentialHandler = null;
 
 function GoogleSignInButton({ clientId, onSuccess, onError, busy, onBusyChange, lang = "km" }) {
   const containerRef = useRef(null);
-  const [ready, setReady] = useState(false);
+  const [status, setStatus] = useState("loading");
   const isKm = lang === "km";
+  const unavailable = status === "unavailable";
 
   useEffect(() => {
     latestGoogleCredentialHandler = async (response) => {
@@ -672,7 +673,11 @@ function GoogleSignInButton({ clientId, onSuccess, onError, busy, onBusyChange, 
   useEffect(() => {
     let cancelled = false;
     function init() {
-      if (cancelled || !containerRef.current || !window.google?.accounts?.id) return;
+      if (cancelled || !containerRef.current) return;
+      if (!window.google?.accounts?.id) {
+        setStatus("unavailable");
+        return;
+      }
       try {
         if (initializedGoogleClientId !== clientId) {
           window.google.accounts.id.initialize({
@@ -690,25 +695,36 @@ function GoogleSignInButton({ clientId, onSuccess, onError, busy, onBusyChange, 
           text: "continue_with", shape: "pill", logo_alignment: "left",
           width: Math.min(400, Math.max(200, containerRef.current.offsetWidth || 320)),
         });
-        if (!cancelled) setReady(true);
+        setStatus("ready");
       } catch (err) {
         debugSocialAuth("Google button init failed", err);
-        if (!cancelled) onError("Google sign-in is unavailable on this origin.");
+        setStatus("unavailable");
       }
     }
     loadScript(GOOGLE_GSI_ID, "https://accounts.google.com/gsi/client",
       () => Boolean(window.google?.accounts?.id))
       .then(init)
-      .catch(() => { if (!cancelled) onError("Google script failed to load. Check your network, Google origin settings, and VITE_GOOGLE_CLIENT_ID."); });
+      .catch(() => { if (!cancelled) setStatus("unavailable"); });
     return () => { cancelled = true; };
-  }, [clientId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [clientId]);
+
+  if (unavailable) {
+    return (
+      <div className="auth-google-wrap is-unavailable">
+        <div className="auth-social-btn google auth-google-display-btn" role="alert">
+          <GoogleIcon />
+          <span>{isKm ? "មិនអាចចូលតាម Google បានទេ" : "Google sign-in is unavailable"}</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`auth-google-wrap${busy ? " is-busy" : ""}`} aria-busy={busy}>
       <div className="auth-social-btn google auth-google-display-btn" aria-hidden="true">
         <GoogleIcon />
         <span>
-          {!ready
+          {status === "loading"
             ? (isKm ? "កំពុងផ្ទុក Google…" : "Loading Google…")
             : busy
             ? (isKm ? "កំពុងចូល Google…" : "Signing in…")

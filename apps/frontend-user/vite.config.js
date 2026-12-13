@@ -48,7 +48,12 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
       dynamicOgMetaPlugin(),
-      kouprengPwaPlugin({ appId: 'user', swFilename: 'sw.js', enabled: mode !== 'telegram' }),
+      kouprengPwaPlugin({
+        appId: 'user',
+        swFilename: 'sw.js',
+        enabled: mode !== 'telegram',
+        offlineEntry: 'src/pages/marketing/HomePage.jsx',
+      }),
     ],
     envDir,
     resolve: {

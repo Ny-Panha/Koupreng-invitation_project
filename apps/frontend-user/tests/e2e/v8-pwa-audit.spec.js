@@ -136,6 +136,20 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     const userViewport = await page.locator('meta[name="viewport"]').getAttribute('content');
     expect(userViewport).toContain('viewport-fit=cover');
     expect(userViewport).toContain('interactive-widget=resizes-content');
+    await expect(page.locator('#auth-content h1')).toBeVisible();
+    const userLoginRequests = await page.evaluate(() => performance.getEntriesByType('resource').map(({ name }) => new URL(name).pathname));
+    expect(userLoginRequests.some((url) => /\/assets\/(?:HomePage|ChatBot)-/.test(url))).toBe(false);
+    await expect.poll(() => page.evaluate(async () => ({
+      worker: navigator.serviceWorker.controller?.scriptURL,
+      appShell: Boolean(await caches.match('/index.html')),
+    }))).toEqual({ worker: `${userPwa.origin}/sw.js`, appShell: true });
+    await context.setOffline(true);
+    try {
+      await page.goto(userPwa.origin);
+      await expect(page.locator('#marketing-content h1')).toBeVisible();
+    } finally {
+      await context.setOffline(false);
+    }
 
     await page.goto(`${adminPwa.origin}/login`);
     const adminViewport = await page.locator('meta[name="viewport"]').getAttribute('content');
