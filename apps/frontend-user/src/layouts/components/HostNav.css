@@ -91,3 +91,94 @@
   .host-nav-link { padding-inline: 10px; }
   .host-user-actions .host-profile-name { max-width: 72px; }
 }
+
+.dash-wrapper--event .host-header-wrapper {
+  background: var(--ui-theme-surface);
+  backdrop-filter: none;
+  padding-inline: max(env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+.host-header-container--event {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 12px;
+  height: var(--event-header-height);
+}
+
+.host-event-context {
+  min-width: 0;
+  max-width: min(28vw, 22rem);
+  text-align: center;
+}
+
+.host-event-title {
+  display: block;
+  padding-block: 2px;
+  overflow: hidden;
+  color: var(--ui-theme-ink);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.7;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.host-header-container--event .host-user-actions {
+  gap: 4px;
+}
+
+.host-header-container--event .host-user-actions > :is(.host-profile-selector, .host-notification-link),
+.host-header-container--event .app-theme-toggle {
+  display: grid;
+}
+
+@media (max-width: 1200px) {
+  .host-header-container--event .host-profile-pill {
+    width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    padding: 3px;
+    border: 0;
+    background: transparent;
+  }
+
+  .host-header-container--event :is(.host-profile-name, .host-profile-chevron) {
+    display: none;
+  }
+
+  .host-header-container--event .app-preferences.is-compact .app-language-toggle {
+    width: 44px;
+    padding-inline: 2px;
+  }
+
+  .host-header-container--event .app-language-toggle > svg,
+  .host-header-container--event .app-language-options > span[data-active=false] {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .host-header-container--event {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+
+  .host-event-context {
+    display: none;
+  }
+
+  .host-header-container--event .host-logo-box {
+    max-width: 100%;
+  }
+
+  .host-header-container--event .host-logo-box img {
+    width: 100%;
+    height: auto;
+  }
+
+  .dash-wrapper--event .host-header-container--event,
+  .dash-wrapper--event .host-header-container--event .host-user-actions {
+    gap: 4px;
+  }
+
+}

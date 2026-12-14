@@ -262,6 +262,7 @@ export async function assertRouteContract(page, contract, state) {
     }
     case 'dashboard':
       await heading(state.eventTitle);
+      await page.locator('.overview-disclosure > summary').filter({ hasText: copy('Analytics', 'ការវិភាគ') }).click();
       await visible('.overview-trend .kp-chart-canvas svg');
       await expect(page.getByRole('link', { name: copy('Full analytics', 'វិភាគលម្អិត') })).toBeVisible();
       break;

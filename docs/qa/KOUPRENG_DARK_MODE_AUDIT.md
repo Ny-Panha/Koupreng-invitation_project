@@ -1,5 +1,19 @@
 # Koupreng Dark Mode Audit & Verification Report
 
+## Independent Codex review of `46091375`
+
+The sections below retain Gemini’s original evidence. The current verification and commands are in [combined acceptance](KOUPRENG_DARK_MODE_SKELETON_ACCEPTANCE.md).
+
+| Defect reproduced or found in source | Resolution |
+| --- | --- |
+| Dark homepage chrome painted a charcoal inner slab over a nearly black wrapper, separate from the forest hero. | Marketing chrome and the homepage sections use the same canvas. See the [homepage comparison](KOUPRENG_HOMEPAGE_DARK_MODE_ACCEPTANCE.md). |
+| Marketing theme overrides recolored the Silk Heritage anatomy sample. | The sample owns its paper and ink values. Homepage surface tokens apply to its surrounding frame and controls. |
+| User and Admin status-bar metadata followed device scheme even with explicit in-app appearance selected. | Boot and runtime resolve one `theme-color` from each app’s preference. SILK OS keeps its own canvas values. |
+| User cross-tab synchronization could write an obsolete storage event back to local storage. | The listener reads the current stored value and updates runtime state. Tests simulate a storage event arriving after a newer write. |
+| The ceremonial ivory loading surface inherited dark-mode muted ink. | The ceremonial fallback owns its foreground. Static marketing and auth chunks now use the active document canvas. |
+
+The source sweep covered CSS, inline styles, SVG references, route definitions, theme bootstraps, and portal/control rules in both applications. White and black remain intentional in authored invitation art, phone hardware, QR cards, and print layouts. Browser evidence is reported by state. Full WCAG conformance, every data-dependent control variant, and physical installed status bars require additional verification.
+
 **Date:** 2026-12-14  
 **Scope:** `apps/frontend-user` (*Pocket Atelier*, 18 routes) & `apps/frontend-admin` (*SILK OS*, 11 routes + open interactive overlays)  
 **Target Standard:** WCAG 2.2 AA contrast (`>= 4.5:1` normal text, `>= 3:1` UI components/borders), zero unintentional light surfaces in Dark Mode, zero startup theme flash, preserved Light/Cream wedding artwork.

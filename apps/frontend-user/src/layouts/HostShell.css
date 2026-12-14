@@ -27,7 +27,10 @@
 }
 
 /* Event management owns a single-document scroll shell with sticky rail. */
-.dash-wrapper.dash-wrapper--event { --host-nav-offset: calc(68px + env(safe-area-inset-top, 0px)); }
+.dash-wrapper.dash-wrapper--event {
+  --event-header-height: 60px;
+  --host-nav-offset: calc(var(--event-header-height) + 1px + env(safe-area-inset-top, 0px));
+}
 .dash-wrapper--event > .dash-main-scroll { overflow-x: clip; overflow-y: visible; }
 .dash-wrapper--event .host-logo-box:hover { transform: none; }
 .dash-wrapper.dash-wrapper--event.dash-wrapper--studio { --host-nav-offset: 0px; }
@@ -36,8 +39,8 @@
   .dash-wrapper--event:not(.dash-wrapper--studio) > .dash-main-scroll { box-sizing: border-box; overflow-x: clip; overflow-y: visible; }
 }
 @media (max-width: 767px) {
-  .dash-wrapper,
-  .dash-wrapper--event { --host-nav-offset: calc(58px + env(safe-area-inset-top, 0px)); }
+  .dash-wrapper { --host-nav-offset: calc(58px + env(safe-area-inset-top, 0px)); }
+  .dash-wrapper.dash-wrapper--event { --event-header-height: 54px; }
   .dash-wrapper:not(.dash-wrapper--event):not(.dash-wrapper--studio):not(.dash-wrapper--preview) .dash-main-scroll {
     padding-bottom: calc(var(--ui-dock-height, 58px) + 22px + env(safe-area-inset-bottom, 0px));
   }

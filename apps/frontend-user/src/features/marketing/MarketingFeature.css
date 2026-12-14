@@ -649,6 +649,11 @@
 }
 
 .kp-mini-invitation {
+  --kp-surface: #fffefb;
+  --kp-ink: #27221c;
+  --kp-muted: #5f5146;
+  --kp-border: #e4dacc;
+  --kp-gold-ink: #77572c;
   height: 100%;
   background: var(--kp-surface);
   padding: 20px 16px;
@@ -1843,7 +1848,7 @@
   box-shadow: none;
 }
 :root[data-color-mode="dark"] .kp-pricing-card--featured {
-  background: linear-gradient(160deg, #1b1914 0%, #141414 100%);
+  background: linear-gradient(160deg, var(--kp-raised), var(--kp-surface));
   border-color: rgba(216, 184, 117, 0.48);
 }
 .kp-pricing-card-title-row {
@@ -1935,9 +1940,9 @@
 }
 :root[data-color-mode="dark"] .kp-landing .kp-final {
   background:
-    radial-gradient(56% 64% at 24% 20%, rgba(216, 184, 117, 0.12) 0%, transparent 70%),
-    linear-gradient(155deg, #10241d 0%, #090d0b 100%);
-  border-top: 1px solid rgba(216, 184, 117, 0.22);
+    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--kp-hero-glow) 38%, transparent), transparent 72%),
+    linear-gradient(var(--kp-bg), var(--kp-surface-soft));
+  border-top: 1px solid var(--kp-border);
 }
 .kp-landing .kp-final h2 { max-width: 780px; margin-inline: auto; color: #f8f5ee; }
 .kp-landing .kp-final p { color: #d5dfd9; max-width: 560px; margin-inline: auto; margin-top: 16px; }
@@ -2074,21 +2079,17 @@
   --kp-gold-ink: var(--ui-theme-gold);
   --kp-emerald: var(--ui-theme-action);
   --kp-emerald-deep: var(--ui-theme-action-hover);
-  --kp-bg: var(--ui-theme-canvas);
-  --kp-surface: var(--ui-theme-surface);
+  --kp-bg: inherit;
+  --kp-surface: inherit;
   --kp-ink: var(--ui-theme-ink);
   --kp-muted: var(--ui-theme-muted);
-  --kp-border: var(--ui-theme-border);
-  --kp-paper: var(--ui-theme-subtle);
+  --kp-border: inherit;
+  --kp-paper: inherit;
   --kp-gold: var(--ui-theme-gold-bright);
 }
-:root[data-color-mode="dark"] .kp-showcase-frame { background: var(--ui-theme-surface); border-color: var(--ui-theme-border); }
-:root[data-color-mode="dark"] .kp-mini-invitation { background: var(--ui-theme-subtle); color: var(--ui-theme-ink); }
-:root[data-color-mode="dark"] .kp-mini-kicker { color: var(--ui-theme-gold-bright); }
-:root[data-color-mode="dark"] .kp-mini-detail { border-top-color: var(--ui-theme-border); }
-:root[data-color-mode="dark"] .kp-stage-controls button { background: var(--ui-theme-subtle); border-color: var(--ui-theme-border); color: var(--ui-theme-ink); }
+:root[data-color-mode="dark"] .kp-stage-controls button { background: var(--kp-paper); border-color: var(--kp-border); color: var(--kp-ink); }
 :root[data-color-mode="dark"] .kp-stage-controls button[aria-pressed="true"] { background: var(--ui-theme-action); color: var(--ui-theme-on-action); border-color: var(--ui-theme-action); }
-:root[data-color-mode="dark"] .kp-faq details { background: transparent; border-color: var(--ui-theme-border); }
+:root[data-color-mode="dark"] .kp-faq details { background: transparent; border-color: var(--kp-border); }
 
 /* ==========================================================================
    V3 Iconic Home Upgrades: Split Heritage Manifesto, Spring Pills, Journey Rail
@@ -2196,7 +2197,7 @@
 }
 
 :root[data-color-mode="dark"] .kp-pillars-manifesto {
-  background: linear-gradient(155deg, #1e1911 0%, #121210 100%);
+  background: linear-gradient(155deg, var(--kp-raised), var(--kp-surface-soft));
   border-color: rgba(216, 184, 117, 0.42);
   box-shadow: 0 26px 56px -28px rgba(0, 0, 0, 0.78);
 }
@@ -2277,7 +2278,7 @@
 }
 
 :root[data-color-mode="dark"] .kp-journey-badge {
-  background: var(--ui-theme-subtle);
+  background: var(--kp-paper);
   border-color: rgba(216, 184, 117, 0.32);
   color: var(--ui-theme-gold-bright, #d8b875);
 }
@@ -2296,7 +2297,7 @@
 }
 
 :root[data-color-mode="dark"] .kp-help-preview--elevated {
-  background: var(--ui-theme-surface);
+  background: var(--kp-surface);
   border-color: var(--ui-theme-border);
 }
 

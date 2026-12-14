@@ -160,7 +160,7 @@ test("pending event verification fits a narrow viewport before any task mounts",
   const pending = new Promise(resolve => { release = resolve; });
   await page.route("**/api/v1/invitations/101", async route => { await pending; return route.fallback(); });
   await page.goto("/app/events/101/guests");
-  await expect(page.locator('[data-loading-layout="dashboard"][aria-busy="true"]')).toBeVisible();
+  await expect(page.locator('[data-loading-layout="guests"]').getByRole('status')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await expect(page.locator(".event-workspace-content")).toHaveCount(0);
   release();

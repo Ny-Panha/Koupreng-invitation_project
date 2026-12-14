@@ -1,11 +1,13 @@
 import { PageSkeleton } from '@/shared/ui/LoadingState';
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Link, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
+import { createPortal } from "react-dom";
+import { Link, Outlet, useLocation, useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { CalendarDays, ChevronRight, LayoutDashboard, Menu } from "lucide-react";
 import { invitationService } from "@/features/invitations/api/invitationApi";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import RouteLoadingSkeleton from "@/shared/ui/RouteLoadingSkeleton";
+import { Skeleton } from "@/shared/ui/Skeleton";
 import Modal from "@/shared/ui/Modal";
 import { EventContext } from "./EventContext";
 import { EVENT_MODULES, eventPath } from "./eventRoutes";
@@ -29,6 +31,7 @@ function VerifiedWorkspace({ eventId }) {
   const navigation = useEventNavigation(user?.id || user?.userId);
   const en = useLanguageStore(s => s.lang) === "en";
   const location = useLocation();
+  const eventTitleSlot = useOutletContext();
   const navigate = useNavigate();
   const currentModule = location.pathname.slice(eventPath(eventId).length).replace(/^\/+|\/+$/g, "");
   const focusedStudio = currentModule === "invitation";
@@ -103,15 +106,25 @@ function VerifiedWorkspace({ eventId }) {
     </main>
   );
 
+  const pendingLabel = en ? 'Loading event workspace…' : 'កំពុងផ្ទុកទិន្នន័យកម្មវិធី…';
   if (state.loading || (state.event && state.subject !== subject)) return (
     focusedStudio
       ? <div className="event-workspace is-studio">
           <div id="invitation-studio-toolbar" className="studio-toolbar-mount" />
           <div className="event-workspace-content">
-            <PageSkeleton layout="studio" label={en ? 'Loading event workspace…' : 'កំពុងផ្ទុកទិន្នន័យកម្មវិធី…'} />
+            <PageSkeleton layout="studio" label={pendingLabel} />
           </div>
         </div>
-      : <main className="event-workspace workspace-page"><PageSkeleton layout="dashboard" label={en ? 'Loading event workspace…' : 'កំពុងផ្ទុកទិន្នន័យកម្មវិធី…'} /></main>
+      : <main className={`event-workspace${navigation.collapsed ? ' is-collapsed' : ''}${isPreview ? ' is-preview' : ''}`}>
+          {!overlay && <div className="event-workspace-sidebar event-workspace-sidebar--loading" aria-hidden="true">
+            <Skeleton width="100%" height="4rem" />
+            {PRIMARY_EVENT_LINKS.map(item => <Skeleton key={item.path} width="100%" height="2.75rem" />)}
+          </div>}
+          <div className="event-workspace-main">
+            {!isPreview && <div className="event-route-context" aria-hidden="true"><Skeleton width="min(13rem, 70%)" /></div>}
+            <RouteLoadingSkeleton label={pendingLabel} />
+          </div>
+        </main>
   );
 
   if (state.error) return (
@@ -163,6 +176,10 @@ function VerifiedWorkspace({ eventId }) {
     openNavigation: () => setMobileDrawerOpen(true), navigationOpen: mobileDrawerOpen,
     registerNavigationTrigger,
   }}>
+    {eventTitleSlot && state.event.title && createPortal(
+      <span className="host-event-title" dir="auto" title={state.event.title}>{state.event.title}</span>,
+      eventTitleSlot,
+    )}
     <div className={`event-workspace${navigation.collapsed ? " is-collapsed" : ""}${navigation.manual ? " has-nav-preference" : ""}${focusedStudio ? " is-studio" : ""}${isPreview ? " is-preview" : ""}`}>
       {!focusedStudio && <a className="event-skip-link" href="#event-module-content">{en ? "Skip to event content" : "ទៅមាតិកាកម្មវិធី"}</a>}
       {!overlay && <aside className="event-workspace-sidebar"><EventNavigation {...navProps} /></aside>}

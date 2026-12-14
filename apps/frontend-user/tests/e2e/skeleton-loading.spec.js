@@ -92,16 +92,31 @@ test('dashboard data resolves from shaped metrics without invented totals', asyn
 test('catalog delayed cards resolve and error retry has a finite result', async ({ page }, info) => {
   await phase9Fixtures(page);
   let fail = true;
-  await page.route('**/api/v1/templates', route => fail ? route.fulfill({ status: 503, json: { message: 'Catalog unavailable' } }) : route.fallback());
-  const release = await hold(page, '**/api/v1/templates');
+  let catalogVersion = 1;
+  await page.route('**/api/v1/templates/browse?**', route => route.fulfill(fail
+    ? { status: 503, json: { message: 'Catalog unavailable' } }
+    : { json: { data: { items: [{ id: 4, code: 'khmer-celestial', name: 'Khmer Celestial', status: 'ACTIVE' }], total: 1, catalogVersion } } }));
+  await page.route('**/api/v1/templates/version', route => route.fulfill({ json: { data: { version: catalogVersion } } }));
+  const release = await hold(page, '**/api/v1/templates/browse?**');
   await page.goto('/templates/browse');
   await expect(page.locator('[data-loading-layout="template"]')).toBeVisible();
+  await expect(page.locator('.pe-summary-card strong .k-skeleton')).toHaveCount(4);
   release();
   await expect(page.getByRole('button', { name: 'Try again', exact: true })).toBeVisible();
   await capture(page, 'catalog-error', info);
   fail = false;
   await page.getByRole('button', { name: 'Try again', exact: true }).click();
   await expect(page.locator('.tb-card').first()).toBeVisible();
+
+  catalogVersion = 2;
+  const finishRefresh = await hold(page, '**/api/v1/templates/browse?**');
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  const grid = page.locator('.tb-grid');
+  await expect(grid).toHaveAttribute('aria-busy', 'true');
+  await expect(grid.locator('.tb-card')).toBeVisible();
+  await expect(page.locator('[data-loading-layout="template"]')).toHaveCount(0);
+  finishRefresh();
+  await expect(grid).toHaveAttribute('aria-busy', 'false');
 });
 
 test('guests retain visible records and disable mutations while search is pending', async ({ page }, info) => {
@@ -110,7 +125,7 @@ test('guests retain visible records and disable mutations while search is pendin
   await page.goto('/app/events/101/guests');
   await expect(page.locator('.guest-record-row')).toHaveCount(1);
   const release = await hold(page, '**/api/v1/invitations/101/guests/page?**');
-  await page.locator('input[type="search"]').fill('Verified');
+  await page.locator('.guest-list-panel input[type="search"]').fill('Verified');
   await expect(page.locator('.guest-list-panel')).toHaveAttribute('aria-busy', 'true');
   await expect(page.locator('.guest-record-row')).toContainText('Verified guest');
   await expect(page.locator('.k-skeleton-table')).toHaveCount(0);
@@ -150,7 +165,7 @@ test('media image error retries locally and keeps the workspace', async ({ page 
   await page.route('**/api/v1/invitations/101/media', route => route.fulfill({ json: { data: { galleryImages: [{ id: 9, fileUrl: '/missing-gallery.png', originalFilename: 'Review image' }] } } }));
   await page.route('**/missing-gallery.png', route => route.fulfill({ status: 404 }));
   await page.goto('/app/events/101/media');
-  await page.getByRole('button', { name: 'Gallery', exact: true }).click();
+  await page.getByRole('group', { name: 'Media categories' }).getByRole('button', { name: /^Gallery\b/ }).click();
   await expect(page.getByRole('button', { name: 'Retry image' })).toBeVisible();
   await page.getByRole('button', { name: 'Retry image' }).click();
   await expect(page.locator('.media-library h1')).toBeVisible();
@@ -202,7 +217,7 @@ test('admin dark dashboard releases summary before delayed receipts and supports
   await page.goto(`${adminOrigin}/dashboard`);
   await expect(page.locator('[data-loading-layout="dashboard"]')).toBeVisible();
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  expect(await page.locator('.admin-skeleton-shape').first().evaluate(el => getComputedStyle(el, '::after').animationName)).toBe('none');
+  expect(await page.locator('.admin-skeleton-shape').first().evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
   releaseSummary();
   await expect(page.getByText('42', { exact: true }).first()).toBeVisible();
   const receipts = page.getByRole('region', { name: 'Recorded receipts', exact: true });

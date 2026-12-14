@@ -41,7 +41,7 @@
     transparent 100%
   );
   transform: translateX(-100%);
-  animation: admin-skeleton-shimmer 1.7s cubic-bezier(0.4, 0, 0.2, 1) 180ms infinite;
+  animation: admin-skeleton-shimmer 1.9s ease-in-out 240ms 2;
 }
 
 .admin-skeleton-stack {
@@ -277,6 +277,38 @@
 @keyframes admin-loading-enter {
   from { opacity: 0.92; }
   to { opacity: 1; }
+}
+
+.admin-loading[data-loading-layout="studio"] {
+  box-sizing: border-box;
+  padding-inline: clamp(0.75rem, 2vw, 1.5rem);
+}
+.admin-skeleton-studio > .admin-skeleton-toolbar { margin-bottom: 0.75rem; }
+.admin-skeleton-studio-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) minmax(0, 19rem);
+  min-height: 72svh;
+  background: var(--ui-skeleton-inset);
+  border: 1px solid var(--ui-skeleton-border);
+  border-radius: 0.875rem;
+  overflow: hidden;
+}
+.admin-skeleton-studio-panel {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: 0.875rem;
+  background: var(--ui-skeleton-surface);
+}
+.admin-skeleton-studio-canvas { display: grid; place-items: center; padding: 1.5rem 0.75rem; }
+.admin-skeleton-studio-canvas > .admin-skeleton-shape {
+  width: min(100%, 17rem, 35svh);
+  height: auto;
+  aspect-ratio: 3 / 5;
+}
+@media (max-width: 1023px) {
+  .admin-skeleton-studio-workspace { grid-template-columns: minmax(0, 1fr); }
+  .admin-skeleton-studio-panel { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

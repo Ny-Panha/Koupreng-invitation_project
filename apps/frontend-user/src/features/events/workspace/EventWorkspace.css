@@ -4,6 +4,8 @@
 .event-workspace.is-collapsed { --event-nav-width:80px; }
 .event-workspace.workspace-page { display:block; padding:32px; }
 .event-workspace-sidebar { position:sticky; top:var(--host-nav-offset,68px); display:flex; flex-direction:column; height:calc(100dvh - var(--host-nav-offset,68px)); min-height:0; overflow:hidden; border-inline-end:1px solid var(--ws-border); color:var(--ws-ink); background:var(--ws-surface); }
+.event-workspace-sidebar--loading { box-sizing:border-box; gap:8px; padding:64px 16px 16px; }
+.event-workspace-sidebar--loading .k-skeleton::after { animation:none; }
 .event-workspace-main { min-width:0; width:100%; max-width:1800px; box-sizing:border-box; padding:0 20px 44px; justify-self:center; }
 @media (min-width:1280px) { .event-workspace-main { padding:0 28px 48px; } }
 @media (min-width:1536px) { .event-workspace-main { padding:0 40px 48px; } }

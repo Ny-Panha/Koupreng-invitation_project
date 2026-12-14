@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react';
-import { useAppearanceStore, COLOR_MODE_KEY } from '@/stores/useAppearanceStore';
+import { useAppearanceStore, storedColorMode, resolveColorMode, COLOR_MODE_KEY } from '@/stores/useAppearanceStore';
 import '@/shared/styles/app-experience.css';
 
 export default function ThemeProvider({ children }) {
@@ -12,6 +12,8 @@ export default function ThemeProvider({ children }) {
       root.dataset.colorMode = resolved;
       root.classList.toggle('dark', resolved === 'dark');
       root.style.colorScheme = resolved;
+      const themeColor = document.querySelector('meta[name="theme-color"][data-dark]');
+      if (themeColor) themeColor.content = themeColor.dataset[resolved];
       useAppearanceStore.getState().setResolvedMode(resolved);
     };
     apply();
@@ -20,9 +22,9 @@ export default function ThemeProvider({ children }) {
   }, [mode]);
   useLayoutEffect(() => {
     const sync = (event) => {
-      if (event.key === COLOR_MODE_KEY) {
-        useAppearanceStore.getState().setMode(event.newValue || 'light');
-      }
+      if (event.key !== COLOR_MODE_KEY && event.key !== null) return;
+      const mode = storedColorMode();
+      useAppearanceStore.setState({ mode, resolvedMode: resolveColorMode(mode) });
     };
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);

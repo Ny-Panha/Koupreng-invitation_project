@@ -75,7 +75,7 @@ function toAppRelativeUploadUrl(value) {
   return value;
 }
 
-export default function HostNav() {
+export default function HostNav({ eventWorkspace = false, eventTitleRef }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -222,7 +222,7 @@ export default function HostNav() {
   ];
 
   const isActive = useCallback((path) => {
-    if (path === "/app/events") return location.pathname === path || /^\/app\/events\/\d+(?:\/|$)/.test(location.pathname);
+    if (path === "/app/events") return location.pathname === path;
     return location.pathname === path || location.pathname.startsWith(`${path}/`);
   }, [location.pathname]);
 
@@ -283,20 +283,19 @@ export default function HostNav() {
   return (
     <MotionConfig reducedMotion="user">
       <div className={`host-header-wrapper${scrolled ? " is-scrolled" : ""}`}>
-        <header className="host-header-container">
+        <header className={`host-header-container${eventWorkspace ? " host-header-container--event" : ""}`}>
           <Link
             to="/"
             className="host-logo-box"
             aria-label={language === "en" ? "Koupreng · Home" : "គូព្រេង · ទំព័រដើម"}
           >
-            <BrandLogo variant="compact" priority decorative />
+            <BrandLogo variant="compact" priority decorative responsiveIcon={eventWorkspace} />
             <span className="host-logo-tip" role="tooltip">
               {language === "en" ? "Home" : "ទំព័រដើម"}
             </span>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav
+          {eventWorkspace ? <div ref={eventTitleRef} className="host-event-context" /> : <nav
             className="host-nav-links"
             aria-label={language === "en" ? "Main navigation" : "ម៉ឺនុយចម្បង"}
           >
@@ -323,7 +322,7 @@ export default function HostNav() {
                 </span>
               );
             })}
-          </nav>
+          </nav>}
 
           <div className="host-user-actions">
             <button type="button" className="host-command-trigger" aria-haspopup="dialog"
@@ -457,7 +456,7 @@ export default function HostNav() {
             </div>
 
             {/* Hamburger Button (Mobile) */}
-            <button
+            {!eventWorkspace && <button
               type="button"
               className={`host-hamburger-btn${mobileMenuOpen ? " open" : ""}`}
               ref={hamburgerRef}
@@ -469,12 +468,12 @@ export default function HostNav() {
               <span aria-hidden="true"></span>
               <span aria-hidden="true"></span>
               <span aria-hidden="true"></span>
-            </button>
+            </button>}
           </div>
         </header>
       </div>
 
-      <dialog ref={mobileDialogRef} className="host-navigation-dialog"
+      {!eventWorkspace && <dialog ref={mobileDialogRef} className="host-navigation-dialog"
         aria-label={language === "en" ? "Main menu" : "ម៉ឺនុយចម្បង"}
         onCancel={event => { event.preventDefault(); closeMobileMenu(); hamburgerRef.current?.focus(); }}
         onClick={event => { if (event.target === event.currentTarget) { closeMobileMenu(); hamburgerRef.current?.focus(); } }}>
@@ -604,7 +603,7 @@ export default function HostNav() {
           <span>{navText("logout") || (language === "en" ? "Sign Out" : "ចាកចេញ")}</span>
         </button>
       </nav>
-      </dialog>
+      </dialog>}
     </MotionConfig>
   );
 }

@@ -306,14 +306,9 @@
 }
 :root[data-color-mode=dark] .kp-marketing-shell .kp-landing { --kp-deep: var(--app-accent); --kp-deep-hover: var(--app-accent-hover); --kp-emerald: var(--app-accent); --kp-emerald-deep: var(--app-accent-hover); --kp-gold-ink: var(--app-gold); }
 :root[data-color-mode=dark] .kp-marketing-shell .kp-landing { --kp-gold-text: var(--app-gold); }
-:root[data-color-mode=dark] .kp-marketing-shell .kp-mini-names { color: var(--app-gold); }
 :root[data-color-mode=dark] .kp-marketing-shell .public-demo-caption :is(a,button):not(.public-demo-launch-btn) { color: var(--app-gold); }
-:root[data-color-mode=dark] .kp-marketing-shell .kp-final { --kp-bg: var(--app-ink); color: var(--app-ink); }
 :root[data-color-mode=dark] .kp-marketing-shell .kp-button { background: var(--app-accent); color: var(--app-on-accent); border-color: var(--app-accent); }
-:root[data-color-mode=dark] .kp-marketing-shell :is(.kp-header-inner,.kp-header--scrolled .kp-header-inner,.kp-mobile-dialog,.kp-mobile-inner,.kp-footer,.kp-price-card,.kp-design-card,.kp-trust-card,.kp-contact-card) { background: var(--app-surface); color: var(--app-ink); border-color: var(--app-border); }
-:root[data-color-mode=dark] .kp-marketing-shell :is(.kp-nav-link,.kp-brand,.kp-language button,.kp-menu-trigger,.kp-menu-close,.kp-mobile-dialog nav a) { color: var(--app-ink); }
-:root[data-color-mode=dark] .kp-marketing-shell .kp-language { background: var(--app-subtle); }
-:root[data-color-mode=dark] .kp-marketing-shell .kp-language button[aria-pressed=true] { background: var(--app-raised); color: var(--app-ink); }
+:root[data-color-mode=dark] .kp-marketing-shell :is(.kp-price-card,.kp-design-card,.kp-trust-card,.kp-contact-card) { background: var(--kp-surface); color: var(--kp-ink); border-color: var(--kp-border); }
 :root[data-color-mode=dark] .kp-marketing-shell .kp-hero-demo-links a { color: var(--app-gold); }
 :root[data-color-mode=dark] .kp-marketing-shell :is(.kp-nav-cta,.kp-button--primary,.kp-btn-primary) { background: var(--app-accent); color: var(--app-on-accent); }
 

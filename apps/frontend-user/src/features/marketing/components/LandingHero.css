@@ -11,9 +11,14 @@
 
 :root[data-color-mode="dark"] .kp-hero-band {
   background:
-    radial-gradient(58% 54% at 76% 24%, rgba(216, 184, 117, 0.11) 0%, transparent 68%),
-    radial-gradient(64% 62% at 22% 18%, rgba(28, 66, 52, 0.34) 0%, transparent 72%),
-    linear-gradient(180deg, #0b1411 0%, #0d1a15 50%, var(--kp-bg, #090909) 100%);
+    linear-gradient(var(--kp-bg), transparent 24%, transparent 76%, var(--kp-bg)),
+    radial-gradient(ellipse at 76% 40%, color-mix(in srgb, var(--kp-hero-glow) 60%, transparent), transparent 60%),
+    radial-gradient(ellipse at 15% 26%, color-mix(in srgb, var(--kp-gold) 7%, transparent), transparent 42%),
+    var(--kp-bg);
+}
+
+:root[data-color-mode="dark"] .kp-hero-band > .kp-atelier-backdrop {
+  mask-image: linear-gradient(transparent 8%, #000 35%, #000 74%, transparent);
 }
 
 .kp-hero-band > .kp-atelier-backdrop {
@@ -60,9 +65,8 @@
 }
 
 :root[data-color-mode="dark"] .kp-hero-kicker {
-  background: rgba(18, 28, 24, 0.72);
-  border-color: rgba(216, 184, 117, 0.3);
-  color: var(--ui-theme-gold-bright, #e8cc91);
+  background: var(--kp-surface);
+  border-color: color-mix(in srgb, var(--kp-gold) 24%, var(--kp-border));
 }
 
 .kp-hero-kicker-crest {
@@ -137,17 +141,16 @@
 }
 
 :root[data-color-mode="dark"] .kp-landing .kp-button--hero {
-  background: #d8b875;
-  border-color: #d8b875;
-  color: #141414;
+  background: var(--kp-brand);
+  border-color: var(--kp-brand);
+  color: var(--ui-theme-on-action);
   box-shadow: 0 10px 28px -10px rgba(216, 184, 117, 0.36);
 }
 
 @media (hover: hover) and (pointer: fine) {
   :root[data-color-mode="dark"] .kp-landing .kp-button--hero:hover {
-    background: #e8cc91;
-    border-color: #e8cc91;
-    color: #141414;
+    background: var(--kp-brand-hover);
+    border-color: var(--kp-brand-hover);
   }
 }
 
@@ -168,16 +171,15 @@
 }
 
 :root[data-color-mode="dark"] .kp-marketing-shell .kp-landing .kp-button--hero-secondary {
-  background: rgba(20, 32, 27, 0.72);
-  border-color: rgba(216, 184, 117, 0.36);
-  color: var(--ui-theme-ink, #fafafa);
+  background: var(--kp-surface);
+  border-color: color-mix(in srgb, var(--kp-gold) 45%, var(--kp-border));
+  color: var(--kp-ink);
 }
 
 @media (hover: hover) and (pointer: fine) {
   :root[data-color-mode="dark"] .kp-marketing-shell .kp-landing .kp-button--hero-secondary:hover {
-    background: rgba(30, 48, 41, 0.88);
-    border-color: #d8b875;
-    color: #ffffff;
+    background: var(--kp-raised);
+    border-color: var(--kp-gold);
   }
 }
 

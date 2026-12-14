@@ -16,7 +16,7 @@
     transparent 100%
   );
   transform: translateX(-100%);
-  animation: k-skeleton-shimmer 1.75s cubic-bezier(0.4, 0, 0.2, 1) 180ms infinite;
+  animation: k-skeleton-shimmer 1.9s ease-in-out 240ms 2;
 }
 
 .k-skeleton-card {
@@ -76,7 +76,7 @@
 }
 
 .k-loading-region[data-loading-layout="public"] {
-  --app-muted: #525f58;
+  --ui-theme-muted: #525f58;
   background: #fbf6ee;
   color: #1e2824;
   --ui-skeleton-base: #ebe5d9;
@@ -84,6 +84,11 @@
   --ui-skeleton-surface: #fffefb;
   --ui-skeleton-border: #e4dccd;
   --ui-skeleton-inset: #efebe2;
+}
+
+.k-loading-region[data-loading-layout="route"] {
+  padding: 1rem;
+  box-sizing: border-box;
 }
 
 .k-loading-label {
@@ -276,6 +281,7 @@
 
 .k-loading-portrait { aspect-ratio: 3 / 4; max-width: 20rem; }
 .k-loading-ticket { aspect-ratio: 2 / 3; width: min(100%, 26rem); margin-inline: auto; }
+.k-loading-ticket--qr { aspect-ratio: 1; width: min(100%, 15rem); }
 .k-media-image { position: relative; width: 100%; height: 100%; min-height: 8rem; }
 .k-media-image-placeholder { position: absolute; inset: 0; }
 .k-media-image img { width: 100%; height: 100%; object-fit: cover; }

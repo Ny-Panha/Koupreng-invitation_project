@@ -10,7 +10,7 @@ export function AdminSkeleton({ layout = 'table', label, rows = 5 }) {
   const safeRows = Math.min(10, Math.max(1, Number(rows) || 5));
 
   return (
-    <div className="admin-loading" aria-busy="true" data-loading-layout={layout}>
+    <div className="admin-loading" data-loading-layout={layout}>
       <p role="status">{label || t('common.loading')}</p>
       <div aria-hidden="true" className="admin-skeleton-stack">
         {layout === 'shell' ? (
@@ -35,6 +35,23 @@ export function AdminSkeleton({ layout = 'table', label, rows = 5 }) {
                 ))}
               </div>
               <Shape className="admin-skeleton-chart" />
+            </div>
+          </div>
+        ) : layout === 'studio' ? (
+          <div className="admin-skeleton-studio">
+            <div className="admin-skeleton-toolbar">
+              <Shape style={{ width: 'min(13rem, 50%)', height: '1.75rem' }} />
+              <Shape className="admin-skeleton-action" />
+            </div>
+            <div className="admin-skeleton-studio-workspace">
+              <div className="admin-skeleton-studio-panel">
+                {Array.from({ length: 5 }, (_, i) => <Shape key={i} style={{ height: '2.75rem' }} />)}
+              </div>
+              <div className="admin-skeleton-studio-canvas"><Shape /></div>
+              <div className="admin-skeleton-studio-panel">
+                <Shape style={{ width: '60%' }} />
+                {Array.from({ length: 4 }, (_, i) => <Shape key={i} style={{ height: '2.75rem' }} />)}
+              </div>
             </div>
           </div>
         ) : layout === 'dashboard' ? (

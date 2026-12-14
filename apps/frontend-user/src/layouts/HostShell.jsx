@@ -1,9 +1,9 @@
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { useWorkspacePreferences } from "@/shared/preferences/useWorkspacePreferences";
 import RouteLoadingSkeleton from "@/shared/ui/RouteLoadingSkeleton";
 import LivingSilkBackdrop from "@/shared/ui/LivingSilkBackdrop";
-import { Outlet, useLocation } from "react-router-dom";
+import { Outlet, useMatch, useParams } from "react-router-dom";
 import HostNav from "./components/HostNav";
 import HostMobileDock from "./components/HostMobileDock";
 import { useLanguageStore } from "@/stores/useLanguageStore";
@@ -12,16 +12,18 @@ import "./HostShell.css";
 import "./OwnerExperience.css";
 
 export default function HostShell() {
-    const location = useLocation();
+    const { eventId } = useParams();
+    const [eventTitleSlot, setEventTitleSlot] = useState(null);
     const { motion, density, text } = useWorkspacePreferences(state => state.preferences);
     const language = useLanguageStore((state) => state.lang);
-    const isPreview = location.pathname.replace(/\/+$/,'').endsWith("/preview");
-    const isStudio = /^\/app\/events\/\d+\/invitation\/?$/.test(location.pathname);
-    const isEventWorkspace = /^\/app\/events\/\d+(?:\/|$)/.test(location.pathname);
-    const isEventCreation = /^\/app\/events\/new\/?$/.test(location.pathname);
+    const eventPreview = useMatch("/app/events/:eventId/preview");
+    const legacyPreview = useMatch("/dashboard/invitations/:id/preview");
+    const isStudio = Boolean(useMatch("/app/events/:eventId/invitation"));
+    const isEventWorkspace = Boolean(eventId);
+    const isEventCreation = Boolean(useMatch("/app/events/new"));
     const showHostDock = !isEventWorkspace && !isEventCreation;
 
-    if (isPreview) {
+    if (eventPreview || legacyPreview) {
         return (
             <div className="dash-wrapper dash-wrapper--preview">
                 <Suspense fallback={<RouteLoadingSkeleton />}>
@@ -40,12 +42,12 @@ export default function HostShell() {
                         <a className="host-skip-link" href="#host-main-content">
                             {language === "en" ? "Skip to main content" : "រំលងទៅមាតិកាចម្បង"}
                         </a>
-                        <HostNav />
+                        <HostNav eventWorkspace={isEventWorkspace} eventTitleRef={setEventTitleSlot} />
                     </>
                 )}
                 <div id="host-main-content" className="dash-main-scroll" tabIndex={-1}>
                     <Suspense fallback={<RouteLoadingSkeleton />}>
-                        <Outlet />
+                        <Outlet context={isEventWorkspace && !isStudio ? eventTitleSlot : null} />
                     </Suspense>
                 </div>
                 {showHostDock && <HostMobileDock />}

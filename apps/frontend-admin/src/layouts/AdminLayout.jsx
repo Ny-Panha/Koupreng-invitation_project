@@ -10,6 +10,7 @@ import CommandPalette from "../shared/ui/CommandPalette";
 import AdminModal from "../shared/ui/AdminModal";
 import AdminPwaStatusHost from "../shared/pwa/AdminPwaStatusHost";
 import { recordRecentRoute } from "../shared/utils/recentRoutes";
+import { applyAdminColorMode } from "../shared/theme/applyAdminColorMode";
 import "./AdminLayout.css";
 
 const SIDEBAR_KEY = "koupreng.admin.sidebarCollapsed";
@@ -89,12 +90,7 @@ export default function AdminLayout() {
   }, []);
 
   useEffect(() => {
-    const root = document.documentElement;
-    const mode = isDark ? 'dark' : 'light';
-    root.classList.toggle('dark', isDark);
-    root.dataset.colorMode = mode;
-    root.dataset.theme = mode;
-    root.style.colorScheme = mode;
+    applyAdminColorMode(isDark ? 'dark' : 'light');
     persistPreference('theme', theme);
   }, [isDark, theme]);
 

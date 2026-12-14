@@ -25,7 +25,9 @@ it('changes only the interface language from the navbar control',()=>{
 it('rejects invalid persisted modes and follows cross-tab preference updates',()=>{
   localStorage.setItem(COLOR_MODE_KEY,'untrusted');expect(storedColorMode()).toBe('light');
   render(<ThemeProvider><DisplayPreferences/></ThemeProvider>);
-  act(()=>window.dispatchEvent(new StorageEvent('storage',{key:COLOR_MODE_KEY,newValue:'dark'})));
+  localStorage.setItem(COLOR_MODE_KEY,'dark');
+  act(()=>window.dispatchEvent(new StorageEvent('storage',{key:COLOR_MODE_KEY,newValue:'light'})));
   expect(document.documentElement).toHaveAttribute('data-color-mode','dark');
+  expect(localStorage.getItem(COLOR_MODE_KEY)).toBe('dark');
   act(()=>useAppearanceStore.getState().setMode('invalid'));expect(useAppearanceStore.getState().mode).toBe('dark');
 });

@@ -7,7 +7,7 @@ import { STUDIO_SPLIT_KEY } from '@/features/invitations/studio/useStudioSplit';
 export function LoadingRegion({ label, children, className = '', layout }) {
   const copy = useUiCopy();
   return (
-    <div className={`k-loading-region ${className}`} aria-busy="true" data-loading-layout={layout}>
+    <div className={`k-loading-region ${className}`} data-loading-layout={layout}>
       <p className="k-loading-label" role="status">{label || copy('កំពុងផ្ទុក…', 'Loading…')}</p>
       <div aria-hidden="true">{children}</div>
     </div>
@@ -265,8 +265,8 @@ export function PageSkeleton({ layout = 'form', label, rows = 5, columns = 4 }) 
           <Skeleton className="k-loading-portrait" height="auto" borderRadius="16px" />
           <Skeleton width="55%" />
         </div>
-      ) : layout === 'ticket' ? (
-        <div className="k-loading-ticket">
+      ) : layout === 'ticket' || layout === 'qr' ? (
+        <div className={`k-loading-ticket${layout === 'qr' ? ' k-loading-ticket--qr' : ''}`}>
           <Skeleton height="100%" borderRadius="20px" />
         </div>
       ) : (

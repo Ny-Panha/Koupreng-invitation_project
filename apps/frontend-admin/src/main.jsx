@@ -2,18 +2,14 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles/index.css";
 import App from "./app/App.jsx";
+import { applyAdminColorMode } from "./shared/theme/applyAdminColorMode";
 
 function syncStandaloneAdminTheme() {
   try {
     const saved = localStorage.getItem("theme");
     const prefersDark = Boolean(window.matchMedia?.("(prefers-color-scheme: dark)").matches);
     const isDark = saved === "dark" || (saved === "system" && prefersDark);
-    const mode = isDark ? "dark" : "light";
-    const root = document.documentElement;
-    root.classList.toggle("dark", isDark);
-    root.dataset.colorMode = mode;
-    root.dataset.theme = mode;
-    root.style.colorScheme = mode;
+    applyAdminColorMode(isDark ? "dark" : "light");
   } catch {
     // Ignore storage restrictions
   }

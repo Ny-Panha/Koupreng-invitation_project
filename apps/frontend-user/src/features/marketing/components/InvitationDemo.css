@@ -69,17 +69,17 @@
 }
 
 :root[data-color-mode="dark"] .public-demo-switcher {
-  background: rgba(16, 26, 22, 0.85);
-  border-color: rgba(216, 184, 117, 0.24);
+  background: var(--kp-surface);
+  border-color: var(--kp-border);
   box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.6);
 }
 
 :root[data-color-mode="dark"] .public-demo-switch-bg {
-  background: #d8b875;
+  background: var(--kp-brand);
 }
 
 :root[data-color-mode="dark"] .public-demo-switch-pill.is-active {
-  color: #141414;
+  color: var(--ui-theme-on-action);
 }
 
 @media (max-width: 600px) {
@@ -167,7 +167,7 @@
   justify-items: center;
   gap: 8px;
   margin-top: 18px;
-  color: var(--ui-muted);
+  color: var(--kp-muted, var(--ui-muted));
   font: 400 13px/1.75 var(--ui-font);
 }
 
@@ -185,8 +185,8 @@
 }
 
 :root[data-color-mode="dark"] .public-demo-dock {
-  background: rgba(18, 28, 24, 0.92);
-  border-color: rgba(216, 184, 117, 0.24);
+  background: var(--kp-surface);
+  border-color: var(--kp-border);
   box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.65);
 }
 

@@ -233,10 +233,7 @@ test.describe('Koupreng V8 Ultimate PWA Visual Scale & Shell Matrix', () => {
     await page.keyboard.press('Escape');
 
     // Toggle dark theme and inspect mobile dashboard & guests form
-    await page.locator('.host-hamburger-btn').click();
-    const hostMenu = page.getByRole('dialog', { name: 'ម៉ឺនុយចម្បង' });
-    await hostMenu.locator('button.app-theme-toggle').click();
-    await page.keyboard.press('Escape');
+    await page.locator('.host-header-container--event .app-theme-toggle').click();
     await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'dark');
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, test.info().project.name, 'user-dashboard-390-km-dark.png') });
 

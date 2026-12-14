@@ -1,6 +1,6 @@
 import laVie from "../../features/templates/birthday/la-vie/config/template.json";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useMatch } from "react-router-dom";
 import { MessageSquare, X, ArrowUpRight } from "lucide-react";
 import { useLanguageStore } from "../../stores/useLanguageStore";
 import { isAuthScreen } from "../../features/auth/model/authScreenPaths";
@@ -9,6 +9,7 @@ const LegacyChat = lazy(() => import("./ChatBot"));
 const publicRoutes = new Set(["/", "/pricing", "/contact", "/templates", "/venues"]);
 
 function PublicSupport() {
+  const isHome = useMatch('/');
   const lang = useLanguageStore(state => state.lang);
   const copy = (km, en) => lang === "en" ? en : km;
   const [open, setOpen] = useState(false);
@@ -21,7 +22,7 @@ function PublicSupport() {
   }, []);
   useEffect(() => { if (open) close.current?.focus(); }, [open]);
   const dismiss = () => { setOpen(false); toggle.current?.focus(); };
-  return <aside className={`kp-public-support${open ? " is-open" : ""}`} lang={lang}>
+  return <aside className={`kp-public-support${isHome ? " kp-public-support--home" : ""}${open ? " is-open" : ""}`} lang={lang}>
     {open && <div id="public-support-chat" className="kp-support-panel" role="region" aria-label={copy("ជំនួយ និងការគាំទ្រ", "Help & Support")} onKeyDown={event => { if (event.key === "Escape") dismiss(); }}>
       <div><h2>{copy("តើអាចជួយអ្វីបានខ្លះ?", "How can we help?")}</h2><button type="button" ref={close} onClick={dismiss} aria-label={copy("បិទការជជែក", "Close support chat")}><X size={20} aria-hidden="true" /></button></div>
       <p>{copy("ស្វែងរកគំរូធៀប ពិនិត្យតម្លៃកញ្ចប់ ឬសួរព័ត៌មានអំពីការប្រើប្រាស់គូព្រេង។", "Find a design, understand packages or ask about using Koupreng.")}</p>

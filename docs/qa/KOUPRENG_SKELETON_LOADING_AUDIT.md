@@ -1,5 +1,21 @@
 # Koupreng Skeleton Loading Audit & Verification Report
 
+## Independent Codex review of `46091375`
+
+The sections below retain Gemini’s original evidence. See [combined acceptance](KOUPRENG_DARK_MODE_SKELETON_ACCEPTANCE.md) for current results.
+
+| Surface | Prior behavior | Current behavior |
+| --- | --- | --- |
+| Event direct links | Dashboard cards appeared while every tool loaded. | A decorative rail and breadcrumb reserve desktop geometry. Content uses the active tool’s skeleton. |
+| Static marketing and auth chunks | Dark mode briefly showed the ceremonial ivory fallback. | A localized status uses the current canvas. Public invitation loading retains ivory. |
+| Template catalog | Four zeroes appeared while counts were unknown. Background refresh replaced the grid. | KPI placeholders reserve the numbers’ space until the query succeeds. Verified cards remain visible while the same query refreshes. Error and retry stay explicit. |
+| Admin Creative Studio | Dashboard shell followed by a bare loading line. | The standalone route and lazy editor reuse a toolbar, canvas, and rail skeleton adapted to desktop and mobile. |
+| Loading feedback | Live status sat inside a busy placeholder and shimmer ran indefinitely. | Localized status sits outside any busy region. Decorative shapes remain hidden from assistive tools. Shimmer starts after 240 ms and ends after two passes, with static shapes in reduced motion. Busy semantics stay on actual refreshing content. |
+
+The current suite exercises held requests, release into populated and empty states, retaining verified rows during refresh, and explicit error and retry. Its catalog hold now targets `/api/v1/templates/browse`. The guest search is scoped to its list and the media test accepts the gallery label with its asset count.
+
+Local Visual QA includes [Creative Studio desktop](evidence/ui-upgrade/admin-studio-loading-dark-1440.jpg), [Creative Studio mobile](evidence/ui-upgrade/admin-studio-loading-dark-390.jpg), and the [Guest list pending on a direct link](evidence/ui-upgrade/workspace-guests-loading-light-1280.jpg).
+
 **Date:** 2026-12-14  
 **Scope:** `apps/frontend-user` (*Pocket Atelier*) & `apps/frontend-admin` (*SILK OS*)  
 **Baseline comparison:** [V9.0 Performance Report](KOUPRENG_V90_PERFORMANCE_REPORT.md) · [UX Acceptance](KOUPRENG_V90_UX_ACCEPTANCE.md)

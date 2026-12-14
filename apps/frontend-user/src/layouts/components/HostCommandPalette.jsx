@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { eventsApi } from '@/features/events/api/eventsApi';
 import { backendEventId, eventPath } from '@/features/events/workspace/eventRoutes';
 import { ALL_EVENT_LINKS } from '@/features/events/workspace/eventNavigationModel';
@@ -13,7 +13,7 @@ export default function HostCommandPalette({ onClose }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const currentEvent = pathname.match(/^\/app\/events\/(\d+)(?:\/|$)/)?.[1];
+  const { eventId: currentEvent } = useParams();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const [events, setEvents] = useState(null);

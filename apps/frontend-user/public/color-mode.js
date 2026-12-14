@@ -10,4 +10,6 @@
   root.dataset.colorMode = mode;
   root.classList.toggle('dark', mode === 'dark');
   root.style.colorScheme = mode;
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) themeColor.content = themeColor.dataset[mode];
 })();
