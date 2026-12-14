@@ -42,3 +42,7 @@
 .event-spotlight-skeleton { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; min-height: 300px; padding: 32px; margin-block: 10px 32px; border: 1px solid var(--ui-theme-border); border-radius: 16px; background: var(--ui-theme-surface); }
 .event-spotlight-skeleton > div:first-child { display: grid; align-content: center; gap: 20px; }
 @media (max-width: 600px) { .event-spotlight-skeleton { min-height: 325px; padding: 24px; grid-template-columns: 1fr; } .event-spotlight-skeleton > div:last-child { display: none; } }
+
+.event-spotlight-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.event-spotlight-actions :is(a,button) { min-height: 44px; max-width: 100%; }
+.event-spotlight-countdown { color: var(--ui-theme-muted); font-variant-numeric: tabular-nums; margin-block: .25rem .75rem; }

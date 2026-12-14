@@ -1246,3 +1246,25 @@
   :is(#invitation-studio-toolbar, .invitation-studio) .studio-document h1 { white-space: normal; overflow-wrap: anywhere; flex: 1 1 150px; }
   :is(#invitation-studio-toolbar, .invitation-studio) .studio-template-button { min-height: 40px; }
 }
+
+.studio-mobile-preferences { display: none; }
+.studio-section-count, .studio-readiness strong { font-variant-numeric: tabular-nums; color: var(--ui-theme-muted); }
+.studio-readiness { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .5rem; padding: .5rem; font-size: .8125rem; }
+.studio-readiness progress { flex-basis: 100%; height: .35rem; accent-color: var(--ui-theme-action); }
+.studio-follow-target { max-width: 100%; color: var(--ui-theme-muted); font-size: .8125rem; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  :is(#invitation-studio-toolbar, .invitation-studio) .studio-toolbar {
+    min-height: var(--studio-compact-toolbar-min-height, 74px);
+    grid-template-columns: 44px 44px minmax(0, 1fr) minmax(64px, 28%);
+    gap: 4px;
+  }
+  :is(#invitation-studio-toolbar, .invitation-studio) .studio-toolbar > .studio-document { grid-area: 1 / 3; }
+  :is(#invitation-studio-toolbar, .invitation-studio) .studio-document-copy { display: grid; gap: 0; }
+  :is(#invitation-studio-toolbar, .invitation-studio) .studio-document h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :is(#invitation-studio-toolbar, .invitation-studio) .studio-brand { display: none; }
+  :is(#invitation-studio-toolbar, .invitation-studio) .studio-save-status { grid-area: 1 / 4; }
+  :is(#invitation-studio-toolbar, .invitation-studio) .studio-save-status-label { white-space: normal; overflow-wrap: anywhere; }
+  :is(#invitation-studio-toolbar, .invitation-studio) .studio-navbar-preferences { display: none; }
+  .studio-mobile-preferences { display: block; padding-block-end: .25rem; }
+  .studio-readiness progress { display: none; }
+}

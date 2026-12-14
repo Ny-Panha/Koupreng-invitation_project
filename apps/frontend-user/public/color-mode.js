@@ -3,7 +3,8 @@
 (() => {
   let mode = 'light';
   try {
-    if (localStorage.getItem('koupreng.colorMode') === 'dark') mode = 'dark';
+    const preference = localStorage.getItem('koupreng.colorMode');
+    if (preference === 'dark' || (preference === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) mode = 'dark';
   } catch { /* session preference */ }
   const root = document.documentElement;
   root.dataset.colorMode = mode;

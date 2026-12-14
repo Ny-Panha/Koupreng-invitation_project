@@ -69,6 +69,7 @@ export async function clearUserPrivateLocalData() {
 
   clearStorageByPrefix(window.sessionStorage, [
     'koupreng.template_intent',
+    'koupreng.event.lastModule.',
     'studio_recovery',
     'koupreng.studio',
     'koupreng.draft',

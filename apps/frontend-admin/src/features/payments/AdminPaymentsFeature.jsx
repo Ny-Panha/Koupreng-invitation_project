@@ -1,3 +1,4 @@
+import SavedFiltersBar from "../../shared/ui/SavedFiltersBar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -422,8 +423,24 @@ export default function AdminPaymentsPage() {
             />
           </div>
         </div>
+        <SavedFiltersBar route="payments" filters={{ statusFilter, currencyFilter, purposeFilter, providerFilter, createdFrom, createdThrough }}
+          presets={[[copy('Bank review', 'រង់ចាំផ្ទៀងផ្ទាត់'), { statusFilter: 'REVIEW' }], ['USD', { currencyFilter: 'USD' }], ['KHR', { currencyFilter: 'KHR' }]]}
+          reset={() => {
+            setQuery(""); setStatusFilter("ALL"); setCurrencyFilter(""); setPurposeFilter("");
+            setProviderFilter(""); setCreatedFrom(""); setCreatedThrough(""); setPage(0);
+            syncFilterUrl("ALL", "");
+          }}
+          apply={view => {
+            const status = ['REVIEW','PENDING','PAID','FAILED'].includes(view.statusFilter) ? view.statusFilter : 'ALL';
+            setQuery(""); setStatusFilter(status); setPage(0); syncFilterUrl(status, "");
+            setCurrencyFilter(['USD','KHR'].includes(view.currencyFilter) ? view.currencyFilter : '');
+            setPurposeFilter(['TEMPLATE','SUBSCRIPTION'].includes(view.purposeFilter) ? view.purposeFilter : '');
+            setProviderFilter(providers.includes(view.providerFilter) ? view.providerFilter : '');
+            setCreatedFrom(/^\d{4}-\d{2}-\d{2}$/.test(view.createdFrom || '') ? view.createdFrom : '');
+            setCreatedThrough(/^\d{4}-\d{2}-\d{2}$/.test(view.createdThrough || '') ? view.createdThrough : '');
+          }} />
         <div className="payment-filters" role="group" aria-label={copy("Payment filters", "តម្រងការទូទាត់")}>
-          <label>{copy("Currency", "រូបិយប័ណ្ណ")}<select value={currencyFilter} onChange={applyFilter(setCurrencyFilter)}>
+          <label>{copy("Currency", "រូបិយប័ណ្ណ")}<select aria-label={copy("Currency", "រូបិយប័ណ្ណ")} value={currencyFilter} onChange={applyFilter(setCurrencyFilter)}>
             <option value="">{copy("All currencies", "រូបិយប័ណ្ណទាំងអស់")}</option><option>USD</option><option>KHR</option>
           </select></label>
           <label>{copy("Purpose", "គោលបំណង")}<select value={purposeFilter} onChange={applyFilter(setPurposeFilter)}>
@@ -438,6 +455,8 @@ export default function AdminPaymentsPage() {
           <label>{copy("Created from (UTC)", "បង្កើតចាប់ពី (UTC)")}<input type="date" value={createdFrom} max={createdThrough || undefined} onChange={applyFilter(setCreatedFrom)} /></label>
           <label>{copy("Created through (UTC)", "បង្កើតរហូតដល់ (UTC)")}<input type="date" value={createdThrough} min={createdFrom || undefined} onChange={applyFilter(setCreatedThrough)} /></label>
         </div>
+
+        <p className="payment-date-hint">{copy("Date filters use UTC. A UTC day starts at 07:00 in Cambodia.", "តម្រងប្រើកាលបរិច្ឆេទ UTC។ ថ្ងៃ UTC ចាប់ផ្ដើមនៅម៉ោង ០៧:០០ នៅកម្ពុជា។")}</p>
 
         {loading ? (
           <Loading />

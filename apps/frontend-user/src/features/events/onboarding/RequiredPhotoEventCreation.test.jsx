@@ -159,7 +159,7 @@ describe("Optional Event Photo Onboarding & Sequential Upload Flow", () => {
     expect(invitationService.create).toHaveBeenCalledOnce();
 
     // Verify mediaService.uploadCover called with the created event ID 201
-    expect(mediaService.uploadCover).toHaveBeenCalledWith(201, expect.any(File), undefined, expect.objectContaining({ signal: expect.any(AbortSignal) }));
+    expect(mediaService.uploadCover).toHaveBeenCalledWith(201, expect.any(File), expect.any(Function), expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
 
   it("handles cover upload failure gracefully and retries without creating a duplicate event", async () => {
@@ -205,6 +205,6 @@ describe("Optional Event Photo Onboarding & Sequential Upload Flow", () => {
     expect(invitationService.create).toHaveBeenCalledTimes(1);
     // Cover upload called again with the same event ID 201
     expect(mediaService.uploadCover).toHaveBeenCalledTimes(2);
-    expect(mediaService.uploadCover).toHaveBeenLastCalledWith(201, expect.any(File), undefined, expect.objectContaining({ signal: expect.any(AbortSignal) }));
+    expect(mediaService.uploadCover).toHaveBeenLastCalledWith(201, expect.any(File), expect.any(Function), expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
 });

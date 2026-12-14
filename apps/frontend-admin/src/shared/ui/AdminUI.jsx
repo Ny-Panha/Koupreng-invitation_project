@@ -291,7 +291,7 @@ export function DataTable({ columns, rows, getRowKey, emptyLabel, onRowClick, se
         <thead className="sticky top-0 z-10">
           <tr>
             {columns.map((column) => (
-              <th
+              <th scope="col"
                 key={column.key}
                 className={column.align === "right" ? "text-right" : ""}
               >
@@ -313,6 +313,8 @@ export function DataTable({ columns, rows, getRowKey, emptyLabel, onRowClick, se
                 {columns.map((column) => (
                   <td
                     key={column.key}
+                    data-card-primary={column.primary ? "true" : undefined}
+                    data-card-actions={column.actions ? "true" : undefined}
                     data-label={typeof column.header === "string" ? column.header : undefined}
                     className={`${column.align === "right" ? "text-right tabular-nums" : ""} ${column.wrap ? "whitespace-normal" : "whitespace-nowrap"}`.trim()}
                   >

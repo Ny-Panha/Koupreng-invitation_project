@@ -1088,3 +1088,33 @@
     overscroll-behavior-y: contain;
   }
 }
+
+.admin-context-title .admin-context-brand { display: none; }
+.admin-preference-fields { display: grid; gap: .75rem; }
+.admin-preference-fields label { display: grid; gap: .25rem; font-weight: 600; }
+.admin-preference-fields select { min-height: 44px; width: 100%; padding-inline: .5rem; color: var(--ui-theme-ink); background: var(--ui-theme-surface); border: 1px solid var(--ui-theme-control-border); border-radius: 8px; }
+.admin-shell[data-admin-text="large"] :is(.admin-main, .data) { font-size: 1.125rem; }
+.admin-shell[data-admin-motion="reduce"] :is(*, *::before, *::after) { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+@media (max-width: 1023px) {
+  .admin-context-title .admin-context-route { display: none; }
+  .admin-context-title .admin-context-brand { display: inline; }
+}
+
+.admin-device-disclosure > summary { min-height: 44px; padding-block: .6rem; font-weight: 700; cursor: pointer; }
+
+.admin-saved-filters { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.admin-saved-filters button { min-height: 40px; }
+.admin-saved-filters button[aria-pressed="true"] { background: var(--ui-theme-selection); color: var(--ui-theme-ink); }
+.admin-saved-filters [role="status"] { color: var(--ui-theme-muted); font-size: .875rem; }
+.payment-date-hint { color: var(--ui-theme-muted); font-size: .875rem; }
+@media (pointer: coarse) {
+  .admin-saved-filters button { min-height: 44px; }
+}
+
+.admin-customer-selection { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .5rem; }
+.admin-customer-selection label { display: inline-flex; gap: .5rem; align-items: center; min-height: 44px; }
+.customer-row-identity input[type="checkbox"], .admin-customer-selection input[type="checkbox"] { inline-size: 1.375rem; block-size: 1.375rem; flex: none; accent-color: var(--ui-theme-action); }
+
+@media (max-width: 1023px) {
+  .admin-context-bar .admin-icon-button { min-width: 44px; min-height: 44px; }
+}

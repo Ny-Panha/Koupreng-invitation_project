@@ -1,12 +1,13 @@
 import { AdminSkeleton } from "../shared/ui/AdminSkeleton";
 import { Suspense, useState, useEffect, useCallback } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { CalendarHeart, CreditCard, LayoutDashboard, Menu, Moon, Search, Sun, Users } from "lucide-react";
+import { CalendarHeart, CreditCard, LayoutDashboard, Menu, Moon, Search, Settings2, Sun, Users } from "lucide-react";
 import AdminSidebar from "./components/AdminSidebar";
 import { ADMIN_ROUTE_PATHS as paths } from "../app/routes";
 import { useAdminLanguage } from "../app/providers/AdminLanguageProvider";
 import { adminNavigation } from "./components/adminNavigation";
 import CommandPalette from "../shared/ui/CommandPalette";
+import AdminModal from "../shared/ui/AdminModal";
 import AdminPwaStatusHost from "../shared/pwa/AdminPwaStatusHost";
 import { recordRecentRoute } from "../shared/utils/recentRoutes";
 import "./AdminLayout.css";
@@ -14,11 +15,23 @@ import "./AdminLayout.css";
 const SIDEBAR_KEY = "koupreng.admin.sidebarCollapsed";
 const DENSITY_KEY = "koupreng.admin.density";
 
+function readPreference(key, values, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return values.includes(value) ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function persistPreference(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* Session only. */ }
+}
+
 export default function AdminLayout() {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const location = useLocation();
-  const { lang } = useAdminLanguage();
+  const { lang, setLang } = useAdminLanguage();
   const en = lang === "en";
   const currentPage = adminNavigation(lang).find((item) =>
     item.exact
@@ -44,12 +57,12 @@ export default function AdminLayout() {
     }
   });
 
-  const [isDark, setIsDark] = useState(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("theme") === "dark";
-    }
-    return false;
-  });
+  const [theme, setTheme] = useState(() => readPreference('theme', ['light', 'dark', 'system'], 'light'));
+  const [systemDark, setSystemDark] = useState(() => Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches));
+  const [motion, setMotion] = useState(() => readPreference('koupreng.admin.motion', ['system', 'reduce'], 'system'));
+  const [text, setText] = useState(() => readPreference('koupreng.admin.text', ['default', 'large'], 'default'));
+  const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const isDark = theme === 'dark' || (theme === 'system' && systemDark);
 
   useEffect(() => {
     setIsMobileOpen(false);
@@ -69,17 +82,23 @@ export default function AdminLayout() {
   }, [location.pathname]);
 
   useEffect(() => {
-    const root = window.document.documentElement;
-    if (isDark) {
-      root.classList.add("dark");
-      root.dataset.colorMode = "dark";
-      localStorage.setItem("theme", "dark");
-    } else {
-      root.classList.remove("dark");
-      root.dataset.colorMode = "light";
-      localStorage.setItem("theme", "light");
-    }
-  }, [isDark]);
+    const query = window.matchMedia?.('(prefers-color-scheme: dark)');
+    const update = () => setSystemDark(Boolean(query?.matches));
+    query?.addEventListener('change', update);
+    return () => query?.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('dark', isDark);
+    root.dataset.colorMode = isDark ? 'dark' : 'light';
+    persistPreference('theme', theme);
+  }, [isDark, theme]);
+
+  useEffect(() => {
+    persistPreference('koupreng.admin.motion', motion);
+    persistPreference('koupreng.admin.text', text);
+  }, [motion, text]);
 
   useEffect(() => {
     window.document.documentElement.dataset.density = density;
@@ -107,6 +126,8 @@ export default function AdminLayout() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
+  const toggleTheme = useCallback(() => setTheme(isDark ? 'light' : 'dark'), [isDark]);
+
   useEffect(() => {
     const handleShortcut = (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
@@ -116,15 +137,13 @@ export default function AdminLayout() {
         const tag = event.target?.tagName;
         if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
           event.preventDefault();
-          setIsDark((v) => !v);
+          toggleTheme();
         }
       }
     };
     document.addEventListener("keydown", handleShortcut);
     return () => document.removeEventListener("keydown", handleShortcut);
-  }, []);
-
-  const toggleTheme = useCallback(() => setIsDark((v) => !v), []);
+  }, [toggleTheme]);
   const toggleDensity = useCallback(
     () => setDensity((v) => (v === "compact" ? "comfortable" : "compact")),
     []
@@ -142,7 +161,7 @@ export default function AdminLayout() {
   }, []);
 
   return (
-    <div className={`admin-shell ${collapsed ? "is-sidebar-collapsed" : ""}`.trim()}>
+    <div data-admin-motion={motion} data-admin-text={text} className={`admin-shell ${collapsed ? "is-sidebar-collapsed" : ""}`.trim()}>
       <a className="admin-skip-link" href="#admin-main">
         {en ? "Skip to content" : "រំលងទៅមាតិកា"}
       </a>
@@ -157,6 +176,7 @@ export default function AdminLayout() {
         density={density}
         onToggleDensity={toggleDensity}
         onOpenPalette={() => setIsPaletteOpen(true)}
+        onOpenPreferences={() => setPreferencesOpen(true)}
       />
 
       <main id="admin-main" tabIndex={-1} className="admin-main">
@@ -176,10 +196,14 @@ export default function AdminLayout() {
           </button>
 
           <div className="admin-context-title">
-            <span>{currentPage?.label || "Koupreng SILK OS"}</span>
+            <span className="admin-context-route">{currentPage?.label || "Koupreng SILK OS"}</span><span className="admin-context-brand">SILK OS</span>
           </div>
 
           <div className="admin-context-actions">
+            <button type="button" className="admin-icon-button" aria-haspopup="dialog"
+              onClick={() => setPreferencesOpen(true)} aria-label={en ? 'Display preferences' : 'ការកំណត់ការបង្ហាញ'}>
+              <Settings2 size={17} aria-hidden="true" />
+            </button>
             <button
               type="button"
               className="admin-icon-button"
@@ -208,7 +232,7 @@ export default function AdminLayout() {
 
       <nav className="admin-mobile-dock" aria-label={en ? "Quick operations" : "មុខងារប្រតិបត្តិការរហ័ស"}>
         {[
-          { to: paths.dashboard, Icon: LayoutDashboard, label: en ? "Overview" : "ទិដ្ឋភាព", accessibleLabel: en ? "Overview dashboard" : "ទិដ្ឋភាពផ្ទាំងគ្រប់គ្រង", end: true },
+          { to: paths.dashboard, Icon: LayoutDashboard, label: en ? "Overview" : "ទិដ្ឋភាព", accessibleLabel: en ? "Overview dashboard" : undefined, end: true },
           { to: paths.users, Icon: Users, label: en ? "Users" : "អតិថិជន" },
           { to: paths.payments, Icon: CreditCard, label: en ? "Payments" : "ទូទាត់" },
           { to: paths.invitations, Icon: CalendarHeart, label: en ? "Events" : "កម្មវិធី" },
@@ -243,7 +267,23 @@ export default function AdminLayout() {
         onToggleTheme={toggleTheme}
         density={density}
         onToggleDensity={toggleDensity}
+        onOpenPreferences={() => setPreferencesOpen(true)}
       />
+      {preferencesOpen && <AdminModal open onClose={() => setPreferencesOpen(false)}
+        title={en ? 'Display and accessibility' : 'ការកំណត់ការបង្ហាញ'} icon={Settings2} size="compact">
+        <div className="admin-preference-fields">
+          {[
+            [en ? 'Appearance' : 'ផ្ទៃបង្ហាញ', theme, setTheme, [['light', en ? 'Light' : 'ភ្លឺ'], ['dark', en ? 'Dark' : 'ងងឹត'], ['system', en ? 'Use device setting' : 'តាមឧបករណ៍']]],
+            [en ? 'Language' : 'ភាសា', lang, setLang, [['km', 'ខ្មែរ'], ['en', 'English']]],
+            [en ? 'Motion' : 'ចលនា', motion, setMotion, [['system', en ? 'Use device setting' : 'តាមឧបករណ៍'], ['reduce', en ? 'Reduce motion' : 'កាត់បន្ថយចលនា']]],
+            [en ? 'Spacing' : 'គម្លាត', density, setDensity, [['comfortable', en ? 'Comfortable' : 'ទូលាយ'], ['compact', en ? 'Compact' : 'បង្រួម']]],
+            [en ? 'Text size' : 'ទំហំអក្សរ', text, setText, [['default', en ? 'Default' : 'ធម្មតា'], ['large', en ? 'Large' : 'ធំ']]],
+          ].map(([label, value, onChange, options]) => <label key={label}>{label}
+            <select value={value} onChange={event => onChange(event.target.value)}>{options.map(([key, title]) =>
+              <option key={key} value={key}>{title}</option>)}</select>
+          </label>)}
+        </div>
+      </AdminModal>}
       <AdminPwaStatusHost />
     </div>
   );

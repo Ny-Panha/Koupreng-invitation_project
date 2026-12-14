@@ -1,3 +1,4 @@
+import SavedFiltersBar from "../../shared/ui/SavedFiltersBar";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Eye, RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
@@ -87,6 +88,7 @@ export default function AdminInvitationsFeature() {
   const columns = [
     {
       key: "title",
+      primary: true,
       header: en ? "Event / Invitation" : "កម្មវិធី / ធៀបអញ្ជើញ",
       wrap: true,
       render: (row) => (
@@ -129,6 +131,7 @@ export default function AdminInvitationsFeature() {
     },
     {
       key: "actions",
+      actions: true,
       header: en ? "Actions" : "សកម្មភាព",
       align: "right",
       render: (row) => (
@@ -162,6 +165,13 @@ export default function AdminInvitationsFeature() {
           <span>{en ? "Moderation queue" : "ជួរត្រួតពិនិត្យ"}</span>
           <strong>{data ? counts.hidden : "—"}</strong>
         </button>
+        <SavedFiltersBar route="invitations" filters={{ statusFilter, moderationFilter }}
+          reset={() => { setQuery(''); setStatusFilter('ALL'); setModerationFilter('ALL'); }}
+          apply={view => {
+            setQuery('');
+            setStatusFilter(typeof view.statusFilter === 'string' ? view.statusFilter : 'ALL');
+            setModerationFilter(typeof view.moderationFilter === 'string' ? view.moderationFilter : 'ALL');
+          }} />
         <FilterTabs active={statusFilter} onChange={setStatusFilter}
           items={[
             { key: "ALL", label: `${en ? "All events" : "កម្មវិធីទាំងអស់"} (${counts.total})` },

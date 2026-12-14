@@ -52,8 +52,8 @@ test("featured event uses a compact horizontal card and actual type filters",asy
   const birthday = cards.getByRole('heading', { name: 'Sokha’s birthday' });
   await expect(wedding).toBeVisible();
   await expect(birthday).toBeVisible();
-  await page.getByText('Filters & sort', { exact: true }).click();
   const filter = page.getByLabel('Event type', { exact: true });
+  await expect(filter).toBeVisible();
   await filter.selectOption('WEDDING');
   const card=page.locator(".event-card--featured");
   await expect(card).toBeVisible();

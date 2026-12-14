@@ -3,6 +3,7 @@ import { resolveTemplateRenderer } from "../templates/registry/templateRegistry"
 import { lazy, memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback, useSyncExternalStore } from "react";
 import { Eye, Layers, Signal, Wifi, BatteryFull, Minus, Plus, Smartphone, Monitor, Maximize2, RotateCcw, MousePointerClick, Navigation, Play } from "lucide-react";
 import "./LivePhoneSimulator.css";
+import { STUDIO_SECTION_LABELS } from "./studio/studioNavigation";
 import { getPreviewFollowMeta } from "./studio/previewFollowRegistry";
 import { useBackendMessages } from "@/shared/i18n/useBackendMessages";
 import { formatTime24toKhmer } from "@/shared/ui/TimePicker";
@@ -39,6 +40,7 @@ function LivePhoneSimulator({ data = {}, eventId, catalogVersion = 0, deviceName
     const getFollowSnapshot = useCallback(() => (followStore ? followStore.get() : null), [followStore]);
     const storeFollowTarget = useSyncExternalStore(subscribeFollow, getFollowSnapshot, getFollowSnapshot);
     const followTarget = followStore ? storeFollowTarget : followTargetProp;
+    const followedSection = STUDIO_SECTION_LABELS[followTarget?.section];
     const videoEntitled = workspace?.access?.ownerFeatures?.includes('PRE_WEDDING_VIDEO') === true;
     const [scene, setScene] = useState('entrance');
     const [followEdits, setFollowEdits] = useState(true);
@@ -312,6 +314,9 @@ function LivePhoneSimulator({ data = {}, eventId, catalogVersion = 0, deviceName
                     </button>
                 </div>}
 
+                {followedSection && followEdits && !followPaused && readyPreview === previewKey && <span className="studio-follow-target">
+                    {en ? "Following " : "កំពុងបង្ហាញ "}{followedSection[en ? 1 : 0]}
+                </span>}
                 <div className="studio-preview-tools" hidden={!showTools} aria-label={uiCopy("ជម្រើសមើលជាមុន", "Preview controls")}>
                     {onEditSection && templateSlug !== 'event-essential' && (
                         <button type="button" className="studio-tool-icon-btn" aria-pressed={clickEditing} title={en ? "Click to edit" : "ចុចដើម្បីកែសម្រួល"} onClick={() => { const next = !clickEditing; setClickEditing(next); sendPreview({ type: 'PREVIEW_EDIT_MODE', open: next }); }}>

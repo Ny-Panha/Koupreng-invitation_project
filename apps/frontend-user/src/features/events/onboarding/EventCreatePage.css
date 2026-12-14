@@ -429,8 +429,8 @@
   gap: 20px;
 }
 
-.event-create .event-wizard-grid label:has([name="title"]),
-.event-create .event-wizard-grid label:has([name="venueName"]),
+.event-create .event-wizard-grid .k-form-field:has([name="title"]),
+.event-create .event-wizard-grid .k-form-field:has([name="venueName"]),
 .event-create :is(.event-fields-birthday, .event-fields-corporate, .event-fields-other) label:has([name="hostName"]) {
   grid-column: 1 / -1;
 }
@@ -1449,3 +1449,6 @@
 .dark .event-create :is(.event-create-back) {
   color: var(--ui-theme-gold);
 }
+
+.event-cover-progress { display: grid; gap: .25rem; min-width: 0; width: 100%; font-size: .875rem; }
+.event-cover-progress progress { width: 100%; accent-color: var(--ui-theme-action); }

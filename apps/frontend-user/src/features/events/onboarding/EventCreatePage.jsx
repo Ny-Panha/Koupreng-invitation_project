@@ -133,6 +133,7 @@ function EventCreateSession({ user }) {
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState(null);
   const [photoFocalPoint, setPhotoFocalPoint] = useState(["top", "center", "bottom"].includes(initial.photoFocalPoint) ? initial.photoFocalPoint : "center");
   const [photoError, setPhotoError] = useState("");
+  const [upload, setUpload] = useState(null);
   const [pendingEventId, setPendingEventId] = useState(() => /^[1-9]\d*$/.test(String(initial.pendingEventId || "")) ? initial.pendingEventId : null);
   const [currentStep, setCurrentStep] = useState(() => [1, 2, 3, 4, 5].includes(initial.currentStep) ? initial.currentStep : 1);
   const [createAttempt, setCreateAttempt] = useState(initial.createAttempt && typeof initial.createAttempt === "object" && initial.createAttempt.clientRequestId === requestId ? initial.createAttempt : null);
@@ -447,14 +448,19 @@ function EventCreateSession({ user }) {
       }
 
       if (!continueWithoutPhoto && photoFile && eventId) {
+        setUpload({ progress: null });
         try {
-          await mediaService.uploadCover(eventId, photoFile, undefined, { signal: requestController.current.signal });
+          await mediaService.uploadCover(eventId, photoFile, ({ loaded, total }) => {
+            if (isCurrent() && total > 0) setUpload({ progress: Math.min(100, Math.round(loaded / total * 100)) });
+          }, { signal: requestController.current.signal });
           if (!isCurrent()) return;
         } catch (uploadErr) {
           if (!isCurrent()) return;
           feedback.explain(uploadErr);
           setError(copy("បានបង្កើតកម្មវិធីរួចរាល់ ប៉ុន្តែការបញ្ចូលរូបថតមិនជោគជ័យ។ សូមចុច 'ព្យាយាមបញ្ចូលរូបថតម្ដងទៀត'។", "Event created successfully, but photo upload failed. Please click 'Retry photo upload'."));
           return;
+        } finally {
+          if (isCurrent()) setUpload(null);
         }
       }
 
@@ -643,7 +649,12 @@ function EventCreateSession({ user }) {
             <div className="event-step-header">
               <h2 id="event-information-title">{copy("ព័ត៌មានកម្មវិធី", "Event essentials")}</h2>
             </div>
-            {needsCoverReselection && currentStep === 2 && <p className="workspace-notice event-draft-photo-notice" role="status">{coverReselectionNotice}</p>}
+            {needsCoverReselection && currentStep === 2 && <div className="workspace-notice event-draft-photo-notice">
+              <p role="status">{coverReselectionNotice}</p>
+              <button type="button" className="workspace-button" onClick={() => document.getElementById('event-photo-picker')?.click()}>
+                {copy('ជ្រើសរូបថតគម្រប', 'Select cover photo')}
+              </button>
+            </div>}
             <EventFields
               form={form}
               setForm={setForm}
@@ -1146,6 +1157,10 @@ function EventCreateSession({ user }) {
       </form>
 
       <footer className="event-wizard-navigation" aria-label={copy("ការរុករកជំហាន", "Wizard step navigation")}>
+        {upload && <div className="event-cover-progress">
+          <span>{upload.progress === 100 ? copy('កំពុងរង់ចាំការបញ្ជាក់ពីម៉ាស៊ីនមេ', 'Awaiting server confirmation') : copy('កំពុងបញ្ចូលរូបថតគម្រប', 'Uploading cover photo')}</span>
+          <progress aria-label={copy('ការបញ្ចូលរូបថតគម្រប', 'Cover photo upload')} max={100} value={upload.progress ?? undefined} />
+        </div>}
         <div className="event-wizard-position" role="status">{copy(`ជំហានទី ${currentStep} នៃ 5`, `Step ${currentStep} of 5`)}</div>
         <div className="event-wizard-buttons">
           <button type="button" className="workspace-button" disabled={saving || currentStep === 1} onClick={() => scrollToStep(currentStep - 1)}><ArrowLeft size={17} aria-hidden="true" />{copy("ថយក្រោយ", "Back")}</button>

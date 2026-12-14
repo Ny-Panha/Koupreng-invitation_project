@@ -190,7 +190,6 @@ export function SpotifyMusicPicker({ value, onChange }) {
                 <button
                     type="button"
                     className="spotify-change-btn"
-                    aria-label={uiCopy("ប្ដូរបទចម្រៀង", "Change track")}
                     aria-expanded={isOpen}
                     onClick={(e) => {
                         e.stopPropagation();

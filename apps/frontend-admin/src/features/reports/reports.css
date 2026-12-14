@@ -1514,3 +1514,10 @@
 }
 
 .kr-save-view-label { display: grid; gap: 7px; font-size: 14px; font-weight: 600; }
+
+.report-mobile-families { display: none; }
+@media(max-width: 1023px) {
+  .report-mobile-families { display: flex; gap: .5rem; overflow-x: auto; }
+  .report-mobile-families button { flex: none; min-height: 44px; }
+  .report-mobile-families button[aria-pressed="true"] { background: var(--ui-theme-selection); color: var(--ui-theme-ink); }
+}

@@ -20,7 +20,7 @@
   <link rel="preload" href="/fonts/reports/KantumruyPro.woff2" as="font" type="font/woff2" crossorigin />
   <script>
     try {
-      if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      if (localStorage.getItem('theme') === 'dark' || ((localStorage.getItem('theme') === null || localStorage.getItem('theme') === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
         document.documentElement.classList.add('dark');
         document.documentElement.dataset.colorMode = 'dark';
       } else {

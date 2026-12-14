@@ -119,7 +119,7 @@ function createSectionStore(initial) {
     };
 }
 
-function StudioSectionRail({ store, sections, scrollBodyRef, onChange, english }) {
+function StudioSectionRail({ store, sections, scrollBodyRef, onChange, english, readiness }) {
     const selected = useSyncExternalStore(store.subscribe, store.get, store.get);
     const active = resolveStudioSection(selected, sections);
     useEffect(() => {
@@ -129,7 +129,7 @@ function StudioSectionRail({ store, sections, scrollBodyRef, onChange, english }
             node.classList.toggle("is-active-section", node.dataset.studioSection === active);
         }
     }, [active, sections, scrollBodyRef]);
-    return <StudioSections sections={sections} active={active} onChange={onChange} english={english} />;
+    return <StudioSections sections={sections} active={active} onChange={onChange} english={english} readiness={readiness} />;
 }
 
 function StudioMobilePreviewSheet({ previewStore, englishUI, eventId, previewData, catalogVersion, followStore, onClose }) {
@@ -3373,7 +3373,7 @@ export default function InvitationForm({ invitation }) {
             {/* The controls and preview continue to use the original template engine. */}
             <div className="pe-workspace-grid" ref={workspaceGrid} data-has-preview={inlinePreview}>
                 <StudioSectionRail store={sectionStoreRef.current} sections={flowConfig.sectionOrder}
-                    scrollBodyRef={scrollBodyRef} onChange={handleSectionSelect} english={englishUI} />
+                    scrollBodyRef={scrollBodyRef} onChange={handleSectionSelect} english={englishUI} readiness={readiness} />
                 {/* CENTER COLUMN: Existing template controls */}
                 <div className="pe-editor-column">
 

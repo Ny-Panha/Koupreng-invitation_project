@@ -85,6 +85,7 @@ export default function AdminDashboardPage() {
 
   const { data, receivedAt } = summary;
   const busy = refreshing || analyticsLoading;
+  const alertStatus = analytics.health?.summary?.status;
 
   return (
     <div className="admin-dashboard">
@@ -92,6 +93,9 @@ export default function AdminDashboardPage() {
         <div>
           <h1>{t("dashboard.title")}</h1>
           <div className="dashboard-meta-strip">
+            {alertStatus && <Link className="dashboard-alert-status" to="/operations">
+              {en ? 'Operational alerts' : 'ការជូនដំណឹងប្រតិបត្តិការ'} <StatusBadge status={alertStatus} tone={alertStatus === 'WARN' ? 'amber' : undefined} />
+            </Link>}
             <span className="inline-flex items-center gap-1.5 text-xs text-[var(--ui-theme-muted)] tabular-nums">
               <Clock size={13} aria-hidden="true" />
               <span>{en ? "Summary received" : "បានទទួលសេចក្ដីសង្ខេប"} <time dateTime={receivedAt.toISOString()}>{formatDateTime(receivedAt, lang)} (ICT)</time></span>
@@ -106,9 +110,9 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="dashboard-heading-actions">
-          <Link className="dashboard-button dashboard-button--primary" to="/users">
+          <Link className="dashboard-button dashboard-button--primary" to="/payments?status=REVIEW">
             <Users size={15} aria-hidden="true" />
-            {en ? "Customers" : "អតិថិជន"}
+            {en ? "Review payment queue" : "ពិនិត្យបញ្ជីទូទាត់"}
           </Link>
           <Link className="dashboard-button" to="/reports">
             {en ? "View reports" : "មើលរបាយការណ៍"}
@@ -122,6 +126,15 @@ export default function AdminDashboardPage() {
       </header>
 
       <RefreshStatus active={busy} error={Boolean(error)} onRetry={refresh} />
+      <div className="dashboard-priority">
+            <ActionCenterPanel alertsReport={analytics.alerts} recentPayments={data.recentPayments}
+              lang={lang} loading={analyticsLoading} />
+            <Link to="/templates/new" className="dashboard-studio-link">
+              <Sparkles size={18} aria-hidden="true" />
+              <span>{en ? "Open Creative Studio" : "បើក Creative Studio"}</span>
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+      </div>
       <CoreMetricsBox data={data} lang={lang} t={t} />
       <div className="dashboard-operating-grid">
         <div className="dashboard-operating-column">
@@ -134,15 +147,6 @@ export default function AdminDashboardPage() {
           <EventBreakdownPanel platformReport={platformReport} lang={lang} />
         </div>
         <div className="dashboard-operating-column">
-          <div className="dashboard-priority">
-            <ActionCenterPanel alertsReport={analytics.alerts} recentPayments={data.recentPayments}
-              lang={lang} loading={analyticsLoading} />
-            <Link to="/templates/new" className="dashboard-studio-link">
-              <Sparkles size={18} aria-hidden="true" />
-              <span>{en ? "Open Creative Studio" : "បើក Creative Studio"}</span>
-              <ArrowUpRight size={16} aria-hidden="true" />
-            </Link>
-          </div>
           <ConversionHealthBox analytics={analytics} lang={lang} loading={analyticsLoading} />
         </div>
       </div>
@@ -160,7 +164,7 @@ export default function AdminDashboardPage() {
               className="dashboard-text-link"
               aria-label={en ? "View all users" : "មើលអ្នកប្រើប្រាស់ទាំងអស់"}
             >
-              {t("common.viewAll")}
+              {en ? "View all users" : "មើលអ្នកប្រើប្រាស់ទាំងអស់"}
               <ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           </div>
@@ -204,7 +208,7 @@ export default function AdminDashboardPage() {
             className="dashboard-text-link"
             aria-label={en ? "View all payments" : "មើលការទូទាត់ទាំងអស់"}
           >
-            {t("common.viewAll")}
+            {en ? "View all payments" : "មើលការទូទាត់ទាំងអស់"}
             <ArrowUpRight size={16} aria-hidden="true" />
           </Link>
         </div>

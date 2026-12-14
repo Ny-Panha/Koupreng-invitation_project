@@ -1,3 +1,4 @@
+import { MemoryRouter } from "react-router-dom";
 import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import ChangePasswordFeature from "./ChangePasswordFeature";
@@ -21,7 +22,7 @@ describe("ChangePasswordFeature (U-02)", () => {
   });
 
   it("renders heading, labels, and 48px height styled inputs", () => {
-    render(<ChangePasswordFeature />);
+    render(<MemoryRouter><ChangePasswordFeature /></MemoryRouter>);
     expect(screen.getByRole("heading", { name: /Change password/i })).toBeInTheDocument();
 
     const currentInput = screen.getByLabelText(/Current password/i);
@@ -46,7 +47,7 @@ describe("ChangePasswordFeature (U-02)", () => {
   });
 
   it("shows error alert when passwords do not match", async () => {
-    render(<ChangePasswordFeature />);
+    render(<MemoryRouter><ChangePasswordFeature /></MemoryRouter>);
 
     fireEvent.change(screen.getByLabelText(/Current password/i), { target: { value: "oldsecret123" } });
     fireEvent.change(screen.getByLabelText(/^New password/i), { target: { value: "newsecret123" } });
@@ -58,7 +59,7 @@ describe("ChangePasswordFeature (U-02)", () => {
 
   it("submits change password successfully and clears fields", async () => {
     authService.changePassword.mockResolvedValueOnce({ success: true });
-    render(<ChangePasswordFeature />);
+    render(<MemoryRouter><ChangePasswordFeature /></MemoryRouter>);
 
     fireEvent.change(screen.getByLabelText(/Current password/i), { target: { value: "oldsecret123" } });
     fireEvent.change(screen.getByLabelText(/^New password/i), { target: { value: "newsecret123" } });

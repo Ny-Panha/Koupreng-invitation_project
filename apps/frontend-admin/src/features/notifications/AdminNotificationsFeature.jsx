@@ -308,7 +308,7 @@ export default function AdminNotificationsPage() {
                     <td data-label={t("notifications.colChannel", "Channel")} className="text-xs font-medium text-[var(--ka-text)]">
                       {item.channel}
                     </td>
-                    <td data-label={t("notifications.colTitle", "Title")}>
+                    <td data-label={t("notifications.colTitle", "Title")} data-card-primary="true">
                       <strong className="text-sm font-semibold text-[var(--ka-text)]">
                         {item.title}
                       </strong>
@@ -365,7 +365,10 @@ export default function AdminNotificationsPage() {
         </section>
       </div>
 
-      <AdminDeviceReadinessCard />
+      <details className="admin-device-disclosure">
+        <summary>{lang === 'en' ? 'This admin device' : 'ឧបករណ៍អ្នកគ្រប់គ្រងនេះ'}</summary>
+        <AdminDeviceReadinessCard />
+      </details>
 
       <AdminModal
         open={showComposerModal}

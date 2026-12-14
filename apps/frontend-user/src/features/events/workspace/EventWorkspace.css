@@ -129,9 +129,14 @@
 .event-workspace.is-studio .event-workspace-main { padding:0;max-width:none; }
 .studio-toolbar-mount { position: sticky; top: 0; z-index: var(--ui-z-header, 100); background: var(--ui-theme-surface, #fffefb); min-height: 55px; border-bottom: 1px solid var(--ui-theme-border, #e0e7e2); }
 .studio-toolbar-mount:has(.studio-toolbar) { min-height: 0; border-bottom: 0; }
-@media (max-width: 600px) { .studio-toolbar-mount { min-height: 99px; } }
-@media (max-width: 360px) { .studio-toolbar-mount { min-height: 64px; } }
 @media (orientation: landscape) and (max-height: 500px) { .studio-toolbar-mount { min-height: 54px; } }
+@media (max-width: 600px) {
+  .event-workspace.is-studio { --studio-compact-toolbar-min-height: 74px; }
+  .studio-toolbar-mount { min-height: var(--studio-compact-toolbar-min-height); }
+}
+@media (max-width: 360px) {
+  .event-workspace.is-studio { --studio-compact-toolbar-min-height: 76px; }
+}
 .k-modal-backdrop.event-navigation-backdrop { align-items:stretch; justify-content:flex-start; padding:0; backdrop-filter:none; z-index:var(--ui-z-drawer,220); }
 .k-modal-container.event-navigation-dialog { display:flex;flex-direction:column; width:min(336px,calc(100vw - 24px)); max-width:min(336px,calc(100vw - 24px)); height:100dvh; max-height:100dvh; min-height:0; margin:0; border:0; border-radius:0 16px 16px 0; background:var(--ws-surface); color:var(--ws-ink); overflow:hidden; animation:event-drawer-entry 220ms var(--ui-ease-drawer); }
 .event-navigation-dialog > .k-modal-body { display:flex;flex-direction:column; flex:1; min-height:0;padding:0;overflow:hidden; }

@@ -15,6 +15,7 @@ import {
   User,
   X,
 } from "lucide-react";
+import { Settings2 as PreferencesIcon } from "lucide-react";
 import { useAuth } from "../../app/providers/AdminAuthProvider";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import AdminDialog from "./AdminDialog";
@@ -262,6 +263,7 @@ export default function AdminSidebar({
   density,
   onToggleDensity,
   onOpenPalette,
+  onOpenPreferences,
 }) {
   const { user, logout } = useAuth();
   const { lang, setLang } = useAdminLanguage();
@@ -513,6 +515,11 @@ export default function AdminSidebar({
               {isDark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
             </button>
 
+            {onOpenPreferences && <button type="button" className="admin-icon-button" onClick={onOpenPreferences}
+              aria-haspopup="dialog" aria-label={en ? "Display preferences" : "ការកំណត់ការបង្ហាញ"}
+              title={en ? "Display preferences" : "ការកំណត់ការបង្ហាញ"}>
+              <PreferencesIcon size={17} aria-hidden="true" />
+            </button>}
             {onToggleDensity && (
               <button
                 type="button"

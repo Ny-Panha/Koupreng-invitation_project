@@ -199,7 +199,12 @@ test.describe('Koupreng V6.1 browser workflows with fixture APIs', () => {
     await expect(page.locator('[data-studio-group-tab="scheduleVenue"]').first()).toBeInViewport();
 
     // Toggle dark mode cleanly and verify dark canvas tokens apply on studio while iframe keeps light canvas
-    await page.getByRole('button', { name: /Switch to dark mode/i }).click();
+    const darkMode = page.getByRole('button', { name: /Switch to dark mode/i });
+    const studioMore = page.locator('.studio-more summary');
+    const usesMore = !(await darkMode.isVisible());
+    if (usesMore) await studioMore.click();
+    await darkMode.click();
+    if (usesMore) await studioMore.click();
     await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'dark');
     const studioDarkContrast = await page.evaluate(() => {
       const el = document.querySelector('.invitation-studio');
@@ -238,7 +243,10 @@ test.describe('Koupreng V6.1 browser workflows with fixture APIs', () => {
     await page.screenshot({ path: path.join(screenshotDir, `qr-welcome-tab-${viewport}.png`), fullPage: false });
 
     // 4. Public Welcome Hub (Desktop + Mobile light mode)
-    await page.getByRole('button', { name: /Switch to light mode/i }).click();
+    const lightMode = page.getByRole('button', { name: /Switch to light mode/i });
+    if (!(await lightMode.isVisible())) await page.locator('.host-hamburger-btn').click();
+    await lightMode.click();
+    await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'light');
     await page.goto('/welcome/audit-event?w=welcome-tok');
     await expect(page.getByText('Dara & Sokha Royal Wedding')).toBeVisible({ timeout: 15000 });
     await page.getByRole('button', { name: 'English', exact: true }).click();

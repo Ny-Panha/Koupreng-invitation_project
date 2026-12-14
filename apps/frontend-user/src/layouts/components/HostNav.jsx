@@ -20,6 +20,8 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useBackendMessages } from "../../shared/i18n/useBackendMessages";
 import { useLanguageStore } from "../../stores/useLanguageStore";
 import BrandLogo from "@/shared/branding/BrandLogo";
+import HostCommandPalette from "./HostCommandPalette";
+import { Search as CommandSearch } from "lucide-react";
 import DisplayPreferences from '@/shared/preferences/DisplayPreferences';
 import "./HostNav.css";
 
@@ -84,6 +86,17 @@ export default function HostNav() {
   const mobileNavRef = useRef(null);
   const mobileDialogRef = useRef(null);
   const hamburgerRef = useRef(null);
+  const [commandOpen, setCommandOpen] = useState(false);
+  useEffect(() => {
+    const onShortcut = event => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !event.defaultPrevented && !document.querySelector('dialog[open]')) {
+        event.preventDefault();
+        setCommandOpen(current => !current);
+      }
+    };
+    document.addEventListener('keydown', onShortcut);
+    return () => document.removeEventListener('keydown', onShortcut);
+  }, []);
   const location = useLocation();
   const navigate = useNavigate();
   const { logout, user } = useAuth();
@@ -313,8 +326,12 @@ export default function HostNav() {
           </nav>
 
           <div className="host-user-actions">
+            <button type="button" className="host-command-trigger" aria-haspopup="dialog"
+              aria-keyshortcuts="Control+K Meta+K" aria-label={language === 'en' ? 'Find a page or event' : 'ស្វែងរកទំព័រ និងកម្មវិធី'}
+              onClick={() => setCommandOpen(true)}><CommandSearch size={18} aria-hidden="true" /></button>
             <Link to="/app/notifications" className="host-notification-link" aria-label={getNavLabel('notifications')} title={getNavLabel('notifications')}><Bell size={20} strokeWidth={1.7} aria-hidden="true" /></Link>
             <DisplayPreferences compact />
+            {commandOpen && <HostCommandPalette onClose={() => setCommandOpen(false)} />}
 
             {/* Profile Menu Trigger */}
             <div className="host-profile-selector" ref={profileRef} onKeyDown={handleProfileKeyDown}>
@@ -385,7 +402,7 @@ export default function HostNav() {
                   </Link>
 
                   <Link
-                    to="/dashboard/reports"
+                    to="/app/events?module=reports"
                     className="host-profile-menu-item"
                     onClick={() => setProfileOpen(false)}
                     role="menuitem"
@@ -495,6 +512,8 @@ export default function HostNav() {
           </button>
         </div>
 
+        <div className="host-mobile-preferences"><DisplayPreferences compact language={false} /></div>
+
         {dynamicNavItems.map((item) => {
           const ItemIcon = item.Icon;
           const active = isActive(item.activePath || item.path);
@@ -535,9 +554,9 @@ export default function HostNav() {
         </Link>
 
         <Link
-          to="/dashboard/reports"
-          className={`host-mobile-menu-item${isActive("/dashboard/reports") ? " active" : ""}`}
-          aria-current={isActive("/dashboard/reports") ? "page" : undefined}
+          to="/app/events?module=reports"
+          className={`host-mobile-menu-item${isActive("/app/events?module=reports") ? " active" : ""}`}
+          aria-current={isActive("/app/events?module=reports") ? "page" : undefined}
           onClick={closeMobileMenu}
         >
           <span className="menu-icon"><BarChart3 aria-hidden="true" /></span>

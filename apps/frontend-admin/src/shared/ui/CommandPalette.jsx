@@ -26,6 +26,7 @@ export default function CommandPalette({
   onToggleTheme,
   density,
   onToggleDensity,
+  onOpenPreferences,
 }) {
   const { lang, setLang } = useAdminLanguage();
   const en = lang === "en";
@@ -80,6 +81,13 @@ export default function CommandPalette({
     }));
 
     const quickActions = [
+      ...(onOpenPreferences ? [{
+        id: "action:preferences",
+        group: en ? "Preferences" : "ការកំណត់",
+        label: en ? "Display and accessibility" : "ការកំណត់ការបង្ហាញ",
+        icon: Columns3,
+        run: onOpenPreferences,
+      }] : []),
       {
         id: "action:new-template",
         group: en ? "Quick actions" : "សកម្មភាពរហ័ស",
@@ -166,7 +174,7 @@ export default function CommandPalette({
     const all = [...recentCommands, ...routeCommands, ...quickActions, ...(q ? templateCommands : [])];
     if (!q) return all;
     return all.filter((cmd) => `${cmd.label} ${cmd.hint} ${cmd.group}`.toLowerCase().includes(q));
-  }, [navItems, en, navigate, isDark, onToggleTheme, setLang, density, onToggleDensity, recent, query, templatesCache]);
+  }, [onOpenPreferences, navItems, en, navigate, isDark, onToggleTheme, setLang, density, onToggleDensity, recent, query, templatesCache]);
 
   useEffect(() => {
     if (open) {
