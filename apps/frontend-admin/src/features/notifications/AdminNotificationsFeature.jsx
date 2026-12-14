@@ -266,7 +266,7 @@ export default function AdminNotificationsPage() {
         </div>
 
         {loading ? (
-          <Loading />
+          <Loading layout="notifications" />
         ) : error && !data ? (
           <ErrorState onRetry={reload} />
         ) : notifications.length === 0 ? (

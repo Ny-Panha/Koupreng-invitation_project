@@ -351,3 +351,46 @@
   color: var(--app-ink);
   border-color: var(--app-control-border);
 }
+
+:root[data-color-mode="dark"] .chatbot-wrapper .chat-body {
+  background-color: var(--app-canvas);
+}
+
+:root[data-color-mode="dark"] .chatbot-wrapper .chat-bubble {
+  background: var(--app-raised, #242424);
+  color: var(--app-ink, #fafafa);
+}
+
+:root[data-color-mode="dark"] .chatbot-wrapper .chat-option-btn {
+  background: var(--app-surface);
+  border-bottom-color: var(--app-border);
+  color: var(--app-ink);
+}
+
+:root[data-color-mode="dark"] .chatbot-wrapper .chat-option-btn:hover {
+  background-color: var(--app-hover, #262626);
+}
+
+:root[data-color-mode="dark"] .chatbot-wrapper .chat-option-btn h4 {
+  color: var(--ui-theme-gold-bright, #e8cc91);
+}
+
+:root[data-color-mode="dark"] .chatbot-wrapper .chat-option-btn p,
+:root[data-color-mode="dark"] .chatbot-wrapper .chat-powered-by,
+:root[data-color-mode="dark"] .chatbot-wrapper .chat-powered-by strong {
+  color: var(--app-muted, #a3a3a3);
+}
+
+:root[data-color-mode="dark"] .chatbot-wrapper .chat-powered-by {
+  background: var(--app-surface);
+  border-top: 1px solid var(--app-border);
+}
+
+:root[data-color-mode="dark"] .chatbot-wrapper .chat-send-btn {
+  color: var(--ui-theme-gold, #d8b875);
+}
+
+:root[data-color-mode="dark"] .chatbot-wrapper .chat-input::placeholder {
+  color: var(--ui-theme-placeholder, #a3a3a3);
+  opacity: 1;
+}

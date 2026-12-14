@@ -3045,6 +3045,42 @@
 :root[data-color-mode=dark] .checkin-guest-table tr:hover td {
     background: var(--app-subtle);
 }
+:root[data-color-mode="dark"] :is(.delivery-search-input, .delivery-input, .delivery-textarea, .delivery-data-table tbody tr),
+:root.dark :is(.delivery-search-input, .delivery-input, .delivery-textarea, .delivery-data-table tbody tr) {
+    background: var(--ui-theme-surface, #141414);
+    border-color: var(--ui-theme-control-border, #8a8a8a);
+    color: var(--ui-theme-ink, #fafafa);
+}
+:root[data-color-mode="dark"] :is(.delivery-search-input, .delivery-input, .delivery-textarea)::placeholder,
+:root.dark :is(.delivery-search-input, .delivery-input, .delivery-textarea)::placeholder {
+    color: var(--ui-theme-placeholder, #a3a3a3);
+    opacity: 1;
+}
+:root[data-color-mode="dark"] :is(.delivery-input, .delivery-textarea, .delivery-search-input):focus,
+:root.dark :is(.delivery-input, .delivery-textarea, .delivery-search-input):focus {
+    border-color: var(--ui-theme-focus, #f0cf8b);
+    box-shadow: var(--ui-theme-ring-soft, 0 0 0 3px rgb(240 207 139 / 22%));
+}
+:root[data-color-mode="dark"] .channel-hint-pill,
+:root.dark .channel-hint-pill {
+    background: var(--ui-theme-subtle, #1c1c1c);
+    border-color: var(--ui-theme-border, #303030);
+    color: var(--ui-theme-gold-bright, #e8cc91);
+}
+:root[data-color-mode="dark"] .delivery-metric-card.metric-success .metric-value,
+:root.dark .delivery-metric-card.metric-success .metric-value { color: var(--ui-theme-success, #86efac); }
+:root[data-color-mode="dark"] .delivery-metric-card.metric-warning .metric-value,
+:root.dark .delivery-metric-card.metric-warning .metric-value { color: var(--ui-theme-warning, #f2cb82); }
+:root[data-color-mode="dark"] .delivery-metric-card.metric-info .metric-value,
+:root.dark .delivery-metric-card.metric-info .metric-value { color: var(--ui-theme-info, #93c5fd); }
+:root[data-color-mode="dark"] .delivery-metric-card.metric-gold .metric-value,
+:root.dark .delivery-metric-card.metric-gold .metric-value { color: var(--ui-theme-gold-bright, #e8cc91); }
+:root[data-color-mode="dark"] .delivery-metric-card.metric-danger .metric-value,
+:root.dark .delivery-metric-card.metric-danger .metric-value { color: var(--ui-theme-danger, #ffb4ab); }
+:root[data-color-mode="dark"] .delivery-data-table td,
+:root.dark .delivery-data-table td {
+    border-bottom-color: var(--ui-theme-border, #303030);
+}
 @media (max-width: 767px) {
     .checkin-quick-anchor { flex-direction: column; gap: 4px; font-size: 12px; padding: 8px 6px; text-align: center; }
     .checkin-roster-table.guest-table { min-width: 0; }

@@ -83,21 +83,21 @@ export function TimePicker({
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className={`h-8 w-full rounded-lg border bg-zinc-950 px-2.5 text-xs outline-none transition-all flex items-center justify-between gap-1.5 cursor-pointer select-none text-left ${
+        className={`h-8 w-full rounded-lg border bg-[var(--ka-surface)] px-2.5 text-xs outline-none transition-all flex items-center justify-between gap-1.5 cursor-pointer select-none text-left ${
           open
-            ? "border-amber-500 ring-1 ring-amber-500/30 text-amber-400 font-bold"
-            : "border-zinc-800 hover:border-zinc-700 text-amber-400 font-bold"
+            ? "border-[var(--ka-primary)] ring-2 ring-[var(--ka-focus)]/25 text-[var(--ka-text)] font-bold"
+            : "border-[var(--ka-border)] hover:border-[var(--ka-border-strong)] text-[var(--ka-text)] font-bold"
         } ${className}`}
       >
         <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
-          <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-          <span className={`truncate text-xs ${displayLabel ? "text-amber-400" : "text-zinc-500 font-normal"}`}>
+          <Clock className="w-3.5 h-3.5 text-[var(--ka-primary)] shrink-0" />
+          <span className={`truncate text-xs ${displayLabel ? "text-[var(--ka-text)]" : "text-[var(--ka-text-muted)] font-normal"}`}>
             {displayLabel || placeholder}
           </span>
         </div>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform duration-200 ${
-            open ? "rotate-180 text-amber-400" : ""
+          className={`w-3.5 h-3.5 text-[var(--ka-text-muted)] shrink-0 transition-transform duration-200 ${
+            open ? "rotate-180 text-[var(--ka-primary)]" : ""
           }`}
         />
       </button>
@@ -107,29 +107,29 @@ export function TimePicker({
         <div
           role="dialog"
           aria-label="Time picker"
-          className="absolute right-0 top-full mt-1.5 z-50 w-72 rounded-xl border border-zinc-800 bg-zinc-950 p-3.5 shadow-2xl shadow-black/90 ring-1 ring-white/10 animate-in fade-in zoom-in-95 duration-150"
+          className="absolute right-0 top-full mt-1.5 z-50 w-72 rounded-xl border border-[var(--ka-border)] bg-[var(--ka-surface)] text-[var(--ka-text)] p-3.5 shadow-[var(--ui-shadow-overlay)] animate-in fade-in zoom-in-95 duration-150"
         >
           {/* Header Preview & Period Switch */}
-          <div className="flex items-center justify-between pb-3 mb-3 border-b border-zinc-800/80">
+          <div className="flex items-center justify-between pb-3 mb-3 border-b border-[var(--ka-border)]">
             <div>
-              <div className="text-[10px] text-zinc-400 font-medium">ម៉ោងដែលបានជ្រើស</div>
-              <div className="text-base font-bold text-amber-400 tracking-wider">
+              <div className="text-[10px] text-[var(--ka-text-muted)] font-medium">ម៉ោងដែលបានជ្រើស</div>
+              <div className="text-base font-bold text-[var(--ka-primary)] tracking-wider">
                 {hour}:{minute}{" "}
-                <span className="text-xs font-semibold text-zinc-300">
+                <span className="text-xs font-semibold text-[var(--ka-text)]">
                   ({toKhmerNum(hour)}:{toKhmerNum(minute)} {period})
                 </span>
               </div>
             </div>
 
             {/* Segmented AM / PM */}
-            <div className="flex rounded-lg bg-zinc-900 border border-zinc-800 p-0.5">
+            <div className="flex rounded-lg bg-[var(--ka-subtle)] border border-[var(--ka-border)] p-0.5">
               <button
                 type="button"
                 onClick={() => setPeriod("ព្រឹក")}
                 className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
                   period === "ព្រឹក"
-                    ? "bg-amber-500 text-zinc-950 shadow-sm"
-                    : "text-zinc-400 hover:text-zinc-200"
+                    ? "bg-[var(--ka-primary)] text-[var(--ka-on-primary)] shadow-sm"
+                    : "text-[var(--ka-text-muted)] hover:text-[var(--ka-text)]"
                 }`}
               >
                 <Sun className="w-3 h-3" />
@@ -140,8 +140,8 @@ export function TimePicker({
                 onClick={() => setPeriod("ល្ងាច")}
                 className={`flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-semibold transition-all cursor-pointer ${
                   period === "ល្ងាច"
-                    ? "bg-amber-500 text-zinc-950 shadow-sm"
-                    : "text-zinc-400 hover:text-zinc-200"
+                    ? "bg-[var(--ka-primary)] text-[var(--ka-on-primary)] shadow-sm"
+                    : "text-[var(--ka-text-muted)] hover:text-[var(--ka-text)]"
                 }`}
               >
                 <Moon className="w-3 h-3" />
@@ -152,7 +152,7 @@ export function TimePicker({
 
           {/* Quick Minute Jump Chips */}
           <div className="flex items-center gap-1.5 mb-3">
-            <span className="text-[10px] text-zinc-400 shrink-0 font-medium">នាទី:</span>
+            <span className="text-[10px] text-[var(--ka-text-muted)] shrink-0 font-medium">នាទី:</span>
             {["00", "15", "30", "45"].map((m) => (
               <button
                 key={m}
@@ -160,8 +160,8 @@ export function TimePicker({
                 onClick={() => setMinute(m)}
                 className={`flex-1 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer border ${
                   minute === m
-                    ? "bg-amber-500/20 border-amber-500 text-amber-300"
-                    : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
+                    ? "bg-[var(--ka-primary-soft)] border-[var(--ka-primary)] text-[var(--ka-primary)]"
+                    : "border-[var(--ka-border)] bg-[var(--ka-subtle)] text-[var(--ka-text-muted)] hover:bg-[var(--ka-hover)] hover:text-[var(--ka-text)]"
                 }`}
               >
                 :{m}
@@ -171,7 +171,7 @@ export function TimePicker({
 
           {/* Hours Grid */}
           <div className="mb-2.5">
-            <div className="text-[10px] text-zinc-400 mb-1 font-medium">ជ្រើសរើសម៉ោង (១–១២)៖</div>
+            <div className="text-[10px] text-[var(--ka-text-muted)] mb-1 font-medium">ជ្រើសរើសម៉ោង (១–១២)៖</div>
             <div className="grid grid-cols-6 gap-1">
               {HOURS_12.map((h) => (
                 <button
@@ -180,8 +180,8 @@ export function TimePicker({
                   onClick={() => setHour(h)}
                   className={`h-7 rounded-lg text-xs font-semibold flex items-center justify-center transition-all cursor-pointer ${
                     hour === h
-                      ? "bg-amber-500 text-zinc-950 shadow-sm scale-105"
-                      : "bg-zinc-900/80 border border-zinc-800/80 text-zinc-300 hover:bg-zinc-800 hover:text-amber-300"
+                      ? "bg-[var(--ka-primary)] text-[var(--ka-on-primary)] shadow-sm"
+                      : "bg-[var(--ka-subtle)] border border-[var(--ka-border)] text-[var(--ka-text)] hover:bg-[var(--ka-hover)] hover:text-[var(--ka-primary)]"
                   }`}
                 >
                   {h}
@@ -192,7 +192,7 @@ export function TimePicker({
 
           {/* Minutes Step Grid */}
           <div className="mb-3">
-            <div className="text-[10px] text-zinc-400 mb-1 font-medium">ជ្រើសរើសនាទី៖</div>
+            <div className="text-[10px] text-[var(--ka-text-muted)] mb-1 font-medium">ជ្រើសរើសនាទី៖</div>
             <div className="grid grid-cols-6 gap-1">
               {MINUTES_STEP.map((m) => (
                 <button
@@ -201,8 +201,8 @@ export function TimePicker({
                   onClick={() => setMinute(m)}
                   className={`h-6 rounded-md text-[11px] font-medium flex items-center justify-center transition-all cursor-pointer ${
                     minute === m
-                      ? "bg-amber-500 text-zinc-950 font-bold shadow-sm"
-                      : "bg-zinc-900/50 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
+                      ? "bg-[var(--ka-primary)] text-[var(--ka-on-primary)] font-bold shadow-sm"
+                      : "bg-[var(--ka-subtle)] text-[var(--ka-text-muted)] hover:bg-[var(--ka-hover)] hover:text-[var(--ka-text)]"
                   }`}
                 >
                   :{m}
@@ -212,8 +212,8 @@ export function TimePicker({
           </div>
 
           {/* Popular Presets */}
-          <div className="mb-3 pt-2.5 border-t border-zinc-800/80">
-            <div className="text-[10px] text-zinc-400 mb-1.5 font-medium">ម៉ោងពេញនិយម៖</div>
+          <div className="mb-3 pt-2.5 border-t border-[var(--ka-border)]">
+            <div className="text-[10px] text-[var(--ka-text-muted)] mb-1.5 font-medium">ម៉ោងពេញនិយម៖</div>
             <div className="grid grid-cols-2 gap-1.5">
               {PRESETS.map((p) => {
                 const isSelected =
@@ -225,12 +225,12 @@ export function TimePicker({
                     onClick={() => handlePresetSelect(p)}
                     className={`p-1.5 rounded-lg border text-left transition-all cursor-pointer ${
                       isSelected
-                        ? "border-amber-500/80 bg-amber-500/15 text-amber-300"
-                        : "border-zinc-800/80 bg-zinc-900/40 hover:bg-zinc-800/60 text-zinc-300"
+                        ? "border-[var(--ka-primary)] bg-[var(--ka-primary-soft)] text-[var(--ka-primary)]"
+                        : "border-[var(--ka-border)] bg-[var(--ka-subtle)] hover:bg-[var(--ka-hover)] text-[var(--ka-text)]"
                     }`}
                   >
                     <div className="text-xs font-bold">{p.label24} ({toKhmerNum(p.hour12)}:{toKhmerNum(p.minute)})</div>
-                    <div className="text-[10px] text-zinc-400">{p.desc}</div>
+                    <div className="text-[10px] text-[var(--ka-text-muted)]">{p.desc}</div>
                   </button>
                 );
               })}
@@ -238,21 +238,21 @@ export function TimePicker({
           </div>
 
           {/* Action Buttons */}
-          <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-end gap-2">
+          <div className="pt-2 border-t border-[var(--ka-border)] flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => {
                 syncFromCurrentValue();
                 setOpen(false);
               }}
-              className="px-2.5 py-1 text-xs text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer rounded hover:bg-zinc-800"
+              className="px-2.5 py-1 text-xs text-[var(--ka-text-muted)] hover:text-[var(--ka-text)] transition-colors cursor-pointer rounded hover:bg-[var(--ka-hover)]"
             >
               បោះបង់
             </button>
             <button
               type="button"
               onClick={() => handleApply()}
-              className="btn-primary px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-1"
+              className="bg-[var(--ka-primary)] text-[var(--ka-on-primary)] hover:bg-[var(--ka-primary-hover)] px-3 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-1"
             >
               <Check className="w-3.5 h-3.5" />
               កំណត់ម៉ោង

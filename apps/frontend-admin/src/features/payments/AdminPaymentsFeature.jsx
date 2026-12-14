@@ -459,7 +459,7 @@ export default function AdminPaymentsPage() {
         <p className="payment-date-hint">{copy("Date filters use UTC. A UTC day starts at 07:00 in Cambodia.", "តម្រងប្រើកាលបរិច្ឆេទ UTC។ ថ្ងៃ UTC ចាប់ផ្ដើមនៅម៉ោង ០៧:០០ នៅកម្ពុជា។")}</p>
 
         {loading ? (
-          <Loading />
+          <Loading layout="payments" />
         ) : error && !data ? (
           <ErrorState onRetry={reload} />
         ) : payments.length === 0 ? (

@@ -85,7 +85,7 @@ export default function InvitationSeatingPage() {
         {canManageSeating && <button className="workspace-button primary" type="button" onClick={() => setCreateOpen(true)} disabled={saving}><Plus size={18} aria-hidden="true" />{t('createTable')}</button>}
       </div>
     </header>
-    {loading && !plan && <PageSkeleton layout="chart" label={t('loading')} />}
+    {loading && !plan && <PageSkeleton layout="seating" label={t('loading')} />}
     {error && <AccessFailureState error={seating.failure || error} feature="SEATING" permission="MANAGE_SEATING" onRetry={refresh} />}
     <section className="workspace-summary" aria-label={t('summary')}>{stats.map(([key, value]) => <article key={key}><span>{t(key)}</span><strong>{value}</strong></article>)}</section>
     <div className="seating-mobile-tabs workspace-tabs" role="group" aria-label={t('workspace')}>

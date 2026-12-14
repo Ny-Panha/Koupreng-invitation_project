@@ -119,7 +119,7 @@ export default function NotificationsPage() {
       {error ? (
         <ErrorState message={error} onRetry={loadData} />
       ) : loading && !summary ? (
-        <PageSkeleton layout="list" />
+        <PageSkeleton layout="notifications" />
       ) : (
         <NotificationList notifications={visible} onRead={markRead} busyId={busyId} filter={filter} onResetFilter={() => setFilter('all')} />
       )}

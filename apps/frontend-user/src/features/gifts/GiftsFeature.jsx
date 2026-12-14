@@ -48,7 +48,7 @@ export function GiftsFeature() {
         sort === 'amountAsc' ? Number(a.amount)-Number(b.amount) : sort === 'amountDesc' ? Number(b.amount)-Number(a.amount) : sort === 'name' ? a.name.localeCompare(b.name, lang === 'en' ? 'en' : 'km') : Number(b.id)-Number(a.id));
     const currentPage = Math.min(page, Math.max(0,Math.ceil(filtered.length/size)-1));
     const changeFilter = setter => event => { setter(event.target.value); setPage(0); };
-    if (loading && !backendInvitation) return <PageSkeleton layout="dashboard" />;
+    if (loading && !backendInvitation) return <PageSkeleton layout="budget" />;
 
     return (
         <main className="wg-page" aria-busy={loading}>

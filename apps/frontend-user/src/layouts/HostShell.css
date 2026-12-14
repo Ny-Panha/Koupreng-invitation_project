@@ -96,8 +96,8 @@
   left: 16px;
   z-index: 6000;
   padding: 10px 16px;
-  background: var(--ui-forest, #2e433a);
-  color: #ffffff;
+  background: var(--ui-theme-action, #1c3a32);
+  color: var(--ui-theme-on-action, #ffffff);
   border-radius: 8px;
   font-family: var(--ui-font);
   font-size: 14px;

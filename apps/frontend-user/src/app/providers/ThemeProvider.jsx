@@ -12,6 +12,7 @@ export default function ThemeProvider({ children }) {
       root.dataset.colorMode = resolved;
       root.classList.toggle('dark', resolved === 'dark');
       root.style.colorScheme = resolved;
+      useAppearanceStore.getState().setResolvedMode(resolved);
     };
     apply();
     if (mode === 'system') system?.addEventListener('change', apply);

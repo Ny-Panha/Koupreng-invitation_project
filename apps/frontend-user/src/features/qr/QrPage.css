@@ -231,6 +231,16 @@
   color: #8c6628;
 }
 
+:root[data-color-mode="dark"] .qr-placeholder,
+:root.dark .qr-placeholder {
+  color: var(--ui-theme-ink, #fafafa);
+}
+
+:root[data-color-mode="dark"] .qr-icon-placeholder,
+:root.dark .qr-icon-placeholder {
+  color: var(--ui-theme-gold, #d8b875);
+}
+
 .qr-details {
   display: flex;
   flex-direction: column;

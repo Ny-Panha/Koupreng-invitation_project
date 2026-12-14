@@ -88,7 +88,7 @@ export default function AdminUserDetailPage() {
 
   const { data, loading, refreshing, error, reload } = useResource(load);
 
-  if (loading) return <Loading />;
+  if (loading) return <Loading layout="user-detail" />;
   if (!data) return <ErrorState onRetry={reload} />;
 
   const { user, invitations, userPayments = [], userLogs = [], subscriptions } = data;

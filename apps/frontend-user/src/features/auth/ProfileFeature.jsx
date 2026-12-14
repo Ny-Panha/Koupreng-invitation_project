@@ -217,7 +217,7 @@ export default function ProfilePage() {
       ? "បង្ហាញពាក្យសម្ងាត់"
       : "Show password";
 
-  if (loading) return <PageSkeleton label={t("loading")} />;
+  if (loading) return <PageSkeleton layout="profile" label={t("loading")} />;
 
   return (
     <AccountSettingsLayout active="profile"><section className="profile-page" aria-labelledby="profile-heading">

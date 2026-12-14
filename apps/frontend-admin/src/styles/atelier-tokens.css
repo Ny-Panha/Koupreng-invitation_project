@@ -214,6 +214,13 @@
   --ui-studio-on-accent: #FFFFFF;
   --ui-studio-focus: #176B58;
 
+  /* SILK OS Skeleton Loading */
+  --ui-skeleton-base: #E7EBEE;
+  --ui-skeleton-highlight: rgb(255 255 255 / 72%);
+  --ui-skeleton-surface: #FFFFFF;
+  --ui-skeleton-border: #E0E4E8;
+  --ui-skeleton-inset: #F1F3F5;
+
   /* Z-index layers */
   --ka-z-sticky: 20;
   --ka-z-header: 30;
@@ -338,6 +345,13 @@
   --ui-studio-accent: #77D4B1;
   --ui-studio-on-accent: #0A1B16;
   --ui-studio-focus: #77D4B1;
+
+  /* SILK OS Skeleton Loading (Obsidian & Emerald) */
+  --ui-skeleton-base: #1F2429;
+  --ui-skeleton-highlight: rgb(119 212 177 / 9%);
+  --ui-skeleton-surface: #14171A;
+  --ui-skeleton-border: #282F36;
+  --ui-skeleton-inset: #191D21;
 }
 
 @media (prefers-reduced-motion: reduce) {

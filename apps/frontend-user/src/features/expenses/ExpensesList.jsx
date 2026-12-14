@@ -54,7 +54,7 @@ export function ExpensesList() {
     if (loading && !backendInvitation) {
         return (
             <main className="exp-page">
-                <PageSkeleton layout="dashboard" />
+                <PageSkeleton layout="budget" />
             </main>
         );
     }

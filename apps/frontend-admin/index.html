@@ -20,15 +20,21 @@
   <link rel="preload" href="/fonts/reports/KantumruyPro.woff2" as="font" type="font/woff2" crossorigin />
   <script>
     try {
-      if (localStorage.getItem('theme') === 'dark' || ((localStorage.getItem('theme') === null || localStorage.getItem('theme') === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.classList.add('dark');
-        document.documentElement.dataset.colorMode = 'dark';
-      } else {
-        document.documentElement.classList.remove('dark');
-        document.documentElement.dataset.colorMode = 'light';
-      }
+      var savedTheme = localStorage.getItem('theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = savedTheme === 'dark' || (savedTheme === 'system' && prefersDark);
+      var mode = isDark ? 'dark' : 'light';
+      var root = document.documentElement;
+      root.classList.toggle('dark', isDark);
+      root.dataset.colorMode = mode;
+      root.dataset.theme = mode;
+      root.style.colorScheme = mode;
     } catch (_) {
-      document.documentElement.dataset.colorMode = 'light';
+      var fallbackRoot = document.documentElement;
+      fallbackRoot.classList.remove('dark');
+      fallbackRoot.dataset.colorMode = 'light';
+      fallbackRoot.dataset.theme = 'light';
+      fallbackRoot.style.colorScheme = 'light';
     }
   </script>
 </head>

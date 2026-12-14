@@ -252,7 +252,7 @@ export default function AdminSystemLogsPage() {
         </div>
 
         {loading ? (
-          <Loading />
+          <Loading layout="system-logs" rows={7} />
         ) : error && !data ? (
           <ErrorState onRetry={reload} />
         ) : logs.length === 0 ? (

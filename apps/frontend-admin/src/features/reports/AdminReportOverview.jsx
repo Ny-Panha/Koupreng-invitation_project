@@ -463,7 +463,7 @@ export default function AdminReportOverview() {
           </ActionButton>
         </div>
       )}
-      {definitions && !definition && (
+      {!loading && definitions && definitions.length > 0 && !definition && (
         <div role="alert">
           {text("unavailable")}
           <ActionButton onClick={() => chooseReport("executive")}>
@@ -472,7 +472,7 @@ export default function AdminReportOverview() {
         </div>
       )}
       {loading && !report && !error && (
-        <AdminSkeleton layout="dashboard" label={text("loadingReport")} />
+        <AdminSkeleton layout="reports" label={text("loadingReport")} />
       )}
       {report && (
         <>

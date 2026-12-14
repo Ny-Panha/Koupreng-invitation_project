@@ -253,9 +253,11 @@ export default function CommandPalette({
                 const Icon = cmd.icon || ArrowRight;
                 const selected = idx === activeIndex;
                 return (
-                  <li key={cmd.id} role="option" aria-selected={selected}>
+                  <li key={cmd.id} role="none">
                     <button
                       type="button"
+                      role="option"
+                      aria-selected={selected}
                       onMouseEnter={() => setActiveIndex(idx)}
                       onClick={() => execute(cmd)}
                       className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm cursor-pointer ${

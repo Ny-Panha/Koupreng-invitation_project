@@ -33,6 +33,11 @@
 .app-preferences.is-compact select { width: 64px; }
 .kp-mobile-preferences { display: none; }
 .app-route-loading { min-height: 100dvh; padding: 32px; background: var(--app-canvas); color: var(--app-ink); font: 500 16px/1.8 var(--font-sans); }
+:root[data-color-mode="dark"] body:has(.dash-wrapper, .kp-marketing-shell, .auth-shell, .k-loading-region:not([data-loading-layout="public"]), .k-modal-container, .checkout-theme-wrapper, .route-error-boundary),
+:root.dark body:has(.dash-wrapper, .kp-marketing-shell, .auth-shell, .k-loading-region:not([data-loading-layout="public"]), .k-modal-container, .checkout-theme-wrapper, .route-error-boundary) {
+  background: var(--ui-theme-canvas, #090909);
+  color: var(--ui-theme-ink, #fafafa);
+}
 
 /* One management vocabulary for all event modules and account pages. */
 .dash-wrapper, .dash-wrapper .workspace-page, .dash-wrapper .event-workspace,

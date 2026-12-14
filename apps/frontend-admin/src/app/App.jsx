@@ -1,4 +1,4 @@
-import { AdminSkeleton } from '../shared/ui/AdminSkeleton';
+import AdminRouteSkeleton from '../shared/ui/AdminRouteSkeleton';
 import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider, QueryProvider, AdminLanguageProvider, useAdminLanguage } from "./providers";
@@ -67,7 +67,7 @@ export default function App() {
         <AdminLanguageProvider>
           <BrowserRouter>
             <AdminTitleAndFocus />
-            <Suspense fallback={<AdminSkeleton />}>
+            <Suspense fallback={<AdminRouteSkeleton outer />}>
             <Routes>
               <Route path="/telegram/admin" element={<TelegramPage />} />
               {ENABLE_DEV_GALLERY && DesignGalleryPage && (

@@ -12,7 +12,7 @@ export default function RequireAuth({ children }) {
   const location = useLocation();
 
   if (isLoading) {
-    return <PageSkeleton label={uiCopy("កំពុងពិនិត្យការចូលគណនី…", "Checking your session…")} />;
+    return <PageSkeleton layout="shell" label={uiCopy("កំពុងពិនិត្យការចូលគណនី…", "Checking your session…")} />;
   }
 
   if (authStatus === "error") {

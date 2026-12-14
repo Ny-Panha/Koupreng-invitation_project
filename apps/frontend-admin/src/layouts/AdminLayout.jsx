@@ -1,4 +1,4 @@
-import { AdminSkeleton } from "../shared/ui/AdminSkeleton";
+import AdminRouteSkeleton from "../shared/ui/AdminRouteSkeleton";
 import { Suspense, useState, useEffect, useCallback } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { CalendarHeart, CreditCard, LayoutDashboard, Menu, Moon, Search, Settings2, Sun, Users } from "lucide-react";
@@ -90,8 +90,11 @@ export default function AdminLayout() {
 
   useEffect(() => {
     const root = document.documentElement;
+    const mode = isDark ? 'dark' : 'light';
     root.classList.toggle('dark', isDark);
-    root.dataset.colorMode = isDark ? 'dark' : 'light';
+    root.dataset.colorMode = mode;
+    root.dataset.theme = mode;
+    root.style.colorScheme = mode;
     persistPreference('theme', theme);
   }, [isDark, theme]);
 
@@ -224,7 +227,7 @@ export default function AdminLayout() {
         </div>
 
         <div key={location.pathname} className="min-w-0 ka-page-enter">
-          <Suspense fallback={<AdminSkeleton />}>
+          <Suspense fallback={<AdminRouteSkeleton />}>
             <Outlet />
           </Suspense>
         </div>

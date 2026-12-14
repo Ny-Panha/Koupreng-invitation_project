@@ -127,9 +127,14 @@
 
 .kr-workbench-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   gap: 14px;
   align-content: start;
+}
+
+.kr-workbench > .kr-workbench-body:only-child {
+  grid-column: 1 / -1;
 }
 
 .kr-nav {
@@ -456,8 +461,8 @@
   height: 18px;
   padding: 0 0.32rem;
   border-radius: 999px;
-  background: var(--report-gold);
-  color: #fff;
+  background: var(--ui-theme-action);
+  color: var(--ui-theme-on-action);
   font-size: 0.7rem;
   font-weight: 700;
 }
