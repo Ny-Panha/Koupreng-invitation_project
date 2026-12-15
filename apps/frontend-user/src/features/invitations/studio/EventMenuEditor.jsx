@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, Search, Trash2, UtensilsCrossed, Check } from 'lucide-react';
 import { generateSecureUuid } from '@/shared/utils/uuid';
 import {
   DIETARY_LABELS,
   MENU_CATEGORIES,
   MENU_MEAL_PERIODS,
+  WEDDING_MENU_DAYS,
+  weddingMenuDay,
   normalizeEventMenu,
 } from '../../templates/shared/menu/menuModel';
 import {
@@ -13,13 +15,14 @@ import {
   getFoodIconMeta,
 } from '../../templates/shared/menu/foodIconCatalog';
 import { FoodDrinkIcon } from '../../templates/shared/menu/foodIcons';
+import { mediaService } from '../api/mediaApi';
 import { feedback } from '@/shared/feedback/feedback';
 import './EventMenuEditor.css';
 
 const createEmptyItem = () => ({
   id: generateSecureUuid(),
   category: 'cambodian',
-  mealPeriod: 'day2-reception',
+  mealPeriod: 'all',
   iconKey: 'fish-amok',
   nameKm: '',
   nameEn: '',
@@ -31,12 +34,17 @@ const createEmptyItem = () => ({
   enabled: true,
 });
 
-export default function EventMenuEditor({ value, onChange, english }) {
+export default function EventMenuEditor({ value, onChange, english, invitationId, wedding = true }) {
   const menu = useMemo(() => normalizeEventMenu(value), [value]);
   const [pickerItemId, setPickerItemId] = useState(null);
   const [iconQuery, setIconQuery] = useState('');
   const [iconCategory, setIconCategory] = useState('all');
+  const [uploading, setUploading] = useState(null);
+  const [uploadError, setUploadError] = useState('');
+  const currentMenu = useRef(menu);
+  useEffect(() => { currentMenu.current = menu; }, [menu]);
 
+  const canUploadPhoto = /^[1-9]\d*$/.test(String(invitationId || ''));
   const copy = (km, en) => (english ? en : km);
 
   const commit = (patch) => {
@@ -48,6 +56,25 @@ export default function EventMenuEditor({ value, onChange, english }) {
       items: menu.items.map((item) => (item.id === itemId ? { ...item, ...patch } : item)),
     });
   };
+
+  async function uploadItemPhoto(event, itemId) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || !canUploadPhoto || uploading) return;
+    setUploading({ id: itemId, progress: 0 });
+    setUploadError('');
+    try {
+      const result = await mediaService.uploadMenuImage(invitationId, file, progress => {
+        if (progress.total) setUploading({ id: itemId, progress: Math.round(progress.loaded / progress.total * 100) });
+      });
+      if (!result?.fileUrl) throw new Error(copy('មិនអាចបង្ហោះរូបភាពបានទេ។', 'The photo could not be uploaded.'));
+      onChange({ ...currentMenu.current, items: currentMenu.current.items.map(item => item.id === itemId ? { ...item, imageUrl: result.fileUrl } : item) });
+    } catch (error) {
+      setUploadError(error.message);
+    } finally {
+      setUploading(null);
+    }
+  }
 
   const moveItem = (index, delta) => {
     const next = [...menu.items];
@@ -245,13 +272,13 @@ export default function EventMenuEditor({ value, onChange, english }) {
                       </label>
 
                       <label className="pe-label studio-menu-category-select">
-                        <span>{copy('ពេលអាហារ', 'Meal period')}</span>
+                        <span>{wedding ? copy('ថ្ងៃនៃកម្មវិធី', 'Wedding day') : copy('ពេលអាហារ', 'Meal period')}</span>
                         <select
                           className="pe-input"
-                          value={item.mealPeriod || 'all'}
-                          onChange={(e) => updateItem(item.id, { mealPeriod: e.target.value })}
+                          value={wedding ? weddingMenuDay(item) : item.mealPeriod || 'all'}
+                          onChange={(e) => updateItem(item.id, wedding ? { day: e.target.value } : { mealPeriod: e.target.value })}
                         >
-                          {MENU_MEAL_PERIODS.map((period) => (
+                          {(wedding ? [...WEDDING_MENU_DAYS, { id: 'all', km: 'ទាំងពីរថ្ងៃ', en: 'Both days' }] : MENU_MEAL_PERIODS).map((period) => (
                             <option key={period.id} value={period.id}>
                               {english ? period.en : period.km}
                             </option>
@@ -416,6 +443,13 @@ export default function EventMenuEditor({ value, onChange, english }) {
                       </label>
                     </div>
 
+                    {wedding && canUploadPhoto && <label className="pe-label">
+                      {copy('បង្ហោះរូបម្ហូប', 'Upload dish photo')}
+                      <input type="file" accept="image/jpeg,image/png,image/webp" disabled={Boolean(uploading)}
+                        onChange={event => void uploadItemPhoto(event, item.id)} />
+                      {uploading?.id === item.id && <progress max={100} value={uploading.progress} />}
+                    </label>}
+                    {uploadError && uploading?.id == null && idx === 0 && <p role="alert">{uploadError}</p>}
                     <div className="studio-menu-item-footer">
                       <div className="studio-menu-tags">
                         {DIETARY_LABELS.map((tag) => {

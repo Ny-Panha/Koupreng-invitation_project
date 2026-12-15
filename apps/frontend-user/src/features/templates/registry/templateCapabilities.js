@@ -21,14 +21,14 @@ export function templateCapabilities(template = {}) {
     coverStyles: true, dateStyles: true, programStyles: true,
     party: false, faq: false, dressCode: false, story: false, couplePhoto: true, schedule: true, programDays: true,
     countdown: true, saveTheDate: true, calendar: true, sectionOrdering: true,
-    wishes: true, memories: true, guestQr: true, menu: true, closing: true,
+    wishes: true, memories: true, menu: true, closing: true,
   };
   if (renderer === templateRegistry['royal-garden-cinematic']) return {
     programStyles: true,
     cinematicIntro: true, familyLayout: true, monogram: true, illustratedMap: true, khqr: true, appearance: true, typography: true,
     party: false, faq: false, dressCode: true, story: false, couplePhoto: false, schedule: true, programDays: true,
     countdown: true, saveTheDate: true, calendar: true, sectionOrdering: true,
-    wishes: true, memories: true, guestQr: true, menu: true, closing: true,
+    wishes: true, memories: true, menu: true, closing: true,
   };
   const withoutStory = ['the-digital-yes-wedding', 'emerald-canva-luxe-wedding', 'bliss-editorial-wedding', 'template-boilerplate'].map(code => templateRegistry[code]);
   const noStory = renderer ? withoutStory.includes(renderer) : /digital-yes|emerald|bliss|boilerplate|custom-starter|gold_luxury/.test(key);
@@ -42,5 +42,5 @@ export function templateCapabilities(template = {}) {
   const isWeddingTemplate = !noSchedule && key !== 'event-essential';
   return { dateStyles: sharedStyles && !noSchedule, programStyles: sharedStyles && !noSchedule, familyLayout, monogram: familyLayout && key !== 'event-essential', illustratedMap: !noSchedule, appearance, typography, party, faq: detailedGuestSections, dressCode: detailedGuestSections, story: !noStory, schedule: !noSchedule, programDays: !noSchedule, countdown: !noSchedule,
     saveTheDate: !noSchedule, calendar: !noSchedule, sectionOrdering: renderer === templateRegistry['silk-heritage'],
-    khqr: isWeddingTemplate, wishes: isWeddingTemplate, memories: isWeddingTemplate, guestQr: isWeddingTemplate, menu: isWeddingTemplate, closing: true };
+    khqr: isWeddingTemplate, wishes: isWeddingTemplate, memories: isWeddingTemplate, menu: isWeddingTemplate, closing: true };
 }

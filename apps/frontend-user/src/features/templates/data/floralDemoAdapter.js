@@ -4,7 +4,6 @@ import {
   DEMO_DATES,
   DEMO_EVENT_MENU_V1,
   DEMO_GIFT_ACCOUNTS,
-  DEMO_MEMORIES_ALBUMS,
   DEMO_PROGRAM_DAYS,
   DEMO_PROGRAM_SCHEDULE,
   DEMO_VENUE,
@@ -32,6 +31,7 @@ export function floralDemoFromCelestial(source) {
     venueName: source.venueNameEn || DEMO_VENUE.nameEn, venueAddress: source.venueAddressEn || DEMO_VENUE.addressEn,
   };
   return { ...artwork, ...km,
+    enabledSections: { ...artwork.enabledSections, gift: true },
     groom: source.groom || DEMO_COUPLE.groomKm,
     bride: source.bride || DEMO_COUPLE.brideKm,
     groomEn: source.groomEn || DEMO_COUPLE.groomEn,
@@ -53,7 +53,6 @@ export function floralDemoFromCelestial(source) {
     gift: source.gift?.length ? structuredClone(source.gift) : DEMO_GIFT_ACCOUNTS,
     giftNote: source.giftNote,
     demoWishes: source.demoWishes || DEMO_WISHES,
-    demoMemoriesAlbums: source.demoMemoriesAlbums || DEMO_MEMORIES_ALBUMS,
     contact: source.contact ? structuredClone(source.contact) : undefined,
     thankYouTitleEn: source.thankYouTitleEn,
     thankYouTextEn: source.thankYouTextEn,

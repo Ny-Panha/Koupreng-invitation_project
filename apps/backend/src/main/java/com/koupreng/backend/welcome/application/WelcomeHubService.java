@@ -277,7 +277,7 @@ public class WelcomeHubService {
             for (JsonNode item : menu.path("items")) {
                 if (item.path("enabled").asBoolean(true)
                         && !(item.path("nameKm").asText("").isBlank() && item.path("nameEn").asText("").isBlank())) {
-                    copyFields(item, items.addObject(), "id", "category", "mealPeriod", "iconKey", "nameKm", "nameEn",
+                    copyFields(item, items.addObject(), "id", "category", "day", "mealPeriod", "iconKey", "nameKm", "nameEn",
                             "descriptionKm", "descriptionEn", "dietaryTags", "allergens", "imageUrl");
                 }
             }
@@ -322,7 +322,8 @@ public class WelcomeHubService {
     private ObjectNode publicAgendaItem(JsonNode source) {
         ObjectNode item = objectMapper.createObjectNode();
         copyFields(source, item, "id", "date", "day", "dayId", "dayTitle", "time", "timeText", "startTime",
-                "endTime", "title", "titleKm", "titleEn", "name", "label", "enabled", "period", "iconKey");
+                "endTime", "title", "titleKm", "titleEn", "name", "label", "enabled", "period", "iconKey",
+                "description", "descriptionKm", "descriptionEn", "location", "locationKm", "locationEn", "imageUrl");
         return item;
     }
 
@@ -716,6 +717,20 @@ public class WelcomeHubService {
     public EventWelcomeQr getConfigOptional(UserInvitation event) {
         if (event == null || event.getId() == null) return null;
         return welcomeQrRepository.findById(event.getId()).orElse(null);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean allowsInvitationMemories(UserInvitation event) {
+        EventWelcomeQr config = getConfigOptional(event);
+        if (config != null && !config.isMemoriesEnabled()) return false;
+        JsonNode sections = parseSectionsNode(event.getEnabledSections());
+        JsonNode content = parseSectionsNode(event.getContentJson());
+        JsonNode section = sections == null ? null : sections.get("memories");
+        JsonNode contentSection = content == null ? null : content.path("enabledSections").get("memories");
+        if (section != null && section.isBoolean() && !section.asBoolean()) return false;
+        if (contentSection != null && contentSection.isBoolean() && !contentSection.asBoolean()) return false;
+        return (section != null && section.isBoolean() && section.asBoolean())
+                || (contentSection != null && contentSection.isBoolean() && contentSection.asBoolean());
     }
 
     private EventWelcomeQr getOrCreateConfig(UserInvitation event) {

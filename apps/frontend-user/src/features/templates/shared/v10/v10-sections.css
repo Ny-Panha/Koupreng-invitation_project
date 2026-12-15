@@ -594,3 +594,124 @@
     transition: none;
   }
 }
+
+/* Ceremonial gifts and credits use the same authored palette as the guest companion. */
+.kp-demo-gift,
+.kp-v10-closing[data-ceremony] {
+  box-sizing: border-box;
+  width: min(100%, 760px);
+  margin-inline: auto;
+  color: var(--ceremony-ink);
+  background: var(--ceremony-paper);
+  border: 1px solid var(--ceremony-line);
+  border-radius: var(--ceremony-frame);
+  font-family: 'Kantumruy Pro', 'Noto Sans Khmer', system-ui, sans-serif;
+  text-align: center;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.kp-demo-gift {
+  padding: clamp(2rem, 6vw, 4rem) 1rem 1.5rem;
+  margin-block: 1.5rem;
+}
+
+.kp-demo-gift h2,
+.kp-v10-closing[data-ceremony] .kp-v10-closing-title {
+  margin: 0;
+  color: var(--ceremony-accent);
+  font-family: 'Koupreng Khmer Serif', 'Kantumruy Pro', Georgia, serif;
+  font-size: clamp(1.25rem, 4vw, 2.2rem);
+  line-height: 1.65;
+  letter-spacing: normal;
+  text-wrap: balance;
+}
+
+.kp-demo-gift:is(:lang(en)) h2,
+.kp-v10-closing[data-ceremony]:lang(en) .kp-v10-closing-title {
+  font-family: 'Koupreng English Serif', Georgia, serif;
+  line-height: 1.2;
+}
+
+.kp-demo-gift-note {
+  display: grid;
+  justify-items: center;
+  gap: .4rem;
+  margin: .75rem auto 1.25rem;
+  font-size: .875rem;
+  line-height: 1.75;
+}
+
+.kp-demo-gift-note strong {
+  border: 1px solid var(--ceremony-accent);
+  color: var(--ceremony-accent);
+  padding: .15rem .55rem;
+}
+
+.kp-demo-gift-code {
+  width: min(100%, 255px);
+  margin-inline: auto;
+  padding: .65rem;
+  background: #fff;
+}
+
+.kp-demo-gift-code img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+}
+
+.kp-demo-gift-test-code {
+  padding: 1.5rem;
+  width: fit-content;
+}
+
+.kp-demo-gift-test-code svg { display: block; max-width: 100%; height: auto; }
+
+.kp-v10-closing[data-ceremony] {
+  --kp-v10-accent: var(--ceremony-accent);
+  --kp-v10-ink: var(--ceremony-ink);
+  --kp-v10-muted: var(--ceremony-ink);
+  --kp-v10-border: var(--ceremony-line);
+  --kp-v10-surface: transparent;
+  --kp-closing-ink: var(--ceremony-ink);
+  --kp-closing-accent: var(--ceremony-accent);
+  --kp-closing-border: var(--ceremony-line);
+  margin-block: 0;
+  padding: clamp(1.5rem, 5vw, 3.5rem) clamp(.75rem, 4vw, 2.5rem);
+}
+
+.kp-v10-closing[data-ceremony] .kp-v10-closing-frame {
+  padding: clamp(1.2rem, 4vw, 2.75rem) .7rem;
+  background: transparent;
+  background-image: var(--ceremony-ornament);
+  background-position: center top;
+  background-repeat: no-repeat;
+  background-size: clamp(3.5rem, 9%, 6rem) auto;
+  border: 0;
+  box-shadow: none;
+}
+
+.kp-v10-closing[data-ceremony] .kp-v10-closing-brand img { width: clamp(5rem, 18vw, 8rem); height: auto; margin-inline: auto; }
+.kp-v10-closing[data-ceremony] .kp-v10-closing-socials a { color: #fff; min-width: 44px; min-height: 44px; border-radius: 50%; }
+.kp-v10-closing[data-ceremony] .kp-v10-closing-copyright { color: var(--kp-closing-ink); opacity: 1; }
+.kp-v10-closing[data-ceremony] .kp-v10-closing-message { max-width: 36rem; font-size: 1rem; line-height: 1.9; }
+.kp-v10-section:lang(km) :is(h2, p, blockquote, button, input) { letter-spacing: normal; line-height: 1.8; }
+.kp-v10-wishes-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.kp-v10-wish-card blockquote { font-family: 'Kantumruy Pro', 'Noto Sans Khmer', sans-serif; font-style: normal; font-size: 1rem; }
+/* Existing OFL script and Latin subsets, loaded only when the closing or companion uses them. */
+@font-face {
+  font-family: "Koupreng Khmer Serif";
+  src: url("/fonts/creative/noto-serif-khmer-khmer.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+1780-17FF, U+19E0-19FF;
+}
+@font-face {
+  font-family: "Koupreng English Serif";
+  src: url("/fonts/creative/cormorant-garamond-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}

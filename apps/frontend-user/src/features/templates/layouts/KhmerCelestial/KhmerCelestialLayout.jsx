@@ -1,7 +1,6 @@
 import InvitationMenuSection from "../../shared/menu/InvitationMenuSection";
 import {
   MandatoryClosingSection,
-  TemplateGuestQrAccessSection,
   TemplateMemoriesSection,
   TemplateWishesSection,
 } from "../../shared/v10";
@@ -638,11 +637,7 @@ export default function KhmerCelestialLayout({
           </section>
         ) : null}
 
-        {sectionEnabled("gift") && gift.length ? (
-          <div className="kc-gift" data-kc-section="gift">
-            <TemplateGift content={content} />
-          </div>
-        ) : null}
+
 
         {sectionEnabled("faq") && faq.length ? (
           <section className="kc-section kc-faq" data-tx-section="faq" aria-labelledby="kc-faq-title">
@@ -674,33 +669,23 @@ export default function KhmerCelestialLayout({
           </>
         ) : null}
 
+          <TemplateMemoriesSection content={content} english={languageMode === "en"} theme="dark" variant="celestial" />
+
+        {sectionEnabled("gift") && gift.length ? (
+          <div className="kc-gift" data-kc-section="gift">
+            <TemplateGift content={content} />
+          </div>
+        ) : null}
+
         <div className="kc-shell">
           <TemplateWishesSection content={content} english={languageMode === "en"} theme="dark" variant="celestial" rsvpAnchor=".kc-rsvp" />
-          <TemplateGuestQrAccessSection content={content} english={languageMode === "en"} theme="dark" variant="celestial" />
-          <TemplateMemoriesSection content={content} english={languageMode === "en"} theme="dark" variant="celestial" />
         </div>
 
-        <section className="kc-section kc-closing" aria-label="Closing messages">
-          <CelestialLiveGarden className="kc-closing__garden" variant="closing" />
-          <img className="kc-closing__botanical" src={KHMER_CELESTIAL_ASSETS.botanicalFrame} alt="" aria-hidden="true" width="999" height="1575" loading="lazy" decoding="async" />
-          <div className="kc-shell kc-shell--narrow kc-closing__inner">
-            {(!content.hasHostContent || Boolean(content.thankYouText)) && <CelestialReveal as="article" className="kc-closing__note">
-              <Flower2 aria-hidden="true" />
-              <h2>{content.thankYouTitle || (languageMode === "en" ? "Thank you" : "សេចក្តីថ្លែងអំណរគុណ")}</h2>
-              <p>{content.thankYouText ?? content.wish?.message ?? "វត្តមាន និងពរជ័យរបស់លោកអ្នក គឺជាអំណោយដ៏មានតម្លៃសម្រាប់យើងខ្ញុំ។"}</p>
-            </CelestialReveal>}
-            {(!content.hasHostContent || Boolean(content.apologyText)) && <CelestialReveal as="article" className="kc-closing__note kc-closing__note--apology" delay={0.08}>
-              <HandHeart aria-hidden="true" />
-              <h2>{content.apologyTitle || (languageMode === "en" ? "Our apologies" : "លិខិតសូមអភ័យទោស")}</h2>
-              <p>{content.apologyText ?? "យើងខ្ញុំសូមអភ័យទោសក្នុងករណីពុំបានជូនសំបុត្រអញ្ជើញដោយផ្ទាល់ និងសូមគោរពអញ្ជើញលោកអ្នកចូលរួមដោយមេត្រីភាព។"}</p>
-            </CelestialReveal>}
-          </div>
-        </section>
 
         <footer className="kc-footer">
           <img className="kc-footer__botanical" src={KHMER_CELESTIAL_ASSETS.botanicalFrame} alt="" aria-hidden="true" width="999" height="1575" loading="lazy" decoding="async" />
           <CelestialReveal>
-            <MandatoryClosingSection content={content} english={languageMode === "en"} theme="dark" variant="celestial" />
+            <MandatoryClosingSection content={content} english={languageMode === "en"} theme="dark" variant="celestial" showApology />
           </CelestialReveal>
         </footer>
 

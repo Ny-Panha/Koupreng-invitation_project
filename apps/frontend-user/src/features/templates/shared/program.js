@@ -17,11 +17,13 @@ export function programDate(item, master = '') {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
 }
 
-export function normalizeProgram(value) {
+export function normalizeProgram(value, withDetails = false) {
   return Array.isArray(value) ? value.filter(s => s && typeof s === 'object' && !Array.isArray(s)).map((s, i) => {
     const clean = { ...s };
-    delete clean.location; delete clean.locationEn; delete clean.locationKm;
-    delete clean.description; delete clean.descriptionEn; delete clean.descriptionKm; delete clean.desc;
+    if (!withDetails) {
+      delete clean.location; delete clean.locationEn; delete clean.locationKm;
+      delete clean.description; delete clean.descriptionEn; delete clean.descriptionKm; delete clean.desc;
+    }
     return {
       ...clean,
       id: s.id || `schedule-${i}`,
@@ -40,10 +42,10 @@ export function legacyProgram(days) {
   })));
 }
 
-export function groupProgram(value, master = '', metadata = []) {
+export function groupProgram(value, master = '', metadata = [], withDetails = false) {
   const sources = (Array.isArray(metadata) ? metadata : []).filter(day => day && typeof day === 'object' && !Array.isArray(day));
   const days = sources.map((day, index) => ({ ...day, id: day.id || `legacy-day-${index + 1}`, day: day.day || index + 1, items: [] }));
-  const rows = Array.isArray(value) ? normalizeProgram(value) : sources.flatMap((day, index) => normalizeProgram(day.items).map(row => ({ ...row, dayId: days[index].id })));
+  const rows = Array.isArray(value) ? normalizeProgram(value, withDetails) : sources.flatMap((day, index) => normalizeProgram(day.items, withDetails).map(row => ({ ...row, dayId: days[index].id })));
   for (const row of rows) {
     const titleHash = Array.from(String(row.dayTitle || '')).reduce((hash, char) => Math.imul(hash ^ char.codePointAt(0), 16777619), 2166136261) >>> 0;
     const id = row.dayId || days.slice(0, sources.length).find(day => day.day === (row.day || 1))?.id || `legacy-${row.day || 1}-${row.date || ''}-${titleHash.toString(16)}`;
@@ -67,9 +69,9 @@ export function serializeProgramDays(days) {
 
 // The calendar, timeline and ceremony export share this public projection.
 // Filtering never mutates the editable records or changes their array order.
-export function visibleProgramDays(content = {}) {
+export function visibleProgramDays(content = {}, withDetails = false) {
   if (content.showSchedule === false || content.enabledSections?.schedule === false) return [];
-  return groupProgram(content.schedule, content.eventDate || content.machineEventDate || content.targetDate, content.programDays)
+  return groupProgram(content.schedule, content.eventDate || content.machineEventDate || content.targetDate, content.programDays, withDetails)
     .filter(day => day.enabled !== false)
     .map(day => ({ ...day, items: day.items.filter(item => item.enabled !== false) }))
     .filter(day => day.items.length);

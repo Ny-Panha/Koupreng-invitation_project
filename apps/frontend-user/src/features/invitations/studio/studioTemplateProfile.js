@@ -28,7 +28,7 @@ export function getStudioTemplateProfile(template, { eventType = 'WEDDING', lang
     const features = { cover: types.has("HERO_COVER") || types.has("ORNATE_COVER") || types.has("CUSTOM_IMAGE"), schedule: types.has("SCHEDULE"),
       venue: types.has("MAP"), gallery: types.has("GALLERY"), khqr: types.has("BANK_QR"), countdown: types.has("COUNTDOWN"),
       family: eventType === "WEDDING" && types.has("FAMILY"), story: types.has("STORY"), dressCode: types.has("DRESS_CODE"),
-      wishes: true, memories: true, guestQr: true, menu: true, closing: true };
+      wishes: true, memories: true, menu: true, closing: true };
     const botanicalMusic = resolution.creative.opening?.style === "botanical-cinematic" &&
       components.some(node => node.type === "ORNATE_COVER" && node.props.scalloped);
     const palace = resolution.creative.opening?.style === "palace-editorial";
@@ -105,7 +105,6 @@ export function studioEnabledSections(form, profile) {
     menu: authored.menu !== false,
     wishes: authored.wishes !== false,
     memories: authored.memories !== false,
-    guestQr: authored.guestQr !== false,
     closing: true,
     music: supports('music') && form.musicTrackId !== 'none' && Boolean(form.musicUrl || profile.botanicalMusic || profile.palaceMusic),
   };

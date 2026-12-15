@@ -296,7 +296,7 @@ describe('KOUPRENG V6.1 Studio & Guest Experience', () => {
     expect(await screen.findByText(/ជូនពរគូស្វាមីភរិយាថ្មី/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: /កន្លែងអង្គុយ/ }));
 
-    const input = screen.getByRole('combobox');
+    const input = screen.getByRole('searchbox');
     fireEvent.change(input, { target: { value: 'រ៉ា' } });
 
     expect(await screen.findByText('សុខ រ៉ាណា', {}, { timeout: 2500 })).toBeInTheDocument();
@@ -369,7 +369,7 @@ describe('KOUPRENG V6.1 Studio & Guest Experience', () => {
     );
 
     expect(await screen.findByText('Dara & Sokha Wedding')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('tab', { name: /Food & Drinks/i }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Menu' }));
     expect(await screen.findByText('Fish Amok')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: /Memories/i }));
     expect(await screen.findByRole('button', { name: 'Morning arrival' })).toBeInTheDocument();

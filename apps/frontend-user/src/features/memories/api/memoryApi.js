@@ -5,8 +5,18 @@ export const memoryApi = {
   listOwner: (invitationId, params = { page: 0, size: 24 }) =>
     api.get(`/v1/invitations/${invitationId}/memories${toQuery(params)}`).then(unwrap),
 
-  uploadOwner: (invitationId, formData) =>
-    api.post(`/v1/invitations/${invitationId}/memories`, formData).then(unwrap),
+  uploadOwner: (invitationId, formData, onUploadProgress) =>
+    api.post(`/v1/invitations/${invitationId}/memories`, formData, { onUploadProgress }).then(unwrap),
+
+  updateMetadata: (invitationId, memoryId, payload) =>
+    api.patch(`/v1/invitations/${invitationId}/memories/${memoryId}`, payload),
+
+  listInvitation: (slug, access, page = 0) =>
+    api.get(`/v1/public/invitations/${encodeURIComponent(slug)}/memories${toQuery({ ...access, page })}`,
+      { skipAuth: true, suppressAuthRedirect: true }).then(unwrap),
+
+  invitationContentUrl: (slug, memoryId, access) =>
+    `/api/v1/public/invitations/${encodeURIComponent(slug)}/memories/${encodeURIComponent(memoryId)}/content${toQuery(access)}`,
 
   moderate: (invitationId, memoryId, status) =>
     api

@@ -1,8 +1,9 @@
+import DemoWeddingGift from '../shared/v10/DemoWeddingGift';
+import { useWeddingDemoVariant } from '../shared/v10/weddingDemoContext';
 import InvitationLightbox from "../shared/Gallery/InvitationLightbox";
 import InvitationMenuSection from "../shared/menu/InvitationMenuSection";
 import {
   MandatoryClosingSection,
-  TemplateGuestQrAccessSection,
   TemplateMemoriesSection,
   TemplateWishesSection,
 } from "../shared/v10";
@@ -13,7 +14,6 @@ import IllustratedMap from '@/features/templates/shared/IllustratedMap';
 import { safeDirections, safeImageUrl } from '../shared/invitationFeatures';
 import SaveTheDate from '../shared/SaveTheDate';
 import KhmerLunarDate from '../shared/KhmerLunarDate';
-import AuthoredClosing from '../shared/AuthoredClosing';
 import AuthoredFamilies from '../shared/AuthoredFamilies';
 import { authoredHeadingStyle } from '../shared/templateTypography';
 import ProgramTimeline from '../shared/ProgramTimeline';
@@ -125,6 +125,7 @@ export default function BlissEditorialLayout({
       ? `https://maps.google.com/?q=${encodeURIComponent(`${venue.name || ""} ${venue.address || ""}`.trim())}`
       : ""
   );
+  const demoGift = useWeddingDemoVariant();
   const safeQrUrl = safeImageUrl(effectiveContent.bankAccount?.qrUrl);
   const giftEntries = Array.isArray(effectiveContent.gift) ? effectiveContent.gift.filter((item) => item && (item.account || item.number || item.qrUrl || item.qrValue)) : [];
   const hasBankGift = Boolean(effectiveContent.bankAccount?.accountNumber || effectiveContent.bankAccount?.qrUrl || giftEntries.length > 0);
@@ -145,7 +146,7 @@ export default function BlissEditorialLayout({
           {isEnabled("gallery") && galleryImages.length > 0 && <a href="#editorial-spread" className="bliss-header-link"><InvitationLabel value={"កម្រងរូបភាព"} /></a>}
           {isEnabled("dressCode") && <a href="#editorial-dress" className="bliss-header-link">Dress Code</a>}
           {isEnabled("map") && (venue.name || venue.address || mapsHref || !effectiveContent.hasHostContent) && <a href="#editorial-venue" className="bliss-header-link"><InvitationLabel value={"ទីតាំង"} /></a>}
-          {isEnabled("gift") && hasBankGift && <a href="#editorial-gift" className="bliss-header-link"><InvitationLabel value={"ចំណងដៃ"} /></a>}
+          {isEnabled("gift") && (demoGift || hasBankGift) && <a href={demoGift ? "#kp-demo-gift" : "#editorial-gift"} className="bliss-header-link"><InvitationLabel value={"ចំណងដៃ"} /></a>}
           {isEnabled("faq") && faqList.length > 0 && <a href="#editorial-faq" className="bliss-header-link">FAQ</a>}
           {isEnabled("rsvp") && (
             <button type="button" className="bliss-rsvp-trigger" onClick={() => setDrawerOpen(true)}>
@@ -298,7 +299,50 @@ export default function BlissEditorialLayout({
       )}
 
       {/* Gift / KHQR Section */}
-      {isEnabled("gift") && hasBankGift && (
+
+
+      {/* FAQ Section */}
+      {isEnabled("faq") && faqList.length > 0 && (
+        <section id="editorial-faq" className="bliss-section" style={{ borderTop: "1px solid var(--bliss-border)" }}>
+          <div className="bliss-section-heading">
+            <p className="bliss-kicker">Q &amp; A</p>
+            <h2 className="bliss-title"><InvitationLabel value={"សំណួរដែលសួរញឹកញាប់"} /></h2>
+          </div>
+          <div style={{ maxWidth: "650px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "1rem" }}>
+            {faqList.map((item) => (
+              <details
+                key={item.id || item.q}
+                style={{
+                  borderBottom: "1px solid var(--bliss-border)",
+                  paddingBottom: "1rem",
+                }}
+              >
+                <summary style={{ fontWeight: "600", color: "var(--bliss-charcoal)", cursor: "pointer", fontSize: "0.95rem", minHeight: "44px", display: "flex", alignItems: "center" }}>
+                  {item.q}
+                </summary>
+                <p style={{ marginTop: "0.75rem", fontSize: "0.85rem", color: "#59514B", lineHeight: "1.7" }}>
+                  {item.a}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {isEnabled("rsvp") && (
+        <InvitationMenuSection
+          content={effectiveContent}
+          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
+        />
+      )}
+
+      <div style={{ maxWidth: "780px", margin: "0 auto", padding: "0 1.25rem 2.5rem" }}>
+        <TemplateMemoriesSection
+          content={effectiveContent}
+          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
+          variant="bliss"
+        />
+      {isEnabled("gift") && demoGift && !effectiveContent.hasHostContent ? <DemoWeddingGift variant={demoGift} english={String(effectiveContent.languageMode).toLowerCase() === "en"} /> : isEnabled("gift") && hasBankGift && (
         <section id="editorial-gift" className="bliss-section" style={{ textAlign: "center", borderTop: "1px solid var(--bliss-border)" }}>
           <div className="bliss-section-heading">
             <p className="bliss-kicker">Wedding Gift</p>
@@ -347,54 +391,7 @@ export default function BlissEditorialLayout({
           </div>
         </section>
       )}
-
-      {/* FAQ Section */}
-      {isEnabled("faq") && faqList.length > 0 && (
-        <section id="editorial-faq" className="bliss-section" style={{ borderTop: "1px solid var(--bliss-border)" }}>
-          <div className="bliss-section-heading">
-            <p className="bliss-kicker">Q &amp; A</p>
-            <h2 className="bliss-title"><InvitationLabel value={"សំណួរដែលសួរញឹកញាប់"} /></h2>
-          </div>
-          <div style={{ maxWidth: "650px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "1rem" }}>
-            {faqList.map((item) => (
-              <details
-                key={item.id || item.q}
-                style={{
-                  borderBottom: "1px solid var(--bliss-border)",
-                  paddingBottom: "1rem",
-                }}
-              >
-                <summary style={{ fontWeight: "600", color: "var(--bliss-charcoal)", cursor: "pointer", fontSize: "0.95rem", minHeight: "44px", display: "flex", alignItems: "center" }}>
-                  {item.q}
-                </summary>
-                <p style={{ marginTop: "0.75rem", fontSize: "0.85rem", color: "#59514B", lineHeight: "1.7" }}>
-                  {item.a}
-                </p>
-              </details>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {isEnabled("rsvp") && (
-        <InvitationMenuSection
-          content={effectiveContent}
-          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
-        />
-      )}
-
-      <div style={{ maxWidth: "780px", margin: "0 auto", padding: "0 1.25rem 2.5rem" }}>
         <TemplateWishesSection
-          content={effectiveContent}
-          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
-          variant="bliss"
-        />
-        <TemplateGuestQrAccessSection
-          content={effectiveContent}
-          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
-          variant="bliss"
-        />
-        <TemplateMemoriesSection
           content={effectiveContent}
           english={String(effectiveContent.languageMode).toLowerCase() === "en"}
           variant="bliss"
@@ -403,7 +400,7 @@ export default function BlissEditorialLayout({
 
       {/* Footer */}
       <footer style={{ padding: "4rem 2rem", textAlign: "center", borderTop: "1px solid var(--bliss-border)" }}>
-        <AuthoredClosing content={effectiveContent} />
+
         <MandatoryClosingSection
           content={effectiveContent}
           english={String(effectiveContent.languageMode).toLowerCase() === "en"}

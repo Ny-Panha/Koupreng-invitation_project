@@ -3444,7 +3444,7 @@ export default function InvitationForm({ invitation }) {
         party: renderPartySection,
         faq: renderFaqSection,
         khqr: renderKhqrSection,
-        menu: () => renderOptionalTool(<EventMenuEditor value={form.eventMenuV1} onChange={v => update("eventMenuV1", v)} english={englishUI} />),
+        menu: () => renderOptionalTool(<EventMenuEditor invitationId={invitation?.backendInvitationId || invitationId} wedding={(invitation?.eventType || form.eventType || "WEDDING") === "WEDDING"} value={form.eventMenuV1} onChange={v => update("eventMenuV1", v)} english={englishUI} />),
         rsvpSettings: () => renderOptionalTool(
             <RsvpSettingsEditor
                 value={form.rsvpConfig}
@@ -3476,7 +3476,7 @@ export default function InvitationForm({ invitation }) {
         memories: () => renderOptionalTool(
             <MemoriesStudioCard
                 eventId={invitation?.backendInvitationId || invitationId}
-                enabled={form.studioSectionVisibility?.memories !== false}
+                enabled={form.studioSectionVisibility?.memories === true}
                 onEnabled={checked => update("studioSectionVisibility", { ...(form.studioSectionVisibility || {}), memories: checked })}
                 english={englishUI}
             />

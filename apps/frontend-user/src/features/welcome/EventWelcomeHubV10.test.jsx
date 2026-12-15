@@ -22,7 +22,7 @@ function renderWelcomeRoute(initialEntry) {
 }
 
 describe('V10 Mobile-First 6-Tab Guest Portal & Find Your Seat', () => {
-  it('supports Khmer partial search, selects Sok Vanna, highlights Seat 08 Table 03, and switches cleanly across all 6 tabs ending in Memories', () => {
+  it('supports Khmer search, assigned seating, two programme days, and an empty demo gallery', async () => {
     renderWelcomeRoute('/templates/khmer-celestial/welcome');
 
     const tabs = screen.getAllByRole('tab');
@@ -30,15 +30,16 @@ describe('V10 Mobile-First 6-Tab Guest Portal & Find Your Seat', () => {
       'កន្លែងអង្គុយ',
       'កម្មវិធីមង្គលការ',
       'មុខម្ហូប និងភេសជ្ជៈ',
-      'ចងដៃ / អំណោយ',
+      'អំណោយ',
       'ពាក្យជូនពរ',
       'អនុស្សាវរីយ៍',
     ]);
 
-    const searchInput = screen.getByRole('combobox');
+    const searchInput = screen.getByRole('searchbox');
     fireEvent.change(searchInput, { target: { value: 'សុខ' } });
 
-    const candidateBtn = screen.getByRole('button', { name: /សុខ វណ្ណា/ });
+    fireEvent.click(screen.getByRole('button', { name: 'ស្វែងរកឈ្មោះរបស់ខ្ញុំ' }));
+    const candidateBtn = await screen.findByRole('button', { name: /សុខ វណ្ណា/ });
     fireEvent.click(candidateBtn);
 
     expect(screen.getAllByText(/តុ ០៣/).length).toBeGreaterThanOrEqual(1);
@@ -46,19 +47,22 @@ describe('V10 Mobile-First 6-Tab Guest Portal & Find Your Seat', () => {
     expect(screen.getByText(/ផ្នែកខាងស្តាំនៃសាល/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: /កម្មវិធីមង្គលការ/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'ថ្ងៃទី២' }));
     expect(screen.getByText(/ពិធីហែជំនូន/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: /មុខម្ហូប និងភេសជ្ជៈ/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'ថ្ងៃទី២' }));
     expect(screen.getAllByText(/ស៊ុបគ្រឿងសមុទ្រ/).length).toBeGreaterThanOrEqual(1);
 
-    fireEvent.click(screen.getByRole('tab', { name: /ចងដៃ/ }));
+    fireEvent.click(screen.getByRole('tab', { name: 'អំណោយ' }));
     expect(screen.getAllByText(/DEMO — NOT A REAL PAYMENT QR|គំរូបង្ហាញ/).length).toBeGreaterThanOrEqual(1);
 
     fireEvent.click(screen.getByRole('tab', { name: /ពាក្យជូនពរ/ }));
     expect(screen.getAllByText(/សូមជូនពរឱ្យអ្នកទាំងពីរមានសុភមង្គល/).length).toBeGreaterThanOrEqual(1);
 
     fireEvent.click(screen.getByRole('tab', { name: /អនុស្សាវរីយ៍/ }));
-    expect(screen.getAllByText(/អនុស្សាវរីយ៍នៃថ្ងៃពិសេស/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole('heading', { name: 'អនុស្សាវរីយ៍' })).toBeVisible();
+    expect(document.querySelectorAll('.welcome-memory-tile')).toHaveLength(0);
   });
 
   it('shows a truthful unassigned-seat message for unassigned guest tokens and never invents a seat', () => {

@@ -1,5 +1,7 @@
 import { FaFacebookF, FaInstagram, FaTelegram, FaTiktok } from 'react-icons/fa6';
+import BrandLogo from '@/shared/branding/BrandLogo';
 import InvitationBranding from '../InvitationBranding';
+import { ceremonyTheme } from './ceremonyTheme';
 import { eventToday, formatNumerals } from '../eventDateTime';
 import { DEMO_CLOSING_CONTENT } from '../../data/khmerWeddingDemoV10';
 import './v10-sections.css';
@@ -9,9 +11,6 @@ function safeExternalUrl(raw) {
   const trimmed = raw.trim();
   if (!trimmed) return '';
   if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  if (trimmed.startsWith('@') && trimmed.length > 1) {
-    return `https://t.me/${encodeURIComponent(trimmed.slice(1))}`;
-  }
   return '';
 }
 
@@ -33,12 +32,12 @@ export default function MandatoryClosingSection({
   className = '',
 }) {
   const bilingual = ['both', 'bilingual'].includes(String(content?.languageMode).toLowerCase());
-  const isDemo = content?.isTemplateDemo === true || !content?.hasHostContent;
+  const isDemo = !content?.hasHostContent && !content?.slug;
   const heading = english
     ? (content.thankYouTitleEn || content.thankYouTitle || DEMO_CLOSING_CONTENT.thankYouTitleEn)
     : (content.thankYouTitle || 'សូមអរគុណ');
-  const messageKm = content.thankYouText || (isDemo ? DEMO_CLOSING_CONTENT.thankYouText : 'សូមអរគុណចំពោះវត្តមាន ការគាំទ្រ និងពរជ័យដ៏មានតម្លៃរបស់លោកអ្នក។');
-  const messageEn = content.thankYouTextEn || content.footerThanksEn || (isDemo ? DEMO_CLOSING_CONTENT.thankYouTextEn : 'Thank you for sharing this special day and for your love and blessings.');
+  const messageKm = content.thankYouText || DEMO_CLOSING_CONTENT.thankYouText;
+  const messageEn = content.thankYouTextEn || content.footerThanksEn || (english && content.thankYouText) || DEMO_CLOSING_CONTENT.thankYouTextEn;
 
   const apologyTitle = english
     ? (content.apologyTitleEn || content.apologyTitle || '')
@@ -66,6 +65,8 @@ export default function MandatoryClosingSection({
     <footer
       className={`kp-v10-closing kp-v10-closing--${variant} ${className}`.trim()}
       data-theme={theme}
+      data-ceremony={variant}
+      style={ceremonyTheme(variant)}
       data-mandatory-closing="true"
       data-tx-section="closing"
       data-section-key="closing"
@@ -88,7 +89,9 @@ export default function MandatoryClosingSection({
         </h2>
 
         <div className="kp-v10-closing-brand">
-          <InvitationBranding content={content} language={english ? 'en' : 'km'} />
+          <BrandLogo variant="invitation" />
+          {(content.brandMark || content.brandMarkUrl || content.design?.brandMark) &&
+            <InvitationBranding content={content} language={english ? 'en' : 'km'} />}
         </div>
 
         {showCouple && coupleDisplay && (

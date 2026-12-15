@@ -972,7 +972,7 @@ export default function GoldenResidenceLayout({
             </div>
 
             <div className="gr-container gr-reveal">
-              <InvitationMenuSection content={{ ...mergedBase, ...(liveData || {}) }} english={en} theme="dark" />
+              <InvitationMenuSection wedding={false} content={{ ...mergedBase, ...(liveData || {}) }} english={en} theme="dark" />
               <div className="gr-arch-header gr-arch-header--split">
                 <div>
                   <span className="gr-arch-index">{t("០៧ · កន្លែងទទួលទានអាហារ និង RSVP", "07 · GRAND DINING HALL & RSVP")}</span>

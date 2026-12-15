@@ -184,6 +184,7 @@ final class InvitationContentPolicy {
             text(item, 200, "nameKm", "nameEn");
             text(item, 500, "descriptionKm", "descriptionEn", "imageUrl");
             flag(item, "enabled");
+            option(item, "day", Set.of("day1", "day2", "all"));
             String iconKey = item.path("iconKey").asText("");
             if (!iconKey.isBlank() && !iconKey.matches("^[a-z0-9_-]{1,60}$")) throw new IllegalArgumentException();
             var tags = item.get("dietaryTags");

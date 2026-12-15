@@ -1260,3 +1260,261 @@
   font-size: 14px;
   color: var(--wh-muted, #5c5347);
 }
+
+/* Styled wedding programme and seating companion */
+.welcome-hub-page[data-ceremony] {
+  --wh-bg: var(--ceremony-paper);
+  --wh-surface: color-mix(in srgb, var(--ceremony-paper) 95%, var(--ceremony-ink));
+  --wh-subtle: color-mix(in srgb, var(--ceremony-paper) 90%, var(--ceremony-ink));
+  --wh-ink: var(--ceremony-ink);
+  --wh-muted: color-mix(in srgb, var(--ceremony-ink) 85%, var(--ceremony-paper));
+  --wh-emerald: var(--ceremony-ink);
+  --wh-emerald-hover: var(--ceremony-accent);
+  --wh-gold: var(--ceremony-accent);
+  --wh-gold-bright: var(--ceremony-line);
+  --wh-border: var(--ceremony-line);
+  background: var(--ceremony-paper);
+  font-family: 'Kantumruy Pro', 'Noto Sans Khmer', system-ui, sans-serif;
+  line-height: 1.65;
+}
+
+.welcome-hub-page[data-ceremony] .welcome-hub-shell {
+  width: min(100%, 850px);
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(14px, 2.6vw, 30px);
+}
+
+.welcome-hub-page[data-ceremony] .welcome-hero-card {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: clamp(.6rem, 2vw, 1.75rem) clamp(.6rem, 2vw, 1.4rem) clamp(1rem, 3.4vw, 2.5rem);
+  background: var(--ceremony-ornament) center 8px / min(35%, 215px) auto no-repeat;
+}
+
+.welcome-hub-page[data-ceremony] .welcome-hero-topbar { justify-content: space-between; align-self: start; margin-block-end: .5rem; }
+.welcome-brand img, img.welcome-brand, .welcome-hero-topbar img { width: 78px; height: auto; }
+.welcome-hub-page[data-ceremony] .welcome-lang-bar { background: transparent; border-color: var(--wh-border); }
+.welcome-hub-page[data-ceremony] .welcome-lang-bar button { color: var(--wh-ink); min-height: 44px; font: inherit; font-size: .875rem; }
+.welcome-hub-page[data-ceremony] .welcome-lang-bar button[aria-pressed='true'] {
+  color: var(--wh-bg);
+  background: var(--wh-ink);
+}
+.welcome-hub-page[data-ceremony] .welcome-portrait-ring {
+  border-radius: var(--ceremony-frame);
+  width: clamp(100px, 25vw, 160px);
+  height: clamp(116px, 29vw, 184px);
+  border: 1px solid var(--wh-border);
+  box-shadow: 0 0 0 5px var(--wh-bg), 0 0 0 6px var(--wh-border);
+  margin-block: .4rem .7rem;
+}
+.welcome-hub-page[data-ceremony="celestial"] .welcome-hero-card {
+  background-image: radial-gradient(circle at 20% 32%, var(--wh-border) 1px, transparent 2px),
+    radial-gradient(circle at 82% 58%, var(--wh-gold) 1px, transparent 2px);
+  background-size: 140px 128px, 169px 143px;
+}
+.welcome-hub-page[data-ceremony] .welcome-kicker,
+.welcome-hub-page[data-ceremony] .welcome-section-eyebrow {
+  color: var(--wh-gold);
+  letter-spacing: normal;
+  text-transform: none;
+  font-size: .95rem;
+  line-height: 1.75;
+}
+.welcome-hub-page[data-ceremony] :is(.welcome-title, .welcome-section-head h2) {
+  font-family: 'Koupreng Khmer Serif', 'Kantumruy Pro', Georgia, serif;
+  font-weight: 600;
+  line-height: 1.64;
+  letter-spacing: normal;
+  color: var(--wh-ink);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.welcome-hub-page[data-ceremony] .welcome-title { font-size: clamp(1.65rem, 5.5vw, 3.25rem); }
+.welcome-hub-page[data-ceremony]:lang(en) :is(.welcome-title, .welcome-section-head h2) {
+  font-family: 'Koupreng English Serif', Georgia, serif;
+  line-height: 1.1;
+}
+.welcome-hub-page[data-ceremony][data-personal] .welcome-title { font-size: clamp(1.35rem, 4vw, 2.35rem); }
+.welcome-hub-page[data-ceremony] .welcome-meta-pill {
+  border: 0;
+  background: transparent;
+  color: var(--wh-muted);
+  font-size: .89rem;
+  line-height: 1.6;
+}
+.welcome-hub-page[data-ceremony] .welcome-meta-link {
+  background: transparent;
+  color: var(--wh-ink);
+  text-decoration: underline;
+  min-height: 44px;
+}
+.welcome-hub-page[data-ceremony] .welcome-tab-rail {
+  border: 0;
+  border-block: 1px solid var(--wh-border);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 4px;
+  background: var(--wh-bg);
+  scrollbar-width: thin;
+  scroll-padding-inline: 8px;
+}
+.welcome-hub-page[data-ceremony] .welcome-tab-rail::-webkit-scrollbar { display: revert; height: 4px; }
+.welcome-hub-page[data-ceremony] .welcome-tab-pill {
+  border-radius: 4px 4px 0 0;
+  background: transparent;
+  color: var(--wh-ink);
+  min-height: 46px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  font-size: .94rem;
+  padding-inline: .8rem;
+  box-shadow: none;
+}
+.welcome-hub-page[data-ceremony] .welcome-tab-pill.is-active {
+  color: var(--wh-ink);
+  border-bottom-color: var(--wh-gold);
+  background: var(--wh-subtle);
+}
+.welcome-hub-page[data-ceremony] .welcome-section-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: clamp(.5rem, 3vw, 1.75rem);
+  min-width: 0;
+}
+.welcome-hub-page[data-ceremony] .welcome-section-card--featured {
+  background: var(--wh-surface);
+  border: 1px solid var(--wh-border);
+  padding: clamp(1.15rem, 4vw, 2rem);
+}
+.welcome-hub-page[data-ceremony] .welcome-section-head p {
+  max-width: 48ch;
+  color: var(--wh-muted);
+  line-height: 1.8;
+}
+.welcome-hub-page[data-ceremony] :is(.welcome-search-box, .welcome-search-input-wrap) { min-width: 0; }
+.welcome-hub-page[data-ceremony] .welcome-search-input-wrap input {
+  color: var(--wh-ink);
+  border-color: var(--wh-border);
+  background: var(--wh-bg);
+  border-radius: 4px;
+  min-height: 54px;
+  line-height: 1.65;
+}
+.welcome-hub-page[data-ceremony] .welcome-search-input-wrap input::placeholder { color: var(--wh-muted); }
+.welcome-hub-page[data-ceremony] .welcome-search-submit { width: 100%; margin-top: .7rem; }
+.welcome-hub-page[data-ceremony] .welcome-btn-primary { color: var(--wh-bg); background: var(--wh-ink); border-radius: 4px; }
+.welcome-hub-page[data-ceremony] .welcome-btn-primary:hover:not(:disabled) { background: var(--wh-gold); }
+.welcome-hub-page[data-ceremony] .welcome-btn-secondary { color: var(--wh-ink); }
+.welcome-hub-page[data-ceremony] :is(button, a, input, textarea):focus-visible { outline: 2px solid var(--wh-gold); outline-offset: 2px; }
+.welcome-hub-page[data-ceremony] .seat-match-banner {
+  background: var(--wh-subtle);
+  border: 1px solid var(--wh-border);
+  border-radius: 4px;
+  color: var(--wh-ink);
+  box-shadow: none;
+}
+.welcome-hub-page[data-ceremony] :is(.seat-match-greeting, .seat-match-greeting strong, .seat-card-metric small, .seat-card-metric strong, .seat-match-unassigned) {
+  color: var(--wh-ink);
+}
+.welcome-hub-page[data-ceremony] .seat-card-metric { background: var(--wh-bg); border-color: var(--wh-border); }
+.welcome-hub-page[data-ceremony] .welcome-btn-match-ghost { color: var(--wh-ink); border-color: var(--wh-border); }
+.welcome-hub-page[data-ceremony] .welcome-demo-banner { background: transparent; border: 0; padding: 0 4px; color: var(--wh-muted); font-size: .8rem; }
+.welcome-hub-page[data-ceremony] .welcome-demo-banner button { color: var(--wh-ink); background: transparent; min-height: 44px; }
+.welcome-hub-page[data-ceremony] .welcome-candidate-btn { border-radius: 4px; overflow-wrap: break-word; }
+.welcome-hub-page[data-ceremony] :is(.welcome-wish-form, .welcome-upload-box, .welcome-memories-empty) {
+  background: var(--wh-surface);
+  border: 1px solid var(--wh-border);
+  border-radius: 4px;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.welcome-memories-empty { text-align: center; min-height: 180px; display: grid; justify-items: center; align-content: center; gap: .6rem; }
+.welcome-memory-albums, .kp-program-day-switch { display: flex; gap: .5rem; flex-wrap: wrap; margin: .75rem 0 1.5rem; }
+.welcome-memory-albums button, .kp-program-day-switch button {
+  min-height: 44px;
+  padding: .45rem 1rem;
+  border: 1px solid var(--wh-border);
+  background: transparent;
+  color: var(--wh-ink);
+}
+.welcome-memory-albums button[aria-pressed='true'], .kp-program-day-switch button[aria-pressed='true'] {
+  background: var(--wh-ink);
+  color: var(--wh-bg);
+  border-color: var(--wh-ink);
+}
+.welcome-hub-page[data-ceremony] .welcome-memory-tile { aspect-ratio: auto; text-align: start; border: 0; border-radius: 0; color: var(--wh-ink); background: var(--wh-subtle); }
+.welcome-hub-page[data-ceremony] .welcome-memory-tile img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.welcome-memory-tile span { padding: .5rem; display: block; line-height: 1.65; }
+.welcome-hub-page[data-ceremony] .kp-program {
+  --kp-event-ink: var(--wh-ink);
+  --kp-event-gold: var(--wh-gold);
+  color: var(--wh-ink);
+}
+.welcome-hub-page[data-ceremony] .kp-timeline > li {
+  grid-template-columns: minmax(3.4rem, 5.25rem) 1.4rem minmax(0, 1fr);
+  border-bottom: 1px solid var(--wh-border);
+  background-color: transparent;
+  border-radius: 0;
+  min-width: 0;
+}
+.welcome-hub-page[data-ceremony] :is(.kp-program-day-title, .kp-timeline-time, .kp-timeline-time small, .kp-timeline-copy, .kp-timeline-copy h4, .kp-timeline-copy p) {
+  color: var(--wh-ink);
+  font-family: inherit;
+  word-break: normal;
+  line-height: 1.72;
+  letter-spacing: normal;
+}
+.welcome-hub-page[data-ceremony] .kp-timeline-marker {
+  border-color: var(--wh-gold);
+  color: var(--wh-gold);
+  background-color: var(--wh-bg);
+}
+.welcome-hub-page[data-ceremony="palace"] .kp-timeline > li { background: color-mix(in srgb, var(--wh-bg) 90%, white); margin-bottom: .6rem; border-radius: 1.5rem 0 0 0; }
+.welcome-hub-page[data-ceremony="celestial"] .kp-timeline-marker { border-radius: 3px; box-shadow: 0 0 12px var(--wh-border); }
+.welcome-hub-page[data-ceremony="botanical"] .kp-timeline > li { border-bottom-style: dashed; }
+.welcome-hub-page[data-ceremony="royal-garden"] .kp-timeline > li { border-color: var(--wh-border); background-color: var(--wh-surface); }
+.welcome-hub-page[data-ceremony] .kp-timeline-photo { width: min(100%, 22rem); aspect-ratio: 16 / 9; object-fit: cover; margin-block: .5rem; }
+.welcome-hub-page[data-ceremony] .kp-menu-section {
+  background: var(--wh-bg);
+  color: var(--wh-ink);
+  --kp-menu-ink: var(--wh-ink);
+  --kp-menu-muted: var(--wh-muted);
+  --kp-menu-accent: var(--wh-gold);
+  --kp-menu-surface: var(--wh-surface);
+  --kp-menu-border: var(--wh-border);
+  box-shadow: none;
+}
+
+@media (min-width: 640px) {
+  .welcome-hub-page[data-ceremony]:not([data-personal]) .welcome-hero-card {
+    grid-template-columns: minmax(100px, 1fr) minmax(0, 2.4fr);
+    justify-items: start;
+    align-items: center;
+    text-align: start;
+  }
+  .welcome-hub-page[data-ceremony]:not([data-personal]) .welcome-hero-topbar { grid-column: 1 / -1; }
+  .welcome-hub-page[data-ceremony]:not([data-personal]) .welcome-meta-row { grid-column: 2; justify-content: flex-start; }
+  .welcome-hub-page[data-ceremony]:not([data-personal]) .welcome-portrait-ring { justify-self: center; grid-row: span 2; }
+}
+
+.welcome-hub-page[data-ceremony] :is(.seat-rsvp-pill, .seat-direction-line) {
+  color: var(--wh-ink);
+  background: var(--wh-bg);
+  border-color: var(--wh-border);
+}
+.welcome-hub-page[data-ceremony] .welcome-floorplan {
+  color: var(--wh-ink);
+  background: var(--wh-subtle);
+  border-color: var(--wh-border);
+}
+.welcome-hub-page[data-ceremony] :is(.welcome-floorplan-legend, .welcome-fp-route-note) { color: var(--wh-ink); }
+.welcome-hub-page[data-ceremony] .welcome-fp-btn { color: var(--wh-ink); background: var(--wh-bg); border-color: var(--wh-border); }
+.welcome-hub-page[data-ceremony] .welcome-fp-btn.is-active,
+.welcome-hub-page[data-ceremony] .kp-menu-period-pill.is-active {
+  background: var(--wh-ink);
+  color: var(--wh-bg);
+}

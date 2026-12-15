@@ -3,6 +3,8 @@ import {
   availableMealPeriods,
   DIETARY_LABELS,
   groupMenuByCategory,
+  groupWeddingMenu,
+  WEDDING_MENU_DAYS,
   normalizeEventMenu,
 } from './menuModel';
 import { FoodDrinkIcon } from './foodIcons';
@@ -12,6 +14,7 @@ export default function InvitationMenuSection({
   content = {},
   english = String(content?.languageMode).toLowerCase() === 'en',
   variant = 'editorial',
+  wedding = true,
   theme = 'light',
   className = '',
 }) {
@@ -19,11 +22,10 @@ export default function InvitationMenuSection({
   const menu = normalizeEventMenu(content?.eventMenuV1);
   if (!menu.enabled) return null;
 
-  const periods = availableMealPeriods(menu);
-  const activePeriod = periods.some((p) => p.id === selectedPeriod) ? selectedPeriod : 'all';
-  const groups = groupMenuByCategory(menu, activePeriod);
-  const allGroups = activePeriod === 'all' ? groups : groupMenuByCategory(menu, 'all');
-  if (!allGroups.length) return null;
+  const periods = wedding ? WEDDING_MENU_DAYS : availableMealPeriods(menu);
+  const activePeriod = periods.some((p) => p.id === selectedPeriod) ? selectedPeriod : (wedding ? 'day1' : 'all');
+  const groups = wedding ? groupWeddingMenu(menu, activePeriod) : groupMenuByCategory(menu, activePeriod);
+  if (!groupMenuByCategory(menu).length) return null;
 
   const bilingual = ['both', 'bilingual'].includes(String(content?.languageMode).toLowerCase());
   const heading = english
@@ -55,15 +57,14 @@ export default function InvitationMenuSection({
       </header>
 
       {periods.length > 1 && (
-        <div className="kp-menu-periods" role="tablist" aria-label={english ? 'Meal periods' : 'ពេលវេលាអាហារ'}>
+        <div className="kp-menu-periods" role="group" aria-label={wedding ? (english ? 'Menu days' : 'ថ្ងៃនៃកម្មវិធី') : (english ? 'Meal periods' : 'ពេលវេលាអាហារ')}>
           {periods.map((period) => {
             const active = activePeriod === period.id;
             return (
               <button
                 key={period.id}
                 type="button"
-                role="tab"
-                aria-selected={active}
+                aria-pressed={active}
                 className={`kp-menu-period-pill${active ? ' is-active' : ''}`}
                 onClick={() => setSelectedPeriod(period.id)}
               >
@@ -74,6 +75,7 @@ export default function InvitationMenuSection({
         </div>
       )}
 
+      {!groups.length && <p className="kp-menu-subtitle">{english ? 'The menu for this day has not been added yet.' : 'មិនទាន់មានបញ្ជីមុខម្ហូបសម្រាប់ថ្ងៃនេះទេ។'}</p>}
       <div className="kp-menu-groups">
         {groups.map((group) => (
           <div key={group.id} className="kp-menu-group">

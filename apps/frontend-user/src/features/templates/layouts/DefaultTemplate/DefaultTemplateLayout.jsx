@@ -1,3 +1,5 @@
+import DemoWeddingGift from '../../shared/v10/DemoWeddingGift';
+import { useWeddingDemoVariant } from '../../shared/v10/weddingDemoContext';
 import InvitationLabel from '@/features/templates/shared/InvitationLabel';
 import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
@@ -10,7 +12,6 @@ import ProgramTimeline from '../../shared/ProgramTimeline';
 import GalleryGrid from "../../shared/Gallery/GalleryGrid";
 import {
   MandatoryClosingSection,
-  TemplateGuestQrAccessSection,
   TemplateMemoriesSection,
   TemplateWishesSection,
 } from "../../shared/v10";
@@ -155,7 +156,7 @@ export default function DefaultTemplateLayout({
         </div>
 
         {/* Gallery */}
-        {tpl.gallery && tpl.gallery.length > 0 && (
+        {tpl.enabledSections?.gallery !== false && tpl.gallery && tpl.gallery.length > 0 && (
           <div style={{ margin: "2rem auto" }}>
             <h3 style={{ fontSize: "1.15rem", fontWeight: "600", color: "#1f2937", marginBottom: "1rem" }}><InvitationLabel value={"កម្រងរូបភាព"} /></h3>
             <GalleryGrid images={tpl.gallery} />
@@ -170,9 +171,10 @@ export default function DefaultTemplateLayout({
           <h3 style={{ fontSize: "1.2rem", fontWeight: "600", color: "#1f2937", marginBottom: "0.5rem" }}><InvitationLabel value={"ឆ្លើយតបការចូលរួម (RSVP)"} /></h3>
           <RsvpContainer children={children} />
         </div>
-        <TemplateWishesSection content={tpl} english={String(tpl.languageMode).toLowerCase() === "en"} variant="default" />
-        <TemplateGuestQrAccessSection content={tpl} english={String(tpl.languageMode).toLowerCase() === "en"} variant="default" />
         <TemplateMemoriesSection content={tpl} english={String(tpl.languageMode).toLowerCase() === "en"} variant="default" />
+
+        <DefaultDemoGift content={tpl} />
+        <TemplateWishesSection content={tpl} english={String(tpl.languageMode).toLowerCase() === "en"} variant="default" />
         <MandatoryClosingSection content={tpl} english={String(tpl.languageMode).toLowerCase() === "en"} variant="default" />
       </main>
 
@@ -190,4 +192,9 @@ export default function DefaultTemplateLayout({
       )}
     </div>
   );
+}
+
+function DefaultDemoGift({ content }) {
+  const demoGift = useWeddingDemoVariant();
+  return demoGift && <DemoWeddingGift variant={demoGift} english={String(content.languageMode).toLowerCase() === 'en'} />;
 }

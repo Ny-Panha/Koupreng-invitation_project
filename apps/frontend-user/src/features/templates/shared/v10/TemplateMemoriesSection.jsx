@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Camera, Download, Images } from 'lucide-react';
+import { Camera, Download } from 'lucide-react';
 import { memoryApi } from '@/features/memories/api/memoryApi';
 import InvitationLightbox from '../Gallery/InvitationLightbox';
-import { DEMO_MEMORIES_ALBUMS } from '../../data/khmerWeddingDemoV10';
 import './v10-sections.css';
 
 export default function TemplateMemoriesSection({
@@ -12,57 +11,67 @@ export default function TemplateMemoriesSection({
   variant = 'default',
   className = '',
 }) {
-  const isHosted = Boolean(content?.hasHostContent || content?.slug);
-  const slug = content?.slug;
-  const welcomeToken = content?.welcomeToken;
+  const isHosted = Boolean(content?.hasHostContent && content?.slug && (
+    content?.showMemories === true || content?.enabledSections?.memories === true
+  ) && content?.enabledSections?.memories !== false);
+  if (!isHosted) return null;
+  const { slug, inviteToken, accessToken } = content;
+  return <PublishedMemories key={JSON.stringify([slug, inviteToken, accessToken])}
+    slug={slug} inviteToken={inviteToken} accessToken={accessToken} english={english} theme={theme}
+    variant={variant} className={className} />;
+}
+
+async function readPhotoPage(slug, access, page) {
+  const result = await memoryApi.listInvitation(slug, access, page);
+  const items = Array.isArray(result?.items) ? result.items : [];
+  return {
+    items: items.map(item => ({
+      id: String(item.id),
+      albumId: item.albumName || 'wedding',
+      albumNameKm: item.albumName || 'អនុស្សាវរីយ៍',
+      albumNameEn: item.albumName || 'Memories',
+      src: memoryApi.invitationContentUrl(slug, item.id, access),
+      caption: item.caption || '',
+    })),
+    nextPage: page + 1 < result?.totalPages ? page + 1 : null,
+  };
+}
+
+function PublishedMemories({ slug, inviteToken, accessToken, english, theme, variant, className }) {
   const [selectedAlbum, setSelectedAlbum] = useState('all');
-  const [hostedPhotos, setHostedPhotos] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [photos, setPhotos] = useState({ items: [], nextPage: null });
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(null);
 
   useEffect(() => {
-    if (!isHosted || !slug || !welcomeToken) return undefined;
     let active = true;
-    setLoading(true);
-    memoryApi
-      .listPublic(slug, welcomeToken, 0, 48)
-      .then((res) => {
-        if (!active) return;
-        const items = Array.isArray(res?.items) ? res.items : [];
-        setHostedPhotos(
-          items.map((item) => ({
-            id: String(item.id),
-            albumId: item.albumName || 'wedding',
-            albumNameKm: item.albumName || 'អនុស្សាវរីយ៍',
-            albumNameEn: item.albumName || 'Memories',
-            src: memoryApi.publicContentUrl(slug, item.id, welcomeToken),
-            thumb: memoryApi.publicContentUrl(slug, item.id, welcomeToken),
-            captionKm: item.caption || item.uploaderName || '',
-            captionEn: item.caption || item.uploaderName || '',
-            isDemo: false,
-          }))
-        );
-      })
-      .catch(() => {
-        if (active) setHostedPhotos([]);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isHosted, slug, welcomeToken]);
+    readPhotoPage(slug, { token: inviteToken, accessToken }, 0)
+      .then(result => { if (active) setPhotos(result); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [slug, inviteToken, accessToken]);
+
+  async function loadMore() {
+    if (loadingMore || photos.nextPage === null) return;
+    setLoadingMore(true);
+    setLoadError(false);
+    try {
+      const result = await readPhotoPage(slug, { token: inviteToken, accessToken }, photos.nextPage);
+      setPhotos(current => ({
+        items: [...new Map([...current.items, ...result.items].map(photo => [photo.id, photo])).values()],
+        nextPage: result.nextPage,
+      }));
+    } catch {
+      setLoadError(true);
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   const albums = useMemo(() => {
-    if (!isHosted) {
-      return Array.isArray(content?.demoMemoriesAlbums)
-        ? content.demoMemoriesAlbums
-        : DEMO_MEMORIES_ALBUMS;
-    }
-    if (!hostedPhotos.length) return [];
     const map = new Map();
-    for (const p of hostedPhotos) {
+    for (const p of photos.items) {
       const key = p.albumId || 'wedding';
       if (!map.has(key)) {
         map.set(key, {
@@ -75,19 +84,19 @@ export default function TemplateMemoriesSection({
       map.get(key).photos.push(p);
     }
     return [...map.values()];
-  }, [isHosted, content?.demoMemoriesAlbums, hostedPhotos]);
+  }, [photos.items]);
 
   const activePhotos = useMemo(() => {
     if (selectedAlbum === 'all') return albums.flatMap((a) => a.photos);
     return albums.find((a) => a.id === selectedAlbum)?.photos || [];
   }, [albums, selectedAlbum]);
 
-  if (isHosted && content?.enabledSections?.memories === false) return null;
+  if (!albums.length) return null;
 
   const lightboxImages = activePhotos.map((p) => ({
     src: p.src,
-    alt: english ? (p.captionEn || p.captionKm || 'Wedding memory') : (p.captionKm || p.captionEn || 'រូបភាពអនុស្សាវរីយ៍'),
-    caption: english ? (p.captionEn || p.captionKm) : (p.captionKm || p.captionEn),
+    alt: p.caption || (english ? 'Wedding memory' : 'រូបភាពអនុស្សាវរីយ៍'),
+    caption: p.caption,
   }));
 
   return (
@@ -110,18 +119,15 @@ export default function TemplateMemoriesSection({
           {english ? 'Our Wedding Memories' : 'អនុស្សាវរីយ៍នៃថ្ងៃពិសេស'}
         </h2>
         <p className="kp-v10-subtitle">
-          {isHosted
-            ? (english ? 'Captured moments from our celebration.' : 'រូបភាពអនុស្សាវរីយ៍ដែលគូស្វាមីភរិយាបានចែករំលែកជូនភ្ញៀវកិត្តិយស។')
-            : (english ? 'Sample two-day wedding albums (Day 1, Procession, Day 2, Portraits).' : 'គំរូអាល់ប៊ុមរូបភាពមង្គលការ ២ ថ្ងៃ (ថ្ងៃទី ១, ពិធីហែជំនូន, ថ្ងៃទី ២, រូបភាពគូ)។')}
+          {english ? 'Shared by the couple.' : 'ចែករំលែកដោយគូស្វាមីភរិយា។'}
         </p>
       </header>
 
       {albums.length > 1 && (
-        <div className="kp-v10-album-tabs" role="tablist" aria-label={english ? 'Memory albums' : 'អាល់ប៊ុមរូបភាព'}>
+        <div className="kp-v10-album-tabs" role="group" aria-label={english ? 'Memory albums' : 'អាល់ប៊ុមរូបភាព'}>
           <button
             type="button"
-            role="tab"
-            aria-selected={selectedAlbum === 'all'}
+                        aria-pressed={selectedAlbum === 'all'}
             className={`kp-v10-album-pill${selectedAlbum === 'all' ? ' is-active' : ''}`}
             onClick={() => setSelectedAlbum('all')}
           >
@@ -131,8 +137,7 @@ export default function TemplateMemoriesSection({
             <button
               key={album.id}
               type="button"
-              role="tab"
-              aria-selected={selectedAlbum === album.id}
+              aria-pressed={selectedAlbum === album.id}
               className={`kp-v10-album-pill${selectedAlbum === album.id ? ' is-active' : ''}`}
               onClick={() => setSelectedAlbum(album.id)}
             >
@@ -142,16 +147,10 @@ export default function TemplateMemoriesSection({
         </div>
       )}
 
-      {loading && (
-        <p className="kp-v10-muted" role="status">
-          {english ? 'Loading wedding memories…' : 'កំពុងផ្ទុករូបភាពអនុស្សាវរីយ៍…'}
-        </p>
-      )}
-
-      {!loading && activePhotos.length > 0 ? (
+      {activePhotos.length > 0 && (
         <div className="kp-v10-memories-grid">
           {activePhotos.map((photo, index) => {
-            const caption = english ? (photo.captionEn || photo.captionKm) : (photo.captionKm || photo.captionEn);
+            const { caption } = photo;
             return (
               <figure key={photo.id} className="kp-v10-memory-card">
                 <button
@@ -161,32 +160,27 @@ export default function TemplateMemoriesSection({
                   aria-label={caption || (english ? `View memory ${index + 1}` : `មើលរូបភាពទី ${index + 1}`)}
                 >
                   <img
-                    src={photo.thumb || photo.src}
+                    src={photo.src}
                     alt={caption || (english ? `Wedding memory ${index + 1}` : `អនុស្សាវរីយ៍ ${index + 1}`)}
                     loading="lazy"
                     decoding="async"
                   />
-                  {photo.isDemo && !isHosted && (
-                    <span className="kp-v10-memory-demo-tag">{english ? 'Demo' : 'គំរូ'}</span>
-                  )}
                 </button>
                 {caption && <figcaption>{caption}</figcaption>}
               </figure>
             );
           })}
         </div>
-      ) : !loading && (
-        <div className="kp-v10-empty-card">
-          <Images size={24} aria-hidden="true" />
-          <p>
-            {english
-              ? 'Wedding day photos will be shared here by the couple soon.'
-              : 'រូបភាពអនុស្សាវរីយ៍នៃថ្ងៃពិសេសនឹងត្រូវបានបង្ហាញនៅទីនេះក្នុងពេលឆាប់ៗ។'}
-          </p>
-        </div>
+
       )}
 
+      {photos.nextPage !== null && <button className="kp-v10-album-pill" type="button" disabled={loadingMore} onClick={() => void loadMore()}>
+        {loadingMore ? (english ? 'Loading…' : 'កំពុងផ្ទុក…') : (english ? 'More photos' : 'មើលរូបថតបន្ថែម')}
+      </button>}
+      {loadError && <p role="alert">{english ? 'Could not load more photos. Please try again.' : 'មិនអាចផ្ទុករូបថតបន្ថែមបានទេ។ សូមព្យាយាមម្ដងទៀត។'}</p>}
+
       <InvitationLightbox
+        animatePhotos
         images={lightboxImages}
         index={lightboxIndex}
         onIndexChange={setLightboxIndex}

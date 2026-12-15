@@ -260,7 +260,7 @@ export const DEMO_EVENT_MENU_V1 = {
     // Day 1 Dinner
     {
       id: 'v10-menu-d1-sour-soup',
-      mealPeriod: 'day1-dinner',
+      day: 'day1',
       category: 'cambodian',
       iconKey: 'fish-amok',
       nameKm: 'សម្លម្ជូរគ្រឿង',
@@ -272,7 +272,7 @@ export const DEMO_EVENT_MENU_V1 = {
     },
     {
       id: 'v10-menu-d1-stir-fry',
-      mealPeriod: 'day1-dinner',
+      day: 'day1',
       category: 'main-courses',
       iconKey: 'stir-fried-greens',
       nameKm: 'ឆាបន្លែ',
@@ -284,7 +284,7 @@ export const DEMO_EVENT_MENU_V1 = {
     },
     {
       id: 'v10-menu-d1-rice',
-      mealPeriod: 'day1-dinner',
+      day: 'day1',
       category: 'cambodian',
       iconKey: 'steamed-rice',
       nameKm: 'បាយស',
@@ -297,7 +297,7 @@ export const DEMO_EVENT_MENU_V1 = {
     // Day 2 Breakfast
     {
       id: 'v10-menu-d2-tea',
-      mealPeriod: 'day2-breakfast',
+      day: 'day2',
       category: 'tea-coffee',
       iconKey: 'hot-tea',
       nameKm: 'តែ',
@@ -309,7 +309,7 @@ export const DEMO_EVENT_MENU_V1 = {
     },
     {
       id: 'v10-menu-d2-coffee',
-      mealPeriod: 'day2-breakfast',
+      day: 'day2',
       category: 'tea-coffee',
       iconKey: 'iced-coffee',
       nameKm: 'កាហ្វេ',
@@ -321,7 +321,7 @@ export const DEMO_EVENT_MENU_V1 = {
     },
     {
       id: 'v10-menu-d2-water',
-      mealPeriod: 'day2-breakfast',
+      day: 'day2',
       category: 'welcome-drinks',
       iconKey: 'mineral-water',
       nameKm: 'ទឹកសុទ្ធ',
@@ -334,7 +334,7 @@ export const DEMO_EVENT_MENU_V1 = {
     // Day 2 Lunch
     {
       id: 'v10-menu-d2-roasted-chicken',
-      mealPeriod: 'day2-lunch',
+      day: 'day2',
       category: 'main-courses',
       iconKey: 'roasted-chicken',
       nameKm: 'មាន់អាំង',
@@ -346,7 +346,7 @@ export const DEMO_EVENT_MENU_V1 = {
     },
     {
       id: 'v10-menu-d2-steamed-fish',
-      mealPeriod: 'day2-lunch',
+      day: 'day2',
       category: 'seafood',
       iconKey: 'steamed-fish',
       nameKm: 'ត្រីចំហុយ',
@@ -358,7 +358,7 @@ export const DEMO_EVENT_MENU_V1 = {
     },
     {
       id: 'v10-menu-d2-fruit',
-      mealPeriod: 'day2-lunch',
+      day: 'day2',
       category: 'fruit',
       iconKey: 'tropical-fruit',
       nameKm: 'ផ្លែឈើតាមរដូវ',
@@ -371,7 +371,7 @@ export const DEMO_EVENT_MENU_V1 = {
     // Day 2 Wedding Reception
     {
       id: 'v10-menu-d2-seafood-soup',
-      mealPeriod: 'day2-reception',
+      day: 'day2',
       category: 'seafood',
       iconKey: 'seafood-soup',
       nameKm: 'ស៊ុបគ្រឿងសមុទ្រ',
@@ -383,7 +383,7 @@ export const DEMO_EVENT_MENU_V1 = {
     },
     {
       id: 'v10-menu-d2-reception-fish',
-      mealPeriod: 'day2-reception',
+      day: 'day2',
       category: 'seafood',
       iconKey: 'steamed-fish',
       nameKm: 'ត្រីចំហុយពិសេស',
@@ -395,7 +395,7 @@ export const DEMO_EVENT_MENU_V1 = {
     },
     {
       id: 'v10-menu-d2-cold-drinks',
-      mealPeriod: 'day2-reception',
+      day: 'day2',
       category: 'beverages',
       iconKey: 'soft-drink',
       nameKm: 'ភេសជ្ជៈត្រជាក់',
@@ -466,130 +466,11 @@ export const DEMO_GIFT_ACCOUNTS = [
   },
 ];
 
-export const DEMO_MEMORIES_ALBUMS = [
-  {
-    id: 'day-1',
-    nameKm: 'ថ្ងៃទី ១ · ពិធីសូត្រមន្ត',
-    nameEn: 'Day 1 · Buddhist Blessing',
-    photos: [
-      {
-        id: 'demo-mem-1',
-        albumId: 'day-1',
-        albumNameKm: 'ថ្ងៃទី ១ · ពិធីសូត្រមន្ត',
-        albumNameEn: 'Day 1 · Buddhist Blessing',
-        src: '/images/wedding/couple-hero-meadow.webp',
-        thumb: '/images/wedding/couple-hero-meadow-thumb.webp',
-        captionKm: 'រូបភាពគំរូ · ការជួបជុំគ្រួសារថ្ងៃទី ១',
-        captionEn: 'Demo photo · Day 1 family gathering',
-        isDemo: true,
-      },
-      {
-        id: 'demo-mem-2',
-        albumId: 'day-1',
-        albumNameKm: 'ថ្ងៃទី ១ · ពិធីសូត្រមន្ត',
-        albumNameEn: 'Day 1 · Buddhist Blessing',
-        src: '/images/wedding/couple-bouquet-warmth.webp',
-        thumb: '/images/wedding/couple-bouquet-warmth-thumb.webp',
-        captionKm: 'រូបភាពគំរូ · ស្នាមញញឹមកក់ក្តៅថ្ងៃទី ១',
-        captionEn: 'Demo photo · Warm afternoon moments',
-        isDemo: true,
-      },
-    ],
-  },
-  {
-    id: 'procession',
-    nameKm: 'ពិធីហែជំនូន និងប្រពៃណី',
-    nameEn: "Groom's Procession & Ceremony",
-    photos: [
-      {
-        id: 'demo-mem-3',
-        albumId: 'procession',
-        albumNameKm: 'ពិធីហែជំនូន និងប្រពៃណី',
-        albumNameEn: "Groom's Procession & Ceremony",
-        src: '/images/wedding/couple-garden-rings.webp',
-        thumb: '/images/wedding/couple-garden-rings-thumb.webp',
-        captionKm: 'រូបភាពគំរូ · ពិធីប្តូរចិញ្ចៀន និងផ្កាស្លា',
-        captionEn: 'Demo photo · Ring exchange & Phka Sla',
-        isDemo: true,
-      },
-      {
-        id: 'demo-mem-4',
-        albumId: 'procession',
-        albumNameKm: 'ពិធីហែជំនូន និងប្រពៃណី',
-        albumNameEn: "Groom's Procession & Ceremony",
-        src: '/images/wedding/couple-studio-bow.webp',
-        thumb: '/images/wedding/couple-studio-bow-thumb.webp',
-        captionKm: 'រូបភាពគំរូ · ឈុតប្រពៃណីមង្គលការ',
-        captionEn: 'Demo photo · Formal wedding attire portrait',
-        isDemo: true,
-      },
-    ],
-  },
-  {
-    id: 'day-2',
-    nameKm: 'ថ្ងៃទី ២ · ពិធីទទួលភ្ញៀវ',
-    nameEn: 'Day 2 · Wedding Reception',
-    photos: [
-      {
-        id: 'demo-mem-5',
-        albumId: 'day-2',
-        albumNameKm: 'ថ្ងៃទី ២ · ពិធីទទួលភ្ញៀវ',
-        albumNameEn: 'Day 2 · Wedding Reception',
-        src: '/images/wedding/couple-banquet-night.webp',
-        thumb: '/images/wedding/couple-banquet-night-thumb.webp',
-        captionKm: 'រូបភាពគំរូ · ពិធីពិសាភោជនាហារពេលល្ងាច',
-        captionEn: 'Demo photo · Evening wedding banquet',
-        isDemo: true,
-      },
-      {
-        id: 'demo-mem-6',
-        albumId: 'day-2',
-        albumNameKm: 'ថ្ងៃទី ២ · ពិធីទទួលភ្ញៀវ',
-        albumNameEn: 'Day 2 · Wedding Reception',
-        src: '/images/wedding/couple-celebration-confetti.webp',
-        thumb: '/images/wedding/couple-celebration-confetti-thumb.webp',
-        captionKm: 'រូបភាពគំរូ · ពេលវេលាអបអរសាទរជាមួយភ្ញៀវ',
-        captionEn: 'Demo photo · Celebration with family and friends',
-        isDemo: true,
-      },
-    ],
-  },
-  {
-    id: 'portraits',
-    nameKm: 'រូបភាពគូស្វាមីភរិយា',
-    nameEn: 'Couple Portraits',
-    photos: [
-      {
-        id: 'demo-mem-7',
-        albumId: 'portraits',
-        albumNameKm: 'រូបភាពគូស្វាមីភរិយា',
-        albumNameEn: 'Couple Portraits',
-        src: '/images/wedding/couple-walk-candid.webp',
-        thumb: '/images/wedding/couple-walk-candid-thumb.webp',
-        captionKm: 'រូបភាពគំរូ · ដំណើររួមគ្នា',
-        captionEn: 'Demo photo · Walking together',
-        isDemo: true,
-      },
-      {
-        id: 'demo-mem-8',
-        albumId: 'portraits',
-        albumNameKm: 'រូបភាពគូស្វាមីភរិយា',
-        albumNameEn: 'Couple Portraits',
-        src: '/images/wedding/couple-studio-embrace.webp',
-        thumb: '/images/wedding/couple-studio-embrace-thumb.webp',
-        captionKm: 'រូបភាពគំរូ · អនុស្សាវរីយ៍នៃសេចក្តីស្រឡាញ់',
-        captionEn: 'Demo photo · Couple embrace portrait',
-        isDemo: true,
-      },
-    ],
-  },
-];
-
 export const DEMO_CLOSING_CONTENT = {
   thankYouTitle: 'សូមអរគុណ',
   thankYouTitleEn: 'Thank You',
-  thankYouText: 'សូមអរគុណចំពោះវត្តមាន ការគាំទ្រ និងពរជ័យដ៏មានតម្លៃរបស់លោកអ្នក។',
-  thankYouTextEn: 'Thank you for sharing this special day and for your love and blessings.',
+  thankYouText: 'សូមអរគុណចំពោះកិត្តិយស និងវត្តមានដ៏មានតម្លៃរបស់លោកអ្នក ដែលបានចូលរួមជាមួយយើងខ្ញុំក្នុងថ្ងៃដ៏មានន័យនេះ។',
+  thankYouTextEn: 'Thank you for sharing this special day with us. Your presence, kindness and blessings mean so much to our families.',
   apologyTitle: 'លិខិតសូមអភ័យទោស',
   apologyTitleEn: 'A Heartfelt Invitation',
   apologyText: 'យើងខ្ញុំសូមអភ័យទោសក្នុងករណីពុំបានជូនសំបុត្រអញ្ជើញដោយផ្ទាល់។ សូមអញ្ជើញចូលរួមជាភ្ញៀវកិត្តិយសដោយមេត្រីភាព។',
@@ -719,7 +600,7 @@ export const DEMO_WELCOME_HUB_DATA = {
   floorPlan: DEMO_FLOOR_PLAN,
   wishes: DEMO_WISHES,
   gift: DEMO_GIFT_ACCOUNTS,
-  memoriesAlbums: DEMO_MEMORIES_ALBUMS,
+
   programDays: DEMO_PROGRAM_DAYS,
   schedule: DEMO_PROGRAM_SCHEDULE,
   eventMenuV1: DEMO_EVENT_MENU_V1,
@@ -803,9 +684,9 @@ export function buildV10WeddingDemoFields(overrides = {}) {
     eventMenuV1: DEMO_EVENT_MENU_V1,
     gift: DEMO_GIFT_ACCOUNTS,
     giftNote: 'វត្តមាន និងពរជ័យរបស់លោកអ្នក ជាអំណោយដ៏មានតម្លៃបំផុត។ ខាងក្រោមជាគំរូព័ត៌មានចងដៃ (មិនមែនជា QR ទូទាត់ពិតទេ)។',
-    giftNoteEn: 'Your presence and blessings are our greatest gift. Below is a demonstration gift panel (not a real payment QR).',
+    giftNoteEn: 'Your presence and blessings are our greatest gift. ',
     demoWishes: DEMO_WISHES,
-    demoMemoriesAlbums: DEMO_MEMORIES_ALBUMS,
+
     thankYouTitle: DEMO_CLOSING_CONTENT.thankYouTitle,
     thankYouTitleEn: DEMO_CLOSING_CONTENT.thankYouTitleEn,
     thankYouText: DEMO_CLOSING_CONTENT.thankYouText,

@@ -3,7 +3,7 @@ import MemoriesManager from '@/features/memories/MemoriesManager';
 
 export default function MemoriesStudioCard({
   eventId,
-  enabled = true,
+  enabled = false,
   onEnabled,
   english = false,
 }) {
@@ -21,10 +21,10 @@ export default function MemoriesStudioCard({
         <label className="pe-label studio-inline-check">
           <input
             type="checkbox"
-            checked={enabled !== false}
+            checked={enabled === true}
             onChange={(e) => onEnabled(e.target.checked)}
           />
-          <span>{copy('បង្ហាញវិចិត្រសាលអនុស្សាវរីយ៍ក្នុងធៀប និងផ្ទាំងភ្ញៀវ', 'Show memories gallery on invitation & guest portal')}</span>
+          <span>{copy('បង្ហាញរូបថតដែលបានអនុញ្ញាតក្នុងធៀបអញ្ជើញ', 'Show approved photos on the invitation')}</span>
         </label>
       )}
 

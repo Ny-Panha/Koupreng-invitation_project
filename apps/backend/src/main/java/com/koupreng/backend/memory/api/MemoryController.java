@@ -74,6 +74,13 @@ public class MemoryController {
         ));
     }
 
+    @PatchMapping("/invitations/{invitationId}/memories/{memoryId}")
+    public ResponseEntity<Void> updateMetadata(Authentication authentication, @PathVariable Long invitationId,
+                                               @PathVariable Long memoryId, @Valid @RequestBody MemoryMetadataRequest request) {
+        memoryService.updateMetadata(authentication, invitationId, memoryId, request);
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping("/invitations/{invitationId}/memories/{memoryId}")
     public ResponseEntity<ApiResponse<Void>> delete(
             Authentication authentication,

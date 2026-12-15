@@ -124,7 +124,7 @@ export default function TemplateWishesSection({
           <p>
             {english
               ? 'Be the first to share a warm wedding blessing when you submit your RSVP.'
-              : 'សូមចូលរួមផ្ញើពាក្យជូនពរដ៏ល្អប្រពៃជូនគូស្វាមីភរិយា តាមរយៈទម្រង់ឆ្លើយតបខាងក្រោម។'}
+              : 'សូមចូលរួមផ្ញើពាក្យជូនពរដ៏ល្អប្រពៃជូនគូស្វាមីភរិយា តាមរយៈទម្រង់បញ្ជាក់វត្តមាន។'}
           </p>
         </div>
       )}

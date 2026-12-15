@@ -26,7 +26,7 @@ const PANELS = [
 const NATIVE_SECTIONS = {
   countdown: ["Calendar", "ប្រតិទិន"], schedule: ["Wedding program", "កម្មវិធីមង្គលការ"],
   menu: ["Food & drinks", "មុខម្ហូប និងភេសជ្ជៈ"], map: ["Venue", "ទីតាំង"], gallery: ["Gallery", "កម្រងរូបភាព"],
-  gift: ["Wedding gifts", "ចំណងដៃ"], guestQr: ["Event access QR", "QR ចូលទំព័រភ្ញៀវ"],
+  gift: ["Wedding gifts", "ចំណងដៃ"],
   story: ["Story", "រឿងរ៉ាវ"], wishes: ["Wedding wishes", "ពាក្យជូនពរ"],
   memories: ["Wedding memories", "អនុស្សាវរីយ៍"], closing: ["Final closing (Required)", "ផ្នែកបញ្ចប់ (មិនអាចលុបបាន)"],
 };

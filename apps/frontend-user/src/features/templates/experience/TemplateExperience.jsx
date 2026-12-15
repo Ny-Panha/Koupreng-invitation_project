@@ -1,3 +1,5 @@
+import { WeddingDemoContext } from '../shared/v10/weddingDemoContext';
+import { ceremonyVariant } from '../shared/v10/ceremonyTheme';
 import InvitationMenuSection from "../shared/menu/InvitationMenuSection";
 import { usePreviewFocusListener } from "../../invitations/studio/usePreviewFocusListener";
 import { safeIntroMedia } from '@/features/templates/shared/cinematicIntro';
@@ -103,7 +105,7 @@ function DedicatedTemplateRenderer({ component, previewChannel, children, ...pro
         if (previewChannel) postPreviewMessage({ type: "PREVIEW_READY" }, previewChannel);
     }, [component, previewChannel]);
     const isEn = String(props.content?.languageMode || "").toLowerCase() === "en";
-    return <InvitationLocaleContext.Provider value={props.content?.languageMode}>{createElement(component, { ...props, previewChannel }, children)}{props.preview && <StudioPreviewQrAnchor english={isEn} />}</InvitationLocaleContext.Provider>;
+    return <InvitationLocaleContext.Provider value={props.content?.languageMode}>{createElement(component, { ...props, previewChannel }, children)}{previewChannel && props.preview && <StudioPreviewQrAnchor english={isEn} />}</InvitationLocaleContext.Provider>;
 }
 
 /**
@@ -377,6 +379,7 @@ function WeddingTemplateExperience({
             memoriesAlbums: Array.isArray(liveData.memoriesAlbums) ? liveData.memoriesAlbums : baseContent.memoriesAlbums,
             slug: liveData.slug || baseContent.slug,
             welcomeToken: liveData.welcomeToken || baseContent.welcomeToken,
+            accessToken: liveData.accessToken || baseContent.accessToken,
             inviteToken: liveData.inviteToken || liveData.guestToken || baseContent.inviteToken,
             rsvpConfig: liveData.rsvpConfig || liveData.rsvp || baseContent.rsvpConfig,
             rsvpDeadline: liveData.rsvpDeadline || liveData.rsvp?.deadline || baseContent.rsvpDeadline,
@@ -825,7 +828,7 @@ function WeddingTemplateExperience({
                                     <DynamicTemplateRenderer sections={customSections} content={content} />
                                 )}
 
-                                {preview && <StudioPreviewQrAnchor english={String(content.languageMode || "").toLowerCase() === "en"} />}
+                                {messageChannel && preview && <StudioPreviewQrAnchor english={String(content.languageMode || "").toLowerCase() === "en"} />}
 
                                 <TemplateFooter content={content} />
                             </>
@@ -890,6 +893,11 @@ export default function TemplateExperience(props) {
     // A public catalog sample is never inherited by owner drafts or public invitations.
     const demoVideo = royalDemo
         ? { src: ROYAL_ASSETS.demoVideo, poster: ROYAL_ASSETS.poster } : undefined;
+    const code = tpl?.code || tpl?.id;
+    const wedding = !['housewarming-golden-residence', 'engagement-elegance', 'event-essential', 'template-boilerplate', 'birthday'].includes(code)
+        && !['HOUSEWARMING', 'ENGAGEMENT', 'BIRTHDAY', 'ANNIVERSARY'].includes(String(tpl?.category || '').toUpperCase());
+    const demoVariant = wedding && !channel && !props.isHostedInvitation && !props.content && !tpl?.hostContent
+        ? ceremonyVariant(code) : null;
     const renderer = native ? resolveTemplateRenderer(tpl) : resolution;
     if (!renderer.available) return <TemplateUnavailable />;
     if (renderer.creative) {
@@ -913,5 +921,5 @@ export default function TemplateExperience(props) {
     if ([tpl?.code, tpl?.slug, tpl?.templateCode, tpl?.templateId].includes("event-essential")) {
         return wrap(<TemplateRenderGuard key={renderer.id} id={renderer.id}><Suspense fallback={<PageSkeleton layout="public" label="កំពុងផ្ទុក… / Loading…" />}><EventEssentialLayout {...props} /></Suspense></TemplateRenderGuard>);
     }
-    return wrap(<TemplateRenderGuard key={renderer.id} id={renderer.id}><Suspense fallback={<PageSkeleton layout="public" label="កំពុងផ្ទុក… / Loading…" />}><WeddingTemplateExperience {...props} tpl={tpl} variant={native ? undefined : props.variant} /></Suspense></TemplateRenderGuard>);
+    return wrap(<WeddingDemoContext.Provider value={demoVariant}><TemplateRenderGuard key={renderer.id} id={renderer.id}><Suspense fallback={<PageSkeleton layout="public" label="កំពុងផ្ទុក… / Loading…" />}><WeddingTemplateExperience {...props} tpl={demoVariant ? { ...tpl, enabledSections: { ...tpl.enabledSections, gallery: false } } : tpl} variant={native ? undefined : props.variant} /></Suspense></TemplateRenderGuard></WeddingDemoContext.Provider>);
 }

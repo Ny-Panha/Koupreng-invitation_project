@@ -1,10 +1,11 @@
+import DemoWeddingGift from '../../shared/v10/DemoWeddingGift';
+import { useWeddingDemoVariant } from '../../shared/v10/weddingDemoContext';
 import { safeIntroMedia } from '@/features/templates/shared/cinematicIntro';
 import InvitationLabel from '@/features/templates/shared/InvitationLabel';
 import InvitationLightbox from '../../shared/Gallery/InvitationLightbox';
 import InvitationMenuSection from "../../shared/menu/InvitationMenuSection";
 import {
   MandatoryClosingSection,
-  TemplateGuestQrAccessSection,
   TemplateMemoriesSection,
   TemplateWishesSection,
 } from "../../shared/v10";
@@ -12,7 +13,6 @@ import IllustratedMap from '@/features/templates/shared/IllustratedMap';
 import { useCinematicOpening } from "../../shared/Openings/cinematicOpeningContext";
 import SaveTheDate from '../../shared/SaveTheDate';
 import KhmerLunarDate from '../../shared/KhmerLunarDate';
-import AuthoredClosing from '../../shared/AuthoredClosing';
 import { authoredHeadingStyle, isLocalTemplateFont } from '../../shared/templateTypography';
 import ProgramTimeline from '../../shared/ProgramTimeline';
 import { useState, useRef, useEffect, useMemo } from "react";
@@ -95,6 +95,7 @@ export default function DigitalYesLayout({
     if (isFullView) mainRef.current?.focus({ preventScroll: true });
   }, [isFullView]);
 
+  const demoGift = useWeddingDemoVariant();
   // Gift QR Modal State
   const [showQrModal, setShowQrModal] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -651,7 +652,7 @@ export default function DigitalYesLayout({
                     </a>
                   )}
 
-                  {isEnabled("gift") && (
+                  {isEnabled("gift") && !demoGift && (
                     <button
                       type="button"
                       onClick={() => setShowQrModal(true)}
@@ -670,19 +671,6 @@ export default function DigitalYesLayout({
             {/* RSVP Section */}
             {isEnabled("rsvp") && <DigitalYesRsvpModal children={children} />}
 
-            <TemplateWishesSection
-              content={tpl}
-              english={String(tpl.languageMode).toLowerCase() === "en"}
-              theme="dark"
-              variant="digital-yes"
-              rsvpAnchor="#rsvp-section"
-            />
-            <TemplateGuestQrAccessSection
-              content={tpl}
-              english={String(tpl.languageMode).toLowerCase() === "en"}
-              theme="dark"
-              variant="digital-yes"
-            />
             <TemplateMemoriesSection
               content={tpl}
               english={String(tpl.languageMode).toLowerCase() === "en"}
@@ -690,8 +678,16 @@ export default function DigitalYesLayout({
               variant="digital-yes"
             />
 
+            {isEnabled("gift") && demoGift && <DemoWeddingGift variant={demoGift} english={String(tpl.languageMode).toLowerCase() === "en"} />}
+            <TemplateWishesSection
+              content={tpl}
+              english={String(tpl.languageMode).toLowerCase() === "en"}
+              theme="dark"
+              variant="digital-yes"
+              rsvpAnchor="#rsvp-section"
+            />
+
             {/* Footer Closing */}
-            <AuthoredClosing content={tpl} />
             <MandatoryClosingSection
               content={tpl}
               english={String(tpl.languageMode).toLowerCase() === "en"}

@@ -1,3 +1,4 @@
+import DemoWeddingGift from '../shared/v10/DemoWeddingGift';
 import { Fragment, startTransition, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowLeft, BookOpen, CalendarDays, Download, Gift, Heart, Images, Languages, List, MapPin, Play, Pointer, QrCode, SkipForward, Timer } from "lucide-react";
@@ -19,9 +20,9 @@ import PublicRsvpForm from "../../invitations/PublicRsvpForm";
 import { compatibleCreativeOverrides, creativeAssetInfo, creativeComponents, isPalacePresentation, localizedCreativeText, palaceOpeningTiming, safeCreativeAsset } from "./creativeDocument";
 import { BotanicalCouple, BotanicalEmblem, BotanicalGardenLife, BotanicalMusicButton, BotanicalNavigation, BotanicalPaperBirds, CreativeMap, OrnateCover } from "./BotanicalScenes";
 import { BOTANICAL_CEREMONY_ART, BOTANICAL_CHAPTER_ART, BOTANICAL_GARDEN_SPRAYS, BOTANICAL_TITLE_KM } from "./botanicalArtwork";
-import { PalaceClosing, PalaceControls, PalaceCountdown, PalaceCoupleNames, PalaceDivider, PalaceFormalDate, PalaceMonogram, PalaceNavigation, PalaceOpenIcon, PalaceOpening, PalaceReadingFrame } from "./PinkPalaceScenes";
-import { buildV10WeddingDemoFields, DEMO_CLOSING_CONTENT, DEMO_DATES, DEMO_EVENT_MENU_V1, DEMO_GIFT_ACCOUNTS, DEMO_MEMORIES_ALBUMS, DEMO_VENUE, DEMO_WISHES } from "../data/khmerWeddingDemoV10";
-import { MandatoryClosingSection, TemplateGuestQrAccessSection, TemplateMemoriesSection, TemplateWishesSection } from "../shared/v10";
+import { PalaceControls, PalaceCountdown, PalaceCoupleNames, PalaceDivider, PalaceFormalDate, PalaceMonogram, PalaceNavigation, PalaceOpenIcon, PalaceOpening, PalaceReadingFrame } from "./PinkPalaceScenes";
+import { buildV10WeddingDemoFields, DEMO_CLOSING_CONTENT, DEMO_DATES, DEMO_EVENT_MENU_V1, DEMO_GIFT_ACCOUNTS, DEMO_VENUE, DEMO_WISHES } from "../data/khmerWeddingDemoV10";
+import { MandatoryClosingSection, TemplateMemoriesSection, TemplateWishesSection } from "../shared/v10";
 import "./creative-invitation.css";
 import "./creative-fonts.css";
 
@@ -87,7 +88,6 @@ function botanicalDemo(locale) {
     eventMenuV1: DEMO_EVENT_MENU_V1,
     gift: DEMO_GIFT_ACCOUNTS,
     demoWishes: DEMO_WISHES,
-    demoMemoriesAlbums: DEMO_MEMORIES_ALBUMS,
     storyText: english ? V10_BASE_DEMO.messageEn : V10_BASE_DEMO.message,
     thankYouTitle: english ? DEMO_CLOSING_CONTENT.thankYouTitleEn : DEMO_CLOSING_CONTENT.thankYouTitle,
     thankYouText: english ? DEMO_CLOSING_CONTENT.thankYouTextEn : DEMO_CLOSING_CONTENT.thankYouText,
@@ -131,7 +131,6 @@ function palaceDemo(english) {
     eventMenuV1: DEMO_EVENT_MENU_V1,
     gift: DEMO_GIFT_ACCOUNTS,
     demoWishes: DEMO_WISHES,
-    demoMemoriesAlbums: DEMO_MEMORIES_ALBUMS,
   };
 }
 
@@ -232,6 +231,7 @@ function CreativeNode({ node, context }) {
   const displayText = demo && !english && palaceMessage && authoredText === ORIGINAL_PALACE_WORDING_KM
     ? PALACE_DEMO_WORDING_KM : authoredText;
   const text = binding || hostText || letterText || displayText;
+  if (!context.editor && !context.ending && ["BANK_QR", "WISHES", "CLOSING"].includes(type)) return null;
   const caption = localizedCreativeText(props, english, "caption");
   const asset = safeCreativeAsset(props.asset);
   const photo = safeIntroMedia(content.coverImage);
@@ -306,6 +306,7 @@ function CreativeNode({ node, context }) {
       english={english} title={text} previousDirections={directions}
       embedLocation={palace && demo ? PALACE_DEMO_MAP.pin : undefined} />; break;
     case "GALLERY": {
+      if (demo) break;
       const images = galleryImages(content, props, english, demo || !reference, palace ? demo || sampleMedia : demo);
       body = images.length > 0 && <><h2>{text || copy("Photos", "រូបថត")}</h2><GalleryGrid images={images} useThumbnails={Boolean(reference && demo)}
         className={`ci-gallery${props.editorial ? palace ? " pp-gallery" : " ci-gallery-editorial" : ""}`}
@@ -342,11 +343,7 @@ function CreativeNode({ node, context }) {
     }
     case "BANK_QR": body = (content.gift?.length > 0 || (reference || palace) && demo) && <>
       {text && <h2>{text}</h2>}{caption && <p>{caption}</p>}
-      {palace && demo ? <figure className="pp-demo-gift">
-        <img src="/creative-assets/pink-palace-demo-gift-qr.webp" alt={copy("ABA wedding gift payment QR", "កូដ ABA QR សម្រាប់ចំណងដៃ")}
-          width="720" height="720" loading="lazy" decoding="async" />
-        <figcaption>{copy("Demo invitation · Live ABA payment QR", "លិខិតអញ្ជើញគំរូ · ABA QR សម្រាប់ទូទាត់ពិត")}</figcaption>
-      </figure> : reference || palace ? <BotanicalGift content={content} copy={copy} demo={demo} /> : <TemplateGift content={content} />}
+      {demo ? <DemoWeddingGift variant={palace ? "palace" : reference ? "botanical" : "default"} english={english} heading={false} /> : reference || palace ? <BotanicalGift content={content} copy={copy} demo={demo} /> : <TemplateGift content={content} />}
     </>; break;
     case "RSVP": body = (
       <>
@@ -380,6 +377,7 @@ function CreativeNode({ node, context }) {
   const anchor = context.botanical && Object.hasOwn(palace ? PALACE_NAV : BOTANICAL_NAV, type) || palace && type === "GROUP";
   return <section ref={ref} id={`design-${id}${context.translated ? "-english" : ""}`} tabIndex={anchor ? -1 : undefined}
     className="ci-node" data-creative-node={id} data-creative-type={type}
+    data-tx-section={type === "WISHES" ? "wishes" : undefined}
     data-botanical-paper={fixedPaper || undefined}
     data-motion={inView && !motionOff && motion && (motion.trigger !== "open" || context.opened) ? motion.preset : undefined}
     data-selected={editor && selected === id ? "true" : undefined} style={styles}>
@@ -574,7 +572,7 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
     COUNTDOWN: Boolean(content.eventDate),
     SCHEDULE: Boolean(content.schedule?.length || content.programDays?.length),
     MAP: Boolean(content.venueName || content.venueAddress),
-    GALLERY: Boolean(galleryImages(content, node.props, english, demo || !reference, palace ? demo || sampleMedia : demo).length),
+    GALLERY: !demo && Boolean(galleryImages(content, node.props, english, demo || !reference, palace ? demo || sampleMedia : demo).length),
     BANK_QR: Boolean(content.gift?.length || (reference || palace) && demo),
     STORY: Boolean(content.storyText || content.story || localizedCreativeText(node.props, english, "caption")),
     RSVP: Boolean(children || !content.hasHostContent),
@@ -611,6 +609,24 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const currentScene = inspection ? (inspection === introCover ? null : inspection)
     : phase === "sequence" ? introScenes[scene - firstInterlude] : null;
   const introOnly = node => reference && [introCover, ...authoredScenes].includes(node) || palace && node.type === "PALACE_STAGE";
+  const closingVariant = palace ? "palace" : botanical ? "botanical" : "default";
+  const authoredEnding = creativeComponents(document.components);
+  const closingNode = authoredEnding.find(node => node.type === "CLOSING");
+  const closingContent = {
+    ...content,
+    thankYouText: (!demo && content.thankYouText) || localizedCreativeText(closingNode?.props || {}, false) || content.thankYouText,
+    thankYouTextEn: (!demo && content.thankYouTextEn) || localizedCreativeText(closingNode?.props || {}, true) || content.thankYouTextEn,
+  };
+  const ending = <>
+    <TemplateMemoriesSection content={content} english={english} variant={closingVariant} />
+    {!editor && authoredEnding.filter(node => node.type === "BANK_QR").map(node =>
+      <CreativeNode key={node.id} node={node} context={{ ...nodeContext, ending: true }} />)}
+    {!editor && (palace && authoredEnding.some(node => node.type === "WISHES")
+      ? authoredEnding.filter(node => node.type === "WISHES").map(node =>
+        <CreativeNode key={node.id} node={node} context={{ ...nodeContext, ending: true }} />)
+      : <TemplateWishesSection content={content} english={english} variant={closingVariant} />)}
+    <MandatoryClosingSection content={closingContent} english={english} variant={closingVariant} />
+  </>;
   const invitationNodes = document.components.filter(node => !introOnly(node)).map(node => <CreativeNode key={node.id} node={node} context={nodeContext} />);
   const palaceButtonArtwork = palace && (safeCreativeAsset(palaceStage?.props.buttonArtwork) || "/creative-assets/pink-palace-open-plate.webp");
   const palaceTogglePause = palace && overrides.motion !== false ? () => setPaused(value => !value) : undefined;
@@ -726,16 +742,11 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
           <div className="pp-reading-content" data-scroll-effects={!editor && !motionOff || undefined}>
             <div className="pp-content-monogram"><PalaceMonogram node={palaceMonogram} content={content} english={english} copy={copy} /></div>
             {invitationNodes}
-            <TemplateGuestQrAccessSection content={content} english={english} variant="palace" />
-            <TemplateMemoriesSection content={content} english={english} variant="palace" />
-            <PalaceClosing content={content} english={english} copy={copy} />
+            {ending}
           </div>
         </> : <>
           {invitationNodes}
-          <TemplateWishesSection content={content} english={english} variant={botanical ? "botanical" : "default"} />
-          <TemplateGuestQrAccessSection content={content} english={english} variant={botanical ? "botanical" : "default"} />
-          <TemplateMemoriesSection content={content} english={english} variant={botanical ? "botanical" : "default"} />
-          <MandatoryClosingSection content={content} english={english} variant={botanical ? "botanical" : "default"} />
+          {ending}
         </>}
       </div>
       {!palaceHandoff && opening && !heldOpen && <button className="ci-skip ci-replay" type="button" onClick={() => {

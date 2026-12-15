@@ -734,3 +734,46 @@
     box-shadow: none;
   }
 }
+
+.qr-entrance-sign {
+  background: #fffdf5;
+  color: #2b2119;
+  border: 1px solid #b69259;
+  text-align: center;
+  max-width: 650px;
+  width: 100%;
+  margin-inline: auto;
+  padding: clamp(12px, 4vw, 36px);
+}
+.qr-entrance-sign .qr-print-card-frame {
+  padding: clamp(22px, 6vw, 55px) 12px;
+  border: 1px solid #b69259;
+  border-radius: 45% 45% 0 0 / 20% 20% 0 0;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.qr-entrance-sign :is(.qr-print-kicker, .qr-print-title, .qr-print-caption-sub) {
+  margin: 0;
+  color: #2b2119;
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+.qr-entrance-sign .qr-print-kicker { font: 600 clamp(1.6rem, 5vw, 2.8rem)/1.6 'Noto Serif Khmer', serif; }
+.qr-entrance-sign .qr-print-svg-box { display: inline-block; max-width: 100%; padding: 22px; background: #fff; }
+.qr-entrance-sign .qr-print-svg-box svg { display: block; width: min(100%, 208px); height: auto; }
+
+@media print {
+  .qr-page[data-purpose='welcome'] .qr-welcome-stack > :not(.qr-entrance-sign) { display: none !important; }
+  .qr-page[data-purpose='welcome'] .qr-entrance-sign {
+    break-inside: avoid;
+    max-width: 155mm;
+    margin: 16mm auto 0;
+    padding: 8mm;
+    color: #201912;
+    background: #fff;
+  }
+  .qr-page[data-purpose='welcome'] .qr-print-svg-box svg { width: 70mm; max-width: 100%; }
+}

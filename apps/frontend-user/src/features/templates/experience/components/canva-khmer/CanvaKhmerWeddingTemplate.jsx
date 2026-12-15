@@ -1,7 +1,8 @@
+import DemoWeddingGift from '../../../shared/v10/DemoWeddingGift';
+import { useWeddingDemoVariant } from '../../../shared/v10/weddingDemoContext';
 import InvitationMenuSection from "../../../shared/menu/InvitationMenuSection";
 import {
     MandatoryClosingSection,
-    TemplateGuestQrAccessSection,
     TemplateMemoriesSection,
     TemplateWishesSection,
 } from "../../../shared/v10";
@@ -529,6 +530,7 @@ function CanvaKhmerGallery({ content }) {
 }
 
 function CanvaKhmerGift({ content }) {
+    const demoGift = useWeddingDemoVariant();
     const accounts = content.gift || [];
     const [selected, setSelected] = useState(0);
     const [copied, setCopied] = useState(false);
@@ -565,6 +567,7 @@ function CanvaKhmerGift({ content }) {
         }
     };
 
+    if (demoGift && !content.hasHostContent) return <DemoWeddingGift variant={demoGift} english={String(content.languageMode).toLowerCase() === "en"} />;
     return (
         <section id="ck-gift" className="ck-slice ck-gift" data-ck-section="gift">
             <CanvaArtwork name="gift" />
@@ -787,7 +790,6 @@ export default function CanvaKhmerWeddingTemplate({
                                 <CanvaKhmerLocation content={content} showLocation={sectionEnabled("map")} showStory={sectionEnabled("story")} />
                             )}
                             {sectionEnabled("gallery") && <CanvaKhmerGallery content={content} />}
-                            {sectionEnabled("gift") && <CanvaKhmerGift content={content} />}
                             {sectionEnabled("rsvp") && <InvitationMenuSection content={content} english={String(content.languageMode).toLowerCase() === "en"} />}
                             {(sectionEnabled("wish") || sectionEnabled("rsvp") || sectionEnabled("faq")) && (
                                 <CanvaKhmerWishRsvp
@@ -799,10 +801,13 @@ export default function CanvaKhmerWeddingTemplate({
                                     {children}
                                 </CanvaKhmerWishRsvp>
                             )}
-                            <TemplateWishesSection content={content} english={String(content.languageMode).toLowerCase() === "en"} variant="canva-khmer" />
-                            <TemplateGuestQrAccessSection content={content} english={String(content.languageMode).toLowerCase() === "en"} variant="canva-khmer" />
-                            <TemplateMemoriesSection content={content} english={String(content.languageMode).toLowerCase() === "en"} variant="canva-khmer" />
                             <CanvaKhmerFooter content={content} />
+
+                            <TemplateMemoriesSection content={content} english={String(content.languageMode).toLowerCase() === "en"} variant="canva-khmer" />
+
+                            {sectionEnabled("gift") && <CanvaKhmerGift content={content} />}
+
+                            <TemplateWishesSection content={content} english={String(content.languageMode).toLowerCase() === "en"} variant="canva-khmer" />
                             <MandatoryClosingSection content={content} english={String(content.languageMode).toLowerCase() === "en"} variant="canva-khmer" />
                             {!preview && showActions && useTemplateLink && <div className="ck-actions"><Link to={useTemplateLink}>{primaryCtaLabel}</Link><Link to={backLink}>{backLabel}</Link></div>}
                         </motion.main>

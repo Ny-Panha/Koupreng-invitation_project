@@ -118,10 +118,10 @@ export default function QrPage({ invitationId: propInvitationId, guestId: propGu
   }, [invitationId, text]);
 
   useEffect(() => {
-    if (activeTab === 'welcome' && !welcomeQr && !welcomeLoading) {
+    if (activeTab === 'welcome') {
       void loadWelcomeQr();
     }
-  }, [activeTab, welcomeQr, welcomeLoading, loadWelcomeQr]);
+  }, [activeTab, loadWelcomeQr]);
 
   const filteredGuests = useMemo(() => {
     const q = guestFilter.trim().toLowerCase();
@@ -229,8 +229,19 @@ export default function QrPage({ invitationId: propInvitationId, guestId: propGu
   function downloadWelcomeSvg() {
     const svgEl = welcomeSvgRef.current?.querySelector('svg');
     if (!svgEl) return;
+    const graphic = svgEl.cloneNode(true);
+    const [, , size] = graphic.getAttribute('viewBox').split(/\s+/).map(Number);
+    const width = size + 8;
+    graphic.setAttribute('viewBox', `-4 -4 ${width} ${width}`);
+    const paper = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    paper.setAttribute('x', '-4');
+    paper.setAttribute('y', '-4');
+    paper.setAttribute('width', String(width));
+    paper.setAttribute('height', String(width));
+    paper.setAttribute('fill', '#fff');
+    graphic.prepend(paper);
     const serializer = new XMLSerializer();
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n${serializer.serializeToString(svgEl)}`;
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n${serializer.serializeToString(graphic)}`;
     const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
@@ -294,7 +305,7 @@ export default function QrPage({ invitationId: propInvitationId, guestId: propGu
   };
 
   return (
-    <main className="dash-main qr-page workspace-page">
+    <main className="dash-main qr-page workspace-page" data-purpose={activeTab}>
       <header className="dash-page-header qr-header">
         <div className="qr-header-copy">
           <span className="dash-kicker">
@@ -499,18 +510,20 @@ export default function QrPage({ invitationId: propInvitationId, guestId: propGu
                 </div>
               </div>
 
-              <section className="qr-print-card" aria-label={text('Print-Ready Entrance & Programme QR Card', 'គំរូកាត QR សម្រាប់បោះពុម្ពដាក់នៅច្រកចូល ឬកម្មវិធី')}>
+              {welcomeQr.welcomeUrl && <section className="qr-print-card qr-entrance-sign" aria-label={text('Print-Ready Entrance & Programme QR Card', 'គំរូកាត QR សម្រាប់បោះពុម្ពដាក់នៅច្រកចូល ឬកម្មវិធី')}>
                 <div className="qr-print-card-frame">
-                  <p className="qr-print-kicker">{text('SCAN TO FIND YOUR SEAT & EXPLORE PROGRAMME', 'សូមស្កេន QR ដើម្បីស្វែងរកកន្លែងអង្គុយ និងមើលកម្មវិធីមង្គលការ')}</p>
+                  <p className="qr-print-kicker" lang="km">សូមស្វាគមន៍</p>
                   {eventTitle && <h3 className="qr-print-title">{eventTitle}</h3>}
-                  <div ref={welcomeSvgRef} className="qr-print-svg-box" style={{ background: '#FFFFFF', padding: '14px', display: 'inline-block', borderRadius: '14px' }}>
+                  <div ref={welcomeSvgRef} className="qr-print-svg-box">
                     {welcomeQr.welcomeUrl && (
-                      <QRCode value={welcomeQr.welcomeUrl} size={168} level="H" bgColor="#FFFFFF" fgColor="#111111" />
+                      <QRCode value={welcomeQr.welcomeUrl} size={208} level="Q" bgColor="#FFFFFF" fgColor="#111111"
+                        title={text('Event Welcome QR', 'QR ស្វាគមន៍ច្រកចូល')} />
                     )}
                   </div>
-                  <p className="qr-print-caption-sub">{text('Event Access QR — High-contrast print vector with safe quiet zone', 'QR ចូលទំព័រភ្ញៀវ · កម្រិតច្បាស់សម្រាប់បោះពុម្ព (Not for Payment)')}</p>
+                  <p className="qr-print-caption-sub" lang="km">ស្កេនដើម្បីរកកន្លែងអង្គុយ និងមើលកម្មវិធី</p>
+                  <p className="qr-print-caption-sub" lang="en">Scan to find your seat and view the programme</p>
                 </div>
-              </section>
+              </section>}
 
               <section className="qr-welcome-settings" aria-label={text('Entrance Hub Privacy & Gallery Controls', 'ការកំណត់សុវត្ថិភាព និងរូបភាព')}>
                 <div className="qr-settings-header">
@@ -758,7 +771,7 @@ export default function QrPage({ invitationId: propInvitationId, guestId: propGu
                 {qrData?.qrCodeDataUri && (
                   <button type="button" className="workspace-button" onClick={() => window.print?.()}>
                     <Printer size={16} aria-hidden="true" />
-                    <span>{text('Print QR', 'បោះពុម្ព QR')}</span>
+                    <span>{text('Print signage', 'បោះពុម្ពស្លាកស្វាគមន៍')}</span>
                   </button>
                 )}
                 {qrData?.invitationUrl && (

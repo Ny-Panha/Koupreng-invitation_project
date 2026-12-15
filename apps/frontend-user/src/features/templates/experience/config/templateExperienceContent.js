@@ -5,7 +5,6 @@ import {
     DEMO_DATES,
     DEMO_EVENT_MENU_V1,
     DEMO_GIFT_ACCOUNTS,
-    DEMO_MEMORIES_ALBUMS,
     DEMO_PROGRAM_DAYS,
     DEMO_PROGRAM_SCHEDULE,
     DEMO_WISHES,
@@ -717,6 +716,7 @@ export function buildTemplateContent(tpl = {}, variant = DEFAULT_CONTENT_VARIANT
         hasHostContent,
         slug: host.slug || "",
         welcomeToken: host.welcomeToken || host.w || "",
+        accessToken: host.accessToken || "",
         inviteToken: host.inviteToken || host.guestToken || host.token || "",
         templateCode: tpl.code || variant,
         ...resolvedPresentation,
@@ -832,9 +832,6 @@ export function buildTemplateContent(tpl = {}, variant = DEFAULT_CONTENT_VARIANT
         wishes: hasHostContent
             ? (Array.isArray(host.wishes) ? host.wishes : [])
             : (nonEmpty(tpl.demoWishes) ? tpl.demoWishes : (v10Fallback ? DEMO_WISHES : [])),
-        memoriesAlbums: hasHostContent
-            ? (Array.isArray(host.memoriesAlbums) ? host.memoriesAlbums : [])
-            : (nonEmpty(tpl.demoMemoriesAlbums) ? tpl.demoMemoriesAlbums : (v10Fallback ? DEMO_MEMORIES_ALBUMS : [])),
         faq: hostFaq && hostFaq.length ? hostFaq : (hasHostContent ? [] : DEMO_FAQ),
         contact: {
             telegram: contactTelegram,

@@ -1,3 +1,5 @@
+import DemoWeddingGift from '../../shared/v10/DemoWeddingGift';
+import { useWeddingDemoVariant } from '../../shared/v10/weddingDemoContext';
 import { safeIntroMedia } from '@/features/templates/shared/cinematicIntro';
 import InvitationLabel from '@/features/templates/shared/InvitationLabel';
 import { useCinematicOpening } from "../../shared/Openings/cinematicOpeningContext";
@@ -6,7 +8,6 @@ import KhmerLunarDate from '../../shared/KhmerLunarDate';
 import AuthoredClosing from '../../shared/AuthoredClosing';
 import {
   MandatoryClosingSection,
-  TemplateGuestQrAccessSection,
   TemplateMemoriesSection,
   TemplateWishesSection,
 } from '../../shared/v10';
@@ -132,6 +133,7 @@ export default function EmeraldLuxeLayout({
     return () => window.removeEventListener("message", handleMessage);
   }, [previewChannel]);
 
+  const demoGift = useWeddingDemoVariant();
   const isEnabled = (key) => tpl.enabledSections?.[key] !== false;
   const rawColors = Array.isArray(tpl.dressCode?.colors)
     ? tpl.dressCode.colors
@@ -328,55 +330,7 @@ export default function EmeraldLuxeLayout({
       )}
 
       {/* Gift / KHQR Section */}
-      {isEnabled("gift") && (tpl.bankAccount?.accountNumber || tpl.bankAccount?.qrUrl || (Array.isArray(tpl.gift) && tpl.gift.length > 0)) && (
-        <section style={{ maxWidth: "560px", margin: "3rem auto 0", padding: "0 1.5rem", textAlign: "center" }}>
-          <div style={{ background: "rgba(13, 38, 30, 0.78)", border: "1px solid var(--el-border-gold)", borderRadius: "16px", padding: "1.5rem", backdropFilter: "blur(10px)" }}>
-            <Gift className="w-6 h-6 mx-auto mb-2 text-amber-300" aria-hidden="true" />
-            <h3 style={{ fontFamily: "Cinzel, serif", color: "var(--el-gold-light)", fontSize: "1.15rem", margin: "0 0 0.35rem" }}>
-              {tpl.bankAccount?.bank || tpl.gift?.[0]?.bank || "WEDDING GIFT & KHQR"}
-            </h3>
-            <p style={{ fontSize: "0.82rem", color: "var(--el-text-muted)", margin: "0 0 1rem" }}>
-              <InvitationLabel value={"វត្តមានដ៏ថ្លៃថ្លារបស់លោកអ្នក គឺជាកាដូដ៏មានតម្លៃបំផុត"} />
-            </p>
-            <div style={{ background: "#fdfbf7", color: "#1c1917", padding: "1rem", borderRadius: "12px", display: "inline-block" }}>
-              {safeImageUrl(tpl.bankAccount?.qrUrl) ? (
-                <img src={safeImageUrl(tpl.bankAccount.qrUrl)} alt="KHQR" className="w-36 h-36 mx-auto object-contain rounded-lg" />
-              ) : (
-                <QrCode className="w-32 h-32 mx-auto text-stone-800" aria-hidden="true" />
-              )}
-              {(tpl.bankAccount?.accountNumber || tpl.gift?.[0]?.account) && (
-                <p style={{ fontSize: "0.9rem", fontWeight: "700", marginTop: "0.5rem" }}>
-                  {tpl.bankAccount?.accountNumber || tpl.gift?.[0]?.account}
-                </p>
-              )}
-            </div>
-            {(tpl.bankAccount?.accountNumber || tpl.gift?.[0]?.account) && (
-              <div style={{ marginTop: "0.85rem" }}>
-                <button
-                  type="button"
-                  onClick={() => handleCopyAccount(tpl.bankAccount?.accountNumber || tpl.gift?.[0]?.account, "el-gift")}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "0.4rem",
-                    minHeight: "44px",
-                    padding: "0.5rem 1.1rem",
-                    borderRadius: "999px",
-                    border: "1px solid var(--el-gold-primary)",
-                    background: "rgba(212, 175, 55, 0.14)",
-                    color: "var(--el-gold-light)",
-                    fontSize: "0.85rem",
-                    cursor: "pointer",
-                  }}
-                >
-                  {copiedAccount === "el-gift" ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
-                  <InvitationLabel value={copiedAccount === "el-gift" ? "បានចម្លងលេខគណនី" : "ចម្លងលេខគណនី"} />
-                </button>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
+
 
       {/* FAQ Section */}
       {isEnabled("faq") && faqList.length > 0 && (
@@ -438,19 +392,62 @@ export default function EmeraldLuxeLayout({
       )}
 
       <div style={{ maxWidth: "680px", margin: "0 auto", padding: "0 1.25rem" }}>
-        <TemplateWishesSection
-          content={tpl}
-          english={String(tpl.languageMode).toLowerCase() === "en"}
-          theme="dark"
-          variant="emerald"
-        />
-        <TemplateGuestQrAccessSection
-          content={tpl}
-          english={String(tpl.languageMode).toLowerCase() === "en"}
-          theme="dark"
-          variant="emerald"
-        />
         <TemplateMemoriesSection
+          content={tpl}
+          english={String(tpl.languageMode).toLowerCase() === "en"}
+          theme="dark"
+          variant="emerald"
+        />
+      {isEnabled("gift") && demoGift && !tpl.hasHostContent ? <DemoWeddingGift variant={demoGift} english={String(tpl.languageMode).toLowerCase() === "en"} /> : isEnabled("gift") && (tpl.bankAccount?.accountNumber || tpl.bankAccount?.qrUrl || (Array.isArray(tpl.gift) && tpl.gift.length > 0)) && (
+        <section style={{ maxWidth: "560px", margin: "3rem auto 0", padding: "0 1.5rem", textAlign: "center" }}>
+          <div style={{ background: "rgba(13, 38, 30, 0.78)", border: "1px solid var(--el-border-gold)", borderRadius: "16px", padding: "1.5rem", backdropFilter: "blur(10px)" }}>
+            <Gift className="w-6 h-6 mx-auto mb-2 text-amber-300" aria-hidden="true" />
+            <h3 style={{ fontFamily: "Cinzel, serif", color: "var(--el-gold-light)", fontSize: "1.15rem", margin: "0 0 0.35rem" }}>
+              {tpl.bankAccount?.bank || tpl.gift?.[0]?.bank || "WEDDING GIFT & KHQR"}
+            </h3>
+            <p style={{ fontSize: "0.82rem", color: "var(--el-text-muted)", margin: "0 0 1rem" }}>
+              <InvitationLabel value={"វត្តមានដ៏ថ្លៃថ្លារបស់លោកអ្នក គឺជាកាដូដ៏មានតម្លៃបំផុត"} />
+            </p>
+            <div style={{ background: "#fdfbf7", color: "#1c1917", padding: "1rem", borderRadius: "12px", display: "inline-block" }}>
+              {safeImageUrl(tpl.bankAccount?.qrUrl) ? (
+                <img src={safeImageUrl(tpl.bankAccount.qrUrl)} alt="KHQR" className="w-36 h-36 mx-auto object-contain rounded-lg" />
+              ) : (
+                <QrCode className="w-32 h-32 mx-auto text-stone-800" aria-hidden="true" />
+              )}
+              {(tpl.bankAccount?.accountNumber || tpl.gift?.[0]?.account) && (
+                <p style={{ fontSize: "0.9rem", fontWeight: "700", marginTop: "0.5rem" }}>
+                  {tpl.bankAccount?.accountNumber || tpl.gift?.[0]?.account}
+                </p>
+              )}
+            </div>
+            {(tpl.bankAccount?.accountNumber || tpl.gift?.[0]?.account) && (
+              <div style={{ marginTop: "0.85rem" }}>
+                <button
+                  type="button"
+                  onClick={() => handleCopyAccount(tpl.bankAccount?.accountNumber || tpl.gift?.[0]?.account, "el-gift")}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "0.4rem",
+                    minHeight: "44px",
+                    padding: "0.5rem 1.1rem",
+                    borderRadius: "999px",
+                    border: "1px solid var(--el-gold-primary)",
+                    background: "rgba(212, 175, 55, 0.14)",
+                    color: "var(--el-gold-light)",
+                    fontSize: "0.85rem",
+                    cursor: "pointer",
+                  }}
+                >
+                  {copiedAccount === "el-gift" ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+                  <InvitationLabel value={copiedAccount === "el-gift" ? "បានចម្លងលេខគណនី" : "ចម្លងលេខគណនី"} />
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+        <TemplateWishesSection
           content={tpl}
           english={String(tpl.languageMode).toLowerCase() === "en"}
           theme="dark"

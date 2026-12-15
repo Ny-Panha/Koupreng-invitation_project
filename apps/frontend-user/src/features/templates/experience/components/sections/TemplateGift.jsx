@@ -1,3 +1,5 @@
+import DemoWeddingGift from '../../../shared/v10/DemoWeddingGift';
+import { useWeddingDemoVariant } from '../../../shared/v10/weddingDemoContext';
 import { useState } from "react";
 import { IoQrCode } from "react-icons/io5";
 import { QRCode } from "react-qr-code";
@@ -13,11 +15,17 @@ import { templateIcons } from "../../config/templateIcons";
  * Demo placeholder cards for the template page only — no real account numbers.
  */
 export default function TemplateGift({ content }) {
-    const lang = useLanguageStore((state) => state.lang);
+    const preference = useLanguageStore((state) => state.lang);
+    const lang = String(content.languageMode || preference).toLowerCase();
     const accounts = content.gift || [];
+    const demoVariant = useWeddingDemoVariant();
     const [copiedId, setCopiedId] = useState("");
     const CopyIcon = templateIcons.copy;
     const CopiedIcon = templateIcons.copied;
+    if (demoVariant && !content.hasHostContent) {
+        const english = String(content.languageMode || lang).toLowerCase() === 'en';
+        return <DemoWeddingGift variant={demoVariant} english={english} />;
+    }
     if (!accounts.length) return null;
 
     const copyAccount = async (account, key) => {

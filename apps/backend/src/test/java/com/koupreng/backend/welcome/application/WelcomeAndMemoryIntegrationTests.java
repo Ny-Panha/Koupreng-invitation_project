@@ -13,6 +13,7 @@ import com.koupreng.backend.media.domain.MediaFile;
 import com.koupreng.backend.media.domain.MediaType;
 import com.koupreng.backend.memory.api.dto.CreatePhotographerPassRequest;
 import com.koupreng.backend.memory.api.dto.MemoryModerationRequest;
+import com.koupreng.backend.memory.api.dto.MemoryMetadataRequest;
 import com.koupreng.backend.memory.application.MemoryService;
 import com.koupreng.backend.memory.domain.MemoryModerationStatus;
 import com.koupreng.backend.rsvp.application.RsvpService;
@@ -382,6 +383,44 @@ class WelcomeAndMemoryIntegrationTests {
         // Non-owner cannot moderate or create passes
         assertEquals(HttpStatus.FORBIDDEN, assertThrows(ApiException.class,
                 () -> memoryService.createPhotographerPass(strangerAuth, event.getId(), new CreatePhotographerPassRequest("Bad"))).getStatus());
+    }
+
+    @Test
+    void publishedGalleryRequiresOptInAndAccessAndReturnsOnlyApprovedPhotoMetadata() throws Exception {
+        var welcome = welcomeHubService.getOrCreateWelcomeQr(ownerAuth, event.getId());
+        String token = welcome.welcomeUrl().split("w=")[1];
+        welcomeHubService.updateSettings(ownerAuth, event.getId(),
+                new WelcomeQrSettingsRequest(SeatLookupMode.VERIFIED, true, true, true, true));
+
+        Long eventId = event.getId();
+        String slug = event.getSlug();
+        var file = new MockMultipartFile("files", "wedding.png", "image/png", createSamplePng());
+        var first = memoryService.uploadOwnerMemories(ownerAuth, eventId, List.of(file), "Ceremony", "Entrance").getFirst();
+        var second = memoryService.uploadOwnerMemories(ownerAuth, eventId, List.of(file), "Day 2", "Details").getFirst();
+        var pending = memoryService.uploadGuestMemories(slug, token, "Private uploader", "Private caption",
+                List.of(file), "127.0.0.22").getFirst();
+        assertEquals(HttpStatus.NOT_FOUND, assertThrows(ApiException.class,
+                () -> memoryService.listInvitationMemories(slug, null, null, 0, 20, "127.0.0.22")).getStatus());
+
+        event.setEnabledSections("{\"memories\":true}");
+        em.flush();
+        memoryService.updateMetadata(ownerAuth, eventId, first.id(), new MemoryMetadataRequest("Day 1", "Arrival", 0));
+        var gallery = memoryService.listInvitationMemories(slug, null, null, 0, 20, "127.0.0.22");
+        assertEquals(List.of(
+                new MemoryService.InvitationMemory(first.id(), "Day 1", "Arrival"),
+                new MemoryService.InvitationMemory(second.id(), "Day 2", "Details")
+        ), gallery.get("items"));
+        assertNotNull(memoryService.readInvitationMemory(slug, null, null, first.id(), "127.0.0.22"));
+        assertEquals(HttpStatus.NOT_FOUND, assertThrows(ApiException.class,
+                () -> memoryService.readInvitationMemory(slug, null, null, pending.id(), "127.0.0.22")).getStatus());
+        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ApiException.class,
+                () -> memoryService.updateMetadata(strangerAuth, eventId, first.id(),
+                        new MemoryMetadataRequest("Other event", "", 1))).getStatus());
+
+        em.find(UserInvitation.class, eventId).setEnabledSections("{\"memories\":false}");
+        em.flush();
+        assertEquals(HttpStatus.NOT_FOUND, assertThrows(ApiException.class,
+                () -> memoryService.readInvitationMemory(slug, null, null, first.id(), "127.0.0.22")).getStatus());
     }
 
     @Test

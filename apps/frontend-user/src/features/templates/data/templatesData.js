@@ -19,7 +19,6 @@ const V10_WEDDING_SECTIONS = {
     menu: true,
     wishes: true,
     memories: true,
-    guestQr: true,
     closing: true,
     faq: false,
     rsvp: true,

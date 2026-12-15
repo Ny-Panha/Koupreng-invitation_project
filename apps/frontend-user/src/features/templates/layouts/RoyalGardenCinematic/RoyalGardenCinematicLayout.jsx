@@ -1,3 +1,5 @@
+import DemoWeddingGift from '../../shared/v10/DemoWeddingGift';
+import { useWeddingDemoVariant } from '../../shared/v10/weddingDemoContext';
 import { cloneElement, isValidElement, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, CalendarDays, ClipboardList, Globe2, HeartHandshake, Images, MapPin, MessageCircleHeart, Music2, RotateCcw, VolumeX, CircleAlert, LoaderCircle } from 'lucide-react';
@@ -8,7 +10,6 @@ import { guestLocale } from '../../shared/localizedContent';
 import InvitationMenuSection from '../../shared/menu/InvitationMenuSection';
 import {
   MandatoryClosingSection,
-  TemplateGuestQrAccessSection,
   TemplateMemoriesSection,
   TemplateWishesSection,
 } from '../../shared/v10';
@@ -26,7 +27,6 @@ import RoyalGardenInformationScene from './components/RoyalGardenInformationScen
 import RoyalGardenVideoScene from './components/RoyalGardenVideoScene';
 import { ROYAL_ASSETS, royalGardenPresentation } from './model/royalGardenPresentation';
 import RoyalGardenMonogram from './components/RoyalGardenMonogram';
-import RoyalGardenCeremonialLetter from './components/RoyalGardenCeremonialLetter';
 import RoyalGardenIntro from './components/RoyalGardenIntro';
 import RoyalGallery from './components/RoyalGallery';
 import RoyalGardenWeddingCalendar from './components/RoyalGardenWeddingCalendar';
@@ -43,7 +43,7 @@ import './royal-garden-v33.css';
 import './royal-garden-v4.css';
 import './royal-garden-polish.css';
 
-const ORDER = ['family', 'invitation', 'countdown', 'venue', 'schedule', 'dressCode', 'gallery', 'gift', 'rsvp', 'wishes', 'guestQr', 'memories', 'closing'];
+const ORDER = ['family', 'invitation', 'countdown', 'venue', 'schedule', 'dressCode', 'gallery', 'rsvp', 'gift', 'wishes'];
 const DEMO_PHOTOS = ['/templates/silk-heritage/portrait.webp', '/templates/silk-heritage/together.webp'];
 const text = (...values) => values.find(value => typeof value === 'string') ?? '';
 const color = value => /^#[a-f\d]{6}$/i.test(value || '') ? value : undefined;
@@ -192,6 +192,7 @@ export default function RoyalGardenCinematicLayout({ tpl = {}, content = {}, liv
   const venueName = text(...(english && !hosted ? [base.venueNameEn] : []),base.venueName,base.venue?.name), address = text(...(english && !hosted ? [base.venueAddressEn] : []),base.venueAddress,base.venue?.address);
   const directions = safeDirections(text(base.googleMapsUrl, base.googleMapUrl, base.venue?.mapLink));
   const mapImage = safeIntroMedia(text(base.sketchMapImage, base.venue?.sketchMapImage));
+  const demoGift = useWeddingDemoVariant();
   const gift = royalGiftItems(base, Boolean((sync && Object.hasOwn(sync, 'khqrDollar')) || (liveData && Object.hasOwn(liveData, 'khqrDollar'))));
   const programDays = visibleProgramDays(base);
   const visible = key => {
@@ -201,11 +202,11 @@ export default function RoyalGardenCinematicLayout({ tpl = {}, content = {}, liv
     if (key === 'schedule') return programDays.length > 0;
     if (key === 'dressCode') return base.showDressCode !== false && base.enabledSections?.dressCode === true && hasRoyalDressCode(base);
     if (key === 'gallery') return gallery.length > 0;
-    if (key === 'gift') return base.showGift !== false && gift.length > 0;
+    if (key === 'gift') return base.showGift !== false && (gift.length > 0 || demoGift);
     if (key === 'venue') return Boolean(venueName || address || directions || mapImage || (base.illustratedMap?.enabled && base.illustratedMap?.nodes?.length));
     return true;
   };
-  const order = [...new Set([...(base.sectionOrder || []).map(key => ({ calendar: 'countdown', map: 'venue' })[key] || key).filter(key => ORDER.includes(key)), ...ORDER])];
+  const order = [...new Set([...(base.sectionOrder || []).map(key => ({ calendar: 'countdown', map: 'venue' })[key] || key).filter(key => ORDER.includes(key) && !['gift', 'wishes'].includes(key)), ...ORDER])];
   const mapMode = ['sketch', 'embed', 'details', 'illustrated'].includes(base.venueMapMode) ? base.venueMapMode : 'auto';
   const illustratedVisible = ['auto','illustrated'].includes(mapMode) && base.illustratedMap?.enabled && base.illustratedMap?.nodes?.length > 0;
   const style = base.studioStyle || {};
@@ -240,15 +241,10 @@ export default function RoyalGardenCinematicLayout({ tpl = {}, content = {}, liv
       case 'gallery': section = <><Heading>{t('កម្រងរូបភាព', 'Our memories')}</Heading><RoyalGallery photos={gallery} english={english} presentation={presentation.gallery} /></>; break;
       case 'dressCode': section = <><Heading>{t('សម្លៀកបំពាក់ចូលរួមពិធី', 'Dress code')}</Heading><RoyalGardenDressCode content={base} english={english} /></>; break;
       case 'wishes': section = <TemplateWishesSection content={base} english={english} variant="royal-garden" rsvpAnchor="#rg-rsvp" />; break;
-      case 'guestQr': section = <TemplateGuestQrAccessSection content={base} english={english} variant="royal-garden" />; break;
-      case 'memories': section = <TemplateMemoriesSection content={base} english={english} variant="royal-garden" />; break;
-      case 'gift': section = <><Heading>{t('ចំណងដៃសិរីមង្គល', 'Wedding gifts')}</Heading><RoyalGardenGifts items={gift} english={english} /></>; break;
+      case 'gift': section = <><TemplateMemoriesSection content={base} english={english} variant="royal-garden" />
+        {demoGift && !base.hasHostContent ? <DemoWeddingGift variant={demoGift} english={english} /> :
+          <><Heading>{t('ចំណងដៃសិរីមង្គល', 'Wedding gifts')}</Heading><RoyalGardenGifts items={gift} english={english} /></>}</>; break;
       case 'rsvp': section = <><InvitationMenuSection content={base} english={english} /><Heading>{t('សូមបញ្ជាក់វត្តមាន', 'RSVP')}</Heading>{children ? isValidElement(children) && typeof children.type !== 'string' ? cloneElement(children, { languageMode: english ? 'EN' : 'KH', appearance: 'royal', showPublicWishes: false }) : children : <p className="rg-muted">{t('ការបញ្ជាក់វត្តមាននឹងបើកនៅពេលផ្សព្វផ្សាយសំបុត្រអញ្ជើញ។', 'RSVP will be available on your published invitation.')}</p>}</>; break;
-      case 'closing': section = <>
-        <HeartHandshake className="rg-closing-motif" aria-hidden="true" />
-        <RoyalGardenCeremonialLetter variant="thanks" title={text(english && !hosted ? base.thankYouTitleEn || undefined : undefined, base.thankYouTitle)} body={text(english && !hosted ? base.thankYouTextEn || undefined : undefined, base.thankYouText)} />
-        <RoyalGardenCeremonialLetter variant="apology" title={text(english && !hosted ? base.apologyTitleEn || undefined : undefined, base.apologyTitle)} body={text(english && !hosted ? base.apologyTextEn || undefined : undefined, base.apologyText)} />
-        <p className="rg-closing-names">{names}</p></>; break;
       default: return null;
     }
     return <section id={`rg-${key}`} data-section-key={key} className={`rg-section rg-section--${key}`} key={key}>{section}</section>;
@@ -287,7 +283,7 @@ export default function RoyalGardenCinematicLayout({ tpl = {}, content = {}, liv
       {informationVisible && <>
       <main ref={body} tabIndex={-1}>{order.map(render)}</main>
       <footer className="rg-footer">
-        <MandatoryClosingSection content={base} english={english} variant="royal-garden" />
+        <MandatoryClosingSection content={base} english={english} variant="royal-garden" showApology />
         {preview && <button type="button" onClick={() => { stopVideo(); restart(); }}><RotateCcw size={16} />{t('មើលការបើកធៀប', 'Replay intro')}</button>}
       </footer>
       </>}

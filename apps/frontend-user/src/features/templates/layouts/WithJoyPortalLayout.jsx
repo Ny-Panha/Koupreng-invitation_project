@@ -1,8 +1,9 @@
+import DemoWeddingGift from '../shared/v10/DemoWeddingGift';
+import { useWeddingDemoVariant } from '../shared/v10/weddingDemoContext';
 import InvitationLightbox from "../shared/Gallery/InvitationLightbox";
 import InvitationMenuSection from "../shared/menu/InvitationMenuSection";
 import {
   MandatoryClosingSection,
-  TemplateGuestQrAccessSection,
   TemplateMemoriesSection,
   TemplateWishesSection,
 } from "../shared/v10";
@@ -12,7 +13,6 @@ import IllustratedMap from '@/features/templates/shared/IllustratedMap';
 import { safeDirections, safeImageUrl } from '../shared/invitationFeatures';
 import SaveTheDate from '../shared/SaveTheDate';
 import KhmerLunarDate from '../shared/KhmerLunarDate';
-import AuthoredClosing from '../shared/AuthoredClosing';
 import AuthoredFamilies from '../shared/AuthoredFamilies';
 import { authoredHeadingStyle } from '../shared/templateTypography';
 import ProgramTimeline from '../shared/ProgramTimeline';
@@ -148,6 +148,7 @@ export default function WithJoyPortalLayout({
       ? `https://maps.google.com/?q=${encodeURIComponent(`${venue.name || ""} ${venue.address || ""}`.trim())}`
       : ""
   );
+  const demoGift = useWeddingDemoVariant();
   const safeQrUrl = safeImageUrl(effectiveContent.bankAccount?.qrUrl);
 
   return (
@@ -364,100 +365,7 @@ export default function WithJoyPortalLayout({
       )}
 
       {/* Gift / Blessing Registry */}
-      {isEnabled("gift") && (effectiveContent.bankAccount?.accountNumber || effectiveContent.bankAccount?.qrUrl || (effectiveContent.gift && effectiveContent.gift.length > 0)) && (
-        <section id="gift" className="wj-section">
-          <div className="wj-section-header">
-            <p className="wj-section-kicker">Wedding Gift</p>
-            <h2 className="wj-section-title"><InvitationLabel value={"ចំណងដៃ & ពាក្យជូនពរ"} /></h2>
-            <p className="wj-section-sub"><InvitationLabel value={"វត្តមានដ៏ថ្លៃថ្លារបស់លោកអ្នក គឺជាកាដូដ៏មានតម្លៃបំផុតសម្រាប់យើងខ្ញុំ"} /></p>
-          </div>
 
-          <div
-            style={{
-              maxWidth: "480px",
-              margin: "0 auto",
-              background: "#ffffff",
-              border: "1px solid var(--wj-border)",
-              borderRadius: "20px",
-              padding: "2rem",
-              textAlign: "center",
-              boxShadow: "var(--wj-shadow)",
-            }}
-          >
-            <div
-              style={{
-                width: "64px",
-                height: "64px",
-                borderRadius: "50%",
-                background: "rgba(214, 158, 46, 0.15)",
-                color: "var(--wj-accent)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                margin: "0 auto 1rem",
-              }}
-            >
-              <Gift className="w-8 h-8" />
-            </div>
-            <h3 style={{ fontSize: "1.2rem", fontWeight: "700", marginBottom: "0.25rem" }}>
-              {effectiveContent.bankAccount?.bank || "Bank & KHQR"}
-            </h3>
-            <p style={{ color: "var(--wj-text-muted)", fontSize: "0.9rem", marginBottom: "1.25rem" }}>
-              ស្កេន QR Code ដើម្បីផ្ញើចំណងដៃជូនពរតាមប្រព័ន្ធធនាគារ
-            </p>
-            <div
-              style={{
-                background: "#f7fafc",
-                padding: "1rem",
-                borderRadius: "12px",
-                display: "inline-block",
-                border: "1px dashed var(--wj-border)",
-                marginBottom: "1rem",
-              }}
-            >
-              {safeQrUrl ? (
-                <img src={safeQrUrl} alt="KHQR" className="w-36 h-36 mx-auto object-contain rounded-lg" />
-              ) : (
-                <QrCode className="w-36 h-36 mx-auto text-slate-800" />
-              )}
-              {effectiveContent.bankAccount?.accountNumber && (
-                <>
-                  <p style={{ fontSize: "0.85rem", fontWeight: "600", marginTop: "0.5rem" }}>
-                    {effectiveContent.bankAccount.accountNumber} {effectiveContent.bankAccount.bank ? `(${effectiveContent.bankAccount.bank})` : ""}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => handleCopyAccount(effectiveContent.bankAccount.accountNumber, "wj-bank")}
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "0.4rem",
-                      minHeight: "44px",
-                      marginTop: "0.5rem",
-                      padding: "0.45rem 1rem",
-                      borderRadius: "999px",
-                      border: "1px solid var(--wj-border)",
-                      background: "#ffffff",
-                      color: "var(--wj-primary)",
-                      fontWeight: "600",
-                      fontSize: "0.85rem",
-                      cursor: "pointer",
-                    }}
-                  >
-                    {copiedAccount === "wj-bank" ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
-                    <InvitationLabel value={copiedAccount === "wj-bank" ? "បានចម្លងលេខគណនី" : "ចម្លងលេខគណនី"} />
-                  </button>
-                </>
-              )}
-              {effectiveContent.bankAccount?.accountName ? (
-                <p style={{ fontSize: "0.75rem", color: "var(--wj-text-muted)" }}>{effectiveContent.bankAccount.accountName}</p>
-              ) : (groom || bride) ? (
-                <p style={{ fontSize: "0.75rem", color: "var(--wj-text-muted)" }}>{[groom, bride].filter(Boolean).join(" & ")}</p>
-              ) : null}
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* FAQ Section */}
       {isEnabled("faq") && faqList.length > 0 && (
@@ -601,17 +509,106 @@ export default function WithJoyPortalLayout({
       )}
 
       <div style={{ maxWidth: "820px", margin: "0 auto", padding: "0 1.25rem 2.5rem" }}>
-        <TemplateWishesSection
-          content={effectiveContent}
-          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
-          variant="withjoy"
-        />
-        <TemplateGuestQrAccessSection
-          content={effectiveContent}
-          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
-          variant="withjoy"
-        />
         <TemplateMemoriesSection
+          content={effectiveContent}
+          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
+          variant="withjoy"
+        />
+      {isEnabled("gift") && demoGift && !effectiveContent.hasHostContent ? <DemoWeddingGift variant={demoGift} english={String(effectiveContent.languageMode).toLowerCase() === "en"} /> : isEnabled("gift") && (effectiveContent.bankAccount?.accountNumber || effectiveContent.bankAccount?.qrUrl || (effectiveContent.gift && effectiveContent.gift.length > 0)) && (
+        <section id="gift" className="wj-section">
+          <div className="wj-section-header">
+            <p className="wj-section-kicker">Wedding Gift</p>
+            <h2 className="wj-section-title"><InvitationLabel value={"ចំណងដៃ & ពាក្យជូនពរ"} /></h2>
+            <p className="wj-section-sub"><InvitationLabel value={"វត្តមានដ៏ថ្លៃថ្លារបស់លោកអ្នក គឺជាកាដូដ៏មានតម្លៃបំផុតសម្រាប់យើងខ្ញុំ"} /></p>
+          </div>
+
+          <div
+            style={{
+              maxWidth: "480px",
+              margin: "0 auto",
+              background: "#ffffff",
+              border: "1px solid var(--wj-border)",
+              borderRadius: "20px",
+              padding: "2rem",
+              textAlign: "center",
+              boxShadow: "var(--wj-shadow)",
+            }}
+          >
+            <div
+              style={{
+                width: "64px",
+                height: "64px",
+                borderRadius: "50%",
+                background: "rgba(214, 158, 46, 0.15)",
+                color: "var(--wj-accent)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                margin: "0 auto 1rem",
+              }}
+            >
+              <Gift className="w-8 h-8" />
+            </div>
+            <h3 style={{ fontSize: "1.2rem", fontWeight: "700", marginBottom: "0.25rem" }}>
+              {effectiveContent.bankAccount?.bank || "Bank & KHQR"}
+            </h3>
+            <p style={{ color: "var(--wj-text-muted)", fontSize: "0.9rem", marginBottom: "1.25rem" }}>
+              ស្កេន QR Code ដើម្បីផ្ញើចំណងដៃជូនពរតាមប្រព័ន្ធធនាគារ
+            </p>
+            <div
+              style={{
+                background: "#f7fafc",
+                padding: "1rem",
+                borderRadius: "12px",
+                display: "inline-block",
+                border: "1px dashed var(--wj-border)",
+                marginBottom: "1rem",
+              }}
+            >
+              {safeQrUrl ? (
+                <img src={safeQrUrl} alt="KHQR" className="w-36 h-36 mx-auto object-contain rounded-lg" />
+              ) : (
+                <QrCode className="w-36 h-36 mx-auto text-slate-800" />
+              )}
+              {effectiveContent.bankAccount?.accountNumber && (
+                <>
+                  <p style={{ fontSize: "0.85rem", fontWeight: "600", marginTop: "0.5rem" }}>
+                    {effectiveContent.bankAccount.accountNumber} {effectiveContent.bankAccount.bank ? `(${effectiveContent.bankAccount.bank})` : ""}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyAccount(effectiveContent.bankAccount.accountNumber, "wj-bank")}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "0.4rem",
+                      minHeight: "44px",
+                      marginTop: "0.5rem",
+                      padding: "0.45rem 1rem",
+                      borderRadius: "999px",
+                      border: "1px solid var(--wj-border)",
+                      background: "#ffffff",
+                      color: "var(--wj-primary)",
+                      fontWeight: "600",
+                      fontSize: "0.85rem",
+                      cursor: "pointer",
+                    }}
+                  >
+                    {copiedAccount === "wj-bank" ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+                    <InvitationLabel value={copiedAccount === "wj-bank" ? "បានចម្លងលេខគណនី" : "ចម្លងលេខគណនី"} />
+                  </button>
+                </>
+              )}
+              {effectiveContent.bankAccount?.accountName ? (
+                <p style={{ fontSize: "0.75rem", color: "var(--wj-text-muted)" }}>{effectiveContent.bankAccount.accountName}</p>
+              ) : (groom || bride) ? (
+                <p style={{ fontSize: "0.75rem", color: "var(--wj-text-muted)" }}>{[groom, bride].filter(Boolean).join(" & ")}</p>
+              ) : null}
+            </div>
+          </div>
+        </section>
+      )}
+        <TemplateWishesSection
           content={effectiveContent}
           english={String(effectiveContent.languageMode).toLowerCase() === "en"}
           variant="withjoy"
@@ -620,7 +617,7 @@ export default function WithJoyPortalLayout({
 
       {/* Footer CTA & Brand */}
       <footer style={{ background: "var(--wj-primary)", color: "#ffffff", padding: "3rem 1.5rem", textAlign: "center" }}>
-        <AuthoredClosing content={effectiveContent} />
+
         <MandatoryClosingSection
           content={effectiveContent}
           english={String(effectiveContent.languageMode).toLowerCase() === "en"}

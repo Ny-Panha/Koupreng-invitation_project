@@ -5,7 +5,6 @@ import IllustratedMap from '@/features/templates/shared/IllustratedMap';
 import GuestSectionNavigation from "../../shared/Controls/GuestSectionNavigation";
 import {
   MandatoryClosingSection,
-  TemplateGuestQrAccessSection,
   TemplateMemoriesSection,
   TemplateWishesSection,
 } from "../../shared/v10";
@@ -232,12 +231,11 @@ export default function SilkHeritageLayout({
       </div>
     ),
     wishes: <TemplateWishesSection key="wishes" content={vm} english={language === "en"} variant="silk" rsvpAnchor="#sh-rsvp" />,
-    guestQr: <TemplateGuestQrAccessSection key="guestQr" content={vm} english={language === "en"} variant="silk" />,
     memories: <TemplateMemoriesSection key="memories" content={vm} english={language === "en"} variant="silk" />,
   };
   const order = [...new Set([
-    ...(Array.isArray(vm.sectionOrder) ? vm.sectionOrder.map((key) => key === "venue" ? "map" : key) : []),
-    "countdown", "schedule", "story", "gallery", "map", "dressCode", "gift", "faq", "rsvp", "wishes", "guestQr", "memories",
+    ...(Array.isArray(vm.sectionOrder) ? vm.sectionOrder.filter(key => !["gift", "wishes", "memories", "closing"].includes(key)).map((key) => key === "venue" ? "map" : key) : []),
+    "countdown", "schedule", "story", "gallery", "map", "dressCode", "faq", "rsvp", "memories", "gift", "wishes",
   ])];
   return <div ref={root} className={`tpl-silk-heritage${preview ? " sh-preview" : ""}`} style={style} lang={language === "en" ? "en" : "km"} dir="ltr" data-template-version={manifest.version} data-motion={reduced ? "reduced" : "full"}>
     {showBack && !preview && <nav className="sh-toolbar" aria-label={copy("រុករកគំរូធៀប", "Template navigation")}><Link to={backTo}>{backLabel}</Link><span className="sh-toolbar-name" lang="en">Silk Heritage</span>{useTemplateLink && showActions && <Link to={useTemplateLink}>{primaryCtaLabel}</Link>}</nav>}

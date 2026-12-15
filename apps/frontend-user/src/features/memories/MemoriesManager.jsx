@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Camera, Check, Copy, Image as ImageIcon, KeyRound, ShieldCheck, Trash2, Upload, X } from 'lucide-react';
 import { feedback } from '@/shared/feedback/feedback';
 import { toast } from '@/shared/ui/toast';
+import Modal from '@/shared/ui/Modal';
 import { memoryApi } from './api/memoryApi';
 import './MemoriesManager.css';
 
@@ -13,7 +14,7 @@ function MemoryBlobImage({ invitationId, memoryId, alt }) {
     memoryApi
       .fetchOwnerImageBlob(invitationId, memoryId, controller.signal)
       .then((blob) => {
-        if (!blob || !(blob instanceof Blob)) return;
+        if (controller.signal.aborted || !(blob instanceof Blob)) return;
         objectUrl = URL.createObjectURL(blob);
         setSrc(objectUrl);
       })
@@ -35,6 +36,10 @@ export default function MemoriesManager({ invitationId, english = false }) {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [albumName, setAlbumName] = useState('');
+  const [uploadCaption, setUploadCaption] = useState('');
+  const [progress, setProgress] = useState(0);
+  const [preview, setPreview] = useState(null);
+  const [savingPhoto, setSavingPhoto] = useState(null);
   const [passes, setPasses] = useState([]);
   const [passLabel, setPassLabel] = useState('');
   const [createdPass, setCreatedPass] = useState(null);
@@ -66,20 +71,51 @@ export default function MemoriesManager({ invitationId, english = false }) {
   async function handleOwnerUpload(event) {
     const files = Array.from(event.target.files || []);
     event.target.value = '';
-    if (!files.length) return;
+    if (!files.length || uploading) return;
+    if (files.length > 10) {
+      setError(text('Choose up to 10 photos per upload.', 'សូមជ្រើសរើសរូបថតមិនលើសពី ១០ សន្លឹកក្នុងមួយដង។'));
+      return;
+    }
     const formData = new FormData();
     files.slice(0, 10).forEach((f) => formData.append('files', f));
     if (albumName.trim()) formData.append('albumName', albumName.trim());
+    if (uploadCaption.trim()) formData.append('caption', uploadCaption.trim());
+    setProgress(0);
     setUploading(true);
     setError('');
     try {
-      await memoryApi.uploadOwner(invitationId, formData);
+      await memoryApi.uploadOwner(invitationId, formData, event => {
+        if (event.total) setProgress(Math.round(event.loaded / event.total * 100));
+      });
+      setUploadCaption('');
       toast.success(text('Photos uploaded to wedding memories.', 'បានបង្ហោះរូបភាពអនុស្សាវរីយ៍ជោគជ័យ។'));
       await loadAll();
     } catch (err) {
       setError(err.message || text('Upload failed.', 'បង្ហោះមិនជោគជ័យ។'));
     } finally {
       setUploading(false);
+    }
+  }
+
+  async function savePhotoDetails(event, item) {
+    event.preventDefault();
+    if (savingPhoto != null) return;
+    const fields = new FormData(event.currentTarget);
+    const order = fields.get('displayOrder');
+    setSavingPhoto(item.id);
+    setError('');
+    try {
+      await memoryApi.updateMetadata(invitationId, item.id, {
+        albumName: fields.get('albumName'),
+        caption: fields.get('caption'),
+        displayOrder: order === '' ? null : Number(order),
+      });
+      toast.success(text('Photo details saved.', 'បានរក្សាទុកព័ត៌មានរូបថត។'));
+      await loadAll(data.page || 0);
+    } catch (err) {
+      setError(err.message || text('Could not save photo details.', 'មិនអាចរក្សាទុកព័ត៌មានរូបថតបានទេ។'));
+    } finally {
+      setSavingPhoto(null);
     }
   }
 
@@ -138,8 +174,12 @@ export default function MemoriesManager({ invitationId, english = false }) {
   }
 
   const counts = data.counts || { approved: 0, pending: 0, rejected: 0 };
-  const items = (data.items || []).filter((item) => filter === 'ALL' || item.moderationStatus === filter);
+  const currentPhotos = Array.isArray(data.items) ? data.items : [];
+  const items = currentPhotos.filter((item) => filter === 'ALL' || item.moderationStatus === filter);
   const page = data.page ?? 0;
+
+  const albumPresets = [text('Day 1', 'ថ្ងៃទី១'), text('Day 2', 'ថ្ងៃទី២'), text('Ceremony', 'ពិធីមង្គលការ')];
+  const albumNames = [...new Set([...albumPresets, ...currentPhotos.map(item => item.albumName).filter(Boolean)])];
 
   return (
     <section className="memories-manager" aria-label={text('Wedding Memories & Photographer Portal', 'វិចិត្រសាលអនុស្សាវរីយ៍ និងសិទ្ធិអ្នកថតរូប')}>
@@ -180,9 +220,15 @@ export default function MemoriesManager({ invitationId, english = false }) {
               className="pe-input"
               maxLength={80}
               value={albumName}
+              list="memory-album-options"
               placeholder={text('e.g. Morning Ceremony', 'ឧ. ពិធីពេលព្រឹក')}
               onChange={(e) => setAlbumName(e.target.value)}
             />
+          </label>
+          <datalist id="memory-album-options">{albumNames.map(name => <option value={name} key={name} />)}</datalist>
+          <label className="pe-label">
+            {text('Upload caption', 'ចំណងជើងរូបថត')}
+            <input className="pe-input" value={uploadCaption} maxLength={500} onChange={event => setUploadCaption(event.target.value)} />
           </label>
           <label className="workspace-button primary" style={{ cursor: 'pointer' }}>
             <Upload size={16} aria-hidden="true" />
@@ -199,6 +245,8 @@ export default function MemoriesManager({ invitationId, english = false }) {
         </div>
       </div>
 
+      {uploading && <progress max={100} value={progress} aria-label={text('Photo upload progress', 'ដំណើរការបង្ហោះរូបថត')} />}
+
       {loading ? (
         <p className="studio-help">{text('Loading memories…', 'កំពុងទាញយករូបភាព…')}</p>
       ) : items.length === 0 ? (
@@ -207,14 +255,31 @@ export default function MemoriesManager({ invitationId, english = false }) {
         <div className="memories-grid">
           {items.map((item) => (
             <article key={item.id} className="memory-card">
-              <div className="memory-card-thumb">
-                <MemoryBlobImage invitationId={invitationId} memoryId={item.id} alt={item.caption || item.uploaderName || 'Memory'} />
-              </div>
+              <button className="memory-card-thumb" type="button" onClick={() => setPreview(item)}
+                aria-label={item.caption || text('Preview photo', 'មើលរូបថត')}>
+                <MemoryBlobImage invitationId={invitationId} memoryId={item.id} alt="" />
+              </button>
               <div className="memory-card-meta">
                 <span>{item.uploaderName || item.uploaderRole}</span>
                 <span className={`memory-status-pill is-${item.moderationStatus}`}>{item.moderationStatus}</span>
               </div>
               {item.caption && <p style={{ margin: 0, fontSize: 12.5 }}>{item.caption}</p>}
+              <details className="memory-photo-details">
+                <summary>{text('Edit photo', 'កែព័ត៌មានរូបថត')}</summary>
+                <form onSubmit={event => void savePhotoDetails(event, item)}>
+                  <label>{text('Album', 'អាល់ប៊ុម')}
+                    <input name="albumName" className="pe-input" defaultValue={item.albumName || ''} maxLength={120} list="memory-album-options" />
+                  </label>
+                  <label>{text('Caption', 'ចំណងជើង')}
+                    <input name="caption" className="pe-input" defaultValue={item.caption || ''} maxLength={500} />
+                  </label>
+                  <label>{text('Display order', 'លំដាប់បង្ហាញ')}
+                    <input name="displayOrder" className="pe-input" defaultValue={item.displayOrder <= 1000000 ? item.displayOrder : ''}
+                      type="number" min="0" max="1000000" />
+                  </label>
+                  <button type="submit" className="workspace-button" disabled={savingPhoto !== null}>{text('Save photo details', 'រក្សាទុកព័ត៌មានរូបថត')}</button>
+                </form>
+              </details>
               <div className="memory-card-actions">
                 {item.moderationStatus !== 'APPROVED' && (
                   <button type="button" className="workspace-button" onClick={() => handleModerate(item.id, 'APPROVED')}>
@@ -248,6 +313,11 @@ export default function MemoriesManager({ invitationId, english = false }) {
         </div>
       )}
 
+      {preview && <Modal isOpen size="lg" title={preview.caption || text('Preview photo', 'មើលរូបថត')} onClose={() => setPreview(null)}>
+        <div className="memory-owner-preview">
+          <MemoryBlobImage invitationId={invitationId} memoryId={preview.id} alt={preview.caption || ''} />
+        </div>
+      </Modal>}
       <div className="photographer-pass-panel">
         <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <KeyRound size={16} aria-hidden="true" />

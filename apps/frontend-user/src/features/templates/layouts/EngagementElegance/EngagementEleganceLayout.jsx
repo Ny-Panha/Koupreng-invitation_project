@@ -163,7 +163,7 @@ export default function EngagementEleganceLayout({
     </section>,
     rsvp: enabled('rsvp') && (
       <Fragment key="rsvp">
-        <InvitationMenuSection content={vm} english={english} />
+        <InvitationMenuSection wedding={false} content={vm} english={english} />
         <section id="ee-rsvp" className="ee-rsvp ee-section" data-section-key="rsvp" aria-labelledby="ee-rsvp-title">
           <Rings /><h2 id="ee-rsvp-title">{copy('វត្តមានលោកអ្នក ជាក្តីរីករាយរបស់យើង', 'There’s a place for you here.')}</h2>
           <p>{copy('សូមចូលរួមចែករំលែកភាពរីករាយជាមួយយើងខ្ញុំ។', 'It wouldn’t be the same without you. Let us know if you can join us.')}</p>

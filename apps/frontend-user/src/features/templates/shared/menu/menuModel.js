@@ -12,6 +12,32 @@ export const MENU_CATEGORIES = [
   { id: 'beverages', km: 'ភេសជ្ជៈផ្សេងៗ', en: 'Beverages' },
 ];
 
+export const WEDDING_MENU_DAYS = [
+  { id: 'day1', km: 'ថ្ងៃទី១', en: 'Day 1' },
+  { id: 'day2', km: 'ថ្ងៃទី២', en: 'Day 2' },
+];
+
+const DRINK_CATEGORIES = new Set(['welcome-drinks', 'tea-coffee', 'beverages', 'drinks']);
+
+export function weddingMenuDay(item) {
+  if (item.day === 'all' || WEDDING_MENU_DAYS.some(day => day.id === item.day)) return item.day;
+  const period = String(item.mealPeriod || '');
+  if (period.startsWith('day1-')) return 'day1';
+  if (period.startsWith('day2-')) return 'day2';
+  return 'all';
+}
+
+export function groupWeddingMenu(menu, day) {
+  const items = visibleMenuItems(menu).filter(item => {
+    const assignedDay = weddingMenuDay(item);
+    return assignedDay === day || assignedDay === 'all';
+  });
+  return [
+    { id: 'food', km: 'មុខម្ហូប', en: 'Food', items: items.filter(item => !DRINK_CATEGORIES.has(item.category)) },
+    { id: 'drinks', km: 'ភេសជ្ជៈ', en: 'Drinks', items: items.filter(item => DRINK_CATEGORIES.has(item.category)) },
+  ].filter(group => group.items.length);
+}
+
 export const MENU_MEAL_PERIODS = [
   { id: 'all', km: 'ទាំងអស់', en: 'All Meals' },
   { id: 'day1-dinner', km: 'ថ្ងៃទី ១ · អាហារល្ងាច', en: 'Day 1 · Dinner' },
@@ -50,6 +76,7 @@ export function normalizeEventMenu(raw) {
     ? raw.items
         .filter((item) => item && typeof item === 'object' && !Array.isArray(item))
         .map((item, idx) => ({
+          ...item,
           id: String(item.id || `menu-item-${idx + 1}`),
           category: String(item.category || 'main-courses'),
           mealPeriod: String(item.mealPeriod || 'all'),

@@ -7,7 +7,6 @@ import {
   DEMO_DATES,
   DEMO_EVENT_MENU_V1,
   DEMO_GIFT_ACCOUNTS,
-  DEMO_MEMORIES_ALBUMS,
   DEMO_PROGRAM_DAYS,
   DEMO_PROGRAM_SCHEDULE,
   DEMO_VENUE,
@@ -47,7 +46,7 @@ export function royalGardenDemoContent(existing = {}) {
     couplePhoto: `${PHOTO_ROOT}/photo-03-1280.webp`,
     coverBackgroundImage: `${PHOTO_ROOT}/photo-03-1280.webp`,
     photos: ROYAL_GARDEN_DEMO_PHOTOS,
-    sectionOrder: ['family', 'invitation', 'countdown', 'venue', 'schedule', 'menu', 'gallery', 'gift', 'rsvp', 'wishes', 'memories', 'guestQr', 'closing'],
+    sectionOrder: ['family', 'invitation', 'countdown', 'venue', 'schedule', 'menu', 'gallery', 'gift', 'rsvp', 'wishes', 'memories', 'closing'],
     cinematicIntro: { ...(existing.cinematicIntro || {}), style: 'royal-arch', heading: 'សិរីមង្គលអាពាហ៍ពិពាហ៍', titleMode: 'artwork', artworkSrc: '/templates/royal-garden/golden-calligraphy.webp', artworkAlt: 'សិរីមង្គលអាពាហ៍ពិពាហ៍ · Save the Date', buttonStyle: 'circle', curtainEnabled: true, curtainSpeed: 'standard' },
     informationScene: { ...(existing.informationScene || {}), colorPreset: 'burgundy-heritage', galleryPresentation: 'collage', motionPreset: 'cinematic', effects: { sparkles: true, petals: true, butterfly: true, goldDust: true, ...existing.informationScene?.effects } },
     title: 'សិរីសួស្តីអាពាហ៍ពិពាហ៍',
@@ -103,6 +102,5 @@ export function royalGardenDemoContent(existing = {}) {
     gift: DEMO_GIFT_ACCOUNTS,
     giftNote: v10.giftNote,
     wishes: DEMO_WISHES,
-    memoriesAlbums: DEMO_MEMORIES_ALBUMS,
   };
 }

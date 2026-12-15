@@ -8,7 +8,7 @@ import PublishReview from './PublishReview';
 import { findRemainingSampleFields } from './publishReadiness';
 
 describe('V10 Invitation Studio Editors & Readiness Checklist', () => {
-  it('supports meal periods, allergens, and photo URLs inside EventMenuEditor', () => {
+  it('projects legacy periods into two days and preserves saved values, allergens and photo URLs inside EventMenuEditor', () => {
     const onChange = vi.fn();
     render(
       <EventMenuEditor
@@ -34,12 +34,13 @@ describe('V10 Invitation Studio Editors & Readiness Checklist', () => {
       />
     );
 
-    const periodSelect = screen.getByLabelText(/ពេលអាហារ/);
-    expect(periodSelect).toHaveValue('day1-dinner');
-    fireEvent.change(periodSelect, { target: { value: 'day2-reception' } });
+    const daySelect = screen.getByLabelText('ថ្ងៃនៃកម្មវិធី');
+    expect(daySelect).toHaveValue('day1');
+    expect(screen.queryByLabelText(/ពេលអាហារ/)).not.toBeInTheDocument();
+    fireEvent.change(daySelect, { target: { value: 'day2' } });
     expect(onChange).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        items: expect.arrayContaining([expect.objectContaining({ mealPeriod: 'day2-reception' })]),
+        items: expect.arrayContaining([expect.objectContaining({ day: 'day2', mealPeriod: 'day1-dinner' })]),
       })
     );
     expect(screen.getByDisplayValue('Shellfish')).toBeInTheDocument();

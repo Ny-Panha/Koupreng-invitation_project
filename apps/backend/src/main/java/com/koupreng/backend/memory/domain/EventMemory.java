@@ -38,6 +38,9 @@ public class EventMemory {
     @Column(length = 500)
     private String caption;
 
+    @Column(name = "display_order", nullable = false)
+    private Integer displayOrder = 1_000_001;
+
     @Column(name = "storage_key", nullable = false, length = 255)
     private String storageKey;
 
