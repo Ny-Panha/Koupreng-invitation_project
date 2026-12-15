@@ -152,6 +152,7 @@ export default function EmeraldLuxeLayout({
   return (
     <div
       className={`el-container${tpl.cardMotion ? ` tx-motion--${String(tpl.cardMotion).toLowerCase().replace(/_/g, "-")}` : ""}`}
+      data-invitation-canvas
       style={{
         "--el-bg-deep": tpl.backgroundColor || "#061510",
         "--el-gold-primary": tpl.secondaryColor || "#d4af37",

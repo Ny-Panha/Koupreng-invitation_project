@@ -132,7 +132,7 @@ export default function BlissEditorialLayout({
   const isEnglishOnly = String(effectiveContent.languageMode).toLowerCase() === "en";
 
   return (
-    <div className="bliss-container">
+    <div className="bliss-container" data-invitation-canvas>
       <FloatingAudioPlayer src={musicUrl} />
 
       {/* Editorial Minimalist Header */}

@@ -12,9 +12,9 @@
 .tpl-royal-garden[data-royal=true] .rg-language { position:relative; }
 .tpl-royal-garden[data-royal=true] .rg-language select { appearance:none; -webkit-appearance:none; border-radius:0; padding-right:16px; background:transparent; }
 .tpl-royal-garden[data-royal=true] .rg-language::after { content:''; position:absolute; right:11px; top:calc(50% - 5px); width:7px; height:7px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg); pointer-events:none; }
-html:has(.tpl-royal-garden .rg-paper[data-royal=true][data-fixed=true]), body:has(.tpl-royal-garden .rg-paper[data-royal=true][data-fixed=true]) { height:100%; min-height:0; overflow:hidden; overscroll-behavior-y:none; }
+html:has(.tpl-royal-garden .rg-paper[data-royal=true][data-view=video]), body:has(.tpl-royal-garden .rg-paper[data-royal=true][data-view=video]) { height:100%; min-height:0; overflow:hidden; overscroll-behavior-y:none; }
 body:has(.tpl-royal-garden .rg-paper[data-royal=true][data-fixed=true]) { background:#420b2b; }
-.tpl-royal-garden:has(.rg-paper[data-royal=true][data-fixed=true]) { position:fixed; inset:0; height:var(--rg-viewport-height); min-height:0; overflow:hidden; }
+.tpl-royal-garden:has(.rg-paper[data-royal=true][data-view=video]) { position:fixed; inset:0; height:var(--rg-viewport-height); min-height:0; overflow:hidden; }
 .tpl-royal-garden .rg-video-section .cinematic-playback--royal .cinematic-film-footer { bottom:calc(-1.45cqw - 1px); }
 .tpl-royal-garden .rg-palette-filter { position:absolute; pointer-events:none; }
 .tpl-royal-garden .rg-curtain-transition { position:absolute; inset:0; z-index:30; display:grid; place-items:center; pointer-events:none; }
@@ -50,8 +50,8 @@ body:has(.tpl-royal-garden .rg-paper[data-royal=true][data-fixed=true]) { backgr
     14% calc(100% - 16.7cqw),12% calc(100% - 17.2cqw),10% calc(100% - 17cqw),8% calc(100% - 20cqw),6% calc(100% - 27cqw));
 }
 .tpl-royal-garden[data-theme=burgundy-heritage] .rg-paper[data-royal=true] { --rg-safe-top:clamp(76px,24cqw,150px); --rg-safe-bottom:max(clamp(62px,14cqw,90px),calc(64px + env(safe-area-inset-bottom))); }
-.tpl-royal-garden[data-theme=burgundy-heritage] .rg-information-background[data-heritage=true] { top:0; height:100%; left:-2%; right:-2%; width:104%; border-top-width:29cqw; border-bottom-width:25cqw; }
-.tpl-royal-garden[data-theme=burgundy-heritage] .rg-paper[data-view=information] .rg-content-scroll { inset-inline:6.5%; }
+.tpl-royal-garden[data-theme=burgundy-heritage] .rg-information-background[data-heritage=true] { border-top-width:29cqw; border-bottom-width:25cqw; }
+.tpl-royal-garden[data-theme=burgundy-heritage] .rg-paper[data-view=information] { --rg-reading-gutter: 7%; }
 .tpl-royal-garden[data-theme=burgundy-heritage] .rg-entrance-composition { padding-top:30cqw; padding-bottom:30cqw; --rg-heading-band:25cqw; }
 .tpl-royal-garden[data-theme=burgundy-heritage] .rg-entrance-lettering h1:not(.rg-sr-only) { font-size:clamp(19px,5.2cqw,28px); }
 .tpl-royal-garden .rg-royal-montage:not([data-scene=PHOTO_SLIDESHOW]) .rg-montage-portraits .rg-intro-portrait { animation:none; }

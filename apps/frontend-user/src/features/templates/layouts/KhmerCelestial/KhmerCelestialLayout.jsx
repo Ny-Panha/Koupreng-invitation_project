@@ -410,7 +410,7 @@ export default function KhmerCelestialLayout({
         </div>
       </nav>
 
-      <main ref={mainRef} className="kc-main" tabIndex={-1} aria-hidden={!opened} inert={!opened}>
+      <main ref={mainRef} className="kc-main" data-invitation-canvas tabIndex={-1} aria-hidden={!opened} inert={!opened}>
         <CelestialLiveGarden className="kc-main__garden" variant="normal" />
         <section ref={heroRef} className="kc-hero" data-tx-section="hero" aria-labelledby="kc-hero-title">
           <CelestialHeritage />

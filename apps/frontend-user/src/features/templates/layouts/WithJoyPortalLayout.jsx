@@ -152,7 +152,7 @@ export default function WithJoyPortalLayout({
   const safeQrUrl = safeImageUrl(effectiveContent.bankAccount?.qrUrl);
 
   return (
-    <div className="wj-portal">
+    <div className="wj-portal" data-invitation-canvas>
       <FloatingAudioPlayer src={musicUrl} />
 
       {/* Sticky Glassmorphism Header */}

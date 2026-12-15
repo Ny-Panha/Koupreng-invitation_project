@@ -24,6 +24,7 @@ import { PalaceControls, PalaceCountdown, PalaceCoupleNames, PalaceDivider, Pala
 import { buildV10WeddingDemoFields, DEMO_CLOSING_CONTENT, DEMO_DATES, DEMO_EVENT_MENU_V1, DEMO_GIFT_ACCOUNTS, DEMO_VENUE, DEMO_WISHES } from "../data/khmerWeddingDemoV10";
 import { MandatoryClosingSection, TemplateMemoriesSection, TemplateWishesSection } from "../shared/v10";
 import "./creative-invitation.css";
+import "../shared/invitation-canvas.css";
 import "./creative-fonts.css";
 
 const FONTS = { serif: "Georgia, 'Kantumruy Pro', serif", sans: "'Kantumruy Pro', system-ui, sans-serif", khmer: "'Moul', 'Kantumruy Pro', serif" };
@@ -155,6 +156,12 @@ function cssValues(values = {}, suffix = "") {
   set("columns", values.columns === undefined ? undefined : Math.round(values.columns));
   set("display", values.hidden === undefined ? undefined : values.hidden ? "none" : "block");
   return result;
+}
+
+function creativeNodeStyle({ style, responsive }) {
+  const styles = cssValues(style);
+  for (const [name, suffix] of BREAKPOINTS) Object.assign(styles, cssValues(responsive?.[name], `-${suffix}`));
+  return styles;
 }
 
 function useMotionVisibility(ref, motion) {
@@ -341,7 +348,8 @@ function CreativeNode({ node, context }) {
       body = (story || caption) && <><h2>{text || copy("Our story", "រឿងរ៉ាវរបស់យើង")}</h2><p>{story || caption}</p></>;
       break;
     }
-    case "BANK_QR": body = (content.gift?.length > 0 || (reference || palace) && demo) && <>
+    case "BANK_QR": body = (demo ? content.gift?.length > 0 || reference || palace
+      : content.enabledSections?.gift !== false && content.gift?.length > 0) && <>
       {text && <h2>{text}</h2>}{caption && <p>{caption}</p>}
       {demo ? <DemoWeddingGift variant={palace ? "palace" : reference ? "botanical" : "default"} english={english} heading={false} /> : reference || palace ? <BotanicalGift content={content} copy={copy} demo={demo} /> : <TemplateGift content={content} />}
     </>; break;
@@ -367,8 +375,7 @@ function CreativeNode({ node, context }) {
   }
   if (!body && (!editor || reference)) return null;
 
-  const styles = { ...cssValues(style) };
-  for (const [name, suffix] of BREAKPOINTS) Object.assign(styles, cssValues(responsive?.[name], `-${suffix}`));
+  const styles = creativeNodeStyle({ style, responsive });
   if (motion) {
     styles["--ci-duration"] = `${motion.duration ?? 600}ms`;
     styles["--ci-delay"] = `${motion.delay ?? 0}ms`;
@@ -384,7 +391,7 @@ function CreativeNode({ node, context }) {
     {editor && <button className="ci-select-node" type="button" onClick={() => onSelect(id)} aria-pressed={selected === id}>
       {copy("Select", "ជ្រើសរើស")} {context.labels[type]?.[english ? "en" : "km"] || type}
     </button>}
-    {fixedPaper && <div className="ci-botanical-paper-stage" aria-hidden="true" />}
+    {fixedPaper && editor && <div className="ci-botanical-paper-stage" aria-hidden="true" />}
     {body || (editor && <div className="ci-empty-node" />)}
   </section>;
 }
@@ -611,13 +618,17 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const introOnly = node => reference && [introCover, ...authoredScenes].includes(node) || palace && node.type === "PALACE_STAGE";
   const closingVariant = palace ? "palace" : botanical ? "botanical" : "default";
   const authoredEnding = creativeComponents(document.components);
+  const paperNode = reference && !editor && document.components.find(node =>
+    node.type === "GROUP" && node.props.editorialPaper);
+  const originalDamask = paperNode?.style?.texture === "/creative-assets/botanical-heritage-damask-paper.webp"
+    && Object.values(paperNode.responsive || {}).every(style => !style?.texture || style.texture === paperNode.style.texture);
   const closingNode = authoredEnding.find(node => node.type === "CLOSING");
   const closingContent = {
     ...content,
     thankYouText: (!demo && content.thankYouText) || localizedCreativeText(closingNode?.props || {}, false) || content.thankYouText,
     thankYouTextEn: (!demo && content.thankYouTextEn) || localizedCreativeText(closingNode?.props || {}, true) || content.thankYouTextEn,
   };
-  const ending = <>
+  const ending = <div className="invitation-ending" data-invitation-ending>
     <TemplateMemoriesSection content={content} english={english} variant={closingVariant} />
     {!editor && authoredEnding.filter(node => node.type === "BANK_QR").map(node =>
       <CreativeNode key={node.id} node={node} context={{ ...nodeContext, ending: true }} />)}
@@ -626,7 +637,7 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
         <CreativeNode key={node.id} node={node} context={{ ...nodeContext, ending: true }} />)
       : <TemplateWishesSection content={content} english={english} variant={closingVariant} />)}
     <MandatoryClosingSection content={closingContent} english={english} variant={closingVariant} />
-  </>;
+  </div>;
   const invitationNodes = document.components.filter(node => !introOnly(node)).map(node => <CreativeNode key={node.id} node={node} context={nodeContext} />);
   const palaceButtonArtwork = palace && (safeCreativeAsset(palaceStage?.props.buttonArtwork) || "/creative-assets/pink-palace-open-plate.webp");
   const palaceTogglePause = palace && overrides.motion !== false ? () => setPaused(value => !value) : undefined;
@@ -735,6 +746,7 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
       {reference && !editor && !heldOpen && overrides.motion !== false &&
         <BotanicalGardenLife bird={introCover.props.bird} butterfly={introCover.props.butterfly} glint={introCover.props.glint} />}
       <div ref={compositionRef} className="ci-composition" key={replay} inert={palaceHandoff || undefined}
+        data-invitation-canvas data-botanical-canvas={Boolean(paperNode) || undefined}
         data-content-entrance={document.opening?.contentEntrance || undefined}
         data-revealed={reference && !heldOpen && phase === "main" && overrides.motion !== false || undefined}>
         {palace ? <>
@@ -745,6 +757,8 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
             {ending}
           </div>
         </> : <>
+          {paperNode && <div className="invitation-canvas__frame ci-botanical-paper-stage" data-invitation-frame
+            data-botanical-damask={originalDamask || undefined} style={creativeNodeStyle(paperNode)} aria-hidden="true" />}
           {invitationNodes}
           {ending}
         </>}

@@ -319,10 +319,18 @@ export default function PublicInvitationPage() {
         if (rawDraft.localizedContentV1) return projectLocale(rawDraft, displayLocale);
         return legacyBilingualBotanical && queryLang ? { ...rawDraft, languageMode: displayLocale === "en" ? "EN" : "KH" } : rawDraft;
     }, [rawDraft, displayLocale, legacyBilingualBotanical, queryLang]);
-    const mergedPublicGarden = useMemo(
-        () => (publicDraft ? draftToTemplate(publicDraft, publicDraft.gallery) : null),
-        [publicDraft]
-    );
+    const mergedPublicGarden = useMemo(() => {
+        if (!publicDraft) return null;
+        const rendered = draftToTemplate(publicDraft, publicDraft.gallery);
+        if (!rendered?.tpl.hostContent) return rendered;
+        return {
+            ...rendered,
+            tpl: {
+                ...rendered.tpl,
+                hostContent: { ...rendered.tpl.hostContent, slug, inviteToken, accessToken: effectiveAccessToken },
+            },
+        };
+    }, [publicDraft, slug, inviteToken, effectiveAccessToken]);
 
     const isOwner = Boolean(isAuthenticated && userOwnsInvitation);
 

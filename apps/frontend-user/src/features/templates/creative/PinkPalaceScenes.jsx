@@ -106,7 +106,8 @@ function PalaceFrame({ stage, selectable = false, part = "full" }) {
   const layers = palaceLayers(stage).filter(node => !excluded.has(node.props.slot) && (
     part === "full" || (node.props.slot === "paper") === (part === "paper")
   ));
-  return <div className="pp-reading-frame" data-part={part} aria-hidden="true">
+  return <div className={`pp-reading-frame${part === "paper" ? " invitation-canvas__frame" : ""}`}
+    data-part={part} data-invitation-frame={part === "paper" || undefined} aria-hidden="true">
     {layers.map(layer => <PalaceArtwork key={layer.id} layer={layer} selectable={selectable} />)}
   </div>;
 }

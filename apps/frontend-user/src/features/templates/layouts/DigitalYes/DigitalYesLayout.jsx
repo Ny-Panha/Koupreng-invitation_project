@@ -246,7 +246,7 @@ export default function DigitalYesLayout({
   const faqList = Array.isArray(tpl.faq) ? tpl.faq : [];
 
   return (
-    <div className="tdy-page-root relative min-h-screen w-full bg-[#120308] text-amber-100 font-sans selection:bg-amber-700 selection:text-white overflow-x-hidden flex flex-col items-center justify-start">
+    <div className="tdy-page-root relative min-h-screen w-full bg-[#120308] text-amber-100 font-sans selection:bg-amber-700 selection:text-white overflow-x-hidden flex flex-col items-center justify-start" data-invitation-canvas>
       {/* Background Ambience and Glow */}
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#400a18] via-[#1a030a] to-[#0a0104] opacity-95 pointer-events-none" />
       <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-b from-amber-500/15 via-rose-500/5 to-transparent rounded-full blur-[120px] pointer-events-none" />

@@ -239,7 +239,7 @@ export default function SilkHeritageLayout({
     ...(Array.isArray(vm.sectionOrder) ? vm.sectionOrder.filter(key => !["gift", "wishes", "memories", "closing"].includes(key)).map((key) => key === "venue" ? "map" : key) : []),
     "countdown", "schedule", "story", "gallery", "map", "dressCode", "faq", "rsvp", "memories", "gift", "wishes",
   ])];
-  return <div ref={root} className={`tpl-silk-heritage${preview ? " sh-preview" : ""}`} style={style} lang={language === "en" ? "en" : "km"} dir="ltr" data-template-version={manifest.version} data-motion={reduced ? "reduced" : "full"}>
+  return <div ref={root} className={`tpl-silk-heritage${preview ? " sh-preview" : ""}`} data-invitation-canvas style={style} lang={language === "en" ? "en" : "km"} dir="ltr" data-template-version={manifest.version} data-motion={reduced ? "reduced" : "full"}>
     {showBack && !preview && <nav className="sh-toolbar" aria-label={copy("រុករកគំរូធៀប", "Template navigation")}><Link to={backTo}>{backLabel}</Link><span className="sh-toolbar-name" lang="en">Silk Heritage</span>{useTemplateLink && showActions && <Link to={useTemplateLink}>{primaryCtaLabel}</Link>}</nav>}
     {!opened && <section ref={cover} className={`sh-cover is-${gate}`} style={gate === "opening" && folioBounds ? { top: folioBounds.top, height: folioBounds.height } : undefined} aria-label={copy("សំបុត្រអញ្ជើញ", "Invitation cover")}>
       <CoverBackground content={vm} templateDefault={manifest.cover} />

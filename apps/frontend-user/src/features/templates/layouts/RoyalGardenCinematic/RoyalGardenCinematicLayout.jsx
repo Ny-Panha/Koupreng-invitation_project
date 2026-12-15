@@ -49,9 +49,7 @@ const text = (...values) => values.find(value => typeof value === 'string') ?? '
 const color = value => /^#[a-f\d]{6}$/i.test(value || '') ? value : undefined;
 const initial = value => typeof Intl.Segmenter === 'function' ? [...new Intl.Segmenter('km', { granularity: 'grapheme' }).segment(value.trim())][0]?.segment || '' : Array.from(value.trim())[0] || '';
 function scrollRoyalSection(node, behavior = 'auto') {
-  const scroll = node?.closest('.rg-paper[data-fixed=true] .rg-content-scroll');
-  if (scroll) scroll.scrollTo({ top: Math.max(0, node.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop - 8), behavior });
-  else node?.scrollIntoView({ behavior, block: 'start' });
+  node?.scrollIntoView({ behavior, block: 'start' });
 }
 function galleryOf(source) {
   return (Array.isArray(source) ? source : []).map((photo, index) => ({ id: photo?.id || `photo-${index}`, src: safeIntroMedia(typeof photo === 'string' ? photo : photo?.src || photo?.url || photo?.preview), thumbnail: safeIntroMedia(photo?.thumbnailUrl || photo?.thumbnail), width: photo?.width, height: photo?.height, fullWidth: photo?.fullWidth === true, alt: photo?.alt || `Wedding memory ${index + 1}` })).filter(photo => photo.src);
@@ -143,10 +141,10 @@ export default function RoyalGardenCinematicLayout({ tpl = {}, content = {}, liv
   useEffect(() => {
     if (sequence.stage !== 'CONTENT' || videoActive) return;
     body.current?.focus({ preventScroll: true });
-    scrollRoyalSection(body.current?.querySelector(`[id="${initialSection.current}"]`) || body.current);
+    scrollRoyalSection(body.current?.querySelector(`[id="${initialSection.current}"]`) || body.current?.closest('.rg-paper'));
     initialSection.current = '';
     if (typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(entries => { const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]; if (visible) setActive(visible.target.dataset.sectionKey); }, { root: body.current?.closest('.rg-content-scroll') || null, rootMargin: '-5% 0px -50% 0px' });
+    const observer = new IntersectionObserver(entries => { const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]; if (visible) setActive(visible.target.dataset.sectionKey); }, { rootMargin: '-5% 0px -50% 0px' });
     body.current?.querySelectorAll('[data-section-key]').forEach(node => observer.observe(node));
     return () => observer.disconnect();
   }, [sequence.stage, videoActive, reduced]);
@@ -255,7 +253,7 @@ export default function RoyalGardenCinematicLayout({ tpl = {}, content = {}, liv
   const visitSection = key => {
     setActive(key);
     const next = new URLSearchParams(search); next.set('section', key);
-    // A query route avoids WebKit's native fragment scroll competing with the inner scroll.
+    // Preserve a section deep link without a second browser scroll for a fragment.
     navigate({ search: `?${next}`, hash: '' }, { replace: true, preventScrollReset: true });
     scrollRoyalSection(document.getElementById(`rg-${key}`), reduced ? 'auto' : 'smooth');
   };

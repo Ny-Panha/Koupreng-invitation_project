@@ -248,11 +248,6 @@ function CanvaKhmerGardenHero({ content, sectionRef, onDetails }) {
     return (
         <section id="ck-hero" className="ck-slice ck-hero" ref={sectionRef} data-ck-section="hero">
             <CanvaArtwork name="hero" eager />
-            {portrait && (
-                <div className="ck-hero__portrait">
-                    <CanvaKhmerImage src={portrait} alt={`${content.groom} និង ${content.bride}`} loading="eager" />
-                </div>
-            )}
             <div className="ck-hero__copy">
                 <p>THE WEDDING INVITATION</p>
                 <div className="ck-hero__monogram">{content.monogramText}</div>
@@ -270,6 +265,11 @@ function CanvaKhmerGardenHero({ content, sectionRef, onDetails }) {
                 {content.venue?.name && <b>{content.venue.name}</b>}
                 <button type="button" onClick={onDetails}>{content.subtitle || "សូមគោរពអញ្ជើញ"}</button>
             </div>
+            {portrait && (
+                <div className="ck-hero__portrait">
+                    <CanvaKhmerImage src={portrait} alt={`${content.groom} និង ${content.bride}`} loading="eager" />
+                </div>
+            )}
         </section>
     );
 }
@@ -742,7 +742,7 @@ export default function CanvaKhmerWeddingTemplate({
 
     return (
         <div className={`ck-page${preview ? " ck-page--preview" : ""}`}>
-            <div className="ck-phone" ref={canvasRef}>
+            <div className="ck-phone" data-invitation-canvas ref={canvasRef}>
                 <AnimatePresence key={bypassOpening ? "immediate" : "ceremonial"}>
                     {!opened ? (
                         <CanvaKhmerOpeningCover key="cover" content={content} onOpen={() => handleOpen(false)} onSkip={() => handleOpen(true)} />

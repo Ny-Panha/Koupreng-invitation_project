@@ -1,4 +1,6 @@
 import { useWeddingDemoVariant, WeddingDemoContext } from '../shared/v10/weddingDemoContext';
+import { MandatoryClosingSection, TemplateMemoriesSection, TemplateWishesSection } from '../shared/v10';
+import '../shared/invitation-canvas.css';
 import { ceremonyVariant } from '../shared/v10/ceremonyTheme';
 import InvitationMenuSection from "../shared/menu/InvitationMenuSection";
 import { usePreviewFocusListener } from "../../invitations/studio/usePreviewFocusListener";
@@ -641,6 +643,16 @@ function WeddingTemplateExperience({
         [content.enabledSections]
     );
     const ornamentTheme = content.design?.ornamentTheme || "royal-floral";
+    const sharedWedding = [tpl?.code, tpl?.slug, tpl?.id].includes("koupreng-demo-wedding");
+    const english = String(content.languageMode).toLowerCase() === "en";
+    const ending = sharedWedding ? (
+        <div className="invitation-ending" data-invitation-ending>
+            <TemplateMemoriesSection content={content} english={english} variant="default" />
+            {sectionEnabled("gift") && <TemplateGift content={content} />}
+            <TemplateWishesSection content={content} english={english} variant="default" />
+            <MandatoryClosingSection content={content} english={english} variant="default" />
+        </div>
+    ) : <TemplateFooter content={content} />;
 
     const customSections = useMemo(() => {
         if (Array.isArray(liveData?.sections)) return liveData.sections;
@@ -705,6 +717,7 @@ function WeddingTemplateExperience({
                 className={`tx-root ${theme.className} tx-ornament--${ornamentTheme}${preview ? " tx-root--preview" : ""}`}
                 data-theme="wed"
                 data-variant={resolvedVariant}
+                data-invitation-canvas
                 style={{
                     ...(content.backgroundImage ? { "--tx-bg-custom": `url(${content.backgroundImage})` } : {}),
                     ...(content.fontKhmer ? {
@@ -768,7 +781,7 @@ function WeddingTemplateExperience({
                                 <>
                                     <TemplateHero content={content} onOpen={handleHeroOpen} />
                                     <DynamicTemplateRenderer
-                                        sections={customSections}
+                                        sections={sharedWedding ? customSections.filter(block => block?.data?.sectionKey !== "gift") : customSections}
                                         content={content}
                                         blockProps={{
                                             onHeroOpen: handleHeroOpen,
@@ -777,7 +790,7 @@ function WeddingTemplateExperience({
                                             preview,
                                         }}
                                     />
-                                    <TemplateFooter content={content} />
+                                    {ending}
                                 </>
                             ) : (
                                 <div className="py-24 px-6 text-center space-y-4 max-w-sm mx-auto">
@@ -804,7 +817,7 @@ function WeddingTemplateExperience({
                                 {sectionEnabled("map") && <TemplateVenue content={content} />}
                                 {sectionEnabled("gallery") && <TemplateGallery content={content} />}
                                 {sectionEnabled("story") && content.story?.length > 0 && <TemplateStory content={content} />}
-                                {sectionEnabled("gift") && <TemplateGift content={content} />}
+                                {!sharedWedding && sectionEnabled("gift") && <TemplateGift content={content} />}
                                 {sectionEnabled("dressCode") && <TemplateDressCode content={content} />}
                                 {sectionEnabled("faq") && <TemplateFaq content={content} />}
                                 {sectionEnabled("rsvp") && <InvitationMenuSection content={content} english={String(content.languageMode).toLowerCase() === "en"} />}
@@ -832,7 +845,7 @@ function WeddingTemplateExperience({
 
                                 {messageChannel && preview && <StudioPreviewQrAnchor english={String(content.languageMode || "").toLowerCase() === "en"} />}
 
-                                <TemplateFooter content={content} />
+                                {ending}
                             </>
                         )}
                     </motion.div>

@@ -207,6 +207,13 @@
   --botanical-portrait: min(100%, 38rem);
 }
 .creative-invitation[data-botanical-reference] .ci-composition { width: var(--botanical-portrait); padding-bottom: 0; }
+.creative-invitation[data-botanical-reference] .ci-composition[data-botanical-canvas] {
+  --ci-botanical-border: clamp(8px, 3vw, 19px);
+  position: relative;
+  isolation: isolate;
+  padding: 0 var(--ci-botanical-border) clamp(1.5rem, 4vw, 3rem);
+  color: var(--botanical-ink);
+}
 .creative-invitation[data-botanical-reference] .ci-botanical-opening {
   width: var(--botanical-portrait);
   margin-inline: auto;
@@ -604,33 +611,55 @@
 }
 .ci-node[data-botanical-paper] > .ci-group[data-editorial-paper] {
   border: 0;
+}
+.creative-invitation[data-creative-editor] .ci-node[data-botanical-paper] > .ci-group[data-editorial-paper] {
   padding-inline: var(--ci-botanical-border);
 }
-.ci-botanical-paper-stage {
+.ci-node[data-botanical-paper] > .ci-botanical-paper-stage {
   position: sticky;
   top: 0;
-  z-index: -1;
   height: 100dvh;
   margin-bottom: -100dvh;
+}
+.ci-botanical-paper-stage {
+  z-index: -1;
   background: var(--ci-paper-active, var(--ci-paper, #e3e6d6));
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  background-size: 100% auto;
+  background-position: center top;
+  background-repeat: repeat-y;
   background-color: #dce6d8;
   background-blend-mode: multiply;
   border-inline: var(--ci-botanical-border) solid #9ba47bc4;
   border-image: url('/creative-assets/botanical-heritage-woven-lattice.webp') 36 round;
   pointer-events: none;
 }
-.ci-botanical-paper-stage::after {
+@media (width < 600px) { .ci-composition > .ci-botanical-paper-stage { --ci-paper-active: var(--ci-paper-m); } }
+@media (600px <= width < 900px) { .ci-composition > .ci-botanical-paper-stage { --ci-paper-active: var(--ci-paper-t); } }
+@media (width >= 900px) { .ci-composition > .ci-botanical-paper-stage { --ci-paper-active: var(--ci-paper-d); } }
+.ci-botanical-paper-stage[data-botanical-damask] { container-type: inline-size; }
+/* Overlap the original 760 × 1140 paper at half a tile to soften its joins. */
+.ci-botanical-paper-stage[data-botanical-damask]::before {
   content: "";
   position: absolute;
   inset: 0;
+  background: inherit;
+  background-blend-mode: inherit;
+  background-position: center -75cqi;
+  mask-image: repeating-linear-gradient(to bottom, #000 0, transparent 18cqi, transparent 132cqi, #000 150cqi);
+}
+.ci-botanical-paper-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 3 / 4;
   pointer-events: none;
-  background: url('/creative-assets/botanical-heritage-mountain-garden.webp') center top / cover no-repeat;
+  background: url('/creative-assets/botanical-heritage-mountain-garden.webp') center top / 100% auto no-repeat;
   opacity: .08;
   mask-image: linear-gradient(transparent 2%, #0008 17%, #000 38%, #000 64%, transparent 100%);
 }
+.ci-composition[data-botanical-canvas] .ci-group[data-editorial-paper] { padding-bottom: 1rem; }
+.ci-composition[data-botanical-canvas] .invitation-ending > [data-creative-type="BANK_QR"] { padding-block: 0; }
+.ci-composition[data-botanical-canvas] .invitation-ending .kp-demo-gift { margin-block: .85rem 0; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .creative-invitation[data-botanical-reference]:not([data-paused], [data-creative-editor]) .ci-group[data-editorial-paper] > .ci-node:not([data-motion], :focus-within) {
