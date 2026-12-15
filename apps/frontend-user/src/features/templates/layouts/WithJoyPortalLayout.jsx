@@ -615,17 +615,13 @@ export default function WithJoyPortalLayout({
         />
       </div>
 
-      {/* Footer CTA & Brand */}
-      <footer style={{ background: "var(--wj-primary)", color: "#ffffff", padding: "3rem 1.5rem", textAlign: "center" }}>
-
-        <MandatoryClosingSection
-          content={effectiveContent}
-          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
-          theme="dark"
-          variant="withjoy"
-        />
-        {!preview && useTemplateLink && (
-          <div style={{ display: "flex", gap: "1rem", justifyContent: "center", marginTop: "1.5rem" }}>
+      <MandatoryClosingSection
+        content={effectiveContent}
+        english={String(effectiveContent.languageMode).toLowerCase() === "en"}
+        variant="withjoy"
+      />
+      {!preview && useTemplateLink && (
+        <div style={{ display: "flex", justifyContent: "center", padding: "0 1.5rem 2rem" }}>
             <Link
               to={useTemplateLink}
               style={{
@@ -643,9 +639,8 @@ export default function WithJoyPortalLayout({
             >
               <InvitationLabel value={"ប្រើគំរូ WithJoy Portal នេះ"} />
             </Link>
-          </div>
-        )}
-      </footer>
+        </div>
+      )}
 
       {/* Opt-in ceremony opening; bypassed under reduced motion / preview. */}
       <WithJoyPortalOpening content={effectiveContent} preview={preview} />

@@ -398,22 +398,19 @@ export default function BlissEditorialLayout({
         />
       </div>
 
-      {/* Footer */}
-      <footer style={{ padding: "4rem 2rem", textAlign: "center", borderTop: "1px solid var(--bliss-border)" }}>
-
-        <MandatoryClosingSection
-          content={effectiveContent}
-          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
-          variant="bliss"
-        />
-        {!preview && useTemplateLink && (
+      <MandatoryClosingSection
+        content={effectiveContent}
+        english={String(effectiveContent.languageMode).toLowerCase() === "en"}
+        variant="bliss"
+      />
+      {!preview && useTemplateLink && (
+        <div style={{ textAlign: "center", padding: "0 1rem 2rem" }}>
           <Link
             to={useTemplateLink}
             style={{
               display: "inline-flex",
               alignItems: "center",
               minHeight: "44px",
-              marginTop: "1.5rem",
               background: "var(--bliss-charcoal)",
               color: "#ffffff",
               padding: "0.8rem 2rem",
@@ -425,8 +422,8 @@ export default function BlissEditorialLayout({
           >
             <InvitationLabel value={"ប្រើគំរូ Bliss Editorial នេះ"} />
           </Link>
-        )}
-      </footer>
+        </div>
+      )}
 
       {/* Slide-out RSVP Drawer */}
       <Modal isOpen={drawerOpen} keepMounted onClose={() => setDrawerOpen(false)} ariaLabel="RSVP" showHeader={false} className="bliss-drawer open" backdropClassName="bliss-rsvp-backdrop">

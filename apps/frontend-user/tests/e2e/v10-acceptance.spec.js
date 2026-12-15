@@ -62,7 +62,21 @@ for (const code of WEDDING_TEMPLATES) {
       await expect(closing).toBeVisible({ timeout: 18000 });
       await expect(gift).toHaveCount(1);
       await expect(wishes).toBeVisible();
-      await expect(page.locator('[data-tx-section=guestQr], [data-section-key=guestQr], [data-preview-section=memories]')).toHaveCount(0);
+      await expect(page.locator('[data-tx-section=guestQr], [data-section-key=guestQr], [data-preview-section=memories], [data-creative-type=GALLERY]')).toHaveCount(0);
+      await expect(closing).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(closing).toHaveCSS('background-image', 'none');
+      await expect(closing).toHaveCSS('border-top-width', '0px');
+      await expect(closing.locator('.kp-v10-closing-frame')).toHaveCSS('background-image', 'none');
+      const socials = await closing.locator('.kp-v10-closing-socials a').evaluateAll(anchors => anchors.map(anchor => {
+        const { width, height } = anchor.getBoundingClientRect();
+        return { background: getComputedStyle(anchor).backgroundColor, width, height };
+      }));
+      expect(socials).toHaveLength(4);
+      for (const social of socials) {
+        expect(social.background).toBe('rgba(0, 0, 0, 0)');
+        expect(social.width).toBeGreaterThanOrEqual(44);
+        expect(social.height).toBeGreaterThanOrEqual(44);
+      }
       await expect(menu.locator('.kp-menu-period-pill')).toHaveCount(2);
       const ordered = await page.evaluate(() => {
         const gift = document.querySelector('[data-demo-wedding-gift]');

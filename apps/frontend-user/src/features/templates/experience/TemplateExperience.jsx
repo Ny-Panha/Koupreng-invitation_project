@@ -1,4 +1,4 @@
-import { WeddingDemoContext } from '../shared/v10/weddingDemoContext';
+import { useWeddingDemoVariant, WeddingDemoContext } from '../shared/v10/weddingDemoContext';
 import { ceremonyVariant } from '../shared/v10/ceremonyTheme';
 import InvitationMenuSection from "../shared/menu/InvitationMenuSection";
 import { usePreviewFocusListener } from "../../invitations/studio/usePreviewFocusListener";
@@ -156,16 +156,18 @@ function WeddingTemplateExperience({
     const [liveData, setLiveData] = useState(null);
     const [previewGateCommand, setPreviewGateCommand] = useState(null);
     const messageChannel = useMemo(() => previewChannel ?? readEmbeddedPreviewChannel(), [previewChannel]);
+    const demoVariant = useWeddingDemoVariant();
 
     const baseContent = useMemo(
         () => {
             const base = contentProp || buildTemplateContent(tpl, resolvedVariant);
-            if (!tpl.nativeVisibility) return base;
-            const disabled = Object.fromEntries(Object.keys(tpl.nativeVisibility)
+            if (!tpl.nativeVisibility && !demoVariant) return base;
+            const disabled = Object.fromEntries(Object.keys(tpl.nativeVisibility || {})
                 .filter(key => tpl.nativeVisibility[key] === false).map(key => [key, false]));
-            return { ...base, enabledSections: { ...base.enabledSections, ...disabled } };
+            const demoSections = demoVariant ? { gallery: false, gift: true } : {};
+            return { ...base, enabledSections: { ...base.enabledSections, ...disabled, ...demoSections } };
         },
-        [contentProp, tpl, resolvedVariant]
+        [contentProp, tpl, resolvedVariant, demoVariant]
     );
 
     const content = useMemo(() => {
@@ -921,5 +923,5 @@ export default function TemplateExperience(props) {
     if ([tpl?.code, tpl?.slug, tpl?.templateCode, tpl?.templateId].includes("event-essential")) {
         return wrap(<TemplateRenderGuard key={renderer.id} id={renderer.id}><Suspense fallback={<PageSkeleton layout="public" label="កំពុងផ្ទុក… / Loading…" />}><EventEssentialLayout {...props} /></Suspense></TemplateRenderGuard>);
     }
-    return wrap(<WeddingDemoContext.Provider value={demoVariant}><TemplateRenderGuard key={renderer.id} id={renderer.id}><Suspense fallback={<PageSkeleton layout="public" label="កំពុងផ្ទុក… / Loading…" />}><WeddingTemplateExperience {...props} tpl={demoVariant ? { ...tpl, enabledSections: { ...tpl.enabledSections, gallery: false } } : tpl} variant={native ? undefined : props.variant} /></Suspense></TemplateRenderGuard></WeddingDemoContext.Provider>);
+    return wrap(<WeddingDemoContext.Provider value={demoVariant}><TemplateRenderGuard key={renderer.id} id={renderer.id}><Suspense fallback={<PageSkeleton layout="public" label="កំពុងផ្ទុក… / Loading…" />}><WeddingTemplateExperience {...props} tpl={tpl} variant={native ? undefined : props.variant} /></Suspense></TemplateRenderGuard></WeddingDemoContext.Provider>);
 }

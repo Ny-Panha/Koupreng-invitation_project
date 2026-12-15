@@ -691,7 +691,6 @@ export default function DigitalYesLayout({
             <MandatoryClosingSection
               content={tpl}
               english={String(tpl.languageMode).toLowerCase() === "en"}
-              theme="dark"
               variant="digital-yes"
             />
           </div>

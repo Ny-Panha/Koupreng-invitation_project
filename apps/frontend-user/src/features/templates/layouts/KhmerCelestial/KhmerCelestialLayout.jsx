@@ -44,6 +44,7 @@ import {
 import { usePrefersReducedMotion } from "@/shared/hooks/usePrefersReducedMotion";
 import { isTrustedPreviewMessage, readEmbeddedPreviewChannel } from "@/shared/preview/previewMessaging";
 import TemplateGift from "../../experience/components/sections/TemplateGift";
+import { useWeddingDemoVariant } from "../../shared/v10/weddingDemoContext";
 import TemplateRsvp from "../../experience/components/sections/TemplateRsvp";
 import CelestialGallery from "./components/CelestialGallery";
 import CelestialOpening from "./components/CelestialOpening";
@@ -355,6 +356,7 @@ export default function KhmerCelestialLayout({
   const dressColors = Array.isArray(content.dressCode?.colors) ? content.dressCode.colors : [];
   const faq = Array.isArray(content.faq) ? content.faq : [];
   const gift = Array.isArray(content.gift) ? content.gift : [];
+  const demoGift = useWeddingDemoVariant() && !content.hasHostContent;
   const galleryImages = Array.isArray(content.gallery) ? content.gallery : [];
   const invitationImage = content.couplePhoto || firstImage(galleryImages[1]) || firstImage(galleryImages[0]) || content.coverImage;
 
@@ -671,7 +673,7 @@ export default function KhmerCelestialLayout({
 
           <TemplateMemoriesSection content={content} english={languageMode === "en"} theme="dark" variant="celestial" />
 
-        {sectionEnabled("gift") && gift.length ? (
+        {sectionEnabled("gift") && (demoGift || gift.length) ? (
           <div className="kc-gift" data-kc-section="gift">
             <TemplateGift content={content} />
           </div>
@@ -682,12 +684,7 @@ export default function KhmerCelestialLayout({
         </div>
 
 
-        <footer className="kc-footer">
-          <img className="kc-footer__botanical" src={KHMER_CELESTIAL_ASSETS.botanicalFrame} alt="" aria-hidden="true" width="999" height="1575" loading="lazy" decoding="async" />
-          <CelestialReveal>
-            <MandatoryClosingSection content={content} english={languageMode === "en"} theme="dark" variant="celestial" showApology />
-          </CelestialReveal>
-        </footer>
+        <MandatoryClosingSection content={content} english={languageMode === "en"} variant="celestial" showApology />
 
         {showActions && useTemplateLink ? (
           <div className="kc-template-actions">

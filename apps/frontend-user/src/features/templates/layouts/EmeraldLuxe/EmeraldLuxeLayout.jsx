@@ -5,7 +5,6 @@ import InvitationLabel from '@/features/templates/shared/InvitationLabel';
 import { useCinematicOpening } from "../../shared/Openings/cinematicOpeningContext";
 import SaveTheDate from '../../shared/SaveTheDate';
 import KhmerLunarDate from '../../shared/KhmerLunarDate';
-import AuthoredClosing from '../../shared/AuthoredClosing';
 import {
   MandatoryClosingSection,
   TemplateMemoriesSection,
@@ -275,7 +274,6 @@ export default function EmeraldLuxeLayout({
         tpl={tpl}
       />
       {opened && <section className="el-section"><KhmerLunarDate content={tpl} /></section>}
-      <AuthoredClosing content={tpl} />
 
       {/* Dress Code Section */}
       {isEnabled("dressCode") && dressColors.length > 0 && (
@@ -459,8 +457,8 @@ export default function EmeraldLuxeLayout({
       <MandatoryClosingSection
         content={tpl}
         english={String(tpl.languageMode).toLowerCase() === "en"}
-        theme="dark"
         variant="emerald"
+        showApology
       />
       {!preview && useTemplateLink && (
         <div className="el-sticky-bar" style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: "#061510", borderTop: "1px solid var(--el-border-gold)", padding: "0.75rem 1.5rem calc(0.75rem + env(safe-area-inset-bottom))", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", zIndex: 80 }}>

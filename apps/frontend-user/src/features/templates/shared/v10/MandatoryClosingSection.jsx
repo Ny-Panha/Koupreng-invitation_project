@@ -1,7 +1,6 @@
-import { FaFacebookF, FaInstagram, FaTelegram, FaTiktok } from 'react-icons/fa6';
+import { FaEnvelope, FaFacebookF, FaInstagram, FaPhone, FaTelegram, FaTiktok } from 'react-icons/fa6';
 import BrandLogo from '@/shared/branding/BrandLogo';
 import InvitationBranding from '../InvitationBranding';
-import { ceremonyTheme } from './ceremonyTheme';
 import { eventToday, formatNumerals } from '../eventDateTime';
 import { DEMO_CLOSING_CONTENT } from '../../data/khmerWeddingDemoV10';
 import './v10-sections.css';
@@ -17,18 +16,17 @@ function safeExternalUrl(raw) {
 /**
  * Mandatory, structurally locked final closing section rendered across every
  * Koupreng wedding template. Follows the centered ceremonial composition of
- * Pink Palace Editorial while adapting palette, borders, and artwork to the
- * active template theme.
+ * Pink Palace Editorial on the active template's existing reading surface.
  *
  * Cannot be deleted, disabled, hidden, or moved from the final position.
  */
 export default function MandatoryClosingSection({
   content = {},
   english = String(content?.languageMode).toLowerCase() === 'en',
-  theme = 'light',
   variant = 'default',
   showApology = false,
   showCouple = false,
+  showContactDetails = false,
   className = '',
 }) {
   const bilingual = ['both', 'bilingual'].includes(String(content?.languageMode).toLowerCase());
@@ -49,13 +47,18 @@ export default function MandatoryClosingSection({
   const groom = english ? (content.groomEn || content.groomNameEn || content.groom || content.groomName) : (content.groom || content.groomName);
   const bride = english ? (content.brideEn || content.brideNameEn || content.bride || content.brideName) : (content.bride || content.brideName);
   const coupleDisplay = [groom, bride].filter(Boolean).join(' & ');
+  const date = (english && content.dateTextEn) || content.dateText;
 
   const socialSource = content.socialLinks || content.contact || (isDemo ? DEMO_CLOSING_CONTENT.contact : {});
-  const socialPlatforms = [
+  const phone = showContactDetails && typeof content.contact?.phone === 'string' && content.contact.phone.trim();
+  const email = showContactDetails && typeof content.contact?.email === 'string' && content.contact.email.trim();
+  const links = [
     { id: 'telegram', label: 'Telegram', url: safeExternalUrl(socialSource?.telegram), Icon: FaTelegram },
     { id: 'tiktok', label: 'TikTok', url: safeExternalUrl(socialSource?.tiktok), Icon: FaTiktok },
     { id: 'facebook', label: 'Facebook', url: safeExternalUrl(socialSource?.facebook), Icon: FaFacebookF },
     { id: 'instagram', label: 'Instagram', url: safeExternalUrl(socialSource?.instagram), Icon: FaInstagram },
+    { id: 'phone', label: phone, url: phone && `tel:${phone.replace(/\s+/g, '')}`, Icon: FaPhone },
+    { id: 'email', label: email, url: email && `mailto:${email}`, Icon: FaEnvelope },
   ].filter((item) => Boolean(item.url));
 
   const rawYear = String(content.copyrightYear || eventToday().slice(0, 4) || new Date().getFullYear());
@@ -64,9 +67,6 @@ export default function MandatoryClosingSection({
   return (
     <footer
       className={`kp-v10-closing kp-v10-closing--${variant} ${className}`.trim()}
-      data-theme={theme}
-      data-ceremony={variant}
-      style={ceremonyTheme(variant)}
       data-mandatory-closing="true"
       data-tx-section="closing"
       data-section-key="closing"
@@ -94,16 +94,11 @@ export default function MandatoryClosingSection({
             <InvitationBranding content={content} language={english ? 'en' : 'km'} />}
         </div>
 
-        {showCouple && coupleDisplay && (
-          <p className="kp-v10-closing-couple">
-            {groom && bride ? (
-              <>
-                <span>{groom}</span> <em aria-hidden="true">&amp;</em> <span>{bride}</span>
-              </>
-            ) : (
-              coupleDisplay
-            )}
-          </p>
+        {showCouple && (coupleDisplay || date) && (
+          <div className="kp-v10-closing-couple">
+            {coupleDisplay && <p>{coupleDisplay}</p>}
+            {date && <p>{date}</p>}
+          </div>
         )}
 
         <p className="kp-v10-closing-message">
@@ -120,11 +115,11 @@ export default function MandatoryClosingSection({
           </div>
         )}
 
-        {socialPlatforms.length > 0 && (
-          <ul className="kp-v10-closing-socials" aria-label={english ? 'Social links' : 'បណ្ដាញសង្គម'}>
-            {socialPlatforms.map(({ id, label, url, Icon }) => (
+        {links.length > 0 && (
+          <ul className="kp-v10-closing-socials" aria-label={english ? 'Social and contact links' : 'បណ្ដាញសង្គម និងទំនាក់ទំនង'}>
+            {links.map(({ id, label, url, Icon }) => (
               <li key={id} data-platform={id}>
-                <a href={url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
+                <a href={url} target={/^https?:/i.test(url) ? '_blank' : undefined} rel="noopener noreferrer" aria-label={label} title={label}>
                   <Icon aria-hidden="true" />
                 </a>
               </li>

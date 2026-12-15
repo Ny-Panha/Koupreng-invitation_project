@@ -9,12 +9,13 @@ import { kouprengPwaPlugin } from './src/shared/pwa/viteServiceWorkerPlugin.mjs'
 const envDir = fileURLToPath(new URL('../../', import.meta.url))
 
 function localGiftPreview() {
-  const asset = fileURLToPath(new URL('../../.local-demo/gift-qr.jpg', import.meta.url))
+  const file = 'pink-palace-demo-gift-qr.webp'
+  const asset = fileURLToPath(new URL(`../../.local-demo/${file}`, import.meta.url))
   return {
     name: 'koupreng-local-gift-preview',
     apply: 'serve',
     configureServer(server) {
-      server.middlewares.use('/__local-demo/gift-qr.jpg', (req, res) => {
+      server.middlewares.use(`/__local-demo/${file}`, (req, res) => {
         const localHost = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host || '')
         const localClient = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
         if (!localHost || !localClient || req.method !== 'GET' || req.headers['sec-fetch-site'] !== 'same-origin'
@@ -23,7 +24,7 @@ function localGiftPreview() {
           res.end()
           return
         }
-        res.setHeader('Content-Type', 'image/jpeg')
+        res.setHeader('Content-Type', 'image/webp')
         res.setHeader('Cache-Control', 'private, no-store')
         res.setHeader('Cross-Origin-Resource-Policy', 'same-origin')
         createReadStream(asset).on('error', () => res.destroy()).pipe(res)

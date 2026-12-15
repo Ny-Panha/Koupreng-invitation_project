@@ -28,7 +28,13 @@ Planning used Koupreng Premium UX with Anthropic Frontend Design and UI/UX Pro M
 
 ## Review limits
 
-The owner's five annotated screenshots were unavailable. Owner visual acceptance, an on-device scan and independent native-language proofreading are pending. The checked-in migrations and browser fixtures exercise reproducible local behavior. Field performance and a live publication smoke test are separate from these results.
+The initial run preceded the owner's five annotated screenshots. Owner visual acceptance, an on-device scan and independent native-language proofreading are pending. The checked-in migrations and browser fixtures exercise reproducible local behavior. Field performance and a live publication smoke test are separate from these results.
+
+## Annotated screenshot follow-up
+
+The public `/templates/:id` routes for Pink Palace and Royal Botanical Heritage already omitted the marked Event Access QR and sample gallery. The follow-up removed the filled closing panel, frame artwork and social icon fills across the 11 wedding templates. It also consolidated extra closing sections in Khmer Golden Canva and Emerald Luxe, and moved Silk Heritage's apology into the shared closing to close up the transition from wishes. The separate dashboard welcome sign remains covered by the browser regression.
+
+Browser captures at 390 px and 1440 px are in the local `output/playwright/v101-annotated/` directory. The two creative catalog responses use the checked-in V62 and V63 documents. Each loopback development demo loaded the exact WebP restored from the parent of `f4a801c0` into `.local-demo/pink-palace-demo-gift-qr.webp`. The local image was checked for matching bytes, 720 × 720 dimensions and private cache headers. The captures use the production build and its non-payable fixture.
 
 ## Browser regression
 

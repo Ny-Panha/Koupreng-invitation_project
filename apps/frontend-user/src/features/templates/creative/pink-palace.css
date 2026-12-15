@@ -448,7 +448,7 @@
 
 .creative-invitation[data-palace] .ci-composition {
   position: relative; isolation: isolate; width: var(--pp-stage-width);
-  padding: 0; background: var(--pp-cherry); container-type: inline-size;
+  padding: 0; background: var(--pp-paper-color); container-type: inline-size;
 }
 .ci-composition > .pp-reading-frame[data-part="paper"], .pp-fixed-facade {
   position: sticky; inset: auto; top: 0;

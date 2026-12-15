@@ -16,8 +16,7 @@
   overflow-wrap: anywhere;
 }
 
-.kp-v10-section[data-theme="dark"],
-.kp-v10-closing[data-theme="dark"] {
+.kp-v10-section[data-theme="dark"] {
   --kp-v10-accent: #e5c373;
   --kp-v10-ink: #fbf4e6;
   --kp-v10-muted: rgba(251, 244, 230, 0.78);
@@ -91,8 +90,7 @@
 
 .kp-v10-btn:focus-visible,
 .kp-v10-album-pill:focus-visible,
-.kp-v10-memory-trigger:focus-visible,
-.kp-v10-closing-socials a:focus-visible {
+.kp-v10-memory-trigger:focus-visible {
   outline: 2px solid var(--kp-v10-accent);
   outline-offset: 2px;
 }
@@ -382,100 +380,69 @@
 
 /* Mandatory Final Closing Section */
 .kp-v10-closing {
-  --kp-closing-bg: linear-gradient(180deg, rgba(252, 247, 238, 0.92), rgba(246, 237, 222, 0.98));
   --kp-closing-ink: #38281a;
-  --kp-closing-accent: #9b732b;
-  --kp-closing-border: rgba(155, 115, 43, 0.34);
-  width: 100%;
-  padding: clamp(28px, 6vw, 56px) clamp(16px, 4vw, 32px) clamp(36px, 7vw, 64px);
-  background: var(--kp-closing-bg);
+  --kp-closing-accent: #78572c;
+  width: min(100%, 760px);
+  margin-inline: auto;
+  padding: clamp(2rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2.5rem);
   color: var(--kp-closing-ink);
+  font-family: 'Kantumruy Pro', 'Noto Sans Khmer', system-ui, sans-serif;
   text-align: center;
   box-sizing: border-box;
-  border-top: 1px solid var(--kp-closing-border);
-}
-
-.kp-v10-closing[data-theme="dark"] {
-  --kp-closing-bg: linear-gradient(180deg, rgba(12, 24, 19, 0.94), rgba(7, 15, 12, 0.98));
-  --kp-closing-ink: #faf3e3;
-  --kp-closing-accent: #e5c373;
-  --kp-closing-border: rgba(229, 195, 115, 0.3);
+  overflow-wrap: break-word;
 }
 
 .kp-v10-closing--palace {
-  --kp-closing-bg: linear-gradient(180deg, #faeef0, #f5e4e7);
-  --kp-closing-ink: #67263e;
-  --kp-closing-accent: #8f3757;
-  --kp-closing-border: rgba(103, 38, 62, 0.24);
+  --kp-closing-ink: #4d2434;
+  --kp-closing-accent: #742a49;
 }
 
-.kp-v10-closing--floral,
+.kp-v10-closing--floral-gold,
 .kp-v10-closing--canva-khmer {
-  --kp-closing-bg: linear-gradient(180deg, #fdf8ec, #f7ecd4);
-  --kp-closing-ink: #4a3114;
-  --kp-closing-accent: #a2772c;
-  --kp-closing-border: rgba(162, 119, 44, 0.35);
+  --kp-closing-ink: #3e2b1b;
+  --kp-closing-accent: #79501a;
 }
 
-.kp-v10-closing--royal-garden,
 .kp-v10-closing--botanical {
-  --kp-closing-bg: linear-gradient(180deg, #f3efe6, #e9e4d5);
-  --kp-closing-ink: #352e25;
-  --kp-closing-accent: #7a5828;
-  --kp-closing-border: rgba(122, 88, 40, 0.3);
+  --kp-closing-ink: #283522;
+  --kp-closing-accent: #46593a;
 }
 
 .kp-v10-closing--silk {
-  --kp-closing-bg: linear-gradient(180deg, #f8f1e7, #efe3d2);
   --kp-closing-ink: #46232a;
   --kp-closing-accent: #7b2d3c;
-  --kp-closing-border: rgba(123, 45, 60, 0.28);
 }
 
 .kp-v10-closing--emerald {
-  --kp-closing-bg: linear-gradient(180deg, #0b241c, #061510);
   --kp-closing-ink: #fbf4e3;
-  --kp-closing-accent: #d4af37;
-  --kp-closing-border: rgba(212, 175, 55, 0.34);
+  --kp-closing-accent: #eac887;
 }
 
-.kp-v10-closing--celestial {
-  --kp-closing-bg: linear-gradient(180deg, #173429, #10241c);
-  --kp-closing-ink: #fff8eb;
-  --kp-closing-accent: #dcb769;
-  --kp-closing-border: rgba(220, 183, 105, 0.34);
+.kp-v10-closing--celestial,
+.kp-v10-closing--royal-garden {
+  --kp-closing-ink: #21362b;
+  --kp-closing-accent: #705025;
 }
 
 .kp-v10-closing--digital-yes {
-  --kp-closing-bg: linear-gradient(180deg, #270710, #120308);
   --kp-closing-ink: #fef3c7;
-  --kp-closing-accent: #f59e0b;
-  --kp-closing-border: rgba(245, 158, 11, 0.34);
+  --kp-closing-accent: #f9c58b;
 }
 
 .kp-v10-closing--bliss {
-  --kp-closing-bg: linear-gradient(180deg, #fbf9f6, #f3eee6);
   --kp-closing-ink: #272320;
   --kp-closing-accent: #6b5a46;
-  --kp-closing-border: rgba(39, 35, 32, 0.16);
 }
 
 .kp-v10-closing--withjoy {
-  --kp-closing-bg: linear-gradient(180deg, #1b2838, #121c28);
-  --kp-closing-ink: #f8fafc;
-  --kp-closing-accent: #eab308;
-  --kp-closing-border: rgba(234, 179, 8, 0.32);
+  --kp-closing-ink: #442232;
+  --kp-closing-accent: #813b59;
 }
 
 .kp-v10-closing-frame {
-  max-width: 680px;
-  margin: 0 auto;
-  padding: clamp(22px, 5vw, 38px) clamp(16px, 4vw, 32px);
-  border-radius: 24px;
-  border: 1px solid var(--kp-closing-border);
   display: grid;
   justify-items: center;
-  gap: 12px;
+  gap: .75rem;
 }
 
 .kp-v10-closing-ornament {
@@ -485,21 +452,23 @@
 
 .kp-v10-closing-title {
   margin: 0;
-  font-size: clamp(1.3rem, 3.6vw, 2rem);
-  line-height: 1.8;
+  font-family: 'Koupreng Khmer Serif', 'Kantumruy Pro', Georgia, serif;
+  font-size: clamp(1.45rem, 4vw, 2.2rem);
+  line-height: 1.65;
   font-weight: 600;
-  color: var(--kp-closing-ink);
+  color: inherit;
+  letter-spacing: normal;
+  text-wrap: balance;
+}
+
+.kp-v10-closing:lang(en) .kp-v10-closing-title {
+  font-family: 'Koupreng English Serif', Georgia, serif;
+  line-height: 1.2;
 }
 
 .kp-v10-closing-brand .brand-logo {
-  width: clamp(8.5rem, 40vw, 13.5rem);
-  height: auto;
-}
-
-.kp-v10-closing-custom-mark {
-  max-width: 180px;
-  max-height: 84px;
-  object-fit: contain;
+  --brand-logo-width: clamp(9.25rem, 18vw, 12rem);
+  margin-block: .25rem;
 }
 
 .kp-v10-closing-couple {
@@ -508,6 +477,8 @@
   font-weight: 700;
   color: var(--kp-closing-accent);
 }
+
+.kp-v10-closing-couple p { margin: 0; }
 
 .kp-v10-closing-message {
   margin: 4px auto 0;
@@ -526,9 +497,7 @@
 }
 
 .kp-v10-closing-apology {
-  margin-top: 6px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--kp-closing-border);
+  margin-top: .35rem;
   max-width: 48ch;
 }
 
@@ -550,7 +519,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
+  gap: 4px;
   margin: 6px 0 0;
   padding: 0;
   list-style: none;
@@ -559,45 +528,42 @@
 .kp-v10-closing-socials a {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  color: #fffdf9;
-  transition: transform 0.18s ease;
+  color: var(--kp-closing-ink);
 }
 
 .kp-v10-closing-socials a:hover {
-  transform: translateY(-2px);
+  color: var(--kp-closing-accent);
 }
 
-.kp-v10-closing-socials li[data-platform="telegram"] a { background: #187fae; }
-.kp-v10-closing-socials li[data-platform="tiktok"] a { background: #212026; }
-.kp-v10-closing-socials li[data-platform="facebook"] a { background: #2860aa; }
-.kp-v10-closing-socials li[data-platform="instagram"] a { background: #9e345e; }
+.kp-v10-closing-socials a:focus-visible {
+  outline: 2px solid var(--kp-closing-accent);
+  outline-offset: 2px;
+}
 
 .kp-v10-closing-socials svg {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
 }
 
 .kp-v10-closing-copyright {
   margin-top: 4px;
   font-size: 0.8rem;
   line-height: 1.6;
-  opacity: 0.82;
+  color: inherit;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .kp-v10-btn,
-  .kp-v10-closing-socials a,
   .kp-menu-period-pill {
     transition: none;
   }
 }
 
-/* Ceremonial gifts and credits use the same authored palette as the guest companion. */
-.kp-demo-gift,
-.kp-v10-closing[data-ceremony] {
+/* The demo gift uses the same authored palette as the guest companion. */
+.kp-demo-gift {
   box-sizing: border-box;
   width: min(100%, 760px);
   margin-inline: auto;
@@ -609,15 +575,11 @@
   text-align: center;
   overflow-wrap: break-word;
   word-break: normal;
-}
-
-.kp-demo-gift {
   padding: clamp(2rem, 6vw, 4rem) 1rem 1.5rem;
   margin-block: 1.5rem;
 }
 
-.kp-demo-gift h2,
-.kp-v10-closing[data-ceremony] .kp-v10-closing-title {
+.kp-demo-gift h2 {
   margin: 0;
   color: var(--ceremony-accent);
   font-family: 'Koupreng Khmer Serif', 'Kantumruy Pro', Georgia, serif;
@@ -627,8 +589,7 @@
   text-wrap: balance;
 }
 
-.kp-demo-gift:is(:lang(en)) h2,
-.kp-v10-closing[data-ceremony]:lang(en) .kp-v10-closing-title {
+.kp-demo-gift:lang(en) h2 {
   font-family: 'Koupreng English Serif', Georgia, serif;
   line-height: 1.2;
 }
@@ -670,34 +631,6 @@
 
 .kp-demo-gift-test-code svg { display: block; max-width: 100%; height: auto; }
 
-.kp-v10-closing[data-ceremony] {
-  --kp-v10-accent: var(--ceremony-accent);
-  --kp-v10-ink: var(--ceremony-ink);
-  --kp-v10-muted: var(--ceremony-ink);
-  --kp-v10-border: var(--ceremony-line);
-  --kp-v10-surface: transparent;
-  --kp-closing-ink: var(--ceremony-ink);
-  --kp-closing-accent: var(--ceremony-accent);
-  --kp-closing-border: var(--ceremony-line);
-  margin-block: 0;
-  padding: clamp(1.5rem, 5vw, 3.5rem) clamp(.75rem, 4vw, 2.5rem);
-}
-
-.kp-v10-closing[data-ceremony] .kp-v10-closing-frame {
-  padding: clamp(1.2rem, 4vw, 2.75rem) .7rem;
-  background: transparent;
-  background-image: var(--ceremony-ornament);
-  background-position: center top;
-  background-repeat: no-repeat;
-  background-size: clamp(3.5rem, 9%, 6rem) auto;
-  border: 0;
-  box-shadow: none;
-}
-
-.kp-v10-closing[data-ceremony] .kp-v10-closing-brand img { width: clamp(5rem, 18vw, 8rem); height: auto; margin-inline: auto; }
-.kp-v10-closing[data-ceremony] .kp-v10-closing-socials a { color: #fff; min-width: 44px; min-height: 44px; border-radius: 50%; }
-.kp-v10-closing[data-ceremony] .kp-v10-closing-copyright { color: var(--kp-closing-ink); opacity: 1; }
-.kp-v10-closing[data-ceremony] .kp-v10-closing-message { max-width: 36rem; font-size: 1rem; line-height: 1.9; }
 .kp-v10-section:lang(km) :is(h2, p, blockquote, button, input) { letter-spacing: normal; line-height: 1.8; }
 .kp-v10-wishes-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
 .kp-v10-wish-card blockquote { font-family: 'Kantumruy Pro', 'Noto Sans Khmer', sans-serif; font-style: normal; font-size: 1rem; }

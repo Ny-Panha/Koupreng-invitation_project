@@ -245,7 +245,6 @@
 .ck-gallery { aspect-ratio: 1024 / 4954; }
 .ck-gift { aspect-ratio: 1024 / 1575; }
 .ck-wish { min-height: calc(100cqw * 3.3926); }
-.ck-footer { aspect-ratio: 1024 / 914; }
 
 .ck-hero__portrait {
     position: absolute !important;
@@ -458,15 +457,6 @@
 .ck-faq summary { display: flex; align-items: center; min-height: 44px; padding: 10px 12px; color: rgba(255, 255, 255, 0.94); font-size: clamp(10px, 2.7cqw, 12px); cursor: pointer; }
 .ck-faq p { margin: 0; padding: 0 9px 8px; color: rgba(255, 255, 255, 0.74); font-size: clamp(8px, 2.35cqw, 10px); line-height: 1.65; }
 
-.ck-footer { display: grid; place-items: center; color: var(--ck-navy); text-align: center; }
-.ck-footer > div { display: grid; justify-items: center; }
-.ck-footer small { color: #a87322; font: 700 clamp(7px, 2.2cqw, 10px)/1.2 "Kantumruy Pro", sans-serif; letter-spacing: normal; }
-.ck-footer h2 { margin: 2px 0 0; font: 400 clamp(18px, 5.8cqw, 26px)/1.45 "Koulen", sans-serif; }
-.ck-footer p { margin: 0; font: 400 clamp(11px, 3.5cqw, 15px)/1.5 "Moul", serif; }
-.ck-footer p span { color: var(--ck-gold); }
-.ck-footer time { margin-top: 2px; font-size: clamp(7px, 2.2cqw, 10px); }
-.ck-footer nav { display: flex; gap: 6px; margin-top: 4px; }
-.ck-footer nav a { display: grid; width: clamp(25px, 7.5cqw, 33px); aspect-ratio: 1; place-items: center; border: 1px solid rgba(8, 47, 98, 0.25); border-radius: 50%; color: var(--ck-navy); background: rgba(255, 255, 255, 0.6); }
 
 .ck-actions { display: grid; gap: 8px; padding: 20px 20px 100px; background: #eef9fb; }
 .ck-actions a { padding: 10px 16px; border-radius: 999px; color: #fff; font-size: 12px; font-weight: 700; text-align: center; text-decoration: none; background: var(--ck-blue); }

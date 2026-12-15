@@ -23,6 +23,7 @@ import CoverBackground from "../../shared/Openings/CoverBackground";
 import { usePrefersReducedMotion } from "@/shared/hooks/usePrefersReducedMotion";
 import { useTemplateMusicController } from "../../experience/hooks/useTemplateMusicController";
 import TemplateGift from "../../experience/components/sections/TemplateGift";
+import { useWeddingDemoVariant } from "../../shared/v10/weddingDemoContext";
 import { normalizeInvitationLanguage } from "@/shared/i18n/invitationLanguage";
 import { postPreviewMessage } from "@/shared/preview/previewMessaging";
 import manifest from "./template.json";
@@ -108,6 +109,7 @@ export default function SilkHeritageLayout({
   const openButton = useRef(null);
   const timer = useRef(null);
   const language = normalizeInvitationLanguage(vm.languageMode);
+  const demoGift = useWeddingDemoVariant() && !vm.hasHostContent;
   const copy = (kh, en) => language === "en" ? en : language === "kh" ? kh : `${kh} / ${en}`;
   const heading = (kh, en) => language === "both"
     ? <><span lang="km">{kh}</span><span className="sh-heading-translation" lang="en">{en}</span></>
@@ -218,7 +220,7 @@ export default function SilkHeritageLayout({
     dressCode: enabled("dressCode") && vm.dressCode?.description && <section className="sh-section sh-dress" key="dressCode"><h2>{vm.dressCode.name || heading("សម្លៀកបំពាក់", "Dress code")}</h2><p>{vm.dressCode.description}</p><ul>{vm.dressCode.colors.map((color) => <li key={color.hex}><span style={{ backgroundColor: themeColor(color.hex) }} aria-hidden="true" />{color.name}</li>)}</ul></section>,
     gift: enabled("gift") && <section className="sh-gift sh-section" key="gift" aria-labelledby="sh-gift-title">
       <div className="sh-section-intro"><SilkOrnament /><h2 id="sh-gift-title">{heading("ចំណងដៃ និងពរជ័យ", "Gifts and blessings")}</h2></div>
-      {vm.gift?.length > 0 ? <TemplateGift content={vm} /> : <p className="sh-demo-note">{copy("វត្តមាន និងពរជ័យរបស់លោកអ្នក ជាអំណោយដ៏មានតម្លៃ។ នេះជាគំរូបង្ហាញ មិនមានព័ត៌មានទូទាត់ប្រាក់ពិតទេ។", "Your presence and blessings are our greatest gifts. This preview contains no real payment details.")}</p>}
+      {demoGift || vm.gift?.length > 0 ? <TemplateGift content={vm} /> : <p className="sh-demo-note">{copy("វត្តមាន និងពរជ័យរបស់លោកអ្នក ជាអំណោយដ៏មានតម្លៃ។ នេះជាគំរូបង្ហាញ មិនមានព័ត៌មានទូទាត់ប្រាក់ពិតទេ។", "Your presence and blessings are our greatest gifts. This preview contains no real payment details.")}</p>}
     </section>,
     faq: enabled("faq") && vm.faq?.length > 0 && <section key="faq" className="sh-section"><h2>{heading("ព័ត៌មានបន្ថែម", "Helpful details")}</h2>{vm.faq.map((item, index) => <details key={item.id || index}><summary>{item.q}</summary><p>{item.a}</p></details>)}</section>,
     rsvp: enabled("rsvp") && (
@@ -272,11 +274,8 @@ export default function SilkHeritageLayout({
         {vm.invitationImage2 && <div className="sh-invitation-photo"><Photo src={vm.invitationImage2} alt={copy("រូបភាពអញ្ជើញបន្ថែម", "Additional invitation artwork")} /></div>}
       </section>
       {order.map((key) => sections[key] ? cloneElement(sections[key], { 'data-section-key': key }) : null)}
-      {enabled("apology") && vm.apologyText && <section className="sh-apology sh-section" aria-labelledby="sh-apology-title"><div className="sh-note"><SilkOrnament /><p className="sh-kicker">{copy("ដោយមេត្រីភាព និងក្តីគោរព", "WITH WARMTH AND RESPECT")}</p><h2 id="sh-apology-title">{heading(vm.apologyTitle || "លិខិតសូមអភ័យទោស", vm.apologyTitleEn || "A heartfelt invitation")}</h2><p>{passage(vm.apologyText, vm.apologyTextEn)}</p></div></section>}
-      <footer className="sh-closing">
-        <MandatoryClosingSection content={vm} english={language === "en"} variant="silk" />
-        <nav aria-label={copy("ព័ត៌មានពិធី", "Wedding details")}>{sections.schedule && <a href="#sh-program">{copy("កម្មវិធី", "Program")}</a>}{sections.map && <a href="#sh-venue">{copy("ទីតាំង", "Venue")}</a>}{sections.rsvp && <a href="#sh-rsvp">RSVP</a>}<button type="button" onClick={closeCover}>{copy("មើលគម្របវិញ", "View cover")}</button></nav>
-      </footer>
+      <MandatoryClosingSection content={vm} english={language === "en"} variant="silk" showApology={enabled("apology")} />
+      <nav className="sh-end-nav" aria-label={copy("ព័ត៌មានពិធី", "Wedding details")}>{sections.schedule && <a href="#sh-program">{copy("កម្មវិធី", "Program")}</a>}{sections.map && <a href="#sh-venue">{copy("ទីតាំង", "Venue")}</a>}{sections.rsvp && <a href="#sh-rsvp">RSVP</a>}<button type="button" onClick={closeCover}>{copy("មើលគម្របវិញ", "View cover")}</button></nav>
     </main>
     <GuestSectionNavigation rootRef={root} visible={opened && !playback.active} english={language === "en"} sectionKeys={order.join(',')} />
     {music.hasMusic && <><audio ref={audioRef} src={musicSource} preload="none" loop /><button type="button" className="sh-music" onClick={music.toggle} aria-pressed={music.playing}>{music.playing ? copy("បិទតន្ត្រី", "Pause music") : copy("បើកតន្ត្រី", "Play music")}</button>{music.status === "error" && <p className="sh-music-error" role="status">{copy("តន្ត្រីមិនអាចចាក់បាន។ សូមសាកម្ដងទៀត។", "Music could not play. Please try again.")}</p>}</>}

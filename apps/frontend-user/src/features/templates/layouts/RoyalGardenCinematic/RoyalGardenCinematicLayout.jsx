@@ -282,10 +282,10 @@ export default function RoyalGardenCinematicLayout({ tpl = {}, content = {}, liv
       <RoyalGardenVideoScene english={english} names={names} monogram={monogram} monogramSettings={presentation.monogram} presentation={presentation.video} date={videoDate} dateTime={event.date} onReplay={() => open(true)} gated={curtainActive} curtain={presentation.entrance} motion={presentation.motion} reduced={reduced || intro.reducedMotion} />
       {informationVisible && <>
       <main ref={body} tabIndex={-1}>{order.map(render)}</main>
-      <footer className="rg-footer">
+      <div className="rg-footer">
         <MandatoryClosingSection content={base} english={english} variant="royal-garden" showApology />
         {preview && <button type="button" onClick={() => { stopVideo(); restart(); }}><RotateCcw size={16} />{t('មើលការបើកធៀប', 'Replay intro')}</button>}
-      </footer>
+      </div>
       </>}
     </RoyalGardenInformationScene>}
   </div></InvitationLocaleContext.Provider>;

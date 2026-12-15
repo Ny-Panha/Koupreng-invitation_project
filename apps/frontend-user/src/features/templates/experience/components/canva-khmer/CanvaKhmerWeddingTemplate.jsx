@@ -7,7 +7,6 @@ import {
     TemplateWishesSection,
 } from "../../../shared/v10";
 import InvitationLabel from '@/features/templates/shared/InvitationLabel';
-import InvitationBranding from '../../../shared/InvitationBranding';
 import DemoRsvpNotice from '../../../shared/RSVP/DemoRsvpNotice';
 import FamilyNames from '@/features/templates/shared/FamilyNames';
 import { usesFamilyLayout } from '@/features/templates/shared/invitationFeatures';
@@ -22,7 +21,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
     IoCalendarOutline,
-    IoCallOutline,
     IoCameraOutline,
     IoCheckmarkOutline,
     IoChevronDownOutline,
@@ -30,10 +28,7 @@ import {
     IoGiftOutline,
     IoHeartOutline,
     IoLocationOutline,
-    IoLogoFacebook,
-    IoMailOutline,
     IoMusicalNotes,
-    IoPaperPlaneOutline,
     IoPause,
     IoTimeOutline,
 } from "react-icons/io5";
@@ -674,31 +669,6 @@ function CanvaKhmerWishRsvp({ content, children, useTemplateLink, showRsvp, show
     );
 }
 
-function CanvaKhmerFooter({ content }) {
-    const contact = content.contact || {};
-    return (
-        <footer className="ck-slice ck-footer">
-            <CanvaArtwork name="footer" />
-            <div>
-                <small>WITH LOVE AND GRATITUDE</small>
-                <h2>{content.thankYouTitle || 'សូមអរគុណ'}</h2>
-                {content.thankYouText && <p>{content.thankYouText}</p>}
-                {content.apologyTitle && <h3>{content.apologyTitle}</h3>}
-                {content.apologyText && <p>{content.apologyText}</p>}
-                <p>{content.groom} <span>❦</span> {content.bride}</p>
-                {content.dateText && <time>{content.dateText}</time>}
-                <nav aria-label="ទំនាក់ទំនង">
-                    {contact.telegram && <a href={contact.telegram} target="_blank" rel="noopener noreferrer" aria-label="Telegram"><IoPaperPlaneOutline /></a>}
-                    {contact.phone && <a href={`tel:${contact.phone.replace(/\s+/g, "")}`} aria-label={contact.phone}><IoCallOutline /></a>}
-                    {contact.email && <a href={`mailto:${contact.email}`} aria-label={contact.email}><IoMailOutline /></a>}
-                    {contact.facebook && <a href={contact.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook"><IoLogoFacebook /></a>}
-                </nav>
-                <InvitationBranding content={content} />
-            </div>
-        </footer>
-    );
-}
-
 function CanvaKhmerBottomNav({ enabledSections, availableSections, onNavigate }) {
     const items = NAV_ITEMS.filter((item) => enabledSections?.[item.section] !== false && availableSections[item.id] !== false);
     if (!items.length) return null;
@@ -801,14 +771,19 @@ export default function CanvaKhmerWeddingTemplate({
                                     {children}
                                 </CanvaKhmerWishRsvp>
                             )}
-                            <CanvaKhmerFooter content={content} />
-
                             <TemplateMemoriesSection content={content} english={String(content.languageMode).toLowerCase() === "en"} variant="canva-khmer" />
 
                             {sectionEnabled("gift") && <CanvaKhmerGift content={content} />}
 
                             <TemplateWishesSection content={content} english={String(content.languageMode).toLowerCase() === "en"} variant="canva-khmer" />
-                            <MandatoryClosingSection content={content} english={String(content.languageMode).toLowerCase() === "en"} variant="canva-khmer" />
+                            <MandatoryClosingSection
+                                content={content}
+                                english={String(content.languageMode).toLowerCase() === "en"}
+                                variant="canva-khmer"
+                                showCouple
+                                showApology
+                                showContactDetails
+                            />
                             {!preview && showActions && useTemplateLink && <div className="ck-actions"><Link to={useTemplateLink}>{primaryCtaLabel}</Link><Link to={backLink}>{backLabel}</Link></div>}
                         </motion.main>
                     )}

@@ -1285,6 +1285,11 @@
   gap: clamp(14px, 2.6vw, 30px);
 }
 
+.welcome-hub-page .kp-v10-closing {
+  --kp-closing-ink: var(--wh-ink);
+  --kp-closing-accent: var(--wh-gold);
+}
+
 .welcome-hub-page[data-ceremony] .welcome-hero-card {
   border: 0;
   border-radius: 0;
