@@ -1,5 +1,11 @@
 import InvitationLightbox from "../shared/Gallery/InvitationLightbox";
 import InvitationMenuSection from "../shared/menu/InvitationMenuSection";
+import {
+  MandatoryClosingSection,
+  TemplateGuestQrAccessSection,
+  TemplateMemoriesSection,
+  TemplateWishesSection,
+} from "../shared/v10";
 import DemoRsvpNotice from "../shared/RSVP/DemoRsvpNotice";
 import InvitationLabel from '@/features/templates/shared/InvitationLabel';
 import Modal from '@/shared/ui/Modal';
@@ -8,7 +14,6 @@ import { safeDirections, safeImageUrl } from '../shared/invitationFeatures';
 import SaveTheDate from '../shared/SaveTheDate';
 import KhmerLunarDate from '../shared/KhmerLunarDate';
 import AuthoredClosing from '../shared/AuthoredClosing';
-import InvitationBranding from '../shared/InvitationBranding';
 import AuthoredFamilies from '../shared/AuthoredFamilies';
 import { authoredHeadingStyle } from '../shared/templateTypography';
 import ProgramTimeline from '../shared/ProgramTimeline';
@@ -55,7 +60,6 @@ export default function BlissEditorialLayout({
   const groomEn = effectiveContent.groomEn || "";
   const brideEn = effectiveContent.brideEn || "";
   const dateText = effectiveContent.dateText || "";
-  const dateTextEn = effectiveContent.dateTextEn || "";
   const venue = effectiveContent.venue || {
     name: "",
     hall: "",
@@ -379,15 +383,32 @@ export default function BlissEditorialLayout({
         />
       )}
 
+      <div style={{ maxWidth: "780px", margin: "0 auto", padding: "0 1.25rem 2.5rem" }}>
+        <TemplateWishesSection
+          content={effectiveContent}
+          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
+          variant="bliss"
+        />
+        <TemplateGuestQrAccessSection
+          content={effectiveContent}
+          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
+          variant="bliss"
+        />
+        <TemplateMemoriesSection
+          content={effectiveContent}
+          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
+          variant="bliss"
+        />
+      </div>
+
       {/* Footer */}
       <footer style={{ padding: "4rem 2rem", textAlign: "center", borderTop: "1px solid var(--bliss-border)" }}>
         <AuthoredClosing content={effectiveContent} />
-        <p style={{ fontFamily: "Cinzel, serif", fontSize: "1.4rem", letterSpacing: "0.15em", marginBottom: "0.5rem" }}>
-          {groomEn} &amp; {brideEn}
-        </p>
-        <p style={{ fontSize: "0.85rem", color: "#59514B", letterSpacing: "normal", marginBottom: "2rem" }}>
-          {[venue.address || (!effectiveContent.hasHostContent ? "Phnom Penh, Cambodia" : ""), dateTextEn || dateText].filter(Boolean).join(" • ")}
-        </p>
+        <MandatoryClosingSection
+          content={effectiveContent}
+          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
+          variant="bliss"
+        />
         {!preview && useTemplateLink && (
           <Link
             to={useTemplateLink}
@@ -395,6 +416,7 @@ export default function BlissEditorialLayout({
               display: "inline-flex",
               alignItems: "center",
               minHeight: "44px",
+              marginTop: "1.5rem",
               background: "var(--bliss-charcoal)",
               color: "#ffffff",
               padding: "0.8rem 2rem",
@@ -407,7 +429,6 @@ export default function BlissEditorialLayout({
             <InvitationLabel value={"ប្រើគំរូ Bliss Editorial នេះ"} />
           </Link>
         )}
-        <InvitationBranding content={effectiveContent} />
       </footer>
 
       {/* Slide-out RSVP Drawer */}

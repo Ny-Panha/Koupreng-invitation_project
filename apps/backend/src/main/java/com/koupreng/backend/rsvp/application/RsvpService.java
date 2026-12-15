@@ -292,6 +292,7 @@ public class RsvpService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "RSVP status is required");
         }
         int attendeeCount = attendeeCount(request.getResponseStatus(), request.getAttendeeCount());
+        validateAuthorizedGuestLimit(guest, attendeeCount);
         Rsvp rsvp = rsvpRepository.findByInvitationIdAndGuestId(invitation.getId(), guest.getId())
                 .orElseGet(Rsvp::new);
         boolean changed = request.getResponseStatus() != rsvp.getResponseStatus()
@@ -361,6 +362,23 @@ public class RsvpService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Attending RSVP must include at least one attendee");
         }
         return attendeeCount;
+    }
+
+    @Transactional(readOnly = true)
+    public String guestResponseStatus(Long invitationId, Long guestId) {
+        if (invitationId == null || guestId == null) {
+            return "PENDING";
+        }
+        return rsvpRepository.findByInvitationIdAndGuestId(invitationId, guestId)
+                .map(rsvp -> rsvp.getResponseStatus() != null ? rsvp.getResponseStatus().name() : "PENDING")
+                .orElse("PENDING");
+    }
+
+    private void validateAuthorizedGuestLimit(Guest guest, int attendeeCount) {
+        if (guest != null && guest.getSeatCount() != null && guest.getSeatCount() > 0 && attendeeCount > guest.getSeatCount()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Attendee count exceeds the guests authorized for your invitation (max " + guest.getSeatCount() + ")");
+        }
     }
 
     private void validateDeadline(UserInvitation invitation) {

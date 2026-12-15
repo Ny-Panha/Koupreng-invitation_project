@@ -1,4 +1,15 @@
 import { invitationFeatureFields } from '../../shared/invitationFeatures';
+import {
+    buildV10WeddingDemoFields,
+    DEMO_CLOSING_CONTENT,
+    DEMO_DATES,
+    DEMO_EVENT_MENU_V1,
+    DEMO_GIFT_ACCOUNTS,
+    DEMO_MEMORIES_ALBUMS,
+    DEMO_PROGRAM_DAYS,
+    DEMO_PROGRAM_SCHEDULE,
+    DEMO_WISHES,
+} from '../../data/khmerWeddingDemoV10';
 import { normalizeProgram } from "../../shared/program";
 import { eventPresentationFields } from '../../shared/eventPresentation';
 import { royalGardenDemoContent } from '../../shared/royalGardenDemo';
@@ -636,16 +647,24 @@ export function buildTemplateContent(tpl = {}, variant = DEFAULT_CONTENT_VARIANT
         }))
         : null;
 
-    const contactTelegram = hostContact.telegram
-        ? (/^https?:\/\//i.test(hostContact.telegram)
-            ? hostContact.telegram
-            : `https://t.me/${hostContact.telegram.replace(/^@/, "")}`)
-        : (hasHostContent ? "" : "https://t.me/koupreng");
-    const contactFacebook = hostContact.facebook
-        ? (/^https?:\/\//i.test(hostContact.facebook)
-            ? hostContact.facebook
-            : `https://www.facebook.com/${hostContact.facebook.replace(/^@/, "")}`)
-        : "";
+    const normalizeSocialUrl = (value, baseUrl) => {
+        const raw = nonBlank(value);
+        if (!raw) return "";
+        return /^https?:\/\//i.test(raw) ? raw : `${baseUrl}${raw.replace(/^@/, "")}`;
+    };
+    const isNonWedding = ["housewarming-golden-residence", "engagement-elegance", "event-essential", "template-boilerplate", "birthday"].includes(tpl.code)
+        || ["HOUSEWARMING", "ENGAGEMENT", "BIRTHDAY", "ANNIVERSARY"].includes(String(tpl.category || "").toUpperCase());
+    const isWedding = !isNonWedding;
+    const v10Fallback = isWedding && !hasHostContent ? buildV10WeddingDemoFields() : null;
+
+    const contactTelegram = normalizeSocialUrl(hostContact.telegram, "https://t.me/")
+        || (hasHostContent ? "" : (isWedding ? DEMO_CLOSING_CONTENT.contact.telegram : "https://t.me/koupreng"));
+    const contactFacebook = normalizeSocialUrl(hostContact.facebook, "https://www.facebook.com/")
+        || (hasHostContent ? "" : (isWedding ? DEMO_CLOSING_CONTENT.contact.facebook : ""));
+    const contactTiktok = normalizeSocialUrl(hostContact.tiktok, "https://www.tiktok.com/@")
+        || (hasHostContent ? "" : (isWedding ? DEMO_CLOSING_CONTENT.contact.tiktok : ""));
+    const contactInstagram = normalizeSocialUrl(hostContact.instagram, "https://www.instagram.com/")
+        || (hasHostContent ? "" : (isWedding ? DEMO_CLOSING_CONTENT.contact.instagram : ""));
     const design = normalizeOpeningDesign(tpl.design || {});
     const opening = normalizeOpeningCopy(tpl.opening || host.opening || {});
     const hostGuestName = sanitizeDisplayText(
@@ -675,6 +694,20 @@ export function buildTemplateContent(tpl = {}, variant = DEFAULT_CONTENT_VARIANT
         24
     ) || computedInitials || "N & P";
 
+    const resolvedFeatures = invitationFeatureFields(hasHostContent ? host : tpl);
+    const resolvedPresentation = eventPresentationFields(hasHostContent ? host : tpl);
+    const defaultGiftList = buildGift(tpl);
+    const resolvedDemoGift = defaultGiftList.length ? defaultGiftList : (v10Fallback ? DEMO_GIFT_ACCOUNTS : []);
+    const resolvedSchedule = (hostSchedule && hostSchedule.length)
+        ? hostSchedule
+        : (hasHostContent ? (host.schedule || []) : (buildSchedule(tpl, variant).length ? buildSchedule(tpl, variant) : (v10Fallback ? DEMO_PROGRAM_SCHEDULE : [])));
+    const resolvedProgramDays = (Array.isArray(resolvedPresentation.programDays) && resolvedPresentation.programDays.length)
+        ? resolvedPresentation.programDays
+        : (hasHostContent ? [] : (v10Fallback ? DEMO_PROGRAM_DAYS : []));
+    const resolvedMenu = (resolvedFeatures.eventMenuV1 && Array.isArray(resolvedFeatures.eventMenuV1.items) && resolvedFeatures.eventMenuV1.items.length)
+        ? resolvedFeatures.eventMenuV1
+        : (hasHostContent ? resolvedFeatures.eventMenuV1 : (v10Fallback ? DEMO_EVENT_MENU_V1 : resolvedFeatures.eventMenuV1));
+
     const result = {
         variant,
         amp: theme.amp,
@@ -682,8 +715,14 @@ export function buildTemplateContent(tpl = {}, variant = DEFAULT_CONTENT_VARIANT
         enabledSections: hostEnabledSections,
         sectionOrder: host.sectionOrder || tpl.sectionOrder || [],
         hasHostContent,
-        ...eventPresentationFields(hasHostContent ? host : tpl),
-        ...invitationFeatureFields(hasHostContent ? host : tpl),
+        slug: host.slug || "",
+        welcomeToken: host.welcomeToken || host.w || "",
+        inviteToken: host.inviteToken || host.guestToken || host.token || "",
+        templateCode: tpl.code || variant,
+        ...resolvedPresentation,
+        ...resolvedFeatures,
+        programDays: resolvedProgramDays,
+        eventMenuV1: resolvedMenu,
         localizedContentV1: (hasHostContent ? host : tpl).localizedContentV1,
         fontKhmer: host.fontKhmer || tpl.fontKhmer || tpl.design?.fontKhmer || "",
         studioStyle: host.studioStyle || tpl.studioStyle || {},
@@ -722,10 +761,10 @@ export function buildTemplateContent(tpl = {}, variant = DEFAULT_CONTENT_VARIANT
         brandMark: (host.showBrandMark === false || tpl.showBrandMark === false)
             ? null
             : nonBlank(host.brandMark || host.brandMarkUrl || tpl.brandMark || tpl.design?.brandMark),
-        thankYouTitle: nonBlank(tpl.thankYouTitle || host.thankYouTitle),
-        thankYouText: nonBlank(tpl.thankYouText || host.thankYouText || host.wishMessage),
-        apologyTitle: nonBlank(tpl.apologyTitle || host.apologyTitle),
-        apologyText: nonBlank(tpl.apologyText || host.apologyText),
+        thankYouTitle: nonBlank(hasHostContent ? host.thankYouTitle : tpl.thankYouTitle) || DEMO_CLOSING_CONTENT.thankYouTitle,
+        thankYouText: nonBlank(hasHostContent ? (host.thankYouText || host.wishMessage) : tpl.thankYouText) || DEMO_CLOSING_CONTENT.thankYouText,
+        apologyTitle: nonBlank(hasHostContent ? host.apologyTitle : tpl.apologyTitle) || (isWedding && !hasHostContent ? DEMO_CLOSING_CONTENT.apologyTitle : ""),
+        apologyText: nonBlank(hasHostContent ? host.apologyText : tpl.apologyText) || (isWedding && !hasHostContent ? DEMO_CLOSING_CONTENT.apologyText : ""),
         dateText: hasHostContent ? nonBlank(host.dateText) : (tpl.dateText || "ថ្ងៃពុធ ២៨ មករា ២០២៦"),
         dateTextEn: nonBlank(hasHostContent ? host.dateTextEn : tpl.dateTextEn),
         languageMode,
@@ -777,26 +816,35 @@ export function buildTemplateContent(tpl = {}, variant = DEFAULT_CONTENT_VARIANT
         },
         gallery: hasHostContent ? (hostGallery || []) : ((hostGallery && hostGallery.length) ? hostGallery : buildGallery(tpl)),
         story: hasHostContent ? (hostStory || []) : ((hostStory && hostStory.length) ? hostStory : buildStory(tpl, variant)),
-        schedule: (hostSchedule && hostSchedule.length) ? hostSchedule : (hasHostContent ? (host.schedule || []) : buildSchedule(tpl, variant)),
-        scheduleTitle: nonBlank(host.scheduleTitle || tpl.scheduleTitle) || "កម្មវិធីមង្គលការ",
+        schedule: resolvedSchedule,
+        scheduleTitle: nonBlank(host.scheduleTitle || tpl.scheduleTitle) || (v10Fallback ? v10Fallback.scheduleTitle : "កម្មវិធីមង្គលការ"),
         scheduleDate: hasHostContent
             ? nonBlank(host.scheduleDate || host.dateText)
-            : nonBlank(tpl.scheduleDate || tpl.dateText),
+            : (nonBlank(tpl.scheduleDate || tpl.dateText) || (v10Fallback ? v10Fallback.scheduleDate : "")),
         scheduleEnding: nonBlank(tpl.scheduleEnding || host.scheduleEnding),
         party: (hostParty && hostParty.length) ? hostParty : (hasHostContent ? [] : DEMO_PARTY),
         dressCode,
-        gift: (hostGift && hostGift.length) ? hostGift : (hasHostContent ? normalizeGiftAccounts(tpl.gift) : buildGift(tpl)),
-        giftNote: tpl.giftNote || (hasHostContent ? "" : copy.giftNote || ""),
+        gift: (hostGift && hostGift.length) ? hostGift : (hasHostContent ? [] : resolvedDemoGift),
+        giftNote: nonBlank(hasHostContent ? host.giftNote : tpl.giftNote) || (hasHostContent ? "" : (copy.giftNote || (v10Fallback ? v10Fallback.giftNote : ""))),
         wish: {
             message: nonBlank(host.wishMessage) || (hasHostContent ? "" : copy.wishMessage || DEMO_WISH),
         },
+        wishes: hasHostContent
+            ? (Array.isArray(host.wishes) ? host.wishes : [])
+            : (nonEmpty(tpl.demoWishes) ? tpl.demoWishes : (v10Fallback ? DEMO_WISHES : [])),
+        memoriesAlbums: hasHostContent
+            ? (Array.isArray(host.memoriesAlbums) ? host.memoriesAlbums : [])
+            : (nonEmpty(tpl.demoMemoriesAlbums) ? tpl.demoMemoriesAlbums : (v10Fallback ? DEMO_MEMORIES_ALBUMS : [])),
         faq: hostFaq && hostFaq.length ? hostFaq : (hasHostContent ? [] : DEMO_FAQ),
         contact: {
             telegram: contactTelegram,
+            tiktok: contactTiktok,
             phone: hostContact.phone || (hasHostContent ? "" : (tpl.contact?.phone || "")),
             email: hostContact.email || "",
             facebook: contactFacebook,
+            instagram: contactInstagram,
         },
+        rsvpConfig: host.rsvpConfig || host.rsvp || tpl.rsvpConfig || {},
         footerThanks: copy.footerThanks,
         footerThanksEn: copy.footerThanksEn,
         design,
@@ -814,7 +862,7 @@ export function buildTemplateContent(tpl = {}, variant = DEFAULT_CONTENT_VARIANT
             configuredVideo: design.openingVideoUrl,
             enabled: design.openingVideoEnabled || Boolean(tpl.openingVideo),
         }),
-        rsvpDeadline: nonBlank(host.rsvp?.deadline),
+        rsvpDeadline: nonBlank(host.rsvp?.deadline || host.rsvpConfig?.deadline) || (hasHostContent ? "" : (v10Fallback ? DEMO_DATES.rsvpDeadline : "")),
         sections: templateSections,
     };
     return royalGarden && !hasHostContent ? { ...result, ...royalGardenDemoContent(result) } : result;

@@ -25,8 +25,10 @@ const PANELS = [
 ];
 const NATIVE_SECTIONS = {
   countdown: ["Calendar", "ប្រតិទិន"], schedule: ["Wedding program", "កម្មវិធីមង្គលការ"],
-  map: ["Venue", "ទីតាំង"], gallery: ["Gallery", "កម្រងរូបភាព"], gift: ["Wedding gifts", "ចំណងដៃ"],
+  menu: ["Food & drinks", "មុខម្ហូប និងភេសជ្ជៈ"], map: ["Venue", "ទីតាំង"], gallery: ["Gallery", "កម្រងរូបភាព"],
+  gift: ["Wedding gifts", "ចំណងដៃ"], guestQr: ["Event access QR", "QR ចូលទំព័រភ្ញៀវ"],
   story: ["Story", "រឿងរ៉ាវ"], wishes: ["Wedding wishes", "ពាក្យជូនពរ"],
+  memories: ["Wedding memories", "អនុស្សាវរីយ៍"], closing: ["Final closing (Required)", "ផ្នែកបញ្ចប់ (មិនអាចលុបបាន)"],
 };
 
 function OpeningSettings({ document, update, assets, contract, preview, scrub, seek, editStage, startJourney, copy }) {
@@ -611,8 +613,13 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
     const section = { ...makeNode("GROUP"), stage: "content", children: [makeNode("HEADING", { text: "New Section", textKm: "ផ្នែកថ្មី" })] };
     return insert(section, selected?.parent ?? null, index);
   };
+  const isLockedClosing = node => node?.type === "CLOSING";
   const requestRemoveSelected = () => {
     if (!selected) return;
+    if (isLockedClosing(selected.node)) {
+      setFeedback(copy("The Final Closing section is required and cannot be deleted.", "ផ្នែកបញ្ចប់ជាផ្នែកចាំបាច់ មិនអាចលុបបានទេ។"));
+      return;
+    }
     const isStructuralSection = selected.node.type === "GROUP" || ["SCHEDULE", "GALLERY", "RSVP", "MAP", "BANK_QR", "HERO_COVER", "ORNATE_COVER", "PALACE_STAGE"].includes(selected.node.type);
     if (isStructuralSection) {
       setConfirmDeleteNode(selected.node);
@@ -637,7 +644,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
     } : null,
     insertAbove: () => addSection(selected.index),
     insertBelow: () => addSection(selected.index + 1),
-    remove: requestRemoveSelected,
+    remove: isLockedClosing(selected.node) ? null : requestRemoveSelected,
   } : {
     insertBelow: () => addSection(doc.components.length),
   };
@@ -847,7 +854,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
           </div> : <CreativeLayers nodes={doc.components} selected={selected?.node.id} select={select} definitions={definitions} copy={copy}
             dragging={dragging} actions={actions} stageFilter={stageFilter ? activeStage : null}
             onToggleStageFilter={val => setStageFilter(val)}
-            onToggleHidden={id => patch(id, node => ({ ...node, style: changedField(node.style, "hidden", node.style?.hidden ? undefined : true) }))} />)}
+            onToggleHidden={id => patch(id, node => isLockedClosing(node) ? node : ({ ...node, style: changedField(node.style, "hidden", node.style?.hidden ? undefined : true) }))} />)}
           {panel === "presets" && <CreativePresets selected={selected?.node} presets={presets} refresh={refreshPresets} copy={copy} assets={assets} definitions={definitions}
             insert={node => insert(duplicateNode(node), selected?.parent)} />}
           {panel === "assets" && <CreativeAssets assets={insertableAssets} refresh={refreshAssets} copy={copy}
@@ -959,7 +966,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
           <button type="button" aria-label={copy("Move up", "រំកិលឡើង")} title={copy("Move up", "រំកិលឡើង")} disabled={!actions.up} onClick={actions.up}><ArrowUp size={14} aria-hidden="true" /></button>
           <button type="button" aria-label={copy("Move down", "រំកិលចុះ")} title={copy("Move down", "រំកិលចុះ")} disabled={!actions.down} onClick={actions.down}><ArrowDown size={14} aria-hidden="true" /></button>
           <button type="button" aria-label={copy("Duplicate", "ចម្លង")} title={copy("Duplicate", "ចម្លង")} onClick={actions.duplicate}><Copy size={14} aria-hidden="true" /></button>
-          <button type="button" className="cs-selection-danger" aria-label={copy("Delete", "លុប")} title={copy("Delete (Del)", "លុប (Del)")} onClick={actions.remove}><Trash2 size={14} aria-hidden="true" /></button>
+          <button type="button" className="cs-selection-danger" aria-label={copy("Delete", "លុប")} title={isLockedClosing(selected.node) ? copy("Final Closing section cannot be deleted", "ផ្នែកបញ្ចប់មិនអាចលុបបាន") : copy("Delete (Del)", "លុប (Del)")} disabled={!actions.remove} onClick={actions.remove}><Trash2 size={14} aria-hidden="true" /></button>
           <button type="button" aria-label={copy("Deselect", "ដកការជ្រើស")} title={copy("Deselect (Esc)", "ដកការជ្រើស (Esc)")} onClick={() => select(null)}><X size={14} aria-hidden="true" /></button>
         </div>
       </div>
@@ -975,10 +982,13 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
             {nativeSections ? <div className="cs-property-fields">
               {nativeSections.includes(selection) ? <>
                 <h3>{copy(...NATIVE_SECTIONS[selection])}</h3>
-                <label className="cs-check"><input type="checkbox" checked={doc.nativeVisibility?.[selection] !== false} onChange={event => {
+                <label className="cs-check"><input type="checkbox" disabled={selection === "closing"} checked={selection === "closing" ? true : doc.nativeVisibility?.[selection] !== false} onChange={event => {
+                  if (selection === "closing") return;
                   const visible = event.target.checked;
                   update(current => ({ ...current, nativeVisibility: changedField(current.nativeVisibility, selection, visible ? undefined : false) }));
-                }} />{copy("Show this section when it has content", "បង្ហាញផ្នែកនេះពេលមានខ្លឹមសារ")}</label>
+                }} />{selection === "closing"
+                  ? copy("Required Closing Section — always visible", "ផ្នែកបញ្ចប់ — បង្ហាញជានិច្ច (មិនអាចលាក់បាន)")
+                  : copy("Show this section when it has content", "បង្ហាញផ្នែកនេះពេលមានខ្លឹមសារ")}</label>
               </> : <p>{copy("Open the invitation and select a section, or choose one from Layers.", "បើកសំបុត្រ ហើយជ្រើសផ្នែកមួយ ឬជ្រើសពីបញ្ជីស្រទាប់។")}</p>}
             </div> : <CreativeInspector selected={selected} definition={selectedType} contract={contract}
               assets={selected?.node.type === "GALLERY" ? assets : insertableAssets} patch={patch} copy={copy}

@@ -73,12 +73,21 @@ export default function TemplateGift({ content }) {
 
                 <div className="tx-gift__grid">
                     {accounts.map((acc, index) => {
-                        const qrValue = acc.qrValue || [acc.bank, acc.account, acc.number, acc.note].filter(Boolean).join(" | ");
+                        const isDemoQr = Boolean(acc.isDemo || /^demo/i.test(String(acc.id || "")));
+                        const qrValue = isDemoQr
+                            ? ""
+                            : (acc.qrValue || [acc.bank, acc.account, acc.number, acc.note].filter(Boolean).join(" | "));
                         return (
                             <TemplateReveal as="article" key={acc.id || `${acc.bank}-${index}`} className="tx-gift__card" delay={index * 0.05}>
                                 <div className="tx-gift__head">
                                     <span className="tx-gift__bank">{acc.bank}</span>
-                                    {acc.note && <span className="tx-gift__tag">{acc.note}</span>}
+                                    {isDemoQr ? (
+                                        <span className="tx-gift__tag tx-gift__tag--demo">
+                                            {lang === "en" ? "DEMO — NOT A REAL PAYMENT QR" : "គំរូបង្ហាញ — មិនមែនជា QR ទូទាត់ពិតទេ"}
+                                        </span>
+                                    ) : (
+                                        acc.note && <span className="tx-gift__tag">{acc.note}</span>
+                                    )}
                                 </div>
                                 <div className="tx-gift__qr">
                                     {acc.qrImage ? (
@@ -86,9 +95,9 @@ export default function TemplateGift({ content }) {
                                     ) : qrValue ? (
                                         <QRCode value={qrValue} size={78} level="M" />
                                     ) : (
-                                        <span className="tx-gift__qr-placeholder" aria-label="QR payment placeholder">
+                                        <span className="tx-gift__qr-placeholder" aria-label={isDemoQr ? "Demo QR placeholder" : "QR payment placeholder"}>
                                              <IoQrCode aria-hidden="true" />
-                                             <small>QR</small>
+                                             <small>{isDemoQr ? "DEMO QR" : "QR"}</small>
                                         </span>
                                     )}
                                 </div>

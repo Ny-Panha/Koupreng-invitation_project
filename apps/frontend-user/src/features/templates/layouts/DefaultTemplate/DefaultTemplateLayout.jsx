@@ -8,9 +8,14 @@ import SaveTheDate from '../../shared/SaveTheDate';
 import KhmerLunarDate from '../../shared/KhmerLunarDate';
 import ProgramTimeline from '../../shared/ProgramTimeline';
 import GalleryGrid from "../../shared/Gallery/GalleryGrid";
+import {
+  MandatoryClosingSection,
+  TemplateGuestQrAccessSection,
+  TemplateMemoriesSection,
+  TemplateWishesSection,
+} from "../../shared/v10";
 import InvitationMenuSection from "../../shared/menu/InvitationMenuSection";
 import RsvpContainer from "../../shared/RSVP/RsvpContainer";
-import InvitationBranding from "../../shared/InvitationBranding";
 import ScheduleList from "../../shared/EventSchedule/ScheduleList";
 import { safeDirections } from "../../shared/invitationFeatures";
 import { isTrustedPreviewMessage, readEmbeddedPreviewChannel } from "@/shared/preview/previewMessaging";
@@ -165,7 +170,10 @@ export default function DefaultTemplateLayout({
           <h3 style={{ fontSize: "1.2rem", fontWeight: "600", color: "#1f2937", marginBottom: "0.5rem" }}><InvitationLabel value={"ឆ្លើយតបការចូលរួម (RSVP)"} /></h3>
           <RsvpContainer children={children} />
         </div>
-        <InvitationBranding content={tpl} />
+        <TemplateWishesSection content={tpl} english={String(tpl.languageMode).toLowerCase() === "en"} variant="default" />
+        <TemplateGuestQrAccessSection content={tpl} english={String(tpl.languageMode).toLowerCase() === "en"} variant="default" />
+        <TemplateMemoriesSection content={tpl} english={String(tpl.languageMode).toLowerCase() === "en"} variant="default" />
+        <MandatoryClosingSection content={tpl} english={String(tpl.languageMode).toLowerCase() === "en"} variant="default" />
       </main>
 
       {/* Sticky Bottom Actions Bar */}

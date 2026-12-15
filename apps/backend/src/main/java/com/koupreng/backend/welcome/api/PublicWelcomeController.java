@@ -57,6 +57,23 @@ public class PublicWelcomeController {
                 .body(ApiResponse.success("Seat lookup complete", welcomeHubService.lookupSeat(slug, request, ip)));
     }
 
+    @Operation(summary = "Load guest-specific welcome portal page using opaque HMAC guest token")
+    @GetMapping("/{slug}/guest/{guestToken}")
+    public ResponseEntity<ApiResponse<PublicGuestPortalResponse>> guestPortal(
+            @PathVariable String slug,
+            @PathVariable String guestToken,
+            @RequestParam(name = "w") String welcomeToken,
+            HttpServletRequest servletRequest
+    ) {
+        String ip = clientAddressResolver.resolve(servletRequest);
+        return ResponseEntity.ok()
+                .header("Cache-Control", "no-store, private")
+                .header("Referrer-Policy", "no-referrer")
+                .header("X-Robots-Tag", "noindex, nofollow")
+                .body(ApiResponse.success("Guest portal loaded",
+                        welcomeHubService.publicGuestPortal(slug, guestToken, welcomeToken, ip)));
+    }
+
     @Operation(summary = "List approved wedding wishes for Welcome Hub")
     @GetMapping("/{slug}/wishes")
     public ResponseEntity<ApiResponse<List<PublicWishResponse>>> listWishes(

@@ -31,7 +31,12 @@ import { STUDIO_SECTION_LABELS, studioTabForSection, resolveStudioSection } from
 import StudioToolbar from "./studio/StudioToolbar";
 import StudioSharing from "./studio/StudioSharing";
 import PublishReview from "./studio/PublishReview";
-import { publishReadiness } from "./studio/publishReadiness";
+import { findRemainingSampleFields, publishReadiness } from "./studio/publishReadiness";
+import RsvpSettingsEditor from "./studio/RsvpSettingsEditor";
+import WishesSettingsEditor from "./studio/WishesSettingsEditor";
+import SeatingStudioCard from "./studio/SeatingStudioCard";
+import MemoriesStudioCard from "./studio/MemoriesStudioCard";
+import { validateGiftQrFile } from "./studio/qrImageValidator";
 import { createPortal } from "react-dom";
 import StudioAppearance from "./studio/StudioAppearance";
 import { useStudioPersistence } from "./studio/useStudioPersistence";
@@ -64,6 +69,7 @@ import {
     Zap,
     X,
     RotateCcw,
+    Lock,
 } from "lucide-react";
 
 
@@ -943,6 +949,7 @@ export default function InvitationForm({ invitation }) {
     const [validationIssues, setValidationIssues] = useState([]);
     const [wordingPreset, setWordingPreset] = useState("formal");
     const [wordingError, setWordingError] = useState("");
+    const [qrValidation, setQrValidation] = useState({});
     const [activeLangTab, setActiveLangTab] = useState(() => form.languageMode === "EN" ? "EN" : "KH");
     const authoredForm = useMemo(() => projectLocale(form, activeLangTab === "EN" ? "en" : "km"), [form, activeLangTab]);
     const englishReadiness = translationReadiness({ ...form, translationCapabilities: flowConfig.features, eventType: invitation?.eventType || "WEDDING" });
@@ -3106,46 +3113,108 @@ export default function InvitationForm({ invitation }) {
 
             <div className="pe-grid-2">
                 {/* Dollar QR */}
-                <StudioUploadField
-                    label={t("qrDollar") || uiCopy("កូដចងដៃជាប្រាក់ដុល្លារ ($)", "USD gift QR ($)")}
-                    icon={QrCode}
-                    image={form.khqrDollar?.qrUrl}
-                    onUpload={(e) =>
-                        handleFileUpload(e, (url) =>
-                            update("khqrDollar", { ...form.khqrDollar, qrUrl: url })
-                        )
-                    }
-                    onRemove={() => update("khqrDollar", { ...form.khqrDollar, qrUrl: "" })}
-                    inputRef={qrDollarInputRef}
-                    hint="រូបភាព QR កូដប្រាក់ដុល្លារ ($)"
-                />
+                <div>
+                    <StudioUploadField
+                        label={t("qrDollar") || uiCopy("កូដចងដៃជាប្រាក់ដុល្លារ ($)", "USD gift QR ($)")}
+                        icon={QrCode}
+                        image={form.khqrDollar?.qrUrl}
+                        onUpload={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                                validateGiftQrFile(file).then((res) => {
+                                    if (res && !res.skipped) setQrValidation((prev) => ({ ...prev, usd: res }));
+                                });
+                            }
+                            handleFileUpload(e, (url) =>
+                                update("khqrDollar", { ...form.khqrDollar, qrUrl: url, isDemo: false })
+                            );
+                        }}
+                        onRemove={() => {
+                            setQrValidation((prev) => ({ ...prev, usd: null }));
+                            update("khqrDollar", { ...form.khqrDollar, qrUrl: "", isDemo: false });
+                        }}
+                        inputRef={qrDollarInputRef}
+                        hint="រូបភាព QR កូដប្រាក់ដុល្លារ ($)"
+                    />
+                    {qrValidation.usd && !qrValidation.usd.skipped && (
+                        <p className={`studio-qr-validation ${qrValidation.usd.ok ? 'is-ok' : 'is-warn'}`} role="status">
+                            {qrValidation.usd.ok ? uiCopy(qrValidation.usd.infoKm, qrValidation.usd.infoEn) : uiCopy(qrValidation.usd.warningKm, qrValidation.usd.warningEn)}
+                        </p>
+                    )}
+                    <div className="pe-form-group" style={{ marginTop: 8 }}>
+                        <label className="pe-label">
+                            {uiCopy("ឈ្មោះធនាគារ និងឈ្មោះគណនី ($)", "Bank & Account Holder (USD)")}
+                            <input
+                                type="text"
+                                className="pe-input"
+                                value={form.khqrDollar?.bankName || ""}
+                                placeholder="e.g. ABA Bank · SOK DARA"
+                                onChange={(e) => update("khqrDollar", { ...form.khqrDollar, bankName: e.target.value, isDemo: false })}
+                            />
+                        </label>
+                    </div>
+                </div>
 
                 {/* Riel QR */}
-                <StudioUploadField
-                    label={t("qrRiel") || uiCopy("កូដចងដៃជាប្រាក់រៀល (៛)", "KHR gift QR")}
-                    icon={QrCode}
-                    image={form.khqrRiel?.qrUrl}
-                    onUpload={(e) =>
-                        handleFileUpload(e, (url) =>
-                            update("khqrRiel", { ...form.khqrRiel, qrUrl: url })
-                        )
-                    }
-                    onRemove={() => update("khqrRiel", { ...form.khqrRiel, qrUrl: "" })}
-                    inputRef={qrRielInputRef}
-                    hint="រូបភាព QR កូដប្រាក់រៀល (៛)"
-                />
+                <div>
+                    <StudioUploadField
+                        label={t("qrRiel") || uiCopy("កូដចងដៃជាប្រាក់រៀល (៛)", "KHR gift QR")}
+                        icon={QrCode}
+                        image={form.khqrRiel?.qrUrl}
+                        onUpload={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                                validateGiftQrFile(file).then((res) => {
+                                    if (res && !res.skipped) setQrValidation((prev) => ({ ...prev, khr: res }));
+                                });
+                            }
+                            handleFileUpload(e, (url) =>
+                                update("khqrRiel", { ...form.khqrRiel, qrUrl: url, isDemo: false })
+                            );
+                        }}
+                        onRemove={() => {
+                            setQrValidation((prev) => ({ ...prev, khr: null }));
+                            update("khqrRiel", { ...form.khqrRiel, qrUrl: "", isDemo: false });
+                        }}
+                        inputRef={qrRielInputRef}
+                        hint="រូបភាព QR កូដប្រាក់រៀល (៛)"
+                    />
+                    {qrValidation.khr && !qrValidation.khr.skipped && (
+                        <p className={`studio-qr-validation ${qrValidation.khr.ok ? 'is-ok' : 'is-warn'}`} role="status">
+                            {qrValidation.khr.ok ? uiCopy(qrValidation.khr.infoKm, qrValidation.khr.infoEn) : uiCopy(qrValidation.khr.warningKm, qrValidation.khr.warningEn)}
+                        </p>
+                    )}
+                    <div className="pe-form-group" style={{ marginTop: 8 }}>
+                        <label className="pe-label">
+                            {uiCopy("ឈ្មោះធនាគារ និងឈ្មោះគណនី (៛)", "Bank & Account Holder (KHR)")}
+                            <input
+                                type="text"
+                                className="pe-input"
+                                value={form.khqrRiel?.bankName || ""}
+                                placeholder="e.g. ACLEDA Bank · SOK DARA"
+                                onChange={(e) => update("khqrRiel", { ...form.khqrRiel, bankName: e.target.value, isDemo: false })}
+                            />
+                        </label>
+                    </div>
+                </div>
             </div>
         </div>
     );
 
     const renderClosingSection = () => (
         <div className="pe-section-card" key="closing">
-            <h4 className="pe-section-heading">
-                <span className="pe-sec-icon-badge">
-                    <Gift size={17} />
+            <div className="studio-flat-group-head" style={{ marginBottom: 10 }}>
+                <h4 className="pe-section-heading" style={{ margin: 0 }}>
+                    <span className="pe-sec-icon-badge">
+                        <Gift size={17} />
+                    </span>
+                    <span>{flowConfig.labels.closingSection || t("secThankYou") || uiCopy("សារថ្លែងអំណរគុណ", "Thank-you message")}</span>
+                </h4>
+                <span className="studio-locked-badge">
+                    <Lock size={12} aria-hidden="true" />
+                    <span>{uiCopy("ផ្នែកបញ្ចប់ — មិនអាចលុបបាន", "Final Closing Section — Required")}</span>
                 </span>
-                <span>{flowConfig.labels.closingSection || t("secThankYou") || uiCopy("សារថ្លែងអំណរគុណ", "Thank-you message")}</span>
-            </h4>
+            </div>
 
             <div className="pe-form-group">
                 <label className="pe-label">
@@ -3203,6 +3272,51 @@ export default function InvitationForm({ invitation }) {
                     onChange={(e) => update("apologyText", e.target.value)}
                     placeholder={uiCopy("យើងខ្ញុំសូមអភ័យទោសក្នុងករណីពុំបានជូនសំបុត្រអញ្ជើញដោយផ្ទាល់...", "Please accept our apologies if we could not deliver your invitation in person...")}
                 />
+            </div>
+
+            <div className="studio-divider-dashed" />
+
+            <div className="pe-grid-2">
+                <label className="pe-label">
+                    Telegram URL
+                    <input
+                        type="url"
+                        className="pe-input"
+                        placeholder="https://t.me/..."
+                        value={form.contact?.telegram || ""}
+                        onChange={(e) => update("contact", { ...(form.contact || {}), telegram: e.target.value })}
+                    />
+                </label>
+                <label className="pe-label">
+                    TikTok URL
+                    <input
+                        type="url"
+                        className="pe-input"
+                        placeholder="https://tiktok.com/@..."
+                        value={form.contact?.tiktok || ""}
+                        onChange={(e) => update("contact", { ...(form.contact || {}), tiktok: e.target.value })}
+                    />
+                </label>
+                <label className="pe-label">
+                    Facebook URL
+                    <input
+                        type="url"
+                        className="pe-input"
+                        placeholder="https://facebook.com/..."
+                        value={form.contact?.facebook || ""}
+                        onChange={(e) => update("contact", { ...(form.contact || {}), facebook: e.target.value })}
+                    />
+                </label>
+                <label className="pe-label">
+                    Instagram URL
+                    <input
+                        type="url"
+                        className="pe-input"
+                        placeholder="https://instagram.com/..."
+                        value={form.contact?.instagram || ""}
+                        onChange={(e) => update("contact", { ...(form.contact || {}), instagram: e.target.value })}
+                    />
+                </label>
             </div>
         </div>
     );
@@ -3331,6 +3445,42 @@ export default function InvitationForm({ invitation }) {
         faq: renderFaqSection,
         khqr: renderKhqrSection,
         menu: () => renderOptionalTool(<EventMenuEditor value={form.eventMenuV1} onChange={v => update("eventMenuV1", v)} english={englishUI} />),
+        rsvpSettings: () => renderOptionalTool(
+            <RsvpSettingsEditor
+                value={form.rsvpConfig}
+                onChange={v => update("rsvpConfig", v)}
+                enabled={form.studioSectionVisibility?.rsvp !== false}
+                onEnabled={checked => update("studioSectionVisibility", { ...(form.studioSectionVisibility || {}), rsvp: checked })}
+                english={englishUI}
+            />
+        ),
+        wishes: () => renderOptionalTool(
+            <WishesSettingsEditor
+                value={form.wishesConfig}
+                onChange={v => update("wishesConfig", v)}
+                enabled={form.studioSectionVisibility?.wishes !== false}
+                onEnabled={checked => update("studioSectionVisibility", { ...(form.studioSectionVisibility || {}), wishes: checked })}
+                eventId={invitation?.backendInvitationId || invitationId}
+                english={englishUI}
+            />
+        ),
+        seating: () => renderOptionalTool(
+            <SeatingStudioCard
+                eventId={invitation?.backendInvitationId || invitationId}
+                slug={invitation?.slug}
+                welcomeToken={invitation?.welcomeToken}
+                templateCode={form.templateCode || form.templateId}
+                english={englishUI}
+            />
+        ),
+        memories: () => renderOptionalTool(
+            <MemoriesStudioCard
+                eventId={invitation?.backendInvitationId || invitationId}
+                enabled={form.studioSectionVisibility?.memories !== false}
+                onEnabled={checked => update("studioSectionVisibility", { ...(form.studioSectionVisibility || {}), memories: checked })}
+                english={englishUI}
+            />
+        ),
         closing: renderClosingSection,
         languageMode: renderLanguageModeSection,
     };
@@ -3364,7 +3514,7 @@ export default function InvitationForm({ invitation }) {
                 visibility={studio.savedValue?.visibility || invitation?.visibility} publishedUrl={publishedUrl} canPublish={canPublish}
                 saving={isSaving || isPublishing} unpublishing={isUnpublishing}
                 onPublish={reviewPublication} onUnpublish={unpublishInvitation} />}
-            <PublishReview open={publishReviewOpen} onClose={() => setPublishReviewOpen(false)} onConfirm={published ? updatePublishedAccess : publishInvitation} onCheck={checkPublication} english={englishUI} publishing={isPublishing} error={publishError} visibility={form.visibility} onVisibilityChange={nextVis => { setPublishError(""); setForm(prev => ({ ...prev, visibility: nextVis, accessPassword: nextVis === "PASSWORD_PROTECTED" ? prev.accessPassword : "" })); }} accessPassword={form.accessPassword} onPasswordChange={nextPass => { setPublishError(""); setForm(prev => ({ ...prev, accessPassword: nextPass })); }} hasSavedPassword={hasSavedPassword} previewUrl={publishedUrl || (invitation?.slug ? new URL(`/i/${encodeURIComponent(invitation.slug)}`, window.location.origin).href : "")} published={published} />
+            <PublishReview open={publishReviewOpen} onClose={() => setPublishReviewOpen(false)} onConfirm={published ? updatePublishedAccess : publishInvitation} onCheck={checkPublication} english={englishUI} publishing={isPublishing} error={publishError} visibility={form.visibility} onVisibilityChange={nextVis => { setPublishError(""); setForm(prev => ({ ...prev, visibility: nextVis, accessPassword: nextVis === "PASSWORD_PROTECTED" ? prev.accessPassword : "" })); }} accessPassword={form.accessPassword} onPasswordChange={nextPass => { setPublishError(""); setForm(prev => ({ ...prev, accessPassword: nextPass })); }} hasSavedPassword={hasSavedPassword} previewUrl={publishedUrl || (invitation?.slug ? new URL(`/i/${encodeURIComponent(invitation.slug)}`, window.location.origin).href : "")} published={published} demoWarnings={findRemainingSampleFields(form, invitation?.eventType || "WEDDING")} />
             {studio.recovery && <aside className="studio-recovery-banner" role="status">
                 <div><strong>{uiCopy('មានពង្រាងដែលអាចស្ដារឡើងវិញ', 'An unfinished draft is available')}</strong><p>{studio.recovery.compatible ? uiCopy('ពង្រាងក្នុងផ្ទាំងនេះមិនទាន់បានរក្សាទុកលើម៉ាស៊ីនមេទេ។ រូបថតបណ្ដោះអាសន្ន និងពាក្យសម្ងាត់មិនត្រូវបានរក្សាទុកទេ។', 'This tab has changes that have not reached the server. Temporary images and passwords are excluded.') : uiCopy('កំណែម៉ាស៊ីនមេបានផ្លាស់ប្ដូរ។ សូមពិនិត្យកំណែថ្មីមុនកែប្រែ។', 'The server version has changed. Review the latest saved version before editing.')}</p></div>
                 {studio.recovery.compatible && <button type="button" className="workspace-button primary" disabled={!canEdit || isSaving} onClick={studio.restoreRecovery}>{uiCopy('ស្ដារពង្រាង', 'Restore draft')}</button>}

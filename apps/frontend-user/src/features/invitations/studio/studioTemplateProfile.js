@@ -13,7 +13,7 @@ const overrides = new Map([
   [templateRegistry['emerald-canva-luxe-wedding'], { couplePhoto: false, illustratedMap: false }],
   [templateRegistry['withjoy-modern-portal'], { couplePhoto: false, coverBackgroundImage: false }],
   [templateRegistry['bliss-editorial-wedding'], { couplePhoto: false, family: false, coverBackgroundImage: false }],
-  [templateRegistry['khmer-golden-canva-inspired-wedding'], { couplePhoto: false, closing: false }],
+  [templateRegistry['khmer-golden-canva-inspired-wedding'], { couplePhoto: false, closing: true }],
   [templateRegistry['template-boilerplate'], {
     closing: false, couplePhoto: false, coverBackgroundImage: false, story: true,
     schedule: true, programDays: true, programStyles: true, countdown: true, saveTheDate: true, calendar: true,
@@ -27,7 +27,8 @@ export function getStudioTemplateProfile(template, { eventType = 'WEDDING', lang
     const types = new Set(components.map(node => node.type));
     const features = { cover: types.has("HERO_COVER") || types.has("ORNATE_COVER") || types.has("CUSTOM_IMAGE"), schedule: types.has("SCHEDULE"),
       venue: types.has("MAP"), gallery: types.has("GALLERY"), khqr: types.has("BANK_QR"), countdown: types.has("COUNTDOWN"),
-      family: eventType === "WEDDING" && types.has("FAMILY"), story: types.has("STORY"), dressCode: types.has("DRESS_CODE") };
+      family: eventType === "WEDDING" && types.has("FAMILY"), story: types.has("STORY"), dressCode: types.has("DRESS_CODE"),
+      wishes: true, memories: true, guestQr: true, menu: true, closing: true };
     const botanicalMusic = resolution.creative.opening?.style === "botanical-cinematic" &&
       components.some(node => node.type === "ORNATE_COVER" && node.props.scalloped);
     const palace = resolution.creative.opening?.style === "palace-editorial";
@@ -78,6 +79,9 @@ export function getStudioTemplateProfile(template, { eventType = 'WEDDING', lang
       // CinematicOpeningProvider wraps the registered invitation renderers.
       ...(features.preWeddingVideo !== false ? ['preWeddingVideo'] : []),
       ...(sectionOrder.includes('menu') ? [] : ['menu']),
+      ...(features.rsvp !== false ? ['rsvpSettings', 'seating'] : []),
+      ...(features.wishes ? ['wishes'] : []),
+      ...(features.memories ? ['memories'] : []),
     ],
   };
 }
@@ -98,6 +102,11 @@ export function studioEnabledSections(form, profile) {
     gift: supports('khqr') && Boolean(form.khqrDollar?.qrUrl || form.khqrDollar?.accountNumber
       || form.khqrRiel?.qrUrl || form.khqrRiel?.accountNumber || form.gift?.length),
     rsvp: authored.rsvp !== false,
+    menu: authored.menu !== false,
+    wishes: authored.wishes !== false,
+    memories: authored.memories !== false,
+    guestQr: authored.guestQr !== false,
+    closing: true,
     music: supports('music') && form.musicTrackId !== 'none' && Boolean(form.musicUrl || profile.botanicalMusic || profile.palaceMusic),
   };
 }

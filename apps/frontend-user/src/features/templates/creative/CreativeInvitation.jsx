@@ -8,20 +8,20 @@ import KhmerLunarDate from "../shared/KhmerLunarDate";
 import FamilyNames from "../shared/FamilyNames";
 import { BOTANICAL_MUSIC_URL, MUSIC_TRACKS, PALACE_MUSIC_URL } from "@/shared/data/musicTracks";
 import { ROYAL_GARDEN_DEMO_PHOTOS } from "../shared/royalGardenDemo";
-import { KHMER_CELESTIAL_TEMPLATE, KHMER_FLORAL_GOLD_TEMPLATE } from "../data/templatesData";
-import { KHMER_CELESTIAL_PROGRAMME } from "../shared/khmerCelestialProgramme";
+import { KHMER_FLORAL_GOLD_TEMPLATE } from "../data/templatesData";
 import TemplateGift from "../experience/components/sections/TemplateGift";
 import InvitationMenuSection from "../shared/menu/InvitationMenuSection";
 import TemplateRsvp from "../experience/components/sections/TemplateRsvp";
 import { useTemplateMusicController } from "../experience/hooks/useTemplateMusicController";
 import { safeIntroMedia } from "../shared/cinematicIntro";
-import { DEFAULT_EVENT_TIMEZONE, eventToday, formatEventDate, formatEventTime } from "../shared/eventDateTime";
-import { programDate } from "../shared/program";
+import { DEFAULT_EVENT_TIMEZONE, formatEventDate, formatEventTime } from "../shared/eventDateTime";
 import PublicRsvpForm from "../../invitations/PublicRsvpForm";
 import { compatibleCreativeOverrides, creativeAssetInfo, creativeComponents, isPalacePresentation, localizedCreativeText, palaceOpeningTiming, safeCreativeAsset } from "./creativeDocument";
 import { BotanicalCouple, BotanicalEmblem, BotanicalGardenLife, BotanicalMusicButton, BotanicalNavigation, BotanicalPaperBirds, CreativeMap, OrnateCover } from "./BotanicalScenes";
 import { BOTANICAL_CEREMONY_ART, BOTANICAL_CHAPTER_ART, BOTANICAL_GARDEN_SPRAYS, BOTANICAL_TITLE_KM } from "./botanicalArtwork";
 import { PalaceClosing, PalaceControls, PalaceCountdown, PalaceCoupleNames, PalaceDivider, PalaceFormalDate, PalaceMonogram, PalaceNavigation, PalaceOpenIcon, PalaceOpening, PalaceReadingFrame } from "./PinkPalaceScenes";
+import { buildV10WeddingDemoFields, DEMO_CLOSING_CONTENT, DEMO_DATES, DEMO_EVENT_MENU_V1, DEMO_GIFT_ACCOUNTS, DEMO_MEMORIES_ALBUMS, DEMO_VENUE, DEMO_WISHES } from "../data/khmerWeddingDemoV10";
+import { MandatoryClosingSection, TemplateGuestQrAccessSection, TemplateMemoriesSection, TemplateWishesSection } from "../shared/v10";
 import "./creative-invitation.css";
 import "./creative-fonts.css";
 
@@ -48,23 +48,21 @@ function galleryImages(content, props, english, useSample, demo) {
 }
 
 function visibleNodes(nodes, hidden) {
-  return nodes.flatMap(node => hidden.has(node.id) || node.style?.hidden ? [] : [node, ...visibleNodes(node.children || [], hidden)]);
+  return nodes.flatMap(node => (node.type !== "CLOSING" && (hidden.has(node.id) || node.style?.hidden)) ? [] : [node, ...visibleNodes(node.children || [], hidden)]);
 }
 
+const V10_BASE_DEMO = buildV10WeddingDemoFields();
 const DEMO_DATA = {
-  en: { title: "An evening in the garden", guestName: "Honored Guest", hostName: "The Chan family", groomName: "Dara", brideName: "Maly",
-    eventDate: "2028-11-18", eventTime: "17:00", venueName: "The Garden Pavilion", venueAddress: "Phnom Penh, Cambodia",
-    storyText: "Please join us for a celebration with the people we love.", schedule: [
-      { id: "arrival", title: "Welcome", time: "17:00" }, { id: "dinner", title: "Dinner", time: "18:30" },
-    ] },
-  km: { title: "ពិធីជប់លៀងក្នុងសួន", guestName: "ភ្ញៀវកិត្តិយស", hostName: "ក្រុមគ្រួសារចាន់", groomName: "ដារ៉ា", brideName: "ម៉ាលី",
-    eventDate: "2028-11-18", eventTime: "17:00", venueName: "សាលក្នុងសួន", venueAddress: "ភ្នំពេញ កម្ពុជា",
-    storyText: "សូមអញ្ជើញចូលរួមអបអរសាទរជាមួយក្រុមគ្រួសារ និងមិត្តភក្តិ។", schedule: [
-      { id: "arrival", title: "ទទួលភ្ញៀវ", time: "17:00" }, { id: "dinner", title: "ពិសាអាហារ", time: "18:30" },
-    ] },
+  en: { ...V10_BASE_DEMO, title: V10_BASE_DEMO.titleEn, guestName: "Sok Vanna & Family", hostName: "Sok & Keo Families",
+    groomName: V10_BASE_DEMO.groomEn, brideName: V10_BASE_DEMO.brideEn,
+    venueName: V10_BASE_DEMO.venueNameEn, venueAddress: V10_BASE_DEMO.venueAddressEn,
+    storyText: V10_BASE_DEMO.messageEn },
+  km: { ...V10_BASE_DEMO, title: V10_BASE_DEMO.title, guestName: V10_BASE_DEMO.guestName, hostName: "គ្រួសារ សុខ និង កែវ",
+    groomName: V10_BASE_DEMO.groom, brideName: V10_BASE_DEMO.bride,
+    venueName: V10_BASE_DEMO.venueName, venueAddress: V10_BASE_DEMO.venueAddress,
+    storyText: V10_BASE_DEMO.message },
 };
 const BOTANICAL_WELCOME_KM = "សូមគោរពអញ្ចើញ";
-const BOTANICAL_DEMO_GUEST = "លោក រ៉ាន់ ខេវិន និងគ្រួសារ";
 const LEGACY_BOTANICAL_THANKS = {
   en: "Your presence and blessings mean so much to us. Thank you for being part of this day.",
   km: "វត្តមាន និងពរជ័យរបស់លោកអ្នកមានអត្ថន័យយ៉ាងធំធេងសម្រាប់យើងខ្ញុំ។ សូមអរគុណដែលបានចូលរួមក្នុងថ្ងៃដ៏ពិសេសនេះ។",
@@ -73,53 +71,67 @@ const LEGACY_BOTANICAL_THANKS = {
 function botanicalDemo(locale) {
   const floral = KHMER_FLORAL_GOLD_TEMPLATE;
   const wording = floral.localizedContentV1[locale];
-  // Floral Gold's marketing projection keeps the wording and omits ceremony icons.
-  const schedule = floral.schedule.map(row => {
-    const ceremony = KHMER_CELESTIAL_PROGRAMME.find(item => item.id === row.id);
-    return { ...row, iconKey: row.iconKey || ceremony?.iconKey,
-      time: ceremony?.time || row.time, endTime: ceremony?.endTime || row.endTime };
-  });
-  return { ...wording, guestName: BOTANICAL_DEMO_GUEST,
-    eventDate: floral.eventDate, eventTime: floral.eventTime, eventTimezone: floral.eventTimezone,
-    googleMapUrl: floral.googleMapsUrl, schedule, programDays: floral.programDays,
-    storyText: locale === "km" ? KHMER_CELESTIAL_TEMPLATE.storyText
-      : "From the day we met to the day we chose to share our lives, our love has grown through respect, understanding, and the warmth of our families.",
-    thankYouText: locale === "km" ? KHMER_CELESTIAL_TEMPLATE.thankYouText
-      : "As parents of the bride and groom, we are deeply grateful that you joined us as honored guests at our children’s wedding. We wish you and your families lasting peace, prosperity, and happiness." };
+  const english = locale === "en";
+  return {
+    ...V10_BASE_DEMO,
+    ...wording,
+    groomName: english ? V10_BASE_DEMO.groomEn : V10_BASE_DEMO.groom,
+    brideName: english ? V10_BASE_DEMO.brideEn : V10_BASE_DEMO.bride,
+    guestName: english ? V10_BASE_DEMO.guestNameEn : V10_BASE_DEMO.guestName,
+    eventDate: DEMO_DATES.day2Date,
+    eventTime: DEMO_DATES.eventTime,
+    eventTimezone: DEFAULT_EVENT_TIMEZONE,
+    googleMapUrl: DEMO_VENUE.googleMapsUrl,
+    schedule: V10_BASE_DEMO.schedule,
+    programDays: V10_BASE_DEMO.programDays,
+    eventMenuV1: DEMO_EVENT_MENU_V1,
+    gift: DEMO_GIFT_ACCOUNTS,
+    demoWishes: DEMO_WISHES,
+    demoMemoriesAlbums: DEMO_MEMORIES_ALBUMS,
+    storyText: english ? V10_BASE_DEMO.messageEn : V10_BASE_DEMO.message,
+    thankYouTitle: english ? DEMO_CLOSING_CONTENT.thankYouTitleEn : DEMO_CLOSING_CONTENT.thankYouTitle,
+    thankYouText: english ? DEMO_CLOSING_CONTENT.thankYouTextEn : DEMO_CLOSING_CONTENT.thankYouText,
+  };
 }
 
-const palaceWishes = [
-  { id: "sopheak", en: ["Sopheak and family", "May your home be full of laughter and every year bring you closer together."], km: ["សុភ័ក្ត្រ និងគ្រួសារ", "សូមជូនពរឱ្យគេហដ្ឋានថ្មីរបស់អ្នកទាំងពីរពោរពេញដោយស្នាមញញឹម និងសុភមង្គលជានិច្ច។"] },
-  { id: "dara", en: ["Dara and Maly", "Congratulations, Vichea and Bopha! We’re so happy to celebrate this day with you."], km: ["ដារ៉ា និងម៉ាលី", "សូមអបអរសាទរ វិជ្ជា និងបុប្ផា! យើងខ្ញុំរីករាយណាស់ដែលបានចូលរួមអបអរថ្ងៃពិសេសនេះ។"] },
-  { id: "sreynich", en: ["Sreynich", "Wishing you both good health, lasting love, and many beautiful days together."], km: ["ស្រីនិច", "សូមជូនពរឱ្យអ្នកទាំងពីរមានសុខភាពល្អ ស្រឡាញ់គ្នាយូរអង្វែង និងជួបតែថ្ងៃល្អៗជាមួយគ្នា។"] },
-];
+const palaceWishes = DEMO_WISHES.map(w => ({
+  id: w.id,
+  en: [w.guestNameEn || w.guestName, w.messageEn || w.message],
+  km: [w.guestName, w.message],
+}));
 
 const PALACE_DEMO_MAP = {
-  directions: "https://maps.app.goo.gl/E11t5659QEtD6HBfA",
-  pin: "13.1141318,103.1973179",
+  directions: DEMO_VENUE.googleMapsUrl,
+  pin: "13.102371,103.198222",
 };
 const ORIGINAL_PALACE_WORDING_KM = "យើងខ្ញុំសូមគោរពអញ្ជើញលោកអ្នកចូលរួមជាភ្ញៀវកិត្តិយសក្នុងពិធីអាពាហ៍ពិពាហ៍របស់យើងខ្ញុំ។";
-const PALACE_DEMO_WORDING_KM = "ឯកឧត្តម លោកជំទាវ លោក លោកស្រី អ្នកនាងកញ្ញា ព្រមទាំងញាតិមិត្តរាប់អានទាំងឡាយ សូមអញ្ជើញចូលរួមជាភ្ញៀវកិត្តិយស ដើម្បីប្រសិទ្ធពរជ័យជូនកូនប្រុសកូនស្រីយើងខ្ញុំ ក្នុងកម្មវិធីមង្គលអាពាហ៍ពិពាហ៍ ដែលរៀបចំឡើងដោយក្តីរីករាយ។";
+const PALACE_DEMO_WORDING_KM = V10_BASE_DEMO.message;
 
 function palaceDemo(english) {
   return {
-    title: english ? "Vichea & Bopha" : "វិជ្ជា និង បុប្ផា",
-    groomName: english ? "Vichea" : "វិជ្ជា", brideName: english ? "Bopha" : "បុប្ផា",
-    groomNameEn: "Vichea", brideNameEn: "Bopha",
-    guestName: english ? "Mr. Ran Kevin & Family" : "លោក រ៉ាន់ ខេវិន និងគ្រួសារ",
-    groomFather: english ? "Mr. Chan Rithy" : "លោក ចាន់ រិទ្ធី",
-    groomMother: english ? "Mrs. Neang Soriya" : "លោកស្រី នាង សុរិយា",
-    brideFather: english ? "Mr. Lim Chenda" : "លោក លឹម ចិន្តា",
-    brideMother: english ? "Mrs. Keo Malis" : "លោកស្រី កែវ ម្លិះ",
-    eventDate: programDate({ day: 21 }, eventToday()), eventTime: "17:30", eventTimezone: DEFAULT_EVENT_TIMEZONE,
-    venueName: english ? "Battambang City Hall" : "បាត់ដំបងស៊ីធីហល៍",
-    venueAddress: english ? "Battambang, Cambodia" : "បាត់ដំបង កម្ពុជា",
+    ...V10_BASE_DEMO,
+    title: english ? `${V10_BASE_DEMO.groomEn} & ${V10_BASE_DEMO.brideEn}` : `${V10_BASE_DEMO.groom} និង ${V10_BASE_DEMO.bride}`,
+    groomName: english ? V10_BASE_DEMO.groomEn : V10_BASE_DEMO.groom,
+    brideName: english ? V10_BASE_DEMO.brideEn : V10_BASE_DEMO.bride,
+    groomNameEn: V10_BASE_DEMO.groomEn,
+    brideNameEn: V10_BASE_DEMO.brideEn,
+    guestName: english ? V10_BASE_DEMO.guestNameEn : V10_BASE_DEMO.guestName,
+    groomFather: english ? V10_BASE_DEMO.groomFatherEn : V10_BASE_DEMO.groomFather,
+    groomMother: english ? V10_BASE_DEMO.groomMotherEn : V10_BASE_DEMO.groomMother,
+    brideFather: english ? V10_BASE_DEMO.brideFatherEn : V10_BASE_DEMO.brideFather,
+    brideMother: english ? V10_BASE_DEMO.brideMotherEn : V10_BASE_DEMO.brideMother,
+    eventDate: DEMO_DATES.day2Date,
+    eventTime: DEMO_DATES.eventTime,
+    eventTimezone: DEFAULT_EVENT_TIMEZONE,
+    venueName: english ? DEMO_VENUE.nameEn : DEMO_VENUE.nameKm,
+    venueAddress: english ? DEMO_VENUE.addressEn : DEMO_VENUE.addressKm,
     googleMapUrl: PALACE_DEMO_MAP.directions,
-    schedule: KHMER_CELESTIAL_PROGRAMME.slice(0, 9).map(item => ({
-      ...item, iconKey: ({ "krong-peali": "blessing", "guest-gathering": "gathering", procession: "procession", rings: "rings",
-        hair: "hair", "sompeas-ptem": "wrist", lunch: "meal" })[item.id] || item.iconKey,
-      titleEn: item.id === "krong-peali" ? "Krong Porli ceremony" : item.titleEn,
-    })),
+    programDays: V10_BASE_DEMO.programDays,
+    schedule: V10_BASE_DEMO.schedule,
+    eventMenuV1: DEMO_EVENT_MENU_V1,
+    gift: DEMO_GIFT_ACCOUNTS,
+    demoWishes: DEMO_WISHES,
+    demoMemoriesAlbums: DEMO_MEMORIES_ALBUMS,
   };
 }
 
@@ -421,7 +433,8 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const openingButton = useRef(null);
   const skipButton = useRef(null);
   const navigateToContent = useRef(false);
-  const hidden = new Set(overrides.hidden || []);
+  const closingIds = new Set(creativeComponents(document.components).filter(node => node.type === "CLOSING").map(node => node.id));
+  const hidden = new Set((overrides.hidden || []).filter(id => !closingIds.has(id)));
   const visible = visibleNodes(document.components, hidden);
   const coverFocus = Boolean(editor && stage === "cover" && (opening || visible.some(node => ["ORNATE_COVER", "HERO_COVER", "PALACE_STAGE"].includes(node.type))));
   const openingFocus = Boolean(editor && stage === "opening" && opening);
@@ -713,9 +726,17 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
           <div className="pp-reading-content" data-scroll-effects={!editor && !motionOff || undefined}>
             <div className="pp-content-monogram"><PalaceMonogram node={palaceMonogram} content={content} english={english} copy={copy} /></div>
             {invitationNodes}
+            <TemplateGuestQrAccessSection content={content} english={english} variant="palace" />
+            <TemplateMemoriesSection content={content} english={english} variant="palace" />
             <PalaceClosing content={content} english={english} copy={copy} />
           </div>
-        </> : invitationNodes}
+        </> : <>
+          {invitationNodes}
+          <TemplateWishesSection content={content} english={english} variant={botanical ? "botanical" : "default"} />
+          <TemplateGuestQrAccessSection content={content} english={english} variant={botanical ? "botanical" : "default"} />
+          <TemplateMemoriesSection content={content} english={english} variant={botanical ? "botanical" : "default"} />
+          <MandatoryClosingSection content={content} english={english} variant={botanical ? "botanical" : "default"} />
+        </>}
       </div>
       {!palaceHandoff && opening && !heldOpen && <button className="ci-skip ci-replay" type="button" onClick={() => {
         setScene(0);

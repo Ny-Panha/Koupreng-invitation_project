@@ -1,5 +1,11 @@
 import InvitationLightbox from "../shared/Gallery/InvitationLightbox";
 import InvitationMenuSection from "../shared/menu/InvitationMenuSection";
+import {
+  MandatoryClosingSection,
+  TemplateGuestQrAccessSection,
+  TemplateMemoriesSection,
+  TemplateWishesSection,
+} from "../shared/v10";
 import DemoRsvpNotice from "../shared/RSVP/DemoRsvpNotice";
 import InvitationLabel from '@/features/templates/shared/InvitationLabel';
 import IllustratedMap from '@/features/templates/shared/IllustratedMap';
@@ -7,7 +13,6 @@ import { safeDirections, safeImageUrl } from '../shared/invitationFeatures';
 import SaveTheDate from '../shared/SaveTheDate';
 import KhmerLunarDate from '../shared/KhmerLunarDate';
 import AuthoredClosing from '../shared/AuthoredClosing';
-import InvitationBranding from '../shared/InvitationBranding';
 import AuthoredFamilies from '../shared/AuthoredFamilies';
 import { authoredHeadingStyle } from '../shared/templateTypography';
 import ProgramTimeline from '../shared/ProgramTimeline';
@@ -595,17 +600,35 @@ export default function WithJoyPortalLayout({
         </section>
       )}
 
+      <div style={{ maxWidth: "820px", margin: "0 auto", padding: "0 1.25rem 2.5rem" }}>
+        <TemplateWishesSection
+          content={effectiveContent}
+          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
+          variant="withjoy"
+        />
+        <TemplateGuestQrAccessSection
+          content={effectiveContent}
+          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
+          variant="withjoy"
+        />
+        <TemplateMemoriesSection
+          content={effectiveContent}
+          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
+          variant="withjoy"
+        />
+      </div>
+
       {/* Footer CTA & Brand */}
       <footer style={{ background: "var(--wj-primary)", color: "#ffffff", padding: "3rem 1.5rem", textAlign: "center" }}>
         <AuthoredClosing content={effectiveContent} />
-        <p style={{ fontFamily: "Cinzel, serif", fontSize: "1.3rem", fontWeight: "700", marginBottom: "0.5rem" }}>
-          {groom} &amp; {bride}
-        </p>
-        <p style={{ color: "#cbd5e1", fontSize: "0.9rem", marginBottom: "1.5rem" }}>
-          សូមអរគុណសម្រាប់ការចូលរួមជាចំណែកនៃថ្ងៃដ៏វិសេសវិសាលរបស់យើងខ្ញុំ
-        </p>
+        <MandatoryClosingSection
+          content={effectiveContent}
+          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
+          theme="dark"
+          variant="withjoy"
+        />
         {!preview && useTemplateLink && (
-          <div style={{ display: "flex", gap: "1rem", justifyContent: "center" }}>
+          <div style={{ display: "flex", gap: "1rem", justifyContent: "center", marginTop: "1.5rem" }}>
             <Link
               to={useTemplateLink}
               style={{
@@ -625,7 +648,6 @@ export default function WithJoyPortalLayout({
             </Link>
           </div>
         )}
-        <InvitationBranding content={effectiveContent} />
       </footer>
 
       {/* Opt-in ceremony opening; bypassed under reduced motion / preview. */}

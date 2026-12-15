@@ -232,7 +232,9 @@ function WeddingTemplateExperience({
                     : (liveData.family?.brideParents || baseContent.family?.brideParents),
             } : baseContent.family,
             thankYouTitle: liveData.thankYouTitle !== undefined ? liveData.thankYouTitle : baseContent.thankYouTitle,
+            thankYouTitleEn: liveData.thankYouTitleEn !== undefined ? liveData.thankYouTitleEn : baseContent.thankYouTitleEn,
             thankYouText: liveData.thankYouText !== undefined ? liveData.thankYouText : baseContent.thankYouText,
+            thankYouTextEn: liveData.thankYouTextEn !== undefined ? liveData.thankYouTextEn : baseContent.thankYouTextEn,
             apologyTitle: liveData.apologyTitle !== undefined ? liveData.apologyTitle : baseContent.apologyTitle,
             apologyText: liveData.apologyText !== undefined ? liveData.apologyText : baseContent.apologyText,
             design: {
@@ -371,6 +373,21 @@ function WeddingTemplateExperience({
             music: liveData.musicUrl || liveData.music || baseContent.music,
             backgroundImage: liveData.backgroundImage || liveData.bgImage || baseContent.backgroundImage,
             scheduleLayout: liveData.scheduleLayout || baseContent.scheduleLayout || "horizontal",
+            wishes: Array.isArray(liveData.wishes) ? liveData.wishes : baseContent.wishes,
+            memoriesAlbums: Array.isArray(liveData.memoriesAlbums) ? liveData.memoriesAlbums : baseContent.memoriesAlbums,
+            slug: liveData.slug || baseContent.slug,
+            welcomeToken: liveData.welcomeToken || baseContent.welcomeToken,
+            inviteToken: liveData.inviteToken || liveData.guestToken || baseContent.inviteToken,
+            rsvpConfig: liveData.rsvpConfig || liveData.rsvp || baseContent.rsvpConfig,
+            rsvpDeadline: liveData.rsvpDeadline || liveData.rsvp?.deadline || baseContent.rsvpDeadline,
+            contact: (liveData.contact || liveData.telegram || liveData.tiktok || liveData.facebook || liveData.instagram) ? {
+                ...baseContent.contact,
+                ...(liveData.contact || {}),
+                ...(liveData.telegram !== undefined ? { telegram: liveData.telegram } : {}),
+                ...(liveData.tiktok !== undefined ? { tiktok: liveData.tiktok } : {}),
+                ...(liveData.facebook !== undefined ? { facebook: liveData.facebook } : {}),
+                ...(liveData.instagram !== undefined ? { instagram: liveData.instagram } : {}),
+            } : baseContent.contact,
         };
     }, [baseContent, liveData, tpl.sections]);
     const DedicatedComponent = getDedicatedTemplateComponent(tpl, variant);

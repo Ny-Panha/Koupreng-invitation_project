@@ -1,4 +1,10 @@
 import InvitationMenuSection from "../../../shared/menu/InvitationMenuSection";
+import {
+    MandatoryClosingSection,
+    TemplateGuestQrAccessSection,
+    TemplateMemoriesSection,
+    TemplateWishesSection,
+} from "../../../shared/v10";
 import InvitationLabel from '@/features/templates/shared/InvitationLabel';
 import InvitationBranding from '../../../shared/InvitationBranding';
 import DemoRsvpNotice from '../../../shared/RSVP/DemoRsvpNotice';
@@ -793,7 +799,11 @@ export default function CanvaKhmerWeddingTemplate({
                                     {children}
                                 </CanvaKhmerWishRsvp>
                             )}
+                            <TemplateWishesSection content={content} english={String(content.languageMode).toLowerCase() === "en"} variant="canva-khmer" />
+                            <TemplateGuestQrAccessSection content={content} english={String(content.languageMode).toLowerCase() === "en"} variant="canva-khmer" />
+                            <TemplateMemoriesSection content={content} english={String(content.languageMode).toLowerCase() === "en"} variant="canva-khmer" />
                             <CanvaKhmerFooter content={content} />
+                            <MandatoryClosingSection content={content} english={String(content.languageMode).toLowerCase() === "en"} variant="canva-khmer" />
                             {!preview && showActions && useTemplateLink && <div className="ck-actions"><Link to={useTemplateLink}>{primaryCtaLabel}</Link><Link to={backLink}>{backLabel}</Link></div>}
                         </motion.main>
                     )}

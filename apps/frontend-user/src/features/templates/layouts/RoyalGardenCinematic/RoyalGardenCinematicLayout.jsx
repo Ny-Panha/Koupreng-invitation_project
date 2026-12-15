@@ -6,11 +6,16 @@ import { isTrustedPreviewMessage, postPreviewMessage, readEmbeddedPreviewChannel
 import { InvitationLocaleContext } from '../../shared/invitationLocaleContext';
 import { guestLocale } from '../../shared/localizedContent';
 import InvitationMenuSection from '../../shared/menu/InvitationMenuSection';
+import {
+  MandatoryClosingSection,
+  TemplateGuestQrAccessSection,
+  TemplateMemoriesSection,
+  TemplateWishesSection,
+} from '../../shared/v10';
 import ProgramTimeline from '../../shared/ProgramTimeline';
 import KhmerLunarDate from '../../shared/KhmerLunarDate';
 import { visibleProgramDays } from '../../shared/program';
 import FamilyNames from '../../shared/FamilyNames';
-import InvitationBranding from '../../shared/InvitationBranding';
 import { MapDrawing } from '../../shared/IllustratedMap';
 import { safeDirections, usesFamilyLayout } from '../../shared/invitationFeatures';
 import { formatEventDate, formatEventTime, formatNumerals, resolveEvent } from '../../shared/eventDateTime';
@@ -38,7 +43,7 @@ import './royal-garden-v33.css';
 import './royal-garden-v4.css';
 import './royal-garden-polish.css';
 
-const ORDER = ['family', 'invitation', 'countdown', 'venue', 'schedule', 'dressCode', 'gallery', 'gift', 'rsvp', 'wishes', 'closing'];
+const ORDER = ['family', 'invitation', 'countdown', 'venue', 'schedule', 'dressCode', 'gallery', 'gift', 'rsvp', 'wishes', 'guestQr', 'memories', 'closing'];
 const DEMO_PHOTOS = ['/templates/silk-heritage/portrait.webp', '/templates/silk-heritage/together.webp'];
 const text = (...values) => values.find(value => typeof value === 'string') ?? '';
 const color = value => /^#[a-f\d]{6}$/i.test(value || '') ? value : undefined;
@@ -234,7 +239,9 @@ export default function RoyalGardenCinematicLayout({ tpl = {}, content = {}, liv
         {directions && <a className="rg-button rg-map-directions" href={directions} target="_blank" rel="noopener noreferrer"><MapPin size={18} aria-hidden="true" />{t('មើលទីតាំងក្នុង Map', 'Open Google Maps')}</a>}</>; break;
       case 'gallery': section = <><Heading>{t('កម្រងរូបភាព', 'Our memories')}</Heading><RoyalGallery photos={gallery} english={english} presentation={presentation.gallery} /></>; break;
       case 'dressCode': section = <><Heading>{t('សម្លៀកបំពាក់ចូលរួមពិធី', 'Dress code')}</Heading><RoyalGardenDressCode content={base} english={english} /></>; break;
-      case 'wishes': section = <><Heading>{t('សារជូនពរ', 'Wedding wishes')}</Heading><p className="rg-muted">{t('សូមផ្ញើពាក្យជូនពរជាមួយការបញ្ជាក់វត្តមាន។ សារជូនពររបស់ភ្ញៀវជាព័ត៌មានឯកជន។', 'Send a personal wish with your RSVP. Guest messages are private.')}</p></>; break;
+      case 'wishes': section = <TemplateWishesSection content={base} english={english} variant="royal-garden" rsvpAnchor="#rg-rsvp" />; break;
+      case 'guestQr': section = <TemplateGuestQrAccessSection content={base} english={english} variant="royal-garden" />; break;
+      case 'memories': section = <TemplateMemoriesSection content={base} english={english} variant="royal-garden" />; break;
       case 'gift': section = <><Heading>{t('ចំណងដៃសិរីមង្គល', 'Wedding gifts')}</Heading><RoyalGardenGifts items={gift} english={english} /></>; break;
       case 'rsvp': section = <><InvitationMenuSection content={base} english={english} /><Heading>{t('សូមបញ្ជាក់វត្តមាន', 'RSVP')}</Heading>{children ? isValidElement(children) && typeof children.type !== 'string' ? cloneElement(children, { languageMode: english ? 'EN' : 'KH', appearance: 'royal', showPublicWishes: false }) : children : <p className="rg-muted">{t('ការបញ្ជាក់វត្តមាននឹងបើកនៅពេលផ្សព្វផ្សាយសំបុត្រអញ្ជើញ។', 'RSVP will be available on your published invitation.')}</p>}</>; break;
       case 'closing': section = <>
@@ -279,7 +286,10 @@ export default function RoyalGardenCinematicLayout({ tpl = {}, content = {}, liv
       <RoyalGardenVideoScene english={english} names={names} monogram={monogram} monogramSettings={presentation.monogram} presentation={presentation.video} date={videoDate} dateTime={event.date} onReplay={() => open(true)} gated={curtainActive} curtain={presentation.entrance} motion={presentation.motion} reduced={reduced || intro.reducedMotion} />
       {informationVisible && <>
       <main ref={body} tabIndex={-1}>{order.map(render)}</main>
-      <footer className="rg-footer"><InvitationBranding content={base} textOnly={presentation.information.brandStyle === 'text'} language={english ? 'en' : 'km'} />{preview && <button type="button" onClick={() => { stopVideo(); restart(); }}><RotateCcw size={16} />{t('មើលការបើកធៀប', 'Replay intro')}</button>}</footer>
+      <footer className="rg-footer">
+        <MandatoryClosingSection content={base} english={english} variant="royal-garden" />
+        {preview && <button type="button" onClick={() => { stopVideo(); restart(); }}><RotateCcw size={16} />{t('មើលការបើកធៀប', 'Replay intro')}</button>}
+      </footer>
       </>}
     </RoyalGardenInformationScene>}
   </div></InvitationLocaleContext.Provider>;

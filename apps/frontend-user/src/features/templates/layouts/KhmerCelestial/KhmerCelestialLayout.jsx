@@ -1,7 +1,12 @@
 import InvitationMenuSection from "../../shared/menu/InvitationMenuSection";
+import {
+  MandatoryClosingSection,
+  TemplateGuestQrAccessSection,
+  TemplateMemoriesSection,
+  TemplateWishesSection,
+} from "../../shared/v10";
 import InvitationLabel from '@/features/templates/shared/InvitationLabel';
 import FamilyNames from '@/features/templates/shared/FamilyNames';
-import InvitationBranding from '../../shared/InvitationBranding';
 import { usesFamilyLayout } from '@/features/templates/shared/invitationFeatures';
 import IllustratedMap from '@/features/templates/shared/IllustratedMap';
 import GuestSectionNavigation from "../../shared/Controls/GuestSectionNavigation";
@@ -669,6 +674,12 @@ export default function KhmerCelestialLayout({
           </>
         ) : null}
 
+        <div className="kc-shell">
+          <TemplateWishesSection content={content} english={languageMode === "en"} theme="dark" variant="celestial" rsvpAnchor=".kc-rsvp" />
+          <TemplateGuestQrAccessSection content={content} english={languageMode === "en"} theme="dark" variant="celestial" />
+          <TemplateMemoriesSection content={content} english={languageMode === "en"} theme="dark" variant="celestial" />
+        </div>
+
         <section className="kc-section kc-closing" aria-label="Closing messages">
           <CelestialLiveGarden className="kc-closing__garden" variant="closing" />
           <img className="kc-closing__botanical" src={KHMER_CELESTIAL_ASSETS.botanicalFrame} alt="" aria-hidden="true" width="999" height="1575" loading="lazy" decoding="async" />
@@ -689,9 +700,7 @@ export default function KhmerCelestialLayout({
         <footer className="kc-footer">
           <img className="kc-footer__botanical" src={KHMER_CELESTIAL_ASSETS.botanicalFrame} alt="" aria-hidden="true" width="999" height="1575" loading="lazy" decoding="async" />
           <CelestialReveal>
-            <p className="kc-footer__khmer"><InvitationLabel value={"សូមអរគុណដោយក្តីគោរព"} /></p>
-            {hasCoupleNames ? <h2>{content.groom} <em>&amp;</em> {content.bride}</h2> : <h2>{content.title}</h2>}
-            <InvitationBranding content={content} language={languageMode} />
+            <MandatoryClosingSection content={content} english={languageMode === "en"} theme="dark" variant="celestial" />
           </CelestialReveal>
         </footer>
 

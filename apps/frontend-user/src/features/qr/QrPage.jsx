@@ -1,8 +1,9 @@
 import { LoadingRegion } from '@/shared/ui/LoadingState';
 import { SearchInput } from '@/shared/ui';
 import AccessFailureState from '@/shared/access/AccessFailureState';
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { QRCode } from 'react-qr-code';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   Armchair,
@@ -214,6 +215,8 @@ export default function QrPage({ invitationId: propInvitationId, guestId: propGu
     }
   }
 
+  const welcomeSvgRef = useRef(null);
+
   function downloadWelcomePng() {
     if (!welcomeQr?.qrCodeDataUri) return;
     const anchor = document.createElement('a');
@@ -221,6 +224,21 @@ export default function QrPage({ invitationId: propInvitationId, guestId: propGu
     anchor.download = `qr-welcome-${welcomeQr.slug || invitationId}.png`;
     anchor.click();
     toast.success(text('Entrance QR PNG downloaded', 'បានទាញយករូបភាព Entrance QR PNG រួចរាល់'));
+  }
+
+  function downloadWelcomeSvg() {
+    const svgEl = welcomeSvgRef.current?.querySelector('svg');
+    if (!svgEl) return;
+    const serializer = new XMLSerializer();
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n${serializer.serializeToString(svgEl)}`;
+    const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `qr-welcome-${welcomeQr?.slug || invitationId}.svg`;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast.success(text('Entrance QR SVG downloaded (print-ready vector)', 'បានទាញយកឯកសារ Entrance QR SVG រួចរាល់'));
   }
 
   const handleTabKeyDown = (event, index) => {
@@ -380,7 +398,7 @@ export default function QrPage({ invitationId: propInvitationId, guestId: propGu
                 <div className="qr-details">
                   <div className="qr-details-head">
                     <span className="qr-type-badge">
-                      {text('Venue Entrance QR', 'QR ដាក់នៅច្រកចូល')}
+                      {text('QR Type A · Event Access QR (Not Payment)', 'ប្រភេទ A · QR ចូលទំព័រភ្ញៀវ (មិនមែន KHQR ទូទាត់)')}
                     </span>
                     <span className={`qr-status-pill ${welcomeQr.status === 'ACTIVE' ? 'is-published' : 'is-draft'}`}>
                       {welcomeQr.status === 'ACTIVE' ? text('Active', 'កំពុងដំណើរការ') : text('Paused', 'បានផ្អាក')}
@@ -424,7 +442,16 @@ export default function QrPage({ invitationId: propInvitationId, guestId: propGu
                       onClick={downloadWelcomePng}
                     >
                       <Download size={16} aria-hidden="true" />
-                      <span>{text('Download Entrance QR PNG', 'ទាញយក Entrance QR')}</span>
+                      <span>{text('Download PNG', 'ទាញយក PNG')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="workspace-button"
+                      disabled={!welcomeQr.welcomeUrl}
+                      onClick={downloadWelcomeSvg}
+                    >
+                      <Download size={16} aria-hidden="true" />
+                      <span>{text('Download SVG', 'ទាញយក SVG')}</span>
                     </button>
                     <button type="button" className="workspace-button" onClick={() => window.print?.()}>
                       <Printer size={16} aria-hidden="true" />
@@ -471,6 +498,19 @@ export default function QrPage({ invitationId: propInvitationId, guestId: propGu
                   </div>
                 </div>
               </div>
+
+              <section className="qr-print-card" aria-label={text('Print-Ready Entrance & Programme QR Card', 'គំរូកាត QR សម្រាប់បោះពុម្ពដាក់នៅច្រកចូល ឬកម្មវិធី')}>
+                <div className="qr-print-card-frame">
+                  <p className="qr-print-kicker">{text('SCAN TO FIND YOUR SEAT & EXPLORE PROGRAMME', 'សូមស្កេន QR ដើម្បីស្វែងរកកន្លែងអង្គុយ និងមើលកម្មវិធីមង្គលការ')}</p>
+                  {eventTitle && <h3 className="qr-print-title">{eventTitle}</h3>}
+                  <div ref={welcomeSvgRef} className="qr-print-svg-box" style={{ background: '#FFFFFF', padding: '14px', display: 'inline-block', borderRadius: '14px' }}>
+                    {welcomeQr.welcomeUrl && (
+                      <QRCode value={welcomeQr.welcomeUrl} size={168} level="H" bgColor="#FFFFFF" fgColor="#111111" />
+                    )}
+                  </div>
+                  <p className="qr-print-caption-sub">{text('Event Access QR — High-contrast print vector with safe quiet zone', 'QR ចូលទំព័រភ្ញៀវ · កម្រិតច្បាស់សម្រាប់បោះពុម្ព (Not for Payment)')}</p>
+                </div>
+              </section>
 
               <section className="qr-welcome-settings" aria-label={text('Entrance Hub Privacy & Gallery Controls', 'ការកំណត់សុវត្ថិភាព និងរូបភាព')}>
                 <div className="qr-settings-header">

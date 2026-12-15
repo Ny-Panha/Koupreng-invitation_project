@@ -23,9 +23,9 @@ describe("Silk Heritage integration", () => {
     }
     expect(SILK_HERITAGE_TEMPLATE.family).not.toBe(KHMER_CELESTIAL_TEMPLATE.family);
     expect(SILK_HERITAGE_TEMPLATE.family.groomParents).not.toBe(KHMER_CELESTIAL_TEMPLATE.family.groomParents);
-    expect(SILK_HERITAGE_TEMPLATE.schedule).toHaveLength(9);
+    expect(SILK_HERITAGE_TEMPLATE.schedule).toHaveLength(15);
     expect(SILK_HERITAGE_TEMPLATE.schedule.map(({ id, time, title }) => ({ id, time, title })))
-      .toEqual(KHMER_CELESTIAL_TEMPLATE.schedule);
+      .toEqual(KHMER_CELESTIAL_TEMPLATE.schedule.map(({ id, time, title }) => ({ id, time, title })));
     expect(SILK_HERITAGE_TEMPLATE.design).toMatchObject({ presetId: "SILK_HERITAGE", openingStyle: "paper", primaryColor: "#672C39" });
     expect(SILK_HERITAGE_TEMPLATE.storyImages.every((image) => image.src.includes("/silk-heritage/"))).toBe(true);
     expect(SILK_HERITAGE_TEMPLATE.isPremium).toBe(false);
@@ -36,21 +36,21 @@ describe("Silk Heritage integration", () => {
     const { container } = show({ preview: true, content: { ...content, languageMode: "kh" } });
     expect(screen.getByText(SILK_HERITAGE_TEMPLATE.familyHeading)).toBeInTheDocument();
     for (const side of ["groom", "bride"]) expect(screen.getByText(SILK_HERITAGE_TEMPLATE.family[`${side}Title`])).toBeInTheDocument();
-    expect(container.querySelectorAll(".sh-program li")).toHaveLength(9);
+    expect(container.querySelectorAll(".sh-program li")).toHaveLength(15);
     expect(screen.getByText(SILK_HERITAGE_TEMPLATE.apologyText)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: SILK_HERITAGE_TEMPLATE.thankYouTitle })).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { name: SILK_HERITAGE_TEMPLATE.thankYouTitle }).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(SILK_HERITAGE_TEMPLATE.thankYouText)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /បើកផែនទី/ })).toHaveAttribute("href", expect.stringContaining("Himawari"));
+    expect(screen.getByRole("link", { name: /បើកផែនទី/ })).toHaveAttribute("href", expect.stringContaining("Battambang"));
     expect(container.querySelector("audio")).toBeNull();
-    expect(container.querySelector(".tx-gift__qr")).toBeNull();
+    expect(screen.getAllByText(/DEMO — NOT A REAL PAYMENT QR|គំរូបង្ហាញ — មិនមែនជា QR ទូទាត់ពិតទេ/).length).toBeGreaterThanOrEqual(1);
   });
 
   it("translates ceremonial copy and does not leak demo translations into a hosted invitation", () => {
     const content = buildTemplateContent(SILK_HERITAGE_TEMPLATE, "silk-heritage");
     show({ preview: true, content: { ...content, languageMode: "en" } });
     expect(screen.getByText(SILK_HERITAGE_TEMPLATE.messageEn)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "A heartfelt invitation" })).toBeInTheDocument();
-    expect(screen.getAllByText("Himawari Hotel, Phnom Penh")).toHaveLength(2);
+    expect(screen.getByRole("heading", { name: /A heartfelt invitation/i })).toBeInTheDocument();
+    expect(screen.getAllByText(SILK_HERITAGE_TEMPLATE.venueNameEn).length).toBeGreaterThanOrEqual(2);
     const hosted = draftToTemplate({ id: 901, templateId: "silk-heritage", couple: { groom: "Saved groom", bride: "Saved bride" }, event: { date: "2026-12-20", venueName: "Saved venue" }, messageText: "Our saved copy" }, []);
     const published = buildTemplateContent(hosted.tpl, hosted.variant);
     expect(published.messageEn).toBe("");

@@ -346,6 +346,8 @@ export function draftToTemplate(draft, gallery = []) {
             googleMapUrl: normalizedGoogleMapsUrl,
             sketchMapImage: draft.sketchMapImage || null,
             rsvp: draft.rsvp || {},
+            rsvpConfig: draft.rsvpConfig || null,
+            wishesConfig: draft.wishesConfig || null,
             opening: draft.opening || {},
             guest: draft.guestName ? { name: draft.guestName } : (draft.guest || null),
         },

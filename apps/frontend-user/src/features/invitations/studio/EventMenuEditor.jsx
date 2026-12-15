@@ -4,6 +4,7 @@ import { generateSecureUuid } from '@/shared/utils/uuid';
 import {
   DIETARY_LABELS,
   MENU_CATEGORIES,
+  MENU_MEAL_PERIODS,
   normalizeEventMenu,
 } from '../../templates/shared/menu/menuModel';
 import {
@@ -18,11 +19,14 @@ import './EventMenuEditor.css';
 const createEmptyItem = () => ({
   id: generateSecureUuid(),
   category: 'cambodian',
+  mealPeriod: 'day2-reception',
   iconKey: 'fish-amok',
   nameKm: '',
   nameEn: '',
   descriptionKm: '',
   descriptionEn: '',
+  allergens: '',
+  imageUrl: '',
   dietaryTags: [],
   enabled: true,
 });
@@ -240,6 +244,21 @@ export default function EventMenuEditor({ value, onChange, english }) {
                         </select>
                       </label>
 
+                      <label className="pe-label studio-menu-category-select">
+                        <span>{copy('ពេលអាហារ', 'Meal period')}</span>
+                        <select
+                          className="pe-input"
+                          value={item.mealPeriod || 'all'}
+                          onChange={(e) => updateItem(item.id, { mealPeriod: e.target.value })}
+                        >
+                          {MENU_MEAL_PERIODS.map((period) => (
+                            <option key={period.id} value={period.id}>
+                              {english ? period.en : period.km}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
                       <div className="studio-menu-item-actions">
                         <button
                           type="button"
@@ -371,6 +390,31 @@ export default function EventMenuEditor({ value, onChange, english }) {
                         </label>
                       </div>
                     )}
+
+                    <div className="pe-grid-2">
+                      <label className="pe-label">
+                        {copy('ព័ត៌មានអាឡែកហ្ស៊ី (ជម្រើស)', 'Allergens (optional)')}
+                        <input
+                          type="text"
+                          className="pe-input"
+                          maxLength={160}
+                          value={item.allergens || ''}
+                          placeholder={copy('ឧ. គ្រឿងសមុទ្រ, សណ្ដែកដី', 'e.g. Shellfish, Peanuts')}
+                          onChange={(e) => updateItem(item.id, { allergens: e.target.value })}
+                        />
+                      </label>
+                      <label className="pe-label">
+                        {copy('រូបភាពម្ហូប (URL ជម្រើស)', 'Dish photo URL (optional)')}
+                        <input
+                          type="url"
+                          className="pe-input"
+                          maxLength={500}
+                          value={item.imageUrl || ''}
+                          placeholder="https://... or /images/..."
+                          onChange={(e) => updateItem(item.id, { imageUrl: e.target.value })}
+                        />
+                      </label>
+                    </div>
 
                     <div className="studio-menu-item-footer">
                       <div className="studio-menu-tags">

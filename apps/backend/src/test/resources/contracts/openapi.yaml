@@ -7580,6 +7580,36 @@ paths:
               schema:
                 type: string
                 format: binary
+  /api/v1/public/welcome/{slug}/guest/{guestToken}:
+    get:
+      tags:
+      - Public Welcome Hub
+      summary: Load guest-specific welcome portal page using opaque HMAC guest token
+      operationId: guestPortal
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+        example: demo-wedding
+      - name: guestToken
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: w
+        in: query
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ApiResponsePublicGuestPortalResponse"
   /api/v1/public/photographer/{slug}/memories/{memoryId}/content:
     get:
       tags:
@@ -12834,6 +12864,8 @@ components:
           type: string
         directionEn:
           type: string
+        guestPortalToken:
+          type: string
     TableMarker:
       type: object
       properties:
@@ -15997,6 +16029,32 @@ components:
         timestamp:
           type: string
           format: date-time
+    ApiResponsePublicGuestPortalResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/PublicGuestPortalResponse"
+        timestamp:
+          type: string
+          format: date-time
+    PublicGuestPortalResponse:
+      type: object
+      properties:
+        guestDisplayName:
+          type: string
+        rsvpStatus:
+          type: string
+        seatCount:
+          type: integer
+          format: int32
+        match:
+          $ref: "#/components/schemas/SeatMatch"
+        floorPlan:
+          $ref: "#/components/schemas/FloorPlanView"
     ApiResponseListPublicPackageResponse:
       type: object
       properties:

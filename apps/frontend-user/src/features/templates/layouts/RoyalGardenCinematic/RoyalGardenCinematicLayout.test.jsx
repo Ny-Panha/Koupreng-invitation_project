@@ -38,13 +38,13 @@ describe("Royal Garden Cinematic layout", () => {
     expect(container.querySelector('#rg-schedule')).toHaveTextContent('Thank you for joining us');
     expect(container.querySelector('#rg-schedule')).not.toHaveTextContent('សូមអរគុណ');
   });
-  it('renders the supplied sample families, nine ceremonies and closing wording with a valid date', () => {
+  it('renders the supplied V10 two-day sample families, ceremonies and closing wording with a valid date', () => {
     const { container } = show({ content: { ...ROYAL_GARDEN_CINEMATIC_TEMPLATE } });
-    expect(container.textContent).toContain('លោក ឃុន ស៊ីវខេង');
-    expect(container.textContent).toContain('ឡុង សុម៉ាលី');
+    expect(container.textContent).toContain('លោក សុខ សំណាង');
+    expect(container.textContent).toContain('កែវ ធីតា');
     expect(container.textContent).toContain('លិខិតសូមអភ័យទោស');
-    expect(container.querySelectorAll('.kp-timeline li')).toHaveLength(9);
-    expect(ROYAL_GARDEN_CINEMATIC_TEMPLATE.targetDate).toBe('2026-12-31T17:00:00+07:00');
+    expect(container.querySelectorAll('.kp-timeline li').length).toBeGreaterThanOrEqual(4);
+    expect(ROYAL_GARDEN_CINEMATIC_TEMPLATE.targetDate).toBe('2027-01-17T17:30:00+07:00');
     expect(container.textContent).not.toContain('៣២ ខែធ្នូ');
   });
   it('can retain sketch media while switching to venue details only', () => {

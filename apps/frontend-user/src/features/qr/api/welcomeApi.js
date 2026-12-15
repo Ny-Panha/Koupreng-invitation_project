@@ -28,6 +28,17 @@ export const welcomeApi = {
       })
       .then(unwrap),
 
+  getPublicGuestPortal: (slug, guestToken, welcomeToken) =>
+    api
+      .get(
+        `/v1/public/welcome/${encodeURIComponent(slug)}/guest/${encodeURIComponent(guestToken)}${toQuery({ w: welcomeToken })}`,
+        {
+          skipAuth: true,
+          suppressAuthRedirect: true,
+        }
+      )
+      .then(unwrap),
+
   listPublicWishes: (slug, welcomeToken) =>
     api
       .get(`/v1/public/welcome/${encodeURIComponent(slug)}/wishes${toQuery({ w: welcomeToken })}`, {

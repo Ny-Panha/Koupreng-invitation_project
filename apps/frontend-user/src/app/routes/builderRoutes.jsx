@@ -49,6 +49,9 @@ export function builderRoutes() {
       <Route path="/w/:slug" element={<PublicInvitationPage />} />
       <Route path="/i/:slug" element={<PublicInvitationPage />} />
       <Route path="/welcome/:slug" element={<EventWelcomeHubPage />} />
+      <Route path="/g/:slug/guest/:guestToken" element={<EventWelcomeHubPage />} />
+      <Route path="/templates/:id/welcome" element={<EventWelcomeHubPage demoMode />} />
+      <Route path="/templates/:id/welcome/guest/:guestToken" element={<EventWelcomeHubPage demoMode />} />
       <Route path="/photographer/:slug" element={<PhotographerPortalPage />} />
     </>
   );

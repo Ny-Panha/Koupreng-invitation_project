@@ -510,6 +510,59 @@ class WelcomeAndMemoryIntegrationTests {
         assertEquals("Wishing eternal happiness!", approvedWishes.getFirst().message());
     }
 
+    @Test
+    void opaqueGuestPortalTokenResolvesAssignedSeatAndRejectsForgedTokens() {
+        var welcome = welcomeHubService.getOrCreateWelcomeQr(ownerAuth, event.getId());
+        String wToken = welcome.welcomeUrl().split("w=")[1];
+        welcomeHubService.updateSettings(ownerAuth, event.getId(),
+                new WelcomeQrSettingsRequest(SeatLookupMode.NAME_ONLY, null, null, null, null));
+
+        var lookup = welcomeHubService.lookupSeat(event.getSlug(),
+                new PublicSeatLookupRequest(wToken, "Sokha", null, null, null), "127.0.0.30");
+        assertEquals("CANDIDATES", lookup.status());
+        String candidateRef = lookup.candidates().getFirst().candidateRef();
+
+        var matched = welcomeHubService.lookupSeat(event.getSlug(),
+                new PublicSeatLookupRequest(wToken, null, null, candidateRef, null), "127.0.0.30");
+        assertEquals("MATCHED", matched.status());
+        assertNotNull(matched.match().guestPortalToken());
+
+        var portal = welcomeHubService.publicGuestPortal(
+                event.getSlug(), matched.match().guestPortalToken(), wToken, "127.0.0.31");
+        assertEquals("Sokha Meas", portal.guestDisplayName());
+        assertEquals("Lotus 01", portal.match().tableName());
+        assertEquals("A1-A2", portal.match().seatLabel());
+        assertNotNull(portal.floorPlan());
+
+        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ApiException.class,
+                () -> welcomeHubService.publicGuestPortal(event.getSlug(), "g1.forged-token", wToken, "127.0.0.31")).getStatus());
+        assertEquals(HttpStatus.FORBIDDEN, assertThrows(ApiException.class,
+                () -> welcomeHubService.publicGuestPortal(event.getSlug(), String.valueOf(guestA.getId()), wToken, "127.0.0.31")).getStatus());
+    }
+
+    @Test
+    void publicHubProjectsMealPeriodAndAllergensWhileKeepingPrivateFieldsStripped() {
+        event.setContentJson("""
+                {
+                  "privateNote":"secret",
+                  "enabledSections":{"menu":true,"gift":true},
+                  "gift":[{"id":"g1","bank":"ABA","account":"Dara","number":"001122","secretNote":"strip"}],
+                  "eventMenuV1":{"enabled":true,"items":[
+                    {"id":"m1","mealPeriod":"day2-lunch","nameKm":"សម្លម្ជូរគ្រឿង","nameEn":"Samlor Machu","allergens":["fish"],"privateNote":"secret"}
+                  ]}
+                }
+                """);
+        em.flush();
+        var welcome = welcomeHubService.getOrCreateWelcomeQr(ownerAuth, event.getId());
+        String wToken = welcome.welcomeUrl().split("w=")[1];
+        var hub = welcomeHubService.publicHub(event.getSlug(), wToken, "127.0.0.32");
+        assertTrue(hub.contentJson().contains("day2-lunch"));
+        assertTrue(hub.contentJson().contains("allergens"));
+        assertTrue(hub.contentJson().contains("ABA"));
+        assertFalse(hub.contentJson().contains("secretNote"));
+        assertFalse(hub.contentJson().contains("secret"));
+    }
+
     private byte[] createSamplePng() throws Exception {
         BufferedImage img = new BufferedImage(80, 60, BufferedImage.TYPE_INT_RGB);
         ByteArrayOutputStream out = new ByteArrayOutputStream();

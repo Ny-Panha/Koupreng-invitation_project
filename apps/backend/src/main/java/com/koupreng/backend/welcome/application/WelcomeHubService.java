@@ -225,7 +225,21 @@ public class WelcomeHubService {
             return result.toString();
         }
         JsonNode columnSections = parseSectionsNode(event.getEnabledSections());
-        copyFields(content, result, "eventTimezone", "showSchedule");
+        copyFields(content, result, "eventTimezone", "showSchedule", "templateCode",
+                "fontKhmer", "fontLatin", "primaryColor", "secondaryColor", "backgroundColor",
+                "rsvpDeadline", "thankYouTitle", "thankYouTitleEn", "thankYouText", "thankYouTextEn");
+        if (content.path("design").isObject()) {
+            copyFields(content.path("design"), result.putObject("design"),
+                    "presetId", "theme", "primaryColor", "secondaryColor", "backgroundColor", "fontKhmer", "fontLatin", "brandMark");
+        }
+        if (content.path("contact").isObject()) {
+            ObjectNode safeContact = result.putObject("contact");
+            copyFields(content.path("contact"), safeContact, "telegram", "tiktok", "facebook", "instagram");
+        }
+        if (content.path("rsvpConfig").isObject()) {
+            copyFields(content.path("rsvpConfig"), result.putObject("rsvpConfig"),
+                    "maxGuests", "heading", "headingEn", "description", "descriptionEn", "showMaybe", "showGuests", "showMealPreference");
+        }
         boolean scheduleDisabledInContent = content.path("enabledSections").path("schedule").isBoolean()
                 && !content.path("enabledSections").path("schedule").asBoolean();
         boolean scheduleDisabledInColumn = columnSections != null && columnSections.path("schedule").isBoolean()
@@ -263,8 +277,31 @@ public class WelcomeHubService {
             for (JsonNode item : menu.path("items")) {
                 if (item.path("enabled").asBoolean(true)
                         && !(item.path("nameKm").asText("").isBlank() && item.path("nameEn").asText("").isBlank())) {
-                    copyFields(item, items.addObject(), "id", "category", "iconKey", "nameKm", "nameEn",
-                            "descriptionKm", "descriptionEn", "dietaryTags", "imageUrl");
+                    copyFields(item, items.addObject(), "id", "category", "mealPeriod", "iconKey", "nameKm", "nameEn",
+                            "descriptionKm", "descriptionEn", "dietaryTags", "allergens", "imageUrl");
+                }
+            }
+        }
+        boolean giftDisabledInColumn = columnSections != null && columnSections.path("gift").isBoolean()
+                && !columnSections.path("gift").asBoolean();
+        boolean giftDisabledInContent = content.path("enabledSections").path("gift").isBoolean()
+                && !content.path("enabledSections").path("gift").asBoolean();
+        if (!giftDisabledInColumn && !giftDisabledInContent) {
+            copyFields(content, result, "giftNote", "qrGiftUrl", "bankName", "bankAccountName", "bankAccountNumber");
+            for (String khqrKey : List.of("khqrDollar", "khqrRiel")) {
+                if (content.path(khqrKey).isObject()) {
+                    copyFields(content.path(khqrKey), result.putObject(khqrKey),
+                            "bankName", "accountName", "accountNumber", "qrUrl", "currency", "note");
+                }
+            }
+            if (content.path("gift").isArray()) {
+                var safeGift = result.putArray("gift");
+                for (JsonNode entry : content.path("gift")) {
+                    if (entry.isObject()) {
+                        copyFields(entry, safeGift.addObject(),
+                                "id", "currency", "bank", "account", "accountName", "number", "accountNumber",
+                                "note", "qrImage", "qrUrl", "qrValue");
+                    }
                 }
             }
         }
@@ -292,7 +329,7 @@ public class WelcomeHubService {
     private void copyFields(JsonNode source, ObjectNode target, String... fields) {
         for (String field : fields) {
             JsonNode value = source.get(field);
-            if (value != null && (value.isValueNode() || field.equals("dietaryTags") && value.isArray())) {
+            if (value != null && (value.isValueNode() || ((field.equals("dietaryTags") || field.equals("allergens")) && value.isArray()))) {
                 target.set(field, value);
             }
         }
@@ -323,7 +360,7 @@ public class WelcomeHubService {
         }
         Guest guest = name.isEmpty() || request.candidateId() != null ? null : findVerifiedGuest(event.getId(), name, proof);
         if (guest != null) {
-            return buildMatchedResponse(event, guest, SeatLookupMode.VERIFIED);
+            return buildMatchedResponse(event, config.getWelcomeToken(), guest, SeatLookupMode.VERIFIED);
         }
         rateLimitService.check(failureKey, 10, Duration.ofMinutes(5));
         return new PublicSeatLookupResponse("VERIFICATION_FAILED", SeatLookupMode.VERIFIED.name(), List.of(), null, null);
@@ -356,7 +393,7 @@ public class WelcomeHubService {
                     return new PublicSeatLookupResponse("VERIFICATION_FAILED", SeatLookupMode.NAME_ONLY.name(), List.of(), null, null);
                 }
             }
-            return buildMatchedResponse(event, guest, SeatLookupMode.NAME_ONLY);
+            return buildMatchedResponse(event, config.getWelcomeToken(), guest, SeatLookupMode.NAME_ONLY);
         }
 
         String normalizedQuery = KhmerSearchNormalizer.normalize(request.query());
@@ -535,7 +572,37 @@ public class WelcomeHubService {
         return config.getSeatLookupMode() == null ? SeatLookupMode.VERIFIED : config.getSeatLookupMode();
     }
 
-    private PublicSeatLookupResponse buildMatchedResponse(UserInvitation event, Guest guest, SeatLookupMode mode) {
+    @Transactional(readOnly = true)
+    public PublicGuestPortalResponse publicGuestPortal(String slug, String guestToken, String welcomeToken, String clientIp) {
+        rateLimitService.check("welcome-guest-portal:" + slug + ":" + safeIp(clientIp), 45, Duration.ofMinutes(1));
+        EventWelcomeQr config = requireActiveWelcomeAccess(slug, welcomeToken);
+        UserInvitation event = config.getInvitation();
+        SeatLookupMode mode = resolveMode(config);
+        if (mode == SeatLookupMode.DISABLED) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Guest portal seating access is disabled for this event");
+        }
+        String rawRef = Objects.toString(guestToken, "").strip();
+        if (rawRef.startsWith("g1.")) {
+            rawRef = rawRef.substring(3);
+        }
+        Long guestId = rawRef.isEmpty() ? null : verifyCandidateRef(event.getId(), config.getWelcomeToken(), rawRef);
+        if (guestId == null) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Invalid or expired guest portal token");
+        }
+        Guest guest = guestRepository.findByIdAndInvitationId(guestId, event.getId())
+                .orElseThrow(() -> new ApiException(HttpStatus.FORBIDDEN, "Guest not found for this event"));
+        PublicSeatLookupResponse seatResponse = buildMatchedResponse(event, config.getWelcomeToken(), guest, mode);
+        String rsvpStatus = rsvpService != null ? rsvpService.guestResponseStatus(event.getId(), guest.getId()) : "PENDING";
+        return new PublicGuestPortalResponse(
+                guest.getGuestName(),
+                rsvpStatus,
+                guest.getSeatCount(),
+                seatResponse.match(),
+                seatResponse.floorPlan()
+        );
+    }
+
+    private PublicSeatLookupResponse buildMatchedResponse(UserInvitation event, String welcomeToken, Guest guest, SeatLookupMode mode) {
         GuestSeatAssignment assignment = seatAssignmentRepository
                 .findByInvitationIdAndGuestId(event.getId(), guest.getId())
                 .orElse(null);
@@ -557,6 +624,7 @@ public class WelcomeHubService {
         String[] directions = buildDirections(positions.get(matchedTableId == null ? -1L : matchedTableId),
                 layoutData == null ? null : layoutData.venue(), tableName);
 
+        String guestPortalToken = "g1." + signCandidateRef(event.getId(), welcomeToken, guest.getId());
         PublicSeatLookupResponse.SeatMatch match = new PublicSeatLookupResponse.SeatMatch(
                 guest.getGuestName(),
                 assigned,
@@ -566,7 +634,8 @@ public class WelcomeHubService {
                 seatLabel,
                 seatCount,
                 directions[0],
-                directions[1]
+                directions[1],
+                guestPortalToken
         );
 
         List<PublicSeatLookupResponse.TableMarker> markers = new ArrayList<>();

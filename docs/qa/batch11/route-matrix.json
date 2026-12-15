@@ -516,6 +516,83 @@
     },
     {
       "application": "frontend-user",
+      "routePattern": "/g/:slug/guest/:guestToken",
+      "index": false,
+      "canonicalDestination": "/g/:slug/guest/:guestToken",
+      "accessRequirement": "public",
+      "visibility": "public",
+      "requiredParameters": [
+        "slug",
+        "guestToken"
+      ],
+      "queryHashSemantics": "w is the welcome token and guestToken is an HMAC-signed opaque guest token for the 6-tab personalized guest portal.",
+      "existingComponent": "EventWelcomeHubPage",
+      "routeSource": "apps/frontend-user/src/app/routes/builderRoutes.jsx",
+      "expectedStatus": "Public 6-tab mobile guest portal with verified personal table and floor plan when both w and guestToken validate",
+      "actualObservedStatus": "V10 component and backend integration verified",
+      "automatedTest": [
+        "apps/frontend-user/src/app/batch11RouteInventory.test.jsx",
+        "apps/frontend-user/src/features/welcome/EventWelcomeHubV10.test.jsx"
+      ],
+      "evidenceReference": [
+        "apps/backend/src/test/java/com/koupreng/backend/welcome/application/WelcomeAndMemoryIntegrationTests.java"
+      ],
+      "modernizationStatus": "V10 ADDED",
+      "effectiveAccessRequirement": "public with valid w and opaque guestToken"
+    },
+    {
+      "application": "frontend-user",
+      "routePattern": "/templates/:id/welcome",
+      "index": false,
+      "canonicalDestination": "/templates/:id/welcome",
+      "accessRequirement": "public",
+      "visibility": "public",
+      "requiredParameters": [
+        "id"
+      ],
+      "queryHashSemantics": "Demo guest portal route for a template preview using the isolated V10 Two-Day Khmer Wedding demo fixture.",
+      "existingComponent": "EventWelcomeHubPage",
+      "routeSource": "apps/frontend-user/src/app/routes/builderRoutes.jsx",
+      "expectedStatus": "Public V10 demo guest portal rendered strictly from khmerWeddingDemoV10 fixture",
+      "actualObservedStatus": "V10 component and Playwright E2E verified",
+      "automatedTest": [
+        "apps/frontend-user/src/app/batch11RouteInventory.test.jsx",
+        "apps/frontend-user/src/features/welcome/EventWelcomeHubV10.test.jsx"
+      ],
+      "evidenceReference": [
+        "apps/frontend-user/tests/e2e/v10-acceptance.spec.js"
+      ],
+      "modernizationStatus": "V10 ADDED",
+      "effectiveAccessRequirement": "public demo mode"
+    },
+    {
+      "application": "frontend-user",
+      "routePattern": "/templates/:id/welcome/guest/:guestToken",
+      "index": false,
+      "canonicalDestination": "/templates/:id/welcome/guest/:guestToken",
+      "accessRequirement": "public",
+      "visibility": "public",
+      "requiredParameters": [
+        "id",
+        "guestToken"
+      ],
+      "queryHashSemantics": "Demo deep-linked guest token route resolving directly to the selected demo guest (e.g. demo-guest-sok-vanna).",
+      "existingComponent": "EventWelcomeHubPage",
+      "routeSource": "apps/frontend-user/src/app/routes/builderRoutes.jsx",
+      "expectedStatus": "Public V10 demo guest portal deep-linked to selected demo guest",
+      "actualObservedStatus": "V10 component and Playwright E2E verified",
+      "automatedTest": [
+        "apps/frontend-user/src/app/batch11RouteInventory.test.jsx",
+        "apps/frontend-user/src/features/welcome/EventWelcomeHubV10.test.jsx"
+      ],
+      "evidenceReference": [
+        "apps/frontend-user/tests/e2e/v10-acceptance.spec.js"
+      ],
+      "modernizationStatus": "V10 ADDED",
+      "effectiveAccessRequirement": "public demo mode"
+    },
+    {
+      "application": "frontend-user",
       "routePattern": "/photographer/:slug",
       "index": false,
       "canonicalDestination": "/photographer/:slug",
@@ -4780,6 +4857,16 @@
         "/photographer/:slug"
       ],
       "evidence": "apps/backend/src/test/java/com/koupreng/backend/WelcomeAndMemoryIntegrationTests.java"
+    },
+    {
+      "date": "2026-12-15",
+      "program": "Koupreng V10 Ultimate Khmer Wedding Experience",
+      "patternsAdded": [
+        "/g/:slug/guest/:guestToken",
+        "/templates/:id/welcome",
+        "/templates/:id/welcome/guest/:guestToken"
+      ],
+      "evidence": "apps/frontend-user/src/features/welcome/EventWelcomeHubV10.test.jsx; apps/frontend-user/tests/e2e/v10-acceptance.spec.js"
     }
   ]
 }

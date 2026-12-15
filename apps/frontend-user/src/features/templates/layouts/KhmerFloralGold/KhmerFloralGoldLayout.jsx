@@ -7,8 +7,14 @@ import { isTrustedPreviewMessage, postPreviewMessage, readEmbeddedPreviewChannel
 import { InvitationLocaleContext } from '../../shared/invitationLocaleContext';
 import { normalizeTemplateViewModel } from '../../model/templateModel';
 import FamilyNames from '../../shared/FamilyNames';
-import InvitationBranding from '../../shared/InvitationBranding';
 import InvitationMenuSection from '../../shared/menu/InvitationMenuSection';
+import TemplateGift from '../../experience/components/sections/TemplateGift';
+import {
+  MandatoryClosingSection,
+  TemplateGuestQrAccessSection,
+  TemplateMemoriesSection,
+  TemplateWishesSection,
+} from '../../shared/v10';
 import ProgramTimeline from '../../shared/ProgramTimeline';
 import FloralProgramTimeline from './FloralProgramTimeline';
 import { EventCalendar, WeddingCountdown, AddToCalendar } from '../../shared/SaveTheDate';
@@ -161,7 +167,11 @@ export default function KhmerFloralGoldLayout({ content = {}, liveData, preview 
       case 'map': return <><h2>{headings.map}</h2><p className="kfg-venue-name">{venue || t('ទីតាំងនឹងត្រូវបានបញ្ជាក់។', 'Venue to be confirmed.')}</p>{address && <p>{address}</p>}{vm.sketchMapImage && <figure className="kfg-map"><button type="button" onClick={() => setMapOpen(true)} aria-label={t('មើលផែនទីធំ', 'View larger venue map')}><FloralPhoto src={vm.sketchMapImage} alt={t('គំនូសប្លង់ទីតាំងកម្មវិធី', 'Illustrative venue diagram')} /></button><figcaption>{t('គំនូសប្លង់ទីតាំងកម្មវិធី', 'Illustrative venue diagram')}</figcaption></figure>}{directions && <a className="kfg-gold-button kfg-map-directions" href={directions} target="_blank" rel="noopener noreferrer"><GoldPlaque /><span>{t('មើលទីតាំងក្នុង Google Maps', 'View in Google Maps')}</span></a>}</>;
       case 'gallery': return <><h2>{headings.gallery}</h2><FloralDivider /><FloralGallery photos={photos} english={en} layout={style.gallery} motion={environment.saveData ? 'none' : motionPreset} onExpandedChange={setGalleryOpen} /></>;
       case 'closing': return <><h2>{vm.thankYouTitle || t('សូមថ្លែងអំណរគុណ', 'With our sincere thanks')}</h2><p>{vm.thankYouText || t('វត្តមានរបស់លោកអ្នក គឺជាកិត្តិយសសម្រាប់យើងខ្ញុំ។', 'Your presence would be an honor to us.')}</p>{vm.apologyText && <div className="kfg-apology"><FloralDivider /><h3>{vm.apologyTitle || t('លិខិតសូមអភ័យទោស', 'A personal invitation')}</h3><p>{vm.apologyText}</p></div>}</>;
+      case 'gift': return <TemplateGift content={vm} />;
       case 'rsvp': return <><InvitationMenuSection content={vm} english={en} /><h2>{headings.rsvp}</h2><FloralDivider />{children ? Children.map(children, child => isValidElement(child) ? cloneElement(child, { languageMode: en ? 'EN' : 'KH', appearance: 'floral' }) : child) : hosted ? <p className="kfg-muted">{t('សូមទាក់ទងម្ចាស់កម្មវិធី ដើម្បីបញ្ជាក់ការចូលរួម។', 'Please contact your hosts to confirm your attendance.')}</p> : <DemoRsvp english={en} />}</>;
+      case 'wishes': return <TemplateWishesSection content={vm} english={en} variant="floral-gold" />;
+      case 'guestQr': return <TemplateGuestQrAccessSection content={vm} english={en} variant="floral-gold" />;
+      case 'memories': return <TemplateMemoriesSection content={vm} english={en} variant="floral-gold" />;
       default: return null;
     }
   };
@@ -194,7 +204,7 @@ export default function KhmerFloralGoldLayout({ content = {}, liveData, preview 
       </div>
       <button type="button" className="kfg-gold-button kfg-open" aria-label={openLabel} aria-description={t('បើកសំបុត្រអញ្ជើញ', 'Open the wedding invitation')} disabled={phase === 'opening'} onClick={() => open(true)}><span>{openLabel}</span></button>
       <button className="kfg-skip-opening" type="button" onClick={skipOpening}>{t('រំលង', 'Skip opening')}</button></section>
-      : <main ref={bodyRef} className="kfg-content" tabIndex={-1} aria-label={t('ព័ត៌មានអាពាហ៍ពិពាហ៍', 'Wedding details')}><FloralSceneCorners enabled={style.florals && style.sceneBranches} /><h1 className="kfg-sr-only">{vm.title || t('សិរីមង្គលអាពាហ៍ពិពាហ៍', 'Wedding invitation')}</h1>{floralSections(vm).filter(key => key !== 'invitation').map(key => <section key={key} className={`kfg-section kfg-${key}`} data-section-key={key} data-tx-section={key === 'map' ? 'venue' : key}>{renderSection(key)}</section>)}<footer className="kfg-footer"><FloralDivider /><span>{vm.groom} &amp; {vm.bride}</span><InvitationBranding content={vm} language={en ? 'en' : 'km'} />{!hosted && <small>{t('រូបភាពសម្រាប់គំរូបង្ហាញ៖ Jin Wedding / Pexels', 'Demo stock models and photography: Jin Wedding / Pexels')}</small>}</footer></main>}
+      : <main ref={bodyRef} className="kfg-content" tabIndex={-1} aria-label={t('ព័ត៌មានអាពាហ៍ពិពាហ៍', 'Wedding details')}><FloralSceneCorners enabled={style.florals && style.sceneBranches} /><h1 className="kfg-sr-only">{vm.title || t('សិរីមង្គលអាពាហ៍ពិពាហ៍', 'Wedding invitation')}</h1>{floralSections(vm).filter(key => key !== 'invitation').map(key => <section key={key} className={`kfg-section kfg-${key}`} data-section-key={key} data-tx-section={key === 'map' ? 'venue' : key}>{renderSection(key)}</section>)}<footer className="kfg-footer"><MandatoryClosingSection content={vm} english={en} variant="floral-gold" />{!hosted && <small>{t('រូបភាពសម្រាប់គំរូបង្ហាញ៖ Jin Wedding / Pexels', 'Demo stock models and photography: Jin Wedding / Pexels')}</small>}</footer></main>}
     {!hosted && showActions && <div className="kfg-demo-actions">{showBack && <Link to={backTo}><ArrowLeft size={16} aria-hidden="true" />{t('ត្រឡប់ទៅគំរូ', 'Back to templates')}</Link>}{useTemplateLink && <Link to={useTemplateLink}>{t('ប្រើគំរូឥតគិតថ្លៃនេះ', 'Use this free template')}</Link>}</div>}
     <Modal isOpen={mapOpen} onClose={() => setMapOpen(false)} showHeader={false} size="lg" className="kfg-map-dialog" ariaLabel={t('គំនូសប្លង់ទីតាំង', 'Venue diagram')}><button type="button" className="kfg-map-close" onClick={() => setMapOpen(false)} aria-label={t('បិទផែនទី', 'Close map')}><X aria-hidden="true" /></button><FloralPhoto src={vm.sketchMapImage} alt={t('គំនូសប្លង់ទីតាំងកម្មវិធី', 'Illustrative venue diagram')} /></Modal>
     {opened && playback.completed && <button type="button" className="kfg-replay-video" onClick={() => startCinematic(undefined, 0, { replay: true })}>{t('ចាក់វីដេអូម្ដងទៀត', 'Replay video')}</button>}

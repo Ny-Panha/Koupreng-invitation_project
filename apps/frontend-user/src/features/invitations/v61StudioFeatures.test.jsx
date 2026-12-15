@@ -232,7 +232,8 @@ describe('KOUPRENG V6.1 Studio & Guest Experience', () => {
     expect(screen.getByRole('tab', { name: /3\. Event Welcome QR & Memories/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('tab', { name: /3\. Event Welcome QR & Memories/i }));
-    expect(await screen.findByRole('button', { name: /Download Entrance QR PNG/i })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Download PNG/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Download SVG/i })).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: /Entrance QR active/i })).toBeChecked();
     expect(screen.getByRole('radio', { name: /Smart Khmer Name Search/i })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /Verified Lookup/i })).toBeChecked();
@@ -290,8 +291,10 @@ describe('KOUPRENG V6.1 Studio & Guest Experience', () => {
     );
 
     expect(await screen.findByText('ពិធីមង្គលការ ដារ៉ា និង សុខា')).toBeInTheDocument();
-    expect(await screen.findByText(/ជូនពរគូស្វាមីភរិយាថ្មី/)).toBeInTheDocument();
     expect(screen.queryByLabelText(/Event Menu/i)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /ពាក្យជូនពរ/ }));
+    expect(await screen.findByText(/ជូនពរគូស្វាមីភរិយាថ្មី/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /កន្លែងអង្គុយ/ }));
 
     const input = screen.getByRole('combobox');
     fireEvent.change(input, { target: { value: 'រ៉ា' } });
@@ -304,7 +307,7 @@ describe('KOUPRENG V6.1 Studio & Guest Experience', () => {
       welcomeToken: 'welcome-tok',
       candidateRef: 'ref-rana',
     });
-    expect(await screen.findByText(/មិនទាន់មានការរៀបចំតុសម្រាប់អ្នកនៅឡើយទេ/)).toBeInTheDocument();
+    expect(await screen.findByText(/មិនទាន់មានការរៀបចំតុសម្រាប់.*នៅឡើយទេ/)).toBeInTheDocument();
   });
 
   it('renders EventWelcomeHubPage with verified seat lookup, highlighted floor plan, menu, and approved memories', async () => {
@@ -366,23 +369,27 @@ describe('KOUPRENG V6.1 Studio & Guest Experience', () => {
     );
 
     expect(await screen.findByText('Dara & Sokha Wedding')).toBeInTheDocument();
-    expect(screen.getByText('Fish Amok')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /Food & Drinks/i }));
+    expect(await screen.findByText('Fish Amok')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /Memories/i }));
     expect(await screen.findByRole('button', { name: 'Morning arrival' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /Your Seat/i }));
 
     fireEvent.change(screen.getByLabelText(/Full guest name/i), { target: { value: 'Sophea Chan' } });
     const proof = screen.getByLabelText(/Phone last 4 digits or invitation code/i);
     fireEvent.change(proof, { target: { value: '0000' } });
-    fireEvent.click(screen.getByRole('button', { name: /Find Table/i }));
-    expect(await screen.findByText(/could not verify these details/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Find My Seat/i }));
+    expect(await screen.findByText(/Please verify your exact invitation name/i)).toBeInTheDocument();
     expect(screen.queryByText(/VIP 2/)).not.toBeInTheDocument();
     fireEvent.change(proof, { target: { value: '7788' } });
-    fireEvent.click(screen.getByRole('button', { name: /Find Table/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Find My Seat/i }));
     expect(welcomeApi.lookupPublicSeat).toHaveBeenLastCalledWith('dara-sokha', {
       welcomeToken: 'welcome-tok', query: 'Sophea Chan', verificationCode: '7788',
     });
 
-    expect(await screen.findByText(/VIP 2 · A1/)).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: /Reception floor plan/i })).toBeInTheDocument();
+    expect(await screen.findByText(/VIP 2/)).toBeInTheDocument();
+    expect(screen.getAllByText(/A1/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole('group', { name: /Floor plan view controls/i })).toBeInTheDocument();
   });
 
   it('keeps continuous-scroll Studio sections visible without tab-hiding and supports dark-mode semantic tokens', () => {

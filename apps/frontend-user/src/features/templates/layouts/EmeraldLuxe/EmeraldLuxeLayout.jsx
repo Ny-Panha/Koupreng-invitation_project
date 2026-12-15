@@ -4,7 +4,12 @@ import { useCinematicOpening } from "../../shared/Openings/cinematicOpeningConte
 import SaveTheDate from '../../shared/SaveTheDate';
 import KhmerLunarDate from '../../shared/KhmerLunarDate';
 import AuthoredClosing from '../../shared/AuthoredClosing';
-import InvitationBranding from '../../shared/InvitationBranding';
+import {
+  MandatoryClosingSection,
+  TemplateGuestQrAccessSection,
+  TemplateMemoriesSection,
+  TemplateWishesSection,
+} from '../../shared/v10';
 import { useState, useRef, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -432,8 +437,34 @@ export default function EmeraldLuxeLayout({
         </div>
       )}
 
-      {/* Bottom Sticky Action */}
-      <InvitationBranding content={tpl} />
+      <div style={{ maxWidth: "680px", margin: "0 auto", padding: "0 1.25rem" }}>
+        <TemplateWishesSection
+          content={tpl}
+          english={String(tpl.languageMode).toLowerCase() === "en"}
+          theme="dark"
+          variant="emerald"
+        />
+        <TemplateGuestQrAccessSection
+          content={tpl}
+          english={String(tpl.languageMode).toLowerCase() === "en"}
+          theme="dark"
+          variant="emerald"
+        />
+        <TemplateMemoriesSection
+          content={tpl}
+          english={String(tpl.languageMode).toLowerCase() === "en"}
+          theme="dark"
+          variant="emerald"
+        />
+      </div>
+
+      {/* Mandatory Final Closing */}
+      <MandatoryClosingSection
+        content={tpl}
+        english={String(tpl.languageMode).toLowerCase() === "en"}
+        theme="dark"
+        variant="emerald"
+      />
       {!preview && useTemplateLink && (
         <div className="el-sticky-bar" style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: "#061510", borderTop: "1px solid var(--el-border-gold)", padding: "0.75rem 1.5rem calc(0.75rem + env(safe-area-inset-bottom))", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", zIndex: 80 }}>
           <span style={{ fontSize: "0.85rem", color: "var(--el-gold-primary)", fontFamily: "Cinzel, serif" }}>
