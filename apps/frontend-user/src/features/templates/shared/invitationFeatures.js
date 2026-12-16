@@ -26,6 +26,9 @@ export function safeImageUrl(value) {
     const parsed = new URL(trimmed);
     if (parsed.username || parsed.password) return '';
     if (currentOrigin && parsed.origin === currentOrigin) return `${currentOrigin}${parsed.pathname}${parsed.search}`;
+    // Local storage can return an absolute backend URL. The app already proxies /uploads.
+    if (['http:', 'https:'].includes(parsed.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname)
+        && parsed.pathname.startsWith('/uploads/')) return `${parsed.pathname}${parsed.search}`;
     const safeHost = parsed.protocol === 'https:' ? ALLOWED_IMAGE_HOSTS.find((host) => host === parsed.hostname) : undefined;
     return safeHost ? `https://${safeHost}${parsed.pathname}${parsed.search}` : '';
   } catch { return ''; }

@@ -71,6 +71,21 @@ describe("CoverBackground component", () => {
     expect(container.querySelector(".cover-bg-scrim")).toBeInTheDocument();
   });
 
+  it.each(["localhost", "127.0.0.1"])("uses the app upload path for covers served by %s", (host) => {
+    const { container } = render(<CoverBackground
+      content={{ coverImage: `http://${host}:8080/uploads/invitations/69/cover.jpg?v=2` }}
+    />);
+    expect(container.querySelector("img")).toHaveAttribute("src", "/uploads/invitations/69/cover.jpg?v=2");
+  });
+
+  it.each(["http://localhost:8080/api/photo.jpg", "https://example.invalid/uploads/cover.jpg"])(
+    "keeps unsupported cover image URLs out of the renderer",
+    (coverImage) => {
+      const { container } = render(<CoverBackground content={{ coverImage }} templateDefault={{ src: "/default.jpg" }} />);
+      expect(container.querySelector("img")).toHaveAttribute("src", "/default.jpg");
+    },
+  );
+
   it("prioritizes coverBackgroundImage over coverVideoUrl", () => {
     const { container } = render(
       <CoverBackground
