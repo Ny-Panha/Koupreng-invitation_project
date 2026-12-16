@@ -1663,13 +1663,20 @@ body:has(.kc-root[data-variant="khmer-celestial"]) .chatbot-wrapper {
 
 .kc-rsvp__form .tx-rsvp__card,
 .kc-rsvp__form .pub-rsvp-form,
-.kc-rsvp__form .pub-rsvp-done,
-.kc-rsvp__form .pub-wishes-wall {
+.kc-rsvp__form .pub-rsvp-done {
   color: var(--kc-ink);
   background: rgba(255, 253, 248, 0.7);
   border: 1px solid var(--kc-line);
   border-radius: 2px;
   box-shadow: none;
+}
+
+.kc-rsvp__form .pub-wishes-wall {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  color: var(--kc-ink);
 }
 
 .kc-rsvp__form label {

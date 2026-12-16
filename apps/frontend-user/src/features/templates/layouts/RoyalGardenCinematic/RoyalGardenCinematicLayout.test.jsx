@@ -67,7 +67,10 @@ describe("Royal Garden Cinematic layout", () => {
   it("shows a cover gate then opens to the user invitation", () => {
     const { container } = render(<MemoryRouter><RoyalGardenCinematicLayout content={content} preview={false}/></MemoryRouter>);
     expect(container.querySelector('[data-stage="COVER"]')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /សូមបើក(សំបុត្រអញ្ជើញ|ធៀបការ)/ }));
+    expect(container.querySelector('.tpl-royal-garden')).toHaveAttribute('data-theme', 'burgundy-heritage');
+    const open = container.querySelector('.rg-royal-entrance button[data-button-style="circle"]');
+    expect(open).toHaveAccessibleName();
+    fireEvent.click(open);
     expect(container.querySelector('[data-stage="CONTENT"]')).toBeInTheDocument();
   });
   it("does not fake a gift QR or a successful RSVP when not configured", () => {
@@ -80,8 +83,8 @@ describe("Royal Garden Cinematic layout", () => {
     const { container } = show({ content: { enabledSections: { gift: false, schedule: false }, gallery: ["/images/wedding/couple-hero-meadow.webp"] } });
     expect(container.querySelector("#rg-gift")).toBeNull();
     expect(container.querySelector("#rg-schedule")).toBeNull();
-    expect(container.querySelectorAll(".rg-gallery img")).toHaveLength(1);
-    fireEvent.click(container.querySelector(".rg-gallery button"));
+    expect(container.querySelectorAll(".rg-photo-collage img")).toHaveLength(1);
+    fireEvent.click(container.querySelector(".rg-photo-collage button"));
     expect(screen.getByRole("dialog", { name: "វិចិត្រសាលរូបភាព" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "បិទរូបភាព" }));
     expect(screen.queryByRole("dialog", { name: "វិចិត្រសាលរូបភាព" })).toBeNull();

@@ -431,7 +431,7 @@
 .ck-rsvp .inv-primary-btn,
 .ck-demo-rsvp__submit { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 5px; color: #fff; font-weight: 700; text-decoration: none; background: #0c7199; cursor: pointer; }
 .ck-rsvp .inv-error { color: #ff9e9e; font-size: 10px; }
-.ck-rsvp .pub-wishes-wall { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.16); }
+.ck-rsvp .pub-wishes-wall { margin-top: 12px; padding-top: 4px; border: 0; }
 .ck-rsvp .pub-wishes-list { display: flex; flex-direction: column; gap: 6px; }
 .ck-rsvp .pub-wish-card { padding: 7px 9px; border-radius: 5px; background: rgba(255, 255, 255, 0.08); }
 .ck-rsvp .pub-wish-card p { margin: 0; font-size: 9px; }

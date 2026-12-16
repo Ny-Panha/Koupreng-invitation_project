@@ -416,7 +416,7 @@ export default function WithJoyPortalLayout({
             </p>
           </div>
 
-          <div className="wj-rsvp-card">
+          <div className={children ? "wj-rsvp-hosted" : "wj-rsvp-card"}>
             {children || (rsvpState.submitted ? (
               <div style={{ textAlign: "center", padding: "2rem 1rem" }}>
                 <CheckCircle2 className="w-16 h-16 text-emerald-500 mx-auto mb-4" />

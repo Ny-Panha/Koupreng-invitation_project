@@ -4297,8 +4297,8 @@
 .template-experience--khmer-golden-canva-inspired-wedding .tx-faq__item,
 .template-experience--khmer-golden-canva-inspired-wedding .tx-wish__card,
 .template-experience--khmer-golden-canva-inspired-wedding .pub-rsvp-form,
-.template-experience--khmer-golden-canva-inspired-wedding .pub-wishes-wall,
-.template-experience--khmer-golden-canva-inspired-wedding .pub-rsvp-done {
+.template-experience--khmer-golden-canva-inspired-wedding .pub-rsvp-done,
+.template-experience--khmer-golden-canva-inspired-wedding .pub-wish-card {
     border: 1px solid rgba(140, 100, 36, 0.28);
     border-radius: var(--tpl-radius);
     background:
@@ -4306,6 +4306,13 @@
         linear-gradient(180deg, rgba(255, 253, 247, 0.96), rgba(255, 248, 236, 0.92));
     background-size: 28px 28px, auto;
     box-shadow: var(--tpl-shadow-sm);
+}
+
+.template-experience--khmer-golden-canva-inspired-wedding .pub-wishes-wall {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
 }
 
 .template-experience--khmer-golden-canva-inspired-wedding .tx-message__inner {

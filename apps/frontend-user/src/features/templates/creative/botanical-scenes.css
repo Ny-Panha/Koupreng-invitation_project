@@ -1093,7 +1093,14 @@
 @keyframes ci-gallery-print { from { opacity: .43; transform: translateY(.65rem); } to { opacity: 1; transform: none; } }
 @keyframes ci-gallery-photo { from { opacity: .1; transform: scale(.99); } to { opacity: 1; transform: none; } }
 @keyframes ci-gallery-photo-fade { to { opacity: 0; } }
-.creative-invitation[data-botanical-reference] :is(.pub-rsvp-live, .tx-rsvp) {
+.creative-invitation[data-botanical-reference] .pub-rsvp-live {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.creative-invitation[data-botanical-reference] :is(.pub-rsvp-form, .pub-rsvp-done, .tx-rsvp) {
   padding: clamp(.85rem, 4.5vw, 1.8rem);
   border: 1px solid #b995598b;
   border-radius: 1.4rem .45rem;
@@ -1110,7 +1117,13 @@
   outline-offset: 2px;
 }
 .creative-invitation[data-botanical-reference] .pub-rsvp-form .inv-primary-btn { border-radius: 2rem; background: #70283c; color: #fff8e9; }
-.creative-invitation[data-botanical-reference] .pub-wishes-wall { margin-top: 1.2rem; padding-top: 1.1rem; border-top: 1px solid #b995598b; }
+.creative-invitation[data-botanical-reference] .pub-wishes-wall {
+  margin-top: 1.2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
 .creative-invitation[data-botanical-reference] .pub-wish-card { border: 1px solid #b995598b; border-radius: .9rem .25rem; background: #fffdf4; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .creative-invitation[data-botanical-reference]:not([data-paused]) .ci-gallery-editorial .gallery-item:hover img { transform: scale(1.05); }

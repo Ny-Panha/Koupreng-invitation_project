@@ -331,3 +331,54 @@ test('wishes have no standalone form, place latest wish first, and fade cleanly 
   await scrollBox.evaluate((el) => { el.scrollTop = 0; el.dispatchEvent(new Event('scroll')); });
   await expect.poll(async () => Number(await cards.first().evaluate((el) => getComputedStyle(el).opacity))).toBeGreaterThan(0.95);
 });
+
+test('Pink Palace real hosted RSVP wishes render only individual cards without outer panel background', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const slug = 'palace-wishes-live';
+  const wishes = Array.from({ length: 15 }, (_, i) => ({
+    id: i + 1,
+    guestName: `Guest ${i + 1}`,
+    message: i % 2 === 0 ? `Congratulations! Wishing you a lifetime of joy #${i + 1}.` : `សូមជូនពរឱ្យមានសុភមង្គលជានិច្ច #${i + 1}`,
+    respondedAt: new Date(Date.UTC(2026, 11, 1, 0, i)).toISOString(),
+  }));
+
+  await page.route(`**/api/v1/public/invitations/${slug}`, route => route.fulfill({
+    json: {
+      data: {
+        id: 888,
+        slug,
+        title: 'សិរីមង្គលអាពាហ៍ពិពាហ៍',
+        status: 'PUBLISHED',
+        eventType: 'WEDDING',
+        templateCode: 'creative-pink-palace-editorial',
+        eventDate: '2027-12-05',
+        languageMode: 'KH',
+        groomName: 'សុខ ដារ៉ា',
+        brideName: 'កែវ ធីតា',
+        enabledSections: JSON.stringify({ wishes: true, rsvp: true, closing: true }),
+      },
+    },
+  }));
+  await page.route(`**/api/v1/public/invitations/${slug}/wishes**`, route => route.fulfill({
+    json: { data: wishes },
+  }));
+  await page.route(`**/api/v1/public/invitations/${slug}/memories**`, route => route.fulfill({
+    json: { data: { items: [], totalPages: 1 } },
+  }));
+
+  await page.goto(`/w/${slug}?lang=km`);
+  const openBtn = page.getByRole('button', { name: /open|បើក/i }).first();
+  await expect(openBtn).toBeVisible({ timeout: 20000 });
+  await openBtn.click();
+
+  const wishesWall = page.locator('.pub-wishes-wall');
+  await expect(wishesWall).toBeVisible({ timeout: 20000 });
+  await wishesWall.scrollIntoViewIfNeeded();
+
+  await expect(page.locator('.pub-rsvp-live')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(wishesWall).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(wishesWall.locator('.pub-wish-card').first()).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(wishesWall.locator('.pub-wish-card').first()).toContainText('Guest 15');
+
+  await capture(page, 'pink-palace-hosted-rsvp-wishes.png', wishesWall);
+});

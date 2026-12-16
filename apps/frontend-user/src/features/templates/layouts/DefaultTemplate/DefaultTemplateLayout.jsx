@@ -167,7 +167,14 @@ export default function DefaultTemplateLayout({
         <InvitationMenuSection content={tpl} english={String(tpl.languageMode).toLowerCase() === "en"} />
 
         {/* RSVP */}
-        <div data-preview-section="rsvp" style={{ margin: "2.5rem auto", padding: "2rem 1.5rem", background: "#fff", borderRadius: "16px", boxShadow: "0 4px 20px rgba(0,0,0,0.04)" }}>
+        <div
+          data-preview-section="rsvp"
+          style={
+            children
+              ? { margin: "2.5rem auto", padding: 0, background: "transparent", border: 0, boxShadow: "none" }
+              : { margin: "2.5rem auto", padding: "2rem 1.5rem", background: "#fff", borderRadius: "16px", boxShadow: "0 4px 20px rgba(0,0,0,0.04)" }
+          }
+        >
           <h3 style={{ fontSize: "1.2rem", fontWeight: "600", color: "#1f2937", marginBottom: "0.5rem" }}><InvitationLabel value={"ឆ្លើយតបការចូលរួម (RSVP)"} /></h3>
           <RsvpContainer children={children} />
         </div>

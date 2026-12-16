@@ -3420,7 +3420,7 @@ export default function InvitationForm({ invitation }) {
             </label>)}
         </fieldset>,
         invitationStyles: () => renderOptionalTool(<InvitationStyleEditor form={form} update={update} capabilities={flowConfig.features} english={englishUI} eventId={invitation?.backendInvitationId || invitationId} />),
-        cinematicIntro: () => renderOptionalTool(<CinematicIntroEditor value={form.cinematicIntro} photos={form.photos} english={englishUI} onChange={change => setForm(previous => ({ ...previous, cinematicIntro: change(previous.cinematicIntro) }))} />),
+        cinematicIntro: () => renderOptionalTool(<CinematicIntroEditor royalGarden={(form.templateCode || form.templateId) === 'royal-garden-cinematic'} value={form.cinematicIntro} photos={form.photos} english={englishUI} onChange={change => setForm(previous => ({ ...previous, cinematicIntro: change(previous.cinematicIntro) }))} />),
         eventInfo: renderEventInfoSection,
         music: renderMusicSection,
         preWeddingVideo: () => renderOptionalTool(<PreWeddingVideoEditor eventId={invitation?.backendInvitationId || invitationId} value={form.preWeddingVideo} onChange={value => update("preWeddingVideo", value)} english={englishUI}

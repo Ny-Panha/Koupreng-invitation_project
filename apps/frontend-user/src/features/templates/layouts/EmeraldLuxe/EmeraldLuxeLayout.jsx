@@ -375,7 +375,7 @@ export default function EmeraldLuxeLayout({
       {/* RSVP Section */}
       {isEnabled("rsvp") && (
         <div style={{ maxWidth: "560px", margin: "3rem auto 5rem", padding: "0 1.5rem" }}>
-          <div style={{ background: "rgba(13, 38, 30, 0.75)", border: "1px solid var(--el-border-gold)", borderRadius: "16px", padding: "2rem", backdropFilter: "blur(10px)" }}>
+          <div className={children ? "el-rsvp-hosted" : ""} style={children ? undefined : { background: "rgba(13, 38, 30, 0.75)", border: "1px solid var(--el-border-gold)", borderRadius: "16px", padding: "2rem", backdropFilter: "blur(10px)" }}>
             <div style={{ textAlign: "center", marginBottom: "1.5rem" }}>
               <Sparkles className="w-6 h-6 mx-auto mb-2 text-amber-300" />
               <h3 style={{ fontFamily: "Cinzel, serif", fontSize: "1.25rem", color: "var(--el-gold-light)", margin: 0 }}>
