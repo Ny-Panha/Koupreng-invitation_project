@@ -95,14 +95,116 @@
   outline-offset: 2px;
 }
 
-/* Wishes */
+/* Wishes — bounded 4-wish vertical feed with smooth scroll-opacity fade */
+.kp-wishes-feed {
+  width: min(100%, 640px);
+  margin-inline: auto;
+  text-align: left;
+}
+
+.kp-wishes-scroll {
+  position: relative;
+}
+
+.kp-wishes-scroll.is-scrollable {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  padding: 4px 6px 10px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(154, 117, 56, 0.36) transparent;
+}
+
+.kp-wishes-scroll.is-scrollable::-webkit-scrollbar {
+  width: 5px;
+}
+
+.kp-wishes-scroll.is-scrollable::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(154, 117, 56, 0.36);
+}
+
+.kp-wishes-scroll.is-scrollable[data-fade-bottom="true"] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 34px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 34px), transparent 100%);
+}
+
+.kp-wishes-scroll.is-scrollable[data-fade-top="true"] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 34px, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 34px, #000 100%);
+}
+
+.kp-wishes-scroll.is-scrollable[data-fade-top="true"][data-fade-bottom="true"] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 34px, #000 calc(100% - 34px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 34px, #000 calc(100% - 34px), transparent 100%);
+}
+
+.kp-wishes-scroll.is-scrollable .kp-wishes-list > * {
+  transition: opacity 240ms cubic-bezier(0.23, 1, 0.32, 1), transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
+  will-change: opacity, transform;
+}
+
+.kp-wishes-scroll-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding-inline: 2px;
+}
+
+.kp-wishes-scroll-count {
+  font-size: 0.78rem;
+  font-weight: 600;
+  opacity: 0.76;
+}
+
+.kp-wishes-scroll-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kp-wishes-step-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  opacity: 0.82;
+  cursor: pointer;
+  transition: opacity 160ms ease, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.kp-wishes-step-btn:hover:not(:disabled) {
+  opacity: 1;
+}
+
+.kp-wishes-step-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.kp-wishes-step-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.kp-wishes-step-btn:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+
 .kp-v10-wishes-grid {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .kp-v10-wish-card {
@@ -145,54 +247,9 @@
   color: var(--kp-v10-accent);
 }
 
-.kp-v10-wish-demo-form {
-  margin-top: 18px;
-  padding: 16px;
-  border-radius: 16px;
-  border: 1px dashed var(--kp-v10-border);
-  background: var(--kp-v10-surface);
-}
-
-.kp-v10-demo-note {
-  margin: 0 0 10px;
-  font-size: 0.82rem;
-  color: var(--kp-v10-muted);
-  text-align: center;
-}
-
-.kp-v10-wish-demo-inputs {
-  display: grid;
-  grid-template-columns: minmax(140px, 0.8fr) minmax(180px, 1.4fr) auto;
-  gap: 10px;
-}
-
-.kp-v10-wish-demo-inputs input {
-  min-height: 44px;
-  padding: 8px 12px;
-  border-radius: 12px;
-  border: 1px solid var(--kp-v10-border);
-  background: rgba(255, 255, 255, 0.85);
-  color: #1f1a14;
-  font-size: 0.9rem;
-}
-
-.kp-v10-feedback {
-  margin: 8px 0 0;
-  text-align: center;
-  font-size: 0.84rem;
-  color: var(--kp-v10-accent);
-  font-weight: 600;
-}
-
 .kp-v10-wishes-cta {
   margin-top: 18px;
   text-align: center;
-}
-
-@media (max-width: 640px) {
-  .kp-v10-wish-demo-inputs {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* Guest Access QR */
@@ -378,15 +435,18 @@
   font-weight: 600;
 }
 
-/* Mandatory Final Closing Section */
+/* Mandatory Final Closing Section — transparent on template canvas with colorful social marks */
 .kp-v10-closing {
   --kp-closing-ink: #38281a;
   --kp-closing-accent: #78572c;
   width: min(100%, 760px);
   margin-inline: auto;
   padding: clamp(2rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2.5rem);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
   color: var(--kp-closing-ink);
-  font-family: 'Kantumruy Pro', 'Noto Sans Khmer', system-ui, sans-serif;
+  font-family: 'Koupreng Khmer Body Serif', 'Kantumruy Pro', 'Noto Sans Khmer', system-ui, sans-serif;
   text-align: center;
   box-sizing: border-box;
   overflow-wrap: break-word;
@@ -397,10 +457,14 @@
   --kp-closing-accent: #742a49;
 }
 
-.kp-v10-closing--floral-gold,
-.kp-v10-closing--canva-khmer {
+.kp-v10-closing--floral-gold {
   --kp-closing-ink: #3e2b1b;
   --kp-closing-accent: #79501a;
+}
+
+.kp-v10-closing--canva-khmer {
+  --kp-closing-ink: #092f66;
+  --kp-closing-accent: #8f6216;
 }
 
 .kp-v10-closing--botanical {
@@ -443,6 +507,9 @@
   display: grid;
   justify-items: center;
   gap: .75rem;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 .kp-v10-closing-ornament {
@@ -452,22 +519,23 @@
 
 .kp-v10-closing-title {
   margin: 0;
-  font-family: 'Koupreng Khmer Serif', 'Kantumruy Pro', Georgia, serif;
-  font-size: clamp(1.45rem, 4vw, 2.2rem);
-  line-height: 1.65;
-  font-weight: 600;
-  color: inherit;
+  font-family: 'Koupreng Khmer Display', 'Koupreng Khmer Serif', 'Moul', Georgia, serif;
+  font-size: clamp(1.5rem, 4.2vw, 2.25rem);
+  line-height: 1.75;
+  font-weight: 500;
+  color: var(--kp-closing-ink);
   letter-spacing: normal;
   text-wrap: balance;
 }
 
 .kp-v10-closing:lang(en) .kp-v10-closing-title {
   font-family: 'Koupreng English Serif', Georgia, serif;
-  line-height: 1.2;
+  font-weight: 650;
+  line-height: 1.25;
 }
 
 .kp-v10-closing-brand .brand-logo {
-  --brand-logo-width: clamp(9.25rem, 18vw, 12rem);
+  --brand-logo-width: clamp(9.5rem, 19vw, 12.5rem);
   margin-block: .25rem;
 }
 
@@ -483,7 +551,7 @@
 .kp-v10-closing-message {
   margin: 4px auto 0;
   max-width: 48ch;
-  font-size: clamp(0.92rem, 2vw, 1.05rem);
+  font-size: clamp(0.95rem, 2.2vw, 1.08rem);
   line-height: 1.85;
   color: var(--kp-closing-ink);
 }
@@ -491,9 +559,10 @@
 .kp-v10-closing-message-en {
   margin: 0 auto;
   max-width: 50ch;
-  font-size: 0.9rem;
-  line-height: 1.7;
-  opacity: 0.85;
+  font-family: 'Koupreng English Serif', Georgia, serif;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  opacity: 0.9;
 }
 
 .kp-v10-closing-apology {
@@ -510,17 +579,17 @@
 
 .kp-v10-closing-apology p {
   margin: 0;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   line-height: 1.75;
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 .kp-v10-closing-socials {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 4px;
-  margin: 6px 0 0;
+  gap: 10px;
+  margin: 8px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -531,12 +600,30 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  color: var(--kp-closing-ink);
+  color: #ffffff;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .kp-v10-closing-socials a:hover {
-  color: var(--kp-closing-accent);
+  transform: translateY(-2px);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
 }
+
+.kp-v10-closing-socials li[data-platform="telegram"] a { background: #187fae; }
+.kp-v10-closing-socials li[data-platform="tiktok"] a {
+  background: #1c1b22;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.kp-v10-closing-socials li[data-platform="facebook"] a { background: #2860aa; }
+.kp-v10-closing-socials li[data-platform="instagram"] a {
+  background: #a62b63;
+  background-image: linear-gradient(135deg, #d6336c 0%, #b4245e 52%, #7c2d8a 100%);
+}
+.kp-v10-closing-socials li[data-platform="phone"] a { background: #0f766e; }
+.kp-v10-closing-socials li[data-platform="email"] a { background: #b45309; }
 
 .kp-v10-closing-socials a:focus-visible {
   outline: 2px solid var(--kp-closing-accent);
@@ -549,71 +636,127 @@
 }
 
 .kp-v10-closing-copyright {
-  margin-top: 4px;
-  font-size: 0.8rem;
-  line-height: 1.6;
-  color: inherit;
+  margin-top: 6px;
+  font-size: 0.84rem;
+  line-height: 1.7;
+  color: var(--kp-closing-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .kp-v10-btn,
-  .kp-menu-period-pill {
+  .kp-v10-closing-socials a,
+  .kp-menu-period-pill,
+  .kp-wishes-step-btn {
     transition: none;
+  }
+  .kp-wishes-scroll.is-scrollable .kp-wishes-list > * {
+    transition: opacity 120ms linear;
+    will-change: auto;
   }
 }
 
-/* The demo gift uses the same authored palette as the guest companion. */
+/* Transparent Demo Gift QR — no outer card background, adapts to active template surface */
 .kp-demo-gift {
   box-sizing: border-box;
   width: min(100%, 760px);
   margin-inline: auto;
   color: var(--ceremony-ink);
-  background: var(--ceremony-paper);
-  border: 1px solid var(--ceremony-line);
-  border-radius: var(--ceremony-frame);
-  font-family: 'Kantumruy Pro', 'Noto Sans Khmer', system-ui, sans-serif;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-family: 'Koupreng Khmer Body Serif', 'Kantumruy Pro', 'Noto Sans Khmer', system-ui, sans-serif;
   text-align: center;
   overflow-wrap: break-word;
   word-break: normal;
-  padding: clamp(2rem, 6vw, 4rem) 1rem 1.5rem;
-  margin-block: 1.5rem;
+  padding: clamp(1.25rem, 4.5vw, 2.5rem) clamp(0.75rem, 3vw, 1.5rem) 1rem;
+  margin-block: 1rem;
+}
+
+.kp-demo-gift[data-ceremony="celestial"] {
+  --ceremony-ink: #21362b;
+  --ceremony-accent: #705025;
+  --ceremony-line: rgba(50, 78, 57, 0.28);
+}
+
+.kp-demo-gift[data-ceremony="canva-khmer"] {
+  --ceremony-ink: #092f66;
+  --ceremony-accent: #8f6216;
+  --ceremony-line: rgba(9, 47, 102, 0.22);
 }
 
 .kp-demo-gift h2 {
   margin: 0;
   color: var(--ceremony-accent);
-  font-family: 'Koupreng Khmer Serif', 'Kantumruy Pro', Georgia, serif;
-  font-size: clamp(1.25rem, 4vw, 2.2rem);
-  line-height: 1.65;
+  font-family: 'Koupreng Khmer Display', 'Koupreng Khmer Serif', 'Moul', Georgia, serif;
+  font-size: clamp(1.3rem, 4vw, 2.15rem);
+  font-weight: 500;
+  line-height: 1.75;
   letter-spacing: normal;
   text-wrap: balance;
 }
 
 .kp-demo-gift:lang(en) h2 {
   font-family: 'Koupreng English Serif', Georgia, serif;
-  line-height: 1.2;
+  font-weight: 650;
+  line-height: 1.25;
 }
 
 .kp-demo-gift-note {
-  display: grid;
-  justify-items: center;
-  gap: .4rem;
-  margin: .75rem auto 1.25rem;
-  font-size: .875rem;
-  line-height: 1.75;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  margin: .65rem auto .85rem;
+  font-size: .85rem;
+  line-height: 1.7;
+  color: var(--ceremony-ink);
 }
 
 .kp-demo-gift-note strong {
   border: 1px solid var(--ceremony-accent);
   color: var(--ceremony-accent);
-  padding: .15rem .55rem;
+  border-radius: 999px;
+  padding: .08rem .55rem;
+  font-size: .72rem;
+  letter-spacing: .04em;
+}
+
+.kp-demo-gift-account-head {
+  display: grid;
+  justify-items: center;
+  gap: .2rem;
+  margin: .35rem auto .65rem;
+}
+
+.kp-demo-gift-bank {
+  display: inline-flex;
+  align-items: center;
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ceremony-accent);
+}
+
+.kp-demo-gift-holder {
+  margin: 0;
+  font-family: 'Koupreng English Serif', Georgia, serif;
+  font-size: clamp(1.05rem, 2.8vw, 1.3rem);
+  font-weight: 700;
+  letter-spacing: .05em;
+  line-height: 1.3;
+  color: var(--ceremony-ink);
 }
 
 .kp-demo-gift-code {
-  width: min(100%, 255px);
-  margin-inline: auto;
-  padding: .65rem;
-  background: #fff;
+  width: min(100%, 236px);
+  margin: .25rem auto .75rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 .kp-demo-gift-code img {
@@ -622,19 +765,101 @@
   height: auto;
   max-height: none;
   object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
 .kp-demo-gift-test-code {
-  padding: 1.5rem;
+  padding: 1rem;
+  background: #ffffff;
+  border-radius: 12px;
   width: fit-content;
 }
 
 .kp-demo-gift-test-code svg { display: block; max-width: 100%; height: auto; }
 
+.kp-demo-gift-accounts {
+  display: grid;
+  justify-items: center;
+  gap: .15rem;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.kp-demo-gift-account-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+  color: var(--ceremony-ink);
+  font-size: clamp(.92rem, 2.4vw, 1.04rem);
+  line-height: 1.5;
+}
+
+.kp-demo-gift-account-row dt {
+  font-weight: 700;
+  color: var(--ceremony-accent);
+  letter-spacing: .04em;
+}
+
+.kp-demo-gift-account-row dd {
+  display: inline-flex;
+  align-items: center;
+  gap: .2rem;
+  margin: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .03em;
+}
+
+.kp-demo-gift-copy {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -8px -6px -8px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ceremony-accent);
+  cursor: pointer;
+}
+
+.kp-demo-gift-copy:hover {
+  color: var(--ceremony-ink);
+}
+
+.kp-demo-gift-copy:focus-visible {
+  outline: 2px solid var(--ceremony-accent);
+  outline-offset: 2px;
+}
+
+.kp-demo-gift-copied {
+  margin: .35rem 0 0;
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--ceremony-accent);
+}
+
 .kp-v10-section:lang(km) :is(h2, p, blockquote, button, input) { letter-spacing: normal; line-height: 1.8; }
-.kp-v10-wishes-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
 .kp-v10-wish-card blockquote { font-family: 'Kantumruy Pro', 'Noto Sans Khmer', sans-serif; font-style: normal; font-size: 1rem; }
 /* Existing OFL script and Latin subsets, loaded only when the closing or companion uses them. */
+@font-face {
+  font-family: "Koupreng Khmer Display";
+  src: url("/fonts/creative/moulpali-khmer.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: "Koupreng Khmer Body Serif";
+  src: url("/fonts/creative/hanuman-khmer.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC;
+}
 @font-face {
   font-family: "Koupreng Khmer Serif";
   src: url("/fonts/creative/noto-serif-khmer-khmer.woff2") format("woff2");

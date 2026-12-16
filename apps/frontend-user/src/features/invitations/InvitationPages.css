@@ -1485,11 +1485,9 @@
 }
 
 .pub-wishes-list {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: 12px;
-    max-height: 380px;
-    overflow-y: auto;
-    padding-right: 4px;
 }
 
 .pub-wish-card {

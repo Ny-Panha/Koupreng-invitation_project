@@ -1,3 +1,5 @@
+const DEMO_GIFT_QR_URL = '/images/demo/demo-gift-qr.webp';
+
 /**
  * Centralized V10 Two-Day Khmer Wedding Demo Fixture.
  *
@@ -439,28 +441,60 @@ export const DEMO_WISHES = [
     approved: true,
     isDemo: true,
   },
+  {
+    id: 'demo-wish-4',
+    guestName: 'អ្នកនាង គឹម សុជាតា',
+    guestNameEn: 'Ms. Kim Socheata',
+    message: 'សូមឱ្យក្តីស្រឡាញ់របស់អ្នកទាំងពីរកាន់តែរឹងមាំជារៀងរាល់ថ្ងៃ។',
+    messageEn: 'May your love grow stronger and brighter with each passing year together.',
+    respondedAt: '2026-12-13T10:15:00+07:00',
+    approved: true,
+    isDemo: true,
+  },
+  {
+    id: 'demo-wish-5',
+    guestName: 'លោក ប៉ែន វិសាល និងមិត្តភក្តិ',
+    guestNameEn: 'Mr. Pen Visal & Friends',
+    message: 'អបអរសាទរពិធីមង្គលការ! ជួបគ្នានៅថ្ងៃរៀបការយ៉ាងកក់ក្តៅ។',
+    messageEn: 'Warmest congratulations on your wedding day! Excited to celebrate with you both.',
+    respondedAt: '2026-12-14T16:20:00+07:00',
+    approved: true,
+    isDemo: true,
+  },
+  {
+    id: 'demo-wish-6',
+    guestName: 'លោកស្រី លឹម សុខា',
+    guestNameEn: 'Mrs. Lim Sokha',
+    message: 'សូមជូនពរគូស្វាមីភរិយាថ្មីប្រកបដោយសុភមង្គល និងសុខដុមរមនាជានិច្ច។',
+    messageEn: 'Blessings to the newlyweds for a lifetime of harmony, prosperity, and joy.',
+    respondedAt: '2026-12-15T19:05:00+07:00',
+    approved: true,
+    isDemo: true,
+  },
 ];
 
 export const DEMO_GIFT_ACCOUNTS = [
   {
     id: 'demo-aba-usd',
-    bank: 'Demo Bank (KHQR USD)',
-    account: 'SOK DARA & KEO THIDA (DEMO)',
-    number: '000 000 000 (DEMO)',
+    bank: 'ABA Bank (KHQR USD)',
+    account: 'VIREAK KOEURNG',
+    number: '008 523 247',
     currency: 'USD',
     note: 'DEMO — NOT A REAL PAYMENT QR',
     noteKm: 'គំរូបង្ហាញ — មិនមែនជា QR ទូទាត់ពិតទេ',
+    qrImage: DEMO_GIFT_QR_URL,
     qrValue: 'DEMO-NOT-A-REAL-PAYMENT-QR|KOUPRENG-V10-USD',
     isDemo: true,
   },
   {
     id: 'demo-aba-khr',
-    bank: 'Demo Bank (KHQR KHR)',
-    account: 'សុខ ដារ៉ា និង កែវ ធីតា (គំរូ)',
-    number: '000 000 001 (DEMO)',
+    bank: 'ABA Bank (KHQR KHR)',
+    account: 'VIREAK KOEURNG',
+    number: '500 671 467',
     currency: 'KHR',
     note: 'DEMO — NOT A REAL PAYMENT QR',
     noteKm: 'គំរូបង្ហាញ — មិនមែនជា QR ទូទាត់ពិតទេ',
+    qrImage: DEMO_GIFT_QR_URL,
     qrValue: 'DEMO-NOT-A-REAL-PAYMENT-QR|KOUPRENG-V10-KHR',
     isDemo: true,
   },

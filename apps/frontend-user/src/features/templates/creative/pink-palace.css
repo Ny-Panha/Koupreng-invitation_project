@@ -563,11 +563,12 @@
 .creative-invitation[data-palace] :is(.kp-program, .kp-countdown, .pub-rsvp-live) { --kp-accent: var(--pp-rose); --kp-heading: var(--pp-wine); }
 
 .pp-demo-wishes {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: .7rem;
-  width: min(100%, 32rem);
+  width: 100%;
   padding: 0;
-  margin: 1rem auto 1.2rem;
+  margin: 0;
   list-style: none;
 }
 .pp-demo-wishes li {

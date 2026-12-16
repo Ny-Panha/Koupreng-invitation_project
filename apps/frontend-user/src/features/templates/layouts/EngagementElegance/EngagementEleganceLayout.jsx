@@ -13,7 +13,7 @@ import SaveTheDate from '../../shared/SaveTheDate';
 import ProgramTimeline from '../../shared/ProgramTimeline';
 import { visibleProgramDays } from '../../shared/program';
 import InvitationLightbox from '../../shared/Gallery/InvitationLightbox';
-import InvitationBranding from '../../shared/InvitationBranding';
+import MandatoryClosingSection from '../../shared/v10/MandatoryClosingSection';
 import { useTemplateMusicController } from '../../experience/hooks/useTemplateMusicController';
 import manifest from './template.json';
 import './engagement-elegance.css';
@@ -210,7 +210,14 @@ export default function EngagementEleganceLayout({
         <footer id="ee-closing" className="ee-closing" data-section-key="closing">
           {enabled('closing') && <><Heart size={19} strokeWidth={1.25} aria-hidden="true" /><h2>{vm.thankYouTitle || copy('អរគុណដោយក្តីស្រឡាញ់', 'With love, always.')}</h2>{vm.thankYouText && <p>{vm.thankYouText}</p>}<p className="ee-signature">{vm.groom} & {vm.bride}</p></>}
           <button type="button" className="ee-replay" onClick={replay}><RotateCcw size={15} aria-hidden="true" />{copy('មើលគម្របម្ដងទៀត', 'Replay the invitation')}</button>
-          <InvitationBranding content={vm} language={language} textOnly />
+          <MandatoryClosingSection
+            content={vm}
+            english={english}
+            variant="botanical"
+            isWedding={false}
+            showHeading={false}
+            showBrandLogo={vm.showBrandMark !== false}
+          />
         </footer>
       </main>
       {enabled('rsvp') && <nav aria-label={label('ការចូលរួម', 'Attendance')}><a className="ee-floating-rsvp" href="#ee-rsvp">{copy('បញ្ជាក់ការចូលរួម', 'Join the celebration')}<ArrowUpRight size={16} aria-hidden="true" /></a></nav>}

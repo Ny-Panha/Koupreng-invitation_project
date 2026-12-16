@@ -114,11 +114,11 @@ export default function LaVieLayout() {
             <RSVP copy={copy} />
             <PartySchedule event={demoContent} copy={copy} />
             <MemoryGallery event={demoContent} copy={copy} />
-            <Gift event={demoContent} copy={copy} />
+            <Gift event={demoContent} lang={lang} copy={copy} />
             <Wishes event={demoContent} copy={copy} />
           </main>
 
-          <Closing event={demoContent} copy={copy} />
+          <Closing event={demoContent} lang={lang} copy={copy} />
 
           <FloatingMenu
             lang={lang}

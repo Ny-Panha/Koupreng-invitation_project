@@ -946,7 +946,7 @@ test("Pink Palace Editorial publishes an independent design and renders a person
   await expect(firstDay.locator(".pp-agenda-stream")).toHaveAttribute("d", /^M[^M]+C[^M]+C/);
   await expect(discovery.locator(".pp-demo-wishes li")).toHaveCount(3);
   await expect(discovery.locator('[data-demo-wedding-gift]')).toContainText('DEMO');
-  await expect(discovery.locator('[data-demo-wedding-gift] svg, [data-demo-wedding-gift] img[src="/__local-demo/gift-qr.jpg"]')).toHaveCount(1);
+  await expect(discovery.locator('[data-demo-wedding-gift] svg, [data-demo-wedding-gift] .kp-demo-gift-code img')).toHaveCount(1);
   const rsvp = discovery.locator('.pub-rsvp-live[data-appearance="palace"]');
   await rsvp.getByLabel("ឈ្មោះភ្ញៀវ", { exact: true }).fill("ភ្ញៀវគំរូ");
   await rsvp.getByRole("button", { name: "បន្ថែមចំនួនភ្ញៀវ" }).click();

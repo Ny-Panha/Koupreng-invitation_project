@@ -67,9 +67,12 @@
 .tpl-royal-garden .rg-paper[data-view=video] .rg-content-scroll { position:absolute; inset:0; margin:0; padding:0; }
 .tpl-royal-garden .rg-paper[data-view=video] .rg-information-background { opacity:0; }
 .tpl-royal-garden .rg-paper[data-view=video] :is(.rg-bottom-nav,.rg-use-template,.rg-back-link) { display:none; }
-.tpl-royal-garden .rg-paper[data-royal=true] .kp-v10-closing {
+.tpl-royal-garden .rg-paper[data-royal=true] .kp-v10-closing,
+.tpl-royal-garden .rg-paper[data-royal=true] .kp-demo-gift {
   --kp-closing-ink: var(--rg-ink);
   --kp-closing-accent: var(--rg-gold);
+  --ceremony-ink: var(--rg-ink);
+  --ceremony-accent: var(--rg-gold);
 }
 .tpl-royal-garden .rg-paper[data-royal=true] main { padding:0; scroll-margin:0; }
 .tpl-royal-garden .rg-paper[data-royal=true] .rg-section { width:100%; margin:0; padding:12px 0 30px; border:0; border-radius:0; background:none; scroll-margin-top:8px; }

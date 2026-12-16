@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Heart, MessageCircleHeart, Send } from 'lucide-react';
+import { Heart, MessageCircleHeart } from 'lucide-react';
 import { rsvpService } from '@/features/rsvp/api/rsvpApi';
 import { DEMO_WISHES } from '../../data/khmerWeddingDemoV10';
+import WishesScrollViewport from './WishesScrollViewport';
 import './v10-sections.css';
 
 export default function TemplateWishesSection({
@@ -17,12 +18,6 @@ export default function TemplateWishesSection({
   const slug = content?.slug;
   const [wishes, setWishes] = useState([]);
   const [loading, setLoading] = useState(false);
-
-  // Local preview wish state for template demo mode only
-  const [demoList, setDemoList] = useState(() => (Array.isArray(content?.demoWishes) ? content.demoWishes : DEMO_WISHES));
-  const [draftName, setDraftName] = useState('');
-  const [draftMsg, setDraftMsg] = useState('');
-  const [demoSent, setDemoSent] = useState(false);
 
   useEffect(() => {
     if (!isHosted || !slug || !showWishes) return undefined;
@@ -53,26 +48,7 @@ export default function TemplateWishesSection({
     ? (content.wishesDescriptionEn || 'Warm blessings shared by family and friends.')
     : (content.wishesDescriptionKm || 'ពាក្យជូនពរដ៏កក់ក្ដៅពីក្រុមគ្រួសារ និងមិត្តភក្តិ។');
 
-  const displayList = isHosted ? wishes : demoList;
-
-  const handleDemoSubmit = (e) => {
-    e.preventDefault();
-    if (!draftName.trim() || !draftMsg.trim()) return;
-    setDemoList((prev) => [
-      {
-        id: `demo-local-${Date.now()}`,
-        guestName: draftName.trim(),
-        guestNameEn: draftName.trim(),
-        message: draftMsg.trim(),
-        messageEn: draftMsg.trim(),
-        isDemo: true,
-      },
-      ...prev,
-    ]);
-    setDraftName('');
-    setDraftMsg('');
-    setDemoSent(true);
-  };
+  const displayList = isHosted ? wishes : (Array.isArray(content?.demoWishes) ? content.demoWishes : DEMO_WISHES);
 
   return (
     <section
@@ -101,8 +77,14 @@ export default function TemplateWishesSection({
       )}
 
       {!loading && displayList.length > 0 ? (
-        <ul className="kp-v10-wishes-grid" aria-label={heading}>
-          {displayList.map((wish, idx) => {
+        <WishesScrollViewport
+          items={displayList}
+          visibleLimit={4}
+          as="ul"
+          listClassName="kp-v10-wishes-grid"
+          ariaLabel={heading}
+          english={english}
+          renderItem={(wish, idx) => {
             const msg = english ? (wish.messageEn || wish.message) : (wish.message || wish.messageEn);
             const author = english ? (wish.guestNameEn || wish.guestName) : (wish.guestName || wish.guestNameEn);
             return (
@@ -117,8 +99,8 @@ export default function TemplateWishesSection({
                 </div>
               </li>
             );
-          })}
-        </ul>
+          }}
+        />
       ) : !loading && (
         <div className="kp-v10-empty-card">
           <p>
@@ -129,51 +111,12 @@ export default function TemplateWishesSection({
         </div>
       )}
 
-      {!isHosted ? (
-        <form className="kp-v10-wish-demo-form" onSubmit={handleDemoSubmit}>
-          <p className="kp-v10-demo-note">
-            {english
-              ? 'Preview mode: test writing a sample blessing (not saved to server).'
-              : 'ទម្រង់គំរូ៖ សាកល្បងសរសេរពាក្យជូនពរ (មិនត្រូវបានរក្សាទុកទៅម៉ាស៊ីនមេទេ)។'}
-          </p>
-          <div className="kp-v10-wish-demo-inputs">
-            <input
-              type="text"
-              value={draftName}
-              onChange={(e) => setDraftName(e.target.value)}
-              maxLength={80}
-              placeholder={english ? 'Your name (Demo)' : 'ឈ្មោះរបស់អ្នក (គំរូ)'}
-              aria-label={english ? 'Your name' : 'ឈ្មោះរបស់អ្នក'}
-              required
-            />
-            <input
-              type="text"
-              value={draftMsg}
-              onChange={(e) => setDraftMsg(e.target.value)}
-              maxLength={240}
-              placeholder={english ? 'Write a wedding wish…' : 'សរសេរពាក្យជូនពរ…'}
-              aria-label={english ? 'Wedding wish message' : 'ពាក្យជូនពរ'}
-              required
-            />
-            <button type="submit" className="kp-v10-btn">
-              <Send size={15} aria-hidden="true" />
-              <span>{english ? 'Preview Wish' : 'សាកល្បងផ្ញើ'}</span>
-            </button>
-          </div>
-          {demoSent && (
-            <p className="kp-v10-feedback" role="status">
-              {english ? 'Sample wish added to preview above.' : 'បានបន្ថែមពាក្យជូនពរគំរូនៅខាងលើ។'}
-            </p>
-          )}
-        </form>
-      ) : (
-        <div className="kp-v10-wishes-cta">
-          <a href={rsvpAnchor} className="kp-v10-btn">
-            <Heart size={15} aria-hidden="true" />
-            <span>{english ? 'Leave a Blessing with RSVP' : 'ផ្ញើពាក្យជូនពរជាមួយការបញ្ជាក់វត្តមាន'}</span>
-          </a>
-        </div>
-      )}
+      <div className="kp-v10-wishes-cta">
+        <a href={rsvpAnchor} className="kp-v10-btn">
+          <Heart size={15} aria-hidden="true" />
+          <span>{english ? 'Leave a Blessing with RSVP' : 'ផ្ញើពាក្យជូនពរជាមួយការបញ្ជាក់វត្តមាន'}</span>
+        </a>
+      </div>
     </section>
   );
 }

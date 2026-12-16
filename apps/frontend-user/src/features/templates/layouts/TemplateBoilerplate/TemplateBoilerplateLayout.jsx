@@ -3,7 +3,8 @@ import { safeIntroMedia } from '@/features/templates/shared/cinematicIntro';
 import InvitationLightbox from "../../shared/Gallery/InvitationLightbox";
 import DemoRsvpNotice from "../../shared/RSVP/DemoRsvpNotice";
 import InvitationLabel from '@/features/templates/shared/InvitationLabel';
-import InvitationBranding from '../../shared/InvitationBranding';
+import DemoWeddingGift from '../../shared/v10/DemoWeddingGift';
+import MandatoryClosingSection from '../../shared/v10/MandatoryClosingSection';
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -543,25 +544,34 @@ export default function TemplateBoilerplateLayout({
                     ) : null;
 
                   case "gift":
-                    return sectionEnabled("gift") && (effectiveContent.qrGiftUrl || effectiveContent.bankAccount) ? (
-                      <div key="gift" className="tpl-card text-center space-y-3" data-tx-section="gift">
-                        <div className="tpl-heading">
-                          <span className="tpl-heading__eyebrow">DIGITAL GIFT</span>
-                          <h3 className="tpl-heading__title">ចំណងដៃឌីជីថល (QR Code)</h3>
-                        </div>
-                        {effectiveContent.qrGiftUrl && (
-                          <div className="mx-auto w-40 h-40 bg-white p-2 rounded-2xl shadow-xl border border-amber-500/40">
-                            <img
-                              src={safeIntroMedia(effectiveContent.qrGiftUrl) || undefined}
-                              alt="Gift QR"
-                              className="w-full h-full object-contain"
-                            />
+                    return sectionEnabled("gift") ? (
+                      effectiveContent.hasHostContent && (effectiveContent.qrGiftUrl || effectiveContent.bankAccount) ? (
+                        <div key="gift" className="tpl-card text-center space-y-3" data-tx-section="gift">
+                          <div className="tpl-heading">
+                            <span className="tpl-heading__eyebrow">DIGITAL GIFT</span>
+                            <h3 className="tpl-heading__title">ចំណងដៃឌីជីថល (QR Code)</h3>
                           </div>
-                        )}
-                        <p className="text-[11px] text-zinc-400">
-                          ស្កេនតាមរយៈកម្មវិធីធនាគារ (ABA / Bakong KHQR)
-                        </p>
-                      </div>
+                          {effectiveContent.qrGiftUrl && (
+                            <div className="mx-auto w-40 h-40 bg-white p-2 rounded-2xl shadow-xl border border-amber-500/40">
+                              <img
+                                src={safeIntroMedia(effectiveContent.qrGiftUrl) || undefined}
+                                alt="Gift QR"
+                                className="w-full h-full object-contain"
+                              />
+                            </div>
+                          )}
+                          <p className="text-[11px] text-zinc-400">
+                            ស្កេនតាមរយៈកម្មវិធីធនាគារ (ABA / Bakong KHQR)
+                          </p>
+                        </div>
+                      ) : !effectiveContent.hasHostContent ? (
+                        <DemoWeddingGift
+                          key="gift"
+                          variant="emerald"
+                          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
+                          isWeddingDemo={false}
+                        />
+                      ) : null
                     ) : null;
 
                   case "rsvp":
@@ -617,10 +627,13 @@ export default function TemplateBoilerplateLayout({
             })()}
 
             {/* Footer */}
-            <footer className="text-center pt-8 space-y-2 text-zinc-400 text-xs">
-              <p>សូមថ្លែងអំណរគុណយ៉ាងជ្រាលជ្រៅចំពោះវត្តមានដ៏ឧត្តុង្គឧត្តម</p>
-              <InvitationBranding content={effectiveContent} />
-            </footer>
+            <MandatoryClosingSection
+              content={effectiveContent}
+              english={String(effectiveContent.languageMode).toLowerCase() === "en"}
+              variant="emerald"
+              isWedding={false}
+              showBrandLogo={effectiveContent.showBrandMark !== false}
+            />
           </main>
         )}
       </div>

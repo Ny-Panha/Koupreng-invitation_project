@@ -69,11 +69,12 @@ for (const code of WEDDING_TEMPLATES) {
       await expect(closing.locator('.kp-v10-closing-frame')).toHaveCSS('background-image', 'none');
       const socials = await closing.locator('.kp-v10-closing-socials a').evaluateAll(anchors => anchors.map(anchor => {
         const { width, height } = anchor.getBoundingClientRect();
-        return { background: getComputedStyle(anchor).backgroundColor, width, height };
+        const style = getComputedStyle(anchor);
+        return { background: style.backgroundColor, backgroundImage: style.backgroundImage, width, height };
       }));
       expect(socials).toHaveLength(4);
       for (const social of socials) {
-        expect(social.background).toBe('rgba(0, 0, 0, 0)');
+        expect(social.background !== 'rgba(0, 0, 0, 0)' || social.backgroundImage !== 'none').toBe(true);
         expect(social.width).toBeGreaterThanOrEqual(44);
         expect(social.height).toBeGreaterThanOrEqual(44);
       }
@@ -94,6 +95,10 @@ for (const code of WEDDING_TEMPLATES) {
         const closingAudit = await new AxeBuilder({ page }).include('[data-mandatory-closing=true]')
           .withRules(['color-contrast']).analyze();
         expect(closingAudit.violations).toEqual([]);
+        await gift.locator('img').first().evaluate(async (img) => {
+          img.loading = 'eager';
+          if (typeof img.decode === 'function') await img.decode().catch(() => {});
+        });
         await capture(page, `${code}-mobile-agenda.png`, programme);
         await capture(page, `${code}-mobile-gift.png`, gift);
         await capture(page, `${code}-mobile-wishes.png`, wishes);
@@ -215,11 +220,30 @@ async function decodeQr(qr) {
   return jsQR(new Uint8ClampedArray(rendered.data), rendered.width, rendered.height)?.data;
 }
 
-test('demo gift QR is non-payable and contains no guest access URL', async ({ page }) => {
+test('demo gift QR uses cropped reference QR with transparent surface and bank details', async ({ page }) => {
   await page.goto('/templates/khmer-celestial/preview?embed=true&open=true');
-  await expect(page.locator('[data-demo-wedding-gift] svg')).toBeVisible();
-  const frame = page.locator('[data-demo-wedding-gift] .kp-demo-gift-code');
-  expect(await decodeQr(frame)).toBe('KOUPRENG-DEMO:NON-PAYABLE');
+  const gift = page.locator('[data-demo-wedding-gift]');
+  await expect(gift).toBeVisible();
+  await expect(gift).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(gift.locator('.kp-demo-gift-code')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(gift.getByText('VIREAK KOEURNG')).toBeVisible();
+  await expect(gift.getByText('008 523 247')).toBeVisible();
+  await expect(gift.getByText('500 671 467')).toBeVisible();
+  const img = gift.locator('.kp-demo-gift-code img');
+  await img.scrollIntoViewIfNeeded();
+  await expect(img).toBeVisible();
+  await img.evaluate(async (el) => {
+    if (!el.complete) {
+      await new Promise((resolve) => {
+        el.addEventListener('load', resolve, { once: true });
+        el.addEventListener('error', resolve, { once: true });
+      });
+    }
+    if (typeof el.decode === 'function') await el.decode().catch(() => {});
+  });
+  const dims = await img.evaluate(el => ({ w: el.naturalWidth, h: el.naturalHeight }));
+  expect(dims.w).toBeGreaterThan(0);
+  expect(dims.w).toBe(dims.h);
 });
 
 test('Event Dashboard prints a separate scannable welcome sign', async ({ page, baseURL }) => {
@@ -246,4 +270,64 @@ test('Event Dashboard prints a separate scannable welcome sign', async ({ page, 
   await page.emulateMedia({ media: 'screen' });
   await page.goto(welcomeUrl);
   await expect(page.getByRole('heading', { name: 'Dara & Sokha' })).toBeVisible();
+});
+
+test('wishes have no standalone form, place latest wish first, and fade cleanly inside bounded 4-wish viewport', async ({ page }) => {
+  const manyWishes = Array.from({ length: 120 }, (_, i) => ({
+    id: i + 1,
+    guestName: `Guest ${i + 1}`,
+    message: `Warm blessing #${i + 1} from family and friends.`,
+    respondedAt: new Date(Date.UTC(2026, 11, 1, 0, i)).toISOString(),
+  }));
+
+  await page.route('**/api/v1/public/invitations/many-wishes-demo', route => route.fulfill({
+    json: {
+      data: {
+        id: 777,
+        slug: 'many-wishes-demo',
+        title: 'Dara & Sokha Wedding',
+        status: 'PUBLISHED',
+        eventType: 'WEDDING',
+        templateCode: 'khmer-celestial',
+        eventDate: '2027-12-05',
+        languageMode: 'EN',
+        groomName: 'Dara',
+        brideName: 'Sokha',
+        enabledSections: JSON.stringify({ wishes: true, rsvp: true, closing: true }),
+      },
+    },
+  }));
+  await page.route('**/api/v1/public/invitations/many-wishes-demo/wishes**', route => route.fulfill({
+    json: { data: manyWishes },
+  }));
+  await page.route('**/api/v1/public/invitations/many-wishes-demo/memories**', route => route.fulfill({
+    json: { data: { items: [], totalPages: 1 } },
+  }));
+
+  await page.goto('/w/many-wishes-demo?lang=en');
+  const openBtn = page.getByRole('button', { name: /open|បើក/i }).first();
+  if (await openBtn.isVisible().catch(() => false)) await openBtn.click();
+
+  const wishesSection = page.locator('#wishes');
+  await expect(wishesSection).toBeVisible({ timeout: 20000 });
+  await expect(wishesSection.locator('form')).toHaveCount(0);
+
+  const feed = wishesSection.locator('.kp-wishes-feed');
+  await expect(feed).toHaveAttribute('data-total-wishes', '120');
+  await expect(feed).toHaveAttribute('data-visible-limit', '4');
+
+  const cards = wishesSection.locator('.kp-v10-wish-card');
+  await expect(cards.first()).toContainText('Guest 120');
+
+  const scrollBox = wishesSection.locator('.kp-wishes-scroll');
+  await scrollBox.scrollIntoViewIfNeeded();
+  const initialBox = await scrollBox.evaluate((el) => ({ clientH: el.clientHeight, scrollH: el.scrollHeight }));
+  expect(initialBox.scrollH).toBeGreaterThan(initialBox.clientH);
+  expect(initialBox.clientH).toBeLessThanOrEqual(630);
+
+  await expect(cards.first()).toHaveCSS('opacity', '1');
+  await scrollBox.evaluate((el) => { el.scrollTop = 360; el.dispatchEvent(new Event('scroll')); });
+  await expect.poll(async () => Number(await cards.first().evaluate((el) => getComputedStyle(el).opacity))).toBeLessThan(0.5);
+  await scrollBox.evaluate((el) => { el.scrollTop = 0; el.dispatchEvent(new Event('scroll')); });
+  await expect.poll(async () => Number(await cards.first().evaluate((el) => getComputedStyle(el).opacity))).toBeGreaterThan(0.95);
 });

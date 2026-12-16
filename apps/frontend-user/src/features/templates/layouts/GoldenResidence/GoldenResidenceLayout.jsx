@@ -55,6 +55,9 @@ import {
   GoldenWallClock,
   VirtualHouseTour,
 } from "./GoldenResidenceScenes";
+import DemoWeddingGift from "../../shared/v10/DemoWeddingGift";
+import MandatoryClosingSection from "../../shared/v10/MandatoryClosingSection";
+import WishesScrollViewport from "../../shared/v10/WishesScrollViewport";
 import { normalizeGoldenResidenceContent } from "./goldenResidenceModel";
 import "./golden-residence.css";
 
@@ -1144,12 +1147,17 @@ export default function GoldenResidenceLayout({
               <GoldenBlessingTreeCanopy english={en} />
 
               {displayedWishes.length > 0 ? (
-                <div className="gr-wishes-grid">
-                  {displayedWishes.map((wish, idx) => (
+                <WishesScrollViewport
+                  items={displayedWishes}
+                  visibleLimit={4}
+                  as="div"
+                  listClassName="gr-wishes-grid"
+                  ariaLabel={t("ពាក្យជូនពរសិរីសួស្តីក្នុងសួនច្បារគេហដ្ឋាន", "Blessings Along The Garden Terrace")}
+                  english={en}
+                  renderItem={(wish, idx) => (
                     <article
                       key={wish.rsvpId || wish.id || idx}
                       className="gr-wish-card gr-terrace-note"
-                      style={{ "--gr-wish-delay": `${(idx % 6) * 80}ms` }}
                     >
                       <MessageSquareHeart size={18} className="gr-wish-icon" aria-hidden="true" />
                       <p className="gr-wish-text">{wish.message || wish.content}</p>
@@ -1158,8 +1166,8 @@ export default function GoldenResidenceLayout({
                         <span>{wish.guestName || t("ភ្ញៀវកិត្តិយស", "Honored Guest")}</span>
                       </footer>
                     </article>
-                  ))}
-                </div>
+                  )}
+                />
               ) : (
                 <p className="gr-empty-note">
                   {t(
@@ -1210,6 +1218,14 @@ export default function GoldenResidenceLayout({
                   )}
                 </p>
               </div>
+              {!model.isHosted ? (
+                <DemoWeddingGift
+                  variant="royal-garden"
+                  english={locale === "en"}
+                  heading={false}
+                  isWeddingDemo={false}
+                />
+              ) : (
               <div className="gr-gift-grid">
                 {model.giftAccounts.map((acc) => (
                   <div key={acc.id || acc.currency} className="gr-khqr-card">
@@ -1254,6 +1270,7 @@ export default function GoldenResidenceLayout({
                   </div>
                 ))}
               </div>
+              )}
             </div>
           </section>
         );
@@ -1306,10 +1323,20 @@ export default function GoldenResidenceLayout({
                     </Link>
                   )}
                 </div>
-                <p className="gr-koupreng-footer">
-                  {t("បង្កើតដោយ Koupreng · ដំណើរទស្សនាគេហដ្ឋានថ្មីបែបស្ថាបត្យកម្ម 3D", "Crafted with Koupreng · Architectural Housewarming Walkthrough")}
-                </p>
               </div>
+              <MandatoryClosingSection
+                content={{
+                  ...tpl,
+                  ...content,
+                  thankYouTitle: model.thankYouTitle,
+                  thankYouText: model.thankYouText,
+                }}
+                english={locale === "en"}
+                variant="emerald"
+                isWedding={false}
+                showHeading={false}
+                showBrandLogo={tpl?.showBrandMark !== false}
+              />
             </div>
           </footer>
         );

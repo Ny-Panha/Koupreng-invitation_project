@@ -24,13 +24,15 @@ export default function MandatoryClosingSection({
   content = {},
   english = String(content?.languageMode).toLowerCase() === 'en',
   variant = 'default',
+  isWedding = true,
+  showBrandLogo = true,
+  showHeading = true,
   showApology = false,
   showCouple = false,
   showContactDetails = false,
   className = '',
 }) {
   const bilingual = ['both', 'bilingual'].includes(String(content?.languageMode).toLowerCase());
-  const isDemo = !content?.hasHostContent && !content?.slug;
   const heading = english
     ? (content.thankYouTitleEn || content.thankYouTitle || DEMO_CLOSING_CONTENT.thankYouTitleEn)
     : (content.thankYouTitle || 'សូមអរគុណ');
@@ -49,7 +51,11 @@ export default function MandatoryClosingSection({
   const coupleDisplay = [groom, bride].filter(Boolean).join(' & ');
   const date = (english && content.dateTextEn) || content.dateText;
 
-  const socialSource = content.socialLinks || content.contact || (isDemo ? DEMO_CLOSING_CONTENT.contact : {});
+  const rawSocials = content.socialLinks || content.contact || {};
+  const hasCustomSocials = ['telegram', 'tiktok', 'facebook', 'instagram'].some(
+    (platform) => Boolean(safeExternalUrl(rawSocials?.[platform]))
+  );
+  const socialSource = hasCustomSocials ? rawSocials : DEMO_CLOSING_CONTENT.contact;
   const phone = showContactDetails && typeof content.contact?.phone === 'string' && content.contact.phone.trim();
   const email = showContactDetails && typeof content.contact?.email === 'string' && content.contact.email.trim();
   const links = [
@@ -63,6 +69,11 @@ export default function MandatoryClosingSection({
 
   const rawYear = String(content.copyrightYear || eventToday().slice(0, 4) || new Date().getFullYear());
   const year = formatNumerals(rawYear, english ? 'latin' : 'khmer');
+  const brandDisabled = content.showBrandMark === false;
+  const customBrandMark = content.brandMark || content.brandMarkUrl || content.design?.brandMark;
+  const subtitle = isWedding
+    ? (english ? 'Koupreng · Digital Wedding Invitations' : 'គូព្រេង · សំបុត្រអញ្ជើញអាពាហ៍ពិពាហ៍បែបឌីជីថល')
+    : (english ? 'Koupreng · Digital Invitations' : 'គូព្រេង · សំបុត្រអញ្ជើញបែបឌីជីថល');
 
   return (
     <footer
@@ -71,7 +82,7 @@ export default function MandatoryClosingSection({
       data-tx-section="closing"
       data-section-key="closing"
       data-preview-section="closing"
-      aria-labelledby="kp-v10-closing-heading"
+      aria-labelledby={showHeading ? 'kp-v10-closing-heading' : undefined}
       lang={english ? 'en' : 'km'}
     >
       <div className="kp-v10-closing-frame">
@@ -84,15 +95,19 @@ export default function MandatoryClosingSection({
           </svg>
         </div>
 
-        <h2 id="kp-v10-closing-heading" className="kp-v10-closing-title">
-          {heading}
-        </h2>
+        {showHeading && (
+          <h2 id="kp-v10-closing-heading" className="kp-v10-closing-title">
+            {heading}
+          </h2>
+        )}
 
-        <div className="kp-v10-closing-brand">
-          <BrandLogo variant="invitation" />
-          {(content.brandMark || content.brandMarkUrl || content.design?.brandMark) &&
-            <InvitationBranding content={content} language={english ? 'en' : 'km'} />}
-        </div>
+        {(showBrandLogo || customBrandMark) && !brandDisabled && (
+          <div className="kp-v10-closing-brand">
+            {showBrandLogo && <BrandLogo variant="invitation" />}
+            {customBrandMark &&
+              <InvitationBranding content={content} language={english ? 'en' : 'km'} />}
+          </div>
+        )}
 
         {showCouple && (coupleDisplay || date) && (
           <div className="kp-v10-closing-couple">
@@ -101,11 +116,15 @@ export default function MandatoryClosingSection({
           </div>
         )}
 
-        <p className="kp-v10-closing-message">
-          {english ? messageEn : messageKm}
-        </p>
-        {bilingual && !english && messageEn && messageEn !== messageKm && (
-          <p className="kp-v10-closing-message-en" lang="en">{messageEn}</p>
+        {showHeading && (
+          <>
+            <p className="kp-v10-closing-message">
+              {english ? messageEn : messageKm}
+            </p>
+            {bilingual && !english && messageEn && messageEn !== messageKm && (
+              <p className="kp-v10-closing-message-en" lang="en">{messageEn}</p>
+            )}
+          </>
         )}
 
         {showApology && apologyText && (
@@ -128,7 +147,7 @@ export default function MandatoryClosingSection({
         )}
 
         <small className="kp-v10-closing-copyright">
-          © {year} {english ? 'Koupreng · Digital Wedding Invitations' : 'គូព្រេង · សំបុត្រអញ្ជើញអាពាហ៍ពិពាហ៍បែបឌីជីថល'}
+          © {year} {subtitle}
         </small>
       </div>
     </footer>

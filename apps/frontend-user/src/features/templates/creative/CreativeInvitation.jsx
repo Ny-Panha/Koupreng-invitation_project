@@ -22,7 +22,7 @@ import { BotanicalCouple, BotanicalEmblem, BotanicalGardenLife, BotanicalMusicBu
 import { BOTANICAL_CEREMONY_ART, BOTANICAL_CHAPTER_ART, BOTANICAL_GARDEN_SPRAYS, BOTANICAL_TITLE_KM } from "./botanicalArtwork";
 import { PalaceControls, PalaceCountdown, PalaceCoupleNames, PalaceDivider, PalaceFormalDate, PalaceMonogram, PalaceNavigation, PalaceOpenIcon, PalaceOpening, PalaceReadingFrame } from "./PinkPalaceScenes";
 import { buildV10WeddingDemoFields, DEMO_CLOSING_CONTENT, DEMO_DATES, DEMO_EVENT_MENU_V1, DEMO_GIFT_ACCOUNTS, DEMO_VENUE, DEMO_WISHES } from "../data/khmerWeddingDemoV10";
-import { MandatoryClosingSection, TemplateMemoriesSection, TemplateWishesSection } from "../shared/v10";
+import { MandatoryClosingSection, TemplateMemoriesSection, TemplateWishesSection, WishesScrollViewport, sortWishesLatestFirst } from "../shared/v10";
 import "./creative-invitation.css";
 import "../shared/invitation-canvas.css";
 import "./creative-fonts.css";
@@ -95,10 +95,11 @@ function botanicalDemo(locale) {
   };
 }
 
-const palaceWishes = DEMO_WISHES.map(w => ({
+const palaceWishes = sortWishesLatestFirst(DEMO_WISHES).map(w => ({
   id: w.id,
   en: [w.guestNameEn || w.guestName, w.messageEn || w.message],
   km: [w.guestName, w.message],
+  respondedAt: w.respondedAt,
 }));
 
 const PALACE_DEMO_MAP = {
@@ -363,12 +364,20 @@ function CreativeNode({ node, context }) {
     case "WISHES": body = (!palace || demo || children) && <>
       <h2>{text || copy("Guest wishes", "ពាក្យជូនពរ")}</h2>
       <p>{caption || copy("You can leave a private message with your RSVP.", "អ្នកអាចផ្ញើពាក្យជូនពរឯកជនជាមួយការបញ្ជាក់វត្តមាន។")}</p>
-      {palace && demo && <ul className="pp-demo-wishes" aria-label={copy("Example guest wishes", "គំរូពាក្យជូនពរពីភ្ញៀវ")}>
-        {palaceWishes.map(wish => {
-          const [name, message] = wish[english ? "en" : "km"];
-          return <li key={wish.id}><Heart size={16} aria-hidden="true" /><blockquote>{message}</blockquote><p>{name}</p></li>;
-        })}
-      </ul>}
+      {palace && demo && (
+        <WishesScrollViewport
+          items={palaceWishes}
+          visibleLimit={4}
+          as="ul"
+          listClassName="pp-demo-wishes"
+          ariaLabel={copy("Example guest wishes", "គំរូពាក្យជូនពរពីភ្ញៀវ")}
+          english={english}
+          renderItem={(wish) => {
+            const [name, message] = wish[english ? "en" : "km"];
+            return <li key={wish.id}><Heart size={16} aria-hidden="true" /><blockquote>{message}</blockquote><p>{name}</p></li>;
+          }}
+        />
+      )}
       {palace && context.rsvpId && <a className="ci-action" href={`#design-${context.rsvpId}`}>{localizedCreativeText(props, english, "label") || copy("RSVP and leave a wish", "បញ្ជាក់វត្តមាន និងជូនពរ")}</a>}
     </>; break;
     default: return null;

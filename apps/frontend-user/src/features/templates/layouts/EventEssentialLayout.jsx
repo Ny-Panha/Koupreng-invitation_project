@@ -3,7 +3,7 @@ import IllustratedMap from '../shared/IllustratedMap';
 import SaveTheDate from '../shared/SaveTheDate';
 import KhmerLunarDate from '../shared/KhmerLunarDate';
 import ProgramTimeline from '../shared/ProgramTimeline';
-import InvitationBranding from '../shared/InvitationBranding';
+import MandatoryClosingSection from '../shared/v10/MandatoryClosingSection';
 import { formatEventTime } from '../shared/eventDateTime';
 import { Link } from "react-router-dom";
 import { normalizeInvitationLanguage } from "@/shared/i18n/invitationLanguage";
@@ -48,7 +48,14 @@ export default function EventEssentialLayout({ tpl = {}, preview = false, backLi
       <InvitationMenuSection wedding={false} content={{ ...tpl, ...details }} english={isEnglish} />
       {children}
       {showActions && !preview && <Link to="/app/events/new">{copy("បង្កើតកម្មវិធី", "Create event")}</Link>}
-      <InvitationBranding content={{ ...tpl, ...details }} language={language} />
     </article>
+    <MandatoryClosingSection
+      content={{ ...tpl, ...details }}
+      english={isEnglish}
+      variant="default"
+      isWedding={false}
+      showHeading={false}
+      showBrandLogo={(details.showBrandMark ?? tpl.showBrandMark) !== false}
+    />
   </main>;
 }
