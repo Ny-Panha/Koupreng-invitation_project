@@ -1,5 +1,17 @@
 # Angkor Matcha Silk artwork and verification
 
+## Cinematic rebuild
+
+`IMG_0900.MP4` was reviewed as 88 one-second frames. The cover occupies seconds 0–4. A light dissolve introduces fully closed silk at 5 seconds. The panels gather toward the sides at 6–9 seconds, then the portrait and Save the Date hold at about 10–13 seconds. By seconds 14–17 the portrait dissolves into a dim photographic reading surface. The formal invitation and welcome lead to the venue at about 24 seconds, the two-day programme at 27–31 seconds, and the gallery at 32–69 seconds. The countdown appears at 71–72 seconds, followed by the QR ticket, RSVP, wishes and closing through second 87. The new design uses these interaction beats with the supplied photography, warm olive silk and original raster artwork.
+
+V79 registers the rebuilt version. The agenda, welcome, RSVP, wishes and other detail sections share a single photographic backdrop. The real couple’s source media and the supplied transcription are available in the owner draft and the opt-in loopback demo. The local demo preserves the printed English ordinal and bracketed Khmer omission marker. The development-only media bridge reads from `KOUPRENG_MATCHA_LOCAL_DEMO_DIR` when bound to localhost. The production catalog displays an original stationery cover with neutral sample data. Approved guest tickets continue to use the existing permission-gated QR flow. The printed map is shown without an inferred directions URL.
+
+The rebuilt artwork collection uses 23 new WebP assets. The matching 3840-pixel-long-edge masters are exported from the generated material artwork and saved outside Git. The browser serves responsive derivatives. The real H.264 film is 33.50 seconds with zero audio streams. Its mobile derivative is 720 × 1280, sourced from the original 1080 × 1920 recording. The reduced-motion setting skips the curtain sequence and opens directly onto the details.
+
+The rebuilt version passed six Playwright checks across Chromium, WebKit and Firefox and fit all 17 tested widths from 320 through 2560 CSS pixels. Four focused Vitest files passed 37 tests and four backend suites passed 28 tests. The final Playwright run followed an initial Chromium startup timeout. Both production builds passed. A Rolldown memory error during the parallel Admin build cleared when rerun with two worker threads. The live MySQL and API walkthrough verified V79, version pinning, personalized access, RSVP, moderated wishes and the authorized ticket QR. A private-browser check verified the 12 ceremony rows, exact Khmer omission marker, lazy loading and muted inline playback. Physical-device and in-app browser performance remain unverified.
+
+### Earlier implementation record
+
 The feature ships a reusable premium wedding design and a fictional marketplace demo. The organizer’s real wedding is an unpublished local draft. Its source media, content checklist, generated personal lettering and credentials are outside Git.
 
 ## Artwork, sources and rights

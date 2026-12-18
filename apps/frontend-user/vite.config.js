@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import process from 'node:process'
 import { createReadStream, existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { kouprengPwaPlugin } from './src/shared/pwa/viteServiceWorkerPlugin.mjs'
 
@@ -31,6 +32,33 @@ function localGiftPreview() {
       })
     },
   }
+}
+
+function localMatchaWeddingPreview() {
+  const directory = process.env.KOUPRENG_MATCHA_LOCAL_DEMO_DIR;
+  if (!directory) return null;
+  const files = /^(config\.json|film\.mp4|film-poster\.webp|catalog\.webp|map\.webp|(?:cover|reveal|reading)(?:-mobile)?\.webp|photo-[1-8]\.webp)$/;
+  const serve = (req, res, file, next) => {
+    const host = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host || '');
+    const client = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
+    const asset = files.test(file) ? join(directory, file) : null;
+    if (!host || !client || req.method !== 'GET' || req.headers['sec-fetch-site'] !== 'same-origin' || !asset || !existsSync(asset)) {
+      if (next) return next();
+      res.statusCode = 404;
+      return res.end();
+    }
+    res.setHeader('Content-Type', file.endsWith('.json') ? 'application/json; charset=utf-8' : file.endsWith('.mp4') ? 'video/mp4' : 'image/webp');
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    createReadStream(asset).on('error', () => res.destroy()).pipe(res);
+  };
+  return {
+    name: 'koupreng-local-matcha-wedding-preview', apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__local-demo/matcha', (req, res) => serve(req, res, (req.url || '').replace(/^\//, '')));
+      server.middlewares.use('/templates/angkor-matcha-silk/cinematic-catalog.webp', (req, res, next) => serve(req, res, 'catalog.webp', next));
+    },
+  };
 }
 
 function directRoutePreload() {
@@ -137,6 +165,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       dynamicOgMetaPlugin(),
       localGiftPreview(),
+      localMatchaWeddingPreview(),
       mode !== 'telegram' && directRoutePreload(),
       kouprengPwaPlugin({
         appId: 'user',

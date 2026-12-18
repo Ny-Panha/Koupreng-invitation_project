@@ -3,22 +3,22 @@
   "rendererMode": "creative",
   "navigation": true,
   "theme": {
-    "background": "#faf5e8",
-    "color": "#29331f",
-    "accent": "#765526",
+    "background": "#35452B",
+    "color": "#FAF5E8",
+    "accent": "#C8A35B",
     "font": "noto-serif-khmer"
   },
   "opening": {
     "enabled": true,
     "style": "matcha-silk",
-    "duration": 4000,
+    "duration": 10500,
     "title": "Wedding invitation",
     "titleKm": "សិរីមង្គលអាពាហ៍ពិពាហ៍",
     "label": "Open invitation",
     "labelKm": "បើកសំបុត្រអញ្ជើញ",
     "reducedMotionFallback": "instant",
-    "artwork": "/templates/angkor-matcha-silk/paper.webp",
-    "gateArtwork": "/templates/angkor-matcha-silk/curtain.webp",
+    "artwork": "/templates/angkor-matcha-silk/cinematic-paper.webp",
+    "gateArtwork": "/templates/angkor-matcha-silk/cinematic-curtain-left.webp",
     "audioOnOpen": true
   },
   "host": { "font": true, "accent": true, "motion": true, "visibility": true },

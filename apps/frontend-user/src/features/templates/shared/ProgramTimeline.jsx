@@ -55,7 +55,7 @@ function PalaceAgendaRoad({ children }) {
   </div>;
 }
 
-export default function ProgramTimeline({ content = {}, english = String(content.languageMode).toLowerCase() === 'en', days: suppliedDays, idPrefix, naturalTime = false, ceremonyArt, appearance, dayPicker = false, showDetails = dayPicker }) {
+export default function ProgramTimeline({ content = {}, english = String(content.languageMode).toLowerCase() === 'en', days: suppliedDays, idPrefix, naturalTime = false, ceremonyArt, appearance, dayPicker = false, showDetails = dayPicker, printedCopy = false }) {
   const numerals = content.saveTheDate?.numerals || (english ? 'latin' : 'khmer');
   const bilingual = ['both', 'bilingual'].includes(String(content.languageMode).toLowerCase());
   const [selectedDay, setSelectedDay] = useState(1);
@@ -77,11 +77,11 @@ export default function ProgramTimeline({ content = {}, english = String(content
     {!days.length && <p>{english ? 'No ceremonies are scheduled for this day.' : 'មិនទាន់មានកាលវិភាគសម្រាប់ថ្ងៃនេះទេ។'}</p>}
     {days.map((day, index) => <div className="kp-program-day" key={day.id} id={idPrefix ? programDayAnchor(idPrefix, day.id) : undefined} tabIndex={idPrefix ? -1 : undefined}>
     <h3 className="kp-program-day-title">{!(style === 'gold-curve' && day.resolvedDate && !day.title && !(english ? day.titleEn : day.titleKm)) && programDayHeading(day, index, english, value => formatNumerals(value, numerals))}
-      {day.resolvedDate && <time dateTime={day.resolvedDate}>{formatEventDate(day.resolvedDate, english, numerals, { weekday: 'long' })}</time>}
+      {day.resolvedDate && !(printedCopy && !english && day.titleKm) && <time dateTime={day.resolvedDate}>{formatEventDate(day.resolvedDate, english, numerals, { weekday: 'long' })}</time>}
       {bilingual && !english && day.titleEn && <span lang="en">{day.titleEn}</span>}
     </h3>
     <Timeline className="kp-timeline">{day.items.filter(item => item.enabled !== false).map((item, rowIndex) => {
-      const timeLabel = <span className="kp-timeline-time"><span>{time(item.time || '')}</span>{item.endTime && <><span aria-hidden="true">–</span><span>{time(item.endTime)}</span></>}{!dayPicker && item.period && <small>{PROGRAM_PERIODS[item.period]?.[english ? 1 : 0] || item.period}</small>}</span>;
+      const timeLabel = <span className="kp-timeline-time"><span>{(printedCopy && !english && item.timeLabelKm) || time(item.time || '')}</span>{item.endTime && <><span aria-hidden="true">–</span><span>{time(item.endTime)}</span></>}{!dayPicker && item.period && <small>{PROGRAM_PERIODS[item.period]?.[english ? 1 : 0] || item.period}</small>}</span>;
       const description = english ? item.descriptionEn || item.description : item.descriptionKm || item.description || item.desc;
       const location = english ? item.locationEn || item.location : item.locationKm || item.location;
       const image = dayPicker ? safeIntroMedia(item.imageUrl) : '';

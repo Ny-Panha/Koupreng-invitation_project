@@ -108,8 +108,9 @@ function OpeningSettings({ document, update, assets, contract, preview, scrub, s
     {opening.enabled && <>
       <label>{copy("Opening style", "រចនាប័ទ្មបើក")}<select value={opening.style || "envelope"} onChange={event => {
         const style = event.target.value;
+        const maximum = style === "botanical-cinematic" ? 30000 : style === "matcha-silk" ? 15000 : 8000;
         update(current => ({ ...current, opening: { ...current.opening, style,
-          ...(style !== "botanical-cinematic" && current.opening.duration > 8000 ? { duration: 8000 } : {}) } }));
+          ...(current.opening.duration > maximum ? { duration: maximum } : {}) } }));
       }}>
         {contract.openingStyles.map(style => <option key={style} value={style}>{optionLabel(style, copy)}</option>)}
       </select></label>
@@ -136,8 +137,8 @@ function OpeningSettings({ document, update, assets, contract, preview, scrub, s
         <label key={key}>{copy(en, km)}<input maxLength={240} value={opening[key] || ""}
           placeholder={gate && key === "titleKm" ? "សិរីសួស្ដី" : undefined} onChange={event => set(key, event.target.value || undefined)} /></label>)}
       {gate && <p>{copy("The invitation displays the event name below the greeting.", "ធៀបអញ្ជើញបង្ហាញឈ្មោះកម្មវិធីក្រោមពាក្យស្វាគមន៍។")}</p>}
-      <label>{copy("Opening duration (ms)", "រយៈពេលបើក (ms)")}<input type="number" min={0} max={botanical ? 30000 : 8000} step={50}
-        value={opening.duration ?? (botanical ? 4300 : palace ? 8000 : gate ? 1100 : 900)} onChange={event => event.target.validity.valid && event.target.value && set("duration", event.target.valueAsNumber)} /></label>
+      <label>{copy("Opening duration (ms)", "រយៈពេលបើក (ms)")}<input type="number" min={0} max={botanical ? 30000 : opening.style === "matcha-silk" ? 15000 : 8000} step={50}
+        value={opening.duration ?? (botanical ? 4300 : opening.style === "matcha-silk" ? 10500 : palace ? 8000 : gate ? 1100 : 900)} onChange={event => event.target.validity.valid && event.target.value && set("duration", event.target.valueAsNumber)} /></label>
       <label>{copy("Start delay (ms)", "ពន្យារពេលចាប់ផ្តើម (ms)")}<input type="number" min={0} max={4000} step={50}
         value={opening.delay ?? ""} onChange={event => {
           if (!event.target.value) set("delay", undefined);

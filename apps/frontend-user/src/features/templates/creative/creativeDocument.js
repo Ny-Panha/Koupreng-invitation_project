@@ -105,6 +105,13 @@ export function readCreativeDocument(source, { draft = false } = {}) {
   } catch {
     return null;
   }
+    if (isMatchaPresentation(document) && document.opening.artwork === "/templates/angkor-matcha-silk/paper.webp") {
+      document = { ...document, opening: { ...document.opening,
+        artwork: "/templates/angkor-matcha-silk/cinematic-paper.webp",
+        ...(document.opening.gateArtwork === "/templates/angkor-matcha-silk/curtain.webp" && { gateArtwork: "/templates/angkor-matcha-silk/cinematic-curtain-left.webp" }),
+        ...(document.opening.duration === 4000 && { duration: 10500 }),
+      } };
+    }
   if (!fields(document, ["schemaVersion", "rendererMode", "theme", "components", "opening", "host", "navigation", "nativeRenderer", "nativeVisibility", "experience"]) ||
       document.schemaVersion !== contract.schemaVersion || document.rendererMode !== contract.rendererMode ||
       !fields(document.theme, ["background", "color", "accent", "font"]) ||
@@ -134,7 +141,8 @@ export function readCreativeDocument(source, { draft = false } = {}) {
       !Object.values(document.nativeVisibility).every(value => typeof value === "boolean"))) return null;
   if (document.opening !== undefined && (!fields(document.opening, Object.keys(openingRules)) ||
       !Object.entries(document.opening).every(([key, value]) => valid(value,
-        key === "duration" && document.opening.style === "botanical-cinematic" ? [0, 30000] : openingRules[key])))) return null;
+        key === "duration" && document.opening.style === "botanical-cinematic" ? [0, 30000] :
+          key === "duration" && document.opening.style === "matcha-silk" ? [0, 15000] : openingRules[key])))) return null;
   if (document.host !== undefined && (!fields(document.host, contract.hostPermissions) ||
       !Object.values(document.host).every(value => typeof value === "boolean"))) return null;
 

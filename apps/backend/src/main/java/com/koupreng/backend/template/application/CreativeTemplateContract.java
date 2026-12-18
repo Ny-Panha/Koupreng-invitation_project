@@ -127,7 +127,11 @@ public final class CreativeTemplateContract {
                 String path = "opening." + entry.getKey();
                 JsonNode value = entry.getValue();
                 switch (entry.getKey()) {
-                    case "duration" -> number(value, 0, "botanical-cinematic".equals(opening.path("style").asText()) ? 30000 : 8000, path);
+                    case "duration" -> number(value, 0, switch (opening.path("style").asText()) {
+                        case "botanical-cinematic" -> 30000;
+                        case "matcha-silk" -> 15000;
+                        default -> 8000;
+                    }, path);
                     case "delay" -> number(value, 0, 4000, path);
                     case "stagger" -> number(value, 0, 1000, path);
                     case "easing" -> option(value, CONTRACT.path("openingEasings"), path);

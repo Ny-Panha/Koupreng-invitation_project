@@ -1,17 +1,17 @@
 export const MATCHA_MEDIA = "/templates/angkor-matcha-silk";
 export const MATCHA_CEREMONIES = {
-  offerings: MATCHA_MEDIA + "/offerings.webp",
-  offering: MATCHA_MEDIA + "/offerings.webp",
-  gathering: MATCHA_MEDIA + "/ceremony-procession.webp",
-  blessing: MATCHA_MEDIA + "/blessing.webp",
-  calendar: MATCHA_MEDIA + "/name-flourish.webp",
-  areca: MATCHA_MEDIA + "/ceremony-areca.webp",
-  procession: MATCHA_MEDIA + "/ceremony-procession.webp",
-  rings: MATCHA_MEDIA + "/ceremony-rings.webp",
-  hair: MATCHA_MEDIA + "/ceremony-hair.webp",
-  union: MATCHA_MEDIA + "/ceremony-union.webp",
-  meal: MATCHA_MEDIA + "/ceremony-meal.webp",
-  reception: MATCHA_MEDIA + "/ceremony-meal.webp",
+  offerings: MATCHA_MEDIA + "/cinematic-ritual-offering.webp",
+  offering: MATCHA_MEDIA + "/cinematic-ritual-offering.webp",
+  gathering: MATCHA_MEDIA + "/cinematic-ritual-procession.webp",
+  blessing: MATCHA_MEDIA + "/cinematic-ritual-blessing.webp",
+  calendar: MATCHA_MEDIA + "/cinematic-crest.webp",
+  areca: MATCHA_MEDIA + "/cinematic-ritual-areca.webp",
+  procession: MATCHA_MEDIA + "/cinematic-ritual-procession.webp",
+  rings: MATCHA_MEDIA + "/cinematic-ritual-rings.webp",
+  hair: MATCHA_MEDIA + "/cinematic-ritual-hair.webp",
+  union: MATCHA_MEDIA + "/cinematic-ritual-union.webp",
+  meal: MATCHA_MEDIA + "/cinematic-ritual-meal.webp",
+  reception: MATCHA_MEDIA + "/cinematic-ritual-reception.webp",
 };
 
 const couples = {
@@ -25,21 +25,21 @@ const couples = {
 
 const entry = (id, time, iconKey, titleKm, titleEn) => ({ id, time, iconKey, titleKm, titleEn, enabled: true });
 
-export function matchaDemo(english) {
+export function matchaDemo(english, localWedding) {
+  if (localWedding?.common && localWedding.locales?.[english ? "en" : "km"]) {
+    return { ...localWedding.common, ...localWedding.locales[english ? "en" : "km"], languageMode: english ? "EN" : "KH" };
+  }
   return {
     ...couples[english ? "en" : "km"],
     languageMode: english ? "EN" : "KH",
     eventDate: "2027-02-12",
     eventTime: "16:00",
     eventTimezone: "Asia/Phnom_Penh",
-    coverImage: MATCHA_MEDIA + "/demo-hero.webp",
+    coverImage: "",
     storyText: english ? "The couple brought their families together for a weekend of blessings, music and shared meals."
       : "គូស្វាមីភរិយាបានអញ្ជើញក្រុមគ្រួសារទាំងពីរមកជួបជុំគ្នាសម្រាប់ពិធីជូនពរ តន្ត្រី និងការពិសាអាហាររួមគ្នា។",
     googleMapUrl: "https://www.google.com/maps/search/?api=1&query=Angkor%20Botanical%20Garden%20Siem%20Reap",
-    gallery: [
-      { src: MATCHA_MEDIA + "/demo-hero.webp", alt: english ? "Dara and Maly at Angkor at dawn" : "ដារ៉ា និង មាលី នៅអង្គរពេលព្រឹក" },
-      { src: MATCHA_MEDIA + "/demo-sunset.webp", alt: english ? "The couple by the water at sunset" : "គូស្វាមីភរិយានៅមាត់ទឹកពេលថ្ងៃលិច" },
-    ],
+    gallery: [],
     programDays: [
       { id: "first", day: 1, date: "2027-02-11", titleKm: "ពិធីសូត្រមន្ត", titleEn: "The blessing",
         items: [entry("offering", "15:00", "offerings", "ពិធីសែនក្រុងពាលី", "Krong Pali offering ceremony"),

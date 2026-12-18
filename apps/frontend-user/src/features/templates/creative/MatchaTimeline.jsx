@@ -9,20 +9,32 @@ export default function MatchaTimeline({ scope, duration, seek, editor, onFinish
     if (!root) return;
     const t = duration / 1000;
     const timeline = gsap.timeline({ paused: editor && Number.isFinite(seek), onComplete: editor ? undefined : onFinish });
-    const seal = root.querySelector(".ams-seal");
     const stationery = root.querySelector(".ams-stationery");
     const curtains = root.querySelector(".ams-curtains");
+    const left = root.querySelector(".ams-curtain-left");
+    const right = root.querySelector(".ams-curtain-right");
+    const full = "polygon(0 0, 100% 0, 100% 25%, 100% 55%, 100% 80%, 100% 100%, 0 100%)";
+    const gathered = "polygon(0 0, 72% 0, 48% 25%, 11% 55%, 29% 80%, 42% 100%, 0 100%)";
+    const rightFull = "polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 80%, 0 55%, 0 25%)";
+    const rightGathered = "polygon(28% 0, 100% 0, 100% 100%, 58% 100%, 71% 80%, 89% 55%, 52% 25%)";
     timeline
-      .set([seal, stationery, curtains], { willChange: "transform, opacity" }, 0)
-      .to(seal, { y: -115, x: 29, scale: 1.18, rotation: -21, duration: t * .21, ease: "power2.out" }, 0)
-      .to(seal, { y: -215, x: 111, scale: .62, opacity: 0, duration: t * .18, ease: "power2.inOut" }, t * .16)
-      .to(stationery, { opacity: 0, scale: .97, duration: t * .21, ease: "power2.inOut" }, t * .13)
-      .fromTo(".ams-curtain-left", { xPercent: 0 }, { xPercent: -107, skewY: -5, duration: t * .48, ease: "power3.inOut" }, t * .29)
-      .fromTo(".ams-curtain-right", { xPercent: 0 }, { xPercent: 107, skewY: 5, duration: t * .48, ease: "power3.inOut" }, t * .29)
-      .to(".ams-valance", { yPercent: -102, duration: t * .39, ease: "power2.inOut" }, t * .48)
-      .fromTo(".ams-opening-photo", { scale: 1.07 }, { scale: 1.01, duration: t * .7, ease: "sine.out" }, t * .28)
-      .fromTo(".ams-reveal-wording", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: t * .2, ease: "power2.out" }, t * .76)
-      .set([seal, stationery, curtains], { clearProps: "willChange" }, t);
+      .set([stationery, curtains], { willChange: "transform, opacity" }, 0)
+      .set([left, right], { willChange: "clip-path, transform" }, 0)
+      .set(".ams-light-bloom", { opacity: 0 }, 0)
+      .set([".ams-drape-left", ".ams-drape-right"], { opacity: 0 }, 0)
+      .fromTo(".ams-light-bloom", { opacity: 0 }, { opacity: .45, duration: t * .055, ease: "sine.out" }, 0)
+      .to(stationery, { opacity: 0, scale: 1.015, duration: t * .09, ease: "sine.inOut" }, t * .035)
+      .to(".ams-light-bloom", { opacity: 0, duration: t * .09, ease: "sine.out" }, t * .055)
+      .fromTo(left, { clipPath: full, xPercent: 0 }, { clipPath: gathered, xPercent: -7, duration: t * .32, ease: "sine.inOut" }, t * .14)
+      .fromTo(right, { clipPath: rightFull, xPercent: 0 }, { clipPath: rightGathered, xPercent: 7, duration: t * .32, ease: "sine.inOut" }, t * .14)
+      .to([".ams-drape-left", ".ams-drape-right"], { opacity: 1, duration: t * .14, ease: "sine.inOut" }, t * .31)
+      .to([left, right], { opacity: 0, duration: t * .16, ease: "sine.inOut" }, t * .32)
+      .fromTo(".ams-reveal-wording", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: t * .18, ease: "power2.out" }, t * .30)
+      .fromTo(".ams-opening-photo", { scale: 1.045 }, { scale: 1, duration: t * .57, ease: "sine.out" }, t * .25)
+      .to([".ams-drape-left", ".ams-drape-right", ".ams-valance"], { opacity: 0, duration: t * .17, ease: "sine.inOut" }, t * .48)
+      .to(".ams-reveal-frame", { opacity: 1, duration: t * .15, ease: "sine.out" }, t * .47)
+      .to([".ams-opening-photo", ".ams-reveal-wording"], { opacity: 0, duration: t * .17, ease: "sine.inOut" }, t * .83)
+      .set([stationery, curtains, left, right], { clearProps: "willChange" }, t);
     if (editor && Number.isFinite(seek)) timeline.time(Math.min(t, Math.max(0, seek / 1000)));
     const syncVisibility = () => { if (!editor) timeline.paused(document.hidden); };
     document.addEventListener("visibilitychange", syncVisibility);

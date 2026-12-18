@@ -9,7 +9,7 @@ const widths = [320, 360, 375, 390, 393, 414, 428, 430, 440, 600, 768, 820, 1024
 const demo = `${origin}/templates/angkor-matcha-silk/demo`;
 const wcag = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 
-test.skip(!origin, "Set MATCHA_TEST_ORIGIN to a local Koupreng stack migrated through V78");
+test.skip(!origin, "Set MATCHA_TEST_ORIGIN to a local Koupreng stack migrated through V79");
 
 async function capture(page, file) {
   if (!evidence) return;
@@ -27,8 +27,9 @@ test("discovers the active premium design and opens, skips and replays the invit
   const invitation = page.locator("[data-matcha]");
   const cover = invitation.locator(".ams-opening");
   const open = cover.locator(".ci-open");
-  await expect(open).toBeVisible();
-  await expect(cover.getByRole("heading")).toContainText(/Dara|ដារ៉ា/);
+  await expect(open).toBeVisible({ timeout: 15_000 });
+  await expect(cover.locator(".ams-sealed-portrait")).toBeVisible();
+  await expect(cover.getByRole("heading")).toContainText(/Chakvik|ចវិ/);
   await expect.poll(() => cover.locator(".ams-seal").evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
   await expect.poll(() => cover.locator(".ams-name-flourish").evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
   await capture(page, "cover-428");
@@ -39,13 +40,14 @@ test("discovers the active premium design and opens, skips and replays the invit
   await expect.poll(() => invitation.locator(".ams-valance").evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
   await expect.poll(() => invitation.locator(".ams-curtain-left").evaluate(panel => getComputedStyle(panel).transform), { timeout: 3_100 })
     .not.toBe("none");
-  await expect(invitation.locator(".ci-focus")).toBeFocused({ timeout: 7_000 });
-  await expect(invitation.locator(".ams-hero")).toBeVisible();
+  await expect.poll(() => invitation.locator(".ams-reveal-wording").evaluate(node => Number(getComputedStyle(node).opacity)), { timeout: 7_000 }).toBeGreaterThan(.85);
   await capture(page, "reveal-428");
+  await expect(invitation.locator(".ci-focus")).toBeFocused({ timeout: 12_000 });
+  await expect(invitation.locator(".ams-reading-content")).toBeVisible();
   await invitation.locator(".ci-replay").click();
   await expect(open).toBeFocused();
   await invitation.locator(".ams-open-skip").press("Enter");
-  await expect(invitation.locator(".ams-hero")).toBeVisible();
+  await expect(invitation.locator(".ams-reading-content")).toBeVisible();
   await expect(cover).toHaveCount(0);
 });
 
@@ -55,6 +57,7 @@ test("renders both languages with reduced motion and fits every requested width"
   await page.goto(demo);
   const invitation = page.locator("[data-matcha]");
   const cover = invitation.locator(".ams-opening");
+  await expect(cover.locator(".ams-sealed-portrait")).toBeVisible();
   const locale = invitation.locator(".ams-locale");
   await expect(locale).toBeVisible();
   if (await invitation.getAttribute("lang") !== "km") await locale.click();
@@ -67,13 +70,19 @@ test("renders both languages with reduced motion and fits every requested width"
   await capture(page, "khmer-cover-428");
   await cover.locator(".ci-open").press("Enter");
   await expect(invitation.locator(".ams-curtains")).toHaveCount(0);
-  await expect(invitation.locator(".ams-save h2")).toHaveText("សូមរក្សាទុកកាលបរិច្ឆេទ");
+  await expect(invitation.locator(".ams-countdown-scene h2")).toHaveText("សូមរក្សាទុកកាលបរិច្ឆេទ");
   const formal = invitation.locator("#design-matcha-formal");
   await formal.scrollIntoViewIfNeeded();
+  await expect(invitation.locator(".ams-reading-backdrop")).toHaveCount(1);
+  await expect(formal).toHaveCSS("background-image", "none");
+  await expect(invitation.locator("#design-matcha-program")).toHaveCSS("background-image", "none");
+  await expect(invitation.locator("#design-matcha-rsvp")).toHaveCSS("background-image", "none");
   await capture(page, "khmer-formal-428");
   await locale.click();
   await expect(invitation).toHaveAttribute("lang", "en");
-  await expect(invitation.locator(".ams-save h2")).toHaveText("Save the Date");
+  await expect(invitation.locator(".ams-countdown-scene h2")).toHaveText("Save the Date");
+  await expect(formal).toContainText("12ND FEBRUARY 2027");
+  await expect(invitation.locator(".ams-welcome")).toBeVisible();
   await expect(invitation.locator(".kp-program-day")).toHaveCount(2);
   await expect(invitation.locator(".kp-timeline [data-program-item-id]")).toHaveCount(12);
   await expect(invitation.locator(".kp-timeline .kp-ceremony-art")).toHaveCount(12);
@@ -91,13 +100,13 @@ test("renders both languages with reduced motion and fits every requested width"
   await countdown.scrollIntoViewIfNeeded();
   await capture(page, "tablet-820");
   await page.setViewportSize({ width: 1440, height: 900 });
-  await invitation.locator(".ams-hero").scrollIntoViewIfNeeded();
+  await formal.scrollIntoViewIfNeeded();
   await capture(page, "desktop-1440");
   const firstPhoto = invitation.locator(".ams-gallery button").first();
   await firstPhoto.click();
   await expect(page.getByRole("dialog", { name: /Photo gallery/ })).toBeVisible();
   await page.keyboard.press("ArrowRight");
-  await expect(page.getByText("2 / 2")).toBeVisible();
+  await expect(page.getByText("2 / 8")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(firstPhoto).toBeFocused();
 });

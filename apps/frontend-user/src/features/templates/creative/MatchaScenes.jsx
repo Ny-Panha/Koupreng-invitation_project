@@ -7,14 +7,30 @@ import { MATCHA_MEDIA } from "./matchaDemo";
 import "./matcha-silk.css";
 
 const MatchaTimeline = lazy(() => import("./MatchaTimeline").catch(() => ({ default: () => null })));
-const asset = name => MATCHA_MEDIA + "/" + name + ".webp";
+const asset = name => MATCHA_MEDIA + "/cinematic-" + name + ".webp";
 const photos = content => (content.gallery || []).map(item => safeIntroMedia(typeof item === "string" ? item : item?.src || item?.url)).filter(Boolean);
 const focal = value => Number.isFinite(Number(value)) ? Math.min(100, Math.max(0, Number(value))) : 50;
 const date = (content, english) => formatEventDate(content.eventDate, english, undefined, { weekday: "long" });
 
 export function MatchaCorners() {
-  return <div className="ams-corners" aria-hidden="true">{[0, 1, 2, 3].map(corner =>
-    <img key={corner} src={asset("corner")} alt="" draggable={false} />)}</div>;
+  return <div className="ams-corners" aria-hidden="true"><img src={asset("frame")} alt="" draggable={false} /></div>;
+}
+
+function MatchaPortrait({ src, mobile, className, alt = "", eager = false }) {
+  if (!src) return null;
+  return <picture>{mobile && <source media="(max-width: 600px)" srcSet={mobile} />}
+    <img className={className} src={src} alt={alt} fetchPriority={eager ? "high" : undefined}
+      loading={eager ? "eager" : "lazy"} onError={event => { event.currentTarget.hidden = true; }} /></picture>;
+}
+
+export function MatchaReadingBackdrop({ content }) {
+  const photo = safeIntroMedia(content.backgroundImage) || photos(content).at(-1) || safeIntroMedia(content.coverImage);
+  return <>
+    <div className="ams-reading-backdrop" aria-hidden="true"><div className="ams-reading-surface">
+      <MatchaPortrait src={photo} mobile={safeIntroMedia(content.backgroundImageMobile)} className="ams-reading-photo" />
+    </div></div>
+    <div className="ams-reading-frame" aria-hidden="true"><MatchaCorners /></div>
+  </>;
 }
 
 export function MatchaNames({ content, english, as: Tag = "p", short = false, artwork = false }) {
@@ -33,7 +49,7 @@ export function MatchaNames({ content, english, as: Tag = "p", short = false, ar
       </span>}
       <span className="ams-name-glyphs">{bride}</span>
     </span>
-    {artwork && <img className="ams-name-flourish" src={asset("name-flourish")} alt="" />}
+    {artwork && <img className="ams-name-flourish" src={asset("flourish")} alt="" />}
   </Tag>;
 }
 
@@ -43,12 +59,12 @@ export function MatchaMonogram({ content, english }) {
   return <div className="ams-authored-monogram">
     <img src={asset("hearts")} alt="" className="ams-monogram-hearts" />
     <span className="ams-foil-glyphs">{text}</span>
-    <img className="ams-monogram-flourish" src={asset("name-flourish")} alt="" />
+    <img className="ams-monogram-flourish" src={asset("flourish")} alt="" />
   </div>;
 }
 
-export function MatchaTitle({ text, as: Tag = "h2", className = "" }) {
-  return <Tag className={`ams-foil-title ${className}`}>
+export function MatchaTitle({ text, as: Tag = "h2", className = "", id }) {
+  return <Tag id={id} className={`ams-foil-title ${className}`}>
     <span aria-hidden="true" className="ams-title-ornament" />
     <span className="ams-foil-glyphs">{text}</span>
     <span aria-hidden="true" className="ams-title-ornament" />
@@ -60,35 +76,43 @@ export function MatchaOpening({ opening, content, english, copy, phase, duration
   const sequence = phase === "sequence";
   const guest = content.guest?.guestName || content.guestName || (preview ? copy("Dear Guest", "ភ្ញៀវកិត្តិយស") : "");
   const photo = safeIntroMedia(content.coverImage) || photos(content)[0];
-  const silk = safeCreativeAsset(opening.gateArtwork) || asset("curtain");
-  const paper = safeCreativeAsset(opening.artwork);
+  const reveal = safeIntroMedia(content.couplePhoto) || photo;
+  const silk = safeCreativeAsset(opening.gateArtwork) || asset("curtain-left");
+  const paper = safeCreativeAsset(opening.artwork) || asset("paper");
   return <div className="ams-opening" ref={scope} data-sequence={sequence || undefined} data-portrait-cover={Boolean(photo) || undefined}>
     {sequence && <>
-      {photo && <img className="ams-opening-photo" src={photo} alt="" fetchPriority="high" />}
-      <div className="ams-reveal-wording" aria-hidden="true">{copy("Our Wedding", "សិរីមង្គលអាពាហ៍ពិពាហ៍")}</div>
+      <MatchaPortrait src={reveal} mobile={safeIntroMedia(content.couplePhotoMobile)} className="ams-opening-photo" eager />
+      <div className="ams-reveal-wording" aria-hidden="true">
+        <MatchaNames content={content} english={english} short artwork />
+        <MatchaTitle as="p" className="ams-reveal-date" text={copy("Save the Date", "សូមរក្សាទុកកាលបរិច្ឆេទ")} />
+        {content.eventDate && <time dateTime={content.eventDate}>{date(content, english)}</time>}
+      </div>
+      <div className="ams-reveal-frame"><MatchaCorners /></div>
       <div className="ams-curtains" aria-hidden="true">
         <div className="ams-curtain-left"><img src={silk} alt="" /></div>
-        <div className="ams-curtain-right"><img src={silk} alt="" /></div>
+        <div className="ams-curtain-right"><img src={asset("curtain-right")} alt="" /></div>
+        <img className="ams-drape-left" src={asset("drape")} alt="" />
+        <img className="ams-drape-right" src={asset("drape")} alt="" />
         <img className="ams-valance" src={asset("valance")} alt="" />
       </div>
+      <div className="ams-light-bloom" aria-hidden="true" />
     </>}
     <div className="ams-stationery" aria-hidden={sequence || undefined} inert={sequence || undefined}
       style={{ "--ams-stationery": paper ? `url("${encodeURI(paper)}")` : undefined }}>
       <MatchaCorners />
       <div className="ams-flap" aria-hidden="true" />
-      {photo && <img className="ams-sealed-portrait" src={photo}
-        alt="" fetchPriority="high" />}
+      <MatchaPortrait src={photo} mobile={safeIntroMedia(content.coverImageMobile)} className="ams-sealed-portrait" eager />
       <div className="ams-print">
         <div className="ams-print-heading">
           <MatchaTitle as="p" className="ams-ceremonial"
-            text={localizedCreativeText(opening, english, "title") || copy("Wedding Invitation", "សិរីមង្គលអាពាហ៍ពិពាហ៍")} />
+            text={content.matchaWording?.coverTitle || localizedCreativeText(opening, english, "title") || copy("Wedding Invitation", "សិរីមង្គលអាពាហ៍ពិពាហ៍")} />
           <MatchaNames content={content} english={english} as="h1" short artwork />
-          {content.eventDate && <time dateTime={content.eventDate}>{date(content, english)}</time>}
         </div>
         <div className="ams-print-actions">
-          <div className="ams-seal-place" aria-hidden="true"><img className="ams-seal" src={asset("butterfly")} alt="" fetchPriority="high" /></div>
-          {guest && <p className="ams-guest">{guest}</p>}
+          <div className="ams-seal-place" aria-hidden="true"><img className="ams-seal" src={asset("butterfly-side")} alt="" /></div>
+          {guest && <><p className="ams-guest-invitation">{copy("Cordially invited", "សូមគោរពអញ្ជើញ")}</p><p className="ams-guest">{guest}</p></>}
           {action}
+          {content.matchaWording?.coverDetails && <p className="ams-cover-details">{content.matchaWording.coverDetails}</p>}
         </div>
       </div>
     </div>
@@ -96,7 +120,7 @@ export function MatchaOpening({ opening, content, english, copy, phase, duration
   </div>;
 }
 
-function MatchaVideo({ loadVideo, copy, preview, autoplay, poster }) {
+export function MatchaVideo({ loadVideo, copy, preview, autoplay, poster }) {
   const [requested, setRequested] = useState(preview || autoplay);
   const [state, setState] = useState({});
   useEffect(() => {
@@ -164,13 +188,11 @@ export function MatchaHero({ content, english, copy, title, photo, motionOff, lo
   </div>;
 }
 
-export function MatchaSaveDate({ content, english, copy, title, photo }) {
+export function MatchaSaveDate({ content, english, copy, title }) {
   const event = resolveEvent(content);
   const settings = content.saveTheDate || {};
   if (settings.enabled === false) return null;
   return <div className="ams-save">
-    {photo && <img className="ams-save-photo" src={photo} alt="" loading="lazy" onError={event => { event.currentTarget.hidden = true; }} />}
-    <MatchaCorners />
     <div className="ams-save-type">
       <MatchaTitle text={settings.heading || title || copy("Save the Date", "សូមរក្សាទុកកាលបរិច្ឆេទ")} />
       {settings.subtitle && <p>{settings.subtitle}</p>}
@@ -179,6 +201,20 @@ export function MatchaSaveDate({ content, english, copy, title, photo }) {
       {settings.showVenue && content.venueName && <p>{content.venueName}</p>}
     </div>
   </div>;
+}
+
+export function MatchaFormalDate({ content, english, copy }) {
+  const event = resolveEvent(content);
+  if (!event.validDate) return null;
+  const [year, , day] = event.date.split("-");
+  const numerals = english ? "latin" : "khmer";
+  return <time className="ams-formal-date" dateTime={event.date}>
+    <span className="ams-date-month">{formatEventDate(event.date, english, undefined, { month: "long", day: undefined, year: undefined })}</span>
+    <span className="ams-date-side">{formatEventDate(event.date, english, undefined, { weekday: "long", day: undefined, month: undefined, year: undefined })}</span>
+    <strong>{formatNumerals(Number(day), numerals)}</strong>
+    <span className="ams-date-side">{content.eventTime ? formatEventTime(content.eventTime, english) : copy("Wedding day", "ថ្ងៃមង្គលការ")}</span>
+    <span className="ams-date-year">{formatNumerals(Number(year), numerals)}</span>
+  </time>;
 }
 
 export function MatchaCountdown({ content, english, copy, title }) {
@@ -197,8 +233,11 @@ export function MatchaCountdown({ content, english, copy, title }) {
   const labels = [["d", "Days", "ថ្ងៃ"], ["h", "Hours", "ម៉ោង"], ["m", "Minutes", "នាទី"], ["s", "Seconds", "វិនាទី"]];
   if (content.saveTheDate?.showCountdown === false || target === null) return null;
   return <div className="ams-countdown-scene">
-    <MatchaCorners />
-    <MatchaTitle text={title || copy("Wedding countdown", "រាប់ថយក្រោយដល់ថ្ងៃមង្គលការ")} />
+    <img className="ams-chapter-crest" src={asset("crest")} alt="" loading="lazy" />
+    <MatchaTitle text={title || copy("Save the Date", "សូមរក្សាទុកកាលបរិច្ឆេទ")} />
+    {content.saveTheDate?.subtitle && <p>{content.saveTheDate.subtitle}</p>}
+    <time dateTime={event.date}>{date(content, english)}{content.eventTime && content.saveTheDate?.showTime !== false && ` · ${formatEventTime(content.eventTime, english)}`}</time>
+    {content.saveTheDate?.showVenue && content.venueName && <p>{content.venueName}</p>}
     <MatchaMonogram content={content} english={english} />
       {expired
         ? <p>{copy("Thank you for celebrating with us.", "សូមអរគុណដែលបានចូលរួមអបអរសាទរ។")}</p>
@@ -213,7 +252,7 @@ export function MatchaMap({ content, props, copy, title }) {
   const id = useId();
   const href = safeIntroMedia(content.googleMapUrl);
   const directions = /^https:\/\//i.test(href) ? href : "";
-  const map = safeCreativeAsset(content.sketchMapImage);
+  const map = safeCreativeAsset(content.sketchMapImage) || (import.meta.env.DEV && safeIntroMedia(content.sketchMapImage).startsWith("/__local-demo/matcha/") ? safeIntroMedia(content.sketchMapImage) : "");
   const query = content.venueAddress || content.venueName;
   return <>
     <h2>{title || copy("Wedding location", "ទីតាំងកម្មវិធី")}</h2>
