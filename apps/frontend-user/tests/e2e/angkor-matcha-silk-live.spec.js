@@ -17,7 +17,7 @@ async function capture(page, file) {
   await page.screenshot({ path: `${evidence}/${test.info().project.name}-${file}.png`, animations: "disabled" });
 }
 
-test("discovers the active premium design and opens, skips and replays the invitation", async ({ page, request }) => {
+test("opens the curtains, holds them through the muted film, and continues after skip or playback", async ({ page, request }) => {
   const response = await request.get(`${origin}/api/v1/templates/slug/angkor-matcha-silk`);
   expect(response.ok()).toBe(true);
   expect((await response.json()).data).toMatchObject({ code: "angkor-matcha-silk", premium: true, status: "ACTIVE" });
@@ -42,11 +42,23 @@ test("discovers the active premium design and opens, skips and replays the invit
     .not.toBe("none");
   await expect.poll(() => invitation.locator(".ams-reveal-wording").evaluate(node => Number(getComputedStyle(node).opacity)), { timeout: 7_000 }).toBeGreaterThan(.85);
   await capture(page, "reveal-428");
+  const openingFilm = invitation.locator(".ams-opening[data-film]");
+  const video = openingFilm.locator("video");
+  await expect(openingFilm).toBeVisible({ timeout: 12_000 });
+  await expect(openingFilm.locator(".ams-curtain-left")).toBeVisible();
+  await expect(openingFilm.locator(".ams-curtain-right")).toBeVisible();
+  await expect(invitation.locator(".ams-reading-content")).toHaveCount(0);
+  await expect.poll(() => video.evaluate(player => player.currentTime), { timeout: 20_000 }).toBeGreaterThan(0);
+  expect(await video.evaluate(player => player.muted && player.playsInline)).toBe(true);
+  await capture(page, "opening-film-428");
+  await invitation.locator(".ams-open-skip").press("Enter");
   await expect(invitation.locator(".ci-focus")).toBeFocused({ timeout: 12_000 });
   await expect(invitation.locator(".ams-reading-content")).toBeVisible();
   await invitation.locator(".ci-replay").click();
   await expect(open).toBeFocused();
-  await invitation.locator(".ams-open-skip").press("Enter");
+  await open.press("Enter");
+  await expect.poll(() => video.evaluate(player => player.currentTime), { timeout: 20_000 }).toBeGreaterThan(0);
+  await video.evaluate(player => { player.currentTime = Math.max(0, player.duration - .2); });
   await expect(invitation.locator(".ams-reading-content")).toBeVisible();
   await expect(cover).toHaveCount(0);
 });
