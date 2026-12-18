@@ -2,6 +2,7 @@ import DemoWeddingGift from '../shared/v10/DemoWeddingGift';
 import { Fragment, startTransition, useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowLeft, BookOpen, CalendarDays, Download, Gift, Heart, Images, Languages, List, MapPin, Play, Pointer, QrCode, SkipForward, Timer } from "lucide-react";
+import { PageSkeleton } from "@/shared/ui/LoadingState";
 import GalleryGrid from "../shared/Gallery/GalleryGrid";
 import ProgramTimeline from "../shared/ProgramTimeline";
 import SaveTheDate from "../shared/SaveTheDate";
@@ -308,14 +309,16 @@ function CreativeNode({ node, context }) {
     case "ORNAMENT": body = <div className="ci-ornament"><BoundImage src={asset || "/creative-assets/garden-sprig.webp"} alt="" /></div>; break;
     case "HERO_COVER": body = matcha ? context.showMatchaHero && <MatchaHero key={photo} content={content} english={english} copy={copy} title={text}
       photo={props.coverPhoto !== false ? photo || asset : asset} alt={props.alt} motionOff={motionOff}
-      loadVideo={context.loadMatchaVideo} videoScene={context.matchaVideoScene} autoplay={context.autoplayMatchaFilm} filmPoster={context.matchaFilmPoster} />
+      loadVideo={context.loadMatchaVideo} videoScene={context.matchaVideoScene} filmPoster={context.matchaFilmPoster} />
       : <header className="ci-hero"><BoundImage src={props.coverPhoto !== false ? photo || asset : asset} alt={props.alt} eager /><h1>{text || content.title || copy("You’re invited", "សូមអញ្ជើញចូលរួម")}</h1>
       {(content.guest?.guestName || content.guestName) && <p>{content.guest?.guestName || content.guestName}</p>}</header>; break;
     case "ORNATE_COVER": body = <OrnateCover props={props} content={content} english={english} copy={copy} photo={photo}
       details={context.details} motionOff={motionOff} />; break;
     case "MONOGRAM": case "TITLE_LOCKUP": body = matcha ? <div className="ams-formal-names">
+      {!english && content.invitationStyleV1?.groomShortName && content.invitationStyleV1?.brideShortName &&
+        <MatchaNames content={content} english={english} short artwork />}
       <MatchaMonogram content={content} english={english} />
-      {english && content.matchaWording?.fullNames ? <p>{content.matchaWording.fullNames}</p> : <div className="ams-couple-columns">
+      {english && content.matchaWording?.fullNames ? <p className="ams-english-name-lockup">{content.matchaWording.fullNames}</p> : <div className="ams-couple-columns">
         <div><span>{copy("Groom", "កូនប្រុសនាម")}</span><strong>{content.groomName || content.groom}</strong></div>
         <div><span>{copy("Bride", "កូនស្រីនាម")}</span><strong>{content.brideName || content.bride}</strong></div>
       </div>}
@@ -481,17 +484,21 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const botanical = document.opening?.style === "botanical-cinematic";
   const palace = isPalacePresentation(document);
   const matcha = isMatchaPresentation(document);
-  const [localMatchaWedding, setLocalMatchaWedding] = useState(null);
+  const localMatchaDemo = import.meta.env.DEV && matcha && demo;
+  const [localMatchaWedding, setLocalMatchaWedding] = useState();
   useEffect(() => {
-    if (!import.meta.env.DEV || !matcha || !demo) return;
+    if (!localMatchaDemo) return;
     const controller = new AbortController();
     fetch("/__local-demo/matcha/config.json", { signal: controller.signal, cache: "no-store" })
       .then(response => response.ok ? response.json() : null)
-      .then(data => { if (!controller.signal.aborted && data?.common && data?.locales) setLocalMatchaWedding(data); })
-      .catch(() => {});
+      .then(data => {
+        if (controller.signal.aborted) return;
+        setLocalMatchaWedding(data?.common && data.locales?.km && data.locales.en ? data : null);
+      })
+      .catch(() => { if (!controller.signal.aborted) setLocalMatchaWedding(null); });
     return () => controller.abort();
-  }, [matcha, demo]);
-  const localFilm = import.meta.env.DEV && demo && localMatchaWedding?.film === "/__local-demo/matcha/film.mp4";
+  }, [localMatchaDemo]);
+  const localFilm = localMatchaDemo && localMatchaWedding?.film === "/__local-demo/matcha/film.mp4";
   const loadLocalFilm = useCallback(async signal => {
     const response = await fetch("/__local-demo/matcha/film.mp4", { signal, cache: "no-store" });
     if (!response.ok) throw Error("Local wedding film unavailable");
@@ -501,8 +508,11 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const activeMatchaPoster = localFilm ? localMatchaWedding.poster : matchaFilmPoster;
   const configuredDuration = document.opening?.duration ?? (botanical ? 4300 : matcha ? 4000 : palace ? 8000 : gate ? 1100 : 900);
   const [phase, setPhase] = useState("cover");
-  const [autoplayMatchaFilm, setAutoplayMatchaFilm] = useState(false);
-  const finishMatcha = useCallback(() => setPhase("main"), []);
+  const openingFilm = !editor ? activeMatchaVideo : undefined;
+  const finishMatchaOpening = useCallback(() => {
+    setPhase(current => current === "sequence" ? (openingFilm ? "film" : "main") : current);
+  }, [openingFilm]);
+  const finishMatchaFilm = useCallback(() => setPhase("main"), []);
   const [scene, setScene] = useState(0);
   const [paused, setPaused] = useState(false);
   const [palaceDetailsPrepared, setPalaceDetailsPrepared] = useState(false);
@@ -561,10 +571,11 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const sceneDuration = durationOf(scene);
   useEffect(() => {
     if (phase !== "sequence" || heldOpen) return;
+    if (matcha) return;
     const timer = setTimeout(() => {
       if (botanical && scene + 1 < numberOfScenes) setScene(index => index + 1);
       else setPhase("main");
-    }, botanical ? sceneDuration : matcha ? duration + 850 : duration);
+    }, botanical ? sceneDuration : duration);
     return () => clearTimeout(timer);
   }, [phase, heldOpen, botanical, matcha, scene, numberOfScenes, duration, sceneDuration]);
   useEffect(() => {
@@ -641,7 +652,6 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
     const audioAllowed = palaceStage?.props.musicOnOpen !== false && document.opening?.audioOnOpen !== false;
     if (!skip && phase === "cover" && music.hasMusic && !music.playing && audioAllowed) void music.play();
     const immediate = skip || (reduce && document.opening?.reducedMotionFallback !== "fade") || overrides.motion === false || duration === 0;
-    if (matcha) setAutoplayMatchaFilm(!immediate && !reduce && !editor);
     if (palace && phase === "cover") {
       setPalaceDetailsPrepared(false);
       window.scrollTo({ top: 0, behavior: "instant" });
@@ -664,7 +674,7 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
     CLOSING: Boolean(content.thankYouText || localizedCreativeText(node.props, english)),
   })[node.type]);
   const nodeContext = { content, english, copy, hidden, motionOff, botanical: botanical || palace, reference, demo, bilingual, palace,
-    matcha, matchaSeparateCountdown, loadMatchaVideo: activeMatchaVideo, matchaVideoScene, autoplayMatchaFilm,
+    matcha, matchaSeparateCountdown, loadMatchaVideo: activeMatchaVideo, matchaVideoScene,
     matchaFilmPoster: activeMatchaPoster, showMatchaHero: editor || matchaVideoScene > 0, sampleMedia,
     rsvpId: appearing.find(node => node.type === "RSVP" && usableNav(node))?.id,
     separateCouple: reference && !content.coupleMonogram?.enabled && (!content.coupleLayout || content.coupleLayout === "template-default") &&
@@ -775,6 +785,9 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
       <Icon size={16} aria-hidden="true" /><span>{copy(en, km)}</span>
     </a>;
   });
+  if (localMatchaDemo && localMatchaWedding === undefined) {
+    return <PageSkeleton layout="public" label="កំពុងផ្ទុកគំរូ… / Loading template…" />;
+  }
   return <main className="creative-invitation" data-template-renderer="creative" data-botanical={botanical || undefined}
     data-matcha={matcha || undefined} data-matcha-border={matcha ? overrides.border : undefined}
     data-palace={palace || undefined}
@@ -828,10 +841,11 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
       )}
       {matcha ? <>
         <MatchaOpening opening={document.opening || {}} content={content} copy={copy} english={english}
-          phase={effectivePhase} duration={duration} seek={openingSeek} editor={editor} preview={preview || editor || demo} onFinish={finishMatcha} action={openButton}
+          phase={effectivePhase} duration={duration} seek={openingSeek} editor={editor} preview={preview || editor || demo}
+          onFinish={finishMatchaOpening} onFilmEnd={finishMatchaFilm} loadFilm={openingFilm} filmPoster={activeMatchaPoster} action={openButton}
         />
         {!editor && <button className="ci-action ams-open-skip" type="button" ref={skipButton} onClick={() => open(true)}>
-          {copy("Skip opening", "រំលងការបើក")}
+          {phase === "film" ? copy("Skip film", "រំលងវីដេអូ") : copy("Skip opening", "រំលងការបើក")}
         </button>}
       </> : palace ? <PalaceOpening stage={palaceStage} opening={document.opening} content={content} english={english} copy={copy}
         phase={phase} seek={palaceInspection ? palaceSeek : undefined} editor={editor} motion={!editor && !motionOff && !palaceHandoff}
@@ -892,7 +906,6 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
       </div>
       {!palaceHandoff && opening && !heldOpen && <button className="ci-skip ci-replay" type="button" onClick={() => {
         setScene(0);
-        if (matcha) setAutoplayMatchaFilm(false);
         setPhase("cover");
         requestAnimationFrame(() => { openingButton.current?.focus(); window.scrollTo(0, 0); });
       }}>{copy("Replay opening", "បើកម្ដងទៀត")}</button>}

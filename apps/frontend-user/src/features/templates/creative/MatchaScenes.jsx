@@ -6,14 +6,19 @@ import { localizedCreativeText, safeCreativeAsset } from "./creativeDocument";
 import { MATCHA_MEDIA } from "./matchaDemo";
 import "./matcha-silk.css";
 
-const MatchaTimeline = lazy(() => import("./MatchaTimeline").catch(() => ({ default: () => null })));
+function MatchaTimelineFallback({ editor, onFinish }) {
+  useEffect(() => { if (!editor) onFinish(); }, [editor, onFinish]);
+  return null;
+}
+
+const MatchaTimeline = lazy(() => import("./MatchaTimeline").catch(() => ({ default: MatchaTimelineFallback })));
 const asset = name => MATCHA_MEDIA + "/cinematic-" + name + ".webp";
 const photos = content => (content.gallery || []).map(item => safeIntroMedia(typeof item === "string" ? item : item?.src || item?.url)).filter(Boolean);
 const focal = value => Number.isFinite(Number(value)) ? Math.min(100, Math.max(0, Number(value))) : 50;
 const date = (content, english) => formatEventDate(content.eventDate, english, undefined, { weekday: "long" });
 
-export function MatchaCorners() {
-  return <div className="ams-corners" aria-hidden="true"><img src={asset("frame")} alt="" draggable={false} /></div>;
+export function MatchaCorners({ flowers = false }) {
+  return <div className="ams-corners" data-flowers={flowers || undefined} aria-hidden="true"><img src={asset("sbai-flowers")} alt="" draggable={false} /></div>;
 }
 
 function MatchaPortrait({ src, mobile, className, alt = "", eager = false }) {
@@ -57,6 +62,7 @@ export function MatchaMonogram({ content, english }) {
   const text = !english && content.coupleMonogram?.enabled && content.coupleMonogram?.text;
   if (!text) return null;
   return <div className="ams-authored-monogram">
+    <img src={asset("butterfly")} alt="" className="ams-monogram-butterfly" />
     <img src={asset("hearts")} alt="" className="ams-monogram-hearts" />
     <span className="ams-foil-glyphs">{text}</span>
     <img className="ams-monogram-flourish" src={asset("flourish")} alt="" />
@@ -71,35 +77,36 @@ export function MatchaTitle({ text, as: Tag = "h2", className = "", id }) {
   </Tag>;
 }
 
-export function MatchaOpening({ opening, content, english, copy, phase, duration, seek, editor, preview, onFinish, action }) {
+export function MatchaOpening({ opening, content, english, copy, phase, duration, seek, editor, preview, onFinish, onFilmEnd, loadFilm, filmPoster, action }) {
   const scope = useRef(null);
-  const sequence = phase === "sequence";
+  const film = phase === "film";
+  const sequence = phase === "sequence" || film;
   const guest = content.guest?.guestName || content.guestName || (preview ? copy("Dear Guest", "ភ្ញៀវកិត្តិយស") : "");
   const photo = safeIntroMedia(content.coverImage) || photos(content)[0];
   const reveal = safeIntroMedia(content.couplePhoto) || photo;
   const silk = safeCreativeAsset(opening.gateArtwork) || asset("curtain-left");
   const paper = safeCreativeAsset(opening.artwork) || asset("paper");
-  return <div className="ams-opening" ref={scope} data-sequence={sequence || undefined} data-portrait-cover={Boolean(photo) || undefined}>
+  return <div className="ams-opening" ref={scope} data-sequence={sequence || undefined} data-film={film || undefined} data-portrait-cover={Boolean(photo) || undefined}>
     {sequence && <>
       <MatchaPortrait src={reveal} mobile={safeIntroMedia(content.couplePhotoMobile)} className="ams-opening-photo" eager />
       <div className="ams-reveal-wording" aria-hidden="true">
         <MatchaNames content={content} english={english} short artwork />
-        <MatchaTitle as="p" className="ams-reveal-date" text={copy("Save the Date", "សូមរក្សាទុកកាលបរិច្ឆេទ")} />
+        <MatchaTitle as="p" className="ams-reveal-date" text={copy("Save the Date", "សូមរក្សាទុក\nកាលបរិច្ឆេទ")} />
         {content.eventDate && <time dateTime={content.eventDate}>{date(content, english)}</time>}
       </div>
+      {loadFilm && <div className="ams-opening-film" inert={!film || undefined} aria-hidden={!film || undefined}>
+        <MatchaVideo loadVideo={loadFilm} copy={copy} preview autoplay={film} poster={filmPoster || reveal} onEnded={onFilmEnd} />
+      </div>}
       <div className="ams-reveal-frame"><MatchaCorners /></div>
       <div className="ams-curtains" aria-hidden="true">
         <div className="ams-curtain-left"><img src={silk} alt="" /></div>
         <div className="ams-curtain-right"><img src={asset("curtain-right")} alt="" /></div>
-        <img className="ams-drape-left" src={asset("drape")} alt="" />
-        <img className="ams-drape-right" src={asset("drape")} alt="" />
         <img className="ams-valance" src={asset("valance")} alt="" />
       </div>
-      <div className="ams-light-bloom" aria-hidden="true" />
     </>}
     <div className="ams-stationery" aria-hidden={sequence || undefined} inert={sequence || undefined}
       style={{ "--ams-stationery": paper ? `url("${encodeURI(paper)}")` : undefined }}>
-      <MatchaCorners />
+      <MatchaCorners flowers />
       <div className="ams-flap" aria-hidden="true" />
       <MatchaPortrait src={photo} mobile={safeIntroMedia(content.coverImageMobile)} className="ams-sealed-portrait" eager />
       <div className="ams-print">
@@ -120,7 +127,8 @@ export function MatchaOpening({ opening, content, english, copy, phase, duration
   </div>;
 }
 
-export function MatchaVideo({ loadVideo, copy, preview, autoplay, poster }) {
+export function MatchaVideo({ loadVideo, copy, preview, autoplay, poster, onEnded }) {
+  const video = useRef(null);
   const [requested, setRequested] = useState(preview || autoplay);
   const [state, setState] = useState({});
   useEffect(() => {
@@ -138,8 +146,11 @@ export function MatchaVideo({ loadVideo, copy, preview, autoplay, poster }) {
       if (url) URL.revokeObjectURL(url);
     };
   }, [loadVideo, requested]);
+  useEffect(() => {
+    if (autoplay && state.url) void video.current?.play().catch(() => {});
+  }, [autoplay, state.url]);
   if (state.error) return <p role="status">{copy("The video is unavailable. You can still view the photos.", "មិនអាចចាក់វីដេអូបាន។ អ្នកនៅតែអាចមើលរូបថត។")}</p>;
-  if (state.url) return <video controls muted autoPlay={autoplay} playsInline preload="metadata" src={state.url} poster={poster || undefined}
+  if (state.url) return <video ref={video} controls muted playsInline preload="metadata" src={state.url} poster={poster || undefined} onEnded={onEnded}
     onVolumeChange={event => { if (!event.currentTarget.muted) event.currentTarget.muted = true; }}
     aria-label={copy("Pre-wedding film", "វីដេអូមុនអាពាហ៍ពិពាហ៍")} onError={() => setState({ error: true })} />;
   return <div className="ams-film-poster">
@@ -149,7 +160,7 @@ export function MatchaVideo({ loadVideo, copy, preview, autoplay, poster }) {
     </button></div>;
 }
 
-export function MatchaHero({ content, english, copy, title, photo, motionOff, loadVideo, videoScene, autoplay, alt, filmPoster }) {
+export function MatchaHero({ content, english, copy, title, photo, motionOff, loadVideo, videoScene, alt, filmPoster }) {
   const frame = useRef(null);
   const [inView, setInView] = useState(false);
   const [primaryFailed, setPrimaryFailed] = useState(false);
@@ -182,7 +193,7 @@ export function MatchaHero({ content, english, copy, title, photo, motionOff, lo
       {content.eventDate && <time dateTime={content.eventDate}>{date(content, english)}</time>}
     </div>
     </header>{loadVideo && <div className="ams-film" data-preview-section="preWeddingVideo">
-      <MatchaVideo key={videoScene} loadVideo={loadVideo} copy={copy} preview={videoScene > 0} autoplay={autoplay && !reduce && !motionOff}
+      <MatchaVideo key={videoScene} loadVideo={loadVideo} copy={copy} preview={videoScene > 0}
         poster={safeIntroMedia(filmPoster) || first} />
     </div>}
   </div>;
