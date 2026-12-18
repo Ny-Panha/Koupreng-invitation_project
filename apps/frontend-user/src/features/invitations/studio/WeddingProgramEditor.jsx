@@ -3,16 +3,19 @@ import { useState } from 'react';
 import { generateSecureUuid } from '@/shared/utils/uuid';
 import { groupProgram, serializeProgramDays, PROGRAM_PERIODS } from '../../templates/shared/program';
 import CeremonyIcon from '../../templates/shared/CeremonyIcon';
-import { CEREMONY_ICONS } from '../../templates/shared/ceremonyIcons';
+import { CEREMONY_ICONS, MATCHA_PROGRAM_ICONS } from '../../templates/shared/ceremonyIcons';
+import { MATCHA_CEREMONIES } from '../../templates/creative/matchaDemo';
 
 const newId = () => generateSecureUuid();
 const emptyRow = () => ({ id: newId(), time: '', title: '', titleEn: '', enabled: true });
 const blankDay = () => ({ id: newId(), date: '', title: '', enabled: true, items: [] });
 
-export default function WeddingProgramEditor({ value, programDays, masterDate, onChange, english, enabled = true, onEnabled }) {
+export default function WeddingProgramEditor({ value, programDays, masterDate, onChange, english, enabled = true, onEnabled, matcha = false }) {
   const [preset, setPreset] = useState('');
   const [error, setError] = useState('');
   const days = groupProgram(value, masterDate, programDays);
+  const icons = matcha || days.some(day => day.items.some(row => Object.hasOwn(MATCHA_PROGRAM_ICONS, row.iconKey)))
+    ? { ...CEREMONY_ICONS, ...MATCHA_PROGRAM_ICONS } : CEREMONY_ICONS;
   const copy = (kh, en) => english ? en : kh;
   const commit = next => {
     if (next.length > 30 || next.reduce((sum, day) => sum + day.items.length, 0) > 200) { setError(copy('អតិបរមា ៣០ ថ្ងៃ និង ២០០ ពិធី។', 'Use at most 30 days and 200 ceremonies.')); return; }
@@ -60,7 +63,7 @@ export default function WeddingProgramEditor({ value, programDays, masterDate, o
       {day.items.map((row, rowIndex) => <fieldset className="studio-program-row" data-studio-item-id={row.id} key={row.id}>
         <legend>{copy('ពិធី', 'Ceremony')} {rowIndex + 1}</legend>
         <div className="pe-grid-2">
-          <label className="pe-label">{copy('រូបសញ្ញាពិធី', 'Ceremony icon')}<select className="pe-input" value={row.iconKey || 'calendar'} onChange={e => editRow(dayIndex, rowIndex, 'iconKey', e.target.value)}>{Object.entries(CEREMONY_ICONS).map(([key, labels]) => <option key={key} value={key}>{labels[english ? 1 : 0]}</option>)}</select><span className="studio-ceremony-preview"><CeremonyIcon iconKey={row.iconKey} />{CEREMONY_ICONS[row.iconKey || 'calendar']?.[english ? 1 : 0] || CEREMONY_ICONS.calendar[english ? 1 : 0]}</span></label>
+          <label className="pe-label">{copy('រូបសញ្ញាពិធី', 'Ceremony icon')}<select className="pe-input" value={row.iconKey || 'calendar'} onChange={e => editRow(dayIndex, rowIndex, 'iconKey', e.target.value)}>{Object.entries(icons).map(([key, labels]) => <option key={key} value={key}>{labels[english ? 1 : 0]}</option>)}</select><span className="studio-ceremony-preview">{matcha && MATCHA_CEREMONIES[row.iconKey || 'calendar'] ? <img src={MATCHA_CEREMONIES[row.iconKey || 'calendar']} width="26" height="26" alt="" /> : <CeremonyIcon iconKey={row.iconKey} />}{icons[row.iconKey || 'calendar']?.[english ? 1 : 0] || icons.calendar[english ? 1 : 0]}</span></label>
           <label className="pe-label">{copy('ម៉ោងចាប់ផ្ដើម', 'Start time')}<input className="pe-input" maxLength={100} value={row.time} onChange={e => editRow(dayIndex, rowIndex, 'time', e.target.value)} placeholder="07:00" /><small>{copy('អាចរក្សាអត្ថបទម៉ោងខ្មែរដែលមានស្រាប់។', 'Existing Khmer time wording is supported.')}</small></label>
           <label className="pe-label">{copy('ម៉ោងបញ្ចប់', 'End time')}<input className="pe-input" maxLength={100} value={row.endTime || ''} onChange={e => editRow(dayIndex, rowIndex, 'endTime', e.target.value)} placeholder="08:00" /></label>
           <label className="pe-label">{copy('ពេល', 'Period')}<select className="pe-input" value={row.period || ''} onChange={e => editRow(dayIndex, rowIndex, 'period', e.target.value)}><option value="">{copy('តាមអត្ថបទម៉ោង', 'Use time wording')}</option>{Object.entries(PROGRAM_PERIODS).map(([key, labels]) => <option key={key} value={key}>{labels[english ? 1 : 0]}</option>)}</select></label>

@@ -12,6 +12,13 @@ class InvitationContentPolicyTests {
             {"schedule":[{"id":"ceremony-stable","iconKey":"script"}]}
             """)).hasMessageContaining("program dates");
     }
+    @Test void preservesSpecializedWeddingCeremonyArtworkKeys() {
+        String content = """
+            {"schedule":[{"iconKey":"areca"},{"iconKey":"procession"},{"iconKey":"rings"},{"iconKey":"hair"},{"iconKey":"union"}]}
+            """;
+        assertThat(InvitationContentPolicy.sanitizeAndValidate(content))
+            .contains("\"areca\"", "\"procession\"", "\"rings\"", "\"hair\"", "\"union\"");
+    }
     @Test void downgradePreservesExistingBrandingButNewLogosRequireCapability() {
         String existing = "{\"brandMarkUrl\":\"/uploads/one.png\"}";
         assertThat(InvitationContentPolicy.addsCustomBranding(existing, existing)).isFalse();

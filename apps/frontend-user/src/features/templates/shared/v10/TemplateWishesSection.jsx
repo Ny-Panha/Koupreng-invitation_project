@@ -12,24 +12,31 @@ export default function TemplateWishesSection({
   variant = 'default',
   className = '',
   rsvpAnchor = '#rsvp',
+  recover = false,
 }) {
   const isHosted = Boolean(content?.hasHostContent || content?.slug);
   const showWishes = content?.enabledSections?.wishes !== false && content?.showPublicWishes !== false;
   const slug = content?.slug;
   const [wishes, setWishes] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     if (!isHosted || !slug || !showWishes) return undefined;
     let active = true;
     setLoading(true);
+    setFailed(false);
     rsvpService
       .publicWishes(slug, { token: content?.inviteToken, accessToken: content?.accessToken })
       .then((items) => {
         if (active) setWishes(Array.isArray(items) ? items : []);
       })
       .catch(() => {
-        if (active) setWishes([]);
+        if (active) {
+          setWishes([]);
+          setFailed(true);
+        }
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -37,7 +44,7 @@ export default function TemplateWishesSection({
     return () => {
       active = false;
     };
-  }, [isHosted, slug, showWishes, content?.inviteToken, content?.accessToken]);
+  }, [isHosted, slug, showWishes, content?.inviteToken, content?.accessToken, retry]);
 
   if (!showWishes) return null;
 
@@ -76,7 +83,14 @@ export default function TemplateWishesSection({
         </p>
       )}
 
-      {!loading && displayList.length > 0 ? (
+      {!loading && recover && failed ? (
+        <div className="kp-v10-empty-card">
+          <p role="status">{english ? 'Wedding wishes could not load.' : 'មិនអាចផ្ទុកពាក្យជូនពរបានទេ។'}</p>
+          <button type="button" className="kp-v10-btn" onClick={() => setRetry(count => count + 1)}>
+            {english ? 'Try again' : 'ព្យាយាមម្តងទៀត'}
+          </button>
+        </div>
+      ) : !loading && displayList.length > 0 ? (
         <WishesScrollViewport
           items={displayList}
           visibleLimit={4}
@@ -111,12 +125,12 @@ export default function TemplateWishesSection({
         </div>
       )}
 
-      <div className="kp-v10-wishes-cta">
+      {rsvpAnchor && <div className="kp-v10-wishes-cta">
         <a href={rsvpAnchor} className="kp-v10-btn">
           <Heart size={15} aria-hidden="true" />
           <span>{english ? 'Leave a Blessing with RSVP' : 'ផ្ញើពាក្យជូនពរជាមួយការបញ្ជាក់វត្តមាន'}</span>
         </a>
-      </div>
+      </div>}
     </section>
   );
 }

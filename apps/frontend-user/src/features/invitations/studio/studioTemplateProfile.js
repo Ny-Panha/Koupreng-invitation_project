@@ -32,8 +32,15 @@ export function getStudioTemplateProfile(template, { eventType = 'WEDDING', lang
     const botanicalMusic = resolution.creative.opening?.style === "botanical-cinematic" &&
       components.some(node => node.type === "ORNATE_COVER" && node.props.scalloped);
     const palace = resolution.creative.opening?.style === "palace-editorial";
+    const matcha = isMatchaPresentation(resolution.creative);
     const palaceMusic = palace && components.some(node => node.type === "PALACE_STAGE" && node.props.musicEnabled !== false);
     if (botanicalMusic || palaceMusic) features.music = true;
+    if (matcha) {
+      features.music = true;
+      features.monogram = true;
+      features.invitation = true;
+      features.sectionOrdering = true;
+    }
     if (palace) {
       features.cover ||= resolution.creative.opening.enabled;
       features.invitation = components.some(node => node.id === "palace-wording" && node.type === "CUSTOM_TEXT");
@@ -42,11 +49,14 @@ export function getStudioTemplateProfile(template, { eventType = 'WEDDING', lang
     const advanced = template.premium === true && premiumAllowed;
     const hasAdvanced = advanced && Object.values(resolution.creative.host || {}).includes(true);
     const flow = getLocalizedTemplateFormFlow(template, language);
-    return { ...flow, features, creativeDocument: resolution.creative, botanicalMusic, palaceMusic,
+    return { ...flow, features, creativeDocument: resolution.creative, botanicalMusic, palaceMusic, matcha,
+      ...(matcha ? { hasCoverImage: true } : {}),
       ...(palace && resolution.creative.opening.enabled ? { palaceOpeningPhoto: true, hasCoverImage: true } : {}),
       mode: advanced ? "advanced" : "simple",
       sectionOrder: ["eventInfo", "languageMode", ...Object.keys(features).filter(key => features[key]), "menu",
-        ...(palace && advanced ? ["palaceNames"] : []), ...(hasAdvanced ? ["appearance"] : [])] };
+        ...((palace || matcha) && advanced ? ["palaceNames"] : []),
+        ...(matcha ? ["preWeddingVideo", "rsvpSettings", "seating"] : []),
+        ...(hasAdvanced ? ["appearance"] : [])] };
   }
   const renderer = resolution.component;
   const nativeCode = resolution.native?.nativeRenderer;
@@ -151,4 +161,4 @@ export function switchStudioTemplate(form, template, preset) {
   if (code.includes('celestial')) next.coverBackgroundImage ||= uploaded;
   return next;
 }
-import { creativeComponents } from "../../templates/creative/creativeDocument";
+import { creativeComponents, isMatchaPresentation } from "../../templates/creative/creativeDocument";

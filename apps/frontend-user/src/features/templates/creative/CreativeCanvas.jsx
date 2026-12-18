@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { isTrustedPreviewMessage, postPreviewMessage, readEmbeddedPreviewChannel } from "@/shared/preview/previewMessaging";
 import { usePreviewFocusListener } from "../../invitations/studio/usePreviewFocusListener";
 import CreativeInvitation from "./CreativeInvitation";
-import { readCreativeDocument } from "./creativeDocument";
+import { isMatchaPresentation, readCreativeDocument } from "./creativeDocument";
+import { mediaService } from "@/features/invitations/api/mediaApi";
 import { draftToTemplate } from "../../wedding-builder/utils/draftToTemplate";
 import contract from "./contract-v1.json";
 
@@ -59,6 +60,10 @@ export default function CreativeCanvas() {
   const [channel] = useState(readEmbeddedPreviewChannel);
   const [preview, setPreview] = useState(null);
   const [forceOpen, setForceOpen] = useState(false);
+  const [videoScene, setVideoScene] = useState(0);
+  const videoId = preview?.preWeddingVideo?.videoMediaId;
+  const ownerEventId = preview?.previewEventId;
+  const loadVideo = useCallback(signal => mediaService.ownerCinematicContent(ownerEventId, videoId, signal), [ownerEventId, videoId]);
 
   usePreviewFocusListener(channel, shouldOpen => setForceOpen(Boolean(shouldOpen)));
 
@@ -75,6 +80,11 @@ export default function CreativeCanvas() {
         }
       }
       if (type === "TOGGLE_GATE") setForceOpen(Boolean(open));
+      if (type === "PREVIEW_SCENE" && isMatchaPresentation(preview?.creativeDocument) && preview.creativeHostPreview) {
+        const scene = event.data.data.scene;
+        setForceOpen(scene !== "entrance");
+        setVideoScene(value => scene === "video" ? value + 1 : 0);
+      }
       if (type === "LIVE_PREVIEW_SYNC") {
         const document = readCreativeDocument(data.creativeDocument, { draft: true });
         if (document) {
@@ -112,13 +122,16 @@ export default function CreativeCanvas() {
     return <NativeCanvas preview={preview} channel={channel} forceOpen={forceOpen} />;
   }
   const stressDemo = !host && preview.creativeDemoContent ? preview.creativeDemoContent : undefined;
-  return <CreativeInvitation key={preview.creativePreviewKey || "canvas"} document={preview.creativeDocument}
+  const matcha = isMatchaPresentation(preview.creativeDocument);
+  const authorizedVideo = matcha && host && preview.previewVideoEntitled && preview.preWeddingVideo?.enabled && videoId && /^[1-9]\d*$/.test(String(ownerEventId));
+  return <CreativeInvitation key={matcha ? `${preview.creativePreviewKey || "canvas"}:${forceOpen}` : preview.creativePreviewKey || "canvas"} document={preview.creativeDocument}
     content={host ? { ...preview, hasHostContent: true } : stressDemo} premium={host && preview.creativePremium === true}
     demo={!host && !stressDemo} language={String(preview.languageMode || "KH").toLowerCase()}
     editor={!host && preview.creativeEdit === true} selected={preview.creativeSelected} forceOpen={forceOpen}
     stage={preview.creativeStage} openingSeek={!host && preview.creativeEdit === true && Number.isFinite(preview.creativeOpeningSeek) ? preview.creativeOpeningSeek : undefined}
     sampleMedia={!host} palaceSeek={!host && preview.creativeEdit === true && Number.isFinite(preview.creativePalaceSeek)
       ? Math.max(0, Math.min(preview.creativeDocument.opening?.duration ?? 8000, preview.creativePalaceSeek)) : undefined}
+    loadMatchaVideo={authorizedVideo ? loadVideo : undefined} matchaVideoScene={videoScene}
     replay={Number.isSafeInteger(preview.creativeReplay) ? preview.creativeReplay : 0} labels={labels}
     onSelect={elementId => postPreviewMessage({ type: "SELECT_TARGET_ELEMENT", elementId }, channel)} />;
 }

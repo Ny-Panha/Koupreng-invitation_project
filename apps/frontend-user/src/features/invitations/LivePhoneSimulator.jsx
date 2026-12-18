@@ -1,5 +1,6 @@
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
 import { resolveTemplateRenderer } from "../templates/registry/templateRegistry";
+import { isMatchaPresentation } from "../templates/creative/creativeDocument";
 import { lazy, memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback, useSyncExternalStore } from "react";
 import { Eye, Layers, Signal, Wifi, BatteryFull, Minus, Plus, Smartphone, Monitor, Maximize2, RotateCcw, MousePointerClick, Navigation, Play } from "lucide-react";
 import "./LivePhoneSimulator.css";
@@ -124,9 +125,18 @@ function LivePhoneSimulator({ data = {}, eventId, catalogVersion = 0, deviceName
         if (!iframeRef.current?.contentWindow) return;
         if (merged?.tpl?.creativeVersionId != null) {
             const view = merged.tpl.hostContent;
-            const isNative = Boolean(resolveTemplateRenderer(merged.tpl).native);
+            const renderer = resolveTemplateRenderer(merged.tpl);
+            const isNative = Boolean(renderer.native);
+            const matcha = isMatchaPresentation(renderer.creative);
             sendPreview({ type: "LIVE_PREVIEW_SYNC", data: {
                 ...(isNative ? { ...view, creativeVersionId: merged.tpl.creativeVersionId } : {}),
+                ...(matcha ? {
+                    brideFather: view.brideFather, brideMother: view.brideMother, groomFather: view.groomFather, groomMother: view.groomMother,
+                    eventTimezone: view.eventTimezone, coverFocalPoint: view.coverFocalPoint, coupleMonogram: view.coupleMonogram,
+                    message: view.message, thankYouTitle: view.thankYouTitle, thankYouText: view.thankYouText,
+                    invitationStyleV1: view.invitationStyleV1, enabledSections: view.enabledSections, sectionOrder: view.sectionOrder,
+                    previewEventId: eventId, previewVideoEntitled: videoEntitled, preWeddingVideo: data.preWeddingVideo,
+                } : {}),
                 creativeDocument: merged.tpl.creativeDocument, creativeHostPreview: true, creativePremium: merged.tpl.premium,
                 creativePreviewKey: previewKey, creativeOverrides: view.creativeOverrides, languageMode: view.languageMode,
                 title: view.title, guestName: view.guestName, hostName: view.hostName, groomName: view.groomName, brideName: view.brideName,

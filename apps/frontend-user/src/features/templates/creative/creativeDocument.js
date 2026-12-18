@@ -17,6 +17,11 @@ const openingRules = { enabled: "boolean", style: contract.openingStyles, title:
   reducedMotionFallback: ["instant", "fade"], artwork: "image", gateArtwork: "image",
   audioUrl: "audio", audioOnOpen: "boolean" };
 export const PALACE_OPENING = "palace-editorial";
+export const MATCHA_OPENING = "matcha-silk";
+
+export function isMatchaPresentation(document) {
+  return document?.opening?.style === MATCHA_OPENING;
+}
 const COVER_COMPONENT_TYPES = new Set(["ORNATE_COVER", "HERO_COVER", "PALACE_STAGE", "PALACE_LAYER", "PALACE_MONOGRAM", "MONOGRAM", "TITLE_LOCKUP"]);
 
 export function resolveNodeStage(node) {

@@ -1,0 +1,103 @@
+import { mkdir } from "node:fs/promises";
+import process from "node:process";
+import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+const origin = process.env.MATCHA_TEST_ORIGIN;
+const evidence = process.env.MATCHA_EVIDENCE;
+const widths = [320, 360, 375, 390, 393, 414, 428, 430, 440, 600, 768, 820, 1024, 1280, 1440, 1920, 2560];
+const demo = `${origin}/templates/angkor-matcha-silk/demo`;
+const wcag = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
+
+test.skip(!origin, "Set MATCHA_TEST_ORIGIN to a local Koupreng stack migrated through V78");
+
+async function capture(page, file) {
+  if (!evidence) return;
+  await mkdir(evidence, { recursive: true });
+  await page.screenshot({ path: `${evidence}/${test.info().project.name}-${file}.png`, animations: "disabled" });
+}
+
+test("discovers the active premium design and opens, skips and replays the invitation", async ({ page, request }) => {
+  const response = await request.get(`${origin}/api/v1/templates/slug/angkor-matcha-silk`);
+  expect(response.ok()).toBe(true);
+  expect((await response.json()).data).toMatchObject({ code: "angkor-matcha-silk", premium: true, status: "ACTIVE" });
+  await page.setViewportSize({ width: 428, height: 926 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(demo);
+  const invitation = page.locator("[data-matcha]");
+  const cover = invitation.locator(".ams-opening");
+  const open = cover.locator(".ci-open");
+  await expect(open).toBeVisible();
+  await expect(cover.getByRole("heading")).toContainText(/Dara|ដារ៉ា/);
+  await expect.poll(() => cover.locator(".ams-seal").evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(() => cover.locator(".ams-name-flourish").evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  await capture(page, "cover-428");
+  const axe = await new AxeBuilder({ page }).include(".ams-opening").withTags(wcag).analyze();
+  expect(axe.violations.map(({ id }) => id)).toEqual([]);
+  await open.press("Enter");
+  await expect(invitation.locator(".ams-curtains")).toBeVisible();
+  await expect.poll(() => invitation.locator(".ams-valance").evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(() => invitation.locator(".ams-curtain-left").evaluate(panel => getComputedStyle(panel).transform), { timeout: 3_100 })
+    .not.toBe("none");
+  await expect(invitation.locator(".ci-focus")).toBeFocused({ timeout: 7_000 });
+  await expect(invitation.locator(".ams-hero")).toBeVisible();
+  await capture(page, "reveal-428");
+  await invitation.locator(".ci-replay").click();
+  await expect(open).toBeFocused();
+  await invitation.locator(".ams-open-skip").press("Enter");
+  await expect(invitation.locator(".ams-hero")).toBeVisible();
+  await expect(cover).toHaveCount(0);
+});
+
+test("renders both languages with reduced motion and fits every requested width", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 428, height: 926 });
+  await page.goto(demo);
+  const invitation = page.locator("[data-matcha]");
+  const cover = invitation.locator(".ams-opening");
+  const locale = invitation.locator(".ams-locale");
+  await expect(locale).toBeVisible();
+  if (await invitation.getAttribute("lang") !== "km") await locale.click();
+  await expect(invitation).toHaveAttribute("lang", "km");
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: width >= 768 ? 900 : 926 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `sealed at ${width}px`).toBe(0);
+  }
+  await page.setViewportSize({ width: 428, height: 926 });
+  await capture(page, "khmer-cover-428");
+  await cover.locator(".ci-open").press("Enter");
+  await expect(invitation.locator(".ams-curtains")).toHaveCount(0);
+  await expect(invitation.locator(".ams-save h2")).toHaveText("សូមរក្សាទុកកាលបរិច្ឆេទ");
+  const formal = invitation.locator("#design-matcha-formal");
+  await formal.scrollIntoViewIfNeeded();
+  await capture(page, "khmer-formal-428");
+  await locale.click();
+  await expect(invitation).toHaveAttribute("lang", "en");
+  await expect(invitation.locator(".ams-save h2")).toHaveText("Save the Date");
+  await expect(invitation.locator(".kp-program-day")).toHaveCount(2);
+  await expect(invitation.locator(".kp-timeline [data-program-item-id]")).toHaveCount(12);
+  await expect(invitation.locator(".kp-timeline .kp-ceremony-art")).toHaveCount(12);
+  await invitation.locator("#design-matcha-program").scrollIntoViewIfNeeded();
+  await capture(page, "programme-428");
+  const countdown = invitation.locator("#design-matcha-countdown .ams-countdown");
+  await expect(countdown.locator("dd")).toHaveCount(4);
+  expect(await invitation.locator("#design-matcha-gallery").evaluate((gallery) =>
+    Boolean(gallery.compareDocumentPosition(document.querySelector("#design-matcha-countdown")) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: width >= 768 ? 900 : 926 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `open at ${width}px`).toBe(0);
+  }
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await countdown.scrollIntoViewIfNeeded();
+  await capture(page, "tablet-820");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await invitation.locator(".ams-hero").scrollIntoViewIfNeeded();
+  await capture(page, "desktop-1440");
+  const firstPhoto = invitation.locator(".ams-gallery button").first();
+  await firstPhoto.click();
+  await expect(page.getByRole("dialog", { name: /Photo gallery/ })).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByText("2 / 2")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(firstPhoto).toBeFocused();
+});

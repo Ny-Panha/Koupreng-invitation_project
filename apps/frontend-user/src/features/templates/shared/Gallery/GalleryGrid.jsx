@@ -15,7 +15,12 @@ export default function GalleryGrid({ images = [], className = '', itemClassName
         const src = typeof image === 'string' ? image : image.src || image.url;
         const alt = image.alt || `Photo ${index + 1}`;
         const thumbnail = useThumbnails ? safeIntroMedia(image.thumbnail) : "";
-        return <button type="button" key={`${src}-${index}`} className={`gallery-item ${itemClassName}`} aria-label={`មើលរូបថត / View ${alt}`} onClick={() => onImageClick ? onImageClick(index, image) : setLightboxIndex(index)} style={{ cursor: 'pointer', padding: 0, border: 0, background: 'transparent', minHeight: 44 }}>
+        return <button type="button" key={`${src}-${index}`} className={`gallery-item ${itemClassName}`} aria-label={`មើលរូបថត / View ${alt}`} onClick={event => {
+          if (onImageClick) return onImageClick(index, image);
+          // WebKit does not move focus to a button on pointer activation.
+          event.currentTarget.focus({ preventScroll: true });
+          setLightboxIndex(index);
+        }} style={{ cursor: 'pointer', padding: 0, border: 0, background: 'transparent', minHeight: 44 }}>
           <img src={thumbnail || safeIntroMedia(src) || undefined} alt={alt} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
         </button>;
       })}

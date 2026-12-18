@@ -55,7 +55,7 @@ function PalaceAgendaRoad({ children }) {
   </div>;
 }
 
-export default function ProgramTimeline({ content = {}, english = String(content.languageMode).toLowerCase() === 'en', days: suppliedDays, idPrefix, naturalTime = false, ceremonyArt, appearance, dayPicker = false }) {
+export default function ProgramTimeline({ content = {}, english = String(content.languageMode).toLowerCase() === 'en', days: suppliedDays, idPrefix, naturalTime = false, ceremonyArt, appearance, dayPicker = false, showDetails = dayPicker }) {
   const numerals = content.saveTheDate?.numerals || (english ? 'latin' : 'khmer');
   const bilingual = ['both', 'bilingual'].includes(String(content.languageMode).toLowerCase());
   const [selectedDay, setSelectedDay] = useState(1);
@@ -91,10 +91,10 @@ export default function ProgramTimeline({ content = {}, english = String(content
         end !== null && end > now ? (english ? 'In progress' : 'កំពុងប្រព្រឹត្តទៅ') : '';
       const entry = <div className="kp-timeline-copy"><h4>{(english ? item.titleEn : item.titleKm) || item.title || item.titleEn}</h4>
         {bilingual && !english && item.titleEn && <p lang="en">{item.titleEn}</p>}
-        {dayPicker && description && <p>{description}</p>}
-        {dayPicker && bilingual && !english && item.descriptionEn && <p lang="en">{item.descriptionEn}</p>}
+        {showDetails && description && <p>{description}</p>}
+        {showDetails && bilingual && !english && item.descriptionEn && <p lang="en">{item.descriptionEn}</p>}
         {status && <p className="kp-timeline-status">{status}</p>}
-        {dayPicker && location && <p className="kp-timeline-location">{location}</p>}
+        {showDetails && location && <p className="kp-timeline-location">{location}</p>}
         {image && <img className="kp-timeline-photo" src={image} alt="" loading="lazy" decoding="async" />}
       </div>;
       if (style === 'botanical-road') return <li key={item.id} data-program-item-id={item.id} style={{ '--ci-current-phase': `${-(rowIndex % 4) * 600}ms` }}>

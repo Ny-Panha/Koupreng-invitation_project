@@ -8,7 +8,7 @@ import { useLanguageStore } from "@/stores/useLanguageStore";
 import PublicRsvpForm from "../invitations/PublicRsvpForm";
 import "../invitations/InvitationPages.css";
 import TemplateExperience from "@/features/templates/experience/TemplateExperience";
-import { isBotanicalPresentation, isPalacePresentation, readCreativeDocument } from "@/features/templates/creative/creativeDocument";
+import { isBotanicalPresentation, isMatchaPresentation, isPalacePresentation, readCreativeDocument } from "@/features/templates/creative/creativeDocument";
 import { TemplateUnavailable } from "@/features/templates/experience/TemplateRenderGuard";
 import { registerDynamicTemplates } from "@/features/templates/data/templatesData";
 import { templateCatalogService } from "@/features/templates/api/templateCatalogApi";
@@ -306,7 +306,8 @@ export default function PublicInvitationPage() {
     );
     const creativeDocument = useMemo(() => readCreativeDocument(rawDraft?.creativeDocument), [rawDraft?.creativeDocument]);
     const palace = isPalacePresentation(creativeDocument);
-    const creativeLocaleControl = palace || isBotanicalPresentation(creativeDocument);
+    const matcha = isMatchaPresentation(creativeDocument);
+    const creativeLocaleControl = palace || matcha || isBotanicalPresentation(creativeDocument);
     const legacyBilingualBotanical = creativeLocaleControl && !rawDraft?.localizedContentV1 && rawDraft?.languageMode === "BOTH";
     // Locale is a view-only projection over the already fetched payload. It must
     // never clear the payload or flip the remote loading state.
@@ -381,6 +382,9 @@ export default function PublicInvitationPage() {
         }
         if (!publicDraft || !mergedPublicGarden) return <TemplateUnavailable />;
         const showRsvp = publicDraft.enabledSections?.rsvp !== false;
+        const matchaTicket = matcha && publicDraft.enabledSections?.ticket !== false && (inviteToken || effectiveAccessToken)
+            ? <PublicTicketAccess inline displayContent={publicDraft} languageMode={publicDraft.languageMode}
+                slug={slug} token={inviteToken} accessToken={effectiveAccessToken} /> : undefined;
 
         const royalGarden = [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('royal-garden-cinematic');
         const goldenResidence = [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('housewarming-golden-residence');
@@ -421,6 +425,9 @@ export default function PublicInvitationPage() {
             {!ownLocaleControl && searchParams.get('lang') === 'en' && displayLocale !== 'en' && <p role="status" lang="en">English is not published for this invitation. Showing Khmer.</p>}
             <TemplateExperience
                 onTemplateLanguageChange={botanicalCanSwitch ? switchLocale : undefined}
+                ticket={matchaTicket}
+                shareUrl={matcha && invitation?.visibility === "PUBLIC" && !inviteToken && !effectiveAccessToken
+                    ? new URL(`/i/${encodeURIComponent(slug)}`, window.location.origin).href : undefined}
                 cinematicOpening={invitation?.cinematicOpening}
                 cinematicLanguage={publicDraft.languageMode}
                 cinematicKey={slug}
@@ -445,7 +452,7 @@ export default function PublicInvitationPage() {
                     />
                 )}
             </TemplateExperience>
-            <PublicTicketAccess compact={ownLocaleControl} displayContent={publicDraft} languageMode={publicDraft.languageMode} slug={slug} token={inviteToken} accessToken={effectiveAccessToken} />
+            {!matcha && <PublicTicketAccess compact={ownLocaleControl} displayContent={publicDraft} languageMode={publicDraft.languageMode} slug={slug} token={inviteToken} accessToken={effectiveAccessToken} />}
             </div>
         );
     }

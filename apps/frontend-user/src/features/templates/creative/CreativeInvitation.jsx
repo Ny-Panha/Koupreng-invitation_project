@@ -1,5 +1,5 @@
 import DemoWeddingGift from '../shared/v10/DemoWeddingGift';
-import { Fragment, startTransition, useEffect, useId, useRef, useState } from "react";
+import { Fragment, startTransition, useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowLeft, BookOpen, CalendarDays, Download, Gift, Heart, Images, Languages, List, MapPin, Play, Pointer, QrCode, SkipForward, Timer } from "lucide-react";
 import GalleryGrid from "../shared/Gallery/GalleryGrid";
@@ -17,12 +17,14 @@ import { useTemplateMusicController } from "../experience/hooks/useTemplateMusic
 import { safeIntroMedia } from "../shared/cinematicIntro";
 import { DEFAULT_EVENT_TIMEZONE, formatEventDate, formatEventTime } from "../shared/eventDateTime";
 import PublicRsvpForm from "../../invitations/PublicRsvpForm";
-import { compatibleCreativeOverrides, creativeAssetInfo, creativeComponents, isPalacePresentation, localizedCreativeText, palaceOpeningTiming, safeCreativeAsset } from "./creativeDocument";
+import { compatibleCreativeOverrides, creativeAssetInfo, creativeComponents, isMatchaPresentation, isPalacePresentation, localizedCreativeText, palaceOpeningTiming, safeCreativeAsset } from "./creativeDocument";
 import { BotanicalCouple, BotanicalEmblem, BotanicalGardenLife, BotanicalMusicButton, BotanicalNavigation, BotanicalPaperBirds, CreativeMap, OrnateCover } from "./BotanicalScenes";
 import { BOTANICAL_CEREMONY_ART, BOTANICAL_CHAPTER_ART, BOTANICAL_GARDEN_SPRAYS, BOTANICAL_TITLE_KM } from "./botanicalArtwork";
 import { PalaceControls, PalaceCountdown, PalaceCoupleNames, PalaceDivider, PalaceFormalDate, PalaceMonogram, PalaceNavigation, PalaceOpenIcon, PalaceOpening, PalaceReadingFrame } from "./PinkPalaceScenes";
 import { buildV10WeddingDemoFields, DEMO_CLOSING_CONTENT, DEMO_DATES, DEMO_EVENT_MENU_V1, DEMO_GIFT_ACCOUNTS, DEMO_VENUE, DEMO_WISHES } from "../data/khmerWeddingDemoV10";
 import { MandatoryClosingSection, TemplateMemoriesSection, TemplateWishesSection, WishesScrollViewport, sortWishesLatestFirst } from "../shared/v10";
+import { MatchaCorners, MatchaCountdown, MatchaHero, MatchaMap, MatchaMonogram, MatchaNames, MatchaOpening, MatchaSaveDate, MatchaShare, MatchaTitle } from "./MatchaScenes";
+import { MATCHA_CEREMONIES, matchaDemo } from "./matchaDemo";
 import "./creative-invitation.css";
 import "../shared/invitation-canvas.css";
 import "./creative-fonts.css";
@@ -33,6 +35,19 @@ const NAV = { EVENT_DETAILS: [CalendarDays, "Details", "កាលបរិច្
   MAP: [MapPin, "Venue", "ទីតាំង"], GALLERY: [Images, "Photos", "រូបថត"], RSVP: [Heart, "RSVP", "វត្តមាន"] };
 const BOTANICAL_NAV = { ...NAV, COUNTDOWN: [Timer, "Calendar", "ប្រតិទិន"], BANK_QR: [Gift, "Gifts", "ចំណងដៃ"], STORY: [BookOpen, "Letter", "លិខិត"] };
 const PALACE_NAV = { ...BOTANICAL_NAV, WISHES: [Heart, "Wishes", "ពាក្យជូនពរ"], CLOSING: [BookOpen, "Thank you", "អំណរគុណ"] };
+const MATCHA_NAV = { GROUP: [BookOpen, "Invitation", "សំបុត្រ"], MAP: NAV.MAP, SCHEDULE: NAV.SCHEDULE, GALLERY: NAV.GALLERY, RSVP: NAV.RSVP };
+const MATCHA_SECTION_KEYS = { SCHEDULE: "schedule", MAP: "map", GALLERY: "gallery", RSVP: "rsvp", COUNTDOWN: "countdown", STORY: "story", WISHES: "wishes" };
+const matchaSection = (node, separateCountdown = false) => node.id === "matcha-formal" ? "invitation"
+  : separateCountdown && node.id === "matcha-save-date" ? "saveTheDate" : MATCHA_SECTION_KEYS[node.type];
+
+function orderMatchaSections(nodes, order) {
+  if (!Array.isArray(order) || !order.length) return nodes;
+  const separateCountdown = nodes.some(node => node.id === "matcha-countdown");
+  const key = node => matchaSection(node, separateCountdown);
+  const ranked = nodes.filter(node => order.includes(key(node)))
+    .sort((a, b) => order.indexOf(key(a)) - order.indexOf(key(b)));
+  return nodes.map(node => order.includes(key(node)) ? ranked.shift() : node);
+}
 
 const font = key => key && (FONTS[key] ?? `var(--creative-font-${key})`);
 const EDITORIAL_IMAGES = ["asset", "assetTwo", "assetThree", "assetFour", "assetFive", "assetSix", "assetSeven", "assetEight"];
@@ -210,7 +225,7 @@ function BotanicalGift({ content, copy, demo }) {
 }
 
 function CreativeNode({ node, context }) {
-  const { content, english, copy, hidden, motionOff, editor, selected, onSelect, children, useTemplateLink, reference, demo, palace, sampleMedia } = context;
+  const { content, english, copy, hidden, motionOff, editor, selected, onSelect, children, useTemplateLink, reference, demo, palace, matcha, sampleMedia } = context;
   const { id, type, props, style, responsive, motion } = node;
   const fixedPaper = reference && type === "GROUP" && props.editorialPaper;
   const palaceFormal = palace && id === "palace-invitation" && type === "GROUP" &&
@@ -218,7 +233,7 @@ function CreativeNode({ node, context }) {
     node.children?.some(child => child.type === "FAMILY" && !child.style?.hidden && !hidden.has(child.id));
   const ref = useRef(null);
   const inView = useMotionVisibility(ref, motion);
-  if (hidden.has(id)) return null;
+  if (hidden.has(id) || matcha && !editor && content.enabledSections?.[matchaSection(node, context.matchaSeparateCountdown)] === false) return null;
   const binding = (
     props.binding && ({
       "event.title": content.title,
@@ -235,7 +250,9 @@ function CreativeNode({ node, context }) {
     ? content.thankYouText : "";
   const palaceMessage = palace && type === "CUSTOM_TEXT" && id === "palace-wording";
   const palaceLetter = palace && type === "CLOSING";
-  const hostText = palaceMessage && content.message !== content.title ? content.message : palaceLetter ? content.thankYouText : "";
+  const matchaMessage = matcha && id === "matcha-wording";
+  const matchaWord = matchaMessage && (content.localizedContentV1?.[english ? "en" : "km"]?.messageText || content.message || content.messageText);
+  const hostText = matchaWord || (palaceMessage && content.message !== content.title ? content.message : palaceLetter ? content.thankYouText : "");
   const displayText = demo && !english && palaceMessage && authoredText === ORIGINAL_PALACE_WORDING_KM
     ? PALACE_DEMO_WORDING_KM : authoredText;
   const text = binding || hostText || letterText || displayText;
@@ -254,6 +271,7 @@ function CreativeNode({ node, context }) {
       const coupleAfter = ordered.some(child => child.id === "palace-wording" && !child.style?.hidden && !hidden.has(child.id))
         ? "palace-wording" : ordered.find(child => child.type === "FAMILY")?.id;
       body = <div className="ci-group" data-editorial-paper={props.editorialPaper || undefined} data-palace-formal={palaceFormal || undefined}>
+        {matcha && id === "matcha-formal" && <MatchaCorners />}
         {props.editorialPaper && <BotanicalPaperBirds asset={props.bird} />}
         {ordered.map(child => <Fragment key={child.id}>
           <CreativeNode node={child} context={palaceFormal ? { ...context, palaceFormal: true } : context} />
@@ -270,8 +288,9 @@ function CreativeNode({ node, context }) {
       </div>;
       break;
     }
-    case "HEADING": body = text && <h2>{context.palaceFormal && id === "palace-intro-title" && text === "សិរីមង្គលអាពាហ៍ពិពាហ៍"
-      ? "យើងខ្ញុំមានកិត្តិយសសូមគោរពអញ្ជើញ" : text}</h2>; break;
+    case "HEADING": body = text && (matcha && id === "matcha-invitation-title" ? <MatchaTitle text={text} />
+      : <h2>{context.palaceFormal && id === "palace-intro-title" && text === "សិរីមង្គលអាពាហ៍ពិពាហ៍"
+        ? "យើងខ្ញុំមានកិត្តិយសសូមគោរពអញ្ជើញ" : text}</h2>); break;
     case "CUSTOM_TEXT": case "CLOSING": body = text && (palaceLetter ? <>
       <h2>{content.thankYouTitle || copy("With gratitude", "ដោយក្តីដឹងគុណ")}</h2><p>{text}</p>
     </> : palaceMessage ? <>
@@ -287,11 +306,17 @@ function CreativeNode({ node, context }) {
     case "DIVIDER": body = palace ? <PalaceDivider /> : <hr />; break;
     case "SPACER": body = <div className="ci-spacer" aria-hidden="true" />; break;
     case "ORNAMENT": body = <div className="ci-ornament"><BoundImage src={asset || "/creative-assets/garden-sprig.webp"} alt="" /></div>; break;
-    case "HERO_COVER": body = <header className="ci-hero"><BoundImage src={props.coverPhoto !== false ? photo || asset : asset} alt={props.alt} eager /><h1>{text || content.title || copy("You’re invited", "សូមអញ្ជើញចូលរួម")}</h1>
+    case "HERO_COVER": body = matcha ? <MatchaHero key={photo} content={content} english={english} copy={copy} title={text}
+      photo={props.coverPhoto !== false ? photo || asset : asset} alt={props.alt} motionOff={motionOff}
+      loadVideo={context.loadMatchaVideo} videoScene={context.matchaVideoScene} autoplay={context.autoplayMatchaFilm} filmPoster={context.matchaFilmPoster} />
+      : <header className="ci-hero"><BoundImage src={props.coverPhoto !== false ? photo || asset : asset} alt={props.alt} eager /><h1>{text || content.title || copy("You’re invited", "សូមអញ្ជើញចូលរួម")}</h1>
       {(content.guest?.guestName || content.guestName) && <p>{content.guest?.guestName || content.guestName}</p>}</header>; break;
     case "ORNATE_COVER": body = <OrnateCover props={props} content={content} english={english} copy={copy} photo={photo}
       details={context.details} motionOff={motionOff} />; break;
-    case "MONOGRAM": case "TITLE_LOCKUP": body = <BotanicalEmblem props={props} content={content} english={english} title={type === "TITLE_LOCKUP"} />; break;
+    case "MONOGRAM": case "TITLE_LOCKUP": body = matcha ? <div className="ams-formal-names">
+      <MatchaMonogram content={content} english={english} />
+      <MatchaNames content={content} english={english} artwork />
+    </div> : <BotanicalEmblem props={props} content={content} english={english} title={type === "TITLE_LOCKUP"} />; break;
     case "PALACE_MONOGRAM": body = palace && <PalaceMonogram node={node} content={content} english={english} copy={copy} />; break;
     case "EVENT_DETAILS": body = reference && id === "garden-date" ? <>
       {(content.eventDate || content.eventTime) && <div className="ci-paper-event-time"><p>{text || copy("The wedding day", "ថ្ងៃមង្គលការ")}</p>
@@ -308,20 +333,26 @@ function CreativeNode({ node, context }) {
       {palace && content.venueName && <p>{content.venueName}</p>}</>; break;
     case "SCHEDULE": body = (content.schedule?.length > 0 || content.programDays?.length > 0) && <><h2>{text || copy("Program", "កម្មវិធី")}</h2>
       <ProgramTimeline content={content} english={english} idPrefix={id}
-        naturalTime={palace} appearance={reference ? "botanical-road" : palace ? "palace-road" : undefined}
-        ceremonyArt={reference ? BOTANICAL_CEREMONY_ART : undefined} /></>; break;
-    case "MAP": body = (content.venueName || content.venueAddress) && <CreativeMap content={content} props={props} copy={copy}
+        naturalTime={palace || matcha} showDetails={matcha} appearance={reference ? "botanical-road" : palace ? "palace-road" : undefined}
+        ceremonyArt={matcha ? MATCHA_CEREMONIES : reference ? BOTANICAL_CEREMONY_ART : undefined} /></>; break;
+    case "MAP": body = (content.venueName || content.venueAddress) && (matcha ? <MatchaMap content={content} title={text} props={props} copy={copy} />
+      : <CreativeMap content={content} props={props} copy={copy}
       english={english} title={text} previousDirections={directions}
-      embedLocation={palace && demo ? PALACE_DEMO_MAP.pin : undefined} />; break;
+      embedLocation={palace && demo ? PALACE_DEMO_MAP.pin : undefined} />); break;
     case "GALLERY": {
-      if (demo) break;
+      if (demo && !matcha) break;
       const images = galleryImages(content, props, english, demo || !reference, palace ? demo || sampleMedia : demo);
       body = images.length > 0 && <><h2>{text || copy("Photos", "រូបថត")}</h2><GalleryGrid images={images} useThumbnails={Boolean(reference && demo)}
-        className={`ci-gallery${props.editorial ? palace ? " pp-gallery" : " ci-gallery-editorial" : ""}`}
+        className={matcha ? "ams-gallery" : `ci-gallery${props.editorial ? palace ? " pp-gallery" : " ci-gallery-editorial" : ""}`}
         lightboxClassName={reference || palace ? "ci-botanical-lightbox" : undefined} animateLightbox={(reference || palace) && !motionOff} /></>;
       break;
     }
-    case "COUNTDOWN": body = content.eventDate && (palace ? <PalaceCountdown content={content} props={props} copy={copy} english={english} showLunarDate={!context.details} /> : <SaveTheDate english={english} showLunarDate={!context.details}
+    case "COUNTDOWN": body = content.eventDate && (matcha ? (id === "matcha-countdown"
+      ? <MatchaCountdown content={content} english={english} copy={copy} title={text} />
+      : <><MatchaSaveDate content={content} english={english} copy={copy} title={text}
+        photo={safeIntroMedia(content.photos?.saveTheDate) || context.matchaGallery[1]?.src} />
+        {!context.matchaSeparateCountdown && <MatchaCountdown content={content} english={english} copy={copy} />}</>)
+      : palace ? <PalaceCountdown content={content} props={props} copy={copy} english={english} showLunarDate={!context.details} /> : <SaveTheDate english={english} showLunarDate={!context.details}
       content={reference ? { ...content, saveTheDate: { showCalendar: true, showAddToCalendar: true,
         showTime: false, countdownStyle: "circle", ...content.saveTheDate,
         heading: text || content.saveTheDate?.heading || copy("Wedding calendar", "ប្រតិទិនមង្គលការ") } } : content} />); break;
@@ -329,7 +360,10 @@ function CreativeNode({ node, context }) {
       const names = [content.groomFather, content.groomMother, content.brideFather, content.brideMother].filter(Boolean);
       const separateCouple = context.palaceFormal || context.separateCouple && id === "garden-families";
       const showTitle = !separateCouple || context.palaceFormal && text && !["Together with our families", "តាងនាមគ្រួសារយើងខ្ញុំ"].includes(text);
-      body = reference || palace ? <>{showTitle && <h2>{text || copy("Our families", "ក្រុមគ្រួសារ")}</h2>}
+      body = matcha ? names.length > 0 && <div className="ams-families">
+        <div>{content.groomFather && <p>{content.groomFather}</p>}{content.groomMother && <p>{content.groomMother}</p>}</div>
+        <div>{content.brideFather && <p>{content.brideFather}</p>}{content.brideMother && <p>{content.brideMother}</p>}</div>
+      </div> : reference || palace ? <>{showTitle && <h2>{text || copy("Our families", "ក្រុមគ្រួសារ")}</h2>}
         <FamilyNames separateCouple={separateCouple} content={{ ...content, languageMode: english ? "EN" : "KH", family: {
           groomParents: content.family?.groomParents || [content.groomFather, content.groomMother].filter(Boolean),
           brideParents: content.family?.brideParents || [content.brideFather, content.brideMother].filter(Boolean),
@@ -341,7 +375,7 @@ function CreativeNode({ node, context }) {
       const colors = (Array.isArray(dress?.colors) ? dress.colors : []).filter(color => /^#[0-9a-f]{6}$/i.test(color));
       const description = english ? dress?.descriptionEn || dress?.description : dress?.description || dress?.descriptionEn;
       body = (colors.length > 0 || description) && <><h2>{copy("Dress code", "សម្លៀកបំពាក់")}</h2>{description && <p>{description}</p>}
-        <div className="ci-swatches" aria-hidden="true">{colors.map((color, index) => <span key={`${color}-${index}`} style={{ background: color }} />)}</div></>;
+      <div className="ci-swatches" aria-hidden="true">{colors.map((color, index) => <span key={`${color}-${index}`} style={{ background: color }} />)}</div></>;
       break;
     }
     case "STORY": {
@@ -357,7 +391,7 @@ function CreativeNode({ node, context }) {
     case "RSVP": body = (
       <>
         <InvitationMenuSection content={content} english={english} />
-        {children || (palace && demo ? <PublicRsvpForm demo appearance="palace" languageMode={english ? "en" : "kh"} />
+        {children || ((palace || matcha) && demo ? <PublicRsvpForm demo appearance={palace ? "palace" : undefined} languageMode={english ? "en" : "kh"} />
           : content.hasHostContent ? null : <TemplateRsvp useTemplateLink={useTemplateLink} language={english ? "en" : "km"} />)}
       </>
     ); break;
@@ -390,7 +424,8 @@ function CreativeNode({ node, context }) {
     styles["--ci-delay"] = `${motion.delay ?? 0}ms`;
     styles["--ci-ease"] = motion.easing || "ease-out";
   }
-  const anchor = context.botanical && Object.hasOwn(palace ? PALACE_NAV : BOTANICAL_NAV, type) || palace && type === "GROUP";
+  const anchor = matcha ? Object.hasOwn(MATCHA_NAV, type)
+    : context.botanical && Object.hasOwn(palace ? PALACE_NAV : BOTANICAL_NAV, type) || palace && type === "GROUP";
   return <section ref={ref} id={`design-${id}${context.translated ? "-english" : ""}`} tabIndex={anchor ? -1 : undefined}
     className="ci-node" data-creative-node={id} data-creative-type={type}
     data-tx-section={type === "WISHES" ? "wishes" : undefined}
@@ -426,7 +461,9 @@ function CeremonialGate({ artwork, greeting, english, eventName, guestName, dura
 
 export default function CreativeInvitation({ document, content: supplied = {}, premium = false, language = "en",
   demo = false, editor = false, selected, onSelect, labels = {}, forceOpen, replay = 0, children, useTemplateLink, backLink, backLabel, onLanguageChange,
-  palaceSeek, openingSeek, stage, sampleMedia = false }) {
+  palaceSeek, openingSeek, stage, sampleMedia = false, loadMatchaVideo, matchaVideoScene = 0, matchaFilmPoster, ticket, shareUrl, preview = false }) {
+  const [demoLocale, setDemoLocale] = useState(null);
+  if (demoLocale && demo && !editor) language = demoLocale;
   const english = language.toLowerCase() === "en";
   const bilingual = ["both", "bilingual"].includes(language.toLowerCase());
   const copy = (en, km) => english ? en : km;
@@ -436,8 +473,11 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const gate = document.opening?.style === "ceremonial-gate";
   const botanical = document.opening?.style === "botanical-cinematic";
   const palace = isPalacePresentation(document);
-  const configuredDuration = document.opening?.duration ?? (botanical ? 4300 : palace ? 8000 : gate ? 1100 : 900);
+  const matcha = isMatchaPresentation(document);
+  const configuredDuration = document.opening?.duration ?? (botanical ? 4300 : matcha ? 4000 : palace ? 8000 : gate ? 1100 : 900);
   const [phase, setPhase] = useState("cover");
+  const [autoplayMatchaFilm, setAutoplayMatchaFilm] = useState(false);
+  const finishMatcha = useCallback(() => setPhase("main"), []);
   const [scene, setScene] = useState(0);
   const [paused, setPaused] = useState(false);
   const [palaceDetailsPrepared, setPalaceDetailsPrepared] = useState(false);
@@ -469,7 +509,7 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const palaceSound = palace && palaceStage?.props.musicEnabled !== false;
   const documentOpeningAudio = safeCreativeAsset(document.opening?.audioUrl);
   const defaultMusic = reference ? BOTANICAL_MUSIC_URL : documentOpeningAudio || (palaceSound ? palaceStage?.props.musicAsset || PALACE_MUSIC_URL : "");
-  const musicSource = defaultMusic && !editor && forceOpen !== true && !musicDisabled
+  const musicSource = (defaultMusic || matcha && configuredMusic) && !editor && forceOpen !== true && !musicDisabled
     ? safeIntroMedia(configuredMusic) || safeIntroMedia(defaultMusic) : "";
   const palaceTrack = palace && musicSource ? MUSIC_TRACKS.find(track => safeIntroMedia(track.url) === musicSource) : undefined;
   const [audioRef, music] = useTemplateMusicController(musicSource, palaceSound ? (palaceStage?.props.musicVolume ?? 45) / 100 : undefined);
@@ -486,7 +526,10 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
     ? Math.max(0, Math.min(palaceTiming.doorEnd, palaceTiming.handoff - 850))
     : undefined;
   const locale = english ? "en" : "km";
-  const content = demo ? { ...(reference ? botanicalDemo(locale) : palace ? palaceDemo(english) : DEMO_DATA[locale]), languageMode: english ? "EN" : "KH" } : supplied;
+  const content = demo ? { ...(matcha ? matchaDemo(english) : reference ? botanicalDemo(locale) : palace ? palaceDemo(english) : DEMO_DATA[locale]), languageMode: english ? "EN" : "KH" } : supplied;
+  const matchaGallery = matcha ? (content.gallery || []).map(item => ({
+    src: safeIntroMedia(typeof item === "string" ? item : item?.src || item?.url),
+  })).filter(item => item.src) : [];
   const firstInterlude = reference ? 2 : 1;
   const numberOfScenes = firstInterlude + introScenes.length;
   const sceneWeight = index => !reference ? 1 : index === 0 ? 2 : index === 1 ? 7.6
@@ -499,9 +542,9 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
     const timer = setTimeout(() => {
       if (botanical && scene + 1 < numberOfScenes) setScene(index => index + 1);
       else setPhase("main");
-    }, botanical ? sceneDuration : duration);
+    }, botanical ? sceneDuration : matcha ? duration + 850 : duration);
     return () => clearTimeout(timer);
-  }, [phase, heldOpen, botanical, scene, numberOfScenes, duration, sceneDuration]);
+  }, [phase, heldOpen, botanical, matcha, scene, numberOfScenes, duration, sceneDuration]);
   useEffect(() => {
     if (palacePrepareAt === undefined) return;
     // Prepare the hidden details after the button feedback and before the final dissolve.
@@ -576,6 +619,7 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
     const audioAllowed = palaceStage?.props.musicOnOpen !== false && document.opening?.audioOnOpen !== false;
     if (!skip && phase === "cover" && music.hasMusic && !music.playing && audioAllowed) void music.play();
     const immediate = skip || (reduce && document.opening?.reducedMotionFallback !== "fade") || overrides.motion === false || duration === 0;
+    if (matcha) setAutoplayMatchaFilm(!immediate && !reduce && !editor);
     if (palace && phase === "cover") {
       setPalaceDetailsPrepared(false);
       window.scrollTo({ top: 0, behavior: "instant" });
@@ -583,27 +627,30 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
     setScene(0);
     setPhase(immediate ? "main" : "sequence");
   };
-  const usableNav = node => ({
+  const matchaSeparateCountdown = matcha && document.components.some(node => node.id === "matcha-countdown");
+  const usableNav = node => (matcha && content.enabledSections?.[matchaSection(node, matchaSeparateCountdown)] === false ? false : ({
+    GROUP: node.id === "matcha-formal",
     EVENT_DETAILS: Boolean(content.eventDate || content.eventTime),
     COUNTDOWN: Boolean(content.eventDate),
     SCHEDULE: Boolean(content.schedule?.length || content.programDays?.length),
     MAP: Boolean(content.venueName || content.venueAddress),
-    GALLERY: !demo && Boolean(galleryImages(content, node.props, english, demo || !reference, palace ? demo || sampleMedia : demo).length),
+    GALLERY: (!demo || matcha) && Boolean(galleryImages(content, node.props, english, demo || !reference, palace ? demo || sampleMedia : demo).length),
     BANK_QR: Boolean(content.gift?.length || (reference || palace) && demo),
     STORY: Boolean(content.storyText || content.story || localizedCreativeText(node.props, english, "caption")),
     RSVP: Boolean(children || !content.hasHostContent),
     WISHES: Boolean(children || demo),
     CLOSING: Boolean(content.thankYouText || localizedCreativeText(node.props, english)),
-  })[node.type];
-  const nodeContext = { content, english, copy, hidden, motionOff, botanical: botanical || palace, reference, demo, bilingual, palace, sampleMedia,
+  })[node.type]);
+  const nodeContext = { content, english, copy, hidden, motionOff, botanical: botanical || palace, reference, demo, bilingual, palace,
+    matcha, matchaGallery, matchaSeparateCountdown, loadMatchaVideo, matchaVideoScene, autoplayMatchaFilm, matchaFilmPoster, sampleMedia,
     rsvpId: appearing.find(node => node.type === "RSVP" && usableNav(node))?.id,
     separateCouple: reference && !content.coupleMonogram?.enabled && (!content.coupleLayout || content.coupleLayout === "template-default") &&
       appearing.some(node => node.id === "garden-families") && appearing.some(node => node.id === "garden-invitation-message"),
     details: visible.find(node => node.type === "EVENT_DETAILS" && usableNav(node))?.id,
     editor, selected, onSelect, labels, opened: opening && !coverVisible, children, useTemplateLink };
-  const navigation = palace ? PALACE_NAV : botanical ? BOTANICAL_NAV : NAV;
-  const nav = document.navigation && (botanical || palace ? appearing : creativeComponents(document.components)).filter(node =>
-    Object.hasOwn(navigation, node.type) && !hidden.has(node.id) && !node.style?.hidden && (!(botanical || palace) || usableNav(node)));
+  const navigation = matcha ? MATCHA_NAV : palace ? PALACE_NAV : botanical ? BOTANICAL_NAV : NAV;
+  const nav = document.navigation && (matcha ? visible : botanical || palace ? appearing : creativeComponents(document.components)).filter(node =>
+    Object.hasOwn(navigation, node.type) && !hidden.has(node.id) && !node.style?.hidden && (!(botanical || palace || matcha) || usableNav(node)));
   const formalInvitation = palace && appearing.find(node => node.type === "GROUP" && node.children?.some(child => child.type === "FAMILY"));
   const palaceEntries = palace && nav ? [
     ...(formalInvitation ? [{ id: `design-${formalInvitation.id}`, Icon: BookOpen, label: copy("Wedding Invitation", "សិរីមង្គលអាពាហ៍ពិពាហ៍") }] : []),
@@ -632,22 +679,37 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
   const originalDamask = paperNode?.style?.texture === "/creative-assets/botanical-heritage-damask-paper.webp"
     && Object.values(paperNode.responsive || {}).every(style => !style?.texture || style.texture === paperNode.style.texture);
   const closingNode = authoredEnding.find(node => node.type === "CLOSING");
+  const matchaRsvp = matcha ? visible.find(node => node.type === "RSVP" && usableNav(node)) : null;
   const closingContent = {
     ...content,
     thankYouText: (!demo && content.thankYouText) || localizedCreativeText(closingNode?.props || {}, false) || content.thankYouText,
     thankYouTextEn: (!demo && content.thankYouTextEn) || localizedCreativeText(closingNode?.props || {}, true) || content.thankYouTextEn,
   };
+  const matchaClosingPhoto = matcha && (safeIntroMedia(content.photos?.closing) || matchaGallery.at(-1)?.src);
   const ending = <div className="invitation-ending" data-invitation-ending>
+    {matcha && ticket && !matchaRsvp && <section className="ams-ticket" data-section-key="ticket">{ticket}</section>}
     <TemplateMemoriesSection content={content} english={english} variant={closingVariant} />
     {!editor && authoredEnding.filter(node => node.type === "BANK_QR").map(node =>
       <CreativeNode key={node.id} node={node} context={{ ...nodeContext, ending: true }} />)}
     {!editor && (palace && authoredEnding.some(node => node.type === "WISHES")
       ? authoredEnding.filter(node => node.type === "WISHES").map(node =>
         <CreativeNode key={node.id} node={node} context={{ ...nodeContext, ending: true }} />)
-      : <TemplateWishesSection content={content} english={english} variant={closingVariant} />)}
-    <MandatoryClosingSection content={closingContent} english={english} variant={closingVariant} />
+      : (!matcha || authoredEnding.some(node => node.type === "WISHES" && !hidden.has(node.id) && !node.style?.hidden)) &&
+        <TemplateWishesSection content={content} english={english} variant={closingVariant} recover={matcha}
+          rsvpAnchor={matcha ? (matchaRsvp ? `#design-${matchaRsvp.id}` : null) : undefined} />)}
+    {matchaClosingPhoto && <div className="ams-closing-scene">
+      <img src={matchaClosingPhoto} className="ams-closing-photo" alt="" loading="lazy" />
+      <MatchaCorners />
+      <div className="ams-closing-lockup"><MatchaMonogram content={content} english={english} />
+        <MatchaNames content={content} english={english} short artwork /></div>
+    </div>}
+    {matcha && shareUrl && <MatchaShare url={shareUrl} copy={copy} />}
+    <MandatoryClosingSection content={closingContent} english={english} variant={closingVariant} showApology={matcha} />
   </div>;
-  const invitationNodes = document.components.filter(node => !introOnly(node)).map(node => <CreativeNode key={node.id} node={node} context={nodeContext} />);
+  const authoredNodes = matcha && !editor ? orderMatchaSections(document.components, content.sectionOrder) : document.components;
+  const invitationNodes = authoredNodes.filter(node => !introOnly(node)).map(node => node.id === matchaRsvp?.id && ticket
+    ? <div key={node.id}><section className="ams-ticket" data-section-key="ticket">{ticket}</section><CreativeNode node={node} context={nodeContext} /></div>
+    : <CreativeNode key={node.id} node={node} context={nodeContext} />);
   const palaceButtonArtwork = palace && (safeCreativeAsset(palaceStage?.props.buttonArtwork) || "/creative-assets/pink-palace-open-plate.webp");
   const palaceTogglePause = palace && overrides.motion !== false ? () => setPaused(value => !value) : undefined;
   const openButton = <button ref={openingButton} type="button" className={`ci-action ci-open${palace ? " pp-open" : ""}`}
@@ -670,13 +732,15 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
     english={english} copy={copy} photo={safeIntroMedia(content.coverImage)} scene={coverScene} motionOff={motionOff || Boolean(inspection)}>
     {(coverScene === "welcome" || coverScene === "transition") && openButton}
   </OrnateCover>;
-  const links = nav && nav.map((node, index) => {
+  const matchaDock = Object.keys(MATCHA_NAV);
+  const links = nav && (matcha ? nav.slice().sort((a, b) => matchaDock.indexOf(a.type) - matchaDock.indexOf(b.type)) : nav).map((node, index) => {
     const [Icon, en, km] = navigation[node.type];
     return <a key={node.id} href={`#design-${node.id}`} style={reference ? { "--ci-menu-delay": `${Math.min(index, 6) * 22}ms` } : undefined}>
       <Icon size={16} aria-hidden="true" /><span>{copy(en, km)}</span>
     </a>;
   });
   return <main className="creative-invitation" data-template-renderer="creative" data-botanical={botanical || undefined}
+    data-matcha={matcha || undefined}
     data-palace={palace || undefined}
     data-palace-handoff={palaceHandoff || undefined}
     data-creative-editor={editor || undefined}
@@ -704,6 +768,13 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
     {reference && !editor && onLanguageChange && <button type="button" className="ci-botanical-locale"
       aria-label={copy("Read in Khmer", "អានជាភាសាអង់គ្លេស")}
       onClick={() => onLanguageChange(english ? "km" : "en")}><Languages size={17} aria-hidden="true" /><span aria-hidden="true">{english ? "EN" : "KH"}</span></button>}
+    {matcha && !editor && ((onLanguageChange || demo) || music.hasMusic) && <div className="ams-top-controls">
+      {(onLanguageChange || demo) && <button type="button" className="ams-locale"
+        aria-label={copy("Read in Khmer", "អានជាភាសាអង់គ្លេស")} onClick={() => (onLanguageChange || setDemoLocale)(english ? "km" : "en")}>
+        <span aria-hidden="true">{english ? "ខ្មែរ" : "EN"}</span>
+      </button>}
+      <BotanicalMusicButton copy={copy} music={music} />
+    </div>}
     {coverVisible && <div className={botanical ? "ci-opening ci-botanical-opening" : "ci-opening"} data-phase={effectivePhase}
       data-cover-exit={document.opening?.coverExit || undefined}
       data-particle-effect={document.opening?.particleEffect || undefined}
@@ -718,7 +789,13 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
       {document.opening?.particleEffect && document.opening.particleEffect !== "none" && effectivePhase === "sequence" && (
         <div className="ci-open-particles" data-effect={document.opening.particleEffect} aria-hidden="true" />
       )}
-      {palace ? <PalaceOpening stage={palaceStage} opening={document.opening} content={content} english={english} copy={copy}
+      {matcha ? <>
+        <MatchaOpening opening={document.opening || {}} content={content} copy={copy} english={english}
+          phase={effectivePhase} duration={duration} seek={openingSeek} editor={editor} preview={preview || editor || demo} onFinish={finishMatcha} action={openButton} />
+        {!editor && <button className="ci-action ams-open-skip" type="button" ref={skipButton} onClick={() => open(true)}>
+          {copy("Skip opening", "រំលងការបើក")}
+        </button>}
+      </> : palace ? <PalaceOpening stage={palaceStage} opening={document.opening} content={content} english={english} copy={copy}
         phase={phase} seek={palaceInspection ? palaceSeek : undefined} editor={editor} motion={!editor && !motionOff && !palaceHandoff}
         action={<div className="pp-open-action">
           {openButton}
@@ -745,7 +822,7 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
         <h1>{coverName || eventName}</h1>
         {guestName && <p>{guestName}</p>}
       </>}{openButton}</>}
-      {!inspection && !palaceInspection && (!palace || editor) && (!(reference || palace) || phase === "sequence") && <button ref={skipButton} type="button" className="ci-skip" onClick={() => open(true)}>{copy("Skip opening", "រំលងការបើក")}</button>}
+      {!matcha && !inspection && !palaceInspection && (!palace || editor) && (!(reference || palace) || phase === "sequence") && <button ref={skipButton} type="button" className="ci-skip" onClick={() => open(true)}>{copy("Skip opening", "រំលងការបើក")}</button>}
       {reference && phase === "sequence" && <div className="ci-botanical-opening-music"><BotanicalMusicButton copy={copy} music={music} /></div>}
     </div>}
     {showDetails && <>
@@ -774,6 +851,7 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
       </div>
       {!palaceHandoff && opening && !heldOpen && <button className="ci-skip ci-replay" type="button" onClick={() => {
         setScene(0);
+        if (matcha) setAutoplayMatchaFilm(false);
         setPhase("cover");
         requestAnimationFrame(() => { openingButton.current?.focus(); window.scrollTo(0, 0); });
       }}>{copy("Replay opening", "បើកម្ដងទៀត")}</button>}
@@ -784,7 +862,7 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
         : !!nav?.length && (botanical ? <BotanicalNavigation copy={copy} paused={paused}
         togglePause={reference ? () => setPaused(value => !value) : undefined} canPause={overrides.motion !== false} music={music}>{links}</BotanicalNavigation>
         : <nav className="ci-nav" aria-label={copy("Invitation sections", "ផ្នែកសំបុត្រអញ្ជើញ")}>{links}</nav>))}
-      {!palace && !nav?.length && music.hasMusic && <div className="ci-botanical-controls"><BotanicalMusicButton copy={copy} music={music} /></div>}
+      {!palace && !matcha && !nav?.length && music.hasMusic && <div className="ci-botanical-controls"><BotanicalMusicButton copy={copy} music={music} /></div>}
     </>}
   </main>;
 }
