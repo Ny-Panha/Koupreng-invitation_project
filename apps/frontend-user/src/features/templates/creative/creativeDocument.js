@@ -188,6 +188,7 @@ export function compatibleCreativeOverrides(document, overrides, premium) {
   const host = document.host || {};
   return {
     ...(host.accent && valid(overrides.accent, "color") ? { accent: overrides.accent } : {}),
+    ...(host.accent && isMatchaPresentation(document) && ["sbai", "floral", "minimal"].includes(overrides.border) ? { border: overrides.border } : {}),
     ...(host.font && contract.fonts.includes(overrides.font) ? { font: overrides.font } : {}),
     ...(host.motion && typeof overrides.motion === "boolean" ? { motion: overrides.motion } : {}),
     ...(host.visibility && Array.isArray(overrides.hidden) ? {

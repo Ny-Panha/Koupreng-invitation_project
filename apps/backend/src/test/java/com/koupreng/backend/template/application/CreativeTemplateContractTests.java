@@ -109,6 +109,19 @@ class CreativeTemplateContractTests {
     }
 
     @Test
+    void matchaBorderArtworkIsRestrictedToEntitledMatchaInvitations() {
+        String matcha = VALID.replace("\"components\":[", "\"opening\":{\"style\":\"matcha-silk\"},\"components\":[");
+        String border = "{\"creativeOverrides\":{\"border\":\"floral\"}}";
+        CreativeTemplateContract.validateOverrides(border, matcha, true);
+        assertThatThrownBy(() -> CreativeTemplateContract.validateOverrides(border, VALID, true))
+                .isInstanceOfSatisfying(ApiException.class, error -> assertThat(error.getStatus()).isEqualTo(HttpStatus.FORBIDDEN));
+        assertThatThrownBy(() -> CreativeTemplateContract.validateOverrides(border, matcha, false))
+                .isInstanceOfSatisfying(ApiException.class, error -> assertThat(error.getStatus()).isEqualTo(HttpStatus.FORBIDDEN));
+        assertThatThrownBy(() -> CreativeTemplateContract.validateOverrides(border.replace("floral", "arbitrary"), matcha, true))
+                .isInstanceOf(ApiException.class);
+    }
+
+    @Test
     void validatesMultiStageExperienceFlowAndExtendedOpeningControls() {
         String multiStage = """
                 {

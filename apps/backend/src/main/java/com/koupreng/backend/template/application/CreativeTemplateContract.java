@@ -290,13 +290,14 @@ public final class CreativeTemplateContract {
         if (contentJson == null || contentJson.isBlank()) return;
         JsonNode overrides = read(contentJson).path("creativeOverrides");
         if (overrides.isMissingNode() || overrides.isNull()) return;
-        keys(overrides, Set.of("accent", "font", "motion", "hidden"), "creativeOverrides");
+        keys(overrides, Set.of("accent", "font", "motion", "hidden", "border"), "creativeOverrides");
         JsonNode document = read(documentJson);
         Iterator<String> names = overrides.fieldNames();
         while (names.hasNext()) {
             String name = names.next();
-            String permission = "hidden".equals(name) ? "visibility" : name;
-            if (!premium || !document.path("host").path(permission).asBoolean()) {
+            String permission = "hidden".equals(name) ? "visibility" : "border".equals(name) ? "accent" : name;
+            boolean matchaBorder = !"border".equals(name) || "matcha-silk".equals(document.path("opening").path("style").asText());
+            if (!premium || !matchaBorder || !document.path("host").path(permission).asBoolean()) {
                 throw new ApiException(HttpStatus.FORBIDDEN, "CREATIVE_OVERRIDE_FORBIDDEN", "This template does not allow the requested customization");
             }
             JsonNode value = overrides.path(name);
@@ -304,6 +305,10 @@ public final class CreativeTemplateContract {
                 case "accent" -> field(value, type("color"), "creativeOverrides.accent", IGNORE_ASSET_LOOKUP);
                 case "font" -> field(value, type("font"), "creativeOverrides.font", IGNORE_ASSET_LOOKUP);
                 case "motion" -> field(value, type("boolean"), "creativeOverrides.motion", IGNORE_ASSET_LOOKUP);
+                case "border" -> {
+                    if (!value.isTextual() || !Set.of("sbai", "floral", "minimal").contains(value.asText()))
+                        invalid("creativeOverrides.border", "Invalid Matcha border treatment");
+                }
                 case "hidden" -> {
                     Set<String> allowed = new HashSet<>();
                     collectHideable(document.path("components"), allowed);

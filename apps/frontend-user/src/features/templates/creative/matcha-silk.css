@@ -11,7 +11,7 @@
   --ams-gold: #f1d58d;
   --ams-ivory: #faf5e8;
   --ams-ink: #29331f;
-  --ams-border: #ad8a49;
+  --ams-border: var(--ams-user-accent, #ad8a49);
   --ams-display: var(--creative-font-cormorant-garamond, Georgia, serif);
   --ams-script: "Pinyon Script", Georgia, serif;
   --ams-ceremony: var(--creative-font-moulpali, Moul, serif);
@@ -83,6 +83,11 @@
 .ams-corners img:nth-child(2) { inset: 0 0 auto auto; transform: scaleX(-1); }
 .ams-corners img:nth-child(3) { inset: auto 0 0 auto; transform: scale(-1); }
 .ams-corners img:nth-child(4) { inset: auto auto 0 0; transform: scaleY(-1); }
+.creative-invitation[data-matcha-border="minimal"] .ams-corners { display: none; }
+.creative-invitation[data-matcha-border="floral"] .ams-hero::before,
+.creative-invitation[data-matcha-border="floral"] .ams-hero::after,
+.creative-invitation[data-matcha-border="minimal"] .ams-hero::before,
+.creative-invitation[data-matcha-border="minimal"] .ams-hero::after { background: var(--ams-border); inline-size: 1px; }
 .ams-print { display: grid; gap: .55rem; justify-items: center; position: relative; text-align: center; }
 .ams-print-heading, .ams-print-actions { display: grid; justify-items: center; gap: .4rem; width: 100%; max-width: 100%; }
 .ams-print p, .ams-print h1, .ams-hero-type p, .ams-hero-type h1 { margin: 0; }
@@ -428,7 +433,7 @@
   padding: clamp(2.6rem, 8vw, 4.5rem) clamp(1.2rem, 6vw, 3rem);
   color: #fff1cd;
   text-align: center;
-  border: 1px solid #b99353;
+  border: 1px solid var(--ams-border);
   outline: 1px solid #b9935366;
   outline-offset: -7px;
   background: linear-gradient(#23301dd9, #202c1eec), url("/templates/angkor-matcha-silk/paper.webp") center / cover;

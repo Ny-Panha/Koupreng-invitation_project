@@ -740,13 +740,14 @@ export default function CreativeInvitation({ document, content: supplied = {}, p
     </a>;
   });
   return <main className="creative-invitation" data-template-renderer="creative" data-botanical={botanical || undefined}
-    data-matcha={matcha || undefined}
+    data-matcha={matcha || undefined} data-matcha-border={matcha ? overrides.border : undefined}
     data-palace={palace || undefined}
     data-palace-handoff={palaceHandoff || undefined}
     data-creative-editor={editor || undefined}
     data-botanical-reference={reference || undefined} data-paused={motionOff || undefined} lang={english ? "en" : "km"} style={{
     "--ci-theme-background": theme.background, "--ci-theme-color": theme.color, "--ci-accent": theme.accent,
     "--ci-theme-font": font(theme.font),
+    "--ams-user-accent": matcha ? overrides.accent : undefined,
     "--pp-custom-accent": palace && theme.accent !== "#67263e" ? theme.accent : undefined,
     "--pp-handoff-delay": palaceTiming ? `${palaceTiming.handoff}ms` : undefined,
     "--pp-handoff-fade": palaceTiming ? `${palaceTiming.fade}ms` : undefined,
