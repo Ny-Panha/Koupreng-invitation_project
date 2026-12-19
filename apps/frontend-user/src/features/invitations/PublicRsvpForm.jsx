@@ -495,7 +495,7 @@ function GuestRsvpSession({
                         <div>
                             <p className="pub-kicker">{labels.kicker}</p>
                             <h2>{labels.title}</h2>
-                            <p style={{ margin: "4px 0 0", fontSize: "0.8rem", color: "#57534e" }}>
+                            <p style={{ margin: "4px 0 0", fontSize: "0.8rem", color: "var(--pub-rsvp-context-color, #57534e)" }}>
                                 {demo ? (language === "kh" ? "សាកល្បងបញ្ជាក់វត្តមាននៅក្នុងគំរូនេះ។" : "Try replying in this demo invitation.") : guestVerified ? labels.personalScope : labels.generalScope}
                                 {formattedDeadline ? ` · ${labels.deadlinePrefix} ${formattedDeadline}` : ""}
                                 {parsedMaxGuests ? ` · ${labels.maxGuestsHint.replace("{max}", String(parsedMaxGuests))}` : ""}

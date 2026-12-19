@@ -3121,10 +3121,10 @@
       "redistribution": true,
       "alt": "Bridal sbai embroidered frame",
       "altKm": "ស៊ុមក្បាច់ស្បៃខ្មែរ",
-      "width": 600,
-      "height": 1066,
+      "width": 941,
+      "height": 1672,
       "alpha": true,
-      "bytes": 246370
+      "bytes": 523842
     },
     {
       "name": "Closed left silk curtain",
@@ -3141,10 +3141,10 @@
       "redistribution": true,
       "alt": "Closed left silk curtain",
       "altKm": "វាំងននសូត្រខាងឆ្វេង",
-      "width": 278,
-      "height": 990,
+      "width": 760,
+      "height": 1350,
       "alpha": false,
-      "bytes": 24934
+      "bytes": 318012
     },
     {
       "name": "Closed right silk curtain",
@@ -3161,10 +3161,10 @@
       "redistribution": true,
       "alt": "Closed right silk curtain",
       "altKm": "វាំងននសូត្រខាងស្ដាំ",
-      "width": 279,
-      "height": 990,
+      "width": 760,
+      "height": 1350,
       "alpha": false,
-      "bytes": 24332
+      "bytes": 316734
     },
     {
       "name": "Gathered matcha silk drape",
@@ -3181,10 +3181,10 @@
       "redistribution": true,
       "alt": "Gathered matcha silk drape",
       "altKm": "វាំងននសូត្រចងរំយោល",
-      "width": 360,
-      "height": 605,
-      "alpha": true,
-      "bytes": 44172
+      "width": 304,
+      "height": 1280,
+      "alpha": false,
+      "bytes": 115496
     },
     {
       "name": "Scalloped silk and gold fringe",
@@ -3201,10 +3201,10 @@
       "redistribution": true,
       "alt": "Scalloped silk and gold fringe",
       "altKm": "ស្បៃសូត្ររំយោលមាស",
-      "width": 850,
-      "height": 148,
+      "width": 1440,
+      "height": 252,
       "alpha": true,
-      "bytes": 57968
+      "bytes": 121272
     },
     {
       "name": "Embroidered gold butterfly",
@@ -3221,10 +3221,10 @@
       "redistribution": true,
       "alt": "Embroidered gold butterfly",
       "altKm": "មេអំបៅមាស",
-      "width": 280,
-      "height": 205,
+      "width": 320,
+      "height": 234,
       "alpha": true,
-      "bytes": 32514
+      "bytes": 50224
     },
     {
       "name": "Pair of hammered gold hearts",
@@ -3241,10 +3241,10 @@
       "redistribution": true,
       "alt": "Pair of hammered gold hearts",
       "altKm": "បេះដូងមាសពីរ",
-      "width": 250,
-      "height": 213,
+      "width": 320,
+      "height": 273,
       "alpha": true,
-      "bytes": 21198
+      "bytes": 36580
     },
     {
       "name": "Ruby flower gold flourish",
@@ -3261,10 +3261,10 @@
       "redistribution": true,
       "alt": "Ruby flower gold flourish",
       "altKm": "ក្បាច់ផ្កាមាស",
-      "width": 430,
-      "height": 91,
+      "width": 700,
+      "height": 66,
       "alpha": true,
-      "bytes": 22260
+      "bytes": 20506
     },
     {
       "name": "Ivory guest name plaque",
@@ -3281,10 +3281,10 @@
       "redistribution": true,
       "alt": "Ivory guest name plaque",
       "altKm": "ស្លាកឈ្មោះភ្ញៀវ",
-      "width": 479,
-      "height": 142,
+      "width": 1440,
+      "height": 230,
       "alpha": true,
-      "bytes": 25576
+      "bytes": 107184
     },
     {
       "name": "Sbai embroidery crest",
@@ -3304,7 +3304,7 @@
       "width": 240,
       "height": 158,
       "alpha": true,
-      "bytes": 15994
+      "bytes": 20212
     },
     {
       "name": "Small flying butterfly",
@@ -3321,10 +3321,10 @@
       "redistribution": true,
       "alt": "Small flying butterfly",
       "altKm": "មេអំបៅតូច",
-      "width": 200,
-      "height": 197,
+      "width": 320,
+      "height": 316,
       "alpha": true,
-      "bytes": 16944
+      "bytes": 46168
     },
     {
       "name": "Krong Pali offering",
@@ -3341,10 +3341,10 @@
       "redistribution": true,
       "alt": "Krong Pali offering",
       "altKm": "ពិធីសែនក្រុងពាលី",
-      "width": 180,
-      "height": 193,
+      "width": 214,
+      "height": 212,
       "alpha": true,
-      "bytes": 23768
+      "bytes": 19868
     },
     {
       "name": "Monks blessing candles",
@@ -3361,10 +3361,10 @@
       "redistribution": true,
       "alt": "Monks blessing candles",
       "altKm": "ពិធីសូត្រមន្ត",
-      "width": 180,
-      "height": 176,
+      "width": 214,
+      "height": 212,
       "alpha": true,
-      "bytes": 23022
+      "bytes": 16344
     },
     {
       "name": "Areca rite",
@@ -3381,10 +3381,10 @@
       "redistribution": true,
       "alt": "Areca rite",
       "altKm": "ជាវខាន់ស្លា",
-      "width": 180,
-      "height": 147,
+      "width": 214,
+      "height": 212,
       "alpha": true,
-      "bytes": 18684
+      "bytes": 13230
     },
     {
       "name": "Ceremonial meal",
@@ -3401,10 +3401,10 @@
       "redistribution": true,
       "alt": "Ceremonial meal",
       "altKm": "ពិសាភោជនាអាហារ",
-      "width": 180,
-      "height": 137,
+      "width": 214,
+      "height": 212,
       "alpha": true,
-      "bytes": 16880
+      "bytes": 21262
     },
     {
       "name": "Gift procession baskets",
@@ -3421,10 +3421,10 @@
       "redistribution": true,
       "alt": "Gift procession baskets",
       "altKm": "ហែជំនូន",
-      "width": 180,
-      "height": 163,
+      "width": 214,
+      "height": 212,
       "alpha": true,
-      "bytes": 22846
+      "bytes": 22180
     },
     {
       "name": "Gold rings",
@@ -3441,10 +3441,10 @@
       "redistribution": true,
       "alt": "Gold rings",
       "altKm": "បំពាក់ចិញ្ចៀន",
-      "width": 180,
-      "height": 154,
+      "width": 214,
+      "height": 212,
       "alpha": true,
-      "bytes": 19386
+      "bytes": 14626
     },
     {
       "name": "Symbolic haircut",
@@ -3461,10 +3461,10 @@
       "redistribution": true,
       "alt": "Symbolic haircut",
       "altKm": "ពិធីកាត់សក់",
-      "width": 180,
-      "height": 161,
+      "width": 214,
+      "height": 212,
       "alpha": true,
-      "bytes": 27422
+      "bytes": 19660
     },
     {
       "name": "Wrist-tying blessing",
@@ -3481,10 +3481,10 @@
       "redistribution": true,
       "alt": "Wrist-tying blessing",
       "altKm": "សំពះផ្ទឹមចងដៃ",
-      "width": 180,
-      "height": 145,
+      "width": 214,
+      "height": 212,
       "alpha": true,
-      "bytes": 22730
+      "bytes": 23732
     },
     {
       "name": "Reception meal",
@@ -3501,10 +3501,10 @@
       "redistribution": true,
       "alt": "Reception meal",
       "altKm": "ពិធីទទួលភ្ញៀវ",
-      "width": 180,
-      "height": 146,
+      "width": 214,
+      "height": 212,
       "alpha": true,
-      "bytes": 18236
+      "bytes": 22602
     },
     {
       "name": "Photographic champagne gold foil texture",
@@ -3547,6 +3547,26 @@
       "bytes": 36896
     },
     {
+      "name": "Matcha sbai silk jacquard",
+      "nameKm": "សូត្រលំនាំក្បាច់ស្បៃខ្មែរ",
+      "category": "texture",
+      "collection": "Angkor Matcha Silk",
+      "collectionKm": "ស្បៃមាសអង្គរ",
+      "url": "/templates/angkor-matcha-silk/cinematic-sbai-reading.webp",
+      "author": "Koupreng / OpenAI ImageGen",
+      "source": "Original matcha silk jacquard inspired by Khmer wedding sbai embroidery",
+      "license": "Koupreng project-generated artwork",
+      "licenseUrl": "https://openai.com/policies/terms-of-use/",
+      "commercialUse": true,
+      "redistribution": true,
+      "alt": "Matcha green silk with delicate diamond and floral embroidery",
+      "altKm": "សូត្រពណ៌បៃតងមានក្បាច់ផ្កា និងក្បាច់ស្បៃខ្មែរ",
+      "width": 960,
+      "height": 960,
+      "alpha": false,
+      "bytes": 258770
+    },
+    {
       "name": "Matcha stationery catalog cover",
       "nameKm": "គម្របសំបុត្រពណ៌បៃតង",
       "category": "frame",
@@ -3561,10 +3581,10 @@
       "redistribution": true,
       "alt": "Matcha stationery catalog cover",
       "altKm": "គម្របសំបុត្រពណ៌បៃតង",
-      "width": 540,
-      "height": 900,
-      "alpha": true,
-      "bytes": 68598
+      "width": 720,
+      "height": 1280,
+      "alpha": false,
+      "bytes": 93282
     }
   ],
   "limits": {

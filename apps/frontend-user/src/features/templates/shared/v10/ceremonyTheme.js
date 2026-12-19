@@ -3,6 +3,7 @@ export const CEREMONY_THEMES = {
   'royal-garden': ['#162c25', '#fbf3df', '#f0c981', '#476552', '12px', '/creative-assets/garden-sprig.webp'],
   celestial: ['#1a1832', '#fcf1de', '#eabf87', '#655373', '42% 42% 0 0', ''],
   botanical: ['#ecf0e0', '#283522', '#4a5e36', '#b5c1a2', '120px 120px 8px 8px', '/creative-assets/garden-sprig.webp'],
+  matcha: ['#465331', '#faf2dc', '#f1d58d', '#d5b57993', '8px', '/templates/angkor-matcha-silk/cinematic-flourish.webp'],
   palace: ['#fbe9e8', '#4d2434', '#873d52', '#d1a0a8', '160px 160px 18px 18px', '/creative-assets/pink-palace-rose-swag.webp'],
   silk: ['#f5e3d7', '#411d2a', '#87354c', '#bd8f89', '4px', ''],
   'digital-yes': ['#2e111a', '#fff2e5', '#f9c58b', '#79514a', '28px 6px', ''],
@@ -27,6 +28,7 @@ const TEMPLATE_THEMES = {
   'pink-palace-editorial': 'palace',
   'creative-pink-palace-editorial': 'palace',
   'creative-botanical-heritage': 'botanical',
+  'angkor-matcha-silk': 'matcha',
 };
 
 export function ceremonyVariant(code) {

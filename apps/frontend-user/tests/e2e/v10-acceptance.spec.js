@@ -60,6 +60,7 @@ for (const code of WEDDING_TEMPLATES) {
       const wishes = page.locator('[data-tx-section=wishes]').last();
       const menu = page.locator('#menu');
       await expect(closing).toBeVisible({ timeout: 18000 });
+      await expect(closing.locator('.kp-v10-closing-message, .kp-v10-closing-message-en, .kp-v10-closing-apology')).toHaveCount(0);
       await expect(gift).toHaveCount(1);
       await expect(wishes).toBeVisible();
       await expect(page.locator('[data-tx-section=guestQr], [data-section-key=guestQr], [data-preview-section=memories], [data-creative-type=GALLERY]')).toHaveCount(0);

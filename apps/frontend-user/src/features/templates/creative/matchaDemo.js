@@ -1,4 +1,17 @@
+import { DEMO_EVENT_MENU_V1 } from "../data/khmerWeddingDemoV10";
+
 export const MATCHA_MEDIA = "/templates/angkor-matcha-silk";
+
+const MATCHA_DEMO_LETTERS = {
+  km: {
+    thankYouText: "យើងខ្ញុំជាមាតាបិតា កូនប្រុស - កូនស្រី សូមថ្លែងអំណរគុណយ៉ាងជ្រាលជ្រៅ ចំពោះការអញ្ជើញចូលរួម ជាភ្ញៀវកិត្តិយសក្នុងពិធីរៀបអាពាហ៍ពិពាហ៍ កូនប្រុស - កូនស្រី របស់យើងខ្ញុំ។សូមគោរពជូនពរដល់ឯកឧត្តម លោកជំទាវ លោកអ្នកឧកញ៉ា អ្នកឧកញ៉ា លោក លោកស្រី អ្នកនាង កញ្ញា និងភ្ញៀវកិត្តិយសទាំងអស់ សូមប្រកបតែភាពសុខដុមចម្រើននិងសុភមង្គល ក្នុងក្រុមគ្រួសារជានិច្ចនិរន្តរ៍។",
+    apologyText: "យើងខ្ញុំជាមាតាបិតា កូនប្រុស - កូនស្រី សូមអភ័យទោសក្នុងករណីពុំបានជូនសំបុត្រអញ្ជើញដោយផ្ទាល់ៗ សូមឯកឧត្តម លោកជំទាវ លោកអ្នកឧកញ៉ា អ្នកឧកញ៉ា លោក លោកស្រី អ្នកនាង កញ្ញា អញ្ជើញចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ក្នុងពិធីរៀបអាពាហ៍ពិពាហ៍ កូនប្រុស - កូនស្រី របស់យើងខ្ញុំ ដោយមេត្រីភាព។",
+  },
+  en: {
+    thankYouText: "We, the parents of the groom and bride, express our deepest gratitude for your presence as honoured guests at the wedding of our son and daughter. We respectfully extend our best wishes to Your Excellencies, Lok Chumteavs, Oknhas, Neak Oknhas, ladies and gentlemen, and all our honoured guests. May your families always enjoy harmony, prosperity and happiness.",
+    apologyText: "We, the parents of the groom and bride, sincerely apologise if we have been unable to deliver this invitation personally. We respectfully and warmly invite Your Excellencies, Lok Chumteavs, Oknhas, Neak Oknhas, ladies and gentlemen to grace the wedding of our son and daughter as presiding dignitaries and honoured guests.",
+  },
+};
 export const MATCHA_CEREMONIES = {
   offerings: MATCHA_MEDIA + "/cinematic-ritual-offering.webp",
   offering: MATCHA_MEDIA + "/cinematic-ritual-offering.webp",
@@ -26,18 +39,19 @@ const couples = {
 const entry = (id, time, iconKey, titleKm, titleEn) => ({ id, time, iconKey, titleKm, titleEn, enabled: true });
 
 export function matchaDemo(english, localWedding) {
-  if (localWedding?.common && localWedding.locales?.[english ? "en" : "km"]) {
-    return { ...localWedding.common, ...localWedding.locales[english ? "en" : "km"], languageMode: english ? "EN" : "KH" };
+  const locale = english ? "en" : "km";
+  if (localWedding?.common && localWedding.locales?.[locale]) {
+    return { eventMenuV1: DEMO_EVENT_MENU_V1, ...localWedding.common, ...localWedding.locales[locale], ...MATCHA_DEMO_LETTERS[locale], languageMode: english ? "EN" : "KH" };
   }
   return {
-    ...couples[english ? "en" : "km"],
+    ...couples[locale],
+    ...MATCHA_DEMO_LETTERS[locale],
     languageMode: english ? "EN" : "KH",
     eventDate: "2027-02-12",
     eventTime: "16:00",
     eventTimezone: "Asia/Phnom_Penh",
     coverImage: "",
-    storyText: english ? "The couple brought their families together for a weekend of blessings, music and shared meals."
-      : "គូស្វាមីភរិយាបានអញ្ជើញក្រុមគ្រួសារទាំងពីរមកជួបជុំគ្នាសម្រាប់ពិធីជូនពរ តន្ត្រី និងការពិសាអាហាររួមគ្នា។",
+    eventMenuV1: DEMO_EVENT_MENU_V1,
     googleMapUrl: "https://www.google.com/maps/search/?api=1&query=Angkor%20Botanical%20Garden%20Siem%20Reap",
     gallery: [],
     programDays: [

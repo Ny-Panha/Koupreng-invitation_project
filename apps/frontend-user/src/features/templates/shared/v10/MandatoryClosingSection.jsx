@@ -27,6 +27,7 @@ export default function MandatoryClosingSection({
   isWedding = true,
   showBrandLogo = true,
   showHeading = true,
+  showMessage = Boolean(content.hasHostContent || content.isHostedInvitation || content.slug),
   showApology = false,
   showCouple = false,
   showContactDetails = false,
@@ -116,7 +117,7 @@ export default function MandatoryClosingSection({
           </div>
         )}
 
-        {showHeading && (
+        {showHeading && showMessage && (
           <>
             <p className="kp-v10-closing-message">
               {english ? messageEn : messageKm}
@@ -127,7 +128,7 @@ export default function MandatoryClosingSection({
           </>
         )}
 
-        {showApology && apologyText && (
+        {showMessage && showApology && apologyText && (
           <div className="kp-v10-closing-apology">
             {apologyTitle && <h3>{apologyTitle}</h3>}
             <p>{apologyText}</p>
