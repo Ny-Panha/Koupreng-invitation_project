@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Heart, Pause, Play, RotateCcw } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import './LoginInvitationScene.css';
 
 // The artwork is decorative and desktop-only. A tiny fallback prevents hidden
@@ -16,18 +15,16 @@ function ArtworkImage({ file, className, width, height }) {
 }
 
 export default function LoginInvitationScene({ lang, reduced }) {
-  const [paused, setPaused] = useState(false);
-  const [replay, setReplay] = useState(0);
   const en = lang === 'en';
   const copy = (english, khmer) => en ? english : khmer;
 
   return (
-    <div className="login-atelier" data-paused={paused} data-reduced={reduced}>
+    <div className="login-atelier" data-reduced={reduced}>
       <p className="login-atelier__signature">{copy('The Koupreng atelier', 'ស្ទូឌីយ៉ូ គូព្រេង')}</p>
 
       <div className="login-atelier__stage" aria-hidden="true">
         <div className="login-atelier__arch" />
-        <div key={replay} className="login-atelier__composition" data-animate="">
+        <div className="login-atelier__composition" data-animate="">
           <ArtworkImage file="lotus-foliage" className="login-atelier__foliage" width={700} height={760} />
 
           <div className="login-atelier__back-paper">
@@ -68,20 +65,6 @@ export default function LoginInvitationScene({ lang, reduced }) {
         <p><Heart size={14} aria-hidden="true" />{copy('Made for the moments that matter.', 'សម្រាប់គ្រាដ៏មានន័យរបស់អ្នក។')}</p>
       </div>
 
-      {!reduced && (
-        <div className="login-atelier__controls" role="group" aria-label={copy('Illustration controls', 'បញ្ជាចលនារូបភាព')}>
-          <button type="button" onClick={() => setPaused(value => !value)}
-            aria-label={paused ? copy('Resume illustration animation', 'បន្តចលនារូបភាព') : copy('Pause illustration animation', 'ផ្អាកចលនារូបភាព')}>
-            {paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
-            <span>{paused ? copy('Play', 'បន្ត') : copy('Pause', 'ផ្អាក')}</span>
-          </button>
-          <button type="button" onClick={() => { setPaused(false); setReplay(value => value + 1); }}
-            aria-label={copy('Replay invitation animation', 'មើលចលនាធៀបអញ្ជើញម្ដងទៀត')}>
-            <RotateCcw size={13} aria-hidden="true" />
-            <span>{copy('Replay', 'ម្ដងទៀត')}</span>
-          </button>
-        </div>
-      )}
     </div>
   );
 }
