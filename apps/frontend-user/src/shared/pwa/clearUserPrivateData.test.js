@@ -14,13 +14,14 @@ describe('clearUserPrivateLocalData', () => {
     localStorage.setItem('koupreng.draft.101', '{"title":"secret"}');
     sessionStorage.setItem('studio_recovery_101', '{"draft":true}');
     sessionStorage.setItem('koupreng.template_intent', 'khmer-celestial');
+    sessionStorage.setItem('koupreng.event.lastModule.7.101', 'guests');
 
     const deleted = [];
     const postMessage = vi.fn();
     Object.defineProperty(globalThis, 'caches', {
       configurable: true,
       value: {
-        keys: async () => ['koupreng-user-static-v8-abc', 'koupreng-user-public-v8-abc', 'koupreng-admin-public-v8-xyz'],
+        keys: async () => ['koupreng-user-static-v8-abc', 'koupreng-user-static-v83-waiting', 'koupreng-user-public-v8-abc', 'koupreng-admin-public-v8-xyz'],
         delete: async (name) => { deleted.push(name); return true; },
       },
     });
@@ -37,7 +38,8 @@ describe('clearUserPrivateLocalData', () => {
     expect(localStorage.getItem('koupreng.draft.101')).toBeNull();
     expect(sessionStorage.getItem('studio_recovery_101')).toBeNull();
     expect(sessionStorage.getItem('koupreng.template_intent')).toBeNull();
-    expect(postMessage).toHaveBeenCalledWith({ type: 'CLEAR_PRIVATE_CACHES' });
+    expect(sessionStorage.getItem('koupreng.event.lastModule.7.101')).toBeNull();
+    expect(postMessage).not.toHaveBeenCalled();
     expect(deleted).toEqual(['koupreng-user-public-v8-abc']);
   });
 });

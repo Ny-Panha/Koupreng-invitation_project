@@ -160,3 +160,13 @@
   border: 1.5px solid var(--ui-theme-gold, #b88c38);
   background: var(--ui-theme-surface, #ffffff);
 }
+
+.memories-manager .memory-card { border-radius: .4rem; overflow: hidden; }
+.memories-manager .memory-card-thumb { width: 100%; border: 0; cursor: zoom-in; aspect-ratio: 4 / 3; }
+.memory-photo-details { border-block-start: 1px solid var(--border, #81796b); padding: .6rem .8rem; }
+.memory-photo-details summary { cursor: pointer; min-height: 44px; align-content: center; }
+.memory-photo-details form { display: grid; gap: .6rem; }
+.memory-photo-details form label { display: grid; gap: .3rem; }
+.memory-owner-preview { display: grid; place-items: center; min-height: 80px; }
+.memory-owner-preview img { max-width: 100%; max-height: 74dvh; object-fit: contain; margin-inline: auto; }
+.memories-manager progress { width: 100%; accent-color: var(--color-primary, #946525); }

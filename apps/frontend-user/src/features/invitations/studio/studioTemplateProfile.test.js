@@ -4,7 +4,7 @@ import { getStudioTemplateProfile, studioEnabledSections, switchStudioTemplate }
 import { resolveStudioSection } from './studioNavigation';
 
 const layouts = [
-  ['khmer-floral-gold', ['couplePhoto', 'gallery', 'closing', 'invitationStyles'], ['story', 'dressCode', 'khqr']],
+  ['khmer-floral-gold', ['couplePhoto', 'gallery', 'khqr', 'closing', 'invitationStyles'], ['story', 'dressCode']],
   ['royal-garden-cinematic', ['cinematicIntro', 'dressCode', 'closing'], ['party', 'faq', 'story']],
   ['housewarming-golden-residence', ['cover', 'family', 'appearance', 'schedule', 'khqr'], ['dressCode', 'story', 'preWeddingVideo']],
   ['khmer-celestial', ['appearance', 'gallery', 'party', 'faq'], ['couplePhoto', 'cinematicIntro']],
@@ -13,7 +13,7 @@ const layouts = [
   ['emerald-canva-luxe-wedding', ['schedule', 'gallery', 'khqr'], ['story', 'party']],
   ['withjoy-modern-portal', ['story', 'gallery', 'closing'], ['party', 'cinematicIntro']],
   ['bliss-editorial-wedding', ['gallery', 'faq', 'closing'], ['story', 'party', 'family']],
-  ['khmer-golden-canva-inspired-wedding', ['story', 'gallery', 'khqr'], ['party', 'closing']],
+  ['khmer-golden-canva-inspired-wedding', ['story', 'gallery', 'khqr', 'closing'], ['party']],
   ['engagement-elegance', ['couplePhoto', 'gallery', 'schedule', 'countdown'], ['party', 'faq', 'dressCode', 'story', 'khqr', 'preWeddingVideo']],
   ['template-boilerplate', ['story', 'schedule', 'countdown'], ['dressCode', 'faq', 'closing']],
   ['event-essential', ['cover', 'invitation', 'venue', 'countdown', 'schedule'], ['gallery', 'music', 'party', 'family', 'khqr']],

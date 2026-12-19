@@ -8,11 +8,28 @@
   gap: 8px;
   max-width: min(372px, calc(100vw - 24px));
   pointer-events: none;
+  transition: transform 160ms var(--ui-ease-out, ease), opacity 160ms var(--ui-ease-out, ease);
+}
+
+:root[data-keyboard-open="true"] .kp-pwa-stack {
+  transform: translateY(16px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 @media (max-width: 1023px) {
-  body:has(.event-mobile-dock) .kp-pwa-stack {
+  body:has(:is(.event-mobile-dock, .host-mobile-dock)) .kp-pwa-stack {
     bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    max-width: none;
+  }
+}
+
+@media (max-width: 767px) {
+  body:has(.studio-toolbar-actions) .kp-pwa-stack {
+    bottom: calc(8px + var(--ui-studio-dock-height, calc(96px + env(safe-area-inset-bottom, 0px))));
     left: max(12px, env(safe-area-inset-left, 0px));
     right: max(12px, env(safe-area-inset-right, 0px));
     max-width: none;
@@ -22,14 +39,13 @@
 .kp-pwa-pill {
   pointer-events: auto;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   padding: 9px 11px;
   border-radius: 12px;
   border: 1px solid var(--ui-theme-border, #dfd8cb);
-  background: color-mix(in srgb, var(--ui-theme-surface, #fffefb) 95%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: var(--ui-theme-surface, #fffefb);
   color: var(--ui-theme-ink, #172b25);
   box-shadow: var(--ui-theme-shadow-elevated, 0 10px 26px rgb(15 23 42 / 12%));
   font-family: var(--ui-font-management, 'Kantumruy Pro', sans-serif);
@@ -44,11 +60,15 @@
   color: var(--ui-theme-warning, #b45309);
 }
 
+.kp-pwa-pill--online > svg { color: var(--ui-theme-success); }
+.kp-pwa-pill--online > strong { font-size: 12.5px; line-height: 1.5; }
+
 .kp-pwa-copy {
-  flex: 1 1 auto;
+  flex: 1 1 8rem;
   min-width: 0;
   display: grid;
-  gap: 1px;
+  gap: 2px;
+  overflow-wrap: break-word;
 }
 
 .kp-pwa-copy strong {
@@ -60,29 +80,46 @@
 .kp-pwa-copy span {
   font-size: 11.5px;
   color: var(--ui-theme-muted, #55635d);
-  line-height: 1.45;
+  line-height: 1.55;
 }
 
 .kp-pwa-actions {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  flex-shrink: 0;
+  margin-inline-start: auto;
+  max-width: 100%;
+}
+
+.kp-pwa-pill--offline > .kp-pwa-btn {
+  margin-inline-start: auto;
+}
+
+.kp-pwa-pill--offline .kp-pwa-copy {
+  flex-basis: 6rem;
 }
 
 .kp-pwa-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
-  min-height: 32px;
-  padding: 5px 10px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 6px 12px;
   border-radius: 8px;
   border: 1px solid var(--ui-theme-border, #d8d1c4);
   background: var(--ui-theme-subtle, #f6f2e8);
   color: var(--ui-theme-ink, #172b25);
   font: 650 12px/1.2 var(--ui-font-management, inherit);
   cursor: pointer;
-  white-space: nowrap;
+  max-width: 100%;
+  text-align: center;
+  transition: background-color 140ms var(--ui-ease-out, ease), transform 110ms var(--ui-ease-out, ease);
+}
+
+.kp-pwa-btn:active {
+  transform: scale(0.97);
 }
 
 .kp-pwa-btn--primary {
@@ -91,17 +128,39 @@
   color: var(--ui-theme-on-action, #ffffff);
 }
 
+.kp-pwa-btn > svg { flex: none; }
+
 .kp-pwa-close {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border: 0;
   border-radius: 8px;
   background: transparent;
   color: var(--ui-theme-muted, #55635d);
   cursor: pointer;
+  transition: background-color 140ms var(--ui-ease-out, ease), color 140ms var(--ui-ease-out, ease), transform 110ms var(--ui-ease-out, ease);
+}
+
+.kp-pwa-close:active {
+  transform: scale(0.94);
+}
+
+.kp-pwa-btn:focus-visible,
+.kp-pwa-close:focus-visible {
+  outline: 2.5px solid var(--ui-theme-focus, #0f766e);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .kp-pwa-btn,
+  .kp-pwa-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 .kp-pwa-close:hover {
@@ -121,8 +180,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kp-pwa-pill {
+  .kp-pwa-stack,
+  .kp-pwa-pill,
+  .kp-pwa-btn,
+  .kp-pwa-close {
     transition: none;
     animation: none;
+  }
+
+  .kp-pwa-btn:active,
+  .kp-pwa-close:active {
+    transform: none;
   }
 }

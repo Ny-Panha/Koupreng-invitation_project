@@ -13,6 +13,7 @@ public record PublicSeatLookupResponse(
 ) {
     public record Candidate(
             Long candidateId,
+            String candidateRef,
             String displayName,
             String verificationMethod,
             String hint
@@ -27,8 +28,23 @@ public record PublicSeatLookupResponse(
             String seatLabel,
             Integer seatCount,
             String directionKm,
-            String directionEn
-    ) {}
+            String directionEn,
+            String guestPortalToken
+    ) {
+        public SeatMatch(
+                String guestDisplayName,
+                boolean assigned,
+                Long tableId,
+                String tableName,
+                String tableLabel,
+                String seatLabel,
+                Integer seatCount,
+                String directionKm,
+                String directionEn
+        ) {
+            this(guestDisplayName, assigned, tableId, tableName, tableLabel, seatLabel, seatCount, directionKm, directionEn, null);
+        }
+    }
 
     public record TableMarker(
             Long tableId,

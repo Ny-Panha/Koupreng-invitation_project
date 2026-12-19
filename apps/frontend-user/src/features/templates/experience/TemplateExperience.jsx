@@ -1,3 +1,7 @@
+import { useWeddingDemoVariant, WeddingDemoContext } from '../shared/v10/weddingDemoContext';
+import { MandatoryClosingSection, TemplateMemoriesSection, TemplateWishesSection } from '../shared/v10';
+import '../shared/invitation-canvas.css';
+import { ceremonyVariant } from '../shared/v10/ceremonyTheme';
 import InvitationMenuSection from "../shared/menu/InvitationMenuSection";
 import { usePreviewFocusListener } from "../../invitations/studio/usePreviewFocusListener";
 import { safeIntroMedia } from '@/features/templates/shared/cinematicIntro';
@@ -103,7 +107,7 @@ function DedicatedTemplateRenderer({ component, previewChannel, children, ...pro
         if (previewChannel) postPreviewMessage({ type: "PREVIEW_READY" }, previewChannel);
     }, [component, previewChannel]);
     const isEn = String(props.content?.languageMode || "").toLowerCase() === "en";
-    return <InvitationLocaleContext.Provider value={props.content?.languageMode}>{createElement(component, { ...props, previewChannel }, children)}{props.preview && <StudioPreviewQrAnchor english={isEn} />}</InvitationLocaleContext.Provider>;
+    return <InvitationLocaleContext.Provider value={props.content?.languageMode}>{createElement(component, { ...props, previewChannel }, children)}{previewChannel && props.preview && <StudioPreviewQrAnchor english={isEn} />}</InvitationLocaleContext.Provider>;
 }
 
 /**
@@ -154,16 +158,18 @@ function WeddingTemplateExperience({
     const [liveData, setLiveData] = useState(null);
     const [previewGateCommand, setPreviewGateCommand] = useState(null);
     const messageChannel = useMemo(() => previewChannel ?? readEmbeddedPreviewChannel(), [previewChannel]);
+    const demoVariant = useWeddingDemoVariant();
 
     const baseContent = useMemo(
         () => {
             const base = contentProp || buildTemplateContent(tpl, resolvedVariant);
-            if (!tpl.nativeVisibility) return base;
-            const disabled = Object.fromEntries(Object.keys(tpl.nativeVisibility)
+            if (!tpl.nativeVisibility && !demoVariant) return base;
+            const disabled = Object.fromEntries(Object.keys(tpl.nativeVisibility || {})
                 .filter(key => tpl.nativeVisibility[key] === false).map(key => [key, false]));
-            return { ...base, enabledSections: { ...base.enabledSections, ...disabled } };
+            const demoSections = demoVariant ? { gallery: false, gift: true } : {};
+            return { ...base, enabledSections: { ...base.enabledSections, ...disabled, ...demoSections } };
         },
-        [contentProp, tpl, resolvedVariant]
+        [contentProp, tpl, resolvedVariant, demoVariant]
     );
 
     const content = useMemo(() => {
@@ -232,7 +238,9 @@ function WeddingTemplateExperience({
                     : (liveData.family?.brideParents || baseContent.family?.brideParents),
             } : baseContent.family,
             thankYouTitle: liveData.thankYouTitle !== undefined ? liveData.thankYouTitle : baseContent.thankYouTitle,
+            thankYouTitleEn: liveData.thankYouTitleEn !== undefined ? liveData.thankYouTitleEn : baseContent.thankYouTitleEn,
             thankYouText: liveData.thankYouText !== undefined ? liveData.thankYouText : baseContent.thankYouText,
+            thankYouTextEn: liveData.thankYouTextEn !== undefined ? liveData.thankYouTextEn : baseContent.thankYouTextEn,
             apologyTitle: liveData.apologyTitle !== undefined ? liveData.apologyTitle : baseContent.apologyTitle,
             apologyText: liveData.apologyText !== undefined ? liveData.apologyText : baseContent.apologyText,
             design: {
@@ -371,6 +379,22 @@ function WeddingTemplateExperience({
             music: liveData.musicUrl || liveData.music || baseContent.music,
             backgroundImage: liveData.backgroundImage || liveData.bgImage || baseContent.backgroundImage,
             scheduleLayout: liveData.scheduleLayout || baseContent.scheduleLayout || "horizontal",
+            wishes: Array.isArray(liveData.wishes) ? liveData.wishes : baseContent.wishes,
+            memoriesAlbums: Array.isArray(liveData.memoriesAlbums) ? liveData.memoriesAlbums : baseContent.memoriesAlbums,
+            slug: liveData.slug || baseContent.slug,
+            welcomeToken: liveData.welcomeToken || baseContent.welcomeToken,
+            accessToken: liveData.accessToken || baseContent.accessToken,
+            inviteToken: liveData.inviteToken || liveData.guestToken || baseContent.inviteToken,
+            rsvpConfig: liveData.rsvpConfig || liveData.rsvp || baseContent.rsvpConfig,
+            rsvpDeadline: liveData.rsvpDeadline || liveData.rsvp?.deadline || baseContent.rsvpDeadline,
+            contact: (liveData.contact || liveData.telegram || liveData.tiktok || liveData.facebook || liveData.instagram) ? {
+                ...baseContent.contact,
+                ...(liveData.contact || {}),
+                ...(liveData.telegram !== undefined ? { telegram: liveData.telegram } : {}),
+                ...(liveData.tiktok !== undefined ? { tiktok: liveData.tiktok } : {}),
+                ...(liveData.facebook !== undefined ? { facebook: liveData.facebook } : {}),
+                ...(liveData.instagram !== undefined ? { instagram: liveData.instagram } : {}),
+            } : baseContent.contact,
         };
     }, [baseContent, liveData, tpl.sections]);
     const DedicatedComponent = getDedicatedTemplateComponent(tpl, variant);
@@ -619,6 +643,16 @@ function WeddingTemplateExperience({
         [content.enabledSections]
     );
     const ornamentTheme = content.design?.ornamentTheme || "royal-floral";
+    const sharedWedding = [tpl?.code, tpl?.slug, tpl?.id].includes("koupreng-demo-wedding");
+    const english = String(content.languageMode).toLowerCase() === "en";
+    const ending = sharedWedding ? (
+        <div className="invitation-ending" data-invitation-ending>
+            <TemplateMemoriesSection content={content} english={english} variant="default" />
+            {sectionEnabled("gift") && <TemplateGift content={content} />}
+            <TemplateWishesSection content={content} english={english} variant="default" />
+            <MandatoryClosingSection content={content} english={english} variant="default" />
+        </div>
+    ) : <TemplateFooter content={content} />;
 
     const customSections = useMemo(() => {
         if (Array.isArray(liveData?.sections)) return liveData.sections;
@@ -683,6 +717,7 @@ function WeddingTemplateExperience({
                 className={`tx-root ${theme.className} tx-ornament--${ornamentTheme}${preview ? " tx-root--preview" : ""}`}
                 data-theme="wed"
                 data-variant={resolvedVariant}
+                data-invitation-canvas
                 style={{
                     ...(content.backgroundImage ? { "--tx-bg-custom": `url(${content.backgroundImage})` } : {}),
                     ...(content.fontKhmer ? {
@@ -746,7 +781,7 @@ function WeddingTemplateExperience({
                                 <>
                                     <TemplateHero content={content} onOpen={handleHeroOpen} />
                                     <DynamicTemplateRenderer
-                                        sections={customSections}
+                                        sections={sharedWedding ? customSections.filter(block => block?.data?.sectionKey !== "gift") : customSections}
                                         content={content}
                                         blockProps={{
                                             onHeroOpen: handleHeroOpen,
@@ -755,7 +790,7 @@ function WeddingTemplateExperience({
                                             preview,
                                         }}
                                     />
-                                    <TemplateFooter content={content} />
+                                    {ending}
                                 </>
                             ) : (
                                 <div className="py-24 px-6 text-center space-y-4 max-w-sm mx-auto">
@@ -782,7 +817,7 @@ function WeddingTemplateExperience({
                                 {sectionEnabled("map") && <TemplateVenue content={content} />}
                                 {sectionEnabled("gallery") && <TemplateGallery content={content} />}
                                 {sectionEnabled("story") && content.story?.length > 0 && <TemplateStory content={content} />}
-                                {sectionEnabled("gift") && <TemplateGift content={content} />}
+                                {!sharedWedding && sectionEnabled("gift") && <TemplateGift content={content} />}
                                 {sectionEnabled("dressCode") && <TemplateDressCode content={content} />}
                                 {sectionEnabled("faq") && <TemplateFaq content={content} />}
                                 {sectionEnabled("rsvp") && <InvitationMenuSection content={content} english={String(content.languageMode).toLowerCase() === "en"} />}
@@ -808,9 +843,9 @@ function WeddingTemplateExperience({
                                     <DynamicTemplateRenderer sections={customSections} content={content} />
                                 )}
 
-                                {preview && <StudioPreviewQrAnchor english={String(content.languageMode || "").toLowerCase() === "en"} />}
+                                {messageChannel && preview && <StudioPreviewQrAnchor english={String(content.languageMode || "").toLowerCase() === "en"} />}
 
-                                <TemplateFooter content={content} />
+                                {ending}
                             </>
                         )}
                     </motion.div>
@@ -873,6 +908,11 @@ export default function TemplateExperience(props) {
     // A public catalog sample is never inherited by owner drafts or public invitations.
     const demoVideo = royalDemo
         ? { src: ROYAL_ASSETS.demoVideo, poster: ROYAL_ASSETS.poster } : undefined;
+    const code = tpl?.code || tpl?.id;
+    const wedding = !['housewarming-golden-residence', 'engagement-elegance', 'event-essential', 'template-boilerplate', 'birthday'].includes(code)
+        && !['HOUSEWARMING', 'ENGAGEMENT', 'BIRTHDAY', 'ANNIVERSARY'].includes(String(tpl?.category || '').toUpperCase());
+    const demoVariant = wedding && !channel && !props.isHostedInvitation && !props.content && !tpl?.hostContent
+        ? ceremonyVariant(code) : null;
     const renderer = native ? resolveTemplateRenderer(tpl) : resolution;
     if (!renderer.available) return <TemplateUnavailable />;
     if (renderer.creative) {
@@ -883,7 +923,9 @@ export default function TemplateExperience(props) {
                 language={String(content?.languageMode || tpl.languageMode || "EN").toLowerCase()}
                 onLanguageChange={props.onTemplateLanguageChange}
                 useTemplateLink={props.showActions ? props.useTemplateLink : undefined} backLink={props.backLink} backLabel={props.backLabel}
-                forceOpen={props.preview && props.previewStartClosed === false}>
+                forceOpen={props.preview && props.previewStartClosed === false} preview={props.preview} ticket={props.ticket} shareUrl={props.shareUrl}
+                loadMatchaVideo={props.cinematicOpening?.enabled === true && props.cinematicOpening.videoMediaId ? props.loadCinematicVideo : undefined}
+                matchaFilmPoster={props.cinematicOpening?.posterUrl}>
                 {props.children}
             </CreativeInvitation>
         </Suspense></TemplateRenderGuard>;
@@ -896,5 +938,5 @@ export default function TemplateExperience(props) {
     if ([tpl?.code, tpl?.slug, tpl?.templateCode, tpl?.templateId].includes("event-essential")) {
         return wrap(<TemplateRenderGuard key={renderer.id} id={renderer.id}><Suspense fallback={<PageSkeleton layout="public" label="កំពុងផ្ទុក… / Loading…" />}><EventEssentialLayout {...props} /></Suspense></TemplateRenderGuard>);
     }
-    return wrap(<TemplateRenderGuard key={renderer.id} id={renderer.id}><Suspense fallback={<PageSkeleton layout="public" label="កំពុងផ្ទុក… / Loading…" />}><WeddingTemplateExperience {...props} tpl={tpl} variant={native ? undefined : props.variant} /></Suspense></TemplateRenderGuard>);
+    return wrap(<WeddingDemoContext.Provider value={demoVariant}><TemplateRenderGuard key={renderer.id} id={renderer.id}><Suspense fallback={<PageSkeleton layout="public" label="កំពុងផ្ទុក… / Loading…" />}><WeddingTemplateExperience {...props} tpl={tpl} variant={native ? undefined : props.variant} /></Suspense></TemplateRenderGuard></WeddingDemoContext.Provider>);
 }

@@ -184,19 +184,27 @@ test.describe('Koupreng V6.1 browser workflows with fixture APIs', () => {
     expect(sectionCount).toBeGreaterThanOrEqual(6);
 
     const menuSection = page.locator('[data-studio-section="menu"]');
+    const guestSection = page.locator('.studio-flat-group[data-studio-group-tab="guestExperience"]').first();
     const mobileSections = page.getByLabel('Edit section', { exact: true });
     const assertCurrentSection = async (id) => {
       if (await mobileSections.isVisible()) await expect(mobileSections).toHaveValue(id);
       else await expect(page.locator(`[data-studio-tab="${id}"]`)).toHaveAttribute('aria-current', 'page');
     };
-    await menuSection.evaluate((section) => section.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await page.evaluate(() => document.fonts.ready);
+    await guestSection.evaluate((section) => section.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await expect(guestSection).toBeInViewport();
     await assertCurrentSection('guestExperience');
     await chooseStudioSection(page, 'scheduleVenue');
     await assertCurrentSection('scheduleVenue');
     await expect(page.locator('[data-studio-group-tab="scheduleVenue"]').first()).toBeInViewport();
 
     // Toggle dark mode cleanly and verify dark canvas tokens apply on studio while iframe keeps light canvas
-    await page.getByRole('button', { name: /Switch to dark mode/i }).click();
+    const darkMode = page.getByRole('button', { name: /Switch to dark mode/i });
+    const studioMore = page.locator('.studio-more summary');
+    const usesMore = !(await darkMode.isVisible());
+    if (usesMore) await studioMore.click();
+    await darkMode.click();
+    if (usesMore) await studioMore.click();
     await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'dark');
     const studioDarkContrast = await page.evaluate(() => {
       const el = document.querySelector('.invitation-studio');
@@ -218,7 +226,9 @@ test.describe('Koupreng V6.1 browser workflows with fixture APIs', () => {
     // 2. Digital Ticket Designer presets in dark mode
     await page.goto('/app/events/101/tickets/design');
     await expect(page.getByRole('group', { name: 'Khmer & modern ticket presets' })).toBeVisible({ timeout: 15000 });
-    await page.getByRole('button', { name: /Celestial Emerald/i }).click();
+    const ivoryPreset = page.getByRole('button', { name: /Ivory Heritage/i });
+    await ivoryPreset.click();
+    await expect(ivoryPreset).toHaveAttribute('aria-pressed', 'true');
     await page.screenshot({ path: path.join(screenshotDir, `ticket-dark-${viewport}.png`), fullPage: false });
 
     // 3. QR Management 3-Purpose Hub
@@ -233,7 +243,10 @@ test.describe('Koupreng V6.1 browser workflows with fixture APIs', () => {
     await page.screenshot({ path: path.join(screenshotDir, `qr-welcome-tab-${viewport}.png`), fullPage: false });
 
     // 4. Public Welcome Hub (Desktop + Mobile light mode)
-    await page.getByRole('button', { name: /Switch to light mode/i }).click();
+    const lightMode = page.getByRole('button', { name: /Switch to light mode/i });
+    if (!(await lightMode.isVisible())) await page.locator('.host-hamburger-btn').click();
+    await lightMode.click();
+    await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'light');
     await page.goto('/welcome/audit-event?w=welcome-tok');
     await expect(page.getByText('Dara & Sokha Royal Wedding')).toBeVisible({ timeout: 15000 });
     await page.getByRole('button', { name: 'English', exact: true }).click();

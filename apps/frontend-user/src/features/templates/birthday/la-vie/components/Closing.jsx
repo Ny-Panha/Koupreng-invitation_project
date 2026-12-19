@@ -1,10 +1,11 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Crown } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import MandatoryClosingSection from "../../../shared/v10/MandatoryClosingSection";
 
-export default function Closing({ event, copy }) {
+export default function Closing({ event, lang = "km", copy }) {
   return (
-    <footer className="lv-closing">
+    <div className="lv-closing">
       <motion.div className="lv-closing-inner" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.45 }}>
         <p className="lv-closing-thank">
           {copy(
@@ -16,16 +17,21 @@ export default function Closing({ event, copy }) {
           {copy(event.celebrant.nameKm, event.celebrant.nameEn)}
         </p>
 
-        <div className="lv-brand-mark">
-          <Crown size={18} aria-hidden="true" />
-          <span>KOUPRENG · ROYAL CELEBRATION</span>
-        </div>
+        <MandatoryClosingSection
+          content={{
+            thankYouTitle: copy("សូមអរគុណ", "Thank You"),
+          }}
+          english={lang === "en"}
+          variant="emerald"
+          isWedding={false}
+          showHeading={false}
+        />
 
         <Link to="/templates" className="lv-back-link">
           <ArrowLeft size={15} aria-hidden="true" />
           <span>{copy("ត្រឡប់ទៅកាតាឡុកគំរូ", "Back to template collection")}</span>
         </Link>
       </motion.div>
-    </footer>
+    </div>
   );
 }

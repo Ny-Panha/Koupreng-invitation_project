@@ -4,7 +4,6 @@ import RoyalGardenWeddingCalendar from './components/RoyalGardenWeddingCalendar'
 import { royalGardenDemoContent } from '../../shared/royalGardenDemo';
 import { buildTemplateContent } from '../../experience/config/templateExperienceContent';
 import { visibleProgramDays } from '../../shared/program';
-import { KHMER_CELESTIAL_TEMPLATE } from '../../data/templatesData';
 
 afterEach(cleanup);
 describe('Royal Garden V3.3 demo and guest calendar',()=>{
@@ -15,7 +14,7 @@ describe('Royal Garden V3.3 demo and guest calendar',()=>{
     expect(screen.queryByRole('group',{name:'Wedding days'})).not.toBeInTheDocument();
     expect(screen.queryByRole('region',{name:'Selected day'})).not.toBeInTheDocument();
     expect(screen.getByRole('button',{name:/Add to Calendar/})).toBeEnabled();
-    fireEvent.click(screen.getByRole('button',{name:'Next month'}));expect(screen.getByRole('table')).toHaveAccessibleName(/July/);
+    fireEvent.click(screen.getByRole('button',{name:'Next month'}));expect(screen.getByRole('table')).toHaveAccessibleName(/February 2027/);
   });
   it('keeps saved invitation details and enabled Add to Calendar controls available to real guests',()=>{
     const guest={...royalGardenDemoContent(),isTemplateDemo:false};
@@ -34,11 +33,12 @@ describe('Royal Garden V3.3 demo and guest calendar',()=>{
     expect(sample.eventDate).toBe('2028-01-01');expect(sample.eventTime).toBe('18:30');expect(sample.programDays.map(day=>day.date)).toEqual(['2027-12-31','2028-01-01']);
     expect(sample.schedule.at(-1)).toMatchObject({date:'2028-01-01',time:'18:30'});
   });
-  it('uses Khmer Celestial ceremonies on the wedding day and keeps the previous-day blessing separate',()=>{
+  it('uses V10 two-day traditional Khmer ceremonies across day 1 and day 2',()=>{
     const sample=royalGardenDemoContent();
     const days=visibleProgramDays(sample);
-    expect(days.map(day=>day.items.length)).toEqual([1,9]);
-    expect(days[1].items.map(item=>item.titleKm)).toEqual(KHMER_CELESTIAL_TEMPLATE.schedule.map(item=>item.title));
+    expect(days.map(day=>day.items.length)).toEqual([4,11]);
+    expect(days[0].items.every(item=>item.day===1)).toBe(true);
+    expect(days[1].items.every(item=>item.day===2)).toBe(true);
     for(const item of sample.schedule) {
       expect(item.titleEn).not.toMatch(/[\u1780-\u17ff]/);
       expect(item.time).toMatch(/^\d{2}:\d{2}$/);

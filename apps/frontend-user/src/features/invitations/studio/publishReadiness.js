@@ -27,3 +27,33 @@ export function publishReadiness(form, eventType = 'WEDDING') {
   }
   return base;
 }
+
+const DEMO_SIGNATURES = ['សុខ ដារ៉ា', 'កែវ ធីតា', 'sok dara', 'keo thida', 'ទីតាំងគំរូ', 'demo venue', '000 000 000'];
+
+/**
+ * Advisory pre-publish checklist flagging any V10 demonstration values still
+ * present in an invitation draft so real customers replace them before going live.
+ */
+export function findRemainingSampleFields(form = {}, eventType = 'WEDDING') {
+  const warnings = [];
+  const check = (key, value, labelKm, labelEn) => {
+    const str = String(value || '').toLowerCase();
+    if (DEMO_SIGNATURES.some((sig) => str.includes(sig))) {
+      warnings.push({ key, labelKm, labelEn });
+    }
+  };
+  if (['WEDDING', 'ENGAGEMENT'].includes(eventType)) {
+    check('groomName', form.groomName, 'ឈ្មោះកូនកំលោះនៅជាទិន្នន័យគំរូ', 'Groom name still matches demo fixture');
+    check('brideName', form.brideName, 'ឈ្មោះកូនក្រមុំនៅជាទិន្នន័យគំរូ', 'Bride name still matches demo fixture');
+  }
+  check('venueName', form.venueName, 'ឈ្មោះទីតាំងនៅជាគំរូ', 'Venue name still references a demo venue');
+  check('venueAddress', form.venueAddress, 'អាសយដ្ឋាននៅជាគំរូ', 'Venue address still references a demo location');
+  if (form.khqrDollar?.isDemo || form.khqrRiel?.isDemo) {
+    warnings.push({
+      key: 'khqr',
+      labelKm: 'QR ចំណងដៃនៅជា QR គំរូ (DEMO)',
+      labelEn: 'Gift KHQR still marked as DEMO — replace with your real bank QR',
+    });
+  }
+  return warnings;
+}

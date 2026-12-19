@@ -1,3 +1,4 @@
+import { MemoryRouter } from "react-router-dom";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useLanguageStore } from "@/stores/useLanguageStore";
@@ -58,7 +59,7 @@ describe("Selected interface language", () => {
   });
 
   it("switches shared states, notifications and account labels immediately", () => {
-    render(<><ErrorState onRetry={vi.fn()} /><StatusBadge status="PAID_PENDING_REVIEW" /><NotificationList /><ChangePasswordPage /></>);
+    render(<MemoryRouter><ErrorState onRetry={vi.fn()} /><StatusBadge status="PAID_PENDING_REVIEW" /><NotificationList /><ChangePasswordPage /></MemoryRouter>);
     expect(screen.getByText("រង់ចាំការត្រួតពិនិត្យ")).toBeInTheDocument();
     act(() => useLanguageStore.getState().setLang("en"));
     expect(screen.getByText("Pending review")).toBeInTheDocument();

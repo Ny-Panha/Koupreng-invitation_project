@@ -19,6 +19,10 @@
   box-shadow: var(--ka-shadow-subtle);
 }
 
+.operations-health-banner[data-healthy="false"] {
+  border-color: color-mix(in srgb, var(--ui-theme-warning) 55%, var(--ka-border-default));
+}
+
 .operations-health-banner > p {
   margin: 0;
   font-size: clamp(22px, 3vw, 34px);

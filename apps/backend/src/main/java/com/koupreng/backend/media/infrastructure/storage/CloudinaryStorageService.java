@@ -59,7 +59,7 @@ public class CloudinaryStorageService implements StorageService {
                 mediaType.name().toLowerCase(Locale.ROOT),
                 UUID.randomUUID()
         );
-        String signature = sha1("public_id=%s&timestamp=%s%s".formatted(publicId, timestamp, properties.getApiSecret()));
+        String signature = sha256("public_id=%s&timestamp=%s%s".formatted(publicId, timestamp, properties.getApiSecret()));
         String boundary = "----KouprengBoundary" + UUID.randomUUID().toString().replace("-", "");
 
         HttpRequest request;
@@ -108,7 +108,7 @@ public class CloudinaryStorageService implements StorageService {
         String resourceType = resourceType(mediaType);
         String timestamp = String.valueOf(Instant.now().getEpochSecond());
         boolean privateAsset = mediaType == MediaType.PRE_WEDDING_VIDEO || mediaType == MediaType.MEMORY_IMAGE;
-        String signature = sha1("public_id=%s&timestamp=%s%s%s".formatted(publicId, timestamp,
+        String signature = sha256("public_id=%s&timestamp=%s%s%s".formatted(publicId, timestamp,
                 privateAsset ? "&type=authenticated" : "", properties.getApiSecret()));
         String boundary = "----KouprengBoundary" + UUID.randomUUID().toString().replace("-", "");
 
@@ -178,7 +178,7 @@ public class CloudinaryStorageService implements StorageService {
         parameters.put("type", "authenticated");
         String signed = parameters.entrySet().stream().map(entry -> entry.getKey() + "=" + entry.getValue())
                 .collect(java.util.stream.Collectors.joining("&"));
-        parameters.put("signature", sha1(signed + properties.getApiSecret()));
+        parameters.put("signature", sha256(signed + properties.getApiSecret()));
         parameters.put("api_key", properties.getApiKey());
         String query = parameters.entrySet().stream().map(entry -> entry.getKey() + "=" + java.net.URLEncoder.encode(entry.getValue(), StandardCharsets.UTF_8))
                 .collect(java.util.stream.Collectors.joining("&"));
@@ -244,9 +244,9 @@ public class CloudinaryStorageService implements StorageService {
         return mediaType == MediaType.VIDEO || mediaType == MediaType.PRE_WEDDING_VIDEO || mediaType == MediaType.BACKGROUND_MUSIC ? "video" : "image";
     }
 
-    private String sha1(String value) {
+    private String sha256(String value) {
         try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-1");
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] hash = digest.digest(value.getBytes(StandardCharsets.UTF_8));
             StringBuilder builder = new StringBuilder(hash.length * 2);
             for (byte b : hash) {

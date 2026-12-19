@@ -1,6 +1,6 @@
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
 import { Crown } from "lucide-react";
-import { IoPencilOutline, IoTrashOutline, IoPersonOutline } from "react-icons/io5";
+import { PencilLine, Trash2, User } from "lucide-react";
 import { Pagination, ResponsiveTable, SearchInput, StatusBadge } from "@/shared/ui";
 import { useState } from 'react';
 import { useCollectionPage } from '@/shared/hooks/useCollectionPage';
@@ -60,7 +60,7 @@ export default function MemberTable({
               <td>
                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                   <div className="k-org-member-avatar">
-                    <IoPersonOutline aria-hidden="true" />
+                    <User size={16} strokeWidth={1.75} aria-hidden="true" />
                   </div>
                   <div>
                     <strong className="k-org-member-email">{member.email}</strong>
@@ -112,7 +112,7 @@ export default function MemberTable({
                         title={uiCopy("ប្តូរតួនាទី", "Change role")}
                         aria-label={uiCopy("ប្តូរតួនាទី", "Change role")}
                       >
-                        <IoPencilOutline aria-hidden="true" />
+                        <PencilLine size={15} strokeWidth={1.75} aria-hidden="true" />
                         <span>{uiCopy("ប្តូរតួនាទី", "Change role")}</span>
                       </button>
                       <button
@@ -122,7 +122,7 @@ export default function MemberTable({
                         title={uiCopy("ដកសមាជិកចេញ", "Remove member")}
                         aria-label={uiCopy("ដកសមាជិកចេញ", "Remove member")}
                       >
-                        <IoTrashOutline aria-hidden="true" />
+                        <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />
                       </button>
                     </div>
                   ) : (

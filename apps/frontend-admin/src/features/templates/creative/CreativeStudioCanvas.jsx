@@ -12,6 +12,24 @@ import { DEVICE_SIZES, optionLabel, resolveNodeStage } from "./creativeEditor";
 
 const SYNTHETIC_DATASETS = {
   standard: null,
+  v10_two_day: {
+    title: "សិរីសួស្តីអាពាហ៍ពិពាហ៍ — សុខ ដារ៉ា & កែវ ធីតា",
+    guestName: "សុខ វណ្ណា (តុ ០៣ · កៅអី ០៨)",
+    hostName: "លោក សុខ សំណាង និង លោកស្រី ជា សុភាព",
+    groomName: "សុខ ដារ៉ា",
+    brideName: "កែវ ធីតា",
+    eventDate: "2027-01-17",
+    eventTime: "06:30",
+    venueName: "ភោជនីយដ្ឋាន ផ្ការំដួល បាត់ដំបង (ទីតាំងគំរូ)",
+    venueAddress: "ក្រុងបាត់ដំបង ខេត្តបាត់ដំបង (ទិន្នន័យគំរូ)",
+    storyText: "សូមគោរពអញ្ជើញភ្ញៀវកិត្តិយសចូលរួមក្នុងពិធីមង្គលការរយៈពេល ២ ថ្ងៃ (១៦–១៧ មករា ២០២៧)។",
+    schedule: [
+      { id: "day1-1", title: "ថ្ងៃទី ១ · ទទួលស្វាគមន៍ភ្ញៀវ និងញាតិមិត្ត", time: "15:30" },
+      { id: "day1-2", title: "ថ្ងៃទី ១ · ពិធីសែនក្រុងពាលី និងសូត្រមន្ត", time: "16:00" },
+      { id: "day2-1", title: "ថ្ងៃទី ២ · ពិធីហែជំនូន និងសំពះផ្ទឹម", time: "06:30" },
+      { id: "day2-2", title: "ថ្ងៃទី ២ · ពិធីទទួលភ្ញៀវពិសាភោជនាហារ", time: "17:30" },
+    ],
+  },
   long_khmer: {
     title: "ពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ដ៏ឧត្តុង្គឧត្តម នៃគូស្វាមីភរិយាថ្មី",
     guestName: "ឯកឧត្តម សម្ដេចព្រះមហាសេនាបតី និងលោកជំទាវកិត្តិយស",
@@ -246,6 +264,7 @@ export default function CreativeStudioCanvas({
               style={{ minHeight: 30, fontSize: "0.73rem" }}
             >
               <option value="standard">{copy("Sample: Standard", "គំរូ៖ ធម្មតា")}</option>
+              <option value="v10_two_day">{copy("V10 Two-Day Khmer Wedding", "គំរូ V10៖ មង្គលការ ២ ថ្ងៃ (ដារ៉ា & ធីតា)")}</option>
               <option value="long_khmer">{copy("Sample: Long Khmer Names", "គំរូ៖ ឈ្មោះខ្មែរវែង")}</option>
               <option value="minimal">{copy("Sample: Minimal Fields", "គំរូ៖ ទិន្នន័យតិច")}</option>
             </select>

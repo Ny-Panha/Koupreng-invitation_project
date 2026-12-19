@@ -95,7 +95,7 @@ export default function AdminOperationsFeature() {
       />
 
       {state.loading ? (
-        <Loading />
+        <Loading layout="operations" />
       ) : state.error ? (
         <ErrorState message={state.error} onRetry={load} />
       ) : (

@@ -1,3 +1,4 @@
+import { MemoryRouter } from "react-router-dom";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import { render, screen, waitFor, fireEvent, cleanup } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -38,7 +39,7 @@ describe("Notifications Feature", () => {
       },
     ]);
 
-    render(<NotificationsPage />);
+    render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
 
     await waitFor(() => {
       expect(screen.getByText("Guest RSVP Confirmed")).toBeInTheDocument();
@@ -75,7 +76,7 @@ describe("Notifications Feature", () => {
       status: "READ",
     });
 
-    render(<NotificationsPage />);
+    render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
 
     await waitFor(() => {
       expect(screen.getByText("Unread Alert")).toBeInTheDocument();
@@ -124,7 +125,7 @@ describe("Notifications Feature", () => {
 
     vi.spyOn(notificationsApi, "markRead").mockRejectedValueOnce(new Error("Temporary server error"));
 
-    render(<NotificationsPage />);
+    render(<MemoryRouter><NotificationsPage /></MemoryRouter>);
     expect(await screen.findByText("Failed Email")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /View details/i })).toHaveAttribute("href", "/app/packages");
 

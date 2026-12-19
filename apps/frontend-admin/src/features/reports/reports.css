@@ -127,9 +127,14 @@
 
 .kr-workbench-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   gap: 14px;
   align-content: start;
+}
+
+.kr-workbench > .kr-workbench-body:only-child {
+  grid-column: 1 / -1;
 }
 
 .kr-nav {
@@ -435,7 +440,13 @@
 }
 .kr-search-form input {
   width: min(220px, 100%);
-  padding-inline-end: 2rem;
+  padding-inline-end: 2.625rem;
+}
+
+.kr-search-form input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
 }
 .kr-search-form button {
   position: absolute;
@@ -457,8 +468,8 @@
   height: 18px;
   padding: 0 0.32rem;
   border-radius: 999px;
-  background: var(--report-gold);
-  color: #fff;
+  background: var(--ui-theme-action);
+  color: var(--ui-theme-on-action);
   font-size: 0.7rem;
   font-weight: 700;
 }
@@ -1443,6 +1454,10 @@
   box-shadow: var(--report-shadow);
 }
 
+.kr-cash-register {
+  border-color: var(--report-border);
+}
+
 .kr-cash-register h3,
 .kr-activity-register h3 {
   font-weight: 650;
@@ -1489,6 +1504,10 @@
   color: var(--report-ink);
 }
 
+.kr-activity-register {
+  border-color: var(--report-border);
+}
+
 .kr-activity-register dl {
   margin: 12px 0 0;
 }
@@ -1517,3 +1536,10 @@
 }
 
 .kr-save-view-label { display: grid; gap: 7px; font-size: 14px; font-weight: 600; }
+
+.report-mobile-families { display: none; }
+@media(max-width: 1023px) {
+  .report-mobile-families { display: flex; gap: .5rem; overflow-x: auto; }
+  .report-mobile-families button { flex: none; min-height: 44px; }
+  .report-mobile-families button[aria-pressed="true"] { background: var(--ui-theme-selection); color: var(--ui-theme-ink); }
+}

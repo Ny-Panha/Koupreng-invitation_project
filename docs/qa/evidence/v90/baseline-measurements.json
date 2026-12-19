@@ -1,0 +1,7290 @@
+{
+  "browser": "156.0.8078.4",
+  "cold": [
+    {
+      "lang": "en",
+      "ready": 4336,
+      "lcp": 5936,
+      "cls": 0.0003,
+      "layout": [
+        {
+          "time": 6232,
+          "value": 0.0003223252034908332,
+          "sources": [
+            "",
+            "studio-authoring-options"
+          ]
+        }
+      ],
+      "gaps": [
+        196,
+        17,
+        17,
+        50,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        33,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ],
+      "maxGap": 196,
+      "frameP50": 17,
+      "frameP95": 17,
+      "transferred": 1011343,
+      "resources": [
+        {
+          "name": "color-mode.js",
+          "start": 189,
+          "end": 352,
+          "bytes": 771
+        },
+        {
+          "name": "mountApp-CrttDdO5.js",
+          "start": 199,
+          "end": 1019,
+          "bytes": 32961
+        },
+        {
+          "name": "vendor-icons-B6VZ-w4b.js",
+          "start": 199,
+          "end": 892,
+          "bytes": 21577
+        },
+        {
+          "name": "vendor-react-BcQ2mcak.js",
+          "start": 200,
+          "end": 1770,
+          "bytes": 79183
+        },
+        {
+          "name": "EventInvitation-DMzp46OP.js",
+          "start": 200,
+          "end": 407,
+          "bytes": 2018
+        },
+        {
+          "name": "EventWorkspace-COPJsBTx.js",
+          "start": 200,
+          "end": 540,
+          "bytes": 7844
+        },
+        {
+          "name": "HostShell-BesxuwQT.js",
+          "start": 201,
+          "end": 1207,
+          "bytes": 5387
+        },
+        {
+          "name": "InvitationEditFeature-DzzbUoUL.js",
+          "start": 201,
+          "end": 2043,
+          "bytes": 56430
+        },
+        {
+          "name": "templateCatalogApi-BzaxycpL.js",
+          "start": 202,
+          "end": 1352,
+          "bytes": 1462
+        },
+        {
+          "name": "mountApp-e-clk273.css",
+          "start": 202,
+          "end": 873,
+          "bytes": 14150
+        },
+        {
+          "name": "EventWorkspace-DlsHJpZ6.css",
+          "start": 202,
+          "end": 698,
+          "bytes": 5010
+        },
+        {
+          "name": "HostShell-DzE2C3e0.css",
+          "start": 203,
+          "end": 880,
+          "bytes": 6737
+        },
+        {
+          "name": "workspace-ui-KEFO5jBz.css",
+          "start": 203,
+          "end": 916,
+          "bytes": 2554
+        },
+        {
+          "name": "InvitationEditFeature-CNFEp_1W.css",
+          "start": 204,
+          "end": 1364,
+          "bytes": 15231
+        },
+        {
+          "name": "EventsFeature-LHQLYzI9.css",
+          "start": 204,
+          "end": 1140,
+          "bytes": 5924
+        },
+        {
+          "name": "index-CSIuUm5m.js",
+          "start": 205,
+          "end": 1486,
+          "bytes": 5101
+        },
+        {
+          "name": "index-Zjai5WoQ.css",
+          "start": 205,
+          "end": 1455,
+          "bytes": 17538
+        },
+        {
+          "name": "telegram-web-app.js",
+          "start": 361,
+          "end": 8910,
+          "bytes": 0
+        },
+        {
+          "name": "rolldown-runtime-XKyaHtl9.js",
+          "start": 1493,
+          "end": 1673,
+          "bytes": 1026
+        },
+        {
+          "name": "feedback-OlTL8bqt.js",
+          "start": 1494,
+          "end": 2347,
+          "bytes": 75944
+        },
+        {
+          "name": "react-UogdLKVS.js",
+          "start": 1494,
+          "end": 1680,
+          "bytes": 712
+        },
+        {
+          "name": "vanilla-DZJGj1NY.js",
+          "start": 1495,
+          "end": 1689,
+          "bytes": 620
+        },
+        {
+          "name": "useLanguageStore-BAWPc518.js",
+          "start": 1495,
+          "end": 1881,
+          "bytes": 728
+        },
+        {
+          "name": "feedback-9NR-C4ks.css",
+          "start": 1496,
+          "end": 2007,
+          "bytes": 9906
+        },
+        {
+          "name": "use-reduced-motion-DFZefHkU.js",
+          "start": 1496,
+          "end": 1935,
+          "bytes": 557
+        },
+        {
+          "name": "pushBinding-BbNf5Fup.js",
+          "start": 1497,
+          "end": 2056,
+          "bytes": 993
+        },
+        {
+          "name": "useAuthStore-Bh_LDQw7.js",
+          "start": 1497,
+          "end": 2085,
+          "bytes": 2231
+        },
+        {
+          "name": "ConfirmDialog-DeHfT1TJ.css",
+          "start": 1497,
+          "end": 1892,
+          "bytes": 2852
+        },
+        {
+          "name": "authApi-CCaXukcE.js",
+          "start": 1497,
+          "end": 2098,
+          "bytes": 770
+        },
+        {
+          "name": "ConfirmDialog-Cd8q-rh7.js",
+          "start": 1497,
+          "end": 2195,
+          "bytes": 2578
+        },
+        {
+          "name": "weddingStorage-B8uo7lpf.js",
+          "start": 2415,
+          "end": 2660,
+          "bytes": 1986
+        },
+        {
+          "name": "invitationApi-BSAHWUJf.js",
+          "start": 2415,
+          "end": 2610,
+          "bytes": 1151
+        },
+        {
+          "name": "EventContext-CC8D9Kvk.js",
+          "start": 2416,
+          "end": 2636,
+          "bytes": 503
+        },
+        {
+          "name": "cinematicIntro-raHy5d0j.js",
+          "start": 2416,
+          "end": 2668,
+          "bytes": 2182
+        },
+        {
+          "name": "mediaApi-CUu50PTI.js",
+          "start": 2417,
+          "end": 2651,
+          "bytes": 1395
+        },
+        {
+          "name": "catalogPolicy-6ybHeV5-.js",
+          "start": 2417,
+          "end": 2636,
+          "bytes": 846
+        },
+        {
+          "name": "paymentService-Co_zyXuM.js",
+          "start": 2418,
+          "end": 3003,
+          "bytes": 754
+        },
+        {
+          "name": "uuid-C0vvs8Si.js",
+          "start": 2418,
+          "end": 3018,
+          "bytes": 820
+        },
+        {
+          "name": "eventPlaceholders-DgYjBxY7.js",
+          "start": 2419,
+          "end": 3084,
+          "bytes": 4862
+        },
+        {
+          "name": "creativeDocument-CmDrw4kW.js",
+          "start": 2419,
+          "end": 3314,
+          "bytes": 17865
+        },
+        {
+          "name": "localizedContent-Bubco5iF.js",
+          "start": 2420,
+          "end": 3169,
+          "bytes": 3192
+        },
+        {
+          "name": "invitationFeatures-CrL0SHlK.js",
+          "start": 2420,
+          "end": 3186,
+          "bytes": 1169
+        },
+        {
+          "name": "FeatureAccessCard-BjeXQ6ID.js",
+          "start": 2420,
+          "end": 3216,
+          "bytes": 1472
+        },
+        {
+          "name": "InvitationStudio-tpjQid_a.js",
+          "start": 2421,
+          "end": 3584,
+          "bytes": 19349
+        },
+        {
+          "name": "IllustratedMap-DQ1y1crs.js",
+          "start": 2422,
+          "end": 3501,
+          "bytes": 6582
+        },
+        {
+          "name": "IllustratedMap-a6DG3MSn.css",
+          "start": 2422,
+          "end": 2783,
+          "bytes": 1681
+        },
+        {
+          "name": "lib-CyiJCv3k.js",
+          "start": 2422,
+          "end": 3553,
+          "bytes": 8439
+        },
+        {
+          "name": "templateExperienceThemes-CrxCHm73.js",
+          "start": 2423,
+          "end": 3554,
+          "bytes": 6377
+        },
+        {
+          "name": "templatesData-RBlsrGWa.js",
+          "start": 2423,
+          "end": 3663,
+          "bytes": 19646
+        },
+        {
+          "name": "useBackendMessages-mgpCV-9S.js",
+          "start": 2424,
+          "end": 3930,
+          "bytes": 28289
+        },
+        {
+          "name": "TimePicker-DHiu6G16.js",
+          "start": 2424,
+          "end": 3741,
+          "bytes": 3228
+        },
+        {
+          "name": "usePrefersReducedMotion-DToWNL4a.js",
+          "start": 2425,
+          "end": 3725,
+          "bytes": 742
+        },
+        {
+          "name": "TimePicker-EGO1lhpv.css",
+          "start": 2426,
+          "end": 2815,
+          "bytes": 2047
+        },
+        {
+          "name": "CeremonyIcon-BqMq77jy.js",
+          "start": 2426,
+          "end": 3820,
+          "bytes": 8710
+        },
+        {
+          "name": "program-CP5krIij.js",
+          "start": 2427,
+          "end": 3773,
+          "bytes": 1562
+        },
+        {
+          "name": "draftToTemplate-GSX08Deg.js",
+          "start": 2427,
+          "end": 3868,
+          "bytes": 3628
+        },
+        {
+          "name": "eventPresentation-st0VK6LJ.js",
+          "start": 2428,
+          "end": 3898,
+          "bytes": 526
+        },
+        {
+          "name": "previewDevices-BYLLipSQ.js",
+          "start": 2428,
+          "end": 3899,
+          "bytes": 454
+        },
+        {
+          "name": "InvitationStudio-BobRtRap.css",
+          "start": 2429,
+          "end": 2894,
+          "bytes": 10265
+        },
+        {
+          "name": "DatePicker-DI7t1kPx.js",
+          "start": 2429,
+          "end": 3943,
+          "bytes": 2855
+        },
+        {
+          "name": "localDate-D_tAugdn.js",
+          "start": 2430,
+          "end": 3992,
+          "bytes": 656
+        },
+        {
+          "name": "DatePicker-fWi7n9bj.css",
+          "start": 2430,
+          "end": 2853,
+          "bytes": 1634
+        },
+        {
+          "name": "templateService-B4l0QlZg.js",
+          "start": 2431,
+          "end": 4038,
+          "bytes": 652
+        },
+        {
+          "name": "FamilyNames-BfWEAGgM.js",
+          "start": 2431,
+          "end": 4085,
+          "bytes": 1866
+        },
+        {
+          "name": "vectorExport-CUoyqWqB.js",
+          "start": 2432,
+          "end": 4085,
+          "bytes": 2221
+        },
+        {
+          "name": "invitationPayloadUtils-DcvIhKx6.js",
+          "start": 2433,
+          "end": 4088,
+          "bytes": 1034
+        },
+        {
+          "name": "palaceOpeningPhoto-lmdS4VBU.js",
+          "start": 2433,
+          "end": 4108,
+          "bytes": 556
+        },
+        {
+          "name": "invitationDraftAdapter-iI3ghAGE.js",
+          "start": 2434,
+          "end": 4177,
+          "bytes": 3967
+        },
+        {
+          "name": "openingConfig-V494-HbQ.js",
+          "start": 2434,
+          "end": 4207,
+          "bytes": 1294
+        },
+        {
+          "name": "celestialTypography-HeSfWHwc.js",
+          "start": 2435,
+          "end": 4253,
+          "bytes": 501
+        },
+        {
+          "name": "royalGardenPresentation-Br2WrYPE.js",
+          "start": 2435,
+          "end": 4268,
+          "bytes": 2583
+        },
+        {
+          "name": "studioMedia-qQehC488.js",
+          "start": 2436,
+          "end": 4268,
+          "bytes": 967
+        },
+        {
+          "name": "TemplateRenderGuard-WhUEcwvf.js",
+          "start": 2436,
+          "end": 4283,
+          "bytes": 1157
+        },
+        {
+          "name": "TemplateRenderGuard-W_jZ6nqo.css",
+          "start": 2438,
+          "end": 2831,
+          "bytes": 896
+        },
+        {
+          "name": "LivingSilkBackdrop-DDBX3F66.js",
+          "start": 2504,
+          "end": 4346,
+          "bytes": 658
+        },
+        {
+          "name": "LivingSilkBackdrop-BfYirivq.css",
+          "start": 2505,
+          "end": 2842,
+          "bytes": 901
+        },
+        {
+          "name": "ChatBot-DEEKXcmI.js",
+          "start": 2520,
+          "end": 4379,
+          "bytes": 3161
+        },
+        {
+          "name": "ChatBot-2IGqHT0H.css",
+          "start": 2521,
+          "end": 2957,
+          "bytes": 2001
+        },
+        {
+          "name": "DMSans-Latin.woff2",
+          "start": 2541,
+          "end": 3517,
+          "bytes": 37232
+        },
+        {
+          "name": "summary",
+          "start": 2604,
+          "end": 2609,
+          "bytes": 311
+        },
+        {
+          "name": "entitlements",
+          "start": 2606,
+          "end": 2609,
+          "bytes": 311
+        },
+        {
+          "name": "templates",
+          "start": 2675,
+          "end": 2676,
+          "bytes": 478
+        },
+        {
+          "name": "eventFields-JvOUkn85.js",
+          "start": 4354,
+          "end": 4549,
+          "bytes": 1666
+        },
+        {
+          "name": "eventNavigationModel-DBlthLwT.js",
+          "start": 4355,
+          "end": 4549,
+          "bytes": 1541
+        },
+        {
+          "name": "101",
+          "start": 4709,
+          "end": 4713,
+          "bytes": 761
+        },
+        {
+          "name": "my",
+          "start": 4710,
+          "end": 4714,
+          "bytes": 994
+        },
+        {
+          "name": "access",
+          "start": 4711,
+          "end": 4714,
+          "bytes": 435
+        },
+        {
+          "name": "KantumruyPro.woff2",
+          "start": 4724,
+          "end": 5290,
+          "bytes": 77148
+        },
+        {
+          "name": "messages",
+          "start": 5066,
+          "end": 5069,
+          "bytes": 324
+        },
+        {
+          "name": "media",
+          "start": 5067,
+          "end": 5070,
+          "bytes": 311
+        },
+        {
+          "name": "InvitationStyleEditor-DjGjWB6a.js",
+          "start": 5226,
+          "end": 5557,
+          "bytes": 5781
+        },
+        {
+          "name": "mediaLibraryModel-BFONaYDS.js",
+          "start": 5227,
+          "end": 5494,
+          "bytes": 1691
+        },
+        {
+          "name": "ProgramTimeline-VVhAyK5B.js",
+          "start": 5228,
+          "end": 5541,
+          "bytes": 5641
+        },
+        {
+          "name": "ProgramTimeline-DdnPdD9L.css",
+          "start": 5229,
+          "end": 5501,
+          "bytes": 3599
+        },
+        {
+          "name": "SaveTheDate-xvswFag_.js",
+          "start": 5229,
+          "end": 5541,
+          "bytes": 4336
+        },
+        {
+          "name": "khmer-floral-gold-uY6WG68_.js",
+          "start": 5230,
+          "end": 5792,
+          "bytes": 3736
+        },
+        {
+          "name": "khmer-floral-gold-COuP3qsl.css",
+          "start": 5230,
+          "end": 5604,
+          "bytes": 12623
+        },
+        {
+          "name": "InvitationStyleEditor-XX8Wld9t.css",
+          "start": 5231,
+          "end": 5683,
+          "bytes": 1811
+        },
+        {
+          "name": "SpotifyMusicPicker-DHPlCJYd.js",
+          "start": 5233,
+          "end": 5856,
+          "bytes": 2657
+        },
+        {
+          "name": "useClickOutside-CACX8SaY.js",
+          "start": 5233,
+          "end": 5855,
+          "bytes": 633
+        },
+        {
+          "name": "SpotifyMusicPicker-Qkpm0RWo.css",
+          "start": 5234,
+          "end": 5683,
+          "bytes": 2148
+        },
+        {
+          "name": "PreWeddingVideoEditor-DCKrjVyW.js",
+          "start": 5235,
+          "end": 5901,
+          "bytes": 4806
+        },
+        {
+          "name": "CinematicVideoOpening-Dep1Kc_0.js",
+          "start": 5236,
+          "end": 5948,
+          "bytes": 4459
+        },
+        {
+          "name": "invitationLocaleContext-kl_2bcn3.js",
+          "start": 5236,
+          "end": 5927,
+          "bytes": 492
+        },
+        {
+          "name": "CinematicVideoOpening-DI2lfRqW.css",
+          "start": 5237,
+          "end": 5760,
+          "bytes": 4898
+        },
+        {
+          "name": "PreWeddingVideoEditor-Dynq78AM.css",
+          "start": 5237,
+          "end": 5714,
+          "bytes": 1457
+        },
+        {
+          "name": "EventMenuEditor-CdPKHYDD.js",
+          "start": 5238,
+          "end": 5980,
+          "bytes": 3424
+        },
+        {
+          "name": "foodIcons-DyGC9gv-.js",
+          "start": 5239,
+          "end": 6089,
+          "bytes": 6234
+        },
+        {
+          "name": "EventMenuEditor-BUEceA5V.css",
+          "start": 5239,
+          "end": 5745,
+          "bytes": 1458
+        },
+        {
+          "name": "icon-192.png",
+          "start": 5249,
+          "end": 6513,
+          "bytes": 29844
+        },
+        {
+          "name": "NotoSansKhmer.woff2",
+          "start": 5657,
+          "end": 7276,
+          "bytes": 130876
+        },
+        {
+          "name": "celestial-botanical-thumbnail.webp",
+          "start": 5919,
+          "end": 6607,
+          "bytes": 31364
+        },
+        {
+          "name": "celestial-gold-mark-thumbnail.webp",
+          "start": 5919,
+          "end": 6492,
+          "bytes": 19108
+        },
+        {
+          "name": "messages",
+          "start": 6088,
+          "end": 6090,
+          "bytes": 324
+        },
+        {
+          "name": "floral-date-sample.webp",
+          "start": 6692,
+          "end": 7310,
+          "bytes": 38354
+        }
+      ],
+      "interaction": 232,
+      "tasks": [
+        [
+          10566,
+          215
+        ]
+      ],
+      "navigation": 7,
+      "marks": [
+        {
+          "name": "lab:theme",
+          "at": 358,
+          "duration": 0
+        },
+        {
+          "name": "lab:host",
+          "at": 4371,
+          "duration": 0
+        },
+        {
+          "name": "lab:workspace",
+          "at": 4693,
+          "duration": 0
+        },
+        {
+          "name": "koupreng:editor-data-start",
+          "at": 5062,
+          "duration": 0
+        },
+        {
+          "name": "lab:editor",
+          "at": 5248,
+          "duration": 0
+        },
+        {
+          "name": "lab:preview-button",
+          "at": 5248,
+          "duration": 0
+        },
+        {
+          "name": "koupreng:preview-open",
+          "at": 10575,
+          "duration": 0
+        },
+        {
+          "name": "lab:preview-iframe",
+          "at": 10828,
+          "duration": 0
+        },
+        {
+          "name": "koupreng:preview-handshake",
+          "at": 14748,
+          "duration": 0
+        },
+        {
+          "name": "koupreng:editor-data",
+          "at": 5062,
+          "duration": 24
+        },
+        {
+          "name": "koupreng:preview-to-handshake",
+          "at": 10575,
+          "duration": 4173
+        }
+      ],
+      "visual": {
+        "observedCanvasPaint": 4642,
+        "fontsWereLoading": true,
+        "observedFontPaint": 7167,
+        "stages": [
+          {
+            "name": "koupreng:preview-entry",
+            "at": 2954
+          }
+        ],
+        "requests": [
+          {
+            "name": "color-mode.js",
+            "start": 193,
+            "end": 376,
+            "bytes": 300
+          },
+          {
+            "name": "index-CSIuUm5m.js",
+            "start": 193,
+            "end": 377,
+            "bytes": 300
+          },
+          {
+            "name": "index-Zjai5WoQ.css",
+            "start": 193,
+            "end": 379,
+            "bytes": 300
+          },
+          {
+            "name": "TemplateExperience-DD173qlc.js",
+            "start": 201,
+            "end": 518,
+            "bytes": 20306
+          },
+          {
+            "name": "WeddingSite-CUSlF8NQ.js",
+            "start": 201,
+            "end": 421,
+            "bytes": 3224
+          },
+          {
+            "name": "mountStudioPreview-afPsHFJC.js",
+            "start": 201,
+            "end": 389,
+            "bytes": 1118
+          },
+          {
+            "name": "templateExperienceContent-BPlLtvXG.js",
+            "start": 202,
+            "end": 750,
+            "bytes": 10634
+          },
+          {
+            "name": "vendor-icons-B6VZ-w4b.js",
+            "start": 202,
+            "end": 598,
+            "bytes": 300
+          },
+          {
+            "name": "vendor-react-BcQ2mcak.js",
+            "start": 203,
+            "end": 1202,
+            "bytes": 300
+          },
+          {
+            "name": "KhmerCelestialLayout-_gjhhqYY.js",
+            "start": 203,
+            "end": 734,
+            "bytes": 9370
+          },
+          {
+            "name": "TemplateExperience-mXFM3SU7.css",
+            "start": 203,
+            "end": 549,
+            "bytes": 875
+          },
+          {
+            "name": "WeddingSite-l0_oLjVb.css",
+            "start": 204,
+            "end": 751,
+            "bytes": 12841
+          },
+          {
+            "name": "rolldown-runtime-XKyaHtl9.js",
+            "start": 399,
+            "end": 1239,
+            "bytes": 300
+          },
+          {
+            "name": "feedback-OlTL8bqt.js",
+            "start": 400,
+            "end": 1287,
+            "bytes": 300
+          },
+          {
+            "name": "react-UogdLKVS.js",
+            "start": 401,
+            "end": 1288,
+            "bytes": 300
+          },
+          {
+            "name": "vanilla-DZJGj1NY.js",
+            "start": 401,
+            "end": 1382,
+            "bytes": 300
+          },
+          {
+            "name": "useLanguageStore-BAWPc518.js",
+            "start": 401,
+            "end": 1398,
+            "bytes": 300
+          },
+          {
+            "name": "feedback-9NR-C4ks.css",
+            "start": 402,
+            "end": 689,
+            "bytes": 300
+          },
+          {
+            "name": "templateExperienceThemes-CrxCHm73.js",
+            "start": 402,
+            "end": 1414,
+            "bytes": 300
+          },
+          {
+            "name": "creativeDocument-CmDrw4kW.js",
+            "start": 403,
+            "end": 1445,
+            "bytes": 300
+          },
+          {
+            "name": "cinematicIntro-raHy5d0j.js",
+            "start": 403,
+            "end": 1460,
+            "bytes": 300
+          },
+          {
+            "name": "templatesData-RBlsrGWa.js",
+            "start": 403,
+            "end": 1461,
+            "bytes": 300
+          },
+          {
+            "name": "catalogPolicy-6ybHeV5-.js",
+            "start": 404,
+            "end": 1549,
+            "bytes": 300
+          },
+          {
+            "name": "invitationFeatures-CrL0SHlK.js",
+            "start": 404,
+            "end": 1565,
+            "bytes": 300
+          },
+          {
+            "name": "draftToTemplate-GSX08Deg.js",
+            "start": 405,
+            "end": 1581,
+            "bytes": 300
+          },
+          {
+            "name": "eventPresentation-st0VK6LJ.js",
+            "start": 405,
+            "end": 1608,
+            "bytes": 300
+          },
+          {
+            "name": "CeremonyIcon-BqMq77jy.js",
+            "start": 406,
+            "end": 1629,
+            "bytes": 300
+          },
+          {
+            "name": "program-CP5krIij.js",
+            "start": 406,
+            "end": 1629,
+            "bytes": 300
+          },
+          {
+            "name": "templateService-B4l0QlZg.js",
+            "start": 407,
+            "end": 1724,
+            "bytes": 300
+          },
+          {
+            "name": "templateCatalogApi-BzaxycpL.js",
+            "start": 407,
+            "end": 1739,
+            "bytes": 300
+          },
+          {
+            "name": "ui-DB-biALK.js",
+            "start": 407,
+            "end": 1770,
+            "bytes": 4481
+          },
+          {
+            "name": "ConfirmDialog-Cd8q-rh7.js",
+            "start": 408,
+            "end": 1772,
+            "bytes": 300
+          },
+          {
+            "name": "ConfirmDialog-DeHfT1TJ.css",
+            "start": 408,
+            "end": 719,
+            "bytes": 300
+          },
+          {
+            "name": "SearchInput-B_f0y_bh.js",
+            "start": 409,
+            "end": 1802,
+            "bytes": 1165
+          },
+          {
+            "name": "SearchInput-CjQPbZdP.css",
+            "start": 409,
+            "end": 752,
+            "bytes": 1108
+          },
+          {
+            "name": "KouprengOrnaments-CLdBQ2gL.js",
+            "start": 409,
+            "end": 1802,
+            "bytes": 1178
+          },
+          {
+            "name": "LivingSilkBackdrop-DDBX3F66.js",
+            "start": 410,
+            "end": 1896,
+            "bytes": 300
+          },
+          {
+            "name": "LivingSilkBackdrop-BfYirivq.css",
+            "start": 410,
+            "end": 892,
+            "bytes": 300
+          },
+          {
+            "name": "ui-C7_SnSnZ.css",
+            "start": 411,
+            "end": 864,
+            "bytes": 3174
+          },
+          {
+            "name": "mediaApi-CUu50PTI.js",
+            "start": 411,
+            "end": 1912,
+            "bytes": 300
+          },
+          {
+            "name": "weddingStorage-B8uo7lpf.js",
+            "start": 412,
+            "end": 1945,
+            "bytes": 300
+          },
+          {
+            "name": "IllustratedMap-DQ1y1crs.js",
+            "start": 412,
+            "end": 1944,
+            "bytes": 300
+          },
+          {
+            "name": "uuid-C0vvs8Si.js",
+            "start": 412,
+            "end": 1976,
+            "bytes": 300
+          },
+          {
+            "name": "IllustratedMap-a6DG3MSn.css",
+            "start": 413,
+            "end": 899,
+            "bytes": 300
+          },
+          {
+            "name": "usePrefersReducedMotion-DToWNL4a.js",
+            "start": 413,
+            "end": 1977,
+            "bytes": 300
+          },
+          {
+            "name": "TimePicker-DHiu6G16.js",
+            "start": 414,
+            "end": 2070,
+            "bytes": 300
+          },
+          {
+            "name": "TimePicker-EGO1lhpv.css",
+            "start": 414,
+            "end": 923,
+            "bytes": 300
+          },
+          {
+            "name": "invitationLocaleContext-kl_2bcn3.js",
+            "start": 414,
+            "end": 2072,
+            "bytes": 300
+          },
+          {
+            "name": "FamilyNames-BfWEAGgM.js",
+            "start": 415,
+            "end": 2118,
+            "bytes": 300
+          },
+          {
+            "name": "royalGardenPresentation-Br2WrYPE.js",
+            "start": 415,
+            "end": 2119,
+            "bytes": 300
+          },
+          {
+            "name": "TemplateRenderGuard-WhUEcwvf.js",
+            "start": 415,
+            "end": 2133,
+            "bytes": 300
+          },
+          {
+            "name": "TemplateRenderGuard-W_jZ6nqo.css",
+            "start": 416,
+            "end": 923,
+            "bytes": 300
+          },
+          {
+            "name": "ProgramTimeline-VVhAyK5B.js",
+            "start": 416,
+            "end": 2149,
+            "bytes": 300
+          },
+          {
+            "name": "ProgramTimeline-DdnPdD9L.css",
+            "start": 416,
+            "end": 933,
+            "bytes": 300
+          },
+          {
+            "name": "SaveTheDate-xvswFag_.js",
+            "start": 417,
+            "end": 2243,
+            "bytes": 300
+          },
+          {
+            "name": "InvitationMenuSection-DlIy67IR.js",
+            "start": 417,
+            "end": 2243,
+            "bytes": 1370
+          },
+          {
+            "name": "foodIcons-DyGC9gv-.js",
+            "start": 418,
+            "end": 2298,
+            "bytes": 300
+          },
+          {
+            "name": "InvitationMenuSection-C6ku-x0Q.css",
+            "start": 418,
+            "end": 1033,
+            "bytes": 1165
+          },
+          {
+            "name": "InvitationLabel-UQ8RiOYN.js",
+            "start": 419,
+            "end": 2330,
+            "bytes": 2998
+          },
+          {
+            "name": "io5-BWsWNAL4.js",
+            "start": 419,
+            "end": 2357,
+            "bytes": 6765
+          },
+          {
+            "name": "TemplateImage-4Uk4G_5-.js",
+            "start": 420,
+            "end": 2330,
+            "bytes": 1083
+          },
+          {
+            "name": "TemplateGift-C_b7xcdv.js",
+            "start": 420,
+            "end": 2440,
+            "bytes": 3112
+          },
+          {
+            "name": "lib-CyiJCv3k.js",
+            "start": 420,
+            "end": 2472,
+            "bytes": 300
+          },
+          {
+            "name": "AuthoredFamilies-DGQJSJzu.js",
+            "start": 421,
+            "end": 2425,
+            "bytes": 703
+          },
+          {
+            "name": "ProgramDetails-Bf6dBeig.js",
+            "start": 421,
+            "end": 2497,
+            "bytes": 1183
+          },
+          {
+            "name": "SeatingFloorPlan-DsDuvyeM.js",
+            "start": 422,
+            "end": 2550,
+            "bytes": 7565
+          },
+          {
+            "name": "useBackendMessages-mgpCV-9S.js",
+            "start": 422,
+            "end": 2535,
+            "bytes": 300
+          },
+          {
+            "name": "SeatingFloorPlan-Sn-3hSB7.css",
+            "start": 423,
+            "end": 1110,
+            "bytes": 4696
+          },
+          {
+            "name": "TemplateRsvp-BgWcGFv_.js",
+            "start": 423,
+            "end": 2596,
+            "bytes": 1776
+          },
+          {
+            "name": "useTemplateMusicController-WnZc_BMU.js",
+            "start": 424,
+            "end": 2598,
+            "bytes": 943
+          },
+          {
+            "name": "template-experience-OqFcn9pn.js",
+            "start": 424,
+            "end": 2659,
+            "bytes": 5631
+          },
+          {
+            "name": "CinematicVideoOpening-Dep1Kc_0.js",
+            "start": 425,
+            "end": 2675,
+            "bytes": 300
+          },
+          {
+            "name": "CinematicVideoOpening-DI2lfRqW.css",
+            "start": 425,
+            "end": 1079,
+            "bytes": 300
+          },
+          {
+            "name": "openingConfig-V494-HbQ.js",
+            "start": 426,
+            "end": 2705,
+            "bytes": 300
+          },
+          {
+            "name": "khmer-celestial-Dc4l-Gah.js",
+            "start": 426,
+            "end": 2754,
+            "bytes": 7823
+          },
+          {
+            "name": "celestialTypography-HeSfWHwc.js",
+            "start": 426,
+            "end": 2754,
+            "bytes": 300
+          },
+          {
+            "name": "templateTypography-D2aSXzJ5.js",
+            "start": 427,
+            "end": 2765,
+            "bytes": 761
+          },
+          {
+            "name": "khmer-celestial-DyS1oAg9.css",
+            "start": 427,
+            "end": 1218,
+            "bytes": 9387
+          },
+          {
+            "name": "template-experience-BkVsYsg6.css",
+            "start": 428,
+            "end": 1271,
+            "bytes": 20361
+          },
+          {
+            "name": "mapPresets-BkyINy53.js",
+            "start": 428,
+            "end": 2831,
+            "bytes": 1778
+          },
+          {
+            "name": "invitationLanguage-BwEdAu9z.js",
+            "start": 429,
+            "end": 2846,
+            "bytes": 516
+          },
+          {
+            "name": "InvitationBranding-jPyKXxlo.js",
+            "start": 429,
+            "end": 2877,
+            "bytes": 923
+          },
+          {
+            "name": "InvitationBranding-DPjhi_gm.css",
+            "start": 430,
+            "end": 1111,
+            "bytes": 673
+          },
+          {
+            "name": "cinematicOpeningContext-CoSKvu4t.js",
+            "start": 430,
+            "end": 2925,
+            "bytes": 609
+          },
+          {
+            "name": "css2",
+            "start": 755,
+            "end": 1112,
+            "bytes": 1315
+          },
+          {
+            "name": "GuestSectionNavigation-B2bR5ux0.js",
+            "start": 3023,
+            "end": 3216,
+            "bytes": 1573
+          },
+          {
+            "name": "GuestSectionNavigation-DbhczCIu.css",
+            "start": 3024,
+            "end": 3197,
+            "bytes": 1053
+          },
+          {
+            "name": "khmer-celestial",
+            "start": 3059,
+            "end": 3060,
+            "bytes": 476
+          },
+          {
+            "name": "Battambang-Regular.woff2",
+            "start": 3419,
+            "end": 5426,
+            "bytes": 40220
+          },
+          {
+            "name": "CormorantGaramond.woff2",
+            "start": 3429,
+            "end": 4999,
+            "bytes": 24620
+          },
+          {
+            "name": "KantumruyPro.woff2",
+            "start": 3467,
+            "end": 5185,
+            "bytes": 300
+          },
+          {
+            "name": "bayon.ttf",
+            "start": 3467,
+            "end": 5840,
+            "bytes": 55432
+          },
+          {
+            "name": "Battambang-Bold.woff2",
+            "start": 3469,
+            "end": 6422,
+            "bytes": 38868
+          },
+          {
+            "name": "Moul-Regular.woff2",
+            "start": 3765,
+            "end": 7113,
+            "bytes": 52596
+          },
+          {
+            "name": "NotoSansKhmer.woff2",
+            "start": 5441,
+            "end": 6024,
+            "bytes": 300
+          }
+        ]
+      }
+    },
+    {
+      "lang": "km",
+      "ready": 5314,
+      "lcp": 6468,
+      "cls": 0,
+      "layout": [],
+      "gaps": [
+        987,
+        50,
+        50,
+        100,
+        17,
+        17,
+        34,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        33,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ],
+      "maxGap": 987,
+      "frameP50": 17,
+      "frameP95": 100,
+      "transferred": 1011343,
+      "resources": [
+        {
+          "name": "color-mode.js",
+          "start": 188,
+          "end": 362,
+          "bytes": 771
+        },
+        {
+          "name": "mountApp-CrttDdO5.js",
+          "start": 195,
+          "end": 1028,
+          "bytes": 32961
+        },
+        {
+          "name": "vendor-icons-B6VZ-w4b.js",
+          "start": 195,
+          "end": 892,
+          "bytes": 21577
+        },
+        {
+          "name": "vendor-react-BcQ2mcak.js",
+          "start": 196,
+          "end": 1758,
+          "bytes": 79183
+        },
+        {
+          "name": "EventInvitation-DMzp46OP.js",
+          "start": 196,
+          "end": 425,
+          "bytes": 2018
+        },
+        {
+          "name": "EventWorkspace-COPJsBTx.js",
+          "start": 197,
+          "end": 549,
+          "bytes": 7844
+        },
+        {
+          "name": "HostShell-BesxuwQT.js",
+          "start": 197,
+          "end": 1240,
+          "bytes": 5387
+        },
+        {
+          "name": "InvitationEditFeature-DzzbUoUL.js",
+          "start": 197,
+          "end": 2049,
+          "bytes": 56430
+        },
+        {
+          "name": "templateCatalogApi-BzaxycpL.js",
+          "start": 198,
+          "end": 1388,
+          "bytes": 1462
+        },
+        {
+          "name": "mountApp-e-clk273.css",
+          "start": 198,
+          "end": 892,
+          "bytes": 14150
+        },
+        {
+          "name": "EventWorkspace-DlsHJpZ6.css",
+          "start": 199,
+          "end": 722,
+          "bytes": 5010
+        },
+        {
+          "name": "HostShell-DzE2C3e0.css",
+          "start": 199,
+          "end": 892,
+          "bytes": 6737
+        },
+        {
+          "name": "workspace-ui-KEFO5jBz.css",
+          "start": 199,
+          "end": 937,
+          "bytes": 2554
+        },
+        {
+          "name": "InvitationEditFeature-CNFEp_1W.css",
+          "start": 200,
+          "end": 1425,
+          "bytes": 15231
+        },
+        {
+          "name": "EventsFeature-LHQLYzI9.css",
+          "start": 200,
+          "end": 1168,
+          "bytes": 5924
+        },
+        {
+          "name": "index-CSIuUm5m.js",
+          "start": 202,
+          "end": 1500,
+          "bytes": 5101
+        },
+        {
+          "name": "index-Zjai5WoQ.css",
+          "start": 202,
+          "end": 1440,
+          "bytes": 17538
+        },
+        {
+          "name": "telegram-web-app.js",
+          "start": 370,
+          "end": 3066,
+          "bytes": 0
+        },
+        {
+          "name": "rolldown-runtime-XKyaHtl9.js",
+          "start": 1506,
+          "end": 1692,
+          "bytes": 1026
+        },
+        {
+          "name": "feedback-OlTL8bqt.js",
+          "start": 1507,
+          "end": 2456,
+          "bytes": 75944
+        },
+        {
+          "name": "react-UogdLKVS.js",
+          "start": 1507,
+          "end": 1707,
+          "bytes": 712
+        },
+        {
+          "name": "vanilla-DZJGj1NY.js",
+          "start": 1507,
+          "end": 1694,
+          "bytes": 620
+        },
+        {
+          "name": "useLanguageStore-BAWPc518.js",
+          "start": 1508,
+          "end": 1892,
+          "bytes": 728
+        },
+        {
+          "name": "feedback-9NR-C4ks.css",
+          "start": 1508,
+          "end": 2033,
+          "bytes": 9906
+        },
+        {
+          "name": "use-reduced-motion-DFZefHkU.js",
+          "start": 1509,
+          "end": 1939,
+          "bytes": 557
+        },
+        {
+          "name": "pushBinding-BbNf5Fup.js",
+          "start": 1509,
+          "end": 2058,
+          "bytes": 993
+        },
+        {
+          "name": "useAuthStore-Bh_LDQw7.js",
+          "start": 1510,
+          "end": 2092,
+          "bytes": 2231
+        },
+        {
+          "name": "authApi-CCaXukcE.js",
+          "start": 1510,
+          "end": 2101,
+          "bytes": 770
+        },
+        {
+          "name": "ConfirmDialog-Cd8q-rh7.js",
+          "start": 1511,
+          "end": 2225,
+          "bytes": 2578
+        },
+        {
+          "name": "ConfirmDialog-DeHfT1TJ.css",
+          "start": 1511,
+          "end": 1907,
+          "bytes": 2852
+        },
+        {
+          "name": "weddingStorage-B8uo7lpf.js",
+          "start": 2525,
+          "end": 2773,
+          "bytes": 1986
+        },
+        {
+          "name": "invitationApi-BSAHWUJf.js",
+          "start": 2526,
+          "end": 2732,
+          "bytes": 1151
+        },
+        {
+          "name": "EventContext-CC8D9Kvk.js",
+          "start": 2526,
+          "end": 2748,
+          "bytes": 503
+        },
+        {
+          "name": "cinematicIntro-raHy5d0j.js",
+          "start": 2527,
+          "end": 2775,
+          "bytes": 2182
+        },
+        {
+          "name": "mediaApi-CUu50PTI.js",
+          "start": 2527,
+          "end": 2764,
+          "bytes": 1395
+        },
+        {
+          "name": "catalogPolicy-6ybHeV5-.js",
+          "start": 2528,
+          "end": 2764,
+          "bytes": 846
+        },
+        {
+          "name": "paymentService-Co_zyXuM.js",
+          "start": 2528,
+          "end": 3146,
+          "bytes": 754
+        },
+        {
+          "name": "uuid-C0vvs8Si.js",
+          "start": 2528,
+          "end": 3165,
+          "bytes": 820
+        },
+        {
+          "name": "eventPlaceholders-DgYjBxY7.js",
+          "start": 2529,
+          "end": 3337,
+          "bytes": 4862
+        },
+        {
+          "name": "creativeDocument-CmDrw4kW.js",
+          "start": 2529,
+          "end": 3587,
+          "bytes": 17865
+        },
+        {
+          "name": "localizedContent-Bubco5iF.js",
+          "start": 2530,
+          "end": 3415,
+          "bytes": 3192
+        },
+        {
+          "name": "invitationFeatures-CrL0SHlK.js",
+          "start": 2530,
+          "end": 3352,
+          "bytes": 1169
+        },
+        {
+          "name": "FeatureAccessCard-BjeXQ6ID.js",
+          "start": 2530,
+          "end": 3555,
+          "bytes": 1472
+        },
+        {
+          "name": "InvitationStudio-tpjQid_a.js",
+          "start": 2531,
+          "end": 3916,
+          "bytes": 19349
+        },
+        {
+          "name": "IllustratedMap-DQ1y1crs.js",
+          "start": 2532,
+          "end": 3727,
+          "bytes": 6582
+        },
+        {
+          "name": "IllustratedMap-a6DG3MSn.css",
+          "start": 2532,
+          "end": 2903,
+          "bytes": 1681
+        },
+        {
+          "name": "lib-CyiJCv3k.js",
+          "start": 2532,
+          "end": 3885,
+          "bytes": 8439
+        },
+        {
+          "name": "templateExperienceThemes-CrxCHm73.js",
+          "start": 2533,
+          "end": 3900,
+          "bytes": 6377
+        },
+        {
+          "name": "templatesData-RBlsrGWa.js",
+          "start": 2533,
+          "end": 4297,
+          "bytes": 19646
+        },
+        {
+          "name": "useBackendMessages-mgpCV-9S.js",
+          "start": 2534,
+          "end": 4428,
+          "bytes": 28289
+        },
+        {
+          "name": "TimePicker-DHiu6G16.js",
+          "start": 2534,
+          "end": 4139,
+          "bytes": 3228
+        },
+        {
+          "name": "usePrefersReducedMotion-DToWNL4a.js",
+          "start": 2534,
+          "end": 4093,
+          "bytes": 742
+        },
+        {
+          "name": "TimePicker-EGO1lhpv.css",
+          "start": 2535,
+          "end": 2949,
+          "bytes": 2047
+        },
+        {
+          "name": "CeremonyIcon-BqMq77jy.js",
+          "start": 2535,
+          "end": 4265,
+          "bytes": 8710
+        },
+        {
+          "name": "program-CP5krIij.js",
+          "start": 2536,
+          "end": 4297,
+          "bytes": 1562
+        },
+        {
+          "name": "draftToTemplate-GSX08Deg.js",
+          "start": 2536,
+          "end": 4365,
+          "bytes": 3628
+        },
+        {
+          "name": "eventPresentation-st0VK6LJ.js",
+          "start": 2536,
+          "end": 4444,
+          "bytes": 526
+        },
+        {
+          "name": "previewDevices-BYLLipSQ.js",
+          "start": 2537,
+          "end": 4467,
+          "bytes": 454
+        },
+        {
+          "name": "InvitationStudio-BobRtRap.css",
+          "start": 2537,
+          "end": 3066,
+          "bytes": 10265
+        },
+        {
+          "name": "DatePicker-DI7t1kPx.js",
+          "start": 2537,
+          "end": 4484,
+          "bytes": 2855
+        },
+        {
+          "name": "localDate-D_tAugdn.js",
+          "start": 2538,
+          "end": 4537,
+          "bytes": 656
+        },
+        {
+          "name": "DatePicker-fWi7n9bj.css",
+          "start": 2538,
+          "end": 2980,
+          "bytes": 1634
+        },
+        {
+          "name": "templateService-B4l0QlZg.js",
+          "start": 2539,
+          "end": 4599,
+          "bytes": 652
+        },
+        {
+          "name": "FamilyNames-BfWEAGgM.js",
+          "start": 2539,
+          "end": 4614,
+          "bytes": 1866
+        },
+        {
+          "name": "vectorExport-CUoyqWqB.js",
+          "start": 2540,
+          "end": 4646,
+          "bytes": 2221
+        },
+        {
+          "name": "invitationPayloadUtils-DcvIhKx6.js",
+          "start": 2540,
+          "end": 4662,
+          "bytes": 1034
+        },
+        {
+          "name": "palaceOpeningPhoto-lmdS4VBU.js",
+          "start": 2541,
+          "end": 4662,
+          "bytes": 556
+        },
+        {
+          "name": "invitationDraftAdapter-iI3ghAGE.js",
+          "start": 2541,
+          "end": 4709,
+          "bytes": 3967
+        },
+        {
+          "name": "openingConfig-V494-HbQ.js",
+          "start": 2541,
+          "end": 4772,
+          "bytes": 1294
+        },
+        {
+          "name": "celestialTypography-HeSfWHwc.js",
+          "start": 2542,
+          "end": 4788,
+          "bytes": 501
+        },
+        {
+          "name": "royalGardenPresentation-Br2WrYPE.js",
+          "start": 2542,
+          "end": 4819,
+          "bytes": 2583
+        },
+        {
+          "name": "studioMedia-qQehC488.js",
+          "start": 2543,
+          "end": 4835,
+          "bytes": 967
+        },
+        {
+          "name": "TemplateRenderGuard-WhUEcwvf.js",
+          "start": 2543,
+          "end": 4835,
+          "bytes": 1157
+        },
+        {
+          "name": "TemplateRenderGuard-W_jZ6nqo.css",
+          "start": 2544,
+          "end": 2965,
+          "bytes": 896
+        },
+        {
+          "name": "LivingSilkBackdrop-DDBX3F66.js",
+          "start": 2594,
+          "end": 4882,
+          "bytes": 658
+        },
+        {
+          "name": "LivingSilkBackdrop-BfYirivq.css",
+          "start": 2595,
+          "end": 2965,
+          "bytes": 901
+        },
+        {
+          "name": "ChatBot-DEEKXcmI.js",
+          "start": 2609,
+          "end": 4950,
+          "bytes": 3161
+        },
+        {
+          "name": "ChatBot-2IGqHT0H.css",
+          "start": 2610,
+          "end": 3082,
+          "bytes": 2001
+        },
+        {
+          "name": "DMSans-Latin.woff2",
+          "start": 2641,
+          "end": 3775,
+          "bytes": 37232
+        },
+        {
+          "name": "KantumruyPro.woff2",
+          "start": 2649,
+          "end": 4484,
+          "bytes": 77148
+        },
+        {
+          "name": "summary",
+          "start": 2697,
+          "end": 2701,
+          "bytes": 311
+        },
+        {
+          "name": "entitlements",
+          "start": 2699,
+          "end": 2701,
+          "bytes": 311
+        },
+        {
+          "name": "templates",
+          "start": 2773,
+          "end": 2775,
+          "bytes": 478
+        },
+        {
+          "name": "eventFields-JvOUkn85.js",
+          "start": 4894,
+          "end": 5082,
+          "bytes": 1666
+        },
+        {
+          "name": "eventNavigationModel-DBlthLwT.js",
+          "start": 4895,
+          "end": 5098,
+          "bytes": 1541
+        },
+        {
+          "name": "101",
+          "start": 5263,
+          "end": 5268,
+          "bytes": 761
+        },
+        {
+          "name": "my",
+          "start": 5265,
+          "end": 5269,
+          "bytes": 994
+        },
+        {
+          "name": "access",
+          "start": 5266,
+          "end": 5269,
+          "bytes": 435
+        },
+        {
+          "name": "messages",
+          "start": 5611,
+          "end": 5614,
+          "bytes": 324
+        },
+        {
+          "name": "media",
+          "start": 5612,
+          "end": 5614,
+          "bytes": 311
+        },
+        {
+          "name": "InvitationStyleEditor-DjGjWB6a.js",
+          "start": 5764,
+          "end": 6084,
+          "bytes": 5781
+        },
+        {
+          "name": "mediaLibraryModel-BFONaYDS.js",
+          "start": 5765,
+          "end": 6006,
+          "bytes": 1691
+        },
+        {
+          "name": "ProgramTimeline-VVhAyK5B.js",
+          "start": 5766,
+          "end": 6084,
+          "bytes": 5641
+        },
+        {
+          "name": "ProgramTimeline-DdnPdD9L.css",
+          "start": 5766,
+          "end": 6053,
+          "bytes": 3599
+        },
+        {
+          "name": "SaveTheDate-xvswFag_.js",
+          "start": 5767,
+          "end": 6053,
+          "bytes": 4336
+        },
+        {
+          "name": "khmer-floral-gold-uY6WG68_.js",
+          "start": 5767,
+          "end": 6069,
+          "bytes": 3736
+        },
+        {
+          "name": "khmer-floral-gold-COuP3qsl.css",
+          "start": 5768,
+          "end": 6302,
+          "bytes": 12623
+        },
+        {
+          "name": "InvitationStyleEditor-XX8Wld9t.css",
+          "start": 5768,
+          "end": 6253,
+          "bytes": 1811
+        },
+        {
+          "name": "SpotifyMusicPicker-DHPlCJYd.js",
+          "start": 5770,
+          "end": 6427,
+          "bytes": 2657
+        },
+        {
+          "name": "useClickOutside-CACX8SaY.js",
+          "start": 5770,
+          "end": 6425,
+          "bytes": 633
+        },
+        {
+          "name": "SpotifyMusicPicker-Qkpm0RWo.css",
+          "start": 5771,
+          "end": 6253,
+          "bytes": 2148
+        },
+        {
+          "name": "PreWeddingVideoEditor-DCKrjVyW.js",
+          "start": 5772,
+          "end": 6487,
+          "bytes": 4806
+        },
+        {
+          "name": "CinematicVideoOpening-Dep1Kc_0.js",
+          "start": 5773,
+          "end": 6535,
+          "bytes": 4459
+        },
+        {
+          "name": "invitationLocaleContext-kl_2bcn3.js",
+          "start": 5774,
+          "end": 6473,
+          "bytes": 492
+        },
+        {
+          "name": "CinematicVideoOpening-DI2lfRqW.css",
+          "start": 5774,
+          "end": 6317,
+          "bytes": 4898
+        },
+        {
+          "name": "PreWeddingVideoEditor-Dynq78AM.css",
+          "start": 5775,
+          "end": 6286,
+          "bytes": 1457
+        },
+        {
+          "name": "EventMenuEditor-CdPKHYDD.js",
+          "start": 5776,
+          "end": 6519,
+          "bytes": 3424
+        },
+        {
+          "name": "foodIcons-DyGC9gv-.js",
+          "start": 5776,
+          "end": 6660,
+          "bytes": 6234
+        },
+        {
+          "name": "EventMenuEditor-BUEceA5V.css",
+          "start": 5777,
+          "end": 6302,
+          "bytes": 1458
+        },
+        {
+          "name": "icon-192.png",
+          "start": 5785,
+          "end": 7107,
+          "bytes": 29844
+        },
+        {
+          "name": "NotoSansKhmer.woff2",
+          "start": 6152,
+          "end": 7816,
+          "bytes": 130876
+        },
+        {
+          "name": "celestial-botanical-thumbnail.webp",
+          "start": 6448,
+          "end": 7187,
+          "bytes": 31364
+        },
+        {
+          "name": "celestial-gold-mark-thumbnail.webp",
+          "start": 6448,
+          "end": 7050,
+          "bytes": 19108
+        },
+        {
+          "name": "messages",
+          "start": 6537,
+          "end": 6539,
+          "bytes": 324
+        },
+        {
+          "name": "floral-date-sample.webp",
+          "start": 7232,
+          "end": 7878,
+          "bytes": 38354
+        }
+      ],
+      "interaction": 1056,
+      "tasks": [
+        [
+          8142,
+          990
+        ],
+        [
+          9134,
+          56
+        ],
+        [
+          9238,
+          71
+        ]
+      ],
+      "navigation": 3,
+      "marks": [
+        {
+          "name": "lab:theme",
+          "at": 366,
+          "duration": 0
+        },
+        {
+          "name": "lab:host",
+          "at": 4905,
+          "duration": 0
+        },
+        {
+          "name": "lab:workspace",
+          "at": 5215,
+          "duration": 0
+        },
+        {
+          "name": "koupreng:editor-data-start",
+          "at": 5606,
+          "duration": 0
+        },
+        {
+          "name": "lab:editor",
+          "at": 5784,
+          "duration": 0
+        },
+        {
+          "name": "lab:preview-button",
+          "at": 5784,
+          "duration": 0
+        },
+        {
+          "name": "koupreng:preview-open",
+          "at": 8151,
+          "duration": 0
+        },
+        {
+          "name": "lab:preview-iframe",
+          "at": 9296,
+          "duration": 0
+        },
+        {
+          "name": "koupreng:preview-handshake",
+          "at": 13261,
+          "duration": 0
+        },
+        {
+          "name": "koupreng:editor-data",
+          "at": 5606,
+          "duration": 11
+        },
+        {
+          "name": "koupreng:preview-to-handshake",
+          "at": 8151,
+          "duration": 5110
+        }
+      ],
+      "visual": {
+        "observedCanvasPaint": 4652,
+        "fontsWereLoading": true,
+        "observedFontPaint": 7467,
+        "stages": [
+          {
+            "name": "koupreng:preview-entry",
+            "at": 2933
+          }
+        ],
+        "requests": [
+          {
+            "name": "color-mode.js",
+            "start": 200,
+            "end": 379,
+            "bytes": 300
+          },
+          {
+            "name": "index-CSIuUm5m.js",
+            "start": 201,
+            "end": 379,
+            "bytes": 300
+          },
+          {
+            "name": "index-Zjai5WoQ.css",
+            "start": 201,
+            "end": 379,
+            "bytes": 300
+          },
+          {
+            "name": "TemplateExperience-DD173qlc.js",
+            "start": 208,
+            "end": 519,
+            "bytes": 20306
+          },
+          {
+            "name": "WeddingSite-CUSlF8NQ.js",
+            "start": 209,
+            "end": 423,
+            "bytes": 3224
+          },
+          {
+            "name": "mountStudioPreview-afPsHFJC.js",
+            "start": 210,
+            "end": 390,
+            "bytes": 1118
+          },
+          {
+            "name": "templateExperienceContent-BPlLtvXG.js",
+            "start": 210,
+            "end": 673,
+            "bytes": 10634
+          },
+          {
+            "name": "vendor-icons-B6VZ-w4b.js",
+            "start": 211,
+            "end": 564,
+            "bytes": 300
+          },
+          {
+            "name": "vendor-react-BcQ2mcak.js",
+            "start": 211,
+            "end": 594,
+            "bytes": 300
+          },
+          {
+            "name": "KhmerCelestialLayout-_gjhhqYY.js",
+            "start": 212,
+            "end": 1234,
+            "bytes": 9370
+          },
+          {
+            "name": "TemplateExperience-mXFM3SU7.css",
+            "start": 212,
+            "end": 550,
+            "bytes": 875
+          },
+          {
+            "name": "WeddingSite-l0_oLjVb.css",
+            "start": 213,
+            "end": 689,
+            "bytes": 12841
+          },
+          {
+            "name": "rolldown-runtime-XKyaHtl9.js",
+            "start": 389,
+            "end": 1186,
+            "bytes": 300
+          },
+          {
+            "name": "feedback-OlTL8bqt.js",
+            "start": 390,
+            "end": 1218,
+            "bytes": 300
+          },
+          {
+            "name": "react-UogdLKVS.js",
+            "start": 390,
+            "end": 1250,
+            "bytes": 300
+          },
+          {
+            "name": "vanilla-DZJGj1NY.js",
+            "start": 391,
+            "end": 1313,
+            "bytes": 300
+          },
+          {
+            "name": "useLanguageStore-BAWPc518.js",
+            "start": 392,
+            "end": 1359,
+            "bytes": 300
+          },
+          {
+            "name": "feedback-9NR-C4ks.css",
+            "start": 393,
+            "end": 690,
+            "bytes": 300
+          },
+          {
+            "name": "templateExperienceThemes-CrxCHm73.js",
+            "start": 393,
+            "end": 1389,
+            "bytes": 300
+          },
+          {
+            "name": "creativeDocument-CmDrw4kW.js",
+            "start": 394,
+            "end": 1390,
+            "bytes": 300
+          },
+          {
+            "name": "cinematicIntro-raHy5d0j.js",
+            "start": 394,
+            "end": 1421,
+            "bytes": 300
+          },
+          {
+            "name": "templatesData-RBlsrGWa.js",
+            "start": 395,
+            "end": 1453,
+            "bytes": 300
+          },
+          {
+            "name": "catalogPolicy-6ybHeV5-.js",
+            "start": 395,
+            "end": 1484,
+            "bytes": 300
+          },
+          {
+            "name": "invitationFeatures-CrL0SHlK.js",
+            "start": 395,
+            "end": 1531,
+            "bytes": 300
+          },
+          {
+            "name": "draftToTemplate-GSX08Deg.js",
+            "start": 396,
+            "end": 1562,
+            "bytes": 300
+          },
+          {
+            "name": "eventPresentation-st0VK6LJ.js",
+            "start": 396,
+            "end": 1562,
+            "bytes": 300
+          },
+          {
+            "name": "CeremonyIcon-BqMq77jy.js",
+            "start": 397,
+            "end": 1593,
+            "bytes": 300
+          },
+          {
+            "name": "program-CP5krIij.js",
+            "start": 398,
+            "end": 1625,
+            "bytes": 300
+          },
+          {
+            "name": "templateService-B4l0QlZg.js",
+            "start": 398,
+            "end": 1656,
+            "bytes": 300
+          },
+          {
+            "name": "templateCatalogApi-BzaxycpL.js",
+            "start": 398,
+            "end": 1703,
+            "bytes": 300
+          },
+          {
+            "name": "ui-DB-biALK.js",
+            "start": 399,
+            "end": 1766,
+            "bytes": 4481
+          },
+          {
+            "name": "ConfirmDialog-Cd8q-rh7.js",
+            "start": 399,
+            "end": 1735,
+            "bytes": 300
+          },
+          {
+            "name": "ConfirmDialog-DeHfT1TJ.css",
+            "start": 400,
+            "end": 721,
+            "bytes": 300
+          },
+          {
+            "name": "SearchInput-B_f0y_bh.js",
+            "start": 400,
+            "end": 1766,
+            "bytes": 1165
+          },
+          {
+            "name": "SearchInput-CjQPbZdP.css",
+            "start": 401,
+            "end": 737,
+            "bytes": 1108
+          },
+          {
+            "name": "KouprengOrnaments-CLdBQ2gL.js",
+            "start": 401,
+            "end": 1798,
+            "bytes": 1178
+          },
+          {
+            "name": "LivingSilkBackdrop-DDBX3F66.js",
+            "start": 402,
+            "end": 1830,
+            "bytes": 300
+          },
+          {
+            "name": "LivingSilkBackdrop-BfYirivq.css",
+            "start": 402,
+            "end": 845,
+            "bytes": 300
+          },
+          {
+            "name": "ui-C7_SnSnZ.css",
+            "start": 403,
+            "end": 783,
+            "bytes": 3174
+          },
+          {
+            "name": "mediaApi-CUu50PTI.js",
+            "start": 404,
+            "end": 1877,
+            "bytes": 300
+          },
+          {
+            "name": "weddingStorage-B8uo7lpf.js",
+            "start": 405,
+            "end": 1907,
+            "bytes": 300
+          },
+          {
+            "name": "IllustratedMap-DQ1y1crs.js",
+            "start": 405,
+            "end": 1939,
+            "bytes": 300
+          },
+          {
+            "name": "uuid-C0vvs8Si.js",
+            "start": 406,
+            "end": 1940,
+            "bytes": 300
+          },
+          {
+            "name": "IllustratedMap-a6DG3MSn.css",
+            "start": 406,
+            "end": 860,
+            "bytes": 300
+          },
+          {
+            "name": "usePrefersReducedMotion-DToWNL4a.js",
+            "start": 407,
+            "end": 1971,
+            "bytes": 300
+          },
+          {
+            "name": "TimePicker-DHiu6G16.js",
+            "start": 407,
+            "end": 2004,
+            "bytes": 300
+          },
+          {
+            "name": "TimePicker-EGO1lhpv.css",
+            "start": 407,
+            "end": 861,
+            "bytes": 300
+          },
+          {
+            "name": "invitationLocaleContext-kl_2bcn3.js",
+            "start": 408,
+            "end": 2050,
+            "bytes": 300
+          },
+          {
+            "name": "FamilyNames-BfWEAGgM.js",
+            "start": 408,
+            "end": 2080,
+            "bytes": 300
+          },
+          {
+            "name": "royalGardenPresentation-Br2WrYPE.js",
+            "start": 409,
+            "end": 2113,
+            "bytes": 300
+          },
+          {
+            "name": "TemplateRenderGuard-WhUEcwvf.js",
+            "start": 410,
+            "end": 2113,
+            "bytes": 300
+          },
+          {
+            "name": "TemplateRenderGuard-W_jZ6nqo.css",
+            "start": 410,
+            "end": 889,
+            "bytes": 300
+          },
+          {
+            "name": "ProgramTimeline-VVhAyK5B.js",
+            "start": 411,
+            "end": 2144,
+            "bytes": 300
+          },
+          {
+            "name": "ProgramTimeline-DdnPdD9L.css",
+            "start": 411,
+            "end": 908,
+            "bytes": 300
+          },
+          {
+            "name": "SaveTheDate-xvswFag_.js",
+            "start": 412,
+            "end": 2176,
+            "bytes": 300
+          },
+          {
+            "name": "InvitationMenuSection-DlIy67IR.js",
+            "start": 412,
+            "end": 2222,
+            "bytes": 1370
+          },
+          {
+            "name": "foodIcons-DyGC9gv-.js",
+            "start": 412,
+            "end": 2254,
+            "bytes": 300
+          },
+          {
+            "name": "InvitationMenuSection-C6ku-x0Q.css",
+            "start": 413,
+            "end": 955,
+            "bytes": 1165
+          },
+          {
+            "name": "InvitationLabel-UQ8RiOYN.js",
+            "start": 413,
+            "end": 2318,
+            "bytes": 2998
+          },
+          {
+            "name": "io5-BWsWNAL4.js",
+            "start": 413,
+            "end": 2348,
+            "bytes": 6765
+          },
+          {
+            "name": "TemplateImage-4Uk4G_5-.js",
+            "start": 414,
+            "end": 2318,
+            "bytes": 1083
+          },
+          {
+            "name": "TemplateGift-C_b7xcdv.js",
+            "start": 414,
+            "end": 2363,
+            "bytes": 3112
+          },
+          {
+            "name": "lib-CyiJCv3k.js",
+            "start": 415,
+            "end": 2489,
+            "bytes": 300
+          },
+          {
+            "name": "AuthoredFamilies-DGQJSJzu.js",
+            "start": 415,
+            "end": 2395,
+            "bytes": 703
+          },
+          {
+            "name": "ProgramDetails-Bf6dBeig.js",
+            "start": 416,
+            "end": 2426,
+            "bytes": 1183
+          },
+          {
+            "name": "SeatingFloorPlan-DsDuvyeM.js",
+            "start": 416,
+            "end": 2552,
+            "bytes": 7565
+          },
+          {
+            "name": "useBackendMessages-mgpCV-9S.js",
+            "start": 417,
+            "end": 2521,
+            "bytes": 300
+          },
+          {
+            "name": "SeatingFloorPlan-Sn-3hSB7.css",
+            "start": 417,
+            "end": 1046,
+            "bytes": 4696
+          },
+          {
+            "name": "TemplateRsvp-BgWcGFv_.js",
+            "start": 418,
+            "end": 2552,
+            "bytes": 1776
+          },
+          {
+            "name": "useTemplateMusicController-WnZc_BMU.js",
+            "start": 418,
+            "end": 2553,
+            "bytes": 943
+          },
+          {
+            "name": "template-experience-OqFcn9pn.js",
+            "start": 418,
+            "end": 2625,
+            "bytes": 5631
+          },
+          {
+            "name": "CinematicVideoOpening-Dep1Kc_0.js",
+            "start": 419,
+            "end": 2657,
+            "bytes": 300
+          },
+          {
+            "name": "CinematicVideoOpening-DI2lfRqW.css",
+            "start": 419,
+            "end": 1016,
+            "bytes": 300
+          },
+          {
+            "name": "openingConfig-V494-HbQ.js",
+            "start": 420,
+            "end": 2720,
+            "bytes": 300
+          },
+          {
+            "name": "khmer-celestial-Dc4l-Gah.js",
+            "start": 420,
+            "end": 2752,
+            "bytes": 7823
+          },
+          {
+            "name": "celestialTypography-HeSfWHwc.js",
+            "start": 420,
+            "end": 2720,
+            "bytes": 300
+          },
+          {
+            "name": "templateTypography-D2aSXzJ5.js",
+            "start": 421,
+            "end": 2736,
+            "bytes": 761
+          },
+          {
+            "name": "khmer-celestial-DyS1oAg9.css",
+            "start": 422,
+            "end": 1138,
+            "bytes": 9387
+          },
+          {
+            "name": "template-experience-BkVsYsg6.css",
+            "start": 422,
+            "end": 1282,
+            "bytes": 20361
+          },
+          {
+            "name": "mapPresets-BkyINy53.js",
+            "start": 422,
+            "end": 2800,
+            "bytes": 1778
+          },
+          {
+            "name": "invitationLanguage-BwEdAu9z.js",
+            "start": 423,
+            "end": 2832,
+            "bytes": 516
+          },
+          {
+            "name": "InvitationBranding-jPyKXxlo.js",
+            "start": 423,
+            "end": 2896,
+            "bytes": 923
+          },
+          {
+            "name": "InvitationBranding-DPjhi_gm.css",
+            "start": 424,
+            "end": 1076,
+            "bytes": 673
+          },
+          {
+            "name": "cinematicOpeningContext-CoSKvu4t.js",
+            "start": 424,
+            "end": 2896,
+            "bytes": 609
+          },
+          {
+            "name": "css2",
+            "start": 692,
+            "end": 985,
+            "bytes": 1196
+          },
+          {
+            "name": "GuestSectionNavigation-B2bR5ux0.js",
+            "start": 3003,
+            "end": 3177,
+            "bytes": 1573
+          },
+          {
+            "name": "GuestSectionNavigation-DbhczCIu.css",
+            "start": 3004,
+            "end": 3176,
+            "bytes": 1053
+          },
+          {
+            "name": "khmer-celestial",
+            "start": 3036,
+            "end": 3038,
+            "bytes": 476
+          },
+          {
+            "name": "Battambang-Regular.woff2",
+            "start": 3418,
+            "end": 5561,
+            "bytes": 40220
+          },
+          {
+            "name": "CormorantGaramond.woff2",
+            "start": 3434,
+            "end": 5061,
+            "bytes": 24620
+          },
+          {
+            "name": "KantumruyPro.woff2",
+            "start": 3485,
+            "end": 5756,
+            "bytes": 300
+          },
+          {
+            "name": "bayon.ttf",
+            "start": 3485,
+            "end": 5977,
+            "bytes": 55432
+          },
+          {
+            "name": "Battambang-Bold.woff2",
+            "start": 3487,
+            "end": 6321,
+            "bytes": 38868
+          },
+          {
+            "name": "Moul-Regular.woff2",
+            "start": 3833,
+            "end": 7427,
+            "bytes": 52596
+          },
+          {
+            "name": "NotoSansKhmer.woff2",
+            "start": 5590,
+            "end": 6167,
+            "bytes": 300
+          }
+        ]
+      }
+    },
+    {
+      "lang": "en",
+      "ready": 4195,
+      "lcp": 6036,
+      "cls": 0.0003,
+      "layout": [
+        {
+          "time": 6365,
+          "value": 0.0003223252034908332,
+          "sources": [
+            "",
+            "studio-authoring-options"
+          ]
+        }
+      ],
+      "gaps": [
+        189,
+        17,
+        17,
+        17,
+        33,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        33,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ],
+      "maxGap": 189,
+      "frameP50": 17,
+      "frameP95": 17,
+      "transferred": 1011343,
+      "resources": [
+        {
+          "name": "color-mode.js",
+          "start": 203,
+          "end": 388,
+          "bytes": 771
+        },
+        {
+          "name": "index-CSIuUm5m.js",
+          "start": 203,
+          "end": 494,
+          "bytes": 5101
+        },
+        {
+          "name": "index-Zjai5WoQ.css",
+          "start": 204,
+          "end": 801,
+          "bytes": 17538
+        },
+        {
+          "name": "mountApp-CrttDdO5.js",
+          "start": 213,
+          "end": 1118,
+          "bytes": 32961
+        },
+        {
+          "name": "vendor-icons-B6VZ-w4b.js",
+          "start": 214,
+          "end": 931,
+          "bytes": 21577
+        },
+        {
+          "name": "vendor-react-BcQ2mcak.js",
+          "start": 214,
+          "end": 1885,
+          "bytes": 79183
+        },
+        {
+          "name": "EventInvitation-DMzp46OP.js",
+          "start": 215,
+          "end": 1333,
+          "bytes": 2018
+        },
+        {
+          "name": "EventWorkspace-COPJsBTx.js",
+          "start": 215,
+          "end": 1449,
+          "bytes": 7844
+        },
+        {
+          "name": "HostShell-BesxuwQT.js",
+          "start": 215,
+          "end": 1512,
+          "bytes": 5387
+        },
+        {
+          "name": "InvitationEditFeature-DzzbUoUL.js",
+          "start": 216,
+          "end": 2370,
+          "bytes": 56430
+        },
+        {
+          "name": "templateCatalogApi-BzaxycpL.js",
+          "start": 216,
+          "end": 1579,
+          "bytes": 1462
+        },
+        {
+          "name": "mountApp-e-clk273.css",
+          "start": 217,
+          "end": 930,
+          "bytes": 14150
+        },
+        {
+          "name": "EventWorkspace-DlsHJpZ6.css",
+          "start": 217,
+          "end": 812,
+          "bytes": 5010
+        },
+        {
+          "name": "HostShell-DzE2C3e0.css",
+          "start": 217,
+          "end": 1076,
+          "bytes": 6737
+        },
+        {
+          "name": "workspace-ui-KEFO5jBz.css",
+          "start": 218,
+          "end": 1033,
+          "bytes": 2554
+        },
+        {
+          "name": "InvitationEditFeature-CNFEp_1W.css",
+          "start": 218,
+          "end": 1375,
+          "bytes": 15231
+        },
+        {
+          "name": "EventsFeature-LHQLYzI9.css",
+          "start": 219,
+          "end": 1173,
+          "bytes": 5924
+        },
+        {
+          "name": "telegram-web-app.js",
+          "start": 396,
+          "end": 2179,
+          "bytes": 0
+        },
+        {
+          "name": "rolldown-runtime-XKyaHtl9.js",
+          "start": 819,
+          "end": 1549,
+          "bytes": 1026
+        },
+        {
+          "name": "feedback-OlTL8bqt.js",
+          "start": 820,
+          "end": 2512,
+          "bytes": 75944
+        },
+        {
+          "name": "react-UogdLKVS.js",
+          "start": 820,
+          "end": 1700,
+          "bytes": 712
+        },
+        {
+          "name": "vanilla-DZJGj1NY.js",
+          "start": 821,
+          "end": 1738,
+          "bytes": 620
+        },
+        {
+          "name": "useLanguageStore-BAWPc518.js",
+          "start": 821,
+          "end": 1780,
+          "bytes": 728
+        },
+        {
+          "name": "feedback-9NR-C4ks.css",
+          "start": 822,
+          "end": 1375,
+          "bytes": 9906
+        },
+        {
+          "name": "use-reduced-motion-DFZefHkU.js",
+          "start": 823,
+          "end": 1885,
+          "bytes": 557
+        },
+        {
+          "name": "pushBinding-BbNf5Fup.js",
+          "start": 823,
+          "end": 1922,
+          "bytes": 993
+        },
+        {
+          "name": "useAuthStore-Bh_LDQw7.js",
+          "start": 824,
+          "end": 1992,
+          "bytes": 2231
+        },
+        {
+          "name": "authApi-CCaXukcE.js",
+          "start": 824,
+          "end": 2071,
+          "bytes": 770
+        },
+        {
+          "name": "ConfirmDialog-Cd8q-rh7.js",
+          "start": 824,
+          "end": 2101,
+          "bytes": 2578
+        },
+        {
+          "name": "ConfirmDialog-DeHfT1TJ.css",
+          "start": 824,
+          "end": 1296,
+          "bytes": 2852
+        },
+        {
+          "name": "weddingStorage-B8uo7lpf.js",
+          "start": 2593,
+          "end": 2834,
+          "bytes": 1986
+        },
+        {
+          "name": "invitationApi-BSAHWUJf.js",
+          "start": 2595,
+          "end": 2817,
+          "bytes": 1151
+        },
+        {
+          "name": "EventContext-CC8D9Kvk.js",
+          "start": 2596,
+          "end": 2790,
+          "bytes": 503
+        },
+        {
+          "name": "cinematicIntro-raHy5d0j.js",
+          "start": 2596,
+          "end": 2852,
+          "bytes": 2182
+        },
+        {
+          "name": "mediaApi-CUu50PTI.js",
+          "start": 2597,
+          "end": 2819,
+          "bytes": 1395
+        },
+        {
+          "name": "catalogPolicy-6ybHeV5-.js",
+          "start": 2597,
+          "end": 2832,
+          "bytes": 846
+        },
+        {
+          "name": "paymentService-Co_zyXuM.js",
+          "start": 2598,
+          "end": 3184,
+          "bytes": 754
+        },
+        {
+          "name": "uuid-C0vvs8Si.js",
+          "start": 2598,
+          "end": 3199,
+          "bytes": 820
+        },
+        {
+          "name": "eventPlaceholders-DgYjBxY7.js",
+          "start": 2599,
+          "end": 3262,
+          "bytes": 4862
+        },
+        {
+          "name": "creativeDocument-CmDrw4kW.js",
+          "start": 2599,
+          "end": 3495,
+          "bytes": 17865
+        },
+        {
+          "name": "localizedContent-Bubco5iF.js",
+          "start": 2600,
+          "end": 3371,
+          "bytes": 3192
+        },
+        {
+          "name": "invitationFeatures-CrL0SHlK.js",
+          "start": 2601,
+          "end": 3356,
+          "bytes": 1169
+        },
+        {
+          "name": "FeatureAccessCard-BjeXQ6ID.js",
+          "start": 2601,
+          "end": 3418,
+          "bytes": 1472
+        },
+        {
+          "name": "InvitationStudio-tpjQid_a.js",
+          "start": 2602,
+          "end": 3785,
+          "bytes": 19349
+        },
+        {
+          "name": "IllustratedMap-DQ1y1crs.js",
+          "start": 2602,
+          "end": 3670,
+          "bytes": 6582
+        },
+        {
+          "name": "IllustratedMap-a6DG3MSn.css",
+          "start": 2603,
+          "end": 2961,
+          "bytes": 1681
+        },
+        {
+          "name": "lib-CyiJCv3k.js",
+          "start": 2603,
+          "end": 3718,
+          "bytes": 8439
+        },
+        {
+          "name": "templateExperienceThemes-CrxCHm73.js",
+          "start": 2604,
+          "end": 3764,
+          "bytes": 6377
+        },
+        {
+          "name": "templatesData-RBlsrGWa.js",
+          "start": 2604,
+          "end": 3880,
+          "bytes": 19646
+        },
+        {
+          "name": "useBackendMessages-mgpCV-9S.js",
+          "start": 2605,
+          "end": 4129,
+          "bytes": 28289
+        },
+        {
+          "name": "TimePicker-DHiu6G16.js",
+          "start": 2605,
+          "end": 3927,
+          "bytes": 3228
+        },
+        {
+          "name": "usePrefersReducedMotion-DToWNL4a.js",
+          "start": 2606,
+          "end": 3927,
+          "bytes": 742
+        },
+        {
+          "name": "TimePicker-EGO1lhpv.css",
+          "start": 2607,
+          "end": 3016,
+          "bytes": 2047
+        },
+        {
+          "name": "CeremonyIcon-BqMq77jy.js",
+          "start": 2608,
+          "end": 4036,
+          "bytes": 8710
+        },
+        {
+          "name": "program-CP5krIij.js",
+          "start": 2608,
+          "end": 3988,
+          "bytes": 1562
+        },
+        {
+          "name": "draftToTemplate-GSX08Deg.js",
+          "start": 2609,
+          "end": 4083,
+          "bytes": 3628
+        },
+        {
+          "name": "eventPresentation-st0VK6LJ.js",
+          "start": 2609,
+          "end": 4098,
+          "bytes": 526
+        },
+        {
+          "name": "previewDevices-BYLLipSQ.js",
+          "start": 2609,
+          "end": 4098,
+          "bytes": 454
+        },
+        {
+          "name": "InvitationStudio-BobRtRap.css",
+          "start": 2610,
+          "end": 3087,
+          "bytes": 10265
+        },
+        {
+          "name": "DatePicker-DI7t1kPx.js",
+          "start": 2610,
+          "end": 4161,
+          "bytes": 2855
+        },
+        {
+          "name": "localDate-D_tAugdn.js",
+          "start": 2611,
+          "end": 4209,
+          "bytes": 656
+        },
+        {
+          "name": "DatePicker-fWi7n9bj.css",
+          "start": 2611,
+          "end": 3032,
+          "bytes": 1634
+        },
+        {
+          "name": "templateService-B4l0QlZg.js",
+          "start": 2612,
+          "end": 4257,
+          "bytes": 652
+        },
+        {
+          "name": "FamilyNames-BfWEAGgM.js",
+          "start": 2612,
+          "end": 4289,
+          "bytes": 1866
+        },
+        {
+          "name": "vectorExport-CUoyqWqB.js",
+          "start": 2612,
+          "end": 4289,
+          "bytes": 2221
+        },
+        {
+          "name": "invitationPayloadUtils-DcvIhKx6.js",
+          "start": 2613,
+          "end": 4290,
+          "bytes": 1034
+        },
+        {
+          "name": "palaceOpeningPhoto-lmdS4VBU.js",
+          "start": 2613,
+          "end": 4337,
+          "bytes": 556
+        },
+        {
+          "name": "invitationDraftAdapter-iI3ghAGE.js",
+          "start": 2614,
+          "end": 4400,
+          "bytes": 3967
+        },
+        {
+          "name": "openingConfig-V494-HbQ.js",
+          "start": 2615,
+          "end": 4432,
+          "bytes": 1294
+        },
+        {
+          "name": "celestialTypography-HeSfWHwc.js",
+          "start": 2615,
+          "end": 4463,
+          "bytes": 501
+        },
+        {
+          "name": "royalGardenPresentation-Br2WrYPE.js",
+          "start": 2616,
+          "end": 4478,
+          "bytes": 2583
+        },
+        {
+          "name": "studioMedia-qQehC488.js",
+          "start": 2616,
+          "end": 4463,
+          "bytes": 967
+        },
+        {
+          "name": "TemplateRenderGuard-WhUEcwvf.js",
+          "start": 2617,
+          "end": 4509,
+          "bytes": 1157
+        },
+        {
+          "name": "TemplateRenderGuard-W_jZ6nqo.css",
+          "start": 2617,
+          "end": 3016,
+          "bytes": 896
+        },
+        {
+          "name": "LivingSilkBackdrop-DDBX3F66.js",
+          "start": 2681,
+          "end": 4568,
+          "bytes": 658
+        },
+        {
+          "name": "LivingSilkBackdrop-BfYirivq.css",
+          "start": 2682,
+          "end": 3040,
+          "bytes": 901
+        },
+        {
+          "name": "ChatBot-DEEKXcmI.js",
+          "start": 2698,
+          "end": 4615,
+          "bytes": 3161
+        },
+        {
+          "name": "ChatBot-2IGqHT0H.css",
+          "start": 2699,
+          "end": 3136,
+          "bytes": 2001
+        },
+        {
+          "name": "DMSans-Latin.woff2",
+          "start": 2719,
+          "end": 3749,
+          "bytes": 37232
+        },
+        {
+          "name": "summary",
+          "start": 2789,
+          "end": 2793,
+          "bytes": 311
+        },
+        {
+          "name": "entitlements",
+          "start": 2791,
+          "end": 2793,
+          "bytes": 311
+        },
+        {
+          "name": "templates",
+          "start": 2851,
+          "end": 2854,
+          "bytes": 478
+        },
+        {
+          "name": "eventFields-JvOUkn85.js",
+          "start": 4581,
+          "end": 4773,
+          "bytes": 1666
+        },
+        {
+          "name": "eventNavigationModel-DBlthLwT.js",
+          "start": 4581,
+          "end": 4773,
+          "bytes": 1541
+        },
+        {
+          "name": "101",
+          "start": 4927,
+          "end": 4929,
+          "bytes": 761
+        },
+        {
+          "name": "my",
+          "start": 4927,
+          "end": 4930,
+          "bytes": 994
+        },
+        {
+          "name": "access",
+          "start": 4928,
+          "end": 4930,
+          "bytes": 435
+        },
+        {
+          "name": "KantumruyPro.woff2",
+          "start": 4941,
+          "end": 5507,
+          "bytes": 77148
+        },
+        {
+          "name": "messages",
+          "start": 5281,
+          "end": 5289,
+          "bytes": 324
+        },
+        {
+          "name": "media",
+          "start": 5287,
+          "end": 5289,
+          "bytes": 311
+        },
+        {
+          "name": "InvitationStyleEditor-DjGjWB6a.js",
+          "start": 5459,
+          "end": 5790,
+          "bytes": 5781
+        },
+        {
+          "name": "mediaLibraryModel-BFONaYDS.js",
+          "start": 5460,
+          "end": 5711,
+          "bytes": 1691
+        },
+        {
+          "name": "ProgramTimeline-VVhAyK5B.js",
+          "start": 5461,
+          "end": 5790,
+          "bytes": 5641
+        },
+        {
+          "name": "ProgramTimeline-DdnPdD9L.css",
+          "start": 5462,
+          "end": 5758,
+          "bytes": 3599
+        },
+        {
+          "name": "SaveTheDate-xvswFag_.js",
+          "start": 5462,
+          "end": 5759,
+          "bytes": 4336
+        },
+        {
+          "name": "khmer-floral-gold-uY6WG68_.js",
+          "start": 5463,
+          "end": 6006,
+          "bytes": 3736
+        },
+        {
+          "name": "khmer-floral-gold-COuP3qsl.css",
+          "start": 5464,
+          "end": 5834,
+          "bytes": 12623
+        },
+        {
+          "name": "InvitationStyleEditor-XX8Wld9t.css",
+          "start": 5464,
+          "end": 5884,
+          "bytes": 1811
+        },
+        {
+          "name": "SpotifyMusicPicker-DHPlCJYd.js",
+          "start": 5466,
+          "end": 6062,
+          "bytes": 2657
+        },
+        {
+          "name": "useClickOutside-CACX8SaY.js",
+          "start": 5467,
+          "end": 6124,
+          "bytes": 633
+        },
+        {
+          "name": "SpotifyMusicPicker-Qkpm0RWo.css",
+          "start": 5468,
+          "end": 5944,
+          "bytes": 2148
+        },
+        {
+          "name": "PreWeddingVideoEditor-DCKrjVyW.js",
+          "start": 5469,
+          "end": 6172,
+          "bytes": 4806
+        },
+        {
+          "name": "CinematicVideoOpening-Dep1Kc_0.js",
+          "start": 5470,
+          "end": 6203,
+          "bytes": 4459
+        },
+        {
+          "name": "invitationLocaleContext-kl_2bcn3.js",
+          "start": 5470,
+          "end": 6156,
+          "bytes": 492
+        },
+        {
+          "name": "CinematicVideoOpening-DI2lfRqW.css",
+          "start": 5471,
+          "end": 5990,
+          "bytes": 4898
+        },
+        {
+          "name": "PreWeddingVideoEditor-Dynq78AM.css",
+          "start": 5472,
+          "end": 5975,
+          "bytes": 1457
+        },
+        {
+          "name": "EventMenuEditor-CdPKHYDD.js",
+          "start": 5473,
+          "end": 6219,
+          "bytes": 3424
+        },
+        {
+          "name": "foodIcons-DyGC9gv-.js",
+          "start": 5474,
+          "end": 6392,
+          "bytes": 6234
+        },
+        {
+          "name": "EventMenuEditor-BUEceA5V.css",
+          "start": 5474,
+          "end": 5977,
+          "bytes": 1458
+        },
+        {
+          "name": "icon-192.png",
+          "start": 5484,
+          "end": 6885,
+          "bytes": 29844
+        },
+        {
+          "name": "NotoSansKhmer.woff2",
+          "start": 5833,
+          "end": 7517,
+          "bytes": 130876
+        },
+        {
+          "name": "celestial-botanical-thumbnail.webp",
+          "start": 6031,
+          "end": 6900,
+          "bytes": 31364
+        },
+        {
+          "name": "celestial-gold-mark-thumbnail.webp",
+          "start": 6032,
+          "end": 6760,
+          "bytes": 19108
+        },
+        {
+          "name": "messages",
+          "start": 6205,
+          "end": 6207,
+          "bytes": 324
+        },
+        {
+          "name": "floral-date-sample.webp",
+          "start": 6812,
+          "end": 7444,
+          "bytes": 38354
+        }
+      ],
+      "interaction": 224,
+      "tasks": [
+        [
+          7723,
+          205
+        ]
+      ],
+      "navigation": 3,
+      "marks": [
+        {
+          "name": "lab:theme",
+          "at": 394,
+          "duration": 0
+        },
+        {
+          "name": "lab:host",
+          "at": 4589,
+          "duration": 0
+        },
+        {
+          "name": "lab:workspace",
+          "at": 4909,
+          "duration": 0
+        },
+        {
+          "name": "koupreng:editor-data-start",
+          "at": 5278,
+          "duration": 0
+        },
+        {
+          "name": "lab:editor",
+          "at": 5483,
+          "duration": 0
+        },
+        {
+          "name": "lab:preview-button",
+          "at": 5483,
+          "duration": 0
+        },
+        {
+          "name": "koupreng:preview-open",
+          "at": 7731,
+          "duration": 0
+        },
+        {
+          "name": "lab:preview-iframe",
+          "at": 7961,
+          "duration": 0
+        },
+        {
+          "name": "koupreng:preview-handshake",
+          "at": 11752,
+          "duration": 0
+        },
+        {
+          "name": "koupreng:editor-data",
+          "at": 5278,
+          "duration": 30
+        },
+        {
+          "name": "koupreng:preview-to-handshake",
+          "at": 7731,
+          "duration": 4021
+        }
+      ],
+      "visual": {
+        "observedCanvasPaint": 4446,
+        "fontsWereLoading": true,
+        "observedFontPaint": 7079,
+        "stages": [
+          {
+            "name": "koupreng:preview-entry",
+            "at": 2840
+          }
+        ],
+        "requests": [
+          {
+            "name": "color-mode.js",
+            "start": 185,
+            "end": 355,
+            "bytes": 300
+          },
+          {
+            "name": "index-CSIuUm5m.js",
+            "start": 186,
+            "end": 355,
+            "bytes": 300
+          },
+          {
+            "name": "index-Zjai5WoQ.css",
+            "start": 186,
+            "end": 356,
+            "bytes": 300
+          },
+          {
+            "name": "TemplateExperience-DD173qlc.js",
+            "start": 191,
+            "end": 496,
+            "bytes": 20306
+          },
+          {
+            "name": "WeddingSite-CUSlF8NQ.js",
+            "start": 191,
+            "end": 402,
+            "bytes": 3224
+          },
+          {
+            "name": "mountStudioPreview-afPsHFJC.js",
+            "start": 192,
+            "end": 363,
+            "bytes": 1118
+          },
+          {
+            "name": "templateExperienceContent-BPlLtvXG.js",
+            "start": 192,
+            "end": 649,
+            "bytes": 10634
+          },
+          {
+            "name": "vendor-icons-B6VZ-w4b.js",
+            "start": 193,
+            "end": 542,
+            "bytes": 300
+          },
+          {
+            "name": "vendor-react-BcQ2mcak.js",
+            "start": 193,
+            "end": 1052,
+            "bytes": 300
+          },
+          {
+            "name": "KhmerCelestialLayout-_gjhhqYY.js",
+            "start": 194,
+            "end": 1236,
+            "bytes": 9370
+          },
+          {
+            "name": "TemplateExperience-mXFM3SU7.css",
+            "start": 194,
+            "end": 526,
+            "bytes": 875
+          },
+          {
+            "name": "WeddingSite-l0_oLjVb.css",
+            "start": 195,
+            "end": 665,
+            "bytes": 12841
+          },
+          {
+            "name": "rolldown-runtime-XKyaHtl9.js",
+            "start": 361,
+            "end": 1158,
+            "bytes": 300
+          },
+          {
+            "name": "feedback-OlTL8bqt.js",
+            "start": 362,
+            "end": 1204,
+            "bytes": 300
+          },
+          {
+            "name": "react-UogdLKVS.js",
+            "start": 362,
+            "end": 1220,
+            "bytes": 300
+          },
+          {
+            "name": "vanilla-DZJGj1NY.js",
+            "start": 363,
+            "end": 1272,
+            "bytes": 300
+          },
+          {
+            "name": "useLanguageStore-BAWPc518.js",
+            "start": 363,
+            "end": 1334,
+            "bytes": 300
+          },
+          {
+            "name": "feedback-9NR-C4ks.css",
+            "start": 363,
+            "end": 573,
+            "bytes": 300
+          },
+          {
+            "name": "templateExperienceThemes-CrxCHm73.js",
+            "start": 364,
+            "end": 1373,
+            "bytes": 300
+          },
+          {
+            "name": "creativeDocument-CmDrw4kW.js",
+            "start": 365,
+            "end": 1375,
+            "bytes": 300
+          },
+          {
+            "name": "cinematicIntro-raHy5d0j.js",
+            "start": 365,
+            "end": 1405,
+            "bytes": 300
+          },
+          {
+            "name": "templatesData-RBlsrGWa.js",
+            "start": 366,
+            "end": 1405,
+            "bytes": 300
+          },
+          {
+            "name": "catalogPolicy-6ybHeV5-.js",
+            "start": 366,
+            "end": 1451,
+            "bytes": 300
+          },
+          {
+            "name": "invitationFeatures-CrL0SHlK.js",
+            "start": 366,
+            "end": 1515,
+            "bytes": 300
+          },
+          {
+            "name": "draftToTemplate-GSX08Deg.js",
+            "start": 367,
+            "end": 1547,
+            "bytes": 300
+          },
+          {
+            "name": "eventPresentation-st0VK6LJ.js",
+            "start": 368,
+            "end": 1547,
+            "bytes": 300
+          },
+          {
+            "name": "CeremonyIcon-BqMq77jy.js",
+            "start": 368,
+            "end": 1578,
+            "bytes": 300
+          },
+          {
+            "name": "program-CP5krIij.js",
+            "start": 368,
+            "end": 1579,
+            "bytes": 300
+          },
+          {
+            "name": "templateService-B4l0QlZg.js",
+            "start": 369,
+            "end": 1626,
+            "bytes": 300
+          },
+          {
+            "name": "templateCatalogApi-BzaxycpL.js",
+            "start": 369,
+            "end": 1719,
+            "bytes": 300
+          },
+          {
+            "name": "ui-DB-biALK.js",
+            "start": 370,
+            "end": 1703,
+            "bytes": 4481
+          },
+          {
+            "name": "ConfirmDialog-Cd8q-rh7.js",
+            "start": 370,
+            "end": 1719,
+            "bytes": 300
+          },
+          {
+            "name": "ConfirmDialog-DeHfT1TJ.css",
+            "start": 370,
+            "end": 666,
+            "bytes": 300
+          },
+          {
+            "name": "SearchInput-B_f0y_bh.js",
+            "start": 371,
+            "end": 1751,
+            "bytes": 1165
+          },
+          {
+            "name": "SearchInput-CjQPbZdP.css",
+            "start": 372,
+            "end": 697,
+            "bytes": 1108
+          },
+          {
+            "name": "KouprengOrnaments-CLdBQ2gL.js",
+            "start": 372,
+            "end": 1750,
+            "bytes": 1178
+          },
+          {
+            "name": "LivingSilkBackdrop-DDBX3F66.js",
+            "start": 372,
+            "end": 1790,
+            "bytes": 300
+          },
+          {
+            "name": "LivingSilkBackdrop-BfYirivq.css",
+            "start": 373,
+            "end": 713,
+            "bytes": 300
+          },
+          {
+            "name": "ui-C7_SnSnZ.css",
+            "start": 373,
+            "end": 761,
+            "bytes": 3174
+          },
+          {
+            "name": "mediaApi-CUu50PTI.js",
+            "start": 374,
+            "end": 1872,
+            "bytes": 300
+          },
+          {
+            "name": "weddingStorage-B8uo7lpf.js",
+            "start": 374,
+            "end": 1887,
+            "bytes": 300
+          },
+          {
+            "name": "IllustratedMap-DQ1y1crs.js",
+            "start": 375,
+            "end": 1887,
+            "bytes": 300
+          },
+          {
+            "name": "uuid-C0vvs8Si.js",
+            "start": 375,
+            "end": 1918,
+            "bytes": 300
+          },
+          {
+            "name": "IllustratedMap-a6DG3MSn.css",
+            "start": 375,
+            "end": 818,
+            "bytes": 300
+          },
+          {
+            "name": "usePrefersReducedMotion-DToWNL4a.js",
+            "start": 376,
+            "end": 1918,
+            "bytes": 300
+          },
+          {
+            "name": "TimePicker-DHiu6G16.js",
+            "start": 376,
+            "end": 1956,
+            "bytes": 300
+          },
+          {
+            "name": "TimePicker-EGO1lhpv.css",
+            "start": 377,
+            "end": 834,
+            "bytes": 300
+          },
+          {
+            "name": "invitationLocaleContext-kl_2bcn3.js",
+            "start": 377,
+            "end": 2049,
+            "bytes": 300
+          },
+          {
+            "name": "FamilyNames-BfWEAGgM.js",
+            "start": 377,
+            "end": 2050,
+            "bytes": 300
+          },
+          {
+            "name": "royalGardenPresentation-Br2WrYPE.js",
+            "start": 378,
+            "end": 2065,
+            "bytes": 300
+          },
+          {
+            "name": "TemplateRenderGuard-WhUEcwvf.js",
+            "start": 378,
+            "end": 2097,
+            "bytes": 300
+          },
+          {
+            "name": "TemplateRenderGuard-W_jZ6nqo.css",
+            "start": 378,
+            "end": 834,
+            "bytes": 300
+          },
+          {
+            "name": "ProgramTimeline-VVhAyK5B.js",
+            "start": 379,
+            "end": 2097,
+            "bytes": 300
+          },
+          {
+            "name": "ProgramTimeline-DdnPdD9L.css",
+            "start": 379,
+            "end": 865,
+            "bytes": 300
+          },
+          {
+            "name": "SaveTheDate-xvswFag_.js",
+            "start": 380,
+            "end": 2221,
+            "bytes": 300
+          },
+          {
+            "name": "InvitationMenuSection-DlIy67IR.js",
+            "start": 380,
+            "end": 2128,
+            "bytes": 1370
+          },
+          {
+            "name": "foodIcons-DyGC9gv-.js",
+            "start": 380,
+            "end": 2222,
+            "bytes": 300
+          },
+          {
+            "name": "InvitationMenuSection-C6ku-x0Q.css",
+            "start": 381,
+            "end": 881,
+            "bytes": 1165
+          },
+          {
+            "name": "InvitationLabel-UQ8RiOYN.js",
+            "start": 381,
+            "end": 2252,
+            "bytes": 2998
+          },
+          {
+            "name": "io5-BWsWNAL4.js",
+            "start": 382,
+            "end": 2305,
+            "bytes": 6765
+          },
+          {
+            "name": "TemplateImage-4Uk4G_5-.js",
+            "start": 382,
+            "end": 2253,
+            "bytes": 1083
+          },
+          {
+            "name": "TemplateGift-C_b7xcdv.js",
+            "start": 382,
+            "end": 2321,
+            "bytes": 3112
+          },
+          {
+            "name": "lib-CyiJCv3k.js",
+            "start": 383,
+            "end": 2389,
+            "bytes": 300
+          },
+          {
+            "name": "AuthoredFamilies-DGQJSJzu.js",
+            "start": 383,
+            "end": 2390,
+            "bytes": 703
+          },
+          {
+            "name": "ProgramDetails-Bf6dBeig.js",
+            "start": 383,
+            "end": 2421,
+            "bytes": 1183
+          },
+          {
+            "name": "SeatingFloorPlan-DsDuvyeM.js",
+            "start": 384,
+            "end": 2469,
+            "bytes": 7565
+          },
+          {
+            "name": "useBackendMessages-mgpCV-9S.js",
+            "start": 384,
+            "end": 2470,
+            "bytes": 300
+          },
+          {
+            "name": "SeatingFloorPlan-Sn-3hSB7.css",
+            "start": 385,
+            "end": 943,
+            "bytes": 4696
+          },
+          {
+            "name": "TemplateRsvp-BgWcGFv_.js",
+            "start": 385,
+            "end": 2485,
+            "bytes": 1776
+          },
+          {
+            "name": "useTemplateMusicController-WnZc_BMU.js",
+            "start": 385,
+            "end": 2564,
+            "bytes": 943
+          },
+          {
+            "name": "template-experience-OqFcn9pn.js",
+            "start": 386,
+            "end": 2594,
+            "bytes": 5631
+          },
+          {
+            "name": "CinematicVideoOpening-Dep1Kc_0.js",
+            "start": 386,
+            "end": 2594,
+            "bytes": 300
+          },
+          {
+            "name": "CinematicVideoOpening-DI2lfRqW.css",
+            "start": 387,
+            "end": 989,
+            "bytes": 300
+          },
+          {
+            "name": "openingConfig-V494-HbQ.js",
+            "start": 387,
+            "end": 2642,
+            "bytes": 300
+          },
+          {
+            "name": "khmer-celestial-Dc4l-Gah.js",
+            "start": 388,
+            "end": 2689,
+            "bytes": 7823
+          },
+          {
+            "name": "celestialTypography-HeSfWHwc.js",
+            "start": 388,
+            "end": 2643,
+            "bytes": 300
+          },
+          {
+            "name": "templateTypography-D2aSXzJ5.js",
+            "start": 389,
+            "end": 2736,
+            "bytes": 761
+          },
+          {
+            "name": "khmer-celestial-DyS1oAg9.css",
+            "start": 389,
+            "end": 1115,
+            "bytes": 9387
+          },
+          {
+            "name": "template-experience-BkVsYsg6.css",
+            "start": 390,
+            "end": 1236,
+            "bytes": 20361
+          },
+          {
+            "name": "mapPresets-BkyINy53.js",
+            "start": 390,
+            "end": 2783,
+            "bytes": 1778
+          },
+          {
+            "name": "invitationLanguage-BwEdAu9z.js",
+            "start": 390,
+            "end": 2767,
+            "bytes": 516
+          },
+          {
+            "name": "InvitationBranding-jPyKXxlo.js",
+            "start": 391,
+            "end": 2814,
+            "bytes": 923
+          },
+          {
+            "name": "InvitationBranding-DPjhi_gm.css",
+            "start": 391,
+            "end": 1037,
+            "bytes": 673
+          },
+          {
+            "name": "cinematicOpeningContext-CoSKvu4t.js",
+            "start": 392,
+            "end": 2814,
+            "bytes": 609
+          },
+          {
+            "name": "css2",
+            "start": 668,
+            "end": 973,
+            "bytes": 1196
+          },
+          {
+            "name": "GuestSectionNavigation-B2bR5ux0.js",
+            "start": 2896,
+            "end": 3088,
+            "bytes": 1573
+          },
+          {
+            "name": "GuestSectionNavigation-DbhczCIu.css",
+            "start": 2897,
+            "end": 3073,
+            "bytes": 1053
+          },
+          {
+            "name": "khmer-celestial",
+            "start": 2928,
+            "end": 2929,
+            "bytes": 476
+          },
+          {
+            "name": "Battambang-Regular.woff2",
+            "start": 3273,
+            "end": 5368,
+            "bytes": 40220
+          },
+          {
+            "name": "CormorantGaramond.woff2",
+            "start": 3281,
+            "end": 4862,
+            "bytes": 24620
+          },
+          {
+            "name": "KantumruyPro.woff2",
+            "start": 3319,
+            "end": 3870,
+            "bytes": 300
+          },
+          {
+            "name": "bayon.ttf",
+            "start": 3320,
+            "end": 5974,
+            "bytes": 55432
+          },
+          {
+            "name": "Battambang-Bold.woff2",
+            "start": 3321,
+            "end": 6204,
+            "bytes": 38868
+          },
+          {
+            "name": "Moul-Regular.woff2",
+            "start": 3654,
+            "end": 7048,
+            "bytes": 52596
+          },
+          {
+            "name": "NotoSansKhmer.woff2",
+            "start": 5398,
+            "end": 6166,
+            "bytes": 300
+          }
+        ]
+      }
+    },
+    {
+      "lang": "km",
+      "ready": 4253,
+      "lcp": 6452,
+      "cls": 0,
+      "layout": [],
+      "gaps": [
+        186,
+        0,
+        33,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        50,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ],
+      "maxGap": 186,
+      "frameP50": 17,
+      "frameP95": 17,
+      "transferred": 1011343,
+      "resources": [
+        {
+          "name": "color-mode.js",
+          "start": 205,
+          "end": 377,
+          "bytes": 771
+        },
+        {
+          "name": "index-CSIuUm5m.js",
+          "start": 206,
+          "end": 487,
+          "bytes": 5101
+        },
+        {
+          "name": "index-Zjai5WoQ.css",
+          "start": 206,
+          "end": 803,
+          "bytes": 17538
+        },
+        {
+          "name": "mountApp-CrttDdO5.js",
+          "start": 214,
+          "end": 1106,
+          "bytes": 32961
+        },
+        {
+          "name": "vendor-icons-B6VZ-w4b.js",
+          "start": 214,
+          "end": 927,
+          "bytes": 21577
+        },
+        {
+          "name": "vendor-react-BcQ2mcak.js",
+          "start": 215,
+          "end": 2049,
+          "bytes": 79183
+        },
+        {
+          "name": "EventInvitation-DMzp46OP.js",
+          "start": 215,
+          "end": 1343,
+          "bytes": 2018
+        },
+        {
+          "name": "EventWorkspace-COPJsBTx.js",
+          "start": 215,
+          "end": 1527,
+          "bytes": 7844
+        },
+        {
+          "name": "HostShell-BesxuwQT.js",
+          "start": 216,
+          "end": 1607,
+          "bytes": 5387
+        },
+        {
+          "name": "InvitationEditFeature-DzzbUoUL.js",
+          "start": 216,
+          "end": 2368,
+          "bytes": 56430
+        },
+        {
+          "name": "templateCatalogApi-BzaxycpL.js",
+          "start": 216,
+          "end": 1622,
+          "bytes": 1462
+        },
+        {
+          "name": "mountApp-e-clk273.css",
+          "start": 217,
+          "end": 910,
+          "bytes": 14150
+        },
+        {
+          "name": "EventWorkspace-DlsHJpZ6.css",
+          "start": 217,
+          "end": 817,
+          "bytes": 5010
+        },
+        {
+          "name": "HostShell-DzE2C3e0.css",
+          "start": 217,
+          "end": 1091,
+          "bytes": 6737
+        },
+        {
+          "name": "workspace-ui-KEFO5jBz.css",
+          "start": 218,
+          "end": 1027,
+          "bytes": 2554
+        },
+        {
+          "name": "InvitationEditFeature-CNFEp_1W.css",
+          "start": 218,
+          "end": 1394,
+          "bytes": 15231
+        },
+        {
+          "name": "EventsFeature-LHQLYzI9.css",
+          "start": 219,
+          "end": 1185,
+          "bytes": 5924
+        },
+        {
+          "name": "telegram-web-app.js",
+          "start": 385,
+          "end": 1792,
+          "bytes": 0
+        },
+        {
+          "name": "rolldown-runtime-XKyaHtl9.js",
+          "start": 822,
+          "end": 1623,
+          "bytes": 1026
+        },
+        {
+          "name": "feedback-OlTL8bqt.js",
+          "start": 823,
+          "end": 2513,
+          "bytes": 75944
+        },
+        {
+          "name": "react-UogdLKVS.js",
+          "start": 824,
+          "end": 1790,
+          "bytes": 712
+        },
+        {
+          "name": "vanilla-DZJGj1NY.js",
+          "start": 824,
+          "end": 1822,
+          "bytes": 620
+        },
+        {
+          "name": "useLanguageStore-BAWPc518.js",
+          "start": 825,
+          "end": 1822,
+          "bytes": 728
+        },
+        {
+          "name": "feedback-9NR-C4ks.css",
+          "start": 825,
+          "end": 1425,
+          "bytes": 9906
+        },
+        {
+          "name": "use-reduced-motion-DFZefHkU.js",
+          "start": 826,
+          "end": 1970,
+          "bytes": 557
+        },
+        {
+          "name": "pushBinding-BbNf5Fup.js",
+          "start": 826,
+          "end": 2002,
+          "bytes": 993
+        },
+        {
+          "name": "useAuthStore-Bh_LDQw7.js",
+          "start": 827,
+          "end": 2033,
+          "bytes": 2231
+        },
+        {
+          "name": "authApi-CCaXukcE.js",
+          "start": 827,
+          "end": 2145,
+          "bytes": 770
+        },
+        {
+          "name": "ConfirmDialog-Cd8q-rh7.js",
+          "start": 828,
+          "end": 2206,
+          "bytes": 2578
+        },
+        {
+          "name": "ConfirmDialog-DeHfT1TJ.css",
+          "start": 828,
+          "end": 1328,
+          "bytes": 2852
+        },
+        {
+          "name": "weddingStorage-B8uo7lpf.js",
+          "start": 2582,
+          "end": 2820,
+          "bytes": 1986
+        },
+        {
+          "name": "invitationApi-BSAHWUJf.js",
+          "start": 2582,
+          "end": 2793,
+          "bytes": 1151
+        },
+        {
+          "name": "EventContext-CC8D9Kvk.js",
+          "start": 2582,
+          "end": 2777,
+          "bytes": 503
+        },
+        {
+          "name": "cinematicIntro-raHy5d0j.js",
+          "start": 2583,
+          "end": 2818,
+          "bytes": 2182
+        },
+        {
+          "name": "mediaApi-CUu50PTI.js",
+          "start": 2583,
+          "end": 2809,
+          "bytes": 1395
+        },
+        {
+          "name": "catalogPolicy-6ybHeV5-.js",
+          "start": 2584,
+          "end": 2809,
+          "bytes": 846
+        },
+        {
+          "name": "paymentService-Co_zyXuM.js",
+          "start": 2584,
+          "end": 3183,
+          "bytes": 754
+        },
+        {
+          "name": "uuid-C0vvs8Si.js",
+          "start": 2585,
+          "end": 3168,
+          "bytes": 820
+        },
+        {
+          "name": "eventPlaceholders-DgYjBxY7.js",
+          "start": 2585,
+          "end": 3307,
+          "bytes": 4862
+        },
+        {
+          "name": "creativeDocument-CmDrw4kW.js",
+          "start": 2585,
+          "end": 3637,
+          "bytes": 17865
+        },
+        {
+          "name": "localizedContent-Bubco5iF.js",
+          "start": 2585,
+          "end": 3417,
+          "bytes": 3192
+        },
+        {
+          "name": "invitationFeatures-CrL0SHlK.js",
+          "start": 2586,
+          "end": 3370,
+          "bytes": 1169
+        },
+        {
+          "name": "FeatureAccessCard-BjeXQ6ID.js",
+          "start": 2586,
+          "end": 3511,
+          "bytes": 1472
+        },
+        {
+          "name": "InvitationStudio-tpjQid_a.js",
+          "start": 2587,
+          "end": 3915,
+          "bytes": 19349
+        },
+        {
+          "name": "IllustratedMap-DQ1y1crs.js",
+          "start": 2587,
+          "end": 3757,
+          "bytes": 6582
+        },
+        {
+          "name": "IllustratedMap-a6DG3MSn.css",
+          "start": 2588,
+          "end": 2950,
+          "bytes": 1681
+        },
+        {
+          "name": "lib-CyiJCv3k.js",
+          "start": 2588,
+          "end": 3855,
+          "bytes": 8439
+        },
+        {
+          "name": "templateExperienceThemes-CrxCHm73.js",
+          "start": 2588,
+          "end": 3930,
+          "bytes": 6377
+        },
+        {
+          "name": "templatesData-RBlsrGWa.js",
+          "start": 2589,
+          "end": 4305,
+          "bytes": 19646
+        },
+        {
+          "name": "useBackendMessages-mgpCV-9S.js",
+          "start": 2589,
+          "end": 4453,
+          "bytes": 28289
+        },
+        {
+          "name": "TimePicker-DHiu6G16.js",
+          "start": 2590,
+          "end": 4085,
+          "bytes": 3228
+        },
+        {
+          "name": "usePrefersReducedMotion-DToWNL4a.js",
+          "start": 2590,
+          "end": 4087,
+          "bytes": 742
+        },
+        {
+          "name": "TimePicker-EGO1lhpv.css",
+          "start": 2590,
+          "end": 2966,
+          "bytes": 2047
+        },
+        {
+          "name": "CeremonyIcon-BqMq77jy.js",
+          "start": 2591,
+          "end": 4289,
+          "bytes": 8710
+        },
+        {
+          "name": "program-CP5krIij.js",
+          "start": 2591,
+          "end": 4305,
+          "bytes": 1562
+        },
+        {
+          "name": "draftToTemplate-GSX08Deg.js",
+          "start": 2592,
+          "end": 4344,
+          "bytes": 3628
+        },
+        {
+          "name": "eventPresentation-st0VK6LJ.js",
+          "start": 2592,
+          "end": 4455,
+          "bytes": 526
+        },
+        {
+          "name": "previewDevices-BYLLipSQ.js",
+          "start": 2592,
+          "end": 4484,
+          "bytes": 454
+        },
+        {
+          "name": "InvitationStudio-BobRtRap.css",
+          "start": 2593,
+          "end": 3051,
+          "bytes": 10265
+        },
+        {
+          "name": "DatePicker-DI7t1kPx.js",
+          "start": 2593,
+          "end": 4500,
+          "bytes": 2855
+        },
+        {
+          "name": "localDate-D_tAugdn.js",
+          "start": 2594,
+          "end": 4515,
+          "bytes": 656
+        },
+        {
+          "name": "DatePicker-fWi7n9bj.css",
+          "start": 2594,
+          "end": 2999,
+          "bytes": 1634
+        },
+        {
+          "name": "templateService-B4l0QlZg.js",
+          "start": 2594,
+          "end": 4628,
+          "bytes": 652
+        },
+        {
+          "name": "FamilyNames-BfWEAGgM.js",
+          "start": 2595,
+          "end": 4642,
+          "bytes": 1866
+        },
+        {
+          "name": "vectorExport-CUoyqWqB.js",
+          "start": 2595,
+          "end": 4673,
+          "bytes": 2221
+        },
+        {
+          "name": "invitationPayloadUtils-DcvIhKx6.js",
+          "start": 2596,
+          "end": 4658,
+          "bytes": 1034
+        },
+        {
+          "name": "palaceOpeningPhoto-lmdS4VBU.js",
+          "start": 2596,
+          "end": 4673,
+          "bytes": 556
+        },
+        {
+          "name": "invitationDraftAdapter-iI3ghAGE.js",
+          "start": 2597,
+          "end": 4704,
+          "bytes": 3967
+        },
+        {
+          "name": "openingConfig-V494-HbQ.js",
+          "start": 2597,
+          "end": 4799,
+          "bytes": 1294
+        },
+        {
+          "name": "celestialTypography-HeSfWHwc.js",
+          "start": 2597,
+          "end": 4800,
+          "bytes": 501
+        },
+        {
+          "name": "royalGardenPresentation-Br2WrYPE.js",
+          "start": 2598,
+          "end": 4831,
+          "bytes": 2583
+        },
+        {
+          "name": "studioMedia-qQehC488.js",
+          "start": 2598,
+          "end": 4848,
+          "bytes": 967
+        },
+        {
+          "name": "TemplateRenderGuard-WhUEcwvf.js",
+          "start": 2598,
+          "end": 4848,
+          "bytes": 1157
+        },
+        {
+          "name": "TemplateRenderGuard-W_jZ6nqo.css",
+          "start": 2599,
+          "end": 2986,
+          "bytes": 896
+        },
+        {
+          "name": "LivingSilkBackdrop-DDBX3F66.js",
+          "start": 2647,
+          "end": 4878,
+          "bytes": 658
+        },
+        {
+          "name": "LivingSilkBackdrop-BfYirivq.css",
+          "start": 2647,
+          "end": 3000,
+          "bytes": 901
+        },
+        {
+          "name": "ChatBot-DEEKXcmI.js",
+          "start": 2662,
+          "end": 4985,
+          "bytes": 3161
+        },
+        {
+          "name": "ChatBot-2IGqHT0H.css",
+          "start": 2662,
+          "end": 3129,
+          "bytes": 2001
+        },
+        {
+          "name": "DMSans-Latin.woff2",
+          "start": 2692,
+          "end": 3795,
+          "bytes": 37232
+        },
+        {
+          "name": "KantumruyPro.woff2",
+          "start": 2700,
+          "end": 4484,
+          "bytes": 77148
+        },
+        {
+          "name": "summary",
+          "start": 2751,
+          "end": 2754,
+          "bytes": 311
+        },
+        {
+          "name": "entitlements",
+          "start": 2753,
+          "end": 2754,
+          "bytes": 311
+        },
+        {
+          "name": "templates",
+          "start": 2818,
+          "end": 2820,
+          "bytes": 478
+        },
+        {
+          "name": "eventFields-JvOUkn85.js",
+          "start": 4890,
+          "end": 5063,
+          "bytes": 1666
+        },
+        {
+          "name": "eventNavigationModel-DBlthLwT.js",
+          "start": 4891,
+          "end": 5078,
+          "bytes": 1541
+        },
+        {
+          "name": "101",
+          "start": 5241,
+          "end": 5246,
+          "bytes": 761
+        },
+        {
+          "name": "my",
+          "start": 5243,
+          "end": 5247,
+          "bytes": 994
+        },
+        {
+          "name": "access",
+          "start": 5244,
+          "end": 5247,
+          "bytes": 435
+        },
+        {
+          "name": "messages",
+          "start": 5610,
+          "end": 5613,
+          "bytes": 324
+        },
+        {
+          "name": "media",
+          "start": 5612,
+          "end": 5614,
+          "bytes": 311
+        },
+        {
+          "name": "InvitationStyleEditor-DjGjWB6a.js",
+          "start": 5865,
+          "end": 6178,
+          "bytes": 5781
+        },
+        {
+          "name": "mediaLibraryModel-BFONaYDS.js",
+          "start": 5866,
+          "end": 6103,
+          "bytes": 1691
+        },
+        {
+          "name": "ProgramTimeline-VVhAyK5B.js",
+          "start": 5866,
+          "end": 6181,
+          "bytes": 5641
+        },
+        {
+          "name": "ProgramTimeline-DdnPdD9L.css",
+          "start": 5866,
+          "end": 6162,
+          "bytes": 3599
+        },
+        {
+          "name": "SaveTheDate-xvswFag_.js",
+          "start": 5866,
+          "end": 6162,
+          "bytes": 4336
+        },
+        {
+          "name": "khmer-floral-gold-uY6WG68_.js",
+          "start": 5866,
+          "end": 6165,
+          "bytes": 3736
+        },
+        {
+          "name": "khmer-floral-gold-COuP3qsl.css",
+          "start": 5867,
+          "end": 6325,
+          "bytes": 12623
+        },
+        {
+          "name": "InvitationStyleEditor-XX8Wld9t.css",
+          "start": 5867,
+          "end": 6373,
+          "bytes": 1811
+        },
+        {
+          "name": "SpotifyMusicPicker-DHPlCJYd.js",
+          "start": 5868,
+          "end": 6497,
+          "bytes": 2657
+        },
+        {
+          "name": "useClickOutside-CACX8SaY.js",
+          "start": 5868,
+          "end": 6544,
+          "bytes": 633
+        },
+        {
+          "name": "SpotifyMusicPicker-Qkpm0RWo.css",
+          "start": 5869,
+          "end": 6374,
+          "bytes": 2148
+        },
+        {
+          "name": "PreWeddingVideoEditor-DCKrjVyW.js",
+          "start": 5870,
+          "end": 6577,
+          "bytes": 4806
+        },
+        {
+          "name": "CinematicVideoOpening-Dep1Kc_0.js",
+          "start": 5871,
+          "end": 6623,
+          "bytes": 4459
+        },
+        {
+          "name": "invitationLocaleContext-kl_2bcn3.js",
+          "start": 5871,
+          "end": 6575,
+          "bytes": 492
+        },
+        {
+          "name": "CinematicVideoOpening-DI2lfRqW.css",
+          "start": 5871,
+          "end": 6418,
+          "bytes": 4898
+        },
+        {
+          "name": "PreWeddingVideoEditor-Dynq78AM.css",
+          "start": 5871,
+          "end": 6404,
+          "bytes": 1457
+        },
+        {
+          "name": "EventMenuEditor-CdPKHYDD.js",
+          "start": 5872,
+          "end": 6622,
+          "bytes": 3424
+        },
+        {
+          "name": "foodIcons-DyGC9gv-.js",
+          "start": 5872,
+          "end": 6827,
+          "bytes": 6234
+        },
+        {
+          "name": "EventMenuEditor-BUEceA5V.css",
+          "start": 5872,
+          "end": 6404,
+          "bytes": 1458
+        },
+        {
+          "name": "icon-192.png",
+          "start": 5880,
+          "end": 7288,
+          "bytes": 29844
+        },
+        {
+          "name": "NotoSansKhmer.woff2",
+          "start": 6239,
+          "end": 7845,
+          "bytes": 130876
+        },
+        {
+          "name": "celestial-botanical-thumbnail.webp",
+          "start": 6435,
+          "end": 7305,
+          "bytes": 31364
+        },
+        {
+          "name": "celestial-gold-mark-thumbnail.webp",
+          "start": 6436,
+          "end": 7186,
+          "bytes": 19108
+        },
+        {
+          "name": "messages",
+          "start": 6549,
+          "end": 6555,
+          "bytes": 324
+        },
+        {
+          "name": "floral-date-sample.webp",
+          "start": 7486,
+          "end": 7986,
+          "bytes": 38354
+        }
+      ],
+      "interaction": 216,
+      "tasks": [
+        [
+          8273,
+          190
+        ]
+      ],
+      "navigation": 3,
+      "marks": [
+        {
+          "name": "lab:theme",
+          "at": 383,
+          "duration": 0
+        },
+        {
+          "name": "lab:host",
+          "at": 4899,
+          "duration": 0
+        },
+        {
+          "name": "lab:workspace",
+          "at": 5220,
+          "duration": 0
+        },
+        {
+          "name": "koupreng:editor-data-start",
+          "at": 5605,
+          "duration": 0
+        },
+        {
+          "name": "lab:editor",
+          "at": 5879,
+          "duration": 0
+        },
+        {
+          "name": "lab:preview-button",
+          "at": 5879,
+          "duration": 0
+        },
+        {
+          "name": "koupreng:preview-open",
+          "at": 8279,
+          "duration": 0
+        },
+        {
+          "name": "lab:preview-iframe",
+          "at": 8502,
+          "duration": 0
+        },
+        {
+          "name": "koupreng:preview-handshake",
+          "at": 12275,
+          "duration": 0
+        },
+        {
+          "name": "koupreng:editor-data",
+          "at": 5605,
+          "duration": 27
+        },
+        {
+          "name": "koupreng:preview-to-handshake",
+          "at": 8279,
+          "duration": 3996
+        }
+      ],
+      "visual": {
+        "observedCanvasPaint": 4637,
+        "fontsWereLoading": true,
+        "observedFontPaint": 7244,
+        "stages": [
+          {
+            "name": "koupreng:preview-entry",
+            "at": 2954
+          }
+        ],
+        "requests": [
+          {
+            "name": "color-mode.js",
+            "start": 200,
+            "end": 385,
+            "bytes": 300
+          },
+          {
+            "name": "index-CSIuUm5m.js",
+            "start": 201,
+            "end": 386,
+            "bytes": 300
+          },
+          {
+            "name": "index-Zjai5WoQ.css",
+            "start": 201,
+            "end": 402,
+            "bytes": 300
+          },
+          {
+            "name": "TemplateExperience-DD173qlc.js",
+            "start": 204,
+            "end": 536,
+            "bytes": 20306
+          },
+          {
+            "name": "WeddingSite-CUSlF8NQ.js",
+            "start": 204,
+            "end": 438,
+            "bytes": 3224
+          },
+          {
+            "name": "mountStudioPreview-afPsHFJC.js",
+            "start": 205,
+            "end": 403,
+            "bytes": 1118
+          },
+          {
+            "name": "templateExperienceContent-BPlLtvXG.js",
+            "start": 205,
+            "end": 685,
+            "bytes": 10634
+          },
+          {
+            "name": "vendor-icons-B6VZ-w4b.js",
+            "start": 206,
+            "end": 570,
+            "bytes": 300
+          },
+          {
+            "name": "vendor-react-BcQ2mcak.js",
+            "start": 206,
+            "end": 605,
+            "bytes": 300
+          },
+          {
+            "name": "KhmerCelestialLayout-_gjhhqYY.js",
+            "start": 206,
+            "end": 1282,
+            "bytes": 9370
+          },
+          {
+            "name": "TemplateExperience-mXFM3SU7.css",
+            "start": 206,
+            "end": 554,
+            "bytes": 875
+          },
+          {
+            "name": "WeddingSite-l0_oLjVb.css",
+            "start": 206,
+            "end": 707,
+            "bytes": 12841
+          },
+          {
+            "name": "rolldown-runtime-XKyaHtl9.js",
+            "start": 409,
+            "end": 1210,
+            "bytes": 300
+          },
+          {
+            "name": "feedback-OlTL8bqt.js",
+            "start": 409,
+            "end": 1226,
+            "bytes": 300
+          },
+          {
+            "name": "react-UogdLKVS.js",
+            "start": 409,
+            "end": 1256,
+            "bytes": 300
+          },
+          {
+            "name": "vanilla-DZJGj1NY.js",
+            "start": 409,
+            "end": 1338,
+            "bytes": 300
+          },
+          {
+            "name": "useLanguageStore-BAWPc518.js",
+            "start": 410,
+            "end": 1387,
+            "bytes": 300
+          },
+          {
+            "name": "feedback-9NR-C4ks.css",
+            "start": 410,
+            "end": 707,
+            "bytes": 300
+          },
+          {
+            "name": "templateExperienceThemes-CrxCHm73.js",
+            "start": 410,
+            "end": 1403,
+            "bytes": 300
+          },
+          {
+            "name": "creativeDocument-CmDrw4kW.js",
+            "start": 410,
+            "end": 1422,
+            "bytes": 300
+          },
+          {
+            "name": "cinematicIntro-raHy5d0j.js",
+            "start": 410,
+            "end": 1452,
+            "bytes": 300
+          },
+          {
+            "name": "templatesData-RBlsrGWa.js",
+            "start": 411,
+            "end": 1468,
+            "bytes": 300
+          },
+          {
+            "name": "catalogPolicy-6ybHeV5-.js",
+            "start": 411,
+            "end": 1518,
+            "bytes": 300
+          },
+          {
+            "name": "invitationFeatures-CrL0SHlK.js",
+            "start": 411,
+            "end": 1565,
+            "bytes": 300
+          },
+          {
+            "name": "draftToTemplate-GSX08Deg.js",
+            "start": 411,
+            "end": 1571,
+            "bytes": 300
+          },
+          {
+            "name": "eventPresentation-st0VK6LJ.js",
+            "start": 411,
+            "end": 1586,
+            "bytes": 300
+          },
+          {
+            "name": "CeremonyIcon-BqMq77jy.js",
+            "start": 411,
+            "end": 1633,
+            "bytes": 300
+          },
+          {
+            "name": "program-CP5krIij.js",
+            "start": 411,
+            "end": 1649,
+            "bytes": 300
+          },
+          {
+            "name": "templateService-B4l0QlZg.js",
+            "start": 411,
+            "end": 1687,
+            "bytes": 300
+          },
+          {
+            "name": "templateCatalogApi-BzaxycpL.js",
+            "start": 411,
+            "end": 1728,
+            "bytes": 300
+          },
+          {
+            "name": "ui-DB-biALK.js",
+            "start": 412,
+            "end": 1769,
+            "bytes": 4481
+          },
+          {
+            "name": "ConfirmDialog-Cd8q-rh7.js",
+            "start": 412,
+            "end": 1760,
+            "bytes": 300
+          },
+          {
+            "name": "ConfirmDialog-DeHfT1TJ.css",
+            "start": 412,
+            "end": 709,
+            "bytes": 300
+          },
+          {
+            "name": "SearchInput-B_f0y_bh.js",
+            "start": 413,
+            "end": 1790,
+            "bytes": 1165
+          },
+          {
+            "name": "SearchInput-CjQPbZdP.css",
+            "start": 413,
+            "end": 731,
+            "bytes": 1108
+          },
+          {
+            "name": "KouprengOrnaments-CLdBQ2gL.js",
+            "start": 414,
+            "end": 1822,
+            "bytes": 1178
+          },
+          {
+            "name": "LivingSilkBackdrop-DDBX3F66.js",
+            "start": 414,
+            "end": 1868,
+            "bytes": 300
+          },
+          {
+            "name": "LivingSilkBackdrop-BfYirivq.css",
+            "start": 415,
+            "end": 852,
+            "bytes": 300
+          },
+          {
+            "name": "ui-C7_SnSnZ.css",
+            "start": 415,
+            "end": 804,
+            "bytes": 3174
+          },
+          {
+            "name": "mediaApi-CUu50PTI.js",
+            "start": 416,
+            "end": 1902,
+            "bytes": 300
+          },
+          {
+            "name": "weddingStorage-B8uo7lpf.js",
+            "start": 416,
+            "end": 1936,
+            "bytes": 300
+          },
+          {
+            "name": "IllustratedMap-DQ1y1crs.js",
+            "start": 417,
+            "end": 1938,
+            "bytes": 300
+          },
+          {
+            "name": "uuid-C0vvs8Si.js",
+            "start": 417,
+            "end": 1967,
+            "bytes": 300
+          },
+          {
+            "name": "IllustratedMap-a6DG3MSn.css",
+            "start": 418,
+            "end": 887,
+            "bytes": 300
+          },
+          {
+            "name": "usePrefersReducedMotion-DToWNL4a.js",
+            "start": 420,
+            "end": 2006,
+            "bytes": 300
+          },
+          {
+            "name": "TimePicker-DHiu6G16.js",
+            "start": 422,
+            "end": 2037,
+            "bytes": 300
+          },
+          {
+            "name": "TimePicker-EGO1lhpv.css",
+            "start": 424,
+            "end": 888,
+            "bytes": 300
+          },
+          {
+            "name": "invitationLocaleContext-kl_2bcn3.js",
+            "start": 425,
+            "end": 2070,
+            "bytes": 300
+          },
+          {
+            "name": "FamilyNames-BfWEAGgM.js",
+            "start": 425,
+            "end": 2103,
+            "bytes": 300
+          },
+          {
+            "name": "royalGardenPresentation-Br2WrYPE.js",
+            "start": 426,
+            "end": 2118,
+            "bytes": 300
+          },
+          {
+            "name": "TemplateRenderGuard-WhUEcwvf.js",
+            "start": 426,
+            "end": 2136,
+            "bytes": 300
+          },
+          {
+            "name": "TemplateRenderGuard-W_jZ6nqo.css",
+            "start": 426,
+            "end": 889,
+            "bytes": 300
+          },
+          {
+            "name": "ProgramTimeline-VVhAyK5B.js",
+            "start": 427,
+            "end": 2184,
+            "bytes": 300
+          },
+          {
+            "name": "ProgramTimeline-DdnPdD9L.css",
+            "start": 427,
+            "end": 896,
+            "bytes": 300
+          },
+          {
+            "name": "SaveTheDate-xvswFag_.js",
+            "start": 427,
+            "end": 2218,
+            "bytes": 300
+          },
+          {
+            "name": "InvitationMenuSection-DlIy67IR.js",
+            "start": 427,
+            "end": 2234,
+            "bytes": 1370
+          },
+          {
+            "name": "foodIcons-DyGC9gv-.js",
+            "start": 428,
+            "end": 2281,
+            "bytes": 300
+          },
+          {
+            "name": "InvitationMenuSection-C6ku-x0Q.css",
+            "start": 428,
+            "end": 984,
+            "bytes": 1165
+          },
+          {
+            "name": "InvitationLabel-UQ8RiOYN.js",
+            "start": 428,
+            "end": 2312,
+            "bytes": 2998
+          },
+          {
+            "name": "io5-BWsWNAL4.js",
+            "start": 428,
+            "end": 2343,
+            "bytes": 6765
+          },
+          {
+            "name": "TemplateImage-4Uk4G_5-.js",
+            "start": 429,
+            "end": 2359,
+            "bytes": 1083
+          },
+          {
+            "name": "TemplateGift-C_b7xcdv.js",
+            "start": 429,
+            "end": 2406,
+            "bytes": 3112
+          },
+          {
+            "name": "lib-CyiJCv3k.js",
+            "start": 430,
+            "end": 2456,
+            "bytes": 300
+          },
+          {
+            "name": "AuthoredFamilies-DGQJSJzu.js",
+            "start": 431,
+            "end": 2407,
+            "bytes": 703
+          },
+          {
+            "name": "ProgramDetails-Bf6dBeig.js",
+            "start": 432,
+            "end": 2485,
+            "bytes": 1183
+          },
+          {
+            "name": "SeatingFloorPlan-DsDuvyeM.js",
+            "start": 432,
+            "end": 2562,
+            "bytes": 7565
+          },
+          {
+            "name": "useBackendMessages-mgpCV-9S.js",
+            "start": 433,
+            "end": 2578,
+            "bytes": 300
+          },
+          {
+            "name": "SeatingFloorPlan-Sn-3hSB7.css",
+            "start": 434,
+            "end": 1037,
+            "bytes": 4696
+          },
+          {
+            "name": "TemplateRsvp-BgWcGFv_.js",
+            "start": 434,
+            "end": 2547,
+            "bytes": 1776
+          },
+          {
+            "name": "useTemplateMusicController-WnZc_BMU.js",
+            "start": 435,
+            "end": 2579,
+            "bytes": 943
+          },
+          {
+            "name": "template-experience-OqFcn9pn.js",
+            "start": 435,
+            "end": 2639,
+            "bytes": 5631
+          },
+          {
+            "name": "CinematicVideoOpening-Dep1Kc_0.js",
+            "start": 435,
+            "end": 2655,
+            "bytes": 300
+          },
+          {
+            "name": "CinematicVideoOpening-DI2lfRqW.css",
+            "start": 435,
+            "end": 1054,
+            "bytes": 300
+          },
+          {
+            "name": "openingConfig-V494-HbQ.js",
+            "start": 435,
+            "end": 2718,
+            "bytes": 300
+          },
+          {
+            "name": "khmer-celestial-Dc4l-Gah.js",
+            "start": 436,
+            "end": 2770,
+            "bytes": 7823
+          },
+          {
+            "name": "celestialTypography-HeSfWHwc.js",
+            "start": 436,
+            "end": 2755,
+            "bytes": 300
+          },
+          {
+            "name": "templateTypography-D2aSXzJ5.js",
+            "start": 437,
+            "end": 2756,
+            "bytes": 761
+          },
+          {
+            "name": "khmer-celestial-DyS1oAg9.css",
+            "start": 437,
+            "end": 1162,
+            "bytes": 9387
+          },
+          {
+            "name": "template-experience-BkVsYsg6.css",
+            "start": 441,
+            "end": 1296,
+            "bytes": 20361
+          },
+          {
+            "name": "mapPresets-BkyINy53.js",
+            "start": 444,
+            "end": 2818,
+            "bytes": 1778
+          },
+          {
+            "name": "invitationLanguage-BwEdAu9z.js",
+            "start": 445,
+            "end": 2836,
+            "bytes": 516
+          },
+          {
+            "name": "InvitationBranding-jPyKXxlo.js",
+            "start": 446,
+            "end": 2906,
+            "bytes": 923
+          },
+          {
+            "name": "InvitationBranding-DPjhi_gm.css",
+            "start": 446,
+            "end": 1061,
+            "bytes": 673
+          },
+          {
+            "name": "cinematicOpeningContext-CoSKvu4t.js",
+            "start": 446,
+            "end": 2919,
+            "bytes": 609
+          },
+          {
+            "name": "css2",
+            "start": 709,
+            "end": 1255,
+            "bytes": 1196
+          },
+          {
+            "name": "GuestSectionNavigation-B2bR5ux0.js",
+            "start": 3024,
+            "end": 3216,
+            "bytes": 1573
+          },
+          {
+            "name": "GuestSectionNavigation-DbhczCIu.css",
+            "start": 3025,
+            "end": 3202,
+            "bytes": 1053
+          },
+          {
+            "name": "khmer-celestial",
+            "start": 3050,
+            "end": 3053,
+            "bytes": 476
+          },
+          {
+            "name": "Battambang-Regular.woff2",
+            "start": 3385,
+            "end": 5359,
+            "bytes": 40220
+          },
+          {
+            "name": "CormorantGaramond.woff2",
+            "start": 3391,
+            "end": 4842,
+            "bytes": 24620
+          },
+          {
+            "name": "KantumruyPro.woff2",
+            "start": 3449,
+            "end": 3860,
+            "bytes": 300
+          },
+          {
+            "name": "bayon.ttf",
+            "start": 3451,
+            "end": 6057,
+            "bytes": 55432
+          },
+          {
+            "name": "Battambang-Bold.woff2",
+            "start": 3453,
+            "end": 6275,
+            "bytes": 38868
+          },
+          {
+            "name": "Moul-Regular.woff2",
+            "start": 3645,
+            "end": 7125,
+            "bytes": 52596
+          },
+          {
+            "name": "NotoSansKhmer.woff2",
+            "start": 5382,
+            "end": 6257,
+            "bytes": 300
+          }
+        ]
+      }
+    },
+    {
+      "lang": "en",
+      "ready": 4771,
+      "lcp": 4980,
+      "cls": 0,
+      "layout": [],
+      "gaps": [
+        299,
+        33,
+        33,
+        33,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ],
+      "maxGap": 299,
+      "frameP50": 17,
+      "frameP95": 17,
+      "transferred": 1011343,
+      "resources": [
+        {
+          "name": "color-mode.js",
+          "start": 188,
+          "end": 358,
+          "bytes": 771
+        },
+        {
+          "name": "index-CSIuUm5m.js",
+          "start": 189,
+          "end": 485,
+          "bytes": 5101
+        },
+        {
+          "name": "index-Zjai5WoQ.css",
+          "start": 189,
+          "end": 787,
+          "bytes": 17538
+        },
+        {
+          "name": "mountApp-CrttDdO5.js",
+          "start": 196,
+          "end": 1103,
+          "bytes": 32961
+        },
+        {
+          "name": "vendor-icons-B6VZ-w4b.js",
+          "start": 196,
+          "end": 908,
+          "bytes": 21577
+        },
+        {
+          "name": "vendor-react-BcQ2mcak.js",
+          "start": 196,
+          "end": 1840,
+          "bytes": 79183
+        },
+        {
+          "name": "EventInvitation-DMzp46OP.js",
+          "start": 196,
+          "end": 1316,
+          "bytes": 2018
+        },
+        {
+          "name": "EventWorkspace-COPJsBTx.js",
+          "start": 197,
+          "end": 1444,
+          "bytes": 7844
+        },
+        {
+          "name": "HostShell-BesxuwQT.js",
+          "start": 197,
+          "end": 1492,
+          "bytes": 5387
+        },
+        {
+          "name": "InvitationEditFeature-DzzbUoUL.js",
+          "start": 197,
+          "end": 2340,
+          "bytes": 56430
+        },
+        {
+          "name": "templateCatalogApi-BzaxycpL.js",
+          "start": 197,
+          "end": 1524,
+          "bytes": 1462
+        },
+        {
+          "name": "mountApp-e-clk273.css",
+          "start": 197,
+          "end": 893,
+          "bytes": 14150
+        },
+        {
+          "name": "EventWorkspace-DlsHJpZ6.css",
+          "start": 198,
+          "end": 810,
+          "bytes": 5010
+        },
+        {
+          "name": "HostShell-DzE2C3e0.css",
+          "start": 198,
+          "end": 1055,
+          "bytes": 6737
+        },
+        {
+          "name": "workspace-ui-KEFO5jBz.css",
+          "start": 198,
+          "end": 1023,
+          "bytes": 2554
+        },
+        {
+          "name": "InvitationEditFeature-CNFEp_1W.css",
+          "start": 198,
+          "end": 1326,
+          "bytes": 15231
+        },
+        {
+          "name": "EventsFeature-LHQLYzI9.css",
+          "start": 198,
+          "end": 1165,
+          "bytes": 5924
+        },
+        {
+          "name": "telegram-web-app.js",
+          "start": 365,
+          "end": 2176,
+          "bytes": 0
+        },
+        {
+          "name": "rolldown-runtime-XKyaHtl9.js",
+          "start": 807,
+          "end": 1555,
+          "bytes": 1026
+        },
+        {
+          "name": "feedback-OlTL8bqt.js",
+          "start": 807,
+          "end": 2504,
+          "bytes": 75944
+        },
+        {
+          "name": "react-UogdLKVS.js",
+          "start": 808,
+          "end": 1666,
+          "bytes": 712
+        },
+        {
+          "name": "vanilla-DZJGj1NY.js",
+          "start": 809,
+          "end": 1713,
+          "bytes": 620
+        },
+        {
+          "name": "useLanguageStore-BAWPc518.js",
+          "start": 809,
+          "end": 1745,
+          "bytes": 728
+        },
+        {
+          "name": "feedback-9NR-C4ks.css",
+          "start": 810,
+          "end": 1386,
+          "bytes": 9906
+        },
+        {
+          "name": "use-reduced-motion-DFZefHkU.js",
+          "start": 811,
+          "end": 1846,
+          "bytes": 557
+        },
+        {
+          "name": "pushBinding-BbNf5Fup.js",
+          "start": 812,
+          "end": 1886,
+          "bytes": 993
+        },
+        {
+          "name": "useAuthStore-Bh_LDQw7.js",
+          "start": 812,
+          "end": 1963,
+          "bytes": 2231
+        },
+        {
+          "name": "authApi-CCaXukcE.js",
+          "start": 813,
+          "end": 2010,
+          "bytes": 770
+        },
+        {
+          "name": "ConfirmDialog-Cd8q-rh7.js",
+          "start": 813,
+          "end": 2057,
+          "bytes": 2578
+        },
+        {
+          "name": "ConfirmDialog-DeHfT1TJ.css",
+          "start": 813,
+          "end": 1255,
+          "bytes": 2852
+        },
+        {
+          "name": "weddingStorage-B8uo7lpf.js",
+          "start": 2577,
+          "end": 2819,
+          "bytes": 1986
+        },
+        {
+          "name": "invitationApi-BSAHWUJf.js",
+          "start": 2577,
+          "end": 2793,
+          "bytes": 1151
+        },
+        {
+          "name": "EventContext-CC8D9Kvk.js",
+          "start": 2577,
+          "end": 2792,
+          "bytes": 503
+        },
+        {
+          "name": "cinematicIntro-raHy5d0j.js",
+          "start": 2578,
+          "end": 2828,
+          "bytes": 2182
+        },
+        {
+          "name": "mediaApi-CUu50PTI.js",
+          "start": 2578,
+          "end": 2815,
+          "bytes": 1395
+        },
+        {
+          "name": "catalogPolicy-6ybHeV5-.js",
+          "start": 2578,
+          "end": 2810,
+          "bytes": 846
+        },
+        {
+          "name": "paymentService-Co_zyXuM.js",
+          "start": 2579,
+          "end": 3172,
+          "bytes": 754
+        },
+        {
+          "name": "uuid-C0vvs8Si.js",
+          "start": 2579,
+          "end": 3173,
+          "bytes": 820
+        },
+        {
+          "name": "eventPlaceholders-DgYjBxY7.js",
+          "start": 2579,
+          "end": 3245,
+          "bytes": 4862
+        },
+        {
+          "name": "creativeDocument-CmDrw4kW.js",
+          "start": 2580,
+          "end": 3476,
+          "bytes": 17865
+        },
+        {
+          "name": "localizedContent-Bubco5iF.js",
+          "start": 2580,
+          "end": 3377,
+          "bytes": 3192
+        },
+        {
+          "name": "invitationFeatures-CrL0SHlK.js",
+          "start": 2580,
+          "end": 3341,
+          "bytes": 1169
+        },
+        {
+          "name": "FeatureAccessCard-BjeXQ6ID.js",
+          "start": 2580,
+          "end": 3377,
+          "bytes": 1472
+        },
+        {
+          "name": "InvitationStudio-tpjQid_a.js",
+          "start": 2581,
+          "end": 3744,
+          "bytes": 19349
+        },
+        {
+          "name": "IllustratedMap-DQ1y1crs.js",
+          "start": 2581,
+          "end": 3661,
+          "bytes": 6582
+        },
+        {
+          "name": "IllustratedMap-a6DG3MSn.css",
+          "start": 2581,
+          "end": 2959,
+          "bytes": 1681
+        },
+        {
+          "name": "lib-CyiJCv3k.js",
+          "start": 2582,
+          "end": 3744,
+          "bytes": 8439
+        },
+        {
+          "name": "templateExperienceThemes-CrxCHm73.js",
+          "start": 2582,
+          "end": 3707,
+          "bytes": 6377
+        },
+        {
+          "name": "templatesData-RBlsrGWa.js",
+          "start": 2582,
+          "end": 3838,
+          "bytes": 19646
+        },
+        {
+          "name": "useBackendMessages-mgpCV-9S.js",
+          "start": 2583,
+          "end": 4105,
+          "bytes": 28289
+        },
+        {
+          "name": "TimePicker-DHiu6G16.js",
+          "start": 2583,
+          "end": 3869,
+          "bytes": 3228
+        },
+        {
+          "name": "usePrefersReducedMotion-DToWNL4a.js",
+          "start": 2583,
+          "end": 3885,
+          "bytes": 742
+        },
+        {
+          "name": "TimePicker-EGO1lhpv.css",
+          "start": 2583,
+          "end": 2988,
+          "bytes": 2047
+        },
+        {
+          "name": "CeremonyIcon-BqMq77jy.js",
+          "start": 2584,
+          "end": 4010,
+          "bytes": 8710
+        },
+        {
+          "name": "program-CP5krIij.js",
+          "start": 2584,
+          "end": 3932,
+          "bytes": 1562
+        },
+        {
+          "name": "draftToTemplate-GSX08Deg.js",
+          "start": 2584,
+          "end": 4042,
+          "bytes": 3628
+        },
+        {
+          "name": "eventPresentation-st0VK6LJ.js",
+          "start": 2585,
+          "end": 4043,
+          "bytes": 526
+        },
+        {
+          "name": "previewDevices-BYLLipSQ.js",
+          "start": 2585,
+          "end": 4058,
+          "bytes": 454
+        },
+        {
+          "name": "InvitationStudio-BobRtRap.css",
+          "start": 2585,
+          "end": 3052,
+          "bytes": 10265
+        },
+        {
+          "name": "DatePicker-DI7t1kPx.js",
+          "start": 2586,
+          "end": 4121,
+          "bytes": 2855
+        },
+        {
+          "name": "localDate-D_tAugdn.js",
+          "start": 2586,
+          "end": 4178,
+          "bytes": 656
+        },
+        {
+          "name": "DatePicker-fWi7n9bj.css",
+          "start": 2586,
+          "end": 3020,
+          "bytes": 1634
+        },
+        {
+          "name": "templateService-B4l0QlZg.js",
+          "start": 2586,
+          "end": 4209,
+          "bytes": 652
+        },
+        {
+          "name": "FamilyNames-BfWEAGgM.js",
+          "start": 2587,
+          "end": 4239,
+          "bytes": 1866
+        },
+        {
+          "name": "vectorExport-CUoyqWqB.js",
+          "start": 2587,
+          "end": 4240,
+          "bytes": 2221
+        },
+        {
+          "name": "invitationPayloadUtils-DcvIhKx6.js",
+          "start": 2587,
+          "end": 4287,
+          "bytes": 1034
+        },
+        {
+          "name": "palaceOpeningPhoto-lmdS4VBU.js",
+          "start": 2588,
+          "end": 4290,
+          "bytes": 556
+        },
+        {
+          "name": "invitationDraftAdapter-iI3ghAGE.js",
+          "start": 2588,
+          "end": 4357,
+          "bytes": 3967
+        },
+        {
+          "name": "openingConfig-V494-HbQ.js",
+          "start": 2588,
+          "end": 4373,
+          "bytes": 1294
+        },
+        {
+          "name": "celestialTypography-HeSfWHwc.js",
+          "start": 2589,
+          "end": 4420,
+          "bytes": 501
+        },
+        {
+          "name": "royalGardenPresentation-Br2WrYPE.js",
+          "start": 2589,
+          "end": 4435,
+          "bytes": 2583
+        },
+        {
+          "name": "studioMedia-qQehC488.js",
+          "start": 2589,
+          "end": 4466,
+          "bytes": 967
+        },
+        {
+          "name": "TemplateRenderGuard-WhUEcwvf.js",
+          "start": 2590,
+          "end": 4468,
+          "bytes": 1157
+        },
+        {
+          "name": "TemplateRenderGuard-W_jZ6nqo.css",
+          "start": 2590,
+          "end": 3004,
+          "bytes": 896
+        },
+        {
+          "name": "LivingSilkBackdrop-DDBX3F66.js",
+          "start": 2686,
+          "end": 4529,
+          "bytes": 658
+        },
+        {
+          "name": "LivingSilkBackdrop-BfYirivq.css",
+          "start": 2687,
+          "end": 3007,
+          "bytes": 901
+        },
+        {
+          "name": "ChatBot-DEEKXcmI.js",
+          "start": 2708,
+          "end": 4547,
+          "bytes": 3161
+        },
+        {
+          "name": "ChatBot-2IGqHT0H.css",
+          "start": 2709,
+          "end": 3142,
+          "bytes": 2001
+        },
+        {
+          "name": "DMSans-Latin.woff2",
+          "start": 2735,
+          "end": 3677,
+          "bytes": 37232
+        },
+        {
+          "name": "summary",
+          "start": 2817,
+          "end": 2827,
+          "bytes": 311
+        },
+        {
+          "name": "entitlements",
+          "start": 2819,
+          "end": 2828,
+          "bytes": 311
+        },
+        {
+          "name": "templates",
+          "start": 2883,
+          "end": 2885,
+          "bytes": 478
+        },
+        {
+          "name": "eventFields-JvOUkn85.js",
+          "start": 4562,
+          "end": 4746,
+          "bytes": 1666
+        },
+        {
+          "name": "eventNavigationModel-DBlthLwT.js",
+          "start": 4563,
+          "end": 4761,
+          "bytes": 1541
+        },
+        {
+          "name": "KantumruyPro.woff2",
+          "start": 4947,
+          "end": 5518,
+          "bytes": 77148
+        },
+        {
+          "name": "101",
+          "start": 5050,
+          "end": 5064,
+          "bytes": 761
+        },
+        {
+          "name": "my",
+          "start": 5054,
+          "end": 5064,
+          "bytes": 994
+        },
+        {
+          "name": "access",
+          "start": 5059,
+          "end": 5064,
+          "bytes": 435
+        },
+        {
+          "name": "messages",
+          "start": 5440,
+          "end": 5444,
+          "bytes": 324
+        },
+        {
+          "name": "media",
+          "start": 5442,
+          "end": 5444,
+          "bytes": 311
+        },
+        {
+          "name": "InvitationStyleEditor-DjGjWB6a.js",
+          "start": 5790,
+          "end": 6124,
+          "bytes": 5781
+        },
+        {
+          "name": "mediaLibraryModel-BFONaYDS.js",
+          "start": 5792,
+          "end": 6046,
+          "bytes": 1691
+        },
+        {
+          "name": "ProgramTimeline-VVhAyK5B.js",
+          "start": 5792,
+          "end": 6140,
+          "bytes": 5641
+        },
+        {
+          "name": "ProgramTimeline-DdnPdD9L.css",
+          "start": 5793,
+          "end": 6112,
+          "bytes": 3599
+        },
+        {
+          "name": "SaveTheDate-xvswFag_.js",
+          "start": 5793,
+          "end": 6110,
+          "bytes": 4336
+        },
+        {
+          "name": "khmer-floral-gold-uY6WG68_.js",
+          "start": 5794,
+          "end": 6109,
+          "bytes": 3736
+        },
+        {
+          "name": "khmer-floral-gold-COuP3qsl.css",
+          "start": 5795,
+          "end": 6295,
+          "bytes": 12623
+        },
+        {
+          "name": "InvitationStyleEditor-XX8Wld9t.css",
+          "start": 5795,
+          "end": 6311,
+          "bytes": 1811
+        },
+        {
+          "name": "SpotifyMusicPicker-DHPlCJYd.js",
+          "start": 5798,
+          "end": 6468,
+          "bytes": 2657
+        },
+        {
+          "name": "useClickOutside-CACX8SaY.js",
+          "start": 5799,
+          "end": 6484,
+          "bytes": 633
+        },
+        {
+          "name": "SpotifyMusicPicker-Qkpm0RWo.css",
+          "start": 5800,
+          "end": 6327,
+          "bytes": 2148
+        },
+        {
+          "name": "PreWeddingVideoEditor-DCKrjVyW.js",
+          "start": 5803,
+          "end": 6545,
+          "bytes": 4806
+        },
+        {
+          "name": "CinematicVideoOpening-Dep1Kc_0.js",
+          "start": 5804,
+          "end": 6561,
+          "bytes": 4459
+        },
+        {
+          "name": "invitationLocaleContext-kl_2bcn3.js",
+          "start": 5805,
+          "end": 6515,
+          "bytes": 492
+        },
+        {
+          "name": "CinematicVideoOpening-DI2lfRqW.css",
+          "start": 5805,
+          "end": 6374,
+          "bytes": 4898
+        },
+        {
+          "name": "PreWeddingVideoEditor-Dynq78AM.css",
+          "start": 5806,
+          "end": 6343,
+          "bytes": 1457
+        },
+        {
+          "name": "EventMenuEditor-CdPKHYDD.js",
+          "start": 5809,
+          "end": 6576,
+          "bytes": 3424
+        },
+        {
+          "name": "foodIcons-DyGC9gv-.js",
+          "start": 5809,
+          "end": 6764,
+          "bytes": 6234
+        },
+        {
+          "name": "EventMenuEditor-BUEceA5V.css",
+          "start": 5810,
+          "end": 6345,
+          "bytes": 1458
+        },
+        {
+          "name": "icon-192.png",
+          "start": 5824,
+          "end": 7227,
+          "bytes": 29844
+        },
+        {
+          "name": "NotoSansKhmer.woff2",
+          "start": 6209,
+          "end": 7797,
+          "bytes": 130876
+        },
+        {
+          "name": "celestial-botanical-thumbnail.webp",
+          "start": 6438,
+          "end": 7267,
+          "bytes": 31364
+        },
+        {
+          "name": "celestial-gold-mark-thumbnail.webp",
+          "start": 6439,
+          "end": 7116,
+          "bytes": 19108
+        },
+        {
+          "name": "messages",
+          "start": 6529,
+          "end": 6531,
+          "bytes": 324
+        },
+        {
+          "name": "floral-date-sample.webp",
+          "start": 7400,
+          "end": 7920,
+          "bytes": 38354
+        }
+      ],
+      "interaction": 328,
+      "tasks": [],
+      "navigation": 3,
+      "marks": [
+        {
+          "name": "lab:theme",
+          "at": 363,
+          "duration": 0
+        },
+        {
+          "name": "lab:host",
+          "at": 4594,
+          "duration": 0
+        },
+        {
+          "name": "lab:workspace",
+          "at": 4918,
+          "duration": 0
+        },
+        {
+          "name": "koupreng:editor-data-start",
+          "at": 5434,
+          "duration": 0
+        },
+        {
+          "name": "lab:editor",
+          "at": 5822,
+          "duration": 0
+        },
+        {
+          "name": "lab:preview-button",
+          "at": 5822,
+          "duration": 0
+        },
+        {
+          "name": "koupreng:preview-open",
+          "at": 8169,
+          "duration": 0
+        },
+        {
+          "name": "lab:preview-iframe",
+          "at": 8513,
+          "duration": 0
+        },
+        {
+          "name": "koupreng:preview-handshake",
+          "at": 12709,
+          "duration": 0
+        },
+        {
+          "name": "koupreng:editor-data",
+          "at": 5434,
+          "duration": 45
+        },
+        {
+          "name": "koupreng:preview-to-handshake",
+          "at": 8169,
+          "duration": 4541
+        }
+      ],
+      "visual": {
+        "observedCanvasPaint": 4955,
+        "fontsWereLoading": true,
+        "observedFontPaint": 7513,
+        "stages": [
+          {
+            "name": "koupreng:preview-entry",
+            "at": 3093
+          }
+        ],
+        "requests": [
+          {
+            "name": "color-mode.js",
+            "start": 196,
+            "end": 380,
+            "bytes": 300
+          },
+          {
+            "name": "TemplateExperience-DD173qlc.js",
+            "start": 208,
+            "end": 649,
+            "bytes": 20306
+          },
+          {
+            "name": "WeddingSite-CUSlF8NQ.js",
+            "start": 208,
+            "end": 444,
+            "bytes": 3224
+          },
+          {
+            "name": "mountStudioPreview-afPsHFJC.js",
+            "start": 209,
+            "end": 396,
+            "bytes": 1118
+          },
+          {
+            "name": "templateExperienceContent-BPlLtvXG.js",
+            "start": 209,
+            "end": 538,
+            "bytes": 10634
+          },
+          {
+            "name": "vendor-icons-B6VZ-w4b.js",
+            "start": 210,
+            "end": 396,
+            "bytes": 300
+          },
+          {
+            "name": "vendor-react-BcQ2mcak.js",
+            "start": 210,
+            "end": 617,
+            "bytes": 300
+          },
+          {
+            "name": "KhmerCelestialLayout-_gjhhqYY.js",
+            "start": 210,
+            "end": 752,
+            "bytes": 9370
+          },
+          {
+            "name": "TemplateExperience-mXFM3SU7.css",
+            "start": 211,
+            "end": 553,
+            "bytes": 875
+          },
+          {
+            "name": "WeddingSite-l0_oLjVb.css",
+            "start": 211,
+            "end": 681,
+            "bytes": 12841
+          },
+          {
+            "name": "index-CSIuUm5m.js",
+            "start": 212,
+            "end": 728,
+            "bytes": 300
+          },
+          {
+            "name": "index-Zjai5WoQ.css",
+            "start": 212,
+            "end": 569,
+            "bytes": 300
+          },
+          {
+            "name": "rolldown-runtime-XKyaHtl9.js",
+            "start": 731,
+            "end": 948,
+            "bytes": 300
+          },
+          {
+            "name": "feedback-OlTL8bqt.js",
+            "start": 732,
+            "end": 948,
+            "bytes": 300
+          },
+          {
+            "name": "react-UogdLKVS.js",
+            "start": 733,
+            "end": 964,
+            "bytes": 300
+          },
+          {
+            "name": "vanilla-DZJGj1NY.js",
+            "start": 733,
+            "end": 964,
+            "bytes": 300
+          },
+          {
+            "name": "useLanguageStore-BAWPc518.js",
+            "start": 734,
+            "end": 971,
+            "bytes": 300
+          },
+          {
+            "name": "feedback-9NR-C4ks.css",
+            "start": 734,
+            "end": 980,
+            "bytes": 300
+          },
+          {
+            "name": "templateExperienceThemes-CrxCHm73.js",
+            "start": 735,
+            "end": 1485,
+            "bytes": 300
+          },
+          {
+            "name": "creativeDocument-CmDrw4kW.js",
+            "start": 735,
+            "end": 1500,
+            "bytes": 300
+          },
+          {
+            "name": "cinematicIntro-raHy5d0j.js",
+            "start": 736,
+            "end": 1547,
+            "bytes": 300
+          },
+          {
+            "name": "templatesData-RBlsrGWa.js",
+            "start": 736,
+            "end": 1579,
+            "bytes": 300
+          },
+          {
+            "name": "catalogPolicy-6ybHeV5-.js",
+            "start": 737,
+            "end": 1643,
+            "bytes": 300
+          },
+          {
+            "name": "invitationFeatures-CrL0SHlK.js",
+            "start": 737,
+            "end": 1644,
+            "bytes": 300
+          },
+          {
+            "name": "draftToTemplate-GSX08Deg.js",
+            "start": 738,
+            "end": 1674,
+            "bytes": 300
+          },
+          {
+            "name": "eventPresentation-st0VK6LJ.js",
+            "start": 738,
+            "end": 1720,
+            "bytes": 300
+          },
+          {
+            "name": "CeremonyIcon-BqMq77jy.js",
+            "start": 738,
+            "end": 1751,
+            "bytes": 300
+          },
+          {
+            "name": "program-CP5krIij.js",
+            "start": 739,
+            "end": 1782,
+            "bytes": 300
+          },
+          {
+            "name": "templateService-B4l0QlZg.js",
+            "start": 739,
+            "end": 1814,
+            "bytes": 300
+          },
+          {
+            "name": "templateCatalogApi-BzaxycpL.js",
+            "start": 740,
+            "end": 1815,
+            "bytes": 300
+          },
+          {
+            "name": "ui-DB-biALK.js",
+            "start": 740,
+            "end": 1861,
+            "bytes": 4481
+          },
+          {
+            "name": "ConfirmDialog-Cd8q-rh7.js",
+            "start": 741,
+            "end": 1892,
+            "bytes": 300
+          },
+          {
+            "name": "ConfirmDialog-DeHfT1TJ.css",
+            "start": 741,
+            "end": 1122,
+            "bytes": 300
+          },
+          {
+            "name": "SearchInput-B_f0y_bh.js",
+            "start": 742,
+            "end": 1924,
+            "bytes": 1165
+          },
+          {
+            "name": "SearchInput-CjQPbZdP.css",
+            "start": 742,
+            "end": 1123,
+            "bytes": 1108
+          },
+          {
+            "name": "KouprengOrnaments-CLdBQ2gL.js",
+            "start": 743,
+            "end": 1955,
+            "bytes": 1178
+          },
+          {
+            "name": "LivingSilkBackdrop-DDBX3F66.js",
+            "start": 743,
+            "end": 1986,
+            "bytes": 300
+          },
+          {
+            "name": "LivingSilkBackdrop-BfYirivq.css",
+            "start": 744,
+            "end": 1138,
+            "bytes": 300
+          },
+          {
+            "name": "ui-C7_SnSnZ.css",
+            "start": 744,
+            "end": 1169,
+            "bytes": 3174
+          },
+          {
+            "name": "mediaApi-CUu50PTI.js",
+            "start": 745,
+            "end": 1987,
+            "bytes": 300
+          },
+          {
+            "name": "weddingStorage-B8uo7lpf.js",
+            "start": 745,
+            "end": 2033,
+            "bytes": 300
+          },
+          {
+            "name": "IllustratedMap-DQ1y1crs.js",
+            "start": 746,
+            "end": 2065,
+            "bytes": 300
+          },
+          {
+            "name": "uuid-C0vvs8Si.js",
+            "start": 746,
+            "end": 2097,
+            "bytes": 300
+          },
+          {
+            "name": "IllustratedMap-a6DG3MSn.css",
+            "start": 747,
+            "end": 1154,
+            "bytes": 300
+          },
+          {
+            "name": "usePrefersReducedMotion-DToWNL4a.js",
+            "start": 747,
+            "end": 2129,
+            "bytes": 300
+          },
+          {
+            "name": "TimePicker-DHiu6G16.js",
+            "start": 747,
+            "end": 2161,
+            "bytes": 300
+          },
+          {
+            "name": "TimePicker-EGO1lhpv.css",
+            "start": 748,
+            "end": 1154,
+            "bytes": 300
+          },
+          {
+            "name": "invitationLocaleContext-kl_2bcn3.js",
+            "start": 748,
+            "end": 2161,
+            "bytes": 300
+          },
+          {
+            "name": "FamilyNames-BfWEAGgM.js",
+            "start": 748,
+            "end": 2208,
+            "bytes": 300
+          },
+          {
+            "name": "royalGardenPresentation-Br2WrYPE.js",
+            "start": 749,
+            "end": 2239,
+            "bytes": 300
+          },
+          {
+            "name": "TemplateRenderGuard-WhUEcwvf.js",
+            "start": 749,
+            "end": 2270,
+            "bytes": 300
+          },
+          {
+            "name": "TemplateRenderGuard-W_jZ6nqo.css",
+            "start": 750,
+            "end": 1296,
+            "bytes": 300
+          },
+          {
+            "name": "ProgramTimeline-VVhAyK5B.js",
+            "start": 750,
+            "end": 2302,
+            "bytes": 300
+          },
+          {
+            "name": "ProgramTimeline-DdnPdD9L.css",
+            "start": 750,
+            "end": 1297,
+            "bytes": 300
+          },
+          {
+            "name": "SaveTheDate-xvswFag_.js",
+            "start": 751,
+            "end": 2333,
+            "bytes": 300
+          },
+          {
+            "name": "InvitationMenuSection-DlIy67IR.js",
+            "start": 751,
+            "end": 2334,
+            "bytes": 1370
+          },
+          {
+            "name": "foodIcons-DyGC9gv-.js",
+            "start": 752,
+            "end": 2381,
+            "bytes": 300
+          },
+          {
+            "name": "InvitationMenuSection-C6ku-x0Q.css",
+            "start": 752,
+            "end": 1300,
+            "bytes": 1165
+          },
+          {
+            "name": "InvitationLabel-UQ8RiOYN.js",
+            "start": 753,
+            "end": 2428,
+            "bytes": 2998
+          },
+          {
+            "name": "io5-BWsWNAL4.js",
+            "start": 753,
+            "end": 2477,
+            "bytes": 6765
+          },
+          {
+            "name": "TemplateImage-4Uk4G_5-.js",
+            "start": 754,
+            "end": 2477,
+            "bytes": 1083
+          },
+          {
+            "name": "TemplateGift-C_b7xcdv.js",
+            "start": 754,
+            "end": 2524,
+            "bytes": 3112
+          },
+          {
+            "name": "lib-CyiJCv3k.js",
+            "start": 754,
+            "end": 2509,
+            "bytes": 300
+          },
+          {
+            "name": "AuthoredFamilies-DGQJSJzu.js",
+            "start": 755,
+            "end": 2555,
+            "bytes": 703
+          },
+          {
+            "name": "ProgramDetails-Bf6dBeig.js",
+            "start": 755,
+            "end": 2602,
+            "bytes": 1183
+          },
+          {
+            "name": "SeatingFloorPlan-DsDuvyeM.js",
+            "start": 756,
+            "end": 2714,
+            "bytes": 7565
+          },
+          {
+            "name": "useBackendMessages-mgpCV-9S.js",
+            "start": 756,
+            "end": 2650,
+            "bytes": 300
+          },
+          {
+            "name": "SeatingFloorPlan-Sn-3hSB7.css",
+            "start": 756,
+            "end": 1375,
+            "bytes": 4696
+          },
+          {
+            "name": "TemplateRsvp-BgWcGFv_.js",
+            "start": 757,
+            "end": 2714,
+            "bytes": 1776
+          },
+          {
+            "name": "useTemplateMusicController-WnZc_BMU.js",
+            "start": 757,
+            "end": 2698,
+            "bytes": 943
+          },
+          {
+            "name": "template-experience-OqFcn9pn.js",
+            "start": 757,
+            "end": 2745,
+            "bytes": 5631
+          },
+          {
+            "name": "CinematicVideoOpening-Dep1Kc_0.js",
+            "start": 758,
+            "end": 2777,
+            "bytes": 300
+          },
+          {
+            "name": "CinematicVideoOpening-DI2lfRqW.css",
+            "start": 758,
+            "end": 1328,
+            "bytes": 300
+          },
+          {
+            "name": "openingConfig-V494-HbQ.js",
+            "start": 759,
+            "end": 2825,
+            "bytes": 300
+          },
+          {
+            "name": "khmer-celestial-Dc4l-Gah.js",
+            "start": 759,
+            "end": 2919,
+            "bytes": 7823
+          },
+          {
+            "name": "celestialTypography-HeSfWHwc.js",
+            "start": 760,
+            "end": 2887,
+            "bytes": 300
+          },
+          {
+            "name": "templateTypography-D2aSXzJ5.js",
+            "start": 760,
+            "end": 2887,
+            "bytes": 761
+          },
+          {
+            "name": "khmer-celestial-DyS1oAg9.css",
+            "start": 761,
+            "end": 1406,
+            "bytes": 9387
+          },
+          {
+            "name": "template-experience-BkVsYsg6.css",
+            "start": 761,
+            "end": 1611,
+            "bytes": 20361
+          },
+          {
+            "name": "mapPresets-BkyINy53.js",
+            "start": 761,
+            "end": 2935,
+            "bytes": 1778
+          },
+          {
+            "name": "invitationLanguage-BwEdAu9z.js",
+            "start": 762,
+            "end": 2951,
+            "bytes": 516
+          },
+          {
+            "name": "InvitationBranding-jPyKXxlo.js",
+            "start": 762,
+            "end": 2998,
+            "bytes": 923
+          },
+          {
+            "name": "InvitationBranding-DPjhi_gm.css",
+            "start": 763,
+            "end": 1469,
+            "bytes": 673
+          },
+          {
+            "name": "cinematicOpeningContext-CoSKvu4t.js",
+            "start": 763,
+            "end": 3061,
+            "bytes": 609
+          },
+          {
+            "name": "css2",
+            "start": 764,
+            "end": 1075,
+            "bytes": 1196
+          },
+          {
+            "name": "GuestSectionNavigation-B2bR5ux0.js",
+            "start": 3161,
+            "end": 3359,
+            "bytes": 1573
+          },
+          {
+            "name": "GuestSectionNavigation-DbhczCIu.css",
+            "start": 3162,
+            "end": 3344,
+            "bytes": 1053
+          },
+          {
+            "name": "khmer-celestial",
+            "start": 3204,
+            "end": 3205,
+            "bytes": 476
+          },
+          {
+            "name": "Battambang-Regular.woff2",
+            "start": 3570,
+            "end": 5755,
+            "bytes": 40220
+          },
+          {
+            "name": "CormorantGaramond.woff2",
+            "start": 3580,
+            "end": 5246,
+            "bytes": 24620
+          },
+          {
+            "name": "KantumruyPro.woff2",
+            "start": 3619,
+            "end": 4247,
+            "bytes": 300
+          },
+          {
+            "name": "bayon.ttf",
+            "start": 3619,
+            "end": 6341,
+            "bytes": 55432
+          },
+          {
+            "name": "Battambang-Bold.woff2",
+            "start": 3621,
+            "end": 6586,
+            "bytes": 38868
+          },
+          {
+            "name": "Moul-Regular.woff2",
+            "start": 4055,
+            "end": 7427,
+            "bytes": 52596
+          },
+          {
+            "name": "NotoSansKhmer.woff2",
+            "start": 5819,
+            "end": 6539,
+            "bytes": 300
+          }
+        ]
+      }
+    }
+  ],
+  "warm": [
+    {
+      "lang": "en",
+      "ready": 4547,
+      "maxGap": 173,
+      "frameP50": 17,
+      "frameP95": 17,
+      "interaction": 200
+    },
+    {
+      "lang": "km",
+      "ready": 4674,
+      "maxGap": 206,
+      "frameP50": 17,
+      "frameP95": 17,
+      "interaction": 240
+    },
+    {
+      "lang": "en",
+      "ready": 4671,
+      "maxGap": 175,
+      "frameP50": 17,
+      "frameP95": 17,
+      "interaction": 208
+    },
+    {
+      "lang": "km",
+      "ready": 4802,
+      "maxGap": 454,
+      "frameP50": 17,
+      "frameP95": 33,
+      "interaction": 504
+    },
+    {
+      "lang": "en",
+      "ready": 4882,
+      "maxGap": 272,
+      "frameP50": 17,
+      "frameP95": 17,
+      "interaction": 296
+    }
+  ],
+  "login": [
+    {
+      "app": "user",
+      "lcp": 2700
+    },
+    {
+      "app": "user",
+      "lcp": 2764
+    },
+    {
+      "app": "user",
+      "lcp": 2736
+    },
+    {
+      "app": "user",
+      "lcp": 2708
+    },
+    {
+      "app": "user",
+      "lcp": 2640
+    },
+    {
+      "app": "admin",
+      "lcp": 2488
+    },
+    {
+      "app": "admin",
+      "lcp": 2436
+    },
+    {
+      "app": "admin",
+      "lcp": 2472
+    },
+    {
+      "app": "admin",
+      "lcp": 2496
+    },
+    {
+      "app": "admin",
+      "lcp": 2508
+    }
+  ]
+}

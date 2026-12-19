@@ -2,7 +2,10 @@ import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const fixture = vi.hoisted(() => ({ cookie: true, state: { user: { id: 7 }, accessToken: null, initializeSession: vi.fn(), invalidateSession: vi.fn() } }));
 vi.mock("@/stores/useAuthStore", () => ({ useAuthStore: Object.assign(selector => selector(fixture.state), { getState: () => fixture.state }) }));
-vi.mock("@/shared/storage/authStorage", () => ({ isCookieAuthStorage: () => fixture.cookie }));
+vi.mock("@/shared/storage/authStorage", () => ({
+  isCookieAuthStorage: () => fixture.cookie,
+  isSharedAuthStorageEvent: () => false,
+}));
 import AuthProvider from "./AuthProvider";
 beforeEach(() => { vi.clearAllMocks(); fixture.cookie = true; fixture.state.accessToken = null; });
 afterEach(() => { cleanup(); vi.useRealTimers(); });

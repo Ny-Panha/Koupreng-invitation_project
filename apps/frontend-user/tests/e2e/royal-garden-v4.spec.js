@@ -6,7 +6,7 @@ import { phase9Fixtures, chooseStudioSection } from './support/phase9Fixtures';
 import { phase8Content } from './support/phase8Fixtures';
 import { createMapPreset } from '../../src/features/templates/shared/mapPresets';
 
-const evidence = '../../docs/design/royal-garden-v4/evidence/browser';
+const evidence = process.env.ROYAL_V4_EVIDENCE_DIR || '../../docs/design/royal-garden-v4/evidence/browser';
 const portrait = '/templates/silk-heritage/portrait.webp', second = '/templates/silk-heritage/together.webp';
 const photos = [{ id:'one', src:portrait, alt:'Owner wedding portrait', width:960, height:1280 }, { id:'two', src:second, alt:'Together', width:960, height:1280 }, { id:'wide', src:'/templates/khmer-floral-gold/romantic-02.webp', alt:'Wedding in the garden', width:960, height:640 }];
 const opening = { style:'royal-arch', titleMode:'text', buttonStyle:'circle', duration:2, slides:photos.map(photo => ({ ...photo, x:50, y:40 })) };
@@ -75,8 +75,10 @@ test('collage and lightbox retain focus, keyboard, swipe, failures and scroll po
   await page.goto('/i/review-celestial?lang=en'); await page.locator('.rg-open').click();
   await page.locator('#rg-gallery').evaluate(node=>node.scrollIntoView({behavior:'instant',block:'start'}));
   const tile=page.locator('.rg-photo-tile').first(); await expect(tile).toBeVisible(); await shot(page,'after-collage');
-  const scrollTop=await page.locator('.rg-content-scroll').evaluate(node=>node.scrollTop);
-  await tile.click(); const dialog=page.getByRole('dialog',{name:'Photo gallery'}); await expect(dialog).toBeVisible();
+  await tile.evaluate(node=>node.scrollIntoView({behavior:'instant',block:'center'}));
+  await tile.focus();
+  const scrollTop=await page.evaluate(()=>scrollY);
+  await page.keyboard.press('Enter'); const dialog=page.getByRole('dialog',{name:'Photo gallery'}); await expect(dialog).toBeVisible();
   await expect(dialog.locator('.rg-expanded-photo')).toHaveCSS('object-fit','contain'); await shot(page,'after-lightbox-portrait');
   await page.keyboard.press('ArrowRight'); await expect(dialog.locator('.rg-expanded-actions')).toContainText('2 / 3');
   const media=dialog.locator('.rg-lightbox');
@@ -85,7 +87,7 @@ test('collage and lightbox retain focus, keyboard, swipe, failures and scroll po
   await dialog.locator('.rg-expanded-photo').evaluate(node=>node.dispatchEvent(new Event('error'))); await expect(dialog.getByRole('status')).toContainText('could not be loaded');
   await page.keyboard.press('ArrowLeft'); await expect(dialog.locator('.rg-expanded-photo')).toHaveAttribute('src',second);
   await page.keyboard.press('Escape'); await expect(dialog).toHaveCount(0); await expect(tile).toBeFocused();
-  expect(await page.locator('.rg-content-scroll').evaluate(node=>node.scrollTop)).toBe(scrollTop);
+  await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(scrollTop);
 });
 
 for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[768,1024],[834,1194],[1024,768],[1440,900],[1920,1080]]) {
@@ -98,7 +100,8 @@ for(const [width,height] of [[320,568],[375,667],[390,844],[430,932],[768,1024],
     const scroll=page.locator('.rg-content-scroll'); expect((await scroll.boundingBox()).height).toBeGreaterThan(180);
     const sections=await page.locator('main [data-section-key]').evaluateAll(nodes=>nodes.map(node=>node.dataset.sectionKey));
     for(const key of sections) await page.locator(`#rg-${key}`).evaluate(node=>node.scrollIntoView({behavior:'instant',block:'start'}));
-    expect(await scroll.evaluate(node=>node.scrollTop)).toBeGreaterThan(0); expect(await page.evaluate(()=>scrollY)).toBe(0);
+    expect(await scroll.evaluate(node=>node.scrollTop)).toBe(0);
+    expect(await page.evaluate(()=>scrollY)).toBeGreaterThan(0);
   });
 }
 
@@ -137,7 +140,7 @@ test('records local Chromium rendering and scroll measurements',async({page})=>{
   });
   await page.goto('/i/review-celestial?lang=en'); await page.locator('.rg-entrance-photo img').evaluate(image=>image.decode()); await page.evaluate(()=>document.fonts.ready);
   await page.locator('.rg-open').click(); await page.locator('#rg-gallery').evaluate(node=>node.scrollIntoView({behavior:'instant',block:'start'}));
-  const metrics=await page.evaluate(async()=>{const frames=[];let previous=performance.now();const scroll=document.querySelector('.rg-content-scroll');for(let i=0;i<60;i++)await new Promise(resolve=>requestAnimationFrame(now=>{frames.push(now-previous);previous=now;scroll.scrollTop+=4;resolve();})); return {...window.__royalMetrics,heapBytes:performance.memory?.usedJSHeapSize,scrollFrameP95Ms:frames.sort((a,b)=>a-b)[Math.floor(frames.length*.95)],requests:performance.getEntriesByType('resource').length,userAgent:navigator.userAgent};});
+  const metrics=await page.evaluate(async()=>{const frames=[];let previous=performance.now();for(let i=0;i<60;i++)await new Promise(resolve=>requestAnimationFrame(now=>{frames.push(now-previous);previous=now;window.scrollBy(0,4);resolve();})); return {...window.__royalMetrics,heapBytes:performance.memory?.usedJSHeapSize,scrollFrameP95Ms:frames.sort((a,b)=>a-b)[Math.floor(frames.length*.95)],requests:performance.getEntriesByType('resource').length,userAgent:navigator.userAgent};});
   await fs.mkdir('../../.cache/royal-garden-v4',{recursive:true}); await fs.writeFile('../../.cache/royal-garden-v4/performance.json',JSON.stringify({profile:'Local Vite preview of production build; desktop Chromium; 390x844; reduced motion; no network or CPU throttling; API fixtures; single sample',...metrics},null,2));
   expect(metrics.cls).toBeLessThan(.1);
 });

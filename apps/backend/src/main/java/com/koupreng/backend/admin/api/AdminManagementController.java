@@ -530,6 +530,12 @@ public class AdminManagementController {
         ));
     }
 
+    @GetMapping("/payments/reconciliation")
+    public ApiResponse<AdminReconciliationService.ReconciliationQueue> listEvidenceForReview(
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        return ApiResponse.success("Bank evidence for review", reconciliationService.listEvidenceForReview(page, size));
+    }
+
     @GetMapping("/payments/{orderCode}/evidence")
     public ResponseEntity<ApiResponse<AdminPaymentEvidenceResponse>> getPaymentEvidence(
             @PathVariable String orderCode
@@ -548,7 +554,7 @@ public class AdminManagementController {
         ));
     }
 
-    @PostMapping("/payments/{orderCode}/confirm")
+    @PostMapping({"/payments/{orderCode}/confirm", "/payments/{orderCode}/reconcile"})
     public ResponseEntity<ApiResponse<PaymentConfirmResponse>> confirmPayment(
             @PathVariable String orderCode,
             Authentication authentication,

@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   Calendar,
   Clock,
+  Copy,
   CreditCard,
   Eye,
   EyeOff,
@@ -48,6 +49,7 @@ export default function AdminUserDetailPage() {
   const [params, setParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState("invitations");
   const [maskPii, setMaskPii] = useState(false);
+  const [copyStatus, setCopyStatus] = useState("");
   const [requestedMode, setAccessMode] = useState(null);
 
   const load = useCallback(async () => {
@@ -86,10 +88,11 @@ export default function AdminUserDetailPage() {
 
   const { data, loading, refreshing, error, reload } = useResource(load);
 
-  if (loading) return <Loading />;
+  if (loading) return <Loading layout="user-detail" />;
   if (!data) return <ErrorState onRetry={reload} />;
 
   const { user, invitations, userPayments = [], userLogs = [], subscriptions } = data;
+  const activePlan = subscriptions?.find(item => item.active && item.paymentStatus === "PAID") || subscriptions?.find(item => item.active);
   const accessMode = user.role === "USER" && (requestedMode || (params.get("access") === "grant" && subscriptions ? "grant" : null));
   const closeAccess = () => {
     setAccessMode(null);
@@ -157,7 +160,20 @@ export default function AdminUserDetailPage() {
             </>}
             <DetailRow icon={Calendar} label={t("users.colCreated", "កាលបរិច្ឆេទបង្កើត")} value={formatDate(user.createdAt, lang)} />
             <DetailRow icon={Clock} label={t("users.colUpdated", "កាលបរិច្ឆេទកែប្រែ")} value={formatDate(user.updatedAt, lang)} />
+            {user.role === 'USER' && <DetailRow icon={Sparkles} label={isEn ? 'Active plan' : 'កញ្ចប់សកម្ម'}
+              value={subscriptions == null ? (isEn ? 'Unavailable' : 'មិនអាចទាញយកបាន') : activePlan?.packageName || (isEn ? 'No active plan' : 'គ្មានកញ្ចប់សកម្ម')} />}
           </dl>
+          {navigator.clipboard && <ActionButton variant="ghost" size="sm" onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(String(user.id));
+              setCopyStatus(isEn ? 'Account ID copied' : 'បានចម្លងលេខសម្គាល់គណនី');
+            } catch {
+              setCopyStatus(isEn ? 'Could not copy account ID' : 'មិនអាចចម្លងលេខសម្គាល់គណនីបានទេ');
+            }
+          }}>
+            <Copy size={15} aria-hidden="true" />{isEn ? 'Copy account ID' : 'ចម្លងលេខសម្គាល់គណនី'}
+          </ActionButton>}
+          <span role="status">{copyStatus}</span>
         </aside>
 
         <section className="customer-360-history" aria-label={isEn ? "Customer activity" : "សកម្មភាពអតិថិជន"}>

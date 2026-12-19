@@ -1,7 +1,11 @@
 import InvitationMenuSection from "../../shared/menu/InvitationMenuSection";
+import {
+  MandatoryClosingSection,
+  TemplateMemoriesSection,
+  TemplateWishesSection,
+} from "../../shared/v10";
 import InvitationLabel from '@/features/templates/shared/InvitationLabel';
 import FamilyNames from '@/features/templates/shared/FamilyNames';
-import InvitationBranding from '../../shared/InvitationBranding';
 import { usesFamilyLayout } from '@/features/templates/shared/invitationFeatures';
 import IllustratedMap from '@/features/templates/shared/IllustratedMap';
 import GuestSectionNavigation from "../../shared/Controls/GuestSectionNavigation";
@@ -40,6 +44,7 @@ import {
 import { usePrefersReducedMotion } from "@/shared/hooks/usePrefersReducedMotion";
 import { isTrustedPreviewMessage, readEmbeddedPreviewChannel } from "@/shared/preview/previewMessaging";
 import TemplateGift from "../../experience/components/sections/TemplateGift";
+import { useWeddingDemoVariant } from "../../shared/v10/weddingDemoContext";
 import TemplateRsvp from "../../experience/components/sections/TemplateRsvp";
 import CelestialGallery from "./components/CelestialGallery";
 import CelestialOpening from "./components/CelestialOpening";
@@ -351,6 +356,7 @@ export default function KhmerCelestialLayout({
   const dressColors = Array.isArray(content.dressCode?.colors) ? content.dressCode.colors : [];
   const faq = Array.isArray(content.faq) ? content.faq : [];
   const gift = Array.isArray(content.gift) ? content.gift : [];
+  const demoGift = useWeddingDemoVariant() && !content.hasHostContent;
   const galleryImages = Array.isArray(content.gallery) ? content.gallery : [];
   const invitationImage = content.couplePhoto || firstImage(galleryImages[1]) || firstImage(galleryImages[0]) || content.coverImage;
 
@@ -404,7 +410,7 @@ export default function KhmerCelestialLayout({
         </div>
       </nav>
 
-      <main ref={mainRef} className="kc-main" tabIndex={-1} aria-hidden={!opened} inert={!opened}>
+      <main ref={mainRef} className="kc-main" data-invitation-canvas tabIndex={-1} aria-hidden={!opened} inert={!opened}>
         <CelestialLiveGarden className="kc-main__garden" variant="normal" />
         <section ref={heroRef} className="kc-hero" data-tx-section="hero" aria-labelledby="kc-hero-title">
           <CelestialHeritage />
@@ -633,11 +639,7 @@ export default function KhmerCelestialLayout({
           </section>
         ) : null}
 
-        {sectionEnabled("gift") && gift.length ? (
-          <div className="kc-gift" data-kc-section="gift">
-            <TemplateGift content={content} />
-          </div>
-        ) : null}
+
 
         {sectionEnabled("faq") && faq.length ? (
           <section className="kc-section kc-faq" data-tx-section="faq" aria-labelledby="kc-faq-title">
@@ -669,31 +671,20 @@ export default function KhmerCelestialLayout({
           </>
         ) : null}
 
-        <section className="kc-section kc-closing" aria-label="Closing messages">
-          <CelestialLiveGarden className="kc-closing__garden" variant="closing" />
-          <img className="kc-closing__botanical" src={KHMER_CELESTIAL_ASSETS.botanicalFrame} alt="" aria-hidden="true" width="999" height="1575" loading="lazy" decoding="async" />
-          <div className="kc-shell kc-shell--narrow kc-closing__inner">
-            {(!content.hasHostContent || Boolean(content.thankYouText)) && <CelestialReveal as="article" className="kc-closing__note">
-              <Flower2 aria-hidden="true" />
-              <h2>{content.thankYouTitle || (languageMode === "en" ? "Thank you" : "សេចក្តីថ្លែងអំណរគុណ")}</h2>
-              <p>{content.thankYouText ?? content.wish?.message ?? "វត្តមាន និងពរជ័យរបស់លោកអ្នក គឺជាអំណោយដ៏មានតម្លៃសម្រាប់យើងខ្ញុំ។"}</p>
-            </CelestialReveal>}
-            {(!content.hasHostContent || Boolean(content.apologyText)) && <CelestialReveal as="article" className="kc-closing__note kc-closing__note--apology" delay={0.08}>
-              <HandHeart aria-hidden="true" />
-              <h2>{content.apologyTitle || (languageMode === "en" ? "Our apologies" : "លិខិតសូមអភ័យទោស")}</h2>
-              <p>{content.apologyText ?? "យើងខ្ញុំសូមអភ័យទោសក្នុងករណីពុំបានជូនសំបុត្រអញ្ជើញដោយផ្ទាល់ និងសូមគោរពអញ្ជើញលោកអ្នកចូលរួមដោយមេត្រីភាព។"}</p>
-            </CelestialReveal>}
-          </div>
-        </section>
+          <TemplateMemoriesSection content={content} english={languageMode === "en"} theme="dark" variant="celestial" />
 
-        <footer className="kc-footer">
-          <img className="kc-footer__botanical" src={KHMER_CELESTIAL_ASSETS.botanicalFrame} alt="" aria-hidden="true" width="999" height="1575" loading="lazy" decoding="async" />
-          <CelestialReveal>
-            <p className="kc-footer__khmer"><InvitationLabel value={"សូមអរគុណដោយក្តីគោរព"} /></p>
-            {hasCoupleNames ? <h2>{content.groom} <em>&amp;</em> {content.bride}</h2> : <h2>{content.title}</h2>}
-            <InvitationBranding content={content} language={languageMode} />
-          </CelestialReveal>
-        </footer>
+        {sectionEnabled("gift") && (demoGift || gift.length) ? (
+          <div className="kc-gift" data-kc-section="gift">
+            <TemplateGift content={content} />
+          </div>
+        ) : null}
+
+        <div className="kc-shell">
+          <TemplateWishesSection content={content} english={languageMode === "en"} theme="dark" variant="celestial" rsvpAnchor=".kc-rsvp" />
+        </div>
+
+
+        <MandatoryClosingSection content={content} english={languageMode === "en"} variant="celestial" showApology />
 
         {showActions && useTemplateLink ? (
           <div className="kc-template-actions">

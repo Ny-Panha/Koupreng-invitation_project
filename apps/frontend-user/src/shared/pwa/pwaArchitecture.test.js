@@ -15,7 +15,7 @@ const ROOT = fileURLToPath(new URL('../../../../../', import.meta.url));
 
 describe('Koupreng V8 PWA architecture & cache privacy policy', () => {
   test('synced PWA helper modules match scripts/pwa canonical sources', () => {
-    for (const file of ['swPolicy.mjs', 'viteServiceWorkerPlugin.mjs', 'pwaRuntime.js']) {
+    for (const file of ['swPolicy.mjs', 'viteServiceWorkerPlugin.mjs', 'pwaRuntime.js', 'pushBinding.mjs', 'PushPreferences.jsx', 'PushPreferences.css']) {
       const canonical = readFileSync(path.join(ROOT, 'scripts/pwa', file), 'utf8').replace(/\r\n/g, '\n');
       for (const dir of ['apps/frontend-user/src/shared/pwa', 'apps/frontend-admin/src/shared/pwa']) {
         const synced = readFileSync(path.join(ROOT, dir, file), 'utf8').replace(/\r\n/g, '\n');
@@ -126,6 +126,9 @@ describe('Koupreng V8 PWA architecture & cache privacy policy', () => {
     expect(shouldCacheHttpResponse({ ok: true, type: 'basic', headers: new Headers({ 'Cache-Control': 'private, max-age=60' }) })).toBe(false);
     expect(shouldCacheHttpResponse({ ok: true, type: 'basic', headers: new Headers({ 'Set-Cookie': 'sid=1' }) })).toBe(false);
     expect(shouldCacheHttpResponse({ ok: true, type: 'opaque', headers: new Headers() })).toBe(false);
+    expect(shouldCacheHttpResponse({ ok: true, redirected: true, headers: new Headers() })).toBe(false);
+    expect(shouldCacheHttpResponse({ ok: true, status: 206, headers: new Headers() })).toBe(false);
+    expect(shouldCacheHttpResponse({ ok: true, headers: new Headers({ Vary: 'Accept-Encoding, Cookie' }) })).toBe(false);
     expect(shouldCacheHttpResponse({ ok: true, type: 'basic', headers: new Headers({ 'Cache-Control': 'public, max-age=3600' }) })).toBe(true);
 
     const userNames = buildCacheNames('user', 'build2');
@@ -139,5 +142,33 @@ describe('Koupreng V8 PWA architecture & cache privacy policy', () => {
     expect(isForeignOrActiveCache(adminNames.staticCache, userNames)).toBe(false);
     expect(isForeignOrActiveCache(adminNames.publicCache, userNames)).toBe(false);
     expect(isForeignOrActiveCache(userNames.staticCache, adminNames)).toBe(false);
+  });
+
+  test('permits the workspace shell and rejects token paths, alternate query keys and range requests', () => {
+    const origin = 'https://koupreng.example';
+    const strategy = (path, mode = 'navigate', hasRange = false) => classifyRequestStrategy({
+      url: origin + path, origin, mode, hasRange,
+    });
+    expect(strategy('/app/events/101/invitation')).toBe('navigate-shell');
+    expect(strategy('/welcome/private-fixture')).toBe('network-only');
+    expect(strategy('/photographer/private-fixture')).toBe('network-only');
+    expect(strategy('/i/private-fixture')).toBe('network-only');
+    expect(strategy('/images/photo.webp?X-Amz-Signature=fixture', 'cors')).toBe('network-only');
+    expect(strategy('/assets/video-ABCDEFGH.mp4', 'cors', true)).toBe('network-only');
+    expect(strategy('/assets/editor-ABCDEFGH.js', 'cors')).toBe('immutable-static');
+    expect(strategy('/assets/ចម្រៀង%20ខ្មែរ-ABCDEFGH.js', 'cors')).toBe('immutable-static');
+    expect(strategy('/assets/%2fprivate-ABCDEFGH.js', 'cors')).toBe('network-only');
+  });
+
+  test('lets the signed-out Admin launcher reload the static shell without allowing other login queries', () => {
+    const origin = 'https://admin.koupreng.example';
+    const strategy = (query, overrides) => classifyRequestStrategy({
+      url: `${origin}/login${query}`, origin, mode: 'navigate', appId: 'admin', ...overrides,
+    });
+    expect(strategy('?next=%2Fdashboard')).toBe('navigate-shell');
+    expect(strategy('?next=%2Fdashboard', { appId: 'user' })).toBe('network-only');
+    expect(strategy('?next=%2Fdashboard', { hasAuthHeader: true })).toBe('network-only');
+    expect(strategy('?next=%2Fdashboard&token=fixture')).toBe('network-only');
+    expect(strategy('?next=%2Fpayments')).toBe('network-only');
   });
 });

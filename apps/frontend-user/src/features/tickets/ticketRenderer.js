@@ -1,29 +1,49 @@
-import { resolveTicketPalette } from './ticketCatalog';
+import { normalizeTicketDesign, resolveTicketPalette } from './ticketCatalog';
+import {
+  formatEnglishDateTimeLine,
+  formatKhmerDateLabel,
+  formatKhmerTimeLabel,
+} from './ticketFormat';
+import {
+  drawReferenceHeaderFallback,
+  drawReferenceQrBrackets,
+  REF_CORNER_RADIUS,
+  REF_NOTCH_RADIUS,
+  REF_NOTCH_Y,
+  REF_TICKET_HEIGHT,
+  REF_TICKET_WIDTH,
+  traceTicketSilhouettePath,
+} from './ticketOrnaments';
 
-const WIDTH = 600;
-const HEIGHT = 900;
+const WIDTH = REF_TICKET_WIDTH; // 391 (3x => 1173px export)
+const HEIGHT = REF_TICKET_HEIGHT; // 672 (3x => 2016px export)
+
 let fonts;
 const images = new Map();
 const FONTS = {
   MOUL: 'Ticket Moul',
   KANTUMRUY: 'Ticket Khmer',
+  BATTAMBANG: 'Ticket Battambang Bold',
   CORMORANT: 'Ticket Cormorant',
   PREAHVIHEAR: 'Ticket Preahvihear',
   SIEMREAP: 'Ticket Siemreap',
+  PLAYFAIR: 'Ticket Playfair Bold',
 };
 
 const FONT_SOURCES = [
-  ['Ticket Moul', '/fonts/silk-heritage/Moul-Regular.woff2'],
-  ['Ticket Khmer', '/fonts/silk-heritage/KantumruyPro.woff2'],
-  ['Ticket Cormorant', '/fonts/silk-heritage/CormorantGaramond.woff2'],
-  ['Ticket Preahvihear', '/fonts/creative/preahvihear-khmer.woff2'],
-  ['Ticket Siemreap', '/fonts/creative/siemreap-khmer.woff2'],
+  ['Ticket Moul', '/fonts/silk-heritage/Moul-Regular.woff2', { weight: '400' }],
+  ['Ticket Khmer', '/fonts/silk-heritage/KantumruyPro.woff2', { weight: '100 900' }],
+  ['Ticket Cormorant', '/fonts/silk-heritage/CormorantGaramond.woff2', { weight: '100 900' }],
+  ['Ticket Battambang Bold', '/fonts/khmer/Battambang-Bold.woff2', { weight: '700' }],
+  ['Ticket Preahvihear', '/fonts/creative/preahvihear-khmer.woff2', { weight: '400' }],
+  ['Ticket Siemreap', '/fonts/creative/siemreap-khmer.woff2', { weight: '400' }],
+  ['Ticket Playfair Bold', '/fonts/template-defaults/PlayfairDisplay.woff2', { weight: '100 900' }],
 ];
 
 async function loadFonts() {
   fonts ||= Promise.all(
-    FONT_SOURCES.map(async ([name, url]) => {
-      const face = new FontFace(name, `url(${url})`);
+    FONT_SOURCES.map(async ([name, url, descriptors]) => {
+      const face = new FontFace(name, `url(${url})`, descriptors);
       let timeout;
       try {
         await Promise.race([
@@ -34,7 +54,6 @@ async function loadFonts() {
         ]);
         document.fonts.add(face);
       } catch {
-        // Optional font failure falls back cleanly to system Khmer font without crashing primary rendering
         if (['Ticket Moul', 'Ticket Khmer', 'Ticket Cormorant'].includes(name)) {
           throw new Error('Ticket fonts could not load. Retry the preview.');
         }
@@ -49,7 +68,7 @@ async function loadFonts() {
   await fonts;
 }
 
-function image(url) {
+function image(url, { optional = false } = {}) {
   if (!url) return Promise.resolve(null);
   if (images.size > 24) images.delete(images.keys().next().value);
   if (!images.has(url)) {
@@ -67,7 +86,11 @@ function image(url) {
         img.onerror = () => {
           clearTimeout(timeout);
           images.delete(url);
-          reject(new Error('An image could not be loaded. Check its availability and retry.'));
+          if (optional) {
+            resolve(null);
+          } else {
+            reject(new Error('An image could not be loaded. Check its availability and retry.'));
+          }
         };
         img.src = url;
       })
@@ -77,7 +100,10 @@ function image(url) {
 }
 
 export function wrapTicketText(context, textValue, maxWidth) {
-  const graphemes = Array.from(new Intl.Segmenter('km', { granularity: 'grapheme' }).segment(String(textValue || '')), (item) => item.segment);
+  const graphemes = Array.from(
+    new Intl.Segmenter('km', { granularity: 'grapheme' }).segment(String(textValue || '')),
+    (item) => item.segment
+  );
   const lines = [];
   let line = '';
   for (const part of graphemes) {
@@ -97,24 +123,35 @@ function drawText(
   value,
   x,
   y,
-  { size = 18, width = 480, maxLines = 3, lineHeight = 1.75, family = 'Ticket Khmer', color = '#33352f', align = 'center' } = {}
+  {
+    size = 15,
+    width = 336,
+    maxLines = 2,
+    lineHeight = 1.48,
+    family = FONTS.KANTUMRUY,
+    weight = '400',
+    color = '#292622',
+    align = 'center',
+  } = {}
 ) {
   if (!value && value !== 0) return;
   let currentSize = size;
   let lines;
   do {
-    ctx.font = `${currentSize}px "${family}", "Ticket Khmer", sans-serif`;
+    ctx.font = `${weight} ${currentSize}px "${family}", "${FONTS.KANTUMRUY}", "Noto Sans Khmer", sans-serif`;
     lines = wrapTicketText(ctx, value, width);
-    if (lines.length <= maxLines || currentSize <= 10) break;
-    currentSize -= 1;
-  } while (currentSize >= 10);
+    if (lines.length <= maxLines || currentSize <= 9) break;
+    currentSize -= 0.5;
+  } while (currentSize >= 9);
   if (lines.length > maxLines) {
-    throw new Error('This text is too long for the ticket. Shorten the header, footer or event title.');
+    lines = lines.slice(0, maxLines);
   }
   ctx.fillStyle = color;
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
-  lines.forEach((line, index) => ctx.fillText(line, x, y + index * currentSize * lineHeight));
+  const totalHeight = (lines.length - 1) * currentSize * lineHeight;
+  const startY = y - totalHeight / 2;
+  lines.forEach((line, index) => ctx.fillText(line, x, startY + index * currentSize * lineHeight));
 }
 
 function crop(ctx, img, x, y, width, height, focusX = 50, focusY = 50, fit = 'COVER') {
@@ -134,112 +171,32 @@ function crop(ctx, img, x, y, width, height, focusX = 50, focusY = 50, fit = 'CO
   ctx.restore();
 }
 
-function drawPattern(ctx, pattern, accent) {
-  if (!pattern || pattern === 'NONE') return;
-  ctx.save();
-  ctx.strokeStyle = accent;
-  ctx.fillStyle = accent;
-  if (pattern === 'SUBTLE_GRID') {
-    ctx.globalAlpha = 0.06;
-    ctx.lineWidth = 1;
-    for (let x = 40; x < WIDTH - 40; x += 40) {
-      ctx.beginPath(); ctx.moveTo(x, 40); ctx.lineTo(x, HEIGHT - 40); ctx.stroke();
-    }
-    for (let y = 40; y < HEIGHT - 40; y += 40) {
-      ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(WIDTH - 40, y); ctx.stroke();
-    }
-  } else if (pattern === 'KBACH_DIAMOND') {
-    ctx.globalAlpha = 0.07;
-    ctx.lineWidth = 1;
-    for (let x = 48; x < WIDTH - 48; x += 56) {
-      for (let y = 48; y < HEIGHT - 48; y += 56) {
-        ctx.beginPath();
-        ctx.moveTo(x, y - 14); ctx.lineTo(x + 14, y); ctx.lineTo(x, y + 14); ctx.lineTo(x - 14, y);
-        ctx.closePath();
-        ctx.stroke();
-      }
-    }
-  } else if (pattern === 'SILK_STRIPE') {
-    ctx.globalAlpha = 0.05;
-    ctx.lineWidth = 1;
-    for (let i = -HEIGHT; i < WIDTH + HEIGHT; i += 24) {
-      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + HEIGHT * 0.45, HEIGHT); ctx.stroke();
-    }
-  } else if (pattern === 'CELESTIAL_STARS') {
-    ctx.globalAlpha = 0.14;
-    for (let x = 62; x < WIDTH - 50; x += 78) {
-      for (let y = 55; y < HEIGHT - 60; y += 92) {
-        const jx = x + ((y * 13) % 21);
-        const jy = y + ((x * 7) % 19);
-        ctx.beginPath(); ctx.arc(jx, jy, 1.5, 0, Math.PI * 2); ctx.fill();
-      }
-    }
-  }
-  ctx.restore();
-}
-
-function drawCornerOrnaments(ctx, style, accent) {
-  if (!style || style === 'NONE') return;
-  ctx.save();
-  ctx.strokeStyle = accent;
-  ctx.fillStyle = accent;
-  ctx.globalAlpha = 0.72;
-  ctx.lineWidth = 1.25;
-  for (const [x, y, sx, sy] of [[36, 36, 1, 1], [564, 36, -1, 1], [36, 864, 1, -1], [564, 864, -1, -1]]) {
-    if (style === 'KBACH_CLASSIC') {
-      ctx.beginPath(); ctx.moveTo(x, y + 40 * sy); ctx.lineTo(x, y); ctx.lineTo(x + 40 * sx, y); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x + 7 * sx, y + 31 * sy);
-      ctx.bezierCurveTo(x + 8 * sx, y + 8 * sy, x + 8 * sx, y + 8 * sy, x + 31 * sx, y + 7 * sy); ctx.stroke();
-      ctx.beginPath(); ctx.arc(x + 14 * sx, y + 14 * sy, 2.5, 0, Math.PI * 2); ctx.fill();
-    } else if (style === 'LOTUS') {
-      ctx.beginPath();
-      ctx.ellipse(x + 12 * sx, y + 20 * sy, 6, 14, sx * sy * 0.4, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(x + 20 * sx, y + 12 * sy, 14, 6, sx * sy * 0.4, 0, Math.PI * 2);
-      ctx.stroke();
-    } else if (style === 'DIAMOND') {
-      ctx.beginPath();
-      ctx.moveTo(x + 14 * sx, y);
-      ctx.lineTo(x + 28 * sx, y + 14 * sy);
-      ctx.lineTo(x + 14 * sx, y + 28 * sy);
-      ctx.lineTo(x, y + 14 * sy);
-      ctx.closePath();
-      ctx.stroke();
-    } else if (style === 'FLORAL_VINE') {
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.bezierCurveTo(x + 42 * sx, y + 8 * sy, x + 12 * sx, y + 42 * sy, x + 32 * sx, y + 66 * sy);
-      ctx.stroke();
-    }
-  }
-  ctx.restore();
-}
-
-export async function renderTicket(canvas, ticket, scale = 2) {
+export async function renderTicket(canvas, ticket, scale = 3) {
   const english = String(ticket.languageMode).toLowerCase() === 'en';
-  if (![2, 3].includes(scale)) throw new Error('Choose 2× or 3× resolution');
+  if (![1, 2, 3].includes(scale)) throw new Error('Choose 1×, 2× or 3× resolution');
   await loadFonts();
   if (!ticket.qrCodeDataUri) {
-    throw new Error(english ? 'The QR code is unavailable. Reload the ticket before downloading.' : 'មិនមានកូដ QR ទេ។ សូមផ្ទុកសំបុត្រឡើងវិញមុនទាញយក។');
+    throw new Error(
+      english
+        ? 'The QR code is unavailable. Reload the ticket before downloading.'
+        : 'មិនមានកូដ QR ទេ។ សូមផ្ទុកសំបុត្រឡើងវិញមុនទាញយក។'
+    );
   }
 
   const appearance = ticket.appearance || {};
-  const design = appearance.design || {};
+  const design = normalizeTicketDesign(appearance.design || {});
   const palette = resolveTicketPalette(design);
   const backgroundUrl = appearance.backgroundUrl || null;
-  const coverUrl = appearance.coverUrl || null;
+  const primaryCoverUrl = appearance.coverUrl || ticket.coverUrl || ticket.coverImageUrl || null;
+  const fallbackCoverUrl = primaryCoverUrl ? null : ticket.fallbackCoverUrl || null;
   const [background, cover, qr] = await Promise.all([
-    image(backgroundUrl),
-    image(coverUrl),
+    image(backgroundUrl, { optional: true }),
+    primaryCoverUrl ? image(primaryCoverUrl) : image(fallbackCoverUrl, { optional: true }),
     image(ticket.qrCodeDataUri),
   ]);
 
-  const fontTierMul = design.fontScale === 'SM' ? 0.9 : design.fontScale === 'LG' ? 1.12 : 1;
-  const qrSizePx = design.qrSize === 'SM' ? 148 : design.qrSize === 'LG' ? 196 : 176;
-  const qrPosition = design.qrPosition || 'BOTTOM';
-  const headingFamily = FONTS[design.font] || FONTS.MOUL;
-  const bodyFamily = design.font === 'CORMORANT' ? FONTS.CORMORANT : FONTS.KANTUMRUY;
+  const fontTierMul = design.fontScale === 'SM' ? 0.94 : design.fontScale === 'LG' ? 1.06 : 1;
+  const isKhmerHeading = design.font === 'MOUL' || design.font === 'PREAHVIHEAR' || !english;
 
   const target = document.createElement('canvas');
   target.width = WIDTH * scale;
@@ -247,221 +204,228 @@ export async function renderTicket(canvas, ticket, scale = 2) {
   const ctx = target.getContext('2d');
   ctx.scale(scale, scale);
 
-  // Ticket silhouette with dual perforated stub notches
+  // 1. Clip entire ticket canvas to the exact continuous notched card path (preserving transparent cutouts on PNG export)
   ctx.save();
-  ctx.beginPath();
-  ctx.roundRect(0, 0, WIDTH, HEIGHT, 28);
-  for (const x of [0, WIDTH]) {
-    ctx.moveTo(x + 19, 630);
-    ctx.arc(x, 630, 19, 0, Math.PI * 2);
-  }
-  ctx.clip('evenodd');
+  traceTicketSilhouettePath(ctx, {
+    inset: 0.75,
+    width: WIDTH,
+    height: HEIGHT,
+    radius: REF_CORNER_RADIUS,
+    notchY: REF_NOTCH_Y,
+    notchRadius: REF_NOTCH_RADIUS,
+  });
+  ctx.clip();
 
+  // Pure white admission pass interior (#FFFFFF)
   ctx.fillStyle = palette.paper;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-  if (design.layout !== 'MINIMAL') {
-    const paperSheen = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
-    paperSheen.addColorStop(0, palette.darkSurface ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.5)');
-    paperSheen.addColorStop(0.5, 'rgba(255,255,255,0)');
-    paperSheen.addColorStop(1, palette.darkSurface ? 'rgba(216,180,103,0.1)' : 'rgba(215,189,133,0.16)');
-    ctx.fillStyle = paperSheen;
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  }
-
-  drawPattern(ctx, design.backgroundPattern || (design.layout === 'CELESTIAL' ? 'CELESTIAL_STARS' : 'NONE'), palette.accent);
-
   if (background) {
     ctx.save();
-    ctx.globalAlpha = Math.max(0, Math.min(0.4, design.backgroundOpacity ?? 0.12));
+    ctx.globalAlpha = Math.max(0, Math.min(0.14, design.backgroundOpacity ?? 0.08));
     crop(ctx, background, 0, 0, WIDTH, HEIGHT);
     ctx.restore();
   }
 
-  // Frames
-  ctx.strokeStyle = palette.accent;
-  ctx.lineWidth = design.frame === 'ORNATE_KBACH' ? 2 : 1.5;
-  if (design.frame !== 'NONE') {
-    ctx.strokeRect(20, 20, 560, 860);
-    if (design.frame === 'DOUBLE' || design.frame === 'ORNATE_KBACH') {
-      ctx.strokeRect(27, 27, 546, 846);
-    }
-    if (design.frame === 'ORNATE_KBACH') {
-      ctx.save();
-      ctx.globalAlpha = 0.45;
-      ctx.setLineDash([6, 4]);
-      ctx.strokeRect(33, 33, 534, 834);
-      ctx.restore();
-    }
-  }
-
-  const resolvedCorner = design.cornerOrnament || (design.layout === 'FLORAL' ? 'FLORAL_VINE' : design.layout === 'APSARA' ? 'LOTUS' : design.layout === 'MINIMAL' ? 'NONE' : 'KBACH_CLASSIC');
-  drawCornerOrnaments(ctx, resolvedCorner, palette.accent);
-
-  if (design.layout === 'MINIMAL') {
-    ctx.fillStyle = palette.accent;
-    ctx.fillRect(42, 42, 4, 240);
-  } else if (design.layout === 'IVORY' || design.layout === 'APSARA') {
-    ctx.save();
-    ctx.strokeStyle = palette.accent;
-    ctx.globalAlpha = 0.65;
-    ctx.beginPath(); ctx.arc(300, 294, 30, 0, Math.PI * 2); ctx.stroke();
-    ctx.restore();
-  }
-
-  const names = [ticket.hostName, ticket.partnerName].filter(Boolean).join(' & ');
-  const showCeremony = design.showCeremonyLabel !== false;
-  const ceremonyText = (design.ceremonyLabel || design.header || '').trim();
-
+  // 2. Full-bleed upper photograph header with smooth photo-to-white vertical fade
+  const photoX = 1;
+  const photoY = 1;
+  const photoW = WIDTH - 2;
+  const photoH = 198;
   if (cover) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(42, 42, 516, 292, 16);
-    ctx.clip();
-    crop(ctx, cover, 42, 42, 516, 292, design.coverFocusX ?? 50, design.coverFocusY ?? 50, design.coverFit || 'COVER');
-    const shade = ctx.createLinearGradient(0, 42, 0, 334);
-    shade.addColorStop(0, 'rgba(12, 26, 22, 0.78)');
-    shade.addColorStop(0.32, 'rgba(12, 26, 22, 0.24)');
-    shade.addColorStop(1, 'rgba(12, 26, 22, 0.92)');
-    ctx.fillStyle = shade;
-    ctx.fillRect(42, 42, 516, 292);
-    ctx.restore();
-
-    ctx.strokeStyle = palette.accent;
-    ctx.lineWidth = 1.25;
-    ctx.beginPath();
-    ctx.roundRect(42, 42, 516, 292, 16);
-    ctx.stroke();
-
-    if (showCeremony) {
-      drawText(ctx, ceremonyText, 300, 82, { size: Math.round(16 * fontTierMul), maxLines: 2, width: 450, color: '#fff7e8', family: headingFamily });
-    }
-    drawText(ctx, names || ticket.title, 300, 238, { size: Math.round(24 * fontTierMul), width: 450, maxLines: 2, color: '#ffffff', family: headingFamily });
-    if (names) {
-      drawText(ctx, ticket.title, 300, 306, { size: 12, width: 450, maxLines: 1, color: '#f7ead2', family: bodyFamily });
-    }
+    crop(
+      ctx,
+      cover,
+      photoX,
+      photoY,
+      photoW,
+      photoH,
+      design.coverFocusX ?? 50,
+      design.coverFocusY ?? 36,
+      design.coverFit || 'COVER'
+    );
+    const fade = ctx.createLinearGradient(0, photoY + photoH - 86, 0, photoY + photoH + 2);
+    fade.addColorStop(0, 'rgba(255, 255, 255, 0)');
+    fade.addColorStop(0.55, 'rgba(255, 255, 255, 0.72)');
+    fade.addColorStop(0.92, 'rgba(255, 255, 255, 0.98)');
+    fade.addColorStop(1, '#ffffff');
+    ctx.fillStyle = fade;
+    ctx.fillRect(photoX, photoY + photoH - 86, photoW, 88);
   } else {
-    if (showCeremony) {
-      drawText(ctx, ceremonyText, 300, 78, { size: Math.round(17 * fontTierMul), maxLines: 2, color: palette.accent, family: headingFamily });
-    }
-    drawText(ctx, names || ticket.title, 300, 142, { size: Math.round(25 * fontTierMul), maxLines: 2, color: palette.primary, family: headingFamily });
-    if (names) {
-      drawText(ctx, ticket.title, 300, 214, { size: 14, maxLines: 2, color: palette.bodyInk, family: bodyFamily });
-    }
-    ctx.save();
-    ctx.strokeStyle = palette.accent;
-    ctx.globalAlpha = 0.6;
-    ctx.lineWidth = 0.9;
-    for (const radius of [31, 37]) {
-      ctx.beginPath(); ctx.arc(300, 294, radius, 0, Math.PI * 2); ctx.stroke();
-    }
-    ctx.restore();
-    drawText(ctx, 'គ', 300, 294, { family: 'Ticket Moul', size: 26, width: 56, maxLines: 1, color: palette.accent });
+    drawReferenceHeaderFallback(ctx, palette.paper, palette.accent, photoX, photoY, photoW, photoH);
   }
 
-  drawText(
-    ctx,
-    ticket.kind === 'GUEST' ? (english ? 'Reserved for' : 'ជូនចំពោះ') : (english ? 'General invitation' : 'សំបុត្រអញ្ជើញទូទៅ'),
-    300,
-    376,
-    { size: 13, maxLines: 1, color: palette.mutedInk, family: bodyFamily }
-  );
-  drawText(ctx, ticket.guestName || (english ? 'You and your family' : 'លោកអ្នក និងក្រុមគ្រួសារ'), 300, 418, {
-    size: Math.round(24 * fontTierMul),
+  // 3. Upper stub typography: Event/Couple headline -> Khmer date -> Khmer time -> EN date/time
+  const coupleNames = [ticket.hostName, ticket.partnerName].filter(Boolean).join(' & ');
+  const headline = coupleNames || ticket.title || (english ? 'Special Celebration' : 'កម្មវិធីសិរីមង្គល');
+  const headlineIsKhmer = /[\u1780-\u17FF]/.test(headline);
+  const headlineSize = headline.length > 26 ? 17 : headline.length > 16 ? 19.5 : 22;
+
+  drawText(ctx, headline, WIDTH / 2, 188, {
+    size: Math.round((headlineSize + 1) * fontTierMul),
+    width: 342,
     maxLines: 2,
-    family: headingFamily,
-    color: palette.primary,
-    lineHeight: 1.7,
+    lineHeight: 1.38,
+    family: headlineIsKhmer ? (isKhmerHeading ? FONTS.MOUL : FONTS.BATTAMBANG) : FONTS.PLAYFAIR,
+    weight: '800',
+    color: palette.goldTitle,
   });
 
-  ctx.save();
-  ctx.strokeStyle = palette.accent;
-  ctx.globalAlpha = 0.35;
-  ctx.lineWidth = 0.85;
-  ctx.beginPath(); ctx.moveTo(82, 486); ctx.lineTo(518, 486); ctx.stroke();
-  ctx.restore();
+  const khDate = formatKhmerDateLabel(ticket.eventDate);
+  const khTime = formatKhmerTimeLabel(ticket.eventTime);
+  const enLine = formatEnglishDateTimeLine(ticket.eventDate, ticket.eventTime);
 
   const showDate = design.showDate !== false;
-  const showVenue = design.showVenue !== false;
-  if (showDate) {
-    drawText(ctx, [ticket.eventDate, ticket.eventTime?.slice(0, 5)].filter(Boolean).join(' · '), 300, 518, {
-      size: Math.round(17 * fontTierMul),
+  if (showDate && khDate) {
+    drawText(ctx, khDate, WIDTH / 2, 226, {
+      size: Math.round(18 * fontTierMul),
+      width: 348,
       maxLines: 1,
-      color: palette.bodyInk,
-      family: bodyFamily,
+      family: FONTS.BATTAMBANG,
+      weight: '700',
+      color: palette.dateInk,
     });
   }
-  if (showVenue) {
-    drawText(ctx, ticket.venueName || '', 300, showDate ? 552 : 522, {
-      size: Math.round(14 * fontTierMul),
-      maxLines: 2,
+  if (showDate && khTime) {
+    drawText(ctx, khTime, WIDTH / 2, 256, {
+      size: Math.round(15 * fontTierMul),
+      width: 330,
+      maxLines: 1,
+      family: FONTS.KANTUMRUY,
+      weight: '600',
+      color: palette.goldTime,
+    });
+  }
+  if (showDate && enLine) {
+    drawText(ctx, enLine, WIDTH / 2, 283, {
+      size: Math.round(11.5 * fontTierMul),
+      width: 344,
+      maxLines: 1,
+      family: FONTS.KANTUMRUY,
+      weight: '500',
       color: palette.mutedInk,
-      family: bodyFamily,
     });
   }
 
-  const details = [
-    design.showTable !== false && ticket.tableName && `${english ? 'Table' : 'តុ'} ${ticket.tableName}`,
-    design.showTable !== false && ticket.seatNumber && `${english ? 'Seat' : 'កៅអី'} ${ticket.seatNumber}`,
-    design.showSeatCount !== false && ticket.seatCount && `${english ? 'Guests' : 'ភ្ញៀវ'} ${ticket.seatCount}`,
-    design.showGroup && ticket.group,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-  drawText(ctx, details, 300, 606, { size: 13, maxLines: 1, color: palette.primary, family: bodyFamily });
-
-  // Dashed tear line at stub boundary
+  // 4. Horizontal dashed perforation divider aligned notch-to-notch at y = 310
   ctx.save();
-  ctx.strokeStyle = palette.accent;
-  ctx.globalAlpha = 0.6;
-  ctx.lineWidth = 1;
-  ctx.setLineDash([4, 6]);
-  ctx.beginPath(); ctx.moveTo(32, 630); ctx.lineTo(568, 630); ctx.stroke();
+  ctx.strokeStyle = '#DCD5CC';
+  ctx.lineWidth = 1.25;
+  ctx.setLineDash([4, 5]);
+  ctx.beginPath();
+  ctx.moveTo(18, REF_NOTCH_Y);
+  ctx.lineTo(WIDTH - 18, REF_NOTCH_Y);
+  ctx.stroke();
   ctx.restore();
 
-  const pad = 12;
-  const boxSize = qrSizePx + pad * 2;
-  const qrY = 640 + Math.max(0, Math.round((204 - boxSize) / 2));
-  const qrX = qrPosition === 'LEFT' ? 54 : qrPosition === 'RIGHT' ? WIDTH - 54 - boxSize : Math.round((WIDTH - boxSize) / 2);
+  // 5. Lower pass stub: Formal greeting -> Prominent Gold Guest Name -> Centered QR & brackets -> Footer
+  const salutation =
+    ticket.kind === 'GUEST'
+      ? english
+        ? 'Cordially Invited'
+        : 'សូមគោរពអញ្ជើញ'
+      : english
+        ? 'Official Event Invitation'
+        : 'សំបុត្រអញ្ជើញទូទៅ';
+
+  drawText(ctx, salutation, WIDTH / 2, 338, {
+    size: Math.round(12.5 * fontTierMul),
+    width: 310,
+    maxLines: 1,
+    family: english ? FONTS.CORMORANT : FONTS.KANTUMRUY,
+    weight: '500',
+    color: palette.footerInk,
+  });
+
+  const displayGuestName =
+    ticket.guestName || (english ? 'Honored Guest & Family' : 'ភ្ញៀវកិត្តិយស និងក្រុមគ្រួសារ');
+  const guestHasKhmer = /[\u1780-\u17FF]/.test(displayGuestName);
+  drawText(ctx, displayGuestName, WIDTH / 2, 371, {
+    size: Math.round((displayGuestName.length > 22 ? 19 : 23.5) * fontTierMul),
+    width: 336,
+    maxLines: 2,
+    lineHeight: 1.42,
+    family: guestHasKhmer ? FONTS.BATTAMBANG : FONTS.PLAYFAIR,
+    weight: '800',
+    color: palette.goldTitle,
+  });
+
+  // 6. Centered QR symbol (168x168 image including native PNG quiet zone) inside 192x192 bracket frame
+  const bracketFrameSize = 192;
+  const qrSize = 168;
+  const bracketX = (WIDTH - bracketFrameSize) / 2; // 99.5
+  const bracketY = 398;
+  const qrX = bracketX + (bracketFrameSize - qrSize) / 2;
+  const qrY = bracketY + (bracketFrameSize - qrSize) / 2;
 
   ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.roundRect(qrX, qrY, boxSize, boxSize, 12);
-  ctx.fill();
+  ctx.fillRect(bracketX + 2, bracketY + 2, bracketFrameSize - 4, bracketFrameSize - 4);
+
   if (qr) {
     ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(qr, qrX + pad, qrY + pad, qrSizePx, qrSizePx);
+    ctx.drawImage(qr, qrX, qrY, qrSize, qrSize);
+    ctx.imageSmoothingEnabled = true;
   }
 
-  if (qrPosition === 'LEFT' || qrPosition === 'RIGHT') {
-    const infoX = qrPosition === 'LEFT' ? qrX + boxSize + 140 : 185;
-    drawText(ctx, english ? 'CHECK-IN PASS' : 'ប័ណ្ណស្កេនចូលពិធី', infoX, 712, {
-      size: 13,
-      width: 245,
-      maxLines: 1,
-      color: palette.accent,
-      family: bodyFamily,
-    });
-    drawText(ctx, design.footer || (english ? 'Present this code at entrance' : 'បង្ហាញ QR នេះនៅច្រកចូល'), infoX, 748, {
-      size: 12,
-      width: 245,
-      maxLines: 3,
-      color: palette.mutedInk,
-      family: bodyFamily,
-    });
-  } else {
-    drawText(ctx, design.footer || (english ? 'Present this code at the entrance' : 'សូមបង្ហាញកូដនេះនៅច្រកចូល'), 300, 855, {
-      size: 11,
-      width: 490,
-      maxLines: 2,
-      lineHeight: 1.5,
-      color: palette.mutedInk,
-      family: bodyFamily,
-    });
-  }
+  drawReferenceQrBrackets(ctx, bracketX, bracketY, bracketFrameSize, palette.goldBracket);
 
-  drawText(ctx, 'គូព្រេង · Koupreng', 300, 884, { size: 9, maxLines: 1, color: palette.accent, family: bodyFamily });
+  // 7. Subtle two-line footer directly below QR
+  const footerInstruction =
+    ticket.kind === 'GUEST'
+      ? english
+        ? 'Scan to open invitation & send wishes'
+        : 'ស្កេន ដើម្បីបើកធៀប និងកត់ចំណងដៃ'
+      : english
+        ? 'Scan to open the event invitation'
+        : 'ស្កេន ដើម្បីបើកធៀបអញ្ជើញកម្មវិធី';
+
+  drawText(ctx, footerInstruction, WIDTH / 2, 608, {
+    size: 11.2,
+    width: 340,
+    maxLines: 1,
+    family: FONTS.KANTUMRUY,
+    weight: '500',
+    color: palette.footerInk,
+  });
+
+  const rawPlan = ticket.planLabel || ticket.planName || ticket.watermarkBrandName || null;
+  const brandingText = rawPlan
+    ? /^crafted|^រចនា/i.test(rawPlan)
+      ? rawPlan
+      : english
+        ? `Crafted digitally with ${rawPlan}`
+        : `រចនាធៀបឌីជីថលដោយ ${rawPlan}`
+    : english
+      ? 'Crafted digitally by Koupreng'
+      : 'រចនាធៀបឌីជីថលដោយ Koupreng';
+
+  drawText(ctx, brandingText, WIDTH / 2, 635, {
+    size: 10.6,
+    width: 332,
+    maxLines: 1,
+    family: FONTS.KANTUMRUY,
+    weight: '500',
+    color: palette.footerInk,
+  });
+
   ctx.restore();
+
+  // 8. Continuous thin champagne-gold outer stroke hugging rounded corners AND semicircular notches
+  if (design.frame !== 'NONE') {
+    ctx.save();
+    traceTicketSilhouettePath(ctx, {
+      inset: 0.75,
+      width: WIDTH,
+      height: HEIGHT,
+      radius: REF_CORNER_RADIUS,
+      notchY: REF_NOTCH_Y,
+      notchRadius: REF_NOTCH_RADIUS,
+    });
+    ctx.strokeStyle = palette.borderStroke;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+  }
 
   canvas.width = target.width;
   canvas.height = target.height;

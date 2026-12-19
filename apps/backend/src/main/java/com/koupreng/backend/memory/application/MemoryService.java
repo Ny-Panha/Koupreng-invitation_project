@@ -84,7 +84,7 @@ public class MemoryService {
     public Map<String, Object> listOwnerMemories(Authentication auth, Long invitationId, int page, int size) {
         invitationService.requireEventPermission(auth, invitationId, Permission.VIEW_EVENT);
         int boundedSize = Math.max(1, Math.min(60, size));
-        Page<EventMemory> result = memoryRepository.findByInvitationIdAndModerationStatusNotOrderByCreatedAtDesc(
+        Page<EventMemory> result = memoryRepository.findByInvitationIdAndModerationStatusNotOrderByDisplayOrderAscCreatedAtDescIdDesc(
                 invitationId, MemoryModerationStatus.REMOVED, PageRequest.of(Math.max(0, page), boundedSize)
         );
         return pagePayload(result, item -> toOwnerResponse(invitationId, item));
@@ -130,6 +130,16 @@ public class MemoryService {
         auditLogService.logSystemEvent("MEMORY_MODERATED", "EVENT_MEMORY", memoryId,
                 "Moderation updated", Map.of("invitationId", invitationId, "status", request.status().name(), "actorId", actor.getId()));
         return toOwnerResponse(invitationId, saved);
+    }
+
+    @Transactional
+    public void updateMetadata(Authentication auth, Long invitationId, Long memoryId, MemoryMetadataRequest request) {
+        invitationService.requireEventPermission(auth, invitationId, Permission.MANAGE_INVITATION);
+        int changed = memoryRepository.updateMetadata(invitationId, memoryId,
+                trimLimit(request.albumName(), 120), trimLimit(request.caption(), 500),
+                request.displayOrder() == null ? 1_000_001 : request.displayOrder(), Instant.now(),
+                MemoryModerationStatus.REMOVED);
+        if (changed == 0) throw new ApiException(HttpStatus.NOT_FOUND, "Memory not found");
     }
 
     @Transactional
@@ -219,7 +229,7 @@ public class MemoryService {
         }
         UserInvitation event = config.getInvitation();
         int boundedSize = Math.max(1, Math.min(40, size));
-        Page<EventMemory> result = memoryRepository.findByInvitationIdAndModerationStatusOrderByCreatedAtDesc(
+        Page<EventMemory> result = memoryRepository.findByInvitationIdAndModerationStatusOrderByDisplayOrderAscCreatedAtDescIdDesc(
                 event.getId(), MemoryModerationStatus.APPROVED, PageRequest.of(Math.max(0, page), boundedSize)
         );
         return pagePayload(result, item -> toPublicResponse(slug, welcomeToken, item));
@@ -238,6 +248,37 @@ public class MemoryService {
             throw new ApiException(HttpStatus.NOT_FOUND, "Memory not found");
         }
         return new MemoryContent(storageService.readPrivate(memory.getStorageKey(), memory.getMimeType()), memory.getMimeType());
+    }
+
+    public record InvitationMemory(Long id, String albumName, String caption) {}
+
+    @Transactional(readOnly = true)
+    public Map<String, Object> listInvitationMemories(String slug, String token, String accessToken,
+                                                     int page, int size, String clientIp) {
+        rateLimitService.check("invitation-memories-list:" + slug + ":" + safeIp(clientIp), 60, Duration.ofMinutes(1));
+        UserInvitation event = requireInvitationMemories(slug, token, accessToken);
+        int boundedSize = Math.max(1, Math.min(48, size));
+        Page<EventMemory> result = memoryRepository.findByInvitationIdAndModerationStatusOrderByDisplayOrderAscCreatedAtDescIdDesc(
+                event.getId(), MemoryModerationStatus.APPROVED, PageRequest.of(Math.max(0, page), boundedSize));
+        return Map.of("items", result.map(item -> new InvitationMemory(item.getId(), item.getAlbumName(), item.getCaption())).getContent(),
+                "totalPages", result.getTotalPages());
+    }
+
+    @Transactional(readOnly = true)
+    public MemoryContent readInvitationMemory(String slug, String token, String accessToken, Long memoryId, String clientIp) {
+        rateLimitService.check("invitation-memories-read:" + slug + ":" + safeIp(clientIp), 180, Duration.ofMinutes(1));
+        UserInvitation event = requireInvitationMemories(slug, token, accessToken);
+        EventMemory memory = memoryRepository.findByIdAndInvitationId(memoryId, event.getId())
+                .filter(item -> item.getModerationStatus() == MemoryModerationStatus.APPROVED)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Memory not found"));
+        return new MemoryContent(storageService.readPrivate(memory.getStorageKey(), memory.getMimeType()), memory.getMimeType());
+    }
+
+    private UserInvitation requireInvitationMemories(String slug, String token, String accessToken) {
+        UserInvitation event = invitationService.requirePublicInvitationForView(slug, token, accessToken);
+        if (!welcomeHubService.allowsInvitationMemories(event))
+            throw new ApiException(HttpStatus.NOT_FOUND, "Memory not found");
+        return event;
     }
 
     @Transactional
@@ -266,7 +307,7 @@ public class MemoryService {
         );
         return uploaded.stream().map(m -> new MemoryResponse(
                 m.id(), m.uploaderRole(), m.uploaderName(), m.albumName(), m.caption(),
-                m.mimeType(), m.fileSize(), m.width(), m.height(), m.moderationStatus(), null, m.createdAt()
+                m.mimeType(), m.fileSize(), m.width(), m.height(), m.moderationStatus(), null, m.displayOrder(), m.createdAt()
         )).toList();
     }
 
@@ -275,17 +316,18 @@ public class MemoryService {
         rateLimitService.check("photographer-portal:" + slug + ":" + safeIp(clientIp), 40, Duration.ofMinutes(1));
         EventPhotographerPass pass = requireActivePhotographerPass(slug, passToken);
         UserInvitation event = pass.getInvitation();
-        List<MemoryResponse> items = memoryRepository.findByInvitationIdAndModerationStatusNotOrderByCreatedAtDesc(
+        List<MemoryResponse> items = memoryRepository.findByInvitationIdAndModerationStatusNotOrderByDisplayOrderAscCreatedAtDescIdDesc(
                         event.getId(), MemoryModerationStatus.REMOVED, PageRequest.of(0, 60))
                 .getContent()
                 .stream()
-                .filter(m -> m.getUploaderRole() == MemoryUploaderRole.PHOTOGRAPHER || m.getModerationStatus() == MemoryModerationStatus.APPROVED)
+                .filter(this::isPhotographerVisible)
                 .map(m -> toPhotographerResponse(slug, passToken, m))
                 .toList();
         return Map.of(
                 "slug", event.getSlug(),
                 "title", event.getTitle() == null ? "" : event.getTitle(),
                 "passLabel", pass.getLabel(),
+                "autoApprove", autoApprovePhotographerUploads(event),
                 "items", items
         );
     }
@@ -302,8 +344,7 @@ public class MemoryService {
         rateLimitService.check("photographer-upload:" + slug + ":" + safeIp(clientIp), 60, Duration.ofMinutes(5));
         EventPhotographerPass pass = requireActivePhotographerPass(slug, passToken);
         UserInvitation event = pass.getInvitation();
-        EventWelcomeQr config = welcomeHubService.getConfigOptional(event);
-        MemoryModerationStatus initialStatus = (config == null || config.isAutoApprovePhotographer())
+        MemoryModerationStatus initialStatus = autoApprovePhotographerUploads(event)
                 ? MemoryModerationStatus.APPROVED
                 : MemoryModerationStatus.PENDING;
         List<MemoryResponse> saved = saveUploads(
@@ -320,8 +361,13 @@ public class MemoryService {
                 m.id(), m.uploaderRole(), m.uploaderName(), m.albumName(), m.caption(),
                 m.mimeType(), m.fileSize(), m.width(), m.height(), m.moderationStatus(),
                 "/api/v1/public/photographer/" + encode(slug) + "/memories/" + m.id() + "/content?access=" + encode(passToken),
-                m.createdAt()
+                m.displayOrder(), m.createdAt()
         )).toList();
+    }
+
+    private boolean autoApprovePhotographerUploads(UserInvitation event) {
+        EventWelcomeQr config = welcomeHubService.getConfigOptional(event);
+        return config == null || config.isAutoApprovePhotographer();
     }
 
     @Transactional(readOnly = true)
@@ -330,10 +376,16 @@ public class MemoryService {
         EventPhotographerPass pass = requireActivePhotographerPass(slug, passToken);
         EventMemory memory = memoryRepository.findByIdAndInvitationId(memoryId, pass.getInvitation().getId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Memory not found"));
-        if (memory.getModerationStatus() == MemoryModerationStatus.REMOVED) {
+        if (!isPhotographerVisible(memory)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "Memory not found");
         }
         return new MemoryContent(storageService.readPrivate(memory.getStorageKey(), memory.getMimeType()), memory.getMimeType());
+    }
+
+    private boolean isPhotographerVisible(EventMemory memory) {
+        var status = memory.getModerationStatus();
+        return status == MemoryModerationStatus.APPROVED
+                || (status != MemoryModerationStatus.REMOVED && memory.getUploaderRole() == MemoryUploaderRole.PHOTOGRAPHER);
     }
 
     private EventPhotographerPass requireActivePhotographerPass(String slug, String rawToken) {
@@ -449,6 +501,7 @@ public class MemoryService {
                 item.getHeight(),
                 item.getModerationStatus().name(),
                 "/api/v1/invitations/" + invitationId + "/memories/" + item.getId() + "/content",
+                item.getDisplayOrder(),
                 item.getCreatedAt()
         );
     }
@@ -457,7 +510,7 @@ public class MemoryService {
         return new MemoryResponse(
                 item.getId(),
                 item.getUploaderRole().name(),
-                item.getUploaderName(),
+                null,
                 item.getAlbumName(),
                 item.getCaption(),
                 item.getMimeType(),
@@ -466,6 +519,7 @@ public class MemoryService {
                 item.getHeight(),
                 item.getModerationStatus().name(),
                 "/api/v1/public/welcome/" + encode(slug) + "/memories/" + item.getId() + "/content?w=" + encode(welcomeToken),
+                item.getDisplayOrder(),
                 item.getCreatedAt()
         );
     }
@@ -483,6 +537,7 @@ public class MemoryService {
                 item.getHeight(),
                 item.getModerationStatus().name(),
                 "/api/v1/public/photographer/" + encode(slug) + "/memories/" + item.getId() + "/content?access=" + encode(passToken),
+                item.getDisplayOrder(),
                 item.getCreatedAt()
         );
     }

@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { MotionConfig } from "framer-motion";
 import "@/shared/navigation/unsavedHistoryGuard";
-import { BrowserRouter as Router } from "react-router-dom";
+import { BrowserRouter as Router, useLocation } from "react-router-dom";
 import AppRouter from "./router";
 import ScrollToTop from "./ScrollToTop";
 import { AuthProvider, QueryProvider, ThemeProvider } from "./providers";
@@ -14,14 +15,31 @@ import {
   initTelegramWebApp,
   TELEGRAM_WEB_APP_READY_EVENT,
 } from "../shared/telegram/telegramWebApp";
-import { templateCatalogService } from "../features/templates/api/templateCatalogApi";
-import { registerDynamicTemplates } from "../features/templates/data/templatesData";
+import { isAuthScreen } from "../features/auth/model/authScreenPaths";
 import { useLanguageStore } from "../stores/useLanguageStore";
 
-/**
- * App — root component.
- * No more Context providers needed — auth/theme are Zustand stores now.
- */
+function TemplateCatalogBootstrap() {
+  const { pathname, search } = useLocation();
+  const started = useRef(false);
+
+  useEffect(() => {
+    if (started.current || isAuthScreen(pathname) || new URLSearchParams(search).has("embed")) return;
+    started.current = true;
+
+    void import("../features/templates/api/templateCatalogApi")
+      .then(({ templateCatalogService }) => templateCatalogService.list())
+      .then(async (items) => {
+        const active = items.filter((item) => String(item.status || "ACTIVE").toUpperCase() === "ACTIVE");
+        if (!active.length) return;
+        const { registerDynamicTemplates } = await import("../features/templates/data/templatesData");
+        registerDynamicTemplates(active);
+      })
+      .catch(() => { started.current = false; });
+  }, [pathname, search]);
+
+  return null;
+}
+
 function App() {
   const lang = useLanguageStore(state => state.lang);
   useEffect(() => {
@@ -31,40 +49,32 @@ function App() {
     if (window.location.pathname === '/telegram') return;
     initTelegramWebApp();
     window.addEventListener(TELEGRAM_WEB_APP_READY_EVENT, initTelegramWebApp);
-    const isEmbed = new URLSearchParams(window.location.search).has("embed");
-    if (!isEmbed) {
-      templateCatalogService.list()
-        .then((items) => {
-          if (Array.isArray(items) && items.length > 0) {
-            const activeTemplates = items.filter((item) => String(item.status || "ACTIVE").toUpperCase() === "ACTIVE");
-            registerDynamicTemplates(activeTemplates);
-          }
-        })
-        .catch(() => {});
-    }
     return () => window.removeEventListener(TELEGRAM_WEB_APP_READY_EVENT, initTelegramWebApp);
   }, []);
   if (window.location.pathname === '/telegram') return <Router><AppRouter /></Router>;
   return (
-    <AuthProvider>
-      <QueryProvider>
-        <ThemeProvider>
-          <Router>
-            <EntitlementProvider>
-            <RouteFontLoader />
-            <ScrollToTop />
-            <div className="app-container">
-              <AppRouter />
-            </div>
-            <ToastContainer />
-            <FeedbackHost />
-            <PwaStatusHost />
-            <SupportWidget />
-            </EntitlementProvider>
-          </Router>
-        </ThemeProvider>
-      </QueryProvider>
-    </AuthProvider>
+    <MotionConfig reducedMotion="user">
+      <AuthProvider>
+        <QueryProvider>
+          <ThemeProvider>
+            <Router>
+              <EntitlementProvider>
+              <TemplateCatalogBootstrap />
+              <RouteFontLoader />
+              <ScrollToTop />
+              <div className="app-container">
+                <AppRouter />
+              </div>
+              <ToastContainer />
+              <FeedbackHost />
+              <PwaStatusHost />
+              <SupportWidget />
+              </EntitlementProvider>
+            </Router>
+          </ThemeProvider>
+        </QueryProvider>
+      </AuthProvider>
+    </MotionConfig>
   );
 }
 

@@ -15,6 +15,22 @@ import {
     publicInvitationToDraft,
 } from "./invitationDraftAdapter";
 
+it('keeps the Matcha album selection separate from uploaded film posters and printed maps', () => {
+    const photo = '/uploads/portrait.webp';
+    const poster = '/uploads/film-poster.webp';
+    const map = '/uploads/printed-map.webp';
+    const invitation = {
+        creativeDocument: { schemaVersion: 1, rendererMode: 'creative', theme: {},
+            opening: { enabled: true, style: 'matcha-silk', duration: 4000 },
+            components: [{ id: 'gallery', type: 'GALLERY', props: {} }] },
+        contentJson: JSON.stringify({ gallery: [{ src: photo }], sketchMapImage: map }),
+    };
+    const media = { galleryImages: [photo, poster, map].map((fileUrl, index) => ({ id: index + 1, fileUrl })) };
+    expect(publicInvitationToDraft(invitation, media).gallery.map(item => item.preview)).toEqual([photo]);
+    invitation.contentJson = JSON.stringify({ gallery: [{ src: photo }, { src: poster }], sketchMapImage: map });
+    expect(publicInvitationToDraft(invitation, media).gallery.map(item => item.preview)).toEqual([photo, poster]);
+});
+
 function draft() {
     return {
         id: "draft-1",

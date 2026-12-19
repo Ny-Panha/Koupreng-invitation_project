@@ -119,21 +119,21 @@ export function DatePicker({
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className={`h-8 w-full rounded-lg border bg-zinc-950 px-2.5 text-xs outline-none transition-all flex items-center justify-between gap-1.5 cursor-pointer select-none text-left ${
+        className={`h-8 w-full rounded-lg border bg-[var(--ka-surface)] px-2.5 text-xs outline-none transition-all flex items-center justify-between gap-1.5 cursor-pointer select-none text-left ${
           open
-            ? "border-amber-500 ring-1 ring-amber-500/30 text-zinc-100"
-            : "border-zinc-800 hover:border-zinc-700 text-zinc-200"
+            ? "border-[var(--ka-primary)] ring-2 ring-[var(--ka-focus)]/25 text-[var(--ka-text)]"
+            : "border-[var(--ka-border)] hover:border-[var(--ka-border-strong)] text-[var(--ka-text)]"
         } ${className}`}
       >
         <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
-          <Calendar className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-          <span className={`truncate text-xs ${displayLabel ? "text-zinc-100 font-medium" : "text-zinc-500"}`}>
+          <Calendar className="w-3.5 h-3.5 text-[var(--ka-primary)] shrink-0" />
+          <span className={`truncate text-xs ${displayLabel ? "text-[var(--ka-text)] font-medium" : "text-[var(--ka-text-muted)]"}`}>
             {displayLabel || placeholder}
           </span>
         </div>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-zinc-400 shrink-0 transition-transform duration-200 ${
-            open ? "rotate-180 text-amber-400" : ""
+          className={`w-3.5 h-3.5 text-[var(--ka-text-muted)] shrink-0 transition-transform duration-200 ${
+            open ? "rotate-180 text-[var(--ka-primary)]" : ""
           }`}
         />
       </button>
@@ -143,24 +143,24 @@ export function DatePicker({
         <div
           role="dialog"
           aria-label="Calendar picker"
-          className="absolute left-0 top-full mt-1.5 z-50 w-72 rounded-xl border border-zinc-800 bg-zinc-950 p-3 shadow-2xl shadow-black/90 ring-1 ring-white/10 animate-in fade-in zoom-in-95 duration-150"
+          className="absolute left-0 top-full mt-1.5 z-50 w-72 rounded-xl border border-[var(--ka-border)] bg-[var(--ka-surface)] text-[var(--ka-text)] p-3 shadow-[var(--ui-shadow-overlay)] animate-in fade-in zoom-in-95 duration-150"
         >
           {/* Header Navigation */}
-          <div className="flex items-center justify-between pb-2 mb-2 border-b border-zinc-800/80">
+          <div className="flex items-center justify-between pb-2 mb-2 border-b border-[var(--ka-border)]">
             <button
               type="button"
               onClick={prevMonth}
-              className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900/80 text-zinc-400 hover:bg-zinc-800 hover:text-amber-400 transition-colors cursor-pointer"
+              className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--ka-border)] bg-[var(--ka-subtle)] text-[var(--ka-text-muted)] hover:bg-[var(--ka-hover)] hover:text-[var(--ka-primary)] transition-colors cursor-pointer"
               title="ខែមុន"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
 
             <div className="text-center">
-              <span className="text-xs font-bold text-amber-400 tracking-wide">
+              <span className="text-xs font-bold text-[var(--ka-primary)] tracking-wide">
                 {KHMER_MONTHS[viewMonth]}
               </span>
-              <span className="text-xs font-semibold text-zinc-300 ml-1.5">
+              <span className="text-xs font-semibold text-[var(--ka-text)] ml-1.5">
                 {toKhmerNum(viewYear)} ({viewYear})
               </span>
             </div>
@@ -168,7 +168,7 @@ export function DatePicker({
             <button
               type="button"
               onClick={nextMonth}
-              className="flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900/80 text-zinc-400 hover:bg-zinc-800 hover:text-amber-400 transition-colors cursor-pointer"
+              className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--ka-border)] bg-[var(--ka-subtle)] text-[var(--ka-text-muted)] hover:bg-[var(--ka-hover)] hover:text-[var(--ka-primary)] transition-colors cursor-pointer"
               title="ខែបន្ទាប់"
             >
               <ChevronRight className="w-4 h-4" />
@@ -181,7 +181,7 @@ export function DatePicker({
               <span
                 key={dayName}
                 className={`text-[10px] font-semibold py-0.5 ${
-                  idx === 0 ? "text-rose-400/90" : idx === 6 ? "text-amber-400/90" : "text-zinc-500"
+                  idx === 0 ? "text-[var(--ka-danger)]" : idx === 6 ? "text-[var(--ka-accent)]" : "text-[var(--ka-text-muted)]"
                 }`}
               >
                 {dayName}
@@ -208,17 +208,17 @@ export function DatePicker({
                   onClick={() => handleSelectDay(day)}
                   className={`h-7 w-7 rounded-lg text-xs font-medium flex items-center justify-center transition-all cursor-pointer relative ${
                     selected
-                      ? "bg-amber-500 text-zinc-950 font-bold shadow-md shadow-amber-500/30 scale-105"
+                      ? "bg-[var(--ka-primary)] text-[var(--ka-on-primary)] font-bold shadow-sm"
                       : currentDay
-                      ? "border border-amber-500/50 bg-amber-500/10 text-amber-300 font-semibold hover:bg-amber-500/20"
-                      : "text-zinc-300 hover:bg-zinc-800/90 hover:text-amber-300"
+                      ? "border border-[var(--ka-primary)] bg-[var(--ka-primary-soft)] text-[var(--ka-primary)] font-semibold hover:bg-[var(--ka-hover)]"
+                      : "text-[var(--ka-text)] hover:bg-[var(--ka-hover)] hover:text-[var(--ka-primary)]"
                   }`}
                 >
                   {toKhmerNum(day)}
                   {selected && (
                     <span className="absolute -top-0.5 -right-0.5 flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-400"></span>
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--ka-accent)] opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--ka-accent)]"></span>
                     </span>
                   )}
                 </button>
@@ -227,18 +227,18 @@ export function DatePicker({
           </div>
 
           {/* Quick Actions Footer */}
-          <div className="mt-3 pt-2 border-t border-zinc-800/80 flex items-center justify-between text-xs">
+          <div className="mt-3 pt-2 border-t border-[var(--ka-border)] flex items-center justify-between text-xs">
             <button
               type="button"
               onClick={handleSelectToday}
-              className="text-[11px] font-medium text-amber-400 hover:text-amber-300 transition-colors cursor-pointer px-2 py-1 rounded hover:bg-amber-500/10"
+              className="text-[11px] font-medium text-[var(--ka-primary)] hover:opacity-85 transition-colors cursor-pointer px-2 py-1 rounded hover:bg-[var(--ka-primary-soft)]"
             >
               🗓️ ថ្ងៃនេះ
             </button>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="text-[11px] font-medium text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer px-2 py-1 rounded hover:bg-zinc-800/60"
+              className="text-[11px] font-medium text-[var(--ka-text-muted)] hover:text-[var(--ka-text)] transition-colors cursor-pointer px-2 py-1 rounded hover:bg-[var(--ka-hover)]"
             >
               បោះបង់
             </button>

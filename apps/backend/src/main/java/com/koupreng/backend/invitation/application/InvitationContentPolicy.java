@@ -162,7 +162,8 @@ final class InvitationContentPolicy {
                 text(row, 100, "id", "dayId", "time", "startTime", "endTime", "period");
                 text(row, 500, "title", "titleKm", "titleEn", "dayTitle");
                 flag(row, "enabled");
-                option(row, "iconKey", Set.of("calendar", "gathering", "blessing", "offering", "meal", "reception", "none"));
+                option(row, "iconKey", Set.of("calendar", "gathering", "blessing", "offering", "meal", "reception", "none",
+                        "areca", "procession", "rings", "hair", "union"));
                 if (row.hasNonNull("dayId") && !dayIds.contains(row.path("dayId").asText())) throw new IllegalArgumentException();
             }
         } catch (RuntimeException e) {
@@ -184,6 +185,7 @@ final class InvitationContentPolicy {
             text(item, 200, "nameKm", "nameEn");
             text(item, 500, "descriptionKm", "descriptionEn", "imageUrl");
             flag(item, "enabled");
+            option(item, "day", Set.of("day1", "day2", "all"));
             String iconKey = item.path("iconKey").asText("");
             if (!iconKey.isBlank() && !iconKey.matches("^[a-z0-9_-]{1,60}$")) throw new IllegalArgumentException();
             var tags = item.get("dietaryTags");

@@ -2133,5 +2133,322 @@
     white-space: nowrap;
 }
 
+/* ==========================================================================
+   Pocket Atelier Dark Mode — Plan Essential Editor Chrome
+   (Preserves inner phone frame & template preview artwork untouched)
+   ========================================================================== */
+:root[data-color-mode="dark"] .pe-editor-root,
+:root.dark .pe-editor-root {
+    background-color: var(--ui-theme-canvas, #090909);
+    color: var(--ui-theme-ink, #fafafa);
+}
+
+:root[data-color-mode="dark"] :is(
+    .pe-sub-header-banner,
+    .pe-editor-column,
+    .pe-editor-header-bar,
+    .pe-lang-sub-banner,
+    .pe-section-card,
+    .pe-template-selector-card,
+    .pe-clean-upload-card,
+    .pe-clean-dropzone,
+    .pe-gallery-item-card,
+    .pe-sim-gate-switcher,
+    .pe-gate-switcher,
+    .pe-modal-card.pe-tpl-modal-card,
+    .pe-modal-toolbar,
+    .pe-tpl-card-modal,
+    .pe-mobile-preview-drawer-header,
+    .pe-save-modal-card
+),
+:root.dark :is(
+    .pe-sub-header-banner,
+    .pe-editor-column,
+    .pe-editor-header-bar,
+    .pe-lang-sub-banner,
+    .pe-section-card,
+    .pe-template-selector-card,
+    .pe-clean-upload-card,
+    .pe-clean-dropzone,
+    .pe-gallery-item-card,
+    .pe-sim-gate-switcher,
+    .pe-gate-switcher,
+    .pe-modal-card.pe-tpl-modal-card,
+    .pe-modal-toolbar,
+    .pe-tpl-card-modal,
+    .pe-mobile-preview-drawer-header,
+    .pe-save-modal-card
+) {
+    background: var(--ui-theme-surface, #141414);
+    border-color: var(--ui-theme-border, #303030);
+    color: var(--ui-theme-ink, #fafafa);
+}
+
+:root[data-color-mode="dark"] :is(
+    .pe-btn-back,
+    .pe-template-tag,
+    .pe-btn-expand-editor,
+    .pe-btn-outline,
+    .pe-divider-toggle-btn,
+    .pe-editor-header-icon-btn,
+    .pe-lang-switch-pills,
+    .pe-sec-icon-badge,
+    .pe-switch-row,
+    .pe-clean-preview-box,
+    .pe-btn-upload-action,
+    .pe-btn-restore-action,
+    .pe-audio-clean-box,
+    .pe-live-badge,
+    .pe-preview-tag,
+    .pe-btn-change-template-main,
+    .pe-gate-btn,
+    .pe-color-palette-chip,
+    .pe-modal-header,
+    .pe-filter-pill,
+    .pe-tpl-grid-scroll,
+    .pe-btn-select-tpl,
+    .pe-mobile-preview-drawer,
+    .pe-mobile-preview-close-btn
+),
+:root.dark :is(
+    .pe-btn-back,
+    .pe-template-tag,
+    .pe-btn-expand-editor,
+    .pe-btn-outline,
+    .pe-divider-toggle-btn,
+    .pe-editor-header-icon-btn,
+    .pe-lang-switch-pills,
+    .pe-sec-icon-badge,
+    .pe-switch-row,
+    .pe-clean-preview-box,
+    .pe-btn-upload-action,
+    .pe-btn-restore-action,
+    .pe-audio-clean-box,
+    .pe-live-badge,
+    .pe-preview-tag,
+    .pe-btn-change-template-main,
+    .pe-gate-btn,
+    .pe-color-palette-chip,
+    .pe-modal-header,
+    .pe-filter-pill,
+    .pe-tpl-grid-scroll,
+    .pe-btn-select-tpl,
+    .pe-mobile-preview-drawer,
+    .pe-mobile-preview-close-btn
+) {
+    background: var(--ui-theme-subtle, #1c1c1c);
+    border-color: var(--ui-theme-border, #303030);
+    color: var(--ui-theme-ink, #fafafa);
+}
+
+:root[data-color-mode="dark"] :is(
+    .pe-btn-back,
+    .pe-btn-expand-editor,
+    .pe-btn-outline,
+    .pe-divider-toggle-btn,
+    .pe-editor-header-icon-btn,
+    .pe-btn-upload-action,
+    .pe-btn-restore-action,
+    .pe-btn-change-template-main,
+    .pe-gate-btn,
+    .pe-color-palette-chip,
+    .pe-filter-pill,
+    .pe-mobile-preview-close-btn,
+    .pe-modal-close-btn
+):hover,
+:root.dark :is(
+    .pe-btn-back,
+    .pe-btn-expand-editor,
+    .pe-btn-outline,
+    .pe-divider-toggle-btn,
+    .pe-editor-header-icon-btn,
+    .pe-btn-upload-action,
+    .pe-btn-restore-action,
+    .pe-btn-change-template-main,
+    .pe-gate-btn,
+    .pe-color-palette-chip,
+    .pe-filter-pill,
+    .pe-mobile-preview-close-btn,
+    .pe-modal-close-btn
+):hover {
+    background: var(--ui-theme-hover, #262626);
+    border-color: var(--ui-theme-gold, #d8b875);
+    color: var(--ui-theme-ink, #fafafa);
+}
+
+:root[data-color-mode="dark"] :is(.pe-form-input, .pe-form-select, .pe-form-textarea, .pe-select, .pe-input, .pe-textarea, .pe-modal-search-input),
+:root.dark :is(.pe-form-input, .pe-form-select, .pe-form-textarea, .pe-select, .pe-input, .pe-textarea, .pe-modal-search-input) {
+    background: var(--ui-theme-subtle, #1c1c1c);
+    border-color: var(--ui-theme-control-border, #8a8a8a);
+    color: var(--ui-theme-ink, #fafafa);
+}
+
+:root[data-color-mode="dark"] :is(.pe-form-input, .pe-form-select, .pe-form-textarea, .pe-select, .pe-input, .pe-textarea, .pe-modal-search-input):focus,
+:root.dark :is(.pe-form-input, .pe-form-select, .pe-form-textarea, .pe-select, .pe-input, .pe-textarea, .pe-modal-search-input):focus {
+    background: var(--ui-theme-surface, #141414);
+    border-color: var(--ui-theme-focus, #f0cf8b);
+    box-shadow: var(--ui-theme-ring-soft, 0 0 0 3px rgb(240 207 139 / 22%));
+}
+
+:root[data-color-mode="dark"] :is(.pe-form-input, .pe-form-textarea, .pe-input, .pe-textarea, .pe-modal-search-input)::placeholder,
+:root.dark :is(.pe-form-input, .pe-form-textarea, .pe-input, .pe-textarea, .pe-modal-search-input)::placeholder {
+    color: var(--ui-theme-placeholder, #a3a3a3);
+    opacity: 1;
+}
+
+:root[data-color-mode="dark"] :is(
+    .pe-editor-header-title,
+    .pe-section-heading,
+    .pe-label,
+    .pe-switch-label,
+    .pe-audio-title,
+    .pe-preview-live-title,
+    .pe-preview-top-title,
+    .pe-tpl-card-sub strong,
+    .pe-gate-btn-title,
+    .pe-modal-title,
+    .pe-tpl-name,
+    .pe-mobile-preview-drawer-title,
+    .pe-save-modal-title,
+    .pe-gallery-item-title
+),
+:root.dark :is(
+    .pe-editor-header-title,
+    .pe-section-heading,
+    .pe-label,
+    .pe-switch-label,
+    .pe-audio-title,
+    .pe-preview-live-title,
+    .pe-preview-top-title,
+    .pe-tpl-card-sub strong,
+    .pe-gate-btn-title,
+    .pe-modal-title,
+    .pe-tpl-name,
+    .pe-mobile-preview-drawer-title,
+    .pe-save-modal-title,
+    .pe-gallery-item-title
+) {
+    color: var(--ui-theme-ink, #fafafa);
+}
+
+:root[data-color-mode="dark"] :is(
+    .pe-sub-header-label,
+    .pe-lang-pill-btn,
+    .pe-lang-editing-indicator,
+    .pe-clean-dropzone,
+    .pe-clean-dropzone-icon,
+    .pe-gallery-item-badge,
+    .pe-audio-time,
+    .pe-sim-gate-btn:not(.is-active),
+    .pe-gate-switcher .pe-gate-btn:not(.is-active),
+    .pe-tpl-card-sub,
+    .pe-gate-btn-desc,
+    .pe-color-preset-label,
+    .pe-modal-subtitle
+),
+:root.dark :is(
+    .pe-sub-header-label,
+    .pe-lang-pill-btn,
+    .pe-lang-editing-indicator,
+    .pe-clean-dropzone,
+    .pe-clean-dropzone-icon,
+    .pe-gallery-item-badge,
+    .pe-audio-time,
+    .pe-sim-gate-btn:not(.is-active),
+    .pe-gate-switcher .pe-gate-btn:not(.is-active),
+    .pe-tpl-card-sub,
+    .pe-gate-btn-desc,
+    .pe-color-preset-label,
+    .pe-modal-subtitle
+) {
+    color: var(--ui-theme-muted, #a3a3a3);
+}
+
+:root[data-color-mode="dark"] .pe-lang-pill-btn.is-active,
+:root.dark .pe-lang-pill-btn.is-active {
+    background: var(--ui-theme-surface, #141414);
+    color: var(--ui-theme-gold-bright, #e8cc91);
+}
+
+:root[data-color-mode="dark"] .pe-toggle-slider,
+:root.dark .pe-toggle-slider {
+    background-color: #3a3a3a;
+    border: 1px solid var(--ui-theme-control-border, #8a8a8a);
+}
+
+:root[data-color-mode="dark"] .pe-btn-delete-action,
+:root.dark .pe-btn-delete-action {
+    background: var(--ui-theme-danger-soft, #3e1d1b);
+    border-color: rgb(255 180 171 / 32%);
+    color: var(--ui-theme-danger, #ffb4ab);
+}
+
+:root[data-color-mode="dark"] .pe-btn-delete-action:hover,
+:root.dark .pe-btn-delete-action:hover {
+    background: #4c2220;
+    color: #ffd0ca;
+}
+
+:root[data-color-mode="dark"] .pe-clean-error-card,
+:root.dark .pe-clean-error-card {
+    background: var(--ui-theme-danger-soft, #3e1d1b);
+    border-color: rgb(255 180 171 / 42%);
+}
+
+:root[data-color-mode="dark"] :is(.pe-clean-error-title, .pe-clean-error-hint, .pe-clean-error-icon),
+:root.dark :is(.pe-clean-error-title, .pe-clean-error-hint, .pe-clean-error-icon) {
+    color: var(--ui-theme-danger, #ffb4ab);
+}
+
+:root[data-color-mode="dark"] .pe-status-badge,
+:root.dark .pe-status-badge {
+    background: var(--ui-theme-success-soft, #143321);
+    border-color: rgb(134 239 172 / 30%);
+    color: var(--ui-theme-success, #86efac);
+}
+
+:root[data-color-mode="dark"] :is(.pe-gate-btn.is-selected, .pe-filter-pill.is-active, .pe-btn-select-tpl.is-selected, .pe-sim-gate-btn.is-active, .pe-gate-switcher .pe-gate-btn.is-active),
+:root.dark :is(.pe-gate-btn.is-selected, .pe-filter-pill.is-active, .pe-btn-select-tpl.is-selected, .pe-sim-gate-btn.is-active, .pe-gate-switcher .pe-gate-btn.is-active) {
+    background: var(--ui-theme-gold-soft, #32291a);
+    border-color: var(--ui-theme-gold, #d8b875);
+    color: var(--ui-theme-gold-bright, #e8cc91);
+    box-shadow: none;
+}
+
+:root[data-color-mode="dark"] :is(.pe-header-divider, .pe-divider-line),
+:root.dark :is(.pe-header-divider, .pe-divider-line) {
+    background: var(--ui-theme-border, #303030);
+}
+
+:root[data-color-mode="dark"] .pe-section-heading,
+:root.dark .pe-section-heading {
+    border-bottom-color: var(--ui-theme-border, #303030);
+}
+
+:root[data-color-mode="dark"] .pe-btn-restore-inline,
+:root.dark .pe-btn-restore-inline {
+    border-color: var(--ui-theme-control-border, #8a8a8a);
+    color: var(--ui-theme-muted, #a3a3a3);
+}
+
+:root[data-color-mode="dark"] .pe-btn-restore-inline:hover,
+:root.dark .pe-btn-restore-inline:hover {
+    background: var(--ui-theme-hover, #262626);
+    color: var(--ui-theme-ink, #fafafa);
+}
+
+:root[data-color-mode="dark"] .pe-clean-dropzone-dragging,
+:root.dark .pe-clean-dropzone-dragging {
+    background: var(--ui-theme-gold-soft, #32291a) !important;
+    border-color: var(--ui-theme-gold, #d8b875) !important;
+}
+
+:root[data-color-mode="dark"] .pe-save-modal-icon-badge,
+:root.dark .pe-save-modal-icon-badge {
+    background: var(--ui-theme-success-soft, #143321);
+    border-color: rgb(134 239 172 / 35%);
+    color: var(--ui-theme-success, #86efac);
+}
+
 
 

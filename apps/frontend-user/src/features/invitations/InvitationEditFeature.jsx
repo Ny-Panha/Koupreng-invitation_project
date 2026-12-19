@@ -13,7 +13,6 @@ import { resolveTemplateRenderer } from "../templates/registry/templateRegistry"
 import { creativeTemplateFromInvitation } from "../templates/creative/creativeDocument";
 import { TemplateUnavailable } from "../templates/experience/TemplateRenderGuard";
 import { useEventWorkspace } from "@/features/events/workspace/EventContext";
-import { prefetchStudioPreviewChunks } from "./studio/studioPreviewPrefetch";
 import "@/features/events/EventsFeature.css";
 
 export default function InvitationEditPage() {
@@ -41,6 +40,7 @@ function VerifiedInvitationEditor() {
 
     useEffect(() => {
         let active = true;
+        performance.mark('koupreng:editor-data-start');
 
         const loadData = async () => {
             setLoading(true);
@@ -56,9 +56,7 @@ function VerifiedInvitationEditor() {
             const localDraft = !eventId && targetId ? getDraft(targetId, ownerUserId) : null;
             const shouldFetchRemote = !localDraft && Boolean(id && /^\d+$/.test(String(id)));
 
-            // Pre-warm the Studio preview route & experience modules while API calls run.
             const prefetchedEvent = workspaceEventRef.current;
-            prefetchStudioPreviewChunks(localDraft?.templateCode || localDraft?.templateId || prefetchedEvent?.templateCode);
 
             // 0. Fetch template catalog in parallel with event details & media to eliminate serial waterfalls.
             let catalogItems;
@@ -190,12 +188,12 @@ function VerifiedInvitationEditor() {
                         if (!assigned || (data.templateCode && assigned.code !== data.templateCode) || !resolveTemplateRenderer(assigned).available) {
                             setTemplateError(true); setLoading(false); return;
                         }
-                        prefetchStudioPreviewChunks(data.templateCode || assigned.code);
                         setInvitation({
                             ...data,
                             coverUrl: media?.coverImage?.fileUrl || data.coverUrl || null,
                             media,
                         });
+                        performance.measure('koupreng:editor-data', 'koupreng:editor-data-start');
                         setLoading(false);
                         return;
                     }

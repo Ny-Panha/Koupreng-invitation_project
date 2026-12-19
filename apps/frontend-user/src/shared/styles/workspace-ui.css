@@ -62,7 +62,8 @@
 .workspace-summary article:last-child { border: 0; }
 .workspace-summary span { display: block; color: var(--ws-muted); font-size: var(--ui-text-meta, 12px); line-height: 1.65; }
 .workspace-summary strong { display: block; font-size: clamp(19px, 2vw, 24px); line-height: 1.4; font-variant-numeric: tabular-nums; }
-.workspace-button.operational { background: var(--ui-theme-focus, var(--ui-focus)); border-color: var(--ui-theme-focus, var(--ui-focus)); color: #ffffff; }
+.workspace-button.operational { background: var(--ui-theme-action, #1c3a32); border-color: var(--ui-theme-action, #1c3a32); color: var(--ui-theme-on-action, #ffffff); }
+.workspace-button.operational:hover:not(:disabled) { background: var(--ui-theme-action-hover, #142b25); border-color: var(--ui-theme-action-hover, #142b25); }
 .workspace-button.operational:disabled { background: var(--ui-theme-disabled-bg, var(--ws-surface-subtle)); border-color: var(--ws-border); color: var(--ui-theme-disabled, var(--ws-muted)); opacity: 1; }
 .workspace-icon-button { position: relative; min-height: 36px; min-width: 36px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--ws-border); border-radius: 9px; background: var(--ws-surface); color: var(--ws-muted); cursor: pointer; transition: background-color var(--ws-motion), border-color var(--ws-motion), color var(--ws-motion), transform var(--ui-duration-press, 120ms); }
 @media (pointer: coarse) { .workspace-icon-button::after { content: ""; position: absolute; inset: -4px; min-height: 44px; min-width: 44px; } }

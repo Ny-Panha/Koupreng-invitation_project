@@ -180,6 +180,17 @@
   border-radius: 4px;
 }
 
+@media (max-width: 959px) {
+  .admin-login-workspace {
+    justify-content: flex-start;
+    gap: clamp(16px, 4dvh, 32px);
+  }
+  .admin-login-panel {
+    margin-block: 0 auto;
+    padding-block: 12px 24px;
+  }
+}
+
 .admin-login-header {
   margin-bottom: 24px;
 }

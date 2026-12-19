@@ -8,19 +8,31 @@
     <link rel="shortcut icon" href="/branding/icons/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/branding/pwa/user-icon-192-maskable.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#172b25" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#090909" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#172b25" data-light="#172b25" data-dark="#090909" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Koupreng" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>គូព្រេង - ធៀបអញ្ជើញឌីជីថល (Koupreng)</title>
+    <!-- koupreng-route-preload -->
     <script src="/color-mode.js"></script>
 
     <!-- Public marketing uses locally licensed fonts; legacy catalogs load per route. -->
     <script>
-      if (["/", "/pricing", "/contact", "/templates", "/venues"].includes(location.pathname)) {
+      if (/^\/(?:login|register)\/?$/i.test(location.pathname)) {
+        // Match the responsive BrandLogo auth preset so the wordmark can load before React.
+        const logoHint = document.createElement("link");
+        logoHint.rel = "preload";
+        logoHint.as = "image";
+        logoHint.type = "image/webp";
+        logoHint.fetchPriority = "high";
+        logoHint.imageSrcset = [128, 160, 192, 256, 320, 384, 480, 640]
+          .map((width) => `/branding/webp/koupreng-logo-${width}w.webp ${width}w`)
+          .join(", ");
+        logoHint.imageSizes = "(max-width: 767px) 176px, 200px";
+        document.head.appendChild(logoHint);
+      } else if (["/", "/pricing", "/contact", "/templates", "/venues"].includes(location.pathname)) {
         let marketingLanguage = "km";
         try { marketingLanguage = localStorage.getItem("koupreng.lang") || "km"; } catch (_) {}
         const locale = marketingLanguage === "en" ? "en" : "km";
@@ -46,7 +58,6 @@
       }
     </script>
 
-    <!-- Telegram WebApp SDK -->
     <script>
       // Only this known catalog cover is safe to discover before owner/API data.
       // Hosted invitations keep their authorized, owner-selected media pipeline.
@@ -73,7 +84,20 @@
         document.head.appendChild(royalLettering);
       }
     </script>
-    <script async src="https://telegram.org/js/telegram-web-app.js" onload="window.dispatchEvent(new Event('telegram-web-app-ready'))"></script>
+    <script>
+      // The Studio iframe renders a draft and does not use Telegram's WebView APIs.
+      const studioPreview = window.parent !== window &&
+        /^\/templates\/[^/]+\/preview\/?$/.test(location.pathname) &&
+        new URLSearchParams(location.search).get("embed") === "true";
+      if (!studioPreview) {
+        const telegramSdk = document.createElement("script");
+        telegramSdk.async = true;
+        telegramSdk.dataset.kouprengTelegramSdk = "true";
+        telegramSdk.src = "https://telegram.org/js/telegram-web-app.js";
+        telegramSdk.addEventListener("load", () => window.dispatchEvent(new Event("telegram-web-app-ready")), { once: true });
+        document.head.appendChild(telegramSdk);
+      }
+    </script>
 
     <!-- Open Graph / Telegram / Facebook / Messenger -->
     <meta property="og:type" content="website" />

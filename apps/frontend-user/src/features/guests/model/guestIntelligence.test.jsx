@@ -59,9 +59,9 @@ describe("V5.2 Guest Intelligence", () => {
       />
     );
 
-    expect(screen.getByText(/Guest activity · Sokha/)).toBeInTheDocument();
-    expect(screen.getByText("Delivery status: SENT")).toBeInTheDocument();
-    expect(screen.getByText(/Assigned table: VIP-1/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sokha" })).toBeInTheDocument();
+    expect(screen.getByText("Invitation status: SENT")).toBeInTheDocument();
+    expect(screen.getByText("Assigned to table VIP-1")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Copy polite reminder/i }));
     expect(onCopyReminder).toHaveBeenCalledTimes(1);
   });

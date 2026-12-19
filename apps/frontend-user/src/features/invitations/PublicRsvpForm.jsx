@@ -3,6 +3,7 @@ import { QRCode } from "react-qr-code";
 import { rsvpService } from "@/features/rsvp/api/rsvpApi";
 import { invitationService } from "@/features/invitations/api/invitationApi";
 import { normalizeInvitationLanguage } from "@/shared/i18n/invitationLanguage";
+import WishesScrollViewport from "../templates/shared/v10/WishesScrollViewport";
 
 const initialForm = {
     guestName: "",
@@ -494,7 +495,7 @@ function GuestRsvpSession({
                         <div>
                             <p className="pub-kicker">{labels.kicker}</p>
                             <h2>{labels.title}</h2>
-                            <p style={{ margin: "4px 0 0", fontSize: "0.8rem", color: "#57534e" }}>
+                            <p style={{ margin: "4px 0 0", fontSize: "0.8rem", color: "var(--pub-rsvp-context-color, #57534e)" }}>
                                 {demo ? (language === "kh" ? "សាកល្បងបញ្ជាក់វត្តមាននៅក្នុងគំរូនេះ។" : "Try replying in this demo invitation.") : guestVerified ? labels.personalScope : labels.generalScope}
                                 {formattedDeadline ? ` · ${labels.deadlinePrefix} ${formattedDeadline}` : ""}
                                 {parsedMaxGuests ? ` · ${labels.maxGuestsHint.replace("{max}", String(parsedMaxGuests))}` : ""}
@@ -640,14 +641,20 @@ function GuestRsvpSession({
                 <div className="pub-wishes-wall">
                     <p className="pub-kicker">{labels.wishes}</p>
                     <h2>{labels.blessings}</h2>
-                    <div className="pub-wishes-list">
-                        {wishes.map((wish) => (
-                            <article className="pub-wish-card" key={wish.id || `${wish.guestName}-${wish.respondedAt}`}>
+                    <WishesScrollViewport
+                        items={wishes}
+                        visibleLimit={4}
+                        as="div"
+                        listClassName="pub-wishes-list"
+                        ariaLabel={labels.blessings}
+                        english={language === "en"}
+                        renderItem={(wish, idx) => (
+                            <article className="pub-wish-card" key={wish.id || `${wish.guestName}-${wish.respondedAt || idx}`}>
                                 <p>{wish.message}</p>
                                 <span>{wish.guestName || labels.guest}</span>
                             </article>
-                        ))}
-                    </div>
+                        )}
+                    />
                 </div>
             )}
         </section>

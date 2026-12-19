@@ -15,12 +15,14 @@
     "analyze:deps": "node ../../scripts/ci/run-knip.mjs --include dependencies,unlisted,binaries"
   },
   "dependencies": {
+    "@gsap/react": "2.1.2",
     "@react-three/fiber": "^9.8.2",
     "@tailwindcss/vite": "^4.3.3",
     "@thyrith/momentkh": "3.0.3",
     "axios": "^1.19.0",
     "echarts": "6.1.0",
     "framer-motion": "^14.5.0",
+    "gsap": "3.15.1",
     "jsqr": "^1.4.0",
     "lucide-react": "^1.61.0",
     "prop-types": "^15.8.1",

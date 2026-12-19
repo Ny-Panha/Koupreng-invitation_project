@@ -1,7 +1,7 @@
 .k-searchable-select { min-width:0; font-weight:400; }
 .k-searchable-control { position:relative; display:flex; align-items:center; }
-.k-searchable-control > svg { position:absolute; left:12px; color:var(--ui-theme-muted); pointer-events:none; }
-.k-searchable-select .k-searchable-control input { padding-inline:38px 44px; }
+.k-searchable-control > svg { position:absolute; inset-inline-start:var(--ui-input-icon-inset, 14px); color:var(--ui-theme-muted); pointer-events:none; }
+.k-searchable-select .k-searchable-control input { padding-inline:var(--ui-input-lead-pad, 42px) var(--ui-input-trail-pad, 44px); }
 .k-searchable-control button { position:absolute; inset-inline-end:0; height:44px; width:44px; display:grid; place-items:center; background:transparent; color:var(--ui-theme-muted); border:0; cursor:pointer; }
 /* Expands in flow inside forms, so it cannot clip behind a modal or its footer. */
 .k-searchable-options { max-height:230px; overflow-y:auto; overscroll-behavior:contain; margin-top:8px; padding:6px; border:1px solid var(--ui-theme-border); border-radius:12px; background:var(--ui-theme-raised); box-shadow:var(--ui-theme-shadow); }

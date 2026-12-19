@@ -306,3 +306,65 @@
     transform: none;
   }
 }
+
+:root[data-color-mode="dark"] .event-photo-dropzone,
+:root.dark .event-photo-dropzone {
+  background: var(--ui-theme-subtle, #1c1c1c);
+  border-color: var(--ui-theme-control-border, #8a8a8a);
+  color: var(--ui-theme-ink, #fafafa);
+}
+
+:root[data-color-mode="dark"] .event-photo-dropzone.has-error,
+:root.dark .event-photo-dropzone.has-error {
+  border-color: var(--ui-theme-danger, #ffb4ab);
+  background: var(--ui-theme-danger-soft, #3e1d1b);
+}
+
+:root[data-color-mode="dark"] .event-photo-dropzone-title,
+:root[data-color-mode="dark"] .event-photo-meta-name,
+:root.dark .event-photo-dropzone-title,
+:root.dark .event-photo-meta-name {
+  color: var(--ui-theme-ink, #fafafa);
+}
+
+:root[data-color-mode="dark"] .event-photo-dropzone-subtitle,
+:root[data-color-mode="dark"] .event-photo-meta-size,
+:root.dark .event-photo-dropzone-subtitle,
+:root.dark .event-photo-meta-size {
+  color: var(--ui-theme-muted, #a3a3a3);
+}
+
+:root[data-color-mode="dark"] .event-photo-badge,
+:root.dark .event-photo-badge {
+  background: var(--ui-theme-gold-soft, #32291a);
+  border-color: var(--ui-theme-border, #303030);
+  color: var(--ui-theme-gold-bright, #e8cc91);
+}
+
+:root[data-color-mode="dark"] .event-photo-preview-card,
+:root.dark .event-photo-preview-card {
+  background: var(--ui-theme-surface, #141414);
+  border-color: var(--ui-theme-border, #303030);
+}
+
+:root[data-color-mode="dark"] .event-photo-btn,
+:root[data-color-mode="dark"] .event-photo-btn.replace,
+:root.dark .event-photo-btn,
+:root.dark .event-photo-btn.replace {
+  background: var(--ui-theme-subtle, #1c1c1c);
+  border-color: var(--ui-theme-control-border, #8a8a8a);
+  color: var(--ui-theme-ink, #fafafa);
+}
+
+:root[data-color-mode="dark"] .event-photo-btn.replace:hover,
+:root.dark .event-photo-btn.replace:hover {
+  background: var(--ui-theme-hover, #262626);
+  border-color: var(--ui-theme-gold, #d8b875);
+}
+
+:root[data-color-mode="dark"] :is(.event-photo-btn.remove, .event-photo-error-message),
+:root.dark :is(.event-photo-btn.remove, .event-photo-error-message) {
+  background: var(--ui-theme-danger-soft, #3e1d1b);
+  border-color: rgb(255 180 171 / 38%);
+  color: var(--ui-theme-danger, #ffb4ab);
+}

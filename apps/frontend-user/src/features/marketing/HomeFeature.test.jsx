@@ -116,3 +116,19 @@ it("shows an honest empty category and resets it without labeling unrelated desi
   expect(scope.queryByText("Uncategorized Design")).not.toBeInTheDocument();
   expect(scope.getByText("Engagement Elegance")).toBeInTheDocument();
 });
+
+it("uses a full-bleed hero band without decorative SVG frames around the phone simulation and switches templates cleanly", async () => {
+  const { container } = show();
+  expect(container.querySelector(".kp-hero-band > .kp-hero--live")).toBeInTheDocument();
+  expect(container.querySelector(".kp-hero-atelier-aura")).toBeNull();
+  expect(container.querySelector(".kp-hero-arch-ornament")).toBeNull();
+  expect(container.querySelector(".kp-hero-stage-card")).toBeNull();
+  expect(container.querySelector(".public-demo-backdrop")).toBeNull();
+  expect(container.querySelector(".public-demo-kbach")).toBeNull();
+
+  const silkBtn = screen.getByRole("button", { name: "Silk Heritage" });
+  fireEvent.click(silkBtn);
+  expect(silkBtn).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByRole("link", { name: "View the full demo" })).toHaveAttribute("href", "/templates/silk-heritage");
+  expect(document.querySelectorAll("iframe")).toHaveLength(1);
+});

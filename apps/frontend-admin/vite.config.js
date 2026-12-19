@@ -17,7 +17,12 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
-      kouprengPwaPlugin({ appId: 'admin', swFilename: 'admin-sw.js', enabled: mode !== 'telegram' }),
+      kouprengPwaPlugin({
+        appId: 'admin',
+        swFilename: 'admin-sw.js',
+        enabled: mode !== 'telegram',
+        offlineEntry: 'src/pages/auth/LoginPage.jsx',
+      }),
     ],
     envDir,
     server: {

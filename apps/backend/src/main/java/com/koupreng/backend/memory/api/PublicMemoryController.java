@@ -30,6 +30,26 @@ public class PublicMemoryController {
         this.clientAddressResolver = clientAddressResolver;
     }
 
+    @GetMapping("/invitations/{slug}/memories")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> listInvitationMemories(
+            @PathVariable String slug, @RequestParam(required = false) String token,
+            @RequestParam(required = false) String accessToken, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "48") int size, HttpServletRequest request) {
+        return ResponseEntity.ok().header("Cache-Control", "private, no-store").header("Referrer-Policy", "no-referrer")
+                .body(ApiResponse.success("Approved memories fetched", memoryService.listInvitationMemories(
+                        slug, token, accessToken, page, size, clientAddressResolver.resolve(request))));
+    }
+
+    @GetMapping("/invitations/{slug}/memories/{memoryId}/content")
+    public ResponseEntity<Resource> readInvitationMemory(
+            @PathVariable String slug, @PathVariable Long memoryId, @RequestParam(required = false) String token,
+            @RequestParam(required = false) String accessToken, HttpServletRequest request) {
+        var content = memoryService.readInvitationMemory(slug, token, accessToken, memoryId, clientAddressResolver.resolve(request));
+        return ResponseEntity.ok().header("Cache-Control", "private, no-store").header("Referrer-Policy", "no-referrer")
+                .header("X-Content-Type-Options", "nosniff").contentType(MediaType.parseMediaType(content.mimeType()))
+                .body(content.resource());
+    }
+
     @GetMapping("/welcome/{slug}/memories")
     public ResponseEntity<ApiResponse<Map<String, Object>>> listPublicMemories(
             @PathVariable String slug,

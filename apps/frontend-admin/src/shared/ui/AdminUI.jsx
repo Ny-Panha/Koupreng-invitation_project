@@ -1,4 +1,4 @@
-import { RefreshCw, AlertCircle, Inbox, Search, X } from "lucide-react";
+import { RefreshCw, AlertCircle, Inbox, Search, X, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import AnimatedNumber from "./AnimatedNumber";
 import { AdminSkeleton } from "./AdminSkeleton";
@@ -177,30 +177,67 @@ export function ActionButton({ variant = "ghost", size, className = "", ...props
   );
 }
 
-export function SearchInput({ value, onChange, placeholder = "Search...", className = "", showIcon = true, onClear }) {
+export function SearchInput({
+  value,
+  onChange,
+  placeholder = "Search...",
+  className = "",
+  showIcon = true,
+  onClear,
+  loading = false,
+  ariaLabel,
+  clearLabel,
+}) {
+  const adminLang = useAdminLanguage();
+  const lang = adminLang?.lang === "en" ? "en" : "km";
+  const hasClear = Boolean(value && onClear);
+  const hasTrail = hasClear || loading;
+  const dualTrail = hasClear && loading;
+  const resolvedClearLabel = clearLabel || (lang === "en" ? "Clear search" : "សម្អាតការស្វែងរក");
+
+  const handleKeyDown = (event) => {
+    if (event.key === "Escape" && value && onClear) {
+      event.preventDefault();
+      onClear();
+    }
+  };
+
   return (
-    <div className={`relative flex items-center min-w-0 ${className}`.trim()}>
+    <div
+      className={`ka-search-wrap ${className}`.trim()}
+      data-has-icon={showIcon ? "true" : "false"}
+      data-has-trail={hasTrail ? "true" : "false"}
+      data-dual-trail={dualTrail ? "true" : "false"}
+    >
       {showIcon && (
         <Search
           size={16}
           aria-hidden="true"
-          className="pointer-events-none absolute left-3.5 text-[var(--ui-theme-muted)]"
+          className="ka-search-icon"
         />
       )}
       <input
         type="search"
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onKeyDown={handleKeyDown}
         placeholder={placeholder}
-        aria-label={placeholder}
-        className={`min-h-[var(--ui-control-min-height)] w-full min-w-0 rounded-[var(--ui-radius-control)] border border-[var(--ui-theme-control-border)] bg-[var(--ui-theme-surface)] ${showIcon ? "pl-10" : "pl-3.5"} ${value && onClear ? "pr-9" : "pr-3.5"} text-sm text-[var(--ui-theme-ink)] placeholder:text-[var(--ui-theme-placeholder)] outline-none transition-colors focus:border-[var(--ui-theme-focus)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--ui-theme-focus)_22%,transparent)]`}
+        aria-label={ariaLabel || placeholder}
+        className="ka-search-input"
       />
-      {value && onClear && (
+      {loading && (
+        <Loader2
+          size={15}
+          aria-hidden="true"
+          className="ka-search-spinner animate-spin"
+        />
+      )}
+      {hasClear && (
         <button
           type="button"
           onClick={onClear}
-          aria-label="Clear search"
-          className="absolute right-2 flex h-7 w-7 items-center justify-center rounded-md text-[var(--ui-theme-muted)] hover:bg-[var(--ui-theme-hover)] hover:text-[var(--ui-theme-ink)]"
+          aria-label={resolvedClearLabel}
+          className="ka-search-clear"
         >
           <X size={14} aria-hidden="true" />
         </button>
@@ -254,7 +291,7 @@ export function DataTable({ columns, rows, getRowKey, emptyLabel, onRowClick, se
         <thead className="sticky top-0 z-10">
           <tr>
             {columns.map((column) => (
-              <th
+              <th scope="col"
                 key={column.key}
                 className={column.align === "right" ? "text-right" : ""}
               >
@@ -276,6 +313,8 @@ export function DataTable({ columns, rows, getRowKey, emptyLabel, onRowClick, se
                 {columns.map((column) => (
                   <td
                     key={column.key}
+                    data-card-primary={column.primary ? "true" : undefined}
+                    data-card-actions={column.actions ? "true" : undefined}
                     data-label={typeof column.header === "string" ? column.header : undefined}
                     className={`${column.align === "right" ? "text-right tabular-nums" : ""} ${column.wrap ? "whitespace-normal" : "whitespace-nowrap"}`.trim()}
                   >

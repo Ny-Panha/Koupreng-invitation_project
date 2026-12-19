@@ -345,3 +345,45 @@
     animation: none !important;
   }
 }
+
+.el-rsvp-hosted {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+.el-rsvp-hosted :is(.pub-rsvp-form, .pub-rsvp-done) {
+  background: rgba(13, 38, 30, 0.75);
+  border: 1px solid var(--el-border-gold);
+  border-radius: 16px;
+  padding: 2rem;
+  backdrop-filter: blur(10px);
+  color: #f7f1e3;
+}
+
+.el-rsvp-hosted .pub-wishes-wall {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  color: #f7f1e3;
+}
+
+.el-rsvp-hosted .pub-wishes-wall h2 {
+  color: var(--el-gold-light);
+}
+
+.el-rsvp-hosted .pub-wish-card {
+  background: rgba(13, 38, 30, 0.86);
+  border: 1px solid var(--el-border-gold);
+  color: #f7f1e3;
+}
+
+.el-rsvp-hosted .pub-wish-card p {
+  color: #f7f1e3;
+}
+
+.el-rsvp-hosted .pub-wish-card span {
+  color: var(--el-gold-light);
+}

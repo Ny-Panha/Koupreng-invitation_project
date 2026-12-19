@@ -2,14 +2,13 @@ import { PageSkeleton } from '@/shared/ui/LoadingState';
 import { guestLocale, localeContent, projectLocale } from '../templates/shared/localizedContent';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { IoHomeOutline, IoLockClosedOutline, IoRefreshOutline, IoSearchOutline, IoWifiOutline } from "react-icons/io5";
-import { Eye, EyeOff, Lock } from "lucide-react";
+import { Eye, EyeOff, Home, Lock, RefreshCw, Search, Wifi } from "lucide-react";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 
 import PublicRsvpForm from "../invitations/PublicRsvpForm";
 import "../invitations/InvitationPages.css";
 import TemplateExperience from "@/features/templates/experience/TemplateExperience";
-import { isBotanicalPresentation, isPalacePresentation, readCreativeDocument } from "@/features/templates/creative/creativeDocument";
+import { isBotanicalPresentation, isMatchaPresentation, isPalacePresentation, readCreativeDocument } from "@/features/templates/creative/creativeDocument";
 import { TemplateUnavailable } from "@/features/templates/experience/TemplateRenderGuard";
 import { registerDynamicTemplates } from "@/features/templates/data/templatesData";
 import { templateCatalogService } from "@/features/templates/api/templateCatalogApi";
@@ -307,7 +306,8 @@ export default function PublicInvitationPage() {
     );
     const creativeDocument = useMemo(() => readCreativeDocument(rawDraft?.creativeDocument), [rawDraft?.creativeDocument]);
     const palace = isPalacePresentation(creativeDocument);
-    const creativeLocaleControl = palace || isBotanicalPresentation(creativeDocument);
+    const matcha = isMatchaPresentation(creativeDocument);
+    const creativeLocaleControl = palace || matcha || isBotanicalPresentation(creativeDocument);
     const legacyBilingualBotanical = creativeLocaleControl && !rawDraft?.localizedContentV1 && rawDraft?.languageMode === "BOTH";
     // Locale is a view-only projection over the already fetched payload. It must
     // never clear the payload or flip the remote loading state.
@@ -320,10 +320,18 @@ export default function PublicInvitationPage() {
         if (rawDraft.localizedContentV1) return projectLocale(rawDraft, displayLocale);
         return legacyBilingualBotanical && queryLang ? { ...rawDraft, languageMode: displayLocale === "en" ? "EN" : "KH" } : rawDraft;
     }, [rawDraft, displayLocale, legacyBilingualBotanical, queryLang]);
-    const mergedPublicGarden = useMemo(
-        () => (publicDraft ? draftToTemplate(publicDraft, publicDraft.gallery) : null),
-        [publicDraft]
-    );
+    const mergedPublicGarden = useMemo(() => {
+        if (!publicDraft) return null;
+        const rendered = draftToTemplate(publicDraft, publicDraft.gallery);
+        if (!rendered?.tpl.hostContent) return rendered;
+        return {
+            ...rendered,
+            tpl: {
+                ...rendered.tpl,
+                hostContent: { ...rendered.tpl.hostContent, slug, inviteToken, accessToken: effectiveAccessToken },
+            },
+        };
+    }, [publicDraft, slug, inviteToken, effectiveAccessToken]);
 
     const isOwner = Boolean(isAuthenticated && userOwnsInvitation);
 
@@ -374,6 +382,9 @@ export default function PublicInvitationPage() {
         }
         if (!publicDraft || !mergedPublicGarden) return <TemplateUnavailable />;
         const showRsvp = publicDraft.enabledSections?.rsvp !== false;
+        const matchaTicket = matcha && publicDraft.enabledSections?.ticket !== false && (inviteToken || effectiveAccessToken)
+            ? <PublicTicketAccess inline displayContent={publicDraft} languageMode={publicDraft.languageMode}
+                slug={slug} token={inviteToken} accessToken={effectiveAccessToken} /> : undefined;
 
         const royalGarden = [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('royal-garden-cinematic');
         const goldenResidence = [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('housewarming-golden-residence');
@@ -414,6 +425,9 @@ export default function PublicInvitationPage() {
             {!ownLocaleControl && searchParams.get('lang') === 'en' && displayLocale !== 'en' && <p role="status" lang="en">English is not published for this invitation. Showing Khmer.</p>}
             <TemplateExperience
                 onTemplateLanguageChange={botanicalCanSwitch ? switchLocale : undefined}
+                ticket={matchaTicket}
+                shareUrl={matcha && invitation?.visibility === "PUBLIC" && !inviteToken && !effectiveAccessToken
+                    ? new URL(`/i/${encodeURIComponent(slug)}`, window.location.origin).href : undefined}
                 cinematicOpening={invitation?.cinematicOpening}
                 cinematicLanguage={publicDraft.languageMode}
                 cinematicKey={slug}
@@ -438,7 +452,7 @@ export default function PublicInvitationPage() {
                     />
                 )}
             </TemplateExperience>
-            <PublicTicketAccess compact={ownLocaleControl} displayContent={publicDraft} languageMode={publicDraft.languageMode} slug={slug} token={inviteToken} accessToken={effectiveAccessToken} />
+            {!matcha && <PublicTicketAccess compact={ownLocaleControl} displayContent={publicDraft} languageMode={publicDraft.languageMode} slug={slug} token={inviteToken} accessToken={effectiveAccessToken} />}
             </div>
         );
     }
@@ -612,7 +626,7 @@ function PublicUnavailableView({
                         fontSize: "2rem",
                     }}
                 >
-                    {isNotFound ? <IoSearchOutline /> : isNetworkError ? <IoWifiOutline /> : <IoLockClosedOutline />}
+                    {isNotFound ? <Search size={24} strokeWidth={1.75} aria-hidden="true" /> : isNetworkError ? <Wifi size={24} strokeWidth={1.75} aria-hidden="true" /> : <Lock size={24} strokeWidth={1.75} aria-hidden="true" />}
                 </div>
 
                 <div
@@ -672,7 +686,7 @@ function PublicUnavailableView({
                                     fontWeight: 700,
                                 }}
                             >
-                                <IoRefreshOutline style={{ fontSize: "1.1rem" }} aria-hidden="true" />
+                                <RefreshCw size={17} strokeWidth={1.75} aria-hidden="true" />
                                 <span>{isEn ? "Retry" : "ព្យាយាមម្ដងទៀត / Retry"}</span>
                             </button>
                         )}
@@ -694,7 +708,7 @@ function PublicUnavailableView({
                                     transition: "transform 0.15s ease",
                                 }}
                             >
-                                <IoHomeOutline style={{ fontSize: "1.1rem" }} />
+                                <Home size={17} strokeWidth={1.75} aria-hidden="true" />
                                 <span>{isEn ? "Go to Dashboard" : "ត្រឡប់ទៅផ្ទាំងគ្រប់គ្រង"}</span>
                             </Link>
                         )}

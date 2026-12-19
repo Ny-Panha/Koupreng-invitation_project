@@ -127,21 +127,30 @@ describe("Shared UI Primitives", () => {
     it("renders SearchInput and triggers onChange and onClear", () => {
       const handleChange = vi.fn();
       const handleClear = vi.fn();
-      render(
+      const { container } = render(
         <SearchInput
           value="Koupreng"
           onChange={handleChange}
           onClear={handleClear}
+          loading={true}
           placeholder="Search..."
         />
       );
 
+      const wrap = container.querySelector(".k-search-input-wrap");
+      expect(wrap).toHaveAttribute("data-has-value", "true");
+      expect(wrap).toHaveAttribute("data-loading", "true");
+
       const input = screen.getByPlaceholderText("Search...");
       expect(input).toHaveValue("Koupreng");
+      expect(input).toHaveAttribute("aria-busy", "true");
 
       const clearBtn = screen.getByLabelText("Clear search input");
       fireEvent.click(clearBtn);
       expect(handleClear).toHaveBeenCalledTimes(1);
+
+      fireEvent.keyDown(input, { key: "Escape" });
+      expect(handleClear).toHaveBeenCalledTimes(2);
     });
   });
 });

@@ -377,7 +377,14 @@ export default function GuestsPage() {
       </header>
 
       <div className="guest-ledger-layout">
-      {(!serverMode || overview) && <GuestStats guests={guests} summary={serverMode ? overview : undefined} t={key => serverMode ? ({ statTotalGuests: en ? 'Guest records' : 'កំណត់ត្រាភ្ញៀវ', statTotalSeats: en ? 'Reserved seats' : 'កៅអីកក់', statSent: en ? 'Marked sent / opened' : 'បានសម្គាល់ផ្ញើ / បើក' })[key] || t(key) : t(key)} />}
+      <GuestStats
+        guests={guests}
+        summary={serverMode ? overview : undefined}
+        serverMode={serverMode}
+        loading={serverMode && loading && !overview}
+        label={en ? "Guest list statistics" : "ស្ថិតិបញ្ជីភ្ញៀវ"}
+        t={key => serverMode ? ({ statTotalGuests: en ? 'Guest records' : 'កំណត់ត្រាភ្ញៀវ', statTotalSeats: en ? 'Reserved seats' : 'កៅអីកក់', statSent: en ? 'Marked sent / opened' : 'បានសម្គាល់ផ្ញើ / បើក' })[key] || t(key) : t(key)}
+      />
 
       <section className="guest-list-panel" aria-labelledby="guest-list-heading" aria-busy={loading || queryPending}>
         <div className="guest-list-heading">
@@ -438,7 +445,7 @@ export default function GuestsPage() {
         <ErrorState message={error || mutationError} onRetry={refreshData} />
       )}
 
-      {(!serverMode || !pageInfo) && <div className="guest-results-summary" role="status" aria-live="polite">{loading || queryPending ? t("loadingGuests") : serverMode ? (en ? `${filteredGuests.length} / ${matchingRecords ?? '—'} guests` : `${filteredGuests.length} / ${matchingRecords ?? '—'} ភ្ញៀវ`) : t("resultsCount", { shown: filteredGuests.length, total: guests.length })}</div>}
+      {(!serverMode || !pageInfo) && <div className={`guest-results-summary${serverMode ? ' guest-results-summary--pending' : ''}`} role="status" aria-live="polite">{loading || queryPending ? t("loadingGuests") : serverMode ? (en ? `${filteredGuests.length} / ${matchingRecords ?? '—'} guests` : `${filteredGuests.length} / ${matchingRecords ?? '—'} ភ្ញៀវ`) : t("resultsCount", { shown: filteredGuests.length, total: guests.length })}</div>}
       {serverMode && pageInfo && <Pagination page={serverQuery.page} size={serverQuery.size} total={pageInfo.totalElements}
         sizes={[25, 50, 100]} loading={loading || queryPending}
         onSizeChange={size => changeQuery({ size })}
@@ -563,13 +570,26 @@ export default function GuestsPage() {
         t={t}
       />
 
-      {ticketGuest && <TicketModal eventId={backendInvitationId} guestId={ticketGuest.backendId || ticketGuest.id} onClose={() => setTicketGuest(null)} />}
+      {ticketGuest && (
+        <TicketModal
+          eventId={backendInvitationId}
+          guestId={ticketGuest.backendId || ticketGuest.id}
+          guestName={ticketGuest.name}
+          displayContent={backendInvitation || workspace?.event || draftMatch}
+          onClose={() => setTicketGuest(null)}
+        />
+      )}
 
       <GuestActivityModal
         guest={activityGuest}
         currentDraft={draftMatch}
         publicInvitation={publicInvitation || backendInvitation}
         lang={lang}
+        canManageGuests={canManageGuests}
+        canViewPrivateNotes={ownerTools || canManageGuests}
+        onOpenTicket={ownerTools && backendInvitationId ? (g) => setTicketGuest(g) : undefined}
+        onEdit={canManageGuests ? handleOpenEditGuest : undefined}
+        onCopyLink={handleCopyLink}
         onCopyReminder={async (reminderText) => {
           try {
             if (await copyText(reminderText)) {

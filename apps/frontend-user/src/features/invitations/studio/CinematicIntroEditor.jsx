@@ -3,8 +3,11 @@ import { ArrowDown, ArrowUp, Images, Trash2 } from 'lucide-react';
 import { generateSecureUuid } from '@/shared/utils/uuid';
 import { introArtwork, INTRO_PALETTES, normalizeIntro, normalizeIntroUpload } from '../../templates/shared/cinematicIntro';
 
-export default function CinematicIntroEditor({ value, onChange, photos = [], english }) {
-  const intro = normalizeIntro(value);
+import { normalizeRoyalGardenIntro } from '../../templates/layouts/RoyalGardenCinematic/model/royalGardenPresentation';
+
+export default function CinematicIntroEditor({ value, onChange, photos = [], english, royalGarden }) {
+  const normalize = royalGarden ? normalizeRoyalGardenIntro : normalizeIntro;
+  const intro = normalize(value);
   const artworkStyle = ['golden-calligraphy', 'royal-arch'].includes(intro.style);
   const [error, setError] = useState('');
   const [reading, setReading] = useState(false);
@@ -12,10 +15,10 @@ export default function CinematicIntroEditor({ value, onChange, photos = [], eng
   const artworkRequest = useRef(0);
   useEffect(() => () => { artworkRequest.current++; }, []);
   const t = (en, km) => english ? en : km;
-  const set = patch => onChange(previous => ({ ...normalizeIntro(previous), ...patch }));
+  const set = patch => onChange(previous => ({ ...normalize(previous), ...patch }));
   const changeArtwork = patch => { artworkRequest.current++; setReadingArtwork(false); setError(''); set(patch); };
   const slides = intro.slides || [];
-  const updateSlide = (index, patch) => onChange(previous => { const current = normalizeIntro(previous); return { ...current, slides: (current.slides || []).map((slide, i) => i === index ? { ...slide, ...patch } : slide) }; });
+  const updateSlide = (index, patch) => onChange(previous => { const current = normalize(previous); return { ...current, slides: (current.slides || []).map((slide, i) => i === index ? { ...slide, ...patch } : slide) }; });
   const move = (index, delta) => { const next = [...slides]; [next[index], next[index + delta]] = [next[index + delta], next[index]]; set({ slides: next }); };
   async function add(files) {
     if (!files.length) return;
@@ -25,7 +28,7 @@ export default function CinematicIntroEditor({ value, onChange, photos = [], eng
     setReading(true); setError('');
     try {
       const added = await Promise.all(files.map(async source => { const file = await normalizeIntroUpload(source); return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve({ id: generateSecureUuid(), src: reader.result, alt: file.name.replace(/\.[^.]+$/, ''), x: 50, y: 50 }); reader.onerror = () => reject(new Error('Could not read image')); reader.readAsDataURL(file); }); }));
-      onChange(previous => { const current = normalizeIntro(previous); return { ...current, slides: [...(current.slides || []), ...added].slice(0, 24) }; });
+      onChange(previous => { const current = normalize(previous); return { ...current, slides: [...(current.slides || []), ...added].slice(0, 24) }; });
     } catch { setError(t('Choose a readable JPEG, PNG or WebP image under 5 MB.', 'សូមជ្រើសរើសរូបភាព JPEG, PNG ឬ WebP ដែលអាចអានបាន និងតូចជាង 5 MB។')); }
     finally { setReading(false); }
   }

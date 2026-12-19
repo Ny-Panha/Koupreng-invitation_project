@@ -1,3 +1,5 @@
+import DemoWeddingGift from '../../../shared/v10/DemoWeddingGift';
+import { useWeddingDemoVariant } from '../../../shared/v10/weddingDemoContext';
 import { useState } from "react";
 import { IoQrCode } from "react-icons/io5";
 import { QRCode } from "react-qr-code";
@@ -13,11 +15,17 @@ import { templateIcons } from "../../config/templateIcons";
  * Demo placeholder cards for the template page only — no real account numbers.
  */
 export default function TemplateGift({ content }) {
-    const lang = useLanguageStore((state) => state.lang);
+    const preference = useLanguageStore((state) => state.lang);
+    const lang = String(content.languageMode || preference).toLowerCase();
     const accounts = content.gift || [];
+    const demoVariant = useWeddingDemoVariant();
     const [copiedId, setCopiedId] = useState("");
     const CopyIcon = templateIcons.copy;
     const CopiedIcon = templateIcons.copied;
+    if (demoVariant && !content.hasHostContent) {
+        const english = String(content.languageMode || lang).toLowerCase() === 'en';
+        return <DemoWeddingGift variant={demoVariant} english={english} />;
+    }
     if (!accounts.length) return null;
 
     const copyAccount = async (account, key) => {
@@ -73,12 +81,21 @@ export default function TemplateGift({ content }) {
 
                 <div className="tx-gift__grid">
                     {accounts.map((acc, index) => {
-                        const qrValue = acc.qrValue || [acc.bank, acc.account, acc.number, acc.note].filter(Boolean).join(" | ");
+                        const isDemoQr = Boolean(acc.isDemo || /^demo/i.test(String(acc.id || "")));
+                        const qrValue = isDemoQr
+                            ? ""
+                            : (acc.qrValue || [acc.bank, acc.account, acc.number, acc.note].filter(Boolean).join(" | "));
                         return (
                             <TemplateReveal as="article" key={acc.id || `${acc.bank}-${index}`} className="tx-gift__card" delay={index * 0.05}>
                                 <div className="tx-gift__head">
                                     <span className="tx-gift__bank">{acc.bank}</span>
-                                    {acc.note && <span className="tx-gift__tag">{acc.note}</span>}
+                                    {isDemoQr ? (
+                                        <span className="tx-gift__tag tx-gift__tag--demo">
+                                            {lang === "en" ? "DEMO — NOT A REAL PAYMENT QR" : "គំរូបង្ហាញ — មិនមែនជា QR ទូទាត់ពិតទេ"}
+                                        </span>
+                                    ) : (
+                                        acc.note && <span className="tx-gift__tag">{acc.note}</span>
+                                    )}
                                 </div>
                                 <div className="tx-gift__qr">
                                     {acc.qrImage ? (
@@ -86,9 +103,9 @@ export default function TemplateGift({ content }) {
                                     ) : qrValue ? (
                                         <QRCode value={qrValue} size={78} level="M" />
                                     ) : (
-                                        <span className="tx-gift__qr-placeholder" aria-label="QR payment placeholder">
+                                        <span className="tx-gift__qr-placeholder" aria-label={isDemoQr ? "Demo QR placeholder" : "QR payment placeholder"}>
                                              <IoQrCode aria-hidden="true" />
-                                             <small>QR</small>
+                                             <small>{isDemoQr ? "DEMO QR" : "QR"}</small>
                                         </span>
                                     )}
                                 </div>

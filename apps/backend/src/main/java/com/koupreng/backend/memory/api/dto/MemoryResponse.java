@@ -14,6 +14,7 @@ public record MemoryResponse(
         Integer height,
         String moderationStatus,
         String imageUrl,
+        Integer displayOrder,
         Instant createdAt
 ) {}
 

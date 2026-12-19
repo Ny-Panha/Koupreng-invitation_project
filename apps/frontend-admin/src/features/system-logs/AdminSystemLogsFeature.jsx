@@ -1,4 +1,5 @@
 import { RefreshStatus } from "../../shared/ui/AdminSkeleton";
+import SavedFiltersBar from "../../shared/ui/SavedFiltersBar";
 import { useMemo, useState } from "react";
 import {
   FileText,
@@ -149,6 +150,14 @@ export default function AdminSystemLogsPage() {
             {lang === "en" ? "Account and plan changes" : "ការផ្លាស់ប្តូរគណនី និងកញ្ចប់"}
           </button>
         </div>
+        <SavedFiltersBar route="system-logs" filters={{ actionFilter, resourceFilter, fromDate, toDate }} reset={resetFilters}
+          apply={view => {
+            setQuery('');
+            setActionFilter(typeof view.actionFilter === 'string' ? view.actionFilter : 'ALL');
+            setResourceFilter(typeof view.resourceFilter === 'string' ? view.resourceFilter : 'ALL');
+            setFromDate(/^\d{4}-\d{2}-\d{2}$/.test(view.fromDate || '') ? view.fromDate : '');
+            setToDate(/^\d{4}-\d{2}-\d{2}$/.test(view.toDate || '') ? view.toDate : '');
+          }} />
         <section className="card space-y-4 min-w-0" aria-label={lang === "en" ? "Audit event history" : "ប្រវត្តិព្រឹត្តិការណ៍សវនកម្ម"}>
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -204,14 +213,14 @@ export default function AdminSystemLogsPage() {
 
             <input
               type="date"
-              className="input text-xs"
+              className="text-input text-xs"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
               aria-label={lang === "en" ? "From date" : "ចាប់ពីថ្ងៃ"}
             />
             <input
               type="date"
-              className="input text-xs"
+              className="text-input text-xs"
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
               aria-label={lang === "en" ? "To date" : "ដល់ថ្ងៃ"}
@@ -243,7 +252,7 @@ export default function AdminSystemLogsPage() {
         </div>
 
         {loading ? (
-          <Loading />
+          <Loading layout="system-logs" rows={7} />
         ) : error && !data ? (
           <ErrorState onRetry={reload} />
         ) : logs.length === 0 ? (

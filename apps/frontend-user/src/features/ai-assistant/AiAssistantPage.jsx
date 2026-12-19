@@ -2,7 +2,7 @@ import { PageSkeleton } from '@/shared/ui/LoadingState';
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { IoArrowBackOutline, IoSparklesOutline } from "react-icons/io5";
+import { ArrowLeft, Sparkles } from "lucide-react";
 import { ErrorState, toast } from "@/shared/ui";
 import { invitationService } from "@/features/invitations/api/invitationApi";
 import { useAiAssistant } from "./hooks/useAiAssistant";
@@ -110,7 +110,7 @@ export default function AiAssistantPage() {
           to={invitationId ? `/app/events/${invitationId}/invitation` : "/app/events"}
           className="pe-ai-back-link"
         >
-          <IoArrowBackOutline aria-hidden="true" />
+          <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
           <span>{copy("ត្រឡប់ទៅផ្ទាំងរចនាធៀបអញ្ជើញ", "Back to invitation editor")}</span>
         </Link>
       </div>
@@ -118,7 +118,7 @@ export default function AiAssistantPage() {
       <header className="dash-page-header">
         <div>
           <span className="dash-kicker" style={{ display: "inline-flex", alignItems: "center", gap: "0.375rem" }}>
-            <IoSparklesOutline /> {copy("ជំនួយការរៀបចំកម្មវិធីគូព្រេង", "Koupreng Event Copilot")}
+            <Sparkles size={18} strokeWidth={1.75} aria-hidden="true" /> {copy("ជំនួយការរៀបចំកម្មវិធីគូព្រេង", "Koupreng Event Copilot")}
           </span>
           <h1>{copy("ជំនួយការសរសេរខ្លឹមសារធៀបអញ្ជើញ", "Invitation writing helper")}</h1>
           <p>{copy("រៀបចំអត្ថបទអញ្ជើញ រឿងរ៉ាវស្នេហា និងលិខិតផ្លូវការ។ ពិនិត្យអត្ថបទមុនប្រើប្រាស់។", "Draft invitation wording, a love story or a formal letter. Review the result before using it.")}</p>

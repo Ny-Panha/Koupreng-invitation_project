@@ -361,7 +361,6 @@
   white-space: nowrap;
 }
 .creative-creation :is(input, select, textarea) { min-height: 40px; }
-.creative-creation .cs-search svg { inset-block-start: 11px; }
 
 .cs-starters {
   display: grid;
@@ -1047,8 +1046,8 @@
 
 /* Search Box */
 .cs-search { position: relative; margin-bottom: 0.7rem; }
-.cs-search svg { position: absolute; inset: 10px auto auto 10px; color: var(--cs-muted); pointer-events: none; }
-.cs-search input { padding-inline-start: 32px !important; border-radius: 9px !important; }
+.cs-search svg { position: absolute; inset: auto; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); color: var(--cs-muted); pointer-events: none; z-index: 1; }
+.cs-search > input { padding-inline-start: 38px; padding-inline-end: 12px; border-radius: 9px; }
 
 /* Components & Layers */
 .cs-component-group { border-bottom: 1px solid var(--cs-line); margin-block: 0.45rem; padding-bottom: 0.45rem; }

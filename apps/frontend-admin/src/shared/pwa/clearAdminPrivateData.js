@@ -3,6 +3,8 @@
  * non-static service-worker caches on Admin logout or account switch.
  */
 
+import { clearPushDevice } from './pushBinding.mjs';
+
 const ADMIN_PUBLIC_CACHE_PREFIX = 'koupreng-admin-public-';
 
 export async function clearAdminPrivateLocalData() {
@@ -11,18 +13,11 @@ export async function clearAdminPrivateLocalData() {
   try {
     localStorage.removeItem('koupreng.admin.recentRoutes');
     localStorage.removeItem('koupreng_admin_recent_routes');
-    sessionStorage.clear();
   } catch {
     // Ignore restricted storage contexts.
   }
 
-  if (typeof navigator !== 'undefined' && navigator.serviceWorker?.controller) {
-    try {
-      navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_PRIVATE_CACHES' });
-    } catch {
-      // Fallback below.
-    }
-  }
+  await clearPushDevice('admin');
 
   if (typeof caches !== 'undefined') {
     try {

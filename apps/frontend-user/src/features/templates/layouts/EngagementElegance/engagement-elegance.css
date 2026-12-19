@@ -121,7 +121,7 @@
 .tpl-engagement-elegance .ee-rsvp > p { color: var(--ee-muted); margin: 24px auto 0; max-width: 45ch; }
 .tpl-engagement-elegance .ee-demo-notice { padding: 20px 24px; border: 1px solid var(--ee-line); border-radius: 12px; font-size: 13px; }
 .tpl-engagement-elegance .ee-rsvp form { text-align: start; margin-top: 32px; }
-.tpl-engagement-elegance .ee-closing { padding: 70px 24px 110px; text-align: center; border-top: 1px solid var(--ee-line); background: var(--ee-sage); }
+.tpl-engagement-elegance .ee-closing { padding: 70px 24px 110px; text-align: center; border-top: 1px solid var(--ee-line); background: transparent; }
 .tpl-engagement-elegance .ee-closing > svg { margin: 0 auto 20px; }
 .tpl-engagement-elegance .ee-closing > p { max-width: 45ch; color: var(--ee-muted); margin: 25px auto; }
 .tpl-engagement-elegance .ee-closing .ee-signature { font: 500 35px/1.6 var(--ee-latin); color: var(--ee-ink); }

@@ -937,13 +937,14 @@ input:checked + .pe-slider:before {
 
 .pe-modal-search-icon {
   position: absolute;
-  left: 12px;
+  inset-inline-start: var(--ui-input-icon-inset, 14px);
   color: #94a3b8;
+  pointer-events: none;
 }
 
 .pe-modal-search-input {
   width: 100%;
-  padding: 8px 36px 8px 36px;
+  padding: 8px var(--ui-input-trail-pad, 44px) 8px var(--ui-input-lead-pad, 42px);
   border: 1.5px solid #e2e8f0;
   border-radius: 8px;
   font-size: 0.875rem;

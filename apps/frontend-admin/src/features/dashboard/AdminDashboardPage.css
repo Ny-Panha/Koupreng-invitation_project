@@ -232,6 +232,10 @@
   box-shadow: var(--ka-shadow-subtle);
 }
 
+.dashboard-receipts {
+  border-color: var(--ka-border-default);
+}
+
 .dashboard-priority {
   display: grid;
   gap: 10px;
@@ -759,4 +763,11 @@
   .dashboard-metric {
     transition: none;
   }
+}
+
+.dashboard-alert-status { display: inline-flex; align-items: center; gap: .4rem; min-height: 32px; }
+@media (max-width: 899px) {
+  .dashboard-heading-actions { display: flex; flex-wrap: wrap; }
+  .dashboard-heading-actions .dashboard-button { width: auto; min-height: 44px; }
+  .dashboard-heading-actions a[href="/reports"] { display: none; }
 }
