@@ -390,16 +390,6 @@ export default function AdminPackagesPage() {
                       !plan.active ? "opacity-75" : ""
                     }`}
                   >
-                    <div
-                      className={`absolute inset-x-0 top-0 h-[3px] ${
-                        isPremiumTier
-                          ? "bg-[var(--ui-theme-gold)]"
-                          : isProTier
-                          ? "bg-[var(--ui-theme-action)]"
-                          : "bg-[var(--ui-theme-success)]"
-                      }`}
-                    />
-
                     <div className="space-y-3.5">
                       <div>
                         <div className="flex flex-col items-start gap-3 mb-2.5">

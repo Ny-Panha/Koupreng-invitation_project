@@ -1,4 +1,4 @@
-import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { beforeEach, afterEach, it, expect, vi } from "vitest";
 import Home from "./HomeFeature";
@@ -62,4 +62,57 @@ it("shows a labeled guest fixture, lazy featured images and connected pricing/he
   for (const image of container.querySelectorAll(".kp-design-card img")) expect(image).toHaveAttribute("loading", "lazy");
   expect(container.querySelector(".kp-pricing-preview .kp-button")).toHaveAttribute("href", "/pricing");
   expect(container.querySelector(".kp-help-preview .kp-button")).toHaveAttribute("href", "/contact");
+});
+
+it.each(["en", "km"])("discovers all event categories beyond wedding-only featured templates in %s", async (lang) => {
+  useLanguageStore.setState({ lang });
+  templateService.listPublic.mockResolvedValue([
+    ...["silk-heritage", "khmer-celestial", "royal-garden-cinematic", "khmer-floral-gold", "emerald-canva-luxe-wedding"].map((code, index) => ({
+      id: 30 + index, code, name: code, featured: true, supportedEventTypes: ["WEDDING"],
+    })),
+    { id: 40, code: "engagement-elegance", name: "Engagement Elegance", supportedEventTypes: ["ENGAGEMENT"] },
+    { id: 41, code: "birthday-party", name: "Birthday Party", supportedEventTypes: ["BIRTHDAY"] },
+    { id: 42, code: "housewarming-golden-residence", name: "Golden Residence", supportedEventTypes: ["HOUSEWARMING"] },
+  ]);
+  const { container } = show();
+  const collection = container.querySelector(".kp-collection");
+  const scope = within(collection);
+  await waitFor(() => expect(collection.querySelectorAll(".kp-design-card")).toHaveLength(4));
+  for (const code of ["silk-heritage", "engagement-elegance", "birthday-party", "housewarming-golden-residence"]) {
+    expect(collection.querySelector(`[data-template="${code}"]`)).toBeInTheDocument();
+  }
+  const group = within(scope.getByRole("group", { name: lang === "en" ? "Event types" : "ប្រភេទកម្មវិធី" }));
+  const engagement = group.getByRole("button", { name: lang === "en" ? "Engagement" : "ភ្ជាប់ពាក្យ", exact: true });
+  fireEvent.click(engagement);
+  expect(engagement).toHaveAttribute("aria-pressed", "true");
+  expect(collection.querySelectorAll(".kp-design-card")).toHaveLength(1);
+  expect(collection.querySelector('[data-template="engagement-elegance"]')).toBeInTheDocument();
+  expect(collection.querySelector(".kp-section-heading a")).toHaveAttribute("href", "/templates?eventType=ENGAGEMENT");
+  fireEvent.click(group.getByRole("button", { name: lang === "en" ? "Birthday" : "ខួបកំណើត", exact: true }));
+  expect(collection.querySelectorAll(".kp-design-card")).toHaveLength(1);
+  expect(collection.querySelector('[data-template="birthday-party"]')).toBeInTheDocument();
+  fireEvent.click(group.getByRole("button", { name: lang === "en" ? "All Events" : "គ្រប់កម្មវិធី", exact: true }));
+  fireEvent.click(scope.getByRole("button", { name: /Show more designs|បង្ហាញគំរូបន្ថែម/ }));
+  expect(collection.querySelectorAll(".kp-design-card")).toHaveLength(8);
+  expect(scope.queryByRole("button", { name: /Show more designs|បង្ហាញគំរូបន្ថែម/ })).not.toBeInTheDocument();
+  fireEvent.click(engagement);
+  fireEvent.click(group.getByRole("button", { name: lang === "en" ? "All Events" : "គ្រប់កម្មវិធី", exact: true }));
+  expect(collection.querySelectorAll(".kp-design-card")).toHaveLength(4);
+});
+
+it("shows an honest empty category and resets it without labeling unrelated designs as compatible", async () => {
+  templateService.listPublic.mockResolvedValue([
+    { id: 40, code: "engagement-elegance", name: "Engagement Elegance" },
+    { id: 41, code: "uncategorized-design", name: "Uncategorized Design" },
+  ]);
+  const { container } = show();
+  const scope = within(container.querySelector(".kp-collection"));
+  await scope.findByText("Uncategorized Design");
+  fireEvent.click(scope.getByRole("button", { name: "Birthday", exact: true }));
+  expect(scope.getByText("No designs match this selection")).toBeInTheDocument();
+  fireEvent.click(scope.getByRole("button", { name: "Clear filters" }));
+  expect(scope.getByText("Uncategorized Design")).toBeInTheDocument();
+  fireEvent.click(scope.getByRole("button", { name: "Engagement", exact: true }));
+  expect(scope.queryByText("Uncategorized Design")).not.toBeInTheDocument();
+  expect(scope.getByText("Engagement Elegance")).toBeInTheDocument();
 });

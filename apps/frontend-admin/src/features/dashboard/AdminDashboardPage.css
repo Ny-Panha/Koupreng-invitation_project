@@ -232,10 +232,6 @@
   box-shadow: var(--ka-shadow-subtle);
 }
 
-.dashboard-receipts {
-  border-inline-start: 3px solid var(--ka-accent);
-}
-
 .dashboard-priority {
   display: grid;
   gap: 10px;
@@ -248,7 +244,6 @@
   gap: 12px;
   padding: 13px 18px;
   border: 1px solid var(--ka-border-default);
-  border-inline-start: 3px solid var(--ka-bronze);
   border-radius: var(--ui-radius-panel);
   background: var(--ka-surface-1);
   color: var(--ka-text);

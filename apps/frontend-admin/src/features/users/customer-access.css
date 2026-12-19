@@ -20,7 +20,6 @@
   min-width: 0;
   padding: 18px;
   border: 1px solid var(--ka-border-default);
-  border-inline-start: 3px solid var(--ka-accent);
   background: var(--ka-surface-1);
   border-radius: var(--ui-radius-panel);
   box-shadow: var(--ka-shadow-subtle);
@@ -345,7 +344,6 @@
 .customer-secret {
   padding: 12px 14px;
   border: 1px solid var(--ka-border-default);
-  border-inline-start: 3px solid var(--ka-accent);
   border-radius: var(--ka-radius-md);
   background: var(--ka-surface-2);
   font-size: 13px;

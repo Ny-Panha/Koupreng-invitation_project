@@ -358,6 +358,26 @@
 }
 
 /* Nested Report Navigation inside Expanded Sidebar */
+.admin-nav-disclosure {
+  width: 100%;
+  background: transparent;
+  font-family: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.admin-nav-chevron {
+  margin-inline-start: auto;
+}
+
+.admin-nav-disclosure[aria-expanded="true"] .admin-nav-chevron {
+  transform: rotate(180deg);
+}
+
+.admin-nav-sublist[hidden] {
+  display: none;
+}
+
 .admin-nav-sublist {
   display: grid;
   gap: 2px;

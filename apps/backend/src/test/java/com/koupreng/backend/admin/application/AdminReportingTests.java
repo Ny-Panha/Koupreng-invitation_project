@@ -134,6 +134,27 @@ class AdminReportingTests {
         q.setSearch("' OR 1=1 --");assertThat(report("invitations",q).getTotalElements()).isZero();
         q=query();q.setCurrency("KHR");assertThat(report("payments",q).getTotalElements()).isEqualTo(1);
     }
+    @Test void packageScopeFiltersRowsTotalsAndExportsTogether() throws Exception {
+        var q=query(); q.setPackageId(1L);
+        for (String code:List.of("payments","reconciliation")) {
+            var scoped=report(code,q);
+            assertThat(scoped.getTotalElements()).isEqualTo(3);
+            assertThat(scoped.getRows()).allSatisfy(value -> assertThat(((Map<?,?>)value).get("id").toString()).startsWith("SUBSCRIPTION-"));
+            assertThat(money(scoped,"confirmedReceiptsByCurrency","USD")).isEqualByComparingTo("25");
+            assertThat(money(scoped,"confirmedReceiptsByCurrency","KHR")).isZero();
+        }
+        var subscriptions=report("subscriptions",q);
+        assertThat(subscriptions.getTotalElements()).isEqualTo(3);
+        assertThat(subscriptions.getRows()).allSatisfy(value -> assertThat(((Map<?,?>)value).get("packageId").toString()).isEqualTo("1"));
+        try (var file=writer.generate(auth,new AdminReportExportService.Plan("payments","csv",filter("payments",q),"plan-fixture"))) {
+            var output=new ByteArrayOutputStream(); file.copyTo(output);
+            assertThat(file.rowCount()).isEqualTo(3);
+            assertThat(output.toString(StandardCharsets.UTF_8)).contains("SUB-1").doesNotContain("ORDER-1");
+        }
+        q.setPackageId(999L);
+        assertThat(report("subscriptions",q).getTotalElements()).isZero();
+        assertThat(money(report("payments",q),"confirmedReceiptsByCurrency","USD")).isZero();
+    }
     @Test void currentPageCsvUsesTheRequestedPageAndAuditsItsActualCount() throws Exception {
         var audit = mock(com.koupreng.backend.audit.application.AuditLogService.class);
         org.springframework.test.util.ReflectionTestUtils.setField(exports, "audit", audit);

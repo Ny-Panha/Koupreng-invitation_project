@@ -1308,7 +1308,6 @@
   border-radius: 10px;
   background: var(--cs-raised);
   border: 1px solid var(--cs-line);
-  border-inline-start: 3px solid var(--cs-brass);
 }
 .cs-inspector-title span { font-size: 0.7rem; color: var(--cs-muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .cs-inspector-title strong { font-size: 0.95rem; color: var(--cs-ink); }

@@ -211,11 +211,6 @@
 }
 
 @media (min-width: 1081px) {
-  .kr-workbench {
-    grid-template-columns: 224px minmax(0, 1fr);
-    align-items: start;
-    gap: 20px;
-  }
   .kr-nav {
     position: sticky;
     top: 16px;
@@ -421,6 +416,18 @@
   color: var(--report-ink);
   font-size: 0.82rem;
 }
+
+.report-plan-filter {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.report-plan-filter select {
+  inline-size: 12rem;
+  min-width: 0;
+  max-width: min(240px, 55vw);
+  min-height: 44px;
+}
 .kr-search-form {
   position: relative;
   display: inline-flex;
@@ -456,12 +463,31 @@
   font-weight: 700;
 }
 
+.kr-more-filters .report-count[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+.report-filter-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  min-block-size: 36px;
+}
+
+.report-filter-summary > .report-text-button {
+  min-block-size: 36px;
+  margin-inline-start: auto;
+}
+
 .report-filter-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
 }
 .report-filter-chips button {
+  min-block-size: 36px;
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -609,15 +635,6 @@
   border: 1px solid var(--report-border);
   background: var(--report-surface);
   box-shadow: var(--report-shadow);
-}
-.report-kpi[data-tone="emerald"] {
-  border-top: 2.5px solid var(--report-emerald);
-}
-.report-kpi[data-tone="amber"] {
-  border-top: 2.5px solid var(--report-amber);
-}
-.report-kpi[data-tone="rose"] {
-  border-top: 2.5px solid var(--report-danger);
 }
 .report-kpi > span {
   font-size: 0.78rem;
@@ -1426,10 +1443,6 @@
   box-shadow: var(--report-shadow);
 }
 
-.kr-cash-register {
-  border-inline-start: 3px solid var(--ka-accent);
-}
-
 .kr-cash-register h3,
 .kr-activity-register h3 {
   font-weight: 650;
@@ -1474,10 +1487,6 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
   color: var(--report-ink);
-}
-
-.kr-activity-register {
-  border-inline-start: 3px solid var(--ka-bronze);
 }
 
 .kr-activity-register dl {
