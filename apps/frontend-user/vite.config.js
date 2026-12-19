@@ -43,7 +43,9 @@ function localMatchaWeddingPreview(env) {
   const files = /^(config\.json|soundtrack\.mp3|film\.(?:mp4|webm)|film-compat\.webm|film-poster\.webp|catalog\.webp|map\.webp|(?:cover|reveal|reading)(?:-mobile)?\.webp|photo-[1-8]\.webp|gallery-(?:0[1-9]|1[0-9]|2[0-7])-(?:full|preview)\.webp|lettering-(?:couple|monogram|monogram-detail|save|title)-(?:km|en)\.webp)$/;
   const lanHost = process.env.KOUPRENG_MATCHA_LAN_HOST || env.KOUPRENG_MATCHA_LAN_HOST || '';
   const lanToken = process.env.KOUPRENG_MATCHA_LAN_TOKEN || env.KOUPRENG_MATCHA_LAN_TOKEN || '';
-  const lanInterface = /^[a-f0-9]{32,64}$/.test(lanToken) && /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(lanHost)
+  const trustLanSubnet = (process.env.KOUPRENG_MATCHA_LAN_TRUST_SUBNET ?? env.KOUPRENG_MATCHA_LAN_TRUST_SUBNET) === '1';
+  const lanLinkEnabled = /^[a-f0-9]{32,64}$/.test(lanToken);
+  const lanInterface = (trustLanSubnet || lanLinkEnabled) && /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(lanHost)
     && Object.values(networkInterfaces()).flat().find(entry => entry?.family === 'IPv4' && !entry.internal && entry.address === lanHost && entry.cidr);
   const lanSubnet = new BlockList();
   if (lanInterface) lanSubnet.addSubnet(lanHost, Number(lanInterface.cidr.split('/')[1]), 'ipv4');
@@ -55,7 +57,7 @@ function localMatchaWeddingPreview(env) {
       && !req.headers['x-forwarded-for'] && !req.headers.forwarded;
   };
   const openLanPreview = (req, res, next) => {
-    if (req.method !== 'GET' || !/^\/templates\/angkor-matcha-silk(?:\/demo)?\/?(?:\?|$)/.test(req.url || '') || !lanRequest(req)) return next();
+    if (!lanLinkEnabled || req.method !== 'GET' || !/^\/templates\/angkor-matcha-silk(?:\/demo)?\/?(?:\?|$)/.test(req.url || '') || !lanRequest(req)) return next();
     const url = new URL(req.url, 'http://localhost');
     if (url.searchParams.get('matchaPreview') !== lanToken) return next();
     url.searchParams.delete('matchaPreview');
@@ -74,7 +76,7 @@ function localMatchaWeddingPreview(env) {
     const site = req.headers['sec-fetch-site'];
     const loopback = host && client && site === 'same-origin';
     const lan = !next && lanRequest(req) && (!site || site === 'same-origin')
-      && req.headers.cookie?.split(/;\s*/).includes(`${cookieName}=${lanToken}`);
+      && (trustLanSubnet || (lanLinkEnabled && req.headers.cookie?.split(/;\s*/).includes(`${cookieName}=${lanToken}`)));
     if ((!loopback && !lan) || !['GET', 'HEAD'].includes(req.method) || !asset || !existsSync(asset)) {
       if (next) return next();
       res.statusCode = 404;
