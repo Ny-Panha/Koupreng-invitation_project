@@ -46,3 +46,20 @@ Raw command logs are local under ignored `output/github-main-*.log`. Generated
 screenshots remain local under the repository ignore policy; structured QA JSON
 and capture scripts are tracked. This is focused verification of the merged
 changes, not a full monorepo suite or a production deployment.
+
+## Publication outcome
+
+`git push origin HEAD:main` was rejected with GitHub `GH013`: the protected main
+branch requires a pull request. `git push origin
+HEAD:refs/heads/codex/invitation-reports-2026-12-19` succeeded, and
+[PR #86](https://github.com/KoeurngVireakk/Koupreng-invitation_project/pull/86)
+targets main with all changes.
+
+A normal merge through the GitHub connector was rejected with HTTP 405:
+`Cannot update this protected ref. Waiting on code owner review from
+KoeurngVireakk.` The active `main-owner-only` ruleset requires an approving code
+owner review and approval of the latest push. The current account cannot bypass
+it. Enabling auto-merge also failed. Main therefore remains at `f2e63008` pending
+the owner's approval and merge. GitHub Actions started for the PR; their outcome
+was not used as local test evidence. The local GitHub CLI was unavailable, so PR
+creation and status checks used the connected GitHub tools.
