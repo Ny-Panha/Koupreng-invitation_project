@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
+import * as THREE from "three";
 import { QRCode } from "react-qr-code";
 import {
   Calendar,
@@ -334,6 +335,13 @@ export default function GrandHall3DStage({
     let lowFpsStreak = 0;
     let disableAmbientSway = ctx.lowEnd;
 
+    // Smooth cinema-grade gimbal vectors (framerate-independent exponential damping)
+    const initialPose = evaluateTourPose(SCROLL_START_SEC);
+    const smoothPos = new THREE.Vector3(...initialPose.pos);
+    const smoothLook = new THREE.Vector3(...initialPose.lookAt);
+    const targetPosVec = new THREE.Vector3(...initialPose.pos);
+    const targetLookVec = new THREE.Vector3(...initialPose.lookAt);
+
     const tick = (now) => {
       rafId = window.requestAnimationFrame(tick);
       if (tabHiddenRef.current || !isVisibleRef.current) {
@@ -343,6 +351,7 @@ export default function GrandHall3DStage({
 
       const rawDt = (now - lastNow) / 1000;
       lastNow = now;
+      const dt = Math.min(0.05, Math.max(0.001, rawDt));
 
       if (rawDt > 0.065) {
         lowFpsStreak += 1;
@@ -353,18 +362,26 @@ export default function GrandHall3DStage({
 
       const currentPhase = phaseRef.current;
       if (currentPhase !== "gate" && currentPhase !== "fading") {
-        // Smooth damped interpolation strictly toward user's scroll position (zero auto-play)
+        // Framerate-independent exponential damping (consistent silky feel on 60Hz/90Hz/120Hz)
+        const progressAlpha = 1 - Math.exp(-7.5 * dt);
         const diff = targetProgressRef.current - smoothedProgressRef.current;
         smoothedProgressRef.current =
-          Math.abs(diff) < 0.0004
+          Math.abs(diff) < 0.00025
             ? targetProgressRef.current
-            : smoothedProgressRef.current + diff * 0.14;
+            : smoothedProgressRef.current + diff * progressAlpha;
 
         const mappedSec = SCROLL_START_SEC + smoothedProgressRef.current * SCROLL_SPAN_SEC;
         const pose = evaluateTourPose(mappedSec);
 
-        ctx.camera.position.set(pose.pos[0], pose.pos[1], pose.pos[2]);
-        ctx.camera.lookAt(pose.lookAt[0], pose.lookAt[1], pose.lookAt[2]);
+        // Secondary gimbal damping on camera position & lookAt prevents notch jitter on wheel/flick
+        const camAlpha = 1 - Math.exp(-10.5 * dt);
+        targetPosVec.set(pose.pos[0], pose.pos[1], pose.pos[2]);
+        targetLookVec.set(pose.lookAt[0], pose.lookAt[1], pose.lookAt[2]);
+        smoothPos.lerp(targetPosVec, camAlpha);
+        smoothLook.lerp(targetLookVec, camAlpha);
+
+        ctx.camera.position.copy(smoothPos);
+        ctx.camera.lookAt(smoothLook);
 
         // Only update React phase when scroll moves between carpet glide and stations
         if (currentPhase !== "curtain") {
