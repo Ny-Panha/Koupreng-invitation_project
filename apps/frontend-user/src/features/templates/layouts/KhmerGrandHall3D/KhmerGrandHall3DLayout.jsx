@@ -277,13 +277,15 @@ export default function KhmerGrandHall3DLayout({
       ? false
       : true;
 
-  const [tourFinished, setTourFinished] = useState(!startClosed);
+  const [gateOpened, setGateOpened] = useState(!startClosed);
+  const [hallSkipped, setHallSkipped] = useState(!startClosed);
   const [replaySignal, setReplaySignal] = useState(0);
   const [lightboxIdx, setLightboxIdx] = useState(null);
   const [copiedAccount, setCopiedAccount] = useState("");
   const [copiedShare, setCopiedShare] = useState(false);
   const [liveWishes, setLiveWishes] = useState([]);
   const [demoWishes, setDemoWishes] = useState(() => model.wishes);
+  const flatMainRef = useRef(null);
 
   const hasWebGL = useMemo(
     () => !forceWebGLFallback && !reducedMotion && detectWebGLSupport(),
@@ -337,9 +339,11 @@ export default function KhmerGrandHall3DLayout({
   useEffect(() => {
     if (!previewGateCommand) return;
     if (previewGateCommand.open) {
-      setTourFinished(true);
+      setGateOpened(true);
+      setHallSkipped(true);
     } else {
-      setTourFinished(false);
+      setGateOpened(false);
+      setHallSkipped(false);
       setReplaySignal((s) => s + 1);
       musicRef.current.pause();
     }
@@ -351,7 +355,8 @@ export default function KhmerGrandHall3DLayout({
     const handler = (event) => {
       if (!isTrustedPreviewMessage(event, channel)) return;
       if (event.data?.type === "SCROLL_TO_SECTION") {
-        setTourFinished(true);
+        setGateOpened(true);
+        setHallSkipped(true);
         const key = event.data.sectionKey;
         window.setTimeout(() => {
           const el = rootRef.current?.querySelector(`[data-section-key="${key}"]`);
@@ -381,8 +386,16 @@ export default function KhmerGrandHall3DLayout({
     }
   }, [model.musicSource]);
 
-  const handleEnterFlatPages = useCallback(() => {
-    setTourFinished(true);
+  const handleGateOpened = useCallback(() => {
+    setGateOpened(true);
+    if (channel) {
+      postPreviewMessage({ type: "GATE_STATE_CHANGE", open: true }, channel);
+    }
+  }, [channel]);
+
+  const handleSkipToFlatPages = useCallback(() => {
+    setGateOpened(true);
+    setHallSkipped(true);
     if (channel) {
       postPreviewMessage({ type: "GATE_STATE_CHANGE", open: true }, channel);
     }
@@ -391,8 +404,16 @@ export default function KhmerGrandHall3DLayout({
     }
   }, [channel, reducedMotion]);
 
+  const handleScrollToFlatPages = useCallback(() => {
+    setGateOpened(true);
+    if (flatMainRef.current) {
+      flatMainRef.current.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    }
+  }, [reducedMotion]);
+
   const handleReplay3D = useCallback(() => {
-    setTourFinished(false);
+    setGateOpened(false);
+    setHallSkipped(false);
     setReplaySignal((s) => s + 1);
     if (channel) {
       postPreviewMessage({ type: "GATE_STATE_CHANGE", open: false }, channel);
@@ -988,7 +1009,7 @@ export default function KhmerGrandHall3DLayout({
         ref={rootRef}
         className={`tpl-khmer-grand-hall-3d${preview ? " is-preview" : ""}`}
         data-template-renderer="khmer-grand-hall-3d"
-        data-tour-finished={tourFinished ? "true" : "false"}
+        data-tour-finished={gateOpened ? "true" : "false"}
         lang={en ? "en" : "km"}
         style={rootStyle}
       >
@@ -996,8 +1017,8 @@ export default function KhmerGrandHall3DLayout({
           <audio ref={musicAudioRef} src={model.musicSource} loop preload="none" />
         )}
 
-        {/* Phase 1: Cover Gate & 3D Hall Guided Tour */}
-        {!tourFinished && (
+        {/* Phase 1: Cover Gate & Scroll-Driven 3D Hall (Zero Auto-Play) */}
+        {!hallSkipped && (
           <GrandHall3DStage
             model={model}
             english={en}
@@ -1009,14 +1030,16 @@ export default function KhmerGrandHall3DLayout({
             hasMusic={music.hasMusic}
             onToggleMusic={music.toggle}
             onStartMusic={handleStartMusic}
-            onEnterFlatPages={handleEnterFlatPages}
+            onGateOpened={handleGateOpened}
+            onSkipToFlatPages={handleSkipToFlatPages}
+            onScrollToFlatPages={handleScrollToFlatPages}
             forceWebGLFallback={forceWebGLFallback}
             replaySignal={replaySignal}
           />
         )}
 
-        {/* Phase 2: Flat Editorial Invitation Pages */}
-        {tourFinished && (
+        {/* Phase 2: Flat Editorial Invitation Pages (immediately below 3D hall once opened) */}
+        {gateOpened && (
           <>
             <header className="kgh-flat-topbar">
               <div className="kgh-flat-topbar-left">
@@ -1052,7 +1075,7 @@ export default function KhmerGrandHall3DLayout({
               </div>
             </header>
 
-            <main className="kgh-flat-main" data-testid="khmer-grand-hall-flat-pages">
+            <main ref={flatMainRef} className="kgh-flat-main" data-testid="khmer-grand-hall-flat-pages">
               {visibleSections.map((key) => renderSection(key))}
             </main>
           </>

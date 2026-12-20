@@ -50,7 +50,16 @@
   box-sizing: border-box;
 }
 
-/* ── 3D Stage & Cover Gate ────────────────────────────────────────────────── */
+/* ── 3D Stage & Cover Gate (Scroll-Driven Track, Zero Auto-Play) ──────────── */
+
+.tpl-khmer-grand-hall-3d .kgh-hall-scroll-track {
+  position: relative;
+  width: 100%;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-hall-scroll-track.is-scrollable {
+  height: 460dvh;
+}
 
 .tpl-khmer-grand-hall-3d .kgh-stage-shell {
   position: relative;
@@ -61,6 +70,11 @@
   background: radial-gradient(circle at 50% 28%, var(--tpl-primary) 0%, var(--kgh-burgundy-dark) 100%);
   color: var(--kgh-cream-on-dark);
   transition: opacity 0.5s ease;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-hall-scroll-track.is-scrollable .kgh-stage-shell {
+  position: sticky;
+  top: 0;
 }
 
 .tpl-khmer-grand-hall-3d.is-preview .kgh-stage-shell {
@@ -405,7 +419,7 @@
   }
 }
 
-/* Glide caption */
+/* Manual scroll prompt */
 .tpl-khmer-grand-hall-3d .kgh-glide-banner {
   position: absolute;
   bottom: 92px;
@@ -413,17 +427,52 @@
   transform: translateX(-50%);
   z-index: 24;
   max-width: calc(100% - 32px);
-  padding: 10px 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
   border-radius: 999px;
   border: 1px solid var(--tpl-border);
-  background: rgba(34, 7, 13, 0.78);
+  background: rgba(34, 7, 13, 0.8);
   backdrop-filter: blur(8px);
   color: var(--kgh-gold-light);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-scroll-chevron {
+  flex-shrink: 0;
+  animation: kgh-bob 1.6s ease-in-out infinite;
+}
+
+@keyframes kgh-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-mini-nav {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 0.78rem;
+  color: var(--tpl-text-muted);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-mini-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--tpl-border);
+  background: var(--tpl-surface);
+  color: var(--tpl-primary);
+  font-family: var(--kgh-font-body);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 /* HTML Station Overlay Cards synced to camera arrival */
@@ -1619,6 +1668,7 @@
 /* Reduced-motion overrides */
 @media (prefers-reduced-motion: reduce) {
   .tpl-khmer-grand-hall-3d .kgh-open-btn,
+  .tpl-khmer-grand-hall-3d .kgh-scroll-chevron,
   .tpl-khmer-grand-hall-3d .kgh-curtain-wing,
   .tpl-khmer-grand-hall-3d .kgh-station-overlay,
   .tpl-khmer-grand-hall-3d .kgh-polaroid-card {

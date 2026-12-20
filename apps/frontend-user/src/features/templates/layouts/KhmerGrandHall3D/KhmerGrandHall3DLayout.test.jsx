@@ -59,6 +59,7 @@ describe("KhmerGrandHall3D Wedding Template", () => {
       </MemoryRouter>
     );
 
+    expect(screen.getByTestId("khmer-grand-hall-track")).toHaveAttribute("data-autoplay", "false");
     expect(screen.getByTestId("khmer-grand-hall-gate")).toBeInTheDocument();
     expect(screen.getByTestId("khmer-grand-hall-cover-names")).toHaveTextContent("សុខ ដារ៉ា");
     expect(screen.getByTestId("khmer-grand-hall-cover-names")).toHaveTextContent("ចាន់ ស្រីមុំ");

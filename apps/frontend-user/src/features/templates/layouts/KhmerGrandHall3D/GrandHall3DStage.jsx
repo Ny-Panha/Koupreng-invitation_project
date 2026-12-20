@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import { QRCode } from "react-qr-code";
 import {
   Calendar,
+  ChevronDown,
   ChevronRight,
   FastForward,
   Gift,
@@ -17,12 +18,25 @@ import CoverBackground from "../../shared/Openings/CoverBackground";
 import { formatNumerals } from "../../shared/eventDateTime";
 import {
   TOUR_STOPS,
-  TOUR_TOTAL_SECONDS,
   createKhmerGrandHallScene,
   detectWebGLSupport,
   evaluateTourPose,
 } from "./hallGeometry";
 import templateManifest from "./template.json";
+
+// Scroll-driven timeline spans from carpet entrance (1.4s) to grand stage push-in (24.5s)
+const SCROLL_START_SEC = 1.4;
+const SCROLL_END_SEC = 24.5;
+const SCROLL_SPAN_SEC = SCROLL_END_SEC - SCROLL_START_SEC;
+
+function stationArrivalSec(stop) {
+  return stop.startSec + Math.min(1.45, (stop.endSec - stop.startSec) * 0.52);
+}
+
+function stationProgress(index) {
+  const stop = TOUR_STOPS[Math.max(0, Math.min(TOUR_STOPS.length - 1, index))];
+  return Math.max(0, Math.min(1, (stationArrivalSec(stop) - SCROLL_START_SEC) / SCROLL_SPAN_SEC));
+}
 
 function KhmerCornerOrnament({ className }) {
   return (
@@ -96,8 +110,9 @@ export default function GrandHall3DStage({
   hasMusic = false,
   onToggleMusic,
   onStartMusic,
-  onEnterFlatPages,
-  onGatePhaseChange,
+  onGateOpened,
+  onSkipToFlatPages,
+  onScrollToFlatPages,
   forceWebGLFallback = false,
   replaySignal = 0,
 }) {
@@ -114,48 +129,38 @@ export default function GrandHall3DStage({
   const [curtainsParted, setCurtainsParted] = useState(false);
   const [activeStationIdx, setActiveStationIdx] = useState(-1);
   const [stationVisible, setStationVisible] = useState(false);
-  const [autoTourPaused, setAutoTourPaused] = useState(false);
   const [gallerySlideIdx, setGallerySlideIdx] = useState(0);
   const [wishSlideIdx, setWishSlideIdx] = useState(0);
 
+  const trackRef = useRef(null);
   const stageWrapRef = useRef(null);
   const canvasRef = useRef(null);
   const sceneCtxRef = useRef(null);
   const isVisibleRef = useRef(true);
   const tabHiddenRef = useRef(false);
-  const tourElapsedRef = useRef(0);
   const phaseRef = useRef("gate");
   const activeStationIdxRef = useRef(-1);
-  const autoPausedRef = useRef(false);
-  const manualTargetTimeRef = useRef(null);
-  const completedRef = useRef(false);
+  const stationVisibleRef = useRef(false);
+  const targetProgressRef = useRef(0);
+  const smoothedProgressRef = useRef(0);
 
   const canRun3D = webglReady && !reducedMotion && !forceWebGLFallback;
 
   useEffect(() => {
     phaseRef.current = phase;
-    onGatePhaseChange?.(phase);
-  }, [phase, onGatePhaseChange]);
-
-  useEffect(() => {
-    autoPausedRef.current = autoTourPaused;
-  }, [autoTourPaused]);
-
-  useEffect(() => {
-    activeStationIdxRef.current = activeStationIdx;
-  }, [activeStationIdx]);
+  }, [phase]);
 
   // Reset when replayed
   useEffect(() => {
     if (replaySignal === 0) return;
-    completedRef.current = false;
-    tourElapsedRef.current = 0;
-    manualTargetTimeRef.current = null;
+    targetProgressRef.current = 0;
+    smoothedProgressRef.current = 0;
+    activeStationIdxRef.current = -1;
+    stationVisibleRef.current = false;
     setPhase("gate");
     setCurtainsParted(false);
     setActiveStationIdx(-1);
     setStationVisible(false);
-    setAutoTourPaused(false);
   }, [replaySignal]);
 
   // Lock page scroll ONLY while cover gate is closed
@@ -174,85 +179,102 @@ export default function GrandHall3DStage({
     return undefined;
   }, [phase]);
 
-  // Cycle gallery photos & wishes when those stations are visible
-  useEffect(() => {
-    if (phase !== "tour" || !stationVisible) return undefined;
-    if (activeStationIdx === 2 && model.gallery.length > 1) {
-      const id = window.setInterval(() => {
-        setGallerySlideIdx((i) => (i + 1) % model.gallery.length);
-      }, 1500);
-      return () => window.clearInterval(id);
-    }
-    if (activeStationIdx === 3 && displayedWishes.length > 1) {
-      const id = window.setInterval(() => {
-        setWishSlideIdx((i) => (i + 1) % displayedWishes.length);
-      }, 1900);
-      return () => window.clearInterval(id);
-    }
-    return undefined;
-  }, [phase, stationVisible, activeStationIdx, model.gallery.length, displayedWishes.length]);
+  // Read scroll progress from the 3D hall scroll track — ZERO auto-play!
+  const syncProgressFromScroll = useCallback(() => {
+    if (phaseRef.current === "gate" || phaseRef.current === "fading") return;
+    const track = trackRef.current;
+    if (!track || typeof window === "undefined") return;
+    const rect = track.getBoundingClientRect();
+    const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+    const scrolled = Math.max(0, Math.min(scrollable, -rect.top));
+    targetProgressRef.current = scrolled / scrollable;
+  }, []);
 
-  const finishTour = useCallback(() => {
-    if (completedRef.current) return;
-    completedRef.current = true;
-    onEnterFlatPages?.();
-  }, [onEnterFlatPages]);
+  useEffect(() => {
+    if (phase === "gate" || phase === "fading" || !canRun3D) return undefined;
+    syncProgressFromScroll();
+    window.addEventListener("scroll", syncProgressFromScroll, { passive: true });
+    window.addEventListener("resize", syncProgressFromScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", syncProgressFromScroll);
+      window.removeEventListener("resize", syncProgressFromScroll);
+    };
+  }, [phase, canRun3D, syncProgressFromScroll]);
 
   const handleSkip = useCallback(() => {
-    finishTour();
-  }, [finishTour]);
+    onSkipToFlatPages?.();
+  }, [onSkipToFlatPages]);
 
   const handleOpenGate = useCallback(() => {
     if (phaseRef.current !== "gate") return;
-    // Beat 0.0s: start music immediately inside user gesture
+    // Beat 0.0s: start music immediately inside user click gesture
     onStartMusic?.();
 
     if (!canRun3D) {
       // Fallback: curtain fades straight to flat hero without 3D canvas
       setCurtainsParted(true);
       if (reducedMotion) {
-        finishTour();
+        onSkipToFlatPages?.();
         return;
       }
       setPhase("fading");
       window.setTimeout(() => {
-        finishTour();
+        onSkipToFlatPages?.();
       }, 520);
       return;
     }
 
-    tourElapsedRef.current = 0;
+    targetProgressRef.current = 0;
+    smoothedProgressRef.current = 0;
     setPhase("curtain");
-    // Beat 0.2s - 1.4s: curtains part smoothly
+    onGateOpened?.();
+
+    // Beat 0.2s - 1.4s: curtains part to reveal the 3D Grand Hall entrance,
+    // then guest scrolls manually at their own pace (zero auto-play)
     window.setTimeout(() => {
       setCurtainsParted(true);
     }, 180);
-  }, [canRun3D, reducedMotion, finishTour, onStartMusic]);
+    window.setTimeout(() => {
+      if (phaseRef.current === "curtain") {
+        setPhase("glide");
+      }
+    }, 1350);
+  }, [canRun3D, reducedMotion, onStartMusic, onGateOpened, onSkipToFlatPages]);
 
-  const jumpToStation = useCallback((stationIndex) => {
+  // Clicking a station dot or Next smoothly scrolls the guest to that station
+  const scrollToStation = useCallback((stationIndex) => {
     const clamped = Math.max(0, Math.min(TOUR_STOPS.length - 1, stationIndex));
-    const stop = TOUR_STOPS[clamped];
+    const p = stationProgress(clamped);
     setCurtainsParted(true);
-    setAutoTourPaused(true);
+    targetProgressRef.current = p;
+    activeStationIdxRef.current = clamped;
+    stationVisibleRef.current = true;
     setPhase("tour");
-    // Jump smoothly into the arrival window of the chosen station
-    tourElapsedRef.current = stop.startSec + 0.12;
-    manualTargetTimeRef.current = stop.startSec + Math.min(1.4, (stop.endSec - stop.startSec) * 0.45);
     setActiveStationIdx(clamped);
     setStationVisible(true);
-  }, []);
+
+    const track = trackRef.current;
+    if (track && typeof window !== "undefined") {
+      const trackTop = track.getBoundingClientRect().top + window.scrollY;
+      const scrollable = Math.max(0, track.offsetHeight - window.innerHeight);
+      window.scrollTo({
+        top: Math.round(trackTop + scrollable * p),
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    }
+  }, [reducedMotion]);
 
   const handleNextStation = useCallback(() => {
     if (activeStationIdx < 0) {
-      jumpToStation(0);
+      scrollToStation(0);
       return;
     }
     if (activeStationIdx >= TOUR_STOPS.length - 1) {
-      finishTour();
+      onScrollToFlatPages?.();
       return;
     }
-    jumpToStation(activeStationIdx + 1);
-  }, [activeStationIdx, jumpToStation, finishTour]);
+    scrollToStation(activeStationIdx + 1);
+  }, [activeStationIdx, scrollToStation, onScrollToFlatPages]);
 
   // Initialize Three.js 3D Hall when WebGL is available
   useEffect(() => {
@@ -297,7 +319,7 @@ export default function GrandHall3DStage({
             ([entry]) => {
               isVisibleRef.current = Boolean(entry?.isIntersecting);
             },
-            { threshold: 0.05 }
+            { threshold: 0.02 }
           )
         : null;
     visibilityObserver?.observe(wrap);
@@ -321,9 +343,7 @@ export default function GrandHall3DStage({
 
       const rawDt = (now - lastNow) / 1000;
       lastNow = now;
-      const dt = Math.min(0.1, Math.max(0.001, rawDt));
 
-      // Lightweight FPS health check: drop ambient sway on struggling devices
       if (rawDt > 0.065) {
         lowFpsStreak += 1;
         if (lowFpsStreak > 20) disableAmbientSway = true;
@@ -333,34 +353,37 @@ export default function GrandHall3DStage({
 
       const currentPhase = phaseRef.current;
       if (currentPhase !== "gate" && currentPhase !== "fading") {
-        if (!autoPausedRef.current) {
-          tourElapsedRef.current += dt;
-        } else if (manualTargetTimeRef.current !== null && tourElapsedRef.current < manualTargetTimeRef.current) {
-          tourElapsedRef.current = Math.min(manualTargetTimeRef.current, tourElapsedRef.current + dt * 1.35);
-        }
+        // Smooth damped interpolation strictly toward user's scroll position (zero auto-play)
+        const diff = targetProgressRef.current - smoothedProgressRef.current;
+        smoothedProgressRef.current =
+          Math.abs(diff) < 0.0004
+            ? targetProgressRef.current
+            : smoothedProgressRef.current + diff * 0.14;
 
-        const elapsed = tourElapsedRef.current;
-        const pose = evaluateTourPose(elapsed);
+        const mappedSec = SCROLL_START_SEC + smoothedProgressRef.current * SCROLL_SPAN_SEC;
+        const pose = evaluateTourPose(mappedSec);
 
         ctx.camera.position.set(pose.pos[0], pose.pos[1], pose.pos[2]);
         ctx.camera.lookAt(pose.lookAt[0], pose.lookAt[1], pose.lookAt[2]);
 
-        if (pose.phase !== currentPhase) {
-          setPhase(pose.phase);
+        // Only update React phase when scroll moves between carpet glide and stations
+        if (currentPhase !== "curtain") {
+          const nextPhase = pose.stationIndex >= 0 ? "tour" : "glide";
+          if (nextPhase !== currentPhase) {
+            phaseRef.current = nextPhase;
+            setPhase(nextPhase);
+          }
         }
         if (pose.stationIndex !== activeStationIdxRef.current) {
           activeStationIdxRef.current = pose.stationIndex;
           setActiveStationIdx(pose.stationIndex);
         }
-        setStationVisible(pose.stationArrived);
-
-        if (!autoPausedRef.current && elapsed >= TOUR_TOTAL_SECONDS) {
-          finishTour();
-          return;
+        if (pose.stationArrived !== stationVisibleRef.current) {
+          stationVisibleRef.current = pose.stationArrived;
+          setStationVisible(pose.stationArrived);
         }
       }
 
-      // Gentle ambient chandelier shimmer
       if (!disableAmbientSway && ctx.chandeliers?.length) {
         const sway = Math.sin(now * 0.0008) * 0.015;
         ctx.chandeliers.forEach((ch, idx) => {
@@ -382,7 +405,7 @@ export default function GrandHall3DStage({
       ctx.dispose();
       sceneCtxRef.current = null;
     };
-  }, [canRun3D, model.tokens.primary, model.tokens.secondary, model.tokens.background, finishTour]);
+  }, [canRun3D, model.tokens.primary, model.tokens.secondary, model.tokens.background]);
 
   const stationMeta = useMemo(
     () => [
@@ -400,319 +423,372 @@ export default function GrandHall3DStage({
   const activePhoto = model.gallery[gallerySlideIdx % Math.max(1, model.gallery.length)] || null;
   const activeWish = displayedWishes[wishSlideIdx % Math.max(1, displayedWishes.length)] || null;
 
+  const isScrollTrackActive = phase !== "gate" && phase !== "fading" && canRun3D;
+
   return (
-    <section
-      ref={stageWrapRef}
-      className={`kgh-stage-shell${phase === "gate" ? " is-gate" : " is-tour"}${phase === "fading" ? " is-fading" : ""}`}
-      data-testid="khmer-grand-hall-stage"
-      data-stage-phase={phase}
-      data-webgl-fallback={canRun3D ? "false" : "true"}
-      aria-label={t("សាលមង្គលការ ៣ឌី", "Khmer Grand Hall 3D")}
+    <div
+      ref={trackRef}
+      className={`kgh-hall-scroll-track${isScrollTrackActive ? " is-scrollable" : ""}`}
+      data-testid="khmer-grand-hall-track"
+      data-autoplay="false"
     >
-      {/* 3D WebGL Hall Canvas (skipped entirely when WebGL unavailable or reduced-motion) */}
-      {canRun3D ? (
-        <canvas
-          ref={canvasRef}
-          className="kgh-hall-canvas"
-          data-testid="khmer-grand-hall-canvas"
-          aria-hidden="true"
-        />
-      ) : (
-        <div
-          className="kgh-hall-fallback-bg"
-          data-testid="khmer-grand-hall-fallback"
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Always-visible Top Controls: Music Toggle + Skip Button */}
-      <div className="kgh-stage-topbar">
-        <div className="kgh-stage-topbar-left">
-          {hasMusic && (
-            <button
-              type="button"
-              className="kgh-control-pill"
-              onClick={onToggleMusic}
-              aria-pressed={musicPlaying}
-              aria-label={musicPlaying ? t("បិទតន្ត្រី", "Mute music") : t("បើកតន្ត្រី", "Play music")}
-              data-testid="khmer-grand-hall-music-btn"
-            >
-              {musicPlaying ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
-              <span>{musicPlaying ? t("តន្ត្រី", "Music") : t("បិទសំឡេង", "Muted")}</span>
-            </button>
-          )}
-        </div>
-        <button
-          type="button"
-          className="kgh-control-pill kgh-control-pill--skip"
-          onClick={handleSkip}
-          data-testid="khmer-grand-hall-skip-btn"
-        >
-          <span>{t("រំលង", "Skip")}</span>
-          <FastForward size={15} aria-hidden="true" />
-        </button>
-      </div>
-
-      {/* Theatre Curtains & Cover Gate */}
-      <div
-        className={`kgh-curtain-layer${curtainsParted ? " is-parted" : ""}${phase === "tour" ? " is-hidden" : ""}`}
-        data-testid="khmer-grand-hall-curtains"
+      <section
+        ref={stageWrapRef}
+        className={`kgh-stage-shell${phase === "gate" ? " is-gate" : " is-tour"}${phase === "fading" ? " is-fading" : ""}`}
+        data-testid="khmer-grand-hall-stage"
+        data-stage-phase={phase}
+        data-webgl-fallback={canRun3D ? "false" : "true"}
+        aria-label={t("សាលមង្គលការ ៣ឌី", "Khmer Grand Hall 3D")}
       >
-        {/* Shared Universal CoverBackground strictly behind the velvet curtains */}
-        <CoverBackground
-          content={model.coverContent}
-          templateDefault={templateManifest.cover}
-          className="kgh-cover-bg"
-          priority={true}
-        />
-
-        {/* Two Velvet Cloth Curtain Planes */}
-        <div className="kgh-curtain-wing kgh-curtain-wing--left" aria-hidden="true">
-          <div className="kgh-curtain-pleats" />
-          <div className="kgh-curtain-gold-edge" />
-        </div>
-        <div className="kgh-curtain-wing kgh-curtain-wing--right" aria-hidden="true">
-          <div className="kgh-curtain-pleats" />
-          <div className="kgh-curtain-gold-edge" />
-        </div>
-
-        {/* Cover Gate Ceremonial Medallion — Couple Names + Date Readable on First Frame */}
-        {phase === "gate" && (
-          <div className="kgh-gate-card-wrap">
-            <div className="kgh-gate-card" data-testid="khmer-grand-hall-gate">
-              <KhmerCornerOrnament className="kgh-corner kgh-corner--tl" />
-              <KhmerCornerOrnament className="kgh-corner kgh-corner--tr" />
-              <KhmerCornerOrnament className="kgh-corner kgh-corner--bl" />
-              <KhmerCornerOrnament className="kgh-corner kgh-corner--br" />
-
-              <KhmerTopFinial />
-
-              <p className="kgh-gate-kicker">{model.title}</p>
-              <p className="kgh-gate-subtitle">{model.subtitle}</p>
-
-              <h1 className="kgh-gate-names" data-testid="khmer-grand-hall-cover-names">
-                <span className="kgh-gate-name-line">{model.groomName}</span>
-                <span className="kgh-gate-amp" aria-hidden="true">
-                  &amp;
-                </span>
-                <span className="kgh-gate-name-line">{model.brideName}</span>
-              </h1>
-
-              {formattedDate && (
-                <p className="kgh-gate-date" data-testid="khmer-grand-hall-cover-date">
-                  {formattedDate}
-                  {formattedTime ? ` · ${formattedTime}` : ""}
-                </p>
-              )}
-
-              {model.guestName && (
-                <div className="kgh-gate-guest">
-                  <span className="kgh-gate-guest-label">{t("សូមគោរពអញ្ជើញ", "Cordially Inviting")}</span>
-                  <strong>{model.guestName}</strong>
-                </div>
-              )}
-
-              <button
-                type="button"
-                className="kgh-open-btn"
-                onClick={handleOpenGate}
-                data-testid="khmer-grand-hall-open-btn"
-              >
-                <Sparkles size={17} aria-hidden="true" />
-                <span>{t("បើកធៀប", "Open Invitation")}</span>
-              </button>
-            </div>
-          </div>
+        {/* 3D WebGL Hall Canvas (skipped entirely when WebGL unavailable or reduced-motion) */}
+        {canRun3D ? (
+          <canvas
+            ref={canvasRef}
+            className="kgh-hall-canvas"
+            data-testid="khmer-grand-hall-canvas"
+            aria-hidden="true"
+          />
+        ) : (
+          <div
+            className="kgh-hall-fallback-bg"
+            data-testid="khmer-grand-hall-fallback"
+            aria-hidden="true"
+          />
         )}
-      </div>
 
-      {/* Carpet Glide Caption */}
-      {phase === "glide" && (
-        <div className="kgh-glide-banner" role="status" aria-live="polite">
-          <span>{t("សូមស្វាគមន៍មកកាន់សាលមង្គលការ", "Welcome to the Grand Wedding Hall")}</span>
-        </div>
-      )}
-
-      {/* HTML Station Overlay Cards Synced to Camera Arrival (Never baked into 3D textures) */}
-      {phase === "tour" && activeStationIdx >= 0 && (
-        <div
-          className={`kgh-station-overlay${stationVisible ? " is-visible" : ""}`}
-          data-testid={`khmer-grand-hall-station-${stationMeta[activeStationIdx]?.id}`}
-          role="region"
-          aria-live="polite"
-        >
-          {/* Station 1: Program Easel */}
-          {activeStationIdx === 0 && (
-            <div className="kgh-station-card">
-              <div className="kgh-station-badge">
-                <Calendar size={15} aria-hidden="true" />
-                <span>{t("ស្ថានីយទី ១ · កម្មវិធីមង្គលការ", "Station 1 · Wedding Program")}</span>
-              </div>
-              <h2 className="kgh-station-title">{t("របៀបវារៈពិធី", "Ceremony Schedule")}</h2>
-              {activeSchedulePreview.length > 0 ? (
-                <ul className="kgh-station-schedule-list">
-                  {activeSchedulePreview.map((item) => (
-                    <li key={item.id}>
-                      <span className="kgh-station-time">
-                        {formatNumerals(item.time || "", numerals)}
-                      </span>
-                      <span className="kgh-station-item-title">
-                        {(english ? item.titleEn || item.title : item.titleKm || item.title) || ""}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="kgh-station-empty">
-                  {formattedDate}
-                  {formattedTime ? ` · ${formattedTime}` : ""}
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Station 2: KHQR Gift Table */}
-          {activeStationIdx === 1 && (
-            <div className="kgh-station-card kgh-station-card--center">
-              <div className="kgh-station-badge">
-                <Gift size={15} aria-hidden="true" />
-                <span>{t("ស្ថានីយទី ២ · តុចំណងដៃ KHQR", "Station 2 · KHQR Gift Table")}</span>
-              </div>
-              <h2 className="kgh-station-title">{t("ចំណងដៃអបអរសាទរ", "Wedding Gift · KHQR")}</h2>
-              {activeGift ? (
-                <div className="kgh-station-khqr">
-                  <div className="kgh-station-qr-box">
-                    {activeGift.qrImage ? (
-                      <img src={activeGift.qrImage} alt={activeGift.bank || "KHQR"} />
-                    ) : (
-                      <QRCode
-                        value={activeGift.qrValue || activeGift.number || activeGift.account || "KHQR"}
-                        size={112}
-                        fgColor="currentColor"
-                        bgColor="transparent"
-                      />
-                    )}
-                  </div>
-                  <div className="kgh-station-khqr-meta">
-                    <strong>{activeGift.bank}</strong>
-                    <span>{activeGift.account}</span>
-                    {activeGift.number && <code>{activeGift.number}</code>}
-                  </div>
-                </div>
-              ) : (
-                <p className="kgh-station-empty">
-                  {t("វត្តមានរបស់លោកអ្នកគឺជាចំណងដៃដ៏មានតម្លៃបំផុត។", "Your presence is the greatest gift of all.")}
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Station 3: Gallery Easel */}
-          {activeStationIdx === 2 && (
-            <div className="kgh-station-card kgh-station-card--center">
-              <div className="kgh-station-badge">
-                <ImageIcon size={15} aria-hidden="true" />
-                <span>{t("ស្ថានីយទី ៣ · ផ្ទាំងរូបភាពគូស្នេហ៍", "Station 3 · Portrait Gallery")}</span>
-              </div>
-              {activePhoto ? (
-                <figure className="kgh-station-polaroid">
-                  <img src={activePhoto.thumbnail || activePhoto.src} alt={activePhoto.alt} />
-                  {activePhoto.caption && <figcaption>{activePhoto.caption}</figcaption>}
-                </figure>
-              ) : (
-                <p className="kgh-station-empty">
-                  {model.groomName} &amp; {model.brideName}
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Station 4: Wishes Monitor */}
-          {activeStationIdx === 3 && (
-            <div className="kgh-station-card">
-              <div className="kgh-station-badge">
-                <MessageSquareHeart size={15} aria-hidden="true" />
-                <span>{t("ស្ថានីយទី ៤ · ផ្ទាំងពាក្យជូនពរ", "Station 4 · Guestbook Wishes")}</span>
-              </div>
-              <h2 className="kgh-station-title">{t("ពាក្យជូនពរពីភ្ញៀវកិត្តិយស", "Warmest Blessings")}</h2>
-              {activeWish ? (
-                <blockquote className="kgh-station-wish">
-                  <p>“{activeWish.message}”</p>
-                  <footer>— {activeWish.guestName}</footer>
-                </blockquote>
-              ) : (
-                <p className="kgh-station-empty">
-                  {t("សូមផ្ញើពាក្យជូនពរដល់គូស្វាមីភរិយាថ្មីក្នុងទំព័រធៀប។", "Leave your heartfelt blessing inside the invitation.")}
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Station 5: Stage Backdrop Finale */}
-          {activeStationIdx === 4 && (
-            <div className="kgh-station-card kgh-station-card--stage">
-              <div className="kgh-station-badge">
-                <Heart size={15} aria-hidden="true" />
-                <span>{t("ឆាកមង្គលអាពាហ៍ពិពាហ៍", "Grand Wedding Stage")}</span>
-              </div>
-              <h2 className="kgh-station-stage-names">
-                <span>{model.groomName}</span>
-                <span className="kgh-gate-amp" aria-hidden="true">&amp;</span>
-                <span>{model.brideName}</span>
-              </h2>
-              <p className="kgh-station-stage-date">
-                {formattedDate}
-                {formattedTime ? ` · ${formattedTime}` : ""}
-              </p>
-              {model.venueName && <p className="kgh-station-stage-venue">{model.venueName}</p>}
+        {/* Always-visible Top Controls: Music Toggle + Skip Button */}
+        <div className="kgh-stage-topbar">
+          <div className="kgh-stage-topbar-left">
+            {hasMusic && (
               <button
                 type="button"
-                className="kgh-open-btn kgh-open-btn--compact"
-                onClick={finishTour}
-                data-testid="khmer-grand-hall-enter-btn"
+                className="kgh-control-pill"
+                onClick={onToggleMusic}
+                aria-pressed={musicPlaying}
+                aria-label={musicPlaying ? t("បិទតន្ត្រី", "Mute music") : t("បើកតន្ត្រី", "Play music")}
+                data-testid="khmer-grand-hall-music-btn"
               >
-                <span>{t("ចូលទស្សនាធៀបពេញ", "Enter Full Invitation")}</span>
-                <ChevronRight size={16} aria-hidden="true" />
+                {musicPlaying ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
+                <span>{musicPlaying ? t("តន្ត្រី", "Music") : t("បិទសំឡេង", "Muted")}</span>
               </button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Always-visible Bottom Station Dots & Next Button during Tour */}
-      {phase !== "gate" && phase !== "fading" && (
-        <div className="kgh-tour-dock" data-testid="khmer-grand-hall-tour-dock">
-          <div className="kgh-station-dots" role="tablist" aria-label={t("ស្ថានីយក្នុងសាល 3D", "3D Hall Stations")}>
-            {stationMeta.map((st, idx) => (
-              <button
-                key={st.id}
-                type="button"
-                role="tab"
-                aria-selected={activeStationIdx === idx}
-                aria-label={st.label}
-                title={st.label}
-                className={`kgh-dot-btn${activeStationIdx === idx ? " is-active" : ""}`}
-                onClick={() => jumpToStation(idx)}
-                data-testid={`khmer-grand-hall-dot-${st.id}`}
-              />
-            ))}
+            )}
           </div>
           <button
             type="button"
-            className="kgh-next-btn"
-            onClick={handleNextStation}
-            data-testid="khmer-grand-hall-next-btn"
+            className="kgh-control-pill kgh-control-pill--skip"
+            onClick={handleSkip}
+            data-testid="khmer-grand-hall-skip-btn"
           >
-            <span>
-              {activeStationIdx >= TOUR_STOPS.length - 1
-                ? t("ចូលធៀប", "Enter")
-                : t("បន្ទាប់", "Next")}
-            </span>
-            <ChevronRight size={16} aria-hidden="true" />
+            <span>{t("រំលង", "Skip")}</span>
+            <FastForward size={15} aria-hidden="true" />
           </button>
         </div>
-      )}
-    </section>
+
+        {/* Theatre Curtains & Cover Gate */}
+        <div
+          className={`kgh-curtain-layer${curtainsParted ? " is-parted" : ""}${phase === "tour" || phase === "glide" ? " is-hidden" : ""}`}
+          data-testid="khmer-grand-hall-curtains"
+        >
+          <CoverBackground
+            content={model.coverContent}
+            templateDefault={templateManifest.cover}
+            className="kgh-cover-bg"
+            priority={true}
+          />
+
+          <div className="kgh-curtain-wing kgh-curtain-wing--left" aria-hidden="true">
+            <div className="kgh-curtain-pleats" />
+            <div className="kgh-curtain-gold-edge" />
+          </div>
+          <div className="kgh-curtain-wing kgh-curtain-wing--right" aria-hidden="true">
+            <div className="kgh-curtain-pleats" />
+            <div className="kgh-curtain-gold-edge" />
+          </div>
+
+          {phase === "gate" && (
+            <div className="kgh-gate-card-wrap">
+              <div className="kgh-gate-card" data-testid="khmer-grand-hall-gate">
+                <KhmerCornerOrnament className="kgh-corner kgh-corner--tl" />
+                <KhmerCornerOrnament className="kgh-corner kgh-corner--tr" />
+                <KhmerCornerOrnament className="kgh-corner kgh-corner--bl" />
+                <KhmerCornerOrnament className="kgh-corner kgh-corner--br" />
+
+                <KhmerTopFinial />
+
+                <p className="kgh-gate-kicker">{model.title}</p>
+                <p className="kgh-gate-subtitle">{model.subtitle}</p>
+
+                <h1 className="kgh-gate-names" data-testid="khmer-grand-hall-cover-names">
+                  <span className="kgh-gate-name-line">{model.groomName}</span>
+                  <span className="kgh-gate-amp" aria-hidden="true">
+                    &amp;
+                  </span>
+                  <span className="kgh-gate-name-line">{model.brideName}</span>
+                </h1>
+
+                {formattedDate && (
+                  <p className="kgh-gate-date" data-testid="khmer-grand-hall-cover-date">
+                    {formattedDate}
+                    {formattedTime ? ` · ${formattedTime}` : ""}
+                  </p>
+                )}
+
+                {model.guestName && (
+                  <div className="kgh-gate-guest">
+                    <span className="kgh-gate-guest-label">{t("សូមគោរពអញ្ជើញ", "Cordially Inviting")}</span>
+                    <strong>{model.guestName}</strong>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  className="kgh-open-btn"
+                  onClick={handleOpenGate}
+                  data-testid="khmer-grand-hall-open-btn"
+                >
+                  <Sparkles size={17} aria-hidden="true" />
+                  <span>{t("បើកធៀប", "Open Invitation")}</span>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Manual Scroll Prompt at Carpet Entrance */}
+        {(phase === "glide" || phase === "curtain") && (
+          <div className="kgh-glide-banner" role="status" aria-live="polite" data-testid="khmer-grand-hall-scroll-hint">
+            <span>{t("អូសចុះក្រោមដើម្បីដើរចូលសាល 3D", "Scroll down to walk through the 3D Hall")}</span>
+            <ChevronDown size={16} className="kgh-scroll-chevron" aria-hidden="true" />
+          </div>
+        )}
+
+        {/* HTML Station Overlay Cards Synced to Guest Scroll Position */}
+        {phase === "tour" && activeStationIdx >= 0 && (
+          <div
+            className={`kgh-station-overlay${stationVisible ? " is-visible" : ""}`}
+            data-testid={`khmer-grand-hall-station-${stationMeta[activeStationIdx]?.id}`}
+            role="region"
+            aria-live="polite"
+          >
+            {/* Station 1: Program Easel */}
+            {activeStationIdx === 0 && (
+              <div className="kgh-station-card">
+                <div className="kgh-station-badge">
+                  <Calendar size={15} aria-hidden="true" />
+                  <span>{t("ស្ថានីយទី ១ · កម្មវិធីមង្គលការ", "Station 1 · Wedding Program")}</span>
+                </div>
+                <h2 className="kgh-station-title">{t("របៀបវារៈពិធី", "Ceremony Schedule")}</h2>
+                {activeSchedulePreview.length > 0 ? (
+                  <ul className="kgh-station-schedule-list">
+                    {activeSchedulePreview.map((item) => (
+                      <li key={item.id}>
+                        <span className="kgh-station-time">
+                          {formatNumerals(item.time || "", numerals)}
+                        </span>
+                        <span className="kgh-station-item-title">
+                          {(english ? item.titleEn || item.title : item.titleKm || item.title) || ""}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="kgh-station-empty">
+                    {formattedDate}
+                    {formattedTime ? ` · ${formattedTime}` : ""}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Station 2: KHQR Gift Table */}
+            {activeStationIdx === 1 && (
+              <div className="kgh-station-card kgh-station-card--center">
+                <div className="kgh-station-badge">
+                  <Gift size={15} aria-hidden="true" />
+                  <span>{t("ស្ថានីយទី ២ · តុចំណងដៃ KHQR", "Station 2 · KHQR Gift Table")}</span>
+                </div>
+                <h2 className="kgh-station-title">{t("ចំណងដៃអបអរសាទរ", "Wedding Gift · KHQR")}</h2>
+                {activeGift ? (
+                  <div className="kgh-station-khqr">
+                    <div className="kgh-station-qr-box">
+                      {activeGift.qrImage ? (
+                        <img src={activeGift.qrImage} alt={activeGift.bank || "KHQR"} />
+                      ) : (
+                        <QRCode
+                          value={activeGift.qrValue || activeGift.number || activeGift.account || "KHQR"}
+                          size={112}
+                          fgColor="currentColor"
+                          bgColor="transparent"
+                        />
+                      )}
+                    </div>
+                    <div className="kgh-station-khqr-meta">
+                      <strong>{activeGift.bank}</strong>
+                      <span>{activeGift.account}</span>
+                      {activeGift.number && <code>{activeGift.number}</code>}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="kgh-station-empty">
+                    {t("វត្តមានរបស់លោកអ្នកគឺជាចំណងដៃដ៏មានតម្លៃបំផុត។", "Your presence is the greatest gift of all.")}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Station 3: Gallery Easel */}
+            {activeStationIdx === 2 && (
+              <div className="kgh-station-card kgh-station-card--center">
+                <div className="kgh-station-badge">
+                  <ImageIcon size={15} aria-hidden="true" />
+                  <span>{t("ស្ថានីយទី ៣ · ផ្ទាំងរូបភាពគូស្នេហ៍", "Station 3 · Portrait Gallery")}</span>
+                </div>
+                {activePhoto ? (
+                  <>
+                    <figure className="kgh-station-polaroid">
+                      <img src={activePhoto.thumbnail || activePhoto.src} alt={activePhoto.alt} />
+                      {activePhoto.caption && <figcaption>{activePhoto.caption}</figcaption>}
+                    </figure>
+                    {model.gallery.length > 1 && (
+                      <div className="kgh-station-mini-nav">
+                        <button
+                          type="button"
+                          className="kgh-mini-pill"
+                          onClick={() => setGallerySlideIdx((i) => (i - 1 + model.gallery.length) % model.gallery.length)}
+                        >
+                          {t("រូបមុន", "Prev")}
+                        </button>
+                        <span>
+                          {gallerySlideIdx + 1} / {model.gallery.length}
+                        </span>
+                        <button
+                          type="button"
+                          className="kgh-mini-pill"
+                          onClick={() => setGallerySlideIdx((i) => (i + 1) % model.gallery.length)}
+                        >
+                          {t("រូបបន្ទាប់", "Next")}
+                        </button>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <p className="kgh-station-empty">
+                    {model.groomName} &amp; {model.brideName}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Station 4: Wishes Monitor */}
+            {activeStationIdx === 3 && (
+              <div className="kgh-station-card">
+                <div className="kgh-station-badge">
+                  <MessageSquareHeart size={15} aria-hidden="true" />
+                  <span>{t("ស្ថានីយទី ៤ · ផ្ទាំងពាក្យជូនពរ", "Station 4 · Guestbook Wishes")}</span>
+                </div>
+                <h2 className="kgh-station-title">{t("ពាក្យជូនពរពីភ្ញៀវកិត្តិយស", "Warmest Blessings")}</h2>
+                {activeWish ? (
+                  <>
+                    <blockquote className="kgh-station-wish">
+                      <p>“{activeWish.message}”</p>
+                      <footer>— {activeWish.guestName}</footer>
+                    </blockquote>
+                    {displayedWishes.length > 1 && (
+                      <div className="kgh-station-mini-nav">
+                        <button
+                          type="button"
+                          className="kgh-mini-pill"
+                          onClick={() => setWishSlideIdx((i) => (i - 1 + displayedWishes.length) % displayedWishes.length)}
+                        >
+                          {t("សារមុន", "Prev")}
+                        </button>
+                        <span>
+                          {wishSlideIdx + 1} / {displayedWishes.length}
+                        </span>
+                        <button
+                          type="button"
+                          className="kgh-mini-pill"
+                          onClick={() => setWishSlideIdx((i) => (i + 1) % displayedWishes.length)}
+                        >
+                          {t("សារបន្ទាប់", "Next")}
+                        </button>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <p className="kgh-station-empty">
+                    {t("សូមផ្ញើពាក្យជូនពរដល់គូស្វាមីភរិយាថ្មីក្នុងទំព័រធៀប។", "Leave your heartfelt blessing inside the invitation.")}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Station 5: Stage Backdrop Finale */}
+            {activeStationIdx === 4 && (
+              <div className="kgh-station-card kgh-station-card--stage">
+                <div className="kgh-station-badge">
+                  <Heart size={15} aria-hidden="true" />
+                  <span>{t("ឆាកមង្គលអាពាហ៍ពិពាហ៍", "Grand Wedding Stage")}</span>
+                </div>
+                <h2 className="kgh-station-stage-names">
+                  <span>{model.groomName}</span>
+                  <span className="kgh-gate-amp" aria-hidden="true">&amp;</span>
+                  <span>{model.brideName}</span>
+                </h2>
+                <p className="kgh-station-stage-date">
+                  {formattedDate}
+                  {formattedTime ? ` · ${formattedTime}` : ""}
+                </p>
+                {model.venueName && <p className="kgh-station-stage-venue">{model.venueName}</p>}
+                <button
+                  type="button"
+                  className="kgh-open-btn kgh-open-btn--compact"
+                  onClick={() => onScrollToFlatPages?.()}
+                  data-testid="khmer-grand-hall-enter-btn"
+                >
+                  <span>{t("ចូលទស្សនាធៀបពេញ", "Enter Full Invitation")}</span>
+                  <ChevronRight size={16} aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Always-visible Bottom Station Dots & Next Button */}
+        {phase !== "gate" && phase !== "fading" && (
+          <div className="kgh-tour-dock" data-testid="khmer-grand-hall-tour-dock">
+            <div className="kgh-station-dots" role="tablist" aria-label={t("ស្ថានីយក្នុងសាល 3D", "3D Hall Stations")}>
+              {stationMeta.map((st, idx) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeStationIdx === idx}
+                  aria-label={st.label}
+                  title={st.label}
+                  className={`kgh-dot-btn${activeStationIdx === idx ? " is-active" : ""}`}
+                  onClick={() => scrollToStation(idx)}
+                  data-testid={`khmer-grand-hall-dot-${st.id}`}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              className="kgh-next-btn"
+              onClick={handleNextStation}
+              data-testid="khmer-grand-hall-next-btn"
+            >
+              <span>
+                {activeStationIdx >= TOUR_STOPS.length - 1
+                  ? t("ចូលធៀប", "Enter")
+                  : t("បន្ទាប់", "Next")}
+              </span>
+              <ChevronRight size={16} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </section>
+    </div>
   );
 }
 
@@ -727,8 +803,9 @@ GrandHall3DStage.propTypes = {
   hasMusic: PropTypes.bool,
   onToggleMusic: PropTypes.func,
   onStartMusic: PropTypes.func,
-  onEnterFlatPages: PropTypes.func,
-  onGatePhaseChange: PropTypes.func,
+  onGateOpened: PropTypes.func,
+  onSkipToFlatPages: PropTypes.func,
+  onScrollToFlatPages: PropTypes.func,
   forceWebGLFallback: PropTypes.bool,
   replaySignal: PropTypes.number,
 };
