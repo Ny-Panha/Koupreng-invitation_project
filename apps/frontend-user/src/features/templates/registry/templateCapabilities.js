@@ -4,6 +4,12 @@ import { getDedicatedTemplateComponent, templateRegistry } from './templateRegis
 export function templateCapabilities(template = {}) {
   const key = String(template.code || template.slug || template.presetId || template.id || '').toLowerCase();
   const renderer = getDedicatedTemplateComponent(template);
+  if (renderer === templateRegistry['khmer-grand-hall-3d']) return {
+    familyLayout: true, monogram: false, illustratedMap: true, preWeddingVideo: true, khqr: true, appearance: true, typography: true,
+    coverStyles: false, dateStyles: true, programStyles: true,
+    party: false, faq: false, dressCode: false, story: true, couplePhoto: false, schedule: true, programDays: true,
+    countdown: true, saveTheDate: true, calendar: true, sectionOrdering: true,
+  };
   if (renderer === templateRegistry['housewarming-golden-residence']) return {
     familyLayout: false, monogram: false, illustratedMap: false, preWeddingVideo: false, khqr: true, appearance: true, typography: true,
     coverStyles: true, dateStyles: true, programStyles: true,

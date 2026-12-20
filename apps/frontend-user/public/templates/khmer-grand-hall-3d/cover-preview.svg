@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 1200" role="img" aria-label="Khmer Grand Hall 3D Cover">
+  <defs>
+    <linearGradient id="bgHall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3a0a12"/>
+      <stop offset="45%" stop-color="#5d1420"/>
+      <stop offset="100%" stop-color="#2a070d"/>
+    </linearGradient>
+    <linearGradient id="curtainLeft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4e0f19"/>
+      <stop offset="35%" stop-color="#7A1E2B"/>
+      <stop offset="65%" stop-color="#5b121e"/>
+      <stop offset="100%" stop-color="#8b2434"/>
+    </linearGradient>
+    <linearGradient id="curtainRight" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0%" stop-color="#4e0f19"/>
+      <stop offset="35%" stop-color="#7A1E2B"/>
+      <stop offset="65%" stop-color="#5b121e"/>
+      <stop offset="100%" stop-color="#8b2434"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5df98"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#9e7a1c"/>
+    </linearGradient>
+    <radialGradient id="chandelierGlow" cx="50%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#fff1c4" stop-opacity="0.45"/>
+      <stop offset="45%" stop-color="#D4AF37" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#D4AF37" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="marbleFloor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e9dfd0"/>
+      <stop offset="100%" stop-color="#FBF6EC"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="780" height="1200" fill="url(#bgHall)"/>
+  <rect width="780" height="1200" fill="url(#chandelierGlow)"/>
+
+  <!-- Coffered ceiling perspective -->
+  <polygon points="0,0 780,0 600,270 180,270" fill="#f6efe2" opacity="0.12"/>
+  <line x1="180" y1="270" x2="0" y2="0" stroke="#D4AF37" stroke-opacity="0.35" stroke-width="2"/>
+  <line x1="600" y1="270" x2="780" y2="0" stroke="#D4AF37" stroke-opacity="0.35" stroke-width="2"/>
+
+  <!-- Marble floor & red carpet aisle -->
+  <polygon points="180,780 600,780 780,1200 0,1200" fill="url(#marbleFloor)" opacity="0.24"/>
+  <polygon points="315,780 465,780 560,1200 220,1200" fill="#7A1E2B"/>
+  <polygon points="325,780 333,780 242,1200 230,1200" fill="#D4AF37" opacity="0.85"/>
+  <polygon points="447,780 455,780 550,1200 538,1200" fill="#D4AF37" opacity="0.85"/>
+
+  <!-- Chandelier silhouette -->
+  <g transform="translate(390, 175)" opacity="0.9">
+    <line x1="0" y1="-175" x2="0" y2="-22" stroke="url(#goldGrad)" stroke-width="4"/>
+    <ellipse cx="0" cy="-10" rx="88" ry="18" fill="none" stroke="url(#goldGrad)" stroke-width="3.5"/>
+    <ellipse cx="0" cy="20" rx="58" ry="13" fill="none" stroke="url(#goldGrad)" stroke-width="2.5"/>
+    <ellipse cx="0" cy="44" rx="28" ry="8" fill="none" stroke="url(#goldGrad)" stroke-width="2"/>
+    <circle cx="-66" cy="-12" r="5" fill="#fff3ca"/>
+    <circle cx="0" cy="-24" r="5" fill="#fff3ca"/>
+    <circle cx="66" cy="-12" r="5" fill="#fff3ca"/>
+    <circle cx="-38" cy="18" r="4" fill="#fff3ca"/>
+    <circle cx="38" cy="18" r="4" fill="#fff3ca"/>
+  </g>
+
+  <!-- Left & right theatre curtains -->
+  <path d="M0,0 L240,0 Q180,420 215,820 Q150,1040 165,1200 L0,1200 Z" fill="url(#curtainLeft)"/>
+  <path d="M780,0 L540,0 Q600,420 565,820 Q630,1040 615,1200 L780,1200 Z" fill="url(#curtainRight)"/>
+  <path d="M0,0 L240,0 Q180,420 215,820 Q150,1040 165,1200" fill="none" stroke="url(#goldGrad)" stroke-width="4" opacity="0.8"/>
+  <path d="M780,0 L540,0 Q600,420 565,820 Q630,1040 615,1200" fill="none" stroke="url(#goldGrad)" stroke-width="4" opacity="0.8"/>
+
+  <!-- Original geometric Khmer arch frame -->
+  <rect x="44" y="44" width="692" height="1112" rx="28" fill="none" stroke="url(#goldGrad)" stroke-width="3" opacity="0.72"/>
+  <rect x="62" y="62" width="656" height="1076" rx="20" fill="none" stroke="url(#goldGrad)" stroke-width="1.2" opacity="0.45"/>
+
+  <!-- Central ceremonial medallion arch -->
+  <path d="M195,850 L195,465 C195,355 280,295 390,260 C500,295 585,355 585,465 L585,850 Z" fill="#460d17" fill-opacity="0.72" stroke="url(#goldGrad)" stroke-width="2.5"/>
+  <path d="M214,834 L214,474 C214,376 292,320 390,288 C488,320 566,376 566,474 L566,834 Z" fill="none" stroke="url(#goldGrad)" stroke-width="1" stroke-dasharray="6 5" opacity="0.7"/>
+
+  <!-- Top Khmer diamond finial -->
+  <g transform="translate(390, 260)">
+    <polygon points="0,-24 16,0 0,24 -16,0" fill="url(#goldGrad)"/>
+    <polygon points="0,-13 8,0 0,13 -8,0" fill="#5d1420"/>
+    <circle cx="0" cy="0" r="4" fill="#f5df98"/>
+  </g>
+</svg>

@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "slug": "khmer-grand-hall-3d",
+  "code": "KHMER_GRAND_HALL_3D",
+  "name": "Khmer Grand Hall 3D / សាលមង្គលការ ៣ឌី",
+  "version": "1.0.0",
+  "category": "WEDDING",
+  "motionTier": "Cinematic",
+  "cover": {
+    "type": "image",
+    "src": "/templates/khmer-grand-hall-3d/cover-preview.svg",
+    "poster": "/templates/khmer-grand-hall-3d/cover-preview.svg",
+    "autoplay": true,
+    "loop": true,
+    "muted": true,
+    "objectFit": "cover"
+  },
+  "tokens": {
+    "--tpl-primary": "#7A1E2B",
+    "--tpl-secondary": "#D4AF37",
+    "--tpl-bg": "#FBF6EC",
+    "--tpl-surface": "#FFFFFF",
+    "--tpl-surface-elevated": "#FFFDF8",
+    "--tpl-border": "rgba(212, 175, 55, 0.34)",
+    "--tpl-text-primary": "#2B2118",
+    "--tpl-text-secondary": "#4B3B2D",
+    "--tpl-text-muted": "#7A6A58"
+  },
+  "assetSlots": {
+    "--asset-hero": "url('/templates/khmer-grand-hall-3d/cover-preview.svg')",
+    "--asset-frame": "none",
+    "--asset-ornament": "none",
+    "--asset-hero-ratio": "9 / 16"
+  },
+  "sections": [
+    "hero",
+    "invitation",
+    "countdown",
+    "schedule",
+    "story",
+    "gallery",
+    "map",
+    "rsvp",
+    "gift",
+    "wishes",
+    "closing"
+  ],
+  "editable": {
+    "coverBackground": true,
+    "heroPhoto": true,
+    "gallery": true,
+    "music": true,
+    "colors": ["primary", "secondary", "background"]
+  }
+}

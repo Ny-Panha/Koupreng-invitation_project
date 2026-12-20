@@ -377,7 +377,8 @@ export default function PublicInvitationPage() {
 
         const royalGarden = [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('royal-garden-cinematic');
         const goldenResidence = [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('housewarming-golden-residence');
-        const ownLocaleControl = royalGarden || goldenResidence || [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('khmer-floral-gold');
+        const khmerGrandHall = [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('khmer-grand-hall-3d');
+        const ownLocaleControl = royalGarden || goldenResidence || khmerGrandHall || [mergedPublicGarden.tpl?.code, mergedPublicGarden.tpl?.slug, mergedPublicGarden.tpl?.templateCode].includes('khmer-floral-gold');
         const switchLocale = locale => {
             const params = new URLSearchParams(searchParams);
             params.set('lang', locale);
