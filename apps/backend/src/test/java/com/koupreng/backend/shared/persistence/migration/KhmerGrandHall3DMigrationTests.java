@@ -24,7 +24,7 @@ class KhmerGrandHall3DMigrationTests {
     }
 
     private void migrate(Connection connection) {
-        ScriptUtils.executeSqlScript(connection, new ClassPathResource("db/migration/V69__register_khmer_grand_hall_3d_template.sql"));
+        ScriptUtils.executeSqlScript(connection, new ClassPathResource("db/migration/V81__register_khmer_grand_hall_3d_template.sql"));
     }
 
     private int count(Connection connection, String table) throws SQLException {
