@@ -150,6 +150,8 @@ function directRoutePreload() {
         const embeddedCelestial = entryAssets(['/KhmerCelestial/KhmerCelestialLayout.jsx']);
         const login = entryAssets(['/components/AuthEntryLayout.jsx', '/pages/auth/LoginPage.jsx']);
         const register = entryAssets(['/components/AuthEntryLayout.jsx', '/pages/auth/RegisterPage.jsx']);
+        const oliveDemo = entryAssets(['/templates/pages/TemplateDemoFeature.jsx', '/experience/TemplateExperience.jsx',
+          '/creative/CreativeInvitation.jsx', '/creative/olive/OliveRoyaleInvitation.jsx']);
         // Preload the route entry points while the normal bootstrap loads. The
         // router still owns evaluation, authorization and all data requests.
         return html.replace('<!-- koupreng-route-preload -->', `<script>(() => {
@@ -160,7 +162,8 @@ function directRoutePreload() {
             && params.get('embed') === 'true' && params.get('studio') === 'true'
             && params.get('previewOrigin') === location.origin;
           const base = preview ? ${JSON.stringify(preview)} : ${JSON.stringify(app)};
-          const route = studio ? ${JSON.stringify(studio)} : /^\\/login\\/?$/i.test(path) ? ${JSON.stringify(login)} : /^\\/register\\/?$/i.test(path) ? ${JSON.stringify(register)} : null;
+          const route = studio ? ${JSON.stringify(studio)} : /^\\/login\\/?$/i.test(path) ? ${JSON.stringify(login)} : /^\\/register\\/?$/i.test(path) ? ${JSON.stringify(register)}
+            : /^\\/templates\\/angkor-olive-royale(?:\\/demo)?\\/?$/.test(path) ? ${JSON.stringify(oliveDemo)} : null;
           const renderer = preview && /^\\/templates\\/khmer-celestial\\/preview\\/?$/.test(path) ? ${JSON.stringify(embeddedCelestial)} : null;
           for (const href of new Set([...base.modules, ...(route?.modules || []), ...(renderer?.modules || [])])) {
             const link = document.createElement('link');

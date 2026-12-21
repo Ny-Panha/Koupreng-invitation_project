@@ -7,13 +7,15 @@ import './event-sections.css';
 import DatePresentation from './DatePresentation';
 import KhmerLunarDate from './KhmerLunarDate';
 
-export function WeddingCountdown({ instant, english, numerals, style = 'theme', completed }) {
+export function WeddingCountdown({ instant, english, numerals, style = 'theme', completed, animate = false }) {
   const count = useCountdown(instant);
   if (!count.valid) return null;
   if (count.expired) return <p className="kp-event-started" role="status">{completed || (english ? 'The celebration has begun.' : 'កម្មវិធីបានចាប់ផ្ដើមហើយ។')}</p>;
   const labels = english ? ['Days', 'Hours', 'Minutes', 'Seconds'] : ['ថ្ងៃ', 'ម៉ោង', 'នាទី', 'វិនាទី'];
   return <div className={`kp-countdown kp-countdown--${style}`} role="timer" aria-live="off" aria-label={english ? 'Time until the celebration' : 'ពេលវេលារហូតដល់កម្មវិធី'}>
-    {[count.d, count.h, count.m, count.s].map((value, index) => <div className="kp-countdown-unit" key={labels[index]}><strong style={{ '--kp-countdown-digits': value.length }}>{formatNumerals(value, numerals)}</strong><span>{labels[index]}</span></div>)}
+    {[count.d, count.h, count.m, count.s].map((value, index) => <div className="kp-countdown-unit" key={labels[index]}><strong style={{ '--kp-countdown-digits': value.length }}>
+      {animate ? <b className="kp-countdown-change" key={value}>{formatNumerals(value, numerals)}</b> : formatNumerals(value, numerals)}
+    </strong><span>{labels[index]}</span></div>)}
   </div>;
 }
 

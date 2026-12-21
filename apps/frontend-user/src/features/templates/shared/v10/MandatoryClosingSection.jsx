@@ -31,6 +31,7 @@ export default function MandatoryClosingSection({
   showApology = false,
   showCouple = false,
   showContactDetails = false,
+  useSampleSocials = true,
   className = '',
 }) {
   const bilingual = ['both', 'bilingual'].includes(String(content?.languageMode).toLowerCase());
@@ -56,7 +57,7 @@ export default function MandatoryClosingSection({
   const hasCustomSocials = ['telegram', 'tiktok', 'facebook', 'instagram'].some(
     (platform) => Boolean(safeExternalUrl(rawSocials?.[platform]))
   );
-  const socialSource = hasCustomSocials ? rawSocials : DEMO_CLOSING_CONTENT.contact;
+  const socialSource = hasCustomSocials || !useSampleSocials ? rawSocials : DEMO_CLOSING_CONTENT.contact;
   const phone = showContactDetails && typeof content.contact?.phone === 'string' && content.contact.phone.trim();
   const email = showContactDetails && typeof content.contact?.email === 'string' && content.contact.email.trim();
   const links = [

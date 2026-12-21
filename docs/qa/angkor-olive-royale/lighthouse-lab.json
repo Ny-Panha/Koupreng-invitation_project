@@ -1,0 +1,13 @@
+{
+    "lighthouseVersion":  "13.9.1",
+    "formFactor":  "mobile",
+    "throttlingMethod":  "simulate",
+    "score":  0.5,
+    "largestContentfulPaintMs":  6075.369500000008,
+    "observedLargestContentfulPaintMs":  2200.191,
+    "layoutShift":  0.00013248068473184794,
+    "totalBlockingTimeMs":  1568.8307500000044,
+    "transferBytes":  1673490,
+    "introAssetsRequested":  0,
+    "runtimeError":  null
+}

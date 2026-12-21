@@ -1,0 +1,256 @@
+{
+  "webglDrawn": true,
+  "eventTimings": [
+    {
+      "name": "pointerover",
+      "duration": 120,
+      "interactionId": 0
+    },
+    {
+      "name": "pointerenter",
+      "duration": 120,
+      "interactionId": 0
+    },
+    {
+      "name": "pointerenter",
+      "duration": 120,
+      "interactionId": 0
+    },
+    {
+      "name": "pointerenter",
+      "duration": 120,
+      "interactionId": 0
+    },
+    {
+      "name": "pointerenter",
+      "duration": 120,
+      "interactionId": 0
+    },
+    {
+      "name": "pointerenter",
+      "duration": 120,
+      "interactionId": 0
+    },
+    {
+      "name": "pointerenter",
+      "duration": 120,
+      "interactionId": 0
+    },
+    {
+      "name": "pointerenter",
+      "duration": 120,
+      "interactionId": 0
+    },
+    {
+      "name": "pointerenter",
+      "duration": 120,
+      "interactionId": 0
+    },
+    {
+      "name": "pointerenter",
+      "duration": 120,
+      "interactionId": 0
+    },
+    {
+      "name": "pointerenter",
+      "duration": 120,
+      "interactionId": 0
+    },
+    {
+      "name": "pointerenter",
+      "duration": 120,
+      "interactionId": 0
+    },
+    {
+      "name": "pointerenter",
+      "duration": 120,
+      "interactionId": 0
+    },
+    {
+      "name": "mouseover",
+      "duration": 120,
+      "interactionId": 0
+    },
+    {
+      "name": "pointerdown",
+      "duration": 120,
+      "interactionId": 2712
+    },
+    {
+      "name": "mousedown",
+      "duration": 120,
+      "interactionId": 0
+    },
+    {
+      "name": "pointerup",
+      "duration": 120,
+      "interactionId": 2712
+    },
+    {
+      "name": "mouseup",
+      "duration": 120,
+      "interactionId": 0
+    },
+    {
+      "name": "click",
+      "duration": 120,
+      "interactionId": 2712
+    },
+    {
+      "name": "pointerdown",
+      "duration": 16,
+      "interactionId": 2719
+    },
+    {
+      "name": "mousedown",
+      "duration": 16,
+      "interactionId": 0
+    },
+    {
+      "name": "pointerup",
+      "duration": 16,
+      "interactionId": 2719
+    },
+    {
+      "name": "mouseup",
+      "duration": 16,
+      "interactionId": 0
+    },
+    {
+      "name": "click",
+      "duration": 16,
+      "interactionId": 2719
+    },
+    {
+      "name": "pointerdown",
+      "duration": 16,
+      "interactionId": 2733
+    },
+    {
+      "name": "mousedown",
+      "duration": 16,
+      "interactionId": 0
+    },
+    {
+      "name": "pointerup",
+      "duration": 16,
+      "interactionId": 2733
+    },
+    {
+      "name": "mouseup",
+      "duration": 16,
+      "interactionId": 0
+    },
+    {
+      "name": "click",
+      "duration": 16,
+      "interactionId": 2733
+    },
+    {
+      "name": "pointerdown",
+      "duration": 16,
+      "interactionId": 2740
+    },
+    {
+      "name": "mousedown",
+      "duration": 16,
+      "interactionId": 0
+    },
+    {
+      "name": "pointerup",
+      "duration": 16,
+      "interactionId": 2740
+    },
+    {
+      "name": "mouseup",
+      "duration": 16,
+      "interactionId": 0
+    },
+    {
+      "name": "click",
+      "duration": 16,
+      "interactionId": 2740
+    },
+    {
+      "name": "pointerdown",
+      "duration": 16,
+      "interactionId": 2747
+    },
+    {
+      "name": "mousedown",
+      "duration": 16,
+      "interactionId": 0
+    },
+    {
+      "name": "pointerup",
+      "duration": 16,
+      "interactionId": 2747
+    },
+    {
+      "name": "mouseup",
+      "duration": 16,
+      "interactionId": 0
+    },
+    {
+      "name": "click",
+      "duration": 16,
+      "interactionId": 2747
+    },
+    {
+      "name": "pointerdown",
+      "duration": 16,
+      "interactionId": 2754
+    },
+    {
+      "name": "mousedown",
+      "duration": 16,
+      "interactionId": 0
+    },
+    {
+      "name": "pointerup",
+      "duration": 16,
+      "interactionId": 2754
+    },
+    {
+      "name": "mouseup",
+      "duration": 16,
+      "interactionId": 0
+    },
+    {
+      "name": "click",
+      "duration": 16,
+      "interactionId": 2754
+    },
+    {
+      "name": "pointerdown",
+      "duration": 16,
+      "interactionId": 2761
+    },
+    {
+      "name": "mousedown",
+      "duration": 16,
+      "interactionId": 0
+    },
+    {
+      "name": "pointerup",
+      "duration": 16,
+      "interactionId": 2761
+    },
+    {
+      "name": "mouseup",
+      "duration": 16,
+      "interactionId": 0
+    },
+    {
+      "name": "click",
+      "duration": 16,
+      "interactionId": 2761
+    }
+  ],
+  "replayAndSkipCycles": 4,
+  "viewport": [
+    390,
+    844
+  ],
+  "engine": "Playwright Chromium, SwiftShader, unthrottled local Vite production preview"
+}

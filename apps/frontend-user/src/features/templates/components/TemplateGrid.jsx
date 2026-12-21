@@ -69,10 +69,16 @@ function matchesLanguagePreference(tpl, langFilter) {
   return true;
 }
 
-export default function TemplateGrid({ featured = false }) {
+export default function PublicTemplateGrid(props) {
+  const lang = useLanguageStore((state) => state.lang);
+  const catalog = usePublicTemplateCatalog(lang);
+  return <TemplateGrid {...props} catalog={catalog} />;
+}
+
+export function TemplateGrid({ featured = false, catalog }) {
   const { isAuthenticated } = useAuth();
   const lang = useLanguageStore((state) => state.lang);
-  const { items, status, retry } = usePublicTemplateCatalog(lang);
+  const { items, status, retry } = catalog;
   const [searchParams, setSearchParams] = useSearchParams();
   const [featuredEventType, setFeaturedEventType] = useState("all");
   const [featuredVisibleCount, setFeaturedVisibleCount] = useState(4);

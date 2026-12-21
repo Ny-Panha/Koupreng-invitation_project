@@ -83,6 +83,17 @@
         royalLettering.imageSizes = "(max-width: 639px) 71vw, 420px";
         document.head.appendChild(royalLettering);
       }
+      if (/^\/templates\/angkor-olive-royale(?:\/demo)?\/?$/.test(location.pathname)) {
+        const portrait = document.createElement("link");
+        portrait.rel = "preload";
+        portrait.as = "image";
+        portrait.type = "image/webp";
+        portrait.fetchPriority = "high";
+        portrait.href = "/templates/angkor-olive-royale/portrait.webp";
+        portrait.imageSrcset = "/templates/angkor-olive-royale/portrait-small.webp 420w, /templates/angkor-olive-royale/portrait.webp 820w";
+        portrait.imageSizes = "(max-width: 740px) 86vw, (max-width: 1280px) 50vw, 650px";
+        document.head.appendChild(portrait);
+      }
     </script>
     <script>
       // The Studio iframe renders a draft and does not use Telegram's WebView APIs.

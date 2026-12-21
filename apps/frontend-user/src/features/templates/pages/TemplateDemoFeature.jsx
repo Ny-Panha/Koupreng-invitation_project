@@ -25,6 +25,8 @@ export default function TemplateDemoPage({ backLink, backLabel, primaryCtaLabel 
     const [remoteTpl, setRemoteTpl] = useState(null);
     const [loading, setLoading] = useState(true);
     const [unavailable, setUnavailable] = useState(false);
+    const [loadError, setLoadError] = useState(false);
+    const [retry, setRetry] = useState(0);
     const { isAuthenticated } = useAuth();
     const lang = useLanguageStore(state => state.lang);
     const setLang = useLanguageStore(state => state.setLang);
@@ -33,6 +35,7 @@ export default function TemplateDemoPage({ backLink, backLabel, primaryCtaLabel 
         let active = true;
         setRemoteTpl(null);
         setUnavailable(false);
+        setLoadError(false);
         setLoading(true);
         const fetcher = /^\d+$/.test(targetId)
             ? templateService.getPublic(targetId)
@@ -58,13 +61,14 @@ export default function TemplateDemoPage({ backLink, backLabel, primaryCtaLabel 
                 if (active && [403, 404, 410].includes(status)) {
                     setUnavailable(true);
                 }
+                if (active && (status === 429 || status >= 500 || err?.code === "ERR_NETWORK")) setLoadError(true);
                 // Keep local fallback on transient network errors for verified local templates
             }).finally(() => { if (active) setLoading(false); });
 
         return () => {
             active = false;
         };
-    }, [targetId]);
+    }, [targetId, retry]);
 
     const tpl = useMemo(() => {
         const baseTpl = (remoteTpl ? templateFromCatalogItem(remoteTpl) : getTemplateById(targetId)) || { design: {}, opening: {} };
@@ -129,6 +133,12 @@ export default function TemplateDemoPage({ backLink, backLabel, primaryCtaLabel 
     const knownLocal = TEMPLATES.some((item) => [item.id, item.code, item.slug].includes(knownId));
     if (unavailable || (!remoteTpl && !knownLocal)) {
         if (loading) return <PageSkeleton layout="public" label="កំពុងផ្ទុកគំរូ… / Loading template…" />;
+        if (loadError) return <main className="public-state" lang={lang === "en" ? "en" : "km"}>
+            <h1>{lang === "en" ? "The preview could not load" : "មិនអាចផ្ទុកការមើលជាមុនបានទេ"}</h1>
+            <button className="ci-action" type="button" onClick={() => setRetry(value => value + 1)}>
+                {lang === "en" ? "Try again" : "សាកល្បងម្ដងទៀត"}
+            </button>
+        </main>;
         return <main className="public-state"><h1>រកគំរូមិនឃើញ / Template unavailable</h1><Link to={backLink || "/templates"} style={{ display: "inline-flex", alignItems: "center", minHeight: "44px", padding: "0 16px" }}>{backLabel || "មើលគំរូធៀបអញ្ជើញ / Browse templates"}</Link></main>;
     }
 

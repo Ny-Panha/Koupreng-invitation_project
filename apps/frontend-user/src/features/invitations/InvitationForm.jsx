@@ -2550,7 +2550,7 @@ export default function InvitationForm({ invitation }) {
     );
 
     const renderCountdownSection = () => <SaveTheDateEditor form={authoredForm} english={englishUI}
-        matcha={flowConfig.matcha}
+        matcha={flowConfig.matcha} olive={flowConfig.olive}
         supportsOrdering={flowConfig.features.sectionOrdering}
         onChange={patch => setForm(previous => Object.entries(patch).reduce((next, [key, value]) => editLocalizedField(next, activeLangTab === "EN" ? "en" : "km", key, value), previous))} />;
 
@@ -3467,7 +3467,7 @@ export default function InvitationForm({ invitation }) {
         ),
         seating: () => renderOptionalTool(
             <>
-            {flowConfig.matcha && <label className="pe-label">
+            {(flowConfig.matcha || flowConfig.olive) && <label className="pe-label">
                 <input type="checkbox" checked={form.studioSectionVisibility?.ticket !== false}
                     onChange={event => update("studioSectionVisibility", { ...form.studioSectionVisibility, ticket: event.target.checked })} />
                 {uiCopy("បង្ហាញកាតឌីជីថលសម្រាប់ភ្ញៀវដែលមានសិទ្ធិ", "Show the digital ticket to eligible guests")}

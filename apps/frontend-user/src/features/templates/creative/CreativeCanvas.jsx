@@ -3,6 +3,7 @@ import { isTrustedPreviewMessage, postPreviewMessage, readEmbeddedPreviewChannel
 import { usePreviewFocusListener } from "../../invitations/studio/usePreviewFocusListener";
 import CreativeInvitation from "./CreativeInvitation";
 import { isMatchaPresentation, readCreativeDocument } from "./creativeDocument";
+import { isOlivePresentation } from "./olive/oliveRoyaleModel";
 import { mediaService } from "@/features/invitations/api/mediaApi";
 import { draftToTemplate } from "../../wedding-builder/utils/draftToTemplate";
 import contract from "./contract-v1.json";
@@ -80,7 +81,7 @@ export default function CreativeCanvas() {
         }
       }
       if (type === "TOGGLE_GATE") setForceOpen(Boolean(open));
-      if (type === "PREVIEW_SCENE" && isMatchaPresentation(preview?.creativeDocument) && preview.creativeHostPreview) {
+      if (type === "PREVIEW_SCENE" && preview?.creativeHostPreview && (isMatchaPresentation(preview.creativeDocument) || isOlivePresentation(preview.creativeDocument))) {
         const scene = event.data.data.scene;
         setForceOpen(scene !== "entrance");
         setVideoScene(value => scene === "video" ? value + 1 : 0);
@@ -123,15 +124,17 @@ export default function CreativeCanvas() {
   }
   const stressDemo = !host && preview.creativeDemoContent ? preview.creativeDemoContent : undefined;
   const matcha = isMatchaPresentation(preview.creativeDocument);
-  const authorizedVideo = matcha && host && preview.previewVideoEntitled && preview.preWeddingVideo?.enabled && videoId && /^[1-9]\d*$/.test(String(ownerEventId));
-  return <CreativeInvitation key={matcha ? `${preview.creativePreviewKey || "canvas"}:${forceOpen}` : preview.creativePreviewKey || "canvas"} document={preview.creativeDocument}
+  const olive = isOlivePresentation(preview.creativeDocument);
+  const authorizedVideo = (matcha || olive) && host && preview.previewVideoEntitled && preview.preWeddingVideo?.enabled && videoId && /^[1-9]\d*$/.test(String(ownerEventId));
+  return <CreativeInvitation key={matcha || olive && host ? `${preview.creativePreviewKey || "canvas"}:${forceOpen}` : preview.creativePreviewKey || "canvas"} document={preview.creativeDocument}
     content={host ? { ...preview, hasHostContent: true } : stressDemo} premium={host && preview.creativePremium === true}
     demo={!host && !stressDemo} language={String(preview.languageMode || "KH").toLowerCase()}
     editor={!host && preview.creativeEdit === true} selected={preview.creativeSelected} forceOpen={forceOpen}
     stage={preview.creativeStage} openingSeek={!host && preview.creativeEdit === true && Number.isFinite(preview.creativeOpeningSeek) ? preview.creativeOpeningSeek : undefined}
     sampleMedia={!host} palaceSeek={!host && preview.creativeEdit === true && Number.isFinite(preview.creativePalaceSeek)
       ? Math.max(0, Math.min(preview.creativeDocument.opening?.duration ?? 8000, preview.creativePalaceSeek)) : undefined}
-    loadMatchaVideo={authorizedVideo ? loadVideo : undefined} matchaVideoScene={videoScene}
+    loadMatchaVideo={matcha && authorizedVideo ? loadVideo : undefined} matchaVideoScene={videoScene}
+    loadOliveVideo={olive && authorizedVideo ? loadVideo : undefined} oliveVideoScene={videoScene} preview={olive}
     replay={Number.isSafeInteger(preview.creativeReplay) ? preview.creativeReplay : 0} labels={labels}
     onSelect={elementId => postPreviewMessage({ type: "SELECT_TARGET_ELEMENT", elementId }, channel)} />;
 }
