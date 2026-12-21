@@ -1,11 +1,49 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AngkorSunrise3DLayout from "./AngkorSunrise3DLayout";
+import AngkorSunrise3DStage from "./AngkorSunrise3DStage";
 import { ANGKOR_SUNRISE_3D_TEMPLATE } from "./angkorSunrise3dData";
-import { SUNRISE_STATIONS, evaluateSunrisePose } from "./sunriseGeometry";
+import {
+  SUNRISE_STATIONS,
+  createAngkorSunriseScene,
+  evaluateSunrisePose,
+  getSunriseCameraFov,
+} from "./sunriseGeometry";
 import { getDedicatedTemplateComponent } from "../../registry/templateRegistry";
 import { templateCapabilities } from "../../registry/templateCapabilities";
+
+vi.mock("./sunriseGeometry", async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    createAngkorSunriseScene: vi.fn((...args) => actual.createAngkorSunriseScene(...args)),
+  };
+});
+
+function createMockSceneCtx() {
+  return {
+    scene: {},
+    camera: {
+      aspect: 16 / 9,
+      fov: 44,
+      position: { copy: vi.fn() },
+      lookAt: vi.fn(),
+      updateProjectionMatrix: vi.fn(),
+    },
+    renderer: {
+      setPixelRatio: vi.fn(),
+      setSize: vi.fn(),
+      render: vi.fn(),
+      dispose: vi.fn(),
+    },
+    lowEnd: false,
+    lightCount: 3,
+    particleCount: 56,
+    updateAmbient: vi.fn(),
+    dispose: vi.fn(),
+  };
+}
 
 describe("AngkorSunrise3D Wedding Template", () => {
   beforeEach(() => {
@@ -25,6 +63,8 @@ describe("AngkorSunrise3D Wedding Template", () => {
 
   afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
+    createAngkorSunriseScene.mockReset();
     document.documentElement.style.overflow = "";
     document.body.style.overflow = "";
   });
@@ -263,5 +303,125 @@ describe("AngkorSunrise3D Wedding Template", () => {
       expect(pose.stationIndex).toBe(idx);
       expect(pose.stationArrived).toBe(true);
     });
+
+    // Aspect-aware FOV and portrait pullback for mobile vs desktop
+    expect(getSunriseCameraFov(390 / 844)).toBeGreaterThan(getSunriseCameraFov(1440 / 900));
+    const desktopGate = evaluateSunrisePose(0, { isGate: true, aspect: 1440 / 900 });
+    const mobileGate = evaluateSunrisePose(0, { isGate: true, aspect: 390 / 844 });
+    expect(mobileGate.pos[2]).toBeGreaterThan(desktopGate.pos[2]);
+    const desktopFinale = evaluateSunrisePose(0.96, { aspect: 1440 / 900 });
+    const mobileFinale = evaluateSunrisePose(0.96, { aspect: 390 / 844 });
+    expect(mobileFinale.pos[2]).toBeGreaterThan(desktopFinale.pos[2]);
+  });
+
+  it("shows cover-gate GLB loading progress without blocking Open/Skip and updates data-temple-source to glb on load", () => {
+    let capturedCallbacks = null;
+    const mockCtx = createMockSceneCtx();
+    createAngkorSunriseScene.mockImplementation((_canvas, _palette, _urls, options) => {
+      capturedCallbacks = options;
+      options?.onLoadProgress?.(0);
+      return mockCtx;
+    });
+
+    const onOpen = vi.fn();
+    const onSkip = vi.fn();
+    const { unmount } = render(
+      <AngkorSunrise3DStage
+        model={{
+          title: "សិរីមង្គលអាពាហ៍ពិពាហ៍",
+          subtitle: "Angkor Sunrise 3D",
+          groomName: "សុខ ដារ៉ា",
+          brideName: "ចាន់ ស្រីមុំ",
+          flatScheduleItems: [],
+          giftAccounts: [],
+          gallery: [],
+          wishes: [],
+        }}
+        english={true}
+        isOpen={false}
+        onOpen={onOpen}
+        onSkip={onSkip}
+        webglSupported={true}
+        reducedMotion={false}
+      />
+    );
+
+    const stage = screen.getByTestId("angkor-sunrise-stage");
+    expect(stage).toHaveAttribute("data-temple-source", "loading");
+
+    const progressEl = screen.getByTestId("angkor-sunrise-model-progress");
+    expect(progressEl).toHaveAttribute("role", "progressbar");
+    expect(progressEl).toHaveAttribute("aria-valuenow", "0");
+
+    // Open and Skip controls stay immediately clickable while GLB is downloading
+    expect(screen.getByTestId("angkor-sunrise-open-btn")).not.toBeDisabled();
+    expect(screen.getByTestId("angkor-sunrise-skip-btn")).not.toBeDisabled();
+
+    act(() => {
+      capturedCallbacks?.onLoadProgress?.(54);
+    });
+    expect(screen.getByTestId("angkor-sunrise-model-progress")).toHaveAttribute(
+      "aria-valuenow",
+      "54"
+    );
+    expect(screen.getByTestId("angkor-sunrise-model-progress")).toHaveTextContent("54%");
+
+    act(() => {
+      capturedCallbacks?.onModelReady?.({ source: "glb" });
+    });
+    expect(stage).toHaveAttribute("data-temple-source", "glb");
+    expect(screen.queryByTestId("angkor-sunrise-model-progress")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("angkor-sunrise-open-btn"));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+
+    unmount();
+    expect(mockCtx.dispose).toHaveBeenCalledTimes(1);
+  });
+
+  it("falls back gracefully to procedural Angkor temple with zero errors if GLB fails to load", () => {
+    let capturedCallbacks = null;
+    const mockCtx = createMockSceneCtx();
+    createAngkorSunriseScene.mockImplementation((_canvas, _palette, _urls, options) => {
+      capturedCallbacks = options;
+      options?.onLoadProgress?.(12);
+      return mockCtx;
+    });
+
+    const { unmount } = render(
+      <AngkorSunrise3DStage
+        model={{
+          title: "សិរីមង្គលអាពាហ៍ពិពាហ៍",
+          subtitle: "Angkor Sunrise 3D",
+          groomName: "សុខ ដារ៉ា",
+          brideName: "ចាន់ ស្រីមុំ",
+          flatScheduleItems: [],
+          giftAccounts: [],
+          gallery: [],
+          wishes: [],
+        }}
+        isOpen={false}
+        webglSupported={true}
+        reducedMotion={false}
+      />
+    );
+
+    const stage = screen.getByTestId("angkor-sunrise-stage");
+    expect(stage).toHaveAttribute("data-temple-source", "loading");
+    expect(screen.getByTestId("angkor-sunrise-model-progress")).toBeInTheDocument();
+
+    act(() => {
+      capturedCallbacks?.onModelReady?.({ source: "procedural" });
+    });
+    expect(stage).toHaveAttribute("data-temple-source", "procedural");
+    expect(screen.queryByTestId("angkor-sunrise-model-progress")).toBeNull();
+    expect(screen.getByTestId("angkor-sunrise-canvas")).toBeInTheDocument();
+
+    // Late callback after unmount must not throw
+    unmount();
+    expect(() => {
+      capturedCallbacks?.onLoadProgress?.(90);
+      capturedCallbacks?.onModelReady?.({ source: "glb" });
+    }).not.toThrow();
   });
 });

@@ -1,11 +1,19 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 /**
- * Pure Three.js Angkor Sunrise 3D scene engine & scroll-driven camera path.
- * 100% procedural geometry and Canvas2D textures — zero external 3D models,
- * max 3 scene lights, instanced lotus/columns/posts, capped 56 gold dust motes,
- * and zero shadow maps for crisp mobile performance.
+ * Three.js Angkor Sunrise 3D scene engine & scroll-driven camera path.
+ * Loads the CC0 Angkor Wat GLB temple (/models/angkor-wat.glb) with a matching
+ * procedural 5-tower Khmer temple fallback, pale carved sandstone causeway &
+ * props, dawn-reflection lotus moat, curved segmented-trunk sugar palms with
+ * layered arched pinnate fronds, small refined rising sun, atmospheric FogExp2,
+ * max 3 scene lights, capped 56 gold dust motes, and full GPU disposal.
  */
+
+export const ANGKOR_GLB_MODEL_URL = "/models/angkor-wat.glb";
+const EXPECTED_GLB_BYTES = 3938264;
+const TARGET_TEMPLE_WIDTH = 14.0;
+const TEMPLE_Z = -30.5;
 
 export const SUNRISE_DEFAULT_PALETTE = {
   primary: "#B8860B",
@@ -16,8 +24,23 @@ export const SUNRISE_DEFAULT_PALETTE = {
 };
 
 export const SUNRISE_GATE_CAMERA = {
-  pos: [0, 2.55, 14.2],
-  lookAt: [0, 3.8, -50.0],
+  pos: [0, 2.8, 10.6],
+  lookAt: [0, 2.0, TEMPLE_Z - 0.8],
+  mobilePos: [0, 2.8, 11.4],
+  mobileLookAt: [0, 0.9, TEMPLE_Z - 0.8],
+};
+
+// Asymmetric desktop cover-gate showcase: frames all 5 GLB Angkor Wat towers in the
+// unobstructed right panel (sx ~64..98%) beside the centered 408px cover gate card.
+const CLOSED_GATE_DESKTOP = {
+  pos: [-14.2, 3.8, -6.4],
+  lookAt: [-11.2, 1.9, TEMPLE_Z],
+};
+
+// Mobile cover-gate showcase: pitches all 5 GLB stone towers cleanly above the cover card.
+const CLOSED_GATE_MOBILE = {
+  pos: [0, 2.5, 9.2],
+  lookAt: [0, -10.8, TEMPLE_Z - 0.8],
 };
 
 export const SUNRISE_STATIONS = [
@@ -27,8 +50,10 @@ export const SUNRISE_STATIONS = [
     startT: 0.08,
     centerT: 0.16,
     endT: 0.25,
-    cameraPos: [0.45, 2.15, 9.4],
-    lookAt: [-1.45, 1.15, 4.4],
+    cameraPos: [0.55, 2.35, 6.8],
+    lookAt: [-0.6, 1.25, TEMPLE_Z],
+    mobileCameraPos: [0.55, 2.7, 13.4],
+    mobileLookAt: [-0.42, -2.3, TEMPLE_Z],
   },
   {
     id: "khqr",
@@ -36,8 +61,10 @@ export const SUNRISE_STATIONS = [
     startT: 0.25,
     centerT: 0.36,
     endT: 0.46,
-    cameraPos: [-1.15, 2.05, 1.65],
-    lookAt: [-4.6, 0.58, -3.8],
+    cameraPos: [1.05, 2.45, 4.4],
+    lookAt: [-1.7, 1.1, TEMPLE_Z - 0.2],
+    mobileCameraPos: [1.05, 2.8, 11.0],
+    mobileLookAt: [-1.25, -2.4, TEMPLE_Z - 0.2],
   },
   {
     id: "gallery",
@@ -45,8 +72,10 @@ export const SUNRISE_STATIONS = [
     startT: 0.46,
     centerT: 0.56,
     endT: 0.66,
-    cameraPos: [0.2, 2.1, -6.0],
-    lookAt: [4.4, 1.15, -11.2],
+    cameraPos: [-1.1, 2.45, 0.8],
+    lookAt: [1.8, 1.2, TEMPLE_Z - 0.2],
+    mobileCameraPos: [-1.1, 2.8, 7.6],
+    mobileLookAt: [1.35, -2.35, TEMPLE_Z - 0.2],
   },
   {
     id: "wishes",
@@ -54,8 +83,10 @@ export const SUNRISE_STATIONS = [
     startT: 0.66,
     centerT: 0.76,
     endT: 0.85,
-    cameraPos: [0.35, 2.15, -13.2],
-    lookAt: [4.25, 1.35, -18.2],
+    cameraPos: [-0.95, 2.55, -7.8],
+    lookAt: [2.2, 1.45, TEMPLE_Z - 0.5],
+    mobileCameraPos: [-0.95, 2.9, -2.2],
+    mobileLookAt: [1.5, -2.1, TEMPLE_Z - 0.5],
   },
   {
     id: "towers",
@@ -63,12 +94,31 @@ export const SUNRISE_STATIONS = [
     startT: 0.85,
     centerT: 0.96,
     endT: 1.0,
-    cameraPos: [0, 4.85, -17.5],
-    lookAt: [0, 3.3, -50.5],
+    cameraPos: [0, 4.5, -12.6],
+    lookAt: [0, 2.05, TEMPLE_Z - 0.85],
+    mobileCameraPos: [0, 4.85, -3.6],
+    mobileLookAt: [0, -1.65, TEMPLE_Z - 0.85],
   },
 ];
 
 export const GOLD_DUST_CAP = 56;
+
+const MATERIAL_TEXTURE_SLOTS = [
+  "map",
+  "alphaMap",
+  "aoMap",
+  "bumpMap",
+  "emissiveMap",
+  "envMap",
+  "lightMap",
+  "metalnessMap",
+  "normalMap",
+  "roughnessMap",
+];
+
+export function getSunriseCameraFov(aspect = 16 / 9) {
+  return aspect < 0.72 ? 58 : 44;
+}
 
 export function detectWebGLSupport() {
   if (typeof window === "undefined" || typeof document === "undefined") {
@@ -109,36 +159,63 @@ function pseudoNoise(n) {
   return x - Math.floor(x);
 }
 
+function disposeObjectTree(root, extraTextures) {
+  if (!root) return;
+  const geometries = new Set();
+  const materials = new Set();
+  const textures = extraTextures instanceof Set ? extraTextures : new Set();
+
+  root.traverse((obj) => {
+    if (obj.geometry) {
+      geometries.add(obj.geometry);
+    }
+    if (obj.material) {
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      mats.forEach((m) => {
+        if (!m) return;
+        materials.add(m);
+        MATERIAL_TEXTURE_SLOTS.forEach((slot) => {
+          if (m[slot]) textures.add(m[slot]);
+        });
+      });
+    }
+  });
+
+  geometries.forEach((g) => g.dispose?.());
+  textures.forEach((t) => t.dispose?.());
+  materials.forEach((m) => m.dispose?.());
+}
+
 /**
- * Dawn Sky Dome texture: deep dawn indigo -> twilight plum -> rose -> coral -> golden horizon.
+ * Smooth Dawn Sky Dome texture: deep indigo zenith -> mauve/rose -> peach/coral -> warm gold horizon.
  */
-function createDawnSkyTexture(accentHex = "#E8875A", primaryHex = "#B8860B") {
+function createDawnSkyTexture(accentHex = "#E8875A") {
   const { canvas, ctx } = makeCanvas(1024, 512);
   if (!ctx) return null;
 
   const grad = ctx.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0.0, "#151736");
-  grad.addColorStop(0.18, "#29224A");
-  grad.addColorStop(0.32, "#5E3258");
-  grad.addColorStop(0.42, "#B4565B");
-  grad.addColorStop(0.485, accentHex);
-  grad.addColorStop(0.525, "#F9C97B");
-  grad.addColorStop(0.565, "#FFF0C6");
-  grad.addColorStop(0.64, "#D79263");
-  grad.addColorStop(0.78, "#5A3832");
-  grad.addColorStop(1.0, "#241918");
+  grad.addColorStop(0.0, "#141838");
+  grad.addColorStop(0.16, "#27224A");
+  grad.addColorStop(0.28, "#56335A");
+  grad.addColorStop(0.38, "#994D62");
+  grad.addColorStop(0.455, accentHex);
+  grad.addColorStop(0.505, "#F5B87B");
+  grad.addColorStop(0.545, "#FDE3A7");
+  grad.addColorStop(0.61, "#DF9E72");
+  grad.addColorStop(0.76, "#694646");
+  grad.addColorStop(1.0, "#231B26");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1024, 512);
 
-  // Soft dawn cloud ribbons painted across upper-mid sky
-  for (let i = 0; i < 18; i++) {
+  // Soft wispy dawn cirrus ribbons across upper-mid sky
+  for (let i = 0; i < 16; i++) {
     const cx = pseudoNoise(i * 3.1) * 1024;
-    const cy = 140 + pseudoNoise(i * 7.7) * 118;
-    const rx = 68 + pseudoNoise(i * 11.3) * 130;
-    const ry = 8 + pseudoNoise(i * 5.9) * 16;
+    const cy = 148 + pseudoNoise(i * 7.7) * 102;
+    const rx = 74 + pseudoNoise(i * 11.3) * 124;
+    const ry = 7 + pseudoNoise(i * 5.9) * 14;
     const cg = ctx.createRadialGradient(cx, cy, 4, cx, cy, rx);
-    cg.addColorStop(0, i % 2 === 0 ? "rgba(255, 224, 174, 0.34)" : "rgba(242, 165, 134, 0.28)");
-    cg.addColorStop(0.55, "rgba(232, 135, 90, 0.14)");
+    cg.addColorStop(0, i % 2 === 0 ? "rgba(255, 224, 178, 0.26)" : "rgba(242, 166, 138, 0.22)");
+    cg.addColorStop(0.55, "rgba(232, 135, 90, 0.1)");
     cg.addColorStop(1, "rgba(232, 135, 90, 0)");
     ctx.fillStyle = cg;
     ctx.save();
@@ -150,42 +227,44 @@ function createDawnSkyTexture(accentHex = "#E8875A", primaryHex = "#B8860B") {
     ctx.restore();
   }
 
-  // Subtle horizon golden haze band
-  const horizonBand = ctx.createLinearGradient(0, 240, 0, 296);
-  horizonBand.addColorStop(0, "rgba(255, 232, 175, 0)");
-  horizonBand.addColorStop(0.5, "rgba(255, 239, 198, 0.36)");
-  horizonBand.addColorStop(1, "rgba(184, 134, 11, 0)");
+  // Soft warm gold horizon band
+  const horizonBand = ctx.createLinearGradient(0, 246, 0, 302);
+  horizonBand.addColorStop(0, "rgba(255, 232, 180, 0)");
+  horizonBand.addColorStop(0.5, "rgba(255, 238, 194, 0.28)");
+  horizonBand.addColorStop(1, "rgba(232, 165, 110, 0)");
   ctx.fillStyle = horizonBand;
-  ctx.fillRect(0, 240, 1024, 56);
+  ctx.fillRect(0, 246, 1024, 56);
 
-  // Tiny faint dawn stars near zenith
-  ctx.fillStyle = "#FFF7E2";
-  for (let s = 0; s < 36; s++) {
+  // Subtle fading dawn stars near zenith
+  ctx.fillStyle = "#FFF7E4";
+  for (let s = 0; s < 32; s++) {
     const sx = pseudoNoise(s * 17.3 + 2) * 1024;
-    const sy = pseudoNoise(s * 9.1 + 5) * 130;
-    const sr = 0.7 + pseudoNoise(s * 23.7) * 1.1;
-    ctx.globalAlpha = 0.25 + pseudoNoise(s * 4.3) * 0.45;
+    const sy = pseudoNoise(s * 9.1 + 5) * 118;
+    const sr = 0.65 + pseudoNoise(s * 23.7) * 0.95;
+    ctx.globalAlpha = 0.22 + pseudoNoise(s * 4.3) * 0.4;
     ctx.beginPath();
     ctx.arc(sx, sy, sr, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
-  void primaryHex;
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
+/**
+ * Crisp small solar disc texture with warm golden edge falloff (refined sun, never a giant blob).
+ */
 function createSunCoreTexture() {
   const { canvas, ctx } = makeCanvas(256, 256);
   if (!ctx) return null;
-  const g = ctx.createRadialGradient(128, 128, 4, 128, 128, 126);
-  g.addColorStop(0.0, "rgba(255, 253, 238, 1)");
-  g.addColorStop(0.42, "rgba(255, 248, 214, 0.98)");
-  g.addColorStop(0.54, "rgba(255, 224, 152, 0.65)");
-  g.addColorStop(0.74, "rgba(248, 184, 112, 0.18)");
-  g.addColorStop(1.0, "rgba(248, 184, 112, 0)");
+  const g = ctx.createRadialGradient(128, 128, 2, 128, 128, 122);
+  g.addColorStop(0.0, "rgba(255, 251, 232, 1)");
+  g.addColorStop(0.46, "rgba(255, 240, 194, 0.98)");
+  g.addColorStop(0.6, "rgba(255, 210, 134, 0.72)");
+  g.addColorStop(0.76, "rgba(246, 168, 98, 0.16)");
+  g.addColorStop(1.0, "rgba(246, 168, 98, 0)");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 256, 256);
 
@@ -197,11 +276,10 @@ function createSunCoreTexture() {
 function createSunHaloTexture() {
   const { canvas, ctx } = makeCanvas(256, 256);
   if (!ctx) return null;
-  const g = ctx.createRadialGradient(128, 128, 6, 128, 128, 128);
-  g.addColorStop(0.0, "rgba(255, 252, 234, 0.96)");
-  g.addColorStop(0.18, "rgba(255, 224, 150, 0.75)");
-  g.addColorStop(0.45, "rgba(244, 158, 102, 0.34)");
-  g.addColorStop(0.75, "rgba(232, 135, 90, 0.1)");
+  const g = ctx.createRadialGradient(128, 128, 4, 128, 128, 128);
+  g.addColorStop(0.0, "rgba(255, 240, 196, 0.72)");
+  g.addColorStop(0.24, "rgba(255, 206, 136, 0.44)");
+  g.addColorStop(0.55, "rgba(240, 146, 98, 0.16)");
   g.addColorStop(1.0, "rgba(232, 135, 90, 0)");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 256, 256);
@@ -224,10 +302,10 @@ function createCloudTexture() {
   ];
   puffs.forEach(([x, y, r]) => {
     const g = ctx.createRadialGradient(x, y + 6, r * 0.12, x, y, r);
-    g.addColorStop(0, "rgba(255, 222, 182, 0.65)");
-    g.addColorStop(0.48, "rgba(240, 154, 122, 0.36)");
-    g.addColorStop(0.8, "rgba(130, 82, 118, 0.12)");
-    g.addColorStop(1, "rgba(130, 82, 118, 0)");
+    g.addColorStop(0, "rgba(255, 224, 186, 0.56)");
+    g.addColorStop(0.48, "rgba(238, 152, 124, 0.3)");
+    g.addColorStop(0.8, "rgba(128, 82, 118, 0.1)");
+    g.addColorStop(1, "rgba(128, 82, 118, 0)");
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -248,9 +326,9 @@ function createMistTexture() {
     const cy = 66 + Math.sin(i * 1.4) * 10;
     const r = 74 + (i % 2) * 20;
     const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, r);
-    g.addColorStop(0, "rgba(255, 241, 214, 0.42)");
-    g.addColorStop(0.55, "rgba(249, 212, 174, 0.18)");
-    g.addColorStop(1, "rgba(249, 212, 174, 0)");
+    g.addColorStop(0, "rgba(255, 238, 212, 0.36)");
+    g.addColorStop(0.55, "rgba(244, 202, 168, 0.15)");
+    g.addColorStop(1, "rgba(244, 202, 168, 0)");
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -278,53 +356,90 @@ function createGoldDustTexture() {
 }
 
 /**
- * Procedural Angkor Moat Water Texture + animated shimmer streak.
+ * Smooth Angkor Moat Dawn Reflection Texture:
+ * indigo outer edges -> twilight mauve -> rose/coral -> warm golden central sun reflection streak.
  */
-function createMoatWaterTexture() {
-  const { canvas, ctx } = makeCanvas(512, 512);
+function createMoatReflectionTexture() {
+  const { canvas, ctx } = makeCanvas(1024, 512);
   if (!ctx) return null;
 
-  const base = ctx.createLinearGradient(0, 0, 0, 512);
-  base.addColorStop(0, "#2A3248");
-  base.addColorStop(0.35, "#4E3D4F");
-  base.addColorStop(0.68, "#8A5652");
-  base.addColorStop(1, "#33384C");
-  ctx.fillStyle = base;
-  ctx.fillRect(0, 0, 512, 512);
+  // Horizontal symmetric dawn sky reflection gradient across moat width
+  const horiz = ctx.createLinearGradient(0, 0, 1024, 0);
+  horiz.addColorStop(0.0, "#1C2444");
+  horiz.addColorStop(0.16, "#362D50");
+  horiz.addColorStop(0.3, "#7E4B5D");
+  horiz.addColorStop(0.4, "#C77565");
+  horiz.addColorStop(0.46, "#EDA672");
+  horiz.addColorStop(0.5, "#FCE19E");
+  horiz.addColorStop(0.54, "#EDA672");
+  horiz.addColorStop(0.6, "#C77565");
+  horiz.addColorStop(0.7, "#7E4B5D");
+  horiz.addColorStop(0.84, "#362D50");
+  horiz.addColorStop(1.0, "#1C2444");
+  ctx.fillStyle = horiz;
+  ctx.fillRect(0, 0, 1024, 512);
 
-  // Horizontal dawn water ripples
-  for (let i = 0; i < 140; i++) {
-    const y = (i / 140) * 512;
-    const xStart = pseudoNoise(i * 4.3) * 420;
-    const len = 36 + pseudoNoise(i * 9.7) * 140;
-    const warm = i % 3 === 0;
-    ctx.strokeStyle = warm
-      ? `rgba(255, 208, 138, ${0.14 + pseudoNoise(i * 2.1) * 0.22})`
-      : `rgba(226, 152, 128, ${0.09 + pseudoNoise(i * 6.5) * 0.14})`;
-    ctx.lineWidth = warm ? 1.8 : 1.1;
+  // Depth tint from temple horizon (top) to deeper foreground moat (bottom)
+  const depth = ctx.createLinearGradient(0, 0, 0, 512);
+  depth.addColorStop(0.0, "rgba(255, 224, 162, 0.24)");
+  depth.addColorStop(0.42, "rgba(196, 118, 102, 0.08)");
+  depth.addColorStop(0.78, "rgba(32, 34, 64, 0.26)");
+  depth.addColorStop(1.0, "rgba(22, 26, 52, 0.48)");
+  ctx.fillStyle = depth;
+  ctx.fillRect(0, 0, 1024, 512);
+
+  // Silky horizontal dawn reflection wave lines baked smoothly into water
+  for (let i = 0; i < 210; i++) {
+    const y = (i / 210) * 512;
+    const distFromCenter = (pseudoNoise(i * 4.7) - 0.5) * 900;
+    const xCenter = 512 + distFromCenter;
+    const nearSun = Math.abs(distFromCenter) < 150;
+    const len = 34 + pseudoNoise(i * 9.3) * 110;
+    ctx.strokeStyle = nearSun
+      ? `rgba(255, 236, 182, ${0.18 + pseudoNoise(i * 2.3) * 0.24})`
+      : `rgba(232, 168, 150, ${0.07 + pseudoNoise(i * 6.1) * 0.11})`;
+    ctx.lineWidth = nearSun ? 1.8 : 1.1;
     ctx.beginPath();
-    ctx.moveTo(xStart, y);
-    ctx.quadraticCurveTo(xStart + len * 0.5, y + Math.sin(i) * 3.5, xStart + len, y);
+    ctx.moveTo(xCenter - len * 0.5, y);
+    ctx.quadraticCurveTo(xCenter, y + Math.sin(i * 1.7) * 2.4, xCenter + len * 0.5, y);
     ctx.stroke();
   }
 
-  // Darker ripple troughs for depth
-  for (let j = 0; j < 70; j++) {
-    const y = pseudoNoise(j * 13.7 + 1) * 512;
-    const x = pseudoNoise(j * 8.3 + 2) * 380;
-    const w = 50 + pseudoNoise(j * 3.9) * 120;
-    ctx.strokeStyle = "rgba(18, 22, 38, 0.22)";
-    ctx.lineWidth = 2.0;
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Seamless animated ripple overlay texture drifting gently over the dawn reflection water.
+ */
+function createMoatRippleOverlayTexture() {
+  const { canvas, ctx } = makeCanvas(512, 512);
+  if (!ctx) return null;
+
+  ctx.clearRect(0, 0, 512, 512);
+
+  for (let i = 0; i < 120; i++) {
+    const y = (i / 120) * 512;
+    const xStart = pseudoNoise(i * 5.3) * 400;
+    const len = 36 + pseudoNoise(i * 11.7) * 118;
+    const isHighlight = i % 2 === 0;
+    ctx.strokeStyle = isHighlight
+      ? `rgba(255, 232, 184, ${0.14 + pseudoNoise(i * 3.1) * 0.18})`
+      : `rgba(24, 28, 52, ${0.14 + pseudoNoise(i * 7.3) * 0.14})`;
+    ctx.lineWidth = isHighlight ? 1.4 : 1.8;
     ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + w, y);
+    ctx.moveTo(xStart, y);
+    ctx.quadraticCurveTo(xStart + len * 0.5, y + Math.sin(i * 1.3) * 2.6, xStart + len, y);
     ctx.stroke();
   }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(8, 10);
+  tex.repeat.set(9, 10);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -333,19 +448,19 @@ function createSunReflectionTexture() {
   const { canvas, ctx } = makeCanvas(256, 512);
   if (!ctx) return null;
 
-  for (let i = 0; i < 95; i++) {
-    const t = i / 95;
+  for (let i = 0; i < 88; i++) {
+    const t = i / 88;
     const y = t * 512;
-    const spread = 24 + t * 88;
-    const x = 128 + (pseudoNoise(i * 5.7) - 0.5) * spread * 0.7;
-    const w = 18 + (1 - t * 0.35) * 54 * (0.4 + pseudoNoise(i * 11.1) * 0.8);
-    const alpha = (0.14 + pseudoNoise(i * 7.3) * 0.32) * (1 - Math.abs(t - 0.48) * 1.15);
+    const spread = 16 + t * 66;
+    const x = 128 + (pseudoNoise(i * 5.7) - 0.5) * spread * 0.65;
+    const w = 14 + (1 - t * 0.35) * 46 * (0.42 + pseudoNoise(i * 11.1) * 0.72);
+    const alpha = (0.14 + pseudoNoise(i * 7.3) * 0.28) * (1 - Math.abs(t - 0.48) * 1.15);
     const grad = ctx.createLinearGradient(x - w, y, x + w, y);
-    grad.addColorStop(0, "rgba(255, 206, 130, 0)");
-    grad.addColorStop(0.5, `rgba(255, 232, 168, ${Math.max(0, alpha)})`);
-    grad.addColorStop(1, "rgba(255, 206, 130, 0)");
+    grad.addColorStop(0, "rgba(255, 214, 142, 0)");
+    grad.addColorStop(0.5, `rgba(255, 240, 190, ${Math.max(0, alpha)})`);
+    grad.addColorStop(1, "rgba(255, 214, 142, 0)");
     ctx.fillStyle = grad;
-    ctx.fillRect(x - w, y, w * 2, 3.2);
+    ctx.fillRect(x - w, y, w * 2, 2.8);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -357,13 +472,16 @@ function createSunReflectionTexture() {
 }
 
 /**
- * Carved Angkor Sandstone Causeway Texture: ashlar stone blocks, mortar joints, grain, moss, gold edge wear.
+ * True pale weathered Khmer sandstone causeway flagstones:
+ * warm buff/grey-tan mineral noise, staggered ashlar stone slabs, crisp carved mortar lines,
+ * and subtle aged sage/mineral patina — harmonizing directly with angkor-wat.glb (NOT dark brown wood!).
  */
-function createSandstoneCausewayTexture(secondaryHex = "#8A5A2B", primaryHex = "#B8860B") {
+function createSandstoneCausewayTexture() {
   const { canvas, ctx } = makeCanvas(512, 512);
   if (!ctx) return null;
 
-  ctx.fillStyle = "#9C7552";
+  // Pale weathered Angkor sandstone mortar base
+  ctx.fillStyle = "#8C8474";
   ctx.fillRect(0, 0, 512, 512);
 
   const rows = 8;
@@ -371,158 +489,172 @@ function createSandstoneCausewayTexture(secondaryHex = "#8A5A2B", primaryHex = "
   const rowH = 512 / rows;
   const colW = 512 / cols;
 
-  // Individual weathered sandstone ashlar paving blocks
+  // Individual pale weathered Khmer sandstone paving flagstones
   for (let r = 0; r < rows; r++) {
     const offset = r % 2 === 0 ? 0 : colW * 0.5;
     for (let c = -1; c <= cols; c++) {
       const bx = c * colW + offset;
       const by = r * rowH;
       const shade = pseudoNoise(r * 19.3 + c * 7.1);
-      const red = Math.round(146 + shade * 38);
-      const grn = Math.round(112 + shade * 32);
-      const blu = Math.round(78 + shade * 24);
+      const warmShift = pseudoNoise(r * 11.7 + c * 23.3);
+      // Pale weathered warm grey-buff Khmer sandstone (matching angkor-wat.glb stone!)
+      const red = Math.round(176 + shade * 32 + warmShift * 8);
+      const grn = Math.round(168 + shade * 30 + warmShift * 5);
+      const blu = Math.round(148 + shade * 28);
       ctx.fillStyle = `rgb(${red}, ${grn}, ${blu})`;
-      ctx.fillRect(bx + 2, by + 2, colW - 4, rowH - 4);
+      ctx.fillRect(bx + 2.5, by + 2.5, colW - 5, rowH - 5);
 
-      // Warm sunlit bevel highlight on top/left of each stone slab
-      ctx.fillStyle = "rgba(255, 232, 186, 0.14)";
-      ctx.fillRect(bx + 2, by + 2, colW - 4, 4);
+      // Soft warm dawn highlight bevel on top/left slab edge
+      ctx.fillStyle = "rgba(255, 250, 236, 0.25)";
+      ctx.fillRect(bx + 2.5, by + 2.5, colW - 5, 3.5);
+      ctx.fillRect(bx + 2.5, by + 2.5, 3, rowH - 5);
 
-      // Subtle moss / lichen tint near mortar joints on select slabs
-      if (shade > 0.72) {
-        ctx.fillStyle = "rgba(88, 102, 62, 0.18)";
-        ctx.fillRect(bx + 3, by + rowH - 11, colW * 0.45, 7);
+      // Subtle shaded lower bevel
+      ctx.fillStyle = "rgba(78, 72, 62, 0.2)";
+      ctx.fillRect(bx + 2.5, by + rowH - 5.5, colW - 5, 3);
+
+      // Delicate weathered olive-stone patina near occasional joints
+      if (shade > 0.68) {
+        ctx.fillStyle = "rgba(116, 128, 96, 0.16)";
+        ctx.fillRect(bx + 4, by + rowH - 13, colW * 0.42, 8);
       }
 
-      // Recessed dark sandstone mortar groove
-      ctx.strokeStyle = "rgba(52, 34, 22, 0.55)";
-      ctx.lineWidth = 3;
+      // Crisp carved sandstone mortar joint
+      ctx.strokeStyle = "rgba(74, 68, 58, 0.48)";
+      ctx.lineWidth = 2.6;
       ctx.strokeRect(bx + 1.5, by + 1.5, colW - 3, rowH - 3);
     }
   }
 
-  // Fine mineral sandstone speckles
-  for (let i = 0; i < 650; i++) {
-    const sx = pseudoNoise(i * 13.1) * 512;
-    const sy = pseudoNoise(i * 29.7) * 512;
-    const sr = 0.8 + pseudoNoise(i * 5.3) * 1.9;
-    ctx.fillStyle = i % 3 === 0 ? "rgba(255, 228, 180, 0.16)" : "rgba(48, 30, 18, 0.16)";
+  // Natural porous sandstone mineral grain & warm-grey flecks
+  for (let i = 0; i < 1100; i++) {
+    const sx = pseudoNoise(i * 13.1 + 1.7) * 512;
+    const sy = pseudoNoise(i * 29.7 + 3.1) * 512;
+    const sr = 0.8 + pseudoNoise(i * 5.3) * 2.0;
+    const mod = i % 4;
+    if (mod === 0) ctx.fillStyle = "rgba(252, 246, 232, 0.22)";
+    else if (mod === 1) ctx.fillStyle = "rgba(92, 86, 74, 0.18)";
+    else if (mod === 2) ctx.fillStyle = "rgba(138, 134, 114, 0.16)";
+    else ctx.fillStyle = "rgba(218, 206, 182, 0.18)";
     ctx.fillRect(sx, sy, sr, sr);
   }
 
-  // Carved golden-sandstone Khmer runner borders near causeway edges
-  ctx.fillStyle = secondaryHex;
-  ctx.globalAlpha = 0.34;
-  ctx.fillRect(10, 0, 26, 512);
-  ctx.fillRect(476, 0, 26, 512);
-  ctx.globalAlpha = 1;
+  // Subtle carved pale-sandstone kerb border along outer edges (chiseled stone, NOT brown wood)
+  ctx.fillStyle = "rgba(222, 212, 192, 0.34)";
+  ctx.fillRect(6, 0, 22, 512);
+  ctx.fillRect(484, 0, 22, 512);
 
-  ctx.strokeStyle = primaryHex;
-  ctx.globalAlpha = 0.46;
-  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = "rgba(96, 88, 74, 0.42)";
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(23, 0);
-  ctx.lineTo(23, 512);
-  ctx.moveTo(489, 0);
-  ctx.lineTo(489, 512);
+  ctx.moveTo(28, 0);
+  ctx.lineTo(28, 512);
+  ctx.moveTo(484, 0);
+  ctx.lineTo(484, 512);
   ctx.stroke();
 
-  // Lotus diamond inlays along runner edges
-  ctx.fillStyle = primaryHex;
-  ctx.globalAlpha = 0.38;
+  // Carved stone lotus diamond medallions incised along the kerb border
+  ctx.strokeStyle = "rgba(110, 100, 82, 0.36)";
+  ctx.lineWidth = 1.6;
   for (let y = 16; y < 512; y += 32) {
-    [23, 489].forEach((x) => {
+    [17, 495].forEach((x) => {
       ctx.beginPath();
       ctx.moveTo(x, y - 6);
       ctx.lineTo(x + 6, y);
       ctx.lineTo(x, y + 6);
       ctx.lineTo(x - 6, y);
       ctx.closePath();
-      ctx.fill();
+      ctx.stroke();
     });
   }
-  ctx.globalAlpha = 1;
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(1, 7);
+  tex.repeat.set(1, 5.5);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
 /**
- * Carved Angkor Temple Sandstone Relief Texture for towers, Gopura gate, and gallery walls.
+ * Carved Pale Weathered Khmer Sandstone Masonry Texture for Gopura, Naga balustrades,
+ * temple terrace, pavilions, and gallery wall — matching angkor-wat.glb stone cleanly.
  */
-function createCarvedTempleTexture(primaryHex = "#B8860B") {
+function createCarvedSandstoneBlockTexture() {
   const { canvas, ctx } = makeCanvas(512, 512);
   if (!ctx) return null;
 
-  ctx.fillStyle = "#8C6848";
+  ctx.fillStyle = "#918979";
   ctx.fillRect(0, 0, 512, 512);
 
-  // Horizontal sandstone masonry bands + carved lotus relief courses
-  const bands = 12;
-  const bh = 512 / bands;
-  for (let b = 0; b < bands; b++) {
-    const y = b * bh;
-    const tone = 112 + pseudoNoise(b * 9.3) * 34;
-    ctx.fillStyle = `rgb(${Math.round(tone + 26)}, ${Math.round(tone)}, ${Math.round(tone - 26)})`;
-    ctx.fillRect(0, y, 512, bh);
+  const courses = 10;
+  const courseH = 512 / courses;
+  const blocks = 5;
+  const blockW = 512 / blocks;
 
-    // Deep horizontal shadow carving line
-    ctx.fillStyle = "rgba(38, 24, 15, 0.55)";
-    ctx.fillRect(0, y + bh - 4, 512, 4);
+  for (let r = 0; r < courses; r++) {
+    const y = r * courseH;
+    const shift = (r % 2) * (blockW * 0.5);
 
-    // Warm dawn rim highlight
-    ctx.fillStyle = "rgba(255, 224, 170, 0.18)";
-    ctx.fillRect(0, y + 1, 512, 3);
+    for (let c = -1; c <= blocks; c++) {
+      const x = c * blockW + shift;
+      const tone = pseudoNoise(r * 17.1 + c * 9.7);
+      const red = Math.round(172 + tone * 34);
+      const grn = Math.round(165 + tone * 32);
+      const blu = Math.round(147 + tone * 28);
+      ctx.fillStyle = `rgb(${red}, ${grn}, ${blu})`;
+      ctx.fillRect(x + 2, y + 2, blockW - 4, courseH - 4);
 
-    // Repeating carved lotus petals on alternating friezes
-    if (b % 3 === 1) {
+      // Chiseled sunlit stone upper edge
+      ctx.fillStyle = "rgba(255, 250, 238, 0.22)";
+      ctx.fillRect(x + 2, y + 2, blockW - 4, 3);
+
+      // Subtle mossy/weathered stone patina patch
+      if (tone > 0.74) {
+        ctx.fillStyle = "rgba(118, 128, 98, 0.14)";
+        ctx.fillRect(x + 4, y + courseH - 12, blockW * 0.48, 7);
+      }
+
+      // Recessed sandstone block mortar seam
+      ctx.strokeStyle = "rgba(70, 64, 56, 0.46)";
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(x + 1, y + 1, blockW - 2, courseH - 2);
+    }
+
+    // Subtle carved Khmer lotus relief band on two decorative frieze courses
+    if (r === 2 || r === 7) {
       const petals = 16;
       const pw = 512 / petals;
       for (let p = 0; p < petals; p++) {
         const px = p * pw + pw * 0.5;
-        ctx.strokeStyle = "rgba(52, 32, 18, 0.58)";
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = "rgba(86, 78, 66, 0.42)";
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.moveTo(px - pw * 0.36, y + bh - 5);
-        ctx.quadraticCurveTo(px, y + 6, px + pw * 0.36, y + bh - 5);
+        ctx.moveTo(px - pw * 0.36, y + courseH - 5);
+        ctx.quadraticCurveTo(px, y + 6, px + pw * 0.36, y + courseH - 5);
         ctx.stroke();
 
-        ctx.strokeStyle = primaryHex;
-        ctx.globalAlpha = 0.24;
-        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = "rgba(248, 240, 220, 0.24)";
+        ctx.lineWidth = 1.1;
         ctx.beginPath();
-        ctx.moveTo(px - pw * 0.22, y + bh - 6);
-        ctx.quadraticCurveTo(px, y + 12, px + pw * 0.22, y + bh - 6);
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
-    } else {
-      // Vertical ashlar stone joints
-      const blocks = 8;
-      const bw = 512 / blocks;
-      const shift = (b % 2) * (bw * 0.5);
-      ctx.strokeStyle = "rgba(44, 28, 18, 0.42)";
-      ctx.lineWidth = 2;
-      for (let k = 0; k <= blocks; k++) {
-        const vx = (k * bw + shift) % 512;
-        ctx.beginPath();
-        ctx.moveTo(vx, y);
-        ctx.lineTo(vx, y + bh);
+        ctx.moveTo(px - pw * 0.24, y + courseH - 6);
+        ctx.quadraticCurveTo(px, y + 11, px + pw * 0.24, y + courseH - 6);
         ctx.stroke();
       }
     }
   }
 
-  // Stone grain speckles
-  for (let i = 0; i < 420; i++) {
+  // Mineral stone speckles
+  for (let i = 0; i < 850; i++) {
     const x = pseudoNoise(i * 19.7) * 512;
     const y = pseudoNoise(i * 31.3) * 512;
-    ctx.fillStyle = i % 2 === 0 ? "rgba(255, 224, 174, 0.14)" : "rgba(38, 22, 14, 0.18)";
-    ctx.fillRect(x, y, 2, 2);
+    ctx.fillStyle =
+      i % 3 === 0
+        ? "rgba(255, 248, 232, 0.18)"
+        : i % 3 === 1
+          ? "rgba(74, 68, 58, 0.17)"
+          : "rgba(128, 128, 108, 0.14)";
+    ctx.fillRect(x, y, 1.8, 1.8);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
@@ -546,7 +678,6 @@ function createStationMotifTexture(kind, variant = 0, palette = SUNRISE_DEFAULT_
   const coral = palette.accent || SUNRISE_DEFAULT_PALETTE.accent;
 
   if (kind === "gallery") {
-    // Rich painted dawn Angkor vignettes (safe non-blank artwork on gallery frames)
     const sky = ctx.createLinearGradient(0, 0, 0, 512);
     if (variant === 0) {
       sky.addColorStop(0, "#2A244A");
@@ -567,17 +698,15 @@ function createStationMotifTexture(kind, variant = 0, palette = SUNRISE_DEFAULT_
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, 512, 512);
 
-    // Rising sun disc & reflection
     const sunY = variant === 1 ? 255 : 230;
-    const sg = ctx.createRadialGradient(256, sunY, 10, 256, sunY, 130);
+    const sg = ctx.createRadialGradient(256, sunY, 8, 256, sunY, 96);
     sg.addColorStop(0, "rgba(255, 250, 224, 0.95)");
-    sg.addColorStop(0.4, "rgba(255, 206, 128, 0.48)");
+    sg.addColorStop(0.4, "rgba(255, 206, 128, 0.45)");
     sg.addColorStop(1, "rgba(255, 206, 128, 0)");
     ctx.fillStyle = sg;
     ctx.fillRect(0, 0, 512, 512);
 
-    // Temple 5-tower silhouette in the dawn painting
-    ctx.fillStyle = "#3E261B";
+    ctx.fillStyle = "#3E2C24";
     const towers = [
       [148, 325, 28, 72],
       [198, 325, 34, 105],
@@ -595,7 +724,6 @@ function createStationMotifTexture(kind, variant = 0, palette = SUNRISE_DEFAULT_
     });
     ctx.fillRect(105, 315, 302, 26);
 
-    // Moat water shimmer & pink lotus dots
     ctx.fillStyle = "rgba(255, 222, 160, 0.34)";
     for (let i = 0; i < 16; i++) {
       ctx.fillRect(190 + (i % 4) * 14, 358 + i * 7, 92 - (i % 3) * 18, 2.5);
@@ -612,24 +740,21 @@ function createStationMotifTexture(kind, variant = 0, palette = SUNRISE_DEFAULT_
       ctx.fill();
     });
   } else {
-    // Rich lacquered sandstone & antique-gold carved ceremonial panel
     const bg = ctx.createLinearGradient(0, 0, 512, 512);
-    bg.addColorStop(0, "#4B2E1E");
-    bg.addColorStop(0.5, "#684128");
-    bg.addColorStop(1, "#3A2317");
+    bg.addColorStop(0, "#4B3325");
+    bg.addColorStop(0.5, "#674734");
+    bg.addColorStop(1, "#3A261C");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 512, 512);
 
-    // Radial warm gold glow center
     const centerGlow = ctx.createRadialGradient(256, 236, 18, 256, 236, 220);
-    centerGlow.addColorStop(0, "rgba(244, 198, 108, 0.32)");
+    centerGlow.addColorStop(0, "rgba(244, 198, 108, 0.3)");
     centerGlow.addColorStop(0.6, "rgba(184, 134, 11, 0.1)");
     centerGlow.addColorStop(1, "rgba(58, 35, 23, 0)");
     ctx.fillStyle = centerGlow;
     ctx.fillRect(0, 0, 512, 512);
 
     if (kind === "program") {
-      // Sacred Angkor arch + gilded lotus emblem + carved schedule motif bars (zero text!)
       ctx.strokeStyle = "#E8C36E";
       ctx.lineWidth = 4;
       ctx.beginPath();
@@ -640,21 +765,19 @@ function createStationMotifTexture(kind, variant = 0, palette = SUNRISE_DEFAULT_
       ctx.lineTo(396, 420);
       ctx.stroke();
 
-      // Golden dawn sun & lotus rays
       ctx.fillStyle = "#F5D07B";
       ctx.beginPath();
-      ctx.arc(256, 178, 30, 0, Math.PI * 2);
+      ctx.arc(256, 178, 26, 0, Math.PI * 2);
       ctx.fill();
       for (let r = 0; r < 12; r++) {
         const a = (r / 12) * Math.PI * 2;
         ctx.strokeStyle = "rgba(245, 208, 123, 0.65)";
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(256 + Math.cos(a) * 38, 178 + Math.sin(a) * 38);
-        ctx.lineTo(256 + Math.cos(a) * 56, 178 + Math.sin(a) * 56);
+        ctx.moveTo(256 + Math.cos(a) * 34, 178 + Math.sin(a) * 34);
+        ctx.lineTo(256 + Math.cos(a) * 52, 178 + Math.sin(a) * 52);
         ctx.stroke();
       }
-      // Carved golden ornamental divider lines
       [266, 306, 346, 386].forEach((ly, i) => {
         const half = 104 - i * 8;
         ctx.fillStyle = i % 2 === 0 ? "#E6BD64" : coral;
@@ -663,7 +786,6 @@ function createStationMotifTexture(kind, variant = 0, palette = SUNRISE_DEFAULT_
       });
       ctx.globalAlpha = 1;
     } else if (kind === "khqr") {
-      // Ornate Khmer rosette mandala & gilded diamond lattice medallion
       ctx.strokeStyle = "#F1CB75";
       ctx.lineWidth = 4;
       ctx.strokeRect(114, 114, 284, 284);
@@ -671,7 +793,6 @@ function createStationMotifTexture(kind, variant = 0, palette = SUNRISE_DEFAULT_
       ctx.lineWidth = 2;
       ctx.strokeRect(132, 132, 248, 248);
 
-      // Symmetrical 12-petal Khmer lotus rosette in center
       ctx.save();
       ctx.translate(256, 256);
       for (let p = 0; p < 12; p++) {
@@ -691,14 +812,12 @@ function createStationMotifTexture(kind, variant = 0, palette = SUNRISE_DEFAULT_
       ctx.fill();
       ctx.restore();
     } else {
-      // Wishes lectern: illuminated lotus scroll emblem & golden crest
       ctx.fillStyle = "rgba(255, 243, 214, 0.16)";
       ctx.fillRect(88, 108, 336, 296);
       ctx.strokeStyle = "#EBC46D";
       ctx.lineWidth = 3.5;
       ctx.strokeRect(88, 108, 336, 296);
 
-      // Central lotus blossom
       ctx.save();
       ctx.translate(256, 232);
       for (let p = -3; p <= 3; p++) {
@@ -716,7 +835,6 @@ function createStationMotifTexture(kind, variant = 0, palette = SUNRISE_DEFAULT_
       ctx.restore();
       ctx.globalAlpha = 1;
 
-      // Decorative scroll waves below lotus
       [304, 334, 364].forEach((wy) => {
         ctx.strokeStyle = "rgba(245, 210, 130, 0.72)";
         ctx.lineWidth = 3;
@@ -729,7 +847,6 @@ function createStationMotifTexture(kind, variant = 0, palette = SUNRISE_DEFAULT_
     }
   }
 
-  // Ornate gilded double border & corner lotus diamonds on EVERY station artwork
   ctx.strokeStyle = gold;
   ctx.lineWidth = 14;
   ctx.strokeRect(12, 12, 488, 488);
@@ -762,43 +879,36 @@ function createStationMotifTexture(kind, variant = 0, palette = SUNRISE_DEFAULT_
 }
 
 /**
- * Builds one iconic Angkor Wat tiered lotus-bud tower (Prasat).
+ * Procedural fallback Angkor lotus-bud tower (Prasat) — kept visible only while GLB loads
+ * or if angkor-wat.glb fails to fetch.
  */
-function buildAngkorTower(scale, templeMat, goldSandstoneMat, rimGlowMat) {
+function buildFallbackAngkorTower(scale, templeMat, goldSandstoneMat) {
   const group = new THREE.Group();
 
-  // Stepped square plinth
-  const base1 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.0, 3.2), templeMat);
-  base1.position.y = 0.5;
+  const base1 = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 2.2), templeMat);
+  base1.position.y = 0.35;
   group.add(base1);
 
-  const base2 = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.85, 2.75), templeMat);
-  base2.position.y = 1.42;
-  group.add(base2);
-
-  // Sculpted lotus-bud corbelled tiers (7 stacked tapering octagonal drums + cornice collars)
   const tiers = [
-    { rBot: 1.42, rTop: 1.24, h: 1.35, y: 2.52 },
-    { rBot: 1.26, rTop: 1.08, h: 1.22, y: 3.76 },
-    { rBot: 1.08, rTop: 0.9, h: 1.12, y: 4.88 },
-    { rBot: 0.9, rTop: 0.72, h: 1.0, y: 5.9 },
-    { rBot: 0.72, rTop: 0.54, h: 0.88, y: 6.8 },
-    { rBot: 0.54, rTop: 0.36, h: 0.78, y: 7.58 },
-    { rBot: 0.36, rTop: 0.16, h: 0.72, y: 8.28 },
+    { rBot: 1.0, rTop: 0.86, h: 0.95, y: 1.15 },
+    { rBot: 0.88, rTop: 0.74, h: 0.85, y: 2.02 },
+    { rBot: 0.74, rTop: 0.58, h: 0.78, y: 2.8 },
+    { rBot: 0.58, rTop: 0.42, h: 0.7, y: 3.5 },
+    { rBot: 0.42, rTop: 0.24, h: 0.62, y: 4.12 },
+    { rBot: 0.24, rTop: 0.1, h: 0.54, y: 4.66 },
   ];
 
-  tiers.forEach((tier, idx) => {
+  tiers.forEach((tier) => {
     const body = new THREE.Mesh(
       new THREE.CylinderGeometry(tier.rTop, tier.rBot, tier.h, 8),
-      idx >= 4 ? rimGlowMat : templeMat
+      templeMat
     );
     body.position.y = tier.y;
     body.rotation.y = Math.PI / 8;
     group.add(body);
 
-    // Flared lotus petal collar catching dawn sunlight
     const collar = new THREE.Mesh(
-      new THREE.CylinderGeometry(tier.rBot * 1.07, tier.rBot * 1.02, 0.18, 8),
+      new THREE.CylinderGeometry(tier.rBot * 1.06, tier.rBot * 1.02, 0.12, 8),
       goldSandstoneMat
     );
     collar.position.y = tier.y - tier.h * 0.44;
@@ -806,78 +916,120 @@ function buildAngkorTower(scale, templeMat, goldSandstoneMat, rimGlowMat) {
     group.add(collar);
   });
 
-  // Tapered golden lotus-bud spire finial
-  const spire = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.35, 8), goldSandstoneMat);
-  spire.position.y = 9.25;
+  const spire = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.85, 8), goldSandstoneMat);
+  spire.position.y = 5.32;
   group.add(spire);
-
-  const budTip = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), goldSandstoneMat);
-  budTip.position.y = 10.0;
-  budTip.scale.set(0.75, 1.6, 0.75);
-  group.add(budTip);
 
   group.scale.setScalar(scale);
   return group;
 }
 
 /**
- * Builds a sculpted Khmer 7-headed Naga balustrade finial (sandstone + carved gold neck trim).
+ * Procedural fallback Angkor temple matched closely to the ~14-unit wide x ~8.2-unit tall GLB footprint.
+ */
+function buildProceduralFallbackTemple(templeMat, goldSandstoneMat, darkRecessMat) {
+  const group = new THREE.Group();
+
+  const plat1 = new THREE.Mesh(new THREE.BoxGeometry(14.0, 0.65, 13.6), templeMat);
+  plat1.position.set(0, 0.325, 0);
+  group.add(plat1);
+
+  const plat2 = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.72, 9.6), templeMat);
+  plat2.position.set(0, 1.0, -0.4);
+  group.add(plat2);
+
+  const plat3 = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.75, 6.8), templeMat);
+  plat3.position.set(0, 1.72, -0.8);
+  group.add(plat3);
+
+  // Outer gallery facade
+  const galleryBack = new THREE.Mesh(new THREE.BoxGeometry(13.2, 2.0, 0.8), darkRecessMat);
+  galleryBack.position.set(0, 1.65, 4.4);
+  group.add(galleryBack);
+
+  const galleryRoof = new THREE.Mesh(new THREE.BoxGeometry(13.6, 0.42, 1.5), templeMat);
+  galleryRoof.position.set(0, 2.75, 4.4);
+  group.add(galleryRoof);
+
+  const porch = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.6, 2.2), templeMat);
+  porch.position.set(0, 1.8, 5.1);
+  group.add(porch);
+
+  const porchCrown = new THREE.Mesh(new THREE.ConeGeometry(1.5, 1.25, 4), goldSandstoneMat);
+  porchCrown.position.set(0, 3.65, 5.1);
+  porchCrown.rotation.y = Math.PI / 4;
+  group.add(porchCrown);
+
+  const towerSpecs = [
+    { x: 0, y: 2.0, z: -0.9, scale: 1.08 },
+    { x: -3.5, y: 1.6, z: -0.6, scale: 0.84 },
+    { x: 3.5, y: 1.6, z: -0.6, scale: 0.84 },
+    { x: -3.1, y: 1.4, z: -3.8, scale: 0.76 },
+    { x: 3.1, y: 1.4, z: -3.8, scale: 0.76 },
+  ];
+  towerSpecs.forEach((spec) => {
+    const tower = buildFallbackAngkorTower(spec.scale, templeMat, goldSandstoneMat);
+    tower.position.set(spec.x, spec.y, spec.z);
+    group.add(tower);
+  });
+
+  return group;
+}
+
+/**
+ * Builds a sculpted pale-sandstone Khmer 7-headed Naga balustrade finial.
  */
 function buildNagaFinial(sandstoneMat, goldTrimMat, facingSign = 1) {
   const group = new THREE.Group();
 
-  // Stepped carved stone pedestal
-  const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.48, 0.96), sandstoneMat);
-  plinth.position.y = 0.24;
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.44, 0.88), sandstoneMat);
+  plinth.position.y = 0.22;
   group.add(plinth);
 
-  const plinthCap = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.14, 0.84), goldTrimMat);
-  plinthCap.position.y = 0.54;
+  const plinthCap = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.12, 0.78), goldTrimMat);
+  plinthCap.position.y = 0.48;
   group.add(plinthCap);
 
-  // Curved upright Naga neck
   const neckCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0.55, -0.25 * facingSign),
-    new THREE.Vector3(0, 0.92, 0.05 * facingSign),
-    new THREE.Vector3(0, 1.48, 0.12 * facingSign),
+    new THREE.Vector3(0, 0.5, -0.22 * facingSign),
+    new THREE.Vector3(0, 0.84, 0.05 * facingSign),
+    new THREE.Vector3(0, 1.34, 0.1 * facingSign),
   ]);
-  const neck = new THREE.Mesh(new THREE.TubeGeometry(neckCurve, 10, 0.17, 8, false), sandstoneMat);
+  const neck = new THREE.Mesh(new THREE.TubeGeometry(neckCurve, 10, 0.15, 8, false), sandstoneMat);
   group.add(neck);
 
-  // Sculpted 7-head radial Naga hood fan
   const fanGroup = new THREE.Group();
-  fanGroup.position.set(0, 1.62, 0.12 * facingSign);
+  fanGroup.position.set(0, 1.48, 0.1 * facingSign);
 
-  // Back halo fan shield
-  const fanShield = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.26, 0.14, 9), sandstoneMat);
+  const fanShield = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.24, 0.12, 9), sandstoneMat);
   fanShield.rotation.x = Math.PI / 2;
-  fanShield.scale.set(1.05, 1, 1.18);
+  fanShield.scale.set(1.05, 1, 1.16);
   fanGroup.add(fanShield);
 
-  // Carved golden halo crest trim
-  const haloRing = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.045, 6, 16, Math.PI * 1.25), goldTrimMat);
+  const haloRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.5, 0.04, 6, 16, Math.PI * 1.25),
+    goldTrimMat
+  );
   haloRing.rotation.z = -Math.PI * 0.125;
   haloRing.position.z = 0.04 * facingSign;
   fanGroup.add(haloRing);
 
-  // 7 distinct sculpted cobra head cones fanned symmetrically
   for (let i = -3; i <= 3; i++) {
     const angle = i * 0.34;
     const isCenter = i === 0;
-    const r = isCenter ? 0.16 : 0.11;
-    const h = isCenter ? 0.58 : 0.46 - Math.abs(i) * 0.04;
+    const r = isCenter ? 0.14 : 0.1;
+    const h = isCenter ? 0.52 : 0.42 - Math.abs(i) * 0.035;
     const head = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), sandstoneMat);
-    head.position.set(Math.sin(angle) * 0.34, Math.cos(angle) * 0.28 - 0.06, 0.11 * facingSign);
+    head.position.set(Math.sin(angle) * 0.31, Math.cos(angle) * 0.25 - 0.05, 0.1 * facingSign);
     head.rotation.z = -angle;
     head.scale.set(1, 1, 0.65);
     fanGroup.add(head);
 
-    // Subtle gilded crown crest on each Naga head
-    const crown = new THREE.Mesh(new THREE.ConeGeometry(r * 0.48, h * 0.36, 5), goldTrimMat);
+    const crown = new THREE.Mesh(new THREE.ConeGeometry(r * 0.45, h * 0.34, 5), goldTrimMat);
     crown.position.set(
-      Math.sin(angle) * 0.44,
-      Math.cos(angle) * 0.44 + 0.05,
-      0.11 * facingSign
+      Math.sin(angle) * 0.4,
+      Math.cos(angle) * 0.4 + 0.04,
+      0.1 * facingSign
     );
     crown.rotation.z = -angle;
     fanGroup.add(crown);
@@ -888,248 +1040,356 @@ function buildNagaFinial(sandstoneMat, goldTrimMat, facingSign = 1) {
 }
 
 /**
- * Builds the Entrance Gopura Stone Gateway spanning the causeway.
+ * Builds the Open-Sky Ceremonial Entrance Gopura Gateway:
+ * twin sculpted pale-sandstone flanking gate towers & colonnade wings framing the
+ * causeway with 100% unobstructed open sky down the center on both desktop & mobile.
  */
 function buildEntranceGopura(templeMat, goldSandstoneMat, darkRecessMat) {
   const group = new THREE.Group();
 
-  // Twin massive carved flanking piers (wide clear doorway x: -2.65..+2.65, height 4.1m)
-  [-3.35, 3.35].forEach((px) => {
-    const base = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.65, 2.2), templeMat);
-    base.position.set(px, 0.32, 0);
+  // Twin grand carved flanking Gopura gate towers (no overhead horizontal bar blocking mobile sky!)
+  [-4.85, 4.85].forEach((px) => {
+    const base = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.7, 2.3), templeMat);
+    base.position.set(px, 0.35, 0);
     group.add(base);
 
-    const pier = new THREE.Mesh(new THREE.BoxGeometry(1.45, 3.65, 1.85), templeMat);
-    pier.position.set(px, 2.45, 0);
+    const pier = new THREE.Mesh(new THREE.BoxGeometry(1.7, 3.8, 1.9), templeMat);
+    pier.position.set(px, 2.6, 0);
     group.add(pier);
 
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.28, 2.1), goldSandstoneMat);
-    cap.position.set(px, 4.35, 0);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.24, 2.15), goldSandstoneMat);
+    cap.position.set(px, 4.62, 0);
     group.add(cap);
+
+    // Corbelled tiered Khmer gate-tower crown + lotus finial atop each flanking pier
+    [
+      { w: 1.66, h: 0.54, d: 1.78, y: 5.02 },
+      { w: 1.24, h: 0.5, d: 1.34, y: 5.54 },
+      { w: 0.82, h: 0.44, d: 0.9, y: 6.0 },
+    ].forEach((tier) => {
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(tier.w, tier.h, tier.d), templeMat);
+      slab.position.set(px, tier.y, 0);
+      group.add(slab);
+
+      const ridge = new THREE.Mesh(
+        new THREE.BoxGeometry(tier.w + 0.14, 0.09, tier.d + 0.14),
+        goldSandstoneMat
+      );
+      ridge.position.set(px, tier.y + tier.h * 0.48, 0);
+      group.add(ridge);
+    });
+
+    const finial = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.95, 8), goldSandstoneMat);
+    finial.position.set(px, 6.72, 0);
+    group.add(finial);
   });
 
-  // Side colonnade wing pavilions flanking the Gopura
-  [-5.7, 5.7].forEach((wx) => {
-    const wingBase = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.55, 1.9), templeMat);
+  // Side colonnade wing pavilions flanking the twin Gopura gate towers
+  [-7.45, 7.45].forEach((wx) => {
+    const wingBase = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.55, 1.85), templeMat);
     wingBase.position.set(wx, 0.28, 0);
     group.add(wingBase);
 
-    const wingBack = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.8, 0.45), darkRecessMat);
-    wingBack.position.set(wx, 1.9, -0.55);
+    const wingBack = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.75, 0.42), darkRecessMat);
+    wingBack.position.set(wx, 1.9, -0.52);
     group.add(wingBack);
 
-    [-1.1, 0, 1.1].forEach((cx) => {
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 2.8, 8), templeMat);
-      col.position.set(wx + cx, 1.9, 0.55);
+    [-1.05, 0, 1.05].forEach((cx) => {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.17, 2.75, 8), templeMat);
+      col.position.set(wx + cx, 1.9, 0.52);
       group.add(col);
     });
 
-    const wingRoof1 = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.48, 2.2), templeMat);
-    wingRoof1.position.set(wx, 3.55, 0);
+    const wingRoof1 = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.44, 2.1), templeMat);
+    wingRoof1.position.set(wx, 3.5, 0);
     group.add(wingRoof1);
 
-    const wingRoof2 = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.45, 1.5), goldSandstoneMat);
-    wingRoof2.position.set(wx, 4.02, 0);
+    const wingRoof2 = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.38, 1.45), goldSandstoneMat);
+    wingRoof2.position.set(wx, 3.92, 0);
     group.add(wingRoof2);
   });
-
-  // Carved horizontal lintel beam & pediment tiers over central gateway
-  const lintel = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.62, 2.1), templeMat);
-  lintel.position.set(0, 4.78, 0);
-  group.add(lintel);
-
-  const lintelTrim = new THREE.Mesh(new THREE.BoxGeometry(8.7, 0.14, 2.2), goldSandstoneMat);
-  lintelTrim.position.set(0, 4.46, 0);
-  group.add(lintelTrim);
-
-  // Corbelled 3-tier sandstone pediment crown + central spire
-  [
-    { w: 6.6, h: 0.72, d: 1.85, y: 5.45 },
-    { w: 4.5, h: 0.72, d: 1.5, y: 6.15 },
-    { w: 2.5, h: 0.68, d: 1.15, y: 6.84 },
-  ].forEach((tier) => {
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(tier.w, tier.h, tier.d), templeMat);
-    slab.position.set(0, tier.y, 0);
-    group.add(slab);
-
-    const ridge = new THREE.Mesh(
-      new THREE.BoxGeometry(tier.w + 0.2, 0.12, tier.d + 0.16),
-      goldSandstoneMat
-    );
-    ridge.position.set(0, tier.y + tier.h * 0.48, 0);
-    group.add(ridge);
-  });
-
-  const finial = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.35, 8), goldSandstoneMat);
-  finial.position.set(0, 7.82, 0);
-  group.add(finial);
 
   return group;
 }
 
 /**
- * Builds a graceful Cambodian sugar palm silhouette.
+ * Shared curved arched pinnate palm frond BufferGeometry (curved rachis + 32 tapered drooping
+ * pinnate leaflet blades — realistic tropical palm foliage, NEVER flat straight star spikes!).
  */
-function buildPalmTree(trunkMat, frondMat, height = 7.2, bend = 0.65) {
+function createArchedPinnateFrondGeometry() {
+  const positions = [];
+
+  const pushTri = (a, b, c) => {
+    positions.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+  };
+
+  const spinePoint = (t) => {
+    const z = t * 2.95;
+    const y = Math.sin(t * Math.PI * 0.76) * 0.72 - t * t * 0.72;
+    return [0, y, z];
+  };
+
+  // Curved tapering central rachis spine (double-sided ribbon V-ridge)
+  const spineSegs = 14;
+  for (let i = 0; i < spineSegs; i++) {
+    const t0 = i / spineSegs;
+    const t1 = (i + 1) / spineSegs;
+    const p0 = spinePoint(t0);
+    const p1 = spinePoint(t1);
+    const w0 = 0.055 * (1 - t0 * 0.72);
+    const w1 = 0.055 * (1 - t1 * 0.72);
+
+    const l0 = [-w0, p0[1], p0[2]];
+    const r0 = [w0, p0[1], p0[2]];
+    const l1 = [-w1, p1[1], p1[2]];
+    const r1 = [w1, p1[1], p1[2]];
+    pushTri(l0, r0, r1);
+    pushTri(l0, r1, l1);
+  }
+
+  // 16 pairs of gracefully drooping tapered pinnate leaflet blades along both sides of the arched spine
+  const leafletPairs = 16;
+  for (let i = 1; i <= leafletPairs; i++) {
+    const t = 0.1 + (i / (leafletPairs + 1)) * 0.86;
+    const base = spinePoint(t);
+    const next = spinePoint(Math.min(1, t + 0.055));
+    const envelope = Math.sin(Math.pow(t, 0.72) * Math.PI);
+    const bladeLen = (0.28 + envelope * 0.56) * (1 - t * 0.14);
+    const bladeWidth = 0.062 + envelope * 0.042;
+    const forwardSweep = bladeLen * (0.28 + t * 0.36);
+    const droopMid = bladeLen * (0.14 + t * 0.22);
+    const droopTip = bladeLen * (0.44 + t * 0.36);
+
+    [-1, 1].forEach((side) => {
+      const rootA = [base[0], base[1], base[2]];
+      const rootB = [next[0], next[1], base[2] + bladeWidth * 1.15];
+      const midOuter = [
+        side * bladeLen * 0.54,
+        base[1] + 0.03 - droopMid,
+        base[2] + forwardSweep * 0.52 + bladeWidth * 0.42,
+      ];
+      const midInner = [
+        side * bladeLen * 0.48,
+        base[1] - droopMid * 0.85,
+        base[2] + forwardSweep * 0.46 - bladeWidth * 0.22,
+      ];
+      const tip = [
+        side * bladeLen,
+        base[1] - droopTip,
+        base[2] + forwardSweep,
+      ];
+
+      pushTri(rootA, midInner, midOuter);
+      pushTri(rootA, midOuter, rootB);
+      pushTri(midInner, tip, midOuter);
+    });
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Builds a graceful Cambodian palm tree with a curved segmented tapered ring-bark trunk
+ * and 3 layered tiers of arched pinnate fronds.
+ */
+function buildPalmTree(trunkMat, frondMat, frondLowerMat, sharedFrondGeo, height = 7.8, bend = 0.9, seed = 1) {
   const group = new THREE.Group();
+
+  const bendZ = (pseudoNoise(seed * 7.3) - 0.5) * 0.7;
   const curve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, 0, 0),
-    new THREE.Vector3(bend * 0.35, height * 0.45, 0.12),
-    new THREE.Vector3(bend, height, -0.1),
+    new THREE.Vector3(bend * 0.24, height * 0.32, bendZ * 0.35),
+    new THREE.Vector3(bend * 0.68, height * 0.68, bendZ * 0.72),
+    new THREE.Vector3(bend, height, bendZ),
   ]);
-  const trunk = new THREE.Mesh(new THREE.TubeGeometry(curve, 10, 0.17, 7, false), trunkMat);
-  group.add(trunk);
 
-  const crown = new THREE.Group();
-  crown.position.set(bend, height, -0.1);
+  // Curved segmented tapered ring-bark trunk (15 overlapping leaf-scar ring segments)
+  const segments = 15;
+  const upAxis = new THREE.Vector3(0, 1, 0);
+  for (let i = 0; i < segments; i++) {
+    const t0 = i / segments;
+    const t1 = (i + 1) / segments;
+    const p0 = curve.getPoint(t0);
+    const p1 = curve.getPoint(t1);
+    const segVec = new THREE.Vector3().subVectors(p1, p0);
+    const segLen = segVec.length();
+    const mid = new THREE.Vector3().addVectors(p0, p1).multiplyScalar(0.5);
 
-  const frondGeo = new THREE.ConeGeometry(0.42, 2.3, 4);
-  frondGeo.rotateX(Math.PI / 2);
-  frondGeo.translate(0, 0, 1.15);
+    const taper = Math.pow(1 - t0, 0.72);
+    const rBase = 0.1 + taper * 0.17;
+    // Slight ring flare at the bottom of each segment for authentic segmented palm bark silhouette
+    const rBot = rBase * 1.14;
+    const rTop = Math.max(0.085, rBase * 0.92);
 
-  const frondCount = 9;
-  for (let i = 0; i < frondCount; i++) {
-    const angle = (i / frondCount) * Math.PI * 2;
-    const frond = new THREE.Mesh(frondGeo, frondMat);
-    frond.rotation.y = angle;
-    frond.rotation.x = 0.25 + (i % 3) * 0.18;
-    frond.scale.set(1, 0.22, 1);
-    crown.add(frond);
+    const segMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(rTop, rBot, segLen * 1.07, 8),
+      trunkMat
+    );
+    segMesh.position.copy(mid);
+    segMesh.quaternion.setFromUnitVectors(upAxis, segVec.normalize());
+    group.add(segMesh);
   }
+
+  // Fibrous crownshaft & small cluster beneath the fronds
+  const topPos = curve.getPoint(1);
+  const crown = new THREE.Group();
+  crown.position.copy(topPos);
+
+  const crownBulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 6), trunkMat);
+  crownBulb.scale.set(1, 1.25, 1);
+  crownBulb.position.y = -0.1;
+  crown.add(crownBulb);
+
+  // 3 layered tiers of arched pinnate fronds (lower drooping, mid sweeping, upper upright)
+  const tiers = [
+    { count: 5, pitch: 0.36, yOff: -0.06, scale: 1.06, yawOff: 0.12, mat: frondLowerMat },
+    { count: 5, pitch: 0.04, yOff: 0.08, scale: 0.98, yawOff: 0.75, mat: frondMat },
+    { count: 4, pitch: -0.34, yOff: 0.18, scale: 0.76, yawOff: 0.42, mat: frondMat },
+  ];
+
+  tiers.forEach((tier, tIdx) => {
+    for (let i = 0; i < tier.count; i++) {
+      const jitter = (pseudoNoise(seed * 13.7 + tIdx * 19 + i * 5.3) - 0.5) * 0.24;
+      const yaw = (i / tier.count) * Math.PI * 2 + tier.yawOff + jitter;
+      const frond = new THREE.Mesh(sharedFrondGeo, tier.mat);
+      frond.position.y = tier.yOff;
+      frond.rotation.order = "YXZ";
+      frond.rotation.y = yaw;
+      frond.rotation.x = tier.pitch + jitter * 0.35;
+      frond.rotation.z = jitter * 0.28;
+      const sc = tier.scale * (0.92 + pseudoNoise(seed * 3.1 + i * 7.7) * 0.18);
+      frond.scale.set(sc, sc, sc);
+      crown.add(frond);
+    }
+  });
+
   group.add(crown);
   return group;
 }
 
 /**
- * Builds Station 1: Carved Sandstone Program Stand near the Entrance Gopura Gate.
+ * Builds Station 1: Carved Pale-Sandstone Program Stand on the left causeway edge.
  */
 function buildProgramStand(templeMat, goldTrimMat, motifMat) {
   const group = new THREE.Group();
 
-  const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.42, 0.72), templeMat);
-  plinth.position.y = 0.21;
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.38, 0.66), templeMat);
+  plinth.position.y = 0.19;
   group.add(plinth);
 
-  [-0.58, 0.58].forEach((x) => {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.55, 8), templeMat);
-    post.position.set(x, 1.18, 0);
+  [-0.52, 0.52].forEach((x) => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, 1.42, 8), templeMat);
+    post.position.set(x, 1.08, 0);
     group.add(post);
   });
 
-  // Ornate carved sandstone frame & illuminated relief artwork (never blank white!)
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(1.48, 1.72, 0.14), goldTrimMat);
-  frame.position.set(0, 1.98, 0);
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(1.36, 1.56, 0.14), goldTrimMat);
+  frame.position.set(0, 1.82, 0);
   group.add(frame);
 
-  const tablet = new THREE.Mesh(new THREE.BoxGeometry(1.32, 1.56, 0.17), motifMat);
-  tablet.position.set(0, 1.98, 0.01);
+  const tablet = new THREE.Mesh(new THREE.BoxGeometry(1.22, 1.42, 0.16), motifMat);
+  tablet.position.set(0, 1.82, 0.01);
   group.add(tablet);
 
-  // Pediment crown over program stand
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(0.92, 0.58, 4), templeMat);
-  roof.position.set(0, 3.12, 0);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(0.84, 0.52, 4), templeMat);
+  roof.position.set(0, 2.86, 0);
   roof.rotation.y = Math.PI / 4;
   group.add(roof);
 
-  const spire = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), goldTrimMat);
-  spire.position.set(0, 3.52, 0);
+  const spire = new THREE.Mesh(new THREE.OctahedronGeometry(0.12, 0), goldTrimMat);
+  spire.position.set(0, 3.22, 0);
   group.add(spire);
 
   return group;
 }
 
 /**
- * Builds Station 2 & 4: Carved Khmer Lotus Pavilion overlooking the moat.
+ * Builds Station 2 & 4: Carved Pale-Sandstone Khmer Lotus Pavilion overlooking the moat.
  */
 function buildSidePavilion(templeMat, goldTrimMat, motifMat, mode = "khqr") {
   const group = new THREE.Group();
 
-  // Sandstone pier deck extending over the lotus moat
-  const pier = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.78, 3.4), templeMat);
+  const pier = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.78, 3.1), templeMat);
   pier.position.y = -0.35;
   group.add(pier);
 
-  const trim = new THREE.Mesh(new THREE.BoxGeometry(3.52, 0.1, 3.52), goldTrimMat);
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(3.22, 0.1, 3.22), goldTrimMat);
   trim.position.y = 0.04;
   group.add(trim);
 
-  // Four carved corner pavilion columns
   const colPositions = [
-    [-1.32, -1.32],
-    [1.32, -1.32],
-    [-1.32, 1.32],
-    [1.32, 1.32],
+    [-1.2, -1.2],
+    [1.2, -1.2],
+    [-1.2, 1.2],
+    [1.2, 1.2],
   ];
   colPositions.forEach(([cx, cz]) => {
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 2.75, 8), templeMat);
-    col.position.set(cx, 1.42, cz);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 2.55, 8), templeMat);
+    col.position.set(cx, 1.32, cz);
     group.add(col);
   });
 
-  // Tiered Khmer pavilion rooflet
-  const roofLower = new THREE.Mesh(new THREE.ConeGeometry(2.45, 0.92, 4), templeMat);
-  roofLower.position.y = 3.22;
+  const roofLower = new THREE.Mesh(new THREE.ConeGeometry(2.25, 0.84, 4), templeMat);
+  roofLower.position.y = 2.98;
   roofLower.rotation.y = Math.PI / 4;
   group.add(roofLower);
 
-  const roofUpper = new THREE.Mesh(new THREE.ConeGeometry(1.55, 0.85, 4), goldTrimMat);
-  roofUpper.position.y = 3.85;
+  const roofUpper = new THREE.Mesh(new THREE.ConeGeometry(1.42, 0.78, 4), goldTrimMat);
+  roofUpper.position.y = 3.56;
   roofUpper.rotation.y = Math.PI / 4;
   group.add(roofUpper);
 
   if (mode === "khqr") {
-    // KHQR Ceremonial Offering Shrine + Golden Lotus Phan Bowl
-    const altar = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.96, 0.92), templeMat);
-    altar.position.set(0, 0.52, 0);
+    const altar = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.9, 0.86), templeMat);
+    altar.position.set(0, 0.48, 0);
     group.add(altar);
 
-    const altarCloth = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.1, 0.98), goldTrimMat);
-    altarCloth.position.set(0, 1.02, 0);
+    const altarCloth = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.09, 0.92), goldTrimMat);
+    altarCloth.position.set(0, 0.96, 0);
     group.add(altarCloth);
 
-    // Ornate carved KHQR rosette medallion plaque
-    const plaqueFrame = new THREE.Mesh(new THREE.BoxGeometry(0.88, 1.04, 0.08), goldTrimMat);
-    plaqueFrame.position.set(-0.22, 1.6, 0);
+    const plaqueFrame = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.98, 0.08), goldTrimMat);
+    plaqueFrame.position.set(-0.2, 1.5, 0);
     plaqueFrame.rotation.x = -0.14;
     group.add(plaqueFrame);
 
-    const plaqueArt = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.92, 0.1), motifMat);
-    plaqueArt.position.set(-0.22, 1.6, 0.01);
+    const plaqueArt = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.86, 0.1), motifMat);
+    plaqueArt.position.set(-0.2, 1.5, 0.01);
     plaqueArt.rotation.x = -0.14;
     group.add(plaqueArt);
 
-    // Ceremonial gold offering bowl (Phan) beside shrine plaque
-    const phanStem = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.2, 0.28, 10), goldTrimMat);
-    phanStem.position.set(0.45, 1.2, 0.12);
+    const phanStem = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.18, 0.26, 10), goldTrimMat);
+    phanStem.position.set(0.42, 1.12, 0.1);
     group.add(phanStem);
 
-    const phanBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.12, 0.22, 12), goldTrimMat);
-    phanBowl.position.set(0.45, 1.42, 0.12);
+    const phanBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.11, 0.2, 12), goldTrimMat);
+    phanBowl.position.set(0.42, 1.32, 0.1);
     group.add(phanBowl);
   } else {
-    // Station 4: Guest Wishes Carved Lectern + Warm Dawn Lantern
-    const lecternBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 1.15, 8), templeMat);
-    lecternBase.position.set(0, 0.62, 0);
+    const lecternBase = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.32, 1.1, 8), templeMat);
+    lecternBase.position.set(0, 0.58, 0);
     group.add(lecternBase);
 
-    const lecternTop = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.94, 0.1), goldTrimMat);
-    lecternTop.position.set(0, 1.56, 0);
+    const lecternTop = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.88, 0.1), goldTrimMat);
+    lecternTop.position.set(0, 1.48, 0);
     lecternTop.rotation.x = -0.32;
     group.add(lecternTop);
 
-    const bookArt = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.82, 0.12), motifMat);
-    bookArt.position.set(0, 1.57, 0.01);
+    const bookArt = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.76, 0.12), motifMat);
+    bookArt.position.set(0, 1.49, 0.01);
     bookArt.rotation.x = -0.32;
     group.add(bookArt);
 
-    // Warm glowing brass dawn lantern on right corner of pavilion
-    const lanternPost = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.32, 8), goldTrimMat);
-    lanternPost.position.set(-0.85, 0.72, 0.65);
+    const lanternPost = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.065, 1.24, 8), goldTrimMat);
+    lanternPost.position.set(-0.78, 0.68, 0.58);
     group.add(lanternPost);
 
     const lanternGlowMat = new THREE.MeshBasicMaterial({ color: 0xffe49e });
-    const lanternCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.18, 0), lanternGlowMat);
-    lanternCore.position.set(-0.85, 1.52, 0.65);
+    const lanternCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), lanternGlowMat);
+    lanternCore.position.set(-0.78, 1.42, 0.58);
     group.add(lanternCore);
   }
 
@@ -1137,41 +1397,38 @@ function buildSidePavilion(templeMat, goldTrimMat, motifMat, mode = "khqr") {
 }
 
 /**
- * Builds Station 3: Carved Sandstone Gallery Wall with 3 ornate gilded artwork frames.
+ * Builds Station 3: Compact Carved Sandstone Gallery Wall angled beside the causeway
+ * so its 3 gilded artwork frames shine cleanly without ever blocking Angkor Wat.
  */
 function buildGalleryCarvedWall(templeMat, goldTrimMat, frameMaterials) {
   const group = new THREE.Group();
 
-  // Sandstone terrace platform
-  const terrace = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.78, 2.2), templeMat);
+  const terrace = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.78, 1.9), templeMat);
   terrace.position.set(0, -0.35, 0);
   group.add(terrace);
 
-  // Carved sandstone gallery backdrop wall
-  const wall = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.25, 0.42), templeMat);
-  wall.position.set(0, 1.66, -0.35);
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(4.3, 2.9, 0.38), templeMat);
+  wall.position.set(0, 1.48, -0.3);
   group.add(wall);
 
-  // Corbelled sandstone roof cornice above wall
-  const cornice = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.36, 1.15), templeMat);
-  cornice.position.set(0, 3.42, -0.2);
+  const cornice = new THREE.Mesh(new THREE.BoxGeometry(4.65, 0.32, 0.96), templeMat);
+  cornice.position.set(0, 3.06, -0.18);
   group.add(cornice);
 
-  const corniceGold = new THREE.Mesh(new THREE.BoxGeometry(5.72, 0.1, 1.24), goldTrimMat);
-  corniceGold.position.set(0, 3.24, -0.2);
+  const corniceGold = new THREE.Mesh(new THREE.BoxGeometry(4.74, 0.09, 1.04), goldTrimMat);
+  corniceGold.position.set(0, 2.9, -0.18);
   group.add(corniceGold);
 
-  // 3 ornate carved gold frames displaying rich dawn artwork (or real gallery photos)
-  [-1.55, 0, 1.55].forEach((fx, idx) => {
-    const outerFrame = new THREE.Mesh(new THREE.BoxGeometry(1.26, 1.58, 0.1), goldTrimMat);
-    outerFrame.position.set(fx, 1.88, -0.09);
+  [-1.3, 0, 1.3].forEach((fx, idx) => {
+    const outerFrame = new THREE.Mesh(new THREE.BoxGeometry(1.08, 1.38, 0.1), goldTrimMat);
+    outerFrame.position.set(fx, 1.68, -0.08);
     group.add(outerFrame);
 
     const artPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.1, 1.42),
+      new THREE.PlaneGeometry(0.94, 1.24),
       frameMaterials[idx % frameMaterials.length]
     );
-    artPlane.position.set(fx, 1.88, -0.024);
+    artPlane.position.set(fx, 1.68, -0.02);
     group.add(artPlane);
   });
 
@@ -1179,58 +1436,131 @@ function buildGalleryCarvedWall(templeMat, goldTrimMat, frameMaterials) {
 }
 
 /**
- * Instanced Lotus Flowers floating across left & right moat waters.
+ * Builds a botanical notched circular lily pad geometry resting flat on water.
+ */
+function createNotchedLilyPadGeometry() {
+  const shape = new THREE.Shape();
+  const radius = 0.44;
+  const notchHalfAngle = 0.2;
+  shape.moveTo(0, 0);
+  shape.absarc(0, 0, radius, notchHalfAngle, Math.PI * 2 - notchHalfAngle, false);
+  shape.lineTo(0, 0);
+
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 0.024,
+    bevelEnabled: false,
+    curveSegments: 14,
+  });
+  geo.rotateX(-Math.PI / 2);
+  return geo;
+}
+
+/**
+ * Builds a multi-tier cupped lotus petal geometry (8 outer spreading petals + 6 inner cupped petals).
+ */
+function createLayeredLotusPetalsGeometry() {
+  const positions = [];
+  const pushTri = (a, b, c) => {
+    positions.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+  };
+
+  const addRing = (count, baseR, len, halfW, liftY, tiltRad, yawOff) => {
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + yawOff;
+      const cos = Math.cos(a);
+      const sin = Math.sin(a);
+      const perpX = -sin;
+      const perpZ = cos;
+
+      const midOut = baseR + Math.sin(tiltRad) * len * 0.56;
+      const tipOut = baseR + Math.sin(tiltRad) * len;
+      const midY = liftY + Math.cos(tiltRad) * len * 0.54;
+      const tipY = liftY + Math.cos(tiltRad) * len * 0.96;
+
+      const root = [cos * baseR, liftY, sin * baseR];
+      const left = [cos * midOut + perpX * halfW, midY, sin * midOut + perpZ * halfW];
+      const right = [cos * midOut - perpX * halfW, midY, sin * midOut - perpZ * halfW];
+      const tip = [cos * tipOut, tipY, sin * tipOut];
+
+      pushTri(root, right, left);
+      pushTri(left, right, tip);
+    }
+  };
+
+  // Outer spreading cupped petals + inner upright blossom layer
+  addRing(8, 0.05, 0.34, 0.11, 0.02, 1.06, 0);
+  addRing(6, 0.04, 0.28, 0.09, 0.04, 0.54, Math.PI / 6);
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Instanced Pink & White Layered Lotus Blossoms resting on green notched lily pads across the moat.
  */
 function buildInstancedLotusMoat(scene) {
   const lotusGroup = new THREE.Group();
-  const count = 44;
+  const totalPads = 64;
+  const pinkCount = 30;
+  const whiteCount = 18;
+  const blossomTotal = pinkCount + whiteCount;
 
-  const padGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.03, 12);
+  const padGeo = createNotchedLilyPadGeometry();
   const padMat = new THREE.MeshStandardMaterial({
-    color: 0x3b6243,
-    roughness: 0.72,
-    metalness: 0.04,
-  });
-
-  const outerPetalGeo = new THREE.ConeGeometry(0.28, 0.24, 7, 1, true);
-  outerPetalGeo.rotateX(Math.PI);
-  const outerPetalMat = new THREE.MeshStandardMaterial({
-    color: 0xf4a6b5,
-    emissive: 0x5c2230,
-    emissiveIntensity: 0.2,
-    roughness: 0.45,
+    color: 0x3b6e42,
+    roughness: 0.68,
+    metalness: 0.0,
     side: THREE.DoubleSide,
   });
 
-  const innerPetalGeo = new THREE.ConeGeometry(0.16, 0.24, 6);
-  const innerPetalMat = new THREE.MeshStandardMaterial({
-    color: 0xfff0ec,
-    emissive: 0x6b3a2e,
+  const petalGeo = createLayeredLotusPetalsGeometry();
+  const pinkPetalMat = new THREE.MeshStandardMaterial({
+    color: 0xf7a4b9,
+    emissive: 0x622436,
+    emissiveIntensity: 0.22,
+    roughness: 0.46,
+    metalness: 0.0,
+    side: THREE.DoubleSide,
+  });
+
+  const whitePetalMat = new THREE.MeshStandardMaterial({
+    color: 0xfff8f1,
+    emissive: 0x5c4434,
     emissiveIntensity: 0.16,
-    roughness: 0.38,
+    roughness: 0.42,
+    metalness: 0.0,
+    side: THREE.DoubleSide,
   });
 
-  const coreGeo = new THREE.SphereGeometry(0.065, 6, 6);
+  const coreGeo = new THREE.SphereGeometry(0.068, 7, 6);
   const coreMat = new THREE.MeshStandardMaterial({
-    color: 0xf2c249,
+    color: 0xf5c84c,
     emissive: 0xb8860b,
-    emissiveIntensity: 0.35,
-    roughness: 0.3,
+    emissiveIntensity: 0.32,
+    roughness: 0.35,
+    metalness: 0.0,
   });
 
-  const pads = new THREE.InstancedMesh(padGeo, padMat, count);
-  const outerPetals = new THREE.InstancedMesh(outerPetalGeo, outerPetalMat, count);
-  const innerPetals = new THREE.InstancedMesh(innerPetalGeo, innerPetalMat, count);
-  const cores = new THREE.InstancedMesh(coreGeo, coreMat, count);
+  const pads = new THREE.InstancedMesh(padGeo, padMat, totalPads);
+  const pinkLotuses = new THREE.InstancedMesh(petalGeo, pinkPetalMat, pinkCount);
+  const whiteLotuses = new THREE.InstancedMesh(petalGeo, whitePetalMat, whiteCount);
+  const cores = new THREE.InstancedMesh(coreGeo, coreMat, blossomTotal);
 
   const dummy = new THREE.Object3D();
-  for (let i = 0; i < count; i++) {
+  let pinkIdx = 0;
+  let whiteIdx = 0;
+  let coreIdx = 0;
+
+  for (let i = 0; i < totalPads; i++) {
     const side = i % 2 === 0 ? -1 : 1;
-    const x = side * (4.4 + pseudoNoise(i * 7.1 + 1) * 10.8);
-    const z = 11.5 - (i / count) * 35.5 + (pseudoNoise(i * 11.3) - 0.5) * 2.4;
+    // Cluster gracefully near both sides of the causeway and outward across the moat
+    const x = side * (3.7 + pseudoNoise(i * 7.1 + 1.3) * 10.2);
+    const z = 9.2 - (i / totalPads) * 28.5 + (pseudoNoise(i * 11.3) - 0.5) * 2.2;
     const scale = 0.78 + pseudoNoise(i * 13.7) * 0.52;
     const rotY = pseudoNoise(i * 5.9) * Math.PI * 2;
-    const baseY = -0.53;
+    const baseY = -0.545;
 
     dummy.position.set(x, baseY, z);
     dummy.rotation.set(0, rotY, 0);
@@ -1238,43 +1568,117 @@ function buildInstancedLotusMoat(scene) {
     dummy.updateMatrix();
     pads.setMatrixAt(i, dummy.matrix);
 
-    dummy.position.set(x, baseY + 0.12 * scale, z);
-    dummy.scale.setScalar(scale);
-    dummy.updateMatrix();
-    outerPetals.setMatrixAt(i, dummy.matrix);
+    if (coreIdx < blossomTotal) {
+      const isPink = pinkIdx < pinkCount && (i % 5 !== 0 || whiteIdx >= whiteCount);
+      dummy.position.set(x, baseY + 0.025, z);
+      dummy.rotation.set(0, rotY + 0.4, 0);
+      dummy.scale.setScalar(scale * 0.96);
+      dummy.updateMatrix();
 
-    dummy.position.set(x, baseY + 0.16 * scale, z);
-    dummy.scale.setScalar(scale * 0.92);
-    dummy.updateMatrix();
-    innerPetals.setMatrixAt(i, dummy.matrix);
+      if (isPink) {
+        pinkLotuses.setMatrixAt(pinkIdx++, dummy.matrix);
+      } else if (whiteIdx < whiteCount) {
+        whiteLotuses.setMatrixAt(whiteIdx++, dummy.matrix);
+      }
 
-    dummy.position.set(x, baseY + 0.22 * scale, z);
-    dummy.scale.setScalar(scale);
-    dummy.updateMatrix();
-    cores.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(x, baseY + 0.14 * scale, z);
+      dummy.scale.setScalar(scale * 0.95);
+      dummy.updateMatrix();
+      cores.setMatrixAt(coreIdx++, dummy.matrix);
+    }
   }
 
   pads.instanceMatrix.needsUpdate = true;
-  outerPetals.instanceMatrix.needsUpdate = true;
-  innerPetals.instanceMatrix.needsUpdate = true;
+  pinkLotuses.instanceMatrix.needsUpdate = true;
+  whiteLotuses.instanceMatrix.needsUpdate = true;
   cores.instanceMatrix.needsUpdate = true;
 
-  lotusGroup.add(pads, outerPetals, innerPetals, cores);
+  lotusGroup.add(pads, pinkLotuses, whiteLotuses, cores);
   scene.add(lotusGroup);
   return lotusGroup;
+}
+
+/**
+ * Normalizes the loaded GLB Angkor Wat root:
+ * centers X & Z to (0, _, 0), scales uniformly to TARGET_TEMPLE_WIDTH (~14 units),
+ * places base cleanly at y = 0, faces +Z natively toward causeway viewer, and
+ * ensures opaque DoubleSide non-metallic matte stone materials under dawn light.
+ */
+function normalizeAngkorGlbRoot(root) {
+  root.updateMatrixWorld(true);
+  const rawBox = new THREE.Box3().setFromObject(root);
+  const rawSize = new THREE.Vector3();
+  const rawCenter = new THREE.Vector3();
+  rawBox.getSize(rawSize);
+  rawBox.getCenter(rawCenter);
+
+  const widthX = Math.max(rawSize.x || 0, 0.001);
+  const uniformScale = TARGET_TEMPLE_WIDTH / widthX;
+
+  root.scale.setScalar(uniformScale);
+  root.position.set(
+    -rawCenter.x * uniformScale,
+    -rawBox.min.y * uniformScale,
+    -rawCenter.z * uniformScale
+  );
+  // Verified from GLB geometry: front steps & outer gallery porch face +Z natively toward viewer
+  root.rotation.y = 0;
+
+  root.traverse((child) => {
+    if (!child.isMesh) return;
+    child.castShadow = false;
+    child.receiveShadow = false;
+    const mats = Array.isArray(child.material) ? child.material : [child.material];
+    mats.forEach((mat) => {
+      if (!mat) return;
+      mat.transparent = false;
+      mat.opacity = 1;
+      mat.depthWrite = true;
+      mat.side = THREE.DoubleSide;
+      if ("metalness" in mat) {
+        mat.metalness = 0;
+      }
+      if ("roughness" in mat) {
+        mat.roughness = Math.max(0.76, typeof mat.roughness === "number" ? mat.roughness : 0.86);
+      }
+      if (mat.color && typeof mat.color.setHex === "function") {
+        mat.color.setHex(0xfffaf0);
+      }
+      if ("emissive" in mat && mat.emissive && typeof mat.emissive.setHex === "function") {
+        mat.emissive.setHex(0x2c2018);
+        mat.emissiveIntensity = 0.24;
+      }
+      mat.needsUpdate = true;
+    });
+  });
+
+  root.updateMatrixWorld(true);
+  return root;
 }
 
 /**
  * Builds the entire Angkor Sunrise 3D world and returns scene, camera, renderer,
  * animation handles, and complete dispose().
  */
-export function createAngkorSunriseScene(canvas, palette = {}, galleryImageUrls = []) {
+export function createAngkorSunriseScene(
+  canvas,
+  palette = {},
+  galleryImageUrls = [],
+  options = {}
+) {
   const mergedPalette = {
     primary: palette.primary || SUNRISE_DEFAULT_PALETTE.primary,
     secondary: palette.secondary || SUNRISE_DEFAULT_PALETTE.secondary,
     background: palette.background || SUNRISE_DEFAULT_PALETTE.background,
     accent: palette.accent || SUNRISE_DEFAULT_PALETTE.accent,
   };
+
+  const {
+    modelUrl = ANGKOR_GLB_MODEL_URL,
+    onLoadProgress,
+    onModelReady,
+    loader: customLoader,
+  } = options || {};
 
   const lowEnd = isLowEndDevice();
   const isSmallPhone = typeof window !== "undefined" && window.innerWidth <= 480;
@@ -1288,42 +1692,43 @@ export function createAngkorSunriseScene(canvas, palette = {}, galleryImageUrls 
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.06;
   renderer.shadowMap.enabled = false;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#2D213A");
-  scene.fog = new THREE.FogExp2("#7E4D3E", 0.0052);
+  // Warm misty dawn atmospheric fog for graceful foreground-to-temple depth separation
+  scene.fog = new THREE.FogExp2("#C88E72", 0.0092);
 
-  const camera = new THREE.PerspectiveCamera(54, 16 / 9, 0.15, 190);
+  const camera = new THREE.PerspectiveCamera(44, 16 / 9, 0.15, 190);
   camera.position.set(...SUNRISE_GATE_CAMERA.pos);
   camera.lookAt(...SUNRISE_GATE_CAMERA.lookAt);
 
   // STRICT MAX 3 LIGHTS TOTAL:
-  // 1) Warm sunrise HemisphereLight fill
-  const hemiLight = new THREE.HemisphereLight(0xffdfb5, 0x3f2618, 1.45);
+  // 1) Warm dawn HemisphereLight (sky apricot-gold above, soft stone-earth bounce below)
+  const hemiLight = new THREE.HemisphereLight(0xffe7c8, 0x5c473e, 1.38);
   scene.add(hemiLight);
 
-  // 2) Low golden sunrise DirectionalLight raking across temple & causeway
-  const sunKeyLight = new THREE.DirectionalLight(0xffb56b, 2.3);
-  sunKeyLight.position.set(8, 12, -46);
+  // 2) Warm low-angle DirectionalLight raking obliquely across GLB temple relief & sandstone causeway
+  const sunKeyLight = new THREE.DirectionalLight(0xffc07d, 2.15);
+  sunKeyLight.position.set(16, 13, 18);
   scene.add(sunKeyLight);
 
-  // 3) Warm causeway ambient fill PointLight so foreground stations & Naga heads shine warmly
-  const causewayFillLight = new THREE.PointLight(0xffe0a3, 16, 36, 1.3);
-  causewayFillLight.position.set(0, 4.8, -5.0);
-  scene.add(causewayFillLight);
+  // 3) Subtle warm sunrise rim fill light from behind the temple silhouette
+  const rimFillLight = new THREE.DirectionalLight(0xff9b6a, 0.92);
+  rimFillLight.position.set(-8, 8, -42);
+  scene.add(rimFillLight);
 
   // Track procedural textures & unmount state for clean async cleanup
   let isDisposed = false;
-  const managedTextures = [];
+  const managedTextures = new Set();
   const trackTex = (tex) => {
-    if (tex) managedTextures.push(tex);
+    if (tex) managedTextures.add(tex);
     return tex;
   };
 
-  // 1. Dawn Sky Dome + Glowing Sun Orb + Radial Halos (clean Sprite depth separation, zero z-fighting)
-  const skyTex = trackTex(createDawnSkyTexture(mergedPalette.accent, mergedPalette.primary));
+  // 1. Smooth Dawn Sky Dome + SMALL Refined Sun Disc + Subtle Warm Glow Halo
+  const skyTex = trackTex(createDawnSkyTexture(mergedPalette.accent));
   const skyDome = new THREE.Mesh(
     new THREE.SphereGeometry(138, 32, 20),
     new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
@@ -1331,7 +1736,7 @@ export function createAngkorSunriseScene(canvas, palette = {}, galleryImageUrls 
   scene.add(skyDome);
 
   const sunGroup = new THREE.Group();
-  sunGroup.position.set(0, 9.6, -86);
+  sunGroup.position.set(0, 7.2, -72);
 
   const sunHaloTex = trackTex(createSunHaloTexture());
   const outerHalo = new THREE.Sprite(
@@ -1343,11 +1748,11 @@ export function createAngkorSunriseScene(canvas, palette = {}, galleryImageUrls 
       depthWrite: false,
       depthTest: true,
       fog: false,
-      opacity: 0.56,
+      opacity: 0.24,
     })
   );
   outerHalo.position.z = -1.2;
-  outerHalo.scale.set(68, 42, 1);
+  outerHalo.scale.set(30, 13, 1);
   outerHalo.renderOrder = 1;
   sunGroup.add(outerHalo);
 
@@ -1359,11 +1764,11 @@ export function createAngkorSunriseScene(canvas, palette = {}, galleryImageUrls 
       depthWrite: false,
       depthTest: true,
       fog: false,
-      opacity: 0.88,
+      opacity: 0.48,
     })
   );
   innerHalo.position.z = -0.6;
-  innerHalo.scale.set(34, 34, 1);
+  innerHalo.scale.set(14.0, 14.0, 1);
   innerHalo.renderOrder = 2;
   sunGroup.add(innerHalo);
 
@@ -1375,11 +1780,12 @@ export function createAngkorSunriseScene(canvas, palette = {}, galleryImageUrls 
       depthWrite: false,
       depthTest: true,
       fog: false,
-      opacity: 1,
+      opacity: 0.98,
     })
   );
   sunDisc.position.z = 0;
-  sunDisc.scale.set(19, 19, 1);
+  // Refined small rising sun tucked naturally behind the central GLB Angkor spire
+  sunDisc.scale.set(5.0, 5.0, 1);
   sunDisc.renderOrder = 3;
   sunGroup.add(sunDisc);
   scene.add(sunGroup);
@@ -1388,13 +1794,12 @@ export function createAngkorSunriseScene(canvas, palette = {}, galleryImageUrls 
   const cloudTex = trackTex(createCloudTexture());
   const clouds = [];
   const cloudSpecs = [
-    [-32, 18, -68, 22, 9, 0.34],
-    [-12, 22, -74, 28, 10, 0.28],
-    [16, 19, -70, 24, 9, 0.32],
-    [34, 16, -64, 20, 8, 0.38],
-    [-22, 14, -58, 18, 7, 0.25],
-    [24, 15, -56, 20, 7.5, 0.26],
-    [0, 25, -78, 32, 10, 0.22],
+    [-30, 17, -64, 22, 8.5, 0.32],
+    [-11, 21, -70, 26, 9.5, 0.26],
+    [15, 18, -66, 22, 8.5, 0.3],
+    [32, 16, -60, 20, 7.8, 0.35],
+    [-20, 13.5, -54, 17, 6.5, 0.24],
+    [22, 14.5, -52, 18, 7.0, 0.25],
   ];
   const cloudGeo = new THREE.PlaneGeometry(1, 1);
   cloudSpecs.forEach(([cx, cy, cz, w, h, speed]) => {
@@ -1403,7 +1808,7 @@ export function createAngkorSunriseScene(canvas, palette = {}, galleryImageUrls 
       transparent: true,
       depthWrite: false,
       fog: false,
-      opacity: 0.72,
+      opacity: 0.64,
     });
     const mesh = new THREE.Mesh(cloudGeo, mat);
     mesh.position.set(cx, cy, cz);
@@ -1412,19 +1817,31 @@ export function createAngkorSunriseScene(canvas, palette = {}, galleryImageUrls 
     clouds.push({ mesh, baseX: cx, speed });
   });
 
-  // 2. Moat Water Plane + Animated Ripples + Shimmering Sun Reflection + Instanced Lotus
-  const waterTex = trackTex(createMoatWaterTexture());
+  // 2. Smooth Dawn Reflection Moat Water + Animated Ripple Overlay + Sun Reflection + Notched Lotus
+  const waterReflectTex = trackTex(createMoatReflectionTexture());
   const waterMat = new THREE.MeshStandardMaterial({
-    map: waterTex,
-    roughness: 0.2,
-    metalness: 0.58,
-    emissive: new THREE.Color("#4D2B24"),
-    emissiveIntensity: 0.26,
+    map: waterReflectTex,
+    roughness: 0.24,
+    metalness: 0.22,
+    emissive: new THREE.Color("#52343A"),
+    emissiveIntensity: 0.28,
   });
-  const moatWater = new THREE.Mesh(new THREE.PlaneGeometry(130, 108), waterMat);
+  const moatWater = new THREE.Mesh(new THREE.PlaneGeometry(136, 106), waterMat);
   moatWater.rotation.x = -Math.PI / 2;
-  moatWater.position.set(0, -0.58, -24);
+  moatWater.position.set(0, -0.58, -22);
   scene.add(moatWater);
+
+  const rippleTex = trackTex(createMoatRippleOverlayTexture());
+  const rippleMat = new THREE.MeshBasicMaterial({
+    map: rippleTex,
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.42,
+  });
+  const waterRipples = new THREE.Mesh(new THREE.PlaneGeometry(130, 102), rippleMat);
+  waterRipples.rotation.x = -Math.PI / 2;
+  waterRipples.position.set(0, -0.565, -22);
+  scene.add(waterRipples);
 
   const shimmerTex = trackTex(createSunReflectionTexture());
   const shimmerMat = new THREE.MeshBasicMaterial({
@@ -1432,94 +1849,82 @@ export function createAngkorSunriseScene(canvas, palette = {}, galleryImageUrls 
     transparent: true,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
-    opacity: 0.62,
+    opacity: 0.56,
   });
-  const sunReflection = new THREE.Mesh(new THREE.PlaneGeometry(24, 66), shimmerMat);
+  const sunReflection = new THREE.Mesh(new THREE.PlaneGeometry(16, 56), shimmerMat);
   sunReflection.rotation.x = -Math.PI / 2;
-  sunReflection.position.set(0, -0.54, -22);
+  sunReflection.position.set(0, -0.552, -19);
   scene.add(sunReflection);
 
   const lotusGroup = buildInstancedLotusMoat(scene);
 
-  // 3. Shared Carved Sandstone & Antique-Gold Materials
-  const causewayTex = trackTex(
-    createSandstoneCausewayTexture(mergedPalette.secondary, mergedPalette.primary)
-  );
-  const templeTex = trackTex(createCarvedTempleTexture(mergedPalette.primary));
+  // 3. Shared Pale Weathered Carved Khmer Sandstone & Antique Gold-Stone Materials
+  const causewayTex = trackTex(createSandstoneCausewayTexture());
+  const sandstoneBlockTex = trackTex(createCarvedSandstoneBlockTexture());
 
   const primaryColor = new THREE.Color(mergedPalette.primary);
-  const secondaryColor = new THREE.Color(mergedPalette.secondary);
 
   const causewayMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
+    color: 0xfbf7ee,
     map: causewayTex,
-    roughness: 0.84,
-    metalness: 0.06,
+    roughness: 0.86,
+    metalness: 0.0,
   });
 
   const templeMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(0xfff1dc).lerp(secondaryColor, 0.16),
-    map: templeTex,
-    roughness: 0.82,
-    metalness: 0.08,
-  });
-
-  const towerRimMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(0xffe8c6).lerp(secondaryColor, 0.18),
-    map: templeTex,
-    emissive: new THREE.Color("#8B4C1F"),
-    emissiveIntensity: 0.34,
-    roughness: 0.72,
-    metalness: 0.12,
+    color: 0xf7f2e8,
+    map: sandstoneBlockTex,
+    roughness: 0.88,
+    metalness: 0.0,
   });
 
   const goldSandstoneMat = new THREE.MeshStandardMaterial({
-    color: primaryColor.clone().lerp(new THREE.Color("#E8C472"), 0.42),
-    emissive: primaryColor.clone().multiplyScalar(0.18),
-    roughness: 0.36,
-    metalness: 0.62,
+    color: primaryColor.clone().lerp(new THREE.Color("#DEC388"), 0.52),
+    emissive: primaryColor.clone().multiplyScalar(0.14),
+    roughness: 0.48,
+    metalness: 0.24,
   });
 
   const darkRecessMat = new THREE.MeshStandardMaterial({
-    color: 0x261812,
+    color: 0x3b342d,
     roughness: 0.92,
-    metalness: 0.04,
+    metalness: 0.0,
   });
 
-  // 4. Carved Sandstone Causeway + Flanking Naga Balustrades
-  const causewayLen = 58;
-  const causeway = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.76, causewayLen), causewayMat);
-  causeway.position.set(0, -0.38, -11);
+  // 4. Carved Sandstone Causeway + Flanking Naga Balustrades (connecting seamlessly to temple terrace)
+  const causewayLen = 38.6;
+  const causeway = new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.76, causewayLen), causewayMat);
+  causeway.position.set(0, -0.38, -4.3);
   scene.add(causeway);
 
-  // Stepped stone side retaining curbs into the moat
-  [-3.32, 3.32].forEach((cx) => {
-    const curb = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.92, causewayLen), templeMat);
-    curb.position.set(cx, -0.34, -11);
+  // Stepped sandstone side retaining curbs into the moat
+  [-2.82, 2.82].forEach((cx) => {
+    const curb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.9, causewayLen), templeMat);
+    curb.position.set(cx, -0.34, -4.3);
     scene.add(curb);
   });
 
   // Segmented Curved Naga Balustrade Bodies (Left & Right)
-  [-3.04, 3.04].forEach((bx) => {
+  [-2.62, 2.62].forEach((bx) => {
     const railPts = [];
-    for (let z = 12; z >= -36; z -= 4) {
-      railPts.push(new THREE.Vector3(bx, 0.56 + Math.sin(z * 0.25) * 0.03, z));
+    for (let z = 13.8; z >= -23.0; z -= 4) {
+      railPts.push(new THREE.Vector3(bx, 0.54 + Math.sin(z * 0.28) * 0.025, z));
     }
     const railCurve = new THREE.CatmullRomCurve3(railPts);
-    const rail = new THREE.Mesh(new THREE.TubeGeometry(railCurve, 38, 0.16, 8, false), templeMat);
+    const rail = new THREE.Mesh(new THREE.TubeGeometry(railCurve, 38, 0.14, 8, false), templeMat);
     scene.add(rail);
   });
 
   // Instanced Balustrade Support Posts along both sides of causeway
-  const postPairs = 22;
-  const postGeo = new THREE.BoxGeometry(0.32, 0.56, 0.34);
+  const postPairs = 18;
+  const postGeo = new THREE.BoxGeometry(0.28, 0.54, 0.3);
   const postsInstanced = new THREE.InstancedMesh(postGeo, templeMat, postPairs * 2);
   const postDummy = new THREE.Object3D();
   let pIdx = 0;
   for (let i = 0; i < postPairs; i++) {
-    const pz = 11.2 - i * 2.18;
-    [-3.04, 3.04].forEach((px) => {
-      postDummy.position.set(px, 0.28, pz);
+    const pz = 13.0 - i * 2.08;
+    [-2.62, 2.62].forEach((px) => {
+      postDummy.position.set(px, 0.27, pz);
       postDummy.updateMatrix();
       postsInstanced.setMatrixAt(pIdx++, postDummy.matrix);
     });
@@ -1529,153 +1934,173 @@ export function createAngkorSunriseScene(canvas, palette = {}, galleryImageUrls 
 
   // Sculpted 7-Headed Naga Finials at Entrance, Mid-Causeway, and Temple Approach
   [
-    [-3.04, 11.4, 1],
-    [3.04, 11.4, 1],
-    [-3.04, -0.4, 1],
-    [3.04, -0.4, 1],
-    [-3.04, -22.5, 1],
-    [3.04, -22.5, 1],
+    [-2.62, 10.2, 1],
+    [2.62, 10.2, 1],
+    [-2.62, -4.0, 1],
+    [2.62, -4.0, 1],
+    [-2.62, -20.5, 1],
+    [2.62, -20.5, 1],
   ].forEach(([nx, nz, dir]) => {
     const naga = buildNagaFinial(templeMat, goldSandstoneMat, dir);
     naga.position.set(nx, 0, nz);
     scene.add(naga);
   });
 
-  // 5. Entrance Gopura Gate at z = +3.6
+  // 5. Open-Sky Twin Ceremonial Entrance Gopura Gate Towers at z = +7.2
   const gopura = buildEntranceGopura(templeMat, goldSandstoneMat, darkRecessMat);
-  gopura.position.set(0, 0, 3.6);
+  gopura.position.set(0, 0, 7.2);
   scene.add(gopura);
 
-  // 6. Angkor Wat 5-Tower Temple Complex (Centered at z = -49.5 so ALL 5 towers frame cleanly on 390px!)
-  const templeGroup = new THREE.Group();
-  templeGroup.position.set(0, 0, -49.5);
+  // 6. Sandstone Temple Island Terrace + CC0 GLB Angkor Wat Temple (with Procedural Fallback)
+  const templeTerrace = new THREE.Mesh(new THREE.BoxGeometry(19.2, 0.72, 18.2), templeMat);
+  templeTerrace.position.set(0, -0.37, TEMPLE_Z);
+  scene.add(templeTerrace);
 
-  // Stepped 3-tier sandstone base platform
-  const plat1 = new THREE.Mesh(new THREE.BoxGeometry(28, 0.9, 14), templeMat);
-  plat1.position.set(0, 0.05, 1.5);
-  templeGroup.add(plat1);
+  const terraceTrim = new THREE.Mesh(new THREE.BoxGeometry(19.6, 0.14, 18.6), goldSandstoneMat);
+  terraceTrim.position.set(0, -0.08, TEMPLE_Z);
+  scene.add(terraceTrim);
 
-  const plat2 = new THREE.Mesh(new THREE.BoxGeometry(23.5, 0.9, 10.5), templeMat);
-  plat2.position.set(0, 0.95, 0.8);
-  templeGroup.add(plat2);
+  // Procedural fallback temple visible while GLB loads (or if GLB fails)
+  const proceduralTempleGroup = buildProceduralFallbackTemple(
+    templeMat,
+    goldSandstoneMat,
+    darkRecessMat
+  );
+  proceduralTempleGroup.position.set(0, 0, TEMPLE_Z);
+  scene.add(proceduralTempleGroup);
 
-  const plat3 = new THREE.Mesh(new THREE.BoxGeometry(18.5, 0.9, 7.6), templeMat);
-  plat3.position.set(0, 1.85, 0);
-  templeGroup.add(plat3);
+  // Real CC0 GLB temple anchor resting cleanly at y = 0 on the sandstone terrace
+  const glbTempleAnchor = new THREE.Group();
+  glbTempleAnchor.position.set(0, 0, TEMPLE_Z);
+  scene.add(glbTempleAnchor);
 
-  // Outer Gallery Walls with dark colonnade recesses + Instanced Window Columns
-  const galleryBack = new THREE.Mesh(new THREE.BoxGeometry(25.8, 3.4, 1.1), darkRecessMat);
-  galleryBack.position.set(0, 2.2, 6.2);
-  templeGroup.add(galleryBack);
-
-  const galleryRoof1 = new THREE.Mesh(new THREE.BoxGeometry(26.6, 0.56, 2.5), templeMat);
-  galleryRoof1.position.set(0, 4.1, 6.5);
-  templeGroup.add(galleryRoof1);
-
-  const galleryRoof2 = new THREE.Mesh(new THREE.BoxGeometry(24.6, 0.42, 1.5), goldSandstoneMat);
-  galleryRoof2.position.set(0, 4.55, 6.5);
-  templeGroup.add(galleryRoof2);
-
-  // Central entrance sanctuary porch projecting from gallery
-  const porchBase = new THREE.Mesh(new THREE.BoxGeometry(5.2, 4.6, 3.4), templeMat);
-  porchBase.position.set(0, 2.5, 7.2);
-  templeGroup.add(porchBase);
-
-  const porchCrown = new THREE.Mesh(new THREE.ConeGeometry(2.6, 2.1, 4), goldSandstoneMat);
-  porchCrown.position.set(0, 5.8, 7.2);
-  porchCrown.rotation.y = Math.PI / 4;
-  templeGroup.add(porchCrown);
-
-  // Instanced Window Baluster Columns along outer gallery facade
-  const colCount = 24;
-  const galleryColGeo = new THREE.CylinderGeometry(0.14, 0.16, 3.3, 8);
-  const galleryCols = new THREE.InstancedMesh(galleryColGeo, templeMat, colCount);
-  const colDummy = new THREE.Object3D();
-  for (let i = 0; i < colCount; i++) {
-    const side = i < colCount / 2 ? -1 : 1;
-    const localIdx = i % (colCount / 2);
-    const x = side * (3.2 + localIdx * 0.84);
-    colDummy.position.set(x, 2.25, 7.25);
-    colDummy.updateMatrix();
-    galleryCols.setMatrixAt(i, colDummy.matrix);
+  const glbLoader = customLoader || new GLTFLoader();
+  try {
+    onLoadProgress?.(0);
+    glbLoader.load(
+      modelUrl,
+      (gltf) => {
+        const root = gltf?.scene || gltf?.scenes?.[0];
+        if (isDisposed) {
+          if (root) disposeObjectTree(root);
+          return;
+        }
+        if (!root) {
+          proceduralTempleGroup.visible = true;
+          onLoadProgress?.(100);
+          onModelReady?.({ source: "procedural" });
+          return;
+        }
+        normalizeAngkorGlbRoot(root);
+        glbTempleAnchor.add(root);
+        proceduralTempleGroup.visible = false;
+        onLoadProgress?.(100);
+        onModelReady?.({ source: "glb" });
+      },
+      (xhr) => {
+        if (isDisposed) return;
+        let pct = 0;
+        if (xhr && xhr.lengthComputable && xhr.total > 0) {
+          pct = Math.max(0, Math.min(99, Math.round((xhr.loaded / xhr.total) * 100)));
+        } else if (xhr && xhr.loaded > 0) {
+          pct = Math.max(1, Math.min(95, Math.round((xhr.loaded / EXPECTED_GLB_BYTES) * 100)));
+        }
+        onLoadProgress?.(pct);
+      },
+      () => {
+        if (isDisposed) return;
+        proceduralTempleGroup.visible = true;
+        onLoadProgress?.(100);
+        onModelReady?.({ source: "procedural" });
+      }
+    );
+  } catch {
+    proceduralTempleGroup.visible = true;
+    onLoadProgress?.(100);
+    onModelReady?.({ source: "procedural" });
   }
-  galleryCols.instanceMatrix.needsUpdate = true;
-  templeGroup.add(galleryCols);
 
-  // 5 Iconic Tiered Lotus-Bud Towers (All 5 visibly framed on both 390px mobile & desktop!)
-  const towerSpecs = [
-    { x: 0, y: 2.3, z: -1.2, scale: 1.44 }, // Central tall Mount Meru spire
-    { x: -4.05, y: 1.85, z: 0.3, scale: 1.04 }, // Inner Left
-    { x: 4.05, y: 1.85, z: 0.3, scale: 1.04 }, // Inner Right
-    { x: -7.45, y: 1.35, z: 1.6, scale: 0.84 }, // Outer Left
-    { x: 7.45, y: 1.35, z: 1.6, scale: 0.84 }, // Outer Right
-  ];
-  towerSpecs.forEach((spec) => {
-    const tower = buildAngkorTower(spec.scale, templeMat, goldSandstoneMat, towerRimMat);
-    tower.position.set(spec.x, spec.y, spec.z);
-    templeGroup.add(tower);
-  });
-  scene.add(templeGroup);
-
-  // 7. Flanking Cambodian Sugar Palm Tree Silhouettes
+  // 7. Rebuilt Flanking Cambodian Palms (Curved Segmented Trunks + Layered Arched Pinnate Fronds)
   const palmTrunkMat = new THREE.MeshStandardMaterial({
-    color: 0x3b2a1e,
-    roughness: 0.9,
+    color: 0x5c4a3a,
+    roughness: 0.92,
+    metalness: 0.0,
   });
   const palmFrondMat = new THREE.MeshStandardMaterial({
-    color: 0x2d3a24,
-    emissive: 0x3a2414,
+    color: 0x35542d,
+    emissive: 0x261d10,
     emissiveIntensity: 0.16,
-    roughness: 0.82,
+    roughness: 0.78,
+    metalness: 0.0,
     side: THREE.DoubleSide,
   });
+  const palmFrondLowerMat = new THREE.MeshStandardMaterial({
+    color: 0x2a4524,
+    emissive: 0x22170d,
+    emissiveIntensity: 0.14,
+    roughness: 0.82,
+    metalness: 0.0,
+    side: THREE.DoubleSide,
+  });
+  const sharedFrondGeo = createArchedPinnateFrondGeometry();
+
   [
-    [-12.8, -42, 9.2, 0.85],
-    [-16.2, -38, 7.8, -0.65],
-    [-15.4, -22, 8.2, 0.6],
-    [-17.0, -8, 7.4, -0.55],
-    [12.8, -42, 9.5, -0.8],
-    [16.4, -37, 8.0, 0.7],
-    [15.2, -23, 8.4, -0.6],
-    [17.2, -9, 7.2, 0.55],
-  ].forEach(([px, pz, h, bend]) => {
-    const palm = buildPalmTree(palmTrunkMat, palmFrondMat, h, bend);
-    palm.position.set(px, -0.5, pz);
+    [-11.8, -33.5, 9.4, 1.12, 1],
+    [-16.2, -26.0, 8.3, -0.92, 2],
+    [-17.4, -14.5, 8.2, 0.88, 3],
+    [-16.8, -2.5, 7.6, -0.78, 4],
+    [-13.8, 5.2, 7.4, 0.72, 5],
+    [11.8, -33.5, 9.5, -1.08, 6],
+    [16.2, -26.0, 8.2, 0.9, 7],
+    [17.4, -14.5, 8.4, -0.86, 8],
+    [16.8, -2.5, 7.5, 0.76, 9],
+    [13.8, 5.2, 7.2, -0.7, 10],
+  ].forEach(([px, pz, h, bend, seed]) => {
+    const palm = buildPalmTree(
+      palmTrunkMat,
+      palmFrondMat,
+      palmFrondLowerMat,
+      sharedFrondGeo,
+      h,
+      bend,
+      seed
+    );
+    palm.position.set(px, -0.52, pz);
     scene.add(palm);
   });
 
-  // 8. Four Physical Station Props (Rich Carved-Gold & Dawn Artwork Textures — Zero Blank White!)
-  // Station 1: Program Stand at Entrance Gopura Gate
+  // 8. Four Physical Station Props (Spaced Chronologically Along Causeway — Zero Photobombing!)
+  // Station 1: Program Stand on Left Causeway Edge
   const programMotifTex = trackTex(createStationMotifTexture("program", 0, mergedPalette));
   const programMotifMat = new THREE.MeshStandardMaterial({
     map: programMotifTex,
     emissive: new THREE.Color(0xffffff),
     emissiveMap: programMotifTex,
     emissiveIntensity: 0.34,
-    roughness: 0.42,
-    metalness: 0.14,
+    roughness: 0.44,
+    metalness: 0.06,
   });
   const programStand = buildProgramStand(templeMat, goldSandstoneMat, programMotifMat);
-  programStand.position.set(-2.05, 0, 5.1);
-  programStand.rotation.y = 0.48;
+  programStand.position.set(-2.5, 0, 0.2);
+  programStand.rotation.y = 0.42;
   scene.add(programStand);
 
-  // Station 2: Left Pavilion with KHQR Offering Shrine
+  // Station 2: Left Pavilion with KHQR Offering Shrine (connected to causeway by stone walkway)
   const khqrMotifTex = trackTex(createStationMotifTexture("khqr", 0, mergedPalette));
   const khqrMotifMat = new THREE.MeshStandardMaterial({
     map: khqrMotifTex,
     emissive: new THREE.Color(0xffffff),
     emissiveMap: khqrMotifTex,
     emissiveIntensity: 0.38,
-    roughness: 0.4,
-    metalness: 0.18,
+    roughness: 0.42,
+    metalness: 0.08,
   });
   const leftPavilion = buildSidePavilion(templeMat, goldSandstoneMat, khqrMotifMat, "khqr");
-  leftPavilion.position.set(-4.65, 0, -3.8);
-  leftPavilion.rotation.y = 0.46;
+  leftPavilion.position.set(-4.6, 0, -5.6);
+  leftPavilion.rotation.y = 0.44;
   scene.add(leftPavilion);
 
-  // Station 3: Carved Gallery Wall Frames (Rich dawn paintings + safe Canvas2D rasterized photo upgrade)
+  // Station 3: Carved Gallery Wall (pulled earlier at z = -9.8 so St4 & St5 Finale stay 100% clear!)
   const galleryFrameMats = [0, 1, 2].map((variant) => {
     const tex = trackTex(createStationMotifTexture("gallery", variant, mergedPalette));
     return new THREE.MeshStandardMaterial({
@@ -1683,17 +2108,21 @@ export function createAngkorSunriseScene(canvas, palette = {}, galleryImageUrls 
       emissive: new THREE.Color(0xffffff),
       emissiveMap: tex,
       emissiveIntensity: 0.45,
-      roughness: 0.36,
-      metalness: 0.08,
+      roughness: 0.38,
+      metalness: 0.04,
     });
   });
   const galleryWall = buildGalleryCarvedWall(templeMat, goldSandstoneMat, galleryFrameMats);
-  galleryWall.position.set(4.5, 0, -11.2);
-  galleryWall.rotation.y = -0.68;
+  galleryWall.position.set(4.9, 0, -9.8);
+  galleryWall.rotation.y = -0.82;
   scene.add(galleryWall);
 
-  // Rasterize couple/gallery images through offscreen 512x512 Canvas2D -> CanvasTexture (safe for SVG & photos in WebGL)
-  if (Array.isArray(galleryImageUrls) && galleryImageUrls.length > 0 && typeof Image !== "undefined") {
+  // Rasterize couple/gallery images through offscreen 512x512 Canvas2D -> CanvasTexture
+  if (
+    Array.isArray(galleryImageUrls) &&
+    galleryImageUrls.length > 0 &&
+    typeof Image !== "undefined"
+  ) {
     galleryImageUrls.slice(0, 3).forEach((url, idx) => {
       if (!url || typeof url !== "string") return;
       const img = new Image();
@@ -1710,7 +2139,7 @@ export function createAngkorSunriseScene(canvas, palette = {}, galleryImageUrls 
         const dh = nh * scale;
         const dx = (512 - dw) * 0.5;
         const dy = (512 - dh) * 0.5;
-        octx.fillStyle = "#5C3A24";
+        octx.fillStyle = "#5C4434";
         octx.fillRect(0, 0, 512, 512);
         octx.drawImage(img, dx, dy, dw, dh);
         const rasterTex = new THREE.CanvasTexture(off);
@@ -1738,30 +2167,41 @@ export function createAngkorSunriseScene(canvas, palette = {}, galleryImageUrls 
     emissive: new THREE.Color(0xffffff),
     emissiveMap: wishesMotifTex,
     emissiveIntensity: 0.36,
-    roughness: 0.42,
-    metalness: 0.14,
+    roughness: 0.44,
+    metalness: 0.08,
   });
   const rightPavilion = buildSidePavilion(templeMat, goldSandstoneMat, wishesMotifMat, "wishes");
-  rightPavilion.position.set(4.65, 0, -18.2);
-  rightPavilion.rotation.y = -0.52;
+  rightPavilion.position.set(5.8, 0, -17.2);
+  rightPavilion.rotation.y = -0.48;
   scene.add(rightPavilion);
+
+  // Carved sandstone walkway bridges joining moatside pavilions to the causeway
+  [
+    [-3.45, -5.6, 1.5, 1.8],
+    [3.55, -9.8, 1.6, 1.8],
+    [3.95, -17.2, 2.3, 1.8],
+  ].forEach(([bx, bz, bw, bd]) => {
+    const bridge = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.72, bd), templeMat);
+    bridge.position.set(bx, -0.36, bz);
+    scene.add(bridge);
+  });
 
   // 9. Slowly Drifting Morning Mist Planes above Moat & Temple Base
   const mistTex = trackTex(createMistTexture());
   const mistGeo = new THREE.PlaneGeometry(1, 1);
   const mistPlanes = [];
   [
-    [-8, 0.55, -28, 22, 4.2, 0.32],
-    [9, 0.72, -32, 24, 4.6, -0.28],
-    [0, 1.15, -39, 30, 5.2, 0.22],
-    [-11, 0.42, -10, 18, 3.4, 0.36],
-    [11, 0.48, -14, 18, 3.6, -0.31],
+    [-8, 0.45, -18, 20, 3.4, 0.3],
+    [8.5, 0.58, -22, 22, 3.8, -0.26],
+    [0, 0.82, -33, 28, 4.2, 0.2],
+    [-11, 0.38, -7, 16, 2.8, 0.34],
+    [11, 0.42, -9, 16, 3.0, -0.3],
   ].forEach(([mx, my, mz, w, h, speed]) => {
     const mat = new THREE.MeshBasicMaterial({
       map: mistTex,
       transparent: true,
       depthWrite: false,
-      opacity: 0.42,
+      opacity: 0.3,
     });
     const mesh = new THREE.Mesh(mistGeo, mat);
     mesh.position.set(mx, my, mz);
@@ -1772,9 +2212,9 @@ export function createAngkorSunriseScene(canvas, palette = {}, galleryImageUrls 
 
   // 10. Crossing Dawn Bird Silhouettes (sleek swept V-wing gull silhouettes)
   const birdMat = new THREE.MeshBasicMaterial({
-    color: 0x38221b,
+    color: 0x38241e,
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.82,
     side: THREE.DoubleSide,
   });
   const wingShape = new THREE.Shape();
@@ -1794,19 +2234,19 @@ export function createAngkorSunriseScene(canvas, palette = {}, galleryImageUrls 
     leftWing.rotation.z = 0.24;
     rightWing.rotation.z = -0.24;
     bird.add(leftWing, rightWing);
-    const startX = -18 + b * 5.2;
-    const by = 11.4 + pseudoNoise(b * 9.1) * 4.2;
-    const bz = -34 - pseudoNoise(b * 6.3) * 16;
+    const startX = -16 + b * 4.8;
+    const by = 9.4 + pseudoNoise(b * 9.1) * 3.6;
+    const bz = -24 - pseudoNoise(b * 6.3) * 14;
     bird.position.set(startX, by, bz);
-    bird.rotation.x = 0.24;
-    bird.scale.setScalar(0.85 + pseudoNoise(b * 3.7) * 0.42);
+    bird.rotation.x = 0.22;
+    bird.scale.setScalar(0.75 + pseudoNoise(b * 3.7) * 0.35);
     scene.add(bird);
     birds.push({
       group: bird,
       leftWing,
       rightWing,
       baseY: by,
-      speed: 1.05 + pseudoNoise(b * 4.1) * 0.55,
+      speed: 1.0 + pseudoNoise(b * 4.1) * 0.5,
       phase: b * 1.15,
     });
   }
@@ -1817,17 +2257,17 @@ export function createAngkorSunriseScene(canvas, palette = {}, galleryImageUrls 
   const dustSeeds = new Float32Array(GOLD_DUST_CAP);
   for (let i = 0; i < GOLD_DUST_CAP; i++) {
     dustPositions[i * 3] = (pseudoNoise(i * 5.1) - 0.5) * 16;
-    dustPositions[i * 3 + 1] = 0.6 + pseudoNoise(i * 9.7) * 6.8;
-    dustPositions[i * 3 + 2] = 10 - pseudoNoise(i * 13.3) * 48;
+    dustPositions[i * 3 + 1] = 0.6 + pseudoNoise(i * 9.7) * 6.4;
+    dustPositions[i * 3 + 2] = 9 - pseudoNoise(i * 13.3) * 40;
     dustSeeds[i] = pseudoNoise(i * 17.9) * Math.PI * 2;
   }
   const dustGeo = new THREE.BufferGeometry();
   dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPositions, 3));
   const dustMat = new THREE.PointsMaterial({
     map: dustTex,
-    size: 0.34,
+    size: 0.3,
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.66,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
@@ -1836,42 +2276,42 @@ export function createAngkorSunriseScene(canvas, palette = {}, galleryImageUrls 
 
   // Per-frame subtle living dawn animation
   const updateAmbient = (elapsedSec, scrollProgress = 0, allowMotion = true) => {
-    // Gently lift sun & warm horizon halo as guest progresses toward the 5 towers
-    sunGroup.position.y = 9.2 + scrollProgress * 2.4;
+    // Gently lift small sun behind the central Angkor tower as guest progresses to the finale
+    sunGroup.position.y = 7.2 + scrollProgress * 1.65;
 
     if (!allowMotion) return;
 
-    // Animated moat ripples & shimmering sun reflection
-    if (waterTex) {
-      waterTex.offset.y = (elapsedSec * 0.032) % 1;
-      waterTex.offset.x = Math.sin(elapsedSec * 0.18) * 0.015;
+    // Animated moat ripples & shimmering central sun reflection streak
+    if (rippleTex) {
+      rippleTex.offset.y = (elapsedSec * 0.028) % 1;
+      rippleTex.offset.x = Math.sin(elapsedSec * 0.22) * 0.018;
     }
     if (shimmerTex) {
-      shimmerTex.offset.y = (elapsedSec * 0.055) % 1;
-      shimmerMat.opacity = 0.54 + Math.sin(elapsedSec * 1.4) * 0.08;
+      shimmerTex.offset.y = (elapsedSec * 0.05) % 1;
+      shimmerMat.opacity = 0.48 + Math.sin(elapsedSec * 1.35) * 0.08;
     }
 
     // Subtle lotus bobbing
-    lotusGroup.position.y = Math.sin(elapsedSec * 1.1) * 0.02;
+    lotusGroup.position.y = Math.sin(elapsedSec * 1.1) * 0.018;
 
     // Gentle cloud drift
     clouds.forEach((c) => {
-      c.mesh.position.x = c.baseX + Math.sin(elapsedSec * 0.06 * c.speed) * 6.5;
+      c.mesh.position.x = c.baseX + Math.sin(elapsedSec * 0.06 * c.speed) * 6.0;
     });
 
     // Slowly drifting morning mist planes
     mistPlanes.forEach((m, idx) => {
-      m.mesh.position.x = m.baseX + Math.sin(elapsedSec * 0.14 + idx * 1.3) * 3.4;
-      m.mesh.material.opacity = 0.34 + Math.sin(elapsedSec * 0.45 + idx) * 0.08;
+      m.mesh.position.x = m.baseX + Math.sin(elapsedSec * 0.14 + idx * 1.3) * 3.0;
+      m.mesh.material.opacity = 0.24 + Math.sin(elapsedSec * 0.45 + idx) * 0.06;
     });
 
     // Crossing dawn birds with graceful swept V-wing beat
     birds.forEach((b) => {
-      const span = 44;
+      const span = 42;
       const x = ((b.group.position.x + b.speed * 0.016 + span / 2) % span) - span / 2;
       b.group.position.x = x;
-      b.group.position.y = b.baseY + Math.sin(elapsedSec * 1.6 + b.phase) * 0.25;
-      const flap = 0.22 + Math.sin(elapsedSec * 4.8 + b.phase) * 0.36;
+      b.group.position.y = b.baseY + Math.sin(elapsedSec * 1.6 + b.phase) * 0.22;
+      const flap = 0.22 + Math.sin(elapsedSec * 4.8 + b.phase) * 0.34;
       b.leftWing.rotation.z = flap;
       b.rightWing.rotation.z = -flap;
     });
@@ -1879,32 +2319,18 @@ export function createAngkorSunriseScene(canvas, palette = {}, galleryImageUrls 
     // Floating gold dust motes
     const posAttr = dustGeo.attributes.position;
     for (let i = 0; i < GOLD_DUST_CAP; i++) {
-      let y = posAttr.getY(i) + 0.0045;
-      if (y > 7.6) y = 0.5;
+      let y = posAttr.getY(i) + 0.0042;
+      if (y > 7.2) y = 0.5;
       posAttr.setY(i, y);
-      posAttr.setX(i, posAttr.getX(i) + Math.sin(elapsedSec * 0.7 + dustSeeds[i]) * 0.0022);
+      posAttr.setX(i, posAttr.getX(i) + Math.sin(elapsedSec * 0.7 + dustSeeds[i]) * 0.002);
     }
     posAttr.needsUpdate = true;
   };
 
   const dispose = () => {
     isDisposed = true;
-    scene.traverse((obj) => {
-      if (obj.geometry) {
-        obj.geometry.dispose();
-      }
-      if (obj.material) {
-        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-        mats.forEach((m) => {
-          if (m.map) m.map.dispose();
-          if (m.alphaMap) m.alphaMap.dispose();
-          if (m.emissiveMap) m.emissiveMap.dispose();
-          if (m.normalMap) m.normalMap.dispose();
-          m.dispose();
-        });
-      }
-    });
-    managedTextures.forEach((t) => t.dispose());
+    disposeObjectTree(scene, managedTextures);
+    managedTextures.clear();
     renderer.dispose();
   };
 
@@ -1929,18 +2355,41 @@ export function easeInOutCubic(t) {
 
 /**
  * Evaluates camera position, lookAt target, and active station index
- * strictly from normalized manual scroll progress (0.0 -> 1.0). Zero auto-play!
+ * strictly from normalized manual scroll progress (0.0 -> 1.0), with aspect-ratio
+ * aware framing so the GLB Angkor Wat temple stays cleanly framed on BOTH
+ * 1440x900 desktop and 390x844 mobile across all 7 views. Zero auto-play!
  */
-export function evaluateSunrisePose(progress) {
+export function evaluateSunrisePose(progress, options = {}) {
   const p = Math.max(0, Math.min(1, progress));
+  const isGate = Boolean(options?.isGate);
+  const aspect = typeof options?.aspect === "number" && options.aspect > 0 ? options.aspect : 16 / 9;
+  const isPortrait = aspect < 0.72;
 
-  // Build ordered waypoints: Gate start -> Station 0..4
+  if (isGate && p <= 0.001) {
+    const gateSpec = isPortrait ? CLOSED_GATE_MOBILE : CLOSED_GATE_DESKTOP;
+    return {
+      phase: "causeway",
+      stationIndex: -1,
+      stationArrived: false,
+      pos: [...gateSpec.pos],
+      lookAt: [...gateSpec.lookAt],
+    };
+  }
+
+  // Ordered waypoints: Entrance -> Station 0..4 (portrait mobile uses calibrated unobstructed mobile waypoints)
   const waypoints = [
-    { t: 0.0, pos: SUNRISE_GATE_CAMERA.pos, lookAt: SUNRISE_GATE_CAMERA.lookAt },
-    ...SUNRISE_STATIONS.map((s) => ({ t: s.centerT, pos: s.cameraPos, lookAt: s.lookAt })),
+    {
+      t: 0.0,
+      pos: isPortrait ? SUNRISE_GATE_CAMERA.mobilePos : SUNRISE_GATE_CAMERA.pos,
+      lookAt: isPortrait ? SUNRISE_GATE_CAMERA.mobileLookAt : SUNRISE_GATE_CAMERA.lookAt,
+    },
+    ...SUNRISE_STATIONS.map((s) => ({
+      t: s.centerT,
+      pos: isPortrait ? s.mobileCameraPos : s.cameraPos,
+      lookAt: isPortrait ? s.mobileLookAt : s.lookAt,
+    })),
   ];
 
-  // Interpolate smoothly between adjacent waypoints
   let segStart = waypoints[0];
   let segEnd = waypoints[waypoints.length - 1];
   for (let i = 0; i < waypoints.length - 1; i++) {

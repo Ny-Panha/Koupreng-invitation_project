@@ -443,6 +443,39 @@
   animation: none;
 }
 
+.tpl-angkor-sunrise-3d .asr-gate-load-status {
+  margin: 12px auto 0;
+  width: min(100%, 248px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-load-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--asr-gold-bright) 92%, var(--asr-cream-on-dark));
+  letter-spacing: 0.01em;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-load-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--asr-cream-on-dark) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--asr-gold-bright) 28%, transparent);
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-load-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--tpl-primary) 0%, var(--tpl-accent) 60%, var(--asr-gold-bright) 100%);
+  transition: width 0.22s ease-out;
+}
+
 @keyframes asr-dawn-pulse {
   0%, 100% {
     box-shadow:

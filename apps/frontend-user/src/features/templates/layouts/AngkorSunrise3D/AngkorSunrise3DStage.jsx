@@ -24,6 +24,7 @@ import {
   createAngkorSunriseScene,
   detectWebGLSupport,
   evaluateSunrisePose,
+  getSunriseCameraFov,
 } from "./sunriseGeometry";
 import templateManifest from "./template.json";
 
@@ -126,6 +127,8 @@ export default function AngkorSunrise3DStage({
   const [stationVisible, setStationVisible] = useState(false);
   const [gallerySlideIdx, setGallerySlideIdx] = useState(0);
   const [wishSlideIdx, setWishSlideIdx] = useState(0);
+  const [templeSource, setTempleSource] = useState(() => (canRun3D ? "loading" : "procedural"));
+  const [modelLoadProgress, setModelLoadProgress] = useState(0);
 
   const trackRef = useRef(null);
   const stageWrapRef = useRef(null);
@@ -134,6 +137,7 @@ export default function AngkorSunrise3DStage({
   const isVisibleRef = useRef(true);
   const tabHiddenRef = useRef(false);
   const isOpenRef = useRef(isOpen);
+  const aspectRef = useRef(16 / 9);
   const activeStationIdxRef = useRef(-1);
   const stationVisibleRef = useRef(false);
   const targetProgressRef = useRef(0);
@@ -251,12 +255,20 @@ export default function AngkorSunrise3DStage({
     [model?.gallery]
   );
 
-  // Initialize procedural Three.js Angkor Sunrise world when WebGL is available
+  // Initialize Three.js Angkor Sunrise world with CC0 GLB temple when WebGL is available
   useEffect(() => {
-    if (!canRun3D) return undefined;
+    if (!canRun3D) {
+      setTempleSource("procedural");
+      setModelLoadProgress(100);
+      return undefined;
+    }
     const canvas = canvasRef.current;
     const wrap = stageWrapRef.current;
     if (!canvas || !wrap) return undefined;
+
+    let isEffectActive = true;
+    setTempleSource("loading");
+    setModelLoadProgress(0);
 
     let ctx = null;
     try {
@@ -268,9 +280,21 @@ export default function AngkorSunrise3DStage({
         accent: computed.getPropertyValue("--tpl-accent").trim() || undefined,
       };
       const urls = galleryUrlsKey ? galleryUrlsKey.split("|").filter(Boolean) : [];
-      ctx = createAngkorSunriseScene(canvas, palette, urls);
+      ctx = createAngkorSunriseScene(canvas, palette, urls, {
+        onLoadProgress: (pct) => {
+          if (!isEffectActive) return;
+          const clamped = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
+          setModelLoadProgress(clamped);
+        },
+        onModelReady: ({ source } = {}) => {
+          if (!isEffectActive) return;
+          setModelLoadProgress(100);
+          setTempleSource(source === "glb" ? "glb" : "procedural");
+        },
+      });
       sceneCtxRef.current = ctx;
     } catch {
+      setTempleSource("procedural");
       setDetectedWebGL(false);
       return undefined;
     }
@@ -279,12 +303,12 @@ export default function AngkorSunrise3DStage({
       const width = Math.max(1, wrap.clientWidth);
       const height = Math.max(1, wrap.clientHeight);
       const aspect = width / height;
+      aspectRef.current = aspect;
       const smallPhone = window.innerWidth <= 480;
       ctx.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, smallPhone ? 1.5 : 2));
       ctx.renderer.setSize(width, height, false);
       ctx.camera.aspect = aspect;
-      // Slightly wider vertical FOV on narrow portrait viewports so all 5 Angkor towers frame symmetrically
-      ctx.camera.fov = aspect < 0.72 ? 64 : 52;
+      ctx.camera.fov = getSunriseCameraFov(aspect);
       ctx.camera.updateProjectionMatrix();
     };
     resize();
@@ -315,7 +339,10 @@ export default function AngkorSunrise3DStage({
     let lowFpsStreak = 0;
     let allowAmbientMotion = !ctx.lowEnd;
 
-    const initialPose = evaluateSunrisePose(0);
+    const initialPose = evaluateSunrisePose(0, {
+      isGate: !isOpenRef.current,
+      aspect: aspectRef.current,
+    });
     const smoothPos = new THREE.Vector3(...initialPose.pos);
     const smoothLook = new THREE.Vector3(...initialPose.lookAt);
     const targetPosVec = new THREE.Vector3(...initialPose.pos);
@@ -347,7 +374,10 @@ export default function AngkorSunrise3DStage({
       smoothedProgressRef.current =
         Math.abs(diff) < 0.00025 ? targetP : smoothedProgressRef.current + diff * progressAlpha;
 
-      const pose = evaluateSunrisePose(smoothedProgressRef.current);
+      const pose = evaluateSunrisePose(smoothedProgressRef.current, {
+        isGate: !isOpenRef.current,
+        aspect: aspectRef.current,
+      });
 
       const camAlpha = 1 - Math.exp(-10.5 * dt);
       targetPosVec.set(pose.pos[0], pose.pos[1], pose.pos[2]);
@@ -376,6 +406,7 @@ export default function AngkorSunrise3DStage({
     rafId = window.requestAnimationFrame(tick);
 
     return () => {
+      isEffectActive = false;
       window.cancelAnimationFrame(rafId);
       resizeObserver?.disconnect();
       visibilityObserver?.disconnect();
@@ -437,6 +468,7 @@ export default function AngkorSunrise3DStage({
         data-testid="angkor-sunrise-stage"
         data-stage-phase={stagePhase}
         data-webgl-fallback={canRun3D ? "false" : "true"}
+        data-temple-source={canRun3D ? templeSource : "procedural"}
         aria-label={t("អង្គរពេលព្រឹក ៣ឌី", "Angkor Sunrise 3D")}
       >
         {/* 3D WebGL Sunrise Canvas (strictly omitted when WebGL unavailable or reduced-motion) */}
@@ -550,6 +582,29 @@ export default function AngkorSunrise3DStage({
                   <Sparkles size={17} aria-hidden="true" />
                   <span>{t("បើកធៀប", "Open Invitation")}</span>
                 </button>
+
+                {canRun3D && templeSource === "loading" && (
+                  <div
+                    className="asr-gate-load-status"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={modelLoadProgress}
+                    aria-label={t("កំពុងផ្ទុកប្រាសាទអង្គរ 3D", "Loading Angkor Wat 3D")}
+                    data-testid="angkor-sunrise-model-progress"
+                  >
+                    <span className="asr-gate-load-label">
+                      {t("កំពុងផ្ទុកប្រាសាទអង្គរ 3D", "Loading Angkor Wat 3D")} ·{" "}
+                      {formatNumerals(String(modelLoadProgress), numerals)}%
+                    </span>
+                    <div className="asr-gate-load-track" aria-hidden="true">
+                      <div
+                        className="asr-gate-load-fill"
+                        style={{ width: `${modelLoadProgress}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>

@@ -54,5 +54,11 @@
     "gallery": true,
     "music": true,
     "colors": ["primary", "secondary", "background"]
+  },
+  "modelCredits": {
+    "asset": "/models/angkor-wat.glb",
+    "title": "Angkor Wat Temple 3D Model",
+    "source": "https://mint.gg/free-3d-models/download/angkor-wat-temple.glb",
+    "license": "CC0 1.0 Universal (Public Domain)"
   }
 }
