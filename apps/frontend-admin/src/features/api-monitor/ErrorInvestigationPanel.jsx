@@ -9,7 +9,6 @@ import {
   ExternalLink,
   Copy,
   Check,
-  X,
 } from "lucide-react";
 
 export function ErrorInvestigationPanel({ events, onSelectEvent, selectedEventId, lang }) {
@@ -192,25 +191,15 @@ export function ErrorInvestigationPanel({ events, onSelectEvent, selectedEventId
 
       {/* Filter Toolbar for Errors */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="relative flex min-w-[240px] flex-1 items-center">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+        <div className="relative min-w-[240px] flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={errorSearch}
             onChange={(e) => setErrorSearch(e.target.value)}
             placeholder={lang === "km" ? "ស្វែងរកកំហុសតាមផ្លូវ, កូដកំហុស..." : "Search error path, code, message..."}
-            className={`w-full rounded-xl border border-slate-200 bg-white py-1.5 pl-[42px] ${errorSearch ? "pr-9" : "pr-3.5"} text-xs text-slate-800 placeholder-slate-400 focus:border-amber-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100`}
+            className="w-full rounded-xl border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder-slate-400 focus:border-amber-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
           />
-          {errorSearch && (
-            <button
-              type="button"
-              onClick={() => setErrorSearch("")}
-              aria-label={lang === "km" ? "សម្អាតការស្វែងរក" : "Clear search"}
-              className="absolute right-2 flex h-6 w-6 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
-            >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          )}
         </div>
 
         <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-zinc-800">

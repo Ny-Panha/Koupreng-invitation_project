@@ -1,1 +1,0 @@
-ALTER TABLE event_memories ADD COLUMN display_order INT NOT NULL DEFAULT 1000001;

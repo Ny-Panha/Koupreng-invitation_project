@@ -32,16 +32,13 @@ describe("SocialAuthButtons", () => {
     const first = render(<MemoryRouter><SocialAuthButtons /></MemoryRouter>);
     const script = appended.find(node => node.id === 'google-gsi-script');
     await act(async () => { script.dispatchEvent(new Event('error')); });
-    expect(await screen.findByRole('alert')).toHaveTextContent('Google sign-in is unavailable');
-    expect(screen.queryByText('Loading Google…')).not.toBeInTheDocument();
-    act(() => useLanguageStore.getState().setLang('km'));
-    expect(screen.getByRole('alert')).toHaveTextContent('មិនអាចចូលតាម Google បានទេ');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Google script failed');
     first.unmount();
     render(<MemoryRouter><SocialAuthButtons /></MemoryRouter>);
     const retry = appended.filter(node => node.id === 'google-gsi-script').at(-1);
     expect(retry).not.toBe(script);
     await act(async () => { retry.dispatchEvent(new Event('error')); });
-    expect(await screen.findByRole('alert')).toHaveTextContent('មិនអាចចូលតាម Google បានទេ');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Google script failed');
     expect(login).not.toHaveBeenCalled();
   });
   beforeEach(() => {

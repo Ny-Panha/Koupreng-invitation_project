@@ -22,20 +22,12 @@ function DissolvingPhoto({ src, alt }) {
   </div>;
 }
 
-export default function InvitationLightbox({ images, index, onIndexChange, onClose, className = '', animatePhotos = false, directional = false }) {
+export default function InvitationLightbox({ images, index, onIndexChange, onClose, className = '', animatePhotos = false }) {
   const items = (images || []).filter(Boolean);
   const activeIndex = Math.min(Math.max(index ?? 0, 0), items.length - 1);
   const active = items[activeIndex];
   const touchStart = useRef(null);
-  const [direction, setDirection] = useState(null);
-  const close = () => {
-    if (directional) setDirection(null);
-    onClose();
-  };
-  const move = step => {
-    if (directional) setDirection(step === 1 ? 'next' : 'previous');
-    onIndexChange((activeIndex + step + items.length) % items.length);
-  };
+  const move = step => onIndexChange((activeIndex + step + items.length) % items.length);
   const previous = index !== null && items.length > 1 ? photoSource(items[(activeIndex - 1 + items.length) % items.length]) : undefined;
   const next = index !== null && items.length > 1 ? photoSource(items[(activeIndex + 1) % items.length]) : undefined;
   useEffect(() => {
@@ -46,8 +38,8 @@ export default function InvitationLightbox({ images, index, onIndexChange, onClo
       photo.src = url;
     }
   }, [animatePhotos, previous, next]);
-  return <Modal isOpen={index !== null && Boolean(active)} onClose={close} ariaLabel="មើលរូបថតធំ / Photo gallery" showHeader={false} size="xl" className={`invitation-lightbox ${className}`} backdropClassName="invitation-lightbox-backdrop">
-    <div className="invitation-lightbox-content" data-photo-direction={direction || undefined} onPointerDown={event => {
+  return <Modal isOpen={index !== null && Boolean(active)} onClose={onClose} ariaLabel="មើលរូបថតធំ / Photo gallery" showHeader={false} size="xl" className={`invitation-lightbox ${className}`} backdropClassName="invitation-lightbox-backdrop">
+    <div className="invitation-lightbox-content" onPointerDown={event => {
       if (event.pointerType === 'touch' && event.isPrimary && event.target.tagName === 'IMG') {
         touchStart.current = { x: event.clientX, y: event.clientY };
       }
@@ -62,7 +54,7 @@ export default function InvitationLightbox({ images, index, onIndexChange, onClo
       if (!['ArrowLeft', 'ArrowRight'].includes(event.key) || items.length < 2) return;
       event.preventDefault(); event.stopPropagation(); move(event.key === 'ArrowLeft' ? -1 : 1);
     }}>
-      <button type="button" className="invitation-lightbox-close" onClick={close} aria-label="បិទ / Close lightbox"><X aria-hidden="true" /></button>
+      <button type="button" className="invitation-lightbox-close" onClick={onClose} aria-label="បិទ / Close lightbox"><X aria-hidden="true" /></button>
       {index !== null && active && (animatePhotos
         ? <DissolvingPhoto src={photoSource(active)} alt={active.alt || `រូបថត / Photo ${activeIndex + 1}`} />
         : <img src={photoSource(active)} alt={active.alt || `រូបថត / Photo ${activeIndex + 1}`} />)}

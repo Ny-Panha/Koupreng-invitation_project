@@ -42,7 +42,7 @@ public class LocalStorageService implements StorageService {
         String typeFolder = mediaType.name().toLowerCase(Locale.ROOT);
         String filename = UUID.randomUUID() + extension;
         String publicId = "invitations/%d/%s/%s".formatted(invitationId, typeFolder, filename);
-        if (mediaType == MediaType.PRE_WEDDING_VIDEO || mediaType == MediaType.MEMORY_IMAGE) publicId = ".private/" + publicId;
+        if (mediaType == MediaType.PRE_WEDDING_VIDEO) publicId = ".private/" + publicId;
         Path target = storagePath(publicId);
 
         try {
@@ -54,7 +54,7 @@ public class LocalStorageService implements StorageService {
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Uploaded file could not be stored");
         }
 
-        return new StorageUploadResult((mediaType == MediaType.PRE_WEDDING_VIDEO || mediaType == MediaType.MEMORY_IMAGE) ? null : publicBaseUrl + "/" + publicId, publicId, providerName());
+        return new StorageUploadResult(mediaType == MediaType.PRE_WEDDING_VIDEO ? null : publicBaseUrl + "/" + publicId, publicId, providerName());
     }
 
     @Override

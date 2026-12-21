@@ -32,10 +32,7 @@ describe('Regal Scroll Gold canonical cover', () => {
     const demo = buildTemplateContent(KHMER_FLORAL_GOLD_TEMPLATE, 'khmer-floral-gold');
     const days = visibleProgramDays(demo);
     expect(days).toHaveLength(2);
-    expect(days.map(day => day.titleEn)).toEqual([
-      'Day 1 — Afternoon & Evening Ceremonies',
-      'Day 2 — Main Wedding Day',
-    ]);
+    expect(days.map(day => day.titleEn)).toEqual(['Day 1', 'Day 2']);
     expect(days[1].resolvedDate).toBe(demo.eventDate);
     expect(days[0].resolvedDate).not.toBe(days[1].resolvedDate);
     expect(days.flatMap(day => day.items)).toHaveLength(KHMER_FLORAL_GOLD_TEMPLATE.schedule.length);

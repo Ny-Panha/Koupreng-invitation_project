@@ -10,36 +10,19 @@ let originalOverflow = "";
 let originalFocus = null;
 const focusableSelector = 'button:not([disabled]), a[href], input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, details > summary:first-of-type, [tabindex]:not([tabindex="-1"])';
 
-function isElementVisibleForFocus(element, dialog, styleCache) {
-  if (element.tabIndex < 0 || element.matches(":disabled,[data-modal-focus-guard]")) return false;
-  // A child can have display:flex while one of its parents has display:none.
-  // Check ancestors too, so hidden sections never enter the dialog's Tab loop.
-  for (let node = element; node && node !== dialog.parentElement; node = node.parentElement) {
-    if (node.hidden || node.hasAttribute("inert")) return false;
-    let style = styleCache.get(node);
-    if (!style) {
-      style = getComputedStyle(node);
-      styleCache.set(node, style);
-    }
-    if (style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse") return false;
-    if (node !== element && node.matches("details:not([open])") && !node.querySelector(":scope > summary")?.contains(element)) return false;
-  }
-  return true;
-}
-
 function focusableElements(dialog) {
-  const styleCache = new Map();
-  return Array.from(dialog.querySelectorAll(focusableSelector)).filter((element) =>
-    isElementVisibleForFocus(element, dialog, styleCache)
-  );
-}
-
-function firstFocusableElement(dialog) {
-  const styleCache = new Map();
-  for (const element of dialog.querySelectorAll(focusableSelector)) {
-    if (isElementVisibleForFocus(element, dialog, styleCache)) return element;
-  }
-  return null;
+  return Array.from(dialog.querySelectorAll(focusableSelector)).filter((element) => {
+    if (element.tabIndex < 0 || element.matches(":disabled,[data-modal-focus-guard]")) return false;
+    // A child can have display:flex while one of its parents has display:none.
+    // Check ancestors too, so hidden sections never enter the dialog's Tab loop.
+    for (let node = element; node && node !== dialog.parentElement; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (node.hidden || node.hasAttribute("inert") || style.display === "none"
+        || style.visibility === "hidden" || style.visibility === "collapse") return false;
+      if (node !== element && node.matches("details:not([open])") && !node.querySelector(":scope > summary")?.contains(element)) return false;
+    }
+    return true;
+  });
 }
 
 function isolateBackground() {
@@ -99,7 +82,7 @@ export default function Modal({
     document.body.appendChild(portalRoot);
     const entry = { root: portalRoot, dialog };
     modalStack.push(entry); isolateBackground();
-    const focusFirst = () => (dialog.contains(initialFocusRef?.current) ? initialFocusRef.current : firstFocusableElement(dialog) || dialog).focus();
+    const focusFirst = () => (dialog.contains(initialFocusRef?.current) ? initialFocusRef.current : focusableElements(dialog)[0] || dialog).focus();
     if (!dialog.contains(document.activeElement)) focusFirst();
 
     const handleKeyDown = (event) => {

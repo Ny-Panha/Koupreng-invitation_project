@@ -9,7 +9,6 @@ import TemplateStory from "../experience/components/sections/TemplateStory";
 import TemplateGift from "../experience/components/sections/TemplateGift";
 import TemplateDressCode from "../experience/components/sections/TemplateDressCode";
 import TemplateFaq from "../experience/components/sections/TemplateFaq";
-import InvitationMenuSection from "../shared/menu/InvitationMenuSection";
 import TemplateRsvp from "../experience/components/sections/TemplateRsvp";
 import TemplateSectionHeader from "../experience/components/shared/TemplateSectionHeader";
 import { templateIcons } from "../experience/config/templateIcons";
@@ -72,32 +71,22 @@ export default function LegacySectionBlock({
     case "faq":
       return <TemplateFaq content={content} />;
 
-    case "rsvp": {
-      const menuEl = <InvitationMenuSection content={content} english={String(content?.languageMode).toLowerCase() === "en"} />;
+    case "rsvp":
       if (rsvpChildren) {
         return (
-          <>
-            {menuEl}
-            <div className="tx-children" data-tx-section="rsvp">
-              <TemplateSectionHeader
-                id="tx-rsvp-title"
-                icon={templateIcons.invitation}
-                kicker="ការឆ្លើយតប"
-                title="សូមបញ្ជាក់ការចូលរួម"
-                subtitle="RSVP"
-              />
-              {rsvpChildren}
-            </div>
-          </>
+          <div className="tx-children" data-tx-section="rsvp">
+            <TemplateSectionHeader
+              id="tx-rsvp-title"
+              icon={templateIcons.invitation}
+              kicker="ការឆ្លើយតប"
+              title="សូមបញ្ជាក់ការចូលរួម"
+              subtitle="RSVP"
+            />
+            {rsvpChildren}
+          </div>
         );
       }
-      return (
-        <>
-          {menuEl}
-          <TemplateRsvp useTemplateLink={useTemplateLink} />
-        </>
-      );
-    }
+      return <TemplateRsvp useTemplateLink={useTemplateLink} />;
 
     case "hero":
       return <TemplateHero content={content} onOpen={onHeroOpen} />;

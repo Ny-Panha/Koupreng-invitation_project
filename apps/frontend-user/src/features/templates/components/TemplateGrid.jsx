@@ -6,10 +6,10 @@ import { TEMPLATES } from "../data/templatesData";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useLanguageStore } from "../../../stores/useLanguageStore";
 import { usePublicTemplateCatalog } from "../hooks/usePublicTemplateCatalog";
-import { localTemplateFor, presentTemplate } from "../model/templatePresentation";
+import { presentTemplate } from "../model/templatePresentation";
 import PublicTemplateCard from "./PublicTemplateCard";
 import TemplateQuickPreviewModal from "./TemplateQuickPreviewModal";
-import { matchesTemplateSearch } from "../model/catalogPolicy";
+import { FEATURED_TEMPLATE_CODES as FEATURED, matchesTemplateSearch } from "../model/catalogPolicy";
 import { BlurText, EmptyState, FadeContent, Magnet, ShinyText, SpotlightCard } from "@/shared/ui/vendor";
 import { CeremonialDivider, KbachCornerOrnament, KouprengCrestMark } from "@/shared/ui/KouprengOrnaments";
 import AtelierBackdrop from "@/features/marketing/components/AtelierBackdrop";
@@ -26,29 +26,16 @@ const EVENT_TYPE_OPTIONS = [
   ["OTHER", "ផ្សេងៗ", "Other"],
 ];
 
-function templateEventTypes(tpl) {
+function matchesEventTypePreference(tpl, eventTypeFilter) {
+  if (!eventTypeFilter || eventTypeFilter === "all") return true;
   const supported = Array.isArray(tpl.supportedEventTypes)
     ? tpl.supportedEventTypes.map((item) => String(item).toUpperCase())
     : [];
-  if (supported.length) return supported;
-  const local = localTemplateFor({ code: tpl.code || tpl.identity, slug: tpl.slug });
-  // Only known local designs have a legacy event-type fallback. Unknown
-  // designs remain discoverable under All Events without invented compatibility.
-  return local?.supportedEventTypes || (local ? ["WEDDING"] : []);
-}
-
-function matchesEventTypePreference(tpl, eventTypeFilter) {
-  return !eventTypeFilter || eventTypeFilter === "all" || templateEventTypes(tpl).includes(eventTypeFilter);
-}
-
-function orderAcrossEventTypes(templates) {
-  const representatives = new Set();
-  for (const [type] of EVENT_TYPE_OPTIONS.slice(1)) {
-    const candidates = templates.filter((tpl) => templateEventTypes(tpl).includes(type) && !representatives.has(tpl));
-    const dedicated = candidates.find((tpl) => templateEventTypes(tpl).length === 1);
-    if (dedicated || candidates[0]) representatives.add(dedicated || candidates[0]);
+  if (!supported.length) {
+    const code = String(tpl.code || tpl.identity || "").toLowerCase();
+    return eventTypeFilter === "WEDDING" || !code.includes("wedding");
   }
-  return [...representatives, ...templates.filter((tpl) => !representatives.has(tpl))];
+  return supported.includes(eventTypeFilter);
 }
 
 function matchesLanguagePreference(tpl, langFilter) {
@@ -74,12 +61,10 @@ export default function TemplateGrid({ featured = false }) {
   const lang = useLanguageStore((state) => state.lang);
   const { items, status, retry } = usePublicTemplateCatalog(lang);
   const [searchParams, setSearchParams] = useSearchParams();
-  const [featuredEventType, setFeaturedEventType] = useState("all");
-  const [featuredVisibleCount, setFeaturedVisibleCount] = useState(4);
 
   const filter = (key, fallback) => featured ? fallback : searchParams.get(key) || fallback;
   const category = filter("category", "all");
-  const eventTypeFilter = featured ? featuredEventType : filter("eventType", "all");
+  const eventTypeFilter = filter("eventType", "all");
   const pricePreference = filter("price", "all");
   const langFilter = filter("langFilter", "all");
   const search = filter("q", "");
@@ -95,12 +80,7 @@ export default function TemplateGrid({ featured = false }) {
     }, { replace, preventScrollReset: true });
   };
   const setCategory = (value) => setFilter("category", value, "all");
-  const setEventTypeFilter = (value) => {
-    if (featured) {
-      setFeaturedEventType(value);
-      setFeaturedVisibleCount(4);
-    } else setFilter("eventType", value, "all");
-  };
+  const setEventTypeFilter = (value) => setFilter("eventType", value, "all");
   const setPricePreference = (value) => setFilter("price", value, "all");
   const setLangFilter = (value) => setFilter("langFilter", value, "all");
   const setSearch = (value) => setFilter("q", value, "", true);
@@ -129,7 +109,7 @@ export default function TemplateGrid({ featured = false }) {
     [lang]
   );
 
-  const source = status === "error" ? TEMPLATES : items;
+  const source = status === "error" ? TEMPLATES.filter((item) => FEATURED.includes(item.id)) : items;
   const presented = useMemo(
     () => source.map((item) => presentTemplate(item, lang, status === "ready")),
     [source, lang, status]
@@ -176,8 +156,10 @@ export default function TemplateGrid({ featured = false }) {
     return 0;
   });
 
+  const backendFeatured = sorted.filter((tpl) => tpl.featured === true);
+  const curatedFallback = sorted.filter((tpl) => FEATURED.includes(tpl.identity));
   const filtered = featured
-    ? (eventTypeFilter === "all" ? orderAcrossEventTypes(sortedList) : sortedList)
+    ? (backendFeatured.length > 0 ? backendFeatured : (curatedFallback.length > 0 ? curatedFallback : sorted)).slice(0, 4)
     : sortedList;
 
   const activeFilters = [
@@ -217,14 +199,10 @@ export default function TemplateGrid({ featured = false }) {
   ].filter(Boolean);
 
   const hasActiveFilters = activeFilters.length > 0;
-  const visibleTemplates = filtered.slice(0, featured ? featuredVisibleCount : visibleCount);
-  const hasMoreTemplates = filtered.length > visibleTemplates.length;
+  const visibleTemplates = featured ? filtered : filtered.slice(0, visibleCount);
+  const hasMoreTemplates = !featured && filtered.length > visibleCount;
 
   const clearAllFilters = () => {
-    if (featured) {
-      setEventTypeFilter("all");
-      return;
-    }
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       for (const key of ["eventType", "category", "price", "langFilter", "sort", "q", "limit"]) next.delete(key);
@@ -470,7 +448,7 @@ export default function TemplateGrid({ featured = false }) {
           }
           description={
             items.length === 0 && status === "ready"
-              ? copy("សូមត្រឡប់មកពិនិត្យម្ដងទៀតនៅពេលក្រោយ។", "Please check back later for new invitation designs.")
+              ? copy("សូមត្រឡប់មកពិនិត្យម្ដងទៀតនៅពេលក្រោយ។", "Please check back later for new wedding themes.")
               : copy(
                   "សាកល្បងជ្រើសរើសប្រភេទផ្សេង ឬលុបពាក្យស្វែងរកចេញ។",
                   "Try another category or clear your search to explore other designs."
@@ -518,7 +496,7 @@ export default function TemplateGrid({ featured = false }) {
               <button
                 type="button"
                 className="kp-button kp-button--outline"
-                onClick={() => featured ? setFeaturedVisibleCount((count) => count + 4) : setFilter("limit", String(visibleCount + 12), "12")}
+                onClick={() => setFilter("limit", String(visibleCount + 12), "12")}
               >
                 {copy(
                   `បង្ហាញគំរូបន្ថែម (${filtered.length - visibleTemplates.length} ទៀត)`,
@@ -546,31 +524,19 @@ export default function TemplateGrid({ featured = false }) {
       <section className="kp-collection kp-section" aria-labelledby="kp-collection-title">
         <div className="kp-section-heading">
           <div>
-            <p className="kp-showcase-label">{copy("បណ្ដុំគំរូធៀបអញ្ជើញ", "Invitation collection")}</p>
+            <p className="kp-showcase-label">{copy("គំរូធៀបការពេញនិយម", "Curated collection")}</p>
             <h2 id="kp-collection-title">
               <BlurText
-                text={copy("ជ្រើសរើសធៀបអញ្ជើញដែលត្រូវចិត្ត\nសម្រាប់គ្រប់កម្មវិធីរបស់អ្នក", "Find your invitation for every occasion")}
+                text={copy("រើសគំរូធៀបការដែលត្រូវចិត្ត\nសម្រាប់ថ្ងៃសិរីមង្គល", "Curated designs for your wedding day")}
                 trigger="inView"
               />
             </h2>
           </div>
-          <Link to={eventTypeFilter === "all" ? "/templates" : `/templates?eventType=${encodeURIComponent(eventTypeFilter)}`} className="kp-text-link">
+          <Link to="/templates" className="kp-text-link">
             {copy("មើលគំរូធៀបទាំងអស់", "Explore the collection")}
             <ArrowUpRight size={18} aria-hidden="true" />
           </Link>
         </div>
-        <div className="kp-collection-categories" role="group" aria-label={copy("ប្រភេទកម្មវិធី", "Event types")}>
-          {EVENT_TYPE_OPTIONS.map(([value, km, en]) => (
-            <button key={value} type="button" aria-pressed={eventTypeFilter === value} onClick={() => setEventTypeFilter(value)}>
-              {copy(km, en)}
-            </button>
-          ))}
-        </div>
-        {status === "ready" && (
-          <p className="kp-collection-count" role="status">
-            {copy(`បង្ហាញ ${visibleTemplates.length} ក្នុងចំណោម ${filtered.length} គំរូ`, `Showing ${visibleTemplates.length} of ${filtered.length} designs`)}
-          </p>
-        )}
         {content}
       </section>
     );

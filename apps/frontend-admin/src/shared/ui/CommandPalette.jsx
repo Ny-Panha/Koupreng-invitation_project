@@ -26,7 +26,6 @@ export default function CommandPalette({
   onToggleTheme,
   density,
   onToggleDensity,
-  onOpenPreferences,
 }) {
   const { lang, setLang } = useAdminLanguage();
   const en = lang === "en";
@@ -81,13 +80,6 @@ export default function CommandPalette({
     }));
 
     const quickActions = [
-      ...(onOpenPreferences ? [{
-        id: "action:preferences",
-        group: en ? "Preferences" : "ការកំណត់",
-        label: en ? "Display and accessibility" : "ការកំណត់ការបង្ហាញ",
-        icon: Columns3,
-        run: onOpenPreferences,
-      }] : []),
       {
         id: "action:new-template",
         group: en ? "Quick actions" : "សកម្មភាពរហ័ស",
@@ -174,7 +166,7 @@ export default function CommandPalette({
     const all = [...recentCommands, ...routeCommands, ...quickActions, ...(q ? templateCommands : [])];
     if (!q) return all;
     return all.filter((cmd) => `${cmd.label} ${cmd.hint} ${cmd.group}`.toLowerCase().includes(q));
-  }, [onOpenPreferences, navItems, en, navigate, isDark, onToggleTheme, setLang, density, onToggleDensity, recent, query, templatesCache]);
+  }, [navItems, en, navigate, isDark, onToggleTheme, setLang, density, onToggleDensity, recent, query, templatesCache]);
 
   useEffect(() => {
     if (open) {
@@ -213,7 +205,7 @@ export default function CommandPalette({
       onClose={onClose}
     >
       <div onKeyDown={handleKeyDown}>
-        <div className="ka-cmdk-search-row flex items-center gap-3 border-b border-[var(--ui-theme-border)] px-4 py-3">
+        <div className="flex items-center gap-3 border-b border-[var(--ui-theme-border)] px-4 py-3">
           <Search size={18} className="text-[var(--ui-theme-gold)] shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
@@ -229,7 +221,7 @@ export default function CommandPalette({
                 : "រកមើលទំព័រ Creative Studio ការទូទាត់ ឬការកំណត់..."
             }
             aria-label={en ? "Command search" : "ស្វែងរកពាក្យបញ្ជា"}
-            className="ka-cmdk-search-input w-full min-w-0 bg-transparent text-sm text-[var(--ui-theme-ink)] placeholder:text-[var(--ui-theme-muted)] outline-none"
+            className="w-full bg-transparent text-sm text-[var(--ui-theme-ink)] placeholder:text-[var(--ui-theme-muted)] outline-none"
           />
           <button
             type="button"
@@ -253,11 +245,9 @@ export default function CommandPalette({
                 const Icon = cmd.icon || ArrowRight;
                 const selected = idx === activeIndex;
                 return (
-                  <li key={cmd.id} role="none">
+                  <li key={cmd.id} role="option" aria-selected={selected}>
                     <button
                       type="button"
-                      role="option"
-                      aria-selected={selected}
                       onMouseEnter={() => setActiveIndex(idx)}
                       onClick={() => execute(cmd)}
                       className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm cursor-pointer ${

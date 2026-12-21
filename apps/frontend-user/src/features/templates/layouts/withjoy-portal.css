@@ -404,8 +404,7 @@
 }
 
 /* Multi-Step RSVP Form */
-.wj-rsvp-card,
-.wj-rsvp-hosted :is(.pub-rsvp-form, .pub-rsvp-done) {
+.wj-rsvp-card {
   max-width: 650px;
   margin: 0 auto;
   background: var(--wj-surface);
@@ -413,23 +412,6 @@
   padding: 2.5rem;
   box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.1);
   border: 1px solid var(--wj-border);
-}
-
-.wj-rsvp-hosted {
-  max-width: 650px;
-  margin: 0 auto;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  padding: 0;
-}
-
-.wj-rsvp-hosted .pub-wishes-wall {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  padding: 0;
-  color: var(--wj-primary);
 }
 
 .wj-form-group {

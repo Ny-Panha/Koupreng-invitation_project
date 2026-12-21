@@ -183,66 +183,6 @@
     },
     {
       "application": "frontend-user",
-      "pattern": "/welcome/:slug",
-      "concreteUrl": "/welcome/audit-event?w=welcome-token",
-      "expectedPathname": "/welcome/audit-event",
-      "group": "event-welcome-hub",
-      "readinessContract": "Event Welcome Hub with Seat Finder, Program, Food & Drink Menu, and Approved Memories Gallery",
-      "accessRequirement": "public",
-      "smokeStatus": "V6.1_ADDED",
-      "functionalCoverage": "Backend integration + Vitest route registration + V6.1 feature coverage",
-      "evidence": "WelcomeAndMemoryIntegrationTests.java; v61StudioFeatures.test.jsx"
-    },
-    {
-      "application": "frontend-user",
-      "pattern": "/g/:slug/guest/:guestToken",
-      "concreteUrl": "/g/audit-event/guest/demo-guest-sok-vanna?w=welcome-token",
-      "expectedPathname": "/g/audit-event/guest/demo-guest-sok-vanna",
-      "group": "event-welcome-hub",
-      "readinessContract": "Opaque guest token route opening personalized 6-tab mobile guest portal",
-      "accessRequirement": "public",
-      "smokeStatus": "V10_ADDED",
-      "functionalCoverage": "Backend integration + Vitest route registration + V10 guest portal verification",
-      "evidence": "WelcomeAndMemoryIntegrationTests.java; EventWelcomeHubV10.test.jsx"
-    },
-    {
-      "application": "frontend-user",
-      "pattern": "/templates/:id/welcome",
-      "concreteUrl": "/templates/khmer-celestial/welcome",
-      "expectedPathname": "/templates/khmer-celestial/welcome",
-      "group": "event-welcome-hub",
-      "readinessContract": "Template demo Event Access QR Portal using centralized V10 Two-Day Khmer Wedding fixture",
-      "accessRequirement": "public",
-      "smokeStatus": "V10_ADDED",
-      "functionalCoverage": "Vitest + Playwright E2E multi-viewport and Axe checks",
-      "evidence": "EventWelcomeHubV10.test.jsx; v10-acceptance.spec.js"
-    },
-    {
-      "application": "frontend-user",
-      "pattern": "/templates/:id/welcome/guest/:guestToken",
-      "concreteUrl": "/templates/khmer-celestial/welcome/guest/demo-guest-sok-vanna",
-      "expectedPathname": "/templates/khmer-celestial/welcome/guest/demo-guest-sok-vanna",
-      "group": "event-welcome-hub",
-      "readinessContract": "Deep-linked demo guest view for Table 03 Seat 08 and 6-tab mobile navigation",
-      "accessRequirement": "public",
-      "smokeStatus": "V10_ADDED",
-      "functionalCoverage": "Vitest + Playwright E2E multi-viewport and Axe checks",
-      "evidence": "EventWelcomeHubV10.test.jsx; v10-acceptance.spec.js"
-    },
-    {
-      "application": "frontend-user",
-      "pattern": "/photographer/:slug",
-      "concreteUrl": "/photographer/audit-event?access=photo-pass",
-      "expectedPathname": "/photographer/audit-event",
-      "group": "photographer-portal",
-      "readinessContract": "Scoped photographer upload dropzone for event memories without exposing dashboard or guest PII",
-      "accessRequirement": "public",
-      "smokeStatus": "V6.1_ADDED",
-      "functionalCoverage": "Backend integration + Vitest route registration",
-      "evidence": "WelcomeAndMemoryIntegrationTests.java"
-    },
-    {
-      "application": "frontend-user",
       "pattern": "/",
       "concreteUrl": "/",
       "expectedPathname": "/",
@@ -1799,25 +1739,6 @@
         "/telegram/admin"
       ],
       "evidence": "docs/telegram/V7_1_PROGRESS.md"
-    },
-    {
-      "date": "2026-12-10",
-      "program": "Koupreng V6.1 Invitation Studio & Wedding Guest Experience",
-      "patternsAdded": [
-        "/welcome/:slug",
-        "/photographer/:slug"
-      ],
-      "evidence": "WelcomeAndMemoryIntegrationTests.java"
-    },
-    {
-      "date": "2026-12-15",
-      "program": "Koupreng V10 Ultimate Khmer Wedding Experience",
-      "patternsAdded": [
-        "/g/:slug/guest/:guestToken",
-        "/templates/:id/welcome",
-        "/templates/:id/welcome/guest/:guestToken"
-      ],
-      "evidence": "EventWelcomeHubV10.test.jsx; v10-acceptance.spec.js"
     }
   ]
 }

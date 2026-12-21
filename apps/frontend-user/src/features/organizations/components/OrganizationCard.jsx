@@ -1,6 +1,6 @@
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
 import { Link } from "react-router-dom";
-import { ArrowRight, Briefcase, ShieldCheck, Users } from "lucide-react";
+import { IoPeopleOutline, IoArrowForwardOutline, IoBriefcaseOutline, IoShieldCheckmarkOutline } from "react-icons/io5";
 
 export default function OrganizationCard({ organization }) {
   const uiCopy = useUiCopy();
@@ -11,10 +11,10 @@ export default function OrganizationCard({ organization }) {
     <article className="k-org-card-lux">
       <div className="k-org-card-top">
         <div className="k-org-icon-box">
-          <Briefcase size={18} strokeWidth={1.75} aria-hidden="true" />
+          <IoBriefcaseOutline />
         </div>
         <span className="k-org-badge-status">
-          <ShieldCheck size={15} strokeWidth={1.75} aria-hidden="true" /> {uiCopy(({ ACTIVE: "កំពុងដំណើរការ", INACTIVE: "អសកម្ម" })[status] || "មិនស្គាល់", status)}
+          <IoShieldCheckmarkOutline /> {uiCopy(({ ACTIVE: "កំពុងដំណើរការ", INACTIVE: "អសកម្ម" })[status] || "មិនស្គាល់", status)}
         </span>
       </div>
 
@@ -27,7 +27,7 @@ export default function OrganizationCard({ organization }) {
 
       <div className="k-org-card-meta-row">
         <div className="k-org-stat-pill">
-          <Users size={16} strokeWidth={1.75} aria-hidden="true" />
+          <IoPeopleOutline />
           <span>{memberCount} {uiCopy("សមាជិក", memberCount === 1 ? "Member" : "Members")}</span>
         </div>
       </div>
@@ -35,7 +35,7 @@ export default function OrganizationCard({ organization }) {
       <div className="k-org-card-footer-lux">
         <Link to={`/app/organizations/${organization.id}`} className="k-org-btn-enter">
           <span>{uiCopy("ចូលគ្រប់គ្រងកន្លែងធ្វើការ", "Open workspace")}</span>
-          <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
+          <IoArrowForwardOutline aria-hidden="true" />
         </Link>
       </div>
     </article>

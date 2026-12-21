@@ -1164,14 +1164,6 @@
   outline-offset: 2px;
 }
 
-:root[data-color-mode="dark"] .financial-report-page:not(.is-print-preview) .report-document-identity img,
-:root.dark .financial-report-page:not(.is-print-preview) .report-document-identity img {
-  border-radius: 10px;
-  background: #fffefb;
-  padding: 2px;
-  border: 1px solid var(--ui-theme-border, #303030);
-}
-
 :root[data-color-mode="dark"] .financial-report-page:not(.is-print-preview) .report-table th,
 :root.dark .financial-report-page:not(.is-print-preview) .report-table th {
   background: var(--ui-theme-subtle);

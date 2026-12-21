@@ -26,7 +26,7 @@ it("renders the Studio cover when the opening sequence is disabled", () => {
 describe("Botanical welcome cover", () => {
   it("shows the named sample guest only in demo mode", () => {
     render(<CreativeInvitation document={botanical} language="km" demo />);
-    expect(screen.getByText("លោក សុខ វណ្ណា ព្រមទាំងគ្រួសារ")).toBeInTheDocument();
+    expect(screen.getByText("លោក រ៉ាន់ ខេវិន និងគ្រួសារ")).toBeInTheDocument();
   });
 
   it("renders the published cover wording, personalized name, and sole opening action in order", () => {

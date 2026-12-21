@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 
 // Native modal dialogs provide browser-managed inertness and a keyboard focus loop.
 // Keeping closed dialogs unmounted also removes their links from the Tab order.
-export default function AdminDialog({ children, label, labelledBy, className = "", onClose, initialFocusRef, returnFocusRef, id }) {
+export default function AdminDialog({ children, label, className = "", onClose, initialFocusRef, returnFocusRef, id }) {
   const dialogRef = useRef(null);
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -41,7 +41,6 @@ export default function AdminDialog({ children, label, labelledBy, className = "
       id={id}
       ref={dialogRef}
       aria-label={label}
-      aria-labelledby={labelledBy}
       aria-modal="true"
       className={`admin-dialog ${className}`.trim()}
       onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); onClose(); } }}

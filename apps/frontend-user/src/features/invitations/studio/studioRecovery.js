@@ -1,5 +1,4 @@
 const MAX_BYTES = 512000;
-const PRIVATE_RESOURCE = /(?:data:|blob:|\/uploads-private\/|\/image\/authenticated\/|[?&](?:token|signature|sig|proof|auth_key|__cld_token__|x-amz-[^=]+|x-goog-[^=]+)=)/i;
 export function recoveryValue(value) {
   const safe = { ...value };
   delete safe.accessPassword;
@@ -24,21 +23,18 @@ export function readStudioRecovery(key, base, storage) {
     if (draft.version !== 1 || typeof draft.base !== 'string' || typeof draft.value !== 'string'
       || !Number.isFinite(draft.at) || Date.now() - draft.at > 7 * 86400000 || draft.at > Date.now() + 60000) return null;
     const value = JSON.parse(draft.value);
-    if (!value || typeof value !== 'object' || Array.isArray(value) || 'accessPassword' in value || PRIVATE_RESOURCE.test(draft.value) || PRIVATE_RESOURCE.test(draft.base)) return null;
+    if (!value || typeof value !== 'object' || Array.isArray(value) || 'accessPassword' in value || /(?:data:|blob:)/i.test(draft.value)) return null;
     return { ...draft, compatible: draft.base === recoveryValue(base) };
   } catch { return null; }
 }
 export function writeStudioRecovery(key, base, value, storage) {
-  if (!key) return false;
+  if (!key) return;
   const area = storage || globalThis.sessionStorage;
   const serialized = recoveryValue(value);
-  const authority = recoveryValue(base);
-  if (serialized === authority) { area.removeItem(key); return false; }
-  if (PRIVATE_RESOURCE.test(serialized) || PRIVATE_RESOURCE.test(authority)) return false;
-  const raw = JSON.stringify({ version: 1, base: authority, value: serialized, at: Date.now() });
-  if (raw.length > MAX_BYTES) return false;
-  area.setItem(key, raw);
-  return true;
+  if (serialized === recoveryValue(base)) { area.removeItem(key); return; }
+  if (/(?:data:|blob:)/i.test(serialized)) return;
+  const raw = JSON.stringify({ version: 1, base: recoveryValue(base), value: serialized, at: Date.now() });
+  if (raw.length <= MAX_BYTES) area.setItem(key, raw);
 }
 
 // Keep the recovery schema and authored data. Remove values that cannot be
@@ -47,10 +43,9 @@ export function recoveryDownloadValue(value) {
   const redact = (key, item) => {
     if (key.toLowerCase() === 'accesspassword') return undefined;
     if (typeof item !== 'string') return item;
-    if (key.endsWith('Json')) {
-      try { return JSON.stringify(JSON.parse(item), redact); } catch { /* Keep malformed text if it is safe. */ }
-    }
-    return PRIVATE_RESOURCE.test(item.trim()) ? undefined : item;
+    if (/^(?:data|blob):/i.test(item.trim())) return undefined;
+    if (!key.endsWith('Json')) return item;
+    try { return JSON.stringify(JSON.parse(item), redact); } catch { return item; }
   };
   return JSON.stringify(value, redact, 2);
 }

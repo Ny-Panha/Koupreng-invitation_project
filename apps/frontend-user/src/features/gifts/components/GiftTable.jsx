@@ -1,13 +1,22 @@
 import { useSyncExternalStore } from 'react';
 import {
-    Calendar,
-    PencilLine,
-    Trash2,
-} from "lucide-react";
+    IoCalendarClearOutline,
+    IoCardOutline,
+    IoCashOutline,
+    IoCreateOutline,
+    IoPhonePortraitOutline,
+    IoTrashOutline,
+} from "react-icons/io5";
 import { getGuestLabel } from "./guestLabels";
-import { formatGiftMethod, getGiftMethodStyle } from "./giftMethodDisplay";
 import './GiftLedger.css';
 import { formatLocalDate } from "@/shared/utils/localDate";
+
+const METHOD_STYLES = {
+    "Bakong QR": { bg: "var(--ui-theme-info-soft, #e0f2fe)", color: "var(--ui-theme-info, #0369a1)", Icon: IoPhonePortraitOutline },
+    ABA: { bg: "var(--ui-theme-warning-soft, #fef3c7)", color: "var(--ui-theme-warning, #b45309)", Icon: IoCardOutline },
+    Cash: { bg: "var(--ui-theme-success-soft, #dcfce7)", color: "var(--ui-theme-success, #15803d)", Icon: IoCashOutline },
+    "សាច់ប្រាក់": { bg: "var(--ui-theme-success-soft, #dcfce7)", color: "var(--ui-theme-success, #15803d)", Icon: IoCashOutline },
+};
 
 const phoneQuery = '(max-width: 768px)';
 const isPhone = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(phoneQuery).matches;
@@ -44,9 +53,9 @@ export function GiftTable({
             <table className="wg-table wg-table-fixed w-full">
                 <colgroup>
                     <col className="w-[21%]" />
-                    <col className="w-[18%]" />
-                    <col className="w-[16%]" />
-                    <col className="w-[14%]" />
+                    <col className="w-[20%]" />
+                    <col className="w-[13%]" />
+                    <col className="w-[15%]" />
                     <col className="w-[18%]" />
                     <col className="w-[13%]" />
                 </colgroup>
@@ -62,9 +71,8 @@ export function GiftTable({
                 </thead>
                 <tbody>
                     {gifts.map((gift) => {
-                        const methodStyle = getGiftMethodStyle(gift.method);
+                        const methodStyle = METHOD_STYLES[gift.method] || METHOD_STYLES["Bakong QR"];
                         const MethodIcon = methodStyle.Icon;
-                        const methodLabel = formatGiftMethod(gift.method, lang);
                         const linkedGuest = guestOptions.find((guest) => String(guest.id) === String(gift.guestId));
                         return (
                             <tr key={gift.id}>
@@ -72,18 +80,18 @@ export function GiftTable({
                                 <td data-label={labels.amount}><span className="wg-amount">{gift.currency === "KHR" ? `${gift.amount.toLocaleString()} ៛` : `$${gift.amount.toLocaleString()}`}</span></td>
                                 <td data-label={labels.method}>
                                     <span className="wg-method-badge" style={{ background: methodStyle.bg, color: methodStyle.color }}>
-                                        <MethodIcon aria-hidden="true" />{methodLabel}
+                                        <MethodIcon aria-hidden="true" />{gift.method === "Cash" ? (lang === "en" ? "Cash" : "សាច់ប្រាក់") : gift.method || "?"}
                                     </span>
                                 </td>
-                                <td data-label={labels.date} className="wg-muted"><Calendar size={14} strokeWidth={1.75} aria-hidden="true" />{formatLocalDate(gift.date, lang)}</td>
+                                <td data-label={labels.date} className="wg-muted"><IoCalendarClearOutline aria-hidden="true" />{formatLocalDate(gift.date, lang)}</td>
                                 <td data-label={labels.note} className="wg-muted wg-note-cell">{gift.note || <span className="wg-dash">—</span>}</td>
                                 <td data-label={labels.actions}>
                                     <div className="wg-row-actions">
                                         <button type="button" className="wg-action-btn" onClick={() => editGift(gift)} disabled={saving}>
-                                            <PencilLine size={15} strokeWidth={1.75} aria-hidden="true" />{t ? t("editBtn") : "Edit"}
+                                            <IoCreateOutline aria-hidden="true" />{t ? t("editBtn") : "Edit"}
                                         </button>
                                         <button type="button" className="wg-action-btn wg-danger-btn" disabled={saving} onClick={() => deleteGift(gift.id)}>
-                                            <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />{t ? t("deleteBtn") : "Delete"}
+                                            <IoTrashOutline aria-hidden="true" />{t ? t("deleteBtn") : "Delete"}
                                         </button>
                                     </div>
                                 </td>
@@ -97,12 +105,12 @@ export function GiftTable({
         {phone && <section className="gift-mobile-ledger" aria-label={lang === 'en' ? 'Gift records' : 'កំណត់ត្រាចំណងដៃ'}>
             {gifts.map(gift => {
                 const linkedGuest = guestOptions.find(guest => String(guest.id) === String(gift.guestId));
-                const style = getGiftMethodStyle(gift.method);
+                const style = METHOD_STYLES[gift.method] || METHOD_STYLES['Bakong QR'];
                 const Icon = style.Icon;
                 return <article className="gift-mobile-record" key={gift.id}>
                     <div className="gift-mobile-record-heading"><div><h2>{linkedGuest ? getGuestLabel(linkedGuest) : gift.name}</h2></div><div className="gift-mobile-record-amount"><span>{gift.currency}</span><strong>{Number(gift.amount).toLocaleString(undefined, { maximumFractionDigits: 2 })}</strong></div></div>
-                    <dl><div><dt>{labels.method}</dt><dd><Icon aria-hidden="true" />{formatGiftMethod(gift.method, lang)}</dd></div><div><dt>{labels.date}</dt><dd>{formatLocalDate(gift.date, lang)}</dd></div>{gift.note && <div><dt>{labels.note}</dt><dd>{gift.note}</dd></div>}</dl>
-                    <div className="wg-row-actions"><button type="button" className="wg-action-btn" onClick={() => editGift(gift)} disabled={saving}><PencilLine size={15} strokeWidth={1.75} aria-hidden="true" />{t ? t('editBtn') : 'Edit'}</button><button type="button" className="wg-action-btn wg-danger-btn" onClick={() => deleteGift(gift.id)} disabled={saving}><Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />{t ? t('deleteBtn') : 'Delete'}</button></div>
+                    <dl><div><dt>{labels.method}</dt><dd><Icon aria-hidden="true" />{gift.method === 'Cash' ? (lang === 'en' ? 'Cash' : 'សាច់ប្រាក់') : gift.method || '—'}</dd></div><div><dt>{labels.date}</dt><dd>{formatLocalDate(gift.date, lang)}</dd></div>{gift.note && <div><dt>{labels.note}</dt><dd>{gift.note}</dd></div>}</dl>
+                    <div className="wg-row-actions"><button type="button" className="wg-action-btn" onClick={() => editGift(gift)} disabled={saving}><IoCreateOutline aria-hidden="true" />{t ? t('editBtn') : 'Edit'}</button><button type="button" className="wg-action-btn wg-danger-btn" onClick={() => deleteGift(gift.id)} disabled={saving}><IoTrashOutline aria-hidden="true" />{t ? t('deleteBtn') : 'Delete'}</button></div>
                 </article>;
             })}
             {!gifts.length && <p className="gift-mobile-empty">{t ? t('emptyText') : 'No gift records yet.'}</p>}

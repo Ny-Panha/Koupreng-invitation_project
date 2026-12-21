@@ -8,14 +8,14 @@ function isTextField(element) {
   return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || element.isContentEditable === true;
 }
 
-export default function PublicTicketAccess({ slug, token, accessToken, languageMode, displayContent, compact = false, inline = false }) {
+export default function PublicTicketAccess({ slug, token, accessToken, languageMode, displayContent, compact = false }) {
   const [open, setOpen] = useState(false);
   const [keyboardHidden, setKeyboardHidden] = useState(false);
   const trigger = useRef(null);
   const label = String(languageMode).toLowerCase() === "en" ? (token ? "My ticket" : "Invitation ticket") : token ? "កាតរបស់ខ្ញុំ · My ticket" : "កាតអញ្ជើញ · Invitation ticket";
 
   useEffect(() => {
-    if (inline || typeof document === "undefined" || typeof window === "undefined") return undefined;
+    if (typeof document === "undefined" || typeof window === "undefined") return undefined;
     const onFocusIn = (event) => {
       if (isTextField(event.target)) setKeyboardHidden(true);
     };
@@ -37,7 +37,7 @@ export default function PublicTicketAccess({ slug, token, accessToken, languageM
       document.removeEventListener("focusout", onFocusOut);
       vv?.removeEventListener("resize", onViewportResize);
     };
-  }, [inline]);
+  }, []);
 
   return <>
     <meta name="referrer" content="no-referrer" />
@@ -45,7 +45,7 @@ export default function PublicTicketAccess({ slug, token, accessToken, languageM
     <button
       ref={trigger}
       type="button"
-      className={inline ? "ci-action ams-ticket-action" : "public-ticket-button"}
+      className="public-ticket-button"
       data-compact={compact || undefined}
       data-keyboard-hidden={keyboardHidden || undefined}
       aria-label={label}

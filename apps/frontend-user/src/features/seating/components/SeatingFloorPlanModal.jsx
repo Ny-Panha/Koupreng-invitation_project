@@ -1,6 +1,6 @@
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
 import { useEffect } from "react";
-import { Sparkles, Utensils, X } from "lucide-react";
+import { IoCloseOutline, IoRestaurantOutline, IoSparkles } from "react-icons/io5";
 import { SeatingFloorPlan } from "./SeatingFloorPlan";
 import "./SeatingFloorPlan.css";
 
@@ -32,7 +32,7 @@ export function SeatingFloorPlanModal({
                 <div className="sfp-modal-head">
                     <div>
                         <h3>
-                            <Sparkles size={16} strokeWidth={1.75} style={{ color: "#b98b42", marginRight: "6px" }} aria-hidden="true" />
+                            <IoSparkles style={{ color: "#b98b42", marginRight: "6px" }} />
                             {uiCopy("ប្លង់ទីតាំងតុក្នុងសាលការ", "Venue seating plan")}
                         </h3>
                         <p>
@@ -52,7 +52,7 @@ export function SeatingFloorPlanModal({
                         onClick={onClose}
                         aria-label={uiCopy("បិទ", "Close")}
                     >
-                        <X size={18} strokeWidth={1.75} aria-hidden="true" />
+                        <IoCloseOutline />
                     </button>
                 </div>
 
@@ -60,7 +60,7 @@ export function SeatingFloorPlanModal({
                 <div className="sfp-modal-body">
                     {tables.length === 0 ? (
                         <div style={{ textAlign: "center", padding: "60px 20px", color: "#7d6443" }}>
-                            <Utensils size={36} strokeWidth={1.4} style={{ opacity: 0.5, marginBottom: "8px" }} aria-hidden="true" />
+                            <IoRestaurantOutline style={{ fontSize: "2.5rem", opacity: 0.5, marginBottom: "8px" }} />
                             <p style={{ fontWeight: 700 }}>{uiCopy("មិនទាន់មានទិន្នន័យប្លង់តុនៅឡើយទេ", "No floor plan data yet")}</p>
                         </div>
                     ) : (

@@ -18,8 +18,6 @@ import com.koupreng.backend.payment.api.dto.TemplatePaymentStatusResponse;
 import com.koupreng.backend.payment.api.dto.TelegramDetectPaymentRequest;
 import com.koupreng.backend.payment.api.dto.UserTemplateAccessResponse;
 import com.koupreng.backend.payment.domain.TemplatePaymentOrder;
-import com.koupreng.backend.payment.infrastructure.persistence.HostedPaymentIntents;
-import com.koupreng.backend.payment.application.webhook.PaymentWebhookEvent.Type;
 import com.koupreng.backend.payment.domain.UserTemplateAccess;
 import com.koupreng.backend.user.domain.AppUser;
 import com.koupreng.backend.user.domain.Role;
@@ -136,18 +134,6 @@ public class TemplatePaymentService {
     private com.koupreng.backend.entitlement.application.EntitlementService entitlementService;
 
     @org.springframework.beans.factory.annotation.Autowired
-    private HostedAbaCheckout hostedCheckout;
-
-    @org.springframework.beans.factory.annotation.Autowired
-    private HostedPaymentIntents hostedIntents;
-
-    @org.springframework.beans.factory.annotation.Autowired
-    private PaymentMilestones milestones;
-
-    @org.springframework.beans.factory.annotation.Autowired
-    private com.koupreng.backend.user.infrastructure.persistence.AppUserRepository paymentUsers;
-
-    @org.springframework.beans.factory.annotation.Autowired
     public TemplatePaymentService(
             TemplatePaymentOrderRepository orderRepository,
             UserTemplateAccessRepository accessRepository,
@@ -217,20 +203,12 @@ public class TemplatePaymentService {
         return createPaywayQrCheckout(authentication, request);
     }
 
-    @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
+    @Transactional
     public CreateTemplatePaymentResponse createPayment(
             Authentication authentication,
             CreateTemplatePaymentRequest request
     ) {
-        return createCheckout(authentication, request.getTemplateId(),
-                requireText(request.getPackageName(), "Package name is required"), true, request,
-                request.getPayerName(), request.getPayerAccountLast3());
-    }
-
-    @Transactional
-    public CreateTemplatePaymentResponse createCatalogCheckout(Authentication authentication, long templateId,
-            String payerName, String payerAccountLast3) {
-        return createCheckout(authentication, templateId, "Template purchase", true, null, payerName, payerAccountLast3);
+        return createStaticPaymentOrder(authentication, request);
     }
 
     @Transactional
@@ -238,42 +216,29 @@ public class TemplatePaymentService {
             Authentication authentication,
             CreateTemplatePaymentRequest request
     ) {
-        return createCheckout(authentication, request.getTemplateId(),
-                requireText(request.getPackageName(), "Package name is required"), false, request, null, null);
+        TemplatePaymentOrder saved = createStaticPaymentOrderInternal(authentication, request);
+        return CreateTemplatePaymentResponse.from(
+                saved,
+                "Static ABA payment order created. Copy the order code into the ABA note before paying."
+        );
     }
 
-    private CreateTemplatePaymentResponse createCheckout(
-            Authentication authentication, Long requestedTemplateId, String packageName,
-            boolean allowHosted, CreateTemplatePaymentRequest legacyRequest, String payerName, String payerAccountLast3
+    private TemplatePaymentOrder createStaticPaymentOrderInternal(
+            Authentication authentication,
+            CreateTemplatePaymentRequest request
     ) {
         AppUser user = currentUserService.currentUser(authentication);
-        Long templateId = requirePositiveTemplateId(requestedTemplateId);
-        var template = templateRepository.findById(templateId)
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Template not found"));
-        boolean useHosted = allowHosted && hostedCheckout != null && hostedCheckout.enabled();
-        var offer = TemplateCheckoutPolicy.offer(template, useHosted);
-        if (!offer.eligible()) {
-            throw new ApiException(HttpStatus.NOT_FOUND, "Template not found");
-        }
-        boolean hosted = HostedAbaCheckout.PROVIDER.equals(offer.policy());
-        if (legacyRequest != null) {
-            String currency = normalizeCurrency(legacyRequest.getCurrency());
-            BigDecimal requestedAmount = money(legacyRequest.getAmount(), currency);
-            if (hosted) {
-                if (!offer.currency().equals(currency) || offer.amount().compareTo(requestedAmount) != 0) {
-                    throw new ApiException(HttpStatus.CONFLICT, "CHECKOUT_PRICE_CHANGED", "Reload the current template price");
-                }
-            } else {
-                requireStaticAbaAmount(currency, requestedAmount);
-            }
-            requireText(legacyRequest.getTemplateName(), "Template name is required");
-        }
+        Long templateId = requirePositiveTemplateId(request.getTemplateId());
+        var template = requireCheckoutTemplate(templateId);
+        String currency = normalizeCurrency(request.getCurrency());
+        BigDecimal amount = money(request.getAmount(), currency);
+        requireStaticAbaAmount(currency, amount);
+        requireText(request.getTemplateName(), "Template name is required");
+        String templateName = template.getName();
+        String packageName = requireText(request.getPackageName(), "Package name is required");
 
         if (accessRepository.existsByUserIdAndTemplateIdAndActiveTrue(user.getId(), templateId)) {
             throw new ApiException(HttpStatus.CONFLICT, "Template already unlocked");
-        }
-        if ((hosted || legacyRequest == null) && entitlementService != null && entitlementService.hasTemplateAccess(user, template)) {
-            throw new ApiException(HttpStatus.CONFLICT, "Template is included in your current access");
         }
 
         TemplatePaymentOrder order = new TemplatePaymentOrder();
@@ -287,32 +252,21 @@ public class TemplatePaymentService {
         order.setTransactionId(uniqueTransactionId());
         order.setUser(user);
         order.setTemplateId(templateId);
-        order.setTemplateName(template.getName());
+        order.setTemplateName(templateName);
         order.setPackageName(packageName);
-        order.setAmount(offer.amount());
-        order.setCurrency(offer.currency());
-        order.setPaymentLink(hosted ? hostedCheckout.link() : staticLink);
-        order.setCheckoutUrl(order.getPaymentLink());
-        order.setPaymentNote(hosted ? hostedCheckout.paymentNote(orderCode) : orderCode);
-        order.setProvider(hosted ? HostedAbaCheckout.PROVIDER : TemplatePaymentOrder.PROVIDER_ABA_PAYWAY_STATIC_TELEGRAM);
+        order.setAmount(TemplateCheckoutPolicy.AMOUNT);
+        order.setCurrency(TemplateCheckoutPolicy.CURRENCY);
+        order.setPaymentLink(staticLink);
+        order.setCheckoutUrl(staticLink);
+        order.setPaymentNote(orderCode);
+        order.setProvider(TemplatePaymentOrder.PROVIDER_ABA_PAYWAY_STATIC_TELEGRAM);
         order.setStatus(PaymentStatus.PENDING);
-        Instant now = Instant.now();
-        order.setExpiresAt(now.plusSeconds(paymentProperties.getOrderExpiryMinutes() * 60));
-        if (hosted) {
-            hostedIntents.reserve(orderCode, payerName, payerAccountLast3, order.getAmount(), order.getCurrency(),
-                    now, order.getExpiresAt());
-        }
+        order.setExpiresAt(Instant.now().plusSeconds(paymentProperties.getOrderExpiryMinutes() * 60));
 
         TemplatePaymentOrder saved = orderRepository.save(order);
-        if (milestones != null) {
-            milestones.publish(saved, Type.PAYMENT_CREATED, "PENDING");
-            milestones.publish(saved, Type.PAYMENT_PENDING, "PENDING");
-        }
-        log.info("Created template payment order code={} amount={} provider={}",
-                orderCode, order.getAmount(), order.getProvider());
-        return CreateTemplatePaymentResponse.from(saved, hosted
-                ? "Continue on the ABA merchant page. Koupreng verifies the bank record before unlocking the template."
-                : "Static ABA payment order created. Copy the order code into the ABA note before paying.");
+        log.info("Created static template payment order code={} amount={} provider={} paymentLink={}",
+                orderCode, amount, order.getProvider(), maskLink(staticLink));
+        return saved;
     }
 
     @Transactional(readOnly = true)
@@ -352,9 +306,8 @@ public class TemplatePaymentService {
 
         // Confirm the order locally before making a provider request. The subsequent
         // remote verification deliberately happens without an open database transaction.
-        TemplatePaymentOrder order = orderRepository.findByTransactionId(transactionId)
+        orderRepository.findByTransactionId(transactionId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Order not found"));
-        requireOfficialCallbackOrder(order);
         PayWayTransactionVerification verification = abaPayWayService.checkTransaction(transactionId);
         return inCallbackTransaction(() -> completeVerifiedCallback(transactionId, payload, verification));
     }
@@ -366,7 +319,6 @@ public class TemplatePaymentService {
             PaymentStatus callbackStatus
     ) {
         TemplatePaymentOrder order = requireOrderForUpdateByTransactionId(transactionId);
-        requireOfficialCallbackOrder(order);
         order.setCallbackRawJson(toJson(payload));
         order.setPaywayStatus(callbackText(payload, "status"));
         if (EXPIRABLE_STATUSES.contains(order.getStatus()) && hasCallbackSignature
@@ -438,7 +390,6 @@ public class TemplatePaymentService {
             TemplatePaymentOrder order,
             PayWayTransactionVerification verification
     ) {
-        requireOfficialCallbackOrder(order);
         if (!verification.approved() || verification.mappedStatus() != PaymentStatus.PAID) {
             throw new ApiException(HttpStatus.BAD_GATEWAY, "Payment verification is not approved");
         }
@@ -463,7 +414,7 @@ public class TemplatePaymentService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Currency mismatch");
         }
 
-        if (evidenceService != null) {
+        if (evidenceService != null && verification.paywayTransactionId() != null) {
             evidenceService.claimVerifiedProviderTransaction(verification.paywayTransactionId(), order.getOrderCode(),
                     verifiedAmount, order.getCurrency());
         }
@@ -473,29 +424,6 @@ public class TemplatePaymentService {
                 TemplatePaymentOrder.CONFIRM_SOURCE_PAYWAY_CALLBACK,
                 "aba-payway"
         );
-    }
-
-    private void requireOfficialCallbackOrder(TemplatePaymentOrder order) {
-        if (HostedAbaCheckout.PROVIDER.equals(order.getProvider())) {
-            throw new ApiException(HttpStatus.CONFLICT, "Hosted ABA orders require official bank record review");
-        }
-    }
-
-    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
-    public boolean settleHostedPayWay(String code,
-            com.koupreng.backend.subscription.application.PayWaySubscriptionAlert alert,
-            com.koupreng.backend.payment.domain.PaymentEvidence evidence, Instant now) {
-        var order = orderRepository.findForUpdateByOrderCode(code).orElse(null);
-        if (order == null || order.getStatus() != PaymentStatus.PENDING
-                || !HostedPayWaySettlement.matches(alert, order.getProvider(), order.getPaymentNote(), order.getAmount(),
-                    order.getCurrency(), order.getCreatedAt(), order.getExpiresAt(), now)) {
-            return false;
-        }
-        evidenceService.claimTrustedPayWayAlert(evidence, code, alert.amount(), alert.currency(), HostedAbaCheckout.MERCHANT);
-        order.setPaywayTransactionId(evidence.getTransactionId());
-        order.setPaywayApprovalCode(evidence.getApprovalCode());
-        markOrderPaid(order, alert.amount(), TemplatePaymentOrder.CONFIRM_SOURCE_TELEGRAM_ABA_ALERT, evidence.getVerifiedBy());
-        return true;
     }
 
     @Transactional
@@ -516,6 +444,7 @@ public class TemplatePaymentService {
         TelegramAmount detectedPayment = resolveTelegramAmount(rawMessage, request);
         String detectedCurrency = normalizeCurrency(detectedPayment.currency());
         BigDecimal paidAmount = money(detectedPayment.amount(), detectedCurrency);
+        requireStaticAbaAmount(detectedCurrency, paidAmount);
 
         com.koupreng.backend.payment.domain.PaymentEvidence evidence = evidenceService == null ? null
                 : evidenceService.record(request.getPaywayTransactionId(), paidAmount, detectedCurrency,
@@ -530,13 +459,6 @@ public class TemplatePaymentService {
         if (evidence != null) evidence.setTransactionDateText(request.getTransactionDateText());
 
         TemplatePaymentOrder order = requireOrderForUpdate(orderCode);
-
-        if (HostedAbaCheckout.PROVIDER.equals(order.getProvider())) {
-            if (evidence != null) evidence.setOutcome("REVIEW_REQUIRED");
-            return PaymentConfirmResponse.builder().orderCode(orderCode).status(order.getStatus())
-                    .message("Merchant evidence requires an official bank record match.").build();
-        }
-        requireStaticAbaAmount(detectedCurrency, paidAmount);
 
         if (order.getStatus() == PaymentStatus.PAID) {
             throw new ApiException(HttpStatus.CONFLICT, "Order is already paid");
@@ -585,7 +507,6 @@ public class TemplatePaymentService {
         }
         order.setStatus(PaymentStatus.PAID_PENDING_REVIEW);
         orderRepository.save(order);
-        if (milestones != null) milestones.publish(order, Type.PAYMENT_REVIEW_REQUIRED, "REVIEW_REQUIRED");
         return PaymentConfirmResponse.builder()
                 .message("Telegram payment detected. Waiting for verification against the official bank record.")
                 .orderCode(order.getOrderCode())
@@ -617,8 +538,7 @@ public class TemplatePaymentService {
         }
 
         if (!EXPIRABLE_STATUSES.contains(order.getStatus())
-                && !(request.getBankRecord() != null && (order.getStatus() == PaymentStatus.EXPIRED
-                    || (order.getStatus() == PaymentStatus.CANCELLED && HostedAbaCheckout.PROVIDER.equals(order.getProvider()))))) {
+                && !(order.getStatus() == PaymentStatus.EXPIRED && request.getBankRecord() != null)) {
             throw new ApiException(HttpStatus.CONFLICT, "Payment order is no longer payable");
         }
 
@@ -630,8 +550,7 @@ public class TemplatePaymentService {
 
         if (evidenceService != null) {
             var evidence = evidenceService.claimReviewedBankRecord(request.getPaywayTransactionId(),
-                    order.getOrderCode(), paidAmount, order.getCurrency(), request.getConfirmedBy(), request.getBankRecord(),
-                    order.getProvider());
+                    order.getOrderCode(), paidAmount, order.getCurrency(), request.getConfirmedBy(), request.getBankRecord());
             order.setPaywayTransactionId(evidence.getTransactionId());
             order.setPaywayApprovalCode(evidence.getApprovalCode());
         }
@@ -747,14 +666,10 @@ public class TemplatePaymentService {
                 .toList();
     }
 
-    private boolean unlockTemplate(TemplatePaymentOrder order) {
+    private void unlockTemplate(TemplatePaymentOrder order) {
         Long userId = order.getUser().getId();
-        if (paymentUsers != null) {
-            paymentUsers.findForUpdateById(userId)
-                    .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Payment user not found"));
-        }
         if (accessRepository.existsByUserIdAndTemplateIdAndActiveTrue(userId, order.getTemplateId())) {
-            return false;
+            return;
         }
 
         UserTemplateAccess access = new UserTemplateAccess();
@@ -764,7 +679,6 @@ public class TemplatePaymentService {
         access.setAccessType(UserTemplateAccess.ACCESS_TYPE_PURCHASED);
         access.setActive(true);
         accessRepository.save(access);
-        return true;
     }
 
     private void markOrderPaid(
@@ -775,23 +689,13 @@ public class TemplatePaymentService {
     ) {
         Instant now = Instant.now();
         order.setStatus(PaymentStatus.PAID);
-        if (hostedIntents != null && HostedAbaCheckout.PROVIDER.equals(order.getProvider())) {
-            hostedIntents.close(order.getOrderCode());
-        }
         order.setPaidAmount(paidAmount);
         order.setConfirmSource(confirmSource);
         order.setConfirmedBy(confirmedBy);
         order.setConfirmedAt(now);
         order.setPaidAt(now);
         orderRepository.save(order);
-        boolean granted = unlockTemplate(order);
-        if (milestones != null) {
-            milestones.publish(order, Type.PAYMENT_COMPLETED, "PAID");
-            if (granted) milestones.publish(order, Type.TEMPLATE_ACCESS_GRANTED, "PAID");
-        }
-        if (paymentNotifications != null && HostedAbaCheckout.PROVIDER.equals(order.getProvider())) {
-            paymentNotifications.templateConfirmed(order);
-        }
+        unlockTemplate(order);
         if (auditLogService != null) {
             auditLogService.logSystemEvent(
                     "PAYMENT_CONFIRMED",
@@ -907,6 +811,15 @@ public class TemplatePaymentService {
     private boolean isOwnerOrAdmin(TemplatePaymentOrder order, AppUser user) {
         return user.getRole() == Role.ADMIN
                 || (order.getUser() != null && order.getUser().getId().equals(user.getId()));
+    }
+
+    private com.koupreng.backend.template.domain.InvitationTemplate requireCheckoutTemplate(Long templateId) {
+        var template = templateRepository.findById(templateId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Template not found"));
+        if (!TemplateCheckoutPolicy.offer(template).eligible()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "Template not found");
+        }
+        return template;
     }
 
     private String uniqueOrderCode() {
@@ -1035,6 +948,13 @@ public class TemplatePaymentService {
         } catch (JsonProcessingException exception) {
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not serialize PayWay callback");
         }
+    }
+
+    private String maskLink(String link) {
+        if (link == null || link.length() <= 12) {
+            return "***";
+        }
+        return link.substring(0, 12) + "..." + link.substring(link.length() - 4);
     }
 
     private record TelegramAmount(BigDecimal amount, String currency) {

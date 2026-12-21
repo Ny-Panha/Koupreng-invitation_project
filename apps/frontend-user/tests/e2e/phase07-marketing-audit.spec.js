@@ -63,13 +63,8 @@ test('venue failed photos have a truthful fallback and selected media is eager',
 test('home discovery, disclosures, signed-out continuation and skip link work', async ({ page }) => {
   const state = await open(page, 'home', { anonymous: true });
   await expect(page.locator('h1')).toHaveCount(1);
-  const hero = page.locator('.kp-hero');
-  const createInvitation = hero.getByRole('link', { name: 'Create invitation', exact: true });
-  const exploreTemplates = hero.getByRole('link', { name: 'Explore templates', exact: true });
-  await expect(createInvitation).toBeVisible();
-  await expect(createInvitation).toHaveAttribute('href', '/app/events/new');
-  await expect(exploreTemplates).toBeVisible();
-  await expect(exploreTemplates).toHaveAttribute('href', '/templates');
+  await expect(page.locator('.kp-hero a.kp-button')).toHaveAttribute('href', '/app/events/new');
+  await expect(page.locator('.kp-hero a.kp-text-link')).toHaveAttribute('href', '/templates');
   const summary = page.locator('.kp-faq summary').first();
   await summary.focus(); await page.keyboard.press('Enter');
   await expect(page.locator('.kp-faq details').first()).toHaveAttribute('open', '');
@@ -78,7 +73,7 @@ test('home discovery, disclosures, signed-out continuation and skip link work', 
   const skip = page.getByRole('link', { name: 'Skip to main content' });
   await skip.focus(); await page.keyboard.press('Enter');
   await expect(page.locator('#marketing-content')).toBeFocused();
-  await createInvitation.click();
+  await page.locator('.kp-hero a.kp-button').click();
   await expect(page).toHaveURL(/\/login\?next=%2Fapp%2Fevents%2Fnew/);
   expect(state.writes).toEqual([]);
 });

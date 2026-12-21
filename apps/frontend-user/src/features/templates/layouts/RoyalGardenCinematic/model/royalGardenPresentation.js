@@ -1,4 +1,4 @@
-import { normalizeIntro, safeIntroMedia } from '../../../shared/cinematicIntro';
+import { safeIntroMedia } from '../../../shared/cinematicIntro';
 
 const ROOT = '/templates/royal-garden/v3';
 const REFINEMENT = '/templates/royal-garden/v3-1';
@@ -28,26 +28,11 @@ const pick = (value, options, fallback) => options.includes(value) ? value : fal
 const record = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 const asset = (value, fallback) => value === undefined ? fallback : safeIntroMedia(value);
 
-// Only supply the current arch artwork when the owner has not chosen a legacy opening.
-export function normalizeRoyalGardenIntro(value) {
-  const intro = record(value);
-  const style = pick(intro.style, ['oval', 'minimal', 'golden-calligraphy', 'royal-arch'], 'royal-arch');
-  return normalizeIntro({
-    ...(style === 'royal-arch' ? {
-      titleMode: 'artwork',
-      artworkSrc: ROYAL_ASSETS.ceremonialCalligraphy,
-      buttonStyle: 'circle',
-    } : {}),
-    ...intro,
-    style,
-  });
-}
-
 // Presentation only. Never stores canonical names, dates, guest identity or private video URLs.
 export function royalGardenPresentation(content = {}, { hosted = content.hasHostContent === true } = {}) {
-  const intro = normalizeRoyalGardenIntro(content.cinematicIntro), information = record(content.informationScene);
+  const intro = record(content.cinematicIntro), information = record(content.informationScene);
   const royal = intro.style === 'royal-arch';
-  const theme = pick(information.colorPreset ?? (royal ? 'burgundy-heritage' : 'royal-blue'), ['royal-blue', 'burgundy-heritage'], 'royal-blue');
+  const theme = pick(information.colorPreset, ['royal-blue', 'burgundy-heritage'], 'royal-blue');
   const heritage = theme === 'burgundy-heritage';
   const video = record(information.video), effects = record(information.effects);
   const monogram = record(information.monogram), monogramMode = pick(monogram.mode, ['auto', 'artwork', 'custom', 'initials', 'hidden'], 'auto');
@@ -87,9 +72,9 @@ export function royalGardenPresentation(content = {}, { hosted = content.hasHost
       brandStyle: pick(information.brandStyle, ['logo', 'text'], 'logo'),
     },
     motion: {
-      preset: pick(information.motionPreset ?? (royal && heritage ? 'cinematic' : 'subtle'), MOTION_PRESETS, 'subtle'),
+      preset: pick(information.motionPreset, MOTION_PRESETS, 'subtle'),
       sparkles: effects.sparkles !== false, petals: effects.petals !== false,
-      butterfly: effects.butterfly === undefined ? royal && heritage : effects.butterfly === true, goldDust: effects.goldDust !== false,
+      butterfly: effects.butterfly === true, goldDust: effects.goldDust !== false,
     },
     video: {
       royal, fit: pick(video.fit, ['contain', 'cover'], 'cover'), footerSrc: heritage ? ROYAL_ASSETS.heritageFooter : ROYAL_ASSETS.footer,

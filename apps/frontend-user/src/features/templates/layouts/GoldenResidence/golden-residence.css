@@ -1782,9 +1782,9 @@
 
 /* Garden Terrace Wishes */
 .gr-wishes-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
 }
 
 .gr-wish-card {

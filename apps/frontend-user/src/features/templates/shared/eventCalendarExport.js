@@ -52,10 +52,12 @@ export function buildProgramCalendar(content, { english = false, now = Date.now(
     const title = (english ? row.titleEn : row.titleKm) || row.title;
     if (start === null || end === null || end <= start || !title?.trim()) { skipped++; continue; }
     // Only public, bounded event text. No URLs, guest details, QR or JSON blobs.
-    const location = content.venueName || content.venue?.name;
+    const location = (english ? row.locationEn : '') || row.location || content.venueName || content.venue?.name;
+    const description = (english ? row.descriptionEn : row.descriptionKm) || row.description;
     lines.push('BEGIN:VEVENT', `UID:${identity}-${hash(`${day.id}|${row.id}`)}@calendar.koupreng`, `DTSTAMP:${stamp(now)}`,
       `DTSTART:${stamp(start)}`, `DTEND:${stamp(end)}`, `SUMMARY:${escapeText(String(title).slice(0, 500))}`);
     if (location) lines.push(`LOCATION:${escapeText(String(location).slice(0, 1000))}`);
+    if (description) lines.push(`DESCRIPTION:${escapeText(String(description).slice(0, 5000))}`);
     lines.push('END:VEVENT'); exported++;
   }
   lines.push('END:VCALENDAR');

@@ -2,13 +2,13 @@ import { useUiCopy } from "@/shared/i18n/useUiCopy";
 import { feedback } from "@/shared/feedback/feedback";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-    PlusCircle,
-    RefreshCw,
-    Save,
-    Sparkles,
-    Utensils,
-    X,
-} from "lucide-react";
+    IoSaveOutline,
+    IoSparkles,
+    IoRefreshOutline,
+    IoCloseOutline,
+    IoRestaurantOutline,
+    IoAddCircleOutline,
+} from "react-icons/io5";
 import "./SeatingFloorPlan.css";
 import { useBackendMessages } from "@/shared/i18n/useBackendMessages";
 
@@ -583,7 +583,7 @@ export function SeatingFloorPlan({
                 <div className="sfp-toolbar">
                     <div className="sfp-toolbar__left">
                         <div className="sfp-toolbar__title">
-                            <Sparkles size={16} strokeWidth={1.75} style={{ color: "#b98b42" }} aria-hidden="true" />
+                            <IoSparkles style={{ color: "#b98b42" }} />
                             <span>{t('title')}</span>
                         </div>
                         {isDirty && (
@@ -655,7 +655,7 @@ export function SeatingFloorPlan({
 
                         {/* Table Density & Counter Badge */}
                         <div className="sfp-tables-counter-badge" title={t('tables')}>
-                            <Utensils size={16} strokeWidth={1.75} aria-hidden="true" />
+                            <IoRestaurantOutline />
                             <span>{tables.length} {t('tables')}</span>
                         </div>
 
@@ -680,7 +680,7 @@ export function SeatingFloorPlan({
                                     setShowAddModal(true);
                                 }}
                             >
-                                <PlusCircle size={18} strokeWidth={1.75} aria-hidden="true" />
+                                <IoAddCircleOutline style={{ fontSize: "1.15rem" }} />
                                 <span>{t('add')}</span>
                             </button>
                         )}
@@ -692,7 +692,7 @@ export function SeatingFloorPlan({
                             title={t('arrange')}
                             disabled={tables.length === 0}
                         >
-                            <RefreshCw size={16} strokeWidth={1.75} aria-hidden="true" />
+                            <IoRefreshOutline />
                             <span>{t('arrange')}</span>
                         </button>
 
@@ -702,7 +702,7 @@ export function SeatingFloorPlan({
                             onClick={handleSave}
                             disabled={saving || !isDirty || layout === null}
                         >
-                            <Save size={16} strokeWidth={1.75} aria-hidden="true" />
+                            <IoSaveOutline />
                             <span>{t(saving ? 'saving' : 'save')}</span>
                         </button>
                     </div>
@@ -752,7 +752,7 @@ export function SeatingFloorPlan({
                         <div className="sfp-add-modal-head">
                             <h4>{uiCopy("➕ បន្ថែមតុថ្មីលើប្លង់សាលការ", "➕ Add table to floor plan")}</h4>
                             <button type="button" className="sfp-detail-close" onClick={() => setShowAddModal(false)}>
-                                <X size={16} strokeWidth={1.75} aria-hidden="true" />
+                                <IoCloseOutline />
                             </button>
                         </div>
                         <form onSubmit={handleQuickAddTable} className="sfp-add-form">
@@ -887,7 +887,7 @@ export function SeatingFloorPlan({
                 {!readOnly && tables.length === 0 && (
                     <div className="sfp-canvas-empty">
                         <div className="sfp-canvas-empty__icon-wrap">
-                            <Utensils size={16} strokeWidth={1.75} aria-hidden="true" />
+                            <IoRestaurantOutline />
                         </div>
                         <h3>{uiCopy("ប្លង់សាលការទទេ", "Empty floor plan")}</h3>
                         <p>
@@ -901,7 +901,7 @@ export function SeatingFloorPlan({
                                 setShowAddModal(true);
                             }}
                         >
-                            <PlusCircle size={19} strokeWidth={1.75} aria-hidden="true" />
+                            <IoAddCircleOutline style={{ fontSize: "1.25rem" }} />
                             <span>{uiCopy("+ បន្ថែមតុដំបូងឥឡូវនេះ", "+ Add your first table")}</span>
                         </button>
                     </div>
@@ -1013,7 +1013,7 @@ export function SeatingFloorPlan({
                                 onClick={() => setSelectedTableId(null)}
                                 title={t('close')} aria-label={t('close')}
                             >
-                                <X size={16} strokeWidth={1.75} aria-hidden="true" />
+                                <IoCloseOutline />
                             </button>
                         </div>
 

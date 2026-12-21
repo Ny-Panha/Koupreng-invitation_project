@@ -32,7 +32,7 @@ describe("Unified Admin-to-User Template Ecosystem", () => {
     localStorage.clear();
   });
 
-  it("renders newly published featured and standard Creative Studio templates on homepage without hardcoded config", async () => {
+  it("renders newly published backend featured Creative Studio templates on homepage without hardcoded config", async () => {
     templateCatalogService.list.mockResolvedValue([
       {
         id: 901,
@@ -75,7 +75,7 @@ describe("Unified Admin-to-User Template Ecosystem", () => {
     );
 
     expect(await screen.findByText("Atelier Silk Ink 02")).toBeInTheDocument();
-    expect(screen.getByText("Standard Catalog Design")).toBeInTheDocument();
+    expect(screen.queryByText("Standard Catalog Design")).not.toBeInTheDocument();
   });
 
   it("renders newly published Creative Studio thumbnails in TemplateFirstPageStage without showing Preview unavailable", () => {
@@ -96,11 +96,5 @@ describe("Unified Admin-to-User Template Ecosystem", () => {
     expect(screen.queryByText(/Preview unavailable/i)).not.toBeInTheDocument();
     const img = screen.getByRole("img");
     expect(img).toHaveAttribute("src", "/creative-assets/essential-cover.webp");
-  });
-
-  it("shows the existing engagement poster from the local invitations directory", () => {
-    render(<TemplateFirstPageStage lang="en" template={{ code: "engagement-elegance", image: "/invitations/engagement-elegance/preview.svg" }} />);
-    expect(screen.queryByText(/Preview unavailable/i)).not.toBeInTheDocument();
-    expect(screen.getByRole("img")).toHaveAttribute("src", "/invitations/engagement-elegance/preview.svg");
   });
 });

@@ -2,7 +2,7 @@ import { useLanguageStore } from "@/stores/useLanguageStore";
 import { LOCAL_MESSAGES } from "@/shared/i18n/messagesDictionary";
 import { useEffect, useState } from "react";
 import { QRCode } from "react-qr-code";
-import { Check, ChevronDown, Copy, Download, Link2, Send, Ticket } from "lucide-react";
+import { Check, ChevronDown, Copy, Download, Link2, Send } from "lucide-react";
 import { Modal } from "@/shared/ui";
 import { guestService } from "@/features/guests/api/guestApi";
 import { buildShareMessage, copyText, guestInviteUrl, normalizeBackendGuest } from "../model/guestMappers";
@@ -18,7 +18,6 @@ export default function GuestQrModal({
   saving = false,
   backendInvitationId = null,
   onGuestSynced,
-  onOpenTicket,
   t,
 }) {
   const lang = useLanguageStore(state => state.lang);
@@ -198,15 +197,7 @@ export default function GuestQrModal({
         <div className="guest-share-qr-section">
           <div className="guest-share-qr-code" style={{ opacity: syncing ? 0.5 : 1 }}><QRCode id="guest-qr-svg" value={inviteUrl} size={156} /></div>
           <div className="guest-share-qr-details"><h3>{text("qrModalTitle", "QR Code សំបុត្រអញ្ជើញ")}</h3><p>{text("qrHelp", "រក្សាទុក QR Code ដើម្បីផ្ញើទៅភ្ញៀវ ឬដាក់លើសំបុត្រអញ្ជើញ។")}</p>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-              <button type="button" className="guest-button guest-button-secondary" disabled={syncing} onClick={handleDownloadQr}><Download size={16} aria-hidden="true" />{text("downloadQr", "ទាញយក QR")}</button>
-              {onOpenTicket && activeGuest.source === "backend" && (
-                <button type="button" className="guest-button guest-button-primary" disabled={syncing} onClick={() => onOpenTicket(activeGuest)}>
-                  <Ticket size={16} aria-hidden="true" />
-                  <span>{lang === "en" ? "Open Digital Ticket" : "បើកកាតអញ្ជើញឌីជីថល"}</span>
-                </button>
-              )}
-            </div>
+            <button type="button" className="guest-button guest-button-secondary" disabled={syncing} onClick={handleDownloadQr}><Download size={16} aria-hidden="true" />{text("downloadQr", "ទាញយក QR")}</button>
           </div>
         </div>
         <details className="guest-share-preview"><summary>{text("messagePreview", "មើលសារអញ្ជើញ")}<ChevronDown size={16} aria-hidden="true" /></summary><p>{shareMessageText}</p></details>

@@ -68,7 +68,7 @@ describe("Koupreng V3 UI Primitives & Features", () => {
     expect(screen.getByText(/Wedding Day/)).toBeInTheDocument();
     expect(screen.getByText("07:30 – 08:30")).toBeInTheDocument();
     expect(screen.getByText("Gift Procession")).toBeInTheDocument();
-    expect(screen.queryByText("Bride Residence")).not.toBeInTheDocument();
+    expect(screen.getByText("Bride Residence")).toBeInTheDocument();
   });
 
   it("renders ProfilePhotoEditorModal with zoom, rotation, size controls, and Escape close", () => {

@@ -1,4 +1,3 @@
-import FormField from "@/shared/ui/FormField";
 import { eventFields } from "./eventFields";
 import { getEventExamples } from "@/shared/utils/eventPlaceholders";
 
@@ -9,18 +8,19 @@ export default function EventFields({ form, setForm, type, en, errors = {}, onBl
 
   const field = ([key, kh, english, inputType = "text", required = true]) => {
     const errorId = `event-${key}-error`;
-    const isRequired = required && (!draft || key === "title");
+    const describedBy = errors[key] ? errorId : undefined;
     const examplePlaceholder = examples[key] || (inputType === "url" ? "https://maps.app.goo.gl/…" : undefined);
 
     return (
-      <FormField key={key} required={isRequired} error={errors[key]} descriptionId={errorId}
-        helperText={inputType === "time" ? (en ? "Cambodia time (ICT)" : "ម៉ោងនៅកម្ពុជា (ICT)") : undefined}
-        label={en ? english : kh} htmlFor={`event-${key}`}>
-        <input id={`event-${key}`} name={key} type={inputType} lang={en ? "en" : "km"} maxLength={key === "venueAddress" ? 1000 : 255}
+      <label key={key} htmlFor={`event-${key}`}>
+        <span>{en ? english : kh}</span>
+        <input id={`event-${key}`} name={key} type={inputType} required={required && (!draft || key === "title")} maxLength={key === "venueAddress" ? 1000 : 255}
           placeholder={examplePlaceholder}
           disabled={disabled}
+          aria-invalid={errors[key] ? true : undefined} aria-describedby={describedBy}
           value={form[key] || ""} onBlur={() => onBlur?.(key)} onChange={e => setForm(current => ({ ...current, [key]: e.target.value }))} />
-      </FormField>
+        {errors[key] && <span className="workspace-field-error" id={errorId}>{errors[key]}</span>}
+      </label>
     );
   };
   if (!grouped) return <div className={`event-wizard-grid event-fields-${String(type || "OTHER").toLowerCase()}`}>{fields.map(field)}</div>;

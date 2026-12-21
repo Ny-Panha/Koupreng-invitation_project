@@ -1,42 +1,37 @@
 .k-modal-portal {
   position: relative;
-  z-index: var(--ui-z-modal, var(--z-modal-layer, 300));
-}
-
-.k-modal-backdrop--nested,
-.k-modal-portal--nested {
-  z-index: var(--ui-z-modal-nested, 340);
+  z-index: var(--z-modal-layer, 12000);
 }
 
 .k-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: var(--ui-z-modal, var(--z-modal, 300));
-  background: var(--ui-theme-scrim, rgba(15, 23, 42, 0.54));
+  z-index: var(--z-modal, 2000);
+  background: var(--brand-overlay, rgba(15, 23, 42, 0.45));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
   overflow-y: auto;
-  overscroll-behavior: contain;
   animation: k-fade-in var(--ui-duration-overlay, 200ms) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
 
 .k-modal-container {
   background: var(--ui-theme-surface, var(--brand-surface, #ffffff));
   border: 1px solid var(--ui-theme-border, var(--brand-border, #e7e7ee));
-  border-radius: var(--ui-radius-card, 16px);
-  box-shadow: var(--ui-theme-shadow-elevated, var(--shadow-xl, 0 24px 60px rgba(15, 23, 42, 0.18)));
+  border-radius: var(--radius-xl, 20px);
+  box-shadow: var(--ui-theme-shadow-elevated, var(--shadow-xl, 0 24px 60px rgba(15, 23, 42, 0.14)));
   color: var(--ui-theme-ink, var(--brand-text, #1e293b));
   width: 100%;
   max-height: 90vh;
-  max-height: min(90dvh, calc(100dvh - max(1.25rem, env(safe-area-inset-top)) - max(1.25rem, env(safe-area-inset-bottom))));
+  max-height: min(90dvh, calc(100dvh - max(1rem, env(safe-area-inset-top)) - max(1rem, env(safe-area-inset-bottom))));
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  contain: layout style;
   animation: k-slide-up var(--ui-duration-overlay, 200ms) var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
-  line-height: 1.65;
+  line-height: var(--leading-relaxed, 1.65);
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -51,67 +46,57 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--ui-space-3, 10px);
-  padding: 0.9375rem 1.125rem;
+  gap: var(--ui-space-3, 12px);
+  padding: 1.25rem 1.5rem;
   border-bottom: 1px solid var(--ui-theme-border, var(--brand-border, #e7e7ee));
 }
 
 .k-modal-title {
   font-family: var(--font-sans);
-  font-size: var(--ui-text-section-title, 1.125rem);
+  font-size: var(--text-xl, 1.25rem);
   font-weight: var(--weight-bold, 700);
   color: var(--ui-theme-ink, var(--brand-text, #1e293b));
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 .k-modal-subtitle {
-  font-size: var(--ui-text-label, 0.8125rem);
+  font-size: var(--text-sm, 0.875rem);
   color: var(--ui-theme-muted, var(--ui-muted, var(--brand-text-muted, #526071)));
-  margin-top: 0.2rem;
+  margin-top: 0.25rem;
 }
 
 .k-modal-close-btn {
-  position: relative;
   background: transparent;
   border: none;
-  color: var(--ui-theme-muted, var(--ui-muted, var(--brand-text-muted, #526071)));
+  color: var(--ui-muted, var(--brand-text-muted, #526071));
   padding: 0.375rem;
   border-radius: var(--radius-pill, 999px);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.15rem;
-  min-width: 36px;
-  min-height: 36px;
+  font-size: 1.25rem;
+  min-width: var(--ui-control-min-height, 44px);
+  min-height: var(--ui-control-min-height, 44px);
   flex-shrink: 0;
   transition: background-color 150ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), color 150ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1)), transform 120ms var(--ui-ease-out, cubic-bezier(0.23, 1, 0.32, 1));
 }
-@media (pointer: coarse) {
-  .k-modal-close-btn::after {
-    content: "";
-    position: absolute;
-    inset: -4px;
-    min-width: 44px;
-    min-height: 44px;
-  }
-}
 
 .k-modal-header-text { min-width: 0; }
-.k-modal-close-btn:focus-visible { outline: 2.5px solid var(--ui-theme-focus, #0f766e); outline-offset: 2px; }
+.k-modal-close-btn:focus-visible { outline: 3px solid var(--ui-focus, #0f766e); outline-offset: 2px; }
 
 .k-modal-close-btn:disabled { cursor: not-allowed; opacity: .55; }
 
 .k-modal-close-btn:not(:disabled):hover {
-  background: var(--ui-theme-hover, var(--brand-surface-2, #f8f8fd));
-  color: var(--ui-theme-ink, var(--brand-text, #1e293b));
+  background: var(--brand-surface-2, #f8f8fd);
+  color: var(--brand-text, #1e293b);
 }
 .k-modal-close-btn:not(:disabled):active {
   transform: scale(0.94);
 }
 
 .k-modal-body {
-  padding: 1rem 1.125rem;
+  padding: 1.5rem;
   overflow-y: auto;
   flex: 1;
   min-height: 0;
@@ -123,38 +108,10 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.625rem;
-  padding: 0.8125rem 1.125rem max(0.8125rem, env(safe-area-inset-bottom, 0px));
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
   border-top: 1px solid var(--ui-theme-border, var(--brand-border, #e7e7ee));
   background: var(--ui-theme-subtle, var(--brand-surface-2, #f8f8fd));
-}
-
-@media (max-width: 600px) {
-  .k-modal-backdrop:not(.event-navigation-backdrop) {
-    align-items: flex-end;
-    padding: env(safe-area-inset-top, 0px) 0 var(--ui-keyboard-offset, 0px);
-  }
-  .k-modal-backdrop:not(.event-navigation-backdrop) .k-modal-container {
-    position: relative;
-    border-radius: 18px 18px 0 0;
-    border-inline: 0;
-    border-bottom: 0;
-    max-width: 100%;
-    max-height: min(90dvh, calc(100dvh - var(--ui-keyboard-offset, 0px) - env(safe-area-inset-top, 0px) - 8px));
-  }
-  .k-modal-backdrop:not(.event-navigation-backdrop) .k-modal-container::before {
-    content: "";
-    display: block;
-    width: 34px;
-    height: 4px;
-    margin: 7px auto 0;
-    border-radius: 99px;
-    background: color-mix(in srgb, var(--ui-theme-border-strong, #8e7b62) 55%, transparent);
-    flex-shrink: 0;
-  }
-  .k-modal-header { padding: 0.75rem 1rem 0.875rem; }
-  .k-modal-body { padding: 0.875rem 1rem; }
-  .k-modal-footer { padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom, 0px)); }
 }
 
 @keyframes k-fade-in {

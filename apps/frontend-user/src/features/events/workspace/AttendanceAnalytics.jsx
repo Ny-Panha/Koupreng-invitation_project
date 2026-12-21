@@ -64,7 +64,7 @@ export default function AttendanceAnalytics() {
       {rangeError && <p id="analytics-range-error" role="alert" className="analytics-range-error">{rangeError}</p>}
       <p>{copy('១–៣៦៦ ថ្ងៃ រាប់បញ្ចូលថ្ងៃទាំងពីរ · ម៉ោងកម្ពុជា (UTC+07)', '1–366 days, inclusive · Cambodia time (UTC+07)')}</p>
     </form>
-    {state.loading && (!data ? <PageSkeleton layout="analytics" label={copy('កំពុងផ្ទុកទិន្នន័យ…', 'Loading attendance facts…')} /> : <LoadingRegion label={copy('កំពុងធ្វើបច្ចុប្បន្នភាព…', 'Refreshing…')} />)}
+    {state.loading && (!data ? <PageSkeleton layout="chart" label={copy('កំពុងផ្ទុកទិន្នន័យ…', 'Loading attendance facts…')} /> : <LoadingRegion label={copy('កំពុងធ្វើបច្ចុប្បន្នភាព…', 'Refreshing…')} />)}
     {state.error && <AccessFailureState error={state.failure || state.error} feature="ADVANCED_ANALYTICS" permission="VIEW_REPORTS" onRetry={() => setRetry(value => value + 1)} />}
     {data && <>
       <section className="workspace-section"><h2>{copy('ស្ថានភាពបច្ចុប្បន្នទាំងកម្មវិធី', 'Current event totals')}</h2><p>{copy('កាលបរិច្ឆេទទាំងអស់', 'All dates')}</p>

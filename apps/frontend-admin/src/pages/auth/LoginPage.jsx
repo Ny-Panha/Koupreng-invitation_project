@@ -212,15 +212,22 @@ export default function LoginPage() {
         </svg>
 
         <div className="admin-login-showcase-inner">
+          <a
+            href={USER_APP_URL}
+            className="admin-login-showcase-mark"
+            aria-label={isKm ? "គូព្រេង · ទំព័រដើម" : "Koupreng · Home"}
+          >
+            <BrandLogo variant="auth" priority decorative />
+          </a>
           <AdminLoginScene isKm={isKm} />
         </div>
       </aside>
 
       <section className="admin-login-workspace" aria-labelledby="admin-login-title">
         <div className="admin-login-topbar">
-          <a href={USER_APP_URL} className="admin-login-home-link">
-            <ArrowLeft size={16} aria-hidden="true" />
-            <span>{isKm ? "ត្រឡប់ទៅទំព័រដើម" : "Back to home"}</span>
+          <a href={USER_APP_URL} className="admin-login-mobile-brand" aria-label={isKm ? "គូព្រេង · ទំព័រដើម" : "Koupreng · Home"}>
+            <BrandLogo variant="icon" priority decorative />
+            <span>Koupreng</span>
           </a>
 
           <div className="admin-login-language" role="group" aria-label={isKm ? "ជ្រើសរើសភាសា" : "Language selection"}>
@@ -234,13 +241,6 @@ export default function LoginPage() {
         </div>
 
         <div className="admin-login-panel">
-          <a
-            href={USER_APP_URL}
-            className="admin-login-brand"
-            aria-label={isKm ? "គូព្រេង · ទំព័រដើម" : "Koupreng · Home"}
-          >
-            <BrandLogo variant="auth" priority decorative />
-          </a>
           <header className="admin-login-header">
             <p className="admin-login-badge">
               <ShieldCheck size={14} aria-hidden="true" />

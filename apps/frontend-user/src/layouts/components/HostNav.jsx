@@ -20,8 +20,6 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useBackendMessages } from "../../shared/i18n/useBackendMessages";
 import { useLanguageStore } from "../../stores/useLanguageStore";
 import BrandLogo from "@/shared/branding/BrandLogo";
-import HostCommandPalette from "./HostCommandPalette";
-import { Search as CommandSearch } from "lucide-react";
 import DisplayPreferences from '@/shared/preferences/DisplayPreferences';
 import "./HostNav.css";
 
@@ -75,7 +73,7 @@ function toAppRelativeUploadUrl(value) {
   return value;
 }
 
-export default function HostNav({ eventWorkspace = false, eventTitleRef }) {
+export default function HostNav() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -86,17 +84,6 @@ export default function HostNav({ eventWorkspace = false, eventTitleRef }) {
   const mobileNavRef = useRef(null);
   const mobileDialogRef = useRef(null);
   const hamburgerRef = useRef(null);
-  const [commandOpen, setCommandOpen] = useState(false);
-  useEffect(() => {
-    const onShortcut = event => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !event.defaultPrevented && !document.querySelector('dialog[open]')) {
-        event.preventDefault();
-        setCommandOpen(current => !current);
-      }
-    };
-    document.addEventListener('keydown', onShortcut);
-    return () => document.removeEventListener('keydown', onShortcut);
-  }, []);
   const location = useLocation();
   const navigate = useNavigate();
   const { logout, user } = useAuth();
@@ -222,7 +209,7 @@ export default function HostNav({ eventWorkspace = false, eventTitleRef }) {
   ];
 
   const isActive = useCallback((path) => {
-    if (path === "/app/events") return location.pathname === path;
+    if (path === "/app/events") return location.pathname === path || /^\/app\/events\/\d+(?:\/|$)/.test(location.pathname);
     return location.pathname === path || location.pathname.startsWith(`${path}/`);
   }, [location.pathname]);
 
@@ -283,19 +270,20 @@ export default function HostNav({ eventWorkspace = false, eventTitleRef }) {
   return (
     <MotionConfig reducedMotion="user">
       <div className={`host-header-wrapper${scrolled ? " is-scrolled" : ""}`}>
-        <header className={`host-header-container${eventWorkspace ? " host-header-container--event" : ""}`}>
+        <header className="host-header-container">
           <Link
             to="/"
             className="host-logo-box"
             aria-label={language === "en" ? "Koupreng · Home" : "គូព្រេង · ទំព័រដើម"}
           >
-            <BrandLogo variant="compact" priority decorative responsiveIcon={eventWorkspace} />
+            <BrandLogo variant="compact" priority decorative />
             <span className="host-logo-tip" role="tooltip">
               {language === "en" ? "Home" : "ទំព័រដើម"}
             </span>
           </Link>
 
-          {eventWorkspace ? <div ref={eventTitleRef} className="host-event-context" /> : <nav
+          {/* Desktop Navigation Links */}
+          <nav
             className="host-nav-links"
             aria-label={language === "en" ? "Main navigation" : "ម៉ឺនុយចម្បង"}
           >
@@ -322,15 +310,11 @@ export default function HostNav({ eventWorkspace = false, eventTitleRef }) {
                 </span>
               );
             })}
-          </nav>}
+          </nav>
 
           <div className="host-user-actions">
-            <button type="button" className="host-command-trigger" aria-haspopup="dialog"
-              aria-keyshortcuts="Control+K Meta+K" aria-label={language === 'en' ? 'Find a page or event' : 'ស្វែងរកទំព័រ និងកម្មវិធី'}
-              onClick={() => setCommandOpen(true)}><CommandSearch size={18} aria-hidden="true" /></button>
             <Link to="/app/notifications" className="host-notification-link" aria-label={getNavLabel('notifications')} title={getNavLabel('notifications')}><Bell size={20} strokeWidth={1.7} aria-hidden="true" /></Link>
             <DisplayPreferences compact />
-            {commandOpen && <HostCommandPalette onClose={() => setCommandOpen(false)} />}
 
             {/* Profile Menu Trigger */}
             <div className="host-profile-selector" ref={profileRef} onKeyDown={handleProfileKeyDown}>
@@ -401,7 +385,7 @@ export default function HostNav({ eventWorkspace = false, eventTitleRef }) {
                   </Link>
 
                   <Link
-                    to="/app/events?module=reports"
+                    to="/dashboard/reports"
                     className="host-profile-menu-item"
                     onClick={() => setProfileOpen(false)}
                     role="menuitem"
@@ -456,7 +440,7 @@ export default function HostNav({ eventWorkspace = false, eventTitleRef }) {
             </div>
 
             {/* Hamburger Button (Mobile) */}
-            {!eventWorkspace && <button
+            <button
               type="button"
               className={`host-hamburger-btn${mobileMenuOpen ? " open" : ""}`}
               ref={hamburgerRef}
@@ -468,12 +452,12 @@ export default function HostNav({ eventWorkspace = false, eventTitleRef }) {
               <span aria-hidden="true"></span>
               <span aria-hidden="true"></span>
               <span aria-hidden="true"></span>
-            </button>}
+            </button>
           </div>
         </header>
       </div>
 
-      {!eventWorkspace && <dialog ref={mobileDialogRef} className="host-navigation-dialog"
+      <dialog ref={mobileDialogRef} className="host-navigation-dialog"
         aria-label={language === "en" ? "Main menu" : "ម៉ឺនុយចម្បង"}
         onCancel={event => { event.preventDefault(); closeMobileMenu(); hamburgerRef.current?.focus(); }}
         onClick={event => { if (event.target === event.currentTarget) { closeMobileMenu(); hamburgerRef.current?.focus(); } }}>
@@ -510,8 +494,6 @@ export default function HostNav({ eventWorkspace = false, eventTitleRef }) {
             <X size={20} aria-hidden="true" />
           </button>
         </div>
-
-        <div className="host-mobile-preferences"><DisplayPreferences compact language={false} /></div>
 
         {dynamicNavItems.map((item) => {
           const ItemIcon = item.Icon;
@@ -553,9 +535,9 @@ export default function HostNav({ eventWorkspace = false, eventTitleRef }) {
         </Link>
 
         <Link
-          to="/app/events?module=reports"
-          className={`host-mobile-menu-item${isActive("/app/events?module=reports") ? " active" : ""}`}
-          aria-current={isActive("/app/events?module=reports") ? "page" : undefined}
+          to="/dashboard/reports"
+          className={`host-mobile-menu-item${isActive("/dashboard/reports") ? " active" : ""}`}
+          aria-current={isActive("/dashboard/reports") ? "page" : undefined}
           onClick={closeMobileMenu}
         >
           <span className="menu-icon"><BarChart3 aria-hidden="true" /></span>
@@ -603,7 +585,7 @@ export default function HostNav({ eventWorkspace = false, eventTitleRef }) {
           <span>{navText("logout") || (language === "en" ? "Sign Out" : "ចាកចេញ")}</span>
         </button>
       </nav>
-      </dialog>}
+      </dialog>
     </MotionConfig>
   );
 }

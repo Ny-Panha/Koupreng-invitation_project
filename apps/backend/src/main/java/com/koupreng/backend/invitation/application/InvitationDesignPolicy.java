@@ -48,7 +48,7 @@ public class InvitationDesignPolicy {
                 localizedText(group.path("label"), 300);
             }
         }
-        String result = next.toString(); if (result.length() > 100000) throw invalid();
+        String result = next.toString(); if (result.length() > 50000) throw invalid();
         return !before.has("coupleMonogram") && !before.has("illustratedMap") && !next.has("coupleMonogram") && !next.has("illustratedMap") ? request.getContentJson() : result;
     }
 

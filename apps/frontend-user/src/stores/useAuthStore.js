@@ -6,7 +6,6 @@ import {
   writeStoredAuth,
   isCookieAuthStorage,
 } from "../shared/storage/authStorage";
-import { clearUserPrivateLocalData } from "../shared/pwa/clearUserPrivateData";
 
 /**
  * useAuthStore — Zustand store for authentication state.
@@ -47,16 +46,6 @@ if (storedAuth && !initialAuth && !cookieAuth) {
 
 let sessionGeneration = 0;
 let bootstrapRequest = null;
-const cookieLogoutKey = "koupreng.auth.cookieLogoutPending";
-const cookieLogoutPending = () => {
-  try { return localStorage.getItem(cookieLogoutKey) === "1"; } catch { return false; }
-};
-function setCookieLogoutPending(pending) {
-  try {
-    if (pending) localStorage.setItem(cookieLogoutKey, "1");
-    else localStorage.removeItem(cookieLogoutKey);
-  } catch { /* Browser storage can be restricted. */ }
-}
 const validUser = (user) => user && typeof user === "object" && !Array.isArray(user)
   && user.id != null && typeof user.role === "string" && user.role.length > 0;
 
@@ -70,17 +59,6 @@ export const useAuthStore = create((set, get) => ({
   initializeSession: (force = false) => {
     if (!cookieAuth) return Promise.resolve();
     if (bootstrapRequest && !force) return bootstrapRequest;
-    if (cookieLogoutPending()) {
-      if (bootstrapRequest) return bootstrapRequest;
-      set({ user: null, accessToken: null, isAuthenticated: false, authStatus: "anonymous", sessionError: "" });
-      if (navigator.onLine === false) return Promise.resolve();
-      const request = authService.logout({ suppressAuthRedirect: true })
-        .then(() => setCookieLogoutPending(false))
-        .catch((error) => { if (error?.status === 401) setCookieLogoutPending(false); })
-        .finally(() => { if (bootstrapRequest === request) bootstrapRequest = null; });
-      bootstrapRequest = request;
-      return request;
-    }
     if (!force && get().authStatus !== "checking") return Promise.resolve();
     const generation = ++sessionGeneration;
     set({ authStatus: "checking", sessionError: "", isAuthenticated: false });
@@ -88,9 +66,6 @@ export const useAuthStore = create((set, get) => ({
       .then((user) => {
         if (generation !== sessionGeneration) return;
         if (!validUser(user)) throw new Error("Invalid session response");
-        if (get().user?.id != null && String(get().user.id) !== String(user.id)) {
-          clearUserPrivateLocalData().catch(() => {});
-        }
         writeStoredAuth({ user });
         set({ user, accessToken: null, isAuthenticated: true, authStatus: "authenticated", sessionError: "" });
       })
@@ -98,7 +73,6 @@ export const useAuthStore = create((set, get) => ({
         if (generation !== sessionGeneration) return;
         clearStoredAuth();
         const expired = [401, 403].includes(error?.status);
-        if (expired) clearUserPrivateLocalData().catch(() => {});
         set({ user: null, accessToken: null, isAuthenticated: false,
           authStatus: expired ? "anonymous" : "error",
           sessionError: expired ? "" : "Could not verify your session. Please try again." });
@@ -108,28 +82,9 @@ export const useAuthStore = create((set, get) => ({
     return request;
   },
 
-  syncSharedSession: () => {
-    if (cookieAuth) return;
-    const stored = readStoredAuth();
-    const next = validUser(stored?.user) && !isTokenExpired(stored?.accessToken) ? stored : null;
-    const previous = get().user?.id;
-    if (previous != null && String(previous) !== String(next?.user?.id)) {
-      clearUserPrivateLocalData().catch(() => {});
-    }
-    sessionGeneration += 1;
-    set({ user: next?.user || null, accessToken: next?.accessToken || null, isAuthenticated: Boolean(next),
-      authStatus: next ? "authenticated" : "anonymous", sessionError: "" });
-  },
-
   login: (authData) => {
     if (!validUser(authData?.user)) throw new Error("Invalid authentication response");
-    const prevUserId = get().user?.id;
-    const nextUserId = authData.user?.id;
-    if (prevUserId && nextUserId && String(prevUserId) !== String(nextUserId)) {
-      clearUserPrivateLocalData().catch(() => {});
-    }
     sessionGeneration += 1;
-    if (cookieAuth) setCookieLogoutPending(false);
     const nextState = {
       accessToken: cookieAuth ? null : authData.accessToken,
       tokenType: authData.tokenType || "Bearer",
@@ -157,7 +112,7 @@ export const useAuthStore = create((set, get) => ({
     const userId = get().user?.id;
     sessionGeneration += 1;
     clearStoredAuth();
-    clearUserPrivateLocalData().catch(() => {});
+    localStorage.removeItem("koupreng.host.activeEventId");
     set({ user: null, accessToken: null, isAuthenticated: false, authStatus: "anonymous", sessionError: "" });
     if (broadcast && userId != null) localStorage.setItem("koupreng.auth.logout", JSON.stringify({ userId, at: Date.now() }));
   },
@@ -165,13 +120,11 @@ export const useAuthStore = create((set, get) => ({
   logout: async () => {
     const accessToken = get().accessToken;
     const userId = get().user?.id;
-    if (cookieAuth) setCookieLogoutPending(true);
     get().invalidateSession();
     localStorage.setItem("koupreng.auth.logout", JSON.stringify({ userId, at: Date.now() }));
     try {
       await authService.logout({ suppressAuthRedirect: true,
         ...(accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : {}) });
-      if (cookieAuth) setCookieLogoutPending(false);
     } catch {
       // Ignore network/logout errors; clear the local session regardless.
     }

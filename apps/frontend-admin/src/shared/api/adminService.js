@@ -74,9 +74,6 @@ export const adminService = {
   systemLogs: () => api.get("/v1/admin/system-logs").then(unwrap),
 
   payments: () => api.get("/v1/admin/payments").then(unwrap),
-  paymentProviderHealth: () => api.get("/v1/admin/payments/providers/health").then(unwrapApiData),
-  paymentWebhookDeliveries: () => api.get("/v1/admin/payments/webhooks/deliveries").then(unwrapApiData),
-  paymentReconciliationQueue: () => api.get("/v1/admin/payments/reconciliation", { params: { page: 0, size: 20 } }).then(unwrapApiData),
   payment: (orderCode) => api.get(`/v1/admin/payments/${encodeURIComponent(orderCode)}`).then(unwrap),
   paymentEvidence: (orderCode) =>
     api.get(`/v1/admin/payments/${encodeURIComponent(orderCode)}/evidence`).then(unwrap),

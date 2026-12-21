@@ -1,8 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { readAuth, writeAuth, clearAuth, clearAdminSessionCopy } from "../../shared/utils";
+import { readAuth, writeAuth, clearAuth } from "../../shared/utils";
 import { authService } from "../../shared/api";
-import { clearAdminPrivateLocalData } from "../../shared/pwa/clearAdminPrivateData";
 
 const AuthContext = createContext(null);
 
@@ -16,7 +15,6 @@ export function AuthProvider({ children }) {
     useEffect(() => {
         const handleStorage = (event) => {
             if (event.key === "koupreng.admin.auth") {
-                clearAdminSessionCopy();
                 refreshSession();
             }
         };
@@ -32,19 +30,11 @@ export function AuthProvider({ children }) {
         };
     }, [refreshSession]);
 
-    useEffect(() => {
-        if (!auth) clearAdminPrivateLocalData().catch(() => {});
-    }, [auth]);
-
     const login = useCallback(async (identifier, password) => {
         const res = await authService.login(identifier, password);
         const role = res?.user?.role;
         if (role !== "ADMIN") {
             throw new Error("គណនីនេះមិនមែនជា Admin ទេ។ សូមប្រើគណនី Admin ដើម្បីចូល។");
-        }
-        const prevId = readAuth()?.user?.id;
-        if (prevId && res?.user?.id && String(prevId) !== String(res.user.id)) {
-            clearAdminPrivateLocalData().catch(() => {});
         }
         const session = {
             accessToken: res.accessToken,
@@ -58,12 +48,10 @@ export function AuthProvider({ children }) {
     }, []);
 
     const logout = useCallback(async () => {
-        const token = readAuth()?.accessToken;
         clearAuth();
         setAuth(null);
-        clearAdminPrivateLocalData().catch(() => {});
         try {
-            await authService.logout(token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
+            await authService.logout();
         } catch {
             // ignore network/logout errors
         }

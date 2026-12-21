@@ -50,7 +50,7 @@ public class CloudinaryStorageService implements StorageService {
     @Override
     public StorageUploadResult upload(MultipartFile file, MediaType mediaType, Long invitationId) {
         validateConfigured();
-        boolean privateAsset = mediaType == MediaType.PRE_WEDDING_VIDEO || mediaType == MediaType.MEMORY_IMAGE;
+        boolean privateAsset = mediaType == MediaType.PRE_WEDDING_VIDEO;
         String resourceType = resourceType(mediaType);
         String timestamp = String.valueOf(Instant.now().getEpochSecond());
         String publicId = "%s/invitations/%d/%s/%s".formatted(
@@ -59,7 +59,7 @@ public class CloudinaryStorageService implements StorageService {
                 mediaType.name().toLowerCase(Locale.ROOT),
                 UUID.randomUUID()
         );
-        String signature = sha256("public_id=%s&timestamp=%s%s".formatted(publicId, timestamp, properties.getApiSecret()));
+        String signature = sha1("public_id=%s&timestamp=%s%s".formatted(publicId, timestamp, properties.getApiSecret()));
         String boundary = "----KouprengBoundary" + UUID.randomUUID().toString().replace("-", "");
 
         HttpRequest request;
@@ -107,8 +107,8 @@ public class CloudinaryStorageService implements StorageService {
         validateConfigured();
         String resourceType = resourceType(mediaType);
         String timestamp = String.valueOf(Instant.now().getEpochSecond());
-        boolean privateAsset = mediaType == MediaType.PRE_WEDDING_VIDEO || mediaType == MediaType.MEMORY_IMAGE;
-        String signature = sha256("public_id=%s&timestamp=%s%s%s".formatted(publicId, timestamp,
+        boolean privateAsset = mediaType == MediaType.PRE_WEDDING_VIDEO;
+        String signature = sha1("public_id=%s&timestamp=%s%s%s".formatted(publicId, timestamp,
                 privateAsset ? "&type=authenticated" : "", properties.getApiSecret()));
         String boundary = "----KouprengBoundary" + UUID.randomUUID().toString().replace("-", "");
 
@@ -144,7 +144,7 @@ public class CloudinaryStorageService implements StorageService {
     public org.springframework.core.io.Resource readPrivate(String publicId, String mimeType) {
         validateConfigured();
         if (publicId == null || publicId.length() > 255 || !publicId.startsWith(trimSlashes(properties.getFolder()) + "/invitations/")
-                || (!publicId.contains("/pre_wedding_video/") && !publicId.contains("/memory_image/")))
+                || !publicId.contains("/pre_wedding_video/"))
             throw new ApiException(HttpStatus.NOT_FOUND, "Media file not found");
         HttpRequest request = HttpRequest.newBuilder(privateDownloadUri(publicId, mimeType, Instant.now().getEpochSecond()))
                 .timeout(REQUEST_TIMEOUT).GET().build();
@@ -178,7 +178,7 @@ public class CloudinaryStorageService implements StorageService {
         parameters.put("type", "authenticated");
         String signed = parameters.entrySet().stream().map(entry -> entry.getKey() + "=" + entry.getValue())
                 .collect(java.util.stream.Collectors.joining("&"));
-        parameters.put("signature", sha256(signed + properties.getApiSecret()));
+        parameters.put("signature", sha1(signed + properties.getApiSecret()));
         parameters.put("api_key", properties.getApiKey());
         String query = parameters.entrySet().stream().map(entry -> entry.getKey() + "=" + java.net.URLEncoder.encode(entry.getValue(), StandardCharsets.UTF_8))
                 .collect(java.util.stream.Collectors.joining("&"));
@@ -244,9 +244,9 @@ public class CloudinaryStorageService implements StorageService {
         return mediaType == MediaType.VIDEO || mediaType == MediaType.PRE_WEDDING_VIDEO || mediaType == MediaType.BACKGROUND_MUSIC ? "video" : "image";
     }
 
-    private String sha256(String value) {
+    private String sha1(String value) {
         try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            MessageDigest digest = MessageDigest.getInstance("SHA-1");
             byte[] hash = digest.digest(value.getBytes(StandardCharsets.UTF_8));
             StringBuilder builder = new StringBuilder(hash.length * 2);
             for (byte b : hash) {

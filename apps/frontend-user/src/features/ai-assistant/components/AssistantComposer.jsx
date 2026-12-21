@@ -2,22 +2,22 @@ import { useLanguageStore } from "@/stores/useLanguageStore";
 import { FormField, LoadingButton } from "@/shared/ui";
 import { EVENT_TYPES } from "@/features/events/onboarding/eventFields";
 import {
-  Clock,
-  FileText,
-  Heart,
-  Languages,
-  PencilLine,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+  IoCreateOutline,
+  IoDocumentTextOutline,
+  IoHeartOutline,
+  IoLanguageOutline,
+  IoShieldCheckmarkOutline,
+  IoSparklesOutline,
+  IoTimeOutline,
+} from "react-icons/io5";
 import { AI_ACTIONS, LANGUAGE_OPTIONS, TONE_OPTIONS } from "../model/aiAssistantConstants";
 
 const ACTION_ICONS = {
-  copy: PencilLine,
-  story: Heart,
-  formalText: FileText,
-  translate: Languages,
-  timeline: Clock,
+  copy: IoCreateOutline,
+  story: IoHeartOutline,
+  formalText: IoDocumentTextOutline,
+  translate: IoLanguageOutline,
+  timeline: IoTimeOutline,
 };
 
 export default function AssistantComposer({
@@ -33,7 +33,7 @@ export default function AssistantComposer({
       <FormField label={copy("ជំនួយការសរសេរ", "Writing task")} required>
         <div className="pe-ai-actions">
           {AI_ACTIONS.map((act) => {
-            const ActionIcon = ACTION_ICONS[act.value] || PencilLine;
+            const ActionIcon = ACTION_ICONS[act.value] || IoCreateOutline;
             return (
               <button
                 key={act.value}
@@ -159,7 +159,7 @@ export default function AssistantComposer({
       </FormField>
 
       <div className="pe-ai-privacy-notice" role="note">
-        <ShieldCheck size={16} strokeWidth={1.75} aria-hidden="true" />
+        <IoShieldCheckmarkOutline aria-hidden="true" />
         <span>
           {copy(
             "សូមកុំបញ្ចូលលេខទូរស័ព្ទភ្ញៀវ អាសយដ្ឋានឯកជន ឬព័ត៌មានរសើប។ ប្រសិនបើសេវា AI មិនមានទេ Koupreng នឹងបង្កើតពុម្ពអត្ថបទជំនួយក្នុងមូលដ្ឋានដោយគ្មានការចំណាយបន្ថែម។",
@@ -169,7 +169,7 @@ export default function AssistantComposer({
       </div>
 
       <LoadingButton type="submit" isLoading={loading} className="pe-primary-btn pe-ai-generate">
-        <Sparkles size={16} strokeWidth={1.75} aria-hidden="true" />
+        <IoSparklesOutline aria-hidden="true" />
         <span>{copy("រៀបចំអត្ថបទ", "Generate content")}</span>
       </LoadingButton>
     </form>

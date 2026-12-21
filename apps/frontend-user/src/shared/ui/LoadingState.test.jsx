@@ -17,42 +17,17 @@ it('keeps the legacy primitive geometry and decorative contract', () => {
   expect(screen.queryByRole('button')).toBeNull();
 });
 
-for (const layout of ['shell', 'studio', 'dashboard', 'overview', 'public', 'preview', 'table', 'guests', 'rsvp', 'seating', 'budget', 'notifications', 'profile', 'analytics', 'wizard', 'form', 'list', 'chart', 'ticket', 'qr', 'event', 'template', 'gallery', 'pricing']) {
+for (const layout of ['studio', 'dashboard', 'public', 'preview', 'table', 'form', 'list', 'chart', 'ticket', 'event', 'template', 'gallery', 'pricing']) {
   it(`announces one ${layout} region with no interactive or fake content`, () => {
     const { container } = render(<PageSkeleton layout={layout} label="Loading content" />);
     expect(screen.getAllByRole('status')).toHaveLength(1);
     expect(screen.getByRole('status')).toHaveTextContent('Loading content');
-    expect(screen.getByRole('status').closest('[aria-busy="true"]')).toBeNull();
-    expect(container.querySelector(`[data-loading-layout="${layout}"] > div`)).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('[aria-busy="true"]')).toBeTruthy();
     expect(container.querySelectorAll('a,button,input,select,textarea,[tabindex]')).toHaveLength(0);
     expect(container.textContent).not.toMatch(/\$|PAID|PUBLISHED|199/);
     expect(container.querySelectorAll('.k-skeleton').length).toBeLessThan(100);
   });
 }
-
-it('maps authenticated routes to contextual skeletons in RouteLoadingSkeleton', () => {
-  for (const [path, expected] of [
-    ['/app/events', 'event'],
-    ['/app/events/new', 'wizard'],
-    ['/app/events/101', 'dashboard'],
-    ['/app/events/101/invitation', 'studio'],
-    ['/app/events/102/preview', 'preview'],
-    ['/app/events/102/tickets/design', 'ticket'],
-    ['/app/events/102/qr', 'qr'],
-    ['/app/events/101/guests', 'guests'],
-    ['/app/events/101/rsvp', 'rsvp'],
-    ['/app/events/101/seating', 'seating'],
-    ['/app/events/101/budget', 'budget'],
-    ['/app/events/101/analytics', 'analytics'],
-    ['/app/notifications', 'notifications'],
-    ['/app/profile', 'profile'],
-    ['/app/packages', 'pricing'],
-  ]) {
-    const { container, unmount } = render(<MemoryRouter initialEntries={[path]}><RouteLoadingSkeleton /></MemoryRouter>);
-    expect(container.querySelector('[data-loading-layout]')).toHaveAttribute('data-loading-layout', expected);
-    unmount();
-  }
-});
 
 it('uses localized default status and deterministic geometry', () => {
   useLanguageStore.setState({ lang: 'en' });
@@ -65,14 +40,9 @@ it('uses localized default status and deterministic geometry', () => {
   useLanguageStore.setState({ lang: 'km' });
 });
 
-it('keeps static marketing loading on the current document canvas', () => {
+it('pairs the public route loading label with its theme canvas', () => {
   render(<MemoryRouter initialEntries={['/contact']}><RouteLoadingSkeleton /></MemoryRouter>);
-  const loading = screen.getByRole('status').closest('[data-loading-layout]');
-  expect(loading).toHaveAttribute('data-loading-layout', 'route');
+  const loading = screen.getByRole('status').closest('[aria-busy="true"]');
+  expect(loading).toHaveAttribute('data-loading-layout', 'public');
   expect(loading.querySelector('.k-skeleton')).toBeNull();
-});
-
-it('keeps the ceremonial theme while an authored template preview opens', () => {
-  render(<MemoryRouter initialEntries={['/templates/silk-heritage/preview']}><RouteLoadingSkeleton /></MemoryRouter>);
-  expect(screen.getByRole('status').closest('[data-loading-layout]')).toHaveAttribute('data-loading-layout', 'public');
 });

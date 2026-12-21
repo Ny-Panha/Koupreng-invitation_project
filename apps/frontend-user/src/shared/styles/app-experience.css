@@ -33,11 +33,6 @@
 .app-preferences.is-compact select { width: 64px; }
 .kp-mobile-preferences { display: none; }
 .app-route-loading { min-height: 100dvh; padding: 32px; background: var(--app-canvas); color: var(--app-ink); font: 500 16px/1.8 var(--font-sans); }
-:root[data-color-mode="dark"] body:has(.dash-wrapper, .kp-marketing-shell, .auth-shell, .k-loading-region:not([data-loading-layout="public"]), .k-modal-container, .checkout-theme-wrapper, .route-error-boundary),
-:root.dark body:has(.dash-wrapper, .kp-marketing-shell, .auth-shell, .k-loading-region:not([data-loading-layout="public"]), .k-modal-container, .checkout-theme-wrapper, .route-error-boundary) {
-  background: var(--ui-theme-canvas, #090909);
-  color: var(--ui-theme-ink, #fafafa);
-}
 
 /* One management vocabulary for all event modules and account pages. */
 .dash-wrapper, .dash-wrapper .workspace-page, .dash-wrapper .event-workspace,
@@ -101,11 +96,8 @@
 .dash-wrapper .workspace-button.primary { background: var(--app-accent); color: var(--app-on-accent); border-color: var(--app-accent); }
 .dash-wrapper .workspace-button:hover:not(:disabled) { background: var(--app-subtle); border-color: var(--app-control-border); }
 .dash-wrapper .workspace-button.primary:hover:not(:disabled) { background: var(--app-accent); filter: brightness(.94); }
-.dash-wrapper .event-workspace-content > main,
-.dash-wrapper:not(.dash-wrapper--event):not(.dash-wrapper--studio) > .dash-main-scroll > * {
-  animation: app-page-enter 200ms var(--ui-ease-silk, cubic-bezier(.22,1,.36,1)) both;
-}
-@keyframes app-page-enter { from { opacity: .9; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.dash-wrapper .event-workspace-content > main { animation: app-page-enter 180ms var(--ui-ease-out, cubic-bezier(.23,1,.32,1)) both; }
+@keyframes app-page-enter { from { opacity: .88; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .dash-wrapper .host-nav-divider { display: none; }
 .dash-wrapper .host-nav-link { border-radius: 8px; padding: 8px 11px; transition: background-color 150ms var(--ui-ease-out, cubic-bezier(.23,1,.32,1)), color 150ms var(--ui-ease-out, cubic-bezier(.23,1,.32,1)), transform 120ms var(--ui-ease-out, cubic-bezier(.23,1,.32,1)); }
 .dash-wrapper .host-nav-link:active { transform: scale(0.98); }
@@ -195,9 +187,9 @@
 :root[data-color-mode=dark] .dash-wrapper :is(input,select,textarea) { background-color: var(--app-subtle); border-color: var(--app-control-border); color: var(--app-ink); }
 :root[data-color-mode=dark] .dash-wrapper :is(input,textarea)::placeholder { color: var(--app-muted); opacity: 1; }
 :root[data-color-mode=dark] .dash-wrapper :is(.workspace-notice,.feature-access-card,.access-quota) { background: var(--app-subtle); border-color: var(--app-border); color: var(--app-ink); }
-:root[data-color-mode=dark] :is(.k-modal-container:not(.ticket-royal-dialog),.k-modal-container:not(.ticket-royal-dialog) > .k-modal-header,.k-modal-container:not(.ticket-royal-dialog) > .k-modal-body,.k-modal-container:not(.ticket-royal-dialog) > .k-modal-footer,.k-confirm-dialog,.access-plan) { background: var(--app-surface); border-color: var(--app-border); color: var(--app-ink); }
-:root[data-color-mode=dark] .k-modal-container:not(.is-print-preview):not(.ticket-royal-dialog) :is(h2,h3,p,label,.access-note,.access-heading h3) { color: var(--app-ink); }
-:root[data-color-mode=dark] .k-modal-container:not(.is-print-preview):not(.ticket-royal-dialog) :is(input,select,textarea) { background: var(--app-subtle); border-color: var(--app-control-border); color: var(--app-ink); }
+:root[data-color-mode=dark] :is(.k-modal-container,.k-modal-header,.k-modal-body,.k-modal-footer,.k-confirm-dialog,.access-plan) { background: var(--app-surface); border-color: var(--app-border); color: var(--app-ink); }
+:root[data-color-mode=dark] .k-modal-container:not(.is-print-preview) :is(h2,h3,p,label,.access-note,.access-heading h3) { color: var(--app-ink); }
+:root[data-color-mode=dark] .k-modal-container:not(.is-print-preview) :is(input,select,textarea) { background: var(--app-subtle); border-color: var(--app-control-border); color: var(--app-ink); }
 :root[data-color-mode=dark] .access-dialog :is(.access-plan,.k-modal-footer) { background: var(--app-subtle); }
 :root[data-color-mode=dark] .feature-access-card :is(h3,p,button) { color: var(--app-ink); }
 :root[data-color-mode=dark] :is(.feature-access-card button,.access-dialog .access-actions>button,.access-dialog .access-actions>a) { background: var(--app-raised); border-color: var(--app-control-border); color: var(--app-ink); }
@@ -293,7 +285,6 @@
   color-scheme: dark;
   --ui-canvas: var(--app-canvas); --ui-surface: var(--app-surface); --ui-surface-subtle: var(--app-subtle);
   --ui-ink: var(--app-ink); --ui-muted: var(--app-muted); --ui-border: var(--app-border);
-  --ui-action: var(--app-accent); --ui-action-hover: var(--app-accent-hover); --ui-on-action: var(--app-on-accent);
   --kp-page: var(--app-canvas); --kp-bg: var(--app-canvas); --kp-canvas: var(--app-canvas);
   --kp-surface: var(--app-surface); --kp-paper: var(--app-subtle); --kp-surface-soft: var(--app-subtle);
   --kp-public-bg: var(--app-canvas); --kp-public-surface: var(--app-surface); --kp-public-surface-warm: var(--app-subtle);
@@ -306,9 +297,14 @@
 }
 :root[data-color-mode=dark] .kp-marketing-shell .kp-landing { --kp-deep: var(--app-accent); --kp-deep-hover: var(--app-accent-hover); --kp-emerald: var(--app-accent); --kp-emerald-deep: var(--app-accent-hover); --kp-gold-ink: var(--app-gold); }
 :root[data-color-mode=dark] .kp-marketing-shell .kp-landing { --kp-gold-text: var(--app-gold); }
+:root[data-color-mode=dark] .kp-marketing-shell .kp-mini-names { color: var(--app-gold); }
 :root[data-color-mode=dark] .kp-marketing-shell .public-demo-caption :is(a,button):not(.public-demo-launch-btn) { color: var(--app-gold); }
+:root[data-color-mode=dark] .kp-marketing-shell .kp-final { --kp-bg: var(--app-ink); color: var(--app-ink); }
 :root[data-color-mode=dark] .kp-marketing-shell .kp-button { background: var(--app-accent); color: var(--app-on-accent); border-color: var(--app-accent); }
-:root[data-color-mode=dark] .kp-marketing-shell :is(.kp-price-card,.kp-design-card,.kp-trust-card,.kp-contact-card) { background: var(--kp-surface); color: var(--kp-ink); border-color: var(--kp-border); }
+:root[data-color-mode=dark] .kp-marketing-shell :is(.kp-header-inner,.kp-header--scrolled .kp-header-inner,.kp-mobile-dialog,.kp-mobile-inner,.kp-footer,.kp-price-card,.kp-design-card,.kp-trust-card,.kp-contact-card) { background: var(--app-surface); color: var(--app-ink); border-color: var(--app-border); }
+:root[data-color-mode=dark] .kp-marketing-shell :is(.kp-nav-link,.kp-brand,.kp-language button,.kp-menu-trigger,.kp-menu-close,.kp-mobile-dialog nav a) { color: var(--app-ink); }
+:root[data-color-mode=dark] .kp-marketing-shell .kp-language { background: var(--app-subtle); }
+:root[data-color-mode=dark] .kp-marketing-shell .kp-language button[aria-pressed=true] { background: var(--app-raised); color: var(--app-ink); }
 :root[data-color-mode=dark] .kp-marketing-shell .kp-hero-demo-links a { color: var(--app-gold); }
 :root[data-color-mode=dark] .kp-marketing-shell :is(.kp-nav-cta,.kp-button--primary,.kp-btn-primary) { background: var(--app-accent); color: var(--app-on-accent); }
 
@@ -383,8 +379,7 @@
   :root[data-color-mode=dark] #invitation-studio-toolbar .studio-toolbar-actions { background: var(--app-surface); border-color: var(--app-border); }
 }
 @media(prefers-reduced-motion:reduce) {
-  .dash-wrapper .event-workspace-content > main,
-  .dash-wrapper:not(.dash-wrapper--event):not(.dash-wrapper--studio) > .dash-main-scroll > * { animation: none; }
+  .dash-wrapper .event-workspace-content>main { animation: none; }
   .app-preferences *, .dash-wrapper :is(button,a,input,select,textarea) { transition: none; }
 }
 /* Compact language switch shared by application chrome. */
@@ -399,23 +394,4 @@
   .app-preferences.is-compact .app-language-options { padding: 0; background: transparent; }
   .app-preferences.is-compact .app-language-options > span { min-width: 0; padding: 2px 3px; }
   .app-preferences.is-compact .app-language-options > span[data-active=false] { display: none; }
-}
-
-/* KOUPRENG V8.6 — Silk Motion operational ergonomics: prevent Safari 16px focus zoom,
-   standardize tabular numerals, and keep subtle tactile feedback on management chrome. */
-@media (max-width: 767px) {
-  :is(.dash-wrapper, .k-modal-container, .auth-shell) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) {
-    font-size: 16px;
-  }
-}
-
-.dash-wrapper :is(.kpi-value, .rsvp-kpi-value, .wg-sum-value, .exp-sum-value, .ep-sum-value, .ui-tabular-nums) {
-  font-variant-numeric: tabular-nums;
-}
-
-.dash-wrapper :is(button, a, select, input, textarea):focus-visible,
-.k-modal-container :is(button, a, select, input, textarea):focus-visible {
-  outline: 2.5px solid var(--app-focus);
-  outline-offset: 2px;
-  box-shadow: var(--ui-theme-ring-soft, none);
 }

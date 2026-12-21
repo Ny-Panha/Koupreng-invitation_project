@@ -59,22 +59,10 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
             update Subscription s set s.status = 'EXPIRED', s.paymentStatus = 'EXPIRED'
             where s.paymentStatus = 'PENDING' and s.status = 'PENDING_PAYMENT'
               and s.paymentExpiresAt <= :now
-              and (s.provider is null or s.provider <> :hostedProvider)
             """)
-    int expirePendingPayments(@Param("now") Instant now, @Param("hostedProvider") String hostedProvider);
-
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("""
-            select s from Subscription s where s.provider = :provider
-              and s.paymentStatus = 'PENDING' and s.status = 'PENDING_PAYMENT' and s.paymentExpiresAt <= :now
-            order by s.paymentExpiresAt, s.id
-            """)
-    List<Subscription> findExpiredHosted(@Param("provider") String provider, @Param("now") Instant now,
-            org.springframework.data.domain.Pageable limit);
+    int expirePendingPayments(@Param("now") Instant now);
 
     Optional<Subscription> findByOrderCode(String orderCode);
-
-    boolean existsByProvider(String provider);
 
     Optional<Subscription> findByOrderCodeAndUserId(String orderCode, Long userId);
 
@@ -147,7 +135,6 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
             from Subscription s
             where s.paymentStatus = 'PENDING'
               and s.status = 'PENDING_PAYMENT'
-              and (s.provider is null or s.provider <> 'ABA_WEB_CHECKOUT')
               and s.currency = :currency
               and s.amount = :amount
               and s.payerAccountLast3 = :payerAccountLast3

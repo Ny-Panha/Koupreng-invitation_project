@@ -172,7 +172,7 @@ describe("Phase 11.1 Draft Lifecycle, Account Isolation, and Partial Creation Re
     // MUST NOT have created a second event!
     expect(invitationService.create).toHaveBeenCalledTimes(1);
     expect(invitationService.get).toHaveBeenCalledWith(501, expect.objectContaining({ signal: expect.any(AbortSignal) }));
-    expect(mediaService.uploadCover).toHaveBeenLastCalledWith(501, expect.any(File), expect.any(Function), expect.objectContaining({ signal: expect.any(AbortSignal) }));
+    expect(mediaService.uploadCover).toHaveBeenLastCalledWith(501, expect.any(File), undefined, expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
 
   it("notifies the user when restoring a draft that cover photo must be selected", async () => {

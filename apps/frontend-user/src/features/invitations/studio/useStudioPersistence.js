@@ -34,8 +34,6 @@ export function useStudioPersistence({ value, onRestore, persist, enabled, initi
   const dirty = serialized !== acknowledged.current;
   const acknowledgedSource = useRef(recoverySource || value);
   const [recovery, setRecovery] = useState(() => readStudioRecovery(recoveryKey, recoverySource || value));
-  const recoveryState = useRef(null);
-  recoveryState.current = { recoveryKey, recovery, enabled };
   useEffect(() => {
     if (!recoveryKey || recovery || !enabled) return;
     const timer = setTimeout(() => {
@@ -138,46 +136,13 @@ export function useStudioPersistence({ value, onRestore, persist, enabled, initi
       if (!anchor || event.defaultPrevented || anchor.target === "_blank" || latest.current.serialized === acknowledged.current) return;
       if (!window.confirm(copy.current.leave)) { event.preventDefault(); event.stopPropagation(); }
     }
-    const offline = () => {
-      if (!blocked.current && changed()) setState(s => ({ ...s, phase: "offline", error: copy.current.offline }));
-    };
-    const online = () => {
-      // Resume through the existing revision-checked foreground save path.
-      if (!blocked.current && recoveryState.current.enabled) {
-        setState(s => s.phase === "offline" ? { ...s, phase: changed() ? "unsaved" : "saved", error: "" } : s);
-      }
-    };
-    const checkpoint = () => {
-      const { recoveryKey, recovery, enabled } = recoveryState.current;
-      if (!changed()) return true;
-      if (!enabled || !recoveryKey || recovery || running.current) return false;
-      try {
-        const draft = JSON.parse(latest.current.serialized);
-        const saved = JSON.parse(acknowledged.current || '{}');
-        if (draft.accessPassword !== saved.accessPassword) return false;
-        return writeStudioRecovery(recoveryKey, acknowledgedSource.current, draft);
-      } catch {
-        return false;
-      }
-    };
-    const beforeUpdate = (event) => {
-      if (!checkpoint()) event.preventDefault();
-    };
-    const onHidden = () => { if (document.hidden) checkpoint(); };
+    const offline = () => { if (!blocked.current) setState(s => ({ ...s, phase: "offline", error: copy.current.offline })); };
     window.addEventListener("beforeunload", warn);
-    window.addEventListener("koupreng:pwa-reload", beforeUpdate);
-    window.addEventListener("pagehide", checkpoint);
     document.addEventListener("click", guardLink, true);
-    document.addEventListener("visibilitychange", onHidden);
     window.addEventListener("offline", offline);
-    window.addEventListener("online", online);
     return () => {
       window.removeEventListener("beforeunload", warn); historyGuard.release();
-      window.removeEventListener("koupreng:pwa-reload", beforeUpdate);
-      window.removeEventListener("pagehide", checkpoint);
       document.removeEventListener("click", guardLink, true); window.removeEventListener("offline", offline);
-      document.removeEventListener("visibilitychange", onHidden);
-      window.removeEventListener("online", online);
       if (navigator) for (const method of Object.keys(originals)) if (navigator[method] === wrappers[method]) navigator[method] = originals[method];
     };
   }, [navigation]);

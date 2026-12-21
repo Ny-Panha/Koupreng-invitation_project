@@ -39,9 +39,6 @@ public class Rsvp {
     @Column(name = "wish_approved", nullable = false)
     private boolean wishApproved;
 
-    @Column(name = "meal_preference", length = 255)
-    private String mealPreference;
-
     @Column(name = "responded_at")
     private Instant respondedAt;
 

@@ -1,7 +1,6 @@
 package com.koupreng.backend.template.application;
 
 import com.koupreng.backend.invitation.domain.EventType;
-import com.koupreng.backend.payment.application.HostedAbaCheckout;
 import com.koupreng.backend.shared.exception.ApiException;
 import com.koupreng.backend.template.api.dto.PublicTemplateResponse;
 import com.koupreng.backend.template.api.dto.TemplateRecommendationResponse;
@@ -19,9 +18,6 @@ import java.util.Set;
 @Service
 public class TemplateRecommendationService {
     private final InvitationTemplateRepository repository;
-    @org.springframework.beans.factory.annotation.Autowired
-    private HostedAbaCheckout hostedCheckout;
-
     public TemplateRecommendationService(InvitationTemplateRepository repository) { this.repository = repository; }
 
     @Transactional(readOnly = true)
@@ -44,8 +40,7 @@ public class TemplateRecommendationService {
                         .thenComparing(InvitationTemplate::isFeatured, Comparator.reverseOrder())
                         .thenComparingInt(InvitationTemplate::getSortOrder)
                         .thenComparing(InvitationTemplate::getId))
-                .map(t -> new TemplateRecommendationResponse(
-                        PublicTemplateResponse.from(t, hostedCheckout != null && hostedCheckout.enabled()),
+                .map(t -> new TemplateRecommendationResponse(PublicTemplateResponse.from(t),
                         category == null || category == t.getCategory() ? 100 : 0,
                         category == null || category == t.getCategory()))
                 .toList();

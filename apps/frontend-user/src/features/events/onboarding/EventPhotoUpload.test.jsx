@@ -18,7 +18,7 @@ describe("EventPhotoUpload Component", () => {
       />
     );
 
-    expect(screen.getByText("រូបថតគូស្វាមីភរិយា (ជាជម្រើស)")).toBeInTheDocument();
+    expect(screen.getByText("រូបថតគូស្វាមីភរិយា")).toBeInTheDocument();
     expect(document.getElementById("event-photo-input")).toHaveAttribute("aria-required", "true");
     expect(screen.queryByText("ត្រូវមានដើម្បីបង្កើតកម្មវិធី")).not.toBeInTheDocument();
   });

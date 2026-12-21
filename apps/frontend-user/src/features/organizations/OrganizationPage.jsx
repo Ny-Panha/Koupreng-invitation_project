@@ -3,11 +3,11 @@ import { useUiCopy } from "@/shared/i18n/useUiCopy";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  Briefcase,
-  ChevronRight,
-  Home,
-  Plus,
-} from "lucide-react";
+  IoAddOutline,
+  IoBriefcaseOutline,
+  IoChevronForwardOutline,
+  IoHomeOutline,
+} from "react-icons/io5";
 import { CrudDialog, ErrorState, FormField, Pagination, SearchInput, toast } from "@/shared/ui";
 import { useCollectionPage } from '@/shared/hooks/useCollectionPage';
 import { UsersRound, UserPlus, Link2, ArrowUpRight } from 'lucide-react';
@@ -58,10 +58,10 @@ export default function OrganizationPage() {
         {/* Breadcrumb */}
         <nav className="k-org-breadcrumb" aria-label={uiCopy("ទីតាំងទំព័រ", "Breadcrumb")}>
           <Link to="/app/events" className="k-org-breadcrumb-link">
-            <Home size={16} strokeWidth={1.75} aria-hidden="true" />
+            <IoHomeOutline aria-hidden="true" />
             <span>{uiCopy("កម្មវិធីរបស់ខ្ញុំ", "My events")}</span>
           </Link>
-          <ChevronRight size={15} strokeWidth={1.75} className="k-org-breadcrumb-sep" aria-hidden="true" />
+          <IoChevronForwardOutline className="k-org-breadcrumb-sep" aria-hidden="true" />
           <span className="k-org-breadcrumb-active">{uiCopy("ក្រុមការងារ និងកន្លែងធ្វើការ", "Teams & workspaces")}</span>
         </nav>
 
@@ -83,7 +83,7 @@ export default function OrganizationPage() {
               className="k-org-btn-create"
               onClick={() => setCreateModalOpen(true)}
             >
-              <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
+              <IoAddOutline style={{ fontSize: "1.25rem" }} />
               <span>{uiCopy("បង្កើតកន្លែងធ្វើការថ្មី", "Create workspace")}</span>
             </button>
           </div>
@@ -97,7 +97,7 @@ export default function OrganizationPage() {
         ) : loading && !organizations.length ? (
         <PageSkeleton layout="list" />
       ) : organizations.length === 0 ? (
-        <section className="organization-launch"><UsersRound size={40} strokeWidth={1.2} aria-hidden="true" /><h2>{uiCopy('រៀបចំកម្មវិធី ជាមួយក្រុមរបស់អ្នក។', 'Plan the occasion together.')}</h2><p>{uiCopy('បង្កើតកន្លែងធ្វើការសម្រាប់អ្នករៀបចំ អ្នករចនា និងបុគ្គលិកទទួលភ្ញៀវ។', 'Create a shared workspace for your planners, designers and reception team.')}</p><button type="button" onClick={() => setCreateModalOpen(true)}>{uiCopy('បង្កើតកន្លែងធ្វើការ', 'Create workspace')}<ArrowUpRight size={18} aria-hidden="true" /></button><ol className="organization-launch-steps"><li><Briefcase size={18} strokeWidth={1.75} aria-hidden="true" /><span>{uiCopy('បង្កើតកន្លែងធ្វើការ', 'Create a workspace')}</span></li><li><UserPlus size={18} aria-hidden="true" /><span>{uiCopy('អញ្ជើញសមាជិកក្រុម', 'Invite your team')}</span></li><li><Link2 size={18} aria-hidden="true" /><span>{uiCopy('ភ្ជាប់កម្មវិធីរបស់អ្នក', 'Link your events')}</span></li></ol></section>
+        <section className="organization-launch"><UsersRound size={40} strokeWidth={1.2} aria-hidden="true" /><h2>{uiCopy('រៀបចំកម្មវិធី ជាមួយក្រុមរបស់អ្នក។', 'Plan the occasion together.')}</h2><p>{uiCopy('បង្កើតកន្លែងធ្វើការសម្រាប់អ្នករៀបចំ អ្នករចនា និងបុគ្គលិកទទួលភ្ញៀវ។', 'Create a shared workspace for your planners, designers and reception team.')}</p><button type="button" onClick={() => setCreateModalOpen(true)}>{uiCopy('បង្កើតកន្លែងធ្វើការ', 'Create workspace')}<ArrowUpRight size={18} aria-hidden="true" /></button><ol className="organization-launch-steps"><li><IoBriefcaseOutline aria-hidden="true" /><span>{uiCopy('បង្កើតកន្លែងធ្វើការ', 'Create a workspace')}</span></li><li><UserPlus size={18} aria-hidden="true" /><span>{uiCopy('អញ្ជើញសមាជិកក្រុម', 'Invite your team')}</span></li><li><Link2 size={18} aria-hidden="true" /><span>{uiCopy('ភ្ជាប់កម្មវិធីរបស់អ្នក', 'Link your events')}</span></li></ol></section>
       ) : (
           <>
           <SearchInput ariaLabel={uiCopy('ស្វែងរកក្រុមការងារ', 'Search workspaces')} value={query} onChange={event => setQuery(event.target.value)} resultCount={filtered.length} />

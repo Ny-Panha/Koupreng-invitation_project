@@ -231,8 +231,8 @@ describe("AdminNotificationsFeature UX & Broadcast Safety", () => {
       expect(screen.getByText("Telegram Verification Failed")).toBeInTheDocument();
     });
 
-    // Click Failed status tab
-    const failedTab = screen.getByRole("tab", { name: /^Failed$/i });
+    // Click FAILED status tab
+    const failedTab = screen.getByRole("tab", { name: "FAILED" });
     fireEvent.click(failedTab);
 
     expect(screen.getByText("Telegram Verification Failed")).toBeInTheDocument();

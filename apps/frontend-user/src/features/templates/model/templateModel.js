@@ -68,6 +68,8 @@ export function normalizeTemplateViewModel(tpl = {}, content = {}) {
     time: item.time || "០៧:០០",
     title: item.title || "កម្មវិធីមង្គល",
     titleEn: item.titleEn || "",
+    description: item.description || item.desc || "",
+    location: item.location || "",
   }));
 
   // Gift & QR

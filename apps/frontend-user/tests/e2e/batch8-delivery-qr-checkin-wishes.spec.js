@@ -222,7 +222,7 @@ test.describe("Batch 8 — Operational Journey Verification", () => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   });
 
-  test("1. Delivery workspace: metrics, recipient search, copy link, and truthful share status", async ({ page }, info) => {
+  test("1. Delivery workspace: metrics, recipient search, copy link, and truthful share status", async ({ page }) => {
     const state = await setupBatch8(page);
 
     await page.goto("/app/events/42/delivery");
@@ -254,18 +254,17 @@ test.describe("Batch 8 — Operational Journey Verification", () => {
     const axe = await new AxeBuilder({ page }).include(".delivery-workspace").withTags(["wcag2a", "wcag2aa"]).analyze();
     expect(axe.violations).toEqual([]);
 
-    await page.screenshot({ path: info.outputPath("delivery-desktop-1440.png"), fullPage: true });
+    await page.screenshot({ path: "../../docs/design/evidence/batch8/delivery-desktop-1440.png", fullPage: true });
   });
 
-  test("2. QR management: general event QR preview, isolation, copy, and print layout", async ({ page }, info) => {
+  test("2. QR management: general event QR preview, isolation, copy, and print layout", async ({ page }) => {
     await setupBatch8(page);
 
     await page.goto("/app/events/42/qr");
-    await expect(page.getByRole("heading", { name: "Public Invitation QR Code", exact: true })).toBeVisible();
-    await expect(page.getByRole("tab", { name: /1\. Public Invitation QR/ })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("heading", { name: "Event Invitation QR Code" })).toBeVisible();
 
     // Check QR type badge
-    await expect(page.locator(".qr-type-badge")).toHaveText("Public Invitation QR");
+    await expect(page.locator(".qr-type-badge")).toHaveText("General Event QR");
 
     // Check high contrast preview frame
     const qrImage = page.locator(".qr-image");
@@ -284,10 +283,10 @@ test.describe("Batch 8 — Operational Journey Verification", () => {
     const axe = await new AxeBuilder({ page }).include(".qr-page").withTags(["wcag2a", "wcag2aa"]).analyze();
     expect(axe.violations).toEqual([]);
 
-    await page.screenshot({ path: info.outputPath("qr-desktop-1440.png"), fullPage: true });
+    await page.screenshot({ path: "../../docs/design/evidence/batch8/qr-desktop-1440.png", fullPage: true });
   });
 
-  test("3. Check-in desk: KPI cards, scan token, duplicate scan warning, and roster filters", async ({ page }, info) => {
+  test("3. Check-in desk: KPI cards, scan token, duplicate scan warning, and roster filters", async ({ page }) => {
     await setupBatch8(page);
 
     await page.goto("/app/events/42/check-in");
@@ -329,10 +328,10 @@ test.describe("Batch 8 — Operational Journey Verification", () => {
     const axe = await new AxeBuilder({ page }).include(".inv-page").withTags(["wcag2a", "wcag2aa"]).analyze();
     expect(axe.violations).toEqual([]);
 
-    await page.screenshot({ path: info.outputPath("checkin-desktop-1440.png"), fullPage: true });
+    await page.screenshot({ path: "../../docs/design/evidence/batch8/checkin-desktop-1440.png", fullPage: true });
   });
 
-  test("4. Wishes management: guest message cards, delete safety on failure and success", async ({ page }, info) => {
+  test("4. Wishes management: guest message cards, delete safety on failure and success", async ({ page }) => {
     const state = await setupBatch8(page);
 
     await page.goto("/app/events/42/wishes");
@@ -360,10 +359,10 @@ test.describe("Batch 8 — Operational Journey Verification", () => {
     const axe = await new AxeBuilder({ page }).include(".wishes-page").withTags(["wcag2a", "wcag2aa"]).analyze();
     expect(axe.violations).toEqual([]);
 
-    await page.screenshot({ path: info.outputPath("wishes-desktop-1440.png"), fullPage: true });
+    await page.screenshot({ path: "../../docs/design/evidence/batch8/wishes-desktop-1440.png", fullPage: true });
   });
 
-  test("5. Responsive viewports: mobile 375px, 390px, 768px layout verification", async ({ page }, info) => {
+  test("5. Responsive viewports: mobile 375px, 390px, 768px layout verification", async ({ page }) => {
     test.setTimeout(90000);
     await setupBatch8(page);
 
@@ -374,26 +373,25 @@ test.describe("Batch 8 — Operational Journey Verification", () => {
       await page.goto("/app/events/42/delivery");
       await expect(page.getByRole("heading", { name: "Invitation delivery" })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
-      await page.screenshot({ path: info.outputPath(`delivery-${width}.png`) });
+      await page.screenshot({ path: `../../docs/design/evidence/batch8/delivery-${width}.png` });
 
       // QR
       await page.goto("/app/events/42/qr");
-      await expect(page.getByRole("heading", { name: "Public Invitation QR Code", exact: true })).toBeVisible();
-      await expect(page.locator(".qr-image")).toHaveAttribute("src", PNG_DATA_URI);
+      await expect(page.getByRole("heading", { name: "Event Invitation QR Code" })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
-      await page.screenshot({ path: info.outputPath(`qr-${width}.png`) });
+      await page.screenshot({ path: `../../docs/design/evidence/batch8/qr-${width}.png` });
 
       // Check-in
       await page.goto("/app/events/42/check-in");
       await expect(page.getByRole("heading", { name: "Check-in", exact: true })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
-      await page.screenshot({ path: info.outputPath(`checkin-${width}.png`) });
+      await page.screenshot({ path: `../../docs/design/evidence/batch8/checkin-${width}.png` });
 
       // Wishes
       await page.goto("/app/events/42/wishes");
       await expect(page.getByRole("heading", { name: "Wishes from your guests" })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
-      await page.screenshot({ path: info.outputPath(`wishes-${width}.png`) });
+      await page.screenshot({ path: `../../docs/design/evidence/batch8/wishes-${width}.png` });
     }
   });
 });

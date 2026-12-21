@@ -1,4 +1,3 @@
-import { MemoryRouter } from "react-router-dom";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useLanguageStore } from "@/stores/useLanguageStore";
@@ -90,7 +89,7 @@ describe("Phase 24 — Admin Platform Compatibility Boundary", () => {
   });
 
   it("never exposes admin roles or internal moderation strings inside customer profile UI", async () => {
-    render(<MemoryRouter><ProfileFeature /></MemoryRouter>);
+    render(<ProfileFeature />);
     await screen.findByRole("heading", { name: /Your profile/i });
     expect(screen.queryByText(/SUPER_ADMIN/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/INTERNAL_MODERATION_ONLY/i)).not.toBeInTheDocument();

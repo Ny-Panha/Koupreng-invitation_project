@@ -72,7 +72,6 @@ public class SecurityConfig {
             "/api/v1/payway/callback", "/api/v1/payway/return",
             "/api/v1/payway/cancel", "/api/v1/internal/template-payments/**",
             "/api/v1/internal/subscription-payments/**", "/api/v1/public/invitations/**",
-            "/api/v1/public/welcome/**", "/api/v1/public/photographer/**",
             "/api/v1/public/packages",
             "/api/v1/telegram/user/webhook",
             "/api/v1/telegram/experience/user/session", "/api/v1/telegram/experience/admin/session",
@@ -235,8 +234,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/contact").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/public/packages").permitAll()
                         .requestMatchers("/api/v1/public/invitations/**").permitAll()
-                        .requestMatchers("/api/v1/public/welcome/**").permitAll()
-                        .requestMatchers("/api/v1/public/photographer/**").permitAll()
                         .requestMatchers("/api/v1/payway/callback",
                                 "/api/v1/payway/return",
                                 "/api/v1/payway/cancel").permitAll()

@@ -420,9 +420,7 @@ public class InvitationService {
 
     @Transactional(readOnly = true)
     public InvitationCustomizationResponse getCustomization(Authentication authentication, Long id) {
-        var response = InvitationCustomizationResponse.from(requireOwnedInvitation(authentication, id));
-        response.setContentJson(InvitationContentPolicy.withoutDeprecatedAgendaFields(response.getContentJson()));
-        return response;
+        return InvitationCustomizationResponse.from(requireOwnedInvitation(authentication, id));
     }
 
     @Transactional
@@ -440,7 +438,7 @@ public class InvitationService {
         assignTemplate(invitation, selected, request.getContentJson());
         invitation.setLanguageMode(trimToNull(request.getLanguageMode()));
         invitation.setDesignJson(trimToNull(request.getDesignJson()));
-        invitation.setContentJson(trimToNull(InvitationContentPolicy.withoutDeprecatedAgendaFields(request.getContentJson())));
+        invitation.setContentJson(trimToNull(request.getContentJson()));
         invitation.setCustomColors(trimToNull(request.getCustomColors()));
         invitation.setCustomFonts(trimToNull(request.getCustomFonts()));
         invitation.setEnabledSections(trimToNull(request.getEnabledSections()));
@@ -456,21 +454,6 @@ public class InvitationService {
     @Transactional
     public PublicInvitationResponse publicBySlug(String slug, String inviteToken) {
         return publicBySlug(slug, null, inviteToken);
-    }
-
-    @Transactional(readOnly = true)
-    public UserInvitation requirePublishedEventBySlug(String slug) {
-        UserInvitation invitation = findPublicInvitationEntity(slug);
-        requirePubliclyVisibleByModeration(invitation);
-        return invitation;
-    }
-
-    public String sanitizePublicContent(UserInvitation invitation) {
-        String sanitized = LocalizedInvitationPolicy.publicContent(invitation.getContentJson());
-        if (invitationDesignPolicy != null) {
-            sanitized = invitationDesignPolicy.publicContent(invitation, sanitized);
-        }
-        return sanitized;
     }
 
     private UserInvitation findPublicInvitationEntity(String slug) {
@@ -733,7 +716,7 @@ public class InvitationService {
         InvitationContentPolicy.validateDirections(request.getGoogleMapUrl());
         if (invitationDesignPolicy != null) request.setContentJson(invitationDesignPolicy.prepare(invitation, request));
         request.setContentJson(LocalizedInvitationPolicy.merge(invitation.getContentJson(), request));
-        request.setContentJson(InvitationContentPolicy.sanitizeAndValidate(request.getContentJson()));
+        InvitationContentPolicy.validate(request.getContentJson());
         if (preWeddingVideoPolicy != null) preWeddingVideoPolicy.validateChange(invitation, invitation.getContentJson(), request.getContentJson());
         else if (request.getContentJson() != null && request.getContentJson().contains("preWeddingVideo"))
             throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Cinematic policy is unavailable");
@@ -1035,9 +1018,7 @@ public class InvitationService {
     }
 
     private InvitationResponse toResponse(UserInvitation invitation) {
-        var response = InvitationResponse.from(invitation);
-        response.setContentJson(InvitationContentPolicy.withoutDeprecatedAgendaFields(response.getContentJson()));
-        return response;
+        return InvitationResponse.from(invitation);
     }
 
     @Autowired

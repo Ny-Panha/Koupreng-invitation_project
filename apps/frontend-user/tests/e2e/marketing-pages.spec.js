@@ -101,7 +101,7 @@ test("package loading, failure, retry and empty catalog have recoverable states"
   await page.route("**/api/v1/public/packages", async route => { await pending; await route.fallback(); });
   await page.goto("/pricing");
   await expect(page.getByRole("status")).toHaveText(/Loading current packages/);
-  await expect(page.locator('[data-loading-layout="pricing"] .k-skeleton-card')).toHaveCount(3);
+  await expect(page.locator('[data-loading-layout="pricing"][aria-busy="true"] .k-skeleton-card')).toHaveCount(3);
   release();
   await expect(page.getByRole("alert")).toContainText("Packages could not be loaded");
   state.packageStatus = 200; state.packages = [];

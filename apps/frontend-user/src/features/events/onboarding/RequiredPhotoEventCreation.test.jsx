@@ -95,8 +95,8 @@ beforeEach(() => {
 
 afterEach(() => { cleanup(); configure({ defaultHidden: false }); });
 
-describe("Optional Event Photo Onboarding & Sequential Upload Flow", () => {
-  it("creates event without requiring a couple photo and skips cover upload", async () => {
+describe("Required Event Photo Onboarding & Sequential Upload Flow", () => {
+  it("blocks event creation when photo is not selected and presents validation error", async () => {
     renderWizard();
     await screen.findByRole("button", { name: /^(?:Select|Selected) Event Essential$/ });
 
@@ -114,9 +114,19 @@ describe("Optional Event Photo Onboarding & Sequential Upload Flow", () => {
     // Click Create Event
     fireEvent.click(screen.getByRole("button", { name: "Create event" }));
 
-    await screen.findByText("Guided invitation studio");
-    expect(invitationService.create).toHaveBeenCalledOnce();
-    expect(mediaService.uploadCover).not.toHaveBeenCalled();
+    // Must not call invitationService.create
+    expect(invitationService.create).not.toHaveBeenCalled();
+
+    // Error message should be displayed
+    expect(
+      screen.getAllByText("Choose a cover photo.").length
+    ).toBeGreaterThanOrEqual(1);
+
+    // Stepper should navigate back to Step 2
+    expect(screen.getByRole("button", { name: /Event Essentials/ })).toHaveAttribute(
+      "aria-current",
+      "step"
+    );
   });
 
   it("permits saving an incomplete draft without requiring a photo", async () => {
@@ -159,7 +169,7 @@ describe("Optional Event Photo Onboarding & Sequential Upload Flow", () => {
     expect(invitationService.create).toHaveBeenCalledOnce();
 
     // Verify mediaService.uploadCover called with the created event ID 201
-    expect(mediaService.uploadCover).toHaveBeenCalledWith(201, expect.any(File), expect.any(Function), expect.objectContaining({ signal: expect.any(AbortSignal) }));
+    expect(mediaService.uploadCover).toHaveBeenCalledWith(201, expect.any(File), undefined, expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
 
   it("handles cover upload failure gracefully and retries without creating a duplicate event", async () => {
@@ -205,6 +215,6 @@ describe("Optional Event Photo Onboarding & Sequential Upload Flow", () => {
     expect(invitationService.create).toHaveBeenCalledTimes(1);
     // Cover upload called again with the same event ID 201
     expect(mediaService.uploadCover).toHaveBeenCalledTimes(2);
-    expect(mediaService.uploadCover).toHaveBeenLastCalledWith(201, expect.any(File), expect.any(Function), expect.objectContaining({ signal: expect.any(AbortSignal) }));
+    expect(mediaService.uploadCover).toHaveBeenLastCalledWith(201, expect.any(File), undefined, expect.objectContaining({ signal: expect.any(AbortSignal) }));
   });
 });

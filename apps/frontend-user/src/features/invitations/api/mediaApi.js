@@ -42,8 +42,6 @@ function galleryForm(files, sortOrder) {
 }
 
 export const mediaService = {
-  uploadMenuImage: (invitationId, file, onUploadProgress) =>
-    api.post(`/v1/invitations/${invitationId}/media/menu-image`, fileForm(file), { onUploadProgress }).then(unwrap),
   uploadTicketImage: (invitationId, file, onUploadProgress) =>
     api.post(`/v1/invitations/${invitationId}/media/ticket-image`, fileForm(file), { onUploadProgress }).then(unwrap),
   uploadPreWeddingVideo: (invitationId, file, onUploadProgress) =>

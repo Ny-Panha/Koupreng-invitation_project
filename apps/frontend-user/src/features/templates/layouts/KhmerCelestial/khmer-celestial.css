@@ -306,7 +306,7 @@ body:has(.kc-root[data-variant="khmer-celestial"]) .chatbot-wrapper {
 
 .kc-main > section > .kc-shell,
 .kc-main > section > .kc-closing__inner,
-.kc-main > .kp-v10-closing,
+.kc-main > footer > div:last-child,
 .kc-main > .kc-gift > * {
   position: relative;
   z-index: 4;
@@ -1663,20 +1663,13 @@ body:has(.kc-root[data-variant="khmer-celestial"]) .chatbot-wrapper {
 
 .kc-rsvp__form .tx-rsvp__card,
 .kc-rsvp__form .pub-rsvp-form,
-.kc-rsvp__form .pub-rsvp-done {
+.kc-rsvp__form .pub-rsvp-done,
+.kc-rsvp__form .pub-wishes-wall {
   color: var(--kc-ink);
   background: rgba(255, 253, 248, 0.7);
   border: 1px solid var(--kc-line);
   border-radius: 2px;
   box-shadow: none;
-}
-
-.kc-rsvp__form .pub-wishes-wall {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-  padding: 0;
-  color: var(--kc-ink);
 }
 
 .kc-rsvp__form label {
@@ -1788,6 +1781,74 @@ body:has(.kc-root[data-variant="khmer-celestial"]) .chatbot-wrapper {
   border-top: 1px solid var(--kc-line-gold);
 }
 
+.kc-footer {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: min(86svh, 820px);
+  padding: 100px 24px;
+  overflow: hidden;
+  color: var(--kc-green-deep);
+  background: var(--kc-ivory);
+  text-align: center;
+}
+
+.kc-footer__botanical {
+  position: absolute;
+  inset: 0;
+  width: min(100%, 920px);
+  height: 100%;
+  margin: auto;
+  object-fit: cover;
+  opacity: 0.78;
+  filter: saturate(0.72) brightness(1.05);
+  mix-blend-mode: multiply;
+}
+
+.kc-footer > div:last-child {
+  position: relative;
+  z-index: 1;
+  width: min(680px, 100%);
+  padding: 38px 24px;
+  background: radial-gradient(ellipse at center, rgba(255, 253, 248, 0.94), rgba(255, 253, 248, 0.62) 64%, transparent 76%);
+}
+
+.kc-footer__brand {
+  display: block;
+  width: clamp(250px, 64vw, 500px);
+  height: auto;
+  margin: 0 auto;
+  filter: drop-shadow(0 14px 26px rgba(93, 68, 26, 0.16));
+}
+
+.kc-footer__khmer {
+  margin: 0;
+  color: var(--kc-gold);
+  font-family: var(--kc-khmer-display);
+  font-size: clamp(1rem, 3.7vw, 1.4rem);
+}
+
+.kc-footer h2 {
+  margin: 12px 0 20px;
+  color: var(--kc-green-deep);
+  font-family: var(--kc-khmer-display);
+  font-size: clamp(1.3rem, 5vw, 2.4rem);
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.kc-footer h2 em {
+  color: var(--kc-gold);
+  font-family: var(--kc-english-display);
+  font-weight: 400;
+}
+
+.kc-footer small {
+  color: var(--kc-muted);
+  font-family: var(--kc-english-display);
+  font-size: 0.78rem;
+}
+
 .kc-template-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1835,7 +1896,8 @@ body:has(.kc-root[data-variant="khmer-celestial"]) .chatbot-wrapper {
 
   .kc-opening__botanical,
   .kc-hero__botanical,
-  .kc-closing__botanical {
+  .kc-closing__botanical,
+  .kc-footer__botanical {
     width: min(820px, 58vw);
     object-fit: cover;
   }

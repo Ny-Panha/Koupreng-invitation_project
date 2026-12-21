@@ -13,13 +13,8 @@ const service = vi.hoisted(() => ({
   managementReport: vi.fn(),
   invitationsReport: vi.fn(),
   exportManagementReport: vi.fn(),
-  packages: vi.fn(),
 }));
 vi.mock("../../shared/api/adminService", () => ({ default: service }));
-vi.mock("../../app/providers/AdminAuthProvider", () => ({
-  useAuth: () => ({ user: { fullName: "Report navigation fixture", role: "ADMIN" }, logout: vi.fn() }),
-}));
-import AdminSidebar from "../../layouts/components/AdminSidebar";
 import AdminReportsPage from "../../pages/reports/AdminReportsPage";
 import {
   AdminLanguageProvider,
@@ -46,11 +41,9 @@ const definitions = codes.map((code) => ({
   filters:
     code === "executive" || code === "dictionary"
       ? []
-      : ["payments", "reconciliation"].includes(code)
-        ? ["paymentType", "currency", "packageId", "search"]
-        : code === "subscriptions"
-          ? ["status", "paymentStatus", "packageId", "source", "search"]
-          : ["eventType", "search"],
+      : code === "payments"
+        ? ["paymentType", "currency", "search"]
+        : ["eventType", "search"],
   columns: [
     { key: "id", labelEn: "Record ID", labelKm: "លេខកំណត់ត្រា", type: "TEXT" },
     { key: "title", labelEn: "Record title", labelKm: "ចំណងជើង", type: "TEXT" },
@@ -106,7 +99,6 @@ function mount(
     <MemoryRouter initialEntries={[route]}>
       <AdminLanguageProvider>
         <Controls />
-        <AdminSidebar collapsed={false} />
         <AdminReportsPage />
       </AdminLanguageProvider>
     </MemoryRouter>,
@@ -119,20 +111,14 @@ function openExports() {
   fireEvent.click(screen.getByRole("button", { name: "Export report", exact: true }));
 }
 async function chooseReport(code) {
-  const navigation = screen.getByRole("list", { name: "Report families" });
-  fireEvent.click(within(navigation).getAllByRole("link").find((link) => new URL(link.href).searchParams.get("report") === code));
+  fireEvent.click(
+    await screen.findByRole("button", { name: code, exact: true }),
+  );
 }
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.setItem("koupreng.admin.lang", "en");
   service.reportDefinitions.mockResolvedValue({ definitions });
-  service.packages.mockResolvedValue([
-    { id: 10, code: "FREE", packageName: "Free", active: true },
-    { id: 11, code: "BASIC", packageName: "Basic", active: true },
-    { id: 12, code: "PRO", packageName: "Pro", active: true },
-    { id: 13, code: "PREMIUM", packageName: "Premium", active: true },
-    { id: 14, code: "LEGACY", packageName: "Legacy plan", active: false },
-  ]);
   service.managementReport.mockImplementation(async (code, query) =>
     response(code, query),
   );
@@ -157,71 +143,6 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 describe("active Reports route", () => {
-  it.each(["payments", "reconciliation", "subscriptions"])("filters %s by a server plan and includes the same scope in exports", async (code) => {
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
-    mount(`/reports?report=${code}&from=2026-10-15&to=2026-10-16&page=2`);
-    await loaded();
-    await screen.findByRole("option", { name: "Pro", exact: true });
-    const select = screen.getByLabelText("Plan type");
-    expect(within(select).getAllByRole("option").map((option) => option.textContent)).toEqual(["All plans", "Free", "Basic", "Pro", "Premium", "Legacy plan"]);
-    fireEvent.change(select, { target: { value: "12" } });
-    await waitFor(() => expect(service.managementReport).toHaveBeenLastCalledWith(code, expect.objectContaining({ packageId: "12", page: 0, from: "2026-10-15", to: "2026-10-16" }), expect.anything()));
-    await loaded();
-    expect(screen.getByTestId("location")).toHaveTextContent("packageId=12");
-    expect(screen.getByRole("button", { name: "Remove filter: Plan type Pro" })).toBeInTheDocument();
-    openExports();
-    fireEvent.click(screen.getByRole("button", { name: "Download Excel" }));
-    await waitFor(() => expect(service.exportManagementReport).toHaveBeenCalledWith(code, "xlsx", expect.objectContaining({ packageId: "12", page: 0 })));
-    fireEvent.change(select, { target: { value: "10" } });
-    await waitFor(() => expect(service.managementReport).toHaveBeenLastCalledWith(code, expect.objectContaining({ packageId: "10", page: 0 }), expect.anything()));
-    fireEvent.change(select, { target: { value: "" } });
-    await waitFor(() => expect(screen.getByTestId("location")).not.toHaveTextContent("packageId="));
-    expect(screen.getByTestId("location")).toHaveTextContent("from=2026-10-15");
-  });
-
-  it("restores plan scope from the URL and retains it when the period or language changes", async () => {
-    mount("/reports?report=subscriptions&from=2026-10-15&to=2026-10-16&packageId=11");
-    await screen.findByRole("option", { name: "Basic", exact: true });
-    expect(screen.getByLabelText("Plan type")).toHaveValue("11");
-    fireEvent.click(screen.getByRole("button", { name: "7D", exact: true }));
-    await waitFor(() => expect(service.managementReport).toHaveBeenLastCalledWith("subscriptions", expect.objectContaining({ packageId: "11", page: 0 }), expect.anything()));
-    fireEvent.click(screen.getByRole("button", { name: "Use Khmer" }));
-    expect(screen.getByLabelText("ប្រភេទគម្រោង")).toHaveValue("11");
-    expect(screen.getByRole("option", { name: "គ្រប់គម្រោង" })).toBeInTheDocument();
-  });
-
-  it("retains the selected plan if catalog loading fails and retries without changing report scope", async () => {
-    service.packages.mockRejectedValueOnce(new Error("Catalog offline"));
-    mount("/reports?report=payments&from=2026-10-15&to=2026-10-16&packageId=12");
-    await loaded();
-    await screen.findByText("Plans could not be loaded. Try again.");
-    expect(screen.getByLabelText("Plan type")).toBeDisabled();
-    expect(screen.getByLabelText("Plan type")).toHaveValue("12");
-    fireEvent.click(screen.getByRole("button", { name: "Try again", exact: true }));
-    await screen.findByRole("option", { name: "Pro", exact: true });
-    expect(screen.getByLabelText("Plan type")).toBeEnabled();
-    expect(screen.getByLabelText("Plan type")).toHaveValue("12");
-    expect(service.managementReport).toHaveBeenCalledTimes(1);
-  });
-
-  it("keeps an unavailable saved plan identifiable and does not fabricate catalog choices", async () => {
-    service.packages.mockResolvedValueOnce([]);
-    mount("/reports?report=payments&from=2026-10-15&to=2026-10-16&packageId=999");
-    await screen.findByText("There are no plans available to filter.");
-    expect(screen.getByLabelText("Plan type")).toHaveValue("999");
-    expect(screen.getByRole("option", { name: "Plan #999" })).toBeInTheDocument();
-    expect(screen.queryByRole("option", { name: "Free", exact: true })).not.toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Plan type"), { target: { value: "" } });
-    await waitFor(() => expect(screen.getByTestId("location")).not.toHaveTextContent("packageId="));
-  });
-
-  it("does not offer an unsupported plan filter on system reports", async () => {
-    mount("/reports?report=system&from=2026-10-15&to=2026-10-16");
-    await loaded();
-    expect(screen.queryByLabelText("Plan type")).not.toBeInTheDocument();
-    expect(service.packages).not.toHaveBeenCalled();
-  });
-
   it("loads the existing paginated invitation API with the shared ledger contract", async () => {
     mount();
     await loaded();
@@ -249,7 +170,7 @@ describe("active Reports route", () => {
       await chooseReport(code);
       await waitFor(() =>
         expect(
-          within(screen.getByRole("list", { name: "Report families" })).getAllByRole("link").find((link) => new URL(link.href).searchParams.get("report") === code),
+          screen.getByRole("button", { name: code, exact: true }),
         ).toHaveAttribute("aria-current", "page"),
       );
       await screen.findByText("Server row");

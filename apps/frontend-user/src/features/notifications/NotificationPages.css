@@ -22,14 +22,14 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: var(--ui-button-height, 36px);
-  padding: 6px 14px;
+  min-height: 44px;
+  padding: 10px 18px;
   border: 1px solid var(--ui-theme-border);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--ui-theme-subtle);
   color: var(--ui-theme-ink);
   font-weight: 700;
-  font-size: var(--ui-text-label, 12.5px);
+  font-size: 13px;
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
@@ -84,14 +84,14 @@
 }
 
 .notif-filter-btn {
-  min-height: var(--ui-button-height, 36px);
-  padding: 6px 14px;
+  min-height: 44px;
+  padding: 8px 16px;
   border: 1px solid var(--ui-theme-border);
   border-radius: 999px;
   background: var(--ui-theme-surface);
   color: var(--ui-theme-ink);
   font-weight: 700;
-  font-size: var(--ui-text-label, 12.5px);
+  font-size: 13px;
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
@@ -320,15 +320,14 @@
 }
 
 .notif-action {
-  min-height: var(--ui-button-height, 36px);
-  padding: 6px 12px;
+  min-height: 44px;
+  padding: 8px 14px;
   border: 1px solid var(--ui-theme-border);
   border-radius: 10px;
   background: var(--ui-theme-subtle);
   color: var(--ui-theme-ink);
   cursor: pointer;
-  font-size: var(--ui-text-label, 12.5px);
-  font-weight: 700;
+  font-weight: 800;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 

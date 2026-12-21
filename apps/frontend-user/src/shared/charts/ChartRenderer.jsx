@@ -45,9 +45,7 @@ export default function ChartRenderer({
 }) {
   const host = useRef(null);
   const instance = useRef(null);
-  const rawMode = useAppearanceStore((state) => state.mode);
-  const resolvedMode = useAppearanceStore((state) => state.resolvedMode);
-  const mode = rawMode === 'system' ? (resolvedMode || 'light') : rawMode;
+  const mode = useAppearanceStore((state) => state.mode);
   const reduced = usePrefersReducedMotion();
   const previousSignature = useRef('');
 

@@ -1,8 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
 import process from 'node:process';
 import { afterAll, afterEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { TEMPLATES } from '../data/templatesData';
 import { templateCapabilities } from './templateCapabilities';
@@ -16,9 +15,8 @@ const rows = [], presentations = [...TEMPLATES, { id: 'event-essential', code: '
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 afterAll(() => {
   if (process.env.PHASE12_WRITE_MATRIX !== 'true') return;
-  const output = process.env.PHASE12_MATRIX_PATH || '../../docs/phase12/evidence/studio-template-locales-matrix.json';
-  mkdirSync(dirname(output), { recursive: true });
-  writeFileSync(output, JSON.stringify({
+  mkdirSync('../../docs/phase12/evidence', { recursive: true });
+  writeFileSync('../../docs/phase12/evidence/studio-template-locales-matrix.json', JSON.stringify({
     source: 'Current TEMPLATES, templateRegistry and templateCapabilities, rendered by Vitest through the public adapter. These are not HTTP journeys.',
     registryKeys: Object.keys(templateRegistry), presentations: presentations.map(template => ({ code: template.code || template.id, capabilities: templateCapabilities(template) })),
     stages: ['studioInput', 'livePreview', 'saveApi', 'persistence', 'reload', 'publish', 'publicResponse', 'publicRenderer', 'guestLocaleSwitch', 'identity'], rows,
@@ -66,45 +64,3 @@ it.each(presentations.flatMap(template => ['KH', 'EN'].map(languageMode => ({ te
     probes[field]?.[0] === false ? 'UNSUPPORTED_BY_DESIGN' : stage === 'publicRenderer' && probes[field] ? probes[field][1] ? 'SUPPORTED_VERIFIED' : 'SUPPORTED_DEFECT' : 'NOT_TESTED',
   ]))])) });
 });
-
-it.each(presentations.flatMap(template => ['KH', 'EN'].map(languageMode => ({ template, languageMode }))))(
-  'published menu precedes the RSVP slot for $template.id / $languageMode',
-  async ({ template, languageMode }) => {
-    vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {});
-    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
-    const code = template.code || template.id;
-    const draft = publicInvitationToDraft({
-      id: 101,
-      templateCode: code,
-      title: 'Sample event',
-      groomName: 'Fictional first partner',
-      brideName: 'Fictional second partner',
-      hostName: 'Fictional host',
-      eventType: code === 'event-essential' ? 'BIRTHDAY' : 'WEDDING',
-      languageMode,
-      contentJson: JSON.stringify({
-        eventMenuV1: { enabled: true, items: [
-          { id: 'shown', nameKm: 'Fish Amok KH', nameEn: 'Fish Amok EN', iconKey: 'fish-amok' },
-          { id: 'hidden', nameEn: 'Hidden dish', enabled: false },
-        ] },
-      }),
-      enabledSections: JSON.stringify({ rsvp: true }),
-    });
-    const { tpl } = draftToTemplate(draft);
-    const { container } = render(<MemoryRouter>
-      <TemplateExperience tpl={tpl} preview showActions={false} showBreadcrumb={false}>
-        <div data-testid="matrix-rsvp">Sample RSVP</div>
-      </TemplateExperience>
-    </MemoryRouter>);
-    await waitFor(() => expect(container.querySelectorAll('.kp-menu-section')).toHaveLength(1), { timeout: 5000 });
-    const menu = container.querySelector('.kp-menu-section');
-    expect(menu.textContent).toContain(languageMode === 'EN' ? 'Fish Amok EN' : 'Fish Amok KH');
-    expect(menu.textContent).not.toContain('Hidden dish');
-    if (code === 'bliss-editorial-wedding') {
-      // This layout mounts its RSVP form in a dialog outside the template root.
-      fireEvent.click(screen.getAllByRole('button', { name: /^RSVP$/i })[0]);
-    }
-    const rsvp = await screen.findByTestId('matrix-rsvp');
-    expect(menu.compareDocumentPosition(rsvp) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  },
-);

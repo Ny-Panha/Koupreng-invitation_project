@@ -9,9 +9,9 @@
   --brand-border: var(--ui-theme-border);
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  min-height: calc(100dvh - var(--host-nav-offset, 58px));
-  padding: 18px var(--ui-page-gutter, clamp(14px, 2.4vw, 32px)) 40px;
+  gap: var(--space-6, 24px);
+  min-height: calc(100vh - var(--host-nav-offset, 104px));
+  padding: var(--space-8, 32px) clamp(16px, 4vw, 48px) var(--space-12, 48px);
 }
 
 .pe-ai-page .pe-primary-btn,
@@ -19,13 +19,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: var(--ui-button-height, 38px);
-  padding: 7px 14px;
-  border-radius: 9px;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 10px;
   font: inherit;
-  font-size: 0.85rem;
-  font-weight: 650;
+  font-size: 0.9rem;
+  font-weight: 700;
   cursor: pointer;
   transition: filter 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }

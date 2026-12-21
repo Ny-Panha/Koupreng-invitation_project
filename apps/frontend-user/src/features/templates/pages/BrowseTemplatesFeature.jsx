@@ -18,7 +18,6 @@ import { templateCatalogService } from "@/features/templates/api/templateCatalog
 import { paymentService } from "@/features/payments/paymentService";
 import { useBackendMessages } from "@/shared/i18n/useBackendMessages";
 import { CardGridSkeleton } from "@/shared/ui/LoadingState";
-import { Skeleton } from "@/shared/ui/Skeleton";
 import { feedback } from '@/shared/feedback/feedback';
 import { presentTemplate } from "../model/templatePresentation";
 import { templateIdentity, templatePriceLabel, templateUsePath } from "../model/templateIdentity";
@@ -118,7 +117,6 @@ export default function BrowseTemplatesFeature() {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const catalogQuery = searchParams.toString();
   const selectedTemplate = searchParams.get("template");
   const [templates, setTemplates] = useState([]);
   const [serverStats, setServerStats] = useState(null);
@@ -128,18 +126,16 @@ export default function BrowseTemplatesFeature() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
-  const [verifiedQuery, setVerifiedQuery] = useState(null);
   const [quickPreviewTemplate, setQuickPreviewTemplate] = useState(null);
   const activeCategory = searchParams.get("category") || "ALL";
   const activeEventType = (searchParams.get("eventType") || "ALL").toUpperCase();
   const langFilter = searchParams.get("langFilter") || "ALL";
   const sortBy = searchParams.get("sort") || "curated";
   const searchQuery = searchParams.get("q") || "";
-  const [pagination, setPagination] = useState(null);
-  const page = pagination?.query === catalogQuery ? pagination.page : 0;
+  const [page, setPage] = useState(0);
 
   const setCatalogFilter = (key, value, replace = false) => {
-    setPagination(null);
+    setPage(0);
     setSearchParams((prev) => {
       const next = new URLSearchParams(prev);
       if (!value || ((key === "category" || key === "eventType" || key === "langFilter") && value === "ALL") || (key === "sort" && value === "curated")) {
@@ -170,7 +166,7 @@ export default function BrowseTemplatesFeature() {
 
   useEffect(() => {
     const unsubscribe = typeof templateCatalogService?.subscribe === "function"
-      ? templateCatalogService.subscribe(() => { setPagination(null); setRevision(value => value + 1); })
+      ? templateCatalogService.subscribe(() => { setPage(0); setRevision(value => value + 1); })
       : () => {};
     const revalidateOnFocus = () => {
       if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
@@ -189,7 +185,7 @@ export default function BrowseTemplatesFeature() {
 
   useEffect(() => {
     let active = true;
-    const isLoadMore = page > 0;
+    const isLoadMore = page > 0 && usingServerBrowse;
     if (isLoadMore) setLoadingMore(true);
     else setLoading(true);
 
@@ -218,7 +214,6 @@ export default function BrowseTemplatesFeature() {
           setServerStats(res?.stats || null);
           setServerTotal(res?.total ?? incoming.length);
           setTemplates(prev => (page > 0 ? [...prev, ...incoming.filter(item => !prev.some(p => p.id === item.id))] : incoming));
-          setVerifiedQuery(catalogQuery);
           setError("");
         })
         .catch((err) => {
@@ -241,7 +236,6 @@ export default function BrowseTemplatesFeature() {
             setServerStats(null);
             setServerTotal(null);
             setTemplates((items || []).filter(isPublicCatalogTemplate));
-            setVerifiedQuery(catalogQuery);
             setError("");
           }
         })
@@ -260,7 +254,7 @@ export default function BrowseTemplatesFeature() {
     return () => {
       active = false;
     };
-  }, [t, revision, activeEventType, activeCategory, langFilter, sortBy, searchQuery, page, selectedTemplate, catalogQuery]);
+  }, [t, revision, activeEventType, activeCategory, langFilter, sortBy, searchQuery, page, selectedTemplate, usingServerBrowse]);
 
   const [paidIds, setPaidIds] = useState(new Set());
 
@@ -381,12 +375,6 @@ export default function BrowseTemplatesFeature() {
 
   const totalResultsCount = usingServerBrowse && serverTotal != null ? serverTotal : filteredTemplates.length;
   const hasMore = usingServerBrowse && templates.length < totalResultsCount;
-  const hasVerifiedResults = verifiedQuery === catalogQuery;
-  const showResultsStatus = !loading && !error && hasVerifiedResults;
-  const renderStat = value => {
-    if (hasVerifiedResults) return value;
-    return loading ? <Skeleton width="3rem" height="1em" /> : '—';
-  };
 
   return (
     <main className="dash-main pe-guests-page pe-templates-browse-page">
@@ -406,19 +394,19 @@ export default function BrowseTemplatesFeature() {
       <section className="pe-summary-grid">
         <article className="pe-summary-card">
           <span>{t("statTotal")}</span>
-          <strong>{renderStat(stats.total)}</strong>
+          <strong>{stats.total}</strong>
         </article>
         <article className="pe-summary-card pe-summary-card--free">
           <span>{t("statFree")}</span>
-          <strong>{renderStat(stats.free)}</strong>
+          <strong>{stats.free}</strong>
         </article>
         <article className="pe-summary-card pe-summary-card--premium">
           <span>{t("statPremium")}</span>
-          <strong>{renderStat(stats.premium)}</strong>
+          <strong>{stats.premium}</strong>
         </article>
         <article className="pe-summary-card">
           <span>{t("statResults")}</span>
-          <strong>{renderStat(totalResultsCount)}</strong>
+          <strong>{totalResultsCount}</strong>
         </article>
       </section>
 
@@ -505,13 +493,12 @@ export default function BrowseTemplatesFeature() {
       </section>
 
       {/* Content Grid */}
-      {showResultsStatus && <p className="tp-catalog-status" role="status">{lang === "en" ? `${totalResultsCount} designs` : `គំរូ ${totalResultsCount}`}</p>}
-      {error && !loading && !loadingMore && (
-        <div className="tb-empty" role="alert"><p>{error}</p><button type="button" className="inv-secondary-btn" onClick={() => setRevision(value => value + 1)}>{lang === "en" ? "Try again" : "សាកម្តងទៀត"}</button></div>
-      )}
-      {loading && !hasVerifiedResults ? (
+      {!loading && !error && <p className="tp-catalog-status" role="status">{lang === "en" ? `${totalResultsCount} designs` : `គំរូ ${totalResultsCount}`}</p>}
+      {loading ? (
         <CardGridSkeleton variant="template" />
-      ) : !hasVerifiedResults ? null : filteredTemplates.length === 0 ? showResultsStatus && (
+      ) : error ? (
+        <div className="tb-empty" role="status"><p>{error}</p><button type="button" className="inv-secondary-btn" onClick={() => setRevision(value => value + 1)}>{lang === "en" ? "Try again" : "សាកម្តងទៀត"}</button></div>
+      ) : filteredTemplates.length === 0 ? (
         <div className="tb-empty">
           <h3>{t("emptyTitle")}</h3>
           <p style={{ margin: "8px 0 0", fontSize: "0.875rem" }}>
@@ -520,7 +507,7 @@ export default function BrowseTemplatesFeature() {
         </div>
       ) : (
         <>
-          <section className="tb-grid" aria-busy={loading || loadingMore}>
+          <section className="tb-grid">
             {filteredTemplates.map((template, index) => (
               <article key={template.id} className="tb-card" data-template={templateIdentity(template)}>
                 {/* Media Preview */}
@@ -609,8 +596,8 @@ export default function BrowseTemplatesFeature() {
               <button
                 type="button"
                 className="tb-btn tb-btn--preview"
-                disabled={loading || loadingMore}
-                onClick={() => setPagination({ query: catalogQuery, page: page + 1 })}
+                disabled={loadingMore}
+                onClick={() => setPage((p) => p + 1)}
               >
                 {loadingMore
                   ? (lang === "en" ? "Loading…" : "កំពុងផ្ទុក…")

@@ -10,6 +10,5 @@ const paths = {
 };
 export default function CeremonyIcon({ iconKey, size = 22 }) {
   if (iconKey === 'none') return null;
-  const equivalent = { areca: 'offering', procession: 'offering', rings: 'blessing', hair: 'blessing', union: 'blessing' }[iconKey] || iconKey;
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{Object.hasOwn(paths, equivalent) ? paths[equivalent] : paths.calendar}</svg>;
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{Object.hasOwn(paths, iconKey) ? paths[iconKey] : paths.calendar}</svg>;
 }

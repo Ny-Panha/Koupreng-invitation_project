@@ -136,20 +136,5 @@ describe("AdminAuthProvider", () => {
     expect(result.current.user).toBeNull();
     expect(window.sessionStorage.getItem("koupreng.admin.auth")).toBeNull();
   });
-
-  it("does not revive a legacy tab session after logout in another tab", () => {
-    const key = "koupreng.admin.auth";
-    const value = JSON.stringify({ accessToken: makeJwt(3600), user: { id: 1, role: "ADMIN" } });
-    localStorage.setItem(key, value);
-    sessionStorage.setItem(key, value);
-    const { result } = renderHook(() => useAuth(), { wrapper: AuthProvider });
-    expect(result.current.isAuthenticated).toBe(true);
-    act(() => {
-      localStorage.removeItem(key);
-      window.dispatchEvent(new StorageEvent("storage", { key, oldValue: value }));
-    });
-    expect(result.current.isAuthenticated).toBe(false);
-    expect(sessionStorage.getItem(key)).toBeNull();
-  });
 });
 

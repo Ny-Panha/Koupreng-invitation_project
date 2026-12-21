@@ -53,18 +53,6 @@ it("retains the dashboard when an independent receipt report is unavailable", as
   expect(screen.queryByText("$0.00")).not.toBeInTheDocument();
 });
 
-it("keeps the last confirmed summary time when a refresh fails", async () => {
-  const { container } = renderDashboard();
-  const refresh = await screen.findByRole("button", { name: "Refresh", exact: true });
-  await waitFor(() => expect(refresh).toBeEnabled());
-  const receivedAt = container.querySelector(".dashboard-meta-strip time").dateTime;
-  dashboardService.summary.mockRejectedValueOnce(new Error("Unavailable"));
-  fireEvent.click(refresh);
-  await screen.findByRole("button", { name: "Retry" });
-  expect(container.querySelector(".dashboard-meta-strip time").dateTime).toBe(receivedAt);
-  expect(screen.getByText("12")).toBeInTheDocument();
-});
-
 it("retries a failed initial summary without showing fictional counts", async () => {
   dashboardService.summary.mockRejectedValueOnce(new Error("Unavailable"));
   renderDashboard();

@@ -8,14 +8,14 @@ function statCountOrUnavailable(value) {
   return Number.isFinite(parsed) ? parsed : "—";
 }
 
-export default function GuestStats({ guests = [], summary, serverMode = false, loading = false, label = "Guest list statistics", t }) {
+export default function GuestStats({ guests = [], summary, t }) {
   const stats = useMemo(() => {
-    if (serverMode || summary) {
+    if (summary) {
       return {
-        totalCount: statCountOrUnavailable(summary?.guestRecords),
-        totalSeats: statCountOrUnavailable(summary?.reservedSeats),
-        sentCount: statCountOrUnavailable(summary?.markedSentRecords),
-        respondedCount: statCountOrUnavailable(summary?.respondedRecords),
+        totalCount: statCountOrUnavailable(summary.guestRecords),
+        totalSeats: statCountOrUnavailable(summary.reservedSeats),
+        sentCount: statCountOrUnavailable(summary.markedSentRecords),
+        respondedCount: statCountOrUnavailable(summary.respondedRecords),
       };
     }
     let totalCount = 0;
@@ -47,10 +47,10 @@ export default function GuestStats({ guests = [], summary, serverMode = false, l
     }
 
     return { totalCount, totalSeats, sentCount, respondedCount };
-  }, [guests, serverMode, summary]);
+  }, [guests, summary]);
 
   return (
-    <section className="pe-summary-grid" aria-label={label} aria-busy={loading}>
+    <section className="pe-summary-grid" aria-label="Guest list statistics">
       <article className="pe-summary-card group">
         <div className="pe-summary-card-inner">
           <div className="pe-summary-icon-wrap pe-summary-icon-gold">

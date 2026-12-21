@@ -34,13 +34,6 @@ public class MediaController {
 
     private final MediaService mediaService;
 
-    @PostMapping(value = "/invitations/{invitationId}/media/menu-image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ApiResponse<MediaResponse>> uploadMenuImage(
-            Authentication authentication, @PathVariable Long invitationId, @RequestParam("file") MultipartFile file) {
-        return ResponseEntity.ok(ApiResponse.success("Menu photo uploaded",
-                mediaService.uploadMenuImage(authentication, invitationId, file)));
-    }
-
     @PostMapping(value = "/invitations/{invitationId}/media/ticket-image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<MediaResponse>> uploadTicketImage(Authentication authentication,
             @PathVariable Long invitationId, @RequestParam("file") MultipartFile file) {

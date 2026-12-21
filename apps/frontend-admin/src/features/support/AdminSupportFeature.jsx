@@ -135,7 +135,7 @@ export default function AdminSupportFeature() {
         </div>
 
         {state.loading ? (
-          <Loading layout="operations" />
+          <Loading />
         ) : state.error ? (
           <ErrorState message={state.error} onRetry={load} />
         ) : scopedCount === 0 ? (

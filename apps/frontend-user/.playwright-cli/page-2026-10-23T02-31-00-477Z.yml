@@ -1,0 +1,5 @@
+- generic [ref=f1e2]:
+  - generic [ref=f1e4]: Koupreng
+  - status [ref=f1e7]: កំពុងផ្ទុកទំព័រ...
+  - button "បើកការជជែកជំនួយ" [ref=f1e9] [cursor=pointer]:
+    - generic [ref=f1e10]: ជំនួយ និងការគាំទ្រ

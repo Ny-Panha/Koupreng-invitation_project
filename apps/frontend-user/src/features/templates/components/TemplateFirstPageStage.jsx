@@ -36,7 +36,7 @@ function safeFallbackPoster(template) {
   if (typeof candidate !== "string") return null;
   const trimmed = candidate.trim();
   if (!trimmed || trimmed.includes("\\") || trimmed.startsWith("//")) return null;
-  if (/^\/(creative-assets|uploads|images|templates|invitations|facebook)\/[a-z0-9/_\-.]+$/i.test(trimmed) || /^https:\/\//i.test(trimmed)) {
+  if (/^\/(creative-assets|uploads|images|templates|facebook)\/[a-z0-9/_\-.]+$/i.test(trimmed) || /^https:\/\//i.test(trimmed)) {
     return { src: trimmed };
   }
   return null;

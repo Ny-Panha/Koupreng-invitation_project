@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { notificationsApi } from "../api/notificationsApi";
-import { setUnreadBadge } from "@/shared/pwa/pushBinding.mjs";
 
 export function useNotifications() {
   const generation = useRef(0);
@@ -37,18 +36,8 @@ export function useNotifications() {
 
   useEffect(() => {
     loadData();
-    const received = (event) => {
-      if (event.source === navigator.serviceWorker?.controller && event.data?.type === "NOTIFICATION_RECEIVED"
-        && event.data.appId === "user") loadData();
-    };
-    navigator.serviceWorker?.addEventListener("message", received);
-    return () => {
-      generation.current += 1;
-      navigator.serviceWorker?.removeEventListener("message", received);
-    };
+    return () => { generation.current += 1; };
   }, [loadData]);
-
-  useEffect(() => { void setUnreadBadge(summary?.unread); }, [summary?.unread]);
 
   const markRead = async (notificationId) => {
     setBusyId(notificationId);

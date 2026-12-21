@@ -42,8 +42,7 @@
   border-radius: inherit;
 }
 
-/* Decorative motion settles within five seconds without playback controls. */
-.login-atelier__composition { position: absolute; inset: 0; animation: atelier-drift 3s ease-in-out 1.8s both; }
+.login-atelier__composition { position: absolute; inset: 0; animation: atelier-drift 7s ease-in-out 1.8s infinite; }
 .login-atelier picture { display: block; }
 .login-atelier picture img { display: block; width: 100%; height: auto; user-select: none; }
 
@@ -133,7 +132,7 @@
   filter: saturate(.7) drop-shadow(0 10px 12px rgb(0 0 0 / 16%));
 }
 
-.login-atelier__petals { position: absolute; z-index: 5; inset: 0; pointer-events: none; animation: atelier-petals 4.8s ease-in-out both; }
+.login-atelier__petals { position: absolute; z-index: 5; inset: 0; pointer-events: none; animation: atelier-petals 9s ease-in-out infinite; }
 .login-atelier__petal { position: absolute; width: 9%; filter: saturate(.65); }
 .login-atelier__petal--one { left: 9%; top: 29%; transform: rotate(28deg); }
 .login-atelier__petal--two { right: 8%; bottom: 7%; width: 7%; transform: rotate(130deg); }
@@ -145,7 +144,11 @@
 .login-atelier__caption > p { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; color: #d9ddcf; font-size: 13px; line-height: 1.8; }
 .login-atelier__caption > p svg { flex: none; color: var(--atelier-gold); }
 
-.auth-page:has(.auth-form:focus-within) .login-atelier [data-animate] { animation-play-state: paused; }
+.login-atelier__controls { display: flex; justify-content: center; gap: 8px; margin-top: 17px; }
+.login-atelier__controls button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; min-width: 82px; padding: 8px 12px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #d9ddcf; font: 12px/1.6 var(--ui-font); cursor: pointer; transition: background-color 160ms, border-color 160ms; }
+.login-atelier__controls button:hover { background: rgb(255 255 255 / 5%); border-color: rgb(216 184 117 / 22%); }
+.auth-shell .login-atelier__controls button:focus-visible { outline: 2px solid var(--atelier-gold); outline-offset: 3px; }
+.login-atelier[data-paused='true'] [data-animate], .auth-page:has(.auth-form:focus-within) .login-atelier [data-animate] { animation-play-state: paused; }
 
 @keyframes atelier-drift { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-9px) rotate(1deg); } }
 @keyframes atelier-petals { 0%, 100% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(8px, -13px) rotate(7deg); } }
@@ -158,9 +161,10 @@
   .login-atelier { max-width: 450px; }
   .login-atelier__stage { max-width: 420px; }
   .login-atelier__caption { margin-top: 6px; }
+  .login-atelier__controls { margin-top: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .login-atelier [data-animate] { animation: none; }
+  .login-atelier [data-animate], .login-atelier__controls button { animation: none; transition: none; }
 }
 .login-atelier[data-reduced='true'] [data-animate] { animation: none; }
 @media (max-width: 979px) {

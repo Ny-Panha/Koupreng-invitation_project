@@ -1,5 +1,4 @@
 import { RefreshStatus } from "../../shared/ui/AdminSkeleton";
-import SavedFiltersBar from "../../shared/ui/SavedFiltersBar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Download, Eye, Shield, UserPlus } from "lucide-react";
@@ -72,8 +71,6 @@ export default function AdminUsersPage() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showCustomerModal, setShowCustomerModal] = useState(false);
   const [createForm, setCreateForm] = useState(EMPTY_CREATE_FORM);
-  const [selectedRows, setSelectedRows] = useState([]);
-  const [joinedSort, setJoinedSort] = useState(null);
   const [roleFilter, setRoleFilter] = useState("ALL");
   const [confirmModal, setConfirmModal] = useState(null);
   const [inspectedUser, setInspectedUser] = useState(null);
@@ -167,15 +164,7 @@ export default function AdminUsersPage() {
   const paged = data && !Array.isArray(data);
   const resultTotal = paged ? data.total ?? users.length : users.length;
   const totalPages = (paged ? data.totalPages : Math.ceil(users.length / pageSize)) || 1;
-  const currentUsers = paged ? users : users.slice((page - 1) * pageSize, page * pageSize);
-  const paginatedUsers = joinedSort ? [...currentUsers].sort((left, right) => {
-    const first = String(left.createdAt || '');
-    const second = String(right.createdAt || '');
-    return joinedSort === 'ascending' ? first.localeCompare(second) : second.localeCompare(first);
-  }) : currentUsers;
-  const selectedUsers = paginatedUsers.filter(user => selectedRows.includes(user.id));
-  const rowScope = JSON.stringify([page, query, statusFilter, roleFilter]);
-  useEffect(() => { setSelectedRows([]); }, [rowScope]);
+  const paginatedUsers = paged ? users : users.slice((page - 1) * pageSize, page * pageSize);
 
   const executeUserUpdate = async (user, action, value) => {
     if (action === "deactivate" && isCurrentAccount(user)) {
@@ -223,12 +212,12 @@ export default function AdminUsersPage() {
     }
   };
 
-  const handleExport = (rows, rowLabel) => {
+  const handleExport = () => {
     exportCsv(
       `koupreng-users-${new Date().toISOString().slice(0, 10)}.csv`,
       ["ID", "Full Name", "Contact", "Role", "Status", "Joined At"],
-      rows.map((u) => [u.id, u.fullName || "", maskPii(u.email || u.phone, maskEmails), u.role, u.status, u.createdAt || ""]),
-      [["Generated (Asia/Phnom_Penh)", new Date().toISOString()], [rowLabel, String(rows.length)]]
+      paginatedUsers.map((u) => [u.id, u.fullName || "", maskPii(u.email || u.phone, maskEmails), u.role, u.status, u.createdAt || ""]),
+      [["Generated (Asia/Phnom_Penh)", new Date().toISOString()], ["Page rows", String(paginatedUsers.length)]]
     );
     show(en ? "Users CSV exported (formula-safe)." : "បាននាំចេញឯកសារ CSV អ្នកប្រើប្រាស់ដោយសុវត្ថិភាព។");
   };
@@ -240,19 +229,19 @@ export default function AdminUsersPage() {
       <AdminPageHeader
         title={t("users.title", "Users")}
         actions={
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <>
             <ActionButton
               variant="ghost"
               size="sm"
               onClick={() => setMaskEmails((v) => !v)}
               aria-pressed={maskEmails}
             >
-              <Eye size={13} aria-hidden="true" />
-              <span>{maskEmails ? (en ? "Show contacts" : "បង្ហាញព័ត៌មាន") : (en ? "Mask PII" : "លាក់ព័ត៌មាន")}</span>
+              <Eye size={14} aria-hidden="true" />
+              <span>{maskEmails ? (en ? "Show contacts" : "បង្ហាញព័ត៌មានទំនាក់ទំនង") : (en ? "Mask PII" : "លាក់ព័ត៌មានផ្ទាល់ខ្លួន")}</span>
             </ActionButton>
-            <ActionButton variant="ghost" size="sm" onClick={() => handleExport(paginatedUsers, "Page rows")} disabled={!users.length}>
-              <Download size={13} aria-hidden="true" />
-              <span>{en ? "Export CSV" : "នាំចេញ CSV"}</span>
+            <ActionButton variant="ghost" size="sm" onClick={handleExport} disabled={!users.length}>
+              <Download size={14} aria-hidden="true" />
+              <span>{en ? "Export page CSV" : "នាំចេញ CSV ទំព័រនេះ"}</span>
             </ActionButton>
             <ActionButton variant="ghost" size="sm" onClick={reload}>
               <span>{t("users.refresh", "Refresh")}</span>
@@ -265,25 +254,16 @@ export default function AdminUsersPage() {
                 setShowCreateModal(true);
               }}
             >
-              <UserPlus size={13} aria-hidden="true" />
+              <UserPlus size={14} aria-hidden="true" />
               <span>{t("users.createAdminBtn", "Create Admin")}</span>
             </ActionButton>
             <ActionButton variant="primary" size="sm" onClick={() => setShowCustomerModal(true)}>
-              <UserPlus size={13} aria-hidden="true" />
+              <UserPlus size={14} aria-hidden="true" />
               <span>{en ? "Create customer" : "បង្កើតអតិថិជន"}</span>
             </ActionButton>
-          </div>
+          </>
         }
       />
-      <SavedFiltersBar route="users" filters={{ roleFilter, statusFilter, joinedSort }}
-        presets={[[en ? 'Staff accounts' : 'គណនីបុគ្គលិក', { roleFilter: 'STAFF' }], [en ? 'Disabled accounts' : 'គណនីផ្អាក', { statusFilter: 'INACTIVE' }]]}
-        reset={() => { setQuery(''); setPage(1); setRoleFilter('ALL'); setStatusFilter('ALL'); setJoinedSort(null); }}
-        apply={view => {
-          setQuery(''); setPage(1);
-          setRoleFilter(['ADMIN','STAFF','USER'].includes(view.roleFilter) ? view.roleFilter : 'ALL');
-          setStatusFilter(['ACTIVE','INACTIVE'].includes(view.statusFilter) ? view.statusFilter : 'ALL');
-          setJoinedSort(['ascending','descending'].includes(view.joinedSort) ? view.joinedSort : null);
-        }} />
 
       {showCustomerModal && <CustomerAccessDialog mode="create" onClose={() => setShowCustomerModal(false)} onSaved={reload} />}
 
@@ -454,19 +434,6 @@ export default function AdminUsersPage() {
           <Empty />
         ) : (
           <div className="table-wrap" tabIndex={0} role="region" aria-label={en ? "Users table" : "តារាងអ្នកប្រើប្រាស់"}>
-            <div className="admin-customer-selection">
-              <label>
-                <input type="checkbox" checked={selectedUsers.length === paginatedUsers.length && paginatedUsers.length > 0}
-                  onChange={event => setSelectedRows(event.target.checked ? paginatedUsers.map(user => user.id) : [])} />
-                {en ? 'Select this page' : 'ជ្រើសរើសទំព័រនេះ'}
-              </label>
-              <span role="status">{selectedUsers.length > 0 && (en ? selectedUsers.length + ' selected' : 'បានជ្រើស ' + selectedUsers.length + ' គណនី')}</span>
-              {selectedUsers.length > 0 && <button type="button" className="btn btn-ghost btn-sm" onClick={() => handleExport(selectedUsers, "Selected rows")}>{en ? 'Export selected' : 'នាំចេញគណនីដែលបានជ្រើស'}</button>}
-              <button type="button" className="btn btn-ghost btn-sm" aria-pressed={joinedSort === 'ascending'}
-                onClick={() => setJoinedSort(value => value === 'ascending' ? 'descending' : 'ascending')}>
-                {joinedSort === 'ascending' ? (en ? 'Page order: oldest first' : 'ទំព័រនេះ៖ ចាស់មុន') : (en ? 'Page order: newest first' : 'ទំព័រនេះ៖ ថ្មីមុន')}
-              </button>
-            </div>
             <table className="data" role="table">
               <thead role="rowgroup">
                 <tr role="row">
@@ -474,7 +441,7 @@ export default function AdminUsersPage() {
                   <th role="columnheader">{t("users.colRole", "Role")}</th>
                   <th role="columnheader">{en ? "Plan access" : "សិទ្ធិកញ្ចប់"}</th>
                   <th role="columnheader">{t("users.colStatus", "Status")}</th>
-                  <th role="columnheader" aria-sort={joinedSort || "none"}>{t("users.colJoined", "Joined")}</th>
+                  <th role="columnheader">{t("users.colJoined", "Joined")}</th>
                   <th role="columnheader" className="text-right">{t("users.colActions", "Actions")}</th>
                 </tr>
               </thead>
@@ -485,13 +452,8 @@ export default function AdminUsersPage() {
 
                   return (
                     <tr role="row" key={user.id}>
-                      <td role="cell" data-label={en ? "Customer account" : "គណនីអតិថិជន"} data-card-primary="true">
+                      <td role="cell">
                         <div className="customer-row-identity">
-                          <input type="checkbox" aria-label={(en ? 'Select account ' : 'ជ្រើសគណនី ') + user.id}
-                            checked={selectedRows.includes(user.id)} onChange={event => {
-                              const checked = event.target.checked;
-                              setSelectedRows(rows => checked ? [...rows, user.id] : rows.filter(id => id !== user.id));
-                            }} />
                           <span className="customer-monogram" aria-hidden="true">
                             {String(user.fullName || user.email || user.phone || "#").trim().slice(0, 2)}
                           </span>
@@ -504,16 +466,16 @@ export default function AdminUsersPage() {
                           </div>
                         </div>
                       </td>
-                      <td role="cell" data-label={t("users.colRole", "Role")}>
+                      <td role="cell">
                         <span className={`badge ${getRoleBadgeClass(user)}`}>
                           {getRoleLabel(user)}
                         </span>
                       </td>
-                      <td role="cell" data-label={en ? "Plan access" : "សិទ្ធិកញ្ចប់"}>
+                      <td role="cell">
                         <span className="customer-directory-plan">{user.activePlanName || "—"}</span>
                         {user.subscriptionSource === "ADMIN_GRANT" && <small className="customer-muted">{en ? "Complimentary" : "ឥតគិតថ្លៃ"}</small>}
                       </td>
-                      <td role="cell" data-label={t("users.colStatus", "Status")}>
+                      <td role="cell">
                         <StatusBadge status={user.status} />
                         {user.mustChangePassword && <small className="customer-muted">
                           {Date.parse(user.tempPasswordExpiresAt) <= Date.now()
@@ -521,10 +483,10 @@ export default function AdminUsersPage() {
                             : en ? "Activation required" : "ត្រូវធ្វើឱ្យសកម្ម"}
                         </small>}
                       </td>
-                      <td role="cell" data-label={t("users.colJoined", "Joined")} className="tabular-nums text-xs text-[var(--ui-theme-muted)]">
+                      <td role="cell" className="tabular-nums text-xs text-[var(--ui-theme-muted)]">
                         {formatDate(user.createdAt, lang)}
                       </td>
-                      <td role="cell" data-label={t("users.colActions", "Actions")} data-card-actions="true">
+                      <td role="cell">
                         <div className="row-actions flex-nowrap justify-end whitespace-nowrap">
                           {user.role === "USER" && <Link className="btn btn-ghost btn-sm" to={`/users/${user.id}?access=grant`}>
                             {en ? "Plan" : "កញ្ចប់"}

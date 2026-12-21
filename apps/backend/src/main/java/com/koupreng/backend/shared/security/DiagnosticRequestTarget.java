@@ -52,7 +52,6 @@ final class DiagnosticRequestTarget {
         return normalized.contains("token") || normalized.contains("password")
                 || normalized.contains("secret") || normalized.contains("authorization")
                 || normalized.contains("cookie") || normalized.contains("reference")
-                || normalized.equals("code") || normalized.equals("key") || normalized.equals("apikey")
-                || normalized.equals("w") || normalized.equals("access");
+                || normalized.equals("code") || normalized.equals("key") || normalized.equals("apikey");
     }
 }

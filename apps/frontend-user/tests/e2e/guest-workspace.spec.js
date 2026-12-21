@@ -75,20 +75,10 @@ async function noOverflow(page) {
   expect(dimensions.content).toBeLessThanOrEqual(dimensions.width + 1);
 }
 
-async function openGuestActions(page, row, name) {
-  const label = "More actions: " + name;
-  const trigger = row.getByRole("button", { name: label, exact: true });
-  await trigger.scrollIntoViewIfNeeded();
-  await trigger.click();
-  const menu = page.getByRole("menu", { name: label, exact: true });
-  await expect(menu).toBeVisible();
-  return menu;
-}
-
-async function openQuickSharing(page, row, name) {
-  const menu = await openGuestActions(page, row, name);
-  await menu.getByRole("menuitem", { name: "Quick QR & link", exact: true }).click();
-  return page.getByRole("dialog");
+async function openGuestActions(row) {
+  // Keep the anchor visible before the fixed-position menu calculates its bounds.
+  await row.evaluate(element => element.scrollIntoView({ block: "center" }));
+  await row.locator(".guest-row-menu > summary").click();
 }
 
 async function installSharingMocks(page) {
@@ -107,11 +97,10 @@ async function installSharingMocks(page) {
 
 for (const action of ["Copy Link", "Copy invitation message", "Share on Telegram"]) {
   test(`${action} marks the guest sent and persists after reload`, async ({ page }) => {
-    test.setTimeout(45_000);
     await installSharingMocks(page);
     const state = await setup(page);
     const row = page.locator(".guest-record-row").filter({ hasText: "Sok Dara" });
-    await openQuickSharing(page, row, "Sok Dara");
+    await row.getByRole("button", { name: "Invitation", exact: true }).click();
     await page.getByRole("dialog").getByRole("button", { name: action, exact: true }).click();
     await expect(row.locator(".k-status-badge")).toHaveText("Sent");
     expect(state.shares).toEqual([501]);
@@ -122,7 +111,7 @@ for (const action of ["Copy Link", "Copy invitation message", "Share on Telegram
       expect(copies).toHaveLength(1);
       expect(copies[0]).toContain("test-guest-501");
     }
-    await page.reload({ waitUntil: "domcontentloaded" });
+    await page.reload();
     await expect(row.locator(".k-status-badge")).toHaveText("Sent");
     expect(state.shares).toEqual([501]);
   });
@@ -133,17 +122,17 @@ test("row Telegram and copy-message actions mark their own guests sent", async (
   await context.route("https://t.me/**", route => route.fulfill({ contentType: "text/html", body: "<title>Telegram share fixture</title>" }));
   const state = await setup(page);
   const telegramGuest = page.locator(".guest-record-row").filter({ hasText: "Sok Dara" });
-  const telegramMenu = await openGuestActions(page, telegramGuest, "Sok Dara");
+  await openGuestActions(telegramGuest);
   const opened = context.waitForEvent("page");
-  await telegramMenu.getByRole("menuitem", { name: "Share invitation for Sok Dara via Telegram", exact: true }).click();
+  await telegramGuest.getByRole("link", { name: "Share invitation for Sok Dara via Telegram" }).click();
   const popup = await opened;
   await popup.waitForURL(/^https:\/\/t\.me\/share\/url\?/);
   expect(new URL(popup.url()).searchParams.get("url")).toContain("test-guest-501");
   await popup.close();
   await expect(telegramGuest.locator(".k-status-badge")).toHaveText("Sent");
   const copiedGuest = page.locator(".guest-record-row").filter({ hasText: "សុខ សុភា" });
-  await copiedGuest.getByRole("button", { name: /^More actions:/ }).click();
-  await page.getByRole("menu", { name: /^More actions:/ }).getByRole("menuitem", { name: "Copy invitation message", exact: true }).click();
+  await openGuestActions(copiedGuest);
+  await copiedGuest.getByRole("button", { name: "Copy invitation message" }).click();
   await expect(copiedGuest.locator(".k-status-badge")).toHaveText("Sent");
   expect(state.shares).toEqual([501, 505]);
   expect(await page.evaluate(() => window.guestClipboardWrites)).toEqual([expect.stringContaining("test-guest-505")]);
@@ -154,7 +143,7 @@ test("a denied copy leaves the guest pending and a successful retry marks sent",
   const state = await setup(page);
   await page.evaluate(() => { window.denyGuestCopy = true; });
   const row = page.locator(".guest-record-row").filter({ hasText: "Sok Dara" });
-  await openQuickSharing(page, row, "Sok Dara");
+  await row.getByRole("button", { name: "Invitation", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Copy Link", exact: true }).click();
   await expect(dialog.getByRole("alert")).toContainText("Failed to copy link");
@@ -205,7 +194,7 @@ test("guest list filters intersect and reset; invitation and tools remain usable
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText("Chan Vicheka");
   await page.getByRole("button", { name: /^All guests/ }).click();
-  await openQuickSharing(page, rows.filter({ hasText: "Heng Thida" }), "Heng Thida");
+  await rows.filter({ hasText: "Heng Thida" }).getByRole("button", { name: "Invitation", exact: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByRole("dialog").locator("svg").first()).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("guest-invitation-sharing.png"), fullPage: true });
@@ -234,12 +223,11 @@ test("editing a guest and marking an invitation sent update the list", async ({ 
   await expect(dialog).toHaveCount(0);
   await expect(row).toContainText("Sok Dara Updated");
   expect(state.guests.find((guest) => guest.id === 501)).toMatchObject({ tableNumber: "A-01", guestGroup: "Groom Side", sideType: "Family" });
-  const menu = await openGuestActions(page, row, "Sok Dara Updated");
+  await openGuestActions(row);
   await page.keyboard.press("Escape");
-  await expect(menu).toHaveCount(0);
-  await expect(row.getByRole("button", { name: "More actions: Sok Dara Updated", exact: true })).toBeFocused();
-  await openGuestActions(page, row, "Sok Dara Updated");
-  await menu.getByRole("menuitem", { name: "Record manual sharing", exact: true }).click();
+  await expect(row.locator(".guest-row-menu")).not.toHaveAttribute("open");
+  await openGuestActions(row);
+  await row.getByRole("button", { name: "Record manual sharing" }).click();
   await expect(row.locator(".k-status-badge")).toHaveText("Sent");
   expect(state.shares).toEqual([501]);
   await page.getByRole("button", { name: /^To invite/ }).click();
@@ -316,16 +304,13 @@ test("guest workspace adapts from small phones to wide desktops", async ({ page 
   await setup(page, { lang: "km" });
   for (const width of [375, 768, 1024, 1440, 1813, 1920]) {
     await page.setViewportSize({ width, height: 900 });
-    const ledger = page.locator(".guest-ledger-layout");
-    // The event navigation animates the available grid width at its breakpoints.
-    await expect.poll(() => ledger.evaluate((node) => {
-      const bounds = node.getBoundingClientRect();
-      return Array.from(node.querySelectorAll(":scope > .pe-summary-grid, :scope > .guest-list-panel"), (section) => {
-        const rect = section.getBoundingClientRect();
-        return Math.abs(rect.left - bounds.left) <= 1 && Math.abs(rect.right - bounds.right) <= 1;
-      });
-    }), `Guest statistics and list edges align at ${width}px`).toEqual([true, true]);
     await noOverflow(page);
+    const ledger = await page.locator(".guest-ledger-layout").boundingBox();
+    for (const selector of [".pe-summary-grid", ".guest-list-panel"]) {
+      const section = await page.locator(selector).boundingBox();
+      expect(Math.abs(section.x - ledger.x), `${selector} left edge at ${width}px`).toBeLessThanOrEqual(1);
+      expect(Math.abs(section.x + section.width - ledger.x - ledger.width), `${selector} right edge at ${width}px`).toBeLessThanOrEqual(1);
+    }
     await expect(page.locator(".guest-list-panel")).toHaveCSS("opacity", "1");
     const box = await page.locator(".guest-record-row").first().boundingBox();
     expect(box.x).toBeGreaterThanOrEqual(0);

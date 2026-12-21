@@ -1,9 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   ArrowUpRight,
   Bell,
-  ChevronDown,
   Columns3,
   Globe,
   LogOut,
@@ -16,7 +15,6 @@ import {
   User,
   X,
 } from "lucide-react";
-import { Settings2 as PreferencesIcon } from "lucide-react";
 import { useAuth } from "../../app/providers/AdminAuthProvider";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
 import AdminDialog from "./AdminDialog";
@@ -28,9 +26,8 @@ import {
 import BrandLogo from "../../shared/branding/BrandLogo";
 import adminService from "../../shared/api/adminService";
 
-function NavigationGroups({ groups, onNavigate, collapsed = false, onExpandReports, currentPath, currentSearch, en }) {
+function NavigationGroups({ groups, onNavigate, collapsed = false, currentPath, currentSearch, en }) {
   const idPrefix = useId();
-  const [reportsOpen, setReportsOpen] = useState(() => currentPath?.startsWith("/reports"));
   const activeReport = new URLSearchParams(currentSearch || "").get("report") || "executive";
 
   return groups.map(
@@ -45,26 +42,7 @@ function NavigationGroups({ groups, onNavigate, collapsed = false, onExpandRepor
               const isReportsActive = hasReportSublinks && currentPath?.startsWith("/reports");
               return (
                 <li key={to}>
-                  {hasReportSublinks ? (
-                    <button
-                      type="button"
-                      className={`admin-nav-link admin-nav-disclosure ${isReportsActive ? "is-active" : ""}`.trim()}
-                      aria-expanded={!collapsed && reportsOpen}
-                      aria-controls={!collapsed ? `${idPrefix}-reports` : undefined}
-                      aria-label={collapsed ? name : undefined}
-                      title={collapsed ? name : undefined}
-                      data-tooltip={collapsed ? name : undefined}
-                      onClick={() => {
-                        if (collapsed) {
-                          onExpandReports?.();
-                          setReportsOpen(true);
-                        } else setReportsOpen((open) => !open);
-                      }}
-                    >
-                      <Icon size={17} strokeWidth={1.85} aria-hidden="true" />
-                      {!collapsed && <><span className="admin-nav-text">{name}</span><ChevronDown size={15} className="admin-nav-chevron" aria-hidden="true" /></>}
-                    </button>
-                  ) : <NavLink
+                  <NavLink
                     to={to}
                     end={exact}
                     onClick={onNavigate}
@@ -77,29 +55,22 @@ function NavigationGroups({ groups, onNavigate, collapsed = false, onExpandRepor
                   >
                     <Icon size={17} strokeWidth={1.85} aria-hidden="true" />
                     {!collapsed && <span className="admin-nav-text">{name}</span>}
-                  </NavLink>}
-                  {hasReportSublinks && !collapsed && (
-                    <ul id={`${idPrefix}-reports`} hidden={!reportsOpen} className="admin-nav-sublist" aria-label={en ? "Report families" : "ប្រភេទរបាយការណ៍"}>
+                  </NavLink>
+                  {isReportsActive && !collapsed && (
+                    <ul className="admin-nav-sublist" aria-label={en ? "Report families" : "ប្រភេទរបាយការណ៍"}>
                       {REPORT_SIDEBAR_SUBLINKS.map((sub) => {
-                        const query = new URLSearchParams({ report: sub.code });
-                        if (isReportsActive) {
-                          const current = new URLSearchParams(currentSearch);
-                          for (const key of ["from", "to", "preset"]) {
-                            if (current.has(key)) query.set(key, current.get(key));
-                          }
-                        }
-                        const activeSub = isReportsActive && activeReport === sub.code;
-                        const target = activeSub ? `/reports${currentSearch || ""}` : `/reports?${query}`;
+                        const target = `/reports?report=${sub.code}`;
+                        const activeSub = activeReport === sub.code;
                         return (
                           <li key={sub.code}>
-                            <Link
+                            <NavLink
                               to={target}
                               onClick={onNavigate}
                               className={`admin-nav-sublink ${activeSub ? "is-active" : ""}`.trim()}
-                              aria-current={activeSub ? "page" : undefined}
+                              aria-current={activeSub ? "true" : undefined}
                             >
                               <span>{en ? sub.labelEn : sub.labelKm}</span>
-                            </Link>
+                            </NavLink>
                           </li>
                         );
                       })}
@@ -291,7 +262,6 @@ export default function AdminSidebar({
   density,
   onToggleDensity,
   onOpenPalette,
-  onOpenPreferences,
 }) {
   const { user, logout } = useAuth();
   const { lang, setLang } = useAdminLanguage();
@@ -447,7 +417,6 @@ export default function AdminSidebar({
           <NavigationGroups
             groups={groups}
             collapsed={collapsed}
-            onExpandReports={onToggleCollapse}
             currentPath={pathname}
             currentSearch={search}
             en={en}
@@ -544,11 +513,6 @@ export default function AdminSidebar({
               {isDark ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
             </button>
 
-            {onOpenPreferences && <button type="button" className="admin-icon-button" onClick={onOpenPreferences}
-              aria-haspopup="dialog" aria-label={en ? "Display preferences" : "ការកំណត់ការបង្ហាញ"}
-              title={en ? "Display preferences" : "ការកំណត់ការបង្ហាញ"}>
-              <PreferencesIcon size={17} aria-hidden="true" />
-            </button>}
             {onToggleDensity && (
               <button
                 type="button"

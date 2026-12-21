@@ -19,18 +19,15 @@ import { useLanguageStore } from "@/stores/useLanguageStore";
 import { EVENT_TYPES } from "./onboarding/eventFields";
 import { compareEvents, eventDay } from "./model/eventListModel";
 import { localDateString } from "@/shared/utils/localDate";
-import { useAuth } from "@/features/auth/hooks/useAuth";
 
 export function EventsFeature() {
     const navigate = useNavigate();
-    const { user } = useAuth();
     const en = useLanguageStore(s => s.lang) === "en";
     const [searchParams, setSearchParams] = useSearchParams();
     const location = useLocation();
     const hasTriggeredRef = useRef(false);
     const searchInputRef = useRef(null);
     const resultsRef = useRef(null);
-    const showFilters = typeof window !== 'undefined' && window.matchMedia?.('(min-width: 768px)').matches;
     const { text: t } = useBackendMessages("events");
 
     // Synchronize filters with URL search parameters
@@ -148,11 +145,6 @@ export function EventsFeature() {
 
     const hasActiveFilters = Boolean(search || status || eventType || sort !== "newest" || period !== "all");
     const refinementCount = Number(Boolean(status)) + Number(Boolean(eventType)) + Number(sort !== "newest");
-    const filterLabels = {
-      status: { DRAFT: en ? 'Draft' : 'ព្រាង', PUBLISHED: en ? 'Published' : 'បានផ្សាយ', UNPUBLISHED: en ? 'Unpublished' : 'ផ្អាកផ្សាយ', ARCHIVED: en ? 'Archived' : 'បានទុកក្នុងបណ្ណសារ' }[status],
-      type: EVENT_TYPES.find(item => item[0] === eventType)?.[en ? 2 : 1],
-      period: period === 'upcoming' ? (en ? 'Upcoming' : 'នឹងមកដល់') : (en ? 'Past' : 'កន្លងមក'),
-    };
     const createBtnText = (t("createBtn") || (en ? "Create Event" : "បង្កើតកម្មវិធី")).replace(/^\+*\s*/, "");
     const emptyActionText = (t("goToCreate") || t("createBtn") || (en ? "Create First Event" : "បង្កើតកម្មវិធីថ្មី")).replace(/^\+*\s*/, "");
 
@@ -241,11 +233,11 @@ export function EventsFeature() {
                 </div>
             )}
 
-            {loading && drafts.length === 0 && view === 'list' ? <LoadingRegion className="event-spotlight-loading" label={en ? 'Loading your celebrations…' : 'កំពុងទាញយកកម្មវិធីរបស់អ្នក…'}><div className="event-spotlight-skeleton"><div><Skeleton width="45%" /><Skeleton width="80%" height="3rem" /><Skeleton width="60%" /><Skeleton width="55%" height="2.75rem" /></div><Skeleton height="100%" /></div></LoadingRegion> : !error && !hasActiveFilters && view === 'list' && <EventSpotlight events={drafts} today={todayStr} en={en} onManage={handleDashboard} subject={user?.id || user?.userId} />}
+            {loading && drafts.length === 0 && view === 'list' ? <LoadingRegion className="event-spotlight-loading" label={en ? 'Loading your celebrations…' : 'កំពុងទាញយកកម្មវិធីរបស់អ្នក…'}><div className="event-spotlight-skeleton"><div><Skeleton width="45%" /><Skeleton width="80%" height="3rem" /><Skeleton width="60%" /><Skeleton width="55%" height="2.75rem" /></div><Skeleton height="100%" /></div></LoadingRegion> : !error && !hasActiveFilters && view === 'list' && <EventSpotlight events={drafts} today={todayStr} en={en} onManage={handleDashboard} />}
 
             {/* Filter and Search Bar */}
-            {!loading && !error && drafts.length > 0 && <EventCollectionInsights events={drafts} en={en} status={status} onStatus={value => updateFilter('status',value)} />}
-            {(drafts.length > 0 || hasActiveFilters) && <div className="events-filters-container">
+            {!loading && !error && <EventCollectionInsights events={drafts} en={en} status={status} onStatus={value => updateFilter('status',value)} />}
+            <div className="events-filters-container">
                 {/* Period Quick Filter Tabs */}
                 <div className="events-period-tabs" role="group" aria-label={en ? "Event period" : "កាលវេលាកម្មវិធី"}>
                     <button
@@ -301,7 +293,7 @@ export function EventsFeature() {
                     </div>
 
                     <div className="events-filter-options">
-                        <details className="events-filter-disclosure" open={showFilters}>
+                        <details className="events-filter-disclosure">
                             <summary>
                                 <SlidersHorizontal size={17} aria-hidden="true" />
                                 {en ? "Filters & sort" : "ចម្រោះ និងតម្រៀប"}
@@ -361,12 +353,12 @@ export function EventsFeature() {
                         )}
                     </div>
                 </div>
-            </div>}
+            </div>
 
             {hasActiveFilters && <div className="events-applied-filters" aria-label={en ? 'Applied filters' : 'ការចម្រោះដែលបានជ្រើសរើស'}>
                 {[["q",search],["status",status],["type",eventType],["period",period !== 'all' ? period : '']].filter(([,value])=>value).map(([key,value]) =>
-                    <button type="button" key={key} onClick={() => { updateFilter(key,''); searchInputRef.current?.focus(); }} aria-label={`${en ? 'Remove filter' : 'លុបការចម្រោះ'}: ${filterLabels[key] || value}`}>
-                        <span>{filterLabels[key] || value}</span><X size={14} aria-hidden="true" />
+                    <button type="button" key={key} onClick={() => { updateFilter(key,''); searchInputRef.current?.focus(); }} aria-label={`${en ? 'Remove filter' : 'លុបការចម្រោះ'}: ${value}`}>
+                        <span>{value}</span><X size={14} aria-hidden="true" />
                     </button>)}
             </div>}
 

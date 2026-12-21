@@ -1,15 +1,6 @@
 import { expect, it } from 'vitest';
 import { readStudioRecovery, recoveryDownloadValue, writeStudioRecovery, studioRecoveryAuthority } from './studioRecovery';
 
-it('does not checkpoint signed resources or reuse a draft after the revision changes', () => {
-  const base = { id: 15, revision: 'fixture-1' };
-  expect(writeStudioRecovery('signed', base, { coverUrl: 'https://example.test/image.jpg?X-Amz-Signature=fixture' })).toBe(false);
-  expect(sessionStorage.getItem('signed')).toBeNull();
-  expect(writeStudioRecovery('revision', base, { title: 'Local draft' })).toBe(true);
-  expect(readStudioRecovery('revision', { ...base, revision: 'fixture-2' })).toMatchObject({ compatible: false });
-  sessionStorage.removeItem('revision');
-});
-
 it('recovers only a matching base, preserves unknown JSON and never stores a password', () => {
   sessionStorage.clear();
   const base = { title: 'Original', accessPassword: 'private' };

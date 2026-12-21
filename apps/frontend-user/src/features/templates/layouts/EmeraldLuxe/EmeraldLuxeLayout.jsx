@@ -1,15 +1,10 @@
-import DemoWeddingGift from '../../shared/v10/DemoWeddingGift';
-import { useWeddingDemoVariant } from '../../shared/v10/weddingDemoContext';
 import { safeIntroMedia } from '@/features/templates/shared/cinematicIntro';
 import InvitationLabel from '@/features/templates/shared/InvitationLabel';
 import { useCinematicOpening } from "../../shared/Openings/cinematicOpeningContext";
 import SaveTheDate from '../../shared/SaveTheDate';
 import KhmerLunarDate from '../../shared/KhmerLunarDate';
-import {
-  MandatoryClosingSection,
-  TemplateMemoriesSection,
-  TemplateWishesSection,
-} from '../../shared/v10';
+import AuthoredClosing from '../../shared/AuthoredClosing';
+import InvitationBranding from '../../shared/InvitationBranding';
 import { useState, useRef, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -30,7 +25,6 @@ import VelvetCurtainOpening from "./components/VelvetCurtainOpening";
 import TemplateOpeningGate from "../../experience/components/sections/TemplateOpeningGate";
 import Card3DFlip from "./components/Card3DFlip";
 import GalleryGrid from "../../shared/Gallery/GalleryGrid";
-import InvitationMenuSection from "../../shared/menu/InvitationMenuSection";
 import RsvpContainer from "../../shared/RSVP/RsvpContainer";
 import { safeImageUrl } from "../../shared/invitationFeatures";
 import { isTrustedPreviewMessage, readEmbeddedPreviewChannel } from "@/shared/preview/previewMessaging";
@@ -132,7 +126,6 @@ export default function EmeraldLuxeLayout({
     return () => window.removeEventListener("message", handleMessage);
   }, [previewChannel]);
 
-  const demoGift = useWeddingDemoVariant();
   const isEnabled = (key) => tpl.enabledSections?.[key] !== false;
   const rawColors = Array.isArray(tpl.dressCode?.colors)
     ? tpl.dressCode.colors
@@ -152,7 +145,6 @@ export default function EmeraldLuxeLayout({
   return (
     <div
       className={`el-container${tpl.cardMotion ? ` tx-motion--${String(tpl.cardMotion).toLowerCase().replace(/_/g, "-")}` : ""}`}
-      data-invitation-canvas
       style={{
         "--el-bg-deep": tpl.backgroundColor || "#061510",
         "--el-gold-primary": tpl.secondaryColor || "#d4af37",
@@ -275,6 +267,7 @@ export default function EmeraldLuxeLayout({
         tpl={tpl}
       />
       {opened && <section className="el-section"><KhmerLunarDate content={tpl} /></section>}
+      <AuthoredClosing content={tpl} />
 
       {/* Dress Code Section */}
       {isEnabled("dressCode") && dressColors.length > 0 && (
@@ -329,75 +322,7 @@ export default function EmeraldLuxeLayout({
       )}
 
       {/* Gift / KHQR Section */}
-
-
-      {/* FAQ Section */}
-      {isEnabled("faq") && faqList.length > 0 && (
-        <section style={{ maxWidth: "560px", margin: "3rem auto 0", padding: "0 1.5rem" }}>
-          <div style={{ background: "rgba(13, 38, 30, 0.75)", border: "1px solid var(--el-border-gold)", borderRadius: "16px", padding: "1.5rem", backdropFilter: "blur(10px)" }}>
-            <h3 style={{ fontFamily: "Cinzel, serif", color: "var(--el-gold-light)", fontSize: "1.1rem", margin: "0 0 0.5rem", textAlign: "center" }}>
-              FREQUENTLY ASKED QUESTIONS
-            </h3>
-            <p style={{ fontSize: "0.8rem", color: "var(--el-text-muted)", margin: "0 0 1rem", textAlign: "center" }}><InvitationLabel value={"សំណួរដែលសួរញឹកញាប់"} /></p>
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-              {faqList.map((item) => (
-                <details
-                  key={item.id || item.q}
-                  style={{
-                    background: "rgba(6, 21, 16, 0.6)",
-                    border: "1px solid rgba(212, 175, 55, 0.2)",
-                    borderRadius: "10px",
-                    padding: "0.5rem 1rem",
-                    color: "var(--el-gold-light)",
-                    fontSize: "0.85rem",
-                  }}
-                >
-                  <summary style={{ cursor: "pointer", fontWeight: "600", minHeight: "44px", display: "flex", alignItems: "center" }}>{item.q}</summary>
-                  <p style={{ marginTop: "0.5rem", fontSize: "0.8rem", color: "var(--el-text-muted)", borderTop: "1px solid rgba(212,175,55,0.15)", paddingTop: "0.5rem" }}>
-                    {item.a}
-                  </p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Menu immediately above RSVP */}
-      {isEnabled("rsvp") && (
-        <InvitationMenuSection
-          content={tpl}
-          english={String(tpl.languageMode).toLowerCase() === "en"}
-          theme="dark"
-        />
-      )}
-
-      {/* RSVP Section */}
-      {isEnabled("rsvp") && (
-        <div style={{ maxWidth: "560px", margin: "3rem auto 5rem", padding: "0 1.5rem" }}>
-          <div className={children ? "el-rsvp-hosted" : ""} style={children ? undefined : { background: "rgba(13, 38, 30, 0.75)", border: "1px solid var(--el-border-gold)", borderRadius: "16px", padding: "2rem", backdropFilter: "blur(10px)" }}>
-            <div style={{ textAlign: "center", marginBottom: "1.5rem" }}>
-              <Sparkles className="w-6 h-6 mx-auto mb-2 text-amber-300" />
-              <h3 style={{ fontFamily: "Cinzel, serif", fontSize: "1.25rem", color: "var(--el-gold-light)", margin: 0 }}>
-                RSVP CONFIRMATION
-              </h3>
-              <p style={{ fontSize: "0.85rem", color: "var(--el-text-muted)", margin: "4px 0 0" }}>
-                សូមបញ្ជាក់ការចូលរួមពិធីមង្គលការ
-              </p>
-            </div>
-            <RsvpContainer children={children} />
-          </div>
-        </div>
-      )}
-
-      <div style={{ maxWidth: "680px", margin: "0 auto", padding: "0 1.25rem" }}>
-        <TemplateMemoriesSection
-          content={tpl}
-          english={String(tpl.languageMode).toLowerCase() === "en"}
-          theme="dark"
-          variant="emerald"
-        />
-      {isEnabled("gift") && demoGift && !tpl.hasHostContent ? <DemoWeddingGift variant={demoGift} english={String(tpl.languageMode).toLowerCase() === "en"} /> : isEnabled("gift") && (tpl.bankAccount?.accountNumber || tpl.bankAccount?.qrUrl || (Array.isArray(tpl.gift) && tpl.gift.length > 0)) && (
+      {isEnabled("gift") && (tpl.bankAccount?.accountNumber || tpl.bankAccount?.qrUrl || (Array.isArray(tpl.gift) && tpl.gift.length > 0)) && (
         <section style={{ maxWidth: "560px", margin: "3rem auto 0", padding: "0 1.5rem", textAlign: "center" }}>
           <div style={{ background: "rgba(13, 38, 30, 0.78)", border: "1px solid var(--el-border-gold)", borderRadius: "16px", padding: "1.5rem", backdropFilter: "blur(10px)" }}>
             <Gift className="w-6 h-6 mx-auto mb-2 text-amber-300" aria-hidden="true" />
@@ -446,21 +371,59 @@ export default function EmeraldLuxeLayout({
           </div>
         </section>
       )}
-        <TemplateWishesSection
-          content={tpl}
-          english={String(tpl.languageMode).toLowerCase() === "en"}
-          theme="dark"
-          variant="emerald"
-        />
-      </div>
 
-      {/* Mandatory Final Closing */}
-      <MandatoryClosingSection
-        content={tpl}
-        english={String(tpl.languageMode).toLowerCase() === "en"}
-        variant="emerald"
-        showApology
-      />
+      {/* FAQ Section */}
+      {isEnabled("faq") && faqList.length > 0 && (
+        <section style={{ maxWidth: "560px", margin: "3rem auto 0", padding: "0 1.5rem" }}>
+          <div style={{ background: "rgba(13, 38, 30, 0.75)", border: "1px solid var(--el-border-gold)", borderRadius: "16px", padding: "1.5rem", backdropFilter: "blur(10px)" }}>
+            <h3 style={{ fontFamily: "Cinzel, serif", color: "var(--el-gold-light)", fontSize: "1.1rem", margin: "0 0 0.5rem", textAlign: "center" }}>
+              FREQUENTLY ASKED QUESTIONS
+            </h3>
+            <p style={{ fontSize: "0.8rem", color: "var(--el-text-muted)", margin: "0 0 1rem", textAlign: "center" }}><InvitationLabel value={"សំណួរដែលសួរញឹកញាប់"} /></p>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+              {faqList.map((item) => (
+                <details
+                  key={item.id || item.q}
+                  style={{
+                    background: "rgba(6, 21, 16, 0.6)",
+                    border: "1px solid rgba(212, 175, 55, 0.2)",
+                    borderRadius: "10px",
+                    padding: "0.5rem 1rem",
+                    color: "var(--el-gold-light)",
+                    fontSize: "0.85rem",
+                  }}
+                >
+                  <summary style={{ cursor: "pointer", fontWeight: "600", minHeight: "44px", display: "flex", alignItems: "center" }}>{item.q}</summary>
+                  <p style={{ marginTop: "0.5rem", fontSize: "0.8rem", color: "var(--el-text-muted)", borderTop: "1px solid rgba(212,175,55,0.15)", paddingTop: "0.5rem" }}>
+                    {item.a}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* RSVP Section */}
+      {isEnabled("rsvp") && (
+        <div style={{ maxWidth: "560px", margin: "3rem auto 5rem", padding: "0 1.5rem" }}>
+          <div style={{ background: "rgba(13, 38, 30, 0.75)", border: "1px solid var(--el-border-gold)", borderRadius: "16px", padding: "2rem", backdropFilter: "blur(10px)" }}>
+            <div style={{ textAlign: "center", marginBottom: "1.5rem" }}>
+              <Sparkles className="w-6 h-6 mx-auto mb-2 text-amber-300" />
+              <h3 style={{ fontFamily: "Cinzel, serif", fontSize: "1.25rem", color: "var(--el-gold-light)", margin: 0 }}>
+                RSVP CONFIRMATION
+              </h3>
+              <p style={{ fontSize: "0.85rem", color: "var(--el-text-muted)", margin: "4px 0 0" }}>
+                សូមបញ្ជាក់ការចូលរួមពិធីមង្គលការ
+              </p>
+            </div>
+            <RsvpContainer children={children} />
+          </div>
+        </div>
+      )}
+
+      {/* Bottom Sticky Action */}
+      <InvitationBranding content={tpl} />
       {!preview && useTemplateLink && (
         <div className="el-sticky-bar" style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: "#061510", borderTop: "1px solid var(--el-border-gold)", padding: "0.75rem 1.5rem calc(0.75rem + env(safe-area-inset-bottom))", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", zIndex: 80 }}>
           <span style={{ fontSize: "0.85rem", color: "var(--el-gold-primary)", fontFamily: "Cinzel, serif" }}>

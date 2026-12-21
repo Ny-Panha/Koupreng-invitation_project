@@ -1,6 +1,6 @@
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import { useEffect, useState } from "react";
-import { Check, Copy, Info, Sparkles } from "lucide-react";
+import { IoCheckmark, IoCopyOutline, IoInformationCircleOutline, IoSparklesOutline } from "react-icons/io5";
 import { FormField, LoadingButton, toast } from "@/shared/ui";
 import { isVerifiedAiResponse } from "../model/responseSource";
 
@@ -38,7 +38,7 @@ export default function AssistantResult({
     >
       <div className="pe-ai-result-header">
         <h3>
-          <Sparkles size={18} strokeWidth={1.75} aria-hidden="true" />
+          <IoSparklesOutline aria-hidden="true" />
           <span>
             {isLocalTemplate
               ? copy("ពុម្ពអត្ថបទជំនួយ", "Local template draft")
@@ -49,7 +49,7 @@ export default function AssistantResult({
 
       {isLocalTemplate && (
         <div role="status" className="pe-ai-source-notice">
-          <Info size={16} strokeWidth={1.75} aria-hidden="true" />
+          <IoInformationCircleOutline aria-hidden="true" />
           <span>{copy("អត្ថបទនេះបង្កើតពីពុម្ពក្នុង Koupreng។ មិនបានប្រើសេវា AI ខាងក្រៅទេ។", "This draft was created from Koupreng's built-in template. No external AI provider was used.")}</span>
         </div>
       )}
@@ -75,7 +75,7 @@ export default function AssistantResult({
       {response.suggestions?.length > 0 && (
         <div className="pe-ai-suggestions">
           <strong>
-            <Info size={16} strokeWidth={1.75} aria-hidden="true" />
+            <IoInformationCircleOutline aria-hidden="true" />
             <span>{copy("អនុសាសន៍បន្ថែម", "Suggestions")}</span>
           </strong>
           <ul style={{ margin: 0, paddingLeft: "1.25rem", fontSize: "0.875rem", color: "var(--brand-text)" }}>
@@ -88,7 +88,7 @@ export default function AssistantResult({
 
       <div className="pe-ai-result-actions">
         <button type="button" className="pe-secondary-btn" onClick={handleCopy}>
-          {copied ? <Check size={16} strokeWidth={1.75} aria-hidden="true" /> : <Copy size={16} strokeWidth={1.75} aria-hidden="true" />}
+          {copied ? <IoCheckmark aria-hidden="true" /> : <IoCopyOutline aria-hidden="true" />}
           <span>{copied ? copy("បានចម្លង", "Copied") : copy("ចម្លងអត្ថបទ", "Copy text")}</span>
         </button>
         {onApply && (

@@ -1,12 +1,5 @@
-import DemoWeddingGift from '../../../shared/v10/DemoWeddingGift';
-import { useWeddingDemoVariant } from '../../../shared/v10/weddingDemoContext';
-import InvitationMenuSection from "../../../shared/menu/InvitationMenuSection";
-import {
-    MandatoryClosingSection,
-    TemplateMemoriesSection,
-    TemplateWishesSection,
-} from "../../../shared/v10";
 import InvitationLabel from '@/features/templates/shared/InvitationLabel';
+import InvitationBranding from '../../../shared/InvitationBranding';
 import DemoRsvpNotice from '../../../shared/RSVP/DemoRsvpNotice';
 import FamilyNames from '@/features/templates/shared/FamilyNames';
 import { usesFamilyLayout } from '@/features/templates/shared/invitationFeatures';
@@ -21,6 +14,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
     IoCalendarOutline,
+    IoCallOutline,
     IoCameraOutline,
     IoCheckmarkOutline,
     IoChevronDownOutline,
@@ -28,7 +22,10 @@ import {
     IoGiftOutline,
     IoHeartOutline,
     IoLocationOutline,
+    IoLogoFacebook,
+    IoMailOutline,
     IoMusicalNotes,
+    IoPaperPlaneOutline,
     IoPause,
     IoTimeOutline,
 } from "react-icons/io5";
@@ -248,6 +245,11 @@ function CanvaKhmerGardenHero({ content, sectionRef, onDetails }) {
     return (
         <section id="ck-hero" className="ck-slice ck-hero" ref={sectionRef} data-ck-section="hero">
             <CanvaArtwork name="hero" eager />
+            {portrait && (
+                <div className="ck-hero__portrait">
+                    <CanvaKhmerImage src={portrait} alt={`${content.groom} និង ${content.bride}`} loading="eager" />
+                </div>
+            )}
             <div className="ck-hero__copy">
                 <p>THE WEDDING INVITATION</p>
                 <div className="ck-hero__monogram">{content.monogramText}</div>
@@ -265,11 +267,6 @@ function CanvaKhmerGardenHero({ content, sectionRef, onDetails }) {
                 {content.venue?.name && <b>{content.venue.name}</b>}
                 <button type="button" onClick={onDetails}>{content.subtitle || "សូមគោរពអញ្ជើញ"}</button>
             </div>
-            {portrait && (
-                <div className="ck-hero__portrait">
-                    <CanvaKhmerImage src={portrait} alt={`${content.groom} និង ${content.bride}`} loading="eager" />
-                </div>
-            )}
         </section>
     );
 }
@@ -370,6 +367,8 @@ function CanvaKhmerProgram({ content }) {
                             <div>
                                 <ProgramDetails item={item} content={content} />{scheduleTime(item) && <time>{scheduleTime(item)}</time>}
                                 {scheduleTitle(item) && <h3>{scheduleTitle(item)}</h3>}
+                                {item.description && <p>{item.description}</p>}
+                                {item.location && <small>{item.location}</small>}
                             </div>
                         </article>
                     ))}
@@ -525,7 +524,6 @@ function CanvaKhmerGallery({ content }) {
 }
 
 function CanvaKhmerGift({ content }) {
-    const demoGift = useWeddingDemoVariant();
     const accounts = content.gift || [];
     const [selected, setSelected] = useState(0);
     const [copied, setCopied] = useState(false);
@@ -562,7 +560,6 @@ function CanvaKhmerGift({ content }) {
         }
     };
 
-    if (demoGift && !content.hasHostContent) return <DemoWeddingGift variant={demoGift} english={String(content.languageMode).toLowerCase() === "en"} />;
     return (
         <section id="ck-gift" className="ck-slice ck-gift" data-ck-section="gift">
             <CanvaArtwork name="gift" />
@@ -669,6 +666,31 @@ function CanvaKhmerWishRsvp({ content, children, useTemplateLink, showRsvp, show
     );
 }
 
+function CanvaKhmerFooter({ content }) {
+    const contact = content.contact || {};
+    return (
+        <footer className="ck-slice ck-footer">
+            <CanvaArtwork name="footer" />
+            <div>
+                <small>WITH LOVE AND GRATITUDE</small>
+                <h2>{content.thankYouTitle || 'សូមអរគុណ'}</h2>
+                {content.thankYouText && <p>{content.thankYouText}</p>}
+                {content.apologyTitle && <h3>{content.apologyTitle}</h3>}
+                {content.apologyText && <p>{content.apologyText}</p>}
+                <p>{content.groom} <span>❦</span> {content.bride}</p>
+                {content.dateText && <time>{content.dateText}</time>}
+                <nav aria-label="ទំនាក់ទំនង">
+                    {contact.telegram && <a href={contact.telegram} target="_blank" rel="noopener noreferrer" aria-label="Telegram"><IoPaperPlaneOutline /></a>}
+                    {contact.phone && <a href={`tel:${contact.phone.replace(/\s+/g, "")}`} aria-label={contact.phone}><IoCallOutline /></a>}
+                    {contact.email && <a href={`mailto:${contact.email}`} aria-label={contact.email}><IoMailOutline /></a>}
+                    {contact.facebook && <a href={contact.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook"><IoLogoFacebook /></a>}
+                </nav>
+                <InvitationBranding content={content} />
+            </div>
+        </footer>
+    );
+}
+
 function CanvaKhmerBottomNav({ enabledSections, availableSections, onNavigate }) {
     const items = NAV_ITEMS.filter((item) => enabledSections?.[item.section] !== false && availableSections[item.id] !== false);
     if (!items.length) return null;
@@ -742,7 +764,7 @@ export default function CanvaKhmerWeddingTemplate({
 
     return (
         <div className={`ck-page${preview ? " ck-page--preview" : ""}`}>
-            <div className="ck-phone" data-invitation-canvas ref={canvasRef}>
+            <div className="ck-phone" ref={canvasRef}>
                 <AnimatePresence key={bypassOpening ? "immediate" : "ceremonial"}>
                     {!opened ? (
                         <CanvaKhmerOpeningCover key="cover" content={content} onOpen={() => handleOpen(false)} onSkip={() => handleOpen(true)} />
@@ -760,7 +782,7 @@ export default function CanvaKhmerWeddingTemplate({
                                 <CanvaKhmerLocation content={content} showLocation={sectionEnabled("map")} showStory={sectionEnabled("story")} />
                             )}
                             {sectionEnabled("gallery") && <CanvaKhmerGallery content={content} />}
-                            {sectionEnabled("rsvp") && <InvitationMenuSection content={content} english={String(content.languageMode).toLowerCase() === "en"} />}
+                            {sectionEnabled("gift") && <CanvaKhmerGift content={content} />}
                             {(sectionEnabled("wish") || sectionEnabled("rsvp") || sectionEnabled("faq")) && (
                                 <CanvaKhmerWishRsvp
                                     content={content}
@@ -771,19 +793,7 @@ export default function CanvaKhmerWeddingTemplate({
                                     {children}
                                 </CanvaKhmerWishRsvp>
                             )}
-                            <TemplateMemoriesSection content={content} english={String(content.languageMode).toLowerCase() === "en"} variant="canva-khmer" />
-
-                            {sectionEnabled("gift") && <CanvaKhmerGift content={content} />}
-
-                            <TemplateWishesSection content={content} english={String(content.languageMode).toLowerCase() === "en"} variant="canva-khmer" />
-                            <MandatoryClosingSection
-                                content={content}
-                                english={String(content.languageMode).toLowerCase() === "en"}
-                                variant="canva-khmer"
-                                showCouple
-                                showApology
-                                showContactDetails
-                            />
+                            <CanvaKhmerFooter content={content} />
                             {!preview && showActions && useTemplateLink && <div className="ck-actions"><Link to={useTemplateLink}>{primaryCtaLabel}</Link><Link to={backLink}>{backLabel}</Link></div>}
                         </motion.main>
                     )}

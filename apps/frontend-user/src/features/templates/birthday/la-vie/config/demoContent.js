@@ -129,24 +129,6 @@ export const demoContent = {
       message: "រីករាយថ្ងៃខួបកំណើត! ជួបគ្នារាត្រីថ្ងៃអង្គារណា។",
       createdAt: "Yesterday",
     },
-    {
-      id: "w4",
-      author: "កញ្ញា ច័ន្ទ ធីតា",
-      message: "សូមឱ្យឆ្នាំថ្មីនេះនាំមកនូវក្តីសុខ និងភាពជោគជ័យគ្រប់ជំហាននៃជីវិត។",
-      createdAt: "2d ago",
-    },
-    {
-      id: "w5",
-      author: "Kevin & Lina",
-      message: "Cheers to another brilliant chapter! Wishing you boundless joy and sparkling memories.",
-      createdAt: "3d ago",
-    },
-    {
-      id: "w6",
-      author: "លោក សុវណ្ណ ណារិទ្ធ",
-      message: "រីករាយថ្ងៃខួបកំណើត! សុខភាពល្អ កម្លាំងមាំមួន និងរីករាយជារៀងរាល់ថ្ងៃ។",
-      createdAt: "4d ago",
-    },
   ],
   musicUrl: bgMusicUrl,
 };

@@ -1,5 +1,5 @@
 import contract from "../../templates/creative/contract-v1.json";
-import { creativeComponents, isMatchaPresentation } from "../../templates/creative/creativeDocument";
+import { creativeComponents } from "../../templates/creative/creativeDocument";
 
 const fonts = { serif: ["Serif", "អក្សរជើង"], sans: ["Sans serif", "អក្សរគ្មានជើង"], khmer: ["Moul", "អក្សរមូល"] };
 const catalog = Object.fromEntries(contract.fontCatalog.map(font => [font.id, font]));
@@ -18,14 +18,6 @@ export default function CreativeAppearance({ document, value = {}, onChange, eng
     <h4 className="pe-section-heading">{copy("Appearance", "រូបរាង")}</h4>
     {host.accent && <label className="pe-label">{copy("Accent color", "ពណ៌លម្អ")}<input type="color"
       value={value.accent || document.theme.accent || "#705822"} onChange={event => set("accent", event.target.value)} /></label>}
-    {host.accent && isMatchaPresentation(document) && <label className="pe-label">
-      {copy("Border artwork", "ក្បាច់ស៊ុមលម្អ")}
-      <select className="pe-input" value={value.border || "sbai"} onChange={event => set("border", event.target.value)}>
-        <option value="sbai">{copy("Sbai embroidery", "ក្បាច់ស្បៃខ្មែរ")}</option>
-        <option value="floral">{copy("Gold floral corners", "ក្បាច់ផ្កាមាសតាមជ្រុង")}</option>
-        <option value="minimal">{copy("Fine gold edge", "ខ្សែស៊ុមមាសស្តើង")}</option>
-      </select>
-    </label>}
     {host.font && <label className="pe-label">{copy("Font", "ពុម្ពអក្សរ")}<select className="pe-input" value={value.font || ""}
       onChange={event => set("font", event.target.value || undefined)}>
       <option value="">{copy("Template default", "តាមគំរូដើម")}</option>

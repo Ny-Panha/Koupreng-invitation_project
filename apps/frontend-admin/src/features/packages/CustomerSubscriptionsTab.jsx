@@ -129,7 +129,7 @@ export default function CustomerSubscriptionsTab() {
               <tbody>
                 {rows.map((sub) => (
                   <tr key={sub.id}>
-                    <td data-label={copy("Customer", "អតិថិជន")} data-card-primary="true">
+                    <td>
                       {sub.userId ? (
                         <Link to={`/users/${sub.userId}`} className="font-semibold text-[var(--ui-theme-primary)] hover:underline inline-flex items-center gap-1">
                           <Users size={12} />
@@ -142,13 +142,13 @@ export default function CustomerSubscriptionsTab() {
                         <div className="text-xs text-[var(--ui-theme-muted)]">{sub.userEmail}</div>
                       )}
                     </td>
-                    <td data-label={copy("Plan Snapshot", "កញ្ចប់")}>
+                    <td>
                       <div className="font-semibold">{sub.packageName || "—"}</div>
                       {sub.packageCode && (
                         <span className="font-mono text-[11px] text-[var(--ui-theme-muted)]">{sub.packageCode}</span>
                       )}
                     </td>
-                    <td data-label={copy("Order Code", "លេខកូដ")}>
+                    <td>
                       {sub.grantSource === "ADMIN_GRANT" ? (
                         <span className="font-mono text-xs">{sub.orderCode || "—"}</span>
                       ) : sub.orderCode ? (
@@ -163,10 +163,10 @@ export default function CustomerSubscriptionsTab() {
                         "—"
                       )}
                     </td>
-                    <td data-label={copy("Amount", "តម្លៃ")} className="font-mono font-semibold whitespace-nowrap">
+                    <td className="font-mono font-semibold whitespace-nowrap">
                       {sub.grantSource === "ADMIN_GRANT" ? "—" : formatSubPrice(sub.amount, sub.currency)}
                     </td>
-                    <td data-label={copy("Status", "ស្ថានភាព")}>
+                    <td>
                       <div className="flex flex-col gap-1 items-start">
                         <span className={`badge ${sub.active ? "badge-green" : sub.status === "EXPIRED" ? "badge-gray" : "badge-amber"}`}>
                           {sub.status || (sub.active ? "ACTIVE" : "INACTIVE")}
@@ -176,12 +176,12 @@ export default function CustomerSubscriptionsTab() {
                         </span>
                       </div>
                     </td>
-                    <td data-label={copy("Source", "ប្រភព")}>
+                    <td>
                       <span className="text-xs font-mono text-[var(--ui-theme-muted)]">
                         {sub.grantSource === "ADMIN_GRANT" ? copy("Complimentary grant", "សិទ្ធិឥតគិតថ្លៃ") : sub.source || "SUBSCRIPTION_ORDER"}
                       </span>
                     </td>
-                    <td data-label={copy("Validity", "សុពលភាព")} className="text-xs whitespace-nowrap">
+                    <td className="text-xs whitespace-nowrap">
                       <div className="inline-flex items-center gap-1 text-[var(--ui-theme-muted)]">
                         <Calendar size={11} />
                         <span>{formatDate(sub.startDate, lang)}</span>

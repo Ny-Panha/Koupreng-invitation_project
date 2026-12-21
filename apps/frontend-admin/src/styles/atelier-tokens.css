@@ -60,20 +60,12 @@
   --ui-target-comfort: 44px;
   --ui-row-pad-y: 10px;
   --ui-card-pad: clamp(14px, 1.6vw, 18px);
-  --ui-page-gutter: clamp(14px, 2.2vw, 28px);
+  --ui-page-gutter: clamp(16px, 2.4vw, 28px);
   --ui-text-measure: 72ch;
   --ui-icon-size: 16px;
-  --ui-text-page-title: clamp(1.25rem, 1.15rem + 0.5vw, 1.625rem);
-  --ui-text-section-title: clamp(0.95rem, 0.92rem + 0.22vw, 1.125rem);
-  --ui-text-card-title: clamp(0.875rem, 0.85rem + 0.14vw, 1rem);
-  --ui-text-body: clamp(0.84375rem, 0.82rem + 0.12vw, 0.9375rem);
-  --ui-text-label: 0.8125rem;
-  --ui-text-meta: 0.75rem;
-  --ui-text-micro: 0.6875rem;
-  --ui-input-height: 38px;
-  --ui-input-height-sm: 34px;
-  --ui-button-height: 36px;
-  --ui-button-height-sm: 32px;
+  --ui-text-page-title: clamp(1.5rem, 1.32rem + 0.65vw, 1.875rem);
+  --ui-text-section-title: clamp(0.95rem, 0.9rem + 0.2vw, 1.125rem);
+  --ui-text-body: 0.875rem;
 
   /* Signature Motion System (Emil Kowalski / 60fps.design discipline) */
   --ka-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -214,13 +206,6 @@
   --ui-studio-on-accent: #FFFFFF;
   --ui-studio-focus: #176B58;
 
-  /* SILK OS Skeleton Loading */
-  --ui-skeleton-base: #E7EBEE;
-  --ui-skeleton-highlight: rgb(255 255 255 / 72%);
-  --ui-skeleton-surface: #FFFFFF;
-  --ui-skeleton-border: #E0E4E8;
-  --ui-skeleton-inset: #F1F3F5;
-
   /* Z-index layers */
   --ka-z-sticky: 20;
   --ka-z-header: 30;
@@ -345,13 +330,6 @@
   --ui-studio-accent: #77D4B1;
   --ui-studio-on-accent: #0A1B16;
   --ui-studio-focus: #77D4B1;
-
-  /* SILK OS Skeleton Loading (Obsidian & Emerald) */
-  --ui-skeleton-base: #1F2429;
-  --ui-skeleton-highlight: rgb(119 212 177 / 9%);
-  --ui-skeleton-surface: #14171A;
-  --ui-skeleton-border: #282F36;
-  --ui-skeleton-inset: #191D21;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -374,13 +352,5 @@
     --ui-duration-ceremony: 0ms;
     --ui-motion-distance: 0px;
     --ui-motion-scale: 1;
-  }
-}
-
-/* KOUPRENG V8.1: Compact mobile ergonomics with safe gutters (touch expansion handled cleanly per control) */
-@media (max-width: 767px) {
-  :root {
-    --ui-row-pad-y: 9px;
-    --ui-page-gutter: 14px;
   }
 }

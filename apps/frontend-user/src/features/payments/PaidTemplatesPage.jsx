@@ -3,17 +3,17 @@ import { useUiCopy } from "@/shared/i18n/useUiCopy";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  ArrowRight,
-  Calendar,
-  CheckCircle2,
-  ChevronRight,
-  Eye,
-  Gem,
-  Home,
-  Palette,
-  PlusCircle,
-  Sparkles,
-} from "lucide-react";
+  IoDiamondOutline,
+  IoSparkles,
+  IoCheckmarkCircle,
+  IoArrowForwardOutline,
+  IoCalendarOutline,
+  IoColorPaletteOutline,
+  IoEyeOutline,
+  IoAddCircleOutline,
+  IoChevronForwardOutline,
+  IoHomeOutline,
+} from "react-icons/io5";
 
 import { paymentService } from "./paymentService";
 import { getTemplateById, KEEP_TEMPLATE_CODE } from "../templates/data/templatesData";
@@ -68,10 +68,10 @@ export default function PaidTemplatesPage() {
         {/* Breadcrumb Navigation */}
         <nav className="paid-breadcrumb">
           <Link to="/dashboard" className="paid-breadcrumb-link">
-            <Home size={16} strokeWidth={1.75} aria-hidden="true" />
+            <IoHomeOutline />
             <span>{uiCopy("ផ្ទាំងគ្រប់គ្រង", "Dashboard")}</span>
           </Link>
-          <ChevronRight size={15} strokeWidth={1.75} className="paid-breadcrumb-sep" aria-hidden="true" />
+          <IoChevronForwardOutline className="paid-breadcrumb-sep" />
           <span className="paid-breadcrumb-active">{uiCopy("គំរូដែលបានទិញ", "Purchased templates")}</span>
         </nav>
 
@@ -79,7 +79,7 @@ export default function PaidTemplatesPage() {
         <header className="paid-header-banner">
           <div className="paid-header-info">
             <div className="paid-header-tag">
-              <Gem size={16} strokeWidth={1.75} aria-hidden="true" />
+              <IoDiamondOutline />
               <span>{uiCopy("សិទ្ធិប្រើប្រាស់ប្រណីតជាអចិន្ត្រៃយ៍", "PREMIUM LIFETIME ACCESS")}</span>
             </div>
             <h1 className="paid-header-title">
@@ -95,7 +95,7 @@ export default function PaidTemplatesPage() {
 
           <div className="paid-header-actions">
             <Link to="/templates/browse" className="paid-btn-browse">
-              <PlusCircle size={17} strokeWidth={1.75} aria-hidden="true" />
+              <IoAddCircleOutline />
               <span>{uiCopy("ស្វែងរកគំរូថ្មីៗ", "Browse new templates")}</span>
             </Link>
           </div>
@@ -116,14 +116,14 @@ export default function PaidTemplatesPage() {
           <div className="paid-empty-wrap">
             <section className="paid-empty-state">
               <div className="paid-empty-icon">
-                <Palette size={22} strokeWidth={1.75} aria-hidden="true" />
+                <IoColorPaletteOutline />
               </div>
               <h2 className="paid-empty-title">{uiCopy("មិនទាន់មានគំរូដែលបានទិញនៅឡើយទេ", "No purchased templates yet")}</h2>
               <p className="paid-empty-desc">
                 {uiCopy("អ្នកមិនទាន់មានគំរូប្រណីតដែលបានទិញនៅឡើយទេ។ អ្នកអាចជ្រើសរើស", "You have no premium templates yet. Choose a")} <strong>{uiCopy("គំរូឥតគិតថ្លៃ", "free template")}</strong> {uiCopy("ដើម្បីចាប់ផ្ដើមបង្កើតធៀបអញ្ជើញភ្លាមៗ ឬជ្រើសរើសទិញ", "to create your invitation immediately, or purchase a")} <strong>{uiCopy("គំរូប្រណីត", "premium template")}</strong> {uiCopy("ខាងក្រោម៖", "below:")}
               </p>
               <Link to="/templates/browse" className="paid-empty-btn">
-                <Sparkles size={16} strokeWidth={1.75} aria-hidden="true" /> {uiCopy("មើលគំរូទាំងអស់", "Browse all templates")}
+                <IoSparkles /> {uiCopy("មើលគំរូទាំងអស់", "Browse all templates")}
               </Link>
             </section>
 
@@ -172,7 +172,7 @@ export default function PaidTemplatesPage() {
                                 className="paid-btn-use"
                                 style={{ background: "linear-gradient(135deg, #b98b42 0%, #8f6424 100%)" }}
                               >
-                                <Gem size={16} strokeWidth={1.75} aria-hidden="true" />
+                                <IoDiamondOutline />
                                 <span>{uiCopy("ទិញគំរូ ($", "Buy template ($")}{Number(item.price || 0.01).toFixed(2)})</span>
                               </Link>
                             ) : (
@@ -180,7 +180,7 @@ export default function PaidTemplatesPage() {
                                 to="/templates/browse"
                                 className="paid-btn-use"
                               >
-                                <Sparkles size={16} strokeWidth={1.75} aria-hidden="true" />
+                                <IoSparkles />
                                 <span>{uiCopy("ប្រើគំរូឥតគិតថ្លៃ", "Use free template")}</span>
                               </Link>
                             )}
@@ -190,7 +190,7 @@ export default function PaidTemplatesPage() {
                               className="paid-btn-preview"
                               title={uiCopy("មើលគំរូផ្ទាល់", "Preview template")}
                             >
-                              <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
+                              <IoEyeOutline />
                               <span>{uiCopy("មើល", "View")}</span>
                             </Link>
                           </div>
@@ -224,7 +224,7 @@ export default function PaidTemplatesPage() {
                     <img src={coverImg} alt={displayName} className="paid-card-img" />
                     <div className="paid-card-badge-row">
                       <span className="paid-badge-unlocked">
-                        <CheckCircle2 size={15} strokeWidth={1.75} aria-hidden="true" /> {uiCopy("មានសិទ្ធិប្រើប្រាស់", "UNLOCKED")}
+                        <IoCheckmarkCircle /> {uiCopy("មានសិទ្ធិប្រើប្រាស់", "UNLOCKED")}
                       </span>
                       <span className="paid-badge-type">
                         {item.accessType || "LIFETIME"}
@@ -240,12 +240,12 @@ export default function PaidTemplatesPage() {
                     <div className="paid-card-meta">
                       {item.createdAt && (
                         <div className="paid-meta-row">
-                          <Calendar size={15} strokeWidth={1.75} aria-hidden="true" />
+                          <IoCalendarOutline />
                           <span>{uiCopy("ទិញនៅ៖", "Purchased:")} {new Date(item.createdAt).toLocaleDateString(uiCopy("km-KH", "en-US"))}</span>
                         </div>
                       )}
                       <div className="paid-meta-row">
-                        <Gem size={16} strokeWidth={1.75} aria-hidden="true" />
+                        <IoDiamondOutline />
                         <span>{uiCopy("សិទ្ធិប្រើប្រាស់ពេញលេញ មិនកំណត់ចំនួនភ្ញៀវ", "Full access with unlimited guests")}</span>
                       </div>
                     </div>
@@ -256,9 +256,9 @@ export default function PaidTemplatesPage() {
                                 to="/templates/browse"
                         className="paid-btn-use"
                       >
-                        <Sparkles size={16} strokeWidth={1.75} aria-hidden="true" />
+                        <IoSparkles />
                         <span>{uiCopy("បង្កើតធៀបអញ្ជើញ", "Use template")}</span>
-                        <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
+                        <IoArrowForwardOutline />
                       </Link>
 
                       <Link
@@ -266,7 +266,7 @@ export default function PaidTemplatesPage() {
                         className="paid-btn-preview"
                         title={uiCopy("មើលគំរូផ្ទាល់", "Preview template")}
                       >
-                        <Eye size={16} strokeWidth={1.75} aria-hidden="true" />
+                        <IoEyeOutline />
                         <span>{uiCopy("មើលគំរូ", "Preview")}</span>
                       </Link>
                     </div>

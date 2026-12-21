@@ -1,5 +1,4 @@
 import { RefreshStatus } from "../../shared/ui/AdminSkeleton";
-import SavedFiltersBar from "../../shared/ui/SavedFiltersBar";
 import { useMemo, useState } from "react";
 import {
   FileText,
@@ -150,14 +149,6 @@ export default function AdminSystemLogsPage() {
             {lang === "en" ? "Account and plan changes" : "ការផ្លាស់ប្តូរគណនី និងកញ្ចប់"}
           </button>
         </div>
-        <SavedFiltersBar route="system-logs" filters={{ actionFilter, resourceFilter, fromDate, toDate }} reset={resetFilters}
-          apply={view => {
-            setQuery('');
-            setActionFilter(typeof view.actionFilter === 'string' ? view.actionFilter : 'ALL');
-            setResourceFilter(typeof view.resourceFilter === 'string' ? view.resourceFilter : 'ALL');
-            setFromDate(/^\d{4}-\d{2}-\d{2}$/.test(view.fromDate || '') ? view.fromDate : '');
-            setToDate(/^\d{4}-\d{2}-\d{2}$/.test(view.toDate || '') ? view.toDate : '');
-          }} />
         <section className="card space-y-4 min-w-0" aria-label={lang === "en" ? "Audit event history" : "ប្រវត្តិព្រឹត្តិការណ៍សវនកម្ម"}>
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
@@ -213,14 +204,14 @@ export default function AdminSystemLogsPage() {
 
             <input
               type="date"
-              className="text-input text-xs"
+              className="input text-xs"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
               aria-label={lang === "en" ? "From date" : "ចាប់ពីថ្ងៃ"}
             />
             <input
               type="date"
-              className="text-input text-xs"
+              className="input text-xs"
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
               aria-label={lang === "en" ? "To date" : "ដល់ថ្ងៃ"}
@@ -252,7 +243,7 @@ export default function AdminSystemLogsPage() {
         </div>
 
         {loading ? (
-          <Loading layout="system-logs" rows={7} />
+          <Loading />
         ) : error && !data ? (
           <ErrorState onRetry={reload} />
         ) : logs.length === 0 ? (
@@ -297,10 +288,10 @@ export default function AdminSystemLogsPage() {
 
                   return (
                     <tr key={log.id}>
-                      <td data-label={t("systemLogs.colTimestamp", "Timestamp (ICT)")} className="whitespace-nowrap font-mono text-[var(--ka-text-muted)] text-[11px] tabular-nums">
+                      <td className="whitespace-nowrap font-mono text-[var(--ka-text-muted)] text-[11px] tabular-nums">
                         {formatDateTime(log.createdAt)}
                       </td>
-                      <td data-label={t("systemLogs.colActor", "Actor")}>
+                      <td>
                         <div className="flex items-center gap-1.5 font-medium text-[var(--ka-text)]">
                           <User size={13} className="text-[var(--ka-text-muted)]" aria-hidden="true" />
                           <span>
@@ -313,7 +304,7 @@ export default function AdminSystemLogsPage() {
                           </span>
                         </div>
                       </td>
-                      <td data-label={t("systemLogs.colAction", "Action")}>
+                      <td>
                         <StatusBadge
                           status={log.action}
                           tone={
@@ -330,7 +321,7 @@ export default function AdminSystemLogsPage() {
                           label={log.action}
                         />
                       </td>
-                      <td data-label={t("systemLogs.colResource", "Resource")}>
+                      <td>
                         <span className="font-semibold text-[var(--ka-text)]">
                           {log.resourceType || "—"}
                         </span>
@@ -340,7 +331,7 @@ export default function AdminSystemLogsPage() {
                           </span>
                         )}
                       </td>
-                      <td data-label={t("systemLogs.colDescription", "Description")}>
+                      <td>
                         <div
                           className="max-w-xs truncate text-[var(--ui-theme-muted)]"
                           title={sanitizedDescription}
@@ -348,21 +339,19 @@ export default function AdminSystemLogsPage() {
                           {sanitizedDescription || "—"}
                         </div>
                       </td>
-                      <td data-label={t("systemLogs.colIp", "IP Address")} className="font-mono text-[11px] text-[var(--ui-theme-muted)] whitespace-nowrap">
+                      <td className="font-mono text-[11px] text-[var(--ui-theme-muted)] whitespace-nowrap">
                         {log.ipAddress || "—"}
                       </td>
-                      <td data-label={lang === "en" ? "Details" : "លម្អិត"} data-card-actions="true" className="text-right whitespace-nowrap">
-                        <div className="row-actions justify-end">
-                          <button
-                            type="button"
-                            onClick={() => setActiveLog(log)}
-                            className="btn btn-ghost btn-sm"
-                            title={t("systemLogs.inspectDetails", "Inspect Details")}
-                          >
-                            <Eye className="h-3.5 w-3.5 text-[var(--ui-theme-gold)]" />
-                            <span>{t("systemLogs.inspectDetails", "Inspect")}</span>
-                          </button>
-                        </div>
+                      <td className="text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => setActiveLog(log)}
+                          className="btn btn-ghost btn-sm"
+                          title={t("systemLogs.inspectDetails", "Inspect Details")}
+                        >
+                          <Eye className="h-3.5 w-3.5 text-[var(--ui-theme-gold)]" />
+                          <span>{t("systemLogs.inspectDetails", "Inspect")}</span>
+                        </button>
                       </td>
                     </tr>
                   );

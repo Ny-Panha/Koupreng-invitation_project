@@ -20,7 +20,6 @@ export const DEFAULT_SECTION_ORDER = [
     "party",
     "faq",
     "khqr",
-    "menu",
     "closing",
     "languageMode",
 ];

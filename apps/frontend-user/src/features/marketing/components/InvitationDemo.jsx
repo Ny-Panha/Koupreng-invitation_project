@@ -51,7 +51,7 @@ function DemoDevice({
 }) {
   const viewport = useRef(null), stage = useRef(null), root = useRef(null);
   const tiltFrame = useRef(0);
-  const [scale, setScale] = useState(556 / PHONE_PREVIEW.height);
+  const [scale, setScale] = useState(560 / PHONE_PREVIEW.height);
   const [straight, setStraight] = useState(false);
   const [fullscreenNotice, setFullscreenNotice] = useState("");
   const reduced = usePrefersReducedMotion();
@@ -93,8 +93,8 @@ function DemoDevice({
       if (!rect?.width || !rect.height || !stage.current) return;
       const x = Math.max(-1, Math.min(1, (clientX - rect.left) / rect.width * 2 - 1));
       const y = Math.max(-1, Math.min(1, (clientY - rect.top) / rect.height * 2 - 1));
-      stage.current.style.setProperty("--demo-tilt-x", `${-y * 4}deg`);
-      stage.current.style.setProperty("--demo-tilt-y", `${x * 5}deg`);
+      stage.current.style.setProperty("--demo-tilt-x", `${-y * 4.5}deg`);
+      stage.current.style.setProperty("--demo-tilt-y", `${x * 5.5}deg`);
     });
   };
 
@@ -112,6 +112,20 @@ function DemoDevice({
       data-straight={straight || reduced || interactive}
       aria-label={deviceName}
     >
+      <div className="public-demo-backdrop" aria-hidden="true">
+        <span className="public-demo-backdrop-ring" />
+        <svg className="public-demo-kbach public-demo-kbach--tl" width="44" height="44" viewBox="0 0 44 44" fill="none">
+          <path d="M4 34V16C4 9.373 9.373 4 16 4H34" stroke="currentColor" strokeWidth="1.2" />
+          <path d="M10 26V16C10 12.686 12.686 10 16 10H26" stroke="currentColor" strokeWidth="0.9" />
+          <circle cx="10" cy="10" r="2" fill="currentColor" />
+        </svg>
+        <svg className="public-demo-kbach public-demo-kbach--br" width="44" height="44" viewBox="0 0 44 44" fill="none">
+          <path d="M40 10V28C40 34.627 34.627 40 28 40H10" stroke="currentColor" strokeWidth="1.2" />
+          <path d="M34 18V28C34 31.314 31.314 34 28 34H18" stroke="currentColor" strokeWidth="0.9" />
+          <circle cx="34" cy="34" r="2" fill="currentColor" />
+        </svg>
+      </div>
+
       {!large && (
         <div className="public-demo-switcher" role="group" aria-label={copy("ជ្រើសរើសគំរូធៀបអញ្ជើញ", "Switch hero invitation preview")}>
           {HERO_SHOWCASE_TEMPLATES.map((item) => {
@@ -131,7 +145,7 @@ function DemoDevice({
                     <motion.span
                       layoutId="kp-hero-demo-pill"
                       className="public-demo-switch-bg"
-                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
                       aria-hidden="true"
                     />
                   )
@@ -155,30 +169,23 @@ function DemoDevice({
           style={{ width: PHONE_PREVIEW.width * scale, height: PHONE_PREVIEW.height * scale }}
         >
           <PhoneFrame logicalViewport style={{ transform: `scale(${scale})` }}>
-            <motion.div
-              key={selected.id}
-              className="public-demo-screen-transition"
-              initial={reduced ? false : { opacity: 0.72, scale: 0.985 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={reduced ? { duration: 0 } : { duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
-            >
-              <TemplateFirstPageStage
-                template={selected.id}
-                lang={lang}
-                live={live}
-                interactive={interactive}
-                autoPlay={autoPlay}
-                deferLoad={!interactive}
-                framed={false}
-                priority
-                className="public-demo-first-page"
-                iframeClassName={interactive ? "public-demo-iframe" : undefined}
-                label={copy(selected.labelKm, selected.labelEn)}
-                onExitInteractive={onClose}
-              />
-            </motion.div>
+            <TemplateFirstPageStage
+              template={selected.id}
+              lang={lang}
+              live={live}
+              interactive={interactive}
+              autoPlay={autoPlay}
+              deferLoad={!interactive}
+              framed={false}
+              priority
+              className="public-demo-first-page"
+              iframeClassName={interactive ? "public-demo-iframe" : undefined}
+              label={copy(selected.labelKm, selected.labelEn)}
+              onExitInteractive={onClose}
+            />
           </PhoneFrame>
         </div>
+
       </div>
 
       <figcaption className="public-demo-caption">

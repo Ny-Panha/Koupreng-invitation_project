@@ -13,11 +13,6 @@ import java.util.Map;
 
 import com.koupreng.backend.payment.infrastructure.config.PaymentProperties;
 import com.koupreng.backend.payment.application.PaymentEvidenceService;
-import com.koupreng.backend.payment.application.HostedAbaCheckout;
-import com.koupreng.backend.payment.application.HostedPayWaySettlement;
-import com.koupreng.backend.payment.infrastructure.persistence.HostedPaymentIntents;
-import com.koupreng.backend.payment.application.PaymentMilestones;
-import com.koupreng.backend.payment.application.webhook.PaymentWebhookEvent.Type;
 import com.koupreng.backend.payment.domain.PaymentEvidence;
 import com.koupreng.backend.notification.application.PaymentNotificationService;
 import com.koupreng.backend.payment.infrastructure.persistence.TemplatePaymentOrderRepository;
@@ -79,15 +74,6 @@ public class SubscriptionService {
     private final SecureRandom random = new SecureRandom();
 
     @org.springframework.beans.factory.annotation.Autowired
-    private HostedAbaCheckout hostedCheckout;
-
-    @org.springframework.beans.factory.annotation.Autowired
-    private HostedPaymentIntents hostedIntents;
-
-    @org.springframework.beans.factory.annotation.Autowired
-    private PaymentMilestones milestones;
-
-    @org.springframework.beans.factory.annotation.Autowired
     public SubscriptionService(
             SubscriptionPackageRepository packageRepository,
             SubscriptionRepository subscriptionRepository,
@@ -130,8 +116,7 @@ public class SubscriptionService {
     @Transactional(readOnly = true)
     public List<SubscriptionPackageResponse> listPackages() {
         return packageRepository.findByActiveTrueOrderBySortOrderAscPriceAsc().stream()
-                .filter(plan -> "FREE".equals(plan.getCode()) || paymentPlanResolver.supports(plan.getCode())
-                        || supportsHosted(plan))
+                .filter(plan -> "FREE".equals(plan.getCode()) || paymentPlanResolver.supports(plan.getCode()))
                 .map(this::publicPackageResponse)
                 .toList();
     }
@@ -148,8 +133,8 @@ public class SubscriptionService {
     private PublicPackageResponse toPublicPackageResponse(SubscriptionPackage plan) {
         BigDecimal price = plan.getPrice();
         String currency = plan.getCurrency();
-        boolean purchasable = supportsHosted(plan);
-        if (!purchasable && paymentPlanResolver.supports(plan.getCode())) {
+        boolean purchasable = paymentPlanResolver.supports(plan.getCode());
+        if (purchasable) {
             SubscriptionPaymentPlan paymentPlan = paymentPlanResolver.resolve(plan.getCode());
             purchasable = price != null && price.compareTo(paymentPlan.amount()) == 0 && paymentPlan.currency().equals(currency);
         }
@@ -183,12 +168,6 @@ public class SubscriptionService {
 
     private SubscriptionPackageResponse publicPackageResponse(SubscriptionPackage plan) {
         return SubscriptionPackageResponse.from(plan);
-    }
-
-    private boolean supportsHosted(SubscriptionPackage plan) {
-        return hostedCheckout != null && plan.getCode() != null
-                && !"FREE".equalsIgnoreCase(plan.getCode()) && !plan.getCode().toUpperCase(Locale.ROOT).startsWith("DEV_")
-                && hostedCheckout.supports(plan.getCurrency(), plan.getPrice());
     }
 
     private SubscriptionResponse subscriptionResponse(Subscription subscription, String message) {
@@ -227,7 +206,7 @@ public class SubscriptionService {
         return subscriptionResponse(subscription, statusMessage(subscription));
     }
 
-    @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
+    @Transactional
     public SubscriptionResponse purchase(Authentication authentication, SubscriptionPurchaseRequest request) {
         AppUser user = currentUserService.currentUser(authentication);
         SubscriptionPackage plan = packageRepository.findByIdAndActiveTrue(request.getPackageId())
@@ -236,36 +215,26 @@ public class SubscriptionService {
         if (!plan.isPublicVisible() && !isAdmin) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "SUBSCRIPTION_PACKAGE_NOT_AVAILABLE", "Package is not available for purchase");
         }
-        boolean hosted = supportsHosted(plan);
-        SubscriptionPaymentPlan paymentPlan = hosted ? null : paymentPlanResolver.resolve(plan.getCode());
-        if (!hosted && (plan.getPrice() == null || plan.getPrice().compareTo(paymentPlan.amount()) != 0
-                || !paymentPlan.currency().equals(plan.getCurrency()))) {
+        SubscriptionPaymentPlan paymentPlan = paymentPlanResolver.resolve(plan.getCode());
+        if (plan.getPrice() == null || plan.getPrice().compareTo(paymentPlan.amount()) != 0 || !paymentPlan.currency().equals(plan.getCurrency())) {
             throw new ApiException(HttpStatus.CONFLICT, "CHECKOUT_CONFIGURATION_MISMATCH", "The configured price must match the verified fixed bank link before checkout is available");
         }
         BigDecimal price = plan.getPrice();
         Instant now = Instant.now();
 
         Subscription subscription = baseSubscription(user, plan, price);
+        subscription.setCurrency(paymentPlan.currency());
         subscription.setOrderCode(uniqueOrderCode());
         subscription.setPaymentStatus(PAYMENT_STATUS_PENDING);
         subscription.setStatus(STATUS_PENDING_PAYMENT);
         subscription.setActive(false);
-        subscription.setProvider(hosted ? HostedAbaCheckout.PROVIDER : "ABA_PAYWAY_STATIC_TELEGRAM");
-        subscription.setPaymentLink(hosted ? hostedCheckout.link() : paymentPlan.paymentUrl());
-        subscription.setPaymentNote(hosted ? hostedCheckout.paymentNote(subscription.getOrderCode()) : subscription.getOrderCode());
+        subscription.setProvider("ABA_PAYWAY_STATIC_TELEGRAM");
+        subscription.setPaymentLink(paymentPlan.paymentUrl());
+        subscription.setPaymentNote(subscription.getOrderCode());
         subscription.setPayerName(normalizePayerName(request.getPayerName()));
         subscription.setPayerAccountLast3(requireLast3(request.getPayerAccountLast3()));
         subscription.setPaymentExpiresAt(now.plusSeconds(paymentProperties.getOrderExpiryMinutes() * 60L));
-        if (hosted) {
-            hostedIntents.reserve(subscription.getOrderCode(), subscription.getPayerName(),
-                    subscription.getPayerAccountLast3(), price, subscription.getCurrency(), now,
-                    subscription.getPaymentExpiresAt());
-        }
         Subscription saved = subscriptionRepository.save(subscription);
-        if (milestones != null) {
-            milestones.publish(saved, Type.PAYMENT_CREATED, "PENDING");
-            milestones.publish(saved, Type.PAYMENT_PENDING, "PENDING");
-        }
         if (paymentNotifications != null) paymentNotifications.subscriptionPending(saved);
         if (auditLogService != null) {
             auditLogService.logSystemEvent("SUBSCRIPTION_CREATED", "SUBSCRIPTION", saved.getId(), "Subscription payment order created for package: " + plan.getPackageName() + ", code: " + saved.getOrderCode(), Map.of("userId", user.getId(), "packageId", plan.getId()));
@@ -311,9 +280,7 @@ public class SubscriptionService {
     @Transactional
     public SubscriptionPaymentDetectionResponse reconcileDirectPayWayAlert(TelegramDetectSubscriptionPaymentRequest request) {
         return reconcileTelegramPayment(request, paymentProperties.isSubscriptionPayWayTelegramAutoSettleEnabled()
-                && paymentProperties.getAdminSecret().length() >= 32
-                && !subscriptionRepository.existsByProvider(HostedAbaCheckout.PROVIDER)
-                && !templatePaymentOrderRepository.existsByProvider(HostedAbaCheckout.PROVIDER));
+                && paymentProperties.getAdminSecret().length() >= 32);
     }
 
     private SubscriptionPaymentDetectionResponse reconcileTelegramPayment(
@@ -323,17 +290,11 @@ public class SubscriptionService {
         String transactionId = requireText(request.getPaywayTransactionId(), "PayWay transaction ID is required");
         BigDecimal detectedAmount = money(request.getDetectedAmount(), request.getDetectedCurrency());
         String currency = normalizeCurrency(request.getDetectedCurrency());
-        String payerLast3 = blankToNull(request.getPayerAccountLast3());
-        if (payerLast3 != null) payerLast3 = requireLast3(payerLast3);
+        String payerLast3 = requireLast3(request.getPayerAccountLast3());
         PaymentEvidence evidence = evidenceService == null ? null : evidenceService.record(
                 transactionId, detectedAmount, currency, request.getTelegramChatId(), request.getTelegramMessageId(),
                 request.getTelegramSenderId(), request.isTrustedMerchantAlert(), request.getMerchantMessageAt(),
                 request.getPayerName(), payerLast3, request.getPaywayApprovalCode(), request.getRemark());
-        if (evidence != null && evidence.isTrusted()) {
-            PayWaySubscriptionAlert.parseEvidence(request.getRawMessage(), request.getMerchantMessageAt(), now)
-                    .filter(alert -> alert.matchesReportedFields(request))
-                    .ifPresent(alert -> evidenceService.enrichOriginal(evidence, request, alert));
-        }
         if (evidence != null && !"RECEIVED".equals(evidence.getOutcome())) {
             return unmatchedDetectionResponse(request, detectedAmount, currency,
                     "PAID".equals(evidence.getOutcome()) ? SubscriptionPaymentDetectionStatus.ALREADY_PROCESSED
@@ -360,14 +321,6 @@ public class SubscriptionService {
                     SubscriptionPaymentDetectionStatus.ALREADY_PROCESSED,
                     "Payment transaction was already processed for another payment."
             );
-        }
-
-        if (payerLast3 == null) {
-            if (evidence != null) evidence.setOutcome("REVIEW_REQUIRED");
-            auditDetection("PAYMENT_EVIDENCE_UNCORRELATED", null, request, detectedAmount, currency);
-            return unmatchedDetectionResponse(request, detectedAmount, currency,
-                    SubscriptionPaymentDetectionStatus.REVIEW_REQUIRED,
-                    "Bank evidence has been queued for official record review.");
         }
 
         if (autoSettle && evidence != null && evidence.isTrusted()) {
@@ -443,7 +396,6 @@ public class SubscriptionService {
             if (matched) evidence.setOrderCode(subscription.getOrderCode());
         }
         if (paymentNotifications != null) paymentNotifications.subscriptionReview(subscription, matched);
-        if (milestones != null) milestones.publish(subscription, Type.PAYMENT_REVIEW_REQUIRED, "REVIEW_REQUIRED");
         auditDetection("SUBSCRIPTION_PAYMENT_REVIEW_REQUIRED", subscription.getId(), request, detectedAmount, currency);
         return detectionResponse(subscription, SubscriptionPaymentDetectionStatus.REVIEW_REQUIRED,
                 matched ? "Payment matched. Waiting for verification against the official bank record."
@@ -456,7 +408,7 @@ public class SubscriptionService {
         // The fixed checkout does not carry the Koupreng order code. Use the original ABA receipt fields.
         Instant postedAt = request.getMerchantMessageAt();
         var parsed = PayWaySubscriptionAlert.parse(request.getRawMessage(), postedAt, now);
-        if (parsed.isEmpty() || parsed.get().reference() != null || blankToNull(request.getDetectedOrderCode()) != null
+        if (parsed.isEmpty() || blankToNull(request.getDetectedOrderCode()) != null
                 || blankToNull(request.getRemark()) != null) return null;
         var alert = parsed.get();
         String payer = normalizedName(alert.payer());
@@ -489,28 +441,6 @@ public class SubscriptionService {
                 alert.amount(), alert.currency());
         return detectionResponse(selected, SubscriptionPaymentDetectionStatus.PAID,
                 "Subscription payment confirmed from the original PayWay alert.");
-    }
-
-    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
-    public boolean settleHostedPayWay(String code, PayWaySubscriptionAlert alert, PaymentEvidence evidence, Instant now) {
-        var order = subscriptionRepository.findForUpdateByOrderCode(code).orElse(null);
-        if (order == null || !STATUS_PENDING_PAYMENT.equals(order.getStatus())
-                || !PAYMENT_STATUS_PENDING.equals(order.getPaymentStatus())
-                || !HostedPayWaySettlement.matches(alert, order.getProvider(), order.getPaymentNote(), order.getAmount(),
-                    order.getCurrency(), order.getCreatedAt(), order.getPaymentExpiresAt(), now)
-                || order.getPayerName() == null || !normalizedName(order.getPayerName()).equals(normalizedName(alert.payer()))
-                || !alert.suffix().equals(order.getPayerAccountLast3())) {
-            return false;
-        }
-        evidenceService.claimTrustedPayWayAlert(evidence, code, alert.amount(), alert.currency(), HostedAbaCheckout.MERCHANT);
-        order.setPaywayTransactionId(evidence.getTransactionId());
-        order.setPaywayApprovalCode(evidence.getApprovalCode());
-        activatePaidSubscription(order, alert.amount(), now, CONFIRM_SOURCE_PAYWAY_TELEGRAM, evidence.getVerifiedBy());
-        if (auditLogService != null) {
-            auditLogService.logSystemEvent("HOSTED_PAYWAY_PAYMENT_CONFIRMED", "SUBSCRIPTION", order.getId(),
-                    "Original ABA merchant payment matched to checkout", Map.of("orderCode", code));
-        }
-        return true;
     }
 
     private void requirePendingMatch(
@@ -578,18 +508,17 @@ public class SubscriptionService {
         if (auditLogService == null) {
             return;
         }
-        Map<String, Object> metadata = new java.util.LinkedHashMap<>(Map.of(
-                "amount", amount, "currency", currency,
-                "transactionId", requireText(request.getPaywayTransactionId(), "PayWay transaction ID is required")));
-        if (blankToNull(request.getPayerAccountLast3()) != null) {
-            metadata.put("payerAccountLast3", requireLast3(request.getPayerAccountLast3()));
-        }
         auditLogService.logSystemEvent(
                 action,
                 "SUBSCRIPTION",
                 subscriptionId,
-                "Merchant payment evidence review",
-                metadata
+                "Static subscription payment reconciliation result",
+                Map.of(
+                        "amount", amount,
+                        "currency", currency,
+                        "payerAccountLast3", requireLast3(request.getPayerAccountLast3()),
+                        "transactionId", requireText(request.getPaywayTransactionId(), "PayWay transaction ID is required")
+                )
         );
     }
 
@@ -605,7 +534,7 @@ public class SubscriptionService {
                 .message(message)
                 .amount(amount)
                 .currency(currency)
-                .payerAccountLast3(blankToNull(request.getPayerAccountLast3()))
+                .payerAccountLast3(requireLast3(request.getPayerAccountLast3()))
                 .paywayTransactionId(request.getPaywayTransactionId())
                 .paywayApprovalCode(request.getPaywayApprovalCode())
                 .active(false)
@@ -645,9 +574,7 @@ public class SubscriptionService {
                     || STATUS_REVIEW_REQUIRED.equals(subscription.getStatus()));
         boolean expired = STATUS_EXPIRED.equals(subscription.getPaymentStatus())
                 && STATUS_EXPIRED.equals(subscription.getStatus()) && subscription.getOrderCode() != null;
-        boolean hostedCancelled = "CANCELLED".equals(subscription.getPaymentStatus())
-                && HostedAbaCheckout.PROVIDER.equals(subscription.getProvider());
-        if (!pending && !expired && !hostedCancelled) {
+        if (!pending && !expired) {
             throw new ApiException(
                     HttpStatus.CONFLICT,
                     "SUBSCRIPTION_NOT_PENDING",
@@ -664,8 +591,7 @@ public class SubscriptionService {
         Instant now = Instant.now();
         if (evidenceService != null) {
             PaymentEvidence evidence = evidenceService.claimReviewedBankRecord(request.paywayTransactionId(), orderCode,
-                    paidAmount, subscription.getCurrency(), request.confirmedBy(), request.bankRecord(),
-                    subscription.getProvider());
+                    paidAmount, subscription.getCurrency(), request.confirmedBy(), request.bankRecord());
             subscription.setPaywayTransactionId(evidence.getTransactionId());
             subscription.setPaywayApprovalCode(evidence.getApprovalCode());
         }
@@ -700,14 +626,7 @@ public class SubscriptionService {
         subscription.setEndDate(endDate(now, PackageSnapshot.resolve(subscription).getDurationDays()));
         subscription.setStatus(STATUS_ACTIVE);
         subscription.setActive(true);
-        if (hostedIntents != null && HostedAbaCheckout.PROVIDER.equals(subscription.getProvider())) {
-            hostedIntents.close(subscription.getOrderCode());
-        }
         subscriptionRepository.save(subscription);
-        if (milestones != null) {
-            milestones.publish(subscription, Type.PAYMENT_COMPLETED, "PAID");
-            milestones.publish(subscription, Type.SUBSCRIPTION_ACTIVATED, "PAID");
-        }
         if (paymentNotifications != null) paymentNotifications.subscriptionConfirmed(subscription);
     }
 
@@ -785,9 +704,6 @@ public class SubscriptionService {
             subscription.setStatus(STATUS_EXPIRED);
             subscription.setActive(false);
             subscriptionRepository.save(subscription);
-            if (milestones != null && HostedAbaCheckout.PROVIDER.equals(subscription.getProvider())) {
-                milestones.publish(subscription, Type.PAYMENT_EXPIRED, "EXPIRED");
-            }
         }
     }
 
@@ -818,7 +734,6 @@ public class SubscriptionService {
             case STATUS_PENDING_PAYMENT -> "Waiting for payment confirmation.";
             case STATUS_REVIEW_REQUIRED -> "Payment received but needs administrator review.";
             case STATUS_EXPIRED -> "Payment session expired. Please start again.";
-            case "CANCELLED" -> "Koupreng checkout cancelled. Contact support if you already paid.";
             default -> "Subscription status: " + subscription.getStatus();
         };
     }

@@ -1,5 +1,6 @@
 /**
- * Persists Admin auth in shared local storage when available.
+ * Persists the admin auth session in sessionStorage.
+ * Mirrors the shape used by the user app (koupreng.auth).
  */
 const STORAGE_KEY = "koupreng.admin.auth";
 
@@ -57,14 +58,12 @@ export function writeAuth(authData) {
     try {
         const str = JSON.stringify(authData);
         storage.setItem(STORAGE_KEY, str);
-        if (storage === window.localStorage) clearAdminSessionCopy();
+        if (typeof window !== "undefined" && window.sessionStorage) {
+            window.sessionStorage.setItem(STORAGE_KEY, str);
+        }
     } catch {
         // ignore storage write errors
     }
-}
-
-export function clearAdminSessionCopy() {
-    try { window.sessionStorage?.removeItem(STORAGE_KEY); } catch { /* Restricted storage. */ }
 }
 
 export function clearAuth() {

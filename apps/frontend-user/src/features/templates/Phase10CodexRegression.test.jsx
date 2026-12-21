@@ -10,24 +10,12 @@ import CanvaKhmerWeddingTemplate from './experience/components/canva-khmer/Canva
 import RsvpContainer from './shared/RSVP/RsvpContainer';
 import DigitalYesRsvpModal from './layouts/DigitalYes/components/DigitalYesRsvpModal';
 import GalleryGrid from './shared/Gallery/GalleryGrid';
-import MandatoryClosingSection from './shared/v10/MandatoryClosingSection';
 
 const content = { groom: 'សុវណ្ណ វិសាល', bride: 'សុភា ច័ន្ទរស្មី', languageMode: 'en', gallery: ['/images/wedding/couple-hero-meadow.webp', '/images/wedding/couple-garden-rings.webp'], enabledSections: { countdown: false } };
 const show = (Component, props = {}) => render(<MemoryRouter><Component content={content} {...props} /></MemoryRouter>);
 afterEach(cleanup);
 
 describe('Phase 10 Codex negative regressions', () => {
-  it('uses a concise demo credit and preserves the host-authored closing letters', () => {
-    const letters = { thankYouText: 'Our gratitude', apologyText: 'Our apology' };
-    const { container, rerender } = render(<MandatoryClosingSection content={letters} showApology />);
-    expect(container.querySelector('[data-mandatory-closing]')).toBeInTheDocument();
-    expect(container.querySelectorAll('.kp-v10-closing-socials a')).toHaveLength(4);
-    expect(screen.queryByText('Our gratitude')).not.toBeInTheDocument();
-    expect(screen.queryByText('Our apology')).not.toBeInTheDocument();
-    rerender(<MandatoryClosingSection content={{ ...letters, hasHostContent: true }} showApology />);
-    expect(screen.getByText('Our gratitude')).toBeInTheDocument();
-    expect(screen.getByText('Our apology')).toBeInTheDocument();
-  });
   for (const [name, Component] of [['Boilerplate', TemplateBoilerplateLayout], ['WithJoy', WithJoyPortalLayout], ['Bliss', BlissEditorialLayout], ['Shared RSVP', RsvpContainer], ['Digital RSVP', DigitalYesRsvpModal]]) {
     it(`${name}: unauthorised demo cannot imply delivery to a host`, () => {
       show(Component);

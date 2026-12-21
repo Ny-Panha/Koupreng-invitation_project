@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Login from '../LoginFeature';
@@ -15,7 +15,7 @@ vi.mock('./SocialAuthButtons', () => ({ default: () => null }));
 afterEach(cleanup);
 
 describe('the shared login and registration layout', () => {
-  it.each(['en', 'km'])('keeps the artwork through form navigation without playback controls in %s', async lang => {
+  it.each(['en', 'km'])('keeps the artwork and pause state through form navigation in %s', async lang => {
     useLanguageStore.getState().setLang(lang);
     let loadRegistration;
     const DelayedRegister = lazy(() => new Promise(resolve => { loadRegistration = resolve; }));
@@ -32,7 +32,7 @@ describe('the shared login and registration layout', () => {
     const artwork = container.querySelector('.login-atelier');
     const composition = container.querySelector('.login-atelier__composition');
     const caption = container.querySelector('.login-atelier__caption').textContent;
-    expect(artwork.querySelector('button')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: lang === 'en' ? 'Pause illustration animation' : 'ផ្អាកចលនារូបភាព' }));
     const registerLink = container.querySelector('.auth-footer-text a');
     expect(registerLink).toHaveAttribute('href', '/register?next=%2Ftemplates%2Fbrowse');
     fireEvent.click(registerLink);
@@ -44,7 +44,7 @@ describe('the shared login and registration layout', () => {
     expect(container.querySelector('input[autocomplete="name"]')).toBeInTheDocument();
     expect(container.querySelector('.login-atelier')).toBe(artwork);
     expect(container.querySelector('.login-atelier__composition')).toBe(composition);
-    expect(artwork.querySelector('button')).toBeNull();
+    expect(artwork).toHaveAttribute('data-paused', 'true');
     expect(container.querySelector('.login-atelier__caption')).toHaveTextContent(caption);
 
     const loginLink = container.querySelector('.auth-footer-text a');
@@ -52,6 +52,6 @@ describe('the shared login and registration layout', () => {
     fireEvent.click(loginLink);
     expect(container.querySelector('input[autocomplete="username"]')).toBeInTheDocument();
     expect(container.querySelector('.login-atelier__composition')).toBe(composition);
-    expect(artwork.querySelector('button')).toBeNull();
+    expect(artwork).toHaveAttribute('data-paused', 'true');
   });
 });

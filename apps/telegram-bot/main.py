@@ -71,7 +71,6 @@ DELIVERED_NOTIFICATION_IDS: OrderedDict[str, None] = OrderedDict()
 PROCESSING_NOTIFICATION_IDS: set[str] = set()
 
 ORDER_CODE_RE = re.compile(r"\b(?:EVT[0-9]{9,10}|SUB[0-9]{10})\b", re.IGNORECASE)
-HOSTED_REFERENCE_RE = re.compile(r"KPR-(EVT[0-9]{9,10}|SUB[0-9]{10})-[A-F0-9]{32}")
 PAYWAY_TRX_RE = re.compile(
     r"\b(?:Transaction|Txn|Trx)\.?[\t ]{0,16}(?:ID|No\.?|Number)[\t ]{0,16}[:#=][\t ]{0,16}"
     r"([A-Za-z0-9_-]{1,100})\b(?![A-Za-z0-9_-])",
@@ -94,10 +93,6 @@ REMARK_RE = re.compile(
 )
 TRANSACTION_DATE_RE = re.compile(
     r"\bon[\t ]{1,16}(.{1,120}?)(?=[\t ]{1,16}via\b|\.[\t ]{0,16}(?:Trx|Remark)\b|$)",
-    re.IGNORECASE,
-)
-PAYMENT_MERCHANT_RE = re.compile(
-    r"\bvia\s+ABA\s+PAY\s+at\s+([^\r\n]{1,120}?)\.\s+(?:Remark|Trx|Txn|Transaction)\b",
     re.IGNORECASE,
 )
 AMOUNT_PATTERNS = [
@@ -613,11 +608,11 @@ async def process_telegram_update(update: dict):
         if not payment:
             await send_message(chat_id, "Could not find a payment amount in that message.", message_id)
             return {"ok": True}
-        if not payment.get("orderCode") and not has_merchant_transaction(payment):
+        if not payment.get("orderCode") and not subscription_evidence_complete(payment):
             logger.info("Admin subscription detection omitted because evidence was incomplete")
             await send_message(
                 chat_id,
-                "The alert must include a bank transaction ID, amount and currency.",
+                "Subscription alert must include payer *last3, Trx ID, and amount.",
                 message_id,
             )
             return {"ok": True}
@@ -638,8 +633,7 @@ async def process_telegram_update(update: dict):
         logger.info("Telegram update did not match a payment alert")
         return {"ok": True}
 
-    if (chat_id not in TELEGRAM_ALLOWED_GROUP_IDS or not original_merchant_message(message)
-            or "edited_message" in update or "edited_channel_post" in update):
+    if chat_id not in TELEGRAM_ALLOWED_GROUP_IDS or not original_merchant_message(message):
         logger.warning(
             "Ignoring payment-like Telegram update from an untrusted sender is_bot=%s",
             sender.get("is_bot"),
@@ -655,7 +649,7 @@ async def process_telegram_update(update: dict):
     if not payment:
         await send_message(chat_id, "Could not find a payment amount in that message.", message_id)
         return {"ok": True}
-    if not payment.get("orderCode") and not has_merchant_transaction(payment):
+    if not payment.get("orderCode") and not subscription_evidence_complete(payment):
         logger.info("Trusted payment alert omitted because the order code was missing")
         await send_message(chat_id, "Payment detected but no order code found. Please check manually.", message_id)
         return {"ok": True}
@@ -729,7 +723,6 @@ def parse_payment_alert(text: str) -> dict | None:
     payer_match = PAYER_RE.search(text)
     remark_match = REMARK_RE.search(text)
     date_match = TRANSACTION_DATE_RE.search(text)
-    merchant_match = PAYMENT_MERCHANT_RE.search(text)
     return {
         "orderCode": order_match.group(0).upper() if order_match else None,
         "amount": amount,
@@ -744,7 +737,6 @@ def parse_payment_alert(text: str) -> dict | None:
         "payerAccountLast3": payer_with_suffix_match.group("last3") if payer_with_suffix_match else None,
         "remark": remark_match.group(1) if remark_match else None,
         "transactionDateText": date_match.group(1).strip().rstrip(".") if date_match else None,
-        "merchantName": merchant_match.group(1).strip() if merchant_match else None,
     }
 
 
@@ -768,7 +760,7 @@ def original_merchant_message(message: dict) -> bool:
         and message.get("message_id")
         and not any(message.get(key) for key in (
             "forward_origin", "forward_from", "forward_from_chat", "forward_date", "is_automatic_forward",
-            "sender_chat", "via_bot", "via_business_bot", "edit_date"
+            "sender_chat", "via_bot", "via_business_bot"
         ))
     )
 
@@ -777,10 +769,11 @@ def payment_sender_identity_available(sender: dict) -> bool:
     return bool(sender.get("id") or sender.get("username"))
 
 
-def has_merchant_transaction(payment: dict) -> bool:
+def subscription_evidence_complete(payment: dict) -> bool:
     return bool(
         payment.get("amount")
         and payment.get("currency")
+        and payment.get("payerAccountLast3")
         and payment.get("paywayTransactionId")
     )
 
@@ -841,7 +834,6 @@ async def handle_detect_message(
         "paywayApprovalCode": payment["paywayApprovalCode"],
         "remark": payment.get("remark"),
         "transactionDateText": payment.get("transactionDateText"),
-        "detectedMerchant": payment.get("merchantName"),
         "trustedMerchantAlert": original_merchant_message(merchant_message or {}),
         "merchantMessageAt": (
             datetime.fromtimestamp(merchant_message["date"], UTC).isoformat()
@@ -849,8 +841,7 @@ async def handle_detect_message(
         ),
     }
     subscription_payment = not payment.get("orderCode") or payment["orderCode"].startswith("SUB")
-    hosted_reference = HOSTED_REFERENCE_RE.fullmatch(payment.get("remark") or "")
-    if subscription_payment or (hosted_reference and direct_payway_alert):
+    if subscription_payment:
         operation = "payway-alert" if direct_payway_alert else "telegram-detect"
         endpoint = f"/api/v1/internal/subscription-payments/{operation}"
     else:

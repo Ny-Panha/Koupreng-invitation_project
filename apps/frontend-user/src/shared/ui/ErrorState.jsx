@@ -1,4 +1,4 @@
-import { AlertCircle, RefreshCw } from "lucide-react";
+import { IoAlertCircleOutline, IoRefreshOutline } from "react-icons/io5";
 import "./ErrorState.css";
 import { useUiCopy } from "../i18n/useUiCopy";
 
@@ -14,13 +14,13 @@ export default function ErrorState({
   return (
     <div className={`k-error-state ${className}`} role="alert">
       <div className="k-error-icon-wrap">
-        <AlertCircle className="k-error-icon" strokeWidth={1.75} aria-hidden="true" />
+        <IoAlertCircleOutline className="k-error-icon" aria-hidden="true" />
       </div>
       <h3 className="k-error-title">{title ?? copy("មានបញ្ហាកើតឡើង", "Something went wrong")}</h3>
       {detail && <p className="k-error-message">{detail}</p>}
       {onRetry && (
         <button type="button" className="k-error-retry-btn" onClick={onRetry}>
-          <RefreshCw size={16} strokeWidth={1.75} aria-hidden="true" />
+          <IoRefreshOutline aria-hidden="true" />
           <span>{retryLabel ?? copy("ព្យាយាមម្ដងទៀត", "Retry")}</span>
         </button>
       )}

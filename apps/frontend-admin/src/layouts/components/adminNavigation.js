@@ -19,13 +19,9 @@ export const REPORT_SIDEBAR_SUBLINKS = [
   { code: "executive", labelEn: "Executive", labelKm: "ទិដ្ឋភាពប្រតិបត្តិ" },
   { code: "payments", labelEn: "Finance Ledger", labelKm: "ហិរញ្ញវត្ថុ" },
   { code: "reconciliation", labelEn: "Reconciliation", labelKm: "ផ្ទៀងផ្ទាត់ធនាគារ" },
-  { code: "invitations", labelEn: "Invitations & Events", labelKm: "កម្មវិធី និងធៀបអញ្ជើញ" },
-  { code: "users", labelEn: "User Accounts", labelKm: "គណនីអ្នកប្រើប្រាស់" },
   { code: "subscriptions", labelEn: "Subscriptions", labelKm: "ការជាវ និងសិទ្ធិ" },
   { code: "engagement", labelEn: "Engagement & RSVP", labelKm: "ការចូលរួម RSVP" },
   { code: "templates", labelEn: "Templates", labelKm: "គំរូធៀប" },
-  { code: "system", labelEn: "System & Audit", labelKm: "ប្រព័ន្ធ និងកំណត់ហេតុ" },
-  { code: "dictionary", labelEn: "KPI Dictionary", labelKm: "វចនានុក្រមសូចនាករ" },
 ];
 
 export function adminNavigationGroups(lang) {

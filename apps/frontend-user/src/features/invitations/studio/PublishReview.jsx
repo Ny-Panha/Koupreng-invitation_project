@@ -44,7 +44,6 @@ export default function PublishReview({
   hasSavedPassword = false,
   previewUrl = '',
   published,
-  demoWarnings = [],
 }) {
   const [showPassword, setShowPassword] = useState(false);
   const [attempted, setAttempted] = useState(false);
@@ -145,21 +144,6 @@ export default function PublishReview({
           <div className="studio-access-url-preview">
             <span>{english ? 'Public address preview' : 'តំណភ្ជាប់សាធារណៈ'}</span>
             <code>{previewUrl}</code>
-          </div>
-        )}
-
-        {demoWarnings.length > 0 && (
-          <div className="studio-demo-checklist" role="region" aria-label={english ? 'Sample content check' : 'បញ្ជីត្រួតពិនិត្យទិន្នន័យគំរូ'}>
-            <strong>
-              {english
-                ? 'Sample / demo content still detected:'
-                : 'សូមពិនិត្យទិន្នន័យគំរូដែលមិនទាន់ជំនួស៖'}
-            </strong>
-            <ul>
-              {demoWarnings.map((item) => (
-                <li key={item.key}>{english ? item.labelEn : item.labelKm}</li>
-              ))}
-            </ul>
           </div>
         )}
 

@@ -3,16 +3,15 @@ import { useUiCopy } from "@/shared/i18n/useUiCopy";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { ShieldAlert, RefreshCw } from "lucide-react";
-import { Fragment } from "react";
 import "@/features/auth/AuthPage.css";
 
 export default function RequireAuth({ children }) {
   const uiCopy = useUiCopy();
-  const { isAuthenticated, isLoading, authStatus, retrySession, user } = useAuth();
+  const { isAuthenticated, isLoading, authStatus, retrySession } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
-    return <PageSkeleton layout="shell" label={uiCopy("កំពុងពិនិត្យការចូលគណនី…", "Checking your session…")} />;
+    return <PageSkeleton label={uiCopy("កំពុងពិនិត្យការចូលគណនី…", "Checking your session…")} />;
   }
 
   if (authStatus === "error") {
@@ -54,7 +53,7 @@ export default function RequireAuth({ children }) {
   }
 
   if (isAuthenticated) {
-    return <Fragment key={user?.id}>{children}</Fragment>;
+    return children;
   }
 
   const nextPath = `${location.pathname}${location.search}${location.hash}`;

@@ -118,17 +118,12 @@
      Z-INDEX
      ────────────────────────────────────────────────────────── */
   --z-base: 1;
-  --z-sticky: var(--ui-z-sticky, 20);
-  --z-dock: var(--ui-z-dock, 40);
-  --z-floating: var(--ui-z-floating, 80);
-  --z-overlay: var(--ui-z-header, 100);
-  --z-header: var(--ui-z-header, 100);
-  --z-dropdown: var(--ui-z-dropdown, 160);
-  --z-drawer: var(--ui-z-drawer, 220);
-  --z-modal: var(--ui-z-modal, 300);
-  --z-modal-layer: var(--ui-z-modal, 300);
-  --z-toast: var(--ui-z-toast, 400);
-  --z-tooltip: var(--ui-z-tooltip, 500);
+  --z-overlay: 100;
+  --z-dropdown: 1000;
+  --z-modal: 2000;
+  --z-toast: 2500;
+  --z-header: 3000;
+  --z-tooltip: 4000;
 
   /* ============================================================
      MODERN KHMER PREMIUM DESIGN TOKENS
@@ -384,27 +379,16 @@ body {
 #root {
   width: 100%;
   min-height: 100vh;
-  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   overflow-x: clip;
 }
 
-@media (display-mode: standalone) {
-  html,
-  body {
-    overscroll-behavior-y: contain;
-  }
-}
-
 .app-container {
   position: relative;
   z-index: var(--z-base);
-  flex: 1 0 auto;
   width: 100%;
   min-width: 0;
-  min-height: 100vh;
-  min-height: 100dvh;
   overflow-x: clip;
 }
 

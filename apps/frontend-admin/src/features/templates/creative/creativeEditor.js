@@ -1,14 +1,5 @@
 import { botanicalDocument, botanicalStarter } from "./botanicalHeritage";
 import { pinkPalaceDocument, pinkPalaceStarter } from "./pinkPalace";
-import angkorMatchaSilk from "./angkorMatchaSilk.json";
-
-const matchaStarter = {
-  id: "angkor-matcha-silk",
-  names: ["Angkor Matcha Silk", "ស្បៃមាសអង្គរ"],
-  image: "/templates/angkor-matcha-silk/cover.webp",
-  event: "WEDDING",
-  premium: true,
-};
 
 export const keyFor = () => `node-${crypto.randomUUID()}`;
 export const DEVICE_SIZES = { mobile: [390, 760], tablet: [768, 900], desktop: [1200, 800] };
@@ -93,7 +84,6 @@ export function starterDocument(contract, starter) {
   if (!starter) return base;
   if (starter === botanicalStarter.id) return botanicalDocument(base);
   if (starter === pinkPalaceStarter.id) return pinkPalaceDocument(base);
-  if (starter === matchaStarter.id) return structuredClone(angkorMatchaSilk);
   const node = makeNode;
   const core = [node("EVENT_DETAILS"), node("MAP"), node("SCHEDULE"), node("GALLERY"), node("RSVP"), node("CLOSING")];
   if (starter === "essential") return { ...base, navigation: true, components: [node("HERO_COVER"), node("DIVIDER"), ...core] };
@@ -117,7 +107,6 @@ export function starterDocument(contract, starter) {
 export const STARTERS = [
   { id: "", names: ["Blank canvas", "ផ្ទាំងទទេ"], event: "WEDDING" },
   botanicalStarter,
-  matchaStarter,
   { id: "essential", names: ["Essential Celebration", "ពិធីអបអរសាមញ្ញ"], image: "/creative-assets/essential-cover.webp", event: "OTHER" },
   { id: "royal", names: ["Khmer Royal Botanical", "រុក្ខជាតិរាជវង្សខ្មែរ"], image: "/creative-assets/royal-cover.webp", event: "WEDDING", premium: true },
   { id: "birthday", names: ["Modern Birthday", "ខួបកំណើតទំនើប"], image: "/creative-assets/birthday-cover.webp", event: "BIRTHDAY" },
@@ -155,7 +144,6 @@ export const LABELS = {
   envelope: ["Envelope", "ស្រោមសំបុត្រ"], "ceremonial-gate": ["Ceremonial gate", "ទ្វារពិធី"],
   "botanical-cinematic": ["Botanical ceremony", "ពិធីក្នុងសួនរុក្ខជាតិ"],
   "palace-editorial": ["Ivory palace doors", "ទ្វារវិមានពណ៌ភ្លុក"],
-  "matcha-silk": ["Matcha silk curtains", "វាំងននសូត្រពណ៌បៃតង"],
   perspective: ["Door perspective (px)", "ជម្រៅទ្វារ (ភីកសែល)"],
   doorAngle: ["Door swing angle (°)", "មុំបើកទ្វារ"],
   buttonArtwork: ["Opening button artwork", "រូបប៊ូតុងបើកសំបុត្រ"],

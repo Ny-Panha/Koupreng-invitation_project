@@ -171,9 +171,8 @@ describe("AdminSystemLogsFeature Audit Immutability & Privacy", () => {
     expect(within(drawer).getByText(/"apiKey": "\[REDACTED\]"/)).toBeInTheDocument();
     expect(within(drawer).queryByText(/live_key_xyz888/)).not.toBeInTheDocument();
 
-    const closeButton = within(drawer).getByRole("button", { name: "Close panel" });
-    expect(closeButton).toHaveFocus();
-    fireEvent.keyDown(closeButton, { key: "Escape" });
+    // Press Escape to close
+    fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });

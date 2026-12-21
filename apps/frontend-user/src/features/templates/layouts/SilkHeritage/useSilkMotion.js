@@ -25,7 +25,7 @@ export function useSilkMotion(root, opened, reduced, preview) {
         animation.onfinish = () => active.delete(entry.target);
       }
     }, { threshold: .12 });
-    const targets = root.current.querySelectorAll(".sh-hero-copy, .sh-hero-photo, .sh-section-intro, .sh-families article, .sh-program li, .sh-album figure");
+    const targets = root.current.querySelectorAll(".sh-hero-copy, .sh-hero-photo, .sh-section-intro, .sh-families article, .sh-program li, .sh-album figure, .sh-note, .sh-closing > h2");
     targets.forEach((target, index) => {
       target.dataset.silkDelay = String((index % 3) * 70);
       observer.observe(target);

@@ -8,16 +8,16 @@ const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 const PHOTO_CONFIG = {
   WEDDING: {
-    labelKh: "រូបថតគូស្វាមីភរិយា (ជាជម្រើស)",
-    labelEn: "Couple Portrait (Optional)",
-    hintKh: "រូបថតគូស្នេហ៍នឹងត្រូវបង្ហាញលើកាតកម្មវិធី សំបុត្រអញ្ជើញ និងកាតអញ្ជើញឌីជីថល",
-    hintEn: "Appears on your event card, invitation, and digital ticket when added",
+    labelKh: "រូបថតគូស្វាមីភរិយា",
+    labelEn: "Couple Photo",
+    hintKh: "រូបថតគូស្នេហ៍នឹងត្រូវបង្ហាញលើកាតកម្មវិធី ផ្ទាំងគ្រប់គ្រង និងគំរូសំបុត្រអញ្ជើញ",
+    hintEn: "This photo will appear on your event card, dashboard cover, and invitation",
   },
   ENGAGEMENT: {
-    labelKh: "រូបថតគូដណ្ដឹង (ជាជម្រើស)",
-    labelEn: "Couple Portrait (Optional)",
-    hintKh: "រូបថតគូដណ្ដឹងនឹងត្រូវបង្ហាញលើកាតកម្មវិធី សំបុត្រអញ្ជើញ និងកាតអញ្ជើញឌីជីថល",
-    hintEn: "Appears on your event card, invitation, and digital ticket when added",
+    labelKh: "រូបថតគូដណ្ដឹង",
+    labelEn: "Couple Photo",
+    hintKh: "រូបថតគូដណ្ដឹងនឹងត្រូវបង្ហាញលើកាតកម្មវិធី ផ្ទាំងគ្រប់គ្រង និងគំរូសំបុត្រអញ្ជើញ",
+    hintEn: "This photo will appear on your event card, dashboard cover, and invitation",
   },
   BIRTHDAY: {
     labelKh: "រូបថតម្ចាស់ខួបកំណើត",
@@ -179,13 +179,6 @@ export default function EventPhotoUpload({
           <Camera size={18} className="event-photo-icon" aria-hidden="true" />
           <span>{label}</span>
         </label>
-        {!required && (
-          <p className="event-photo-optional-hint">
-            {en
-              ? "Optional during setup — add now or upload later in Invitation Studio (also used for Digital Tickets)."
-              : "ជាជម្រើសពេលបង្កើតដំបូង — អាចបញ្ចូលឥឡូវ ឬបន្ថែមពេលក្រោយក្នុង Invitation Studio (ក៏ប្រើសម្រាប់កាតអញ្ជើញឌីជីថលដែរ)។"}
-          </p>
-        )}
       </div>
 
       {previewUrl ? (

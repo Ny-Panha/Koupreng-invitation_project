@@ -37,27 +37,18 @@
   --ui-shadow-panel: 0 4px 20px rgb(31 36 33 / 6%);
   --ui-shadow-overlay: 0 16px 56px rgb(31 36 33 / 18%);
   --ui-ease-standard: cubic-bezier(.2, .7, .3, 1);
-  --ui-ease-silk: cubic-bezier(.22, 1, .36, 1);
   --ui-ease-enter: cubic-bezier(.16, 1, .3, 1);
   --ui-ease-exit: cubic-bezier(.4, 0, 1, 1);
-  --ui-ease-out: cubic-bezier(.23, 1, .32, 1);
-  --ui-ease-drawer: cubic-bezier(.32, .72, 0, 1);
-  --ui-duration-press: 100ms;
+  --ui-ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ui-duration-press: 120ms;
   --ui-duration-fast: 120ms;
   --ui-duration-feedback: 160ms;
   --ui-duration-base: 200ms;
-  --ui-duration-overlay: 220ms;
-  --ui-duration-reveal: 260ms;
+  --ui-duration-overlay: 200ms;
+  --ui-duration-reveal: 240ms;
   --ui-duration-ceremony: 700ms;
   --ui-motion-distance: 8px;
   --ui-motion-scale: .985;
-  --ui-keyboard-offset: 0px;
-  --ui-dock-height: 56px;
-  --ui-theme-surface-glass: rgb(255 254 251 / 86%);
-  --ui-theme-hairline: rgb(28 40 34 / 8%);
-  --ui-theme-hairline-strong: rgb(140 102 40 / 26%);
-  --ui-theme-card-shadow: 0 1px 2px rgb(28 40 34 / 4%), 0 8px 24px -12px rgb(28 40 34 / 9%);
-  --ui-theme-ring-soft: 0 0 0 3px rgb(23 111 103 / 18%);
 
   /* Management chrome only. Legacy --ui-* values above remain stable for
      invitation artwork and older components outside the management shells. */
@@ -129,47 +120,14 @@
   --ui-rail-muted: #c2cfc9;
   --ui-rail-border: #2e483f;
   --ui-rail-gold: #d8b875;
-  --ui-page-gutter: clamp(14px, 2.4vw, 32px);
-  --ui-shell-gutter: clamp(12px, 2.2vw, 32px);
+  --ui-page-gutter: clamp(14px, 3.2vw, 40px);
   --ui-text-measure: 72ch;
-  --ui-icon-size: 18px;
+  --ui-icon-size: 20px;
   --ui-target-comfort: 44px;
-  --ui-touch-target: 44px;
-  --ui-safe-top: env(safe-area-inset-top, 0px);
-  --ui-safe-bottom: env(safe-area-inset-bottom, 0px);
-  --ui-safe-left: env(safe-area-inset-left, 0px);
-  --ui-safe-right: env(safe-area-inset-right, 0px);
-  --ui-bottom-bar-offset: calc(64px + env(safe-area-inset-bottom, 0px));
-  --ui-surface-glass: color-mix(in srgb, var(--ui-theme-surface) 92%, transparent);
-  --ui-tablet-rail: 72px;
-  --ui-text-page-title: clamp(1.25rem, 1.15rem + 0.5vw, 1.625rem);
-  --ui-text-section-title: clamp(0.95rem, 0.92rem + 0.22vw, 1.125rem);
-  --ui-text-card-title: clamp(0.875rem, 0.85rem + 0.14vw, 1rem);
-  --ui-text-body: clamp(0.84375rem, 0.82rem + 0.12vw, 0.9375rem);
-  --ui-text-label: 0.8125rem;
-  --ui-text-meta: 0.75rem;
-  --ui-text-micro: 0.6875rem;
-  --ui-card-pad: clamp(12px, 1.6vw, 18px);
-  --ui-input-height: 40px;
-  --ui-input-height-sm: 36px;
-  --ui-input-icon-size: 18px;
-  --ui-input-icon-inset: 14px;
-  --ui-input-icon-gap: 10px;
-  --ui-input-lead-pad: calc(var(--ui-input-icon-inset) + var(--ui-input-icon-size) + var(--ui-input-icon-gap));
-  --ui-input-trail-pad: 44px;
-  --ui-input-trail-pad-dual: 76px;
-  --ui-button-height: 38px;
-  --ui-button-height-sm: 34px;
-  --ui-z-sticky: 20;
-  --ui-z-dock: 40;
-  --ui-z-floating: 80;
-  --ui-z-header: 100;
-  --ui-z-dropdown: 160;
-  --ui-z-drawer: 220;
-  --ui-z-modal: 300;
-  --ui-z-modal-nested: 340;
-  --ui-z-toast: 400;
-  --ui-z-tooltip: 500;
+  --ui-text-page-title: clamp(1.375rem, 1.15rem + 1.1vw, 2rem);
+  --ui-text-section-title: clamp(1.125rem, 1.02rem + 0.5vw, 1.375rem);
+  --ui-text-body: clamp(0.9375rem, 0.92rem + 0.15vw, 1rem);
+  --ui-card-pad: clamp(14px, 2.2vw, 24px);
   --ui-leading-khmer: 1.8;
   --ui-leading-latin: 1.5;
   --ui-weight-body: 400;
@@ -186,11 +144,6 @@
   --ui-studio-accent: #d8b875;
   --ui-studio-on-accent: #141414;
   --ui-studio-focus: #f0cf8b;
-  --ui-skeleton-base: #ebe5d9;
-  --ui-skeleton-highlight: rgb(255 253 249 / 72%);
-  --ui-skeleton-surface: #fffefb;
-  --ui-skeleton-border: #e4dccd;
-  --ui-skeleton-inset: #efebe2;
 }
 :root.dark,
 :root[data-color-mode="dark"] {
@@ -205,7 +158,7 @@
   --ui-theme-ink: #fafafa;
   --ui-theme-muted: #a3a3a3;
   --ui-theme-border: #303030;
-  --ui-theme-control-border: #8a8a8a;
+  --ui-theme-control-border: #777777;
   --ui-theme-action: #d8b875;
   --ui-theme-action-hover: #e8cc91;
   --ui-theme-on-action: #141414;
@@ -245,7 +198,7 @@
   --ui-theme-verified: #86efac;
   --ui-theme-manual: #a3a3a3;
   --ui-theme-divider: #303030;
-  --ui-theme-border-strong: #8a8a8a;
+  --ui-theme-border-strong: #777777;
   --ui-chart-1: #d8b875;
   --ui-chart-2: #93c5fd;
   --ui-chart-3: #86efac;
@@ -258,16 +211,6 @@
   --ui-rail-muted: #a3a3a3;
   --ui-rail-border: #303030;
   --ui-rail-gold: #e8cc91;
-  --ui-theme-surface-glass: rgb(20 20 20 / 88%);
-  --ui-theme-hairline: rgb(255 255 255 / 9%);
-  --ui-theme-hairline-strong: rgb(216 184 117 / 32%);
-  --ui-theme-card-shadow: 0 1px 0 rgb(255 255 255 / 5%) inset, 0 14px 32px -14px rgb(0 0 0 / 56%);
-  --ui-theme-ring-soft: 0 0 0 3px rgb(240 207 139 / 22%);
-  --ui-skeleton-base: #1c1c1c;
-  --ui-skeleton-highlight: rgb(216 184 117 / 8%);
-  --ui-skeleton-surface: #141414;
-  --ui-skeleton-border: #303030;
-  --ui-skeleton-inset: #242424;
 }
 @media (prefers-reduced-motion: reduce) {
   :root {

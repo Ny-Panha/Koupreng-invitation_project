@@ -195,23 +195,6 @@ describe("event wizard API and persistence contracts", () => {
     expect(selectedBtn).toHaveAttribute("aria-pressed", "true");
     await waitFor(() => expect(sessionStorage.getItem("koupreng.template_intent")).toBeNull());
   });
-  it("allows creating a full event without uploading a couple portrait", async () => {
-    show();
-    fireEvent.click(screen.getByRole("button", { name: "Wedding", exact: true }));
-    fireEvent.click(await screen.findByRole("button", { name: /^(?:Select|Selected) Event Essential$/ }));
-    fill("title", "Sokha & Dara Wedding");
-    fill("groomName", "Dara");
-    fill("brideName", "Sokha");
-    fill("eventDate", "2026-12-25");
-    fill("eventTime", "08:00");
-    fill("venueName", "Grand Palace Hall");
-    fireEvent.click(screen.getByRole("button", { name: "Review & Create" }));
-    if (document.getElementById("step-5-review")?.hidden === false) {
-      fireEvent.click(screen.getByRole("button", { name: "Create event" }));
-    }
-    await screen.findByText("Exact saved workspace");
-    expect(invitationService.create).toHaveBeenCalledOnce();
-  });
 });
 it("rejects invalid dates, times and unsafe map protocols even on partial drafts", () => {
   expect(validateEventForm({ title: "Draft", eventDate: "2026-02-30", eventTime: "25:01", googleMapUrl: "javascript:alert(1)" }, "OTHER", { draft: true })).toHaveProperty("eventDate");

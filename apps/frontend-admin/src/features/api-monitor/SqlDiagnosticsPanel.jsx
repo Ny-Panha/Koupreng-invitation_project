@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Database, AlertTriangle, CheckCircle, Info, ChevronRight, Search, ShieldCheck, X } from "lucide-react";
+import { Database, AlertTriangle, CheckCircle, Info, ChevronRight, Search, ShieldCheck } from "lucide-react";
 
 export function SqlDiagnosticsPanel({ events, onSelectEvent, selectedEventId, lang }) {
   const [searchTerm, setSearchTerm] = useState("");
@@ -167,25 +167,15 @@ export function SqlDiagnosticsPanel({ events, onSelectEvent, selectedEventId, la
 
       {/* Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="relative flex min-w-[240px] flex-1 items-center">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+        <div className="relative min-w-[240px] flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-600" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder={lang === "km" ? "ស្វែងរកសំណើដែលមាន SQL..." : "Search SQL requests by path, controller..."}
-            className={`w-full rounded-xl border border-slate-200 bg-white py-1.5 pl-[42px] ${searchTerm ? "pr-9" : "pr-3.5"} text-xs text-slate-800 placeholder-slate-400 focus:border-amber-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100`}
+            className="w-full rounded-xl border border-slate-200 bg-white py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder-slate-400 focus:border-amber-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
           />
-          {searchTerm && (
-            <button
-              type="button"
-              onClick={() => setSearchTerm("")}
-              aria-label={lang === "km" ? "សម្អាតការស្វែងរក" : "Clear search"}
-              className="absolute right-2 flex h-6 w-6 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
-            >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
-            </button>
-          )}
         </div>
 
         <label className="flex cursor-pointer select-none items-center gap-2 rounded-xl border border-rose-200 bg-rose-50/60 px-3 py-1.5 text-xs font-semibold text-rose-800 hover:bg-rose-100/60 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">

@@ -269,6 +269,7 @@ def main():
         raise RuntimeError("Configure the existing root .env first; credentials are never generated or printed here")
     env.setdefault("SPRING_PROFILES_ACTIVE", "dev")
     env.update(SERVER_ADDRESS="127.0.0.1", AUTO_CONFIRM_TELEGRAM_DETECTED="false", SUBSCRIPTION_PAYWAY_TELEGRAM_AUTO_SETTLE="false", TELEGRAM_CONFIGURE_COMMANDS="false", MAVEN_OPTS="-Xmx256m", DEV_SAMPLE_DATA_ENABLED="false", FIRST_USER_ADMIN_ENABLED="false")
+    env.setdefault("SPRING_JPA_DATABASE_PLATFORM", "org.hibernate.dialect.MySQLDialect")
     backend_port, user_port, admin_port = (int(env.get("QA_BACKEND_PORT", "28080")), int(env.get("QA_FRONTEND_USER_PORT", "25173")), int(env.get("QA_FRONTEND_ADMIN_PORT", "25174"))) if args.qa else (8080, 5173, 5174)
     if any(port<1024 or port>65535 for port in [backend_port,user_port,admin_port]) or len({backend_port,user_port,admin_port})!=3:
         raise RuntimeError("Local service ports must be distinct values between 1024 and 65535")

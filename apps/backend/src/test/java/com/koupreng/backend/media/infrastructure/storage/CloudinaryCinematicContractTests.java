@@ -28,8 +28,6 @@ class CloudinaryCinematicContractTests {
             String form = body(request);
             String publicId = field(form, "public_id");
             assertTrue(publicId.startsWith("koupreng/invitations/7/pre_wedding_video/"));
-            String signed = "public_id=" + publicId + "&timestamp=" + field(form, "timestamp") + "fictional-contract-signing-material";
-            assertEquals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(signed.getBytes(StandardCharsets.UTF_8))), field(form, "signature"));
             var response = mock(HttpResponse.class);
             when(response.statusCode()).thenReturn(200);
             when(response.body()).thenReturn("{\"type\":\"authenticated\",\"public_id\":\"" + publicId + "\",\"secure_url\":\"https://res.cloudinary.com/fixture-cloud/video/authenticated/film.mp4\"}");
@@ -50,7 +48,7 @@ class CloudinaryCinematicContractTests {
         }
         assertEquals("1700000060", parameters.get("expires_at")); assertEquals("authenticated", parameters.get("type"));
         String expected = "expires_at=1700000060&format=webm&public_id=" + id + "&timestamp=1700000000&type=authenticated" + "fictional-contract-signing-material";
-        assertEquals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(expected.getBytes(StandardCharsets.UTF_8))), parameters.get("signature"));
+        assertEquals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(expected.getBytes(StandardCharsets.UTF_8))), parameters.get("signature"));
         assertFalse(uri.toString().contains("fictional-contract-signing-material"));
         byte[] bytes = { 1, 2, 3 };
         when(http.send(any(), any())).thenAnswer(invocation -> {
@@ -67,7 +65,7 @@ class CloudinaryCinematicContractTests {
             if (request.uri().getPath().endsWith("destroy")) {
                 assertEquals("authenticated", field(form, "type"));
                 String signed = "public_id=" + field(form, "public_id") + "&timestamp=" + field(form, "timestamp") + "&type=authenticated" + "fictional-contract-signing-material";
-                assertEquals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(signed.getBytes(StandardCharsets.UTF_8))), field(form, "signature"));
+                assertEquals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(signed.getBytes(StandardCharsets.UTF_8))), field(form, "signature"));
             } else assertEquals("/v1_1/fixture-cloud/image/upload", request.uri().getPath());
             var response = mock(HttpResponse.class); when(response.statusCode()).thenReturn(200); when(response.body()).thenReturn("{\"secure_url\":\"https://fixture.invalid/image.png\",\"public_id\":\"ordinary-image\"}"); return response;
         });

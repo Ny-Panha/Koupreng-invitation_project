@@ -133,7 +133,6 @@ function EventCreateSession({ user }) {
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState(null);
   const [photoFocalPoint, setPhotoFocalPoint] = useState(["top", "center", "bottom"].includes(initial.photoFocalPoint) ? initial.photoFocalPoint : "center");
   const [photoError, setPhotoError] = useState("");
-  const [upload, setUpload] = useState(null);
   const [pendingEventId, setPendingEventId] = useState(() => /^[1-9]\d*$/.test(String(initial.pendingEventId || "")) ? initial.pendingEventId : null);
   const [currentStep, setCurrentStep] = useState(() => [1, 2, 3, 4, 5].includes(initial.currentStep) ? initial.currentStep : 1);
   const [createAttempt, setCreateAttempt] = useState(initial.createAttempt && typeof initial.createAttempt === "object" && initial.createAttempt.clientRequestId === requestId ? initial.createAttempt : null);
@@ -337,7 +336,7 @@ function EventCreateSession({ user }) {
 
   const completedSteps = [];
   if (type) completedSteps.push(1);
-  if (!Object.keys(validateWizardStep(form, type, 2, en)).length) completedSteps.push(2);
+  if (!Object.keys(validateWizardStep(form, type, 2, en)).length && photoFile) completedSteps.push(2);
   if (!Object.keys(validateWizardStep(form, type, 3, en)).length) completedSteps.push(3);
   if (selectedTemplate && (!(selectedTemplate.premium || Number(selectedTemplate.price) > 0) || access[selectedTemplate.id] === true)) completedSteps.push(4);
 
@@ -402,6 +401,11 @@ function EventCreateSession({ user }) {
       scrollToStep(fieldStep(firstError), `event-${firstError}`);
       return;
     }
+    if (!continueWithoutPhoto && (mode !== "draft" || pendingEventId) && !photoFile) {
+      setPhotoError(copy("សូមជ្រើសរើសរូបថតគម្រប។", "Choose a cover photo."));
+      scrollToStep(2, "event-photo-picker");
+      return;
+    }
     if (!pendingEventId && !createAttempt && selectedTemplate && (selectedTemplate.premium || Number(selectedTemplate.price) > 0) && access[selectedTemplate.id] !== true) {
       setError(copy("គំរូនេះត្រូវការសិទ្ធិប្រើប្រាស់។ សូមជ្រើសគំរូឥតគិតថ្លៃ ឬទិញសិទ្ធិជាមុន។", "This template requires access. Choose a free template or purchase access first."));
       scrollToStep(4);
@@ -448,19 +452,14 @@ function EventCreateSession({ user }) {
       }
 
       if (!continueWithoutPhoto && photoFile && eventId) {
-        setUpload({ progress: null });
         try {
-          await mediaService.uploadCover(eventId, photoFile, ({ loaded, total }) => {
-            if (isCurrent() && total > 0) setUpload({ progress: Math.min(100, Math.round(loaded / total * 100)) });
-          }, { signal: requestController.current.signal });
+          await mediaService.uploadCover(eventId, photoFile, undefined, { signal: requestController.current.signal });
           if (!isCurrent()) return;
         } catch (uploadErr) {
           if (!isCurrent()) return;
           feedback.explain(uploadErr);
           setError(copy("បានបង្កើតកម្មវិធីរួចរាល់ ប៉ុន្តែការបញ្ចូលរូបថតមិនជោគជ័យ។ សូមចុច 'ព្យាយាមបញ្ចូលរូបថតម្ដងទៀត'។", "Event created successfully, but photo upload failed. Please click 'Retry photo upload'."));
           return;
-        } finally {
-          if (isCurrent()) setUpload(null);
         }
       }
 
@@ -494,6 +493,11 @@ function EventCreateSession({ user }) {
       if (first) {
         setTouched(current => ({ ...current, ...Object.fromEntries(Object.keys(validation).map(key => [key, true])) }));
         scrollToStep(step, `event-${first}`);
+        return;
+      }
+      if (step === 2 && !photoFile) {
+        setPhotoError(copy("សូមជ្រើសរើសរូបថតកម្មវិធី។", "Choose an event photo to continue."));
+        scrollToStep(2, 'event-photo-picker');
         return;
       }
       if (step === 4 && (!selectedTemplate || ((selectedTemplate.premium || Number(selectedTemplate.price) > 0) && access[selectedTemplate.id] !== true))) {
@@ -649,12 +653,7 @@ function EventCreateSession({ user }) {
             <div className="event-step-header">
               <h2 id="event-information-title">{copy("ព័ត៌មានកម្មវិធី", "Event essentials")}</h2>
             </div>
-            {needsCoverReselection && currentStep === 2 && <div className="workspace-notice event-draft-photo-notice">
-              <p role="status">{coverReselectionNotice}</p>
-              <button type="button" className="workspace-button" onClick={() => document.getElementById('event-photo-picker')?.click()}>
-                {copy('ជ្រើសរូបថតគម្រប', 'Select cover photo')}
-              </button>
-            </div>}
+            {needsCoverReselection && currentStep === 2 && <p className="workspace-notice event-draft-photo-notice" role="status">{coverReselectionNotice}</p>}
             <EventFields
               form={form}
               setForm={setForm}
@@ -682,7 +681,7 @@ function EventCreateSession({ user }) {
                 setPhotoPreviewUrl(null);
               }}
               error={photoError}
-              required={false}
+              required={submitted !== "draft"}
               disabled={saving}
               focalDisabled={Boolean(pendingEventId || createAttempt)}
               en={en}
@@ -1026,11 +1025,11 @@ function EventCreateSession({ user }) {
                     <Camera size={20} />
                   </div>
                   <div className="event-review-group-info">
-                    <span className="event-review-group-kicker">{copy("រូបថតកម្មវិធី (ជាជម្រើស)", "Couple / Event Portrait (Optional)")}</span>
+                    <span className="event-review-group-kicker">{copy("រូបថតកម្មវិធី", "Event Photo")}</span>
                     <h3 className="event-review-group-title">
                       {photoFile
                         ? photoFile.name || copy("រូបថតបានជ្រើសរើស", "Photo selected")
-                        : copy("មិនទាន់ជ្រើសរើសរូបថត (អាចបន្ថែមពេលក្រោយ)", "Optional — add later in Studio")}
+                        : copy("មិនទាន់ជ្រើសរើសរូបថត", "No photo selected")}
                     </h3>
                   </div>
                   <button
@@ -1157,10 +1156,6 @@ function EventCreateSession({ user }) {
       </form>
 
       <footer className="event-wizard-navigation" aria-label={copy("ការរុករកជំហាន", "Wizard step navigation")}>
-        {upload && <div className="event-cover-progress">
-          <span>{upload.progress === 100 ? copy('កំពុងរង់ចាំការបញ្ជាក់ពីម៉ាស៊ីនមេ', 'Awaiting server confirmation') : copy('កំពុងបញ្ចូលរូបថតគម្រប', 'Uploading cover photo')}</span>
-          <progress aria-label={copy('ការបញ្ចូលរូបថតគម្រប', 'Cover photo upload')} max={100} value={upload.progress ?? undefined} />
-        </div>}
         <div className="event-wizard-position" role="status">{copy(`ជំហានទី ${currentStep} នៃ 5`, `Step ${currentStep} of 5`)}</div>
         <div className="event-wizard-buttons">
           <button type="button" className="workspace-button" disabled={saving || currentStep === 1} onClick={() => scrollToStep(currentStep - 1)}><ArrowLeft size={17} aria-hidden="true" />{copy("ថយក្រោយ", "Back")}</button>

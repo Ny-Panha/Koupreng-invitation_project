@@ -73,28 +73,6 @@ describe("GiftsFeature Module", () => {
       expect(screen.getByText("Aunt Chann")).toBeInTheDocument();
       expect(screen.getByText("150", { selector: '.gift-currency-total strong' }).parentElement).toHaveTextContent('USD');
       expect(screen.getByText("Bakong QR", { selector: ".wg-method-badge" })).toBeInTheDocument();
-      expect(screen.queryByText(/Gift contributions/i)).not.toBeInTheDocument();
-      expect(screen.queryByLabelText(/Chart currency/i)).not.toBeInTheDocument();
-      expect(screen.queryByLabelText(/Group by/i)).not.toBeInTheDocument();
-    });
-  });
-
-  it("localizes legacy BANK_TRANSFER and CASH labels without exposing raw enum strings", async () => {
-    planningService.listGifts.mockResolvedValueOnce([
-      { id: 201, name: "Dara", amount: 80, currency: "USD", method: "BANK_TRANSFER", date: "2026-04-01", note: "" },
-      { id: 202, name: "Bopha", amount: 120000, currency: "KHR", method: "CASH", date: "2026-04-01", note: "" },
-    ]);
-    render(
-      <BrowserRouter>
-        <GiftsFeature />
-      </BrowserRouter>
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText("Dara")).toBeInTheDocument();
-      expect(screen.queryByText("BANK_TRANSFER")).not.toBeInTheDocument();
-      expect(screen.getByText(/Bank Transfer|ផ្ទេរប្រាក់តាមធនាគារ/, { selector: ".wg-method-badge" })).toBeInTheDocument();
-      expect(screen.getByText(/Cash|សាច់ប្រាក់/, { selector: ".wg-method-badge" })).toBeInTheDocument();
     });
   });
 

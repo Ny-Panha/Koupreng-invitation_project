@@ -3,8 +3,6 @@ import { NotificationItem } from "./NotificationItem";
 import { EmptyState } from "@/shared/ui";
 import { Bell } from 'lucide-react';
 
-const phnomPenhDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Phnom_Penh', dateStyle: 'short' });
-
 export function NotificationList({ notifications = [], onRead, busyId, filter = 'all', onResetFilter }) {
   const uiCopy = useUiCopy();
   if (!notifications.length) {
@@ -19,24 +17,18 @@ export function NotificationList({ notifications = [], onRead, busyId, filter = 
     );
   }
 
-  const now = Date.now();
-  const today = phnomPenhDay.format(now);
-  const yesterday = phnomPenhDay.format(now - 86_400_000);
-  const groups = [[], [], []];
-  for (const notification of notifications) {
-    const time = Date.parse(notification.createdAt);
-    const day = Number.isFinite(time) ? phnomPenhDay.format(time) : null;
-    groups[day === today ? 0 : day === yesterday ? 1 : 2].push(notification);
-  }
-  const labels = [uiCopy('ថ្ងៃនេះ', 'Today'), uiCopy('ម្សិលមិញ', 'Yesterday'), uiCopy('មុននេះ', 'Earlier')];
-
-  return <div className="notif-timeline">
-    {groups.map((items, index) => items.length > 0 && <section key={index} className="notif-list" aria-label={labels[index]}>
-      <h2>{labels[index]}</h2>
-      {items.map(notification => <NotificationItem key={notification.id} notification={notification}
-        busy={busyId === notification.id || busyId === 'all'} onRead={onRead} />)}
-    </section>)}
-  </div>;
+  return (
+    <section className="notif-list" aria-label={uiCopy("បញ្ជីការជូនដំណឹង", "Notifications list")}>
+      {notifications.map((notification) => (
+        <NotificationItem
+          key={notification.id}
+          notification={notification}
+          busy={busyId === notification.id || busyId === "all"}
+          onRead={onRead}
+        />
+      ))}
+    </section>
+  );
 }
 
 export default NotificationList;

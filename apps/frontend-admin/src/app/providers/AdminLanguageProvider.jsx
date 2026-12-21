@@ -408,7 +408,6 @@ export const ADMIN_DICTIONARY = {
       paymentNotice: "ការបញ្ជាក់ការទូទាត់គឺជាកំណត់ត្រាហិរញ្ញវត្ថុស្វ័យប្រវត្តិ និងមិនអាចបង្កើតដោយដៃបានទេ។",
       filterAll: "គ្រប់ស្ថានភាព",
       channelAll: "គ្រប់មធ្យោបាយ",
-      searchPlaceholder: "ស្វែងរកការជូនដំណឹង...",
     },
     systemLogs: {
       title: "កំណត់ហេតុប្រព័ន្ធ",
@@ -871,7 +870,6 @@ export const ADMIN_DICTIONARY = {
       invalidRecipient: "Please provide a valid numeric User ID.",
       paymentNotice: "Payment confirmations are automated financial records and cannot be manually drafted.",
       filterAll: "All Statuses",
-      searchPlaceholder: "Search notifications...",
       channelAll: "All Channels",
     },
     systemLogs: {

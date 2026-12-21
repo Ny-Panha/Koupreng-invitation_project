@@ -19,12 +19,6 @@ tags:
 - name: Subscriptions
   description: "Authenticated package catalog, subscription history, and purchase\
     \ creation."
-- name: Public Welcome Hub
-  description: "Venue entrance QR guest portal: welcome hub, secure seat lookup, program,\
-    \ menu, and wishes."
-- name: Event Memories
-  description: "Owner/collaborator wedding memories gallery management, moderation,\
-    \ and photographer upload passes."
 - name: Payments
   description: Administrative payment verification and fulfillment.
 - name: Contact
@@ -84,9 +78,6 @@ tags:
 - name: Payments
   description: "Authenticated template payments, public PayWay redirects/callback,\
     \ and ADMIN-only confirmation."
-- name: Public Memories & Photographer Portal
-  description: "Approved guest memories viewing, moderated guest submissions, and\
-    \ scoped photographer upload portal."
 - name: Budget
   description: "Invitation-owner budget planning, line items, summaries, and exports."
 - name: Users
@@ -99,8 +90,6 @@ tags:
 - name: Management reporting
   description: Read-only ADMIN reports. Calendar dates use Asia/Phnom_Penh; from inclusive
     / to exclusive. No settlement operations.
-- name: Event Welcome QR
-  description: Owner management for venue entrance Welcome QR and guest hub settings.
 - name: Events
   description: ADMIN-only lifecycle operations for the legacy event model.
 paths:
@@ -1493,172 +1482,6 @@ paths:
                 $ref: "#/components/schemas/ApiResponseSubscriptionPackageResponse"
       security:
       - bearerAuth: []
-  /api/v1/admin/notifications/push/{id}:
-    put:
-      tags:
-      - web-push-controller
-      summary: Enroll
-      operationId: enroll
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-        example: 1
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/WebPushEnrollment"
-            examples:
-              browserSubscription:
-                description: browserSubscription
-                value:
-                  endpoint: https://fcm.googleapis.com/wp/example-subscription
-                  p256dh: replace-with-browser-key
-                  auth: replace-with-browser-auth
-                  preferences:
-                    categories: 1
-                    language: en
-        required: true
-      responses:
-        "200":
-          description: OK
-      security:
-      - bearerAuth: []
-    delete:
-      tags:
-      - web-push-controller
-      summary: Revoke
-      operationId: revoke
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-        example: 1
-      responses:
-        "200":
-          description: OK
-      security:
-      - bearerAuth: []
-    patch:
-      tags:
-      - web-push-controller
-      summary: Preferences
-      operationId: preferences
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-        example: 1
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/WebPushPreferences"
-            examples:
-              devicePreferences:
-                description: devicePreferences
-                value:
-                  categories: 1
-                  language: km
-        required: true
-      responses:
-        "200":
-          description: OK
-      security:
-      - bearerAuth: []
-  /api/v1/notifications/push/{id}:
-    put:
-      tags:
-      - web-push-controller
-      summary: Enroll
-      operationId: enroll_1
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-        example: 1
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/WebPushEnrollment"
-            examples:
-              browserSubscription:
-                description: browserSubscription
-                value:
-                  endpoint: https://fcm.googleapis.com/wp/example-subscription
-                  p256dh: replace-with-browser-key
-                  auth: replace-with-browser-auth
-                  preferences:
-                    categories: 1
-                    language: en
-        required: true
-      responses:
-        "200":
-          description: OK
-      security:
-      - bearerAuth: []
-    delete:
-      tags:
-      - web-push-controller
-      summary: Revoke
-      operationId: revoke_1
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-        example: 1
-      responses:
-        "200":
-          description: OK
-      security:
-      - bearerAuth: []
-    patch:
-      tags:
-      - web-push-controller
-      summary: Preferences
-      operationId: preferences_1
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-        example: 1
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/WebPushPreferences"
-            examples:
-              devicePreferences:
-                description: devicePreferences
-                value:
-                  categories: 1
-                  language: km
-        required: true
-      responses:
-        "200":
-          description: OK
-      security:
-      - bearerAuth: []
   /api/users/me/profile-image:
     post:
       tags:
@@ -1992,7 +1815,7 @@ paths:
       tags:
       - telegram-experience-controller
       summary: Revoke
-      operationId: revoke_2
+      operationId: revoke
       parameters:
       - name: context
         in: path
@@ -2014,280 +1837,6 @@ paths:
           description: No Content
       security:
       - bearerAuth: []
-  /api/v1/public/welcome/{slug}/wishes:
-    get:
-      tags:
-      - Public Welcome Hub
-      summary: List approved wedding wishes for Welcome Hub
-      operationId: listWishes
-      parameters:
-      - name: slug
-        in: path
-        required: true
-        schema:
-          type: string
-        example: demo-wedding
-      - name: w
-        in: query
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseListPublicWishResponse"
-    post:
-      tags:
-      - Public Welcome Hub
-      summary: Submit a guest wish from Welcome Hub for host approval
-      operationId: submitWish
-      parameters:
-      - name: slug
-        in: path
-        required: true
-        schema:
-          type: string
-        example: demo-wedding
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/PublicWelcomeWishRequest"
-            examples:
-              submitWish:
-                summary: Submit a guest wish from the Event Welcome Hub
-                value:
-                  welcomeToken: <welcome-hub-token>
-                  guestName: Sokha Meas
-                  message: Wishing you a lifetime of joy!
-        required: true
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponsePublicWishResponse"
-  /api/v1/public/welcome/{slug}/seat-lookup:
-    post:
-      tags:
-      - Public Welcome Hub
-      summary: Lookup guest table assignment on Welcome Hub
-      operationId: lookupSeat
-      parameters:
-      - name: slug
-        in: path
-        required: true
-        schema:
-          type: string
-        example: demo-wedding
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/PublicSeatLookupRequest"
-            examples:
-              searchByName:
-                summary: Search guest seat candidates by partial Khmer or English
-                  name
-                value:
-                  welcomeToken: <welcome-hub-token>
-                  query: Sophea
-              selectCandidate:
-                summary: Select an opaque candidate reference in NAME_ONLY mode
-                value:
-                  welcomeToken: <welcome-hub-token>
-                  candidateRef: <opaque-candidate-ref>
-              verifyCandidate:
-                summary: Verify candidate seat with phone last 4 digits or invite
-                  code
-                value:
-                  welcomeToken: <welcome-hub-token>
-                  query: Sophea Meas
-                  verificationCode: "7788"
-        required: true
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponsePublicSeatLookupResponse"
-  /api/v1/public/welcome/{slug}/memories:
-    get:
-      tags:
-      - Public Memories & Photographer Portal
-      summary: List Public Memories
-      operationId: listPublicMemories
-      parameters:
-      - name: slug
-        in: path
-        required: true
-        schema:
-          type: string
-        example: demo-wedding
-      - name: w
-        in: query
-        required: true
-        schema:
-          type: string
-      - name: page
-        in: query
-        required: false
-        schema:
-          type: integer
-          format: int32
-          default: 0
-        example: 0
-      - name: size
-        in: query
-        required: false
-        schema:
-          type: integer
-          format: int32
-          default: 24
-        example: 20
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseMapStringObject"
-    post:
-      tags:
-      - Public Memories & Photographer Portal
-      summary: Guest Upload
-      operationId: guestUpload
-      parameters:
-      - name: slug
-        in: path
-        required: true
-        schema:
-          type: string
-        example: demo-wedding
-      - name: w
-        in: query
-        required: true
-        schema:
-          type: string
-      - name: uploaderName
-        in: query
-        required: false
-        schema:
-          type: string
-      - name: caption
-        in: query
-        required: false
-        schema:
-          type: string
-      requestBody:
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              properties:
-                files:
-                  type: array
-                  items:
-                    type: string
-                    format: binary
-                file:
-                  type: string
-                  format: binary
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseListMemoryResponse"
-  /api/v1/public/photographer/{slug}/memories:
-    get:
-      tags:
-      - Public Memories & Photographer Portal
-      summary: Photographer Portal
-      operationId: photographerPortal
-      parameters:
-      - name: slug
-        in: path
-        required: true
-        schema:
-          type: string
-        example: demo-wedding
-      - name: access
-        in: query
-        required: false
-        schema:
-          type: string
-      - name: X-Photographer-Token
-        in: header
-        required: false
-        schema:
-          type: string
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseMapStringObject"
-    post:
-      tags:
-      - Public Memories & Photographer Portal
-      summary: Photographer Upload
-      operationId: photographerUpload
-      parameters:
-      - name: slug
-        in: path
-        required: true
-        schema:
-          type: string
-        example: demo-wedding
-      - name: access
-        in: query
-        required: false
-        schema:
-          type: string
-      - name: X-Photographer-Token
-        in: header
-        required: false
-        schema:
-          type: string
-      - name: albumName
-        in: query
-        required: false
-        schema:
-          type: string
-      - name: caption
-        in: query
-        required: false
-        schema:
-          type: string
-      requestBody:
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              properties:
-                files:
-                  type: array
-                  items:
-                    type: string
-                    format: binary
-                file:
-                  type: string
-                  format: binary
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseListMemoryResponse"
   /api/v1/public/invitations/{slug}/telegram-reminders/link:
     post:
       tags:
@@ -2540,147 +2089,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiResponsePayWayCallbackResponse"
       security: []
-  /api/v1/payments/{orderCode}/refresh:
-    post:
-      tags:
-      - Koupreng Pay
-      summary: Refresh
-      operationId: refresh
-      parameters:
-      - name: orderCode
-        in: path
-        required: true
-        schema:
-          type: string
-        example: <pending-order-code>
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseCheckoutResponse"
-      security:
-      - bearerAuth: []
-  /api/v1/payments/{orderCode}/recovery:
-    get:
-      tags:
-      - Koupreng Pay
-      summary: Recovery Status
-      operationId: recoveryStatus
-      parameters:
-      - name: orderCode
-        in: path
-        required: true
-        schema:
-          type: string
-        example: <pending-order-code>
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseState"
-      security:
-      - bearerAuth: []
-    post:
-      tags:
-      - Koupreng Pay
-      summary: Submit Recovery
-      operationId: submitRecovery
-      parameters:
-      - name: orderCode
-        in: path
-        required: true
-        schema:
-          type: string
-        example: <pending-order-code>
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/PaymentRecoveryRequest"
-            examples:
-              abaReceipt:
-                summary: Look up the identifiers printed on an ABA receipt
-                value:
-                  transactionId: "990000000001"
-                  approvalCode: "123456"
-        required: true
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseState"
-      security:
-      - bearerAuth: []
-  /api/v1/payments/{orderCode}/cancel:
-    post:
-      tags:
-      - Koupreng Pay
-      summary: Cancel
-      operationId: cancel
-      parameters:
-      - name: orderCode
-        in: path
-        required: true
-        schema:
-          type: string
-        example: <pending-order-code>
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseCheckoutResponse"
-      security:
-      - bearerAuth: []
-  /api/v1/payments/checkout:
-    post:
-      tags:
-      - Koupreng Pay
-      summary: Create a payment checkout record
-      operationId: create
-      parameters:
-      - name: Idempotency-Key
-        in: header
-        required: true
-        schema:
-          type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CheckoutRequest"
-            examples:
-              template:
-                summary: Purchase an eligible template at the catalog price
-                value:
-                  purpose: TEMPLATE
-                  productId: 123
-                  payerName: Sokha Demo
-                  payerAccountLast3: "247"
-              subscription:
-                summary: Purchase a subscription with bank payer details
-                value:
-                  purpose: SUBSCRIPTION
-                  productId: 2
-                  payerName: Sokha Demo
-                  payerAccountLast3: "247"
-        required: true
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseCheckoutResponse"
-      security:
-      - bearerAuth: []
   /api/v1/organizations:
     get:
       tags:
@@ -2700,7 +2108,7 @@ paths:
       tags:
       - Organizations
       summary: Create a organization record
-      operationId: create_1
+      operationId: create
       requestBody:
         content:
           application/json:
@@ -2853,7 +2261,7 @@ paths:
       tags:
       - Invitations
       summary: Create a invitation record
-      operationId: create_2
+      operationId: create_1
       requestBody:
         content:
           application/json:
@@ -2994,29 +2402,6 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseWishResponse"
-      security:
-      - bearerAuth: []
-  /api/v1/invitations/{invitationId}/welcome-qr/regenerate:
-    post:
-      tags:
-      - Event Welcome QR
-      summary: Regenerate Welcome Qr
-      operationId: regenerateWelcomeQr
-      parameters:
-      - name: invitationId
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-        example: 1
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseWelcomeQrResponse"
       security:
       - bearerAuth: []
   /api/v1/invitations/{invitationId}/tables/{tableId}/assign-guests:
@@ -3198,147 +2583,6 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseSeatAssignmentResponse"
-      security:
-      - bearerAuth: []
-  /api/v1/invitations/{invitationId}/memories:
-    get:
-      tags:
-      - Event Memories
-      summary: List memory records
-      operationId: list
-      parameters:
-      - name: invitationId
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-        example: 1
-      - name: page
-        in: query
-        required: false
-        schema:
-          type: integer
-          format: int32
-          default: 0
-        example: 0
-      - name: size
-        in: query
-        required: false
-        schema:
-          type: integer
-          format: int32
-          default: 24
-        example: 20
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseMapStringObject"
-      security:
-      - bearerAuth: []
-    post:
-      tags:
-      - Event Memories
-      summary: Upload
-      operationId: upload
-      parameters:
-      - name: invitationId
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-        example: 1
-      - name: albumName
-        in: query
-        required: false
-        schema:
-          type: string
-      - name: caption
-        in: query
-        required: false
-        schema:
-          type: string
-      requestBody:
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              properties:
-                files:
-                  type: array
-                  items:
-                    type: string
-                    format: binary
-                file:
-                  type: string
-                  format: binary
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseListMemoryResponse"
-      security:
-      - bearerAuth: []
-  /api/v1/invitations/{invitationId}/memories/photographer-passes:
-    get:
-      tags:
-      - Event Memories
-      summary: List Passes
-      operationId: listPasses
-      parameters:
-      - name: invitationId
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-        example: 1
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseListPhotographerPassResponse"
-      security:
-      - bearerAuth: []
-    post:
-      tags:
-      - Event Memories
-      summary: Create Pass
-      operationId: createPass
-      parameters:
-      - name: invitationId
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-        example: 1
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/CreatePhotographerPassRequest"
-            examples:
-              createPhotographerPass:
-                summary: Create a scoped photographer memory upload pass
-                value:
-                  label: Main Wedding Photographer
-        required: true
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponsePhotographerPassResponse"
       security:
       - bearerAuth: []
   /api/v1/invitations/{invitationId}/media/video:
@@ -3559,7 +2803,7 @@ paths:
       tags:
       - Guests
       summary: List guest records
-      operationId: list_1
+      operationId: list
       parameters:
       - name: invitationId
         in: path
@@ -3581,7 +2825,7 @@ paths:
       tags:
       - Guests
       summary: Create a guest record
-      operationId: create_3
+      operationId: create_2
       parameters:
       - name: invitationId
         in: path
@@ -3994,7 +3238,7 @@ paths:
       tags:
       - Wedding Gifts
       summary: List wedding gift records
-      operationId: list_2
+      operationId: list_1
       parameters:
       - name: invitationId
         in: path
@@ -4016,7 +3260,7 @@ paths:
       tags:
       - Wedding Gifts
       summary: Create a wedding gift record
-      operationId: create_4
+      operationId: create_3
       parameters:
       - name: invitationId
         in: path
@@ -5672,84 +4916,6 @@ paths:
                 $ref: "#/components/schemas/ApiResponsePaymentConfirmResponse"
       security:
       - bearerAuth: []
-  /api/v1/admin/payments/{orderCode}/reconcile:
-    post:
-      tags:
-      - Administration
-      summary: Confirm Payment
-      operationId: confirmPayment_1
-      parameters:
-      - name: orderCode
-        in: path
-        required: true
-        schema:
-          type: string
-        example: <pending-order-code>
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/LegacyBankVerification"
-            examples:
-              bankRecordReview:
-                summary: Verify a real order against official merchant records
-                value:
-                  amount: 19.0
-                  paywayTransactionId: <bank-transaction-id>
-                  bankRecord:
-                    currency: USD
-                    merchant: Example Merchant
-                    notes: Matched official merchant record
-                    successfulAndUnreversed: true
-        required: true
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponsePaymentConfirmResponse"
-      security:
-      - bearerAuth: []
-  /api/v1/admin/payments/webhooks/test:
-    post:
-      tags:
-      - Payments
-      summary: Test
-      operationId: test
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseQueued"
-      security:
-      - bearerAuth: []
-  /api/v1/admin/payments/webhooks/deliveries/{id}/retry:
-    post:
-      tags:
-      - Payments
-      summary: Retry
-      operationId: retry
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-          exclusiveMinimum: 0
-        example: 1
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseQueued"
-      security:
-      - bearerAuth: []
   /api/v1/admin/payments/confirm:
     post:
       tags:
@@ -5853,7 +5019,7 @@ paths:
       tags:
       - Administration
       summary: List admin notification records
-      operationId: list_3
+      operationId: list_2
       parameters:
       - name: status
         in: query
@@ -5905,7 +5071,7 @@ paths:
       tags:
       - Administration
       summary: Create a admin notification record
-      operationId: create_5
+      operationId: create_4
       requestBody:
         content:
           application/json:
@@ -5937,52 +5103,6 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseNotificationResponse"
-      security:
-      - bearerAuth: []
-  /api/v1/notifications/push/{id}/test:
-    post:
-      tags:
-      - web-push-controller
-      summary: Test
-      operationId: test_1
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-        example: 1
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseMapStringString"
-      security:
-      - bearerAuth: []
-  /api/v1/admin/notifications/push/{id}/test:
-    post:
-      tags:
-      - web-push-controller
-      summary: Test
-      operationId: test_2
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
-          format: uuid
-        example: 1
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseMapStringString"
       security:
       - bearerAuth: []
   /api/v1/admin/customers:
@@ -6044,7 +5164,7 @@ paths:
       tags:
       - Customer access administration
       summary: Create a admin customers record
-      operationId: create_6
+      operationId: create_5
       parameters:
       - name: Idempotency-Key
         in: header
@@ -6319,44 +5439,6 @@ paths:
                 $ref: "#/components/schemas/ApiResponseListNotificationResponse"
       security:
       - bearerAuth: []
-  /api/v1/invitations/{invitationId}/welcome-qr/settings:
-    patch:
-      tags:
-      - Event Welcome QR
-      summary: Update Settings
-      operationId: updateSettings
-      parameters:
-      - name: invitationId
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-        example: 1
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/WelcomeQrSettingsRequest"
-            examples:
-              updateWelcomeSettings:
-                summary: Update Event Welcome QR privacy and Memories moderation settings
-                value:
-                  seatLookupMode: VERIFIED
-                  memoriesEnabled: true
-                  guestUploadsEnabled: false
-                  autoApprovePhotographer: true
-                  active: true
-        required: true
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseWelcomeQrResponse"
-      security:
-      - bearerAuth: []
   /api/v1/invitations/{invitationId}/rsvps/{rsvpId}:
     delete:
       tags:
@@ -6433,81 +5515,6 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseRsvpResponse"
-      security:
-      - bearerAuth: []
-  /api/v1/invitations/{invitationId}/memories/{memoryId}/moderate:
-    patch:
-      tags:
-      - Event Memories
-      summary: Moderate
-      operationId: moderate
-      parameters:
-      - name: invitationId
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-        example: 1
-      - name: memoryId
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-        example: 1
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/MemoryModerationRequest"
-            examples:
-              approveMemory:
-                summary: Approve or reject a submitted event memory photo
-                value:
-                  status: APPROVED
-        required: true
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseMemoryResponse"
-      security:
-      - bearerAuth: []
-  /api/v1/invitations/{id}/visibility:
-    patch:
-      tags:
-      - Invitations
-      summary: Update Visibility
-      operationId: updateVisibility
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-        example: 1
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/InvitationVisibilityRequest"
-            examples:
-              makePublic:
-                summary: Switch invitation visibility
-                value:
-                  visibility: PUBLIC
-        required: true
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseInvitationResponse"
       security:
       - bearerAuth: []
   /api/v1/invitations/{id}/unpublish:
@@ -7344,11 +6351,6 @@ paths:
         required: false
         schema:
           type: string
-      - name: eventType
-        in: query
-        required: false
-        schema:
-          type: string
       - name: category
         in: query
         required: false
@@ -7522,132 +6524,6 @@ paths:
                 type: object
                 additionalProperties: {}
       security: []
-  /api/v1/public/welcome/{slug}:
-    get:
-      tags:
-      - Public Welcome Hub
-      summary: Load public Event Welcome Hub
-      operationId: hub
-      parameters:
-      - name: slug
-        in: path
-        required: true
-        schema:
-          type: string
-        example: demo-wedding
-      - name: w
-        in: query
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponsePublicWelcomeHubResponse"
-  /api/v1/public/welcome/{slug}/memories/{memoryId}/content:
-    get:
-      tags:
-      - Public Memories & Photographer Portal
-      summary: Read Public Memory
-      operationId: readPublicMemory
-      parameters:
-      - name: slug
-        in: path
-        required: true
-        schema:
-          type: string
-        example: demo-wedding
-      - name: memoryId
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-        example: 1
-      - name: w
-        in: query
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                type: string
-                format: binary
-  /api/v1/public/welcome/{slug}/guest/{guestToken}:
-    get:
-      tags:
-      - Public Welcome Hub
-      summary: Load guest-specific welcome portal page using opaque HMAC guest token
-      operationId: guestPortal
-      parameters:
-      - name: slug
-        in: path
-        required: true
-        schema:
-          type: string
-        example: demo-wedding
-      - name: guestToken
-        in: path
-        required: true
-        schema:
-          type: string
-      - name: w
-        in: query
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponsePublicGuestPortalResponse"
-  /api/v1/public/photographer/{slug}/memories/{memoryId}/content:
-    get:
-      tags:
-      - Public Memories & Photographer Portal
-      summary: Read Photographer Content
-      operationId: readPhotographerContent
-      parameters:
-      - name: slug
-        in: path
-        required: true
-        schema:
-          type: string
-        example: demo-wedding
-      - name: memoryId
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-        example: 1
-      - name: access
-        in: query
-        required: false
-        schema:
-          type: string
-      - name: X-Photographer-Token
-        in: header
-        required: false
-        schema:
-          type: string
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                type: string
-                format: binary
   /api/v1/public/packages:
     get:
       tags:
@@ -7888,87 +6764,6 @@ paths:
               schema:
                 $ref: "#/components/schemas/ApiResponseMapStringString"
       security: []
-  /api/v1/payments/{orderCode}:
-    get:
-      tags:
-      - Koupreng Pay
-      summary: Retrieve a payment checkout record
-      operationId: get_3
-      parameters:
-      - name: orderCode
-        in: path
-        required: true
-        schema:
-          type: string
-        example: <pending-order-code>
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseCheckoutResponse"
-      security:
-      - bearerAuth: []
-  /api/v1/payments/{orderCode}/status:
-    get:
-      tags:
-      - Koupreng Pay
-      summary: Retrieve a payment checkout record
-      operationId: get_4
-      parameters:
-      - name: orderCode
-        in: path
-        required: true
-        schema:
-          type: string
-        example: <pending-order-code>
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseCheckoutResponse"
-      security:
-      - bearerAuth: []
-  /api/v1/payments/{orderCode}/receipt:
-    get:
-      tags:
-      - Koupreng Pay
-      summary: Retrieve a payment receipt
-      operationId: receipt
-      parameters:
-      - name: orderCode
-        in: path
-        required: true
-        schema:
-          type: string
-        example: <pending-order-code>
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponsePaymentReceiptResponse"
-      security:
-      - bearerAuth: []
-  /api/v1/payments/capabilities:
-    get:
-      tags:
-      - Koupreng Pay
-      summary: Capabilities
-      operationId: capabilities
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseListPaymentProviderCapability"
-      security:
-      - bearerAuth: []
   /api/v1/packages:
     get:
       tags:
@@ -7989,7 +6784,7 @@ paths:
       tags:
       - Organizations
       summary: Retrieve a organization record
-      operationId: get_5
+      operationId: get_3
       parameters:
       - name: organizationId
         in: path
@@ -8162,7 +6957,7 @@ paths:
       tags:
       - Payment History
       summary: Retrieve a payment history record
-      operationId: get_6
+      operationId: get_4
       parameters:
       - name: orderCode
         in: path
@@ -8184,7 +6979,7 @@ paths:
       tags:
       - Payment History
       summary: Retrieve a payment receipt
-      operationId: receipt_1
+      operationId: receipt
       parameters:
       - name: orderCode
         in: path
@@ -8237,29 +7032,6 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/ApiResponseListWishResponse"
-      security:
-      - bearerAuth: []
-  /api/v1/invitations/{invitationId}/welcome-qr:
-    get:
-      tags:
-      - Event Welcome QR
-      summary: Get Welcome Qr
-      operationId: getWelcomeQr
-      parameters:
-      - name: invitationId
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-        example: 1
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseWelcomeQrResponse"
       security:
       - bearerAuth: []
   /api/v1/invitations/{invitationId}/seating:
@@ -8336,7 +7108,7 @@ paths:
       tags:
       - RSVP
       summary: List rsvp records
-      operationId: list_4
+      operationId: list_3
       parameters:
       - name: invitationId
         in: path
@@ -8515,43 +7287,12 @@ paths:
                 $ref: "#/components/schemas/ApiResponseListNotificationResponse"
       security:
       - bearerAuth: []
-  /api/v1/invitations/{invitationId}/memories/{memoryId}/content:
-    get:
-      tags:
-      - Event Memories
-      summary: Content
-      operationId: content
-      parameters:
-      - name: invitationId
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-        example: 1
-      - name: memoryId
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-        example: 1
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                type: string
-                format: binary
-      security:
-      - bearerAuth: []
   /api/v1/invitations/{invitationId}/media:
     get:
       tags:
       - Media
       summary: List media records
-      operationId: list_5
+      operationId: list_4
       parameters:
       - name: invitationId
         in: path
@@ -8992,7 +7733,7 @@ paths:
       tags:
       - Check-In
       summary: List check in records
-      operationId: list_6
+      operationId: list_5
       parameters:
       - name: invitationId
         in: path
@@ -10352,166 +9093,6 @@ paths:
                 $ref: "#/components/schemas/ApiResponseAdminPaymentEvidenceResponse"
       security:
       - bearerAuth: []
-  /api/v1/admin/payments/webhooks/deliveries:
-    get:
-      tags:
-      - Payments
-      summary: List payment webhook administration history
-      operationId: history_1
-      parameters:
-      - name: beforeId
-        in: query
-        required: false
-        schema:
-          type: integer
-          format: int64
-          exclusiveMinimum: 0
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseHistory"
-      security:
-      - bearerAuth: []
-  /api/v1/admin/payments/webhooks/deliveries/{id}/attempts:
-    get:
-      tags:
-      - Payments
-      summary: Attempts
-      operationId: attempts
-      parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-          exclusiveMinimum: 0
-        example: 1
-      - name: beforeAttempt
-        in: query
-        required: false
-        schema:
-          type: integer
-          format: int32
-          exclusiveMinimum: 0
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseListAttempt"
-      security:
-      - bearerAuth: []
-  /api/v1/admin/payments/reconciliation:
-    get:
-      tags:
-      - Administration
-      summary: List Evidence For Review
-      operationId: listEvidenceForReview
-      parameters:
-      - name: page
-        in: query
-        required: false
-        schema:
-          type: integer
-          format: int32
-          default: 0
-        example: 0
-      - name: size
-        in: query
-        required: false
-        schema:
-          type: integer
-          format: int32
-          default: 20
-        example: 20
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseReconciliationQueue"
-      security:
-      - bearerAuth: []
-  /api/v1/admin/payments/providers:
-    get:
-      tags:
-      - Koupreng Pay
-      summary: Provider Health
-      operationId: providerHealth
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseListPaymentProviderCapability"
-      security:
-      - bearerAuth: []
-  /api/v1/admin/payments/providers/health:
-    get:
-      tags:
-      - Koupreng Pay
-      summary: Provider Health
-      operationId: providerHealth_1
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseListPaymentProviderCapability"
-      security:
-      - bearerAuth: []
-  /api/v1/admin/notifications/push:
-    get:
-      tags:
-      - web-push-controller
-      summary: State
-      operationId: state
-      parameters:
-      - name: device
-        in: query
-        required: false
-        schema:
-          type: string
-          format: uuid
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseState"
-      security:
-      - bearerAuth: []
-  /api/v1/notifications/push:
-    get:
-      tags:
-      - web-push-controller
-      summary: State
-      operationId: state_1
-      parameters:
-      - name: device
-        in: query
-        required: false
-        schema:
-          type: string
-          format: uuid
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseState"
-      security:
-      - bearerAuth: []
   /api/v1/admin/invitations:
     get:
       tags:
@@ -10869,72 +9450,12 @@ paths:
                 $ref: "#/components/schemas/ApiResponseVoid"
       security:
       - bearerAuth: []
-  /api/v1/invitations/{invitationId}/memories/{memoryId}:
-    delete:
-      tags:
-      - Event Memories
-      summary: Delete a memory record
-      operationId: delete_4
-      parameters:
-      - name: invitationId
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-        example: 1
-      - name: memoryId
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-        example: 1
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoid"
-      security:
-      - bearerAuth: []
-  /api/v1/invitations/{invitationId}/memories/photographer-passes/{passId}:
-    delete:
-      tags:
-      - Event Memories
-      summary: Revoke Pass
-      operationId: revokePass
-      parameters:
-      - name: invitationId
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-        example: 1
-      - name: passId
-        in: path
-        required: true
-        schema:
-          type: integer
-          format: int64
-        example: 1
-      responses:
-        "200":
-          description: OK
-          content:
-            '*/*':
-              schema:
-                $ref: "#/components/schemas/ApiResponseVoid"
-      security:
-      - bearerAuth: []
   /api/v1/invitations/{invitationId}/media/{mediaId}:
     delete:
       tags:
       - Media
       summary: Delete a media record
-      operationId: delete_5
+      operationId: delete_4
       parameters:
       - name: invitationId
         in: path
@@ -11207,7 +9728,6 @@ components:
           - VIDEO
           - BACKGROUND_MUSIC
           - PROFILE_IMAGE
-          - MEMORY_IMAGE
         fileUrl:
           type: string
         sortOrder:
@@ -11857,12 +10377,9 @@ components:
           type: string
           enum:
           - GOLD
-          - PKA_HERITAGE
-          - APSARA
+          - MINIMAL
           - FLORAL
           - IVORY
-          - CELESTIAL
-          - MINIMAL
         accent:
           type: string
           minLength: 1
@@ -11873,15 +10390,12 @@ components:
           - MOUL
           - KANTUMRUY
           - CORMORANT
-          - PREAHVIHEAR
-          - SIEMREAP
         frame:
           type: string
           enum:
           - DOUBLE
           - SINGLE
           - NONE
-          - ORNATE_KBACH
         header:
           type: string
           maxLength: 100
@@ -11924,62 +10438,6 @@ components:
           format: double
           maximum: 0.4
           minimum: 0.0
-        primaryColor:
-          type: string
-          pattern: "#[0-9a-fA-F]{6}"
-        cornerOrnament:
-          type: string
-          enum:
-          - KBACH
-          - LOTUS
-          - FLORAL
-          - GEOMETRIC
-          - NONE
-        backgroundPattern:
-          type: string
-          enum:
-          - SILK
-          - DOTS
-          - BOTANICAL
-          - CELESTIAL
-          - SOLID
-        layoutVariant:
-          type: string
-          enum:
-          - PORTRAIT_TOP
-          - CLASSIC
-          - ARCH_FRAME
-          - COMPACT
-        fontScale:
-          type: string
-          enum:
-          - SM
-          - MD
-          - LG
-        qrSize:
-          type: string
-          enum:
-          - SM
-          - MD
-          - LG
-        qrPosition:
-          type: string
-          enum:
-          - BOTTOM_CENTER
-          - BOTTOM_RIGHT
-          - SPLIT_BOTTOM
-        showDate:
-          type: boolean
-        showVenue:
-          type: boolean
-        showCeremonyLabel:
-          type: boolean
-        ceremonyLabel:
-          type: string
-          maxLength: 60
-          minLength: 0
-        useEventPortrait:
-          type: boolean
       required:
       - accent
       - font
@@ -12109,9 +10567,9 @@ components:
         publishedAt:
           type: string
           format: date-time
-        published:
-          type: boolean
         draft:
+          type: boolean
+        published:
           type: boolean
     UpdateProfileRequest:
       type: object
@@ -12494,42 +10952,6 @@ components:
         sortOrder:
           type: integer
           format: int32
-    WebPushEnrollment:
-      type: object
-      properties:
-        endpoint:
-          type: string
-          maxLength: 2100
-          minLength: 0
-        p256dh:
-          type: string
-          minLength: 1
-          pattern: "[A-Za-z0-9_-]{87}"
-        auth:
-          type: string
-          minLength: 1
-          pattern: "[A-Za-z0-9_-]{22}"
-        preferences:
-          $ref: "#/components/schemas/WebPushPreferences"
-      required:
-      - auth
-      - endpoint
-      - p256dh
-      - preferences
-    WebPushPreferences:
-      type: object
-      properties:
-        categories:
-          type: integer
-          format: int32
-          maximum: 31
-          minimum: 0
-        language:
-          type: string
-          minLength: 1
-          pattern: en|km
-      required:
-      - language
     ChangePasswordRequest:
       type: object
       properties:
@@ -12582,13 +11004,6 @@ components:
           type: string
         buyerPhone:
           type: string
-        payerName:
-          type: string
-          maxLength: 120
-          minLength: 0
-        payerAccountLast3:
-          type: string
-          pattern: "[0-9]{3}"
       required:
       - amount
       - packageName
@@ -12647,8 +11062,6 @@ components:
         paymentNote:
           type: string
         provider:
-          type: string
-        merchantName:
           type: string
         expiresAt:
           type: string
@@ -12725,212 +11138,6 @@ components:
           type: string
           description: Random per-client nonce for idempotent session exchange
           writeOnly: true
-    PublicWelcomeWishRequest:
-      type: object
-      properties:
-        welcomeToken:
-          type: string
-          maxLength: 120
-          minLength: 0
-        guestName:
-          type: string
-          maxLength: 120
-          minLength: 0
-        message:
-          type: string
-          maxLength: 600
-          minLength: 0
-      required:
-      - guestName
-      - message
-      - welcomeToken
-    ApiResponsePublicWishResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          $ref: "#/components/schemas/PublicWishResponse"
-        timestamp:
-          type: string
-          format: date-time
-    PublicWishResponse:
-      type: object
-      properties:
-        guestName:
-          type: string
-        message:
-          type: string
-        respondedAt:
-          type: string
-          format: date-time
-    PublicSeatLookupRequest:
-      type: object
-      properties:
-        welcomeToken:
-          type: string
-          maxLength: 120
-          minLength: 0
-        query:
-          type: string
-          maxLength: 255
-          minLength: 0
-        candidateId:
-          type: integer
-          format: int64
-          exclusiveMinimum: 0
-        candidateRef:
-          type: string
-          maxLength: 160
-          minLength: 0
-        verificationCode:
-          type: string
-          maxLength: 120
-          minLength: 0
-      required:
-      - welcomeToken
-    ApiResponsePublicSeatLookupResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          $ref: "#/components/schemas/PublicSeatLookupResponse"
-        timestamp:
-          type: string
-          format: date-time
-    Candidate:
-      type: object
-      properties:
-        candidateId:
-          type: integer
-          format: int64
-        candidateRef:
-          type: string
-        displayName:
-          type: string
-        verificationMethod:
-          type: string
-        hint:
-          type: string
-    FloorPlanView:
-      type: object
-      properties:
-        tables:
-          type: array
-          items:
-            $ref: "#/components/schemas/TableMarker"
-        venue:
-          $ref: "#/components/schemas/Venue"
-    PublicSeatLookupResponse:
-      type: object
-      properties:
-        status:
-          type: string
-        seatLookupMode:
-          type: string
-        candidates:
-          type: array
-          items:
-            $ref: "#/components/schemas/Candidate"
-        match:
-          $ref: "#/components/schemas/SeatMatch"
-        floorPlan:
-          $ref: "#/components/schemas/FloorPlanView"
-    SeatMatch:
-      type: object
-      properties:
-        guestDisplayName:
-          type: string
-        assigned:
-          type: boolean
-        tableId:
-          type: integer
-          format: int64
-        tableName:
-          type: string
-        tableLabel:
-          type: string
-        seatLabel:
-          type: string
-        seatCount:
-          type: integer
-          format: int32
-        directionKm:
-          type: string
-        directionEn:
-          type: string
-        guestPortalToken:
-          type: string
-    TableMarker:
-      type: object
-      properties:
-        tableId:
-          type: integer
-          format: int64
-        tableName:
-          type: string
-        tableLabel:
-          type: string
-        capacity:
-          type: integer
-          format: int32
-        x:
-          type: number
-          format: double
-        "y":
-          type: number
-          format: double
-    ApiResponseListMemoryResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          type: array
-          items:
-            $ref: "#/components/schemas/MemoryResponse"
-        timestamp:
-          type: string
-          format: date-time
-    MemoryResponse:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-        uploaderRole:
-          type: string
-        uploaderName:
-          type: string
-        albumName:
-          type: string
-        caption:
-          type: string
-        mimeType:
-          type: string
-        fileSize:
-          type: integer
-          format: int64
-        width:
-          type: integer
-          format: int32
-        height:
-          type: integer
-          format: int32
-        moderationStatus:
-          type: string
-        imageUrl:
-          type: string
-        createdAt:
-          type: string
-          format: date-time
     GuestReminderLinkRequest:
       type: object
       properties:
@@ -12964,10 +11171,6 @@ components:
           type: string
         wishPublicConsent:
           type: boolean
-        mealPreference:
-          type: string
-          maxLength: 255
-          minLength: 0
       required:
       - responseStatus
     ApiError:
@@ -13043,8 +11246,6 @@ components:
           type: integer
           format: int32
         message:
-          type: string
-        mealPreference:
           type: string
         respondedAt:
           type: string
@@ -13138,110 +11339,6 @@ components:
           - CANCELLED
           - EXPIRED
           - REJECTED
-    ApiResponseCheckoutResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          $ref: "#/components/schemas/CheckoutResponse"
-        timestamp:
-          type: string
-          format: date-time
-    Checkout:
-      type: object
-      properties:
-        checkoutUrl:
-          type: string
-        expiresAt:
-          type: string
-          format: date-time
-        qrString:
-          type: string
-        qrImageUrl:
-          type: string
-        deepLink:
-          type: string
-    CheckoutResponse:
-      type: object
-      properties:
-        paymentId:
-          type: string
-        orderCode:
-          type: string
-        provider:
-          type: string
-        purpose:
-          type: string
-        productName:
-          type: string
-        amount:
-          type: string
-        currency:
-          type: string
-        status:
-          type: string
-        merchantName:
-          type: string
-        paymentNote:
-          type: string
-        checkout:
-          $ref: "#/components/schemas/Checkout"
-    PaymentRecoveryRequest:
-      type: object
-      properties:
-        transactionId:
-          type: string
-          minLength: 1
-          pattern: "[0-9]{1,32}"
-        approvalCode:
-          type: string
-          minLength: 1
-          pattern: "[0-9]{1,32}"
-      required:
-      - approvalCode
-      - transactionId
-    ApiResponseState:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          type: string
-          enum:
-          - UNAVAILABLE
-          - READY
-          - WAITING_FOR_EVIDENCE
-          - EVIDENCE_RECEIVED
-          - PAID
-        timestamp:
-          type: string
-          format: date-time
-    CheckoutRequest:
-      type: object
-      properties:
-        purpose:
-          type: string
-          enum:
-          - SUBSCRIPTION
-          - TEMPLATE
-        productId:
-          type: integer
-          format: int64
-          exclusiveMinimum: 0
-        payerName:
-          type: string
-          maxLength: 120
-          minLength: 0
-        payerAccountLast3:
-          type: string
-          pattern: "[0-9]{3}"
-      required:
-      - purpose
     OrganizationRequest:
       type: object
       properties:
@@ -13409,10 +11506,6 @@ components:
           type: string
         paymentUrl:
           type: string
-        checkoutUrl:
-          type: string
-        merchantName:
-          type: string
         paymentNote:
           type: string
         payerName:
@@ -13468,51 +11561,6 @@ components:
         wishApproved:
           type: boolean
         respondedAt:
-          type: string
-          format: date-time
-    ApiResponseWelcomeQrResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          $ref: "#/components/schemas/WelcomeQrResponse"
-        timestamp:
-          type: string
-          format: date-time
-    WelcomeQrResponse:
-      type: object
-      properties:
-        invitationId:
-          type: integer
-          format: int64
-        slug:
-          type: string
-        welcomeUrl:
-          type: string
-        qrCodeDataUri:
-          type: string
-        tokenType:
-          type: string
-        status:
-          type: string
-        seatLookupMode:
-          type: string
-        memoriesEnabled:
-          type: boolean
-        guestUploadsEnabled:
-          type: boolean
-        autoApprovePhotographer:
-          type: boolean
-        updatedAt:
-          type: string
-          format: date-time
-        rotatedAt:
-          type: string
-          format: date-time
-        revokedAt:
           type: string
           format: date-time
     SeatAssignmentRequest:
@@ -13576,52 +11624,6 @@ components:
         notes:
           type: string
         assignedAt:
-          type: string
-          format: date-time
-    CreatePhotographerPassRequest:
-      type: object
-      properties:
-        label:
-          type: string
-          maxLength: 120
-          minLength: 0
-      required:
-      - label
-    ApiResponsePhotographerPassResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          $ref: "#/components/schemas/PhotographerPassResponse"
-        timestamp:
-          type: string
-          format: date-time
-    PhotographerPassResponse:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-        label:
-          type: string
-        tokenPrefix:
-          type: string
-        rawToken:
-          type: string
-        portalUrl:
-          type: string
-        active:
-          type: boolean
-        lastUsedAt:
-          type: string
-          format: date-time
-        revokedAt:
-          type: string
-          format: date-time
-        createdAt:
           type: string
           format: date-time
     ApiResponseListMediaResponse:
@@ -14119,10 +12121,6 @@ components:
           type: string
           maxLength: 120
           minLength: 0
-        detectedMerchant:
-          type: string
-          maxLength: 120
-          minLength: 0
         detectedOrderCode:
           type: string
           maxLength: 50
@@ -14139,6 +12137,7 @@ components:
           minLength: 0
         payerAccountLast3:
           type: string
+          minLength: 1
           pattern: "^[0-9]{3}$"
         paywayTransactionId:
           type: string
@@ -14156,6 +12155,7 @@ components:
       - detectedAmount
       - detectedBy
       - detectedCurrency
+      - payerAccountLast3
       - paywayTransactionId
       - rawMessage
     ApiResponseSubscriptionPaymentDetectionResponse:
@@ -14931,24 +12931,6 @@ components:
       - amount
       - bankRecord
       - paywayTransactionId
-    ApiResponseQueued:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          $ref: "#/components/schemas/Queued"
-        timestamp:
-          type: string
-          format: date-time
-    Queued:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
     ConfirmPaymentRequest:
       type: object
       properties:
@@ -15131,20 +13113,6 @@ components:
           type: string
           format: date-time
         updatedAt:
-          type: string
-          format: date-time
-    ApiResponseMapStringString:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          type: object
-          additionalProperties:
-            type: string
-        timestamp:
           type: string
           format: date-time
     AdminCreateCustomerRequest:
@@ -15375,23 +13343,6 @@ components:
         timestamp:
           type: string
           format: date-time
-    WelcomeQrSettingsRequest:
-      type: object
-      properties:
-        seatLookupMode:
-          type: string
-          enum:
-          - VERIFIED
-          - NAME_ONLY
-          - DISABLED
-        memoriesEnabled:
-          type: boolean
-        guestUploadsEnabled:
-          type: boolean
-        autoApprovePhotographer:
-          type: boolean
-        active:
-          type: boolean
     RsvpUpdateRequest:
       type: object
       properties:
@@ -15407,38 +13358,6 @@ components:
           minimum: 0
         message:
           type: string
-    MemoryModerationRequest:
-      type: object
-      properties:
-        status:
-          type: string
-          enum:
-          - PENDING
-          - APPROVED
-          - REJECTED
-          - REMOVED
-      required:
-      - status
-    ApiResponseMemoryResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          $ref: "#/components/schemas/MemoryResponse"
-        timestamp:
-          type: string
-          format: date-time
-    InvitationVisibilityRequest:
-      type: object
-      properties:
-        visibility:
-          type: string
-          minLength: 1
-      required:
-      - visibility
     EventTeamLinkRequest:
       type: object
       properties:
@@ -15861,8 +13780,6 @@ components:
           type: string
         provider:
           type: string
-        merchantName:
-          type: string
         createdAt:
           type: string
           format: date-time
@@ -15959,102 +13876,6 @@ components:
         refreshedAt:
           type: string
           format: date-time
-    ApiResponsePublicWelcomeHubResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          $ref: "#/components/schemas/PublicWelcomeHubResponse"
-        timestamp:
-          type: string
-          format: date-time
-    PublicWelcomeHubResponse:
-      type: object
-      properties:
-        slug:
-          type: string
-        title:
-          type: string
-        eventType:
-          type: string
-        hostName:
-          type: string
-        partnerName:
-          type: string
-        groomName:
-          type: string
-        brideName:
-          type: string
-        eventDate:
-          type: string
-          format: date
-        eventTime:
-          type: string
-          format: time-local
-        venueName:
-          type: string
-        venueAddress:
-          type: string
-        googleMapUrl:
-          type: string
-        languageMode:
-          type: string
-        portraitUrl:
-          type: string
-        contentJson:
-          type: string
-        seatLookupMode:
-          type: string
-        memoriesEnabled:
-          type: boolean
-        guestUploadsEnabled:
-          type: boolean
-        approvedMemoriesCount:
-          type: integer
-          format: int64
-    ApiResponseListPublicWishResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          type: array
-          items:
-            $ref: "#/components/schemas/PublicWishResponse"
-        timestamp:
-          type: string
-          format: date-time
-    ApiResponsePublicGuestPortalResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          $ref: "#/components/schemas/PublicGuestPortalResponse"
-        timestamp:
-          type: string
-          format: date-time
-    PublicGuestPortalResponse:
-      type: object
-      properties:
-        guestDisplayName:
-          type: string
-        rsvpStatus:
-          type: string
-        seatCount:
-          type: integer
-          format: int32
-        match:
-          $ref: "#/components/schemas/SeatMatch"
-        floorPlan:
-          $ref: "#/components/schemas/FloorPlanView"
     ApiResponseListPublicPackageResponse:
       type: object
       properties:
@@ -16414,7 +14235,7 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/WishResponse"
-    ApiResponsePaymentReceiptResponse:
+    ApiResponseMapStringString:
       type: object
       properties:
         success:
@@ -16422,92 +14243,12 @@ components:
         message:
           type: string
         data:
-          $ref: "#/components/schemas/PaymentReceiptResponse"
+          type: object
+          additionalProperties:
+            type: string
         timestamp:
           type: string
           format: date-time
-    PaymentReceiptResponse:
-      type: object
-      properties:
-        receiptNumber:
-          type: string
-        orderCode:
-          type: string
-        customerName:
-          type: string
-        customerEmail:
-          type: string
-        itemName:
-          type: string
-        packageName:
-          type: string
-        amount:
-          type: number
-        paidAmount:
-          type: number
-        currency:
-          type: string
-        status:
-          type: string
-          enum:
-          - PENDING
-          - PAID_PENDING_REVIEW
-          - QR_CREATED
-          - CHECKOUT_CREATED
-          - PAID
-          - FAILED
-          - CANCELLED
-          - EXPIRED
-          - REJECTED
-        provider:
-          type: string
-        confirmedBy:
-          type: string
-        itemType:
-          type: string
-        paidAt:
-          type: string
-          format: date-time
-        issuedAt:
-          type: string
-          format: date-time
-    ApiResponseListPaymentProviderCapability:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          type: array
-          items:
-            $ref: "#/components/schemas/PaymentProviderCapability"
-        timestamp:
-          type: string
-          format: date-time
-    PaymentProviderCapability:
-      type: object
-      properties:
-        provider:
-          type: string
-        enabled:
-          type: boolean
-        mode:
-          type: string
-        checkoutUrlConfigured:
-          type: boolean
-        merchantName:
-          type: string
-        currency:
-          type: string
-        dynamicQr:
-          type: boolean
-        statusVerification:
-          type: boolean
-        automaticSettlement:
-          type: boolean
-        requiresPayerDetails:
-          type: boolean
     ApiResponseListSubscriptionPackageResponse:
       type: object
       properties:
@@ -16706,6 +14447,63 @@ components:
         data:
           $ref: "#/components/schemas/PaymentHistoryResponse"
         timestamp:
+          type: string
+          format: date-time
+    ApiResponsePaymentReceiptResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          $ref: "#/components/schemas/PaymentReceiptResponse"
+        timestamp:
+          type: string
+          format: date-time
+    PaymentReceiptResponse:
+      type: object
+      properties:
+        receiptNumber:
+          type: string
+        orderCode:
+          type: string
+        customerName:
+          type: string
+        customerEmail:
+          type: string
+        itemName:
+          type: string
+        packageName:
+          type: string
+        amount:
+          type: number
+        paidAmount:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+          enum:
+          - PENDING
+          - PAID_PENDING_REVIEW
+          - QR_CREATED
+          - CHECKOUT_CREATED
+          - PAID
+          - FAILED
+          - CANCELLED
+          - EXPIRED
+          - REJECTED
+        provider:
+          type: string
+        confirmedBy:
+          type: string
+        itemType:
+          type: string
+        paidAt:
+          type: string
+          format: date-time
+        issuedAt:
           type: string
           format: date-time
     ApiResponseCurrentEntitlementsResponse:
@@ -16953,20 +14751,6 @@ components:
           type: string
         tokenType:
           type: string
-    ApiResponseListPhotographerPassResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          type: array
-          items:
-            $ref: "#/components/schemas/PhotographerPassResponse"
-        timestamp:
-          type: string
-          format: date-time
     ApiResponseGuestSendListResponse:
       type: object
       properties:
@@ -18284,128 +16068,6 @@ components:
         merchantMessageAt:
           type: string
           format: date-time
-        receivedAt:
-          type: string
-          format: date-time
-    ApiResponseHistory:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          $ref: "#/components/schemas/History"
-        timestamp:
-          type: string
-          format: date-time
-    Delivery:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-        eventId:
-          type: string
-        paymentId:
-          type: string
-        type:
-          type: string
-        livemode:
-          type: boolean
-        status:
-          type: string
-        attempts:
-          type: integer
-          format: int32
-        nextAttemptAt:
-          type: string
-          format: date-time
-        createdAt:
-          type: string
-          format: date-time
-        updatedAt:
-          type: string
-          format: date-time
-        currentReceiver:
-          type: boolean
-    History:
-      type: object
-      properties:
-        enabled:
-          type: boolean
-        deliveries:
-          type: array
-          items:
-            $ref: "#/components/schemas/Delivery"
-    ApiResponseListAttempt:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          type: array
-          items:
-            $ref: "#/components/schemas/Attempt"
-        timestamp:
-          type: string
-          format: date-time
-    Attempt:
-      type: object
-      properties:
-        number:
-          type: integer
-          format: int32
-        startedAt:
-          type: string
-          format: date-time
-        finishedAt:
-          type: string
-          format: date-time
-        outcome:
-          type: string
-        httpStatus:
-          type: integer
-          format: int32
-    ApiResponseReconciliationQueue:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        data:
-          $ref: "#/components/schemas/ReconciliationQueue"
-        timestamp:
-          type: string
-          format: date-time
-    ReconciliationQueue:
-      type: object
-      properties:
-        items:
-          type: array
-          items:
-            $ref: "#/components/schemas/ReviewEvidence"
-        total:
-          type: integer
-          format: int64
-    ReviewEvidence:
-      type: object
-      properties:
-        transactionId:
-          type: string
-        amount:
-          type: number
-        currency:
-          type: string
-        outcome:
-          type: string
-        orderCode:
-          type: string
-        trusted:
-          type: boolean
         receivedAt:
           type: string
           format: date-time

@@ -106,8 +106,7 @@ function PalaceFrame({ stage, selectable = false, part = "full" }) {
   const layers = palaceLayers(stage).filter(node => !excluded.has(node.props.slot) && (
     part === "full" || (node.props.slot === "paper") === (part === "paper")
   ));
-  return <div className={`pp-reading-frame${part === "paper" ? " invitation-canvas__frame" : ""}`}
-    data-part={part} data-invitation-frame={part === "paper" || undefined} aria-hidden="true">
+  return <div className="pp-reading-frame" data-part={part} aria-hidden="true">
     {layers.map(layer => <PalaceArtwork key={layer.id} layer={layer} selectable={selectable} />)}
   </div>;
 }
@@ -127,43 +126,20 @@ export function PalaceReadingFrame({ stage, motion }) {
 }
 
 export function PalaceClosing({ content, copy, english }) {
+  if (content.showBrandMark === false) return null;
   const customMark = content.brandMark || content.brandMarkUrl || content.design?.brandMark;
-  const isDemo = content.isTemplateDemo !== false && !content.hasHostContent && !content.slug;
-  const socialSource = content.socialLinks || content.contact || (isDemo ? {
-    telegram: 'https://t.me/koupreng',
-    tiktok: 'https://www.tiktok.com/@koupreng',
-    facebook: 'https://www.facebook.com/koupreng',
-    instagram: 'https://www.instagram.com/koupreng',
-  } : {});
-  const platforms = [
-    { id: 'telegram', label: 'Telegram', url: socialSource?.telegram, Icon: FaTelegram },
-    { id: 'tiktok', label: 'TikTok', url: socialSource?.tiktok, Icon: FaTiktok },
-    { id: 'facebook', label: 'Facebook', url: socialSource?.facebook, Icon: FaFacebookF },
-    { id: 'instagram', label: 'Instagram', url: socialSource?.instagram, Icon: FaInstagram },
-  ].filter(item => typeof item.url === 'string' && /^https?:\/\//i.test(item.url.trim()));
   const year = formatNumerals(eventToday().slice(0, 4), english ? "latin" : "khmer");
-  const titleText = english
-    ? (content.thankYouTitleEn || content.thankYouTitle || "Thank you")
-    : (content.thankYouTitle || "សូមអរគុណ");
-  const messageText = english
-    ? (content.thankYouTextEn || content.thankYouText || "Thank you for sharing this special day and for your love and blessings.")
-    : (content.thankYouText || "សូមអរគុណចំពោះវត្តមាន ការគាំទ្រ និងពរជ័យដ៏មានតម្លៃរបស់លោកអ្នក។");
-  return <footer className="pp-closing" data-locked-closing="true" aria-label={copy("Invitation credits", "ផ្នែកបញ្ចប់ — មិនអាចលុបបាន")}>
-    <h2>{titleText}</h2>
-    {content.showBrandMark !== false && <InvitationBranding content={content} language={english ? "en" : "kh"} />}
+  return <footer className="pp-closing" aria-label={copy("Invitation credits", "ព័ត៌មានអ្នកបង្កើតសំបុត្រអញ្ជើញ")}>
+    <h2>{copy("Thank you", "សូមអរគុណ")}</h2>
+    <InvitationBranding content={content} language={english ? "en" : "kh"} />
     {!customMark && <>
-      <p>{messageText}</p>
-      {platforms.length > 0 && (
-        <ul className="pp-social-marks" aria-label={copy("Social platforms", "បណ្ដាញសង្គម")}>
-          {platforms.map(({ id, label, url, Icon }) => (
-            <li key={id} data-platform={id}>
-              <a href={url} target="_blank" rel="noopener noreferrer" aria-label={label}>
-                <Icon aria-hidden="true" />
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
+      <p>{copy("Digital wedding invitations", "សំបុត្រអញ្ជើញអាពាហ៍ពិពាហ៍បែបឌីជីថល")}</p>
+      <ul className="pp-social-marks" aria-label={copy("Koupreng social platforms", "បណ្ដាញសង្គមគូព្រេង")}>
+        <li data-platform="telegram"><FaTelegram aria-hidden="true" /><span className="sr-only">Telegram</span></li>
+        <li data-platform="tiktok"><FaTiktok aria-hidden="true" /><span className="sr-only">TikTok</span></li>
+        <li data-platform="facebook"><FaFacebookF aria-hidden="true" /><span className="sr-only">Facebook</span></li>
+        <li data-platform="instagram"><FaInstagram aria-hidden="true" /><span className="sr-only">Instagram</span></li>
+      </ul>
       <small>© {year} {copy("Koupreng", "គូព្រេង")}</small>
     </>}
   </footer>;

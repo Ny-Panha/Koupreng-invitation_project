@@ -33,7 +33,6 @@ public class TemplatePaymentStatusResponse {
     private String paymentLink;
     private String paymentNote;
     private String provider;
-    private String merchantName;
     private Instant createdAt;
     private Instant paidAt;
     private Instant expiresAt;
@@ -57,7 +56,6 @@ public class TemplatePaymentStatusResponse {
                 .paymentLink(order.getPaymentLink())
                 .paymentNote(order.getPaymentNote())
                 .provider(order.getProvider())
-                .merchantName(com.koupreng.backend.payment.application.HostedAbaCheckout.merchantFor(order.getProvider()))
                 .createdAt(order.getCreatedAt())
                 .paidAt(order.getPaidAt())
                 .expiresAt(order.getExpiresAt())

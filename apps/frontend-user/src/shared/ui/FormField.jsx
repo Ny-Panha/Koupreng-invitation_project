@@ -7,7 +7,6 @@ export default function FormField({
   required = false,
   error,
   helperText,
-  descriptionId: customDescriptionId,
   children,
   className = "",
 }) {
@@ -16,7 +15,7 @@ export default function FormField({
   const controlId = htmlFor || (simpleControl ? children.props.id || generatedId : undefined);
   const Label = controlId ? "label" : "span";
   const labelId = `${generatedId}-label`;
-  const descriptionId = customDescriptionId || `${controlId || generatedId}-description`;
+  const descriptionId = `${controlId || generatedId}-description`;
   const control = simpleControl ? cloneElement(children, {
     id: controlId,
     required: required || children.props.required,
@@ -29,10 +28,10 @@ export default function FormField({
       aria-labelledby={!controlId && label ? labelId : undefined}
       aria-describedby={!controlId && (error || helperText) ? descriptionId : undefined}>
       {label && (
-        <div className="k-form-label">
-          <Label id={labelId} htmlFor={controlId}>{label}</Label>
+        <Label id={labelId} htmlFor={controlId} className="k-form-label">
+          {label}
           {required && <span className="k-form-required" aria-hidden="true">*</span>}
-        </div>
+        </Label>
       )}
       <div className="k-form-control-wrap">{control}</div>
       {error ? (

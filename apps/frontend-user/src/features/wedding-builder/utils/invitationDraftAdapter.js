@@ -3,7 +3,7 @@ import { KEEP_TEMPLATE_CODE } from "@/features/templates/data/templatesData";
 import { legacyProgram, normalizeProgram } from "../../templates/shared/program";
 import { eventPresentationFields } from '../../templates/shared/eventPresentation';
 import { preserveStudioJson } from '../../invitations/invitationPayloadUtils';
-import { isMatchaPresentation, isPalacePresentation, readCreativeDocument } from '../../templates/creative/creativeDocument';
+import { isPalacePresentation, readCreativeDocument } from '../../templates/creative/creativeDocument';
 import { PALACE_OPENING_PHOTO } from '../../templates/creative/palaceOpeningPhoto';
 import {
   normalizeOpeningCopy,
@@ -109,11 +109,6 @@ export function publicInvitationToDraft(invitation, media) {
     design.sketchMapImage,
   ].filter(Boolean));
   const gallery = mediaGallery(media).filter((item) => !invitationImageUrls.has(item.preview));
-  const authoredMatchaGallery = isMatchaPresentation(readCreativeDocument(invitation?.creativeDocument)) && Array.isArray(content.gallery)
-    ? content.gallery.map(normalizeGalleryItem).filter(item => item && !invitationImageUrls.has(item.preview)).map(item => {
-        const stored = gallery.find(entry => entry.preview === item.preview);
-        return stored ? { ...stored, ...item, id: stored.id } : item;
-      }) : null;
   const savedGallery = Array.isArray(invitationGallery)
     ? invitationGallery.map(normalizeGalleryItem).filter(Boolean)
     : [];
@@ -273,11 +268,11 @@ export function publicInvitationToDraft(invitation, media) {
     sectionOrder: content.sectionOrder || design.sectionOrder || [],
     fontLatin: content.fontLatin || design.fontLatin || "",
     elementFonts: content.elementFonts || design.elementFonts || null,
-    gallery: authoredMatchaGallery ?? (gallery.length
+    gallery: gallery.length
       ? gallery
       : (Array.isArray(content.gallery)
         ? content.gallery.map(normalizeGalleryItem).filter(Boolean)
-        : savedGallery)),
+        : savedGallery),
     musicTrackId: content.musicTrackId ?? design.musicTrackId ?? "",
     music: mediaMusic || (content.musicUrl ?? content.music ?? design.musicUrl) || null,
     openingVideo: reconstructedOpeningVideo,

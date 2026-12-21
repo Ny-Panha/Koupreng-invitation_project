@@ -95,12 +95,12 @@ describe('five-step event wizard', () => {
     expect(screen.getByLabelText(/Event title/)).toHaveValue('Koupreng Royal Wedding');
     expect(screen.getByLabelText(/Bride name/)).toHaveValue('Sophea');
   });
-  it('restores the current step, warns about dropped file previews, and still advances when couple portrait is optional', async () => {
+  it('restores the current step and warns that image files must be reselected after a reload', async () => {
     await start(); next(); information();
     cleanup(); renderWizard();
     expect(screen.getByLabelText(/Event title/)).toHaveValue('Koupreng Royal Wedding');
     expect(screen.getByText(/Photos are not stored/)).toBeVisible();
-    next(); expect(screen.getByRole('button', { name: /Schedule & Venue/ })).toHaveAttribute('aria-current', 'step');
+    next(); expect(screen.getByText('Choose an event photo to continue.')).toBeVisible();
   });
   it('guides a restored review back to its missing cover and preserves previously entered details', () => {
     sessionStorage.setItem('koupreng.onboarding.7', JSON.stringify({

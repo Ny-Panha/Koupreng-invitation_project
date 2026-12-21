@@ -1,0 +1,316 @@
+- generic [ref=e2]:
+  - generic [ref=e4]:
+    - link "ទៅកាន់មាតិកា" [ref=e5] [cursor=pointer]:
+      - /url: "#marketing-content"
+    - banner [ref=e6]:
+      - generic [ref=e7]:
+        - link "Koupreng ការអញ្ជើញ និងភ្ញៀវ" [ref=e8] [cursor=pointer]:
+          - /url: /
+          - generic [ref=e9]:
+            - text: Koupreng
+            - generic [ref=e10]: ការអញ្ជើញ និងភ្ញៀវ
+        - button "បើកម៉ឺនុយ" [ref=e11] [cursor=pointer]
+    - main [ref=e13]:
+      - generic [ref=e14]:
+        - region [ref=e15]:
+          - generic [ref=e16]:
+            - paragraph [ref=e17]: ធៀបការមង្គលការឌីជីថល
+            - heading "ធៀបការដែលបង្ហាញ រឿងរ៉ាវរបស់អ្នក។" [level=1] [ref=e18]:
+              - generic [ref=e19]: ធៀបការដែលបង្ហាញ
+              - generic [ref=e20]: រឿងរ៉ាវរបស់អ្នក។
+            - paragraph [ref=e21]: ជ្រើសរើសគំរូដែលពេញចិត្ត បញ្ចូលព័ត៌មានមង្គលការ និងផ្ញើតំណភ្ជាប់ទៅកាន់ភ្ញៀវដោយទំនុកចិត្ត។ គ្រប់គ្រងការឆ្លើយតបយ៉ាងងាយស្រួលនៅកន្លែងតែមួយ។
+            - generic [ref=e22]:
+              - link "បង្កើតសន្លឹកការ" [ref=e23] [cursor=pointer]:
+                - /url: /app/events/new
+              - link "មើលគំរូធៀបការ" [ref=e27] [cursor=pointer]:
+                - /url: /templates
+            - paragraph [ref=e31]: មើលគំរូភ្លាមៗ ដោយមិនបាច់ចុះឈ្មោះ
+          - generic [ref=e35]:
+            - button "សាកប្រើធៀបការគំរូ" [ref=e36] [cursor=pointer]
+            - figure "Phone preview" [ref=e38]:
+              - generic [ref=e41]:
+                - generic [ref=e43]: 9:41
+                - generic [ref=e64]:
+                  - img "រូបថតគូស្នេហ៍សម្រាប់គំរូបង្ហាញសូត្រមង្គល" [ref=e65]
+                  - generic [ref=e66]:
+                    - paragraph [ref=e67]: សិរីសួស្តីអាពាហ៍ពិពាហ៍
+                    - strong [ref=e68]:
+                      - text: ឡាំ គីមឡុង
+                      - generic [ref=e69]: "&"
+                      - text: ឡេង យ៉ុងស៊ី
+                    - paragraph [ref=e70]: ថ្ងៃអាទិត្យ ទី២០ ខែធ្នូ ឆ្នាំ២០២៦
+              - generic [ref=e71]:
+                - generic [ref=e72]: សូត្រមង្គល ជាគំរូបង្ហាញ
+                - generic [ref=e73]:
+                  - link "មើលគំរូពេញលេញ" [ref=e74] [cursor=pointer]:
+                    - /url: /templates/silk-heritage
+                  - button "មើលត្រង់" [ref=e78] [cursor=pointer]
+            - paragraph [ref=e79]: គំរូបង្ហាញ មិនបង្កើតកម្មវិធី ឬផ្ញើទៅភ្ញៀវទេ។
+        - region [ref=e80]:
+          - generic [ref=e81]:
+            - generic [ref=e82]:
+              - paragraph [ref=e83]: គំរូសន្លឹកការប្រណីត
+              - heading "ជ្រើសរើសគំរូដែលសាកសមនឹងថ្ងៃពិសេស" [level=2] [ref=e84]
+            - link "មើលគំរូទាំងអស់" [ref=e85] [cursor=pointer]:
+              - /url: /templates
+          - generic [ref=e89]:
+            - article [ref=e90]:
+              - link "មើលគំរូ សូត្រមង្គល / Silk Heritage" [ref=e91] [cursor=pointer]:
+                - /url: /templates/silk-heritage
+                - img "សូត្រមង្គល / Silk Heritage" [ref=e92]
+                - generic [ref=e93]: មើលគំរូ
+              - generic [ref=e97]:
+                - paragraph [ref=e98]: ប្រពៃណីខ្មែរ
+                - heading "សូត្រមង្គល / Silk Heritage" [level=3] [ref=e99]
+                - paragraph [ref=e100]: សន្លឹកការបែបសូត្រប្រណីត ពណ៌ក្រហមទុំ ក្រដាសភ្លុក និងមាសសាំប៉ាញ ជាមួយព័ត៌មានគ្រួសារ កម្មវិធីមង្គលការ និងការអញ្ជើញដ៏ថ្លៃថ្នូរ។
+                - paragraph [ref=e101]: គំរូឥតគិតថ្លៃ
+                - generic [ref=e102]:
+                  - link "ប្រើគំរូនេះ" [ref=e103] [cursor=pointer]:
+                    - /url: /login?next=%2Fapp%2Fevents%2Fnew%3Ftemplate%3Dsilk-heritage
+                  - link "មើលគំរូ" [ref=e107] [cursor=pointer]:
+                    - /url: /templates/silk-heritage
+            - article [ref=e108]:
+              - link "មើលគំរូ ខ្មែរចន្ទតារា" [ref=e109] [cursor=pointer]:
+                - /url: /templates/khmer-celestial
+                - img "ខ្មែរចន្ទតារា" [ref=e110]
+                - generic [ref=e111]: មើលគំរូ
+              - generic [ref=e115]:
+                - paragraph [ref=e116]: ប្រពៃណីខ្មែរ
+                - heading "ខ្មែរចន្ទតារា" [level=3] [ref=e117]
+                - paragraph [ref=e118]: គំរូអាពាហ៍ពិពាហ៍ខ្មែរបែបសួនផ្កាប្រណិត ជាមួយផ្កាពណ៌ស ស្លឹកបៃតង ក្រដាសភ្លុក និងមាសសាំប៉ាញ។
+                - paragraph [ref=e119]: គំរូឥតគិតថ្លៃ
+                - generic [ref=e120]:
+                  - link "ប្រើគំរូនេះ" [ref=e121] [cursor=pointer]:
+                    - /url: /login?next=%2Fapp%2Fevents%2Fnew%3Ftemplate%3Dkhmer-celestial
+                  - link "មើលគំរូ" [ref=e125] [cursor=pointer]:
+                    - /url: /templates/khmer-celestial
+            - article [ref=e126]:
+              - link "មើលគំរូ សួនរាជហង្សខ្មែរ" [ref=e127] [cursor=pointer]:
+                - /url: /templates/garden-royal-khmer-wedding
+                - img "សួនរាជហង្សខ្មែរ" [ref=e128]
+                - generic [ref=e129]: មើលគំរូ
+              - generic [ref=e133]:
+                - paragraph [ref=e134]: ប្រពៃណីខ្មែរ
+                - heading "សួនរាជហង្សខ្មែរ" [level=3] [ref=e135]
+                - paragraph [ref=e136]: គំរូសន្លឹកការរចនាបថសួនផ្កា និងទឹកពណ៌បែបព្រះរាជវង្សខ្មែរ ពណ៌ខៀវស្រាល បៃតង និងមាស។
+                - paragraph [ref=e137]: គំរូឥតគិតថ្លៃ
+                - generic [ref=e138]:
+                  - link "ប្រើគំរូនេះ" [ref=e139] [cursor=pointer]:
+                    - /url: /login?next=%2Fapp%2Fevents%2Fnew%3Ftemplate%3Dgarden-royal-khmer-wedding
+                  - link "មើលគំរូ" [ref=e143] [cursor=pointer]:
+                    - /url: /templates/garden-royal-khmer-wedding
+        - region [ref=e144]:
+          - group "គំរូបង្ហាញសូត្រមង្គល" [ref=e145]:
+            - generic [ref=e147]:
+              - paragraph [ref=e148]: សូត្រមង្គល
+              - paragraph [ref=e149]: ដោយក្តីរីករាយ
+              - generic [ref=e153]:
+                - strong [ref=e154]: កម្មវិធីពិធី
+                - paragraph [ref=e155]: ថ្ងៃអាទិត្យ ទី២០ ខែធ្នូ ឆ្នាំ២០២៦
+                - paragraph [ref=e156]: ១៧:០០ — ពិធីជប់លៀង
+              - generic [ref=e161]:
+                - strong [ref=e162]: ទីតាំងគំរូ
+                - paragraph [ref=e163]: សណ្ឋាគារ ហ៊ីម៉ាវ៉ារី ភ្នំពេញ
+              - generic [ref=e167]:
+                - strong [ref=e168]: RSVP
+                - paragraph [ref=e169]: ឆ្លើយតបតាមតំណភ្ជាប់សន្លឹកការពិត
+              - generic [ref=e170]: គំរូបង្ហាញប៉ុណ្ណោះ
+            - paragraph [ref=e171]: រូបភាពគំរូ · មើលមុខងារពិតក្នុងគំរូពេញលេញ
+          - generic [ref=e172]:
+            - paragraph [ref=e173]: ពីការអញ្ជើញ ដល់ការជួបជុំ
+            - heading "ព័ត៌មានពិធីច្បាស់លាស់ សម្រាប់ភ្ញៀវរបស់អ្នក។" [level=2] [ref=e174]
+            - group "ជ្រើសរើសផ្នែកគំរូ" [ref=e175]:
+              - button "ការអញ្ជើញ" [ref=e176] [cursor=pointer]
+              - button "រឿងរ៉ាវរបស់អ្នក" [ref=e177] [cursor=pointer]
+              - button "ព័ត៌មានសម្រាប់ភ្ញៀវ" [pressed] [ref=e178] [cursor=pointer]
+            - generic [ref=e181]:
+              - heading "ព័ត៌មានច្បាស់លាស់ សម្រាប់ភ្ញៀវគ្រប់រូប។" [level=3] [ref=e182]
+              - paragraph [ref=e183]: ភ្ញៀវមើលកម្មវិធី ទីតាំង និងឆ្លើយតប RSVP នៅលើសន្លឹកការដែលបានផ្សព្វផ្សាយ។
+            - link "មើលគំរូពេញលេញ" [ref=e184] [cursor=pointer]:
+              - /url: /templates/silk-heritage
+        - region [ref=e188]:
+          - generic [ref=e189]:
+            - paragraph [ref=e190]: សម្រាប់ការរៀបចំថ្ងៃពិសេស
+            - heading "សន្លឹកការ និងភ្ញៀវ នៅកន្លែងតែមួយ។" [level=2] [ref=e191]
+            - paragraph [ref=e192]: រៀបចំព័ត៌មានពិធី ចែករំលែកតំណភ្ជាប់ និងតាមដានការឆ្លើយតបភ្ញៀវក្នុងគណនីរបស់អ្នក។
+            - list [ref=e193]:
+              - listitem [ref=e194]:
+                - generic [ref=e198]:
+                  - strong [ref=e199]: ការអញ្ជើញផ្ទាល់ខ្លួន
+                  - paragraph [ref=e200]: ព័ត៌មានគ្រួសារ កម្មវិធី និងទីតាំង សម្រាប់ភ្ញៀវរបស់អ្នក។
+              - listitem [ref=e201]:
+                - generic [ref=e204]:
+                  - strong [ref=e205]: ដឹងថាអ្នកណានឹងចូលរួម
+                  - paragraph [ref=e206]: មើលចម្លើយ និងចំនួនអ្នកចូលរួម ដើម្បីត្រៀមទទួលភ្ញៀវ។
+            - link "ចាប់ផ្តើមបង្កើត" [ref=e207] [cursor=pointer]:
+              - /url: /templates/browse
+          - group "គំរូការគ្រប់គ្រងចម្លើយភ្ញៀវ" [ref=e211]:
+            - generic [ref=e212]:
+              - generic [ref=e213]: ចម្លើយភ្ញៀវ
+              - generic [ref=e218]: គំរូបង្ហាញ
+            - generic [ref=e219]:
+              - heading "រៀបចំបញ្ជីភ្ញៀវរបស់អ្នក" [level=3] [ref=e220]
+              - paragraph [ref=e221]: ឈ្មោះ និងចម្លើយខាងក្រោមគឺជាទិន្នន័យគំរូ។
+              - group "សាកមើលចម្លើយគំរូ" [ref=e222]:
+                - button "ទាំងអស់" [pressed] [ref=e223] [cursor=pointer]
+                - button "ចូលរួម" [ref=e224] [cursor=pointer]
+                - button "រង់ចាំ" [ref=e225] [cursor=pointer]
+              - table [ref=e226]:
+                - caption [ref=e227]: ទិន្នន័យគំរូនៃចម្លើយភ្ញៀវ
+                - rowgroup [ref=e228]:
+                  - row [ref=e229]:
+                    - columnheader "ភ្ញៀវ" [ref=e230]
+                    - columnheader "ស្ថានភាព" [ref=e231]
+                    - columnheader "ចំនួន" [ref=e232]
+                - rowgroup [ref=e233]:
+                  - row [ref=e234]:
+                    - rowheader "ដារ៉ា" [ref=e235]
+                    - cell "ចូលរួម" [ref=e236]
+                    - cell "2" [ref=e238]
+                  - row [ref=e239]:
+                    - rowheader "ស្រីនិត" [ref=e240]
+                    - cell "រង់ចាំ" [ref=e241]
+                    - cell "1" [ref=e243]
+                  - row [ref=e244]:
+                    - rowheader "វិសាល" [ref=e245]
+                    - cell "មិនចូលរួម" [ref=e246]
+                    - cell "2" [ref=e248]
+            - paragraph [ref=e249]: ភ្ញៀវឆ្លើយតបនៅលើសន្លឹកការដែលបានផ្សព្វផ្សាយ។ នេះជាគំរូបង្ហាញមុខងារ។
+        - region [ref=e250]:
+          - generic [ref=e251]:
+            - generic [ref=e252]:
+              - paragraph [ref=e253]: ពីគំនិត ទៅកាន់ការអញ្ជើញ
+              - heading "បីជំហាន។ ថ្ងៃពិសេសមួយ។" [level=2] [ref=e254]
+            - paragraph [ref=e255]: ចាប់ផ្តើមពីរចនាបទដែលអ្នកពេញចិត្ត រួចរៀបចំព័ត៌មានឱ្យភ្ញៀវ។
+          - list [ref=e256]:
+            - listitem [ref=e257]:
+              - generic [aria-hidden] [ref=e259]: "01"
+              - heading [level=3] [ref=e264]:
+                - link "ជ្រើសគំរូ" [ref=e265] [cursor=pointer]:
+                  - /url: /templates
+              - paragraph [ref=e269]: មើលគំរូពេញលេញ ហើយជ្រើសរើសរចនាបទសម្រាប់ពិធីរបស់អ្នក។
+            - listitem [ref=e270]:
+              - generic [aria-hidden] [ref=e272]: "02"
+              - heading [level=3] [ref=e276]:
+                - link "កែសម្រួលព័ត៌មាន" [ref=e277] [cursor=pointer]:
+                  - /url: /templates/browse
+              - paragraph [ref=e281]: ចូលគណនី រួចបញ្ចូលឈ្មោះ រូបភាព កម្មវិធី និងទីតាំងពិធី។
+            - listitem [ref=e282]:
+              - generic [aria-hidden] [ref=e284]: "03"
+              - heading [level=3] [ref=e288]:
+                - link "ចែករំលែក និងទទួលចម្លើយ" [ref=e289] [cursor=pointer]:
+                  - /url: /templates/browse
+              - paragraph [ref=e293]: ពិនិត្យសន្លឹកការ រួចផ្សព្វផ្សាយ និងផ្ញើតំណភ្ជាប់ទៅភ្ញៀវ។ តាមដានចម្លើយក្នុងគណនីរបស់អ្នក។
+        - region [ref=e294]:
+          - generic [ref=e295]:
+            - generic [ref=e296]:
+              - paragraph [ref=e297]: ស្វែងយល់មុនជ្រើសរើស
+              - heading "គំរូដែលអ្នកពេញចិត្ត។ កញ្ចប់ដែលអ្នកត្រូវការ។" [level=2] [ref=e298]
+            - paragraph [ref=e299]: ស្វែងយល់ពីគំរូ និងកញ្ចប់សេវាកម្ម។ ពិនិត្យព័ត៌មានកញ្ចប់បច្ចុប្បន្ន និងសិទ្ធិរបស់អ្នកមុនបញ្ជាក់។
+          - generic "កញ្ចប់បច្ចុប្បន្ន" [ref=e300]:
+            - article [ref=e301]:
+              - generic [ref=e302]:
+                - heading "Basic" [level=3] [ref=e303]
+                - paragraph [ref=e304]: $0.01
+                - paragraph [ref=e305]: USD / 365 ថ្ងៃ
+              - list [ref=e306]:
+                - listitem [ref=e307]: "សន្លឹកការ: 1"
+                - listitem [ref=e310]: "ភ្ញៀវក្នុងមួយសន្លឹកការ: 40"
+              - link "មើលព័ត៌មានកញ្ចប់" [ref=e313] [cursor=pointer]:
+                - /url: /pricing
+            - article [ref=e314]:
+              - generic [ref=e315]:
+                - heading "Pro" [level=3] [ref=e316]
+                - paragraph [ref=e317]: $199.00
+                - paragraph [ref=e318]: USD / 365 ថ្ងៃ
+              - list [ref=e319]:
+                - listitem [ref=e320]: "សន្លឹកការ: 20"
+                - listitem [ref=e323]: "ភ្ញៀវក្នុងមួយសន្លឹកការ: 500"
+                - listitem [ref=e326]: រួមបញ្ចូលសិទ្ធិគំរូប្រណិត
+                - listitem [ref=e329]: រួមបញ្ចូលការរៀបចំកន្លែងអង្គុយ
+                - listitem [ref=e332]: រួមបញ្ចូលការស្កេនចូលពិធី
+              - link "មើលព័ត៌មានកញ្ចប់" [ref=e335] [cursor=pointer]:
+                - /url: /pricing
+            - article [ref=e336]:
+              - generic [ref=e337]:
+                - heading "Premium" [level=3] [ref=e338]
+                - paragraph [ref=e339]: $499.00
+                - paragraph [ref=e340]: USD / 365 ថ្ងៃ
+              - list [ref=e341]:
+                - listitem [ref=e342]: "សន្លឹកការ: 999"
+                - listitem [ref=e345]: "ភ្ញៀវក្នុងមួយសន្លឹកការ: 5,000"
+                - listitem [ref=e348]: រួមបញ្ចូលសិទ្ធិគំរូប្រណិត
+                - listitem [ref=e351]: រួមបញ្ចូលការរៀបចំកន្លែងអង្គុយ
+                - listitem [ref=e354]: រួមបញ្ចូលការស្កេនចូលពិធី
+              - link "មើលព័ត៌មានកញ្ចប់" [ref=e357] [cursor=pointer]:
+                - /url: /pricing
+          - generic [ref=e358]:
+            - article [ref=e359]:
+              - heading "គំរូសន្លឹកការរបស់អ្នក" [level=3] [ref=e360]
+              - paragraph [ref=e361]: គំរូកំណត់រចនាបទសន្លឹកការ។ មើលគំរូជាមុនបាន។ គំរូប្រណិតនីមួយៗមានព័ត៌មានតម្លៃ និងសិទ្ធិប្រើប្រាស់ដែលត្រូវពិនិត្យពេលជ្រើសរើស។
+            - article [ref=e362]:
+              - heading "កញ្ចប់សេវាកម្មរបស់អ្នក" [level=3] [ref=e363]
+              - paragraph [ref=e364]: កញ្ចប់កំណត់ចំនួនសន្លឹកការ កម្រិតភ្ញៀវ រយៈពេល និងមុខងារដែលរួមបញ្ចូល។ ចូលគណនីដើម្បីមើលព័ត៌មានបច្ចុប្បន្ន រួមទាំងសិទ្ធិគំរូប្រណិត។
+          - generic [ref=e365]:
+            - paragraph [ref=e366]: ជ្រើសរើសគំរូ ចូលគណនី រួចពិនិត្យតម្លៃ និងសិទ្ធិមុនបង្កើត។ ការមើលគំរូមិនបើកសិទ្ធិប្រណិតទេ។
+            - generic [ref=e367]:
+              - link "ស្វែងយល់ពីកញ្ចប់ និងសិទ្ធិ" [ref=e368] [cursor=pointer]:
+                - /url: /pricing
+              - link "សួរអំពីកញ្ចប់" [ref=e372] [cursor=pointer]:
+                - /url: /contact
+        - region [ref=e373]:
+          - generic [ref=e374]:
+            - paragraph [ref=e375]: ព័ត៌មានមុនចាប់ផ្តើម
+            - heading "សំណួររបស់អ្នក។ ចម្លើយច្បាស់លាស់។" [level=2] [ref=e376]
+          - generic [ref=e377]:
+            - group [ref=e378]:
+              - generic "អាចមើលគំរូដោយមិនចូលគណនីបានទេ?" [ref=e379] [cursor=pointer]
+            - group [ref=e381]:
+              - generic "តើអាចកែសម្រួលអ្វីខ្លះ?" [ref=e382] [cursor=pointer]
+            - group [ref=e384]:
+              - generic "ភ្ញៀវឆ្លើយតបនៅឯណា?" [ref=e385] [cursor=pointer]
+            - group [ref=e387]:
+              - generic "ការមើលគំរូបើកសិទ្ធិប្រើគំរូប្រណិតទេ?" [ref=e388] [cursor=pointer]
+            - group [ref=e390]:
+              - generic "តើការទូទាត់ត្រូវបានបញ្ជាក់ដោយរបៀបណា?" [ref=e391] [cursor=pointer]
+        - region [ref=e393]:
+          - generic [ref=e397]:
+            - heading "ចង់បានការណែនាំបន្ថែម?" [level=2] [ref=e398]
+            - paragraph [ref=e399]: សួរអំពីគំរូ កញ្ចប់ ឬរបៀបរៀបចំសន្លឹកការរបស់អ្នក។ ក្រុមការងាររីករាយស្វែងយល់ពីតម្រូវការរបស់អ្នក។
+          - link "ទាក់ទងក្រុមការងារ" [ref=e400] [cursor=pointer]:
+            - /url: /contact
+        - region [ref=e404]:
+          - heading "ចាប់ផ្តើមថ្ងៃពិសេសរបស់អ្នក ដោយការអញ្ជើញដ៏មានន័យ។" [level=2] [ref=e405]
+          - paragraph [ref=e406]: ជ្រើសរើសគំរូដែលអ្នកពេញចិត្ត ហើយបញ្ចូលរឿងរ៉ាវរបស់អ្នក។
+          - generic [ref=e407]:
+            - link "មើលគំរូសន្លឹកការ" [ref=e408] [cursor=pointer]:
+              - /url: /templates
+            - link "ចាប់ផ្តើមបង្កើត" [ref=e412] [cursor=pointer]:
+              - /url: /app/events/new
+    - contentinfo [ref=e416]:
+      - generic [ref=e417]:
+        - generic [ref=e418]:
+          - link "Koupreng" [ref=e419] [cursor=pointer]:
+            - /url: /
+          - paragraph [ref=e420]: សន្លឹកការឌីជីថល និងការគ្រប់គ្រងភ្ញៀវ សម្រាប់ថ្ងៃពិសេសរបស់អ្នក។
+        - navigation "ស្វែងរក" [ref=e421]:
+          - paragraph [ref=e422]: ស្វែងរក
+          - link "គំរូសន្លឹកការ" [ref=e423] [cursor=pointer]:
+            - /url: /templates
+          - link "កញ្ចប់ និងសិទ្ធិ" [ref=e424] [cursor=pointer]:
+            - /url: /pricing
+          - link "ទីកន្លែង" [ref=e425] [cursor=pointer]:
+            - /url: /venues
+        - navigation "ជំនួយ" [ref=e426]:
+          - paragraph [ref=e427]: នៅជាមួយអ្នក
+          - link "ទាក់ទងយើង" [ref=e428] [cursor=pointer]:
+            - /url: /contact
+          - link "ជំនួយ" [ref=e429] [cursor=pointer]:
+            - /url: /contact
+          - link "ចូលគណនី" [ref=e430] [cursor=pointer]:
+            - /url: /login
+      - generic [ref=e431]:
+        - generic [ref=e432]: © 2026 Koupreng. រក្សាសិទ្ធិគ្រប់យ៉ាង។
+        - generic [ref=e433]: រចនាជាមួយក្តីស្រលាញ់ សម្រាប់គូស្វាមីភរិយាខ្មែរ
+  - complementary [ref=e434]:
+    - button "បើកការជជែកជំនួយ" [ref=e435] [cursor=pointer]

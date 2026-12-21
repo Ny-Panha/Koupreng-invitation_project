@@ -463,8 +463,8 @@
   border-color: color-mix(in srgb, var(--ui-theme-action, #1c3a32) 24%, transparent);
 }
 .invitation-studio .studio-pill-badge--gold {
-  color: var(--ui-theme-link, #76572d);
-  background: color-mix(in srgb, var(--ui-theme-gold, #8c6628) 10%, var(--ui-theme-surface, #fffefb));
+  color: var(--ui-theme-gold, #8c6628);
+  background: color-mix(in srgb, var(--ui-theme-gold, #8c6628) 12%, var(--ui-theme-surface, #fffefb));
   border-color: color-mix(in srgb, var(--ui-theme-gold, #8c6628) 28%, transparent);
 }
 .invitation-studio .studio-pill-badge--info {
@@ -496,13 +496,9 @@
   background: color-mix(in srgb, var(--ui-theme-info, #1d5c77) 8%, var(--ui-theme-surface, #fffefb));
 }
 .invitation-studio .studio-quick-chip--gold {
-  color: var(--ui-theme-link, #76572d);
+  color: var(--ui-theme-gold, #8c6628);
   border-color: color-mix(in srgb, var(--ui-theme-gold, #8c6628) 38%, var(--ui-theme-border, #e4dccd));
   background: color-mix(in srgb, var(--ui-theme-gold, #8c6628) 10%, var(--ui-theme-surface, #fffefb));
-}
-:root[data-color-mode="dark"] .invitation-studio :is(.studio-pill-badge--gold, .studio-quick-chip--gold) {
-  color: var(--ui-theme-gold-bright, #e8cc91);
-  background: var(--ui-theme-gold-soft, #32291a);
 }
 .invitation-studio .studio-quick-chip--success {
   color: var(--ui-theme-success, #166534);

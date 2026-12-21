@@ -3,8 +3,7 @@ import { safeIntroMedia } from '@/features/templates/shared/cinematicIntro';
 import InvitationLightbox from "../../shared/Gallery/InvitationLightbox";
 import DemoRsvpNotice from "../../shared/RSVP/DemoRsvpNotice";
 import InvitationLabel from '@/features/templates/shared/InvitationLabel';
-import DemoWeddingGift from '../../shared/v10/DemoWeddingGift';
-import MandatoryClosingSection from '../../shared/v10/MandatoryClosingSection';
+import InvitationBranding from '../../shared/InvitationBranding';
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -459,6 +458,12 @@ export default function TemplateBoilerplateLayout({
                                 </span>
                                 <div>
                                   <h4 className="text-xs font-bold text-white">{item.title || item.name || ""}</h4>
+                                  {(item.description || item.desc) && (
+                                    <p className="text-[11px] text-zinc-400 mt-0.5">{item.description || item.desc}</p>
+                                  )}
+                                  {item.location && (
+                                    <p className="text-[10px] text-amber-400/80 mt-0.5">{item.location}</p>
+                                  )}
                                 </div>
                               </div>
                             ))}
@@ -544,34 +549,25 @@ export default function TemplateBoilerplateLayout({
                     ) : null;
 
                   case "gift":
-                    return sectionEnabled("gift") ? (
-                      effectiveContent.hasHostContent && (effectiveContent.qrGiftUrl || effectiveContent.bankAccount) ? (
-                        <div key="gift" className="tpl-card text-center space-y-3" data-tx-section="gift">
-                          <div className="tpl-heading">
-                            <span className="tpl-heading__eyebrow">DIGITAL GIFT</span>
-                            <h3 className="tpl-heading__title">ចំណងដៃឌីជីថល (QR Code)</h3>
-                          </div>
-                          {effectiveContent.qrGiftUrl && (
-                            <div className="mx-auto w-40 h-40 bg-white p-2 rounded-2xl shadow-xl border border-amber-500/40">
-                              <img
-                                src={safeIntroMedia(effectiveContent.qrGiftUrl) || undefined}
-                                alt="Gift QR"
-                                className="w-full h-full object-contain"
-                              />
-                            </div>
-                          )}
-                          <p className="text-[11px] text-zinc-400">
-                            ស្កេនតាមរយៈកម្មវិធីធនាគារ (ABA / Bakong KHQR)
-                          </p>
+                    return sectionEnabled("gift") && (effectiveContent.qrGiftUrl || effectiveContent.bankAccount) ? (
+                      <div key="gift" className="tpl-card text-center space-y-3" data-tx-section="gift">
+                        <div className="tpl-heading">
+                          <span className="tpl-heading__eyebrow">DIGITAL GIFT</span>
+                          <h3 className="tpl-heading__title">ចំណងដៃឌីជីថល (QR Code)</h3>
                         </div>
-                      ) : !effectiveContent.hasHostContent ? (
-                        <DemoWeddingGift
-                          key="gift"
-                          variant="emerald"
-                          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
-                          isWeddingDemo={false}
-                        />
-                      ) : null
+                        {effectiveContent.qrGiftUrl && (
+                          <div className="mx-auto w-40 h-40 bg-white p-2 rounded-2xl shadow-xl border border-amber-500/40">
+                            <img
+                              src={safeIntroMedia(effectiveContent.qrGiftUrl) || undefined}
+                              alt="Gift QR"
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                        )}
+                        <p className="text-[11px] text-zinc-400">
+                          ស្កេនតាមរយៈកម្មវិធីធនាគារ (ABA / Bakong KHQR)
+                        </p>
+                      </div>
                     ) : null;
 
                   case "rsvp":
@@ -627,13 +623,10 @@ export default function TemplateBoilerplateLayout({
             })()}
 
             {/* Footer */}
-            <MandatoryClosingSection
-              content={effectiveContent}
-              english={String(effectiveContent.languageMode).toLowerCase() === "en"}
-              variant="emerald"
-              isWedding={false}
-              showBrandLogo={effectiveContent.showBrandMark !== false}
-            />
+            <footer className="text-center pt-8 space-y-2 text-zinc-400 text-xs">
+              <p>សូមថ្លែងអំណរគុណយ៉ាងជ្រាលជ្រៅចំពោះវត្តមានដ៏ឧត្តុង្គឧត្តម</p>
+              <InvitationBranding content={effectiveContent} />
+            </footer>
           </main>
         )}
       </div>

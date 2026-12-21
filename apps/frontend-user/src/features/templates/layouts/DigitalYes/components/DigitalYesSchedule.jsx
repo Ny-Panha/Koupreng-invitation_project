@@ -1,5 +1,5 @@
 import ProgramDetails from "../../../shared/ProgramDetails";
-import { Clock } from "lucide-react";
+import { Clock, MapPin } from "lucide-react";
 
 export default function DigitalYesSchedule({ schedule = [] }) {
   const validSchedule = (Array.isArray(schedule) ? schedule : []).filter(
@@ -38,6 +38,17 @@ export default function DigitalYesSchedule({ schedule = [] }) {
               <h4 className="text-xs sm:text-sm font-semibold text-white leading-snug">
                 {item.title}
               </h4><ProgramDetails item={item} />
+              {(item.desc || item.description) && (
+                <p className="text-[11px] sm:text-xs text-amber-100/75 mt-1 leading-relaxed">
+                  {item.desc || item.description}
+                </p>
+              )}
+              {item.location && (
+                <div className="flex items-center gap-1 text-[11px] text-amber-300/80 mt-1">
+                  <MapPin className="h-3 w-3 shrink-0" />
+                  <span>{item.location}</span>
+                </div>
+              )}
             </div>
           </div>
         ))}

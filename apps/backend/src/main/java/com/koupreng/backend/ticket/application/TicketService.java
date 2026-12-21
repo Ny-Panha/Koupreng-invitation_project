@@ -8,7 +8,6 @@ import com.koupreng.backend.guest.infrastructure.persistence.GuestRepository;
 import com.koupreng.backend.invitation.application.InvitationService;
 import com.koupreng.backend.invitation.application.QrCodeService;
 import com.koupreng.backend.invitation.domain.UserInvitation;
-import com.koupreng.backend.media.domain.MediaType;
 import com.koupreng.backend.media.infrastructure.persistence.MediaFileRepository;
 import com.koupreng.backend.seating.infrastructure.persistence.GuestSeatAssignmentRepository;
 import com.koupreng.backend.shared.exception.ApiException;
@@ -68,20 +67,7 @@ public class TicketService {
             try { value = mapper.readValue(row.getDesignJson(), TicketDesignRequest.class).withVersion(row.getVersion() + 1); }
             catch (JsonProcessingException e) { throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "Ticket design could not be read"); }
         }
-        String coverUrl = imageUrl(eventId, value.coverMediaId());
-        if (coverUrl == null && !Boolean.FALSE.equals(value.useEventPortrait())) {
-            coverUrl = eventPortraitUrl(eventId);
-        }
-        return new TicketDesignResponse(1, value, imageUrl(eventId, value.backgroundMediaId()), coverUrl);
-    }
-
-    private String eventPortraitUrl(Long eventId) {
-        return media.findAllByInvitationIdAndMediaType(eventId, MediaType.COVER_IMAGE).stream()
-                .filter(img -> img.getMimeType() != null && img.getMimeType().matches("image/(jpeg|png|webp)"))
-                .map(com.koupreng.backend.media.domain.MediaFile::getFileUrl)
-                .filter(url -> url != null && !url.isBlank())
-                .findFirst()
-                .orElse(null);
+        return new TicketDesignResponse(1, value, imageUrl(eventId, value.backgroundMediaId()), imageUrl(eventId, value.coverMediaId()));
     }
     private String imageUrl(Long eventId, Long mediaId) {
         if (mediaId == null) return null;
@@ -121,10 +107,7 @@ public class TicketService {
         String host = event.getHostName() == null || event.getHostName().isBlank() ? event.getGroomName() : event.getHostName();
         String partner = event.getPartnerName() == null || event.getPartnerName().isBlank() ? event.getBrideName() : event.getPartnerName();
         return new TicketResponse(guest == null ? "GENERAL" : "GUEST", event.getTitle(), host, partner,
-                Boolean.FALSE.equals(config.showDate()) ? null : event.getEventDate(),
-                Boolean.FALSE.equals(config.showDate()) ? null : event.getEventTime(),
-                Boolean.FALSE.equals(config.showVenue()) ? null : event.getVenueName(),
-                guest == null ? null : guest.getGuestName(),
+                event.getEventDate(), event.getEventTime(), event.getVenueName(), guest == null ? null : guest.getGuestName(),
                 guest != null && config.showGroup() ? guest.getGuestGroup() : null,
                 guest != null && config.showTable() ? (seat == null ? guest.getTableNumber() : seat.getTable().getTableName()) : null,
                 seat != null && config.showTable() ? seat.getSeatLabel() : null,

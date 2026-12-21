@@ -30,7 +30,6 @@ public class CreateTemplatePaymentResponse {
     private String paymentLink;
     private String paymentNote;
     private String provider;
-    private String merchantName;
     private Instant expiresAt;
     private String message;
 
@@ -53,7 +52,6 @@ public class CreateTemplatePaymentResponse {
                 .paymentLink(order.getPaymentLink())
                 .paymentNote(order.getPaymentNote())
                 .provider(order.getProvider())
-                .merchantName(com.koupreng.backend.payment.application.HostedAbaCheckout.merchantFor(order.getProvider()))
                 .expiresAt(order.getExpiresAt())
                 .message(message)
                 .build();

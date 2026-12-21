@@ -1,0 +1,4 @@
+- generic [ref=f2e2]:
+  - status [ref=f2e4]: Loading page...
+  - button "Open support chat" [ref=f2e6] [cursor=pointer]:
+    - generic [ref=f2e7]: Help & Support

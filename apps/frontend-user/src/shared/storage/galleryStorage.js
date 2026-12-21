@@ -3,9 +3,6 @@ const DB_VERSION = 1;
 const STORE_NAME = "items";
 
 function openDB() {
-  if (typeof indexedDB === "undefined") {
-    return Promise.reject(new Error("Gallery storage is unavailable in this browser."));
-  }
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
     request.onupgradeneeded = (event) => {

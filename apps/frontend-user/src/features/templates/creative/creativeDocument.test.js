@@ -7,13 +7,6 @@ const document = { schemaVersion: 1, rendererMode: "creative", theme: { color: "
     { id: "venue", type: "MAP", props: {} }] };
 
 describe("Creative Studio runtime contract", () => {
-  it("keeps curated border overrides scoped to premium Matcha invitations", () => {
-    const matcha = { ...document, opening: { style: "matcha-silk" } };
-    expect(compatibleCreativeOverrides(matcha, { border: "floral" }, true)).toEqual({ border: "floral" });
-    expect(compatibleCreativeOverrides(matcha, { border: "floral" }, false)).toEqual({});
-    expect(compatibleCreativeOverrides(document, { border: "floral" }, true)).toEqual({});
-    expect(compatibleCreativeOverrides(matcha, { border: "arbitrary" }, true)).toEqual({});
-  });
   it("resolves only a supported published document for a previously unknown code", () => {
     const template = { code: "creative-new-test", creativeVersionId: 12, creativeDocument: JSON.stringify(document) };
     expect(resolveTemplateRenderer(template)).toMatchObject({ available: true, creative: document, component: null });

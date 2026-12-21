@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, CalendarDays, Clock } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock, MapPin } from "lucide-react";
 import { groupProgram } from "@/features/templates/shared/program";
 import { formatLocalDate } from "@/shared/utils/localDate";
 import { eventPath } from "./eventRoutes";
@@ -117,6 +117,9 @@ export default function EventTimelineSection({ invitation, eventId, en = true })
                     const title = en
                       ? item.titleEn || item.title
                       : item.title || item.titleEn;
+                    const locationText = en
+                      ? item.locationEn || item.location
+                      : item.location || item.locationEn;
                     const timeLabel = item.time
                       ? item.endTime
                         ? `${item.time} – ${item.endTime}`
@@ -132,6 +135,12 @@ export default function EventTimelineSection({ invitation, eventId, en = true })
                           </span>
                           <span className="overview-timeline-title">{title}</span>
                         </div>
+                        {locationText && (
+                          <span className="overview-timeline-loc">
+                            <MapPin size={12} aria-hidden="true" />
+                            {locationText}
+                          </span>
+                        )}
                       </li>
                     );
                   })}

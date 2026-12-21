@@ -3,9 +3,9 @@ import { useAppearanceStore } from '@/stores/useAppearanceStore';
 import { useLanguageStore } from '@/stores/useLanguageStore';
 
 export default function DisplayPreferences({ compact=false, language=true }) {
-  const mode=useAppearanceStore(state=>state.mode),resolvedMode=useAppearanceStore(state=>state.resolvedMode),setMode=useAppearanceStore(state=>state.setMode);
+  const mode=useAppearanceStore(state=>state.mode),setMode=useAppearanceStore(state=>state.setMode);
   const lang=useLanguageStore(state=>state.lang),setLang=useLanguageStore(state=>state.setLang);
-  const en=lang==='en',dark=mode==='system'?resolvedMode==='dark':mode==='dark';
+  const en=lang==='en',dark=mode==='dark';
   const target=dark?(en?'Switch to light mode':'ប្ដូរទៅផ្ទាំងភ្លឺ'):(en?'Switch to dark mode':'ប្ដូរទៅផ្ទាំងងងឹត');
   return <div className={`app-preferences${compact?' is-compact':''}`}>
     {language && <button type="button" role="switch" className="app-language-toggle" aria-label={en ? 'English interface' : 'ប្រើភាសាអង់គ្លេស'} aria-checked={en} title={en ? 'Switch to Khmer' : 'ប្ដូរទៅភាសាអង់គ្លេស'} onClick={() => setLang(en ? 'km' : 'en')}>

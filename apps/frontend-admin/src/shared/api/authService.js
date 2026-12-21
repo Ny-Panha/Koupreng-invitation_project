@@ -8,7 +8,7 @@ export const authService = {
   login: (identifier, password) =>
     api.post("/auth/login", { identifier, password }, { skipAuth: true }),
 
-  logout: (options) => api.post("/auth/logout", undefined, options),
+  logout: () => api.post("/auth/logout"),
 
   forgotPassword: (email) =>
     api.post("/auth/forgot-password", { email }, { skipAuth: true }),

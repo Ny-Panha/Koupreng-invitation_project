@@ -7,27 +7,27 @@ import { EXPENSE_CATEGORIES, expenseCategoryLabel } from "../expenseCategories";
 import { exportFilteredExpensesCsv } from "../expenseCsv";
 import { formatLocalDate } from "@/shared/utils/localDate";
 import {
-    AlertTriangle,
-    Box,
-    Calendar,
-    Car,
-    CheckCircle2,
-    Clock,
-    Download,
-    Palette,
-    PencilLine,
-    Shirt,
-    Trash2,
-    Utensils,
-    Wallet,
-} from "lucide-react";
+    IoCalendarClearOutline,
+    IoCarOutline,
+    IoCheckmarkCircleOutline,
+    IoColorPaletteOutline,
+    IoCreateOutline,
+    IoCubeOutline,
+    IoDownloadOutline,
+    IoFastFoodOutline,
+    IoShirtOutline,
+    IoTimeOutline,
+    IoTrashOutline,
+    IoWalletOutline,
+    IoWarningOutline,
+} from "react-icons/io5";
 
 const CAT_ICONS = {
-    "Food & Catering": Utensils,
-    "Decor & Flowers": Palette,
-    "Attire & Makeup": Shirt,
-    "Venue & Transport": Car,
-    "Other": Box,
+    "Food & Catering": IoFastFoodOutline,
+    "Decor & Flowers": IoColorPaletteOutline,
+    "Attire & Makeup": IoShirtOutline,
+    "Venue & Transport": IoCarOutline,
+    "Other": IoCubeOutline,
 };
 
 export function ExpenseTable({
@@ -77,12 +77,12 @@ export function ExpenseTable({
                     <label className="k-collection-field"><span>{lang === 'en' ? 'Sort by' : 'តម្រៀបតាម'}</span><select value={sort} onChange={event => {setSort(event.target.value);setPage(0);}}><option value="newest">{lang === 'en' ? 'Newest first' : 'ថ្មីបំផុត'}</option><option value="oldest">{lang === 'en' ? 'Oldest first' : 'ចាស់បំផុត'}</option><option value="name">{lang === 'en' ? 'Name A–Z' : 'ឈ្មោះ ក–អ'}</option><option value="name-desc">{lang === 'en' ? 'Name Z–A' : 'ឈ្មោះ អ–ក'}</option><option value="amount" disabled={activeCurrency === 'All'}>{lang === 'en' ? 'Amount: low to high' : 'ចំនួន៖ តិចទៅច្រើន'}</option><option value="amount-desc" disabled={activeCurrency === 'All'}>{lang === 'en' ? 'Amount: high to low' : 'ចំនួន៖ ច្រើនទៅតិច'}</option></select></label>
                     {!controlledCurrency && currencies.length>1 && <label className="k-collection-field"><span>{lang === 'en' ? 'Currency' : 'រូបិយប័ណ្ណ'}</span><select aria-label={lang === 'en' ? 'Filter by currency' : 'តម្រៀបតាមរូបិយប័ណ្ណ'} value={activeCurrency} onChange={event => {setSelectedCurrency(event.target.value);if(event.target.value === 'All') setSort('newest');setPage(0);}}><option value="All">{lang === 'en' ? 'All currencies' : 'គ្រប់រូបិយប័ណ្ណ'}</option>{currencies.map(code => <option key={code} value={code}>{code}</option>)}</select></label>}
                     <button type="button" className="workspace-button exp-reset-button" disabled={!hasActiveFilters} onClick={() => {setSelectedCat('All');setSelectedCurrency('All');setSearch('');setPage(0);}}>{t ? t('clearFilters') : 'Clear filters'}</button>
-                    <button type="button" className="workspace-button exp-export-button" disabled={!filtered.length} onClick={() => exportFilteredExpensesCsv(filtered,eventTitle)}><Download size={16} strokeWidth={1.75} aria-hidden="true" />{lang === 'en' ? 'Export CSV' : 'នាំចេញ CSV'}</button>
+                    <button type="button" className="workspace-button exp-export-button" disabled={!filtered.length} onClick={() => exportFilteredExpensesCsv(filtered,eventTitle)}><IoDownloadOutline aria-hidden="true"/>{lang === 'en' ? 'Export CSV' : 'នាំចេញ CSV'}</button>
                 </div>
             </div>}
             {filtered.length === 0 ? (
                 <div className="exp-empty">
-                    <div className="exp-empty-icon"><Wallet size={28} strokeWidth={1.5} aria-hidden="true" /></div>
+                    <div className="exp-empty-icon"><IoWalletOutline aria-hidden="true" /></div>
                     <h3>{t ? t(expenses.length ? "noMatches" : "emptyTitle") : "No expense records yet"}</h3>
                     <p>{t ? t(expenses.length ? "noMatchesText" : "emptyText") : "Start by recording your first wedding expense."}</p>
                     {!expenses.length && onAddExpense && <button type="button" className="workspace-button primary" onClick={onAddExpense}>{lang === 'en' ? 'Record first expense' : 'កត់ត្រាចំណាយដំបូង'}</button>}
@@ -103,7 +103,7 @@ export function ExpenseTable({
                         </thead>
                         <tbody>
                             {visible.map((item) => {
-                                const Icon = CAT_ICONS[item.category] || Box;
+                                const Icon = CAT_ICONS[item.category] || IoCubeOutline;
                                 const isItemOver = item.budget > 0 && item.amount > item.budget;
                                 return (
                                     <tr key={item.id} className={isItemOver ? "exp-row-over" : ""}>
@@ -130,23 +130,23 @@ export function ExpenseTable({
                                             </span>
                                             {isItemOver && (
                                                 <span className="exp-over-tag">
-                                                    <AlertTriangle size={15} strokeWidth={1.75} aria-hidden="true" />
+                                                    <IoWarningOutline aria-hidden="true" />
                                                     {t ? t("sumOverBudget") : "Over"}
                                                 </span>
                                             )}
                                         </td>
                                         <td data-label={t ? t("colDate") : "Date"}>
                                             <span className="exp-date-val">
-                                                <Calendar size={14} strokeWidth={1.75} aria-hidden="true" />
+                                                <IoCalendarClearOutline aria-hidden="true" />
                                                 {formatLocalDate(item.date, lang)}
                                             </span>
                                         </td>
                                         <td data-label={t ? t("colStatus") : "Status"}>
                                             <span className={`exp-status-badge ${item.status === "paid" ? "paid" : "pending"}`}>
                                                 {item.status === "paid" ? (
-                                                    <><CheckCircle2 size={14} strokeWidth={1.75} aria-hidden="true" />{t ? t("statusPaid") : "Paid"}</>
+                                                    <><IoCheckmarkCircleOutline aria-hidden="true" />{t ? t("statusPaid") : "Paid"}</>
                                                 ) : (
-                                                    <><Clock size={14} strokeWidth={1.75} aria-hidden="true" />{t ? t("statusPending") : "Pending"}</>
+                                                    <><IoTimeOutline aria-hidden="true" />{t ? t("statusPending") : "Pending"}</>
                                                 )}
                                             </span>
                                         </td>
@@ -157,7 +157,7 @@ export function ExpenseTable({
                                                     className="exp-action-btn"
                                                     onClick={() => editExpense(item)}
                                                 >
-                                                    <PencilLine size={15} strokeWidth={1.75} aria-hidden="true" />
+                                                    <IoCreateOutline aria-hidden="true" />
                                                     {t ? t("editBtn") : "Edit"}
                                                 </button>
                                                 <button
@@ -166,7 +166,7 @@ export function ExpenseTable({
                                                     disabled={saving}
                                                     onClick={() => deleteExpense(item.id)}
                                                 >
-                                                    <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />
+                                                    <IoTrashOutline aria-hidden="true" />
                                                     {t ? t("deleteBtn") : "Delete"}
                                                 </button>
                                             </div>

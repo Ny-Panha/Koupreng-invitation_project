@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { Aurora, BlurText, ShinyText, SpotlightCard } from "@/shared/ui/vendor";
 import { useLanguageStore } from "../../../stores/useLanguageStore";
@@ -112,10 +112,15 @@ export default function AuthLayout({ children, variant = "default", persistent =
             </div>
           </div>
 
-          <div className="auth-card-wrap">
+          <motion.div
+            className="auth-card-wrap"
+            initial={reduced ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={reduced ? { duration: 0 } : { duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+          >
             <Link to="/" className="auth-brand" aria-label={copy("គូព្រេង · ទំព័រដើម", "Koupreng · Home")}><BrandLogo variant="auth" priority decorative /></Link>
             {children}
-          </div>
+          </motion.div>
         </div>
       </div>
     </div>

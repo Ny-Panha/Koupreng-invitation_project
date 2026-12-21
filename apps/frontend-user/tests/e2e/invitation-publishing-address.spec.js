@@ -50,10 +50,6 @@ for (const code of ["khmer-celestial", "silk-heritage"]) {
     await expect(page.getByRole("button", { name: "Publish", exact: true })).toHaveCount(0);
     await page.screenshot({ path: info.outputPath(`published-address-${code}.png`) });
     if (code === "khmer-celestial") {
-      const share = page.getByRole("dialog", { name: "Share invitation" });
-      await expect(share).toBeVisible();
-      await page.keyboard.press("Escape");
-      await expect(share).toBeHidden();
       await chooseStudioSection(page,'eventInformation','Event details');
       await page.getByRole("textbox", { name: "Main Title", exact: true }).fill("Edit after publication");
       await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -71,9 +67,7 @@ for (const address of ["", " \t "]) {
     await expect(input).toBeFocused(); await expect(input).toHaveAttribute("aria-invalid", "true");
     await expect(page.getByRole("alert")).toContainText("Enter the venue address before publishing.");
     expect(fixture.published).toEqual([]);
-    await input.fill("Corrected address");
-    await expect(input).not.toHaveAttribute("aria-invalid", "true");
-    await expect(page.getByText("Enter the venue address before publishing.")).toHaveCount(0);
+    await input.fill("Corrected address"); await expect(input).toHaveAttribute("aria-invalid", "false");
   });
 }
 

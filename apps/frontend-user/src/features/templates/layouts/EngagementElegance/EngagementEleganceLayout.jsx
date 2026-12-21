@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowLeft, ArrowUpRight, Heart, MapPin, Music2, Pause, RotateCcw } from 'lucide-react';
 import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion';
@@ -8,12 +8,11 @@ import { projectLocale } from '../../shared/localizedContent';
 import { formatEventDate, formatEventTime, resolveEvent } from '../../shared/eventDateTime';
 import CoverBackground from '../../shared/Openings/CoverBackground';
 import { useCinematicOpening, useCinematicPlayback } from '../../shared/Openings/cinematicOpeningContext';
-import InvitationMenuSection from '../../shared/menu/InvitationMenuSection';
 import SaveTheDate from '../../shared/SaveTheDate';
 import ProgramTimeline from '../../shared/ProgramTimeline';
 import { visibleProgramDays } from '../../shared/program';
 import InvitationLightbox from '../../shared/Gallery/InvitationLightbox';
-import MandatoryClosingSection from '../../shared/v10/MandatoryClosingSection';
+import InvitationBranding from '../../shared/InvitationBranding';
 import { useTemplateMusicController } from '../../experience/hooks/useTemplateMusicController';
 import manifest from './template.json';
 import './engagement-elegance.css';
@@ -161,16 +160,11 @@ export default function EngagementEleganceLayout({
         {vm.googleMapsUrl && <a className="ee-button ee-button-light" href={vm.googleMapsUrl} target="_blank" rel="noopener noreferrer">{copy('បើកផែនទី', 'Get directions')}<ArrowUpRight size={18} aria-hidden="true" /></a>}
       </div>
     </section>,
-    rsvp: enabled('rsvp') && (
-      <Fragment key="rsvp">
-        <InvitationMenuSection wedding={false} content={vm} english={english} />
-        <section id="ee-rsvp" className="ee-rsvp ee-section" data-section-key="rsvp" aria-labelledby="ee-rsvp-title">
-          <Rings /><h2 id="ee-rsvp-title">{copy('វត្តមានលោកអ្នក ជាក្តីរីករាយរបស់យើង', 'There’s a place for you here.')}</h2>
-          <p>{copy('សូមចូលរួមចែករំលែកភាពរីករាយជាមួយយើងខ្ញុំ។', 'It wouldn’t be the same without you. Let us know if you can join us.')}</p>
-          {children || <p className="ee-demo-notice">{copy('នេះជាគំរូបង្ហាញ។ សូមឆ្លើយតបតាមសំបុត្រអញ្ជើញដែលបានផ្សព្វផ្សាយ។', 'You’re viewing a sample invitation. Guests can RSVP on the published invitation.')}</p>}
-        </section>
-      </Fragment>
-    ),
+    rsvp: enabled('rsvp') && <section key="rsvp" id="ee-rsvp" className="ee-rsvp ee-section" data-section-key="rsvp" aria-labelledby="ee-rsvp-title">
+      <Rings /><h2 id="ee-rsvp-title">{copy('វត្តមានលោកអ្នក ជាក្តីរីករាយរបស់យើង', 'There’s a place for you here.')}</h2>
+      <p>{copy('សូមចូលរួមចែករំលែកភាពរីករាយជាមួយយើងខ្ញុំ។', 'It wouldn’t be the same without you. Let us know if you can join us.')}</p>
+      {children || <p className="ee-demo-notice">{copy('នេះជាគំរូបង្ហាញ។ សូមឆ្លើយតបតាមសំបុត្រអញ្ជើញដែលបានផ្សព្វផ្សាយ។', 'You’re viewing a sample invitation. Guests can RSVP on the published invitation.')}</p>}
+    </section>,
   };
   const order = [...new Set([...(Array.isArray(vm.sectionOrder) ? vm.sectionOrder.map(key => key === 'venue' ? 'map' : key) : []), 'countdown', 'schedule', 'gallery', 'map', 'rsvp'])];
   return <div className="tpl-engagement-elegance" style={style} lang={english ? 'en' : 'km'} data-template-renderer="engagement-elegance" data-motion={reduced ? 'reduced' : 'full'} data-gate={gate}>
@@ -210,14 +204,7 @@ export default function EngagementEleganceLayout({
         <footer id="ee-closing" className="ee-closing" data-section-key="closing">
           {enabled('closing') && <><Heart size={19} strokeWidth={1.25} aria-hidden="true" /><h2>{vm.thankYouTitle || copy('អរគុណដោយក្តីស្រឡាញ់', 'With love, always.')}</h2>{vm.thankYouText && <p>{vm.thankYouText}</p>}<p className="ee-signature">{vm.groom} & {vm.bride}</p></>}
           <button type="button" className="ee-replay" onClick={replay}><RotateCcw size={15} aria-hidden="true" />{copy('មើលគម្របម្ដងទៀត', 'Replay the invitation')}</button>
-          <MandatoryClosingSection
-            content={vm}
-            english={english}
-            variant="botanical"
-            isWedding={false}
-            showHeading={false}
-            showBrandLogo={vm.showBrandMark !== false}
-          />
+          <InvitationBranding content={vm} language={language} textOnly />
         </footer>
       </main>
       {enabled('rsvp') && <nav aria-label={label('ការចូលរួម', 'Attendance')}><a className="ee-floating-rsvp" href="#ee-rsvp">{copy('បញ្ជាក់ការចូលរួម', 'Join the celebration')}<ArrowUpRight size={16} aria-hidden="true" /></a></nav>}

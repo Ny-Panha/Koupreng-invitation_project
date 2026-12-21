@@ -14,7 +14,7 @@ export default function DigitalYesRsvpModal({ children }) {
 
   if (children) {
     return (
-      <div id="rsvp-section" className="tdy-rsvp-hosted mt-6 max-w-md mx-auto w-full text-left">
+      <div id="rsvp-section" className="rounded-3xl bg-black/50 border border-amber-400/35 p-6 sm:p-8 mt-6 text-left backdrop-blur-md max-w-md mx-auto w-full shadow-lg">
         {children}
       </div>
     );

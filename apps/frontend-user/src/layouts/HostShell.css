@@ -27,10 +27,7 @@
 }
 
 /* Event management owns a single-document scroll shell with sticky rail. */
-.dash-wrapper.dash-wrapper--event {
-  --event-header-height: 60px;
-  --host-nav-offset: calc(var(--event-header-height) + 1px + env(safe-area-inset-top, 0px));
-}
+.dash-wrapper.dash-wrapper--event { --host-nav-offset: calc(68px + env(safe-area-inset-top, 0px)); }
 .dash-wrapper--event > .dash-main-scroll { overflow-x: clip; overflow-y: visible; }
 .dash-wrapper--event .host-logo-box:hover { transform: none; }
 .dash-wrapper.dash-wrapper--event.dash-wrapper--studio { --host-nav-offset: 0px; }
@@ -39,11 +36,8 @@
   .dash-wrapper--event:not(.dash-wrapper--studio) > .dash-main-scroll { box-sizing: border-box; overflow-x: clip; overflow-y: visible; }
 }
 @media (max-width: 767px) {
-  .dash-wrapper { --host-nav-offset: calc(58px + env(safe-area-inset-top, 0px)); }
-  .dash-wrapper.dash-wrapper--event { --event-header-height: 54px; }
-  .dash-wrapper:not(.dash-wrapper--event):not(.dash-wrapper--studio):not(.dash-wrapper--preview) .dash-main-scroll {
-    padding-bottom: calc(var(--ui-dock-height, 58px) + 22px + env(safe-area-inset-bottom, 0px));
-  }
+  .dash-wrapper,
+  .dash-wrapper--event { --host-nav-offset: calc(64px + env(safe-area-inset-top, 0px)); }
 }
 
 /* Module headings must also work when opened directly, before another route's CSS loads. */
@@ -99,8 +93,8 @@
   left: 16px;
   z-index: 6000;
   padding: 10px 16px;
-  background: var(--ui-theme-action, #1c3a32);
-  color: var(--ui-theme-on-action, #ffffff);
+  background: var(--ui-forest, #2e433a);
+  color: #ffffff;
   border-radius: 8px;
   font-family: var(--ui-font);
   font-size: 14px;
@@ -116,16 +110,3 @@
   outline: 3px solid var(--ui-focus, #0f766e);
   outline-offset: 2px;
 }
-
-.workspace-preferences { padding: clamp(1rem, 3vw, 1.75rem); border: 1px solid var(--ui-theme-hairline); border-radius: var(--ui-radius-lg, 16px); background: var(--ui-theme-surface); }
-.workspace-preferences-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; margin-block: 1rem; }
-.workspace-preferences select { min-height: 44px; width: 100%; }
-.dash-wrapper[data-workspace-text="large"] :is(.workspace-page, .account-settings-content, .notif-page) { font-size: 1.125em; }
-.dash-wrapper[data-workspace-motion="reduce"] :is(.dash-main-scroll, .dash-main-scroll *, .host-header-wrapper, .host-header-wrapper *) { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
-[data-keyboard-open="true"] .host-mobile-dock { display: none; }
-@media (pointer: fine) {
-  [data-workspace-density="compact"] :is(.notif-item, .event-card, .workspace-table th, .workspace-table td) { padding-block: 0.5rem; }
-}
-
-.overview-disclosure > summary { min-height: 44px; padding-block: .5rem; cursor: pointer; font-weight: 700; }
-.overview-disclosure-content { display: grid; min-width: 0; gap: 1rem; margin-top: .5rem; }

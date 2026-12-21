@@ -63,7 +63,7 @@ final class LocalizedInvitationPolicy {
             if (km.has("partnerName")) request.setPartnerName(km.path("partnerName").asText());
         }
         String serialized = next.toString();
-        if (serialized.length() > 100000) throw invalid();
+        if (serialized.length() > 50000) throw invalid();
         return serialized;
     }
 
@@ -138,7 +138,7 @@ final class LocalizedInvitationPolicy {
         }
         if (enabledSections.path("schedule").asBoolean(true) && (!root.path("showSchedule").isBoolean() || root.path("showSchedule").asBoolean())) {
             for (var row : root.path("schedule")) if ((!row.path("enabled").isBoolean() || row.path("enabled").asBoolean())
-                    && row.path("titleEn").asText("").isBlank()) throw invalid();
+                    && ((!row.path("location").asText("").isBlank() && row.path("locationEn").asText("").isBlank()) || row.path("titleEn").asText("").isBlank() || (!row.path("description").asText("").isBlank() && row.path("descriptionEn").asText("").isBlank()))) throw invalid();
             for (var day : root.path("programDays")) if (day.path("enabled").asBoolean(true) && !day.path("title").asText(day.path("titleKm").asText("")).isBlank() && day.path("titleEn").asText("").isBlank()) throw invalid();
         }
     }
@@ -169,14 +169,13 @@ final class LocalizedInvitationPolicy {
 
     static String publicContent(String content) {
         var root = object(content);
-        InvitationContentPolicy.stripDeprecatedAgendaFields(root);
-        if (!root.has(KEY)) return root.toString();
+        if (!root.has(KEY)) return content;
         var localized = (ObjectNode) root.path(KEY);
         boolean english = false;
         for (var locale : localized.path("enabledLocales")) if (locale.asText().equals("en")) english = true;
         if (!english) {
             localized.remove("en");
-            for (var key : List.of("schedule", "programDays")) for (var row : root.path(key)) if (row.isObject()) ((ObjectNode) row).remove(List.of("titleEn"));
+            for (var key : List.of("schedule", "programDays")) for (var row : root.path(key)) if (row.isObject()) ((ObjectNode) row).remove(List.of("titleEn", "descriptionEn", "locationEn"));
             for (var group : root.path("familyGroupsV1")) {
                 hideEnglishPair(group.path("label"));
                 for (var member : group.path("members")) for (var key : List.of("name", "honorific", "relationship")) hideEnglishPair(member.path(key));

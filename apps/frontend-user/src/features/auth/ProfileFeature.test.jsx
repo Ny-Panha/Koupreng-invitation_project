@@ -1,4 +1,3 @@
-import { MemoryRouter } from "react-router-dom";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ProfilePage from "./ProfileFeature";
@@ -50,7 +49,7 @@ describe("ProfileFeature", () => {
   afterEach(cleanup);
 
   it("loads and renders user profile data", async () => {
-    render(<MemoryRouter><ProfilePage /></MemoryRouter>);
+    render(<ProfilePage />);
 
     await waitFor(() => {
       expect(screen.getByRole("heading", { name: /Your profile/i })).toBeInTheDocument();
@@ -63,7 +62,7 @@ describe("ProfileFeature", () => {
   });
 
   it("updates full name and phone number on submit", async () => {
-    render(<MemoryRouter><ProfilePage /></MemoryRouter>);
+    render(<ProfilePage />);
 
     await waitFor(() => {
       expect(screen.getByLabelText(/Full name/i)).toHaveValue("Koupreng Host");
@@ -91,7 +90,7 @@ describe("ProfileFeature", () => {
 
   it("shows error alert when profile save fails", async () => {
     userService.updateProfile.mockRejectedValueOnce(new Error("Network timeout"));
-    render(<MemoryRouter><ProfilePage /></MemoryRouter>);
+    render(<ProfilePage />);
 
     await waitFor(() => {
       expect(screen.getByLabelText(/Full name/i)).toHaveValue("Koupreng Host");
@@ -105,7 +104,7 @@ describe("ProfileFeature", () => {
   });
 
   it("toggles change password accordion and updates password with validation", async () => {
-    render(<MemoryRouter><ProfilePage /></MemoryRouter>);
+    render(<ProfilePage />);
 
     await waitFor(() => {
       expect(screen.getByRole("heading", { name: /Your profile/i })).toBeInTheDocument();
@@ -141,7 +140,7 @@ describe("ProfileFeature", () => {
   });
 
   it("renders in Khmer locale and preserves edited profile inputs when language changes", async () => {
-    render(<MemoryRouter><ProfilePage /></MemoryRouter>);
+    render(<ProfilePage />);
 
     const nameInput = await screen.findByLabelText(/Full name/i);
     expect(nameInput).toHaveValue("Koupreng Host");

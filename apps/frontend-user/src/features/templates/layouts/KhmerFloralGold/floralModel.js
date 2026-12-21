@@ -1,7 +1,7 @@
 import { guestLocale, localeContent, projectLocale, translationReadiness } from '../../shared/localizedContent';
 import { safeIntroMedia } from '../../shared/cinematicIntro';
 
-export const FLORAL_ORDER = ['invitation', 'family', 'couplePhoto', 'countdown', 'schedule', 'map', 'gallery', 'rsvp', 'gift', 'wishes', 'closing'];
+export const FLORAL_ORDER = ['invitation', 'family', 'couplePhoto', 'countdown', 'schedule', 'map', 'gallery', 'closing', 'rsvp'];
 export const floralColor = value => /^#[a-f\d]{6}$/i.test(value || '') ? value : undefined;
 export function floralLocales(content, hosted) {
   if (content.localizedContentV1) {
@@ -25,10 +25,10 @@ export function floralContent(content, requested) {
 }
 export function floralSections(content) {
   const aliases = { venue: 'map', calendar: 'countdown', couple: 'family' };
-  const requested = (content.sectionOrder || []).map(key => aliases[key] || key).filter(key => !['gift', 'wishes', 'closing'].includes(key));
+  const requested = (content.sectionOrder || []).map(key => aliases[key] || key);
   return [...new Set([...requested, ...FLORAL_ORDER])].filter(key => FLORAL_ORDER.includes(key)
     && (key !== 'countdown' || content.saveTheDate?.enabled !== false)
-    && (key === 'closing' || (content.enabledSections?.[key] !== false && content[`show${key[0].toUpperCase()}${key.slice(1)}`] !== false)));
+    && content.enabledSections?.[key] !== false && content[`show${key[0].toUpperCase()}${key.slice(1)}`] !== false);
 }
 export function floralPhotos(content, english) {
   const photos = content.photos ?? content.gallery ?? [];

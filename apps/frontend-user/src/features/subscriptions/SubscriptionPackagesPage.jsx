@@ -11,10 +11,6 @@ import { FEATURES, eligiblePlans, safeReturnTo } from '@/shared/access/accessDec
 import { featureNames, quotaNames } from '@/shared/access/accessCopy';
 import { refreshAccess } from '@/shared/feedback/feedback';
 import { invitationService } from '@/features/invitations/api/invitationApi';
-import HostedPaymentPanel from "../payments/HostedPaymentPanel";
-import { canStartHostedPayment, isHostedPayment } from "../payments/hostedPayment";
-import { paymentService } from "../payments/paymentService";
-import { usePaymentCapabilities } from "../payments/usePaymentCapabilities";
 import "../../shared/styles/workspace-ui.css";
 import "./SubscriptionPackagesPage.css";
 import "./PackageCheckout.css";
@@ -26,7 +22,7 @@ function orderStage(order) {
   if (isGrant(order)) return order.active === true && order.status === "ACTIVE" ? "grant" : "grant-ended";
   if (isActivated(order)) return "success";
   if ([order?.status, order?.paymentStatus].some(value => ["CANCELLED", "CANCELED", "FAILED"].includes(value))) return "failed";
-  if (["REVIEW_REQUIRED", "PENDING_REVIEW", "PAID_PENDING_REVIEW"].includes(order?.status) || order?.paymentStatus === "PAID") return "review";
+  if (["REVIEW_REQUIRED", "PENDING_REVIEW"].includes(order?.status) || order?.paymentStatus === "PAID") return "review";
   return "waiting";
 }
 const isPending = order => !!order?.orderCode && ["waiting", "review"].includes(orderStage(order));
@@ -49,7 +45,7 @@ export default function SubscriptionPackagesPage() {
   const [packages, setPackages] = useState([]);
   const [publicCatalog, setPublicCatalog] = useState([]);
   const [eventQuota, setEventQuota] = useState(null);
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const feature = FEATURES.includes(searchParams.get('feature')) ? searchParams.get('feature') : '';
   const resource = Object.hasOwn(quotaNames, searchParams.get('resource') || '') ? searchParams.get('resource') : '';
   const returnTo = safeReturnTo(searchParams.get('returnTo'));
@@ -64,17 +60,8 @@ export default function SubscriptionPackagesPage() {
   const [error, setError] = useState("");
   const [accountError, setAccountError] = useState("");
   const [checkout, setCheckout] = useState(null);
-  const capabilities = usePaymentCapabilities();
-  const attempt = useRef(null);
   const submitting = useRef(false);
   const target = searchParams.get("package")?.toUpperCase();
-  const hostedOrderCode = searchParams.get("order");
-  const updateHostedOrderCode = (orderCode) => {
-    const params = new URLSearchParams(searchParams);
-    if (orderCode) params.set("order", orderCode);
-    else params.delete("order");
-    if (params.toString() !== searchParams.toString()) setSearchParams(params, { replace: true });
-  };
   const load = useCallback(async () => {
     const generation = ++loadGeneration.current;
     setRefreshing(true);
@@ -100,21 +87,11 @@ export default function SubscriptionPackagesPage() {
   }, [copy, feature, resource, quotaEventId]);
   useEffect(() => { load(); return () => { loadGeneration.current += 1; }; }, [load]);
 
-  useEffect(() => {
-    const order = hostedOrderCode && history.find(order => order.orderCode === hostedOrderCode && isHostedPayment(order));
-    if (order) setCheckout(value => value || { ...order, plan: order.packagePlan, stage: orderStage(order) });
-  }, [history, hostedOrderCode]);
-
   const resume = async order => {
-    setCheckout(value => value?.orderCode === order.orderCode ? value : { ...order, plan: order.packagePlan, stage: orderStage(order) });
-    if (isHostedPayment(order)) updateHostedOrderCode(order.orderCode);
+    setCheckout({ ...order, plan: order.packagePlan, stage: orderStage(order) });
     try {
       const latest = await subscriptionService.order(order.orderCode);
-      if (!latest?.status || (latest.orderCode && latest.orderCode !== order.orderCode)) throw new Error(copy("មិនអាចផ្ទុកការបញ្ជាទិញ។", "Could not load the order."));
-      setCheckout(value => value?.orderCode === order.orderCode && !isActivated(value) &&
-        (value.paymentStatus !== "CANCELLED" || isActivated(latest))
-        ? { ...value, ...latest, stage: orderStage(latest), validationError: "" } : value);
-      if (isHostedPayment(latest) && !isHostedPayment(order)) updateHostedOrderCode(order.orderCode);
+      setCheckout(value => value?.orderCode === order.orderCode ? { ...value, ...latest, stage: orderStage(latest), validationError: "" } : value);
       if (isActivated(latest)) await load();
     } catch (err) { setCheckout(value => value?.orderCode === order.orderCode ? { ...value, validationError: err.message } : value); }
   };
@@ -136,27 +113,10 @@ export default function SubscriptionPackagesPage() {
       const orders = await subscriptionService.history();
       const existing = orders?.find(order => isPending(order) && order.packagePlan?.id === checkout.plan.id);
       if (existing) { setHistory(orders); await resume(existing); return; }
-      const productId = checkout.plan.id;
-      if (canStartHostedPayment(capabilities, checkout.plan.currency) && attempt.current?.productId !== productId) {
-        attempt.current = { productId, key: crypto.randomUUID() };
-      }
-      const activeAttempt = attempt.current?.productId === productId ? attempt.current : null;
-      let order;
-      if (activeAttempt) {
-        const session = await paymentService.checkout({ purpose: "SUBSCRIPTION", productId, payerName, payerAccountLast3: last3 }, activeAttempt.key);
-        if (session?.purpose !== "SUBSCRIPTION" || !session.paymentId || !session.orderCode) {
-          throw new Error(copy("មិនអាចបញ្ជាក់ការបញ្ជាទិញ។ សូមពិនិត្យប្រវត្តិការទូទាត់។", "Could not verify the order. Check your payment history."));
-        }
-        order = await subscriptionService.order(session.orderCode);
-        if (order?.orderCode !== session.orderCode) throw new Error(copy("មិនអាចផ្ទុកការបញ្ជាទិញ។", "Could not load the order."));
-        attempt.current = null;
-      } else {
-        order = await subscriptionService.purchase(productId, payerName, last3);
-      }
+      const order = await subscriptionService.purchase(checkout.plan.id, payerName, last3);
       setHistory(orders => [{ ...order, packagePlan: order.packagePlan || checkout.plan }, ...orders]);
       setCheckout(value => ({ ...value, ...order, stage: orderStage(order), validationError: "" }));
-      if (isHostedPayment(order)) updateHostedOrderCode(order.orderCode);
-      if (order.paymentUrl && !isActivated(order) && !isHostedPayment(order)) {
+      if (order.paymentUrl && !isActivated(order)) {
         // noopener can return null even when the window opens. The persistent
         // PayWay action also works when a browser blocks this automatic attempt.
         try { window.open(order.paymentUrl, "_blank", "noopener,noreferrer"); }
@@ -172,29 +132,25 @@ export default function SubscriptionPackagesPage() {
     }
     finally { submitting.current = false; setSaving(false); }
   };
-  const checkoutOrderCode = checkout?.orderCode, checkoutStage = checkout?.stage;
-  const isHostedCheckout = isHostedPayment(checkout);
   useEffect(() => {
-    if (!checkoutOrderCode || !["waiting", "review"].includes(checkoutStage)) return;
+    if (!checkout?.orderCode || !["waiting", "review"].includes(checkout.stage)) return;
     let cancelled = false, inFlight = false;
     const poll = async () => {
-      if (inFlight || (isHostedCheckout && (!navigator.onLine || document.visibilityState === "hidden"))) return;
+      if (inFlight) return;
       inFlight = true;
       try {
-        const order = await subscriptionService.order(checkoutOrderCode);
+        const order = await subscriptionService.order(checkout.orderCode);
         if (cancelled) return;
-        if (!order?.status || (order.orderCode && order.orderCode !== checkoutOrderCode)) throw new Error(copy("មិនអាចផ្ទុកការបញ្ជាទិញ។", "Could not load the order."));
         const stage = orderStage(order);
-        setCheckout(value => value?.orderCode === checkoutOrderCode && !isActivated(value) &&
-          (value.paymentStatus !== "CANCELLED" || isActivated(order)) ? { ...value, ...order, stage, validationError: "" } : value);
+        setCheckout(value => ({ ...value, ...order, stage, validationError: "" }));
         if (stage === "success") await load();
-      } catch (err) { if (!cancelled) setCheckout(value => value?.orderCode === checkoutOrderCode && !isActivated(value) ? { ...value, validationError: err.message || copy("មិនអាចពិនិត្យស្ថានភាពការទូទាត់បានទេ។", "Could not refresh payment status.") } : value); }
+      } catch (err) { if (!cancelled) setCheckout(value => ({ ...value, validationError: err.message || (lang === "en" ? "Could not refresh payment status." : "មិនអាចពិនិត្យស្ថានភាពការទូទាត់បានទេ។") })); }
       finally { inFlight = false; }
     };
     poll();
-    const timer = window.setInterval(poll, isHostedCheckout ? 12000 : 4000);
+    const timer = window.setInterval(poll, 4000);
     return () => { cancelled = true; window.clearInterval(timer); };
-  }, [checkoutOrderCode, checkoutStage, isHostedCheckout, copy, load]);
+  }, [checkout?.orderCode, checkout?.stage, lang, load]);
 
   const usage = resource === 'guestsPerInvitation' ? eventQuota : current?.quotas?.[resource];
   const contextual = Boolean(feature || resource);
@@ -250,7 +206,7 @@ export default function SubscriptionPackagesPage() {
         [copy("តើអាចបន្តការទូទាត់ដែលរង់ចាំបានទេ?", "Can I continue an existing payment?"), copy("អាច។ ចុចមើលការទូទាត់ក្នុងប្រវត្តិខាងលើ។ សូមពិនិត្យស្ថានភាពមុនបង្កើតការទូទាត់ថ្មី ឬផ្ទេរប្រាក់ម្ដងទៀត។", "Yes. Open the order in your history to check its status and continue an available payment link. Check before starting or paying another order.")],
       ].map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
     </section>
-    <Checkout checkout={checkout} saving={saving} copy={copy} lang={lang} onChange={setCheckout} onSubmit={createCheckout} onRefresh={() => resume({ ...checkout, packagePlan: checkout.plan || checkout.packagePlan })} returnTo={contextual ? returnTo : '/app/events'} onClose={() => { if (!saving) { updateHostedOrderCode(null); setCheckout(null); load(); } }} />
+    <Checkout checkout={checkout} saving={saving} copy={copy} lang={lang} onChange={setCheckout} onSubmit={createCheckout} onRefresh={() => resume({ ...checkout, packagePlan: checkout.plan || checkout.packagePlan })} returnTo={contextual ? returnTo : '/app/events'} onClose={() => { if (!saving) { setCheckout(null); load(); } }} />
   </main>;
 }
 
@@ -297,33 +253,6 @@ function Checkout({ checkout, saving, copy, lang, onChange, onSubmit, onRefresh,
   const StatusIcon = success ? CheckCircle2 : terminal ? AlertCircle : grant ? ShieldCheck : Clock3;
   const refresh = async () => { setChecking(true); try { await onRefresh(); } finally { setChecking(false); } };
   const expiry = checkout.expiresAt && Number.isFinite(new Date(checkout.expiresAt).getTime()) ? new Date(checkout.expiresAt) : null;
-  if (isHostedPayment(checkout)) {
-    const hostedStatus = success ? "PAID" : reviewing ? "REVIEW_REQUIRED"
-      : checkout.status === "ACTIVE" || checkout.status === "PAID" ? "VERIFYING" : checkout.status;
-    const cancelCheckout = async () => {
-      const latest = await paymentService.cancelCheckout(checkout.orderCode);
-      if (latest?.orderCode !== checkout.orderCode || latest.status !== "CANCELLED") {
-        throw new Error("Checkout closure unavailable");
-      }
-      onChange(value => value?.orderCode === checkout.orderCode && !isActivated(value)
-        ? { ...value, status: "CANCELLED", paymentStatus: "CANCELLED", stage: "failed", checkoutUrl: null, paymentUrl: null } : value);
-    };
-    return <Modal isOpen onClose={onClose} title={copy("ការទូទាត់កញ្ចប់", "Subscription checkout")} className="kp-hosted-modal" size="lg">
-      <HostedPaymentPanel
-        order={checkout}
-        status={hostedStatus}
-        title={checkout.plan?.packageName || checkout.packagePlan?.packageName || title}
-        checking={checking}
-        hasConnectionError={Boolean(checkout.validationError)}
-        onRefresh={refresh}
-        onCancel={cancelCheckout}
-        headingLevel="h2"
-        paidAction={<Link className="kp-hosted-button" to={returnTo} onClick={onClose}>
-          {copy("ត្រឡប់ទៅការងាររបស់អ្នក", "Return to your work")}
-        </Link>}
-      />
-    </Modal>;
-  }
   return <Modal isOpen onClose={onClose} showHeader={false} ariaLabel={title} initialFocusRef={nameInput} className="workspace-dialog pkg-checkout" size="lg" closeOnBackdropClick={!saving} closeOnEscape={!saving}
     footer={<div className="pkg-checkout-actions">
       {details ? <><button type="button" className="workspace-button" disabled={saving} onClick={onClose}>{copy('បោះបង់', 'Cancel')}</button><button type="submit" form="package-checkout-form" className="workspace-button primary" disabled={saving} aria-label={copy('បន្តទៅ ABA PayWay', 'Continue to ABA PayWay')}>{saving ? <><RefreshCw size={17} aria-hidden="true"/>{copy('កំពុងរៀបចំ…', 'Creating order…')}</> : <>{copy('បន្តទៅ ABA PayWay', 'Continue to ABA PayWay')}<ArrowRight size={17} aria-hidden="true"/></>}</button></>

@@ -336,14 +336,14 @@
 }
 
 .delivery-workspace .workspace-button.operational {
-  background: #047857;
+  background: #059669;
   color: #ffffff;
   border-color: transparent;
-  box-shadow: 0 4px 14px rgba(4, 120, 87, 0.25);
+  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.25);
 }
 
 .delivery-workspace .workspace-button.operational:hover:not(:disabled) {
-  background: #065f46;
+  background: #047857;
   transform: translateY(-1px);
 }
 

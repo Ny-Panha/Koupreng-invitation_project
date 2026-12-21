@@ -53,12 +53,12 @@ All frame, door, flower, paper and synthetic couple art was generated with OpenA
 | `pink-palace-butterfly-lacewing-flight.webp` | 448 × 112 | 19,898 | Yes | Four-pose wildlife strip |
 | `pink-palace-arch-floral-drape.webp` | 1120 × 373 | 105,126 | Yes | Botanical |
 | `pink-palace-column-floral-trail.webp` | 284 × 620 | 68,274 | Yes | Botanical |
-| `pink-palace-demo-gift-qr.webp` | 720 × 720 | 174,098 | No | Owner-provided gift QR for loopback wedding demos |
+| `pink-palace-demo-gift-qr.webp` | 720 × 720 | 174,098 | No | Owner-provided live gift QR for the public demo |
 | `pink-palace-opening-photo.webp` | 1440 × 960 | 150,768 | No | Owner-supplied Pich and Pisey opening photo, credited to One Memory Photography |
 
 The default cover joins a continuous rose arch, vertical column trails and the proportional bottom garland. The Studio can substitute its own floral artwork. The original ImageGen prompts specified cream and muted cherry roses, blush ranunculus, lavender flowers, sage foliage, and clear space for live text. Four transparent strips provide the wing poses used during live flight. The gallery requests its images as the guest approaches them.
 
-The lossless WebP preserves the QR and white quiet zone. Store it at `.local-demo/pink-palace-demo-gift-qr.webp` to use it on loopback development previews for the wedding templates. The directory is gitignored. Production builds and CI display a non-payable demo QR. Published guests continue to see the gift settings supplied by their host.
+The owner explicitly approved publishing the live ABA code in the public demo and GitHub. The lossless WebP uses the QR portion of the supplied image with a white quiet zone. The demo identifies it as a live payment code. It is outside the reusable Creative Studio asset catalog and is selected by the demo renderer independently from published guest payment settings.
 
 The supplied wedding photo is exported as a WebP with its embedded credit intact. Pink Palace uses it for the scene after the doors open. Hosts can replace it with their event's cover upload in Invitation Studio. The image sits on a softened layer beneath live names and date text.
 

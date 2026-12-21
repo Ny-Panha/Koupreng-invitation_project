@@ -83,13 +83,7 @@ describe('Royal Garden data parity and compatibility', () => {
     const payload = draftToInvitationPayload(draft); expect(payload.eventDate).toBe(content.eventDate); expect(payload.eventTime).toBe(content.eventTime);
     const restored = publicInvitationToDraft({ ...payload, templateCode: 'royal-garden-cinematic' });
     const tpl = draftToTemplate(restored).tpl;
-    expect(tpl.hostContent.programDays).toEqual(draft.programDays);
-    expect(tpl.hostContent.schedule).toMatchObject([
-      { id: 'blessing', dayId: 'day-one', time: '17:00', title: 'សូត្រមន្ត', titleEn: 'Blessing', iconKey: 'blessing', extension: 'keep' },
-      { id: 'reception', dayId: 'day-two', time: '11:00', title: 'ទទួលភ្ញៀវ', titleEn: 'Reception' },
-    ]);
-    expect(tpl.hostContent.schedule[1].location).toBeUndefined();
-    expect(tpl.hostContent.schedule[1].locationEn).toBeUndefined();
+    expect(tpl.hostContent.programDays).toEqual(draft.programDays); expect(tpl.hostContent.schedule).toMatchObject(draft.schedule);
     for (const key of ['dressCode', 'dressColors', 'saveTheDate', 'sectionOrder', 'faq', 'storyChapters', 'party']) expect(tpl.hostContent[key]).toEqual(draft[key]);
     expect(buildTemplateContent(tpl).enabledSections.dressCode).toBe(true);
   });

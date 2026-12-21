@@ -1,15 +1,15 @@
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
 import { useState, useRef, useEffect } from "react";
+import { FaSpotify } from "react-icons/fa6";
 import {
-    Check,
-    ChevronDown,
-    Disc3,
-    Music2,
-    Pause,
-    Play,
-    Search,
-    VolumeX,
-} from "lucide-react";
+    IoCheckmark,
+    IoChevronDown,
+    IoMusicalNotes,
+    IoPause,
+    IoPlay,
+    IoSearchOutline,
+    IoVolumeMuteOutline,
+} from "react-icons/io5";
 import { useClickOutside } from "../../../shared/hooks/useClickOutside";
 import { MUSIC_TRACKS } from "../../../shared/data/musicTracks";
 import "./SpotifyMusicPicker.css";
@@ -19,25 +19,25 @@ const TRACK_METADATA = {
         artist: "Noly Record",
         sub: "Wedding Song • 3:34",
         coverClass: "cover-2",
-        icon: Music2,
+        icon: IoMusicalNotes,
     },
     "waiting-day": {
         artist: "VannDa",
         sub: "មនោសញ្ចេតនាពិធីការ • 4:48",
         coverClass: "cover-1",
-        icon: Music2,
+        icon: IoMusicalNotes,
     },
     "instrumental-wedding": {
         artist: "VioSounds Cover",
         sub: "ភ្លេងវីយូឡុងកក់ក្ដៅ • 3:25",
         coverClass: "cover-2",
-        icon: Music2,
+        icon: IoMusicalNotes,
     },
     "none": {
         artist: "បិទសំឡេង",
         sub: "គ្មានតន្ត្រី Background",
         coverClass: "cover-none",
-        icon: VolumeX,
+        icon: IoVolumeMuteOutline,
     },
 };
 
@@ -140,7 +140,7 @@ export function SpotifyMusicPicker({ value, onChange }) {
             {/* Header */}
             <div className="spotify-picker-header">
                 <div className="spotify-brand">
-                    <Disc3 size={18} strokeWidth={1.75} aria-hidden="true" />
+                    <FaSpotify />
                     <span>{uiCopy("តន្ត្រីពី Spotify", "Spotify music")}</span>
                 </div>
                 <div className={`spotify-status-pill ${value === "none" ? "muted" : ""}`}>
@@ -163,7 +163,7 @@ export function SpotifyMusicPicker({ value, onChange }) {
                             onClick={(e) => togglePreview(selectedTrack, e)}
                             title={isSelectedPlaying ? "Pause Preview" : "Play Preview"}
                         >
-                            {isSelectedPlaying ? <Pause size={16} strokeWidth={1.75} aria-hidden="true" /> : <Play size={16} strokeWidth={1.75} style={{ marginLeft: "2px" }} aria-hidden="true" />}
+                            {isSelectedPlaying ? <IoPause /> : <IoPlay style={{ marginLeft: "2px" }} />}
                         </button>
                     )}
                 </div>
@@ -190,6 +190,7 @@ export function SpotifyMusicPicker({ value, onChange }) {
                 <button
                     type="button"
                     className="spotify-change-btn"
+                    aria-label={uiCopy("ប្ដូរបទចម្រៀង", "Change track")}
                     aria-expanded={isOpen}
                     onClick={(e) => {
                         e.stopPropagation();
@@ -197,7 +198,7 @@ export function SpotifyMusicPicker({ value, onChange }) {
                     }}
                 >
                     <span>{isOpen ? uiCopy("បិទ", "Close") : uiCopy("ប្តូរបទ", "Change track")}</span>
-                    <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true"
+                    <IoChevronDown
                         style={{
                             transform: isOpen ? "rotate(180deg)" : "none",
                             transition: "transform 0.2s ease",
@@ -211,7 +212,7 @@ export function SpotifyMusicPicker({ value, onChange }) {
                 <div style={{ marginTop: "10px" }}>
                     {/* Live Search Bar for many songs */}
                     <div className="spotify-search-wrap">
-                        <Search size={16} strokeWidth={1.75} className="spotify-search-icon" aria-hidden="true" />
+                        <IoSearchOutline className="spotify-search-icon" />
                         <input
                             type="text"
                             className="spotify-search-input"
@@ -250,7 +251,7 @@ export function SpotifyMusicPicker({ value, onChange }) {
                                             onClick={(e) => togglePreview(track, e)}
                                             title={isCurrentPreview ? "Pause Preview" : "Play Preview"}
                                         >
-                                            {isCurrentPreview ? <Pause size={15} strokeWidth={1.75} aria-hidden="true" /> : <Play size={15} strokeWidth={1.75} style={{ marginLeft: "2px" }} aria-hidden="true" />}
+                                            {isCurrentPreview ? <IoPause /> : <IoPlay style={{ marginLeft: "2px" }} />}
                                         </button>
                                     )}
                                 </div>
@@ -276,7 +277,7 @@ export function SpotifyMusicPicker({ value, onChange }) {
 
                                 {/* Radio / Selection Indicator */}
                                 <div className="spotify-select-indicator">
-                                    {isSelected && <Check size={16} strokeWidth={2} aria-hidden="true" />}
+                                    {isSelected && <IoCheckmark />}
                                 </div>
                             </div>
                         );
@@ -295,7 +296,7 @@ export function SpotifyMusicPicker({ value, onChange }) {
                         onClick={() => togglePreview(activePreviewTrack)}
                         title={isPlaying ? "Pause" : "Play"}
                     >
-                        {isPlaying ? <Pause size={16} strokeWidth={1.75} aria-hidden="true" /> : <Play size={16} strokeWidth={1.75} style={{ marginLeft: "2px" }} aria-hidden="true" />}
+                        {isPlaying ? <IoPause size={16} /> : <IoPlay size={16} style={{ marginLeft: "2px" }} />}
                     </button>
                     <div className="spotify-bar-info">
                         <div className="spotify-bar-title">{activePreviewTrack.name}</div>

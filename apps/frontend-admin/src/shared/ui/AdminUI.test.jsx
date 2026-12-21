@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AdminLanguageProvider } from "../../app/providers/AdminLanguageProvider";
-import { ActionButton, SearchInput, StatCard, StatusBadge } from "./AdminUI";
+import { ActionButton, StatCard, StatusBadge } from "./AdminUI";
 import Toast from "./Toast";
 
 afterEach(() => { vi.useRealTimers(); localStorage.clear(); });
@@ -42,38 +42,5 @@ describe("admin operational primitives", () => {
     localStorage.setItem("koupreng.admin.lang", "km");
     render(<AdminLanguageProvider><Toast toast={{ id: 3, type: "error", message: "មានបញ្ហា" }} onClose={vi.fn()} /></AdminLanguageProvider>);
     expect(screen.getByRole("button", { name: "បិទការជូនដំណឹង" })).toBeInTheDocument();
-  });
-
-  it("renders Admin SearchInput with icon clearance hooks, loading spinner, localized clear, and Escape reset", () => {
-    localStorage.setItem("koupreng.admin.lang", "en");
-    const handleChange = vi.fn();
-    const handleClear = vi.fn();
-    const { container } = render(
-      <AdminLanguageProvider>
-        <SearchInput
-          value="គូព្រេង"
-          onChange={handleChange}
-          onClear={handleClear}
-          loading={true}
-          placeholder="Search guests..."
-        />
-      </AdminLanguageProvider>
-    );
-
-    const wrap = container.querySelector(".ka-search-wrap");
-    expect(wrap).toHaveAttribute("data-has-icon", "true");
-    expect(wrap).toHaveAttribute("data-has-trail", "true");
-    expect(wrap).toHaveAttribute("data-dual-trail", "true");
-    expect(container.querySelector(".ka-search-icon")).toBeInTheDocument();
-    expect(container.querySelector(".ka-search-spinner")).toBeInTheDocument();
-
-    const input = screen.getByRole("searchbox", { name: "Search guests..." });
-    expect(input).toHaveClass("ka-search-input");
-
-    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
-    expect(handleClear).toHaveBeenCalledTimes(1);
-
-    fireEvent.keyDown(input, { key: "Escape" });
-    expect(handleClear).toHaveBeenCalledTimes(2);
   });
 });

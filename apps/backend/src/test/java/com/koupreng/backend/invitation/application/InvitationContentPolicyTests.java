@@ -12,13 +12,6 @@ class InvitationContentPolicyTests {
             {"schedule":[{"id":"ceremony-stable","iconKey":"script"}]}
             """)).hasMessageContaining("program dates");
     }
-    @Test void preservesSpecializedWeddingCeremonyArtworkKeys() {
-        String content = """
-            {"schedule":[{"iconKey":"areca"},{"iconKey":"procession"},{"iconKey":"rings"},{"iconKey":"hair"},{"iconKey":"union"}]}
-            """;
-        assertThat(InvitationContentPolicy.sanitizeAndValidate(content))
-            .contains("\"areca\"", "\"procession\"", "\"rings\"", "\"hair\"", "\"union\"");
-    }
     @Test void downgradePreservesExistingBrandingButNewLogosRequireCapability() {
         String existing = "{\"brandMarkUrl\":\"/uploads/one.png\"}";
         assertThat(InvitationContentPolicy.addsCustomBranding(existing, existing)).isFalse();
@@ -48,38 +41,7 @@ class InvitationContentPolicyTests {
             "{\"saveTheDate\":{\"showCalendar\":\"yes\"}}", "{\"eventTimezone\":\"Not/AZone\"}",
             "{\"eventDate\":\"2027-03-14\",\"eventTime\":\"02:30\",\"eventTimezone\":\"America/New_York\"}",
             "{\"eventDate\":\"2027-01-01\",\"eventTime\":\"17:00\",\"eventEndTime\":\"16:00\"}",
-            "{\"schedule\":[{\"title\":\"" + "x".repeat(501) + "\"}]}"})
+            "{\"schedule\":[{\"description\":\"" + "x".repeat(5001) + "\"}]}"})
             assertThatThrownBy(() -> InvitationContentPolicy.validate(content)).hasMessageContaining("program dates");
-    }
-
-    @Test void sanitizeStripsDeprecatedAgendaFieldsAndValidatesEventMenu() {
-        String sanitized = InvitationContentPolicy.sanitizeAndValidate("""
-            {
-              "schedule": [
-                {
-                  "id": "ceremony-1",
-                  "title": "ពិធីសូត្រមន្ត",
-                  "time": "07:00",
-                  "iconKey": "blessing",
-                  "location": "Deprecated per-row location",
-                  "locationEn": "Deprecated English location",
-                  "description": "Deprecated description",
-                  "descriptionEn": "Deprecated English description"
-                }
-              ],
-              "eventMenuV1": {
-                "enabled": true,
-                "titleEn": "Banquet Menu",
-                "items": [
-                  { "id": "dish-1", "category": "cambodian", "iconKey": "fish-amok", "nameKm": "អាម៉ុកត្រី", "nameEn": "Fish Amok", "enabled": true }
-                ]
-              }
-            }
-            """);
-        assertThat(sanitized).contains("ceremony-1").contains("fish-amok");
-        assertThat(sanitized).doesNotContain("Deprecated");
-        assertThatThrownBy(() -> InvitationContentPolicy.sanitizeAndValidate("""
-            {"eventMenuV1":{"items":[{"id":"bad","iconKey":"javascript:alert(1)"}]}}
-            """)).hasMessageContaining("menu items");
     }
 }

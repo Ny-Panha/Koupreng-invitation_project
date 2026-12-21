@@ -1,7 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAdminLanguage } from "../../app/providers/AdminLanguageProvider";
-import { AdminSkeleton } from "../../shared/ui/AdminSkeleton";
 
 const CreativeStudio = lazy(() => import("../../features/templates/creative/CreativeStudio"));
 
@@ -13,7 +12,9 @@ export default function AdminTemplateEditPage() {
   const { templateId } = useParams();
   const { lang } = useAdminLanguage();
   const loading = (
-    <AdminSkeleton layout="studio" label={lang === "en" ? "Opening Creative Studio…" : "កំពុងបើកស្ទូឌីយ៉ូរចនា…"} />
+    <div className="state">
+      {lang === "en" ? "Opening Creative Studio…" : "កំពុងបើកស្ទូឌីយ៉ូរចនា…"}
+    </div>
   );
 
   if (templateId && !/^\d+$/.test(templateId)) {

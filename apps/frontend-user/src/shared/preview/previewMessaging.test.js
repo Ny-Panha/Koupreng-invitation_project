@@ -49,13 +49,6 @@ describe("FE-010 editor protocol", () => {
     expect(isPreviewMessage({ type: "SCROLL_TO_SECTION", sessionId, blockId: "block-1" })).toBe(true);
   });
 
-  it("accepts bounded editor field identifiers only for focus instructions", () => {
-    const focus = { type: "PREVIEW_FOCUS_SECTION", sessionId, sectionKey: "family", fieldKey: "groomName" };
-    expect(isPreviewMessage(focus)).toBe(true);
-    expect(isPreviewMessage({ ...focus, fieldKey: "a".repeat(121) })).toBe(false);
-    expect(isPreviewMessage({ ...focus, type: "SCROLL_TO_SECTION" })).toBe(false);
-  });
-
   it("limits Creative Studio selection measurements to a block ID and bounded geometry", () => {
     const measure = { type: "MEASURE_CREATIVE_SELECTION", sessionId, elementId: "heading-1" };
     expect(isPreviewMessage(measure)).toBe(true);

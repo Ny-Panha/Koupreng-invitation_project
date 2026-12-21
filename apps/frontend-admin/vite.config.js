@@ -3,7 +3,6 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
-import { kouprengPwaPlugin } from './src/shared/pwa/viteServiceWorkerPlugin.mjs'
 
 const envDir = fileURLToPath(new URL('../../', import.meta.url))
 
@@ -14,16 +13,7 @@ export default defineConfig(({ mode }) => {
   const frontendAdminPort = Number(process.env.FRONTEND_ADMIN_PORT || env.FRONTEND_ADMIN_PORT || 5174)
 
   return {
-    plugins: [
-      react(),
-      tailwindcss(),
-      kouprengPwaPlugin({
-        appId: 'admin',
-        swFilename: 'admin-sw.js',
-        enabled: mode !== 'telegram',
-        offlineEntry: 'src/pages/auth/LoginPage.jsx',
-      }),
-    ],
+    plugins: [react(), tailwindcss()],
     envDir,
     server: {
       host: true,
