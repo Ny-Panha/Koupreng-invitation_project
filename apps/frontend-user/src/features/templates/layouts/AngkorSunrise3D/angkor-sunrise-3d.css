@@ -565,310 +565,176 @@
   50% { transform: translateY(4px); }
 }
 
+/* Screen-Reader Summaries & Offscreen QRCode SVG Mount (never visible as HTML cards) */
+.tpl-angkor-sunrise-3d .asr-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tpl-angkor-sunrise-3d .asr-sr-qr-source {
+  position: fixed;
+  top: -2000px;
+  left: -2000px;
+  width: 512px;
+  height: 512px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .tpl-angkor-sunrise-3d .asr-station-overlay {
   position: absolute;
   left: 14px;
   right: 14px;
-  bottom: 82px;
+  bottom: 78px;
   z-index: 25;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(12px);
+  transition: opacity 0.36s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
 .tpl-angkor-sunrise-3d .asr-station-overlay.is-visible {
   opacity: 1;
   transform: translateY(0);
-  pointer-events: auto;
 }
 
-.tpl-angkor-sunrise-3d .asr-station-card {
-  width: min(100%, 420px);
-  padding: 18px 18px 16px;
-  border-radius: 18px;
-  border: 1.5px solid color-mix(in srgb, var(--tpl-primary) 72%, var(--tpl-secondary));
-  background: rgba(255, 248, 236, 0.95);
-  backdrop-filter: blur(10px);
-  color: var(--tpl-text);
-  box-shadow: 0 20px 50px rgba(28, 16, 12, 0.42);
-}
-
-.tpl-angkor-sunrise-3d .asr-station-card--center,
-.tpl-angkor-sunrise-3d .asr-station-card--finale {
-  text-align: center;
-}
-
-.tpl-angkor-sunrise-3d .asr-station-card--finale {
-  border-color: var(--asr-gold-bright);
+.tpl-angkor-sunrise-3d .asr-station-overlay--finale {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 46px 16px 84px;
   background: linear-gradient(
     180deg,
-    rgba(42, 26, 24, 0.9) 0%,
-    rgba(28, 18, 24, 0.94) 100%
+    rgba(24, 15, 22, 0) 0%,
+    rgba(24, 15, 22, 0.42) 34%,
+    rgba(22, 14, 18, 0.78) 100%
   );
-  color: var(--asr-cream-on-dark);
 }
 
-.tpl-angkor-sunrise-3d .asr-station-badge {
+/* Slim Compact Pill Tray Below 3D Signs (Stations 2, 3, 4 ONLY — zero card box!) */
+.tpl-angkor-sunrise-3d .asr-station-controls {
+  pointer-events: auto;
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 11px;
-  border-radius: 999px;
-  background: var(--asr-gold-soft);
-  border: 1px solid color-mix(in srgb, var(--tpl-primary) 28%, transparent);
-  color: var(--asr-gold-ink);
-  font-size: 0.76rem;
-  font-weight: 700;
-  line-height: 1.5;
-  margin-bottom: 8px;
-}
-
-.tpl-angkor-sunrise-3d .asr-station-card--finale .asr-station-badge {
-  background: rgba(232, 135, 90, 0.18);
-  border-color: color-mix(in srgb, var(--asr-coral-glow) 46%, transparent);
-  color: var(--asr-gold-bright);
-}
-
-.tpl-angkor-sunrise-3d .asr-station-title {
-  margin: 0 0 10px;
-  font-family: var(--asr-font-heading);
-  font-size: 1.02rem;
-  font-weight: 400;
-  line-height: 1.8;
-  color: var(--tpl-secondary);
-}
-
-.tpl-angkor-sunrise-3d .asr-station-schedule-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.tpl-angkor-sunrise-3d .asr-station-schedule-list li {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  font-size: 0.88rem;
-  line-height: 1.65;
-  padding-bottom: 5px;
-  border-bottom: 1px dashed color-mix(in srgb, var(--tpl-secondary) 22%, transparent);
-}
-
-.tpl-angkor-sunrise-3d .asr-station-schedule-list li:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.tpl-angkor-sunrise-3d .asr-station-time {
-  flex-shrink: 0;
-  font-weight: 700;
-  color: var(--tpl-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
-.tpl-angkor-sunrise-3d .asr-station-item-title {
-  color: var(--tpl-text);
-  overflow-wrap: anywhere;
-}
-
-.tpl-angkor-sunrise-3d .asr-station-khqr {
-  display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  text-align: left;
+  gap: 7px;
+  max-width: min(100%, 440px);
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--asr-gold-bright) 48%, transparent);
+  background: var(--asr-dark-glass-strong);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 28px rgba(18, 10, 14, 0.42);
 }
 
-.tpl-angkor-sunrise-3d .asr-station-qr-box {
-  flex-shrink: 0;
-  width: 122px;
-  height: 122px;
-  padding: 6px;
-  border-radius: 12px;
-  background: var(--tpl-surface);
-  border: 1px solid var(--tpl-border);
-  color: var(--tpl-text);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.tpl-angkor-sunrise-3d .asr-station-qr-box img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.tpl-angkor-sunrise-3d .asr-station-khqr-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  flex: 1 1 130px;
-  font-size: 0.86rem;
-  line-height: 1.6;
-}
-
-.tpl-angkor-sunrise-3d .asr-station-khqr-meta strong {
-  color: var(--tpl-secondary);
-}
-
-.tpl-angkor-sunrise-3d .asr-station-khqr-meta code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.82rem;
-  color: var(--tpl-muted);
-}
-
-.tpl-angkor-sunrise-3d .asr-station-photo-btn {
-  display: block;
-  width: 100%;
-  max-width: 256px;
-  margin: 0 auto;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  border-radius: 12px;
-  transition: transform 0.2s ease;
-}
-
-.tpl-angkor-sunrise-3d .asr-station-photo-btn:hover,
-.tpl-angkor-sunrise-3d .asr-station-photo-btn:focus-visible {
-  transform: translateY(-2px);
-  outline: 2px solid var(--tpl-primary);
-  outline-offset: 3px;
-}
-
-.tpl-angkor-sunrise-3d .asr-station-figure {
-  margin: 0;
-  padding: 7px 7px 9px;
-  background: var(--tpl-surface);
-  border-radius: 10px;
-  border: 1px solid var(--tpl-border);
-  box-shadow: 0 10px 24px -10px rgba(51, 36, 26, 0.2);
-}
-
-.tpl-angkor-sunrise-3d .asr-station-figure img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 6px;
-  display: block;
-}
-
-.tpl-angkor-sunrise-3d .asr-station-figure figcaption {
-  margin-top: 6px;
-  font-size: 0.82rem;
-  line-height: 1.55;
-  color: var(--tpl-muted);
-}
-
-.tpl-angkor-sunrise-3d .asr-station-mini-nav {
-  margin-top: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  font-size: 0.8rem;
-  color: var(--tpl-muted);
-}
-
-.tpl-angkor-sunrise-3d .asr-mini-pill {
+.tpl-angkor-sunrise-3d .asr-stage-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: 32px;
-  padding: 4px 12px;
+  min-height: 34px;
+  padding: 5px 12px;
   border-radius: 999px;
-  border: 1px solid var(--tpl-border);
-  background: var(--tpl-surface);
-  color: var(--tpl-secondary);
+  border: 1px solid color-mix(in srgb, var(--asr-gold-bright) 42%, transparent);
+  background: rgba(255, 248, 236, 0.1);
+  color: var(--asr-cream-on-dark);
   font-family: var(--asr-font-body);
   font-size: 0.78rem;
   font-weight: 700;
   line-height: 1.4;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
-.tpl-angkor-sunrise-3d .asr-mini-pill:hover,
-.tpl-angkor-sunrise-3d .asr-mini-pill:focus-visible {
-  border-color: var(--tpl-primary);
-  background: var(--tpl-bg);
+.tpl-angkor-sunrise-3d .asr-stage-pill:hover,
+.tpl-angkor-sunrise-3d .asr-stage-pill:focus-visible {
+  border-color: var(--asr-gold-bright);
+  background: rgba(255, 248, 236, 0.2);
   outline: none;
 }
 
-.tpl-angkor-sunrise-3d .asr-mini-pill--save {
-  border-color: var(--tpl-secondary);
-  background: linear-gradient(135deg, var(--tpl-primary), var(--tpl-secondary));
-  color: var(--asr-cream-on-dark);
+.tpl-angkor-sunrise-3d .asr-stage-pill.is-active {
+  border-color: var(--asr-gold-bright);
+  background: color-mix(in srgb, var(--tpl-primary) 42%, rgba(34, 22, 22, 0.85));
+  color: var(--asr-gold-bright);
 }
 
-.tpl-angkor-sunrise-3d .asr-mini-pill--save:hover,
-.tpl-angkor-sunrise-3d .asr-mini-pill--save:focus-visible {
+.tpl-angkor-sunrise-3d .asr-stage-pill--accent {
+  border-color: var(--asr-gold-bright);
+  background: linear-gradient(135deg, var(--tpl-primary), var(--tpl-accent));
+  color: #24140d;
+}
+
+.tpl-angkor-sunrise-3d .asr-stage-pill--accent:hover,
+.tpl-angkor-sunrise-3d .asr-stage-pill--accent:focus-visible {
   filter: brightness(1.06);
-  background: linear-gradient(135deg, var(--tpl-primary), var(--tpl-secondary));
+  background: linear-gradient(135deg, var(--tpl-primary), var(--tpl-accent));
 }
 
-.tpl-angkor-sunrise-3d .asr-station-wish {
-  margin: 0;
-}
-
-.tpl-angkor-sunrise-3d .asr-station-wish p {
-  margin: 0 0 6px;
-  font-size: 0.9rem;
-  line-height: 1.7;
-  color: var(--tpl-text);
-}
-
-.tpl-angkor-sunrise-3d .asr-station-wish footer {
-  font-size: 0.82rem;
+.tpl-angkor-sunrise-3d .asr-stage-counter {
+  padding: 0 5px;
+  font-size: 0.78rem;
   font-weight: 700;
-  color: var(--tpl-secondary);
+  font-variant-numeric: tabular-nums;
+  color: var(--asr-gold-bright);
+  white-space: nowrap;
 }
 
-.tpl-angkor-sunrise-3d .asr-station-finale-names {
-  margin: 4px 0 8px;
+/* Station 5 Finale: Sleek Transparent Golden Typography Below Unobstructed 5 Angkor Towers */
+.tpl-angkor-sunrise-3d .asr-finale-banner {
+  pointer-events: auto;
+  width: min(100%, 540px);
+  text-align: center;
+  padding: 0 8px;
+}
+
+.tpl-angkor-sunrise-3d .asr-finale-kicker {
+  margin: 0 0 4px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.55;
+  color: var(--asr-gold-bright);
+  text-shadow: 0 2px 10px rgba(18, 10, 14, 0.85);
+}
+
+.tpl-angkor-sunrise-3d .asr-finale-names {
+  margin: 0 0 4px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 8px;
   font-family: var(--asr-font-heading);
-  font-size: clamp(1.16rem, 4.6vw, 1.56rem);
+  font-size: clamp(1.22rem, 4.8vw, 1.88rem);
   font-weight: 400;
   line-height: 1.8;
   color: var(--asr-cream-on-dark);
+  text-shadow: 0 3px 16px rgba(18, 10, 14, 0.88);
   overflow-wrap: anywhere;
+  padding-block: 2px;
 }
 
-.tpl-angkor-sunrise-3d .asr-station-finale-date {
-  margin: 0;
-  font-size: 0.9rem;
+.tpl-angkor-sunrise-3d .asr-finale-meta {
+  margin: 0 0 2px;
+  font-size: 0.86rem;
   line-height: 1.65;
-  color: var(--asr-gold-bright);
-}
-
-.tpl-angkor-sunrise-3d .asr-station-finale-venue {
-  margin: 4px 0 0;
-  font-size: 0.84rem;
-  line-height: 1.6;
-  color: color-mix(in srgb, var(--asr-cream-on-dark) 86%, transparent);
-}
-
-.tpl-angkor-sunrise-3d .asr-station-empty {
-  margin: 0;
-  font-size: 0.88rem;
-  line-height: 1.65;
-  color: var(--tpl-muted);
+  color: color-mix(in srgb, var(--asr-gold-bright) 88%, var(--asr-cream-on-dark));
+  text-shadow: 0 2px 10px rgba(18, 10, 14, 0.88);
+  overflow-wrap: anywhere;
 }
 
 /* Bottom Station Dots & Next Dock */
@@ -1983,14 +1849,16 @@
     grid-template-columns: 1fr;
   }
 
-  .tpl-angkor-sunrise-3d .asr-station-khqr {
-    flex-direction: column;
-    text-align: center;
+  .tpl-angkor-sunrise-3d .asr-station-controls {
+    border-radius: 18px;
+    padding: 6px 8px;
+    gap: 5px;
   }
 
-  .tpl-angkor-sunrise-3d .asr-station-khqr-meta {
-    flex-basis: auto;
-    align-items: center;
+  .tpl-angkor-sunrise-3d .asr-stage-pill {
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    min-height: 32px;
   }
 
   .tpl-angkor-sunrise-3d .kp-timeline li {

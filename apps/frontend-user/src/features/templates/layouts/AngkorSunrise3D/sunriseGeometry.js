@@ -23,6 +23,55 @@ export const SUNRISE_DEFAULT_PALETTE = {
   text: "#33241A",
 };
 
+export const SUNRISE_SIGN_COLORS = {
+  qrFg: "#111111",
+  qrBg: "#FFFFFF",
+  parchmentTop: "#FFFDF6",
+  parchmentMid: "#FCF2DC",
+  parchmentBottom: "#F5E4C3",
+  panelBg: "#FFFDF8",
+  badgeBg: "#F3E1B6",
+  pillBg: "#F4E5C1",
+  ink: "#2B1C13",
+  inkMuted: "#6F5742",
+  heading: "#7A4C1E",
+  gold: "#B8860B",
+  goldLight: "#F0CD78",
+  sandstone: "#8A5A2B",
+  coral: "#E8875A",
+  white: "#FFFFFF",
+};
+
+export const SIGN_CANVAS_WIDTH = 1024;
+export const SIGN_CANVAS_HEIGHT = 1280;
+export const SIGN_FACE_WIDTH = 1.44;
+export const SIGN_FACE_HEIGHT = 1.8;
+export const SIGN_FRAME_WIDTH = 1.6;
+export const SIGN_FRAME_HEIGHT = 1.96;
+
+export const SIGN_PROPS_CONFIG = {
+  program: {
+    basePos: [-3.25, 0, 0.2],
+    rotY: 0.48,
+    localSignCenter: [0, 1.92, 0.085],
+  },
+  khqr: {
+    basePos: [-5.0, 0, -6.4],
+    rotY: 1.12,
+    localSignCenter: [0, 1.74, 0.56],
+  },
+  gallery: {
+    basePos: [5.2, 0, -10.8],
+    rotY: -1.08,
+    localSignCenter: [0, 1.74, 0.02],
+  },
+  wishes: {
+    basePos: [5.9, 0, -16.8],
+    rotY: -1.12,
+    localSignCenter: [0, 1.74, 0.56],
+  },
+};
+
 export const SUNRISE_GATE_CAMERA = {
   pos: [0, 2.8, 10.6],
   lookAt: [0, 2.0, TEMPLE_Z - 0.8],
@@ -43,6 +92,63 @@ const CLOSED_GATE_MOBILE = {
   lookAt: [0, -10.8, TEMPLE_Z - 0.8],
 };
 
+export function getSunriseCameraFov(aspect = 16 / 9) {
+  return aspect < 0.72 ? 58 : 44;
+}
+
+/**
+ * Computes exact straight-on camera position & lookAt along a 3D sign's outward normal
+ * with zero yaw skew and zero pitch skew, lifting the sign cleanly above bottom controls
+ * while fitting both 1440x900 desktop and 390x844 mobile with comfortable side margins.
+ */
+export function computeSignCameraPose(signSpec, aspect = 16 / 9) {
+  const safeAspect = typeof aspect === "number" && aspect > 0 ? aspect : 16 / 9;
+  const { basePos, rotY, localSignCenter } = signSpec;
+  const cos = Math.cos(rotY);
+  const sin = Math.sin(rotY);
+  const [lx, ly, lz] = localSignCenter;
+
+  // World-space center of the front sign plane and its exact unit outward normal (+Z local)
+  const wx = basePos[0] + lx * cos + lz * sin;
+  const wy = basePos[1] + ly;
+  const wz = basePos[2] - lx * sin + lz * cos;
+  const nx = sin;
+  const nz = cos;
+
+  const isPortrait = safeAspect < 0.72;
+  const fovRad = THREE.MathUtils.degToRad(getSunriseCameraFov(safeAspect));
+  const halfVisibleHFromW = SIGN_FRAME_WIDTH / (2 * 0.9) / safeAspect;
+  const halfVisibleHFromH = SIGN_FRAME_HEIGHT / (2 * 0.7);
+  const halfVisibleH = Math.max(halfVisibleHFromW, halfVisibleHFromH);
+  const distance = halfVisibleH / Math.tan(fovRad / 2);
+
+  // Shift both camera.y and lookAt.y down identically -> 0-deg pitch, zero keystone skew,
+  // and sign projects cleanly in upper-middle viewport above bottom pill controls & dock.
+  const dropY = halfVisibleH * (isPortrait ? 0.14 : 0.115);
+
+  return {
+    pos: [wx + nx * distance, wy - dropY, wz + nz * distance],
+    lookAt: [wx, wy - dropY, wz],
+    signWorldCenter: [wx, wy, wz],
+    normal: [nx, 0, nz],
+    distance,
+  };
+}
+
+export function getSignWorldPose(stationId, aspect = 16 / 9) {
+  const spec = SIGN_PROPS_CONFIG[stationId];
+  return spec ? computeSignCameraPose(spec, aspect) : null;
+}
+
+const PROGRAM_DESKTOP_POSE = computeSignCameraPose(SIGN_PROPS_CONFIG.program, 1440 / 900);
+const PROGRAM_MOBILE_POSE = computeSignCameraPose(SIGN_PROPS_CONFIG.program, 390 / 844);
+const KHQR_DESKTOP_POSE = computeSignCameraPose(SIGN_PROPS_CONFIG.khqr, 1440 / 900);
+const KHQR_MOBILE_POSE = computeSignCameraPose(SIGN_PROPS_CONFIG.khqr, 390 / 844);
+const GALLERY_DESKTOP_POSE = computeSignCameraPose(SIGN_PROPS_CONFIG.gallery, 1440 / 900);
+const GALLERY_MOBILE_POSE = computeSignCameraPose(SIGN_PROPS_CONFIG.gallery, 390 / 844);
+const WISHES_DESKTOP_POSE = computeSignCameraPose(SIGN_PROPS_CONFIG.wishes, 1440 / 900);
+const WISHES_MOBILE_POSE = computeSignCameraPose(SIGN_PROPS_CONFIG.wishes, 390 / 844);
+
 export const SUNRISE_STATIONS = [
   {
     id: "program",
@@ -50,10 +156,11 @@ export const SUNRISE_STATIONS = [
     startT: 0.08,
     centerT: 0.16,
     endT: 0.25,
-    cameraPos: [0.55, 2.35, 6.8],
-    lookAt: [-0.6, 1.25, TEMPLE_Z],
-    mobileCameraPos: [0.55, 2.7, 13.4],
-    mobileLookAt: [-0.42, -2.3, TEMPLE_Z],
+    holdHalfSpan: 0.02,
+    cameraPos: PROGRAM_DESKTOP_POSE.pos,
+    lookAt: PROGRAM_DESKTOP_POSE.lookAt,
+    mobileCameraPos: PROGRAM_MOBILE_POSE.pos,
+    mobileLookAt: PROGRAM_MOBILE_POSE.lookAt,
   },
   {
     id: "khqr",
@@ -61,10 +168,11 @@ export const SUNRISE_STATIONS = [
     startT: 0.25,
     centerT: 0.36,
     endT: 0.46,
-    cameraPos: [1.05, 2.45, 4.4],
-    lookAt: [-1.7, 1.1, TEMPLE_Z - 0.2],
-    mobileCameraPos: [1.05, 2.8, 11.0],
-    mobileLookAt: [-1.25, -2.4, TEMPLE_Z - 0.2],
+    holdHalfSpan: 0.02,
+    cameraPos: KHQR_DESKTOP_POSE.pos,
+    lookAt: KHQR_DESKTOP_POSE.lookAt,
+    mobileCameraPos: KHQR_MOBILE_POSE.pos,
+    mobileLookAt: KHQR_MOBILE_POSE.lookAt,
   },
   {
     id: "gallery",
@@ -72,10 +180,11 @@ export const SUNRISE_STATIONS = [
     startT: 0.46,
     centerT: 0.56,
     endT: 0.66,
-    cameraPos: [-1.1, 2.45, 0.8],
-    lookAt: [1.8, 1.2, TEMPLE_Z - 0.2],
-    mobileCameraPos: [-1.1, 2.8, 7.6],
-    mobileLookAt: [1.35, -2.35, TEMPLE_Z - 0.2],
+    holdHalfSpan: 0.02,
+    cameraPos: GALLERY_DESKTOP_POSE.pos,
+    lookAt: GALLERY_DESKTOP_POSE.lookAt,
+    mobileCameraPos: GALLERY_MOBILE_POSE.pos,
+    mobileLookAt: GALLERY_MOBILE_POSE.lookAt,
   },
   {
     id: "wishes",
@@ -83,10 +192,11 @@ export const SUNRISE_STATIONS = [
     startT: 0.66,
     centerT: 0.76,
     endT: 0.85,
-    cameraPos: [-0.95, 2.55, -7.8],
-    lookAt: [2.2, 1.45, TEMPLE_Z - 0.5],
-    mobileCameraPos: [-0.95, 2.9, -2.2],
-    mobileLookAt: [1.5, -2.1, TEMPLE_Z - 0.5],
+    holdHalfSpan: 0.02,
+    cameraPos: WISHES_DESKTOP_POSE.pos,
+    lookAt: WISHES_DESKTOP_POSE.lookAt,
+    mobileCameraPos: WISHES_MOBILE_POSE.pos,
+    mobileLookAt: WISHES_MOBILE_POSE.lookAt,
   },
   {
     id: "towers",
@@ -94,10 +204,11 @@ export const SUNRISE_STATIONS = [
     startT: 0.85,
     centerT: 0.96,
     endT: 1.0,
+    holdHalfSpan: 0.02,
     cameraPos: [0, 4.5, -12.6],
     lookAt: [0, 2.05, TEMPLE_Z - 0.85],
-    mobileCameraPos: [0, 4.85, -3.6],
-    mobileLookAt: [0, -1.65, TEMPLE_Z - 0.85],
+    mobileCameraPos: [0, 4.85, -1.8],
+    mobileLookAt: [0, -1.8, TEMPLE_Z - 0.85],
   },
 ];
 
@@ -116,8 +227,28 @@ const MATERIAL_TEXTURE_SLOTS = [
   "roughnessMap",
 ];
 
-export function getSunriseCameraFov(aspect = 16 / 9) {
-  return aspect < 0.72 ? 58 : 44;
+/**
+ * Ensures locally-bundled Khmer display & body fonts (Moul, Kantumruy Pro, Cinzel)
+ * are decoded before rasterizing high-resolution 3D sign Canvas2D textures.
+ */
+export async function ensureKhmerSignFontsLoaded() {
+  if (typeof document === "undefined" || !document.fonts) return false;
+  try {
+    const tasks = [];
+    if (typeof document.fonts.load === "function") {
+      tasks.push(document.fonts.load('400 48px "Moul"', "កម្មវិធីមង្គល"));
+      tasks.push(document.fonts.load('500 34px "Kantumruy Pro"', "សូមជូនពរ"));
+      tasks.push(document.fonts.load('700 34px "Kantumruy Pro"', "០១២៣៤៥៦៧៨៩"));
+      tasks.push(document.fonts.load('600 42px "Cinzel"', "ANGKOR"));
+    }
+    if (document.fonts.ready) {
+      tasks.push(document.fonts.ready);
+    }
+    await Promise.allSettled(tasks);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function detectWebGLSupport() {
@@ -666,216 +797,945 @@ function createCarvedSandstoneBlockTexture() {
 }
 
 /**
- * Rich procedural carved-gold / Angkor motif textures for physical 3D station props.
- * ZERO blank white surfaces and ZERO baked Khmer text!
+ * Splits text into Khmer-cluster-safe graphemes so coeng subscripts (\u17D2 + consonant)
+ * and dependent vowels/diacritics (\u17B4-\u17DD) are never separated across line breaks.
  */
-function createStationMotifTexture(kind, variant = 0, palette = SUNRISE_DEFAULT_PALETTE) {
-  const { canvas, ctx } = makeCanvas(512, 512);
-  if (!ctx) return null;
-
-  const gold = palette.primary || SUNRISE_DEFAULT_PALETTE.primary;
-  const sandstone = palette.secondary || SUNRISE_DEFAULT_PALETTE.secondary;
-  const coral = palette.accent || SUNRISE_DEFAULT_PALETTE.accent;
-
-  if (kind === "gallery") {
-    const sky = ctx.createLinearGradient(0, 0, 0, 512);
-    if (variant === 0) {
-      sky.addColorStop(0, "#2A244A");
-      sky.addColorStop(0.45, coral);
-      sky.addColorStop(0.7, "#F7CD80");
-      sky.addColorStop(1, "#5C392A");
-    } else if (variant === 1) {
-      sky.addColorStop(0, "#3C2748");
-      sky.addColorStop(0.4, "#D66C5A");
-      sky.addColorStop(0.68, "#FFE4AA");
-      sky.addColorStop(1, "#4E3436");
+function splitKhmerClusters(str) {
+  const clusters = [];
+  const chars = Array.from(String(str || ""));
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    const code = ch.charCodeAt(0);
+    const isCombining =
+      (code >= 0x17b4 && code <= 0x17dd) || (code >= 0x0300 && code <= 0x036f);
+    if (clusters.length > 0 && isCombining) {
+      clusters[clusters.length - 1] += ch;
+      if (code === 0x17d2 && i + 1 < chars.length) {
+        clusters[clusters.length - 1] += chars[i + 1];
+        i += 1;
+      }
     } else {
-      sky.addColorStop(0, "#1F2242");
-      sky.addColorStop(0.45, "#C76D56");
-      sky.addColorStop(0.72, "#F9D082");
-      sky.addColorStop(1, "#3B2822");
+      clusters.push(ch);
     }
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, 512, 512);
+  }
+  return clusters;
+}
 
-    const sunY = variant === 1 ? 255 : 230;
-    const sg = ctx.createRadialGradient(256, sunY, 8, 256, sunY, 96);
-    sg.addColorStop(0, "rgba(255, 250, 224, 0.95)");
-    sg.addColorStop(0.4, "rgba(255, 206, 128, 0.45)");
-    sg.addColorStop(1, "rgba(255, 206, 128, 0)");
-    ctx.fillStyle = sg;
-    ctx.fillRect(0, 0, 512, 512);
+/**
+ * Khmer-safe word-wrap helper for Canvas2D using Intl.Segmenter('km', { granularity: 'word' })
+ * with graceful fallback to spaces + Khmer grapheme clusters.
+ */
+export function wrapKhmerText(ctx, text, maxWidth, maxLines = 12) {
+  const normalized = String(text || "").replace(/\r\n/g, "\n").trim();
+  if (!normalized || maxWidth <= 0) return [];
 
-    ctx.fillStyle = "#3E2C24";
-    const towers = [
-      [148, 325, 28, 72],
-      [198, 325, 34, 105],
-      [256, 325, 44, 145],
-      [314, 325, 34, 105],
-      [364, 325, 28, 72],
-    ];
-    towers.forEach(([tx, baseY, w, h]) => {
-      ctx.beginPath();
-      ctx.moveTo(tx - w * 0.55, baseY);
-      ctx.quadraticCurveTo(tx - w * 0.32, baseY - h * 0.65, tx, baseY - h);
-      ctx.quadraticCurveTo(tx + w * 0.32, baseY - h * 0.65, tx + w * 0.55, baseY);
-      ctx.closePath();
-      ctx.fill();
-    });
-    ctx.fillRect(105, 315, 302, 26);
-
-    ctx.fillStyle = "rgba(255, 222, 160, 0.34)";
-    for (let i = 0; i < 16; i++) {
-      ctx.fillRect(190 + (i % 4) * 14, 358 + i * 7, 92 - (i % 3) * 18, 2.5);
-    }
-    ctx.fillStyle = "#F5A8B8";
-    [
-      [118, 405],
-      [165, 428],
-      [352, 412],
-      [396, 434],
-    ].forEach(([lx, ly]) => {
-      ctx.beginPath();
-      ctx.ellipse(lx, ly, 15, 7, 0, 0, Math.PI * 2);
-      ctx.fill();
-    });
-  } else {
-    const bg = ctx.createLinearGradient(0, 0, 512, 512);
-    bg.addColorStop(0, "#4B3325");
-    bg.addColorStop(0.5, "#674734");
-    bg.addColorStop(1, "#3A261C");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 512, 512);
-
-    const centerGlow = ctx.createRadialGradient(256, 236, 18, 256, 236, 220);
-    centerGlow.addColorStop(0, "rgba(244, 198, 108, 0.3)");
-    centerGlow.addColorStop(0.6, "rgba(184, 134, 11, 0.1)");
-    centerGlow.addColorStop(1, "rgba(58, 35, 23, 0)");
-    ctx.fillStyle = centerGlow;
-    ctx.fillRect(0, 0, 512, 512);
-
-    if (kind === "program") {
-      ctx.strokeStyle = "#E8C36E";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(116, 420);
-      ctx.lineTo(116, 215);
-      ctx.quadraticCurveTo(116, 118, 256, 84);
-      ctx.quadraticCurveTo(396, 118, 396, 215);
-      ctx.lineTo(396, 420);
-      ctx.stroke();
-
-      ctx.fillStyle = "#F5D07B";
-      ctx.beginPath();
-      ctx.arc(256, 178, 26, 0, Math.PI * 2);
-      ctx.fill();
-      for (let r = 0; r < 12; r++) {
-        const a = (r / 12) * Math.PI * 2;
-        ctx.strokeStyle = "rgba(245, 208, 123, 0.65)";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(256 + Math.cos(a) * 34, 178 + Math.sin(a) * 34);
-        ctx.lineTo(256 + Math.cos(a) * 52, 178 + Math.sin(a) * 52);
-        ctx.stroke();
-      }
-      [266, 306, 346, 386].forEach((ly, i) => {
-        const half = 104 - i * 8;
-        ctx.fillStyle = i % 2 === 0 ? "#E6BD64" : coral;
-        ctx.globalAlpha = 0.78;
-        ctx.fillRect(256 - half, ly, half * 2, 8);
-      });
-      ctx.globalAlpha = 1;
-    } else if (kind === "khqr") {
-      ctx.strokeStyle = "#F1CB75";
-      ctx.lineWidth = 4;
-      ctx.strokeRect(114, 114, 284, 284);
-      ctx.strokeStyle = "rgba(241, 203, 117, 0.55)";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(132, 132, 248, 248);
-
-      ctx.save();
-      ctx.translate(256, 256);
-      for (let p = 0; p < 12; p++) {
-        ctx.rotate((Math.PI * 2) / 12);
-        ctx.fillStyle = p % 2 === 0 ? "#E6BC62" : coral;
-        ctx.globalAlpha = 0.85;
-        ctx.beginPath();
-        ctx.moveTo(0, -18);
-        ctx.quadraticCurveTo(18, -56, 0, -96);
-        ctx.quadraticCurveTo(-18, -56, 0, -18);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = "#FFF1C8";
-      ctx.beginPath();
-      ctx.arc(0, 0, 24, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    } else {
-      ctx.fillStyle = "rgba(255, 243, 214, 0.16)";
-      ctx.fillRect(88, 108, 336, 296);
-      ctx.strokeStyle = "#EBC46D";
-      ctx.lineWidth = 3.5;
-      ctx.strokeRect(88, 108, 336, 296);
-
-      ctx.save();
-      ctx.translate(256, 232);
-      for (let p = -3; p <= 3; p++) {
-        ctx.save();
-        ctx.rotate(p * 0.28);
-        ctx.fillStyle = p === 0 ? "#F7D482" : coral;
-        ctx.globalAlpha = 0.88;
-        ctx.beginPath();
-        ctx.moveTo(0, 22);
-        ctx.quadraticCurveTo(22, -26, 0, -78);
-        ctx.quadraticCurveTo(-22, -26, 0, 22);
-        ctx.fill();
-        ctx.restore();
-      }
-      ctx.restore();
-      ctx.globalAlpha = 1;
-
-      [304, 334, 364].forEach((wy) => {
-        ctx.strokeStyle = "rgba(245, 210, 130, 0.72)";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(136, wy);
-        ctx.quadraticCurveTo(196, wy - 8, 256, wy);
-        ctx.quadraticCurveTo(316, wy + 8, 376, wy);
-        ctx.stroke();
-      });
+  let segmenter = null;
+  if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+    try {
+      segmenter = new Intl.Segmenter("km", { granularity: "word" });
+    } catch {
+      segmenter = null;
     }
   }
 
-  ctx.strokeStyle = gold;
-  ctx.lineWidth = 14;
-  ctx.strokeRect(12, 12, 488, 488);
-  ctx.strokeStyle = "#F5D78E";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(28, 28, 456, 456);
-  ctx.strokeStyle = sandstone;
-  ctx.lineWidth = 2;
-  ctx.strokeRect(36, 36, 440, 440);
+  const measure = (s) => (ctx && typeof ctx.measureText === "function" ? ctx.measureText(s).width : s.length * 16);
+  const lines = [];
+  const paragraphs = normalized.split("\n");
 
-  [
-    [36, 36],
-    [476, 36],
-    [36, 476],
-    [476, 476],
-  ].forEach(([cx, cy]) => {
-    ctx.fillStyle = "#F5D78E";
+  const pushWrappedTokens = (tokens) => {
+    let current = "";
+    for (const rawTok of tokens) {
+      const tok = current === "" ? rawTok.replace(/^\s+/, "") : rawTok;
+      if (!tok) continue;
+      const candidate = current + tok;
+      if (measure(candidate) <= maxWidth) {
+        current = candidate;
+        continue;
+      }
+      if (current.trim()) {
+        lines.push(current.trimEnd());
+        current = tok.replace(/^\s+/, "");
+      } else {
+        current = tok.replace(/^\s+/, "");
+      }
+      // If a single word/token still exceeds maxWidth, split safely by Khmer cluster
+      if (measure(current) > maxWidth) {
+        const clusters = splitKhmerClusters(current);
+        let chunk = "";
+        for (const cl of clusters) {
+          if (chunk && measure(chunk + cl) > maxWidth) {
+            lines.push(chunk);
+            chunk = cl;
+          } else {
+            chunk += cl;
+          }
+        }
+        current = chunk;
+      }
+    }
+    if (current.trim()) {
+      lines.push(current.trimEnd());
+    }
+  };
+
+  for (const para of paragraphs) {
+    if (!para.trim()) continue;
+    const tokens = segmenter
+      ? Array.from(segmenter.segment(para), (seg) => seg.segment)
+      : para.split(/(\s+)/);
+    pushWrappedTokens(tokens);
+  }
+
+  if (lines.length <= maxLines) return lines;
+
+  const trimmed = lines.slice(0, maxLines);
+  let last = trimmed[maxLines - 1];
+  const ellipsis = "…";
+  while (last.length > 1 && measure(last + ellipsis) > maxWidth) {
+    const clusters = splitKhmerClusters(last);
+    clusters.pop();
+    last = clusters.join("").trimEnd();
+  }
+  trimmed[maxLines - 1] = last ? `${last}${ellipsis}` : ellipsis;
+  return trimmed;
+}
+
+function drawRoundedRectPath(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w * 0.5, h * 0.5);
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.lineTo(x + w - rad, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+  ctx.lineTo(x + w, y + h - rad);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+  ctx.lineTo(x + rad, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+  ctx.lineTo(x, y + rad);
+  ctx.quadraticCurveTo(x, y, x + rad, y);
+  ctx.closePath();
+}
+
+function drawLotusCrest(ctx, cx, cy, scale = 1, goldHex = SUNRISE_SIGN_COLORS.gold, coralHex = SUNRISE_SIGN_COLORS.coral) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+
+  // Horizontal filigree rules
+  ctx.strokeStyle = goldHex;
+  ctx.globalAlpha = 0.65;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-165, 6);
+  ctx.lineTo(-42, 6);
+  ctx.moveTo(42, 6);
+  ctx.lineTo(165, 6);
+  ctx.stroke();
+
+  // Lotus diamond dots
+  ctx.fillStyle = goldHex;
+  ctx.globalAlpha = 0.9;
+  [-44, 44].forEach((dx) => {
     ctx.beginPath();
-    ctx.moveTo(cx, cy - 12);
-    ctx.lineTo(cx + 12, cy);
-    ctx.lineTo(cx, cy + 12);
-    ctx.lineTo(cx - 12, cy);
+    ctx.arc(dx, 6, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Three stylized Angkor lotus petals
+  ctx.fillStyle = goldHex;
+  ctx.globalAlpha = 0.96;
+  ctx.beginPath();
+  ctx.moveTo(0, -24);
+  ctx.quadraticCurveTo(14, -6, 0, 16);
+  ctx.quadraticCurveTo(-14, -6, 0, -24);
+  ctx.fill();
+
+  ctx.fillStyle = coralHex;
+  ctx.globalAlpha = 0.84;
+  [-1, 1].forEach((dir) => {
+    ctx.beginPath();
+    ctx.moveTo(0, 15);
+    ctx.quadraticCurveTo(dir * 20, 9, dir * 32, -10);
+    ctx.quadraticCurveTo(dir * 14, -3, 0, 15);
+    ctx.fill();
+  });
+
+  ctx.restore();
+}
+
+function drawDiamondDivider(ctx, cx, y, halfLen = 230, goldHex = SUNRISE_SIGN_COLORS.gold, coralHex = SUNRISE_SIGN_COLORS.coral) {
+  ctx.save();
+  const grad = ctx.createLinearGradient(cx - halfLen, y, cx + halfLen, y);
+  grad.addColorStop(0, "rgba(184, 134, 11, 0)");
+  grad.addColorStop(0.25, goldHex);
+  grad.addColorStop(0.5, coralHex);
+  grad.addColorStop(0.75, goldHex);
+  grad.addColorStop(1, "rgba(184, 134, 11, 0)");
+  ctx.strokeStyle = grad;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(cx - halfLen, y);
+  ctx.lineTo(cx + halfLen, y);
+  ctx.stroke();
+
+  ctx.fillStyle = goldHex;
+  ctx.beginPath();
+  ctx.moveTo(cx, y - 9);
+  ctx.lineTo(cx + 9, y);
+  ctx.lineTo(cx, y + 9);
+  ctx.lineTo(cx - 9, y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+/**
+ * Draws the shared royal Angkor warm-parchment & antique-gold border frame onto a 1024x1280 sign canvas.
+ */
+function drawSignParchmentFrame(ctx, W, H, palette = SUNRISE_DEFAULT_PALETTE, options = {}) {
+  const gold = palette.primary || SUNRISE_SIGN_COLORS.gold;
+  const sandstone = palette.secondary || SUNRISE_SIGN_COLORS.sandstone;
+  const coral = palette.accent || SUNRISE_SIGN_COLORS.coral;
+  const { badgeText = "", headingText = "", english = false, compactTop = false } = options;
+
+  // Warm luminous dawn parchment gradient (high contrast >12:1 for crisp dark espresso Khmer ink)
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, SUNRISE_SIGN_COLORS.parchmentTop);
+  bg.addColorStop(0.55, SUNRISE_SIGN_COLORS.parchmentMid);
+  bg.addColorStop(1, SUNRISE_SIGN_COLORS.parchmentBottom);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Delicate center radial warm glow
+  const glow = ctx.createRadialGradient(W * 0.5, H * 0.35, 30, W * 0.5, H * 0.42, W * 0.62);
+  glow.addColorStop(0, "rgba(255, 255, 250, 0.72)");
+  glow.addColorStop(0.65, "rgba(248, 226, 178, 0.12)");
+  glow.addColorStop(1, "rgba(184, 134, 11, 0.08)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle Angkor lotus watermark in center background
+  ctx.save();
+  ctx.translate(W * 0.5, H * 0.56);
+  ctx.globalAlpha = 0.045;
+  ctx.fillStyle = sandstone;
+  for (let i = 0; i < 12; i++) {
+    ctx.rotate((Math.PI * 2) / 12);
+    ctx.beginPath();
+    ctx.moveTo(0, -34);
+    ctx.quadraticCurveTo(42, -138, 0, -248);
+    ctx.quadraticCurveTo(-42, -138, 0, -34);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // Carved Antique-Gold Outer Frame + Inner Sandstone Hairline + Corner Lotus Diamonds
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 18;
+  ctx.strokeRect(12, 12, W - 24, H - 24);
+
+  ctx.strokeStyle = SUNRISE_SIGN_COLORS.goldLight;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(27, 27, W - 54, H - 54);
+
+  ctx.strokeStyle = sandstone;
+  ctx.globalAlpha = 0.75;
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(38, 38, W - 76, H - 76);
+  ctx.globalAlpha = 1;
+
+  // Four Khmer corner lotus diamond ornaments
+  [
+    [38, 38],
+    [W - 38, 38],
+    [38, H - 38],
+    [W - 38, H - 38],
+  ].forEach(([cx, cy]) => {
+    ctx.fillStyle = gold;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 16);
+    ctx.lineTo(cx + 16, cy);
+    ctx.lineTo(cx, cy + 16);
+    ctx.lineTo(cx - 16, cy);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = SUNRISE_SIGN_COLORS.parchmentTop;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 6);
+    ctx.lineTo(cx + 6, cy);
+    ctx.lineTo(cx, cy + 6);
+    ctx.lineTo(cx - 6, cy);
     ctx.closePath();
     ctx.fill();
   });
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+  if (compactTop) {
+    return 116;
+  }
+
+  // Top lotus crest
+  drawLotusCrest(ctx, W * 0.5, 86, 1.0, gold, coral);
+
+  let cursorY = 122;
+
+  // Station badge pill
+  if (badgeText) {
+    ctx.save();
+    ctx.font = '700 29px "Kantumruy Pro", sans-serif';
+    const textW = ctx.measureText(badgeText).width;
+    const pillW = Math.min(W - 140, textW + 58);
+    const pillH = 54;
+    const pillX = (W - pillW) * 0.5;
+    drawRoundedRectPath(ctx, pillX, cursorY, pillW, pillH, 27);
+    ctx.fillStyle = SUNRISE_SIGN_COLORS.badgeBg;
+    ctx.fill();
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = SUNRISE_SIGN_COLORS.heading;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(badgeText, W * 0.5, cursorY + pillH * 0.52);
+    ctx.restore();
+    cursorY += pillH + 22;
+  }
+
+  // Heading in Moul (Khmer) or Cinzel (English) with generous headroom so Khmer diacritics never clip
+  if (headingText) {
+    ctx.save();
+    ctx.font = english
+      ? '700 46px "Cinzel", Georgia, serif'
+      : '400 40px "Moul", "Kantumruy Pro", serif';
+    ctx.fillStyle = SUNRISE_SIGN_COLORS.heading;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    const hLines = wrapKhmerText(ctx, headingText, W - 136, 2);
+    hLines.forEach((line, idx) => {
+      ctx.fillText(line, W * 0.5, cursorY + 50 + idx * 70);
+    });
+    cursorY += 62 + (hLines.length - 1) * 70 + 18;
+    ctx.restore();
+  }
+
+  drawDiamondDivider(ctx, W * 0.5, cursorY, 270, gold, coral);
+  return cursorY + 28;
+}
+
+/**
+ * Draws the procedural dawn Angkor artwork inside a target rectangle (fallback before/if a gallery image loads).
+ */
+function drawGalleryDawnArtwork(ctx, x, y, w, h, variant = 0, palette = SUNRISE_DEFAULT_PALETTE) {
+  const coral = palette.accent || SUNRISE_DEFAULT_PALETTE.accent;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, w, h);
+  ctx.clip();
+
+  const sky = ctx.createLinearGradient(x, y, x, y + h);
+  if (variant % 3 === 0) {
+    sky.addColorStop(0, "#2A244A");
+    sky.addColorStop(0.45, coral);
+    sky.addColorStop(0.7, "#F7CD80");
+    sky.addColorStop(1, "#5C392A");
+  } else if (variant % 3 === 1) {
+    sky.addColorStop(0, "#3C2748");
+    sky.addColorStop(0.4, "#D66C5A");
+    sky.addColorStop(0.68, "#FFE4AA");
+    sky.addColorStop(1, "#4E3436");
+  } else {
+    sky.addColorStop(0, "#1F2242");
+    sky.addColorStop(0.45, "#C76D56");
+    sky.addColorStop(0.72, "#F9D082");
+    sky.addColorStop(1, "#3B2822");
+  }
+  ctx.fillStyle = sky;
+  ctx.fillRect(x, y, w, h);
+
+  const sunX = x + w * 0.5;
+  const sunY = y + h * (variant % 3 === 1 ? 0.5 : 0.45);
+  const sg = ctx.createRadialGradient(sunX, sunY, w * 0.02, sunX, sunY, w * 0.24);
+  sg.addColorStop(0, "rgba(255, 250, 224, 0.95)");
+  sg.addColorStop(0.4, "rgba(255, 206, 128, 0.45)");
+  sg.addColorStop(1, "rgba(255, 206, 128, 0)");
+  ctx.fillStyle = sg;
+  ctx.fillRect(x, y, w, h);
+
+  // Angkor 5-tower silhouette
+  const baseY = y + h * 0.64;
+  ctx.fillStyle = "#3E2C24";
+  [
+    [0.28, 0.055, 0.14],
+    [0.38, 0.068, 0.2],
+    [0.5, 0.088, 0.28],
+    [0.62, 0.068, 0.2],
+    [0.72, 0.055, 0.14],
+  ].forEach(([txFrac, twFrac, thFrac]) => {
+    const tx = x + w * txFrac;
+    const tw = w * twFrac;
+    const th = h * thFrac;
+    ctx.beginPath();
+    ctx.moveTo(tx - tw * 0.55, baseY);
+    ctx.quadraticCurveTo(tx - tw * 0.32, baseY - th * 0.65, tx, baseY - th);
+    ctx.quadraticCurveTo(tx + tw * 0.32, baseY - th * 0.65, tx + tw * 0.55, baseY);
+    ctx.closePath();
+    ctx.fill();
+  });
+  ctx.fillRect(x + w * 0.2, baseY - h * 0.02, w * 0.6, h * 0.05);
+
+  // Golden moat reflection bands
+  ctx.fillStyle = "rgba(255, 222, 160, 0.34)";
+  for (let i = 0; i < 14; i++) {
+    ctx.fillRect(
+      x + w * (0.35 + (i % 4) * 0.03),
+      baseY + h * (0.07 + i * 0.017),
+      w * (0.22 - (i % 3) * 0.04),
+      h * 0.005
+    );
+  }
+  ctx.restore();
+}
+
+/**
+ * Station 1 (1024x1280): Carved Entrance Program Sign with up to 5 real ceremony schedule items.
+ */
+function renderProgramSignCanvas(data = {}, palette = SUNRISE_DEFAULT_PALETTE) {
+  const { canvas, ctx } = makeCanvas(SIGN_CANVAS_WIDTH, SIGN_CANVAS_HEIGHT);
+  if (!ctx) return canvas;
+
+  const gold = palette.primary || SUNRISE_SIGN_COLORS.gold;
+  const sandstone = palette.secondary || SUNRISE_SIGN_COLORS.sandstone;
+  const english = Boolean(data.english);
+  const badgeText =
+    data.badgeText ||
+    (english ? "Station 1 · Wedding Program" : "ស្ថានីយទី ១ · កម្មវិធីមង្គល");
+  const headingText =
+    data.headingText || (english ? "Wedding Program" : "កម្មវិធីមង្គលអាពាហ៍ពិពាហ៍");
+
+  const startY = drawSignParchmentFrame(ctx, SIGN_CANVAS_WIDTH, SIGN_CANVAS_HEIGHT, palette, {
+    badgeText,
+    headingText,
+    english,
+  });
+
+  const items = Array.isArray(data.items) ? data.items.slice(0, 5) : [];
+  const bottomLimit = SIGN_CANVAS_HEIGHT - 120;
+
+  if (items.length > 0) {
+    const slotH = Math.min(172, Math.floor((bottomLimit - startY) / items.length));
+    let y = startY + Math.max(6, Math.floor((bottomLimit - startY - slotH * items.length) * 0.4));
+
+    items.forEach((item, idx) => {
+      const timeLabel = String(item.time || "").trim();
+      const titleLabel = String(item.title || "").trim();
+
+      // Left warm sandstone-gold time pill
+      const pillX = 76;
+      const pillW = 178;
+      const pillH = 66;
+      const pillY = y + Math.max(8, (slotH - pillH) * 0.32);
+
+      drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 18);
+      ctx.fillStyle = sandstone;
+      ctx.fill();
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.font = '700 34px "Kantumruy Pro", sans-serif';
+      ctx.fillStyle = SUNRISE_SIGN_COLORS.parchmentTop;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(timeLabel || "•", pillX + pillW * 0.5, pillY + pillH * 0.52);
+      ctx.restore();
+
+      // Right Khmer/EN ceremony title (2-line Khmer-safe wrap, generous line-height)
+      ctx.save();
+      ctx.font = '600 35px "Kantumruy Pro", sans-serif';
+      ctx.fillStyle = SUNRISE_SIGN_COLORS.ink;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      const textX = pillX + pillW + 28;
+      const maxTextW = SIGN_CANVAS_WIDTH - textX - 76;
+      const wrapped = wrapKhmerText(ctx, titleLabel, maxTextW, 2);
+      const lineH = 56;
+      const blockH = wrapped.length * lineH;
+      const baseFirstY = pillY + pillH * 0.5 - blockH * 0.5 + 38;
+      wrapped.forEach((line, lIdx) => {
+        ctx.fillText(line, textX, baseFirstY + lIdx * lineH);
+      });
+      ctx.restore();
+
+      // Subtle dashed antique-gold divider between schedule rows
+      if (idx < items.length - 1) {
+        ctx.save();
+        ctx.strokeStyle = gold;
+        ctx.globalAlpha = 0.42;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 8]);
+        ctx.beginPath();
+        ctx.moveTo(84, y + slotH - 6);
+        ctx.lineTo(SIGN_CANVAS_WIDTH - 84, y + slotH - 6);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      y += slotH;
+    });
+  } else {
+    // Graceful date/time fallback when hosted schedule is empty
+    const fallbackText =
+      [data.dateText, data.timeText].filter(Boolean).join(" · ") ||
+      (english ? "Wedding Ceremony Schedule" : "កម្មវិធីពិធីមង្គលការ");
+    ctx.save();
+    ctx.font = '600 40px "Kantumruy Pro", sans-serif';
+    ctx.fillStyle = SUNRISE_SIGN_COLORS.ink;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    const lines = wrapKhmerText(ctx, fallbackText, SIGN_CANVAS_WIDTH - 180, 4);
+    const lineH = 66;
+    const midY = (startY + bottomLimit) * 0.5 - (lines.length * lineH) * 0.5 + 42;
+    lines.forEach((line, i) => {
+      ctx.fillText(line, SIGN_CANVAS_WIDTH * 0.5, midY + i * lineH);
+    });
+    ctx.restore();
+  }
+
+  // Subtle footer line (date or couple signature)
+  const footerLine = data.footerText || data.dateText || "";
+  if (footerLine) {
+    ctx.save();
+    ctx.font = '600 28px "Kantumruy Pro", sans-serif';
+    ctx.fillStyle = SUNRISE_SIGN_COLORS.inkMuted;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    const fLines = wrapKhmerText(ctx, footerLine, SIGN_CANVAS_WIDTH - 160, 1);
+    if (fLines[0]) {
+      ctx.fillText(fLines[0], SIGN_CANVAS_WIDTH * 0.5, SIGN_CANVAS_HEIGHT - 74);
+    }
+    ctx.restore();
+  }
+
+  return canvas;
+}
+
+/**
+ * Station 2 (1024x1280): Left Pavilion KHQR Sign with a REAL large scannable QR code.
+ */
+function renderKhqrSignCanvas(data = {}, qrImageEl = null, palette = SUNRISE_DEFAULT_PALETTE) {
+  const { canvas, ctx } = makeCanvas(SIGN_CANVAS_WIDTH, SIGN_CANVAS_HEIGHT);
+  if (!ctx) return canvas;
+
+  const gold = palette.primary || SUNRISE_SIGN_COLORS.gold;
+  const english = Boolean(data.english);
+  const badgeText =
+    data.badgeText ||
+    (english ? "Station 2 · Left Pavilion · KHQR" : "ស្ថានីយទី ២ · សាលាឆ្វេង KHQR");
+  const headingText =
+    data.headingText || (english ? "Wedding Gift · KHQR" : "ចំណងដៃអបអរសាទរ");
+
+  const startY = drawSignParchmentFrame(ctx, SIGN_CANVAS_WIDTH, SIGN_CANVAS_HEIGHT, palette, {
+    badgeText,
+    headingText,
+    english,
+  });
+
+  if (data.hasGift) {
+    // Large crisp white quiet-zone square (~540-556px) centered on canvas for effortless scanning
+    const cardSize = Math.max(460, Math.min(556, SIGN_CANVAS_HEIGHT - 365 - startY));
+    const cardX = Math.round((SIGN_CANVAS_WIDTH - cardSize) * 0.5);
+    const cardY = Math.round(startY + 6);
+
+    ctx.save();
+    ctx.shadowColor = "rgba(51, 36, 26, 0.16)";
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 8;
+    drawRoundedRectPath(ctx, cardX, cardY, cardSize, cardSize, 26);
+    ctx.fillStyle = SUNRISE_SIGN_COLORS.white;
+    ctx.fill();
+    ctx.restore();
+
+    drawRoundedRectPath(ctx, cardX, cardY, cardSize, cardSize, 26);
+    ctx.strokeStyle = gold;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Inner quiet zone (36px padding around crisp 484x484 QR code)
+    const pad = 36;
+    const qrDrawSize = cardSize - pad * 2;
+    if (qrImageEl) {
+      const iw = qrImageEl.naturalWidth || qrImageEl.width || 512;
+      const ih = qrImageEl.naturalHeight || qrImageEl.height || 512;
+      const scale = Math.min(qrDrawSize / iw, qrDrawSize / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const dx = cardX + (cardSize - dw) * 0.5;
+      const dy = cardY + (cardSize - dh) * 0.5;
+      ctx.save();
+      // Keep QR module edges razor-sharp without blurry bilinear smearing
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = SUNRISE_SIGN_COLORS.white;
+      ctx.fillRect(cardX + 12, cardY + 12, cardSize - 24, cardSize - 24);
+      ctx.drawImage(qrImageEl, dx, dy, dw, dh);
+      ctx.restore();
+    } else {
+      // Crisp geometric placeholder only during the millisecond while SVG image decodes
+      ctx.save();
+      ctx.fillStyle = SUNRISE_SIGN_COLORS.inkMuted;
+      ctx.font = '600 32px "Kantumruy Pro", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(english ? "Loading KHQR…" : "កំពុងបង្ហាញ KHQR…", SIGN_CANVAS_WIDTH * 0.5, cardY + cardSize * 0.5);
+      ctx.restore();
+    }
+
+    // Bank name, account name, and account number below QR code
+    let metaY = cardY + cardSize + 52;
+    const bankLine = [data.bank, data.note].filter(Boolean).join(" · ");
+    if (bankLine) {
+      ctx.save();
+      ctx.font = '700 40px "Kantumruy Pro", sans-serif';
+      ctx.fillStyle = SUNRISE_SIGN_COLORS.heading;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      const bLines = wrapKhmerText(ctx, bankLine, SIGN_CANVAS_WIDTH - 140, 1);
+      ctx.fillText(bLines[0] || bankLine, SIGN_CANVAS_WIDTH * 0.5, metaY);
+      ctx.restore();
+      metaY += 56;
+    }
+
+    if (data.account) {
+      ctx.save();
+      ctx.font = '700 36px "Kantumruy Pro", sans-serif';
+      ctx.fillStyle = SUNRISE_SIGN_COLORS.ink;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      const aLines = wrapKhmerText(ctx, data.account, SIGN_CANVAS_WIDTH - 140, 1);
+      ctx.fillText(aLines[0] || data.account, SIGN_CANVAS_WIDTH * 0.5, metaY);
+      ctx.restore();
+      metaY += 32;
+    }
+
+    if (data.number) {
+      ctx.save();
+      ctx.font = '700 36px ui-monospace, SFMono-Regular, Menlo, monospace';
+      const numW = Math.min(SIGN_CANVAS_WIDTH - 180, ctx.measureText(data.number).width + 64);
+      const numH = 58;
+      const numX = (SIGN_CANVAS_WIDTH - numW) * 0.5;
+      drawRoundedRectPath(ctx, numX, metaY, numW, numH, 16);
+      ctx.fillStyle = SUNRISE_SIGN_COLORS.pillBg;
+      ctx.fill();
+      ctx.strokeStyle = gold;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = SUNRISE_SIGN_COLORS.ink;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(data.number, SIGN_CANVAS_WIDTH * 0.5, metaY + numH * 0.52);
+      ctx.restore();
+      metaY += numH + 34;
+    }
+
+    // Subtle scan cue at bottom
+    const scanCue = english
+      ? "Scan KHQR directly with your mobile banking app"
+      : "ស្កេន KHQR ដោយផ្ទាល់តាមកម្មវិធីធនាគារ";
+    ctx.save();
+    ctx.font = '500 27px "Kantumruy Pro", sans-serif';
+    ctx.fillStyle = SUNRISE_SIGN_COLORS.inkMuted;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText(scanCue, SIGN_CANVAS_WIDTH * 0.5, Math.min(SIGN_CANVAS_HEIGHT - 66, Math.max(metaY + 8, SIGN_CANVAS_HEIGHT - 74)));
+    ctx.restore();
+  } else {
+    const emptyMsg =
+      data.emptyText ||
+      (english
+        ? "Your presence is the greatest gift of all."
+        : "វត្តមានរបស់លោកអ្នកគឺជាចំណងដៃដ៏មានតម្លៃបំផុត។");
+    ctx.save();
+    ctx.font = '600 42px "Kantumruy Pro", sans-serif';
+    ctx.fillStyle = SUNRISE_SIGN_COLORS.ink;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    const lines = wrapKhmerText(ctx, emptyMsg, SIGN_CANVAS_WIDTH - 180, 4);
+    const lineH = 72;
+    const baseY = startY + 280;
+    lines.forEach((line, i) => {
+      ctx.fillText(line, SIGN_CANVAS_WIDTH * 0.5, baseY + i * lineH);
+    });
+    ctx.restore();
+  }
+
+  return canvas;
+}
+
+/**
+ * Station 3 (1024x1280): Center Hero Gallery Sign displaying the REAL active photo + cream/gold caption strip.
+ */
+function renderGallerySignCanvas(data = {}, photoImageEl = null, palette = SUNRISE_DEFAULT_PALETTE) {
+  const { canvas, ctx } = makeCanvas(SIGN_CANVAS_WIDTH, SIGN_CANVAS_HEIGHT);
+  if (!ctx) return canvas;
+
+  const gold = palette.primary || SUNRISE_SIGN_COLORS.gold;
+  const english = Boolean(data.english);
+  const badgeText =
+    data.badgeText ||
+    (english ? "Station 3 · Carved Gallery Wall" : "ស្ថានីយទី ៣ · ជញ្ជាំងចម្លាក់រូបភាព");
+
+  drawSignParchmentFrame(ctx, SIGN_CANVAS_WIDTH, SIGN_CANVAS_HEIGHT, palette, {
+    compactTop: true,
+  });
+
+  // Compact top header bar: station pill + slide counter
+  ctx.save();
+  ctx.font = '700 28px "Kantumruy Pro", sans-serif';
+  const counterLabel = data.counterText || "";
+  const headerLabel = counterLabel ? `${badgeText} · ${counterLabel}` : badgeText;
+  const pillW = Math.min(SIGN_CANVAS_WIDTH - 130, ctx.measureText(headerLabel).width + 54);
+  const pillH = 50;
+  const pillX = (SIGN_CANVAS_WIDTH - pillW) * 0.5;
+  const pillY = 62;
+  drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 25);
+  ctx.fillStyle = SUNRISE_SIGN_COLORS.badgeBg;
+  ctx.fill();
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.fillStyle = SUNRISE_SIGN_COLORS.heading;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(headerLabel, SIGN_CANVAS_WIDTH * 0.5, pillY + pillH * 0.52);
+  ctx.restore();
+
+  // Large framed photo aperture (900 x 928px)
+  const frameX = 62;
+  const frameY = 132;
+  const frameW = SIGN_CANVAS_WIDTH - 124;
+  const frameH = 928;
+
+  ctx.save();
+  drawRoundedRectPath(ctx, frameX, frameY, frameW, frameH, 20);
+  ctx.clip();
+
+  // Always paint warm dawn Angkor artwork first so there is NEVER a black frame while/if image loads
+  drawGalleryDawnArtwork(ctx, frameX, frameY, frameW, frameH, data.slideIndex || 0, palette);
+
+  if (photoImageEl) {
+    const nw = photoImageEl.naturalWidth || photoImageEl.width || 800;
+    const nh = photoImageEl.naturalHeight || photoImageEl.height || 1000;
+    if (nw > 0 && nh > 0) {
+      const scale = Math.max(frameW / nw, frameH / nh);
+      const dw = nw * scale;
+      const dh = nh * scale;
+      const dx = frameX + (frameW - dw) * 0.5;
+      const dy = frameY + (frameH - dh) * 0.5;
+      ctx.drawImage(photoImageEl, dx, dy, dw, dh);
+    }
+  }
+  ctx.restore();
+
+  // Crisp gold inner matting frame around photo
+  drawRoundedRectPath(ctx, frameX, frameY, frameW, frameH, 20);
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  // Bottom cream/gold caption strip
+  const capX = 62;
+  const capY = 1080;
+  const capW = SIGN_CANVAS_WIDTH - 124;
+  const capH = 138;
+  drawRoundedRectPath(ctx, capX, capY, capW, capH, 16);
+  ctx.fillStyle = SUNRISE_SIGN_COLORS.panelBg;
+  ctx.fill();
+  ctx.strokeStyle = gold;
+  ctx.globalAlpha = 0.65;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  const captionText =
+    data.caption ||
+    data.fallbackCouple ||
+    (english ? "Wedding Memories" : "អនុស្សាវរីយ៍ថ្ងៃមង្គលការ");
+  ctx.save();
+  ctx.font = '600 35px "Kantumruy Pro", sans-serif';
+  ctx.fillStyle = SUNRISE_SIGN_COLORS.ink;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "alphabetic";
+  const capLines = wrapKhmerText(ctx, captionText, capW - 48, 2);
+  const lineH = 54;
+  const firstY = capY + capH * 0.5 - (capLines.length * lineH) * 0.5 + 37;
+  capLines.forEach((line, i) => {
+    ctx.fillText(line, SIGN_CANVAS_WIDTH * 0.5, firstY + i * lineH);
+  });
+  ctx.restore();
+
+  return canvas;
+}
+
+/**
+ * Flanking gallery frame texture (512x640) showing neighboring photos symmetrically on desktop.
+ */
+function renderGallerySideCanvas(photoImageEl = null, variant = 0, palette = SUNRISE_DEFAULT_PALETTE) {
+  const W = 512;
+  const H = 640;
+  const { canvas, ctx } = makeCanvas(W, H);
+  if (!ctx) return canvas;
+
+  const gold = palette.primary || SUNRISE_SIGN_COLORS.gold;
+  ctx.fillStyle = SUNRISE_SIGN_COLORS.parchmentMid;
+  ctx.fillRect(0, 0, W, H);
+
+  const pad = 22;
+  const iw = W - pad * 2;
+  const ih = H - pad * 2;
+  ctx.save();
+  drawRoundedRectPath(ctx, pad, pad, iw, ih, 12);
+  ctx.clip();
+  drawGalleryDawnArtwork(ctx, pad, pad, iw, ih, variant, palette);
+  if (photoImageEl) {
+    const nw = photoImageEl.naturalWidth || photoImageEl.width || 800;
+    const nh = photoImageEl.naturalHeight || photoImageEl.height || 1000;
+    if (nw > 0 && nh > 0) {
+      const scale = Math.max(iw / nw, ih / nh);
+      const dw = nw * scale;
+      const dh = nh * scale;
+      ctx.drawImage(photoImageEl, pad + (iw - dw) * 0.5, pad + (ih - dh) * 0.5, dw, dh);
+    }
+  }
+  ctx.restore();
+
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 10;
+  ctx.strokeRect(8, 8, W - 16, H - 16);
+  return canvas;
+}
+
+/**
+ * Station 4 (1024x1280): Right Pavilion Wishes Sign displaying the REAL active guest wish + author.
+ */
+function renderWishesSignCanvas(data = {}, palette = SUNRISE_DEFAULT_PALETTE) {
+  const { canvas, ctx } = makeCanvas(SIGN_CANVAS_WIDTH, SIGN_CANVAS_HEIGHT);
+  if (!ctx) return canvas;
+
+  const gold = palette.primary || SUNRISE_SIGN_COLORS.gold;
+  const coral = palette.accent || SUNRISE_SIGN_COLORS.coral;
+  const english = Boolean(data.english);
+  const badgeText =
+    data.badgeText ||
+    (english ? "Station 4 · Right Pavilion · Wishes" : "ស្ថានីយទី ៤ · សាលាស្តាំ ពាក្យជូនពរ");
+  const headingText =
+    data.headingText || (english ? "Warmest Blessings" : "ពាក្យជូនពរពីភ្ញៀវកិត្តិយស");
+
+  const startY = drawSignParchmentFrame(ctx, SIGN_CANVAS_WIDTH, SIGN_CANVAS_HEIGHT, palette, {
+    badgeText,
+    headingText,
+    english,
+  });
+
+  // Ornate parchment quote panel (dynamically sized to guarantee generous author & footer breathing room)
+  const panelX = 74;
+  const panelY = startY + 12;
+  const panelW = SIGN_CANVAS_WIDTH - 148;
+  const panelH = Math.max(480, Math.min(668, SIGN_CANVAS_HEIGHT - 252 - panelY));
+
+  ctx.save();
+  drawRoundedRectPath(ctx, panelX, panelY, panelW, panelH, 24);
+  ctx.fillStyle = SUNRISE_SIGN_COLORS.panelBg;
+  ctx.fill();
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  drawRoundedRectPath(ctx, panelX + 12, panelY + 12, panelW - 24, panelH - 24, 16);
+  ctx.strokeStyle = coral;
+  ctx.globalAlpha = 0.35;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.restore();
+
+  // Decorative opening quotation mark
+  ctx.save();
+  ctx.font = '700 124px Georgia, serif';
+  ctx.fillStyle = gold;
+  ctx.globalAlpha = 0.28;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillText("“", panelX + 34, panelY + 112);
+  ctx.textAlign = "right";
+  ctx.fillText("”", panelX + panelW - 34, panelY + panelH - 22);
+  ctx.restore();
+
+  const message = String(data.message || "").trim();
+  const author = String(data.author || "").trim();
+
+  if (message) {
+    const fontSize = message.length > 170 ? 35 : message.length > 110 ? 39 : 43;
+    const lineH = Math.round(fontSize * 1.68);
+    ctx.save();
+    ctx.font = `500 ${fontSize}px "Kantumruy Pro", sans-serif`;
+    ctx.fillStyle = SUNRISE_SIGN_COLORS.ink;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+
+    const maxLines = Math.max(4, Math.floor((panelH - 120) / lineH));
+    const lines = wrapKhmerText(ctx, `“${message}”`, panelW - 108, maxLines);
+    const totalH = lines.length * lineH;
+    const firstY = panelY + panelH * 0.5 - totalH * 0.5 + fontSize * 0.92;
+    lines.forEach((line, idx) => {
+      ctx.fillText(line, SIGN_CANVAS_WIDTH * 0.5, firstY + idx * lineH);
+    });
+    ctx.restore();
+  } else {
+    const emptyMsg =
+      data.emptyText ||
+      (english
+        ? "Leave your heartfelt blessing inside the invitation."
+        : "សូមផ្ញើពាក្យជូនពរដល់គូស្វាមីភរិយាថ្មីក្នុងទំព័រធៀប។");
+    ctx.save();
+    ctx.font = '500 40px "Kantumruy Pro", sans-serif';
+    ctx.fillStyle = SUNRISE_SIGN_COLORS.inkMuted;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    const lines = wrapKhmerText(ctx, emptyMsg, panelW - 120, 4);
+    const lineH = 68;
+    const firstY = panelY + panelH * 0.5 - (lines.length * lineH) * 0.5 + 40;
+    lines.forEach((line, idx) => {
+      ctx.fillText(line, SIGN_CANVAS_WIDTH * 0.5, firstY + idx * lineH);
+    });
+    ctx.restore();
+  }
+
+  // Gold lotus divider + Author signature below quote box
+  const divY = panelY + panelH + 42;
+  drawDiamondDivider(ctx, SIGN_CANVAS_WIDTH * 0.5, divY, 210, gold, coral);
+
+  if (author) {
+    ctx.save();
+    ctx.font = '700 40px "Kantumruy Pro", sans-serif';
+    ctx.fillStyle = SUNRISE_SIGN_COLORS.heading;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    const authorLines = wrapKhmerText(ctx, `— ${author}`, SIGN_CANVAS_WIDTH - 150, 1);
+    ctx.fillText(authorLines[0] || `— ${author}`, SIGN_CANVAS_WIDTH * 0.5, divY + 68);
+    ctx.restore();
+  }
+
+  if (data.counterText) {
+    ctx.save();
+    ctx.font = '600 28px "Kantumruy Pro", sans-serif';
+    ctx.fillStyle = SUNRISE_SIGN_COLORS.inkMuted;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText(data.counterText, SIGN_CANVAS_WIDTH * 0.5, SIGN_CANVAS_HEIGHT - 68);
+    ctx.restore();
+  }
+
+  return canvas;
 }
 
 /**
@@ -1271,125 +2131,152 @@ function buildPalmTree(trunkMat, frondMat, frondLowerMat, sharedFrondGeo, height
 }
 
 /**
- * Builds Station 1: Carved Pale-Sandstone Program Stand on the left causeway edge.
+ * Builds Station 1: Carved Pale-Sandstone Program Sign Stand with upright 4:5 (1.44x1.80) plaque face.
  */
-function buildProgramStand(templeMat, goldTrimMat, motifMat) {
+function buildProgramStand(templeMat, goldTrimMat, signMat) {
   const group = new THREE.Group();
 
-  const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.38, 0.66), templeMat);
-  plinth.position.y = 0.19;
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.42, 0.78), templeMat);
+  plinth.position.y = 0.21;
   group.add(plinth);
 
-  [-0.52, 0.52].forEach((x) => {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, 1.42, 8), templeMat);
-    post.position.set(x, 1.08, 0);
+  const plinthTrim = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.08, 0.84), goldTrimMat);
+  plinthTrim.position.y = 0.44;
+  group.add(plinthTrim);
+
+  [-0.64, 0.64].forEach((x) => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.96, 8), templeMat);
+    post.position.set(x, 0.88, 0);
     group.add(post);
   });
 
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(1.36, 1.56, 0.14), goldTrimMat);
-  frame.position.set(0, 1.82, 0);
+  const frame = new THREE.Mesh(
+    new THREE.BoxGeometry(SIGN_FRAME_WIDTH, SIGN_FRAME_HEIGHT, 0.14),
+    goldTrimMat
+  );
+  frame.position.set(0, 1.92, 0);
   group.add(frame);
 
-  const tablet = new THREE.Mesh(new THREE.BoxGeometry(1.22, 1.42, 0.16), motifMat);
-  tablet.position.set(0, 1.82, 0.01);
-  group.add(tablet);
+  // Flush front PlaneGeometry aligned with SIGN_PROPS_CONFIG.program.localSignCenter
+  const signPlane = new THREE.Mesh(new THREE.PlaneGeometry(SIGN_FACE_WIDTH, SIGN_FACE_HEIGHT), signMat);
+  signPlane.position.set(0, 1.92, 0.085);
+  group.add(signPlane);
 
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(0.84, 0.52, 4), templeMat);
-  roof.position.set(0, 2.86, 0);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(1.06, 0.56, 4), templeMat);
+  roof.position.set(0, 3.18, 0);
   roof.rotation.y = Math.PI / 4;
   group.add(roof);
 
-  const spire = new THREE.Mesh(new THREE.OctahedronGeometry(0.12, 0), goldTrimMat);
-  spire.position.set(0, 3.22, 0);
+  const spire = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), goldTrimMat);
+  spire.position.set(0, 3.56, 0);
   group.add(spire);
 
   return group;
 }
 
 /**
- * Builds Station 2 & 4: Carved Pale-Sandstone Khmer Lotus Pavilion overlooking the moat.
+ * Builds Station 2 & 4: Carved Pale-Sandstone Khmer Lotus Pavilion with wide unobstructed columns,
+ * raised tiered roof, and upright 4:5 (1.44x1.80) zero-skew KHQR / Wishes sign plaque.
  */
-function buildSidePavilion(templeMat, goldTrimMat, motifMat, mode = "khqr") {
+function buildSidePavilion(templeMat, goldTrimMat, signMat, mode = "khqr") {
   const group = new THREE.Group();
 
-  const pier = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.78, 3.1), templeMat);
+  const pier = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.78, 3.4), templeMat);
   pier.position.y = -0.35;
   group.add(pier);
 
-  const trim = new THREE.Mesh(new THREE.BoxGeometry(3.22, 0.1, 3.22), goldTrimMat);
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(3.74, 0.1, 3.54), goldTrimMat);
   trim.position.y = 0.04;
   group.add(trim);
 
   const colPositions = [
-    [-1.2, -1.2],
-    [1.2, -1.2],
-    [-1.2, 1.2],
-    [1.2, 1.2],
+    [-1.48, -1.35],
+    [1.48, -1.35],
+    [-1.48, 1.35],
+    [1.48, 1.35],
   ];
   colPositions.forEach(([cx, cz]) => {
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 2.55, 8), templeMat);
-    col.position.set(cx, 1.32, cz);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.125, 3.04, 8), templeMat);
+    col.position.set(cx, 1.56, cz);
     group.add(col);
   });
 
-  const roofLower = new THREE.Mesh(new THREE.ConeGeometry(2.25, 0.84, 4), templeMat);
-  roofLower.position.y = 2.98;
+  const roofLower = new THREE.Mesh(new THREE.ConeGeometry(2.58, 0.9, 4), templeMat);
+  roofLower.position.y = 3.52;
   roofLower.rotation.y = Math.PI / 4;
   group.add(roofLower);
 
-  const roofUpper = new THREE.Mesh(new THREE.ConeGeometry(1.42, 0.78, 4), goldTrimMat);
-  roofUpper.position.y = 3.56;
+  const roofUpper = new THREE.Mesh(new THREE.ConeGeometry(1.58, 0.84, 4), goldTrimMat);
+  roofUpper.position.y = 4.16;
   roofUpper.rotation.y = Math.PI / 4;
   group.add(roofUpper);
 
   if (mode === "khqr") {
-    const altar = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.9, 0.86), templeMat);
-    altar.position.set(0, 0.48, 0);
+    // Carved sandstone altar plinth beneath upright KHQR sign
+    const altar = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.7, 0.86), templeMat);
+    altar.position.set(0, 0.39, 0.46);
     group.add(altar);
 
-    const altarCloth = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.09, 0.92), goldTrimMat);
-    altarCloth.position.set(0, 0.96, 0);
+    const altarCloth = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 0.94), goldTrimMat);
+    altarCloth.position.set(0, 0.76, 0.46);
     group.add(altarCloth);
 
-    const plaqueFrame = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.98, 0.08), goldTrimMat);
-    plaqueFrame.position.set(-0.2, 1.5, 0);
-    plaqueFrame.rotation.x = -0.14;
+    const plaqueFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(SIGN_FRAME_WIDTH, SIGN_FRAME_HEIGHT, 0.12),
+      goldTrimMat
+    );
+    plaqueFrame.position.set(0, 1.74, 0.49);
     group.add(plaqueFrame);
 
-    const plaqueArt = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.86, 0.1), motifMat);
-    plaqueArt.position.set(-0.2, 1.5, 0.01);
-    plaqueArt.rotation.x = -0.14;
-    group.add(plaqueArt);
+    // Flush upright PlaneGeometry (zero tilt!) aligned with SIGN_PROPS_CONFIG.khqr.localSignCenter
+    const plaquePlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(SIGN_FACE_WIDTH, SIGN_FACE_HEIGHT),
+      signMat
+    );
+    plaquePlane.position.set(0, 1.74, 0.56);
+    group.add(plaquePlane);
 
-    const phanStem = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.18, 0.26, 10), goldTrimMat);
-    phanStem.position.set(0.42, 1.12, 0.1);
+    // Traditional Khmer golden Phan bowl placed gracefully beside the sign without overlapping it
+    const phanStem = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.16, 0.26, 10), goldTrimMat);
+    phanStem.position.set(1.06, 0.22, 0.76);
     group.add(phanStem);
 
-    const phanBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.11, 0.2, 12), goldTrimMat);
-    phanBowl.position.set(0.42, 1.32, 0.1);
+    const phanBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.1, 0.18, 12), goldTrimMat);
+    phanBowl.position.set(1.06, 0.42, 0.76);
     group.add(phanBowl);
   } else {
-    const lecternBase = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.32, 1.1, 8), templeMat);
-    lecternBase.position.set(0, 0.58, 0);
+    // Carved sandstone lectern pedestal beneath upright Wishes sign
+    const lecternBase = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.7, 0.78), templeMat);
+    lecternBase.position.set(0, 0.39, 0.46);
     group.add(lecternBase);
 
-    const lecternTop = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.88, 0.1), goldTrimMat);
-    lecternTop.position.set(0, 1.48, 0);
-    lecternTop.rotation.x = -0.32;
-    group.add(lecternTop);
+    const lecternCap = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.08, 0.86), goldTrimMat);
+    lecternCap.position.set(0, 0.76, 0.46);
+    group.add(lecternCap);
 
-    const bookArt = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.76, 0.12), motifMat);
-    bookArt.position.set(0, 1.49, 0.01);
-    bookArt.rotation.x = -0.32;
-    group.add(bookArt);
+    const lecternFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(SIGN_FRAME_WIDTH, SIGN_FRAME_HEIGHT, 0.12),
+      goldTrimMat
+    );
+    lecternFrame.position.set(0, 1.74, 0.49);
+    group.add(lecternFrame);
 
-    const lanternPost = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.065, 1.24, 8), goldTrimMat);
-    lanternPost.position.set(-0.78, 0.68, 0.58);
+    // Flush upright PlaneGeometry (zero tilt!) aligned with SIGN_PROPS_CONFIG.wishes.localSignCenter
+    const wishesPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(SIGN_FACE_WIDTH, SIGN_FACE_HEIGHT),
+      signMat
+    );
+    wishesPlane.position.set(0, 1.74, 0.56);
+    group.add(wishesPlane);
+
+    // Warm golden shrine lantern positioned cleanly outside the sign bounds
+    const lanternPost = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.065, 1.18, 8), goldTrimMat);
+    lanternPost.position.set(1.16, 0.65, 0.86);
     group.add(lanternPost);
 
     const lanternGlowMat = new THREE.MeshBasicMaterial({ color: 0xffe49e });
-    const lanternCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), lanternGlowMat);
-    lanternCore.position.set(-0.78, 1.42, 0.58);
+    const lanternCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.15, 0), lanternGlowMat);
+    lanternCore.position.set(1.16, 1.34, 0.86);
     group.add(lanternCore);
   }
 
@@ -1397,38 +2284,54 @@ function buildSidePavilion(templeMat, goldTrimMat, motifMat, mode = "khqr") {
 }
 
 /**
- * Builds Station 3: Compact Carved Sandstone Gallery Wall angled beside the causeway
- * so its 3 gilded artwork frames shine cleanly without ever blocking Angkor Wat.
+ * Builds Station 3: Carved Sandstone Gallery Wall with a large hero 4:5 (1.44x1.80) center sign
+ * symmetrically flanked by two side artwork frames (0.96x1.20) that peek into desktop views.
  */
-function buildGalleryCarvedWall(templeMat, goldTrimMat, frameMaterials) {
+function buildGalleryCarvedWall(templeMat, goldTrimMat, centerMat, leftMat, rightMat) {
   const group = new THREE.Group();
 
-  const terrace = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.78, 1.9), templeMat);
+  const terrace = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.78, 1.9), templeMat);
   terrace.position.set(0, -0.35, 0);
   group.add(terrace);
 
-  const wall = new THREE.Mesh(new THREE.BoxGeometry(4.3, 2.9, 0.38), templeMat);
-  wall.position.set(0, 1.48, -0.3);
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.16, 0.38), templeMat);
+  wall.position.set(0, 1.58, -0.3);
   group.add(wall);
 
-  const cornice = new THREE.Mesh(new THREE.BoxGeometry(4.65, 0.32, 0.96), templeMat);
-  cornice.position.set(0, 3.06, -0.18);
+  const cornice = new THREE.Mesh(new THREE.BoxGeometry(5.96, 0.32, 0.96), templeMat);
+  cornice.position.set(0, 3.28, -0.18);
   group.add(cornice);
 
-  const corniceGold = new THREE.Mesh(new THREE.BoxGeometry(4.74, 0.09, 1.04), goldTrimMat);
-  corniceGold.position.set(0, 2.9, -0.18);
+  const corniceGold = new THREE.Mesh(new THREE.BoxGeometry(6.06, 0.09, 1.04), goldTrimMat);
+  corniceGold.position.set(0, 3.12, -0.18);
   group.add(corniceGold);
 
-  [-1.3, 0, 1.3].forEach((fx, idx) => {
-    const outerFrame = new THREE.Mesh(new THREE.BoxGeometry(1.08, 1.38, 0.1), goldTrimMat);
-    outerFrame.position.set(fx, 1.68, -0.08);
+  // Hero Center Gallery Sign (1.44x1.80) aligned with SIGN_PROPS_CONFIG.gallery.localSignCenter
+  const centerFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(SIGN_FRAME_WIDTH, SIGN_FRAME_HEIGHT, 0.14),
+    goldTrimMat
+  );
+  centerFrame.position.set(0, 1.74, -0.06);
+  group.add(centerFrame);
+
+  const centerPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(SIGN_FACE_WIDTH, SIGN_FACE_HEIGHT),
+    centerMat
+  );
+  centerPlane.position.set(0, 1.74, 0.02);
+  group.add(centerPlane);
+
+  // Symmetrical flanking left & right gallery frames
+  [
+    [-1.68, leftMat],
+    [1.68, rightMat],
+  ].forEach(([fx, mat]) => {
+    const outerFrame = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.34, 0.1), goldTrimMat);
+    outerFrame.position.set(fx, 1.74, -0.08);
     group.add(outerFrame);
 
-    const artPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.94, 1.24),
-      frameMaterials[idx % frameMaterials.length]
-    );
-    artPlane.position.set(fx, 1.68, -0.02);
+    const artPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 1.2), mat);
+    artPlane.position.set(fx, 1.74, -0.02);
     group.add(artPlane);
   });
 
@@ -2069,122 +2972,226 @@ export function createAngkorSunriseScene(
     scene.add(palm);
   });
 
-  // 8. Four Physical Station Props (Spaced Chronologically Along Causeway — Zero Photobombing!)
-  // Station 1: Program Stand on Left Causeway Edge
-  const programMotifTex = trackTex(createStationMotifTexture("program", 0, mergedPalette));
-  const programMotifMat = new THREE.MeshStandardMaterial({
-    map: programMotifTex,
-    emissive: new THREE.Color(0xffffff),
-    emissiveMap: programMotifTex,
-    emissiveIntensity: 0.34,
-    roughness: 0.44,
-    metalness: 0.06,
-  });
-  const programStand = buildProgramStand(templeMat, goldSandstoneMat, programMotifMat);
-  programStand.position.set(-2.5, 0, 0.2);
-  programStand.rotation.y = 0.42;
-  scene.add(programStand);
+  // 8. Four Physical 3D Station Signs (1024x1280 High-Res Live Canvas Textures + Max Anisotropy)
+  const maxAnisotropy = Math.min(16, renderer.capabilities?.getMaxAnisotropy?.() || 1);
 
-  // Station 2: Left Pavilion with KHQR Offering Shrine (connected to causeway by stone walkway)
-  const khqrMotifTex = trackTex(createStationMotifTexture("khqr", 0, mergedPalette));
-  const khqrMotifMat = new THREE.MeshStandardMaterial({
-    map: khqrMotifTex,
-    emissive: new THREE.Color(0xffffff),
-    emissiveMap: khqrMotifTex,
-    emissiveIntensity: 0.38,
-    roughness: 0.42,
-    metalness: 0.08,
-  });
-  const leftPavilion = buildSidePavilion(templeMat, goldSandstoneMat, khqrMotifMat, "khqr");
-  leftPavilion.position.set(-4.6, 0, -5.6);
-  leftPavilion.rotation.y = 0.44;
-  scene.add(leftPavilion);
+  const createSignTextureFromCanvas = (canvasEl) => {
+    const tex = new THREE.CanvasTexture(canvasEl);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = maxAnisotropy;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = true;
+    tex.needsUpdate = true;
+    return tex;
+  };
 
-  // Station 3: Carved Gallery Wall (pulled earlier at z = -9.8 so St4 & St5 Finale stay 100% clear!)
-  const galleryFrameMats = [0, 1, 2].map((variant) => {
-    const tex = trackTex(createStationMotifTexture("gallery", variant, mergedPalette));
+  const swapMaterialTexture = (material, canvasEl) => {
+    if (isDisposed || !material || !canvasEl) return;
+    const nextTex = createSignTextureFromCanvas(canvasEl);
+    const prevTex = material.map;
+    material.map = nextTex;
+    material.emissiveMap = nextTex;
+    material.needsUpdate = true;
+    managedTextures.add(nextTex);
+    if (prevTex && prevTex !== nextTex) {
+      managedTextures.delete(prevTex);
+      prevTex.dispose?.();
+    }
+  };
+
+  // Balanced self-lit parchment sign materials so sunlit (+X,+Z) & shade-side (-X,+Z) signs match luminance
+  const createSignMaterial = (initialCanvas, emissiveIntensity = 0.45) => {
+    const tex = trackTex(createSignTextureFromCanvas(initialCanvas));
     return new THREE.MeshStandardMaterial({
+      color: new THREE.Color(0xc8c0b4),
       map: tex,
       emissive: new THREE.Color(0xffffff),
       emissiveMap: tex,
-      emissiveIntensity: 0.45,
-      roughness: 0.38,
-      metalness: 0.04,
+      emissiveIntensity,
+      roughness: 0.46,
+      metalness: 0.02,
     });
-  });
-  const galleryWall = buildGalleryCarvedWall(templeMat, goldSandstoneMat, galleryFrameMats);
-  galleryWall.position.set(4.9, 0, -9.8);
-  galleryWall.rotation.y = -0.82;
+  };
+
+  // Station 1: Carved Program Sign on Left Causeway Sandstone Alcove
+  const programSignMat = createSignMaterial(renderProgramSignCanvas({}, mergedPalette), 0.45);
+  const programStand = buildProgramStand(templeMat, goldSandstoneMat, programSignMat);
+  programStand.position.set(...SIGN_PROPS_CONFIG.program.basePos);
+  programStand.rotation.y = SIGN_PROPS_CONFIG.program.rotY;
+  scene.add(programStand);
+
+  // Station 2: Left Pavilion with Upright Scannable KHQR Sign
+  const khqrSignMat = createSignMaterial(renderKhqrSignCanvas({}, null, mergedPalette), 0.45);
+  const leftPavilion = buildSidePavilion(templeMat, goldSandstoneMat, khqrSignMat, "khqr");
+  leftPavilion.position.set(...SIGN_PROPS_CONFIG.khqr.basePos);
+  leftPavilion.rotation.y = SIGN_PROPS_CONFIG.khqr.rotY;
+  scene.add(leftPavilion);
+
+  // Station 3: Carved Gallery Wall (Hero Center 1024x1280 Sign + Symmetrical Flanking Frames)
+  const galleryCenterMat = createSignMaterial(
+    renderGallerySignCanvas({ slideIndex: 0 }, null, mergedPalette),
+    0.62
+  );
+  const galleryLeftMat = createSignMaterial(
+    renderGallerySideCanvas(null, 2, mergedPalette),
+    0.58
+  );
+  const galleryRightMat = createSignMaterial(
+    renderGallerySideCanvas(null, 1, mergedPalette),
+    0.58
+  );
+  const galleryWall = buildGalleryCarvedWall(
+    templeMat,
+    goldSandstoneMat,
+    galleryCenterMat,
+    galleryLeftMat,
+    galleryRightMat
+  );
+  galleryWall.position.set(...SIGN_PROPS_CONFIG.gallery.basePos);
+  galleryWall.rotation.y = SIGN_PROPS_CONFIG.gallery.rotY;
   scene.add(galleryWall);
 
-  // Rasterize couple/gallery images through offscreen 512x512 Canvas2D -> CanvasTexture
-  if (
-    Array.isArray(galleryImageUrls) &&
-    galleryImageUrls.length > 0 &&
-    typeof Image !== "undefined"
-  ) {
-    galleryImageUrls.slice(0, 3).forEach((url, idx) => {
-      if (!url || typeof url !== "string") return;
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => {
-        if (isDisposed) return;
-        const nw = img.naturalWidth || img.width;
-        const nh = img.naturalHeight || img.height;
-        if (!nw || !nh) return;
-        const { canvas: off, ctx: octx } = makeCanvas(512, 512);
-        if (!octx) return;
-        const scale = Math.max(512 / nw, 512 / nh);
-        const dw = nw * scale;
-        const dh = nh * scale;
-        const dx = (512 - dw) * 0.5;
-        const dy = (512 - dh) * 0.5;
-        octx.fillStyle = "#5C4434";
-        octx.fillRect(0, 0, 512, 512);
-        octx.drawImage(img, dx, dy, dw, dh);
-        const rasterTex = new THREE.CanvasTexture(off);
-        rasterTex.colorSpace = THREE.SRGBColorSpace;
-        rasterTex.needsUpdate = true;
-        trackTex(rasterTex);
-        const mat = galleryFrameMats[idx];
-        if (mat) {
-          mat.map = rasterTex;
-          mat.emissiveMap = rasterTex;
-          mat.needsUpdate = true;
-        }
-      };
-      img.onerror = () => {
-        // Keep rich procedural dawn painting on error
-      };
-      img.src = url;
-    });
-  }
-
-  // Station 4: Right Pavilion with Wishes Lectern
-  const wishesMotifTex = trackTex(createStationMotifTexture("wishes", 0, mergedPalette));
-  const wishesMotifMat = new THREE.MeshStandardMaterial({
-    map: wishesMotifTex,
-    emissive: new THREE.Color(0xffffff),
-    emissiveMap: wishesMotifTex,
-    emissiveIntensity: 0.36,
-    roughness: 0.44,
-    metalness: 0.08,
-  });
-  const rightPavilion = buildSidePavilion(templeMat, goldSandstoneMat, wishesMotifMat, "wishes");
-  rightPavilion.position.set(5.8, 0, -17.2);
-  rightPavilion.rotation.y = -0.48;
+  // Station 4: Right Pavilion with Upright Wishes Sign
+  const wishesSignMat = createSignMaterial(renderWishesSignCanvas({}, mergedPalette), 0.62);
+  const rightPavilion = buildSidePavilion(templeMat, goldSandstoneMat, wishesSignMat, "wishes");
+  rightPavilion.position.set(...SIGN_PROPS_CONFIG.wishes.basePos);
+  rightPavilion.rotation.y = SIGN_PROPS_CONFIG.wishes.rotY;
   scene.add(rightPavilion);
 
-  // Carved sandstone walkway bridges joining moatside pavilions to the causeway
+  // Carved sandstone alcove pad (St1) & walkway bridges joining moatside pavilions to the causeway
   [
-    [-3.45, -5.6, 1.5, 1.8],
-    [3.55, -9.8, 1.6, 1.8],
-    [3.95, -17.2, 2.3, 1.8],
+    [-3.45, 0.2, 2.1, 1.9],
+    [-3.45, -6.4, 1.8, 1.8],
+    [3.75, -10.8, 2.0, 1.8],
+    [4.15, -16.8, 2.6, 1.8],
   ].forEach(([bx, bz, bw, bd]) => {
     const bridge = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.72, bd), templeMat);
     bridge.position.set(bx, -0.36, bz);
     scene.add(bridge);
   });
+
+  // Live 3D Sign Texture Updaters with async race guards & clean previous-texture disposal
+  let khqrReqId = 0;
+  let galleryReqId = 0;
+  const loadedImageCache = new Map();
+
+  const loadImageCached = (src, onLoaded, onError) => {
+    if (!src || typeof src !== "string" || typeof Image === "undefined") {
+      onError?.();
+      return;
+    }
+    const cached = loadedImageCache.get(src);
+    if (cached && cached.complete) {
+      onLoaded(cached);
+      return;
+    }
+    const img = new Image();
+    if (!src.startsWith("data:")) {
+      img.crossOrigin = "anonymous";
+    }
+    img.onload = () => {
+      if (isDisposed) return;
+      if (!src.startsWith("data:")) {
+        loadedImageCache.set(src, img);
+      }
+      onLoaded(img);
+    };
+    img.onerror = () => {
+      if (isDisposed) return;
+      onError?.();
+    };
+    img.src = src;
+  };
+
+  const updateProgramSign = (data = {}) => {
+    if (isDisposed) return;
+    swapMaterialTexture(programSignMat, renderProgramSignCanvas(data, mergedPalette));
+  };
+
+  const updateKhqrSign = (data = {}) => {
+    if (isDisposed) return;
+    const reqId = ++khqrReqId;
+    const qrSrc = data.qrImageUrl || data.qrDataUrl || "";
+    if (!data.hasGift || !qrSrc) {
+      swapMaterialTexture(khqrSignMat, renderKhqrSignCanvas(data, null, mergedPalette));
+      return;
+    }
+    loadImageCached(
+      qrSrc,
+      (img) => {
+        if (isDisposed || reqId !== khqrReqId) return;
+        swapMaterialTexture(khqrSignMat, renderKhqrSignCanvas(data, img, mergedPalette));
+      },
+      () => {
+        if (isDisposed || reqId !== khqrReqId) return;
+        swapMaterialTexture(khqrSignMat, renderKhqrSignCanvas(data, null, mergedPalette));
+      }
+    );
+  };
+
+  const updateGallerySign = (data = {}) => {
+    if (isDisposed) return;
+    const reqId = ++galleryReqId;
+    // Draw immediate parchment + dawn artwork + caption so caption updates instantaneously
+    swapMaterialTexture(galleryCenterMat, renderGallerySignCanvas(data, null, mergedPalette));
+
+    if (data.url) {
+      loadImageCached(
+        data.url,
+        (img) => {
+          if (isDisposed || reqId !== galleryReqId) return;
+          swapMaterialTexture(galleryCenterMat, renderGallerySignCanvas(data, img, mergedPalette));
+        },
+        () => {
+          // Keep warm procedural dawn artwork + caption on load error
+        }
+      );
+    }
+
+    if (data.prevUrl) {
+      loadImageCached(
+        data.prevUrl,
+        (img) => {
+          if (isDisposed || reqId !== galleryReqId) return;
+          swapMaterialTexture(
+            galleryLeftMat,
+            renderGallerySideCanvas(img, (data.slideIndex || 0) + 2, mergedPalette)
+          );
+        },
+        () => {}
+      );
+    }
+
+    if (data.nextUrl) {
+      loadImageCached(
+        data.nextUrl,
+        (img) => {
+          if (isDisposed || reqId !== galleryReqId) return;
+          swapMaterialTexture(
+            galleryRightMat,
+            renderGallerySideCanvas(img, (data.slideIndex || 0) + 1, mergedPalette)
+          );
+        },
+        () => {}
+      );
+    }
+  };
+
+  const updateWishesSign = (data = {}) => {
+    if (isDisposed) return;
+    swapMaterialTexture(wishesSignMat, renderWishesSignCanvas(data, mergedPalette));
+  };
+
+  // Pre-seed initial gallery images when provided at scene creation
+  if (Array.isArray(galleryImageUrls) && galleryImageUrls.length > 0) {
+    updateGallerySign({
+      url: galleryImageUrls[0] || "",
+      prevUrl: galleryImageUrls[galleryImageUrls.length - 1] || "",
+      nextUrl: galleryImageUrls[1] || galleryImageUrls[0] || "",
+      slideIndex: 0,
+    });
+  }
 
   // 9. Slowly Drifting Morning Mist Planes above Moat & Temple Base
   const mistTex = trackTex(createMistTexture());
@@ -2329,6 +3336,7 @@ export function createAngkorSunriseScene(
 
   const dispose = () => {
     isDisposed = true;
+    loadedImageCache.clear();
     disposeObjectTree(scene, managedTextures);
     managedTextures.clear();
     renderer.dispose();
@@ -2341,6 +3349,10 @@ export function createAngkorSunriseScene(
     lowEnd,
     lightCount: 3,
     particleCount: GOLD_DUST_CAP,
+    updateProgramSign,
+    updateKhqrSign,
+    updateGallerySign,
+    updateWishesSign,
     updateAmbient,
     dispose,
   };
@@ -2354,10 +3366,9 @@ export function easeInOutCubic(t) {
 }
 
 /**
- * Evaluates camera position, lookAt target, and active station index
- * strictly from normalized manual scroll progress (0.0 -> 1.0), with aspect-ratio
- * aware framing so the GLB Angkor Wat temple stays cleanly framed on BOTH
- * 1440x900 desktop and 390x844 mobile across all 7 views. Zero auto-play!
+ * Evaluates camera position, lookAt target, and active station index strictly from
+ * normalized manual scroll progress (0.0 -> 1.0), computing exact straight-on 3D sign
+ * framing dynamically for the live viewport aspect ratio (1440x900 desktop & 390x844 mobile).
  */
 export function evaluateSunrisePose(progress, options = {}) {
   const p = Math.max(0, Math.min(1, progress));
@@ -2376,19 +3387,31 @@ export function evaluateSunrisePose(progress, options = {}) {
     };
   }
 
-  // Ordered waypoints: Entrance -> Station 0..4 (portrait mobile uses calibrated unobstructed mobile waypoints)
+  // Build dynamic waypoints with steady straight-on reading plateaus at each 3D sign
   const waypoints = [
     {
       t: 0.0,
       pos: isPortrait ? SUNRISE_GATE_CAMERA.mobilePos : SUNRISE_GATE_CAMERA.pos,
       lookAt: isPortrait ? SUNRISE_GATE_CAMERA.mobileLookAt : SUNRISE_GATE_CAMERA.lookAt,
     },
-    ...SUNRISE_STATIONS.map((s) => ({
-      t: s.centerT,
-      pos: isPortrait ? s.mobileCameraPos : s.cameraPos,
-      lookAt: isPortrait ? s.mobileLookAt : s.lookAt,
-    })),
   ];
+
+  SUNRISE_STATIONS.forEach((s) => {
+    const signSpec = SIGN_PROPS_CONFIG[s.id];
+    const pose = signSpec
+      ? computeSignCameraPose(signSpec, aspect)
+      : {
+          pos: isPortrait ? s.mobileCameraPos : s.cameraPos,
+          lookAt: isPortrait ? s.mobileLookAt : s.lookAt,
+        };
+    const hold = s.holdHalfSpan || 0;
+    const tIn = Math.max(0.01, s.centerT - hold);
+    const tOut = Math.min(1.0, s.centerT + hold);
+    waypoints.push({ t: tIn, pos: pose.pos, lookAt: pose.lookAt });
+    if (tOut > tIn) {
+      waypoints.push({ t: tOut, pos: pose.pos, lookAt: pose.lookAt });
+    }
+  });
 
   let segStart = waypoints[0];
   let segEnd = waypoints[waypoints.length - 1];

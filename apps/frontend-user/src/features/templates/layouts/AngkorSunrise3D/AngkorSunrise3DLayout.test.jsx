@@ -5,10 +5,14 @@ import AngkorSunrise3DLayout from "./AngkorSunrise3DLayout";
 import AngkorSunrise3DStage from "./AngkorSunrise3DStage";
 import { ANGKOR_SUNRISE_3D_TEMPLATE } from "./angkorSunrise3dData";
 import {
+  SIGN_CANVAS_HEIGHT,
+  SIGN_CANVAS_WIDTH,
   SUNRISE_STATIONS,
   createAngkorSunriseScene,
   evaluateSunrisePose,
+  getSignWorldPose,
   getSunriseCameraFov,
+  wrapKhmerText,
 } from "./sunriseGeometry";
 import { getDedicatedTemplateComponent } from "../../registry/templateRegistry";
 import { templateCapabilities } from "../../registry/templateCapabilities";
@@ -40,6 +44,10 @@ function createMockSceneCtx() {
     lowEnd: false,
     lightCount: 3,
     particleCount: 56,
+    updateProgramSign: vi.fn(),
+    updateKhqrSign: vi.fn(),
+    updateGallerySign: vi.fn(),
+    updateWishesSign: vi.fn(),
     updateAmbient: vi.fn(),
     dispose: vi.fn(),
   };
@@ -423,5 +431,160 @@ describe("AngkorSunrise3D Wedding Template", () => {
       capturedCallbacks?.onLoadProgress?.(90);
       capturedCallbacks?.onModelReady?.({ source: "glb" });
     }).not.toThrow();
+  });
+
+  it("frames all 4 3D station signs straight-on with zero pitch skew on desktop and mobile and uses >=1024px sign canvases", () => {
+    expect(SIGN_CANVAS_WIDTH).toBeGreaterThanOrEqual(1024);
+    expect(SIGN_CANVAS_HEIGHT).toBeGreaterThanOrEqual(1024);
+
+    const aspects = [1440 / 900, 390 / 844];
+    ["program", "khqr", "gallery", "wishes"].forEach((stationId, idx) => {
+      const station = SUNRISE_STATIONS[idx];
+      aspects.forEach((aspect) => {
+        const expected = getSignWorldPose(stationId, aspect);
+        const pose = evaluateSunrisePose(station.centerT, { aspect });
+        expect(pose.stationIndex).toBe(idx);
+        expect(pose.stationArrived).toBe(true);
+        // Zero pitch skew: camera.y === lookAt.y identically
+        expect(pose.pos[1]).toBeCloseTo(pose.lookAt[1], 5);
+        // Camera positioned directly along outward sign normal
+        const dx = pose.pos[0] - pose.lookAt[0];
+        const dz = pose.pos[2] - pose.lookAt[2];
+        const dist = Math.hypot(dx, dz);
+        expect(dist).toBeGreaterThan(2.5);
+        expect(dx / dist).toBeCloseTo(expected.normal[0], 5);
+        expect(dz / dist).toBeCloseTo(expected.normal[2], 5);
+      });
+    });
+
+    // Khmer-safe word wrap preserves clusters and stays within maxLines
+    const mockCtx = { measureText: (s) => ({ width: s.length * 18 }) };
+    const wrapped = wrapKhmerText(
+      mockCtx,
+      "សូមជូនពរដល់គូស្វាមីភរិយាថ្មី សុខ ដារ៉ា និង ចាន់ ស្រីមុំ ស្រឡាញ់គ្នាជារៀងរហូត",
+      240,
+      3
+    );
+    expect(wrapped.length).toBeGreaterThan(1);
+    expect(wrapped.length).toBeLessThanOrEqual(3);
+  });
+
+  it("renders zero HTML .asr-station-card overlays at Stations 1-5 and updates 3D sign textures dynamically on prev/next, bank switch, and Save QR", () => {
+    const mockCtx = createMockSceneCtx();
+    createAngkorSunriseScene.mockImplementation((_canvas, _palette, _urls, options) => {
+      options?.onModelReady?.({ source: "glb" });
+      return mockCtx;
+    });
+
+    const onSaveQr = vi.fn();
+    const onSelectGalleryImage = vi.fn();
+    const onJumpToFlat = vi.fn();
+
+    render(
+      <AngkorSunrise3DStage
+        model={{
+          title: ANGKOR_SUNRISE_3D_TEMPLATE.title,
+          subtitle: ANGKOR_SUNRISE_3D_TEMPLATE.subtitle,
+          groomName: ANGKOR_SUNRISE_3D_TEMPLATE.groomName,
+          brideName: ANGKOR_SUNRISE_3D_TEMPLATE.brideName,
+          dateText: ANGKOR_SUNRISE_3D_TEMPLATE.dateText,
+          venueName: ANGKOR_SUNRISE_3D_TEMPLATE.venueName,
+          flatScheduleItems: ANGKOR_SUNRISE_3D_TEMPLATE.schedule,
+          giftAccounts: ANGKOR_SUNRISE_3D_TEMPLATE.gift,
+          gallery: ANGKOR_SUNRISE_3D_TEMPLATE.gallery,
+          wishes: ANGKOR_SUNRISE_3D_TEMPLATE.wishes,
+        }}
+        isOpen={true}
+        webglSupported={true}
+        reducedMotion={false}
+        onSaveQr={onSaveQr}
+        onSelectGalleryImage={onSelectGalleryImage}
+        onJumpToFlat={onJumpToFlat}
+      />
+    );
+
+    // Initial 3D sign texture updates fired for all 4 stations
+    expect(mockCtx.updateProgramSign).toHaveBeenCalledWith(
+      expect.objectContaining({
+        items: expect.arrayContaining([expect.objectContaining({ title: expect.any(String) })]),
+      })
+    );
+    expect(mockCtx.updateProgramSign.mock.calls.at(-1)[0].items).toHaveLength(5);
+    expect(mockCtx.updateKhqrSign).toHaveBeenCalledWith(
+      expect.objectContaining({
+        hasGift: true,
+        bank: "ABA Bank · KHQR",
+        qrDataUrl: expect.stringContaining("data:image/svg+xml"),
+      })
+    );
+    expect(mockCtx.updateGallerySign).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url: ANGKOR_SUNRISE_3D_TEMPLATE.gallery[0].src,
+        slideIndex: 0,
+      })
+    );
+    expect(mockCtx.updateWishesSign).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: ANGKOR_SUNRISE_3D_TEMPLATE.wishes[0].message,
+        author: ANGKOR_SUNRISE_3D_TEMPLATE.wishes[0].guestName,
+      })
+    );
+
+    // Station 1 (Program): zero floating .asr-station-card
+    fireEvent.click(screen.getByTestId("angkor-sunrise-dot-program"));
+    expect(screen.getByTestId("angkor-sunrise-station-program")).toBeInTheDocument();
+    expect(document.querySelectorAll(".asr-station-card")).toHaveLength(0);
+
+    // Station 2 (KHQR): zero floating card, bank switch updates 3D sign, Save QR calls onSaveQr
+    fireEvent.click(screen.getByTestId("angkor-sunrise-dot-khqr"));
+    expect(screen.getByTestId("angkor-sunrise-station-khqr")).toBeInTheDocument();
+    expect(document.querySelectorAll(".asr-station-card")).toHaveLength(0);
+
+    fireEvent.click(screen.getByTestId("angkor-sunrise-khqr-bank-1"));
+    expect(mockCtx.updateKhqrSign.mock.calls.at(-1)[0]).toMatchObject({
+      hasGift: true,
+      bank: "Bakong · KHQR",
+    });
+
+    fireEvent.click(screen.getByTestId("angkor-sunrise-station-save-qr"));
+    expect(onSaveQr).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "asr-khqr-khr", bank: "Bakong · KHQR" })
+    );
+
+    // Station 3 (Gallery): zero floating card, Next cycles 1/6 -> 2/6 & updates 3D sign, Zoom opens lightbox
+    fireEvent.click(screen.getByTestId("angkor-sunrise-dot-gallery"));
+    expect(screen.getByTestId("angkor-sunrise-station-gallery")).toBeInTheDocument();
+    expect(document.querySelectorAll(".asr-station-card")).toHaveLength(0);
+    expect(screen.getByTestId("angkor-sunrise-gallery-counter")).toHaveTextContent("1 / 6");
+
+    fireEvent.click(screen.getByTestId("angkor-sunrise-gallery-next"));
+    expect(screen.getByTestId("angkor-sunrise-gallery-counter")).toHaveTextContent("2 / 6");
+    expect(mockCtx.updateGallerySign.mock.calls.at(-1)[0]).toMatchObject({
+      url: ANGKOR_SUNRISE_3D_TEMPLATE.gallery[1].src,
+      slideIndex: 1,
+    });
+
+    fireEvent.click(screen.getByTestId("angkor-sunrise-station-photo-btn"));
+    expect(onSelectGalleryImage).toHaveBeenCalledWith(1);
+
+    // Station 4 (Wishes): zero floating card, Next cycles 1/3 -> 2/3 & updates 3D sign
+    fireEvent.click(screen.getByTestId("angkor-sunrise-dot-wishes"));
+    expect(screen.getByTestId("angkor-sunrise-station-wishes")).toBeInTheDocument();
+    expect(document.querySelectorAll(".asr-station-card")).toHaveLength(0);
+    expect(screen.getByTestId("angkor-sunrise-wish-counter")).toHaveTextContent("1 / 3");
+
+    fireEvent.click(screen.getByTestId("angkor-sunrise-wish-next"));
+    expect(screen.getByTestId("angkor-sunrise-wish-counter")).toHaveTextContent("2 / 3");
+    expect(mockCtx.updateWishesSign.mock.calls.at(-1)[0]).toMatchObject({
+      message: ANGKOR_SUNRISE_3D_TEMPLATE.wishes[1].message,
+      author: ANGKOR_SUNRISE_3D_TEMPLATE.wishes[1].guestName,
+    });
+
+    // Station 5 (Finale): zero floating card, transparent finale banner + Enter button works
+    fireEvent.click(screen.getByTestId("angkor-sunrise-dot-towers"));
+    expect(screen.getByTestId("angkor-sunrise-finale-banner")).toBeInTheDocument();
+    expect(document.querySelectorAll(".asr-station-card")).toHaveLength(0);
+    fireEvent.click(screen.getByTestId("angkor-sunrise-enter-btn"));
+    expect(onJumpToFlat).toHaveBeenCalledTimes(1);
   });
 });

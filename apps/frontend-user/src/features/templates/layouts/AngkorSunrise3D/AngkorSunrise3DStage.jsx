@@ -3,26 +3,24 @@ import PropTypes from "prop-types";
 import * as THREE from "three";
 import { QRCode } from "react-qr-code";
 import {
-  Calendar,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Download,
   FastForward,
-  Gift,
-  Heart,
-  Image as ImageIcon,
-  MessageSquareHeart,
+  Maximize2,
   Sparkles,
-  Sun,
   Volume2,
   VolumeX,
 } from "lucide-react";
 import CoverBackground from "../../shared/Openings/CoverBackground";
 import { formatNumerals } from "../../shared/eventDateTime";
 import {
+  SUNRISE_SIGN_COLORS,
   SUNRISE_STATIONS,
   createAngkorSunriseScene,
   detectWebGLSupport,
+  ensureKhmerSignFontsLoaded,
   evaluateSunrisePose,
   getSunriseCameraFov,
 } from "./sunriseGeometry";
@@ -125,14 +123,18 @@ export default function AngkorSunrise3DStage({
 
   const [activeStationIdx, setActiveStationIdx] = useState(-1);
   const [stationVisible, setStationVisible] = useState(false);
+  const [giftSlideIdx, setGiftSlideIdx] = useState(0);
   const [gallerySlideIdx, setGallerySlideIdx] = useState(0);
   const [wishSlideIdx, setWishSlideIdx] = useState(0);
+  const [fontsReady, setFontsReady] = useState(false);
+  const [sceneVersion, setSceneVersion] = useState(0);
   const [templeSource, setTempleSource] = useState(() => (canRun3D ? "loading" : "procedural"));
   const [modelLoadProgress, setModelLoadProgress] = useState(0);
 
   const trackRef = useRef(null);
   const stageWrapRef = useRef(null);
   const canvasRef = useRef(null);
+  const qrSourceRef = useRef(null);
   const sceneCtxRef = useRef(null);
   const isVisibleRef = useRef(true);
   const tabHiddenRef = useRef(false);
@@ -142,6 +144,16 @@ export default function AngkorSunrise3DStage({
   const stationVisibleRef = useRef(false);
   const targetProgressRef = useRef(0);
   const smoothedProgressRef = useRef(0);
+
+  useEffect(() => {
+    let active = true;
+    void ensureKhmerSignFontsLoaded().then(() => {
+      if (active) setFontsReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     isOpenRef.current = isOpen;
@@ -246,15 +258,6 @@ export default function AngkorSunrise3DStage({
     scrollToStation(activeStationIdx + 1);
   }, [activeStationIdx, scrollToStation, onJumpToFlat]);
 
-  const galleryUrlsKey = useMemo(
-    () =>
-      (model?.gallery || [])
-        .slice(0, 3)
-        .map((g) => g.thumbnail || g.src || "")
-        .join("|"),
-    [model?.gallery]
-  );
-
   // Initialize Three.js Angkor Sunrise world with CC0 GLB temple when WebGL is available
   useEffect(() => {
     if (!canRun3D) {
@@ -279,8 +282,7 @@ export default function AngkorSunrise3DStage({
         background: computed.getPropertyValue("--tpl-bg").trim() || undefined,
         accent: computed.getPropertyValue("--tpl-accent").trim() || undefined,
       };
-      const urls = galleryUrlsKey ? galleryUrlsKey.split("|").filter(Boolean) : [];
-      ctx = createAngkorSunriseScene(canvas, palette, urls, {
+      ctx = createAngkorSunriseScene(canvas, palette, [], {
         onLoadProgress: (pct) => {
           if (!isEffectActive) return;
           const clamped = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
@@ -293,6 +295,7 @@ export default function AngkorSunrise3DStage({
         },
       });
       sceneCtxRef.current = ctx;
+      setSceneVersion((v) => v + 1);
     } catch {
       setTempleSource("procedural");
       setDetectedWebGL(false);
@@ -417,7 +420,6 @@ export default function AngkorSunrise3DStage({
     };
   }, [
     canRun3D,
-    galleryUrlsKey,
     model?.tokens?.primary,
     model?.tokens?.secondary,
     model?.tokens?.background,
@@ -425,11 +427,11 @@ export default function AngkorSunrise3DStage({
 
   const stationMeta = useMemo(
     () => [
-      { id: "program", label: t("ខ្លោងទ្វារ · កម្មវិធី", "Gopura · Program"), icon: Calendar },
-      { id: "khqr", label: t("សាលាឆ្វេង · KHQR", "Left Pavilion · KHQR"), icon: Gift },
-      { id: "gallery", label: t("ជញ្ជាំងរូបភាព", "Gallery Wall"), icon: ImageIcon },
-      { id: "wishes", label: t("សាលាស្តាំ · ពាក្យជូនពរ", "Right Pavilion · Wishes"), icon: MessageSquareHeart },
-      { id: "towers", label: t("កំពូលប្រាំអង្គរ", "Five Angkor Towers"), icon: Sun },
+      { id: "program", label: t("ខ្លោងទ្វារ · កម្មវិធី", "Gopura · Program") },
+      { id: "khqr", label: t("សាលាឆ្វេង · KHQR", "Left Pavilion · KHQR") },
+      { id: "gallery", label: t("ជញ្ជាំងរូបភាព", "Gallery Wall") },
+      { id: "wishes", label: t("សាលាស្តាំ · ពាក្យជូនពរ", "Right Pavilion · Wishes") },
+      { id: "towers", label: t("កំពូលប្រាំអង្គរ", "Five Angkor Towers") },
     ],
     [t]
   );
@@ -438,13 +440,190 @@ export default function AngkorSunrise3DStage({
     formattedDate || (english ? model?.dateTextEn || model?.dateText : model?.dateText) || "";
   const resolvedTime = formattedTime || model?.eventTime || "";
   const resolvedCoverContent = coverContent || model?.coverContent || {};
-  const wishesList = Array.isArray(displayedWishes) ? displayedWishes : model?.wishes || [];
 
-  const activeSchedulePreview = (model?.flatScheduleItems || []).slice(0, 4);
-  const activeGift = (model?.giftAccounts || [])[0] || null;
-  const galleryItems = model?.gallery || [];
-  const activePhoto = galleryItems[gallerySlideIdx % Math.max(1, galleryItems.length)] || null;
-  const activeWish = wishesList[wishSlideIdx % Math.max(1, wishesList.length)] || null;
+  const rawFlatSchedule = model?.flatScheduleItems;
+  const rawSchedule = model?.schedule;
+  const rawGiftAccounts = model?.giftAccounts;
+  const rawGift = model?.gift;
+  const rawGallery = model?.gallery;
+  const rawWishes = model?.wishes;
+
+  const scheduleItems = useMemo(() => {
+    const src =
+      Array.isArray(rawFlatSchedule) && rawFlatSchedule.length > 0
+        ? rawFlatSchedule
+        : Array.isArray(rawSchedule)
+          ? rawSchedule
+          : [];
+    return src.slice(0, 5);
+  }, [rawFlatSchedule, rawSchedule]);
+
+  const giftAccounts = useMemo(() => {
+    if (Array.isArray(rawGiftAccounts) && rawGiftAccounts.length > 0) {
+      return rawGiftAccounts;
+    }
+    return Array.isArray(rawGift) ? rawGift : [];
+  }, [rawGiftAccounts, rawGift]);
+
+  const galleryItems = useMemo(
+    () => (Array.isArray(rawGallery) ? rawGallery : []),
+    [rawGallery]
+  );
+
+  const wishesList = useMemo(
+    () => (Array.isArray(displayedWishes) ? displayedWishes : Array.isArray(rawWishes) ? rawWishes : []),
+    [displayedWishes, rawWishes]
+  );
+
+  const safeGiftIdx = giftAccounts.length > 0 ? giftSlideIdx % giftAccounts.length : 0;
+  const safeGalleryIdx = galleryItems.length > 0 ? gallerySlideIdx % galleryItems.length : 0;
+  const safeWishIdx = wishesList.length > 0 ? wishSlideIdx % wishesList.length : 0;
+
+  const activeGift = giftAccounts[safeGiftIdx] || null;
+  const activePhoto = galleryItems[safeGalleryIdx] || null;
+  const activeWish = wishesList[safeWishIdx] || null;
+  const activeQrValue = activeGift
+    ? activeGift.qrValue || activeGift.number || activeGift.account || "KHQR"
+    : "";
+
+  // Sync Station 1: 3D Program Sign Canvas Texture
+  useEffect(() => {
+    const ctx = sceneCtxRef.current;
+    if (!canRun3D || !ctx?.updateProgramSign) return;
+    const coupleFooter = [model?.groomName, model?.brideName].filter(Boolean).join(" & ");
+    ctx.updateProgramSign({
+      english,
+      badgeText: t("ស្ថានីយទី ១ · កម្មវិធីមង្គល", "Station 1 · Wedding Program"),
+      headingText: t("កម្មវិធីមង្គលអាពាហ៍ពិពាហ៍", "Wedding Program"),
+      items: scheduleItems.map((item) => ({
+        time: formatNumerals(item.time || "", numerals),
+        title: (english ? item.titleEn || item.title : item.titleKm || item.title) || "",
+      })),
+      dateText: resolvedDate,
+      timeText: resolvedTime,
+      footerText: resolvedDate || coupleFooter,
+    });
+  }, [
+    canRun3D,
+    sceneVersion,
+    fontsReady,
+    english,
+    numerals,
+    scheduleItems,
+    resolvedDate,
+    resolvedTime,
+    model?.groomName,
+    model?.brideName,
+    t,
+  ]);
+
+  // Sync Station 2: 3D KHQR Sign Canvas Texture (rasterizing real SVG QRCode or uploaded qrImage)
+  useEffect(() => {
+    const ctx = sceneCtxRef.current;
+    if (!canRun3D || !ctx?.updateKhqrSign) return;
+    const basePayload = {
+      english,
+      badgeText: t("ស្ថានីយទី ២ · សាលាឆ្វេង KHQR", "Station 2 · Left Pavilion · KHQR"),
+      headingText: t("ចំណងដៃអបអរសាទរ", "Wedding Gift · KHQR"),
+      emptyText: t(
+        "វត្តមានរបស់លោកអ្នកគឺជាចំណងដៃដ៏មានតម្លៃបំផុត។",
+        "Your presence is the greatest gift of all."
+      ),
+    };
+
+    if (!activeGift) {
+      ctx.updateKhqrSign({ ...basePayload, hasGift: false });
+      return;
+    }
+
+    let qrDataUrl = "";
+    if (!activeGift.qrImage) {
+      const svgEl = qrSourceRef.current?.querySelector("svg");
+      if (svgEl && typeof XMLSerializer !== "undefined") {
+        const clone = svgEl.cloneNode(true);
+        clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+        clone.setAttribute("width", "512");
+        clone.setAttribute("height", "512");
+        const serialized = new XMLSerializer().serializeToString(clone);
+        qrDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(serialized)}`;
+      }
+    }
+
+    ctx.updateKhqrSign({
+      ...basePayload,
+      hasGift: true,
+      bank: activeGift.bank || "KHQR",
+      account: activeGift.account || "",
+      number: activeGift.number || "",
+      note: activeGift.note || activeGift.currency || "",
+      qrImageUrl: activeGift.qrImage || "",
+      qrDataUrl,
+    });
+  }, [canRun3D, sceneVersion, fontsReady, english, activeGift, activeQrValue, t]);
+
+  // Sync Station 3: 3D Gallery Wall Sign Canvas Texture (center hero + symmetrical flanking frames)
+  useEffect(() => {
+    const ctx = sceneCtxRef.current;
+    if (!canRun3D || !ctx?.updateGallerySign) return;
+    const total = galleryItems.length;
+    const prevItem = total > 1 ? galleryItems[(safeGalleryIdx - 1 + total) % total] : activePhoto;
+    const nextItem = total > 1 ? galleryItems[(safeGalleryIdx + 1) % total] : activePhoto;
+    const activeCaption = activePhoto
+      ? activePhoto.caption || (english ? activePhoto.captionEn : activePhoto.captionKm) || ""
+      : "";
+    const coupleLine = [model?.groomName, model?.brideName].filter(Boolean).join(" & ");
+
+    ctx.updateGallerySign({
+      english,
+      badgeText: t("ស្ថានីយទី ៣ · ជញ្ជាំងចម្លាក់រូបភាព", "Station 3 · Carved Gallery Wall"),
+      counterText:
+        total > 0
+          ? `${formatNumerals(String(safeGalleryIdx + 1), numerals)} / ${formatNumerals(String(total), numerals)}`
+          : "",
+      url: activePhoto?.src || activePhoto?.url || activePhoto?.thumbnail || "",
+      prevUrl: prevItem?.thumbnail || prevItem?.src || prevItem?.url || "",
+      nextUrl: nextItem?.thumbnail || nextItem?.src || nextItem?.url || "",
+      caption: activeCaption,
+      fallbackCouple: coupleLine,
+      slideIndex: safeGalleryIdx,
+    });
+  }, [
+    canRun3D,
+    sceneVersion,
+    fontsReady,
+    english,
+    numerals,
+    galleryItems,
+    safeGalleryIdx,
+    activePhoto,
+    model?.groomName,
+    model?.brideName,
+    t,
+  ]);
+
+  // Sync Station 4: 3D Right Pavilion Wishes Sign Canvas Texture
+  useEffect(() => {
+    const ctx = sceneCtxRef.current;
+    if (!canRun3D || !ctx?.updateWishesSign) return;
+    const total = wishesList.length;
+    const counterText =
+      total > 1
+        ? `${t("ពាក្យជូនពរ", "Wish")} ${formatNumerals(String(safeWishIdx + 1), numerals)} / ${formatNumerals(String(total), numerals)}`
+        : "";
+
+    ctx.updateWishesSign({
+      english,
+      badgeText: t("ស្ថានីយទី ៤ · សាលាស្តាំ ពាក្យជូនពរ", "Station 4 · Right Pavilion · Wishes"),
+      headingText: t("ពាក្យជូនពរពីភ្ញៀវកិត្តិយស", "Warmest Blessings"),
+      message: activeWish?.message || "",
+      author: activeWish?.guestName || activeWish?.author || "",
+      counterText,
+      emptyText: t(
+        "សូមផ្ញើពាក្យជូនពរដល់គូស្វាមីភរិយាថ្មីក្នុងទំព័រធៀប។",
+        "Leave your heartfelt blessing inside the invitation."
+      ),
+    });
+  }, [canRun3D, sceneVersion, fontsReady, english, numerals, wishesList, safeWishIdx, activeWish, t]);
 
   const isScrollTrackActive = isOpen && canRun3D;
   const stagePhase = !isOpen
@@ -669,79 +848,79 @@ export default function AngkorSunrise3DStage({
           </div>
         )}
 
-        {/* Crisp HTML Station Overlay Cards synced strictly to Guest Scroll */}
+        {/* Offscreen Real QRCode SVG Source for 3D KHQR Sign Rasterization & Save QR Download */}
+        {canRun3D && activeGift && !activeGift.qrImage && (
+          <div ref={qrSourceRef} className="asr-sr-qr-source" aria-hidden="true">
+            <QRCode
+              id={`asr-stage-qr-${activeGift.id}`}
+              value={activeQrValue}
+              size={512}
+              level="M"
+              fgColor={SUNRISE_SIGN_COLORS.qrFg}
+              bgColor={SUNRISE_SIGN_COLORS.qrBg}
+            />
+          </div>
+        )}
+
+        {/* Station Controls & Accessible Summaries (ZERO floating HTML cards at Stations 1-4!) */}
         {isOpen && canRun3D && activeStationIdx >= 0 && (
           <div
-            className={`asr-station-overlay${stationVisible ? " is-visible" : ""}`}
+            className={`asr-station-overlay${stationVisible ? " is-visible" : ""}${activeStationIdx === 4 ? " asr-station-overlay--finale" : ""}`}
             data-testid={`angkor-sunrise-station-${stationMeta[activeStationIdx]?.id}`}
             role="region"
             aria-live="polite"
           >
-            {/* Station 1: Entrance Gopura Gate — Program Schedule */}
+            {/* Station 1: Program — Displayed purely on 3D Carved Entrance Sign (sr-only summary) */}
             {activeStationIdx === 0 && (
-              <div className="asr-station-card">
-                <div className="asr-station-badge">
-                  <Calendar size={15} aria-hidden="true" />
-                  <span>
-                    {t("ស្ថានីយទី ១ · ខ្លោងទ្វារចូលអង្គរ", "Station 1 · Entrance Gopura Gate")}
-                  </span>
-                </div>
-                <h2 className="asr-station-title">{t("កម្មវិធីមង្គលអាពាហ៍ពិពាហ៍", "Wedding Program")}</h2>
-                {activeSchedulePreview.length > 0 ? (
-                  <ul className="asr-station-schedule-list">
-                    {activeSchedulePreview.map((item) => (
-                      <li key={item.id}>
-                        <span className="asr-station-time">
-                          {formatNumerals(item.time || "", numerals)}
-                        </span>
-                        <span className="asr-station-item-title">
-                          {(english ? item.titleEn || item.title : item.titleKm || item.title) || ""}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="asr-station-empty">
-                    {resolvedDate}
-                    {resolvedTime ? ` · ${resolvedTime}` : ""}
-                  </p>
-                )}
+              <div className="asr-sr-only">
+                <h2>{t("កម្មវិធីមង្គលអាពាហ៍ពិពាហ៍", "Wedding Program")}</h2>
+                <ul>
+                  {scheduleItems.map((item, idx) => (
+                    <li key={item.id || idx}>
+                      {formatNumerals(item.time || "", numerals)}{" "}
+                      {(english ? item.titleEn || item.title : item.titleKm || item.title) || ""}
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
 
-            {/* Station 2: Left Pavilion — Real KHQR Bank Card + Save QR */}
+            {/* Station 2: KHQR — Displayed on 3D Left Pavilion Sign; ONLY compact Save/Bank pills below */}
             {activeStationIdx === 1 && (
-              <div className="asr-station-card asr-station-card--center">
-                <div className="asr-station-badge">
-                  <Gift size={15} aria-hidden="true" />
-                  <span>
-                    {t("ស្ថានីយទី ២ · សាលាឆ្វេង ចំណងដៃ KHQR", "Station 2 · Left Pavilion · KHQR")}
-                  </span>
+              <>
+                <div className="asr-sr-only">
+                  <h2>{t("ចំណងដៃអបអរសាទរ", "Wedding Gift · KHQR")}</h2>
+                  {activeGift && (
+                    <p>
+                      {activeGift.bank} · {activeGift.account} · {activeGift.number}
+                    </p>
+                  )}
                 </div>
-                <h2 className="asr-station-title">{t("ចំណងដៃអបអរសាទរ", "Wedding Gift · KHQR")}</h2>
-                {activeGift ? (
-                  <div className="asr-station-khqr">
-                    <div className="asr-station-qr-box">
-                      {activeGift.qrImage ? (
-                        <img src={activeGift.qrImage} alt={activeGift.bank || "KHQR"} />
-                      ) : (
-                        <QRCode
-                          id={`asr-stage-qr-${activeGift.id}`}
-                          value={activeGift.qrValue || activeGift.number || activeGift.account || "KHQR"}
-                          size={112}
-                          fgColor="currentColor"
-                          bgColor="transparent"
-                        />
-                      )}
-                    </div>
-                    <div className="asr-station-khqr-meta">
-                      <strong>{activeGift.bank}</strong>
-                      <span>{activeGift.account}</span>
-                      {activeGift.number && <code>{activeGift.number}</code>}
-                    </div>
+                {activeGift && (
+                  <div
+                    className="asr-station-controls"
+                    data-testid="angkor-sunrise-khqr-controls"
+                  >
+                    {giftAccounts.length > 1 &&
+                      giftAccounts.map((acct, idx) => {
+                        const shortBank = String(acct.bank || "KHQR").split("·")[0].trim();
+                        const label = acct.currency ? `${shortBank} · ${acct.currency}` : shortBank;
+                        return (
+                          <button
+                            key={acct.id || idx}
+                            type="button"
+                            className={`asr-stage-pill${idx === safeGiftIdx ? " is-active" : ""}`}
+                            aria-pressed={idx === safeGiftIdx}
+                            onClick={() => setGiftSlideIdx(idx)}
+                            data-testid={`angkor-sunrise-khqr-bank-${idx}`}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
                     <button
                       type="button"
-                      className="asr-mini-pill asr-mini-pill--save"
+                      className="asr-stage-pill asr-stage-pill--accent"
                       onClick={() => onSaveQr?.(activeGift)}
                       data-testid="angkor-sunrise-station-save-qr"
                     >
@@ -749,147 +928,133 @@ export default function AngkorSunrise3DStage({
                       <span>{t("រក្សាទុក QR", "Save QR")}</span>
                     </button>
                   </div>
-                ) : (
-                  <p className="asr-station-empty">
-                    {t(
-                      "វត្តមានរបស់លោកអ្នកគឺជាចំណងដៃដ៏មានតម្លៃបំផុត។",
-                      "Your presence is the greatest gift of all."
-                    )}
-                  </p>
                 )}
-              </div>
+              </>
             )}
 
-            {/* Station 3: Gallery Wall — Real Photos Card (Clickable -> Lightbox) */}
+            {/* Station 3: Gallery — Displayed on 3D Carved Gallery Sign; ONLY compact Prev/Next/Zoom pills below */}
             {activeStationIdx === 2 && (
-              <div className="asr-station-card asr-station-card--center">
-                <div className="asr-station-badge">
-                  <ImageIcon size={15} aria-hidden="true" />
-                  <span>
-                    {t("ស្ថានីយទី ៣ · ជញ្ជាំងចម្លាក់រូបភាព", "Station 3 · Carved Gallery Wall")}
-                  </span>
+              <>
+                <div className="asr-sr-only">
+                  <h2>{t("ជញ្ជាំងចម្លាក់រូបភាព", "Carved Gallery Wall")}</h2>
+                  {activePhoto && <p>{activePhoto.caption || activePhoto.alt}</p>}
                 </div>
-                {activePhoto ? (
-                  <>
+                {activePhoto && (
+                  <div
+                    className="asr-station-controls"
+                    data-testid="angkor-sunrise-gallery-controls"
+                  >
+                    {galleryItems.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          className="asr-stage-pill"
+                          onClick={() =>
+                            setGallerySlideIdx(
+                              (i) => (i - 1 + galleryItems.length) % galleryItems.length
+                            )
+                          }
+                          data-testid="angkor-sunrise-gallery-prev"
+                        >
+                          <ChevronLeft size={14} aria-hidden="true" />
+                          <span>{t("រូបមុន", "Prev")}</span>
+                        </button>
+                        <span
+                          className="asr-stage-counter"
+                          data-testid="angkor-sunrise-gallery-counter"
+                        >
+                          {safeGalleryIdx + 1} / {galleryItems.length}
+                        </span>
+                        <button
+                          type="button"
+                          className="asr-stage-pill"
+                          onClick={() => setGallerySlideIdx((i) => (i + 1) % galleryItems.length)}
+                          data-testid="angkor-sunrise-gallery-next"
+                        >
+                          <span>{t("រូបបន្ទាប់", "Next")}</span>
+                          <ChevronRight size={14} aria-hidden="true" />
+                        </button>
+                      </>
+                    )}
                     <button
                       type="button"
-                      className="asr-station-photo-btn"
-                      onClick={() =>
-                        onSelectGalleryImage?.(gallerySlideIdx % Math.max(1, galleryItems.length))
-                      }
+                      className="asr-stage-pill asr-stage-pill--accent"
+                      onClick={() => onSelectGalleryImage?.(safeGalleryIdx)}
                       data-testid="angkor-sunrise-station-photo-btn"
                     >
-                      <figure className="asr-station-figure">
-                        <img src={activePhoto.thumbnail || activePhoto.src} alt={activePhoto.alt} />
-                        {activePhoto.caption && <figcaption>{activePhoto.caption}</figcaption>}
-                      </figure>
+                      <Maximize2 size={14} aria-hidden="true" />
+                      <span>{t("ពង្រីក", "Zoom")}</span>
                     </button>
-                    {galleryItems.length > 1 && (
-                      <div className="asr-station-mini-nav">
-                        <button
-                          type="button"
-                          className="asr-mini-pill"
-                          onClick={() =>
-                            setGallerySlideIdx((i) => (i - 1 + galleryItems.length) % galleryItems.length)
-                          }
-                        >
-                          {t("រូបមុន", "Prev")}
-                        </button>
-                        <span>
-                          {(gallerySlideIdx % galleryItems.length) + 1} / {galleryItems.length}
-                        </span>
-                        <button
-                          type="button"
-                          className="asr-mini-pill"
-                          onClick={() => setGallerySlideIdx((i) => (i + 1) % galleryItems.length)}
-                        >
-                          {t("រូបបន្ទាប់", "Next")}
-                        </button>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <p className="asr-station-empty">
-                    {model?.groomName} &amp; {model?.brideName}
-                  </p>
+                  </div>
                 )}
-              </div>
+              </>
             )}
 
-            {/* Station 4: Right Pavilion — Real Guest Wishes Card */}
+            {/* Station 4: Wishes — Displayed on 3D Right Pavilion Sign; ONLY compact Prev/Next pills below */}
             {activeStationIdx === 3 && (
-              <div className="asr-station-card">
-                <div className="asr-station-badge">
-                  <MessageSquareHeart size={15} aria-hidden="true" />
-                  <span>
-                    {t("ស្ថានីយទី ៤ · សាលាស្តាំ ពាក្យជូនពរ", "Station 4 · Right Pavilion · Wishes")}
-                  </span>
+              <>
+                <div className="asr-sr-only">
+                  <h2>{t("ពាក្យជូនពរពីភ្ញៀវកិត្តិយស", "Warmest Blessings")}</h2>
+                  {activeWish && (
+                    <p>
+                      {activeWish.message} — {activeWish.guestName || activeWish.author}
+                    </p>
+                  )}
                 </div>
-                <h2 className="asr-station-title">
-                  {t("ពាក្យជូនពរពីភ្ញៀវកិត្តិយស", "Warmest Blessings")}
-                </h2>
-                {activeWish ? (
-                  <>
-                    <blockquote className="asr-station-wish">
-                      <p>“{activeWish.message}”</p>
-                      <footer>— {activeWish.guestName}</footer>
-                    </blockquote>
-                    {wishesList.length > 1 && (
-                      <div className="asr-station-mini-nav">
-                        <button
-                          type="button"
-                          className="asr-mini-pill"
-                          onClick={() =>
-                            setWishSlideIdx((i) => (i - 1 + wishesList.length) % wishesList.length)
-                          }
-                        >
-                          {t("សារមុន", "Prev")}
-                        </button>
-                        <span>
-                          {(wishSlideIdx % wishesList.length) + 1} / {wishesList.length}
-                        </span>
-                        <button
-                          type="button"
-                          className="asr-mini-pill"
-                          onClick={() => setWishSlideIdx((i) => (i + 1) % wishesList.length)}
-                        >
-                          {t("សារបន្ទាប់", "Next")}
-                        </button>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <p className="asr-station-empty">
-                    {t(
-                      "សូមផ្ញើពាក្យជូនពរដល់គូស្វាមីភរិយាថ្មីក្នុងទំព័រធៀប។",
-                      "Leave your heartfelt blessing inside the invitation."
-                    )}
-                  </p>
+                {wishesList.length > 1 && (
+                  <div
+                    className="asr-station-controls"
+                    data-testid="angkor-sunrise-wish-controls"
+                  >
+                    <button
+                      type="button"
+                      className="asr-stage-pill"
+                      onClick={() =>
+                        setWishSlideIdx((i) => (i - 1 + wishesList.length) % wishesList.length)
+                      }
+                      data-testid="angkor-sunrise-wish-prev"
+                    >
+                      <ChevronLeft size={14} aria-hidden="true" />
+                      <span>{t("សារមុន", "Prev")}</span>
+                    </button>
+                    <span
+                      className="asr-stage-counter"
+                      data-testid="angkor-sunrise-wish-counter"
+                    >
+                      {safeWishIdx + 1} / {wishesList.length}
+                    </span>
+                    <button
+                      type="button"
+                      className="asr-stage-pill"
+                      onClick={() => setWishSlideIdx((i) => (i + 1) % wishesList.length)}
+                      data-testid="angkor-sunrise-wish-next"
+                    >
+                      <span>{t("សារបន្ទាប់", "Next")}</span>
+                      <ChevronRight size={14} aria-hidden="true" />
+                    </button>
+                  </div>
                 )}
-              </div>
+              </>
             )}
 
-            {/* Station 5: Final Rise Centering All 5 Angkor Towers */}
+            {/* Station 5: Final Rise — Unobstructed 5 Angkor Towers + Sleek Transparent Golden Typography & CTA */}
             {activeStationIdx === 4 && (
-              <div className="asr-station-card asr-station-card--finale">
-                <div className="asr-station-badge">
-                  <Heart size={15} aria-hidden="true" />
-                  <span>{t("អរុណោទ័យកំពូលប្រាំអង្គរ", "Five Towers at Angkor Sunrise")}</span>
-                </div>
-                <h2 className="asr-station-finale-names">
+              <div className="asr-finale-banner" data-testid="angkor-sunrise-finale-banner">
+                <p className="asr-finale-kicker">
+                  {t("អរុណោទ័យកំពូលប្រាំអង្គរ", "Five Towers at Angkor Sunrise")}
+                </p>
+                <h2 className="asr-finale-names">
                   <span>{model?.groomName}</span>
                   <span className="asr-gate-amp" aria-hidden="true">
                     &amp;
                   </span>
                   <span>{model?.brideName}</span>
                 </h2>
-                {resolvedDate && (
-                  <p className="asr-station-finale-date">
-                    {resolvedDate}
-                    {resolvedTime ? ` · ${resolvedTime}` : ""}
+                {(resolvedDate || model?.venueName) && (
+                  <p className="asr-finale-meta">
+                    {[resolvedDate, resolvedTime, model?.venueName].filter(Boolean).join(" · ")}
                   </p>
                 )}
-                {model?.venueName && <p className="asr-station-finale-venue">{model.venueName}</p>}
                 <button
                   type="button"
                   className="asr-open-btn asr-open-btn--compact"
