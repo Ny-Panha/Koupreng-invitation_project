@@ -3,7 +3,7 @@
 # Koupreng Project - Full Stack Setup Script
 # Author: Nha & Antigravity
 # Environment: Linux (Kali / Debian / Ubuntu), WSL2, macOS, and Windows (Git Bash)
-# Usage: ./scripts/maintenance/setup/setup.sh [--force] [--skip-backend]
+# Usage: ./script/maintenance/setup/setup.sh [--force] [--skip-backend]
 # ==============================================================================
 
 set -eo pipefail
@@ -18,7 +18,7 @@ for arg in "$@"; do
     --force|-f) FORCE_INSTALL=true ;;
     --skip-backend) SKIP_BACKEND=true ;;
     --help|-h)
-      echo "Usage: ./scripts/maintenance/setup/setup.sh [--force] [--skip-backend]"
+      echo "Usage: ./script/maintenance/setup/setup.sh [--force] [--skip-backend]"
       echo "  --force         Reinstall frontend npm packages even if node_modules exists"
       echo "  --skip-backend  Skip Maven backend dependency pre-download"
       exit 0
@@ -97,8 +97,11 @@ install_frontend_app() {
   local app_dir="$1"
   local app_label="$2"
   if [ "$FORCE_INSTALL" = false ] && [ -d "${app_dir}/node_modules" ] && ( [ -f "${app_dir}/node_modules/.bin/vite" ] || [ -f "${app_dir}/node_modules/.bin/vite.cmd" ] ); then
-    echo "  ${GREEN}[OK] ${app_label} dependencies already installed${NC}"
-    return 0
+    if [ ! -f "${app_dir}/package-lock.json" ] || [ ! -f "${app_dir}/node_modules/.package-lock.json" ] || [ "${app_dir}/node_modules/.package-lock.json" -nt "${app_dir}/package-lock.json" ]; then
+      echo "  ${GREEN}[OK] ${app_label} dependencies already installed${NC}"
+      return 0
+    fi
+    echo "  ${YELLOW}[*] package-lock.json changed in ${app_label} — refreshing dependencies...${NC}"
   fi
   (
     cd "${app_dir}"
@@ -326,6 +329,6 @@ echo "${BOLD}${GREEN}======================================================${NC}
 echo "${BOLD}${GREEN}   SETUP COMPLETED SUCCESSFULLY!${NC}"
 echo "${BOLD}${GREEN}======================================================${NC}"
 echo "To start all dev servers, run:"
-echo "  Git Bash / WSL / Linux : ${CYAN}./scripts/maintenance/dev/dev.sh${NC}"
-echo "  Windows PowerShell/CMD : ${CYAN}.\\scripts\\maintenance\\dev\\dev.bat${NC}"
+echo "  Git Bash / WSL / Linux : ${CYAN}./script/maintenance/run/dev.sh${NC}"
+echo "  Windows PowerShell     : ${CYAN}.\\run-local-stack.ps1 -Fast${NC}"
 echo ""

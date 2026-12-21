@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 # ─────────────────────────────────────────────────────────────────────────────
-# git-sync.sh — Quick commit + rebase + push wrapper for Koupreng
+# git-sync.sh — Quick Safe Sync (commit + clean merge + push to Ny-Panha Repo)
 # ─────────────────────────────────────────────────────────────────────────────
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -26,5 +26,5 @@ if [ -z "$MESSAGE" ]; then
 fi
 
 printf 'Safe Git Sync (Ny-Panha Repo)\n'
-printf 'Commit local work, rebase on latest origin/main, push, and return cleanly.\n'
+printf 'Auto-backup, commit local work, clean merge with origin/main, push safely.\n'
 bash "$SCRIPT_DIR/../push/git-push.sh" "$MESSAGE"

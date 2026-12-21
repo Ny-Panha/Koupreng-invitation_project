@@ -92,7 +92,7 @@ for arg in "$@"; do
       ENABLE_NGROK=false
       ;;
     --help|-h)
-      echo "${BOLD}Usage:${NC} ./scripts/maintenance/dev/dev.sh [OPTIONS]"
+      echo "${BOLD}Usage:${NC} ./script/maintenance/run/dev.sh [OPTIONS]"
       echo ""
       echo "Options:"
       echo "  --ui, --ui-only   Run Frontend User + Frontend Admin only (Fastest)"
@@ -329,8 +329,16 @@ ensure_frontend_deps() {
   if [ "$SKIP_INSTALL" = true ]; then
     return 0
   fi
+  local has_vite=false
   if [ -f "${app_dir}/node_modules/.bin/vite" ] || [ -f "${app_dir}/node_modules/.bin/vite.cmd" ]; then
-    return 0
+    has_vite=true
+  fi
+  if [ "$has_vite" = true ]; then
+    # Re-sync dependencies automatically if package-lock.json was updated (e.g. after pulling team updates)
+    if [ ! -f "${app_dir}/package-lock.json" ] || [ ! -f "${app_dir}/node_modules/.package-lock.json" ] || [ "${app_dir}/node_modules/.package-lock.json" -nt "${app_dir}/package-lock.json" ]; then
+      return 0
+    fi
+    echo "  ${YELLOW}[*] Detected updated package-lock.json in ${app_name} — refreshing packages via npm ci...${NC}"
   fi
   if [ ! -f "${app_dir}/package-lock.json" ]; then
     echo "  ${RED}[ERROR] ${app_name} dependencies missing and package-lock.json not found.${NC}"

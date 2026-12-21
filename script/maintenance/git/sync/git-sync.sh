@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 # ─────────────────────────────────────────────────────────────────────────────
-# git-sync.sh — Quick commit + rebase + push wrapper for Koupreng
+# git-sync.sh — Quick Team Sync (safe pull/merge + push to KoeurngVireakk Repo)
 # ─────────────────────────────────────────────────────────────────────────────
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -26,5 +26,5 @@ if [ -z "$MESSAGE" ]; then
 fi
 
 printf 'Safe Team Git Sync (KoeurngVireakk Repo)\n'
-printf 'Commit local work, rebase on latest upstream/main, push to team repo, and return cleanly.\n'
+printf 'Auto-backup, commit local work, clean merge with upstream/main, push safely.\n'
 bash "$SCRIPT_DIR/../push/git-push.sh" "$MESSAGE"
