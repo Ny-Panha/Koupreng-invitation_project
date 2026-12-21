@@ -1,0 +1,3 @@
+import { chromium } from 'playwright'; const browser=await chromium.launch({headless:true});
+const page=await browser.newPage({viewport:{width:1440,height:1000}}); await page.goto('http://localhost:5173/templates/housewarming-golden-residence'); await page.waitForTimeout(2500); await page.locator('[data-testid="golden-residence-skip"]').click({force:true}); await page.waitForTimeout(1200);
+for(const key of ['invitation','gallery','hosts','countdown','schedule','rsvp','map','wishes','gift','closing']) {const s=page.locator(`[data-section-key="${key}"]`); await s.scrollIntoViewIfNeeded(); await page.waitForTimeout(400); await s.screenshot({path:`output/audit-section-${key}-1440.png`});} console.log('desktop sections captured'); await browser.close();

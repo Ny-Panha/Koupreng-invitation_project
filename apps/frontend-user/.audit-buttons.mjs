@@ -1,0 +1,2 @@
+import { chromium } from 'playwright';
+const browser=await chromium.launch({headless:true}); const page=await browser.newPage({viewport:{width:1440,height:1000}}); await page.goto('http://localhost:5173/templates/housewarming-golden-residence'); await page.waitForTimeout(5000); console.log((await page.locator('body').innerText()).slice(0,500)); console.log(await page.locator('button').evaluateAll(es=>es.map(e=>({text:e.innerText,aria:e.getAttribute('aria-label'),cls:e.className})))); await browser.close();

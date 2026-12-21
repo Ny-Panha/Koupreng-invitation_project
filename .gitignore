@@ -10,6 +10,7 @@
 !.vscode/settings.json
 
 .source-ref
+test vdo template/
 
 # Environment files - never commit secrets
 .credential_info.txt

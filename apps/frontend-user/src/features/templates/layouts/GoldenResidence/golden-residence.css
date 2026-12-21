@@ -14,6 +14,7 @@
   --gr-heading: "Moul", "Cormorant Garamond", serif;
   --gr-body: "Battambang", "Cormorant Garamond", sans-serif;
   --gr-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --gr-card-shadow: 0 18px 40px rgba(0, 0, 0, 0.34);
 
   position: relative;
   isolation: isolate;
@@ -833,6 +834,10 @@
   filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.62));
 }
 
+.gr-root.is-open .gr-estate-villa {
+  animation: grVillaRise 720ms var(--gr-ease) both;
+}
+
 .gr-courtyard-placard {
   position: relative;
   z-index: 3;
@@ -840,11 +845,20 @@
   border-radius: 14px;
   border: 1px solid rgba(212, 175, 55, 0.36);
   border-left: 3px solid var(--gr-gold-bright);
-  background: linear-gradient(155deg, rgba(10, 32, 24, 0.82), rgba(7, 22, 17, 0.9));
+  background: linear-gradient(145deg, rgba(14, 40, 30, 0.9), rgba(7, 22, 17, 0.94));
   backdrop-filter: blur(12px);
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.42);
+  box-shadow: var(--gr-card-shadow);
   text-align: left;
   transform: translate3d(calc(var(--gr-ptr-x, 0) * 6px), 0, 0);
+}
+
+.gr-root.is-open .gr-courtyard-placard {
+  animation: grPlacardIn 620ms 90ms var(--gr-ease) both;
+}
+
+.gr-courtyard-placard:focus-within {
+  outline: 2px solid var(--gr-gold-bright);
+  outline-offset: 4px;
 }
 
 @container gr-stage (min-width: 960px) {
@@ -931,8 +945,8 @@
   gap: 10px;
   padding: 12px 14px;
   border-radius: 10px;
-  background: rgba(8, 24, 18, 0.65);
-  border: 1px solid rgba(212, 175, 55, 0.24);
+  background: rgba(8, 24, 18, 0.48);
+  border: 1px solid rgba(212, 175, 55, 0.2);
 }
 
 .gr-ledger-cell dt {
@@ -2674,6 +2688,28 @@
   }
 }
 
+@keyframes grVillaRise {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes grPlacardIn {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
 @keyframes grMoteFloat {
   0%, 100% {
     transform: translate3d(0, 0, 0);
@@ -2810,6 +2846,7 @@
     padding: 10px 12px;
   }
   .gr-hero-actions .gr-btn {
+    flex: 1 1 150px;
     padding: 0 14px;
     font-size: 0.86rem;
   }
@@ -2822,7 +2859,34 @@
     padding: 22px 18px;
   }
   .gr-root .kp-countdown {
-    grid-template-columns: repeat(2, minmax(110px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .gr-root .kp-countdown-unit {
+    min-width: 0;
+    padding: 14px 6px;
+  }
+  .gr-root .kp-countdown-unit strong {
+    font-size: clamp(1.25rem, 8vw, 1.8rem);
+  }
+  .gr-location-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 14px;
+  }
+  .gr-wishes-grid,
+  .gr-gift-grid {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+  .gr-khqr-card {
+    min-width: 0;
+    padding: 16px;
+  }
+  .gr-khqr-code-box img {
+    width: min(168px, 100%);
+    height: auto;
+    aspect-ratio: 1;
   }
   .gr-opening-top-controls {
     left: 12px;
@@ -2881,6 +2945,8 @@
   .gr-fg-lantern,
   .gr-room-panorama,
   .gr-courtyard-villa-wrap,
+  .gr-estate-villa,
+  .gr-courtyard-placard,
   .gr-foyer-portal-frame,
   .gr-mote,
   .gr-location-pin-badge,
