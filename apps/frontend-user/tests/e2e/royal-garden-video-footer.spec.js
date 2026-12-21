@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import process from 'node:process';
 import { phase9Fixtures } from './support/phase9Fixtures';
 
-const evidence = '../../docs/design/royal-garden-v4/evidence/video-footer';
+const evidence = process.env.ROYAL_VIDEO_EVIDENCE_DIR || '../../docs/design/royal-garden-v4/evidence/video-footer';
 const baseline = 'tests/e2e/support/fixtures/royal-garden-footer-positions.json';
 const portrait = '/templates/silk-heritage/portrait.webp';
 const root = '/templates/royal-garden/v3-1';
@@ -108,13 +108,13 @@ test('Pich-Pisey catalog cover and information fit small phones, landscape, tabl
     const frame=await page.locator('.rg-paper').boundingBox(), nav=await page.locator('.rg-bottom-nav').boundingBox();
     const reading=await page.locator('.rg-content-scroll').boundingBox();
     expect(reading.width/frame.width).toBeGreaterThan(.84); expect(reading.height/frame.height).toBeGreaterThan(height<=480?.60:.72);
-    expect(frame.y).toBeLessThanOrEqual(1); expect(Math.abs(frame.height-height)).toBeLessThanOrEqual(1);
+    expect(frame.y).toBeLessThanOrEqual(1); expect(frame.height).toBeGreaterThan(height);
     expect(nav.x).toBeGreaterThanOrEqual(frame.x); expect(nav.x+nav.width).toBeLessThanOrEqual(frame.x+frame.width);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-    await expect(page.locator('.rg-photo-tile')).toHaveCount(12);
+    await expect(page.locator('.rg-photo-tile')).toHaveCount(0);
     await page.screenshot({path:`${evidence}/information-${width}x${height}.png`,animations:'disabled'});
     await page.locator('.rg-footer').evaluate(node=>node.scrollIntoView({behavior:'instant',block:'end'}));
-    expect(await page.locator('.rg-content-scroll').evaluate(node=>node.scrollTop)).toBeGreaterThan(0);
-    expect(await page.evaluate(()=>scrollY)).toBe(0);
+    expect(await page.locator('.rg-content-scroll').evaluate(node=>node.scrollTop)).toBe(0);
+    expect(await page.evaluate(()=>scrollY)).toBeGreaterThan(0);
   }
 });

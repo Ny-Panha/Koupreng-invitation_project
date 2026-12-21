@@ -390,16 +390,6 @@ export default function AdminPackagesPage() {
                       !plan.active ? "opacity-75" : ""
                     }`}
                   >
-                    <div
-                      className={`absolute inset-x-0 top-0 h-[3px] ${
-                        isPremiumTier
-                          ? "bg-[var(--ui-theme-gold)]"
-                          : isProTier
-                          ? "bg-[var(--ui-theme-action)]"
-                          : "bg-[var(--ui-theme-success)]"
-                      }`}
-                    />
-
                     <div className="space-y-3.5">
                       <div>
                         <div className="flex flex-col items-start gap-3 mb-2.5">
@@ -615,10 +605,10 @@ export default function AdminPackagesPage() {
                       const isFree = Number(plan.price) === 0;
                       return (
                         <tr key={plan.id}>
-                          <td>
+                          <td data-label={t("packages.colCode", "Code")} data-card-primary="true">
                             <span className="font-mono font-bold text-[var(--ui-theme-gold)]">{plan.code}</span>
                           </td>
-                          <td>
+                          <td data-label={t("packages.colName", "ឈ្មោះកញ្ចប់")}>
                             <p className="font-semibold">{plan.packageName}</p>
                             <small className="text-xs text-[var(--ui-theme-muted)]">
                               {copy("Revision", "កំណែ")} {plan.revision ?? 0}
@@ -627,7 +617,7 @@ export default function AdminPackagesPage() {
                               <p className="text-xs text-[var(--ui-theme-muted)] truncate max-w-xs">{plan.description}</p>
                             )}
                           </td>
-                          <td>
+                          <td data-label={t("packages.colPrice", "តម្លៃ")}>
                             <span className="font-bold font-mono">
                               {isFree ? "Free" : `${plan.currency || "USD"} ${plan.price}`}
                             </span>
@@ -635,7 +625,7 @@ export default function AdminPackagesPage() {
                               <span className="text-xs text-[var(--ui-theme-muted)] ml-1">/{plan.billingInterval}</span>
                             )}
                           </td>
-                          <td>
+                          <td data-label={t("packages.colLimits", "កូតាកំណត់")}>
                             <div className="text-xs space-y-0.5">
                               <p className="inline-flex items-center gap-1">
                                 <Mail size={12} />
@@ -651,7 +641,7 @@ export default function AdminPackagesPage() {
                               </p>
                             </div>
                           </td>
-                          <td>
+                          <td data-label={t("packages.colFeatures", "មុខងារសំខាន់ៗ")}>
                             <div className="flex flex-wrap gap-1 max-w-xs">
                               {FEATURE_LIST.filter((f) => Boolean(plan[f.key])).map((f) => {
                                 const badgeLabel =
@@ -664,7 +654,7 @@ export default function AdminPackagesPage() {
                               })}
                             </div>
                           </td>
-                          <td>
+                          <td data-label={t("packages.colStatus", "ស្ថានភាព")}>
                             <div className="flex flex-col gap-1 items-start">
                               <span className={`badge ${plan.active ? "badge-green" : "badge-gray"}`}>
                                 {plan.active ? "ACTIVE" : "INACTIVE"}
@@ -679,7 +669,7 @@ export default function AdminPackagesPage() {
                               </button>
                             </div>
                           </td>
-                          <td>
+                          <td data-label={t("packages.colActions", "សកម្មភាព")} data-card-actions="true">
                             <div className="row-actions">
                               <button
                                 type="button"

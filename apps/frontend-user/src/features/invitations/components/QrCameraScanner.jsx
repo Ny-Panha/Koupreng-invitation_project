@@ -1,7 +1,7 @@
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, CameraOff, RefreshCw, AlertCircle, Smartphone } from "lucide-react";
-import jsQR from "jsqr";
+import "./QrCameraScanner.css";
 import { isInAppBrowser } from "@/shared/telegram/telegramWebApp";
 
 function extractTokenFromQr(text) {
@@ -32,6 +32,7 @@ export default function QrCameraScanner({ onScan, disabled }) {
   const barcodeDetectorRef = useRef(null);
   const onScanRef = useRef(onScan);
   const activeSessionRef = useRef(false);
+  const sessionIdRef = useRef(0);
   const lastDecodedRef = useRef({ token: "", at: 0 });
   const inAppClient = isInAppBrowser();
 
@@ -41,6 +42,7 @@ export default function QrCameraScanner({ onScan, disabled }) {
 
   const stopCamera = useCallback(() => {
     activeSessionRef.current = false;
+    sessionIdRef.current += 1;
     if (animFrameRef.current) {
       cancelAnimationFrame(animFrameRef.current);
       animFrameRef.current = null;
@@ -61,120 +63,61 @@ export default function QrCameraScanner({ onScan, disabled }) {
     setIsVerifying(false);
   }, []);
 
-  const detectLoop = useCallback(async () => {
-    if (!streamRef.current || !activeSessionRef.current) return;
-
+  const detectLoop = useCallback(async function detect() {
+    const sessionId = sessionIdRef.current;
+    const current = () => activeSessionRef.current && sessionIdRef.current === sessionId;
+    if (!streamRef.current || !current()) return;
     const now = performance.now();
-    // Throttle QR decoding to every 120ms (~8 times/sec) so video stays silky smooth
-    if (now - lastScanTimeRef.current < 120) {
-      if (activeSessionRef.current) {
-        animFrameRef.current = requestAnimationFrame(detectLoop);
-      }
-      return;
-    }
-    lastScanTimeRef.current = now;
-
     const video = videoRef.current;
-    if (video && video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
-      // 1. Try hardware-accelerated BarcodeDetector if available
-      if ("BarcodeDetector" in window) {
-        if (!barcodeDetectorRef.current) {
-          try {
-            barcodeDetectorRef.current = new window.BarcodeDetector({ formats: ["qr_code"] });
-          } catch {
-            barcodeDetectorRef.current = null;
-          }
-        }
-
-        if (barcodeDetectorRef.current) {
-          try {
-            const barcodes = await barcodeDetectorRef.current.detect(video);
-            if (barcodes && barcodes.length > 0) {
-              const token = extractTokenFromQr(barcodes[0].rawValue);
-              if (token && activeSessionRef.current) {
-                const nowDecoded = performance.now();
-                if (lastDecodedRef.current.token === token && nowDecoded - lastDecodedRef.current.at < 2500) {
-                  if (activeSessionRef.current) animFrameRef.current = requestAnimationFrame(detectLoop);
-                  return;
-                }
-                lastDecodedRef.current = { token, at: nowDecoded };
-                setIsVerifying(true);
-                try {
-                  await Promise.resolve(onScanRef.current?.(token));
-                } finally {
-                  setTimeout(() => {
-                    if (activeSessionRef.current) {
-                      setIsVerifying(false);
-                      animFrameRef.current = requestAnimationFrame(detectLoop);
-                    }
-                  }, 1100);
-                }
-                return;
-              }
-            }
-          } catch {
-            // BarcodeDetector failed, fallback to jsQR below
-          }
-        }
-      }
-
-      // 2. Fast downscaled Canvas + jsQR fallback
-      if (!canvasRef.current) {
-        canvasRef.current = document.createElement("canvas");
-      }
-      const canvas = canvasRef.current;
-
-      // Downscale to max 380px dimension to process faster
-      const maxDim = 380;
-      const scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
-      const width = Math.round(video.videoWidth * scale);
-      const height = Math.round(video.videoHeight * scale);
-
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-      }
-
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
-      if (ctx) {
-        ctx.drawImage(video, 0, 0, width, height);
+    try {
+      if (now - lastScanTimeRef.current < 120 || !video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
+      lastScanTimeRef.current = now;
+      if (barcodeDetectorRef.current === null && "BarcodeDetector" in window) {
         try {
-          const imageData = ctx.getImageData(0, 0, width, height);
-          const code = jsQR(imageData.data, imageData.width, imageData.height, {
-            inversionAttempts: "dontInvert",
-          });
-
-          if (code && code.data && activeSessionRef.current) {
-            const token = extractTokenFromQr(code.data);
-            if (token) {
-              const nowDecoded = performance.now();
-              if (lastDecodedRef.current.token === token && nowDecoded - lastDecodedRef.current.at < 2500) {
-                if (activeSessionRef.current) animFrameRef.current = requestAnimationFrame(detectLoop);
-                return;
-              }
-              lastDecodedRef.current = { token, at: nowDecoded };
-              setIsVerifying(true);
-              try {
-                await Promise.resolve(onScanRef.current?.(token));
-              } finally {
-                setTimeout(() => {
-                  if (activeSessionRef.current) {
-                    setIsVerifying(false);
-                    animFrameRef.current = requestAnimationFrame(detectLoop);
-                  }
-                }, 1100);
-              }
-              return;
-            }
-          }
+          barcodeDetectorRef.current = new window.BarcodeDetector({ formats: ["qr_code"] });
         } catch {
-          // Ignore decoding errors on single frames
+          barcodeDetectorRef.current = false;
         }
       }
-    }
-
-    if (activeSessionRef.current) {
-      animFrameRef.current = requestAnimationFrame(detectLoop);
+      let decoded;
+      if (barcodeDetectorRef.current) {
+        try {
+          decoded = (await barcodeDetectorRef.current.detect(video))[0]?.rawValue;
+        } catch {
+          barcodeDetectorRef.current = false;
+        }
+      }
+      if (!current()) return;
+      if (!decoded) {
+        const { default: decodeQr } = await import("jsqr");
+        if (!current()) return;
+        canvasRef.current ||= document.createElement("canvas");
+        const canvas = canvasRef.current;
+        const scale = Math.min(1, 380 / Math.max(video.videoWidth, video.videoHeight));
+        const width = Math.max(1, Math.round(video.videoWidth * scale));
+        const height = Math.max(1, Math.round(video.videoHeight * scale));
+        if (canvas.width !== width) canvas.width = width;
+        if (canvas.height !== height) canvas.height = height;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        if (!ctx) return;
+        ctx.drawImage(video, 0, 0, width, height);
+        decoded = decodeQr(ctx.getImageData(0, 0, width, height).data, width, height,
+          { inversionAttempts: "dontInvert" })?.data;
+      }
+      const token = extractTokenFromQr(decoded);
+      if (!token || !current()) return;
+      const last = lastDecodedRef.current;
+      if (last.token === token && now - last.at < 2500) return;
+      lastDecodedRef.current = { token, at: now };
+      setIsVerifying(true);
+      await onScanRef.current?.(token);
+    } catch {
+      // A failed frame or verification must not stop the scanner.
+    } finally {
+      if (current()) {
+        setIsVerifying(false);
+        animFrameRef.current = requestAnimationFrame(detect);
+      }
     }
   }, []);
 
@@ -211,6 +154,7 @@ export default function QrCameraScanner({ onScan, disabled }) {
     }
 
     const targetMode = overrideFacing || facingMode;
+    const sessionId = sessionIdRef.current;
     activeSessionRef.current = true;
 
     try {
@@ -223,11 +167,12 @@ export default function QrCameraScanner({ onScan, disabled }) {
             height: { ideal: 720 },
           },
         });
-      } catch {
+      } catch (error) {
+        if (error.name !== "OverconstrainedError" || sessionId !== sessionIdRef.current) throw error;
         stream = await navigator.mediaDevices.getUserMedia({ video: true });
       }
 
-      if (!activeSessionRef.current) {
+      if (sessionId !== sessionIdRef.current || document.hidden) {
         stream.getTracks().forEach((track) => track.stop());
         return;
       }
@@ -235,6 +180,7 @@ export default function QrCameraScanner({ onScan, disabled }) {
       streamRef.current = stream;
       setIsScanning(true);
     } catch (err) {
+      if (sessionId !== sessionIdRef.current) return;
       activeSessionRef.current = false;
       setErrorMsg(
         err.name === "NotAllowedError" || err.name === "PermissionDeniedError"
@@ -301,7 +247,12 @@ export default function QrCameraScanner({ onScan, disabled }) {
   };
 
   useEffect(() => {
+    const onHidden = () => { if (document.hidden) stopCamera(); };
+    document.addEventListener("visibilitychange", onHidden);
+    window.addEventListener("pagehide", stopCamera);
     return () => {
+      document.removeEventListener("visibilitychange", onHidden);
+      window.removeEventListener("pagehide", stopCamera);
       stopCamera();
     };
   }, [stopCamera]);
@@ -535,8 +486,8 @@ export default function QrCameraScanner({ onScan, disabled }) {
               top: "50%",
               left: "50%",
               transform: "translate(-50%, -50%)",
-              width: "220px",
-              height: "220px",
+              width: "min(220px, 90%)",
+              height: "min(220px, 90%)",
               border: "2px solid rgba(245, 158, 11, 0.5)",
               borderRadius: "16px",
               boxShadow: "0 0 0 9999px rgba(0, 0, 0, 0.52)",
@@ -595,6 +546,7 @@ export default function QrCameraScanner({ onScan, disabled }) {
 
             {/* Animated Laser Line */}
             <div
+              className="checkin-camera-laser"
               style={{
                 position: "absolute",
                 top: 0,

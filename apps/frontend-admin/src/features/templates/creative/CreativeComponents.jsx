@@ -13,6 +13,7 @@ import {
   Image,
   LayoutGrid,
   ListPlus,
+  Lock,
   MapPin,
   Music,
   Plus,
@@ -76,7 +77,8 @@ function LayerRows({ nodes, parent, depth, selected, select, definitions, copy, 
         return `${child.props?.text || ""} ${child.props?.textKm || ""} ${labelFor(childDef, copy)} ${child.type}`.toLowerCase().includes(q);
       });
       if (q && !`${displayLabel} ${node.type}`.toLowerCase().includes(q) && !childMatch) return null;
-      const isHidden = node.style?.hidden === true;
+      const isLockedClosing = node.type === "CLOSING";
+      const isHidden = !isLockedClosing && node.style?.hidden === true;
       return <div key={node.id}>
         <Insertion parent={parent} index={index} active={dragging} />
         <div className="cs-layer-row" style={{ "--cs-level": depth, opacity: isHidden ? 0.55 : 1 }} data-selected={node.id === selected}>
@@ -91,12 +93,13 @@ function LayerRows({ nodes, parent, depth, selected, select, definitions, copy, 
             <button
               type="button"
               className="cs-drag"
-              aria-label={isHidden ? copy("Show layer", "បង្ហាញស្រទាប់") : copy("Hide layer", "លាក់ស្រទាប់")}
-              title={isHidden ? copy("Show layer", "បង្ហាញស្រទាប់") : copy("Hide layer", "លាក់ស្រទាប់")}
+              disabled={isLockedClosing}
+              aria-label={isLockedClosing ? copy("Required closing section locked", "ផ្នែកបញ្ចប់ចាំបាច់ត្រូវបានចាក់សោ") : (isHidden ? copy("Show layer", "បង្ហាញស្រទាប់") : copy("Hide layer", "លាក់ស្រទាប់"))}
+              title={isLockedClosing ? copy("Final Closing section cannot be hidden", "ផ្នែកបញ្ចប់មិនអាចលាក់បានទេ") : (isHidden ? copy("Show layer", "បង្ហាញស្រទាប់") : copy("Hide layer", "លាក់ស្រទាប់"))}
               aria-pressed={isHidden}
-              onClick={() => onToggleHidden(node.id)}
+              onClick={() => { if (!isLockedClosing) onToggleHidden(node.id); }}
             >
-              {isHidden ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
+              {isLockedClosing ? <Lock size={14} aria-hidden="true" /> : (isHidden ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />)}
             </button>
           )}
           <Draggable id={node.id} data={{ nodeId: node.id }} label={labelFor(definition, copy)} copy={copy} />

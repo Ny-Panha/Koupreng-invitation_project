@@ -2,6 +2,7 @@ package com.koupreng.backend.template.api.dto;
 
 import com.koupreng.backend.template.domain.InvitationTemplate;
 import com.koupreng.backend.template.domain.TemplateCategory;
+import com.koupreng.backend.payment.application.TemplateCheckoutPolicy;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -45,7 +46,11 @@ public class PublicTemplateResponse {
     private java.util.List<String> supportedLanguages;
 
     public static PublicTemplateResponse from(InvitationTemplate template) {
-        var offer = com.koupreng.backend.payment.application.TemplateCheckoutPolicy.offer(template);
+        return from(template, false);
+    }
+
+    public static PublicTemplateResponse from(InvitationTemplate template, boolean hostedEnabled) {
+        var offer = TemplateCheckoutPolicy.offer(template, hostedEnabled);
         var version = template.getCreativeActiveVersion();
         return PublicTemplateResponse.builder()
                 .id(template.getId())

@@ -20,8 +20,8 @@ afterEach(() => { cleanup(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstub
 
 describe('Royal Garden V3 presentation and compatibility', () => {
   it('uses the transparent frame for new and former built-in covers while retaining owner media and explicit clearing', () => {
-    expect(royalGardenPresentation({}).entrance.frame).toBe(ROYAL_ASSETS.arch);
-    expect(royalGardenPresentation({ cinematicIntro: { entranceFrame: '/templates/royal-garden/v3/opening/arch.webp' } }).entrance.frame).toBe(ROYAL_ASSETS.arch);
+    expect(royalGardenPresentation({}).entrance.frame).toBe(ROYAL_ASSETS.heritageFrame);
+    expect(royalGardenPresentation({ cinematicIntro: { style: 'golden-calligraphy', entranceFrame: '/templates/royal-garden/v3/opening/arch.webp' } }).entrance.frame).toBe(ROYAL_ASSETS.arch);
     expect(royalGardenPresentation({ cinematicIntro: { entranceFrame: '/owner.webp' } }).entrance.frame).toBe('/owner.webp');
     expect(royalGardenPresentation({ cinematicIntro: { entranceFrame: '' } }).entrance.frame).toBe('');
   });
@@ -52,7 +52,7 @@ describe('Royal Garden V3 presentation and compatibility', () => {
     expect(container.querySelectorAll('.rg-ceremonial-letter .rg-copy')).toHaveLength(2);
   });
   it('keeps existing openings ivory and opts the new arch into the royal information scene', () => {
-    expect(royalGardenPresentation({}).information.enabled).toBe(false);
+    expect(royalGardenPresentation({ cinematicIntro: { style: 'golden-calligraphy' } }).information.enabled).toBe(false);
     expect(royalGardenPresentation({ cinematicIntro: { style: 'golden-calligraphy' } }).royal).toBe(false);
     expect(introArtwork(normalizeIntro())).toBe(DEFAULT_INTRO_ARTWORK);
     expect(introArtwork(normalizeIntro({ style: 'royal-arch' }))).toBe(ROYAL_ASSETS.calligraphy);

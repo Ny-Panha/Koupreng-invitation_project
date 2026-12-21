@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 391 672" fill="none" aria-hidden="true">
+  <!--
+    Koupreng V7.2 Reference Ticket Frame Geometry (391 x 672, notch Y = 310)
+    Continuous perimeter path with r=20 outer corners and r=10 semicircular side notches.
+  -->
+  <path
+    d="M 20 1 H 371 A 19 19 0 0 1 390 20 V 300 A 10 10 0 0 0 390 320 V 652 A 19 19 0 0 1 371 671 H 20 A 19 19 0 0 1 1 652 V 320 A 10 10 0 0 0 1 300 V 20 A 19 19 0 0 1 20 1 Z"
+    fill="#FFFFFF"
+    stroke="#DFCFC0"
+    stroke-width="1.5"
+  />
+  <line
+    x1="18"
+    y1="310"
+    x2="373"
+    y2="310"
+    stroke="#DCD5CC"
+    stroke-width="1.25"
+    stroke-dasharray="4 5"
+  />
+</svg>

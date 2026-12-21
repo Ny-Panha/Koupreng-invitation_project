@@ -1,4 +1,5 @@
 import { PageSkeleton, LoadingRegion } from '@/shared/ui/LoadingState';
+import { ALL_EVENT_LINKS } from "@/features/events/workspace/eventNavigationModel";
 import { useEventWorkspace } from "@/features/events/workspace/EventContext";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams, useParams } from "react-router-dom";
@@ -185,6 +186,7 @@ export default function DashboardFeature() {
   const english = lang === "en";
   const label = (en, km) => english ? en : km;
   const invitation = state.selectedInvitation;
+  const resume = ALL_EVENT_LINKS.find(item => workspace?.resumeModule === item.path);
   const publicationStatus = eventStatus(invitation, english);
   const preparation = [
     { done: Boolean(invitation?.title && stats.eventDate && stats.venue && invitation?.eventTime), module: "settings", title: label("Complete event details", "បំពេញព័ត៌មានកម្មវិធី") },
@@ -435,6 +437,9 @@ export default function DashboardFeature() {
             <Eye size={18} />
             {label("Preview", "មើលជាមុន")}
           </Link>
+          {resume && resume.path !== primaryAction.module && <Link className="workspace-button" to={eventPath(stats.id, resume.path)}>
+            {label('Resume', 'បន្ត')} {label(resume.en, resume.km)}
+          </Link>}
           {primaryAction.module !== "invitation" && (
             <Link className="workspace-button" to={eventPath(stats.id, "invitation")}>
               <Palette size={18} />
@@ -451,7 +456,7 @@ export default function DashboardFeature() {
             onClick={() => handleVisibilityChange("PUBLIC")}
           >
             <Globe size={14} aria-hidden="true" />
-            <span>{label("Public", "Public (សាធារណៈ)")}</span>
+            <span>{label("Public", "សាធារណៈ")}</span>
           </button>
           <button
             type="button"
@@ -461,7 +466,7 @@ export default function DashboardFeature() {
             onClick={() => handleVisibilityChange("PRIVATE")}
           >
             <Lock size={14} aria-hidden="true" />
-            <span>{label("Private", "Private (ឯកជន)")}</span>
+            <span>{label("Private", "ឯកជន")}</span>
           </button>
         </div>
         {isDraftPublicBlocked && (
@@ -507,6 +512,35 @@ export default function DashboardFeature() {
         </details>
       </div>
     </section>
+    {(priorityActions.length > 0 || deliverySentCount > 0 || openedCount > 0) && (
+      <section className="workspace-section overview-priority-center" aria-label={label("Command center actions", "មជ្ឈមណ្ឌលសកម្មភាពសំខាន់ៗ")}>
+        <div className="workspace-section-heading">
+          <h2>{label("Action center", "សកម្មភាពអាទិភាព")}</h2>
+          {(deliverySentCount > 0 || openedCount > 0) && (
+            <div className="overview-delivery-pills">
+              <span>{label(`${deliverySentCount} sent`, `បានផ្ញើ ${deliverySentCount}`)}</span>
+              <span>{label(`${openedCount} opened`, `បានបើកមើល ${openedCount}`)}</span>
+            </div>
+          )}
+        </div>
+        {priorityActions.length > 0 && (
+          <ul className="overview-priority-list">
+            {priorityActions.map((item) => (
+              <li key={item.id} className={`overview-priority-item tone-${item.tone}`}>
+                <div className="overview-priority-copy">
+                  <strong>{item.title}</strong>
+                  <p>{item.detail}</p>
+                </div>
+                <Link className="workspace-button" to={eventPath(stats.id, item.module)}>
+                  {item.cta}
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    )}
     <section className="overview-metrics" aria-label={label("Event activity", "សកម្មភាពកម្មវិធី")}>
       <Link to={eventPath(stats.id, "guests")} className="overview-metric-card">
         <div className="overview-metric-heading">
@@ -572,39 +606,6 @@ export default function DashboardFeature() {
         </Link>
       )}
     </section>}
-    {(priorityActions.length > 0 || deliverySentCount > 0 || openedCount > 0) && (
-      <section className="workspace-section overview-priority-center" aria-label={label("Command center actions", "មជ្ឈមណ្ឌលសកម្មភាពសំខាន់ៗ")}>
-        <div className="workspace-section-heading">
-          <h2>{label("Action center", "សកម្មភាពអាទិភាព")}</h2>
-          {(deliverySentCount > 0 || openedCount > 0) && (
-            <div className="overview-delivery-pills">
-              <span>{label(`${deliverySentCount} sent`, `បានផ្ញើ ${deliverySentCount}`)}</span>
-              <span>{label(`${openedCount} opened`, `បានបើកមើល ${openedCount}`)}</span>
-            </div>
-          )}
-        </div>
-        {priorityActions.length > 0 && (
-          <ul className="overview-priority-list">
-            {priorityActions.map((item) => (
-              <li key={item.id} className={`overview-priority-item tone-${item.tone}`}>
-                <div className="overview-priority-copy">
-                  <strong>{item.title}</strong>
-                  <p>{item.detail}</p>
-                </div>
-                <Link className="workspace-button" to={eventPath(stats.id, item.module)}>
-                  {item.cta}
-                  <ArrowRight size={15} aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    )}
-    <AttendanceTrendCard eventId={stats.id} access={workspace?.access} en={english} />
-    <RsvpComposition dashboard={state.dashboard} en={english} eventId={stats.id} />
-    <CheckInProgress summary={state.checkInSummary} en={english} eventId={stats.id} />
-    <DashboardAnalytics stats={stats} dashboard={state.dashboard} budgetItems={state.budgetItems} gifts={state.gifts} en={english} eventId={stats.id} />
       <div className="workspace-section overview-preparation">
         <div className="workspace-section-heading">
           <h2>{stats.status === "PUBLISHED" ? label("Next steps", "ជំហានបន្ទាប់") : label("Prepare your celebration", "រៀបចំកម្មវិធីរបស់អ្នក")}</h2>
@@ -641,6 +642,18 @@ export default function DashboardFeature() {
           ))}
         </div>
       </div>
+    <details className="workspace-section overview-disclosure">
+      <summary>{label('Analytics', 'ការវិភាគ')}</summary>
+      <div className="overview-disclosure-content">
+    <AttendanceTrendCard eventId={stats.id} access={workspace?.access} en={english} />
+    <RsvpComposition dashboard={state.dashboard} en={english} eventId={stats.id} />
+    <CheckInProgress summary={state.checkInSummary} en={english} eventId={stats.id} />
+    <DashboardAnalytics stats={stats} dashboard={state.dashboard} budgetItems={state.budgetItems} gifts={state.gifts} en={english} eventId={stats.id} />
+      </div>
+    </details>
+    <details className="workspace-section overview-disclosure">
+      <summary>{label('Timeline and activity', 'កាលវិភាគ និងសកម្មភាព')}</summary>
+      <div className="overview-disclosure-content">
     <EventTimelineSection invitation={invitation} eventId={stats.id} en={english} />
     {state.notifications.length > 0 && (
       <section className="workspace-section overview-notifications">
@@ -662,5 +675,7 @@ export default function DashboardFeature() {
         </Link>
       </section>
     )}
+      </div>
+    </details>
   </main>;
 }

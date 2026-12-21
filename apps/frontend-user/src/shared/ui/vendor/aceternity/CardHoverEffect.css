@@ -83,3 +83,27 @@
     transition: none !important;
   }
 }
+
+:root[data-color-mode="dark"] .aceternity-card-inner,
+:root.dark .aceternity-card-inner {
+  background: var(--ui-theme-surface, #141414);
+  border-color: var(--ui-theme-border, #303030);
+  box-shadow: var(--ui-theme-card-shadow, none);
+}
+
+:root[data-color-mode="dark"] .aceternity-card-icon,
+:root.dark .aceternity-card-icon {
+  background: var(--ui-theme-gold-soft, #32291a);
+  border-color: var(--ui-theme-hairline-strong, rgb(216 184 117 / 32%));
+  color: var(--ui-theme-gold-bright, #e8cc91);
+}
+
+:root[data-color-mode="dark"] .aceternity-card-title,
+:root.dark .aceternity-card-title {
+  color: var(--ui-theme-ink, #fafafa);
+}
+
+:root[data-color-mode="dark"] .aceternity-card-description,
+:root.dark .aceternity-card-description {
+  color: var(--ui-theme-muted, #a3a3a3);
+}

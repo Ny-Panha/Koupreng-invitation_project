@@ -1,16 +1,19 @@
 import { PageSkeleton } from '@/shared/ui/LoadingState';
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Link, Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
+import { createPortal } from "react-dom";
+import { Link, Outlet, useLocation, useNavigate, useOutletContext, useParams } from "react-router-dom";
 import { CalendarDays, ChevronRight, LayoutDashboard, Menu } from "lucide-react";
 import { invitationService } from "@/features/invitations/api/invitationApi";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useLanguageStore } from "@/stores/useLanguageStore";
 import RouteLoadingSkeleton from "@/shared/ui/RouteLoadingSkeleton";
+import { Skeleton } from "@/shared/ui/Skeleton";
 import Modal from "@/shared/ui/Modal";
 import { EventContext } from "./EventContext";
 import { EVENT_MODULES, eventPath } from "./eventRoutes";
 import { ALL_EVENT_LINKS, PRIMARY_EVENT_LINKS, moduleAllowed } from "./eventNavigationModel";
 import { useEventNavigation } from "./useEventNavigation";
+import { recentEventModule, rememberEventModule } from "./recentEventModule";
 import EventNavigation from "./EventNavigation";
 import "./EventWorkspace.css";
 
@@ -28,10 +31,9 @@ function VerifiedWorkspace({ eventId }) {
   const navigation = useEventNavigation(user?.id || user?.userId);
   const en = useLanguageStore(s => s.lang) === "en";
   const location = useLocation();
+  const eventTitleSlot = useOutletContext();
   const navigate = useNavigate();
   const currentModule = location.pathname.slice(eventPath(eventId).length).replace(/^\/+|\/+$/g, "");
-  const currentModuleRef = useRef(currentModule);
-  useEffect(() => { currentModuleRef.current = currentModule; }, [currentModule]);
   const focusedStudio = currentModule === "invitation";
   const isPreview = currentModule === "preview";
   const overlay = !navigation.desktop || focusedStudio;
@@ -41,12 +43,9 @@ function VerifiedWorkspace({ eventId }) {
   useEffect(() => {
     if (import.meta.env.MODE === "test" || globalThis.__vitest_worker__) return;
     if (currentModule !== "invitation") return;
-    void import("@/features/events/workspace/EventInvitation");
-    void import("@/features/invitations/InvitationEditFeature");
-    void import("@/features/invitations/studio/studioPreviewPrefetch").then(({ prefetchStudioPreviewChunks }) => {
-      if (state.event?.templateCode) prefetchStudioPreviewChunks(state.event.templateCode);
-    });
-  }, [currentModule, state.event?.templateCode]);
+    void import("@/features/events/workspace/EventInvitation").catch(() => {});
+    void import("@/features/invitations/InvitationEditFeature").catch(() => {});
+  }, [currentModule]);
 
   useEffect(() => {
     let active = true;
@@ -56,11 +55,6 @@ function VerifiedWorkspace({ eventId }) {
     Promise.all([invitationService.get(eventId), invitationService.listMine(), invitationService.access?.(eventId)?.catch(() => null)])
       .then(([event, events, access]) => {
         if (!event || String(event.id) !== eventId) throw new Error("Invalid event response");
-        if (currentModuleRef.current === "invitation" && event.templateCode && import.meta.env.MODE !== "test" && !globalThis.__vitest_worker__) {
-          void import("@/features/invitations/studio/studioPreviewPrefetch").then(({ prefetchStudioPreviewChunks }) => {
-            prefetchStudioPreviewChunks(event.templateCode);
-          });
-        }
         const eventList = Array.isArray(events) ? events : [];
         const summary = eventList.find(item => String(item.id) === eventId);
         // A newer access refresh can revoke permission while event detail loads.
@@ -94,6 +88,13 @@ function VerifiedWorkspace({ eventId }) {
     return () => cancelAnimationFrame(frame);
   }, [state.loading, state.access]);
 
+  useEffect(() => {
+    if (state.subject !== subject || state.loading || !state.access) return;
+    if (moduleAllowed(currentModule, state.access.owner, state.access.permissions)) {
+      rememberEventModule(subject, eventId, currentModule);
+    }
+  }, [currentModule, eventId, state.subject, state.loading, state.access, subject]);
+
   if (!/^[1-9]\d*$/.test(eventId)) return (
     <main className="event-workspace workspace-page" role="alert">
       <div className="workspace-notice">
@@ -105,8 +106,25 @@ function VerifiedWorkspace({ eventId }) {
     </main>
   );
 
+  const pendingLabel = en ? 'Loading event workspace…' : 'កំពុងផ្ទុកទិន្នន័យកម្មវិធី…';
   if (state.loading || (state.event && state.subject !== subject)) return (
-    <main className="event-workspace workspace-page"><PageSkeleton layout={currentModule === 'invitation' ? 'studio' : 'dashboard'} label={en ? 'Loading event workspace…' : 'កំពុងផ្ទុកទិន្នន័យកម្មវិធី…'} /></main>
+    focusedStudio
+      ? <div className="event-workspace is-studio">
+          <div id="invitation-studio-toolbar" className="studio-toolbar-mount" />
+          <div className="event-workspace-content">
+            <PageSkeleton layout="studio" label={pendingLabel} />
+          </div>
+        </div>
+      : <main className={`event-workspace${navigation.collapsed ? ' is-collapsed' : ''}${isPreview ? ' is-preview' : ''}`}>
+          {!overlay && <div className="event-workspace-sidebar event-workspace-sidebar--loading" aria-hidden="true">
+            <Skeleton width="100%" height="4rem" />
+            {PRIMARY_EVENT_LINKS.map(item => <Skeleton key={item.path} width="100%" height="2.75rem" />)}
+          </div>}
+          <div className="event-workspace-main">
+            {!isPreview && <div className="event-route-context" aria-hidden="true"><Skeleton width="min(13rem, 70%)" /></div>}
+            <RouteLoadingSkeleton label={pendingLabel} />
+          </div>
+        </main>
   );
 
   if (state.error) return (
@@ -128,6 +146,8 @@ function VerifiedWorkspace({ eventId }) {
 
   const owner = state.access?.owner === true;
   const allowed = path => moduleAllowed(path, owner, state.access?.permissions);
+  const lastModule = recentEventModule(subject, eventId);
+  const resumeModule = lastModule && allowed(lastModule) ? lastModule : null;
   const studioRecovery = currentModule === 'invitation' && openedStudio;
   if (!ALL_EVENT_LINKS.some(item => allowed(item.path)) && !studioRecovery) return <main id="event-access-message" tabIndex={-1} className="workspace-page" role="alert">
     <p>{en ? 'You do not have permission for this event section.' : 'អ្នកមិនមានសិទ្ធិចូលផ្នែកកម្មវិធីនេះទេ។'}</p>
@@ -151,11 +171,15 @@ function VerifiedWorkspace({ eventId }) {
   };
 
   return <EventContext.Provider value={{ eventId, event: state.event, events: state.events,
-    access: state.access, isOwner: owner, can: permission => Boolean(state.access) && (owner || Boolean(state.access?.permissions?.includes(permission))),
+    access: state.access, isOwner: owner, resumeModule, can: permission => Boolean(state.access) && (owner || Boolean(state.access?.permissions?.includes(permission))),
     updateEvent: event => setState(current => ({ ...current, event: { ...current.event, ...event } })),
     openNavigation: () => setMobileDrawerOpen(true), navigationOpen: mobileDrawerOpen,
     registerNavigationTrigger,
   }}>
+    {eventTitleSlot && state.event.title && createPortal(
+      <span className="host-event-title" dir="auto" title={state.event.title}>{state.event.title}</span>,
+      eventTitleSlot,
+    )}
     <div className={`event-workspace${navigation.collapsed ? " is-collapsed" : ""}${navigation.manual ? " has-nav-preference" : ""}${focusedStudio ? " is-studio" : ""}${isPreview ? " is-preview" : ""}`}>
       {!focusedStudio && <a className="event-skip-link" href="#event-module-content">{en ? "Skip to event content" : "ទៅមាតិកាកម្មវិធី"}</a>}
       {!overlay && <aside className="event-workspace-sidebar"><EventNavigation {...navProps} /></aside>}
@@ -171,8 +195,8 @@ function VerifiedWorkspace({ eventId }) {
       {overlay && !focusedStudio && <nav className="event-mobile-dock" aria-label={en ? 'Event shortcuts' : 'ផ្លូវកាត់កម្មវិធី'}>
         {PRIMARY_EVENT_LINKS.filter(item => item.path !== 'delivery' && allowed(item.path)).map(({ path, Icon, en: english, km }) => {
           const label = en ? english : km;
-          const shortLabel = path === 'invitation' ? (en ? 'Studio' : 'រចនា') : path === 'rsvp' ? 'RSVP' : label;
-          const accessibleName = label.includes(shortLabel) ? label : `${shortLabel} · ${label}`;
+          const shortLabel = path === 'invitation' ? (en ? 'Studio' : 'ស្ទូឌីយោ') : path === 'rsvp' ? (en ? 'RSVP' : 'ឆ្លើយតប') : path === '' && !en ? 'ទិដ្ឋភាព' : label;
+          const accessibleName = path === 'rsvp' && !en ? shortLabel : label.includes(shortLabel) ? label : shortLabel + ' · ' + label;
           return <Link key={path} to={eventPath(eventId, path)} aria-current={path === currentModule ? 'page' : undefined} aria-label={accessibleName}>
             <Icon size={20} aria-hidden="true" />
             <span>{shortLabel}</span>

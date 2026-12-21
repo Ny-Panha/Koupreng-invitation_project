@@ -19,7 +19,7 @@ const content = {
   studioStyle: { primary: '#123456', motion: 'minimal', portraitY: 72 }, fontKhmer: 'Battambang', fontLatin: 'DM Sans',
   eventDate: '2027-12-05', eventTime: '17:30', eventTimezone: 'Asia/Phnom_Penh',
   programDays: [{ id: 'one', date: '2027-12-04', title: 'ពិធីទីមួយ', titleEn: 'First ceremony' }, { id: 'two', date: '2027-12-05', titleEn: 'Second ceremony' }],
-  schedule: [{ id: 'row', dayId: 'one', day: 1, time: '15:00', title: 'ពិធីសិរីមង្គល', titleEn: 'Phase10 ceremony', description: 'Phase10 program description' }],
+  schedule: [{ id: 'row', dayId: 'one', day: 1, time: '15:00', title: 'ពិធីសិរីមង្គល', titleEn: 'Phase10 ceremony', iconKey: 'blessing', description: 'Deprecated program description' }],
   saveTheDate: { enabled: true, showCalendar: true, showCountdown: true, showAddToCalendar: true, subtitle: 'Phase10 calendar subtitle' },
   venueName: 'Phase10 venue', venueAddress: 'Phase10 address', googleMapUrl: 'https://maps.google.com/?q=Phnom+Penh',
   storyChapters: [{ id: 'story', title: 'Phase10 story title', text: 'Phase10 story message' }],
@@ -43,7 +43,8 @@ it.each([...TEMPLATES, { id: 'event-essential', code: 'event-essential' }])('ret
   const mapped = draftToTemplate(draft, draft.gallery);
   const vm = buildTemplateContent(mapped.tpl);
   expect(vm).toMatchObject({ groom: content.couple.groom, bride: content.couple.bride, studioStyle: content.studioStyle, fontKhmer: 'Battambang', fontLatin: 'DM Sans', eventDate: content.eventDate });
-  expect(vm.schedule[0]).toMatchObject(content.schedule[0]);
+  expect(vm.schedule[0]).toMatchObject({ id: 'row', dayId: 'one', day: 1, time: '15:00', title: 'ពិធីសិរីមង្គល', titleEn: 'Phase10 ceremony', iconKey: 'blessing' });
+  expect(vm.schedule[0].description).toBeUndefined();
   expect(vm.programDays).toEqual(content.programDays);
   const { container } = render(<MemoryRouter><TemplateExperience tpl={mapped.tpl} preview showActions={false} showBreadcrumb={false} /></MemoryRouter>);
   await screen.findAllByText(content.couple.groom, { exact: false }, { timeout: 4000 });

@@ -61,18 +61,18 @@
 .ep-title {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin: 0 0 8px;
+    gap: 10px;
+    margin: 0 0 6px;
     color: var(--app-ink);
-    font-size: 30px;
-    font-weight: 800;
-    line-height: 1.65;
+    font-size: var(--ui-text-page-title, clamp(21px, 2vw, 27px));
+    font-weight: 750;
+    line-height: 1.48;
 }
 
 .exp-title svg,
 .ep-title svg {
-    width: 32px;
-    height: 32px;
+    width: 24px;
+    height: 24px;
     color: var(--app-gold);
     flex-shrink: 0;
 }
@@ -81,8 +81,8 @@
 .ep-subtitle {
     margin: 0;
     color: var(--app-muted);
-    font-size: 14.5px;
-    line-height: 1.6;
+    font-size: 13.5px;
+    line-height: 1.55;
     max-width: 580px;
 }
 
@@ -1053,32 +1053,32 @@
     font-size: 11px;
 }
 
-.exp-payment-status-unpaid { background: #f1f2f3; color: var(--app-ink); }
-.exp-payment-status-partial { background: #fff2cc; color: #825b00; }
-.exp-payment-status-paid { background: #e4f3e8; color: #27633a; }
+.exp-payment-status-unpaid { background: var(--ui-theme-subtle, #f1f2f3); color: var(--ui-theme-ink); }
+.exp-payment-status-partial { background: var(--ui-theme-warning-soft, #fff2cc); color: var(--ui-theme-warning, #825b00); }
+.exp-payment-status-paid { background: var(--ui-theme-success-soft, #e4f3e8); color: var(--ui-theme-success, #27633a); }
 
 .exp-payment-progress-track {
     height: 7px;
     overflow: hidden;
-    background: #ece8e1;
+    background: var(--ui-theme-border, #ece8e1);
     border-radius: 999px;
 }
 
 .exp-payment-progress-track span {
     display: block;
     height: 100%;
-    background: #6b8f71;
+    background: var(--ui-theme-success, #6b8f71);
     border-radius: inherit;
     transition: width 0.2s ease;
 }
 
 .exp-payment-warning {
     margin: 8px 0 0;
-    padding: 9px 11px;
-    background: #fff1f0;
-    border: 1px solid #f3c2be;
+    padding: 8px 11px;
+    background: var(--ui-theme-danger-soft, #fff1f0);
+    border: 1px solid color-mix(in srgb, var(--ui-theme-danger, #a12c24) 30%, transparent);
     border-radius: 9px;
-    color: #a12c24;
+    color: var(--ui-theme-danger, #a12c24);
     font-size: 12px;
     line-height: 1.5;
 }

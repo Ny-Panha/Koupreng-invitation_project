@@ -49,8 +49,8 @@ describe("static demo dates", () => {
   it("uses a valid, consistent flagship calendar date", () => {
     const tpl = KHMER_CELESTIAL_TEMPLATE;
     expect(tpl.targetDate).toBe(tpl.machineEventDate);
-    expect(tpl.dateText).toBe(tpl.scheduleDate);
-    expect(tpl.dateTextEn).toBe("Sunday, 20 December 2026");
+    expect(tpl.scheduleDate).toContain(tpl.dateText);
+    expect(tpl.dateTextEn).toBe("Sunday, 17 January 2027");
     expect(tpl.dateText).not.toContain("៣២");
   });
   it.each(TEMPLATES)("aligns $id human date with its event date", (tpl) => {

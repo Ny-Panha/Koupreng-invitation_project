@@ -1,6 +1,7 @@
 package com.koupreng.backend.subscription.application;
 
 import com.koupreng.backend.payment.api.dto.ConfirmPaymentRequest;
+import com.koupreng.backend.payment.domain.PaymentStatus;
 import com.koupreng.backend.payment.domain.TemplatePaymentOrder;
 import com.koupreng.backend.payment.infrastructure.persistence.TemplatePaymentOrderRepository;
 import com.koupreng.backend.subscription.api.dto.TelegramDetectSubscriptionPaymentRequest;
@@ -49,9 +50,12 @@ class SubscriptionIntegrityMySqlTests {
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", () -> required("FLYWAY_TEST_DB_URL"));
-        registry.add("spring.datasource.username", () -> required("FLYWAY_TEST_DB_USERNAME"));
-        registry.add("spring.datasource.password", () -> required("FLYWAY_TEST_DB_PASSWORD"));
+        // Hosted checkout history makes legacy auto-settlement review-only by design.
+        // For combined runs, point this class at its own fresh MySQL fixture.
+        String prefix = System.getenv("SUBSCRIPTION_TEST_DB_URL") == null ? "FLYWAY_TEST_DB_" : "SUBSCRIPTION_TEST_DB_";
+        registry.add("spring.datasource.url", () -> required(prefix + "URL"));
+        registry.add("spring.datasource.username", () -> required(prefix + "USERNAME"));
+        registry.add("spring.datasource.password", () -> required(prefix + "PASSWORD"));
         registry.add("spring.datasource.driver-class-name", () -> "com.mysql.cj.jdbc.Driver");
         registry.add("spring.flyway.enabled", () -> true);
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
@@ -224,17 +228,8 @@ class SubscriptionIntegrityMySqlTests {
         subscription.setAmount(new BigDecimal("0.03"));
         subscriptions.saveAndFlush(subscription);
         Instant bankMinute = recentBankMinute();
-        var template = new TemplatePaymentOrder();
-        template.setUser(user());
-        template.setOrderCode("QA-" + UUID.randomUUID());
-        template.setTransactionId("QA-" + UUID.randomUUID());
-        template.setTemplateId(1L);
-        template.setTemplateName("Fixture template");
-        template.setPackageName("Fixture package");
-        template.setAmount(subscription.getAmount());
-        template.setCurrency(subscription.getCurrency());
-        template.setExpiresAt(Instant.now().plusSeconds(120));
-        templates.saveAndFlush(template);
+        var template = templateOrder(subscription.getAmount(), "ABA_PAYWAY_DYNAMIC_QR_SANDBOX",
+                PaymentStatus.PENDING, Instant.now().plusSeconds(120));
         jdbc.sql("UPDATE template_payment_orders SET created_at = :created WHERE order_code = :code")
                 .param("created", java.time.LocalDateTime.ofInstant(bankMinute, java.time.ZoneOffset.UTC))
                 .param("code", template.getOrderCode()).update();
@@ -242,6 +237,39 @@ class SubscriptionIntegrityMySqlTests {
         assertEquals(SubscriptionPaymentDetectionStatus.REVIEW_REQUIRED,
                 service.reconcileDirectPayWayAlert(directAlert(subscription, bankMinute)).status());
         assertFalse(subscriptions.findById(subscription.getId()).orElseThrow().isActive());
+    }
+
+    @Test
+    void hostedTemplateHistoryKeepsLegacyAlertsInReviewEvenWithoutAnOverlappingOrder() {
+        enableDirectAlertSettlement();
+        Subscription pending = alertsOrder("DEMO PAYER", "835");
+        var alert = directAlert(pending);
+        new TransactionTemplate(transactions).executeWithoutResult(status -> {
+            status.setRollbackOnly();
+            templateOrder(new BigDecimal("27.19"), "ABA_WEB_CHECKOUT", PaymentStatus.EXPIRED,
+                    alert.getMerchantMessageAt().minusSeconds(600));
+            assertEquals(SubscriptionPaymentDetectionStatus.REVIEW_REQUIRED,
+                    service.reconcileDirectPayWayAlert(alert).status());
+            assertFalse(subscriptions.findById(pending.getId()).orElseThrow().isActive());
+            assertEquals("REVIEW_REQUIRED", subscriptions.findById(pending.getId()).orElseThrow().getStatus());
+            assertNull(evidenceRepository.findById(alert.getPaywayTransactionId()).orElseThrow().getVerificationMethod());
+        });
+    }
+
+    private TemplatePaymentOrder templateOrder(BigDecimal amount, String provider, PaymentStatus status, Instant expiresAt) {
+        var template = new TemplatePaymentOrder();
+        template.setUser(user());
+        template.setOrderCode("QA-" + UUID.randomUUID());
+        template.setTransactionId("QA-" + UUID.randomUUID());
+        template.setTemplateId(1L);
+        template.setTemplateName("Fixture template");
+        template.setPackageName("Fixture package");
+        template.setAmount(amount);
+        template.setCurrency("USD");
+        template.setProvider(provider);
+        template.setStatus(status);
+        template.setExpiresAt(expiresAt);
+        return templates.saveAndFlush(template);
     }
 
     @org.junit.jupiter.params.ParameterizedTest

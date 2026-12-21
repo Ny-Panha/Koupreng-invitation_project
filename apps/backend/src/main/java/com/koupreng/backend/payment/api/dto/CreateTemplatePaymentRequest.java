@@ -29,4 +29,8 @@ public class CreateTemplatePaymentRequest {
     private String buyerName;
     private String buyerEmail;
     private String buyerPhone;
+    @jakarta.validation.constraints.Size(max = 120)
+    private String payerName;
+    @jakarta.validation.constraints.Pattern(regexp = "[0-9]{3}")
+    private String payerAccountLast3;
 }

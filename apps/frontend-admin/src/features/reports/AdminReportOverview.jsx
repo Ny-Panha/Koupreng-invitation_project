@@ -20,7 +20,6 @@ import ReportPrintPreviewModal from "./components/ReportPrintPreviewModal";
 import ReportLedger from "./components/ReportLedger";
 import ReportFilters from "./components/ReportFilters";
 import ReportAnalytics from "./components/ReportAnalytics";
-import ReportNavigation from "./components/ReportNavigation";
 import ReportExportMenu from "./components/ReportExportMenu";
 import {
   periodLabel,
@@ -403,14 +402,6 @@ export default function AdminReportOverview() {
         </div>
       )}
       <div className="kr-workbench">
-      {definitions && (
-        <ReportNavigation
-          definitions={definitions}
-          code={code}
-          onChoose={chooseReport}
-          lang={lang}
-        />
-      )}
       <div className="kr-workbench-body">
       {definition && <h2 className="kr-report-title">{reportLabel(definition, lang)}</h2>}
       {savedViews.length > 0 && (
@@ -463,7 +454,7 @@ export default function AdminReportOverview() {
           </ActionButton>
         </div>
       )}
-      {definitions && !definition && (
+      {!loading && definitions && definitions.length > 0 && !definition && (
         <div role="alert">
           {text("unavailable")}
           <ActionButton onClick={() => chooseReport("executive")}>
@@ -472,7 +463,7 @@ export default function AdminReportOverview() {
         </div>
       )}
       {loading && !report && !error && (
-        <AdminSkeleton layout="dashboard" label={text("loadingReport")} />
+        <AdminSkeleton layout="reports" label={text("loadingReport")} />
       )}
       {report && (
         <>

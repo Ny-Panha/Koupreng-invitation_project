@@ -3,9 +3,9 @@
   "date": "2026-11-05",
   "method": "Executed React route factories; layout/index at the same URL coalesced into one pattern. Runtime evidence is separate from historical modernization status.",
   "declaredCounts": {
-    "frontend-user": 113,
+    "frontend-user": 115,
     "frontend-admin": 31,
-    "total": 144
+    "total": 146
   },
   "routes": [
     {
@@ -488,6 +488,132 @@
         "One scoped real fixture; other identities, templates, failures and providers require separate evidence."
       ],
       "effectiveAccessRequirement": "public"
+    },
+    {
+      "application": "frontend-user",
+      "routePattern": "/welcome/:slug",
+      "index": false,
+      "canonicalDestination": "/welcome/:slug",
+      "accessRequirement": "public",
+      "visibility": "public",
+      "requiredParameters": [
+        "slug"
+      ],
+      "queryHashSemantics": "w is the event welcome-hub QR token required by public welcome endpoints to prevent enumeration; optional lang selects km/en.",
+      "existingComponent": "EventWelcomeHubPage",
+      "routeSource": "apps/frontend-user/src/app/routes/builderRoutes.jsx",
+      "expectedStatus": "Public welcome hub with seat finder, program, menu, and moderated memories gallery when w token is valid",
+      "actualObservedStatus": "V6.1 component and backend integration verified",
+      "automatedTest": [
+        "apps/frontend-user/src/app/batch11RouteInventory.test.jsx",
+        "apps/frontend-user/src/features/v61StudioFeatures.test.jsx"
+      ],
+      "evidenceReference": [
+        "apps/backend/src/test/java/com/koupreng/backend/WelcomeAndMemoryIntegrationTests.java"
+      ],
+      "modernizationStatus": "V6.1 ADDED",
+      "effectiveAccessRequirement": "public with valid w token"
+    },
+    {
+      "application": "frontend-user",
+      "routePattern": "/g/:slug/guest/:guestToken",
+      "index": false,
+      "canonicalDestination": "/g/:slug/guest/:guestToken",
+      "accessRequirement": "public",
+      "visibility": "public",
+      "requiredParameters": [
+        "slug",
+        "guestToken"
+      ],
+      "queryHashSemantics": "w is the welcome token and guestToken is an HMAC-signed opaque guest token for the 6-tab personalized guest portal.",
+      "existingComponent": "EventWelcomeHubPage",
+      "routeSource": "apps/frontend-user/src/app/routes/builderRoutes.jsx",
+      "expectedStatus": "Public 6-tab mobile guest portal with verified personal table and floor plan when both w and guestToken validate",
+      "actualObservedStatus": "V10 component and backend integration verified",
+      "automatedTest": [
+        "apps/frontend-user/src/app/batch11RouteInventory.test.jsx",
+        "apps/frontend-user/src/features/welcome/EventWelcomeHubV10.test.jsx"
+      ],
+      "evidenceReference": [
+        "apps/backend/src/test/java/com/koupreng/backend/welcome/application/WelcomeAndMemoryIntegrationTests.java"
+      ],
+      "modernizationStatus": "V10 ADDED",
+      "effectiveAccessRequirement": "public with valid w and opaque guestToken"
+    },
+    {
+      "application": "frontend-user",
+      "routePattern": "/templates/:id/welcome",
+      "index": false,
+      "canonicalDestination": "/templates/:id/welcome",
+      "accessRequirement": "public",
+      "visibility": "public",
+      "requiredParameters": [
+        "id"
+      ],
+      "queryHashSemantics": "Demo guest portal route for a template preview using the isolated V10 Two-Day Khmer Wedding demo fixture.",
+      "existingComponent": "EventWelcomeHubPage",
+      "routeSource": "apps/frontend-user/src/app/routes/builderRoutes.jsx",
+      "expectedStatus": "Public V10 demo guest portal rendered strictly from khmerWeddingDemoV10 fixture",
+      "actualObservedStatus": "V10 component and Playwright E2E verified",
+      "automatedTest": [
+        "apps/frontend-user/src/app/batch11RouteInventory.test.jsx",
+        "apps/frontend-user/src/features/welcome/EventWelcomeHubV10.test.jsx"
+      ],
+      "evidenceReference": [
+        "apps/frontend-user/tests/e2e/v10-acceptance.spec.js"
+      ],
+      "modernizationStatus": "V10 ADDED",
+      "effectiveAccessRequirement": "public demo mode"
+    },
+    {
+      "application": "frontend-user",
+      "routePattern": "/templates/:id/welcome/guest/:guestToken",
+      "index": false,
+      "canonicalDestination": "/templates/:id/welcome/guest/:guestToken",
+      "accessRequirement": "public",
+      "visibility": "public",
+      "requiredParameters": [
+        "id",
+        "guestToken"
+      ],
+      "queryHashSemantics": "Demo deep-linked guest token route resolving directly to the selected demo guest (e.g. demo-guest-sok-vanna).",
+      "existingComponent": "EventWelcomeHubPage",
+      "routeSource": "apps/frontend-user/src/app/routes/builderRoutes.jsx",
+      "expectedStatus": "Public V10 demo guest portal deep-linked to selected demo guest",
+      "actualObservedStatus": "V10 component and Playwright E2E verified",
+      "automatedTest": [
+        "apps/frontend-user/src/app/batch11RouteInventory.test.jsx",
+        "apps/frontend-user/src/features/welcome/EventWelcomeHubV10.test.jsx"
+      ],
+      "evidenceReference": [
+        "apps/frontend-user/tests/e2e/v10-acceptance.spec.js"
+      ],
+      "modernizationStatus": "V10 ADDED",
+      "effectiveAccessRequirement": "public demo mode"
+    },
+    {
+      "application": "frontend-user",
+      "routePattern": "/photographer/:slug",
+      "index": false,
+      "canonicalDestination": "/photographer/:slug",
+      "accessRequirement": "public",
+      "visibility": "public",
+      "requiredParameters": [
+        "slug"
+      ],
+      "queryHashSemantics": "access carries a scoped temporary photographer upload pass token for moderated memory uploads only.",
+      "existingComponent": "PhotographerPortalPage",
+      "routeSource": "apps/frontend-user/src/app/routes/builderRoutes.jsx",
+      "expectedStatus": "Scoped photographer upload portal when access token is valid, without exposing dashboard or guest PII",
+      "actualObservedStatus": "V6.1 backend integration verified",
+      "automatedTest": [
+        "apps/frontend-user/src/app/batch11RouteInventory.test.jsx"
+      ],
+      "evidenceReference": [
+        "apps/backend/src/test/java/com/koupreng/backend/WelcomeAndMemoryIntegrationTests.java"
+      ],
+      "modernizationStatus": "V6.1 ADDED",
+      "effectiveAccessRequirement": "public with valid scoped access token"
     },
     {
       "application": "frontend-user",
@@ -4722,6 +4848,25 @@
         "/telegram/admin"
       ],
       "evidence": "docs/telegram/V7_1_PROGRESS.md"
+    },
+    {
+      "date": "2026-12-10",
+      "program": "Koupreng V6.1 Invitation Studio & Wedding Guest Experience",
+      "patternsAdded": [
+        "/welcome/:slug",
+        "/photographer/:slug"
+      ],
+      "evidence": "apps/backend/src/test/java/com/koupreng/backend/WelcomeAndMemoryIntegrationTests.java"
+    },
+    {
+      "date": "2026-12-15",
+      "program": "Koupreng V10 Ultimate Khmer Wedding Experience",
+      "patternsAdded": [
+        "/g/:slug/guest/:guestToken",
+        "/templates/:id/welcome",
+        "/templates/:id/welcome/guest/:guestToken"
+      ],
+      "evidence": "apps/frontend-user/src/features/welcome/EventWelcomeHubV10.test.jsx; apps/frontend-user/tests/e2e/v10-acceptance.spec.js"
     }
   ]
 }

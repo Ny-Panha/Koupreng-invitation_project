@@ -361,7 +361,6 @@
   white-space: nowrap;
 }
 .creative-creation :is(input, select, textarea) { min-height: 40px; }
-.creative-creation .cs-search svg { inset-block-start: 11px; }
 
 .cs-starters {
   display: grid;
@@ -1047,8 +1046,8 @@
 
 /* Search Box */
 .cs-search { position: relative; margin-bottom: 0.7rem; }
-.cs-search svg { position: absolute; inset: 10px auto auto 10px; color: var(--cs-muted); pointer-events: none; }
-.cs-search input { padding-inline-start: 32px !important; border-radius: 9px !important; }
+.cs-search svg { position: absolute; inset: auto; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); color: var(--cs-muted); pointer-events: none; z-index: 1; }
+.cs-search > input { padding-inline-start: 38px; padding-inline-end: 12px; border-radius: 9px; }
 
 /* Components & Layers */
 .cs-component-group { border-bottom: 1px solid var(--cs-line); margin-block: 0.45rem; padding-bottom: 0.45rem; }
@@ -1308,7 +1307,6 @@
   border-radius: 10px;
   background: var(--cs-raised);
   border: 1px solid var(--cs-line);
-  border-inline-start: 3px solid var(--cs-brass);
 }
 .cs-inspector-title span { font-size: 0.7rem; color: var(--cs-muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .cs-inspector-title strong { font-size: 0.95rem; color: var(--cs-ink); }
@@ -2148,7 +2146,7 @@
   .cs-workspace .cs-publish-tools .cs-toggle-inspector { display: none; }
 }
 @media (max-width: 540px) {
-  .cs-workspace .cs-toolbar button { min-height: 36px; }
+  .cs-workspace .cs-toolbar button { min-height: 44px; min-width: 40px; }
   .cs-toolbar .cs-view-tools { flex: 1 1 100%; flex-wrap: nowrap; }
   .cs-view-tools .cs-tool-cluster { flex-wrap: nowrap; }
   .cs-view-tools .cs-tool-cluster:nth-child(2) {
@@ -2157,11 +2155,27 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .cs-select-compact { min-width: 0; }
+  .cs-select-compact { min-width: 0; min-height: 44px; }
   .cs-select-compact svg { display: none; }
-  .cs-select-compact select { width: 100%; min-width: 0; }
-  .cs-workspace .cs-publish-tools .cs-validate { padding-inline: 7px; }
+  .cs-select-compact select { width: 100%; min-width: 0; min-height: 42px; }
+  .cs-workspace .cs-publish-tools .cs-validate { padding-inline: 10px; }
   .cs-validate span { display: none; }
   .cs-body, .cs-body.is-inspector-collapsed { grid-template-rows: auto minmax(490px, 1fr); }
   .cs-workspace .cs-canvas-scroll { padding: 16px; }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .cs-workspace .cs-canvas-tools button,
+  .cs-workspace .cs-canvas-stages .cs-stage-add-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .cs-workspace .cs-selection-bar button {
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+  }
+  .cs-workspace .cs-opening-preset-btn {
+    min-height: 44px;
+  }
 }

@@ -2,6 +2,7 @@ package com.koupreng.backend.guest.infrastructure.persistence;
 
 import com.koupreng.backend.guest.domain.Guest;
 import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -22,7 +23,7 @@ public interface GuestRepository extends JpaRepository<Guest, Long> {
             order by g.createdAt desc, g.id desc
             """)
     org.springframework.data.domain.Page<Guest> findCheckInRoster(@Param("invitationId") Long invitationId,
-            @Param("search") String search, @Param("status") String status, org.springframework.data.domain.Pageable pageable);
+            @Param("search") String search, @Param("status") String status, Pageable pageable);
 
     List<Guest> findByInvitationIdOrderByCreatedAtDesc(Long invitationId);
 
@@ -79,5 +80,8 @@ public interface GuestRepository extends JpaRepository<Guest, Long> {
             @Param("invitationId") Long invitationId,
             @Param("keyword") String keyword
     );
+    List<Guest> findByInvitationIdAndGuestNameIgnoreCaseOrderByIdAsc(
+            Long invitationId, String guestName, Pageable pageable);
+
     void deleteByInvitationId(Long invitationId);
 }

@@ -187,8 +187,8 @@ describe("KhmerCelestialLayout integration", () => {
     const banner = document.querySelector(".kc-opening__guest-banner");
     const bannerImage = banner.querySelector(".kc-opening__guest-banner-image");
     const guestLabel = document.querySelector(".kc-opening__guest-label");
-    expect(previewContent.guestName).toBe("លោក រ៉ាន់ ណារ៉ាត់ ព្រមទាំងគ្រួសារ");
-    expect(within(banner).getByText("រ៉ាន់", { exact: false })).toHaveClass("kc-opening__guest-name");
+    expect(previewContent.guestName).toBe("លោក សុខ វណ្ណា ព្រមទាំងគ្រួសារ");
+    expect(within(banner).getByText("សុខ", { exact: false })).toHaveClass("kc-opening__guest-name");
     expect(banner).not.toContainElement(guestLabel);
     expect(guestLabel.compareDocumentPosition(banner) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(bannerImage).toHaveAttribute("src", KHMER_CELESTIAL_ASSETS.guestNameBanner);
@@ -416,11 +416,11 @@ describe("KhmerCelestialLayout integration", () => {
     const previewContent = buildTemplateContent(KHMER_CELESTIAL_TEMPLATE, "khmer-celestial");
 
     expect(previewContent.title).toBe("សិរីសួស្តីអាពាហ៍ពិពាហ៍");
-    expect(previewContent.groom).toBe("កឿង វីរៈ");
-    expect(previewContent.bride).toBe("ឡុង សុម៉ាលី");
-    expect(previewContent.dateText).toBe("ថ្ងៃអាទិត្យ ទី២០ ខែធ្នូ ឆ្នាំ២០២៦");
-    expect(previewContent.machineEventDate).toBe("2026-12-20T17:00:00+07:00");
-    expect(previewContent.schedule).toHaveLength(9);
+    expect(previewContent.groom).toBe("សុខ ដារ៉ា");
+    expect(previewContent.bride).toBe("កែវ ធីតា");
+    expect(previewContent.dateText).toBe("ថ្ងៃអាទិត្យ ទី១៧ ខែមករា ឆ្នាំ២០២៧");
+    expect(previewContent.machineEventDate).toBe("2027-01-17T17:30:00+07:00");
+    expect(previewContent.schedule).toHaveLength(15);
     expect(previewContent.apologyTitle).toBe("លិខិតសូមអភ័យទោស");
   });
 

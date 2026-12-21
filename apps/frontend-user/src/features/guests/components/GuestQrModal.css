@@ -1,9 +1,9 @@
 .guest-qr-backdrop {
-  z-index: 10000;
-  background: rgba(15, 23, 42, 0.28);
+  z-index: var(--ui-z-modal-nested, 340);
+  background: var(--ui-theme-scrim, rgba(15, 23, 42, 0.45));
   animation: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 body:has(.guest-qr-backdrop) .host-header-wrapper,
@@ -48,11 +48,11 @@ body:has(.guest-qr-backdrop) .host-mobile-overlay {
 .guest-share-content { display: flex; flex-direction: column; gap: 16px; }
 .guest-share-link-heading { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--guest-green-hover); }
 .guest-share-link-field { display: flex; align-items: stretch; gap: 8px; }
-.guest-share-link-field input { min-width: 0; flex: 1; min-height: 46px; padding: 10px 12px; border: 1px solid var(--guest-line); border-radius: 10px; font: inherit; font-size: 13px; color: var(--guest-muted); background: var(--guest-subtle); }
-.guest-share-link-field .guest-button { flex-shrink: 0; padding-inline: 16px; border-radius: 10px; font-size: 13px; }
-.guest-share-options { display: flex; flex-wrap: wrap; gap: 9px; }
-.guest-share-options .guest-button { font-size: 13px; padding-inline: 15px; }
-.guest-share-qr-section { display: flex; align-items: center; gap: 24px; margin-top: 6px; padding: 24px 0; border-block: 1px solid var(--guest-line); }
+.guest-share-link-field input { min-width: 0; flex: 1; min-height: var(--ui-input-height, 40px); padding: 7px 11px; border: 1px solid var(--guest-line); border-radius: 9px; font: inherit; font-size: 13px; color: var(--guest-muted); background: var(--guest-subtle); }
+.guest-share-link-field .guest-button { flex-shrink: 0; padding-inline: 14px; border-radius: 9px; font-size: 13px; }
+.guest-share-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.guest-share-options .guest-button { font-size: 13px; padding-inline: 13px; }
+.guest-share-qr-section { display: flex; align-items: center; gap: 18px; margin-top: 4px; padding: 16px 0; border-block: 1px solid var(--guest-line); }
 .guest-share-qr-code { flex-shrink: 0; padding: 13px; border: 1px solid var(--guest-line); border-radius: 12px; background: white; }
 .guest-share-qr-code svg { display: block; }
 .guest-share-qr-details h3 { margin: 0 0 8px; font-size: 15px; font-weight: 600; line-height: 1.65; }

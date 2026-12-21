@@ -1,0 +1,92 @@
+[
+  {
+    "lang": "en",
+    "width": 320,
+    "reports": 10,
+    "duplicatePanel": false,
+    "datesPreserved": true,
+    "keyboardToggle": true,
+    "overflow": false
+  },
+  {
+    "lang": "en",
+    "width": 390,
+    "reports": 10,
+    "duplicatePanel": false,
+    "datesPreserved": true,
+    "keyboardToggle": true,
+    "overflow": false
+  },
+  {
+    "lang": "en",
+    "width": 768,
+    "reports": 10,
+    "duplicatePanel": false,
+    "datesPreserved": true,
+    "keyboardToggle": true,
+    "overflow": false
+  },
+  {
+    "lang": "en",
+    "width": 1024,
+    "reports": 10,
+    "duplicatePanel": false,
+    "datesPreserved": true,
+    "keyboardToggle": true,
+    "overflow": false
+  },
+  {
+    "lang": "en",
+    "width": 1440,
+    "reports": 10,
+    "duplicatePanel": false,
+    "datesPreserved": true,
+    "keyboardToggle": true,
+    "overflow": false
+  },
+  {
+    "lang": "km",
+    "width": 320,
+    "reports": 10,
+    "duplicatePanel": false,
+    "datesPreserved": true,
+    "keyboardToggle": true,
+    "overflow": false
+  },
+  {
+    "lang": "km",
+    "width": 390,
+    "reports": 10,
+    "duplicatePanel": false,
+    "datesPreserved": true,
+    "keyboardToggle": true,
+    "overflow": false
+  },
+  {
+    "lang": "km",
+    "width": 768,
+    "reports": 10,
+    "duplicatePanel": false,
+    "datesPreserved": true,
+    "keyboardToggle": true,
+    "overflow": false
+  },
+  {
+    "lang": "km",
+    "width": 1024,
+    "reports": 10,
+    "duplicatePanel": false,
+    "datesPreserved": true,
+    "keyboardToggle": true,
+    "overflow": false
+  },
+  {
+    "lang": "km",
+    "width": 1440,
+    "reports": 10,
+    "duplicatePanel": false,
+    "datesPreserved": true,
+    "keyboardToggle": true,
+    "overflow": false
+  }
+]

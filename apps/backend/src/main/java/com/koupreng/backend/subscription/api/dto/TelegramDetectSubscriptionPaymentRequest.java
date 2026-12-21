@@ -28,6 +28,7 @@ public class TelegramDetectSubscriptionPaymentRequest {
     private boolean trustedMerchantAlert;
     private java.time.Instant merchantMessageAt;
     @Size(max = 120) private String transactionDateText;
+    @Size(max = 120) private String detectedMerchant;
     @Size(max = 50) private String detectedOrderCode;
 
     @NotNull(message = "Detected amount is required")
@@ -41,7 +42,6 @@ public class TelegramDetectSubscriptionPaymentRequest {
     @Size(max = 120, message = "Payer name is too long")
     private String payerName;
 
-    @NotBlank(message = "Payer account suffix is required")
     @Pattern(regexp = "^[0-9]{3}$", message = "Payer account suffix must be exactly 3 numeric digits")
     private String payerAccountLast3;
 

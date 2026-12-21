@@ -39,6 +39,45 @@
   color: #fef3c7;
 }
 
+.tdy-page-root .tdy-rsvp-hosted .pub-rsvp-live {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+.tdy-page-root .tdy-rsvp-hosted :is(.pub-rsvp-form, .pub-rsvp-done) {
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 1.5rem;
+  padding: 1.5rem;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+  color: #fef3c7;
+}
+
+.tdy-page-root .tdy-rsvp-hosted .pub-wishes-wall {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  color: #fef3c7;
+}
+
+.tdy-page-root .tdy-rsvp-hosted .pub-wish-card {
+  background: rgba(24, 8, 14, 0.88);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  color: #fef3c7;
+}
+
+.tdy-page-root .tdy-rsvp-hosted .pub-wish-card p {
+  color: #fef3c7;
+}
+
+.tdy-page-root .tdy-rsvp-hosted .pub-wish-card span {
+  color: #fcd34d;
+}
+
 body:has(.tdy-page-root),
 .app-container:has(.tdy-page-root) {
   display: flex !important;

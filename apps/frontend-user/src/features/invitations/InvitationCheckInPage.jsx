@@ -375,6 +375,14 @@ export default function InvitationCheckInPage() {
                             value={token}
                             rows="2"
                             onChange={(event) => setToken(event.target.value)}
+                            onKeyDown={(event) => {
+                                if (event.key === "Enter" && !event.shiftKey) {
+                                    event.preventDefault();
+                                    if (canCheckIn && !saving && token.trim()) {
+                                        event.currentTarget.form?.requestSubmit();
+                                    }
+                                }
+                            }}
                             placeholder={uiCopy("បិទភ្ជាប់តំណសំបុត្រអញ្ជើញ ឬលេខកូដ", "Paste /i/slug?token=... or token")}
                             required
                         />
@@ -495,7 +503,7 @@ export default function InvitationCheckInPage() {
                                     const initial = (guest.guestName || "G").charAt(0).toUpperCase();
                                     return (
                                         <tr key={guest.id}>
-                                            <td>
+                                            <td data-label={uiCopy("ភ្ញៀវ", "Guest")}>
                                                 <div className="checkin-guest-cell">
                                                     <div className="checkin-avatar">{initial}</div>
                                                     <div>
@@ -522,13 +530,13 @@ export default function InvitationCheckInPage() {
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td>
+                                            <td data-label={uiCopy("ទំនាក់ទំនង", "Contact")}>
                                                 <div>
                                                     <span style={{ fontWeight: 600, color: "var(--app-ink, #1f2421)" }}>{guest.phone || copy("មិនមានលេខទូរស័ព្ទ", "No phone")}</span>
                                                     {guest.email ? <small style={{ color: "var(--app-muted, #5c4f3d)", display: "block" }}>{guest.email}</small> : null}
                                                 </div>
                                             </td>
-                                            <td>
+                                            <td data-label={uiCopy("ស្ថានភាព", "Status")}>
                                                 {checked ? (
                                                     <span className="checkin-status-badge checked">
                                                         <CheckCircle2 size={13} /> {uiCopy("បានកត់ត្រាវត្តមាន", "Checked in")}
@@ -539,7 +547,7 @@ export default function InvitationCheckInPage() {
                                                     </span>
                                                 )}
                                             </td>
-                                            <td style={{ textAlign: "right" }}>
+                                            <td className="checkin-action-cell" style={{ textAlign: "right" }}>
                                                 <button
                                                     className={`checkin-row-btn inv-secondary-btn ${checked ? "is-checked" : "action-checkin"}`}
                                                     type="button"

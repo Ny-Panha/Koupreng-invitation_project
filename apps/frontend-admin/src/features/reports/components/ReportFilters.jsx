@@ -1,9 +1,18 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { ActionButton } from "../../../shared/ui/AdminUI";
 import { addDays, reportPreset } from "../reportModel";
 import { valueLabel, workspaceText } from "../reportWorkspace";
 import ReportDrawer from "./ReportDrawer";
+import adminService from "../../../shared/api/adminService";
+import { useResource } from "../../../shared/hooks";
+
+const noPlans = async () => [];
+const loadPlans = async () => {
+  const plans = await adminService.packages();
+  if (!Array.isArray(plans)) throw new Error("Invalid plan catalog");
+  return plans.filter((plan) => Number.isSafeInteger(Number(plan.id)) && Number(plan.id) > 0);
+};
 
 const choices = {
   status: ["ACTIVE", "DISABLED", "INACTIVE", "PUBLISHED", "DRAFT", "UNPUBLISHED", "ARCHIVED", "PENDING_PAYMENT", "EXPIRED", "REPLACED", "FAILED", "UNMATCHED", "PENDING_REVIEW", "AMOUNT_MISMATCH", "DUPLICATE", "REJECTED"],
@@ -59,11 +68,23 @@ export default function ReportFilters({
   const [open, setOpen] = useState(false),
     form = useRef(null);
   const text = (key) => workspaceText(key, lang);
+  const supportsPlans = definition.filters.includes("packageId");
+  const { data: plans, loading: plansLoading, error: plansError, reload: retryPlans } = useResource(supportsPlans ? loadPlans : noPlans);
+  const planStatusId = useId();
+  const selectedPlan = params.get("packageId") || "";
+  const planOptions = plans || [];
+  const planName = (id) => {
+    const plan = planOptions.find((item) => String(item.id) === String(id));
+    return plan?.packageName || plan?.code || `${text("plan")} #${id}`;
+  };
+  const planStatus = plansLoading ? text("plansLoading") : plansError ? text("plansError") : !planOptions.length ? text("plansEmpty") : "";
+  const filterName = (key) => key === "packageId" ? text("planType") : text(key);
+  const filterValue = (key) => key === "packageId" ? planName(params.get(key)) : valueLabel(params.get(key), lang);
   const primary = ["source", "status", "paymentStatus"].find((key) =>
     definition.filters.includes(key),
   );
   const advanced = definition.filters.filter(
-    (key) => key !== "search" && key !== primary,
+    (key) => key !== "search" && key !== primary && key !== "packageId",
   );
   const active = definition.filters.filter((key) => params.get(key));
   const dimension =
@@ -161,36 +182,52 @@ export default function ReportFilters({
             </form>
           )}
           {primary && select(primary, true)}
+          {supportsPlans && (
+            <label className="report-plan-filter">
+              {text("planType")}
+              <select
+                name="packageId"
+                aria-label={text("planType")}
+                aria-describedby={planStatus ? planStatusId : undefined}
+                value={selectedPlan}
+                disabled={plansLoading || plansError}
+                onChange={(event) => onQuery({ packageId: event.target.value, page: 0 })}
+              >
+                <option value="">{text("allPlans")}</option>
+                {selectedPlan && !planOptions.some((plan) => String(plan.id) === selectedPlan) && <option value={selectedPlan}>{planName(selectedPlan)}</option>}
+                {planOptions.map((plan) => <option key={plan.id} value={String(plan.id)}>{planName(plan.id)}</option>)}
+              </select>
+            </label>
+          )}
           <ActionButton
             onClick={openFilters}
             className="kr-more-filters"
           >
             <SlidersHorizontal size={15} aria-hidden="true" />
             {text("moreFilters")}
-            {count > 0 && <span className="report-count">{count}</span>}
+            <span className="report-count" aria-hidden={count === 0}>{count}</span>
           </ActionButton>
-          {(active.length > 0 || dimensionChanged) && (
-            <button
-              type="button"
-              className="report-text-button"
-              onClick={onReset}
-            >
-              {text("clearFilters")}
-            </button>
-          )}
         </div>
       </div>
 
-      {(active.length > 0 || dimensionChanged) && (
+      {supportsPlans && planStatus && (
+        <p id={planStatusId} className="report-muted" role={plansError ? "alert" : "status"}>
+          {planStatus}{" "}
+          {plansError && <button type="button" className="report-text-button" onClick={retryPlans}>{text("retry")}</button>}
+        </p>
+      )}
+
+      {(definition.filters.length > 0 || definition.dateDimensions.length > 1) && (
+        <div className="report-filter-summary">
         <div className="report-filter-chips" aria-label={text("clearFilters")}>
           {active.map((key) => (
             <button
               type="button"
               key={key}
               onClick={() => onQuery({ [key]: "", page: 0 })}
-              aria-label={`${text("removeFilter")}: ${text(key)} ${valueLabel(params.get(key), lang)}`}
+              aria-label={`${text("removeFilter")}: ${filterName(key)} ${filterValue(key)}`}
             >
-              {text(key)}: {valueLabel(params.get(key), lang)}
+              {filterName(key)}: {filterValue(key)}
               <X size={13} aria-hidden="true" />
             </button>
           ))}
@@ -203,6 +240,12 @@ export default function ReportFilters({
               <X size={13} aria-hidden="true" />
             </button>
           )}
+        </div>
+        {(active.length > 0 || dimensionChanged) && (
+          <button type="button" className="report-text-button" onClick={onReset}>
+            {text("clearFilters")}
+          </button>
+        )}
         </div>
       )}
       <ReportDrawer

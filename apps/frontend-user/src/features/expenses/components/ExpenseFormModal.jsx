@@ -1,8 +1,8 @@
 import { useUiCopy } from '@/shared/i18n/useUiCopy';
 import {
-    IoAddOutline,
-    IoTrashOutline,
-} from "react-icons/io5";
+    Plus,
+    Trash2,
+} from "lucide-react";
 import { CrudDialog, toast } from "@/shared/ui";
 import { addMoney } from '@/shared/utils/money';
 import { EXPENSE_CATEGORIES, expenseCategoryLabel } from "../expenseCategories";
@@ -176,7 +176,7 @@ export function ExpenseFormModal({
                                             className="exp-add-payment-btn"
                                             onClick={addPaymentRow}
                                         >
-                                            <IoAddOutline aria-hidden="true" />
+                                            <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
                                             {t ? t("addPaymentBtn") : "+ Add"}
                                         </button>
                                     </div>
@@ -222,7 +222,7 @@ export function ExpenseFormModal({
                                                     aria-label={`${t ? t("deleteInstallment") : "Delete installment"} ${idx + 1}`}
                                                     onClick={() => removePaymentRow(idx)}
                                                 >
-                                                    <IoTrashOutline aria-hidden="true" />
+                                                    <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
                                                 </button>
                                             </div>
                                         ))

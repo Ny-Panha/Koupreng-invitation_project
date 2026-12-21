@@ -3,14 +3,14 @@ import { useUiCopy } from "@/shared/i18n/useUiCopy";
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
-  IoPersonAddOutline,
-  IoBriefcaseOutline,
-  IoHomeOutline,
-  IoChevronForwardOutline,
-  IoPeopleOutline,
-  IoShieldCheckmarkOutline,
-  IoCalendarOutline,
-} from "react-icons/io5";
+  Briefcase,
+  Calendar,
+  ChevronRight,
+  Home,
+  ShieldCheck,
+  UserPlus,
+  Users,
+} from "lucide-react";
 
 
 import { Crown } from "lucide-react";
@@ -83,14 +83,14 @@ export default function OrganizationDetailPage() {
         {/* Breadcrumb Navigation */}
         <nav className="k-org-breadcrumb" aria-label={uiCopy("ទីតាំងទំព័រ", "Breadcrumb")}>
           <Link to="/app/events" className="k-org-breadcrumb-link">
-            <IoHomeOutline aria-hidden="true" />
+            <Home size={16} strokeWidth={1.75} aria-hidden="true" />
             <span>{uiCopy("កម្មវិធីរបស់ខ្ញុំ", "My events")}</span>
           </Link>
-          <IoChevronForwardOutline className="k-org-breadcrumb-sep" aria-hidden="true" />
+          <ChevronRight size={15} strokeWidth={1.75} className="k-org-breadcrumb-sep" aria-hidden="true" />
           <Link to="/app/organizations" className="k-org-breadcrumb-link">
             <span>{uiCopy("ក្រុមការងារ", "Teams")}</span>
           </Link>
-          <IoChevronForwardOutline className="k-org-breadcrumb-sep" aria-hidden="true" />
+          <ChevronRight size={15} strokeWidth={1.75} className="k-org-breadcrumb-sep" aria-hidden="true" />
           <span className="k-org-breadcrumb-active">
             {organization?.name || uiCopy("ព័ត៌មានកន្លែងធ្វើការ", "Workspace details")}
           </span>
@@ -118,13 +118,13 @@ export default function OrganizationDetailPage() {
             <header className="k-org-header-banner">
               <div className="k-org-header-info">
                 <div className="k-org-header-tag">
-                  <IoBriefcaseOutline aria-hidden="true" />
+                  <Briefcase size={18} strokeWidth={1.75} aria-hidden="true" />
                   <span>{uiCopy("ព័ត៌មានកន្លែងធ្វើការ", "WORKSPACE DETAILS")}</span>
                 </div>
                 <h1 className="k-org-header-title">
                   {organization.name}
                   <span className="k-org-badge-status">
-                    <IoShieldCheckmarkOutline aria-hidden="true" /> {uiCopy(({ ACTIVE: "កំពុងដំណើរការ", INACTIVE: "អសកម្ម" })[organization.status || "ACTIVE"] || "មិនស្គាល់", organization.status || "ACTIVE")}
+                    <ShieldCheck size={15} strokeWidth={1.75} aria-hidden="true" /> {uiCopy(({ ACTIVE: "កំពុងដំណើរការ", INACTIVE: "អសកម្ម" })[organization.status || "ACTIVE"] || "មិនស្គាល់", organization.status || "ACTIVE")}
                   </span>
                 </h1>
                 <p className="k-org-header-desc">
@@ -139,7 +139,7 @@ export default function OrganizationDetailPage() {
                     className="k-org-btn-create"
                     onClick={() => setInviteModalOpen(true)}
                   >
-                    <IoPersonAddOutline style={{ fontSize: "1.2rem" }} aria-hidden="true" />
+                    <UserPlus size={18} strokeWidth={1.75} aria-hidden="true" />
                     <span>{uiCopy("អញ្ជើញសមាជិក", "Invite member")}</span>
                   </button>
                 )}
@@ -150,7 +150,7 @@ export default function OrganizationDetailPage() {
             <div className="k-org-stats-grid">
               <div className="k-org-stat-card">
                 <div className="k-org-stat-icon">
-                  <IoPeopleOutline aria-hidden="true" />
+                  <Users size={16} strokeWidth={1.75} aria-hidden="true" />
                 </div>
                 <div>
                   <span className="k-org-stat-label">{uiCopy("សមាជិកសរុប", "Total members")}</span>
@@ -160,7 +160,7 @@ export default function OrganizationDetailPage() {
 
               <div className="k-org-stat-card">
                 <div className="k-org-stat-icon">
-                  <IoShieldCheckmarkOutline aria-hidden="true" />
+                  <ShieldCheck size={15} strokeWidth={1.75} aria-hidden="true" />
                 </div>
                 <div>
                   <span className="k-org-stat-label">{uiCopy("សិទ្ធិគ្រប់គ្រងរបស់អ្នក", "Your access")}</span>
@@ -179,7 +179,7 @@ export default function OrganizationDetailPage() {
 
               <div className="k-org-stat-card">
                 <div className="k-org-stat-icon">
-                  <IoCalendarOutline aria-hidden="true" />
+                  <Calendar size={16} strokeWidth={1.75} aria-hidden="true" />
                 </div>
                 <div>
                   <span className="k-org-stat-label">{uiCopy("បង្កើតនៅថ្ងៃ", "Created at")}</span>

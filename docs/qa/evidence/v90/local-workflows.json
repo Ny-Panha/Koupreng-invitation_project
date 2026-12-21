@@ -1,0 +1,95 @@
+[
+  {
+    "label": "User signs in against local MySQL",
+    "status": "PASS"
+  },
+  {
+    "label": "Seeded User encounters the server’s event limit through the wizard",
+    "status": "PASS"
+  },
+  {
+    "label": "User event workspace and command search",
+    "status": "PASS"
+  },
+  {
+    "label": "User adds a guest through the browser",
+    "status": "PASS"
+  },
+  {
+    "label": "User opens Studio",
+    "status": "PASS"
+  },
+  {
+    "label": "User opens Guests",
+    "status": "PASS"
+  },
+  {
+    "label": "User opens RSVP",
+    "status": "PASS"
+  },
+  {
+    "label": "User opens Seating",
+    "status": "PASS"
+  },
+  {
+    "label": "User opens Gifts",
+    "status": "PASS"
+  },
+  {
+    "label": "User opens Budget",
+    "status": "PASS"
+  },
+  {
+    "label": "User mobile preview loads one trusted frame",
+    "status": "FAIL",
+    "reason": "Preview channel timeout for /templates/koupreng-demo-wedding/preview"
+  },
+  {
+    "label": "User sees real activity and opens preferences",
+    "status": "PASS"
+  },
+  {
+    "label": "User token is denied Admin data",
+    "status": "PASS"
+  },
+  {
+    "label": "New User creates and edits an event with a free template",
+    "status": "PASS"
+  },
+  {
+    "label": "Admin signs in against local MySQL and opens action center",
+    "status": "PASS"
+  },
+  {
+    "label": "Admin opens /users",
+    "status": "PASS"
+  },
+  {
+    "label": "Admin opens /invitations",
+    "status": "PASS"
+  },
+  {
+    "label": "Admin opens /payments",
+    "status": "PASS"
+  },
+  {
+    "label": "Admin opens /packages",
+    "status": "PASS"
+  },
+  {
+    "label": "Admin opens /reports",
+    "status": "PASS"
+  },
+  {
+    "label": "Admin opens /system-logs",
+    "status": "PASS"
+  },
+  {
+    "label": "Admin opens /notifications",
+    "status": "PASS"
+  },
+  {
+    "label": "Admin inspects seeded account and opens preferences",
+    "status": "PASS"
+  }
+]

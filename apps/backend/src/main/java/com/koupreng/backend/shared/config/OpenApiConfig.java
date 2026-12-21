@@ -186,7 +186,7 @@ public class OpenApiConfig {
             case "id", "itemId", "rsvpId", "invitationId", "guestId", "tableId",
                     "assignmentId", "organizationId",
                     "memberId", "templateId", "packageId", "userId", "notificationId",
-                    "giftId", "budgetItemId", "eventId" -> 1;
+                    "giftId", "budgetItemId", "eventId", "memoryId", "passId" -> 1;
             case "page" -> 0;
             case "size" -> 20;
             case "lang", "language" -> "km";

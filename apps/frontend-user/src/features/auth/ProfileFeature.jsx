@@ -1,6 +1,6 @@
 import { PageSkeleton } from '@/shared/ui/LoadingState';
 import { useId, useLayoutEffect, useRef, useState, useEffect } from "react";
-import { Crop, Eye, EyeOff } from "lucide-react";
+import { ChevronDown, Crop, Eye, EyeOff } from "lucide-react";
 import ProfilePhotoEditorModal from "./components/ProfilePhotoEditorModal";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useLanguageStore } from "../../stores/useLanguageStore";
@@ -13,6 +13,7 @@ import { useUiCopy } from '../../shared/i18n/useUiCopy';
 import { useT } from '../../shared/i18n/useT';
 import { isAccountPasswordValid } from './accountPasswordPolicy';
 import AccountPasswordGuidance from './components/AccountPasswordGuidance';
+import WorkspacePreferences from '@/shared/preferences/WorkspacePreferences';
 import AccountSettingsLayout from './components/AccountSettingsLayout';
 
 /**
@@ -216,7 +217,7 @@ export default function ProfilePage() {
       ? "បង្ហាញពាក្យសម្ងាត់"
       : "Show password";
 
-  if (loading) return <PageSkeleton label={t("loading")} />;
+  if (loading) return <PageSkeleton layout="profile" label={t("loading")} />;
 
   return (
     <AccountSettingsLayout active="profile"><section className="profile-page" aria-labelledby="profile-heading">
@@ -379,9 +380,7 @@ export default function ProfilePage() {
           aria-controls={`${fieldId}-password-fields`}
         >
           <span>{t("changePassword")}</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
+          <ChevronDown size={18} strokeWidth={2.5} aria-hidden="true" />
         </button>
 
         <div
@@ -495,6 +494,7 @@ export default function ProfilePage() {
           </form>
         </div>
       </div>
+      <WorkspacePreferences />
     </section></AccountSettingsLayout>
   );
 }

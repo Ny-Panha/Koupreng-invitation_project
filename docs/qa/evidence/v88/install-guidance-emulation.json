@@ -1,0 +1,34 @@
+[
+  {
+    "app": "user",
+    "iPhoneBrowserProfile": true,
+    "standaloneSignal": false,
+    "guidanceShown": true,
+    "dismissalPersisted": true,
+    "settingsGuidance": true
+  },
+  {
+    "app": "user",
+    "iPhoneBrowserProfile": true,
+    "standaloneSignal": true,
+    "guidanceShown": false,
+    "dismissalPersisted": null,
+    "settingsGuidance": null
+  },
+  {
+    "app": "admin",
+    "iPhoneBrowserProfile": true,
+    "standaloneSignal": false,
+    "guidanceShown": true,
+    "dismissalPersisted": true,
+    "settingsGuidance": true
+  },
+  {
+    "app": "admin",
+    "iPhoneBrowserProfile": true,
+    "standaloneSignal": true,
+    "guidanceShown": false,
+    "dismissalPersisted": null,
+    "settingsGuidance": null
+  }
+]

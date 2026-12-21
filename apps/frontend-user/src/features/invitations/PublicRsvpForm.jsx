@@ -3,12 +3,14 @@ import { QRCode } from "react-qr-code";
 import { rsvpService } from "@/features/rsvp/api/rsvpApi";
 import { invitationService } from "@/features/invitations/api/invitationApi";
 import { normalizeInvitationLanguage } from "@/shared/i18n/invitationLanguage";
+import WishesScrollViewport from "../templates/shared/v10/WishesScrollViewport";
 
 const initialForm = {
     guestName: "",
     phone: "",
     responseStatus: "ATTENDING",
     attendeeCount: 1,
+    mealPreference: "",
     message: "",
     wishPublicConsent: false,
 };
@@ -31,6 +33,8 @@ const englishLabels = {
     submitting: "Submitting...",
     submit: "Submit RSVP",
     wishes: "Wishes",
+    mealPreference: "Meal / dietary note (optional)",
+    mealPreferencePlaceholder: "E.g. No beef, Vegetarian...",
     blessings: "Blessings from guests",
     guest: "Guest",
     qrPassTitle: "🎫 Check-in QR Pass",
@@ -73,6 +77,8 @@ const khmerLabels = {
     submitting: "កំពុងផ្ញើ...",
     submit: "ផ្ញើ RSVP",
     wishes: "ពាក្យជូនពរ",
+    mealPreference: "ចំណង់ចំណូលចិត្តម្ហូបអាហារ (ជាជម្រើស)",
+    mealPreferencePlaceholder: "ឧ. មិនទទួលទានសាច់គោ ឬម្ហូបបួស...",
     blessings: "ពរជ័យពីភ្ញៀវ",
     guest: "ភ្ញៀវ",
     qrPassTitle: "🎫 ប័ណ្ណស្កេនចូលរួម (QR Pass)",
@@ -140,6 +146,8 @@ function GuestRsvpSession({
     appearance,
     rsvpDeadline,
     maxGuests,
+    mealOptions = [],
+    allowMealPreference = false,
     demo = false,
     onRsvpSuccess,
 }) {
@@ -288,6 +296,7 @@ function GuestRsvpSession({
             const payload = {
                 ...form,
                 attendeeCount: form.responseStatus === "NOT_ATTENDING" ? 0 : countNum,
+                mealPreference: form.mealPreference?.trim() ? form.mealPreference.trim().slice(0, 255) : undefined,
                 wishPublicConsent: Boolean(form.wishPublicConsent && String(form.message || "").trim()),
             };
             const response = inviteToken
@@ -486,7 +495,7 @@ function GuestRsvpSession({
                         <div>
                             <p className="pub-kicker">{labels.kicker}</p>
                             <h2>{labels.title}</h2>
-                            <p style={{ margin: "4px 0 0", fontSize: "0.8rem", color: "#57534e" }}>
+                            <p style={{ margin: "4px 0 0", fontSize: "0.8rem", color: "var(--pub-rsvp-context-color, #57534e)" }}>
                                 {demo ? (language === "kh" ? "សាកល្បងបញ្ជាក់វត្តមាននៅក្នុងគំរូនេះ។" : "Try replying in this demo invitation.") : guestVerified ? labels.personalScope : labels.generalScope}
                                 {formattedDeadline ? ` · ${labels.deadlinePrefix} ${formattedDeadline}` : ""}
                                 {parsedMaxGuests ? ` · ${labels.maxGuestsHint.replace("{max}", String(parsedMaxGuests))}` : ""}
@@ -567,6 +576,26 @@ function GuestRsvpSession({
                             )}
                         </label>}
                     </div>
+                    {(allowMealPreference || (Array.isArray(mealOptions) && mealOptions.length > 0)) && form.responseStatus !== "NOT_ATTENDING" && (
+                        <label>
+                            {labels.mealPreference}
+                            <input
+                                type="text"
+                                maxLength={255}
+                                list={mealOptions.length ? `${countId}-meals` : undefined}
+                                value={form.mealPreference || ""}
+                                onChange={(event) => update("mealPreference", event.target.value)}
+                                placeholder={labels.mealPreferencePlaceholder}
+                            />
+                            {mealOptions.length > 0 && (
+                                <datalist id={`${countId}-meals`}>
+                                    {mealOptions.map((opt, idx) => (
+                                        <option key={`${opt}-${idx}`} value={opt} />
+                                    ))}
+                                </datalist>
+                            )}
+                        </label>
+                    )}
                     <label>
                         {labels.message}
                         <textarea
@@ -612,14 +641,20 @@ function GuestRsvpSession({
                 <div className="pub-wishes-wall">
                     <p className="pub-kicker">{labels.wishes}</p>
                     <h2>{labels.blessings}</h2>
-                    <div className="pub-wishes-list">
-                        {wishes.map((wish) => (
-                            <article className="pub-wish-card" key={wish.id || `${wish.guestName}-${wish.respondedAt}`}>
+                    <WishesScrollViewport
+                        items={wishes}
+                        visibleLimit={4}
+                        as="div"
+                        listClassName="pub-wishes-list"
+                        ariaLabel={labels.blessings}
+                        english={language === "en"}
+                        renderItem={(wish, idx) => (
+                            <article className="pub-wish-card" key={wish.id || `${wish.guestName}-${wish.respondedAt || idx}`}>
                                 <p>{wish.message}</p>
                                 <span>{wish.guestName || labels.guest}</span>
                             </article>
-                        ))}
-                    </div>
+                        )}
+                    />
                 </div>
             )}
         </section>

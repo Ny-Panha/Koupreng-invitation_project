@@ -12,9 +12,9 @@
 #invitation-studio-toolbar .studio-toolbar {
   background: var(--ui-theme-surface, #fffefb);
   border-bottom: 1px solid var(--ui-theme-border, #e0e7e2);
-  min-height: 62px;
-  padding: 6px 16px;
-  gap: 10px;
+  min-height: 52px;
+  padding: 5px 14px;
+  gap: 8px;
 }
 #invitation-studio-toolbar .studio-back {
   background: transparent;
@@ -67,9 +67,10 @@
 }
 .invitation-studio .studio-action,
 .invitation-studio .studio-more summary {
-  border-color: #dce4de;
+  border-color: var(--ui-theme-border, #dce4de);
   border-radius: 10px;
-  background: white;
+  background: var(--ui-theme-surface, white);
+  color: var(--ui-theme-ink, inherit);
   font-weight: 600;
   transition: background-color 0.15s var(--ui-ease-out, ease), border-color 0.15s var(--ui-ease-out, ease), color 0.15s var(--ui-ease-out, ease), transform 0.12s var(--ui-ease-out, ease);
 }
@@ -199,7 +200,7 @@
   padding: 12px 14px;
   border: 1px solid transparent;
   border-radius: 10px;
-  color: #5d6c62;
+  color: var(--ui-theme-muted, #5d6c62);
   font-size: 13.5px;
   font-weight: 500;
   display: flex;
@@ -213,13 +214,13 @@
   transform: scale(0.985);
 }
 .invitation-studio .studio-section-list button:hover {
-  background: #edf3ee;
-  color: #17372d;
+  background: var(--ui-theme-hover, #edf3ee);
+  color: var(--ui-theme-ink, #17372d);
 }
 .invitation-studio .studio-section-list button[aria-current] {
-  background: #e6efe8;
-  color: #1a4b32;
-  box-shadow: inset 2.5px 0 0 #245740;
+  background: var(--ui-theme-action-soft, #e6efe8);
+  color: var(--ui-theme-ink, #1a4b32);
+  box-shadow: inset 2.5px 0 0 var(--ui-theme-gold, #245740);
   font-weight: 650;
 }
 .invitation-studio .pe-lang-sub-banner {
@@ -448,28 +449,28 @@
   gap: 12px;
 }
 .invitation-studio .pe-sim-gate-switcher {
-  background: #e2e9e3;
+  background: var(--ui-theme-subtle, #e2e9e3);
   padding: 3px;
 }
 .invitation-studio .pe-sim-gate-btn {
   border-radius: 7px;
-  color: #4b6150;
+  color: var(--ui-theme-muted, #4b6150);
 }
 .invitation-studio .pe-sim-gate-btn.is-active {
-  background: white;
-  color: #284d37;
+  background: var(--ui-theme-surface, white);
+  color: var(--ui-theme-ink, #284d37);
   box-shadow: 0 1px 4px rgb(25 55 35 / 7%);
 }
 .invitation-studio .studio-preview-tools button {
-  background: #f9fbf8;
-  border-color: #d8e2d9;
-  color: #59705d;
+  background: var(--ui-theme-surface, #f9fbf8);
+  border-color: var(--ui-theme-border, #d8e2d9);
+  color: var(--ui-theme-ink, #59705d);
   border-radius: 8px;
 }
 .invitation-studio .studio-preview-tools button[aria-pressed=true] {
-  background: #2c5940;
-  border-color: #2c5940;
-  color: white;
+  background: var(--ui-theme-action, #2c5940);
+  border-color: var(--ui-theme-action, #2c5940);
+  color: var(--ui-theme-on-action, white);
 }
 .studio-preview-sheet .pe-preview-column {
   background: var(--ui-theme-subtle);
@@ -506,9 +507,6 @@
   min-height: 44px;
 }
 @media (max-width: 1023px) {
-  .invitation-studio .studio-section-list {
-    display: none;
-  }
   .invitation-studio .studio-sections {
     padding: 8px 14px;
     background: var(--ui-theme-subtle, #f5f8f5);
@@ -580,25 +578,6 @@
     border-bottom: 1px solid var(--ui-theme-border);
     padding: 8px 18px;
   }
-  .invitation-studio .studio-section-list {
-    display: none;
-  }
-  .invitation-studio .studio-section-select {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: var(--ui-theme-muted);
-    font-size: 0.875rem;
-  }
-  .invitation-studio .studio-section-select select {
-    min-height: 44px;
-    min-width: 0;
-    padding: 6px 12px;
-    border: 1px solid var(--ui-theme-border);
-    border-radius: 8px;
-    background: var(--ui-theme-surface);
-    color: var(--ui-theme-ink);
-  }
   .invitation-studio .pe-editor-column,
   .invitation-studio .pe-workspace-grid .pe-preview-column {
     height: 100%;
@@ -618,6 +597,47 @@
   .invitation-studio .studio-editing-focus {
     display: inline-flex;
     align-items: center;
+  }
+}
+@media (min-width: 768px) and (max-width: 1119px) {
+  .invitation-studio .studio-section-select {
+    display: none;
+  }
+  .invitation-studio .studio-section-list {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-block: 2px;
+  }
+  .invitation-studio .studio-section-list::-webkit-scrollbar {
+    display: none;
+  }
+  .invitation-studio .studio-section-list p {
+    display: none;
+  }
+  .invitation-studio .studio-section-list button {
+    width: auto;
+    flex: 0 0 auto;
+    white-space: nowrap;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    margin: 0;
+    border: 1px solid var(--ui-theme-border, #dce5de);
+    background: var(--ui-theme-surface, #ffffff);
+    color: var(--ui-theme-ink, #17372d);
+  }
+  .invitation-studio .studio-section-list button[aria-current] {
+    background: var(--ui-theme-action-soft, #eee7d9);
+    border-color: var(--ui-theme-gold, #926c34);
+    box-shadow: none;
+  }
+}
+@media (max-width: 767px) {
+  .invitation-studio .studio-section-list {
+    display: none;
   }
 }
 @media (max-width: 430px) {
@@ -651,6 +671,13 @@
   .invitation-studio .studio-action {
     padding: 6px 8px;
     font-size: 12px;
+  }
+  #invitation-studio-toolbar .studio-toolbar-actions {
+    padding-inline: max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-right, 0px));
+    gap: 6px;
+  }
+  #invitation-studio-toolbar .studio-action--save {
+    padding-inline: 8px;
   }
   .invitation-studio .studio-save-status {
     font-size: 11px;
@@ -710,10 +737,10 @@
 :root[data-color-mode=dark] #invitation-studio-toolbar .studio-template-button { color: var(--app-ink); }
 
 @media (max-width: 767px) {
-  .studio-toolbar-actions[data-keyboard-open=true] {
+  :root[data-keyboard-open=true] .studio-toolbar-actions {
     visibility: visible;
     pointer-events: auto;
-    bottom: var(--studio-keyboard-inset, 0px);
+    bottom: var(--ui-keyboard-offset, 0px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1182,25 +1209,62 @@
 @media (max-width: 600px) {
   :is(#invitation-studio-toolbar, .invitation-studio) .studio-toolbar {
     display: grid;
-    grid-template-columns: 44px 44px minmax(0, 1fr) auto;
-    column-gap: 5px;
+    grid-template-columns: 36px 36px minmax(0, 1fr) auto;
+    column-gap: 4px;
     row-gap: 4px;
+    min-height: 99px;
   }
   :is(#invitation-studio-toolbar, .invitation-studio) .studio-toolbar > .studio-back:first-child { grid-area: 1 / 1; }
   :is(#invitation-studio-toolbar, .invitation-studio) .studio-event-menu { grid-area: 1 / 2; }
   :is(#invitation-studio-toolbar, .invitation-studio) .studio-save-status {
     grid-area: 1 / 3;
     place-self: center start;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: auto;
     max-width: 100%;
+    min-width: 0;
     margin: 0;
-    white-space: normal;
-    line-height: 1.4;
-    font-size: .72rem;
-    padding: 5px 7px;
+    line-height: 1.3;
+    font-size: .6875rem;
+    padding: 3px 7px;
+    border-radius: 999px;
+  }
+  :is(#invitation-studio-toolbar, .invitation-studio) .studio-save-status svg {
+    flex: none;
+  }
+  :is(#invitation-studio-toolbar, .invitation-studio) .studio-save-status-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   :is(#invitation-studio-toolbar, .invitation-studio) .studio-navbar-preferences { grid-area: 1 / 4; }
   :is(#invitation-studio-toolbar, .invitation-studio) .studio-toolbar > .studio-document { grid-area: 2 / 1 / 3 / -1; min-width: 0; }
   :is(#invitation-studio-toolbar, .invitation-studio) .studio-document-copy { width: 100%; justify-content: space-between; }
   :is(#invitation-studio-toolbar, .invitation-studio) .studio-document h1 { white-space: normal; overflow-wrap: anywhere; flex: 1 1 150px; }
   :is(#invitation-studio-toolbar, .invitation-studio) .studio-template-button { min-height: 40px; }
+}
+
+.studio-mobile-preferences { display: none; }
+.studio-section-count, .studio-readiness strong { font-variant-numeric: tabular-nums; color: var(--ui-theme-muted); }
+.studio-readiness { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .5rem; padding: .5rem; font-size: .8125rem; }
+.studio-readiness progress { flex-basis: 100%; height: .35rem; accent-color: var(--ui-theme-action); }
+.studio-follow-target { max-width: 100%; color: var(--ui-theme-muted); font-size: .8125rem; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  :is(#invitation-studio-toolbar, .invitation-studio) .studio-toolbar {
+    min-height: var(--studio-compact-toolbar-min-height, 74px);
+    grid-template-columns: 44px 44px minmax(0, 1fr) minmax(64px, 28%);
+    gap: 4px;
+  }
+  :is(#invitation-studio-toolbar, .invitation-studio) .studio-toolbar > .studio-document { grid-area: 1 / 3; }
+  :is(#invitation-studio-toolbar, .invitation-studio) .studio-document-copy { display: grid; gap: 0; }
+  :is(#invitation-studio-toolbar, .invitation-studio) .studio-document h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :is(#invitation-studio-toolbar, .invitation-studio) .studio-brand { display: none; }
+  :is(#invitation-studio-toolbar, .invitation-studio) .studio-save-status { grid-area: 1 / 4; }
+  :is(#invitation-studio-toolbar, .invitation-studio) .studio-save-status-label { white-space: normal; overflow-wrap: anywhere; }
+  :is(#invitation-studio-toolbar, .invitation-studio) .studio-navbar-preferences { display: none; }
+  .studio-mobile-preferences { display: block; padding-block-end: .25rem; }
+  .studio-readiness progress { display: none; }
 }

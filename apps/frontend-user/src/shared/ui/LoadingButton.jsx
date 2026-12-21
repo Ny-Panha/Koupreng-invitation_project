@@ -5,14 +5,16 @@ export default function LoadingButton({
   isLoading = false,
   disabled = false,
   type = "button",
+  variant,
   className = "",
   onClick,
   ...props
 }) {
+  const variantClass = variant ? `k-loading-btn--${variant}` : "";
   return (
     <button
       type={type}
-      className={`k-loading-btn ${isLoading ? "k-btn-loading" : ""} ${className}`}
+      className={`k-loading-btn ${variantClass} ${isLoading ? "k-btn-loading" : ""} ${className}`.trim()}
       disabled={disabled || isLoading}
       aria-busy={isLoading || undefined}
       onClick={onClick}

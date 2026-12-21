@@ -59,7 +59,7 @@ describe('Phase 12 route, program and authoring refinements', () => {
     render(<LocaleChecklist form={{ title: 'ពិធី', eventType: 'WEDDING' }} locale="en" onCopy={copy} onField={field} />);
     fireEvent.click(screen.getByRole('button', { name: 'Copy Khmer value: Event title' })); expect(copy).toHaveBeenCalledWith('title');
     fireEvent.click(screen.getByRole('button', { name: 'Venue address', exact: true })); expect(field).toHaveBeenCalledWith('venueAddress');
-    expect(translationSection('venueAddress')).toBe('venue'); expect(translationSection('schedule.row.locationEn')).toBe('schedule');
+    expect(translationSection('venueAddress')).toBe('venue'); expect(translationSection('schedule.row.titleEn')).toBe('schedule');
   });
   it('changes a monogram starting style while preserving authored initials', () => {
     const change = vi.fn();

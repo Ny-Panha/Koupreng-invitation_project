@@ -109,6 +109,19 @@ class CreativeTemplateContractTests {
     }
 
     @Test
+    void matchaBorderArtworkIsRestrictedToEntitledMatchaInvitations() {
+        String matcha = VALID.replace("\"components\":[", "\"opening\":{\"style\":\"matcha-silk\"},\"components\":[");
+        String border = "{\"creativeOverrides\":{\"border\":\"floral\"}}";
+        CreativeTemplateContract.validateOverrides(border, matcha, true);
+        assertThatThrownBy(() -> CreativeTemplateContract.validateOverrides(border, VALID, true))
+                .isInstanceOfSatisfying(ApiException.class, error -> assertThat(error.getStatus()).isEqualTo(HttpStatus.FORBIDDEN));
+        assertThatThrownBy(() -> CreativeTemplateContract.validateOverrides(border, matcha, false))
+                .isInstanceOfSatisfying(ApiException.class, error -> assertThat(error.getStatus()).isEqualTo(HttpStatus.FORBIDDEN));
+        assertThatThrownBy(() -> CreativeTemplateContract.validateOverrides(border.replace("floral", "arbitrary"), matcha, true))
+                .isInstanceOf(ApiException.class);
+    }
+
+    @Test
     void validatesMultiStageExperienceFlowAndExtendedOpeningControls() {
         String multiStage = """
                 {
@@ -160,6 +173,23 @@ class CreativeTemplateContractTests {
                     true,
                     (kind, url) -> true
             )).isInstanceOf(ApiException.class);
+        }
+    }
+
+    @Test
+    void closingSectionCannotBeHiddenOrMarkedHideable() {
+        String validClosing = """
+                {"schemaVersion":1,"rendererMode":"creative","theme":{},"components":[
+                  {"id":"closing","type":"CLOSING","props":{"text":"សូមអរគុណ"}}
+                ]}
+                """;
+        CreativeTemplateContract.validate(CreativeTemplateContract.read(validClosing), true, (kind, url) -> false);
+
+        String hiddenStyle = validClosing.replace("\"props\":", "\"style\":{\"hidden\":true},\"props\":");
+        String hostHideable = validClosing.replace("\"props\":", "\"hostCanHide\":true,\"props\":");
+        for (String invalid : java.util.List.of(hiddenStyle, hostHideable)) {
+            assertThatThrownBy(() -> CreativeTemplateContract.validate(CreativeTemplateContract.read(invalid), true, (kind, url) -> false))
+                    .isInstanceOf(ApiException.class);
         }
     }
 }

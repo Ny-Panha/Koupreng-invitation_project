@@ -17,7 +17,7 @@ import { translationSection } from './studio/localeNavigation';
 import { templateCapabilities } from "../templates/registry/templateCapabilities";
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
 import { useEventWorkspace } from "../events/workspace/EventContext";
-import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import WeddingProgramEditor from "./studio/WeddingProgramEditor";
 import SaveTheDateEditor from "./studio/SaveTheDateEditor";
 import { eventPresentationFields } from '../templates/shared/eventPresentation';
@@ -28,17 +28,19 @@ import { legacyProgram, normalizeProgram } from "../templates/shared/program";
 import StudioSections from "./studio/StudioSections";
 import { useStudioSplit } from './studio/useStudioSplit';
 import { STUDIO_SECTION_LABELS, studioTabForSection, resolveStudioSection } from "./studio/studioNavigation";
-import PreWeddingVideoEditor from "./studio/PreWeddingVideoEditor";
 import StudioToolbar from "./studio/StudioToolbar";
 import StudioSharing from "./studio/StudioSharing";
 import PublishReview from "./studio/PublishReview";
-import { publishReadiness } from "./studio/publishReadiness";
+import { findRemainingSampleFields, publishReadiness } from "./studio/publishReadiness";
+import RsvpSettingsEditor from "./studio/RsvpSettingsEditor";
+import WishesSettingsEditor from "./studio/WishesSettingsEditor";
+import SeatingStudioCard from "./studio/SeatingStudioCard";
+import MemoriesStudioCard from "./studio/MemoriesStudioCard";
+import { validateGiftQrFile } from "./studio/qrImageValidator";
 import { createPortal } from "react-dom";
 import StudioAppearance from "./studio/StudioAppearance";
-import InvitationStyleEditor from './studio/InvitationStyleEditor';
-import CinematicIntroEditor from './studio/CinematicIntroEditor';
 import { useStudioPersistence } from "./studio/useStudioPersistence";
-import { studioRecoveryAuthority } from './studio/studioRecovery';
+import { recoveryDownloadValue, studioRecoveryAuthority } from './studio/studioRecovery';
 import { useStudioAuthority } from "./studio/useStudioAuthority";
 import { normalizeStudioImage, replaceMediaReferences, uploadInlineReferences } from "./studio/studioMedia";
 import "./studio/InvitationStudio.css";
@@ -67,6 +69,7 @@ import {
     Zap,
     X,
     RotateCcw,
+    Lock,
 } from "lucide-react";
 
 
@@ -94,10 +97,71 @@ import { BOTANICAL_MUSIC_TRACK_ID, PALACE_MUSIC_TRACK_ID } from "@/shared/data/m
 import { resolveTemplateRenderer } from "../templates/registry/templateRegistry";
 import { creativeTemplateFromInvitation, isPalacePresentation, readCreativeDocument } from "../templates/creative/creativeDocument";
 import { PALACE_OPENING_PHOTO, palaceOpeningPhoto } from "../templates/creative/palaceOpeningPhoto";
-import CreativeAppearance from "./studio/CreativeAppearance";
 import { paymentService } from "../payments/paymentService";
 import "./InvitationPlanEssentialEditor.css";
 
+const PreWeddingVideoEditor = lazy(() => import('./studio/PreWeddingVideoEditor'));
+const EventMenuEditor = lazy(() => import('./studio/EventMenuEditor'));
+const InvitationStyleEditor = lazy(() => import('./studio/InvitationStyleEditor'));
+const CinematicIntroEditor = lazy(() => import('./studio/CinematicIntroEditor'));
+const CreativeAppearance = lazy(() => import('./studio/CreativeAppearance'));
+
+
+function createSectionStore(initial) {
+    let value = initial;
+    const listeners = new Set();
+    return {
+        get: () => value,
+        set: (next) => {
+            const resolved = typeof next === "function" ? next(value) : next;
+            if (resolved === value) return;
+            value = resolved;
+            listeners.forEach((listener) => listener());
+        },
+        subscribe: (listener) => {
+            listeners.add(listener);
+            return () => listeners.delete(listener);
+        },
+    };
+}
+
+function StudioSectionRail({ store, sections, scrollBodyRef, onChange, english, readiness }) {
+    const selected = useSyncExternalStore(store.subscribe, store.get, store.get);
+    const active = resolveStudioSection(selected, sections);
+    useEffect(() => {
+        const container = scrollBodyRef.current;
+        if (!container) return;
+        for (const node of container.querySelectorAll("[data-studio-section]")) {
+            node.classList.toggle("is-active-section", node.dataset.studioSection === active);
+        }
+    }, [active, sections, scrollBodyRef]);
+    return <StudioSections sections={sections} active={active} onChange={onChange} english={english} readiness={readiness} />;
+}
+
+function StudioMobilePreviewSheet({ previewStore, englishUI, eventId, previewData, catalogVersion, followStore, onClose }) {
+    const isOpen = useSyncExternalStore(previewStore.subscribe, previewStore.get, previewStore.get);
+    if (!isOpen) return null;
+    return (
+        <Modal isOpen onClose={onClose} size="full" className="studio-preview-sheet" title={englishUI ? "Invitation preview" : "មើលសំបុត្រអញ្ជើញជាមុន"} closeLabel={englishUI ? "Return to editing" : "ត្រឡប់ទៅកែសម្រួល"}>
+            <div className="pe-mobile-preview-drawer">
+                <div className="pe-mobile-preview-drawer-body">
+                    <LivePhoneSimulator
+                        eventId={eventId}
+                        data={previewData}
+                        catalogVersion={catalogVersion}
+                        followStore={followStore}
+                        deferIframe
+                    />
+                </div>
+            </div>
+        </Modal>
+    );
+}
+
+function StudioInlinePreview({ previewStore, ...previewProps }) {
+    const isOpen = useSyncExternalStore(previewStore.subscribe, previewStore.get, previewStore.get);
+    return isOpen ? null : <LivePhoneSimulator {...previewProps} />;
+}
 
 function CleanGalleryItem({ idx, photo, onUpload, onRemove, onDeleteSlot, canDeleteSlot }) {
   const uiCopy = useUiCopy();
@@ -657,10 +721,14 @@ export default function InvitationForm({ invitation }) {
     });
 
     const initialSection = searchParams.get("section") || searchParams.get("tab") || window.location.hash.slice(1) || (location.state?.createdEvent ? 'invitation' : "eventInfo");
-    const [selectedSection, setSelectedSectionValue] = useState(initialSection);
-    const setSelectedSection = key => {
-        setSelectedSectionValue(key);
-    };
+    const sectionStoreRef = useRef(null);
+    if (!sectionStoreRef.current) sectionStoreRef.current = createSectionStore(initialSection);
+    const setSelectedSectionValue = useCallback(next => {
+        sectionStoreRef.current.set(next);
+    }, []);
+    const setSelectedSection = useCallback(key => {
+        sectionStoreRef.current.set(key);
+    }, []);
     const [shareOpen, setShareOpen] = useState(false);
     const [attemptedPublish, setAttemptedPublish] = useState(false);
     useEffect(() => {
@@ -675,6 +743,13 @@ export default function InvitationForm({ invitation }) {
     const fieldId = useId();
     const [compactPreview, setCompactPreview] = useState(() => !window.matchMedia("(min-width: 960px)").matches);
     const editorRoot = useRef(null), lastEditorField = useRef(null), previewReturn = useRef(null);
+    const scrollBodyRef = useRef(null);
+    const programmaticScrollUntil = useRef(0);
+    const editFollowTimer = useRef(null);
+    const followSeq = useRef(0);
+    const followStoreRef = useRef(null);
+    if (!followStoreRef.current) followStoreRef.current = createSectionStore(null);
+    const reducedMotion = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
     const mediaGeneration = useRef(0);
     useEffect(() => {
         const media = window.matchMedia("(min-width: 960px)");
@@ -710,21 +785,139 @@ export default function InvitationForm({ invitation }) {
         });
     }, [studioCode, creativeVersionId, creativeDocument, creativePremium, backendTemplateId, catalogVersion,
         invitation?.eventType, uiLanguage, creativeAccessKey, grantKey]);
-    const activeSection = resolveStudioSection(selectedSection, flowConfig.sectionOrder);
     const floralTemplate = getTemplateById(form.templateId)?.code === 'khmer-floral-gold';
-    const activeStudioTab = studioTabForSection(activeSection);
-    function editPreviewSection(section) {
-        if (!flowConfig.sectionOrder.includes(section)) return;
+
+    const schedulePreviewFollow = useCallback((section, itemId = null, deliberate = false, immediate = false, fieldKey = null) => {
+        if (!section) return;
+        if (editFollowTimer.current) clearTimeout(editFollowTimer.current);
+        const dispatch = () => {
+            followSeq.current += 1;
+            followStoreRef.current.set({ section, itemId: itemId || null, fieldKey: fieldKey || null, deliberate, seq: followSeq.current });
+        };
+        if (immediate || deliberate) {
+            dispatch();
+        } else {
+            editFollowTimer.current = setTimeout(dispatch, 240);
+        }
+    }, []);
+
+    useEffect(() => () => {
+        if (editFollowTimer.current) clearTimeout(editFollowTimer.current);
+    }, []);
+
+    const scrollToStudioSection = useCallback((section, { deliberate = true, focusControl = false } = {}) => {
         setSelectedSection(section);
+        programmaticScrollUntil.current = Date.now() + (reducedMotion ? 120 : 800);
         requestAnimationFrame(() => {
-            const sectionEl = editorRoot.current?.querySelector(`[data-studio-section="${section}"]`);
-            const control = sectionEl?.querySelector('input:not([type=hidden]), textarea, select, button');
-            if (sectionEl) sectionEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            if (!control) return;
-            window.focus();
-            requestAnimationFrame(() => { if (control.isConnected) control.focus({ preventScroll: true }); });
+            const scope = editorRoot.current?.querySelector(`[data-studio-section="${CSS.escape(section)}"]`);
+            if (scope) {
+                scope.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+                if (focusControl) {
+                    const control = scope.querySelector('input:not([type=hidden]):not([type=checkbox]), textarea, select, button');
+                    if (control) {
+                        window.focus();
+                        requestAnimationFrame(() => { if (control.isConnected) control.focus({ preventScroll: true }); });
+                    }
+                }
+            }
         });
-    }
+        schedulePreviewFollow(section, null, deliberate, true);
+    }, [reducedMotion, schedulePreviewFollow, setSelectedSection]);
+
+    // Continuous-scroll IntersectionObserver + scroll fallback scrollspy
+    useEffect(() => {
+        const container = scrollBodyRef.current;
+        if (!container) return undefined;
+        const nodes = [...container.querySelectorAll("[data-studio-section]")];
+        if (!nodes.length) return undefined;
+        const navigation = editorRoot.current?.querySelector('.studio-sections');
+
+        let scrollDebounce = null;
+        const pickVisibleSection = () => {
+            if (Date.now() < programmaticScrollUntil.current) return;
+            const cRect = container.getBoundingClientRect();
+            const navRect = navigation?.getBoundingClientRect();
+            const overlapsEditor = navRect && navRect.right > cRect.left && navRect.left < cRect.right;
+            const viewTop = Math.max(0, cRect.top, overlapsEditor ? navRect.bottom : 0);
+            const viewBottom = Math.min(window.innerHeight, cRect.bottom);
+            if (viewBottom <= viewTop) return;
+            const probeY = viewTop + Math.min(180, (viewBottom - viewTop) * 0.25);
+            let bestKey = nodes[0]?.dataset.studioSection;
+            let bestDist = Infinity;
+            for (const node of nodes) {
+                const rect = node.getBoundingClientRect();
+                if (rect.height === 0 && rect.width === 0) continue;
+                const dist = rect.top <= probeY && rect.bottom >= probeY
+                    ? 0
+                    : Math.min(Math.abs(rect.top - probeY), Math.abs(rect.bottom - probeY));
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestKey = node.dataset.studioSection;
+                }
+            }
+            if (bestKey) {
+                setSelectedSectionValue((prev) => (prev === bestKey ? prev : bestKey));
+            }
+        };
+
+        let observer;
+        if (typeof IntersectionObserver === "function") {
+            observer = new IntersectionObserver(
+                () => pickVisibleSection(),
+                { root: compactPreview ? null : container, threshold: [0, 0.2, 0.5] }
+            );
+            nodes.forEach((node) => observer.observe(node));
+        }
+
+        const handleScroll = () => {
+            if (Date.now() < programmaticScrollUntil.current) return;
+            if (scrollDebounce) clearTimeout(scrollDebounce);
+            scrollDebounce = setTimeout(pickVisibleSection, 50);
+        };
+        container.addEventListener("scroll", handleScroll, { passive: true });
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        return () => {
+            if (scrollDebounce) clearTimeout(scrollDebounce);
+            observer?.disconnect();
+            container.removeEventListener("scroll", handleScroll);
+            window.removeEventListener("scroll", handleScroll);
+        };
+    }, [flowConfig.sectionOrder, compactPreview, setSelectedSectionValue]);
+
+    const handleEditorActivity = useCallback((event, immediate = false) => {
+        const targetEl = event.target;
+        if (!(targetEl instanceof Element)) return;
+        const sectionEl = targetEl.closest("[data-studio-section]");
+        if (!sectionEl) return;
+        const sectionKey = sectionEl.dataset.studioSection;
+        const itemEl = targetEl.closest("[data-studio-item-id]");
+        const itemId = itemEl?.dataset.studioItemId || null;
+        const fieldEl = targetEl.closest("[data-studio-field]");
+        const fieldKey = fieldEl?.dataset.studioField || targetEl.getAttribute("name") || null;
+        schedulePreviewFollow(sectionKey, itemId, false, immediate, fieldKey);
+    }, [schedulePreviewFollow]);
+
+    const downloadRecoveryDraft = useCallback(() => {
+        const payload = recoveryDownloadValue(form);
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `koupreng-recovery-${invitation?.slug || invitationId || "draft"}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+    }, [form, invitation?.slug, invitationId]);
+
+    const editPreviewSection = useCallback((section) => {
+        if (!flowConfig.sectionOrder.includes(section) && section !== "ticketsQr") return;
+        scrollToStudioSection(section, { deliberate: true, focusControl: true });
+    }, [flowConfig.sectionOrder, scrollToStudioSection]);
+    const handleSectionSelect = useCallback((section) => {
+        lastEditorField.current = null;
+        scrollToStudioSection(section, { deliberate: true });
+    }, [scrollToStudioSection]);
     const [catalogTemplates, setCatalogTemplates] = useState([]);
     const [catalogStatus, setCatalogStatus] = useState("loading");
     const [catalogRetry, setCatalogRetry] = useState(0);
@@ -756,8 +949,9 @@ export default function InvitationForm({ invitation }) {
     const [validationIssues, setValidationIssues] = useState([]);
     const [wordingPreset, setWordingPreset] = useState("formal");
     const [wordingError, setWordingError] = useState("");
+    const [qrValidation, setQrValidation] = useState({});
     const [activeLangTab, setActiveLangTab] = useState(() => form.languageMode === "EN" ? "EN" : "KH");
-    const authoredForm = projectLocale(form, activeLangTab === "EN" ? "en" : "km");
+    const authoredForm = useMemo(() => projectLocale(form, activeLangTab === "EN" ? "en" : "km"), [form, activeLangTab]);
     const englishReadiness = translationReadiness({ ...form, translationCapabilities: flowConfig.features, eventType: invitation?.eventType || "WEDDING" });
     const [isSaving, setIsSaving] = useState(false);
     const [isPublishing, setIsPublishing] = useState(false);
@@ -768,26 +962,29 @@ export default function InvitationForm({ invitation }) {
         (invitation?.accessPasswordRequired || invitation?.hasAccessPassword || Boolean(invitation?.id))
     ));
 
-    const [isMobilePreviewOpen, setIsMobilePreviewOpen] = useState(false);
-    const inlinePreview = !compactPreview && !isMobilePreviewOpen;
-    const previewData = {
+    const previewOpenStoreRef = useRef(null);
+    if (!previewOpenStoreRef.current) previewOpenStoreRef.current = createSectionStore(false);
+    const inlinePreview = !compactPreview;
+    const enabledSections = useMemo(() => studioEnabledSections(form, flowConfig), [form, flowConfig]);
+    const resolvedPreviewMapUrl = previewMapUrl(form.googleMapUrl, authoredForm.venueName);
+    const previewData = useMemo(() => ({
         ...authoredForm,
-        enabledSections: studioEnabledSections(form, flowConfig),
-        googleMapUrl: previewMapUrl(form.googleMapUrl, authoredForm.venueName),
-    };
-    const rememberEditorPosition = () => {
+        enabledSections,
+        googleMapUrl: resolvedPreviewMapUrl,
+    }), [authoredForm, enabledSections, resolvedPreviewMapUrl]);
+    const openPreview = useCallback(() => {
+        if (!editorRoot.current || previewOpenStoreRef.current.get()) return;
+        performance.mark('koupreng:preview-open');
         previewReturn.current = { field: lastEditorField.current, x: window.scrollX, y: window.scrollY,
             containers: [...editorRoot.current.querySelectorAll(".pe-editor-column,.pe-editor-scroll-body")].map(node => ({ node, top: node.scrollTop })) };
-    };
-    const openPreview = () => {
-        if (!previewReturn.current) rememberEditorPosition();
-        setIsMobilePreviewOpen(true);
-    };
+        previewOpenStoreRef.current.set(true);
+    }, []);
     const closePreview = useCallback(() => {
-        setIsMobilePreviewOpen(false);
+        const position = previewReturn.current;
+        previewReturn.current = null;
+        previewOpenStoreRef.current.set(false);
         requestAnimationFrame(() => {
-            const position = previewReturn.current;
-            if (!position) return;
+            if (!position || previewOpenStoreRef.current.get() || !editorRoot.current) return;
             if (position.field?.isConnected) position.field.focus({ preventScroll: true });
             for (const { node, top } of position.containers) if (node.isConnected) node.scrollTo({ top, behavior: 'instant' });
             window.scrollTo({ left: position.x, top: position.y, behavior: 'instant' });
@@ -802,8 +999,9 @@ export default function InvitationForm({ invitation }) {
     const [venueAddressError, setVenueAddressError] = useState("");
     const venueAddressInput = useRef(null);
     useEffect(() => {
-        if (venueAddressError && activeSection === "venue") venueAddressInput.current?.focus();
-    }, [venueAddressError, activeSection]);
+        const currentActive = resolveStudioSection(sectionStoreRef.current.get(), flowConfig.sectionOrder);
+        if (venueAddressError && currentActive === "venue") venueAddressInput.current?.focus();
+    }, [venueAddressError, flowConfig.sectionOrder]);
     const [isLocating, setIsLocating] = useState(false);
     const serverRevision = useRef(invitation?.updatedAt || null);
     const savedBackendId = useRef(invitation?.backendInvitationId || (/^[1-9]\d*$/.test(String(invitationId)) ? invitationId : null));
@@ -1186,11 +1384,10 @@ export default function InvitationForm({ invitation }) {
     };
     // Save action
     const focusValidationIssue = issue => {
-        setSelectedSection(issue.section);
+        scrollToStudioSection(issue.section, { deliberate: true });
         requestAnimationFrame(() => {
             const section = editorRoot.current?.querySelector(`[data-studio-section="${issue.section}"]`);
             const control = [...(section?.querySelectorAll('[name]') || [])].find(node => node.name === issue.field) || section?.querySelector('input,select,textarea');
-            section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             control?.scrollIntoView({ block: 'center' }); control?.focus({ preventScroll: true });
         });
     };
@@ -2056,6 +2253,7 @@ export default function InvitationForm({ invitation }) {
                     <label className="pe-toggle">
                         <input
                             type="checkbox"
+                            aria-label={uiCopy("បង្ហាញស្លាកឈ្មោះមាស ឬឡូហ្គោ", "Show gold mark / logo")}
                             checked={form.showBrandMark !== false}
                             onChange={(e) => update("showBrandMark", e.target.checked)}
                         />
@@ -2120,8 +2318,8 @@ export default function InvitationForm({ invitation }) {
                         ) : (
                             <div className="studio-brand-mark-row">
                                 <img
-                                    src="/invitations/khmer-celestial/koupreng-gold-mark.webp"
-                                    alt="Template Default Logo"
+                                    src="/images/studio/celestial-gold-mark-thumbnail.webp"
+                                    alt={uiCopy("ឡូហ្គោគំរូដើម", "Template logo")}
                                     loading="lazy"
                                     decoding="async"
                                     fetchPriority="low"
@@ -2173,6 +2371,7 @@ export default function InvitationForm({ invitation }) {
                             <label className="pe-toggle">
                                 <input
                                     type="checkbox"
+                                    aria-label={t("hideCoupleCover") || uiCopy("បិទឈ្មោះកូនកំលោះ/កូនក្រមុំ (ក្របខាងលើ)", "Hide couple names on the cover")}
                                     checked={form.hideCoupleNameOnCover}
                                     onChange={(e) => update("hideCoupleNameOnCover", e.target.checked)}
                                 />
@@ -2351,10 +2550,11 @@ export default function InvitationForm({ invitation }) {
     );
 
     const renderCountdownSection = () => <SaveTheDateEditor form={authoredForm} english={englishUI}
+        matcha={flowConfig.matcha}
         supportsOrdering={flowConfig.features.sectionOrdering}
         onChange={patch => setForm(previous => Object.entries(patch).reduce((next, [key, value]) => editLocalizedField(next, activeLangTab === "EN" ? "en" : "km", key, value), previous))} />;
 
-    const renderScheduleSection = () => <WeddingProgramEditor value={form.schedule} programDays={form.programDays} masterDate={form.eventDate}
+    const renderScheduleSection = () => <WeddingProgramEditor value={form.schedule} programDays={form.programDays} masterDate={form.eventDate} matcha={flowConfig.matcha}
         enabled={form.showSchedule !== false} onEnabled={value => update("showSchedule", value)}
         onChange={(schedule, programDays) => setForm(previous => ({ ...previous, schedule, programDays }))} english={englishUI} />;
 
@@ -2556,6 +2756,7 @@ export default function InvitationForm({ invitation }) {
                 <label className="pe-toggle" title={uiCopy("បើក/បិទ ដំណើររឿង", "Toggle love story")} style={{ flexShrink: 0 }}>
                     <input
                         type="checkbox"
+                        aria-label={uiCopy("បង្ហាញដំណើរនៃក្ដីស្រឡាញ់", "Show our love story")}
                         checked={form.showStory !== false}
                         onChange={(e) => update("showStory", e.target.checked)}
                     />
@@ -2740,6 +2941,7 @@ export default function InvitationForm({ invitation }) {
                 <label className="pe-toggle" title={uiCopy("បើក/បិទ ក្រុមអម", "Toggle wedding party")} style={{ flexShrink: 0 }}>
                     <input
                         type="checkbox"
+                        aria-label={flowConfig.labels.partySection || uiCopy("បង្ហាញក្រុមអម", "Show wedding party")}
                         checked={form.showParty !== false}
                         onChange={(e) => update("showParty", e.target.checked)}
                     />
@@ -2839,6 +3041,7 @@ export default function InvitationForm({ invitation }) {
                 <label className="pe-toggle" title={uiCopy("បើក/បិទ សំណួរញឹកញាប់", "Toggle frequently asked questions")} style={{ flexShrink: 0 }}>
                     <input
                         type="checkbox"
+                        aria-label={flowConfig.labels.faqSection || uiCopy("បង្ហាញសំណួរញឹកញាប់", "Show guest notes & FAQ")}
                         checked={form.showFaq !== false}
                         onChange={(e) => update("showFaq", e.target.checked)}
                     />
@@ -2911,46 +3114,108 @@ export default function InvitationForm({ invitation }) {
 
             <div className="pe-grid-2">
                 {/* Dollar QR */}
-                <StudioUploadField
-                    label={t("qrDollar") || uiCopy("កូដចងដៃជាប្រាក់ដុល្លារ ($)", "USD gift QR ($)")}
-                    icon={QrCode}
-                    image={form.khqrDollar?.qrUrl}
-                    onUpload={(e) =>
-                        handleFileUpload(e, (url) =>
-                            update("khqrDollar", { ...form.khqrDollar, qrUrl: url })
-                        )
-                    }
-                    onRemove={() => update("khqrDollar", { ...form.khqrDollar, qrUrl: "" })}
-                    inputRef={qrDollarInputRef}
-                    hint="រូបភាព QR កូដប្រាក់ដុល្លារ ($)"
-                />
+                <div>
+                    <StudioUploadField
+                        label={t("qrDollar") || uiCopy("កូដចងដៃជាប្រាក់ដុល្លារ ($)", "USD gift QR ($)")}
+                        icon={QrCode}
+                        image={form.khqrDollar?.qrUrl}
+                        onUpload={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                                validateGiftQrFile(file).then((res) => {
+                                    if (res && !res.skipped) setQrValidation((prev) => ({ ...prev, usd: res }));
+                                });
+                            }
+                            handleFileUpload(e, (url) =>
+                                update("khqrDollar", { ...form.khqrDollar, qrUrl: url, isDemo: false })
+                            );
+                        }}
+                        onRemove={() => {
+                            setQrValidation((prev) => ({ ...prev, usd: null }));
+                            update("khqrDollar", { ...form.khqrDollar, qrUrl: "", isDemo: false });
+                        }}
+                        inputRef={qrDollarInputRef}
+                        hint="រូបភាព QR កូដប្រាក់ដុល្លារ ($)"
+                    />
+                    {qrValidation.usd && !qrValidation.usd.skipped && (
+                        <p className={`studio-qr-validation ${qrValidation.usd.ok ? 'is-ok' : 'is-warn'}`} role="status">
+                            {qrValidation.usd.ok ? uiCopy(qrValidation.usd.infoKm, qrValidation.usd.infoEn) : uiCopy(qrValidation.usd.warningKm, qrValidation.usd.warningEn)}
+                        </p>
+                    )}
+                    <div className="pe-form-group" style={{ marginTop: 8 }}>
+                        <label className="pe-label">
+                            {uiCopy("ឈ្មោះធនាគារ និងឈ្មោះគណនី ($)", "Bank & Account Holder (USD)")}
+                            <input
+                                type="text"
+                                className="pe-input"
+                                value={form.khqrDollar?.bankName || ""}
+                                placeholder="e.g. ABA Bank · SOK DARA"
+                                onChange={(e) => update("khqrDollar", { ...form.khqrDollar, bankName: e.target.value, isDemo: false })}
+                            />
+                        </label>
+                    </div>
+                </div>
 
                 {/* Riel QR */}
-                <StudioUploadField
-                    label={t("qrRiel") || uiCopy("កូដចងដៃជាប្រាក់រៀល (៛)", "KHR gift QR")}
-                    icon={QrCode}
-                    image={form.khqrRiel?.qrUrl}
-                    onUpload={(e) =>
-                        handleFileUpload(e, (url) =>
-                            update("khqrRiel", { ...form.khqrRiel, qrUrl: url })
-                        )
-                    }
-                    onRemove={() => update("khqrRiel", { ...form.khqrRiel, qrUrl: "" })}
-                    inputRef={qrRielInputRef}
-                    hint="រូបភាព QR កូដប្រាក់រៀល (៛)"
-                />
+                <div>
+                    <StudioUploadField
+                        label={t("qrRiel") || uiCopy("កូដចងដៃជាប្រាក់រៀល (៛)", "KHR gift QR")}
+                        icon={QrCode}
+                        image={form.khqrRiel?.qrUrl}
+                        onUpload={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                                validateGiftQrFile(file).then((res) => {
+                                    if (res && !res.skipped) setQrValidation((prev) => ({ ...prev, khr: res }));
+                                });
+                            }
+                            handleFileUpload(e, (url) =>
+                                update("khqrRiel", { ...form.khqrRiel, qrUrl: url, isDemo: false })
+                            );
+                        }}
+                        onRemove={() => {
+                            setQrValidation((prev) => ({ ...prev, khr: null }));
+                            update("khqrRiel", { ...form.khqrRiel, qrUrl: "", isDemo: false });
+                        }}
+                        inputRef={qrRielInputRef}
+                        hint="រូបភាព QR កូដប្រាក់រៀល (៛)"
+                    />
+                    {qrValidation.khr && !qrValidation.khr.skipped && (
+                        <p className={`studio-qr-validation ${qrValidation.khr.ok ? 'is-ok' : 'is-warn'}`} role="status">
+                            {qrValidation.khr.ok ? uiCopy(qrValidation.khr.infoKm, qrValidation.khr.infoEn) : uiCopy(qrValidation.khr.warningKm, qrValidation.khr.warningEn)}
+                        </p>
+                    )}
+                    <div className="pe-form-group" style={{ marginTop: 8 }}>
+                        <label className="pe-label">
+                            {uiCopy("ឈ្មោះធនាគារ និងឈ្មោះគណនី (៛)", "Bank & Account Holder (KHR)")}
+                            <input
+                                type="text"
+                                className="pe-input"
+                                value={form.khqrRiel?.bankName || ""}
+                                placeholder="e.g. ACLEDA Bank · SOK DARA"
+                                onChange={(e) => update("khqrRiel", { ...form.khqrRiel, bankName: e.target.value, isDemo: false })}
+                            />
+                        </label>
+                    </div>
+                </div>
             </div>
         </div>
     );
 
     const renderClosingSection = () => (
         <div className="pe-section-card" key="closing">
-            <h4 className="pe-section-heading">
-                <span className="pe-sec-icon-badge">
-                    <Gift size={17} />
+            <div className="studio-flat-group-head" style={{ marginBottom: 10 }}>
+                <h4 className="pe-section-heading" style={{ margin: 0 }}>
+                    <span className="pe-sec-icon-badge">
+                        <Gift size={17} />
+                    </span>
+                    <span>{flowConfig.labels.closingSection || t("secThankYou") || uiCopy("សារថ្លែងអំណរគុណ", "Thank-you message")}</span>
+                </h4>
+                <span className="studio-locked-badge">
+                    <Lock size={12} aria-hidden="true" />
+                    <span>{uiCopy("ផ្នែកបញ្ចប់ — មិនអាចលុបបាន", "Final Closing Section — Required")}</span>
                 </span>
-                <span>{flowConfig.labels.closingSection || t("secThankYou") || uiCopy("សារថ្លែងអំណរគុណ", "Thank-you message")}</span>
-            </h4>
+            </div>
 
             <div className="pe-form-group">
                 <label className="pe-label">
@@ -3008,6 +3273,51 @@ export default function InvitationForm({ invitation }) {
                     onChange={(e) => update("apologyText", e.target.value)}
                     placeholder={uiCopy("យើងខ្ញុំសូមអភ័យទោសក្នុងករណីពុំបានជូនសំបុត្រអញ្ជើញដោយផ្ទាល់...", "Please accept our apologies if we could not deliver your invitation in person...")}
                 />
+            </div>
+
+            <div className="studio-divider-dashed" />
+
+            <div className="pe-grid-2">
+                <label className="pe-label">
+                    Telegram URL
+                    <input
+                        type="url"
+                        className="pe-input"
+                        placeholder="https://t.me/..."
+                        value={form.contact?.telegram || ""}
+                        onChange={(e) => update("contact", { ...(form.contact || {}), telegram: e.target.value })}
+                    />
+                </label>
+                <label className="pe-label">
+                    TikTok URL
+                    <input
+                        type="url"
+                        className="pe-input"
+                        placeholder="https://tiktok.com/@..."
+                        value={form.contact?.tiktok || ""}
+                        onChange={(e) => update("contact", { ...(form.contact || {}), tiktok: e.target.value })}
+                    />
+                </label>
+                <label className="pe-label">
+                    Facebook URL
+                    <input
+                        type="url"
+                        className="pe-input"
+                        placeholder="https://facebook.com/..."
+                        value={form.contact?.facebook || ""}
+                        onChange={(e) => update("contact", { ...(form.contact || {}), facebook: e.target.value })}
+                    />
+                </label>
+                <label className="pe-label">
+                    Instagram URL
+                    <input
+                        type="url"
+                        className="pe-input"
+                        placeholder="https://instagram.com/..."
+                        value={form.contact?.instagram || ""}
+                        onChange={(e) => update("contact", { ...(form.contact || {}), instagram: e.target.value })}
+                    />
+                </label>
             </div>
         </div>
     );
@@ -3091,6 +3401,12 @@ export default function InvitationForm({ invitation }) {
         </div>
     );
 
+    const renderOptionalTool = (tool) => (
+        <Suspense fallback={<p role="status">{uiCopy('កំពុងផ្ទុកឧបករណ៍កែសម្រួល…', 'Loading editing tools…')}</p>}>
+            {tool}
+        </Suspense>
+    );
+
     const sectionRenderers = {
         palaceNames: () => <fieldset className="pe-section-card">
             <legend>{uiCopy("ឈ្មោះខ្លីសម្រាប់ផ្ទាំងបើក", "Short names for the opening")}</legend>
@@ -3104,16 +3420,16 @@ export default function InvitationForm({ invitation }) {
                     onChange={event => update("invitationStyleV1", { ...form.invitationStyleV1, version: 1, [key]: event.target.value })} />
             </label>)}
         </fieldset>,
-        invitationStyles: () => <InvitationStyleEditor form={form} update={update} capabilities={flowConfig.features} english={englishUI} eventId={invitation?.backendInvitationId || invitationId} />,
-        cinematicIntro: () => <CinematicIntroEditor value={form.cinematicIntro} photos={form.photos} english={englishUI} onChange={change => setForm(previous => ({ ...previous, cinematicIntro: change(previous.cinematicIntro) }))} />,
+        invitationStyles: () => renderOptionalTool(<InvitationStyleEditor form={form} update={update} capabilities={flowConfig.features} english={englishUI} eventId={invitation?.backendInvitationId || invitationId} />),
+        cinematicIntro: () => renderOptionalTool(<CinematicIntroEditor royalGarden={(form.templateCode || form.templateId) === 'royal-garden-cinematic'} value={form.cinematicIntro} photos={form.photos} english={englishUI} onChange={change => setForm(previous => ({ ...previous, cinematicIntro: change(previous.cinematicIntro) }))} />),
         eventInfo: renderEventInfoSection,
         music: renderMusicSection,
-        preWeddingVideo: () => <PreWeddingVideoEditor eventId={invitation?.backendInvitationId || invitationId} value={form.preWeddingVideo} onChange={value => update("preWeddingVideo", value)} english={englishUI}
+        preWeddingVideo: () => renderOptionalTool(<PreWeddingVideoEditor eventId={invitation?.backendInvitationId || invitationId} value={form.preWeddingVideo} onChange={value => update("preWeddingVideo", value)} english={englishUI}
             presentation={templateCapabilities(getTemplateById(form.templateId) || {}).cinematicIntro ? form.informationScene?.video || {} : undefined}
-            onPresentationChange={video => update('informationScene', { ...form.informationScene, video })} />,
+            onPresentationChange={video => update('informationScene', { ...form.informationScene, video })} />),
         appearance: () => flowConfig.creativeDocument
-            ? <CreativeAppearance document={flowConfig.creativeDocument} value={form.creativeOverrides ?? {}}
-                onChange={value => update("creativeOverrides", value)} english={englishUI} />
+            ? renderOptionalTool(<CreativeAppearance document={flowConfig.creativeDocument} value={form.creativeOverrides ?? {}}
+                onChange={value => update("creativeOverrides", value)} english={englishUI} />)
             : <StudioAppearance form={form} update={update}
             supportsPalette={templateCapabilities(getTemplateById(form.templateId) || { id: form.templateId }).appearance} />,
         cover: renderCoverSection,
@@ -3129,6 +3445,50 @@ export default function InvitationForm({ invitation }) {
         party: renderPartySection,
         faq: renderFaqSection,
         khqr: renderKhqrSection,
+        menu: () => renderOptionalTool(<EventMenuEditor invitationId={invitation?.backendInvitationId || invitationId} wedding={(invitation?.eventType || form.eventType || "WEDDING") === "WEDDING"} value={form.eventMenuV1} onChange={v => update("eventMenuV1", v)} english={englishUI} />),
+        rsvpSettings: () => renderOptionalTool(
+            <RsvpSettingsEditor
+                value={form.rsvpConfig}
+                onChange={v => update("rsvpConfig", v)}
+                enabled={form.studioSectionVisibility?.rsvp !== false}
+                onEnabled={checked => update("studioSectionVisibility", { ...(form.studioSectionVisibility || {}), rsvp: checked })}
+                english={englishUI}
+            />
+        ),
+        wishes: () => renderOptionalTool(
+            <WishesSettingsEditor
+                value={form.wishesConfig}
+                onChange={v => update("wishesConfig", v)}
+                enabled={form.studioSectionVisibility?.wishes !== false}
+                onEnabled={checked => update("studioSectionVisibility", { ...(form.studioSectionVisibility || {}), wishes: checked })}
+                eventId={invitation?.backendInvitationId || invitationId}
+                english={englishUI}
+            />
+        ),
+        seating: () => renderOptionalTool(
+            <>
+            {flowConfig.matcha && <label className="pe-label">
+                <input type="checkbox" checked={form.studioSectionVisibility?.ticket !== false}
+                    onChange={event => update("studioSectionVisibility", { ...form.studioSectionVisibility, ticket: event.target.checked })} />
+                {uiCopy("បង្ហាញកាតឌីជីថលសម្រាប់ភ្ញៀវដែលមានសិទ្ធិ", "Show the digital ticket to eligible guests")}
+            </label>}
+            <SeatingStudioCard
+                eventId={invitation?.backendInvitationId || invitationId}
+                slug={invitation?.slug}
+                welcomeToken={invitation?.welcomeToken}
+                templateCode={form.templateCode || form.templateId}
+                english={englishUI}
+            />
+            </>
+        ),
+        memories: () => renderOptionalTool(
+            <MemoriesStudioCard
+                eventId={invitation?.backendInvitationId || invitationId}
+                enabled={form.studioSectionVisibility?.memories === true}
+                onEnabled={checked => update("studioSectionVisibility", { ...(form.studioSectionVisibility || {}), memories: checked })}
+                english={englishUI}
+            />
+        ),
         closing: renderClosingSection,
         languageMode: renderLanguageModeSection,
     };
@@ -3143,8 +3503,6 @@ export default function InvitationForm({ invitation }) {
     return (
         <div ref={editorRoot} className="pe-editor-root invitation-studio" role="main" onFocusCapture={event => {
             if (event.target.closest(".pe-editor-column") && event.target.matches("input,textarea,select,button")) lastEditorField.current = event.target;
-        }} onBlurCapture={event => {
-            if (event.target === lastEditorField.current) rememberEditorPosition();
         }}>
 
             {(() => {
@@ -3153,18 +3511,18 @@ export default function InvitationForm({ invitation }) {
                 const toolbar = <StudioToolbar canEdit={canEdit} title={authoredForm.title} templateName={flowConfig.mode ? `${selectedName} · ${modeLabel}` : selectedName}
                     english={englishUI} studio={studio} saving={isSaving} publishing={isPublishing} published={published}
                     canPublish={canPublish}
-                    onTemplate={() => setIsTemplateModalOpen(true)} onPreview={openPreview} previewOpen={isMobilePreviewOpen} onPublish={reviewPublication} onShare={() => setShareOpen(true)}
+                    onTemplate={() => setIsTemplateModalOpen(true)} onPreview={openPreview} previewStore={previewOpenStoreRef.current} onPublish={reviewPublication} onShare={() => setShareOpen(true)}
                     onBack={() => navigate(params.eventId ? `/app/events/${params.eventId}` : invitationId ? `/app/events/${invitationId}` : "/app/events")} />;
                 const mount = params.eventId && document.getElementById("invitation-studio-toolbar");
                 return mount ? createPortal(toolbar, mount) : toolbar;
             })()}
             {location.state?.createdEvent && studio.version === 0 && <p className="workspace-notice" role="status">{uiCopy("បានបង្កើតកម្មវិធី។ រក្សាទុកជាពង្រាងឯកជន។", "Event created. Private draft saved.")}</p>}
-            {studio.error && <div className="studio-save-error" role="alert"><span>{studio.error}</span>{studio.failure?.status === 403 && <button type="button" onClick={() => feedback.explain(studio.failure, { event: workspace, permission: "MANAGE_INVITATION" })}>{uiCopy('\u1796\u17b7\u1793\u17b7\u178f\u17d2\u1799\u179f\u17b7\u1791\u17d2\u1792\u17b7', 'Review access')}</button>}{!["conflict", "expired", "denied"].includes(studio.phase) && <button type="button" onClick={() => studio.save({ deliberate: true })} disabled={isSaving || !canEdit}>{uiCopy("រក្សាទុកម្ដងទៀត", "Retry save")}</button>}{["conflict", "expired"].includes(studio.phase) && <button type="button" onClick={() => window.location.reload()}>{uiCopy("ផ្ទុកទំព័រឡើងវិញ", "Reload page")}</button>}</div>}
+            {studio.error && <div className="studio-save-error" role="alert"><span>{studio.error}</span>{studio.failure?.status === 403 && <button type="button" onClick={() => feedback.explain(studio.failure, { event: workspace, permission: "MANAGE_INVITATION" })}>{uiCopy('\u1796\u17b7\u1793\u17b7\u178f\u17d2\u1799\u179f\u17b7\u1791\u17d2\u1792\u17b7', 'Review access')}</button>}{!["conflict", "expired", "denied"].includes(studio.phase) && <button type="button" onClick={() => studio.save({ deliberate: true })} disabled={isSaving || !canEdit}>{uiCopy("រក្សាទុកម្ដងទៀត", "Retry save")}</button>}{["conflict", "expired"].includes(studio.phase) && <button type="button" onClick={() => window.location.reload()}>{uiCopy("ផ្ទុកទំព័រឡើងវិញ", "Reload page")}</button>}{["conflict", "expired", "denied"].includes(studio.phase) && <button type="button" onClick={downloadRecoveryDraft}>{uiCopy("ទាញយកពង្រាងមិនទាន់រក្សាទុក", "Download unsaved draft")}</button>}</div>}
             {shareOpen && published && <StudioSharing open onClose={() => setShareOpen(false)} english={englishUI}
                 visibility={studio.savedValue?.visibility || invitation?.visibility} publishedUrl={publishedUrl} canPublish={canPublish}
                 saving={isSaving || isPublishing} unpublishing={isUnpublishing}
                 onPublish={reviewPublication} onUnpublish={unpublishInvitation} />}
-            <PublishReview open={publishReviewOpen} onClose={() => setPublishReviewOpen(false)} onConfirm={published ? updatePublishedAccess : publishInvitation} onCheck={checkPublication} english={englishUI} publishing={isPublishing} error={publishError} visibility={form.visibility} onVisibilityChange={nextVis => { setPublishError(""); setForm(prev => ({ ...prev, visibility: nextVis, accessPassword: nextVis === "PASSWORD_PROTECTED" ? prev.accessPassword : "" })); }} accessPassword={form.accessPassword} onPasswordChange={nextPass => { setPublishError(""); setForm(prev => ({ ...prev, accessPassword: nextPass })); }} hasSavedPassword={hasSavedPassword} previewUrl={publishedUrl || (invitation?.slug ? new URL(`/i/${encodeURIComponent(invitation.slug)}`, window.location.origin).href : "")} published={published} />
+            <PublishReview open={publishReviewOpen} onClose={() => setPublishReviewOpen(false)} onConfirm={published ? updatePublishedAccess : publishInvitation} onCheck={checkPublication} english={englishUI} publishing={isPublishing} error={publishError} visibility={form.visibility} onVisibilityChange={nextVis => { setPublishError(""); setForm(prev => ({ ...prev, visibility: nextVis, accessPassword: nextVis === "PASSWORD_PROTECTED" ? prev.accessPassword : "" })); }} accessPassword={form.accessPassword} onPasswordChange={nextPass => { setPublishError(""); setForm(prev => ({ ...prev, accessPassword: nextPass })); }} hasSavedPassword={hasSavedPassword} previewUrl={publishedUrl || (invitation?.slug ? new URL(`/i/${encodeURIComponent(invitation.slug)}`, window.location.origin).href : "")} published={published} demoWarnings={findRemainingSampleFields(form, invitation?.eventType || "WEDDING")} />
             {studio.recovery && <aside className="studio-recovery-banner" role="status">
                 <div><strong>{uiCopy('មានពង្រាងដែលអាចស្ដារឡើងវិញ', 'An unfinished draft is available')}</strong><p>{studio.recovery.compatible ? uiCopy('ពង្រាងក្នុងផ្ទាំងនេះមិនទាន់បានរក្សាទុកលើម៉ាស៊ីនមេទេ។ រូបថតបណ្ដោះអាសន្ន និងពាក្យសម្ងាត់មិនត្រូវបានរក្សាទុកទេ។', 'This tab has changes that have not reached the server. Temporary images and passwords are excluded.') : uiCopy('កំណែម៉ាស៊ីនមេបានផ្លាស់ប្ដូរ។ សូមពិនិត្យកំណែថ្មីមុនកែប្រែ។', 'The server version has changed. Review the latest saved version before editing.')}</p></div>
                 {studio.recovery.compatible && <button type="button" className="workspace-button primary" disabled={!canEdit || isSaving} onClick={studio.restoreRecovery}>{uiCopy('ស្ដារពង្រាង', 'Restore draft')}</button>}
@@ -3172,8 +3530,8 @@ export default function InvitationForm({ invitation }) {
             </aside>}
             {/* The controls and preview continue to use the original template engine. */}
             <div className="pe-workspace-grid" ref={workspaceGrid} data-has-preview={inlinePreview}>
-                <StudioSections sections={flowConfig.sectionOrder} active={activeSection}
-                    onChange={section => { lastEditorField.current = null; previewReturn.current = null; setSelectedSection(section); }} english={englishUI} />
+                <StudioSectionRail store={sectionStoreRef.current} sections={flowConfig.sectionOrder}
+                    scrollBodyRef={scrollBodyRef} onChange={handleSectionSelect} english={englishUI} readiness={readiness} />
                 {/* CENTER COLUMN: Existing template controls */}
                 <div className="pe-editor-column">
 
@@ -3223,9 +3581,8 @@ export default function InvitationForm({ invitation }) {
                         {activeLangTab === 'EN' && <button type="button" onClick={() => setForm(previous => { let next = previous; for (const key of ['groomName', 'brideName', 'hostName', 'partnerName']) next = editLocalizedField(next, 'en', key, localeContent(previous).km[key] || ''); return next; })}>{uiCopy('ចម្លងឈ្មោះពីភាសាខ្មែរ', 'Copy names from Khmer')}</button>}
                         <LocaleChecklist form={{ ...form, eventType: invitation?.eventType || 'WEDDING', translationCapabilities: flowConfig.features }} locale={activeLangTab === 'EN' ? 'en' : 'km'} english={englishUI}
                           onCopy={key => setForm(previous => editLocalizedField(previous, 'en', key, localeContent(previous).km[key] || ''))}
-                          onField={key => { const section = translationSection(key); setSelectedSection(section); requestAnimationFrame(() => {
+                          onField={key => { const section = translationSection(key); scrollToStudioSection(section, { deliberate: true }); requestAnimationFrame(() => {
                             const scope = editorRoot.current?.querySelector(`[data-studio-section="${section}"]`);
-                            scope?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                             scope?.querySelectorAll('details').forEach(node => { node.open = true; });
                             if (key.startsWith('map.') && key.endsWith('.label')) scope?.querySelector(`[data-map-layer="${CSS.escape(key.slice(4, -6))}"]`)?.click();
                             const escaped = CSS.escape(key);
@@ -3234,16 +3591,21 @@ export default function InvitationForm({ invitation }) {
                         </fieldset></details>
                     </div>
 
-                    <div className="pe-editor-scroll-body">
-                        {!canEdit && <div className="workspace-notice" role="alert"><p>{uiCopy('សិទ្ធិបានផ្លាស់ប្ដូរ ឬមិនអាចផ្ទៀងផ្ទាត់បាន។ ការកែប្រែនៅទីនេះ ប៉ុន្តែមិនអាចរក្សាទុក ឬផ្សព្វផ្សាយបានទេ។','Access changed or could not be verified. Your edits remain here; saving and publishing are disabled.')}</p><button type="button" className="workspace-button" onClick={() => window.dispatchEvent(new Event('koupreng:access-refresh'))}>{uiCopy('ពិនិត្យសិទ្ធិម្ដងទៀត','Recheck access')}</button></div>}
+                    <div
+                        className="pe-editor-scroll-body"
+                        ref={scrollBodyRef}
+                        onFocusCapture={e => handleEditorActivity(e, true)}
+                        onInputCapture={e => handleEditorActivity(e, false)}
+                        onChangeCapture={e => handleEditorActivity(e, false)}
+                    >
+                        {!canEdit && <div className="workspace-notice" role="alert"><p>{uiCopy('សិទ្ធិបានផ្លាស់ប្ដូរ ឬមិនអាចផ្ទៀងផ្ទាត់បាន។ ការកែប្រែនៅទីនេះ ប៉ុន្តែមិនអាចរក្សាទុក ឬផ្សព្វផ្សាយបានទេ។','Access changed or could not be verified. Your edits remain here; saving and publishing are disabled.')}</p><div className="workspace-actions"><button type="button" className="workspace-button" onClick={() => window.dispatchEvent(new Event('koupreng:access-refresh'))}>{uiCopy('ពិនិត្យសិទ្ធិម្ដងទៀត','Recheck access')}</button><button type="button" className="workspace-button" onClick={downloadRecoveryDraft}>{uiCopy('ទាញយកពង្រាងសង្គ្រោះ','Download recovery draft')}</button></div></div>}
                         <fieldset className="studio-editable-fields" aria-label={uiCopy('វាលសំបុត្រអញ្ជើញ','Invitation fields')} disabled={!canEdit}>
                         <StudioValidationSummary issues={validationIssues} onField={focusValidationIssue} english={englishUI} />
                         {flowConfig.sectionOrder.map((sectionKey) => {
                             if (!sectionRenderers[sectionKey]) return null;
-                            const visible = activeStudioTab.sections.includes(sectionKey);
                             const sectionLabel = STUDIO_SECTION_LABELS[sectionKey]?.[englishUI ? 1 : 0] || sectionKey;
                             const isHiddenFromGuests = ["story", "party", "faq", "dressCode", "countdown", "schedule", "gallery"].includes(sectionKey) && previewData.enabledSections[sectionKey] === false;
-                            return <section key={sectionKey} data-studio-section={sectionKey} className="studio-flat-group" hidden={!visible} aria-label={sectionLabel}>
+                            return <section key={sectionKey} data-studio-section={sectionKey} data-studio-group-tab={studioTabForSection(sectionKey).id} className="studio-flat-group" aria-label={sectionLabel}>
                                 <header className="studio-flat-group-head">
                                     <h2 className="studio-flat-group-title">{sectionLabel}</h2>
                                     {isHiddenFromGuests && <span className="studio-status">{uiCopy("លាក់ពីភ្ញៀវ", "Hidden from guests")}</span>}
@@ -3253,13 +3615,18 @@ export default function InvitationForm({ invitation }) {
                                 </div>
                             </section>;
                         })}
-                        <section hidden={activeSection !== "ticketsQr"} className="studio-ticket-entry">
-                            <FeatureAccessCard feature="QR_INVITATIONS" permission="MANAGE_INVITATION" ownerOnly />
-                            <h3>{uiCopy("រចនាកាត និង QR ភ្ញៀវ", "Ticket design & guest QR")}</h3>
-                            <button type="button" className="workspace-button primary" disabled={!workspace?.isOwner || isSaving} onClick={() => openEventTool("tickets/design")}>{uiCopy("រក្សាទុក និងរចនាកាត", "Save & open ticket designer")}</button>
-                            <button type="button" className="workspace-button" disabled={!workspace?.can?.("MANAGE_GUESTS") || isSaving} onClick={() => openEventTool("guests")}>{uiCopy("រក្សាទុក និងបើកកាតភ្ញៀវ", "Save & open guest tickets")}</button>
-                            <button type="button" className="workspace-button" disabled={!(workspace ? workspace.can?.("MANAGE_GUESTS") : true) || isSaving} onClick={() => openEventTool("rsvp")}>{uiCopy("រក្សាទុក និងបើក RSVP", "Save & open RSVP")}</button>
-                            {!workspace?.isOwner && <p>{uiCopy("ម្ចាស់កម្មវិធីគ្រប់គ្រងរចនាកាត។", "The event owner manages ticket appearance.")}</p>}
+                        <section data-studio-section="ticketsQr" data-studio-group-tab="ticketsQr" className="studio-flat-group studio-ticket-entry" aria-label={uiCopy("កាតអញ្ជើញ និង QR", "Tickets & QR")}>
+                            <header className="studio-flat-group-head">
+                                <h2 className="studio-flat-group-title">{uiCopy("កាតអញ្ជើញ និង QR", "Tickets & QR")}</h2>
+                            </header>
+                            <div className="studio-flat-group-body">
+                                <FeatureAccessCard feature="QR_INVITATIONS" permission="MANAGE_INVITATION" ownerOnly />
+                                <h3>{uiCopy("រចនាកាត និង QR ភ្ញៀវ", "Ticket design & guest QR")}</h3>
+                                <button type="button" className="workspace-button primary" disabled={!workspace?.isOwner || isSaving} onClick={() => openEventTool("tickets/design")}>{uiCopy("រក្សាទុក និងរចនាកាត", "Save & open ticket designer")}</button>
+                                <button type="button" className="workspace-button" disabled={!workspace?.can?.("MANAGE_GUESTS") || isSaving} onClick={() => openEventTool("guests")}>{uiCopy("រក្សាទុក និងបើកកាតភ្ញៀវ", "Save & open guest tickets")}</button>
+                                <button type="button" className="workspace-button" disabled={!(workspace ? workspace.can?.("MANAGE_GUESTS") : true) || isSaving} onClick={() => openEventTool("rsvp")}>{uiCopy("រក្សាទុក និងបើក RSVP", "Save & open RSVP")}</button>
+                                {!workspace?.isOwner && <p>{uiCopy("ម្ចាស់កម្មវិធីគ្រប់គ្រងរចនាកាត។", "The event owner manages ticket appearance.")}</p>}
+                            </div>
                         </section>
                         </fieldset>
                     </div>
@@ -3271,25 +3638,20 @@ export default function InvitationForm({ invitation }) {
                         aria-valuemin={workspaceSplit.min} aria-valuemax={workspaceSplit.max} aria-valuenow={workspaceSplit.value}
                         aria-valuetext={englishUI ? `${workspaceSplit.value}% editor` : `${workspaceSplit.value}% កន្លែងកែសម្រួល`}
                         {...workspaceSplit.separator}><span /></div>
-                    <LivePhoneSimulator data={previewData} eventId={invitation?.backendInvitationId || invitationId} catalogVersion={catalogVersion} onEditSection={editPreviewSection} />
+                    <StudioInlinePreview previewStore={previewOpenStoreRef.current} data={previewData} eventId={invitation?.backendInvitationId || invitationId} catalogVersion={catalogVersion} followStore={followStoreRef.current} onEditSection={editPreviewSection} />
                 </>}
             </div>
 
             {/* Mobile Live Phone Simulator Overlay */}
-            {isMobilePreviewOpen && (
-                <Modal isOpen onClose={closePreview} size="full" className="studio-preview-sheet" title={englishUI ? "Invitation preview" : "មើលសំបុត្រអញ្ជើញជាមុន"} closeLabel={englishUI ? "Return to editing" : "ត្រឡប់ទៅកែសម្រួល"}>
-                    <div className="pe-mobile-preview-drawer">
-                        <div className="pe-mobile-preview-drawer-body">
-                            <LivePhoneSimulator
-                                eventId={invitation?.backendInvitationId || invitationId}
-                                data={previewData}
-                                catalogVersion={catalogVersion}
-                                onRequestClose={closePreview}
-                            />
-                        </div>
-                    </div>
-                </Modal>
-            )}
+            <StudioMobilePreviewSheet
+                previewStore={previewOpenStoreRef.current}
+                englishUI={englishUI}
+                eventId={invitation?.backendInvitationId || invitationId}
+                previewData={previewData}
+                catalogVersion={catalogVersion}
+                followStore={followStoreRef.current}
+                onClose={closePreview}
+            />
 
             {isTemplateModalOpen && <Suspense fallback={null}><TemplateChooser selectionAllowed={canEdit} templates={catalogTemplates} status={catalogStatus}
                 onRetry={() => setCatalogRetry(value => value + 1)} currentId={form.templateId}

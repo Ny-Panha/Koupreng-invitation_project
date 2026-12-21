@@ -19,6 +19,44 @@
   transform: scale(0.97);
 }
 
+.k-loading-btn--primary {
+  background: var(--ui-theme-action, #1c3a32);
+  color: var(--ui-theme-on-action, #ffffff);
+  border: 1px solid var(--ui-theme-action, #1c3a32);
+}
+
+.k-loading-btn--primary:hover:not(:disabled) {
+  background: var(--ui-theme-action-hover, #142b25);
+  border-color: var(--ui-theme-action-hover, #142b25);
+}
+
+.k-loading-btn--secondary {
+  background: var(--ui-theme-surface, #fffefb);
+  color: var(--ui-theme-ink, #1e2824);
+  border: 1px solid var(--ui-theme-border, #e4dccd);
+}
+
+.k-loading-btn--secondary:hover:not(:disabled) {
+  background: var(--ui-theme-hover, #f3efe5);
+  border-color: var(--ui-theme-control-border, #8e7b62);
+}
+
+.k-loading-btn--danger {
+  background: var(--ui-theme-danger-soft, #fff0ed);
+  color: var(--ui-theme-danger, #b91c1c);
+  border: 1px solid color-mix(in srgb, var(--ui-theme-danger, #b91c1c) 32%, transparent);
+}
+
+.k-loading-btn--danger:hover:not(:disabled) {
+  background: var(--ui-theme-danger, #b91c1c);
+  color: var(--ui-theme-on-danger-action, #ffffff);
+}
+
+.k-loading-btn:disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+
 .k-btn-loading {
   cursor: wait !important;
 }

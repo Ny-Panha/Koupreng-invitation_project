@@ -1,6 +1,7 @@
 package com.koupreng.backend.template.application;
 
 import com.koupreng.backend.invitation.domain.EventType;
+import com.koupreng.backend.payment.application.HostedAbaCheckout;
 import com.koupreng.backend.shared.exception.ApiException;
 import com.koupreng.backend.template.api.dto.PublicTemplateBrowseResponse;
 import com.koupreng.backend.template.api.dto.PublicTemplateResponse;
@@ -33,6 +34,9 @@ public class TemplateCatalogService {
     private final InvitationTemplateRepository templateRepository;
     private final CatalogCacheService catalogCacheService;
 
+    @Autowired
+    private HostedAbaCheckout hostedCheckout;
+
     public TemplateCatalogService(InvitationTemplateRepository templateRepository) {
         this(templateRepository, null);
     }
@@ -62,6 +66,10 @@ public class TemplateCatalogService {
         return true;
     }
 
+    private PublicTemplateResponse toPublicResponse(InvitationTemplate template) {
+        return PublicTemplateResponse.from(template, hostedCheckout != null && hostedCheckout.enabled());
+    }
+
     public static boolean supportsLanguage(InvitationTemplate template, String requestedLanguage) {
         if (requestedLanguage == null || requestedLanguage.isBlank() || "ALL".equalsIgnoreCase(requestedLanguage)) {
             return true;
@@ -87,7 +95,7 @@ public class TemplateCatalogService {
     public List<PublicTemplateResponse> listActiveTemplates() {
         return templateRepository.findAllByStatusIgnoreCaseOrderBySortOrderAscCreatedAtDesc(STATUS_ACTIVE).stream()
                 .filter(TemplateCatalogService::isPubliclyEligible)
-                .map(PublicTemplateResponse::from)
+                .map(this::toPublicResponse)
                 .toList();
     }
 
@@ -158,7 +166,7 @@ public class TemplateCatalogService {
         int toIndex = Math.min(fromIndex + safeSize, filtered.size());
 
         List<PublicTemplateResponse> pageItems = filtered.subList(fromIndex, toIndex).stream()
-                .map(PublicTemplateResponse::from)
+                .map(this::toPublicResponse)
                 .toList();
 
         return new PublicTemplateBrowseResponse(
@@ -177,7 +185,7 @@ public class TemplateCatalogService {
     public PublicTemplateResponse getActiveTemplate(Long templateId) {
         return templateRepository.findByIdAndStatusIgnoreCase(templateId, STATUS_ACTIVE)
                 .filter(TemplateCatalogService::isPubliclyEligible)
-                .map(PublicTemplateResponse::from)
+                .map(this::toPublicResponse)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Template not found"));
     }
 
@@ -188,7 +196,7 @@ public class TemplateCatalogService {
         }
         return templateRepository.findByCodeIgnoreCaseAndStatusIgnoreCase(code, STATUS_ACTIVE)
                 .filter(TemplateCatalogService::isPubliclyEligible)
-                .map(PublicTemplateResponse::from)
+                .map(this::toPublicResponse)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Template not found"));
     }
 

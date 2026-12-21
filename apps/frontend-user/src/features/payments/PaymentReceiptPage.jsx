@@ -25,6 +25,7 @@ export default function PaymentReceiptPage() {
     useEffect(() => {
         let active = true;
         setLoading(true);
+        setReceipt(null);
         setError("");
         paymentService.paymentReceipt(orderCode)
             .then((data) => {
@@ -60,7 +61,7 @@ export default function PaymentReceiptPage() {
                             {uiCopy("បោះពុម្ព / PDF", "Print / PDF")}
                         </button>
                     )}
-                    <Link className="enterprise-btn secondary" to="/dashboard/payments">{uiCopy("ប្រវត្តិការទូទាត់", "Payment history")}</Link>
+                    <Link className="enterprise-btn secondary" to="/app/payments">{uiCopy("ប្រវត្តិការទូទាត់", "Payment history")}</Link>
                 </div>
             </header>
 

@@ -26,6 +26,18 @@ class PayWaySubscriptionAlertTests {
     }
 
     @Test
+    void retainsTheSanitizedOwnerAlertAsBankEvidenceWithoutAnOrderReference() {
+        String original = "$0.01 paid by FIXTURE PAYER (*247) on Nov 26, 01:07 PM via ABA PAY at "
+                + "KOEURNG VIREAK. Trx. ID: 990000000002, APV: 648921.";
+        var alert = PayWaySubscriptionAlert.parseEvidence(original, POSTED_AT, POSTED_AT.plusSeconds(3600)).orElseThrow();
+        assertEquals("KOEURNG VIREAK", alert.merchant());
+        assertEquals("648921", alert.approvalCode());
+        assertEquals(new BigDecimal("0.01"), alert.amount());
+        org.junit.jupiter.api.Assertions.assertNull(alert.reference());
+        assertTrue(PayWaySubscriptionAlert.parse(original, POSTED_AT, POSTED_AT.plusSeconds(3600)).isEmpty());
+    }
+
+    @Test
     void rejectsMalformedUnsuccessfulAndStaleReceipts() {
         assertTrue(PayWaySubscriptionAlert.parse("Refund: " + RECEIPT, POSTED_AT, POSTED_AT).isEmpty());
         assertTrue(PayWaySubscriptionAlert.parse(RECEIPT.replace("Nov 26", "Nov 31"), POSTED_AT, POSTED_AT).isEmpty());

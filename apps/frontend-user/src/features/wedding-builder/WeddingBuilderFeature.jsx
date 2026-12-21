@@ -2,16 +2,15 @@ import { useState, useRef, useEffect } from "react";
 
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
-  IoCloudUploadOutline,
-  IoCloseOutline,
-  IoCalendarOutline,
-  IoChevronDownOutline,
-  IoChevronUpOutline,
-  IoCheckmarkOutline,
-  IoChevronBackOutline,
-  IoTrashOutline,
-  IoAddOutline,
-} from "react-icons/io5";
+  Calendar,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronUp,
+  Plus,
+  Trash2,
+  UploadCloud,
+} from "lucide-react";
 
 import { invitationService } from "@/features/invitations/api/invitationApi";
 import {
@@ -548,7 +547,7 @@ export default function WeddingBuilderFeature() {
                 <img src={form.coverImage} alt="Cover Preview" />
               ) : (
                 <div className="pe-cover-image-placeholder">
-                  <IoCloudUploadOutline style={{ fontSize: "2rem" }} />
+                  <UploadCloud size={30} strokeWidth={1.5} aria-hidden="true" />
                   <span>មិនទាន់មានរូបភាពក្របនៅឡើយទេ</span>
                 </div>
               )}
@@ -567,7 +566,7 @@ export default function WeddingBuilderFeature() {
                 className="pe-upload-btn"
                 onClick={() => fileInputRef.current?.click()}
               >
-                <IoCloudUploadOutline style={{ fontSize: "1.1rem" }} />
+                <UploadCloud size={17} strokeWidth={1.75} aria-hidden="true" />
                 <span>ដាក់រូបភាព</span>
               </button>
 
@@ -578,7 +577,7 @@ export default function WeddingBuilderFeature() {
                   onClick={handleRemoveCover}
                   title="លុបរូបភាព"
                 >
-                  <IoCloseOutline style={{ fontSize: "1.2rem" }} />
+                  <X size={18} strokeWidth={1.75} aria-hidden="true" />
                 </button>
               )}
             </div>
@@ -718,7 +717,7 @@ export default function WeddingBuilderFeature() {
               onClick={() => setIsAgendaOpen(!isAgendaOpen)}
             >
               <div className="pe-agenda-header-left">
-                <IoCalendarOutline style={{ color: "#2563eb", fontSize: "1.2rem" }} />
+                <Calendar size={18} strokeWidth={1.75} style={{ color: "#2563eb" }} aria-hidden="true" />
                 <span>របៀបវារៈកម្មវិធី</span>
                 {agendaDays.length > 0 && (
                   <span className="pe-agenda-badge">
@@ -726,7 +725,7 @@ export default function WeddingBuilderFeature() {
                   </span>
                 )}
               </div>
-              {isAgendaOpen ? <IoChevronUpOutline /> : <IoChevronDownOutline />}
+              {isAgendaOpen ? <ChevronUp size={16} strokeWidth={1.75} aria-hidden="true" /> : <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />}
             </div>
 
             {isAgendaOpen && (
@@ -734,14 +733,14 @@ export default function WeddingBuilderFeature() {
                 {agendaDays.length === 0 ? (
                   /* Empty State */
                   <div className="pe-agenda-empty">
-                    <IoCalendarOutline className="pe-agenda-empty-icon" />
+                    <Calendar size={22} strokeWidth={1.6} className="pe-agenda-empty-icon" aria-hidden="true" />
                     <div className="pe-agenda-empty-text">មិនទាន់មានកម្មវិធី</div>
                     <button
                       type="button"
                       className="pe-create-agenda-btn"
                       onClick={handleInitAgenda}
                     >
-                      <IoCalendarOutline />
+                      <Calendar size={16} strokeWidth={1.75} aria-hidden="true" />
                       <span>បង្កើតរបៀបវារៈ</span>
                     </button>
                   </div>
@@ -752,7 +751,7 @@ export default function WeddingBuilderFeature() {
                       <div key={day.id || dayIndex} className="pe-day-card">
                         <div className="pe-day-card-header">
                           <div className="pe-day-title">
-                            <IoCalendarOutline style={{ color: "#e11d48" }} />
+                            <Calendar size={16} strokeWidth={1.75} style={{ color: "#e11d48" }} aria-hidden="true" />
                             <span>របៀបវារៈថ្ងៃទី {dayIndex + 1}</span>
                           </div>
                           <button
@@ -761,7 +760,7 @@ export default function WeddingBuilderFeature() {
                             onClick={() => handleDeleteDay(dayIndex)}
                             title="លុបថ្ងៃនេះ"
                           >
-                            <IoTrashOutline />
+                            <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
                           </button>
                         </div>
 
@@ -818,7 +817,7 @@ export default function WeddingBuilderFeature() {
                                   onClick={() => handleDeleteSubItem(dayIndex, itemIndex)}
                                   title="លុប"
                                 >
-                                  <IoTrashOutline />
+                                  <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
                                 </button>
                               </div>
                             </div>
@@ -830,7 +829,7 @@ export default function WeddingBuilderFeature() {
                           className="pe-add-subitem-btn"
                           onClick={() => handleAddSubItem(dayIndex)}
                         >
-                          <IoAddOutline />
+                          <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
                           <span>បន្ថែមកម្មវិធី</span>
                         </button>
                       </div>
@@ -842,7 +841,7 @@ export default function WeddingBuilderFeature() {
                         className="pe-add-day-btn"
                         onClick={handleAddNewDay}
                       >
-                        <IoCalendarOutline />
+                        <Calendar size={16} strokeWidth={1.75} aria-hidden="true" />
                         <span>បន្ថែមរបៀបវារៈថ្ងៃថ្មី</span>
                       </button>
                     </div>
@@ -859,7 +858,7 @@ export default function WeddingBuilderFeature() {
               className="pe-btn-back"
               onClick={() => navigate("/dashboard/events")}
             >
-              <IoChevronBackOutline />
+              <ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" />
               <span>ត្រឡប់ក្រោយ</span>
             </button>
 
@@ -868,7 +867,7 @@ export default function WeddingBuilderFeature() {
               className="pe-btn-submit"
               disabled={isSubmitting}
             >
-              <IoCheckmarkOutline style={{ fontSize: "1.2rem" }} />
+              <Check size={18} strokeWidth={2} aria-hidden="true" />
               <span>{isSubmitting ? "កំពុងបង្កើត..." : "បង្កើតថ្មី"}</span>
             </button>
           </div>

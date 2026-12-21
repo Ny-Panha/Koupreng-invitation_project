@@ -197,7 +197,7 @@
   .kp-access-note, .kp-contact-layout { grid-template-columns: 1fr; }
   .kp-contact-layout { gap: 36px; }
   .kp-contact-help { margin-top: 28px; }
-  .kp-contact-help a { min-height: 72px; padding-block: 14px; }
+  .kp-contact-help a { min-height: 52px; padding-block: 10px; }
   .kp-contact-intro { padding: 0; }
   .kp-contact-intro, .kp-contact-panel, .kp-contact-help { grid-column: 1; grid-row: auto; }
   .kp-contact-help { margin-top: 0; }
@@ -210,16 +210,16 @@
   .kp-guidance-strip { flex-direction: column; align-items: flex-start; padding: 28px; gap: 24px; }
 }
 @media (max-width: 480px) {
-  .kp-product-page { padding: 96px 20px 48px; }
-  .kp-product-page h1 { font-size: 32px; line-height: 1.6; }
-  .kp-product-page:lang(en) h1 { font-size: 36px; line-height: 1.2; }
-  .kp-page-intro { margin-bottom: 32px; }
-  .kp-page-section { padding-bottom: 48px; }
-  .kp-plan-discovery, .kp-page-state { padding: 24px; }
-  .kp-contact-panel { padding: 24px 20px; }
-  .kp-contact-help small { font-size: 14px; }
-  .kp-contact-accepted { min-height: 380px; }
-  .kp-plan-price--long { font-size: 26px; }
+  .kp-product-page { padding: 84px 16px 40px; }
+  .kp-product-page h1 { font-size: clamp(22px, 5.5vw, 26px); line-height: 1.45; }
+  .kp-product-page:lang(en) h1 { font-size: clamp(24px, 6vw, 28px); line-height: 1.25; }
+  .kp-page-intro { margin-bottom: 22px; }
+  .kp-page-section { padding-bottom: 36px; }
+  .kp-plan-discovery, .kp-page-state { padding: 18px 16px; }
+  .kp-contact-panel { padding: 18px 16px; }
+  .kp-contact-help small { font-size: 13px; }
+  .kp-contact-accepted { min-height: 300px; }
+  .kp-plan-price--long { font-size: 22px; }
 }
 
 /* Dark mode for MarketingPages (Contact, Pricing, etc.) */

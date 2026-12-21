@@ -70,15 +70,24 @@ public class PaymentHistoryService {
 
     @Transactional(readOnly = true)
     public PaymentHistoryResponse get(Authentication authentication, String orderCode) {
+        return get(authentication, orderCode, true);
+    }
+
+    @Transactional(readOnly = true)
+    public PaymentHistoryResponse getOwned(Authentication authentication, String orderCode) {
+        return get(authentication, orderCode, false);
+    }
+
+    private PaymentHistoryResponse get(Authentication authentication, String orderCode, boolean allowAdmin) {
         AppUser user = currentUserService.currentUser(authentication);
         String code = normalizeOrderCode(orderCode);
 
         java.util.Optional<TemplatePaymentOrder> optOrder = orderRepository.findByOrderCode(code);
         if (optOrder.isPresent()) {
             TemplatePaymentOrder order = optOrder.get();
-            if (user.getRole() != Role.ADMIN
+            if ((!allowAdmin || user.getRole() != Role.ADMIN)
                     && (order.getUser() == null || !Objects.equals(order.getUser().getId(), user.getId()))) {
-                throw new ApiException(HttpStatus.FORBIDDEN, "You do not have access to this payment order");
+                throw accessDenied(allowAdmin);
             }
             return PaymentHistoryResponse.from(order);
         }
@@ -86,9 +95,9 @@ public class PaymentHistoryService {
         java.util.Optional<Subscription> optSub = subscriptionRepository.findByOrderCode(code);
         if (optSub.isPresent()) {
             Subscription sub = optSub.get();
-            if (user.getRole() != Role.ADMIN
+            if ((!allowAdmin || user.getRole() != Role.ADMIN)
                     && (sub.getUser() == null || !Objects.equals(sub.getUser().getId(), user.getId()))) {
-                throw new ApiException(HttpStatus.FORBIDDEN, "You do not have access to this payment order");
+                throw accessDenied(allowAdmin);
             }
             if ("NOT_REQUIRED".equals(sub.getPaymentStatus())) throw new ApiException(HttpStatus.CONFLICT, "This grant is not a payment order");
             return subscriptionHistory(sub);
@@ -99,15 +108,24 @@ public class PaymentHistoryService {
 
     @Transactional(readOnly = true)
     public PaymentReceiptResponse receipt(Authentication authentication, String orderCode) {
+        return receipt(authentication, orderCode, true);
+    }
+
+    @Transactional(readOnly = true)
+    public PaymentReceiptResponse receiptOwned(Authentication authentication, String orderCode) {
+        return receipt(authentication, orderCode, false);
+    }
+
+    private PaymentReceiptResponse receipt(Authentication authentication, String orderCode, boolean allowAdmin) {
         AppUser user = currentUserService.currentUser(authentication);
         String code = normalizeOrderCode(orderCode);
 
         java.util.Optional<TemplatePaymentOrder> optOrder = orderRepository.findByOrderCode(code);
         if (optOrder.isPresent()) {
             TemplatePaymentOrder order = optOrder.get();
-            if (user.getRole() != Role.ADMIN
+            if ((!allowAdmin || user.getRole() != Role.ADMIN)
                     && (order.getUser() == null || !Objects.equals(order.getUser().getId(), user.getId()))) {
-                throw new ApiException(HttpStatus.FORBIDDEN, "You do not have access to this payment order");
+                throw accessDenied(allowAdmin);
             }
             requirePaid(order.getStatus());
             return PaymentReceiptResponse.from(order);
@@ -116,9 +134,9 @@ public class PaymentHistoryService {
         java.util.Optional<Subscription> optSub = subscriptionRepository.findByOrderCode(code);
         if (optSub.isPresent()) {
             Subscription sub = optSub.get();
-            if (user.getRole() != Role.ADMIN
+            if ((!allowAdmin || user.getRole() != Role.ADMIN)
                     && (sub.getUser() == null || !Objects.equals(sub.getUser().getId(), user.getId()))) {
-                throw new ApiException(HttpStatus.FORBIDDEN, "You do not have access to this payment order");
+                throw accessDenied(allowAdmin);
             }
             requirePaid(PaymentHistoryResponse.from(sub).getStatus());
             PaymentReceiptResponse receipt = PaymentReceiptResponse.from(sub);
@@ -154,17 +172,14 @@ public class PaymentHistoryService {
         return combined;
     }
 
-    @Transactional
     public PaymentConfirmResponse confirmPayment(String orderCode, BigDecimal amount, String confirmedBy) {
         return confirmPayment(orderCode, amount, confirmedBy, null);
     }
 
-    @Transactional
     public PaymentConfirmResponse confirmPayment(String orderCode, BigDecimal amount, String confirmedBy, String transactionId) {
         return confirmPayment(orderCode, amount, confirmedBy, transactionId, null);
     }
 
-    @Transactional
     public PaymentConfirmResponse confirmPayment(String orderCode, BigDecimal amount, String confirmedBy,
             String transactionId, com.koupreng.backend.payment.api.dto.BankRecordVerification bankRecord) {
         String code = normalizeOrderCode(orderCode);
@@ -197,6 +212,12 @@ public class PaymentHistoryService {
 
     private void requirePaid(PaymentStatus status) {
         if (status != PaymentStatus.PAID) throw new ApiException(HttpStatus.CONFLICT, "A receipt is available after payment is confirmed");
+    }
+
+    private ApiException accessDenied(boolean allowAdmin) {
+        return allowAdmin
+                ? new ApiException(HttpStatus.FORBIDDEN, "You do not have access to this payment order")
+                : new ApiException(HttpStatus.NOT_FOUND, "Payment order not found");
     }
 
     private String normalizeOrderCode(String orderCode) {

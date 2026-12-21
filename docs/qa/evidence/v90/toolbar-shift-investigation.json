@@ -1,0 +1,109 @@
+[
+    {
+        "lang":  "en",
+        "lcp":  6248,
+        "ready":  4665,
+        "cls":  0.0257,
+        "layout":  [
+                       {
+                           "time":  6214,
+                           "value":  0.025381550711591594,
+                           "sources":  [
+                                           "event-workspace-content"
+                                       ]
+                       },
+                       {
+                           "time":  6678,
+                           "value":  0.00033114504736744805,
+                           "sources":  [
+                                           "",
+                                           "studio-authoring-options",
+                                           ""
+                                       ]
+                       }
+                   ],
+        "interaction":  328
+    },
+    {
+        "lang":  "km",
+        "lcp":  6472,
+        "ready":  4435,
+        "cls":  0.0254,
+        "layout":  [
+                       {
+                           "time":  6443,
+                           "value":  0.025381550711591594,
+                           "sources":  [
+                                           "event-workspace-content"
+                                       ]
+                       }
+                   ],
+        "interaction":  248
+    },
+    {
+        "lang":  "en",
+        "lcp":  6308,
+        "ready":  4390,
+        "cls":  0.0257,
+        "layout":  [
+                       {
+                           "time":  6275,
+                           "value":  0.025381550711591594,
+                           "sources":  [
+                                           "event-workspace-content"
+                                       ]
+                       },
+                       {
+                           "time":  6631,
+                           "value":  0.00033114504736744805,
+                           "sources":  [
+                                           "",
+                                           "studio-authoring-options",
+                                           ""
+                                       ]
+                       }
+                   ],
+        "interaction":  272
+    },
+    {
+        "lang":  "km",
+        "lcp":  6636,
+        "ready":  4726,
+        "cls":  0.0254,
+        "layout":  [
+                       {
+                           "time":  6597,
+                           "value":  0.025381550711591594,
+                           "sources":  [
+                                           "event-workspace-content"
+                                       ]
+                       }
+                   ],
+        "interaction":  304
+    },
+    {
+        "lang":  "en",
+        "lcp":  6272,
+        "ready":  4678,
+        "cls":  0.0257,
+        "layout":  [
+                       {
+                           "time":  6251,
+                           "value":  0.025381550711591594,
+                           "sources":  [
+                                           "event-workspace-content"
+                                       ]
+                       },
+                       {
+                           "time":  6630,
+                           "value":  0.00033114504736744805,
+                           "sources":  [
+                                           "",
+                                           "studio-authoring-options",
+                                           ""
+                                       ]
+                       }
+                   ],
+        "interaction":  296
+    }
+]

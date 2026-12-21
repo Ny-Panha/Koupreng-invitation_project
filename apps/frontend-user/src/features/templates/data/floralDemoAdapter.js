@@ -1,36 +1,64 @@
 import { KHMER_FLORAL_GOLD_TEMPLATE as artwork } from './khmerFloralGoldTemplate';
+import {
+  DEMO_COUPLE,
+  DEMO_DATES,
+  DEMO_EVENT_MENU_V1,
+  DEMO_GIFT_ACCOUNTS,
+  DEMO_PROGRAM_DAYS,
+  DEMO_PROGRAM_SCHEDULE,
+  DEMO_VENUE,
+  DEMO_WISHES,
+} from './khmerWeddingDemoV10';
 
 // Called only when constructing the marketing catalog, never by owner/public adapters.
 export function floralDemoFromCelestial(source) {
-  const date = source.machineEventDate.slice(0, 10);
-  const firstDay = new Date(`${date}T12:00:00Z`);
-  firstDay.setUTCDate(firstDay.getUTCDate() - 1);
-  const firstDate = firstDay.toISOString().slice(0, 10);
+  const date = (source.eventDate || source.machineEventDate || DEMO_DATES.targetDate).slice(0, 10);
   const km = { ...artwork.localizedContentV1.km,
-    title: source.title, groomName: source.groom, brideName: source.bride,
-    groomFather: source.family.groomParents[0], groomMother: source.family.groomParents[1],
-    brideFather: source.family.brideParents[0], brideMother: source.family.brideParents[1],
+    title: source.title, groomName: source.groom || DEMO_COUPLE.groomKm, brideName: source.bride || DEMO_COUPLE.brideKm,
+    groomFather: source.family?.groomParents?.[0] || DEMO_COUPLE.groomParentsKm[0],
+    groomMother: source.family?.groomParents?.[1] || DEMO_COUPLE.groomParentsKm[1],
+    brideFather: source.family?.brideParents?.[0] || DEMO_COUPLE.brideParentsKm[0],
+    brideMother: source.family?.brideParents?.[1] || DEMO_COUPLE.brideParentsKm[1],
     messageTitle: source.messageTitle, messageText: source.message,
-    venueName: source.venueName, venueAddress: source.venueAddress,
+    venueName: source.venueName || DEMO_VENUE.nameKm, venueAddress: source.venueAddress || DEMO_VENUE.addressKm,
     thankYouTitle: source.thankYouTitle, thankYouText: source.thankYouText,
     apologyTitle: source.apologyTitle, apologyText: source.apologyText,
   };
   const en = { ...artwork.localizedContentV1.en,
-    groomName: source.groomEn, brideName: source.brideEn,
-    groomFather: 'Khun Sivkheng', groomMother: 'Kuy Daly', brideFather: 'Lam Kimlong', brideMother: 'Leng Young',
-    venueName: 'Himawari Hotel, Phnom Penh', venueAddress: 'Sisowath Quay, Phnom Penh',
+    groomName: source.groomEn || DEMO_COUPLE.groomEn, brideName: source.brideEn || DEMO_COUPLE.brideEn,
+    groomFather: DEMO_COUPLE.groomParentsEn[0], groomMother: DEMO_COUPLE.groomParentsEn[1],
+    brideFather: DEMO_COUPLE.brideParentsEn[0], brideMother: DEMO_COUPLE.brideParentsEn[1],
+    venueName: source.venueNameEn || DEMO_VENUE.nameEn, venueAddress: source.venueAddressEn || DEMO_VENUE.addressEn,
   };
-  const englishProgram = ['Krong Peali blessing', 'Gathering of guests', 'Groom’s procession', 'Ring ceremony', 'Monk blessing', 'Hair-cutting ceremony', 'Sompeas Ptem and blessings', 'Lunch', 'Reception and dinner'];
-  return { ...artwork, ...km, groom: source.groom, bride: source.bride, groomEn: source.groomEn, brideEn: source.brideEn,
-    family: structuredClone(source.family), monogramText: 'វីរៈ\n&\nសុម៉ាលី',
+  return { ...artwork, ...km,
+    enabledSections: { ...artwork.enabledSections, gift: true },
+    groom: source.groom || DEMO_COUPLE.groomKm,
+    bride: source.bride || DEMO_COUPLE.brideKm,
+    groomEn: source.groomEn || DEMO_COUPLE.groomEn,
+    brideEn: source.brideEn || DEMO_COUPLE.brideEn,
+    family: structuredClone(source.family),
+    monogramText: 'ដារ៉ា\n&\nធីតា',
     invitationStyleV1: { version: 1, monogramTextLayout: 'staircase' },
-    dateText: source.dateText, dateTextEn: source.dateTextEn, eventDate: date, eventTime: '17:00', targetDate: source.machineEventDate,
-    programDays: [
-      { id: 'floral-day-1', day: 1, date: firstDate, titleKm: 'ថ្ងៃទី ១', titleEn: 'Day 1' },
-      { id: 'floral-day-2', day: 2, date, titleKm: 'ថ្ងៃទី ២', titleEn: 'Day 2' },
-    ],
-    schedule: source.schedule.map((item, index) => ({ ...item, day: index < 2 ? 1 : 2, dayId: index < 2 ? 'floral-day-1' : 'floral-day-2', date: index < 2 ? firstDate : date, titleKm: item.title, titleEn: englishProgram[index] || item.title })),
-    googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(source.mapQuery)}`,
+    dateText: source.dateText || DEMO_DATES.day2DateTextKm,
+    dateTextEn: source.dateTextEn || DEMO_DATES.day2DateTextEn,
+    eventDate: date,
+    eventTime: source.eventTime || DEMO_DATES.eventTime,
+    targetDate: source.machineEventDate || DEMO_DATES.targetDate,
+    rsvpDeadline: source.rsvpDeadline || DEMO_DATES.rsvpDeadline,
+    programDays: source.programDays?.length ? structuredClone(source.programDays) : DEMO_PROGRAM_DAYS,
+    schedule: source.schedule?.length ? structuredClone(source.schedule) : DEMO_PROGRAM_SCHEDULE,
+    scheduleTitle: source.scheduleTitle || 'កម្មវិធីមង្គលការ (២ ថ្ងៃ)',
+    scheduleDate: source.scheduleDate || `${DEMO_DATES.day1DateTextKm} – ${DEMO_DATES.day2DateTextKm}`,
+    eventMenuV1: source.eventMenuV1 || DEMO_EVENT_MENU_V1,
+    gift: source.gift?.length ? structuredClone(source.gift) : DEMO_GIFT_ACCOUNTS,
+    giftNote: source.giftNote,
+    demoWishes: source.demoWishes || DEMO_WISHES,
+    contact: source.contact ? structuredClone(source.contact) : undefined,
+    thankYouTitleEn: source.thankYouTitleEn,
+    thankYouTextEn: source.thankYouTextEn,
+    venueNameEn: source.venueNameEn || DEMO_VENUE.nameEn,
+    venueAddressEn: source.venueAddressEn || DEMO_VENUE.addressEn,
+    googleMapsUrl: source.googleMapsUrl || DEMO_VENUE.googleMapsUrl,
     localizedContentV1: { version: 1, defaultLocale: 'km', enabledLocales: ['km', 'en'], km, en },
   };
 }

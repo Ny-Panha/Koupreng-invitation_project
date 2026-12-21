@@ -152,3 +152,6 @@ client_secret*.json
 /apps/frontend-*/playwright-report/
 /.playwright-cli/
 /output/
+
+# Private local-only preview material. Never include it in a public directory.
+/.local-demo/

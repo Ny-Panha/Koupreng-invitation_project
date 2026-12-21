@@ -291,6 +291,24 @@ class RsvpServiceTests {
         assertEquals(1, responses.size());
     }
 
+    @Test
+    void enforcesAuthorizedGuestSeatLimitWhenSeatCountIsConfigured() {
+        Fixture fixture = fixture();
+        UserInvitation invitation = invitation(LocalDate.now().plusDays(5));
+        Guest guest = guest(invitation);
+        guest.setSeatCount(2);
+
+        when(fixture.invitationService.requirePublishedInvitationForRsvp("samnang-sreyneang", true))
+                .thenReturn(invitation);
+        when(fixture.guestRepository.findByInvitationIdAndInviteToken(10L, "token"))
+                .thenReturn(Optional.of(guest));
+
+        ApiException ex = assertThrows(ApiException.class,
+                () -> fixture.service.submitPublicWithToken("samnang-sreyneang", "token", request(RsvpStatus.ATTENDING, 4)));
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatus());
+        verify(fixture.rsvpRepository, never()).save(any(Rsvp.class));
+    }
+
     private Fixture fixture() {
         RsvpRepository rsvpRepository = mock(RsvpRepository.class);
         GuestRepository guestRepository = mock(GuestRepository.class);
