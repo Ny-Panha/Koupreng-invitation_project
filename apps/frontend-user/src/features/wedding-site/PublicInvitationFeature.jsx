@@ -9,6 +9,7 @@ import PublicRsvpForm from "../invitations/PublicRsvpForm";
 import "../invitations/InvitationPages.css";
 import TemplateExperience from "@/features/templates/experience/TemplateExperience";
 import { isBotanicalPresentation, isMatchaPresentation, isPalacePresentation, readCreativeDocument } from "@/features/templates/creative/creativeDocument";
+import { isOlivePresentation } from "@/features/templates/creative/olive/oliveRoyaleModel";
 import { TemplateUnavailable } from "@/features/templates/experience/TemplateRenderGuard";
 import { registerDynamicTemplates } from "@/features/templates/data/templatesData";
 import { templateCatalogService } from "@/features/templates/api/templateCatalogApi";
@@ -307,19 +308,23 @@ export default function PublicInvitationPage() {
     const creativeDocument = useMemo(() => readCreativeDocument(rawDraft?.creativeDocument), [rawDraft?.creativeDocument]);
     const palace = isPalacePresentation(creativeDocument);
     const matcha = isMatchaPresentation(creativeDocument);
-    const creativeLocaleControl = palace || matcha || isBotanicalPresentation(creativeDocument);
-    const legacyBilingualBotanical = creativeLocaleControl && !rawDraft?.localizedContentV1 && rawDraft?.languageMode === "BOTH";
+    const olive = isOlivePresentation(creativeDocument);
+    const inlineTicket = matcha || olive;
+    const creativeLocaleControl = palace || matcha || olive || isBotanicalPresentation(creativeDocument);
+    const storedLanguage = rawDraft?.languageMode || (olive ? rawDraft?.extras?.languageMode : undefined);
+    const legacyBilingual = olive ? String(storedLanguage).toUpperCase() === "BOTH" : rawDraft?.languageMode === "BOTH";
+    const legacyBilingualBotanical = creativeLocaleControl && !rawDraft?.localizedContentV1 && legacyBilingual;
     // Locale is a view-only projection over the already fetched payload. It must
     // never clear the payload or flip the remote loading state.
     const displayLocale = useMemo(
-        () => (legacyBilingualBotanical && queryLang === "en" ? "en" : rawDraft ? guestLocale(rawDraft, queryLang) : "km"),
-        [legacyBilingualBotanical, rawDraft, queryLang]
+        () => (legacyBilingualBotanical && queryLang === "en" ? "en" : rawDraft ? guestLocale(olive ? { ...rawDraft, languageMode: storedLanguage } : rawDraft, queryLang) : "km"),
+        [legacyBilingualBotanical, rawDraft, queryLang, olive, storedLanguage]
     );
     const publicDraft = useMemo(() => {
         if (!rawDraft) return null;
         if (rawDraft.localizedContentV1) return projectLocale(rawDraft, displayLocale);
-        return legacyBilingualBotanical && queryLang ? { ...rawDraft, languageMode: displayLocale === "en" ? "EN" : "KH" } : rawDraft;
-    }, [rawDraft, displayLocale, legacyBilingualBotanical, queryLang]);
+        return olive || legacyBilingualBotanical && queryLang ? { ...rawDraft, languageMode: displayLocale === "en" ? "EN" : "KH" } : rawDraft;
+    }, [rawDraft, displayLocale, olive, legacyBilingualBotanical, queryLang]);
     const mergedPublicGarden = useMemo(() => {
         if (!publicDraft) return null;
         const rendered = draftToTemplate(publicDraft, publicDraft.gallery);
@@ -382,7 +387,7 @@ export default function PublicInvitationPage() {
         }
         if (!publicDraft || !mergedPublicGarden) return <TemplateUnavailable />;
         const showRsvp = publicDraft.enabledSections?.rsvp !== false;
-        const matchaTicket = matcha && publicDraft.enabledSections?.ticket !== false && (inviteToken || effectiveAccessToken)
+        const ticket = inlineTicket && publicDraft.enabledSections?.ticket !== false && (inviteToken || effectiveAccessToken)
             ? <PublicTicketAccess inline displayContent={publicDraft} languageMode={publicDraft.languageMode}
                 slug={slug} token={inviteToken} accessToken={effectiveAccessToken} /> : undefined;
 
@@ -425,7 +430,7 @@ export default function PublicInvitationPage() {
             {!ownLocaleControl && searchParams.get('lang') === 'en' && displayLocale !== 'en' && <p role="status" lang="en">English is not published for this invitation. Showing Khmer.</p>}
             <TemplateExperience
                 onTemplateLanguageChange={botanicalCanSwitch ? switchLocale : undefined}
-                ticket={matchaTicket}
+                ticket={ticket}
                 shareUrl={matcha && invitation?.visibility === "PUBLIC" && !inviteToken && !effectiveAccessToken
                     ? new URL(`/i/${encodeURIComponent(slug)}`, window.location.origin).href : undefined}
                 cinematicOpening={invitation?.cinematicOpening}
@@ -444,6 +449,7 @@ export default function PublicInvitationPage() {
                         inviteToken={inviteToken}
                         accessToken={effectiveAccessToken}
                         languageMode={publicDraft.languageMode}
+                        showPublicWishes={!olive}
                         appearance={palace ? "palace" : undefined}
                         rsvpDeadline={publicDraft.rsvpDeadline || invitation?.rsvpDeadline}
                         maxGuests={invitation?.maxGuestsPerInvite || publicDraft?.maxGuestsPerInvite}
@@ -452,7 +458,7 @@ export default function PublicInvitationPage() {
                     />
                 )}
             </TemplateExperience>
-            {!matcha && <PublicTicketAccess compact={ownLocaleControl} displayContent={publicDraft} languageMode={publicDraft.languageMode} slug={slug} token={inviteToken} accessToken={effectiveAccessToken} />}
+            {!inlineTicket && <PublicTicketAccess compact={ownLocaleControl} displayContent={publicDraft} languageMode={publicDraft.languageMode} slug={slug} token={inviteToken} accessToken={effectiveAccessToken} />}
             </div>
         );
     }

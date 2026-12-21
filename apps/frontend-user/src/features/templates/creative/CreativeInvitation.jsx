@@ -1,5 +1,5 @@
 import DemoWeddingGift from '../shared/v10/DemoWeddingGift';
-import { Fragment, startTransition, useCallback, useEffect, useId, useRef, useState } from "react";
+import { Fragment, lazy, Suspense, startTransition, useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowLeft, BookOpen, CalendarDays, Download, Gift, Heart, Images, Languages, List, MapPin, Play, Pointer, QrCode, SkipForward, Timer } from "lucide-react";
 import { PageSkeleton } from "@/shared/ui/LoadingState";
@@ -26,12 +26,14 @@ import { buildV10WeddingDemoFields, DEMO_CLOSING_CONTENT, DEMO_DATES, DEMO_EVENT
 import { MandatoryClosingSection, TemplateMemoriesSection, TemplateWishesSection, WishesScrollViewport, sortWishesLatestFirst } from "../shared/v10";
 import { MatchaCountdown, MatchaFormalDate, MatchaHero, MatchaLetters, MatchaMap, MatchaMonogram, MatchaOpening, MatchaReadingBackdrop, MatchaSaveDate, MatchaShare, MatchaTitle, MatchaWeddingHeading } from "./MatchaScenes";
 import { MATCHA_CEREMONIES, matchaDemo } from "./matchaDemo";
+import { isOlivePresentation } from "./olive/oliveRoyaleModel";
 import "./creative-invitation.css";
 import "../shared/invitation-canvas.css";
 import "./creative-fonts.css";
 
 const FONTS = { serif: "Georgia, 'Kantumruy Pro', serif", sans: "'Kantumruy Pro', system-ui, sans-serif", khmer: "'Moul', 'Kantumruy Pro', serif" };
 const BREAKPOINTS = [["mobile", "m"], ["tablet", "t"], ["desktop", "d"]];
+const OliveRoyaleInvitation = lazy(() => import("./olive/OliveRoyaleInvitation"));
 const MATCHA_DEMO_FILM_SOURCES = ["/__local-demo/matcha/film.mp4", "/__local-demo/matcha/film-compat.webm", "/__local-demo/matcha/film.webm"];
 const NAV = { EVENT_DETAILS: [CalendarDays, "Details", "កាលបរិច្ឆេទ"], SCHEDULE: [List, "Agenda", "កម្មវិធី"],
   MAP: [MapPin, "Venue", "ទីតាំង"], GALLERY: [Images, "Photos", "រូបថត"], RSVP: [Heart, "RSVP", "វត្តមាន"] };
@@ -240,7 +242,7 @@ function CreativeNode({ node, context }) {
     node.children?.some(child => child.type === "FAMILY" && !child.style?.hidden && !hidden.has(child.id));
   const ref = useRef(null);
   const inView = useMotionVisibility(ref, motion);
-  if (hidden.has(id) || matcha && !editor && content.enabledSections?.[matchaSection(node, context.matchaSeparateCountdown)] === false) return null;
+  if (hidden.has(id) || context.supported?.(node) === false || matcha && !editor && content.enabledSections?.[matchaSection(node, context.matchaSeparateCountdown)] === false) return null;
   const binding = (
     props.binding && ({
       "event.title": content.title,
@@ -268,8 +270,8 @@ function CreativeNode({ node, context }) {
   const asset = safeCreativeAsset(props.asset);
   const photo = safeIntroMedia(content.coverImage);
   const directions = safeIntroMedia(content.googleMapUrl);
-  let body;
-  switch (type) {
+  let body = context.renderNode?.({ node, text, caption, asset, photo });
+  if (body === undefined) switch (type) {
     case "GROUP": {
       const items = node.children || [];
       const [first, second, ...rest] = items;
@@ -364,9 +366,9 @@ function CreativeNode({ node, context }) {
       if (demo && !matcha) break;
       const images = galleryImages(content, props, english, demo || !reference, palace ? demo || sampleMedia : demo);
       body = images.length > 0 && <><h2>{text || copy("Photos", "រូបថត")}</h2><GalleryGrid images={images} useThumbnails={matcha || Boolean(reference && demo)}
-        className={matcha ? "ams-gallery" : `ci-gallery${props.editorial ? palace ? " pp-gallery" : " ci-gallery-editorial" : ""}`}
-        lightboxClassName={matcha ? "ams-gallery-lightbox" : reference || palace ? "ci-botanical-lightbox" : undefined}
-        revealPhotos={matcha && !editor && !motionOff} directionalLightbox={matcha} animateLightbox={(reference || palace || matcha) && !motionOff} /></>;
+        className={context.galleryClass || (matcha ? "ams-gallery" : `ci-gallery${props.editorial ? palace ? " pp-gallery" : " ci-gallery-editorial" : ""}`)}
+        lightboxClassName={context.lightboxClass || (matcha ? "ams-gallery-lightbox" : reference || palace ? "ci-botanical-lightbox" : undefined)}
+        revealPhotos={matcha && !editor && !motionOff} directionalLightbox={matcha || Boolean(context.galleryClass)} animateLightbox={(reference || palace || matcha) && !motionOff} /></>;
       break;
     }
     case "COUNTDOWN": body = content.eventDate && (matcha ? (id === "matcha-countdown"
@@ -445,10 +447,11 @@ function CreativeNode({ node, context }) {
     styles["--ci-delay"] = `${motion.delay ?? 0}ms`;
     styles["--ci-ease"] = motion.easing || "ease-out";
   }
-  const anchor = matcha ? Object.hasOwn(MATCHA_NAV, type)
-    : context.botanical && Object.hasOwn(palace ? PALACE_NAV : BOTANICAL_NAV, type) || palace && type === "GROUP";
+  const anchor = context.sectionFor?.(node) || (matcha ? Object.hasOwn(MATCHA_NAV, type)
+    : context.botanical && Object.hasOwn(palace ? PALACE_NAV : BOTANICAL_NAV, type) || palace && type === "GROUP");
   return <section ref={ref} id={`design-${id}${context.translated ? "-english" : ""}`} tabIndex={anchor ? -1 : undefined}
     className="ci-node" data-creative-node={id} data-creative-type={type}
+    data-section-key={context.sectionFor?.(node)}
     data-tx-section={type === "WISHES" ? "wishes" : undefined}
     data-botanical-paper={fixedPaper || undefined}
     data-motion={inView && !motionOff && motion && (motion.trigger !== "open" || context.opened) ? motion.preset : undefined}
@@ -480,7 +483,16 @@ function CeremonialGate({ artwork, greeting, english, eventName, guestName, dura
   </div>;
 }
 
-export default function CreativeInvitation({ document, content: supplied = {}, premium = false, language = "en",
+export default function CreativeInvitation(props) {
+  if (isOlivePresentation(props.document)) {
+    return <Suspense fallback={<PageSkeleton layout="public" />}>
+      <OliveRoyaleInvitation key={props.sessionScope} {...props} Node={CreativeNode} />
+    </Suspense>;
+  }
+  return <StandardCreativeInvitation {...props} />;
+}
+
+function StandardCreativeInvitation({ document, content: supplied = {}, premium = false, language = "en",
   demo = false, editor = false, selected, onSelect, labels = {}, forceOpen, replay = 0, children, useTemplateLink, backLink, backLabel, onLanguageChange,
   palaceSeek, openingSeek, stage, sampleMedia = false, loadMatchaVideo, matchaVideoScene = 0, matchaFilmPoster, ticket, shareUrl, preview = false }) {
   const [demoLocale, setDemoLocale] = useState(null);

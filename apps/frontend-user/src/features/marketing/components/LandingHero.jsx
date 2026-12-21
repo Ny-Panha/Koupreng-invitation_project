@@ -7,7 +7,7 @@ import AtelierBackdrop from "./AtelierBackdrop";
 import InvitationDemo from "./InvitationDemo";
 import "./LandingHero.css";
 
-export default function LandingHero({ copy }) {
+export default function LandingHero({ copy, templates }) {
   const reduced = useReducedMotion();
 
   return (
@@ -91,7 +91,7 @@ export default function LandingHero({ copy }) {
           animate={{ opacity: 1, y: 0 }}
           transition={reduced ? { duration: 0 } : { duration: 0.65, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
         >
-          <InvitationDemo copy={copy} />
+          <InvitationDemo copy={copy} catalogItems={templates} />
         </motion.div>
       </section>
     </div>

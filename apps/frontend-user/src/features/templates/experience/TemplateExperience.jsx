@@ -925,7 +925,10 @@ export default function TemplateExperience(props) {
                 useTemplateLink={props.showActions ? props.useTemplateLink : undefined} backLink={props.backLink} backLabel={props.backLabel}
                 forceOpen={props.preview && props.previewStartClosed === false} preview={props.preview} ticket={props.ticket} shareUrl={props.shareUrl}
                 loadMatchaVideo={props.cinematicOpening?.enabled === true && props.cinematicOpening.videoMediaId ? props.loadCinematicVideo : undefined}
-                matchaFilmPoster={props.cinematicOpening?.posterUrl}>
+                matchaFilmPoster={props.cinematicOpening?.posterUrl}
+                sessionScope={props.cinematicKey}
+                loadOliveVideo={props.cinematicOpening?.enabled === true && props.cinematicOpening.videoMediaId ? props.loadCinematicVideo : undefined}
+                oliveFilmPoster={props.cinematicOpening?.posterUrl}>
                 {props.children}
             </CreativeInvitation>
         </Suspense></TemplateRenderGuard>;

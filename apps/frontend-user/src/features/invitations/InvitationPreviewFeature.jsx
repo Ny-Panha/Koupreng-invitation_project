@@ -20,6 +20,7 @@ import { publicInvitationToDraft, safeJson } from "@/features/wedding-builder/ut
 import { createPreviewSession, isTrustedPreviewMessage, postPreviewMessage } from "@/shared/preview/previewMessaging";
 import DisplayPreferences from '@/shared/preferences/DisplayPreferences';
 import { isMatchaPresentation, readCreativeDocument } from "@/features/templates/creative/creativeDocument";
+import { isOlivePresentation } from "@/features/templates/creative/olive/oliveRoyaleModel";
 import { projectLocale } from "@/features/templates/shared/localizedContent";
 
 export default function InvitationPreviewPage() {
@@ -86,12 +87,14 @@ export default function InvitationPreviewPage() {
         );
         return draftToTemplate(draft, draft.gallery || []);
     }, [catalog, invitation, media]);
-    const matcha = isMatchaPresentation(readCreativeDocument(rendered?.tpl?.creativeDocument));
-    const previewVideo = matcha ? safeJson(invitation?.contentJson).preWeddingVideo : undefined;
+    const creative = readCreativeDocument(rendered?.tpl?.creativeDocument);
+    const matcha = isMatchaPresentation(creative);
+    const creativeFilm = matcha || isOlivePresentation(creative);
+    const previewVideo = creativeFilm ? safeJson(invitation?.contentJson).preWeddingVideo : undefined;
     const previewVideoId = previewVideo?.videoMediaId;
     const previewPoster = previewVideo?.posterMediaId && media?.all?.find(item => String(item.id) === String(previewVideo.posterMediaId));
     const loadMatchaVideo = useCallback(signal => mediaService.ownerCinematicContent(id, previewVideoId, signal), [id, previewVideoId]);
-    const localeConfig = matcha ? rendered?.tpl?.hostContent?.localizedContentV1 : undefined;
+    const localeConfig = creativeFilm ? rendered?.tpl?.hostContent?.localizedContentV1 : undefined;
     const previewLocales = localeConfig?.enabledLocales;
     const activeLocale = previewLocales?.includes(matchaLocale) ? matchaLocale : localeConfig?.defaultLocale;
     const previewTemplate = activeLocale && previewLocales?.includes(activeLocale)
@@ -203,16 +206,16 @@ export default function InvitationPreviewPage() {
                 {rendered ? (
                     <div className={`inv-phone-viewport ${viewMode === "full" ? "inv-phone-viewport--full" : ""}`}>
                         <TemplateExperience
-                            key={`preview-${viewMode}${matcha ? `-${isGateOpen}` : ""}`}
+                            key={`preview-${viewMode}${creativeFilm ? `-${isGateOpen}` : ""}`}
                             tpl={previewTemplate}
                             variant={rendered.variant}
                             showActions={false}
                             showBreadcrumb={false}
-                            preview={matcha || viewMode === "phone"}
+                            preview={creativeFilm || viewMode === "phone"}
                             previewStartClosed={!isGateOpen}
                             previewChannel={previewChannel}
                             cinematicOpening={previewVideo && { ...previewVideo, posterUrl: previewPoster?.fileUrl }}
-                            loadCinematicVideo={matcha ? loadMatchaVideo : undefined}
+                            loadCinematicVideo={creativeFilm ? loadMatchaVideo : undefined}
                             onTemplateLanguageChange={previewLocales?.includes("en") ? setMatchaLocale : undefined}
                         />
                     </div>

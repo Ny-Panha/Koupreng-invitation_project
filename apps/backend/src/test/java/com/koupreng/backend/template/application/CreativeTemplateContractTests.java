@@ -4,6 +4,8 @@ import com.koupreng.backend.shared.exception.ApiException;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 
+import java.nio.charset.StandardCharsets;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -63,6 +65,22 @@ class CreativeTemplateContractTests {
         opening.put("style", "unsupported");
         assertThatThrownBy(() -> CreativeTemplateContract.validate(document, false, (kind, url) -> true))
                 .isInstanceOfSatisfying(ApiException.class, error -> assertThat(error.getDetails()).containsEntry("path", "opening.style"));
+    }
+
+    @Test
+    void oliveRoyaleMigrationPublishesAValidReusableDesign() throws Exception {
+        try (var migration = getClass().getResourceAsStream("/db/migration/V80__register_angkor_olive_royale.sql")) {
+            var sql = new String(migration.readAllBytes(), StandardCharsets.UTF_8);
+            var prefix = "SET @angkor_olive_document = '";
+            int start = sql.indexOf(prefix) + prefix.length();
+            var document = CreativeTemplateContract.read(sql.substring(start, sql.indexOf("';", start)).replace("''", "'"));
+            CreativeTemplateContract.validate(document, true,
+                    (kind, url) -> "image".equals(kind) && CreativeTemplateContract.isBuiltInImage(url));
+            assertThat(document.path("opening").path("style").asText()).isEqualTo("royal-silk");
+            assertThat(document.path("opening").path("audioOnOpen").asBoolean()).isFalse();
+            assertThat(document.path("components").valueStream().map(node -> node.path("type").asText()))
+                    .contains("EVENT_FILM", "RSVP", "WISHES", "CLOSING");
+        }
     }
 
     @Test

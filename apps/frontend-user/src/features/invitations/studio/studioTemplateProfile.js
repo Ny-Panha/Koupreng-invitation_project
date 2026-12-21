@@ -33,10 +33,11 @@ export function getStudioTemplateProfile(template, { eventType = 'WEDDING', lang
       components.some(node => node.type === "ORNATE_COVER" && node.props.scalloped);
     const palace = resolution.creative.opening?.style === "palace-editorial";
     const matcha = isMatchaPresentation(resolution.creative);
+    const olive = isOlivePresentation(resolution.creative);
     const palaceMusic = palace && components.some(node => node.type === "PALACE_STAGE" && node.props.musicEnabled !== false);
     if (botanicalMusic || palaceMusic) features.music = true;
-    if (matcha) {
-      features.music = true;
+    if (matcha || olive) {
+      if (matcha) features.music = true;
       features.monogram = true;
       features.invitation = true;
       features.sectionOrdering = true;
@@ -49,13 +50,15 @@ export function getStudioTemplateProfile(template, { eventType = 'WEDDING', lang
     const advanced = template.premium === true && premiumAllowed;
     const hasAdvanced = advanced && Object.values(resolution.creative.host || {}).includes(true);
     const flow = getLocalizedTemplateFormFlow(template, language);
-    return { ...flow, features, creativeDocument: resolution.creative, botanicalMusic, palaceMusic, matcha,
-      ...(matcha ? { hasCoverImage: true } : {}),
+    return { ...flow, features, creativeDocument: resolution.creative, botanicalMusic, palaceMusic, matcha, olive,
+      ...(matcha || olive ? { hasCoverImage: true } : {}),
       ...(palace && resolution.creative.opening.enabled ? { palaceOpeningPhoto: true, hasCoverImage: true } : {}),
       mode: advanced ? "advanced" : "simple",
       sectionOrder: ["eventInfo", "languageMode", ...Object.keys(features).filter(key => features[key]), "menu",
-        ...((palace || matcha) && advanced ? ["palaceNames"] : []),
+        ...((palace || matcha || olive) && advanced ? ["palaceNames"] : []),
         ...(matcha ? ["preWeddingVideo", "rsvpSettings", "seating"] : []),
+        ...(olive && types.has("EVENT_FILM") ? ["preWeddingVideo"] : []),
+        ...(olive && types.has("RSVP") ? ["rsvpSettings", "seating"] : []),
         ...(hasAdvanced ? ["appearance"] : [])] };
   }
   const renderer = resolution.component;
@@ -162,3 +165,4 @@ export function switchStudioTemplate(form, template, preset) {
   return next;
 }
 import { creativeComponents, isMatchaPresentation } from "../../templates/creative/creativeDocument";
+import { isOlivePresentation } from "../../templates/creative/olive/oliveRoyaleModel";

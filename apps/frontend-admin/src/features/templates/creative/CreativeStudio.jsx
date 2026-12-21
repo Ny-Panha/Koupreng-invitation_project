@@ -36,6 +36,7 @@ function OpeningSettings({ document, update, assets, contract, preview, scrub, s
   const gate = opening.style === "ceremonial-gate";
   const botanical = opening.style === "botanical-cinematic";
   const palace = opening.style === "palace-editorial";
+  const olive = opening.style === "royal-silk";
   const set = (key, value) => update(current => ({ ...current, opening: changedField(current.opening, key, value) }));
   const artworkKey = gate ? "gateArtwork" : "artwork";
   const coverExits = contract.openingCoverExits || ["fade", "zoom", "slide-up", "curtain", "gate-split", "flip"];
@@ -114,7 +115,7 @@ function OpeningSettings({ document, update, assets, contract, preview, scrub, s
       }}>
         {contract.openingStyles.map(style => <option key={style} value={style}>{optionLabel(style, copy)}</option>)}
       </select></label>
-      <label>{copy("Cover exit", "ចលនាចាកចេញគម្រប")}
+      {!olive && <><label>{copy("Cover exit", "ចលនាចាកចេញគម្រប")}
         <select value={opening.coverExit || ""} onChange={event => set("coverExit", event.target.value || undefined)}>
           <option value="">{copy("Default", "តាមលំនាំដើម")}</option>
           {coverExits.map(item => <option key={item} value={item}>{optionLabel(item, copy)}</option>)}
@@ -130,7 +131,7 @@ function OpeningSettings({ document, update, assets, contract, preview, scrub, s
         <select value={opening.particleEffect || "none"} onChange={event => set("particleEffect", event.target.value === "none" ? undefined : event.target.value)}>
           {particles.map(item => <option key={item} value={item}>{optionLabel(item, copy)}</option>)}
         </select>
-      </label>
+      </label></>}
       {[["title", gate ? "English greeting" : "English opening title", gate ? "ពាក្យស្វាគមន៍ជាអង់គ្លេស" : "ចំណងជើងបើកជាអង់គ្លេស"],
         ["titleKm", gate ? "Khmer greeting" : "Khmer opening title", gate ? "ពាក្យស្វាគមន៍ជាខ្មែរ" : "ចំណងជើងបើកជាខ្មែរ"],
         ["label", "English open button", "ប៊ូតុងបើកជាអង់គ្លេស"], ["labelKm", "Khmer open button", "ប៊ូតុងបើកជាខ្មែរ"]].map(([key, en, km]) =>
@@ -138,8 +139,8 @@ function OpeningSettings({ document, update, assets, contract, preview, scrub, s
           placeholder={gate && key === "titleKm" ? "សិរីសួស្ដី" : undefined} onChange={event => set(key, event.target.value || undefined)} /></label>)}
       {gate && <p>{copy("The invitation displays the event name below the greeting.", "ធៀបអញ្ជើញបង្ហាញឈ្មោះកម្មវិធីក្រោមពាក្យស្វាគមន៍។")}</p>}
       <label>{copy("Opening duration (ms)", "រយៈពេលបើក (ms)")}<input type="number" min={0} max={botanical ? 30000 : opening.style === "matcha-silk" ? 15000 : 8000} step={50}
-        value={opening.duration ?? (botanical ? 4300 : opening.style === "matcha-silk" ? 10500 : palace ? 8000 : gate ? 1100 : 900)} onChange={event => event.target.validity.valid && event.target.value && set("duration", event.target.valueAsNumber)} /></label>
-      <label>{copy("Start delay (ms)", "ពន្យារពេលចាប់ផ្តើម (ms)")}<input type="number" min={0} max={4000} step={50}
+        value={opening.duration ?? (botanical ? 4300 : opening.style === "matcha-silk" ? 10500 : olive ? 6500 : palace ? 8000 : gate ? 1100 : 900)} onChange={event => event.target.validity.valid && event.target.value && set("duration", event.target.valueAsNumber)} /></label>
+      {!olive && <><label>{copy("Start delay (ms)", "ពន្យារពេលចាប់ផ្តើម (ms)")}<input type="number" min={0} max={4000} step={50}
         value={opening.delay ?? ""} onChange={event => {
           if (!event.target.value) set("delay", undefined);
           else if (event.target.validity.valid) set("delay", event.target.valueAsNumber);
@@ -162,7 +163,7 @@ function OpeningSettings({ document, update, assets, contract, preview, scrub, s
           onChange={event => set("audioOnOpen", event.target.checked)} />
           {copy("Start audio only when guest taps Open", "ចាក់ភ្លេងពេលភ្ញៀវចុចបើកប៉ុណ្ណោះ")}
         </label>
-      )}
+      )}</>}
       {palace ? <fieldset className="cs-property-fields">
         <legend>{copy("Palace preview timeline", "បន្ទាត់ពេលវេលាវិមាន")}</legend>
         <label>{copy("Opening position", "ទីតាំងចលនាបើក")} <output>{((seek ?? 0) / 1000).toFixed(2)} s</output>
@@ -174,6 +175,8 @@ function OpeningSettings({ document, update, assets, contract, preview, scrub, s
         </div>
         <button type="button" onClick={editStage}>{copy("Edit palace layers and timing", "កែស្រទាប់ និងពេលវេលាវិមាន")}</button>
       </fieldset> : <Property name="opening" rule="image" value={opening[artworkKey]} change={value => set(artworkKey, value)} copy={copy}
+        options={{ image: assets.filter(asset => asset.kind === "image") }} />}
+      {olive && <Property name="gateArtwork" rule="image" value={opening.gateArtwork} change={value => set("gateArtwork", value)} copy={copy}
         options={{ image: assets.filter(asset => asset.kind === "image") }} />}
       <div className="cs-mini-actions">
         <button type="button" onClick={preview}><Play size={15} aria-hidden="true" />{copy("Replay transition", "ចាក់ចលនាឡើងវិញ")}</button>

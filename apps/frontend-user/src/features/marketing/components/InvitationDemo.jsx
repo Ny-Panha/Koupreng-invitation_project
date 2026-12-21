@@ -8,6 +8,7 @@ import { PHONE_PREVIEW } from "../../../shared/preview/previewDevices";
 import { usePrefersReducedMotion } from "../../../shared/hooks/usePrefersReducedMotion";
 import { useLanguageStore } from "../../../stores/useLanguageStore";
 import TemplateFirstPageStage from "../../templates/components/TemplateFirstPageStage";
+import { OLIVE_CODE } from "../../templates/creative/olive/oliveRoyaleModel";
 import "./InvitationDemo.css";
 
 const HERO_SHOWCASE_TEMPLATES = [
@@ -37,6 +38,7 @@ function DemoDevice({
   copy,
   lang,
   selected,
+  templates,
   onSelectTemplate,
   interactive = false,
   live = true,
@@ -114,7 +116,7 @@ function DemoDevice({
     >
       {!large && (
         <div className="public-demo-switcher" role="group" aria-label={copy("ជ្រើសរើសគំរូធៀបអញ្ជើញ", "Switch hero invitation preview")}>
-          {HERO_SHOWCASE_TEMPLATES.map((item) => {
+          {templates.map((item) => {
             const activeItem = item.id === selected.id;
             return (
               <button
@@ -163,7 +165,8 @@ function DemoDevice({
               transition={reduced ? { duration: 0 } : { duration: 0.24, ease: [0.23, 1, 0.32, 1] }}
             >
               <TemplateFirstPageStage
-                template={selected.id}
+                template={selected}
+                label={copy(selected.labelKm, selected.labelEn)}
                 lang={lang}
                 live={live}
                 interactive={interactive}
@@ -225,7 +228,7 @@ function DemoDevice({
   );
 }
 
-export default function InvitationDemo({ copy, deviceName = PHONE_PREVIEW.name }) {
+export default function InvitationDemo({ copy, catalogItems = [], deviceName = PHONE_PREVIEW.name }) {
   const lang = useLanguageStore((state) => state.lang);
   const reduced = usePrefersReducedMotion();
   const [selectedId, setSelectedId] = useState(HERO_SHOWCASE_TEMPLATES[0].id);
@@ -236,10 +239,15 @@ export default function InvitationDemo({ copy, deviceName = PHONE_PREVIEW.name }
   const wrapperRef = useRef(null);
   const regionId = useId();
 
-  const selected = useMemo(
-    () => HERO_SHOWCASE_TEMPLATES.find((item) => item.id === selectedId) || HERO_SHOWCASE_TEMPLATES[0],
-    [selectedId]
-  );
+  const templates = useMemo(() => {
+    const olive = catalogItems.find(item => item.code === OLIVE_CODE && item.status === "ACTIVE");
+    if (!olive) return HERO_SHOWCASE_TEMPLATES;
+    return [...HERO_SHOWCASE_TEMPLATES, {
+      id: OLIVE_CODE, labelKm: "អង្គរអូលីវរាជវង្ស", labelEn: olive.name,
+      thumbnailUrl: olive.thumbnailUrl, creativeVersionId: olive.creativeVersionId,
+    }];
+  }, [catalogItems]);
+  const selected = templates.find(item => item.id === selectedId) || templates[0];
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 767px)");
@@ -285,6 +293,7 @@ export default function InvitationDemo({ copy, deviceName = PHONE_PREVIEW.name }
           copy={copy}
           lang={lang}
           selected={selected}
+          templates={templates}
           onSelectTemplate={handleSelectTemplate}
           deviceName={deviceName}
           live={!compact || !active}
