@@ -156,6 +156,11 @@ describe("AngkorSunrise3D Wedding Template", () => {
     for (const key of expectedSections) {
       expect(document.querySelector(`[data-section-key="${key}"]`)).not.toBeNull();
     }
+    expect(document.querySelectorAll(".asr-divider-ornament").length).toBeGreaterThanOrEqual(6);
+    expect(screen.getByTestId("asr-closing-silhouette")).toHaveAttribute(
+      "src",
+      "/templates/angkor-sunrise-3d/temple-silhouette.svg"
+    );
   });
 
   it("falls back cleanly when WebGL is unavailable with zero canvas, temple silhouette, and reachable content", () => {
@@ -594,9 +599,11 @@ describe("AngkorSunrise3D Wedding Template", () => {
       author: ANGKOR_SUNRISE_3D_TEMPLATE.wishes[1].guestName,
     });
 
-    // Station 5 (Finale): zero floating card, transparent finale banner + Enter button works
+    // Station 5 (Finale): zero floating card, large centered golden finale banner + Enter button works
     fireEvent.click(screen.getByTestId("angkor-sunrise-dot-towers"));
-    expect(screen.getByTestId("angkor-sunrise-finale-banner")).toBeInTheDocument();
+    const finaleBanner = screen.getByTestId("angkor-sunrise-finale-banner");
+    expect(finaleBanner).toBeInTheDocument();
+    expect(finaleBanner.querySelector(".asr-finale-center .asr-finale-names")).not.toBeNull();
     expect(document.querySelectorAll(".asr-station-card")).toHaveLength(0);
     fireEvent.click(screen.getByTestId("angkor-sunrise-enter-btn"));
     expect(onJumpToFlat).toHaveBeenCalledTimes(1);

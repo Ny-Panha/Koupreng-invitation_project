@@ -477,7 +477,7 @@ export default function AngkorSunrise3DStage({
     () => [
       { id: "program", label: t("ខ្លោងទ្វារ · កម្មវិធី", "Gopura · Program") },
       { id: "khqr", label: t("សាលាឆ្វេង · KHQR", "Left Pavilion · KHQR") },
-      { id: "gallery", label: t("ជញ្ជាំងរូបភាព", "Gallery Wall") },
+      { id: "gallery", label: t("វិចិត្រសាលរូបភាព", "Gallery Sign") },
       { id: "wishes", label: t("សាលាស្តាំ · ពាក្យជូនពរ", "Right Pavilion · Wishes") },
       { id: "towers", label: t("កំពូលប្រាំអង្គរ", "Five Angkor Towers") },
     ],
@@ -609,13 +609,11 @@ export default function AngkorSunrise3DStage({
     });
   }, [canRun3D, sceneVersion, fontsReady, english, activeGift, activeQrValue, t]);
 
-  // Sync Station 3: 3D Gallery Wall Sign Canvas Texture (center hero + symmetrical flanking frames)
+  // Sync Station 3: 3D Center Gallery Sign Canvas Texture
   useEffect(() => {
     const ctx = sceneCtxRef.current;
     if (!canRun3D || !ctx?.updateGallerySign) return;
     const total = galleryItems.length;
-    const prevItem = total > 1 ? galleryItems[(safeGalleryIdx - 1 + total) % total] : activePhoto;
-    const nextItem = total > 1 ? galleryItems[(safeGalleryIdx + 1) % total] : activePhoto;
     const activeCaption = activePhoto
       ? activePhoto.caption || (english ? activePhoto.captionEn : activePhoto.captionKm) || ""
       : "";
@@ -623,14 +621,12 @@ export default function AngkorSunrise3DStage({
 
     ctx.updateGallerySign({
       english,
-      badgeText: t("ស្ថានីយទី ៣ · ជញ្ជាំងចម្លាក់រូបភាព", "Station 3 · Carved Gallery Wall"),
+      badgeText: t("ស្ថានីយទី ៣ · វិចិត្រសាលរូបភាព", "Station 3 · Gallery"),
       counterText:
         total > 0
           ? `${formatNumerals(String(safeGalleryIdx + 1), numerals)} / ${formatNumerals(String(total), numerals)}`
           : "",
       url: activePhoto?.src || activePhoto?.url || activePhoto?.thumbnail || "",
-      prevUrl: prevItem?.thumbnail || prevItem?.src || prevItem?.url || "",
-      nextUrl: nextItem?.thumbnail || nextItem?.src || nextItem?.url || "",
       caption: activeCaption,
       fallbackCouple: coupleLine,
       slideIndex: safeGalleryIdx,
@@ -982,11 +978,11 @@ export default function AngkorSunrise3DStage({
               </>
             )}
 
-            {/* Station 3: Gallery — Displayed on 3D Carved Gallery Sign; ONLY compact Prev/Next/Zoom pills below */}
+            {/* Station 3: Gallery — Displayed on 3D Center Gallery Sign; ONLY compact Prev/Next/Zoom pills below */}
             {activeStationIdx === 2 && (
               <>
                 <div className="asr-sr-only">
-                  <h2>{t("ជញ្ជាំងចម្លាក់រូបភាព", "Carved Gallery Wall")}</h2>
+                  <h2>{t("វិចិត្រសាលរូបភាព", "Gallery Sign")}</h2>
                   {activePhoto && <p>{activePhoto.caption || activePhoto.alt}</p>}
                 </div>
                 {activePhoto && (
@@ -1087,33 +1083,43 @@ export default function AngkorSunrise3DStage({
               </>
             )}
 
-            {/* Station 5: Final Rise — Unobstructed 5 Angkor Towers + Sleek Transparent Golden Typography & CTA */}
+            {/* Station 5: Final Rise — Large Golden Couple Names Centered Over Temple + Date Below */}
             {activeStationIdx === 4 && (
               <div className="asr-finale-banner" data-testid="angkor-sunrise-finale-banner">
-                <p className="asr-finale-kicker">
-                  {t("អរុណោទ័យកំពូលប្រាំអង្គរ", "Five Towers at Angkor Sunrise")}
-                </p>
-                <h2 className="asr-finale-names">
-                  <span>{model?.groomName}</span>
-                  <span className="asr-gate-amp" aria-hidden="true">
-                    &amp;
-                  </span>
-                  <span>{model?.brideName}</span>
-                </h2>
-                {(resolvedDate || model?.venueName) && (
-                  <p className="asr-finale-meta">
-                    {[resolvedDate, resolvedTime, model?.venueName].filter(Boolean).join(" · ")}
+                <div className="asr-finale-center">
+                  <p className="asr-finale-kicker">
+                    {t("អរុណោទ័យកំពូលប្រាំអង្គរ", "Five Towers at Angkor Sunrise")}
                   </p>
-                )}
-                <button
-                  type="button"
-                  className="asr-open-btn asr-open-btn--compact"
-                  onClick={() => onJumpToFlat?.()}
-                  data-testid="angkor-sunrise-enter-btn"
-                >
-                  <span>{t("ចូលទស្សនាធៀបពេញ", "Enter Full Invitation")}</span>
-                  <ChevronRight size={16} aria-hidden="true" />
-                </button>
+                  <h2 className="asr-finale-names">
+                    <span className="asr-finale-name-part">{model?.groomName}</span>
+                    <span className="asr-finale-amp" aria-hidden="true">
+                      &amp;
+                    </span>
+                    <span className="asr-finale-name-part">{model?.brideName}</span>
+                  </h2>
+                  {(resolvedDate || model?.venueName) && (
+                    <p className="asr-finale-meta">
+                      {[resolvedDate, resolvedTime].filter(Boolean).join(" · ")}
+                      {model?.venueName && (
+                        <>
+                          {(resolvedDate || resolvedTime) && <span className="asr-finale-meta-sep"> · </span>}
+                          <span>{model.venueName}</span>
+                        </>
+                      )}
+                    </p>
+                  )}
+                </div>
+                <div className="asr-finale-cta">
+                  <button
+                    type="button"
+                    className="asr-open-btn asr-open-btn--compact"
+                    onClick={() => onJumpToFlat?.()}
+                    data-testid="angkor-sunrise-enter-btn"
+                  >
+                    <span>{t("ចូលទស្សនាធៀបពេញ", "Enter Full Invitation")}</span>
+                    <ChevronRight size={16} aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             )}
           </div>

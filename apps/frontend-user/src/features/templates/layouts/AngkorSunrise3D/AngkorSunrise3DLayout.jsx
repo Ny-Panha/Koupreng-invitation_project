@@ -84,15 +84,58 @@ RevealBlock.propTypes = {
   delay: PropTypes.number,
 };
 
-function SunriseDivider() {
+function SunriseDivider({ className = "" }) {
   return (
-    <div className="asr-divider" aria-hidden="true">
+    <div className={`asr-divider${className ? ` ${className}` : ""}`} aria-hidden="true">
       <span className="asr-divider-line" />
-      <span className="asr-divider-sun" />
-      <span className="asr-divider-line" />
+      <svg
+        className="asr-divider-ornament"
+        viewBox="0 0 88 22"
+        width="88"
+        height="22"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        {/* Khmer Kbach lotus-diamond filigree in currentColor (zero hex in JSX) */}
+        <path
+          d="M2 11H24M64 11H86"
+          stroke="currentColor"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M25 11C28 7.5 31 6.5 35 8.5C32 10 31.5 11 31.5 11C31.5 11 32 12 35 13.5C31 15.5 28 14.5 25 11Z"
+          fill="currentColor"
+          fillOpacity="0.88"
+        />
+        <path
+          d="M63 11C60 7.5 57 6.5 53 8.5C56 10 56.5 11 56.5 11C56.5 11 56 12 53 13.5C57 15.5 60 14.5 63 11Z"
+          fill="currentColor"
+          fillOpacity="0.88"
+        />
+        <path
+          d="M44 2.5C46.8 6.5 48.2 9 48.2 11C48.2 13 46.8 15.5 44 19.5C41.2 15.5 39.8 13 39.8 11C39.8 9 41.2 6.5 44 2.5Z"
+          stroke="currentColor"
+          strokeWidth="1.35"
+          fill="currentColor"
+          fillOpacity="0.22"
+        />
+        <circle cx="44" cy="11" r="2.2" fill="currentColor" />
+        <path
+          d="M36 11L40 7.8M52 11L48 7.8M36 11L40 14.2M52 11L48 14.2"
+          stroke="currentColor"
+          strokeWidth="1.15"
+          strokeLinecap="round"
+        />
+      </svg>
+      <span className="asr-divider-line asr-divider-line--right" />
     </div>
   );
 }
+
+SunriseDivider.propTypes = {
+  className: PropTypes.string,
+};
 
 function DemoRsvpForm({ english, onAddDemoWish }) {
   const [form, setForm] = useState({
@@ -743,6 +786,7 @@ export default function AngkorSunrise3DLayout({
               <h2 className="asr-section-heading">
                 {t("រាប់ថយក្រោយដល់ថ្ងៃជ័យមង្គល", "Counting Down to Dawn")}
               </h2>
+              <SunriseDivider />
               {model.saveTheDate?.subtitle && (
                 <p className="asr-muted-copy">{model.saveTheDate.subtitle}</p>
               )}
@@ -885,6 +929,7 @@ export default function AngkorSunrise3DLayout({
               <h2 className="asr-section-heading">
                 {model.venueName || t("ទីតាំងពិធីមង្គលការ", "Ceremony Location")}
               </h2>
+              <SunriseDivider />
               {model.venueAddress && <p className="asr-venue-address">{model.venueAddress}</p>}
               {model.illustratedMap?.enabled && (
                 <div className="asr-illustrated-map-wrap">
@@ -960,6 +1005,7 @@ export default function AngkorSunrise3DLayout({
                 <span>{t("ចំណងដៃអបអរសាទរ", "Wedding Gift")}</span>
               </p>
               <h2 className="asr-section-heading">{t("ចំណងដៃតាមរយៈ KHQR", "Gift Money · KHQR")}</h2>
+              <SunriseDivider />
               <p className="asr-muted-copy">
                 {t(
                   "វត្តមានរបស់លោកអ្នកគឺជាកិត្តិយសដ៏ធំធេង។ លោកអ្នកក៏អាចចងដៃតាមរយៈ KHQR ខាងក្រោមផងដែរ។",
@@ -1062,66 +1108,77 @@ export default function AngkorSunrise3DLayout({
             data-tx-section="closing"
           >
             <RevealBlock reducedMotion={reducedMotion} className="asr-closing-card">
-              <Heart className="asr-closing-heart" size={24} aria-hidden="true" />
-              <h2 className="asr-section-heading">{model.thankYouTitle}</h2>
-              <p className="asr-body-copy">{model.thankYouText}</p>
-              {apologyText && <p className="asr-apology-copy">{apologyText}</p>}
+              <img
+                src="/templates/angkor-sunrise-3d/temple-silhouette.svg"
+                alt=""
+                aria-hidden="true"
+                className="asr-closing-silhouette"
+                data-testid="asr-closing-silhouette"
+                loading="lazy"
+              />
+              <div className="asr-closing-inner">
+                <Heart className="asr-closing-heart" size={24} aria-hidden="true" />
+                <h2 className="asr-section-heading">{model.thankYouTitle}</h2>
+                <SunriseDivider />
+                <p className="asr-body-copy">{model.thankYouText}</p>
+                {apologyText && <p className="asr-apology-copy">{apologyText}</p>}
 
-              <p className="asr-closing-couple">
-                {model.groomName} &amp; {model.brideName}
-              </p>
+                <p className="asr-closing-couple">
+                  {model.groomName} &amp; {model.brideName}
+                </p>
 
-              <div className="asr-closing-actions">
-                <button
-                  type="button"
-                  className="asr-btn asr-btn--primary"
-                  onClick={handleShare}
-                  data-testid="asr-share-btn"
-                >
-                  {copiedShare ? (
-                    <Check size={16} aria-hidden="true" />
-                  ) : (
-                    <Share2 size={16} aria-hidden="true" />
-                  )}
-                  <span>
-                    {copiedShare
-                      ? t("បានចម្លងតំណភ្ជាប់", "Link Copied")
-                      : t("ចែករំលែកធៀប", "Share Invitation")}
-                  </span>
-                </button>
-
-                {model.contact.phone && (
-                  <a
-                    href={`tel:${model.contact.phone.replace(/\s+/g, "")}`}
-                    className="asr-btn asr-btn--outline"
-                    data-testid="asr-host-phone"
-                  >
-                    <Phone size={15} aria-hidden="true" />
-                    <span>{model.contact.phone}</span>
-                  </a>
-                )}
-
-                {hasWebGL && (
+                <div className="asr-closing-actions">
                   <button
                     type="button"
-                    className="asr-btn asr-btn--outline"
-                    onClick={handleReplay3D}
-                    data-testid="angkor-sunrise-replay-btn"
+                    className="asr-btn asr-btn--primary"
+                    onClick={handleShare}
+                    data-testid="asr-share-btn"
                   >
-                    <RotateCcw size={15} aria-hidden="true" />
-                    <span>{t("ទស្សនាអង្គរ 3D ឡើងវិញ", "Replay 3D Sunrise")}</span>
+                    {copiedShare ? (
+                      <Check size={16} aria-hidden="true" />
+                    ) : (
+                      <Share2 size={16} aria-hidden="true" />
+                    )}
+                    <span>
+                      {copiedShare
+                        ? t("បានចម្លងតំណភ្ជាប់", "Link Copied")
+                        : t("ចែករំលែកធៀប", "Share Invitation")}
+                    </span>
                   </button>
+
+                  {model.contact.phone && (
+                    <a
+                      href={`tel:${model.contact.phone.replace(/\s+/g, "")}`}
+                      className="asr-btn asr-btn--outline"
+                      data-testid="asr-host-phone"
+                    >
+                      <Phone size={15} aria-hidden="true" />
+                      <span>{model.contact.phone}</span>
+                    </a>
+                  )}
+
+                  {hasWebGL && (
+                    <button
+                      type="button"
+                      className="asr-btn asr-btn--outline"
+                      onClick={handleReplay3D}
+                      data-testid="angkor-sunrise-replay-btn"
+                    >
+                      <RotateCcw size={15} aria-hidden="true" />
+                      <span>{t("ទស្សនាអង្គរ 3D ឡើងវិញ", "Replay 3D Sunrise")}</span>
+                    </button>
+                  )}
+                </div>
+
+                {!preview && showActions && useTemplateLink && (
+                  <div className="asr-use-template-wrap">
+                    <Link to={useTemplateLink} className="asr-btn asr-btn--coral">
+                      <Sparkles size={15} aria-hidden="true" />
+                      <span>{t("ប្រើគំរូធៀបនេះ", "Use This Template")}</span>
+                    </Link>
+                  </div>
                 )}
               </div>
-
-              {!preview && showActions && useTemplateLink && (
-                <div className="asr-use-template-wrap">
-                  <Link to={useTemplateLink} className="asr-btn asr-btn--coral">
-                    <Sparkles size={15} aria-hidden="true" />
-                    <span>{t("ប្រើគំរូធៀបនេះ", "Use This Template")}</span>
-                  </Link>
-                </div>
-              )}
             </RevealBlock>
           </section>
         );
@@ -1172,7 +1229,7 @@ export default function AngkorSunrise3DLayout({
 
         {/* Phase 2: Flat Editorial Invitation Pages (immediately below 3D stage once opened) */}
         {gateOpened && (
-          <>
+          <div className="asr-flat-surface">
             <header className="asr-flat-topbar">
               <div className="asr-flat-topbar-left">
                 {showBack && !preview && (
@@ -1220,7 +1277,7 @@ export default function AngkorSunrise3DLayout({
             >
               {visibleSections.map((key) => renderSection(key))}
             </main>
-          </>
+          </div>
         )}
 
         {/* Accessible Gallery Lightbox Dialog */}

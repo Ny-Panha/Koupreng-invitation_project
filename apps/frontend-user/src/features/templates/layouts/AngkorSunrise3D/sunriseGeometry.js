@@ -61,9 +61,9 @@ export const SIGN_PROPS_CONFIG = {
     localSignCenter: [0, 1.74, 0.56],
   },
   gallery: {
-    basePos: [5.2, 0, -10.8],
+    basePos: [4.85, 0, -10.8],
     rotY: -1.08,
-    localSignCenter: [0, 1.74, 0.02],
+    localSignCenter: [0, 1.92, 0.085],
   },
   wishes: {
     basePos: [5.9, 0, -16.8],
@@ -675,42 +675,44 @@ function createGoldDustTexture() {
 }
 
 /**
- * Rich Reflective Angkor Moat Water Texture:
- * deep twilight indigo-slate flanks -> soft mauve -> warm apricot -> golden central sun axis,
- * with subtle inverted Angkor 5-tower reflection silhouette & silky dawn wavelets (NOT flat red!).
+ * Luminous Reflective Angkor Dawn Moat Water Texture:
+ * deep dawn indigo flanks -> twilight periwinkle -> rose-coral reflection -> warm golden sun axis,
+ * with subtle inverted Angkor 5-tower reflection silhouette & silky dawn wavelets.
  */
 function createMoatReflectionTexture() {
   const { canvas, ctx } = makeCanvas(1024, 512);
   if (!ctx) return null;
 
-  // Deep reflective dawn water gradient across moat width
+  // Rich luminous dawn water gradient spanning broadly past the causeway flanks
   const horiz = ctx.createLinearGradient(0, 0, 1024, 0);
-  horiz.addColorStop(0.0, "#0F1A34");
-  horiz.addColorStop(0.18, "#1A2648");
-  horiz.addColorStop(0.32, "#2F3154");
-  horiz.addColorStop(0.41, "#5F4960");
-  horiz.addColorStop(0.465, "#BA886B");
-  horiz.addColorStop(0.5, "#FCE4A6");
-  horiz.addColorStop(0.535, "#BA886B");
-  horiz.addColorStop(0.59, "#5F4960");
-  horiz.addColorStop(0.68, "#2F3154");
-  horiz.addColorStop(0.82, "#1A2648");
-  horiz.addColorStop(1.0, "#0F1A34");
+  horiz.addColorStop(0.0, "#1F305E");
+  horiz.addColorStop(0.14, "#2E4376");
+  horiz.addColorStop(0.26, "#5C4F7B");
+  horiz.addColorStop(0.36, "#BC696E");
+  horiz.addColorStop(0.43, "#EC9268");
+  horiz.addColorStop(0.475, "#F9CC84");
+  horiz.addColorStop(0.5, "#FFF0BD");
+  horiz.addColorStop(0.525, "#F9CC84");
+  horiz.addColorStop(0.57, "#EC9268");
+  horiz.addColorStop(0.64, "#BC696E");
+  horiz.addColorStop(0.74, "#5C4F7B");
+  horiz.addColorStop(0.86, "#2E4376");
+  horiz.addColorStop(1.0, "#1F305E");
   ctx.fillStyle = horiz;
   ctx.fillRect(0, 0, 1024, 512);
 
-  // Depth vignette: sunlit near temple horizon (top) to deep indigo reflective foreground (bottom)
+  // Gentle depth wash: glowing coral-gold near temple horizon -> luminous indigo foreground
   const depth = ctx.createLinearGradient(0, 0, 0, 512);
-  depth.addColorStop(0.0, "rgba(255, 224, 168, 0.2)");
-  depth.addColorStop(0.34, "rgba(44, 54, 92, 0.14)");
-  depth.addColorStop(0.68, "rgba(18, 26, 54, 0.42)");
-  depth.addColorStop(1.0, "rgba(10, 16, 36, 0.62)");
+  depth.addColorStop(0.0, "rgba(255, 224, 168, 0.34)");
+  depth.addColorStop(0.36, "rgba(232, 135, 90, 0.14)");
+  depth.addColorStop(0.72, "rgba(38, 56, 102, 0.18)");
+  depth.addColorStop(1.0, "rgba(24, 38, 76, 0.28)");
   ctx.fillStyle = depth;
   ctx.fillRect(0, 0, 1024, 512);
 
   // Faint inverted 5-tower temple reflection mirrored in upper-center moat water
   ctx.save();
-  ctx.fillStyle = "rgba(16, 18, 34, 0.34)";
+  ctx.fillStyle = "rgba(42, 34, 58, 0.28)";
   [
     [0.44, 24, 48],
     [0.47, 28, 74],
@@ -728,19 +730,22 @@ function createMoatReflectionTexture() {
   });
   ctx.restore();
 
-  // Horizontal wave reflection streaks (cool twilight sky glints on flanks + gold along center axis)
-  for (let i = 0; i < 240; i++) {
-    const y = (i / 240) * 512;
-    const distFromCenter = (pseudoNoise(i * 4.7) - 0.5) * 960;
+  // Horizontal coral/gold dawn reflection glints + cool indigo sky ripples on outer flanks
+  for (let i = 0; i < 260; i++) {
+    const y = (i / 260) * 512;
+    const distFromCenter = (pseudoNoise(i * 4.7) - 0.5) * 980;
     const xCenter = 512 + distFromCenter;
-    const nearSun = Math.abs(distFromCenter) < 130;
-    const len = 30 + pseudoNoise(i * 9.3) * 118;
+    const nearSun = Math.abs(distFromCenter) < 165;
+    const midCoral = Math.abs(distFromCenter) < 285;
+    const len = 34 + pseudoNoise(i * 9.3) * 124;
     ctx.strokeStyle = nearSun
-      ? `rgba(255, 238, 188, ${0.2 + pseudoNoise(i * 2.3) * 0.28})`
-      : i % 3 === 0
-        ? `rgba(128, 152, 206, ${0.09 + pseudoNoise(i * 6.1) * 0.14})`
-        : `rgba(18, 24, 48, ${0.18 + pseudoNoise(i * 3.9) * 0.16})`;
-    ctx.lineWidth = nearSun ? 1.9 : 1.3;
+      ? `rgba(255, 242, 198, ${0.28 + pseudoNoise(i * 2.3) * 0.3})`
+      : midCoral && i % 2 === 0
+        ? `rgba(255, 184, 140, ${0.18 + pseudoNoise(i * 5.1) * 0.22})`
+        : i % 3 === 0
+          ? `rgba(164, 192, 242, ${0.16 + pseudoNoise(i * 6.1) * 0.16})`
+          : `rgba(28, 44, 88, ${0.18 + pseudoNoise(i * 3.9) * 0.14})`;
+    ctx.lineWidth = nearSun ? 2.1 : 1.5;
     ctx.beginPath();
     ctx.moveTo(xCenter - len * 0.5, y);
     ctx.quadraticCurveTo(xCenter, y + Math.sin(i * 1.7) * 2.4, xCenter + len * 0.5, y);
@@ -804,14 +809,14 @@ function createMoatRippleOverlayTexture(variant = 1) {
     const isHighlight = i % 2 === 0;
     if (variant === 1) {
       ctx.strokeStyle = isHighlight
-        ? `rgba(255, 236, 192, ${0.18 + pseudoNoise(i * 3.1) * 0.22})`
-        : `rgba(12, 18, 42, ${0.22 + pseudoNoise(i * 7.3) * 0.18})`;
-      ctx.lineWidth = isHighlight ? 1.8 : 2.1;
+        ? `rgba(255, 236, 192, ${0.24 + pseudoNoise(i * 3.1) * 0.24})`
+        : `rgba(30, 44, 88, ${0.16 + pseudoNoise(i * 7.3) * 0.14})`;
+      ctx.lineWidth = isHighlight ? 2.0 : 1.8;
     } else {
       ctx.strokeStyle = isHighlight
-        ? `rgba(164, 190, 234, ${0.15 + pseudoNoise(i * 4.7) * 0.18})`
-        : `rgba(255, 212, 148, ${0.12 + pseudoNoise(i * 6.3) * 0.16})`;
-      ctx.lineWidth = isHighlight ? 1.3 : 1.5;
+        ? `rgba(176, 206, 248, ${0.2 + pseudoNoise(i * 4.7) * 0.2})`
+        : `rgba(255, 196, 146, ${0.18 + pseudoNoise(i * 6.3) * 0.18})`;
+      ctx.lineWidth = isHighlight ? 1.5 : 1.7;
     }
     ctx.beginPath();
     ctx.moveTo(xStart, y);
@@ -1740,7 +1745,7 @@ function renderGallerySignCanvas(data = {}, photoImageEl = null, palette = SUNRI
   const english = Boolean(data.english);
   const badgeText =
     data.badgeText ||
-    (english ? "Station 3 · Carved Gallery Wall" : "ស្ថានីយទី ៣ · ជញ្ជាំងចម្លាក់រូបភាព");
+    (english ? "Station 3 · Gallery" : "ស្ថានីយទី ៣ · វិចិត្រសាលរូបភាព");
 
   drawSignParchmentFrame(ctx, SIGN_CANVAS_WIDTH, SIGN_CANVAS_HEIGHT, palette, {
     compactTop: true,
@@ -1832,44 +1837,6 @@ function renderGallerySignCanvas(data = {}, photoImageEl = null, palette = SUNRI
   });
   ctx.restore();
 
-  return canvas;
-}
-
-/**
- * Flanking gallery frame texture (512x640) showing neighboring photos symmetrically on desktop.
- */
-function renderGallerySideCanvas(photoImageEl = null, variant = 0, palette = SUNRISE_DEFAULT_PALETTE) {
-  const W = 512;
-  const H = 640;
-  const { canvas, ctx } = makeCanvas(W, H);
-  if (!ctx) return canvas;
-
-  const gold = palette.primary || SUNRISE_SIGN_COLORS.gold;
-  ctx.fillStyle = SUNRISE_SIGN_COLORS.parchmentMid;
-  ctx.fillRect(0, 0, W, H);
-
-  const pad = 22;
-  const iw = W - pad * 2;
-  const ih = H - pad * 2;
-  ctx.save();
-  drawRoundedRectPath(ctx, pad, pad, iw, ih, 12);
-  ctx.clip();
-  drawGalleryDawnArtwork(ctx, pad, pad, iw, ih, variant, palette);
-  if (photoImageEl) {
-    const nw = photoImageEl.naturalWidth || photoImageEl.width || 800;
-    const nh = photoImageEl.naturalHeight || photoImageEl.height || 1000;
-    if (nw > 0 && nh > 0) {
-      const scale = Math.max(iw / nw, ih / nh);
-      const dw = nw * scale;
-      const dh = nh * scale;
-      ctx.drawImage(photoImageEl, pad + (iw - dw) * 0.5, pad + (ih - dh) * 0.5, dw, dh);
-    }
-  }
-  ctx.restore();
-
-  ctx.strokeStyle = gold;
-  ctx.lineWidth = 10;
-  ctx.strokeRect(8, 8, W - 16, H - 16);
   return canvas;
 }
 
@@ -2405,8 +2372,8 @@ function buildProgramStand(templeMat, goldTrimMat, frameMat, signMat) {
   group.add(plinthTrim);
 
   [-0.64, 0.64].forEach((x) => {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.96, 8), templeMat);
-    post.position.set(x, 0.88, 0);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.56, 8), templeMat);
+    post.position.set(x, 0.72, -0.02);
     group.add(post);
   });
 
@@ -2555,31 +2522,34 @@ function buildSidePavilion(templeMat, goldTrimMat, frameMat, signMat, mode = "kh
 }
 
 /**
- * Builds Station 3: Carved Sandstone Gallery Wall with a large hero 4:5 (1.44x1.80) center sign
- * symmetrically flanked by two side artwork frames (0.96x1.20) that peek into desktop views.
+ * Builds Station 3: Sleek freestanding upright 4:5 (1.44x1.80) Gallery Sign Stand
+ * matching the Program sign language — ZERO bulky side brick wall or flanking frames.
  */
-function buildGalleryCarvedWall(templeMat, goldTrimMat, frameMat, centerMat, leftMat, rightMat) {
+function buildGalleryStand(templeMat, goldTrimMat, frameMat, centerMat) {
   const group = new THREE.Group();
 
-  const terrace = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.78, 1.9), templeMat);
-  terrace.position.set(0, -0.35, 0);
-  group.add(terrace);
+  // Carved sandstone pier resting cleanly in the moat water
+  const pier = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.78, 1.36), templeMat);
+  pier.position.y = -0.39;
+  group.add(pier);
 
-  const wall = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.16, 0.38), templeMat);
-  wall.position.set(0, 1.58, -0.3);
-  group.add(wall);
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.42, 0.82), templeMat);
+  plinth.position.y = 0.21;
+  group.add(plinth);
 
-  const cornice = new THREE.Mesh(new THREE.BoxGeometry(5.96, 0.32, 0.96), templeMat);
-  cornice.position.set(0, 3.28, -0.18);
-  group.add(cornice);
+  const plinthTrim = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.08, 0.9), goldTrimMat);
+  plinthTrim.position.y = 0.44;
+  group.add(plinthTrim);
 
-  const corniceGold = new THREE.Mesh(new THREE.BoxGeometry(6.06, 0.09, 1.04), goldTrimMat);
-  corniceGold.position.set(0, 3.12, -0.18);
-  group.add(corniceGold);
+  [-0.64, 0.64].forEach((x) => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.56, 8), templeMat);
+    post.position.set(x, 0.72, -0.02);
+    group.add(post);
+  });
 
   // Hero Center Gallery Sign (1.44x1.80) aligned with SIGN_PROPS_CONFIG.gallery.localSignCenter
   const signGroup = new THREE.Group();
-  signGroup.position.set(0, 1.74, -0.06);
+  signGroup.position.set(0, 1.92, 0);
 
   const centerFrame = new THREE.Mesh(
     new THREE.BoxGeometry(SIGN_FRAME_WIDTH, SIGN_FRAME_HEIGHT, 0.14),
@@ -2591,23 +2561,18 @@ function buildGalleryCarvedWall(templeMat, goldTrimMat, frameMat, centerMat, lef
     new THREE.PlaneGeometry(SIGN_FACE_WIDTH, SIGN_FACE_HEIGHT),
     centerMat
   );
-  centerPlane.position.set(0, 0, 0.08);
+  centerPlane.position.set(0, 0, 0.085);
   signGroup.add(centerPlane);
   group.add(signGroup);
 
-  // Symmetrical flanking left & right gallery frames
-  [
-    [-1.68, leftMat],
-    [1.68, rightMat],
-  ].forEach(([fx, mat]) => {
-    const outerFrame = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.34, 0.1), goldTrimMat);
-    outerFrame.position.set(fx, 1.74, -0.08);
-    group.add(outerFrame);
+  const capRoof = new THREE.Mesh(new THREE.ConeGeometry(1.06, 0.56, 4), templeMat);
+  capRoof.position.set(0, 3.18, 0);
+  capRoof.rotation.y = Math.PI / 4;
+  group.add(capRoof);
 
-    const artPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 1.2), mat);
-    artPlane.position.set(fx, 1.74, -0.02);
-    group.add(artPlane);
-  });
+  const spire = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), goldTrimMat);
+  spire.position.set(0, 3.56, 0);
+  group.add(spire);
 
   group.userData.signGroup = signGroup;
   group.userData.frameMat = frameMat;
@@ -3071,10 +3036,11 @@ export function createAngkorSunriseScene(
     map: waterReflectTex,
     bumpMap: waterBumpTex,
     bumpScale: 0.09,
-    roughness: 0.22,
-    metalness: 0.28,
-    emissive: new THREE.Color("#18233E"),
-    emissiveIntensity: 0.16 + initialSunrise.progress * 0.08,
+    roughness: 0.34,
+    metalness: 0.08,
+    emissive: new THREE.Color("#FFFFFF"),
+    emissiveMap: waterReflectTex,
+    emissiveIntensity: 0.56 + initialSunrise.progress * 0.14,
   });
   const moatWater = new THREE.Mesh(new THREE.PlaneGeometry(136, 106), waterMat);
   moatWater.rotation.x = -Math.PI / 2;
@@ -3086,7 +3052,7 @@ export function createAngkorSunriseScene(
     map: rippleTexA,
     transparent: true,
     depthWrite: false,
-    opacity: 0.48,
+    opacity: 0.54,
   });
   const waterRipplesA = new THREE.Mesh(new THREE.PlaneGeometry(132, 104), rippleMatA);
   waterRipplesA.rotation.x = -Math.PI / 2;
@@ -3098,7 +3064,7 @@ export function createAngkorSunriseScene(
     map: rippleTexB,
     transparent: true,
     depthWrite: false,
-    opacity: 0.34,
+    opacity: 0.4,
   });
   const waterRipplesB = new THREE.Mesh(new THREE.PlaneGeometry(132, 104), rippleMatB);
   waterRipplesB.rotation.x = -Math.PI / 2;
@@ -3111,11 +3077,11 @@ export function createAngkorSunriseScene(
     transparent: true,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
-    opacity: 0.44 + initialSunrise.progress * 0.32,
+    opacity: 0.48 + initialSunrise.progress * 0.3,
   });
-  const sunReflection = new THREE.Mesh(new THREE.PlaneGeometry(15, 58), shimmerMat);
+  const sunReflection = new THREE.Mesh(new THREE.PlaneGeometry(24, 62), shimmerMat);
   sunReflection.rotation.x = -Math.PI / 2;
-  sunReflection.position.set(0, -0.564, -19);
+  sunReflection.position.set(0, -0.564, -18);
   scene.add(sunReflection);
 
   const shimmerCoreTex = trackTex(createSunReflectionTexture(true));
@@ -3124,9 +3090,9 @@ export function createAngkorSunriseScene(
     transparent: true,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
-    opacity: 0.34 + initialSunrise.progress * 0.3,
+    opacity: 0.38 + initialSunrise.progress * 0.28,
   });
-  const sunReflectionCore = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 54), shimmerCoreMat);
+  const sunReflectionCore = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 56), shimmerCoreMat);
   sunReflectionCore.rotation.x = -Math.PI / 2;
   sunReflectionCore.position.set(0, -0.561, -20);
   scene.add(sunReflectionCore);
@@ -3418,30 +3384,20 @@ export function createAngkorSunriseScene(
   leftPavilion.rotation.y = SIGN_PROPS_CONFIG.khqr.rotY;
   scene.add(leftPavilion);
 
-  // Station 3: Carved Gallery Wall (Hero Center 1024x1280 Sign + Symmetrical Flanking Frames)
+  // Station 3: Sleek Freestanding Center Gallery Sign Stand (no wide side brick wall)
   const galleryCenterMat = createSignMaterial(
     renderGallerySignCanvas({ slideIndex: 0 }, null, mergedPalette),
     0.62
   );
-  const galleryLeftMat = createSignMaterial(
-    renderGallerySideCanvas(null, 2, mergedPalette),
-    0.58
-  );
-  const galleryRightMat = createSignMaterial(
-    renderGallerySideCanvas(null, 1, mergedPalette),
-    0.58
-  );
-  const galleryWall = buildGalleryCarvedWall(
+  const galleryStand = buildGalleryStand(
     templeMat,
     goldSandstoneMat,
     createSignFrameMat(),
-    galleryCenterMat,
-    galleryLeftMat,
-    galleryRightMat
+    galleryCenterMat
   );
-  galleryWall.position.set(...SIGN_PROPS_CONFIG.gallery.basePos);
-  galleryWall.rotation.y = SIGN_PROPS_CONFIG.gallery.rotY;
-  scene.add(galleryWall);
+  galleryStand.position.set(...SIGN_PROPS_CONFIG.gallery.basePos);
+  galleryStand.rotation.y = SIGN_PROPS_CONFIG.gallery.rotY;
+  scene.add(galleryStand);
 
   // Station 4: Right Pavilion with Upright Wishes Sign
   const wishesSignMat = createSignMaterial(renderWishesSignCanvas({}, mergedPalette), 0.62);
@@ -3450,7 +3406,7 @@ export function createAngkorSunriseScene(
   rightPavilion.rotation.y = SIGN_PROPS_CONFIG.wishes.rotY;
   scene.add(rightPavilion);
 
-  const stationSignAnims = [programStand, leftPavilion, galleryWall, rightPavilion].map((prop) => ({
+  const stationSignAnims = [programStand, leftPavilion, galleryStand, rightPavilion].map((prop) => ({
     signGroup: prop.userData.signGroup,
     frameMat: prop.userData.frameMat,
     baseEmissive: prop.userData.frameMat.emissiveIntensity,
@@ -3458,11 +3414,11 @@ export function createAngkorSunriseScene(
     arrivalElapsed: 0,
   }));
 
-  // Carved sandstone alcove pad (St1) & walkway bridges joining moatside pavilions to the causeway
+  // Carved sandstone alcove pad (St1) & walkway bridges joining moatside stands/pavilions to the causeway
   [
     [-3.45, 0.2, 2.1, 1.9],
     [-3.45, -6.4, 1.8, 1.8],
-    [3.75, -10.8, 2.0, 1.8],
+    [3.55, -10.8, 2.2, 1.6],
     [4.15, -16.8, 2.6, 1.8],
   ].forEach(([bx, bz, bw, bd]) => {
     const bridge = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.72, bd), templeMat);
@@ -3547,34 +3503,6 @@ export function createAngkorSunriseScene(
         }
       );
     }
-
-    if (data.prevUrl) {
-      loadImageCached(
-        data.prevUrl,
-        (img) => {
-          if (isDisposed || reqId !== galleryReqId) return;
-          swapMaterialTexture(
-            galleryLeftMat,
-            renderGallerySideCanvas(img, (data.slideIndex || 0) + 2, mergedPalette)
-          );
-        },
-        () => {}
-      );
-    }
-
-    if (data.nextUrl) {
-      loadImageCached(
-        data.nextUrl,
-        (img) => {
-          if (isDisposed || reqId !== galleryReqId) return;
-          swapMaterialTexture(
-            galleryRightMat,
-            renderGallerySideCanvas(img, (data.slideIndex || 0) + 1, mergedPalette)
-          );
-        },
-        () => {}
-      );
-    }
   };
 
   const updateWishesSign = (data = {}) => {
@@ -3582,12 +3510,10 @@ export function createAngkorSunriseScene(
     swapMaterialTexture(wishesSignMat, renderWishesSignCanvas(data, mergedPalette));
   };
 
-  // Pre-seed initial gallery images when provided at scene creation
+  // Pre-seed initial gallery image when provided at scene creation
   if (Array.isArray(galleryImageUrls) && galleryImageUrls.length > 0) {
     updateGallerySign({
       url: galleryImageUrls[0] || "",
-      prevUrl: galleryImageUrls[galleryImageUrls.length - 1] || "",
-      nextUrl: galleryImageUrls[1] || galleryImageUrls[0] || "",
       slideIndex: 0,
     });
   }
@@ -3776,7 +3702,7 @@ export function createAngkorSunriseScene(
     if (scene.fog) {
       scene.fog.color.lerpColors(fogPreDawnColor, fogDawnColor, sunrise.progress);
     }
-    waterMat.emissiveIntensity = 0.16 + sunrise.progress * 0.08;
+    waterMat.emissiveIntensity = 0.56 + sunrise.progress * 0.14;
 
     // 8. Sign arrival (Stations 1..4): 0.96 -> 1.0 scale & one-shot gold frame glow pulse
     for (let i = 0; i < stationSignAnims.length; i++) {
