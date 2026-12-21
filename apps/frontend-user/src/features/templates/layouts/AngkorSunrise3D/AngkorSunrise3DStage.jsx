@@ -16,12 +16,14 @@ import {
 import CoverBackground from "../../shared/Openings/CoverBackground";
 import { formatNumerals } from "../../shared/eventDateTime";
 import {
+  GOLD_DUST_CAP_DESKTOP,
   SUNRISE_SIGN_COLORS,
   SUNRISE_STATIONS,
   createAngkorSunriseScene,
   detectWebGLSupport,
   ensureKhmerSignFontsLoaded,
   evaluateSunrisePose,
+  getGoldDustCap,
   getSunriseCameraFov,
 } from "./sunriseGeometry";
 import templateManifest from "./template.json";
@@ -130,6 +132,9 @@ export default function AngkorSunrise3DStage({
   const [sceneVersion, setSceneVersion] = useState(0);
   const [templeSource, setTempleSource] = useState(() => (canRun3D ? "loading" : "procedural"));
   const [modelLoadProgress, setModelLoadProgress] = useState(0);
+  const [dustCount, setDustCount] = useState(() =>
+    typeof window !== "undefined" ? getGoldDustCap(window.innerWidth) : GOLD_DUST_CAP_DESKTOP
+  );
 
   const trackRef = useRef(null);
   const stageWrapRef = useRef(null);
@@ -137,8 +142,9 @@ export default function AngkorSunrise3DStage({
   const qrSourceRef = useRef(null);
   const sceneCtxRef = useRef(null);
   const isVisibleRef = useRef(true);
-  const tabHiddenRef = useRef(false);
+  const tabHiddenRef = useRef(typeof document !== "undefined" ? Boolean(document.hidden) : false);
   const isOpenRef = useRef(isOpen);
+  const openedAtElapsedRef = useRef(0);
   const aspectRef = useRef(16 / 9);
   const activeStationIdxRef = useRef(-1);
   const stationVisibleRef = useRef(false);
@@ -156,7 +162,11 @@ export default function AngkorSunrise3DStage({
   }, []);
 
   useEffect(() => {
+    const wasOpen = isOpenRef.current;
     isOpenRef.current = isOpen;
+    if (!wasOpen && isOpen) {
+      openedAtElapsedRef.current = -1;
+    }
   }, [isOpen]);
 
   // Reset journey progress when replayed or gate closes
@@ -282,7 +292,10 @@ export default function AngkorSunrise3DStage({
         background: computed.getPropertyValue("--tpl-bg").trim() || undefined,
         accent: computed.getPropertyValue("--tpl-accent").trim() || undefined,
       };
+      const viewportWidth = typeof window !== "undefined" ? window.innerWidth : 1024;
       ctx = createAngkorSunriseScene(canvas, palette, [], {
+        reducedMotion,
+        viewportWidth,
         onLoadProgress: (pct) => {
           if (!isEffectActive) return;
           const clamped = Math.max(0, Math.min(100, Math.round(Number(pct) || 0)));
@@ -295,6 +308,9 @@ export default function AngkorSunrise3DStage({
         },
       });
       sceneCtxRef.current = ctx;
+      setDustCount(
+        typeof ctx.particleCount === "number" ? ctx.particleCount : getGoldDustCap(viewportWidth)
+      );
       setSceneVersion((v) => v + 1);
     } catch {
       setTempleSource("procedural");
@@ -320,31 +336,16 @@ export default function AngkorSunrise3DStage({
     resizeObserver?.observe(wrap);
     window.addEventListener("resize", resize);
 
-    const visibilityObserver =
-      typeof IntersectionObserver !== "undefined"
-        ? new IntersectionObserver(
-            ([entry]) => {
-              isVisibleRef.current = Boolean(entry?.isIntersecting);
-            },
-            { threshold: 0.02 }
-          )
-        : null;
-    visibilityObserver?.observe(wrap);
-
-    const handleVisChange = () => {
-      tabHiddenRef.current = Boolean(document.hidden);
-    };
-    document.addEventListener("visibilitychange", handleVisChange);
-
     let rafId = 0;
     let lastNow = performance.now();
-    const startNow = lastNow;
-    let lowFpsStreak = 0;
-    let allowAmbientMotion = !ctx.lowEnd;
+    let activeElapsedSec = 0;
+    const allowAmbientMotion = !reducedMotion;
 
     const initialPose = evaluateSunrisePose(0, {
       isGate: !isOpenRef.current,
       aspect: aspectRef.current,
+      idleTimeSec: 0,
+      reducedMotion,
     });
     const smoothPos = new THREE.Vector3(...initialPose.pos);
     const smoothLook = new THREE.Vector3(...initialPose.lookAt);
@@ -352,22 +353,16 @@ export default function AngkorSunrise3DStage({
     const targetLookVec = new THREE.Vector3(...initialPose.lookAt);
 
     const tick = (now) => {
-      rafId = window.requestAnimationFrame(tick);
-      if (tabHiddenRef.current || !isVisibleRef.current) {
-        lastNow = now;
+      rafId = 0;
+      if (!isEffectActive || tabHiddenRef.current || !isVisibleRef.current) {
         return;
       }
 
       const rawDt = (now - lastNow) / 1000;
       lastNow = now;
       const dt = Math.min(0.05, Math.max(0.001, rawDt));
-      const elapsedSec = (now - startNow) / 1000;
-
-      if (rawDt > 0.065) {
-        lowFpsStreak += 1;
-        if (lowFpsStreak > 20) allowAmbientMotion = false;
-      } else {
-        lowFpsStreak = Math.max(0, lowFpsStreak - 1);
+      if (allowAmbientMotion) {
+        activeElapsedSec += dt;
       }
 
       // Framerate-independent exponential damping driven strictly by manual scroll progress
@@ -377,12 +372,21 @@ export default function AngkorSunrise3DStage({
       smoothedProgressRef.current =
         Math.abs(diff) < 0.00025 ? targetP : smoothedProgressRef.current + diff * progressAlpha;
 
+      // Record opening moment inside active timeline for smooth camera blend out of gate idle push-in
+      if (isOpenRef.current && openedAtElapsedRef.current < 0) {
+        openedAtElapsedRef.current = activeElapsedSec;
+      }
+
       const pose = evaluateSunrisePose(smoothedProgressRef.current, {
         isGate: !isOpenRef.current,
         aspect: aspectRef.current,
+        idleTimeSec: !isOpenRef.current ? activeElapsedSec : 0,
+        reducedMotion,
       });
 
-      const camAlpha = 1 - Math.exp(-10.5 * dt);
+      const sinceOpen = isOpenRef.current ? activeElapsedSec - openedAtElapsedRef.current : 0;
+      const camStiffness = isOpenRef.current && sinceOpen >= 0 && sinceOpen < 1.1 ? 4.8 : 10.5;
+      const camAlpha = 1 - Math.exp(-camStiffness * dt);
       targetPosVec.set(pose.pos[0], pose.pos[1], pose.pos[2]);
       targetLookVec.set(pose.lookAt[0], pose.lookAt[1], pose.lookAt[2]);
       smoothPos.lerp(targetPosVec, camAlpha);
@@ -402,15 +406,58 @@ export default function AngkorSunrise3DStage({
         }
       }
 
-      ctx.updateAmbient(elapsedSec, smoothedProgressRef.current, allowAmbientMotion);
+      ctx.updateAmbient(activeElapsedSec, smoothedProgressRef.current, allowAmbientMotion, {
+        reducedMotion,
+        dt,
+        activeStationIndex: isOpenRef.current ? pose.stationIndex : -1,
+        stationArrived: isOpenRef.current ? pose.stationArrived : false,
+      });
       ctx.renderer.render(ctx.scene, ctx.camera);
+
+      rafId = window.requestAnimationFrame(tick);
     };
 
-    rafId = window.requestAnimationFrame(tick);
+    const startLoop = () => {
+      if (isEffectActive && !rafId && isVisibleRef.current && !tabHiddenRef.current) {
+        lastNow = performance.now();
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const visibilityObserver =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            ([entry]) => {
+              const visible = Boolean(entry?.isIntersecting);
+              isVisibleRef.current = visible;
+              if (visible) startLoop();
+              else stopLoop();
+            },
+            { threshold: 0.02 }
+          )
+        : null;
+    visibilityObserver?.observe(wrap);
+
+    const handleVisChange = () => {
+      const hidden = Boolean(document.hidden);
+      tabHiddenRef.current = hidden;
+      if (hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener("visibilitychange", handleVisChange);
+
+    startLoop();
 
     return () => {
       isEffectActive = false;
-      window.cancelAnimationFrame(rafId);
+      stopLoop();
       resizeObserver?.disconnect();
       visibilityObserver?.disconnect();
       window.removeEventListener("resize", resize);
@@ -420,6 +467,7 @@ export default function AngkorSunrise3DStage({
     };
   }, [
     canRun3D,
+    reducedMotion,
     model?.tokens?.primary,
     model?.tokens?.secondary,
     model?.tokens?.background,
@@ -643,11 +691,13 @@ export default function AngkorSunrise3DStage({
     >
       <section
         ref={stageWrapRef}
-        className={`asr-stage-shell${!isOpen ? " is-gate" : " is-open"}${!canRun3D ? " is-fallback" : ""}`}
+        className={`asr-stage-shell${!isOpen ? " is-gate" : " is-open"}${!canRun3D ? " is-fallback" : ""}${reducedMotion ? " is-reduced-motion" : ""}`}
         data-testid="angkor-sunrise-stage"
         data-stage-phase={stagePhase}
         data-webgl-fallback={canRun3D ? "false" : "true"}
         data-temple-source={canRun3D ? templeSource : "procedural"}
+        data-ambient-motion={reducedMotion ? "reduced" : "active"}
+        data-dust-count={canRun3D ? dustCount : 0}
         aria-label={t("អង្គរពេលព្រឹក ៣ឌី", "Angkor Sunrise 3D")}
       >
         {/* 3D WebGL Sunrise Canvas (strictly omitted when WebGL unavailable or reduced-motion) */}

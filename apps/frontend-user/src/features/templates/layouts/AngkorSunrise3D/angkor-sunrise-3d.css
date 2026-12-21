@@ -404,6 +404,30 @@
   overflow-wrap: anywhere;
 }
 
+.tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-crest {
+  animation: asr-gate-rise 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-kicker {
+  animation: asr-gate-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-subtitle {
+  animation: asr-gate-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-names {
+  animation: asr-gate-rise 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-date {
+  animation: asr-gate-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-guest {
+  animation: asr-gate-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.48s both;
+}
+
 .tpl-angkor-sunrise-3d .asr-open-btn {
   display: inline-flex;
   align-items: center;
@@ -422,7 +446,9 @@
   line-height: 1.55;
   cursor: pointer;
   box-shadow: 0 0 0 0 color-mix(in srgb, var(--tpl-accent) 55%, transparent), var(--asr-shadow-gold);
-  animation: asr-dawn-pulse 2.3s ease-in-out infinite;
+  animation:
+    asr-gate-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.56s both,
+    asr-dawn-pulse 2.4s ease-in-out 1.18s infinite;
   transition: transform 0.2s ease, filter 0.2s ease;
 }
 
@@ -430,6 +456,7 @@
 .tpl-angkor-sunrise-3d .asr-open-btn:focus-visible {
   transform: translateY(-2px);
   filter: brightness(1.06);
+  animation-play-state: paused;
   outline: 2px solid var(--asr-gold-bright);
   outline-offset: 2px;
 }
@@ -476,16 +503,29 @@
   transition: width 0.22s ease-out;
 }
 
+@keyframes asr-gate-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 @keyframes asr-dawn-pulse {
   0%, 100% {
+    transform: scale(1);
     box-shadow:
-      0 0 0 0 color-mix(in srgb, var(--tpl-accent) 54%, transparent),
+      0 0 0 0 color-mix(in srgb, var(--tpl-accent) 56%, transparent),
       0 10px 26px -8px rgba(24, 12, 10, 0.45);
   }
   50% {
+    transform: scale(1.032);
     box-shadow:
-      0 0 0 11px color-mix(in srgb, var(--tpl-accent) 0%, transparent),
-      0 14px 32px -8px rgba(24, 12, 10, 0.5);
+      0 0 0 12px color-mix(in srgb, var(--tpl-accent) 0%, transparent),
+      0 14px 34px -6px color-mix(in srgb, var(--asr-gold-bright) 36%, rgba(24, 12, 10, 0.5));
   }
 }
 
@@ -1872,8 +1912,38 @@
   }
 }
 
-/* Reduced-Motion Overrides */
+/* Reduced-Motion Overrides (OS media query + explicit stage prop class) */
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-crest,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-kicker,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-subtitle,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-names,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-date,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-guest,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-open-btn,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-scroll-chevron,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-station-overlay {
+  animation: none !important;
+  transition: none !important;
+}
+
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-crest,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-kicker,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-subtitle,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-names,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-date,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-guest,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-open-btn {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-crest,
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-kicker,
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-subtitle,
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-names,
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-date,
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-guest,
   .tpl-angkor-sunrise-3d .asr-open-btn,
   .tpl-angkor-sunrise-3d .asr-scroll-chevron,
   .tpl-angkor-sunrise-3d .asr-station-overlay,
@@ -1882,5 +1952,16 @@
   .tpl-angkor-sunrise-3d .asr-dot-btn {
     animation: none !important;
     transition: none !important;
+  }
+
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-crest,
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-kicker,
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-subtitle,
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-names,
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-date,
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-guest,
+  .tpl-angkor-sunrise-3d .asr-open-btn {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

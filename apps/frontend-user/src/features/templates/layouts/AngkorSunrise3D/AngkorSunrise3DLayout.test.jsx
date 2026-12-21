@@ -5,11 +5,25 @@ import AngkorSunrise3DLayout from "./AngkorSunrise3DLayout";
 import AngkorSunrise3DStage from "./AngkorSunrise3DStage";
 import { ANGKOR_SUNRISE_3D_TEMPLATE } from "./angkorSunrise3dData";
 import {
+  GOLD_DUST_CAP_DESKTOP,
+  GOLD_DUST_CAP_MOBILE,
+  LOTUS_BOB_AMPLITUDE,
+  PALM_SWAY_MAX_RAD,
+  SIGN_ARRIVAL_DURATION_SEC,
+  SIGN_ARRIVAL_SCALE_START,
   SIGN_CANVAS_HEIGHT,
   SIGN_CANVAS_WIDTH,
+  SIGN_GLOW_DURATION_SEC,
+  SUNRISE_DURATION_SEC,
   SUNRISE_STATIONS,
   createAngkorSunriseScene,
+  evaluateGateIdleOffset,
+  evaluateLotusMotion,
+  evaluatePalmSway,
+  evaluateSignArrivalState,
   evaluateSunrisePose,
+  evaluateSunriseState,
+  getGoldDustCap,
   getSignWorldPose,
   getSunriseCameraFov,
   wrapKhmerText,
@@ -586,5 +600,146 @@ describe("AngkorSunrise3D Wedding Template", () => {
     expect(document.querySelectorAll(".asr-station-card")).toHaveLength(0);
     fireEvent.click(screen.getByTestId("angkor-sunrise-enter-btn"));
     expect(onJumpToFlat).toHaveBeenCalledTimes(1);
+  });
+
+  it("caps gold dust particles at 30 on mobile (<=480px) and 60 on desktop and exposes DOM motion attributes", () => {
+    expect(getGoldDustCap(390)).toBe(GOLD_DUST_CAP_MOBILE);
+    expect(getGoldDustCap(480)).toBe(30);
+    expect(getGoldDustCap(481)).toBe(GOLD_DUST_CAP_DESKTOP);
+    expect(getGoldDustCap(1440)).toBe(60);
+
+    const origWidth = window.innerWidth;
+    try {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
+      createAngkorSunriseScene.mockImplementation((_canvas, _palette, _urls, options) => ({
+        ...createMockSceneCtx(),
+        particleCount: getGoldDustCap(options?.viewportWidth),
+      }));
+
+      const { unmount: unmountMobile } = render(
+        <AngkorSunrise3DStage
+          model={{
+            title: "សិរីមង្គល",
+            groomName: "សុខ ដារ៉ា",
+            brideName: "ចាន់ ស្រីមុំ",
+          }}
+          isOpen={false}
+          webglSupported={true}
+          reducedMotion={false}
+        />
+      );
+      const mobileStage = screen.getByTestId("angkor-sunrise-stage");
+      expect(mobileStage).toHaveAttribute("data-ambient-motion", "active");
+      expect(mobileStage).toHaveAttribute("data-dust-count", "30");
+      unmountMobile();
+
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: 1440 });
+      render(
+        <AngkorSunrise3DStage
+          model={{
+            title: "សិរីមង្គល",
+            groomName: "សុខ ដារ៉ា",
+            brideName: "ចាន់ ស្រីមុំ",
+          }}
+          isOpen={false}
+          webglSupported={true}
+          reducedMotion={false}
+        />
+      );
+      const desktopStage = screen.getByTestId("angkor-sunrise-stage");
+      expect(desktopStage).toHaveAttribute("data-ambient-motion", "active");
+      expect(desktopStage).toHaveAttribute("data-dust-count", "60");
+    } finally {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: origWidth });
+    }
+  });
+
+  it("disables all ambient animations under prefers-reduced-motion and holds sunrise at settled bright dawn", () => {
+    window.matchMedia = vi.fn().mockImplementation((query) => ({
+      matches: query === "(prefers-reduced-motion: reduce)",
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+
+    render(
+      <MemoryRouter>
+        <AngkorSunrise3DLayout tpl={ANGKOR_SUNRISE_3D_TEMPLATE} />
+      </MemoryRouter>
+    );
+
+    const stage = screen.getByTestId("angkor-sunrise-stage");
+    expect(stage).toHaveAttribute("data-ambient-motion", "reduced");
+    expect(stage).toHaveAttribute("data-dust-count", "0");
+    expect(stage).toHaveClass("is-reduced-motion");
+
+    const settled = evaluateSunriseState(SUNRISE_DURATION_SEC, false);
+    expect(evaluateSunriseState(0, true)).toEqual(settled);
+    expect(evaluatePalmSway(5, 1.2, true)).toEqual({ rotZ: 0, rotX: 0 });
+    expect(evaluateLotusMotion(5, 1.2, 1, true)).toEqual({ yOffset: 0, rotYOffset: 0 });
+    expect(evaluateSignArrivalState(0.2, false, true)).toEqual({ scale: 1, glowBoost: 0 });
+    expect(evaluateGateIdleOffset(6, false, true)).toEqual({
+      posOffset: [0, 0, 0],
+      lookOffset: [0, 0, 0],
+    });
+  });
+
+  it("progresses sunrise cleanly over 0->20s and holds afterward", () => {
+    const t0 = evaluateSunriseState(0, false);
+    const t4 = evaluateSunriseState(4, false);
+    const t20 = evaluateSunriseState(20, false);
+    const t45 = evaluateSunriseState(45, false);
+
+    expect(t0.progress).toBe(0);
+    expect(t4.progress).toBeGreaterThan(t0.progress);
+    expect(t4.progress).toBeLessThan(1);
+    expect(t4.sunY).toBeGreaterThan(t0.sunY);
+    expect(t20.sunY).toBeGreaterThan(t4.sunY);
+    expect(t20.goldOpacity).toBeGreaterThan(t4.goldOpacity);
+    expect(t20.hemiIntensity).toBeGreaterThan(t0.hemiIntensity);
+    expect(t20.sunKeyIntensity).toBeGreaterThan(t0.sunKeyIntensity);
+    expect(t20.isSettled).toBe(true);
+    expect(t45).toEqual(t20);
+  });
+
+  it("bounds palm sway (±2deg), lotus bob (±0.05), sign arrival (0.96->1 + one-shot glow), and gate idle push-in", () => {
+    for (let s = 0; s <= 40; s++) {
+      const sway = evaluatePalmSway(s * 0.45, 0.7, false);
+      expect(Math.abs(sway.rotZ)).toBeLessThanOrEqual(PALM_SWAY_MAX_RAD + 1e-6);
+      expect(Math.abs(sway.rotX)).toBeLessThanOrEqual(PALM_SWAY_MAX_RAD + 1e-6);
+
+      const lotusA = evaluateLotusMotion(s * 0.35, 0.4, 1, false);
+      const lotusB = evaluateLotusMotion(s * 0.35, 2.2, -1, false);
+      expect(Math.abs(lotusA.yOffset)).toBeLessThanOrEqual(LOTUS_BOB_AMPLITUDE + 1e-6);
+      expect(Math.abs(lotusB.yOffset)).toBeLessThanOrEqual(LOTUS_BOB_AMPLITUDE + 1e-6);
+    }
+    expect(evaluateLotusMotion(3, 0.2, 1, false).rotYOffset).not.toBeCloseTo(
+      evaluateLotusMotion(0, 0.2, 1, false).rotYOffset,
+      3
+    );
+
+    expect(evaluateSignArrivalState(0, false, false)).toEqual({
+      scale: SIGN_ARRIVAL_SCALE_START,
+      glowBoost: 0,
+    });
+    const arrivedStart = evaluateSignArrivalState(0, true, false);
+    const arrivedMid = evaluateSignArrivalState(SIGN_GLOW_DURATION_SEC * 0.5, true, false);
+    const arrivedDone = evaluateSignArrivalState(
+      Math.max(SIGN_ARRIVAL_DURATION_SEC, SIGN_GLOW_DURATION_SEC) + 0.1,
+      true,
+      false
+    );
+    expect(arrivedStart.scale).toBeCloseTo(SIGN_ARRIVAL_SCALE_START, 5);
+    expect(arrivedMid.glowBoost).toBeGreaterThan(0.5);
+    expect(arrivedDone.scale).toBeCloseTo(1, 5);
+    expect(arrivedDone.glowBoost).toBe(0);
+
+    const idle0 = evaluateSunrisePose(0, { isGate: true, aspect: 1440 / 900, idleTimeSec: 0 });
+    const idleMid = evaluateSunrisePose(0, { isGate: true, aspect: 1440 / 900, idleTimeSec: 8 });
+    expect(idleMid.pos[2]).toBeLessThan(idle0.pos[2]);
   });
 });

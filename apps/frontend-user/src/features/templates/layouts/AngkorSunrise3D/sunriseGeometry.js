@@ -212,7 +212,111 @@ export const SUNRISE_STATIONS = [
   },
 ];
 
-export const GOLD_DUST_CAP = 56;
+export const GOLD_DUST_CAP_DESKTOP = 60;
+export const GOLD_DUST_CAP_MOBILE = 30;
+export const GOLD_DUST_CAP = GOLD_DUST_CAP_DESKTOP;
+export const SUNRISE_DURATION_SEC = 20;
+export const PALM_SWAY_MAX_RAD = (2 * Math.PI) / 180;
+export const LOTUS_BOB_AMPLITUDE = 0.05;
+export const SIGN_ARRIVAL_SCALE_START = 0.96;
+export const SIGN_ARRIVAL_DURATION_SEC = 0.55;
+export const SIGN_GLOW_DURATION_SEC = 0.95;
+
+export function getGoldDustCap(viewportWidth = 1024) {
+  return Number(viewportWidth) <= 480 ? GOLD_DUST_CAP_MOBILE : GOLD_DUST_CAP_DESKTOP;
+}
+
+/**
+ * Evaluates sunrise progression over the first 20s of active playback and holds cleanly
+ * at full bright dawn state afterward (or immediately when reducedMotion is enabled).
+ */
+export function evaluateSunriseState(elapsedSec = 0, reducedMotion = false) {
+  const rawT = reducedMotion
+    ? 1
+    : Math.max(0, Math.min(1, Number(elapsedSec) / SUNRISE_DURATION_SEC));
+  // Gentle ease-out quad: visible dawn progression in first 4s, silky hold at t=20s
+  const progress = 1 - (1 - rawT) * (1 - rawT);
+
+  const coralRise = Math.min(1, progress * 1.45);
+  const coralSettle = Math.max(0, (progress - 0.55) / 0.45);
+  const coralOpacity = Math.max(0.28, Math.min(1, 0.28 + coralRise * 0.72)) * (1 - coralSettle * 0.36);
+  const goldOpacity = Math.pow(progress, 1.15) * 0.88;
+
+  return {
+    rawT,
+    progress,
+    isSettled: rawT >= 1,
+    sunY: 5.6 + progress * 4.2,
+    discOpacity: 0.64 + progress * 0.34,
+    innerHaloOpacity: 0.24 + progress * 0.34,
+    outerHaloOpacity: 0.16 + progress * 0.2,
+    discScale: 4.3 + progress * 1.1,
+    innerHaloScale: 11.5 + progress * 5.0,
+    outerHaloScale: 24 + progress * 12,
+    coralOpacity,
+    goldOpacity,
+    hemiIntensity: 0.92 + progress * 0.56,
+    sunKeyIntensity: 1.2 + progress * 1.15,
+    rimIntensity: 0.72 + progress * 0.36,
+    exposure: 0.96 + progress * 0.12,
+  };
+}
+
+/**
+ * Evaluates palm crown sway rotation strictly bounded within ±2deg (±0.0349 rad).
+ */
+export function evaluatePalmSway(elapsedSec = 0, phase = 0, reducedMotion = false) {
+  if (reducedMotion) return { rotZ: 0, rotX: 0 };
+  return {
+    rotZ: Math.sin(elapsedSec * 0.72 + phase) * PALM_SWAY_MAX_RAD,
+    rotX: Math.sin(elapsedSec * 0.48 + phase * 1.4 + 0.8) * (PALM_SWAY_MAX_RAD * 0.45),
+  };
+}
+
+/**
+ * Evaluates individual lotus flower bob (±0.05 units) and slow Y-axis rotation.
+ */
+export function evaluateLotusMotion(elapsedSec = 0, phase = 0, spinDir = 1, reducedMotion = false) {
+  if (reducedMotion) return { yOffset: 0, rotYOffset: 0 };
+  return {
+    yOffset: Math.sin(elapsedSec * 1.05 + phase) * LOTUS_BOB_AMPLITUDE,
+    rotYOffset: elapsedSec * 0.12 * spinDir + Math.sin(elapsedSec * 0.38 + phase) * 0.16,
+  };
+}
+
+/**
+ * Evaluates station 3D sign arrival scale (0.96 -> 1.0) and one-shot gold frame emissive pulse.
+ */
+export function evaluateSignArrivalState(arrivalElapsedSec = 0, isArrived = false, reducedMotion = false) {
+  if (reducedMotion) return { scale: 1, glowBoost: 0 };
+  if (!isArrived) return { scale: SIGN_ARRIVAL_SCALE_START, glowBoost: 0 };
+  const t = Math.max(0, Number(arrivalElapsedSec) || 0);
+  const scaleT = Math.min(1, t / SIGN_ARRIVAL_DURATION_SEC);
+  const easedScale = 1 - Math.pow(1 - scaleT, 3);
+  const scale = SIGN_ARRIVAL_SCALE_START + (1 - SIGN_ARRIVAL_SCALE_START) * easedScale;
+  const glowBoost = t < SIGN_GLOW_DURATION_SEC ? Math.sin((t / SIGN_GLOW_DURATION_SEC) * Math.PI) * 0.82 : 0;
+  return { scale, glowBoost };
+}
+
+/**
+ * Gentle slow temple camera push-in idle offset while cover gate is closed.
+ */
+export function evaluateGateIdleOffset(idleTimeSec = 0, isPortrait = false, reducedMotion = false) {
+  if (reducedMotion || idleTimeSec <= 0) {
+    return { posOffset: [0, 0, 0], lookOffset: [0, 0, 0] };
+  }
+  const push = 0.5 - 0.5 * Math.cos(idleTimeSec * 0.28);
+  if (isPortrait) {
+    return {
+      posOffset: [Math.sin(idleTimeSec * 0.16) * 0.18, push * 0.14, -push * 1.5],
+      lookOffset: [0, push * 0.25, 0],
+    };
+  }
+  return {
+    posOffset: [Math.sin(idleTimeSec * 0.16) * 0.32, push * 0.18, -push * 1.85],
+    lookOffset: [Math.sin(idleTimeSec * 0.14) * 0.22, push * 0.12, 0],
+  };
+}
 
 const MATERIAL_TEXTURE_SLOTS = [
   "map",
@@ -318,35 +422,67 @@ function disposeObjectTree(root, extraTextures) {
 }
 
 /**
- * Smooth Dawn Sky Dome texture: deep indigo zenith -> mauve/rose -> peach/coral -> warm gold horizon.
+ * Layered Dawn Sky Dome textures (zero canvas redraw per frame — crossfaded by opacity):
+ *   pre-dawn indigo -> rose/coral sunrise -> warm champagne-gold full dawn.
  */
-function createDawnSkyTexture(accentHex = "#E8875A") {
+function createPreDawnIndigoSkyTexture() {
   const { canvas, ctx } = makeCanvas(1024, 512);
   if (!ctx) return null;
 
   const grad = ctx.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0.0, "#141838");
-  grad.addColorStop(0.16, "#27224A");
-  grad.addColorStop(0.28, "#56335A");
-  grad.addColorStop(0.38, "#994D62");
-  grad.addColorStop(0.455, accentHex);
-  grad.addColorStop(0.505, "#F5B87B");
-  grad.addColorStop(0.545, "#FDE3A7");
-  grad.addColorStop(0.61, "#DF9E72");
-  grad.addColorStop(0.76, "#694646");
-  grad.addColorStop(1.0, "#231B26");
+  grad.addColorStop(0.0, "#0B0F26");
+  grad.addColorStop(0.18, "#161B3D");
+  grad.addColorStop(0.34, "#2B2349");
+  grad.addColorStop(0.45, "#5A3352");
+  grad.addColorStop(0.51, "#8C4A5E");
+  grad.addColorStop(0.56, "#4A3248");
+  grad.addColorStop(0.72, "#1E1C32");
+  grad.addColorStop(1.0, "#0E1224");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 1024, 512);
 
-  // Soft wispy dawn cirrus ribbons across upper-mid sky
-  for (let i = 0; i < 16; i++) {
-    const cx = pseudoNoise(i * 3.1) * 1024;
-    const cy = 148 + pseudoNoise(i * 7.7) * 102;
+  // Subtle fading dawn stars near indigo zenith
+  ctx.fillStyle = "#FFF7E4";
+  for (let s = 0; s < 42; s++) {
+    const sx = pseudoNoise(s * 17.3 + 2) * 1024;
+    const sy = pseudoNoise(s * 9.1 + 5) * 136;
+    const sr = 0.65 + pseudoNoise(s * 23.7) * 1.05;
+    ctx.globalAlpha = 0.28 + pseudoNoise(s * 4.3) * 0.45;
+    ctx.beginPath();
+    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createCoralSkyOverlayTexture(accentHex = "#E8875A") {
+  const { canvas, ctx } = makeCanvas(1024, 512);
+  if (!ctx) return null;
+
+  ctx.clearRect(0, 0, 1024, 512);
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0.0, "rgba(28, 22, 58, 0.0)");
+  grad.addColorStop(0.22, "rgba(86, 42, 76, 0.34)");
+  grad.addColorStop(0.36, "rgba(176, 78, 92, 0.72)");
+  grad.addColorStop(0.455, accentHex);
+  grad.addColorStop(0.505, "rgba(246, 168, 118, 0.94)");
+  grad.addColorStop(0.565, "rgba(196, 114, 96, 0.68)");
+  grad.addColorStop(0.72, "rgba(62, 40, 56, 0.0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1024, 512);
+
+  for (let i = 0; i < 14; i++) {
+    const cx = pseudoNoise(i * 3.1 + 1.4) * 1024;
+    const cy = 152 + pseudoNoise(i * 7.7) * 98;
     const rx = 74 + pseudoNoise(i * 11.3) * 124;
-    const ry = 7 + pseudoNoise(i * 5.9) * 14;
+    const ry = 7 + pseudoNoise(i * 5.9) * 13;
     const cg = ctx.createRadialGradient(cx, cy, 4, cx, cy, rx);
-    cg.addColorStop(0, i % 2 === 0 ? "rgba(255, 224, 178, 0.26)" : "rgba(242, 166, 138, 0.22)");
-    cg.addColorStop(0.55, "rgba(232, 135, 90, 0.1)");
+    cg.addColorStop(0, "rgba(255, 194, 152, 0.3)");
+    cg.addColorStop(0.6, "rgba(232, 135, 90, 0.12)");
     cg.addColorStop(1, "rgba(232, 135, 90, 0)");
     ctx.fillStyle = cg;
     ctx.save();
@@ -358,26 +494,52 @@ function createDawnSkyTexture(accentHex = "#E8875A") {
     ctx.restore();
   }
 
-  // Soft warm gold horizon band
-  const horizonBand = ctx.createLinearGradient(0, 246, 0, 302);
-  horizonBand.addColorStop(0, "rgba(255, 232, 180, 0)");
-  horizonBand.addColorStop(0.5, "rgba(255, 238, 194, 0.28)");
-  horizonBand.addColorStop(1, "rgba(232, 165, 110, 0)");
-  ctx.fillStyle = horizonBand;
-  ctx.fillRect(0, 246, 1024, 56);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
 
-  // Subtle fading dawn stars near zenith
-  ctx.fillStyle = "#FFF7E4";
-  for (let s = 0; s < 32; s++) {
-    const sx = pseudoNoise(s * 17.3 + 2) * 1024;
-    const sy = pseudoNoise(s * 9.1 + 5) * 118;
-    const sr = 0.65 + pseudoNoise(s * 23.7) * 0.95;
-    ctx.globalAlpha = 0.22 + pseudoNoise(s * 4.3) * 0.4;
+function createGoldDawnSkyOverlayTexture() {
+  const { canvas, ctx } = makeCanvas(1024, 512);
+  if (!ctx) return null;
+
+  ctx.clearRect(0, 0, 1024, 512);
+  const grad = ctx.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0.0, "rgba(38, 48, 92, 0.0)");
+  grad.addColorStop(0.24, "rgba(104, 74, 96, 0.24)");
+  grad.addColorStop(0.37, "rgba(222, 138, 96, 0.56)");
+  grad.addColorStop(0.46, "rgba(249, 196, 122, 0.92)");
+  grad.addColorStop(0.515, "rgba(255, 234, 174, 0.98)");
+  grad.addColorStop(0.565, "rgba(240, 186, 122, 0.7)");
+  grad.addColorStop(0.72, "rgba(96, 68, 56, 0.0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1024, 512);
+
+  for (let i = 0; i < 16; i++) {
+    const cx = pseudoNoise(i * 4.3 + 2.1) * 1024;
+    const cy = 158 + pseudoNoise(i * 6.9) * 102;
+    const rx = 82 + pseudoNoise(i * 9.7) * 128;
+    const ry = 8 + pseudoNoise(i * 5.3) * 14;
+    const cg = ctx.createRadialGradient(cx, cy, 4, cx, cy, rx);
+    cg.addColorStop(0, "rgba(255, 240, 196, 0.34)");
+    cg.addColorStop(0.55, "rgba(248, 198, 126, 0.12)");
+    cg.addColorStop(1, "rgba(248, 198, 126, 0)");
+    ctx.fillStyle = cg;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, ry / rx);
     ctx.beginPath();
-    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
   }
-  ctx.globalAlpha = 1;
+
+  const horizonBand = ctx.createLinearGradient(0, 244, 0, 304);
+  horizonBand.addColorStop(0, "rgba(255, 236, 182, 0)");
+  horizonBand.addColorStop(0.5, "rgba(255, 244, 206, 0.36)");
+  horizonBand.addColorStop(1, "rgba(242, 180, 118, 0)");
+  ctx.fillStyle = horizonBand;
+  ctx.fillRect(0, 244, 1024, 60);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -448,23 +610,49 @@ function createCloudTexture() {
   return tex;
 }
 
+/**
+ * Soft radial-masked morning mist wisp texture (zero hard canvas edges on all 4 sides).
+ */
 function createMistTexture() {
-  const { canvas, ctx } = makeCanvas(512, 128);
+  const W = 512;
+  const H = 256;
+  const { canvas, ctx } = makeCanvas(W, H);
   if (!ctx) return null;
 
-  for (let i = 0; i < 6; i++) {
-    const cx = 70 + i * 74;
-    const cy = 66 + Math.sin(i * 1.4) * 10;
-    const r = 74 + (i % 2) * 20;
-    const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, r);
-    g.addColorStop(0, "rgba(255, 238, 212, 0.36)");
-    g.addColorStop(0.55, "rgba(244, 202, 168, 0.15)");
-    g.addColorStop(1, "rgba(244, 202, 168, 0)");
+  ctx.clearRect(0, 0, W, H);
+  for (let i = 0; i < 7; i++) {
+    const cx = 110 + i * 48;
+    const cy = H * 0.52 + Math.sin(i * 1.45) * 14;
+    const rx = 86 + (i % 2) * 18;
+    const ry = 46 + (i % 3) * 8;
+    const g = ctx.createRadialGradient(cx, cy, 6, cx, cy, rx);
+    g.addColorStop(0, "rgba(255, 242, 222, 0.56)");
+    g.addColorStop(0.5, "rgba(244, 212, 186, 0.22)");
+    g.addColorStop(1, "rgba(244, 212, 186, 0)");
     ctx.fillStyle = g;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, ry / rx);
     ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
   }
+
+  // Elliptical destination-in mask guarantees alpha === 0 strictly inside every edge
+  ctx.save();
+  ctx.globalCompositeOperation = "destination-in";
+  ctx.translate(W * 0.5, H * 0.5);
+  ctx.scale(1, H / W);
+  const mask = ctx.createRadialGradient(0, 0, W * 0.08, 0, 0, W * 0.46);
+  mask.addColorStop(0, "rgba(255, 255, 255, 1)");
+  mask.addColorStop(0.58, "rgba(255, 255, 255, 0.72)");
+  mask.addColorStop(1, "rgba(255, 255, 255, 0)");
+  ctx.fillStyle = mask;
+  ctx.beginPath();
+  ctx.arc(0, 0, W * 0.48, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -487,49 +675,72 @@ function createGoldDustTexture() {
 }
 
 /**
- * Smooth Angkor Moat Dawn Reflection Texture:
- * indigo outer edges -> twilight mauve -> rose/coral -> warm golden central sun reflection streak.
+ * Rich Reflective Angkor Moat Water Texture:
+ * deep twilight indigo-slate flanks -> soft mauve -> warm apricot -> golden central sun axis,
+ * with subtle inverted Angkor 5-tower reflection silhouette & silky dawn wavelets (NOT flat red!).
  */
 function createMoatReflectionTexture() {
   const { canvas, ctx } = makeCanvas(1024, 512);
   if (!ctx) return null;
 
-  // Horizontal symmetric dawn sky reflection gradient across moat width
+  // Deep reflective dawn water gradient across moat width
   const horiz = ctx.createLinearGradient(0, 0, 1024, 0);
-  horiz.addColorStop(0.0, "#1C2444");
-  horiz.addColorStop(0.16, "#362D50");
-  horiz.addColorStop(0.3, "#7E4B5D");
-  horiz.addColorStop(0.4, "#C77565");
-  horiz.addColorStop(0.46, "#EDA672");
-  horiz.addColorStop(0.5, "#FCE19E");
-  horiz.addColorStop(0.54, "#EDA672");
-  horiz.addColorStop(0.6, "#C77565");
-  horiz.addColorStop(0.7, "#7E4B5D");
-  horiz.addColorStop(0.84, "#362D50");
-  horiz.addColorStop(1.0, "#1C2444");
+  horiz.addColorStop(0.0, "#0F1A34");
+  horiz.addColorStop(0.18, "#1A2648");
+  horiz.addColorStop(0.32, "#2F3154");
+  horiz.addColorStop(0.41, "#5F4960");
+  horiz.addColorStop(0.465, "#BA886B");
+  horiz.addColorStop(0.5, "#FCE4A6");
+  horiz.addColorStop(0.535, "#BA886B");
+  horiz.addColorStop(0.59, "#5F4960");
+  horiz.addColorStop(0.68, "#2F3154");
+  horiz.addColorStop(0.82, "#1A2648");
+  horiz.addColorStop(1.0, "#0F1A34");
   ctx.fillStyle = horiz;
   ctx.fillRect(0, 0, 1024, 512);
 
-  // Depth tint from temple horizon (top) to deeper foreground moat (bottom)
+  // Depth vignette: sunlit near temple horizon (top) to deep indigo reflective foreground (bottom)
   const depth = ctx.createLinearGradient(0, 0, 0, 512);
-  depth.addColorStop(0.0, "rgba(255, 224, 162, 0.24)");
-  depth.addColorStop(0.42, "rgba(196, 118, 102, 0.08)");
-  depth.addColorStop(0.78, "rgba(32, 34, 64, 0.26)");
-  depth.addColorStop(1.0, "rgba(22, 26, 52, 0.48)");
+  depth.addColorStop(0.0, "rgba(255, 224, 168, 0.2)");
+  depth.addColorStop(0.34, "rgba(44, 54, 92, 0.14)");
+  depth.addColorStop(0.68, "rgba(18, 26, 54, 0.42)");
+  depth.addColorStop(1.0, "rgba(10, 16, 36, 0.62)");
   ctx.fillStyle = depth;
   ctx.fillRect(0, 0, 1024, 512);
 
-  // Silky horizontal dawn reflection wave lines baked smoothly into water
-  for (let i = 0; i < 210; i++) {
-    const y = (i / 210) * 512;
-    const distFromCenter = (pseudoNoise(i * 4.7) - 0.5) * 900;
+  // Faint inverted 5-tower temple reflection mirrored in upper-center moat water
+  ctx.save();
+  ctx.fillStyle = "rgba(16, 18, 34, 0.34)";
+  [
+    [0.44, 24, 48],
+    [0.47, 28, 74],
+    [0.5, 36, 112],
+    [0.53, 28, 74],
+    [0.56, 24, 48],
+  ].forEach(([txFrac, tw, th]) => {
+    const tx = 1024 * txFrac;
+    ctx.beginPath();
+    ctx.moveTo(tx - tw * 0.6, 8);
+    ctx.quadraticCurveTo(tx - tw * 0.3, 8 + th * 0.68, tx, 8 + th);
+    ctx.quadraticCurveTo(tx + tw * 0.3, 8 + th * 0.68, tx + tw * 0.6, 8);
+    ctx.closePath();
+    ctx.fill();
+  });
+  ctx.restore();
+
+  // Horizontal wave reflection streaks (cool twilight sky glints on flanks + gold along center axis)
+  for (let i = 0; i < 240; i++) {
+    const y = (i / 240) * 512;
+    const distFromCenter = (pseudoNoise(i * 4.7) - 0.5) * 960;
     const xCenter = 512 + distFromCenter;
-    const nearSun = Math.abs(distFromCenter) < 150;
-    const len = 34 + pseudoNoise(i * 9.3) * 110;
+    const nearSun = Math.abs(distFromCenter) < 130;
+    const len = 30 + pseudoNoise(i * 9.3) * 118;
     ctx.strokeStyle = nearSun
-      ? `rgba(255, 236, 182, ${0.18 + pseudoNoise(i * 2.3) * 0.24})`
-      : `rgba(232, 168, 150, ${0.07 + pseudoNoise(i * 6.1) * 0.11})`;
-    ctx.lineWidth = nearSun ? 1.8 : 1.1;
+      ? `rgba(255, 238, 188, ${0.2 + pseudoNoise(i * 2.3) * 0.28})`
+      : i % 3 === 0
+        ? `rgba(128, 152, 206, ${0.09 + pseudoNoise(i * 6.1) * 0.14})`
+        : `rgba(18, 24, 48, ${0.18 + pseudoNoise(i * 3.9) * 0.16})`;
+    ctx.lineWidth = nearSun ? 1.9 : 1.3;
     ctx.beginPath();
     ctx.moveTo(xCenter - len * 0.5, y);
     ctx.quadraticCurveTo(xCenter, y + Math.sin(i * 1.7) * 2.4, xCenter + len * 0.5, y);
@@ -544,60 +755,107 @@ function createMoatReflectionTexture() {
 }
 
 /**
- * Seamless animated ripple overlay texture drifting gently over the dawn reflection water.
+ * Seamless tileable grayscale bump texture for real directional specular wave ripples.
  */
-function createMoatRippleOverlayTexture() {
+function createWaterBumpTexture() {
+  const S = 256;
+  const { canvas, ctx } = makeCanvas(S, S);
+  if (!ctx) return null;
+
+  const img = ctx.createImageData(S, S);
+  const data = img.data;
+  for (let y = 0; y < S; y++) {
+    const v = (y / S) * Math.PI * 2;
+    for (let x = 0; x < S; x++) {
+      const u = (x / S) * Math.PI * 2;
+      const w1 = Math.sin(v * 6 + Math.sin(u * 2) * 0.8);
+      const w2 = Math.cos(v * 11 - u * 3) * 0.45;
+      const w3 = Math.sin(u * 5 + v * 4) * 0.28;
+      const val = Math.max(0, Math.min(255, Math.round(128 + (w1 + w2 + w3) * 58)));
+      const idx = (y * S + x) * 4;
+      data[idx] = val;
+      data[idx + 1] = val;
+      data[idx + 2] = val;
+      data[idx + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(9, 12);
+  return tex;
+}
+
+/**
+ * Seamless animated ripple overlay texture drifting over the reflective moat water.
+ */
+function createMoatRippleOverlayTexture(variant = 1) {
   const { canvas, ctx } = makeCanvas(512, 512);
   if (!ctx) return null;
 
   ctx.clearRect(0, 0, 512, 512);
-
-  for (let i = 0; i < 120; i++) {
-    const y = (i / 120) * 512;
-    const xStart = pseudoNoise(i * 5.3) * 400;
-    const len = 36 + pseudoNoise(i * 11.7) * 118;
+  const count = variant === 1 ? 150 : 120;
+  for (let i = 0; i < count; i++) {
+    const y = (i / count) * 512;
+    const xStart = pseudoNoise(i * (5.3 + variant * 2.1)) * 420;
+    const len = (variant === 1 ? 42 : 28) + pseudoNoise(i * (11.7 + variant)) * 124;
     const isHighlight = i % 2 === 0;
-    ctx.strokeStyle = isHighlight
-      ? `rgba(255, 232, 184, ${0.14 + pseudoNoise(i * 3.1) * 0.18})`
-      : `rgba(24, 28, 52, ${0.14 + pseudoNoise(i * 7.3) * 0.14})`;
-    ctx.lineWidth = isHighlight ? 1.4 : 1.8;
+    if (variant === 1) {
+      ctx.strokeStyle = isHighlight
+        ? `rgba(255, 236, 192, ${0.18 + pseudoNoise(i * 3.1) * 0.22})`
+        : `rgba(12, 18, 42, ${0.22 + pseudoNoise(i * 7.3) * 0.18})`;
+      ctx.lineWidth = isHighlight ? 1.8 : 2.1;
+    } else {
+      ctx.strokeStyle = isHighlight
+        ? `rgba(164, 190, 234, ${0.15 + pseudoNoise(i * 4.7) * 0.18})`
+        : `rgba(255, 212, 148, ${0.12 + pseudoNoise(i * 6.3) * 0.16})`;
+      ctx.lineWidth = isHighlight ? 1.3 : 1.5;
+    }
     ctx.beginPath();
     ctx.moveTo(xStart, y);
-    ctx.quadraticCurveTo(xStart + len * 0.5, y + Math.sin(i * 1.3) * 2.6, xStart + len, y);
+    ctx.quadraticCurveTo(xStart + len * 0.5, y + Math.sin(i * 1.3 + variant) * 3.0, xStart + len, y);
     ctx.stroke();
   }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(9, 10);
+  tex.repeat.set(variant === 1 ? 8 : 13, variant === 1 ? 11 : 16);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
 
-function createSunReflectionTexture() {
+function createSunReflectionTexture(tightCore = false) {
   const { canvas, ctx } = makeCanvas(256, 512);
   if (!ctx) return null;
 
-  for (let i = 0; i < 88; i++) {
-    const t = i / 88;
+  ctx.clearRect(0, 0, 256, 512);
+  const bars = tightCore ? 110 : 96;
+  for (let i = 0; i < bars; i++) {
+    const t = i / bars;
     const y = t * 512;
-    const spread = 16 + t * 66;
-    const x = 128 + (pseudoNoise(i * 5.7) - 0.5) * spread * 0.65;
-    const w = 14 + (1 - t * 0.35) * 46 * (0.42 + pseudoNoise(i * 11.1) * 0.72);
-    const alpha = (0.14 + pseudoNoise(i * 7.3) * 0.28) * (1 - Math.abs(t - 0.48) * 1.15);
+    const spread = tightCore ? 10 + t * 28 : 16 + t * 72;
+    const x = 128 + (pseudoNoise(i * (tightCore ? 7.9 : 5.7)) - 0.5) * spread * 0.72;
+    const w = tightCore
+      ? 10 + (1 - t * 0.3) * 28 * (0.4 + pseudoNoise(i * 13.3) * 0.75)
+      : 16 + (1 - t * 0.32) * 52 * (0.45 + pseudoNoise(i * 11.1) * 0.72);
+    const alpha =
+      (tightCore ? 0.24 : 0.16) + pseudoNoise(i * 7.3 + (tightCore ? 3 : 0)) * (tightCore ? 0.38 : 0.3);
+    const env = Math.max(0.08, 1 - Math.abs(t - 0.45) * 0.95);
     const grad = ctx.createLinearGradient(x - w, y, x + w, y);
-    grad.addColorStop(0, "rgba(255, 214, 142, 0)");
-    grad.addColorStop(0.5, `rgba(255, 240, 190, ${Math.max(0, alpha)})`);
-    grad.addColorStop(1, "rgba(255, 214, 142, 0)");
+    grad.addColorStop(0, "rgba(255, 214, 138, 0)");
+    grad.addColorStop(0.5, `rgba(255, 246, 204, ${Math.min(0.95, alpha * env)})`);
+    grad.addColorStop(1, "rgba(255, 214, 138, 0)");
     ctx.fillStyle = grad;
-    ctx.fillRect(x - w, y, w * 2, 2.8);
+    ctx.fillRect(x - w, y, w * 2, tightCore ? 2.4 : 3.1);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.ClampToEdgeWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(1, 2);
+  tex.repeat.set(1, tightCore ? 3 : 2);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -2127,13 +2385,15 @@ function buildPalmTree(trunkMat, frondMat, frondLowerMat, sharedFrondGeo, height
   });
 
   group.add(crown);
+  group.userData.crown = crown;
+  group.userData.phase = seed * 1.37;
   return group;
 }
 
 /**
  * Builds Station 1: Carved Pale-Sandstone Program Sign Stand with upright 4:5 (1.44x1.80) plaque face.
  */
-function buildProgramStand(templeMat, goldTrimMat, signMat) {
+function buildProgramStand(templeMat, goldTrimMat, frameMat, signMat) {
   const group = new THREE.Group();
 
   const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.42, 0.78), templeMat);
@@ -2150,17 +2410,21 @@ function buildProgramStand(templeMat, goldTrimMat, signMat) {
     group.add(post);
   });
 
+  // Centered sign assembly group so station-arrival scale 0.96->1.0 never shifts off posts
+  const signGroup = new THREE.Group();
+  signGroup.position.set(0, 1.92, 0);
+
   const frame = new THREE.Mesh(
     new THREE.BoxGeometry(SIGN_FRAME_WIDTH, SIGN_FRAME_HEIGHT, 0.14),
-    goldTrimMat
+    frameMat
   );
-  frame.position.set(0, 1.92, 0);
-  group.add(frame);
+  signGroup.add(frame);
 
   // Flush front PlaneGeometry aligned with SIGN_PROPS_CONFIG.program.localSignCenter
   const signPlane = new THREE.Mesh(new THREE.PlaneGeometry(SIGN_FACE_WIDTH, SIGN_FACE_HEIGHT), signMat);
-  signPlane.position.set(0, 1.92, 0.085);
-  group.add(signPlane);
+  signPlane.position.set(0, 0, 0.085);
+  signGroup.add(signPlane);
+  group.add(signGroup);
 
   const roof = new THREE.Mesh(new THREE.ConeGeometry(1.06, 0.56, 4), templeMat);
   roof.position.set(0, 3.18, 0);
@@ -2171,6 +2435,8 @@ function buildProgramStand(templeMat, goldTrimMat, signMat) {
   spire.position.set(0, 3.56, 0);
   group.add(spire);
 
+  group.userData.signGroup = signGroup;
+  group.userData.frameMat = frameMat;
   return group;
 }
 
@@ -2178,7 +2444,7 @@ function buildProgramStand(templeMat, goldTrimMat, signMat) {
  * Builds Station 2 & 4: Carved Pale-Sandstone Khmer Lotus Pavilion with wide unobstructed columns,
  * raised tiered roof, and upright 4:5 (1.44x1.80) zero-skew KHQR / Wishes sign plaque.
  */
-function buildSidePavilion(templeMat, goldTrimMat, signMat, mode = "khqr") {
+function buildSidePavilion(templeMat, goldTrimMat, frameMat, signMat, mode = "khqr") {
   const group = new THREE.Group();
 
   const pier = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.78, 3.4), templeMat);
@@ -2211,6 +2477,9 @@ function buildSidePavilion(templeMat, goldTrimMat, signMat, mode = "khqr") {
   roofUpper.rotation.y = Math.PI / 4;
   group.add(roofUpper);
 
+  const signGroup = new THREE.Group();
+  signGroup.position.set(0, 1.74, 0.49);
+
   if (mode === "khqr") {
     // Carved sandstone altar plinth beneath upright KHQR sign
     const altar = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.7, 0.86), templeMat);
@@ -2223,18 +2492,18 @@ function buildSidePavilion(templeMat, goldTrimMat, signMat, mode = "khqr") {
 
     const plaqueFrame = new THREE.Mesh(
       new THREE.BoxGeometry(SIGN_FRAME_WIDTH, SIGN_FRAME_HEIGHT, 0.12),
-      goldTrimMat
+      frameMat
     );
-    plaqueFrame.position.set(0, 1.74, 0.49);
-    group.add(plaqueFrame);
+    signGroup.add(plaqueFrame);
 
     // Flush upright PlaneGeometry (zero tilt!) aligned with SIGN_PROPS_CONFIG.khqr.localSignCenter
     const plaquePlane = new THREE.Mesh(
       new THREE.PlaneGeometry(SIGN_FACE_WIDTH, SIGN_FACE_HEIGHT),
       signMat
     );
-    plaquePlane.position.set(0, 1.74, 0.56);
-    group.add(plaquePlane);
+    plaquePlane.position.set(0, 0, 0.07);
+    signGroup.add(plaquePlane);
+    group.add(signGroup);
 
     // Traditional Khmer golden Phan bowl placed gracefully beside the sign without overlapping it
     const phanStem = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.16, 0.26, 10), goldTrimMat);
@@ -2256,18 +2525,18 @@ function buildSidePavilion(templeMat, goldTrimMat, signMat, mode = "khqr") {
 
     const lecternFrame = new THREE.Mesh(
       new THREE.BoxGeometry(SIGN_FRAME_WIDTH, SIGN_FRAME_HEIGHT, 0.12),
-      goldTrimMat
+      frameMat
     );
-    lecternFrame.position.set(0, 1.74, 0.49);
-    group.add(lecternFrame);
+    signGroup.add(lecternFrame);
 
     // Flush upright PlaneGeometry (zero tilt!) aligned with SIGN_PROPS_CONFIG.wishes.localSignCenter
     const wishesPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(SIGN_FACE_WIDTH, SIGN_FACE_HEIGHT),
       signMat
     );
-    wishesPlane.position.set(0, 1.74, 0.56);
-    group.add(wishesPlane);
+    wishesPlane.position.set(0, 0, 0.07);
+    signGroup.add(wishesPlane);
+    group.add(signGroup);
 
     // Warm golden shrine lantern positioned cleanly outside the sign bounds
     const lanternPost = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.065, 1.18, 8), goldTrimMat);
@@ -2280,6 +2549,8 @@ function buildSidePavilion(templeMat, goldTrimMat, signMat, mode = "khqr") {
     group.add(lanternCore);
   }
 
+  group.userData.signGroup = signGroup;
+  group.userData.frameMat = frameMat;
   return group;
 }
 
@@ -2287,7 +2558,7 @@ function buildSidePavilion(templeMat, goldTrimMat, signMat, mode = "khqr") {
  * Builds Station 3: Carved Sandstone Gallery Wall with a large hero 4:5 (1.44x1.80) center sign
  * symmetrically flanked by two side artwork frames (0.96x1.20) that peek into desktop views.
  */
-function buildGalleryCarvedWall(templeMat, goldTrimMat, centerMat, leftMat, rightMat) {
+function buildGalleryCarvedWall(templeMat, goldTrimMat, frameMat, centerMat, leftMat, rightMat) {
   const group = new THREE.Group();
 
   const terrace = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.78, 1.9), templeMat);
@@ -2307,19 +2578,22 @@ function buildGalleryCarvedWall(templeMat, goldTrimMat, centerMat, leftMat, righ
   group.add(corniceGold);
 
   // Hero Center Gallery Sign (1.44x1.80) aligned with SIGN_PROPS_CONFIG.gallery.localSignCenter
+  const signGroup = new THREE.Group();
+  signGroup.position.set(0, 1.74, -0.06);
+
   const centerFrame = new THREE.Mesh(
     new THREE.BoxGeometry(SIGN_FRAME_WIDTH, SIGN_FRAME_HEIGHT, 0.14),
-    goldTrimMat
+    frameMat
   );
-  centerFrame.position.set(0, 1.74, -0.06);
-  group.add(centerFrame);
+  signGroup.add(centerFrame);
 
   const centerPlane = new THREE.Mesh(
     new THREE.PlaneGeometry(SIGN_FACE_WIDTH, SIGN_FACE_HEIGHT),
     centerMat
   );
-  centerPlane.position.set(0, 1.74, 0.02);
-  group.add(centerPlane);
+  centerPlane.position.set(0, 0, 0.08);
+  signGroup.add(centerPlane);
+  group.add(signGroup);
 
   // Symmetrical flanking left & right gallery frames
   [
@@ -2335,6 +2609,8 @@ function buildGalleryCarvedWall(templeMat, goldTrimMat, centerMat, leftMat, righ
     group.add(artPlane);
   });
 
+  group.userData.signGroup = signGroup;
+  group.userData.frameMat = frameMat;
   return group;
 }
 
@@ -2452,6 +2728,8 @@ function buildInstancedLotusMoat(scene) {
   const cores = new THREE.InstancedMesh(coreGeo, coreMat, blossomTotal);
 
   const dummy = new THREE.Object3D();
+  const padEntries = [];
+  const blossomEntries = [];
   let pinkIdx = 0;
   let whiteIdx = 0;
   let coreIdx = 0;
@@ -2463,7 +2741,12 @@ function buildInstancedLotusMoat(scene) {
     const z = 9.2 - (i / totalPads) * 28.5 + (pseudoNoise(i * 11.3) - 0.5) * 2.2;
     const scale = 0.78 + pseudoNoise(i * 13.7) * 0.52;
     const rotY = pseudoNoise(i * 5.9) * Math.PI * 2;
-    const baseY = -0.545;
+    const phase = pseudoNoise(i * 17.3 + 2.7) * Math.PI * 2;
+    const spinDir = i % 2 === 0 ? 1 : -1;
+    // Seated cleanly above water/ripple/shimmer planes so ±0.05 bob stays on the surface
+    const baseY = -0.508;
+
+    padEntries.push({ index: i, baseX: x, baseY, baseZ: z, baseRotY: rotY, scale, phase, spinDir });
 
     dummy.position.set(x, baseY, z);
     dummy.rotation.set(0, rotY, 0);
@@ -2473,19 +2756,38 @@ function buildInstancedLotusMoat(scene) {
 
     if (coreIdx < blossomTotal) {
       const isPink = pinkIdx < pinkCount && (i % 5 !== 0 || whiteIdx >= whiteCount);
+      const bRotY = rotY + 0.4;
+      const bScale = scale * 0.96;
+      const cScale = scale * 0.95;
+      const meshIdx = isPink ? pinkIdx++ : whiteIdx++;
+      blossomEntries.push({
+        isPink,
+        meshIdx,
+        coreIdx,
+        baseX: x,
+        baseY,
+        baseZ: z,
+        baseRotY: bRotY,
+        scale: bScale,
+        coreScale: cScale,
+        coreOffsetY: 0.14 * scale,
+        phase,
+        spinDir,
+      });
+
       dummy.position.set(x, baseY + 0.025, z);
-      dummy.rotation.set(0, rotY + 0.4, 0);
-      dummy.scale.setScalar(scale * 0.96);
+      dummy.rotation.set(0, bRotY, 0);
+      dummy.scale.setScalar(bScale);
       dummy.updateMatrix();
 
       if (isPink) {
-        pinkLotuses.setMatrixAt(pinkIdx++, dummy.matrix);
-      } else if (whiteIdx < whiteCount) {
-        whiteLotuses.setMatrixAt(whiteIdx++, dummy.matrix);
+        pinkLotuses.setMatrixAt(meshIdx, dummy.matrix);
+      } else {
+        whiteLotuses.setMatrixAt(meshIdx, dummy.matrix);
       }
 
       dummy.position.set(x, baseY + 0.14 * scale, z);
-      dummy.scale.setScalar(scale * 0.95);
+      dummy.scale.setScalar(cScale);
       dummy.updateMatrix();
       cores.setMatrixAt(coreIdx++, dummy.matrix);
     }
@@ -2498,7 +2800,16 @@ function buildInstancedLotusMoat(scene) {
 
   lotusGroup.add(pads, pinkLotuses, whiteLotuses, cores);
   scene.add(lotusGroup);
-  return lotusGroup;
+  return {
+    group: lotusGroup,
+    pads,
+    pinkLotuses,
+    whiteLotuses,
+    cores,
+    padEntries,
+    blossomEntries,
+    dummy,
+  };
 }
 
 /**
@@ -2581,11 +2892,20 @@ export function createAngkorSunriseScene(
     onLoadProgress,
     onModelReady,
     loader: customLoader,
+    reducedMotion = false,
+    viewportWidth,
   } = options || {};
 
   const lowEnd = isLowEndDevice();
-  const isSmallPhone = typeof window !== "undefined" && window.innerWidth <= 480;
+  const resolvedWidth =
+    typeof viewportWidth === "number"
+      ? viewportWidth
+      : typeof window !== "undefined"
+        ? window.innerWidth
+        : 1024;
+  const isSmallPhone = resolvedWidth <= 480;
   const maxDpr = isSmallPhone ? 1.5 : 2;
+  const dustCount = getGoldDustCap(resolvedWidth);
 
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -2595,30 +2915,33 @@ export function createAngkorSunriseScene(
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  renderer.toneMappingExposure = reducedMotion ? 1.08 : 0.96;
   renderer.shadowMap.enabled = false;
 
+  const fogPreDawnColor = new THREE.Color("#4A3A5A");
+  const fogDawnColor = new THREE.Color("#C8947A");
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#2D213A");
-  // Warm misty dawn atmospheric fog for graceful foreground-to-temple depth separation
-  scene.fog = new THREE.FogExp2("#C88E72", 0.0092);
+  scene.background = new THREE.Color("#1D1B34");
+  // Warm misty dawn atmospheric fog interpolated cleanly during sunrise
+  scene.fog = new THREE.FogExp2(reducedMotion ? "#C8947A" : "#4A3A5A", 0.0092);
 
   const camera = new THREE.PerspectiveCamera(44, 16 / 9, 0.15, 190);
   camera.position.set(...SUNRISE_GATE_CAMERA.pos);
   camera.lookAt(...SUNRISE_GATE_CAMERA.lookAt);
 
-  // STRICT MAX 3 LIGHTS TOTAL:
+  // STRICT MAX 3 LIGHTS TOTAL (intensities follow sunrise 0->20s curve):
+  const initialSunrise = evaluateSunriseState(0, reducedMotion);
   // 1) Warm dawn HemisphereLight (sky apricot-gold above, soft stone-earth bounce below)
-  const hemiLight = new THREE.HemisphereLight(0xffe7c8, 0x5c473e, 1.38);
+  const hemiLight = new THREE.HemisphereLight(0xffe7c8, 0x5c473e, initialSunrise.hemiIntensity);
   scene.add(hemiLight);
 
   // 2) Warm low-angle DirectionalLight raking obliquely across GLB temple relief & sandstone causeway
-  const sunKeyLight = new THREE.DirectionalLight(0xffc07d, 2.15);
+  const sunKeyLight = new THREE.DirectionalLight(0xffc07d, initialSunrise.sunKeyIntensity);
   sunKeyLight.position.set(16, 13, 18);
   scene.add(sunKeyLight);
 
   // 3) Subtle warm sunrise rim fill light from behind the temple silhouette
-  const rimFillLight = new THREE.DirectionalLight(0xff9b6a, 0.92);
+  const rimFillLight = new THREE.DirectionalLight(0xff9b6a, initialSunrise.rimIntensity);
   rimFillLight.position.set(-8, 8, -42);
   scene.add(rimFillLight);
 
@@ -2630,65 +2953,86 @@ export function createAngkorSunriseScene(
     return tex;
   };
 
-  // 1. Smooth Dawn Sky Dome + SMALL Refined Sun Disc + Subtle Warm Glow Halo
-  const skyTex = trackTex(createDawnSkyTexture(mergedPalette.accent));
-  const skyDome = new THREE.Mesh(
+  // 1. Layered Dawn Sky Domes (Indigo -> Coral -> Gold crossfade via opacity ONLY, zero canvas redraws!)
+  const skyIndigoTex = trackTex(createPreDawnIndigoSkyTexture());
+  const skyDomeIndigo = new THREE.Mesh(
     new THREE.SphereGeometry(138, 32, 20),
-    new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
+    new THREE.MeshBasicMaterial({ map: skyIndigoTex, side: THREE.BackSide, fog: false })
   );
-  scene.add(skyDome);
+  scene.add(skyDomeIndigo);
+
+  const skyCoralTex = trackTex(createCoralSkyOverlayTexture(mergedPalette.accent));
+  const skyCoralMat = new THREE.MeshBasicMaterial({
+    map: skyCoralTex,
+    side: THREE.BackSide,
+    transparent: true,
+    depthWrite: false,
+    fog: false,
+    opacity: initialSunrise.coralOpacity,
+  });
+  const skyDomeCoral = new THREE.Mesh(new THREE.SphereGeometry(136, 32, 20), skyCoralMat);
+  scene.add(skyDomeCoral);
+
+  const skyGoldTex = trackTex(createGoldDawnSkyOverlayTexture());
+  const skyGoldMat = new THREE.MeshBasicMaterial({
+    map: skyGoldTex,
+    side: THREE.BackSide,
+    transparent: true,
+    depthWrite: false,
+    fog: false,
+    opacity: initialSunrise.goldOpacity,
+  });
+  const skyDomeGold = new THREE.Mesh(new THREE.SphereGeometry(134, 32, 20), skyGoldMat);
+  scene.add(skyDomeGold);
 
   const sunGroup = new THREE.Group();
-  sunGroup.position.set(0, 7.2, -72);
+  sunGroup.position.set(0, initialSunrise.sunY, -72);
 
   const sunHaloTex = trackTex(createSunHaloTexture());
-  const outerHalo = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: sunHaloTex,
-      color: new THREE.Color(mergedPalette.accent),
-      transparent: true,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      depthTest: true,
-      fog: false,
-      opacity: 0.24,
-    })
-  );
+  const outerHaloMat = new THREE.SpriteMaterial({
+    map: sunHaloTex,
+    color: new THREE.Color(mergedPalette.accent),
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    depthTest: true,
+    fog: false,
+    opacity: initialSunrise.outerHaloOpacity,
+  });
+  const outerHalo = new THREE.Sprite(outerHaloMat);
   outerHalo.position.z = -1.2;
-  outerHalo.scale.set(30, 13, 1);
+  outerHalo.scale.set(initialSunrise.outerHaloScale, initialSunrise.outerHaloScale * 0.44, 1);
   outerHalo.renderOrder = 1;
   sunGroup.add(outerHalo);
 
-  const innerHalo = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: sunHaloTex,
-      transparent: true,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      depthTest: true,
-      fog: false,
-      opacity: 0.48,
-    })
-  );
+  const innerHaloMat = new THREE.SpriteMaterial({
+    map: sunHaloTex,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    depthTest: true,
+    fog: false,
+    opacity: initialSunrise.innerHaloOpacity,
+  });
+  const innerHalo = new THREE.Sprite(innerHaloMat);
   innerHalo.position.z = -0.6;
-  innerHalo.scale.set(14.0, 14.0, 1);
+  innerHalo.scale.set(initialSunrise.innerHaloScale, initialSunrise.innerHaloScale, 1);
   innerHalo.renderOrder = 2;
   sunGroup.add(innerHalo);
 
   const sunCoreTex = trackTex(createSunCoreTexture());
-  const sunDisc = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: sunCoreTex,
-      transparent: true,
-      depthWrite: false,
-      depthTest: true,
-      fog: false,
-      opacity: 0.98,
-    })
-  );
+  const sunDiscMat = new THREE.SpriteMaterial({
+    map: sunCoreTex,
+    transparent: true,
+    depthWrite: false,
+    depthTest: true,
+    fog: false,
+    opacity: initialSunrise.discOpacity,
+  });
+  const sunDisc = new THREE.Sprite(sunDiscMat);
   sunDisc.position.z = 0;
   // Refined small rising sun tucked naturally behind the central GLB Angkor spire
-  sunDisc.scale.set(5.0, 5.0, 1);
+  sunDisc.scale.set(initialSunrise.discScale, initialSunrise.discScale, 1);
   sunDisc.renderOrder = 3;
   sunGroup.add(sunDisc);
   scene.add(sunGroup);
@@ -2711,7 +3055,7 @@ export function createAngkorSunriseScene(
       transparent: true,
       depthWrite: false,
       fog: false,
-      opacity: 0.64,
+      opacity: 0.62,
     });
     const mesh = new THREE.Mesh(cloudGeo, mat);
     mesh.position.set(cx, cy, cz);
@@ -2720,46 +3064,74 @@ export function createAngkorSunriseScene(
     clouds.push({ mesh, baseX: cx, speed });
   });
 
-  // 2. Smooth Dawn Reflection Moat Water + Animated Ripple Overlay + Sun Reflection + Notched Lotus
+  // 2. Reflective Dawn Moat Water + Procedural Bump Map + Dual Scrolling Ripple Layers + Shimmering Sun Streak
   const waterReflectTex = trackTex(createMoatReflectionTexture());
+  const waterBumpTex = trackTex(createWaterBumpTexture());
   const waterMat = new THREE.MeshStandardMaterial({
     map: waterReflectTex,
-    roughness: 0.24,
-    metalness: 0.22,
-    emissive: new THREE.Color("#52343A"),
-    emissiveIntensity: 0.28,
+    bumpMap: waterBumpTex,
+    bumpScale: 0.09,
+    roughness: 0.22,
+    metalness: 0.28,
+    emissive: new THREE.Color("#18233E"),
+    emissiveIntensity: 0.16 + initialSunrise.progress * 0.08,
   });
   const moatWater = new THREE.Mesh(new THREE.PlaneGeometry(136, 106), waterMat);
   moatWater.rotation.x = -Math.PI / 2;
   moatWater.position.set(0, -0.58, -22);
   scene.add(moatWater);
 
-  const rippleTex = trackTex(createMoatRippleOverlayTexture());
-  const rippleMat = new THREE.MeshBasicMaterial({
-    map: rippleTex,
+  const rippleTexA = trackTex(createMoatRippleOverlayTexture(1));
+  const rippleMatA = new THREE.MeshBasicMaterial({
+    map: rippleTexA,
     transparent: true,
     depthWrite: false,
-    opacity: 0.42,
+    opacity: 0.48,
   });
-  const waterRipples = new THREE.Mesh(new THREE.PlaneGeometry(130, 102), rippleMat);
-  waterRipples.rotation.x = -Math.PI / 2;
-  waterRipples.position.set(0, -0.565, -22);
-  scene.add(waterRipples);
+  const waterRipplesA = new THREE.Mesh(new THREE.PlaneGeometry(132, 104), rippleMatA);
+  waterRipplesA.rotation.x = -Math.PI / 2;
+  waterRipplesA.position.set(0, -0.573, -22);
+  scene.add(waterRipplesA);
 
-  const shimmerTex = trackTex(createSunReflectionTexture());
+  const rippleTexB = trackTex(createMoatRippleOverlayTexture(2));
+  const rippleMatB = new THREE.MeshBasicMaterial({
+    map: rippleTexB,
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.34,
+  });
+  const waterRipplesB = new THREE.Mesh(new THREE.PlaneGeometry(132, 104), rippleMatB);
+  waterRipplesB.rotation.x = -Math.PI / 2;
+  waterRipplesB.position.set(0, -0.569, -22);
+  scene.add(waterRipplesB);
+
+  const shimmerTex = trackTex(createSunReflectionTexture(false));
   const shimmerMat = new THREE.MeshBasicMaterial({
     map: shimmerTex,
     transparent: true,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
-    opacity: 0.56,
+    opacity: 0.44 + initialSunrise.progress * 0.32,
   });
-  const sunReflection = new THREE.Mesh(new THREE.PlaneGeometry(16, 56), shimmerMat);
+  const sunReflection = new THREE.Mesh(new THREE.PlaneGeometry(15, 58), shimmerMat);
   sunReflection.rotation.x = -Math.PI / 2;
-  sunReflection.position.set(0, -0.552, -19);
+  sunReflection.position.set(0, -0.564, -19);
   scene.add(sunReflection);
 
-  const lotusGroup = buildInstancedLotusMoat(scene);
+  const shimmerCoreTex = trackTex(createSunReflectionTexture(true));
+  const shimmerCoreMat = new THREE.MeshBasicMaterial({
+    map: shimmerCoreTex,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    opacity: 0.34 + initialSunrise.progress * 0.3,
+  });
+  const sunReflectionCore = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 54), shimmerCoreMat);
+  sunReflectionCore.rotation.x = -Math.PI / 2;
+  sunReflectionCore.position.set(0, -0.561, -20);
+  scene.add(sunReflectionCore);
+
+  const lotusState = buildInstancedLotusMoat(scene);
 
   // 3. Shared Pale Weathered Carved Khmer Sandstone & Antique Gold-Stone Materials
   const causewayTex = trackTex(createSandstoneCausewayTexture());
@@ -2946,6 +3318,7 @@ export function createAngkorSunriseScene(
     side: THREE.DoubleSide,
   });
   const sharedFrondGeo = createArchedPinnateFrondGeometry();
+  const palmCrowns = [];
 
   [
     [-11.8, -33.5, 9.4, 1.12, 1],
@@ -2970,6 +3343,14 @@ export function createAngkorSunriseScene(
     );
     palm.position.set(px, -0.52, pz);
     scene.add(palm);
+    if (palm.userData.crown) {
+      palmCrowns.push({
+        crown: palm.userData.crown,
+        baseRotZ: palm.userData.crown.rotation.z,
+        baseRotX: palm.userData.crown.rotation.x,
+        phase: palm.userData.phase,
+      });
+    }
   });
 
   // 8. Four Physical 3D Station Signs (1024x1280 High-Res Live Canvas Textures + Max Anisotropy)
@@ -3014,16 +3395,25 @@ export function createAngkorSunriseScene(
     });
   };
 
+  // Individual gold frame materials so station-arrival glow pulse affects ONLY the active sign frame
+  const signGlowColor = primaryColor.clone().lerp(new THREE.Color("#F5C860"), 0.45);
+  const createSignFrameMat = () => {
+    const mat = goldSandstoneMat.clone();
+    mat.emissive.copy(signGlowColor);
+    mat.emissiveIntensity = 0.14;
+    return mat;
+  };
+
   // Station 1: Carved Program Sign on Left Causeway Sandstone Alcove
   const programSignMat = createSignMaterial(renderProgramSignCanvas({}, mergedPalette), 0.45);
-  const programStand = buildProgramStand(templeMat, goldSandstoneMat, programSignMat);
+  const programStand = buildProgramStand(templeMat, goldSandstoneMat, createSignFrameMat(), programSignMat);
   programStand.position.set(...SIGN_PROPS_CONFIG.program.basePos);
   programStand.rotation.y = SIGN_PROPS_CONFIG.program.rotY;
   scene.add(programStand);
 
   // Station 2: Left Pavilion with Upright Scannable KHQR Sign
   const khqrSignMat = createSignMaterial(renderKhqrSignCanvas({}, null, mergedPalette), 0.45);
-  const leftPavilion = buildSidePavilion(templeMat, goldSandstoneMat, khqrSignMat, "khqr");
+  const leftPavilion = buildSidePavilion(templeMat, goldSandstoneMat, createSignFrameMat(), khqrSignMat, "khqr");
   leftPavilion.position.set(...SIGN_PROPS_CONFIG.khqr.basePos);
   leftPavilion.rotation.y = SIGN_PROPS_CONFIG.khqr.rotY;
   scene.add(leftPavilion);
@@ -3044,6 +3434,7 @@ export function createAngkorSunriseScene(
   const galleryWall = buildGalleryCarvedWall(
     templeMat,
     goldSandstoneMat,
+    createSignFrameMat(),
     galleryCenterMat,
     galleryLeftMat,
     galleryRightMat
@@ -3054,10 +3445,18 @@ export function createAngkorSunriseScene(
 
   // Station 4: Right Pavilion with Upright Wishes Sign
   const wishesSignMat = createSignMaterial(renderWishesSignCanvas({}, mergedPalette), 0.62);
-  const rightPavilion = buildSidePavilion(templeMat, goldSandstoneMat, wishesSignMat, "wishes");
+  const rightPavilion = buildSidePavilion(templeMat, goldSandstoneMat, createSignFrameMat(), wishesSignMat, "wishes");
   rightPavilion.position.set(...SIGN_PROPS_CONFIG.wishes.basePos);
   rightPavilion.rotation.y = SIGN_PROPS_CONFIG.wishes.rotY;
   scene.add(rightPavilion);
+
+  const stationSignAnims = [programStand, leftPavilion, galleryWall, rightPavilion].map((prop) => ({
+    signGroup: prop.userData.signGroup,
+    frameMat: prop.userData.frameMat,
+    baseEmissive: prop.userData.frameMat.emissiveIntensity,
+    wasArrived: false,
+    arrivalElapsed: 0,
+  }));
 
   // Carved sandstone alcove pad (St1) & walkway bridges joining moatside pavilions to the causeway
   [
@@ -3193,145 +3592,341 @@ export function createAngkorSunriseScene(
     });
   }
 
-  // 9. Slowly Drifting Morning Mist Planes above Moat & Temple Base
+  // 9. Soft Radial-Masked Morning Mist Planes drifting above Moat Water (opacity ~0.08-0.18)
   const mistTex = trackTex(createMistTexture());
   const mistGeo = new THREE.PlaneGeometry(1, 1);
   const mistPlanes = [];
   [
-    [-8, 0.45, -18, 20, 3.4, 0.3],
-    [8.5, 0.58, -22, 22, 3.8, -0.26],
-    [0, 0.82, -33, 28, 4.2, 0.2],
-    [-11, 0.38, -7, 16, 2.8, 0.34],
-    [11, 0.42, -9, 16, 3.0, -0.3],
-  ].forEach(([mx, my, mz, w, h, speed]) => {
+    [-8.5, 0.28, -17, 22, 3.8, 0.14, 0.12],
+    [8.8, 0.36, -21, 24, 4.2, -0.12, 0.14],
+    [0, 0.56, -32, 30, 4.8, 0.09, 0.13],
+    [-11.5, 0.24, -6.5, 18, 3.2, 0.16, 0.11],
+    [11.5, 0.26, -8.5, 18, 3.3, -0.15, 0.11],
+    [-2.0, 0.32, -25, 26, 3.6, 0.11, 0.12],
+  ].forEach(([mx, my, mz, w, h, speed, baseOpacity]) => {
     const mat = new THREE.MeshBasicMaterial({
       map: mistTex,
+      color: 0xffe8cc,
       transparent: true,
       depthWrite: false,
-      opacity: 0.3,
+      fog: true,
+      opacity: baseOpacity,
     });
     const mesh = new THREE.Mesh(mistGeo, mat);
     mesh.position.set(mx, my, mz);
     mesh.scale.set(w, h, 1);
     scene.add(mesh);
-    mistPlanes.push({ mesh, baseX: mx, speed });
+    mistPlanes.push({ mesh, baseX: mx, speed, baseOpacity });
   });
 
-  // 10. Crossing Dawn Bird Silhouettes (sleek swept V-wing gull silhouettes)
+  // 10. Articulated Two-Wing Dawn Birds (left/right tapered swept wings hinged at body center + arc flight)
   const birdMat = new THREE.MeshBasicMaterial({
-    color: 0x38241e,
+    color: 0x33201b,
     transparent: true,
-    opacity: 0.82,
+    opacity: 0.86,
     side: THREE.DoubleSide,
   });
   const wingShape = new THREE.Shape();
   wingShape.moveTo(0, 0.02);
-  wingShape.quadraticCurveTo(0.18, 0.14, 0.36, 0.11);
-  wingShape.quadraticCurveTo(0.48, 0.07, 0.56, -0.04);
-  wingShape.quadraticCurveTo(0.36, 0.03, 0.18, 0.02);
-  wingShape.quadraticCurveTo(0.08, -0.02, 0, -0.04);
+  wingShape.lineTo(0.24, 0.14);
+  wingShape.lineTo(0.62, 0.02);
+  wingShape.lineTo(0.32, -0.02);
+  wingShape.lineTo(0, -0.05);
   wingShape.closePath();
   const wingGeo = new THREE.ShapeGeometry(wingShape);
+  const birdBodyGeo = new THREE.ConeGeometry(0.055, 0.26, 5);
+  birdBodyGeo.rotateZ(-Math.PI / 2);
+
   const birds = [];
-  for (let b = 0; b < 7; b++) {
+  const birdSpan = 42;
+  for (let b = 0; b < 8; b++) {
     const bird = new THREE.Group();
+    const body = new THREE.Mesh(birdBodyGeo, birdMat);
+    bird.add(body);
+
+    const leftWingPivot = new THREE.Group();
+    leftWingPivot.position.set(0, 0, -0.01);
     const leftWing = new THREE.Mesh(wingGeo, birdMat);
+    leftWing.scale.x = -1;
+    leftWingPivot.add(leftWing);
+
+    const rightWingPivot = new THREE.Group();
+    rightWingPivot.position.set(0, 0, 0.01);
     const rightWing = new THREE.Mesh(wingGeo, birdMat);
-    rightWing.scale.x = -1;
-    leftWing.rotation.z = 0.24;
-    rightWing.rotation.z = -0.24;
-    bird.add(leftWing, rightWing);
-    const startX = -16 + b * 4.8;
-    const by = 9.4 + pseudoNoise(b * 9.1) * 3.6;
-    const bz = -24 - pseudoNoise(b * 6.3) * 14;
-    bird.position.set(startX, by, bz);
-    bird.rotation.x = 0.22;
-    bird.scale.setScalar(0.75 + pseudoNoise(b * 3.7) * 0.35);
+    rightWingPivot.add(rightWing);
+
+    leftWingPivot.rotation.z = -0.22;
+    rightWingPivot.rotation.z = 0.22;
+    bird.add(leftWingPivot, rightWingPivot);
+
+    const baseX = -18 + b * 5.1;
+    const by = 7.8 + pseudoNoise(b * 9.1) * 4.1;
+    const bz = -25 - pseudoNoise(b * 6.3) * 15;
+    bird.position.set(baseX, by, bz);
+    bird.rotation.x = 0.26;
+    bird.rotation.y = -0.24;
+    bird.scale.setScalar(0.76 + pseudoNoise(b * 3.7) * 0.36);
     scene.add(bird);
     birds.push({
       group: bird,
-      leftWing,
-      rightWing,
+      leftWingPivot,
+      rightWingPivot,
+      baseX,
       baseY: by,
-      speed: 1.0 + pseudoNoise(b * 4.1) * 0.5,
+      baseZ: bz,
+      arcHeight: 0.9 + pseudoNoise(b * 2.7) * 0.95,
+      speed: 1.15 + pseudoNoise(b * 4.1) * 0.65,
       phase: b * 1.15,
     });
   }
 
-  // 11. Gold Dawn Dust Particles (STRICTLY CAPPED <= 60: 56 motes)
+  // 11. Twinkling Gold Dawn Dust Particles (STRICTLY capped: 60 desktop / 30 mobile)
   const dustTex = trackTex(createGoldDustTexture());
-  const dustPositions = new Float32Array(GOLD_DUST_CAP * 3);
-  const dustSeeds = new Float32Array(GOLD_DUST_CAP);
-  for (let i = 0; i < GOLD_DUST_CAP; i++) {
-    dustPositions[i * 3] = (pseudoNoise(i * 5.1) - 0.5) * 16;
-    dustPositions[i * 3 + 1] = 0.6 + pseudoNoise(i * 9.7) * 6.4;
+  const dustPositions = new Float32Array(dustCount * 3);
+  const dustBaseX = new Float32Array(dustCount);
+  const dustBaseY = new Float32Array(dustCount);
+  const dustRiseSpeed = new Float32Array(dustCount);
+  const dustSeeds = new Float32Array(dustCount);
+  const dustSizes = new Float32Array(dustCount);
+  for (let i = 0; i < dustCount; i++) {
+    const bx = (pseudoNoise(i * 5.1) - 0.5) * 16;
+    const by = 0.4 + pseudoNoise(i * 9.7) * 6.8;
+    dustBaseX[i] = bx;
+    dustBaseY[i] = by;
+    dustRiseSpeed[i] = 0.28 + pseudoNoise(i * 7.7) * 0.34;
+    dustPositions[i * 3] = bx;
+    dustPositions[i * 3 + 1] = by;
     dustPositions[i * 3 + 2] = 9 - pseudoNoise(i * 13.3) * 40;
-    dustSeeds[i] = pseudoNoise(i * 17.9) * Math.PI * 2;
+    dustSeeds[i] = pseudoNoise(i * 17.9);
+    dustSizes[i] = 5.5 + pseudoNoise(i * 11.3) * 4.5;
   }
   const dustGeo = new THREE.BufferGeometry();
   dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPositions, 3));
-  const dustMat = new THREE.PointsMaterial({
-    map: dustTex,
-    size: 0.3,
+  dustGeo.setAttribute("aSeed", new THREE.BufferAttribute(dustSeeds, 1));
+  dustGeo.setAttribute("aSize", new THREE.BufferAttribute(dustSizes, 1));
+
+  const dustMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uMap: { value: dustTex },
+      uTime: { value: 0 },
+      uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, maxDpr) },
+      uGlobalOpacity: { value: reducedMotion ? 0.24 : 0.86 },
+      uMotion: { value: reducedMotion ? 0 : 1 },
+    },
+    vertexShader: `
+      attribute float aSeed;
+      attribute float aSize;
+      uniform float uTime;
+      uniform float uPixelRatio;
+      uniform float uGlobalOpacity;
+      uniform float uMotion;
+      varying float vAlpha;
+      void main() {
+        float heightNorm = clamp((position.y - 0.4) / 7.0, 0.0, 1.0);
+        float edgeFade = smoothstep(0.0, 0.14, heightNorm) * (1.0 - smoothstep(0.84, 1.0, heightNorm));
+        float twinkle = uMotion > 0.5
+          ? (0.32 + 0.68 * (0.5 + 0.5 * sin(uTime * (1.9 + fract(aSeed * 7.3) * 2.1) + aSeed * 6.283185)))
+          : 0.62;
+        vAlpha = uGlobalOpacity * edgeFade * twinkle;
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = clamp(aSize * uPixelRatio * (18.0 / max(1.0, -mvPosition.z)), 2.5, 24.0);
+        gl_Position = projectionMatrix * mvPosition;
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D uMap;
+      varying float vAlpha;
+      void main() {
+        vec4 tex = texture2D(uMap, gl_PointCoord);
+        float alpha = tex.a * vAlpha;
+        if (alpha < 0.01) discard;
+        gl_FragColor = vec4(tex.rgb, alpha);
+      }
+    `,
     transparent: true,
-    opacity: 0.66,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
   const goldDust = new THREE.Points(dustGeo, dustMat);
   scene.add(goldDust);
 
-  // Per-frame subtle living dawn animation
-  const updateAmbient = (elapsedSec, scrollProgress = 0, allowMotion = true) => {
-    // Gently lift small sun behind the central Angkor tower as guest progresses to the finale
-    sunGroup.position.y = 7.2 + scrollProgress * 1.65;
+  // Single shared per-frame living dawn update (zero per-frame geometry/canvas/object allocations!)
+  const updateAmbient = (elapsedSec, scrollProgress = 0, allowMotion = true, frameOpts = {}) => {
+    const isReduced = Boolean(frameOpts.reducedMotion || reducedMotion || !allowMotion);
+    const dt = Math.min(0.05, Math.max(0.001, Number(frameOpts.dt) || 0.016));
+    const activeStationIndex =
+      typeof frameOpts.activeStationIndex === "number" ? frameOpts.activeStationIndex : -1;
+    const stationArrived = Boolean(frameOpts.stationArrived);
 
-    if (!allowMotion) return;
+    // 4. Sunrise progression (0->20s rise/brighten/indigo->coral->gold, then holds cleanly)
+    const sunrise = evaluateSunriseState(elapsedSec, Boolean(frameOpts.reducedMotion || reducedMotion));
+    sunGroup.position.y = sunrise.sunY + scrollProgress * 0.9;
+    sunDiscMat.opacity = sunrise.discOpacity;
+    innerHaloMat.opacity = sunrise.innerHaloOpacity;
+    outerHaloMat.opacity = sunrise.outerHaloOpacity;
+    sunDisc.scale.set(sunrise.discScale, sunrise.discScale, 1);
+    innerHalo.scale.set(sunrise.innerHaloScale, sunrise.innerHaloScale, 1);
+    outerHalo.scale.set(sunrise.outerHaloScale, sunrise.outerHaloScale * 0.44, 1);
+    skyCoralMat.opacity = sunrise.coralOpacity;
+    skyGoldMat.opacity = sunrise.goldOpacity;
+    hemiLight.intensity = sunrise.hemiIntensity;
+    sunKeyLight.intensity = sunrise.sunKeyIntensity;
+    rimFillLight.intensity = sunrise.rimIntensity;
+    renderer.toneMappingExposure = sunrise.exposure;
+    if (scene.fog) {
+      scene.fog.color.lerpColors(fogPreDawnColor, fogDawnColor, sunrise.progress);
+    }
+    waterMat.emissiveIntensity = 0.16 + sunrise.progress * 0.08;
 
-    // Animated moat ripples & shimmering central sun reflection streak
-    if (rippleTex) {
-      rippleTex.offset.y = (elapsedSec * 0.028) % 1;
-      rippleTex.offset.x = Math.sin(elapsedSec * 0.22) * 0.018;
+    // 8. Sign arrival (Stations 1..4): 0.96 -> 1.0 scale & one-shot gold frame glow pulse
+    for (let i = 0; i < stationSignAnims.length; i++) {
+      const anim = stationSignAnims[i];
+      const isNowArrived = activeStationIndex === i && stationArrived;
+      if (isReduced) {
+        anim.wasArrived = isNowArrived;
+        anim.arrivalElapsed = 0;
+        anim.signGroup.scale.setScalar(1);
+        anim.frameMat.emissiveIntensity = anim.baseEmissive;
+        continue;
+      }
+      if (isNowArrived) {
+        if (!anim.wasArrived) {
+          anim.wasArrived = true;
+          anim.arrivalElapsed = 0;
+        } else {
+          anim.arrivalElapsed += dt;
+        }
+      } else {
+        anim.wasArrived = false;
+        anim.arrivalElapsed = 0;
+      }
+      const arrival = evaluateSignArrivalState(anim.arrivalElapsed, isNowArrived, false);
+      anim.signGroup.scale.setScalar(arrival.scale);
+      anim.frameMat.emissiveIntensity = anim.baseEmissive + arrival.glowBoost;
+    }
+
+    if (isReduced) {
+      dustMat.uniforms.uMotion.value = 0;
+      dustMat.uniforms.uGlobalOpacity.value = 0.24;
+      shimmerMat.opacity = 0.44 + sunrise.progress * 0.3;
+      shimmerCoreMat.opacity = 0.34 + sunrise.progress * 0.28;
+      return;
+    }
+
+    // 1. Water: bump map + dual counter-scrolling ripple UVs + shimmering central sun reflection streak
+    if (waterBumpTex) {
+      waterBumpTex.offset.y = (elapsedSec * 0.036) % 1;
+      waterBumpTex.offset.x = Math.sin(elapsedSec * 0.24) * 0.03;
+    }
+    if (rippleTexA) {
+      rippleTexA.offset.y = (elapsedSec * 0.034) % 1;
+      rippleTexA.offset.x = Math.sin(elapsedSec * 0.26) * 0.032 + (elapsedSec * 0.008) % 1;
+    }
+    if (rippleTexB) {
+      rippleTexB.offset.y = -(elapsedSec * 0.024) % 1;
+      rippleTexB.offset.x = Math.cos(elapsedSec * 0.3) * 0.026 - (elapsedSec * 0.011) % 1;
     }
     if (shimmerTex) {
-      shimmerTex.offset.y = (elapsedSec * 0.05) % 1;
-      shimmerMat.opacity = 0.48 + Math.sin(elapsedSec * 1.35) * 0.08;
+      shimmerTex.offset.y = (elapsedSec * 0.075) % 1;
+      sunReflection.position.x = Math.sin(elapsedSec * 0.9) * 0.24;
+      sunReflection.scale.x = 1 + Math.sin(elapsedSec * 1.65) * 0.08;
+      shimmerMat.opacity =
+        0.42 + sunrise.progress * 0.32 + Math.sin(elapsedSec * 1.8) * 0.09 + Math.cos(elapsedSec * 2.9) * 0.04;
+    }
+    if (shimmerCoreTex) {
+      shimmerCoreTex.offset.y = -(elapsedSec * 0.058) % 1;
+      sunReflectionCore.position.x = Math.cos(elapsedSec * 1.15) * 0.16;
+      sunReflectionCore.scale.x = 1 + Math.cos(elapsedSec * 2.1) * 0.1;
+      shimmerCoreMat.opacity =
+        0.32 + sunrise.progress * 0.28 + Math.sin(elapsedSec * 2.4 + 0.7) * 0.08;
     }
 
-    // Subtle lotus bobbing
-    lotusGroup.position.y = Math.sin(elapsedSec * 1.1) * 0.018;
+    // 2. Palms: crowns sway gently ±2deg with unique phase while trunks stay completely still
+    for (let i = 0; i < palmCrowns.length; i++) {
+      const p = palmCrowns[i];
+      const sway = evaluatePalmSway(elapsedSec, p.phase, false);
+      p.crown.rotation.z = p.baseRotZ + sway.rotZ;
+      p.crown.rotation.x = p.baseRotX + sway.rotX;
+    }
+
+    // 3. Lotus: per-flower ±0.05 bob + slow Y-axis rotation on water surface (zero allocations!)
+    const lDummy = lotusState.dummy;
+    for (let i = 0; i < lotusState.padEntries.length; i++) {
+      const pe = lotusState.padEntries[i];
+      const lm = evaluateLotusMotion(elapsedSec, pe.phase, pe.spinDir, false);
+      lDummy.position.set(pe.baseX, pe.baseY + lm.yOffset, pe.baseZ);
+      lDummy.rotation.set(0, pe.baseRotY + lm.rotYOffset * 0.45, 0);
+      lDummy.scale.set(pe.scale, 1, pe.scale);
+      lDummy.updateMatrix();
+      lotusState.pads.setMatrixAt(pe.index, lDummy.matrix);
+    }
+    for (let i = 0; i < lotusState.blossomEntries.length; i++) {
+      const be = lotusState.blossomEntries[i];
+      const lm = evaluateLotusMotion(elapsedSec, be.phase, be.spinDir, false);
+      const y = be.baseY + lm.yOffset;
+      lDummy.position.set(be.baseX, y + 0.025, be.baseZ);
+      lDummy.rotation.set(0, be.baseRotY + lm.rotYOffset, 0);
+      lDummy.scale.setScalar(be.scale);
+      lDummy.updateMatrix();
+      if (be.isPink) {
+        lotusState.pinkLotuses.setMatrixAt(be.meshIdx, lDummy.matrix);
+      } else {
+        lotusState.whiteLotuses.setMatrixAt(be.meshIdx, lDummy.matrix);
+      }
+      lDummy.position.set(be.baseX, y + be.coreOffsetY, be.baseZ);
+      lDummy.scale.setScalar(be.coreScale);
+      lDummy.updateMatrix();
+      lotusState.cores.setMatrixAt(be.coreIdx, lDummy.matrix);
+    }
+    lotusState.pads.instanceMatrix.needsUpdate = true;
+    lotusState.pinkLotuses.instanceMatrix.needsUpdate = true;
+    lotusState.whiteLotuses.instanceMatrix.needsUpdate = true;
+    lotusState.cores.instanceMatrix.needsUpdate = true;
 
     // Gentle cloud drift
-    clouds.forEach((c) => {
-      c.mesh.position.x = c.baseX + Math.sin(elapsedSec * 0.06 * c.speed) * 6.0;
-    });
+    for (let i = 0; i < clouds.length; i++) {
+      const c = clouds[i];
+      c.mesh.position.x = c.baseX + Math.sin(elapsedSec * 0.08 * c.speed) * 6.5;
+    }
 
-    // Slowly drifting morning mist planes
-    mistPlanes.forEach((m, idx) => {
-      m.mesh.position.x = m.baseX + Math.sin(elapsedSec * 0.14 + idx * 1.3) * 3.0;
-      m.mesh.material.opacity = 0.24 + Math.sin(elapsedSec * 0.45 + idx) * 0.06;
-    });
+    // 7. Mist: soft radial wisps drifting gently over moat at very low opacity (~0.08-0.18)
+    for (let i = 0; i < mistPlanes.length; i++) {
+      const m = mistPlanes[i];
+      m.mesh.position.x = m.baseX + Math.sin(elapsedSec * 0.16 + i * 1.3) * 3.4;
+      const op = m.baseOpacity + Math.sin(elapsedSec * 0.42 + i * 1.1) * 0.032;
+      m.mesh.material.opacity = Math.max(0.08, Math.min(0.18, op));
+    }
 
-    // Crossing dawn birds with graceful swept V-wing beat
-    birds.forEach((b) => {
-      const span = 42;
-      const x = ((b.group.position.x + b.speed * 0.016 + span / 2) % span) - span / 2;
+    // 5. Birds: articulated symmetric flapping + subtle wing scale + gentle arc flight path
+    for (let i = 0; i < birds.length; i++) {
+      const b = birds[i];
+      const x = ((b.baseX + elapsedSec * b.speed + birdSpan * 0.5) % birdSpan) - birdSpan * 0.5;
+      const u = x / (birdSpan * 0.5);
       b.group.position.x = x;
-      b.group.position.y = b.baseY + Math.sin(elapsedSec * 1.6 + b.phase) * 0.22;
-      const flap = 0.22 + Math.sin(elapsedSec * 4.8 + b.phase) * 0.34;
-      b.leftWing.rotation.z = flap;
-      b.rightWing.rotation.z = -flap;
-    });
+      b.group.position.y = b.baseY + (1 - u * u) * b.arcHeight + Math.sin(elapsedSec * 1.5 + b.phase) * 0.2;
+      b.group.position.z = b.baseZ + Math.sin(u * Math.PI * 0.5 + b.phase * 0.5) * 2.1;
+      b.group.rotation.z = -u * 0.08;
+      const flapPhase = elapsedSec * 5.2 + b.phase;
+      const flapAngle = 0.2 + Math.sin(flapPhase) * 0.42;
+      const wingScaleX = 1 - Math.abs(Math.sin(flapPhase)) * 0.09;
+      const wingScaleY = 1 + Math.sin(flapPhase) * 0.1;
+      b.leftWingPivot.rotation.z = -flapAngle;
+      b.rightWingPivot.rotation.z = flapAngle;
+      b.leftWingPivot.scale.set(wingScaleX, wingScaleY, 1);
+      b.rightWingPivot.scale.set(wingScaleX, wingScaleY, 1);
+    }
 
-    // Floating gold dust motes
+    // 6. Gold dust: smooth upward wrap + staggered per-particle shader twinkle
     const posAttr = dustGeo.attributes.position;
-    for (let i = 0; i < GOLD_DUST_CAP; i++) {
-      let y = posAttr.getY(i) + 0.0042;
-      if (y > 7.2) y = 0.5;
-      posAttr.setY(i, y);
-      posAttr.setX(i, posAttr.getX(i) + Math.sin(elapsedSec * 0.7 + dustSeeds[i]) * 0.002);
+    for (let i = 0; i < dustCount; i++) {
+      const y = 0.4 + ((dustBaseY[i] - 0.4 + elapsedSec * dustRiseSpeed[i]) % 7.0);
+      const x = dustBaseX[i] + Math.sin(elapsedSec * 0.55 + dustSeeds[i] * Math.PI * 2) * 0.5;
+      posAttr.setXY(i, x, y);
     }
     posAttr.needsUpdate = true;
+    dustMat.uniforms.uTime.value = elapsedSec;
+    dustMat.uniforms.uGlobalOpacity.value = 0.86;
+    dustMat.uniforms.uMotion.value = 1;
   };
 
   const dispose = () => {
@@ -3348,7 +3943,8 @@ export function createAngkorSunriseScene(
     renderer,
     lowEnd,
     lightCount: 3,
-    particleCount: GOLD_DUST_CAP,
+    particleCount: dustCount,
+    dustCount,
     updateProgramSign,
     updateKhqrSign,
     updateGallerySign,
@@ -3378,12 +3974,25 @@ export function evaluateSunrisePose(progress, options = {}) {
 
   if (isGate && p <= 0.001) {
     const gateSpec = isPortrait ? CLOSED_GATE_MOBILE : CLOSED_GATE_DESKTOP;
+    const idleOffset = evaluateGateIdleOffset(
+      Number(options?.idleTimeSec) || 0,
+      isPortrait,
+      Boolean(options?.reducedMotion)
+    );
     return {
       phase: "causeway",
       stationIndex: -1,
       stationArrived: false,
-      pos: [...gateSpec.pos],
-      lookAt: [...gateSpec.lookAt],
+      pos: [
+        gateSpec.pos[0] + idleOffset.posOffset[0],
+        gateSpec.pos[1] + idleOffset.posOffset[1],
+        gateSpec.pos[2] + idleOffset.posOffset[2],
+      ],
+      lookAt: [
+        gateSpec.lookAt[0] + idleOffset.lookOffset[0],
+        gateSpec.lookAt[1] + idleOffset.lookOffset[1],
+        gateSpec.lookAt[2] + idleOffset.lookOffset[2],
+      ],
     };
   }
 
