@@ -1,0 +1,68 @@
+[
+  {
+    "lang": "en",
+    "heading": "Find your invitation for every occasion",
+    "templates": [
+      "khmer-floral-gold",
+      "housewarming-golden-residence",
+      "engagement-elegance",
+      "birthday-fixture"
+    ],
+    "widths": [
+      {
+        "width": 320,
+        "overflow": false,
+        "axeViolations": 0
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "axeViolations": 0
+      },
+      {
+        "width": 768,
+        "overflow": false,
+        "axeViolations": 0
+      },
+      {
+        "width": 1440,
+        "overflow": false,
+        "axeViolations": 0
+      }
+    ],
+    "darkCategoryViolations": 0
+  },
+  {
+    "lang": "km",
+    "heading": "ជ្រើសរើសធៀបអញ្ជើញដែលត្រូវចិត្ត\nសម្រាប់គ្រប់កម្មវិធីរបស់អ្នក",
+    "templates": [
+      "khmer-floral-gold",
+      "housewarming-golden-residence",
+      "engagement-elegance",
+      "birthday-fixture"
+    ],
+    "widths": [
+      {
+        "width": 320,
+        "overflow": false,
+        "axeViolations": 0
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "axeViolations": 0
+      },
+      {
+        "width": 768,
+        "overflow": false,
+        "axeViolations": 0
+      },
+      {
+        "width": 1440,
+        "overflow": false,
+        "axeViolations": 0
+      }
+    ],
+    "darkCategoryViolations": 0
+  }
+]

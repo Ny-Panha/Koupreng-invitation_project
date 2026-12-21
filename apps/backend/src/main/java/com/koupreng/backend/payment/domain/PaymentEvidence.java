@@ -26,6 +26,8 @@ public class PaymentEvidence {
     @Column(name = "merchant_message_at") private Instant merchantMessageAt;
     @Column(name = "transaction_date_text", length = 120) private String transactionDateText;
     @Column(name = "received_at") private Instant receivedAt;
+    @Column(name = "reported_merchant", length = 120) private String reportedMerchant;
+    @Column(name = "bank_transaction_at") private Instant bankTransactionAt;
     private boolean trusted;
     @Column(name = "verification_method", length = 30) private String verificationMethod;
     @Column(name = "verified_by", length = 120) private String verifiedBy;

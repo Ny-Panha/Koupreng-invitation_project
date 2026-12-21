@@ -42,6 +42,7 @@ ssl-mode=$SslMode
 
     & mysqldump "--defaults-extra-file=$defaultsFile" `
         --single-transaction `
+        --no-tablespaces `
         --routines `
         --triggers `
         --events `

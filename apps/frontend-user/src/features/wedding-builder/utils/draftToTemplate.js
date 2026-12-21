@@ -23,6 +23,24 @@ function initials(couple = {}) {
     return [g, b].filter(Boolean).join(" & ");
 }
 
+function giftAccounts(draft) {
+    return [
+        ...(draft.gift || []),
+        ...[[draft.khqrDollar, "dollar", "USD", "$"], [draft.khqrRiel, "riel", "KHR", "៛"]].flatMap(([account, id, currency, symbol]) =>
+            account && (account.qrUrl || account.accountNumber) ? [{
+                id: `khqr-${id}`,
+                type: "khqr",
+                currency,
+                bank: account.bankName || `KHQR ${id === "dollar" ? "Dollar" : "Riel"} (${symbol})`,
+                account: account.accountName || "",
+                number: account.accountNumber || "",
+                note: `${currency} (${symbol})`,
+                qrImage: account.qrUrl || "",
+                qrValue: account.accountNumber || "",
+            }] : []),
+    ];
+}
+
 /**
  * draftToTemplate — merge a host's wedding draft (+ uploaded gallery) onto the
  * chosen base template, producing the `tpl` object the shared
@@ -39,6 +57,7 @@ function initials(couple = {}) {
 export function draftToTemplate(draft, gallery = []) {
     if (!draft) return null;
 
+    const giftList = giftAccounts(draft);
     const templateId = draft.templateCode || draft.templateId;
     const creativeTemplate = creativeTemplateFromInvitation(draft) || getTemplateById(templateId);
     const nativeCode = creativeTemplate?.creativeVersionId != null
@@ -51,6 +70,7 @@ export function draftToTemplate(draft, gallery = []) {
         return { tpl: { ...creativeTemplate, hostContent: { ...draft, hasHostContent: true,
             guestName: draft.guest?.guestName || (draft.backendInvitationId ? "" : draft.guestName),
             gallery: photos.length ? photos : draft.gallery || [],
+            gift: giftList,
         } } };
     }
     const isSharedTemplate = ["event-essential", "koupreng-demo-wedding"].includes(templateId);
@@ -102,33 +122,6 @@ export function draftToTemplate(draft, gallery = []) {
     const resolvedBrideParents = draftBrideParents.length > 0 ? draftBrideParents : (draft.brideParents || draft.family?.brideParents || null);
 
     const initialsCouple = initials(draft.couple || { groom: groomName, bride: brideName });
-
-    // KHQR and gifts
-    const giftList = [
-        ...(draft.gift || []),
-        ...(draft.khqrDollar && (draft.khqrDollar.qrUrl || draft.khqrDollar.accountNumber) ? [{
-            id: "khqr-dollar",
-            type: "khqr",
-            currency: "USD",
-            bank: draft.khqrDollar.bankName || "KHQR Dollar ($)",
-            account: draft.khqrDollar.accountName || "",
-            number: draft.khqrDollar.accountNumber || "",
-            note: "USD ($)",
-            qrImage: draft.khqrDollar.qrUrl || "",
-            qrValue: draft.khqrDollar.accountNumber || "",
-        }] : []),
-        ...(draft.khqrRiel && (draft.khqrRiel.qrUrl || draft.khqrRiel.accountNumber) ? [{
-            id: "khqr-riel",
-            type: "khqr",
-            currency: "KHR",
-            bank: draft.khqrRiel.bankName || "KHQR Riel (៛)",
-            account: draft.khqrRiel.accountName || "",
-            number: draft.khqrRiel.accountNumber || "",
-            note: "KHR (៛)",
-            qrImage: draft.khqrRiel.qrUrl || "",
-            qrValue: draft.khqrRiel.accountNumber || "",
-        }] : []),
-    ];
 
     const hasGiftData = giftList.length > 0;
     const isGiftSectionEnabled = typeof draft.enabledSections?.gift === "boolean"
@@ -216,6 +209,7 @@ export function draftToTemplate(draft, gallery = []) {
         storyText: (draft.storyChapters?.length || (draft.story && draft.story !== draft.messageText)) ? (draft.story || draft.storyText || "") : "",
         dressCode: draft.dressCode || (draft.dressColors?.length ? { colors: draft.dressColors } : undefined),
         dressColors: draft.dressColors || draft.design?.dressColors || [],
+        eventMenuV1: draft.eventMenuV1 || baseTpl.eventMenuV1 || null,
         enabledSections: {
             ...(baseTpl.enabledSections || {}),
             ...(draft.enabledSections || {}),
@@ -349,6 +343,8 @@ export function draftToTemplate(draft, gallery = []) {
             googleMapUrl: normalizedGoogleMapsUrl,
             sketchMapImage: draft.sketchMapImage || null,
             rsvp: draft.rsvp || {},
+            rsvpConfig: draft.rsvpConfig || null,
+            wishesConfig: draft.wishesConfig || null,
             opening: draft.opening || {},
             guest: draft.guestName ? { name: draft.guestName } : (draft.guest || null),
         },

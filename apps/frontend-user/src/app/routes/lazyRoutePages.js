@@ -1,5 +1,4 @@
 import { lazy } from "react";
-import HomePageComponent from "../../pages/marketing/HomePage";
 
 export const PaidTemplatesPage = lazy(() => import("../../features/payments/PaidTemplatesPage"));
 export const BrowseTemplatesPage = lazy(() => import("../../pages/host/templates/BrowseTemplatesPage"));
@@ -31,22 +30,39 @@ export const FinancialReport = lazy(() => import("../../features/reports/Financi
 export const QrPage = lazy(() => import("../../features/qr/QrPage"));
 export const WishesPage = lazy(() => import("../../features/wishes/WishesPage"));
 export const TemplateCheckoutPage = lazy(() => import("../../features/payments/TemplateCheckoutPage"));
-// The public first view paints with the entry; editors/invitations stay lazy.
-export const HomePage = HomePageComponent;
+const loadHomePage = () => import("../../pages/marketing/HomePage");
+export const HomePage = lazy(loadHomePage);
 export const PricingPage = lazy(() => import("../../pages/marketing/PricingPage"));
 export const ContactPage = lazy(() => import("../../pages/marketing/ContactPage"));
 export const TemplateDemoPage = lazy(() => import("../../pages/marketing/TemplateDemoPage"));
 export const TemplatesPage = lazy(() => import("../../pages/marketing/TemplatesPage"));
 export const VenuesPage = lazy(() => import("../../pages/marketing/VenuesPage"));
 export const ForgotPasswordPage = lazy(() => import("../../pages/auth/ForgotPasswordPage"));
-export const AuthEntryLayout = lazy(() => import("../../features/auth/components/AuthEntryLayout"));
-export const LoginPage = lazy(() => import("../../pages/auth/LoginPage"));
-export const RegisterPage = lazy(() => import("../../pages/auth/RegisterPage"));
+const loadAuthEntryLayout = () => import("../../features/auth/components/AuthEntryLayout");
+const loadLoginPage = () => import("../../pages/auth/LoginPage");
+const loadRegisterPage = () => import("../../pages/auth/RegisterPage");
+export const AuthEntryLayout = lazy(loadAuthEntryLayout);
+export const LoginPage = lazy(loadLoginPage);
+export const RegisterPage = lazy(loadRegisterPage);
 export const ResetPasswordPage = lazy(() => import("../../pages/auth/ResetPasswordPage"));
 export const PaymentCancelPage = lazy(() => import("../../features/payments/PaymentCancelPage"));
 export const PaymentStatusPage = lazy(() => import("../../features/payments/PaymentStatusPage"));
 export const PaymentSuccessPage = lazy(() => import("../../features/payments/PaymentSuccessPage"));
 export const WeddingSite = lazy(() => import("../../features/wedding-site/WeddingSite"));
 export const PublicInvitationPage = lazy(() => import("../../pages/public/PublicInvitationPage"));
+export const EventWelcomeHubPage = lazy(() => import("../../features/welcome/EventWelcomeHubPage"));
+export const PhotographerPortalPage = lazy(() => import("../../features/welcome/PhotographerPortalPage"));
 export const WeddingPreviewPage = lazy(() => import("../../pages/public/WeddingPreviewPage"));
 export const LaVieBirthdayPage = lazy(() => import("../../features/templates/birthday/la-vie/LaVieLayout"));
+
+export function preloadDirectEntry(pathname) {
+  const path = pathname.toLowerCase().replace(/\/$/, "");
+  if (!path) {
+    void loadHomePage().catch(() => {});
+    return;
+  }
+  if (path !== "/login" && path !== "/register") return;
+  const loadForm = path === "/login" ? loadLoginPage : loadRegisterPage;
+  // Start both route chunks together. React's route boundary handles load errors.
+  void Promise.all([loadAuthEntryLayout(), loadForm()]).catch(() => {});
+}

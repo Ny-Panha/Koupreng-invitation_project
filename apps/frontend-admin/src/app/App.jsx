@@ -1,12 +1,17 @@
-import { AdminSkeleton } from '../shared/ui/AdminSkeleton';
+import AdminRouteSkeleton from '../shared/ui/AdminRouteSkeleton';
 import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider, QueryProvider, AdminLanguageProvider, useAdminLanguage } from "./providers";
 import RequireAdmin from "./guards/RequireAdmin";
 import AdminLayout from "../layouts/AdminLayout";
+import AdminPwaStatusHost from "../shared/pwa/AdminPwaStatusHost";
 const LoginPage = lazy(() => import("../pages/auth/LoginPage"));
 const NotFoundPage = lazy(() => import("../pages/notFound/AdminNotFoundPage"));
 const TelegramPage = lazy(() => import('../features/telegram/TelegramPage'));
+const ENABLE_DEV_GALLERY = import.meta.env.DEV && import.meta.env.MODE !== "test";
+const DesignGalleryPage = ENABLE_DEV_GALLERY
+  ? lazy(() => import("../pages/dev/DesignGalleryPage"))
+  : null;
 
 // Admin Pages from pages/...
 const DashboardPage = lazy(() => import("../pages/dashboard/AdminDashboardPage"));
@@ -62,10 +67,13 @@ export default function App() {
         <AdminLanguageProvider>
           <BrowserRouter>
             <AdminTitleAndFocus />
-            <Suspense fallback={<AdminSkeleton />}>
+            <Suspense fallback={<AdminRouteSkeleton outer />}>
             <Routes>
               <Route path="/telegram/admin" element={<TelegramPage />} />
-              <Route path={ADMIN_ROUTE_PATHS.login} element={<LoginPage />} />
+              {ENABLE_DEV_GALLERY && DesignGalleryPage && (
+                <Route path="/dev/design-gallery" element={<DesignGalleryPage />} />
+              )}
+              <Route path={ADMIN_ROUTE_PATHS.login} element={<><LoginPage /><AdminPwaStatusHost login /></>} />
               {/* Standalone Fullscreen Template Visual Studio */}
               <Route
                 path={ADMIN_ROUTE_PATHS.templateNew}

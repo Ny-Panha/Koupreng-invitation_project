@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { uxPlans, uxTemplates } from "./support/uxFixtures.js";
 
 const TEST_TOKEN = [
   "eyJhbGciOiJub25lIn0",
@@ -26,6 +27,19 @@ function json(route, data, status = 200) {
     body: JSON.stringify({ data }),
   });
 }
+
+test.beforeEach(async ({ context }) => {
+  // Page-specific fixtures take precedence over these anonymous smoke reads.
+  await context.route("**/api/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (route.request().method() === "GET") {
+      if (path === "/api/v1/templates") return json(route, uxTemplates);
+      if (path === "/api/v1/public/packages") return json(route, uxPlans);
+      if (path === "/api/v1/i18n/messages") return json(route, { messages: {} });
+    }
+    return json(route, { message: "No API fixture for this smoke route" }, 404);
+  });
+});
 
 test("public landing and template catalog render real content", async ({ page }) => {
   await page.goto("/");

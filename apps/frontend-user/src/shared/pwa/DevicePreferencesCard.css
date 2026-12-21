@@ -1,0 +1,145 @@
+.kp-device-card {
+  display: grid;
+  gap: 12px;
+  padding: var(--ui-card-pad, 14px);
+  border-radius: 14px;
+  border: 1px solid var(--ui-theme-border, #e4dccd);
+  background: var(--ui-theme-surface, #fffefb);
+  color: var(--ui-theme-ink, #1e2824);
+}
+
+.kp-device-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kp-device-card__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.kp-device-card__title svg {
+  color: var(--ui-theme-gold, #8c6628);
+  flex-shrink: 0;
+}
+
+.kp-device-card__title h2 {
+  margin: 0;
+  font-size: var(--ui-text-card-title, 15px);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.kp-device-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.kp-device-pill.is-online {
+  background: var(--ui-theme-success-soft, #e8f5e9);
+  color: var(--ui-theme-success, #166534);
+}
+
+.kp-device-pill.is-offline {
+  background: var(--ui-theme-warning-soft, #fff5e6);
+  color: var(--ui-theme-warning, #92400e);
+}
+
+.kp-device-rows {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--ui-theme-subtle, #efebe2);
+}
+
+.kp-device-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.kp-device-row dt {
+  color: var(--ui-theme-muted, #525f58);
+  font-weight: 600;
+}
+
+.kp-device-row dd {
+  margin: 0;
+  text-align: end;
+  font-weight: 650;
+  color: var(--ui-theme-ink, #1e2824);
+}
+
+.kp-device-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kp-device-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--ui-button-height-sm, 34px);
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--ui-theme-border, #d8d1c4);
+  background: var(--ui-theme-subtle, #efebe2);
+  color: var(--ui-theme-ink, #1e2824);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.kp-device-btn.is-primary {
+  border-color: var(--ui-theme-action, #1c3a32);
+  background: var(--ui-theme-action, #1c3a32);
+  color: var(--ui-theme-on-action, #ffffff);
+}
+
+.kp-device-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.kp-device-note,
+.kp-device-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ui-theme-muted, #525f58);
+}
+
+.kp-device-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--ui-theme-gold, #8c6628);
+}
+
+.kp-device-note.is-security svg {
+  color: var(--ui-theme-success, #166534);
+}
+
+.kp-device-feedback {
+  color: var(--ui-theme-action, #1c3a32);
+  font-weight: 600;
+}

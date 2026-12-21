@@ -8,6 +8,7 @@ import BirthdayHero from "./components/BirthdayHero";
 import PartySchedule, { BirthdayCalendar } from "./components/PartySchedule";
 import MemoryGallery from "./components/MemoryGallery";
 import Gift from "./components/Gift";
+import InvitationMenuSection from "../../shared/menu/InvitationMenuSection";
 import RSVP from "./components/RSVP";
 import Wishes from "./components/Wishes";
 import FloatingMenu from "./components/FloatingMenu";
@@ -109,14 +110,15 @@ export default function LaVieLayout() {
           <main className="lv-main">
             <BirthdayHero event={demoContent} copy={copy} />
             <BirthdayCalendar event={demoContent} lang={lang} copy={copy} />
+            <InvitationMenuSection content={demoContent} english={lang === "en"} />
             <RSVP copy={copy} />
             <PartySchedule event={demoContent} copy={copy} />
             <MemoryGallery event={demoContent} copy={copy} />
-            <Gift event={demoContent} copy={copy} />
+            <Gift event={demoContent} lang={lang} copy={copy} />
             <Wishes event={demoContent} copy={copy} />
           </main>
 
-          <Closing event={demoContent} copy={copy} />
+          <Closing event={demoContent} lang={lang} copy={copy} />
 
           <FloatingMenu
             lang={lang}

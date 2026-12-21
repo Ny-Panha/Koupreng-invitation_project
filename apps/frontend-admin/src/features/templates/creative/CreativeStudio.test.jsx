@@ -167,4 +167,43 @@ describe("Creative Studio Single Authoritative Routing & Workbench", () => {
     fireEvent.click(screen.getByRole("button", { name: /Celestial/i }));
     expect(screen.getByRole("toolbar", { name: "Selection quick actions" })).toBeInTheDocument();
   }, 15000);
+
+  it("locks the CLOSING section against deletion or hiding in Creative Studio", async () => {
+    mockStudioApi.draft.mockResolvedValue({
+      template: { id: 4, code: "khmer-celestial", name: "Khmer Celestial", status: "ACTIVE", premium: true, price: 15, currency: "USD" },
+      revision: 1,
+      draftName: "Khmer Celestial",
+      activeVersionId: null,
+      document: {
+        schemaVersion: 1,
+        rendererMode: "creative",
+        theme: { background: "#f7f3e9", color: "#242720", accent: "#826338", font: "serif" },
+        components: [
+          { id: "cmp_1", type: "HERO_COVER", props: { text: "Celestial", textKm: "សួស្តី" } },
+          { id: "cmp_closing", type: "CLOSING", props: { text: "Thank you for sharing this day", textKm: "សូមអរគុណ" } },
+        ],
+      },
+    });
+
+    render(
+      <AdminLanguageProvider>
+        <MemoryRouter initialEntries={["/templates/4"]}>
+          <Routes>
+            <Route path="/templates/:templateId" element={<AdminTemplateEditPage />} />
+          </Routes>
+        </MemoryRouter>
+      </AdminLanguageProvider>
+    );
+
+    expect(await screen.findByDisplayValue("Khmer Celestial")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Layers" }));
+    expect(screen.getByRole("button", { name: "Required closing section locked" })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: /Thank you for sharing this day/i }));
+    const deleteBtns = screen.getAllByRole("button", { name: "Delete" });
+    expect(deleteBtns.length).toBeGreaterThanOrEqual(1);
+    deleteBtns.forEach((btn) => expect(btn).toBeDisabled());
+    fireEvent.click(screen.getByRole("button", { name: "Host" }));
+    expect(screen.getByText(/Final Closing Section — Required/i)).toBeInTheDocument();
+  }, 15000);
 });

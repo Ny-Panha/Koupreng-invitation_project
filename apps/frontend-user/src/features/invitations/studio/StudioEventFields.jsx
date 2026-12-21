@@ -25,12 +25,16 @@ export default function StudioEventFields({ form, authoredForm, fieldId, update,
       )}
     </StudioFormRow>
     <StudioDateTimeGroup>
-      <StudioField id={`${fieldId}-date`} required error={errors.date} label={copy('កាលបរិច្ឆេទកម្មវិធី','Event date')}>
-        <DatePicker value={form.eventDate} onChange={value => { update('eventDate',value); update('eventDateText',value); }} placeholder={copy('ជ្រើសកាលបរិច្ឆេទ','Choose date')} />
-      </StudioField>
-      <StudioField id={`${fieldId}-time`} required error={errors.time || errors.eventTime} label={copy('ម៉ោងកម្មវិធី','Event time')}>
-        <TimePicker value={form.eventTime} onChange={value => update('eventTime',value)} placeholder={copy('ជ្រើសម៉ោង','Choose time')} />
-      </StudioField>
+      <div data-studio-field="eventDate">
+        <StudioField id={`${fieldId}-date`} required error={errors.date} label={copy('កាលបរិច្ឆេទកម្មវិធី','Event date')}>
+          <DatePicker value={form.eventDate} onChange={value => { update('eventDate',value); update('eventDateText',value); }} placeholder={copy('ជ្រើសកាលបរិច្ឆេទ','Choose date')} />
+        </StudioField>
+      </div>
+      <div data-studio-field="eventTime">
+        <StudioField id={`${fieldId}-time`} required error={errors.time || errors.eventTime} label={copy('ម៉ោងកម្មវិធី','Event time')}>
+          <TimePicker value={form.eventTime} onChange={value => update('eventTime',value)} placeholder={copy('ជ្រើសម៉ោង','Choose time')} />
+        </StudioField>
+      </div>
       <StudioField id={`${fieldId}-timezone`} error={errors.eventTimezone} label={copy('តំបន់ម៉ោងកម្មវិធី','Event timezone')}>
         <select name="eventTimezone" className="pe-input" value={zone} onChange={event => update('eventTimezone',event.target.value)}>{zones.map(value => <option value={value} key={value}>{value.replaceAll('_',' ')}</option>)}</select>
       </StudioField>

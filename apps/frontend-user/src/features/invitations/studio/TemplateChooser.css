@@ -24,9 +24,9 @@
 .tc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start; }
 .tc-card { min-width: 0; overflow: hidden; border: 1px solid var(--brand-border, #d7dce4); border-radius: 14px; background: var(--brand-surface, #fff); }
 .tc-card.is-selected { outline: 2px solid var(--ui-theme-gold); outline-offset: 1px; }
-.tc-thumbnail { width: min(100%, 20dvh); aspect-ratio: 9 / 16; margin-inline: auto; overflow: hidden; background: #f3f0e9; display: grid; place-items: center; }
+.tc-thumbnail { width: min(100%, 20dvh); aspect-ratio: 9 / 16; margin-inline: auto; overflow: hidden; background: var(--ui-theme-subtle, #f3f0e9); display: grid; place-items: center; }
 .tc-thumbnail img { width: 100%; height: 100%; object-fit: contain; }
-.tc-thumbnail > span { display: grid; justify-items: center; gap: 10px; padding: 20px; text-align: center; color: #64748b; font-size: .875rem; }
+.tc-thumbnail > span { display: grid; justify-items: center; gap: 10px; padding: 20px; text-align: center; color: var(--ui-theme-muted, #64748b); font-size: .875rem; }
 .tc-card-body { padding: 14px; }
 .tc-category { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: var(--brand-text-muted, #64748b); font-size: .75rem; margin: 0 0 6px; }
 .tc-category span { display: inline-flex; align-items: center; gap: 4px; color: var(--ui-theme-success); }

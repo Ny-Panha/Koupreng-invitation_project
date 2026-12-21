@@ -1,4 +1,5 @@
 import { useCollectionPage } from '@/shared/hooks/useCollectionPage';
+import { useSearchParams } from "react-router-dom";
 import { useMemo, useState } from "react";
 import { PageSkeleton, LoadingRegion } from '@/shared/ui/LoadingState';
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
@@ -7,12 +8,20 @@ import { NotificationList } from "./components/NotificationList";
 import { NotificationStatsGrid } from "./components/NotificationStatsGrid";
 import { ErrorState, LoadingButton, Pagination, SearchInput } from "@/shared/ui";
 import TelegramNotificationSettings from "./components/TelegramNotificationSettings";
+import DevicePreferencesCard from "@/shared/pwa/DevicePreferencesCard";
 import { BellRing, Send } from 'lucide-react';
 import "./NotificationPages.css";
 import './NotificationCenter.css';
 
 export default function NotificationsPage() {
   const uiCopy = useUiCopy();
+  const [params, setParams] = useSearchParams();
+  const settings = params.get('view') === 'settings';
+  const changeView = value => setParams(current => {
+    const next = new URLSearchParams(current);
+    if (value) next.set('view', 'settings'); else next.delete('view');
+    return next;
+  });
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState("all");
   const {
@@ -35,6 +44,9 @@ export default function NotificationsPage() {
     if (filter === "failed") {
       return matches.filter((item) => String(item.status || "").toUpperCase() === "FAILED" || Boolean(item.errorMessage));
     }
+    if (filter === "guest") return matches.filter(item => /^RSVP(?:_|$)|^TEAM_/.test(item.type || ""));
+    if (filter === "delivery") return matches.filter(item => ['INVITATION_SENT', 'REMINDER'].includes(item.type) || ['EMAIL', 'TELEGRAM', 'SMS', 'LINK'].includes(item.channel));
+    if (filter === "billing") return matches.filter(item => /^PAYMENT_|^SUBSCRIPTION_|^TEMPLATE_|^ADMIN_NOTICE$|^SYSTEM_ALERT$/.test(item.type || ""));
     return matches;
   }, [filter, notifications, search]);
 
@@ -68,7 +80,11 @@ export default function NotificationsPage() {
       </header>
 
       {loading && summary && <LoadingRegion />}
-      <div className="notification-center-layout"><div className="notification-center-feed">
+      <div className="notif-filters notification-center-views" role="group" aria-label={uiCopy('ផ្នែកការជូនដំណឹង', 'Notification views')}>
+        <button type="button" className="notif-filter-btn" aria-pressed={!settings} onClick={() => changeView(false)}>{uiCopy('សកម្មភាព', 'Activity')}{summary?.unread > 0 && ' (' + summary.unread + ')'}</button>
+        <button type="button" className="notif-filter-btn" aria-pressed={settings} onClick={() => changeView(true)}>{uiCopy('បណ្ដាញ និងឧបករណ៍', 'Channels and device')}</button>
+      </div>
+      <div className="notification-center-layout" data-view={settings ? 'settings' : 'feed'}><div className="notification-center-feed">
 
       {actionError && (
         <div className="notif-alert" role="alert">
@@ -82,6 +98,9 @@ export default function NotificationsPage() {
           {[
             { id: "all", label: uiCopy("ទាំងអស់", "All notifications") },
             { id: "unread", label: uiCopy("មិនទាន់អាន", "Unread only") },
+            { id: "guest", label: uiCopy('ភ្ញៀវ និងក្រុម', 'Guests and team') },
+            { id: "delivery", label: uiCopy('ការផ្ញើ និងរំលឹក', 'Delivery and reminders') },
+            { id: "billing", label: uiCopy('ការទូទាត់ និងប្រព័ន្ធ', 'Billing and system') },
             { id: "failed", label: uiCopy("បរាជ័យ", "Failed delivery") },
           ].map((tab) => (
             <button
@@ -100,7 +119,7 @@ export default function NotificationsPage() {
       {error ? (
         <ErrorState message={error} onRetry={loadData} />
       ) : loading && !summary ? (
-        <PageSkeleton layout="list" />
+        <PageSkeleton layout="notifications" />
       ) : (
         <NotificationList notifications={visible} onRead={markRead} busyId={busyId} filter={filter} onResetFilter={() => setFilter('all')} />
       )}
@@ -108,6 +127,7 @@ export default function NotificationsPage() {
       </div><aside className="notification-center-sidebar">
         {summary && <section className="notification-delivery-overview"><h2><Send size={18} aria-hidden="true" />{uiCopy('ស្ថានភាពការផ្ញើ', 'Delivery overview')}</h2><NotificationStatsGrid summary={summary} /></section>}
         <TelegramNotificationSettings />
+        <DevicePreferencesCard />
         <section className="notification-delivery-overview" aria-label={uiCopy('កាលវិភាគរំលឹកកម្មវិធី', 'Automated reminder schedule')}>
           <h2><BellRing size={18} aria-hidden="true" />{uiCopy('កាលវិភាគរំលឹកស្វ័យប្រវត្តិ', 'Automated reminder rules')}</h2>
           <ul className="notif-schedule-list">

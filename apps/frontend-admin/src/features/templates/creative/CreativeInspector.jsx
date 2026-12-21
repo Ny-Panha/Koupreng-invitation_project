@@ -46,6 +46,7 @@ export default function CreativeInspector({ selected, definition, contract, asse
     <strong>{copy("Select a component", "ជ្រើសធាតុមួយ")}</strong>
     <p>{copy("Choose an item on the canvas or in Layers to see its settings.", "ជ្រើសធាតុនៅលើផ្ទាំង ឬក្នុងស្រទាប់ ដើម្បីមើលការកំណត់។")}</p></div>;
   const node = selected.node;
+  const isLockedClosing = node.type === "CLOSING";
   const getStyle = viewport ? node.responsive?.[viewport] || {} : node.style || {};
   const setNested = (group, key, value) => patch(node.id, current => ({ ...current, [group]: changedField(current[group], key, value) }));
   const setStyle = (key, value) => viewport
@@ -53,7 +54,7 @@ export default function CreativeInspector({ selected, definition, contract, asse
     : setNested("style", key, value);
   const groups = tab === "layout" ? [
     ["Size and spacing", "ទំហំ និងគម្លាត", ["width", "padding", ...(definition.children ? ["columns", "gap"] : [])]],
-    ["Alignment and visibility", "តម្រឹម និងការបង្ហាញ", ["align", "hidden"]],
+    ["Alignment and visibility", "តម្រឹម និងការបង្ហាញ", isLockedClosing ? ["align"] : ["align", "hidden"]],
   ] : [
     ["Typography", "អក្សរ", ["font", "fontSize", "weight", "color", "leading", "tracking"]],
     ["Background", "ផ្ទៃខាងក្រោយ", ["background", "gradient", "texture", ...(contract.styles.repeatTexture ? ["repeatTexture"] : [])]],
@@ -102,10 +103,12 @@ export default function CreativeInspector({ selected, definition, contract, asse
           <option value="linear">{copy("Linear", "ល្បឿនថេរ")}</option><option value="ease">{copy("Ease", "ទន់ភ្លន់")}</option></select></label>
       </>}
     </div>}
-    {tab === "host" && (premium ? <label className="cs-check"><input type="checkbox" checked={node.hostCanHide === true}
+    {tab === "host" && (isLockedClosing
+      ? <p className="cs-muted">{copy("Final Closing Section — Required. Hosts can customize text and social links but cannot hide or remove it.", "ផ្នែកបញ្ចប់ចាំបាច់ — ម្ចាស់កម្មវិធីអាចកែសារ និងតំណសង្គម ប៉ុន្តែមិនអាចលាក់ ឬលុបបានទេ។")}</p>
+      : (premium ? <label className="cs-check"><input type="checkbox" checked={node.hostCanHide === true}
       onChange={event => patch(node.id, current => ({ ...current, hostCanHide: event.target.checked }))} />
       {copy("Allow hosts to hide this component", "អនុញ្ញាតឱ្យម្ចាស់កម្មវិធីលាក់ធាតុនេះ")}</label>
-      : <p className="cs-muted">{copy("Hosts using a Free template use Simple Mode.", "ម្ចាស់កម្មវិធីប្រើគំរូឥតគិតថ្លៃក្នុងរបៀបសាមញ្ញ។")}</p>)}
+      : <p className="cs-muted">{copy("Hosts using a Free template use Simple Mode.", "ម្ចាស់កម្មវិធីប្រើគំរូឥតគិតថ្លៃក្នុងរបៀបសាមញ្ញ។")}</p>))}
   </div>;
 }
 

@@ -1,4 +1,4 @@
-import { Search, RotateCcw, Clock, AlertTriangle } from "lucide-react";
+import { Search, RotateCcw, Clock, AlertTriangle, X } from "lucide-react";
 
 export function RequestFilters({
   search,
@@ -30,8 +30,8 @@ export function RequestFilters({
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200/80 bg-white/70 p-3 shadow-sm backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-900/70">
       {/* Search Bar */}
-      <div className="relative min-w-[220px] flex-1">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-zinc-500" />
+      <div className="relative flex min-w-[220px] flex-1 items-center">
+        <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-zinc-500" aria-hidden="true" />
         <input
           type="text"
           value={search}
@@ -41,8 +41,18 @@ export function RequestFilters({
               ? "ស្វែងរកតាមផ្លូវ, Request ID, សកម្មភាព, ឬអ្នកប្រើ..."
               : "Search path, request ID, action, user..."
           }
-          className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-xs text-slate-800 placeholder-slate-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder-zinc-500"
+          className={`w-full rounded-xl border border-slate-200 bg-white py-2 pl-[42px] ${search ? "pr-9" : "pr-3.5"} text-xs text-slate-800 placeholder-slate-400 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder-zinc-500`}
         />
+        {search && (
+          <button
+            type="button"
+            onClick={() => onSearchChange("")}
+            aria-label={lang === "km" ? "សម្អាតការស្វែងរក" : "Clear search"}
+            className="absolute right-2 flex h-6 w-6 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       {/* Time Range Selector */}

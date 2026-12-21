@@ -20,6 +20,8 @@ export default function StudioUploadField({
     const [isDragging, setIsDragging] = useState(false);
 
     const resolvedSrc = typeof image === "string" ? image : (image?.url || image?.preview || image?.src || image?.fileUrl || "");
+    const thumbnail = resolvedSrc === "/invitations/khmer-celestial/botanical-frame.jpg"
+        ? "/images/studio/celestial-botanical-thumbnail.webp" : resolvedSrc;
     const hasImage = Boolean(resolvedSrc && resolvedSrc.trim() && resolvedSrc !== "null" && resolvedSrc !== "undefined");
 
     useEffect(() => {
@@ -50,7 +52,7 @@ export default function StudioUploadField({
                             title={uiCopy("ចុចដើម្បីប្តូររូបភាព", "Click to change image")}
                         >
                             <img
-                                src={resolvedSrc}
+                                src={thumbnail}
                                 alt={label}
                                 loading="lazy"
                                 decoding="async"

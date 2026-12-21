@@ -193,7 +193,7 @@ try {
             VITE_PUBLIC_APP_URL = 'http://localhost:5173'; PUBLIC_APP_URL = 'http://localhost:5173'
             FRONTEND_BASE_URL = 'http://localhost:5173'
             CORS_ALLOWED_ORIGINS = 'http://localhost:5173,http://localhost:5174,http://127.0.0.1:5173,http://127.0.0.1:5174'
-            FLYWAY_BASELINE_ON_MIGRATE = 'false'; HIBERNATE_DIALECT = 'org.hibernate.dialect.MySQLDialect'
+            FLYWAY_BASELINE_ON_MIGRATE = 'false'
             GOOGLE_CLIENT_IDS = ''; VITE_GOOGLE_CLIENT_ID = ''
             TELEGRAM_BOT_TOKEN = ''; TELEGRAM_BOT_USERNAME = ''; TELEGRAM_CLIENT_ID = ''
             VITE_TELEGRAM_BOT_USERNAME = ''; VITE_TELEGRAM_BOT_ID = ''; VITE_TELEGRAM_CLIENT_ID = ''

@@ -46,6 +46,13 @@ export default function ReportNavigation({
         </select>
       </label>
 
+      <div className="report-mobile-families">
+        {reportGroups.map(group => {
+          const first = definitions.find(item => group.codes.includes(item.code));
+          return first && <button type="button" className="btn btn-ghost btn-sm" key={group.key}
+            aria-pressed={group.codes.includes(code)} onClick={() => onChoose(first.code)}>{workspaceText(group.key, lang)}</button>;
+        })}
+      </div>
       <div className="kr-tabs-row">
         <div className="kr-tabs">
           {reportGroups.map((group, index) => {

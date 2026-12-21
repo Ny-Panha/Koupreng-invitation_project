@@ -21,6 +21,8 @@ const entitlements = {packagePlan:plan,features,quotas:{invitations:{used:2,limi
 const invitation = { id:101,userId:7,title:'Dara & Sophea',eventType:'WEDDING',hostName:'Dara',groomName:'Dara',brideName:'Sophea',status:'PUBLISHED',templateId:30,templateCode:'event-essential',eventDate:'2027-12-20',eventTime:'17:30:00',venueName:'Phnom Penh',venueAddress:'Fictional venue address',visibility:'PUBLIC',slug:'audit-event',languageMode:'EN' };
 const pendingOrder = {orderCode:'AUDIT',templateId:30,templateName:'Event Essential',packageName:'Template',amount:15,currency:'USD',status:'PENDING',provider:'ABA_PAYWAY',createdAt:'2026-11-05T08:00:00Z',paymentLink:'https://pay.ababank.com/batch12-fictional-checkout'};
 const paidOrder = {...pendingOrder,orderCode:'AUDIT-PAID',status:'PAID',paidAmount:15,paidAt:'2026-11-05T08:10:00Z'};
+const paymentCapabilities = [{ provider: 'ABA_PAYWAY_STATIC_TELEGRAM', enabled: true, mode: 'STATIC_LINK', checkoutUrlConfigured: true,
+  merchantName: null, currency: 'USD', dynamicQr: false, statusVerification: false, automaticSettlement: false, requiresPayerDetails: true }];
 const reportDefinition = {code:'executive',titleEn:'Executive Overview',titleKm:'Executive Overview',defaultDateDimension:'metric',dateDimensions:['metric'],filters:[],columns:[{key:'metric',labelEn:'Metric',labelKm:'Metric',type:'STRING'},{key:'value',labelEn:'Value',labelKm:'Value',type:'STRING'}],notes:[]};
 const report = {definition:reportDefinition,metadata:{snapshotId:'batch12-fictional-snapshot',generatedAt:'2026-11-05T08:00:00Z',timezone:'Asia/Phnom_Penh',filters:{},sort:'metric',direction:'ASC'},report:'executive',filteredSummary:{totalInvitations:2,totalUsers:1,confirmedReceiptsByCurrency:{USD:15,KHR:0}},rows:[{id:1,metric:'Batch12 fixture metric',value:'2'}],series:[],notices:[],totalElements:1,totalPages:1,page:0,size:20};
 const monitorEvent = {id:1201,requestId:'batch12-fictional-request',method:'GET',uri:'/api/v1/templates',path:'/api/v1/templates',endpoint:'GET /api/v1/templates',status:200,durationMs:25,timestamp:'2026-11-05T08:00:00Z',sqlQueryCount:1};
@@ -61,7 +63,7 @@ export async function installRouteContractFixtures(page, contract, {lang='en'}={
     localStorage.setItem('koupreng.lang',lang); localStorage.setItem('koupreng.admin.lang',lang);
     if (local) localStorage.setItem('koupreng.wedding.drafts',JSON.stringify({'wed-batch12':{id:'wed-batch12',ownerUserId:7,templateId:'silk-heritage',templateCode:'silk-heritage',title:'Batch12 local preview',couple:{groom:'Local Dara',bride:'Local Sophea'},event:{title:'Batch12 local preview',date:'2027-12-20',venueName:'Local fixture venue'},enabledSections:{rsvp:false},extras:{languageMode:'en'}}}));
     if (anonymous) for (const storage of [localStorage,sessionStorage]) {storage.removeItem('koupreng.auth');storage.removeItem('koupreng.admin.auth');}
-  },{lang,anonymous:contract.group.startsWith('auth-') || telegram,local:contract.group==='local-preview'});
+  },{lang,anonymous:contract.group.startsWith('auth-') || telegram || ['event-welcome-hub', 'photographer-portal'].includes(contract.group),local:contract.group==='local-preview'});
   if (telegram) await page.addInitScript(() => {
     // Deliberately empty initData: this verifies the public locked entry only.
     window.Telegram = {WebApp:{initData:'',ready(){},expand(){},onEvent(){},offEvent(){}}};
@@ -121,6 +123,19 @@ export async function installRouteContractFixtures(page, contract, {lang='en'}={
       }));
       return reply(route, { from, to, timezone: 'Asia/Phnom_Penh', current: totals, days });
     }
+    if (contract.group === 'event-welcome-hub' && url.searchParams.get('w') === 'welcome-token') {
+      if (p === '/api/v1/public/welcome/audit-event') return reply(route, {
+        slug: invitation.slug, title: invitation.title, groomName: invitation.groomName, brideName: invitation.brideName,
+        eventDate: invitation.eventDate, eventTime: invitation.eventTime, venueName: invitation.venueName,
+        languageMode: lang === 'en' ? 'EN' : 'KH', seatLookupMode: 'VERIFIED', memoriesEnabled: false,
+        guestUploadsEnabled: false, approvedMemoriesCount: 0, contentJson: '{}',
+      });
+      if (p === '/api/v1/public/welcome/audit-event/wishes') return reply(route, []);
+    }
+    if (contract.group === 'photographer-portal' && p === '/api/v1/public/photographer/audit-event/memories'
+      && url.searchParams.get('access') === 'photo-pass') {
+      return reply(route, { slug: invitation.slug, title: invitation.title, passLabel: 'Batch12 fixture photographer', autoApprove: false, items: [] });
+    }
     if (p==='/api/v1/invitations/101/ticket-design') return reply(route,appearance);
     if (p==='/api/v1/invitations/101/ticket') return reply(route,ticket);
     if (p==='/api/v1/invitations/101/qr') return reply(route,{...ticket,tokenType:'INVITATION'});
@@ -143,11 +158,15 @@ export async function installRouteContractFixtures(page, contract, {lang='en'}={
     }
     if (p==='/api/v1/templates' && contract.group==='checkout') return reply(route,[{...uxTemplates[0],price:15,premium:true,checkoutEligible:true,checkoutAmount:'15.00',checkoutCurrency:'USD'}]);
     if (p==='/api/v1/templates/30' && contract.group==='checkout') return reply(route,{...uxTemplates[0],price:15,premium:true,checkoutEligible:true,checkoutAmount:'15.00',checkoutCurrency:'USD'});
+    if (p === '/api/v1/payments/capabilities' && ['checkout', 'packages'].includes(contract.group)) return reply(route, paymentCapabilities);
     if (p==='/api/v1/template-payments/AUDIT') return reply(route,pendingOrder);
     if (p==='/api/v1/admin/users') return reply(route,[admin]);
     if (p==='/api/v1/admin/customers') return reply(route,{accounts:[admin],total:1,totalPages:1,totalAccounts:1,activeAccounts:1,staffAccounts:1});
     if (p==='/api/v1/admin/users/1101/invitations') return reply(route,[invitation]);
     if (p==='/api/v1/admin/payments') return reply(route,[pendingOrder,paidOrder]);
+    if (p === '/api/v1/admin/payments/providers/health' && contract.group === 'admin-payments') return reply(route, paymentCapabilities);
+    if (p === '/api/v1/admin/payments/reconciliation' && contract.group === 'admin-payments') return reply(route, { items: [], total: 0, page: 0, size: 20 });
+    if (p === '/api/v1/admin/payments/webhooks/deliveries' && contract.group === 'admin-payments') return reply(route, { enabled: false, deliveries: [] });
     if (p==='/api/v1/admin/invitations') return reply(route,[invitation]);
     if (p==='/api/v1/admin/reports/platform') return reply(route,{summary:{totalInvitations:2},rows:[]});
     if (p==='/api/v1/admin/reports/system') return reply(route,{summary:{totalUsers:1,totalNotifications:0},rows:[]});
@@ -243,6 +262,7 @@ export async function assertRouteContract(page, contract, state) {
     }
     case 'dashboard':
       await heading(state.eventTitle);
+      await page.locator('.overview-disclosure > summary').filter({ hasText: copy('Analytics', 'ការវិភាគ') }).click();
       await visible('.overview-trend .kp-chart-canvas svg');
       await expect(page.getByRole('link', { name: copy('Full analytics', 'វិភាគលម្អិត') })).toBeVisible();
       break;
@@ -291,14 +311,35 @@ export async function assertRouteContract(page, contract, state) {
     case 'reports': await visible('.reports-content-container'); await visible('.owner-report-summary'); await visible('.reports-content-container button'); break;
     case 'delivery': await heading(copy('Recipients','អ្នកទទួល')); await expect(page.getByRole('checkbox',{name:/Review Guest 1/})).toBeVisible(); break;
     case 'media': await heading(copy('Invitation media','រូបភាព និងសំឡេងសំបុត្រអញ្ជើញ')); await button(copy('Upload file','បញ្ចូលឯកសារ')); break;
-    case 'qr': await heading(copy('Event Invitation QR Code','QR Code សម្រាប់កម្មវិធី')); await visible('.qr-image'); await button(copy('Download QR Code (PNG)','ទាញយក QR Code (PNG)')); break;
+    case 'qr':
+      await heading(copy('Public Invitation QR Code', 'QR សំបុត្រអញ្ជើញសាធារណៈ'));
+      await expect(page.getByRole('tab', { selected: true })).toContainText(copy('1. Public Invitation QR', '១. QR ធៀបសាធារណៈ'));
+      await visible('.qr-image');
+      await expect(page.getByRole('button', { name: copy('Download QR Code (PNG)', 'ទាញយក QR Code (PNG)') })).toBeEnabled();
+      break;
+    case 'event-welcome-hub':
+      await heading(invitation.title);
+      await expect(page.getByLabel(copy('Full guest name', 'ឈ្មោះពេញរបស់ភ្ញៀវ'))).toBeVisible();
+      await expect(page.getByRole('region', { name: copy('Wedding Wishes', 'សារជូនពរ') })).toBeVisible();
+      break;
+    case 'photographer-portal':
+      await heading(invitation.title);
+      await text('Batch12 fixture photographer');
+      await expect(page.getByText(/Uploads enter the host moderation queue for approval\./)).toBeVisible();
+      await text('Upload Event Photos (up to 10/batch)');
+      await expect(page.getByLabel('Upload Event Photos (up to 10/batch)')).toHaveAttribute('multiple', '');
+      break;
     case 'wishes': await heading(copy('Wishes from your guests','ពាក្យជូនពរពីភ្ញៀវ')); await text('Batch12 fixture wish'); break;
     case 'assistant': await heading(copy('Invitation writing helper','ជំនួយការសរសេរខ្លឹមសារសំបុត្រអញ្ជើញ')); await visible('.pe-ai-panel'); await visible('.pe-ai-panel button[type="submit"]'); break;
     case 'profile': await visible('.profile-page'); await expect(page.locator('.profile-page input[type="text"]').first()).toHaveValue('Audit Host'); break;
     case 'password': await heading(copy('Change password','ប្តូរពាក្យសម្ងាត់')); await expect(page.getByLabel(copy('Current password','ពាក្យសម្ងាត់បច្ចុប្បន្ន'),{exact:true})).toBeVisible(); await visible('form button[type="submit"]'); break;
     case 'notifications': await heading(copy('Notifications','ការជូនដំណឹង')); await text('Batch12 unread notice'); await button(copy('Mark all read','សម្គាល់ទាំងអស់ថាបានអាន')); await heading('Telegram'); break;
     case 'packages': await heading(copy('A plan for your next celebration','ជ្រើសរើសកញ្ចប់សេវាកម្ម')); await text('Pro'); await visible('.pkg-page button'); break;
-    case 'payments': await heading(copy('Payment history','ប្រវត្តិការទូទាត់')); await text('AUDIT'); await visible('a[href="/dashboard/payments/AUDIT"]'); break;
+    case 'payments':
+      await heading(copy('Payment history','ប្រវត្តិការទូទាត់'));
+      await text('AUDIT');
+      await expect(page.getByRole('link', { name: copy('Receipt', 'បង្កាន់ដៃ'), exact: true })).toHaveAttribute('href', '/app/payments/AUDIT');
+      break;
     case 'receipt': await heading('RECEIPT-AUDIT'); await text('Event Essential'); break;
     case 'organizations': await text('Batch12 owned team'); await visible('a[href="/app/organizations/11"],a[href="/dashboard/organizations/11"]'); break;
     case 'organization-detail': await expect(page.getByRole('heading',{name:/^Batch12 owned team/})).toBeVisible(); await text('audit@example.test'); break;
@@ -307,16 +348,33 @@ export async function assertRouteContract(page, contract, state) {
     case 'not-found': await heading('404'); await expect(page.getByRole('link',{name:copy('Back to home','ត្រឡប់ទៅទំព័រដើម')})).toHaveAttribute('href','/'); break;
     case 'admin-not-found': await text('404'); await expect(page.getByRole('link', { name: copy('Return to Dashboard', 'ត្រឡប់ទៅផ្ទាំងគ្រប់គ្រង') })).toHaveAttribute('href', '/dashboard'); break;
     case 'admin-dashboard': await heading(copy('Dashboard','ផ្ទាំងគ្រប់គ្រង')); await heading(copy('Action Center','មជ្ឈមណ្ឌលសកម្មភាព')); await heading(copy('Operations','ប្រតិបត្តិការ')); await text(copy('Recent invitations','សំបុត្រអញ្ជើញថ្មីៗ')); await text('Dara & Sophea'); await text('batch11@example.test'); break;
-    case 'admin-users': await text('Batch 11 fictional account'); await text('batch11@example.test'); await visible('a[href="/users/1101"]'); break;
+    case 'admin-users': {
+      const row = page.getByRole('table').getByRole('row', { name: /Batch 11 fictional account/ });
+      const accountLink = row.getByRole('link', { name: 'Batch 11 fictional account', exact: true });
+      await expect(accountLink).toBeVisible();
+      await expect(accountLink).toHaveAttribute('href', '/users/1101');
+      await expect(row.getByText('batch11@example.test', { exact: true })).toBeVisible();
+      break;
+    }
     case 'admin-user-detail': await heading('Batch 11 fictional account'); await text('batch11@example.test'); await text('Dara & Sophea'); break;
-    case 'admin-templates': await text('Batch 11 fixture template'); await button(copy('Edit Batch 11 fixture template','កែប្រែ Batch 11 fixture template')); await button(copy('New Template','បង្កើតគំរូថ្មី')); break;
+    case 'admin-templates':
+      await text('Batch 11 fixture template');
+      await button(copy('Edit Batch 11 fixture template', 'កែប្រែ Batch 11 fixture template'));
+      await button(copy('Unpublished changes', 'ការកែប្រែមិនទាន់ផ្សាយ'));
+      break;
     case 'admin-template-create':
       await heading(copy('New invitation template','គំរូសំបុត្រថ្មី'));
       await expect(page.getByRole('button', { name: copy('Khmer Royal Botanical','រុក្ខជាតិរាជវង្សខ្មែរ') })).toBeVisible();
       await button(copy('Continue','បន្ត'));
       break;
     case 'admin-template-edit': await heading('Batch 11 fixture template'); await button(copy('Save draft','រក្សាទុកព្រាង')); await button(copy('Publish','ផ្សាយ')); break;
-    case 'admin-payments': await text('AUDIT'); await text('AUDIT-PAID'); await visible('table tbody tr'); break;
+    case 'admin-payments':
+      await text('AUDIT');
+      await text('AUDIT-PAID');
+      await visible('table tbody tr');
+      await heading(copy('Bank evidence requiring review', 'ភស្តុតាងធនាគារដែលត្រូវពិនិត្យ'));
+      await expect(page.getByRole('status').filter({ hasText: copy('Delivery disabled', 'បានបិទការផ្ញើ') })).toBeVisible();
+      break;
     case 'admin-packages': await heading(copy('Pricing & Packages','កញ្ចប់សេវាកម្ម')); await text('Fixture Basic'); await button(copy('Edit','កែសម្រួល')); break;
     case 'admin-notifications': {
       const composer = page.getByRole('button',{name:copy('Send Notification','ផ្ញើសារជូនដំណឹង')}).first();

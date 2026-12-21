@@ -42,17 +42,21 @@ public class MediaService {
             MediaType.COVER_IMAGE, Set.of("image/jpeg", "image/png", "image/webp"),
             MediaType.GALLERY_IMAGE, Set.of("image/jpeg", "image/png", "image/webp"),
             MediaType.TICKET_IMAGE, Set.of("image/jpeg", "image/png", "image/webp"),
+            MediaType.MENU_IMAGE, Set.of("image/jpeg", "image/png", "image/webp"),
             MediaType.PRE_WEDDING_VIDEO, Set.of("video/mp4", "video/webm"),
             MediaType.VIDEO, Set.of("video/mp4", "video/webm"),
-            MediaType.BACKGROUND_MUSIC, Set.of("audio/mpeg", "audio/mp3", "audio/wav", "audio/ogg")
+            MediaType.BACKGROUND_MUSIC, Set.of("audio/mpeg", "audio/mp3", "audio/wav", "audio/ogg"),
+            MediaType.MEMORY_IMAGE, Set.of("image/jpeg", "image/png", "image/webp")
     );
     private static final Map<MediaType, Set<String>> ALLOWED_EXTENSIONS = Map.of(
             MediaType.COVER_IMAGE, Set.of(".jpg", ".jpeg", ".png", ".webp"),
             MediaType.GALLERY_IMAGE, Set.of(".jpg", ".jpeg", ".png", ".webp"),
             MediaType.TICKET_IMAGE, Set.of(".jpg", ".jpeg", ".png", ".webp"),
+            MediaType.MENU_IMAGE, Set.of(".jpg", ".jpeg", ".png", ".webp"),
             MediaType.PRE_WEDDING_VIDEO, Set.of(".mp4", ".webm"),
             MediaType.VIDEO, Set.of(".mp4", ".webm"),
-            MediaType.BACKGROUND_MUSIC, Set.of(".mp3", ".wav", ".ogg")
+            MediaType.BACKGROUND_MUSIC, Set.of(".mp3", ".wav", ".ogg"),
+            MediaType.MEMORY_IMAGE, Set.of(".jpg", ".jpeg", ".png", ".webp")
     );
     private static final Map<String, Set<String>> CONTENT_TYPES_BY_EXTENSION = Map.of(
             ".jpg", Set.of("image/jpeg"),
@@ -69,9 +73,11 @@ public class MediaService {
             MediaType.COVER_IMAGE, 5L * MB,
             MediaType.GALLERY_IMAGE, 5L * MB,
             MediaType.TICKET_IMAGE, 5L * MB,
+            MediaType.MENU_IMAGE, 5L * MB,
             MediaType.PRE_WEDDING_VIDEO, 50L * MB,
             MediaType.VIDEO, 50L * MB,
-            MediaType.BACKGROUND_MUSIC, 15L * MB
+            MediaType.BACKGROUND_MUSIC, 15L * MB,
+            MediaType.MEMORY_IMAGE, 5L * MB
     );
     private static final Set<String> EXECUTABLE_EXTENSIONS = Set.of(
             ".exe",
@@ -177,6 +183,11 @@ public class MediaService {
         return uploadPurpose(authentication, invitationId, file, MediaType.PRE_WEDDING_VIDEO, 3);
     }
 
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public MediaResponse uploadMenuImage(Authentication authentication, Long invitationId, MultipartFile file) {
+        return uploadPurpose(authentication, invitationId, file, MediaType.MENU_IMAGE, 80);
+    }
+
     private MediaResponse uploadPurpose(Authentication authentication, Long invitationId, MultipartFile file, MediaType type, int limit) {
         UserInvitation event = requireMutableInvitation(authentication, invitationId);
         validateFile(file, type);
@@ -229,7 +240,7 @@ public class MediaService {
     public MediaListResponse listPublic(String slug, String token) {
         UserInvitation invitation = invitationService.requirePublicInvitationForView(slug, token);
         return MediaListResponse.from(mediaFileRepository.findByInvitationIdOrderBySortOrderAscCreatedAtAsc(invitation.getId()).stream()
-                .filter(file -> file.getMediaType() != MediaType.PRE_WEDDING_VIDEO && file.getMediaType() != MediaType.TICKET_IMAGE).toList());
+                .filter(file -> file.getMediaType() != MediaType.PRE_WEDDING_VIDEO && file.getMediaType() != MediaType.TICKET_IMAGE && file.getMediaType() != MediaType.MEMORY_IMAGE && file.getMediaType() != MediaType.MENU_IMAGE).toList());
     }
 
     @Transactional(readOnly = true)
@@ -241,7 +252,7 @@ public class MediaService {
                 inviteToken
         );
         return MediaListResponse.from(mediaFileRepository.findByInvitationIdOrderBySortOrderAscCreatedAtAsc(invitation.getId()).stream()
-                .filter(file -> file.getMediaType() != MediaType.PRE_WEDDING_VIDEO && file.getMediaType() != MediaType.TICKET_IMAGE).toList());
+                .filter(file -> file.getMediaType() != MediaType.PRE_WEDDING_VIDEO && file.getMediaType() != MediaType.TICKET_IMAGE && file.getMediaType() != MediaType.MEMORY_IMAGE && file.getMediaType() != MediaType.MENU_IMAGE).toList());
     }
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
@@ -272,8 +283,11 @@ public class MediaService {
         UserInvitation event = requireMutableInvitation(authentication, invitationId);
         MediaFile mediaFile = requireMedia(invitationId, mediaId);
         if (mediaFile.getMediaType() == MediaType.TICKET_IMAGE) invitationService.requireOwnedInvitationEntity(authentication, invitationId);
-        if (mediaFile.getMediaType() == MediaType.TICKET_IMAGE && ticketDesigns != null) {
+        if (isTicketImageSource(mediaFile) && ticketDesigns != null) {
             ticketDesigns.findById(invitationId).ifPresent(design -> requireUnreferenced(design.getDesignJson(), mediaId, "coverMediaId", "backgroundMediaId"));
+        }
+        if (isTicketImageSource(mediaFile)) {
+            requireUnreferenced(event.getContentJson(), mediaId, "preWeddingVideo.posterMediaId");
         }
         if (mediaFile.getMediaType() == MediaType.PRE_WEDDING_VIDEO)
             requireUnreferenced(event.getContentJson(), mediaId, "preWeddingVideo.videoMediaId");
@@ -282,6 +296,13 @@ public class MediaService {
             mediaFileRepository.delete(mediaFile);
             return null;
         });
+    }
+
+    private boolean isTicketImageSource(MediaFile mediaFile) {
+        return switch (mediaFile.getMediaType()) {
+            case TICKET_IMAGE, COVER_IMAGE, GALLERY_IMAGE, MENU_IMAGE -> true;
+            default -> false;
+        };
     }
 
     private MediaFile requireMedia(Long invitationId, Long mediaId) {
@@ -390,7 +411,7 @@ public class MediaService {
 
     private String maxSizeMessage(MediaType mediaType) {
         return switch (mediaType) {
-            case COVER_IMAGE, GALLERY_IMAGE, TICKET_IMAGE, PROFILE_IMAGE -> "Image file must be 5MB or smaller";
+            case COVER_IMAGE, GALLERY_IMAGE, TICKET_IMAGE, MENU_IMAGE, PROFILE_IMAGE, MEMORY_IMAGE -> "Image file must be 5MB or smaller";
             case VIDEO, PRE_WEDDING_VIDEO -> "Video file must be 50MB or smaller";
             case BACKGROUND_MUSIC -> "Background music file must be 15MB or smaller";
         };

@@ -661,7 +661,7 @@ export default function AdminTemplatesPage() {
 
                   return (
                     <tr key={template.id}>
-                      <td>
+                      <td data-label={copy("Template", "គំរូធៀបអញ្ជើញ")} data-card-primary="true">
                         <div className="flex items-center gap-3">
                           <div className="h-10 w-10 shrink-0 rounded-[var(--ka-radius-sm)] overflow-hidden border border-[var(--ka-border-default)]">
                             <TemplateThumbnail
@@ -695,15 +695,15 @@ export default function AdminTemplatesPage() {
                           </div>
                         </div>
                       </td>
-                      <td>
+                      <td data-label={copy("Category", "ប្រភេទ")}>
                         <span className="badge badge-gray">{template.category || "TRADITIONAL"}</span>
                       </td>
-                      <td>
+                      <td data-label={copy("Tier", "កញ្ចប់")}>
                         <span className={`badge ${isPremium ? "badge-gold" : "badge-green"}`}>
                           {isPremium ? copy("PREMIUM", "ប្រណិត") : copy("FREE", "ឥតគិតថ្លៃ")}
                         </span>
                       </td>
-                      <td>
+                      <td data-label={copy("Status", "ស្ថានភាព")}>
                         <div className="flex flex-wrap items-center gap-1.5">
                           <StatusBadge
                             status={template.status || "ACTIVE"}
@@ -717,9 +717,9 @@ export default function AdminTemplatesPage() {
                           )}
                         </div>
                       </td>
-                      <td className="whitespace-nowrap text-xs tabular-nums">{formatDate(template.createdAt, lang)}</td>
-                      <td>
-                        <div className="flex flex-nowrap items-center justify-end gap-1">
+                      <td data-label={copy("Created", "កាលបរិច្ឆេទ")} className="whitespace-nowrap text-xs tabular-nums">{formatDate(template.createdAt, lang)}</td>
+                      <td data-label={copy("Actions", "សកម្មភាព")} data-card-actions="true">
+                        <div className="row-actions justify-end">
                           <button
                             type="button"
                             disabled={isBusy}

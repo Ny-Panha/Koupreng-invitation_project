@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   Calendar,
   Clock,
+  Copy,
   CreditCard,
   Eye,
   EyeOff,
@@ -48,6 +49,7 @@ export default function AdminUserDetailPage() {
   const [params, setParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState("invitations");
   const [maskPii, setMaskPii] = useState(false);
+  const [copyStatus, setCopyStatus] = useState("");
   const [requestedMode, setAccessMode] = useState(null);
 
   const load = useCallback(async () => {
@@ -86,10 +88,11 @@ export default function AdminUserDetailPage() {
 
   const { data, loading, refreshing, error, reload } = useResource(load);
 
-  if (loading) return <Loading />;
+  if (loading) return <Loading layout="user-detail" />;
   if (!data) return <ErrorState onRetry={reload} />;
 
   const { user, invitations, userPayments = [], userLogs = [], subscriptions } = data;
+  const activePlan = subscriptions?.find(item => item.active && item.paymentStatus === "PAID") || subscriptions?.find(item => item.active);
   const accessMode = user.role === "USER" && (requestedMode || (params.get("access") === "grant" && subscriptions ? "grant" : null));
   const closeAccess = () => {
     setAccessMode(null);
@@ -157,7 +160,20 @@ export default function AdminUserDetailPage() {
             </>}
             <DetailRow icon={Calendar} label={t("users.colCreated", "កាលបរិច្ឆេទបង្កើត")} value={formatDate(user.createdAt, lang)} />
             <DetailRow icon={Clock} label={t("users.colUpdated", "កាលបរិច្ឆេទកែប្រែ")} value={formatDate(user.updatedAt, lang)} />
+            {user.role === 'USER' && <DetailRow icon={Sparkles} label={isEn ? 'Active plan' : 'កញ្ចប់សកម្ម'}
+              value={subscriptions == null ? (isEn ? 'Unavailable' : 'មិនអាចទាញយកបាន') : activePlan?.packageName || (isEn ? 'No active plan' : 'គ្មានកញ្ចប់សកម្ម')} />}
           </dl>
+          {navigator.clipboard && <ActionButton variant="ghost" size="sm" onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(String(user.id));
+              setCopyStatus(isEn ? 'Account ID copied' : 'បានចម្លងលេខសម្គាល់គណនី');
+            } catch {
+              setCopyStatus(isEn ? 'Could not copy account ID' : 'មិនអាចចម្លងលេខសម្គាល់គណនីបានទេ');
+            }
+          }}>
+            <Copy size={15} aria-hidden="true" />{isEn ? 'Copy account ID' : 'ចម្លងលេខសម្គាល់គណនី'}
+          </ActionButton>}
+          <span role="status">{copyStatus}</span>
         </aside>
 
         <section className="customer-360-history" aria-label={isEn ? "Customer activity" : "សកម្មភាពអតិថិជន"}>
@@ -204,16 +220,16 @@ export default function AdminUserDetailPage() {
                 <tbody>
                   {invitations.map((invitation) => (
                     <tr key={invitation.id}>
-                      <td className="font-mono text-xs tabular-nums">#{invitation.id}</td>
-                      <td>
+                      <td data-label={t("invitations.colId", "ID")} className="font-mono text-xs tabular-nums">#{invitation.id}</td>
+                      <td data-label={t("invitations.colTitle", "Title")} data-card-primary="true">
                         <div className="flex items-center gap-2 font-semibold text-[var(--ui-theme-ink)]">
                           <Sparkles size={14} className="text-[var(--ui-theme-gold)]" aria-hidden="true" />
                           <span>{invitation.title || invitation.slug || (isEn ? "Untitled Invitation" : "ធៀបអញ្ជើញគ្មានចំណងជើង")}</span>
                         </div>
                       </td>
-                      <td><StatusBadge status={invitation.status} /></td>
-                      <td className="tabular-nums text-xs text-[var(--ui-theme-muted)]">{formatDate(invitation.eventDate, lang)}</td>
-                      <td><StatusBadge status={invitation.moderationStatus || "ACTIVE"} /></td>
+                      <td data-label={t("invitations.colStatus", "Status")}><StatusBadge status={invitation.status} /></td>
+                      <td data-label={t("invitations.colEvent", "Event date")} className="tabular-nums text-xs text-[var(--ui-theme-muted)]">{formatDate(invitation.eventDate, lang)}</td>
+                      <td data-label={t("invitations.colModeration", "Moderation")}><StatusBadge status={invitation.moderationStatus || "ACTIVE"} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -240,18 +256,18 @@ export default function AdminUserDetailPage() {
                 <tbody>
                   {userPayments.map((payment) => (
                     <tr key={payment.orderCode}>
-                      <td className="font-mono text-xs font-semibold">
+                      <td data-label={isEn ? "Order Code" : "លេខបញ្ជាទិញ"} data-card-primary="true" className="font-mono text-xs font-semibold">
                         <Link to={`/payments?search=${encodeURIComponent(payment.orderCode)}`} className="inline-flex items-center gap-1 hover:underline">
                           <CreditCard size={13} aria-hidden="true" />
                           {payment.orderCode}
                         </Link>
                       </td>
-                      <td>{payment.templateName || payment.packageName || payment.itemType}</td>
-                      <td className="text-right tabular-nums font-semibold">
+                      <td data-label={isEn ? "Item" : "មុខទំនិញ"}>{payment.templateName || payment.packageName || payment.itemType}</td>
+                      <td data-label={isEn ? "Amount" : "ទឹកប្រាក់"} className="text-right tabular-nums font-semibold">
                         {formatMoney(payment.paidAmount ?? payment.amount, payment.currency)}
                       </td>
-                      <td><StatusBadge status={payment.status} /></td>
-                      <td className="tabular-nums text-xs text-[var(--ui-theme-muted)]">{formatDateTime(payment.createdAt, lang)}</td>
+                      <td data-label={isEn ? "Status" : "ស្ថានភាព"}><StatusBadge status={payment.status} /></td>
+                      <td data-label={isEn ? "Created" : "បង្កើតនៅ"} className="tabular-nums text-xs text-[var(--ui-theme-muted)]">{formatDateTime(payment.createdAt, lang)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -288,14 +304,14 @@ export default function AdminUserDetailPage() {
                 <tbody>
                   {userLogs.slice(0, 30).map((log) => (
                     <tr key={log.id}>
-                      <td className="tabular-nums text-xs text-[var(--ui-theme-muted)]">{formatDateTime(log.createdAt, lang)}</td>
-                      <td>
+                      <td data-label={isEn ? "Time (ICT)" : "ពេលវេលា"} className="tabular-nums text-xs text-[var(--ui-theme-muted)]">{formatDateTime(log.createdAt, lang)}</td>
+                      <td data-label={isEn ? "Action" : "សកម្មភាព"} data-card-primary="true">
                         <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold">
                           <Activity size={13} className="text-[var(--ui-theme-gold)]" aria-hidden="true" />
                           {log.action}
                         </span>
                       </td>
-                      <td className="whitespace-normal text-xs">{log.description || "—"}</td>
+                      <td data-label={isEn ? "Description" : "ការពិពណ៌នា"} className="whitespace-normal text-xs">{log.description || "—"}</td>
                     </tr>
                   ))}
                 </tbody>

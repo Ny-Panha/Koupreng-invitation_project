@@ -1,24 +1,67 @@
 {
+  "id": "/",
   "name": "Koupreng · គូព្រេង",
   "short_name": "Koupreng",
   "description": "Digital wedding invitation and celebration workspace.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
   "background_color": "#f7f5f0",
   "theme_color": "#172b25",
+  "lang": "km",
+  "categories": ["lifestyle", "events"],
+  "shortcuts": [
+    {
+      "name": "My Events · កម្មវិធីរបស់ខ្ញុំ",
+      "short_name": "Events",
+      "url": "/app/events",
+      "icons": [
+        {
+          "src": "/branding/pwa/user-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Templates · គំរូធៀបអញ្ជើញ",
+      "short_name": "Templates",
+      "url": "/templates",
+      "icons": [
+        {
+          "src": "/branding/pwa/user-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
   "icons": [
     {
-      "src": "/branding/icons/icon-192.png",
+      "src": "/branding/pwa/user-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/branding/icons/icon-512.png",
+      "src": "/branding/pwa/user-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/branding/pwa/user-icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/branding/pwa/user-icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

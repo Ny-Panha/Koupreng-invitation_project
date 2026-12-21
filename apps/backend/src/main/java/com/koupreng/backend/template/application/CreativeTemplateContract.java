@@ -69,7 +69,9 @@ public final class CreativeTemplateContract {
         if (document.has("experience")) published.set("experience", document.path("experience"));
         ObjectNode hidden = JSON.createObjectNode();
         document.path("nativeVisibility").properties().forEach(entry -> {
-            if (entry.getValue().isBoolean() && !entry.getValue().asBoolean()) hidden.put(entry.getKey(), false);
+            if (!"closing".equals(entry.getKey()) && entry.getValue().isBoolean() && !entry.getValue().asBoolean()) {
+                hidden.put(entry.getKey(), false);
+            }
         });
         if (!hidden.isEmpty()) published.set("nativeVisibility", hidden);
         return published.toString();
@@ -104,7 +106,12 @@ public final class CreativeTemplateContract {
             if (document.has("nativeVisibility")) {
                 JsonNode visibility = document.path("nativeVisibility");
                 keys(visibility, values(CONTRACT.path("nativeRenderers").path(renderer.asText())), "nativeVisibility");
-                visibility.properties().forEach(entry -> field(entry.getValue(), type("boolean"), "nativeVisibility." + entry.getKey(), assets));
+                visibility.properties().forEach(entry -> {
+                    field(entry.getValue(), type("boolean"), "nativeVisibility." + entry.getKey(), assets);
+                    if ("closing".equals(entry.getKey()) && entry.getValue().isBoolean() && !entry.getValue().asBoolean()) {
+                        invalid("nativeVisibility.closing", "Closing section is required and cannot be disabled");
+                    }
+                });
             }
         } else if (document.has("nativeVisibility")) {
             invalid("nativeVisibility", "A native invitation renderer is required");
@@ -120,7 +127,11 @@ public final class CreativeTemplateContract {
                 String path = "opening." + entry.getKey();
                 JsonNode value = entry.getValue();
                 switch (entry.getKey()) {
-                    case "duration" -> number(value, 0, "botanical-cinematic".equals(opening.path("style").asText()) ? 30000 : 8000, path);
+                    case "duration" -> number(value, 0, switch (opening.path("style").asText()) {
+                        case "botanical-cinematic" -> 30000;
+                        case "matcha-silk" -> 15000;
+                        default -> 8000;
+                    }, path);
                     case "delay" -> number(value, 0, 4000, path);
                     case "stagger" -> number(value, 0, 1000, path);
                     case "easing" -> option(value, CONTRACT.path("openingEasings"), path);
@@ -191,10 +202,21 @@ public final class CreativeTemplateContract {
         boolean gallery = "GALLERY".equals(component.path("type").asText());
         props.properties().forEach(entry -> field(entry.getValue(), fields.path(entry.getKey()), id + "." + entry.getKey(), assets, gallery));
         if (publishing) validateRequiredProperties(component.path("type").asText(), props, id);
-        if (component.has("style")) style(component.path("style"), id + ".style", assets);
+        String componentType = component.path("type").asText();
+        if (component.has("style")) {
+            style(component.path("style"), id + ".style", assets);
+            if ("CLOSING".equals(componentType) && component.path("style").path("hidden").asBoolean(false)) {
+                invalid(id + ".style.hidden", "Closing section is required and cannot be hidden");
+            }
+        }
         if (component.has("responsive")) {
             keys(component.path("responsive"), values(CONTRACT.path("responsive")), id + ".responsive");
-            component.path("responsive").properties().forEach(entry -> style(entry.getValue(), id + "." + entry.getKey(), assets));
+            component.path("responsive").properties().forEach(entry -> {
+                style(entry.getValue(), id + "." + entry.getKey(), assets);
+                if ("CLOSING".equals(componentType) && entry.getValue().path("hidden").asBoolean(false)) {
+                    invalid(id + ".responsive." + entry.getKey() + ".hidden", "Closing section is required and cannot be hidden");
+                }
+            });
         }
         if (component.has("motion")) {
             JsonNode motion = component.path("motion");
@@ -205,7 +227,12 @@ public final class CreativeTemplateContract {
             if (motion.has("trigger") && !Set.of("enter", "scroll", "open").contains(motion.path("trigger").asText())) invalid(id + ".motion.trigger", "Unknown trigger");
             if (motion.has("easing") && !Set.of("ease", "ease-out", "ease-in-out", "linear").contains(motion.path("easing").asText())) invalid(id + ".motion.easing", "Unknown easing");
         }
-        if (component.has("hostCanHide")) field(component.path("hostCanHide"), type("boolean"), id + ".hostCanHide", assets);
+        if (component.has("hostCanHide")) {
+            field(component.path("hostCanHide"), type("boolean"), id + ".hostCanHide", assets);
+            if ("CLOSING".equals(componentType) && component.path("hostCanHide").asBoolean(false)) {
+                invalid(id + ".hostCanHide", "Closing section is required and cannot be hidden");
+            }
+        }
         if (component.has("children")) {
             JsonNode children = component.path("children");
             if (!definition.path("children").asBoolean() || !children.isArray()) invalid(id + ".children", "This component cannot contain children");
@@ -267,13 +294,14 @@ public final class CreativeTemplateContract {
         if (contentJson == null || contentJson.isBlank()) return;
         JsonNode overrides = read(contentJson).path("creativeOverrides");
         if (overrides.isMissingNode() || overrides.isNull()) return;
-        keys(overrides, Set.of("accent", "font", "motion", "hidden"), "creativeOverrides");
+        keys(overrides, Set.of("accent", "font", "motion", "hidden", "border"), "creativeOverrides");
         JsonNode document = read(documentJson);
         Iterator<String> names = overrides.fieldNames();
         while (names.hasNext()) {
             String name = names.next();
-            String permission = "hidden".equals(name) ? "visibility" : name;
-            if (!premium || !document.path("host").path(permission).asBoolean()) {
+            String permission = "hidden".equals(name) ? "visibility" : "border".equals(name) ? "accent" : name;
+            boolean matchaBorder = !"border".equals(name) || "matcha-silk".equals(document.path("opening").path("style").asText());
+            if (!premium || !matchaBorder || !document.path("host").path(permission).asBoolean()) {
                 throw new ApiException(HttpStatus.FORBIDDEN, "CREATIVE_OVERRIDE_FORBIDDEN", "This template does not allow the requested customization");
             }
             JsonNode value = overrides.path(name);
@@ -281,6 +309,10 @@ public final class CreativeTemplateContract {
                 case "accent" -> field(value, type("color"), "creativeOverrides.accent", IGNORE_ASSET_LOOKUP);
                 case "font" -> field(value, type("font"), "creativeOverrides.font", IGNORE_ASSET_LOOKUP);
                 case "motion" -> field(value, type("boolean"), "creativeOverrides.motion", IGNORE_ASSET_LOOKUP);
+                case "border" -> {
+                    if (!value.isTextual() || !Set.of("sbai", "floral", "minimal").contains(value.asText()))
+                        invalid("creativeOverrides.border", "Invalid Matcha border treatment");
+                }
                 case "hidden" -> {
                     Set<String> allowed = new HashSet<>();
                     collectHideable(document.path("components"), allowed);
@@ -296,7 +328,9 @@ public final class CreativeTemplateContract {
 
     private static void collectHideable(JsonNode components, Set<String> allowed) {
         for (JsonNode component : components) {
-            if (component.path("hostCanHide").asBoolean()) allowed.add(component.path("id").asText());
+            if (!"CLOSING".equals(component.path("type").asText()) && component.path("hostCanHide").asBoolean()) {
+                allowed.add(component.path("id").asText());
+            }
             collectHideable(component.path("children"), allowed);
         }
     }

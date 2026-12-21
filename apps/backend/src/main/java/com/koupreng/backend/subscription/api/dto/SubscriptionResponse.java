@@ -29,6 +29,8 @@ public class SubscriptionResponse {
     private boolean active;
     private String paymentLink;
     private String paymentUrl;
+    private String checkoutUrl;
+    private String merchantName;
     private String paymentNote;
     private String payerName;
     private String payerAccountLast3;
@@ -58,6 +60,8 @@ public class SubscriptionResponse {
                 .active(subscription.isActive())
                 .paymentLink(subscription.getPaymentLink())
                 .paymentUrl(subscription.getPaymentLink())
+                .checkoutUrl(subscription.getPaymentLink())
+                .merchantName(com.koupreng.backend.payment.application.HostedAbaCheckout.merchantFor(subscription.getProvider()))
                 .paymentNote(subscription.getPaymentNote())
                 .payerName(subscription.getPayerName())
                 .payerAccountLast3(subscription.getPayerAccountLast3())

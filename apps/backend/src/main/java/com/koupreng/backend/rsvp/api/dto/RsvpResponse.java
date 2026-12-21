@@ -25,6 +25,7 @@ public class RsvpResponse {
     private RsvpStatus responseStatus;
     private Integer attendeeCount;
     private String message;
+    private String mealPreference;
     private Instant respondedAt;
 
     public static RsvpResponse publicSubmission(Rsvp rsvp) {
@@ -46,6 +47,7 @@ public class RsvpResponse {
                 .responseStatus(rsvp.getResponseStatus())
                 .attendeeCount(rsvp.getAttendeeCount())
                 .message(rsvp.getMessage())
+                .mealPreference(rsvp.getMealPreference())
                 .respondedAt(rsvp.getRespondedAt())
                 .build();
     }

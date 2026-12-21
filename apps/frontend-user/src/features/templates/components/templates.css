@@ -1242,7 +1242,7 @@
 
 .kp-catalog-search-icon {
   position: absolute;
-  left: 14px;
+  inset-inline-start: var(--ui-input-icon-inset, 14px);
   color: var(--kp-muted, #718096);
   pointer-events: none;
 }
@@ -1250,7 +1250,7 @@
 .kp-catalog-search input {
   width: 100%;
   min-height: 44px;
-  padding: 10px 42px 10px 40px;
+  padding: 10px var(--ui-input-trail-pad, 44px) 10px var(--ui-input-lead-pad, 42px);
   border: 1px solid var(--kp-border, #e3ded5);
   border-radius: var(--kp-radius-pill, 9999px);
   font: inherit;
@@ -1592,7 +1592,74 @@
   border-color: var(--ui-theme-border, #303030);
 }
 
-/* Balance 4-card featured grid on Home so no 3+1 orphan appears */
+.kp-collection-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.kp-collection-categories button {
+  min-height: 44px;
+  padding: 9px 18px;
+  border: 1px solid var(--ui-theme-control-border);
+  border-radius: 999px;
+  background: var(--kp-bg);
+  color: var(--kp-ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.75;
+  cursor: pointer;
+}
+
+.kp-collection-categories button:hover {
+  border-color: var(--kp-emerald);
+}
+
+.kp-collection-categories button[aria-pressed="true"] {
+  background: var(--ui-theme-action);
+  border-color: var(--ui-theme-action);
+  color: var(--ui-theme-on-action);
+  font-weight: 700;
+}
+
+.kp-collection-categories button:focus-visible {
+  outline: 3px solid var(--ui-focus);
+  outline-offset: 3px;
+}
+
+.kp-collection-count {
+  margin: 0 0 24px;
+  color: var(--kp-muted);
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+/* Four-column homepage collection, with additional rows on request. */
+@media (min-width: 640px) {
+  .kp-collection .kp-design-card.tp-card {
+    height: 100%;
+  }
+
+  .kp-collection .kp-design-body h3 {
+    min-block-size: 2lh;
+  }
+
+  .kp-collection .kp-design-access {
+    margin-block-start: auto;
+    padding-block-start: 10px;
+  }
+
+  .kp-collection .kp-design-actions {
+    margin-top: 0;
+  }
+
+  .kp-collection .kp-design-actions .kp-action-demo-link {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+}
+
 .kp-design-grid.tp-grid--featured {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;

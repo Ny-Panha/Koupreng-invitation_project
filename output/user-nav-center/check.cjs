@@ -8,7 +8,8 @@ const results = [];
     for (const lang of ['en', 'km']) {
       const context = await browser.newContext();
       await context.addInitScript(lang => {
-        const session = JSON.stringify({ accessToken: 'e30.eyJleHAiOjQxMDI0NDQ4MDB9.fixture', user: { id: 1, role: 'USER', fullName: 'Sokha Chan with a long display name' } });
+        const accessToken = ['fixture', btoa(JSON.stringify({ exp: 4102444800 })), 'unsigned'].join('.');
+        const session = JSON.stringify({ accessToken, user: { id: 1, role: 'USER', fullName: 'Sokha Chan with a long display name' } });
         localStorage.setItem('koupreng.auth', session);
         sessionStorage.setItem('koupreng.auth', session);
         localStorage.setItem('koupreng.lang', lang);

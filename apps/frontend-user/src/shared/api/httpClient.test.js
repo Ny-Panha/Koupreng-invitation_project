@@ -3,21 +3,20 @@ import { apiClient, ApiError } from "./httpClient";
 import * as authStorage from "../storage/authStorage";
 
 describe("httpClient 401 interceptor", () => {
-  const originalLocation = window.location;
+  const originalUrl = window.location.href;
+  const dashboardUrl = "/dashboard?tab=guests#rsvp";
+
+  function currentRoute() {
+    return window.location.pathname + window.location.search + window.location.hash;
+  }
 
   beforeEach(() => {
     vi.spyOn(authStorage, "clearStoredAuth").mockImplementation(() => {});
-    delete window.location;
-    window.location = {
-      pathname: "/dashboard",
-      search: "?tab=guests",
-      hash: "#rsvp",
-      href: "",
-    };
+    window.history.replaceState(null, "", dashboardUrl);
   });
 
   afterEach(() => {
-    window.location = originalLocation;
+    window.history.replaceState(null, "", originalUrl);
     vi.restoreAllMocks();
   });
 
@@ -32,14 +31,11 @@ describe("httpClient 401 interceptor", () => {
 
     expect(() => responseInterceptor.rejected(error)).toThrow(ApiError);
     expect(authStorage.clearStoredAuth).toHaveBeenCalled();
-    expect(window.location.href).toBe("/login?next=%2Fdashboard%3Ftab%3Dguests%23rsvp");
+    expect(currentRoute()).toBe("/login?next=%2Fdashboard%3Ftab%3Dguests%23rsvp");
   });
 
   it("does not redirect when already on /login to prevent infinite reload loops", () => {
-    window.location.pathname = "/login";
-    window.location.search = "";
-    window.location.hash = "";
-    window.location.href = "/login";
+    window.history.replaceState(null, "", "/login");
 
     const responseInterceptor = apiClient.interceptors.response.handlers[0];
     const error = {
@@ -51,7 +47,7 @@ describe("httpClient 401 interceptor", () => {
 
     expect(() => responseInterceptor.rejected(error)).toThrow(ApiError);
     expect(authStorage.clearStoredAuth).toHaveBeenCalled();
-    expect(window.location.href).toBe("/login");
+    expect(currentRoute()).toBe("/login");
   });
 
   it("does not clear auth or redirect on non-401 error (e.g., 400 or 500)", () => {
@@ -65,7 +61,7 @@ describe("httpClient 401 interceptor", () => {
 
     expect(() => responseInterceptor.rejected(error)).toThrow(ApiError);
     expect(authStorage.clearStoredAuth).not.toHaveBeenCalled();
-    expect(window.location.href).toBe("");
+    expect(currentRoute()).toBe(dashboardUrl);
   });
 
   it("leaves bootstrap 401 handling to the session store, without redirecting public pages or clearing a newer login", () => {
@@ -73,7 +69,7 @@ describe("httpClient 401 interceptor", () => {
     const error = { config: { authBootstrap: true }, response: { status: 401, data: { message: "No cookie" } } };
     expect(() => responseInterceptor.rejected(error)).toThrow();
     expect(authStorage.clearStoredAuth).not.toHaveBeenCalled();
-    expect(window.location.href).toBe("");
+    expect(currentRoute()).toBe(dashboardUrl);
   });
 
   it("captures the backend CSRF response header and sends it with cross-origin cookie requests", () => {
@@ -157,9 +153,7 @@ describe("httpClient 401 interceptor", () => {
   });
 
   it("never redirects a guest to /login or clears auth on skipAuth 401 responses", () => {
-    window.location.pathname = "/i/dara-sophea";
-    window.location.search = "?token=secret-guest-token";
-    window.location.href = "/i/dara-sophea?token=secret-guest-token";
+    window.history.replaceState(null, "", "/i/dara-sophea?token=secret-guest-token");
 
     const requestInterceptor = apiClient.interceptors.request.handlers[0];
     const responseInterceptor = apiClient.interceptors.response.handlers[0];
@@ -177,7 +171,7 @@ describe("httpClient 401 interceptor", () => {
 
     expect(() => responseInterceptor.rejected(error)).toThrow(ApiError);
     expect(authStorage.clearStoredAuth).not.toHaveBeenCalled();
-    expect(window.location.href).toBe("/i/dara-sophea?token=secret-guest-token");
+    expect(currentRoute()).toBe("/i/dara-sophea?token=secret-guest-token");
   });
 
   it("recovers relative API base URLs mangled by MSYS2 Git Bash path conversion", async () => {

@@ -30,12 +30,12 @@ export function translationFieldLabel(key, lang = 'en') {
   if (lang === 'km') {
     if (LOCALIZED_FIELD_LABELS_KM[key]) return LOCALIZED_FIELD_LABELS_KM[key];
     const section = ({ schedule: 'កម្មវិធី', programDays: 'ថ្ងៃកម្មវិធី', family: 'ក្រុមគ្រួសារ', map: 'ផែនទី', photos: 'កម្រងរូបភាព', storyChapters: 'រឿងរ៉ាវ', faq: 'សំណួរចម្លើយ', saveTheDate: 'ប្រតិទិន', dressCode: 'សម្លៀកបំពាក់', party: 'សមាជិកកិត្តិយស' })[key.split('.')[0]] || 'បកប្រែ';
-    const field = ({ titleEn: 'ចំណងជើង', descriptionEn: 'ការពិពណ៌នា', locationEn: 'ទីតាំង', q: 'សំណួរ', a: 'ចម្លើយ', title: 'ចំណងជើង', text: 'ខ្លឹមសារ', name: 'ឈ្មោះ', label: 'ស្លាកឈ្មោះ', heading: 'ក្បាលទំព័រ', subtitle: 'ចំណងជើងរង', date: 'កាលបរិច្ឆេទ', alt: 'ការពិពណ៌នារូបភាព', caption: 'ចំណងជើងរូបភាព', honorific: 'ងារកិត្តិយស', relationship: 'ទំនាក់ទំនង' })[key.split('.').at(-1)] || 'ខ្លឹមសារ';
+    const field = ({ titleEn: 'ចំណងជើង', q: 'សំណួរ', a: 'ចម្លើយ', title: 'ចំណងជើង', text: 'ខ្លឹមសារ', name: 'ឈ្មោះ', label: 'ស្លាកឈ្មោះ', heading: 'ក្បាលទំព័រ', subtitle: 'ចំណងជើងរង', date: 'កាលបរិច្ឆេទ', alt: 'ការពិពណ៌នារូបភាព', caption: 'ចំណងជើងរូបភាព', honorific: 'ងារកិត្តិយស', relationship: 'ទំនាក់ទំនង' })[key.split('.').at(-1)] || 'ខ្លឹមសារ';
     return `${section}៖ ${field}`;
   }
   if (LOCALIZED_FIELD_LABELS[key]) return LOCALIZED_FIELD_LABELS[key];
   const section = ({ schedule: 'Program', programDays: 'Program day', family: 'Family', map: 'Map', photos: 'Gallery', storyChapters: 'Story', faq: 'Guest notes', saveTheDate: 'Calendar', dressCode: 'Dress code', party: 'Wedding party' })[key.split('.')[0]] || 'Translation';
-  const field = ({ titleEn: 'title', descriptionEn: 'description', locationEn: 'location', q: 'question', a: 'answer', title: 'title', text: 'wording', name: 'name', label: 'label', heading: 'heading', subtitle: 'subtitle', date: 'date wording', alt: 'image description', caption: 'caption', honorific: 'honorific', relationship: 'relationship' })[key.split('.').at(-1)] || 'wording';
+  const field = ({ titleEn: 'title', q: 'question', a: 'answer', title: 'title', text: 'wording', name: 'name', label: 'label', heading: 'heading', subtitle: 'subtitle', date: 'date wording', alt: 'image description', caption: 'caption', honorific: 'honorific', relationship: 'relationship' })[key.split('.').at(-1)] || 'wording';
   return `${section}: ${field}`;
 }
 function sectionVisible(form, key) {
@@ -94,8 +94,6 @@ export function translationReadiness(form, locale = 'en') {
   if (locale === 'en' && sectionVisible(form, 'schedule')) {
     for (const item of form.schedule || []) if (item.enabled !== false) {
       checks.push([`schedule.${item.id}.titleEn`, text(item.titleEn)]);
-      if (text(item.location).trim()) checks.push([`schedule.${item.id}.locationEn`, text(item.locationEn)]);
-      if (text(item.description).trim()) checks.push([`schedule.${item.id}.descriptionEn`, text(item.descriptionEn)]);
     }
     for (const day of form.programDays || []) if (day.enabled !== false && text(day.title || day.titleKm).trim()) checks.push([`programDays.${day.id}.titleEn`, text(day.titleEn)]);
   }
@@ -118,7 +116,7 @@ export function projectLocale(form, locale) {
     const projected = rows.map((row, i) => ({ ...row, ...Object.fromEntries(fields.map(field => [field, text(content.en.collections?.[key]?.[rowKey(row, i)]?.[field])])) }));
     collections[key] = ['dressCode', 'saveTheDate'].includes(key) ? projected[0] : projected;
   }
-  return { ...form, ...values, ...collections, ...(locale === 'en' ? { schedule: (form.schedule || []).map(row => ({ ...row, title: text(row.titleEn), description: text(row.descriptionEn), location: text(row.locationEn) })) } : {}), message: values.messageText, languageMode: locale === 'en' ? 'EN' : 'KH', contentLocale: locale,
+  return { ...form, ...values, ...collections, ...(locale === 'en' ? { schedule: (form.schedule || []).map(row => ({ ...row, title: text(row.titleEn) })) } : {}), message: values.messageText, languageMode: locale === 'en' ? 'EN' : 'KH', contentLocale: locale,
     couple: { ...form.couple, groom: values.groomName, bride: values.brideName },
     event: { ...form.event, title: values.title, venueName: values.venueName, venueAddress: values.venueAddress },
     groomParents: [values.groomFather, values.groomMother].filter(Boolean), brideParents: [values.brideFather, values.brideMother].filter(Boolean),

@@ -1,6 +1,6 @@
 export const COUPLE_LAYOUTS = ['template-default', 'groom-left', 'bride-left', 'stacked', 'centered'];
 export function invitationFeatureFields(source = {}) {
-  return Object.fromEntries(['groomHonorific', 'brideHonorific', 'coupleLayout', 'familyGroupsV1', 'coupleMonogram', 'illustratedMap', 'cinematicIntro', 'informationScene', 'venueMapMode'].filter(key => Object.hasOwn(source, key)).map(key => [key, source[key]]));
+  return Object.fromEntries(['groomHonorific', 'brideHonorific', 'coupleLayout', 'familyGroupsV1', 'coupleMonogram', 'illustratedMap', 'cinematicIntro', 'informationScene', 'venueMapMode', 'eventMenuV1', 'rsvpConfig', 'wishesConfig', 'contact'].filter(key => Object.hasOwn(source, key)).map(key => [key, source[key]]));
 }
 export const usesFamilyLayout = content => Boolean(content.familyGroupsV1?.length || content.coupleMonogram?.enabled || (content.coupleLayout && content.coupleLayout !== 'template-default'));
 export function safeDirections(value) {
@@ -26,6 +26,9 @@ export function safeImageUrl(value) {
     const parsed = new URL(trimmed);
     if (parsed.username || parsed.password) return '';
     if (currentOrigin && parsed.origin === currentOrigin) return `${currentOrigin}${parsed.pathname}${parsed.search}`;
+    // Local storage can return an absolute backend URL. The app already proxies /uploads.
+    if (['http:', 'https:'].includes(parsed.protocol) && ['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname)
+        && parsed.pathname.startsWith('/uploads/')) return `${parsed.pathname}${parsed.search}`;
     const safeHost = parsed.protocol === 'https:' ? ALLOWED_IMAGE_HOSTS.find((host) => host === parsed.hostname) : undefined;
     return safeHost ? `https://${safeHost}${parsed.pathname}${parsed.search}` : '';
   } catch { return ''; }

@@ -1,5 +1,7 @@
 import { GOLDEN_RESIDENCE_ASSET_MANIFEST } from "./assetManifest";
 
+const DEMO_GIFT_QR_URL = "/images/demo/demo-gift-qr.webp";
+
 export const GOLDEN_RESIDENCE_CODE = "housewarming-golden-residence";
 
 export const GOLDEN_RESIDENCE_SECTION_ORDER = [
@@ -184,6 +186,30 @@ export const GOLDEN_RESIDENCE_DEMO_WISHES = [
     wishPublicConsent: true,
     wishApproved: true,
   },
+  {
+    id: "demo-wish-4",
+    guestName: "Mr. Dara & Sovann",
+    message: "Wishing you endless prosperity, harmony, and joyful gatherings in your beautiful new home.",
+    respondedAt: "2026-12-02T17:40:00Z",
+    wishPublicConsent: true,
+    wishApproved: true,
+  },
+  {
+    id: "demo-wish-5",
+    guestName: "កញ្ញា ម៉ាលី រតនៈ",
+    message: "អបអរសាទរផ្ទះថ្មី! សូមឱ្យគ្រួសារជួបប្រទះតែសេចក្តីរីករាយ និងជោគជ័យគ្រប់ភារកិច្ច។",
+    respondedAt: "2026-12-03T11:20:00Z",
+    wishPublicConsent: true,
+    wishApproved: true,
+  },
+  {
+    id: "demo-wish-6",
+    guestName: "លោក ណារ៉ុង និងភរិយា",
+    message: "សូមសិរីសួស្តី ជ័យមង្គល និងសុភមង្គលស្ថិតនៅក្នុងគេហដ្ឋានថ្មីនេះជារៀងរហូត។",
+    respondedAt: "2026-12-04T09:50:00Z",
+    wishPublicConsent: true,
+    wishApproved: true,
+  },
 ];
 
 export const GOLDEN_RESIDENCE_TEMPLATE = {
@@ -240,17 +266,19 @@ export const GOLDEN_RESIDENCE_TEMPLATE = {
       id: "khqr-usd",
       currency: "USD",
       bank: "ABA Bank · KHQR",
-      account: "SOK PISETH & CHAN MALY",
-      number: "001 234 567",
+      account: "VIREAK KOEURNG",
+      number: "008 523 247",
       note: "USD ($)",
+      qrImage: DEMO_GIFT_QR_URL,
     },
     {
       id: "khqr-khr",
       currency: "KHR",
-      bank: "Bakong · KHQR",
-      account: "SOK PISETH & CHAN MALY",
-      number: "001 234 568",
+      bank: "ABA Bank · KHQR",
+      account: "VIREAK KOEURNG",
+      number: "500 671 467",
       note: "KHR (៛)",
+      qrImage: DEMO_GIFT_QR_URL,
     },
   ],
   music: { url: GOLDEN_RESIDENCE_ASSET_MANIFEST.backgroundMusic.src },

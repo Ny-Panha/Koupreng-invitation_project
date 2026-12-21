@@ -1,15 +1,34 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import RoyalGallery from './components/RoyalGallery';
-import { royalGardenPresentation } from './model/royalGardenPresentation';
+import { normalizeRoyalGardenIntro, ROYAL_ASSETS, royalGardenPresentation } from './model/royalGardenPresentation';
 import { normalizeIntro } from '../../shared/cinematicIntro';
 import { draftToInvitationPayload, publicInvitationToDraft } from '../../../wedding-builder/utils/invitationDraftAdapter';
 
 afterEach(cleanup);
 const photos = [{ id:'portrait', src:'/owner-portrait.webp', thumbnail:'/owner-thumb.webp', alt:'Owner portrait', width:600, height:900 }, { id:'landscape', src:'/owner-landscape.webp', alt:'Owner landscape', width:1200, height:800 }];
 
-it('keeps legacy colors and accepts only supported presentation choices', () => {
-  expect(royalGardenPresentation({}).theme).toBe('royal-blue');
+it('uses the current catalog design for an owner invitation without scene settings', () => {
+  const owner = { hasHostContent: true, groomName: 'Owner', brideName: 'Partner' };
+  expect(normalizeRoyalGardenIntro(owner.cinematicIntro)).toMatchObject({
+    style: 'royal-arch', titleMode: 'artwork', artworkSrc: ROYAL_ASSETS.ceremonialCalligraphy, buttonStyle: 'circle',
+  });
+  expect(royalGardenPresentation(owner)).toMatchObject({
+    royal: true, theme: 'burgundy-heritage', gallery: 'collage',
+    information: { enabled: true },
+    monogram: { source: '' },
+  });
+});
+
+it('respects stored legacy styles, disabled scenes and custom artwork', () => {
+  const owner = { cinematicIntro: { style: 'oval', enabled: false, artworkSrc: '/owner-art.webp' },
+    informationScene: { enabled: false, colorPreset: 'royal-blue', galleryPresentation: 'carousel' } };
+  expect(normalizeRoyalGardenIntro(owner.cinematicIntro)).toMatchObject({
+    style: 'oval', enabled: false, artworkSrc: '/owner-art.webp',
+  });
+  expect(royalGardenPresentation(owner)).toMatchObject({
+    royal: false, theme: 'royal-blue', gallery: 'carousel', information: { enabled: false },
+  });
   expect(royalGardenPresentation({ informationScene:{ colorPreset:'bad', galleryPresentation:'bad' } }).theme).toBe('royal-blue');
   expect(royalGardenPresentation({ cinematicIntro:{ style:'royal-arch' }, informationScene:{ colorPreset:'burgundy-heritage' } })).toMatchObject({theme:'burgundy-heritage',gallery:'collage'});
 });

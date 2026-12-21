@@ -1,25 +1,31 @@
 .k-toast-wrapper {
   position: fixed;
-  bottom: 24px;
-  right: 96px; /* Positioned right next to chatbot button (60px + 24px + 12px) */
-  z-index: 10001; /* Higher than chatbot (9999) */
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  right: 84px;
+  z-index: var(--ui-z-toast, var(--z-toast, 400));
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: flex-end;
-  gap: 0.75rem;
-  max-width: 420px;
-  min-width: 250px;
+  gap: 0.625rem;
+  max-width: 390px;
+  min-width: 240px;
   pointer-events: none;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .k-toast-wrapper {
-    right: 16px;
-    bottom: max(96px, calc(84px + env(safe-area-inset-bottom, 0px)));
-    left: 16px;
-    max-width: calc(100vw - 32px);
-    align-items: center;
+    right: max(12px, env(safe-area-inset-right, 0px));
+    left: max(12px, env(safe-area-inset-left, 0px));
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    max-width: none;
+    align-items: stretch;
+  }
+  body:has(.studio-toolbar-actions) .k-toast-wrapper {
+    bottom: calc(12px + var(--ui-studio-dock-height, calc(96px + env(safe-area-inset-bottom, 0px))));
+  }
+  :root[data-keyboard-open="true"] .k-toast-wrapper {
+    bottom: calc(12px + var(--ui-keyboard-offset, 0px));
   }
 }
 

@@ -1,12 +1,18 @@
+import DemoWeddingGift from '../shared/v10/DemoWeddingGift';
+import { useWeddingDemoVariant } from '../shared/v10/weddingDemoContext';
 import InvitationLightbox from "../shared/Gallery/InvitationLightbox";
+import InvitationMenuSection from "../shared/menu/InvitationMenuSection";
+import {
+  MandatoryClosingSection,
+  TemplateMemoriesSection,
+  TemplateWishesSection,
+} from "../shared/v10";
 import DemoRsvpNotice from "../shared/RSVP/DemoRsvpNotice";
 import InvitationLabel from '@/features/templates/shared/InvitationLabel';
 import IllustratedMap from '@/features/templates/shared/IllustratedMap';
 import { safeDirections, safeImageUrl } from '../shared/invitationFeatures';
 import SaveTheDate from '../shared/SaveTheDate';
 import KhmerLunarDate from '../shared/KhmerLunarDate';
-import AuthoredClosing from '../shared/AuthoredClosing';
-import InvitationBranding from '../shared/InvitationBranding';
 import AuthoredFamilies from '../shared/AuthoredFamilies';
 import { authoredHeadingStyle } from '../shared/templateTypography';
 import ProgramTimeline from '../shared/ProgramTimeline';
@@ -142,10 +148,11 @@ export default function WithJoyPortalLayout({
       ? `https://maps.google.com/?q=${encodeURIComponent(`${venue.name || ""} ${venue.address || ""}`.trim())}`
       : ""
   );
+  const demoGift = useWeddingDemoVariant();
   const safeQrUrl = safeImageUrl(effectiveContent.bankAccount?.qrUrl);
 
   return (
-    <div className="wj-portal">
+    <div className="wj-portal" data-invitation-canvas>
       <FloatingAudioPlayer src={musicUrl} />
 
       {/* Sticky Glassmorphism Header */}
@@ -358,7 +365,156 @@ export default function WithJoyPortalLayout({
       )}
 
       {/* Gift / Blessing Registry */}
-      {isEnabled("gift") && (effectiveContent.bankAccount?.accountNumber || effectiveContent.bankAccount?.qrUrl || (effectiveContent.gift && effectiveContent.gift.length > 0)) && (
+
+
+      {/* FAQ Section */}
+      {isEnabled("faq") && faqList.length > 0 && (
+        <section id="faq" className="wj-section" style={{ background: "#ffffff" }}>
+          <div className="wj-section-header">
+            <p className="wj-section-kicker">FAQ</p>
+            <h2 className="wj-section-title"><InvitationLabel value={"សំណួរដែលសួរញឹកញាប់"} /></h2>
+            <p className="wj-section-sub"><InvitationLabel value={"ព័ត៌មានលម្អិតបន្ថែមសម្រាប់ភ្ញៀវកិត្តិយស"} /></p>
+          </div>
+          <div style={{ maxWidth: "650px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+            {faqList.map((item) => (
+              <details
+                key={item.id || item.q}
+                style={{
+                  background: "#f7fafc",
+                  border: "1px solid var(--wj-border)",
+                  borderRadius: "12px",
+                  padding: "1rem 1.25rem",
+                }}
+              >
+                <summary style={{ fontWeight: "600", color: "var(--wj-primary)", cursor: "pointer", fontSize: "0.95rem", minHeight: "44px", display: "flex", alignItems: "center" }}>
+                  {item.q}
+                </summary>
+                <p style={{ marginTop: "0.5rem", fontSize: "0.85rem", color: "var(--wj-text-muted)", lineHeight: "1.6", borderTop: "1px solid var(--wj-border)", paddingTop: "0.5rem" }}>
+                  {item.a}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {isEnabled("rsvp") && (
+        <InvitationMenuSection
+          content={effectiveContent}
+          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
+        />
+      )}
+
+      {/* Multi-step RSVP Section */}
+      {isEnabled("rsvp") && (
+        <section id="rsvp" className="wj-section" style={{ background: "#edf2f7" }}>
+          <div className="wj-section-header">
+            <p className="wj-section-kicker">RSVP Online</p>
+            <h2 className="wj-section-title"><InvitationLabel value={"បញ្ជាក់ការចូលរួម"} /></h2>
+            <p className="wj-section-sub">
+              <InvitationLabel value="សូមបញ្ជាក់ការចូលរួមរបស់លោកអ្នក" />
+            </p>
+          </div>
+
+          <div className={children ? "wj-rsvp-hosted" : "wj-rsvp-card"}>
+            {children || (rsvpState.submitted ? (
+              <div style={{ textAlign: "center", padding: "2rem 1rem" }}>
+                <CheckCircle2 className="w-16 h-16 text-emerald-500 mx-auto mb-4" />
+                <DemoRsvpNotice completed />
+              </div>
+            ) : (
+              <form onSubmit={handleRsvpSubmit}>
+                <DemoRsvpNotice />
+                <div className="wj-form-group">
+                  <label htmlFor={`${rsvpId}-name`} className="wj-label"><InvitationLabel value={"គោត្តនាម និងនាម (Your Name)"} /></label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="ឧ. លោក សុខ សុផល"
+                    className="wj-input"
+                    id={`${rsvpId}-name`} value={rsvpState.name}
+                    onChange={(e) => setRsvpState({ ...rsvpState, name: e.target.value })}
+                  />
+                </div>
+
+                <div className="wj-form-group">
+                  <label className="wj-label"><InvitationLabel value={"តើលោកអ្នកអាចចូលរួមបានទេ? (Will you attend?)"} /></label>
+                  <div className="wj-radio-group">
+                    <label className="wj-radio-label">
+                      <input
+                        type="radio"
+                        name="attending"
+                        value="yes"
+                        checked={rsvpState.attending === "yes"}
+                        onChange={(e) => setRsvpState({ ...rsvpState, attending: e.target.value })}
+                      /><InvitationLabel value={"ចូលរួមដោយក្តីរីករាយ"} /></label>
+                    <label className="wj-radio-label">
+                      <input
+                        type="radio"
+                        name="attending"
+                        value="no"
+                        checked={rsvpState.attending === "no"}
+                        onChange={(e) => setRsvpState({ ...rsvpState, attending: e.target.value })}
+                      /><InvitationLabel value={"សោកស្តាយ មិនអាចចូលរួមបាន"} /></label>
+                  </div>
+                </div>
+
+                {rsvpState.attending === "yes" && (
+                  <>
+                    <div className="wj-form-group">
+                      <label htmlFor={`${rsvpId}-guests`} className="wj-label"><InvitationLabel value={"ចំនួនភ្ញៀវចូលរួម (Number of Guests)"} /></label>
+                      <select
+                        className="wj-select"
+                        id={`${rsvpId}-guests`} value={rsvpState.guests}
+                        onChange={(e) => setRsvpState({ ...rsvpState, guests: e.target.value })}
+                      >
+                        <option value="1"><InvitationLabel value={"១ នាក់ (1 person)"} /></option>
+                        <option value="2"><InvitationLabel value={"២ នាក់ (2 persons)"} /></option>
+                        <option value="3"><InvitationLabel value={"៣ នាក់ ឬគ្រួសារ (3+ persons)"} /></option>
+                      </select>
+                    </div>
+
+                    <div className="wj-form-group">
+                      <label htmlFor={`${rsvpId}-meal`} className="wj-label"><InvitationLabel value={"ជម្រើសមុខម្ហូប (Meal Preference)"} /></label>
+                      <select
+                        className="wj-select"
+                        id={`${rsvpId}-meal`} value={rsvpState.meal}
+                        onChange={(e) => setRsvpState({ ...rsvpState, meal: e.target.value })}
+                      >
+                        <option value="khmer"><InvitationLabel value={"ម្ហូបខ្មែរប្រពៃណី (Traditional Khmer Feast)"} /></option>
+                        <option value="western"><InvitationLabel value={"សាច់គោអាំងបែបបស្ចិមប្រទេស (Western Steak)"} /></option>
+                        <option value="vegetarian"><InvitationLabel value={"ម្ហូបបួស (Vegetarian)"} /></option>
+                      </select>
+                    </div>
+
+                    <div className="wj-form-group">
+                      <label htmlFor={`${rsvpId}-song`} className="wj-label"><InvitationLabel value={"សំណូមពរបទចម្រៀងសម្រាប់ DJ (Song Request)"} /></label>
+                      <input
+                        type="text"
+                        placeholder="ឧ. ថ្ងៃដែលរង់ចាំ ឬ គូព្រេង"
+                        className="wj-input"
+                        id={`${rsvpId}-song`} value={rsvpState.song}
+                        onChange={(e) => setRsvpState({ ...rsvpState, song: e.target.value })}
+                      />
+                    </div>
+                  </>
+                )}
+
+                <button type="submit" className="wj-btn-submit">
+                  <Send className="w-4 h-4 inline mr-2" /><InvitationLabel value={"ផ្ញើការបញ្ជាក់ (Submit RSVP)"} /></button>
+              </form>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div style={{ maxWidth: "820px", margin: "0 auto", padding: "0 1.25rem 2.5rem" }}>
+        <TemplateMemoriesSection
+          content={effectiveContent}
+          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
+          variant="withjoy"
+        />
+      {isEnabled("gift") && demoGift && !effectiveContent.hasHostContent ? <DemoWeddingGift variant={demoGift} english={String(effectiveContent.languageMode).toLowerCase() === "en"} /> : isEnabled("gift") && (effectiveContent.bankAccount?.accountNumber || effectiveContent.bankAccount?.qrUrl || (effectiveContent.gift && effectiveContent.gift.length > 0)) && (
         <section id="gift" className="wj-section">
           <div className="wj-section-header">
             <p className="wj-section-kicker">Wedding Gift</p>
@@ -452,152 +608,20 @@ export default function WithJoyPortalLayout({
           </div>
         </section>
       )}
+        <TemplateWishesSection
+          content={effectiveContent}
+          english={String(effectiveContent.languageMode).toLowerCase() === "en"}
+          variant="withjoy"
+        />
+      </div>
 
-      {/* FAQ Section */}
-      {isEnabled("faq") && faqList.length > 0 && (
-        <section id="faq" className="wj-section" style={{ background: "#ffffff" }}>
-          <div className="wj-section-header">
-            <p className="wj-section-kicker">FAQ</p>
-            <h2 className="wj-section-title"><InvitationLabel value={"សំណួរដែលសួរញឹកញាប់"} /></h2>
-            <p className="wj-section-sub"><InvitationLabel value={"ព័ត៌មានលម្អិតបន្ថែមសម្រាប់ភ្ញៀវកិត្តិយស"} /></p>
-          </div>
-          <div style={{ maxWidth: "650px", margin: "0 auto", display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-            {faqList.map((item) => (
-              <details
-                key={item.id || item.q}
-                style={{
-                  background: "#f7fafc",
-                  border: "1px solid var(--wj-border)",
-                  borderRadius: "12px",
-                  padding: "1rem 1.25rem",
-                }}
-              >
-                <summary style={{ fontWeight: "600", color: "var(--wj-primary)", cursor: "pointer", fontSize: "0.95rem", minHeight: "44px", display: "flex", alignItems: "center" }}>
-                  {item.q}
-                </summary>
-                <p style={{ marginTop: "0.5rem", fontSize: "0.85rem", color: "var(--wj-text-muted)", lineHeight: "1.6", borderTop: "1px solid var(--wj-border)", paddingTop: "0.5rem" }}>
-                  {item.a}
-                </p>
-              </details>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Multi-step RSVP Section */}
-      {isEnabled("rsvp") && (
-        <section id="rsvp" className="wj-section" style={{ background: "#edf2f7" }}>
-          <div className="wj-section-header">
-            <p className="wj-section-kicker">RSVP Online</p>
-            <h2 className="wj-section-title"><InvitationLabel value={"បញ្ជាក់ការចូលរួម"} /></h2>
-            <p className="wj-section-sub">
-              <InvitationLabel value="សូមបញ្ជាក់ការចូលរួមរបស់លោកអ្នក" />
-            </p>
-          </div>
-
-          <div className="wj-rsvp-card">
-            {children || (rsvpState.submitted ? (
-              <div style={{ textAlign: "center", padding: "2rem 1rem" }}>
-                <CheckCircle2 className="w-16 h-16 text-emerald-500 mx-auto mb-4" />
-                <DemoRsvpNotice completed />
-              </div>
-            ) : (
-              <form onSubmit={handleRsvpSubmit}>
-                <DemoRsvpNotice />
-                <div className="wj-form-group">
-                  <label htmlFor={`${rsvpId}-name`} className="wj-label"><InvitationLabel value={"គោត្តនាម និងនាម (Your Name)"} /></label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="ឧ. លោក សុខ សុផល"
-                    className="wj-input"
-                    id={`${rsvpId}-name`} value={rsvpState.name}
-                    onChange={(e) => setRsvpState({ ...rsvpState, name: e.target.value })}
-                  />
-                </div>
-
-                <div className="wj-form-group">
-                  <label className="wj-label"><InvitationLabel value={"តើលោកអ្នកអាចចូលរួមបានទេ? (Will you attend?)"} /></label>
-                  <div className="wj-radio-group">
-                    <label className="wj-radio-label">
-                      <input
-                        type="radio"
-                        name="attending"
-                        value="yes"
-                        checked={rsvpState.attending === "yes"}
-                        onChange={(e) => setRsvpState({ ...rsvpState, attending: e.target.value })}
-                      /><InvitationLabel value={"ចូលរួមដោយក្តីរីករាយ"} /></label>
-                    <label className="wj-radio-label">
-                      <input
-                        type="radio"
-                        name="attending"
-                        value="no"
-                        checked={rsvpState.attending === "no"}
-                        onChange={(e) => setRsvpState({ ...rsvpState, attending: e.target.value })}
-                      /><InvitationLabel value={"សោកស្តាយ មិនអាចចូលរួមបាន"} /></label>
-                  </div>
-                </div>
-
-                {rsvpState.attending === "yes" && (
-                  <>
-                    <div className="wj-form-group">
-                      <label htmlFor={`${rsvpId}-guests`} className="wj-label"><InvitationLabel value={"ចំនួនភ្ញៀវចូលរួម (Number of Guests)"} /></label>
-                      <select
-                        className="wj-select"
-                        id={`${rsvpId}-guests`} value={rsvpState.guests}
-                        onChange={(e) => setRsvpState({ ...rsvpState, guests: e.target.value })}
-                      >
-                        <option value="1"><InvitationLabel value={"១ នាក់ (1 person)"} /></option>
-                        <option value="2"><InvitationLabel value={"២ នាក់ (2 persons)"} /></option>
-                        <option value="3"><InvitationLabel value={"៣ នាក់ ឬគ្រួសារ (3+ persons)"} /></option>
-                      </select>
-                    </div>
-
-                    <div className="wj-form-group">
-                      <label htmlFor={`${rsvpId}-meal`} className="wj-label"><InvitationLabel value={"ជម្រើសមុខម្ហូប (Meal Preference)"} /></label>
-                      <select
-                        className="wj-select"
-                        id={`${rsvpId}-meal`} value={rsvpState.meal}
-                        onChange={(e) => setRsvpState({ ...rsvpState, meal: e.target.value })}
-                      >
-                        <option value="khmer"><InvitationLabel value={"ម្ហូបខ្មែរប្រពៃណី (Traditional Khmer Feast)"} /></option>
-                        <option value="western"><InvitationLabel value={"សាច់គោអាំងបែបបស្ចិមប្រទេស (Western Steak)"} /></option>
-                        <option value="vegetarian"><InvitationLabel value={"ម្ហូបបួស (Vegetarian)"} /></option>
-                      </select>
-                    </div>
-
-                    <div className="wj-form-group">
-                      <label htmlFor={`${rsvpId}-song`} className="wj-label"><InvitationLabel value={"សំណូមពរបទចម្រៀងសម្រាប់ DJ (Song Request)"} /></label>
-                      <input
-                        type="text"
-                        placeholder="ឧ. ថ្ងៃដែលរង់ចាំ ឬ គូព្រេង"
-                        className="wj-input"
-                        id={`${rsvpId}-song`} value={rsvpState.song}
-                        onChange={(e) => setRsvpState({ ...rsvpState, song: e.target.value })}
-                      />
-                    </div>
-                  </>
-                )}
-
-                <button type="submit" className="wj-btn-submit">
-                  <Send className="w-4 h-4 inline mr-2" /><InvitationLabel value={"ផ្ញើការបញ្ជាក់ (Submit RSVP)"} /></button>
-              </form>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Footer CTA & Brand */}
-      <footer style={{ background: "var(--wj-primary)", color: "#ffffff", padding: "3rem 1.5rem", textAlign: "center" }}>
-        <AuthoredClosing content={effectiveContent} />
-        <p style={{ fontFamily: "Cinzel, serif", fontSize: "1.3rem", fontWeight: "700", marginBottom: "0.5rem" }}>
-          {groom} &amp; {bride}
-        </p>
-        <p style={{ color: "#cbd5e1", fontSize: "0.9rem", marginBottom: "1.5rem" }}>
-          សូមអរគុណសម្រាប់ការចូលរួមជាចំណែកនៃថ្ងៃដ៏វិសេសវិសាលរបស់យើងខ្ញុំ
-        </p>
-        {!preview && useTemplateLink && (
-          <div style={{ display: "flex", gap: "1rem", justifyContent: "center" }}>
+      <MandatoryClosingSection
+        content={effectiveContent}
+        english={String(effectiveContent.languageMode).toLowerCase() === "en"}
+        variant="withjoy"
+      />
+      {!preview && useTemplateLink && (
+        <div style={{ display: "flex", justifyContent: "center", padding: "0 1.5rem 2rem" }}>
             <Link
               to={useTemplateLink}
               style={{
@@ -615,10 +639,8 @@ export default function WithJoyPortalLayout({
             >
               <InvitationLabel value={"ប្រើគំរូ WithJoy Portal នេះ"} />
             </Link>
-          </div>
-        )}
-        <InvitationBranding content={effectiveContent} />
-      </footer>
+        </div>
+      )}
 
       {/* Opt-in ceremony opening; bypassed under reduced motion / preview. */}
       <WithJoyPortalOpening content={effectiveContent} preview={preview} />

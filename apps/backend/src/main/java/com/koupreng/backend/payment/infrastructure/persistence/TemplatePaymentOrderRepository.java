@@ -41,8 +41,18 @@ public interface TemplatePaymentOrderRepository extends JpaRepository<TemplatePa
             update TemplatePaymentOrder o
             set o.status = com.koupreng.backend.payment.domain.PaymentStatus.EXPIRED
             where o.status = com.koupreng.backend.payment.domain.PaymentStatus.PENDING and o.expiresAt <= :now
+              and o.provider <> :hostedProvider
             """)
-    int expirePendingPayments(@Param("now") Instant now);
+    int expirePendingPayments(@Param("now") Instant now, @Param("hostedProvider") String hostedProvider);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select o from TemplatePaymentOrder o where o.provider = :provider
+              and o.status = com.koupreng.backend.payment.domain.PaymentStatus.PENDING and o.expiresAt <= :now
+            order by o.expiresAt, o.id
+            """)
+    List<TemplatePaymentOrder> findExpiredHosted(@Param("provider") String provider, @Param("now") Instant now,
+            Pageable limit);
 
     Optional<TemplatePaymentOrder> findByOrderCode(String orderCode);
 
@@ -59,6 +69,8 @@ public interface TemplatePaymentOrderRepository extends JpaRepository<TemplatePa
     Optional<TemplatePaymentOrder> findForUpdateByTransactionId(@Param("transactionId") String transactionId);
 
     boolean existsByOrderCode(String orderCode);
+
+    boolean existsByProvider(String provider);
 
     boolean existsByTransactionId(String transactionId);
 

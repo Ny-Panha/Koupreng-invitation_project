@@ -6,7 +6,8 @@ async (page) => {
     { id: 502, guestName: 'Heng Thida', phone: '085221144', guestGroup: 'Bride Side', sideType: 'College Friend', seatCount: 1, sendStatus: 'SENT', inviteToken: 'test-guest-502' }
   ];
   await page.addInitScript(({ user }) => {
-    const auth = JSON.stringify({ accessToken: 'eyJhbGciOiJub25lIn0.eyJleHAiOjQxMDIyNjg4MDB9.', tokenType: 'Bearer', expiresAt: '2100-01-01T00:00:00Z', user });
+    const accessToken = ['fixture', btoa(JSON.stringify({ exp: 4102444800 })), 'unsigned'].join('.');
+    const auth = JSON.stringify({ accessToken, tokenType: 'Bearer', expiresAt: '2100-01-01T00:00:00Z', user });
     sessionStorage.setItem('koupreng.auth', auth);
     localStorage.setItem('koupreng.auth', auth);
     if (!localStorage.getItem('localization-fixture-seeded')) { localStorage.setItem('koupreng.lang', 'en'); localStorage.setItem('localization-fixture-seeded', 'yes'); }

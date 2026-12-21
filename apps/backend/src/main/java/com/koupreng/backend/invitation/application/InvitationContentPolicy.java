@@ -9,11 +9,15 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 final class InvitationContentPolicy {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final List<String> RETIRED_AGENDA_FIELDS =
+            List.of("location", "locationEn", "locationKm", "description", "descriptionEn", "descriptionKm", "desc");
 
     private InvitationContentPolicy() { }
 
@@ -48,11 +52,68 @@ final class InvitationContentPolicy {
             return next.contains("\"brandMarkUrl\"") && !next.contains("\"brandMarkUrl\":\"\"") && !next.contains("\"brandMarkUrl\": \"\"");
         }
     }
+    static String sanitizeAndValidate(String content) {
+        if (content == null || content.isBlank()) return content;
+        try {
+            var root = OBJECT_MAPPER.readTree(content);
+            if (!root.isObject()) throw new IllegalArgumentException();
+            var rootObj = (ObjectNode) root;
+            stripDeprecatedAgendaFields(rootObj);
+            validate(rootObj);
+            return rootObj.toString();
+        } catch (ApiException apiException) {
+            throw apiException;
+        } catch (JsonProcessingException | RuntimeException e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVITATION_CONTENT_INVALID", "Check program dates, days, menu items, text limits and event timezone before saving");
+        }
+    }
+
     static void validate(String content) {
         if (content == null || content.isBlank()) return;
         try {
             var root = OBJECT_MAPPER.readTree(content);
             if (!root.isObject()) throw new IllegalArgumentException();
+            validate(root);
+        } catch (JsonProcessingException | RuntimeException e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVITATION_CONTENT_INVALID", "Check program dates, days, menu items, text limits and event timezone before saving");
+        }
+    }
+
+    static String withoutDeprecatedAgendaFields(String content) {
+        if (content == null || content.isBlank()) return content;
+        try {
+            if (OBJECT_MAPPER.readTree(content) instanceof ObjectNode root && stripDeprecatedAgendaFields(root)) {
+                return root.toString();
+            }
+        } catch (JsonProcessingException ignored) {
+            // Existing legacy payloads can still be recovered by the editor.
+        }
+        return content;
+    }
+
+    static boolean stripDeprecatedAgendaFields(ObjectNode root) {
+        boolean changed = stripAgendaItems(root.path("schedule"));
+        for (JsonNode day : root.path("programDays")) {
+            changed |= stripAgendaItems(day.path("items"));
+        }
+        return changed;
+    }
+
+    private static boolean stripAgendaItems(JsonNode items) {
+        if (!items.isArray()) return false;
+        boolean changed = false;
+        for (JsonNode item : items) {
+            if (item instanceof ObjectNode row) {
+                for (String field : RETIRED_AGENDA_FIELDS) {
+                    changed |= row.remove(field) != null;
+                }
+            }
+        }
+        return changed;
+    }
+
+    private static void validate(JsonNode root) {
+        try {
             var days = root.get("programDays");
             Set<String> dayIds = new HashSet<>();
             if (days != null) {
@@ -87,6 +148,10 @@ final class InvitationContentPolicy {
                 option(settings, "numerals", Set.of("latin", "khmer"));
                 option(settings, "countdownStyle", Set.of("theme", "circles", "minimal"));
             }
+            var menu = root.get("eventMenuV1");
+            if (menu != null && !menu.isNull()) {
+                validateEventMenu(menu);
+            }
             var schedule = root.get("schedule");
             if (schedule == null) return;
             if (!schedule.isArray() || schedule.size() > 200) throw new IllegalArgumentException();
@@ -95,14 +160,41 @@ final class InvitationContentPolicy {
                 validateDate(row, "date");
                 if (row.has("day") && (!row.path("day").isIntegralNumber() || row.path("day").asInt() < 1 || row.path("day").asInt() > 30)) throw new IllegalArgumentException();
                 text(row, 100, "id", "dayId", "time", "startTime", "endTime", "period");
-                text(row, 500, "title", "titleKm", "titleEn", "dayTitle", "location", "locationEn");
-                text(row, 5000, "description", "descriptionKm", "descriptionEn");
+                text(row, 500, "title", "titleKm", "titleEn", "dayTitle");
                 flag(row, "enabled");
-                option(row, "iconKey", Set.of("calendar", "gathering", "blessing", "offering", "meal", "reception", "none"));
+                option(row, "iconKey", Set.of("calendar", "gathering", "blessing", "offering", "meal", "reception", "none",
+                        "areca", "procession", "rings", "hair", "union"));
                 if (row.hasNonNull("dayId") && !dayIds.contains(row.path("dayId").asText())) throw new IllegalArgumentException();
             }
-        } catch (JsonProcessingException | RuntimeException e) {
-            throw new ApiException(HttpStatus.BAD_REQUEST, "INVITATION_CONTENT_INVALID", "Check program dates, days, text limits and event timezone before saving");
+        } catch (RuntimeException e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "INVITATION_CONTENT_INVALID", "Check program dates, days, menu items, text limits and event timezone before saving");
+        }
+    }
+
+    private static void validateEventMenu(JsonNode menu) {
+        if (!menu.isObject()) throw new IllegalArgumentException();
+        flag(menu, "enabled", "allowMealPreference", "showDescriptions", "showDietaryTags");
+        text(menu, 150, "titleKm", "titleEn");
+        text(menu, 400, "subtitleKm", "subtitleEn");
+        var items = menu.get("items");
+        if (items == null) return;
+        if (!items.isArray() || items.size() > 80) throw new IllegalArgumentException();
+        for (var item : items) {
+            if (!item.isObject()) throw new IllegalArgumentException();
+            text(item, 100, "id", "category", "iconKey");
+            text(item, 200, "nameKm", "nameEn");
+            text(item, 500, "descriptionKm", "descriptionEn", "imageUrl");
+            flag(item, "enabled");
+            option(item, "day", Set.of("day1", "day2", "all"));
+            String iconKey = item.path("iconKey").asText("");
+            if (!iconKey.isBlank() && !iconKey.matches("^[a-z0-9_-]{1,60}$")) throw new IllegalArgumentException();
+            var tags = item.get("dietaryTags");
+            if (tags != null && !tags.isNull()) {
+                if (!tags.isArray() || tags.size() > 6) throw new IllegalArgumentException();
+                for (var tag : tags) {
+                    if (!tag.isTextual() || tag.asText().length() > 30) throw new IllegalArgumentException();
+                }
+            }
         }
     }
 

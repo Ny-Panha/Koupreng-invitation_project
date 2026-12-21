@@ -21,10 +21,10 @@ describe('multi-ceremony iCalendar export', () => {
     const result = buildProgramCalendar(content, { now: Date.parse('2026-10-28T00:00:00Z') });
     expect(result).toMatchObject({ exported: 2, skipped: 0 });
     const events = readEvents(result.calendar); expect(events).toHaveLength(2);
-    expect(events[0]).toMatchObject({ DTSTART: '20261231T100000Z', DTEND: '20261231T110000Z', DTSTAMP: '20261028T000000Z', LOCATION: 'Family home' });
+    expect(events[0]).toMatchObject({ DTSTART: '20261231T100000Z', DTEND: '20261231T110000Z', DTSTAMP: '20261028T000000Z', LOCATION: 'Garden' });
     expect(events[1]).toMatchObject({ DTSTART: '20270101T040000Z', DTEND: '20270101T060000Z', LOCATION: 'Garden' });
     expect(events[0].SUMMARY).toBe('ពិធី'.repeat(50)); expect(events[0].ATTENDEE).toBeUndefined();
-    expect(events[0].DESCRIPTION).toBe('Line one\\nATTENDEE:bad\\,semicolon\\;back\\\\slash');
+    expect(events[0].DESCRIPTION).toBeUndefined();
     expect(result.calendar).not.toMatch(/PRIVATE|SECRET|guestToken|khqrDollar/);
   });
   it('keeps UIDs stable across reorder, time, date and localized-title edits', () => {
@@ -33,9 +33,9 @@ describe('multi-ceremony iCalendar export', () => {
     expect(readEvents(buildProgramCalendar(next, { english: true }).calendar).map(event => event.UID).sort()).toEqual(before.sort());
     expect(new Set(before).size).toBe(2);
   });
-  it('localizes authored titles, descriptions and locations without translating names', () => {
+  it('localizes authored titles and uses global venue location without translating names', () => {
     const events = readEvents(buildProgramCalendar(content, { english: true }).calendar);
-    expect(events[0].SUMMARY).toBe('Blessing'); expect(events[1].LOCATION).toBe('Garden hall');
+    expect(events[0].SUMMARY).toBe('Blessing'); expect(events[1].LOCATION).toBe('Garden');
   });
   it.each([{ time: '' }, { time: '៧:០០ ព្រឹក' }, { time: '24:00' }, { endTime: '16:00' }, { title: '', titleEn: '' }])('reports invalid optional rows rather than inventing times: %j', patch => {
     const result = buildProgramCalendar({ ...content, schedule: [{ ...content.schedule[0], ...patch }, content.schedule[1]] });

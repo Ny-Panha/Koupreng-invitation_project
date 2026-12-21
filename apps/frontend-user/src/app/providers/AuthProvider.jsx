@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { isCookieAuthStorage } from "@/shared/storage/authStorage";
+import { isCookieAuthStorage, isSharedAuthStorageEvent } from "@/shared/storage/authStorage";
 
 export default function AuthProvider({ children }) {
   const initializeSession = useAuthStore((state) => state.initializeSession);
@@ -9,6 +9,10 @@ export default function AuthProvider({ children }) {
   useEffect(() => {
     initializeSession();
     const handleStorage = event => {
+      if (isSharedAuthStorageEvent(event)) {
+        useAuthStore.getState().syncSharedSession();
+        return;
+      }
       if (event.key !== "koupreng.auth.logout" || !event.newValue) return;
       try {
         const message = JSON.parse(event.newValue);
@@ -18,9 +22,15 @@ export default function AuthProvider({ children }) {
     const handleVisibility = () => {
       if (document.visibilityState === "visible" && isCookieAuthStorage()) initializeSession(true);
     };
+    const handleOnline = () => { if (isCookieAuthStorage()) initializeSession(true); };
     window.addEventListener("storage", handleStorage);
+    window.addEventListener("online", handleOnline);
     document.addEventListener("visibilitychange", handleVisibility);
-    return () => { window.removeEventListener("storage", handleStorage); document.removeEventListener("visibilitychange", handleVisibility); };
+    return () => {
+      window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("online", handleOnline);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
   }, [initializeSession, invalidateSession]);
   useEffect(() => {
     if (!accessToken || isCookieAuthStorage()) return;

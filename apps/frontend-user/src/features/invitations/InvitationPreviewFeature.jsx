@@ -1,6 +1,6 @@
 import { PageSkeleton } from '@/shared/ui/LoadingState';
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
     ArrowLeft,
@@ -16,9 +16,11 @@ import { templateCatalogService } from "@/features/templates/api/templateCatalog
 import { TemplateExperience, registerDynamicTemplates } from "@/features/templates";
 import { TemplateUnavailable } from "@/features/templates/experience/TemplateRenderGuard";
 import { draftToTemplate } from "@/features/wedding-builder/utils/draftToTemplate";
-import { publicInvitationToDraft } from "@/features/wedding-builder/utils/invitationDraftAdapter";
+import { publicInvitationToDraft, safeJson } from "@/features/wedding-builder/utils/invitationDraftAdapter";
 import { createPreviewSession, isTrustedPreviewMessage, postPreviewMessage } from "@/shared/preview/previewMessaging";
 import DisplayPreferences from '@/shared/preferences/DisplayPreferences';
+import { isMatchaPresentation, readCreativeDocument } from "@/features/templates/creative/creativeDocument";
+import { projectLocale } from "@/features/templates/shared/localizedContent";
 
 export default function InvitationPreviewPage() {
   const uiCopy = useUiCopy();
@@ -31,6 +33,7 @@ export default function InvitationPreviewPage() {
     const [error, setError] = useState("");
     const [isGateOpen, setIsGateOpen] = useState(true);
     const [viewMode, setViewMode] = useState("full");
+    const [matchaLocale, setMatchaLocale] = useState(null);
     const [previewSession] = useState(createPreviewSession);
     const previewChannel = useMemo(() => ({ source: window, origin: window.location.origin, sessionId: previewSession }), [previewSession]);
 
@@ -83,6 +86,16 @@ export default function InvitationPreviewPage() {
         );
         return draftToTemplate(draft, draft.gallery || []);
     }, [catalog, invitation, media]);
+    const matcha = isMatchaPresentation(readCreativeDocument(rendered?.tpl?.creativeDocument));
+    const previewVideo = matcha ? safeJson(invitation?.contentJson).preWeddingVideo : undefined;
+    const previewVideoId = previewVideo?.videoMediaId;
+    const previewPoster = previewVideo?.posterMediaId && media?.all?.find(item => String(item.id) === String(previewVideo.posterMediaId));
+    const loadMatchaVideo = useCallback(signal => mediaService.ownerCinematicContent(id, previewVideoId, signal), [id, previewVideoId]);
+    const localeConfig = matcha ? rendered?.tpl?.hostContent?.localizedContentV1 : undefined;
+    const previewLocales = localeConfig?.enabledLocales;
+    const activeLocale = previewLocales?.includes(matchaLocale) ? matchaLocale : localeConfig?.defaultLocale;
+    const previewTemplate = activeLocale && previewLocales?.includes(activeLocale)
+        ? { ...rendered.tpl, hostContent: projectLocale(rendered.tpl.hostContent, activeLocale) } : rendered?.tpl;
 
     const handleToggleGate = () => {
         const nextState = !isGateOpen;
@@ -119,7 +132,7 @@ export default function InvitationPreviewPage() {
     const isPublished = invitation?.status === "PUBLISHED";
 
     return (
-        <div className="inv-preview-workspace">
+        <div className="inv-preview-workspace" data-matcha-preview={matcha || undefined}>
             {/* Clean, Non-colliding Mobile-first Header */}
             <header className="inv-preview-header">
                 <div className="inv-preview-header__left">
@@ -190,14 +203,17 @@ export default function InvitationPreviewPage() {
                 {rendered ? (
                     <div className={`inv-phone-viewport ${viewMode === "full" ? "inv-phone-viewport--full" : ""}`}>
                         <TemplateExperience
-                            key={`preview-${viewMode}`}
-                            tpl={rendered.tpl}
+                            key={`preview-${viewMode}${matcha ? `-${isGateOpen}` : ""}`}
+                            tpl={previewTemplate}
                             variant={rendered.variant}
                             showActions={false}
                             showBreadcrumb={false}
-                            preview={viewMode === "phone"}
+                            preview={matcha || viewMode === "phone"}
                             previewStartClosed={!isGateOpen}
                             previewChannel={previewChannel}
+                            cinematicOpening={previewVideo && { ...previewVideo, posterUrl: previewPoster?.fileUrl }}
+                            loadCinematicVideo={matcha ? loadMatchaVideo : undefined}
+                            onTemplateLanguageChange={previewLocales?.includes("en") ? setMatchaLocale : undefined}
                         />
                     </div>
                 ) : (

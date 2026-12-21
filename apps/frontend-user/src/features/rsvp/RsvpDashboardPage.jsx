@@ -48,7 +48,7 @@ export default function RsvpDashboardPage() {
     setQuery(next);
   };
 
-  if (loading && !invitation) return <PageSkeleton layout="dashboard" />;
+  if (loading && !invitation) return <PageSkeleton layout="rsvp" />;
 
   if (error && !invitation) {
     return (

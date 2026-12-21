@@ -438,3 +438,59 @@
 .spotify-select-track { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .spotify-select-track > span { display: block; }
 .spotify-select-track:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+
+:root[data-color-mode="dark"] :is(.spotify-picker-card, .spotify-track-item, .spotify-manual-card, .spotify-active-bar),
+:root.dark :is(.spotify-picker-card, .spotify-track-item, .spotify-manual-card, .spotify-active-bar) {
+    background: var(--ui-theme-surface, #141414);
+    border-color: var(--ui-theme-border, #303030);
+    color: var(--ui-theme-ink, #fafafa);
+}
+
+:root[data-color-mode="dark"] :is(.spotify-card-header, .spotify-track-item:hover, .spotify-search-box, .spotify-filter-pill, .spotify-play-btn),
+:root.dark :is(.spotify-card-header, .spotify-track-item:hover, .spotify-search-box, .spotify-filter-pill, .spotify-play-btn) {
+    background: var(--ui-theme-subtle, #1c1c1c);
+    border-color: var(--ui-theme-border, #303030);
+    color: var(--ui-theme-ink, #fafafa);
+}
+
+:root[data-color-mode="dark"] :is(.spotify-mode-pill, .spotify-genre-chip, .spotify-chip),
+:root.dark :is(.spotify-mode-pill, .spotify-genre-chip, .spotify-chip) {
+    background: var(--ui-theme-subtle, #1c1c1c);
+    border-color: var(--ui-theme-border, #303030);
+    color: var(--ui-theme-muted, #a3a3a3);
+}
+
+:root[data-color-mode="dark"] :is(.spotify-search-input, .spotify-input),
+:root.dark :is(.spotify-search-input, .spotify-input) {
+    background: var(--ui-theme-subtle, #1c1c1c);
+    border-color: var(--ui-theme-control-border, #8a8a8a);
+    color: var(--ui-theme-ink, #fafafa);
+}
+
+:root[data-color-mode="dark"] :is(.spotify-search-input, .spotify-input):focus,
+:root.dark :is(.spotify-search-input, .spotify-input):focus {
+    background: var(--ui-theme-surface, #141414);
+    border-color: #1DB954;
+}
+
+:root[data-color-mode="dark"] :is(.spotify-header-title, .spotify-track-name, .spotify-bar-title),
+:root.dark :is(.spotify-header-title, .spotify-track-name, .spotify-bar-title) {
+    color: var(--ui-theme-ink, #fafafa);
+}
+
+:root[data-color-mode="dark"] :is(.spotify-header-sub, .spotify-track-artist, .spotify-bar-artist, .spotify-time-display, .spotify-empty-note),
+:root.dark :is(.spotify-header-sub, .spotify-track-artist, .spotify-bar-artist, .spotify-time-display, .spotify-empty-note) {
+    color: var(--ui-theme-muted, #a3a3a3);
+}
+
+:root[data-color-mode="dark"] :is(.spotify-status-badge, .spotify-mode-pill.is-active, .spotify-track-item.is-selected),
+:root.dark :is(.spotify-status-badge, .spotify-mode-pill.is-active, .spotify-track-item.is-selected) {
+    background: var(--ui-theme-success-soft, #143321);
+    border-color: rgb(134 239 172 / 35%);
+    color: var(--ui-theme-success, #86efac);
+}
+
+:root[data-color-mode="dark"] .spotify-progress-track,
+:root.dark .spotify-progress-track {
+    background: var(--ui-theme-border, #303030);
+}

@@ -14,10 +14,10 @@
 }
 
 .inv-page-header h1 {
-    margin: 6px 0 8px;
-    color: #241733;
-    font-size: clamp(1.8rem, 3vw, 2.6rem);
-    line-height: 1.65;
+    margin: 4px 0 6px;
+    color: var(--ui-theme-ink, #241733);
+    font-size: var(--ui-text-page-title, clamp(1.25rem, 1.15rem + 0.5vw, 1.625rem));
+    line-height: 1.45;
 }
 
 .inv-page-header p {
@@ -791,9 +791,21 @@
     }
 
     .inv-preview-header {
-        padding: 8px 10px;
+        padding: 6px 10px;
         gap: 6px;
+        flex-wrap: nowrap;
+        min-height: 44px;
         border-radius: 12px 12px 0 0;
+        top: var(--host-nav-offset, 50px);
+        z-index: var(--ui-z-sticky, 20);
+    }
+
+    .inv-preview-header__left {
+        gap: 6px;
+    }
+
+    .inv-preview-badge {
+        display: none;
     }
 
     .inv-back-label {
@@ -801,11 +813,12 @@
     }
 
     .inv-preview-title {
-        font-size: 0.85rem;
+        font-size: 0.82rem;
     }
 
     .inv-preview-btn {
-        padding: 5px 8px;
+        min-height: 32px;
+        padding: 4px 8px;
         font-size: 0.75rem;
     }
 
@@ -1440,6 +1453,10 @@
     max-width: 680px;
     margin: 0 auto;
     width: 100%;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
 }
 
 .pub-rsvp-form,
@@ -1459,24 +1476,26 @@
 
 .pub-wishes-wall {
     display: grid;
-    gap: 16px;
-    margin-top: 0.5rem;
+    gap: 14px;
+    margin-top: 0.75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
 }
 
 .pub-wishes-wall h2 {
     margin: 0;
-    color: #241733;
+    color: inherit;
     font-size: 1.3rem;
     font-weight: 700;
     letter-spacing: -0.01em;
 }
 
 .pub-wishes-list {
-    display: grid;
+    display: flex;
+    flex-direction: column;
     gap: 12px;
-    max-height: 380px;
-    overflow-y: auto;
-    padding-right: 4px;
 }
 
 .pub-wish-card {
@@ -2082,22 +2101,43 @@
 }
 
 @media (max-width: 767px) {
+    .event-workspace .checkin-back-nav-btn {
+        display: none;
+    }
     .checkin-mobile-nav {
         display: flex;
+        margin-bottom: 10px;
+    }
+    .checkin-quick-anchor {
+        min-height: 38px;
+        padding: 7px 6px;
+        font-size: 12px;
     }
     .checkin-hero-banner {
-        padding: 16px 18px;
-        margin-bottom: 14px;
-        border-radius: 18px;
-        gap: 12px;
+        padding: 14px;
+        margin-bottom: 12px;
+        border-radius: 14px;
+        gap: 10px;
+        align-items: stretch;
     }
     .checkin-hero-title {
-        font-size: 1.35rem;
-        margin-bottom: 4px;
+        font-size: var(--ui-text-page-title, 21px);
+        line-height: 1.4;
+        margin-bottom: 3px;
     }
     .checkin-hero-desc {
-        font-size: 13px;
-        line-height: 1.4;
+        font-size: 12.5px;
+        line-height: 1.45;
+    }
+    .checkin-btn-primary,
+    .checkin-btn-secondary {
+        min-height: var(--ui-button-height, 38px);
+        padding: 7px 14px;
+        font-size: 12.5px;
+    }
+    .event-workspace .checkin-desk-page,
+    .dash-wrapper .checkin-page {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
     }
 }
 
@@ -2569,18 +2609,15 @@
 .checkin-modal-layer,
 .checkin-modal-backdrop {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(42, 31, 16, 0.5);
+    inset: 0;
+    background: var(--ui-theme-scrim, rgba(42, 31, 16, 0.5));
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 10000;
-    padding: 20px;
+    z-index: var(--ui-z-modal-nested, 340);
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     box-sizing: border-box;
     animation: peFadeIn 0.2s ease-out;
 }
@@ -3014,8 +3051,54 @@
 :root[data-color-mode=dark] .checkin-guest-table tr:hover td {
     background: var(--app-subtle);
 }
+:root[data-color-mode="dark"] :is(.delivery-search-input, .delivery-input, .delivery-textarea, .delivery-data-table tbody tr),
+:root.dark :is(.delivery-search-input, .delivery-input, .delivery-textarea, .delivery-data-table tbody tr) {
+    background: var(--ui-theme-surface, #141414);
+    border-color: var(--ui-theme-control-border, #8a8a8a);
+    color: var(--ui-theme-ink, #fafafa);
+}
+:root[data-color-mode="dark"] :is(.delivery-search-input, .delivery-input, .delivery-textarea)::placeholder,
+:root.dark :is(.delivery-search-input, .delivery-input, .delivery-textarea)::placeholder {
+    color: var(--ui-theme-placeholder, #a3a3a3);
+    opacity: 1;
+}
+:root[data-color-mode="dark"] :is(.delivery-input, .delivery-textarea, .delivery-search-input):focus,
+:root.dark :is(.delivery-input, .delivery-textarea, .delivery-search-input):focus {
+    border-color: var(--ui-theme-focus, #f0cf8b);
+    box-shadow: var(--ui-theme-ring-soft, 0 0 0 3px rgb(240 207 139 / 22%));
+}
+:root[data-color-mode="dark"] .channel-hint-pill,
+:root.dark .channel-hint-pill {
+    background: var(--ui-theme-subtle, #1c1c1c);
+    border-color: var(--ui-theme-border, #303030);
+    color: var(--ui-theme-gold-bright, #e8cc91);
+}
+:root[data-color-mode="dark"] .delivery-metric-card.metric-success .metric-value,
+:root.dark .delivery-metric-card.metric-success .metric-value { color: var(--ui-theme-success, #86efac); }
+:root[data-color-mode="dark"] .delivery-metric-card.metric-warning .metric-value,
+:root.dark .delivery-metric-card.metric-warning .metric-value { color: var(--ui-theme-warning, #f2cb82); }
+:root[data-color-mode="dark"] .delivery-metric-card.metric-info .metric-value,
+:root.dark .delivery-metric-card.metric-info .metric-value { color: var(--ui-theme-info, #93c5fd); }
+:root[data-color-mode="dark"] .delivery-metric-card.metric-gold .metric-value,
+:root.dark .delivery-metric-card.metric-gold .metric-value { color: var(--ui-theme-gold-bright, #e8cc91); }
+:root[data-color-mode="dark"] .delivery-metric-card.metric-danger .metric-value,
+:root.dark .delivery-metric-card.metric-danger .metric-value { color: var(--ui-theme-danger, #ffb4ab); }
+:root[data-color-mode="dark"] .delivery-data-table td,
+:root.dark .delivery-data-table td {
+    border-bottom-color: var(--ui-theme-border, #303030);
+}
 @media (max-width: 767px) {
     .checkin-quick-anchor { flex-direction: column; gap: 4px; font-size: 12px; padding: 8px 6px; text-align: center; }
+    .checkin-roster-table.guest-table { min-width: 0; }
+    .checkin-roster-table thead { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+    .checkin-roster-table tbody tr { display: grid; gap: 8px; padding: 14px 10px; border-bottom: 1px solid var(--ui-theme-border, #e6ebf0); }
+    .checkin-roster-table tbody td { display: grid; grid-template-columns: minmax(88px, 0.8fr) minmax(0, 1.2fr); gap: 8px; padding: 4px 0; border: 0; align-items: center; text-align: start; overflow-wrap: anywhere; }
+    .checkin-roster-table tbody td[data-label]::before { content: attr(data-label); font-size: 12px; font-weight: 700; color: var(--app-muted, #607084); }
+    .checkin-roster-table tbody td:first-child { grid-template-columns: minmax(0, 1fr); }
+    .checkin-roster-table tbody td:first-child::before { display: none; }
+    .checkin-roster-table :is(th, td):last-child { position: static; width: auto; white-space: normal; padding-top: 8px; }
+    .checkin-roster-table tbody td.checkin-action-cell { grid-template-columns: minmax(0, 1fr); text-align: start !important; }
+    .checkin-roster-table tbody td.checkin-action-cell .checkin-row-btn { width: 100%; justify-content: center; min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
     .checkin-kpi-card, .checkin-btn-primary, .checkin-btn-secondary, .checkin-row-btn, .checkin-modal {

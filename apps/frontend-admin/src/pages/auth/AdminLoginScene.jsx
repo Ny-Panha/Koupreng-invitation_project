@@ -1,5 +1,5 @@
-import { useId, useState, useSyncExternalStore } from 'react';
-import { LayoutTemplate, LockKeyhole, Pause, Play, RotateCcw, UsersRound } from 'lucide-react';
+import { useId, useSyncExternalStore } from 'react';
+import { LayoutTemplate, LockKeyhole, UsersRound } from 'lucide-react';
 import './AdminLoginScene.css';
 
 const MOTION_QUERY = '(prefers-reduced-motion: reduce)';
@@ -14,15 +14,13 @@ const serverMotion = () => true;
 export default function AdminLoginScene({ isKm }) {
   const id = useId().replace(/:/g, '');
   const reduced = useSyncExternalStore(subscribeMotion, reducedMotion, serverMotion);
-  const [paused, setPaused] = useState(false);
-  const [replay, setReplay] = useState(0);
   const paint = name => `url(#${id}-${name})`;
   const copy = (english, khmer) => isKm ? khmer : english;
 
   return (
-    <div className="admin-scene" data-paused={paused} data-reduced={reduced}>
+    <div className="admin-scene" data-reduced={reduced}>
       <div className="admin-scene__artwork" aria-hidden="true">
-        <svg key={replay} viewBox="0 0 640 520" fill="none" focusable="false">
+        <svg viewBox="0 0 640 520" fill="none" focusable="false">
           <defs>
             <linearGradient id={`${id}-forest`} x1="104" y1="82" x2="520" y2="390" gradientUnits="userSpaceOnUse">
               <stop stopColor="#487762" /><stop offset=".52" stopColor="#234f40" /><stop offset="1" stopColor="#133729" />
@@ -117,17 +115,6 @@ export default function AdminLoginScene({ isKm }) {
         <h2>{copy('Your platform, in focus.', 'គ្រប់គ្រងគូព្រេងដោយទំនុកចិត្ត')}</h2>
         <p>{copy('People, invitations and payments. One workspace.', 'គ្រប់គ្រងអតិថិជន ធៀបអញ្ជើញ និងការទូទាត់។')}</p>
       </div>
-      {!reduced && <div className="admin-scene__controls" role="group" aria-label={copy('Illustration controls', 'បញ្ជាចលនារូបភាព')}>
-        <button type="button" onClick={() => setPaused(value => !value)}
-          aria-label={paused ? copy('Resume workspace animation', 'បន្តចលនារូបភាព') : copy('Pause workspace animation', 'ផ្អាកចលនារូបភាព')}>
-          {paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
-          <span>{paused ? copy('Play', 'បន្ត') : copy('Pause', 'ផ្អាក')}</span>
-        </button>
-        <button type="button" onClick={() => { setPaused(false); setReplay(value => value + 1); }}
-          aria-label={copy('Replay workspace animation', 'មើលចលនារូបភាពម្ដងទៀត')}>
-          <RotateCcw size={13} aria-hidden="true" /><span>{copy('Replay', 'ម្ដងទៀត')}</span>
-        </button>
-      </div>}
     </div>
   );
 }

@@ -3,6 +3,21 @@ import { describe, expect, it, vi } from "vitest";
 import { useStudioPersistence } from "./useStudioPersistence";
 
 describe("studio server persistence", () => {
+  it("checkpoints a dirty draft before an update and refuses to reload after a private edit", () => {
+    const recoveryKey = "studio-fixture-update";
+    const baseline = { id: 15, revision: "fixture" };
+    const { rerender } = renderHook(({ value }) => useStudioPersistence({
+      value, recoveryKey, recoverySource: baseline, persist: vi.fn(), enabled: true, onRestore: vi.fn(),
+    }), { initialProps: { value: { title: "Server version" } } });
+    rerender({ value: { title: "Draft version" } });
+    const requestReload = () => window.dispatchEvent(new Event("koupreng:pwa-reload", { cancelable: true }));
+    expect(requestReload()).toBe(true);
+    expect(JSON.parse(JSON.parse(sessionStorage.getItem(recoveryKey)).value).title).toBe("Draft version");
+    rerender({ value: { title: "Draft version", accessPassword: "fixture-only" } });
+    expect(requestReload()).toBe(false);
+    expect(sessionStorage.getItem(recoveryKey)).not.toContain("fixture-only");
+    sessionStorage.removeItem(recoveryKey);
+  });
   it("flushes edits made during an earlier autosave before a dependent publish can proceed", async () => {
     let complete;
     const persist = vi.fn().mockImplementationOnce(() => new Promise(resolve => { complete = resolve; })).mockResolvedValue({ synced: true });

@@ -10,33 +10,34 @@
 .kp-living-silk-aurora {
   position: absolute;
   border-radius: 999px;
-  will-change: transform, opacity;
-  filter: blur(88px);
-  opacity: 0.42;
+  opacity: 0.56;
+  transform: translate3d(0, 0, 0);
 }
 
 .kp-living-silk-aurora--gold {
-  top: -140px;
-  right: -8%;
-  width: min(560px, 58vw);
-  height: min(440px, 46vw);
+  top: -160px;
+  right: -10%;
+  width: min(640px, 66vw);
+  height: min(500px, 52vw);
   background: radial-gradient(
-    circle at 42% 45%,
-    color-mix(in srgb, var(--ui-theme-gold, #8c6628) 26%, transparent),
-    transparent 70%
+    circle at 45% 45%,
+    color-mix(in srgb, var(--ui-theme-gold, #8c6628) 18%, transparent) 0%,
+    color-mix(in srgb, var(--ui-theme-gold, #8c6628) 7%, transparent) 42%,
+    transparent 72%
   );
   animation: kp-silk-drift-a 26s ease-in-out infinite alternate;
 }
 
 .kp-living-silk-aurora--celadon {
-  bottom: -160px;
-  left: -8%;
-  width: min(520px, 54vw);
-  height: min(420px, 44vw);
+  bottom: -180px;
+  left: -10%;
+  width: min(600px, 62vw);
+  height: min(480px, 50vw);
   background: radial-gradient(
     circle at 55% 55%,
-    color-mix(in srgb, var(--ui-theme-accent, #163b30) 14%, transparent),
-    transparent 72%
+    color-mix(in srgb, var(--ui-theme-accent, #163b30) 11%, transparent) 0%,
+    color-mix(in srgb, var(--ui-theme-accent, #163b30) 4%, transparent) 44%,
+    transparent 74%
   );
   animation: kp-silk-drift-b 32s ease-in-out infinite alternate;
 }

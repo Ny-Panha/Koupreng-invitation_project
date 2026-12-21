@@ -190,6 +190,21 @@ class MediaServiceTests {
     }
 
     @Test
+    void cannotDeleteGalleryImageUsedAsTheSavedVideoPoster() {
+        Fixture fixture = fixture();
+        MediaFile poster = media(fixture.invitation, MediaType.GALLERY_IMAGE, "poster");
+        fixture.invitation.setContentJson("""
+                {"preWeddingVideo":{"videoMediaId":17,"posterMediaId":20}}
+                """);
+        when(fixture.mediaFileRepository.findByIdAndInvitationId(20L, 10L)).thenReturn(Optional.of(poster));
+
+        assertEquals(HttpStatus.CONFLICT, assertThrows(ApiException.class,
+                () -> fixture.service.delete(fixture.authentication, 10L, 20L)).getStatus());
+        verify(fixture.mediaFileRepository, never()).delete(poster);
+        verify(fixture.storageService, never()).delete("poster", MediaType.GALLERY_IMAGE);
+    }
+
+    @Test
     void uploadGalleryStoresMultipleImages() {
         Fixture fixture = fixture();
         when(fixture.mediaFileRepository.countByInvitationIdAndMediaType(10L, MediaType.GALLERY_IMAGE)).thenReturn(2L);

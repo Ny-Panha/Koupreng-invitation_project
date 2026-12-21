@@ -43,7 +43,8 @@ describe("admin sidebar-first workspace navigation", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     const nav = screen.getByRole("navigation", { name: "Admin navigation" });
-    expect(within(nav).getAllByRole("link")).toHaveLength(13);
+    expect(within(nav).getAllByRole("link")).toHaveLength(12);
+    expect(within(nav).getByRole("button", { name: "Reports & Analytics" })).toHaveAttribute("aria-expanded", "false");
     expect(within(nav).getByRole("link", { name: "API Monitor" })).toHaveAttribute("href", "/dev/api-monitor");
     for (const link of within(nav).getAllByRole("link")) expect(link).toHaveAccessibleName();
     expect(screen.getByRole("button", { name: "Open navigation" })).toHaveAttribute("aria-expanded", "false");
@@ -67,7 +68,41 @@ describe("admin sidebar-first workspace navigation", () => {
     Object.defineProperty(window, "innerWidth", { value: 1440, configurable: true });
     shell("/reports?report=payments");
     const subNav = screen.getByRole("list", { name: "Report families" });
-    expect(within(subNav).getByRole("link", { name: "Finance Ledger" })).toHaveAttribute("aria-current", "true");
+    expect(within(subNav).getAllByRole("link")).toHaveLength(10);
+    expect(within(subNav).getByRole("link", { name: "Finance Ledger" })).toHaveAttribute("aria-current", "page");
+    expect(within(subNav).getAllByRole("link").filter((link) => link.hasAttribute("aria-current"))).toHaveLength(1);
+    const toggle = screen.getByRole("button", { name: "Reports & Analytics" });
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("list", { name: "Report families" })).not.toBeInTheDocument();
+    fireEvent.click(toggle);
+    expect(screen.getByRole("list", { name: "Report families" })).toBeVisible();
+  });
+
+  it("opens the report dropdown from another page and expands a compact sidebar", () => {
+    Object.defineProperty(window, "innerWidth", { value: 1440, configurable: true });
+    shell();
+    fireEvent.click(screen.getByRole("button", { name: "Compact navigation" }));
+    const toggle = screen.getByRole("button", { name: "Reports & Analytics" });
+    fireEvent.click(toggle);
+    expect(localStorage.getItem("koupreng.admin.sidebarCollapsed")).toBe("false");
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("list", { name: "Report families" })).toBeVisible();
+  });
+
+  it("preserves the date range and clears report-specific filters only when switching reports", () => {
+    shell("/reports?report=payments&from=2026-11-20&to=2026-12-20&preset=last30&currency=KHR&page=2");
+    const list = within(screen.getByRole("list", { name: "Report families" }));
+    expect(list.getByRole("link", { name: "Finance Ledger" })).toHaveAttribute("href", "/reports?report=payments&from=2026-11-20&to=2026-12-20&preset=last30&currency=KHR&page=2");
+    expect(list.getByRole("link", { name: "KPI Dictionary" })).toHaveAttribute("href", "/reports?report=dictionary&from=2026-11-20&to=2026-12-20&preset=last30");
+  });
+
+  it("selects a report in the mobile dropdown and closes the navigation drawer", () => {
+    shell("/reports?report=executive");
+    fireEvent.click(screen.getByRole("button", { name: "Open navigation" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Admin navigation" }));
+    fireEvent.click(dialog.getByRole("link", { name: "System & Audit" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("focuses the mobile drawer, filters actual pages, unlocks scroll and restores focus on close", () => {

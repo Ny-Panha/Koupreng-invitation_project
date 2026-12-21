@@ -1,0 +1,79 @@
+{
+  "id": "/dashboard",
+  "name": "Koupreng Admin · SILK OS",
+  "short_name": "Koupreng Admin",
+  "description": "Operations console for Koupreng events, KHQR payments, subscriptions, templates, and audits.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f7f5f0",
+  "theme_color": "#166553",
+  "lang": "km",
+  "categories": ["business", "productivity"],
+  "shortcuts": [
+    {
+      "name": "Dashboard · ផ្ទាំងគ្រប់គ្រង",
+      "short_name": "Dashboard",
+      "url": "/dashboard",
+      "icons": [
+        {
+          "src": "/branding/pwa/admin-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "KHQR Payments · ការទូទាត់",
+      "short_name": "Payments",
+      "url": "/payments",
+      "icons": [
+        {
+          "src": "/branding/pwa/admin-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Customers · អតិថិជន",
+      "short_name": "Users",
+      "url": "/users",
+      "icons": [
+        {
+          "src": "/branding/pwa/admin-icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "icons": [
+    {
+      "src": "/branding/pwa/admin-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/branding/pwa/admin-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/branding/pwa/admin-icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/branding/pwa/admin-icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

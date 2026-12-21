@@ -1,12 +1,18 @@
+import DemoWeddingGift from '../../shared/v10/DemoWeddingGift';
+import { useWeddingDemoVariant } from '../../shared/v10/weddingDemoContext';
 import { safeIntroMedia } from '@/features/templates/shared/cinematicIntro';
 import InvitationLabel from '@/features/templates/shared/InvitationLabel';
 import InvitationLightbox from '../../shared/Gallery/InvitationLightbox';
+import InvitationMenuSection from "../../shared/menu/InvitationMenuSection";
+import {
+  MandatoryClosingSection,
+  TemplateMemoriesSection,
+  TemplateWishesSection,
+} from "../../shared/v10";
 import IllustratedMap from '@/features/templates/shared/IllustratedMap';
 import { useCinematicOpening } from "../../shared/Openings/cinematicOpeningContext";
 import SaveTheDate from '../../shared/SaveTheDate';
 import KhmerLunarDate from '../../shared/KhmerLunarDate';
-import AuthoredClosing from '../../shared/AuthoredClosing';
-import InvitationBranding from '../../shared/InvitationBranding';
 import { authoredHeadingStyle, isLocalTemplateFont } from '../../shared/templateTypography';
 import ProgramTimeline from '../../shared/ProgramTimeline';
 import { useState, useRef, useEffect, useMemo } from "react";
@@ -89,6 +95,7 @@ export default function DigitalYesLayout({
     if (isFullView) mainRef.current?.focus({ preventScroll: true });
   }, [isFullView]);
 
+  const demoGift = useWeddingDemoVariant();
   // Gift QR Modal State
   const [showQrModal, setShowQrModal] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -239,7 +246,7 @@ export default function DigitalYesLayout({
   const faqList = Array.isArray(tpl.faq) ? tpl.faq : [];
 
   return (
-    <div className="tdy-page-root relative min-h-screen w-full bg-[#120308] text-amber-100 font-sans selection:bg-amber-700 selection:text-white overflow-x-hidden flex flex-col items-center justify-start">
+    <div className="tdy-page-root relative min-h-screen w-full bg-[#120308] text-amber-100 font-sans selection:bg-amber-700 selection:text-white overflow-x-hidden flex flex-col items-center justify-start" data-invitation-canvas>
       {/* Background Ambience and Glow */}
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#400a18] via-[#1a030a] to-[#0a0104] opacity-95 pointer-events-none" />
       <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-b from-amber-500/15 via-rose-500/5 to-transparent rounded-full blur-[120px] pointer-events-none" />
@@ -621,6 +628,15 @@ export default function DigitalYesLayout({
               </>
             )}
 
+            {/* Food & Drink Menu immediately above RSVP */}
+            {isEnabled("rsvp") && (
+              <InvitationMenuSection
+                content={tpl}
+                english={String(tpl.languageMode).toLowerCase() === "en"}
+                theme="dark"
+              />
+            )}
+
             {/* Action Row: RSVP & Gift Button */}
             {(isEnabled("rsvp") || isEnabled("gift")) && (
               <>
@@ -636,7 +652,7 @@ export default function DigitalYesLayout({
                     </a>
                   )}
 
-                  {isEnabled("gift") && (
+                  {isEnabled("gift") && !demoGift && (
                     <button
                       type="button"
                       onClick={() => setShowQrModal(true)}
@@ -655,17 +671,28 @@ export default function DigitalYesLayout({
             {/* RSVP Section */}
             {isEnabled("rsvp") && <DigitalYesRsvpModal children={children} />}
 
+            <TemplateMemoriesSection
+              content={tpl}
+              english={String(tpl.languageMode).toLowerCase() === "en"}
+              theme="dark"
+              variant="digital-yes"
+            />
+
+            {isEnabled("gift") && demoGift && <DemoWeddingGift variant={demoGift} english={String(tpl.languageMode).toLowerCase() === "en"} />}
+            <TemplateWishesSection
+              content={tpl}
+              english={String(tpl.languageMode).toLowerCase() === "en"}
+              theme="dark"
+              variant="digital-yes"
+              rsvpAnchor="#rsvp-section"
+            />
+
             {/* Footer Closing */}
-            <AuthoredClosing content={tpl} />
-            <div className="pt-6 border-t border-amber-400/15 text-center">
-              <p className="text-xs text-amber-200/90">
-                សូមថ្លែងអំណរគុណយ៉ាងជ្រាលជ្រៅចំពោះវត្តមានដ៏ឧត្តុង្គឧត្តម
-              </p>
-              <p className="text-xs text-amber-300/90 mt-1 uppercase tracking-widest tdy-font-cinzel font-semibold">
-                WITH LOVE &amp; GRATITUDE
-              </p>
-              <InvitationBranding content={tpl} />
-            </div>
+            <MandatoryClosingSection
+              content={tpl}
+              english={String(tpl.languageMode).toLowerCase() === "en"}
+              variant="digital-yes"
+            />
           </div>
         </main>
       )}

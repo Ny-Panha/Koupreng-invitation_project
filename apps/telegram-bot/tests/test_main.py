@@ -97,6 +97,7 @@ def test_parse_payment_alert_extracts_order_amount_and_currency(text, order_code
         "payerAccountLast3": None,
         "remark": None,
         "transactionDateText": None,
+        "merchantName": None,
     }
 
 
@@ -152,6 +153,7 @@ def test_parse_full_payway_alert_preserves_remark_and_separates_suffix():
         "payerAccountLast3": "288",
         "remark": "EVT260529932",
         "transactionDateText": "May 29, 10:23 AM",
+        "merchantName": "KOEURNG VIREAK",
     }
 
 
@@ -217,8 +219,10 @@ async def test_missing_message_text_is_ignored(monkeypatch):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("update_type", ["edited_message", "channel_post", "edited_channel_post"])
-async def test_supported_telegram_message_variants_are_processed(monkeypatch, update_type):
+@pytest.mark.parametrize(("update_type", "expected_calls"), [
+    ("edited_message", 0), ("channel_post", 1), ("edited_channel_post", 0),
+])
+async def test_edited_merchant_alerts_are_ignored(monkeypatch, update_type, expected_calls):
     calls = []
 
     async def fake_backend(path, payload):
@@ -233,7 +237,7 @@ async def test_supported_telegram_message_variants_are_processed(monkeypatch, up
     payload = message_update(102, "ABA received USD 0.01 EVT260529001", update_type=update_type)
 
     assert await main.telegram_webhook(FakeRequest(payload)) == {"ok": True}
-    assert len(calls) == 1
+    assert len(calls) == expected_calls
 
 
 @pytest.mark.asyncio
@@ -340,9 +344,69 @@ async def test_missing_order_code_never_calls_backend(monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_original_bank_payment_without_payer_suffix_reaches_manual_review(monkeypatch):
+    backend = AsyncMock(return_value={"ok": True, "data": {"status": "REVIEW_REQUIRED"}})
+    monkeypatch.setattr(main, "post_to_backend", backend)
+    monkeypatch.setattr(main, "send_message", AsyncMock(return_value=True))
+    await main.telegram_webhook(FakeRequest(message_update(
+        213, "$0.01 paid by DEMO PAYER on Nov 26, 01:07 PM via ABA PAY at "
+        "DEMO MERCHANT. Trx. ID: 990000000002, APV: 123456.",
+    )))
+    backend.assert_awaited_once()
+    path, evidence = backend.call_args.args
+    assert path == "/api/v1/internal/subscription-payments/telegram-detect"
+    assert evidence["payerAccountLast3"] is None
+    assert evidence["paywayTransactionId"] == "990000000002"
+
+
+@pytest.mark.asyncio
+async def test_direct_hosted_template_alert_reaches_reference_verifier(monkeypatch):
+    backend = AsyncMock(return_value={"ok": True, "data": {"status": "PAID"}})
+    monkeypatch.setattr(main, "post_to_backend", backend)
+    monkeypatch.setattr(main, "send_message", AsyncMock(return_value=True))
+    monkeypatch.setattr(main, "ADMIN_BOT_ENABLED", True)
+    reference = "KPR-EVT260529001-" + "A" * 32
+    alert = (
+        "$0.01 paid by DEMO PAYER (*741) on Nov 26, 01:07 PM via ABA PAY at "
+        "DEMO MERCHANT. Trx. ID: 990000000003, APV: 123456. Remark: " + reference
+    )
+    update = message_update(214, alert)
+    update["message"]["chat"]["type"] = "supergroup"
+    await main.telegram_webhook(FakeRequest(update))
+    backend.assert_awaited_once()
+    operation, evidence = backend.call_args.args
+    assert operation == "/api/v1/internal/subscription-payments/payway-alert"
+    assert evidence["remark"] == reference
+    assert evidence["detectedOrderCode"] == "EVT260529001"
+
+
+@pytest.mark.asyncio
+async def test_sanitized_reference_less_payway_receipt_is_sent_automatically(monkeypatch):
+    backend = AsyncMock(return_value={"ok": True, "data": {"status": "REVIEW_REQUIRED"}})
+    monkeypatch.setattr(main, "post_to_backend", backend)
+    monkeypatch.setattr(main, "send_message", AsyncMock(return_value=True))
+    monkeypatch.setattr(main, "ADMIN_BOT_ENABLED", True)
+    update = message_update(215, "$0.01 paid by FIXTURE PAYER (*247) on Nov 26, 01:07 PM via ABA PAY at "
+                                "KOEURNG VIREAK. Trx. ID: 990000000002, APV: 648921.")
+    update["message"]["chat"]["type"] = "supergroup"
+    await main.telegram_webhook(FakeRequest(update))
+    operation, fields = backend.call_args.args
+    assert operation == "/api/v1/internal/subscription-payments/payway-alert"
+    assert fields["detectedMerchant"] == "KOEURNG VIREAK"
+    assert fields["payerName"] == "FIXTURE PAYER"
+    assert fields["payerAccountLast3"] == "247"
+    assert fields["detectedAmount"] == "0.01"
+    assert fields["detectedCurrency"] == "USD"
+    assert fields["transactionDateText"] == "Nov 26, 01:07 PM"
+    assert fields["paywayTransactionId"] == "990000000002"
+    assert fields["paywayApprovalCode"] == "648921"
+    assert fields["detectedOrderCode"] is None
+    assert fields["remark"] is None
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize(("update_type", "chat_type", "operation"), [
     ("message", "supergroup", "payway-alert"),
-    ("edited_message", "supergroup", "telegram-detect"),
     ("message", "private", "telegram-detect"),
 ])
 async def test_admin_bot_sends_only_direct_original_subscription_alerts_to_auto_settlement(

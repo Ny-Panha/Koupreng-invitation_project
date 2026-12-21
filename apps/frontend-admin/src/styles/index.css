@@ -85,6 +85,13 @@ input, textarea, select {
   caret-color: var(--ui-theme-gold);
 }
 
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
 /* Khmer typography discipline: never apply Latin tracking to Khmer script */
 :lang(km), [lang="km"] {
   letter-spacing: 0 !important;
@@ -187,11 +194,11 @@ input, textarea, select {
 
   .page-title {
     font-family: var(--ui-font-display);
-    font-size: clamp(1.55rem, 1.35rem + 0.65vw, 1.875rem);
+    font-size: var(--ui-text-page-title, clamp(1.25rem, 1.15rem + 0.5vw, 1.625rem));
     font-weight: 650;
-    letter-spacing: -0.028em;
+    letter-spacing: -0.024em;
     color: var(--ka-text);
-    line-height: 1.15;
+    line-height: 1.2;
   }
   :lang(km) .page-title,
   .page-title:lang(km) {
@@ -364,6 +371,115 @@ input, textarea, select {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-theme-focus) 20%, transparent);
   }
 
+  .ka-search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .ka-search-icon {
+    position: absolute;
+    inset-inline-start: var(--ui-input-icon-inset, 14px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    pointer-events: none;
+    color: var(--ui-theme-muted);
+    flex-shrink: 0;
+    z-index: 1;
+  }
+
+  .ka-search-wrap > .ka-search-input {
+    width: 100%;
+    min-width: 0;
+    min-height: var(--ui-control-min-height);
+    padding-inline-start: 14px;
+    padding-inline-end: 14px;
+    border-radius: var(--ui-radius-control);
+    border: 1px solid var(--ui-theme-control-border);
+    background: var(--ui-theme-surface);
+    color: var(--ui-theme-ink);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    outline: none;
+    transition: border-color var(--ka-dur-hover) var(--ka-ease-out), box-shadow var(--ka-dur-hover) var(--ka-ease-out);
+  }
+
+  .ka-search-wrap[data-has-icon="true"] > .ka-search-input {
+    padding-inline-start: var(--ui-input-lead-pad, 42px);
+  }
+
+  .ka-search-wrap[data-has-trail="true"] > .ka-search-input {
+    padding-inline-end: var(--ui-input-trail-pad, 44px);
+  }
+
+  .ka-search-wrap[data-dual-trail="true"] > .ka-search-input {
+    padding-inline-end: var(--ui-input-trail-pad-dual, 76px);
+  }
+
+  .ka-search-wrap > .ka-search-input::placeholder {
+    color: var(--ui-theme-placeholder);
+  }
+
+  .ka-search-wrap > .ka-search-input:focus {
+    border-color: var(--ui-theme-focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-theme-focus) 22%, transparent);
+  }
+
+  .ka-search-spinner {
+    position: absolute;
+    inset-inline-end: var(--ui-input-icon-inset, 14px);
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--ui-theme-muted);
+    z-index: 1;
+  }
+
+  .ka-search-wrap[data-dual-trail="true"] .ka-search-spinner {
+    inset-inline-end: 44px;
+  }
+
+  .ka-search-clear {
+    position: absolute;
+    inset-inline-end: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    color: var(--ui-theme-muted);
+    cursor: pointer;
+    z-index: 1;
+    transition: background-color var(--ka-dur-hover) var(--ka-ease-out), color var(--ka-dur-hover) var(--ka-ease-out);
+  }
+
+  .ka-search-clear:hover {
+    background: var(--ui-theme-hover);
+    color: var(--ui-theme-ink);
+  }
+
+  .ka-search-clear:focus-visible {
+    outline: 2px solid var(--ui-theme-focus);
+    outline-offset: 1px;
+  }
+
+  .ka-cmdk-search-row:focus-within {
+    box-shadow: inset 0 -2px 0 0 var(--ui-theme-focus);
+  }
+
+  .ka-cmdk-search-row > .ka-cmdk-search-input:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
   .badge {
     display: inline-flex;
     align-items: center;
@@ -452,6 +568,14 @@ input, textarea, select {
     font-size: 0.875rem;
     font-weight: 500;
     animation: ka-page-enter var(--ka-dur-toast) var(--ka-ease-out) both;
+  }
+  @media (max-width: 900px) {
+    .toast {
+      right: 12px;
+      left: 12px;
+      bottom: calc(var(--ka-dock-total, 72px) + var(--ui-keyboard-offset, 0px) + 12px);
+      max-width: none;
+    }
   }
   .toast-error {
     background: var(--ui-theme-danger-soft);
@@ -612,3 +736,186 @@ input, textarea, select {
 
 /* The named form control uses foreground ink across the application theme. */
 .text-input { color: var(--ui-theme-ink); }
+
+/* KOUPRENG V7/V8.1: Mobile Admin Table -> Card Transformation & Compact Touch Controls */
+@media (max-width: 767px), (pointer: coarse) {
+  .btn-sm {
+    min-height: var(--ui-button-height-sm, 34px);
+    padding: 4px 10px;
+    font-size: var(--ui-text-label, 0.78rem);
+  }
+}
+
+@media (max-width: 899px) {
+  .table-wrap:has(table.data td[data-label]) {
+    overflow-x: visible;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  table.data:has(td[data-label]) {
+    display: block;
+    width: 100%;
+  }
+
+  table.data:has(td[data-label]) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  table.data:has(td[data-label]) tbody {
+    display: grid;
+    gap: 12px;
+  }
+
+  table.data:has(td[data-label]) tbody tr {
+    display: grid;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid var(--ka-border-default);
+    border-radius: var(--ui-radius-panel);
+    background: var(--ka-surface-1);
+    box-shadow: var(--ka-shadow-subtle);
+  }
+
+  table.data:has(td[data-label]) tbody td {
+    display: grid;
+    grid-template-columns: minmax(96px, 0.82fr) minmax(0, 1.18fr);
+    gap: 10px;
+    align-items: center;
+    padding: 4px 0;
+    border: 0;
+    text-align: start !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+
+  table.data:has(td[data-label]) tbody td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ka-text-muted);
+    letter-spacing: 0.02em;
+  }
+
+  table.data:has(td[data-label]) tbody td[data-card-primary="true"] {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 8px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid var(--ka-border-subtle);
+  }
+
+  table.data:has(td[data-label]) tbody td[data-card-primary="true"]::before {
+    display: none;
+  }
+
+  table.data:has(td[data-label]) tbody td[data-card-actions="true"],
+  table.data:has(td[data-label]) tbody td:has(.row-actions) {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 8px;
+    border-top: 1px solid var(--ka-border-subtle);
+  }
+
+  table.data:has(td[data-label]) tbody td[data-card-actions="true"]::before,
+  table.data:has(td[data-label]) tbody td:has(.row-actions)::before {
+    display: none;
+  }
+
+  table.data:has(td[data-label]) tbody td .row-actions {
+    width: 100%;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    gap: 8px;
+  }
+
+  table.data:has(td[data-label]) tbody td .row-actions :is(a, button) {
+    flex: 1 1 auto;
+    min-height: var(--ui-button-height-sm, 36px);
+    justify-content: center;
+  }
+}
+
+/* KOUPRENG V8.6 — SILK OS precision surfaces, 16px mobile input ergonomics & bottom-sheet keyframes */
+@media (max-width: 767px) {
+  :is(.admin-shell, .admin-dialog, .admin-login) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) {
+    font-size: 16px;
+  }
+}
+
+.admin-shell .card,
+.admin-shell .table-wrap,
+.admin-shell .silk-ribbon {
+  box-shadow: var(--ui-theme-card-shadow, var(--ka-shadow-subtle));
+}
+
+.admin-shell :is(th, td, .kpi-value, .ka-stat-value, .ui-tabular-nums) {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes ka-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+dialog.admin-dialog.ka-detail-drawer {
+  inset: 0 0 0 auto;
+  width: min(100%, 42rem);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+  animation: ka-detail-drawer-in var(--ka-dur-drawer) var(--ka-ease-drawer) both;
+}
+
+.ka-detail-drawer .admin-modal-shell {
+  height: 100%;
+}
+
+.ka-detail-drawer__footer {
+  padding-bottom: max(14px, env(safe-area-inset-bottom, 0px));
+}
+
+dialog.ka-detail-drawer::backdrop {
+  backdrop-filter: none;
+}
+
+@keyframes ka-detail-drawer-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@media (max-width: 639px) {
+  dialog.admin-dialog.ka-detail-drawer {
+    inset: auto 0 var(--ui-keyboard-offset, 0px);
+    height: auto;
+    max-width: none;
+    max-height: min(90dvh, calc(100dvh - var(--ui-keyboard-offset, 0px) - 12px));
+    border-width: 1px 0 0;
+    border-radius: var(--ka-radius-xl) var(--ka-radius-xl) 0 0;
+    animation-name: ka-sheet-up;
+  }
+
+  .ka-detail-drawer .admin-modal-shell {
+    height: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.admin-dialog.ka-detail-drawer,
+  dialog.ka-detail-drawer::backdrop {
+    animation: none;
+  }
+}

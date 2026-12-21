@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useUiCopy } from "@/shared/i18n/useUiCopy";
 const STATUS_CLASS = {
   PENDING: "notif-badge is-pending",
@@ -26,6 +27,7 @@ function formatDate(value, lang) {
   return new Intl.DateTimeFormat(lang, {
     dateStyle: "medium",
     timeStyle: "short",
+    timeZone: "Asia/Phnom_Penh",
   }).format(parsed);
 }
 
@@ -65,9 +67,9 @@ export function NotificationItem({ notification, onRead, busy }) {
             {uiCopy("កម្មវិធី ឬធាតុគោលដៅនេះមិនមានទៀតទេ។", "The linked event or resource is no longer available.")}
           </p>
         ) : targetUrl ? (
-          <a className="notif-target-link" href={targetUrl}>
+          <Link className="notif-target-link" to={targetUrl}>
             {uiCopy("មើលព័ត៌មានលម្អិត", "View details")}
-          </a>
+          </Link>
         ) : null}
         {notification.errorMessage && <div className="notif-error">{notification.errorMessage}</div>}
       </div>

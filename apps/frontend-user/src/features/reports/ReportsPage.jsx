@@ -171,7 +171,7 @@ export default function FinancialReport() {
         <div className="report-document-identity"><img src="/logo.png" alt="Koupreng" width="48" height="48" /><div><strong>គូព្រេង · Koupreng</strong><span lang="km">របាយការណ៍ហិរញ្ញវត្ថុកម្មវិធី</span><span lang="en">Event financial statement</span></div></div>
         <header className="financial-report-header flex flex-wrap justify-between items-center gap-4 mb-6">
           <div>
-            <h1 className="font-bold text-gray-800">{t("title")}</h1>
+            <h1 className="font-bold">{t("title")}</h1>
             <p className="report-event-title">{eventTitle}</p>
             <div className="report-event-meta">
               {event?.eventType && <span><strong>{t("type")}</strong> {eventTypeLabel(event.eventType, lang)}</span>}

@@ -20,7 +20,6 @@
   min-width: 0;
   padding: 18px;
   border: 1px solid var(--ka-border-default);
-  border-inline-start: 3px solid var(--ka-accent);
   background: var(--ka-surface-1);
   border-radius: var(--ui-radius-panel);
   box-shadow: var(--ka-shadow-subtle);
@@ -345,7 +344,6 @@
 .customer-secret {
   padding: 12px 14px;
   border: 1px solid var(--ka-border-default);
-  border-inline-start: 3px solid var(--ka-accent);
   border-radius: var(--ka-radius-md);
   background: var(--ka-surface-2);
   font-size: 13px;
@@ -451,15 +449,14 @@
   }
   .customer-results .data tbody tr {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    gap: 5px 8px;
-    padding: 12px;
+    gap: 6px;
+    padding: 14px;
     border-block-end: 1px solid var(--ka-border-subtle);
   }
   .customer-results .data tbody tr:last-child { border: 0; }
-  .customer-results .data td { padding: 3px 0; border: 0; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
-  .customer-results .data td:first-child, .customer-results .data td:last-child { grid-column: 1 / -1; }
+  .customer-results .data td { border: 0; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
   .customer-results .data .row-actions { justify-content: start; flex-wrap: wrap; }
 }
 

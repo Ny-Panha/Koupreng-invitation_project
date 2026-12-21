@@ -1,4 +1,4 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useMatch } from "react-router-dom";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import { useLanguageStore } from "../stores/useLanguageStore";
@@ -10,8 +10,9 @@ import ScrollProgress from '../shared/ui/ScrollProgress';
 export default function MarketingShell() {
     const lang = useLanguageStore((state) => state.lang);
     const { user } = useAuth();
+    const isHome = useMatch("/");
     return (
-        <div className="kp-marketing-shell" lang={lang}>
+        <div className={`kp-marketing-shell${isHome ? " kp-marketing-shell--home" : ""}`} lang={lang}>
             <ScrollProgress />
             <MarketingMetadata />
             <a className="host-skip-link" href="#marketing-content">

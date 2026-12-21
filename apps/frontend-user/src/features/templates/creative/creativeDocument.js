@@ -17,6 +17,11 @@ const openingRules = { enabled: "boolean", style: contract.openingStyles, title:
   reducedMotionFallback: ["instant", "fade"], artwork: "image", gateArtwork: "image",
   audioUrl: "audio", audioOnOpen: "boolean" };
 export const PALACE_OPENING = "palace-editorial";
+export const MATCHA_OPENING = "matcha-silk";
+
+export function isMatchaPresentation(document) {
+  return document?.opening?.style === MATCHA_OPENING;
+}
 const COVER_COMPONENT_TYPES = new Set(["ORNATE_COVER", "HERO_COVER", "PALACE_STAGE", "PALACE_LAYER", "PALACE_MONOGRAM", "MONOGRAM", "TITLE_LOCKUP"]);
 
 export function resolveNodeStage(node) {
@@ -100,6 +105,13 @@ export function readCreativeDocument(source, { draft = false } = {}) {
   } catch {
     return null;
   }
+    if (isMatchaPresentation(document) && document.opening.artwork === "/templates/angkor-matcha-silk/paper.webp") {
+      document = { ...document, opening: { ...document.opening,
+        artwork: "/templates/angkor-matcha-silk/cinematic-paper.webp",
+        ...(document.opening.gateArtwork === "/templates/angkor-matcha-silk/curtain.webp" && { gateArtwork: "/templates/angkor-matcha-silk/cinematic-curtain-left.webp" }),
+        ...(document.opening.duration === 4000 && { duration: 10500 }),
+      } };
+    }
   if (!fields(document, ["schemaVersion", "rendererMode", "theme", "components", "opening", "host", "navigation", "nativeRenderer", "nativeVisibility", "experience"]) ||
       document.schemaVersion !== contract.schemaVersion || document.rendererMode !== contract.rendererMode ||
       !fields(document.theme, ["background", "color", "accent", "font"]) ||
@@ -129,7 +141,8 @@ export function readCreativeDocument(source, { draft = false } = {}) {
       !Object.values(document.nativeVisibility).every(value => typeof value === "boolean"))) return null;
   if (document.opening !== undefined && (!fields(document.opening, Object.keys(openingRules)) ||
       !Object.entries(document.opening).every(([key, value]) => valid(value,
-        key === "duration" && document.opening.style === "botanical-cinematic" ? [0, 30000] : openingRules[key])))) return null;
+        key === "duration" && document.opening.style === "botanical-cinematic" ? [0, 30000] :
+          key === "duration" && document.opening.style === "matcha-silk" ? [0, 15000] : openingRules[key])))) return null;
   if (document.host !== undefined && (!fields(document.host, contract.hostPermissions) ||
       !Object.values(document.host).every(value => typeof value === "boolean"))) return null;
 
@@ -183,6 +196,7 @@ export function compatibleCreativeOverrides(document, overrides, premium) {
   const host = document.host || {};
   return {
     ...(host.accent && valid(overrides.accent, "color") ? { accent: overrides.accent } : {}),
+    ...(host.accent && isMatchaPresentation(document) && ["sbai", "floral", "minimal"].includes(overrides.border) ? { border: overrides.border } : {}),
     ...(host.font && contract.fonts.includes(overrides.font) ? { font: overrides.font } : {}),
     ...(host.motion && typeof overrides.motion === "boolean" ? { motion: overrides.motion } : {}),
     ...(host.visibility && Array.isArray(overrides.hidden) ? {

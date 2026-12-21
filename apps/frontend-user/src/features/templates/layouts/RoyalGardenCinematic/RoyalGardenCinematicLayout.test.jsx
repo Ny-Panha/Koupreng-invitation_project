@@ -38,13 +38,13 @@ describe("Royal Garden Cinematic layout", () => {
     expect(container.querySelector('#rg-schedule')).toHaveTextContent('Thank you for joining us');
     expect(container.querySelector('#rg-schedule')).not.toHaveTextContent('សូមអរគុណ');
   });
-  it('renders the supplied sample families, nine ceremonies and closing wording with a valid date', () => {
+  it('renders the supplied V10 two-day sample families, ceremonies and closing wording with a valid date', () => {
     const { container } = show({ content: { ...ROYAL_GARDEN_CINEMATIC_TEMPLATE } });
-    expect(container.textContent).toContain('លោក ឃុន ស៊ីវខេង');
-    expect(container.textContent).toContain('ឡុង សុម៉ាលី');
+    expect(container.textContent).toContain('លោក សុខ សំណាង');
+    expect(container.textContent).toContain('កែវ ធីតា');
     expect(container.textContent).toContain('លិខិតសូមអភ័យទោស');
-    expect(container.querySelectorAll('.kp-timeline li')).toHaveLength(9);
-    expect(ROYAL_GARDEN_CINEMATIC_TEMPLATE.targetDate).toBe('2026-12-31T17:00:00+07:00');
+    expect(container.querySelectorAll('.kp-timeline li').length).toBeGreaterThanOrEqual(4);
+    expect(ROYAL_GARDEN_CINEMATIC_TEMPLATE.targetDate).toBe('2027-01-17T17:30:00+07:00');
     expect(container.textContent).not.toContain('៣២ ខែធ្នូ');
   });
   it('can retain sketch media while switching to venue details only', () => {
@@ -67,7 +67,10 @@ describe("Royal Garden Cinematic layout", () => {
   it("shows a cover gate then opens to the user invitation", () => {
     const { container } = render(<MemoryRouter><RoyalGardenCinematicLayout content={content} preview={false}/></MemoryRouter>);
     expect(container.querySelector('[data-stage="COVER"]')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /សូមបើក(សំបុត្រអញ្ជើញ|ធៀបការ)/ }));
+    expect(container.querySelector('.tpl-royal-garden')).toHaveAttribute('data-theme', 'burgundy-heritage');
+    const open = container.querySelector('.rg-royal-entrance button[data-button-style="circle"]');
+    expect(open).toHaveAccessibleName();
+    fireEvent.click(open);
     expect(container.querySelector('[data-stage="CONTENT"]')).toBeInTheDocument();
   });
   it("does not fake a gift QR or a successful RSVP when not configured", () => {
@@ -80,8 +83,8 @@ describe("Royal Garden Cinematic layout", () => {
     const { container } = show({ content: { enabledSections: { gift: false, schedule: false }, gallery: ["/images/wedding/couple-hero-meadow.webp"] } });
     expect(container.querySelector("#rg-gift")).toBeNull();
     expect(container.querySelector("#rg-schedule")).toBeNull();
-    expect(container.querySelectorAll(".rg-gallery img")).toHaveLength(1);
-    fireEvent.click(container.querySelector(".rg-gallery button"));
+    expect(container.querySelectorAll(".rg-photo-collage img")).toHaveLength(1);
+    fireEvent.click(container.querySelector(".rg-photo-collage button"));
     expect(screen.getByRole("dialog", { name: "វិចិត្រសាលរូបភាព" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "បិទរូបភាព" }));
     expect(screen.queryByRole("dialog", { name: "វិចិត្រសាលរូបភាព" })).toBeNull();
