@@ -6,6 +6,7 @@ import { resolveStudioSection } from './studioNavigation';
 const layouts = [
   ['khmer-floral-gold', ['couplePhoto', 'gallery', 'khqr', 'closing', 'invitationStyles'], ['story', 'dressCode']],
   ['royal-garden-cinematic', ['cinematicIntro', 'dressCode', 'closing'], ['party', 'faq', 'story']],
+  ['angkor-sunrise-3d', ['cover', 'family', 'appearance', 'schedule', 'story', 'gallery', 'khqr'], ['dressCode', 'party', 'faq', 'couplePhoto']],
   ['khmer-grand-hall-3d', ['cover', 'family', 'appearance', 'schedule', 'story', 'gallery', 'khqr'], ['dressCode', 'party', 'faq', 'couplePhoto']],
   ['housewarming-golden-residence', ['cover', 'family', 'appearance', 'schedule', 'khqr'], ['dressCode', 'story', 'preWeddingVideo']],
   ['khmer-celestial', ['appearance', 'gallery', 'party', 'faq'], ['couplePhoto', 'cinematicIntro']],

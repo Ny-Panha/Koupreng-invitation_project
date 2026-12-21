@@ -15,10 +15,11 @@ const groups = {
   'cover-khmer-golden-wedding': ['khmer-golden-canva-inspired-wedding','cover-khmer-golden-wedding','5','CHAMPAGNE','KHMER_GOLDEN'],
   'engagement-elegance': ['engagement-elegance','ENGAGEMENT_ELEGANCE'],
   'khmer-grand-hall-3d': ['khmer-grand-hall-3d','KHMER_GRAND_HALL_3D'],
+  'angkor-sunrise-3d': ['angkor-sunrise-3d','ANGKOR_SUNRISE_3D'],
 };
-it('accounts for all 46 aliases without duplicates or omitted source keys', () => {
+it('accounts for all 48 aliases without duplicates or omitted source keys', () => {
   const all=Object.values(groups).flat();
-  expect(all).toHaveLength(46); expect(new Set(all).size).toBe(46);
+  expect(all).toHaveLength(48); expect(new Set(all).size).toBe(48);
   expect([...all].sort()).toEqual(Object.keys(templateRegistry).sort());
 });
 for (const [family, aliases] of Object.entries(groups)) {

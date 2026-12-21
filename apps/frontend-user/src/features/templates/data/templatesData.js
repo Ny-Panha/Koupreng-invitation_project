@@ -6,6 +6,7 @@ import { floralDemoFromCelestial } from './floralDemoAdapter';
 import { GOLDEN_RESIDENCE_CODE, GOLDEN_RESIDENCE_TEMPLATE } from '../layouts/GoldenResidence/goldenResidenceData';
 import { ENGAGEMENT_ELEGANCE_TEMPLATE } from './engagementEleganceTemplate';
 import { KHMER_GRAND_HALL_3D_CODE, KHMER_GRAND_HALL_3D_TEMPLATE } from '../layouts/KhmerGrandHall3D/khmerGrandHall3dData';
+import { ANGKOR_SUNRISE_3D_CODE, ANGKOR_SUNRISE_3D_TEMPLATE as ANGKOR_SUNRISE_3D_BASE_TEMPLATE } from '../layouts/AngkorSunrise3D/angkorSunrise3dData';
 import { buildV10WeddingDemoFields } from './khmerWeddingDemoV10';
 
 const V10_WEDDING_SECTIONS = {
@@ -26,8 +27,13 @@ const V10_WEDDING_SECTIONS = {
     music: true,
 };
 
+const ANGKOR_SUNRISE_3D_TEMPLATE = {
+    previewUrl: "/templates/angkor-sunrise-3d",
+    ...ANGKOR_SUNRISE_3D_BASE_TEMPLATE,
+};
+
 export const HOUSEWARMING_GOLDEN_RESIDENCE_CODE = GOLDEN_RESIDENCE_CODE;
-export { GOLDEN_RESIDENCE_TEMPLATE, KHMER_GRAND_HALL_3D_CODE, KHMER_GRAND_HALL_3D_TEMPLATE };
+export { GOLDEN_RESIDENCE_TEMPLATE, KHMER_GRAND_HALL_3D_CODE, KHMER_GRAND_HALL_3D_TEMPLATE, ANGKOR_SUNRISE_3D_CODE, ANGKOR_SUNRISE_3D_TEMPLATE };
 
 export const KEEP_TEMPLATE_CODE = "silk-heritage";
 export const KHMER_CELESTIAL_TEMPLATE_CODE = "khmer-celestial";
@@ -495,6 +501,7 @@ export const ROYAL_GARDEN_CINEMATIC_TEMPLATE = {
 export const KHMER_FLORAL_GOLD_TEMPLATE = floralDemoFromCelestial(KHMER_CELESTIAL_TEMPLATE);
 
 export const TEMPLATES = [
+    ANGKOR_SUNRISE_3D_TEMPLATE,
     KHMER_GRAND_HALL_3D_TEMPLATE,
     GOLDEN_RESIDENCE_TEMPLATE,
     ENGAGEMENT_ELEGANCE_TEMPLATE,
@@ -572,6 +579,7 @@ export function getCatalogVersion() {
  * component and theme variant (CSS class, colors, opening gate style, etc.).
  */
 const PRESET_TO_VARIANT = {
+    ANGKOR_SUNRISE_3D: 'angkor-sunrise-3d',
     KHMER_GRAND_HALL_3D: 'khmer-grand-hall-3d',
     GOLDEN_RESIDENCE: 'housewarming-golden-residence',
     ENGAGEMENT_ELEGANCE: 'engagement-elegance',

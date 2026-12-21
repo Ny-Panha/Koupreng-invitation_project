@@ -45,6 +45,18 @@ export const TEMPLATE_VARIANTS = {
             { hex: "#FFFDF7", name: "ស" },
         ],
     },
+    "angkor-sunrise-3d": {
+        className: "template-experience--angkor-sunrise-3d",
+        mood: "light",
+        badge: "Angkor Sunrise 3D",
+        amp: "&",
+        dressColors: [
+            { hex: "#B8860B", name: "មាសអង្គរ" },
+            { hex: "#8A5A2B", name: "ថ្មភក់" },
+            { hex: "#FFF8EC", name: "ក្រែមអរុណរះ" },
+            { hex: "#E8875A", name: "ពន្លឺថ្ងៃរះ" },
+        ],
+    },
     "khmer-grand-hall-3d": {
         className: "template-experience--khmer-grand-hall-3d",
         mood: "light",
@@ -156,6 +168,8 @@ export const VARIANT_ROUTE_ALIASES = {
     "housewarming-golden-residence": "housewarming-golden-residence",
     KHMER_GRAND_HALL_3D: "khmer-grand-hall-3d",
     "khmer-grand-hall-3d": "khmer-grand-hall-3d",
+    ANGKOR_SUNRISE_3D: "angkor-sunrise-3d",
+    "angkor-sunrise-3d": "angkor-sunrise-3d",
 };
 
 export function resolveVariant(tpl = {}, explicitVariant) {

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000" role="img" aria-label="Five Towers Reflected in Gold">
+  <defs>
+    <linearGradient id="g6Top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1A193A"/>
+      <stop offset="46%" stop-color="#A85260"/>
+      <stop offset="82%" stop-color="#F6C574"/>
+      <stop offset="100%" stop-color="#FFF2CA"/>
+    </linearGradient>
+    <linearGradient id="g6Bot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F5C374"/>
+      <stop offset="28%" stop-color="#B15B54"/>
+      <stop offset="68%" stop-color="#4A3248"/>
+      <stop offset="100%" stop-color="#1E182A"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="800" height="520" fill="url(#g6Top)"/>
+  <rect x="0" y="520" width="800" height="480" fill="url(#g6Bot)"/>
+
+  <circle cx="400" cy="495" r="88" fill="#FFF8DC" opacity="0.95"/>
+  <!-- Upper 5 Angkor Towers -->
+  <g fill="#352017">
+    <rect x="86" y="498" width="628" height="24"/>
+    <path d="M138,504 L168,402 L198,504 Z"/>
+    <path d="M236,504 L276,348 L316,504 Z"/>
+    <path d="M336,504 L370,342 L400,248 L430,342 L464,504 Z"/>
+    <path d="M484,504 L524,348 L564,504 Z"/>
+    <path d="M602,504 L632,402 L662,504 Z"/>
+  </g>
+  <!-- Mirror Reflection of 5 Towers in Moat Water -->
+  <g fill="#2E1B16" opacity="0.52">
+    <path d="M138,524 L168,622 L198,524 Z"/>
+    <path d="M236,524 L276,676 L316,524 Z"/>
+    <path d="M336,524 L370,680 L400,774 L430,680 L464,524 Z"/>
+    <path d="M484,524 L524,676 L564,524 Z"/>
+    <path d="M602,524 L632,622 L662,524 Z"/>
+  </g>
+  <!-- Golden Water Ripples Slicing the Reflection -->
+  <g fill="#FFE4A8" opacity="0.5">
+    <rect x="140" y="544" width="520" height="3" rx="1.5"/>
+    <rect x="190" y="576" width="420" height="3" rx="1.5"/>
+    <rect x="120" y="614" width="560" height="2.6" rx="1.3"/>
+    <rect x="220" y="656" width="360" height="2.6" rx="1.3"/>
+    <rect x="170" y="706" width="460" height="2.4" rx="1.2"/>
+    <rect x="255" y="758" width="290" height="2.2" rx="1.1"/>
+  </g>
+  <!-- Floating Lotus Accents -->
+  <g>
+    <ellipse cx="148" cy="868" rx="46" ry="13" fill="#375C3F"/>
+    <path d="M126,864 Q148,832 170,864 Z" fill="#F4A5B5"/>
+    <ellipse cx="652" cy="868" rx="46" ry="13" fill="#375C3F"/>
+    <path d="M630,864 Q652,832 674,864 Z" fill="#F4A5B5"/>
+  </g>
+  <rect x="28" y="28" width="744" height="944" rx="20" fill="none" stroke="#D8AE52" stroke-width="3" opacity="0.72"/>
+  <rect x="44" y="44" width="712" height="912" rx="14" fill="none" stroke="#FFF4CE" stroke-width="1" opacity="0.45"/>
+</svg>

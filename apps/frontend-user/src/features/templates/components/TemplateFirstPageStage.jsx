@@ -13,6 +13,7 @@ const COVER_OPEN_SELECTORS = [
   ".kc-opening button:not(.kc-opening__skip)",
   '[data-testid="golden-residence-open-btn"]',
   '[data-testid="khmer-grand-hall-open-btn"]',
+  '[data-testid="angkor-sunrise-open-btn"]',
 ].join(", ");
 
 function findScrollTarget(doc) {
