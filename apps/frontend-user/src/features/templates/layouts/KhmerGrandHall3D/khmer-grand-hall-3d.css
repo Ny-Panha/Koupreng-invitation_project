@@ -1,0 +1,1692 @@
+/* ============================================================================
+ * Khmer Grand Hall 3D — Scoped Design Tokens & Editorial Styles
+ * Palette: Burgundy #7A1E2B · Gold #D4AF37 · Cream #FBF6EC · Surface #FFFFFF
+ * Fonts: Moul (Khmer heading), Kantumruy Pro (Khmer body), Cinzel (Latin)
+ * ============================================================================ */
+
+.tpl-khmer-grand-hall-3d {
+  --tpl-primary: #7a1e2b;
+  --tpl-secondary: #d4af37;
+  --tpl-bg: #fbf6ec;
+  --tpl-surface: #ffffff;
+  --tpl-surface-elevated: #fffdf8;
+  --tpl-border: rgba(212, 175, 55, 0.36);
+  --tpl-text-primary: #2b2118;
+  --tpl-text-secondary: #4b3b2d;
+  --tpl-text-muted: #7a6a58;
+
+  --kgh-burgundy-deep: color-mix(in srgb, var(--tpl-primary) 78%, #1a0308);
+  --kgh-burgundy-dark: color-mix(in srgb, var(--tpl-primary) 62%, #140206);
+  --kgh-gold-soft: color-mix(in srgb, var(--tpl-secondary) 22%, transparent);
+  --kgh-gold-light: color-mix(in srgb, var(--tpl-secondary) 68%, #fff8dc);
+  --kgh-cream-on-dark: #fbf6ec;
+  --kgh-shadow-card: 0 18px 42px -18px rgba(43, 33, 24, 0.16);
+  --kgh-shadow-gold: 0 10px 30px -10px rgba(212, 175, 55, 0.36);
+
+  --kgh-font-heading: "Moul", "Cinzel", Georgia, serif;
+  --kgh-font-body: "Kantumruy Pro", system-ui, -apple-system, sans-serif;
+  --kgh-font-latin: "Cinzel", Georgia, serif;
+
+  --asset-hero: url("/templates/khmer-grand-hall-3d/cover-preview.svg");
+  --asset-frame: none;
+  --asset-ornament: none;
+
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  background-color: var(--tpl-bg);
+  color: var(--tpl-text-primary);
+  font-family: var(--kgh-font-body);
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  box-sizing: border-box;
+}
+
+.tpl-khmer-grand-hall-3d *,
+.tpl-khmer-grand-hall-3d *::before,
+.tpl-khmer-grand-hall-3d *::after {
+  box-sizing: border-box;
+}
+
+/* ── 3D Stage & Cover Gate (Scroll-Driven Track, Zero Auto-Play) ──────────── */
+
+.tpl-khmer-grand-hall-3d .kgh-hall-scroll-track {
+  position: relative;
+  width: 100%;
+  touch-action: pan-y;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-hall-scroll-track.is-scrollable {
+  /* Use svh (stable viewport height) so mobile browser address-bar hide/show never causes scroll jitter */
+  height: 460vh;
+  height: 460svh;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-stage-shell {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 28%, var(--tpl-primary) 0%, var(--kgh-burgundy-dark) 100%);
+  color: var(--kgh-cream-on-dark);
+  transition: opacity 0.5s ease;
+  transform: translateZ(0);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-hall-scroll-track.is-scrollable .kgh-stage-shell {
+  position: sticky;
+  top: 0;
+  will-change: transform;
+}
+
+.tpl-khmer-grand-hall-3d.is-preview .kgh-stage-shell {
+  height: 100%;
+  min-height: 640px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-stage-shell.is-fading {
+  opacity: 0;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-hall-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+  transform: translateZ(0);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-hall-fallback-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 24%, var(--tpl-primary), var(--kgh-burgundy-dark));
+}
+
+/* Top Controls (Music & Skip always visible) */
+.tpl-khmer-grand-hall-3d .kgh-stage-topbar {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  left: 14px;
+  right: 14px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-stage-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-control-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--tpl-border);
+  background: rgba(34, 7, 13, 0.72);
+  backdrop-filter: blur(8px);
+  color: var(--kgh-cream-on-dark);
+  font-family: var(--kgh-font-body);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-control-pill:hover,
+.tpl-khmer-grand-hall-3d .kgh-control-pill:focus-visible {
+  background: rgba(58, 12, 22, 0.9);
+  border-color: var(--tpl-secondary);
+  outline: none;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-control-pill--skip {
+  border-color: var(--tpl-secondary);
+  color: var(--kgh-gold-light);
+}
+
+/* Velvet Theatre Curtain Layer */
+.tpl-khmer-grand-hall-3d .kgh-curtain-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: auto;
+  transition: opacity 0.45s ease;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-curtain-layer.is-parted {
+  pointer-events: none;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-curtain-layer.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-cover-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.92;
+  transition: opacity 0.9s ease;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-curtain-layer.is-parted .kgh-cover-bg {
+  opacity: 0;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-curtain-wing {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 52%;
+  z-index: 2;
+  background: linear-gradient(
+    90deg,
+    var(--kgh-burgundy-dark) 0%,
+    var(--tpl-primary) 24%,
+    var(--kgh-burgundy-deep) 48%,
+    var(--tpl-primary) 76%,
+    var(--kgh-burgundy-dark) 100%
+  );
+  opacity: 0.88;
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease 0.5s;
+  will-change: transform;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-curtain-wing--left {
+  left: 0;
+  transform-origin: left center;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-curtain-wing--right {
+  right: 0;
+  transform-origin: right center;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-curtain-pleats {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.24) 0px,
+    rgba(0, 0, 0, 0.02) 18px,
+    rgba(255, 224, 170, 0.07) 30px,
+    rgba(0, 0, 0, 0.22) 48px
+  );
+}
+
+.tpl-khmer-grand-hall-3d .kgh-curtain-gold-edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: linear-gradient(180deg, var(--kgh-gold-light), var(--tpl-secondary), var(--kgh-gold-light));
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.45);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-curtain-wing--left .kgh-curtain-gold-edge {
+  right: 0;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-curtain-wing--right .kgh-curtain-gold-edge {
+  left: 0;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-curtain-layer.is-parted .kgh-curtain-wing--left {
+  transform: translateX(-104%) scaleX(0.74);
+  opacity: 0;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-curtain-layer.is-parted .kgh-curtain-wing--right {
+  transform: translateX(104%) scaleX(0.74);
+  opacity: 0;
+}
+
+/* Cover Gate Medallion Card */
+.tpl-khmer-grand-hall-3d .kgh-gate-card-wrap {
+  position: relative;
+  z-index: 5;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 68px 16px 32px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-gate-card {
+  position: relative;
+  width: min(100%, 420px);
+  padding: 32px 22px 28px;
+  border-radius: 22px;
+  border: 1.5px solid var(--tpl-secondary);
+  background: linear-gradient(
+    180deg,
+    rgba(52, 10, 18, 0.84) 0%,
+    rgba(36, 7, 13, 0.9) 100%
+  );
+  backdrop-filter: blur(8px);
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(212, 175, 55, 0.24);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-corner {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  color: var(--tpl-secondary);
+  pointer-events: none;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-corner--tl { top: 8px; left: 8px; }
+.tpl-khmer-grand-hall-3d .kgh-corner--tr { top: 8px; right: 8px; transform: scaleX(-1); }
+.tpl-khmer-grand-hall-3d .kgh-corner--bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+.tpl-khmer-grand-hall-3d .kgh-corner--br { bottom: 8px; right: 8px; transform: scale(-1, -1); }
+
+.tpl-khmer-grand-hall-3d .kgh-gate-finial {
+  width: 140px;
+  height: 26px;
+  color: var(--tpl-secondary);
+  margin: 0 auto 8px;
+  display: block;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-gate-kicker {
+  margin: 0 0 4px;
+  font-family: var(--kgh-font-heading);
+  font-size: clamp(0.95rem, 3.6vw, 1.15rem);
+  line-height: 1.85;
+  color: var(--kgh-gold-light);
+  padding-block: 2px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-gate-subtitle {
+  margin: 0 0 12px;
+  font-size: 0.84rem;
+  letter-spacing: 0.04em;
+  color: rgba(251, 246, 236, 0.86);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-gate-names {
+  margin: 0 0 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--kgh-font-heading);
+  font-size: clamp(1.32rem, 5.4vw, 1.85rem);
+  font-weight: 400;
+  line-height: 1.75;
+  color: var(--kgh-cream-on-dark);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  padding-block: 4px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-gate-name-line {
+  display: block;
+  max-width: 100%;
+  padding-inline: 4px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-gate-amp {
+  font-family: var(--kgh-font-latin);
+  font-size: 0.82em;
+  line-height: 1.2;
+  color: var(--tpl-secondary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-gate-date {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--kgh-gold-light);
+  overflow-wrap: anywhere;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-gate-guest {
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  background: rgba(255, 250, 240, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-gate-guest-label {
+  font-size: 0.76rem;
+  color: rgba(251, 246, 236, 0.75);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-gate-guest strong {
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: var(--kgh-cream-on-dark);
+  overflow-wrap: anywhere;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-open-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 184px;
+  padding: 12px 24px;
+  border-radius: 999px;
+  border: 1.5px solid var(--kgh-gold-light);
+  background: linear-gradient(135deg, var(--tpl-secondary), #b88a1e);
+  color: #24080e;
+  font-family: var(--kgh-font-body);
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.55), var(--kgh-shadow-gold);
+  animation: kgh-pulse 2.2s ease-in-out infinite;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-open-btn:hover,
+.tpl-khmer-grand-hall-3d .kgh-open-btn:focus-visible {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  outline: none;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-open-btn--compact {
+  margin-top: 12px;
+  padding: 10px 20px;
+  font-size: 0.9rem;
+  animation: none;
+}
+
+@keyframes kgh-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.52), 0 10px 26px -8px rgba(0, 0, 0, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(212, 175, 55, 0), 0 14px 32px -8px rgba(0, 0, 0, 0.45);
+  }
+}
+
+/* Manual scroll prompt */
+.tpl-khmer-grand-hall-3d .kgh-glide-banner {
+  position: absolute;
+  bottom: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 24;
+  max-width: calc(100% - 32px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--tpl-border);
+  background: rgba(34, 7, 13, 0.8);
+  backdrop-filter: blur(8px);
+  color: var(--kgh-gold-light);
+  font-size: 0.88rem;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-scroll-chevron {
+  flex-shrink: 0;
+  animation: kgh-bob 1.6s ease-in-out infinite;
+}
+
+@keyframes kgh-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-mini-nav {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 0.78rem;
+  color: var(--tpl-text-muted);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-mini-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--tpl-border);
+  background: var(--tpl-surface);
+  color: var(--tpl-primary);
+  font-family: var(--kgh-font-body);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* HTML Station Overlay Cards synced to camera arrival */
+.tpl-khmer-grand-hall-3d .kgh-station-overlay {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 84px;
+  z-index: 25;
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-overlay.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-card {
+  width: min(100%, 420px);
+  padding: 18px 18px 16px;
+  border-radius: 18px;
+  border: 1.5px solid var(--tpl-secondary);
+  background: rgba(251, 246, 236, 0.95);
+  backdrop-filter: blur(10px);
+  color: var(--tpl-text-primary);
+  box-shadow: 0 20px 50px rgba(18, 4, 8, 0.45);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-card--center,
+.tpl-khmer-grand-hall-3d .kgh-station-card--stage {
+  text-align: center;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-card--stage {
+  background: linear-gradient(180deg, rgba(64, 14, 24, 0.92), rgba(40, 8, 15, 0.95));
+  color: var(--kgh-cream-on-dark);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--kgh-gold-soft);
+  color: var(--tpl-primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-card--stage .kgh-station-badge {
+  color: var(--kgh-gold-light);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-title {
+  margin: 0 0 10px;
+  font-family: var(--kgh-font-heading);
+  font-size: 1.04rem;
+  font-weight: 400;
+  line-height: 1.7;
+  color: var(--tpl-primary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-schedule-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-schedule-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  padding-bottom: 5px;
+  border-bottom: 1px dashed rgba(122, 30, 43, 0.16);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-schedule-list li:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-time {
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--tpl-primary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-item-title {
+  color: var(--tpl-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-khqr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: left;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-qr-box {
+  flex-shrink: 0;
+  width: 124px;
+  height: 124px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--tpl-surface);
+  border: 1px solid var(--tpl-border);
+  color: var(--tpl-text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-qr-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-khqr-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  font-size: 0.86rem;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-khqr-meta strong {
+  color: var(--tpl-primary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-khqr-meta code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82rem;
+  color: var(--tpl-text-muted);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-polaroid {
+  margin: 0 auto;
+  max-width: 240px;
+  padding: 8px 8px 10px;
+  background: var(--tpl-surface);
+  border-radius: 8px;
+  box-shadow: 0 8px 22px rgba(43, 33, 24, 0.16);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-polaroid img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-polaroid figcaption {
+  margin-top: 6px;
+  font-size: 0.82rem;
+  color: var(--tpl-text-muted);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-wish {
+  margin: 0;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-wish p {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--tpl-text-primary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-wish footer {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--tpl-primary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-stage-names {
+  margin: 4px 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--kgh-font-heading);
+  font-size: clamp(1.18rem, 4.6vw, 1.55rem);
+  font-weight: 400;
+  line-height: 1.75;
+  color: var(--kgh-cream-on-dark);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-stage-date {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--kgh-gold-light);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-stage-venue {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: rgba(251, 246, 236, 0.85);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-empty {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--tpl-text-muted);
+}
+
+/* Bottom Station Dots & Next Dock */
+.tpl-khmer-grand-hall-3d .kgh-tour-dock {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 16px;
+  right: 16px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--tpl-border);
+  background: rgba(34, 7, 13, 0.82);
+  backdrop-filter: blur(8px);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 6px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-dot-btn {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--tpl-secondary);
+  background: rgba(212, 175, 55, 0.25);
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-dot-btn.is-active {
+  width: 26px;
+  background: var(--tpl-secondary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-next-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--tpl-secondary);
+  background: var(--tpl-secondary);
+  color: #24080e;
+  font-family: var(--kgh-font-body);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ── Flat Pages After Tour ────────────────────────────────────────────────── */
+
+.tpl-khmer-grand-hall-3d .kgh-flat-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: color-mix(in srgb, var(--tpl-bg) 90%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--tpl-border);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-flat-topbar-left,
+.tpl-khmer-grand-hall-3d .kgh-flat-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-flat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--tpl-border);
+  background: var(--tpl-surface);
+  color: var(--tpl-primary);
+  font-family: var(--kgh-font-body);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-flat-main {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 14px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-section {
+  width: 100%;
+  scroll-margin-top: 72px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-hero-card {
+  position: relative;
+  padding: 36px 20px 32px;
+  border-radius: 24px;
+  border: 1.5px solid var(--tpl-secondary);
+  background: linear-gradient(180deg, var(--tpl-primary) 0%, var(--kgh-burgundy-deep) 100%);
+  color: var(--kgh-cream-on-dark);
+  text-align: center;
+  box-shadow: var(--kgh-shadow-card);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-eyebrow {
+  margin: 0 0 4px;
+  font-family: var(--kgh-font-heading);
+  font-size: clamp(0.95rem, 3.6vw, 1.18rem);
+  line-height: 1.85;
+  color: var(--kgh-gold-light);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-sub-eyebrow {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  color: rgba(251, 246, 236, 0.86);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-hero-names {
+  margin: 12px 0 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--kgh-font-heading);
+  font-size: clamp(1.38rem, 5.8vw, 2.15rem);
+  font-weight: 400;
+  line-height: 1.8;
+  color: var(--kgh-cream-on-dark);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  padding-block: 4px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-hero-amp {
+  font-family: var(--kgh-font-latin);
+  font-size: 0.78em;
+  line-height: 1.15;
+  color: var(--tpl-secondary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-hero-date,
+.tpl-khmer-grand-hall-3d .kgh-hero-venue {
+  margin: 6px auto 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.92rem;
+  color: var(--kgh-gold-light);
+  max-width: 100%;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-hero-venue {
+  display: flex;
+  color: rgba(251, 246, 236, 0.9);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-paper-card {
+  padding: 28px 20px;
+  border-radius: 22px;
+  border: 1px solid var(--tpl-border);
+  background: var(--tpl-surface);
+  box-shadow: var(--kgh-shadow-card);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-paper-card--center {
+  text-align: center;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-kicker {
+  margin: 0 0 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tpl-secondary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-section-heading {
+  margin: 0 0 12px;
+  font-family: var(--kgh-font-heading);
+  font-size: clamp(1.12rem, 4.4vw, 1.48rem);
+  font-weight: 400;
+  line-height: 1.8;
+  color: var(--tpl-primary);
+  overflow-wrap: anywhere;
+  padding-block: 2px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-body-copy {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.9;
+  color: var(--tpl-text-secondary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-muted-copy {
+  margin: 0 0 18px;
+  font-size: 0.9rem;
+  color: var(--tpl-text-muted);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px auto 16px;
+  max-width: 220px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--tpl-secondary), transparent);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-divider-diamond {
+  width: 8px;
+  height: 8px;
+  background: var(--tpl-secondary);
+  transform: rotate(45deg);
+}
+
+/* Parents Grid */
+.tpl-khmer-grand-hall-3d .kgh-parents-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-parent-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 10px;
+  border-radius: 14px;
+  background: var(--tpl-bg);
+  border: 1px solid var(--tpl-border);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-parent-role {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--tpl-primary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-parent-col strong {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--tpl-text-primary);
+  overflow-wrap: anywhere;
+}
+
+/* Date Highlight & Save to Calendar */
+.tpl-khmer-grand-hall-3d .kgh-date-highlight {
+  margin-top: 20px;
+  padding: 18px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--tpl-border);
+  background: var(--tpl-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-date-highlight-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-date-highlight-meta strong {
+  font-size: 1.02rem;
+  color: var(--tpl-primary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-date-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--tpl-text-muted);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-calendar-cta .kp-add-calendar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--tpl-primary);
+  background: var(--tpl-primary);
+  color: var(--kgh-cream-on-dark);
+  font-family: var(--kgh-font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Shared Countdown & Calendar overrides scoped cleanly */
+.tpl-khmer-grand-hall-3d .kp-countdown {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0 22px;
+}
+
+.tpl-khmer-grand-hall-3d .kp-countdown-unit {
+  padding: 12px 6px;
+  border-radius: 14px;
+  border: 1px solid var(--tpl-border);
+  background: var(--tpl-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tpl-khmer-grand-hall-3d .kp-countdown-unit strong {
+  font-family: var(--kgh-font-latin);
+  font-size: clamp(1.25rem, 5vw, 1.75rem);
+  color: var(--tpl-primary);
+  line-height: 1.25;
+}
+
+.tpl-khmer-grand-hall-3d .kp-countdown-unit span {
+  font-size: 0.78rem;
+  color: var(--tpl-text-muted);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-calendar-wrap {
+  margin-top: 8px;
+}
+
+.tpl-khmer-grand-hall-3d .kp-calendar {
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+.tpl-khmer-grand-hall-3d .kp-calendar table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tpl-khmer-grand-hall-3d .kp-calendar th {
+  font-size: 0.78rem;
+  color: var(--tpl-text-muted);
+  padding: 6px 2px;
+}
+
+.tpl-khmer-grand-hall-3d .kp-calendar td {
+  text-align: center;
+  padding: 5px 2px;
+  font-size: 0.86rem;
+}
+
+.tpl-khmer-grand-hall-3d .kp-calendar-event {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--tpl-primary);
+  color: var(--kgh-cream-on-dark);
+  font-weight: 700;
+}
+
+/* Shared ProgramTimeline & FamilyNames styling inside Grand Hall */
+.tpl-khmer-grand-hall-3d .kgh-family-shared {
+  margin-bottom: 12px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-illustrated-map-wrap {
+  margin: 0 0 18px;
+}
+
+.tpl-khmer-grand-hall-3d .kp-program-day-title {
+  margin: 0 0 12px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--tpl-primary);
+  text-align: center;
+}
+
+.tpl-khmer-grand-hall-3d .kp-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tpl-khmer-grand-hall-3d .kp-timeline li {
+  display: grid;
+  grid-template-columns: 76px 26px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.tpl-khmer-grand-hall-3d .kp-timeline-time {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--tpl-primary);
+  padding-top: 2px;
+}
+
+.tpl-khmer-grand-hall-3d .kp-timeline-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tpl-secondary);
+}
+
+.tpl-khmer-grand-hall-3d .kp-timeline-copy h4 {
+  margin: 0 0 4px;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--tpl-text-primary);
+}
+
+.tpl-khmer-grand-hall-3d .kp-timeline-copy p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--tpl-text-muted);
+}
+
+/* Schedule Timeline */
+.tpl-khmer-grand-hall-3d .kgh-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-timeline-item {
+  display: grid;
+  grid-template-columns: 76px 14px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-timeline-time {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--tpl-primary);
+  padding-top: 2px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-timeline-dot {
+  width: 12px;
+  height: 12px;
+  margin-top: 7px;
+  border-radius: 999px;
+  border: 2px solid var(--tpl-secondary);
+  background: var(--tpl-primary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-timeline-content h3 {
+  margin: 0 0 4px;
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--tpl-text-primary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-timeline-content p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--tpl-text-muted);
+}
+
+/* Love Story Timeline */
+.tpl-khmer-grand-hall-3d .kgh-story-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-story-item {
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--tpl-border);
+  background: var(--tpl-bg);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-story-year {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--tpl-primary);
+  color: var(--kgh-gold-light);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-story-body h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  color: var(--tpl-primary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-story-body p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--tpl-text-secondary);
+}
+
+/* Polaroid Gallery */
+.tpl-khmer-grand-hall-3d .kgh-polaroid-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-polaroid-card {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 8px 14px;
+  border: 1px solid rgba(43, 33, 24, 0.1);
+  border-radius: 6px;
+  background: var(--tpl-surface);
+  box-shadow: 0 10px 24px -10px rgba(43, 33, 24, 0.22);
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-polaroid-card--tilt-0 { transform: rotate(-1.2deg); }
+.tpl-khmer-grand-hall-3d .kgh-polaroid-card--tilt-1 { transform: rotate(1.1deg); }
+.tpl-khmer-grand-hall-3d .kgh-polaroid-card--tilt-2 { transform: rotate(-0.6deg); }
+
+.tpl-khmer-grand-hall-3d .kgh-polaroid-card:hover,
+.tpl-khmer-grand-hall-3d .kgh-polaroid-card:focus-visible {
+  transform: rotate(0deg) translateY(-4px);
+  box-shadow: 0 16px 32px -12px rgba(43, 33, 24, 0.28);
+  outline: 2px solid var(--tpl-secondary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-polaroid-frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--tpl-bg);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-polaroid-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-polaroid-caption {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--tpl-text-muted);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* Venue */
+.tpl-khmer-grand-hall-3d .kgh-venue-address {
+  margin: 0 0 18px;
+  font-size: 0.94rem;
+  color: var(--tpl-text-muted);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-sketch-map {
+  margin: 0 0 18px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-sketch-map img {
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--tpl-border);
+}
+
+/* Buttons */
+.tpl-khmer-grand-hall-3d .kgh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  font-family: var(--kgh-font-body);
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-btn--sm {
+  padding: 8px 14px;
+  font-size: 0.82rem;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-btn--primary {
+  border: 1.5px solid var(--tpl-primary);
+  background: var(--tpl-primary);
+  color: var(--kgh-cream-on-dark);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-btn--outline {
+  border: 1.5px solid var(--tpl-border);
+  background: var(--tpl-surface);
+  color: var(--tpl-primary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-btn--gold {
+  border: 1.5px solid var(--tpl-secondary);
+  background: var(--tpl-secondary);
+  color: #24080e;
+}
+
+/* RSVP Form */
+.tpl-khmer-grand-hall-3d .kgh-rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-field span {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--tpl-text-primary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-field input,
+.tpl-khmer-grand-hall-3d .kgh-field textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--tpl-border);
+  background: var(--tpl-bg);
+  color: var(--tpl-text-primary);
+  font-family: var(--kgh-font-body);
+  font-size: 0.94rem;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-attendance-group {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-attendance-group legend {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--tpl-text-primary);
+  margin-bottom: 8px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-attendance-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-radio-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--tpl-border);
+  background: var(--tpl-bg);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--tpl-text-secondary);
+  cursor: pointer;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-radio-pill input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-radio-pill.is-active {
+  border-color: var(--tpl-primary);
+  background: var(--tpl-primary);
+  color: var(--kgh-cream-on-dark);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-form-error {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--tpl-primary);
+  font-weight: 600;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-rsvp-success {
+  text-align: center;
+  padding: 18px 12px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-rsvp-success-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 10px;
+  border-radius: 999px;
+  background: var(--tpl-primary);
+  color: var(--kgh-gold-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* KHQR Gift Cards */
+.tpl-khmer-grand-hall-3d .kgh-khqr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-khqr-card {
+  padding: 18px 16px;
+  border-radius: 18px;
+  border: 1px solid var(--tpl-border);
+  background: var(--tpl-bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-khqr-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--tpl-primary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-currency-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--tpl-primary);
+  color: var(--kgh-gold-light);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-khqr-code-box {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--tpl-surface);
+  border: 1px solid var(--tpl-border);
+  color: var(--tpl-text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-khqr-code-box img {
+  width: 156px;
+  height: 156px;
+  object-fit: contain;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-khqr-account {
+  margin: 4px 0 0;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-khqr-number {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--tpl-text-muted);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-khqr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* Wishes List */
+.tpl-khmer-grand-hall-3d .kgh-wishes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-wish-card {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--tpl-border);
+  background: var(--tpl-bg);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-wish-text {
+  margin: 0 0 6px;
+  font-size: 0.92rem;
+  color: var(--tpl-text-primary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-wish-author {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--tpl-primary);
+}
+
+/* Closing Section */
+.tpl-khmer-grand-hall-3d .kgh-closing-card {
+  padding: 32px 20px;
+  border-radius: 24px;
+  border: 1.5px solid var(--tpl-secondary);
+  background: linear-gradient(180deg, var(--tpl-surface) 0%, var(--tpl-bg) 100%);
+  text-align: center;
+  box-shadow: var(--kgh-shadow-card);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-closing-heart {
+  color: var(--tpl-primary);
+  margin-bottom: 8px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-closing-couple {
+  margin: 18px 0;
+  font-family: var(--kgh-font-heading);
+  font-size: clamp(1.1rem, 4.2vw, 1.4rem);
+  line-height: 1.8;
+  color: var(--tpl-primary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-closing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-use-template-wrap {
+  margin-top: 18px;
+}
+
+/* Polaroid Lightbox */
+.tpl-khmer-grand-hall-3d .kgh-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(18, 5, 8, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-lightbox-inner {
+  position: relative;
+  max-width: min(92vw, 680px);
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-lightbox-img {
+  max-width: 100%;
+  max-height: 76dvh;
+  border-radius: 10px;
+  border: 2px solid var(--tpl-secondary);
+  object-fit: contain;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-lightbox-caption {
+  margin: 10px 0 0;
+  color: var(--kgh-cream-on-dark);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-lightbox-close,
+.tpl-khmer-grand-hall-3d .kgh-lightbox-nav {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--tpl-secondary);
+  background: rgba(34, 7, 13, 0.85);
+  color: var(--kgh-cream-on-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-lightbox-close { top: -16px; right: -8px; }
+.tpl-khmer-grand-hall-3d .kgh-lightbox-nav--prev { left: 8px; top: 50%; transform: translateY(-50%); }
+.tpl-khmer-grand-hall-3d .kgh-lightbox-nav--next { right: 8px; top: 50%; transform: translateY(-50%); }
+
+/* Responsive tuning for 390px phone screens */
+@media (max-width: 480px) {
+  .tpl-khmer-grand-hall-3d .kgh-parents-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tpl-khmer-grand-hall-3d .kgh-attendance-options {
+    grid-template-columns: 1fr;
+  }
+
+  .tpl-khmer-grand-hall-3d .kgh-station-khqr {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .tpl-khmer-grand-hall-3d .kgh-timeline-item {
+    grid-template-columns: 64px 12px minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+/* Reduced-motion overrides */
+@media (prefers-reduced-motion: reduce) {
+  .tpl-khmer-grand-hall-3d .kgh-open-btn,
+  .tpl-khmer-grand-hall-3d .kgh-scroll-chevron,
+  .tpl-khmer-grand-hall-3d .kgh-curtain-wing,
+  .tpl-khmer-grand-hall-3d .kgh-station-overlay,
+  .tpl-khmer-grand-hall-3d .kgh-polaroid-card {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .tpl-khmer-grand-hall-3d .kgh-polaroid-card--tilt-0,
+  .tpl-khmer-grand-hall-3d .kgh-polaroid-card--tilt-1,
+  .tpl-khmer-grand-hall-3d .kgh-polaroid-card--tilt-2 {
+    transform: none;
+  }
+}
