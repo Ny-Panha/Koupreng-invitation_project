@@ -445,7 +445,9 @@ export default function KhmerGrandHall3DLayout({
       a.click();
       return;
     }
-    const svg = document.getElementById(`kgh-qr-${account.id}`);
+    const svg =
+      document.getElementById(`kgh-stage-qr-${account.id}`) ||
+      document.getElementById(`kgh-qr-${account.id}`);
     if (!svg) return;
     const serialized = new XMLSerializer().serializeToString(svg);
     const blob = new Blob([serialized], { type: "image/svg+xml;charset=utf-8" });
@@ -1056,6 +1058,9 @@ export default function KhmerGrandHall3DLayout({
             onGateOpened={handleGateOpened}
             onSkipToFlatPages={handleSkipToFlatPages}
             onScrollToFlatPages={handleScrollToFlatPages}
+            onSelectGalleryImage={(idx) => setLightboxIdx(idx)}
+            onSaveQr={handleSaveQr}
+            webglSupported={hasWebGL}
             forceWebGLFallback={forceWebGLFallback}
             replaySignal={replaySignal}
           />

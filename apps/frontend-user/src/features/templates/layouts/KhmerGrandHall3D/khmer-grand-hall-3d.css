@@ -524,225 +524,237 @@
   cursor: pointer;
 }
 
-/* HTML Station Overlay Cards synced to camera arrival */
+/* Compact Bottom Pill Controls & Glowing Stage Finale (Zero cards covering 3D boards) */
+.tpl-khmer-grand-hall-3d .kgh-sr-only,
+.tpl-khmer-grand-hall-3d .kgh-sr-qr-source {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  left: -9999px;
+  top: 0;
+}
+
 .tpl-khmer-grand-hall-3d .kgh-station-overlay {
   position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 84px;
+  left: 14px;
+  right: 14px;
+  bottom: 78px;
   z-index: 25;
   display: flex;
   justify-content: center;
+  align-items: flex-end;
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(14px);
+  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
 .tpl-khmer-grand-hall-3d .kgh-station-overlay.is-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-overlay--finale {
+  top: max(68px, env(safe-area-inset-top));
+  bottom: 84px;
+  align-items: center;
+  transform: translateY(10px);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-station-controls {
   pointer-events: auto;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: min(100%, 460px);
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--kgh-gold-light) 48%, transparent);
+  background: rgba(34, 10, 16, 0.84);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 28px rgba(14, 3, 6, 0.42);
 }
 
-.tpl-khmer-grand-hall-3d .kgh-station-card {
-  width: min(100%, 420px);
-  padding: 18px 18px 16px;
-  border-radius: 18px;
-  border: 1.5px solid var(--tpl-secondary);
-  background: rgba(251, 246, 236, 0.95);
-  backdrop-filter: blur(10px);
-  color: var(--tpl-text-primary);
-  box-shadow: 0 20px 50px rgba(18, 4, 8, 0.45);
-}
-
-.tpl-khmer-grand-hall-3d .kgh-station-card--center,
-.tpl-khmer-grand-hall-3d .kgh-station-card--stage {
-  text-align: center;
-}
-
-.tpl-khmer-grand-hall-3d .kgh-station-card--stage {
-  background: linear-gradient(180deg, rgba(64, 14, 24, 0.92), rgba(40, 8, 15, 0.95));
-  color: var(--kgh-cream-on-dark);
-}
-
-.tpl-khmer-grand-hall-3d .kgh-station-badge {
+.tpl-khmer-grand-hall-3d .kgh-stage-label-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--kgh-gold-soft);
-  color: var(--tpl-primary);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  margin-bottom: 8px;
+  line-height: 1.4;
+  color: var(--kgh-gold-light);
+  white-space: nowrap;
 }
 
-.tpl-khmer-grand-hall-3d .kgh-station-card--stage .kgh-station-badge {
+.tpl-khmer-grand-hall-3d .kgh-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--kgh-gold-light) 42%, transparent);
+  background: rgba(251, 246, 236, 0.1);
+  color: var(--kgh-cream-on-dark);
+  font-family: var(--kgh-font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-stage-pill:hover,
+.tpl-khmer-grand-hall-3d .kgh-stage-pill:focus-visible {
+  border-color: var(--kgh-gold-light);
+  background: rgba(251, 246, 236, 0.22);
+  outline: none;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-stage-pill.is-active {
+  border-color: var(--kgh-gold-light);
+  background: color-mix(in srgb, var(--tpl-primary) 72%, #1d050a);
   color: var(--kgh-gold-light);
 }
 
-.tpl-khmer-grand-hall-3d .kgh-station-title {
-  margin: 0 0 10px;
-  font-family: var(--kgh-font-heading);
-  font-size: 1.04rem;
-  font-weight: 400;
-  line-height: 1.7;
-  color: var(--tpl-primary);
+.tpl-khmer-grand-hall-3d .kgh-stage-pill--accent {
+  border-color: var(--kgh-gold-light);
+  background: linear-gradient(135deg, var(--tpl-secondary), var(--kgh-gold-light));
+  color: #24120c;
 }
 
-.tpl-khmer-grand-hall-3d .kgh-station-schedule-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.tpl-khmer-grand-hall-3d .kgh-stage-pill--accent:hover,
+.tpl-khmer-grand-hall-3d .kgh-stage-pill--accent:focus-visible {
+  filter: brightness(1.06);
+  background: linear-gradient(135deg, var(--tpl-secondary), var(--kgh-gold-light));
 }
 
-.tpl-khmer-grand-hall-3d .kgh-station-schedule-list li {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  font-size: 0.88rem;
-  line-height: 1.55;
-  padding-bottom: 5px;
-  border-bottom: 1px dashed rgba(122, 30, 43, 0.16);
-}
-
-.tpl-khmer-grand-hall-3d .kgh-station-schedule-list li:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.tpl-khmer-grand-hall-3d .kgh-station-time {
-  flex-shrink: 0;
+.tpl-khmer-grand-hall-3d .kgh-stage-counter {
+  padding: 0 5px;
+  font-size: 0.78rem;
   font-weight: 700;
-  color: var(--tpl-primary);
+  font-variant-numeric: tabular-nums;
+  color: var(--kgh-gold-light);
+  white-space: nowrap;
 }
 
-.tpl-khmer-grand-hall-3d .kgh-station-item-title {
-  color: var(--tpl-text-primary);
-  overflow-wrap: anywhere;
-}
-
-.tpl-khmer-grand-hall-3d .kgh-station-khqr {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  text-align: left;
-}
-
-.tpl-khmer-grand-hall-3d .kgh-station-qr-box {
-  flex-shrink: 0;
-  width: 124px;
-  height: 124px;
-  padding: 6px;
-  border-radius: 12px;
-  background: var(--tpl-surface);
-  border: 1px solid var(--tpl-border);
-  color: var(--tpl-text-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.tpl-khmer-grand-hall-3d .kgh-station-qr-box img {
-  width: 100%;
+/* Station 5 Finale: Glowing Antique-Gold Moul Couple Names Centered Over Velvet Arch */
+.tpl-khmer-grand-hall-3d .kgh-finale-banner {
+  position: relative;
+  pointer-events: auto;
+  width: min(100%, 840px);
   height: 100%;
-  object-fit: contain;
-}
-
-.tpl-khmer-grand-hall-3d .kgh-station-khqr-meta {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-  font-size: 0.86rem;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  padding: 8px;
 }
 
-.tpl-khmer-grand-hall-3d .kgh-station-khqr-meta strong {
-  color: var(--tpl-primary);
+.tpl-khmer-grand-hall-3d .kgh-finale-scrim {
+  position: absolute;
+  inset: 14% 8% 18%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(28, 6, 11, 0.56) 0%,
+    rgba(42, 8, 15, 0.28) 48%,
+    rgba(42, 8, 15, 0) 78%
+  );
 }
 
-.tpl-khmer-grand-hall-3d .kgh-station-khqr-meta code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.82rem;
-  color: var(--tpl-text-muted);
+.tpl-khmer-grand-hall-3d .kgh-finale-center {
+  margin-block: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
 }
 
-.tpl-khmer-grand-hall-3d .kgh-station-polaroid {
-  margin: 0 auto;
-  max-width: 240px;
-  padding: 8px 8px 10px;
-  background: var(--tpl-surface);
-  border-radius: 8px;
-  box-shadow: 0 8px 22px rgba(43, 33, 24, 0.16);
-}
-
-.tpl-khmer-grand-hall-3d .kgh-station-polaroid img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 4px;
-  display: block;
-}
-
-.tpl-khmer-grand-hall-3d .kgh-station-polaroid figcaption {
-  margin-top: 6px;
-  font-size: 0.82rem;
-  color: var(--tpl-text-muted);
-}
-
-.tpl-khmer-grand-hall-3d .kgh-station-wish {
+.tpl-khmer-grand-hall-3d .kgh-finale-kicker {
   margin: 0;
-}
-
-.tpl-khmer-grand-hall-3d .kgh-station-wish p {
-  margin: 0 0 6px;
-  font-size: 0.9rem;
-  line-height: 1.65;
-  color: var(--tpl-text-primary);
-}
-
-.tpl-khmer-grand-hall-3d .kgh-station-wish footer {
-  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--kgh-gold-light) 38%, transparent);
+  background: rgba(34, 8, 14, 0.42);
+  font-size: clamp(0.78rem, 2.4vw, 0.96rem);
   font-weight: 700;
-  color: var(--tpl-primary);
+  letter-spacing: 0.05em;
+  line-height: 1.5;
+  color: var(--kgh-gold-light);
+  text-shadow: 0 2px 10px rgba(18, 4, 8, 0.9);
 }
 
-.tpl-khmer-grand-hall-3d .kgh-station-stage-names {
-  margin: 4px 0 8px;
+.tpl-khmer-grand-hall-3d .kgh-finale-names {
+  margin: 0;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 8px;
+  column-gap: clamp(10px, 2vw, 22px);
+  row-gap: 4px;
   font-family: var(--kgh-font-heading);
-  font-size: clamp(1.18rem, 4.6vw, 1.55rem);
+  font-size: clamp(1.85rem, 6.8vw, 3.65rem);
   font-weight: 400;
-  line-height: 1.75;
-  color: var(--kgh-cream-on-dark);
+  line-height: 1.58;
+  color: color-mix(in srgb, var(--kgh-gold-light) 64%, #fffdf6);
+  text-shadow:
+    0 0 22px color-mix(in srgb, var(--tpl-secondary) 85%, transparent),
+    0 0 42px rgba(212, 175, 55, 0.48),
+    0 4px 16px rgba(16, 3, 7, 0.95),
+    0 1px 3px rgba(16, 3, 7, 0.96);
+  overflow-wrap: anywhere;
+  padding-block: 6px;
 }
 
-.tpl-khmer-grand-hall-3d .kgh-station-stage-date {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--kgh-gold-light);
+.tpl-khmer-grand-hall-3d .kgh-finale-name-part {
+  display: inline-block;
+  max-width: 100%;
+  padding-inline: 2px;
 }
 
-.tpl-khmer-grand-hall-3d .kgh-station-stage-venue {
+.tpl-khmer-grand-hall-3d .kgh-finale-amp {
+  font-family: var(--kgh-font-latin);
+  font-size: 0.72em;
+  line-height: 1.2;
+  color: var(--tpl-secondary);
+  text-shadow:
+    0 0 18px color-mix(in srgb, var(--tpl-secondary) 85%, transparent),
+    0 3px 12px rgba(16, 3, 7, 0.92);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-finale-meta {
   margin: 4px 0 0;
-  font-size: 0.84rem;
-  color: rgba(251, 246, 236, 0.85);
+  font-size: clamp(0.84rem, 2.5vw, 1.02rem);
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--kgh-cream-on-dark);
+  text-shadow: 0 2px 10px rgba(16, 3, 7, 0.95);
+  padding: 5px 15px;
+  border-radius: 999px;
+  background: rgba(34, 8, 14, 0.46);
+  border: 1px solid color-mix(in srgb, var(--kgh-gold-light) 34%, transparent);
+  backdrop-filter: blur(4px);
+  overflow-wrap: anywhere;
+  max-width: min(100%, 560px);
 }
 
-.tpl-khmer-grand-hall-3d .kgh-station-empty {
-  margin: 0;
-  font-size: 0.88rem;
-  color: var(--tpl-text-muted);
+.tpl-khmer-grand-hall-3d .kgh-finale-cta {
+  padding-bottom: 4px;
 }
 
 /* Bottom Station Dots & Next Dock */

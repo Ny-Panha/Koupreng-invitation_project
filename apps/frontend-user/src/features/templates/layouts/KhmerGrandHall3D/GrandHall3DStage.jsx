@@ -5,11 +5,14 @@ import { QRCode } from "react-qr-code";
 import {
   Calendar,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
+  Download,
   FastForward,
   Gift,
   Heart,
   Image as ImageIcon,
+  Maximize2,
   MessageSquareHeart,
   Sparkles,
   Volume2,
@@ -18,10 +21,14 @@ import {
 import CoverBackground from "../../shared/Openings/CoverBackground";
 import { formatNumerals } from "../../shared/eventDateTime";
 import {
+  HALL_SIGN_COLORS,
   TOUR_STOPS,
   createKhmerGrandHallScene,
   detectWebGLSupport,
+  ensureKhmerSignFontsLoaded,
   evaluateTourPose,
+  getHallCameraFov,
+  getStationAspectPullback,
 } from "./hallGeometry";
 import templateManifest from "./template.json";
 
@@ -41,12 +48,7 @@ function stationProgress(index) {
 
 function KhmerCornerOrnament({ className }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 64 64"
-      fill="none"
-      aria-hidden="true"
-    >
+    <svg className={className} viewBox="0 0 64 64" fill="none" aria-hidden="true">
       <path
         d="M6 58V18C6 11.4 11.4 6 18 6H58"
         stroke="currentColor"
@@ -60,11 +62,7 @@ function KhmerCornerOrnament({ className }) {
         strokeDasharray="3 3"
         opacity="0.75"
       />
-      <polygon
-        points="16,16 24,12 20,20 12,24"
-        fill="currentColor"
-        opacity="0.9"
-      />
+      <polygon points="16,16 24,12 20,20 12,24" fill="currentColor" opacity="0.9" />
     </svg>
   );
 }
@@ -75,12 +73,7 @@ KhmerCornerOrnament.propTypes = {
 
 function KhmerTopFinial() {
   return (
-    <svg
-      className="kgh-gate-finial"
-      viewBox="0 0 180 34"
-      fill="none"
-      aria-hidden="true"
-    >
+    <svg className="kgh-gate-finial" viewBox="0 0 180 34" fill="none" aria-hidden="true">
       <path
         d="M8 17H66M114 17H172"
         stroke="currentColor"
@@ -114,6 +107,9 @@ export default function GrandHall3DStage({
   onGateOpened,
   onSkipToFlatPages,
   onScrollToFlatPages,
+  onSelectGalleryImage,
+  onSaveQr,
+  webglSupported,
   forceWebGLFallback = false,
   replaySignal = 0,
 }) {
@@ -122,30 +118,64 @@ export default function GrandHall3DStage({
 
   const [webglReady, setWebglReady] = useState(() => {
     if (forceWebGLFallback || reducedMotion) return false;
-    return detectWebGLSupport();
+    return typeof webglSupported === "boolean" ? webglSupported : detectWebGLSupport();
   });
+  const [initFailed, setInitFailed] = useState(false);
+
+  useEffect(() => {
+    if (forceWebGLFallback || reducedMotion || webglSupported === false) {
+      setWebglReady(false);
+    } else if (webglSupported === true) {
+      setInitFailed(false);
+      setWebglReady(true);
+    }
+  }, [forceWebGLFallback, reducedMotion, webglSupported]);
 
   // phase: "gate" | "curtain" | "glide" | "tour" | "fading"
   const [phase, setPhase] = useState("gate");
   const [curtainsParted, setCurtainsParted] = useState(false);
   const [activeStationIdx, setActiveStationIdx] = useState(-1);
   const [stationVisible, setStationVisible] = useState(false);
+  const [giftSlideIdx, setGiftSlideIdx] = useState(0);
   const [gallerySlideIdx, setGallerySlideIdx] = useState(0);
   const [wishSlideIdx, setWishSlideIdx] = useState(0);
+  const [fontsReady, setFontsReady] = useState(false);
+  const [sceneVersion, setSceneVersion] = useState(0);
 
   const trackRef = useRef(null);
   const stageWrapRef = useRef(null);
   const canvasRef = useRef(null);
+  const qrSourceRef = useRef(null);
   const sceneCtxRef = useRef(null);
+  const aspectRef = useRef(16 / 9);
   const isVisibleRef = useRef(true);
-  const tabHiddenRef = useRef(false);
+  const tabHiddenRef = useRef(typeof document !== "undefined" ? Boolean(document.hidden) : false);
   const phaseRef = useRef("gate");
   const activeStationIdxRef = useRef(-1);
   const stationVisibleRef = useRef(false);
   const targetProgressRef = useRef(0);
   const smoothedProgressRef = useRef(0);
 
-  const canRun3D = webglReady && !reducedMotion && !forceWebGLFallback;
+  const canRun3D = webglReady && webglSupported !== false && !reducedMotion && !forceWebGLFallback;
+  const fallbackReason = canRun3D
+    ? "none"
+    : reducedMotion
+      ? "reduced-motion"
+      : forceWebGLFallback
+        ? "forced"
+        : initFailed
+          ? "init-error"
+          : "no-webgl2";
+
+  useEffect(() => {
+    let active = true;
+    void ensureKhmerSignFontsLoaded().then(() => {
+      if (active) setFontsReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     phaseRef.current = phase;
@@ -158,6 +188,7 @@ export default function GrandHall3DStage({
     smoothedProgressRef.current = 0;
     activeStationIdxRef.current = -1;
     stationVisibleRef.current = false;
+    phaseRef.current = "gate";
     setPhase("gate");
     setCurtainsParted(false);
     setActiveStationIdx(-1);
@@ -212,7 +243,7 @@ export default function GrandHall3DStage({
     onStartMusic?.();
 
     if (!canRun3D) {
-      // Fallback: curtain fades straight to flat hero without 3D canvas
+      phaseRef.current = "fading";
       setCurtainsParted(true);
       if (reducedMotion) {
         onSkipToFlatPages?.();
@@ -225,45 +256,49 @@ export default function GrandHall3DStage({
       return;
     }
 
+    phaseRef.current = "curtain";
     targetProgressRef.current = 0;
     smoothedProgressRef.current = 0;
     setPhase("curtain");
     onGateOpened?.();
 
-    // Beat 0.2s - 1.4s: curtains part to reveal the 3D Grand Hall entrance,
-    // then guest scrolls manually at their own pace (zero auto-play)
     window.setTimeout(() => {
       setCurtainsParted(true);
     }, 180);
     window.setTimeout(() => {
       if (phaseRef.current === "curtain") {
+        phaseRef.current = "glide";
         setPhase("glide");
       }
     }, 1350);
   }, [canRun3D, reducedMotion, onStartMusic, onGateOpened, onSkipToFlatPages]);
 
   // Clicking a station dot or Next smoothly scrolls the guest to that station
-  const scrollToStation = useCallback((stationIndex) => {
-    const clamped = Math.max(0, Math.min(TOUR_STOPS.length - 1, stationIndex));
-    const p = stationProgress(clamped);
-    setCurtainsParted(true);
-    targetProgressRef.current = p;
-    activeStationIdxRef.current = clamped;
-    stationVisibleRef.current = true;
-    setPhase("tour");
-    setActiveStationIdx(clamped);
-    setStationVisible(true);
+  const scrollToStation = useCallback(
+    (stationIndex) => {
+      const clamped = Math.max(0, Math.min(TOUR_STOPS.length - 1, stationIndex));
+      const p = stationProgress(clamped);
+      setCurtainsParted(true);
+      targetProgressRef.current = p;
+      activeStationIdxRef.current = clamped;
+      stationVisibleRef.current = true;
+      phaseRef.current = "tour";
+      setPhase("tour");
+      setActiveStationIdx(clamped);
+      setStationVisible(true);
 
-    const track = trackRef.current;
-    if (track && typeof window !== "undefined") {
-      const trackTop = track.getBoundingClientRect().top + window.scrollY;
-      const scrollable = Math.max(0, track.offsetHeight - window.innerHeight);
-      window.scrollTo({
-        top: Math.round(trackTop + scrollable * p),
-        behavior: reducedMotion ? "auto" : "smooth",
-      });
-    }
-  }, [reducedMotion]);
+      const track = trackRef.current;
+      if (track && typeof window !== "undefined") {
+        const trackTop = track.getBoundingClientRect().top + window.scrollY;
+        const scrollable = Math.max(0, track.offsetHeight - window.innerHeight);
+        window.scrollTo({
+          top: Math.round(trackTop + scrollable * p),
+          behavior: reducedMotion ? "auto" : "smooth",
+        });
+      }
+    },
+    [reducedMotion]
+  );
 
   const handleNextStation = useCallback(() => {
     if (activeStationIdx < 0) {
@@ -277,7 +312,7 @@ export default function GrandHall3DStage({
     scrollToStation(activeStationIdx + 1);
   }, [activeStationIdx, scrollToStation, onScrollToFlatPages]);
 
-  // Initialize Three.js 3D Hall when WebGL is available
+  // Initialize Three.js 3D Hall with live CanvasTextures when WebGL2 is available
   useEffect(() => {
     if (!canRun3D) return undefined;
     const canvas = canvasRef.current;
@@ -294,7 +329,10 @@ export default function GrandHall3DStage({
       };
       ctx = createKhmerGrandHallScene(canvas, palette);
       sceneCtxRef.current = ctx;
-    } catch {
+      setSceneVersion((v) => v + 1);
+    } catch (err) {
+      console.warn("[KhmerGrandHall3D] WebGL scene init failed:", err);
+      setInitFailed(true);
       setWebglReady(false);
       return undefined;
     }
@@ -302,52 +340,41 @@ export default function GrandHall3DStage({
     const resize = () => {
       const width = Math.max(1, wrap.clientWidth);
       const height = Math.max(1, wrap.clientHeight);
+      const aspect = width / height;
+      aspectRef.current = aspect;
       const smallPhone = window.innerWidth <= 480;
       ctx.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, smallPhone ? 1.5 : 2));
       ctx.renderer.setSize(width, height, false);
-      ctx.camera.aspect = width / height;
+      ctx.camera.aspect = aspect;
+      ctx.camera.fov = getHallCameraFov(aspect);
       ctx.camera.updateProjectionMatrix();
     };
     resize();
 
-    const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
-    resizeObserver?.observe(wrap);
-    window.addEventListener("resize", resize);
-
-    const visibilityObserver =
-      typeof IntersectionObserver !== "undefined"
-        ? new IntersectionObserver(
-            ([entry]) => {
-              isVisibleRef.current = Boolean(entry?.isIntersecting);
-            },
-            { threshold: 0.02 }
-          )
-        : null;
-    visibilityObserver?.observe(wrap);
-
-    const handleVisChange = () => {
-      tabHiddenRef.current = Boolean(document.hidden);
-    };
-    document.addEventListener("visibilitychange", handleVisChange);
-
+    let disposed = false;
     let rafId = 0;
     let lastNow = performance.now();
     let lowFpsStreak = 0;
     let disableAmbientSway = ctx.lowEnd;
 
-    // Smooth cinema-grade gimbal vectors (framerate-independent exponential damping)
     const initialPose = evaluateTourPose(SCROLL_START_SEC);
     const smoothPos = new THREE.Vector3(...initialPose.pos);
     const smoothLook = new THREE.Vector3(...initialPose.lookAt);
     const targetPosVec = new THREE.Vector3(...initialPose.pos);
     const targetLookVec = new THREE.Vector3(...initialPose.lookAt);
+    const offsetVec = new THREE.Vector3();
+
+    const shouldRunRaf = () => !disposed && !tabHiddenRef.current && isVisibleRef.current;
+
+    const stopRaf = () => {
+      if (!rafId) return;
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    };
 
     const tick = (now) => {
-      rafId = window.requestAnimationFrame(tick);
-      if (tabHiddenRef.current || !isVisibleRef.current) {
-        lastNow = now;
-        return;
-      }
+      rafId = 0;
+      if (!shouldRunRaf()) return;
 
       const rawDt = (now - lastNow) / 1000;
       lastNow = now;
@@ -362,7 +389,6 @@ export default function GrandHall3DStage({
 
       const currentPhase = phaseRef.current;
       if (currentPhase !== "gate" && currentPhase !== "fading") {
-        // Framerate-independent exponential damping (consistent silky feel on 60Hz/90Hz/120Hz)
         const progressAlpha = 1 - Math.exp(-7.5 * dt);
         const diff = targetProgressRef.current - smoothedProgressRef.current;
         smoothedProgressRef.current =
@@ -373,17 +399,25 @@ export default function GrandHall3DStage({
         const mappedSec = SCROLL_START_SEC + smoothedProgressRef.current * SCROLL_SPAN_SEC;
         const pose = evaluateTourPose(mappedSec);
 
-        // Secondary gimbal damping on camera position & lookAt prevents notch jitter on wheel/flick
-        const camAlpha = 1 - Math.exp(-10.5 * dt);
-        targetPosVec.set(pose.pos[0], pose.pos[1], pose.pos[2]);
         targetLookVec.set(pose.lookAt[0], pose.lookAt[1], pose.lookAt[2]);
+        targetPosVec.set(pose.pos[0], pose.pos[1], pose.pos[2]);
+
+        // Aspect-aware pullback & slight vertical headroom so every 3D board clears bottom pills on desktop & mobile
+        if (pose.stationIndex >= 0) {
+          const pull = getStationAspectPullback(pose.stationIndex, aspectRef.current);
+          offsetVec.subVectors(targetPosVec, targetLookVec).multiplyScalar(pull.distanceScale);
+          targetLookVec.y += pull.lookOffsetY;
+          targetPosVec.copy(targetLookVec).add(offsetVec);
+          targetPosVec.y += pull.lookOffsetY * 0.28;
+        }
+
+        const camAlpha = 1 - Math.exp(-10.5 * dt);
         smoothPos.lerp(targetPosVec, camAlpha);
         smoothLook.lerp(targetLookVec, camAlpha);
 
         ctx.camera.position.copy(smoothPos);
         ctx.camera.lookAt(smoothLook);
 
-        // Only update React phase when scroll moves between carpet glide and stations
         if (currentPhase !== "curtain") {
           const nextPhase = pose.stationIndex >= 0 ? "tour" : "glide";
           if (nextPhase !== currentPhase) {
@@ -409,12 +443,47 @@ export default function GrandHall3DStage({
       }
 
       ctx.renderer.render(ctx.scene, ctx.camera);
+
+      if (shouldRunRaf()) {
+        rafId = window.requestAnimationFrame(tick);
+      }
     };
 
-    rafId = window.requestAnimationFrame(tick);
+    const startRaf = () => {
+      if (rafId || !shouldRunRaf()) return;
+      lastNow = performance.now();
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
+    resizeObserver?.observe(wrap);
+    window.addEventListener("resize", resize);
+
+    const visibilityObserver =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isVisibleRef.current = Boolean(entry?.isIntersecting);
+              if (shouldRunRaf()) startRaf();
+              else stopRaf();
+            },
+            { threshold: 0.02 }
+          )
+        : null;
+    visibilityObserver?.observe(wrap);
+
+    const handleVisChange = () => {
+      tabHiddenRef.current = Boolean(document.hidden);
+      if (shouldRunRaf()) startRaf();
+      else stopRaf();
+    };
+    document.addEventListener("visibilitychange", handleVisChange);
+
+    startRaf();
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      disposed = true;
+      stopRaf();
       resizeObserver?.disconnect();
       visibilityObserver?.disconnect();
       window.removeEventListener("resize", resize);
@@ -435,12 +504,172 @@ export default function GrandHall3DStage({
     [t]
   );
 
-  const activeSchedulePreview = model.flatScheduleItems.slice(0, 4);
-  const activeGift = model.giftAccounts[0] || null;
-  const activePhoto = model.gallery[gallerySlideIdx % Math.max(1, model.gallery.length)] || null;
-  const activeWish = displayedWishes[wishSlideIdx % Math.max(1, displayedWishes.length)] || null;
+  const scheduleItems = useMemo(
+    () => (Array.isArray(model.flatScheduleItems) ? model.flatScheduleItems : []),
+    [model.flatScheduleItems]
+  );
+  const giftAccounts = useMemo(
+    () => (Array.isArray(model.giftAccounts) ? model.giftAccounts : []),
+    [model.giftAccounts]
+  );
+  const galleryItems = useMemo(
+    () => (Array.isArray(model.gallery) ? model.gallery : []),
+    [model.gallery]
+  );
+  const wishesList = useMemo(
+    () => (Array.isArray(displayedWishes) ? displayedWishes : []),
+    [displayedWishes]
+  );
+
+  const safeGiftIdx = giftAccounts.length ? giftSlideIdx % giftAccounts.length : 0;
+  const safeGalleryIdx = galleryItems.length ? gallerySlideIdx % galleryItems.length : 0;
+  const safeWishIdx = wishesList.length ? wishSlideIdx % wishesList.length : 0;
+
+  const activeGift = giftAccounts[safeGiftIdx] || null;
+  const activePhoto = galleryItems[safeGalleryIdx] || null;
+  const activeWish = wishesList[safeWishIdx] || null;
+  const activeQrValue = activeGift
+    ? activeGift.qrValue || activeGift.number || activeGift.account || "KHQR"
+    : "";
+
+  // Sync Station 1: Program Easel CanvasTexture
+  useEffect(() => {
+    const ctx = sceneCtxRef.current;
+    if (!canRun3D || !ctx?.updateProgramSign) return;
+    const coupleFooter = [model?.groomName, model?.brideName].filter(Boolean).join(" & ");
+    ctx.updateProgramSign({
+      english,
+      badgeText: t("ស្ថានីយទី ១ · កម្មវិធីមង្គលការ", "Station 1 · Wedding Program"),
+      headingText: t("របៀបវារៈពិធី", "Wedding Program"),
+      items: scheduleItems.map((item) => ({
+        time: formatNumerals(item.time || "", numerals),
+        title: (english ? item.titleEn || item.title : item.titleKm || item.title) || "",
+      })),
+      dateText: formattedDate,
+      timeText: formattedTime,
+      footerText: formattedDate || coupleFooter,
+    });
+  }, [
+    canRun3D,
+    sceneVersion,
+    fontsReady,
+    english,
+    numerals,
+    scheduleItems,
+    formattedDate,
+    formattedTime,
+    model?.groomName,
+    model?.brideName,
+    t,
+  ]);
+
+  // Sync Station 2: KHQR Plaque CanvasTexture (rasterizes offscreen SVG QRCode or uploaded qrImage)
+  useEffect(() => {
+    const ctx = sceneCtxRef.current;
+    if (!canRun3D || !ctx?.updateKhqrSign) return;
+    const basePayload = {
+      english,
+      badgeText: t("ស្ថានីយទី ២ · ចំណងដៃ KHQR", "Station 2 · KHQR Gift"),
+      headingText: t("ចំណងដៃអបអរសាទរ", "Wedding Gift"),
+      emptyText: t(
+        "វត្តមានរបស់លោកអ្នកគឺជាចំណងដៃដ៏មានតម្លៃបំផុត។",
+        "Your presence is the greatest gift of all."
+      ),
+    };
+
+    if (!activeGift) {
+      ctx.updateKhqrSign({ ...basePayload, hasGift: false });
+      return;
+    }
+
+    let qrDataUrl = "";
+    if (!activeGift.qrImage) {
+      const svgEl = qrSourceRef.current?.querySelector("svg");
+      if (svgEl && typeof XMLSerializer !== "undefined") {
+        const clone = svgEl.cloneNode(true);
+        clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+        clone.setAttribute("width", "512");
+        clone.setAttribute("height", "512");
+        const serialized = new XMLSerializer().serializeToString(clone);
+        qrDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(serialized)}`;
+      }
+    }
+
+    ctx.updateKhqrSign({
+      ...basePayload,
+      hasGift: true,
+      bank: activeGift.bank || "KHQR",
+      currency: activeGift.currency || "",
+      account: activeGift.account || "",
+      number: activeGift.number || "",
+      note: activeGift.note || "",
+      qrImageUrl: activeGift.qrImage || "",
+      qrDataUrl,
+    });
+  }, [canRun3D, sceneVersion, fontsReady, english, activeGift, activeQrValue, t]);
+
+  // Sync Station 3: Gallery Easel CanvasTexture (full-res portrait inside gold double mat)
+  useEffect(() => {
+    const ctx = sceneCtxRef.current;
+    if (!canRun3D || !ctx?.updateGallerySign) return;
+    const total = galleryItems.length;
+    const counterText =
+      total > 1
+        ? `${formatNumerals(String(safeGalleryIdx + 1), numerals)} / ${formatNumerals(String(total), numerals)}`
+        : "";
+    const coupleText = [model?.groomName, model?.brideName].filter(Boolean).join(" & ");
+    const caption = activePhoto
+      ? activePhoto.caption || (english ? activePhoto.captionEn : activePhoto.captionKm) || ""
+      : "";
+
+    ctx.updateGallerySign({
+      english,
+      badgeText: t("ស្ថានីយទី ៣ · រូបភាពគូស្នេហ៍", "Station 3 · Portrait Gallery"),
+      src: activePhoto?.src || activePhoto?.thumbnail || "",
+      caption,
+      counterText,
+      coupleText,
+    });
+  }, [
+    canRun3D,
+    sceneVersion,
+    fontsReady,
+    english,
+    numerals,
+    galleryItems.length,
+    safeGalleryIdx,
+    activePhoto,
+    model?.groomName,
+    model?.brideName,
+    t,
+  ]);
+
+  // Sync Station 4: Wishes Monitor CanvasTexture
+  useEffect(() => {
+    const ctx = sceneCtxRef.current;
+    if (!canRun3D || !ctx?.updateWishesSign) return;
+    const total = wishesList.length;
+    const counterText =
+      total > 1
+        ? `${t("ពាក្យជូនពរ", "Wish")} ${formatNumerals(String(safeWishIdx + 1), numerals)} / ${formatNumerals(String(total), numerals)}`
+        : "";
+
+    ctx.updateWishesSign({
+      english,
+      badgeText: t("ស្ថានីយទី ៤ · ផ្ទាំងពាក្យជូនពរ", "Station 4 · Guest Wishes"),
+      headingText: t("ពាក្យជូនពរពីភ្ញៀវកិត្តិយស", "Warmest Blessings"),
+      message: activeWish?.message || "",
+      author: activeWish?.guestName || activeWish?.author || "",
+      counterText,
+      emptyText: t(
+        "សូមផ្ញើពាក្យជូនពរដល់គូស្វាមីភរិយាថ្មីក្នុងទំព័រធៀប។",
+        "Leave your heartfelt blessing inside the invitation."
+      ),
+    });
+  }, [canRun3D, sceneVersion, fontsReady, english, numerals, wishesList, safeWishIdx, activeWish, t]);
 
   const isScrollTrackActive = phase !== "gate" && phase !== "fading" && canRun3D;
+  const ActiveStationIcon = activeStationIdx >= 0 ? stationMeta[activeStationIdx]?.icon : null;
 
   return (
     <div
@@ -455,9 +684,10 @@ export default function GrandHall3DStage({
         data-testid="khmer-grand-hall-stage"
         data-stage-phase={phase}
         data-webgl-fallback={canRun3D ? "false" : "true"}
+        data-fallback-reason={fallbackReason}
         aria-label={t("សាលមង្គលការ ៣ឌី", "Khmer Grand Hall 3D")}
       >
-        {/* 3D WebGL Hall Canvas (skipped entirely when WebGL unavailable or reduced-motion) */}
+        {/* 3D WebGL2 Hall Canvas (omitted when WebGL2 unavailable or reduced-motion) */}
         {canRun3D ? (
           <canvas
             ref={canvasRef}
@@ -482,10 +712,16 @@ export default function GrandHall3DStage({
                 className="kgh-control-pill"
                 onClick={onToggleMusic}
                 aria-pressed={musicPlaying}
-                aria-label={musicPlaying ? t("បិទតន្ត្រី", "Mute music") : t("បើកតន្ត្រី", "Play music")}
+                aria-label={
+                  musicPlaying ? t("បិទតន្ត្រី", "Mute music") : t("បើកតន្ត្រី", "Play music")
+                }
                 data-testid="khmer-grand-hall-music-btn"
               >
-                {musicPlaying ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
+                {musicPlaying ? (
+                  <Volume2 size={16} aria-hidden="true" />
+                ) : (
+                  <VolumeX size={16} aria-hidden="true" />
+                )}
                 <span>{musicPlaying ? t("តន្ត្រី", "Music") : t("បិទសំឡេង", "Muted")}</span>
               </button>
             )}
@@ -563,7 +799,9 @@ export default function GrandHall3DStage({
 
                   {model.guestName && (
                     <div className="kgh-gate-guest">
-                      <span className="kgh-gate-guest-label">{t("សូមគោរពអញ្ជើញ", "Cordially Inviting")}</span>
+                      <span className="kgh-gate-guest-label">
+                        {t("សូមគោរពអញ្ជើញ", "Cordially Inviting")}
+                      </span>
                       <strong>{model.guestName}</strong>
                     </div>
                   )}
@@ -585,199 +823,248 @@ export default function GrandHall3DStage({
 
         {/* Manual Scroll Prompt at Carpet Entrance */}
         {(phase === "glide" || phase === "curtain") && (
-          <div className="kgh-glide-banner" role="status" aria-live="polite" data-testid="khmer-grand-hall-scroll-hint">
-            <span>{t("អូសចុះក្រោមដើម្បីដើរចូលសាល 3D", "Scroll down to walk through the 3D Hall")}</span>
+          <div
+            className="kgh-glide-banner"
+            role="status"
+            aria-live="polite"
+            data-testid="khmer-grand-hall-scroll-hint"
+          >
+            <span>
+              {t("អូសចុះក្រោមដើម្បីដើរចូលសាល 3D", "Scroll down to walk through the 3D Hall")}
+            </span>
             <ChevronDown size={16} className="kgh-scroll-chevron" aria-hidden="true" />
           </div>
         )}
 
-        {/* HTML Station Overlay Cards Synced to Guest Scroll Position */}
+        {/* Offscreen Real QRCode SVG Source for 3D KHQR Plaque Rasterization & Save QR */}
+        {canRun3D && activeGift && !activeGift.qrImage && (
+          <div ref={qrSourceRef} className="kgh-sr-qr-source" aria-hidden="true">
+            <QRCode
+              id={`kgh-stage-qr-${activeGift.id}`}
+              value={activeQrValue}
+              size={512}
+              level="M"
+              fgColor={HALL_SIGN_COLORS.qrFg}
+              bgColor={HALL_SIGN_COLORS.qrBg}
+            />
+          </div>
+        )}
+
+        {/* Compact Bottom Pill Controls (ZERO opaque cards covering the 3D easels/tables!) */}
         {phase === "tour" && activeStationIdx >= 0 && (
           <div
-            className={`kgh-station-overlay${stationVisible ? " is-visible" : ""}`}
+            className={`kgh-station-overlay${stationVisible ? " is-visible" : ""}${activeStationIdx === 4 ? " kgh-station-overlay--finale" : ""}`}
             data-testid={`khmer-grand-hall-station-${stationMeta[activeStationIdx]?.id}`}
             role="region"
             aria-live="polite"
           >
-            {/* Station 1: Program Easel */}
+            {/* Station 1: Program — Rendered directly on 3D Easel; subtle station pill only */}
             {activeStationIdx === 0 && (
-              <div className="kgh-station-card">
-                <div className="kgh-station-badge">
-                  <Calendar size={15} aria-hidden="true" />
-                  <span>{t("ស្ថានីយទី ១ · កម្មវិធីមង្គលការ", "Station 1 · Wedding Program")}</span>
-                </div>
-                <h2 className="kgh-station-title">{t("របៀបវារៈពិធី", "Ceremony Schedule")}</h2>
-                {activeSchedulePreview.length > 0 ? (
-                  <ul className="kgh-station-schedule-list">
-                    {activeSchedulePreview.map((item) => (
-                      <li key={item.id}>
-                        <span className="kgh-station-time">
-                          {formatNumerals(item.time || "", numerals)}
-                        </span>
-                        <span className="kgh-station-item-title">
-                          {(english ? item.titleEn || item.title : item.titleKm || item.title) || ""}
-                        </span>
+              <>
+                <div className="kgh-sr-only">
+                  <h2>{t("របៀបវារៈពិធី", "Wedding Program")}</h2>
+                  <ul>
+                    {scheduleItems.map((item, idx) => (
+                      <li key={item.id || idx}>
+                        {formatNumerals(item.time || "", numerals)}{" "}
+                        {(english ? item.titleEn || item.title : item.titleKm || item.title) || ""}
                       </li>
                     ))}
                   </ul>
-                ) : (
-                  <p className="kgh-station-empty">
-                    {formattedDate}
-                    {formattedTime ? ` · ${formattedTime}` : ""}
-                  </p>
-                )}
-              </div>
+                </div>
+                <div className="kgh-station-controls" data-testid="khmer-grand-hall-program-controls">
+                  <span className="kgh-stage-label-pill">
+                    {ActiveStationIcon && <ActiveStationIcon size={14} aria-hidden="true" />}
+                    <span>{t("ស្ថានីយទី ១ · កម្មវិធីមង្គលការ", "Station 1 · Wedding Program")}</span>
+                  </span>
+                </div>
+              </>
             )}
 
-            {/* Station 2: KHQR Gift Table */}
+            {/* Station 2: KHQR — Rendered directly on 3D Table Plaque; compact Bank + Save QR pills */}
             {activeStationIdx === 1 && (
-              <div className="kgh-station-card kgh-station-card--center">
-                <div className="kgh-station-badge">
-                  <Gift size={15} aria-hidden="true" />
-                  <span>{t("ស្ថានីយទី ២ · តុចំណងដៃ KHQR", "Station 2 · KHQR Gift Table")}</span>
+              <>
+                <div className="kgh-sr-only">
+                  <h2>{t("ចំណងដៃអបអរសាទរ", "Wedding Gift · KHQR")}</h2>
+                  {activeGift && (
+                    <p>
+                      {activeGift.bank} · {activeGift.account} · {activeGift.number}
+                    </p>
+                  )}
                 </div>
-                <h2 className="kgh-station-title">{t("ចំណងដៃអបអរសាទរ", "Wedding Gift · KHQR")}</h2>
-                {activeGift ? (
-                  <div className="kgh-station-khqr">
-                    <div className="kgh-station-qr-box">
-                      {activeGift.qrImage ? (
-                        <img src={activeGift.qrImage} alt={activeGift.bank || "KHQR"} />
-                      ) : (
-                        <QRCode
-                          value={activeGift.qrValue || activeGift.number || activeGift.account || "KHQR"}
-                          size={112}
-                          fgColor="currentColor"
-                          bgColor="transparent"
-                        />
-                      )}
-                    </div>
-                    <div className="kgh-station-khqr-meta">
-                      <strong>{activeGift.bank}</strong>
-                      <span>{activeGift.account}</span>
-                      {activeGift.number && <code>{activeGift.number}</code>}
-                    </div>
+                {activeGift && (
+                  <div className="kgh-station-controls" data-testid="khmer-grand-hall-khqr-controls">
+                    {giftAccounts.length > 1 &&
+                      giftAccounts.map((acct, idx) => {
+                        const shortBank = String(acct.bank || "KHQR").split("·")[0].trim();
+                        const label = acct.currency ? `${shortBank} · ${acct.currency}` : shortBank;
+                        return (
+                          <button
+                            key={acct.id || idx}
+                            type="button"
+                            className={`kgh-stage-pill${idx === safeGiftIdx ? " is-active" : ""}`}
+                            aria-pressed={idx === safeGiftIdx}
+                            onClick={() => setGiftSlideIdx(idx)}
+                            data-testid={`khmer-grand-hall-khqr-bank-${idx}`}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
+                    <button
+                      type="button"
+                      className="kgh-stage-pill kgh-stage-pill--accent"
+                      onClick={() => onSaveQr?.(activeGift)}
+                      data-testid="khmer-grand-hall-station-save-qr"
+                    >
+                      <Download size={14} aria-hidden="true" />
+                      <span>{t("រក្សាទុក QR", "Save QR")}</span>
+                    </button>
                   </div>
-                ) : (
-                  <p className="kgh-station-empty">
-                    {t("វត្តមានរបស់លោកអ្នកគឺជាចំណងដៃដ៏មានតម្លៃបំផុត។", "Your presence is the greatest gift of all.")}
-                  </p>
                 )}
-              </div>
+              </>
             )}
 
-            {/* Station 3: Gallery Easel */}
+            {/* Station 3: Gallery — Rendered directly on 3D Gold-Matted Easel; compact Prev/Counter/Next/Zoom pills */}
             {activeStationIdx === 2 && (
-              <div className="kgh-station-card kgh-station-card--center">
-                <div className="kgh-station-badge">
-                  <ImageIcon size={15} aria-hidden="true" />
-                  <span>{t("ស្ថានីយទី ៣ · ផ្ទាំងរូបភាពគូស្នេហ៍", "Station 3 · Portrait Gallery")}</span>
+              <>
+                <div className="kgh-sr-only">
+                  <h2>{t("ផ្ទាំងរូបភាពគូស្នេហ៍", "Portrait Gallery")}</h2>
+                  {activePhoto && <p>{activePhoto.caption || activePhoto.alt}</p>}
                 </div>
-                {activePhoto ? (
-                  <>
-                    <figure className="kgh-station-polaroid">
-                      <img src={activePhoto.thumbnail || activePhoto.src} alt={activePhoto.alt} />
-                      {activePhoto.caption && <figcaption>{activePhoto.caption}</figcaption>}
-                    </figure>
-                    {model.gallery.length > 1 && (
-                      <div className="kgh-station-mini-nav">
+                {galleryItems.length > 0 && (
+                  <div
+                    className="kgh-station-controls"
+                    data-testid="khmer-grand-hall-gallery-controls"
+                  >
+                    {galleryItems.length > 1 && (
+                      <>
                         <button
                           type="button"
-                          className="kgh-mini-pill"
-                          onClick={() => setGallerySlideIdx((i) => (i - 1 + model.gallery.length) % model.gallery.length)}
+                          className="kgh-stage-pill"
+                          onClick={() =>
+                            setGallerySlideIdx(
+                              (i) => (i - 1 + galleryItems.length) % galleryItems.length
+                            )
+                          }
+                          data-testid="khmer-grand-hall-gallery-prev"
                         >
-                          {t("រូបមុន", "Prev")}
+                          <ChevronLeft size={14} aria-hidden="true" />
+                          <span>{t("រូបមុន", "Prev")}</span>
                         </button>
-                        <span>
-                          {gallerySlideIdx + 1} / {model.gallery.length}
+                        <span
+                          className="kgh-stage-counter"
+                          data-testid="khmer-grand-hall-gallery-counter"
+                        >
+                          {safeGalleryIdx + 1} / {galleryItems.length}
                         </span>
                         <button
                           type="button"
-                          className="kgh-mini-pill"
-                          onClick={() => setGallerySlideIdx((i) => (i + 1) % model.gallery.length)}
+                          className="kgh-stage-pill"
+                          onClick={() => setGallerySlideIdx((i) => (i + 1) % galleryItems.length)}
+                          data-testid="khmer-grand-hall-gallery-next"
                         >
-                          {t("រូបបន្ទាប់", "Next")}
+                          <span>{t("រូបបន្ទាប់", "Next")}</span>
+                          <ChevronRight size={14} aria-hidden="true" />
                         </button>
-                      </div>
+                      </>
                     )}
-                  </>
-                ) : (
-                  <p className="kgh-station-empty">
-                    {model.groomName} &amp; {model.brideName}
-                  </p>
+                    <button
+                      type="button"
+                      className="kgh-stage-pill kgh-stage-pill--accent"
+                      onClick={() => onSelectGalleryImage?.(safeGalleryIdx)}
+                      data-testid="khmer-grand-hall-gallery-zoom"
+                    >
+                      <Maximize2 size={14} aria-hidden="true" />
+                      <span>{t("ពង្រីក", "Zoom")}</span>
+                    </button>
+                  </div>
                 )}
-              </div>
+              </>
             )}
 
-            {/* Station 4: Wishes Monitor */}
+            {/* Station 4: Wishes — Rendered directly on 3D Landscape Monitor; compact Prev/Counter/Next pills */}
             {activeStationIdx === 3 && (
-              <div className="kgh-station-card">
-                <div className="kgh-station-badge">
-                  <MessageSquareHeart size={15} aria-hidden="true" />
-                  <span>{t("ស្ថានីយទី ៤ · ផ្ទាំងពាក្យជូនពរ", "Station 4 · Guestbook Wishes")}</span>
+              <>
+                <div className="kgh-sr-only">
+                  <h2>{t("ពាក្យជូនពរពីភ្ញៀវកិត្តិយស", "Warmest Blessings")}</h2>
+                  {activeWish && (
+                    <p>
+                      {activeWish.message} — {activeWish.guestName || activeWish.author}
+                    </p>
+                  )}
                 </div>
-                <h2 className="kgh-station-title">{t("ពាក្យជូនពរពីភ្ញៀវកិត្តិយស", "Warmest Blessings")}</h2>
-                {activeWish ? (
-                  <>
-                    <blockquote className="kgh-station-wish">
-                      <p>“{activeWish.message}”</p>
-                      <footer>— {activeWish.guestName}</footer>
-                    </blockquote>
-                    {displayedWishes.length > 1 && (
-                      <div className="kgh-station-mini-nav">
-                        <button
-                          type="button"
-                          className="kgh-mini-pill"
-                          onClick={() => setWishSlideIdx((i) => (i - 1 + displayedWishes.length) % displayedWishes.length)}
-                        >
-                          {t("សារមុន", "Prev")}
-                        </button>
-                        <span>
-                          {wishSlideIdx + 1} / {displayedWishes.length}
-                        </span>
-                        <button
-                          type="button"
-                          className="kgh-mini-pill"
-                          onClick={() => setWishSlideIdx((i) => (i + 1) % displayedWishes.length)}
-                        >
-                          {t("សារបន្ទាប់", "Next")}
-                        </button>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <p className="kgh-station-empty">
-                    {t("សូមផ្ញើពាក្យជូនពរដល់គូស្វាមីភរិយាថ្មីក្នុងទំព័រធៀប។", "Leave your heartfelt blessing inside the invitation.")}
-                  </p>
+                {wishesList.length > 1 && (
+                  <div className="kgh-station-controls" data-testid="khmer-grand-hall-wish-controls">
+                    <button
+                      type="button"
+                      className="kgh-stage-pill"
+                      onClick={() =>
+                        setWishSlideIdx((i) => (i - 1 + wishesList.length) % wishesList.length)
+                      }
+                      data-testid="khmer-grand-hall-wish-prev"
+                    >
+                      <ChevronLeft size={14} aria-hidden="true" />
+                      <span>{t("សារមុន", "Prev")}</span>
+                    </button>
+                    <span className="kgh-stage-counter" data-testid="khmer-grand-hall-wish-counter">
+                      {safeWishIdx + 1} / {wishesList.length}
+                    </span>
+                    <button
+                      type="button"
+                      className="kgh-stage-pill"
+                      onClick={() => setWishSlideIdx((i) => (i + 1) % wishesList.length)}
+                      data-testid="khmer-grand-hall-wish-next"
+                    >
+                      <span>{t("សារបន្ទាប់", "Next")}</span>
+                      <ChevronRight size={14} aria-hidden="true" />
+                    </button>
+                  </div>
                 )}
-              </div>
+              </>
             )}
 
-            {/* Station 5: Stage Backdrop Finale */}
+            {/* Station 5: Grand Stage Finale — Glowing Antique-Gold Couple Names Centered Over Velvet Arch */}
             {activeStationIdx === 4 && (
-              <div className="kgh-station-card kgh-station-card--stage">
-                <div className="kgh-station-badge">
-                  <Heart size={15} aria-hidden="true" />
-                  <span>{t("ឆាកមង្គលអាពាហ៍ពិពាហ៍", "Grand Wedding Stage")}</span>
+              <div className="kgh-finale-banner" data-testid="khmer-grand-hall-finale-banner">
+                <div className="kgh-finale-scrim" aria-hidden="true" />
+                <div className="kgh-finale-center">
+                  <p className="kgh-finale-kicker">
+                    <Heart size={14} aria-hidden="true" />
+                    <span>{t("ឆាកមង្គលអាពាហ៍ពិពាហ៍", "Grand Wedding Stage")}</span>
+                  </p>
+                  <h2 className="kgh-finale-names">
+                    <span className="kgh-finale-name-part">{model.groomName}</span>
+                    <span className="kgh-finale-amp" aria-hidden="true">
+                      &amp;
+                    </span>
+                    <span className="kgh-finale-name-part">{model.brideName}</span>
+                  </h2>
+                  {(formattedDate || model.venueName) && (
+                    <p className="kgh-finale-meta">
+                      {[formattedDate, formattedTime].filter(Boolean).join(" · ")}
+                      {model.venueName && (
+                        <>
+                          {(formattedDate || formattedTime) && (
+                            <span className="kgh-finale-meta-sep"> · </span>
+                          )}
+                          <span>{model.venueName}</span>
+                        </>
+                      )}
+                    </p>
+                  )}
                 </div>
-                <h2 className="kgh-station-stage-names">
-                  <span>{model.groomName}</span>
-                  <span className="kgh-gate-amp" aria-hidden="true">&amp;</span>
-                  <span>{model.brideName}</span>
-                </h2>
-                <p className="kgh-station-stage-date">
-                  {formattedDate}
-                  {formattedTime ? ` · ${formattedTime}` : ""}
-                </p>
-                {model.venueName && <p className="kgh-station-stage-venue">{model.venueName}</p>}
-                <button
-                  type="button"
-                  className="kgh-open-btn kgh-open-btn--compact"
-                  onClick={() => onScrollToFlatPages?.()}
-                  data-testid="khmer-grand-hall-enter-btn"
-                >
-                  <span>{t("ចូលទស្សនាធៀបពេញ", "Enter Full Invitation")}</span>
-                  <ChevronRight size={16} aria-hidden="true" />
-                </button>
+                <div className="kgh-finale-cta">
+                  <button
+                    type="button"
+                    className="kgh-open-btn kgh-open-btn--compact"
+                    onClick={() => onScrollToFlatPages?.()}
+                    data-testid="khmer-grand-hall-enter-btn"
+                  >
+                    <span>{t("ចូលទស្សនាធៀបពេញ", "Enter Full Invitation")}</span>
+                    <ChevronRight size={16} aria-hidden="true" />
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -786,7 +1073,11 @@ export default function GrandHall3DStage({
         {/* Always-visible Bottom Station Dots & Next Button */}
         {phase !== "gate" && phase !== "fading" && (
           <div className="kgh-tour-dock" data-testid="khmer-grand-hall-tour-dock">
-            <div className="kgh-station-dots" role="tablist" aria-label={t("ស្ថានីយក្នុងសាល 3D", "3D Hall Stations")}>
+            <div
+              className="kgh-station-dots"
+              role="tablist"
+              aria-label={t("ស្ថានីយក្នុងសាល 3D", "3D Hall Stations")}
+            >
               {stationMeta.map((st, idx) => (
                 <button
                   key={st.id}
@@ -835,6 +1126,9 @@ GrandHall3DStage.propTypes = {
   onGateOpened: PropTypes.func,
   onSkipToFlatPages: PropTypes.func,
   onScrollToFlatPages: PropTypes.func,
+  onSelectGalleryImage: PropTypes.func,
+  onSaveQr: PropTypes.func,
+  webglSupported: PropTypes.bool,
   forceWebGLFallback: PropTypes.bool,
   replaySignal: PropTypes.number,
 };
