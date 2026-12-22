@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000" role="img" aria-label="The Sandstone Naga Causeway">
+  <defs>
+    <linearGradient id="g3Sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#222044"/>
+      <stop offset="36%" stop-color="#9A4E5D"/>
+      <stop offset="60%" stop-color="#E8875A"/>
+      <stop offset="76%" stop-color="#FAD48B"/>
+      <stop offset="100%" stop-color="#3E2A1E"/>
+    </linearGradient>
+    <linearGradient id="g3Stone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C49664"/>
+      <stop offset="55%" stop-color="#8A5A2B"/>
+      <stop offset="100%" stop-color="#4A2E1A"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#g3Sky)"/>
+  <circle cx="400" cy="520" r="88" fill="#FFF7DA" opacity="0.9"/>
+  <!-- Entrance Gopura Gate Silhouette -->
+  <g fill="#4A2F1F">
+    <rect x="200" y="510" width="400" height="120"/>
+    <rect x="330" y="535" width="140" height="95" fill="#F8C87A" opacity="0.72"/>
+    <polygon points="245,512 400,368 555,512"/>
+    <polygon points="350,382 400,295 450,382"/>
+  </g>
+  <!-- Water Flanking Causeway -->
+  <rect x="0" y="630" width="800" height="370" fill="#4C353C"/>
+  <!-- Sandstone Causeway Deck -->
+  <polygon points="315,630 485,630 695,1000 105,1000" fill="url(#g3Stone)"/>
+  <g stroke="#5C3B22" stroke-width="2" opacity="0.55">
+    <line x1="278" y1="695" x2="522" y2="695"/>
+    <line x1="234" y1="772" x2="566" y2="772"/>
+    <line x1="184" y1="860" x2="616" y2="860"/>
+    <line x1="130" y1="955" x2="670" y2="955"/>
+  </g>
+  <!-- Twin Sculpted Naga Balustrade Silhouettes -->
+  <g fill="#3E2618" stroke="#E0B45A" stroke-width="2">
+    <path d="M135,960 Q145,840 165,765 C115,758 100,695 142,664 C162,648 192,658 202,692 C214,724 202,756 184,772 L245,960 Z"/>
+    <path d="M665,960 Q655,840 635,765 C685,758 700,695 658,664 C638,648 608,658 598,692 C586,724 598,756 616,772 L555,960 Z"/>
+  </g>
+  <rect x="28" y="28" width="744" height="944" rx="20" fill="none" stroke="#D8AE52" stroke-width="3" opacity="0.72"/>
+</svg>

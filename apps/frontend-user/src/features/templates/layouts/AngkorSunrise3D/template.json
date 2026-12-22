@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "slug": "angkor-sunrise-3d",
+  "code": "ANGKOR_SUNRISE_3D",
+  "name": "Angkor Sunrise 3D / អង្គរពេលព្រឹក ៣ឌី",
+  "version": "1.0.0",
+  "category": "WEDDING",
+  "motionTier": "Cinematic",
+  "cover": {
+    "type": "image",
+    "src": "/templates/angkor-sunrise-3d/cover-preview.svg",
+    "poster": "/templates/angkor-sunrise-3d/cover-preview.svg",
+    "autoplay": true,
+    "loop": true,
+    "muted": true,
+    "objectFit": "cover"
+  },
+  "tokens": {
+    "--tpl-primary": "#B8860B",
+    "--tpl-secondary": "#8A5A2B",
+    "--tpl-bg": "#FFF8EC",
+    "--tpl-surface": "#FFFFFF",
+    "--tpl-surface-elevated": "#FFFDF9",
+    "--tpl-border": "rgba(184, 134, 11, 0.32)",
+    "--tpl-text": "#33241A",
+    "--tpl-text-primary": "#33241A",
+    "--tpl-text-secondary": "#5C4433",
+    "--tpl-muted": "#8A7460",
+    "--tpl-text-muted": "#8A7460",
+    "--tpl-accent": "#E8875A"
+  },
+  "assetSlots": {
+    "--asset-hero": "url('/templates/angkor-sunrise-3d/cover-preview.svg')",
+    "--asset-frame": "url('/templates/angkor-sunrise-3d/temple-silhouette.svg')",
+    "--asset-ornament": "none",
+    "--asset-hero-ratio": "9 / 16"
+  },
+  "sections": [
+    "hero",
+    "invitation",
+    "countdown",
+    "schedule",
+    "story",
+    "gallery",
+    "map",
+    "rsvp",
+    "gift",
+    "wishes",
+    "closing"
+  ],
+  "editable": {
+    "coverBackground": true,
+    "heroPhoto": true,
+    "gallery": true,
+    "music": true,
+    "colors": ["primary", "secondary", "background"]
+  },
+  "modelCredits": {
+    "asset": "/models/angkor-wat.glb",
+    "title": "Angkor Wat Temple 3D Model",
+    "source": "https://mint.gg/free-3d-models/download/angkor-wat-temple.glb",
+    "license": "CC0 1.0 Universal (Public Domain)"
+  }
+}

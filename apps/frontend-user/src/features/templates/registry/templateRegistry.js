@@ -20,12 +20,15 @@ const KhmerFloralGoldLayout = lazy(() => import('../layouts/KhmerFloralGold/Khme
 const GoldenResidenceLayout = lazy(() => import("../layouts/GoldenResidence/GoldenResidenceLayout"));
 const EngagementEleganceLayout = lazy(() => import('../layouts/EngagementElegance/EngagementEleganceLayout'));
 const KhmerGrandHall3DLayout = lazy(() => import("../layouts/KhmerGrandHall3D/KhmerGrandHall3DLayout"));
+const AngkorSunrise3DLayout = lazy(() => import("../layouts/AngkorSunrise3D/AngkorSunrise3DLayout"));
 
 /**
  * 1 Template = 1 Dedicated UI Component Registry
  * Maps template slugs, IDs, and codes to their bespoke UI layout components.
  */
 export const templateRegistry = {
+  "angkor-sunrise-3d": AngkorSunrise3DLayout,
+  "ANGKOR_SUNRISE_3D": AngkorSunrise3DLayout,
   "khmer-grand-hall-3d": KhmerGrandHall3DLayout,
   "KHMER_GRAND_HALL_3D": KhmerGrandHall3DLayout,
   'engagement-elegance': EngagementEleganceLayout,

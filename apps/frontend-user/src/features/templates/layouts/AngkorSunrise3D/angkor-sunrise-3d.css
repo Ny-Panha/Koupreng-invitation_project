@@ -1,0 +1,2609 @@
+/* ============================================================================
+ * Angkor Sunrise 3D — Scoped Design Tokens & Editorial Styles
+ * Palette:
+ *   Primary (Antique Gold):     #B8860B
+ *   Secondary (Sandstone):      #8A5A2B
+ *   Background (Dawn Cream):    #FFF8EC
+ *   Surface:                    #FFFFFF
+ *   Text (Sandstone Espresso):  #33241A
+ *   Muted:                      #8A7460
+ *   Accent (Sunrise Coral):     #E8875A
+ * Fonts (all locally loaded via studio-fonts.css / core-fonts.css):
+ *   Khmer heading: Moul · Khmer body: Kantumruy Pro · Latin display: Cinzel
+ * ============================================================================ */
+
+.tpl-angkor-sunrise-3d {
+  /* Canonical template palette tokens */
+  --tpl-primary: #b8860b;
+  --tpl-secondary: #8a5a2b;
+  --tpl-bg: #fff8ec;
+  --tpl-surface: #ffffff;
+  --tpl-surface-elevated: #fffdf8;
+  --tpl-text: #33241a;
+  --tpl-text-primary: var(--tpl-text);
+  --tpl-text-secondary: #563f2e;
+  --tpl-muted: #8a7460;
+  --tpl-text-muted: var(--tpl-muted);
+  --tpl-accent: #e8875a;
+  --tpl-border: color-mix(in srgb, var(--tpl-primary) 34%, transparent);
+
+  /* Shared Koupreng component token bridges */
+  --kp-accent: var(--tpl-primary);
+  --kp-heading: var(--tpl-secondary);
+  --kp-highlight-bg: var(--tpl-secondary);
+  --kp-highlight-text: #fff8ec;
+  --kfg-gold: var(--tpl-secondary);
+  --kfg-paper: var(--tpl-bg);
+
+  /* Derived Angkor dawn tones (react automatically to editable token overrides) */
+  --asr-dawn-indigo: #1a1a38;
+  --asr-dawn-plum: #3b2434;
+  --asr-sandstone-deep: color-mix(in srgb, var(--tpl-secondary) 72%, #1d120b);
+  --asr-gold-ink: color-mix(in srgb, var(--tpl-primary) 62%, var(--tpl-text));
+  --asr-gold-soft: color-mix(in srgb, var(--tpl-primary) 16%, transparent);
+  --asr-gold-bright: color-mix(in srgb, var(--tpl-primary) 52%, #fff5d6);
+  --asr-coral-soft: color-mix(in srgb, var(--tpl-accent) 18%, transparent);
+  --asr-coral-glow: color-mix(in srgb, var(--tpl-accent) 68%, #ffd7b5);
+  --asr-cream-on-dark: #fff8ec;
+  --asr-dark-glass: rgba(34, 22, 22, 0.8);
+  --asr-dark-glass-strong: rgba(28, 18, 22, 0.9);
+  --asr-shadow-card: 0 18px 44px -20px rgba(51, 36, 26, 0.16);
+  --asr-shadow-gold: 0 12px 30px -10px color-mix(in srgb, var(--tpl-primary) 42%, transparent);
+
+  /* Typography */
+  --asr-font-heading: "Moul", "Cinzel", Georgia, serif;
+  --asr-font-body: "Kantumruy Pro", system-ui, -apple-system, sans-serif;
+  --asr-font-latin: "Cinzel", Georgia, serif;
+  --tpl-heading-font: var(--asr-font-heading);
+
+  /* Asset slots */
+  --asset-hero: url("/templates/angkor-sunrise-3d/cover-preview.svg");
+  --asset-frame: url("/templates/angkor-sunrise-3d/temple-silhouette.svg");
+  --asset-ornament: none;
+
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  background-color: var(--tpl-bg);
+  color: var(--tpl-text);
+  font-family: var(--asr-font-body);
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+  box-sizing: border-box;
+}
+
+.tpl-angkor-sunrise-3d *,
+.tpl-angkor-sunrise-3d *::before,
+.tpl-angkor-sunrise-3d *::after {
+  box-sizing: border-box;
+}
+
+/* ── 3D Stage Track, Sticky Shell & WebGL-Off Dawn Fallback ─────────────────── */
+
+.tpl-angkor-sunrise-3d .asr-scroll-track {
+  position: relative;
+  width: 100%;
+  touch-action: pan-y;
+}
+
+.tpl-angkor-sunrise-3d .asr-scroll-track.is-scrollable {
+  height: 460vh;
+  height: 460svh;
+}
+
+.tpl-angkor-sunrise-3d .asr-scroll-track.is-fallback {
+  height: auto;
+}
+
+.tpl-angkor-sunrise-3d .asr-stage-shell {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    var(--asr-dawn-indigo) 0%,
+    var(--asr-dawn-plum) 34%,
+    color-mix(in srgb, var(--tpl-accent) 78%, var(--asr-dawn-plum)) 68%,
+    var(--tpl-primary) 100%
+  );
+  color: var(--asr-cream-on-dark);
+  transform: translateZ(0);
+}
+
+.tpl-angkor-sunrise-3d .asr-scroll-track.is-scrollable .asr-stage-shell {
+  position: sticky;
+  top: 0;
+  will-change: transform;
+}
+
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-fallback.is-open {
+  height: auto;
+  min-height: min(86svh, 660px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 66px 16px 36px;
+}
+
+.tpl-angkor-sunrise-3d.is-preview .asr-stage-shell {
+  height: 100%;
+  min-height: 640px;
+}
+
+.tpl-angkor-sunrise-3d .asr-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+  transform: translateZ(0);
+}
+
+.tpl-angkor-sunrise-3d .asr-fallback-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 50% 62%,
+      color-mix(in srgb, var(--tpl-accent) 55%, #ffe3b8) 0%,
+      color-mix(in srgb, var(--tpl-primary) 42%, transparent) 38%,
+      transparent 72%
+    ),
+    linear-gradient(
+      180deg,
+      var(--asr-dawn-indigo) 0%,
+      var(--asr-dawn-plum) 36%,
+      color-mix(in srgb, var(--tpl-accent) 76%, #6a2f32) 70%,
+      color-mix(in srgb, var(--tpl-secondary) 85%, #2b1810) 100%
+    );
+}
+
+.tpl-angkor-sunrise-3d .asr-fallback-silhouette {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 62%;
+  object-fit: cover;
+  object-position: center bottom;
+  opacity: 0.9;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Always-Visible Top Controls (Music & Skip) */
+.tpl-angkor-sunrise-3d .asr-stage-topbar {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 14px;
+  right: 14px;
+  z-index: 32;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.tpl-angkor-sunrise-3d .asr-stage-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tpl-angkor-sunrise-3d .asr-control-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--asr-gold-bright) 52%, transparent);
+  background: rgba(28, 18, 22, 0.72);
+  backdrop-filter: blur(8px);
+  color: var(--asr-cream-on-dark);
+  font-family: var(--asr-font-body);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.tpl-angkor-sunrise-3d .asr-control-pill:hover,
+.tpl-angkor-sunrise-3d .asr-control-pill:focus-visible {
+  background: rgba(46, 28, 24, 0.92);
+  border-color: var(--asr-gold-bright);
+  outline: none;
+}
+
+.tpl-angkor-sunrise-3d .asr-control-pill--skip {
+  border-color: color-mix(in srgb, var(--tpl-accent) 72%, var(--asr-gold-bright));
+  color: var(--asr-gold-bright);
+}
+
+/* ── Cover Gate Overlay & Framed CoverBackground Card ─────────────────────── */
+
+.tpl-angkor-sunrise-3d .asr-gate-overlay {
+  position: relative;
+  z-index: 22;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(58px, calc(env(safe-area-inset-top) + 46px)) 16px max(20px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 18, 36, 0.26) 0%,
+    rgba(28, 18, 22, 0.34) 55%,
+    rgba(36, 22, 16, 0.56) 100%
+  );
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-card {
+  position: relative;
+  width: min(100%, 408px);
+  border-radius: 22px;
+  border: 1.5px solid color-mix(in srgb, var(--asr-gold-bright) 72%, var(--tpl-primary));
+  background: linear-gradient(
+    180deg,
+    rgba(38, 24, 24, 0.84) 0%,
+    rgba(28, 18, 22, 0.92) 100%
+  );
+  backdrop-filter: blur(10px);
+  text-align: center;
+  overflow: hidden;
+  box-shadow:
+    0 24px 60px rgba(18, 10, 14, 0.52),
+    inset 0 0 0 1px color-mix(in srgb, var(--tpl-accent) 26%, transparent);
+}
+
+.tpl-angkor-sunrise-3d .asr-corner {
+  position: absolute;
+  z-index: 6;
+  width: 32px;
+  height: 32px;
+  color: var(--asr-gold-bright);
+  pointer-events: none;
+}
+
+.tpl-angkor-sunrise-3d .asr-corner--tl { top: 8px; left: 8px; }
+.tpl-angkor-sunrise-3d .asr-corner--tr { top: 8px; right: 8px; transform: scaleX(-1); }
+.tpl-angkor-sunrise-3d .asr-corner--bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+.tpl-angkor-sunrise-3d .asr-corner--br { bottom: 8px; right: 8px; transform: scale(-1, -1); }
+
+.tpl-angkor-sunrise-3d .asr-gate-photo-frame {
+  position: relative;
+  width: 100%;
+  height: clamp(148px, 23svh, 210px);
+  overflow: hidden;
+  border-bottom: 1px solid color-mix(in srgb, var(--asr-gold-bright) 34%, transparent);
+  background: var(--asr-sandstone-deep);
+}
+
+.tpl-angkor-sunrise-3d .asr-cover-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-photo-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(26, 20, 36, 0.14) 0%,
+    rgba(36, 22, 22, 0.08) 50%,
+    rgba(32, 20, 20, 0.78) 100%
+  );
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-body {
+  position: relative;
+  z-index: 4;
+  padding: 14px 18px 22px;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-crest {
+  width: 144px;
+  height: 28px;
+  color: var(--asr-gold-bright);
+  margin: 0 auto 4px;
+  display: block;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-kicker {
+  margin: 0 0 2px;
+  font-family: var(--asr-font-heading);
+  font-size: clamp(0.92rem, 3.5vw, 1.08rem);
+  line-height: 1.85;
+  color: var(--asr-gold-bright);
+  padding-block: 2px;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-subtitle {
+  margin: 0 0 8px;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  letter-spacing: 0.03em;
+  color: color-mix(in srgb, var(--asr-cream-on-dark) 86%, transparent);
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-names {
+  margin: 0 0 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--asr-font-heading);
+  font-size: clamp(1.26rem, 5.2vw, 1.78rem);
+  font-weight: 400;
+  line-height: 1.8;
+  color: var(--asr-cream-on-dark);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  padding-block: 4px;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-name-line {
+  display: block;
+  max-width: 100%;
+  padding-inline: 4px;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-amp {
+  font-family: var(--asr-font-latin);
+  font-size: 0.8em;
+  line-height: 1.25;
+  color: var(--asr-coral-glow);
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-date {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--asr-gold-bright);
+  overflow-wrap: anywhere;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-guest {
+  margin: 0 0 14px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--asr-gold-bright) 32%, transparent);
+  background: rgba(255, 248, 236, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-guest-label {
+  font-size: 0.76rem;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--asr-cream-on-dark) 78%, transparent);
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-guest strong {
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: var(--asr-cream-on-dark);
+  overflow-wrap: anywhere;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-crest {
+  animation: asr-gate-rise 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-kicker {
+  animation: asr-gate-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-subtitle {
+  animation: asr-gate-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-names {
+  animation: asr-gate-rise 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-date {
+  animation: asr-gate-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-guest {
+  animation: asr-gate-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.48s both;
+}
+
+.tpl-angkor-sunrise-3d .asr-open-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 188px;
+  min-height: 46px;
+  padding: 11px 24px;
+  border-radius: 999px;
+  border: 1.5px solid var(--asr-gold-bright);
+  background: linear-gradient(135deg, var(--tpl-primary) 0%, var(--tpl-accent) 100%);
+  color: #24140d;
+  font-family: var(--asr-font-body);
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.55;
+  cursor: pointer;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--tpl-accent) 55%, transparent), var(--asr-shadow-gold);
+  animation:
+    asr-gate-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.56s both,
+    asr-dawn-pulse 2.4s ease-in-out 1.18s infinite;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.tpl-angkor-sunrise-3d .asr-open-btn:hover,
+.tpl-angkor-sunrise-3d .asr-open-btn:focus-visible {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  animation-play-state: paused;
+  outline: 2px solid var(--asr-gold-bright);
+  outline-offset: 2px;
+}
+
+.tpl-angkor-sunrise-3d .asr-open-btn--compact {
+  margin-top: 12px;
+  min-width: 170px;
+  min-height: 42px;
+  padding: 9px 20px;
+  font-size: 0.88rem;
+  animation: none;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-load-status {
+  margin: 12px auto 0;
+  width: min(100%, 248px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-load-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--asr-gold-bright) 92%, var(--asr-cream-on-dark));
+  letter-spacing: 0.01em;
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-load-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--asr-cream-on-dark) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--asr-gold-bright) 28%, transparent);
+}
+
+.tpl-angkor-sunrise-3d .asr-gate-load-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--tpl-primary) 0%, var(--tpl-accent) 60%, var(--asr-gold-bright) 100%);
+  transition: width 0.22s ease-out;
+}
+
+@keyframes asr-gate-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes asr-dawn-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 0 color-mix(in srgb, var(--tpl-accent) 56%, transparent),
+      0 10px 26px -8px rgba(24, 12, 10, 0.45);
+  }
+  50% {
+    transform: scale(1.032);
+    box-shadow:
+      0 0 0 12px color-mix(in srgb, var(--tpl-accent) 0%, transparent),
+      0 14px 34px -6px color-mix(in srgb, var(--asr-gold-bright) 36%, rgba(24, 12, 10, 0.5));
+  }
+}
+
+/* ── WebGL-Off / Reduced-Motion Dawn Hero Card ────────────────────────────── */
+
+.tpl-angkor-sunrise-3d .asr-fallback-hero-wrap {
+  position: relative;
+  z-index: 12;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tpl-angkor-sunrise-3d .asr-fallback-hero-card {
+  width: min(100%, 420px);
+  padding: 20px 18px 24px;
+  border-radius: 22px;
+  border: 1.5px solid color-mix(in srgb, var(--asr-gold-bright) 64%, var(--tpl-primary));
+  background: rgba(34, 22, 22, 0.82);
+  backdrop-filter: blur(10px);
+  text-align: center;
+  box-shadow: 0 22px 52px rgba(18, 10, 14, 0.44);
+}
+
+.tpl-angkor-sunrise-3d .asr-fallback-cover-thumb {
+  position: relative;
+  width: 100%;
+  height: 172px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--asr-gold-bright) 38%, transparent);
+}
+
+.tpl-angkor-sunrise-3d .asr-fallback-venue {
+  margin: 0 0 8px;
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--asr-cream-on-dark) 86%, transparent);
+  overflow-wrap: anywhere;
+}
+
+/* ── Scroll Prompt, Station Overlay Cards & Tour Dock ─────────────────────── */
+
+.tpl-angkor-sunrise-3d .asr-scroll-hint {
+  position: absolute;
+  bottom: 88px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 24;
+  width: max-content;
+  max-width: calc(100% - 28px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--asr-gold-bright) 52%, transparent);
+  background: var(--asr-dark-glass);
+  backdrop-filter: blur(8px);
+  color: var(--asr-gold-bright);
+  font-size: 0.84rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.tpl-angkor-sunrise-3d .asr-scroll-chevron {
+  flex-shrink: 0;
+  color: var(--asr-coral-glow);
+  animation: asr-bob 1.6s ease-in-out infinite;
+}
+
+@keyframes asr-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+
+/* Screen-Reader Summaries & Offscreen QRCode SVG Mount (never visible as HTML cards) */
+.tpl-angkor-sunrise-3d .asr-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tpl-angkor-sunrise-3d .asr-sr-qr-source {
+  position: fixed;
+  top: -2000px;
+  left: -2000px;
+  width: 512px;
+  height: 512px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tpl-angkor-sunrise-3d .asr-station-overlay {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 78px;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.36s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.tpl-angkor-sunrise-3d .asr-station-overlay.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.tpl-angkor-sunrise-3d .asr-station-overlay--finale {
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  justify-content: space-between;
+  padding: max(64px, calc(env(safe-area-inset-top) + 52px)) 16px max(78px, calc(env(safe-area-inset-bottom) + 70px));
+  background: radial-gradient(
+    ellipse 74% 38% at 50% 48%,
+    rgba(24, 14, 18, 0.56) 0%,
+    rgba(24, 14, 18, 0.24) 55%,
+    rgba(24, 14, 18, 0) 100%
+  );
+}
+
+/* Slim Compact Pill Tray Below 3D Signs (Stations 2, 3, 4 ONLY — zero card box!) */
+.tpl-angkor-sunrise-3d .asr-station-controls {
+  pointer-events: auto;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  max-width: min(100%, 440px);
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--asr-gold-bright) 48%, transparent);
+  background: var(--asr-dark-glass-strong);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 28px rgba(18, 10, 14, 0.42);
+}
+
+.tpl-angkor-sunrise-3d .asr-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--asr-gold-bright) 42%, transparent);
+  background: rgba(255, 248, 236, 0.1);
+  color: var(--asr-cream-on-dark);
+  font-family: var(--asr-font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.tpl-angkor-sunrise-3d .asr-stage-pill:hover,
+.tpl-angkor-sunrise-3d .asr-stage-pill:focus-visible {
+  border-color: var(--asr-gold-bright);
+  background: rgba(255, 248, 236, 0.2);
+  outline: none;
+}
+
+.tpl-angkor-sunrise-3d .asr-stage-pill.is-active {
+  border-color: var(--asr-gold-bright);
+  background: color-mix(in srgb, var(--tpl-primary) 42%, rgba(34, 22, 22, 0.85));
+  color: var(--asr-gold-bright);
+}
+
+.tpl-angkor-sunrise-3d .asr-stage-pill--accent {
+  border-color: var(--asr-gold-bright);
+  background: linear-gradient(135deg, var(--tpl-primary), var(--tpl-accent));
+  color: #24140d;
+}
+
+.tpl-angkor-sunrise-3d .asr-stage-pill--accent:hover,
+.tpl-angkor-sunrise-3d .asr-stage-pill--accent:focus-visible {
+  filter: brightness(1.06);
+  background: linear-gradient(135deg, var(--tpl-primary), var(--tpl-accent));
+}
+
+.tpl-angkor-sunrise-3d .asr-stage-counter {
+  padding: 0 5px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--asr-gold-bright);
+  white-space: nowrap;
+}
+
+/* Station 5 Finale: Large Glowing Golden Couple Names Centered Over Angkor Wat Temple */
+.tpl-angkor-sunrise-3d .asr-finale-banner {
+  pointer-events: auto;
+  width: min(100%, 860px);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  padding: 0 8px;
+}
+
+.tpl-angkor-sunrise-3d .asr-finale-center {
+  margin-block: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.tpl-angkor-sunrise-3d .asr-finale-kicker {
+  margin: 0;
+  font-size: clamp(0.84rem, 2.6vw, 1.02rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+  color: var(--asr-gold-bright);
+  text-shadow:
+    0 2px 10px rgba(18, 10, 12, 0.92),
+    0 0 18px color-mix(in srgb, var(--tpl-primary) 72%, transparent);
+}
+
+.tpl-angkor-sunrise-3d .asr-finale-names {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  column-gap: clamp(10px, 2vw, 20px);
+  row-gap: 4px;
+  font-family: var(--asr-font-heading);
+  font-size: clamp(1.9rem, 7.6vw, 4.1rem);
+  font-weight: 400;
+  line-height: 1.56;
+  color: color-mix(in srgb, var(--asr-gold-bright) 58%, #ffffff);
+  text-shadow:
+    0 0 22px color-mix(in srgb, var(--tpl-primary) 88%, transparent),
+    0 0 46px color-mix(in srgb, var(--tpl-accent) 62%, transparent),
+    0 4px 18px rgba(18, 10, 12, 0.95),
+    0 1px 3px rgba(18, 10, 12, 0.96);
+  overflow-wrap: anywhere;
+  padding-block: 6px;
+}
+
+.tpl-angkor-sunrise-3d .asr-finale-name-part {
+  display: inline-block;
+  max-width: 100%;
+  padding-inline: 2px;
+}
+
+.tpl-angkor-sunrise-3d .asr-finale-amp {
+  font-family: var(--asr-font-latin);
+  font-size: 0.72em;
+  line-height: 1.2;
+  color: var(--asr-coral-glow);
+  text-shadow:
+    0 0 18px color-mix(in srgb, var(--tpl-accent) 85%, transparent),
+    0 3px 12px rgba(18, 10, 12, 0.92);
+}
+
+.tpl-angkor-sunrise-3d .asr-finale-meta {
+  margin: 4px 0 0;
+  font-size: clamp(0.88rem, 2.7vw, 1.08rem);
+  font-weight: 600;
+  line-height: 1.65;
+  color: var(--asr-cream-on-dark);
+  text-shadow:
+    0 2px 12px rgba(18, 10, 12, 0.95),
+    0 0 14px color-mix(in srgb, var(--tpl-primary) 46%, transparent);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(26, 16, 18, 0.34);
+  border: 1px solid color-mix(in srgb, var(--asr-gold-bright) 32%, transparent);
+  backdrop-filter: blur(4px);
+  overflow-wrap: anywhere;
+  max-width: min(100%, 560px);
+}
+
+.tpl-angkor-sunrise-3d .asr-finale-cta {
+  padding-bottom: 6px;
+}
+
+/* Bottom Station Dots & Next Dock */
+.tpl-angkor-sunrise-3d .asr-tour-dock {
+  position: absolute;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 14px;
+  right: 14px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 7px 10px 7px 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--asr-gold-bright) 48%, transparent);
+  background: var(--asr-dark-glass-strong);
+  backdrop-filter: blur(8px);
+}
+
+.tpl-angkor-sunrise-3d .asr-station-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tpl-angkor-sunrise-3d .asr-dot-btn {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--asr-gold-bright);
+  background: color-mix(in srgb, var(--tpl-primary) 28%, transparent);
+  cursor: pointer;
+  transition: width 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.tpl-angkor-sunrise-3d .asr-dot-btn.is-active {
+  width: 28px;
+  border-color: var(--asr-coral-glow);
+  background: linear-gradient(90deg, var(--tpl-primary), var(--tpl-accent));
+}
+
+.tpl-angkor-sunrise-3d .asr-next-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--asr-gold-bright);
+  background: linear-gradient(135deg, var(--tpl-primary), var(--tpl-accent));
+  color: #24140d;
+  font-family: var(--asr-font-body);
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+/* ── Flat Editorial Invitation Pages Below 3D Journey ─────────────────────── */
+
+/* Soft Dawn-Cream Gradient Surface with Subtle Khmer Diamond Lattice Pattern */
+.tpl-angkor-sunrise-3d .asr-flat-surface {
+  position: relative;
+  width: 100%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 4L52 28L28 52L4 28Z' fill='none' stroke='%23b8860b' stroke-opacity='0.075' stroke-width='1'/%3E%3Cpath d='M28 16L40 28L28 40L16 28Z' fill='none' stroke='%23b8860b' stroke-opacity='0.06' stroke-width='0.9'/%3E%3Ccircle cx='28' cy='28' r='2' fill='%23b8860b' fill-opacity='0.08'/%3E%3Ccircle cx='0' cy='0' r='1.6' fill='%238a5a2b' fill-opacity='0.06'/%3E%3Ccircle cx='56' cy='0' r='1.6' fill='%238a5a2b' fill-opacity='0.06'/%3E%3Ccircle cx='0' cy='56' r='1.6' fill='%238a5a2b' fill-opacity='0.06'/%3E%3Ccircle cx='56' cy='56' r='1.6' fill='%238a5a2b' fill-opacity='0.06'/%3E%3C/svg%3E") repeat,
+    radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--tpl-accent) 13%, transparent) 0%, transparent 46%),
+    radial-gradient(circle at 88% 42%, color-mix(in srgb, var(--tpl-primary) 11%, transparent) 0%, transparent 48%),
+    linear-gradient(
+      180deg,
+      var(--tpl-bg) 0%,
+      color-mix(in srgb, var(--tpl-accent) 6%, var(--tpl-bg)) 34%,
+      color-mix(in srgb, var(--tpl-primary) 7%, var(--tpl-bg)) 68%,
+      color-mix(in srgb, var(--tpl-accent) 9%, var(--tpl-bg)) 100%
+    );
+}
+
+.tpl-angkor-sunrise-3d .asr-flat-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 26;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: color-mix(in srgb, var(--tpl-bg) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--tpl-border);
+}
+
+.tpl-angkor-sunrise-3d .asr-flat-topbar-left,
+.tpl-angkor-sunrise-3d .asr-flat-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tpl-angkor-sunrise-3d .asr-flat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--tpl-border);
+  background: var(--tpl-surface);
+  color: var(--tpl-secondary);
+  font-family: var(--asr-font-body);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.tpl-angkor-sunrise-3d .asr-flat-pill:hover,
+.tpl-angkor-sunrise-3d .asr-flat-pill:focus-visible {
+  border-color: var(--tpl-primary);
+  background: var(--tpl-surface-elevated);
+  outline: none;
+}
+
+.tpl-angkor-sunrise-3d .asr-flat-main {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 20px 16px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.tpl-angkor-sunrise-3d .asr-section {
+  width: 100%;
+  scroll-margin-top: 72px;
+}
+
+/* Editorial Hero Card — Bright Ivory & Gold Framed Couple/Temple Plate */
+.tpl-angkor-sunrise-3d .asr-hero-card {
+  position: relative;
+  padding: 16px 16px 26px;
+  border-radius: 26px;
+  border: 1.5px solid color-mix(in srgb, var(--tpl-primary) 58%, var(--tpl-secondary));
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      color-mix(in srgb, var(--tpl-accent) 11%, transparent) 0%,
+      transparent 52%
+    ),
+    linear-gradient(
+      180deg,
+      var(--tpl-surface) 0%,
+      var(--tpl-surface-elevated) 58%,
+      color-mix(in srgb, var(--tpl-primary) 6%, var(--tpl-bg)) 100%
+    );
+  color: var(--tpl-text);
+  text-align: center;
+  box-shadow:
+    inset 0 0 0 5px var(--tpl-surface),
+    inset 0 0 0 6px color-mix(in srgb, var(--tpl-primary) 24%, transparent),
+    0 20px 46px -22px rgba(51, 36, 26, 0.24);
+  overflow: hidden;
+}
+
+.tpl-angkor-sunrise-3d .asr-hero-cover-mat {
+  position: relative;
+  padding: 6px;
+  border-radius: 20px;
+  border: 1.5px solid color-mix(in srgb, var(--tpl-primary) 72%, var(--tpl-secondary));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--asr-gold-bright) 58%, var(--tpl-surface)) 0%,
+    var(--tpl-surface) 50%,
+    color-mix(in srgb, var(--tpl-primary) 22%, var(--tpl-bg)) 100%
+  );
+  box-shadow: 0 12px 28px -18px rgba(51, 36, 26, 0.34);
+}
+
+.tpl-angkor-sunrise-3d .asr-hero-cover-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: 360px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--tpl-primary);
+  background: var(--tpl-bg);
+}
+
+.tpl-angkor-sunrise-3d .asr-hero-cover-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tpl-angkor-sunrise-3d .asr-hero-cover-bg .cover-bg-scrim {
+  opacity: 0.25;
+}
+
+.tpl-angkor-sunrise-3d .asr-hero-body {
+  padding: 20px 10px 4px;
+}
+
+.tpl-angkor-sunrise-3d .asr-eyebrow {
+  margin: 0 0 4px;
+  font-family: var(--asr-font-heading);
+  font-size: clamp(0.95rem, 3.6vw, 1.14rem);
+  font-weight: 400;
+  line-height: 1.9;
+  color: var(--asr-gold-ink);
+  padding-block: 2px;
+}
+
+.tpl-angkor-sunrise-3d .asr-sub-eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.75;
+  color: var(--tpl-muted);
+  letter-spacing: 0.02em;
+}
+
+.tpl-angkor-sunrise-3d .asr-hero-divider {
+  margin: 8px auto 12px;
+}
+
+.tpl-angkor-sunrise-3d .asr-hero-names {
+  margin: 6px 0 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--asr-font-heading);
+  font-size: clamp(1.52rem, 6.2vw, 2.28rem);
+  font-weight: 400;
+  line-height: 1.9;
+  color: var(--tpl-text);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  padding-block: 4px;
+}
+
+.tpl-angkor-sunrise-3d .asr-hero-name-line {
+  display: block;
+  max-width: 100%;
+  padding-inline: 6px;
+  color: var(--asr-gold-ink);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--tpl-surface) 90%, transparent);
+}
+
+.tpl-angkor-sunrise-3d .asr-hero-amp {
+  font-family: var(--asr-font-latin);
+  font-size: 0.72em;
+  line-height: 1.25;
+  color: var(--tpl-primary);
+}
+
+.tpl-angkor-sunrise-3d .asr-hero-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  margin: 0 auto 18px;
+  padding: 12px 14px;
+  max-width: 440px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--tpl-primary) 26%, transparent);
+  background: color-mix(in srgb, var(--tpl-bg) 82%, var(--tpl-surface));
+}
+
+.tpl-angkor-sunrise-3d .asr-hero-date,
+.tpl-angkor-sunrise-3d .asr-hero-time,
+.tpl-angkor-sunrise-3d .asr-hero-venue {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.7;
+  color: var(--tpl-text);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.tpl-angkor-sunrise-3d .asr-hero-time,
+.tpl-angkor-sunrise-3d .asr-hero-venue {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--tpl-text-secondary);
+}
+
+.tpl-angkor-sunrise-3d .asr-meta-icon {
+  flex-shrink: 0;
+  color: var(--tpl-primary);
+}
+
+.tpl-angkor-sunrise-3d .asr-hero-countdown {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.tpl-angkor-sunrise-3d .asr-hero-countdown .kp-countdown {
+  margin: 0;
+  gap: 8px;
+}
+
+.tpl-angkor-sunrise-3d .asr-hero-countdown .kp-countdown-unit {
+  padding: 10px 4px 8px;
+  border-radius: 14px;
+}
+
+/* Carved Ivory & Antique-Gold Cards */
+.tpl-angkor-sunrise-3d .asr-paper-card {
+  position: relative;
+  padding: 28px 24px;
+  border-radius: 24px;
+  border: 1.5px solid color-mix(in srgb, var(--tpl-primary) 42%, transparent);
+  background: linear-gradient(
+    180deg,
+    var(--tpl-surface) 0%,
+    color-mix(in srgb, var(--tpl-bg) 42%, var(--tpl-surface)) 100%
+  );
+  box-shadow:
+    inset 0 0 0 5px var(--tpl-surface),
+    inset 0 0 0 6px color-mix(in srgb, var(--tpl-primary) 14%, transparent),
+    0 18px 42px -22px rgba(51, 36, 26, 0.2);
+}
+
+.tpl-angkor-sunrise-3d .asr-paper-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 36px;
+  right: 36px;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(90deg, transparent, var(--tpl-primary), var(--tpl-accent), var(--tpl-primary), transparent);
+  opacity: 0.78;
+}
+
+.tpl-angkor-sunrise-3d .asr-paper-card--center,
+.tpl-angkor-sunrise-3d .asr-section-header {
+  text-align: center;
+}
+
+.tpl-angkor-sunrise-3d .asr-section-header {
+  margin-bottom: 18px;
+}
+
+.tpl-angkor-sunrise-3d .asr-kicker {
+  margin: 0 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--asr-font-latin);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.65;
+  color: var(--tpl-secondary);
+}
+
+.tpl-angkor-sunrise-3d[lang="km"] .asr-kicker {
+  font-family: var(--asr-font-body);
+  font-size: 0.84rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.tpl-angkor-sunrise-3d .asr-section-heading {
+  position: relative;
+  margin: 0 0 8px;
+  padding-bottom: 4px;
+  padding-top: 2px;
+  font-family: var(--asr-font-heading);
+  font-size: clamp(1.16rem, 4.4vw, 1.52rem);
+  font-weight: 400;
+  line-height: 1.9;
+  color: var(--asr-gold-ink);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.tpl-angkor-sunrise-3d .asr-section-heading::after {
+  content: none;
+}
+
+.tpl-angkor-sunrise-3d .asr-body-copy {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.9;
+  color: var(--tpl-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.tpl-angkor-sunrise-3d .asr-muted-copy {
+  margin: 0 auto 14px;
+  max-width: 46ch;
+  font-size: 0.94rem;
+  line-height: 1.8;
+  color: var(--tpl-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Formal Invitation Text */
+.tpl-angkor-sunrise-3d .asr-invitation-copy {
+  max-width: 44ch;
+  margin: 10px auto 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+}
+
+.tpl-angkor-sunrise-3d .asr-invitation-paragraph {
+  margin: 0;
+  font-size: clamp(1rem, 3.6vw, 1.1rem);
+  line-height: 1.95;
+  color: var(--tpl-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.tpl-angkor-sunrise-3d .asr-couple-highlight {
+  font-weight: 700;
+  color: var(--asr-gold-ink);
+  overflow-wrap: anywhere;
+}
+
+.tpl-angkor-sunrise-3d .asr-invitation-couple-line {
+  margin: 4px 0 0;
+  font-size: clamp(1.06rem, 3.8vw, 1.18rem);
+  line-height: 1.9;
+}
+
+.tpl-angkor-sunrise-3d .asr-invitation-couple-amp {
+  font-family: var(--asr-font-latin);
+  color: var(--tpl-primary);
+}
+
+/* Khmer Gold Ornament Divider */
+.tpl-angkor-sunrise-3d .asr-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px auto 16px;
+  max-width: 260px;
+  color: var(--tpl-primary);
+}
+
+.tpl-angkor-sunrise-3d .asr-divider-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+  opacity: 0.72;
+}
+
+.tpl-angkor-sunrise-3d .asr-divider-line--right {
+  background: linear-gradient(90deg, currentColor, transparent);
+}
+
+.tpl-angkor-sunrise-3d .asr-divider-ornament {
+  flex-shrink: 0;
+  display: block;
+  color: var(--tpl-primary);
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--tpl-primary) 26%, transparent));
+}
+
+/* Parents — Two Side-by-Side Columns with Vertical Antique-Gold Center Divider */
+.tpl-angkor-sunrise-3d .asr-family-shared {
+  margin-bottom: 18px;
+}
+
+.tpl-angkor-sunrise-3d .asr-family-shared .kp-family-names {
+  margin: 0 auto;
+}
+
+.tpl-angkor-sunrise-3d .asr-family-shared .kp-family-names:not([data-couple-layout="stacked"]) .kp-family-names__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  padding: 6px 2px;
+}
+
+.tpl-angkor-sunrise-3d .asr-family-shared .kp-family-names:not([data-couple-layout="stacked"]) .kp-family-names__grid::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 50%;
+  width: 1.5px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--tpl-primary) 18%,
+    var(--tpl-primary) 82%,
+    transparent 100%
+  );
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.tpl-angkor-sunrise-3d .asr-family-shared .kp-family-names:not([data-couple-layout="stacked"]) .kp-family-names__grid::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border: 1px solid var(--tpl-primary);
+  background: var(--tpl-surface);
+  box-shadow: 0 0 0 3px var(--tpl-surface);
+  pointer-events: none;
+}
+
+.tpl-angkor-sunrise-3d .asr-family-shared .kp-family-names[data-couple-layout="stacked"] .kp-family-names__grid {
+  gap: 18px;
+}
+
+.tpl-angkor-sunrise-3d .asr-family-shared .kp-family-names article {
+  padding: 8px 6px;
+  border: 0;
+  background: transparent;
+  text-align: center;
+}
+
+.tpl-angkor-sunrise-3d .asr-family-shared .kp-family-names .ci-family-side,
+.tpl-angkor-sunrise-3d .asr-family-shared .kp-family-names article > p:first-child {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 0 8px 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--tpl-primary) 42%, transparent);
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  color: var(--asr-gold-ink);
+}
+
+.tpl-angkor-sunrise-3d .asr-family-shared .kp-family-names article > p:not(:first-child) {
+  margin: 3px 0;
+  font-size: clamp(0.86rem, 3.1vw, 1rem);
+  font-weight: 600;
+  line-height: 1.8;
+  color: var(--tpl-text);
+  overflow-wrap: anywhere;
+}
+
+.tpl-angkor-sunrise-3d .asr-family-shared .kp-family-names article small {
+  margin-top: 1px;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--tpl-muted);
+}
+
+/* Date Highlight & Save to Calendar */
+.tpl-angkor-sunrise-3d .asr-date-highlight {
+  margin-top: 18px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--tpl-primary) 34%, transparent);
+  background: linear-gradient(
+    180deg,
+    var(--tpl-bg) 0%,
+    color-mix(in srgb, var(--tpl-accent) 7%, var(--tpl-bg)) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.tpl-angkor-sunrise-3d .asr-date-highlight-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.tpl-angkor-sunrise-3d .asr-date-highlight-meta strong {
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.8;
+  color: var(--asr-gold-ink);
+}
+
+.tpl-angkor-sunrise-3d .asr-date-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--tpl-text-secondary);
+}
+
+.tpl-angkor-sunrise-3d .asr-calendar-cta {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+}
+
+.tpl-angkor-sunrise-3d .asr-calendar-cta .kp-add-calendar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1.5px solid var(--tpl-secondary);
+  background: linear-gradient(135deg, var(--tpl-primary), var(--tpl-secondary));
+  color: var(--asr-cream-on-dark);
+  font-family: var(--asr-font-body);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.5;
+  cursor: pointer;
+  box-shadow: 0 10px 22px -12px color-mix(in srgb, var(--tpl-primary) 55%, transparent);
+}
+
+/* Shared Countdown & Calendar Scoped Styling */
+.tpl-angkor-sunrise-3d .kp-countdown {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+  margin: 12px 0 16px;
+}
+
+.tpl-angkor-sunrise-3d .kp-countdown-unit {
+  padding: 11px 6px;
+  border-radius: 14px;
+  border: 1.5px solid color-mix(in srgb, var(--tpl-primary) 72%, var(--tpl-secondary));
+  background: linear-gradient(
+    180deg,
+    var(--tpl-surface) 0%,
+    color-mix(in srgb, var(--tpl-primary) 10%, var(--tpl-bg)) 100%
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--asr-gold-bright) 48%, transparent),
+    0 8px 18px -12px color-mix(in srgb, var(--tpl-primary) 42%, transparent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tpl-angkor-sunrise-3d .kp-countdown-unit strong {
+  font-family: var(--asr-font-latin);
+  font-size: clamp(1.2rem, 4.6vw, 1.62rem);
+  font-variant-numeric: tabular-nums;
+  color: var(--asr-gold-ink);
+  line-height: 1.3;
+}
+
+.tpl-angkor-sunrise-3d .kp-countdown-unit span {
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--tpl-muted);
+}
+
+.tpl-angkor-sunrise-3d .asr-calendar-wrap {
+  margin-top: 6px;
+}
+
+.tpl-angkor-sunrise-3d .kp-calendar {
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 12px 0 10px;
+  border-color: color-mix(in srgb, var(--tpl-primary) 30%, transparent);
+}
+
+.tpl-angkor-sunrise-3d .kp-calendar-nav h3 {
+  font-family: var(--asr-font-heading);
+  font-size: 0.98rem;
+  color: var(--asr-gold-ink);
+  line-height: 1.85;
+}
+
+.tpl-angkor-sunrise-3d .kp-calendar th {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--tpl-secondary);
+  padding: 6px 2px;
+}
+
+.tpl-angkor-sunrise-3d .kp-calendar td {
+  text-align: center;
+  padding: 4px 2px;
+  font-size: 0.88rem;
+  color: var(--tpl-text);
+}
+
+.tpl-angkor-sunrise-3d .kp-calendar-event {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--tpl-primary), var(--tpl-secondary));
+  color: var(--asr-cream-on-dark);
+  font-weight: 700;
+}
+
+/* Shared ProgramTimeline Scoped Styling — Vertical Gold Line, Time Chips & Medallion Icons */
+.tpl-angkor-sunrise-3d .kp-program-day-title {
+  margin: 0 0 18px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tpl-primary) 8%, var(--tpl-bg));
+  border: 1px solid color-mix(in srgb, var(--tpl-primary) 26%, transparent);
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.8;
+  color: var(--asr-gold-ink);
+  text-align: center;
+}
+
+.tpl-angkor-sunrise-3d .kp-program .kp-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.tpl-angkor-sunrise-3d .kp-program .kp-timeline li {
+  display: grid;
+  grid-template-columns: 82px 36px minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 0 0 22px;
+  align-items: start;
+}
+
+.tpl-angkor-sunrise-3d .kp-program .kp-timeline li:last-child {
+  padding-bottom: 0;
+}
+
+.tpl-angkor-sunrise-3d .kp-program .kp-timeline-time {
+  justify-self: end;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  min-width: 68px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--tpl-primary) 62%, transparent);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tpl-primary) 16%, var(--tpl-surface)),
+    color-mix(in srgb, var(--tpl-accent) 11%, var(--tpl-bg))
+  );
+  color: var(--asr-gold-ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  text-align: center;
+  white-space: normal;
+  box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--tpl-primary) 42%, transparent);
+}
+
+.tpl-angkor-sunrise-3d .kp-program .kp-timeline-marker,
+.tpl-angkor-sunrise-3d .kp-program .kp-timeline-marker:has(svg) {
+  position: relative;
+  align-self: stretch;
+  width: 36px;
+  min-height: 36px;
+  padding-top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  border: 0;
+  background: transparent;
+  color: var(--tpl-primary);
+}
+
+.tpl-angkor-sunrise-3d .kp-program .kp-timeline-marker::before,
+.tpl-angkor-sunrise-3d .kp-program .kp-timeline-marker:has(svg)::before {
+  content: "";
+  position: absolute;
+  top: 34px;
+  bottom: -22px;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    180deg,
+    var(--tpl-primary) 0%,
+    color-mix(in srgb, var(--tpl-accent) 68%, var(--tpl-primary)) 100%
+  );
+  opacity: 0.56;
+}
+
+.tpl-angkor-sunrise-3d .kp-program .kp-timeline li:last-child .kp-timeline-marker::before,
+.tpl-angkor-sunrise-3d .kp-program .kp-timeline li:last-child .kp-timeline-marker:has(svg)::before {
+  display: none;
+}
+
+.tpl-angkor-sunrise-3d .kp-program .kp-timeline-marker::after {
+  content: none;
+}
+
+.tpl-angkor-sunrise-3d .kp-program .kp-timeline-marker svg {
+  position: relative;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--tpl-primary);
+  background: linear-gradient(180deg, var(--tpl-surface) 0%, var(--tpl-bg) 100%);
+  box-shadow:
+    0 0 0 4px var(--tpl-surface),
+    0 6px 14px -6px color-mix(in srgb, var(--tpl-primary) 42%, transparent);
+  color: var(--tpl-primary);
+}
+
+.tpl-angkor-sunrise-3d .kp-program .kp-timeline-copy {
+  padding: 2px 0 0;
+}
+
+.tpl-angkor-sunrise-3d .kp-program .kp-timeline-copy h4 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.75;
+  color: var(--tpl-text);
+  overflow-wrap: anywhere;
+}
+
+.tpl-angkor-sunrise-3d .kp-program .kp-timeline-copy p {
+  margin: 0;
+  opacity: 1;
+  font-size: 0.9rem;
+  line-height: 1.75;
+  color: var(--tpl-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* Love Story Editorial Timeline */
+.tpl-angkor-sunrise-3d .asr-story-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 22px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tpl-angkor-sunrise-3d .asr-story-list::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--tpl-primary), var(--tpl-accent), var(--tpl-secondary));
+  opacity: 0.56;
+}
+
+.tpl-angkor-sunrise-3d .asr-story-item {
+  position: relative;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--tpl-primary) 30%, transparent);
+  background: linear-gradient(180deg, var(--tpl-surface) 0%, var(--tpl-bg) 100%);
+}
+
+.tpl-angkor-sunrise-3d .asr-story-item::before {
+  content: "";
+  position: absolute;
+  left: -20px;
+  top: 22px;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  border: 2px solid var(--tpl-surface);
+  background: var(--tpl-accent);
+  box-shadow: 0 0 0 2px var(--tpl-primary);
+}
+
+.tpl-angkor-sunrise-3d .asr-story-year {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--tpl-primary), var(--tpl-secondary));
+  color: var(--asr-cream-on-dark);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.tpl-angkor-sunrise-3d .asr-story-body h3 {
+  margin: 0 0 6px;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.75;
+  color: var(--asr-gold-ink);
+}
+
+.tpl-angkor-sunrise-3d .asr-story-body p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.85;
+  color: var(--tpl-text-secondary);
+}
+
+/* Temple Gallery Grid — Double Antique-Gold Framed Plates */
+.tpl-angkor-sunrise-3d .asr-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.tpl-angkor-sunrise-3d .asr-gallery-tile {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 8px 12px;
+  border: 1.5px solid color-mix(in srgb, var(--tpl-primary) 72%, var(--tpl-secondary));
+  border-radius: 16px;
+  background: linear-gradient(
+    180deg,
+    var(--tpl-surface) 0%,
+    color-mix(in srgb, var(--tpl-primary) 8%, var(--tpl-bg)) 100%
+  );
+  box-shadow:
+    inset 0 0 0 2px color-mix(in srgb, var(--asr-gold-bright) 42%, transparent),
+    0 12px 24px -14px rgba(51, 36, 26, 0.24);
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.tpl-angkor-sunrise-3d .asr-gallery-tile:hover,
+.tpl-angkor-sunrise-3d .asr-gallery-tile:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--tpl-primary);
+  box-shadow:
+    inset 0 0 0 2px var(--asr-gold-bright),
+    0 16px 32px -14px rgba(51, 36, 26, 0.34);
+  outline: 2px solid var(--tpl-accent);
+  outline-offset: 2px;
+}
+
+.tpl-angkor-sunrise-3d .asr-gallery-frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 2px solid var(--tpl-primary);
+  box-shadow: inset 0 0 0 1px var(--asr-gold-bright);
+  padding: 2px;
+  background: var(--tpl-surface);
+}
+
+.tpl-angkor-sunrise-3d .asr-gallery-frame img {
+  width: 100%;
+  height: 100%;
+  border-radius: 7px;
+  object-fit: cover;
+  display: block;
+}
+
+.tpl-angkor-sunrise-3d .asr-gallery-caption {
+  margin-top: 9px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--tpl-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* Venue, Map Card & Dress Code Chip */
+.tpl-angkor-sunrise-3d .asr-venue-map-card {
+  margin: 4px auto 16px;
+  padding: 16px 16px 18px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--tpl-primary) 34%, transparent);
+  background: linear-gradient(180deg, var(--tpl-bg) 0%, var(--tpl-surface) 100%);
+  box-shadow: inset 0 0 0 4px var(--tpl-surface);
+}
+
+.tpl-angkor-sunrise-3d .asr-venue-address-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.tpl-angkor-sunrise-3d .asr-venue-pin-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid color-mix(in srgb, var(--tpl-primary) 58%, transparent);
+  background: var(--tpl-surface);
+  color: var(--tpl-primary);
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--tpl-primary) 48%, transparent);
+}
+
+.tpl-angkor-sunrise-3d .asr-venue-address {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 0.96rem;
+  line-height: 1.85;
+  color: var(--tpl-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.tpl-angkor-sunrise-3d .asr-illustrated-map-wrap {
+  margin: 0 0 14px;
+}
+
+.tpl-angkor-sunrise-3d .asr-sketch-map {
+  margin: 0 0 14px;
+}
+
+.tpl-angkor-sunrise-3d .asr-sketch-map img {
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--tpl-border);
+  display: block;
+}
+
+.tpl-angkor-sunrise-3d .asr-dress-code-chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 8px;
+  max-width: 100%;
+  margin: 0 auto 18px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--tpl-primary) 48%, transparent);
+  background: color-mix(in srgb, var(--tpl-primary) 9%, var(--tpl-surface));
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--tpl-text);
+}
+
+.tpl-angkor-sunrise-3d .asr-dress-code-icon {
+  flex-shrink: 0;
+  color: var(--tpl-primary);
+}
+
+.tpl-angkor-sunrise-3d .asr-dress-code-label {
+  font-weight: 700;
+  color: var(--asr-gold-ink);
+}
+
+.tpl-angkor-sunrise-3d .asr-dress-code-value {
+  font-weight: 500;
+  color: var(--tpl-text-secondary);
+}
+
+.tpl-angkor-sunrise-3d .asr-dress-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 2px;
+}
+
+.tpl-angkor-sunrise-3d .asr-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--tpl-text) 24%, transparent);
+}
+
+.tpl-angkor-sunrise-3d .asr-swatch--gold {
+  background: var(--tpl-primary);
+}
+
+.tpl-angkor-sunrise-3d .asr-swatch--ivory {
+  background: var(--tpl-bg);
+}
+
+.tpl-angkor-sunrise-3d .asr-swatch--blush {
+  background: var(--tpl-accent);
+}
+
+.tpl-angkor-sunrise-3d .asr-venue-cta-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+/* Optional Menu Integration */
+.tpl-angkor-sunrise-3d .asr-menu.kp-menu-section {
+  --kp-menu-accent: var(--tpl-secondary);
+  --kp-menu-ink: var(--tpl-text);
+  --kp-menu-muted: var(--tpl-muted);
+  --kp-menu-surface: var(--tpl-surface);
+  --kp-menu-border: var(--tpl-border);
+  padding: 24px 18px;
+  border-radius: 22px;
+  border: 1px solid var(--tpl-border);
+  background: var(--tpl-surface);
+  box-shadow: var(--asr-shadow-card);
+}
+
+/* Buttons */
+.tpl-angkor-sunrise-3d .asr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-family: var(--asr-font-body);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease, border-color 0.2s ease;
+}
+
+.tpl-angkor-sunrise-3d .asr-btn:hover,
+.tpl-angkor-sunrise-3d .asr-btn:focus-visible {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+  outline: 2px solid var(--tpl-primary);
+  outline-offset: 2px;
+}
+
+.tpl-angkor-sunrise-3d .asr-btn--sm {
+  min-height: 44px;
+  padding: 9px 15px;
+  font-size: 0.84rem;
+}
+
+.tpl-angkor-sunrise-3d .asr-btn--primary {
+  border: 1.5px solid var(--tpl-secondary);
+  background: linear-gradient(135deg, var(--tpl-primary), var(--tpl-secondary));
+  color: var(--asr-cream-on-dark);
+  box-shadow: 0 10px 22px -14px color-mix(in srgb, var(--tpl-primary) 65%, transparent);
+}
+
+.tpl-angkor-sunrise-3d .asr-btn--outline {
+  border: 1.5px solid color-mix(in srgb, var(--tpl-primary) 42%, transparent);
+  background: var(--tpl-surface);
+  color: var(--asr-gold-ink);
+}
+
+.tpl-angkor-sunrise-3d .asr-btn--coral {
+  border: 1.5px solid var(--tpl-accent);
+  background: linear-gradient(135deg, var(--tpl-accent), var(--tpl-primary));
+  color: #24140d;
+}
+
+/* RSVP Form */
+.tpl-angkor-sunrise-3d .asr-rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tpl-angkor-sunrise-3d .asr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tpl-angkor-sunrise-3d .asr-field span {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.65;
+  color: var(--tpl-text);
+}
+
+.tpl-angkor-sunrise-3d .asr-field input,
+.tpl-angkor-sunrise-3d .asr-field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 15px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--tpl-primary) 34%, transparent);
+  background: var(--tpl-bg);
+  color: var(--tpl-text);
+  font-family: var(--asr-font-body);
+  font-size: 0.96rem;
+  line-height: 1.65;
+}
+
+.tpl-angkor-sunrise-3d .asr-field input:focus,
+.tpl-angkor-sunrise-3d .asr-field textarea:focus {
+  border-color: var(--tpl-primary);
+  background: var(--tpl-surface);
+  outline: 2px solid var(--asr-gold-soft);
+}
+
+.tpl-angkor-sunrise-3d .asr-attendance-group {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tpl-angkor-sunrise-3d .asr-attendance-group legend {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.65;
+  color: var(--tpl-text);
+  margin-bottom: 9px;
+}
+
+.tpl-angkor-sunrise-3d .asr-attendance-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tpl-angkor-sunrise-3d .asr-radio-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  min-height: 48px;
+  padding: 10px 10px;
+  border-radius: 14px;
+  border: 1.5px solid color-mix(in srgb, var(--tpl-primary) 32%, transparent);
+  background: var(--tpl-bg);
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--tpl-text-secondary);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tpl-angkor-sunrise-3d .asr-radio-icon {
+  flex-shrink: 0;
+}
+
+.tpl-angkor-sunrise-3d .asr-radio-pill input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tpl-angkor-sunrise-3d .asr-radio-pill.is-active {
+  border-color: var(--tpl-secondary);
+  background: linear-gradient(135deg, var(--tpl-primary), var(--tpl-secondary));
+  color: var(--asr-cream-on-dark);
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--tpl-primary) 62%, transparent);
+}
+
+.tpl-angkor-sunrise-3d .asr-radio-pill:focus-within {
+  outline: 2px solid var(--tpl-primary);
+  outline-offset: 2px;
+}
+
+.tpl-angkor-sunrise-3d .asr-form-error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #9e2a2b 9%, var(--tpl-surface));
+  border: 1px solid color-mix(in srgb, #9e2a2b 28%, transparent);
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: #9e2a2b;
+  font-weight: 600;
+}
+
+.tpl-angkor-sunrise-3d .asr-rsvp-success {
+  text-align: center;
+  padding: 20px 14px;
+}
+
+.tpl-angkor-sunrise-3d .asr-rsvp-success h3 {
+  margin: 0 0 8px;
+  font-family: var(--asr-font-heading);
+  font-size: 1.1rem;
+  font-weight: 400;
+  line-height: 1.85;
+  color: var(--asr-gold-ink);
+}
+
+.tpl-angkor-sunrise-3d .asr-rsvp-success p {
+  margin: 0 0 16px;
+  font-size: 0.94rem;
+  line-height: 1.8;
+  color: var(--tpl-text-secondary);
+}
+
+.tpl-angkor-sunrise-3d .asr-rsvp-success-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--tpl-primary), var(--tpl-accent));
+  color: var(--asr-cream-on-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* KHQR Gift Cards */
+.tpl-angkor-sunrise-3d .asr-khqr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(226px, 1fr));
+  gap: 16px;
+  justify-items: center;
+}
+
+.tpl-angkor-sunrise-3d .asr-khqr-card {
+  width: 100%;
+  max-width: 300px;
+  padding: 20px 16px;
+  border-radius: 20px;
+  border: 1.5px solid color-mix(in srgb, var(--tpl-primary) 52%, transparent);
+  background: linear-gradient(180deg, var(--tpl-surface) 0%, var(--tpl-bg) 100%);
+  box-shadow:
+    inset 0 0 0 4px var(--tpl-surface),
+    0 12px 26px -18px rgba(51, 36, 26, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+}
+
+.tpl-angkor-sunrise-3d .asr-khqr-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.92rem;
+  color: var(--asr-gold-ink);
+}
+
+.tpl-angkor-sunrise-3d .asr-currency-chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--tpl-primary), var(--tpl-secondary));
+  color: var(--asr-cream-on-dark);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.tpl-angkor-sunrise-3d .asr-khqr-code-box {
+  padding: 13px;
+  border-radius: 16px;
+  background: var(--tpl-surface);
+  border: 1.5px solid color-mix(in srgb, var(--tpl-primary) 42%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tpl-bg) 90%, transparent);
+  color: var(--tpl-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tpl-angkor-sunrise-3d .asr-khqr-code-box img {
+  width: 160px;
+  height: 160px;
+  object-fit: contain;
+}
+
+.tpl-angkor-sunrise-3d .asr-khqr-account {
+  margin: 4px 0 0;
+  font-weight: 700;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--tpl-text);
+}
+
+.tpl-angkor-sunrise-3d .asr-khqr-number {
+  margin: 0;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--tpl-muted);
+}
+
+.tpl-angkor-sunrise-3d .asr-khqr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* Wishes List — Cream-Ivory Cards with Khmer Quote Ornament */
+.tpl-angkor-sunrise-3d .asr-wishes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tpl-angkor-sunrise-3d .asr-wish-card {
+  position: relative;
+  padding: 18px 20px 16px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--tpl-primary) 34%, transparent);
+  border-left: 3px solid var(--tpl-primary);
+  background: linear-gradient(
+    180deg,
+    var(--tpl-surface-elevated) 0%,
+    var(--tpl-bg) 100%
+  );
+  box-shadow: 0 10px 24px -18px rgba(51, 36, 26, 0.22);
+}
+
+.tpl-angkor-sunrise-3d .asr-wish-quote-mark {
+  display: block;
+  margin: 0 0 8px;
+  color: color-mix(in srgb, var(--tpl-primary) 62%, var(--tpl-accent));
+}
+
+.tpl-angkor-sunrise-3d .asr-wish-text {
+  margin: 0 0 12px;
+  font-size: 0.96rem;
+  line-height: 1.85;
+  color: var(--tpl-text);
+  overflow-wrap: anywhere;
+}
+
+.tpl-angkor-sunrise-3d .asr-wish-author {
+  padding-top: 9px;
+  border-top: 1px solid color-mix(in srgb, var(--tpl-primary) 22%, transparent);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--asr-gold-ink);
+}
+
+/* Closing Section — Dawn Gradient Card with Subtle Angkor Wat Temple Silhouette */
+.tpl-angkor-sunrise-3d .asr-closing-card {
+  position: relative;
+  overflow: hidden;
+  padding: 30px 24px 36px;
+  border-radius: 26px;
+  border: 1.5px solid color-mix(in srgb, var(--tpl-primary) 58%, var(--tpl-accent));
+  background: linear-gradient(
+    180deg,
+    var(--tpl-surface) 0%,
+    var(--tpl-bg) 52%,
+    color-mix(in srgb, var(--tpl-accent) 18%, var(--tpl-bg)) 82%,
+    color-mix(in srgb, var(--tpl-primary) 20%, var(--tpl-bg)) 100%
+  );
+  text-align: center;
+  box-shadow:
+    inset 0 0 0 5px color-mix(in srgb, var(--tpl-surface) 72%, transparent),
+    inset 0 0 0 6px color-mix(in srgb, var(--tpl-primary) 22%, transparent),
+    0 20px 44px -22px rgba(51, 36, 26, 0.24);
+}
+
+.tpl-angkor-sunrise-3d .asr-closing-silhouette {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 68%;
+  object-fit: cover;
+  object-position: center bottom;
+  opacity: 0.16;
+  pointer-events: none;
+  user-select: none;
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.45) 48%, #000000 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.45) 48%, #000000 100%);
+}
+
+.tpl-angkor-sunrise-3d .asr-closing-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.tpl-angkor-sunrise-3d .asr-closing-heart {
+  color: var(--tpl-accent);
+  margin: 0 auto 8px;
+}
+
+.tpl-angkor-sunrise-3d .asr-closing-thankyou {
+  max-width: 46ch;
+  margin: 0 auto;
+  color: var(--tpl-text);
+}
+
+.tpl-angkor-sunrise-3d .asr-apology-copy {
+  margin: 14px auto 0;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--tpl-primary) 26%, transparent);
+  font-size: 0.92rem;
+  line-height: 1.85;
+  color: var(--tpl-text-secondary);
+  max-width: 44ch;
+}
+
+.tpl-angkor-sunrise-3d .asr-closing-couple {
+  margin: 20px 0 22px;
+  font-family: var(--asr-font-heading);
+  font-size: clamp(1.18rem, 4.6vw, 1.54rem);
+  font-weight: 400;
+  line-height: 1.9;
+  color: var(--asr-gold-ink);
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 10px color-mix(in srgb, var(--tpl-surface) 92%, transparent);
+}
+
+.tpl-angkor-sunrise-3d .asr-closing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.tpl-angkor-sunrise-3d .asr-use-template-wrap {
+  margin-top: 18px;
+}
+
+/* Accessible Lightbox Dialog */
+.tpl-angkor-sunrise-3d .asr-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(20, 14, 18, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.tpl-angkor-sunrise-3d .asr-lightbox-inner {
+  position: relative;
+  max-width: min(92vw, 680px);
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tpl-angkor-sunrise-3d .asr-lightbox-img {
+  max-width: 100%;
+  max-height: 76dvh;
+  border-radius: 12px;
+  border: 2px solid var(--asr-gold-bright);
+  object-fit: contain;
+  background: var(--asr-dawn-indigo);
+}
+
+.tpl-angkor-sunrise-3d .asr-lightbox-caption {
+  margin: 10px 0 0;
+  color: var(--asr-cream-on-dark);
+  font-size: 0.9rem;
+  line-height: 1.65;
+  text-align: center;
+}
+
+.tpl-angkor-sunrise-3d .asr-lightbox-counter {
+  margin: 4px 0 0;
+  color: var(--asr-gold-bright);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+}
+
+.tpl-angkor-sunrise-3d .asr-lightbox-close,
+.tpl-angkor-sunrise-3d .asr-lightbox-nav {
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid var(--asr-gold-bright);
+  background: var(--asr-dark-glass-strong);
+  color: var(--asr-cream-on-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.tpl-angkor-sunrise-3d .asr-lightbox-close:focus-visible,
+.tpl-angkor-sunrise-3d .asr-lightbox-nav:focus-visible {
+  outline: 2px solid var(--asr-coral-glow);
+  outline-offset: 2px;
+}
+
+.tpl-angkor-sunrise-3d .asr-lightbox-close { top: -18px; right: -8px; }
+.tpl-angkor-sunrise-3d .asr-lightbox-nav--prev { left: 8px; top: 50%; transform: translateY(-50%); }
+.tpl-angkor-sunrise-3d .asr-lightbox-nav--next { right: 8px; top: 50%; transform: translateY(-50%); }
+
+/* Responsive Refinement for 390px Mobile Screens */
+@media (max-width: 480px) {
+  .tpl-angkor-sunrise-3d .asr-gate-body {
+    padding: 12px 14px 18px;
+  }
+
+  .tpl-angkor-sunrise-3d .asr-flat-main {
+    padding: 16px 12px 44px;
+    gap: 18px;
+  }
+
+  .tpl-angkor-sunrise-3d .asr-hero-card {
+    padding: 12px 12px 22px;
+  }
+
+  .tpl-angkor-sunrise-3d .asr-hero-body {
+    padding: 16px 4px 2px;
+  }
+
+  .tpl-angkor-sunrise-3d .asr-paper-card {
+    padding: 22px 16px;
+  }
+
+  .tpl-angkor-sunrise-3d .asr-closing-card {
+    padding: 24px 16px 30px;
+  }
+
+  .tpl-angkor-sunrise-3d .asr-dress-code-chip {
+    border-radius: 16px;
+    padding: 9px 14px;
+  }
+
+  .tpl-angkor-sunrise-3d .asr-family-shared .kp-family-names:not([data-couple-layout="stacked"]) .kp-family-names__grid {
+    gap: 16px;
+  }
+
+  .tpl-angkor-sunrise-3d .asr-finale-names {
+    font-size: clamp(1.78rem, 8.6vw, 2.35rem);
+    line-height: 1.62;
+  }
+
+  .tpl-angkor-sunrise-3d .asr-finale-meta {
+    font-size: 0.84rem;
+    padding: 6px 12px;
+    border-radius: 14px;
+    background: rgba(26, 16, 18, 0.5);
+  }
+
+  .tpl-angkor-sunrise-3d .asr-attendance-options {
+    grid-template-columns: 1fr;
+  }
+
+  .tpl-angkor-sunrise-3d .asr-station-controls {
+    border-radius: 18px;
+    padding: 6px 8px;
+    gap: 5px;
+  }
+
+  .tpl-angkor-sunrise-3d .asr-stage-pill {
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    min-height: 32px;
+  }
+
+  .tpl-angkor-sunrise-3d .kp-program .kp-timeline li {
+    grid-template-columns: 70px 32px minmax(0, 1fr);
+    column-gap: 9px;
+    padding-bottom: 18px;
+  }
+
+  .tpl-angkor-sunrise-3d .kp-program .kp-timeline-time {
+    min-width: 60px;
+    padding: 4px 7px;
+    font-size: 0.78rem;
+  }
+
+  .tpl-angkor-sunrise-3d .kp-program .kp-timeline-marker,
+  .tpl-angkor-sunrise-3d .kp-program .kp-timeline-marker:has(svg) {
+    width: 32px;
+    min-height: 32px;
+  }
+
+  .tpl-angkor-sunrise-3d .kp-program .kp-timeline-marker svg {
+    width: 30px;
+    height: 30px;
+    padding: 6px;
+  }
+
+  .tpl-angkor-sunrise-3d .kp-program .kp-timeline-marker::before,
+  .tpl-angkor-sunrise-3d .kp-program .kp-timeline-marker:has(svg)::before {
+    top: 30px;
+    bottom: -18px;
+  }
+
+  .tpl-angkor-sunrise-3d .asr-scroll-hint {
+    font-size: 0.78rem;
+    padding: 8px 14px;
+  }
+}
+
+@media (max-width: 340px) {
+  .tpl-angkor-sunrise-3d .asr-family-shared .kp-family-names:not([data-couple-layout="stacked"]) .kp-family-names__grid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .tpl-angkor-sunrise-3d .asr-family-shared .kp-family-names:not([data-couple-layout="stacked"]) .kp-family-names__grid::before,
+  .tpl-angkor-sunrise-3d .asr-family-shared .kp-family-names:not([data-couple-layout="stacked"]) .kp-family-names__grid::after {
+    display: none;
+  }
+}
+
+/* Reduced-Motion Overrides (OS media query + explicit stage prop class) */
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-crest,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-kicker,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-subtitle,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-names,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-date,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-guest,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-open-btn,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-scroll-chevron,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-station-overlay {
+  animation: none !important;
+  transition: none !important;
+}
+
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-crest,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-kicker,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-subtitle,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-names,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-date,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-gate-card .asr-gate-guest,
+.tpl-angkor-sunrise-3d .asr-stage-shell.is-reduced-motion .asr-open-btn {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-crest,
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-kicker,
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-subtitle,
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-names,
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-date,
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-guest,
+  .tpl-angkor-sunrise-3d .asr-open-btn,
+  .tpl-angkor-sunrise-3d .asr-scroll-chevron,
+  .tpl-angkor-sunrise-3d .asr-station-overlay,
+  .tpl-angkor-sunrise-3d .asr-gallery-tile,
+  .tpl-angkor-sunrise-3d .asr-btn,
+  .tpl-angkor-sunrise-3d .asr-dot-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-crest,
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-kicker,
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-subtitle,
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-names,
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-date,
+  .tpl-angkor-sunrise-3d .asr-gate-card .asr-gate-guest,
+  .tpl-angkor-sunrise-3d .asr-open-btn {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

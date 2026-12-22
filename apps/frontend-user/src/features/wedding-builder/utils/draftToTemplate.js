@@ -261,6 +261,10 @@ export function draftToTemplate(draft, gallery = []) {
                 musicTrackId: draft.musicTrackId,
                 musicUrl: draft.musicTrackId === 'none' ? '' : (draft.musicUrl ?? (typeof draft.music === 'string' ? draft.music : draft.music?.url) ?? ''),
             } : {}),
+            ...(baseTpl.code === 'angkor-sunrise-3d' ? {
+                musicTrackId: draft.musicTrackId,
+                musicUrl: draft.musicTrackId === 'none' ? '' : (draft.musicUrl ?? (typeof draft.music === 'string' ? draft.music : draft.music?.url) ?? ''),
+            } : {}),
             ...(baseTpl.code === 'housewarming-golden-residence' ? {
                 hostName: draft.hostName || groomName || '',
                 partnerName: draft.partnerName || brideName || '',

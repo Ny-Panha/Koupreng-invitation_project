@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-label="Angkor Wat Five Towers Sunrise Silhouette">
+  <defs>
+    <linearGradient id="skyWide" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E1D40"/>
+      <stop offset="28%" stop-color="#4D3059"/>
+      <stop offset="52%" stop-color="#B95A5E"/>
+      <stop offset="68%" stop-color="#E8875A"/>
+      <stop offset="80%" stop-color="#F8CE82"/>
+      <stop offset="100%" stop-color="#3E2822"/>
+    </linearGradient>
+    <radialGradient id="sunWide" cx="50%" cy="68%" r="44%">
+      <stop offset="0%" stop-color="#FFFCE4" stop-opacity="0.96"/>
+      <stop offset="28%" stop-color="#FFD889" stop-opacity="0.65"/>
+      <stop offset="64%" stop-color="#E8875A" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#E8875A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="waterWide" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D98B5E"/>
+      <stop offset="35%" stop-color="#7B4948"/>
+      <stop offset="100%" stop-color="#271D2A"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="760" fill="url(#skyWide)"/>
+  <rect width="1200" height="760" fill="url(#sunWide)"/>
+
+  <!-- Soft Dawn Clouds -->
+  <g fill="#F8C89E" opacity="0.34">
+    <ellipse cx="240" cy="180" rx="180" ry="20"/>
+    <ellipse cx="940" cy="165" rx="190" ry="22"/>
+    <ellipse cx="620" cy="128" rx="150" ry="15"/>
+  </g>
+
+  <!-- Low Rising Sun -->
+  <circle cx="600" cy="505" r="86" fill="#FFF7DA" opacity="0.94"/>
+
+  <!-- Angkor Wat 5 Towers + Outer Gallery Wings -->
+  <g fill="#332018">
+    <rect x="175" y="516" width="850" height="44"/>
+    <rect x="250" y="492" width="700" height="30"/>
+    <!-- Tower 1 (Far Left) -->
+    <path d="M274,502 L284,448 L294,424 L305,392 L316,424 L326,448 L336,502 Z"/>
+    <!-- Tower 2 (Inner Left) -->
+    <path d="M398,502 L410,432 L422,398 L434,364 L446,326 L458,364 L470,398 L482,432 L494,502 Z"/>
+    <!-- Tower 3 (Center Grand Spire) -->
+    <path d="M532,502 L546,418 L560,378 L576,330 L588,286 L600,236 L612,286 L624,330 L640,378 L654,418 L668,502 Z"/>
+    <!-- Tower 4 (Inner Right) -->
+    <path d="M706,502 L718,432 L730,398 L742,364 L754,326 L766,364 L778,398 L790,432 L802,502 Z"/>
+    <!-- Tower 5 (Far Right) -->
+    <path d="M864,502 L874,448 L884,424 L895,392 L906,424 L916,448 L926,502 Z"/>
+  </g>
+
+  <!-- Warm Golden Sunrise Rim Edges -->
+  <g fill="none" stroke="#F8CE82" stroke-width="1.8" opacity="0.52">
+    <path d="M600,238 L612,286 L624,330 L640,378"/>
+    <path d="M600,238 L588,286 L576,330 L560,378"/>
+    <path d="M446,328 L458,364 L470,398"/>
+    <path d="M754,328 L742,364 L730,398"/>
+  </g>
+
+  <!-- Flanking Sugar Palms -->
+  <g fill="#251712" opacity="0.9">
+    <path d="M98,560 Q116,450 132,354 L140,354 Q126,450 112,560 Z"/>
+    <path d="M134,356 Q86,334 52,350 Q92,354 134,364 Z"/>
+    <path d="M136,356 Q168,318 202,334 Q166,342 136,364 Z"/>
+    <path d="M136,354 Q112,306 84,302 Q116,326 138,358 Z"/>
+
+    <path d="M1102,560 Q1084,450 1068,354 L1060,354 Q1074,450 1088,560 Z"/>
+    <path d="M1066,356 Q1114,334 1148,350 Q1108,354 1066,364 Z"/>
+    <path d="M1064,356 Q1032,318 998,334 Q1034,342 1064,364 Z"/>
+    <path d="M1064,354 Q1088,306 1116,302 Q1084,326 1062,358 Z"/>
+  </g>
+
+  <!-- Moat Water & Mirror Reflection -->
+  <rect x="0" y="556" width="1200" height="204" fill="url(#waterWide)"/>
+  <g fill="#2C1A16" opacity="0.28">
+    <path d="M538,562 L568,658 L600,728 L632,658 L662,562 Z"/>
+    <path d="M404,562 L446,676 L488,562 Z"/>
+    <path d="M712,562 L754,676 L796,562 Z"/>
+  </g>
+  <g fill="#FFE19E" opacity="0.42">
+    <rect x="460" y="580" width="280" height="3" rx="1.5"/>
+    <rect x="498" y="604" width="204" height="2.6" rx="1.3"/>
+    <rect x="440" y="634" width="320" height="2.4" rx="1.2"/>
+    <rect x="505" y="668" width="190" height="2.2" rx="1.1"/>
+    <rect x="475" y="704" width="250" height="2" rx="1"/>
+  </g>
+</svg>

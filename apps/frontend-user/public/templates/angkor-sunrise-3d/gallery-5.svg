@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000" role="img" aria-label="Sugar Palms in Morning Mist">
+  <defs>
+    <linearGradient id="g5Sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#282246"/>
+      <stop offset="30%" stop-color="#8B485F"/>
+      <stop offset="56%" stop-color="#E8875A"/>
+      <stop offset="76%" stop-color="#FBE0A2"/>
+      <stop offset="100%" stop-color="#573928"/>
+    </linearGradient>
+    <linearGradient id="g5Mist" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFF4DC" stop-opacity="0.08"/>
+      <stop offset="50%" stop-color="#FFF4DC" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#FFF4DC" stop-opacity="0.1"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#g5Sky)"/>
+  <circle cx="465" cy="545" r="110" fill="#FFF7DC" opacity="0.88"/>
+  <!-- Soft Distant Angkor Spires -->
+  <g fill="#5C3B2A" opacity="0.55">
+    <path d="M420,730 L452,580 L484,730 Z"/>
+    <path d="M362,730 L388,625 L414,730 Z"/>
+    <path d="M490,730 L516,625 L542,730 Z"/>
+  </g>
+  <!-- Morning Mist Bands -->
+  <ellipse cx="400" cy="730" rx="440" ry="44" fill="url(#g5Mist)"/>
+  <ellipse cx="360" cy="795" rx="460" ry="50" fill="url(#g5Mist)"/>
+  <!-- Cambodian Sugar Palm Silhouettes -->
+  <g fill="#2C1C14">
+    <path d="M180,960 Q218,680 256,370 L274,370 Q240,680 210,960 Z"/>
+    <path d="M265,372 Q170,330 92,366 Q178,366 264,392 Z"/>
+    <path d="M265,370 Q204,274 140,264 Q212,312 268,382 Z"/>
+    <path d="M268,372 Q340,282 412,304 Q336,334 268,390 Z"/>
+    <path d="M266,376 Q364,366 418,424 Q338,402 262,394 Z"/>
+
+    <path d="M625,960 Q598,740 578,485 L592,485 Q614,740 650,960 Z"/>
+    <path d="M585,486 Q666,454 730,482 Q660,486 586,502 Z"/>
+    <path d="M584,486 Q510,450 452,476 Q518,482 584,502 Z"/>
+    <path d="M584,484 Q544,410 492,404 Q548,442 586,494 Z"/>
+    <path d="M586,484 Q634,414 686,416 Q632,448 586,496 Z"/>
+  </g>
+  <!-- Horizon Earth -->
+  <rect x="0" y="845" width="800" height="155" fill="#2A1B14"/>
+  <rect x="28" y="28" width="744" height="944" rx="20" fill="none" stroke="#D8AE52" stroke-width="3" opacity="0.72"/>
+</svg>
