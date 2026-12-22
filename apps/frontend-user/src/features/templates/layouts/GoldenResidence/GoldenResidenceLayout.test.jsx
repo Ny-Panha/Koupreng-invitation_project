@@ -43,7 +43,7 @@ describe("GoldenResidence Housewarming Template", () => {
       <MemoryRouter>
         <GoldenResidenceLayout
           tpl={GOLDEN_RESIDENCE_TEMPLATE}
-          content={{ ...GOLDEN_RESIDENCE_TEMPLATE, guestName: "លោក វិរៈ និងគ្រួសារ" }}
+          content={{ ...GOLDEN_RESIDENCE_TEMPLATE, guestName: "លោក សុវណ្ណ និងគ្រួសារ" }}
           useTemplateLink="/app/events/new?template=housewarming-golden-residence"
         />
       </MemoryRouter>
@@ -52,7 +52,7 @@ describe("GoldenResidence Housewarming Template", () => {
     const opening = screen.getByTestId("golden-residence-opening");
     expect(opening.getAttribute("data-opening-stage")).toBe("idle");
     expect(opening.getAttribute("data-doors-open")).toBe("false");
-    expect(screen.getByTestId("golden-residence-guest-name")).toHaveTextContent("លោក វិរៈ និងគ្រួសារ");
+    expect(screen.getByTestId("golden-residence-guest-name")).toHaveTextContent("លោក សុវណ្ណ និងគ្រួសារ");
     expect(screen.getByTestId("gr-3d-canvas-fallback")).toBeInTheDocument();
 
     const openBtn = screen.getByTestId("golden-residence-open-btn");

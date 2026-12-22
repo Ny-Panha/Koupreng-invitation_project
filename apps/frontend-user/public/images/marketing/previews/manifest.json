@@ -3,7 +3,7 @@
   "captureCommand": "POSTER_DIST_DIR=output/v52-final POSTER_OUT_DIR=output/v52-audit/regenerated-posters-final node apps/frontend-user/scripts/generate-template-posters.mjs; refresh Golden entries only",
   "viewport": "390x844",
   "format": "webp (390w, 780w, quality 0.88)",
-  "count": 24,
+  "count": 28,
   "entries": [
     {
       "templateIdentity": "khmer-floral-gold",
@@ -669,6 +669,110 @@
         "unavailable": false,
         "brokenImages": [],
         "headingText": "You are invited"
+      }
+    },
+    {
+      "templateIdentity": "angkor-sunrise-3d",
+      "aliases": [
+        "ANGKOR_SUNRISE_3D"
+      ],
+      "renderer": "AngkorSunrise3DLayout",
+      "locale": "km",
+      "viewport": "390x844",
+      "files": {
+        "390w": "/images/marketing/previews/angkor-sunrise-3d-km-390.webp",
+        "780w": "/images/marketing/previews/angkor-sunrise-3d-km-780.webp"
+      },
+      "sha256": {
+        "390w": "9ebb4eca0f62bc5a107043dee09174a7b2cef0128526694f0593943ac881066a",
+        "780w": "c20d1476282aad9f5f209410ecc7ee95d6832e2efeda030f5279b4203decbd4e"
+      },
+      "bytes": {
+        "390w": 25234,
+        "780w": 62978
+      },
+      "diagnostics": {
+        "unavailable": false,
+        "brokenImages": [],
+        "headingText": ""
+      }
+    },
+    {
+      "templateIdentity": "angkor-sunrise-3d",
+      "aliases": [
+        "ANGKOR_SUNRISE_3D"
+      ],
+      "renderer": "AngkorSunrise3DLayout",
+      "locale": "en",
+      "viewport": "390x844",
+      "files": {
+        "390w": "/images/marketing/previews/angkor-sunrise-3d-en-390.webp",
+        "780w": "/images/marketing/previews/angkor-sunrise-3d-en-780.webp"
+      },
+      "sha256": {
+        "390w": "7a0c749c4ad82f32b9640d6e0c7fbc00f9dbe675a97a66e3159d3e7fcea1bb43",
+        "780w": "94de2ff3284289c203d565addc5e38a3be8bad731ab4b4b86c12390b319fbaf6"
+      },
+      "bytes": {
+        "390w": 24938,
+        "780w": 60242
+      },
+      "diagnostics": {
+        "unavailable": false,
+        "brokenImages": [],
+        "headingText": ""
+      }
+    },
+    {
+      "templateIdentity": "khmer-grand-hall-3d",
+      "aliases": [
+        "KHMER_GRAND_HALL_3D"
+      ],
+      "renderer": "KhmerGrandHall3DLayout",
+      "locale": "km",
+      "viewport": "390x844",
+      "files": {
+        "390w": "/images/marketing/previews/khmer-grand-hall-3d-km-390.webp",
+        "780w": "/images/marketing/previews/khmer-grand-hall-3d-km-780.webp"
+      },
+      "sha256": {
+        "390w": "2f5bba232150bbe5fce91f656d9012e24436388f0b5023789ac9566830023876",
+        "780w": "0b76596828d7162fd3f70638afb7d6e48d11bc312eb3a30db0b958a6a32e39cd"
+      },
+      "bytes": {
+        "390w": 31512,
+        "780w": 80364
+      },
+      "diagnostics": {
+        "unavailable": false,
+        "brokenImages": [],
+        "headingText": ""
+      }
+    },
+    {
+      "templateIdentity": "khmer-grand-hall-3d",
+      "aliases": [
+        "KHMER_GRAND_HALL_3D"
+      ],
+      "renderer": "KhmerGrandHall3DLayout",
+      "locale": "en",
+      "viewport": "390x844",
+      "files": {
+        "390w": "/images/marketing/previews/khmer-grand-hall-3d-en-390.webp",
+        "780w": "/images/marketing/previews/khmer-grand-hall-3d-en-780.webp"
+      },
+      "sha256": {
+        "390w": "9e6e13ddb36a9fbe6b7814c709b2ce2915f75afb58d40499c07f9ed35d2c178e",
+        "780w": "c4fbffbf53a7337845bd8c3454ea2a2c2fdc3e99fa7d8c911b1fa8e035ea68c6"
+      },
+      "bytes": {
+        "390w": 31004,
+        "780w": 76376
+      },
+      "diagnostics": {
+        "unavailable": false,
+        "brokenImages": [],
+        "headingText": ""
       }
     }
   ]

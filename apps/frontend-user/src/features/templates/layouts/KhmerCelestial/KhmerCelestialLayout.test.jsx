@@ -31,9 +31,9 @@ const content = {
     music: true,
   },
   languageMode: "both",
-  groom: "វិរៈ",
+  groom: "សុវណ្ណ",
   bride: "សុភ័ក្រ្តា",
-  groomEn: "Vireak",
+  groomEn: "Sovann",
   brideEn: "Sophea",
   title: "សិរីមង្គលអាពាហ៍ពិពាហ៍",
   dateText: "ថ្ងៃអាទិត្យ ទី២០ ខែធ្នូ ឆ្នាំ២០២៦",
@@ -394,7 +394,7 @@ describe("KhmerCelestialLayout integration", () => {
       gift: [{
         id: "aba",
         bank: "ABA Bank",
-        account: "Koeung Vireak",
+        account: "Sok Sovann",
         number: "000 111 222",
         qrValue: "ABA|000111222",
       }],
@@ -446,7 +446,7 @@ describe("KhmerCelestialLayout integration", () => {
       "src",
       "/invitations/khmer-celestial/burgundy-bokeh.mp4"
     );
-    expect(screen.getAllByAltText("ស្លាកឈ្មោះ វិរៈ និង សុភ័ក្រ្តា")).toHaveLength(1);
+    expect(screen.getAllByAltText("ស្លាកឈ្មោះ សុវណ្ណ និង សុភ័ក្រ្តា")).toHaveLength(1);
     expect(document.querySelector(".kc-hero__brand")).toHaveAttribute("src", "/invitations/khmer-celestial/koupreng-gold-mark.webp");
     expect(document.querySelector(".invitation-branding__custom")).toHaveAttribute("src", "/invitations/khmer-celestial/koupreng-gold-mark.webp");
     expect(document.querySelector('[data-branding="koupreng"]')).not.toBeInTheDocument();

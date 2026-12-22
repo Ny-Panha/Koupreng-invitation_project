@@ -27,8 +27,8 @@
   --kgh-font-body: "Kantumruy Pro", system-ui, -apple-system, sans-serif;
   --kgh-font-latin: "Cinzel", Georgia, serif;
 
-  --asset-hero: url("/templates/khmer-grand-hall-3d/cover-preview.svg");
-  --asset-frame: none;
+  --asset-hero: url("/templates/khmer-grand-hall-3d/hero-grand-hall.webp");
+  --asset-frame: url("/templates/khmer-grand-hall-3d/brocade-rail.webp");
   --asset-ornament: none;
 
   position: relative;
@@ -182,7 +182,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  opacity: 0.92;
+  opacity: 1;
   transition: opacity 0.9s ease;
 }
 
@@ -204,7 +204,7 @@
     var(--tpl-primary) 76%,
     var(--kgh-burgundy-dark) 100%
   );
-  opacity: 0.88;
+  opacity: 0.62;
   transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease 0.5s;
   will-change: transform;
 }
@@ -272,24 +272,65 @@
 
 .tpl-khmer-grand-hall-3d .kgh-gate-card {
   position: relative;
-  width: min(100%, 420px);
-  padding: 32px 22px 28px;
+  width: min(100%, 408px);
+  padding: 0;
   border-radius: 22px;
   border: 1.5px solid var(--tpl-secondary);
   background: linear-gradient(
     180deg,
-    rgba(52, 10, 18, 0.84) 0%,
-    rgba(36, 7, 13, 0.9) 100%
+    rgba(52, 10, 18, 0.88) 0%,
+    rgba(32, 6, 12, 0.94) 100%
   );
   backdrop-filter: blur(8px);
   text-align: center;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(212, 175, 55, 0.24);
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(212, 175, 55, 0.24);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-gate-photo-frame {
+  position: relative;
+  width: 100%;
+  height: clamp(158px, 24svh, 216px);
+  overflow: hidden;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--tpl-secondary) 72%, transparent);
+  background: var(--kgh-burgundy-dark);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-gate-cover-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-gate-cover-bg img {
+  object-position: center 42%;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-gate-photo-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(28, 6, 12, 0.16) 0%,
+    rgba(28, 6, 12, 0.06) 52%,
+    rgba(42, 8, 15, 0.82) 100%
+  );
+}
+
+.tpl-khmer-grand-hall-3d .kgh-gate-body {
+  position: relative;
+  z-index: 4;
+  padding: 14px 20px 24px;
 }
 
 .tpl-khmer-grand-hall-3d .kgh-corner {
   position: absolute;
-  width: 34px;
-  height: 34px;
+  z-index: 6;
+  width: 32px;
+  height: 32px;
   color: var(--tpl-secondary);
   pointer-events: none;
 }
@@ -799,14 +840,103 @@
   cursor: pointer;
 }
 
+/* Atmospheric Royal Grand Hall Backdrop Flanking the Crimson-Gold Brocade Folio */
+.tpl-khmer-grand-hall-3d .kgh-flat-surface {
+  position: relative;
+  width: 100%;
+  isolation: isolate;
+  overflow-x: clip;
+  background-color: #24070d;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(28, 6, 12, 0.8) 0%,
+      rgba(56, 12, 22, 0.72) 50%,
+      rgba(26, 6, 10, 0.86) 100%
+    ),
+    url("/templates/khmer-grand-hall-3d/hero-grand-hall.webp");
+  background-size: cover;
+  background-position: center top;
+  background-attachment: fixed;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-heritage-folio {
+  position: relative;
+  width: min(100%, 588px);
+  margin: 0 auto;
+  padding-inline: 26px;
+  background-color: var(--tpl-bg);
+  background-image:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--tpl-bg) 84%, transparent) 0%,
+      color-mix(in srgb, var(--tpl-surface) 80%, transparent) 55%,
+      color-mix(in srgb, var(--tpl-secondary) 7%, color-mix(in srgb, var(--tpl-bg) 86%, transparent)) 100%
+    ),
+    url("/templates/khmer-grand-hall-3d/marble-paper.webp");
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 360px 360px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--tpl-secondary) 55%, transparent),
+    0 24px 80px rgba(10, 2, 4, 0.62);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-heritage-folio::before,
+.tpl-khmer-grand-hall-3d .kgh-heritage-folio::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 26px;
+  z-index: 6;
+  pointer-events: none;
+  background-image: url("/templates/khmer-grand-hall-3d/brocade-rail.webp");
+  background-repeat: repeat-y;
+  background-size: 26px auto;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kgh-gold-light) 44%, transparent);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-heritage-folio::before {
+  left: 0;
+  border-right: 1.5px solid var(--tpl-secondary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-heritage-folio::after {
+  right: 0;
+  transform: scaleX(-1);
+  border-right: 1.5px solid var(--tpl-secondary);
+}
+
+@media (max-width: 600px) {
+  .tpl-khmer-grand-hall-3d .kgh-flat-surface {
+    background-attachment: scroll;
+  }
+
+  .tpl-khmer-grand-hall-3d .kgh-heritage-folio {
+    width: 100%;
+    padding-inline: 16px;
+    box-shadow: none;
+  }
+
+  .tpl-khmer-grand-hall-3d .kgh-heritage-folio::before,
+  .tpl-khmer-grand-hall-3d .kgh-heritage-folio::after {
+    width: 16px;
+    background-size: 16px auto;
+  }
+}
+
 .tpl-khmer-grand-hall-3d .kgh-flat-main {
   width: 100%;
-  max-width: 720px;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 20px 14px 64px;
+  padding: 0 0 48px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 18px;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-section:not(.kgh-hero) {
+  padding-inline: 14px;
 }
 
 .tpl-khmer-grand-hall-3d .kgh-section {
@@ -816,40 +946,84 @@
 
 .tpl-khmer-grand-hall-3d .kgh-hero-card {
   position: relative;
-  padding: 36px 20px 32px;
-  border-radius: 24px;
-  border: 1.5px solid var(--tpl-secondary);
-  background: linear-gradient(180deg, var(--tpl-primary) 0%, var(--kgh-burgundy-deep) 100%);
-  color: var(--kgh-cream-on-dark);
+  padding: 0 0 26px;
+  border-radius: 0 0 24px 24px;
+  border-bottom: 1.5px solid var(--tpl-secondary);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--tpl-surface) 92%, transparent) 0%,
+      color-mix(in srgb, var(--tpl-bg) 86%, transparent) 100%
+    ),
+    url("/templates/khmer-grand-hall-3d/marble-paper.webp");
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 360px 360px;
+  color: var(--tpl-text-primary);
   text-align: center;
-  box-shadow: var(--kgh-shadow-card);
+  box-shadow: 0 18px 40px -24px rgba(43, 14, 20, 0.32);
+  overflow: hidden;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-hero-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  max-height: 410px;
+  overflow: hidden;
+  border-bottom: 2.5px solid var(--tpl-secondary);
+  background: var(--kgh-burgundy-dark);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-hero-cover-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tpl-khmer-grand-hall-3d .kgh-hero-media-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(28, 6, 12, 0.14) 0%,
+    rgba(28, 6, 12, 0.04) 55%,
+    rgba(28, 6, 12, 0.38) 100%
+  );
+}
+
+.tpl-khmer-grand-hall-3d .kgh-hero-body {
+  padding: 20px 14px 4px;
 }
 
 .tpl-khmer-grand-hall-3d .kgh-eyebrow {
   margin: 0 0 4px;
   font-family: var(--kgh-font-heading);
-  font-size: clamp(0.95rem, 3.6vw, 1.18rem);
+  font-size: clamp(0.95rem, 3.6vw, 1.16rem);
   line-height: 1.85;
-  color: var(--kgh-gold-light);
+  color: var(--tpl-primary);
 }
 
 .tpl-khmer-grand-hall-3d .kgh-sub-eyebrow {
-  margin: 0 0 12px;
-  font-size: 0.88rem;
-  color: rgba(251, 246, 236, 0.86);
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--tpl-text-muted);
 }
 
 .tpl-khmer-grand-hall-3d .kgh-hero-names {
-  margin: 12px 0 16px;
+  margin: 8px 0 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 4px;
   font-family: var(--kgh-font-heading);
-  font-size: clamp(1.38rem, 5.8vw, 2.15rem);
+  font-size: clamp(1.5rem, 6vw, 2.2rem);
   font-weight: 400;
-  line-height: 1.8;
-  color: var(--kgh-cream-on-dark);
+  line-height: 1.85;
+  color: var(--tpl-primary);
   overflow-wrap: anywhere;
   word-break: break-word;
   padding-block: 4px;
@@ -864,20 +1038,24 @@
 
 .tpl-khmer-grand-hall-3d .kgh-hero-date,
 .tpl-khmer-grand-hall-3d .kgh-hero-venue {
-  margin: 6px auto 0;
+  margin: 5px auto 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
   gap: 6px;
   font-size: 0.92rem;
-  color: var(--kgh-gold-light);
+  color: var(--tpl-text-primary);
   max-width: 100%;
 }
 
 .tpl-khmer-grand-hall-3d .kgh-hero-venue {
   display: flex;
-  color: rgba(251, 246, 236, 0.9);
+  color: var(--tpl-text-secondary);
+}
+
+.tpl-khmer-grand-hall-3d .kgh-hero-countdown {
+  margin-top: 14px;
 }
 
 .tpl-khmer-grand-hall-3d .kgh-paper-card {

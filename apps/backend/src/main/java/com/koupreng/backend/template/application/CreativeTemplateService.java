@@ -145,9 +145,7 @@ public class CreativeTemplateService {
     @Transactional
     public Draft updateMetadata(Long id, UpdateMetadata input, Authentication actor, HttpServletRequest request) {
         var template = requireExists(templates.findForUpdate(id).orElse(null));
-        if (!template.isCreative()) {
-            legacyMigration.ensureCreativeDraft(template);
-        }
+        legacyMigration.ensureCreativeDraft(template);
         boolean keepingPlanOnlyAccess = template.isPremium() && template.getPrice() != null
                 && template.getPrice().signum() == 0 && input.price() != null && input.price().signum() == 0;
         if (input.premium() && !keepingPlanOnlyAccess && (input.price() == null || input.price().signum() <= 0)
@@ -158,7 +156,7 @@ public class CreativeTemplateService {
         String thumbnail = input.thumbnailUrl() == null || input.thumbnailUrl().isBlank()
                 ? (template.getThumbnailUrl() != null ? template.getThumbnailUrl() : DEFAULT_THUMBNAIL)
                 : input.thumbnailUrl();
-        library.verifyReferences(Set.of(new CreativeTemplateLibrary.Reference("image", thumbnail)));
+        library.verifyThumbnailReference(thumbnail, template.getThumbnailUrl());
 
         JsonNode document = CreativeTemplateContract.read(template.getCreativeDraftJson());
         validateDocument(document, input.premium(), false);
@@ -223,6 +221,12 @@ public class CreativeTemplateService {
         var template = lock(id, input.revision());
         String publishedJson = CreativeTemplateContract.publicationDocument(template.getCreativeDraftJson());
         var document = CreativeTemplateContract.read(publishedJson);
+        if (CreativeTemplateContract.hasNativeRenderer(template.getCode())
+                && !template.getCode().equals(document.path("nativeRenderer").asText())) {
+            throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "CREATIVE_DOCUMENT_INVALID",
+                    "Native templates must publish with their assigned renderer.",
+                    Map.of("path", "nativeRenderer"));
+        }
         validateDocument(document, template.isPremium(), true);
         var active = template.getCreativeActiveVersion();
         if (active != null && active.getDocumentJson().equals(publishedJson)

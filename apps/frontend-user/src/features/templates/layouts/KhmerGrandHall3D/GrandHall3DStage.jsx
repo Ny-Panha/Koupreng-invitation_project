@@ -530,42 +530,54 @@ export default function GrandHall3DStage({
                 <KhmerCornerOrnament className="kgh-corner kgh-corner--bl" />
                 <KhmerCornerOrnament className="kgh-corner kgh-corner--br" />
 
-                <KhmerTopFinial />
+                <div className="kgh-gate-photo-frame" aria-hidden="true">
+                  <CoverBackground
+                    content={model.coverContent}
+                    templateDefault={templateManifest.cover}
+                    className="kgh-gate-cover-bg"
+                    priority={true}
+                  />
+                  <div className="kgh-gate-photo-scrim" />
+                </div>
 
-                <p className="kgh-gate-kicker">{model.title}</p>
-                <p className="kgh-gate-subtitle">{model.subtitle}</p>
+                <div className="kgh-gate-body">
+                  <KhmerTopFinial />
 
-                <h1 className="kgh-gate-names" data-testid="khmer-grand-hall-cover-names">
-                  <span className="kgh-gate-name-line">{model.groomName}</span>
-                  <span className="kgh-gate-amp" aria-hidden="true">
-                    &amp;
-                  </span>
-                  <span className="kgh-gate-name-line">{model.brideName}</span>
-                </h1>
+                  <p className="kgh-gate-kicker">{model.title}</p>
+                  <p className="kgh-gate-subtitle">{model.subtitle}</p>
 
-                {formattedDate && (
-                  <p className="kgh-gate-date" data-testid="khmer-grand-hall-cover-date">
-                    {formattedDate}
-                    {formattedTime ? ` · ${formattedTime}` : ""}
-                  </p>
-                )}
+                  <h1 className="kgh-gate-names" data-testid="khmer-grand-hall-cover-names">
+                    <span className="kgh-gate-name-line">{model.groomName}</span>
+                    <span className="kgh-gate-amp" aria-hidden="true">
+                      &amp;
+                    </span>
+                    <span className="kgh-gate-name-line">{model.brideName}</span>
+                  </h1>
 
-                {model.guestName && (
-                  <div className="kgh-gate-guest">
-                    <span className="kgh-gate-guest-label">{t("សូមគោរពអញ្ជើញ", "Cordially Inviting")}</span>
-                    <strong>{model.guestName}</strong>
-                  </div>
-                )}
+                  {formattedDate && (
+                    <p className="kgh-gate-date" data-testid="khmer-grand-hall-cover-date">
+                      {formattedDate}
+                      {formattedTime ? ` · ${formattedTime}` : ""}
+                    </p>
+                  )}
 
-                <button
-                  type="button"
-                  className="kgh-open-btn"
-                  onClick={handleOpenGate}
-                  data-testid="khmer-grand-hall-open-btn"
-                >
-                  <Sparkles size={17} aria-hidden="true" />
-                  <span>{t("បើកធៀប", "Open Invitation")}</span>
-                </button>
+                  {model.guestName && (
+                    <div className="kgh-gate-guest">
+                      <span className="kgh-gate-guest-label">{t("សូមគោរពអញ្ជើញ", "Cordially Inviting")}</span>
+                      <strong>{model.guestName}</strong>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    className="kgh-open-btn"
+                    onClick={handleOpenGate}
+                    data-testid="khmer-grand-hall-open-btn"
+                  >
+                    <Sparkles size={17} aria-hidden="true" />
+                    <span>{t("បើកធៀប", "Open Invitation")}</span>
+                  </button>
+                </div>
               </div>
             </div>
           )}

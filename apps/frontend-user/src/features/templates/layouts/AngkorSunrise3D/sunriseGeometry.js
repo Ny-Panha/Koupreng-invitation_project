@@ -355,16 +355,33 @@ export function detectWebGLSupport() {
   }
   try {
     const canvas = document.createElement("canvas");
-    const gl =
-      canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: false }) ||
-      canvas.getContext("webgl", { failIfMajorPerformanceCaveat: false }) ||
-      canvas.getContext("experimental-webgl");
+    // Three.js 0.182+ strictly requires WebGL2 (WebGL1 support was removed in r163).
+    const gl = canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: false });
     if (!gl) return false;
     const ext = gl.getExtension?.("WEBGL_lose_context");
     ext?.loseContext?.();
     return true;
   } catch {
     return false;
+  }
+}
+
+export function createSunriseWebGLRenderer(canvas, lowEnd, RendererCtor = THREE.WebGLRenderer) {
+  try {
+    return new RendererCtor({
+      canvas,
+      antialias: !lowEnd,
+      alpha: false,
+      powerPreference: "high-performance",
+    });
+  } catch (err) {
+    console.warn("[AngkorSunrise3D] Retrying WebGLRenderer with safe attributes:", err);
+    return new RendererCtor({
+      canvas,
+      antialias: false,
+      alpha: false,
+      powerPreference: "default",
+    });
   }
 }
 
@@ -2629,12 +2646,7 @@ export function createAngkorSunriseScene(
   const maxDpr = isSmallPhone ? 1.5 : 2;
   const dustCount = getGoldDustCap(resolvedWidth);
 
-  const renderer = new THREE.WebGLRenderer({
-    canvas,
-    antialias: !lowEnd,
-    alpha: false,
-    powerPreference: "high-performance",
-  });
+  const renderer = createSunriseWebGLRenderer(canvas, lowEnd);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = reducedMotion ? 1.08 : 0.96;

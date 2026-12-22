@@ -47,10 +47,12 @@ import FamilyNames from "../../shared/FamilyNames";
 import IllustratedMap from "../../shared/IllustratedMap";
 import ProgramTimeline from "../../shared/ProgramTimeline";
 import KhmerLunarDate from "../../shared/KhmerLunarDate";
+import CoverBackground from "../../shared/Openings/CoverBackground";
 import { rsvpService } from "@/features/rsvp/api/rsvpApi";
 import GrandHall3DStage from "./GrandHall3DStage";
 import { detectWebGLSupport } from "./hallGeometry";
 import { normalizeKhmerGrandHallContent } from "./khmerGrandHall3dModel";
+import templateManifest from "./template.json";
 import "./khmer-grand-hall-3d.css";
 
 function RevealBlock({ children, className = "", reducedMotion = false, delay = 0 }) {
@@ -269,7 +271,7 @@ export default function KhmerGrandHall3DLayout({
   );
 
   const rootRef = useRef(null);
-  const channel = useMemo(() => previewChannel || readEmbeddedPreviewChannel(), [previewChannel]);
+  const channel = useMemo(() => previewChannel ?? readEmbeddedPreviewChannel(), [previewChannel]);
 
   const startClosed = preview
     ? Boolean(previewStartClosed)
@@ -559,31 +561,52 @@ export default function KhmerGrandHall3DLayout({
             data-tx-section="hero"
           >
             <RevealBlock reducedMotion={reducedMotion} className="kgh-hero-card">
-              <p className="kgh-eyebrow">{model.title}</p>
-              <p className="kgh-sub-eyebrow">{model.subtitle}</p>
-              <SectionDivider />
-              <h1 className="kgh-hero-names" data-testid="kgh-hero-names">
-                <span>{model.groomName}</span>
-                <span className="kgh-hero-amp" aria-hidden="true">
-                  &amp;
-                </span>
-                <span>{model.brideName}</span>
-              </h1>
-              {formattedDate && (
-                <p className="kgh-hero-date">
-                  <Calendar size={16} aria-hidden="true" />
-                  <span>
-                    {formattedDate}
-                    {formattedTime ? ` · ${formattedTime}` : ""}
+              <div className="kgh-hero-media">
+                <CoverBackground
+                  content={model.coverContent}
+                  templateDefault={templateManifest.cover}
+                  className="kgh-hero-cover-bg"
+                  priority={false}
+                />
+                <div className="kgh-hero-media-scrim" aria-hidden="true" />
+              </div>
+              <div className="kgh-hero-body">
+                <p className="kgh-eyebrow">{model.title}</p>
+                <p className="kgh-sub-eyebrow">{model.subtitle}</p>
+                <SectionDivider />
+                <h1 className="kgh-hero-names" data-testid="kgh-hero-names">
+                  <span>{model.groomName}</span>
+                  <span className="kgh-hero-amp" aria-hidden="true">
+                    &amp;
                   </span>
-                </p>
-              )}
-              {model.venueName && (
-                <p className="kgh-hero-venue">
-                  <MapPin size={15} aria-hidden="true" />
-                  <span>{model.venueName}</span>
-                </p>
-              )}
+                  <span>{model.brideName}</span>
+                </h1>
+                {formattedDate && (
+                  <p className="kgh-hero-date">
+                    <Calendar size={16} aria-hidden="true" />
+                    <span>
+                      {formattedDate}
+                      {formattedTime ? ` · ${formattedTime}` : ""}
+                    </span>
+                  </p>
+                )}
+                {model.venueName && (
+                  <p className="kgh-hero-venue">
+                    <MapPin size={15} aria-hidden="true" />
+                    <span>{model.venueName}</span>
+                  </p>
+                )}
+                {eventResolved.instant !== null && !eventResolved.allDay && (
+                  <div className="kgh-hero-countdown">
+                    <WeddingCountdown
+                      instant={eventResolved.instant}
+                      english={en}
+                      numerals={numerals}
+                      style="theme"
+                    />
+                  </div>
+                )}
+              </div>
             </RevealBlock>
           </section>
         );
@@ -1040,7 +1063,7 @@ export default function KhmerGrandHall3DLayout({
 
         {/* Phase 2: Flat Editorial Invitation Pages (immediately below 3D hall once opened) */}
         {gateOpened && (
-          <>
+          <div className="kgh-flat-surface">
             <header className="kgh-flat-topbar">
               <div className="kgh-flat-topbar-left">
                 {showBack && !preview && (
@@ -1075,10 +1098,12 @@ export default function KhmerGrandHall3DLayout({
               </div>
             </header>
 
-            <main ref={flatMainRef} className="kgh-flat-main" data-testid="khmer-grand-hall-flat-pages">
-              {visibleSections.map((key) => renderSection(key))}
-            </main>
-          </>
+            <div className="kgh-heritage-folio">
+              <main ref={flatMainRef} className="kgh-flat-main" data-testid="khmer-grand-hall-flat-pages">
+                {visibleSections.map((key) => renderSection(key))}
+              </main>
+            </div>
+          </div>
         )}
 
         {/* Polaroid Lightbox Dialog */}
@@ -1145,7 +1170,7 @@ KhmerGrandHall3DLayout.propTypes = {
   liveData: PropTypes.object,
   preview: PropTypes.bool,
   previewStartClosed: PropTypes.bool,
-  previewChannel: PropTypes.string,
+  previewChannel: PropTypes.oneOfType([PropTypes.bool, PropTypes.object, PropTypes.string]),
   previewGateCommand: PropTypes.object,
   isHostedInvitation: PropTypes.bool,
   showBack: PropTypes.bool,

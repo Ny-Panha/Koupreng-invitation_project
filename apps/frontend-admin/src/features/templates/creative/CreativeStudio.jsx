@@ -24,12 +24,14 @@ const PANELS = [
   ["settings", Settings, "Settings", "ការកំណត់"],
 ];
 const NATIVE_SECTIONS = {
+  hero: ["Cover hero", "គម្រប"], invitation: ["Invitation", "លិខិតអញ្ជើញ"],
   countdown: ["Calendar", "ប្រតិទិន"], schedule: ["Wedding program", "កម្មវិធីមង្គលការ"],
   menu: ["Food & drinks", "មុខម្ហូប និងភេសជ្ជៈ"], map: ["Venue", "ទីតាំង"], gallery: ["Gallery", "កម្រងរូបភាព"],
-  gift: ["Wedding gifts", "ចំណងដៃ"],
+  gift: ["Wedding gifts", "ចំណងដៃ"], rsvp: ["RSVP", "ឆ្លើយតបការចូលរួម"],
   story: ["Story", "រឿងរ៉ាវ"], wishes: ["Wedding wishes", "ពាក្យជូនពរ"],
   memories: ["Wedding memories", "អនុស្សាវរីយ៍"], closing: ["Final closing (Required)", "ផ្នែកបញ្ចប់ (មិនអាចលុបបាន)"],
 };
+const nativeSectionLabel = (key) => NATIVE_SECTIONS[key] || [key, key];
 
 function OpeningSettings({ document, update, assets, contract, preview, scrub, seek, editStage, startJourney, copy }) {
   const opening = document.opening || {};
@@ -462,7 +464,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
   const [editing, setEditing] = useState(true);
   const [device, setDevice] = useState("mobile");
   const [zoom, setZoom] = useState("fit");
-  const [locale, setLocale] = useState("EN");
+  const [locale, setLocale] = useState(nativeSections ? "KH" : "EN");
   const [dark, setDark] = useState(() => {
     const saved = localStorage.getItem("koupreng.creative.theme");
     return saved
@@ -854,7 +856,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
           {panel === "components" && <ComponentLibrary definitions={contract.types} add={add} copy={copy} />}
           {panel === "layers" && (nativeSections ? <div className="cs-property-fields">
             {nativeSections.map(key => <button type="button" key={key} aria-pressed={selection === key}
-              onClick={() => { selectStage("content"); selectCanvas(key); }}>{copy(...NATIVE_SECTIONS[key])}</button>)}
+              onClick={() => { selectStage("content"); selectCanvas(key); }}>{copy(...nativeSectionLabel(key))}</button>)}
           </div> : <CreativeLayers nodes={doc.components} selected={selected?.node.id} select={select} definitions={definitions} copy={copy}
             dragging={dragging} actions={actions} stageFilter={stageFilter ? activeStage : null}
             onToggleStageFilter={val => setStageFilter(val)}
@@ -985,7 +987,7 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
             </header>
             {nativeSections ? <div className="cs-property-fields">
               {nativeSections.includes(selection) ? <>
-                <h3>{copy(...NATIVE_SECTIONS[selection])}</h3>
+                <h3>{copy(...nativeSectionLabel(selection))}</h3>
                 <label className="cs-check"><input type="checkbox" disabled={selection === "closing"} checked={selection === "closing" ? true : doc.nativeVisibility?.[selection] !== false} onChange={event => {
                   if (selection === "closing") return;
                   const visible = event.target.checked;

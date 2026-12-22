@@ -1239,13 +1239,13 @@ export default function GoldenResidenceLayout({
                       ) : (
                         <QRCode
                           id={`gr-qr-${acc.id}`}
-                          value={acc.qrValue || `${acc.bank}|${acc.account}|${acc.number}`}
+                          value={acc.qrValue || [acc.bank, acc.account, acc.number].filter(Boolean).join("|")}
                           size={168}
                         />
                       )}
                     </div>
                     <p className="gr-khqr-bank">{acc.bank}</p>
-                    <p className="gr-khqr-account">{acc.account}</p>
+                    {acc.account && <p className="gr-khqr-account">{acc.account}</p>}
                     {acc.number && <p className="gr-khqr-number">{acc.number}</p>}
                     <div className="gr-khqr-actions">
                       <button

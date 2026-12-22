@@ -21,11 +21,16 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class CreativeTemplateLibrary {
+    private static final Pattern SAFE_TEMPLATE_COVER =
+            Pattern.compile("^/templates/[a-z0-9]+(?:-[a-z0-9]+)*/[a-z0-9][a-z0-9._-]*\\.(webp|png|jpg|jpeg|svg)\\z");
+    private static final Pattern SAFE_EXISTING_COVER =
+            Pattern.compile("^/(templates|creative-assets|images|invitations|facebook)/[a-zA-Z0-9][a-zA-Z0-9/._-]*\\.(webp|png|jpg|jpeg|svg)\\z");
     private final CreativeTemplateAssetRepository assets;
     private final CreativeTemplatePresetRepository presets;
     private final FileUploadValidator uploads;
@@ -113,6 +118,23 @@ public class CreativeTemplateLibrary {
         preset.setFavorite(input.favorite());
         preset.setArchived(input.archived());
         return Preset.from(preset);
+    }
+
+    void verifyThumbnailReference(String url, String currentThumbnailUrl) {
+        if (url != null && (CreativeTemplateContract.isBuiltInImage(url)
+                || isSafeTemplateCover(url)
+                || (currentThumbnailUrl != null && currentThumbnailUrl.equals(url) && isSafeExistingCover(url)))) {
+            return;
+        }
+        verifyReferences(Set.of(new Reference("image", url)));
+    }
+
+    private static boolean isSafeTemplateCover(String url) {
+        return !url.contains("..") && !url.contains("//") && SAFE_TEMPLATE_COVER.matcher(url).matches();
+    }
+
+    private static boolean isSafeExistingCover(String url) {
+        return !url.contains("..") && !url.contains("//") && SAFE_EXISTING_COVER.matcher(url).matches();
     }
 
     void verifyReferences(Set<Reference> references) {

@@ -17,6 +17,10 @@ export default function VelvetCurtainOpening({
     content.openingVideo
   );
 
+  const safeGroom = String(groom || "").trim();
+  const safeBride = String(bride || "").trim();
+  const coupleHeading = safeGroom && safeBride ? `${safeGroom} & ${safeBride}` : (safeGroom || safeBride);
+
   return (
     <div
       className={`el-curtain-overlay ${opened ? "opened" : ""} ${hasCustomCover ? "has-custom-bg" : ""}`}
@@ -59,9 +63,11 @@ export default function VelvetCurtainOpening({
         >
           <Sparkles className="w-10 h-10 text-emerald-950" aria-hidden="true" />
         </button>
-        <h2 style={{ fontFamily: '"Moul", "Noto Sans Khmer", serif', lineHeight: 1.8, overflowWrap: 'anywhere', fontSize: "clamp(1.25rem, 5vw, 1.75rem)", color: "var(--el-gold-light)", marginBottom: "0.5rem" }}>
-          {groom && bride ? `${groom} & ${bride}` : (groom || bride || "កឿង វីរៈ & ឡុង សុម៉ាលី")}
-        </h2>
+        {coupleHeading && (
+          <h2 style={{ fontFamily: '"Moul", "Noto Sans Khmer", serif', lineHeight: 1.8, overflowWrap: 'anywhere', fontSize: "clamp(1.25rem, 5vw, 1.75rem)", color: "var(--el-gold-light)", marginBottom: "0.5rem" }}>
+            {coupleHeading}
+          </h2>
+        )}
         <p style={{ color: "#cbd5e0", fontSize: "0.9rem", marginBottom: "1.5rem" }}>
           សិរីមង្គលអាពាហ៍ពិពាហ៍ប្រណិត
         </p>

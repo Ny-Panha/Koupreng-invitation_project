@@ -911,7 +911,7 @@ export default function TemplateExperience(props) {
     const code = tpl?.code || tpl?.id;
     const wedding = !['housewarming-golden-residence', 'engagement-elegance', 'event-essential', 'template-boilerplate', 'birthday'].includes(code)
         && !['HOUSEWARMING', 'ENGAGEMENT', 'BIRTHDAY', 'ANNIVERSARY'].includes(String(tpl?.category || '').toUpperCase());
-    const demoVariant = wedding && !channel && !props.isHostedInvitation && !props.content && !tpl?.hostContent
+    const demoVariant = wedding && !channel && !props.nativeDraft && !props.isHostedInvitation && !props.content && !tpl?.hostContent
         ? ceremonyVariant(code) : null;
     const renderer = native ? resolveTemplateRenderer(tpl) : resolution;
     if (!renderer.available) return <TemplateUnavailable />;

@@ -4,7 +4,9 @@
   "nativeRenderers": {
     "khmer-celestial": ["countdown", "schedule", "map", "gallery", "gift", "story"],
     "khmer-floral-gold": ["countdown", "schedule", "map", "gallery", "gift", "story"],
-    "royal-garden-cinematic": ["countdown", "schedule", "map", "gallery", "gift", "wishes"]
+    "royal-garden-cinematic": ["countdown", "schedule", "map", "gallery", "gift", "wishes"],
+    "angkor-sunrise-3d": ["countdown", "schedule", "map", "gallery", "gift", "story", "wishes"],
+    "khmer-grand-hall-3d": ["countdown", "schedule", "map", "gallery", "gift", "story", "wishes"]
   },
   "openingStyles": [
     "envelope",

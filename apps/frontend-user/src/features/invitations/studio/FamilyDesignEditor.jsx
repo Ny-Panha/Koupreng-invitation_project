@@ -221,7 +221,7 @@ export function MonogramEditor({ value, onChange, entitled, supported, english =
         <input
           maxLength={60}
           value={config.text}
-          placeholder={isEn ? 'e.g. V & S' : 'ឧ. វ & ស'}
+          placeholder=""
           onChange={e => patch({ text: e.target.value })}
         />
       </label>

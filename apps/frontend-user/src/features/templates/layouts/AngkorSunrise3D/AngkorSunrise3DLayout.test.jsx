@@ -17,6 +17,8 @@ import {
   SUNRISE_DURATION_SEC,
   SUNRISE_STATIONS,
   createAngkorSunriseScene,
+  createSunriseWebGLRenderer,
+  detectWebGLSupport,
   evaluateGateIdleOffset,
   evaluateLotusMotion,
   evaluatePalmSway,
@@ -198,6 +200,7 @@ describe("AngkorSunrise3D Wedding Template", () => {
 
     const stage = screen.getByTestId("angkor-sunrise-stage");
     expect(stage).toHaveAttribute("data-webgl-fallback", "true");
+    expect(stage).toHaveAttribute("data-fallback-reason", "forced");
     expect(screen.queryByTestId("angkor-sunrise-canvas")).toBeNull();
     expect(document.querySelector("canvas")).toBeNull();
     expect(screen.getByTestId("angkor-sunrise-fallback")).toBeInTheDocument();
@@ -209,8 +212,11 @@ describe("AngkorSunrise3D Wedding Template", () => {
     fireEvent.click(screen.getByTestId("angkor-sunrise-open-btn"));
 
     expect(document.body.style.overflow).not.toBe("hidden");
-    expect(screen.getByTestId("angkor-sunrise-fallback-hero")).toBeInTheDocument();
+    expect(screen.queryByTestId("angkor-sunrise-fallback-hero")).toBeNull();
+    expect(screen.queryByTestId("angkor-sunrise-stage")).toBeNull();
     expect(screen.getByTestId("angkor-sunrise-flat-pages")).toBeInTheDocument();
+    expect(screen.getAllByTestId("asr-hero-names")).toHaveLength(1);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByTestId("asr-hero-names")).toHaveTextContent("សុខ ដារ៉ា");
     expect(screen.getByTestId("asr-parents-section")).toBeInTheDocument();
     expect(screen.getByTestId("asr-map-link")).toHaveAttribute(
@@ -241,10 +247,152 @@ describe("AngkorSunrise3D Wedding Template", () => {
       "data-webgl-fallback",
       "true"
     );
+    expect(screen.getByTestId("angkor-sunrise-stage")).toHaveAttribute(
+      "data-fallback-reason",
+      "reduced-motion"
+    );
     expect(document.querySelector("canvas")).toBeNull();
 
     fireEvent.click(screen.getByTestId("angkor-sunrise-open-btn"));
+    expect(screen.queryByTestId("angkor-sunrise-fallback-hero")).toBeNull();
+    expect(screen.queryByTestId("angkor-sunrise-stage")).toBeNull();
     expect(screen.getByTestId("angkor-sunrise-flat-pages")).toBeInTheDocument();
+    expect(screen.getAllByTestId("asr-hero-names")).toHaveLength(1);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  });
+
+  it("logs a warning and falls back to flat pages with a single hero when createAngkorSunriseScene throws", () => {
+    const getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, "getContext")
+      .mockImplementation(() => ({
+        getExtension: () => ({ loseContext: vi.fn() }),
+      }));
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const initError = new Error("Simulated WebGL scene init failure");
+    createAngkorSunriseScene.mockImplementation(() => {
+      throw initError;
+    });
+
+    render(
+      <MemoryRouter>
+        <AngkorSunrise3DLayout
+          tpl={ANGKOR_SUNRISE_3D_TEMPLATE}
+          content={ANGKOR_SUNRISE_3D_TEMPLATE}
+        />
+      </MemoryRouter>
+    );
+
+    expect(getContextSpy).toHaveBeenCalledTimes(1);
+    expect(warnSpy).toHaveBeenCalledWith("[AngkorSunrise3D] WebGL scene init failed:", initError);
+    expect(screen.getByTestId("angkor-sunrise-stage")).toHaveAttribute(
+      "data-webgl-fallback",
+      "true"
+    );
+    expect(screen.getByTestId("angkor-sunrise-stage")).toHaveAttribute(
+      "data-fallback-reason",
+      "init-error"
+    );
+
+    fireEvent.click(screen.getByTestId("angkor-sunrise-open-btn"));
+
+    expect(document.body.style.overflow).not.toBe("hidden");
+    expect(screen.queryByTestId("angkor-sunrise-fallback-hero")).toBeNull();
+    expect(screen.queryByTestId("angkor-sunrise-stage")).toBeNull();
+    expect(screen.getByTestId("angkor-sunrise-flat-pages")).toBeInTheDocument();
+    expect(screen.getAllByTestId("asr-hero-names")).toHaveLength(1);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  });
+
+  it("detectWebGLSupport returns false for WebGL1-only contexts and layout reports no-webgl2", () => {
+    const getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, "getContext")
+      .mockImplementation((type) =>
+        type === "webgl" || type === "experimental-webgl"
+          ? { getExtension: () => ({ loseContext: vi.fn() }) }
+          : null
+      );
+
+    expect(detectWebGLSupport()).toBe(false);
+    expect(getContextSpy).toHaveBeenCalledWith("webgl2", { failIfMajorPerformanceCaveat: false });
+    expect(getContextSpy).not.toHaveBeenCalledWith("webgl", expect.anything());
+    expect(getContextSpy).not.toHaveBeenCalledWith("experimental-webgl");
+
+    render(
+      <MemoryRouter>
+        <AngkorSunrise3DLayout
+          tpl={ANGKOR_SUNRISE_3D_TEMPLATE}
+          content={ANGKOR_SUNRISE_3D_TEMPLATE}
+        />
+      </MemoryRouter>
+    );
+
+    const stage = screen.getByTestId("angkor-sunrise-stage");
+    expect(stage).toHaveAttribute("data-webgl-fallback", "true");
+    expect(stage).toHaveAttribute("data-fallback-reason", "no-webgl2");
+    expect(document.querySelector("canvas")).toBeNull();
+  });
+
+  it("createSunriseWebGLRenderer retries with safe default attributes when high-performance throws", () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const strictError = new Error("high-performance rejected");
+    const safeInstance = { kind: "safe-renderer" };
+    const calls = [];
+    const MockRenderer = vi.fn(function (opts) {
+      calls.push(opts);
+      if (calls.length === 1) throw strictError;
+      return safeInstance;
+    });
+    const fakeCanvas = document.createElement("canvas");
+
+    const result = createSunriseWebGLRenderer(fakeCanvas, false, MockRenderer);
+
+    expect(result).toBe(safeInstance);
+    expect(calls).toEqual([
+      {
+        canvas: fakeCanvas,
+        antialias: true,
+        alpha: false,
+        powerPreference: "high-performance",
+      },
+      {
+        canvas: fakeCanvas,
+        antialias: false,
+        alpha: false,
+        powerPreference: "default",
+      },
+    ]);
+    expect(warnSpy).toHaveBeenCalledWith(
+      "[AngkorSunrise3D] Retrying WebGLRenderer with safe attributes:",
+      strictError
+    );
+  });
+
+  it("guards handleOpenGate synchronously so rapid double-clicks invoke onOpen only once without skipping", () => {
+    createAngkorSunriseScene.mockImplementation(() => createMockSceneCtx());
+    const onOpen = vi.fn();
+    const onSkip = vi.fn();
+
+    render(
+      <AngkorSunrise3DStage
+        model={ANGKOR_SUNRISE_3D_TEMPLATE}
+        isOpen={false}
+        onOpen={onOpen}
+        onSkip={onSkip}
+        webglSupported={true}
+      />
+    );
+
+    expect(screen.getByTestId("angkor-sunrise-stage")).toHaveAttribute(
+      "data-fallback-reason",
+      "none"
+    );
+
+    const openBtn = screen.getByTestId("angkor-sunrise-open-btn");
+    fireEvent.click(openBtn);
+    fireEvent.click(openBtn);
+
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onSkip).not.toHaveBeenCalled();
   });
 
   it("renders real hosted data, hides empty sections cleanly, and mounts hosted RSVP slot", () => {

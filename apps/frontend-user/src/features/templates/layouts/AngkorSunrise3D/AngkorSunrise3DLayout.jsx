@@ -430,7 +430,7 @@ export default function AngkorSunrise3DLayout({
   const rootRef = useRef(null);
   const flatMainRef = useRef(null);
   const lightboxCloseBtnRef = useRef(null);
-  const channel = useMemo(() => previewChannel || readEmbeddedPreviewChannel(), [previewChannel]);
+  const channel = useMemo(() => previewChannel ?? readEmbeddedPreviewChannel(), [previewChannel]);
 
   const startClosed = preview
     ? Boolean(previewStartClosed)
@@ -566,16 +566,22 @@ export default function AngkorSunrise3DLayout({
     }
   }, [model.musicSource, channel]);
 
-  const handleSkipToFlatPages = useCallback(() => {
-    setGateOpened(true);
-    setStageSkipped(true);
-    if (channel) {
-      postPreviewMessage({ type: "GATE_STATE_CHANGE", open: true }, channel);
-    }
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
-    }
-  }, [channel, reducedMotion]);
+  const handleSkipToFlatPages = useCallback(
+    (options) => {
+      if (options?.startMusic && model.musicSource && !musicRef.current.playing) {
+        void musicRef.current.play();
+      }
+      setGateOpened(true);
+      setStageSkipped(true);
+      if (channel) {
+        postPreviewMessage({ type: "GATE_STATE_CHANGE", open: true }, channel);
+      }
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+      }
+    },
+    [model.musicSource, channel, reducedMotion]
+  );
 
   const handleScrollToFlatPages = useCallback(() => {
     setGateOpened(true);
@@ -1409,6 +1415,7 @@ export default function AngkorSunrise3DLayout({
             onToggleMusic={music.toggle}
             reducedMotion={reducedMotion}
             webglSupported={hasWebGL}
+            forceWebGLFallback={forceWebGLFallback}
             coverContent={model.coverContent}
             onSelectGalleryImage={handleSelectGalleryImage}
             onSaveQr={handleSaveQr}
@@ -1463,13 +1470,15 @@ export default function AngkorSunrise3DLayout({
               </div>
             </header>
 
-            <main
-              ref={flatMainRef}
-              className="asr-flat-main"
-              data-testid="angkor-sunrise-flat-pages"
-            >
-              {visibleSections.map((key) => renderSection(key))}
-            </main>
+            <div className="asr-heritage-folio">
+              <main
+                ref={flatMainRef}
+                className="asr-flat-main"
+                data-testid="angkor-sunrise-flat-pages"
+              >
+                {visibleSections.map((key) => renderSection(key))}
+              </main>
+            </div>
           </div>
         )}
 
@@ -1547,7 +1556,7 @@ AngkorSunrise3DLayout.propTypes = {
   liveData: PropTypes.object,
   preview: PropTypes.bool,
   previewStartClosed: PropTypes.bool,
-  previewChannel: PropTypes.string,
+  previewChannel: PropTypes.oneOfType([PropTypes.bool, PropTypes.object, PropTypes.string]),
   previewGateCommand: PropTypes.object,
   isHostedInvitation: PropTypes.bool,
   showBack: PropTypes.bool,

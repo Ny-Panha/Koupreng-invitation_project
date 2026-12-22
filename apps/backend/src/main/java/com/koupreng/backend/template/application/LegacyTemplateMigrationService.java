@@ -47,7 +47,7 @@ public class LegacyTemplateMigrationService {
             syncInMemory(template, locked);
             return false;
         }
-        ObjectNode doc = locked.isCreative()
+        ObjectNode doc = locked.isCreative() && !needsNativeRenderer(locked)
                 ? (ObjectNode) CreativeTemplateContract.read(locked.getCreativeDraftJson())
                 : buildCreativeDocument(locked);
         if (CreativeTemplateContract.hasNativeRenderer(locked.getCode())) {
@@ -77,9 +77,12 @@ public class LegacyTemplateMigrationService {
     }
 
     private static boolean needsNativeRenderer(InvitationTemplate template) {
-        return CreativeTemplateContract.hasNativeRenderer(template.getCode())
-                && template.getCreativeActiveVersion() == null
-                && !CreativeTemplateContract.read(template.getCreativeDraftJson()).has("nativeRenderer");
+        if (!CreativeTemplateContract.hasNativeRenderer(template.getCode())
+                || template.getCreativeActiveVersion() != null) {
+            return false;
+        }
+        JsonNode existing = CreativeTemplateContract.read(template.getCreativeDraftJson());
+        return !template.getCode().equals(existing.path("nativeRenderer").asText());
     }
 
     public ObjectNode buildCreativeDocument(InvitationTemplate template) {

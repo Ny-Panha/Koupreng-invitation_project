@@ -8,8 +8,8 @@
   "motionTier": "Cinematic",
   "cover": {
     "type": "image",
-    "src": "/templates/khmer-grand-hall-3d/cover-preview.svg",
-    "poster": "/templates/khmer-grand-hall-3d/cover-preview.svg",
+    "src": "/templates/khmer-grand-hall-3d/hero-grand-hall.webp",
+    "poster": "/templates/khmer-grand-hall-3d/hero-grand-hall.webp",
     "autoplay": true,
     "loop": true,
     "muted": true,
@@ -27,8 +27,8 @@
     "--tpl-text-muted": "#7A6A58"
   },
   "assetSlots": {
-    "--asset-hero": "url('/templates/khmer-grand-hall-3d/cover-preview.svg')",
-    "--asset-frame": "none",
+    "--asset-hero": "url('/templates/khmer-grand-hall-3d/hero-grand-hall.webp')",
+    "--asset-frame": "url('/templates/khmer-grand-hall-3d/brocade-rail.webp')",
     "--asset-ornament": "none",
     "--asset-hero-ratio": "9 / 16"
   },
