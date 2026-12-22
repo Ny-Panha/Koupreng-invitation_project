@@ -225,7 +225,7 @@ describe("AngkorSunrise3D Wedding Template", () => {
     );
   });
 
-  it("falls back cleanly when prefers-reduced-motion is enabled", () => {
+  it("keeps calm static 3D under prefers-reduced-motion when WebGL2 is available, and falls back with 1 hero when WebGL2 is unavailable", () => {
     window.matchMedia = vi.fn().mockImplementation((query) => ({
       matches: query === "(prefers-reduced-motion: reduce)",
       media: query,
@@ -237,6 +237,30 @@ describe("AngkorSunrise3D Wedding Template", () => {
       dispatchEvent: vi.fn(),
     }));
 
+    const getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, "getContext")
+      .mockImplementation((type) =>
+        type === "webgl2" ? { getExtension: () => ({ loseContext: vi.fn() }) } : null
+      );
+    createAngkorSunriseScene.mockImplementation(() => createMockSceneCtx());
+
+    const { unmount } = render(
+      <MemoryRouter>
+        <AngkorSunrise3DLayout tpl={ANGKOR_SUNRISE_3D_TEMPLATE} />
+      </MemoryRouter>
+    );
+
+    const staticStage = screen.getByTestId("angkor-sunrise-stage");
+    expect(staticStage).toHaveAttribute("data-webgl-fallback", "false");
+    expect(staticStage).toHaveAttribute("data-fallback-reason", "none");
+    expect(staticStage).toHaveAttribute("data-ambient-motion", "reduced");
+    expect(staticStage).toHaveAttribute("data-dust-count", "0");
+    expect(staticStage.className).toContain("is-reduced-motion");
+    expect(document.querySelector("canvas")).not.toBeNull();
+    unmount();
+
+    // When WebGL2 is unavailable under reduced-motion, falls back cleanly with 1 hero
+    getContextSpy.mockReturnValue(null);
     render(
       <MemoryRouter>
         <AngkorSunrise3DLayout tpl={ANGKOR_SUNRISE_3D_TEMPLATE} />
@@ -249,7 +273,7 @@ describe("AngkorSunrise3D Wedding Template", () => {
     );
     expect(screen.getByTestId("angkor-sunrise-stage")).toHaveAttribute(
       "data-fallback-reason",
-      "reduced-motion"
+      "no-webgl2"
     );
     expect(document.querySelector("canvas")).toBeNull();
 

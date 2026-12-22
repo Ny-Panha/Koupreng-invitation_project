@@ -448,8 +448,8 @@ export default function AngkorSunrise3DLayout({
   const [demoWishes, setDemoWishes] = useState(() => model.wishes);
 
   const hasWebGL = useMemo(
-    () => !forceWebGLFallback && !reducedMotion && detectWebGLSupport(),
-    [forceWebGLFallback, reducedMotion]
+    () => !forceWebGLFallback && detectWebGLSupport(),
+    [forceWebGLFallback]
   );
 
   const [musicAudioRef, music] = useTemplateMusicController(model.musicSource);

@@ -290,8 +290,8 @@ export default function KhmerGrandHall3DLayout({
   const flatMainRef = useRef(null);
 
   const hasWebGL = useMemo(
-    () => !forceWebGLFallback && !reducedMotion && detectWebGLSupport(),
-    [forceWebGLFallback, reducedMotion]
+    () => !forceWebGLFallback && detectWebGLSupport(),
+    [forceWebGLFallback]
   );
 
   const [musicAudioRef, music] = useTemplateMusicController(model.musicSource);

@@ -117,19 +117,19 @@ export default function GrandHall3DStage({
   const numerals = english ? "latin" : "khmer";
 
   const [webglReady, setWebglReady] = useState(() => {
-    if (forceWebGLFallback || reducedMotion) return false;
+    if (forceWebGLFallback) return false;
     return typeof webglSupported === "boolean" ? webglSupported : detectWebGLSupport();
   });
   const [initFailed, setInitFailed] = useState(false);
 
   useEffect(() => {
-    if (forceWebGLFallback || reducedMotion || webglSupported === false) {
+    if (forceWebGLFallback || webglSupported === false) {
       setWebglReady(false);
     } else if (webglSupported === true) {
       setInitFailed(false);
       setWebglReady(true);
     }
-  }, [forceWebGLFallback, reducedMotion, webglSupported]);
+  }, [forceWebGLFallback, webglSupported]);
 
   // phase: "gate" | "curtain" | "glide" | "tour" | "fading"
   const [phase, setPhase] = useState("gate");
@@ -156,16 +156,14 @@ export default function GrandHall3DStage({
   const targetProgressRef = useRef(0);
   const smoothedProgressRef = useRef(0);
 
-  const canRun3D = webglReady && webglSupported !== false && !reducedMotion && !forceWebGLFallback;
+  const canRun3D = webglReady && webglSupported !== false && !forceWebGLFallback;
   const fallbackReason = canRun3D
     ? "none"
-    : reducedMotion
-      ? "reduced-motion"
-      : forceWebGLFallback
-        ? "forced"
-        : initFailed
-          ? "init-error"
-          : "no-webgl2";
+    : forceWebGLFallback
+      ? "forced"
+      : initFailed
+        ? "init-error"
+        : "no-webgl2";
 
   useEffect(() => {
     let active = true;
@@ -451,7 +449,7 @@ export default function GrandHall3DStage({
         }
       }
 
-      if (!disableAmbientSway && ctx.chandeliers?.length) {
+      if (!reducedMotion && !disableAmbientSway && ctx.chandeliers?.length) {
         const sway = Math.sin(now * 0.0008) * 0.015;
         ctx.chandeliers.forEach((ch, idx) => {
           ch.rotation.y = sway * (idx % 2 === 0 ? 1 : -1);
@@ -512,7 +510,7 @@ export default function GrandHall3DStage({
       ctx.dispose();
       sceneCtxRef.current = null;
     };
-  }, [canRun3D, model.tokens.primary, model.tokens.secondary, model.tokens.background]);
+  }, [canRun3D, reducedMotion, model.tokens.primary, model.tokens.secondary, model.tokens.background]);
 
   const stationMeta = useMemo(
     () => [
@@ -701,11 +699,12 @@ export default function GrandHall3DStage({
     >
       <section
         ref={stageWrapRef}
-        className={`kgh-stage-shell${phase === "gate" ? " is-gate" : " is-tour"}${phase === "fading" ? " is-fading" : ""}`}
+        className={`kgh-stage-shell${phase === "gate" ? " is-gate" : " is-tour"}${phase === "fading" ? " is-fading" : ""}${reducedMotion ? " is-reduced-motion" : ""}`}
         data-testid="khmer-grand-hall-stage"
         data-stage-phase={phase}
         data-webgl-fallback={canRun3D ? "false" : "true"}
         data-fallback-reason={fallbackReason}
+        data-ambient-motion={reducedMotion ? "reduced" : "active"}
         aria-label={t("សាលមង្គលការ ៣ឌី", "Khmer Grand Hall 3D")}
       >
         {/* 3D WebGL2 Hall Canvas (omitted when WebGL2 unavailable or reduced-motion) */}

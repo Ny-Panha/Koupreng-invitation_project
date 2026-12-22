@@ -2630,6 +2630,7 @@ export function createAngkorSunriseScene(
     modelUrl = ANGKOR_GLB_MODEL_URL,
     onLoadProgress,
     onModelReady,
+    onSignUpdated,
     loader: customLoader,
     reducedMotion = false,
     viewportWidth,
@@ -3115,6 +3116,7 @@ export function createAngkorSunriseScene(
       managedTextures.delete(prevTex);
       prevTex.dispose?.();
     }
+    onSignUpdated?.();
   };
 
   // Balanced self-lit parchment sign materials so sunlit (+X,+Z) & shade-side (-X,+Z) signs match luminance
@@ -3407,6 +3409,7 @@ export function createAngkorSunriseScene(
     depthWrite: false,
   });
   const goldDust = new THREE.Points(dustGeo, dustMat);
+  goldDust.visible = !reducedMotion;
   scene.add(goldDust);
 
   // Single shared per-frame living dawn update (zero per-frame geometry/canvas/object allocations!)
@@ -3465,12 +3468,14 @@ export function createAngkorSunriseScene(
     }
 
     if (isReduced) {
+      goldDust.visible = false;
       dustMat.uniforms.uMotion.value = 0;
-      dustMat.uniforms.uGlobalOpacity.value = 0.24;
+      dustMat.uniforms.uGlobalOpacity.value = 0;
       shimmerMat.opacity = 0.44 + sunrise.progress * 0.3;
       shimmerCoreMat.opacity = 0.34 + sunrise.progress * 0.28;
       return;
     }
+    goldDust.visible = true;
 
     // 1. Water: bump map + dual counter-scrolling ripple UVs + shimmering central sun reflection streak
     if (waterBumpTex) {

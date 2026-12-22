@@ -164,7 +164,7 @@ describe("KhmerGrandHall3D Wedding Template", () => {
     expect(screen.getByTestId("kgh-map-link")).toHaveAttribute("href", expect.stringContaining("Battambang"));
   });
 
-  it("skips 3D immediately when prefers-reduced-motion is enabled", () => {
+  it("keeps calm static 3D under prefers-reduced-motion when WebGL2 is available, and skips straight to flat pages when WebGL2 is unavailable", () => {
     window.matchMedia = vi.fn().mockImplementation((query) => ({
       matches: query === "(prefers-reduced-motion: reduce)",
       media: query,
@@ -176,14 +176,42 @@ describe("KhmerGrandHall3D Wedding Template", () => {
       dispatchEvent: vi.fn(),
     }));
 
+    const getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, "getContext")
+      .mockImplementation((type) =>
+        type === "webgl2" ? { getExtension: () => ({ loseContext: vi.fn() }) } : null
+      );
+    createKhmerGrandHallScene.mockImplementation(() => createMockHallCtx());
+
+    const { unmount } = render(
+      <MemoryRouter>
+        <KhmerGrandHall3DLayout tpl={KHMER_GRAND_HALL_3D_TEMPLATE} />
+      </MemoryRouter>
+    );
+
+    const staticStage = screen.getByTestId("khmer-grand-hall-stage");
+    expect(staticStage).toHaveAttribute("data-webgl-fallback", "false");
+    expect(staticStage).toHaveAttribute("data-fallback-reason", "none");
+    expect(staticStage).toHaveAttribute("data-ambient-motion", "reduced");
+    expect(staticStage.className).toContain("is-reduced-motion");
+    expect(document.querySelector("canvas")).not.toBeNull();
+    unmount();
+
+    getContextSpy.mockReturnValue(null);
     render(
       <MemoryRouter>
         <KhmerGrandHall3DLayout tpl={KHMER_GRAND_HALL_3D_TEMPLATE} />
       </MemoryRouter>
     );
 
-    expect(screen.getByTestId("khmer-grand-hall-stage").getAttribute("data-webgl-fallback")).toBe("true");
-    expect(screen.getByTestId("khmer-grand-hall-stage").getAttribute("data-fallback-reason")).toBe("reduced-motion");
+    expect(screen.getByTestId("khmer-grand-hall-stage")).toHaveAttribute(
+      "data-webgl-fallback",
+      "true"
+    );
+    expect(screen.getByTestId("khmer-grand-hall-stage")).toHaveAttribute(
+      "data-fallback-reason",
+      "no-webgl2"
+    );
     fireEvent.click(screen.getByTestId("khmer-grand-hall-open-btn"));
     expect(screen.getByTestId("khmer-grand-hall-flat-pages")).toBeInTheDocument();
   });
