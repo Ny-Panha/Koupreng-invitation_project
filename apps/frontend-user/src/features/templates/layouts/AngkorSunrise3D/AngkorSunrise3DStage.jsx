@@ -123,9 +123,8 @@ export default function AngkorSunrise3DStage({
   const numerals = english ? "latin" : "khmer";
 
   const [detectedWebGL, setDetectedWebGL] = useState(() => {
-    if (webglSupported === false || reducedMotion) return false;
-    if (webglSupported === true) return true;
-    return detectWebGLSupport();
+    if (reducedMotion) return false;
+    return typeof webglSupported === "boolean" ? webglSupported : detectWebGLSupport();
   });
 
   useEffect(() => {
@@ -243,10 +242,21 @@ export default function AngkorSunrise3DStage({
 
   const handleOpenGate = useCallback(() => {
     if (isOpenRef.current) return;
+    if (!canRun3D) {
+      onSkip?.({ startMusic: true });
+      return;
+    }
     targetProgressRef.current = 0;
     smoothedProgressRef.current = 0;
     onOpen?.();
-  }, [onOpen]);
+  }, [canRun3D, onOpen, onSkip]);
+
+  // Ensure fallback never leaves a duplicate hero mounted even if WebGL fails after opening.
+  useEffect(() => {
+    if (isOpen && !canRun3D) {
+      onSkip?.();
+    }
+  }, [isOpen, canRun3D, onSkip]);
 
   const handleSkip = useCallback(() => {
     onSkip?.();
@@ -332,7 +342,8 @@ export default function AngkorSunrise3DStage({
         typeof ctx.particleCount === "number" ? ctx.particleCount : getGoldDustCap(viewportWidth)
       );
       setSceneVersion((v) => v + 1);
-    } catch {
+    } catch (err) {
+      console.warn("[AngkorSunrise3D] WebGL scene init failed:", err);
       setTempleSource("procedural");
       setDetectedWebGL(false);
       return undefined;
@@ -837,7 +848,7 @@ export default function AngkorSunrise3DStage({
   const stagePhase = !isOpen
     ? "gate"
     : !canRun3D
-      ? "fallback-hero"
+      ? "fallback"
       : activeStationIdx >= 0
         ? "station"
         : "causeway";
@@ -995,47 +1006,6 @@ export default function AngkorSunrise3DStage({
                   </div>
                 )}
               </div>
-            </div>
-          </div>
-        )}
-
-        {/* WebGL-Off / Reduced-Motion Dawn Hero Card once opened */}
-        {isOpen && !canRun3D && (
-          <div className="asr-fallback-hero-wrap" data-testid="angkor-sunrise-fallback-hero">
-            <div className="asr-fallback-hero-card">
-              <div className="asr-fallback-cover-thumb">
-                <CoverBackground
-                  content={resolvedCoverContent}
-                  templateDefault={templateManifest.cover}
-                  className="asr-cover-bg"
-                  priority={true}
-                />
-              </div>
-              <AngkorLotusCrest />
-              <p className="asr-gate-kicker">{model?.title}</p>
-              <h1 className="asr-gate-names">
-                <span className="asr-gate-name-line">{model?.groomName}</span>
-                <span className="asr-gate-amp" aria-hidden="true">
-                  &amp;
-                </span>
-                <span className="asr-gate-name-line">{model?.brideName}</span>
-              </h1>
-              {resolvedDate && (
-                <p className="asr-gate-date">
-                  {resolvedDate}
-                  {resolvedTime ? ` · ${resolvedTime}` : ""}
-                </p>
-              )}
-              {model?.venueName && <p className="asr-fallback-venue">{model.venueName}</p>}
-              <button
-                type="button"
-                className="asr-open-btn asr-open-btn--compact"
-                onClick={() => onJumpToFlat?.()}
-                data-testid="angkor-sunrise-fallback-enter-btn"
-              >
-                <span>{t("ចូលទស្សនាធៀបពេញ", "View Full Invitation")}</span>
-                <ChevronDown size={16} aria-hidden="true" />
-              </button>
             </div>
           </div>
         )}

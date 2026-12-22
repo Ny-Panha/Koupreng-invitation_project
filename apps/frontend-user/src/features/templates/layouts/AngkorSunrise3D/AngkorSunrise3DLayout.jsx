@@ -566,16 +566,22 @@ export default function AngkorSunrise3DLayout({
     }
   }, [model.musicSource, channel]);
 
-  const handleSkipToFlatPages = useCallback(() => {
-    setGateOpened(true);
-    setStageSkipped(true);
-    if (channel) {
-      postPreviewMessage({ type: "GATE_STATE_CHANGE", open: true }, channel);
-    }
-    if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
-    }
-  }, [channel, reducedMotion]);
+  const handleSkipToFlatPages = useCallback(
+    (options) => {
+      if (options?.startMusic && model.musicSource && !musicRef.current.playing) {
+        void musicRef.current.play();
+      }
+      setGateOpened(true);
+      setStageSkipped(true);
+      if (channel) {
+        postPreviewMessage({ type: "GATE_STATE_CHANGE", open: true }, channel);
+      }
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+      }
+    },
+    [model.musicSource, channel, reducedMotion]
+  );
 
   const handleScrollToFlatPages = useCallback(() => {
     setGateOpened(true);
