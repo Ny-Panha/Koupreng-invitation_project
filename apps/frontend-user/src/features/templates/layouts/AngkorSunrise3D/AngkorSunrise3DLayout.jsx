@@ -1415,6 +1415,7 @@ export default function AngkorSunrise3DLayout({
             onToggleMusic={music.toggle}
             reducedMotion={reducedMotion}
             webglSupported={hasWebGL}
+            forceWebGLFallback={forceWebGLFallback}
             coverContent={model.coverContent}
             onSelectGalleryImage={handleSelectGalleryImage}
             onSaveQr={handleSaveQr}

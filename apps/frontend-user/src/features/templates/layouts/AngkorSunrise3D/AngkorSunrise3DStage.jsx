@@ -110,6 +110,7 @@ export default function AngkorSunrise3DStage({
   onToggleMusic,
   reducedMotion = false,
   webglSupported,
+  forceWebGLFallback = false,
   coverContent,
   onSelectGalleryImage,
   onSaveQr,
@@ -126,16 +127,27 @@ export default function AngkorSunrise3DStage({
     if (reducedMotion) return false;
     return typeof webglSupported === "boolean" ? webglSupported : detectWebGLSupport();
   });
+  const [initFailed, setInitFailed] = useState(false);
 
   useEffect(() => {
     if (webglSupported === false || reducedMotion) {
       setDetectedWebGL(false);
     } else if (webglSupported === true) {
+      setInitFailed(false);
       setDetectedWebGL(true);
     }
   }, [webglSupported, reducedMotion]);
 
   const canRun3D = detectedWebGL && webglSupported !== false && !reducedMotion;
+  const fallbackReason = canRun3D
+    ? "none"
+    : reducedMotion
+      ? "reduced-motion"
+      : forceWebGLFallback
+        ? "forced"
+        : initFailed
+          ? "init-error"
+          : "no-webgl2";
 
   const [activeStationIdx, setActiveStationIdx] = useState(-1);
   const [stationVisible, setStationVisible] = useState(false);
@@ -242,6 +254,8 @@ export default function AngkorSunrise3DStage({
 
   const handleOpenGate = useCallback(() => {
     if (isOpenRef.current) return;
+    isOpenRef.current = true;
+    openedAtElapsedRef.current = -1;
     if (!canRun3D) {
       onSkip?.({ startMusic: true });
       return;
@@ -344,6 +358,7 @@ export default function AngkorSunrise3DStage({
       setSceneVersion((v) => v + 1);
     } catch (err) {
       console.warn("[AngkorSunrise3D] WebGL scene init failed:", err);
+      setInitFailed(true);
       setTempleSource("procedural");
       setDetectedWebGL(false);
       return undefined;
@@ -866,6 +881,7 @@ export default function AngkorSunrise3DStage({
         data-testid="angkor-sunrise-stage"
         data-stage-phase={stagePhase}
         data-webgl-fallback={canRun3D ? "false" : "true"}
+        data-fallback-reason={fallbackReason}
         data-temple-source={canRun3D ? templeSource : "procedural"}
         data-ambient-motion={reducedMotion ? "reduced" : "active"}
         data-dust-count={canRun3D ? dustCount : 0}
@@ -1376,6 +1392,7 @@ AngkorSunrise3DStage.propTypes = {
   onToggleMusic: PropTypes.func,
   reducedMotion: PropTypes.bool,
   webglSupported: PropTypes.bool,
+  forceWebGLFallback: PropTypes.bool,
   coverContent: PropTypes.object,
   onSelectGalleryImage: PropTypes.func,
   onSaveQr: PropTypes.func,
