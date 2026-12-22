@@ -59,6 +59,16 @@ export const CANONICAL_TEMPLATE_PREVIEWS = {
     renderer: "TemplateExperience",
     readySelector: "[data-template-renderer='event-essential']",
   },
+  "angkor-sunrise-3d": {
+    canonicalSlug: "angkor-sunrise-3d",
+    renderer: "AngkorSunrise3DLayout",
+    readySelector: "[data-template-renderer='angkor-sunrise-3d']",
+  },
+  "khmer-grand-hall-3d": {
+    canonicalSlug: "khmer-grand-hall-3d",
+    renderer: "KhmerGrandHall3DLayout",
+    readySelector: "[data-template-renderer='khmer-grand-hall-3d']",
+  },
 };
 
 const ALIAS_TO_CANONICAL = {
@@ -118,6 +128,12 @@ const ALIAS_TO_CANONICAL = {
   "event-essential": "event-essential",
   "koupreng-demo-wedding": "event-essential",
   "8": "event-essential",
+  // Angkor Sunrise 3D
+  "angkor-sunrise-3d": "angkor-sunrise-3d",
+  ANGKOR_SUNRISE_3D: "angkor-sunrise-3d",
+  // Khmer Grand Hall 3D
+  "khmer-grand-hall-3d": "khmer-grand-hall-3d",
+  KHMER_GRAND_HALL_3D: "khmer-grand-hall-3d",
 };
 
 export function resolveCanonicalPreviewKey(templateOrKey) {

@@ -1463,13 +1463,15 @@ export default function AngkorSunrise3DLayout({
               </div>
             </header>
 
-            <main
-              ref={flatMainRef}
-              className="asr-flat-main"
-              data-testid="angkor-sunrise-flat-pages"
-            >
-              {visibleSections.map((key) => renderSection(key))}
-            </main>
+            <div className="asr-heritage-folio">
+              <main
+                ref={flatMainRef}
+                className="asr-flat-main"
+                data-testid="angkor-sunrise-flat-pages"
+              >
+                {visibleSections.map((key) => renderSection(key))}
+              </main>
+            </div>
           </div>
         )}
 

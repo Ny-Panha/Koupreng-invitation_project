@@ -8,8 +8,8 @@
   "motionTier": "Cinematic",
   "cover": {
     "type": "image",
-    "src": "/templates/angkor-sunrise-3d/cover-preview.svg",
-    "poster": "/templates/angkor-sunrise-3d/cover-preview.svg",
+    "src": "/templates/angkor-sunrise-3d/hero-angkor-dawn.webp",
+    "poster": "/templates/angkor-sunrise-3d/hero-angkor-dawn.webp",
     "autoplay": true,
     "loop": true,
     "muted": true,
@@ -30,8 +30,8 @@
     "--tpl-accent": "#E8875A"
   },
   "assetSlots": {
-    "--asset-hero": "url('/templates/angkor-sunrise-3d/cover-preview.svg')",
-    "--asset-frame": "url('/templates/angkor-sunrise-3d/temple-silhouette.svg')",
+    "--asset-hero": "url('/templates/angkor-sunrise-3d/hero-angkor-dawn.webp')",
+    "--asset-frame": "url('/templates/angkor-sunrise-3d/brocade-rail.webp')",
     "--asset-ornament": "none",
     "--asset-hero-ratio": "9 / 16"
   },
