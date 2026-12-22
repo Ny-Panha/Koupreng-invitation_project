@@ -57,6 +57,18 @@ function normalizeParentList(raw, father, mother) {
   return [];
 }
 
+function resolveTextValue(val, en) {
+  if (!val) return "";
+  if (typeof val === "string") return val.trim();
+  if (typeof val === "object") {
+    const picked = en
+      ? val.en || val.labelEn || val.textEn || val.text || val.label || ""
+      : val.km || val.labelKm || val.textKm || val.text || val.label || "";
+    return typeof picked === "string" ? picked.trim() : "";
+  }
+  return "";
+}
+
 function resolveMusicUrl(val) {
   if (!val) return "";
   if (typeof val === "string") return val.trim();
@@ -367,6 +379,20 @@ export function normalizeAngkorSunriseContent(content = {}, liveData = null, loc
           ? ANGKOR_SUNRISE_3D_TEMPLATE.guestNameEn
           : ANGKOR_SUNRISE_3D_TEMPLATE.guestName);
 
+  const dressCode =
+    pickAuthored(
+      resolveTextValue(loc.dressCode, en),
+      resolveTextValue(loc.dressCodeText, en),
+      resolveTextValue(mergedInput.dressCode, en),
+      resolveTextValue(mergedInput.dressCodeText, en),
+      resolveTextValue(mergedInput.attire, en),
+      resolveTextValue(mergedInput.venue?.dressCode, en)
+    ) || (!isHosted ? fallbackLoc.dressCode : "");
+
+  const apologyText =
+    pickAuthored(loc.apologyText, mergedInput.apologyText) ||
+    (!isHosted ? fallbackLoc.apologyText : "");
+
   return {
     ...vm,
     isHosted,
@@ -421,6 +447,7 @@ export function normalizeAngkorSunriseContent(content = {}, liveData = null, loc
     dateTextEn: mergedInput.dateTextEn || ANGKOR_SUNRISE_3D_TEMPLATE.dateTextEn,
     venueName,
     venueAddress,
+    dressCode,
     directionsUrl,
     sketchMapImage: safeImageUrl(mergedInput.sketchMapImage || mergedInput.venue?.sketchMapImage || ""),
     contact: {
@@ -433,6 +460,7 @@ export function normalizeAngkorSunriseContent(content = {}, liveData = null, loc
       pickAuthored(loc.thankYouTitle, mergedInput.thankYouTitle) || fallbackLoc.thankYouTitle,
     thankYouText:
       pickAuthored(loc.thankYouText, mergedInput.thankYouText) || fallbackLoc.thankYouText,
+    apologyText,
     gallery,
     scheduleDays,
     flatScheduleItems,

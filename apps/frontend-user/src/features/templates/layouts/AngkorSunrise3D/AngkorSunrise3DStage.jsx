@@ -27,8 +27,23 @@ import {
   getSunriseCameraFov,
 } from "./sunriseGeometry";
 import templateManifest from "./template.json";
+import "./angkor-sunrise-gallery-carousel.css";
 
 const FALLBACK_TEMPLE_SILHOUETTE_SRC = "/templates/angkor-sunrise-3d/temple-silhouette.svg";
+const GALLERY_SWIPE_LOCK_PX = 10;
+const GALLERY_SWIPE_THRESHOLD_PX = 36;
+const GALLERY_DRAG_CLAMP_PX = 180;
+
+function getCircularSlideOffset(index, activeIndex, total) {
+  if (total <= 1) return 0;
+  let offset = index - activeIndex;
+  if (total === 2) return offset;
+  const half = total / 2;
+  while (offset > half) offset -= total;
+  while (offset < -half) offset += total;
+  if (offset === half) return -half;
+  return offset;
+}
 
 function AngkorLotusCrest({ className = "asr-gate-crest" }) {
   return (
@@ -128,6 +143,9 @@ export default function AngkorSunrise3DStage({
   const [giftSlideIdx, setGiftSlideIdx] = useState(0);
   const [gallerySlideIdx, setGallerySlideIdx] = useState(0);
   const [wishSlideIdx, setWishSlideIdx] = useState(0);
+  const [isDraggingGallery, setIsDraggingGallery] = useState(false);
+  const [galleryDragOffsetPx, setGalleryDragOffsetPx] = useState(0);
+  const [failedGalleryUrls, setFailedGalleryUrls] = useState(() => ({}));
   const [fontsReady, setFontsReady] = useState(false);
   const [sceneVersion, setSceneVersion] = useState(0);
   const [templeSource, setTempleSource] = useState(() => (canRun3D ? "loading" : "procedural"));
@@ -150,6 +168,8 @@ export default function AngkorSunrise3DStage({
   const stationVisibleRef = useRef(false);
   const targetProgressRef = useRef(0);
   const smoothedProgressRef = useRef(0);
+  const galleryDragRef = useRef(null);
+  const suppressGalleryClickRef = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -477,7 +497,7 @@ export default function AngkorSunrise3DStage({
     () => [
       { id: "program", label: t("ខ្លោងទ្វារ · កម្មវិធី", "Gopura · Program") },
       { id: "khqr", label: t("សាលាឆ្វេង · KHQR", "Left Pavilion · KHQR") },
-      { id: "gallery", label: t("វិចិត្រសាលរូបភាព", "Gallery Sign") },
+      { id: "gallery", label: t("វិចិត្រសាលរូបភាព", "Gallery") },
       { id: "wishes", label: t("សាលាស្តាំ · ពាក្យជូនពរ", "Right Pavilion · Wishes") },
       { id: "towers", label: t("កំពូលប្រាំអង្គរ", "Five Angkor Towers") },
     ],
@@ -524,7 +544,10 @@ export default function AngkorSunrise3DStage({
   );
 
   const safeGiftIdx = giftAccounts.length > 0 ? giftSlideIdx % giftAccounts.length : 0;
-  const safeGalleryIdx = galleryItems.length > 0 ? gallerySlideIdx % galleryItems.length : 0;
+  const safeGalleryIdx =
+    galleryItems.length > 0
+      ? ((gallerySlideIdx % galleryItems.length) + galleryItems.length) % galleryItems.length
+      : 0;
   const safeWishIdx = wishesList.length > 0 ? wishSlideIdx % wishesList.length : 0;
 
   const activeGift = giftAccounts[safeGiftIdx] || null;
@@ -533,6 +556,183 @@ export default function AngkorSunrise3DStage({
   const activeQrValue = activeGift
     ? activeGift.qrValue || activeGift.number || activeGift.account || "KHQR"
     : "";
+
+  const goGalleryPrev = useCallback(() => {
+    const total = galleryItems.length;
+    if (total <= 1) return;
+    setGallerySlideIdx((i) => (i - 1 + total) % total);
+  }, [galleryItems.length]);
+
+  const goGalleryNext = useCallback(() => {
+    const total = galleryItems.length;
+    if (total <= 1) return;
+    setGallerySlideIdx((i) => (i + 1) % total);
+  }, [galleryItems.length]);
+
+  const visibleGallerySlides = useMemo(() => {
+    const total = galleryItems.length;
+    if (total === 0) return [];
+    const slides = [];
+    for (let idx = 0; idx < total; idx += 1) {
+      const offset = getCircularSlideOffset(idx, safeGalleryIdx, total);
+      // Mount active 3 visible cards + up to 1 off-stage buffer card per side for silky gliding
+      if (Math.abs(offset) <= 2) {
+        const item = galleryItems[idx] || {};
+        const src = item.src || item.url || item.thumbnail || "";
+        const caption =
+          item.caption || (english ? item.captionEn || item.captionKm : item.captionKm || item.captionEn) || "";
+        const alt = item.alt || caption || `${t("រូបភាពមង្គលការ", "Wedding photo")} ${idx + 1}`;
+        let roleClass = offset < 0 ? "is-far-prev" : "is-far-next";
+        let testId = undefined;
+        if (offset === -1) {
+          roleClass = "is-prev";
+          testId = "angkor-sunrise-gallery-slide-prev";
+        } else if (offset === 0) {
+          roleClass = "is-center";
+          testId = "angkor-sunrise-gallery-slide-center";
+        } else if (offset === 1) {
+          roleClass = "is-next";
+          testId = "angkor-sunrise-gallery-slide-next";
+        }
+        slides.push({ idx, offset, src, caption, alt, roleClass, testId });
+      }
+    }
+    return slides;
+  }, [galleryItems, safeGalleryIdx, english, t]);
+
+  useEffect(() => {
+    if (activeStationIdx !== 2) {
+      galleryDragRef.current = null;
+      suppressGalleryClickRef.current = false;
+      setIsDraggingGallery(false);
+      setGalleryDragOffsetPx(0);
+    }
+  }, [activeStationIdx]);
+
+  const resetGalleryDrag = useCallback(() => {
+    galleryDragRef.current = null;
+    setIsDraggingGallery(false);
+    setGalleryDragOffsetPx(0);
+  }, []);
+
+  const handleGalleryPointerDown = useCallback((event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    suppressGalleryClickRef.current = false;
+    galleryDragRef.current = {
+      pointerId: event.pointerId ?? "default",
+      startX: event.clientX ?? 0,
+      startY: event.clientY ?? 0,
+      locked: null,
+    };
+  }, []);
+
+  const handleGalleryPointerMove = useCallback(
+    (event) => {
+      const drag = galleryDragRef.current;
+      const pid = event.pointerId ?? "default";
+      if (!drag || drag.pointerId !== pid) return;
+
+      const dx = (event.clientX ?? 0) - drag.startX;
+      const dy = (event.clientY ?? 0) - drag.startY;
+
+      if (drag.locked === null) {
+        if (Math.abs(dx) > GALLERY_SWIPE_LOCK_PX && Math.abs(dx) > Math.abs(dy)) {
+          drag.locked = "x";
+          suppressGalleryClickRef.current = true;
+          try {
+            event.currentTarget.setPointerCapture?.(event.pointerId);
+          } catch {
+            // Ignore synthetic events without active pointer capture target
+          }
+          setIsDraggingGallery(true);
+        } else if (Math.abs(dy) > GALLERY_SWIPE_LOCK_PX && Math.abs(dy) >= Math.abs(dx)) {
+          // Vertical scroll gesture wins; never hijack page scroll
+          drag.locked = "y";
+          return;
+        } else {
+          return;
+        }
+      }
+
+      if (drag.locked === "x") {
+        const resistance = galleryItems.length <= 1 ? 0.2 : 1;
+        const clamped = Math.max(
+          -GALLERY_DRAG_CLAMP_PX,
+          Math.min(GALLERY_DRAG_CLAMP_PX, dx * resistance)
+        );
+        setGalleryDragOffsetPx(clamped);
+      }
+    },
+    [galleryItems.length]
+  );
+
+  const handleGalleryPointerUp = useCallback(
+    (event) => {
+      const drag = galleryDragRef.current;
+      const pid = event.pointerId ?? "default";
+      if (!drag || drag.pointerId !== pid) return;
+
+      const dx = (event.clientX ?? 0) - drag.startX;
+      const wasHorizontal = drag.locked === "x";
+      resetGalleryDrag();
+
+      if (wasHorizontal && galleryItems.length > 1) {
+        if (dx <= -GALLERY_SWIPE_THRESHOLD_PX) {
+          goGalleryNext();
+        } else if (dx >= GALLERY_SWIPE_THRESHOLD_PX) {
+          goGalleryPrev();
+        }
+      }
+    },
+    [galleryItems.length, goGalleryNext, goGalleryPrev, resetGalleryDrag]
+  );
+
+  const handleGalleryPointerCancel = useCallback(
+    (event) => {
+      const drag = galleryDragRef.current;
+      const pid = event.pointerId ?? "default";
+      if (!drag || drag.pointerId !== pid) return;
+      suppressGalleryClickRef.current = false;
+      resetGalleryDrag();
+    },
+    [resetGalleryDrag]
+  );
+
+  const handleGalleryKeyDown = useCallback(
+    (event) => {
+      if (galleryItems.length <= 1) return;
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        goGalleryPrev();
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        goGalleryNext();
+      }
+    },
+    [galleryItems.length, goGalleryPrev, goGalleryNext]
+  );
+
+  const handleGallerySlideClick = useCallback(
+    (offset) => {
+      if (suppressGalleryClickRef.current) {
+        suppressGalleryClickRef.current = false;
+        return;
+      }
+      if (offset === -1) {
+        goGalleryPrev();
+      } else if (offset === 1) {
+        goGalleryNext();
+      } else if (offset === 0) {
+        onSelectGalleryImage?.(safeGalleryIdx);
+      }
+    },
+    [goGalleryPrev, goGalleryNext, onSelectGalleryImage, safeGalleryIdx]
+  );
+
+  const handleGalleryImageError = useCallback((src) => {
+    if (!src) return;
+    setFailedGalleryUrls((prev) => (prev[src] ? prev : { ...prev, [src]: true }));
+  }, []);
 
   // Sync Station 1: 3D Program Sign Canvas Texture
   useEffect(() => {
@@ -608,42 +808,6 @@ export default function AngkorSunrise3DStage({
       qrDataUrl,
     });
   }, [canRun3D, sceneVersion, fontsReady, english, activeGift, activeQrValue, t]);
-
-  // Sync Station 3: 3D Center Gallery Sign Canvas Texture
-  useEffect(() => {
-    const ctx = sceneCtxRef.current;
-    if (!canRun3D || !ctx?.updateGallerySign) return;
-    const total = galleryItems.length;
-    const activeCaption = activePhoto
-      ? activePhoto.caption || (english ? activePhoto.captionEn : activePhoto.captionKm) || ""
-      : "";
-    const coupleLine = [model?.groomName, model?.brideName].filter(Boolean).join(" & ");
-
-    ctx.updateGallerySign({
-      english,
-      badgeText: t("ស្ថានីយទី ៣ · វិចិត្រសាលរូបភាព", "Station 3 · Gallery"),
-      counterText:
-        total > 0
-          ? `${formatNumerals(String(safeGalleryIdx + 1), numerals)} / ${formatNumerals(String(total), numerals)}`
-          : "",
-      url: activePhoto?.src || activePhoto?.url || activePhoto?.thumbnail || "",
-      caption: activeCaption,
-      fallbackCouple: coupleLine,
-      slideIndex: safeGalleryIdx,
-    });
-  }, [
-    canRun3D,
-    sceneVersion,
-    fontsReady,
-    english,
-    numerals,
-    galleryItems,
-    safeGalleryIdx,
-    activePhoto,
-    model?.groomName,
-    model?.brideName,
-    t,
-  ]);
 
   // Sync Station 4: 3D Right Pavilion Wishes Sign Canvas Texture
   useEffect(() => {
@@ -908,10 +1072,10 @@ export default function AngkorSunrise3DStage({
           </div>
         )}
 
-        {/* Station Controls & Accessible Summaries (ZERO floating HTML cards at Stations 1-4!) */}
+        {/* Station Controls & Floating 3-Photo Gallery Carousel (ZERO floating HTML cards at Stations 1,2,4,5!) */}
         {isOpen && canRun3D && activeStationIdx >= 0 && (
           <div
-            className={`asr-station-overlay${stationVisible ? " is-visible" : ""}${activeStationIdx === 4 ? " asr-station-overlay--finale" : ""}`}
+            className={`asr-station-overlay${stationVisible ? " is-visible" : ""}${activeStationIdx === 2 ? " asr-station-overlay--gallery" : ""}${activeStationIdx === 4 ? " asr-station-overlay--finale" : ""}`}
             data-testid={`angkor-sunrise-station-${stationMeta[activeStationIdx]?.id}`}
             role="region"
             aria-live="polite"
@@ -978,60 +1142,124 @@ export default function AngkorSunrise3DStage({
               </>
             )}
 
-            {/* Station 3: Gallery — Displayed on 3D Center Gallery Sign; ONLY compact Prev/Next/Zoom pills below */}
+            {/* Station 3: Floating 3-Photo Horizontal Carousel over Open Angkor Wat Temple & Dawn Moat */}
             {activeStationIdx === 2 && (
               <>
                 <div className="asr-sr-only">
-                  <h2>{t("វិចិត្រសាលរូបភាព", "Gallery Sign")}</h2>
-                  {activePhoto && <p>{activePhoto.caption || activePhoto.alt}</p>}
+                  <h2>{t("វិចិត្រសាលរូបភាព", "Gallery")}</h2>
+                  {activePhoto && (
+                    <p>
+                      {activePhoto.caption ||
+                        (english ? activePhoto.captionEn : activePhoto.captionKm) ||
+                        activePhoto.alt}
+                    </p>
+                  )}
                 </div>
-                {activePhoto && (
-                  <div
-                    className="asr-station-controls"
-                    data-testid="angkor-sunrise-gallery-controls"
-                  >
-                    {galleryItems.length > 1 && (
-                      <>
-                        <button
-                          type="button"
-                          className="asr-stage-pill"
-                          onClick={() =>
-                            setGallerySlideIdx(
-                              (i) => (i - 1 + galleryItems.length) % galleryItems.length
-                            )
-                          }
-                          data-testid="angkor-sunrise-gallery-prev"
-                        >
-                          <ChevronLeft size={14} aria-hidden="true" />
-                          <span>{t("រូបមុន", "Prev")}</span>
-                        </button>
-                        <span
-                          className="asr-stage-counter"
-                          data-testid="angkor-sunrise-gallery-counter"
-                        >
-                          {safeGalleryIdx + 1} / {galleryItems.length}
-                        </span>
-                        <button
-                          type="button"
-                          className="asr-stage-pill"
-                          onClick={() => setGallerySlideIdx((i) => (i + 1) % galleryItems.length)}
-                          data-testid="angkor-sunrise-gallery-next"
-                        >
-                          <span>{t("រូបបន្ទាប់", "Next")}</span>
-                          <ChevronRight size={14} aria-hidden="true" />
-                        </button>
-                      </>
-                    )}
-                    <button
-                      type="button"
-                      className="asr-stage-pill asr-stage-pill--accent"
-                      onClick={() => onSelectGalleryImage?.(safeGalleryIdx)}
-                      data-testid="angkor-sunrise-station-photo-btn"
+                {galleryItems.length > 0 && (
+                  <>
+                    <div
+                      className={`asr-gallery-carousel${isDraggingGallery ? " is-dragging" : ""}`}
+                      style={{ "--asr-drag-x": `${galleryDragOffsetPx}px` }}
+                      role="region"
+                      aria-roledescription="carousel"
+                      aria-label={t("វិចិត្រសាលរូបភាព", "Photo gallery carousel")}
+                      tabIndex={0}
+                      onKeyDown={handleGalleryKeyDown}
+                      onPointerDown={handleGalleryPointerDown}
+                      onPointerMove={handleGalleryPointerMove}
+                      onPointerUp={handleGalleryPointerUp}
+                      onPointerCancel={handleGalleryPointerCancel}
+                      data-testid="angkor-sunrise-gallery-carousel"
                     >
-                      <Maximize2 size={14} aria-hidden="true" />
-                      <span>{t("ពង្រីក", "Zoom")}</span>
-                    </button>
-                  </div>
+                      <div className="asr-gallery-carousel-track">
+                        {visibleGallerySlides.map((slide) => {
+                          const isCenter = slide.offset === 0;
+                          const isOffStage = Math.abs(slide.offset) > 1;
+                          const imgFailed = !slide.src || Boolean(failedGalleryUrls[slide.src]);
+                          const slideAriaLabel =
+                            slide.offset === -1
+                              ? `${t("មើលរូបមុន", "Show previous photo")}: ${slide.alt}`
+                              : slide.offset === 1
+                                ? `${t("មើលរូបបន្ទាប់", "Show next photo")}: ${slide.alt}`
+                                : `${t("ពង្រីករូបភាព", "Open photo preview")}: ${slide.alt}`;
+                          return (
+                            <button
+                              key={`asr-gal-${slide.idx}`}
+                              type="button"
+                              className={`asr-gallery-slide ${slide.roleClass}`}
+                              onClick={() => handleGallerySlideClick(slide.offset)}
+                              aria-label={slideAriaLabel}
+                              aria-current={isCenter ? "true" : undefined}
+                              aria-hidden={isOffStage ? "true" : undefined}
+                              tabIndex={isOffStage ? -1 : 0}
+                              data-slide-index={slide.idx}
+                              data-testid={slide.testId}
+                            >
+                              <span className="asr-gallery-slide-media">
+                                {!imgFailed && (
+                                  <img
+                                    src={slide.src}
+                                    alt={isOffStage ? "" : slide.alt}
+                                    className="asr-gallery-slide-img"
+                                    draggable={false}
+                                    loading="eager"
+                                    decoding="async"
+                                    onError={() => handleGalleryImageError(slide.src)}
+                                  />
+                                )}
+                              </span>
+                              {slide.caption && (
+                                <span className="asr-gallery-slide-caption">{slide.caption}</span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div
+                      className="asr-station-controls"
+                      data-testid="angkor-sunrise-gallery-controls"
+                    >
+                      {galleryItems.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            className="asr-stage-pill"
+                            onClick={goGalleryPrev}
+                            data-testid="angkor-sunrise-gallery-prev"
+                          >
+                            <ChevronLeft size={14} aria-hidden="true" />
+                            <span>{t("រូបមុន", "Prev")}</span>
+                          </button>
+                          <span
+                            className="asr-stage-counter"
+                            data-testid="angkor-sunrise-gallery-counter"
+                          >
+                            {safeGalleryIdx + 1} / {galleryItems.length}
+                          </span>
+                          <button
+                            type="button"
+                            className="asr-stage-pill"
+                            onClick={goGalleryNext}
+                            data-testid="angkor-sunrise-gallery-next"
+                          >
+                            <span>{t("រូបបន្ទាប់", "Next")}</span>
+                            <ChevronRight size={14} aria-hidden="true" />
+                          </button>
+                        </>
+                      )}
+                      <button
+                        type="button"
+                        className="asr-stage-pill asr-stage-pill--accent"
+                        onClick={() => onSelectGalleryImage?.(safeGalleryIdx)}
+                        data-testid="angkor-sunrise-station-photo-btn"
+                      >
+                        <Maximize2 size={14} aria-hidden="true" />
+                        <span>{t("ពង្រីក", "Zoom")}</span>
+                      </button>
+                    </div>
+                  </>
                 )}
               </>
             )}

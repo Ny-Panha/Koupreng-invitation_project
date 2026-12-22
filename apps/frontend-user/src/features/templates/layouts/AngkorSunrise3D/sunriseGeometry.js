@@ -60,11 +60,6 @@ export const SIGN_PROPS_CONFIG = {
     rotY: 1.12,
     localSignCenter: [0, 1.74, 0.56],
   },
-  gallery: {
-    basePos: [4.85, 0, -10.8],
-    rotY: -1.08,
-    localSignCenter: [0, 1.92, 0.085],
-  },
   wishes: {
     basePos: [5.9, 0, -16.8],
     rotY: -1.12,
@@ -144,8 +139,6 @@ const PROGRAM_DESKTOP_POSE = computeSignCameraPose(SIGN_PROPS_CONFIG.program, 14
 const PROGRAM_MOBILE_POSE = computeSignCameraPose(SIGN_PROPS_CONFIG.program, 390 / 844);
 const KHQR_DESKTOP_POSE = computeSignCameraPose(SIGN_PROPS_CONFIG.khqr, 1440 / 900);
 const KHQR_MOBILE_POSE = computeSignCameraPose(SIGN_PROPS_CONFIG.khqr, 390 / 844);
-const GALLERY_DESKTOP_POSE = computeSignCameraPose(SIGN_PROPS_CONFIG.gallery, 1440 / 900);
-const GALLERY_MOBILE_POSE = computeSignCameraPose(SIGN_PROPS_CONFIG.gallery, 390 / 844);
 const WISHES_DESKTOP_POSE = computeSignCameraPose(SIGN_PROPS_CONFIG.wishes, 1440 / 900);
 const WISHES_MOBILE_POSE = computeSignCameraPose(SIGN_PROPS_CONFIG.wishes, 390 / 844);
 
@@ -181,10 +174,11 @@ export const SUNRISE_STATIONS = [
     centerT: 0.56,
     endT: 0.66,
     holdHalfSpan: 0.02,
-    cameraPos: GALLERY_DESKTOP_POSE.pos,
-    lookAt: GALLERY_DESKTOP_POSE.lookAt,
-    mobileCameraPos: GALLERY_MOBILE_POSE.pos,
-    mobileLookAt: GALLERY_MOBILE_POSE.lookAt,
+    // Open centered causeway framing facing the GLB Angkor Wat temple, lotus moat & rising sun
+    cameraPos: [0, 3.6, -10.2],
+    lookAt: [0, 1.4, TEMPLE_Z - 0.6],
+    mobileCameraPos: [0, 4.0, -0.8],
+    mobileLookAt: [0, 0.8, TEMPLE_Z - 0.6],
   },
   {
     id: "wishes",
@@ -1385,80 +1379,6 @@ function drawSignParchmentFrame(ctx, W, H, palette = SUNRISE_DEFAULT_PALETTE, op
 }
 
 /**
- * Draws the procedural dawn Angkor artwork inside a target rectangle (fallback before/if a gallery image loads).
- */
-function drawGalleryDawnArtwork(ctx, x, y, w, h, variant = 0, palette = SUNRISE_DEFAULT_PALETTE) {
-  const coral = palette.accent || SUNRISE_DEFAULT_PALETTE.accent;
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(x, y, w, h);
-  ctx.clip();
-
-  const sky = ctx.createLinearGradient(x, y, x, y + h);
-  if (variant % 3 === 0) {
-    sky.addColorStop(0, "#2A244A");
-    sky.addColorStop(0.45, coral);
-    sky.addColorStop(0.7, "#F7CD80");
-    sky.addColorStop(1, "#5C392A");
-  } else if (variant % 3 === 1) {
-    sky.addColorStop(0, "#3C2748");
-    sky.addColorStop(0.4, "#D66C5A");
-    sky.addColorStop(0.68, "#FFE4AA");
-    sky.addColorStop(1, "#4E3436");
-  } else {
-    sky.addColorStop(0, "#1F2242");
-    sky.addColorStop(0.45, "#C76D56");
-    sky.addColorStop(0.72, "#F9D082");
-    sky.addColorStop(1, "#3B2822");
-  }
-  ctx.fillStyle = sky;
-  ctx.fillRect(x, y, w, h);
-
-  const sunX = x + w * 0.5;
-  const sunY = y + h * (variant % 3 === 1 ? 0.5 : 0.45);
-  const sg = ctx.createRadialGradient(sunX, sunY, w * 0.02, sunX, sunY, w * 0.24);
-  sg.addColorStop(0, "rgba(255, 250, 224, 0.95)");
-  sg.addColorStop(0.4, "rgba(255, 206, 128, 0.45)");
-  sg.addColorStop(1, "rgba(255, 206, 128, 0)");
-  ctx.fillStyle = sg;
-  ctx.fillRect(x, y, w, h);
-
-  // Angkor 5-tower silhouette
-  const baseY = y + h * 0.64;
-  ctx.fillStyle = "#3E2C24";
-  [
-    [0.28, 0.055, 0.14],
-    [0.38, 0.068, 0.2],
-    [0.5, 0.088, 0.28],
-    [0.62, 0.068, 0.2],
-    [0.72, 0.055, 0.14],
-  ].forEach(([txFrac, twFrac, thFrac]) => {
-    const tx = x + w * txFrac;
-    const tw = w * twFrac;
-    const th = h * thFrac;
-    ctx.beginPath();
-    ctx.moveTo(tx - tw * 0.55, baseY);
-    ctx.quadraticCurveTo(tx - tw * 0.32, baseY - th * 0.65, tx, baseY - th);
-    ctx.quadraticCurveTo(tx + tw * 0.32, baseY - th * 0.65, tx + tw * 0.55, baseY);
-    ctx.closePath();
-    ctx.fill();
-  });
-  ctx.fillRect(x + w * 0.2, baseY - h * 0.02, w * 0.6, h * 0.05);
-
-  // Golden moat reflection bands
-  ctx.fillStyle = "rgba(255, 222, 160, 0.34)";
-  for (let i = 0; i < 14; i++) {
-    ctx.fillRect(
-      x + w * (0.35 + (i % 4) * 0.03),
-      baseY + h * (0.07 + i * 0.017),
-      w * (0.22 - (i % 3) * 0.04),
-      h * 0.005
-    );
-  }
-  ctx.restore();
-}
-
-/**
  * Station 1 (1024x1280): Carved Entrance Program Sign with up to 5 real ceremony schedule items.
  */
 function renderProgramSignCanvas(data = {}, palette = SUNRISE_DEFAULT_PALETTE) {
@@ -1730,112 +1650,6 @@ function renderKhqrSignCanvas(data = {}, qrImageEl = null, palette = SUNRISE_DEF
     });
     ctx.restore();
   }
-
-  return canvas;
-}
-
-/**
- * Station 3 (1024x1280): Center Hero Gallery Sign displaying the REAL active photo + cream/gold caption strip.
- */
-function renderGallerySignCanvas(data = {}, photoImageEl = null, palette = SUNRISE_DEFAULT_PALETTE) {
-  const { canvas, ctx } = makeCanvas(SIGN_CANVAS_WIDTH, SIGN_CANVAS_HEIGHT);
-  if (!ctx) return canvas;
-
-  const gold = palette.primary || SUNRISE_SIGN_COLORS.gold;
-  const english = Boolean(data.english);
-  const badgeText =
-    data.badgeText ||
-    (english ? "Station 3 · Gallery" : "ស្ថានីយទី ៣ · វិចិត្រសាលរូបភាព");
-
-  drawSignParchmentFrame(ctx, SIGN_CANVAS_WIDTH, SIGN_CANVAS_HEIGHT, palette, {
-    compactTop: true,
-  });
-
-  // Compact top header bar: station pill + slide counter
-  ctx.save();
-  ctx.font = '700 28px "Kantumruy Pro", sans-serif';
-  const counterLabel = data.counterText || "";
-  const headerLabel = counterLabel ? `${badgeText} · ${counterLabel}` : badgeText;
-  const pillW = Math.min(SIGN_CANVAS_WIDTH - 130, ctx.measureText(headerLabel).width + 54);
-  const pillH = 50;
-  const pillX = (SIGN_CANVAS_WIDTH - pillW) * 0.5;
-  const pillY = 62;
-  drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 25);
-  ctx.fillStyle = SUNRISE_SIGN_COLORS.badgeBg;
-  ctx.fill();
-  ctx.strokeStyle = gold;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
-  ctx.fillStyle = SUNRISE_SIGN_COLORS.heading;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(headerLabel, SIGN_CANVAS_WIDTH * 0.5, pillY + pillH * 0.52);
-  ctx.restore();
-
-  // Large framed photo aperture (900 x 928px)
-  const frameX = 62;
-  const frameY = 132;
-  const frameW = SIGN_CANVAS_WIDTH - 124;
-  const frameH = 928;
-
-  ctx.save();
-  drawRoundedRectPath(ctx, frameX, frameY, frameW, frameH, 20);
-  ctx.clip();
-
-  // Always paint warm dawn Angkor artwork first so there is NEVER a black frame while/if image loads
-  drawGalleryDawnArtwork(ctx, frameX, frameY, frameW, frameH, data.slideIndex || 0, palette);
-
-  if (photoImageEl) {
-    const nw = photoImageEl.naturalWidth || photoImageEl.width || 800;
-    const nh = photoImageEl.naturalHeight || photoImageEl.height || 1000;
-    if (nw > 0 && nh > 0) {
-      const scale = Math.max(frameW / nw, frameH / nh);
-      const dw = nw * scale;
-      const dh = nh * scale;
-      const dx = frameX + (frameW - dw) * 0.5;
-      const dy = frameY + (frameH - dh) * 0.5;
-      ctx.drawImage(photoImageEl, dx, dy, dw, dh);
-    }
-  }
-  ctx.restore();
-
-  // Crisp gold inner matting frame around photo
-  drawRoundedRectPath(ctx, frameX, frameY, frameW, frameH, 20);
-  ctx.strokeStyle = gold;
-  ctx.lineWidth = 4;
-  ctx.stroke();
-
-  // Bottom cream/gold caption strip
-  const capX = 62;
-  const capY = 1080;
-  const capW = SIGN_CANVAS_WIDTH - 124;
-  const capH = 138;
-  drawRoundedRectPath(ctx, capX, capY, capW, capH, 16);
-  ctx.fillStyle = SUNRISE_SIGN_COLORS.panelBg;
-  ctx.fill();
-  ctx.strokeStyle = gold;
-  ctx.globalAlpha = 0.65;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.globalAlpha = 1;
-
-  const captionText =
-    data.caption ||
-    data.fallbackCouple ||
-    (english ? "Wedding Memories" : "អនុស្សាវរីយ៍ថ្ងៃមង្គលការ");
-  ctx.save();
-  ctx.font = '600 35px "Kantumruy Pro", sans-serif';
-  ctx.fillStyle = SUNRISE_SIGN_COLORS.ink;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "alphabetic";
-  const capLines = wrapKhmerText(ctx, captionText, capW - 48, 2);
-  const lineH = 54;
-  const firstY = capY + capH * 0.5 - (capLines.length * lineH) * 0.5 + 37;
-  capLines.forEach((line, i) => {
-    ctx.fillText(line, SIGN_CANVAS_WIDTH * 0.5, firstY + i * lineH);
-  });
-  ctx.restore();
 
   return canvas;
 }
@@ -2522,64 +2336,6 @@ function buildSidePavilion(templeMat, goldTrimMat, frameMat, signMat, mode = "kh
 }
 
 /**
- * Builds Station 3: Sleek freestanding upright 4:5 (1.44x1.80) Gallery Sign Stand
- * matching the Program sign language — ZERO bulky side brick wall or flanking frames.
- */
-function buildGalleryStand(templeMat, goldTrimMat, frameMat, centerMat) {
-  const group = new THREE.Group();
-
-  // Carved sandstone pier resting cleanly in the moat water
-  const pier = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.78, 1.36), templeMat);
-  pier.position.y = -0.39;
-  group.add(pier);
-
-  const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.42, 0.82), templeMat);
-  plinth.position.y = 0.21;
-  group.add(plinth);
-
-  const plinthTrim = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.08, 0.9), goldTrimMat);
-  plinthTrim.position.y = 0.44;
-  group.add(plinthTrim);
-
-  [-0.64, 0.64].forEach((x) => {
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.56, 8), templeMat);
-    post.position.set(x, 0.72, -0.02);
-    group.add(post);
-  });
-
-  // Hero Center Gallery Sign (1.44x1.80) aligned with SIGN_PROPS_CONFIG.gallery.localSignCenter
-  const signGroup = new THREE.Group();
-  signGroup.position.set(0, 1.92, 0);
-
-  const centerFrame = new THREE.Mesh(
-    new THREE.BoxGeometry(SIGN_FRAME_WIDTH, SIGN_FRAME_HEIGHT, 0.14),
-    frameMat
-  );
-  signGroup.add(centerFrame);
-
-  const centerPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(SIGN_FACE_WIDTH, SIGN_FACE_HEIGHT),
-    centerMat
-  );
-  centerPlane.position.set(0, 0, 0.085);
-  signGroup.add(centerPlane);
-  group.add(signGroup);
-
-  const capRoof = new THREE.Mesh(new THREE.ConeGeometry(1.06, 0.56, 4), templeMat);
-  capRoof.position.set(0, 3.18, 0);
-  capRoof.rotation.y = Math.PI / 4;
-  group.add(capRoof);
-
-  const spire = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), goldTrimMat);
-  spire.position.set(0, 3.56, 0);
-  group.add(spire);
-
-  group.userData.signGroup = signGroup;
-  group.userData.frameMat = frameMat;
-  return group;
-}
-
-/**
  * Builds a botanical notched circular lily pad geometry resting flat on water.
  */
 function createNotchedLilyPadGeometry() {
@@ -2842,9 +2598,10 @@ function normalizeAngkorGlbRoot(root) {
 export function createAngkorSunriseScene(
   canvas,
   palette = {},
-  galleryImageUrls = [],
+  _galleryImageUrls = [],
   options = {}
 ) {
+  void _galleryImageUrls;
   const mergedPalette = {
     primary: palette.primary || SUNRISE_DEFAULT_PALETTE.primary,
     secondary: palette.secondary || SUNRISE_DEFAULT_PALETTE.secondary,
@@ -3319,7 +3076,8 @@ export function createAngkorSunriseScene(
     }
   });
 
-  // 8. Four Physical 3D Station Signs (1024x1280 High-Res Live Canvas Textures + Max Anisotropy)
+  // 8. Three Physical 3D Station Signs (1024x1280 High-Res Live Canvas Textures + Max Anisotropy)
+  // Station 3 (Gallery) uses a floating HTML 3-photo carousel over the open Angkor Wat temple view.
   const maxAnisotropy = Math.min(16, renderer.capabilities?.getMaxAnisotropy?.() || 1);
 
   const createSignTextureFromCanvas = (canvasEl) => {
@@ -3384,21 +3142,6 @@ export function createAngkorSunriseScene(
   leftPavilion.rotation.y = SIGN_PROPS_CONFIG.khqr.rotY;
   scene.add(leftPavilion);
 
-  // Station 3: Sleek Freestanding Center Gallery Sign Stand (no wide side brick wall)
-  const galleryCenterMat = createSignMaterial(
-    renderGallerySignCanvas({ slideIndex: 0 }, null, mergedPalette),
-    0.62
-  );
-  const galleryStand = buildGalleryStand(
-    templeMat,
-    goldSandstoneMat,
-    createSignFrameMat(),
-    galleryCenterMat
-  );
-  galleryStand.position.set(...SIGN_PROPS_CONFIG.gallery.basePos);
-  galleryStand.rotation.y = SIGN_PROPS_CONFIG.gallery.rotY;
-  scene.add(galleryStand);
-
   // Station 4: Right Pavilion with Upright Wishes Sign
   const wishesSignMat = createSignMaterial(renderWishesSignCanvas({}, mergedPalette), 0.62);
   const rightPavilion = buildSidePavilion(templeMat, goldSandstoneMat, createSignFrameMat(), wishesSignMat, "wishes");
@@ -3406,7 +3149,12 @@ export function createAngkorSunriseScene(
   rightPavilion.rotation.y = SIGN_PROPS_CONFIG.wishes.rotY;
   scene.add(rightPavilion);
 
-  const stationSignAnims = [programStand, leftPavilion, galleryStand, rightPavilion].map((prop) => ({
+  const stationSignAnims = [
+    { stationIndex: 0, prop: programStand },
+    { stationIndex: 1, prop: leftPavilion },
+    { stationIndex: 3, prop: rightPavilion },
+  ].map(({ stationIndex, prop }) => ({
+    stationIndex,
     signGroup: prop.userData.signGroup,
     frameMat: prop.userData.frameMat,
     baseEmissive: prop.userData.frameMat.emissiveIntensity,
@@ -3414,11 +3162,10 @@ export function createAngkorSunriseScene(
     arrivalElapsed: 0,
   }));
 
-  // Carved sandstone alcove pad (St1) & walkway bridges joining moatside stands/pavilions to the causeway
+  // Carved sandstone alcove pad (St1) & walkway bridges joining moatside pavilions to the causeway
   [
     [-3.45, 0.2, 2.1, 1.9],
     [-3.45, -6.4, 1.8, 1.8],
-    [3.55, -10.8, 2.2, 1.6],
     [4.15, -16.8, 2.6, 1.8],
   ].forEach(([bx, bz, bw, bd]) => {
     const bridge = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.72, bd), templeMat);
@@ -3428,7 +3175,6 @@ export function createAngkorSunriseScene(
 
   // Live 3D Sign Texture Updaters with async race guards & clean previous-texture disposal
   let khqrReqId = 0;
-  let galleryReqId = 0;
   const loadedImageCache = new Map();
 
   const loadImageCached = (src, onLoaded, onError) => {
@@ -3485,38 +3231,13 @@ export function createAngkorSunriseScene(
     );
   };
 
-  const updateGallerySign = (data = {}) => {
-    if (isDisposed) return;
-    const reqId = ++galleryReqId;
-    // Draw immediate parchment + dawn artwork + caption so caption updates instantaneously
-    swapMaterialTexture(galleryCenterMat, renderGallerySignCanvas(data, null, mergedPalette));
-
-    if (data.url) {
-      loadImageCached(
-        data.url,
-        (img) => {
-          if (isDisposed || reqId !== galleryReqId) return;
-          swapMaterialTexture(galleryCenterMat, renderGallerySignCanvas(data, img, mergedPalette));
-        },
-        () => {
-          // Keep warm procedural dawn artwork + caption on load error
-        }
-      );
-    }
-  };
+  // Safe no-op kept for API compatibility (Station 3 now renders a floating 3-photo HTML carousel)
+  const updateGallerySign = () => null;
 
   const updateWishesSign = (data = {}) => {
     if (isDisposed) return;
     swapMaterialTexture(wishesSignMat, renderWishesSignCanvas(data, mergedPalette));
   };
-
-  // Pre-seed initial gallery image when provided at scene creation
-  if (Array.isArray(galleryImageUrls) && galleryImageUrls.length > 0) {
-    updateGallerySign({
-      url: galleryImageUrls[0] || "",
-      slideIndex: 0,
-    });
-  }
 
   // 9. Soft Radial-Masked Morning Mist Planes drifting above Moat Water (opacity ~0.08-0.18)
   const mistTex = trackTex(createMistTexture());
@@ -3704,10 +3425,10 @@ export function createAngkorSunriseScene(
     }
     waterMat.emissiveIntensity = 0.56 + sunrise.progress * 0.14;
 
-    // 8. Sign arrival (Stations 1..4): 0.96 -> 1.0 scale & one-shot gold frame glow pulse
+    // 8. Sign arrival (Stations 1, 2, 4): 0.96 -> 1.0 scale & one-shot gold frame glow pulse
     for (let i = 0; i < stationSignAnims.length; i++) {
       const anim = stationSignAnims[i];
-      const isNowArrived = activeStationIndex === i && stationArrived;
+      const isNowArrived = activeStationIndex === anim.stationIndex && stationArrived;
       if (isReduced) {
         anim.wasArrived = isNowArrived;
         anim.arrivalElapsed = 0;

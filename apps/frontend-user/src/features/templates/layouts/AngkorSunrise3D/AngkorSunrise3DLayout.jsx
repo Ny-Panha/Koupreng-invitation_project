@@ -26,12 +26,14 @@ import {
   Gift,
   Globe2,
   Heart,
+  HelpCircle,
   MapPin,
   MessageSquareHeart,
   Phone,
   RotateCcw,
   Send,
   Share2,
+  Shirt,
   Sparkles,
   Sun,
   Volume2,
@@ -54,11 +56,80 @@ import FamilyNames from "../../shared/FamilyNames";
 import IllustratedMap from "../../shared/IllustratedMap";
 import ProgramTimeline from "../../shared/ProgramTimeline";
 import KhmerLunarDate from "../../shared/KhmerLunarDate";
+import CoverBackground from "../../shared/Openings/CoverBackground";
 import InvitationMenuSection from "../../shared/menu/InvitationMenuSection";
 import AngkorSunrise3DStage from "./AngkorSunrise3DStage";
 import { detectWebGLSupport } from "./sunriseGeometry";
 import { normalizeAngkorSunriseContent } from "./angkorSunrise3dModel";
+import templateManifest from "./template.json";
 import "./angkor-sunrise-3d.css";
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function splitReadableParagraphs(rawText) {
+  const cleaned = String(rawText || "").trim();
+  if (!cleaned) return [];
+  const explicit = cleaned
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (explicit.length > 1) return explicit;
+  // Break single long block on sentence endings so guests never face a wall of text
+  const parts = cleaned
+    .split(/(?<=[។.!?])\s+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  return parts.length > 1 ? parts : [cleaned];
+}
+
+function renderHighlightedNames(paragraph, names) {
+  const targets = names
+    .map((n) => (typeof n === "string" ? n.trim() : ""))
+    .filter((n) => n.length >= 2)
+    .sort((a, b) => b.length - a.length);
+  if (targets.length === 0) return paragraph;
+  const pattern = new RegExp(`(${targets.map(escapeRegExp).join("|")})`, "g");
+  const targetSet = new Set(targets);
+  return paragraph.split(pattern).map((segment, idx) =>
+    targetSet.has(segment) ? (
+      <strong key={`${segment}-${idx}`} className="asr-couple-highlight">
+        {segment}
+      </strong>
+    ) : (
+      <Fragment key={`txt-${idx}`}>{segment}</Fragment>
+    )
+  );
+}
+
+function WishQuoteOrnament() {
+  return (
+    <svg
+      className="asr-wish-quote-mark"
+      viewBox="0 0 36 22"
+      width="36"
+      height="22"
+      fill="none"
+      aria-hidden="true"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M11 4C6.5 5.2 4 8.7 4 13.4C4 16.5 5.8 18.5 8.5 18.5C11.1 18.5 12.8 16.8 12.8 14.3C12.8 12.1 11.4 10.6 9.2 10.6C8.6 10.6 8.1 10.7 7.6 10.9C8 8.3 9.7 6.5 12.4 5.7L11 4Z"
+        fill="currentColor"
+      />
+      <path
+        d="M25.5 4C21 5.2 18.5 8.7 18.5 13.4C18.5 16.5 20.3 18.5 23 18.5C25.6 18.5 27.3 16.8 27.3 14.3C27.3 12.1 25.9 10.6 23.7 10.6C23.1 10.6 22.6 10.7 22.1 10.9C22.5 8.3 24.2 6.5 26.9 5.7L25.5 4Z"
+        fill="currentColor"
+      />
+      <path
+        d="M31.5 11.5L33.5 9.5L35.5 11.5L33.5 13.5L31.5 11.5Z"
+        fill="currentColor"
+        fillOpacity="0.65"
+      />
+    </svg>
+  );
+}
 
 function RevealBlock({ children, className = "", reducedMotion = false, delay = 0 }) {
   if (reducedMotion) {
@@ -212,10 +283,10 @@ function DemoRsvpForm({ english, onAddDemoWish }) {
         <legend>{english ? "Will you attend?" : "ការបញ្ជាក់ការចូលរួម"}</legend>
         <div className="asr-attendance-options">
           {[
-            ["ATTENDING", "ចូលរួម", "Attending"],
-            ["MAYBE", "មិនទាន់ប្រាកដ", "Not Sure"],
-            ["NOT_ATTENDING", "មិនអាចចូលរួម", "Cannot Attend"],
-          ].map(([value, kmText, enText]) => (
+            ["ATTENDING", "ចូលរួម", "Attending", Check],
+            ["MAYBE", "មិនទាន់ប្រាកដ", "Not Sure", HelpCircle],
+            ["NOT_ATTENDING", "មិនអាចចូលរួម", "Cannot Attend", X],
+          ].map(([value, kmText, enText, PillIcon]) => (
             <label
               key={value}
               className={`asr-radio-pill${form.responseStatus === value ? " is-active" : ""}`}
@@ -227,6 +298,7 @@ function DemoRsvpForm({ english, onAddDemoWish }) {
                 checked={form.responseStatus === value}
                 onChange={() => setForm((p) => ({ ...p, responseStatus: value }))}
               />
+              <PillIcon size={15} className="asr-radio-icon" aria-hidden="true" />
               <span>{english ? enText : kmText}</span>
             </label>
           ))}
@@ -682,8 +754,23 @@ export default function AngkorSunrise3DLayout({
     model.groomParents.length > 0 ||
     model.brideParents.length > 0;
 
-  const apologyText =
-    normalizedLiveData?.apologyText || mergedBase.apologyText || model.apologyText || "";
+  const apologyText = model.apologyText || "";
+  const showHeroCountdown =
+    eventResolved.instant !== null &&
+    !eventResolved.allDay &&
+    model.saveTheDate?.enabled !== false &&
+    model.saveTheDate?.showCountdown !== false;
+  const heroSectionVisible = visibleSections.includes("hero");
+  const invitationParagraphs = useMemo(
+    () => splitReadableParagraphs(model.messageText),
+    [model.messageText]
+  );
+  const messageIncludesCoupleName = useMemo(() => {
+    const raw = String(model.messageText || "");
+    const g = String(model.groomName || "").trim();
+    const b = String(model.brideName || "").trim();
+    return Boolean((g && raw.includes(g)) || (b && raw.includes(b)));
+  }, [model.messageText, model.groomName, model.brideName]);
 
   const renderSection = (key) => {
     switch (key) {
@@ -696,31 +783,62 @@ export default function AngkorSunrise3DLayout({
             data-tx-section="hero"
           >
             <RevealBlock reducedMotion={reducedMotion} className="asr-hero-card">
-              <p className="asr-eyebrow">{model.title}</p>
-              <p className="asr-sub-eyebrow">{model.subtitle}</p>
-              <SunriseDivider />
-              <h1 className="asr-hero-names" data-testid="asr-hero-names">
-                <span>{model.groomName}</span>
-                <span className="asr-hero-amp" aria-hidden="true">
-                  &amp;
-                </span>
-                <span>{model.brideName}</span>
-              </h1>
-              {formattedDate && (
-                <p className="asr-hero-date">
-                  <Calendar size={16} aria-hidden="true" />
-                  <span>
-                    {formattedDate}
-                    {formattedTime ? ` · ${formattedTime}` : ""}
+              <div className="asr-hero-cover-mat">
+                <div className="asr-hero-cover-frame">
+                  <CoverBackground
+                    content={model.coverContent}
+                    templateDefault={templateManifest.cover}
+                    className="asr-hero-cover-bg"
+                    priority={false}
+                  />
+                </div>
+              </div>
+
+              <div className="asr-hero-body">
+                <p className="asr-eyebrow">{model.title}</p>
+                {model.subtitle && <p className="asr-sub-eyebrow">{model.subtitle}</p>}
+                <SunriseDivider className="asr-hero-divider" />
+
+                <h1 className="asr-hero-names" data-testid="asr-hero-names">
+                  <span className="asr-hero-name-line">{model.groomName}</span>
+                  <span className="asr-hero-amp" aria-hidden="true">
+                    &amp;
                   </span>
-                </p>
-              )}
-              {model.venueName && (
-                <p className="asr-hero-venue">
-                  <MapPin size={15} aria-hidden="true" />
-                  <span>{model.venueName}</span>
-                </p>
-              )}
+                  <span className="asr-hero-name-line">{model.brideName}</span>
+                </h1>
+
+                <div className="asr-hero-meta">
+                  {formattedDate && (
+                    <p className="asr-hero-date">
+                      <Calendar size={15} className="asr-meta-icon" aria-hidden="true" />
+                      <span>{formattedDate}</span>
+                    </p>
+                  )}
+                  {formattedTime && (
+                    <p className="asr-hero-time">
+                      <Clock size={15} className="asr-meta-icon" aria-hidden="true" />
+                      <span>{formattedTime}</span>
+                    </p>
+                  )}
+                  {model.venueName && (
+                    <p className="asr-hero-venue">
+                      <MapPin size={15} className="asr-meta-icon" aria-hidden="true" />
+                      <span>{model.venueName}</span>
+                    </p>
+                  )}
+                </div>
+
+                {showHeroCountdown && (
+                  <div className="asr-hero-countdown" data-testid="asr-hero-countdown">
+                    <WeddingCountdown
+                      instant={eventResolved.instant}
+                      english={en}
+                      numerals={numerals}
+                      style="theme"
+                    />
+                  </div>
+                )}
+              </div>
             </RevealBlock>
           </section>
         );
@@ -733,7 +851,10 @@ export default function AngkorSunrise3DLayout({
             data-section-key="invitation"
             data-tx-section="message"
           >
-            <RevealBlock reducedMotion={reducedMotion} className="asr-paper-card">
+            <RevealBlock
+              reducedMotion={reducedMotion}
+              className="asr-paper-card asr-paper-card--center"
+            >
               {hasFamilyContent && (
                 <div className="asr-family-shared" data-testid="asr-parents-section">
                   <FamilyNames content={model} separateCouple={true} />
@@ -742,7 +863,25 @@ export default function AngkorSunrise3DLayout({
 
               <SunriseDivider />
               <h2 className="asr-section-heading">{model.messageTitle}</h2>
-              <p className="asr-body-copy">{model.messageText}</p>
+
+              <div className="asr-invitation-copy">
+                {invitationParagraphs.map((para, idx) => (
+                  <p key={`inv-p-${idx}`} className="asr-invitation-paragraph">
+                    {renderHighlightedNames(para, [model.groomName, model.brideName])}
+                  </p>
+                ))}
+                {!messageIncludesCoupleName && (model.groomName || model.brideName) && (
+                  <p className="asr-invitation-couple-line">
+                    <strong className="asr-couple-highlight">{model.groomName}</strong>
+                    {model.groomName && model.brideName && (
+                      <span className="asr-invitation-couple-amp" aria-hidden="true">
+                        {" & "}
+                      </span>
+                    )}
+                    <strong className="asr-couple-highlight">{model.brideName}</strong>
+                  </p>
+                )}
+              </div>
 
               <div className="asr-date-highlight" data-testid="asr-date-card">
                 <div className="asr-date-highlight-meta">
@@ -757,11 +896,6 @@ export default function AngkorSunrise3DLayout({
                     <KhmerLunarDate date={eventResolved.date} english={en} />
                   )}
                 </div>
-                {eventResolved.validDate && (
-                  <div className="asr-calendar-cta">
-                    <AddToCalendar content={model} english={en} />
-                  </div>
-                )}
               </div>
             </RevealBlock>
           </section>
@@ -784,13 +918,13 @@ export default function AngkorSunrise3DLayout({
                 <span>{t("កំណត់ថ្ងៃមង្គល", "Save The Date")}</span>
               </p>
               <h2 className="asr-section-heading">
-                {t("រាប់ថយក្រោយដល់ថ្ងៃជ័យមង្គល", "Counting Down to Dawn")}
+                {t("ប្រតិទិនថ្ងៃជ័យមង្គល", "Mark Our Wedding Day")}
               </h2>
               <SunriseDivider />
               {model.saveTheDate?.subtitle && (
                 <p className="asr-muted-copy">{model.saveTheDate.subtitle}</p>
               )}
-              {eventResolved.instant !== null && !eventResolved.allDay && (
+              {!heroSectionVisible && showHeroCountdown && (
                 <WeddingCountdown
                   instant={eventResolved.instant}
                   english={en}
@@ -814,6 +948,11 @@ export default function AngkorSunrise3DLayout({
                   />
                 </div>
               )}
+              {eventResolved.validDate && (
+                <div className="asr-calendar-cta">
+                  <AddToCalendar content={model} english={en} />
+                </div>
+              )}
             </RevealBlock>
           </section>
         );
@@ -827,16 +966,22 @@ export default function AngkorSunrise3DLayout({
             data-tx-section="schedule"
           >
             <RevealBlock reducedMotion={reducedMotion} className="asr-paper-card">
-              <p className="asr-kicker">{t("កម្មវិធីសិរីមង្គល", "Wedding Program")}</p>
-              <h2 className="asr-section-heading">
-                {t("របៀបវារៈពិធីមង្គលការ", "Ceremony Schedule")}
-              </h2>
-              <SunriseDivider />
+              <div className="asr-section-header">
+                <p className="asr-kicker">
+                  <Clock size={14} aria-hidden="true" />
+                  <span>{t("កម្មវិធីសិរីមង្គល", "Wedding Program")}</span>
+                </p>
+                <h2 className="asr-section-heading">
+                  {t("របៀបវារៈពិធីមង្គលការ", "Ceremony Schedule")}
+                </h2>
+                <SunriseDivider />
+              </div>
               <ProgramTimeline
                 content={model}
                 english={en}
                 days={model.scheduleDays}
                 naturalTime={false}
+                showDetails={true}
               />
             </RevealBlock>
           </section>
@@ -851,11 +996,16 @@ export default function AngkorSunrise3DLayout({
             data-tx-section="story"
           >
             <RevealBlock reducedMotion={reducedMotion} className="asr-paper-card">
-              <p className="asr-kicker">{t("រឿងរ៉ាវស្នេហា", "Our Love Story")}</p>
-              <h2 className="asr-section-heading">
-                {t("ដំណើរស្នេហារបស់យើង", "Chapters Together")}
-              </h2>
-              <SunriseDivider />
+              <div className="asr-section-header">
+                <p className="asr-kicker">
+                  <Heart size={14} aria-hidden="true" />
+                  <span>{t("រឿងរ៉ាវស្នេហា", "Our Love Story")}</span>
+                </p>
+                <h2 className="asr-section-heading">
+                  {t("ដំណើរស្នេហារបស់យើង", "Chapters Together")}
+                </h2>
+                <SunriseDivider />
+              </div>
               <ol className="asr-story-list">
                 {model.storyChapters.map((chapter) => (
                   <li key={chapter.id} className="asr-story-item">
@@ -879,8 +1029,14 @@ export default function AngkorSunrise3DLayout({
             data-section-key="gallery"
             data-tx-section="gallery"
           >
-            <RevealBlock reducedMotion={reducedMotion} className="asr-paper-card">
-              <p className="asr-kicker">{t("អនុស្សាវរីយ៍រូបភាព", "Portrait Album")}</p>
+            <RevealBlock
+              reducedMotion={reducedMotion}
+              className="asr-paper-card asr-paper-card--center"
+            >
+              <p className="asr-kicker">
+                <Sparkles size={14} aria-hidden="true" />
+                <span>{t("អនុស្សាវរីយ៍រូបភាព", "Portrait Album")}</span>
+              </p>
               <h2 className="asr-section-heading">
                 {t("វិចិត្រសាលរូបថតអង្គរ", "Dawn Gallery")}
               </h2>
@@ -925,38 +1081,67 @@ export default function AngkorSunrise3DLayout({
               reducedMotion={reducedMotion}
               className="asr-paper-card asr-paper-card--center"
             >
-              <p className="asr-kicker">{t("ទីតាំងប្រារព្ធពិធី", "Wedding Venue")}</p>
+              <p className="asr-kicker">
+                <MapPin size={14} aria-hidden="true" />
+                <span>{t("ទីតាំងប្រារព្ធពិធី", "Wedding Venue")}</span>
+              </p>
               <h2 className="asr-section-heading">
                 {model.venueName || t("ទីតាំងពិធីមង្គលការ", "Ceremony Location")}
               </h2>
               <SunriseDivider />
-              {model.venueAddress && <p className="asr-venue-address">{model.venueAddress}</p>}
-              {model.illustratedMap?.enabled && (
-                <div className="asr-illustrated-map-wrap">
-                  <IllustratedMap content={model} />
+
+              <div className="asr-venue-map-card">
+                {model.illustratedMap?.enabled && (
+                  <div className="asr-illustrated-map-wrap">
+                    <IllustratedMap content={model} />
+                  </div>
+                )}
+                {model.sketchMapImage && (
+                  <figure className="asr-sketch-map">
+                    <img
+                      src={model.sketchMapImage}
+                      alt={model.venueName || "Venue map"}
+                      loading="lazy"
+                    />
+                  </figure>
+                )}
+                <div className="asr-venue-address-block">
+                  <span className="asr-venue-pin-badge" aria-hidden="true">
+                    <MapPin size={18} />
+                  </span>
+                  {model.venueAddress && <p className="asr-venue-address">{model.venueAddress}</p>}
+                </div>
+              </div>
+
+              {model.dressCode && (
+                <div className="asr-dress-code-chip" data-testid="asr-dress-code">
+                  <Shirt size={15} className="asr-dress-code-icon" aria-hidden="true" />
+                  <span className="asr-dress-code-label">
+                    {t("សម្លៀកបំពាក់", "Dress Code")}:
+                  </span>
+                  <span className="asr-dress-code-value">{model.dressCode}</span>
+                  <span className="asr-dress-swatches" aria-hidden="true">
+                    <i className="asr-swatch asr-swatch--gold" />
+                    <i className="asr-swatch asr-swatch--ivory" />
+                    <i className="asr-swatch asr-swatch--blush" />
+                  </span>
                 </div>
               )}
-              {model.sketchMapImage && (
-                <figure className="asr-sketch-map">
-                  <img
-                    src={model.sketchMapImage}
-                    alt={model.venueName || "Venue map"}
-                    loading="lazy"
-                  />
-                </figure>
-              )}
+
               {model.directionsUrl && (
-                <a
-                  href={model.directionsUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="asr-btn asr-btn--primary"
-                  data-testid="asr-map-link"
-                >
-                  <MapPin size={16} aria-hidden="true" />
-                  <span>{t("បើកផែនទី Google Maps", "Open in Google Maps")}</span>
-                  <ExternalLink size={14} aria-hidden="true" />
-                </a>
+                <div className="asr-venue-cta-wrap">
+                  <a
+                    href={model.directionsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="asr-btn asr-btn--primary"
+                    data-testid="asr-map-link"
+                  >
+                    <MapPin size={16} aria-hidden="true" />
+                    <span>{t("បើកផែនទី Google Maps", "Open in Google Maps")}</span>
+                    <ExternalLink size={14} aria-hidden="true" />
+                  </a>
+                </div>
               )}
             </RevealBlock>
           </section>
@@ -972,11 +1157,16 @@ export default function AngkorSunrise3DLayout({
               data-tx-section="rsvp"
             >
               <RevealBlock reducedMotion={reducedMotion} className="asr-paper-card">
-                <p className="asr-kicker">{t("ការឆ្លើយតបចូលរួម", "RSVP")}</p>
-                <h2 className="asr-section-heading">
-                  {t("សូមមេត្តាបញ្ជាក់ការចូលរួម", "Confirm Your Attendance")}
-                </h2>
-                <SunriseDivider />
+                <div className="asr-section-header">
+                  <p className="asr-kicker">
+                    <Send size={14} aria-hidden="true" />
+                    <span>{t("ការឆ្លើយតបចូលរួម", "RSVP")}</span>
+                  </p>
+                  <h2 className="asr-section-heading">
+                    {t("សូមមេត្តាបញ្ជាក់ការចូលរួម", "Confirm Your Attendance")}
+                  </h2>
+                  <SunriseDivider />
+                </div>
                 {hostedRsvpSlot || (
                   <DemoRsvpForm
                     english={en}
@@ -1079,18 +1269,21 @@ export default function AngkorSunrise3DLayout({
             data-tx-section="wishes"
           >
             <RevealBlock reducedMotion={reducedMotion} className="asr-paper-card">
-              <p className="asr-kicker">
-                <MessageSquareHeart size={15} aria-hidden="true" />
-                <span>{t("សៀវភៅពាក្យជូនពរ", "Guestbook")}</span>
-              </p>
-              <h2 className="asr-section-heading">
-                {t("ពាក្យជូនពរពីភ្ញៀវកិត្តិយស", "Wishes & Blessings")}
-              </h2>
-              <SunriseDivider />
+              <div className="asr-section-header">
+                <p className="asr-kicker">
+                  <MessageSquareHeart size={15} aria-hidden="true" />
+                  <span>{t("សៀវភៅពាក្យជូនពរ", "Guestbook")}</span>
+                </p>
+                <h2 className="asr-section-heading">
+                  {t("ពាក្យជូនពរពីភ្ញៀវកិត្តិយស", "Wishes & Blessings")}
+                </h2>
+                <SunriseDivider />
+              </div>
               <ul className="asr-wishes-list">
                 {displayedWishes.map((w) => (
                   <li key={w.id || w.guestName} className="asr-wish-card">
-                    <p className="asr-wish-text">“{w.message}”</p>
+                    <WishQuoteOrnament />
+                    <p className="asr-wish-text">{w.message}</p>
                     <footer className="asr-wish-author">— {w.guestName}</footer>
                   </li>
                 ))}
@@ -1114,13 +1307,13 @@ export default function AngkorSunrise3DLayout({
                 aria-hidden="true"
                 className="asr-closing-silhouette"
                 data-testid="asr-closing-silhouette"
-                loading="lazy"
+                decoding="async"
               />
               <div className="asr-closing-inner">
                 <Heart className="asr-closing-heart" size={24} aria-hidden="true" />
                 <h2 className="asr-section-heading">{model.thankYouTitle}</h2>
                 <SunriseDivider />
-                <p className="asr-body-copy">{model.thankYouText}</p>
+                <p className="asr-body-copy asr-closing-thankyou">{model.thankYouText}</p>
                 {apologyText && <p className="asr-apology-copy">{apologyText}</p>}
 
                 <p className="asr-closing-couple">

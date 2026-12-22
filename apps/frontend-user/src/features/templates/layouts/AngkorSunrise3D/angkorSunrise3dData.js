@@ -22,16 +22,19 @@ export const ANGKOR_SUNRISE_3D_KM_DEMO = {
   subtitle: "សូមគោរពអញ្ជើញ",
   messageTitle: "មានកិត្តិយសសូមគោរពអញ្ជើញ",
   messageText:
-    "ក្រោមពន្លឺអរុណោទ័យដ៏ស្រស់ស្អាតលើទឹកដីអង្គរ យើងខ្ញុំជាមាតាបិតា និងគូស្វាមីភរិយា មានកិត្តិយសសូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ លោកអ្នកឧកញ៉ា អ្នកឧកញ៉ា លោក លោកស្រី អ្នកនាង កញ្ញា ព្រមទាំងញាតិមិត្តជិតឆ្ងាយទាំងអស់ ចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ដើម្បីប្រសិទ្ធពរជ័យ សិរីមង្គល វិបុលសុខ មហាប្រសើរ ជូនដល់កូនប្រុស កូនស្រីរបស់យើងខ្ញុំ ក្នុងពិធីមង្គលអាពាហ៍ពិពាហ៍នាទឹកដីខេត្តសៀមរាប។",
+    "ក្រោមពន្លឺអរុណោទ័យដ៏ស្រស់ស្អាតលើទឹកដីអង្គរ យើងខ្ញុំជាមាតាបិតា និងគូស្វាមីភរិយា មានកិត្តិយសសូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ លោកអ្នកឧកញ៉ា អ្នកឧកញ៉ា លោក លោកស្រី អ្នកនាង កញ្ញា ព្រមទាំងញាតិមិត្តជិតឆ្ងាយទាំងអស់\n\nចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ដើម្បីប្រសិទ្ធពរជ័យ សិរីមង្គល វិបុលសុខ មហាប្រសើរ ជូនដល់កូនប្រុស កូនស្រីរបស់យើងខ្ញុំ សុខ ដារ៉ា និង ចាន់ ស្រីមុំ\n\nក្នុងពិធីមង្គលអាពាហ៍ពិពាហ៍នាទឹកដីខេត្តសៀមរាប។",
   groomName: "សុខ ដារ៉ា",
   brideName: "ចាន់ ស្រីមុំ",
   groomParents: ["លោក សុខ សម្បត្តិ", "លោកស្រី លឹម សុខា"],
   brideParents: ["លោក ចាន់ វិបុល", "លោកស្រី កែវ ម៉ាលី"],
   venueName: "សួនមង្គលអង្គរ សៀមរាប",
   venueAddress: "មហាវិថីព្រះសីហនុ តំបន់ឧទ្យានអង្គរ ក្រុងសៀមរាប ខេត្តសៀមរាប",
+  dressCode: "សម្លៀកបំពាក់ប្រពៃណី ឬពណ៌មាស ស និងផ្កាឈូក",
   thankYouTitle: "សេចក្តីថ្លែងអំណរគុណ",
   thankYouText:
     "យើងខ្ញុំជាមាតាបិតា និងកូនប្រុស-កូនស្រី សូមថ្លែងអំណរគុណយ៉ាងជ្រាលជ្រៅចំពោះវត្តមានដ៏ឧត្តុង្គឧត្តម និងពាក្យជូនពរដ៏ប្រសើររបស់ឯកឧត្តម លោកជំទាវ លោក លោកស្រី និងមិត្តភក្តិទាំងអស់។ សូមជូនពរលោកអ្នក និងក្រុមគ្រួសារជួបតែសេចក្តីសុខ និងសុភមង្គលជារៀងរហូត។",
+  apologyText:
+    "សូមអភ័យទោសចំពោះកំហុសឆ្គង ឬការខ្វះខាតណាមួយដែលកើតមានឡើងដោយអចេតនា ក្នុងការអញ្ជើញភ្ញៀវកិត្តិយសទាំងអស់។",
 };
 
 export const ANGKOR_SUNRISE_3D_EN_DEMO = {
@@ -39,16 +42,19 @@ export const ANGKOR_SUNRISE_3D_EN_DEMO = {
   subtitle: "You Are Cordially Invited",
   messageTitle: "Together With Our Families",
   messageText:
-    "Beneath the golden sunrise over Angkor, our families warmly invite you to honor us with your presence as we celebrate the union of Sok Dara and Chan Sreymom in Siem Reap. Join us for traditional Khmer morning rituals and an evening celebration filled with gratitude and joy.",
+    "Beneath the golden sunrise over Angkor, our families warmly invite you to honor us with your presence\n\nas we celebrate the union of Sok Dara and Chan Sreymom in Siem Reap.\n\nJoin us for traditional Khmer morning rituals and an evening celebration filled with gratitude and joy.",
   groomName: "Sok Dara",
   brideName: "Chan Sreymom",
   groomParents: ["Mr. Sok Sambath", "Mrs. Lim Sokha"],
   brideParents: ["Mr. Chan Vibol", "Mrs. Keo Maly"],
   venueName: "Angkor Sunrise Pavilion, Siem Reap",
   venueAddress: "Charles de Gaulle Blvd, Angkor Park Area, Siem Reap, Cambodia",
+  dressCode: "Traditional Khmer or Gold, Ivory & Blush",
   thankYouTitle: "With Heartfelt Gratitude",
   thankYouText:
     "Thank you for gracing our wedding morning with your warmth, presence, and blessings. Your love means the world to both of our families as we begin our new dawn together.",
+  apologyText:
+    "Please forgive any unintentional oversight in extending our invitation to you and your loved ones.",
 };
 
 export const ANGKOR_SUNRISE_3D_DEMO_SCHEDULE = [

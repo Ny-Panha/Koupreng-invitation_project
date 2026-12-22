@@ -161,6 +161,28 @@ describe("AngkorSunrise3D Wedding Template", () => {
       "src",
       "/templates/angkor-sunrise-3d/temple-silhouette.svg"
     );
+
+    // Bright ivory hero with shared <CoverBackground>, countdown chips inside hero,
+    // highlighted couple names in invitation text, dress code chip, and wish quote ornaments
+    const heroSection = document.querySelector('[data-section-key="hero"]');
+    expect(heroSection.querySelector(".asr-hero-cover-bg")).not.toBeNull();
+    expect(screen.getByTestId("asr-hero-countdown")).toBeInTheDocument();
+    expect(
+      document.querySelectorAll('[data-section-key="invitation"] .asr-couple-highlight').length
+    ).toBeGreaterThanOrEqual(2);
+    expect(document.querySelectorAll(".kp-program .kp-timeline-time").length).toBeGreaterThan(0);
+    expect(screen.getByTestId("asr-dress-code")).toHaveTextContent("សម្លៀកបំពាក់");
+    expect(document.querySelectorAll(".asr-wish-quote-mark").length).toBeGreaterThanOrEqual(1);
+    expect(document.querySelector('[data-section-key="closing"]')).toHaveTextContent(
+      "សូមអភ័យទោស"
+    );
+
+    // Toggle to English switches dress code and apology copy cleanly
+    fireEvent.click(screen.getByTestId("asr-lang-toggle"));
+    expect(screen.getByTestId("asr-dress-code")).toHaveTextContent("Dress Code");
+    expect(document.querySelector('[data-section-key="closing"]')).toHaveTextContent(
+      "unintentional oversight"
+    );
   });
 
   it("falls back cleanly when WebGL is unavailable with zero canvas, temple silhouette, and reachable content", () => {
@@ -258,6 +280,8 @@ describe("AngkorSunrise3D Wedding Template", () => {
     expect(document.querySelector('[data-section-key="story"]')).toBeNull();
     expect(document.querySelector('[data-section-key="gift"]')).toBeNull();
     expect(document.querySelector('[data-section-key="wishes"]')).toBeNull();
+    expect(screen.queryByTestId("asr-dress-code")).toBeNull();
+    expect(document.querySelector(".asr-apology-copy")).toBeNull();
     expect(screen.getByTestId("hosted-rsvp-slot")).toBeInTheDocument();
   });
 
@@ -452,12 +476,18 @@ describe("AngkorSunrise3D Wedding Template", () => {
     }).not.toThrow();
   });
 
-  it("frames all 4 3D station signs straight-on with zero pitch skew on desktop and mobile and uses >=1024px sign canvases", () => {
+  it("frames the 3 remaining 3D station signs straight-on with zero pitch skew, leaves Station 3 open over the temple, and uses >=1024px sign canvases", () => {
     expect(SIGN_CANVAS_WIDTH).toBeGreaterThanOrEqual(1024);
     expect(SIGN_CANVAS_HEIGHT).toBeGreaterThanOrEqual(1024);
 
     const aspects = [1440 / 900, 390 / 844];
-    ["program", "khqr", "gallery", "wishes"].forEach((stationId, idx) => {
+    expect(getSignWorldPose("gallery", aspects[0])).toBeNull();
+
+    [
+      ["program", 0],
+      ["khqr", 1],
+      ["wishes", 3],
+    ].forEach(([stationId, idx]) => {
       const station = SUNRISE_STATIONS[idx];
       aspects.forEach((aspect) => {
         const expected = getSignWorldPose(stationId, aspect);
@@ -474,6 +504,15 @@ describe("AngkorSunrise3D Wedding Template", () => {
         expect(dx / dist).toBeCloseTo(expected.normal[0], 5);
         expect(dz / dist).toBeCloseTo(expected.normal[2], 5);
       });
+    });
+
+    // Station 3 (Gallery carousel) frames the open centered causeway facing Angkor Wat
+    aspects.forEach((aspect) => {
+      const pose = evaluateSunrisePose(SUNRISE_STATIONS[2].centerT, { aspect });
+      expect(pose.stationIndex).toBe(2);
+      expect(pose.stationArrived).toBe(true);
+      expect(pose.pos[0]).toBeCloseTo(0, 5);
+      expect(pose.lookAt[0]).toBeCloseTo(0, 5);
     });
 
     // Khmer-safe word wrap preserves clusters and stays within maxLines
@@ -522,7 +561,7 @@ describe("AngkorSunrise3D Wedding Template", () => {
       />
     );
 
-    // Initial 3D sign texture updates fired for all 4 stations
+    // Initial 3D sign texture updates fired for the 3 sign stations (program, khqr, wishes)
     expect(mockCtx.updateProgramSign).toHaveBeenCalledWith(
       expect.objectContaining({
         items: expect.arrayContaining([expect.objectContaining({ title: expect.any(String) })]),
@@ -536,12 +575,7 @@ describe("AngkorSunrise3D Wedding Template", () => {
         qrDataUrl: expect.stringContaining("data:image/svg+xml"),
       })
     );
-    expect(mockCtx.updateGallerySign).toHaveBeenCalledWith(
-      expect.objectContaining({
-        url: ANGKOR_SUNRISE_3D_TEMPLATE.gallery[0].src,
-        slideIndex: 0,
-      })
-    );
+    expect(mockCtx.updateGallerySign).not.toHaveBeenCalled();
     expect(mockCtx.updateWishesSign).toHaveBeenCalledWith(
       expect.objectContaining({
         message: ANGKOR_SUNRISE_3D_TEMPLATE.wishes[0].message,
@@ -570,18 +604,19 @@ describe("AngkorSunrise3D Wedding Template", () => {
       expect.objectContaining({ id: "asr-khqr-khr", bank: "Bakong · KHQR" })
     );
 
-    // Station 3 (Gallery): zero floating card, Next cycles 1/6 -> 2/6 & updates 3D sign, Zoom opens lightbox
+    // Station 3 (Gallery carousel): zero floating .asr-station-card, carousel renders 3 peeks, Next cycles 1/6 -> 2/6, Zoom opens lightbox
     fireEvent.click(screen.getByTestId("angkor-sunrise-dot-gallery"));
     expect(screen.getByTestId("angkor-sunrise-station-gallery")).toBeInTheDocument();
+    expect(screen.getByTestId("angkor-sunrise-gallery-carousel")).toBeInTheDocument();
+    expect(screen.getByTestId("angkor-sunrise-gallery-slide-prev")).toBeInTheDocument();
+    expect(screen.getByTestId("angkor-sunrise-gallery-slide-center")).toBeInTheDocument();
+    expect(screen.getByTestId("angkor-sunrise-gallery-slide-next")).toBeInTheDocument();
     expect(document.querySelectorAll(".asr-station-card")).toHaveLength(0);
     expect(screen.getByTestId("angkor-sunrise-gallery-counter")).toHaveTextContent("1 / 6");
 
     fireEvent.click(screen.getByTestId("angkor-sunrise-gallery-next"));
     expect(screen.getByTestId("angkor-sunrise-gallery-counter")).toHaveTextContent("2 / 6");
-    expect(mockCtx.updateGallerySign.mock.calls.at(-1)[0]).toMatchObject({
-      url: ANGKOR_SUNRISE_3D_TEMPLATE.gallery[1].src,
-      slideIndex: 1,
-    });
+    expect(mockCtx.updateGallerySign).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByTestId("angkor-sunrise-station-photo-btn"));
     expect(onSelectGalleryImage).toHaveBeenCalledWith(1);
