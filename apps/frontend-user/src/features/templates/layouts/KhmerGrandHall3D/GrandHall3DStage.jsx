@@ -186,7 +186,8 @@ export default function GrandHall3DStage({
     const track = trackRef.current;
     if (!track || typeof window === "undefined") return;
     const rect = track.getBoundingClientRect();
-    const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+    const viewportH = Math.max(1, window.visualViewport?.height || window.innerHeight || 1);
+    const scrollable = Math.max(1, track.offsetHeight - viewportH);
     const scrolled = Math.max(0, Math.min(scrollable, -rect.top));
     targetProgressRef.current = scrolled / scrollable;
   }, []);
@@ -194,11 +195,16 @@ export default function GrandHall3DStage({
   useEffect(() => {
     if (phase === "gate" || phase === "fading" || !canRun3D) return undefined;
     syncProgressFromScroll();
+    const vv = typeof window !== "undefined" ? window.visualViewport : null;
     window.addEventListener("scroll", syncProgressFromScroll, { passive: true });
     window.addEventListener("resize", syncProgressFromScroll, { passive: true });
+    window.addEventListener("orientationchange", syncProgressFromScroll, { passive: true });
+    vv?.addEventListener("resize", syncProgressFromScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", syncProgressFromScroll);
       window.removeEventListener("resize", syncProgressFromScroll);
+      window.removeEventListener("orientationchange", syncProgressFromScroll);
+      vv?.removeEventListener("resize", syncProgressFromScroll);
     };
   }, [phase, canRun3D, syncProgressFromScroll]);
 
@@ -257,7 +263,8 @@ export default function GrandHall3DStage({
     const track = trackRef.current;
     if (track && typeof window !== "undefined") {
       const trackTop = track.getBoundingClientRect().top + window.scrollY;
-      const scrollable = Math.max(0, track.offsetHeight - window.innerHeight);
+      const viewportH = Math.max(1, window.visualViewport?.height || window.innerHeight || 1);
+      const scrollable = Math.max(0, track.offsetHeight - viewportH);
       window.scrollTo({
         top: Math.round(trackTop + scrollable * p),
         behavior: reducedMotion ? "auto" : "smooth",
@@ -310,9 +317,20 @@ export default function GrandHall3DStage({
     };
     resize();
 
+    let orientRaf = 0;
+    const handleOrientationResize = () => {
+      if (orientRaf) window.cancelAnimationFrame(orientRaf);
+      orientRaf = window.requestAnimationFrame(() => {
+        orientRaf = 0;
+        resize();
+      });
+    };
+    const vv = typeof window !== "undefined" ? window.visualViewport : null;
     const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
     resizeObserver?.observe(wrap);
     window.addEventListener("resize", resize);
+    window.addEventListener("orientationchange", handleOrientationResize);
+    vv?.addEventListener("resize", resize);
 
     const visibilityObserver =
       typeof IntersectionObserver !== "undefined"
@@ -415,9 +433,12 @@ export default function GrandHall3DStage({
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      if (orientRaf) window.cancelAnimationFrame(orientRaf);
       resizeObserver?.disconnect();
       visibilityObserver?.disconnect();
       window.removeEventListener("resize", resize);
+      window.removeEventListener("orientationchange", handleOrientationResize);
+      vv?.removeEventListener("resize", resize);
       document.removeEventListener("visibilitychange", handleVisChange);
       ctx.dispose();
       sceneCtxRef.current = null;
