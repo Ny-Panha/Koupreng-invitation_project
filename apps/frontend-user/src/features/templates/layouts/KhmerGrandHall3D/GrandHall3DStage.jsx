@@ -121,9 +121,16 @@ export default function GrandHall3DStage({
   const numerals = english ? "latin" : "khmer";
 
   const [webglReady, setWebglReady] = useState(() => {
-    if (forceWebGLFallback || reducedMotion) return false;
+    if (forceWebGLFallback) return false;
     return detectWebGLSupport();
   });
+  const [initFailed, setInitFailed] = useState(false);
+
+  useEffect(() => {
+    if (forceWebGLFallback) {
+      setWebglReady(false);
+    }
+  }, [forceWebGLFallback]);
 
   // phase: "gate" | "curtain" | "glide" | "tour" | "fading"
   const [phase, setPhase] = useState("gate");
@@ -137,19 +144,30 @@ export default function GrandHall3DStage({
   const stageWrapRef = useRef(null);
   const canvasRef = useRef(null);
   const sceneCtxRef = useRef(null);
+  const scheduleStaticRenderRef = useRef(null);
   const isVisibleRef = useRef(true);
-  const tabHiddenRef = useRef(false);
+  const tabHiddenRef = useRef(typeof document !== "undefined" ? Boolean(document.hidden) : false);
   const phaseRef = useRef("gate");
   const activeStationIdxRef = useRef(-1);
   const stationVisibleRef = useRef(false);
   const targetProgressRef = useRef(0);
   const smoothedProgressRef = useRef(0);
 
-  const canRun3D = webglReady && !reducedMotion && !forceWebGLFallback;
+  const canRun3D = webglReady && !forceWebGLFallback;
+  const fallbackReason = canRun3D
+    ? "none"
+    : forceWebGLFallback
+      ? "forced"
+      : initFailed
+        ? "init-error"
+        : "no-webgl";
 
   useEffect(() => {
     phaseRef.current = phase;
-  }, [phase]);
+    if (reducedMotion && canRun3D) {
+      scheduleStaticRenderRef.current?.();
+    }
+  }, [phase, reducedMotion, canRun3D]);
 
   // Reset when replayed
   useEffect(() => {
@@ -158,11 +176,15 @@ export default function GrandHall3DStage({
     smoothedProgressRef.current = 0;
     activeStationIdxRef.current = -1;
     stationVisibleRef.current = false;
+    phaseRef.current = "gate";
     setPhase("gate");
     setCurtainsParted(false);
     setActiveStationIdx(-1);
     setStationVisible(false);
-  }, [replaySignal]);
+    if (reducedMotion && canRun3D) {
+      scheduleStaticRenderRef.current?.();
+    }
+  }, [replaySignal, reducedMotion, canRun3D]);
 
   // Lock page scroll ONLY while cover gate is closed
   useEffect(() => {
@@ -190,10 +212,15 @@ export default function GrandHall3DStage({
     const scrollable = Math.max(1, track.offsetHeight - viewportH);
     const scrolled = Math.max(0, Math.min(scrollable, -rect.top));
     targetProgressRef.current = scrolled / scrollable;
-  }, []);
+    if (reducedMotion) {
+      scheduleStaticRenderRef.current?.();
+    }
+  }, [reducedMotion]);
+
+  const isScrollListenerActive = phase !== "gate" && phase !== "fading" && canRun3D;
 
   useEffect(() => {
-    if (phase === "gate" || phase === "fading" || !canRun3D) return undefined;
+    if (!isScrollListenerActive) return undefined;
     syncProgressFromScroll();
     const vv = typeof window !== "undefined" ? window.visualViewport : null;
     window.addEventListener("scroll", syncProgressFromScroll, { passive: true });
@@ -206,7 +233,7 @@ export default function GrandHall3DStage({
       window.removeEventListener("orientationchange", syncProgressFromScroll);
       vv?.removeEventListener("resize", syncProgressFromScroll);
     };
-  }, [phase, canRun3D, syncProgressFromScroll]);
+  }, [isScrollListenerActive, syncProgressFromScroll]);
 
   const handleSkip = useCallback(() => {
     onSkipToFlatPages?.();
@@ -219,6 +246,7 @@ export default function GrandHall3DStage({
 
     if (!canRun3D) {
       // Fallback: curtain fades straight to flat hero without 3D canvas
+      phaseRef.current = "fading";
       setCurtainsParted(true);
       if (reducedMotion) {
         onSkipToFlatPages?.();
@@ -231,6 +259,19 @@ export default function GrandHall3DStage({
       return;
     }
 
+    if (reducedMotion) {
+      // Static 3D mode: reveal 3D hall immediately with zero curtain transition or ambient animation
+      phaseRef.current = "glide";
+      targetProgressRef.current = 0;
+      smoothedProgressRef.current = 0;
+      setCurtainsParted(true);
+      setPhase("glide");
+      onGateOpened?.();
+      scheduleStaticRenderRef.current?.();
+      return;
+    }
+
+    phaseRef.current = "curtain";
     targetProgressRef.current = 0;
     smoothedProgressRef.current = 0;
     setPhase("curtain");
@@ -256,6 +297,7 @@ export default function GrandHall3DStage({
     targetProgressRef.current = p;
     activeStationIdxRef.current = clamped;
     stationVisibleRef.current = true;
+    phaseRef.current = "tour";
     setPhase("tour");
     setActiveStationIdx(clamped);
     setStationVisible(true);
@@ -269,6 +311,9 @@ export default function GrandHall3DStage({
         top: Math.round(trackTop + scrollable * p),
         behavior: reducedMotion ? "auto" : "smooth",
       });
+    }
+    if (reducedMotion) {
+      scheduleStaticRenderRef.current?.();
     }
   }, [reducedMotion]);
 
@@ -291,6 +336,9 @@ export default function GrandHall3DStage({
     const wrap = stageWrapRef.current;
     if (!canvas || !wrap) return undefined;
 
+    let disposed = false;
+    let rafId = 0;
+    let scheduleStaticRender = () => {};
     let ctx = null;
     try {
       const computed = window.getComputedStyle(wrap);
@@ -301,7 +349,9 @@ export default function GrandHall3DStage({
       };
       ctx = createKhmerGrandHallScene(canvas, palette);
       sceneCtxRef.current = ctx;
-    } catch {
+    } catch (err) {
+      console.warn("[KhmerGrandHall3D] WebGL scene init failed:", err);
+      setInitFailed(true);
       setWebglReady(false);
       return undefined;
     }
@@ -314,8 +364,134 @@ export default function GrandHall3DStage({
       ctx.renderer.setSize(width, height, false);
       ctx.camera.aspect = width / height;
       ctx.camera.updateProjectionMatrix();
+      if (reducedMotion) {
+        scheduleStaticRender();
+      }
     };
     resize();
+
+    let lastNow = performance.now();
+    let lowFpsStreak = 0;
+    let disableAmbientSway = ctx.lowEnd || reducedMotion;
+
+    // Smooth cinema-grade gimbal vectors (instant snap under reducedMotion; strictly scroll-driven)
+    const initialPose = evaluateTourPose(SCROLL_START_SEC);
+    const smoothPos = new THREE.Vector3(...initialPose.pos);
+    const smoothLook = new THREE.Vector3(...initialPose.lookAt);
+    const targetPosVec = new THREE.Vector3(...initialPose.pos);
+    const targetLookVec = new THREE.Vector3(...initialPose.lookAt);
+
+    const shouldRunRaf = () => !disposed && !tabHiddenRef.current && isVisibleRef.current;
+
+    const stopRaf = () => {
+      if (!rafId) return;
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    };
+
+    const renderFrame = (now) => {
+      const rawDt = (now - lastNow) / 1000;
+      lastNow = now;
+      const dt = Math.min(0.05, Math.max(0.001, rawDt));
+
+      if (!reducedMotion) {
+        if (rawDt > 0.065) {
+          lowFpsStreak += 1;
+          if (lowFpsStreak > 20) disableAmbientSway = true;
+        } else {
+          lowFpsStreak = Math.max(0, lowFpsStreak - 1);
+        }
+      }
+
+      const currentPhase = phaseRef.current;
+      if (currentPhase !== "gate" && currentPhase !== "fading") {
+        if (reducedMotion) {
+          smoothedProgressRef.current = targetProgressRef.current;
+        } else {
+          // Framerate-independent exponential damping (consistent silky feel on 60Hz/90Hz/120Hz)
+          const progressAlpha = 1 - Math.exp(-7.5 * dt);
+          const diff = targetProgressRef.current - smoothedProgressRef.current;
+          smoothedProgressRef.current =
+            Math.abs(diff) < 0.00025
+              ? targetProgressRef.current
+              : smoothedProgressRef.current + diff * progressAlpha;
+        }
+
+        const mappedSec = SCROLL_START_SEC + smoothedProgressRef.current * SCROLL_SPAN_SEC;
+        const pose = evaluateTourPose(mappedSec);
+
+        targetPosVec.set(pose.pos[0], pose.pos[1], pose.pos[2]);
+        targetLookVec.set(pose.lookAt[0], pose.lookAt[1], pose.lookAt[2]);
+        if (reducedMotion) {
+          smoothPos.copy(targetPosVec);
+          smoothLook.copy(targetLookVec);
+        } else {
+          // Secondary gimbal damping on camera position & lookAt prevents notch jitter on wheel/flick
+          const camAlpha = 1 - Math.exp(-10.5 * dt);
+          smoothPos.lerp(targetPosVec, camAlpha);
+          smoothLook.lerp(targetLookVec, camAlpha);
+        }
+
+        ctx.camera.position.copy(smoothPos);
+        ctx.camera.lookAt(smoothLook);
+
+        // Only update React phase when scroll moves between carpet glide and stations
+        if (currentPhase !== "curtain") {
+          const nextPhase = pose.stationIndex >= 0 ? "tour" : "glide";
+          if (nextPhase !== currentPhase) {
+            phaseRef.current = nextPhase;
+            setPhase(nextPhase);
+          }
+        }
+        if (pose.stationIndex !== activeStationIdxRef.current) {
+          activeStationIdxRef.current = pose.stationIndex;
+          setActiveStationIdx(pose.stationIndex);
+        }
+        if (pose.stationArrived !== stationVisibleRef.current) {
+          stationVisibleRef.current = pose.stationArrived;
+          setStationVisible(pose.stationArrived);
+        }
+      } else if (reducedMotion) {
+        smoothPos.set(...initialPose.pos);
+        smoothLook.set(...initialPose.lookAt);
+        ctx.camera.position.copy(smoothPos);
+        ctx.camera.lookAt(smoothLook);
+      }
+
+      if (ctx.chandeliers?.length) {
+        if (reducedMotion) {
+          ctx.chandeliers.forEach((ch) => {
+            ch.rotation.y = 0;
+          });
+        } else if (!disableAmbientSway) {
+          const sway = Math.sin(now * 0.0008) * 0.015;
+          ctx.chandeliers.forEach((ch, idx) => {
+            ch.rotation.y = sway * (idx % 2 === 0 ? 1 : -1);
+          });
+        }
+      }
+
+      ctx.renderer.render(ctx.scene, ctx.camera);
+    };
+
+    const tick = (now) => {
+      rafId = 0;
+      if (!shouldRunRaf()) return;
+      renderFrame(now);
+      // Reduced-motion renders on demand only (scroll, dot jump, resize) — zero idle loop
+      if (!reducedMotion && shouldRunRaf()) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const startRaf = () => {
+      if (rafId || !shouldRunRaf()) return;
+      lastNow = performance.now();
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    scheduleStaticRender = startRaf;
+    scheduleStaticRenderRef.current = reducedMotion ? scheduleStaticRender : null;
 
     let orientRaf = 0;
     const handleOrientationResize = () => {
@@ -337,6 +513,8 @@ export default function GrandHall3DStage({
         ? new IntersectionObserver(
             ([entry]) => {
               isVisibleRef.current = Boolean(entry?.isIntersecting);
+              if (shouldRunRaf()) startRaf();
+              else stopRaf();
             },
             { threshold: 0.02 }
           )
@@ -345,94 +523,21 @@ export default function GrandHall3DStage({
 
     const handleVisChange = () => {
       tabHiddenRef.current = Boolean(document.hidden);
+      if (shouldRunRaf()) startRaf();
+      else stopRaf();
     };
     document.addEventListener("visibilitychange", handleVisChange);
 
-    let rafId = 0;
-    let lastNow = performance.now();
-    let lowFpsStreak = 0;
-    let disableAmbientSway = ctx.lowEnd;
-
-    // Smooth cinema-grade gimbal vectors (framerate-independent exponential damping)
-    const initialPose = evaluateTourPose(SCROLL_START_SEC);
-    const smoothPos = new THREE.Vector3(...initialPose.pos);
-    const smoothLook = new THREE.Vector3(...initialPose.lookAt);
-    const targetPosVec = new THREE.Vector3(...initialPose.pos);
-    const targetLookVec = new THREE.Vector3(...initialPose.lookAt);
-
-    const tick = (now) => {
-      rafId = window.requestAnimationFrame(tick);
-      if (tabHiddenRef.current || !isVisibleRef.current) {
-        lastNow = now;
-        return;
-      }
-
-      const rawDt = (now - lastNow) / 1000;
-      lastNow = now;
-      const dt = Math.min(0.05, Math.max(0.001, rawDt));
-
-      if (rawDt > 0.065) {
-        lowFpsStreak += 1;
-        if (lowFpsStreak > 20) disableAmbientSway = true;
-      } else {
-        lowFpsStreak = Math.max(0, lowFpsStreak - 1);
-      }
-
-      const currentPhase = phaseRef.current;
-      if (currentPhase !== "gate" && currentPhase !== "fading") {
-        // Framerate-independent exponential damping (consistent silky feel on 60Hz/90Hz/120Hz)
-        const progressAlpha = 1 - Math.exp(-7.5 * dt);
-        const diff = targetProgressRef.current - smoothedProgressRef.current;
-        smoothedProgressRef.current =
-          Math.abs(diff) < 0.00025
-            ? targetProgressRef.current
-            : smoothedProgressRef.current + diff * progressAlpha;
-
-        const mappedSec = SCROLL_START_SEC + smoothedProgressRef.current * SCROLL_SPAN_SEC;
-        const pose = evaluateTourPose(mappedSec);
-
-        // Secondary gimbal damping on camera position & lookAt prevents notch jitter on wheel/flick
-        const camAlpha = 1 - Math.exp(-10.5 * dt);
-        targetPosVec.set(pose.pos[0], pose.pos[1], pose.pos[2]);
-        targetLookVec.set(pose.lookAt[0], pose.lookAt[1], pose.lookAt[2]);
-        smoothPos.lerp(targetPosVec, camAlpha);
-        smoothLook.lerp(targetLookVec, camAlpha);
-
-        ctx.camera.position.copy(smoothPos);
-        ctx.camera.lookAt(smoothLook);
-
-        // Only update React phase when scroll moves between carpet glide and stations
-        if (currentPhase !== "curtain") {
-          const nextPhase = pose.stationIndex >= 0 ? "tour" : "glide";
-          if (nextPhase !== currentPhase) {
-            phaseRef.current = nextPhase;
-            setPhase(nextPhase);
-          }
-        }
-        if (pose.stationIndex !== activeStationIdxRef.current) {
-          activeStationIdxRef.current = pose.stationIndex;
-          setActiveStationIdx(pose.stationIndex);
-        }
-        if (pose.stationArrived !== stationVisibleRef.current) {
-          stationVisibleRef.current = pose.stationArrived;
-          setStationVisible(pose.stationArrived);
-        }
-      }
-
-      if (!disableAmbientSway && ctx.chandeliers?.length) {
-        const sway = Math.sin(now * 0.0008) * 0.015;
-        ctx.chandeliers.forEach((ch, idx) => {
-          ch.rotation.y = sway * (idx % 2 === 0 ? 1 : -1);
-        });
-      }
-
-      ctx.renderer.render(ctx.scene, ctx.camera);
-    };
-
-    rafId = window.requestAnimationFrame(tick);
+    if (reducedMotion) {
+      renderFrame(performance.now());
+    } else {
+      startRaf();
+    }
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      disposed = true;
+      scheduleStaticRenderRef.current = null;
+      stopRaf();
       if (orientRaf) window.cancelAnimationFrame(orientRaf);
       resizeObserver?.disconnect();
       visibilityObserver?.disconnect();
@@ -443,7 +548,7 @@ export default function GrandHall3DStage({
       ctx.dispose();
       sceneCtxRef.current = null;
     };
-  }, [canRun3D, model.tokens.primary, model.tokens.secondary, model.tokens.background]);
+  }, [canRun3D, reducedMotion, model.tokens.primary, model.tokens.secondary, model.tokens.background]);
 
   const stationMeta = useMemo(
     () => [
@@ -472,13 +577,15 @@ export default function GrandHall3DStage({
     >
       <section
         ref={stageWrapRef}
-        className={`kgh-stage-shell${phase === "gate" ? " is-gate" : " is-tour"}${phase === "fading" ? " is-fading" : ""}`}
+        className={`kgh-stage-shell${phase === "gate" ? " is-gate" : " is-tour"}${phase === "fading" ? " is-fading" : ""}${reducedMotion ? " is-reduced-motion" : ""}`}
         data-testid="khmer-grand-hall-stage"
         data-stage-phase={phase}
         data-webgl-fallback={canRun3D ? "false" : "true"}
+        data-fallback-reason={fallbackReason}
+        data-ambient-motion={reducedMotion ? "reduced" : "active"}
         aria-label={t("សាលមង្គលការ ៣ឌី", "Khmer Grand Hall 3D")}
       >
-        {/* 3D WebGL Hall Canvas (skipped entirely when WebGL unavailable or reduced-motion) */}
+        {/* 3D WebGL Hall Canvas (stays mounted as static 3D under reduced-motion; omitted only when WebGL unavailable) */}
         {canRun3D ? (
           <canvas
             ref={canvasRef}

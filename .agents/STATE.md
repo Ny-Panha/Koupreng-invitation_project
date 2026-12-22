@@ -1,8 +1,36 @@
 # STATE.md — Koupreng Invitation Project
 
-## Last Session
+## Last Session - IDE, 2026-12-22 14:40 ICT
+- **Source:** Antigravity IDE (isolated worktree off `origin/feature/3d-templates-heritage-covers` at `a04b54f9`; live checkout untouched)
+- **Summary:**
+  - **Root Cause Fixed**: Android "Remove animations" ON triggers `prefers-reduced-motion: reduce`, which previously disabled `canRun3D`/`hasWebGL` and skipped both 3D templates to flat pages.
+  - **AngkorSunrise3D** (`apps/frontend-user/src/features/templates/layouts/AngkorSunrise3D/`):
+    - `AngkorSunrise3DLayout.jsx`, `AngkorSunrise3DStage.jsx`, `sunriseGeometry.js`: decoupled WebGL2 detection (`hasWebGL`/`canRun3D`) from `reducedMotion`; kept `data-fallback-reason` (`"none"` | `"forced"` | `"init-error"` | `"no-webgl2"`) and `data-ambient-motion="reduced"` / `data-dust-count="0"`; hid `goldDust` when reduced (`goldDust.visible = false`); switched reduced-motion rendering to on-demand single-frame updates (scroll, station jump, resize, GLB load, `onSignUpdated`) with instant camera pose snap (zero idle RAF loop, zero ambient motion); gate unmounts on open so `<h1>` renders once.
+  - **KhmerGrandHall3D** (`apps/frontend-user/src/features/templates/layouts/KhmerGrandHall3D/`):
+    - `KhmerGrandHall3DLayout.jsx`, `GrandHall3DStage.jsx`, `khmer-grand-hall-3d.css`: decoupled `hasWebGL`/`canRun3D` from `reducedMotion`; added `data-fallback-reason` (`"none"` | `"forced"` | `"init-error"` | `"no-webgl"`), `data-ambient-motion`, and `.is-reduced-motion` CSS override; opened directly into static 3D hall (`phase="glide"`, zero chandelier sway, zero curtain wait, zero idle RAF loop, on-demand static render); fixed real bug where `useEffect([phase])` re-ran `syncProgressFromScroll()` on `"glide" -> "tour"` and reset `targetProgressRef` to `0` on station dot jump; kept `<h1>` rendered once.
+  - **Tests** (`AngkorSunrise3DLayout.test.jsx`, `KhmerGrandHall3DLayout.test.jsx`): updated and added assertions for static 3D reduced-motion (canvas present, `data-fallback-reason="none"`, zero recursive RAF loop, single `<h1>`), plus reduced-motion + WebGL-unavailable fallback and `init-error` logging.
+- **Verification:**
+  - ESLint (`--max-warnings=0`, both 3D layout dirs): `0` errors, `0` warnings.
+  - Vitest (`AngkorSunrise3D/` + `KhmerGrandHall3D/`): **`36/36` passed** (`3` files: `AngkorSunrise3DLayout` `20/20`, `AngkorSunrise3DGalleryCarousel` `7/7`, `KhmerGrandHall3DLayout` `9/9`).
+  - Build (`apps/frontend-user` `npm run build`): passed in `3.71s` post-rebase onto `c0e49e70` (pre-existing >500 kB chunk warning).
+  - Playwright (`390x844`, Pixel 7 UA, `hasTouch: true`, `vite preview` `:4179`, verified pre-rebase on `a04b54f9` + static fix): `asr_reduced` (`fallbackReason="none"`, `dustCount="0"`, `templeSource="glb"`, `idleDiffPct=0`, `scrollDiffPct=98.7389%`, all 5 stations + `h1Count=1`, `0` errors), `asr_normal` (`dustCount="30"`, `idleDiffPct=90.1732%`, `scrollDiffPct=96.918%`, `0` errors), `kgh_reduced` (`fallbackReason="none"`, `idleDiffPct=0`, `scrollDiffPct=98.9835%`, all 5 stations + `h1Count=1`, `0` errors), `kgh_normal` (`idleDiffPct=0.0111%`, `scrollDiffPct=98.9738%`, `0` errors).
+- **Unverified / Notes:**
+  - Playwright `390x844` was not re-run after rebasing onto `c0e49e70` (`100dvh`/`visualViewport`/`safe-area-inset`); ESLint, Vitest (`36/36`), and `vite build` (`3.71s`) WERE re-run post-rebase and passed.
+  - Real physical Pixel 7 phone retest with "Remove animations" ON/OFF (tested headless Chromium SwiftShader only).
+  - Branch `main` was NOT merged and Render was NOT deployed.
+  - Commit `d3d09c02` (`fix/khmer-grand-hall-3d-signs` in-world 3D signs) remains on its separate branch and will need this reduced-motion behavior ported when/if merged.
+  - Live checkout `E:\Project\Koupreng-project` still holds unrelated uncommitted `dvh`/`visualViewport` and partial edits left untouched for safety.
+- **Active Environment:**
+  - Frontend Admin: `http://localhost:5174`
+  - Frontend User: `http://localhost:5173`
+  - Backend API: `http://localhost:8080`
+- **Next Steps:**
+  - Ask Nha before merging `feature/3d-templates-heritage-covers` into `main` or deploying Render; retest real Pixel 7 with "Remove animations" ON; reconcile live checkout working tree and port static 3D reduced-motion onto `fix/khmer-grand-hall-3d-signs` (`d3d09c02`) if merging it later.
+
+## Previous Sessions
+
+### 2026-10-23T01:28:00+07:00
 - **Source:** Antigravity IDE (Replaced Out-of-Scope Restaurant "On The Pass" Grid with Authentic Wedding "Recent Invitations" Component)
-- **Timestamp:** 2026-10-23T01:28:00+07:00
 - **Summary:**
   - **Removed Restaurant Pass Mockup**:
     1. Eliminated `LiveServicePassGrid.jsx` which was an out-of-domain restaurant KDS / kitchen pass mockup with fake items (`#INV-1061`, pastel food tickets) and unclickable buttons.
@@ -22,7 +50,7 @@
 
 
 
-## Previous Sessions
+### Earlier Sessions
   - **Resolved all 15 Git Merge Conflicts caused by auto-stash pop**:
     1. `apps/frontend-user/src/app/routes/InvitationScopedRedirect.jsx`: Restored canonical routing from `main` (removed conflict markers, fixed Vite 500 error).
     2. Checked out `--ours` for all 14 `apps/frontend-user` conflicted modules (`GuestsPage.jsx`, `GuestFilters.jsx`, `GuestTable.jsx`, `ExpensesPage.css`, `ExpenseFormModal.jsx`, `useExpenses.js`, `expenses.test.jsx`, `GiftsFeature.css`, `GiftsFeature.jsx`, `gifts.test.jsx`, `SubscriptionPackagesPage.jsx`, `SubscriptionPackagesPage.css`, `messagesDictionary.js`).

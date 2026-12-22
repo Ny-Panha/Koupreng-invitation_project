@@ -3,9 +3,45 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import KhmerGrandHall3DLayout from "./KhmerGrandHall3DLayout";
 import { KHMER_GRAND_HALL_3D_TEMPLATE } from "./khmerGrandHall3dData";
-import { TOUR_STOPS, TOUR_TOTAL_SECONDS, evaluateTourPose } from "./hallGeometry";
+import {
+  TOUR_STOPS,
+  TOUR_TOTAL_SECONDS,
+  createKhmerGrandHallScene,
+  evaluateTourPose,
+} from "./hallGeometry";
 import { getDedicatedTemplateComponent } from "../../registry/templateRegistry";
 import { templateCapabilities } from "../../registry/templateCapabilities";
+
+vi.mock("./hallGeometry", async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    createKhmerGrandHallScene: vi.fn((...args) => actual.createKhmerGrandHallScene(...args)),
+  };
+});
+
+function createMockHallCtx() {
+  return {
+    scene: {},
+    camera: {
+      aspect: 16 / 9,
+      fov: 46,
+      position: { copy: vi.fn() },
+      lookAt: vi.fn(),
+      updateProjectionMatrix: vi.fn(),
+    },
+    renderer: {
+      setPixelRatio: vi.fn(),
+      setSize: vi.fn(),
+      render: vi.fn(),
+      dispose: vi.fn(),
+    },
+    chandeliers: [{ rotation: { y: 0.15 } }, { rotation: { y: -0.15 } }],
+    lowEnd: false,
+    lightCount: 3,
+    dispose: vi.fn(),
+  };
+}
 
 describe("KhmerGrandHall3D Wedding Template", () => {
   beforeEach(() => {
@@ -25,6 +61,8 @@ describe("KhmerGrandHall3D Wedding Template", () => {
 
   afterEach(() => {
     cleanup();
+    vi.restoreAllMocks();
+    createKhmerGrandHallScene.mockReset();
     vi.useRealTimers();
     document.documentElement.style.overflow = "";
     document.body.style.overflow = "";
@@ -103,6 +141,7 @@ describe("KhmerGrandHall3D Wedding Template", () => {
 
     const stage = screen.getByTestId("khmer-grand-hall-stage");
     expect(stage.getAttribute("data-webgl-fallback")).toBe("true");
+    expect(stage.getAttribute("data-fallback-reason")).toBe("forced");
     expect(screen.queryByTestId("khmer-grand-hall-canvas")).toBeNull();
     expect(screen.getByTestId("khmer-grand-hall-fallback")).toBeInTheDocument();
 
@@ -117,7 +156,7 @@ describe("KhmerGrandHall3D Wedding Template", () => {
     expect(screen.getByTestId("kgh-map-link")).toHaveAttribute("href", expect.stringContaining("Battambang"));
   });
 
-  it("skips 3D immediately when prefers-reduced-motion is enabled", () => {
+  it("renders static 3D hall (never skips to flat pages) with single hero and no ambient sway when prefers-reduced-motion is enabled and WebGL is available", () => {
     window.matchMedia = vi.fn().mockImplementation((query) => ({
       matches: query === "(prefers-reduced-motion: reduce)",
       media: query,
@@ -128,6 +167,16 @@ describe("KhmerGrandHall3D Wedding Template", () => {
       removeListener: vi.fn(),
       dispatchEvent: vi.fn(),
     }));
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => ({
+      getExtension: () => ({ loseContext: vi.fn() }),
+    }));
+    const mockCtx = createMockHallCtx();
+    createKhmerGrandHallScene.mockImplementation(() => mockCtx);
+    const rafQueue = [];
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      rafQueue.push(cb);
+      return rafQueue.length;
+    });
 
     render(
       <MemoryRouter>
@@ -135,9 +184,103 @@ describe("KhmerGrandHall3D Wedding Template", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByTestId("khmer-grand-hall-stage").getAttribute("data-webgl-fallback")).toBe("true");
+    const stage = screen.getByTestId("khmer-grand-hall-stage");
+    expect(stage).toHaveAttribute("data-webgl-fallback", "false");
+    expect(stage).toHaveAttribute("data-fallback-reason", "none");
+    expect(stage).toHaveAttribute("data-ambient-motion", "reduced");
+    expect(stage).toHaveClass("is-reduced-motion");
+    expect(screen.getByTestId("khmer-grand-hall-canvas")).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(mockCtx.chandeliers[0].rotation.y).toBe(0);
+    expect(mockCtx.chandeliers[1].rotation.y).toBe(0);
+    expect(mockCtx.renderer.render).toHaveBeenCalledTimes(1);
+
+    // Open gate: transitions immediately into static 3D hall (never skips to flat pages), hero renders once
     fireEvent.click(screen.getByTestId("khmer-grand-hall-open-btn"));
+    expect(screen.getByTestId("khmer-grand-hall-stage")).toHaveAttribute(
+      "data-stage-phase",
+      "glide"
+    );
+    expect(screen.getByTestId("khmer-grand-hall-canvas")).toBeInTheDocument();
+    expect(screen.queryByTestId("khmer-grand-hall-gate")).toBeNull();
     expect(screen.getByTestId("khmer-grand-hall-flat-pages")).toBeInTheDocument();
+    expect(screen.getAllByTestId("kgh-hero-names")).toHaveLength(1);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+
+    // Flush any queued frame from opening the gate first
+    act(() => {
+      while (rafQueue.length > 0) {
+        const cb = rafQueue.shift();
+        cb?.(performance.now() + 16);
+      }
+    });
+    const rendersBeforeJump = mockCtx.renderer.render.mock.calls.length;
+
+    // Station jump schedules a single on-demand static render, NOT a recursive RAF loop
+    fireEvent.click(screen.getByTestId("khmer-grand-hall-dot-program"));
+    expect(screen.getByTestId("khmer-grand-hall-station-program")).toBeInTheDocument();
+    expect(rafQueue.length).toBeGreaterThanOrEqual(1);
+    act(() => {
+      const cb = rafQueue.shift();
+      cb?.(performance.now() + 32);
+    });
+    expect(mockCtx.renderer.render.mock.calls.length).toBeGreaterThan(rendersBeforeJump);
+    expect(rafQueue.length).toBe(0);
+    expect(mockCtx.chandeliers[0].rotation.y).toBe(0);
+  });
+
+  it("falls back to flat pages with no-webgl reason when prefers-reduced-motion is enabled and WebGL is unavailable", () => {
+    window.matchMedia = vi.fn().mockImplementation((query) => ({
+      matches: query === "(prefers-reduced-motion: reduce)",
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => null);
+
+    render(
+      <MemoryRouter>
+        <KhmerGrandHall3DLayout tpl={KHMER_GRAND_HALL_3D_TEMPLATE} />
+      </MemoryRouter>
+    );
+
+    const stage = screen.getByTestId("khmer-grand-hall-stage");
+    expect(stage).toHaveAttribute("data-webgl-fallback", "true");
+    expect(stage).toHaveAttribute("data-fallback-reason", "no-webgl");
+    expect(document.querySelector("canvas")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("khmer-grand-hall-open-btn"));
+    expect(screen.queryByTestId("khmer-grand-hall-stage")).toBeNull();
+    expect(screen.getByTestId("khmer-grand-hall-flat-pages")).toBeInTheDocument();
+    expect(screen.getAllByTestId("kgh-hero-names")).toHaveLength(1);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  });
+
+  it("logs console.warn and reports init-error when createKhmerGrandHallScene throws", () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => ({
+      getExtension: () => ({ loseContext: vi.fn() }),
+    }));
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const initError = new Error("Simulated hall WebGL init failure");
+    createKhmerGrandHallScene.mockImplementation(() => {
+      throw initError;
+    });
+
+    render(
+      <MemoryRouter>
+        <KhmerGrandHall3DLayout tpl={KHMER_GRAND_HALL_3D_TEMPLATE} />
+      </MemoryRouter>
+    );
+
+    expect(warnSpy).toHaveBeenCalledWith("[KhmerGrandHall3D] WebGL scene init failed:", initError);
+    expect(screen.getByTestId("khmer-grand-hall-stage")).toHaveAttribute(
+      "data-fallback-reason",
+      "init-error"
+    );
   });
 
   it("hides empty gallery, wishes, schedule, story, and gift cleanly in hosted mode and renders hosted RSVP slot", () => {

@@ -225,7 +225,7 @@ describe("AngkorSunrise3D Wedding Template", () => {
     );
   });
 
-  it("falls back cleanly when prefers-reduced-motion is enabled", () => {
+  it("renders static 3D scene (never skips to flat pages) with single hero and no ambient loop when prefers-reduced-motion is enabled and WebGL2 is available", () => {
     window.matchMedia = vi.fn().mockImplementation((query) => ({
       matches: query === "(prefers-reduced-motion: reduce)",
       media: query,
@@ -236,6 +236,19 @@ describe("AngkorSunrise3D Wedding Template", () => {
       removeListener: vi.fn(),
       dispatchEvent: vi.fn(),
     }));
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation((type) =>
+      type === "webgl2" ? { getExtension: () => ({ loseContext: vi.fn() }) } : null
+    );
+    const mockCtx = createMockSceneCtx();
+    createAngkorSunriseScene.mockImplementation((_canvas, _palette, _urls, options) => {
+      options?.onModelReady?.({ source: "glb" });
+      return mockCtx;
+    });
+    const rafQueue = [];
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      rafQueue.push(cb);
+      return rafQueue.length;
+    });
 
     render(
       <MemoryRouter>
@@ -243,18 +256,83 @@ describe("AngkorSunrise3D Wedding Template", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByTestId("angkor-sunrise-stage")).toHaveAttribute(
-      "data-webgl-fallback",
-      "true"
+    const stage = screen.getByTestId("angkor-sunrise-stage");
+    expect(stage).toHaveAttribute("data-webgl-fallback", "false");
+    expect(stage).toHaveAttribute("data-fallback-reason", "none");
+    expect(stage).toHaveAttribute("data-ambient-motion", "reduced");
+    expect(stage).toHaveAttribute("data-dust-count", "0");
+    expect(stage).toHaveClass("is-reduced-motion");
+    expect(screen.getByTestId("angkor-sunrise-canvas")).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(mockCtx.updateAmbient).toHaveBeenLastCalledWith(
+      0,
+      0,
+      false,
+      expect.objectContaining({ reducedMotion: true, dt: 0 })
     );
-    expect(screen.getByTestId("angkor-sunrise-stage")).toHaveAttribute(
-      "data-fallback-reason",
-      "reduced-motion"
+    expect(mockCtx.renderer.render).toHaveBeenCalledTimes(1);
+
+    // Open gate: stays in static 3D stage (does NOT skip to flat pages), hero renders once
+    fireEvent.click(screen.getByTestId("angkor-sunrise-open-btn"));
+    expect(screen.getByTestId("angkor-sunrise-stage")).toBeInTheDocument();
+    expect(screen.getByTestId("angkor-sunrise-canvas")).toBeInTheDocument();
+    expect(screen.queryByTestId("angkor-sunrise-gate")).toBeNull();
+    expect(screen.getByTestId("angkor-sunrise-flat-pages")).toBeInTheDocument();
+    expect(screen.getAllByTestId("asr-hero-names")).toHaveLength(1);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+
+    // Flush any queued frame from opening the gate so we verify dot jump triggers a single static frame
+    act(() => {
+      while (rafQueue.length > 0) {
+        const cb = rafQueue.shift();
+        cb?.(performance.now() + 16);
+      }
+    });
+    const rendersBeforeJump = mockCtx.renderer.render.mock.calls.length;
+
+    // Station jump schedules a single on-demand static frame, NOT a recursive RAF loop
+    fireEvent.click(screen.getByTestId("angkor-sunrise-dot-khqr"));
+    expect(screen.getByTestId("angkor-sunrise-station-khqr")).toBeInTheDocument();
+    expect(rafQueue.length).toBeGreaterThanOrEqual(1);
+    act(() => {
+      const cb = rafQueue.shift();
+      cb?.(performance.now() + 32);
+    });
+    expect(mockCtx.renderer.render.mock.calls.length).toBeGreaterThan(rendersBeforeJump);
+    expect(rafQueue.length).toBe(0);
+    expect(mockCtx.updateAmbient).toHaveBeenLastCalledWith(
+      0,
+      SUNRISE_STATIONS[1].centerT,
+      false,
+      expect.objectContaining({ reducedMotion: true, dt: 0, activeStationIndex: 1 })
     );
+  });
+
+  it("still falls back to flat pages with no-webgl2 reason when prefers-reduced-motion is enabled and WebGL2 is unavailable", () => {
+    window.matchMedia = vi.fn().mockImplementation((query) => ({
+      matches: query === "(prefers-reduced-motion: reduce)",
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => null);
+
+    render(
+      <MemoryRouter>
+        <AngkorSunrise3DLayout tpl={ANGKOR_SUNRISE_3D_TEMPLATE} />
+      </MemoryRouter>
+    );
+
+    const stage = screen.getByTestId("angkor-sunrise-stage");
+    expect(stage).toHaveAttribute("data-webgl-fallback", "true");
+    expect(stage).toHaveAttribute("data-fallback-reason", "no-webgl2");
     expect(document.querySelector("canvas")).toBeNull();
 
     fireEvent.click(screen.getByTestId("angkor-sunrise-open-btn"));
-    expect(screen.queryByTestId("angkor-sunrise-fallback-hero")).toBeNull();
     expect(screen.queryByTestId("angkor-sunrise-stage")).toBeNull();
     expect(screen.getByTestId("angkor-sunrise-flat-pages")).toBeInTheDocument();
     expect(screen.getAllByTestId("asr-hero-names")).toHaveLength(1);
@@ -855,6 +933,10 @@ describe("AngkorSunrise3D Wedding Template", () => {
       removeListener: vi.fn(),
       dispatchEvent: vi.fn(),
     }));
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation((type) =>
+      type === "webgl2" ? { getExtension: () => ({ loseContext: vi.fn() }) } : null
+    );
+    createAngkorSunriseScene.mockImplementation(() => createMockSceneCtx());
 
     render(
       <MemoryRouter>
@@ -865,6 +947,8 @@ describe("AngkorSunrise3D Wedding Template", () => {
     const stage = screen.getByTestId("angkor-sunrise-stage");
     expect(stage).toHaveAttribute("data-ambient-motion", "reduced");
     expect(stage).toHaveAttribute("data-dust-count", "0");
+    expect(stage).toHaveAttribute("data-webgl-fallback", "false");
+    expect(stage).toHaveAttribute("data-fallback-reason", "none");
     expect(stage).toHaveClass("is-reduced-motion");
 
     const settled = evaluateSunriseState(SUNRISE_DURATION_SEC, false);
