@@ -21,7 +21,7 @@ const TRANSPARENT_DEMO_OVERRIDES = {
 
 const DEMO_GIFT_REFERENCE = {
   bankName: 'ABA Bank · KHQR',
-  accountName: 'VIREAK KOEURNG',
+  accountName: '',
   accounts: [
     { currency: 'USD', number: '008 523 247' },
     { currency: 'KHR', number: '500 671 467' },
@@ -67,6 +67,10 @@ export default function DemoWeddingGift({
     window.setTimeout(() => setCopiedCurrency(''), 2000);
   };
 
+  const qrAlt = DEMO_GIFT_REFERENCE.accountName
+    ? (english ? `Demo ABA KHQR for ${DEMO_GIFT_REFERENCE.accountName}` : `រូបភាព ABA KHQR សម្រាប់បង្ហាញ (${DEMO_GIFT_REFERENCE.accountName})`)
+    : (english ? 'Demo ABA KHQR' : 'រូបភាព ABA KHQR សម្រាប់បង្ហាញ');
+
   return (
     <section
       className="kp-demo-gift"
@@ -85,7 +89,9 @@ export default function DemoWeddingGift({
 
       <div className="kp-demo-gift-account-head">
         <span className="kp-demo-gift-bank" lang="en">{DEMO_GIFT_REFERENCE.bankName}</span>
-        <p className="kp-demo-gift-holder" lang="en">{DEMO_GIFT_REFERENCE.accountName}</p>
+        {DEMO_GIFT_REFERENCE.accountName && (
+          <p className="kp-demo-gift-holder" lang="en">{DEMO_GIFT_REFERENCE.accountName}</p>
+        )}
       </div>
 
       {!unavailable ? (
@@ -96,7 +102,7 @@ export default function DemoWeddingGift({
             height="720"
             loading="eager"
             decoding="sync"
-            alt={english ? `Demo ABA KHQR for ${DEMO_GIFT_REFERENCE.accountName}` : `រូបភាព ABA KHQR សម្រាប់បង្ហាញ (${DEMO_GIFT_REFERENCE.accountName})`}
+            alt={qrAlt}
             onError={() => setUnavailable(true)}
           />
         </div>

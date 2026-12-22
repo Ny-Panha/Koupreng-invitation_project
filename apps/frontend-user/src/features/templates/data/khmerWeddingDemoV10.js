@@ -477,7 +477,7 @@ export const DEMO_GIFT_ACCOUNTS = [
   {
     id: 'demo-aba-usd',
     bank: 'ABA Bank (KHQR USD)',
-    account: 'VIREAK KOEURNG',
+    account: '',
     number: '008 523 247',
     currency: 'USD',
     note: 'DEMO — NOT A REAL PAYMENT QR',
@@ -489,7 +489,7 @@ export const DEMO_GIFT_ACCOUNTS = [
   {
     id: 'demo-aba-khr',
     bank: 'ABA Bank (KHQR KHR)',
-    account: 'VIREAK KOEURNG',
+    account: '',
     number: '500 671 467',
     currency: 'KHR',
     note: 'DEMO — NOT A REAL PAYMENT QR',

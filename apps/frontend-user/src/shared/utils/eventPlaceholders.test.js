@@ -1,30 +1,62 @@
 import { describe, it, expect } from 'vitest';
-import { getEventExamples, getFieldHelpers, getEventFieldLabels, getFamilySectionConfig, EVENT_EXAMPLES } from './eventPlaceholders';
+import { getEventExamples, getFieldHelpers, getEventFieldLabels, getFamilySectionConfig, EVENT_EXAMPLES, FAMILY_SECTION_CONFIG } from './eventPlaceholders';
 
 describe('eventPlaceholders', () => {
-  it('provides wedding examples with Khmer ឧ. and English e.g. prefixes', () => {
+  it('leaves removed example personal names blank while keeping venue prefixes', () => {
     const kmWedding = getEventExamples('WEDDING', 'km');
-    expect(kmWedding.title).toContain('ឧ. ពិធីមង្គលការ');
-    expect(kmWedding.groomName).toContain('ឧ. លោក វីរៈ');
-    expect(kmWedding.brideName).toContain('ឧ. កញ្ញា សុម៉ាលី');
+    expect(kmWedding.title).toBe('');
+    expect(kmWedding.groomName).toBe('');
+    expect(kmWedding.brideName).toBe('');
+    expect(kmWedding.hostName).toBe('');
+    expect(kmWedding.partnerName).toBe('');
+    expect(kmWedding.parentGroomFather).toBe('');
+    expect(kmWedding.parentGroomMother).toBe('');
+    expect(kmWedding.parentBrideFather).toBe('');
+    expect(kmWedding.parentBrideMother).toBe('');
     expect(kmWedding.venueName).toContain('ឧ. សណ្ឋាគារ');
 
     const enWedding = getEventExamples('WEDDING', 'en');
-    expect(enWedding.title).toContain('e.g. Wedding Celebration');
-    expect(enWedding.groomName).toContain('e.g. Mr. Virak');
+    expect(enWedding.title).toBe('');
+    expect(enWedding.groomName).toBe('');
+    expect(enWedding.brideName).toBe('');
+    expect(enWedding.hostName).toBe('');
+    expect(enWedding.partnerName).toBe('');
+    expect(enWedding.parentGroomFather).toBe('');
+    expect(enWedding.parentGroomMother).toBe('');
+    expect(enWedding.parentBrideFather).toBe('');
+    expect(enWedding.parentBrideMother).toBe('');
     expect(enWedding.venueName).toContain('e.g. Sokha Hotel');
   });
 
-  it('supports all core event types', () => {
+  it('supports all core event types without removed names or literal null strings', () => {
     const types = ['WEDDING', 'ENGAGEMENT', 'BIRTHDAY', 'HOUSEWARMING', 'ANNIVERSARY', 'CORPORATE', 'OTHER'];
+    const clearedTitles = new Set(['WEDDING', 'ENGAGEMENT', 'ANNIVERSARY']);
+    const removedPattern = /វីរៈ|សុម៉ាលី|virak|vireak|somaly|ឈឹម|គង់|ឡុង|ម៉ៅ|chhim|kong|long|mao|\bnull\b|\bundefined\b/i;
+
     for (const type of types) {
       const km = getEventExamples(type, 'km');
       const en = getEventExamples(type, 'en');
-      expect(km.title).toBeTruthy();
-      expect(en.title).toBeTruthy();
       expect(km.venueName).toBeTruthy();
       expect(en.venueName).toBeTruthy();
+      if (clearedTitles.has(type)) {
+        expect(km.title).toBe('');
+        expect(en.title).toBe('');
+      } else {
+        expect(km.title).toBeTruthy();
+        expect(en.title).toBeTruthy();
+      }
+      for (const value of [...Object.values(km), ...Object.values(en)]) {
+        expect(value).not.toMatch(removedPattern);
+      }
+      const kmFamily = getFamilySectionConfig(type, 'km');
+      const enFamily = getFamilySectionConfig(type, 'en');
+      if (type !== 'HOUSEWARMING') {
+        expect(kmFamily.hostNamePlaceholder).toBe('');
+        expect(enFamily.hostNamePlaceholder).toBe('');
+      }
     }
+
+    expect(JSON.stringify({ EVENT_EXAMPLES, FAMILY_SECTION_CONFIG })).not.toMatch(removedPattern);
   });
 
   it('falls back safely for unknown event types', () => {

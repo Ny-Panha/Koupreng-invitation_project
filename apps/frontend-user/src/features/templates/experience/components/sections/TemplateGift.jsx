@@ -109,7 +109,7 @@ export default function TemplateGift({ content }) {
                                         </span>
                                     )}
                                 </div>
-                                <p className="tx-gift__account">{acc.account}</p>
+                                {acc.account && <p className="tx-gift__account">{acc.account}</p>}
                                 <p className="tx-gift__number">{acc.number}</p>
                                 {acc.number && (
                                     <button
