@@ -1,20 +1,10 @@
-import { useState } from "react";
-import { USER_APP_URL } from "../../shared/config/runtime";
-
-function thumbnailSource(value) {
-  if (typeof value !== "string") return "";
-  const source = value.trim();
-  if (!source || source.includes("\\") || source.startsWith("//")) return "";
-  if (/^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/i.test(source)) return source;
-  try {
-    const origin = window.location.origin;
-    const url = new URL(source, origin);
-    if (url.username || url.password || !["http:", "https:"].includes(url.protocol)) return "";
-    return url.origin === origin || url.protocol === "https:" ? url.href : "";
-  } catch {
-    return "";
-  }
-}
+import { useEffect, useState } from "react";
+import {
+  getCachedPreviewManifest,
+  loadPreviewManifest,
+  lookupManifestPoster,
+  resolveThumbnailUrl,
+} from "./templateThumbnailUtils";
 
 const CATEGORY_SWATCH = {
   TRADITIONAL: { bg: "#1C3A32", accent: "#C9A86A", label: "Royal Silk" },
@@ -24,14 +14,43 @@ const CATEGORY_SWATCH = {
   FLORAL: { bg: "#26362B", accent: "#D5B87B", label: "Botanical" },
 };
 
-export default function TemplateThumbnail({ src, alt, category = "TRADITIONAL", name = "" }) {
-  const source =
-    typeof src === "string" && /^\/(creative-assets|uploads)\/[a-z0-9/_\-.]+$/i.test(src)
-      ? new URL(src, USER_APP_URL).href
-      : thumbnailSource(src);
-  const [failed, setFailed] = useState(false);
+export default function TemplateThumbnail({
+  src,
+  alt,
+  category = "TRADITIONAL",
+  name = "",
+  templateCode = "",
+  slug = "",
+  lang = "km",
+}) {
+  const hasTemplateKey = Boolean(String(templateCode || "").trim() || String(slug || "").trim());
+  const [manifestIndex, setManifestIndex] = useState(() => getCachedPreviewManifest());
+  const [failedState, setFailedState] = useState({ key: "", urls: [] });
 
-  if (!source || failed) {
+  useEffect(() => {
+    if (!hasTemplateKey || manifestIndex) return undefined;
+    let active = true;
+    loadPreviewManifest().then((loaded) => {
+      if (active) setManifestIndex(loaded);
+    });
+    return () => {
+      active = false;
+    };
+  }, [hasTemplateKey, manifestIndex]);
+
+  const manifestPoster = hasTemplateKey
+    ? lookupManifestPoster(manifestIndex, { templateCode, slug, lang })
+    : "";
+  const directSource = resolveThumbnailUrl(src);
+  const candidates = [];
+  if (manifestPoster) candidates.push(manifestPoster);
+  if (directSource && directSource !== manifestPoster) candidates.push(directSource);
+
+  const candidatesKey = candidates.join("\n");
+  const failedUrls = failedState.key === candidatesKey ? failedState.urls : [];
+  const source = candidates.find((url) => !failedUrls.includes(url)) || "";
+
+  if (!source) {
     const palette = CATEGORY_SWATCH[String(category || "TRADITIONAL").toUpperCase()] || CATEGORY_SWATCH.TRADITIONAL;
     const ink = palette.light ? "#212520" : "#FAF7F0";
     const monogram = String(name || category || "K")
@@ -74,7 +93,12 @@ export default function TemplateThumbnail({ src, alt, category = "TRADITIONAL", 
       src={source}
       alt={alt || "Template Thumbnail"}
       className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
-      onError={() => setFailed(true)}
+      onError={() =>
+        setFailedState((current) => {
+          const prev = current.key === candidatesKey ? current.urls : [];
+          return prev.includes(source) ? current : { key: candidatesKey, urls: [...prev, source] };
+        })
+      }
     />
   );
 }

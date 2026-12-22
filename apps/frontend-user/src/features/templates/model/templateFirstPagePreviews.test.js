@@ -21,6 +21,10 @@ describe("templateFirstPagePreviews", () => {
       ["cover-khmer-golden-wedding", "cover-khmer-golden-wedding"],
       ["event-essential", "event-essential"],
       ["koupreng-demo-wedding", "event-essential"],
+      ["angkor-sunrise-3d", "angkor-sunrise-3d"],
+      ["ANGKOR_SUNRISE_3D", "angkor-sunrise-3d"],
+      ["khmer-grand-hall-3d", "khmer-grand-hall-3d"],
+      ["KHMER_GRAND_HALL_3D", "khmer-grand-hall-3d"],
     ];
 
     for (const [alias, expected] of cases) {

@@ -30,6 +30,19 @@ describe("Creative Studio runtime contract", () => {
     expect(readCreativeDocument({ ...native, nativeVisibility: { guest: false } })).toBeNull();
   });
 
+  it("registers both native 3D templates with strict section visibility keys", () => {
+    const keys = ["countdown", "schedule", "map", "gallery", "gift", "story", "wishes"];
+    for (const code of ["angkor-sunrise-3d", "khmer-grand-hall-3d"]) {
+      const visibility = Object.fromEntries(keys.map(key => [key, key !== "story"]));
+      const native = { ...document, components: [], nativeRenderer: code, nativeVisibility: visibility };
+      expect(readCreativeDocument(native, { draft: true })).toMatchObject({ nativeRenderer: code, nativeVisibility: visibility });
+      expect(readCreativeDocument({ ...native, nativeVisibility: { closing: false } })).toBeNull();
+      const source = resolveTemplateRenderer({ code });
+      const published = resolveTemplateRenderer({ code, creativeVersionId: 30, creativeDocument: native });
+      expect(published).toMatchObject({ available: true, component: source.component, native });
+    }
+  });
+
   it("rejects unknown bindings, unknown properties, repeated IDs and unapproved image sources", () => {
     for (const components of [
       [{ ...document.components[0], props: { binding: "guest.email" } }],

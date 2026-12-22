@@ -206,4 +206,45 @@ describe("Creative Studio Single Authoritative Routing & Workbench", () => {
     fireEvent.click(screen.getByRole("button", { name: "Host" }));
     expect(screen.getByText(/Final Closing Section — Required/i)).toBeInTheDocument();
   }, 15000);
+
+  it("shows simplified layers/settings pane, defaults preview locale to KH, and handles unknown native section keys safely", async () => {
+    mockStudioApi.contract.mockResolvedValue({
+      ...SAMPLE_CONTRACT,
+      nativeRenderers: {
+        "angkor-sunrise-3d": ["hero", "countdown", "rsvp", "custom-future-section"],
+      },
+    });
+    mockStudioApi.draft.mockResolvedValue({
+      template: { id: 16, code: "angkor-sunrise-3d", name: "Angkor Sunrise 3D", status: "ACTIVE", premium: true, price: 15, currency: "USD" },
+      revision: 1,
+      draftName: "Angkor Sunrise 3D",
+      activeVersionId: null,
+      document: {
+        schemaVersion: 1,
+        rendererMode: "creative",
+        nativeRenderer: "angkor-sunrise-3d",
+        theme: { background: "#fff8ec", color: "#242720", accent: "#826338", font: "serif" },
+        components: [],
+      },
+    });
+
+    render(
+      <AdminLanguageProvider>
+        <MemoryRouter initialEntries={["/templates/16"]}>
+          <Routes>
+            <Route path="/templates/:templateId" element={<AdminTemplateEditPage />} />
+          </Routes>
+        </MemoryRouter>
+      </AdminLanguageProvider>
+    );
+
+    expect(await screen.findByDisplayValue("Angkor Sunrise 3D")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Layers" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Settings" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Components" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/Preview language/i)).toHaveValue("KH");
+    expect(screen.getByRole("button", { name: "custom-future-section" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "custom-future-section" }));
+    expect(screen.getByRole("heading", { level: 3, name: "custom-future-section" })).toBeInTheDocument();
+  }, 15000);
 });

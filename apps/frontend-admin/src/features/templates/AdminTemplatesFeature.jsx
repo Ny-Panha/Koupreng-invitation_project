@@ -33,7 +33,7 @@ import {
   Toast,
 } from "../../shared/ui";
 import { RefreshStatus } from "../../shared/ui/AdminSkeleton";
-import { USER_APP_URL } from "../../shared/config/runtime";
+import { userTemplateUrl } from "../../shared/config/runtime";
 import TemplateThumbnail from "./TemplateThumbnail";
 import "./catalog-workbench.css";
 
@@ -43,6 +43,18 @@ const CATEGORIES = ["TRADITIONAL", "MODERN", "LUXURY", "MINIMALIST", "FLORAL", "
 const EVENT_TYPES = ["WEDDING", "ENGAGEMENT", "HOUSEWARMING", "BIRTHDAY", "ANNIVERSARY"];
 const LANGUAGES = ["BOTH", "KH", "EN"];
 
+function parseJsonDescriptionConfig(description) {
+  if (typeof description !== "string") return null;
+  const str = description.trim();
+  if (!str.startsWith("{") || !str.endsWith("}")) return null;
+  try {
+    const parsed = JSON.parse(str);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 function formatTemplateDescription(description, lang) {
   const fallback =
     lang === "en"
@@ -50,25 +62,21 @@ function formatTemplateDescription(description, lang) {
       : "គំរូធៀបការឌីជីថល";
   if (!description) return fallback;
   const str = String(description).trim();
-  if (str.startsWith("{") && str.endsWith("}")) {
-    try {
-      const parsed = JSON.parse(str);
-      if (parsed.blessingMessage && typeof parsed.blessingMessage === "string" && parsed.blessingMessage.trim()) {
-        return parsed.blessingMessage.trim();
-      }
-      if (parsed.invitationTitle && typeof parsed.invitationTitle === "string" && parsed.invitationTitle.trim()) {
-        return parsed.invitationTitle.trim();
-      }
-      if (parsed.groomName && parsed.brideName) {
-        return `${parsed.groomName} & ${parsed.brideName}`;
-      }
-      if (parsed.description && typeof parsed.description === "string" && parsed.description.trim()) {
-        return parsed.description.trim();
-      }
-      return fallback;
-    } catch {
-      return str;
+  const parsed = parseJsonDescriptionConfig(str);
+  if (parsed) {
+    if (parsed.blessingMessage && typeof parsed.blessingMessage === "string" && parsed.blessingMessage.trim()) {
+      return parsed.blessingMessage.trim();
     }
+    if (parsed.invitationTitle && typeof parsed.invitationTitle === "string" && parsed.invitationTitle.trim()) {
+      return parsed.invitationTitle.trim();
+    }
+    if (parsed.groomName && parsed.brideName) {
+      return `${parsed.groomName} & ${parsed.brideName}`;
+    }
+    if (parsed.description && typeof parsed.description === "string" && parsed.description.trim()) {
+      return parsed.description.trim();
+    }
+    return fallback;
   }
   return str;
 }
@@ -173,11 +181,17 @@ export default function AdminTemplatesPage() {
   };
 
   const openMetadataModal = (template) => {
+    const rawDescription = typeof template.description === "string" ? template.description : "";
+    const jsonConfig = parseJsonDescriptionConfig(rawDescription);
+    const initialSummary = jsonConfig
+      ? (typeof jsonConfig.description === "string" ? jsonConfig.description : "")
+      : rawDescription;
     setMetadataTarget(template);
     setMetadataForm({
       name: template.name || "",
       category: template.category || "TRADITIONAL",
-      description: formatTemplateDescription(template.description, lang),
+      description: initialSummary,
+      rawDescriptionJson: jsonConfig ? rawDescription : null,
       thumbnailUrl: template.thumbnailUrl || "",
       premium: Boolean(template.premium || template.isPremium),
       price: template.price != null ? String(template.price) : "0",
@@ -200,10 +214,29 @@ export default function AdminTemplatesPage() {
     try {
       const isPrem = Boolean(metadataForm.premium);
       const parsedPrice = isPrem ? Number(metadataForm.price || 0) : 0;
+      const trimmedSummary = metadataForm.description.trim();
+      let nextDescription = trimmedSummary;
+      if (metadataForm.rawDescriptionJson) {
+        const parsed = parseJsonDescriptionConfig(metadataForm.rawDescriptionJson);
+        if (parsed) {
+          const originalSummary = typeof parsed.description === "string" ? parsed.description.trim() : "";
+          if (trimmedSummary === originalSummary) {
+            nextDescription = metadataForm.rawDescriptionJson;
+          } else if (trimmedSummary) {
+            nextDescription = JSON.stringify({ ...parsed, description: trimmedSummary });
+          } else {
+            const rest = { ...parsed };
+            delete rest.description;
+            nextDescription = JSON.stringify(rest);
+          }
+        } else {
+          nextDescription = metadataForm.rawDescriptionJson;
+        }
+      }
       const updated = await studioApi.updateMetadata(metadataTarget.id, {
         name: metadataForm.name.trim(),
         category: metadataForm.category,
-        description: metadataForm.description.trim(),
+        description: nextDescription,
         thumbnailUrl: metadataForm.thumbnailUrl.trim() || undefined,
         premium: isPrem,
         price: parsedPrice,
@@ -471,6 +504,9 @@ export default function AdminTemplatesPage() {
                     alt={template.name}
                     category={template.category}
                     name={template.name}
+                    templateCode={template.code}
+                    slug={template.slug}
+                    lang={lang}
                   />
 
                   <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
@@ -548,7 +584,7 @@ export default function AdminTemplatesPage() {
                     </button>
                     {catalogCode && isActive && (
                       <a
-                        href={`${USER_APP_URL}/templates/${catalogCode}`}
+                        href={userTemplateUrl(catalogCode)}
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex items-center gap-1 font-semibold text-[var(--ui-theme-gold)] hover:underline"
@@ -658,6 +694,7 @@ export default function AdminTemplatesPage() {
                   const isActive = template.status === "ACTIVE" || !template.status;
                   const isDraft = template.status === "DRAFT";
                   const isBusy = busyId === template.id;
+                  const catalogCode = template.code || template.slug;
 
                   return (
                     <tr key={template.id}>
@@ -669,6 +706,9 @@ export default function AdminTemplatesPage() {
                               alt={template.name}
                               category={template.category}
                               name={template.name}
+                              templateCode={template.code}
+                              slug={template.slug}
+                              lang={lang}
                             />
                           </div>
                           <div>
@@ -720,6 +760,18 @@ export default function AdminTemplatesPage() {
                       <td data-label={copy("Created", "កាលបរិច្ឆេទ")} className="whitespace-nowrap text-xs tabular-nums">{formatDate(template.createdAt, lang)}</td>
                       <td data-label={copy("Actions", "សកម្មភាព")} data-card-actions="true">
                         <div className="row-actions justify-end">
+                          {catalogCode && isActive && (
+                            <a
+                              href={userTemplateUrl(catalogCode)}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="btn btn-ghost btn-sm"
+                              aria-label={`${copy("Preview", "មើល")} ${template.name}`}
+                              title={copy("Preview", "មើល")}
+                            >
+                              <ExternalLink size={13} aria-hidden="true" />
+                            </a>
+                          )}
                           <button
                             type="button"
                             disabled={isBusy}
@@ -917,16 +969,63 @@ export default function AdminTemplatesPage() {
                   </select>
                 </label>
               </div>
+              <div className="sm:col-span-2 grid gap-2">
+                <span className="text-xs font-semibold text-[var(--ka-text)]">
+                  {copy("Thumbnail / Cover URL", "តំណរូបភាពគម្រប")}
+                </span>
+                <div className="flex flex-col sm:flex-row gap-3 items-start">
+                  <div className="relative h-24 w-40 shrink-0 overflow-hidden rounded-[var(--ka-radius-sm)] border border-[var(--ka-border-default)] bg-[var(--ka-surface-2)]">
+                    <TemplateThumbnail
+                      src={metadataForm.thumbnailUrl}
+                      alt={metadataForm.name || metadataTarget?.name || copy("Template preview", "មើលគម្រប")}
+                      category={metadataForm.category}
+                      name={metadataForm.name || metadataTarget?.name || ""}
+                    />
+                  </div>
+                  <div className="flex-1 w-full grid gap-1.5">
+                    <input
+                      aria-label={copy("Thumbnail URL", "តំណរូបភាពគម្រប")}
+                      className="text-input w-full font-mono text-xs"
+                      placeholder="/templates/example/cover.webp"
+                      value={metadataForm.thumbnailUrl}
+                      onChange={(e) => setMetadataForm((f) => ({ ...f, thumbnailUrl: e.target.value }))}
+                    />
+                    <p className="text-[11px] text-[var(--ka-text-muted)]">
+                      {copy(
+                        "Supports relative user-app paths (/templates/, /images/, /creative-assets/, /uploads/) or HTTPS URLs.",
+                        "គាំទ្រផ្លូវឯកសារ /templates/, /images/, /creative-assets/, /uploads/ ឬតំណ HTTPS។"
+                      )}
+                    </p>
+                  </div>
+                </div>
+              </div>
               <label className="grid gap-1 text-xs font-semibold text-[var(--ka-text)] sm:col-span-2">
-                <span>{copy("Catalog Summary", "សេចក្តីសង្ខេប")}</span>
-                  <textarea
-                    className="text-input w-full py-2 min-h-[72px]"
-                    rows={3}
-                    maxLength={1400}
-                    value={metadataForm.description}
-                    onChange={(e) => setMetadataForm((f) => ({ ...f, description: e.target.value }))}
-                  />
-                </label>
+                <span>
+                  {metadataForm.rawDescriptionJson
+                    ? copy("Catalog Summary (JSON config protected)", "សេចក្តីសង្ខេប (ការពារ JSON config)")
+                    : copy("Catalog Summary", "សេចក្តីសង្ខេប")}
+                </span>
+                {metadataForm.rawDescriptionJson && (
+                  <p className="rounded-[var(--ka-radius-xs)] border border-[var(--ka-border-default)] bg-[var(--ka-surface-2)] px-2.5 py-2 text-[11px] font-normal text-[var(--ka-text-muted)]">
+                    {copy(
+                      "This template stores structured JSON config in description. Saving keeps existing config keys intact.",
+                      "គំរូនេះរក្សាទុក JSON config នៅក្នុង description។ ការរក្សាទុកនឹងមិនលុប ឬបំបែក key ដើមឡើយ។"
+                    )}
+                  </p>
+                )}
+                <textarea
+                  className="text-input w-full py-2 min-h-[72px]"
+                  rows={3}
+                  maxLength={1400}
+                  placeholder={
+                    metadataForm.rawDescriptionJson
+                      ? copy("Optional summary stored under description key", "សេចក្តីសង្ខេបបន្ថែម (រក្សាទុកក្នុង key description)")
+                      : ""
+                  }
+                  value={metadataForm.description}
+                  onChange={(e) => setMetadataForm((f) => ({ ...f, description: e.target.value }))}
+                />
+              </label>
               <label className="flex items-center gap-2 text-xs font-semibold text-[var(--ka-text)] sm:col-span-2 cursor-pointer">
                 <input
                   type="checkbox"

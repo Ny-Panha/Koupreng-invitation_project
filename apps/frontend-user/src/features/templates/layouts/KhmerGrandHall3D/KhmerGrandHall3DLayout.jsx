@@ -271,7 +271,7 @@ export default function KhmerGrandHall3DLayout({
   );
 
   const rootRef = useRef(null);
-  const channel = useMemo(() => previewChannel || readEmbeddedPreviewChannel(), [previewChannel]);
+  const channel = useMemo(() => previewChannel ?? readEmbeddedPreviewChannel(), [previewChannel]);
 
   const startClosed = preview
     ? Boolean(previewStartClosed)
@@ -1170,7 +1170,7 @@ KhmerGrandHall3DLayout.propTypes = {
   liveData: PropTypes.object,
   preview: PropTypes.bool,
   previewStartClosed: PropTypes.bool,
-  previewChannel: PropTypes.string,
+  previewChannel: PropTypes.oneOfType([PropTypes.bool, PropTypes.object, PropTypes.string]),
   previewGateCommand: PropTypes.object,
   isHostedInvitation: PropTypes.bool,
   showBack: PropTypes.bool,

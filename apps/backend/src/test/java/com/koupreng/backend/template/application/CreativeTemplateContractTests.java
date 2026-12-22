@@ -210,4 +210,35 @@ class CreativeTemplateContractTests {
                     .isInstanceOf(ApiException.class);
         }
     }
+
+    @Test
+    void registersAngkorSunriseAndKhmerGrandHallAsNativeRenderers() {
+        for (String code : java.util.List.of("angkor-sunrise-3d", "khmer-grand-hall-3d")) {
+            assertThat(CreativeTemplateContract.hasNativeRenderer(code)).isTrue();
+            var doc = CreativeTemplateContract.emptyDocument();
+            doc.put("nativeRenderer", code);
+            doc.putObject("nativeVisibility")
+                    .put("countdown", true)
+                    .put("schedule", false)
+                    .put("map", true)
+                    .put("gallery", true)
+                    .put("gift", true)
+                    .put("story", true)
+                    .put("wishes", false);
+            CreativeTemplateContract.validate(doc, true, (kind, url) -> false);
+
+            var published = CreativeTemplateContract.read(CreativeTemplateContract.publicationDocument(doc.toString()));
+            assertThat(published.path("nativeRenderer").asText()).isEqualTo(code);
+            assertThat(published.path("opening").isMissingNode()).isTrue();
+            assertThat(published.path("components")).isEmpty();
+            assertThat(published.path("nativeVisibility").path("schedule").asBoolean()).isFalse();
+            assertThat(published.path("nativeVisibility").path("wishes").asBoolean()).isFalse();
+            assertThat(published.path("nativeVisibility").has("countdown")).isFalse();
+
+            var unknownKey = doc.deepCopy();
+            unknownKey.withObject("nativeVisibility").put("closing", false);
+            assertThatThrownBy(() -> CreativeTemplateContract.validate(unknownKey, true, (kind, url) -> false))
+                    .isInstanceOf(ApiException.class);
+        }
+    }
 }
