@@ -398,13 +398,22 @@ export default function AngkorSunrise3DStage({
       return undefined;
     }
 
+    let lastW = 0;
+    let lastH = 0;
+    let lastDpr = 0;
     const resize = () => {
       const width = Math.max(1, wrap.clientWidth);
       const height = Math.max(1, wrap.clientHeight);
+      const smallPhone = window.innerWidth <= 480;
+      const dpr = Math.min(window.devicePixelRatio || 1, smallPhone ? 1.5 : 2);
+      // Skip expensive WebGL backbuffer reallocations when mobile keyboard only shrinks visualViewport.
+      if (width === lastW && height === lastH && dpr === lastDpr) return;
+      lastW = width;
+      lastH = height;
+      lastDpr = dpr;
       const aspect = width / height;
       aspectRef.current = aspect;
-      const smallPhone = window.innerWidth <= 480;
-      ctx.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, smallPhone ? 1.5 : 2));
+      ctx.renderer.setPixelRatio(dpr);
       ctx.renderer.setSize(width, height, false);
       ctx.camera.aspect = aspect;
       ctx.camera.fov = getSunriseCameraFov(aspect);

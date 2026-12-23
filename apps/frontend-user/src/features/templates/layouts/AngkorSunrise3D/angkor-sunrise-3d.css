@@ -999,6 +999,13 @@
   border-bottom: 1px solid var(--tpl-border);
 }
 
+@media (max-width: 768px), (hover: none) {
+  .tpl-angkor-sunrise-3d .asr-flat-topbar {
+    background: var(--tpl-bg);
+    backdrop-filter: none;
+  }
+}
+
 .tpl-angkor-sunrise-3d .asr-flat-topbar-left,
 .tpl-angkor-sunrise-3d .asr-flat-topbar-right {
   display: flex;

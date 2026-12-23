@@ -35,6 +35,8 @@ export function useVisualViewportKeyboard() {
     let layoutWidth = window.innerWidth;
     let unobstructedHeight = window.innerHeight;
     let pendingFocusUpdate = 0;
+    let lastOpen = null;
+    let lastOffset = null;
     const isTextEntry = (el) => {
       if (!el || el.nodeType !== 1) return false;
       const tag = el.tagName;
@@ -60,12 +62,16 @@ export function useVisualViewportKeyboard() {
       const touch = navigator.maxTouchPoints > 0;
       const keyboardVisible = keyboardHeight > 0 || (touch && Math.abs((vv?.scale || 1) - 1) < 0.05
         && Math.max(heightDelta, layoutDelta) >= 120);
-      if (keyboardVisible && activeIsText) {
-        root.dataset.keyboardOpen = 'true';
-        root.style.setProperty('--ui-keyboard-offset', `${Math.round(Math.max(heightDelta, keyboardHeight))}px`);
-      } else {
-        delete root.dataset.keyboardOpen;
-        root.style.setProperty('--ui-keyboard-offset', '0px');
+      const nextOpen = Boolean(keyboardVisible && activeIsText);
+      const nextOffset = nextOpen ? `${Math.round(Math.max(heightDelta, keyboardHeight))}px` : '0px';
+      if (nextOpen !== lastOpen) {
+        lastOpen = nextOpen;
+        if (nextOpen) root.dataset.keyboardOpen = 'true';
+        else delete root.dataset.keyboardOpen;
+      }
+      if (nextOffset !== lastOffset) {
+        lastOffset = nextOffset;
+        root.style.setProperty('--ui-keyboard-offset', nextOffset);
       }
     };
 
