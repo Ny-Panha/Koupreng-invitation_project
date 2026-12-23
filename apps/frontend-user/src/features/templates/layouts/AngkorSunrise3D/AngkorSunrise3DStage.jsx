@@ -241,6 +241,8 @@ export default function AngkorSunrise3DStage({
     const track = trackRef.current;
     if (!track || typeof window === "undefined") return;
     const rect = track.getBoundingClientRect();
+    // Skip keyboard/viewport resize churn once guest has scrolled past the 3D track into the flat RSVP form.
+    if (rect.bottom <= 0) return;
     const viewportH = Math.max(1, window.visualViewport?.height || window.innerHeight || 1);
     const scrollable = Math.max(1, track.offsetHeight - viewportH);
     const scrolled = Math.max(0, Math.min(scrollable, -rect.top));

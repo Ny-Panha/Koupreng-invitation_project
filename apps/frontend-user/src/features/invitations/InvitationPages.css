@@ -267,10 +267,11 @@
 .inv-form textarea,
 .guest-form input,
 .guest-search input,
-.pub-rsvp-form input,
+.pub-rsvp-form input:not([type="checkbox"], [type="radio"]),
 .pub-rsvp-form select,
 .pub-rsvp-form textarea {
     width: 100%;
+    min-width: 0;
     border: 1px solid #d6dee6;
     border-radius: 10px;
     min-height: 46px;
@@ -279,6 +280,35 @@
     background: #fff;
     font: inherit;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pub-rsvp-form .inv-form-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 14px;
+}
+
+.pub-rsvp-form label {
+    min-width: 0;
+}
+
+/* Keep >=16px text on public RSVP inputs so iOS/mobile browsers never auto-zoom or jump scroll on tap */
+.pub-rsvp-form input:not([type="checkbox"], [type="radio"]),
+.pub-rsvp-form select,
+.pub-rsvp-form textarea {
+    max-width: 100%;
+    min-height: 48px;
+    font-size: max(16px, 1rem);
+    line-height: 1.5;
+    scroll-margin-block: 96px 48px;
+}
+
+.pub-rsvp-form input[type="checkbox"],
+.pub-rsvp-form input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    padding: 0;
+    flex-shrink: 0;
 }
 
 .pub-rsvp-form input:focus-visible,
@@ -1472,6 +1502,9 @@
 .pub-rsvp-form {
     display: grid;
     gap: 18px;
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .pub-wishes-wall {

@@ -62,7 +62,6 @@
 .tpl-khmer-grand-hall-3d .kgh-hall-scroll-track.is-scrollable {
   height: 460vh;
   height: 460svh;
-  height: 460dvh;
 }
 
 .tpl-khmer-grand-hall-3d .kgh-stage-shell {
@@ -70,7 +69,6 @@
   width: 100%;
   height: 100vh;
   height: 100svh;
-  height: 100dvh;
   min-height: 0;
   overflow: hidden;
   background: radial-gradient(circle at 50% 28%, var(--tpl-primary) 0%, var(--kgh-burgundy-dark) 100%);
@@ -88,7 +86,6 @@
 .tpl-khmer-grand-hall-3d.is-preview .kgh-stage-shell:not(.is-fallback) {
   height: 100vh;
   height: 100svh;
-  height: 100dvh;
   min-height: 0;
 }
 
