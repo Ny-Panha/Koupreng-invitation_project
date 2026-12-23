@@ -104,7 +104,10 @@ export default function CreativeStudioCanvas({
   const [width, height] = DEVICE_SIZES[device];
   const scale =
     zoom === "fit"
-      ? Math.max(0.16, Math.min(1, (size.width - 40) / width, (size.height - 40) / height))
+      ? Math.max(
+          0.16,
+          Math.min(1, (size.width - 68) / width, (size.height - 68) / height)
+        )
       : Number(zoom) / 100;
 
   useEffect(() => {
