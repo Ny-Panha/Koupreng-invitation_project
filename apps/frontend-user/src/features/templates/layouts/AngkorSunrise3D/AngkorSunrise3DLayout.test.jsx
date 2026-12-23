@@ -257,6 +257,17 @@ describe("AngkorSunrise3D Wedding Template", () => {
     expect(staticStage).toHaveAttribute("data-dust-count", "0");
     expect(staticStage.className).toContain("is-reduced-motion");
     expect(document.querySelector("canvas")).not.toBeNull();
+
+    // Explicit 1-tap override lets reduced-motion phone users turn living 3D motion on & back off
+    const motionBtn = screen.getByTestId("angkor-sunrise-motion-btn");
+    expect(motionBtn).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(motionBtn);
+    expect(motionBtn).toHaveAttribute("aria-pressed", "true");
+    expect(staticStage).toHaveAttribute("data-ambient-motion", "active");
+    expect(staticStage.className).not.toContain("is-reduced-motion");
+    fireEvent.click(motionBtn);
+    expect(staticStage).toHaveAttribute("data-ambient-motion", "reduced");
+    expect(staticStage.className).toContain("is-reduced-motion");
     unmount();
 
     // When WebGL2 is unavailable under reduced-motion, falls back cleanly with 1 hero

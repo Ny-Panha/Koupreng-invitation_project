@@ -9,6 +9,8 @@ import {
   Download,
   FastForward,
   Maximize2,
+  Pause,
+  Play,
   Sparkles,
   Volume2,
   VolumeX,
@@ -138,6 +140,8 @@ export default function AngkorSunrise3DStage({
   }, [webglSupported]);
 
   const canRun3D = detectedWebGL && webglSupported !== false && !forceWebGLFallback;
+  const [motionOverride, setMotionOverride] = useState(false);
+  const effectiveReducedMotion = reducedMotion && !motionOverride;
   const fallbackReason = canRun3D
     ? "none"
     : forceWebGLFallback
@@ -210,10 +214,10 @@ export default function AngkorSunrise3DStage({
         setStationVisible(false);
       }
     }
-    if (reducedMotion && canRun3D) {
+    if (effectiveReducedMotion && canRun3D) {
       scheduleStaticRenderRef.current?.();
     }
-  }, [isOpen, replaySignal, reducedMotion, canRun3D]);
+  }, [isOpen, replaySignal, effectiveReducedMotion, canRun3D]);
 
   // Lock page scroll ONLY while cover gate is closed
   useEffect(() => {
@@ -241,10 +245,10 @@ export default function AngkorSunrise3DStage({
     const scrollable = Math.max(1, track.offsetHeight - viewportH);
     const scrolled = Math.max(0, Math.min(scrollable, -rect.top));
     targetProgressRef.current = scrolled / scrollable;
-    if (reducedMotion) {
+    if (effectiveReducedMotion) {
       scheduleStaticRenderRef.current?.();
     }
-  }, [reducedMotion]);
+  }, [effectiveReducedMotion]);
 
   useEffect(() => {
     if (!isOpen || !canRun3D) return undefined;
@@ -304,14 +308,14 @@ export default function AngkorSunrise3DStage({
         const scrollable = Math.max(0, track.offsetHeight - viewportH);
         window.scrollTo({
           top: Math.round(trackTop + scrollable * p),
-          behavior: reducedMotion ? "auto" : "smooth",
+          behavior: effectiveReducedMotion ? "auto" : "smooth",
         });
       }
-      if (reducedMotion) {
+      if (effectiveReducedMotion) {
         scheduleStaticRenderRef.current?.();
       }
     },
-    [reducedMotion]
+    [effectiveReducedMotion]
   );
 
   const handleNextStation = useCallback(() => {
@@ -354,7 +358,7 @@ export default function AngkorSunrise3DStage({
       };
       const viewportWidth = typeof window !== "undefined" ? window.innerWidth : 1024;
       ctx = createAngkorSunriseScene(canvas, palette, [], {
-        reducedMotion,
+        reducedMotion: effectiveReducedMotion,
         viewportWidth,
         onLoadProgress: (pct) => {
           if (!isEffectActive) return;
@@ -365,19 +369,19 @@ export default function AngkorSunrise3DStage({
           if (!isEffectActive) return;
           setModelLoadProgress(100);
           setTempleSource(source === "glb" ? "glb" : "procedural");
-          if (reducedMotion) {
+          if (effectiveReducedMotion) {
             scheduleStaticRender();
           }
         },
         onSignUpdated: () => {
-          if (isEffectActive && reducedMotion) {
+          if (isEffectActive && effectiveReducedMotion) {
             scheduleStaticRender();
           }
         },
       });
       sceneCtxRef.current = ctx;
       setDustCount(
-        reducedMotion
+        effectiveReducedMotion
           ? 0
           : typeof ctx.particleCount === "number"
             ? ctx.particleCount
@@ -403,7 +407,7 @@ export default function AngkorSunrise3DStage({
       ctx.camera.aspect = aspect;
       ctx.camera.fov = getSunriseCameraFov(aspect);
       ctx.camera.updateProjectionMatrix();
-      if (reducedMotion) {
+      if (effectiveReducedMotion) {
         scheduleStaticRender();
       }
     };
@@ -426,13 +430,13 @@ export default function AngkorSunrise3DStage({
 
     let lastNow = performance.now();
     let activeElapsedSec = 0;
-    const allowAmbientMotion = !reducedMotion;
+    const allowAmbientMotion = !effectiveReducedMotion;
 
     const initialPose = evaluateSunrisePose(0, {
       isGate: !isOpenRef.current,
       aspect: aspectRef.current,
       idleTimeSec: 0,
-      reducedMotion,
+      reducedMotion: effectiveReducedMotion,
     });
     const smoothPos = new THREE.Vector3(...initialPose.pos);
     const smoothLook = new THREE.Vector3(...initialPose.lookAt);
@@ -447,9 +451,9 @@ export default function AngkorSunrise3DStage({
         activeElapsedSec += dt;
       }
 
-      // Framerate-independent exponential damping (instant snap under reducedMotion; strictly scroll-driven)
+      // Framerate-independent exponential damping (instant snap under effectiveReducedMotion; strictly scroll-driven)
       const targetP = isOpenRef.current ? targetProgressRef.current : 0;
-      if (reducedMotion) {
+      if (effectiveReducedMotion) {
         smoothedProgressRef.current = targetP;
       } else {
         const progressAlpha = 1 - Math.exp(-7.5 * dt);
@@ -467,10 +471,10 @@ export default function AngkorSunrise3DStage({
         isGate: !isOpenRef.current,
         aspect: aspectRef.current,
         idleTimeSec: allowAmbientMotion && !isOpenRef.current ? activeElapsedSec : 0,
-        reducedMotion,
+        reducedMotion: effectiveReducedMotion,
       });
 
-      if (reducedMotion) {
+      if (effectiveReducedMotion) {
         smoothPos.set(pose.pos[0], pose.pos[1], pose.pos[2]);
         smoothLook.set(pose.lookAt[0], pose.lookAt[1], pose.lookAt[2]);
       } else {
@@ -502,7 +506,7 @@ export default function AngkorSunrise3DStage({
         smoothedProgressRef.current,
         allowAmbientMotion,
         {
-          reducedMotion,
+          reducedMotion: effectiveReducedMotion,
           dt: allowAmbientMotion ? dt : 0,
           activeStationIndex: isOpenRef.current ? pose.stationIndex : -1,
           stationArrived: isOpenRef.current ? pose.stationArrived : false,
@@ -518,7 +522,7 @@ export default function AngkorSunrise3DStage({
       }
       renderFrame(now);
       // Reduced-motion renders on demand only (scroll, dot jump, resize, asset/sign update) — zero idle loop
-      if (!reducedMotion) {
+      if (!effectiveReducedMotion) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
@@ -531,7 +535,7 @@ export default function AngkorSunrise3DStage({
     };
 
     scheduleStaticRender = startLoop;
-    scheduleStaticRenderRef.current = reducedMotion ? scheduleStaticRender : null;
+    scheduleStaticRenderRef.current = effectiveReducedMotion ? scheduleStaticRender : null;
 
     const stopLoop = () => {
       if (rafId) {
@@ -562,7 +566,7 @@ export default function AngkorSunrise3DStage({
     };
     document.addEventListener("visibilitychange", handleVisChange);
 
-    if (reducedMotion) {
+    if (effectiveReducedMotion) {
       // Paint static initial frame synchronously so first screenshot/frame is crisp immediately
       renderFrame(performance.now());
     } else {
@@ -585,7 +589,7 @@ export default function AngkorSunrise3DStage({
     };
   }, [
     canRun3D,
-    reducedMotion,
+    effectiveReducedMotion,
     model?.tokens?.primary,
     model?.tokens?.secondary,
     model?.tokens?.background,
@@ -949,14 +953,14 @@ export default function AngkorSunrise3DStage({
     >
       <section
         ref={stageWrapRef}
-        className={`asr-stage-shell${!isOpen ? " is-gate" : " is-open"}${!canRun3D ? " is-fallback" : ""}${reducedMotion ? " is-reduced-motion" : ""}`}
+        className={`asr-stage-shell${!isOpen ? " is-gate" : " is-open"}${!canRun3D ? " is-fallback" : ""}${effectiveReducedMotion ? " is-reduced-motion" : ""}`}
         data-testid="angkor-sunrise-stage"
         data-stage-phase={stagePhase}
         data-webgl-fallback={canRun3D ? "false" : "true"}
         data-fallback-reason={fallbackReason}
         data-temple-source={canRun3D ? templeSource : "procedural"}
-        data-ambient-motion={reducedMotion ? "reduced" : "active"}
-        data-dust-count={canRun3D && !reducedMotion ? dustCount : 0}
+        data-ambient-motion={effectiveReducedMotion ? "reduced" : "active"}
+        data-dust-count={canRun3D && !effectiveReducedMotion ? dustCount : 0}
         aria-label={t("អង្គរពេលព្រឹក ៣ឌី", "Angkor Sunrise 3D")}
       >
         {/* 3D WebGL2 Sunrise Canvas (stays mounted as static 3D under reduced-motion; omitted only when WebGL2 unavailable) */}
@@ -997,6 +1001,27 @@ export default function AngkorSunrise3DStage({
                   <VolumeX size={16} aria-hidden="true" />
                 )}
                 <span>{musicPlaying ? t("តន្ត្រី", "Music") : t("បិទសំឡេង", "Muted")}</span>
+              </button>
+            )}
+            {reducedMotion && canRun3D && (
+              <button
+                type="button"
+                className="asr-control-pill"
+                onClick={() => setMotionOverride((prev) => !prev)}
+                aria-pressed={motionOverride}
+                aria-label={
+                  motionOverride
+                    ? t("បិទចលនា 3D", "Pause 3D motion")
+                    : t("បើកចលនា 3D", "Play 3D motion")
+                }
+                data-testid="angkor-sunrise-motion-btn"
+              >
+                {motionOverride ? (
+                  <Pause size={15} aria-hidden="true" />
+                ) : (
+                  <Play size={15} aria-hidden="true" />
+                )}
+                <span>{motionOverride ? t("បិទចលនា", "Pause") : t("បើកចលនា", "Motion")}</span>
               </button>
             )}
           </div>
