@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronDown, ChevronRight, MousePointer2, X } from "lucide-react";
-import { changedField, creativeFontGroups, fontSpecimen, optionLabel, specimenFamily } from "./creativeEditor";
+import { changedField, creativeFontGroups, creativeMediaUrl as mediaUrl, fontSpecimen, optionLabel, specimenFamily } from "./creativeEditor";
 
 export function Property({ name, rule, value, change, copy, options = {} }) {
   const label = optionLabel(name, copy);
@@ -17,7 +17,14 @@ export function Property({ name, rule, value, change, copy, options = {} }) {
   }
   if (rule === "boolean") return <label className="cs-check"><input type="checkbox" checked={value === true}
     onChange={event => change(event.target.checked)} />{label}</label>;
-  if (choice) return <label>{label}<select value={value ?? ""} onChange={event => change(event.target.value || undefined)}>
+  if (choice) return rule === "audio" ? <div className="cs-property-fields">
+    <label>{label}<select value={value ?? ""} onChange={event => change(event.target.value || undefined)}>
+      <option value="">{copy("Default", "តាមលំនាំដើម")}</option>
+      {choice.map(item => typeof item === "string" ? <option key={item} value={item}>{optionLabel(item, copy)}</option>
+        : <option key={item.id} value={item.url}>{item.name}</option>)}
+    </select></label>
+    {value && <audio controls preload="none" src={mediaUrl(value)} aria-label={label} style={{ width: "100%", height: "34px" }} />}
+  </div> : <label>{label}<select value={value ?? ""} onChange={event => change(event.target.value || undefined)}>
     <option value="">{copy("Default", "តាមលំនាំដើម")}</option>
     {choice.map(item => typeof item === "string" ? <option key={item} value={item}>{optionLabel(item, copy)}</option>
       : <option key={item.id} value={item.url}>{item.name}</option>)}</select></label>;

@@ -12,7 +12,9 @@ RUN ./mvnw --batch-mode -DskipTests -Dtoolchains.skip=true package
 
 FROM eclipse-temurin:25-jre-jammy AS runtime
 RUN apt-get update \
-    && apt-get install --yes --no-install-recommends curl \
+    && apt-get install --yes --no-install-recommends curl ca-certificates ffmpeg \
+    && curl -fsSL https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux -o /usr/local/bin/yt-dlp \
+    && chmod 755 /usr/local/bin/yt-dlp \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --system koupreng \
     && useradd --system --gid koupreng --home-dir /app koupreng

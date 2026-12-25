@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, Heart, Languages, Phone } from "lucide-react";
+import { ArrowDown, ArrowLeft, Heart, Languages, Phone, Volume2, VolumeX } from "lucide-react";
 import { Link } from "react-router-dom";
 import PublicRsvpForm from "../../../invitations/PublicRsvpForm";
 import GalleryGrid from "../../shared/Gallery/GalleryGrid";
@@ -8,6 +8,8 @@ import SaveTheDate, { WeddingCountdown } from "../../shared/SaveTheDate";
 import KhmerLunarDate from "../../shared/KhmerLunarDate";
 import { formatEventDate, formatEventTime, resolveEvent } from "../../shared/eventDateTime";
 import { MandatoryClosingSection, TemplateMemoriesSection, TemplateWishesSection } from "../../shared/v10";
+import { useTemplateMusicController } from "../../experience/hooks/useTemplateMusicController";
+import { safeIntroMedia } from "../../shared/cinematicIntro";
 import { compatibleCreativeOverrides, creativeComponents, localizedCreativeText, safeCreativeAsset } from "../creativeDocument";
 import OliveOpening from "./OliveOpening";
 import OliveFilm from "./OliveFilm";
@@ -60,6 +62,12 @@ export default function OliveRoyaleInvitation({ Node, document, content: supplie
   const alternateIsPublished = demo || content.localizedContentV1?.enabledLocales?.includes("en") || language.toLowerCase() === "both";
   const sessionKey = !preview && !editor && (sessionScope || demo)
     ? `koupreng:${OLIVE_CODE}:intro:${sessionScope || window.location.pathname}` : null;
+  const configuredMusic = supplied.musicUrl || (typeof supplied.music === "string" ? supplied.music : supplied.music?.url);
+  const documentOpeningAudio = safeCreativeAsset(document.opening?.audioUrl);
+  const musicDisabled = supplied.musicTrackId === "none" || supplied.enabledSections?.music === false;
+  const musicSource = !editor && forceOpen !== true && !musicDisabled
+    ? safeIntroMedia(configuredMusic) || safeIntroMedia(documentOpeningAudio) : "";
+  const [audioRef, music] = useTemplateMusicController(musicSource);
 
   useEffect(() => {
     const anchor = window.location.hash.slice(1);
@@ -217,11 +225,20 @@ export default function OliveRoyaleInvitation({ Node, document, content: supplie
       "--ci-theme-background": theme.background, "--ci-theme-color": theme.color, "--ci-accent": theme.accent,
       "--ci-theme-font": theme.font && !["serif", "sans", "khmer"].includes(theme.font) ? `var(--creative-font-${theme.font})` : undefined,
     }}>
+    {music.hasMusic && <audio ref={audioRef} src={musicSource} loop preload="none" />}
     {!editor && <header className="olive-topline">
       {backLink && <Link className="olive-toplink" to={backLink}><ArrowLeft size={16} aria-hidden="true" />{backLabel || copy("Back", "ត្រឡប់ក្រោយ")}</Link>}
       {!backLink && <span className="olive-top-title">{copy("Wedding invitation", "សំបុត្រអញ្ជើញអាពាហ៍ពិពាហ៍")}</span>}
-      {(demo || onLanguageChange) && <button className="olive-toplink" type="button" lang={english ? "km" : "en"}
-        onClick={() => (onLanguageChange || setSampleLocale)(english ? "km" : "en")}><Languages size={17} aria-hidden="true" />{english ? "ខ្មែរ" : "English"}</button>}
+      <div style={{ display: "inline-flex", alignItems: "center", gap: "10px" }}>
+        {music.hasMusic && <button className="olive-toplink" type="button" aria-pressed={music.isPlaying}
+          aria-label={music.isPlaying ? copy("Pause music", "ផ្អាកតន្ត្រី") : copy("Play music", "ចាក់តន្ត្រី")}
+          onClick={music.toggle}>
+          {music.isPlaying ? <Volume2 size={17} aria-hidden="true" /> : <VolumeX size={17} aria-hidden="true" />}
+          <span>{music.isPlaying ? copy("Music on", "កំពុងចាក់") : copy("Music", "តន្ត្រី")}</span>
+        </button>}
+        {(demo || onLanguageChange) && <button className="olive-toplink" type="button" lang={english ? "km" : "en"}
+          onClick={() => (onLanguageChange || setSampleLocale)(english ? "km" : "en")}><Languages size={17} aria-hidden="true" />{english ? "ខ្មែរ" : "English"}</button>}
+      </div>
     </header>}
     <div className="olive-composition ci-composition" data-invitation-canvas>
       {!hero && !editor && <h1 className="olive-fallback-title">{heading}</h1>}

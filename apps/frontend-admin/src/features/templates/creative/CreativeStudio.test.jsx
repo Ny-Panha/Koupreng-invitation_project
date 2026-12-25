@@ -247,4 +247,53 @@ describe("Creative Studio Single Authoritative Routing & Workbench", () => {
     fireEvent.click(screen.getByRole("button", { name: "custom-future-section" }));
     expect(screen.getByRole("heading", { level: 3, name: "custom-future-section" })).toBeInTheDocument();
   }, 15000);
+
+  it("exposes built-in contract audio tracks in Admin Assets, Opening Soundtrack, and Native Settings", async () => {
+    mockStudioApi.contract.mockResolvedValue({
+      ...SAMPLE_CONTRACT,
+      assets: [
+        ...SAMPLE_CONTRACT.assets,
+        {
+          name: "Soriya (Eta Civil) — All3rgy & Jenna Norodom",
+          nameKm: "សូរិយា (អេតាស៊ីវិល) — All3rgy & Jenna Norodom",
+          kind: "audio",
+          category: "music",
+          collection: "Khmer Wedding Songs",
+          collectionKm: "បទចម្រៀងអាពាហ៍ពិពាហ៍ខ្មែរ",
+          url: "/music/soriya-all3rgy-jenna-norodom.mp3",
+          author: "All3rgy & Jenna Norodom",
+          duration: "6:41",
+          bytes: 6515972,
+        },
+      ],
+    });
+
+    render(
+      <AdminLanguageProvider>
+        <MemoryRouter initialEntries={["/templates/4"]}>
+          <Routes>
+            <Route path="/templates/:templateId" element={<AdminTemplateEditPage />} />
+          </Routes>
+        </MemoryRouter>
+      </AdminLanguageProvider>
+    );
+
+    expect(await screen.findByDisplayValue("Khmer Celestial")).toBeInTheDocument();
+
+    // Assets panel lists built-in audio track with duration and Audio filter
+    fireEvent.click(screen.getByRole("button", { name: "Assets" }));
+    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "audio" } });
+    expect(screen.getByText("Soriya (Eta Civil) — All3rgy & Jenna Norodom")).toBeInTheDocument();
+    expect(screen.getByText(/6:41/)).toBeInTheDocument();
+
+    // Motion panel lists built-in audio track in Opening soundtrack select and shows audio preview on select
+    fireEvent.click(screen.getByRole("button", { name: /02\s*Opening Animation/i }));
+    fireEvent.click(screen.getByLabelText("Opening sequence"));
+    const soundtrackSelect = screen.getByLabelText("Opening soundtrack");
+    fireEvent.change(soundtrackSelect, { target: { value: "/music/soriya-all3rgy-jenna-norodom.mp3" } });
+    expect(soundtrackSelect).toHaveValue("/music/soriya-all3rgy-jenna-norodom.mp3");
+    const audioEl = document.querySelector("audio");
+    expect(audioEl).not.toBeNull();
+    expect(audioEl.getAttribute("src")).toContain("/music/soriya-all3rgy-jenna-norodom.mp3");
+  }, 15000);
 });

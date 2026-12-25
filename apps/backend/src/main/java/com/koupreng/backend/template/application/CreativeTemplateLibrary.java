@@ -2,6 +2,7 @@ package com.koupreng.backend.template.application;
 
 import com.koupreng.backend.media.application.port.StorageService;
 import com.koupreng.backend.media.domain.MediaType;
+import com.koupreng.backend.music.infrastructure.persistence.MusicTrackRepository;
 import com.koupreng.backend.shared.exception.ApiException;
 import com.koupreng.backend.shared.security.FileUploadValidator;
 import com.koupreng.backend.template.api.dto.CreativeTemplateModels.*;
@@ -9,8 +10,8 @@ import com.koupreng.backend.template.domain.CreativeTemplateAsset;
 import com.koupreng.backend.template.domain.CreativeTemplatePreset;
 import com.koupreng.backend.template.infrastructure.persistence.CreativeTemplateAssetRepository;
 import com.koupreng.backend.template.infrastructure.persistence.CreativeTemplatePresetRepository;
-import lombok.RequiredArgsConstructor;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,7 +26,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
-@RequiredArgsConstructor
 public class CreativeTemplateLibrary {
     private static final Pattern SAFE_TEMPLATE_COVER =
             Pattern.compile("^/templates/[a-z0-9]+(?:-[a-z0-9]+)*/[a-z0-9][a-z0-9._-]*\\.(webp|png|jpg|jpeg|svg)\\z");
@@ -35,6 +35,31 @@ public class CreativeTemplateLibrary {
     private final CreativeTemplatePresetRepository presets;
     private final FileUploadValidator uploads;
     private final StorageService storage;
+    private final MusicTrackRepository musicTracks;
+
+    @Autowired
+    public CreativeTemplateLibrary(
+            CreativeTemplateAssetRepository assets,
+            CreativeTemplatePresetRepository presets,
+            FileUploadValidator uploads,
+            StorageService storage,
+            @Autowired(required = false) MusicTrackRepository musicTracks
+    ) {
+        this.assets = assets;
+        this.presets = presets;
+        this.uploads = uploads;
+        this.storage = storage;
+        this.musicTracks = musicTracks;
+    }
+
+    public CreativeTemplateLibrary(
+            CreativeTemplateAssetRepository assets,
+            CreativeTemplatePresetRepository presets,
+            FileUploadValidator uploads,
+            StorageService storage
+    ) {
+        this(assets, presets, uploads, storage, null);
+    }
 
     @Transactional(readOnly = true)
     public List<Asset> assets() {
@@ -139,7 +164,18 @@ public class CreativeTemplateLibrary {
 
     void verifyReferences(Set<Reference> references) {
         var uploaded = references.stream()
-                .filter(ref -> !"image".equals(ref.kind()) || !CreativeTemplateContract.isBuiltInImage(ref.url()))
+                .filter(ref -> {
+                    if ("image".equals(ref.kind()) && CreativeTemplateContract.isBuiltInImage(ref.url())) {
+                        return false;
+                    }
+                    if ("audio".equals(ref.kind())) {
+                        if (musicTracks != null) {
+                            return !musicTracks.existsByFileUrl(ref.url());
+                        }
+                        return !CreativeTemplateContract.isBuiltInAudio(ref.url());
+                    }
+                    return true;
+                })
                 .collect(Collectors.toSet());
         if (uploaded.isEmpty()) return;
         var urls = uploaded.stream().map(Reference::url).collect(Collectors.toSet());

@@ -241,4 +241,41 @@ class CreativeTemplateContractTests {
                     .isInstanceOf(ApiException.class);
         }
     }
+
+    @Test
+    void registersNineBuiltInAudioTracksAndEnforcesAssetKindSeparation() {
+        var songs = java.util.List.of(
+                "/music/rien-chob-all3rgy-chan-sreykhouch.mp3",
+                "/music/soriya-all3rgy-jenna-norodom.mp3",
+                "/music/2000s-all3rgy-songha-khat-sokhim.mp3",
+                "/music/phchoab-nisai-olica-kz.mp3",
+                "/music/stay-with-me-thol-sophiti.mp3",
+                "/music/koun-kromom-bong-ny-ratana.mp3",
+                "/music/kou-krong-chen.mp3",
+                "/music/thngai-dael-pouk-yeung-rong-cham-thol-sophiti.mp3",
+                "/music/apsara-ler-dei-thol-sophiti.mp3"
+        );
+        for (String url : songs) {
+            assertThat(CreativeTemplateContract.isBuiltInAudio(url)).isTrue();
+            assertThat(CreativeTemplateContract.isBuiltInAsset("audio", url)).isTrue();
+            assertThat(CreativeTemplateContract.isBuiltInImage(url)).isFalse();
+        }
+
+        var validAudioDoc = CreativeTemplateContract.read("""
+                {"schemaVersion":1,"rendererMode":"creative","theme":{},
+                 "opening":{"enabled":true,"style":"envelope","audioUrl":"/music/soriya-all3rgy-jenna-norodom.mp3","audioOnOpen":true},
+                 "components":[
+                   {"id":"song1","type":"AUDIO","props":{"asset":"/music/apsara-ler-dei-thol-sophiti.mp3","alt":"Apsara Ler Dei"}}
+                 ]}
+                """);
+        CreativeTemplateContract.validate(validAudioDoc, true, CreativeTemplateContract::isBuiltInAsset);
+
+        var wrongKindDoc = CreativeTemplateContract.read("""
+                {"schemaVersion":1,"rendererMode":"creative","theme":{},"components":[
+                  {"id":"badImg","type":"CUSTOM_IMAGE","props":{"alt":"Wrong kind","asset":"/music/kou-krong-chen.mp3"}}
+                ]}
+                """);
+        assertThatThrownBy(() -> CreativeTemplateContract.validate(wrongKindDoc, true, CreativeTemplateContract::isBuiltInAsset))
+                .isInstanceOf(ApiException.class);
+    }
 }

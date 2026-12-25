@@ -2109,6 +2109,7 @@ export default function InvitationForm({ invitation }) {
                 <Suspense fallback={null}>
                   <SpotifyMusicPicker
                       value={form.musicTrackId || (flowConfig.botanicalMusic ? BOTANICAL_MUSIC_TRACK_ID : flowConfig.palaceMusic ? PALACE_MUSIC_TRACK_ID : "waiting-day")}
+                      musicUrl={form.musicUrl}
                       onChange={(trackId, trackUrl) => {
                           update("musicTrackId", trackId);
                           update("musicUrl", trackUrl || "");

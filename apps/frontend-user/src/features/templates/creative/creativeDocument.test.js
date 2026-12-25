@@ -112,4 +112,24 @@ describe("Creative Studio runtime contract", () => {
     expect(readCreativeDocument({ ...multiStage, opening: { ...multiStage.opening, coverExit: "invalid" } })).toBeNull();
     expect(readCreativeDocument({ ...multiStage, components: [{ id: "bad", type: "MAP", stage: "opening", props: {} }] })).toBeNull();
   });
+
+  it("accepts built-in music assets in audio fields and rejects cross-kind usage", () => {
+    const audioDoc = {
+      ...document,
+      opening: { enabled: true, style: "envelope", audioUrl: "/music/soriya-all3rgy-jenna-norodom.mp3", audioOnOpen: true },
+      components: [
+        ...document.components,
+        { id: "song1", type: "AUDIO", props: { asset: "/music/apsara-ler-dei-thol-sophiti.mp3", alt: "Apsara Ler Dei" } },
+      ],
+    };
+    expect(readCreativeDocument(audioDoc)).toMatchObject({ opening: audioDoc.opening });
+    expect(readCreativeDocument({
+      ...document,
+      components: [{ id: "badImg", type: "CUSTOM_IMAGE", props: { asset: "/music/kou-krong-chen.mp3", alt: "Audio as image" } }],
+    })).toBeNull();
+    expect(readCreativeDocument({
+      ...document,
+      components: [{ id: "badAudio", type: "AUDIO", props: { asset: "/creative-assets/essential-cover.webp" } }],
+    })).toBeNull();
+  });
 });

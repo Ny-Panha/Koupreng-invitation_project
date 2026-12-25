@@ -882,13 +882,15 @@ export default function TemplateExperience(props) {
     const resolution = useMemo(() => resolveTemplateRenderer(source, variant), [source, variant]);
     const native = props.nativeDraft || resolution.native;
     const { nativeRenderer: nativeCode, nativeVisibility } = native || {};
+    const nativeAudio = safeIntroMedia(native?.opening?.audioUrl || "");
     const tpl = useMemo(() => nativeCode ? {
         ...TEMPLATES.find(item => item.code === nativeCode || item.id === nativeCode),
         ...source,
+        ...(nativeAudio && !source?.hostContent && !props.isHostedInvitation ? { music: { url: nativeAudio }, musicUrl: nativeAudio } : {}),
         id: nativeCode, code: nativeCode, slug: nativeCode, templateCode: nativeCode,
         creativeVersionId: undefined, creativeDocument: undefined,
         nativeVisibility,
-    } : source, [nativeCode, nativeVisibility, source]);
+    } : source, [nativeAudio, nativeCode, nativeVisibility, props.isHostedInvitation, source]);
     const channel = useMemo(() => props.previewChannel ?? readEmbeddedPreviewChannel(), [props.previewChannel]);
     const [previewContent, setPreviewContent] = useState(null);
     useEffect(() => {

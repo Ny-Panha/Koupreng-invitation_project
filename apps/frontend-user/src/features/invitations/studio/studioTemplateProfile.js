@@ -28,16 +28,14 @@ export function getStudioTemplateProfile(template, { eventType = 'WEDDING', lang
     const features = { cover: types.has("HERO_COVER") || types.has("ORNATE_COVER") || types.has("CUSTOM_IMAGE"), schedule: types.has("SCHEDULE"),
       venue: types.has("MAP"), gallery: types.has("GALLERY"), khqr: types.has("BANK_QR"), countdown: types.has("COUNTDOWN"),
       family: eventType === "WEDDING" && types.has("FAMILY"), story: types.has("STORY"), dressCode: types.has("DRESS_CODE"),
-      wishes: true, memories: true, menu: true, closing: true };
+      wishes: true, memories: true, menu: true, closing: true, music: true };
     const botanicalMusic = resolution.creative.opening?.style === "botanical-cinematic" &&
       components.some(node => node.type === "ORNATE_COVER" && node.props.scalloped);
     const palace = resolution.creative.opening?.style === "palace-editorial";
     const matcha = isMatchaPresentation(resolution.creative);
     const olive = isOlivePresentation(resolution.creative);
     const palaceMusic = palace && components.some(node => node.type === "PALACE_STAGE" && node.props.musicEnabled !== false);
-    if (botanicalMusic || palaceMusic) features.music = true;
     if (matcha || olive) {
-      if (matcha) features.music = true;
       features.monogram = true;
       features.invitation = true;
       features.sectionOrdering = true;
@@ -119,7 +117,7 @@ export function studioEnabledSections(form, profile) {
     wishes: authored.wishes !== false,
     memories: authored.memories !== false,
     closing: true,
-    music: supports('music') && form.musicTrackId !== 'none' && Boolean(form.musicUrl || profile.botanicalMusic || profile.palaceMusic),
+    music: supports('music') && form.musicTrackId !== 'none' && Boolean(form.musicUrl || profile.botanicalMusic || profile.palaceMusic || profile.creativeDocument?.opening?.audioUrl),
   };
 }
 

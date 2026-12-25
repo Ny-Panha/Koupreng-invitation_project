@@ -12,37 +12,45 @@ import {
 } from "lucide-react";
 import { useClickOutside } from "../../../shared/hooks/useClickOutside";
 import { MUSIC_TRACKS } from "../../../shared/data/musicTracks";
+import { musicCatalogService } from "../../../shared/api/musicCatalogApi";
 import "./SpotifyMusicPicker.css";
 
-const TRACK_METADATA = {
-    "noly-wedding": {
-        artist: "Noly Record",
-        sub: "Wedding Song • 3:34",
-        coverClass: "cover-2",
-        icon: Music2,
-    },
-    "waiting-day": {
-        artist: "VannDa",
-        sub: "មនោសញ្ចេតនាពិធីការ • 4:48",
-        coverClass: "cover-1",
-        icon: Music2,
-    },
-    "instrumental-wedding": {
-        artist: "VioSounds Cover",
-        sub: "ភ្លេងវីយូឡុងកក់ក្ដៅ • 3:25",
-        coverClass: "cover-2",
-        icon: Music2,
-    },
-    "none": {
-        artist: "បិទសំឡេង",
-        sub: "គ្មានតន្ត្រី Background",
-        coverClass: "cover-none",
-        icon: VolumeX,
-    },
-};
+function findTrackByUrl(tracks, url) {
+    if (!url || typeof url !== "string") return null;
+    const normalized = url.trim();
+    if (!normalized) return null;
+    return tracks.find((t) => {
+        if (!t.url) return false;
+        if (t.url === normalized) return true;
+        try {
+            return decodeURI(t.url) === decodeURI(normalized);
+        } catch {
+            return false;
+        }
+    }) || null;
+}
 
-export function SpotifyMusicPicker({ value, onChange }) {
+function getTrackMeta(track) {
+    if (track.id === "none") {
+        return {
+            artist: track.artist || "បិទសំឡេង",
+            sub: track.description || "គ្មានតន្ត្រី Background",
+            coverClass: track.coverClass || "cover-none",
+            icon: VolumeX,
+        };
+    }
+    const subParts = [track.description, track.duration].filter(Boolean);
+    return {
+        artist: track.artist || "Koupreng",
+        sub: subParts.join(" • ") || "បទចម្រៀងពិធីការ",
+        coverClass: track.coverClass || "cover-1",
+        icon: Music2,
+    };
+}
+
+export function SpotifyMusicPicker({ value, musicUrl, onChange }) {
   const uiCopy = useUiCopy();
+    const [tracks, setTracks] = useState(() => musicCatalogService.peek() || MUSIC_TRACKS);
     const [isOpen, setIsOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
     const [previewTrackId, setPreviewTrackId] = useState(null);
@@ -57,16 +65,59 @@ export function SpotifyMusicPicker({ value, onChange }) {
         setSearchQuery("");
     });
 
-    const selectedTrack = MUSIC_TRACKS.find((t) => t.id === value) || MUSIC_TRACKS[0];
-    const selectedMeta = TRACK_METADATA[selectedTrack.id] || TRACK_METADATA["waiting-day"];
+    useEffect(() => {
+        let active = true;
+        const load = (force = false) => {
+            musicCatalogService
+                .list({ force })
+                .then((liveTracks) => {
+                    if (active && Array.isArray(liveTracks) && liveTracks.length > 0) {
+                        setTracks(liveTracks);
+                    }
+                })
+                .catch(() => {
+                    // Keep fallback tracks when backend is offline or in isolated unit tests.
+                });
+        };
+        load(false);
+        const unsubscribe = musicCatalogService.subscribe(() => load(true));
+        return () => {
+            active = false;
+            unsubscribe();
+        };
+    }, []);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        let active = true;
+        musicCatalogService
+            .list({ force: true })
+            .then((liveTracks) => {
+                if (active && Array.isArray(liveTracks) && liveTracks.length > 0) {
+                    setTracks(liveTracks);
+                }
+            })
+            .catch(() => {});
+        return () => {
+            active = false;
+        };
+    }, [isOpen]);
+
+    const selectedTrack =
+        tracks.find((t) => t.id === value) ||
+        findTrackByUrl(tracks, musicUrl) ||
+        tracks[0] ||
+        MUSIC_TRACKS[0];
+    const selectedMeta = getTrackMeta(selectedTrack);
     const SelectedIcon = selectedMeta.icon;
 
-    const filteredTracks = MUSIC_TRACKS.filter((track) => {
+    const filteredTracks = tracks.filter((track) => {
         if (!searchQuery.trim()) return true;
         const q = searchQuery.toLowerCase();
-        const meta = TRACK_METADATA[track.id] || {};
+        const meta = getTrackMeta(track);
         return (
             track.name.toLowerCase().includes(q) ||
+            (track.nameEn && track.nameEn.toLowerCase().includes(q)) ||
             (meta.artist && meta.artist.toLowerCase().includes(q)) ||
             (meta.sub && meta.sub.toLowerCase().includes(q))
         );
@@ -124,7 +175,7 @@ export function SpotifyMusicPicker({ value, onChange }) {
     };
 
     const isSelectedPlaying = (previewTrackId === selectedTrack.id || (previewTrackId === null && selectedTrack.url)) && isPlaying;
-    const activePreviewTrack = MUSIC_TRACKS.find((t) => t.id === previewTrackId);
+    const activePreviewTrack = tracks.find((t) => t.id === previewTrackId);
 
     return (
         <div ref={containerRef} className="spotify-picker-container">
@@ -230,9 +281,9 @@ export function SpotifyMusicPicker({ value, onChange }) {
                             </div>
                         ) : (
                             filteredTracks.map((track) => {
-                                const isSelected = value === track.id;
+                                const isSelected = selectedTrack.id === track.id;
                                 const isCurrentPreview = previewTrackId === track.id && isPlaying;
-                                const meta = TRACK_METADATA[track.id] || TRACK_METADATA["waiting-day"];
+                                const meta = getTrackMeta(track);
                                 const CoverIcon = meta.icon;
 
                         return (

@@ -2,11 +2,48 @@
   "schemaVersion": 1,
   "rendererMode": "creative",
   "nativeRenderers": {
-    "khmer-celestial": ["countdown", "schedule", "map", "gallery", "gift", "story"],
-    "khmer-floral-gold": ["countdown", "schedule", "map", "gallery", "gift", "story"],
-    "royal-garden-cinematic": ["countdown", "schedule", "map", "gallery", "gift", "wishes"],
-    "angkor-sunrise-3d": ["countdown", "schedule", "map", "gallery", "gift", "story", "wishes"],
-    "khmer-grand-hall-3d": ["countdown", "schedule", "map", "gallery", "gift", "story", "wishes"]
+    "khmer-celestial": [
+      "countdown",
+      "schedule",
+      "map",
+      "gallery",
+      "gift",
+      "story"
+    ],
+    "khmer-floral-gold": [
+      "countdown",
+      "schedule",
+      "map",
+      "gallery",
+      "gift",
+      "story"
+    ],
+    "royal-garden-cinematic": [
+      "countdown",
+      "schedule",
+      "map",
+      "gallery",
+      "gift",
+      "wishes"
+    ],
+    "angkor-sunrise-3d": [
+      "countdown",
+      "schedule",
+      "map",
+      "gallery",
+      "gift",
+      "story",
+      "wishes"
+    ],
+    "khmer-grand-hall-3d": [
+      "countdown",
+      "schedule",
+      "map",
+      "gallery",
+      "gift",
+      "story",
+      "wishes"
+    ]
   },
   "openingStyles": [
     "envelope",
@@ -65,7 +102,10 @@
     },
     {
       "id": "angkor-matcha-silk",
-      "names": ["Angkor Matcha Silk", "ស្បៃមាសអង្គរ"],
+      "names": [
+        "Angkor Matcha Silk",
+        "ស្បៃមាសអង្គរ"
+      ],
       "event": "WEDDING",
       "category": "LUXURY",
       "direction": "KoupReng Signature Originals",
@@ -77,7 +117,10 @@
     },
     {
       "id": "",
-      "names": ["Blank canvas", "ផ្ទាំងទទេ"],
+      "names": [
+        "Blank canvas",
+        "ផ្ទាំងទទេ"
+      ],
       "event": "WEDDING",
       "category": "MODERN",
       "direction": "Modern",
@@ -89,7 +132,10 @@
     },
     {
       "id": "botanical-heritage",
-      "names": ["Royal Botanical Heritage", "រុក្ខជាតិមរតករាជវង្ស"],
+      "names": [
+        "Royal Botanical Heritage",
+        "រុក្ខជាតិមរតករាជវង្ស"
+      ],
       "event": "WEDDING",
       "category": "FLORAL",
       "direction": "Botanical",
@@ -102,7 +148,10 @@
     },
     {
       "id": "essential",
-      "names": ["Essential Celebration", "ពិធីអបអរសាមញ្ញ"],
+      "names": [
+        "Essential Celebration",
+        "ពិធីអបអរសាមញ្ញ"
+      ],
       "event": "OTHER",
       "category": "MINIMALIST",
       "direction": "Essential",
@@ -114,7 +163,10 @@
     },
     {
       "id": "royal",
-      "names": ["Khmer Royal Botanical", "រុក្ខជាតិរាជវង្សខ្មែរ"],
+      "names": [
+        "Khmer Royal Botanical",
+        "រុក្ខជាតិរាជវង្សខ្មែរ"
+      ],
       "event": "WEDDING",
       "category": "FLORAL",
       "direction": "Botanical",
@@ -126,7 +178,10 @@
     },
     {
       "id": "birthday",
-      "names": ["Modern Birthday", "ខួបកំណើតទំនើប"],
+      "names": [
+        "Modern Birthday",
+        "ខួបកំណើតទំនើប"
+      ],
       "event": "BIRTHDAY",
       "category": "MODERN",
       "direction": "Celebration",
@@ -138,7 +193,10 @@
     },
     {
       "id": "editorial",
-      "names": ["Silk & Ink Editorial", "សូត្រ និងទឹកខ្មៅ"],
+      "names": [
+        "Silk & Ink Editorial",
+        "សូត្រ និងទឹកខ្មៅ"
+      ],
       "event": "WEDDING",
       "category": "LUXURY",
       "direction": "Editorial",
@@ -150,7 +208,10 @@
     },
     {
       "id": "pink-palace-editorial",
-      "names": ["Pink Palace Editorial", "វិមានពណ៌ផ្កាឈូក"],
+      "names": [
+        "Pink Palace Editorial",
+        "វិមានពណ៌ផ្កាឈូក"
+      ],
       "event": "WEDDING",
       "category": "LUXURY",
       "direction": "Palace editorial",
@@ -3766,6 +3827,150 @@
       "height": 1280,
       "alpha": false,
       "bytes": 93282
+    },
+    {
+      "name": "Rien Chob (Love's Certificate) — All3rgy & Chan Sreykhouch",
+      "nameKm": "រៀនចប់ (Love's Certificate) — All3rgy & Chan Sreykhouch",
+      "kind": "audio",
+      "category": "music",
+      "collection": "Khmer Wedding Songs",
+      "collectionKm": "បទចម្រៀងអាពាហ៍ពិពាហ៍ខ្មែរ",
+      "url": "/music/rien-chob-all3rgy-chan-sreykhouch.mp3",
+      "author": "All3rgy & Chan Sreykhouch",
+      "source": "Koupreng Built-in Music Library",
+      "license": "Koupreng built-in music library track",
+      "commercialUse": true,
+      "redistribution": true,
+      "bytes": 3802628,
+      "duration": "3:47"
+    },
+    {
+      "name": "Soriya (Eta Civil) — All3rgy & Jenna Norodom",
+      "nameKm": "សូរិយា (អេតាស៊ីវិល) — All3rgy & Jenna Norodom",
+      "kind": "audio",
+      "category": "music",
+      "collection": "Khmer Wedding Songs",
+      "collectionKm": "បទចម្រៀងអាពាហ៍ពិពាហ៍ខ្មែរ",
+      "url": "/music/soriya-all3rgy-jenna-norodom.mp3",
+      "author": "All3rgy & Jenna Norodom",
+      "source": "Koupreng Built-in Music Library",
+      "license": "Koupreng built-in music library track",
+      "commercialUse": true,
+      "redistribution": true,
+      "bytes": 6515972,
+      "duration": "6:41"
+    },
+    {
+      "name": "2000s — All3rgy ft. Songha & Khat Sokhim",
+      "nameKm": "2000s — All3rgy ft. Songha & Khat Sokhim",
+      "kind": "audio",
+      "category": "music",
+      "collection": "Khmer Wedding Songs",
+      "collectionKm": "បទចម្រៀងអាពាហ៍ពិពាហ៍ខ្មែរ",
+      "url": "/music/2000s-all3rgy-songha-khat-sokhim.mp3",
+      "author": "All3rgy ft. Songha & Khat Sokhim",
+      "source": "Koupreng Built-in Music Library",
+      "license": "Koupreng built-in music library track",
+      "commercialUse": true,
+      "redistribution": true,
+      "bytes": 3772244,
+      "duration": "3:58"
+    },
+    {
+      "name": "Phchoab Nisai (NISAI) — OLICA ft. KZ",
+      "nameKm": "ភ្ជាប់និស្ស័យ (NISAI) — OLICA ft. KZ",
+      "kind": "audio",
+      "category": "music",
+      "collection": "Khmer Wedding Songs",
+      "collectionKm": "បទចម្រៀងអាពាហ៍ពិពាហ៍ខ្មែរ",
+      "url": "/music/phchoab-nisai-olica-kz.mp3",
+      "author": "OLICA ft. KZ (Long & Chan)",
+      "source": "Koupreng Built-in Music Library",
+      "license": "Koupreng built-in music library track",
+      "commercialUse": true,
+      "redistribution": true,
+      "bytes": 4362380,
+      "duration": "4:25"
+    },
+    {
+      "name": "Stay With Me — Thol Sophiti",
+      "nameKm": "Stay With Me — ថុល សុភិទិ",
+      "kind": "audio",
+      "category": "music",
+      "collection": "Khmer Wedding Songs",
+      "collectionKm": "បទចម្រៀងអាពាហ៍ពិពាហ៍ខ្មែរ",
+      "url": "/music/stay-with-me-thol-sophiti.mp3",
+      "author": "Thol Sophiti",
+      "source": "Koupreng Built-in Music Library",
+      "license": "Koupreng built-in music library track",
+      "commercialUse": true,
+      "redistribution": true,
+      "bytes": 4073996,
+      "duration": "3:58"
+    },
+    {
+      "name": "Koun Kromom Bong — Ny Ratana",
+      "nameKm": "កូនក្រមុំបងគ្រាន់តែជាមនុស្សស្រីធម្មតា — នី រតនា",
+      "kind": "audio",
+      "category": "music",
+      "collection": "Khmer Wedding Songs",
+      "collectionKm": "បទចម្រៀងអាពាហ៍ពិពាហ៍ខ្មែរ",
+      "url": "/music/koun-kromom-bong-ny-ratana.mp3",
+      "author": "Ny Ratana",
+      "source": "Koupreng Built-in Music Library",
+      "license": "Koupreng built-in music library track",
+      "commercialUse": true,
+      "redistribution": true,
+      "bytes": 4599092,
+      "duration": "4:49"
+    },
+    {
+      "name": "Kou Krong — CHEN",
+      "nameKm": "គូគ្រង — CHEN",
+      "kind": "audio",
+      "category": "music",
+      "collection": "Khmer Wedding Songs",
+      "collectionKm": "បទចម្រៀងអាពាហ៍ពិពាហ៍ខ្មែរ",
+      "url": "/music/kou-krong-chen.mp3",
+      "author": "CHEN",
+      "source": "Koupreng Built-in Music Library",
+      "license": "Koupreng built-in music library track",
+      "commercialUse": true,
+      "redistribution": true,
+      "bytes": 6192764,
+      "duration": "6:40"
+    },
+    {
+      "name": "Thngai Dael Pouk Yeung Rong Cham — Thol Sophiti",
+      "nameKm": "ថ្ងៃដែលពួកយើងរង់ចាំ — ថុល សុភិទិ",
+      "kind": "audio",
+      "category": "music",
+      "collection": "Khmer Wedding Songs",
+      "collectionKm": "បទចម្រៀងអាពាហ៍ពិពាហ៍ខ្មែរ",
+      "url": "/music/thngai-dael-pouk-yeung-rong-cham-thol-sophiti.mp3",
+      "author": "Thol Sophiti",
+      "source": "Koupreng Built-in Music Library",
+      "license": "Koupreng built-in music library track",
+      "commercialUse": true,
+      "redistribution": true,
+      "bytes": 2869868,
+      "duration": "3:05"
+    },
+    {
+      "name": "Apsara Ler Dei — Thol Sophiti",
+      "nameKm": "អប្សរលើដី — ថុល សុភិទិ",
+      "kind": "audio",
+      "category": "music",
+      "collection": "Khmer Wedding Songs",
+      "collectionKm": "បទចម្រៀងអាពាហ៍ពិពាហ៍ខ្មែរ",
+      "url": "/music/apsara-ler-dei-thol-sophiti.mp3",
+      "author": "Thol Sophiti",
+      "source": "Koupreng Built-in Music Library",
+      "license": "Koupreng built-in music library track",
+      "commercialUse": true,
+      "redistribution": true,
+      "bytes": 4902764,
+      "duration": "4:51"
     }
   ],
   "limits": {
@@ -3778,17 +3983,68 @@
       "id": "PALACE_STAGE",
       "version": 1,
       "category": "Layout",
-      "label": { "en": "Palace opening", "km": "លំដាប់បើកទ្វារវិមាន" },
+      "label": {
+        "en": "Palace opening",
+        "km": "លំដាប់បើកទ្វារវិមាន"
+      },
       "fields": {
-        "perspective": [360, 1800], "doorAngle": [0, 92], "doorTravel": [15, 100],
-        "doorStart": [8, 24], "doorEnd": [30, 48], "nameStart": [34, 55], "nameHold": [59, 79],
-        "easing": ["ease", "ease-in-out", "ease-out", "linear"],
-        "caption": "text", "captionKm": "text", "guestLabel": "text", "guestLabelKm": "text",
-        "englishFont": "font", "khmerFont": "font",
-        "buttonArtwork": "image", "gardenEffects": "boolean", "flowerCanopy": "image",
-        "flowerLeftAccent": "image", "flowerRightAccent": "image", "flowerCorner": "image", "flowerHem": "image",
-        "musicEnabled": "boolean", "musicAsset": "audio", "musicOnOpen": "boolean",
-        "musicLoop": "boolean", "musicVolume": [0, 100], "musicTitle": "text", "musicArtist": "text"
+        "perspective": [
+          360,
+          1800
+        ],
+        "doorAngle": [
+          0,
+          92
+        ],
+        "doorTravel": [
+          15,
+          100
+        ],
+        "doorStart": [
+          8,
+          24
+        ],
+        "doorEnd": [
+          30,
+          48
+        ],
+        "nameStart": [
+          34,
+          55
+        ],
+        "nameHold": [
+          59,
+          79
+        ],
+        "easing": [
+          "ease",
+          "ease-in-out",
+          "ease-out",
+          "linear"
+        ],
+        "caption": "text",
+        "captionKm": "text",
+        "guestLabel": "text",
+        "guestLabelKm": "text",
+        "englishFont": "font",
+        "khmerFont": "font",
+        "buttonArtwork": "image",
+        "gardenEffects": "boolean",
+        "flowerCanopy": "image",
+        "flowerLeftAccent": "image",
+        "flowerRightAccent": "image",
+        "flowerCorner": "image",
+        "flowerHem": "image",
+        "musicEnabled": "boolean",
+        "musicAsset": "audio",
+        "musicOnOpen": "boolean",
+        "musicLoop": "boolean",
+        "musicVolume": [
+          0,
+          100
+        ],
+        "musicTitle": "text",
+        "musicArtist": "text"
       },
       "children": true
     },
@@ -3796,24 +4052,89 @@
       "id": "PALACE_LAYER",
       "version": 1,
       "category": "Decorative",
-      "label": { "en": "Palace artwork layer", "km": "ស្រទាប់សិល្បៈវិមាន" },
+      "label": {
+        "en": "Palace artwork layer",
+        "km": "ស្រទាប់សិល្បៈវិមាន"
+      },
       "fields": {
-        "slot": ["paper", "door-left", "door-right", "arch", "cornice", "column-left", "column-right", "crest", "flowers-left", "flowers-right", "plaque"],
-        "asset": "image", "offsetX": [-50, 50], "offsetY": [-50, 50], "rotation": [-30, 30]
+        "slot": [
+          "paper",
+          "door-left",
+          "door-right",
+          "arch",
+          "cornice",
+          "column-left",
+          "column-right",
+          "crest",
+          "flowers-left",
+          "flowers-right",
+          "plaque"
+        ],
+        "asset": "image",
+        "offsetX": [
+          -50,
+          50
+        ],
+        "offsetY": [
+          -50,
+          50
+        ],
+        "rotation": [
+          -30,
+          30
+        ]
       }
     },
     {
       "id": "PALACE_MONOGRAM",
       "version": 1,
       "category": "Decorative",
-      "label": { "en": "Palace monogram", "km": "អក្សរកាត់វិមាន" },
+      "label": {
+        "en": "Palace monogram",
+        "km": "អក្សរកាត់វិមាន"
+      },
       "fields": {
-        "firstInitial": "text", "firstInitialKm": "text", "secondInitial": "text", "secondInitialKm": "text",
-        "firstName": "text", "firstNameKm": "text", "secondName": "text", "secondNameKm": "text",
-        "englishFont": "font", "khmerFont": "font", "asset": "image",
-        "layout": ["intertwined", "side-by-side", "stacked"], "flourish": ["laurel", "ribbon", "none"],
-        "firstRotation": [-30, 30], "secondRotation": [-30, 30], "secondOffset": [-20, 35],
-        "firstScale": [55, 145], "secondScale": [55, 145]
+        "firstInitial": "text",
+        "firstInitialKm": "text",
+        "secondInitial": "text",
+        "secondInitialKm": "text",
+        "firstName": "text",
+        "firstNameKm": "text",
+        "secondName": "text",
+        "secondNameKm": "text",
+        "englishFont": "font",
+        "khmerFont": "font",
+        "asset": "image",
+        "layout": [
+          "intertwined",
+          "side-by-side",
+          "stacked"
+        ],
+        "flourish": [
+          "laurel",
+          "ribbon",
+          "none"
+        ],
+        "firstRotation": [
+          -30,
+          30
+        ],
+        "secondRotation": [
+          -30,
+          30
+        ],
+        "secondOffset": [
+          -20,
+          35
+        ],
+        "firstScale": [
+          55,
+          145
+        ],
+        "secondScale": [
+          55,
+          145
+        ]
       }
     },
     {

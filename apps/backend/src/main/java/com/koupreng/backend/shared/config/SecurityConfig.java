@@ -234,6 +234,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/i18n/messages").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/contact").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/public/packages").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/public/music").permitAll()
                         .requestMatchers("/api/v1/public/invitations/**").permitAll()
                         .requestMatchers("/api/v1/public/welcome/**").permitAll()
                         .requestMatchers("/api/v1/public/photographer/**").permitAll()

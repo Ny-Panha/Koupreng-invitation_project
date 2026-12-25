@@ -568,7 +568,7 @@ function StandardCreativeInvitation({ document, content: supplied = {}, premium 
   const palaceSound = palace && palaceStage?.props.musicEnabled !== false;
   const documentOpeningAudio = safeCreativeAsset(document.opening?.audioUrl);
   const defaultMusic = reference ? BOTANICAL_MUSIC_URL : documentOpeningAudio || (palaceSound ? palaceStage?.props.musicAsset || PALACE_MUSIC_URL : matcha ? localMatchaWedding?.common?.musicUrl : "");
-  const musicSource = (defaultMusic || matcha && configuredMusic) && !editor && forceOpen !== true && !musicDisabled
+  const musicSource = (defaultMusic || configuredMusic) && !editor && forceOpen !== true && !musicDisabled
     ? safeIntroMedia(configuredMusic) || safeIntroMedia(defaultMusic) : "";
   const palaceTrack = palace && musicSource ? MUSIC_TRACKS.find(track => safeIntroMedia(track.url) === musicSource) : undefined;
   const [audioRef, music] = useTemplateMusicController(musicSource, palaceSound ? (palaceStage?.props.musicVolume ?? 45) / 100 : undefined);
@@ -953,7 +953,7 @@ function StandardCreativeInvitation({ document, content: supplied = {}, premium 
         : !!nav?.length && (botanical ? <BotanicalNavigation copy={copy} paused={paused}
         togglePause={reference ? () => setPaused(value => !value) : undefined} canPause={overrides.motion !== false} music={music}>{links}</BotanicalNavigation>
         : <nav className="ci-nav" aria-label={copy("Invitation sections", "ផ្នែកសំបុត្រអញ្ជើញ")}>{links}</nav>))}
-      {!palace && !matcha && !nav?.length && music.hasMusic && <div className="ci-botanical-controls"><BotanicalMusicButton copy={copy} music={music} /></div>}
+      {!palace && !matcha && !(botanical && nav?.length) && !editor && music.hasMusic && <div className="ci-botanical-controls"><BotanicalMusicButton copy={copy} music={music} /></div>}
     </>}
   </main>;
 }

@@ -27,6 +27,24 @@ function broadcastCatalogChange() {
   }
 }
 
+function broadcastMusicChange() {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem("koupreng.musicCatalog.version", String(Date.now()));
+  } catch {
+    // Ignore storage quota restrictions.
+  }
+  if (typeof BroadcastChannel !== "undefined") {
+    try {
+      const channel = new BroadcastChannel("koupreng-music-catalog");
+      channel.postMessage({ type: "MUSIC_CATALOG_INVALIDATED", at: Date.now() });
+      channel.close();
+    } catch {
+      // Ignore restricted contexts.
+    }
+  }
+}
+
 export const adminService = {
   users: () => api.get("/v1/admin/users").then(unwrap),
   customerDirectory: (params) => api.get("/v1/admin/customers", { params }).then(unwrap),
@@ -105,6 +123,29 @@ export const adminService = {
   analyticsDelivery: () => api.get("/v1/admin/analytics/delivery").then(unwrapApiData),
   telegramAdminConfig: () => api.get("/v1/telegram/experience/admin/config").then(unwrapApiData),
   appHealth: () => api.get("/health").then(unwrap),
+
+  musicTracks: () => api.get("/v1/admin/music").then(unwrapApiData),
+  importMusicByUrl: (payload) =>
+    api.post("/v1/admin/music/import-url", payload, { timeout: 180000 }).then(unwrapApiData).then((res) => {
+      broadcastMusicChange();
+      return res;
+    }),
+  uploadMusicTrack: (file, metadata = {}, onUploadProgress) => {
+    const form = new FormData();
+    form.append("file", file);
+    if (metadata.title) form.append("title", metadata.title);
+    if (metadata.artist) form.append("artist", metadata.artist);
+    if (metadata.description) form.append("description", metadata.description);
+    return api.post("/v1/admin/music/upload", form, { onUploadProgress, timeout: 120000 }).then(unwrapApiData).then((res) => {
+      broadcastMusicChange();
+      return res;
+    });
+  },
+  deleteMusicTrack: (id) =>
+    api.delete(`/v1/admin/music/${id}`).then(unwrapApiData).then((res) => {
+      broadcastMusicChange();
+      return res;
+    }),
 };
 
 export const adminManagementService = adminService;

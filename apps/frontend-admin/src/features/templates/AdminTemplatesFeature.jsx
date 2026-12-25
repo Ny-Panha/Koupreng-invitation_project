@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   CheckCircle2,
   Copy,
@@ -9,6 +9,8 @@ import {
   Gift,
   LayoutGrid,
   List,
+  Music,
+  Palette,
   RefreshCw,
   SlidersHorizontal,
   Star,
@@ -35,6 +37,7 @@ import {
 import { RefreshStatus } from "../../shared/ui/AdminSkeleton";
 import { userTemplateUrl } from "../../shared/config/runtime";
 import TemplateThumbnail from "./TemplateThumbnail";
+import AdminMusicLibraryPanel from "./AdminMusicLibraryPanel";
 import "./catalog-workbench.css";
 
 const hasDraft = (template) => template.status === "DRAFT" || Boolean(template.hasUnpublishedDraft);
@@ -86,6 +89,14 @@ export default function AdminTemplatesPage() {
   const en = lang === "en";
   const copy = (e, k) => (en ? e : k);
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get("tab") === "music" ? "music" : "templates";
+  const setActiveTab = (nextTab) => {
+    const next = new URLSearchParams(searchParams);
+    if (nextTab === "music") next.set("tab", "music");
+    else next.delete("tab");
+    setSearchParams(next, { replace: true });
+  };
   const { data, setData, loading, refreshing, error, reload } = useResource(adminManagementService.templates);
   const { toast, show, clear } = useToast();
 
@@ -361,12 +372,51 @@ export default function AdminTemplatesPage() {
       <AdminPageHeader
         title={t("nav.templates", copy("Invitation Templates", "គំរូធៀបអញ្ជើញ"))}
         actions={
-          <ActionButton variant="ghost" size="sm" onClick={reload}>
-            <RefreshCw size={14} aria-hidden="true" />
-            <span>{t("common.refresh", copy("Refresh", "ផ្ទុកឡើងវិញ"))}</span>
-          </ActionButton>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center rounded-[var(--ui-radius-control)] border border-[var(--ka-border-default)] bg-[var(--ka-subtle)] p-0.5" role="tablist" aria-label={copy("Catalog workspace", "ផ្ទាំងការងារគំរូ")}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "templates"}
+                onClick={() => setActiveTab("templates")}
+                className={`inline-flex items-center gap-1.5 rounded-[var(--ka-radius-xs)] px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === "templates"
+                    ? "bg-[var(--ka-surface-1)] text-[var(--ka-text)] shadow-xs"
+                    : "text-[var(--ka-text-muted)] hover:text-[var(--ka-text)]"
+                }`}
+              >
+                <Palette size={14} aria-hidden="true" />
+                <span>{copy("Templates", "គំរូធៀប")}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "music"}
+                onClick={() => setActiveTab("music")}
+                className={`inline-flex items-center gap-1.5 rounded-[var(--ka-radius-xs)] px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === "music"
+                    ? "bg-[var(--ka-surface-1)] text-[var(--ka-text)] shadow-xs"
+                    : "text-[var(--ka-text-muted)] hover:text-[var(--ka-text)]"
+                }`}
+              >
+                <Music size={14} aria-hidden="true" />
+                <span>{copy("Music Library", "បណ្ណាល័យបទចម្រៀង")}</span>
+              </button>
+            </div>
+            {activeTab === "templates" && (
+              <ActionButton variant="ghost" size="sm" onClick={reload}>
+                <RefreshCw size={14} aria-hidden="true" />
+                <span>{t("common.refresh", copy("Refresh", "ផ្ទុកឡើងវិញ"))}</span>
+              </ActionButton>
+            )}
+          </div>
         }
       />
+
+      {activeTab === "music" ? (
+        <AdminMusicLibraryPanel onNotify={show} />
+      ) : (
+        <>
 
       <div className="catalog-editing-bar">
         <button type="button" disabled={!data} aria-pressed={statusFilter === "UNPUBLISHED"}
@@ -1111,6 +1161,8 @@ export default function AdminTemplatesPage() {
         onConfirm={handleConfirmDelete}
         busy={busyId === deleteConfirm?.id}
       />
+        </>
+      )}
 
       <Toast toast={toast} onClose={clear} />
     </div>

@@ -31,7 +31,8 @@ public class ApiWebMvcConfig implements WebMvcConfigurer {
                 .addPathPatterns("/api/**")
                 .excludePathPatterns(
                         "/api/v1/invitations/*/media/**",
-                        "/api/v1/invitations/*/guests/import-file"
+                        "/api/v1/invitations/*/guests/import-file",
+                        "/api/v1/admin/music/**"
                 );
     }
 

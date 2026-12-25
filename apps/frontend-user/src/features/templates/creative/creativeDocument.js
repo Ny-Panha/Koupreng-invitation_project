@@ -8,7 +8,7 @@ const definitions = new Map(contract.types.map(definition => [definition.id, def
 const text = (value, limit) => typeof value === "string" && value.length <= limit;
 const within = (value, min, max) => typeof value === "number" && Number.isFinite(value) && value >= min && value <= max;
 const assetKinds = ["image", "video", "audio"];
-const builtInImages = new Map(contract.assets.map(asset => [asset.url, asset]));
+const builtInAssets = new Map(contract.assets.map(asset => [asset.url, { ...asset, kind: asset.kind || "image" }]));
 const options = { font: contract.fonts, binding: contract.bindings };
 const openingRules = { enabled: "boolean", style: contract.openingStyles, title: "text", titleKm: "text",
   label: "text", labelKm: "text", duration: [0, 8000], delay: [0, 4000], stagger: [0, 1000],
@@ -44,7 +44,7 @@ export function buildExperienceFlow(document) {
 }
 
 export function creativeAssetInfo(url) {
-  return builtInImages.get(url);
+  return builtInAssets.get(url);
 }
 
 export function localizedCreativeText(props, english, key = "text") {
@@ -75,7 +75,7 @@ export function isPalacePresentation(document) {
 export function safeCreativeAsset(value) {
   if (typeof value !== "string" || value.length > 1000 || /[\\\s]/.test(value)) return "";
   const url = safeIntroMedia(value);
-  return builtInImages.has(url) || /^\/uploads\/[a-z0-9/_\-.]+$/i.test(url) || /^https:\/\//i.test(url) ||
+  return builtInAssets.has(url) || /^\/uploads\/[a-z0-9/_\-.]+$/i.test(url) || /^\/music\/[a-z0-9/_\-.%]+\.(mp3|wav|ogg|m4a)$/i.test(url) || /^https:\/\//i.test(url) ||
     /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/uploads\//i.test(url) ? url : "";
 }
 
@@ -85,8 +85,14 @@ function valid(value, rule, allowDemo = false) {
   if (rule === "boolean") return typeof value === "boolean";
   if (rule === "color") return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
   if (rule === "text" || rule === "longText") return text(value, rule === "text" ? 240 : 2400);
-  return assetKinds.includes(rule) && Boolean(safeCreativeAsset(value)) && (rule === "image"
-    ? allowDemo || builtInImages.get(value)?.demoOnly !== true : !builtInImages.has(value));
+  if (!assetKinds.includes(rule) || !safeCreativeAsset(value)) return false;
+  const builtIn = builtInAssets.get(value);
+  if (builtIn) {
+    if (builtIn.kind !== rule) return false;
+    return rule !== "image" || allowDemo || builtIn.demoOnly !== true;
+  }
+  if (rule === "image" && /^\/music\//i.test(value)) return false;
+  return true;
 }
 
 const validStyle = value => record(value) && Object.entries(value)

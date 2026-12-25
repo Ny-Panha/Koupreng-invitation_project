@@ -1,7 +1,25 @@
+import { USER_APP_URL } from "../../../shared/config/runtime";
+import { resolveApiBaseUrl } from "../../../shared/api/adminHttpClient";
 import { botanicalDocument, botanicalStarter } from "./botanicalHeritage";
 import { pinkPalaceDocument, pinkPalaceStarter } from "./pinkPalace";
 import angkorMatchaSilk from "./angkorMatchaSilk.json";
 import angkorOliveRoyale from "./angkorOliveRoyale.json";
+
+export const creativeMediaUrl = url => {
+  if (typeof url !== "string" || !url) return url;
+  if (/^\/(creative-assets|templates|music)\//.test(url)) return `${USER_APP_URL}${url}`;
+  if (url.startsWith("/uploads/")) {
+    const apiBase = resolveApiBaseUrl(import.meta.env.VITE_API_URL);
+    if (/^https?:\/\//i.test(apiBase)) {
+      try {
+        return `${new URL(apiBase).origin}${url}`;
+      } catch {
+        return url;
+      }
+    }
+  }
+  return url;
+};
 
 const oliveStarter = {
   id: "angkor-olive-royale",
@@ -190,6 +208,8 @@ export const LABELS = {
   musicOnOpen: ["Play after opening", "ចាក់ពេលបើក"],
   musicLoop: ["Repeat track", "ចាក់ឡើងវិញ"],
   musicEnabled: ["Background music", "តន្ត្រីផ្ទៃខាងក្រោយ"],
+  musicAsset: ["Background music track", "បទចម្រៀងផ្ទៃខាងក្រោយ"],
+  music: ["Music", "បទចម្រៀង"],
   musicTitle: ["Track title", "ចំណងជើងបទ"],
   musicArtist: ["Artist", "សិល្បករ"],
   coverExit: ["Cover exit", "ចលនាចាកចេញគម្រប"],

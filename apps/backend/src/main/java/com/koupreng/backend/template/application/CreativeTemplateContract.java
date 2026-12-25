@@ -38,11 +38,21 @@ public final class CreativeTemplateContract {
         return JSON.convertValue(document, new TypeReference<Map<String, Object>>() { });
     }
 
-    static boolean isBuiltInImage(String url) {
+    static boolean isBuiltInAsset(String kind, String url) {
+        if (kind == null || url == null) return false;
         for (JsonNode asset : CONTRACT.path("assets")) {
-            if (asset.path("url").asText().equals(url)) return true;
+            String assetKind = asset.path("kind").asText("image");
+            if (assetKind.equals(kind) && asset.path("url").asText().equals(url)) return true;
         }
         return false;
+    }
+
+    static boolean isBuiltInImage(String url) {
+        return isBuiltInAsset("image", url);
+    }
+
+    static boolean isBuiltInAudio(String url) {
+        return isBuiltInAsset("audio", url);
     }
 
     static boolean hasNativeRenderer(String code) {

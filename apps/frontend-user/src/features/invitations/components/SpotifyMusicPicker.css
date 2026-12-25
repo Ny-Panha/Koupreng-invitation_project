@@ -161,7 +161,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    max-height: 240px;
+    max-height: 320px;
     overflow-y: auto;
     padding-right: 4px;
 }
@@ -236,6 +236,14 @@
 
 .spotify-album-art.cover-2 {
     background: linear-gradient(135deg, #d97706, #b45309, #78350f);
+}
+
+.spotify-album-art.cover-3 {
+    background: linear-gradient(135deg, #0f766e, #115e59, #134e4a);
+}
+
+.spotify-album-art.cover-4 {
+    background: linear-gradient(135deg, #6d28d9, #5b21b6, #3b0764);
 }
 
 .spotify-album-art.cover-none {

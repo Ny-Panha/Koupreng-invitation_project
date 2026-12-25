@@ -157,7 +157,7 @@ function OpeningSettings({ document, update, assets, contract, preview, scrub, s
           <option value="instant">{copy("Instant reveal", "បង្ហាញភ្លាមៗ")}</option>
           <option value="fade">{copy("Soft crossfade", "ប្តូរដោយរលូន")}</option>
         </select>
-      </label>
+      </label></>}
       <Property name="audioUrl" rule="audio" value={opening.audioUrl} change={value => set("audioUrl", value)} copy={copy}
         options={{ audio: assets.filter(asset => asset.kind === "audio") }} />
       {opening.audioUrl && (
@@ -165,7 +165,7 @@ function OpeningSettings({ document, update, assets, contract, preview, scrub, s
           onChange={event => set("audioOnOpen", event.target.checked)} />
           {copy("Start audio only when guest taps Open", "ចាក់ភ្លេងពេលភ្ញៀវចុចបើកប៉ុណ្ណោះ")}
         </label>
-      )}</>}
+      )}
       {palace ? <fieldset className="cs-property-fields">
         <legend>{copy("Palace preview timeline", "បន្ទាត់ពេលវេលាវិមាន")}</legend>
         <label>{copy("Opening position", "ទីតាំងចលនាបើក")} <output>{((seek ?? 0) / 1000).toFixed(2)} s</output>
@@ -885,6 +885,14 @@ function CreativeWorkspace({ initial, contract, assets, presets, refreshAssets, 
             {canUpgradeBotanicalDocument(doc) && <button type="button" onClick={() => update(upgradeBotanicalDocument)}>
               {copy("Apply Royal Botanical reference artwork", "អនុវត្តរូបភាពគំរូរុក្ខជាតិរាជវង្ស")}
             </button>}
+            {nativeSections && <Property name="audioUrl" rule="audio" value={doc.opening?.audioUrl}
+              change={value => update(current => {
+                const nextOpening = changedField(current.opening || {}, "audioUrl", value);
+                return Object.keys(nextOpening).length
+                  ? { ...current, opening: nextOpening }
+                  : changedField(current, "opening", undefined);
+              })}
+              copy={copy} options={{ audio: insertableAssets.filter(asset => asset.kind === "audio") }} />}
             {!nativeSections && <label className="cs-check"><input type="checkbox" checked={doc.navigation === true}
               onChange={event => { const value = event.target.checked; update(current => ({ ...current, navigation: value })); }} />
               {copy("Guest section navigation", "តំណផ្នែកសម្រាប់ភ្ញៀវ")}</label>}
@@ -1113,6 +1121,7 @@ export default function CreativeStudio({ templateId }) {
   const copy = useCallback((en, km) => lang === "en" ? en : km, [lang]);
   const [data, setData] = useState(null);
   const [assets, setAssets] = useState([]);
+  const [musicTracks, setMusicTracks] = useState(null);
   const [presets, setPresets] = useState([]);
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -1121,13 +1130,36 @@ export default function CreativeStudio({ templateId }) {
 
   useEffect(() => {
     let active = true;
-    Promise.all([studioApi.contract(), templateId ? studioApi.draft(templateId) : null, studioApi.assets(), templateId ? studioApi.presets() : []])
-      .then(([contract, initial, library, components]) => {
+    const loadMusic = typeof studioApi.music === "function"
+      ? studioApi.music().catch(() => null)
+      : Promise.resolve(null);
+    Promise.all([studioApi.contract(), templateId ? studioApi.draft(templateId) : null, studioApi.assets(), templateId ? studioApi.presets() : [], loadMusic])
+      .then(([contract, initial, library, components, tracks]) => {
         if (!active) return;
         setError(false); setData({ contract, initial }); setAssets(library); setPresets(components);
+        setMusicTracks(Array.isArray(tracks) ? tracks : null);
       })
       .catch(() => { if (active) setError(true); });
-    return () => { active = false; };
+    const refreshMusic = () => {
+      if (typeof studioApi.music !== "function") return;
+      studioApi.music().then(tracks => { if (active && Array.isArray(tracks)) setMusicTracks(tracks); }).catch(() => {});
+    };
+    const onStorage = event => { if (event.key === "koupreng.musicCatalog.version") refreshMusic(); };
+    window.addEventListener("storage", onStorage);
+    let channel = null;
+    if (typeof BroadcastChannel !== "undefined") {
+      try {
+        channel = new BroadcastChannel("koupreng-music-catalog");
+        channel.addEventListener("message", event => {
+          if (event?.data?.type === "MUSIC_CATALOG_INVALIDATED") refreshMusic();
+        });
+      } catch { /* ignore */ }
+    }
+    return () => {
+      active = false;
+      window.removeEventListener("storage", onStorage);
+      channel?.close();
+    };
   }, [templateId, attempt]);
   if (error) return <main className="cs-workspace cs-load">
     <p role="alert">{copy("Creative Studio could not load.", "មិនអាចផ្ទុកស្ទូឌីយោ។")}</p>
@@ -1135,10 +1167,30 @@ export default function CreativeStudio({ templateId }) {
     <Link to="/templates">{copy("Back to templates", "ត្រឡប់ទៅគំរូ")}</Link>
   </main>;
   if (!data) return <main className="cs-workspace cs-load" aria-busy="true"><p role="status">{copy("Loading Creative Studio…", "កំពុងផ្ទុកស្ទូឌីយោ…")}</p></main>;
-  const library = [...assets, ...(data.contract.assets || []).map(asset => ({ ...asset, id: asset.url, name: copy(asset.name, asset.nameKm),
-    kind: "image", collection: asset.collection ? copy(asset.collection, asset.collectionKm) : optionLabel(asset.category, copy),
-    alt: asset.alt ? copy(asset.alt, asset.altKm) : undefined,
-    tags: `${asset.name} ${asset.nameKm} ${asset.category} ${asset.collection || ""} ${asset.collectionKm || ""}`, builtIn: true }))];
+  const contractAssets = (data.contract.assets || [])
+    .filter(asset => !(musicTracks !== null && asset.kind === "audio"))
+    .map(asset => ({ ...asset, id: asset.url, name: copy(asset.name, asset.nameKm),
+      kind: asset.kind || "image", collection: asset.collection ? copy(asset.collection, asset.collectionKm) : optionLabel(asset.category, copy),
+      alt: asset.alt ? copy(asset.alt, asset.altKm) : undefined,
+      tags: `${asset.name} ${asset.nameKm || ""} ${asset.author || ""} ${asset.category || ""} ${asset.collection || ""} ${asset.collectionKm || ""}`, builtIn: true }));
+  const liveMusicAssets = (musicTracks || []).map(track => ({
+    id: `music-${track.id}`,
+    url: track.fileUrl,
+    name: track.artist ? `${copy(track.titleEn || track.title, track.title)} — ${track.artist}` : copy(track.titleEn || track.title, track.title),
+    kind: "audio",
+    category: "music",
+    collection: copy("Music Library", "បណ្ណាល័យបទចម្រៀង"),
+    author: track.artist || "Koupreng",
+    source: track.sourceUrl || copy("Koupreng Music Library", "បណ្ណាល័យបទចម្រៀងគូព្រេង"),
+    license: copy("Platform music library", "បទចម្រៀងក្នុងប្រព័ន្ធ"),
+    duration: track.duration || undefined,
+    bytes: track.fileSize || 0,
+    commercialUse: true,
+    redistribution: true,
+    tags: `${track.title || ""} ${track.titleEn || ""} ${track.artist || ""} ${track.trackCode || ""} music audio`,
+    builtIn: true,
+  }));
+  const library = [...assets, ...liveMusicAssets, ...contractAssets];
   if (!templateId) return <CreativeCreation contract={data.contract} assets={library.filter(asset => asset.demoOnly !== true)} copy={copy} />;
   return <CreativeWorkspace initial={data.initial} contract={data.contract} assets={library} presets={presets} refreshAssets={refreshAssets}
     refreshPresets={refreshPresets} copy={copy} />;

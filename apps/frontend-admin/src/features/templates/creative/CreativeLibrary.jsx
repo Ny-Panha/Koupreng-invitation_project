@@ -3,11 +3,11 @@ import { Archive, Copy, FileAudio, FileVideo, Grid2X2, Image, List, Search, Star
 import { USER_APP_URL } from "../../../shared/config/runtime";
 import { ActionButton, AdminModal, ConfirmDialog } from "../../../shared/ui";
 import { botanicalPresets } from "./botanicalHeritage";
+import { creativeMediaUrl as mediaUrl } from "./creativeEditor";
 import { pinkPalacePresets } from "./pinkPalace";
 import { studioApi } from "./creativeApi";
 
 const EMPTY_METADATA = { name: "", collection: "", tags: "", source: "", author: "", license: "", attribution: "", commercialUse: false, redistribution: false };
-const mediaUrl = url => /^\/(uploads|creative-assets|templates)\//.test(url) ? `${USER_APP_URL}${url}` : url;
 const FAVORITES_KEY = "koupreng.creative.assetFavorites";
 
 function readFavorites() {
@@ -31,7 +31,7 @@ function Credits({ asset, copy }) {
     <dd>{/^https:\/\//.test(asset.source) ? <a href={asset.source} target="_blank" rel="noreferrer">{copy("Original source", "ប្រភពដើម")}</a> : asset.source}</dd>
     <dt>{copy("License", "អាជ្ញាបណ្ណ")}</dt>
     <dd>{asset.licenseUrl ? <a href={asset.licenseUrl} target="_blank" rel="noreferrer">{asset.license}</a> : asset.license}</dd>
-    {(asset.width || asset.size) && <><dt>{copy("File", "ឯកសារ")}</dt><dd>{asset.width ? `${asset.width} × ${asset.height} px · ` : ""}{Math.ceil((asset.bytes || asset.size) / 1024)} KB</dd></>}
+    {(asset.width || asset.size || asset.bytes) && <><dt>{copy("File", "ឯកសារ")}</dt><dd>{asset.width ? `${asset.width} × ${asset.height} px · ` : ""}{asset.duration ? `${asset.duration} · ` : ""}{Math.ceil((asset.bytes || asset.size) / 1024)} KB</dd></>}
     {(asset.builtIn || asset.commercialUse) && <><dt>{copy("Use", "ការប្រើប្រាស់")}</dt><dd>{copy("Commercial use and redistribution allowed", "អនុញ្ញាតការប្រើពាណិជ្ជកម្ម និងចែកចាយឡើងវិញ")}</dd></>}
   </dl>;
 }
@@ -196,7 +196,7 @@ export function CreativeAssets({ assets, refresh, insert, copy }) {
     {!rows.length && <p className="cs-muted">{copy("No matching assets.", "រកមិនឃើញឯកសារ។")}</p>}
     <div className="cs-asset-results" data-view={layout}>{rows.map(asset => <article className="cs-asset-row" key={asset.id}>
       <button className="cs-asset-thumb" type="button" aria-label={`${copy("Preview", "មើលគំរូ")} ${asset.name}`} onClick={() => setPreview(asset)}><AssetVisual asset={asset} /></button>
-      <div className="cs-asset-caption"><strong>{asset.name}</strong><small>{asset.collection || labels[asset.kind]}</small></div>
+      <div className="cs-asset-caption"><strong>{asset.name}</strong><small>{asset.duration ? `${asset.collection || labels[asset.kind]} · ${asset.duration}` : (asset.collection || labels[asset.kind])}</small></div>
       <div className="cs-card-actions"><button type="button" onClick={() => addAsset(asset)}>{copy("Insert", "បញ្ចូល")}</button>
         <button type="button" aria-label={copy("Favorite asset", "ចូលចិត្តឯកសារ")} title={copy("Favorite asset", "ចូលចិត្តឯកសារ")} aria-pressed={Boolean(isFavorite(asset))}
           onClick={() => toggleFavorite(asset)}><Star size={14} aria-hidden="true" /></button></div>

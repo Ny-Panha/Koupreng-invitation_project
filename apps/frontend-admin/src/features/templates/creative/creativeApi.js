@@ -36,6 +36,7 @@ export const studioApi = {
     api.post(`${path}/${id}/versions/${versionId}/restore`, { revision }, { params: { activate } }).then(unwrap)
       .then(res => { if (activate) broadcastCatalogChange(); return res; }),
   assets: () => api.get(`${path}/assets`).then(unwrap),
+  music: () => api.get("/v1/admin/music").then(unwrap),
   upload: (file, metadata, onUploadProgress) => {
     const form = new FormData();
     form.append("file", file);
